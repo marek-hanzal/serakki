@@ -41,12 +41,19 @@ describe("Studio project route lifecycle", () => {
 				"release-end-project-a-r1",
 				"create-project-b-r1",
 			]);
-		const switched = await harness.rendererRuntime.runPromise(
-			SubscriptionRef.get(harness.owner.state),
-		);
-		expect(switched.type).toBe("ready");
-		if (switched.type !== "ready") throw new Error("Project B was not published.");
-		expect(switched.resource.game.projectId).toBe("project-b");
+		await expect
+			.poll(() =>
+				harness.rendererRuntime.runPromise(SubscriptionRef.get(harness.owner.state)),
+			)
+			.toMatchObject({
+				type: "ready",
+				resource: {
+					game: {
+						projectId: "project-b",
+						projectRevision: 1,
+					},
+				},
+			});
 
 		await harness.router.navigate({
 			to: "/desktop/games",
@@ -189,6 +196,19 @@ describe("Studio project route lifecycle", () => {
 				"project-a-r1",
 				"project-a-r2",
 			]);
+		await expect
+			.poll(() =>
+				harness.rendererRuntime.runPromise(SubscriptionRef.get(harness.owner.state)),
+			)
+			.toMatchObject({
+				type: "ready",
+				resource: {
+					game: {
+						projectId: "project-a",
+						projectRevision: 2,
+					},
+				},
+			});
 		expect(harness.events).toEqual([
 			"create-project-a-r1",
 			"release-start-project-a-r1",

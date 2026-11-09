@@ -1,4 +1,5 @@
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import type { StudioBoardModeSchema } from "~/studio-board/schema/StudioBoardModeSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Cause, Clock, Effect, Exit, Option, Semaphore, SubscriptionRef } from "effect";
@@ -16,14 +17,6 @@ import { runBoardCommandBatchFx } from "~/studio-board/fx/runBoardCommandBatchFx
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
-
-export namespace createStudioBoardGameResourceFx {
-	export interface Dependencies {
-		readonly createResourceFx?: (
-			project: ProjectPayloadSchema.Type,
-		) => Effect.Effect<StudioBoardGameResource.Resource, unknown, never>;
-	}
-}
 
 const ownsRevisionFn = (
 	resource: GameEngineResource<StudioBoardGame>,
@@ -48,12 +41,13 @@ const ownsNewerRevisionFn = (
 
 /** Creates the sole serialized owner of ephemeral studio-game sessions. */
 export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameResourceFx")(
-	(dependencies: createStudioBoardGameResourceFx.Dependencies = {}) =>
+	() =>
 		Effect.gen(function* () {
 			const hostLifecycle = yield* RendererLifecycle;
 			const diagnostics = yield* ApplicationDiagnostics;
 			const resourceUrls = yield* ProjectResourceUrls;
 			const clock = yield* Clock.Clock;
+			const identityFx = yield* RuntimeIdentityFx;
 			const lifecycle = yield* Semaphore.make(1);
 			const state = yield* SubscriptionRef.make<StudioBoardGameResource.State>({
 				type: "idle",
@@ -73,22 +67,21 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 				) => void;
 			}>();
 			let routedProjectId: string | undefined;
-			const createResourceFx =
-				dependencies.createResourceFx ??
-				((project: ProjectPayloadSchema.Type) =>
-					SubscriptionRef.get(manualMode).pipe(
-						Effect.flatMap((startPaused) =>
-							createStudioBoardGameFx({
-								project,
-								startPaused,
-							}),
-						),
-						Effect.provideService(RendererLifecycle, hostLifecycle),
-						Effect.provideService(ApplicationDiagnostics, diagnostics),
-						Effect.provideService(ProjectResourceUrls, resourceUrls),
-						Effect.provideService(Clock.Clock, clock),
-						Effect.flatMap((game) => createGameEngineResourceFx(game)),
-					));
+			const createResourceFx = (project: ProjectPayloadSchema.Type) =>
+				SubscriptionRef.get(manualMode).pipe(
+					Effect.flatMap((startPaused) =>
+						createStudioBoardGameFx({
+							project,
+							startPaused,
+						}),
+					),
+					Effect.provideService(RendererLifecycle, hostLifecycle),
+					Effect.provideService(ApplicationDiagnostics, diagnostics),
+					Effect.provideService(ProjectResourceUrls, resourceUrls),
+					Effect.provideService(Clock.Clock, clock),
+					Effect.provideService(RuntimeIdentityFx, identityFx),
+					Effect.flatMap((game) => createGameEngineResourceFx(game)),
+				);
 			const publishFailureFx = (
 				project: Pick<ProjectPayloadSchema.Type, "projectId" | "revision">,
 				cause: Cause.Cause<unknown>,

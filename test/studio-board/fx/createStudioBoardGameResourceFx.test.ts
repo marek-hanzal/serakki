@@ -7,20 +7,20 @@ import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/Di
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { Deferred, Effect, Exit, Fiber, Scope, SubscriptionRef } from "effect";
+import { Cause, Deferred, Effect, Exit, Fiber, Scope, SubscriptionRef } from "effect";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { describe, expect, it } from "@effect/vitest";
 import { afterEach, beforeEach, vi } from "vitest";
 import { TestClock } from "effect/testing";
 
 import type { StudioBoardGame } from "~/studio-board/type/StudioBoardGame";
-import { createStudioBoardGameFx } from "~/studio-board/fx/createStudioBoardGameFx";
+import * as BoardGameFactory from "~/studio-board/fx/createStudioBoardGameFx";
+import { RendererLifecycleError } from "~/application-runtime/error/RendererLifecycleError";
 import { createStudioBoardGameResourceFx } from "~/studio-board/fx/createStudioBoardGameResourceFx";
-import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
-import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import {
 	studioTestResources,
 	studioTestPayload,
@@ -41,9 +41,10 @@ const createProject = (revision: number): ProjectPayloadSchema.Type => ({
 });
 
 let transportScope: Scope.Closeable;
+let transport: Effect.Success<ReturnType<typeof createGameWorkerTransportFixtureFx>>;
 beforeEach(async () => {
 	transportScope = Effect.runSync(Scope.make());
-	const transport = await Effect.runPromise(
+	transport = await Effect.runPromise(
 		createGameWorkerTransportFixtureFx().pipe(Scope.provide(transportScope)),
 	);
 	vi.stubGlobal("Worker", transport.Worker);
@@ -79,8 +80,11 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			}),
 		};
 
+		let nextSession = 0;
+		const identityFx = Effect.sync(() => `selected-board-${++nextSession}`);
 		const owner = await Effect.runPromise(
 			createStudioBoardGameResourceFx().pipe(
+				Effect.provideService(RuntimeIdentityFx, identityFx),
 				Effect.provideService(ProjectResourceUrls, urls),
 				Effect.provideService(ApplicationDiagnostics, diagnostics),
 				Effect.provideService(RendererLifecycle, lifecycle),
@@ -94,6 +98,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			Effect.runPromise(
 				effect.pipe(
 					Effect.provideService(ApplicationDiagnostics, decoy),
+					Effect.provideService(RuntimeIdentityFx, Effect.succeed("caller-board")),
 					Effect.provideService(ProjectResourceUrls, {
 						openSessionFx: Effect.die("Wrong URL host"),
 					}),
@@ -109,6 +114,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 		expect(state.type).toBe("ready");
 		if (state.type !== "ready") throw new Error("Board is missing");
 		expect(state.resource.game.contentKey).toBe("studio-board:1");
+		expect(state.resource.game.sessionId).toBe("selected-board-1");
 		expect(state.resource.game.getStatusFn().lifecycle).toBe("prepared");
 		expect(identities).toEqual([]);
 		expect(state.resource.game.getResourceUrlFn("item-water")).toBe("test:selected-host");
@@ -125,7 +131,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 		if (reset.type !== "ready") throw new Error("Reset Board is missing");
 		expect(reset.resource.game).not.toBe(state.resource.game);
 		expect(reset.resource.game.contentKey).toBe("studio-board:1");
-		expect(reset.resource.game.sessionId).not.toBe(state.resource.game.sessionId);
+		expect(reset.resource.game.sessionId).toBe("selected-board-2");
 		expect(subscribeSimulationPauseFx).toHaveBeenCalledTimes(2);
 		expect(reset.resource.game.getResourceUrlFn("item-water")).toBe("test:selected-host");
 		await runFn(owner.shutdownFx);
@@ -646,66 +652,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 		Effect.gen(function* () {
 			const releaseGate = yield* Deferred.make<void>();
 			const releaseEntered = yield* Deferred.make<void>();
-			const events: string[] = [];
-			const createResourceFx = (project: ProjectPayloadSchema.Type) =>
-				Effect.gen(function* () {
-					events.push(`create-${project.revision}`);
-					const game = yield* createStudioBoardGameFx({
-						project,
-					}).pipe(
-						Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
-						Effect.provideService(
-							ProjectResourceUrls,
-							Effect.runSync(
-								createHttpProjectResourceUrlsFx({
-									baseUrl: "http://localhost/api",
-								}),
-							),
-						),
-						Effect.provideService(
-							ApplicationDiagnostics,
-							Effect.runSync(
-								createTestApplicationDiagnosticsFx(() =>
-									typeof window === "undefined"
-										? undefined
-										: readTestRendererApiFn()?.diagnostics,
-								),
-							),
-						),
-					);
-					const resource = yield* createGameEngineResourceFx(game);
-					if (project.revision !== 1) {
-						const disposeWithoutSaveFx = Effect.sync(() => {
-							events.push(`release-${project.revision}`);
-						}).pipe(Effect.andThen(game.disposeWithoutSaveFx));
-						return {
-							...resource,
-							game: {
-								...resource.game,
-								disposeFx: disposeWithoutSaveFx,
-								disposeWithoutSaveFx,
-							},
-						} satisfies GameEngineResource<StudioBoardGame>;
-					}
-					const disposeWithoutSaveFx = Effect.sync(() => {
-						events.push("release-start-1");
-					}).pipe(
-						Effect.andThen(Deferred.succeed(releaseEntered, undefined)),
-						Effect.andThen(Deferred.await(releaseGate)),
-						Effect.andThen(game.disposeWithoutSaveFx),
-					);
-					return {
-						...resource,
-						game: {
-							...resource.game,
-							disposeFx: disposeWithoutSaveFx,
-							disposeWithoutSaveFx,
-						},
-					} satisfies GameEngineResource<StudioBoardGame>;
-				});
-			const owner = yield* createStudioBoardGameResourceFx({
-				createResourceFx,
-			}).pipe(
+			const owner = yield* createStudioBoardGameResourceFx().pipe(
 				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 				Effect.provideService(
 					ProjectResourceUrls,
@@ -728,14 +675,22 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			);
 
 			yield* owner.syncFx(createProject(1));
+			const initial = yield* SubscriptionRef.get(owner.state);
+			if (initial.type !== "ready") throw new Error("Initial Studio game is missing.");
+			expect(
+				yield* initial.resource.game.presentation.registerFx(
+					Deferred.succeed(releaseEntered, undefined).pipe(
+						Effect.andThen(Deferred.await(releaseGate)),
+					),
+				),
+			).not.toBeNull();
 			yield* owner.syncFx(createProject(1));
+			expect(yield* SubscriptionRef.get(owner.state)).toBe(initial);
 			const replacement = yield* owner.syncFx(createProject(2)).pipe(Effect.forkChild);
 			yield* Deferred.await(releaseEntered);
 
-			expect(events).toEqual([
-				"create-1",
-				"release-start-1",
-			]);
+			expect(transport.workers).toHaveLength(1);
+			expect(transport.workers[0]?.terminated).toBe(false);
 			expect(yield* SubscriptionRef.get(owner.state)).toEqual({
 				type: "loading",
 				projectId: "studio-board",
@@ -748,20 +703,14 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			expect(state.type).toBe("ready");
 			if (state.type !== "ready") throw new Error("Replacement Studio game is missing.");
 			expect(state.resource.game.projectRevision).toBe(2);
-			expect(events).toEqual([
-				"create-1",
-				"release-start-1",
-				"create-2",
-			]);
+			expect(transport.workers).toHaveLength(2);
+			expect(transport.workers[0]?.terminated).toBe(true);
+			expect(transport.workers[1]?.terminated).toBe(false);
 
 			yield* owner.releaseCurrentFx;
 			yield* owner.releaseCurrentFx;
-			expect(events).toEqual([
-				"create-1",
-				"release-start-1",
-				"create-2",
-				"release-2",
-			]);
+			expect(transport.workers).toHaveLength(2);
+			expect(transport.workers[1]?.terminated).toBe(true);
 		}),
 	);
 
@@ -769,56 +718,29 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 		"keeps a failed disposal visible and retries it before creating the next revision",
 		() =>
 			Effect.gen(function* () {
-				const disposalError = new Error("revision disposal failed");
-				const created: number[] = [];
+				const disposalError = new Cause.UnknownError(new Error("revision disposal failed"));
 				let failFirstDisposal = true;
-				const createResourceFx = (project: ProjectPayloadSchema.Type) =>
-					Effect.gen(function* () {
-						created.push(project.revision);
-						const game = yield* createStudioBoardGameFx({
-							project,
-						}).pipe(
-							Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
-							Effect.provideService(
-								ProjectResourceUrls,
-								Effect.runSync(
-									createHttpProjectResourceUrlsFx({
-										baseUrl: "http://localhost/api",
-									}),
-								),
-							),
-							Effect.provideService(
-								ApplicationDiagnostics,
-								Effect.runSync(
-									createTestApplicationDiagnosticsFx(() =>
-										typeof window === "undefined"
-											? undefined
-											: readTestRendererApiFn()?.diagnostics,
-									),
-								),
-							),
-						);
-						const resource = yield* createGameEngineResourceFx(game);
-						if (project.revision !== 1) return resource;
-						const disposeWithoutSaveFx = Effect.suspend(() => {
-							if (failFirstDisposal) {
-								failFirstDisposal = false;
-								return Effect.fail(disposalError);
-							}
-							return game.disposeWithoutSaveFx;
-						});
-						return {
-							...resource,
-							game: {
-								...resource.game,
+				const createStudioBoardGameFx = BoardGameFactory.createStudioBoardGameFx;
+				vi.spyOn(BoardGameFactory, "createStudioBoardGameFx").mockImplementation((props) =>
+					createStudioBoardGameFx(props).pipe(
+						Effect.map((game) => {
+							if (game.projectRevision !== 1) return game;
+							const disposeWithoutSaveFx = Effect.suspend(() => {
+								if (failFirstDisposal) {
+									failFirstDisposal = false;
+									return Effect.fail(disposalError);
+								}
+								return game.disposeWithoutSaveFx;
+							});
+							return {
+								...game,
 								disposeFx: disposeWithoutSaveFx,
 								disposeWithoutSaveFx,
-							},
-						} satisfies GameEngineResource<StudioBoardGame>;
-					});
-				const owner = yield* createStudioBoardGameResourceFx({
-					createResourceFx,
-				}).pipe(
+							};
+						}),
+					),
+				);
+				const owner = yield* createStudioBoardGameResourceFx().pipe(
 					Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 					Effect.provideService(
 						ProjectResourceUrls,
@@ -849,15 +771,13 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					projectRevision: 2,
 					error: disposalError,
 				});
-				expect(created).toEqual([
-					1,
-				]);
+				expect(transport.workers).toHaveLength(1);
+				expect(transport.workers[0]?.terminated).toBe(false);
 
 				yield* owner.syncFx(createProject(1));
 				expect(yield* SubscriptionRef.get(owner.state)).toEqual(failed);
-				expect(created).toEqual([
-					1,
-				]);
+				expect(transport.workers).toHaveLength(1);
+				expect(transport.workers[0]?.terminated).toBe(false);
 
 				yield* owner.syncFx(createProject(2));
 				const recovered = yield* SubscriptionRef.get(owner.state);
@@ -865,10 +785,8 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 				if (recovered.type !== "ready")
 					throw new Error("Recovered Studio game is missing.");
 				expect(recovered.resource.game.projectRevision).toBe(2);
-				expect(created).toEqual([
-					1,
-					2,
-				]);
+				expect(transport.workers).toHaveLength(2);
+				expect(transport.workers[0]?.terminated).toBe(true);
 
 				yield* owner.releaseCurrentFx;
 			}),
@@ -876,45 +794,19 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 
 	it.effect("keeps a failed newer creation visible when a stale revision arrives", () =>
 		Effect.gen(function* () {
-			const creationError = new Error("revision creation failed");
-			const created: number[] = [];
-			let failRevisionTwo = true;
-			const createResourceFx = (project: ProjectPayloadSchema.Type) =>
-				Effect.gen(function* () {
-					created.push(project.revision);
-					if (project.revision === 2 && failRevisionTwo) {
-						failRevisionTwo = false;
-						return yield* Effect.fail(creationError);
-					}
-					const game = yield* createStudioBoardGameFx({
-						project,
-					}).pipe(
-						Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
-						Effect.provideService(
-							ProjectResourceUrls,
-							Effect.runSync(
-								createHttpProjectResourceUrlsFx({
-									baseUrl: "http://localhost/api",
-								}),
-							),
-						),
-						Effect.provideService(
-							ApplicationDiagnostics,
-							Effect.runSync(
-								createTestApplicationDiagnosticsFx(() =>
-									typeof window === "undefined"
-										? undefined
-										: readTestRendererApiFn()?.diagnostics,
-								),
-							),
-						),
-					);
-					return yield* createGameEngineResourceFx(game);
-				});
-			const owner = yield* createStudioBoardGameResourceFx({
-				createResourceFx,
-			}).pipe(
-				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
+			const creationError = new RendererLifecycleError({
+				operation: "subscribe-simulation-pause",
+				cause: new Error("revision creation failed"),
+			});
+			const subscribeSimulationPauseFx = vi
+				.fn(IdleRendererLifecycle.subscribeSimulationPauseFx)
+				.mockImplementationOnce(IdleRendererLifecycle.subscribeSimulationPauseFx)
+				.mockImplementationOnce(() => Effect.fail(creationError));
+			const owner = yield* createStudioBoardGameResourceFx().pipe(
+				Effect.provideService(RendererLifecycle, {
+					...IdleRendererLifecycle,
+					subscribeSimulationPauseFx,
+				}),
 				Effect.provideService(
 					ProjectResourceUrls,
 					Effect.runSync(
@@ -944,28 +836,21 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 				projectRevision: 2,
 				error: creationError,
 			});
-			expect(created).toEqual([
-				1,
-				2,
-			]);
+			expect(subscribeSimulationPauseFx).toHaveBeenCalledTimes(2);
+			expect(transport.workers[1]?.terminated).toBe(true);
 
 			yield* owner.syncFx(createProject(1));
 			expect(yield* SubscriptionRef.get(owner.state)).toEqual(failed);
-			expect(created).toEqual([
-				1,
-				2,
-			]);
+			expect(subscribeSimulationPauseFx).toHaveBeenCalledTimes(2);
+			expect(transport.workers[1]?.terminated).toBe(true);
 
 			yield* owner.syncFx(createProject(2));
 			const recovered = yield* SubscriptionRef.get(owner.state);
 			expect(recovered.type).toBe("ready");
 			if (recovered.type !== "ready") throw new Error("Revision 2 did not recover.");
 			expect(recovered.resource.game.projectRevision).toBe(2);
-			expect(created).toEqual([
-				1,
-				2,
-				2,
-			]);
+			expect(subscribeSimulationPauseFx).toHaveBeenCalledTimes(3);
+			expect(transport.workers).toHaveLength(3);
 
 			yield* owner.releaseCurrentFx;
 		}),

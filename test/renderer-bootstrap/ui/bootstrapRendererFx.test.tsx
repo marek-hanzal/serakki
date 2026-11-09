@@ -86,9 +86,7 @@ beforeEach(() => {
 
 const createOwnersFn = () => ({
 	board: Effect.runSync(
-		createStudioBoardGameResourceFx({
-			createResourceFx: () => Effect.die("Bootstrap proof creates no Board."),
-		}).pipe(
+		createStudioBoardGameResourceFx().pipe(
 			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 			Effect.provideService(ApplicationDiagnostics, {
 				writeApplicationLogFx: () => Effect.void,

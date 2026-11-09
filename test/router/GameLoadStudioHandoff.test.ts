@@ -16,10 +16,8 @@ import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
-import { createStudioBoardGameFx } from "~/studio-board/fx/createStudioBoardGameFx";
 import { createStudioBoardGameResourceFx } from "~/studio-board/fx/createStudioBoardGameResourceFx";
 import { publishStudioProjectFx } from "~/authoring-session/fx/publishStudioProjectFx";
-import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import {
 	studioTestResources,
@@ -67,37 +65,8 @@ describe("game load Studio handoff", () => {
 		};
 		const installedGame = createGame();
 		createGameFxMock.mockReturnValue(Effect.succeed(installedGame));
-		const createStudioResourceFx = vi.fn((candidate: ProjectPayloadSchema.Type) =>
-			createStudioBoardGameFx({
-				project: candidate,
-			})
-				.pipe(
-					Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
-					Effect.provideService(
-						ProjectResourceUrls,
-						Effect.runSync(
-							createHttpProjectResourceUrlsFx({
-								baseUrl: "http://localhost/api",
-							}),
-						),
-					),
-					Effect.provideService(
-						ApplicationDiagnostics,
-						Effect.runSync(
-							createTestApplicationDiagnosticsFx(() =>
-								typeof window === "undefined"
-									? undefined
-									: readTestRendererApiFn()?.diagnostics,
-							),
-						),
-					),
-				)
-				.pipe(Effect.flatMap((game) => createGameEngineResourceFx(game))),
-		);
 		const studioOwner = await Effect.runPromise(
-			createStudioBoardGameResourceFx({
-				createResourceFx: createStudioResourceFx,
-			}).pipe(
+			createStudioBoardGameResourceFx().pipe(
 				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 				Effect.provideService(
 					ProjectResourceUrls,
@@ -160,7 +129,8 @@ describe("game load Studio handoff", () => {
 		expect(await rendererRuntime.runPromise(SubscriptionRef.get(studioOwner.state))).toEqual({
 			type: "idle",
 		});
-		expect(createStudioResourceFx).toHaveBeenCalledOnce();
+		expect(transport.workers).toHaveLength(1);
+		expect(transport.workers[0]?.terminated).toBe(true);
 	});
 
 	it("waits for studio-game disposal before creating the installed Game", async () => {

@@ -18,12 +18,8 @@ import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { routeTree } from "~/_route";
 
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import type { StudioBoardGame } from "~/studio-board/type/StudioBoardGame";
 import type { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
-import { createStudioBoardGameFx } from "~/studio-board/fx/createStudioBoardGameFx";
 import { createStudioBoardGameResourceFx } from "~/studio-board/fx/createStudioBoardGameResourceFx";
-import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
-import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import {
 	studioTestResources,
 	studioTestPayload,
@@ -126,72 +122,79 @@ export const createStudioProjectRouteHarness = async () => {
 	const events: string[] = [];
 	const syncRequests: string[] = [];
 	const readRequests: string[] = [];
-	const owner = await Effect.runPromise(
-		createStudioBoardGameResourceFx({
-			createResourceFx: (project) =>
-				Effect.gen(function* () {
-					events.push(`create-${project.projectId}-r${project.revision}`);
-					const game = yield* createStudioBoardGameFx({
-						project,
+	const diagnostics = Effect.runSync(
+		createTestApplicationDiagnosticsFx(() => readTestRendererApiFn()?.diagnostics),
+	);
+	let openingLease:
+		| {
+				project?: { readonly projectId: string; readonly revision: number };
+		  }
+		| undefined;
+	const urls = Effect.runSync(
+		createHttpProjectResourceUrlsFx({
+			baseUrl: "http://localhost/api",
+		}),
+	);
+	const lifecycle: RendererLifecycle = {
+		...IdleRendererLifecycle,
+		subscribeSimulationPauseFx: (listenerFn) =>
+			Effect.gen(function* () {
+				const session = openingLease?.project;
+				if (session === undefined) return yield* Effect.die("Board session was not diagnosed.");
+				yield* IdleRendererLifecycle.subscribeSimulationPauseFx(listenerFn);
+				yield* Effect.addFinalizer(() =>
+					Effect.sync(() => {
+						events.push(`release-start-${session.projectId}-r${session.revision}`);
 					}).pipe(
-						Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
-						Effect.provideService(
-							ProjectResourceUrls,
-							Effect.runSync(
-								createHttpProjectResourceUrlsFx({
-									baseUrl: "http://localhost/api",
-								}),
-							),
+						Effect.andThen(
+							session.projectId === projectA.projectId
+								? Deferred.await(releaseProjectA)
+								: Effect.void,
 						),
-						Effect.provideService(
-							ApplicationDiagnostics,
-							Effect.runSync(
-								createTestApplicationDiagnosticsFx(() =>
-									typeof window === "undefined"
-										? undefined
-										: readTestRendererApiFn()?.diagnostics,
-								),
-							),
-						),
-					);
-					const resource = yield* createGameEngineResourceFx(game);
-					const disposeWithoutSaveFx = Effect.gen(function* () {
-						events.push(`release-start-${project.projectId}-r${project.revision}`);
-						if (project.projectId === projectA.projectId) {
-							yield* Deferred.await(releaseProjectA);
-						}
-						yield* game.disposeWithoutSaveFx;
-						events.push(`release-end-${project.projectId}-r${project.revision}`);
-					});
-					return {
-						...resource,
-						game: {
-							...resource.game,
-							disposeFx: disposeWithoutSaveFx,
-							disposeWithoutSaveFx,
-						},
-					} satisfies GameEngineResource<StudioBoardGame>;
-				}),
-		}).pipe(
-			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
-			Effect.provideService(
-				ProjectResourceUrls,
-				Effect.runSync(
-					createHttpProjectResourceUrlsFx({
-						baseUrl: "http://localhost/api",
-					}),
-				),
-			),
-			Effect.provideService(
-				ApplicationDiagnostics,
-				Effect.runSync(
-					createTestApplicationDiagnosticsFx(() =>
-						typeof window === "undefined"
-							? undefined
-							: readTestRendererApiFn()?.diagnostics,
 					),
-				),
-			),
+				);
+			}),
+	};
+	const owner = await Effect.runPromise(
+		createStudioBoardGameResourceFx().pipe(
+			Effect.provideService(RendererLifecycle, lifecycle),
+			Effect.provideService(ProjectResourceUrls, {
+				openSessionFx: Effect.gen(function* () {
+					const lease: NonNullable<typeof openingLease> = {};
+					openingLease = lease;
+					// Register first so this receipt follows the URL host's own release.
+					yield* Effect.addFinalizer(() =>
+						Effect.sync(() => {
+							const project = lease.project;
+							if (project !== undefined) {
+								events.push(`release-end-${project.projectId}-r${project.revision}`);
+							}
+						}),
+					);
+					return yield* urls.openSessionFx;
+				}),
+			}),
+			Effect.provideService(ApplicationDiagnostics, {
+				...diagnostics,
+				writeDiagnosticRecordFx: (record) =>
+					Effect.sync(() => {
+						const projectId = record.data?.projectId;
+						const revision = record.data?.projectRevision;
+						if (
+							record.event === "session-started" &&
+							typeof projectId === "string" &&
+							typeof revision === "number"
+						) {
+							if (openingLease === undefined)
+								throw new Error("Board session was started without opening a URL lease.");
+							openingLease.project = {
+								projectId,
+								revision,
+							};
+							events.push(`create-${projectId}-r${revision}`);
+						}
+					}).pipe(Effect.andThen(diagnostics.writeDiagnosticRecordFx(record))),
+			}),
 		),
 	);
 	const trackedOwner: StudioBoardGameResource = {
