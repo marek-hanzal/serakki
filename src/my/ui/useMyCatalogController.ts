@@ -36,7 +36,6 @@ export namespace useMyCatalogController {
 				}
 			>
 		>;
-		readonly refreshing: boolean;
 		readonly navigationBlocked: boolean;
 		readonly readNavigationAdmittedFn: () => boolean;
 		readonly retryBlocked: boolean;
@@ -179,7 +178,6 @@ export const useMyCatalogController = ({
 		),
 	);
 	return {
-		refreshing: refreshResult.waiting,
 		navigationBlocked: navigation.blocked,
 		readNavigationAdmittedFn: readAdmittedFn,
 		retryBlocked: navigation.blocked || refreshResult.waiting,

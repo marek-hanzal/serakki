@@ -64,6 +64,7 @@ it("keeps one native pending admission and retries failed reconciliation without
 	await fixture.renderFn({
 		catalog: account.catalog,
 	});
+	expect(fixture.readOutputFn().retryBlocked).toBe(false);
 	const retryFn = fixture.readOutputFn().retryFn;
 	const departure = Promise.withResolvers<void>();
 	fixture.router.routesById["/my/hub"].options.loader = () => departure.promise;
@@ -77,7 +78,6 @@ it("keeps one native pending admission and retries failed reconciliation without
 		expect(fixture.router.state.status).toBe("pending");
 		expect(account.refreshFn).not.toHaveBeenCalled();
 		expect(account.readFn).toHaveBeenCalledOnce();
-		expect(fixture.readOutputFn().refreshing).toBe(false);
 		expect(fixture.readOutputFn().retryBlocked).toBe(true);
 		await act(async () => {
 			fixture.router.history.back();
@@ -93,7 +93,8 @@ it("keeps one native pending admission and retries failed reconciliation without
 		retryFn();
 	});
 	expect(account.refreshFn).toHaveBeenCalledOnce();
-	expect(fixture.readOutputFn().refreshing).toBe(true);
+	expect(fixture.readOutputFn().retryBlocked).toBe(true);
+	expect(account.readFn).toHaveBeenCalledOnce();
 	const leaving = Promise.withResolvers<void>();
 	fixture.router.routesById["/my/hub"].options.loader = () => leaving.promise;
 	try {
@@ -103,10 +104,11 @@ it("keeps one native pending admission and retries failed reconciliation without
 			});
 		});
 		await act(() => response.resolve());
-		expect(account.refreshFn).toHaveBeenCalledOnce();
 		expect(fixture.router.state.status).toBe("pending");
-		expect(fixture.readOutputFn().refreshing).toBe(false);
+		expect(account.readFn).toHaveBeenCalledTimes(2);
 		expect(fixture.readOutputFn().retryBlocked).toBe(true);
+		await act(() => retryFn());
+		expect(account.refreshFn).toHaveBeenCalledOnce();
 		await act(async () => {
 			fixture.router.history.back();
 			await fixture.router.load();
@@ -114,7 +116,6 @@ it("keeps one native pending admission and retries failed reconciliation without
 	} finally {
 		await act(() => leaving.resolve());
 	}
-	expect(fixture.readOutputFn().refreshing).toBe(false);
 	expect(fixture.readOutputFn().retryBlocked).toBe(false);
 	expect(account.readFn).toHaveBeenCalledTimes(2);
 	account.refreshFn.mockReturnValueOnce(
@@ -126,6 +127,7 @@ it("keeps one native pending admission and retries failed reconciliation without
 	);
 	await act(() => fixture.readOutputFn().retryFn());
 	expect(fixture.readOutputFn().refreshFailed).toBe(true);
+	expect(fixture.readOutputFn().retryBlocked).toBe(false);
 	expect(fixture.readOutputFn().entitlements[0]?.product).toBe("account-A");
 	await act(() => fixture.readOutputFn().retryFn());
 	expect(account.refreshFn).toHaveBeenCalledTimes(3);
