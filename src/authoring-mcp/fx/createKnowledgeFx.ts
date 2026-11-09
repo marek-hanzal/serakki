@@ -310,135 +310,143 @@ const readSearchResultFn = (
 };
 
 /** One pinned handbook corpus owns both fuzzy discovery and exact line reads. */
-export const createKnowledgeFx = Effect.fn("createKnowledgeFx")(
-	(sources: readonly createKnowledgeFx.Source[] = KnowledgeCatalog) =>
-		Effect.sync(() => {
-			const documents = new Map<KnowledgeTopicSchema.Type, Document>();
-			for (const source of sources) {
-				const children = sources
-					.filter(({ parent }) => parent === source.topic)
-					.map(({ topic, description }) => ({
+export const createKnowledgeFx = Effect.fn("createKnowledgeFx")(() =>
+	Effect.sync(() => {
+		const sources = KnowledgeCatalog;
+		const documents = new Map<KnowledgeTopicSchema.Type, Document>();
+		for (const source of sources) {
+			const children = sources
+				.filter((entry) =>
+					isMatching(
+						{
+							parent: source.topic,
+						},
+						entry,
+					),
+				)
+				.map(({ topic, description }) => ({
+					topic,
+					description,
+					read: {
+						name: "knowledge" as const,
+						arguments: {
+							topic,
+						},
+					},
+				}));
+			const text =
+				children.length === 0
+					? source.text
+					: `${source.text.trimEnd()}\n\n## Topics\n\n${children.map(({ read, description }) => `- ${formatMcpToolCallFn(read)} — ${description}`).join("\n")}\n`;
+			documents.set(
+				source.topic,
+				readDocumentFn(source.topic, text, {
+					reads: children.map(({ read }) => read),
+					matches: children.map(({ topic, description }) => ({
 						topic,
 						description,
-						read: {
-							name: "knowledge" as const,
-							arguments: {
-								topic,
-							},
-						},
-					}));
-				const text =
-					children.length === 0
-						? source.text
-						: `${source.text.trimEnd()}\n\n## Topics\n\n${children.map(({ read, description }) => `- ${formatMcpToolCallFn(read)} — ${description}`).join("\n")}\n`;
-				documents.set(
-					source.topic,
-					readDocumentFn(source.topic, text, {
-						reads: children.map(({ read }) => read),
-						matches: children.map(({ topic, description }) => ({
-							topic,
-							description,
-						})),
-					}),
-				);
-			}
-			const candidates = [
-				...documents.values(),
-			].flatMap((document) =>
-				document.sections.map((section) => ({
-					section,
-					heading: readTermsFn(section.title),
-					hints: readTermsFn(section.hints.join(" ")),
-					terms: readTermsFn(`${section.path.join(" ")} ${section.body}`),
-					isIndex: sources.some(({ parent }) => parent === section.topic),
-				})),
+					})),
+				}),
 			);
-			const searchFn = createFuzzySearchFn({
-				candidates: candidates.map(({ section }) => ({
-					terms: [
-						section.title,
-					],
-					keywordTerms: section.hints,
-					relatedTerms: section.path.slice(0, -1),
-					descriptionTerms: [
-						section.body,
-					],
-					value: section,
-				})),
-			});
-			// Task queries may span several concepts; one missing word must not hide the workflow.
-			const searchSectionsFn = (query: string): readonly Section[] => {
-				const terms = [
-					...readTermsFn(query),
-				];
-				const ranked = candidates
-					.map((candidate) => ({
-						...candidate,
-						coverage: terms.filter((term) => candidate.terms.has(term)).length,
-						headingMatches: terms.filter((term) => candidate.heading.has(term)).length,
-						hintMatches: terms.filter((term) => candidate.hints.has(term)).length,
-					}))
-					.filter(({ coverage }) => coverage > 0);
-				if (ranked.length === 0) return searchFn(query);
-				return ranked
-					.sort(
-						(first, second) =>
-							second.coverage - first.coverage ||
-							Number(first.isIndex) - Number(second.isIndex) ||
-							second.headingMatches - first.headingMatches ||
-							second.hintMatches - first.hintMatches,
-					)
-					.map(({ section }) => section);
-			};
-			return {
-				readFx: Effect.fn("readKnowledgeFx")((input: KnowledgeInputSchema.Type) =>
-					Effect.suspend(() => {
-						const result = readContentFn(documents, input);
-						if (
-							isMatching(
-								{
-									error: P._,
-								},
-								result,
-							)
+		}
+		const candidates = [
+			...documents.values(),
+		].flatMap((document) =>
+			document.sections.map((section) => ({
+				section,
+				heading: readTermsFn(section.title),
+				hints: readTermsFn(section.hints.join(" ")),
+				terms: readTermsFn(`${section.path.join(" ")} ${section.body}`),
+				isIndex: sources.some((entry) =>
+					isMatching(
+						{
+							parent: section.topic,
+						},
+						entry,
+					),
+				),
+			})),
+		);
+		const searchFn = createFuzzySearchFn({
+			candidates: candidates.map(({ section }) => ({
+				terms: [
+					section.title,
+				],
+				keywordTerms: section.hints,
+				relatedTerms: section.path.slice(0, -1),
+				descriptionTerms: [
+					section.body,
+				],
+				value: section,
+			})),
+		});
+		// Task queries may span several concepts; one missing word must not hide the workflow.
+		const searchSectionsFn = (query: string): readonly Section[] => {
+			const terms = [
+				...readTermsFn(query),
+			];
+			const ranked = candidates
+				.map((candidate) => ({
+					...candidate,
+					coverage: terms.filter((term) => candidate.terms.has(term)).length,
+					headingMatches: terms.filter((term) => candidate.heading.has(term)).length,
+					hintMatches: terms.filter((term) => candidate.hints.has(term)).length,
+				}))
+				.filter(({ coverage }) => coverage > 0);
+			if (ranked.length === 0) return searchFn(query);
+			return ranked
+				.sort(
+					(first, second) =>
+						second.coverage - first.coverage ||
+						Number(first.isIndex) - Number(second.isIndex) ||
+						second.headingMatches - first.headingMatches ||
+						second.hintMatches - first.hintMatches,
+				)
+				.map(({ section }) => section);
+		};
+		return {
+			readFx: Effect.fn("readKnowledgeFx")((input: KnowledgeInputSchema.Type) =>
+				Effect.suspend(() => {
+					const result = readContentFn(documents, input);
+					if (
+						isMatching(
+							{
+								error: P._,
+							},
+							result,
 						)
-							return Effect.fail(new Error(result.error));
-						if (Buffer.byteLength(result.text, "utf8") > readByteLimit)
-							return Effect.fail(
-								new Error(
-									"Knowledge response exceeds 32 KiB. Request smaller or fewer excerpts; no partial content was returned.",
-								),
-							);
-						return Effect.succeed(result);
-					}),
-				),
-				searchFx: Effect.fn("searchKnowledgeFx")((input: KnowledgeSearchInputSchema.Type) =>
-					Effect.sync(() => {
-						const queries = [
-							...new Map(
-								input.queries.map((query) => [
-									query.trim().toLowerCase(),
-									query.trim(),
-								]),
-							).values(),
-						];
-						return readSearchResultFn(
-							queries.map((query) => searchSectionsFn(query)),
-							queries,
-							input.limit,
+					)
+						return Effect.fail(new Error(result.error));
+					if (Buffer.byteLength(result.text, "utf8") > readByteLimit)
+						return Effect.fail(
+							new Error(
+								"Knowledge response exceeds 32 KiB. Request smaller or fewer excerpts; no partial content was returned.",
+							),
 						);
-					}),
-				),
-			} satisfies createKnowledgeFx.Result;
-		}),
+					return Effect.succeed(result);
+				}),
+			),
+			searchFx: Effect.fn("searchKnowledgeFx")((input: KnowledgeSearchInputSchema.Type) =>
+				Effect.sync(() => {
+					const queries = [
+						...new Map(
+							input.queries.map((query) => [
+								query.trim().toLowerCase(),
+								query.trim(),
+							]),
+						).values(),
+					];
+					return readSearchResultFn(
+						queries.map((query) => searchSectionsFn(query)),
+						queries,
+						input.limit,
+					);
+				}),
+			),
+		} satisfies createKnowledgeFx.Result;
+	}),
 );
 export namespace createKnowledgeFx {
-	export interface Source {
-		readonly topic: KnowledgeTopicSchema.Type;
-		readonly parent?: KnowledgeTopicSchema.Type;
-		readonly description: string;
-		readonly text: string;
-	}
 	export interface Result {
 		readonly readFx: (input: KnowledgeInputSchema.Type) => Effect.Effect<ReadResult, Error>;
 		readonly searchFx: (input: KnowledgeSearchInputSchema.Type) => Effect.Effect<SearchResult>;

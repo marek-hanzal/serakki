@@ -1,11 +1,34 @@
 import { KnowledgeTopicSchema } from "~/authoring-mcp/schema/KnowledgeTopicSchema";
 import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createKnowledgeFx } from "~/authoring-mcp/fx/createKnowledgeFx";
 import { KnowledgeInputSchema } from "~/authoring-mcp/schema/KnowledgeInputSchema";
 import { KnowledgeSearchInputSchema } from "~/authoring-mcp/schema/KnowledgeSearchInputSchema";
 
-const sources: readonly createKnowledgeFx.Source[] = [
+interface TopicFixture {
+	readonly topic: KnowledgeTopicSchema.Type;
+	readonly parent?: KnowledgeTopicSchema.Type;
+	readonly description: string;
+	readonly text: string;
+}
+
+const catalogFixture = vi.hoisted(
+	(): {
+		current?: readonly TopicFixture[];
+	} => ({}),
+);
+
+vi.mock("~/authoring-mcp/constant/KnowledgeCatalog", async (importOriginal) => {
+	const actual =
+		await importOriginal<typeof import("~/authoring-mcp/constant/KnowledgeCatalog")>();
+	return {
+		get KnowledgeCatalog() {
+			return catalogFixture.current ?? actual.KnowledgeCatalog;
+		},
+	};
+});
+
+const sources: readonly TopicFixture[] = [
 	{
 		topic: "overview",
 		description: "Start here",
@@ -55,6 +78,15 @@ const sources: readonly createKnowledgeFx.Source[] = [
 	},
 ];
 
+const acquireFixtureKnowledgeFn = (entries: readonly TopicFixture[] = sources) => {
+	catalogFixture.current = entries;
+	try {
+		return Effect.runSync(createKnowledgeFx());
+	} finally {
+		delete catalogFixture.current;
+	}
+};
+
 const searchInputFn = (queries: string[], limit = 6) =>
 	KnowledgeSearchInputSchema.parse({
 		queries,
@@ -76,7 +108,7 @@ describe("pinned knowledge discovery and reads", () => {
 	});
 
 	it("combines exact inclusive ranges, interactions overlaps and preserves caller data", async () => {
-		const knowledge = await Effect.runPromise(createKnowledgeFx(sources));
+		const knowledge = acquireFixtureKnowledgeFn();
 		const input = KnowledgeInputSchema.parse({
 			excerpts: [
 				{
@@ -129,16 +161,14 @@ describe("pinned knowledge discovery and reads", () => {
 	});
 
 	it("rejects invalid later ranges and oversized combined UTF-8 output without partial content", async () => {
-		const knowledge = await Effect.runPromise(
-			createKnowledgeFx(
-				sources.map((source) =>
-					source.topic === "patterns"
-						? {
-								...source,
-								text: `# Unicode\n${"🐺".repeat(9000)}\n`,
-							}
-						: source,
-				),
+		const knowledge = acquireFixtureKnowledgeFn(
+			sources.map((source) =>
+				source.topic === "patterns"
+					? {
+							...source,
+							text: `# Unicode\n${"🐺".repeat(9000)}\n`,
+						}
+					: source,
 			),
 		);
 		await expect(
@@ -184,17 +214,15 @@ describe("pinned knowledge discovery and reads", () => {
 	});
 
 	it("retrieves complete recipe boundaries and fairly interleaves independent fuzzy queries", async () => {
-		const knowledge = await Effect.runPromise(
-			createKnowledgeFx([
-				...sources,
-				{
-					topic: "authoring-spaces",
-					parent: "authoring",
-					description: "Space geometry",
-					text: "# Space layout\n\n## Geometry\n\nHint: edit_space, mask, board dimensions, initial placements\n\nResize a Space and preserve its initial Items.\n",
-				},
-			]),
-		);
+		const knowledge = acquireFixtureKnowledgeFn([
+			...sources,
+			{
+				topic: "authoring-spaces",
+				parent: "authoring",
+				description: "Space geometry",
+				text: "# Space layout\n\n## Geometry\n\nHint: edit_space, mask, board dimensions, initial placements\n\nResize a Space and preserve its initial Items.\n",
+			},
+		]);
 		const { text } = await Effect.runPromise(
 			knowledge.searchFx(
 				searchInputFn(
@@ -254,16 +282,14 @@ describe("pinned knowledge discovery and reads", () => {
 			(_, index) =>
 				`## Container ${index} ${"🐺".repeat(150)}\n\nA portable container with a room.\n`,
 		).join("\n");
-		const knowledge = await Effect.runPromise(
-			createKnowledgeFx(
-				sources.map((source) =>
-					source.topic === "gameplay"
-						? {
-								...source,
-								text: topic,
-							}
-						: source,
-				),
+		const knowledge = acquireFixtureKnowledgeFn(
+			sources.map((source) =>
+				source.topic === "gameplay"
+					? {
+							...source,
+							text: topic,
+						}
+					: source,
 			),
 		);
 		const { text, reads } = await Effect.runPromise(
