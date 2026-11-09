@@ -12,7 +12,6 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { StudioDisabledInputClassName } from "~/studio-control/constant/StudioDisabledInputClassName";
 import { Status } from "~/ui/ui/Status";
-import { Tooltip } from "~/ui/ui/Tooltip";
 
 interface StudioSearchComboboxProps extends useStudioSearchComboboxController.Props {
 	readonly clearLabel?: string;
@@ -29,7 +28,6 @@ interface StudioSearchComboboxProps extends useStudioSearchComboboxController.Pr
 	readonly required?: boolean;
 	readonly optionContentLayout?: "inline" | "stacked";
 	readonly renderOptionContentFn?: (option: StudioSearchOption) => ReactNode;
-	readonly renderOptionHintFn?: (option: StudioSearchOption) => ReactNode;
 	readonly renderPreviewFn: (option: StudioSearchOption) => ReactNode;
 	readonly renderSelectedPreviewFn?: (option: StudioSearchOption | undefined) => ReactNode;
 }
@@ -57,7 +55,6 @@ export const StudioSearchCombobox = ({
 	placeholder,
 	required = false,
 	renderOptionContentFn,
-	renderOptionHintFn,
 	renderPreviewFn,
 	renderSelectedPreviewFn,
 	searchFn,
@@ -117,7 +114,7 @@ export const StudioSearchCombobox = ({
 								layout: optionContentLayout,
 							},
 						});
-						const button = (
+						return (
 							<button
 								data-action={`select ${option.label.toLowerCase()}`}
 								key={option.id}
@@ -183,20 +180,6 @@ export const StudioSearchCombobox = ({
 								)}
 							</button>
 						);
-						const hint = renderOptionHintFn?.(option);
-						return hint === undefined || hint === null ? (
-							button
-						) : (
-							<Tooltip
-								key={option.id}
-								disabled={searchPending}
-								placement="right-start"
-								contentClassName="z-60 w-128"
-								content={hint}
-							>
-								{button}
-							</Tooltip>
-						);
 					})
 				: null,
 		[
@@ -208,7 +191,6 @@ export const StudioSearchCombobox = ({
 			searchPending,
 			renderPreviewFn,
 			renderOptionContentFn,
-			renderOptionHintFn,
 			optionContentLayout,
 			virtualized,
 			virtualOptions,

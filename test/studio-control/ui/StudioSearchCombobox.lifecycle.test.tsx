@@ -12,9 +12,7 @@ import {
 } from "./StudioSearchCombobox.lifecycle.test/fixture";
 
 it("retires an old result cursor through catalog shrink and return to an earlier result set", async () => {
-	const picker = await mountFn({
-		renderOptionHintFn: (option) => <span>{option.label}</span>,
-	});
+	const picker = await mountFn();
 	await act(async () => picker.input.click());
 	await act(async () =>
 		optionButtonsFn()[1]?.dispatchEvent(
