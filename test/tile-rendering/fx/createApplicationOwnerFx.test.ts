@@ -25,8 +25,8 @@ vi.mock("three/webgpu", async (importOriginal) => {
 	};
 });
 
-vi.mock("~/tile-rendering/fx/readGraphicsBackendFx", () => ({
-	readGraphicsBackendFx: () => Effect.succeed("webgpu"),
+vi.mock("~/tile-rendering/fx/readGraphicsAvailabilityFx", () => ({
+	readGraphicsAvailabilityFx: () => Effect.succeed(true),
 }));
 
 vi.mock("~/tile-rendering/fx/createDemandFrameLoopFx", () => ({

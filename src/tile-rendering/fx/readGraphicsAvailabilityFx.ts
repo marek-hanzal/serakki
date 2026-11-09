@@ -1,7 +1,15 @@
 import { Effect } from "effect";
-import { readGraphicsBackendFx } from "~/tile-rendering/fx/readGraphicsBackendFx";
 
-/** Projects the Board's required-capability admission before Launcher startup. */
+/** Launcher and Board share the same required WebGPU adapter admission. */
 export const readGraphicsAvailabilityFx = Effect.fn("readGraphicsAvailabilityFx")(() =>
-	readGraphicsBackendFx().pipe(Effect.map((backend) => backend !== undefined)),
+	Effect.tryPromise({
+		try: async () =>
+			navigator.gpu !== undefined &&
+			(await navigator.gpu.requestAdapter({
+				powerPreference: "high-performance",
+			})) !== null,
+		catch: () => false,
+	}).pipe(
+		Effect.catch(() => Effect.succeed(false)),
+	),
 );

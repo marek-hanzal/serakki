@@ -340,7 +340,7 @@ light. Static captures serialize complete map readiness, frame flush and pixel c
 live clock handoff. Retiring a preview interrupts queued/preparing work before disposing its GPU
 owners and shared texture leases.
 
-[readGraphicsBackendFx](../tile-rendering/fx/readGraphicsBackendFx.ts) admits a WebGPU adapter for
+[readGraphicsAvailabilityFx](../tile-rendering/fx/readGraphicsAvailabilityFx.ts) admits a WebGPU adapter for
 both Launcher and Board. The application checks the renderer actually initialized that backend;
 there is no WebGL fallback. Unsupported graphics use the existing terminal graphics screen.
 GPU/device failures stop the demand loop and report through the scene's critical-failure owner.

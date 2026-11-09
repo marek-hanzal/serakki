@@ -16,7 +16,7 @@ import { pass, vec4 } from "three/tsl";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import { createAtmosphereBloomFx } from "~/tile-rendering/fx/createAtmosphereBloomFx";
 import { createAtmosphereFogFx } from "~/tile-rendering/fx/createAtmosphereFogFx";
-import { readGraphicsBackendFx } from "~/tile-rendering/fx/readGraphicsBackendFx";
+import { readGraphicsAvailabilityFx } from "~/tile-rendering/fx/readGraphicsAvailabilityFx";
 import { createDemandFrameLoopFx } from "~/tile-rendering/fx/createDemandFrameLoopFx";
 import { readCanvasPointFx } from "~/tile-rendering/fx/readCanvasPointFx";
 
@@ -53,7 +53,7 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(fu
 	);
 	return yield* Effect.gen(function* () {
 		const runSyncFn = Effect.runSyncWith(yield* Effect.context<never>());
-		if ((yield* readGraphicsBackendFx()) === undefined)
+		if (!(yield* readGraphicsAvailabilityFx()))
 			return yield* Effect.fail(new Error("WebGPU is required to render the Board."));
 		const screen = {
 			width: Math.max(1, host.clientWidth),
