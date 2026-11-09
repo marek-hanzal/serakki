@@ -3,26 +3,23 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
-import { Effect } from "effect";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
-import { registrationArtworkPlugin } from "./src/application-build/plugin/registrationArtworkPlugin.ts";
-import { compileAccountMailTemplatesFx } from "./src/authentication-mail-build/fx/compileAccountMailTemplatesFx.ts";
 import { markdownHtmlPlugin } from "./src/application-build/plugin/markdownHtmlPlugin.ts";
 import { wikiPlugin } from "./src/application-build/plugin/wikiPlugin.ts";
 import wikiNavigation from "./wiki/navigation.json" with { type: "json" };
 
-const cloud = process.env.SERAKKI_HOST === "cloud";
-const buildOutput = cloud ? "./.out/web-build" : "./.output";
+const site = process.env.SERAKKI_BUILD_TARGET === "site";
+const buildOutput = site ? "./.out/web-build" : "./.output";
 const publicRoot = fileURLToPath(new URL("./.out/website-playground/public", import.meta.url));
-const accountMailTemplates = await Effect.runPromise(compileAccountMailTemplatesFx());
 export default defineConfig(({ command }) => {
 	const output = fileURLToPath(
 		new URL(command === "serve" ? "./.out/web-dev" : buildOutput, import.meta.url),
 	);
-	const clientOutput = `${output}/${cloud ? "client" : "public"}`;
+	const clientOutput = `${output}/${site ? "client" : "public"}`;
 	return {
 		// Other Vite entrypoints may run alongside Start without replacing its optimized dependencies.
+		appType: site ? "mpa" : "custom",
 		cacheDir: fileURLToPath(new URL("./.out/cache/vite-start", import.meta.url)),
 		base:
 			command === "serve"
@@ -46,10 +43,6 @@ export default defineConfig(({ command }) => {
 			plugins: () => [],
 		},
 		define: {
-			"import.meta.env.VITE_SERAKKI_APP_ORIGIN": JSON.stringify(
-				process.env.SERAKKI_APP_ORIGIN ?? "https://serakki.dev",
-			),
-			__SERAKKI_MAIL_TEMPLATES__: JSON.stringify(accountMailTemplates),
 			__WEBSITE_PLAYGROUND__: readFileSync(
 				new URL("./.out/website-playground/data.json", import.meta.url),
 				"utf8",
@@ -80,7 +73,6 @@ export default defineConfig(({ command }) => {
 		plugins: [
 			wikiPlugin,
 			markdownHtmlPlugin,
-			registrationArtworkPlugin,
 			tanstackStart({
 				serverFns: {
 					base: "/_server",
@@ -93,14 +85,14 @@ export default defineConfig(({ command }) => {
 					quoteStyle: "double",
 				},
 				spa: {
-					enabled: true,
+					enabled: !site,
 					maskPath: "/app-shell",
 				},
 				sitemap: {
 					enabled: false,
 				},
 				prerender: {
-					enabled: cloud,
+					enabled: site,
 					autoSubfolderIndex: true,
 					autoStaticPathsDiscovery: false,
 					crawlLinks: false,
@@ -116,8 +108,6 @@ export default defineConfig(({ command }) => {
 						),
 					),
 					"/",
-					"/login",
-					"/register",
 					"/legal/license",
 					"/legal/terms",
 					"/legal/privacy",
@@ -126,14 +116,6 @@ export default defineConfig(({ command }) => {
 					"/credits",
 					"/timeline",
 					"/changelog",
-					"/login/check-email",
-					"/login/unavailable",
-					"/register/check-email",
-					"/register/exists",
-					"/register/unknown",
-					"/register/unavailable",
-					"/register/overcrowded",
-					"/register/setup-failed",
 					"/board-demo",
 					"/studio-demo",
 					"/production-demo",
@@ -152,7 +134,7 @@ export default defineConfig(({ command }) => {
 				],
 				inlineDynamicImports: true,
 				noExternals: true,
-				serveStatic: !cloud,
+				serveStatic: !site,
 				output: {
 					dir: output,
 					serverDir: `${output}/server`,

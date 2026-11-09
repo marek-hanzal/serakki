@@ -6,7 +6,6 @@ export const createStudioProjectIdArtworkResourceUidDetailUsageViewFn = createCl
 	(
 		routeId:
 			| "/desktop/studio/$projectId/artwork/$resourceUid/detail/usage"
-			| "/my/studio/$projectId/artwork/$resourceUid/detail/usage"
 			| "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/usage",
 	) => {
 		return {

@@ -1,13 +1,12 @@
 import { homeProductFacts } from "../constant/homeProductFacts";
 import { Coins, Gift } from "lucide-react";
-import { Link } from "@tanstack/react-router";
 
-/** The short comparison explains today's two offers; future worlds belong to the Studio story. */
+/** The short comparison explains the desktop editions; future worlds belong to the Studio story. */
 export function OnlineInvitation() {
 	return (
 		<section
 			className="w-[1120px] mt-[70px] mb-[80px] scroll-mt-[48px] mx-auto max-[1280px]:w-[calc(100%_-_48px)] max-[1280px]:my-[48px]"
-			id="online"
+			id="editions"
 			data-ui="OnlineInvitation"
 		>
 			<h2 className="text-[64px] mb-[32px] max-[1280px]:text-[clamp(34px,9.5vw,48px)]">
@@ -60,19 +59,6 @@ export function OnlineInvitation() {
 					);
 				})}
 			</div>
-			<p className="mt-[24px] mb-0 text-[17px] leading-[1.6] text-panel-text">
-				{homeProductFacts.hosting.included}
-			</p>
-			<p className="mt-[12px] mb-0 text-[17px] leading-[1.6] text-panel-text">
-				{homeProductFacts.hosting.availability}{" "}
-				<Link
-					to="/legal/terms"
-					className="text-accent underline"
-				>
-					Read the Terms of Service
-				</Link>
-				.
-			</p>
 		</section>
 	);
 }

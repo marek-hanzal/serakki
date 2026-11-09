@@ -4,7 +4,6 @@ import { ProjectSectionIds } from "~/project-authoring/constant/ProjectSectionId
 export const createStudioProjectIdProjectDetailSectionIdRouteFn = (
 	routeId:
 		| "/desktop/studio/$projectId/project/detail/$sectionId"
-		| "/my/studio/$projectId/project/detail/$sectionId"
 		| "/studio-demo/studio/$projectId/project/detail/$sectionId",
 ) => {
 	return createFileRoute(routeId)({

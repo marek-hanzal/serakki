@@ -8,7 +8,6 @@ jq = "1.8.2"
 sops = "3.13.3"
 age = "1.3.2"
 "npm:@bunny.net/cli" = "0.21.1"
-"npm:portless" = "0.16.0"
 
 [env]
 _.file = { path = ".env.local", redact = true }

@@ -7,7 +7,6 @@ import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 export const createStudioProjectIdMaterialsMaterialUidRouteFn = (
 	routeId:
 		| "/desktop/studio/$projectId/materials/$materialUid"
-		| "/my/studio/$projectId/materials/$materialUid"
 		| "/studio-demo/studio/$projectId/materials/$materialUid",
 ) =>
 	createFileRoute(routeId)({

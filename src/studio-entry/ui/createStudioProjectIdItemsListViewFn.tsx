@@ -7,7 +7,6 @@ export const createStudioProjectIdItemsListViewFn = createClientOnlyFn(
 	(
 		routeId:
 			| "/desktop/studio/$projectId/items/list"
-			| "/my/studio/$projectId/items/list"
 			| "/studio-demo/studio/$projectId/items/list",
 	) => ({
 		component: () => {

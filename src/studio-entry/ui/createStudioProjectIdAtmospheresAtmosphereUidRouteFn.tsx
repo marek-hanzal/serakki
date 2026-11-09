@@ -7,7 +7,6 @@ import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 export const createStudioProjectIdAtmospheresAtmosphereUidRouteFn = (
 	routeId:
 		| "/desktop/studio/$projectId/atmospheres/$atmosphereUid"
-		| "/my/studio/$projectId/atmospheres/$atmosphereUid"
 		| "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid",
 ) =>
 	createFileRoute(routeId)({

@@ -1,7 +1,7 @@
 import { homeProductFacts } from "~/site-home/constant/homeProductFacts";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
-import { RegistrationAction } from "./RegistrationAction";
+import { EditionAction } from "./EditionAction";
 
 /** Offer the player's next adventure without acquiring another game session. */
 export function FurtherExperiments() {
@@ -25,9 +25,9 @@ export function FurtherExperiments() {
 					<p className="text-[19px] text-muted-paper my-[24px] mx-0">
 						{homeProductFacts.finalInvitation}
 					</p>
-					<RegistrationAction
+					<EditionAction
 						className="w-[450px]"
-						label="Start my adventure"
+						label="Explore the editions"
 					/>
 				</div>
 				<ArtworkImage

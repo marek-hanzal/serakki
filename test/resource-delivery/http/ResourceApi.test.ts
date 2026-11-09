@@ -8,23 +8,16 @@ import { handleGameMediaFn } from "~/resource-delivery/handler/handleGameMediaFn
 import { readProjectResourceVersionFn } from "~/project-authoring/fn/readProjectResourceVersionFn";
 const backendState = vi.hoisted(() => ({
 	readLocalFn: vi.fn(),
-	runCloudFn: vi.fn(),
 }));
 
 vi.mock("~/application-backend/fx/readLocalBackendFx", async () => ({
 	readLocalBackendFx: (await import("effect")).Effect.sync(() => backendState.readLocalFn()),
-}));
-vi.mock("~/application-backend/fx/createCloudHostFx", async () => ({
-	createCloudHostFx: (await import("effect")).Effect.sync(() => backendState.runCloudFn()),
 }));
 
 let root = "";
 beforeEach(async () => {
 	root = await realpath(await mkdtemp(join(tmpdir(), "serakki-resource-http-")));
 	backendState.readLocalFn.mockReturnValue(undefined);
-	backendState.runCloudFn.mockImplementation(() => {
-		throw new Error("Local resource delivery must not acquire the cloud backend.");
-	});
 });
 afterEach(async () => {
 	await rm(root, {
@@ -98,7 +91,6 @@ it("serves exact project and resource identities and rejects stale versions", as
 	const unknown = new URL(url);
 	unknown.searchParams.set("projectId", JSON.stringify("project:\ufffd"));
 	expect((await handleStudioMediaFn(new Request(unknown))).status).toBe(404);
-	expect(backendState.runCloudFn).not.toHaveBeenCalled();
 });
 
 it("resolves every Game media request against its current session grant and rejects retired grants", async () => {
@@ -131,5 +123,4 @@ it("resolves every Game media request against its current session grant and reje
 	expect(await response.text()).toBe("tree");
 	readResourceFn.mockReturnValue(undefined);
 	expect((await handleGameMediaFn(new Request(url))).status).toBe(404);
-	expect(backendState.runCloudFn).not.toHaveBeenCalled();
 });

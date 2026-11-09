@@ -1,4 +1,3 @@
-import { BunnyDirectoryAccessSchema } from "~/resource-delivery/schema/BunnyDirectoryAccessSchema";
 import { compareGameDirectorySourcesFn } from "~/game-catalog/fn/compareGameDirectorySourcesFn";
 import { Effect } from "effect";
 import { readGameDirectoryDescriptorFn } from "~/game-catalog/fn/readGameDirectoryDescriptorFn";
@@ -30,10 +29,6 @@ export const readGameDirectoryCandidatesFx = Effect.fn("readGameDirectoryCandida
 							version: descriptor.version,
 							config,
 							resources: file.resources,
-							resourceAccess:
-								file.resourceAccess === undefined
-									? undefined
-									: BunnyDirectoryAccessSchema.parse(file.resourceAccess),
 						},
 					};
 				},

@@ -50,8 +50,6 @@ const isPublicDocumentFn = (matches: ReadonlyArray<MakeRouteMatchUnion>) =>
 		match(route.routeId)
 			.with(
 				"/",
-				"/login",
-				"/register",
 				"/legal/license",
 				"/legal/terms",
 				"/legal/privacy",
@@ -64,9 +62,6 @@ const isPublicDocumentFn = (matches: ReadonlyArray<MakeRouteMatchUnion>) =>
 			)
 			.otherwise(() => false),
 	);
-
-const isAccountDocumentFn = (matches: ReadonlyArray<MakeRouteMatchUnion>) =>
-	matches.some((route) => route.routeId === "/login" || route.routeId === "/register");
 
 const isSameStudioArtworkDetailTransitionFn = (
 	from: ReadonlyArray<MakeRouteMatchUnion>,
@@ -92,13 +87,6 @@ const isSameStudioArtworkDetailTransitionFn = (
 
 const isHeroRouteFn = (route: VisualRouteId) => route !== "board" && route !== "studio";
 
-const readHostedPackageIdFn = (matches: ReadonlyArray<MakeRouteMatchUnion>) => {
-	for (const route of matches) {
-		if (route.routeId === "/my/game/$packageId") return route.params.packageId;
-	}
-	return undefined;
-};
-
 /** Selects one explicit pair plus one broad scene relationship for every visible route change. */
 export const resolveRouteViewTransitionTypesFx = Effect.fn("resolveRouteViewTransitionTypesFx")(
 	({
@@ -113,31 +101,16 @@ export const resolveRouteViewTransitionTypesFx = Effect.fn("resolveRouteViewTran
 		Effect.sync(() => {
 			if (fromMatches === undefined || !pathChanged) return false;
 			if (isPublicDocumentFn(fromMatches) && isPublicDocumentFn(toMatches)) {
-				if (isAccountDocumentFn(fromMatches) && isAccountDocumentFn(toMatches)) {
-					return [
-						"serakki-site",
-						"serakki-account",
-					];
-				}
 				return [
 					"serakki-site",
 				];
 			}
 			if (isSameStudioArtworkDetailTransitionFn(fromMatches, toMatches)) return false;
-			if (
-				fromMatches.some((route) => route.routeId === "/my") &&
-				toMatches.some((route) => route.routeId === "/my") &&
-				readHostedPackageIdFn(fromMatches) !== readHostedPackageIdFn(toMatches)
-			)
-				return [
-					"serakki-entry",
-				];
 			const from = readVisualRouteIdFn(fromMatches);
 			const to = readVisualRouteIdFn(toMatches);
 			if (from === undefined || to === undefined) {
 				return false;
 			}
-			// biome-ignore lint/plugin/review-if-heavy-block: Document transitions and exact project or package changes take precedence before classifying the remaining visual route pair.
 			if (from === "entry" || to === "entry")
 				return [
 					"serakki-entry",

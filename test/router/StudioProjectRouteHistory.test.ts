@@ -1,17 +1,12 @@
 // @vitest-environment jsdom
 
 import { Deferred, Effect, SubscriptionRef } from "effect";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it } from "vitest";
 import {
 	createStudioProjectRouteHarness,
 	setUpStudioProjectRouteTest,
 	tearDownStudioProjectRouteTest,
 } from "~test/router/StudioProjectRouteLifecycle.test/createStudioProjectRouteHarness";
-
-vi.mock(
-	"virtual:registration-artwork",
-	() => import("~test/registration/support/registrationArtwork"),
-);
 
 beforeEach(setUpStudioProjectRouteTest);
 afterEach(tearDownStudioProjectRouteTest);

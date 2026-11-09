@@ -11,7 +11,6 @@ export const createStudioProjectIdProjectFormSectionIdViewFn = createClientOnlyF
 	(
 		routeId:
 			| "/desktop/studio/$projectId/project/form/$sectionId"
-			| "/my/studio/$projectId/project/form/$sectionId"
 			| "/studio-demo/studio/$projectId/project/form/$sectionId",
 	) => {
 		return {

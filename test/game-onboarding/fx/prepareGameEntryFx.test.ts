@@ -41,11 +41,6 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 				url: "https://media.test/water.avif",
 			},
 		],
-		resourceAccess: {
-			baseUrl: "https://media.test",
-			prefix: "/entry/",
-			expiresAt: 2_000_000_000,
-		},
 		source: "user",
 		overridesBundled: false,
 	};
@@ -74,9 +69,6 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 	const readPreferenceFx = vi.fn<() => Effect.Effect<boolean, unknown>>(() =>
 		Effect.fail(new Error("Preferences unavailable")),
 	);
-	const createMediaUrlFx = vi.fn((media: GameDirectoryStorage.Media) =>
-		Effect.succeed(media.url),
-	);
 	const mutateFx = vi.fn(() => Effect.die("Entry must not mutate player storage."));
 	const directoryStorage: GameDirectoryStorage = {
 		listFx: Effect.die("Entry must not scan the catalog."),
@@ -89,7 +81,6 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 					: [],
 			),
 		removeFx: mutateFx,
-		createMediaUrlFx,
 	};
 	const saveStorage: GameSaveStorage = {
 		readFx: readSaveFx,
@@ -118,7 +109,6 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 		packageId,
 	});
 	expect(readPreferenceFx).not.toHaveBeenCalled();
-	expect(createMediaUrlFx).not.toHaveBeenCalled();
 
 	readSaveFx
 		.mockClear()
@@ -129,7 +119,6 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 	expect(fresh?.tutorialSeen).toBe(false);
 	expect(readSaveFx).not.toHaveBeenCalled();
 	expect(readPreferenceFx).toHaveBeenCalledOnce();
-	expect(createMediaUrlFx).toHaveBeenCalledTimes(2);
 
 	readSaveFx.mockReturnValue(
 		Effect.succeed(
@@ -166,7 +155,6 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 	const mixedCause = Cause.combine(Cause.fail(readFailure), Cause.die(readDefect));
 	readSaveFx.mockReturnValue(Effect.failCause(mixedCause));
 	readPreferenceFx.mockClear();
-	createMediaUrlFx.mockClear();
 	const failed = await Effect.runPromiseExit(prepareFx());
 	expect(Exit.isFailure(failed)).toBe(true);
 	if (!Exit.isFailure(failed)) throw new Error("Mixed Current failure was swallowed.");
@@ -175,6 +163,5 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 	expect(failure && Cause.isFailReason(failure) ? failure.error : undefined).toBe(readFailure);
 	expect(defect && Cause.isDieReason(defect) ? defect.defect : undefined).toBe(readDefect);
 	expect(readPreferenceFx).not.toHaveBeenCalled();
-	expect(createMediaUrlFx).not.toHaveBeenCalled();
 	expect(mutateFx).not.toHaveBeenCalled();
 });

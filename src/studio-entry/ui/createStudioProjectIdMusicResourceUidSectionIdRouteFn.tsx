@@ -4,7 +4,6 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 export const createStudioProjectIdMusicResourceUidSectionIdRouteFn = (
 	routeId:
 		| "/desktop/studio/$projectId/music/$resourceUid/$sectionId"
-		| "/my/studio/$projectId/music/$resourceUid/$sectionId"
 		| "/studio-demo/studio/$projectId/music/$resourceUid/$sectionId",
 ) => {
 	return createFileRoute(routeId)({

@@ -38,10 +38,10 @@
 
 /* @PLAYTEST Includes the 52/96px banner; restore 142/120px when removing it. */
 :root {
-	--site-header-height: 194px;
+	--site-header-height: 142px;
 }
 @media (width < 1280px) {
 	:root {
-		--site-header-height: 216px;
+		--site-header-height: 120px;
 	}
 }

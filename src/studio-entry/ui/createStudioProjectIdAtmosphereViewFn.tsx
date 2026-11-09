@@ -12,10 +12,8 @@ export const createStudioProjectIdAtmosphereViewFn = createClientOnlyFn(
 	(
 		routeId:
 			| "/desktop/studio/$projectId/atmospheres/$atmosphereUid/detail"
-			| "/my/studio/$projectId/atmospheres/$atmosphereUid/detail"
 			| "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid/detail"
 			| "/desktop/studio/$projectId/atmospheres/$atmosphereUid/form"
-			| "/my/studio/$projectId/atmospheres/$atmosphereUid/form"
 			| "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid/form",
 		mode: "detail" | "form",
 	) => ({

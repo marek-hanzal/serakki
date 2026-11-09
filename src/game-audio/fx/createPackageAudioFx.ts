@@ -90,7 +90,7 @@ export const createPackageAudioFx = Effect.fn("createPackageAudioFx")(function* 
 						new Error("The audio package changed after Game acquisition."),
 					);
 				const urls = yield* Effect.acquireRelease(
-					createGameMediaUrlsFx(loaded, storage),
+					createGameMediaUrlsFx(loaded),
 					(value) => value.releaseFx,
 				);
 				const audio = yield* Effect.acquireRelease(

@@ -13,7 +13,6 @@ export const createStudioProjectIdProjectDetailSectionIdViewFn = createClientOnl
 	(
 		routeId:
 			| "/desktop/studio/$projectId/project/detail/$sectionId"
-			| "/my/studio/$projectId/project/detail/$sectionId"
 			| "/studio-demo/studio/$projectId/project/detail/$sectionId",
 	) => {
 		return {

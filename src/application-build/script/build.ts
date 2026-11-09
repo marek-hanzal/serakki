@@ -34,9 +34,11 @@ Effect.gen(function* () {
 			await builder.buildApp();
 			const client = builder.environments.client;
 			if (client === undefined) throw new Error("Missing Vite client build environment.");
-			const shell = resolve(client.config.root, client.config.build.outDir, "_shell.html");
+			const entrypoint =
+				process.env.SERAKKI_BUILD_TARGET === "site" ? "index.html" : "_shell.html";
+			const shell = resolve(client.config.root, client.config.build.outDir, entrypoint);
 			if (!(await stat(shell)).isFile())
-				throw new Error(`Expected a regular SPA shell file: ${shell}`);
+				throw new Error(`Expected a regular application entrypoint: ${shell}`);
 			return;
 		}
 		const { build, createServer } = await import("electron-vite");

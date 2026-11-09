@@ -6,7 +6,6 @@ import { createFileRoute } from "@tanstack/react-router";
 export const createStudioProjectIdSpacesSpaceUidFormRouteFn = (
 	routeId:
 		| "/desktop/studio/$projectId/spaces/$spaceUid/form"
-		| "/my/studio/$projectId/spaces/$spaceUid/form"
 		| "/studio-demo/studio/$projectId/spaces/$spaceUid/form",
 ) => {
 	return createFileRoute(routeId)({

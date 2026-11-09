@@ -12,7 +12,7 @@ locals {
 resource "resend_domain" "mail" {
   name           = local.mail_domain
   region         = local.config.mail.region
-  sending        = "enabled"
+  sending        = "disabled"
   receiving      = "enabled"
   open_tracking  = false
   click_tracking = false
@@ -65,17 +65,10 @@ resource "resend_domain_verification" "mail" {
   }))
 }
 
-resource "resend_api_key" "auth" {
-  name       = "${local.name}-auth"
-  permission = "sending_access"
-  domain_id  = resend_domain.mail.id
-}
-
 output "mail" {
   description = "Public mail identity; all addresses at the receiving domain share one Resend collection."
   value = {
     domain    = local.mail_domain
-    sender    = "${local.config.mail.sender}@${local.mail_domain}"
     domain_id = resend_domain.mail.id
     status    = resend_domain_verification.mail.status
   }

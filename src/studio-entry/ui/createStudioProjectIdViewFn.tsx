@@ -13,12 +13,7 @@ import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ProjectResour
 import * as AtomRef from "effect/reactivity/AtomRef";
 
 export const createStudioProjectIdViewFn = createClientOnlyFn(
-	(
-		routeId:
-			| "/desktop/studio/$projectId"
-			| "/my/studio/$projectId"
-			| "/studio-demo/studio/$projectId",
-	) => {
+	(routeId: "/desktop/studio/$projectId" | "/studio-demo/studio/$projectId") => {
 		const useStudioRecoveryNavigation = () => {
 			const navigation = useStudioHostNavigation();
 			const { projectId } = getRouteApi(routeId).useParams();

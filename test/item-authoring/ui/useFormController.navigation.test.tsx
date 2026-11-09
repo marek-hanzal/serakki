@@ -53,7 +53,7 @@ const createFixture = async (
 	itemUid: string,
 	studioEntry:
 		| "/desktop/studio/$projectId"
-		| "/my/studio/$projectId" = "/desktop/studio/$projectId",
+		| "/desktop/studio/$projectId" = "/desktop/studio/$projectId",
 ) => {
 	const original = studioTestConfig.items.water;
 	if (original === undefined) throw new Error("Missing synthetic Water item.");
@@ -180,8 +180,8 @@ const createFixture = async (
 };
 
 describe("Item form draft route ownership", () => {
-	it("retains the cloud Studio draft while navigating to another section in the selected branch", async () => {
-		const fixture = await createFixture("item:water", "/my/studio/$projectId");
+	it("retains the Studio draft while navigating to another section in the selected branch", async () => {
+		const fixture = await createFixture("item:water", "/desktop/studio/$projectId");
 		const initialForm = fixture.readControllerFn().form;
 		await act(async () => {
 			await fixture.router.navigate({
@@ -193,7 +193,7 @@ describe("Item form draft route ownership", () => {
 			});
 		});
 		expect(fixture.router.state.matches.at(-1)?.routeId).toBe(
-			"/my/studio/$projectId/items/$itemUid/form/$sectionId",
+			"/desktop/studio/$projectId/items/$itemUid/form/$sectionId",
 		);
 		expect(fixture.owner.getSnapshotFn().promptOpen).toBe(false);
 		expect(fixture.readControllerFn().form).toBe(initialForm);

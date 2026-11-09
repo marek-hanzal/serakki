@@ -4,10 +4,7 @@ import { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCa
 
 /** Native file routes share their tool behavior while owning distinct route instances. */
 export const createStudioProjectIdArtworkRouteFn = (
-	routeId:
-		| "/desktop/studio/$projectId/artwork"
-		| "/my/studio/$projectId/artwork"
-		| "/studio-demo/studio/$projectId/artwork",
+	routeId: "/desktop/studio/$projectId/artwork" | "/studio-demo/studio/$projectId/artwork",
 ) => {
 	interface StudioArtworkSearch {
 		readonly filter?: ArtworkCatalogFilterSchema.Type;

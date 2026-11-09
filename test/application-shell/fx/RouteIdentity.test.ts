@@ -151,7 +151,6 @@ describe("exact identity route transport", () => {
 			"/desktop/enter-game/$packageId",
 			"/desktop/action/load-game/$packageId",
 			"/desktop/game/$packageId/board",
-			"/my/game/$packageId/board",
 		] as const) {
 			const location = router.buildLocation({
 				to,

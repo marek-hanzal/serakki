@@ -3,7 +3,7 @@ import { BackendRequest } from "~/application-backend/service/BackendRequest";
 import { type LocalBackend } from "~/application-backend/service/LocalBackend";
 import { type LocalServices } from "~/application-backend/type/LocalServices";
 import { runLocalRequestFn } from "~/application-backend/runtime/runLocalRequestFn";
-/** Native server functions cannot acquire filesystem capabilities in a cloud process. */
+/** Run an admitted native request under its active client permit. */
 export const runLocalBackendFn = <A, E>(
 	admitted: {
 		readonly local: LocalBackend;

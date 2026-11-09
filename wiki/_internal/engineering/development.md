@@ -103,100 +103,11 @@ defines setup, timing, validation and transport coverage.
 
 ## Application builds and infrastructure
 
-One root Start app owns public, `/my` and `/desktop` routes. `argc build-web`
-prepares authored landing inputs and compiles the cloud client plus standard Node
-Fetch server into `.out/web-build/{client,server}` for local HTTPS preview. It
-accepts no environment argument and needs no cloud credentials or DATABASE_URL.
-The local application uses https://serakki.localhost:1355 and the configured dev
-pack/CDN origins. `build-desktop` instead builds Start with the native filesystem
-backend under `.output/` for Electron; Start compilation is an internal step.
+The root Start application composes the static website and Electron's local application. `argc build-web` prepares the authored examples and builds the public files into `.out/web-build/client/`. `argc preview-web` serves those files at http://127.0.0.1:4173. Use `argc dev-web` for HMR at that same address; `--project <path>` selects an alternate portable playground with the required website media roles. Restart preparation after changing authored resources.
 
-Local and Terraform builds share the same disposable `.out/web-build/` directory.
-Each build removes the preceding application before preparing its replacement.
-The last build owns the bytes: do not build/deploy concurrently, and after a
-Terraform build run `argc build-web` again before local preview. Preview does not
-identify or repair a deployment-configured build.
+Terraform and local site builds share disposable output. Keep its exact bytes available from plan through apply. After a Terraform build, run `argc build-web` again to prepare local URLs before using `argc preview-web`. Electron compiles its local Start server and renderer under `.output/` as part of the desktop build.
 
-`argc deploy <workspace>` is the complete deployment entrypoint, including first setup. By default it first rebuilds and verifies all four desktop installers from current source, then prepares that workspace's private age identity, requests missing/rejected account keys, saves them in `infra/secrets.<workspace>.enc.json`, prepares the shared state backend/providers and requested workspace, then runs Terraform mail registration followed by the complete application apply. No credentials fall back to dev, prod or a shared secret file. `argc infra-init <workspace>` performs only the preparation. The supplied `STRIPE_API_KEY` determines the Stripe account/mode independently of the Terraform workspace; setup also preserves and requests `STRIPE_PUBLIC_KEY` for the planned integrated checkout. The complete Terraform graph runs one credential-free compiler during plan, using explicit origins, mode and source projects. It builds unprepared official games or admits the current Builds handed off by this deploy, projects the authored website for cloud delivery, builds the root Start application and the standalone migration, then admits the exact output files. HCL maps original compiler paths to Site/CDN/Public/Premium/Community, creates the API ZIP and owns migration, upload, Function deployment, purge and cleanup. There is no intermediate deployment manifest to reuse and no separate web packaging command.
-
-`argc deploy dev --skip-binaries` deploys current hosted sources without building, uploading or purging desktop installers. Existing installer objects and Terraform identities remain untouched. The command selects the hosted publication dependency graph and does not reuse a desktop `prepared` map; the compiler builds current sources. Its explicit `publish_binaries=false` guard rejects any accidental installer reconciliation.
-
-Build may repeat on every plan. With deterministic output bytes, unchanged configuration and no remote drift, Terraform plans no deployment writes or purges. Content hashes drive uploads and API deployment; failed purges remain retryable. `argc infra-plan <workspace>` performs the same compilation on an initialized workspace with registered mail and saves a private plan/graph for inspection; it makes no cloud writes. Applying a saved plan needs its local artifacts to remain unchanged; `argc deploy` builds the complete desktop matrix before its own current interactive Terraform plan.
-
-[`infra/README.md`](../../../infra/README.md) owns Terraform, SOPS, pinned providers and workspace configuration. To add `beta`, first provide its complete `infra/workspace.json` entry with explicit origins, DNS, Neon organization and other deployment settings; `argc deploy beta` then requests its own keys and initializes the workspace. An unknown workspace fails before secret or cloud access and lists available configured names. Setup never clones another workspace's configuration or credentials. The dev deployment is the hosted verification environment. Cloud Game reads current admitted packs from trusted S3 sources; Hub reads public static catalogue snapshots. PostgreSQL has no game catalog, publication candidate or storage index. Game content changes require no compiled API catalog or SQL activation.
-
-Terraform publishes active Stripe offers after applying Stripe Products and generates
-each `catalog/games.json` from all current packs in its actual storage channel,
-including Community. Changed managed manifests settle before generation; all three
-channels must admit before any card upload. S3 Sync owns exact artifact hashes and
-native retryable URL purges complete before application HTML publication. A failed
-read, upload or purge fails deployment; stable bytes and no remote drift request no
-writes or purges. No separate post-deploy command is required.
-`argc game-catalog-refresh <workspace>` remains an explicit maintenance operation
-for out-of-band pack changes, without building or calling Neon. Personal licenses remain live
-through the authenticated API. Open `POST /api/catalog/refresh` also publishes
-the same JSONs without purge. It admits one global attempt per five minutes,
-returns429 with `Retry-After: 300` for excess attempts and uses current CDN freshness. See [catalogue publication](../../../infra/README.md#public-catalogue-publication).
-
-For ongoing web work, run the current source with HMR:
-
-```bash
-argc dev-web
-```
-
-Select another portable project for the local Studio demo and playground:
-
-```bash
-argc dev-web --project path/to/portable-playground
-```
-
-The default remains `game/serakki-web`. The selected project must include the
-website's named Artwork/Image roles. Mini's gameplay project does not include that
-library: use a prepared preview copy with Mini's unchanged config and the existing
-website role resources. Selecting a project does not modify or migrate it.
-
-This prepares the selected project's authored assets once, then runs the root Start app's
-Vite development server at https://serakki.localhost:1355. Source and stylesheet
-edits update through HMR without compiling the production application. Auth and
-protected pages use the same deployed dev runtime configuration as `preview-web`.
-The dev server uses same-origin module URLs and its own `.out/web-dev` output,
-so prepared application documents cannot shadow source routes. Its isolated
-`.out/cache/vite-start` dependency cache keeps concurrent Vite tools from replacing
-the application's optimized dependencies. Generated `.out`
-and `.output` files do not trigger source-page reloads.
-Website preparation and the HTTPS proxy receive no runtime credentials; only the
-application child loads them. Restart this command after changing authored
-Serakki Web resources. Dev and preview share one local route; stop the current
-run before starting the other.
-
-For production-output verification, build and preview remain separate operations:
-
-```bash
-argc build-web
-argc preview-web
-```
-
-`argc preview-web` runs the existing `.out/web-build/` application against cloud
-dev at https://serakki.localhost:1355. Missing server, landing document or SPA
-shell fails with a build instruction before secrets/state access or proxy startup.
-Preview neither builds nor runs migrations. Portless owns the loopback port,
-process lifetime and HTTPS route; only its application child decrypts
-`infra/secrets.dev.enc.json` and reads the configured dev Terraform state.
-That child receives the deployed dev
-runtime configuration and opens the prepared Start listener. Portless and
-configured Auth trusted origins are required on macOS; Docker is not used.
-Project/save edits affect dev; the local landing pack stays under `/__packs`.
-Ctrl+C retires this run's server/route and retains the shared proxy/cache. Server
-output streams directly to the terminal. After source or authored input changes,
-repeat build then preview; HMR is not required.
-
-Run `argc deploy dev` after schema or hosted runtime-configuration changes.
-Terraform alone executes the production migration runner during apply. Preview
-requires complete deployed configuration and reports missing settings before
-opening its listener; it never repairs dev database schema or infrastructure.
-Do not overwrite artifacts between a saved Terraform plan and its apply.
-
-Use `argc --help` for exact current arguments.
+`argc deploy <workspace>` publishes the public website and manages its domain and support mail. [Infrastructure operations](../../../infra/README.md) owns setup and the publication graph. Desktop builds and Steam delivery use the separate release flow.
 
 ## Local development and CLI
 
@@ -215,7 +126,7 @@ remains usable independently of its Settings installation shortcut.
 the renderer host. It is never saved, does not enable save-scoped cheats, and is
 independent of application edition, deployment environment and `--steam`.
 Restart without it to hide the section again. It does not open a debugging port:
-the unpackaged `--control` flow remains separate. Hosted web routes do not expose
+the unpackaged `--control` flow remains separate. The public website does not expose
 this native Settings section and have no new mode or launch option.
 
 ```bash
@@ -324,7 +235,7 @@ Start/Nitro separately in the current macOS Preview when changing that boundary.
 Desktop Steam integration is optional and enabled only by the process argument
 `--steam`. Steam launch options must include that argument. Application mode
 selects Mini App ID **5475010** or Game App ID **5475020**. Ordinary standalone
-launches do not load Koffi or Steam; cloud and demo compositions have no provider.
+launches do not load Koffi or Steam; website examples have no provider.
 There is no Steam login button or Serakki-account binding. Shift+Tab opens Steam's own overlay. The trusted native bridge also exposes exact overlay, Store and Community commands; the Game Menu contains no Steam buttons or availability polling. Activation pauses through the existing Game Menu, which stays open after the overlay closes.
 
 Without `--data`, both Steam editions select the same `.serakki-steam-<SteamID>`
@@ -578,7 +489,7 @@ preserves the previous MD.
 Run `argc test <paths...>` for focused regression feedback, `argc typecheck`
 for source, test, Electron and repository-entrypoint types, and
 `argc check --project game/serakki --project game/serakki-mini` for
-the complete repository gate. `check --skip-game --skip-tests` retains both cloud
+the complete repository gate. `check --skip-game --skip-tests` retains both public site
 and native application builds while explicitly skipping native game preparation
 and tests.
 
@@ -724,9 +635,7 @@ output directory. All accepted
 packagers settle, including after failure or interruption, before the next mode
 can replace their shared prepared inputs. Separate builds still run sequentially.
 Ordinary `build-desktop` creates unsigned installers without contacting Apple.
-`release` and deploy with binaries explicitly select signed and notarized macOS
-DMGs; Windows artifacts remain unsigned. `deploy --skip-binaries` skips
-desktop packaging entirely. Packaging does not launch or publish applications. The
+`release` explicitly selects signed and notarized macOS DMGs; Windows artifacts remain unsigned. Packaging does not launch or publish applications. The
 [`afterPack` hook](../../../electron/builder/afterPack.mjs) invokes the canonical
 `verify_packaged_steam` operation before signing can change Koffi or Steam native
 bytes. Game and legal payload checks still run against the completed application.
@@ -935,14 +844,7 @@ it does not trigger Steam delivery.
 
 Actual installation, application launch and gameplay smoke are separate validation
 of the produced bytes; packaging success does not claim runtime proof. macOS
-release packaging requires signing and notarization. By default `argc deploy dev` runs the same complete signed desktop build
-recipe before Terraform builds/publishes current hosted content and these fresh
-installers for both editions. Existing local files never replace this fresh build.
-Terraform compares their SHA-256 and acknowledged remote identity, replaces
-changed files at the same URLs without requiring a version bump, repairs remote
-drift and requests exact CDN purges. Any build/admission failure stops deployment.
-Keep the local files unchanged through apply. Use `--skip-binaries` for a hosted-only deployment that retains existing installers.
-See [`infra/README.md`](../../../infra/README.md#desktop-installers) for publication details.
+release packaging requires signing and notarization. Steam delivery uses the artifacts prepared by the release command.
 
 [`changelog/README.md`](../../../changelog/README.md) owns release notes;
 [`VERSION.md`](version.md) owns compatibility and immutable tags.
@@ -951,4 +853,4 @@ See [`infra/README.md`](../../../infra/README.md#desktop-installers) for publica
 
 `game/serakki-web` is the website's portable authored project. Application builds internally validate/build it and emit `.out/website-playground` metadata and prepared public inputs. `argc build-web` invokes this preparation before the root build; `argc preview-web` serves the prepared output without repeating any content preparation.
 
-The root build prerenders landing, legal and public Auth entry/outcome documents and emits the product SPA shell. Login and registration use neutral static forms; their code forms hydrate only admitted email and return search values; OTP travels only in POST bodies. Board, production and memory-router Studio frames are routes in that same build with independent physical document lifetimes. `src/site-home/README.md` owns exact slot/Image bindings. Website media preparation copies admitted opaque pack bodies and creates only the site favicon, social formats and OTP mail decoration; it never changes authored sources or the game resource contract. `public/` contains only web inputs. Native preparation stages the canonical `.pr/brand/serakki-logo.png` and `.pr/brand/serakki-mini-logo.png` directly as `/hero.png` and `/mini-hero.png`, alongside `assets/icon-512.png` as `/icon-512.png`. The immutable application mode selects its launcher fallback; cloud preparation never stages these native assets. [Brand artwork ownership](../../../.pr/brand/README.md) distinguishes editorial masters from required portable project bodies and channel exports.
+The public build prerenders landing, legal, wiki and demo entry documents. The Electron build emits its own local SPA shell. Board, production and memory-router Studio frames are routes in that same build with independent physical document lifetimes. `src/site-home/README.md` owns exact slot/Image bindings. Website media preparation copies admitted opaque pack bodies and creates only the site favicon, social formats ; it never changes authored sources or the game resource contract. `public/` contains only web inputs. Native preparation stages the canonical `.pr/brand/serakki-logo.png` and `.pr/brand/serakki-mini-logo.png` directly as `/hero.png` and `/mini-hero.png`, alongside `assets/icon-512.png` as `/icon-512.png`. The immutable application mode selects its launcher fallback; public site preparation never stages these native assets. [Brand artwork ownership](../../../.pr/brand/README.md) distinguishes editorial masters from required portable project bodies and channel exports.

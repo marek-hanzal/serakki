@@ -4,10 +4,7 @@ import { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogF
 
 /** Native file routes share their tool behavior while owning distinct route instances. */
 export const createStudioProjectIdImagesRouteFn = (
-	routeId:
-		| "/desktop/studio/$projectId/images"
-		| "/my/studio/$projectId/images"
-		| "/studio-demo/studio/$projectId/images",
+	routeId: "/desktop/studio/$projectId/images" | "/studio-demo/studio/$projectId/images",
 ) => {
 	interface StudioImagesSearch {
 		readonly filter?: ImageCatalogFilterSchema.Type;

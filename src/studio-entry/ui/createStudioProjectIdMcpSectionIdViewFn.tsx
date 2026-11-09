@@ -7,7 +7,6 @@ export const createStudioProjectIdMcpSectionIdViewFn = createClientOnlyFn(
 	(
 		routeId:
 			| "/desktop/studio/$projectId/mcp/$sectionId"
-			| "/my/studio/$projectId/mcp/$sectionId"
 			| "/studio-demo/studio/$projectId/mcp/$sectionId",
 	) => {
 		return {

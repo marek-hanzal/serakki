@@ -7,7 +7,6 @@ export const createStudioProjectIdSfxResourceUidSectionIdViewFn = createClientOn
 	(
 		routeId:
 			| "/desktop/studio/$projectId/sfx/$resourceUid/$sectionId"
-			| "/my/studio/$projectId/sfx/$resourceUid/$sectionId"
 			| "/studio-demo/studio/$projectId/sfx/$resourceUid/$sectionId",
 	) => {
 		return {

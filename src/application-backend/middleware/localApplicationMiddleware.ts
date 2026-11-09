@@ -1,20 +1,16 @@
 import { createMiddleware } from "@tanstack/react-start";
-import { applicationRequestMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
+import { applicationHostMiddleware } from "~/application-backend/middleware/applicationHostMiddleware";
 
-/** Native-only functions retain truthful filesystem requirements after admission. */
+/** Reject replaced clients before the runner rechecks admission under its permit. */
 export const localApplicationMiddleware = createMiddleware()
 	.middleware([
-		applicationRequestMiddleware,
+		applicationHostMiddleware,
 	])
 	.server(({ context, next: nextFn }) => {
-		const admitted = context.applicationRequest;
-		if (admitted.type !== "local")
-			throw new Response("Native application capability is unavailable.", {
-				status: 503,
+		const { local, request } = context.localRequest;
+		if (!local.clients.isActiveFn(request.headers.get("x-serakki-client") ?? ""))
+			throw new Response("This application session was replaced.", {
+				status: 410,
 			});
-		return nextFn({
-			context: {
-				localRequest: admitted,
-			},
-		});
+		return nextFn();
 	});

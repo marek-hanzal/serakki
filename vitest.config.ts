@@ -1,11 +1,7 @@
 import { fileURLToPath } from "node:url";
-import { Effect } from "effect";
 import { markdownHtmlPlugin } from "./src/application-build/plugin/markdownHtmlPlugin.ts";
 import { configDefaults, defineConfig } from "vitest/config";
 import { wikiPlugin } from "./src/application-build/plugin/wikiPlugin.ts";
-import { compileAccountMailTemplatesFx } from "./src/authentication-mail-build/fx/compileAccountMailTemplatesFx.ts";
-
-const accountMailTemplates = await Effect.runPromise(compileAccountMailTemplatesFx());
 
 const platformTests = [
 	"test/application-settings/fx/createFilesystemPreferencesFx.test.ts",
@@ -26,18 +22,12 @@ const platformTests = [
 ];
 
 export default defineConfig({
-	define: {
-		__SERAKKI_MAIL_TEMPLATES__: JSON.stringify(accountMailTemplates),
-	},
 	plugins: [
 		markdownHtmlPlugin,
 		wikiPlugin,
 	],
 	resolve: {
 		alias: {
-			"virtual:registration-artwork": fileURLToPath(
-				new URL("./test/registration/support/registrationArtwork.ts", import.meta.url),
-			),
 			"~": fileURLToPath(new URL("./src", import.meta.url)),
 			"~electron": fileURLToPath(new URL("./electron", import.meta.url)),
 			"~shared": fileURLToPath(new URL("./shared", import.meta.url)),
@@ -56,8 +46,6 @@ export default defineConfig({
 					exclude: [
 						...configDefaults.exclude,
 						...platformTests,
-						"test/application-backend/server/CloudRequestMethod.test.ts",
-						"test/user-data/http/UserDataFileRedirect.test.ts",
 					],
 				},
 			},
@@ -66,34 +54,6 @@ export default defineConfig({
 				test: {
 					name: "platform",
 					include: platformTests,
-				},
-			},
-			{
-				extends: true,
-				resolve: {
-					alias: {
-						"#tanstack-router-entry": fileURLToPath(
-							new URL("./src/router.tsx", import.meta.url),
-						),
-						"#tanstack-start-entry": fileURLToPath(
-							new URL("./src/start.ts", import.meta.url),
-						),
-					},
-				},
-				test: {
-					name: "auth-dispatch",
-					include: [
-						"test/application-backend/server/CloudRequestMethod.test.ts",
-						"test/user-data/http/UserDataFileRedirect.test.ts",
-					],
-					// These protocol regressions need Start's native dispatcher and build entries.
-					server: {
-						deps: {
-							inline: [
-								/@tanstack\/(?:react-start(?:-server)?|start-server-core)\//,
-							],
-						},
-					},
 				},
 			},
 		],

@@ -7,7 +7,7 @@ export const projectTimeline = [
 		phase: "planned",
 		kind: "release",
 		title: "Early Access.",
-		story: "I’m aiming for Early Access in early December. That’s a tentative target and may change as the playtest takes shape.",
+		story: "I’m aiming for Early Access in early December. That’s a tentative target and may change as development continues.",
 	},
 	{
 		date: "2026-10",
@@ -15,7 +15,7 @@ export const projectTimeline = [
 		phase: "current",
 		kind: "playtest",
 		title: "The public playtest opens.",
-		story: "The public playtest is open: play, share discoveries and help shape what comes next. Access is free during the playtest.",
+		story: "The public playtest opened with free access to Serakki and Studio.",
 	},
 	{
 		date: "2026-10",

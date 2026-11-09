@@ -1,7 +1,7 @@
 const activeCodePattern = "^(?:src|electron|shared)(?:/|$)";
 const activeCodeAndTestsPattern = "^(?:src|electron|shared|test)(?:/|$)";
 const repositoryToolingPattern =
-	"^src/(?:serakki-utils|database-migration|web-deployment|site-build|authentication-mail-build|application-build/(?:plugin|config|script))(?:/|$)|^src/hosted-publication/fx/(?:prepareHostedPublicationFx|writeHostedPackFx)[.]ts$|^infra/.*[.]mjs$|^electron/builder/(?:beforeBuild|afterPack)[.]mjs$";
+	"^src/(?:serakki-utils|web-deployment|site-build|application-build/(?:plugin|config|script))(?:/|$)|^src/hosted-publication/fx/writeHostedPackFx[.]ts$|^infra/.*[.]mjs$|^electron/builder/(?:beforeBuild|afterPack)[.]mjs$";
 const applicationEntrypointPattern =
 	"^src/(?:client|router|server|start|_route)[.]tsx?$|^src/application-shell/fx/createSerakkiRouterFx[.]tsx$";
 const fnOperationPattern = "^src/[^\\n]*(?:/fn/|Fn[.]tsx?$)";
@@ -41,14 +41,13 @@ module.exports = {
 					"^src/serakki-cli/serakki[.]ts$",
 					"^electron/(?:main|preload)/index[.]ts$",
 					"^electron/builder/(?:beforeBuild|afterPack)[.]mjs$",
-					"^infra/(?:build|downloads|app/(?:stripe-catalog|game-catalog))[.]mjs$",
+					"^infra/build[.]mjs$",
 					"^src/serakki-utils/serakki-utils[.]ts$",
 					"^src/serakki-utils/engineBenchmark[.]node[.]ts$",
-					"^src/database-migration/script/migrate[.]ts$",
 					"^src/site-build/main[.]ts$",
 					"^src/web-deployment/script/build[.]ts$",
 					"^src/application-build/script/build[.]ts$",
-					"^src/application-build/config/(?:Cli|Migration)ViteConfig[.]ts$",
+					"^src/application-build/config/CliViteConfig[.]ts$",
 					"^test/setup[.]ts$",
 					"^(?:electron[.]vite|vitest)[.]config[.]ts$",
 					"[.]worker[.]tsx?$",
@@ -120,8 +119,6 @@ module.exports = {
 			to: {
 				couldNotResolve: true,
 				pathNot: [
-					// Declared in My's artwork.d.ts and supplied by registrationArtworkPlugin.
-					"^virtual:registration-artwork$",
 					// Declared in Rust shadow's rust-shadow.d.ts and supplied by rustShadowPlugin.
 					"^virtual:serakki-rust-shadow$",
 				],
@@ -444,8 +441,6 @@ module.exports = {
 					"^src/project-authoring/serverfn/projectResourcesMetadataFn[.]ts$",
 					"^src/project-authoring/serverfn/projectResourcesOptimizeFn[.]ts$",
 					"^src/project-authoring/serverfn/projectResourcesReplaceFn[.]ts$",
-					"^src/registration/serverfn/registrationCompleteFn[.]ts$",
-					"^src/registration/serverfn/registrationRequestFn[.]ts$",
 					"^src/resource-authoring/handler/handleResourceImportFn[.]ts$",
 					"^src/resource-authoring/handler/handleResourceReplaceFn[.]ts$",
 					"^src/resource-delivery/handler/handleStudioMediaFn[.]ts$",

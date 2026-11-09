@@ -63,7 +63,7 @@ clean_desktop() {
 native_build_environment() {
 	_infra_environment
 	unset DATABASE_URL
-	export SERAKKI_HOST=local SERAKKI_WEB_ENVIRONMENT=local
+	unset SERAKKI_BUILD_TARGET SERAKKI_APP_ORIGIN SERAKKI_ASSET_ORIGIN
 	unset SERAKKI_ASSET_ORIGIN SERAKKI_APP_ORIGIN SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN VITE_SERAKKI_CATALOG_URLS
 }
 
@@ -1176,7 +1176,6 @@ package_docker_windows() (
 )
 
 prepare_website() {
-	unset SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE
 	tsx src/site-build/main.ts "${1:-game/serakki-web}"
 }
 
@@ -1308,145 +1307,38 @@ check() {
 }
 
 _web_local_environment() {
-	local domain target name origin
-	export SERAKKI_HOST=cloud SERAKKI_WEB_ENVIRONMENT=local
-	export SERAKKI_APP_ORIGIN=https://serakki.localhost:1355
+	export SERAKKI_BUILD_TARGET=site
+	export SERAKKI_APP_ORIGIN=http://127.0.0.1:4173
 	export SERAKKI_ASSET_ORIGIN="$SERAKKI_APP_ORIGIN"
-	# Local source uses the same workspace limit Terraform deploys into the API.
-	export SERAKKI_REGISTRATION_LIMIT
-	SERAKKI_REGISTRATION_LIMIT="$(jq -er '.dev.auth.limit | select(type == "number" and . >= 0 and floor == .)' infra/workspace.json)" || return $?
-	domain="$(jq -er '.dev.domain' infra/workspace.json)" || return $?
-	name="$(jq -er '.dev.dns.cdn.name' infra/workspace.json)" || return $?
-	export VITE_SERAKKI_STRIPE_CATALOG_URL="https://$name.$domain/catalog/stripe.json"
-	for target in public premium community; do
-		name="$(jq -er --arg target "$target" '.dev.dns[$target].name' infra/workspace.json)" || return $?
-		origin="https://$name.$domain"
-		case "$target" in
-			public) export SERAKKI_PUBLIC_ORIGIN="$origin" ;;
-			premium) export SERAKKI_PREMIUM_ORIGIN="$origin" ;;
-			community) export SERAKKI_COMMUNITY_ORIGIN="$origin" ;;
-		esac
-	done
-	export VITE_SERAKKI_CATALOG_URLS
-	VITE_SERAKKI_CATALOG_URLS="$(jq -cn --arg public "$SERAKKI_PUBLIC_ORIGIN" --arg premium "$SERAKKI_PREMIUM_ORIGIN" --arg community "$SERAKKI_COMMUNITY_ORIGIN" '[$public, $premium, $community]')" || return $?
 }
 
-# @cmd Build the local web application into the shared disposable web output without credentials
-# @option --mode <MODE> Application mode: game or mini (defaults to game)
+# @cmd Build the static public site into the shared disposable web output
 build-web() (
 	_infra_no_arguments build-web "$@" || return $?
-	local mode
-	mode=$(application_mode) || return $?
-	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE
-	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_AUTH_MAIL_KEY
-	_web_local_environment || return $?
-	# One writer owns this disposable output; failed preparation cannot retain a previous app.
+	_web_local_environment
 	rm -rf .out/web-build
 	prepare_website || return $?
-	tsx src/application-build/script/build.ts start "$mode"
+	tsx src/application-build/script/build.ts start game
 )
 
-# @cmd Serve current web source with HMR against cloud dev over local HTTPS
+# @cmd Serve current public site source with HMR
 # @option --project <PATH> Portable playground project with website image roles (defaults to game/serakki-web)
 dev-web() (
 	_infra_no_arguments dev-web "$@" || return $?
-	_web_local_start dev "${argc_project:-game/serakki-web}"
+	_web_local_environment
+	prepare_website "${argc_project:-game/serakki-web}" || return $?
+	exec vite --host 127.0.0.1 --port 4173 --strictPort
 )
 
-# @cmd Run the prepared local HTTPS application against cloud dev
+# @cmd Serve the prepared static public website
 preview-web() (
 	_infra_no_arguments preview-web "$@" || return $?
-	local file
-	for file in .out/web-build/server/index.mjs .out/web-build/client/index.html .out/web-build/client/_shell.html; do
-		if [[ ! -f "$file" ]]; then
-			echo "Missing prepared web application: $file. Run argc build-web first." >&2
-			return 1
-		fi
-	done
-	_web_local_start preview
-)
-
-_web_local_start() (
-	if [[ "$(uname -s)" != Darwin ]]; then echo 'Local HTTPS web commands support macOS only.' >&2; return 1; fi
-	local server="$1" project="${2:-game/serakki-web}" environment=dev _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id
-	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
-	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_AUTH_MAIL_KEY
-	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT TF_VAR_stripe TF_VAR_stripe_public SERAKKI_STRIPE_OFFERS SERAKKI_CHECKOUT_POLICY
-	_infra_prepare app
-	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
-	_infra_require_secrets
-	_infra_require_backend
-	if [[ "$server" == dev ]]; then
-		_web_local_environment
-		prepare_website "$project"
-	fi
-	portless --version >/dev/null
-	# The shared proxy never receives runtime credentials; only its application child reads dev state.
-	portless proxy start --https --port 1355
-	if [[ "$(portless get serakki --no-worktree)" != https://serakki.localhost:1355 ]]; then
-		echo 'Portless is already running with different HTTPS/domain settings. Stop that proxy before starting Serakki preview.' >&2
+	if [[ ! -f .out/web-build/client/index.html ]]; then
+		echo 'Missing prepared public site. Run argc build-web first.' >&2
 		return 1
 	fi
-	export SERAKKI_WEB_SERVER="$server"
-	export -f _web_local_run _web_local_app _web_local_environment
-	# Portless owns the port, child lifetime and route cleanup; SOPS runs only in that child.
-	exec portless --name serakki -- bash -c _web_local_run
+	exec python3 -m http.server 4173 --bind 127.0.0.1 --directory .out/web-build/client
 )
-
-_web_local_run() {
-	set -euo pipefail
-	set +x
-	# Chrome resolves .localhost itself; Safari and Node use the macOS resolver.
-	if ! node --input-type=module <<'NODE'
-import { lookup } from "node:dns/promises";
-try {
-  const { address } = await lookup("serakki.localhost");
-  if (address !== "127.0.0.1" && address !== "::1") process.exit(1);
-} catch { process.exit(1); }
-NODE
-	then
-		local sync_command
-		sync_command="$(printf '%q ' env "PATH=$PATH" "PORTLESS_STATE_DIR=${PORTLESS_STATE_DIR:-$HOME/.portless}" "$(mise which portless)" hosts sync)"
-		osascript - "$sync_command" <<'APPLESCRIPT'
-on run arguments
-  do shell script (item 1 of arguments) with administrator privileges
-end run
-APPLESCRIPT
-	fi
-	exec sops exec-env --same-process infra/secrets.dev.enc.json 'exec bash -c _web_local_app'
-}
-
-_web_local_app() {
-	set -euo pipefail
-	set +x
-	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT TF_VAR_stripe TF_VAR_stripe_public SERAKKI_STRIPE_OFFERS SERAKKI_CHECKOUT_POLICY
-	local runtime name value
-	_web_local_environment
-	export APP_ENV=dev
-	printf 'Loading cloud dev runtime configuration...\n'
-	runtime="$(TF_WORKSPACE=dev terraform -chdir=infra/app show -json | jq -ce '
-		select(.values.outputs.environment.value.name == "dev") |
-		.values.root_module.resources |
-		(map(select(.address == "neon_project.app"))[0].values.connection_uri) as $database |
-		(map(select(.address == "neon_function.api"))[0].values.environment_variables) + {DATABASE_URL: $database}
-	')"
-	for name in DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_AUTH_MAIL_KEY SERAKKI_AUTH_MAIL_SENDER SERAKKI_AUTH_MAIL_NAME SERAKKI_AUTH_ORIGINS SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN SERAKKI_USER_DATA_ORIGIN SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE STRIPE_API_KEY STRIPE_PUBLIC_KEY SERAKKI_STRIPE_OFFERS SERAKKI_CHECKOUT_POLICY; do
-		if ! value="$(jq -er --arg name "$name" '.[$name] | select(type == "string" and length > 0)' <<<"$runtime")"; then
-			printf 'Missing deployed dev runtime setting: %s. Run argc deploy dev.\n' "$name" >&2
-			return 1
-		fi
-		export "$name=$value"
-	done
-	unset runtime value BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
-	unset STRIPE_SECRET_KEY STRIPE_ACCOUNT TF_VAR_stripe TF_VAR_stripe_public
-	if [[ "$SERAKKI_WEB_SERVER" == dev ]]; then
-		printf '\nSerakki dev (HMR, cloud dev): https://serakki.localhost:1355\nCtrl+C stops this server and removes its route.\n'
-		exec vite --host 127.0.0.1 --port "$PORT" --strictPort
-	fi
-	printf '\nSerakki preview (cloud dev): https://serakki.localhost:1355\nCtrl+C stops this server and removes its route.\n'
-	exec srvx --prod --host 127.0.0.1 --port "$PORT" --static "$PWD/.out/web-build/client" "$PWD/.out/web-build/server/index.mjs"
-}
 
 _infra_write_secrets() (
 	local encrypted recipients
@@ -1532,24 +1424,17 @@ _infra_setup_credentials() {
 	if [[ -e "infra/secrets.$environment.enc.json" ]]; then
 		_infra_secrets="$(sops decrypt "infra/secrets.$environment.enc.json" | jq -e 'select(type == "object")')" || return $?
 	fi
-	org="$(jq -er --arg environment "$environment" '.[$environment].neon.org' infra/workspace.json)" || return $?
 	_infra_setup_key BUNNYNET_API_KEY 'Bunny account API key' 'https://api.bunny.net/storagezone' 'AccessKey: ' || return $?
-	_infra_setup_key NEON_API_KEY 'Neon organization API key' "https://console.neon.tech/api/v2/projects?org_id=$org" 'Authorization: Bearer ' || return $?
 	_infra_setup_key RESEND_API_KEY 'Resend full-access API key' 'https://api.resend.com/domains' 'Authorization: Bearer ' || return $?
-	_infra_setup_key STRIPE_API_KEY 'Stripe API key' 'https://api.stripe.com/v1/products?limit=1' 'Authorization: Bearer ' || return $?
-	_infra_setup_key STRIPE_PUBLIC_KEY 'Stripe publishable key' '' '' || return $?
 	# Rotation is part of this same guided command, including still-valid keys.
 	while :; do
-		printf 'Update a saved key? [bunny/neon/resend/stripe/stripe-public; Enter to continue]: ' >&2
+		printf 'Update a saved key? [bunny/resend; Enter to continue]: ' >&2
 		IFS= read -r selection || selection=
 		case "$selection" in
 			'') return ;;
 			bunny) name=BUNNYNET_API_KEY; label='Bunny account API key'; url='https://api.bunny.net/storagezone'; header='AccessKey: ' ;;
-			neon) name=NEON_API_KEY; label='Neon organization API key'; url="https://console.neon.tech/api/v2/projects?org_id=$org"; header='Authorization: Bearer ' ;;
 			resend) name=RESEND_API_KEY; label='Resend full-access API key'; url='https://api.resend.com/domains'; header='Authorization: Bearer ' ;;
-			stripe) name=STRIPE_API_KEY; label='Stripe API key'; url='https://api.stripe.com/v1/products?limit=1'; header='Authorization: Bearer ' ;;
-			stripe-public) name=STRIPE_PUBLIC_KEY; label='Stripe publishable key'; url=; header= ;;
-			*) echo 'Choose bunny, neon, resend, stripe, stripe-public or press Enter.' >&2; continue ;;
+			*) echo 'Choose bunny, resend or press Enter.' >&2; continue ;;
 		esac
 		_infra_secrets="$(jq --arg name "$name" 'del(.[$name])' <<<"$_infra_secrets")" || return $?
 		_infra_setup_key "$name" "$label" "$url" "$header" || return $?
@@ -1606,7 +1491,7 @@ _infra_app_exec() {
 	local workspace="$1" command
 	shift
 	command="$(printf '%q ' terraform -chdir=infra/app "$@")"
-	sops exec-env "infra/secrets.$environment.enc.json" "export TF_VAR_stripe=\$STRIPE_API_KEY TF_VAR_stripe_public=\$STRIPE_PUBLIC_KEY; unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_ACCOUNT TF_WORKSPACE; ${workspace:+export TF_WORKSPACE=$workspace;} $command"
+	sops exec-env "infra/secrets.$environment.enc.json" "unset NEON_API_KEY STRIPE_SECRET_KEY STRIPE_API_KEY STRIPE_PUBLIC_KEY STRIPE_ACCOUNT TF_WORKSPACE; ${workspace:+export TF_WORKSPACE=$workspace;} $command"
 }
 
 _infra_preflight() (
@@ -1670,15 +1555,26 @@ infra-secrets-edit() (
 
 # @cmd Preview storage/CDN, DNS, HTTPS and application services for one environment
 # @arg environment! Workspace configured in infra/workspace.json
+# @flag --destroy Preview destruction of the selected application workspace
+# @flag --without-refresh Plan from the saved state without refreshing provider objects
+# @option --target* <ADDRESS> Plan only the specified Terraform addresses and their dependencies
 infra-plan() (
 	local _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id environment
-	_infra_target infra-plan "$@" || return $?
+	local target
+	local -a plan_arguments
+	_infra_target infra-plan "${argc_environment:-}" || return $?
+	plan_arguments=("-out=$PWD/.out/terraform/plan-$environment.tfplan")
+	if [[ "${argc_destroy:-0}" == 1 ]]; then plan_arguments+=(-destroy); fi
+	if [[ "${argc_without_refresh:-0}" == 1 ]]; then plan_arguments+=(-refresh=false); fi
+	if [[ -n "${argc_target+x}" ]]; then
+		for target in "${argc_target[@]}"; do plan_arguments+=("-target=$target"); done
+	fi
 	_infra_prepare app || return $?
 	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
 	_infra_app_exec '' workspace select "$environment"
-	_infra_app_exec "$environment" plan "-out=$PWD/.out/terraform/plan-$environment.tfplan"
+	_infra_app_exec "$environment" plan "${plan_arguments[@]}" || return $?
 	_infra_app_exec "$environment" graph "-plan=$PWD/.out/terraform/plan-$environment.tfplan" >"$PWD/.out/terraform/plan-$environment.tfplan.dot"
 )
 
@@ -1718,86 +1614,16 @@ infra-dns-import() (
 	sops exec-env "infra/secrets.$environment.enc.json" "terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app import $arguments"
 )
 
-# @cmd Guide setup, build, plan and publication of one environment through Terraform
+# @cmd Guide setup, build, plan and static site publication for one environment
 # @arg environment! Workspace configured in infra/workspace.json
-# @flag --skip-binaries Publish hosted content while retaining existing desktop installers
 deploy() (
 	local environment
-	local -a publication_arguments
 	_infra_target deploy "${argc_environment:-}" || return $?
-	_infra_environment
-	_infra_preflight || return $?
-	if [[ "${argc_skip_binaries:-0}" != 1 ]]; then build_release_artifacts || return $?; fi
 	_infra_setup || return $?
-	if [[ "${argc_skip_binaries:-0}" == 1 ]]; then
-		# Hosted terminal owners include their publication dependencies, never installer uploads/purges.
-		publication_arguments=(
-			-target=terraform_data.frontend_purge
-			-target=terraform_data.cdn_purge
-			-target=terraform_data.discovery_purge
-			-target=s3sync_prune.public
-			-target=s3sync_prune.premium
-			-target=s3sync_prune.community
-			-target=bunnynet_pullzone_edgerule.user_data_headers
-			-target=bunnynet_pullzone_edgerule.user_data_read_only
-			-target=bunnynet_pullzone_edgerule.file_head
-		)
-	else
-		# Only the fresh desktop recipe may hand prepared game directories to the hosted compiler.
-		export TF_VAR_prepared
-		TF_VAR_prepared="$(jq -cn --arg root "$PWD" '
-			["serakki", "serakki-mini", "serakki-web"]
-			| map({key: ($root + "/game/" + .), value: ($root + "/game/" + . + "/build")})
-			| from_entries
-		')" || return $?
-	fi
-	# Resend returns API-owned DNS cardinality; prepare its existing resource identities first.
-	# Both phases remain Terraform plans/applies. Only the complete graph compiles hosted content.
-	if [[ "${argc_skip_binaries:-0}" == 1 ]]; then
-		_infra_app_exec "$environment" apply -var=publish_binaries=false -target=resend_domain.mail -target=resend_api_key.auth || return $?
-		_infra_app_exec "$environment" apply -var=publish_binaries=false "${publication_arguments[@]}"
-	else
-		_infra_app_exec "$environment" apply -target=resend_domain.mail -target=resend_api_key.auth || return $?
-		_infra_app_exec "$environment" apply
-	fi
+	# Create site DNS before requesting TLS. Resend also needs its domain to return DNS records.
+	_infra_app_exec "$environment" apply -target=resend_domain.mail -target=bunnynet_dns_record.public || return $?
+	_infra_app_exec "$environment" apply
 )
-
-# @cmd Refresh public game catalogs outside deployment; Terraform already owns normal deployment publication
-# @arg environment! Workspace configured in infra/workspace.json
-game-catalog-refresh() (
-	local environment _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id command
-	_infra_target game-catalog-refresh "$@" || return $?
-	_infra_prepare app || return $?
-	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
-	_infra_require_secrets || return $?
-	_infra_require_backend || return $?
-	export -f _game_catalog_refresh
-	command="$(printf '%q ' bash -c '_game_catalog_refresh "$1"' _ "$environment")"
-	sops exec-env "infra/secrets.$environment.enc.json" "$command"
-)
-
-_game_catalog_refresh() {
-	set -euo pipefail
-	set +x
-	local environment="$1" storage
-	export TF_WORKSPACE="$environment"
-	storage="$(terraform -chdir=infra/app show -json | jq -ce --arg workspace "$environment" '
-		.values as $state |
-		select($state.outputs.environment.value.name == $workspace) |
-		["public", "premium", "community"] | map(. as $channel |
-			($state.root_module.resources | map(select(.address == ("bunnynet_storage_zone.app[\"" + $channel + "\"]")))[0].values) as $zone |
-			{
-				url: ("https://" + $state.outputs.environment.value.hosts[$channel]),
-				endpoint: ("https://" + $zone.hostname_s3),
-				region: ($zone.region | ascii_downcase),
-				bucket: $zone.name,
-				key: $zone.password
-			}
-		)
-	')"
-	unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY NEON_API_KEY RESEND_API_KEY STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT TF_VAR_stripe TF_VAR_stripe_public
-	printf '%s' "$storage" | tsx src/pack-catalog/script/refresh.ts
-}
 
 # @cmd Release an exact stale state lock after verifying that its operation has stopped
 # @arg environment! Workspace configured in infra/workspace.json
@@ -1824,7 +1650,7 @@ infra-provider-install() (
 	local config source version repository release platform expected binary asset download cache cache_stage archive_url archive_hash archive_binary
 	platform="$(_infra_provider_platform)" || return $?
 	trap 'if [[ -n "${download:-}" ]]; then rm -f -- "$download" "$download.zip"; fi; if [[ -n "${cache_stage:-}" ]]; then rm -rf -- "$cache_stage"; fi' EXIT
-	for config in infra/provider/neon.json infra/provider/script.json infra/provider/resend.json infra/provider/s3sync.json; do
+	for config in infra/provider/script.json infra/provider/resend.json infra/provider/s3sync.json; do
 		source="$(jq -er '.source' "$config")" || return $?
 		version="$(jq -er '.version' "$config")" || return $?
 		repository="$(jq -er '.repository' "$config")" || return $?
@@ -1871,7 +1697,7 @@ PYARCHIVE
 	done
 	_infra_provider_config || return $?
 	# Existing Terraform cache links otherwise retain the former sibling build dependency.
-	for config in infra/provider/neon.json infra/provider/script.json infra/provider/resend.json infra/provider/s3sync.json; do
+	for config in infra/provider/script.json infra/provider/resend.json infra/provider/s3sync.json; do
 		source="$(jq -er '.source' "$config")" || return $?
 		version="$(jq -er '.version' "$config")" || return $?
 		asset="terraform-provider-${source##*/}_v$version"
@@ -1902,7 +1728,7 @@ infra-lock() (
 	done
 	# Native lock selection retains old versions too. Release only the copied
 	# checksum entry for a changed custom pin; unchanged platform hashes stay valid.
-	python3 - "$directory/infra/app/.terraform.lock.hcl" infra/provider/neon.json infra/provider/script.json infra/provider/resend.json infra/provider/s3sync.json <<'PYLOCK'
+	python3 - "$directory/infra/app/.terraform.lock.hcl" infra/provider/script.json infra/provider/resend.json infra/provider/s3sync.json <<'PYLOCK'
 import json, pathlib, re, sys
 path = pathlib.Path(sys.argv[1])
 lock = path.read_text()
@@ -1919,17 +1745,11 @@ PYLOCK
 	for root in bootstrap app; do
 		terraform -chdir="$directory/infra/$root" providers lock -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 -platform=windows_amd64 BunnyWay/bunnynet
 	done
-	for source in marek-hanzal/neon marek-hanzal/script marek-hanzal/resend marek-hanzal/s3sync; do
+	for source in marek-hanzal/script marek-hanzal/resend marek-hanzal/s3sync; do
 		terraform -chdir="$directory/infra/app" providers lock -fs-mirror="$_infra_provider_mirror" \
 			-platform="$platform" "$source"
 	done
-	terraform -chdir="$directory/infra/app" providers lock \
-		-platform=darwin_amd64 -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 \
-		-platform=windows_amd64 hashicorp/random hashicorp/archive
-	terraform -chdir="$directory/infra/app" providers lock \
-		-platform=darwin_amd64 -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 \
-		-platform=windows_amd64 -platform=windows_arm64 stripe/stripe
-	python3 - "$directory/infra/app/.terraform.lock.hcl" infra/provider/neon.json infra/provider/script.json infra/provider/resend.json infra/provider/s3sync.json <<'PYPINLOCK'
+	python3 - "$directory/infra/app/.terraform.lock.hcl" infra/provider/script.json infra/provider/resend.json infra/provider/s3sync.json <<'PYPINLOCK'
 import base64, hashlib, json, pathlib, re, sys
 path = pathlib.Path(sys.argv[1])
 lock = path.read_text()
@@ -2002,7 +1822,7 @@ _infra_provider_config() {
 	platform="$(_infra_provider_platform)" || return $?
 	_infra_provider_mirror="$PWD/.out/terraform/mirror"
 	root="${1:-$_infra_provider_mirror}"
-	for config in infra/provider/neon.json infra/provider/script.json infra/provider/resend.json infra/provider/s3sync.json; do
+	for config in infra/provider/script.json infra/provider/resend.json infra/provider/s3sync.json; do
 		source="$(jq -er '.source' "$config")" || return $?
 		version="$(jq -er '.version' "$config")" || return $?
 		expected="$(jq -er --arg platform "$platform" '.sha256[$platform]' "$config")" || return $?
@@ -2015,10 +1835,10 @@ _infra_provider_config() {
 provider_installation {
   filesystem_mirror {
     path = $(printf '%s' "$_infra_provider_mirror" | jq -Rs .)
-    include = ["registry.terraform.io/marek-hanzal/neon", "registry.terraform.io/marek-hanzal/script", "registry.terraform.io/marek-hanzal/resend", "registry.terraform.io/marek-hanzal/s3sync"]
+    include = ["registry.terraform.io/marek-hanzal/script", "registry.terraform.io/marek-hanzal/resend", "registry.terraform.io/marek-hanzal/s3sync"]
   }
   direct {
-    exclude = ["registry.terraform.io/marek-hanzal/neon", "registry.terraform.io/marek-hanzal/script", "registry.terraform.io/marek-hanzal/resend", "registry.terraform.io/marek-hanzal/s3sync"]
+    exclude = ["registry.terraform.io/marek-hanzal/script", "registry.terraform.io/marek-hanzal/resend", "registry.terraform.io/marek-hanzal/s3sync"]
   }
 }
 EOF

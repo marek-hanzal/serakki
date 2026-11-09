@@ -50,9 +50,6 @@ vi.mock("~/site-shell/ui/SiteShell", () => ({
 vi.mock("~/site-home/ui/Home", () => ({
 	Home: () => null,
 }));
-vi.mock("~/registration/ui/Registration", () => ({
-	Registration: () => null,
-}));
 vi.mock("~/tile-rendering/fx/readGraphicsAvailabilityFx", () => ({
 	readGraphicsAvailabilityFx: probes.graphicsFx,
 }));

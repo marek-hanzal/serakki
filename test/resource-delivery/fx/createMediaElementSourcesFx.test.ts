@@ -1,42 +1,32 @@
 // @vitest-environment jsdom
-import { Clock, Deferred, Effect } from "effect";
-import { TestClock } from "effect/testing";
+import { Deferred, Effect } from "effect";
 import { expect, it } from "@effect/vitest";
 import { vi } from "vitest";
 import { createMediaElementSourcesFx } from "~/resource-delivery/fx/createMediaElementSourcesFx";
-import { createSignedAccessFx } from "~/signed-access/fx/createSignedAccessFx";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
 it.effect(
 	"renews an expired native stream and honors pause and seek commands made during renewal",
 	() =>
 		Effect.gen(function* () {
-			const clock = yield* Clock.Clock;
 			let requests = 0;
 			const renewalStarted = yield* Deferred.make<void>(),
 				renewalReleased = yield* Deferred.make<void>();
-			const lease = yield* createSignedAccessFx({
-				keyFn: (key: string) => key,
-				acquireFx: (keys) =>
+			const url: MediaUrl = {
+				key: "theme",
+				useFx: (consumeFx) =>
 					Effect.gen(function* () {
 						requests += 1;
 						if (requests === 2) {
 							yield* Deferred.succeed(renewalStarted, undefined);
 							yield* Deferred.await(renewalReleased);
 						}
-						const now = yield* clock.currentTimeMillis;
-						return keys.map(() => ({
-							expiresAt: Math.floor(now / 1000) + 3600,
-							url: `https://cdn.test/${requests}.ogg`,
-						}));
-					}),
-			});
-			const url: MediaUrl = {
-				key: "theme",
-				useFx: (consumeFx) =>
-					lease.useFx("theme", (access) => consumeFx(access.url), {
-						retryRead: true,
-					}),
+						return yield* consumeFx(`https://cdn.test/${requests}.ogg`);
+					}).pipe(
+						Effect.retry({
+							times: 2,
+						}),
+					),
 			};
 			const element = document.createElement("audio");
 			const play = vi.spyOn(element, "play").mockResolvedValue();
@@ -55,7 +45,6 @@ it.effect(
 			yield* Effect.promise(() => sources.loadFn(element, url, failed));
 			yield* Effect.promise(() => sources.playFn(element));
 			element.currentTime = 77;
-			yield* TestClock.adjust(3_600_001);
 			element.dispatchEvent(new Event("error"));
 			yield* Deferred.await(renewalStarted);
 			sources.pauseFn(element);
@@ -69,7 +58,6 @@ it.effect(
 			expect(failed).not.toHaveBeenCalled();
 			yield* Effect.promise(() => sources.playFn(element));
 			element.currentTime = 92;
-			yield* TestClock.adjust(3_600_001);
 			element.dispatchEvent(new Event("error"));
 			yield* Deferred.await(reboundAgain);
 			element.dispatchEvent(new Event("loadedmetadata"));
@@ -84,39 +72,30 @@ it.effect(
 	"replacement cancels expired audio acquisition before it can overwrite or fail the successor",
 	() =>
 		Effect.gen(function* () {
-			const clock = yield* Clock.Clock;
 			const started = yield* Deferred.make<void>(),
 				release = yield* Deferred.make<void>();
 			let requests = 0;
-			const lease = yield* createSignedAccessFx({
-				keyFn: (key: string) => key,
-				acquireFx: (keys) =>
+			const url: MediaUrl = {
+				key: "old",
+				useFx: (consumeFx) =>
 					Effect.gen(function* () {
 						requests += 1;
 						if (requests === 2) {
 							yield* Deferred.succeed(started, undefined);
 							yield* Deferred.await(release);
 						}
-						const now = yield* clock.currentTimeMillis;
-						return keys.map(() => ({
-							expiresAt: Math.floor(now / 1000) + 3600,
-							url: "https://cdn.test/old.ogg",
-						}));
-					}),
-			});
-			const url: MediaUrl = {
-				key: "old",
-				useFx: (consumeFx) =>
-					lease.useFx("old", (access) => consumeFx(access.url), {
-						retryRead: true,
-					}),
+						return yield* consumeFx("https://cdn.test/old.ogg");
+					}).pipe(
+						Effect.retry({
+							times: 2,
+						}),
+					),
 			};
 			const element = document.createElement("audio");
 			vi.spyOn(element, "load").mockImplementation(() => {});
 			const failed = vi.fn(),
 				sources = yield* createMediaElementSourcesFx();
 			yield* Effect.promise(() => sources.loadFn(element, url, failed));
-			yield* TestClock.adjust(3_600_001);
 			element.dispatchEvent(new Event("error"));
 			yield* Deferred.await(started);
 			yield* Effect.promise(() =>
@@ -134,26 +113,18 @@ it.effect(
 	"late native play rejection cannot settle a successor attempt or override a later pause",
 	() =>
 		Effect.gen(function* () {
-			const clock = yield* Clock.Clock;
 			let requests = 0;
-			const lease = yield* createSignedAccessFx({
-				keyFn: (key: string) => key,
-				acquireFx: (keys) =>
-					Effect.gen(function* () {
-						requests += 1;
-						const now = yield* clock.currentTimeMillis;
-						return keys.map(() => ({
-							expiresAt: Math.floor(now / 1000) + 3600,
-							url: `https://cdn.test/${requests}.ogg`,
-						}));
-					}),
-			});
 			const url: MediaUrl = {
 				key: "theme",
 				useFx: (consumeFx) =>
-					lease.useFx("theme", (grant) => consumeFx(grant.url), {
-						retryRead: true,
-					}),
+					Effect.gen(function* () {
+						requests += 1;
+						return yield* consumeFx(`https://cdn.test/${requests}.ogg`);
+					}).pipe(
+						Effect.retry({
+							times: 2,
+						}),
+					),
 			};
 			const element = document.createElement("audio");
 			const rebound = yield* Deferred.make<void>(),
@@ -191,12 +162,10 @@ it.effect(
 			yield* Effect.promise(() => sources.loadFn(element, url, failed));
 			yield* Effect.promise(() => sources.playFn(element));
 			element.currentTime = 77;
-			yield* TestClock.adjust(3_600_001);
 			element.dispatchEvent(new Event("error"));
 			yield* Deferred.await(rebound);
 			element.dispatchEvent(new Event("loadedmetadata"));
 			element.currentTime = 92;
-			yield* TestClock.adjust(3_600_001);
 			element.dispatchEvent(new Event("error"));
 			yield* Deferred.await(reboundAgain);
 			rejectOldFn(new Error("Stale play rejected."));

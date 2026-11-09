@@ -29,19 +29,9 @@ Effect.gen(function* () {
 	);
 	for (const name of Object.keys(process.env)) delete process.env[name];
 	Object.assign(process.env, toolchain, {
-		SERAKKI_HOST: "cloud",
-		SERAKKI_WEB_ENVIRONMENT: props.environment,
-		SERAKKI_APP_ORIGIN: props.origins.site,
-		SERAKKI_ASSET_ORIGIN: props.origins.cdn,
-		SERAKKI_PUBLIC_ORIGIN: props.origins.public,
-		SERAKKI_PREMIUM_ORIGIN: props.origins.premium,
-		SERAKKI_COMMUNITY_ORIGIN: props.origins.community,
-		VITE_SERAKKI_STRIPE_CATALOG_URL: `${props.origins.cdn}/catalog/stripe.json`,
-		VITE_SERAKKI_CATALOG_URLS: JSON.stringify([
-			props.origins.public,
-			props.origins.premium,
-			props.origins.community,
-		]),
+		SERAKKI_BUILD_TARGET: "site",
+		SERAKKI_APP_ORIGIN: props.origin,
+		SERAKKI_ASSET_ORIGIN: props.origin,
 	});
 	const result = yield* buildWebApplicationFx(props);
 	yield* Console.log(JSON.stringify(result));

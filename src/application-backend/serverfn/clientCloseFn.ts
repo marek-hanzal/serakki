@@ -9,9 +9,7 @@ export const clientCloseFn = createServerFn({
 		clientIdentityMiddleware,
 	])
 	.handler(async ({ context }) => {
-		const client = context.localClient;
-		if (client === undefined) return;
-		const { local, request, clientId } = client;
+		const { local, request, clientId } = context.localClient;
 		await local.runPromiseFn(
 			local.clients.closeActiveFx(
 				clientId,

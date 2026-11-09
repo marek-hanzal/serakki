@@ -1,7 +1,5 @@
 import { OnlineInvitation } from "./OnlineInvitation";
-import { Link } from "@tanstack/react-router";
-import { RegistrationAction } from "./RegistrationAction";
-import { RegistrationAvailability } from "~/registration/ui/RegistrationAvailability";
+import { EditionAction } from "./EditionAction";
 import { websiteDiscoverySlots } from "~/site-playground/constant/websiteDiscoverySlots";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
@@ -109,9 +107,9 @@ function MobileHomeContent() {
 				<p className="text-[15px] text-muted-paper mt-[16px] mx-0 mb-0 leading-[1.6]">
 					{homeProductFacts.finalInvitation}
 				</p>
-				<RegistrationAction
+				<EditionAction
 					className="mt-6 w-full"
-					label="Start my adventure"
+					label="Explore the editions"
 				/>
 			</section>
 		</div>
@@ -181,14 +179,14 @@ function MobileHero() {
 					/>
 				</div>
 				<h2 className="leading-[1.08] text-[clamp(34px,_9.5vw,_48px)] m-0">
-					{homeProductFacts.account.heading.lead}
+					{homeProductFacts.mini.heading.lead}
 					<em className="block text-accent-paper">
-						{homeProductFacts.account.heading.emphasis}
+						{homeProductFacts.mini.heading.emphasis}
 					</em>
 				</h2>
 				<div className="grid grid-cols-[minmax(0,_1fr)_94px] items-center gap-[12px] mt-[24px] mx-0 mb-[24px]">
 					<p className="text-[15px] text-muted-paper m-0 leading-[1.65]">
-						{homeProductFacts.account.invitation}
+						{homeProductFacts.mini.invitation}
 					</p>
 					<svg
 						className="rotate-[8deg] w-full h-auto"
@@ -243,24 +241,11 @@ function MobileHero() {
 				</div>
 				<p className="mt-0 mb-4 flex items-center justify-center gap-2 text-[17px] font-semibold text-accent-paper">
 					<Gift className="size-5 shrink-0" />
-					{homeProductFacts.account.offer}
+					{homeProductFacts.mini.offer}
 				</p>
-				<RegistrationAction className="w-full" />
-				<RegistrationAvailability className="mt-4 text-center text-muted-paper" />
+				<EditionAction className="w-full" />
 				<p className="mt-5 mb-0 text-center text-[15px] text-muted-paper">
-					{homeProductFacts.account.steps}
-				</p>
-				<p className="mt-6 mb-0 text-center text-[13px] text-muted-paper">
-					Already registered?{" "}
-					<Link
-						className="underline underline-offset-4 hover:text-accent-paper"
-						to="/login"
-						search={{
-							return: homeProductFacts.account.destination,
-						}}
-					>
-						Sign in
-					</Link>
+					{homeProductFacts.mini.steps}
 				</p>
 			</div>
 			<MobileCats />

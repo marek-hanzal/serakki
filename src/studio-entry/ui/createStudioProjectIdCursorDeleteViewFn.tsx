@@ -5,7 +5,6 @@ export const createStudioProjectIdCursorDeleteViewFn = createClientOnlyFn(
 	(
 		routeId:
 			| "/desktop/studio/$projectId/cursors/$cursorId/delete"
-			| "/my/studio/$projectId/cursors/$cursorId/delete"
 			| "/studio-demo/studio/$projectId/cursors/$cursorId/delete",
 	) => ({
 		component: () => {

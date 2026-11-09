@@ -5,7 +5,6 @@ export const createStudioProjectIdCursorEditViewFn = createClientOnlyFn(
 	(
 		routeId:
 			| "/desktop/studio/$projectId/cursors/$cursorId/edit"
-			| "/my/studio/$projectId/cursors/$cursorId/edit"
 			| "/studio-demo/studio/$projectId/cursors/$cursorId/edit",
 	) => ({
 		component: () => {

@@ -33,7 +33,7 @@ export function NativeBoard(props: useNativeBoardController.Props) {
 				<GameEngineProvider game={session.game}>
 					<Canvas>
 						<PlayableGameShell routePresentation="embedded">
-							<BoardSurface />
+							<BoardSurface edgePan={false} />
 						</PlayableGameShell>
 					</Canvas>
 				</GameEngineProvider>

@@ -7,7 +7,6 @@ import { SimpleModePreferences } from "~/application-settings/service/SimpleMode
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { createGameEntryAcknowledgementFx } from "~/game-onboarding/fx/createGameEntryAcknowledgementFx";
 import { createGameMediaUrlsFx } from "~/game-catalog/fx/createGameMediaUrlsFx";
-import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameplaySpeedUpMultiplier } from "~/game-cheat/constant/GameplaySpeedUpMultiplier";
 import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
@@ -59,7 +58,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 			simpleMode: yield* (yield* SimpleModePreferences).readFx,
 			cheats: yield* (yield* CheatAvailabilityPreferences).readFx,
 		};
-		const resourceUrls = yield* createGameMediaUrlsFx(loaded, yield* GameDirectoryStorage);
+		const resourceUrls = yield* createGameMediaUrlsFx(loaded);
 		yield* Effect.addFinalizer(() => resourceUrls.releaseFx);
 		const identityFx = yield* RuntimeIdentityFx;
 		const sessionId = yield* identityFx;

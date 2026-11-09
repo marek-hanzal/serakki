@@ -1,4 +1,3 @@
-import { BunnyDirectoryAccessSchema } from "~/resource-delivery/schema/BunnyDirectoryAccessSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { VersionSchema } from "~/game-version/schema/VersionSchema";
@@ -20,7 +19,7 @@ export const GameDirectoryFileSchema = z.strictObject({
 	title: z.string(),
 	titleTranslations: PackTitleTranslationsSchema.optional(),
 	iconUrl: z.url().optional(),
-	resourceAccess: BunnyDirectoryAccessSchema.optional(),
+
 	version: VersionSchema,
 	serakki: SerakkiVersionSchema,
 	projectRevision: z.number().int().nonnegative(),

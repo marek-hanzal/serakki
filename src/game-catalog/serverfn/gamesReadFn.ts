@@ -1,37 +1,20 @@
-import { applicationRequestMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
+import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
 import { GameBackend } from "~/game-catalog/service/GameBackend";
 import { Effect } from "effect";
 import { createServerFn } from "@tanstack/react-start";
 import { BackendRequest } from "~/application-backend/service/BackendRequest";
-import { runApplicationBackendFn } from "~/application-backend/runtime/runApplicationBackendFn";
+import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
 import { GameIdentitySchema } from "~/game-catalog/schema/GameIdentitySchema";
-import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
-import { recordUserDownloadFx } from "~/user-download/fx/recordUserDownloadFx";
 export const gamesReadFn = createServerFn({
 	method: "POST",
 })
 	.validator(GameIdentitySchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
-	.handler(async ({ data, context }) => {
-		const admitted = context.applicationRequest;
-		if (admitted.type === "cloud" && data.packageId !== "serakki-mini") {
-			const notice = await admitted.cloudHost.runPromiseFn(
-				admitted.cloud.contracts
-					.requireNoticeFx(admitted.session.user.id)
-					.pipe(Effect.result),
-				{
-					signal: admitted.request.signal,
-				},
-			);
-			if (notice._tag === "Failure")
-				throw new Response(notice.failure.message, {
-					status: notice.failure.reason === "pending" ? 409 : 503,
-				});
-		}
-		return runApplicationBackendFn(
-			context.applicationRequest,
+	.handler(({ data, context }) => {
+		return runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const games = yield* GameBackend;
 				const backendRequest = yield* BackendRequest;
@@ -52,18 +35,6 @@ export const gamesReadFn = createServerFn({
 				});
 				if (files === undefined)
 					throw new Error("The game resource consumer closed during acquisition.");
-				const admitted = context.applicationRequest;
-				if (admitted.type === "cloud" && files.length > 0) {
-					// Record admitted content acquisition, never catalog browsing or an untrusted URL.
-					yield* recordUserDownloadFx({
-						database: admitted.cloud.database,
-						user: admitted.session.user.id,
-						url: new URL(
-							`/my/game/${encodeURIComponent(encodeRouteIdFn(data.packageId))}/board`,
-							admitted.cloud.origin,
-						).href,
-					});
-				}
 				return files;
 			}),
 			{

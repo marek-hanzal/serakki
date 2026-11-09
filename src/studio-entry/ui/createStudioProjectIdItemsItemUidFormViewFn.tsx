@@ -7,7 +7,6 @@ export const createStudioProjectIdItemsItemUidFormViewFn = createClientOnlyFn(
 	(
 		routeId:
 			| "/desktop/studio/$projectId/items/$itemUid/form"
-			| "/my/studio/$projectId/items/$itemUid/form"
 			| "/studio-demo/studio/$projectId/items/$itemUid/form",
 	) => {
 		return {

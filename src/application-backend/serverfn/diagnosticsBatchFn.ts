@@ -1,19 +1,19 @@
-import { applicationRequestMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
+import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
 import { DiagnosticDelivery } from "~/application-diagnostics/service/DiagnosticDelivery";
 import { Effect } from "effect";
 import { DiagnosticBatchSchema } from "~/application-diagnostics/schema/DiagnosticBatchSchema";
 import { createServerFn } from "@tanstack/react-start";
-import { runApplicationBackendFn } from "~/application-backend/runtime/runApplicationBackendFn";
+import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
 export const diagnosticsBatchFn = createServerFn({
 	method: "POST",
 })
 	.validator(DiagnosticBatchSchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const delivery = yield* DiagnosticDelivery;
 				const diagnostics = delivery.diagnostics;
@@ -32,7 +32,6 @@ export const diagnosticsBatchFn = createServerFn({
 			}),
 			{
 				settle: true,
-				persistence: false,
 			},
 		),
 	);

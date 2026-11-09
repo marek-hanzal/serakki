@@ -117,7 +117,7 @@ const renderSettingsFn = async (actualReceipt = false) => {
 	});
 	const gameRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/my/game/$packageId",
+		path: "/desktop/game/$packageId",
 		component: Outlet,
 	});
 	const closeFn = vi.fn(() => true);
@@ -161,7 +161,7 @@ const renderSettingsFn = async (actualReceipt = false) => {
 	});
 	const awayRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/my/mini/home",
+		path: "/desktop/games",
 		beforeLoad: waitingFn,
 		component: () => <div data-ui="Hub" />,
 	});
@@ -174,7 +174,7 @@ const renderSettingsFn = async (actualReceipt = false) => {
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/my/game/exact.package/board",
+				"/desktop/game/exact.package/board",
 			],
 		}),
 		defaultPendingMs: 60000,
@@ -220,7 +220,7 @@ const renderSettingsFn = async (actualReceipt = false) => {
 			let departure: Promise<void> | undefined;
 			await act(async () => {
 				departure = router.navigate({
-					to: "/my/mini/home",
+					to: "/desktop/games",
 				});
 			});
 			await vi.waitFor(() => expect(waitingFn).toHaveBeenCalledOnce());
@@ -261,7 +261,7 @@ it.each([
 			await departure.settled;
 		});
 	}
-	expect(f.router.state.resolvedLocation?.pathname).toBe("/my/mini/home");
+	expect(f.router.state.resolvedLocation?.pathname).toBe("/desktop/games");
 });
 
 it("writes browser preferences without native services and rejects retained input during another navigation", async () => {

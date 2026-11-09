@@ -1,6 +1,4 @@
 import { z } from "zod";
-import { SerakkiBuildSchema } from "~/application-build/schema/SerakkiBuildSchema";
-import { PackChannelSchema } from "~/pack-catalog/schema/PackChannelSchema";
 import { WebDeploymentSchema } from "./WebDeploymentSchema";
 
 const originSchema = z.url().refine((value) => {
@@ -15,23 +13,7 @@ const originSchema = z.url().refine((value) => {
 
 export const WebBuildInputSchema = z.strictObject({
 	environment: WebDeploymentSchema.shape.environment,
-	mode: SerakkiBuildSchema.shape.mode,
-	prepared: z.record(z.string().min(1), z.string().min(1)).optional(),
-	origins: z.strictObject({
-		site: originSchema,
-		cdn: originSchema,
-		public: originSchema,
-		premium: originSchema,
-		community: originSchema,
-	}),
-	sources: z
-		.array(
-			z.strictObject({
-				input: z.string().min(1),
-				channel: PackChannelSchema.shape.channel,
-			}),
-		)
-		.min(1),
+	origin: originSchema,
 });
 
 export type WebBuildInputSchema = typeof WebBuildInputSchema;

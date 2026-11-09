@@ -6,7 +6,6 @@ export const createStudioProjectIdImagesResourceUidDetailOverviewViewFn = create
 	(
 		routeId:
 			| "/desktop/studio/$projectId/images/$resourceUid/detail/overview"
-			| "/my/studio/$projectId/images/$resourceUid/detail/overview"
 			| "/studio-demo/studio/$projectId/images/$resourceUid/detail/overview",
 	) => {
 		return {

@@ -6,7 +6,6 @@ export const createStudioProjectIdImagesResourceUidDetailUsageViewFn = createCli
 	(
 		routeId:
 			| "/desktop/studio/$projectId/images/$resourceUid/detail/usage"
-			| "/my/studio/$projectId/images/$resourceUid/detail/usage"
 			| "/studio-demo/studio/$projectId/images/$resourceUid/detail/usage",
 	) => {
 		return {

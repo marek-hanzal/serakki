@@ -5,7 +5,6 @@ import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema"
 export const createStudioCursorRoute = (
 	routeId:
 		| "/desktop/studio/$projectId/cursors/$cursorId"
-		| "/my/studio/$projectId/cursors/$cursorId"
 		| "/studio-demo/studio/$projectId/cursors/$cursorId",
 ) =>
 	createFileRoute(routeId)({

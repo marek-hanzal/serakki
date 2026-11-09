@@ -1,9 +1,9 @@
-import { applicationRequestMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
+import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
 import { GameBackend } from "~/game-catalog/service/GameBackend";
 import { Effect } from "effect";
 import { z } from "zod";
 import { createServerFn } from "@tanstack/react-start";
-import { runApplicationBackendFn } from "~/application-backend/runtime/runApplicationBackendFn";
+import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
 export const gamesRegisterFn = createServerFn({
 	method: "POST",
 })
@@ -15,11 +15,11 @@ export const gamesRegisterFn = createServerFn({
 			.strict(),
 	)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const games = yield* GameBackend;
 				return yield* games.importFx(data.root);

@@ -44,25 +44,6 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 				documentRetirementFx: Effect.runSync(
 					Effect.cached(Effect.forkDetach(disposeRendererDocumentFx(documentScope))),
 				).pipe(Effect.flatMap(Fiber.join)),
-				cloudActivationFx: Effect.runSync(
-					Effect.cached(
-						Effect.forkIn(
-							Effect.promise(
-								createClientOnlyFn(
-									() => import("~/renderer-bootstrap/fx/activateCloudDocumentFx"),
-								),
-							).pipe(
-								Effect.flatMap(({ activateCloudDocumentFx }) =>
-									activateCloudDocumentFx({
-										context: routeContext,
-										router,
-									}),
-								),
-							),
-							documentScope,
-						),
-					),
-				).pipe(Effect.flatMap(Fiber.join)),
 				studioDemoActivationFx: Effect.runSync(
 					Effect.cached(
 						Effect.forkIn(
@@ -149,7 +130,7 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 			// Game actions keep their callsite while work settles, then commit the prepared destination.
 			for (const route of Object.values(router.routesById)) {
 				if (
-					/^\/(?:desktop|my)(?:\/|$)/.test(route.id) &&
+					/^\/desktop(?:\/|$)/.test(route.id) &&
 					route.options.pendingComponent === undefined
 				)
 					route.options.pendingMs = Infinity;

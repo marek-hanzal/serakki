@@ -1,19 +1,19 @@
-import { applicationRequestMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
+import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
 import { GameBackend } from "~/game-catalog/service/GameBackend";
 import { Effect } from "effect";
 import { createServerFn } from "@tanstack/react-start";
-import { runApplicationBackendFn } from "~/application-backend/runtime/runApplicationBackendFn";
+import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
 import { GameIdentitySchema } from "~/game-catalog/schema/GameIdentitySchema";
 export const gamesRemoveFn = createServerFn({
 	method: "POST",
 })
 	.validator(GameIdentitySchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const games = yield* GameBackend;
 				yield* games.removeFx(data.packageId);

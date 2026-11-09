@@ -11,7 +11,6 @@ const readTextFn = (value: unknown): string | undefined =>
 export const createStudioProjectIdItemsItemUidFormRouteFn = (
 	routeId:
 		| "/desktop/studio/$projectId/items/$itemUid/form"
-		| "/my/studio/$projectId/items/$itemUid/form"
 		| "/studio-demo/studio/$projectId/items/$itemUid/form",
 ) => {
 	interface StudioItemFormSearch {

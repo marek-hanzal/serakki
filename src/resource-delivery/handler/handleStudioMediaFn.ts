@@ -1,4 +1,3 @@
-import { type ApplicationRequest } from "~/application-backend/type/ApplicationRequest";
 import { Effect } from "effect";
 import { z } from "zod";
 import { JsonIdSchema } from "~/resource-delivery/schema/JsonIdSchema";
@@ -10,12 +9,11 @@ const StudioMediaRequestSchema = z.strictObject({
 	version: z.string().min(1),
 	body: z.literal("pack").optional(),
 });
-export const handleStudioMediaFn = async (request: Request, admitted?: ApplicationRequest) => {
+export const handleStudioMediaFn = async (request: Request) => {
 	const local = Effect.runSync(readLocalBackendFx);
-	// Cloud media uses account-scoped signed redirects; this route only exposes native files.
 	if (local === undefined)
 		return new Response(null, {
-			status: admitted?.type === "cloud" ? 404 : 401,
+			status: 401,
 		});
 	const parsed = StudioMediaRequestSchema.safeParse(
 		Object.fromEntries(new URL(request.url).searchParams),

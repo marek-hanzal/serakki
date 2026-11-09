@@ -32,11 +32,6 @@ Until the product owner explicitly declares the stable shape baseline, Serakki m
 
 The first declared stable release establishes the durable baseline for data it supports. From that point, the minor guarantee applies to that baseline and later supported data; it is not retroactive to obsolete development shapes. Major-only version admission applies now. Public communication about discarded pre-stable data is a product decision, not a reason to preserve dead readers.
 
-Hosted SQL structure has an explicitly requested deployment migration history in
-[`database-migration`](../../../src/database-migration/README.md), shared by dev and prod.
-Its ordered migration names do not select portable project/save readers or alter
-their major-only admission. Runtime requests never perform SQL schema evolution.
-
 ## Field ownership
 
 Serakki release version is the only application-format version. Do not add `format`, `formatVersion`, namespaces, duplicated path identities, or fixed-value metadata. `$schema` and schema `$id` are links/identity for JSON Schema, not format versions.
@@ -71,8 +66,8 @@ Current follows autosave and final save. Each checkpoint initializes on the firs
 | Artifact | Contract |
 | --- | --- |
 | Playable directory | Flat `pack.json` plus `<encoded resource UID>.avif`/`.ogg` bodies. `GamePackSchema` owns compiled config, project identity, gameplay version, Serakki writer, source revision and typed resource metadata/body hashes. Exact pack bytes own content identity. No Studio source files, source-schema references, filesystem paths or CDN URLs are present. Game accepts only this format with no source fallback. Build copies each required visual `.pack.avif` to its flat `.avif` name and preserves audio bytes; originals stay in the source project. No image conversion, derivative cache or source fallback runs during Build. Ordinary admission does not open media; explicit export/install/staging verifies all declared bytes. |
-| Hosted pack | The same compiled `pack.json` bytes at `<project>/pack.json`, with media relocated to `assets/<body-hash>.avif` or `.ogg` within the project. The existing inventory owns UID, type, size and SHA-256; no asset sidecar or URL enters game configuration. Build/upload owns schema, semantic and typed-reference admission. API storage reads through [`readStorageGamePackFx`](../../../src/pack-catalog/fx/readStorageGamePackFx.ts) trust that admission and retain writer-major compatibility, project-directory identity and current manifest SHA-256. Publication copies exact Build bytes without re-encoding media or reserializing configuration. Current manifests replace prior ones; publication removes obsolete project assets. Older clients may need a refresh after deployment. |
-| Hosted channel | `catalog.json` stores only `{ serakki, channel }`. Live storage folders and each current full `<project>/pack.json` own game discovery; landing packs live under reserved `site/<project>/` and have no root game manifest. No game list, separate format version or database catalog is written by discovery. |
+| Public example pack | Website preparation copies the same compiled `pack.json` bytes to `/__packs/site/<project>/pack.json`. The pack inventory supplies exact UID, type, byte size and SHA-256. Media is published beside the manifest at `assets/<body-hash>.<extension>` on the same public origin. |
+
 | Studio build descriptor | `{ projectId, revision, version, contentHash, size, diagnostics }`; disposable result of one directory Build, invalidated by later authored-content changes. Its hash identifies exact pack bytes and their declared media hashes. |
 | `.serasave` | UTF-8 JSON `{ version, serakki, state }` below the collision-safe encoded package directory. Path owns package identity; payload owns gameplay compatibility, writer provenance, and complete State. |
 | Latest incident environment | Disposable fixed directory `game/incidents/latest/` containing `game.json` with the exact loaded session config/version/writer/hash and `save.serasave` with its latest committed state plus linked `incident.md`, `failure.md`, `history.md`, and `runtime-state.md` text reports. A later fatal failure hard-overwrites these files; modification time identifies freshness. The report is a debugging projection, not a versioned interchange format; captured config/writer and save retain their normal compatibility checks. |
@@ -82,7 +77,7 @@ Shared user preferences are one strictly validated `game/preferences.json` snaps
 
 ## Release commits
 
-`main` is Serakki's only long-lived branch and represents the current development snapshot. A release version tag identifies one concrete `main` commit. A bad release is fixed on `main` and followed by a new release; existing tags are not moved and user data is not downgraded.
+`main` is Serakki's only long-lived branch and represents the current development snapshot. A release version tag identifies one concrete `main` commit. A bad release is fixed on `main` and followed by a new release; existing tags are not moved and user data is not downgraded. Annotated `ancient/<name>` tags record historical source checkpoints outside the release namespace.
 
 ## Game admission and delivery
 
@@ -92,7 +87,7 @@ Projects, compiled packs and catalog descriptors carry no application target. Th
 
 The backend serves admitted resource files through lazy `/api/media/game` URLs with HEAD, byte ranges and streaming. Desktop and browser use the same API and opaque save-byte contracts. Catalog registration stores external directory roots without copying them. Bundled games live under `game/default/` and `game/additional/<encoded packageId>/` in the application resources. The default slot determines launcher identity, inherited in full Serakki by a registered user override of that exact package ID. Mini ignores external registrations and admits its default slot directly. A session captures config at startup and retains a client-owned URL session; there is no hot reload, extraction, installation cache, filesystem lease, PID marker or background retention sweep. Directory files must remain available while used.
 
-Build compiles private Studio sources into the single native/hosted pack schema and flat media layout. Game reads that compiled artifact; Studio source import/export remains a separate authoring concern. The source project remains the authoring master; original media is unchanged. Standard archive transport can move release handoffs between build jobs, but no product archive import/export or custom Serapack binary format is part of this flow.
+Build compiles Studio sources into the single pack schema and flat media layout. Game reads that compiled artifact; Studio source import/export remains a separate authoring concern. The source project remains the authoring master; original media is unchanged. Standard archive transport can move release handoffs between build jobs, but no product archive import/export or custom Serapack binary format is part of this flow.
 
 Authored-game validation compiles projects and validates typed resource references without output preparation. The complete source/build and test gate runs locally as an explicit workflow step before release or deployment: `argc check --project game/serakki --project game/serakki-mini`. Neither `release` nor `deploy` invokes this gate automatically. Native-boundary regressions establish behavior only on the executing operating system; record other platforms separately.
 

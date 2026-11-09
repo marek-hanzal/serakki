@@ -4,7 +4,6 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 export const createStudioProjectIdProjectFormIndexRouteFn = (
 	routeId:
 		| "/desktop/studio/$projectId/project/form/"
-		| "/my/studio/$projectId/project/form/"
 		| "/studio-demo/studio/$projectId/project/form/",
 ) => {
 	const Route = createFileRoute(routeId)({

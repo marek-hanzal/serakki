@@ -101,13 +101,11 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* ({
 			new Error("The selected project must not overlap the generated website output."),
 		);
 	const publicRoot = join(outputRoot, "public");
-	const desktop = process.env.SERAKKI_HOST !== "cloud";
-	const localPack =
-		process.env.SERAKKI_PUBLIC_ORIGIN === undefined ||
-		process.env.SERAKKI_WEB_ENVIRONMENT === "local";
-	const packBaseUrl = localPack
-		? new URL("/__packs", process.env.SERAKKI_APP_ORIGIN ?? "http://127.0.0.1:4173").href
-		: process.env.SERAKKI_PUBLIC_ORIGIN;
+	const desktop = process.env.SERAKKI_BUILD_TARGET !== "site";
+	const packBaseUrl = new URL(
+		"/__packs",
+		process.env.SERAKKI_APP_ORIGIN ?? "http://127.0.0.1:4173",
+	).href;
 	// Prepared input is only this invocation's canonical Build, outside the replaced website output.
 	if (prepared !== undefined && resolve(prepared) !== join(projectRoot, "build"))
 		return yield* Effect.fail(
@@ -254,7 +252,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* ({
 	const publication = yield* writeHostedPackFx({
 		directory,
 		baseUrl: `${packBaseUrl}/site`,
-		outputDirectory: join(outputRoot, "pack", "site"),
+		outputDirectory: join(publicRoot, "__packs", "site"),
 	});
 	yield* writeWebsiteMediaFx({
 		config,
@@ -262,15 +260,6 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* ({
 		publicRoot,
 		images,
 	});
-	if (localPack) {
-		yield* Effect.tryPromise({
-			try: () =>
-				cp(join(outputRoot, "pack"), join(publicRoot, "__packs"), {
-					recursive: true,
-				}),
-			catch: (cause) => cause,
-		}).pipe(Effect.uninterruptible);
-	}
 	const mediaFinished = yield* Clock.currentTimeMillis;
 	yield* Effect.log(`Website preparation: media ${mediaFinished - mediaStarted} ms.`);
 	const data = yield* Effect.try({
@@ -296,7 +285,6 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* ({
 	const lineIssue = readWebsiteBindingIssueFn(data, {
 		kind: "lines",
 	});
-	// biome-ignore lint/plugin/review-if-heavy-block: Board, Line and discovery bindings are checked independently after the playground snapshot is available.
 	if (lineIssue !== undefined) yield* Effect.logWarning(lineIssue);
 
 	for (const slot of websiteDiscoverySlots) {

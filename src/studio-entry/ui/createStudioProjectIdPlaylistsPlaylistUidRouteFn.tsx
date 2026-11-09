@@ -7,7 +7,6 @@ import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 export const createStudioProjectIdPlaylistsPlaylistUidRouteFn = (
 	routeId:
 		| "/desktop/studio/$projectId/playlists/$playlistUid"
-		| "/my/studio/$projectId/playlists/$playlistUid"
 		| "/studio-demo/studio/$projectId/playlists/$playlistUid",
 ) =>
 	createFileRoute(routeId)({

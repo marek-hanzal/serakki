@@ -4,12 +4,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import { StudioImageManager } from "~/image-authoring/ui/StudioImageManager";
 
 export const createStudioProjectIdImagesIndexViewFn = createClientOnlyFn(
-	(
-		routeId:
-			| "/desktop/studio/$projectId/images/"
-			| "/my/studio/$projectId/images/"
-			| "/studio-demo/studio/$projectId/images/",
-	) => ({
+	(routeId: "/desktop/studio/$projectId/images/" | "/studio-demo/studio/$projectId/images/") => ({
 		component: () => {
 			const search = getRouteApi(routeId).useSearch();
 			const { projectId } = getRouteApi(routeId).useParams();

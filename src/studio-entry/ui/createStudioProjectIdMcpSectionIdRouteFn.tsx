@@ -4,7 +4,6 @@ import { StudioMcpSections } from "~/authoring-mcp/ui/StudioMcpSections";
 export const createStudioProjectIdMcpSectionIdRouteFn = (
 	routeId:
 		| "/desktop/studio/$projectId/mcp/$sectionId"
-		| "/my/studio/$projectId/mcp/$sectionId"
 		| "/studio-demo/studio/$projectId/mcp/$sectionId",
 ) => {
 	return createFileRoute(routeId)({

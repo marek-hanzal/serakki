@@ -17,15 +17,11 @@ export function SiteFooter() {
 					Serakki
 					<Sparkle className="ml-[7px] inline-block size-[18px] fill-current align-top text-accent" />
 				</Link>
-				<Link to="/register">Create an account</Link>
-				<Link to="/login">Sign in</Link>
 				<Link to="/timeline">Timeline</Link>
 				<Link to="/changelog">Changelog</Link>
 				<Link to="/wiki">Knowledge</Link>
 				<Link to="/legal/license">License</Link>
 				<Link to="/legal/terms">Terms of Service</Link>
-				{/* @PLAYTEST Review this public link when archiving the phase terms. */}
-				<Link to="/legal/playtest">Playtest</Link>
 				<Link to="/legal/privacy">Privacy Policy</Link>
 				<Link to="/credits">Credits</Link>
 				<a href={serakkiIdentity.youtube}>

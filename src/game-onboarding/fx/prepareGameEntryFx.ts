@@ -1,5 +1,4 @@
 import { Effect } from "effect";
-import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
 import { createGameMediaUrlsFx } from "~/game-catalog/fx/createGameMediaUrlsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -16,9 +15,8 @@ export const prepareGameEntryFx = Effect.fn("prepareGameEntryFx")(function* (
 	});
 	const state = yield* readGameEntryStateFx(loaded, newGame);
 	if (state.kind === "skip") return null;
-	const storage = yield* GameDirectoryStorage;
 	const urls = yield* Effect.acquireRelease(
-		createGameMediaUrlsFx(loaded, storage),
+		createGameMediaUrlsFx(loaded),
 		(lease) => lease.releaseFx,
 	);
 	const config = prepareGameConfigFn(loaded.payload.config);

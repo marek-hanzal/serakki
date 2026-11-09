@@ -1,4 +1,3 @@
-import { BunnyDirectoryAccessSchema } from "~/resource-delivery/schema/BunnyDirectoryAccessSchema";
 import { type GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { type VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
@@ -9,6 +8,5 @@ export interface LoadedGameDirectory {
 		readonly version: GameVersionSchema.Type;
 		readonly config: GameConfigSchema.Type;
 		readonly resources: ReadonlyArray<LoadedGameDirectoryResource>;
-		readonly resourceAccess?: BunnyDirectoryAccessSchema.Type;
 	};
 }

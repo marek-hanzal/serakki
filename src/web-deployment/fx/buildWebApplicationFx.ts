@@ -2,7 +2,6 @@ import { appendFile, mkdir, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { Console, Effect, Pull, Stream } from "effect";
 import * as ChildProcess from "effect/process/ChildProcess";
-import { prepareHostedPublicationFx } from "~/hosted-publication/fx/prepareHostedPublicationFx";
 import { prepareWebsiteFx } from "~/site-build/fx/prepareWebsiteFx";
 import { WebDeploymentError } from "../error/WebDeploymentError";
 import type { WebBuildInputSchema } from "../schema/WebBuildInputSchema";
@@ -51,11 +50,10 @@ const compileFx = (command: string, arguments_: readonly string[], logFile: stri
 		}),
 	);
 
-/** One disposable compiler process prepares products; HCL owns placement and publication. */
+/** One disposable compiler process prepares the public site; HCL owns placement and publication. */
 export const buildWebApplicationFx = Effect.fn("buildWebApplicationFx")(function* (
 	props: WebBuildInputSchema.Type,
 ) {
-	const publicationDirectory = resolve(`.out/web-data/${props.environment}`);
 	const applicationDirectory = resolve(".out/web-build");
 	const outputDirectory = resolve(`.out/web/${props.environment}`);
 	const logFile = `${outputDirectory}/build.log`;
@@ -73,54 +71,19 @@ export const buildWebApplicationFx = Effect.fn("buildWebApplicationFx")(function
 			force: true,
 		}),
 	).pipe(Effect.uninterruptible);
-	yield* prepareHostedPublicationFx({
-		sources: props.sources,
-		prepared: props.prepared,
-		origins: {
-			public: props.origins.public,
-			premium: props.origins.premium,
-			community: props.origins.community,
-		},
-		outputDirectory: publicationDirectory,
-	});
-	yield* prepareWebsiteFx({
-		prepared: props.prepared?.[resolve("game/serakki-web")],
-	});
+	yield* prepareWebsiteFx({});
 	yield* compileFx(
 		"tsx",
 		[
 			"src/application-build/script/build.ts",
 			"start",
-			props.mode,
-		],
-		logFile,
-	);
-	const migration = `${outputDirectory}/migration/migrate.mjs`;
-	yield* compileFx(
-		"vite",
-		[
-			"build",
-			"--config",
-			"src/application-build/config/MigrationViteConfig.ts",
-			"--outDir",
-			`${outputDirectory}/migration`,
-			"--emptyOutDir",
+			"game",
 		],
 		logFile,
 	);
 	return yield* prepareWebDeploymentFx({
 		environment: props.environment,
 		sourceDirectory: resolve("."),
-		directories: {
-			application: `${applicationDirectory}/client`,
-			website: resolve(".out/website-playground/pack"),
-			public: `${publicationDirectory}/public`,
-			premium: `${publicationDirectory}/premium`,
-			community: `${publicationDirectory}/community`,
-		},
-		programs: {
-			api: `${applicationDirectory}/server/index.mjs`,
-			migration,
-		},
+		applicationDirectory: `${applicationDirectory}/client`,
 	});
 });

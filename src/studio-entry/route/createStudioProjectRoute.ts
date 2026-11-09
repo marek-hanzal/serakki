@@ -10,14 +10,9 @@ import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { releaseCurrentStudioBoardGameFx } from "~/studio-board/fx/releaseCurrentStudioBoardGameFx";
 import { syncStudioBoardGameFx } from "~/studio-board/fx/syncStudioBoardGameFx";
 import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProjectSourceFx";
-import type { RootContext } from "~/application-shell/context/RootContext";
 
 export const createStudioProjectRoute = (
-	routeId:
-		| "/desktop/studio/$projectId"
-		| "/my/studio/$projectId"
-		| "/studio-demo/studio/$projectId",
-	prepareFx?: (context: RootContext) => Effect.Effect<void, unknown>,
+	routeId: "/desktop/studio/$projectId" | "/studio-demo/studio/$projectId",
 ) => {
 	const syncRoutedStudioBoardGameFx = Effect.fn("syncRoutedStudioBoardGameFx")(function* (
 		project: ProjectPayloadSchema.Type | undefined,
@@ -28,12 +23,6 @@ export const createStudioProjectRoute = (
 		yield* syncStudioBoardGameFx(current ?? project);
 	});
 	return createFileRoute(routeId)({
-		beforeLoad: ({ context, abortController }) =>
-			prepareFx === undefined
-				? undefined
-				: Effect.runPromise(prepareFx(context), {
-						signal: abortController.signal,
-					}),
 		params: {
 			parse: ({ projectId }) => ({
 				projectId: Result.getOrThrowWith(

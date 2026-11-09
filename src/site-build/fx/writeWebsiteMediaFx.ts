@@ -2,7 +2,6 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
 
-import { AuthMailArtwork } from "~/authentication-mail/constant/AuthMailArtwork";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
 import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
@@ -23,7 +22,7 @@ export namespace writeWebsiteMediaFx {
 	}
 }
 
-/** Document and mail decorations stay beside the prerendered site. */
+/** Document decorations stay beside the prerendered site. */
 export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 	config,
 	resources: sourceResources,
@@ -51,12 +50,6 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 	}).pipe(Effect.uninterruptible);
 	const processing = yield* ImageProcessing;
 	for (const media of [
-		{
-			role: AuthMailArtwork.role,
-			path: AuthMailArtwork.path,
-			width: AuthMailArtwork.pixels,
-			height: AuthMailArtwork.pixels,
-		},
 		{
 			role: "social-preview",
 			path: siteImages.socialImagePath,

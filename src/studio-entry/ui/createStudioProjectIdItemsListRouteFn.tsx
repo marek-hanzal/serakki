@@ -2,10 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type { selectItemCollectionFn } from "~/item-authoring/fn/selectItemCollectionFn";
 
 export const createStudioProjectIdItemsListRouteFn = (
-	routeId:
-		| "/desktop/studio/$projectId/items/list"
-		| "/my/studio/$projectId/items/list"
-		| "/studio-demo/studio/$projectId/items/list",
+	routeId: "/desktop/studio/$projectId/items/list" | "/studio-demo/studio/$projectId/items/list",
 ) => {
 	interface ItemsRouteSearch {
 		readonly query?: string;

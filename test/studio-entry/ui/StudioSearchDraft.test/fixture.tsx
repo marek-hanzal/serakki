@@ -72,7 +72,7 @@ afterEach(async () => {
 
 export const createFixtureFn = async (
 	family: "images" | "artwork" | "items" = "images",
-	host: "my" | "desktop" | "studio-demo" = "desktop",
+	host: "desktop" | "studio-demo" = "desktop",
 	beforeMountBlockerFn?: (href: string) => Promise<boolean>,
 ) => {
 	vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);

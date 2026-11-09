@@ -7,7 +7,6 @@ export const createStudioProjectIdSpacesSpaceUidDetailSectionIdViewFn = createCl
 	(
 		routeId:
 			| "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
-			| "/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
 			| "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId",
 	) => {
 		return {

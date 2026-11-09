@@ -2,7 +2,6 @@ import { homeProductFacts } from "~/site-home/constant/homeProductFacts";
 import { serakkiIdentity } from "~/serakki-brand/constant/serakkiIdentity";
 import { siteImages } from "~/site-head/constant/siteImages";
 
-/** The public Mini offer retains its claim destination through account registration. */
 export function readHomeStructuredDataFn() {
 	const url = `${serakkiIdentity.origin}/`;
 	const creator = {
@@ -80,13 +79,8 @@ export function readHomeStructuredDataFn() {
 				image: new URL(siteImages.miniImagePath.slice(1), siteImages.assetBaseUrl).href,
 				creator,
 				applicationCategory: "GameApplication",
-				operatingSystem: "Windows, macOS, desktop web browser",
+				operatingSystem: "Windows, macOS",
 				isAccessibleForFree: true,
-				offers: {
-					"@type": "Offer",
-					price: 0,
-					url: `${serakkiIdentity.origin}/register?return=${encodeURIComponent(homeProductFacts.account.destination)}`,
-				},
 				license: `${url}legal/license/`,
 			},
 			{
@@ -96,8 +90,6 @@ export function readHomeStructuredDataFn() {
 				url,
 				description: [
 					homeProductFacts.experienceStatus,
-					homeProductFacts.hosting.included,
-					homeProductFacts.hosting.availability,
 					...homeProductFacts.experienceFeatures.map(
 						(feature) => `${feature.title}: ${feature.description}`,
 					),

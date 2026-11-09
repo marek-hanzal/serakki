@@ -6,7 +6,6 @@ export const createStudioProjectIdImagesResourceUidEditViewFn = createClientOnly
 	(
 		routeId:
 			| "/desktop/studio/$projectId/images/$resourceUid/edit"
-			| "/my/studio/$projectId/images/$resourceUid/edit"
 			| "/studio-demo/studio/$projectId/images/$resourceUid/edit",
 	) => {
 		return {

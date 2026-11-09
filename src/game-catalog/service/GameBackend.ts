@@ -1,4 +1,3 @@
-import type { BunnyDirectoryAccessSchema } from "~/resource-delivery/schema/BunnyDirectoryAccessSchema";
 import { Context } from "effect";
 import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 import { Effect } from "effect";
@@ -6,16 +5,13 @@ import type { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryS
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 export namespace GameBackend {
-	/** Backend owners return admitted native content or packs trusted at publication. */
+	/** Backend owners return admitted native content. */
 	export interface InstalledFile extends GameDirectoryStorage.InstalledFile {
 		readonly config: GameConfigSchema.Type;
 	}
 }
 
 export interface GameBackend {
-	readonly renewResourceAccessFx?: (
-		filename: string,
-	) => Effect.Effect<BunnyDirectoryAccessSchema.Type, unknown>;
 	readonly listFx: Effect.Effect<readonly GameDirectoryFileSchema.Type[], unknown>;
 	readonly readFx: (
 		packageId: string,

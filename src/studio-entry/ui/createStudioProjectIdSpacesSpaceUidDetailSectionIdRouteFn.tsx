@@ -7,7 +7,6 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 export const createStudioProjectIdSpacesSpaceUidDetailSectionIdRouteFn = (
 	routeId:
 		| "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
-		| "/my/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
 		| "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId",
 ) => {
 	return createFileRoute(routeId)({

@@ -14,13 +14,10 @@ export const createStudioProjectIdCounterViewFn = createClientOnlyFn(
 	(
 		routeId:
 			| "/desktop/studio/$projectId/counters/$counterUid/detail"
-			| "/my/studio/$projectId/counters/$counterUid/detail"
 			| "/studio-demo/studio/$projectId/counters/$counterUid/detail"
 			| "/desktop/studio/$projectId/counters/$counterUid/form"
-			| "/my/studio/$projectId/counters/$counterUid/form"
 			| "/studio-demo/studio/$projectId/counters/$counterUid/form"
 			| "/desktop/studio/$projectId/counters/$counterUid/delete"
-			| "/my/studio/$projectId/counters/$counterUid/delete"
 			| "/studio-demo/studio/$projectId/counters/$counterUid/delete",
 		mode: "detail" | "form" | "delete",
 	) => ({

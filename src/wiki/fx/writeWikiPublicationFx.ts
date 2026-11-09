@@ -49,7 +49,6 @@ export const writeWikiPublicationFx = Effect.fn("writeWikiPublicationFx")((publi
 					"",
 					"> Player guides, Studio instructions, and practical examples. Search for a topic, then read only the relevant Markdown sections.",
 					"",
-					`Search first: ${serakkiIdentity.origin}/wiki/search.md?q=production&limit=6 returns bounded Markdown excerpts. Replace q with short English terms. Each response links to the exact article section and full source; no browser JavaScript or whole-library download is required.`,
 					"",
 					"## Documents",
 					"",

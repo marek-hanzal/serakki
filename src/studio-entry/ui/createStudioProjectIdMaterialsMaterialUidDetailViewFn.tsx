@@ -11,7 +11,6 @@ export const createStudioProjectIdMaterialsMaterialUidDetailViewFn = createClien
 	(
 		routeId:
 			| "/desktop/studio/$projectId/materials/$materialUid"
-			| "/my/studio/$projectId/materials/$materialUid"
 			| "/studio-demo/studio/$projectId/materials/$materialUid",
 	) => ({
 		component: () => {

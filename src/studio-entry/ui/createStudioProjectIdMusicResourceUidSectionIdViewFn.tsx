@@ -7,7 +7,6 @@ export const createStudioProjectIdMusicResourceUidSectionIdViewFn = createClient
 	(
 		routeId:
 			| "/desktop/studio/$projectId/music/$resourceUid/$sectionId"
-			| "/my/studio/$projectId/music/$resourceUid/$sectionId"
 			| "/studio-demo/studio/$projectId/music/$resourceUid/$sectionId",
 	) => {
 		return {

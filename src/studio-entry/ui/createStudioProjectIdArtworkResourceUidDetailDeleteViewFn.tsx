@@ -6,7 +6,6 @@ export const createStudioProjectIdArtworkResourceUidDetailDeleteViewFn = createC
 	(
 		routeId:
 			| "/desktop/studio/$projectId/artwork/$resourceUid/detail/delete"
-			| "/my/studio/$projectId/artwork/$resourceUid/detail/delete"
 			| "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/delete",
 	) => {
 		return {

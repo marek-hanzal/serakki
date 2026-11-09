@@ -1,4 +1,3 @@
-import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
 import type { Effect, Exit, Scope } from "effect";
 
 /**
@@ -8,14 +7,6 @@ import type { Effect, Exit, Scope } from "effect";
 export interface RootContext {
 	readonly documentScope: Scope.Closeable;
 	readonly documentRetirementFx: Effect.Effect<void, never>;
-	readonly cloudActivationFx: Effect.Effect<
-		{
-			readonly cloudAuth: BrowserAuth;
-			readonly rendererRuntime: RootContext["rendererRuntime"];
-			readonly cloudPreferencesFx: Effect.Effect<void, unknown>;
-		},
-		unknown
-	>;
 	readonly studioDemoActivationFx: Effect.Effect<
 		{
 			readonly demoProjectId: string;

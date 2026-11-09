@@ -5,10 +5,7 @@ import { StudioArtworkManager } from "~/artwork-authoring/ui/StudioArtworkManage
 
 export const createStudioProjectIdArtworkIndexViewFn = createClientOnlyFn(
 	(
-		routeId:
-			| "/desktop/studio/$projectId/artwork/"
-			| "/my/studio/$projectId/artwork/"
-			| "/studio-demo/studio/$projectId/artwork/",
+		routeId: "/desktop/studio/$projectId/artwork/" | "/studio-demo/studio/$projectId/artwork/",
 	) => ({
 		component: () => {
 			const search = getRouteApi(routeId).useSearch();

@@ -25,7 +25,7 @@ it("settles rejected Studio navigation without settling an accepted neighboring 
 			}),
 			createRoute({
 				getParentRoute: () => root,
-				path: "/my/studio/$projectId/items/list",
+				path: "/desktop/studio/$projectId/items/list",
 				beforeLoad: () => {
 					studioStartedFn();
 					return studio.promise;
@@ -33,7 +33,7 @@ it("settles rejected Studio navigation without settling an accepted neighboring 
 			}),
 			createRoute({
 				getParentRoute: () => root,
-				path: "/my/hub",
+				path: "/changelog",
 				beforeLoad: () => {
 					otherStartedFn();
 					return other.promise;
@@ -41,7 +41,7 @@ it("settles rejected Studio navigation without settling an accepted neighboring 
 			}),
 			createRoute({
 				getParentRoute: () => root,
-				path: "/my/profile",
+				path: "/legal/privacy",
 			}),
 		]),
 		history: createMemoryHistory({
@@ -61,7 +61,7 @@ it("settles rejected Studio navigation without settling an accepted neighboring 
 	const stopBlockerFn = router.history.block({
 		enableBeforeUnload: false,
 		blockerFn: ({ nextLocation }) => {
-			if (nextLocation.pathname !== "/my/profile") return false;
+			if (nextLocation.pathname !== "/legal/privacy") return false;
 			blockedFn();
 			return holdCancellation ? cancellation.promise : true;
 		},
@@ -71,7 +71,7 @@ it("settles rejected Studio navigation without settling an accepted neighboring 
 		await router.load();
 		const first = router
 			.navigate({
-				to: "/my/studio/$projectId/items/list",
+				to: "/desktop/studio/$projectId/items/list",
 				params: {
 					projectId: "pending-workshop",
 				},
@@ -80,24 +80,24 @@ it("settles rejected Studio navigation without settling an accepted neighboring 
 		requests.push(first);
 		await vi.waitFor(() => expect(studioStartedFn).toHaveBeenCalledOnce());
 		await router.navigate({
-			to: "/my/profile",
+			to: "/legal/privacy",
 		});
 		expect(blockedFn).toHaveBeenCalledOnce();
 		expect(studioSettledFn).not.toHaveBeenCalled();
 		studio.resolve();
 		await first;
-		expect(router.state.location.pathname).toBe("/my/studio/pending-workshop/items/list");
+		expect(router.state.location.pathname).toBe("/desktop/studio/pending-workshop/items/list");
 
 		// A late rejection must settle its captured commit rather than the new request.
 		holdCancellation = true;
 		const rejected = router.navigate({
-			to: "/my/profile",
+			to: "/legal/privacy",
 		});
 		requests.push(rejected);
 		await vi.waitFor(() => expect(blockedFn).toHaveBeenCalledTimes(2));
 		const successor = router
 			.navigate({
-				to: "/my/hub",
+				to: "/changelog",
 			})
 			.then(otherSettledFn);
 		requests.push(successor);
@@ -107,7 +107,7 @@ it("settles rejected Studio navigation without settling an accepted neighboring 
 		expect(otherSettledFn).not.toHaveBeenCalled();
 		other.resolve();
 		await successor;
-		expect(router.state.location.pathname).toBe("/my/hub");
+		expect(router.state.location.pathname).toBe("/changelog");
 	} finally {
 		studio.resolve();
 		other.resolve();

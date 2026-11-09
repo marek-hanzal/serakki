@@ -41,7 +41,7 @@ import {
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it.each([
-	"/my/studio/$projectId",
+	"/desktop/studio/$projectId",
 ] as const)("retains refreshed Studio navigation in %s", async (entry) => {
 	const project: ProjectPayloadSchema.Type = {
 		projectId: "project:old/žluťoučký svět",

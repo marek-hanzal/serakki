@@ -8,7 +8,6 @@ export const createStudioProjectIdImagesResourceUidDetailViewFn = createClientOn
 	(
 		routeId:
 			| "/desktop/studio/$projectId/images/$resourceUid/detail"
-			| "/my/studio/$projectId/images/$resourceUid/detail"
 			| "/studio-demo/studio/$projectId/images/$resourceUid/detail",
 	) => {
 		return {

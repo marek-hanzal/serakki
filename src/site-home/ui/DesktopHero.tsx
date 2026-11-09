@@ -2,9 +2,7 @@ import { homeProductFacts } from "~/site-home/constant/homeProductFacts";
 import { HeroInvitation } from "~/site-home/ui/HeroInvitation";
 import { HeroWorld } from "~/site-home/ui/HeroWorld";
 import { HeroCats } from "./HeroCats";
-import { RegistrationAction } from "./RegistrationAction";
-import { RegistrationAvailability } from "~/registration/ui/RegistrationAvailability";
-import { Link } from "@tanstack/react-router";
+import { EditionAction } from "./EditionAction";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
 import { Gift } from "lucide-react";
@@ -25,7 +23,7 @@ export function DesktopHero() {
 			<div
 				className="shadow-scene relative isolate w-[1120px] p-[32px] z-[2] bg-paper text-ink rounded-[32px_88px_32px_32px] m-auto"
 				id="mini"
-				data-ui="HeroRegistration"
+				data-ui="HeroMini"
 			>
 				<div className="hero-invitation-atmosphere absolute inset-0 z-[-1] rounded-[inherit] overflow-hidden pointer-events-none">
 					<ArtworkImage
@@ -40,37 +38,24 @@ export function DesktopHero() {
 				<div className="grid grid-cols-[minmax(0,1fr)_360px] items-center gap-12">
 					<div>
 						<h2 className="text-[48px] leading-[1.05] m-0">
-							{homeProductFacts.account.heading.lead}
+							{homeProductFacts.mini.heading.lead}
 							<br />
 							<em className="text-accent-paper">
-								{homeProductFacts.account.heading.emphasis}
+								{homeProductFacts.mini.heading.emphasis}
 							</em>
 						</h2>
 						<p className="text-[18px] leading-[1.6] text-muted-paper mt-5 mb-0 max-w-[580px]">
-							{homeProductFacts.account.invitation}
+							{homeProductFacts.mini.invitation}
 						</p>
 					</div>
 					<div className="pt-3">
 						<p className="mt-0 mb-4 flex items-center justify-center gap-2 text-[18px] font-semibold text-accent-paper">
 							<Gift className="size-5 shrink-0" />
-							{homeProductFacts.account.offer}
+							{homeProductFacts.mini.offer}
 						</p>
-						<RegistrationAction className="w-full" />
-						<RegistrationAvailability className="mt-4 text-center text-muted-paper" />
+						<EditionAction className="w-full" />
 						<p className="mt-5 mb-0 text-center text-[16px] text-muted-paper">
-							{homeProductFacts.account.steps}
-						</p>
-						<p className="mt-6 mb-0 text-center text-[13px] text-muted-paper">
-							Already registered?{" "}
-							<Link
-								className="underline underline-offset-4 hover:text-accent-paper"
-								to="/login"
-								search={{
-									return: homeProductFacts.account.destination,
-								}}
-							>
-								Sign in
-							</Link>
+							{homeProductFacts.mini.steps}
 						</p>
 					</div>
 				</div>

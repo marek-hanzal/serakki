@@ -15,29 +15,15 @@ export const listGamesFx = Effect.fn("listGamesFx")(function* () {
 		candidates.push(file);
 		grouped.set(file.packageId, candidates);
 	}
-	return yield* Effect.forEach(grouped.values(), (candidates) =>
-		Effect.gen(function* () {
-			const ordered = [
-				...candidates,
-			].sort((left, right) => compareGameDirectorySourcesFn(left.source, right.source));
-			for (const file of ordered) {
-				const descriptor = readGameDirectoryDescriptorFn(file);
-				if (descriptor !== undefined) {
-					if (file.iconUrl === undefined || file.resourceAccess === undefined)
-						return descriptor;
-					if (storage.createMediaUrlFx === undefined)
-						return yield* Effect.fail(new Error("Game media access is unavailable."));
-					return {
-						...descriptor,
-						iconUrl: yield* storage.createMediaUrlFx({
-							filename: file.filename,
-							url: file.iconUrl,
-							access: file.resourceAccess,
-						}),
-					};
-				}
-			}
-			return null;
-		}),
-	).pipe(Effect.map((descriptors) => descriptors.filter((descriptor) => descriptor !== null)));
+	const descriptors = Array.from(grouped.values(), (candidates) => {
+		const ordered = [
+			...candidates,
+		].sort((left, right) => compareGameDirectorySourcesFn(left.source, right.source));
+		for (const file of ordered) {
+			const descriptor = readGameDirectoryDescriptorFn(file);
+			if (descriptor !== undefined) return descriptor;
+		}
+		return null;
+	});
+	return descriptors.filter((descriptor) => descriptor !== null);
 });

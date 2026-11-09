@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { handleStudioMediaFn } from "~/resource-delivery/handler/handleStudioMediaFn";
-import { applicationRateLimitMiddleware } from "~/application-backend/middleware/applicationRateLimitMiddleware";
+import { applicationHostMiddleware } from "~/application-backend/middleware/applicationHostMiddleware";
 export const Route = createFileRoute("/api/media/studio")({
 	server: {
 		middleware: [
-			applicationRateLimitMiddleware,
+			applicationHostMiddleware,
 		],
 		handlers: {
 			ANY: () =>
@@ -15,9 +15,8 @@ export const Route = createFileRoute("/api/media/studio")({
 						Allow: "GET, HEAD",
 					},
 				}),
-			GET: ({ request, context }) => handleStudioMediaFn(request, context.applicationRequest),
-			HEAD: ({ request, context }) =>
-				handleStudioMediaFn(request, context.applicationRequest),
+			GET: ({ request }) => handleStudioMediaFn(request),
+			HEAD: ({ request }) => handleStudioMediaFn(request),
 		},
 	},
 });

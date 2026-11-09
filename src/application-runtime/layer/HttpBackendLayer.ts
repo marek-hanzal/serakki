@@ -9,8 +9,7 @@ import { CursorSizePreferences } from "~/application-settings/service/CursorSize
 import { createHttpCursorSizePreferencesFx } from "~/application-settings/fx/createHttpCursorSizePreferencesFx";
 import { createHttpGameLanguagePreferencesFx } from "~/game-language/fx/createHttpGameLanguagePreferencesFx";
 import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
-import { Effect, Layer, Option } from "effect";
-import { z } from "zod";
+import { Effect, Layer } from "effect";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { StudioSessionLayer } from "~/authoring-session/layer/StudioSessionLayer";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
@@ -21,9 +20,7 @@ import { StudioProjectDirectories } from "~/project-authoring/service/StudioProj
 import { createHttpStudioProjectDirectoriesFx } from "~/project-authoring/fx/createHttpStudioProjectDirectoriesFx";
 import { StudioBuildRepository } from "~/studio-build/service/StudioBuildRepository";
 import { createHttpStudioBuildRepositoryFx } from "~/studio-build/fx/createHttpStudioBuildRepositoryFx";
-import { createBrowserStudioBuildRepositoryFx } from "~/studio-build/fx/createBrowserStudioBuildRepositoryFx";
 import { StudioResourceFiles } from "~/resource-authoring/service/StudioResourceFiles";
-import { createBrowserStudioResourceFilesFx } from "~/resource-authoring/fx/createBrowserStudioResourceFilesFx";
 import { createHttpStudioResourceFilesFx } from "~/resource-authoring/fx/createHttpStudioResourceFilesFx";
 import { StudioMcp } from "~/authoring-mcp/service/StudioMcp";
 import { createHttpStudioMcpFx } from "~/authoring-mcp/fx/createHttpStudioMcpFx";
@@ -43,211 +40,42 @@ import { CheatAvailabilityPreferences } from "~/application-settings/service/Che
 import { createHttpCheatAvailabilityPreferencesFx } from "~/application-settings/fx/createHttpCheatAvailabilityPreferencesFx";
 import { AppearanceAccentPreferences } from "~/application-settings/service/AppearanceAccentPreferences";
 import { createHttpAppearanceAccentPreferencesFx } from "~/application-settings/fx/createHttpAppearanceAccentPreferencesFx";
-import { StudioProjectHostError } from "~/project-authoring/error/StudioProjectHostError";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
-import { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
-import { createRemoteGameSaveStorageFx } from "~/game-persistence/fx/createRemoteGameSaveStorageFx";
-import { createRemotePreferencesFx } from "~/application-settings/fx/createRemotePreferencesFx";
-import { createRemoteProjectRepositoryFx } from "~/project-authoring/fx/createRemoteProjectRepositoryFx";
-import { assertUnpublishedProjectIdFx } from "~/project-authoring/fx/assertUnpublishedProjectIdFx";
-import { createMemoryProjectResourceUrlsFx } from "~/project-resource/fx/createMemoryProjectResourceUrlsFx";
-import { AppearanceAccentError } from "~/application-settings/error/AppearanceAccentError";
-import { LastPackageIdError } from "~/installed-game/error/LastPackageIdError";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { createRateLimitRetryFetchFx } from "~/backend-connection/fx/createRateLimitRetryFetchFx";
 
-/** Shared data capabilities serve both branches; local authoring integrations require the local event port. */
+/** Native renderer data uses the admitted local HTTP connection. */
 export const HttpBackendLayer = Layer.unwrap(
 	Effect.gen(function* () {
 		const connection = yield* BackendConnection;
 		const events = connection.localEvents;
-		const fileSystem = Option.getOrUndefined(yield* Effect.serviceOption(RemoteFileSystem));
-		const preferences =
-			fileSystem === undefined
-				? undefined
-				: yield* createRemotePreferencesFx({
-						fileSystem,
-						readyFx: connection.readyFx,
-					});
-		const admissionLayer = Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx);
-		const projectLayer = (
-			fileSystem === undefined
-				? Layer.mergeAll(
-						Layer.effect(ProjectRepository, createHttpProjectRepositoryFx),
-						Layer.effect(StudioProjectHost, createHttpStudioProjectHostFx),
-						Layer.effect(
-							ProjectResourceUrls,
-							createHttpProjectResourceUrlsFx(connection),
-						),
-					)
-				: Layer.unwrap(
-						Effect.gen(function* () {
-							const catalogUrls = z
-								.array(z.url())
-								.parse(
-									JSON.parse(import.meta.env.VITE_SERAKKI_CATALOG_URLS ?? "[]"),
-								);
-							const repository = yield* createRemoteProjectRepositoryFx(
-								fileSystem,
-								(projectId) => assertUnpublishedProjectIdFx(projectId, catalogUrls),
-							);
-							yield* Effect.addFinalizer(() => repository.closeFx);
-							const urls = yield* createMemoryProjectResourceUrlsFx({
-								readResourcesFn: repository.readResourcesFn,
-								createObjectUrlFn: (resource) =>
-									URL.createObjectURL(
-										new Blob([
-											Uint8Array.from(resource.bytes),
-										]),
-									),
-								revokeObjectUrlFn: (url) => URL.revokeObjectURL(url),
-							});
-							return Layer.mergeAll(
-								Layer.succeed(ProjectRepository, repository),
-								Layer.succeed(
-									StudioBuildRepository,
-									yield* createBrowserStudioBuildRepositoryFx({
-										repository,
-									}),
-								),
-								Layer.effect(
-									StudioResourceFiles,
-									createBrowserStudioResourceFilesFx(repository),
-								),
-								Layer.succeed(ProjectResourceUrls, urls),
-								Layer.succeed(StudioProjectHost, {
-									readServiceStatusFx: connection.readyFx.pipe(
-										Effect.map(() => ({
-											type: "ready" as const,
-										})),
-										Effect.mapError(
-											(cause) =>
-												new StudioProjectHostError({
-													operation: "read-service-status",
-													message:
-														"Remote project storage is unavailable.",
-													cause,
-												}),
-										),
-									),
-									refreshProjectFx: (projectId) =>
-										repository.refreshProjectFx(projectId).pipe(
-											Effect.map((project) => ({
-												project,
-											})),
-										),
-								}),
-							);
-						}),
-					)
-		).pipe(Layer.provideMerge(admissionLayer));
-		// Native reads can allocate resource sessions; only stateless cloud Game reads may replay.
-		const gameReadFetchFn =
-			fileSystem === undefined
-				? connection.fetchFn
-				: yield* createRateLimitRetryFetchFx(connection.fetchFn);
+		const projectLayer = Layer.mergeAll(
+			Layer.effect(ProjectRepository, createHttpProjectRepositoryFx),
+			Layer.effect(StudioProjectHost, createHttpStudioProjectHostFx),
+			Layer.effect(ProjectResourceUrls, createHttpProjectResourceUrlsFx(connection)),
+		).pipe(
+			Layer.provideMerge(Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx)),
+		);
 		const dataLayer = Layer.mergeAll(
-			Layer.effect(
-				GraphicsPreferences,
-				preferences === undefined
-					? createHttpGraphicsPreferencesFx(connection)
-					: Effect.succeed(preferences.graphicsPreferences),
-			),
-			Layer.effect(
-				SimpleModePreferences,
-				preferences === undefined
-					? createHttpSimpleModePreferencesFx(connection)
-					: Effect.succeed(preferences.simpleModePreferences),
-			),
+			Layer.effect(GraphicsPreferences, createHttpGraphicsPreferencesFx(connection)),
+			Layer.effect(SimpleModePreferences, createHttpSimpleModePreferencesFx(connection)),
 			Layer.effect(
 				GameOnboardingPreferences,
-				preferences === undefined
-					? createHttpGameOnboardingPreferencesFx(connection)
-					: Effect.succeed(preferences.gameOnboardingPreferences),
+				createHttpGameOnboardingPreferencesFx(connection),
 			),
-			Layer.effect(
-				CursorSizePreferences,
-				preferences === undefined
-					? createHttpCursorSizePreferencesFx(connection)
-					: Effect.succeed(preferences.cursorSizePreferences),
-			),
-			Layer.effect(
-				GameLanguagePreferences,
-				preferences === undefined
-					? createHttpGameLanguagePreferencesFx(connection)
-					: Effect.succeed(preferences.gameLanguagePreferences),
-			),
-			Layer.effect(
-				GameDirectoryStorage,
-				createHttpGameDirectoryStorageFx(connection, gameReadFetchFn),
-			),
-			Layer.effect(
-				GameSaveStorage,
-				fileSystem === undefined
-					? createHttpGameSaveStorageFx(connection)
-					: createRemoteGameSaveStorageFx({
-							fileSystem,
-						}),
-			),
-			Layer.effect(
-				LastPlayedPackage,
-				preferences === undefined
-					? createHttpLastPlayedPackageFx(connection)
-					: Effect.succeed({
-							readFx: preferences.launcherPreferences.readLastPackageIdFx.pipe(
-								Effect.mapError(
-									(cause) =>
-										new LastPackageIdError({
-											operation: "read",
-											cause,
-										}),
-								),
-							),
-							writeFx: (packageId) =>
-								preferences.launcherPreferences
-									.writeLastPackageIdFx(packageId)
-									.pipe(
-										Effect.mapError(
-											(cause) =>
-												new LastPackageIdError({
-													operation: "write",
-													cause,
-												}),
-										),
-									),
-						}),
-			),
-			Layer.effect(
-				SoundPreferences,
-				preferences === undefined
-					? createHttpSoundPreferencesFx(connection)
-					: Effect.succeed(preferences.soundPreferences),
-			),
+			Layer.effect(CursorSizePreferences, createHttpCursorSizePreferencesFx(connection)),
+			Layer.effect(GameLanguagePreferences, createHttpGameLanguagePreferencesFx(connection)),
+			Layer.effect(GameDirectoryStorage, createHttpGameDirectoryStorageFx(connection)),
+			Layer.effect(GameSaveStorage, createHttpGameSaveStorageFx(connection)),
+			Layer.effect(LastPlayedPackage, createHttpLastPlayedPackageFx(connection)),
+			Layer.effect(SoundPreferences, createHttpSoundPreferencesFx(connection)),
 			Layer.effect(
 				CheatAvailabilityPreferences,
-				preferences === undefined
-					? createHttpCheatAvailabilityPreferencesFx(connection)
-					: Effect.succeed({
-							readFx: preferences.cheatPreferences.readFx,
-							writeFx: preferences.cheatPreferences.writeFx,
-						}),
+				createHttpCheatAvailabilityPreferencesFx(connection),
 			),
 			Layer.effect(
 				AppearanceAccentPreferences,
-				preferences === undefined
-					? createHttpAppearanceAccentPreferencesFx(connection)
-					: Effect.succeed({
-							readFx: preferences.appearancePreferences.readAccentFx.pipe(
-								Effect.mapError(
-									(cause) =>
-										new AppearanceAccentError({
-											operation: "read",
-											cause,
-										}),
-								),
-							),
-						}),
+				createHttpAppearanceAccentPreferencesFx(connection),
 			),
 			projectLayer,
 		);

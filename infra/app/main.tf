@@ -1,11 +1,7 @@
 terraform {
-  required_version = "= 1.16.6"
+  required_version = "= 1.17.1"
 
   required_providers {
-    archive = {
-      source  = "hashicorp/archive"
-      version = "= 2.8.1"
-    }
     bunnynet = {
       source  = "BunnyWay/bunnynet"
       version = "= 0.19.1"
@@ -18,21 +14,9 @@ terraform {
       source  = "marek-hanzal/script"
       version = "= 0.2.0"
     }
-    neon = {
-      source  = "marek-hanzal/neon"
-      version = "= 0.17.0-serakki.6"
-    }
     resend = {
       source  = "marek-hanzal/resend"
       version = "= 1.0.1-serakki.1"
-    }
-    random = {
-      source  = "hashicorp/random"
-      version = "= 3.9.0"
-    }
-    stripe = {
-      source  = "stripe/stripe"
-      version = "= 0.3.0"
     }
   }
 
@@ -40,18 +24,16 @@ terraform {
 }
 
 provider "bunnynet" {}
-provider "neon" {}
 provider "script" {}
 provider "resend" {}
 
 locals {
-  config       = jsondecode(file("${path.module}/../workspace.json"))[terraform.workspace]
-  dns          = local.config.dns
-  name         = "${local.config.prefix}-${terraform.workspace}"
-  distribution = toset(["public", "premium", "community"])
-  public       = setunion(toset(["site", "cdn", "my"]), local.distribution)
-  storage      = local.public
-  hosts        = { for key, record in local.dns : key => record.name == "" ? local.config.domain : "${record.name}.${local.config.domain}" }
+  config  = jsondecode(file("${path.module}/../workspace.json"))[terraform.workspace]
+  dns     = local.config.dns
+  name    = "${local.config.prefix}-${terraform.workspace}"
+  public  = toset(["site"])
+  storage = local.public
+  hosts   = { for key, record in local.dns : key => record.name == "" ? local.config.domain : "${record.name}.${local.config.domain}" }
 }
 
 output "environment" {
@@ -63,7 +45,7 @@ output "environment" {
 }
 
 output "storage" {
-  description = "S3 connection metadata without passwords; the my zone requires account-scoped CDN tokens."
+  description = "Public website storage and pull zone metadata without credentials."
   value = {
     for key, zone in bunnynet_storage_zone.app : key => {
       id       = zone.id

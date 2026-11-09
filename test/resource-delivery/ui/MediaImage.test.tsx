@@ -1,12 +1,10 @@
 // @vitest-environment jsdom
-import { Cause, Clock, Context, Effect, Layer, Option } from "effect";
-import { TestClock } from "effect/testing";
+import { Cause, Context, Effect, Layer, Option } from "effect";
 import { expect, it } from "@effect/vitest";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { createSignedAccessFx } from "~/signed-access/fx/createSignedAccessFx";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
@@ -29,31 +27,23 @@ it.effect(
 	"a lazy DOM image whose first request outlives its grant reloads through the shared lease",
 	() =>
 		Effect.gen(function* () {
-			const clock = yield* Clock.Clock;
 			const observedHosts: Array<object | undefined> = [];
 			let requests = 0;
-			const lease = yield* createSignedAccessFx({
-				keyFn: (key: string) => key,
-				acquireFx: (keys) =>
+			const src: MediaUrl = {
+				key: "image",
+				useFx: (consumeFx) =>
 					Effect.gen(function* () {
-						requests += 1;
 						const context = yield* Effect.context<never>();
 						observedHosts.push(
 							Option.getOrUndefined(Context.getOption(context, ExecutionHost)),
 						);
-						const now = yield* clock.currentTimeMillis;
-						return keys.map(() => ({
-							url: `https://cdn.test/${requests}.avif`,
-							expiresAt: Math.floor(now / 1000) + 3600,
-						}));
-					}),
-			});
-			const src: MediaUrl = {
-				key: "image",
-				useFx: (consumeFx) =>
-					lease.useFx("image", (grant) => consumeFx(grant.url), {
-						retryRead: true,
-					}),
+						requests += 1;
+						return yield* consumeFx(`https://cdn.test/${requests}.avif`);
+					}).pipe(
+						Effect.retry({
+							times: 1,
+						}),
+					),
 			};
 			const failed = vi.fn(),
 				host = document.createElement("div");
@@ -75,7 +65,6 @@ it.effect(
 			if (image === null) throw new Error("Image missing.");
 			expect(image.src).toBe("https://cdn.test/1.avif");
 			expect(observedHosts[0]).toBe(selectedHost);
-			yield* TestClock.adjust(3_600_001);
 			yield* Effect.promise(() =>
 				act(async () => {
 					image.dispatchEvent(new Event("error"));

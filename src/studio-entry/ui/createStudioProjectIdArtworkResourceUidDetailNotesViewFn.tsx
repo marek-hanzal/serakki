@@ -7,7 +7,6 @@ export const createStudioProjectIdArtworkResourceUidDetailNotesViewFn = createCl
 	(
 		routeId:
 			| "/desktop/studio/$projectId/artwork/$resourceUid/detail/notes"
-			| "/my/studio/$projectId/artwork/$resourceUid/detail/notes"
 			| "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/notes",
 	) => {
 		return {

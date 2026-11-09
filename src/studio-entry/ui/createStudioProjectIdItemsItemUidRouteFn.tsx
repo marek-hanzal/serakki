@@ -10,7 +10,6 @@ import { createFileRoute } from "@tanstack/react-router";
 export const createStudioProjectIdItemsItemUidRouteFn = (
 	routeId:
 		| "/desktop/studio/$projectId/items/$itemUid"
-		| "/my/studio/$projectId/items/$itemUid"
 		| "/studio-demo/studio/$projectId/items/$itemUid",
 ) => {
 	const Route = createFileRoute(routeId)({
