@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineFx";
-import type { ProductionLineRuleBlockerSchema } from "~/production/schema/ProductionLineRuleBlockerSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
@@ -12,8 +11,6 @@ export namespace readJobRunBlockersFx {
 		readonly job: JobSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 	}
-
-	export type Blocker = ProductionLineRuleBlockerSchema.Type;
 }
 
 /** Explains continuation only: new-start material supplies are not charged again. */
