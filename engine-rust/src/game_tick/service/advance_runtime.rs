@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use std::rc::Rc;
 
 use crate::condition::evaluate_condition;
 use crate::engine_error::{EngineError, ErrorKind};
@@ -7,7 +8,7 @@ use crate::game_persistence::CheckpointState;
 use crate::game_runtime::{ItemPopulation, RuntimeDraft};
 use crate::identity_order::compare;
 use crate::job::Job;
-use crate::job_completion::attempt_completion;
+use crate::job_completion::attempt_live_completion;
 use crate::runtime_identity::RuntimeIdentity;
 
 const STEP_MS: u64 = 100;
@@ -35,7 +36,7 @@ fn sorted_jobs(
     spaces: &HashSet<String>,
 ) -> Vec<Job> {
     let mut jobs = Vec::new();
-    for job in &state.jobs {
+    for job in state.jobs.iter() {
         let owner_index = population
             .find_slot(&state.items, &job.owner_item_id, None)
             .expect("A canonical paid Job must retain its exact live owner");
@@ -77,6 +78,8 @@ fn runnable_jobs(
         };
         if runnable_now {
             runnable.insert(job.id.clone());
+        } else {
+            runnable.remove(&job.id);
         }
     }
     Ok(runnable)
@@ -114,25 +117,29 @@ pub fn replay(
         };
 
         // Every decision uses the post-clock workStart, before any completion can mutate it.
-        for job in &mut draft.state.jobs {
+        for index in 0..draft.state.jobs.len() {
+            let job = &draft.state.jobs[index];
             if runnable.contains(&job.id) && job.remaining_ms != 0 {
-                job.remaining_ms = job.remaining_ms.saturating_sub(STEP_MS);
+                let remaining_ms = job.remaining_ms.saturating_sub(STEP_MS);
+                // Paused and already-ready work keeps the whole immutable population shared.
+                Rc::make_mut(&mut draft.state.jobs)[index].remaining_ms = remaining_ms;
             }
         }
         for job in jobs {
             // Only the common step credit can make captured work ready. Earlier outputs may
             // retire that work, so eligibility still requires the exact live ready identity.
-            if runnable.contains(&job.id)
-                && job.remaining_ms <= STEP_MS
-                && draft
-                    .state
-                    .jobs
-                    .iter()
-                    .any(|live| live.id == job.id && live.remaining_ms == 0)
-            {
-                // Completion owns its atomic output attempt; a blocked Job stays paid and ready.
-                let _ = attempt_completion(draft, &job.id, config, identity)?;
+            if !runnable.contains(&job.id) || job.remaining_ms > STEP_MS {
+                continue;
             }
+            let Some(live_job) = draft.state.jobs.iter().find(|live| live.id == job.id) else {
+                continue;
+            };
+            if live_job.remaining_ms != 0 {
+                continue;
+            }
+            let live_job = live_job.clone();
+            // Completion owns its atomic output attempt; a blocked Job stays paid and ready.
+            let _ = attempt_live_completion(draft, live_job, config, identity)?;
         }
         crate::item_schedule::advance(draft, &step_start, &spaces, config, identity)?;
         crate::atmosphere::advance(&mut draft.state, &spaces)?;

@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use std::rc::Rc;
 
 use serakki_engine_experiment::atmosphere::{advance, transition};
 use serakki_engine_experiment::engine_error::EngineError;
@@ -24,7 +25,7 @@ fn fixture() -> (GameConfig, RuntimeDraft) {
         .expect("Synthetic Space/Atmosphere Config must decode");
     let mut state: CheckpointState = serde_json::from_value(source["state"].clone())
         .expect("Synthetic Space/Atmosphere State must decode");
-    for item in &mut state.items {
+    for item in Rc::make_mut(&mut state.items) {
         item.revision = format!("revision:{}", item.id);
     }
     (config, RuntimeDraft::new(state))
@@ -210,7 +211,7 @@ fn reset_discards_nested_work_and_evacuates_to_the_rebuilt_existing_home() {
     ))
     .space;
     for (id, recipe) in [("owner", "carrier-idle"), (&interior, "seed-idle")] {
-        draft.state.jobs.push(Job::from(JobFields {
+        Rc::make_mut(&mut draft.state.jobs).push(Job::from(JobFields {
             id: format!("job:{id}"),
             owner_item_id: id.into(),
             production_uid: recipe.into(),
@@ -250,7 +251,7 @@ fn reset_discards_nested_work_and_evacuates_to_the_rebuilt_existing_home() {
     assert_eq!(draft.state.previous_space.as_deref(), Some(REMOTE));
     assert_eq!(draft.state.space_uid_by_instance[HOME], "replacement");
     assert_eq!(draft.state.space_uid_by_instance.len(), 2);
-    assert_eq!(draft.state.jobs, [peer_job]);
+    assert_eq!(draft.state.jobs.as_slice(), std::slice::from_ref(&peer_job));
 
     assert_eq!(
         draft

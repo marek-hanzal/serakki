@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use crate::engine_error::{EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
@@ -143,19 +145,19 @@ pub fn apply(
     }
     let mut candidate = draft.fork();
     if let Some(index) = candidate.find_item_slot(&owner.id, None) {
-        let live = &mut candidate.state.items[index];
-        live.interaction_sequence = Some(
-            live.interaction_sequence
-                .unwrap_or(0)
-                .checked_add(1)
-                .filter(|value| *value <= MAX_SEQUENCE)
-                .ok_or_else(|| {
-                    EngineError::new(
-                        ErrorKind::InvalidRuntime,
-                        "Interaction sequence exceeds the client number range.",
-                    )
-                })?,
-        );
+        let sequence = candidate.state.items[index]
+            .interaction_sequence
+            .unwrap_or(0)
+            .checked_add(1)
+            .filter(|value| *value <= MAX_SEQUENCE)
+            .ok_or_else(|| {
+                EngineError::new(
+                    ErrorKind::InvalidRuntime,
+                    "Interaction sequence exceeds the client number range.",
+                )
+            })?;
+        let live = &mut Rc::make_mut(&mut candidate.state.items)[index];
+        live.interaction_sequence = Some(sequence);
         // The binding owner's acknowledgement precedes branch effects and their terminal snapshots.
         live.revision = format!("revision:{}", identity.issue()?);
     }

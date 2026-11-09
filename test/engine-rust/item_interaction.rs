@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use serakki_engine_experiment::counter::CounterNumber;
 use serakki_engine_experiment::drop_command::DropCommand;
 use serakki_engine_experiment::drop_item::drop;
@@ -23,7 +25,7 @@ fn fixture() -> (Value, Checkpoint) {
         .expect("Synthetic Move/Drop fixture must be JSON");
     let mut state: CheckpointState = serde_json::from_value(source["state"].clone())
         .expect("Synthetic Move/Drop State must decode");
-    for item in &mut state.items {
+    for item in Rc::make_mut(&mut state.items) {
         item.revision = format!("revision:{}", item.id);
     }
     (
@@ -186,9 +188,7 @@ fn semantic_move_and_exact_swap_return_canonical_actors_without_restarting_paid_
     let mut identity = RuntimeIdentity::new("drops");
     runtime
         .transact(&config, |_, draft, _| {
-            draft
-                .state
-                .items
+            Rc::make_mut(&mut draft.state.items)
                 .iter_mut()
                 .find(|item| item.id == "mover")
                 .unwrap()
@@ -317,8 +317,7 @@ fn held_selected_interaction_rejects_without_swap_then_releases_its_hold() {
         json!({"kind":"reject","reason":"blocked","itemId":"mover","targetItemId":"goal"})
     );
     let mut expected = before.state.clone();
-    expected
-        .items
+    Rc::make_mut(&mut expected.items)
         .iter_mut()
         .find(|item| item.id == "mover")
         .unwrap()
@@ -333,9 +332,7 @@ fn held_selected_interaction_rejects_without_swap_then_releases_its_hold() {
     }
     runtime
         .transact(&config, |_, draft, _| {
-            let mover = draft
-                .state
-                .items
+            let mover = Rc::make_mut(&mut draft.state.items)
                 .iter_mut()
                 .find(|item| item.id == "mover")
                 .unwrap();

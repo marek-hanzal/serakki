@@ -99,7 +99,7 @@ fn availability_uses_local_definitions_and_exact_counter_and_clock_facts() {
     state.time = GameTime::try_from(1320.2502).unwrap();
     assert!(!evaluate_condition(&config, &state, &state.items[0], "available").unwrap());
     state.time = before.time;
-    state.items[0]
+    Rc::make_mut(&mut state.items)[0]
         .counters
         .as_mut()
         .unwrap()
@@ -107,7 +107,7 @@ fn availability_uses_local_definitions_and_exact_counter_and_clock_facts() {
         .unwrap()
         .value = CounterNumber::try_from(2.32).unwrap();
     assert!(!evaluate_condition(&config, &state, &state.items[0], "available").unwrap());
-    state.items[0]
+    Rc::make_mut(&mut state.items)[0]
         .counters
         .as_mut()
         .unwrap()
@@ -122,7 +122,7 @@ fn availability_uses_local_definitions_and_exact_counter_and_clock_facts() {
 #[test]
 fn numeric_counter_absence_disables_the_whole_condition_before_or_and_not() {
     let mut state = state();
-    state.items[0].counters = None;
+    Rc::make_mut(&mut state.items)[0].counters = None;
     let before = state.clone();
     for root in [
         json!({"type":"group","uid":"either","operator":"or","children":[
@@ -230,20 +230,20 @@ fn spatial_observation_pins_busy_self_and_inventory_witnesses_through_context_re
     let mut interior = facts.items[1].clone();
     interior.id = "interior".into();
     interior.location.space = "inventory".into();
-    facts.items.push(interior);
+    Rc::make_mut(&mut facts.items).push(interior);
     Rc::make_mut(&mut facts.space_uid_by_instance).insert("inventory".into(), "home".into());
-    facts.jobs.push(serde_json::from_value(json!({
+    Rc::make_mut(&mut facts.jobs).push(serde_json::from_value(json!({
         "id":"busy-peer", "ownerItemId":"peer", "productionUid":"idle", "durationMs":1000, "remainingMs":500
     })).unwrap());
     let mut context = facts.clone();
     Rc::make_mut(&mut context.space_uid_by_instance).insert("home".into(), "reset".into());
-    context.items.clear();
-    context.jobs.clear();
+    Rc::make_mut(&mut context.items).clear();
+    Rc::make_mut(&mut context.jobs).clear();
     let mut blocker = facts.items[0].clone();
     blocker.id = "late-blocker".into();
     blocker.location.position.x = 3;
     blocker.location.position.y = 3;
-    context.items.push(blocker.clone());
+    Rc::make_mut(&mut context.items).push(blocker.clone());
     let before_facts = facts.clone();
     let before_context = context.clone();
     assert!(
@@ -262,7 +262,7 @@ fn spatial_observation_pins_busy_self_and_inventory_witnesses_through_context_re
     assert_eq!(context, before_context);
 
     // This late pinned occupant must still invalidate Empty after the positive cell matched.
-    facts.items.push(blocker);
+    Rc::make_mut(&mut facts.items).push(blocker);
     assert!(
         !evaluate_condition_context(
             &config,
@@ -275,8 +275,8 @@ fn spatial_observation_pins_busy_self_and_inventory_witnesses_through_context_re
         )
         .unwrap()
     );
-    facts.items[1].location.position.x = 1;
-    facts.items[1].location.position.y = 0;
+    Rc::make_mut(&mut facts.items)[1].location.position.x = 1;
+    Rc::make_mut(&mut facts.items)[1].location.position.y = 0;
     let mut edge = facts.items[0].location.clone();
     edge.position.x = 0;
     edge.position.y = 0;

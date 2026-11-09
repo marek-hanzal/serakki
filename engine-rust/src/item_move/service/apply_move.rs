@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use crate::board_geometry::read_geometry;
 use crate::engine_error::{DomainError, EngineError};
 use crate::game_config::GameConfig;
@@ -150,7 +152,7 @@ pub fn apply(
         location: location.clone(),
     });
     let Some(contact_id) = step.contact_item_id else {
-        let live = &mut draft.state.items[owner_index];
+        let live = &mut Rc::make_mut(&mut draft.state.items)[owner_index];
         live.location = location.clone();
         live.revision = format!("revision:{}", identity.issue()?);
         draft.facts.push(moved);

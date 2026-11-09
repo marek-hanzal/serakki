@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use crate::game_runtime::RuntimeDraft;
 use crate::item_hold::ItemHold;
 
@@ -16,14 +18,15 @@ pub enum ReleaseResult {
 
 /// Cancellation, failed execution and late cleanup release only their exact ownership.
 pub fn release(draft: &mut RuntimeDraft, hold: &ItemHold) -> ReleaseResult {
-    let Some(item) = draft
+    let Some(index) = draft
         .state
         .items
-        .iter_mut()
-        .find(|item| item.id == hold.item_id)
+        .iter()
+        .position(|item| item.id == hold.item_id)
     else {
         return ReleaseResult::Noop(ReleaseNoop::SourceRetired);
     };
+    let item = &draft.state.items[index];
     match &item.item_hold_id {
         None => ReleaseResult::Noop(ReleaseNoop::AlreadyReleased),
         Some(hold_id) if *hold_id != hold.hold_id => {
@@ -32,7 +35,7 @@ pub fn release(draft: &mut RuntimeDraft, hold: &ItemHold) -> ReleaseResult {
             })
         }
         Some(_) => {
-            item.item_hold_id = None;
+            Rc::make_mut(&mut draft.state.items)[index].item_hold_id = None;
             ReleaseResult::Released
         }
     }

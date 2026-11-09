@@ -140,7 +140,7 @@ fn read_previous_ids<'a>(before: &'a CheckpointState, facts: &[EngineFact]) -> H
     if requested.is_empty() {
         return previous;
     }
-    for item in &before.items {
+    for item in before.items.iter() {
         if requested.contains(item.id.as_str()) {
             previous.insert(item.id.as_str());
             if previous.len() == requested.len() {

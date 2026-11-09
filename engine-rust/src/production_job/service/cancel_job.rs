@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use crate::engine_error::EngineError;
 use crate::game_event::{EngineFact, GameEvent, JobEvent};
 use crate::game_runtime::RuntimeDraft;
@@ -28,7 +30,7 @@ pub fn cancel(
         .find(|item| item.id == owner_id)
         .expect("A canonical paid Job retains its exact live owner");
     owner.assert_available()?;
-    let job = draft.state.jobs.remove(index);
+    let job = Rc::make_mut(&mut draft.state.jobs).remove(index);
     draft.facts.push(EngineFact::Event(GameEvent::JobAborted {
         job: JobEvent {
             space: owner.location.space.clone(),

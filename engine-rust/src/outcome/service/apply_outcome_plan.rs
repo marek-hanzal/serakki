@@ -1,9 +1,11 @@
+use std::rc::Rc;
+
 use serde::Deserialize;
 use serde_json::Value;
 
 use crate::condition::evaluate_condition_context;
 use crate::counter::CounterNumber;
-use crate::counter_change::apply_change;
+use crate::counter_change::{apply_prepared, prepare_change};
 use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
@@ -407,13 +409,14 @@ fn apply_counter(
     let Some(index) = draft.find_item_slot(item_id, Some(item_uid)) else {
         return Ok(OutcomeStatus::Accepted);
     };
-    if let Some(fact) = apply_change(
-        &mut draft.state.items[index],
+    if let Some(change) = prepare_change(
+        &draft.state.items[index],
         counter_uid,
         delta,
         config,
         identity,
     )? {
+        let fact = apply_prepared(&mut Rc::make_mut(&mut draft.state.items)[index], change);
         draft.facts.push(fact);
     }
     Ok(OutcomeStatus::Accepted)
@@ -447,14 +450,12 @@ pub(crate) fn try_apply_counter_pulse(
         .state
         .space_uid_by_instance
         .contains_key(&owner.location.space)
-        && let Some(fact) = apply_change(
-            &mut draft.state.items[owner_index],
-            counter_uid,
-            delta,
-            config,
-            identity,
-        )?
+        && let Some(change) = prepare_change(owner, counter_uid, delta, config, identity)?
     {
+        let fact = apply_prepared(
+            &mut Rc::make_mut(&mut draft.state.items)[owner_index],
+            change,
+        );
         draft.facts.push(fact);
     }
     Ok(true)
@@ -507,12 +508,19 @@ pub fn execute_table(
                     let Some(index) = draft.find_item_slot(&receipt.successor_id, None) else {
                         return Ok(OutcomeStatus::Accepted);
                     };
-                    let successor = &mut draft.state.items[index];
+                    let successor = &draft.state.items[index];
                     successor.assert_available()?;
-                    successor
+                    if successor
                         .counters
-                        .get_or_insert_default()
-                        .insert(counter_uid.clone(), counter.clone());
+                        .as_ref()
+                        .and_then(|counters| counters.get(counter_uid))
+                        != Some(counter)
+                    {
+                        Rc::make_mut(&mut draft.state.items)[index]
+                            .counters
+                            .get_or_insert_default()
+                            .insert(counter_uid.clone(), counter.clone());
+                    }
                 }
                 ResolvedOutcome::Counter {
                     item_id,

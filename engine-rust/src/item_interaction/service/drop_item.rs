@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use crate::board_geometry::read_geometry;
 use crate::drop_command::DropCommand;
 use crate::drop_result::{
@@ -169,8 +171,9 @@ fn apply_plan(
         },
         DropPlan::Move { source_index } => {
             let source = candidate.state.items[source_index].clone();
-            let item = &mut candidate.state.items[source_index];
-            item.revision = format!("revision:{}", identity.issue()?);
+            let revision = format!("revision:{}", identity.issue()?);
+            let item = &mut Rc::make_mut(&mut candidate.state.items)[source_index];
+            item.revision = revision;
             item.location = command.target_location().clone();
             let actor = moved(&source, item);
             candidate
@@ -192,10 +195,11 @@ fn apply_plan(
             let target = candidate.state.items[target_index].clone();
             let source_revision = format!("revision:{}", identity.issue()?);
             let target_revision = format!("revision:{}", identity.issue()?);
-            candidate.state.items[source_index].location = target.location.clone();
-            candidate.state.items[source_index].revision = source_revision;
-            candidate.state.items[target_index].location = source.location.clone();
-            candidate.state.items[target_index].revision = target_revision;
+            let items = Rc::make_mut(&mut candidate.state.items);
+            items[source_index].location = target.location.clone();
+            items[source_index].revision = source_revision;
+            items[target_index].location = source.location.clone();
+            items[target_index].revision = target_revision;
             let result = DropResult::Swap {
                 source: moved(&source, &candidate.state.items[source_index]),
                 target: moved(&target, &candidate.state.items[target_index]),

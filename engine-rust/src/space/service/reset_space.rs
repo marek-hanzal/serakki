@@ -64,18 +64,25 @@ pub fn reset(
         .map_err(|error| EngineError::new(ErrorKind::InvalidRuntime, error.to_string()))?;
     let mut removed = Vec::new();
     draft.invalidate_item_population();
-    draft.state.items.retain(|item| {
-        if item.location.space == space {
-            removed.push(item.clone());
-            false
-        } else {
-            true
-        }
-    });
+    if draft
+        .state
+        .items
+        .iter()
+        .any(|item| item.location.space == space)
+    {
+        Rc::make_mut(&mut draft.state.items).retain(|item| {
+            if item.location.space == space {
+                removed.push(item.clone());
+                false
+            } else {
+                true
+            }
+        });
+    }
     // Initial cells retain authored order; each fresh Item mints its ID then revision before
     // the next cell. No ordinary ItemSpawned fact belongs to Board initialization.
     for cell in board {
-        draft.state.items.push(create(
+        let item = create(
             &cell.item_uid,
             BoardLocation {
                 space: space.to_owned(),
@@ -86,13 +93,20 @@ pub fn reset(
             },
             config,
             identity,
-        )?);
+        )?;
+        Rc::make_mut(&mut draft.state.items).push(item);
     }
     let discarded: HashSet<_> = removed.iter().map(|item| item.id.as_str()).collect();
-    draft
-        .state
-        .jobs
-        .retain(|job| !discarded.contains(job.owner_item_id.as_str()));
+    if !discarded.is_empty()
+        && draft
+            .state
+            .jobs
+            .iter()
+            .any(|job| discarded.contains(job.owner_item_id.as_str()))
+    {
+        Rc::make_mut(&mut draft.state.jobs)
+            .retain(|job| !discarded.contains(job.owner_item_id.as_str()));
+    }
     if let Some(atmospheres) = &mut draft.state.atmosphere_by_space
         && atmospheres.contains_key(space)
     {

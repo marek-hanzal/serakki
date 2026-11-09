@@ -55,9 +55,11 @@ pub struct CheckpointState {
     pub previous_space: Option<String>,
     /// Lifecycle writes detach bindings while pinned snapshots retain their active definitions.
     pub space_uid_by_instance: Rc<BTreeMap<String, String>>,
+    /// Snapshots pin population order and values; actual Item writes detach the vector.
     #[serde(serialize_with = "serialize_items")]
-    pub items: Vec<RuntimeItem>,
-    pub jobs: Vec<Job>,
+    pub items: Rc<Vec<RuntimeItem>>,
+    /// Savepoints pin the ordered paid population; only an actual Job write detaches it.
+    pub jobs: Rc<Vec<Job>>,
     /// Snapshots pin sparse overrides; actual room or front writes detach the map.
     #[serde(
         default,

@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use serakki_engine_experiment::cancel_job::{Cancellation, cancel};
 use serakki_engine_experiment::condition_failure::ConditionFailure;
 use serakki_engine_experiment::engine_error::{DomainError, ErrorKind};
@@ -22,7 +24,7 @@ fn fixture(source: Value) -> (GameConfig, Checkpoint) {
         GameConfig::from_value(source["config"].clone()).expect("Synthetic Config is admitted");
     let mut state: CheckpointState =
         serde_json::from_value(source["state"].clone()).expect("Synthetic State is admitted");
-    for item in &mut state.items {
+    for item in Rc::make_mut(&mut state.items) {
         item.revision = format!("revision:{}", item.id);
     }
     (config, Checkpoint { sequence: 0, state })
@@ -326,7 +328,7 @@ fn invalid_output_condition_rejects_the_tick_and_preserves_the_prior_paid_job() 
         .unwrap();
     let paid = runtime.checkpoint().clone();
     let paid_events = runtime.events().to_vec();
-    assert_eq!(paid.state.jobs, [job]);
+    assert_eq!(paid.state.jobs.as_slice(), std::slice::from_ref(&job));
     assert_eq!(charge(&paid.state), 500);
     let error = runtime
         .transact_settled(&config, |_, draft, _| {
@@ -394,7 +396,7 @@ fn valid_large_output_quantity_remains_a_paid_capacity_block() {
     let mut identity = RuntimeIdentity::new("large-quantity");
     let mut draft = RuntimeDraft::new(initial.state);
     let job = start_line(&mut draft, "owner", "blocked", &config, &mut identity).unwrap();
-    assert_eq!(draft.state.jobs, [job]);
+    assert_eq!(draft.state.jobs.as_slice(), std::slice::from_ref(&job));
     assert_eq!(charge(&draft.state), 500);
     assert_eq!(draft.facts.len(), 1);
     assert!(matches!(

@@ -647,7 +647,7 @@ fn matches_range(
 ) -> bool {
     let limit = max.map_or(u128::from(min.unwrap_or(0)), |max| u128::from(max) + 1);
     let mut count = 0_u128;
-    for item in &context.facts.items {
+    for item in context.facts.items.iter() {
         if count >= limit {
             break;
         }
@@ -680,7 +680,7 @@ fn matches_pattern(cells: &[PatternCell], context: &Evaluation<'_>) -> bool {
             count += 1;
         }
     }
-    for item in &context.facts.items {
+    for item in context.facts.items.iter() {
         if item.location.space != context.origin.space {
             continue;
         }

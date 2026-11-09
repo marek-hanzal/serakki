@@ -5,15 +5,24 @@ use crate::game_event::{EngineFact, GameEvent};
 use crate::runtime_identity::RuntimeIdentity;
 use crate::runtime_item::RuntimeItem;
 
+/// Apply immediately to the same unchanged Item. The borrowed UID belongs to the caller's
+/// authored operation, so detaching the Item population cannot invalidate it.
+pub(crate) struct PreparedCounterChange<'a> {
+    counter_uid: &'a str,
+    state: CounterState,
+    revision: String,
+    fact: EngineFact,
+}
+
 /// All fallible admission and identity allocation precede the addressed write. Callers
-/// can apply this single leaf without a world savepoint and retain older Rc snapshots.
-pub fn apply_change(
-    item: &mut RuntimeItem,
-    counter_uid: &str,
+/// detach their population only for an actual change, then apply it without another failure.
+pub(crate) fn prepare_change<'a>(
+    item: &RuntimeItem,
+    counter_uid: &'a str,
     delta: CounterNumber,
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
-) -> Result<Option<EngineFact>, EngineError> {
+) -> Result<Option<PreparedCounterChange<'a>>, EngineError> {
     item.assert_available()?;
     if !config.counter_uids.contains(counter_uid) {
         return Err(EngineError::domain(
@@ -52,12 +61,24 @@ pub fn apply_change(
         previous,
         state: state.clone(),
     });
+    Ok(Some(PreparedCounterChange {
+        counter_uid,
+        state,
+        revision,
+        fact,
+    }))
+}
+
+pub(crate) fn apply_prepared(
+    item: &mut RuntimeItem,
+    change: PreparedCounterChange<'_>,
+) -> EngineFact {
     *item
         .counters
         .as_mut()
         .expect("Counter map admitted")
-        .get_mut(counter_uid)
-        .expect("Counter admitted before the write") = state;
-    item.revision = revision;
-    Ok(Some(fact))
+        .get_mut(change.counter_uid)
+        .expect("Counter admitted before the write") = change.state;
+    item.revision = change.revision;
+    change.fact
 }

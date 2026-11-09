@@ -25,11 +25,11 @@ fn invalid_definition(error: impl std::fmt::Display) -> EngineError {
 
 fn check_item_ids(state: &CheckpointState, issues: &mut Vec<RuntimeCheckIssue>) {
     let mut counts = HashMap::with_capacity(state.items.len());
-    for item in &state.items {
+    for item in state.items.iter() {
         *counts.entry(item.id.as_str()).or_insert(0_usize) += 1;
     }
     let mut seen = HashSet::new();
-    for item in &state.items {
+    for item in state.items.iter() {
         if counts[item.id.as_str()] > 1 && seen.insert(item.id.as_str()) {
             issues.push(RuntimeCheckIssue::DuplicateItemId {
                 item_id: item.id.clone(),
@@ -74,7 +74,7 @@ fn check_locations(
     }
     let mut geometry_by_space: HashMap<_, Option<BoardGeometry>> =
         HashMap::with_capacity(state.space_uid_by_instance.len());
-    for item in &state.items {
+    for item in state.items.iter() {
         let geometry = match geometry_by_space.entry(item.location.space.as_str()) {
             Entry::Occupied(entry) => entry.into_mut(),
             Entry::Vacant(entry) => entry.insert(
@@ -101,7 +101,7 @@ fn check_locations(
 
 struct CheckScope<'a> {
     previous: Option<&'a CheckpointState>,
-    previous_jobs: Option<&'a [Job]>,
+    previous_jobs: Option<&'a Rc<Vec<Job>>>,
     same_ids: bool,
     same_locations: bool,
     same_inventories: bool,
@@ -123,12 +123,14 @@ impl<'a> CheckScope<'a> {
             return scope;
         }
         scope.same_ids = true;
-        scope.previous_jobs = Some(&before.jobs);
+        // Shared strong identity proves the paid population; live owner definitions
+        // remain its other inputs under this Engine's unchanged Config.
+        scope.previous_jobs = Rc::ptr_eq(&before.jobs, &state.jobs).then_some(&before.jobs);
         scope.same_locations = before.space_uid_by_instance == state.space_uid_by_instance;
         scope.same_inventories = scope.same_locations
             && before.current_space == state.current_space
             && before.previous_space == state.previous_space;
-        for (before, item) in before.items.iter().zip(&state.items) {
+        for (before, item) in before.items.iter().zip(state.items.iter()) {
             if before.shares_fields(item) {
                 continue;
             }
@@ -141,7 +143,7 @@ impl<'a> CheckScope<'a> {
             }
             // Under Engine's same Config, actual ordered IDs and definition UIDs prove
             // first-owner recipe lookup. Matching IDs alone cannot prove a recipe.
-            if before.item_uid != item.item_uid {
+            if scope.previous_jobs.is_some() && before.item_uid != item.item_uid {
                 scope.previous_jobs = None;
             }
             if before.location != item.location {
@@ -160,18 +162,6 @@ impl<'a> CheckScope<'a> {
         self.previous
             .and_then(|before| before.items.get(ordinal))
             .is_none_or(|before| !before.shares_fields(item))
-    }
-
-    fn needs_job_check(&self, state: &CheckpointState) -> bool {
-        // Vec snapshots copy handles. Every paid payload must remain at its ordinal;
-        // detached times, identities and recipes retain the full diagnostic path.
-        self.previous_jobs.is_none_or(|before| {
-            before.len() != state.jobs.len()
-                || before
-                    .iter()
-                    .zip(&state.jobs)
-                    .any(|(before, job)| !before.shares_fields(job))
-        })
     }
 
     fn needs_atmosphere_check(&self, state: &CheckpointState) -> bool {
@@ -253,7 +243,7 @@ pub(crate) fn assert_successor_valid(
                 .extend(schedule_validation::check(item, definition(config, item)?)?);
         }
     }
-    if scope.needs_job_check(state) {
+    if scope.previous_jobs.is_none() {
         result.issues.extend(job_validation::check_with_population(
             state, config, population,
         )?);

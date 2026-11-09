@@ -59,11 +59,15 @@ generic backend framework. New independent policies belong to peer semantic doma
 ## Transactions and paid starts
 
 Runtime clones one private state/gameplay-random candidate and buffers its facts. Reads
-receive the immutable predecessor separately. Checkpoint Item/Job vectors copy handles;
-their immutable fields, Space-instance bindings and sparse Atmosphere overrides use
-single-threaded Rc ownership. Rc::make_mut detaches an addressed Item, Job or map before
-its first shared write. Settled and unselected Atmosphere fronts retain the shared map;
-Space cleanup detaches it only when an override is actually removed.
+receive the immutable predecessor separately. Checkpoints share ordered Item/Job arrays,
+their immutable fields, Space-instance bindings and sparse Atmosphere overrides through
+single-threaded Rc ownership. A real write first detaches its shared array and then the
+addressed Item or Job fields. Missing, unchanged and saturated Counter changes, stale
+holds, absent cleanup and unchanged schedule receipts keep their arrays shared. Counter
+preparation completes admission, identity allocation and its fact before array detachment;
+application immediately writes the same selected Item. Due Interval attempts still run
+when a saturated receipt is unchanged. Settled and unselected Atmosphere fronts retain
+the shared map; Space cleanup detaches it only when an override is actually removed.
 No interior mutable payload is shared.
 Runtime retains lazily prepared ID slots and ordered Space membership for its checkpoint.
 Drafts and savepoints share that immutable preparation and adopt it with their State; every lookup reads current
@@ -89,9 +93,10 @@ session may reuse successful admission: the first transaction always runs comple
 later candidates reuse Counter/Schedule proofs for identical, same-ordinal Rc Item fields.
 ID, Board and Inventory checks reuse a valid predecessor only when their actual ordered
 inputs and registry/navigation values remain equal. Atmosphere reuse requires the same
-optional override map and instance-registry Rc payloads. Job reuse requires identical
-same-ordinal Rc Job fields and unchanged ordered Item ID/definition identities. Changed
-inputs retain complete checks; scalar references are always checked. Provenance advances
+optional override map and instance-registry Rc payloads. Job reuse requires the same
+Job-array Rc payload and unchanged ordered Item ID/definition identities. A changed Job
+array immediately retains the complete checker without a Job-prefix scan or extra owner
+UID preparation. Changed inputs retain complete checks; scalar references are always checked. Provenance advances
 only after all checks and sequence admission; recorded rollback restores it with the
 checkpoint. Standalone Runtime and direct validation
 never acquire this session proof, so native callers may change Config without stale reuse.
@@ -119,8 +124,8 @@ input buffer, reservation or payment journal enters State.
 Condition preflight visits authored primitives before boolean short-circuiting. A Rule's
 reference admission precedes its origin check, while earlier context checks still precede
 later static failures. The first spatial Rule admits the origin once. Context supplies the
-active instance definition and geometry; pinned facts supply query occupants, local light
-sources and clock; exact supplied Self supplies Counter values. Range includes busy/Self
+active instance definition and geometry; pinned facts supply query occupants and clock;
+exact supplied Self supplies Counter values. Range includes busy/Self
 identities and `spaces` includes sleeping global/Inventory Boards. Pattern inspects pinned
 neighbors even when later context geometry masks their cells. Count bounds remain portable
 safe integers rather than address-space-sized values.
@@ -209,8 +214,8 @@ Ordinal advancement follows JS Number behavior inside the unpublished candidate,
 saturation at 2^53. Final admission rejects a surviving unsafe receipt. An owner removed
 by its pulse can finish successfully, retaining the advanced ordinal in its terminal fact.
 
-Checkpoint clones still copy vector structure and other owned values; Item/Job payloads
-and Space bindings are shared until a write detaches them. `RuntimeItem` admits only its
+Checkpoint clones share both ordered arrays and their payloads; other owned scalar values
+are still copied. `RuntimeItem` admits only its
 exact current fields and rejects unknown properties. Session revisions and Item holds are
 transient metadata excluded from portable State; terminal snapshots explicitly carry the
 revision and any live Item hold.

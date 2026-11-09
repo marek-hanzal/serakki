@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use crate::board_geometry::read_geometry;
 use crate::cheat_item_failure::{CheatCommand, CheatPositionFailure};
 use crate::create_runtime_item::create;
@@ -119,6 +121,6 @@ pub fn spawn(
         identity,
     )?;
     draft.invalidate_item_population();
-    draft.state.items.push(item.clone());
+    Rc::make_mut(&mut draft.state.items).push(item.clone());
     Ok(item)
 }

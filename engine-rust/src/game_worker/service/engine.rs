@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
+use std::rc::Rc;
 
 use crate::cheat_item_failure::CheatCommand;
 use crate::engine_error::{DomainError, EngineError, ErrorKind};
@@ -198,13 +199,15 @@ impl Engine {
 
     pub fn from_bootstrap_json(source: &str) -> Result<Self, EngineError> {
         let mut bootstrap: Bootstrap = decode_captured_json(source)?;
-        for item in &mut bootstrap.checkpoint.state.items {
-            item.revision = bootstrap.revisions.remove(&item.id).ok_or_else(|| {
+        for index in 0..bootstrap.checkpoint.state.items.len() {
+            let item = &bootstrap.checkpoint.state.items[index];
+            let revision = bootstrap.revisions.remove(&item.id).ok_or_else(|| {
                 EngineError::new(
                     ErrorKind::InvalidRuntime,
                     "Initial Item revision is missing.",
                 )
             })?;
+            Rc::make_mut(&mut bootstrap.checkpoint.state.items)[index].revision = revision;
         }
         if !bootstrap.revisions.is_empty() {
             return Err(EngineError::new(

@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use serakki_engine_experiment::engine_error::{EngineError, ErrorKind};
 use serakki_engine_experiment::game_config::GameConfig;
 use serakki_engine_experiment::game_event::{EngineFact, GameEvent};
@@ -28,7 +30,7 @@ fn fixture(source: Value) -> (GameConfig, Checkpoint) {
 }
 
 fn revisions(state: &mut CheckpointState) {
-    for item in &mut state.items {
+    for item in Rc::make_mut(&mut state.items) {
         item.revision = format!("revision:{}", item.id);
     }
 }

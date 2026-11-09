@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use serakki_engine_experiment::board_geometry::BoardGeometry;
 use serakki_engine_experiment::counter::CounterNumber;
 use serakki_engine_experiment::drop_outcome::{ItemDropApply, apply_item};
@@ -29,7 +31,7 @@ fn fixture() -> (Value, Checkpoint) {
         .expect("Synthetic Move/Drop fixture must be valid JSON");
     let mut state: CheckpointState = serde_json::from_value(source["state"].clone())
         .expect("Synthetic Move/Drop State must decode");
-    for item in &mut state.items {
+    for item in Rc::make_mut(&mut state.items) {
         item.revision = format!("revision:{}", item.id);
     }
     (
@@ -50,9 +52,7 @@ fn owner<'a>(state: &'a CheckpointState, id: &str) -> &'a RuntimeItem {
 }
 
 fn set_counter(checkpoint: &mut Checkpoint, id: &str, uid: &str, value: i64) {
-    checkpoint
-        .state
-        .items
+    Rc::make_mut(&mut checkpoint.state.items)
         .iter_mut()
         .find(|item| item.id == id)
         .expect("Synthetic Move/Drop Counter owner must exist")
@@ -271,8 +271,7 @@ fn move_requeries_then_rolls_back_blocked_tails_and_settles_selected_contact() {
     assert_eq!(identity.issue().unwrap(), "move:4");
 
     let mut held = before.clone();
-    held.state
-        .items
+    Rc::make_mut(&mut held.state.items)
         .iter_mut()
         .find(|item| item.id == "mover")
         .unwrap()
@@ -302,9 +301,7 @@ fn move_requeries_then_rolls_back_blocked_tails_and_settles_selected_contact() {
     assert_eq!(held.checkpoint(), &held_before);
 
     let mut adjacent = before;
-    adjacent
-        .state
-        .items
+    Rc::make_mut(&mut adjacent.state.items)
         .iter_mut()
         .find(|item| item.id == "mover")
         .unwrap()
@@ -450,8 +447,8 @@ fn move_requeries_then_rolls_back_blocked_tails_and_settles_selected_contact() {
     held.id = "held-blocker".into();
     held.location.position = Position { x: 1, y: 0 };
     held.item_hold_id = Some("held-neighbor".into());
-    initial.state.items = vec![actor.clone(), contact.clone(), held];
-    initial.state.jobs.clear();
+    initial.state.items = vec![actor.clone(), contact.clone(), held].into();
+    Rc::make_mut(&mut initial.state.jobs).clear();
     initial.state.previous_space = None;
     std::rc::Rc::make_mut(&mut initial.state.space_uid_by_instance)
         .retain(|space, _| space.as_str() == HOME || space.as_str() == REMOTE);
@@ -511,11 +508,11 @@ fn move_requeries_then_rolls_back_blocked_tails_and_settles_selected_contact() {
     foreign.location.position = Position { x: 0, y: 0 };
     for same_space_alias in [true, false] {
         let mut pinned = initial.state.clone();
-        pinned.items = vec![actor.clone(), foreign.clone()];
+        pinned.items = vec![actor.clone(), foreign.clone()].into();
         if same_space_alias {
-            pinned.items.push(distant.clone());
+            Rc::make_mut(&mut pinned.items).push(distant.clone());
         }
-        pinned.items.push(contact.clone());
+        Rc::make_mut(&mut pinned.items).push(contact.clone());
         let before = serde_json::to_value(&pinned).unwrap();
         let mut draft = RuntimeDraft::new(pinned.clone());
         let mut random = SeededRandom::new("wander-alias");
@@ -567,7 +564,7 @@ fn move_requeries_then_rolls_back_blocked_tails_and_settles_selected_contact() {
     stale.id = actor.id.clone();
     stale.item_hold_id = Some("stale-owner-hold".into());
     let mut pinned = initial.state;
-    pinned.items = vec![stale, actor, contact];
+    pinned.items = vec![stale, actor, contact].into();
     let before = serde_json::to_value(&pinned).unwrap();
     let mut draft = RuntimeDraft::new(pinned.clone());
     let mut random = SeededRandom::new("stale-owner");

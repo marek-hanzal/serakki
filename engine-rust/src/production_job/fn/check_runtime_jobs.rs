@@ -37,14 +37,14 @@ pub(crate) fn check_with_population(
     let mut issues = Vec::new();
     let mut owners = HashMap::new();
     if population.is_none() {
-        for item in &state.items {
+        for item in state.items.iter() {
             owners.entry(item.id.as_str()).or_insert(item);
         }
     }
     let mut first_jobs = HashMap::new();
     let mut jobs_by_owner: Vec<OwnerJobs<'_>> = Vec::new();
     let mut owner_groups: HashMap<&str, usize> = HashMap::new();
-    for job in &state.jobs {
+    for job in state.jobs.iter() {
         first_jobs.entry(job.id.as_str()).or_insert(job);
         if let Some(index) = owner_groups.get(job.owner_item_id.as_str()) {
             jobs_by_owner[*index]
@@ -64,7 +64,7 @@ pub(crate) fn check_with_population(
     let mut owner_issues = Vec::new();
     let mut line_issues = Vec::new();
     let mut time_issues = Vec::new();
-    for entry in &state.jobs {
+    for entry in state.jobs.iter() {
         if !seen.insert(entry.id.as_str()) {
             issues.push(RuntimeCheckIssue::DuplicateJobId {
                 job_id: entry.id.clone(),

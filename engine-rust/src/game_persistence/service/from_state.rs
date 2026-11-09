@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::rc::Rc;
 
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
@@ -115,12 +116,17 @@ pub fn from_state(
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
 ) -> Result<CheckpointState, EngineError> {
-    let saved: SavedState = serde_json::from_value(source).map_err(invalid_state)?;
+    let mut saved: SavedState = serde_json::from_value(source).map_err(invalid_state)?;
+    // Jobs already passed their portable codec. Move their allocation into the snapshot
+    // instead of serializing and decoding the paid population a second time.
+    let jobs = std::mem::take(&mut saved.jobs);
     let mut state: CheckpointState = serde_json::from_value(
         serde_json::to_value(saved).expect("Portable State fields serialize"),
     )
     .map_err(invalid_state)?;
-    for item in &mut state.items {
+    state.jobs = Rc::new(jobs);
+    for index in 0..state.items.len() {
+        let item = &state.items[index];
         if !config.items.contains_key(&item.item_uid) {
             return Err(EngineError::domain(
                 DomainError::ItemNotFound {
@@ -130,7 +136,8 @@ pub fn from_state(
                 format!("Item {} is missing.", item.item_uid),
             ));
         }
-        item.revision = format!("revision:{}", identity.issue()?);
+        let revision = format!("revision:{}", identity.issue()?);
+        Rc::make_mut(&mut state.items)[index].revision = revision;
     }
     assert_valid(&state, config)?;
     Ok(state)

@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use serakki_engine_experiment::atmosphere_observation::matches_phase;
 use serakki_engine_experiment::condition::evaluate_condition_context;
 use serakki_engine_experiment::game_config::GameConfig;
@@ -20,7 +22,7 @@ fn fixture(source: Value) -> (GameConfig, CheckpointState) {
         .expect("Synthetic Atmosphere Config is admitted");
     let mut state: CheckpointState = serde_json::from_value(source["state"].clone())
         .expect("Synthetic Atmosphere State is admitted");
-    for item in &mut state.items {
+    for item in Rc::make_mut(&mut state.items) {
         item.revision = format!("revision:{}", item.id);
     }
     (config, state)

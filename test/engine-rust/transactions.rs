@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use serakki_engine_experiment::counter_state_issue::CounterStateIssueReason;
 use serakki_engine_experiment::engine_error::{DomainError, EngineError, ErrorKind};
 use serakki_engine_experiment::game_config::GameConfig;
@@ -124,7 +126,7 @@ fn rejection_discards_staged_writes_sequence_and_randomness() {
     assert_eq!(runtime.events(), events);
 
     let mut cold = admitted;
-    for item in &mut cold.state.items {
+    for item in Rc::make_mut(&mut cold.state.items) {
         item.revision = format!("revision:{}", item.id);
     }
     let before = cold.clone();
@@ -149,7 +151,7 @@ fn rejection_discards_staged_writes_sequence_and_randomness() {
 #[test]
 fn unsupported_work_ends_continuous_coverage_without_a_false_later_match() {
     let mut initial = checkpoint();
-    initial.state.items[0].revision = "revision:opaque".into();
+    Rc::make_mut(&mut initial.state.items)[0].revision = "revision:opaque".into();
     let config = config();
     let mut engine = Engine::new(
         initial.clone(),
@@ -190,7 +192,7 @@ fn late_tick_admission_preserves_paid_predecessor_and_entropy_before_valid_follo
     let mut initial: Checkpoint =
         serde_json::from_value(json!({ "sequence": 12, "state": source["state"] }))
             .expect("Synthetic paid-start checkpoint must decode");
-    for item in &mut initial.state.items {
+    for item in Rc::make_mut(&mut initial.state.items) {
         item.revision = format!("revision:{}", item.id);
     }
     assert_valid(&initial.state, &config).expect("The initial paid world must be valid");
@@ -335,13 +337,13 @@ fn job_admission_keeps_first_occurrences_and_order_with_or_without_prepared_popu
     });
     let config = GameConfig::from_value(source.clone()).unwrap();
     let mut initial = checkpoint();
-    initial.state.items[0].revision = "revision:first".into();
+    Rc::make_mut(&mut initial.state.items)[0].revision = "revision:first".into();
     let mut second = initial.state.items[0].clone();
     second.item_uid = "plain".into();
     second.counters = None;
     second.location.position.x = 1;
     second.revision = "revision:second".into();
-    initial.state.items.push(second);
+    Rc::make_mut(&mut initial.state.items).push(second);
     initial.state.jobs = serde_json::from_value(json!([
         { "id": "duplicate-job", "ownerItemId": "opaque-item", "productionUid": "line",
             "durationMs": UNSAFE_DURATION, "remainingMs": 123 },

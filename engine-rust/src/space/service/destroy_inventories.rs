@@ -33,10 +33,12 @@ pub fn destroy(
             evacuation: None,
         };
     }
+    let mut removes_items = false;
     loop {
         let count = spaces.len();
-        for item in &state.items {
+        for item in state.items.iter() {
             if spaces.contains(&item.location.space) {
+                removes_items = true;
                 spaces.extend(
                     item.inventories
                         .as_ref()
@@ -50,18 +52,25 @@ pub fn destroy(
         }
     }
     let mut removed = Vec::new();
-    state.items.retain(|item| {
-        if spaces.contains(&item.location.space) {
-            removed.push(item.clone());
-            false
-        } else {
-            true
-        }
-    });
+    if removes_items {
+        Rc::make_mut(&mut state.items).retain(|item| {
+            if spaces.contains(&item.location.space) {
+                removed.push(item.clone());
+                false
+            } else {
+                true
+            }
+        });
+    }
     let ids: HashSet<_> = removed.iter().map(|item| item.id.as_str()).collect();
-    state
-        .jobs
-        .retain(|job| !ids.contains(job.owner_item_id.as_str()));
+    if !ids.is_empty()
+        && state
+            .jobs
+            .iter()
+            .any(|job| ids.contains(job.owner_item_id.as_str()))
+    {
+        Rc::make_mut(&mut state.jobs).retain(|job| !ids.contains(job.owner_item_id.as_str()));
+    }
     if state
         .previous_space
         .as_ref()

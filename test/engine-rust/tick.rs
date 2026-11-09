@@ -1,7 +1,10 @@
+use std::rc::Rc;
+
 use serakki_engine_experiment::engine_error::{DomainError, ErrorKind};
 use serakki_engine_experiment::game_config::GameConfig;
 use serakki_engine_experiment::game_event::{EngineFact, GameEvent};
 use serakki_engine_experiment::game_persistence::Checkpoint;
+use serakki_engine_experiment::game_random::SeededRandom;
 use serakki_engine_experiment::game_runtime::Runtime;
 use serakki_engine_experiment::game_tick::replay;
 use serakki_engine_experiment::identity_order::compare;
@@ -56,7 +59,7 @@ fn checkpoint(items: Vec<Value>, jobs: Vec<Value>, cursor: u64) -> Checkpoint {
 }
 
 fn restore_revisions(checkpoint: &mut Checkpoint) {
-    for item in &mut checkpoint.state.items {
+    for item in Rc::make_mut(&mut checkpoint.state.items) {
         item.revision = format!("revision:{}", item.id);
     }
 }
@@ -195,6 +198,63 @@ fn completions_keep_the_post_clock_run_while_snapshot_and_stable_order() {
     assert_eq!(runtime.checkpoint().state.space_simulation_cursor, Some(2));
     assert!(runtime.checkpoint().state.jobs.is_empty());
     assert!(runtime.events().is_empty());
+
+    // TS readiness reads the first live duplicate, while continuation uses the last result.
+    // At midnight both are runnable: first200 credits to100, and the ready tail cannot settle it.
+    // At time100 the tail's false disables the shared ID: first100 must not earn credit.
+    for (duration_ms, initial_time, post_clock_time) in
+        [(200, 1439.9625, 0.0), (100, 100.0, 100.0375)]
+    {
+        let mut duplicate = checkpoint(
+            vec![
+                item("first", "first", HOME, 0),
+                item("second", "second", HOME, 1),
+            ],
+            vec![
+                job("job:duplicate", "first", "first-work", duration_ms),
+                job("job:duplicate", "second", "second-work", 0),
+            ],
+            0,
+        );
+        duplicate.state.time =
+            serde_json::from_value(json!(initial_time)).expect("Synthetic Tick time is canonical");
+        let before = serde_json::to_value(&duplicate).expect("Malformed predecessor serializes");
+        let mut duplicate_runtime = Runtime::new(duplicate, "first-live")
+            .expect("Standalone Runtime preserves input for canonical admission");
+        let error = duplicate_runtime
+            .transact_settled(&config, |_, draft, random| {
+                replay(draft, 100, &config, &mut identity)?;
+                assert_eq!(f64::from(draft.state.time), post_clock_time);
+                assert_eq!(
+                    draft
+                        .state
+                        .jobs
+                        .iter()
+                        .map(|job| job.remaining_ms)
+                        .collect::<Vec<_>>(),
+                    [100, 0]
+                );
+                assert!(draft.facts.is_empty());
+                Ok(random.next_u64())
+            })
+            .expect_err("Final admission rejects duplicate paid identities");
+        assert!(matches!(&error.kind, ErrorKind::Domain(domain)
+            if matches!(domain.as_ref(), DomainError::RuntimeInvalid { result }
+                if result.issues == [RuntimeCheckIssue::DuplicateJobId { job_id: "job:duplicate".into() }])));
+        assert_eq!(
+            serde_json::to_value(duplicate_runtime.checkpoint())
+                .expect("Rejected Runtime serializes"),
+            before
+        );
+        assert!(duplicate_runtime.events().is_empty());
+        let draw = duplicate_runtime
+            .transact(&config, |_, draft, random| {
+                std::rc::Rc::make_mut(&mut draft.state.jobs).clear();
+                Ok(random.next_u64())
+            })
+            .expect("Removing malformed work permits an ordinary follow-up");
+        assert_eq!(draw, SeededRandom::new("first-live").next_u64());
+    }
 }
 
 // The same native comparator must order both paid Job identities and Interval owners.

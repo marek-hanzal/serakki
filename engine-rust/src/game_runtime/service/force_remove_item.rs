@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use crate::outcome_result::{OutcomeBlock, OutcomeBlockReason};
 use serde::Deserialize;
 
@@ -37,8 +39,10 @@ pub fn remove(
     };
     owner.assert_available()?;
     let mut candidate = draft.fork();
-    for job in &candidate.state.jobs {
+    let mut aborts_work = false;
+    for job in candidate.state.jobs.iter() {
         if job.owner_item_id == owner.id {
+            aborts_work = true;
             candidate
                 .facts
                 .push(EngineFact::Event(GameEvent::JobAborted {
@@ -53,10 +57,9 @@ pub fn remove(
                 }));
         }
     }
-    candidate
-        .state
-        .jobs
-        .retain(|job| job.owner_item_id != owner.id);
+    if aborts_work {
+        Rc::make_mut(&mut candidate.state.jobs).retain(|job| job.owner_item_id != owner.id);
+    }
     candidate.invalidate_item_population();
     candidate.facts.extend(crate::space::remove_item(
         &mut candidate.state,
@@ -118,7 +121,7 @@ pub fn remove(
                 origin_item_id: owner.id.clone(),
                 location: replacement.location.clone(),
             }));
-        candidate.state.items.push(replacement);
+        Rc::make_mut(&mut candidate.state.items).push(replacement);
     }
     draft.adopt(candidate);
     Ok(OutcomeStatus::Accepted)

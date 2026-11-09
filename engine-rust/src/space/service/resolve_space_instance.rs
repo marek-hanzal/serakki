@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use crate::engine_error::EngineError;
 use crate::game_config::GameConfig;
 use crate::game_event::EngineFact;
@@ -70,13 +72,13 @@ pub fn resolve(
             .get_or_insert_default()
             .insert(space_uid.to_owned(), space.clone());
         owner.revision = format!("revision:{}", identity.issue()?);
-        if let Some(current) = draft
+        if let Some(index) = draft
             .state
             .items
-            .iter_mut()
-            .find(|item| item.id == owner.id)
+            .iter()
+            .position(|item| item.id == owner.id)
         {
-            *current = owner;
+            Rc::make_mut(&mut draft.state.items)[index] = owner;
         }
     }
     Ok(SpaceResolution::Resolved(ResolvedSpace { space, facts }))

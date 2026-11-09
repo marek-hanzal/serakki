@@ -1,4 +1,5 @@
 use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
 
 use crate::board_geometry::{BoardGeometry, read_geometry};
 use crate::create_runtime_item::create;
@@ -216,7 +217,7 @@ fn destination(
 
 fn owns_destination(state: &CheckpointState, owner_id: &str, space: &str) -> bool {
     let mut owners = HashMap::new();
-    for item in &state.items {
+    for item in state.items.iter() {
         if let Some(bindings) = &item.inventories {
             for space in bindings.values() {
                 owners.entry(space.as_str()).or_insert(item);
@@ -325,7 +326,7 @@ pub fn apply_item(
             identity,
         )?;
         draft.facts.push(spawned_event(&item, origin_item_id));
-        draft.state.items.push(item);
+        Rc::make_mut(&mut draft.state.items).push(item);
     }
     // TS expands this Item's spawn plan before its destination-initialization receipts.
     draft.facts.extend(initialization);
@@ -413,12 +414,13 @@ pub fn apply_self(
     if owner.location.space != location.space {
         draft.invalidate_item_population();
     }
-    let live = draft
+    let index = draft
         .state
         .items
-        .iter_mut()
-        .find(|item| item.id == owner.id)
+        .iter()
+        .position(|item| item.id == owner.id)
         .expect("Relocation does not retire its owner");
+    let live = &mut Rc::make_mut(&mut draft.state.items)[index];
     live.location = location.clone();
     live.revision = format!("revision:{}", identity.issue()?);
     draft.facts.extend(initialization);

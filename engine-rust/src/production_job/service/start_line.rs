@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use crate::condition::evaluate_condition;
 use crate::engine_error::{DomainError, EngineError};
 use crate::game_config::GameConfig;
@@ -157,7 +159,7 @@ pub fn start_line_in(
         duration_ms: line.runtime_ms,
         remaining_ms: line.runtime_ms,
     });
-    draft.state.jobs.push(job.clone());
+    Rc::make_mut(&mut draft.state.jobs).push(job.clone());
     let first_payment_fact = draft.facts.len();
     apply_inputs(draft, &plans, config)?;
     if draft.state.jobs.iter().any(|live| live.id == job.id) {

@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use serakki_engine_experiment::engine_error::{DomainError, ErrorKind};
 use serakki_engine_experiment::game_config::GameConfig;
 use serakki_engine_experiment::game_event::GameEvent;
@@ -26,7 +28,7 @@ fn engine(source: Value) -> Engine {
         GameConfig::from_value(source["config"].clone()).expect("Synthetic Config is admitted");
     let mut state: CheckpointState =
         serde_json::from_value(source["state"].clone()).expect("Synthetic State is admitted");
-    for item in &mut state.items {
+    for item in Rc::make_mut(&mut state.items) {
         item.revision = format!("revision:{}", item.id);
     }
     Engine::new(

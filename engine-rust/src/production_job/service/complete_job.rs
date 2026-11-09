@@ -1,8 +1,11 @@
+use std::rc::Rc;
+
 use crate::engine_error::{DomainError, EngineError};
 use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, GameEvent, JobEvent};
 use crate::game_random::SeededRandom;
 use crate::game_runtime::RuntimeDraft;
+use crate::job::Job;
 use crate::outcome::{execute_table, prepare_table};
 use crate::outcome_result::OutcomeBlock;
 use crate::outcome_result::OutcomeStatus;
@@ -28,6 +31,7 @@ pub fn attempt_completion(
         .jobs
         .iter()
         .find(|job| job.id == job_id)
+        .cloned()
         .ok_or_else(|| {
             EngineError::domain(
                 DomainError::JobNotFound {
@@ -36,13 +40,24 @@ pub fn attempt_completion(
                 format!("Job {job_id} is missing."),
             )
         })?;
+    attempt_live_completion(draft, job, config, identity)
+}
+
+/// The immediate caller pins the first live Job before mutable access. A frozen step-start
+/// handle cannot prove this receipt; no mutation may intervene between lookup and settlement.
+pub(crate) fn attempt_live_completion(
+    draft: &mut RuntimeDraft,
+    job: Job,
+    config: &GameConfig,
+    identity: &mut RuntimeIdentity,
+) -> Result<CompletionStatus, EngineError> {
     if job.remaining_ms != 0 {
         return Err(EngineError::domain(
             DomainError::JobNotReady {
-                job_id: job_id.to_owned(),
+                job_id: job.id.clone(),
                 remaining_ms: job.remaining_ms,
             },
-            format!("Job {job_id} still has work."),
+            format!("Job {} still has work.", job.id),
         ));
     }
     let owner_index = draft
@@ -67,10 +82,7 @@ pub fn attempt_completion(
         })
         .expect("A canonical paid Job must retain its authored Production recipe");
     let mut candidate = draft.fork();
-    candidate
-        .state
-        .jobs
-        .retain(|candidate| candidate.id != job_id);
+    Rc::make_mut(&mut candidate.state.jobs).retain(|candidate| candidate.id != job.id);
     // This completion stream deliberately excludes world time, retry count, session RNG and
     // Tick grouping. Identity entropy remains outside the candidate and is never recycled.
     let mut random = SeededRandom::new(&format!(

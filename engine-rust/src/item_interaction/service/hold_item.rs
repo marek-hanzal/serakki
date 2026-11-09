@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use serde_json::Value;
 
 use crate::engine_error::EngineError;
@@ -39,14 +41,15 @@ pub fn hold(
     reference: &BoardItemReference,
     identity: &mut RuntimeIdentity,
 ) -> Result<HoldResult, EngineError> {
-    let Some(item) = draft
+    let Some(index) = draft
         .state
         .items
-        .iter_mut()
-        .find(|item| item.id == reference.item_id)
+        .iter()
+        .position(|item| item.id == reference.item_id)
     else {
         return Ok(HoldResult::Unavailable(HoldUnavailable::SourceMissing));
     };
+    let item = &draft.state.items[index];
     if item.item_uid != reference.item_uid {
         return Ok(HoldResult::Unavailable(HoldUnavailable::DefinitionChanged));
     }
@@ -66,6 +69,6 @@ pub fn hold(
         item_id: item.id.clone(),
         hold_id: format!("item-hold:{}", identity.issue()?),
     };
-    item.item_hold_id = Some(hold.hold_id.clone());
+    Rc::make_mut(&mut draft.state.items)[index].item_hold_id = Some(hold.hold_id.clone());
     Ok(HoldResult::Held(hold))
 }

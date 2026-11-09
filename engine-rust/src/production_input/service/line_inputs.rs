@@ -56,7 +56,7 @@ pub fn resolve_inputs(
             ));
         }
         let mut candidates = Vec::new();
-        for candidate in &state.items {
+        for candidate in state.items.iter() {
             if candidate.id == owner.id
                 || !candidate.is_available()
                 || !query.distance.matches(&owner.location, &candidate.location)

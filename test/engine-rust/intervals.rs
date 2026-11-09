@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use std::rc::Rc;
 
 use serakki_engine_experiment::counter::CounterNumber;
 use serakki_engine_experiment::engine_error::{DomainError, ErrorKind};
@@ -30,7 +31,7 @@ fn fixture(source: &Value) -> (GameConfig, RuntimeDraft) {
         .expect("Synthetic Interval Config must decode");
     let mut state: CheckpointState = serde_json::from_value(source["state"].clone())
         .expect("Synthetic Interval State must decode");
-    for item in &mut state.items {
+    for item in Rc::make_mut(&mut state.items) {
         item.revision = format!("revision:{}", item.id);
     }
     (config, RuntimeDraft::new(state))
@@ -100,9 +101,7 @@ fn blocked_and_unavailable_pulses_consume_phase_without_output_or_revision() {
     assert!(draft.facts.is_empty());
     assert!(draft.state.jobs.is_empty());
 
-    let clock = draft
-        .state
-        .items
+    let clock = Rc::make_mut(&mut draft.state.items)
         .iter_mut()
         .find(|item| item.id == "a-clock")
         .unwrap();
@@ -133,9 +132,7 @@ fn blocked_and_unavailable_pulses_consume_phase_without_output_or_revision() {
     assert_eq!(draft.facts.len(), 1);
     assert!(draft.state.jobs.is_empty());
 
-    let clock = draft
-        .state
-        .items
+    let clock = Rc::make_mut(&mut draft.state.items)
         .iter_mut()
         .find(|item| item.id == "a-clock")
         .unwrap();
@@ -180,7 +177,7 @@ fn blocked_and_unavailable_pulses_consume_phase_without_output_or_revision() {
 fn step_start_scope_ages_a_moved_owner_and_excludes_newborn_and_previously_sleeping_owners() {
     let (config, mut draft) = fixture(&source());
     let step_start = draft.state.clone();
-    for item in &mut draft.state.items {
+    for item in Rc::make_mut(&mut draft.state.items) {
         match item.id.as_str() {
             "a-clock" => item.location.space = REMOTE.into(),
             "z-sleeping" => item.location.space = HOME.into(),
@@ -193,7 +190,7 @@ fn step_start_scope_ages_a_moved_owner_and_excludes_newborn_and_previously_sleep
         "schedule": { "fresh": { "remainingMs": 100, "pulseSequence": 0 } }
     }))
     .unwrap();
-    draft.state.items.push(newborn.clone());
+    Rc::make_mut(&mut draft.state.items).push(newborn.clone());
     let mut identity = RuntimeIdentity::new("cohort");
     advance(
         &mut draft,
@@ -414,7 +411,7 @@ fn unsafe_transient_ordinals_follow_js_increment_until_owner_retirement_or_final
     // The singleton path must clamp once and retain later consumed phases without
     // issuing another revision/fact, while an older snapshot keeps its original value.
     let mut saturating = checkpoint.clone();
-    let clock = &mut saturating.state.items[0];
+    let clock = &mut Rc::make_mut(&mut saturating.state.items)[0];
     clock
         .counters
         .as_mut()

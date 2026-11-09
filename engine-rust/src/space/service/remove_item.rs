@@ -41,17 +41,19 @@ pub fn remove_item(
                 "The selected Item no longer exists.",
             )
         })?;
-    let root = state.items.remove(index);
+    let root = Rc::make_mut(&mut state.items).remove(index);
     let mut spaces: HashSet<String> = root
         .inventories
         .as_ref()
         .into_iter()
         .flat_map(|bindings| bindings.values().cloned())
         .collect();
+    let mut removes_interior_items = false;
     loop {
         let count = spaces.len();
-        for item in &state.items {
+        for item in state.items.iter() {
             if spaces.contains(&item.location.space) {
+                removes_interior_items = true;
                 spaces.extend(
                     item.inventories
                         .as_ref()
@@ -65,18 +67,25 @@ pub fn remove_item(
         }
     }
     let mut removed: Vec<RuntimeItem> = Vec::new();
-    state.items.retain(|item| {
-        if spaces.contains(&item.location.space) {
-            removed.push(item.clone());
-            false
-        } else {
-            true
-        }
-    });
+    if removes_interior_items {
+        Rc::make_mut(&mut state.items).retain(|item| {
+            if spaces.contains(&item.location.space) {
+                removed.push(item.clone());
+                false
+            } else {
+                true
+            }
+        });
+    }
     let discarded: HashSet<_> = removed.iter().map(|item| item.id.clone()).collect();
-    state
-        .jobs
-        .retain(|job| !discarded.contains(&job.owner_item_id));
+    if !discarded.is_empty()
+        && state
+            .jobs
+            .iter()
+            .any(|job| discarded.contains(&job.owner_item_id))
+    {
+        Rc::make_mut(&mut state.jobs).retain(|job| !discarded.contains(&job.owner_item_id));
+    }
     if state
         .previous_space
         .as_ref()

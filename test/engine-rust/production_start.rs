@@ -31,7 +31,7 @@ fn fixture() -> (GameConfig, Checkpoint) {
         .expect("Synthetic paid-start Config must decode");
     let mut state: CheckpointState = serde_json::from_value(source["state"].clone())
         .expect("Synthetic paid-start State must decode");
-    for item in &mut state.items {
+    for item in Rc::make_mut(&mut state.items) {
         item.revision = format!("revision:{}", item.id);
     }
     (
@@ -49,9 +49,7 @@ fn fixture() -> (GameConfig, Checkpoint) {
 fn recorded_identity_tape_is_exact_and_mismatches_abandon_the_whole_call() {
     let operation = r#"{"op":"production.start","payload":{"origin":{"kind":"detail","watchId":7},"ownerItemId":"producer","productionUid":"paid"}}"#;
     let (config, mut initial) = fixture();
-    initial
-        .state
-        .items
+    Rc::make_mut(&mut initial.state.items)
         .iter_mut()
         .find(|item| item.id == "peer")
         .unwrap()
@@ -144,13 +142,10 @@ fn assert_paid_state(before: &CheckpointState, after: &CheckpointState, job: &Jo
     assert_eq!(job.production_uid, "paid");
     assert_eq!((job.duration_ms, job.remaining_ms), (100, 100));
     let mut expected = before.clone();
-    expected
-        .items
-        .retain(|item| !REMOVED.contains(&item.id.as_str()));
-    expected
-        .jobs
+    Rc::make_mut(&mut expected.items).retain(|item| !REMOVED.contains(&item.id.as_str()));
+    Rc::make_mut(&mut expected.jobs)
         .retain(|job| job.id != "interior-job" && job.id != "material-job");
-    expected.jobs.push(job.clone());
+    Rc::make_mut(&mut expected.jobs).push(job.clone());
     for space in [ROOM, NESTED] {
         Rc::make_mut(&mut expected.space_uid_by_instance).remove(space);
         Rc::make_mut(
@@ -298,7 +293,7 @@ fn rejected_paid_start_restores_the_world_and_receipts_without_recycling_job_ide
     assert_eq!((open.duration_ms, open.remaining_ms), (50, 50));
     let mut expected = initial;
     expected.sequence += 1;
-    expected.state.jobs.push(open);
+    Rc::make_mut(&mut expected.state.jobs).push(open);
     assert_eq!(runtime.checkpoint(), &expected);
     assert!(matches!(runtime.events(), [GameEvent::JobStarted(_)]));
 
@@ -385,7 +380,7 @@ fn unavailable_starts_preserve_materials_and_work() {
         json!({ "ownerItemId": "producer", "productionUid": "poor", "reason": "input-unavailable", "inputIndex": 0 }),
     );
     let mut busy = initial.clone();
-    busy.state.jobs.push(Job::from(JobFields {
+    Rc::make_mut(&mut busy.state.jobs).push(Job::from(JobFields {
         id: "owner-job".into(),
         owner_item_id: "producer".into(),
         production_uid: "paid".into(),
@@ -403,7 +398,7 @@ fn unavailable_starts_preserve_materials_and_work() {
         json!({ "ownerItemId": "producer", "jobIds": ["owner-job"] }),
     );
     let mut short = initial;
-    short.state.items.retain(|item| item.id != "material:b");
+    Rc::make_mut(&mut short.state.items).retain(|item| item.id != "material:b");
     assert_refused(
         &config,
         short,

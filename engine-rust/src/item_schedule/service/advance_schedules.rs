@@ -1,4 +1,5 @@
 use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
 
 use serde_json::Value;
 
@@ -165,6 +166,7 @@ pub fn advance(
             ));
         }
         let mut schedule = state.clone();
+        let mut schedule_changed = false;
         let mut due = Vec::new();
         for (index, timer) in timers.iter().enumerate() {
             let receipt = state
@@ -188,6 +190,8 @@ pub fn advance(
             } else {
                 (receipt.remaining_ms - STEP_MS, receipt.pulse_sequence)
             };
+            schedule_changed |=
+                remaining_ms != receipt.remaining_ms || pulse_sequence != receipt.pulse_sequence;
             schedule.insert(
                 timer.uid.to_owned(),
                 IntervalState {
@@ -198,7 +202,9 @@ pub fn advance(
         }
         // Clock-only writes do not revise the Item. All sibling clocks are visible to the
         // first due attempt, while later owners have not earned their step yet.
-        draft.state.items[index].schedule = Some(schedule.clone());
+        if schedule_changed {
+            Rc::make_mut(&mut draft.state.items)[index].schedule = Some(schedule.clone());
+        }
         for (timer_index, pulse_sequence) in due {
             let Some(current_index) = read_owner_slot(
                 &mut slots,
