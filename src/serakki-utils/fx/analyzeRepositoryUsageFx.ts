@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import { Effect } from "effect";
 import ts from "typescript";
 import { readRepositoryUsageProgramFx } from "~/serakki-utils/fx/readRepositoryUsageProgramFx";
+import { readTestOnlyParameterInputsFn } from "~/serakki-utils/fn/readTestOnlyParameterInputsFn";
 
 export namespace analyzeRepositoryUsageFx {
 	export interface Candidate {
@@ -31,6 +32,7 @@ export namespace analyzeRepositoryUsageFx {
 		readonly roots: readonly string[];
 		readonly dynamicImports: readonly string[];
 		readonly candidates: readonly Candidate[];
+		readonly testOnlyInputs: readonly readTestOnlyParameterInputsFn.Input[];
 	}
 }
 
@@ -1280,6 +1282,10 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 			roots: graph.roots,
 			dynamicImports: graph.dynamicImports,
 			candidates,
+			testOnlyInputs: readTestOnlyParameterInputsFn({
+				...graph,
+				inScopeFn: isCandidateFileFn,
+			}),
 		};
 	});
 });

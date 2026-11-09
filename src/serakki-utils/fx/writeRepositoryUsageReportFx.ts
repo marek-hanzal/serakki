@@ -41,11 +41,36 @@ const inlineCodeFn = (text: string) => {
 	return `${fence} ${value} ${fence}`;
 };
 
+const renderTestOnlyInputsFn = (
+	inputs: analyzeRepositoryUsageFx.Result["testOnlyInputs"],
+	detailed: boolean,
+) => {
+	if (inputs.length === 0) return [];
+	const displayed = detailed ? inputs : inputs.slice(0, 100);
+	const guide =
+		"These leads describe supply at direct calls, independent of reads inside the callable. Known runtime escapes and opaque arguments are excluded. Verify the owner and indirect consumers before removal.";
+	return [
+		"",
+		`## Inputs supplied only by tests (${inputs.length})`,
+		"",
+		displayed.length < inputs.length
+			? `${guide} Showing ${displayed.length} of ${inputs.length}.`
+			: guide,
+		"",
+		"| Location | Callable input | Prod omissions | Test supplies | Evidence |",
+		"| --- | --- | ---: | ---: | --- |",
+		...displayed.map(
+			({ path, line, input, productionOmissions, testSupplies, evidence }) =>
+				`| ${inlineCodeFn(`${path}:${line}`)} | ${inlineCodeFn(input)} | ${productionOmissions} | ${testSupplies} | ${evidence.map(inlineCodeFn).join("<br>")} |`,
+		),
+	];
+};
+
 const renderReportFn = (analysis: analyzeRepositoryUsageFx.Result, detailed: boolean) => {
 	const lines = [
 		"# Dead code review",
 		"",
-		`Scope ${inlineCodeFn(analysis.scope)} · ${analysis.candidates.length} candidates · ${analysis.productionFileCount} reachable production files · ${analysis.testFileCount} test files.`,
+		`Scope ${inlineCodeFn(analysis.scope)} · ${analysis.candidates.length} candidates · ${analysis.testOnlyInputs.length} inputs supplied only by tests · ${analysis.productionFileCount} reachable production files · ${analysis.testFileCount} test files.`,
 		"",
 		`Scanned inputs SHA-256 ${inlineCodeFn(analysis.sourceFingerprint)}.`,
 		"",
@@ -53,9 +78,12 @@ const renderReportFn = (analysis: analyzeRepositoryUsageFx.Result, detailed: boo
 		"",
 		"The scan covers the TypeScript app and its Electron, CLI, Worker and build entrypoints. Rust is outside the scan. Candidate declarations include top-level symbols, local callables and explicitly typed members. Inferred anonymous fields and ordinary local values have partial coverage. Check reflection, framework registration, untyped consumers and authored data at the owning boundary.",
 	];
-	if (!detailed && analysis.candidates.length > 0) {
+	if (!detailed && analysis.candidates.length + analysis.testOnlyInputs.length > 0) {
 		const counts = new Map<string, number>();
-		for (const { path } of analysis.candidates) {
+		for (const { path } of [
+			...analysis.candidates,
+			...analysis.testOnlyInputs,
+		]) {
 			const directory = path.split("/").slice(0, 2).join("/");
 			counts.set(directory, (counts.get(directory) ?? 0) + 1);
 		}
@@ -73,7 +101,9 @@ const renderReportFn = (analysis: analyzeRepositoryUsageFx.Result, detailed: boo
 			.slice(0, 10))
 			lines.push(`- ${inlineCodeFn(path)} · ${count}`);
 	}
-	if (analysis.candidates.length === 0) lines.push("", "No candidates in this scope.");
+	if (analysis.candidates.length + analysis.testOnlyInputs.length === 0)
+		lines.push("", "No candidates in this scope.");
+	lines.push(...renderTestOnlyInputsFn(analysis.testOnlyInputs, detailed));
 	for (const [category, { title, guide }] of Object.entries(categories)) {
 		const candidates = analysis.candidates.filter((entry) => entry.category === category);
 		if (candidates.length === 0) continue;
@@ -131,7 +161,7 @@ export const writeRepositoryUsageReportFx = Effect.fn("writeRepositoryUsageRepor
 			}),
 		);
 		yield* Console.log(
-			`Dead code review wrote ${target} (${analysis.candidates.length} candidates).`,
+			`Dead code review wrote ${target} (${analysis.candidates.length} candidates, ${analysis.testOnlyInputs.length} inputs supplied only by tests).`,
 		);
 	},
 );
