@@ -56,7 +56,7 @@ pub(crate) fn remove_item_with_slot(
                 "The selected Item no longer exists.",
             )
         })?;
-    let root = Rc::make_mut(&mut state.items).remove(index);
+    let root = remove_item_at(state, index);
     if known_slot.is_some()
         && root
             .inventories
@@ -141,7 +141,14 @@ pub(crate) fn remove_item_with_slot(
     Ok(facts)
 }
 
-fn item_removed(item: &RuntimeItem, config: &GameConfig) -> Result<EngineFact, EngineError> {
+pub(crate) fn remove_item_at(state: &mut CheckpointState, index: usize) -> RuntimeItem {
+    Rc::make_mut(&mut state.items).remove(index)
+}
+
+pub(crate) fn item_removed(
+    item: &RuntimeItem,
+    config: &GameConfig,
+) -> Result<EngineFact, EngineError> {
     Ok(EngineFact::Event(GameEvent::ItemRemoved {
         snapshot: item.terminal_snapshot(config)?,
     }))

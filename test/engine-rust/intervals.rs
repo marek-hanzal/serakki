@@ -238,10 +238,11 @@ fn replacement_during_interval_replay_keeps_later_owners_and_defers_the_successo
         "location":{"space":HOME,"position":{"x":2,"y":0}},
         "schedule":{"fresh":{"remainingMs":100,"pulseSequence":0}}
     }));
-    // Job selection prepares the shared population without changing the Item layout.
+    // Job selection prepares the shared population. Replace aborts the still-paid work.
+    project["config"]["items"]["clock"]["production"]["lines"][0]["runtimeMs"] = json!(200);
     project["state"]["jobs"] = json!([
         {"id":"job:clock","ownerItemId":"a-clock","productionUid":"clear",
-         "durationMs":100,"remainingMs":100}
+         "durationMs":200,"remainingMs":200}
     ]);
     let (config, draft) = fixture(&project);
     let next_time = draft.state.time.advance_step();
@@ -281,10 +282,10 @@ fn replacement_during_interval_replay_keeps_later_owners_and_defers_the_successo
         matches!(
             runtime.events(),
             [
-                GameEvent::JobCompleted(_),
+                GameEvent::JobAborted { job, .. },
                 GameEvent::ItemRemoved { .. },
                 GameEvent::ItemSpawned { .. },
-            ]
+            ] if job.job_id == "job:clock"
         ),
         "Unexpected committed receipts: {:?}",
         runtime.events()
@@ -303,6 +304,42 @@ fn replacement_during_interval_replay_keeps_later_owners_and_defers_the_successo
             .pulse_sequence,
         1
     );
+}
+
+// Only the Interval phase and issued identities survive a blocked single replacement.
+#[test]
+fn blocked_single_replace_pulse_keeps_the_old_owner_and_its_paid_job() {
+    let mut project = source();
+    project["config"]["items"]["clock"]["interval"] = json!([
+        {"uid":"phase","intervalMs":100,"type":"sequence","outcome":[
+            {"type":"replace","itemUid":"result"}
+        ]}
+    ]);
+    project["state"]["items"][1]["schedule"] =
+        json!({"phase":{"remainingMs":100,"pulseSequence":0}});
+    // Exercise placement refusal in the Interval draft before full Runtime admission.
+    project["state"]["items"][2]["location"]["position"] = json!({"x":0,"y":0});
+    project["state"]["jobs"] = json!([
+        {"id":"job:clock","ownerItemId":"a-clock","productionUid":"clear",
+         "durationMs":100,"remainingMs":100}
+    ]);
+    let (config, mut draft) = fixture(&project);
+    let before = draft.state.clone();
+    let mut identity = RuntimeIdentity::new("blocked-leaf");
+
+    steps(&mut draft, 1, &config, &mut identity);
+
+    let mut expected = before;
+    Rc::make_mut(&mut expected.items)[1]
+        .schedule
+        .as_mut()
+        .unwrap()
+        .get_mut("phase")
+        .unwrap()
+        .pulse_sequence = 1;
+    assert_eq!(draft.state, expected);
+    assert!(draft.facts.is_empty());
+    assert_eq!(identity.issue().unwrap(), "blocked-leaf:3");
 }
 
 // TS weightedClock/clockSchedule cannot establish this backend's seed wiring. Hydration and

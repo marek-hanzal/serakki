@@ -58,11 +58,37 @@ pub fn replace_self(
     else {
         return Ok((OutcomeStatus::Accepted, None));
     };
+    replace_live(draft, owner, item_uid, config, identity, None)
+}
+
+pub(crate) fn replace_single_pulse(
+    draft: &mut RuntimeDraft,
+    owner_index: usize,
+    item_uid: &str,
+    config: &GameConfig,
+    identity: &mut RuntimeIdentity,
+) -> Result<(), EngineError> {
+    let owner = draft.state.items[owner_index].clone();
+    replace_live(draft, owner, item_uid, config, identity, Some(owner_index)).map(|_| ())
+}
+
+fn replace_live(
+    draft: &mut RuntimeDraft,
+    owner: RuntimeItem,
+    item_uid: &str,
+    config: &GameConfig,
+    identity: &mut RuntimeIdentity,
+    leaf_slot: Option<usize>,
+) -> Result<(OutcomeStatus, Option<Replacement>), EngineError> {
     owner.assert_available()?;
     let replacement =
         crate::create_runtime_item::create(item_uid, owner.location.clone(), config, identity)?;
     let replacement_id = replacement.id.clone();
-    let status = crate::force_remove::remove(draft, owner_id, Some(replacement), config)?;
+    let status = if let Some(index) = leaf_slot {
+        crate::force_remove::replace_leaf(draft, index, &owner, replacement, config)?
+    } else {
+        crate::force_remove::remove(draft, &owner.id, Some(replacement), config)?
+    };
     if matches!(status, OutcomeStatus::Accepted) {
         draft.facts.push(EngineFact::LifecycleSettled {
             item_id: owner.id.clone(),

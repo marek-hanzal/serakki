@@ -609,3 +609,22 @@ The separate 100-tick dense-192 replay matched persisted State, transition seque
 The focused mixed-pulse case verified that a general Outcome saw earlier fused writes in stable owner order. The later fused write preserved the frozen snapshot used by that Outcome.
 
 Raw timings, per-step results, source bindings and proof archives are under `.out/s1-current/`.
+
+## Rust single Replace Interval without a savepoint
+
+The adopted path handles a single unconditional Replace with no owned Inventory after proving its first live slot. It prepares the successor, terminal snapshot and placement before changing the unpublished Tick draft. The focused Interval tests cover an aborted paid Job on success and an intact paid Job on placement refusal. Both paths preserve phase, identity issuance and receipt order.
+
+A separate SIMD copy probe counted actual Item vector copies at the retirement write, using the strong owner count immediately before `Rc::make_mut`. Across 700 measured steps, dense-64 made 4,746 → 0 copies and dense-192 made 10,122 → 0. The candidate eliminated 53,155,200 and 340,099,200 Item reference copies respectively. Pulse and write counts matched on every step.
+
+On Apple M3 Max with Node 26.13.0, each of four fresh Node processes ran one Worker that replayed 350 warmup and 700 measured steps per workload. The serial per-step ABBA/BAAB schedule used the current SIMD Rust release and an uninstrumented candidate with the same build flags. The table pools two copies per variant. Ambient sampling recorded concurrent Node and TypeScript work on the shared host.
+
+| Scenario | Core CPU mean (ms) | CPU P95 (ms) | CPU readings over 100 ms | Core wall P95 (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| dense-64 | 13.592 → 13.379 | 26.225 → 25.332 | 0 → 0 / 1,400 | 26.308 → 25.586 |
+| dense-192 | 74.895 → 73.684 | 136.487 → 132.884 | 244 → 226 / 1,400 | 137.852 → 133.971 |
+
+Dense-192 mean CPU improved by 2.32% with the baseline first and 0.97% with the candidate first. CPU P95 was 138.968 → 125.538 ms and 134.562 → 139.838 ms respectively. The same five logical steps moved from at least 100 ms in both baseline CPU copies to below 100 ms in both candidate copies. Four are in the historical 86-step cohort. Six crossed by core wall time. All dense-64 steps already fit the budget. On the 58 dense-192 steps with at least 64 eligible pulses, mean CPU fell from 115.298 to 106.972 ms and 53 steps improved.
+
+All four timing copies and both count probes matched exact Applied bytes at every step. The exact candidate matched TypeScript State, sequence and ordered events over 2,100 coupled dense steps at `8fe5af34f`. Both release variants passed 577 differential operations again at `e9b925fbb`. The single-Counter branch changed in `be8fe7ca7` requires exactly one due timer. In both byte-identical dense inputs the only eligible Counter timers have a sibling due on every visit. The independent source review, strict Clippy and 55 native tests passed.
+
+The measured patch and receipts are under `.out/engine-rust/interval-leaf-replace-trial/`. The patch SHA-256 is `443744f2de972da634a457935b18e896740804b7de412a74098ce59733b3ccf4`. The `cpu-summary.json` SHA-256 is `940b06d8778285038ec3a44d162c9635d3486ece94dc7603c37e794bdc001d47`. Raw per-step rows, copy receipts and current TS binding are in the same directory.
