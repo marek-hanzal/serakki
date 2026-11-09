@@ -6,7 +6,6 @@ import { Effect } from "effect";
 import { createSerakkiUserDataPathsFn } from "~/application-data/fn/createSerakkiUserDataPathsFn";
 
 interface Props {
-	readonly argv?: readonly string[];
 	readonly steam?: {
 		readonly appId: number;
 		readonly userId: string;
@@ -17,14 +16,11 @@ interface Props {
 
 /** Selects one complete storage tree before any application data is opened. */
 export const resolveSerakkiUserDataPathsFx = Effect.fn("resolveSerakkiUserDataPathsFx")(
-	({ argv, steam }: Props = {}) =>
+	({ steam }: Props = {}) =>
 		Effect.try({
 			try: () => {
-				const args = argv ?? process.argv.slice(1);
 				const { values } = parseArgs({
-					args: [
-						...args,
-					],
+					args: process.argv.slice(1),
 					options: {
 						steam: {
 							type: "boolean",
