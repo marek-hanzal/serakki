@@ -87,12 +87,11 @@ describe("explicit Studio file import", () => {
 			}),
 		);
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
-		if (root === null) throw new Error("Missing project root.");
-		expect(imported.resources).toHaveLength(1);
 		const resource = imported.resources[0];
-		expect(resource?.type).toBe("image");
+		if (root === null || resource === undefined) throw new Error("Missing imported image.");
+		expect(imported.resources).toHaveLength(1);
 		await Effect.runPromise(repository.awaitIdleFx);
-		const stored = await readFile(join(root, "image", `${resource?.uid}.avif`));
+		const stored = await readFile(join(root, "image", `${resource.uid}.avif`));
 		expect(await readTestImage(stored)).toMatchObject({
 			width: 12,
 			height: 8,
@@ -104,7 +103,7 @@ describe("explicit Studio file import", () => {
 			JSON.parse(await readFile(join(root, "project.json"), "utf8")),
 		);
 		expect(snapshot.resources).toContainEqual({
-			uid: resource?.uid,
+			uid: resource.uid,
 			type: "image",
 			title: "Mini Hero",
 		});

@@ -34,11 +34,6 @@ it.each([
 		const resource = imported.resources[0];
 		if (root === null || resource === undefined) throw new Error("Missing imported audio.");
 		expect(imported.resources).toHaveLength(1);
-		expect(resource).toMatchObject({
-			path: source,
-			size: bytes.byteLength,
-			type,
-		});
 		await Effect.runPromise(repository.awaitIdleFx);
 		expect(await readFile(join(root, type, `${resource.uid}.ogg`))).toEqual(bytes);
 		expect(await readFile(source)).toEqual(bytes);

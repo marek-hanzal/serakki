@@ -34,14 +34,11 @@ export namespace importStudioSelectedResourceFilesFx {
 		readonly type: "artwork" | "image" | "music" | "sfx";
 	}
 
-	export interface Result<Type extends Props["type"] = Props["type"]> {
+	export interface Result {
 		readonly project: ProjectPayloadSchema.Type;
 		readonly resources: ReadonlyArray<{
 			readonly uid: string;
-			readonly type: Type;
 			readonly title: string;
-			readonly path: string;
-			readonly size: number;
 		}>;
 	}
 }
@@ -119,17 +116,6 @@ const prepareAudioFilesFx = Effect.fn("prepareAudioFilesFx")(function* ({
 
 /** Native uploads admit prepared audio; conversion belongs to the Studio renderer. */
 export function importStudioSelectedResourceFilesFx(
-	props: importStudioSelectedResourceFilesFx.Props & {
-		readonly type: "artwork" | "image";
-	},
-): Effect.Effect<
-	importStudioSelectedResourceFilesFx.Result<"artwork" | "image">,
-	ProjectRepositoryError
->;
-export function importStudioSelectedResourceFilesFx(
-	props: importStudioSelectedResourceFilesFx.Props,
-): Effect.Effect<importStudioSelectedResourceFilesFx.Result, ProjectRepositoryError>;
-export function importStudioSelectedResourceFilesFx(
 	props: importStudioSelectedResourceFilesFx.Props,
 ): Effect.Effect<importStudioSelectedResourceFilesFx.Result, ProjectRepositoryError> {
 	return Effect.gen(function* () {
@@ -176,7 +162,10 @@ export function importStudioSelectedResourceFilesFx(
 					});
 					return {
 						project: saved,
-						resources,
+						resources: resources.map(({ uid, title }) => ({
+							uid,
+							title,
+						})),
 					};
 				}),
 			(temporaryRoot) =>

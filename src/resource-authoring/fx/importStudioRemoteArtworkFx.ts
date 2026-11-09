@@ -84,7 +84,6 @@ export const importStudioRemoteArtworkFx = Effect.fn("importStudioRemoteArtworkF
 							type: "artwork",
 						});
 						return {
-							project: imported.project,
 							resource: imported.resources[0]!,
 						};
 					}),
