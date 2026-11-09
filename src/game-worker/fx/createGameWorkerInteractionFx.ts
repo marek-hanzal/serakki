@@ -56,7 +56,6 @@ export namespace createGameWorkerInteractionFx {
 			},
 			onCommitFn: () => boolean,
 		) => Effect.Effect<boolean, unknown>;
-		readonly cancelFn: (interactionId: number) => void;
 		readonly cancelFx: (interactionId: number) => Effect.Effect<void>;
 		readonly executeFx: (
 			payload: GameWorkerProtocolSchema.InteractionExecution,
@@ -388,7 +387,6 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 	}).pipe(Effect.andThen(FiberSet.awaitEmpty(releases)));
 	return {
 		startFx,
-		cancelFn,
 		cancelFx,
 		executeFx,
 		setTargetFn,

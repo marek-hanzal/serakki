@@ -420,7 +420,7 @@ describe("Worker item interaction ownership", () => {
 			expect(fixture.sourceFn().location).toEqual(locationFn(1));
 			expect(fixture.session.getSnapshotFn().items[0].itemHoldId).toBeUndefined();
 			const movedSequence = fixture.session.getTransitionSnapshotFn().sequence;
-			fixture.interaction.cancelFn(2);
+			await Effect.runPromise(fixture.interaction.cancelFx(2));
 			expect(fixture.session.getTransitionSnapshotFn().sequence).toBe(movedSequence);
 			expect(await fixture.beginFn(3)).toBe(true);
 			expect(
@@ -484,7 +484,7 @@ describe("Worker item interaction ownership", () => {
 				expect(fixture.session.getSnapshotFn().items[0].itemHoldId).toBeUndefined();
 				expect(await fixture.beginFn(2)).toBe(true);
 				const hold = fixture.session.getSnapshotFn().items[0].itemHoldId;
-				fixture.interaction.cancelFn(1);
+				await Effect.runPromise(fixture.interaction.cancelFx(1));
 				fixture.interaction.setTargetFn({
 					interactionId: 2,
 					targetRevision: 3,
