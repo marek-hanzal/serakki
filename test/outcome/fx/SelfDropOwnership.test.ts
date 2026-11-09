@@ -18,7 +18,7 @@ import { startLineFx } from "~/production-job/fx/startLineFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { attemptJobCompletionFx } from "~/production-job/fx/attemptJobCompletionFx";
+import { completeJobTransitionFx } from "~/production-job/fx/completeJobTransitionFx";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { origin, settleFx, spawnOwnerFx } from "./OutcomeSettlement.test/fixture";
 
@@ -168,13 +168,13 @@ it("blocks Previous Self Drop into a nested owned room and rejects the resulting
 			expect(job?.remainingMs).toBe(0);
 			if (job === undefined) return yield* Effect.die("Expected the ready blocked Job.");
 			expect(
-				yield* attemptJobCompletionFx({
+				yield* completeJobTransitionFx({
 					jobId: job.id,
 					runtime: blocked,
-				}),
+				}).pipe(Effect.result),
 			).toMatchObject({
-				type: "blocked",
-				error: {
+				_tag: "Failure",
+				failure: {
 					_tag: "DropDestinationUnavailableError",
 					reason: "self-inventory",
 				},

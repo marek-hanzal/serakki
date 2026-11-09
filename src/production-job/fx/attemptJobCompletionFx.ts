@@ -1,4 +1,3 @@
-import type { OutcomeBlock } from "~/outcome/type/OutcomeBlock";
 import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -15,7 +14,6 @@ export namespace attemptJobCompletionFx {
 	export type Result =
 		| {
 				type: "blocked";
-				error: OutcomeBlock;
 				runtime: RuntimeSchema.Type;
 		  }
 		| {
@@ -32,10 +30,9 @@ export const attemptJobCompletionFx = Effect.fnUntraced(function* ({
 	jobId,
 	runtime,
 }: attemptJobCompletionFx.Props) {
-	const blockedFx = (error: OutcomeBlock) =>
+	const blockedFx = () =>
 		Effect.succeed({
 			type: "blocked",
-			error,
 			runtime,
 		} satisfies attemptJobCompletionFx.Result);
 	return yield* completeJobTransitionFx({

@@ -5,7 +5,6 @@ import { expect, it, vi } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import type { attemptJobCompletionFx } from "~/production-job/fx/attemptJobCompletionFx";
-import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { config, jobFn, runtimeFn } from "./advanceRuntimeStepFx.jobs.test/fixtures";
 
 const { completeMock } = vi.hoisted(() => ({
@@ -33,13 +32,6 @@ it("uses fresh jobs after completion mutations, preserves blocked work, and excl
 	};
 	const postponed = jobFn(2, 300);
 	const blocked = jobFn(3, 0);
-	const error = new PlacementUnavailableError({
-		itemUid: "workshop",
-		placement: "drop",
-		quantity: 1,
-		remainingQuantity: 1,
-		reason: "board:full",
-	});
 	let afterFirst = runtime;
 	completeMock.mockImplementation(({ jobId, runtime: draft }) =>
 		Effect.sync(() => {
@@ -72,7 +64,6 @@ it("uses fresh jobs after completion mutations, preserves blocked work, and excl
 				return {
 					type: "blocked",
 					runtime: draft,
-					error,
 				};
 			expect(jobId).toBe("job:4");
 			return {
