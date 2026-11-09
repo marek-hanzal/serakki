@@ -117,6 +117,49 @@ const literalNameFn = (node: ts.Node): string | undefined => {
 	return undefined;
 };
 
+const declaredPropertyKeyFn = (name: ts.PropertyName) =>
+	ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name)
+		? name.text
+		: undefined;
+
+const isExclusiveUnionSlotFn = (node: ts.Node, checker: ts.TypeChecker) => {
+	if (!ts.isPropertySignature(node) || node.questionToken === undefined) return false;
+	if (node.type?.kind !== ts.SyntaxKind.NeverKeyword) return false;
+	const variant = node.parent;
+	if (!ts.isTypeLiteralNode(variant)) return false;
+	const union = variant.parent;
+	if (!ts.isUnionTypeNode(union) || !ts.isTypeAliasDeclaration(union.parent)) return false;
+	if (union.parent.typeParameters !== undefined) return false;
+	const key = declaredPropertyKeyFn(node.name);
+	if (key === undefined) return false;
+
+	return union.types.some((sibling) => {
+		if (sibling === variant || !ts.isTypeLiteralNode(sibling)) return false;
+		return sibling.members.some((member) => {
+			if (!ts.isPropertySignature(member) || member.questionToken !== undefined) return false;
+			if (declaredPropertyKeyFn(member.name) !== key || member.type === undefined)
+				return false;
+			const type = checker.getTypeFromTypeNode(member.type);
+			const concreteValue =
+				ts.TypeFlags.Object |
+				ts.TypeFlags.NonPrimitive |
+				ts.TypeFlags.String |
+				ts.TypeFlags.StringLiteral |
+				ts.TypeFlags.NumberLike |
+				ts.TypeFlags.BooleanLike |
+				ts.TypeFlags.BigIntLike |
+				ts.TypeFlags.ESSymbolLike |
+				ts.TypeFlags.Null;
+			const choices = type.isUnion()
+				? type.types
+				: [
+						type,
+					];
+			return choices.some((choice) => (choice.flags & concreteValue) !== 0);
+		});
+	});
+};
+
 const accessUsageFn = (node: ts.Node): Usage => {
 	let expression = node;
 	while (
@@ -996,6 +1039,9 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 					const symbolName = literalNameFn(name);
 					const symbol = checker.getSymbolAtLocation(name);
 					if (symbolName !== undefined && symbol !== undefined) {
+						declarationNames.add(name);
+						// Optional never excludes defined values in this variant.
+						if (isExclusiveUnionSlotFn(node, checker)) return;
 						let usage = usages.get(symbol);
 						if (usage === undefined) {
 							usage = {
@@ -1013,7 +1059,6 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 							};
 							usages.set(symbol, usage);
 						}
-						declarationNames.add(name);
 						declarationOwners.set(node, usage);
 					}
 				}
