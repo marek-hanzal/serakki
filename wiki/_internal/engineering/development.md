@@ -79,14 +79,12 @@ crate's exact dependency. Cargo's lockfile is tracked. Tool binaries, native/WAS
 builds, browser and Node bindings and comparison results stay under
 `.out/engine-rust/`. Initial CLI installation compiles Rust dependencies.
 
-`argc rust-format` formats this experiment. `argc rust-build` emits scalar and SIMD
-WASM variants for Node and browsers. `argc rust-shadow` builds them and typechecks the
-replay entrypoints. It uses the scalar Node artifact to compare current TS controls,
-paid Production starts, Job completion, Intervals,
-Atmosphere and all Outcome variants through fixed-step replay, including State and ordered events
-with Rust/WASM over shared synthetic content. It does not launch or alter
-the active Game. Standalone replay does not establish browser/Electron Worker execution
-or performance. The ordinary application check does not require Rust yet.
+`argc rust-format` formats this experiment. `argc rust-build` builds scalar WASM
+once and generates bindings for Node and the browser. `argc rust-shadow` builds
+the module, typechecks the replay entrypoints, and compares TS and Rust State and
+ordered events for controls, paid Production starts, Job completion, Intervals,
+Atmosphere and Outcomes over shared synthetic content. The replay runs in Node
+independently of the active Game. The ordinary application check does not require Rust yet.
 
 `argc rust-benchmark` compares the current TS reference and release WASM on the fixed
 synthetic engine matrix. It builds a dedicated Node runner, verifies every preflight
@@ -112,9 +110,8 @@ argc dev-web --rust-shadow
 
 These flags run `argc rust-build` and enable `SERAKKI_RUST_SHADOW=1` for that launch.
 Other application builds can use the same environment variable after preparing artifacts
-with `argc rust-build`. The opted-in Vite pipeline emits both browser WASM variants with
-URLs relative to the Worker chunk. The Worker selects SIMD by capability and keeps scalar
-WASM as an initialization fallback. Disabled builds do not read generated Rust artifacts.
+with `argc rust-build`. The opted-in Vite pipeline emits the browser binding and
+scalar WASM with a URL relative to the Worker chunk. Disabled builds skip Rust artifacts.
 Relaunch with the flag after Rust source changes to replace the Worker's loaded WASM.
 
 ## Application builds and infrastructure

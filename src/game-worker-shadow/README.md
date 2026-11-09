@@ -14,10 +14,9 @@ client API, publication, admission, cancellation and host-save ownership stay un
 
 The Worker entry passes the build-owned loader to its server. Loading happens
 during `session.open`, after message listeners exist. Disabled builds resolve a
-null loader without reading Rust artifacts. The opted-in loader probes WASM
-`simd128` inside the Worker and loads one kernel. It uses the scalar artifact when
-the probe fails or SIMD initialization rejects. Loader or kernel failures affect
-only the experiment. The canonical TS session owns the result and lifecycle.
+null loader without reading Rust artifacts. The opted-in loader initializes the
+scalar WASM artifact. Loader or kernel failures affect only the experiment. The
+canonical TS session owns the result and lifecycle.
 
 Rust initializes independently from the same admitted Config and original requested
 State, before any start or setting mutation. Fresh initialization builds an empty

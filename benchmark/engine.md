@@ -628,3 +628,16 @@ Dense-192 mean CPU improved by 2.32% with the baseline first and 0.97% with the 
 All four timing copies and both count probes matched exact Applied bytes at every step. The exact candidate matched TypeScript State, sequence and ordered events over 2,100 coupled dense steps at `8fe5af34f`. Both release variants passed 577 differential operations again at `e9b925fbb`. The single-Counter branch changed in `be8fe7ca7` requires exactly one due timer. In both byte-identical dense inputs the only eligible Counter timers have a sibling due on every visit. The independent source review, strict Clippy and 55 native tests passed.
 
 The measured patch and receipts are under `.out/engine-rust/interval-leaf-replace-trial/`. The patch SHA-256 is `443744f2de972da634a457935b18e896740804b7de412a74098ce59733b3ccf4`. The `cpu-summary.json` SHA-256 is `940b06d8778285038ec3a44d162c9635d3486ece94dc7603c37e794bdc001d47`. Raw per-step rows, copy receipts and current TS binding are in the same directory.
+
+## Rust WASM returns to a single scalar build
+
+The post-Replace comparison used the committed Rust source with and without `simd128`, identical dense inputs, and Node 26.13.0 on Apple M3 Max. Two copies per variant each ran 350 warmup and 700 measured steps, balanced in both orders. All 2,100 step outputs matched.
+
+| Scenario | Mean CPU scalar → SIMD (ms) | CPU P95 (ms) | Snapshot wall mean (ms) |
+| --- | ---: | ---: | ---: |
+| dense-64 | 14.327 → 14.217 | 27.001 → 26.915 | 27.396 → 27.183 |
+| dense-192 | 69.810 → 69.393 | 130.347 → 127.966 | 110.376 → 109.554 |
+
+The mean CPU gain was 0.77% and 0.60% respectively. Dense-192 gained four logical steps below 100 ms in both CPU copies and lost two in the other direction. The build now keeps one scalar variant with Node and web bindings. The opted-in Chromium Worker loaded the exact scalar asset and completed a simulation step. The disabled build emitted zero WASM assets. The scalar artifact matched 577 current TypeScript differential operations.
+
+Raw data and order splits are in `.out/engine-rust/simd-after-leaf-replace/`. The summary SHA-256 is `5d5eea44d03ea0bb4f06322d2a5ea396b21d6db61878830fe641795f06dd8777`.
