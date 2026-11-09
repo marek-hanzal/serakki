@@ -192,7 +192,7 @@ For a slow Board, compare normal and accelerated windows for the same session an
 
 ### Forced owner removal
 
-[`forceRemoveRuntimeItemFx`](fx/forceRemoveRuntimeItemFx.ts) plans exact identity removal on an explicit Runtime: discard owned Jobs without refund, recursively destroy its Inventory instances and retire the Board root. [`removeRuntimeItemIdentityFx`](fx/removeRuntimeItemIdentityFx.ts) owns permanent identity retirement. These operations never publish; their enclosing transaction commits state and facts together.
+[`forceRemoveRuntimeItemFx`](fx/forceRemoveRuntimeItemFx.ts) plans permanent identity retirement on an explicit Runtime. It discards owned Jobs without refund, retires the Board root and recursively destroys its Inventory instances. The enclosing transaction commits state and facts together.
 
 Hard Replace uses the same identity cleanup, then admits its fresh successor at the exact captured cell through ordinary Board geometry and vacancy policy. No buffer/tool returns or extra placement slot exist. [`applyOutcomeTableFx`](../outcome/fx/applyOutcomeTableFx.ts) keeps only a plan-local receipt of source Counters immediately before a successful Replace and the exact successor ID. Explicit single-Counter Transfer leaves use that receipt without rebinding ordinary Self, carrying value and bounds together. The receipt never crosses branches or nested plans and never enters State. Failure abandons both identities, transfers and all cleanup facts.
 

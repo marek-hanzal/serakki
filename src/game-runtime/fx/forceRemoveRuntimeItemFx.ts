@@ -2,7 +2,7 @@ import { assertItemAvailableFx } from "~/game-runtime/fx/assertItemAvailableFx";
 import { Effect, Option } from "effect";
 
 import type { EngineFact } from "~/game-event/type/EngineFact";
-import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItemIdentityFx";
+import { destroyInventoriesFx } from "~/space/fx/destroyInventoriesFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -47,19 +47,41 @@ export const forceRemoveRuntimeItemFx = Effect.fnUntraced(function* ({
 		productionUid: job.productionUid,
 		reason: "owner-removed",
 	}));
-	let draft: RuntimeSchema.Type = {
-		...runtime,
-		jobs:
-			jobs.length === 0
-				? runtime.jobs
-				: runtime.jobs.filter((job) => job.ownerItemId !== item.id),
-	};
-	const removed = yield* removeRuntimeItemIdentityFx({
-		item,
-		runtime: draft,
+	const remainingJobs =
+		jobs.length === 0
+			? runtime.jobs
+			: runtime.jobs.filter((job) => job.ownerItemId !== item.id);
+	const index = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+	const ordinal =
+		index?.findSlotFn(runtime.items, item.id) ??
+		runtime.items.findIndex((candidate) => candidate.id === item.id);
+	const items = runtime.items.filter((candidate) => candidate.id !== item.id);
+	// Aliased IDs still remove every occurrence; only an exact single removal carries ordinals.
+	if (items.length === runtime.items.length - 1)
+		index?.shareRemovalFn(runtime.items, items, ordinal);
+	else if (items.length === runtime.items.length) index?.shareTopologyFn(runtime.items, items);
+	const destroyed = yield* destroyInventoriesFx({
+		// Cleanup reads the first live value; the terminal fact retains the supplied snapshot.
+		removedItems: [
+			runtime.items[ordinal] ?? item,
+		],
+		runtime: {
+			...runtime,
+			jobs: remainingJobs,
+			items,
+		},
 	});
-	draft = removed.runtime;
-	facts.push(...removed.events);
+	let draft = destroyed.runtime;
+	if (destroyed.evacuation !== undefined) facts.push(destroyed.evacuation);
+	facts.push({
+		type: "item:removed",
+		snapshot: item,
+	});
+	for (const snapshot of destroyed.removed)
+		facts.push({
+			type: "item:removed",
+			snapshot,
+		});
 	if (replacement !== undefined) {
 		const geometry = yield* readBoardGeometryFx({
 			runtime: draft,
@@ -98,7 +120,6 @@ export const forceRemoveRuntimeItemFx = Effect.fnUntraced(function* ({
 			},
 			runtime: draft,
 		});
-		const index = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
 		index?.shareAppendFn(draft.items, placed.items);
 		draft = placed;
 		facts.push({

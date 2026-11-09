@@ -10,7 +10,7 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { startLineFx } from "~/production-job/fx/startLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItemIdentityFx";
+import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
@@ -160,14 +160,15 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 				Effect.gen(function* () {
 					const wall = runtime.items.find(({ item }) => item.uid === "blocker");
 					assert.ok(wall);
-					const removed = yield* removeRuntimeItemIdentityFx({
+					const removed = yield* forceRemoveRuntimeItemFx({
 						item: wall,
+						origin: wall.location,
 						runtime,
 					});
 					return [
 						undefined,
 						removed.runtime,
-						removed.events,
+						removed.facts,
 					] as const;
 				}),
 			);

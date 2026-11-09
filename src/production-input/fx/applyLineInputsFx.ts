@@ -2,6 +2,7 @@ import { isItemAvailableFn } from "~/game-runtime/fn/isItemAvailableFn";
 import { Effect } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { InputRun } from "~/production-input/type/InputRun";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
@@ -19,7 +20,6 @@ export const applyLineInputsFx = Effect.fnUntraced(function* ({
 	readonly productionUid: IdSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 }) {
-	let draft = runtime;
 	const facts: EngineFact[] = [];
 	if (input.length === 0)
 		return {
@@ -28,9 +28,10 @@ export const applyLineInputsFx = Effect.fnUntraced(function* ({
 		};
 	// Validate the complete disjoint cohort before any Inventory tree is destroyed.
 	const claimed = new Set<string>();
+	let firstMaterial: RuntimeItemSchema.Type | undefined;
 	for (const [inputIndex, plan] of input.entries()) {
 		for (const { itemId } of plan.item) {
-			const item = draft.items.find(({ id }) => id === itemId);
+			const item = runtime.items.find(({ id }) => id === itemId);
 			if (claimed.has(itemId) || item === undefined || !isItemAvailableFn(item))
 				return yield* new InputRunPlanInvalidError({
 					ownerItemId,
@@ -39,11 +40,14 @@ export const applyLineInputsFx = Effect.fnUntraced(function* ({
 					itemId,
 				});
 			claimed.add(itemId);
+			firstMaterial ??= item;
 		}
 	}
+	let draft = runtime;
 	for (const [inputIndex, plan] of input.entries()) {
 		for (const { itemId } of plan.item) {
-			const item = draft.items.find(({ id }) => id === itemId);
+			const item =
+				draft === runtime ? firstMaterial : draft.items.find(({ id }) => id === itemId);
 			if (item === undefined)
 				return yield* new InputRunPlanInvalidError({
 					ownerItemId,

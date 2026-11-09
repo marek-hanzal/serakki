@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItemIdentityFx";
+import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import {
 	createClockConfig,
@@ -44,8 +44,9 @@ describe("committed runtime removal snapshots", () => {
 								},
 							},
 						});
-						const removal = yield* removeRuntimeItemIdentityFx({
+						const removal = yield* forceRemoveRuntimeItemFx({
 							item,
+							origin: item.location,
 							runtime: {
 								...runtime,
 								items: [
@@ -56,7 +57,7 @@ describe("committed runtime removal snapshots", () => {
 						return [
 							item,
 							removal.runtime,
-							removal.events,
+							removal.facts,
 						] as const;
 					}),
 				);
@@ -111,8 +112,9 @@ describe("committed runtime removal snapshots", () => {
 					const initial = yield* spawnClockItemFx();
 					const terminal = yield* modifyRuntimeFx((runtime) =>
 						Effect.gen(function* () {
-							const first = yield* removeRuntimeItemIdentityFx({
+							const first = yield* forceRemoveRuntimeItemFx({
 								item: initial,
+								origin: initial.location,
 								runtime,
 							});
 							const item = yield* reviseRuntimeItemFx({
@@ -121,8 +123,9 @@ describe("committed runtime removal snapshots", () => {
 									interactionSequence: 7,
 								},
 							});
-							const second = yield* removeRuntimeItemIdentityFx({
+							const second = yield* forceRemoveRuntimeItemFx({
 								item,
+								origin: item.location,
 								runtime: {
 									...first.runtime,
 									items: [
@@ -141,8 +144,8 @@ describe("committed runtime removal snapshots", () => {
 										}
 									: second.runtime,
 								[
-									...first.events,
-									...second.events,
+									...first.facts,
+									...second.facts,
 								],
 							] as const;
 						}),
@@ -188,8 +191,9 @@ describe("committed runtime removal snapshots", () => {
 				const attempt = yield* Effect.result(
 					modifyRuntimeFx((runtime) =>
 						Effect.gen(function* () {
-							yield* removeRuntimeItemIdentityFx({
+							yield* forceRemoveRuntimeItemFx({
 								item,
+								origin: item.location,
 								runtime,
 							});
 							return yield* Effect.fail("rejected-after-removal");

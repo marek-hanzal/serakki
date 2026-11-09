@@ -553,3 +553,17 @@ Mean CPU fell by 5.75%, including 5.59% when the original ran first and 5.90% wh
 All four copies matched on all 1,050 outputs including warmup. The exact measured candidate also matched TypeScript State, transition sequence and ordered facts on 1,050 dense-64 and 1,050 dense-192 steps using the TypeScript inputs from `39bbcf7c0`. Those inputs are unchanged at `ce67904ca`, where the same WASM also passed the 577-operation differential suite. Native Rust validation passed 54 tests and strict Clippy.
 
 The CPU summary and raw rows are in `.out/engine-rust/replace-fused-trial/reversal/cpu-full-2026-11-09T11-07-09Z/`. The summary SHA-256 is `bc668bd522856fac0e47bd276f65ed9ab0a8af7022454ec6d7d1e5ccfac30881`. The adoption receipts are in `.out/engine-rust/replace-fused-trial/adoption-2026-11-09T11-17-07Z/`.
+
+## TypeScript Core-06 material payment and retirement
+
+The first material payment reuses the Item already found during cohort validation. Later payments read the live draft. Forced retirement handles owned Job cleanup, Inventory destruction and terminal Item facts in one operation.
+
+Obsidian ran three baseline and three candidate processes in before → candidate → candidate → before → before → candidate order on dense-192 with existing Space buckets, 33,600 Items and Job renewal. Each minified Node 26.13.0 process used 350 warmup and 350 measured steps. The baseline was `53ae31ab1a44de6b3fcc5ce26445d5dce8d04076`. The candidate patch SHA-256 is `c4d784bc5b71f1177782c90f3b385aeacc4dbbb71c153635213ec8644bc6fc86`. All runs matched cadence, work and final persisted State.
+
+| Mean (ms) | P50 (ms) | P95 (ms) | P99 (ms) | Maximum (ms) | Steps over 100 ms |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 195.95 → 193.42 | 165.86 → 163.98 | 434.10 → 435.12 | 604.61 → 586.52 | 943.58 → 941.39 | 840 → 847 / 1050 |
+
+Candidate mean latency was lower in each of the three paired comparisons. Of 316 ordinals exceeding 100 ms in at least one process, all candidate samples beat all baseline samples on 30 and trailed all on 10.
+
+A separate 100-step replay matched persisted State, transition sequence and all 57,699 ordered events, including 482 consumption events with exact source and owner identities. A focused case also matched the committed order of Job start, paid Job abort, Item removal and material consumption. Raw receipts and per-step results are under `.out/core06-current/`.
