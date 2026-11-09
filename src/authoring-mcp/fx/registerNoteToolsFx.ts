@@ -318,7 +318,6 @@ const describeNoteMutationFn = (action: "created" | "updated", note: NoteSchema.
 export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 	notifyProjectChangedFn,
 	readNotesFx,
-	readProjectFx,
 	repository,
 	readProjectContextFn,
 	readProjectContextEpochFn,
@@ -330,7 +329,6 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 	StudioMcpConfigTools,
 	| "notifyProjectChangedFn"
 	| "readNotesFx"
-	| "readProjectFx"
 	| "repository"
 	| "writeProjectFx"
 	| "runToolFn"
@@ -406,7 +404,8 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 			list: undefined,
 		}),
 		{
-			description: "Read the latest accepted Item by exact project and Item UID.",
+			description:
+				"Read the latest accepted Item and the Markdown resource URIs of Notes linked by Item UID.",
 			mimeType: itemResourceMimeType,
 		},
 		async (uri, { projectId, itemUid }, context) => {
@@ -427,26 +426,30 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 				throw new ResourceNotFoundError(uri.href);
 
 			const epoch = readProjectContextEpochFn();
-			const project = await runPromiseFn(
-				readProjectFx().pipe(Effect.catch(() => Effect.succeed(undefined))),
+			const snapshot = await runPromiseFn(
+				readNotesFx().pipe(Effect.catch(() => Effect.succeed(undefined))),
 				context.mcpReq.signal,
 			);
-			const item = project?.config.itemById.get(uid);
+			const item = snapshot?.project.config.itemById.get(uid);
 			if (
-				project === undefined ||
+				snapshot === undefined ||
 				item === undefined ||
-				project.projectId !== activeProjectId ||
+				snapshot.project.projectId !== activeProjectId ||
 				readProjectContextEpochFn() !== epoch
 			)
 				throw new ResourceNotFoundError(uri.href);
+			const linkedNoteUris = snapshot.notes
+				.filter((note) => note.itemUids.includes(uid))
+				.map(({ noteId }) => readNoteResourceUriFn(activeProjectId, noteId));
 			return {
 				contents: [
 					{
 						uri: uri.href,
 						mimeType: itemResourceMimeType,
 						text: JSON.stringify({
-							token: project.token,
+							token: snapshot.token,
 							item,
+							linkedNoteUris,
 						}),
 					},
 				],

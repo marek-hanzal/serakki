@@ -426,20 +426,26 @@ describe("Studio MCP project notes", () => {
 		});
 		expect(renamed.isError, readTextFn(renamed)).not.toBe(true);
 		const renamedToken = readMcpReceiptTokenFn(renamed);
-		const [linkedItem] = (
-			await client.readResource({
-				uri: itemUri,
-			})
-		).contents;
-		if (linkedItem === undefined || !("text" in linkedItem))
-			throw new Error("Missing Item resource text.");
-		expect(linkedItem.mimeType).toBe("application/json");
-		expect(JSON.parse(linkedItem.text)).toMatchObject({
+		const readItemResourceFn = async () => {
+			const [resource] = (
+				await client.readResource({
+					uri: itemUri,
+				})
+			).contents;
+			if (resource === undefined || !("text" in resource))
+				throw new Error("Missing Item resource text.");
+			expect(resource.mimeType).toBe("application/json");
+			return JSON.parse(resource.text);
+		};
+		expect(await readItemResourceFn()).toMatchObject({
 			token: renamedToken,
 			item: {
 				uid: "water",
 				title: "Renamed Water",
 			},
+			linkedNoteUris: [
+				uri,
+			],
 		});
 		expect(
 			(
@@ -472,6 +478,10 @@ describe("Studio MCP project notes", () => {
 				uri,
 			}),
 		).rejects.toBeDefined();
+		expect(await readItemResourceFn()).toMatchObject({
+			token: deletedToken,
+			linkedNoteUris: [],
+		});
 		expect(notifyProjectChanged).toHaveBeenCalledTimes(4);
 	});
 });

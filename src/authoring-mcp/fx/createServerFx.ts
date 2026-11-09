@@ -2105,7 +2105,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 									readNotesFx,
 									repository,
 									readProjectContextFn,
-									readProjectFx,
 									readProjectContextEpochFn,
 									runPromiseFn,
 									writeProjectFx,

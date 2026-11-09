@@ -12,6 +12,8 @@ All Note writes require a current project `token`. For a new Note, use the token
 
 Find the relevant Note with `note_collection` and open the Markdown resource URI in `structuredContent.matches[].resourceUri`. The same address appears in the MCP resource list while its project is open. Share it to let another agent open the complete Markdown directly in that project. Each read serves the latest accepted content at the same address. A closed or different project, or a deleted Note, makes the address unavailable. List again after switching projects or changing the collection. Its Linked Items block derives live resource links from the saved Item UIDs. Open a link for the latest accepted Item JSON and token, even after a rename. Links resolve only within the open project and an absent Item makes its link unavailable. Use the pinned `note_detail` call for the original Markdown, link metadata, timestamps and Note edit tokens.
 
+An Item resource also returns `linkedNoteUris` from the Notes in the same accepted project snapshot. Follow those URIs to read the linked Markdown. A Note appears there when its saved `itemUids` contains the exact Item UID. Use `note_collection` for search, excerpts, timestamps or pagination.
+
 ## Replace a Note without losing links
 
 For a newly created Note, use `structuredContent.noteId` from `create_note` to read it with `note_detail`. The creation receipt also contains the token for a follow-up `edit_note`.
