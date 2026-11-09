@@ -17,7 +17,7 @@ export const observed: {
 	retryFn: undefined,
 	fatal: undefined,
 };
-export const readRetryFn = () => {
+const readRetryFn = () => {
 	if (!observed.retryFn) throw new Error("Missing Retry cleanup callback.");
 	return observed.retryFn;
 };

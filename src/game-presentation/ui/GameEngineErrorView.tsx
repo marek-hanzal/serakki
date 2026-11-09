@@ -18,7 +18,6 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 		return (
 			<ActionErrorPage
 				description={translate("The selected game could not be started.")}
-				error={error}
 				title={translate("Game failed to load")}
 			>
 				<PrimaryButtonLink
@@ -53,7 +52,6 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 			description={translate(
 				"This save is incompatible or damaged. Deleting it will permanently erase your progress and return you to the Main Menu.",
 			)}
-			error={error.cause}
 			title={translate("Saved game could not be restored")}
 		>
 			<PrimaryButtonLink

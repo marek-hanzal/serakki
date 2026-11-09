@@ -28,13 +28,19 @@ vi.mock("~/application-shell/ui/RootFatalErrorView", async (importOriginalFn) =>
 		},
 	};
 });
-vi.mock("~/launcher/ui/ActionErrorPage", async (importOriginalFn) => {
-	const original = await importOriginalFn<typeof import("~/launcher/ui/ActionErrorPage")>();
+// Keep the actual button callback to exercise retained retry after the control is gone.
+vi.mock("~/ui/ui/PrimaryButton", async (importOriginalFn) => {
+	const original = await importOriginalFn<typeof import("~/ui/ui/PrimaryButton")>();
 	return {
 		...original,
-		ActionErrorPage: (props: ComponentProps<typeof original.ActionErrorPage>) => {
-			if (props.title === "Game exit failed") retryFn = props.resetFn;
-			return <original.ActionErrorPage {...props} />;
+		PrimaryButton: (
+			props: Omit<ComponentProps<typeof original.PrimaryButton>, "onClick"> & {
+				readonly "data-action"?: string;
+				readonly onClick?: () => void;
+			},
+		) => {
+			if (props["data-action"] === "retry exit") retryFn = props.onClick;
+			return <original.PrimaryButton {...props} />;
 		},
 	};
 });

@@ -33,7 +33,11 @@ acknowledgement owners remain unchanged.
 | [`TutorialSeenAtom`](atom/TutorialSeenAtom.ts), [`setTutorialSeenAtom`](atom/setTutorialSeenAtom.ts) | Fresh Settings read and accepted bidirectional preference command, without a second bootstrap projection. |
 
 The desktop [`enter-game` route](../@routes/desktop/enter-game/$packageId.tsx)
-releases Studio Board ownership and prepares the shared entry while the current route remains visible. Skipped welcome redirects straight to acquisition; a real welcome retains its prepared media through `createRouteLeaseFx`. Hosted route preparation similarly readies welcome or the installed session before publication. Its controller keeps accepted new/continue intent visible while preparation runs; Enter acquires through the existing routed session. Neither host creates the selected Game merely to keep it paused behind a letter. Installed bootstrap and finalization remain with [`installed-game`](../game-runtime/README.md).
+releases Studio Board ownership and prepares entry while the current route remains
+visible. Skipped welcome redirects straight to acquisition. A prepared welcome
+retains its media through [`createRouteLeaseFx`](../application-shell/fx/createRouteLeaseFx.ts).
+Enter navigates to the installed Game load action, which owns acquisition.
+Installed bootstrap and finalization follow the [Runtime ownership map](../game-runtime/README.md).
 
 Preparation shares [`readGameSaveStateFx`](../installed-game/fx/readGameSaveStateFx.ts)
 with bootstrap. Valid Current with `entrySeen=true` returns no entry screens,
@@ -48,13 +52,13 @@ authorizes deletion.
   prepared config index; application copy uses the existing `game-language` lookup.
   The letter borrows `resource-delivery/ResourceMarkdown` and its typed visual
   resolver; missing decorative resources do not reject entry or acquire a Game.
-- **Behavior:** `transitionGameEntryFx` owns only a synchronous presentation commit
-  and its native View Transition; it waits for an active transition and retires a
-  delayed update on interruption. Installed acquisition remains outside the native
-  update callback. `serakki-entry` captures the existing desktop/account layout as
-  one composition; `serakki-tutorial` retains page-level animation. Accepted Enter
-  retains a prepared static letter and media with controls locked until the host is ready.
-  Tutorial content becomes inert while the accepted host operation settles; isolated practice stays in its own Scope until route departure. There is no intermediary splash or minimum loading hold. Prepared route replacement resets the exact entry state and retires delayed callbacks from its predecessor.
+- **Behavior:** [`resolveRouteViewTransitionTypesFx`](../application-shell/fx/resolveRouteViewTransitionTypesFx.ts)
+  supplies `serakki-entry` for navigation into or out of entry. The desktop layout
+  is captured as one composition. `useGameEntryController` owns `serakki-tutorial`
+  page animation and retires delayed callbacks when the exact entry visit ends.
+  Accepted Enter keeps the prepared letter and media visible with controls locked
+  until the destination is ready. Tutorial content becomes inert and isolated
+  practice stays in its own Scope until route departure.
 - **Behavior:** practice borrows `game-worker`, `playable-game`, `game-shell` and
   `game-scene`. Every example has its own Worker Runtime and owns no
   installed singleton or save writer. Page change, practice reset and actual welcome departure retire
@@ -70,13 +74,13 @@ authorizes deletion.
   type admission boundary.
 - **Behavior:** `application-settings/createPreferencesFx` owns the global
   `tutorialSeen` field. Settings → Game can set or clear it through the same
-  serialized command and automatic persistence policy. Its lazy read is retired
-  with Settings; accepted writes settle before refreshing that read. Native editions share it within the same
-  system/Steam player preferences, while hosted uses its account preferences.
-  There is no added cross-host synchronization.
-  Native and HTTP preference owners serialize reads and writes. An explicit Settings
-  write increments its revision at admission; automatic acknowledgement captures
-  that revision at entry admission and rechecks it inside the write gate.
+  serialized command and automatic persistence policy. Accepted writes settle before
+  refreshing the Settings read. Serakki and Mini share it within the same system
+  or Steam player preferences. The Electron renderer reaches the native store
+  through [`createHttpGameOnboardingPreferencesFx`](fx/createHttpGameOnboardingPreferencesFx.ts)
+  and the local backend. An explicit Settings write increments its revision at
+  admission. Automatic acknowledgement captures that revision at entry admission
+  and rechecks it inside the write gate.
 - **Behavior:** `EnteredGameBoard` invokes the installed Game's accepted entry owner
   only after real Board readiness. Its `game.acknowledgeEntry` request changes the
    canonical flag and settles on its canonical reply, without waiting for view delivery.
@@ -96,9 +100,9 @@ no empty letter. Practice never modifies selected-game Runtime, diagnostics or s
 
 ## Changing this island?
 
-Check both desktop entry and hosted welcome when changing continuation or lease
-lifetime. Preference changes affect the canonical snapshot and host bindings;
-practice definition changes affect real engine interactions, Item detail and
+Check desktop entry and installed Game acquisition when changing continuation or
+lease lifetime. Preference changes affect the canonical snapshot and native
+renderer binding. Practice definition changes affect engine interactions, Item detail and
 bundled media. Shared preview paint belongs to `ui` tokens and `PreviewStyle`.
 
 This domain does not alter engine rules, save formats, package compatibility,

@@ -52,7 +52,6 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/load")({
 		});
 		return (
 			<ActionErrorPage
-				error={error}
 				title={translate("This save could not be loaded")}
 				description={translate(
 					"Your current game is unchanged. You can return to it and try another save.",

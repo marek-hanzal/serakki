@@ -3,24 +3,29 @@ import { Effect } from "effect";
 import { act, type ComponentProps } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
+import { clickControl } from "./GameLoadRouteLifecycle.test/fixture";
 import {
 	clearSaveMock,
 	packageId,
 	setUpGameLoadRouteTest,
 	tearDownGameLoadRouteTest,
 	mountFailureFn,
-	readRetryFn,
 	readFatalFn,
 	recoveryCause,
 	observed,
 } from "./SaveRecoveryFailure.test/fixture";
-vi.mock("~/launcher/ui/ActionErrorPage", async (importOriginalFn) => {
-	const original = await importOriginalFn<typeof import("~/launcher/ui/ActionErrorPage")>();
+vi.mock("~/ui/ui/PrimaryButton", async (importOriginalFn) => {
+	const original = await importOriginalFn<typeof import("~/ui/ui/PrimaryButton")>();
 	return {
 		...original,
-		ActionErrorPage: (props: ComponentProps<typeof original.ActionErrorPage>) => {
-			if (props.title === "Save recovery failed") observed.retryFn = props.resetFn;
-			return <original.ActionErrorPage {...props} />;
+		PrimaryButton: (
+			props: Omit<ComponentProps<typeof original.PrimaryButton>, "onClick"> & {
+				readonly "data-action"?: string;
+				readonly onClick?: () => void;
+			},
+		) => {
+			if (props["data-action"] === "retry cleanup") observed.retryFn = props.onClick;
+			return <original.PrimaryButton {...props} />;
 		},
 	};
 });
@@ -94,10 +99,8 @@ it("retires the old package's Retry and targets only the current recovery match"
 	const matchId = current.id;
 	await act(async () => f.retryFn());
 	expect(invalidation).not.toHaveBeenCalled();
-	await act(async () => {
-		readRetryFn()();
-		await vi.advanceTimersByTimeAsync(0);
-		await vi.advanceTimersByTimeAsync(2500);
+	await clickControl(f.container, {
+		action: "retry cleanup",
 	});
 	expect(invalidation).toHaveBeenCalledOnce();
 	const filter = invalidation.mock.calls[0]?.[0]?.filter;
@@ -113,18 +116,14 @@ it("retires the old package's Retry and targets only the current recovery match"
 it("retires Retry after another failure for the same package", async () => {
 	const f = await mountFailureFn();
 	const invalidation = vi.spyOn(f.router, "invalidate");
-	await act(async () => {
-		f.retryFn();
-		await vi.advanceTimersByTimeAsync(0);
-		await vi.advanceTimersByTimeAsync(2500);
+	await clickControl(f.container, {
+		action: "retry cleanup",
 	});
 	await vi.waitFor(() => expect(clearSaveMock).toHaveBeenCalledTimes(2));
 	await act(async () => f.retryFn());
 	expect(invalidation).toHaveBeenCalledOnce();
-	await act(async () => {
-		readRetryFn()();
-		await vi.advanceTimersByTimeAsync(0);
-		await vi.advanceTimersByTimeAsync(2500);
+	await clickControl(f.container, {
+		action: "retry cleanup",
 	});
 	await vi.waitFor(() => expect(clearSaveMock).toHaveBeenCalledTimes(3));
 	expect(invalidation).toHaveBeenCalledTimes(2);

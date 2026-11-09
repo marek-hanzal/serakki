@@ -17,12 +17,10 @@ import { releaseCurrentStudioBoardGameFx } from "~/studio-board/fx/releaseCurren
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 
 const EntryError = (props: useGameEntryErrorController.Props) => {
-	const { error } = props;
 	const { translate } = useGameTranslation();
 	const controller = useGameEntryErrorController(props);
 	return (
 		<ActionErrorPage
-			error={error}
 			title={translate("Game failed to load")}
 			description={translate("The selected Serapack could not be opened.")}
 		>

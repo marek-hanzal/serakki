@@ -34,13 +34,18 @@ vi.mock("~/application-shell/ui/RootFatalErrorView", async (importOriginalFn) =>
 		},
 	};
 });
-vi.mock("~/launcher/ui/ActionErrorPage", async (importOriginalFn) => {
-	const original = await importOriginalFn<typeof import("~/launcher/ui/ActionErrorPage")>();
+vi.mock("~/ui/ui/PrimaryButton", async (importOriginalFn) => {
+	const original = await importOriginalFn<typeof import("~/ui/ui/PrimaryButton")>();
 	return {
 		...original,
-		ActionErrorPage: (props: ComponentProps<typeof original.ActionErrorPage>) => {
-			if (props.title === "Save recovery failed") retryFn = props.resetFn;
-			return <original.ActionErrorPage {...props} />;
+		PrimaryButton: (
+			props: Omit<ComponentProps<typeof original.PrimaryButton>, "onClick"> & {
+				readonly "data-action"?: string;
+				readonly onClick?: () => void;
+			},
+		) => {
+			if (props["data-action"] === "retry cleanup") retryFn = props.onClick;
+			return <original.PrimaryButton {...props} />;
 		},
 	};
 });

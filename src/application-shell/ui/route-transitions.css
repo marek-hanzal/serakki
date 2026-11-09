@@ -139,17 +139,14 @@
 	opacity: 0;
 }
 
-/* Entry crosses between a launcher/Hub, real embedded Boards and loading. Capture
-   their existing full composition once; nested page/scene identities belong only
-   to navigation inside those surfaces. The body-portalled cursor stays independent. */
-:root:active-view-transition-type(serakki-entry)
-	:is([data-ui="DesktopLayout"], [data-ui="MyLayout"]) {
+/* Desktop entry captures the launcher, practice Boards and installed Game load as
+   one composition. Nested names serve navigation within those surfaces. The
+   body-portalled cursor stays independent. */
+:root:active-view-transition-type(serakki-entry) [data-ui="DesktopLayout"] {
 	view-transition-name: serakki-entry-scene;
 }
 
-:root:active-view-transition-type(serakki-entry)
-	:is([data-ui="DesktopLayout"], [data-ui="MyLayout"])
-	* {
+:root:active-view-transition-type(serakki-entry) [data-ui="DesktopLayout"] * {
 	view-transition-name: none !important;
 }
 

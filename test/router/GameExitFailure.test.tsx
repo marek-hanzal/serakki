@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import {
 	clearSaveMock,
+	clickControl,
 	createGame,
 	createGameFxMock,
 	createHarness,
@@ -16,13 +17,18 @@ import {
 } from "./GameLoadRouteLifecycle.test/fixture";
 
 let latestRetryFn: (() => void) | undefined;
-vi.mock("~/launcher/ui/ActionErrorPage", async (importOriginalFn) => {
-	const original = await importOriginalFn<typeof import("~/launcher/ui/ActionErrorPage")>();
+vi.mock("~/ui/ui/PrimaryButton", async (importOriginalFn) => {
+	const original = await importOriginalFn<typeof import("~/ui/ui/PrimaryButton")>();
 	return {
 		...original,
-		ActionErrorPage: (props: ComponentProps<typeof original.ActionErrorPage>) => {
-			if (props.title === "Game exit failed") latestRetryFn = props.resetFn;
-			return <original.ActionErrorPage {...props} />;
+		PrimaryButton: (
+			props: Omit<ComponentProps<typeof original.PrimaryButton>, "onClick"> & {
+				readonly "data-action"?: string;
+				readonly onClick?: () => void;
+			},
+		) => {
+			if (props["data-action"] === "retry exit") latestRetryFn = props.onClick;
+			return <original.PrimaryButton {...props} />;
 		},
 	};
 });
@@ -86,10 +92,8 @@ it("retires the replaced package's Retry exit and invalidates only the current d
 	const matchId = current.id;
 	await act(async () => f.retryFn());
 	expect(invalidation).not.toHaveBeenCalled();
-	await act(async () => {
-		readRetryFn()();
-		await vi.advanceTimersByTimeAsync(0);
-		await vi.advanceTimersByTimeAsync(2500);
+	await clickControl(f.container, {
+		action: "retry exit",
 	});
 	expect(invalidation).toHaveBeenCalledOnce();
 	const filter = invalidation.mock.calls[0]?.[0]?.filter;
@@ -125,9 +129,11 @@ it("settles accepted discard without clearing saves or redirecting a successor a
 			),
 		);
 	const executing = vi.spyOn(f.rendererRuntime, "runPromiseExit");
+	const retry = f.container.querySelector<HTMLButtonElement>('button[data-action="retry exit"]');
+	if (retry === null) throw new Error("Missing Retry exit control.");
 	try {
 		act(() => {
-			f.retryFn();
+			retry.click();
 		});
 		await vi.waitFor(() => expect(committedFn).toHaveBeenCalledOnce());
 		expect(discarded).toHaveBeenCalledExactlyOnceWith(exitPackageId);
