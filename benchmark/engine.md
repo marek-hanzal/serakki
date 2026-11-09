@@ -537,3 +537,19 @@ Obsidian ran two baseline and two candidate processes in before → candidate �
 Both candidate process means were below both baseline means. Of 309 ordinals that exceeded 100 ms in at least one process, both candidate samples beat both baseline samples on 81 and trailed both on 37.
 
 A separate 100-step replay matched persisted State, transition sequence and all 57,699 ordered events. The candidate lookup matched a full rebuild by exact Job reference after 1,208 completion attempts, including 1,208 renewals. Raw receipts and per-step results are under `.out/job-renewal-current/`.
+
+## Rust Replace common-pass adoption
+
+The adopted Rust path finds the Item to remove and checks the replacement footprint in the same Space pass. Replace with Inventory keeps its existing cleanup path. The rollback regression covers a blocked footprint on either side of the old Item and preserves the paid Job, State, and facts.
+
+On Apple M3 Max with Node 26.13.0, four isolated dense-192 copies ran the original and candidate in balanced ABBA/BAAB blocks. One Worker executed at a time. Each copy warmed up for 350 steps and timed the same 700 steps. The table pools two copies per variant. This is Worker-thread CPU time on a shared desktop host, with one observed development Node process at 71.1% CPU during the run.
+
+| Worker CPU mean (ms) | P95 (ms) | P99 (ms) | Steps over 100 ms |
+| ---: | ---: | ---: | ---: |
+| 76.607 → 72.200 | 145.582 → 132.492 | 206.206 → 178.152 | 290 → 224 / 1,400 |
+
+Mean CPU fell by 5.75%, including 5.59% when the original ran first and 5.90% when the candidate ran first. Of 700 logical steps, 461 were faster by the mean of their two readings. Of the 86 previously tracked expensive steps, 12 newly finished below 100 ms in both candidate copies.
+
+All four copies matched on all 1,050 outputs including warmup. The exact measured candidate also matched TypeScript State, transition sequence and ordered facts on 1,050 dense-64 and 1,050 dense-192 steps using the TypeScript inputs from `39bbcf7c0`. Those inputs are unchanged at `ce67904ca`, where the same WASM also passed the 577-operation differential suite. Native Rust validation passed 54 tests and strict Clippy.
+
+The CPU summary and raw rows are in `.out/engine-rust/replace-fused-trial/reversal/cpu-full-2026-11-09T11-07-09Z/`. The summary SHA-256 is `bc668bd522856fac0e47bd276f65ed9ab0a8af7022454ec6d7d1e5ccfac30881`. The adoption receipts are in `.out/engine-rust/replace-fused-trial/adoption-2026-11-09T11-17-07Z/`.

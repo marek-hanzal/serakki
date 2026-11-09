@@ -7,7 +7,7 @@ use crate::engine_error::{EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, GameEvent, JobEvent};
 use crate::game_runtime::RuntimeDraft;
-use crate::item_location::Position;
+use crate::item_location::{BoardLocation, Position};
 use crate::outcome_result::OutcomeStatus;
 use crate::prepared_outcome::Placement;
 use crate::runtime_item::RuntimeItem;
@@ -20,6 +20,33 @@ struct Geometry {
     mask: Vec<Position>,
 }
 
+fn replacement_site(
+    items: &[RuntimeItem],
+    owner_id: &str,
+    location: &BoardLocation,
+) -> Option<(usize, Option<bool>)> {
+    let occupies_cell = |item: &RuntimeItem| {
+        item.location.position == location.position && item.location.space == location.space
+    };
+    let mut items = items.iter().enumerate();
+    let mut occupied_before = false;
+    let (index, owner) = items.find(|(_, item)| {
+        if item.id == owner_id {
+            return true;
+        }
+        occupied_before = occupied_before || occupies_cell(item);
+        false
+    })?;
+    // Only this occurrence is retired by leaf cleanup. Inventory destruction can
+    // also remove a claimant, so those replacements read occupancy after cleanup.
+    let occupied = owner
+        .inventories
+        .as_ref()
+        .is_none_or(|rooms| rooms.is_empty())
+        .then(|| occupied_before || items.any(|(_, item)| occupies_cell(item)));
+    Some((index, occupied))
+}
+
 /// Force removal owns root cancellation and exact identity cleanup. Interior Jobs are
 /// discarded silently by Space lifetime; a replacement must claim only the released cell.
 pub fn remove(
@@ -28,12 +55,16 @@ pub fn remove(
     replacement: Option<RuntimeItem>,
     config: &GameConfig,
 ) -> Result<OutcomeStatus, EngineError> {
-    let Some(index) = draft
-        .state
-        .items
-        .iter()
-        .position(|item| item.id == owner_id)
-    else {
+    let target = match &replacement {
+        Some(item) => replacement_site(&draft.state.items, owner_id, &item.location),
+        None => draft
+            .state
+            .items
+            .iter()
+            .position(|item| item.id == owner_id)
+            .map(|index| (index, None)),
+    };
+    let Some((index, occupied)) = target else {
         return Ok(OutcomeStatus::Accepted);
     };
     let owner = &draft.state.items[index];
@@ -70,9 +101,10 @@ pub fn remove(
     } else {
         candidate.invalidate_item_population();
     }
-    candidate.facts.extend(crate::space::remove_item(
+    candidate.facts.extend(crate::space::remove_item_with_slot(
         &mut candidate.state,
         &owner.id,
+        occupied.map(|_| index),
         config,
     )?);
     if let Some(replacement) = replacement {
@@ -105,11 +137,13 @@ pub fn remove(
             || position.x >= geometry.width
             || position.y >= geometry.height
             || geometry.mask.iter().any(|cell| cell == position)
-            || candidate
-                .state
-                .items
-                .iter()
-                .any(|item| item.location == owner.location)
+            || occupied.unwrap_or_else(|| {
+                candidate
+                    .state
+                    .items
+                    .iter()
+                    .any(|item| item.location == owner.location)
+            })
         {
             return Ok(OutcomeStatus::Blocked(OutcomeBlock::new(
                 OutcomeBlockReason::PlacementUnavailable {

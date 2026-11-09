@@ -14,6 +14,17 @@ pub fn remove_item(
     item_id: &str,
     config: &GameConfig,
 ) -> Result<Vec<EngineFact>, EngineError> {
+    remove_item_with_slot(state, item_id, None, config)
+}
+
+/// A supplied slot identifies the first matching Item in this exact Item order.
+/// Cancelling root Jobs keeps that order, so a known leaf needs no subtree walk.
+pub(crate) fn remove_item_with_slot(
+    state: &mut CheckpointState,
+    item_id: &str,
+    first_slot: Option<usize>,
+    config: &GameConfig,
+) -> Result<Vec<EngineFact>, EngineError> {
     if state.jobs.iter().any(|job| job.owner_item_id == item_id) {
         return Err(EngineError::blocked(
             OutcomeBlockReason::JobOwnerBusy {
@@ -28,10 +39,14 @@ pub fn remove_item(
             "Material owns active work.",
         ));
     }
-    let index = state
-        .items
-        .iter()
-        .position(|item| item.id == item_id)
+    let known_slot = first_slot.filter(|&index| {
+        state
+            .items
+            .get(index)
+            .is_some_and(|item| item.id == item_id)
+    });
+    let index = known_slot
+        .or_else(|| state.items.iter().position(|item| item.id == item_id))
         .ok_or_else(|| {
             EngineError::domain(
                 DomainError::ItemNotFound {
@@ -42,6 +57,14 @@ pub fn remove_item(
             )
         })?;
     let root = Rc::make_mut(&mut state.items).remove(index);
+    if known_slot.is_some()
+        && root
+            .inventories
+            .as_ref()
+            .is_none_or(|rooms| rooms.is_empty())
+    {
+        return Ok(vec![item_removed(&root, config)?]);
+    }
     let mut spaces: HashSet<String> = root
         .inventories
         .as_ref()
@@ -113,9 +136,13 @@ pub fn remove_item(
         Rc::make_mut(atmospheres).retain(|space, _| !spaces.contains(space));
     }
     for item in std::iter::once(&root).chain(removed.iter()) {
-        facts.push(EngineFact::Event(GameEvent::ItemRemoved {
-            snapshot: item.terminal_snapshot(config)?,
-        }));
+        facts.push(item_removed(item, config)?);
     }
     Ok(facts)
+}
+
+fn item_removed(item: &RuntimeItem, config: &GameConfig) -> Result<EngineFact, EngineError> {
+    Ok(EngineFact::Event(GameEvent::ItemRemoved {
+        snapshot: item.terminal_snapshot(config)?,
+    }))
 }

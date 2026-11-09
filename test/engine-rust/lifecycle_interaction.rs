@@ -189,6 +189,38 @@ fn explicit_transfer_copies_live_bounds_to_the_exact_newborn_without_rebinding_s
     assert_eq!(runtime.checkpoint(), &after);
 }
 
+// A draft can still contain a claimant that would survive retirement of the first exact ID.
+// Blocking at that cell keeps the original owner, its paid Job and the enclosing draft intact.
+#[test]
+fn leaf_replacement_blocks_for_claimants_on_either_side_of_the_retired_slot() {
+    let (config, initial) = fixture(source());
+    let mut identity = RuntimeIdentity::new("leaf-replacement");
+    for claimant_before_owner in [true, false] {
+        let mut draft = RuntimeDraft::new(initial.state.clone());
+        let mut claimant = owner(&draft.state, "target").clone();
+        claimant.id = "other-claimant".to_owned();
+        let items = Rc::make_mut(&mut draft.state.items);
+        if claimant_before_owner {
+            items.insert(0, claimant);
+        } else {
+            items.push(claimant);
+        }
+        let before = draft.state.clone();
+        let (status, receipt) =
+            replace_self(&mut draft, "target", "target", &config, &mut identity).unwrap();
+        assert!(matches!(
+            status,
+            OutcomeStatus::Blocked(OutcomeBlock {
+                reason: OutcomeBlockReason::PlacementUnavailable { .. },
+                ..
+            })
+        ));
+        assert!(receipt.is_none());
+        assert_eq!(draft.state, before);
+        assert!(draft.facts.is_empty());
+    }
+}
+
 // TS ReplaceOutcome proves its own identity retirement. Rust must initialize a fresh same-cell
 // successor on a full Board, abort root work, silently discard interiors and preserve its peer.
 #[test]
