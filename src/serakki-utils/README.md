@@ -6,7 +6,10 @@ existing domain operations; application code never imports these utilities.
 [architecture](../../wiki/_internal/engineering/architecture.md#validation-and-delivery)
 owns the unshipped boundary.
 
-- `command/RepositoryCommand.ts`: route generation, version stamping and engine benchmark admission.
+- `command/RepositoryCommand.ts`: route generation, version stamping, engine benchmarks and advisory dead code analysis.
+- `fx/readRepositoryUsageProgramFx.ts`: TypeScript source admission and production entrypoint reachability.
+- `fx/analyzeRepositoryUsageFx.ts`: symbol and property usage from production and test code.
+- `fx/writeRepositoryUsageReportFx.ts`: agent-readable Markdown publication under `.out/dead-code/`.
 - `fx/runEngineBenchmarkFx.ts`: minified runner build, fixed sequential cases, child cleanup, source binding and atomic report publication.
 - `engineBenchmark.node.ts`: one fresh Node process owns one canonical Runtime, warmup, timed commits, per-rotation activity and teardown.
 - `constant/EngineBenchmarkScenarios.ts`: named shapes, density, active fraction, paired viewpoints and an eight-hub collision fixture.

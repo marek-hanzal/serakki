@@ -1,8 +1,23 @@
+import { Option } from "effect";
 import { Command, Flag } from "effect/cli";
 
 import { generateRepositoryRoutesFx } from "~/serakki-utils/fx/generateRepositoryRoutesFx";
 import { stampRepositoryProjectsFx } from "~/serakki-utils/fx/stampRepositoryProjectsFx";
 import { runEngineBenchmarkFx } from "~/serakki-utils/fx/runEngineBenchmarkFx";
+import { writeRepositoryUsageReportFx } from "~/serakki-utils/fx/writeRepositoryUsageReportFx";
+
+const DeadCodeCommand = Command.make(
+	"dead-code",
+	{
+		repository: Flag.Directory("repository"),
+		scope: Flag.optional(Flag.String("scope")),
+	},
+	({ repository, scope }) =>
+		writeRepositoryUsageReportFx({
+			repository,
+			scope: Option.getOrUndefined(scope),
+		}),
+).pipe(Command.withDescription("Write the advisory TypeScript dead code report."));
 
 const BenchmarkCommand = Command.make(
 	"engine-benchmark",
@@ -45,6 +60,7 @@ export const RepositoryCommand = Command.make("repository").pipe(
 		RoutesCommand,
 		StampProjectsCommand,
 		BenchmarkCommand,
+		DeadCodeCommand,
 	]),
-	Command.withDescription("Repository route generation and version maintenance."),
+	Command.withDescription("Repository analysis and maintenance."),
 );

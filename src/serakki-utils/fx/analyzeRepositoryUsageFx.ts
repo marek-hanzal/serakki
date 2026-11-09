@@ -1,0 +1,739 @@
+import { resolve } from "node:path";
+import { Effect } from "effect";
+import ts from "typescript";
+import { readRepositoryUsageProgramFx } from "~/serakki-utils/fx/readRepositoryUsageProgramFx";
+
+export namespace analyzeRepositoryUsageFx {
+	export interface Candidate {
+		readonly category:
+			| "unreachable-module"
+			| "test-only"
+			| "write-only"
+			| "type-only"
+			| "no-static-use"
+			| "dynamic-review";
+		readonly kind: "module" | "export" | "local" | "type" | "property";
+		readonly symbol: string;
+		readonly path: string;
+		readonly line: number;
+		readonly productionReads: number;
+		readonly productionCalls: number;
+		readonly productionTypeReferences: number;
+		readonly productionWrites: number;
+		readonly testReferences: number;
+		readonly evidence: readonly string[];
+	}
+	export interface Result {
+		readonly scope: string;
+		readonly sourceFingerprint: string;
+		readonly productionFileCount: number;
+		readonly testFileCount: number;
+		readonly roots: readonly string[];
+		readonly dynamicImports: readonly string[];
+		readonly candidates: readonly Candidate[];
+	}
+}
+
+type Kind = Exclude<analyzeRepositoryUsageFx.Candidate["kind"], "module">;
+type Usage = "read" | "call" | "type" | "write" | "read-write" | "dynamic";
+
+interface SymbolUsage {
+	readonly kind: Kind;
+	readonly symbol: string;
+	readonly path: string;
+	readonly line: number;
+	productionReads: number;
+	productionCalls: number;
+	productionTypeReferences: number;
+	productionWrites: number;
+	testReferences: number;
+	dynamic: boolean;
+	readonly evidence: Map<string, Set<string>>;
+}
+
+const declarationFn = (
+	node: ts.Node,
+):
+	| {
+			kind: Kind;
+			name: ts.Node;
+	  }
+	| undefined => {
+	if (
+		ts.isPropertySignature(node) ||
+		ts.isMethodSignature(node) ||
+		ts.isPropertyDeclaration(node) ||
+		(ts.isMethodDeclaration(node) && ts.isClassLike(node.parent)) ||
+		(ts.isAccessor(node) && ts.isClassLike(node.parent))
+	)
+		return {
+			kind: "property",
+			name: node.name,
+		};
+	if (ts.isTypeAliasDeclaration(node) || ts.isInterfaceDeclaration(node))
+		return {
+			kind: "type",
+			name: node.name,
+		};
+	if (ts.isVariableDeclaration(node)) {
+		const statement = node.parent.parent;
+		if (ts.isVariableStatement(statement) && ts.isSourceFile(statement.parent))
+			return {
+				kind: ts
+					.getModifiers(statement)
+					?.some(({ kind }) => kind === ts.SyntaxKind.ExportKeyword)
+					? "export"
+					: "local",
+				name: node.name,
+			};
+		if (
+			ts.isIdentifier(node.name) &&
+			(/(?:Fn|Fx)$/u.test(node.name.text) || ts.isFunctionLike(node.initializer))
+		)
+			return {
+				kind: "local",
+				name: node.name,
+			};
+	}
+	if (
+		(ts.isFunctionDeclaration(node) ||
+			ts.isClassDeclaration(node) ||
+			ts.isEnumDeclaration(node)) &&
+		node.name !== undefined
+	)
+		return {
+			kind: ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Export ? "export" : "local",
+			name: node.name,
+		};
+	return undefined;
+};
+
+const literalNameFn = (node: ts.Node): string | undefined => {
+	if (ts.isIdentifier(node) || ts.isPrivateIdentifier(node) || ts.isStringLiteralLike(node))
+		return node.text;
+	if (ts.isNumericLiteral(node)) return node.text;
+	if (ts.isComputedPropertyName(node) && ts.isStringLiteralLike(node.expression))
+		return node.expression.text;
+	return undefined;
+};
+
+const accessUsageFn = (node: ts.Node): Usage => {
+	let expression = node;
+	while (
+		ts.isParenthesizedExpression(expression.parent) ||
+		ts.isNonNullExpression(expression.parent) ||
+		ts.isAsExpression(expression.parent)
+	)
+		expression = expression.parent;
+	const parent = expression.parent;
+	if (ts.isPartOfTypeNode(expression) || ts.isTypeQueryNode(parent)) return "type";
+	if (
+		(ts.isCallOrNewExpression(parent) && parent.expression === expression) ||
+		(ts.isTaggedTemplateExpression(parent) && parent.tag === expression) ||
+		(ts.isJsxOpeningLikeElement(parent) && parent.tagName === expression)
+	)
+		return "call";
+	if (ts.isDeleteExpression(parent)) return "write";
+	if (
+		ts.isBinaryExpression(parent) &&
+		parent.left === expression &&
+		parent.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+		parent.operatorToken.kind <= ts.SyntaxKind.LastAssignment
+	)
+		return parent.operatorToken.kind === ts.SyntaxKind.EqualsToken ? "write" : "read-write";
+	if (
+		(ts.isPostfixUnaryExpression(parent) || ts.isPrefixUnaryExpression(parent)) &&
+		(parent.operator === ts.SyntaxKind.PlusPlusToken ||
+			parent.operator === ts.SyntaxKind.MinusMinusToken)
+	)
+		return "read-write";
+	return "read";
+};
+
+const locationFn = (file: ts.SourceFile, node: ts.Node) =>
+	file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
+
+const addEvidenceFn = (usage: SymbolUsage, kind: string, location: string) => {
+	let locations = usage.evidence.get(kind);
+	if (locations === undefined) {
+		locations = new Set();
+		usage.evidence.set(kind, locations);
+	}
+	if (locations.size < 2) locations.add(location);
+};
+
+const categoryFn = (
+	usage: SymbolUsage,
+): analyzeRepositoryUsageFx.Candidate["category"] | undefined => {
+	if (
+		usage.productionReads > 0 ||
+		((usage.kind === "type" || usage.kind === "property") && usage.productionTypeReferences > 0)
+	)
+		return undefined;
+	if (usage.dynamic) return "dynamic-review";
+	if (usage.productionTypeReferences > 0) return "type-only";
+	if (usage.testReferences > 0) return "test-only";
+	if (usage.productionWrites > 0) return "write-only";
+	return "no-static-use";
+};
+
+type RecordUsageFn = (
+	symbols: readonly (ts.Symbol | undefined)[],
+	mode: Usage,
+	site: ts.Node,
+) => void;
+
+const resolveAliasFn = (checker: ts.TypeChecker, symbol: ts.Symbol | undefined) => {
+	if (symbol === undefined) return undefined;
+	return symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+};
+
+const fromPackageFn = (symbol: ts.Symbol | undefined, exportName: string, packageName: string) =>
+	symbol?.name === exportName &&
+	symbol.declarations?.some((declaration) =>
+		declaration
+			.getSourceFile()
+			.fileName.replaceAll("\\", "/")
+			.includes(`/node_modules/${packageName}/`),
+	);
+
+const readLazyRouteExportFn = (
+	node: ts.CallExpression,
+	checker: ts.TypeChecker,
+	recordFn: RecordUsageFn,
+) => {
+	const callee = resolveAliasFn(checker, checker.getSymbolAtLocation(node.expression));
+	if (!fromPackageFn(callee, "lazyRouteComponent", "@tanstack/react-router")) return;
+	let importer = node.arguments[0];
+	if (importer === undefined) return;
+	if (ts.isCallExpression(importer)) {
+		const wrapper = resolveAliasFn(checker, checker.getSymbolAtLocation(importer.expression));
+		if (!fromPackageFn(wrapper, "createClientOnlyFn", "@tanstack/start-fn-stubs")) return;
+		importer = importer.arguments[0];
+	}
+	if (
+		importer === undefined ||
+		(!ts.isArrowFunction(importer) && !ts.isFunctionExpression(importer))
+	)
+		return;
+	const body = importer.body;
+	if (!ts.isCallExpression(body) || body.expression.kind !== ts.SyntaxKind.ImportKeyword) return;
+	const specifier = body.arguments[0];
+	if (specifier === undefined || !ts.isStringLiteralLike(specifier)) return;
+	const exportName = node.arguments[1];
+	if (exportName !== undefined && !ts.isStringLiteralLike(exportName)) return;
+	const module = checker.getSymbolAtLocation(specifier);
+	if (module === undefined) return;
+	const name = exportName?.text ?? "default";
+	const exported = checker.getExportsOfModule(module).find((symbol) => symbol.name === name);
+	recordFn(
+		[
+			exported,
+		],
+		"read",
+		exportName ?? specifier,
+	);
+};
+
+const bindingNameKinds = new Set([
+	ts.SyntaxKind.ImportSpecifier,
+	ts.SyntaxKind.ImportClause,
+	ts.SyntaxKind.NamespaceImport,
+	ts.SyntaxKind.ImportEqualsDeclaration,
+	ts.SyntaxKind.ExportSpecifier,
+	ts.SyntaxKind.BindingElement,
+	ts.SyntaxKind.JsxClosingElement,
+]);
+
+const reflectReads = new Set([
+	"Object.hasOwn",
+	"Reflect.has",
+	"Reflect.get",
+]);
+const reflectEscapes = new Set([
+	"Object.keys",
+	"Object.values",
+	"Object.entries",
+	"JSON.stringify",
+]);
+
+const propertiesNamedFn = (checker: ts.TypeChecker, type: ts.Type, name: string) => {
+	if (type.isUnion()) return type.types.map((member) => checker.getPropertyOfType(member, name));
+	return [
+		checker.getPropertyOfType(type, name),
+	];
+};
+
+const readPatternPropertiesFn = (
+	checker: ts.TypeChecker,
+	type: ts.Type,
+	pattern: ts.Expression,
+	recordFn: RecordUsageFn,
+) => {
+	if (!ts.isObjectLiteralExpression(pattern)) {
+		recordFn(checker.getPropertiesOfType(type), "dynamic", pattern);
+		return;
+	}
+	for (const property of pattern.properties) {
+		const name = property.name === undefined ? undefined : literalNameFn(property.name);
+		if (name === undefined) {
+			recordFn(checker.getPropertiesOfType(type), "dynamic", property);
+			continue;
+		}
+		const symbols = propertiesNamedFn(checker, type, name);
+		recordFn(symbols, "read", property);
+		if (
+			!ts.isPropertyAssignment(property) ||
+			!ts.isObjectLiteralExpression(property.initializer)
+		)
+			continue;
+		for (const symbol of symbols) {
+			if (symbol === undefined) continue;
+			readPatternPropertiesFn(
+				checker,
+				checker.getTypeOfSymbolAtLocation(symbol, property),
+				property.initializer,
+				recordFn,
+			);
+		}
+	}
+};
+
+const readPatternCallFn = (
+	node: ts.CallExpression,
+	checker: ts.TypeChecker,
+	recordFn: RecordUsageFn,
+) => {
+	if (ts.isCallExpression(node.expression)) {
+		const inner = node.expression;
+		const symbol = resolveAliasFn(checker, checker.getSymbolAtLocation(inner.expression));
+		const pattern = inner.arguments[0];
+		const value = node.arguments[0];
+		if (
+			fromPackageFn(symbol, "isMatching", "ts-pattern") &&
+			pattern !== undefined &&
+			value !== undefined
+		)
+			readPatternPropertiesFn(checker, checker.getTypeAtLocation(value), pattern, recordFn);
+		return;
+	}
+	const symbol = resolveAliasFn(checker, checker.getSymbolAtLocation(node.expression));
+	const first = node.arguments[0];
+	if (first === undefined) return;
+	if (fromPackageFn(symbol, "match", "ts-pattern")) {
+		const type = checker.getTypeAtLocation(first);
+		recordFn(checker.getPropertiesOfType(type), "dynamic", first);
+		return;
+	}
+	const value = node.arguments[1];
+	if (fromPackageFn(symbol, "isMatching", "ts-pattern") && value !== undefined)
+		readPatternPropertiesFn(checker, checker.getTypeAtLocation(value), first, recordFn);
+};
+
+const recordMemberFn = (
+	checker: ts.TypeChecker,
+	recordFn: RecordUsageFn,
+	type: ts.Type,
+	key: ts.Node,
+	mode: Usage,
+) => {
+	if (ts.isStringLiteralLike(key) || ts.isNumericLiteral(key)) {
+		recordFn(propertiesNamedFn(checker, type, key.text), mode, key);
+		return;
+	}
+	recordFn(checker.getPropertiesOfType(type), "dynamic", key);
+};
+
+const readStructuredReferenceFn = (
+	node: ts.Node,
+	checker: ts.TypeChecker,
+	recordFn: RecordUsageFn,
+) => {
+	if (ts.isBindingElement(node) && ts.isObjectBindingPattern(node.parent)) {
+		const type = checker.getTypeAtLocation(node.parent);
+		const key = node.propertyName ?? node.name;
+		const name = literalNameFn(key);
+		if (name === undefined || node.dotDotDotToken !== undefined)
+			recordFn(checker.getPropertiesOfType(type), "dynamic", key);
+		else
+			recordFn(
+				[
+					checker.getPropertyOfType(type, name),
+				],
+				"read",
+				key,
+			);
+		return;
+	}
+	if (ts.isElementAccessExpression(node)) {
+		recordMemberFn(
+			checker,
+			recordFn,
+			checker.getTypeAtLocation(node.expression),
+			node.argumentExpression,
+			accessUsageFn(node),
+		);
+		return;
+	}
+	if (ts.isIndexedAccessTypeNode(node) && ts.isLiteralTypeNode(node.indexType)) {
+		recordMemberFn(
+			checker,
+			recordFn,
+			checker.getTypeFromTypeNode(node.objectType),
+			node.indexType.literal,
+			"type",
+		);
+		return;
+	}
+	if (ts.isSpreadAssignment(node) || ts.isJsxSpreadAttribute(node)) {
+		recordFn(
+			checker.getPropertiesOfType(checker.getTypeAtLocation(node.expression)),
+			"dynamic",
+			node,
+		);
+		return;
+	}
+	if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.InKeyword) {
+		recordMemberFn(checker, recordFn, checker.getTypeAtLocation(node.right), node.left, "read");
+		return;
+	}
+};
+
+const readCallReferenceFn = (
+	node: ts.CallExpression,
+	checker: ts.TypeChecker,
+	recordFn: RecordUsageFn,
+) => {
+	readLazyRouteExportFn(node, checker, recordFn);
+	readPatternCallFn(node, checker, recordFn);
+	if (!ts.isPropertyAccessExpression(node.expression)) return;
+	const receiver = node.expression.expression;
+	const object = node.arguments[0];
+	if (!ts.isIdentifier(receiver) || object === undefined) return;
+	const method = `${receiver.text}.${node.expression.name.text}`;
+	if (reflectReads.has(method)) {
+		const key = node.arguments[1];
+		if (key !== undefined)
+			recordMemberFn(checker, recordFn, checker.getTypeAtLocation(object), key, "read");
+	} else if (reflectEscapes.has(method)) {
+		recordFn(checker.getPropertiesOfType(checker.getTypeAtLocation(object)), "dynamic", node);
+	}
+};
+
+const readNamedReferenceFn = (
+	node: ts.Node,
+	checker: ts.TypeChecker,
+	declarationNames: ReadonlySet<ts.Node>,
+	recordFn: RecordUsageFn,
+) => {
+	if (!ts.isIdentifier(node) && !ts.isPrivateIdentifier(node) && !ts.isStringLiteralLike(node))
+		return;
+	const parent = node.parent;
+	if (
+		ts.isObjectLiteralElementLike(parent) &&
+		ts.isObjectLiteralExpression(parent.parent) &&
+		parent.name === node
+	) {
+		const object = parent.parent;
+		const assignment = object.parent;
+		if (
+			ts.isBinaryExpression(assignment) &&
+			assignment.left === object &&
+			assignment.operatorToken.kind === ts.SyntaxKind.EqualsToken
+		) {
+			const source = checker.getTypeAtLocation(assignment.right);
+			recordFn(
+				[
+					checker.getPropertyOfType(source, node.text),
+				],
+				"read",
+				node,
+			);
+		} else {
+			const type = checker.getContextualType(object);
+			const property =
+				type === undefined ? undefined : checker.getPropertyOfType(type, node.text);
+			recordFn(
+				[
+					property,
+				],
+				"write",
+				node,
+			);
+		}
+		if (ts.isShorthandPropertyAssignment(parent))
+			recordFn(
+				[
+					checker.getShorthandAssignmentValueSymbol(parent),
+				],
+				"read",
+				node,
+			);
+		return;
+	}
+	if (ts.isJsxAttribute(parent) && parent.name === node) {
+		const props = checker.getContextualType(parent.parent);
+		if (props !== undefined)
+			recordFn(
+				[
+					checker.getPropertyOfType(props, node.text),
+				],
+				"write",
+				node,
+			);
+		return;
+	}
+	if (ts.isStringLiteralLike(node)) {
+		if (
+			ts.isImportDeclaration(parent) ||
+			(ts.isCallExpression(parent) && parent.expression.kind === ts.SyntaxKind.ImportKeyword)
+		)
+			recordFn(
+				[
+					checker.getSymbolAtLocation(node),
+				],
+				"read",
+				node,
+			);
+		return;
+	}
+	if (declarationNames.has(node) || bindingNameKinds.has(parent.kind)) return;
+	const isPropertyName = ts.isPropertyAccessExpression(parent) && parent.name === node;
+	const isQualifiedName = ts.isQualifiedName(parent) && parent.right === node;
+	recordFn(
+		[
+			checker.getSymbolAtLocation(node),
+		],
+		accessUsageFn(isPropertyName || isQualifiedName ? parent : node),
+		node,
+	);
+};
+
+const addUsageFn = (target: SymbolUsage, mode: Usage, test: boolean, site: string) => {
+	if (test) {
+		target.testReferences++;
+	} else {
+		if (mode === "read" || mode === "call" || mode === "read-write") target.productionReads++;
+		if (mode === "call") target.productionCalls++;
+		if (mode === "type") target.productionTypeReferences++;
+		if (mode === "write" || mode === "read-write") target.productionWrites++;
+		if (mode === "dynamic") target.dynamic = true;
+	}
+	addEvidenceFn(target, `${test ? "test" : "production"} ${mode}`, site);
+};
+
+/** Scan all references before restricting the report to the requested owner paths. */
+export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(function* ({
+	repository,
+	scope,
+}: {
+	readonly repository: string;
+	readonly scope?: string;
+}) {
+	const graph = yield* readRepositoryUsageProgramFx(repository);
+	return yield* Effect.try((): analyzeRepositoryUsageFx.Result => {
+		const checker = graph.program.getTypeChecker();
+		const scopePath = graph.relativePathFn(resolve(graph.repository, scope ?? "."));
+		const inScopeFn = (path: string) =>
+			scopePath === "" ||
+			scopePath === "." ||
+			path === scopePath ||
+			path.startsWith(`${scopePath}/`);
+		if (
+			scope !== undefined &&
+			!graph.sourceFiles.some((file) => {
+				const path = graph.relativePathFn(file.fileName);
+				return !file.isDeclarationFile && !graph.testFiles.has(path) && inScopeFn(path);
+			})
+		)
+			throw new Error(
+				`No scanned source matches --scope ${scope}. Use a TypeScript or JavaScript application path.`,
+			);
+		const isCandidateFileFn = (path: string) => path !== "src/_route.ts" && inScopeFn(path);
+		const usages = new Map<ts.Symbol, SymbolUsage>();
+		const declarationNames = new Set<ts.Node>();
+		const declarationOwners = new Map<ts.Node, SymbolUsage>();
+		const moduleTestReferences = new Map<string, Set<string>>();
+		for (const file of graph.sourceFiles) {
+			const path = graph.relativePathFn(file.fileName);
+			if (
+				!isCandidateFileFn(path) ||
+				!graph.productionFiles.has(path) ||
+				file.isDeclarationFile
+			)
+				continue;
+			const collectFn = (node: ts.Node) => {
+				const declaration = declarationFn(node);
+				if (declaration !== undefined) {
+					const { kind, name } = declaration;
+					const symbolName = literalNameFn(name);
+					const symbol = checker.getSymbolAtLocation(name);
+					if (symbolName !== undefined && symbol !== undefined) {
+						let usage = usages.get(symbol);
+						if (usage === undefined) {
+							usage = {
+								kind,
+								symbol: symbolName,
+								path,
+								line: locationFn(file, name),
+								productionReads: 0,
+								productionCalls: 0,
+								productionTypeReferences: 0,
+								productionWrites: 0,
+								testReferences: 0,
+								dynamic: false,
+								evidence: new Map(),
+							};
+							usages.set(symbol, usage);
+						}
+						declarationNames.add(name);
+						declarationOwners.set(node, usage);
+					}
+				}
+				ts.forEachChild(node, collectFn);
+			};
+			collectFn(file);
+		}
+
+		const candidateNames = new Set(
+			[
+				...usages.keys(),
+			].map(({ name }) => name),
+		);
+		const canonical = new Map<ts.Symbol, readonly SymbolUsage[]>();
+		const resolveUsageFn = (symbol: ts.Symbol): readonly SymbolUsage[] => {
+			const cached = canonical.get(symbol);
+			if (cached !== undefined) return cached;
+			const resolved =
+				symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+			if (!candidateNames.has(resolved.name)) return [];
+			const targets = new Set<SymbolUsage>();
+			for (const source of [
+				resolved,
+				...checker.getRootSymbols(resolved),
+			]) {
+				const usage = usages.get(source);
+				if (usage !== undefined) targets.add(usage);
+			}
+			const result = [
+				...targets,
+			];
+			canonical.set(symbol, result);
+			return result;
+		};
+
+		const recordTestModuleFn = (
+			symbol: ts.Symbol,
+			path: string,
+			file: ts.SourceFile,
+			node: ts.Node,
+		) => {
+			const resolved = resolveAliasFn(checker, symbol);
+			for (const declaration of resolved?.declarations ?? []) {
+				const source = graph.relativePathFn(declaration.getSourceFile().fileName);
+				if (
+					source === path ||
+					!isCandidateFileFn(source) ||
+					graph.productionFiles.has(source)
+				)
+					continue;
+				const sites = moduleTestReferences.get(source) ?? new Set<string>();
+				sites.add(`${path}:${locationFn(file, node)}`);
+				moduleTestReferences.set(source, sites);
+			}
+		};
+
+		for (const file of graph.sourceFiles) {
+			const path = graph.relativePathFn(file.fileName);
+			const test = graph.testFiles.has(path);
+			if (!test && !graph.productionFiles.has(path)) continue;
+			const recordFn = (
+				symbols: readonly (ts.Symbol | undefined)[],
+				mode: Usage,
+				node: ts.Node,
+				owner?: SymbolUsage,
+			) => {
+				const targets = new Set<SymbolUsage>();
+				for (const symbol of symbols) {
+					if (symbol === undefined) continue;
+					for (const target of resolveUsageFn(symbol)) targets.add(target);
+					if (test) recordTestModuleFn(symbol, path, file, node);
+				}
+				if (targets.size === 0) return;
+				const site = `${path}:${locationFn(file, node)}`;
+				for (const target of targets)
+					if (target !== owner) addUsageFn(target, mode, test, site);
+			};
+
+			const scanFn = (node: ts.Node, enclosing?: SymbolUsage) => {
+				const owner = declarationOwners.get(node) ?? enclosing;
+				const recordHereFn: RecordUsageFn = (symbols, mode, site) =>
+					recordFn(symbols, mode, site, owner);
+				readStructuredReferenceFn(node, checker, recordHereFn);
+				if (ts.isCallExpression(node)) readCallReferenceFn(node, checker, recordHereFn);
+				readNamedReferenceFn(node, checker, declarationNames, recordHereFn);
+				ts.forEachChild(node, (child) => scanFn(child, owner));
+			};
+			ts.forEachChild(file, (child) => scanFn(child));
+		}
+
+		const candidates: analyzeRepositoryUsageFx.Candidate[] = [];
+		for (const usage of usages.values()) {
+			const category = categoryFn(usage);
+			if (category === undefined) continue;
+			const { dynamic: _dynamic, evidence, ...counts } = usage;
+			candidates.push({
+				...counts,
+				category,
+				evidence: [
+					...evidence,
+				].flatMap(([kind, locations]) =>
+					[
+						...locations,
+					].map((location) => `${kind} ${location}`),
+				),
+			});
+		}
+		for (const file of graph.sourceFiles) {
+			const path = graph.relativePathFn(file.fileName);
+			if (
+				!isCandidateFileFn(path) ||
+				graph.productionFiles.has(path) ||
+				graph.testFiles.has(path) ||
+				file.isDeclarationFile
+			)
+				continue;
+			const sites = moduleTestReferences.get(path);
+			candidates.push({
+				category: "unreachable-module",
+				kind: "module",
+				symbol: path.split("/").at(-1) ?? path,
+				path,
+				line: 1,
+				productionReads: 0,
+				productionCalls: 0,
+				productionTypeReferences: 0,
+				productionWrites: 0,
+				testReferences: sites?.size ?? 0,
+				evidence: [
+					...(sites ?? []),
+				]
+					.slice(0, 2)
+					.map((site) => `test reference ${site}`),
+			});
+		}
+		candidates.sort((left, right) => {
+			if (left.path === right.path) return left.line - right.line;
+			return left.path < right.path ? -1 : 1;
+		});
+		return {
+			scope: scopePath || ".",
+			sourceFingerprint: graph.sourceFingerprint,
+			productionFileCount: graph.productionFiles.size,
+			testFileCount: graph.testFiles.size,
+			roots: graph.roots,
+			dynamicImports: graph.dynamicImports,
+			candidates,
+		};
+	});
+});

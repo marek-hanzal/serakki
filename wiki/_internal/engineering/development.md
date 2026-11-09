@@ -250,6 +250,22 @@ does not change its mode. Steam launch options may likewise combine `--steam
 `argc dc` checks the dependency graph; `argc jscpd` checks duplicate
 code across `src/`, `electron/` and `shared/` with the same rules used by `argc check`.
 
+`argc dead-code` writes the review overview to `.out/dead-code/report.md`.
+Pass a repository-relative file or directory, for example
+`argc dead-code src/game-worker`, to write all matching candidates to
+`.out/dead-code/scoped.md`. `argc dead-code .` writes the full detail. All runs
+inspect references across the TypeScript application, including Electron, CLI, Worker and tooling
+entrypoints. Tests appear as separate evidence and do not make a production
+symbol live. Rust and its experiment tooling are outside this analysis.
+
+`argc check` generates the repository-wide overview before its existing checks. Findings
+are advisory. If analysis fails, the report records the failure, `argc check`
+continues with a warning, and the standalone command returns an error.
+Confirm dynamic and data-driven uses at the owning boundary before deleting a
+candidate. The scan covers top-level declarations, local callables and explicitly
+typed members. A reference inside a reachable module can still come from a
+function that never runs.
+
 ```bash
 argc build-cli
 argc preview-cli -- --help

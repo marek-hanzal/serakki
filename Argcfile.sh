@@ -1186,6 +1186,32 @@ dc() {
 	dependency_check
 }
 
+dead_code_report() {
+	local scope="${1:-}" report=.out/dead-code/report.md result
+	local -a arguments=(repository dead-code --repository .)
+	if [[ -n "$scope" ]]; then
+		arguments+=(--scope "$scope")
+		report=.out/dead-code/scoped.md
+	fi
+	if run_repo_utils "${arguments[@]}"; then
+		return 0
+	else
+		result=$?
+	fi
+	# A failed run must not leave yesterday's candidates looking current.
+	if ! mkdir -p .out/dead-code || ! printf '# Dead code review\n\nAnalysis failed (exit %d). No current candidates are available.\n' "$result" >"$report"; then
+		rm -f -- "$report" || true
+	fi
+	printf 'Dead code analysis failed (exit %d).\n' "$result" >&2
+	return "$result"
+}
+
+# @cmd Report unused and test-only TypeScript application code for review
+# @arg scope <PATH> Optional repository-relative file or directory
+dead-code() {
+	dead_code_report "${argc_scope:-}"
+}
+
 # @cmd Check duplicate code across source, Electron and shared build contracts
 jscpd() {
 	command jscpd --config jscpd.json
@@ -1221,6 +1247,9 @@ check() {
 	local mode
 	mode=$(application_mode) || return $?
 	if [[ "${argc_skip_game:-0}" != 1 ]]; then require_projects "$mode" || return $?; fi
+	if ! dead_code_report; then
+		echo 'Continuing repository checks without the dead code report.' >&2
+	fi
 	format_check
 	lint_check
 	build-web
