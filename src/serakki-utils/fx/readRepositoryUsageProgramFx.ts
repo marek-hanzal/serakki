@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { Effect } from "effect";
-import ts from "typescript";
+import { version } from "@typescript/native";
+import * as ts from "@typescript/native/ast";
+import { API, formatDiagnostics, type ModuleResolver } from "@typescript/native/sync";
 
 // Start/Vite, Electron, their builders and the repository's independent commands.
 const repositoryEntrypoints = [
@@ -101,7 +104,7 @@ const isCodeSpecifierFn = (name: string) =>
 interface ModuleReference {
 	readonly node: ts.Node;
 	readonly kind: string;
-	readonly specifier: ts.Expression | undefined;
+	readonly specifier: ts.Node | undefined;
 }
 
 const readModuleReferenceFn = (node: ts.Node): ModuleReference | undefined => {
@@ -160,7 +163,7 @@ const readModuleReferenceFn = (node: ts.Node): ModuleReference | undefined => {
 		// Most URL instances carry media paths. Bundled code URLs name the source extension.
 		if (
 			specifier &&
-			ts.isStringLiteralLike(specifier) &&
+			ts.isStringLiteralLikeNode(specifier) &&
 			sourceExtensions.some((extension) => specifier.text.endsWith(extension))
 		)
 			return {
@@ -177,14 +180,14 @@ const collectModuleReferencesFn = (file: ts.SourceFile) => {
 	const visitFn = (node: ts.Node) => {
 		const reference = readModuleReferenceFn(node);
 		if (reference !== undefined) references.push(reference);
-		ts.forEachChild(node, visitFn);
+		node.forEachChild(visitFn);
 	};
 	visitFn(file);
 	return references;
 };
 
 const readGlobPatternsFn = (
-	specifier: ts.Expression | undefined,
+	specifier: ts.Node | undefined,
 	repository: string,
 	fileName: string,
 ) => {
@@ -198,7 +201,7 @@ const readGlobPatternsFn = (
 	const excludes: string[] = [];
 	const unresolved: string[] = [];
 	for (const pattern of patterns) {
-		if (pattern === undefined || !ts.isStringLiteralLike(pattern)) {
+		if (pattern === undefined || !ts.isStringLiteralLikeNode(pattern)) {
 			unresolved.push("computed import.meta.glob");
 			continue;
 		}
@@ -220,65 +223,98 @@ const readGlobPatternsFn = (
 	};
 };
 
-const loadRepositorySourcesFx = (directory: string) =>
-	Effect.try({
-		try: () => {
-			const repository = resolve(directory);
+const discoverSourceFilesFx = (
+	repository: string,
+	includes: readonly string[],
+	excludes: readonly string[] = [],
+) =>
+	Effect.try(() =>
+		globSync(
+			[
+				...includes,
+			],
+			{
+				cwd: repository,
+				exclude: [
+					...sourceExclusions,
+					...excludes,
+				],
+				withFileTypes: true,
+			},
+		).flatMap((entry) =>
+			entry.isFile() && sourceExtensions.some((extension) => entry.name.endsWith(extension))
+				? [
+						resolve(entry.parentPath, entry.name),
+					]
+				: [],
+		),
+	);
+
+const loadRepositorySourcesFx = (repository: string, api: API) =>
+	Effect.gen(function* () {
+		const options = yield* Effect.try(() => {
+			const parsed = api.parseConfigFile(resolve(repository, "tsconfig.test.json"));
+			const [diagnostic] = parsed.errors;
+			if (diagnostic !== undefined)
+				throw new Error(
+					formatDiagnostics(
+						[
+							diagnostic,
+						],
+						api,
+					).trimEnd(),
+				);
+			return {
+				...parsed.options,
+				allowJs: true,
+				checkJs: false,
+			};
+		});
+		const discovered = yield* discoverSourceFilesFx(
+			repository,
+			sourceDirectories.map((path) => `${path}/**/*`),
+		);
+		return yield* Effect.try(() => {
 			const relativePathFn = (fileName: string) =>
 				relative(repository, fileName).replaceAll("\\", "/");
-			const configFile = resolve(repository, "tsconfig.test.json");
-			const config = ts.readConfigFile(configFile, ts.sys.readFile);
-			if (config.error !== undefined)
-				throw new Error(ts.flattenDiagnosticMessageText(config.error.messageText, "\n"));
-			const parsed = ts.parseJsonConfigFileContent(
-				config.config,
-				ts.sys,
-				repository,
-				{
-					allowJs: true,
-					checkJs: false,
-				},
-				configFile,
-			);
-			const diagnostic = parsed.errors[0];
-			if (diagnostic !== undefined)
-				throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
-
-			const discoverFilesFn = (root: string, includes: readonly string[]) =>
-				ts.sys.readDirectory(root, sourceExtensions, sourceExclusions, includes);
-			const candidates = [
-				...discoverFilesFn(
-					repository,
-					sourceDirectories.map((path) => `${path}/**/*`),
-				),
-				...repositoryEntrypoints.map((path) => resolve(repository, path)),
-				resolve(repository, "vitest.config.ts"),
-			].filter(ts.sys.fileExists);
-			const host = ts.createCompilerHost(parsed.options);
-			host.getCurrentDirectory = () => repository;
-			const program = ts.createProgram(
-				[
-					...new Set(candidates),
+			const rootsOnDisk = [
+				...repositoryEntrypoints,
+				"vitest.config.ts",
+			]
+				.map((path) => resolve(repository, path))
+				.filter(existsSync);
+			// The API owns the snapshot and its program through the caller's report Scope.
+			const snapshot = api.createSnapshot({
+				createPrograms: [
+					{
+						rootFiles: [
+							...new Set([
+								...discovered,
+								...rootsOnDisk,
+							]),
+						],
+						compilerOptions: options,
+					},
 				],
-				parsed.options,
-				host,
-			);
-			const sourceFiles = program.getSourceFiles().filter((file) => {
-				const path = relativePathFn(file.fileName);
-				return (
-					!program.isSourceFileFromExternalLibrary(file) &&
-					!path.startsWith("src/_archive/") &&
-					!path.startsWith("engine-rust/") &&
-					!path.startsWith("../") &&
-					!/(?:^|\/)(?:node_modules|[.]out|[.]output|target)(?:\/|$)/u.test(path)
-				);
 			});
-			const files = new Map(
-				sourceFiles.map((file) => [
-					relativePathFn(file.fileName),
-					file,
-				]),
-			);
+			const [program] = snapshot.operation.createdPrograms;
+			const files = new Map<string, ts.SourceFile>();
+			for (const fileName of program.getSourceFileNames()) {
+				const path = relativePathFn(fileName);
+				if (
+					path.startsWith("src/_archive/") ||
+					path.startsWith("engine-rust/") ||
+					path.startsWith("../") ||
+					/(?:^|\/)(?:node_modules|[.]out|[.]output|target)(?:\/|$)/u.test(path)
+				)
+					continue;
+				const file = program.getSourceFile(fileName);
+				if (file !== undefined && !program.isSourceFileFromExternalLibrary(file))
+					files.set(path, file);
+			}
+			const sourceFiles = [
+				...files.values(),
+			];
 			const testFiles = new Set(
 				[
 					...files.keys(),
@@ -293,33 +329,30 @@ const loadRepositorySourcesFx = (directory: string) =>
 				.filter((path) => files.has(path) && !testFiles.has(path))
 				.sort();
 			const fingerprint = createHash("sha256");
-			const electronBuilderConfig = ts.sys.readFile(
-				resolve(repository, "electron-builder.yml"),
-			);
 			fingerprint.update(
 				JSON.stringify([
 					"typescript",
-					ts.version,
+					version,
 				]),
 			);
+			let electronBuilderConfig: string | undefined;
 			for (const path of [
 				"tsconfig.json",
 				"tsconfig.test.json",
 				"package.json",
 				"package-lock.json",
-			])
+				"electron-builder.yml",
+			]) {
+				const fileName = resolve(repository, path);
+				const content = existsSync(fileName) ? readFileSync(fileName, "utf8") : undefined;
 				fingerprint.update(
 					JSON.stringify([
 						path,
-						ts.sys.readFile(resolve(repository, path)) ?? null,
+						content ?? null,
 					]),
 				);
-			fingerprint.update(
-				JSON.stringify([
-					"electron-builder.yml",
-					electronBuilderConfig ?? null,
-				]),
-			);
+				if (path === "electron-builder.yml") electronBuilderConfig = content;
+			}
 			for (const path of [
 				...files.keys(),
 			].sort())
@@ -330,125 +363,122 @@ const loadRepositorySourcesFx = (directory: string) =>
 					]),
 				);
 			return {
-				repository,
 				program,
+				options,
 				sourceFiles,
 				files,
 				testFiles,
 				roots,
-				host,
 				relativePathFn,
 				sourceFingerprint: fingerprint.digest("hex"),
 				frameworkCalls: readElectronBuilderHookExportsFn(electronBuilderConfig ?? ""),
 			};
-		},
-		catch: (cause) =>
-			new Error("Could not load the repository source program.", {
-				cause,
-			}),
-	});
+		});
+	}).pipe(
+		Effect.mapError(
+			(cause) =>
+				new Error("Could not load the repository source program.", {
+					cause: cause.cause,
+				}),
+		),
+	);
 
 const resolveModuleEdgesFx = (
 	file: ts.SourceFile,
 	path: string,
-	{
-		repository,
-		options,
-		host,
-		cache,
-	}: {
-		readonly repository: string;
-		readonly options: ts.CompilerOptions;
-		readonly host: ts.ModuleResolutionHost;
-		readonly cache: ts.ModuleResolutionCache;
-	},
+	repository: string,
+	resolver: ModuleResolver,
 ) =>
-	Effect.try({
-		try: () => {
-			const targets = new Set<string>();
-			const unresolved = new Set<string>();
-			const reportFn = (node: ts.Node, description: string) => {
-				const { line } = file.getLineAndCharacterOfPosition(node.getStart(file));
-				unresolved.add(`${path}:${line + 1} — ${description}`);
-			};
-			for (const { node, specifier, kind } of collectModuleReferencesFn(file)) {
-				if (kind === "import.meta.glob") {
-					const patterns = readGlobPatternsFn(specifier, repository, file.fileName);
-					for (const issue of patterns.unresolved) reportFn(node, issue);
-					if (patterns.includes.length === 0) continue;
-					for (const found of ts.sys.readDirectory(
-						repository,
-						sourceExtensions,
-						[
-							...sourceExclusions,
-							...patterns.excludes,
-						],
-						patterns.includes,
-					))
-						targets.add(found);
-					continue;
-				}
-				if (specifier === undefined || !ts.isStringLiteralLike(specifier)) {
-					reportFn(node, `computed ${kind}`);
-					continue;
-				}
-				const [name] = specifier.text.split(/[?#]/u, 1);
-				if (!isRepoSpecifierFn(name)) continue;
-				const local = name.startsWith("/") ? resolve(repository, name.slice(1)) : name;
-				const { resolvedModule } = ts.resolveModuleName(
-					local,
-					file.fileName,
-					options,
-					host,
-					cache,
-				);
-				if (resolvedModule !== undefined) targets.add(resolvedModule.resolvedFileName);
-				else if (isCodeSpecifierFn(name))
-					reportFn(node, `unresolved ${kind} ${specifier.text}`);
+	Effect.gen(function* () {
+		const targets = new Set<string>();
+		const unresolved = new Set<string>();
+		const reportFn = (node: ts.Node, description: string) => {
+			const { line } = file.getLineAndCharacterOfPosition(node.getStart(file));
+			unresolved.add(`${path}:${line + 1} — ${description}`);
+		};
+		const references = yield* Effect.try(() => collectModuleReferencesFn(file));
+		for (const { node, specifier, kind } of references) {
+			if (kind === "import.meta.glob") {
+				const patterns = readGlobPatternsFn(specifier, repository, file.fileName);
+				for (const issue of patterns.unresolved) reportFn(node, issue);
+				if (patterns.includes.length === 0) continue;
+				for (const found of yield* discoverSourceFilesFx(
+					repository,
+					patterns.includes,
+					patterns.excludes,
+				))
+					targets.add(found);
+				continue;
 			}
-			return {
-				targets,
-				unresolved,
-			};
-		},
-		catch: (cause) =>
-			new Error(`Could not resolve repository imports in ${path}.`, {
-				cause,
-			}),
-	});
+			if (specifier === undefined || !ts.isStringLiteralLikeNode(specifier)) {
+				reportFn(node, `computed ${kind}`);
+				continue;
+			}
+			const [name] = specifier.text.split(/[?#]/u, 1);
+			if (!isRepoSpecifierFn(name)) continue;
+			const local = name.startsWith("/") ? resolve(repository, name.slice(1)) : name;
+			const { resolvedModule } = yield* Effect.try(() =>
+				resolver.resolveModuleName(local, dirname(file.fileName)),
+			);
+			if (resolvedModule !== undefined) targets.add(resolvedModule.resolvedFileName);
+			else if (isCodeSpecifierFn(name))
+				reportFn(node, `unresolved ${kind} ${specifier.text}`);
+		}
+		return {
+			targets,
+			unresolved,
+		};
+	}).pipe(
+		Effect.mapError(
+			(cause) =>
+				new Error(`Could not resolve repository imports in ${path}.`, {
+					cause: cause.cause,
+				}),
+		),
+	);
 
 /** Load both cohorts for symbol lookup, but trace the live graph exclusively from non-test roots. */
 export const readRepositoryUsageProgramFx = Effect.fn("readRepositoryUsageProgramFx")(function* (
 	directory: string,
 ) {
+	const repository = resolve(directory);
+	const api = yield* Effect.acquireRelease(
+		Effect.try(
+			() =>
+				new API({
+					cwd: repository,
+				}),
+		),
+		(api) => Effect.sync(() => api.close()),
+	);
 	const {
-		repository,
 		program,
+		options,
 		sourceFiles,
 		files,
 		testFiles,
 		roots,
-		host,
 		relativePathFn,
 		sourceFingerprint,
 		frameworkCalls,
-	} = yield* loadRepositorySourcesFx(directory);
+	} = yield* loadRepositorySourcesFx(repository, api);
+	const resolver = yield* Effect.acquireRelease(
+		Effect.try(() => api.createModuleResolver(options)),
+		(resolver) => Effect.sync(() => resolver.dispose()),
+	);
 	const productionFiles = new Set(roots);
 	const dynamicImports = new Set<string>();
-	const options = program.getCompilerOptions();
-	const cache = ts.createModuleResolutionCache(repository, host.getCanonicalFileName, options);
-	const resolution = {
-		repository,
-		options,
-		host,
-		cache,
-	};
 
 	// Set iteration visits newly added dependencies, keeping discovery and reachability together.
 	for (const path of productionFiles) {
 		const file = files.get(path);
 		if (file === undefined) continue;
-		const { targets, unresolved } = yield* resolveModuleEdgesFx(file, path, resolution);
+		const { targets, unresolved } = yield* resolveModuleEdgesFx(
+			file,
+			path,
+			repository,
+			resolver,
+		);
 		for (const target of targets) {
 			const dependency = relativePathFn(target);
 			if (files.has(dependency) && !testFiles.has(dependency))
@@ -466,6 +496,7 @@ export const readRepositoryUsageProgramFx = Effect.fn("readRepositoryUsageProgra
 		relativePathFn,
 		roots,
 		frameworkCalls,
+		compilerVersion: version,
 		sourceFingerprint,
 		dynamicImports: [
 			...dynamicImports,

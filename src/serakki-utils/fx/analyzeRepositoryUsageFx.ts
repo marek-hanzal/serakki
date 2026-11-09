@@ -1,6 +1,20 @@
 import { resolve } from "node:path";
 import { Effect } from "effect";
-import ts from "typescript";
+import * as ts from "@typescript/native/ast";
+import {
+	CheckFlags,
+	type Checker,
+	IndexKind,
+	ObjectFlags,
+	type Program,
+	type Signature,
+	SignatureKind,
+	type Symbol,
+	SymbolFlags,
+	TypeFlags,
+	type Type,
+	type InterfaceType,
+} from "@typescript/native/sync";
 import { readRepositoryUsageProgramFx } from "~/serakki-utils/fx/readRepositoryUsageProgramFx";
 import { readTestOnlyParameterInputsFn } from "~/serakki-utils/fn/readTestOnlyParameterInputsFn";
 
@@ -27,6 +41,7 @@ export namespace analyzeRepositoryUsageFx {
 	export interface Result {
 		readonly scope: string;
 		readonly sourceFingerprint: string;
+		readonly compilerVersion: string;
 		readonly productionFileCount: number;
 		readonly testFileCount: number;
 		readonly roots: readonly string[];
@@ -62,11 +77,11 @@ const declarationFn = (
 	  }
 	| undefined => {
 	if (
-		ts.isPropertySignature(node) ||
-		ts.isMethodSignature(node) ||
+		ts.isPropertySignatureDeclaration(node) ||
+		ts.isMethodSignatureDeclaration(node) ||
 		ts.isPropertyDeclaration(node) ||
-		(ts.isMethodDeclaration(node) && ts.isClassLike(node.parent)) ||
-		(ts.isAccessor(node) && ts.isClassLike(node.parent))
+		(ts.isMethodDeclaration(node) && ts.isClassLikeDeclaration(node.parent)) ||
+		(ts.isAccessorDeclaration(node) && ts.isClassLikeDeclaration(node.parent))
 	)
 		return {
 			kind: "property",
@@ -81,16 +96,13 @@ const declarationFn = (
 		const statement = node.parent.parent;
 		if (ts.isVariableStatement(statement) && ts.isSourceFile(statement.parent))
 			return {
-				kind: ts
-					.getModifiers(statement)
-					?.some(({ kind }) => kind === ts.SyntaxKind.ExportKeyword)
-					? "export"
-					: "local",
+				kind: statement.modifierFlags & ts.ModifierFlags.Export ? "export" : "local",
 				name: node.name,
 			};
 		if (
 			ts.isIdentifier(node.name) &&
-			(/(?:Fn|Fx)$/u.test(node.name.text) || ts.isFunctionLike(node.initializer))
+			(/(?:Fn|Fx)$/u.test(node.name.text) ||
+				(node.initializer !== undefined && ts.isFunctionLikeDeclaration(node.initializer)))
 		)
 			return {
 				kind: "local",
@@ -111,10 +123,10 @@ const declarationFn = (
 };
 
 const literalNameFn = (node: ts.Node): string | undefined => {
-	if (ts.isIdentifier(node) || ts.isPrivateIdentifier(node) || ts.isStringLiteralLike(node))
+	if (ts.isIdentifier(node) || ts.isPrivateIdentifier(node) || ts.isStringLiteralLikeNode(node))
 		return node.text;
 	if (ts.isNumericLiteral(node)) return node.text;
-	if (ts.isComputedPropertyName(node) && ts.isStringLiteralLike(node.expression))
+	if (ts.isComputedPropertyName(node) && ts.isStringLiteralLikeNode(node.expression))
 		return node.expression.text;
 	return undefined;
 };
@@ -124,8 +136,12 @@ const declaredPropertyKeyFn = (name: ts.PropertyName) =>
 		? name.text
 		: undefined;
 
-const isExclusiveUnionSlotFn = (node: ts.Node, checker: ts.TypeChecker) => {
-	if (!ts.isPropertySignature(node) || node.questionToken === undefined) return false;
+const isExclusiveUnionSlotFn = (node: ts.Node, checker: Checker) => {
+	if (
+		!ts.isPropertySignatureDeclaration(node) ||
+		node.postfixToken?.kind !== ts.SyntaxKind.QuestionToken
+	)
+		return false;
 	if (node.type?.kind !== ts.SyntaxKind.NeverKeyword) return false;
 	const variant = node.parent;
 	if (!ts.isTypeLiteralNode(variant)) return false;
@@ -138,28 +154,46 @@ const isExclusiveUnionSlotFn = (node: ts.Node, checker: ts.TypeChecker) => {
 	return union.types.some((sibling) => {
 		if (sibling === variant || !ts.isTypeLiteralNode(sibling)) return false;
 		return sibling.members.some((member) => {
-			if (!ts.isPropertySignature(member) || member.questionToken !== undefined) return false;
+			if (
+				!ts.isPropertySignatureDeclaration(member) ||
+				member.postfixToken?.kind === ts.SyntaxKind.QuestionToken
+			)
+				return false;
 			if (declaredPropertyKeyFn(member.name) !== key || member.type === undefined)
 				return false;
 			const type = checker.getTypeFromTypeNode(member.type);
 			const concreteValue =
-				ts.TypeFlags.Object |
-				ts.TypeFlags.NonPrimitive |
-				ts.TypeFlags.String |
-				ts.TypeFlags.StringLiteral |
-				ts.TypeFlags.NumberLike |
-				ts.TypeFlags.BooleanLike |
-				ts.TypeFlags.BigIntLike |
-				ts.TypeFlags.ESSymbolLike |
-				ts.TypeFlags.Null;
-			const choices = type.isUnion()
-				? type.types
+				TypeFlags.Object |
+				TypeFlags.NonPrimitive |
+				TypeFlags.String |
+				TypeFlags.StringLiteral |
+				TypeFlags.NumberLike |
+				TypeFlags.BooleanLike |
+				TypeFlags.BigIntLike |
+				TypeFlags.ESSymbolLike |
+				TypeFlags.Null;
+			const choices = type.isUnionType()
+				? type.getTypes()
 				: [
 						type,
 					];
 			return choices.some((choice) => (choice.flags & concreteValue) !== 0);
 		});
 	});
+};
+
+const isTypeReferenceSiteFn = (node: ts.Node) => {
+	const parent = node.parent;
+	if (ts.isExpressionWithTypeArguments(parent)) {
+		const heritage = parent.parent;
+		return (
+			ts.isHeritageClause(heritage) &&
+			(!ts.isClassLikeDeclaration(heritage.parent) ||
+				heritage.token === ts.SyntaxKind.ImplementsKeyword)
+		);
+	}
+	if (ts.isPropertyAccessExpression(parent) || ts.isQualifiedName(parent)) return false;
+	return ts.isTypeNode(parent);
 };
 
 const accessUsageFn = (node: ts.Node): Usage => {
@@ -169,11 +203,11 @@ const accessUsageFn = (node: ts.Node): Usage => {
 		ts.isNonNullExpression(expression.parent) ||
 		ts.isAsExpression(expression.parent) ||
 		ts.isSatisfiesExpression(expression.parent) ||
-		ts.isTypeAssertionExpression(expression.parent)
+		ts.isTypeAssertion(expression.parent)
 	)
 		expression = expression.parent;
 	const parent = expression.parent;
-	if (ts.isPartOfTypeNode(expression) || ts.isTypeQueryNode(parent)) return "type";
+	if (isTypeReferenceSiteFn(expression)) return "type";
 	if (
 		(ts.isCallOrNewExpression(parent) && parent.expression === expression) ||
 		(ts.isTaggedTemplateExpression(parent) && parent.tag === expression) ||
@@ -224,42 +258,69 @@ const categoryFn = (
 	return "no-static-use";
 };
 
-type RecordUsageFn = (
-	symbols: readonly (ts.Symbol | undefined)[],
-	mode: Usage,
-	site: ts.Node,
-) => void;
+type RecordUsageFn = (symbols: readonly (Symbol | undefined)[], mode: Usage, site: ts.Node) => void;
 
-const resolveAliasFn = (checker: ts.TypeChecker, symbol: ts.Symbol | undefined) => {
+const resolveAliasFn = (checker: Checker, symbol: Symbol | undefined) => {
 	if (symbol === undefined) return undefined;
-	return symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+	return symbol.flags & SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
 };
 
-const readSatisfiedTypeFn = (checker: ts.TypeChecker, literal: ts.ObjectLiteralExpression) => {
+const readPropertyFn = (checker: Checker, type: Type, name: string) =>
+	// Native JSON RPC rejects lone UTF-16 surrogates; replacing them would change the key.
+	name.isWellFormed() ? checker.getPropertyOfType(type, name) : undefined;
+
+const readRootSymbolsFn = (checker: Checker, symbol: Symbol): readonly Symbol[] => {
+	const target =
+		symbol.checkFlags & CheckFlags.Instantiated ? checker.getTargetSymbol(symbol) : symbol;
+	if (!(target.flags & SymbolFlags.Transient))
+		return [
+			target,
+		];
+
+	// Native transient, mapped and union members retain their exact source declaration handles.
+	const roots = target.declarations.flatMap((handle) => {
+		const declaration = handle.resolve();
+		if (declaration === undefined) return [];
+		const root = checker.getSymbolOfDeclaration(declaration);
+		return root?.name === target.name
+			? [
+					root,
+				]
+			: [];
+	});
+	return roots.length === 0
+		? [
+				target,
+			]
+		: roots;
+};
+
+const readSatisfiedTypeFn = (checker: Checker, literal: ts.ObjectLiteralExpression) => {
 	const check = literal.parent;
 	return ts.isSatisfiesExpression(check) && check.expression === literal
 		? checker.getTypeFromTypeNode(check.type)
 		: undefined;
 };
 
-const satisfiedMemberFn = (checker: ts.TypeChecker, property: ts.Symbol) => {
-	const literal = property.valueDeclaration?.parent;
+const satisfiedMemberFn = (checker: Checker, property: Symbol) => {
+	const literal = property.valueDeclaration?.resolve()?.parent;
 	if (literal === undefined || !ts.isObjectLiteralExpression(literal)) return undefined;
 	const contract = readSatisfiedTypeFn(checker, literal);
 	if (contract === undefined) return undefined;
-	if (!contract.isUnion()) return checker.getPropertyOfType(contract, property.name);
+	if (!contract.isUnionType()) return readPropertyFn(checker, contract, property.name);
 	const actual = checker.getTypeAtLocation(literal);
-	const matching = contract.types.filter((member) => checker.isTypeAssignableTo(actual, member));
-	return matching.length === 1
-		? checker.getPropertyOfType(matching[0], property.name)
-		: undefined;
+	const matching = contract
+		.getTypes()
+		.filter((member) => checker.isTypeAssignableTo(actual, member));
+	return matching.length === 1 ? readPropertyFn(checker, matching[0], property.name) : undefined;
 };
 
-const fromPackageFn = (symbol: ts.Symbol | undefined, exportName: string, packageName: string) =>
+const fromPackageFn = (symbol: Symbol | undefined, exportName: string, packageName: string) =>
 	symbol?.name === exportName &&
 	symbol.declarations?.some((declaration) =>
 		declaration
-			.getSourceFile()
+			.resolve()
+			?.getSourceFile()
 			.fileName.replaceAll("\\", "/")
 			.includes(`/node_modules/${packageName}/`),
 	);
@@ -271,7 +332,7 @@ interface MemberUse {
 }
 
 const readConstrainedMembersFn = (
-	checker: ts.TypeChecker,
+	checker: Checker,
 	declaration: ts.SignatureDeclaration,
 	candidateNames: ReadonlySet<string>,
 ): readonly MemberUse[] => {
@@ -287,8 +348,8 @@ const readConstrainedMembersFn = (
 		if (ts.isPropertyAccessExpression(node) && candidateNames.has(node.name.text)) {
 			const receiver = checker.getTypeAtLocation(node.expression);
 			// Effect.tap preserves the inferred receiver behind its transparent NoInfer alias.
-			const parameter = fromPackageFn(receiver.aliasSymbol, "NoInfer", "effect")
-				? receiver.aliasTypeArguments?.[0]
+			const parameter = fromPackageFn(receiver.getAliasSymbol(), "NoInfer", "effect")
+				? receiver.getAliasTypeArguments()[0]
 				: receiver;
 			const parameterIndex = parameter === undefined ? -1 : parameterTypes.indexOf(parameter);
 			if (parameterIndex >= 0 && parameters[parameterIndex].constraint !== undefined)
@@ -298,10 +359,131 @@ const readConstrainedMembersFn = (
 					mode: accessUsageFn(node),
 				});
 		}
-		ts.forEachChild(node, scanFn);
+		node.forEachChild(scanFn);
 	};
-	ts.forEachChild(declaration, scanFn);
+	declaration.forEachChild(scanFn);
 	return members;
+};
+
+const readPresentOptionalTypeFn = (type: Type) => {
+	if (!type.isUnionType()) return type;
+	const members = type.getTypes();
+	if (members.length !== 2) return type;
+	const [left, right] = members;
+	if (left.flags & TypeFlags.Undefined) return right;
+	if (right.flags & TypeFlags.Undefined) return left;
+	return type;
+};
+
+type RelateInstantiatedTypesFn = (formal: Type, actual: Type) => void;
+
+const relateInlineInstantiationFn = (
+	checker: Checker,
+	formal: Type,
+	actual: Type,
+	relateFn: RelateInstantiatedTypesFn,
+) => {
+	if (!formal.isObjectType() || !actual.isObjectType()) return;
+	const origin = formal.getSymbol();
+	if (origin === undefined || origin.id !== actual.getSymbol()?.id) return;
+	const declaration = origin.declarations[0]?.resolve();
+	if (origin.declarations.length !== 1 || declaration === undefined) return;
+
+	if (ts.isTypeLiteralNode(declaration)) {
+		for (const property of checker.getPropertiesOfType(formal)) {
+			const instantiated = readPropertyFn(checker, actual, property.name);
+			if (
+				instantiated === undefined ||
+				checker.getTargetSymbol(instantiated).id !== property.id
+			)
+				continue;
+			relateFn(checker.getTypeOfSymbol(property), checker.getTypeOfSymbol(instantiated));
+		}
+	} else if (ts.isFunctionTypeNode(declaration)) {
+		const original = formal.getCallSignatures();
+		const instantiated = actual.getCallSignatures();
+		if (original.length === 1 && instantiated.length === 1)
+			relateFn(original[0].getReturnType(), instantiated[0].getReturnType());
+	}
+};
+
+const readResolvedTypeArgumentsFn = (
+	checker: Checker,
+	node: ts.CallExpression,
+	declaration: ts.SignatureDeclaration,
+	signature: Signature,
+) => {
+	const parameters = declaration.typeParameters ?? [];
+	const explicit = node.typeArguments ?? [];
+	const resolved = new Map<number, Type>();
+	const ambiguous = new Set<number>();
+	const parameterIndexes = new Map(
+		parameters.map((parameter, index) => [
+			checker.getTypeAtLocation(parameter).id,
+			index,
+		]),
+	);
+	const seen = new Set<string>();
+	const authoritative = new Set<number>();
+	const relateFn = (formal: Type, actual: Type, depth = 0) => {
+		// Recursive aliases can keep generating new pairs of instantiated type IDs.
+		if (depth > 8) return;
+		const index = parameterIndexes.get(formal.id);
+		if (index !== undefined) {
+			if (index < explicit.length || authoritative.has(index)) return;
+			const prior = resolved.get(index);
+			if (prior === undefined) resolved.set(index, actual);
+			else if (prior.id !== actual.id) ambiguous.add(index);
+			return;
+		}
+		if (formal.id === actual.id) return;
+		const pair = `${formal.id}:${actual.id}`;
+		if (seen.has(pair)) return;
+		seen.add(pair);
+		// Follow only relationships that retain the compiler's exact declared origin.
+		if (formal.isTypeReference() && actual.isTypeReference()) {
+			if (formal.getTarget().id !== actual.getTarget().id) return;
+			const concrete = checker.getTypeArguments(actual);
+			for (const [position, argument] of checker.getTypeArguments(formal).entries()) {
+				const choice = concrete[position];
+				if (choice !== undefined) relateFn(argument, choice, depth + 1);
+			}
+		} else {
+			relateInlineInstantiationFn(checker, formal, actual, (left, right) =>
+				relateFn(left, right, depth + 1),
+			);
+		}
+	};
+	const original = checker.getSignatureFromDeclaration(declaration);
+	const optionalPositions: number[] = [];
+	let position = 0;
+	for (const parameter of declaration.parameters) {
+		if (ts.isIdentifier(parameter.name) && parameter.name.text === "this") continue;
+		if (parameter.questionToken !== undefined || parameter.initializer !== undefined) {
+			optionalPositions.push(position);
+		} else {
+			// Both APIs expand a rest slot to its element type consistently.
+			relateFn(
+				checker.getParameterType(original, position),
+				checker.getParameterType(signature, position),
+			);
+		}
+		position++;
+	}
+	relateFn(original.getReturnType(), signature.getReturnType());
+	// Optional positions can introduce undefined independent of the inferred argument.
+	for (const index of resolved.keys()) authoritative.add(index);
+	for (const index of optionalPositions) {
+		relateFn(
+			readPresentOptionalTypeFn(checker.getParameterType(original, index)),
+			readPresentOptionalTypeFn(checker.getParameterType(signature, index)),
+		);
+	}
+	return parameters.map((_parameter, index) => {
+		const type = explicit[index];
+		if (type !== undefined) return checker.getTypeFromTypeNode(type);
+		return ambiguous.has(index) ? undefined : resolved.get(index);
+	});
 };
 
 const isPossibleAssignmentTargetFn = (member: ts.PropertyAccessExpression) => {
@@ -311,7 +493,7 @@ const isPossibleAssignmentTargetFn = (member: ts.PropertyAccessExpression) => {
 		ts.isNonNullExpression(expression.parent) ||
 		ts.isAsExpression(expression.parent) ||
 		ts.isSatisfiesExpression(expression.parent) ||
-		ts.isTypeAssertionExpression(expression.parent)
+		ts.isTypeAssertion(expression.parent)
 	)
 		expression = expression.parent;
 	const parent = expression.parent;
@@ -326,7 +508,7 @@ const isPossibleAssignmentTargetFn = (member: ts.PropertyAccessExpression) => {
 };
 
 const readInlineParameterMembersFn = (
-	checker: ts.TypeChecker,
+	checker: Checker,
 	declaration: ts.SignatureDeclaration,
 	candidateNames: ReadonlySet<string>,
 ): readonly MemberUse[] => {
@@ -377,7 +559,7 @@ const readInlineParameterMembersFn = (
 					candidateNames.has(parent.name.text) &&
 					checker
 						.getSymbolAtLocation(parent.name)
-						?.declarations?.some((member) => member.parent === parameter.type)
+						?.declarations.some((member) => member.resolve()?.parent === parameter.type)
 				) {
 					const mode = accessUsageFn(parent);
 					if (mode === "read" || mode === "call")
@@ -391,15 +573,15 @@ const readInlineParameterMembersFn = (
 				}
 			}
 		}
-		ts.forEachChild(node, scanFn);
+		node.forEachChild(scanFn);
 	};
-	ts.forEachChild(declaration, scanFn);
+	declaration.forEachChild(scanFn);
 	return uses.filter(({ parameterIndex }) => !escaped.has(parameterIndex));
 };
 
 const readLazyRouteExportFn = (
 	node: ts.CallExpression,
-	checker: ts.TypeChecker,
+	checker: Checker,
 	recordFn: RecordUsageFn,
 ) => {
 	const callee = resolveAliasFn(checker, checker.getSymbolAtLocation(node.expression));
@@ -419,9 +601,9 @@ const readLazyRouteExportFn = (
 	const body = importer.body;
 	if (!ts.isCallExpression(body) || body.expression.kind !== ts.SyntaxKind.ImportKeyword) return;
 	const specifier = body.arguments[0];
-	if (specifier === undefined || !ts.isStringLiteralLike(specifier)) return;
+	if (specifier === undefined || !ts.isStringLiteralLikeNode(specifier)) return;
 	const exportName = node.arguments[1];
-	if (exportName !== undefined && !ts.isStringLiteralLike(exportName)) return;
+	if (exportName !== undefined && !ts.isStringLiteralLikeNode(exportName)) return;
 	const module = checker.getSymbolAtLocation(specifier);
 	if (module === undefined) return;
 	const name = exportName?.text ?? "default";
@@ -456,16 +638,17 @@ const reflectEscapes = new Set([
 	"Object.entries",
 ]);
 
-const propertiesNamedFn = (checker: ts.TypeChecker, type: ts.Type, name: string) => {
-	if (type.isUnion()) return type.types.map((member) => checker.getPropertyOfType(member, name));
+const propertiesNamedFn = (checker: Checker, type: Type, name: string) => {
+	if (type.isUnionType())
+		return type.getTypes().map((member) => readPropertyFn(checker, member, name));
 	return [
-		checker.getPropertyOfType(type, name),
+		readPropertyFn(checker, type, name),
 	];
 };
 
 const readPatternPropertiesFn = (
-	checker: ts.TypeChecker,
-	type: ts.Type,
+	checker: Checker,
+	type: Type,
 	pattern: ts.Expression,
 	recordFn: RecordUsageFn,
 ) => {
@@ -474,7 +657,7 @@ const readPatternPropertiesFn = (
 		return;
 	}
 	for (const property of pattern.properties) {
-		const name = property.name === undefined ? undefined : literalNameFn(property.name);
+		const name = ts.isSpreadAssignment(property) ? undefined : literalNameFn(property.name);
 		if (name === undefined) {
 			recordFn(checker.getPropertiesOfType(type), "dynamic", property);
 			continue;
@@ -516,7 +699,7 @@ const readFirstPlainPatternKeyFn = (pattern: ts.ObjectLiteralExpression) => {
 const readMatchBranchFn = (
 	call: ts.CallExpression,
 	receiver: ts.CallExpression,
-	checker: ts.TypeChecker,
+	checker: Checker,
 	recordFn: RecordUsageFn,
 ) => {
 	if (call.arguments.length !== 2 || call.arguments.some(ts.isSpreadElement)) return;
@@ -527,8 +710,9 @@ const readMatchBranchFn = (
 	if (key === undefined) return;
 
 	const matcher = checker.getTypeAtLocation(receiver);
-	const input = matcher.aliasTypeArguments?.[0];
-	if (input === undefined || !fromPackageFn(matcher.aliasSymbol, "Match", "ts-pattern")) return;
+	const input = matcher.getAliasTypeArguments()[0];
+	if (input === undefined || !fromPackageFn(matcher.getAliasSymbol(), "Match", "ts-pattern"))
+		return;
 	recordFn(propertiesNamedFn(checker, input, key.text), "read", key);
 };
 
@@ -541,7 +725,7 @@ const matchChainMethods = new Set([
 
 const readMatchPatternsFn = (
 	root: ts.CallExpression,
-	checker: ts.TypeChecker,
+	checker: Checker,
 	recordFn: RecordUsageFn,
 ) => {
 	let receiver = root;
@@ -560,11 +744,7 @@ const readMatchPatternsFn = (
 	}
 };
 
-const readLibraryCallFn = (
-	node: ts.CallExpression,
-	checker: ts.TypeChecker,
-	recordFn: RecordUsageFn,
-) => {
+const readLibraryCallFn = (node: ts.CallExpression, checker: Checker, recordFn: RecordUsageFn) => {
 	if (ts.isCallExpression(node.expression)) {
 		const inner = node.expression;
 		const symbol = resolveAliasFn(checker, checker.getSymbolAtLocation(inner.expression));
@@ -600,34 +780,30 @@ const readLibraryCallFn = (
 };
 
 const recordMemberFn = (
-	checker: ts.TypeChecker,
+	checker: Checker,
 	recordFn: RecordUsageFn,
-	type: ts.Type,
+	type: Type,
 	key: ts.Node,
 	mode: Usage,
 ) => {
-	if (ts.isStringLiteralLike(key) || ts.isNumericLiteral(key)) {
+	if (ts.isStringLiteralLikeNode(key) || ts.isNumericLiteral(key)) {
 		recordFn(propertiesNamedFn(checker, type, key.text), mode, key);
 		return;
 	}
 	recordFn(checker.getPropertiesOfType(type), "dynamic", key);
 };
 
-const readStructuredReferenceFn = (
-	node: ts.Node,
-	checker: ts.TypeChecker,
-	recordFn: RecordUsageFn,
-) => {
+const readStructuredReferenceFn = (node: ts.Node, checker: Checker, recordFn: RecordUsageFn) => {
 	if (ts.isBindingElement(node) && ts.isObjectBindingPattern(node.parent)) {
 		const type = checker.getTypeAtLocation(node.parent);
-		const key = node.propertyName ?? node.name;
+		const key = node.propertyName ?? node.name ?? node;
 		const name = literalNameFn(key);
 		if (name === undefined || node.dotDotDotToken !== undefined)
 			recordFn(checker.getPropertiesOfType(type), "dynamic", key);
 		else
 			recordFn(
 				[
-					checker.getPropertyOfType(type, name),
+					readPropertyFn(checker, type, name),
 				],
 				"read",
 				key,
@@ -669,41 +845,41 @@ const readStructuredReferenceFn = (
 };
 
 const recordSerializedValueFn = (
-	checker: ts.TypeChecker,
+	checker: Checker,
 	recordFn: RecordUsageFn,
-	type: ts.Type,
+	type: Type,
 	site: ts.Node,
 ) => {
 	recordFn(checker.getPropertiesOfType(type), "dynamic", site);
 	if (!checker.isArrayType(type)) return;
-	const element = checker.getIndexTypeOfType(type, ts.IndexKind.Number);
+	const element = checker.getIndexTypeOfType(type, IndexKind.Number);
 	if (element !== undefined) recordFn(checker.getPropertiesOfType(element), "dynamic", site);
 };
 
-const isReadonlyRecordFieldFn = (member: ts.TypeElement): member is ts.PropertySignature => {
-	if (!ts.isPropertySignature(member) || member.questionToken !== undefined) return false;
+const isReadonlyRecordFieldFn = (
+	member: ts.TypeElement,
+): member is ts.PropertySignatureDeclaration => {
+	if (
+		!ts.isPropertySignatureDeclaration(member) ||
+		member.postfixToken?.kind === ts.SyntaxKind.QuestionToken
+	)
+		return false;
 	if (!ts.isIdentifier(member.name) && !ts.isStringLiteral(member.name)) return false;
-	return (
-		member.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ReadonlyKeyword) ===
-		true
-	);
+	return (member.modifierFlags & ts.ModifierFlags.Readonly) !== 0;
 };
 
-const isJsonScalarFn = (type: ts.Type) => {
+const isJsonScalarFn = (type: Type) => {
 	const scalar =
-		ts.TypeFlags.StringLike |
-		ts.TypeFlags.NumberLike |
-		ts.TypeFlags.BooleanLike |
-		ts.TypeFlags.Null;
-	const members = type.isUnion()
-		? type.types
+		TypeFlags.StringLike | TypeFlags.NumberLike | TypeFlags.BooleanLike | TypeFlags.Null;
+	const members = type.isUnionType()
+		? type.getTypes()
 		: [
 				type,
 			];
 	return members.every((member) => (member.flags & scalar) !== 0);
 };
 
-const readReadonlyRecordArrayFn = (checker: ts.TypeChecker, member: ts.TypeElement) => {
+const readReadonlyRecordArrayFn = (checker: Checker, member: ts.TypeElement) => {
 	if (!isReadonlyRecordFieldFn(member)) return undefined;
 	const array = member.type;
 	if (array === undefined || !ts.isTypeOperatorNode(array)) return undefined;
@@ -712,34 +888,40 @@ const readReadonlyRecordArrayFn = (checker: ts.TypeChecker, member: ts.TypeEleme
 	const element = array.type.elementType;
 	if (!ts.isTypeLiteralNode(element) || !element.members.every(isReadonlyRecordFieldFn))
 		return undefined;
-	if (checker.getPropertyOfType(checker.getTypeFromTypeNode(array), "toJSON") !== undefined)
+	if (readPropertyFn(checker, checker.getTypeFromTypeNode(array), "toJSON") !== undefined)
 		return undefined;
 	return checker.getTypeFromTypeNode(element);
 };
 
 const readSerializedInterfaceArraysFn = (
 	node: ts.CallExpression,
-	type: ts.Type,
-	checker: ts.TypeChecker,
-	program: ts.Program,
+	type: Type,
+	checker: Checker,
+	program: Program,
 	recordFn: RecordUsageFn,
 ) => {
 	if (node.arguments.length !== 1 || ts.isSpreadElement(node.arguments[0])) return;
 	if (!isNamedInterfaceFn(type)) return;
-	const signature = checker.getResolvedSignature(node)?.getDeclaration();
+	const signature = checker.getResolvedSignature(node).declaration?.resolve();
 	if (signature === undefined || !program.isSourceFileDefaultLibrary(signature.getSourceFile()))
 		return;
 	if (
-		checker.getPropertyOfType(type, "toJSON") !== undefined ||
+		readPropertyFn(checker, type, "toJSON") !== undefined ||
 		checker.getIndexInfosOfType(type).length !== 0
 	)
 		return;
-	const declarations = type.getSymbol()?.declarations;
-	if (declarations?.length !== 1 || !ts.isInterfaceDeclaration(declarations[0])) return;
+	const declarations = type.getSymbol()?.declarations.map((declaration) => declaration.resolve());
+	const [declaration] = declarations ?? [];
+	if (
+		declarations?.length !== 1 ||
+		declaration === undefined ||
+		!ts.isInterfaceDeclaration(declaration)
+	)
+		return;
 	// One explicit layer: neither named elements nor nested object fields prove a flat wire record.
-	for (const member of declarations[0].members) {
+	for (const member of declaration.members) {
 		const element = readReadonlyRecordArrayFn(checker, member);
-		if (element === undefined || checker.getPropertyOfType(element, "toJSON") !== undefined)
+		if (element === undefined || readPropertyFn(checker, element, "toJSON") !== undefined)
 			continue;
 		const fields = checker.getPropertiesOfType(element);
 		if (
@@ -753,7 +935,7 @@ const readSerializedInterfaceArraysFn = (
 
 const readSerializedLiteralFn = (
 	literal: ts.ObjectLiteralExpression,
-	checker: ts.TypeChecker,
+	checker: Checker,
 	recordFn: RecordUsageFn,
 ) => {
 	for (const property of literal.properties) {
@@ -780,10 +962,10 @@ const isConstDeclarationFn = (node: ts.Node): node is ts.VariableDeclaration =>
 	ts.isVariableDeclarationList(node.parent) &&
 	(node.parent.flags & ts.NodeFlags.Const) !== 0;
 
-const readObjectLiteralValueFn = (value: ts.Expression, checker: ts.TypeChecker) => {
+const readObjectLiteralValueFn = (value: ts.Expression, checker: Checker) => {
 	if (ts.isObjectLiteralExpression(value)) return value;
 	if (!ts.isIdentifier(value)) return undefined;
-	const declaration = checker.getSymbolAtLocation(value)?.valueDeclaration;
+	const declaration = checker.getSymbolAtLocation(value)?.valueDeclaration?.resolve();
 	if (
 		declaration === undefined ||
 		!isConstDeclarationFn(declaration) ||
@@ -797,8 +979,8 @@ const readObjectLiteralValueFn = (value: ts.Expression, checker: ts.TypeChecker)
 
 const readCallReferenceFn = (
 	node: ts.CallExpression,
-	checker: ts.TypeChecker,
-	program: ts.Program,
+	checker: Checker,
+	program: Program,
 	recordFn: RecordUsageFn,
 ) => {
 	readLazyRouteExportFn(node, checker, recordFn);
@@ -815,7 +997,7 @@ const readCallReferenceFn = (
 	} else if (reflectEscapes.has(method)) {
 		recordFn(checker.getPropertiesOfType(checker.getTypeAtLocation(object)), "dynamic", node);
 	} else if (method === "JSON.stringify") {
-		const declaration = checker.getSymbolAtLocation(receiver)?.valueDeclaration;
+		const declaration = checker.getSymbolAtLocation(receiver)?.valueDeclaration?.resolve();
 		if (
 			declaration === undefined ||
 			!program.isSourceFileDefaultLibrary(declaration.getSourceFile())
@@ -830,16 +1012,13 @@ const readCallReferenceFn = (
 	}
 };
 
-const isNamedInterfaceFn = (type: ts.Type | undefined): type is ts.InterfaceType =>
-	type?.isClassOrInterface() === true && (type.objectFlags & ts.ObjectFlags.Interface) !== 0;
+const isNamedInterfaceFn = (type: Type | undefined): type is InterfaceType =>
+	type?.isClassOrInterface() === true && (type.objectFlags & ObjectFlags.Interface) !== 0;
 
-type LinkMembersFn = (source: ts.Type, target: ts.Type) => void;
+type LinkMembersFn = (source: Type, target: Type) => void;
 
-const isNativeSetMethodFn = (
-	declaration: ts.SignatureDeclaration | undefined,
-	program: ts.Program,
-) => {
-	if (declaration === undefined || !ts.isMethodSignature(declaration)) return false;
+const isNativeSetMethodFn = (declaration: ts.Declaration | undefined, program: Program) => {
+	if (declaration === undefined || !ts.isMethodSignatureDeclaration(declaration)) return false;
 	const owner = declaration.parent;
 	return (
 		ts.isInterfaceDeclaration(owner) &&
@@ -850,40 +1029,36 @@ const isNativeSetMethodFn = (
 
 const readSetMemberLinksFn = (
 	node: ts.CallExpression,
-	checker: ts.TypeChecker,
-	program: ts.Program,
+	checker: Checker,
+	program: Program,
 	linkFn: LinkMembersFn,
 ) => {
 	if (!ts.isPropertyAccessExpression(node.expression) || node.expression.name.text !== "add")
 		return;
 	const argument = node.arguments[0];
 	if (node.arguments.length !== 1 || argument === undefined) return;
-	if (!isNativeSetMethodFn(checker.getResolvedSignature(node)?.getDeclaration(), program)) return;
+	if (!isNativeSetMethodFn(checker.getResolvedSignature(node).declaration?.resolve(), program))
+		return;
 	const literal = readObjectLiteralValueFn(argument, checker);
 	if (literal === undefined || literal.properties.some(ts.isSpreadAssignment)) return;
 	const target = checker.getContextualType(argument);
-	if (target === undefined || target.isUnion() || target.isIntersection()) return;
+	if (target === undefined || target.isUnionType() || target.isIntersectionType()) return;
 	const source = checker.getTypeAtLocation(literal);
 	// Native Set keeps this object, so a read on its inferred type also reads the admitted member.
 	return checker.isTypeAssignableTo(source, target) ? linkFn(source, target) : undefined;
 };
 
-const isTypeReferenceFn = (type: ts.Type): type is ts.TypeReference =>
-	"objectFlags" in type &&
-	typeof type.objectFlags === "number" &&
-	(type.objectFlags & ts.ObjectFlags.Reference) !== 0;
-
-const readEffectArrayElementFn = (type: ts.Type, checker: ts.TypeChecker) => {
-	if (!isTypeReferenceFn(type) || !fromPackageFn(type.target.getSymbol(), "Effect", "effect"))
+const readEffectArrayElementFn = (type: Type, checker: Checker) => {
+	if (!type.isTypeReference() || !fromPackageFn(type.getTarget().getSymbol(), "Effect", "effect"))
 		return undefined;
 	const [value] = checker.getTypeArguments(type);
 	if (value === undefined || !checker.isArrayType(value)) return undefined;
-	const element = checker.getIndexTypeOfType(value, ts.IndexKind.Number);
+	const element = checker.getIndexTypeOfType(value, IndexKind.Number);
 	return isNamedInterfaceFn(element) ? element : undefined;
 };
 
 const readInlineParameterTypeFn = (declaration: ts.Declaration | undefined) => {
-	if (declaration === undefined || !ts.isParameter(declaration)) return undefined;
+	if (declaration === undefined || !ts.isParameterDeclaration(declaration)) return undefined;
 	if (declaration.dotDotDotToken !== undefined) return undefined;
 	const type = declaration.type;
 	return type !== undefined && ts.isTypeLiteralNode(type) ? type : undefined;
@@ -891,13 +1066,15 @@ const readInlineParameterTypeFn = (declaration: ts.Declaration | undefined) => {
 
 const linkCallbackParametersFn = (
 	callback: ts.ArrowFunction,
-	contract: ts.Signature,
-	checker: ts.TypeChecker,
+	contract: Signature,
+	checker: Checker,
 	linkFn: LinkMembersFn,
 ) => {
 	for (const [index, parameter] of callback.parameters.entries()) {
 		const implementationType = readInlineParameterTypeFn(parameter);
-		const inputType = readInlineParameterTypeFn(contract.parameters[index]?.valueDeclaration);
+		const inputType = readInlineParameterTypeFn(
+			contract.getParameters()[index]?.valueDeclaration?.resolve(),
+		);
 		if (implementationType === undefined || inputType === undefined) continue;
 		const implementation = checker.getTypeFromTypeNode(implementationType);
 		const input = checker.getTypeFromTypeNode(inputType);
@@ -907,7 +1084,7 @@ const linkCallbackParametersFn = (
 
 const readCallbackMemberLinksFn = (
 	property: ts.PropertyAssignment,
-	checker: ts.TypeChecker,
+	checker: Checker,
 	linkFn: LinkMembersFn,
 ) => {
 	const callback = property.initializer;
@@ -915,7 +1092,7 @@ const readCallbackMemberLinksFn = (
 	if (!isNamedInterfaceFn(readSatisfiedTypeFn(checker, property.parent))) return;
 	const contextual = checker.getContextualType(callback);
 	if (contextual === undefined) return;
-	const signatures = checker.getSignaturesOfType(contextual, ts.SignatureKind.Call);
+	const signatures = checker.getSignaturesOfType(contextual, SignatureKind.Call);
 	const signature = checker.getSignatureFromDeclaration(callback);
 	if (signatures.length !== 1 || signature === undefined) return;
 	const [contract] = signatures;
@@ -928,6 +1105,53 @@ const readCallbackMemberLinksFn = (
 		linkFn(admitted, actual);
 };
 
+const readFunctionOwnerFn = (node: ts.Node): ts.FunctionLikeDeclaration | undefined => {
+	let parent = node.parent;
+	while (parent !== undefined && !ts.isSourceFile(parent)) {
+		if (ts.isFunctionLikeDeclaration(parent)) return parent;
+		parent = parent.parent;
+	}
+	return undefined;
+};
+
+const readCollapsedReturnMembersFn = (
+	node: ts.ReturnStatement,
+	checker: Checker,
+	linkFn: LinkMembersFn,
+) => {
+	const value = node.expression;
+	if (value === undefined || !ts.isIdentifier(value)) return;
+	const owner = readFunctionOwnerFn(node);
+	if (owner === undefined || owner.type !== undefined) return;
+	const local = checker.getSymbolAtLocation(value)?.valueDeclaration?.resolve();
+	if (local === undefined || !isConstDeclarationFn(local) || readFunctionOwnerFn(local) !== owner)
+		return;
+	const array = local.type;
+	if (
+		array === undefined ||
+		!ts.isArrayTypeNode(array) ||
+		!ts.isTypeLiteralNode(array.elementType)
+	)
+		return;
+	const result = checker.getSignatureFromDeclaration(owner).getReturnType();
+	if (!checker.isArrayType(result)) return;
+	const element = checker.getIndexTypeOfType(result, IndexKind.Number);
+	const representative = element?.getSymbol()?.valueDeclaration?.resolve();
+	if (representative === undefined || !ts.isObjectLiteralExpression(representative)) return;
+	const literal = representative.parent;
+	if (!ts.isArrayLiteralExpression(literal) || !ts.isReturnStatement(literal.parent)) return;
+	if (readFunctionOwnerFn(literal) !== owner) return;
+
+	const declared = checker.getTypeFromTypeNode(array.elementType);
+	// TypeScript may retain only one of two equivalent returned array elements.
+	if (
+		element !== undefined &&
+		checker.isTypeAssignableTo(declared, element) &&
+		checker.isTypeAssignableTo(element, declared)
+	)
+		linkFn(element, declared);
+};
+
 const readProjectedMemberUsagesFn = ({
 	checker,
 	program,
@@ -935,21 +1159,21 @@ const readProjectedMemberUsagesFn = ({
 	candidateNames,
 	resolveUsageFn,
 }: {
-	readonly checker: ts.TypeChecker;
-	readonly program: ts.Program;
+	readonly checker: Checker;
+	readonly program: Program;
 	readonly productionFiles: readonly ts.SourceFile[];
 	readonly candidateNames: ReadonlySet<string>;
-	readonly resolveUsageFn: (symbol: ts.Symbol) => readonly SymbolUsage[];
+	readonly resolveUsageFn: (symbol: Symbol) => readonly SymbolUsage[];
 }) => {
-	const projectedReads = new Map<ts.Symbol, Set<SymbolUsage>>();
+	const projectedReads = new Map<Symbol, Set<SymbolUsage>>();
 	const linkMembersFn: LinkMembersFn = (source, target) => {
 		for (const property of checker.getPropertiesOfType(source)) {
 			if (!candidateNames.has(property.name)) continue;
-			const member = checker.getPropertyOfType(target, property.name);
+			const member = readPropertyFn(checker, target, property.name);
 			if (member === undefined || member === property) continue;
 			const usages = resolveUsageFn(member);
 			if (usages.length === 0) continue;
-			for (const root of checker.getRootSymbols(property)) {
+			for (const root of readRootSymbolsFn(checker, property)) {
 				const linked = projectedReads.get(root) ?? new Set<SymbolUsage>();
 				for (const usage of usages) linked.add(usage);
 				projectedReads.set(root, linked);
@@ -960,26 +1184,28 @@ const readProjectedMemberUsagesFn = ({
 		if (ts.isCallExpression(node)) readSetMemberLinksFn(node, checker, program, linkMembersFn);
 		else if (ts.isPropertyAssignment(node))
 			readCallbackMemberLinksFn(node, checker, linkMembersFn);
-		ts.forEachChild(node, scanLinksFn);
+		else if (ts.isReturnStatement(node))
+			readCollapsedReturnMembersFn(node, checker, linkMembersFn);
+		node.forEachChild(scanLinksFn);
 	};
 	// Tests can use production members, but they cannot establish a live handoff.
-	for (const file of productionFiles) ts.forEachChild(file, scanLinksFn);
-	return (symbol: ts.Symbol, mode: Usage, node: ts.Node): readonly SymbolUsage[] => {
+	for (const file of productionFiles) file.forEachChild(scanLinksFn);
+	return (symbol: Symbol, mode: Usage, node: ts.Node): readonly SymbolUsage[] => {
 		if (projectedReads.size === 0 || !candidateNames.has(symbol.name)) return [];
 		if (mode !== "read" && mode !== "call") return [];
 		const access = node.parent;
 		if (!ts.isPropertyAccessExpression(access) || access.name !== node) return [];
 		if (isPossibleAssignmentTargetFn(access)) return [];
-		return checker.getRootSymbols(symbol).flatMap((root) => [
+		return readRootSymbolsFn(checker, symbol).flatMap((root) => [
 			...(projectedReads.get(root) ?? []),
 		]);
 	};
 };
 
 const recordNarrowedPropertyMembersFn = (
-	checker: ts.TypeChecker,
-	source: ts.Type,
-	target: ts.Type,
+	checker: Checker,
+	source: Type,
+	target: Type,
 	value: ts.Expression,
 	recordFn: RecordUsageFn,
 ) => {
@@ -989,19 +1215,19 @@ const recordNarrowedPropertyMembersFn = (
 
 	// A narrower capability can read the original value through a different member declaration.
 	for (const admitted of checker.getPropertiesOfType(target)) {
-		const provided = checker.getPropertyOfType(source, admitted.name);
+		const provided = readPropertyFn(checker, source, admitted.name);
 		if (provided === undefined || provided === admitted) continue;
-		const admittedRoots = checker.getRootSymbols(admitted);
-		const handoffRoots = checker
-			.getRootSymbols(provided)
-			.filter((root) => !admittedRoots.includes(root));
+		const admittedRoots = readRootSymbolsFn(checker, admitted);
+		const handoffRoots = readRootSymbolsFn(checker, provided).filter(
+			(root) => !admittedRoots.includes(root),
+		);
 		recordFn(handoffRoots, "dynamic", value);
 	}
 };
 
 const readNarrowedPropertyHandoffFn = (
 	value: ts.Expression,
-	checker: ts.TypeChecker,
+	checker: Checker,
 	recordFn: RecordUsageFn,
 ) => {
 	if (!ts.isIdentifier(value) && !ts.isPropertyAccessExpression(value)) return;
@@ -1014,22 +1240,23 @@ const readNarrowedPropertyHandoffFn = (
 
 const readShorthandPropertyHandoffFn = (
 	property: ts.ShorthandPropertyAssignment,
-	contextual: ts.Symbol | undefined,
-	checker: ts.TypeChecker,
+	contextual: Symbol | undefined,
+	checker: Checker,
 	recordFn: RecordUsageFn,
 ) => {
-	const declarations = contextual?.declarations;
+	const declarations = contextual?.declarations.map((declaration) => declaration.resolve());
 	if (declarations?.length !== 1) return;
 	const declaration = declarations[0];
-	if (!ts.isPropertySignature(declaration) || declaration.type === undefined) return;
+	if (declaration === undefined || !ts.isPropertySignatureDeclaration(declaration)) return;
 	if (!ts.isTypeLiteralNode(declaration.type)) return;
 	const target = checker.getTypeFromTypeNode(declaration.type);
-	if (checker.getContextualType(property.name) !== target) return;
+	if (!ts.isIdentifier(property.name) || checker.getContextualType(property.name) !== target)
+		return;
 
 	const value = checker.getShorthandAssignmentValueSymbol(property);
 	if (value === undefined) return;
 	const source = checker.getTypeOfSymbolAtLocation(value, property.name);
-	const literal = source.getSymbol()?.valueDeclaration;
+	const literal = source.getSymbol()?.valueDeclaration?.resolve();
 	if (literal === undefined || !ts.isObjectLiteralExpression(literal)) return;
 	if (literal.properties.some(ts.isSpreadAssignment)) return;
 	if (!isNamedInterfaceFn(readSatisfiedTypeFn(checker, literal))) return;
@@ -1038,15 +1265,20 @@ const readShorthandPropertyHandoffFn = (
 
 const readNamedReferenceFn = (
 	node: ts.Node,
-	checker: ts.TypeChecker,
+	checker: Checker,
 	declarationNames: ReadonlySet<ts.Node>,
 	recordFn: RecordUsageFn,
 ) => {
-	if (!ts.isIdentifier(node) && !ts.isPrivateIdentifier(node) && !ts.isStringLiteralLike(node))
+	if (
+		!ts.isIdentifier(node) &&
+		!ts.isPrivateIdentifier(node) &&
+		!ts.isStringLiteralLikeNode(node)
+	)
 		return;
 	const parent = node.parent;
 	if (
 		ts.isObjectLiteralElementLike(parent) &&
+		!ts.isSpreadAssignment(parent) &&
 		ts.isObjectLiteralExpression(parent.parent) &&
 		parent.name === node
 	) {
@@ -1060,7 +1292,7 @@ const readNamedReferenceFn = (
 			const source = checker.getTypeAtLocation(assignment.right);
 			recordFn(
 				[
-					checker.getPropertyOfType(source, node.text),
+					readPropertyFn(checker, source, node.text),
 				],
 				"read",
 				node,
@@ -1068,7 +1300,7 @@ const readNamedReferenceFn = (
 		} else {
 			const type = checker.getContextualType(object);
 			const property =
-				type === undefined ? undefined : checker.getPropertyOfType(type, node.text);
+				type === undefined ? undefined : readPropertyFn(checker, type, node.text);
 			recordFn(
 				[
 					property,
@@ -1092,18 +1324,21 @@ const readNamedReferenceFn = (
 		return;
 	}
 	if (ts.isJsxAttribute(parent) && parent.name === node) {
-		const props = checker.getContextualType(parent.parent);
+		const opening = parent.parent.parent;
+		const props = ts.isJsxOpeningLikeElement(opening)
+			? checker.getContextualTypeForArgumentAtIndex(opening, 0)
+			: undefined;
 		if (props !== undefined)
 			recordFn(
 				[
-					checker.getPropertyOfType(props, node.text),
+					readPropertyFn(checker, props, node.text),
 				],
 				"write",
 				node,
 			);
 		return;
 	}
-	if (ts.isStringLiteralLike(node)) {
+	if (ts.isStringLiteralLikeNode(node)) {
 		if (
 			ts.isImportDeclaration(parent) ||
 			(ts.isCallExpression(parent) && parent.expression.kind === ts.SyntaxKind.ImportKeyword)
@@ -1152,15 +1387,16 @@ const recordFrameworkCallsFn = (
 			readonly path: string;
 			readonly site: string;
 		}>;
-		readonly program: ts.Program;
+		readonly program: Program;
 		readonly repository: string;
 	},
-	checker: ts.TypeChecker,
-	resolveUsageFn: (symbol: ts.Symbol) => readonly SymbolUsage[],
+	checker: Checker,
+	resolveUsageFn: (symbol: Symbol) => readonly SymbolUsage[],
 ) => {
 	for (const { path, name, site } of frameworkCalls) {
 		const file = program.getSourceFile(resolve(repository, path));
-		const module = file === undefined ? undefined : checker.getSymbolAtLocation(file);
+		const module =
+			file === undefined ? undefined : checker.getSymbolOfSourceFile(file.fileName);
 		if (module === undefined) continue;
 		const exported = checker.getExportsOfModule(module).find((symbol) => symbol.name === name);
 		if (exported === undefined) continue;
@@ -1178,7 +1414,7 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 }) {
 	const graph = yield* readRepositoryUsageProgramFx(repository);
 	return yield* Effect.try((): analyzeRepositoryUsageFx.Result => {
-		const checker = graph.program.getTypeChecker();
+		const checker = graph.program.getProject().checker;
 		const scopePath = graph.relativePathFn(resolve(graph.repository, scope ?? "."));
 		const inScopeFn = (path: string) =>
 			scopePath === "" ||
@@ -1196,7 +1432,7 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 				`No scanned source matches --scope ${scope}. Use a TypeScript or JavaScript application path.`,
 			);
 		const isCandidateFileFn = (path: string) => path !== "src/_route.ts" && inScopeFn(path);
-		const usages = new Map<ts.Symbol, SymbolUsage>();
+		const usages = new Map<Symbol, SymbolUsage>();
 		const declarationNames = new Set<ts.Node>();
 		const declarationOwners = new Map<ts.Node, SymbolUsage>();
 		const moduleTestReferences = new Map<string, Set<string>>();
@@ -1238,7 +1474,7 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 						declarationOwners.set(node, usage);
 					}
 				}
-				ts.forEachChild(node, collectFn);
+				node.forEachChild(collectFn);
 			};
 			collectFn(file);
 		}
@@ -1263,11 +1499,14 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 			}
 			if (members.length === 0 || node.arguments.some(ts.isSpreadElement)) return;
 			const callee = resolveAliasFn(checker, checker.getSymbolAtLocation(node.expression));
-			const exact = callee?.declarations?.some(
-				(source) =>
-					(ts.isFunctionDeclaration(source) && source === declaration) ||
-					(isConstDeclarationFn(source) && source.initializer === declaration),
-			);
+			const exact = callee?.declarations?.some((handle) => {
+				const source = handle.resolve();
+				return (
+					source !== undefined &&
+					((ts.isFunctionDeclaration(source) && source === declaration) ||
+						(isConstDeclarationFn(source) && source.initializer === declaration))
+				);
+			});
 			if (!exact) return;
 			for (const { parameterIndex, name, mode } of members) {
 				const argument = node.arguments[parameterIndex];
@@ -1281,10 +1520,10 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 		};
 		const readCallMemberUsesFn = (node: ts.CallExpression, recordFn: RecordUsageFn) => {
 			const signature = checker.getResolvedSignature(node);
-			const declaration = signature?.getDeclaration();
+			const declaration = signature.declaration?.resolve();
 			if (
-				signature === undefined ||
 				declaration === undefined ||
+				!ts.isSignatureDeclaration(declaration) ||
 				declaration.getSourceFile().isDeclarationFile ||
 				!projectSources.has(declaration.getSourceFile())
 			)
@@ -1297,7 +1536,7 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 				constrainedMemberUses.set(declaration, members);
 			}
 			if (members.length === 0) return;
-			const inferred = checker.getTypeArgumentsForResolvedSignature(signature);
+			const inferred = readResolvedTypeArgumentsFn(checker, node, declaration, signature);
 			for (const { parameterIndex, name, mode } of members) {
 				const type = inferred?.[parameterIndex];
 				if (type !== undefined && !type.isTypeParameter())
@@ -1305,17 +1544,17 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 			}
 		};
 
-		const canonical = new Map<ts.Symbol, readonly SymbolUsage[]>();
-		const resolveUsageFn = (symbol: ts.Symbol): readonly SymbolUsage[] => {
+		const canonical = new Map<Symbol, readonly SymbolUsage[]>();
+		const resolveUsageFn = (symbol: Symbol): readonly SymbolUsage[] => {
 			const cached = canonical.get(symbol);
 			if (cached !== undefined) return cached;
 			const resolved =
-				symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+				symbol.flags & SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
 			if (!candidateNames.has(resolved.name)) return [];
 			const targets = new Set<SymbolUsage>();
 			for (const source of [
 				resolved,
-				...checker.getRootSymbols(resolved),
+				...readRootSymbolsFn(checker, resolved),
 			]) {
 				const usage = usages.get(source);
 				if (usage !== undefined) targets.add(usage);
@@ -1323,7 +1562,7 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 				if (member === undefined) continue;
 				for (const declaration of [
 					member,
-					...checker.getRootSymbols(member),
+					...readRootSymbolsFn(checker, member),
 				]) {
 					const memberUsage = usages.get(declaration);
 					if (memberUsage !== undefined) targets.add(memberUsage);
@@ -1348,14 +1587,16 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 		});
 
 		const recordTestModuleFn = (
-			symbol: ts.Symbol,
+			symbol: Symbol,
 			path: string,
 			file: ts.SourceFile,
 			node: ts.Node,
 		) => {
 			const resolved = resolveAliasFn(checker, symbol);
 			for (const declaration of resolved?.declarations ?? []) {
-				const source = graph.relativePathFn(declaration.getSourceFile().fileName);
+				const declarationFile = declaration.resolve()?.getSourceFile();
+				if (declarationFile === undefined) continue;
+				const source = graph.relativePathFn(declarationFile.fileName);
 				if (
 					source === path ||
 					!isCandidateFileFn(source) ||
@@ -1373,7 +1614,7 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 			const test = graph.testFiles.has(path);
 			if (!test && !graph.productionFiles.has(path)) continue;
 			const recordFn = (
-				symbols: readonly (ts.Symbol | undefined)[],
+				symbols: readonly (Symbol | undefined)[],
 				mode: Usage,
 				node: ts.Node,
 				owner?: SymbolUsage,
@@ -1402,9 +1643,9 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 					readCallMemberUsesFn(node, recordHereFn);
 				}
 				readNamedReferenceFn(node, checker, declarationNames, recordHereFn);
-				ts.forEachChild(node, (child) => scanFn(child, owner));
+				node.forEachChild((child) => scanFn(child, owner));
 			};
-			ts.forEachChild(file, (child) => scanFn(child));
+			file.forEachChild((child) => scanFn(child));
 		}
 
 		const candidates: analyzeRepositoryUsageFx.Candidate[] = [];
@@ -1459,6 +1700,7 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 		return {
 			scope: scopePath || ".",
 			sourceFingerprint: graph.sourceFingerprint,
+			compilerVersion: graph.compilerVersion,
 			productionFileCount: graph.productionFiles.size,
 			testFileCount: graph.testFiles.size,
 			roots: graph.roots,
@@ -1470,4 +1712,4 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 			}),
 		};
 	});
-});
+}, Effect.scoped);

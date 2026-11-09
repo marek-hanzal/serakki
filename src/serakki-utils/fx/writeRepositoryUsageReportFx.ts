@@ -72,6 +72,8 @@ const renderReportFn = (analysis: analyzeRepositoryUsageFx.Result, detailed: boo
 		"",
 		`Scope ${inlineCodeFn(analysis.scope)} · ${analysis.candidates.length} candidates · ${analysis.testOnlyInputs.length} inputs supplied only by tests · ${analysis.productionFileCount} reachable production files · ${analysis.testFileCount} test files.`,
 		"",
+		`Compiler ${inlineCodeFn(`TypeScript Native ${analysis.compilerVersion}`)}.`,
+		"",
 		`Scanned inputs SHA-256 ${inlineCodeFn(analysis.sourceFingerprint)}.`,
 		"",
 		"Use this as a review queue. Verify the owner and consumers before removing code. Counts reflect static references in reachable modules, including callers in those modules that may never execute. Calls are included in reads. The scope filters the report. Tests contribute separate evidence and do not establish production reachability.",

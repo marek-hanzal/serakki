@@ -1,4 +1,5 @@
-import ts from "typescript";
+import * as ts from "@typescript/native/ast";
+import { type Checker, type Program, type Symbol, SymbolFlags } from "@typescript/native/sync";
 
 export namespace readTestOnlyParameterInputsFn {
 	export interface Input {
@@ -12,7 +13,7 @@ export namespace readTestOnlyParameterInputsFn {
 }
 
 interface Props {
-	readonly program: ts.Program;
+	readonly program: Program;
 	readonly sourceFiles: readonly ts.SourceFile[];
 	readonly productionFiles: ReadonlySet<string>;
 	readonly testFiles: ReadonlySet<string>;
@@ -55,23 +56,26 @@ const objectPrototypeKeys = new Set([
 	"valueOf",
 ]);
 
-const unaliasFn = (checker: ts.TypeChecker, symbol: ts.Symbol | undefined) =>
-	symbol !== undefined && (symbol.flags & ts.SymbolFlags.Alias) !== 0
+const unaliasFn = (checker: Checker, symbol: Symbol | undefined) =>
+	symbol !== undefined && (symbol.flags & SymbolFlags.Alias) !== 0
 		? checker.getAliasedSymbol(symbol)
 		: symbol;
 
-const resolveSymbolFn = (checker: ts.TypeChecker, node: ts.Node) =>
+const resolveSymbolFn = (checker: Checker, node: ts.Node) =>
 	unaliasFn(checker, checker.getSymbolAtLocation(node));
 
 const isConstFn = (node: ts.VariableDeclaration) => (node.parent.flags & ts.NodeFlags.Const) !== 0;
 
-const readEffectBodyFn = (call: ts.CallExpression, checker: ts.TypeChecker) => {
+const readEffectBodyFn = (call: ts.CallExpression, checker: Checker) => {
 	if (call.arguments.length !== 1) return undefined;
 	const body = call.arguments[0];
 	if (!ts.isArrowFunction(body) && !ts.isFunctionExpression(body)) return undefined;
 	const callee = call.expression;
 	const traced = ts.isCallExpression(callee);
-	if (traced && (callee.arguments.length !== 1 || !ts.isStringLiteralLike(callee.arguments[0])))
+	if (
+		traced &&
+		(callee.arguments.length !== 1 || !ts.isStringLiteralLikeNode(callee.arguments[0]))
+	)
 		return undefined;
 	const factory = resolveSymbolFn(checker, traced ? callee.expression : callee);
 	if (
@@ -81,7 +85,8 @@ const readEffectBodyFn = (call: ts.CallExpression, checker: ts.TypeChecker) => {
 		return undefined;
 	return factory.declarations?.some((declaration) =>
 		declaration
-			.getSourceFile()
+			.resolve()
+			?.getSourceFile()
 			.fileName.replaceAll("\\", "/")
 			.includes("/node_modules/effect/"),
 	)
@@ -91,7 +96,7 @@ const readEffectBodyFn = (call: ts.CallExpression, checker: ts.TypeChecker) => {
 
 const readBodyFn = (
 	node: CallableDeclaration,
-	checker: ts.TypeChecker,
+	checker: Checker,
 ): ts.FunctionLikeDeclaration | undefined => {
 	if (ts.isFunctionDeclaration(node)) return node.body === undefined ? undefined : node;
 	if (!isConstFn(node) || node.type !== undefined) return undefined;
@@ -116,19 +121,24 @@ const makeSlotFn = (index: number, node: ts.Node, label: string, key?: string): 
 const readOptionsSlotsFn = (
 	parameter: ts.ParameterDeclaration,
 	index: number,
-	checker: ts.TypeChecker,
+	checker: Checker,
 ) => {
 	if (parameter.type === undefined) return [];
 	const type = checker.getTypeFromTypeNode(parameter.type);
-	if (type.isUnionOrIntersection() || checker.getIndexInfosOfType(type).length > 0) return [];
+	if (
+		type.isUnionType() ||
+		type.isIntersectionType() ||
+		checker.getIndexInfosOfType(type).length > 0
+	)
+		return [];
 	return checker.getPropertiesOfType(type).flatMap((symbol) => {
-		const member = symbol.declarations?.[0];
+		const member = symbol.declarations[0]?.resolve();
 		if (
 			symbol.declarations?.length !== 1 ||
 			member === undefined ||
-			!ts.isPropertySignature(member) ||
+			!ts.isPropertySignatureDeclaration(member) ||
 			member.getSourceFile().isDeclarationFile ||
-			member.questionToken === undefined ||
+			member.postfixToken?.kind !== ts.SyntaxKind.QuestionToken ||
 			member.type?.kind === ts.SyntaxKind.NeverKeyword ||
 			(!ts.isIdentifier(member.name) && !ts.isStringLiteral(member.name))
 		)
@@ -141,7 +151,7 @@ const readOptionsSlotsFn = (
 	});
 };
 
-const referenceSymbolFn = (checker: ts.TypeChecker, name: ts.Identifier) =>
+const referenceSymbolFn = (checker: Checker, name: ts.Identifier) =>
 	ts.isShorthandPropertyAssignment(name.parent)
 		? unaliasFn(checker, checker.getShorthandAssignmentValueSymbol(name.parent))
 		: resolveSymbolFn(checker, name);
@@ -149,10 +159,19 @@ const referenceSymbolFn = (checker: ts.TypeChecker, name: ts.Identifier) =>
 const isTypeReferenceFn = (name: ts.Identifier) => {
 	let reference: ts.EntityName = name;
 	while (ts.isQualifiedName(reference.parent)) reference = reference.parent;
-	return ts.isPartOfTypeNode(reference) || ts.isTypeQueryNode(reference.parent);
+	const parent = reference.parent;
+	if (ts.isExpressionWithTypeArguments(parent)) {
+		const heritage = parent.parent;
+		return (
+			ts.isHeritageClause(heritage) &&
+			(!ts.isClassLikeDeclaration(heritage.parent) ||
+				heritage.token === ts.SyntaxKind.ImplementsKeyword)
+		);
+	}
+	return ts.isTypeNode(parent);
 };
 
-const readSlotsFn = (body: ts.FunctionLikeDeclaration, checker: ts.TypeChecker) => {
+const readSlotsFn = (body: ts.FunctionLikeDeclaration, checker: Checker) => {
 	if (
 		body.typeParameters !== undefined ||
 		body.parameters.some(
@@ -163,7 +182,9 @@ const readSlotsFn = (body: ts.FunctionLikeDeclaration, checker: ts.TypeChecker) 
 				(ts.isObjectBindingPattern(name) &&
 					name.elements.some(
 						(element) =>
-							element.dotDotDotToken !== undefined || !ts.isIdentifier(element.name),
+							element.dotDotDotToken !== undefined ||
+							element.name === undefined ||
+							!ts.isIdentifier(element.name),
 					)),
 		)
 	)
@@ -240,9 +261,9 @@ const readCallableDeclarationsFn = (statement: ts.Statement): readonly CallableD
 
 const collectCallablesFn = (
 	{ sourceFiles, productionFiles, relativePathFn, inScopeFn }: Props,
-	checker: ts.TypeChecker,
+	checker: Checker,
 ) => {
-	const callables = new Map<ts.Symbol, Callable>();
+	const callables = new Map<Symbol, Callable>();
 	for (const file of sourceFiles) {
 		const path = relativePathFn(file.fileName);
 		if (file.isDeclarationFile || !productionFiles.has(path) || !inScopeFn(path)) continue;
@@ -255,8 +276,9 @@ const collectCallablesFn = (
 				const symbol = resolveSymbolFn(checker, name);
 				if (
 					symbol === undefined ||
-					symbol.declarations?.filter(ts.isFunctionDeclaration).length !==
-						(ts.isFunctionDeclaration(declaration) ? 1 : 0)
+					symbol.declarations.filter(
+						(declaration) => declaration.kind === ts.SyntaxKind.FunctionDeclaration,
+					).length !== (ts.isFunctionDeclaration(declaration) ? 1 : 0)
 				)
 					continue;
 				const slots = readSlotsFn(body, checker);
@@ -291,8 +313,8 @@ const readRuntimeModuleReferenceFn = (node: ts.Node) => {
 
 const recordReferenceFn = (
 	name: ts.Identifier,
-	checker: ts.TypeChecker,
-	callables: ReadonlyMap<ts.Symbol, Callable>,
+	checker: Checker,
+	callables: ReadonlyMap<Symbol, Callable>,
 	path: string,
 	test: boolean,
 ) => {
@@ -321,21 +343,21 @@ const recordReferenceFn = (
 
 const scanCallSitesFn = (
 	{ sourceFiles, productionFiles, testFiles, relativePathFn }: Props,
-	checker: ts.TypeChecker,
-	callables: ReadonlyMap<ts.Symbol, Callable>,
+	checker: Checker,
+	callables: ReadonlyMap<Symbol, Callable>,
 ) => {
 	const candidateNames = new Set(
 		[
 			...callables.values(),
 		].map(({ name }) => name.text),
 	);
-	const seenModules = new Set<ts.Symbol>();
-	const escapeNamespaceFn = (specifier: ts.Expression) => {
-		if (!ts.isStringLiteralLike(specifier)) return;
+	const seenModules = new Set<Symbol>();
+	const escapeNamespaceFn = (specifier: ts.Node) => {
+		if (!ts.isStringLiteralLikeNode(specifier)) return;
 		const module = resolveSymbolFn(checker, specifier);
 		if (
 			module === undefined ||
-			(module.flags & ts.SymbolFlags.Module) === 0 ||
+			(module.flags & SymbolFlags.Module) === 0 ||
 			seenModules.has(module)
 		)
 			return;
@@ -354,7 +376,11 @@ const scanCallSitesFn = (
 			if (symbol !== undefined && callables.has(symbol)) importedNames.add(name.text);
 		};
 		for (const statement of file.statements) {
-			if (!ts.isImportDeclaration(statement) || statement.importClause?.isTypeOnly) continue;
+			if (
+				!ts.isImportDeclaration(statement) ||
+				statement.importClause?.phaseModifier === ts.SyntaxKind.TypeKeyword
+			)
+				continue;
 			const { name, namedBindings } = statement.importClause ?? {};
 			if (name !== undefined) registerImportFn(name);
 			if (namedBindings === undefined) continue;
@@ -373,9 +399,9 @@ const scanCallSitesFn = (
 				!isTypeReferenceFn(node)
 			)
 				recordReferenceFn(node, checker, callables, path, test);
-			ts.forEachChild(node, scanFn);
+			node.forEachChild(scanFn);
 		};
-		ts.forEachChild(file, scanFn);
+		file.forEachChild(scanFn);
 	};
 	for (const file of sourceFiles) {
 		const path = relativePathFn(file.fileName);
@@ -389,7 +415,7 @@ const scanCallSitesFn = (
 export const readTestOnlyParameterInputsFn = (
 	props: Props,
 ): readonly readTestOnlyParameterInputsFn.Input[] => {
-	const checker = props.program.getTypeChecker();
+	const checker = props.program.getProject().checker;
 	const callables = collectCallablesFn(props, checker);
 	if (callables.size === 0) return [];
 	scanCallSitesFn(props, checker, callables);
