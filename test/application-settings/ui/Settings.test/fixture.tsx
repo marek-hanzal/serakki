@@ -150,14 +150,10 @@ export const renderSettings = async (
 	const readCompletionStatus = vi.fn(() => Promise.resolve(completionStatus));
 	const uninstallCompletion = vi.fn(() =>
 		Promise.resolve({
-			type: "not-installed" as const,
-			completionPath:
-				completionStatus.type === "unavailable"
-					? "/tmp/_serakki-cli"
-					: completionStatus.completionPath,
-			shell:
-				completionStatus.type === "unavailable" ? ("zsh" as const) : completionStatus.shell,
-		}),
+			type: "not-installed",
+			completionPath: "/tmp/_serakki-cli",
+			shell: "zsh",
+		} satisfies CompletionStatus),
 	);
 	const registry = AtomRegistry.make({
 		initialValues: [

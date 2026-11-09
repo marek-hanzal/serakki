@@ -3,36 +3,15 @@ import { useCliMutationAdmission } from "~/application-settings/ui/useCliMutatio
 import { match, P } from "ts-pattern";
 import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
 import { useContext, useEffect } from "react";
-import { type CompletionStatus } from "~electron/contract/cli/CompletionStatus";
+import type { CompletionShell, CompletionStatus } from "~electron/contract/cli/CompletionStatus";
 import { CliCommandAtom } from "~/application-settings/atom/CliCommandAtom";
 import { type CliState } from "~/application-settings/type/CliState";
 import { CompletionCommandAtom } from "~/application-settings/atom/CompletionCommandAtom";
-const shellLabelFn = (status: CompletionStatus) =>
-	match(status)
-		.with(
-			{
-				type: "unavailable",
-			},
-			() => "Shell",
-		)
-		.with(
-			{
-				shell: "zsh",
-			},
-			() => "Zsh",
-		)
-		.with(
-			{
-				shell: "bash",
-			},
-			() => "Bash",
-		)
-		.with(
-			{
-				shell: "fish",
-			},
-			() => "Fish",
-		)
+const shellLabelFn = (shell: CompletionShell) =>
+	match(shell)
+		.with("zsh", () => "Zsh")
+		.with("bash", () => "Bash")
+		.with("fish", () => "Fish")
 		.exhaustive();
 
 export namespace useCliCompletionModel {
@@ -62,7 +41,7 @@ export const useCliCompletionModel = (): useCliCompletionModel.Output => {
 					type: P.union("installed", "not-installed"),
 				},
 				(status) => {
-					const location = `${shellLabelFn(status)}: ${translate(status.type === "installed" ? "Shell completion is installed." : "Shell completion can be installed.")} ${status.completionPath}`;
+					const location = `${shellLabelFn(status.shell)}: ${translate(status.type === "installed" ? "Shell completion is installed." : "Shell completion can be installed.")} ${status.completionPath}`;
 					return status.shell === "zsh"
 						? `${location} ${translate("Add ~/.zsh/completions to fpath and run compinit once if that directory is not already loaded.")}`
 						: location;

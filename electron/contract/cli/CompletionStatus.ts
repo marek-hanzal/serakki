@@ -13,14 +13,10 @@ export type CompletionStatus =
 	  }
 	| {
 			readonly type: "repairable";
-			readonly completionPath: string;
-			readonly shell: CompletionShell;
 			readonly message: string;
 	  }
 	| {
 			readonly type: "conflict";
-			readonly completionPath: string;
-			readonly shell: CompletionShell;
 			readonly message: string;
 			readonly replaceable: boolean;
 	  }

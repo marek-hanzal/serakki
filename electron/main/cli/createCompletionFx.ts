@@ -100,8 +100,6 @@ export const createCompletionFx = Effect.fn("createCompletionFx")(function* ({
 				},
 				(inspection) => ({
 					type: "conflict",
-					completionPath: completion.path,
-					shell: completion.shell,
 					message: inspection.message,
 					replaceable: inspection.replaceable,
 				}),
@@ -112,8 +110,6 @@ export const createCompletionFx = Effect.fn("createCompletionFx")(function* ({
 				},
 				() => ({
 					type: "repairable",
-					completionPath: completion.path,
-					shell: completion.shell,
 					message: `${completion.shell} completion no longer matches this Serakki installation.`,
 				}),
 			)

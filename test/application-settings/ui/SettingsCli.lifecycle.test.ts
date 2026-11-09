@@ -118,8 +118,6 @@ it.each(kinds)("does not let old %s Replace consent act on a new conflict record
 			kind === "completion"
 				? {
 						type: "conflict",
-						shell: "zsh",
-						completionPath: "/tmp/_serakki-cli",
 						replaceable: true,
 						message: "First conflict",
 					}
@@ -138,8 +136,6 @@ it.each(kinds)("does not let old %s Replace consent act on a new conflict record
 	else
 		f.completionReplace.mockResolvedValueOnce({
 			type: "conflict",
-			shell: "zsh",
-			completionPath: "/tmp/_serakki-cli",
 			replaceable: true,
 			message: "New conflict",
 		});
@@ -158,8 +154,6 @@ it("refuses old completion Repair after CLI removal and admits fresh cleanup wit
 	const f = await mountCliFn({
 		completionStatus: {
 			type: "repairable",
-			completionPath: "/tmp/_serakki-cli",
-			shell: "zsh",
 			message: "Repair completion",
 		},
 	});
