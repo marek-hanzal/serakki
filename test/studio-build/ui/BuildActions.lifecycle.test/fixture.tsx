@@ -58,12 +58,10 @@ export const artifact = {
 
 export const descriptorFn = (version = "1.0"): GameDirectoryFileSchema.Type => ({
 	packageId: artifact.projectId,
-	filename: "build-actions",
 	version,
 	contentHash: "a".repeat(64),
 	title: "Build actions",
 	serakki: SerakkiAppVersion,
-	projectRevision: 6,
 	source: "user",
 	overridesBundled: false,
 });
@@ -110,7 +108,6 @@ export const createHostFn = async () => {
 					...descriptorFn(artifact.version),
 					packageId: request.packageId,
 					contentHash: request.contentHash,
-					projectRevision: request.expectedRevision,
 				}),
 			);
 			await act(async () => RendererRuntime.runPromise(catalog.refreshFx));

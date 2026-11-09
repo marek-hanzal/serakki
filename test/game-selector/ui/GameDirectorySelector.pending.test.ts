@@ -34,10 +34,8 @@ describe("GameDirectorySelector pending actions", () => {
 					title: "Local package",
 					version: "1.0",
 					serakki: "1",
-					projectRevision: 1,
 					source: "user" as const,
 					overridesBundled: false,
-					filename: "local.directory",
 				},
 			],
 		};

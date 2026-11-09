@@ -13,12 +13,10 @@ import { createGameAudioHarnessFn } from "./createGameAudioRuntimeFx.test/fixtur
 
 const fileFn = (packageId: string, empty = false): GameDirectoryStorage.InstalledFile => ({
 	packageId,
-	filename: `${packageId}.directory`,
 	contentHash: "a".repeat(64),
 	title: packageId,
 	version: "1.0",
 	serakki: SerakkiAppVersion,
-	projectRevision: 1,
 	resourceSessionId: `${packageId}:resources`,
 	source: "bundled",
 	overridesBundled: false,

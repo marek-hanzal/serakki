@@ -71,10 +71,8 @@ const descriptor = (packageId: string): GameDirectoryDescriptor => ({
 	title: packageId,
 	version: "1.0",
 	serakki: "1",
-	projectRevision: 1,
 	source: "user",
 	overridesBundled: false,
-	filename: "game.directory",
 });
 const createCatalogFn = (overrides: Partial<GameDirectoryCatalog> = {}): GameDirectoryCatalog => ({
 	state: Effect.runSync(

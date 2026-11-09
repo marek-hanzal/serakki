@@ -85,12 +85,10 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 	const file: GameDirectoryStorage.InstalledFile = {
 		packageId: config.meta.id,
 		resourceSessionId: "test-resource-session",
-		filename: "test-game",
 		contentHash: "a".repeat(64),
 		title: config.meta.title,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
-		projectRevision: 1,
 		config,
 		resources: [],
 		source: "user",

@@ -14,10 +14,8 @@ export interface GameDirectoryDescriptor {
 	readonly iconUrl?: MediaUrl;
 	readonly version: GameVersionSchema.Type;
 	readonly serakki: SerakkiVersionSchema.Type;
-	readonly projectRevision: number;
 	readonly source: GameDirectorySource;
 	/** Host designation of the fixed bundled default directory slot, inherited by its user override. */
 	readonly isDefault?: boolean;
 	readonly overridesBundled?: boolean;
-	readonly filename?: string;
 }

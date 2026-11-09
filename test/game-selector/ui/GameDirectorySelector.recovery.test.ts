@@ -23,10 +23,8 @@ describe("GameDirectorySelector action recovery", () => {
 			title: "Imported package",
 			version: "1.0",
 			serakki: "1",
-			projectRevision: 1,
 			source: "user",
 			overridesBundled: false,
-			filename: "imported.directory",
 		};
 		const importFileFx = vi
 			.fn<GameDirectoryCatalog["importFileFx"]>()

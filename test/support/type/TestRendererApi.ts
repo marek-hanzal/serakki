@@ -23,13 +23,11 @@ import type { SoundVolumeSchema } from "~/application-settings/schema/SoundVolum
 export namespace TestRendererApi {
 	export interface GameDirectoryFile {
 		readonly packageId: string;
-		readonly filename: string;
 		readonly contentHash: string;
 		readonly title: string;
 		readonly iconUrl?: string;
 		readonly version: string;
 		readonly serakki: string;
-		readonly projectRevision: number;
 		readonly source: "bundled" | "user";
 		/** Host designation of the fixed bundled default directory slot, inherited by its user override. */
 		readonly isDefault?: boolean;

@@ -1,6 +1,6 @@
 import { type GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { Effect, FileSystem, Option, Path, Semaphore } from "effect";
 import { z } from "zod";
 import { type GameBackend } from "~/game-catalog/service/GameBackend";
@@ -175,7 +175,6 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 					);
 		return {
 			packageId: directory.packageId,
-			filename: basename(directory.root),
 			contentHash: directory.contentHash,
 			title: directory.config.meta.title,
 			...(Object.keys(titleTranslations).length === 0
@@ -185,7 +184,6 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 					}),
 			version: directory.version,
 			serakki: directory.serakki,
-			projectRevision: directory.projectRevision,
 			source,
 			isDefault: entry.isDefault || (source === "user" && directory.packageId === defaultId),
 			overridesBundled: false,

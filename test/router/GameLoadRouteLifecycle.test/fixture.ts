@@ -44,7 +44,6 @@ export const createGame = ({
 		title: testGameDirectoryConfig.meta.title,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
-		projectRevision: 1,
 		source: "user",
 	},
 	config: prepareGameConfigFn(testGameDirectoryConfig),
@@ -129,12 +128,10 @@ export const createHarness = (
 					{
 						packageId: selectedPackageId,
 						resourceSessionId: "test-resource-session",
-						filename: "route.directory",
 						contentHash: "a".repeat(64),
 						title: testGameDirectoryConfig.meta.title,
 						version: "1.0",
 						serakki: SerakkiAppVersion,
-						projectRevision: 1,
 						config: {
 							...testGameDirectoryConfig,
 							meta: {

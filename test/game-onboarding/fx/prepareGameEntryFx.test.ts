@@ -24,12 +24,10 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 	const file: GameDirectoryStorage.InstalledFile = {
 		packageId,
 		resourceSessionId: "test-resource-session",
-		filename: "entry.directory",
 		contentHash: "a".repeat(64),
 		title: config.meta.title,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
-		projectRevision: 1,
 		config,
 		resources: [
 			{

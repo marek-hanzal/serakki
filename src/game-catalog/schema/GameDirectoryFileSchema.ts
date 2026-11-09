@@ -7,7 +7,6 @@ import { PackTitleTranslationsSchema } from "~/pack-translation/schema/PackTitle
 /** One admitted native Game directory descriptor. */
 export const GameDirectoryFileSchema = z.strictObject({
 	packageId: IdSchema,
-	filename: z.string(),
 	source: z.enum([
 		"bundled",
 		"user",
@@ -22,7 +21,6 @@ export const GameDirectoryFileSchema = z.strictObject({
 
 	version: VersionSchema,
 	serakki: SerakkiVersionSchema,
-	projectRevision: z.number().int().nonnegative(),
 });
 export type GameDirectoryFileSchema = typeof GameDirectoryFileSchema;
 export namespace GameDirectoryFileSchema {

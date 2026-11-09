@@ -23,7 +23,6 @@ const createGame = ({
 			title: testGameDirectoryConfig.meta.title,
 			version: "1.0",
 			serakki: SerakkiAppVersion,
-			projectRevision: 1,
 			source: "user",
 		},
 		disposeWithoutSaveFx,

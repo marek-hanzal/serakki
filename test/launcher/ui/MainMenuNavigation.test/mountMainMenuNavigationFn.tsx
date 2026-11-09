@@ -71,7 +71,6 @@ export const mountMainMenuNavigationFn = async ({
 				title: "Alpha",
 				version: "1.0",
 				serakki: "0.5.2",
-				projectRevision: 1,
 				source: "bundled" as const,
 			},
 		],

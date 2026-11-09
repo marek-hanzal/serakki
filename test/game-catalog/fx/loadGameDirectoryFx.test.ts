@@ -13,12 +13,10 @@ const createFileFn = (
 ): GameDirectoryStorage.InstalledFile => ({
 	packageId,
 	resourceSessionId: "test-resource-session",
-	filename: `${encodeURIComponent(packageId)}.directory`,
 	contentHash: "a".repeat(64),
 	title: "Package",
 	version: "1.0",
 	serakki: SerakkiAppVersion,
-	projectRevision: 1,
 	config: {
 		...testGameDirectoryConfig,
 		meta: {

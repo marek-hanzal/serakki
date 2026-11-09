@@ -216,7 +216,6 @@ export const renderSettings = async (
 				title: "Settings game",
 				version: "1.0",
 				serakki: "1.0",
-				projectRevision: 1,
 				source: "user",
 			},
 			config: prepareGameConfigFn(config),

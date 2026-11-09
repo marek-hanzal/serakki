@@ -51,12 +51,10 @@ export const createCloseRouterFn = async (
 					{
 						packageId,
 						resourceSessionId: "test-resource-session",
-						filename: "fixture",
 						contentHash: "a".repeat(64),
 						title: "Package",
 						version: "1.0",
 						serakki: SerakkiAppVersion,
-						projectRevision: 1,
 						config: {
 							...testGameDirectoryConfig,
 							meta: {

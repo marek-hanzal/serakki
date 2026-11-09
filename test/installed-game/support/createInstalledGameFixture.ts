@@ -19,7 +19,6 @@ export const createInstalledGameFixture = (overrides: Partial<Game> = {}) => {
 			title: "Test game",
 			version: "1.0",
 			serakki: "1.0",
-			projectRevision: 1,
 			source: "user",
 		},
 		saveKey: {

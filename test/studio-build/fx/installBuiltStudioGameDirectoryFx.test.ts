@@ -48,12 +48,10 @@ const descriptor = (
 	contentHash = "a".repeat(64),
 ): GameDirectoryFileSchema.Type => ({
 	packageId: artifact.projectId,
-	filename: "installed",
 	contentHash,
 	title: "Installed title is not identity",
 	version,
 	serakki: SerakkiAppVersion,
-	projectRevision: 1,
 	source,
 	overridesBundled: false,
 });

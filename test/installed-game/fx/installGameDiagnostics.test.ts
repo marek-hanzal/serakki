@@ -53,7 +53,6 @@ it("archives the exact terminal capture and settles its write before the host re
 					title: "Test",
 					version: "1.0",
 					serakki: SerakkiAppVersion,
-					projectRevision: 1,
 					source: "bundled",
 				},
 				incidentStorage: {
@@ -156,7 +155,6 @@ it("keeps an archive defect ancillary to the original captured failure", async (
 					title: "Test",
 					version: "1.0",
 					serakki: SerakkiAppVersion,
-					projectRevision: 1,
 					source: "bundled",
 				},
 				incidentStorage: {

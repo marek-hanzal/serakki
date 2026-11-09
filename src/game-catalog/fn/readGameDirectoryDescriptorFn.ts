@@ -26,10 +26,8 @@ export const readGameDirectoryDescriptorFn = (
 				}),
 		version: version.data,
 		serakki: serakki.data,
-		projectRevision: file.projectRevision,
 		source: file.source,
 		overridesBundled: file.overridesBundled,
 		isDefault: file.isDefault,
-		filename: file.filename,
 	};
 };

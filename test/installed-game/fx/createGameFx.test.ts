@@ -137,12 +137,10 @@ const createStorages = async (version = "1.0", introduction?: string) => {
 	const file: GameDirectoryStorage.InstalledFile = {
 		resourceSessionId: "installation:test",
 		packageId: testGameDirectoryConfig.meta.id,
-		filename: "test-game",
 		contentHash: "a".repeat(64),
 		title: testGameDirectoryConfig.meta.title,
 		version,
 		serakki: SerakkiAppVersion,
-		projectRevision: 1,
 		config: {
 			...testGameDirectoryConfig,
 			meta: {

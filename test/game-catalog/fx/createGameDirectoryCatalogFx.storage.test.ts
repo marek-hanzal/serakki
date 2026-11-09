@@ -9,12 +9,10 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 it("pins one storage for default catalog mutations and their recovery reads despite caller replacement", async () => {
 	const file: GameDirectoryFileSchema.Type = {
 		packageId: "catalog:selected",
-		filename: "selected.directory",
 		contentHash: "a".repeat(64),
 		title: "Selected",
 		version: "1.0",
 		serakki: SerakkiAppVersion,
-		projectRevision: 1,
 		source: "user",
 		overridesBundled: false,
 	};

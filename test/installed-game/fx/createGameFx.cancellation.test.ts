@@ -29,12 +29,10 @@ it.effect(
 			const config = createJobTestConfig();
 			const file: GameDirectoryStorage.InstalledFile = {
 				packageId: config.meta.id,
-				filename: "test-game",
 				contentHash: "a".repeat(64),
 				title: config.meta.title,
 				version: "1.0",
 				serakki: SerakkiAppVersion,
-				projectRevision: 1,
 				config,
 				resources: [],
 				source: "user",

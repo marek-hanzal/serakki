@@ -50,11 +50,9 @@ const setupFn = async (installedMajor?: number) => {
 			: [
 					{
 						packageId: project.projectId,
-						filename: "installed",
 						title: "Installed",
 						version: `${installedMajor}.0`,
 						contentHash: "a".repeat(64),
-						projectRevision: project.revision,
 						serakki: SerakkiAppVersion,
 						source: "user",
 						overridesBundled: false,
@@ -67,11 +65,9 @@ const setupFn = async (installedMajor?: number) => {
 			Effect.map((layout) => {
 				const descriptor: GameDirectoryFileSchema.Type = {
 					packageId: project.projectId,
-					filename: "installed",
 					title: "Installed",
 					version: layout.version,
 					contentHash: layout.contentHash,
-					projectRevision: layout.projectRevision,
 					serakki: layout.serakki,
 					source: "user",
 					overridesBundled: false,
@@ -178,7 +174,7 @@ it("reuses exact native builds across detached reads and Notes, then installs re
 	if (next.type !== "ready") throw new Error("Missing installed replacement.");
 	expect(next.games[0]?.contentHash).toBe(rebuilt.contentHash);
 	expect(next.games[0]?.contentHash).not.toBe(first.games[0]?.contentHash);
-	expect(next.games[0]?.projectRevision).toBe(project.revision);
+	expect(rebuilt.pack.projectRevision).toBe(project.revision);
 });
 
 it.each([

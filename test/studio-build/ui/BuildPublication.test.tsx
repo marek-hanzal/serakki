@@ -304,7 +304,6 @@ it.each([
 				Effect.as({
 					packageId: request.packageId,
 					contentHash: request.contentHash,
-					projectRevision: request.expectedRevision,
 					title: "Build",
 					version: "1.0",
 					source: "user",
