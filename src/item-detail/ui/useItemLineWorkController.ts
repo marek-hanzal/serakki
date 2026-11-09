@@ -103,8 +103,11 @@ export const useItemLineWorkController = ({
 		cancelJobDisabled: disabled || result.waiting || !canCancelFn(detail),
 		cancelJobFn: () => {
 			if (!admission.active || disabled || jobId === undefined) return;
+			const owner = intent?.owner;
 			if (
-				!intent?.canSubmitFn({
+				intent === undefined ||
+				owner?.itemId !== ownerItemId ||
+				!intent.canSubmitFn({
 					ownerItemId,
 					productionUid,
 					jobId,
@@ -118,6 +121,10 @@ export const useItemLineWorkController = ({
 				payload: {
 					origin: intent.origin,
 					ownerItemId,
+					ownerIdentity: {
+						itemUid: owner.itemUid,
+						location: owner.location,
+					},
 					jobId,
 				},
 			});

@@ -660,24 +660,26 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 
 	const pumpViewFn = () => {
 		if (viewPump !== null) return viewPump;
+		if (!active || sentViewRevision >= desiredView.viewRevision) return Promise.resolve();
 		viewPump = (async () => {
-			while (active && sentViewRevision < desiredView.viewRevision) {
-				const selection = desiredView;
-				await rawRequestFn({
-					op: "view.set",
-					payload: selection,
-				});
-				sentViewRevision = selection.viewRevision;
-			}
-		})()
-			.catch((cause) => {
+			try {
+				while (active && sentViewRevision < desiredView.viewRevision) {
+					const selection = desiredView;
+					await rawRequestFn({
+						op: "view.set",
+						payload: selection,
+					});
+					sentViewRevision = selection.viewRevision;
+				}
+			} catch (cause) {
 				if (detailWatch !== null) detailWatch.rejectFn(normalizeGameWorkerErrorFn(cause));
 				if (status?.lifecycle === "active" || status?.lifecycle === "prepared")
 					failStopFn("presentation", cause);
-			})
-			.finally(() => {
+			} finally {
+				// Release ownership in the same turn that checks the latest desired revision.
 				viewPump = null;
-			});
+			}
+		})();
 		return viewPump;
 	};
 	const updateViewFn = (
@@ -691,24 +693,28 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	};
 	const pumpPlaybackFn = () => {
 		if (playbackPump !== null) return playbackPump;
+		if (!active || sentPlaybackRevision >= playbackRevision) return Promise.resolve();
 		playbackPump = (async () => {
-			while (active && sentPlaybackRevision < playbackRevision) {
-				const revision = playbackRevision;
-				const reply = await rawRequestFn({
-					op: "playback.set",
-					payload: {
-						playbackRevision: revision,
-						mode,
-						paused: mode === "manual" || pauseReasons.size > 0,
-					},
-				});
-				// Loading adopts the last Tick that held the simulation gate before its pause ACK.
-				if (pauseReasons.has("loading")) await waitForSequenceFn(reply.sequence);
-				sentPlaybackRevision = revision;
+			try {
+				while (active && sentPlaybackRevision < playbackRevision) {
+					const revision = playbackRevision;
+					const reply = await rawRequestFn({
+						op: "playback.set",
+						payload: {
+							playbackRevision: revision,
+							mode,
+							paused: mode === "manual" || pauseReasons.size > 0,
+						},
+					});
+					// Loading adopts the last Tick that held the simulation gate before its pause ACK.
+					if (pauseReasons.has("loading")) await waitForSequenceFn(reply.sequence);
+					sentPlaybackRevision = revision;
+				}
+			} finally {
+				// New callers must never join a drain that has already observed its last revision.
+				playbackPump = null;
 			}
-		})().finally(() => {
-			playbackPump = null;
-		});
+		})();
 		return playbackPump;
 	};
 	const setPauseReasonFn: GameWorkerClient["setPauseReasonFn"] = (

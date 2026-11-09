@@ -6,7 +6,6 @@ import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RemoveItemCommand } from "~/item-interaction/type/RemoveItemCommand";
 import { readBoardItemReferenceFx } from "~/item-interaction/fx/readBoardItemReferenceFx";
-import { BoardItemReferenceConflictError } from "~/item-interaction/error/BoardItemReferenceConflictError";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
@@ -35,18 +34,9 @@ export const removeItemRuntimeTransitionFx = Effect.fnUntraced(function* (
 				kind: "semantic",
 			},
 			({ item: reference }) =>
-				Effect.gen(function* () {
-					const item = yield* readBoardItemReferenceFx({
-						reference,
-						runtime,
-					});
-					if (reference.location.space !== runtime.currentSpace)
-						return yield* Effect.fail(
-							new BoardItemReferenceConflictError({
-								itemId: reference.itemId,
-							}),
-						);
-					return item;
+				readBoardItemReferenceFx({
+					reference,
+					runtime,
 				}),
 		)
 		.with(

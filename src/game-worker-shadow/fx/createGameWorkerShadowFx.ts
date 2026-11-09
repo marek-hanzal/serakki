@@ -89,9 +89,9 @@ const encodeComparableFn = (value: unknown) =>
 			: entry,
 	);
 
-// The native diagnostic replays domain start; the TS Worker owns the player's exact control.
-const playerStartPattern = {
-	op: "production.start",
+// The native diagnostic replays the domain command; the TS Worker admits the player's control.
+const playerJobControlPattern = {
+	op: P.union("production.start", "production.cancelJob"),
 	payload: {
 		ownerIdentity: P._,
 	},
@@ -342,16 +342,18 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 			next !== before &&
 			(next.simulationElapsedMs ?? 0) > 0;
 		const wireOperation = match(operation)
-			.with(playerStartPattern, ({ op, payload: { ownerItemId, productionUid } }) => ({
-				op,
-				payload: {
-					origin: {
-						kind: "tool",
+			.with(
+				playerJobControlPattern,
+				({ op, payload: { ownerIdentity: _ownerIdentity, ...payload } }) => ({
+					op,
+					payload: {
+						...payload,
+						origin: {
+							kind: "tool",
+						},
 					},
-					ownerItemId,
-					productionUid,
-				},
-			}))
+				}),
+			)
 			.otherwise((intent) => intent);
 		try {
 			const { source, recordedApplyMs } = await transport.applyRecordedFn(
@@ -456,9 +458,9 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 							if (intent === undefined) return stopFn("unlabelled-failure");
 							const error = Cause.findError(cause);
 							if (Result.isFailure(error)) return stopFn("primary-defect", intent.op);
-							// This admission refusal never reaches the domain start or mutates its Runtime.
+							// A refused player control never reaches the domain command or mutates Runtime.
 							if (
-								isMatching(playerStartPattern, intent) &&
+								isMatching(playerJobControlPattern, intent) &&
 								isMatching(
 									P.union(
 										{

@@ -8,7 +8,6 @@ import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardItemReference } from "~/item-interaction/type/BoardItemReference";
 import { readBoardItemReferenceFx } from "~/item-interaction/fx/readBoardItemReferenceFx";
-import { BoardItemReferenceConflictError } from "~/item-interaction/error/BoardItemReferenceConflictError";
 
 export namespace readActionLineStartTargetFx {
 	export interface Props {
@@ -37,12 +36,6 @@ export const readActionLineStartTargetFx = Effect.fnUntraced(function* ({
 					},
 					runtime,
 				});
-	if (ownerIdentity !== undefined && ownerIdentity.location.space !== runtime.currentSpace)
-		return yield* Effect.fail(
-			new BoardItemReferenceConflictError({
-				itemId: ownerItemId,
-			}),
-		);
 	const line = readActionLineFn({
 		item: owner.item,
 	});

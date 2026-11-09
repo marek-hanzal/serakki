@@ -7,7 +7,9 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { GameSession } from "~/game-session/type/GameSession";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import type { modifyRuntimeWithTransitionFx } from "~/game-runtime/fx/modifyRuntimeWithTransitionFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -97,17 +99,20 @@ const config = GameConfigSchema.parse({
 type OperationCaller = (
 	operation: runGameWorkerOperationFx.Operation,
 	selectedContext?: RequestContext,
+	mutationRequested?: Deferred.Deferred<void>,
 ) => Promise<runGameWorkerOperationFx.Result>;
 const withSessionFn = async (
 	runFn: (session: GameSession, requestFn: OperationCaller) => Promise<void>,
 	source = config,
+	cheats = false,
 ) => {
 	const prepared = prepareGameConfigFn(source);
 	const session = await createTestGameSession({
 		config: prepared,
 		startPaused: true,
+		cheatsEnabledFx: Effect.succeed(cheats),
 	});
-	const requestFn: OperationCaller = (operation, selectedContext = context) =>
+	const requestFn: OperationCaller = (operation, selectedContext = context, mutationRequested) =>
 		Effect.runPromise(
 			Effect.gen(function* () {
 				const originError = readGameWorkerOriginErrorFn({
@@ -116,7 +121,35 @@ const withSessionFn = async (
 				});
 				if (originError !== null) return yield* Effect.fail(originError);
 				return yield* runGameWorkerOperationFx({
-					session,
+					session:
+						mutationRequested === undefined
+							? session
+							: {
+									...session,
+									runFx: (effect) =>
+										session.runFx(
+											Effect.gen(function* () {
+												const store = yield* RuntimeStoreFx;
+												return yield* effect.pipe(
+													Effect.provideService(RuntimeStoreFx, {
+														...store,
+														modifyEffectFx: (updateFx, onCommitFn) =>
+															Deferred.succeed(
+																mutationRequested,
+																undefined,
+															).pipe(
+																Effect.andThen(
+																	store.modifyEffectFx(
+																		updateFx,
+																		onCommitFn,
+																	),
+																),
+															),
+													}),
+												);
+											}),
+										),
+								},
 					config: prepared,
 					operation,
 					context: selectedContext,
@@ -130,6 +163,39 @@ const withSessionFn = async (
 	} finally {
 		await Effect.runPromise(session.disposeWithoutSaveFx);
 	}
+};
+
+const behindHeldWriteFn = async (
+	session: GameSession,
+	updateFx: modifyRuntimeWithTransitionFx.Update<void, never, never>,
+	requestFn: (mutationRequested: Deferred.Deferred<void>) => Promise<void>,
+) => {
+	const entered = Deferred.makeUnsafe<void>();
+	const release = Deferred.makeUnsafe<void>();
+	const precedingWrite = Effect.runPromise(
+		session.runFx(
+			modifyRuntimeFx((runtime) =>
+				Effect.gen(function* () {
+					yield* Deferred.succeed(entered, undefined);
+					yield* Deferred.await(release);
+					return yield* updateFx(runtime);
+				}),
+			),
+		),
+	);
+	await Effect.runPromise(Deferred.await(entered));
+	const mutationRequested = Deferred.makeUnsafe<void>();
+	const request = requestFn(mutationRequested);
+	try {
+		await Promise.race([
+			Effect.runPromise(Deferred.await(mutationRequested)),
+			request,
+		]);
+	} finally {
+		Effect.runSync(Deferred.succeed(release, undefined));
+		await precedingWrite;
+	}
+	await request;
 };
 
 const ownerIdentity = {
@@ -350,6 +416,149 @@ describe("runGameWorkerOperationFx", () => {
 			}, source);
 		}
 	});
+	it("rechecks Run while inside the queued Stop mutation and retains exact tool cancellation", async () => {
+		const source = createJobTestConfig();
+		source.items.forge.production!.lines[0].runWhile = "condition:daytime";
+		await withSessionFn(async (session, requestFn) => {
+			await Effect.runPromise(session.runFx(prepareJobLineFx()));
+			const { job } = await Effect.runPromise(
+				session.runFx(
+					startLineFx({
+						ownerItemId,
+						productionUid: first,
+					}),
+				),
+			);
+			const before = session.getTransitionSnapshotFn();
+			await behindHeldWriteFn(
+				session,
+				(runtime) =>
+					Effect.succeed([
+						undefined,
+						{
+							...runtime,
+							time: 0,
+						},
+					] as const),
+				async (queued) => {
+					await expect(
+						requestFn(
+							{
+								op: "production.cancelJob",
+								payload: {
+									origin: detail,
+									ownerItemId,
+									ownerIdentity,
+									jobId: job.id,
+								},
+							},
+							context,
+							queued,
+						),
+					).rejects.toMatchObject({
+						code: "control-unavailable",
+					});
+				},
+			);
+			const after = session.getTransitionSnapshotFn();
+			expect(after.sequence).toBe(before.sequence + 1);
+			expect(after.runtime.jobs).toEqual([
+				job,
+			]);
+			await expect(
+				requestFn({
+					op: "production.cancelJob",
+					payload: {
+						origin: tool,
+						ownerItemId,
+						jobId: job.id,
+					},
+				}),
+			).resolves.toMatchObject({
+				value: {
+					cancelled: true,
+				},
+			});
+		}, source);
+	});
+	it.each([
+		"item.activate",
+		"cheat.removeItem",
+	] as const)("settles an admitted %s against its original Item after navigation", async (op) => {
+		const source = createJobTestConfig();
+		source.items.forge.trigger = "action";
+		source.start.initialSpaceUids.push("remote");
+		const remote = readSpaceInstanceIdFn({
+			spaceUid: "remote",
+		});
+		await withSessionFn(
+			async (session, requestFn) => {
+				await Effect.runPromise(session.runFx(prepareJobLineFx()));
+				const operation = {
+					op,
+					payload: {
+						origin: {
+							kind: "board",
+							boardEpoch: context.boardEpoch,
+						},
+						item: {
+							itemId: ownerItemId,
+							...ownerIdentity,
+						},
+					},
+				} as const;
+				await behindHeldWriteFn(
+					session,
+					(runtime) =>
+						Effect.succeed([
+							undefined,
+							{
+								...runtime,
+								currentSpace: remote,
+							},
+						] as const),
+					async (queued) => {
+						await expect(requestFn(operation, context, queued)).resolves.toEqual({
+							op,
+							value:
+								op === "item.activate"
+									? "accepted"
+									: {
+											removed: true,
+										},
+						});
+					},
+				);
+				const { runtime } = session.getTransitionSnapshotFn();
+				expect(runtime.currentSpace).toBe(remote);
+				if (op === "item.activate") {
+					expect(runtime.jobs).toMatchObject([
+						{
+							ownerItemId,
+							productionUid: first,
+						},
+					]);
+					expect(runtime.items.filter(({ item }) => item.uid === "water")).toHaveLength(
+						3,
+					);
+				} else {
+					expect(runtime.items.some(({ id }) => id === ownerItemId)).toBe(false);
+				}
+				const before = session.getTransitionSnapshotFn();
+				await expect(
+					requestFn(operation, {
+						...context,
+						currentSpace: remote,
+					}),
+				).rejects.toMatchObject({
+					code: "retired-view",
+				});
+				expect(session.getTransitionSnapshotFn()).toBe(before);
+			},
+			source,
+			true,
+		);
+	});
 	it("never substitutes a newer active Job for a retired identity", async () => {
 		await withSessionFn(async (session, requestFn) => {
 			await Effect.runPromise(session.runFx(spawnOwnerFx));
@@ -377,12 +586,17 @@ describe("runGameWorkerOperationFx", () => {
 				jobId: job.id,
 			});
 			const retained = session.getTransitionSnapshotFn();
+			const staleOwnerIdentity = {
+				...ownerIdentity,
+				itemUid: "water",
+			};
 			await expect(
 				requestFn({
 					op: "production.cancelJob",
 					payload: {
 						origin: detail,
 						ownerItemId,
+						ownerIdentity: staleOwnerIdentity,
 						jobId: "retired-job",
 					},
 				}),
@@ -391,6 +605,19 @@ describe("runGameWorkerOperationFx", () => {
 					cancelled: false,
 				},
 			});
+			await expect(
+				requestFn({
+					op: "production.cancelJob",
+					payload: {
+						origin: detail,
+						ownerItemId,
+						ownerIdentity: staleOwnerIdentity,
+						jobId: job.id,
+					},
+				}),
+			).rejects.toMatchObject({
+				code: "stale-reference",
+			});
 			expect(session.getTransitionSnapshotFn()).toBe(retained);
 			await expect(
 				requestFn({
@@ -398,6 +625,7 @@ describe("runGameWorkerOperationFx", () => {
 					payload: {
 						origin: detail,
 						ownerItemId,
+						ownerIdentity,
 						jobId: job.id,
 					},
 				}),

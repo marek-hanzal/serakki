@@ -136,6 +136,24 @@ const fixtureFn = async (
 	};
 };
 
+const nextControlReplyFn = (worker: EventTarget, op: "view.set" | "playback.set") =>
+	new Promise<void>((resolveFn) => {
+		// Register after the client so the next intent runs just after its ACK continuation.
+		const receiveFn = (event: Event) => {
+			if (!(event instanceof MessageEvent)) return;
+			const message = GameWorkerProtocolSchema.parse(event.data);
+			if (
+				message.kind !== "reply" ||
+				message.outcome.kind !== "ok" ||
+				message.outcome.result.op !== op
+			)
+				return;
+			worker.removeEventListener("message", receiveFn);
+			resolveFn();
+		};
+		worker.addEventListener("message", receiveFn);
+	});
+
 it("keeps loading paused until the last exact scene holder retires", async () => {
 	const { client } = await fixtureFn();
 	await client.setSimulationModeFn("automatic");
@@ -149,6 +167,54 @@ it("keeps loading paused until the last exact scene holder retires", async () =>
 	expect(client.getStatusFn().playback.running).toBe(false);
 	await client.setPauseReasonFn("loading", false, newScene);
 	expect(client.getStatusFn().playback.running).toBe(true);
+});
+
+it("settles a menu pause requested while the previous playback reply drains", async () => {
+	const { client, worker } = await fixtureFn();
+	await client.setPauseReasonFn("board", false);
+	const pause = nextControlReplyFn(worker, "playback.set").then(() =>
+		client.setPauseReasonFn("menu", true),
+	);
+	await Promise.all([
+		client.setSimulationModeFn("automatic"),
+		pause,
+	]);
+	expect(client.getStatusFn().playback).toMatchObject({
+		mode: "automatic",
+		paused: true,
+		running: false,
+	});
+});
+
+it("publishes an Item Detail opened while the previous Board selection reply drains", async () => {
+	const { client, worker } = await fixtureFn();
+	const { currentSpace } = client.getStatusFn();
+	const { itemId } = await client.requestFn({
+		op: "cheat.spawnItem",
+		payload: {
+			itemUid: "water",
+			exactLocation: {
+				space: currentSpace,
+				position: {
+					x: 0,
+					y: 0,
+				},
+			},
+		},
+	});
+	const opened = nextControlReplyFn(worker, "view.set").then(() =>
+		client.observeDetailFn({
+			kind: "instance",
+			itemId,
+		}),
+	);
+	client.observeBoardFn();
+	const watch = await opened;
+	await vi.waitFor(() => expect(client.getViewFn().view.detail?.watchId).toBe(watch.watchId));
+	expect((await watch.ready).target).toMatchObject({
+		kind: "live",
+		itemId,
+	});
 });
 
 it("bounds a burst of 1000 UI mutations before transport and resolves accepted commands against applied projections", async () => {

@@ -99,7 +99,8 @@ export const resolveOrderOutcomeFx = Effect.fnUntraced(function* ({
 		selfItemId,
 		productionUid: outcome.productionUid,
 		conditionRuntime: runtime,
-		conditionContextRuntime: contextRuntime,
+		// Only a nested Self carries the contact's actual subject and Space context.
+		conditionContextRuntime: selfItemId === undefined ? undefined : contextRuntime,
 		candidates: candidates
 			.toSorted((left, right) =>
 				compareItemQueryCandidatesFn({

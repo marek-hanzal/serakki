@@ -77,7 +77,7 @@ Every runtime item represents one instance. Each start entry creates one identit
 
 ## Production starts and paid work
 
-A Line is a Production-owned recipe with an immutable project-unique `uid`, presentation, inputs, fixed work time and optional Outcomes. Production owns its availability and paid Job lifecycle. Its title is presentation only. Studio creation and copying assign fresh definition UIDs; editing and reordering retain them.
+A Line is a Production-owned recipe with an immutable project-unique `uid`, presentation, inputs, fixed work time and a required Outcome plan. Production owns its availability and paid Job lifecycle. Its title is presentation only. Studio creation and copying assign fresh definition UIDs; editing and reordering retain them.
 
 Optional `production` owns timed Lines in `production.lines`. Each row carries its recipe fields, fixed `runtimeMs`, `ui`, optional Artwork and Available/Run while/Visible Conditions. Production starts address one exact recipe UID. Action presentation or activation requires exactly one owned recipe and never chooses a fallback. Material inputs require an exact positive integer quantity per run; Outcome quantities remain positive and finite.
 
@@ -239,7 +239,7 @@ Initialized global and Item-owned Inventory instances retain independent content
 
 ### Line triggers and authoring
 
-A Line is an embedded Production recipe. It owns inputs and optional Outcomes; the Production row additionally owns its duration and presentation. Apply/Receive and Intervals own direct Outcome plans.
+A Line is an embedded Production recipe. It owns inputs and a required Outcome plan; the Production row additionally owns its duration and presentation. Apply/Receive and Intervals own direct Outcome plans.
 
 Studio authors each recipe under the capability that runs it. Removing a consumer removes its recipes. Save checks the owner’s Condition references. A Game session uses one immutable configuration. Jobs address their exact recipe by its authored UID in `productionUid`; there is no runtime recipe redirection, detached Job or captured recipe copy.
 
@@ -327,7 +327,7 @@ Order immediately starts one exact Production recipe on one real Item instance. 
 
 Each candidate uses the same canonical immediate start as a player. The first idle candidate with passing Available and Run while Conditions and complete inputs starts and ends the search. Busy owners, unavailable Conditions and missing material continue to the next candidate. Invalid authored references and engine defects retain their error channel. Rejected candidates publish no identity, payment, work or facts. Retired Self makes Self Order a no-op. If nobody can start, Order blocks the complete owning attempt under the caller's normal wait/skip policy.
 
-Target existence, idle status and input payment read the unpublished draft, including earlier sibling Outcomes and input consumption. Condition facts remain pinned to the outer attempt, with each target's exact subject and origin captured during resolution. A nested Self retains its actual pre-effect context independently of the author and outer population. Successful start pays once and creates a Job; output always waits for a later eligible Tick, including zero duration. Earlier Orders cannot provide their outputs to later siblings in the same attempt. A blocked output keeps paid work. No request or deferred dispatch pass exists.
+Target existence, idle status and input payment read the unpublished draft, including earlier sibling Outcomes and input consumption. Condition facts remain pinned to the outer attempt, with each target's exact subject and origin captured during resolution. Query candidates use the outer snapshot for their Space environment as well. A nested Self retains its actual pre-effect context independently of the author and outer population. Successful start pays once and creates a Job; output always waits for a later eligible Tick, including zero duration. Earlier Orders cannot provide their outputs to later siblings in the same attempt. A blocked output keeps paid work. No request or deferred dispatch pass exists.
 
 Start and the caller's other Outcomes commit together. A later sibling block rolls the provisional start and payment back without searching another candidate or backtracking across the table. After commit, cancellation is independent and does not undo caller Outcomes. Order calls ordinary Production start directly and consumes no Move allowance. It cannot synchronously recurse through another Job’s output. At Tick, completion follows the frozen cohort and stable Job ID order; new work created during that step waits for a later eligible step.
 
@@ -355,7 +355,7 @@ A blocked Move discards every sibling Outcome and world change in the owning att
 
 Every admitted invocation reserves one outer random ticket. A tagged substream chooses a wandering step so local path choices do not shift later sibling draws. Dead, held and allowance-exhausted non-admissions draw nothing.
 
-Every successful Move emits `item:moved` with its selected source and destination cells; an empty-cell Move also emits `item:placed`, while an occupied-cell Move emits `item:interacted` so both Move and interaction SFX remain assignable. Move is available only in Production and Intervals. Contact may run Apply/Receive, whose participant branches exclude Move in every Sequence, roll and weighted alternative. A contact cannot synchronously start another Move. Other Outcomes and each participant’s exact Self retain their ordinary semantics.
+Every successful Move records `item:moved` with its selected source and destination cells. An empty-cell Move also records `item:placed`; publication retains placement only when the exact Item still occupies that cell at the end of the committed batch. An occupied-cell Move records `item:interacted` so both Move and interaction SFX remain assignable. Move is available only in Production and Intervals. Contact may run Apply/Receive, whose participant branches exclude Move in every Sequence, roll and weighted alternative. A contact cannot synchronously start another Move. Other Outcomes and each participant’s exact Self retain their ordinary semantics.
 
 Existing lifecycle settlement and pinned rule snapshots remain authoritative. Outcome application also retains the live ownership from before its settlement effects, independently of the pinned condition snapshot. If an Inventory created earlier in the same transaction is destroyed, later outcomes anchored there are skipped rather than recreating its address as an ordinary Space. Conditions are not re-evaluated against the intermediate draft.
 
@@ -420,7 +420,7 @@ SFX use their independent bounded voice mixer. Zero master or SFX volume skips n
 
 Item UI and trigger do not suppress the committed Job/audio family: started, completed and aborted all follow the existing event cues. Presentation no longer supplies an implicit mute policy. Sound authoring uses this global event-to-SFX map; Item UI and Trigger do not mute committed event sounds.
 
-Within one committed batch, `item:moved` owns that identity's relocation sound: its `item:placed` facts remain available to gameplay and presentation without additional placement SFX, including a Move-triggered interaction return. Placements of other identities and Move-triggered interactions retain their sounds.
+Within one committed batch, `item:moved` owns that identity's relocation sound: its surviving `item:placed` events remain available to presentation without additional placement SFX, including a Move-triggered interaction return. Placements of other identities and Move-triggered interactions retain their sounds.
 
 Committed gameplay SFX play only for facts rooted in the currently presented Space at that commit. Each fact retains its physical Space at emission, before later movement, removal or ownership changes in the same replay. Owner-based facts capture this Space explicitly; Board-location facts already carry it. Audio never reconstructs event history from the two endpoint snapshots. Hidden Spaces continue simulating silently. Space navigation itself remains audible, and direct presentation SFX still follow visible player interaction.
 

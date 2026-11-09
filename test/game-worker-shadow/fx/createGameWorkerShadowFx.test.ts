@@ -378,8 +378,18 @@ describe("Rust Worker shadow lifetime", () => {
 			const reports: createGameWorkerShadowFx.Report[] = [];
 			const transport: RustShadowTransport = {
 				initializeFn: async () => JSON.stringify(checkpoint),
-				applyRecordedFn: async () => {
+				applyRecordedFn: async (operation) => {
 					applies += 1;
+					expect(JSON.parse(operation)).toEqual({
+						op: "production.cancelJob",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: "missing-owner",
+							jobId: "missing-job",
+						},
+					});
 					const source = JSON.stringify({
 						...checkpoint,
 						outcome: {
@@ -419,9 +429,20 @@ describe("Rust Worker shadow lifetime", () => {
 					op: "production.cancelJob",
 					payload: {
 						origin: {
-							kind: "tool",
+							kind: "detail",
+							watchId: 1,
 						},
 						ownerItemId: "missing-owner",
+						ownerIdentity: {
+							itemUid: "forge",
+							location: {
+								space: "home",
+								position: {
+									x: 0,
+									y: 0,
+								},
+							},
+						},
 						jobId: "missing-job",
 					},
 				}),

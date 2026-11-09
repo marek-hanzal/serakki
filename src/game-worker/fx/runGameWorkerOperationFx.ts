@@ -8,7 +8,6 @@ import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerPr
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readItemLinePresentationFx } from "~/item-detail/fx/readItemLinePresentationFx";
 import { readItemLineControlEnabledFx } from "~/item-detail/fx/readItemLineControlEnabledFx";
@@ -59,26 +58,7 @@ export namespace runGameWorkerOperationFx {
 	}
 }
 
-const assertLineControlFx = Effect.fnUntraced(function* (
-	props: readItemLinePresentationFx.Props & {
-		readonly origin: GameWorkerProtocolSchema.Origin;
-	},
-) {
-	if (props.origin.kind === "tool") return;
-	// Start already checked the exact producer. Board navigation cannot revoke an admitted start.
-	if (props.jobId !== undefined) {
-		const runtime = yield* readRuntimeFx();
-		const owner = runtime.items.find(({ id }) => id === props.ownerItemId);
-		if (
-			owner === undefined ||
-			(props.origin.kind === "board" && owner.location.space !== runtime.currentSpace)
-		)
-			return yield* Effect.fail({
-				code: "owner-unavailable",
-				message: "The action owner is unavailable.",
-				itemId: props.ownerItemId,
-			} satisfies GameWorkerErrorSchema.Type);
-	}
+const assertLineControlFx = Effect.fnUntraced(function* (props: readItemLinePresentationFx.Props) {
 	if (
 		!(yield* readItemLinePresentationFx(props)) ||
 		!(yield* readItemLineControlEnabledFx(props))
@@ -309,29 +289,38 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 				op: "production.cancelJob",
 			},
 			({ op, payload }) =>
-				Effect.gen(function* () {
-					const job = runtime.jobs.find(
-						({ id, ownerItemId }) =>
-							id === payload.jobId && ownerItemId === payload.ownerItemId,
-					);
-					if (job === undefined)
-						return {
+				match(payload)
+					.with(
+						{
+							ownerIdentity: P._,
+						},
+						({ ownerIdentity, ownerItemId, jobId }) =>
+							cancelItemJobFx(payload, (job, runtime) =>
+								Effect.gen(function* () {
+									yield* readBoardItemReferenceFx({
+										reference: {
+											itemId: ownerItemId,
+											...ownerIdentity,
+										},
+										runtime,
+									});
+									yield* assertLineControlFx({
+										ownerItemId,
+										jobId,
+										productionUid: job.productionUid,
+									});
+								}),
+							),
+					)
+					.otherwise(() => cancelItemJobFx(payload))
+					.pipe(
+						Effect.map((cancelled) => ({
 							op,
 							value: {
-								cancelled: false,
+								cancelled,
 							},
-						};
-					yield* assertLineControlFx({
-						...payload,
-						productionUid: job.productionUid,
-					});
-					return {
-						op,
-						value: {
-							cancelled: yield* cancelItemJobFx(payload),
-						},
-					};
-				}),
+						})),
+					),
 		)
 		.with(
 			{

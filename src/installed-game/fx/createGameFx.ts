@@ -125,12 +125,12 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 				),
 		}).pipe(
 			Effect.mapError((cause) =>
-				state === undefined
-					? cause
-					: new GameSaveBootstrapError({
+				state !== undefined && cause.code === "saved-state-rejected"
+					? new GameSaveBootstrapError({
 							cause,
 							saveKey,
-						}),
+						})
+					: cause,
 			),
 		);
 		const retireHostFx = yield* bindGameWorkerHostFx(client);

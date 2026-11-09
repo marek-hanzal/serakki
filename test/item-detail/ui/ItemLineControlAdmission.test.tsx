@@ -221,6 +221,16 @@ it("keeps accepted Stop available when a new start is not ready", async () => {
 					watchId: 1,
 				},
 				ownerItemId: "owner:1",
+				ownerIdentity: {
+					itemUid: "owner",
+					location: {
+						space: "space",
+						position: {
+							x: 0,
+							y: 0,
+						},
+					},
+				},
 				jobId: "job:accepted",
 			},
 		},

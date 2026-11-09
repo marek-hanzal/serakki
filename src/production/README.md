@@ -33,7 +33,7 @@ Each Apply/Receive branch owns a direct sequence, Chance rolls or weighted Outco
 
 ## Shared evaluation and caller policy
 
-[evaluateProductionLineFx](fx/evaluateProductionLineFx.ts) evaluates the recipe’s start-only Available and ongoing Run while Conditions from pinned facts. Order supplies the outer query and time snapshot plus the captured pre-effect Space context. Complete input readiness uses the current draft. It exposes the concrete input plan without moving material, creating a Job or deciding lifecycle policy.
+[evaluateProductionLineFx](fx/evaluateProductionLineFx.ts) evaluates the recipe’s start-only Available and ongoing Run while Conditions from pinned facts. Query Order uses the outer snapshot for candidates and Conditions. A nested Self Order also supplies its captured pre-effect Space context. Complete input readiness uses the current draft. It exposes the concrete input plan without moving material, creating a Job or deciding lifecycle policy.
 
 [createLineAdmissionSnapshotFx](../production-job/fx/createLineAdmissionSnapshotFx.ts) pins structural reads to one exact Runtime. Item reads reuse the supplied [RuntimeItemIndexFx](../game-runtime/context/RuntimeItemIndexFx.ts) and read values from that exact Item array; indexless callers retain their first-occurrence Map. Preparation stays lazy, every read rejects a different Runtime, and live rules and input plans are never cached.
 

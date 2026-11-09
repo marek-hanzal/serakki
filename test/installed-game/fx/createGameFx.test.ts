@@ -30,8 +30,10 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 import { createGameFx as createGameFromPackageFx } from "~/installed-game/fx/createGameFx";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
+import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { installTestPngDecoder } from "~test/game-directory-support/fn/createTestPngBytes";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
@@ -931,6 +933,88 @@ describe("createGameFx", () => {
 
 		expect(createObjectUrl).not.toHaveBeenCalled();
 		expect(storages.readSaved()).not.toBeNull();
+	});
+
+	it("leaves a healthy Current recoverable through ordinary load after Worker transport failure", async () => {
+		const storages = await createStorages();
+		const loadProps = {
+			packageId: storages.packageId,
+			directoryStorage: storages.directoryStorage,
+			saveStorage: storages.saveStorage,
+		};
+		const first = await Effect.runPromise(createActiveGameFx(loadProps));
+		await Effect.runPromise(first.disposeFx);
+		const bytes = storages.readSaved();
+		if (bytes === null) throw new Error("Expected Current save bytes.");
+		const writeFx = vi.spyOn(storages.saveStorage, "writeFx");
+		const Worker = globalThis.Worker;
+		vi.stubGlobal(
+			"Worker",
+			class extends Worker {
+				override postMessage(message: unknown) {
+					const parsed = GameWorkerProtocolSchema.parse(message);
+					if (parsed.kind === "request" && parsed.operation.op === "session.open") {
+						expect(parsed.operation.payload.initial.kind).toBe("restore");
+						queueMicrotask(() => this.dispatchEvent(new Event("error")));
+						return;
+					}
+					super.postMessage(message);
+				}
+			},
+		);
+
+		await expect(Effect.runPromise(createGameFx(loadProps))).rejects.toMatchObject({
+			code: "outcome-unknown",
+		});
+		vi.stubGlobal("Worker", Worker);
+		const restored = await Effect.runPromise(createGameFx(loadProps));
+		await Effect.runPromise(restored.disposeWithoutSaveFx);
+
+		expect(writeFx).not.toHaveBeenCalled();
+		expect(storages.readClearCount()).toBe(0);
+		expect(storages.readSaved()).toEqual(bytes);
+	});
+
+	it("identifies Current as the cause when its configured home is missing from State", async () => {
+		const storages = await createStorages();
+		const currentSpace = readSpaceInstanceIdFn({
+			spaceUid: "room-7",
+		});
+		const bytes = encodeSerakkiSaveFn({
+			version: storages.descriptor.version,
+			state: {
+				time: testGameDirectoryConfig.start.time,
+				cheats: {
+					everEnabled: false,
+					speedUpGameplay: false,
+				},
+				currentSpace,
+				spaceUidByInstance: {
+					[currentSpace]: "room-7",
+				},
+				items: [],
+				jobs: [],
+			},
+		});
+		storages.setSaved(bytes);
+
+		await expect(
+			Effect.runPromise(
+				createGameFx({
+					packageId: storages.packageId,
+					directoryStorage: storages.directoryStorage,
+					saveStorage: storages.saveStorage,
+				}),
+			),
+		).rejects.toMatchObject({
+			_tag: "GameSaveBootstrapError",
+			cause: {
+				code: "saved-state-rejected",
+			},
+			saveKey: storages.saveKey,
+		});
+		expect(storages.readClearCount()).toBe(0);
+		expect(storages.readSaved()).toEqual(bytes);
 	});
 
 	it("releases an acquired installation when bootstrap is interrupted before a session exists", async () => {

@@ -3,6 +3,7 @@ import { Effect, Layer } from "effect";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { GameLoopLayerFx } from "~/game-tick/layer/GameLoopLayerFx";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
+import { GameSessionHydrationError } from "~/game-session/error/GameSessionHydrationError";
 import { TickLayerFx } from "~/game-tick/layer/TickLayerFx";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -48,6 +49,15 @@ export const GameSessionLayerFx = ({
 	return Layer.unwrap(
 		fromStateFx({
 			state,
-		}).pipe(Effect.provideService(GameConfigFx, config), Effect.map(makeSessionLayer)),
+		}).pipe(
+			Effect.mapError(
+				(cause) =>
+					new GameSessionHydrationError({
+						cause,
+					}),
+			),
+			Effect.provideService(GameConfigFx, config),
+			Effect.map(makeSessionLayer),
+		),
 	);
 };

@@ -221,6 +221,48 @@ describe("compiled game admission", () => {
 			}).pipe(Effect.provide(NodeServices.layer)),
 	);
 
+	it.effect("rejects compiled resources that resolve to the same portable media filename", () =>
+		Effect.gen(function* () {
+			const fs = yield* FileSystem.FileSystem;
+			const path = yield* Path.Path;
+			const root = yield* fs.makeTempDirectoryScoped();
+			yield* writeTestGameDirectoryFx(root, config);
+			const packPath = path.join(root, "pack.json");
+			const collidingPack = JSON.parse(yield* fs.readFileString(packPath));
+			collidingPack.config.resources.hero = "A";
+			collidingPack.resources[0].uid = "A";
+			collidingPack.resources.push({
+				...collidingPack.resources[0],
+				uid: "%41",
+				type: "material",
+				title: "Material bake",
+			});
+			yield* fs.writeFileString(packPath, JSON.stringify(collidingPack));
+			expect(
+				yield* Effect.result(
+					readGameDirectoryFx({
+						input: root,
+					}),
+				),
+			).toMatchObject({
+				_tag: "Failure",
+				failure: {
+					_tag: "GameValidationError",
+					diagnostics: [
+						{
+							issueCode: "resource-path-collision",
+							path: [
+								"resources",
+								1,
+								"uid",
+							],
+						},
+					],
+				},
+			});
+		}).pipe(Effect.provide(NodeServices.layer)),
+	);
+
 	it.effect(
 		"pins pack metadata and verifies media bytes only at the explicit artifact boundary",
 		() =>

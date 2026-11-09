@@ -240,9 +240,19 @@ const openSchema = z
 		]),
 	})
 	.strict();
-const ownerFields = {
-	origin: originSchema,
+const toolOwnerFields = {
+	origin: toolOriginSchema,
 	ownerItemId: IdSchema,
+};
+const playerOwnerFields = {
+	origin: z.discriminatedUnion("kind", [
+		boardOriginSchema,
+		detailOriginSchema,
+	]),
+	ownerItemId: IdSchema,
+	ownerIdentity: boardItemSchema.omit({
+		itemId: true,
+	}),
 };
 const enabledSchema = z
 	.object({
@@ -346,19 +356,11 @@ const operationSchema = z.discriminatedUnion("op", [
 			op: z.literal("production.start"),
 			payload: z.union([
 				z.strictObject({
-					origin: toolOriginSchema,
-					ownerItemId: IdSchema,
+					...toolOwnerFields,
 					productionUid: IdSchema,
 				}),
 				z.strictObject({
-					origin: z.discriminatedUnion("kind", [
-						boardOriginSchema,
-						detailOriginSchema,
-					]),
-					ownerItemId: IdSchema,
-					ownerIdentity: boardItemSchema.omit({
-						itemId: true,
-					}),
+					...playerOwnerFields,
 					productionUid: IdSchema,
 				}),
 			]),
@@ -367,12 +369,16 @@ const operationSchema = z.discriminatedUnion("op", [
 	z
 		.object({
 			op: z.literal("production.cancelJob"),
-			payload: z
-				.object({
-					...ownerFields,
+			payload: z.union([
+				z.strictObject({
+					...toolOwnerFields,
 					jobId: IdSchema,
-				})
-				.strict(),
+				}),
+				z.strictObject({
+					...playerOwnerFields,
+					jobId: IdSchema,
+				}),
+			]),
 		})
 		.strict(),
 	z

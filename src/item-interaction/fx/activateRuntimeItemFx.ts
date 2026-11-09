@@ -21,8 +21,7 @@ export const activateRuntimeItemFx = Effect.fnUntraced(function* ({
 		reference,
 		runtime,
 	}).pipe(Effect.catchTag("BoardItemReferenceConflictError", () => Effect.succeed(undefined)));
-	if (owner === undefined || owner.location.space !== runtime.currentSpace)
-		return "stale" satisfies activateRuntimeItemFx.Result;
+	if (owner === undefined) return "stale" satisfies activateRuntimeItemFx.Result;
 	if (owner.item.trigger === "open") return "open" satisfies activateRuntimeItemFx.Result;
 	return yield* startActionLineFx({
 		ownerItemId,

@@ -1,9 +1,10 @@
 import { createEnginePerformanceFx } from "~/game-performance/fx/createEnginePerformanceFx";
 import { ObserveSimulationAdvance } from "~/game-tick/context/ObserveSimulationAdvance";
 import { protectGameWorkerCommitFx } from "~/game-worker/fx/protectGameWorkerCommitFx";
-import { Cause, Deferred, Effect, Exit, Fiber, FiberSet, Scope, Semaphore } from "effect";
-import { match, P } from "ts-pattern";
+import { Cause, Deferred, Effect, Exit, Fiber, FiberSet, Option, Scope, Semaphore } from "effect";
+import { isMatching, match, P } from "ts-pattern";
 import { z } from "zod";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 import { GameWorkerLimits } from "~/game-worker/constant/GameWorkerLimits";
@@ -14,6 +15,7 @@ import { createGameWorkerPublicationFx } from "~/game-worker/fx/createGameWorker
 import { createGameWorkerInteractionFx } from "~/game-worker/fx/createGameWorkerInteractionFx";
 import { createGameWorkerDiagnosticsFx } from "~/game-incident/fx/createGameWorkerDiagnosticsFx";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
+import { GameSessionHydrationError } from "~/game-session/error/GameSessionHydrationError";
 import type { GameSession } from "~/game-session/type/GameSession";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -111,6 +113,28 @@ const readRequestFailureFn = (request: PendingRequest, failure: Cause.Cause<unkn
 			error,
 			fatal: false,
 		};
+	}
+	const operation = request.message.operation;
+	if (
+		isMatching(
+			{
+				op: "session.open",
+				payload: {
+					initial: {
+						kind: "restore",
+					},
+				},
+			},
+			operation,
+		)
+	) {
+		const typed = readExactCauseFailureFn(failure);
+		if (Option.isSome(typed) && typed.value instanceof GameSessionHydrationError)
+			return {
+				cause: typed.value.cause,
+				error: normalizeGameWorkerErrorFn(typed.value.cause, "saved-state-rejected"),
+				fatal: true,
+			};
 	}
 	return match(GameWorkerErrorSchema.safeParse(cause))
 		.with(

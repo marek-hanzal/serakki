@@ -23,6 +23,7 @@ export const GameWorkerErrorSchema = z
 			"interaction-busy",
 			"interaction-retired",
 			"save-failed",
+			"saved-state-rejected",
 			"invalid-runtime",
 			"projection-failed",
 			"presentation-failed",
