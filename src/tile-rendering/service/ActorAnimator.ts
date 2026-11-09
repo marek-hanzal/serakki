@@ -19,12 +19,10 @@ export namespace ActorAnimator {
 	interface AnimationBase {
 		readonly actor: TileActor;
 		readonly curve?: AnimationDriver.Curve;
-		readonly delayMs?: number;
 		readonly durationMs: number;
 		readonly onCancelFn?: () => void;
 		readonly onCompleteFn?: () => void;
 		readonly ownerKey?: string;
-		readonly repeat?: number;
 	}
 
 	export interface Pose {

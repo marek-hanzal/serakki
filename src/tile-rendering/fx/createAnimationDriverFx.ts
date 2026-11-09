@@ -11,13 +11,6 @@ import { match } from "ts-pattern";
 import type { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 
-export namespace createAnimationDriverFx {
-	export interface Props {
-		readonly cancelFrameFn?: (frameId: number) => void;
-		readonly requestFrameFn?: (callbackFn: FrameRequestCallback) => number;
-	}
-}
-
 /**
  * Owns Motion controls and springs without exposing Motion or React to Three.js domains.
  *
@@ -25,14 +18,13 @@ export namespace createAnimationDriverFx {
  * closing the driver stops all deferred callbacks before its scene destroys display objects.
  */
 export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
-	({
-		cancelFrameFn = cancelAnimationFrame,
-		requestFrameFn = requestAnimationFrame,
-	}: createAnimationDriverFx.Props = {}) =>
+	() =>
 		Effect.contextWith((context: Context.Context<DemandFrameLoop>) =>
 			Effect.sync((): AnimationDriver => {
 				const frames = Context.get(context, DemandFrameLoop);
 				const runSyncFn = Effect.runSyncWith(context);
+				const requestFrameFn = requestAnimationFrame;
+				const cancelFrameFn = cancelAnimationFrame;
 				const activeClosers = new Set<() => void>();
 				let closed = false;
 
@@ -128,12 +120,10 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
 							curve = {
 								kind: "ease-in-out",
 							} satisfies AnimationDriver.Curve,
-							delayMs = 0,
 							durationMs,
 							from,
 							onCompleteFn,
 							onUpdateFn,
-							repeat,
 							to,
 						}) =>
 							Effect.sync((): AnimationDriver.Control => {
@@ -181,7 +171,6 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
 											() => ({
 												duration: durationMs / 1000,
 												ease: "linear" as const,
-												repeat,
 												type: "keyframes" as const,
 											}),
 										)
@@ -192,13 +181,11 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
 											() => ({
 												duration: durationMs / 1000,
 												ease: "easeInOut" as const,
-												repeat,
 												type: "keyframes" as const,
 											}),
 										)
 										.exhaustive();
 									controls = animate(from, to, {
-										delay: delayMs / 1000,
 										...timing,
 										onUpdate: (latest) => {
 											if (closed || playback.state !== "active") return;

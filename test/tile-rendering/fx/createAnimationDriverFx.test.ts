@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createAnimationDriverFx } from "~/tile-rendering/fx/createAnimationDriverFx";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
@@ -23,9 +23,7 @@ interface FakeTween {
 	readonly onUpdate: (value: number) => void;
 	readonly options: {
 		readonly bounce?: number;
-		readonly delay: number;
 		readonly duration?: number;
-		readonly repeat?: number;
 		readonly type?: string;
 		readonly visualDuration?: number;
 	};
@@ -98,12 +96,10 @@ vi.mock("motion", () => {
 			to: number,
 			options: {
 				readonly bounce?: number;
-				readonly delay: number;
 				readonly duration?: number;
 				readonly ease?: string;
 				readonly onComplete: () => void;
 				readonly onUpdate: (value: number) => void;
-				readonly repeat?: number;
 				readonly type?: string;
 				readonly visualDuration?: number;
 			},
@@ -147,17 +143,16 @@ const createDriver = () => {
 	let nextFrameId = 0;
 	const invalidate = vi.fn();
 	const reportCriticalFailureFn = vi.fn();
+	vi.stubGlobal("requestAnimationFrame", (callbackFn: FrameRequestCallback) => {
+		nextFrameId += 1;
+		frameCallbacks.set(nextFrameId, callbackFn);
+		return nextFrameId;
+	});
+	vi.stubGlobal("cancelAnimationFrame", (frameId: number) => {
+		frameCallbacks.delete(frameId);
+	});
 	const driver = Effect.runSync(
-		createAnimationDriverFx({
-			cancelFrameFn: (frameId) => {
-				frameCallbacks.delete(frameId);
-			},
-			requestFrameFn: (callback) => {
-				nextFrameId += 1;
-				frameCallbacks.set(nextFrameId, callback);
-				return nextFrameId;
-			},
-		}).pipe(
+		createAnimationDriverFx().pipe(
 			Effect.provideService(DemandFrameLoop, {
 				prepareFx: Effect.void,
 				flushFx: Effect.void,
@@ -196,13 +191,16 @@ describe("animation driver", () => {
 		motionState.tweens.length = 0;
 	});
 
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
 	it("normalizes tween time, invalidates updates and suppresses callbacks after stop", () => {
 		const { driver, invalidate } = createDriver();
 		const onComplete = vi.fn();
 		const onUpdate = vi.fn();
 		const control = Effect.runSync(
 			driver.startTweenFx({
-				delayMs: 120,
 				durationMs: 450,
 				from: 0,
 				onCompleteFn: onComplete,
@@ -211,6 +209,7 @@ describe("animation driver", () => {
 			}),
 		);
 		const tween = motionState.tweens[0];
+		expect(tween?.options.duration).toBe(0.45);
 		tween?.onUpdate(0.5);
 		expect(onUpdate).toHaveBeenCalledWith(0.5);
 		expect(invalidate).toHaveBeenCalledOnce();

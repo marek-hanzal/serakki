@@ -284,19 +284,17 @@ describe("actor animator", () => {
 		Effect.runSync(
 			animator.animateFx({
 				actor: exiting,
-				channel: "lifecycle-opacity",
-				durationMs: 220,
-				ownerKey: `actor-alpha:${exiting.instanceId}`,
-				toAlpha: 0,
+				channel: "assistance-opacity",
+				durationMs: 180,
+				toAlpha: 0.5,
 			}),
 		);
 		Effect.runSync(
 			animator.animateFx({
 				actor: replacement,
-				channel: "lifecycle-opacity",
-				durationMs: 520,
-				ownerKey: `actor-alpha:${replacement.instanceId}`,
-				toAlpha: 1,
+				channel: "assistance-opacity",
+				durationMs: 180,
+				toAlpha: 0.5,
 			}),
 		);
 		expect(tweens[0]?.stop).not.toHaveBeenCalled();

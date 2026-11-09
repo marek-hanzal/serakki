@@ -148,8 +148,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 						if (channel === "pose") cancelChannelFn(actor, "swap-lift");
 						if (channel === "swap-lift" && channelsByActor.get(actor)?.has("pose"))
 							return;
-						const ownerKey =
-							animation.ownerKey ?? `${actor.instanceId ?? actor.item.id}:${channel}`;
+						const ownerKey = animation.ownerKey ?? `${actor.instanceId}:${channel}`;
 						cancelChannelFn(actor, channel);
 						cancelFn(animationsByOwner.get(ownerKey));
 						// Reentrant cancellation callbacks may logically retire the actor or this owner.
@@ -192,7 +191,6 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 							active.control = runSyncFn(
 								animationDriver.startTweenFx({
 									curve: animation.curve,
-									delayMs: animation.delayMs,
 									durationMs: animation.durationMs,
 									from: 0,
 									onUpdateFn: (progress) => {
@@ -322,7 +320,6 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 										releaseFn(active);
 										animation.onCompleteFn?.();
 									},
-									repeat: animation.repeat,
 									to: 1,
 								}),
 							);

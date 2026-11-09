@@ -40,12 +40,10 @@ export interface AnimationDriver {
 	}) => Effect.Effect<AnimationDriver.Spring, never, never>;
 	readonly startTweenFx: (props: {
 		readonly curve?: AnimationDriver.Curve;
-		readonly delayMs?: number;
 		readonly durationMs: number;
 		readonly from: number;
 		readonly onCompleteFn?: () => void;
 		readonly onUpdateFn: (value: number) => void;
-		readonly repeat?: number;
 		readonly to: number;
 	}) => Effect.Effect<AnimationDriver.Control, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;
