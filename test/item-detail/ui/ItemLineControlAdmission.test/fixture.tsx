@@ -161,17 +161,11 @@ export const setup = async ({
 		const detail = {
 			...base,
 			watchId: current,
-			target:
-				selection.kind === "definition"
-					? {
-							kind: "definition" as const,
-							itemUid: selection.itemUid,
-						}
-					: {
-							kind: "live" as const,
-							itemId: selection.itemId,
-							itemUid: "owner",
-						},
+			target: {
+				kind: "live" as const,
+				itemId: selection.itemId,
+				itemUid: "owner",
+			},
 		};
 		fixture.publishDetailFn(detail);
 		return {
@@ -250,7 +244,6 @@ export const setup = async ({
 	return {
 		...fixture,
 		container,
-		readControlFn,
 		renderFn,
 		readDetailFn,
 		buttonFn,

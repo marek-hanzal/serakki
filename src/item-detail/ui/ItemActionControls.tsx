@@ -1,6 +1,5 @@
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { LoaderCircle, Play } from "lucide-react";
-import { match } from "ts-pattern";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
@@ -25,13 +24,12 @@ const ActionButton = ({
 }: {
 	readonly detail: useItemDetailSceneController.Detail;
 	readonly line: ProductionLineSchema.Type;
-	readonly ownerItemId?: IdSchema.Type;
+	readonly ownerItemId: IdSchema.Type;
 	readonly disabled: boolean;
 }) => {
 	const { translateLineFn } = useGamePackTranslation();
 	const unavailable =
 		disabled ||
-		ownerItemId === undefined ||
 		detail.actionLineDisabled ||
 		!detail.canMake ||
 		detail.activeJob !== undefined;
@@ -95,14 +93,7 @@ export const ItemActionControls = ({
 				<ActionButton
 					detail={detail}
 					line={line}
-					ownerItemId={match(target)
-						.with(
-							{
-								kind: "runtime",
-							},
-							(target) => target.itemId,
-						)
-						.otherwise(() => undefined)}
+					ownerItemId={target.itemId}
 					disabled={disabled}
 				/>
 			)}

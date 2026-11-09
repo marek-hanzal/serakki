@@ -129,6 +129,19 @@ it("applies and ACKs a delayed old frame silently after remount, and retires his
 		await vi.waitFor(() => expect(client.getViewFn().view.board).not.toBeNull());
 		const initial = client.getViewFn().view.board;
 		if (initial === null) throw new Error("Missing initial Board.");
+		const owner = await client.requestFn({
+			op: "cheat.spawnItem",
+			payload: {
+				itemUid: "water",
+				exactLocation: {
+					space: initial.space,
+					position: {
+						x: 0,
+						y: 0,
+					},
+				},
+			},
+		});
 		await act(async () => renderFn());
 		holdViews = true;
 		const reset = client.requestFn({
@@ -141,8 +154,8 @@ it("applies and ACKs a delayed old frame silently after remount, and retires his
 		await vi.waitFor(() => expect(heldViews.length).toBe(1));
 		holdSelectionReplies = true;
 		watch = client.observeDetailFn({
-			kind: "definition",
-			itemUid: "water",
+			kind: "instance",
+			itemId: owner.itemId,
 		});
 		await vi.waitFor(() => expect(heldSelectionReplies).toHaveLength(1));
 		await act(async () => root.unmount());

@@ -2,24 +2,16 @@ import type { Effect } from "effect";
 import type * as Atom from "effect/reactivity/Atom";
 
 export namespace ItemDetailControl {
-	export type Target =
-		| {
-				readonly kind: "runtime";
-				readonly itemId: string;
-				readonly itemUid: string;
-				readonly watchId: number;
-				readonly origin: HTMLElement | null;
-				/** Automatic following keeps the open Detail's scroll instead of realigning to Lines. */
-				readonly preserveScroll?: boolean;
-				/** Terminal facts retained for presentation, never a live gameplay owner. */
-				readonly removedAtSequence?: number;
-		  }
-		| {
-				readonly kind: "definition";
-				readonly itemUid: string;
-				readonly watchId: number;
-				readonly origin: HTMLElement | null;
-		  };
+	export interface Target {
+		readonly itemId: string;
+		readonly itemUid: string;
+		readonly watchId: number;
+		readonly origin: HTMLElement | null;
+		/** Automatic following keeps the open Detail's scroll instead of realigning to Lines. */
+		readonly preserveScroll?: boolean;
+		/** Terminal facts retained for presentation, never a live gameplay owner. */
+		readonly removedAtSequence?: number;
+	}
 
 	export type State =
 		| {
@@ -52,11 +44,6 @@ export namespace ItemDetailControl {
 		readonly itemId: string;
 		readonly origin?: HTMLElement | null;
 	}
-
-	export interface OpenDefinitionProps {
-		readonly itemUid: string;
-		readonly origin?: HTMLElement | null;
-	}
 }
 
 /** Canvas-local owner for one exact Item Detail modal. */
@@ -71,9 +58,6 @@ export interface ItemDetailControl {
 	readonly state: ItemDetailControl.State;
 	readonly openItemDetailFx: (
 		props: ItemDetailControl.OpenProps,
-	) => Effect.Effect<boolean, never, never>;
-	readonly openItemDefinitionDetailFx: (
-		props: ItemDetailControl.OpenDefinitionProps,
 	) => Effect.Effect<boolean, never, never>;
 	readonly closeAtom: Atom.AtomResultFn<ItemDetailControl.CloseProps | undefined, void, never>;
 	readonly closeFx: (props?: ItemDetailControl.CloseProps) => Effect.Effect<void, never, never>;

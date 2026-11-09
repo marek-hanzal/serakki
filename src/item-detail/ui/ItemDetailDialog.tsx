@@ -28,7 +28,7 @@ export const ItemDetailDialog = ({ state }: useItemDetailMotion.Props) => {
 		phase: state.phase,
 		origin: state.target.origin,
 		restoreFocus: state.phase === "exiting" ? state.restoreFocus : true,
-		focusKey: `${state.target.kind}:${state.target.kind === "runtime" ? state.target.itemId : state.target.itemUid}`,
+		focusKey: `runtime:${state.target.itemId}`,
 	});
 	const disabled = state.phase === "exiting";
 	const transition =
@@ -70,13 +70,7 @@ export const ItemDetailDialog = ({ state }: useItemDetailMotion.Props) => {
 						event.stopPropagation();
 						if (!disabled) closeItemDetailFn();
 					}}
-					data-target-kind={state.target.kind}
-					data-runtime-id={
-						state.target.kind === "runtime" ? state.target.itemId : undefined
-					}
-					data-item-uid={
-						state.target.kind === "definition" ? state.target.itemUid : undefined
-					}
+					data-runtime-id={state.target.itemId}
 					initial={{
 						opacity: 0,
 					}}

@@ -131,7 +131,7 @@ const renderShell = async () => {
 };
 
 describe("Playable Game shell overlay precedence", () => {
-	it("rejects runtime and definition opens in the same tick throughout Game Menu motion", async () => {
+	it("rejects Item Detail opens in the same tick throughout Game Menu motion", async () => {
 		const { presentation, readGameMenu, readItemDetail } = await renderShell();
 		const detail = readItemDetail();
 		const assertBlockedFn = () => {
@@ -139,13 +139,6 @@ describe("Playable Game shell overlay precedence", () => {
 				Effect.runSync(
 					detail.openItemDetailFx({
 						itemId: "runtime:first",
-					}),
-				),
-			).toBe(false);
-			expect(
-				Effect.runSync(
-					detail.openItemDefinitionDetailFx({
-						itemUid: "water",
 					}),
 				),
 			).toBe(false);

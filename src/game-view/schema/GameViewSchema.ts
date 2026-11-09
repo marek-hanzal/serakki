@@ -72,12 +72,6 @@ const ruleHintSchema = z
 const detailTargetSchema = z.discriminatedUnion("kind", [
 	z
 		.object({
-			kind: z.literal("definition"),
-			itemUid: IdSchema,
-		})
-		.strict(),
-	z
-		.object({
 			kind: z.literal("live"),
 			itemId: IdSchema,
 			itemUid: IdSchema,

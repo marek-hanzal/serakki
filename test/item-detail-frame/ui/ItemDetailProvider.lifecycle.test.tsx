@@ -61,9 +61,6 @@ it("retires retained and pre-created open, close and motion operations on Game r
 	const deferredOpen = retired.openItemDetailFx({
 		itemId: "runtime:late",
 	});
-	const deferredDefinition = retired.openItemDefinitionDetailFx({
-		itemUid: "water",
-	});
 	const deferredClose = retired.closeFx();
 	const successor = await createGameFn();
 	await act(async () => render(successor));
@@ -78,7 +75,6 @@ it("retires retained and pre-created open, close and motion operations on Game r
 	playSfxEventFn.mockClear();
 	await act(async () => {
 		expect(Effect.runSync(deferredOpen)).toBe(false);
-		expect(Effect.runSync(deferredDefinition)).toBe(false);
 		expect(
 			await openItemDetail(retired, {
 				itemId: "runtime:retired",

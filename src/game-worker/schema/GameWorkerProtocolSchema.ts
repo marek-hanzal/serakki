@@ -99,20 +99,12 @@ const interactionExecutionSchema = z.discriminatedUnion("kind", [
 		})
 		.strict(),
 ]);
-const detailSelectionSchema = z.discriminatedUnion("kind", [
-	z
-		.object({
-			kind: z.literal("instance"),
-			itemId: IdSchema,
-		})
-		.strict(),
-	z
-		.object({
-			kind: z.literal("definition"),
-			itemUid: IdSchema,
-		})
-		.strict(),
-]);
+const detailSelectionSchema = z
+	.object({
+		kind: z.literal("instance"),
+		itemId: IdSchema,
+	})
+	.strict();
 const viewSelectionSchema = z
 	.object({
 		viewRevision: counterSchema,

@@ -8,7 +8,6 @@ import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTransl
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useItemDetailLayoutController } from "~/item-detail/ui/useItemDetailLayoutController";
 import { ItemDetailArtwork } from "~/item-detail/ui/ItemDetailArtwork";
-import { match } from "ts-pattern";
 
 interface ItemDetailProductionProps {
 	readonly detail: useItemDetailSceneController.Detail;
@@ -29,28 +28,6 @@ export const ItemDetailProduction = ({
 	});
 	const { translateItemFn } = useGamePackTranslation();
 	const { translate } = useGameTranslation();
-	const lineIdentity = stale
-		? undefined
-		: match(target)
-				.with(
-					{
-						kind: "runtime",
-					},
-					({ itemId }) => ({
-						key: `runtime:${itemId}`,
-						ownerItemId: itemId,
-					}),
-				)
-				.with(
-					{
-						kind: "definition",
-					},
-					({ itemUid }) => ({
-						key: `definition:${itemUid}`,
-						ownerItemId: undefined,
-					}),
-				)
-				.exhaustive();
 	return (
 		<div
 			ref={header.hostRef}
@@ -86,16 +63,16 @@ export const ItemDetailProduction = ({
 				stale={stale}
 				layout="default"
 			/>
-			{lineIdentity === undefined ? null : (
+			{stale ? null : (
 				<ItemLines
-					key={lineIdentity.key}
+					key={`runtime:${target.itemId}`}
 					lines={detail.lines}
 					ownerItemUid={detail.itemUid}
 					disabledLineUids={detail.disabledLineUids}
 					lineBlockingHints={detail.lineBlockingHints}
 					materialVisualAvailableLineUids={detail.materialVisualAvailableLineUids}
 					playReadyLineUids={detail.playReadyLineUids}
-					ownerItemId={lineIdentity.ownerItemId}
+					ownerItemId={target.itemId}
 					disabled={disabled}
 					makeDisabled={!detail.canMake}
 				/>

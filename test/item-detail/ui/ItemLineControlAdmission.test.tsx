@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 
-import { Effect } from "effect";
 import { act } from "react";
 import { expect, it } from "vitest";
 import { createDetailProjectionFn } from "~test/game-presentation/support/createGameWorkerClientFixture";
@@ -228,18 +227,14 @@ it("keeps accepted Stop available when a new start is not ready", async () => {
 	]);
 });
 
-it("opens live and definition observations without submitting an authored Action trigger", async () => {
+it("opens an Item Detail observation without submitting its authored Action trigger", async () => {
 	const f = await setup({
 		ui: "action",
 	});
 	await f.renderFn();
-	await act(async () =>
-		Effect.runPromise(
-			f.readControlFn().openItemDefinitionDetailFx({
-				itemUid: "owner",
-			}),
-		),
-	);
-	expect(f.game.observeDetailFn).toHaveBeenCalledTimes(2);
+	expect(f.game.observeDetailFn).toHaveBeenCalledExactlyOnceWith({
+		kind: "instance",
+		itemId: "owner:1",
+	});
 	expect(f.requestFn).not.toHaveBeenCalled();
 });

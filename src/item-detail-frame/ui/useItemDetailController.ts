@@ -6,7 +6,6 @@ import { useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from "rea
 import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
-import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -245,15 +244,10 @@ export const useItemDetailController = ({
 				return;
 			}
 			if (current.phase === "exiting" || detail?.watchId !== current.target.watchId) return;
-			match({
-				current: current.target,
-				projected: detail.target,
-			})
+			match(detail.target)
 				.with(
 					{
-						projected: {
-							kind: "unavailable",
-						},
+						kind: "unavailable",
 					},
 					() =>
 						closeFn({
@@ -262,22 +256,10 @@ export const useItemDetailController = ({
 				)
 				.with(
 					{
-						current: P.select("target", {
-							kind: "runtime",
-						}),
-						projected: P.select(
-							"projected",
-							P.union(
-								{
-									kind: "live",
-								},
-								{
-									kind: "removed",
-								},
-							),
-						),
+						kind: P.union("live", "removed"),
 					},
-					({ target, projected }) => {
+					(projected) => {
+						const target = current.target;
 						const removedAtSequence = match(projected)
 							.with(
 								{
@@ -304,7 +286,7 @@ export const useItemDetailController = ({
 						);
 					},
 				)
-				.otherwise(() => undefined);
+				.exhaustive();
 		};
 		const unsubscribeFn = game.subscribeViewFn(projectFn);
 		projectFn();
@@ -322,15 +304,18 @@ export const useItemDetailController = ({
 		controller.getSnapshotFn,
 	);
 
-	const openSelectionFx = useCallback(
-		(selection: GameWorkerProtocolSchema.DetailSelection, origin: HTMLElement | null) =>
+	const openItemDetailFx = useCallback(
+		({ itemId, origin = null }: ItemDetailControl.OpenProps) =>
 			Effect.gen(function* () {
 				if (!canOpenFn()) return false;
 				const generation = ++owner.requestGeneration;
 				const boardEpoch = game.getViewFn().view.board?.boardEpoch;
 				const retainedOrigin = controller.readOriginFn(origin);
 				const previous = owner.watch;
-				const watch = game.observeDetailFn(selection);
+				const watch = game.observeDetailFn({
+					kind: "instance",
+					itemId,
+				});
 				owner.watch = watch;
 				owner.watchBoardEpoch = boardEpoch;
 				previous?.closeFn();
@@ -382,44 +367,22 @@ export const useItemDetailController = ({
 					});
 					return false;
 				}
-				return yield* openTargetFx(
-					match(detail.target)
-						.returnType<ItemDetailControl.Target>()
+				return yield* openTargetFx({
+					itemId: detail.target.itemId,
+					itemUid: detail.target.itemUid,
+					watchId: watch.watchId,
+					origin: retainedOrigin,
+					...match(detail.target)
 						.with(
 							{
-								kind: "definition",
+								kind: "removed",
 							},
-							({ itemUid }) => ({
-								kind: "definition",
-								itemUid,
-								watchId: watch.watchId,
-								origin: retainedOrigin,
+							({ removedAtSequence }) => ({
+								removedAtSequence,
 							}),
 						)
-						.with(
-							{
-								kind: P.union("live", "removed"),
-							},
-							(target) => ({
-								kind: "runtime",
-								itemId: target.itemId,
-								itemUid: target.itemUid,
-								watchId: watch.watchId,
-								origin: retainedOrigin,
-								...match(target)
-									.with(
-										{
-											kind: "removed",
-										},
-										({ removedAtSequence }) => ({
-											removedAtSequence,
-										}),
-									)
-									.otherwise(() => ({})),
-							}),
-						)
-						.exhaustive(),
-				);
+						.otherwise(() => ({})),
+				});
 			}),
 		[
 			game,
@@ -430,33 +393,6 @@ export const useItemDetailController = ({
 			closeFn,
 		],
 	);
-	const openItemDetailFx = useCallback(
-		({ itemId, origin = null }: ItemDetailControl.OpenProps) =>
-			openSelectionFx(
-				{
-					kind: "instance",
-					itemId,
-				},
-				origin,
-			),
-		[
-			openSelectionFx,
-		],
-	);
-	const openItemDefinitionDetailFx = useCallback(
-		({ itemUid, origin = null }: ItemDetailControl.OpenDefinitionProps) =>
-			openSelectionFx(
-				{
-					kind: "definition",
-					itemUid,
-				},
-				origin,
-			),
-		[
-			openSelectionFx,
-		],
-	);
-
 	useLayoutEffect(() => {
 		const onKeyDownFn = (event: KeyboardEvent) => {
 			if (!owner.active) return;
@@ -534,7 +470,6 @@ export const useItemDetailController = ({
 			subscribeFn: controller.subscribeFn,
 			state: snapshot,
 			openItemDetailFx,
-			openItemDefinitionDetailFx,
 			closeAtom,
 			closeFx,
 			completeEnterFx,
@@ -549,7 +484,6 @@ export const useItemDetailController = ({
 			controller,
 			completeEnterFx,
 			completeExitFx,
-			openItemDefinitionDetailFx,
 			openItemDetailFx,
 			snapshot,
 		],

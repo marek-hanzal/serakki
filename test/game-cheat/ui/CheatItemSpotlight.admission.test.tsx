@@ -62,13 +62,13 @@ it.each([
 			else if (higher === "load") expect(readMenu().beginActionFn("load")).toBe(true);
 			else if (higher === "retirement") Effect.runSync(game.presentation.retireFx);
 			else {
-				const itemUid = game.config.itemById.keys().next().value;
-				if (itemUid === undefined) throw new Error("Missing definition.");
-				await Effect.runPromise(
-					readDetail().openItemDefinitionDetailFx({
-						itemUid,
-					}),
-				);
+				expect(
+					await Effect.runPromise(
+						readDetail().openItemDetailFx({
+							itemId: "runtime:first",
+						}),
+					),
+				).toBe(true);
 			}
 			higherFocus.focus();
 			selectFn("item:alpha");

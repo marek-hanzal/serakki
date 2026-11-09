@@ -17,12 +17,7 @@ const ProductionLines = ({
 	target,
 	canSubmitFn,
 }: {
-	readonly target: Extract<
-		ItemDetailControl.Target,
-		{
-			kind: "runtime";
-		}
-	>;
+	readonly target: ItemDetailControl.Target;
 	readonly canSubmitFn: useProductionDemoController.Output["canSubmitFn"];
 }) => {
 	const { detail, stale } = useItemDetailSceneController({

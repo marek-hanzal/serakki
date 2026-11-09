@@ -11,7 +11,6 @@ import type { GameDetailSubject } from "~/game-view/type/GameDetailSubject";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { resolveQueryMaterialInputsFn } from "~/production-input/fn/resolveQueryMaterialInputsFn";
 import { readActionLineFn } from "~/production/fn/readActionLineFn";
@@ -60,7 +59,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	readonly owner?: RuntimeItemSchema.Type;
 	readonly activeJob?: JobSchema.Type;
 }) {
-	// A definition preview lists recipes without inventing a live origin or subject.
+	// A removed Item retains its recipe requirements without a live origin or subject.
 	if (owner === undefined)
 		return {
 			line,
@@ -209,12 +208,11 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 	readonly subject: GameDetailSubject;
 }) {
 	return yield* Effect.gen(function* () {
-		const config = yield* GameConfigFx;
 		const resolved = match(subject)
 			.returnType<
 				| {
 						readonly live: RuntimeItemSchema.Type | undefined;
-						readonly retained: RuntimeItemSchema.Type | undefined;
+						readonly retained: RuntimeItemSchema.Type;
 						readonly item: ItemSchema.Type;
 						readonly target: GameViewSchema.DetailTarget;
 				  }
@@ -222,29 +220,10 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 			>()
 			.with(
 				{
-					kind: "definition",
-				},
-				({ itemUid }) => {
-					const item = config.itemById.get(itemUid);
-					if (item === undefined) return undefined;
-					return {
-						live: undefined,
-						retained: undefined,
-						item,
-						target: {
-							kind: "definition",
-							itemUid,
-						},
-					};
-				},
-			)
-			.with(
-				{
 					kind: "removed",
 				},
 				({ snapshot, removedAtSequence }) => {
-					const item = snapshot?.item;
-					if (item === undefined) return undefined;
+					const item = snapshot.item;
 					return {
 						live: undefined,
 						retained: snapshot,
@@ -264,8 +243,8 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 				},
 				({ itemId }) => {
 					const live = runtime.items.find(({ id }) => id === itemId);
-					const item = live?.item;
-					if (live === undefined || item === undefined) return undefined;
+					if (live === undefined) return undefined;
+					const item = live.item;
 					return {
 						live,
 						retained: live,
@@ -345,20 +324,12 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 								runtime,
 							},
 			}),
-			counters:
-				retained === undefined
-					? (item.counters ?? []).map((counter) => ({
-							uid: counter.uid,
-							value: counter.initial,
-							min: counter.min,
-							max: counter.max,
-						}))
-					: Object.entries(retained.counters ?? {}).map(([uid, counter]) => ({
-							uid,
-							value: counter.value,
-							min: counter.min,
-							max: counter.max,
-						})),
+			counters: Object.entries(retained.counters ?? {}).map(([uid, counter]) => ({
+				uid,
+				value: counter.value,
+				min: counter.min,
+				max: counter.max,
+			})),
 			activeJob:
 				activeJob === undefined
 					? undefined

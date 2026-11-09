@@ -16,7 +16,7 @@ An Item definition sets behavior and presentation; each placed copy is an indepe
 
 Every Item explicitly authors independent `ui` and `trigger`. UI is `detail` (information), `action` (the single Production recipe) or `production` (all visible Production recipes with explicit selection). Detail exposes no Production controls. Action UI or activation requires exactly one Production recipe; canonical admission rejects a missing or ambiguous recipe. A hidden Action recipe has no substitute. The selected interface does not gate gameplay, and Intervals do not select an interface.
 
-Trigger `open` opens the selected UI, including modifier/middle clicks. Trigger `action` immediately starts the Item’s single Production recipe. A hidden recipe, busy owner or expected unavailable start opens the selected UI. Complete material supply is required; refusal retains no intent. References always open UI without running Production. An exact-instance revision guard protects admission and delayed fallback. Trigger/UI do not mute SFX or change timers, Conditions or Apply/Receive.
+Trigger `open` opens the selected UI, including modifier/middle clicks. Trigger `action` immediately starts the Item’s single Production recipe. A hidden recipe, busy owner or expected unavailable start opens the selected UI. Complete material supply is required; refusal retains no intent. An exact-instance revision guard protects admission and delayed fallback. Trigger/UI do not mute SFX or change timers, Conditions or Apply/Receive.
 
 The Board automatically shows timed Production Job progress, independently of `ui`. Item Detail progress and timers retain their ordinary presentation.
 

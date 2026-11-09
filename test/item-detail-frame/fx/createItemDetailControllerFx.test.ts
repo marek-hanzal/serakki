@@ -14,7 +14,6 @@ const runtimeTarget = ({
 	readonly origin?: HTMLElement | null;
 } = {}) =>
 	({
-		kind: "runtime",
 		itemUid: "item-definition",
 		watchId: 1,
 		itemId,

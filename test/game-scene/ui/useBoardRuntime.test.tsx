@@ -11,11 +11,13 @@ it("keeps overlapping Menu and Detail admission blocked until both owners finish
 	const runtime = runtimes[0];
 	if (runtime === undefined) throw new Error("Missing scene.");
 	await act(async () => {
-		await Effect.runPromise(
-			readDetailFn().openItemDefinitionDetailFx({
-				itemUid: "water",
-			}),
-		);
+		expect(
+			await Effect.runPromise(
+				readDetailFn().openItemDetailFx({
+					itemId: "runtime:first",
+				}),
+			),
+		).toBe(true);
 		expect(runtime.blocks.at(-1)).toBe(true);
 	});
 	const entering = readDetailFn().state;

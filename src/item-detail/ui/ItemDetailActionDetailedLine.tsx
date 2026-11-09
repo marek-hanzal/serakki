@@ -1,4 +1,3 @@
-import { match } from "ts-pattern";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { ItemInfo } from "~/item-detail/ui/ItemInfo";
@@ -38,14 +37,7 @@ export const ItemDetailActionDetailedLine = ({
 						<ItemLineInputs
 							compact
 							layout="strip"
-							ownerItemId={match(target)
-								.with(
-									{
-										kind: "runtime",
-									},
-									(target) => target.itemId,
-								)
-								.otherwise(() => undefined)}
+							ownerItemId={target.itemId}
 							line={line}
 							disabled={disabled}
 							ruleDisabled={detail.actionLineDisabled}

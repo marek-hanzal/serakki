@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
-import { isMatching, match } from "ts-pattern";
+import { isMatching } from "ts-pattern";
 
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
@@ -38,16 +38,7 @@ export const useItemDetailContentController = ({
 	const canSubmitFn = useCallback(
 		(props: readItemLinePresentationFx.Props) => {
 			if (!active) return false;
-			if (
-				!isMatching(
-					{
-						kind: "runtime",
-					},
-					target,
-				) ||
-				target.removedAtSequence !== undefined ||
-				target.itemId !== props.ownerItemId
-			)
+			if (target.removedAtSequence !== undefined || target.itemId !== props.ownerItemId)
 				return false;
 			if (!isTargetCurrentFn(target, generation)) return false;
 			const detail = game.getViewFn().view.detail;
@@ -79,26 +70,8 @@ export const useItemDetailContentController = ({
 	const contentRef = useRef<HTMLDivElement>(null);
 	// Abandoning a replacement can re-enable this same DOM; preserve its manually chosen scroll.
 	const initializedRef = useRef(false);
-	const { targetKey, preserveScroll } = match(target)
-		.with(
-			{
-				kind: "runtime",
-			},
-			(target) => ({
-				targetKey: `runtime:${target.itemId}`,
-				preserveScroll: target.preserveScroll === true,
-			}),
-		)
-		.with(
-			{
-				kind: "definition",
-			},
-			(target) => ({
-				targetKey: `definition:${target.itemUid}`,
-				preserveScroll: false,
-			}),
-		)
-		.exhaustive();
+	const targetKey = `runtime:${target.itemId}`;
+	const preserveScroll = target.preserveScroll === true;
 	useLayoutEffect(() => {
 		if (!active || ui === undefined || initializedRef.current) return;
 		initializedRef.current = true;

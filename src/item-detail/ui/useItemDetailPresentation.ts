@@ -18,7 +18,7 @@ export namespace useItemDetailPresentation {
 }
 
 const readPresentationKeyFn = ({ target, detail, stale }: useItemDetailPresentation.Props) =>
-	`${target.kind}:${target.kind === "runtime" ? target.itemId : target.itemUid}:${detail?.itemUid}:${stale}`;
+	`runtime:${target.itemId}:${detail?.itemUid}:${stale}`;
 
 /** Coalesces identity, definition and Gone changes; ordinary live values bypass the visual handoff. */
 export const useItemDetailPresentation = (

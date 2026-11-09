@@ -241,16 +241,17 @@ it("selects each live face in priority order from committed facts without changi
 		"base",
 	]);
 	expect(changed.map(({ id }) => id)).toEqual(actors.map(({ id }) => id));
-	const reference = Effect.runSync(
+	const removed = Effect.runSync(
 		readGameDetailViewFx({
 			runtime,
 			watchId: 2,
 			subject: {
-				kind: "definition",
-				itemUid: item.uid,
+				kind: "removed",
+				snapshot: subject,
+				removedAtSequence: 3,
 			},
 		}).pipe(Effect.provideService(GameConfigFx, config)),
 	);
-	expect(reference.materialUid).toBe("base");
+	expect(removed.materialUid).toBe("base");
 	expect(runtime).toEqual(before);
 });

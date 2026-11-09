@@ -67,7 +67,7 @@ export const ItemSchema = z
 				"action",
 			])
 			.describe(
-				"Required primary Board activation: open displays the authored Item UI; action attempts the sole owned Production recipe and opens that UI when hidden or unavailable. Action requires exactly one recipe. Start requires an idle owner and complete inputs; refusal retains no future request. References always open UI. Neither choice changes timers or other gameplay.",
+				"Required primary Board activation: open displays the authored Item UI; action attempts the sole owned Production recipe and opens that UI when hidden or unavailable. Action requires exactly one recipe. Start requires an idle owner and complete inputs; refusal retains no future request. Neither choice changes timers or other gameplay.",
 			),
 		/**
 		 * Visual artwork definition used to render this item.

@@ -37,7 +37,7 @@ const VisibleDetail = ({
 		phase: state.phase,
 		origin: state.target.origin,
 		restoreFocus: state.phase !== "exiting" || state.restoreFocus,
-		focusKey: state.target.kind === "runtime" ? state.target.itemId : state.target.itemUid,
+		focusKey: state.target.itemId,
 	});
 	return (
 		<div

@@ -213,7 +213,7 @@ export const createItemDetailControllerFx = Effect.fnUntraced(function* (): Gene
 			listeners.add(listenerFn);
 			return () => listeners.delete(listenerFn);
 		},
-		// References opened from inside Detail restore focus to the original scene actor.
+		// A replacement keeps the original Board focus anchor until the overlay closes.
 		readOriginFn: (origin) =>
 			match(state)
 				.with(

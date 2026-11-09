@@ -69,7 +69,7 @@ export const IdentityDetail = ({
 							/>
 							<DetailFact
 								label="Primary activation"
-								description="Action starts the Item’s single recipe when the owner is idle and all requirements pass, falling back to the selected interface otherwise. References always open the interface."
+								description="Action starts the Item’s single recipe when the owner is idle and all requirements pass, falling back to the selected interface otherwise."
 								value={item.trigger === "open" ? "Open" : "Action"}
 							/>
 

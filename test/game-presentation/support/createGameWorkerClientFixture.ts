@@ -7,21 +7,15 @@ let nextSessionId = 0;
 
 export const createDetailProjectionFn = (
 	itemUid: string,
-	itemId?: string,
+	itemId: string,
 ): GameViewSchema.Detail => ({
 	watchId: 1,
 	lines: [],
-	target:
-		itemId === undefined
-			? {
-					kind: "definition",
-					itemUid,
-				}
-			: {
-					kind: "live",
-					itemId,
-					itemUid,
-				},
+	target: {
+		kind: "live",
+		itemId,
+		itemUid,
+	},
 	materialUid: `art:${itemUid}`,
 	counters: [],
 	actionLine: null,
@@ -136,10 +130,7 @@ export const createGameWorkerClientFixture = ({
 		observeDetailFn: (target) => {
 			const currentWatchId = ++watchId;
 			const detail = {
-				...createDetailProjectionFn(
-					target.kind === "definition" ? target.itemUid : itemUid,
-					target.kind === "instance" ? target.itemId : undefined,
-				),
+				...createDetailProjectionFn(itemUid, target.itemId),
 				watchId: currentWatchId,
 			};
 			publishDetailFn(detail);

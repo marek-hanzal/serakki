@@ -16,12 +16,7 @@ export namespace useProductionDemoController {
 	}
 	export interface Output {
 		readonly session?: DemoGame;
-		readonly target?: Extract<
-			ItemDetailControl.Target,
-			{
-				kind: "runtime";
-			}
-		>;
+		readonly target?: ItemDetailControl.Target;
 		readonly failed: boolean;
 		readonly canSubmitFn: (props: readItemLinePresentationFx.Props) => boolean;
 	}
@@ -35,12 +30,7 @@ export const useProductionDemoController = ({
 		readonly session: DemoGame;
 		/** Closes new intent before asynchronous session cleanup retires presentation. */
 		readonly signal: AbortSignal;
-		readonly target: Extract<
-			ItemDetailControl.Target,
-			{
-				kind: "runtime";
-			}
-		>;
+		readonly target: ItemDetailControl.Target;
 	}>();
 	const session = current?.session;
 	const [failed, setFailedFn] = useState(false);
@@ -107,7 +97,6 @@ export const useProductionDemoController = ({
 						session: created,
 						signal: controller.signal,
 						target: {
-							kind: "runtime",
 							itemId: owner.id,
 							itemUid: owner.itemUid,
 							watchId: watch.watchId,
