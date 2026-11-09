@@ -296,17 +296,45 @@ const readRootSymbolsFn = (checker: Checker, symbol: Symbol): readonly Symbol[] 
 		: roots;
 };
 
-const readSatisfiedTypeFn = (checker: Checker, literal: ts.ObjectLiteralExpression) => {
-	const check = literal.parent;
-	return ts.isSatisfiesExpression(check) && check.expression === literal
+const readSatisfiedTypeFn = (checker: Checker, expression: ts.Expression) => {
+	const check = expression.parent;
+	return ts.isSatisfiesExpression(check) && check.expression === expression
 		? checker.getTypeFromTypeNode(check.type)
+		: undefined;
+};
+
+const readConstWrappedLiteralFn = (literal: ts.Expression) => {
+	let expression = literal;
+	while (true) {
+		const parent = expression.parent;
+		if (ts.isParenthesizedExpression(parent)) expression = parent;
+		else if (
+			(ts.isAsExpression(parent) || ts.isTypeAssertion(parent)) &&
+			parent.expression === expression &&
+			ts.isTypeReferenceNode(parent.type) &&
+			ts.isIdentifier(parent.type.typeName) &&
+			parent.type.typeName.text === "const"
+		)
+			expression = parent;
+		else return expression;
+	}
+};
+
+const readSatisfiedArrayElementTypeFn = (checker: Checker, literal: ts.ObjectLiteralExpression) => {
+	const element = readConstWrappedLiteralFn(literal);
+	const array = element.parent;
+	if (!ts.isArrayLiteralExpression(array)) return undefined;
+	const contract = readSatisfiedTypeFn(checker, readConstWrappedLiteralFn(array));
+	return contract !== undefined && checker.isArrayType(contract)
+		? checker.getIndexTypeOfType(contract, IndexKind.Number)
 		: undefined;
 };
 
 const satisfiedMemberFn = (checker: Checker, property: Symbol) => {
 	const literal = property.valueDeclaration?.resolve()?.parent;
 	if (literal === undefined || !ts.isObjectLiteralExpression(literal)) return undefined;
-	const contract = readSatisfiedTypeFn(checker, literal);
+	const contract =
+		readSatisfiedTypeFn(checker, literal) ?? readSatisfiedArrayElementTypeFn(checker, literal);
 	if (contract === undefined) return undefined;
 	if (!contract.isUnionType()) return readPropertyFn(checker, contract, property.name);
 	const actual = checker.getTypeAtLocation(literal);
@@ -844,7 +872,7 @@ const readStructuredReferenceFn = (node: ts.Node, checker: Checker, recordFn: Re
 			recordFn,
 			checker.getTypeAtLocation(node.expression),
 			node.argumentExpression,
-			accessUsageFn(node),
+			memberAccessUsageFn(node),
 		);
 		return;
 	}
@@ -1185,6 +1213,11 @@ const isAssignmentWriteSiteFn = (node: ts.Node) => {
 			target = parent;
 		else return false;
 	}
+};
+
+const memberAccessUsageFn = (node: ts.PropertyAccessExpression | ts.ElementAccessExpression) => {
+	const mode = accessUsageFn(node);
+	return mode === "read" && isAssignmentWriteSiteFn(node) ? "write" : mode;
 };
 
 const hasBindingWriteFn = (body: ts.Node, name: ts.Identifier, checker: Checker) => {
@@ -1762,11 +1795,14 @@ const readNamedReferenceFn = (
 	if (declarationNames.has(node) || bindingNameKinds.has(parent.kind)) return;
 	const isPropertyName = ts.isPropertyAccessExpression(parent) && parent.name === node;
 	const isQualifiedName = ts.isQualifiedName(parent) && parent.right === node;
+	const mode = isPropertyName
+		? memberAccessUsageFn(parent)
+		: accessUsageFn(isQualifiedName ? parent : node);
 	recordFn(
 		[
 			checker.getSymbolAtLocation(node),
 		],
-		accessUsageFn(isPropertyName || isQualifiedName ? parent : node),
+		mode,
 		node,
 	);
 };
