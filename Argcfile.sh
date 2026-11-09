@@ -459,7 +459,16 @@ rust-format() {
 	biome format --write engine-rust/*.ts engine-rust/tsconfig.json
 }
 
-# @cmd Build the experimental Rust engine as Node and browser WASM modules
+rust_bindings() {
+	local wasm=$1
+	local suffix=$2
+	local node_dir=".out/engine-rust/wasm-node$suffix"
+	.out/engine-rust/tools/bin/wasm-bindgen "$wasm" --target nodejs --out-dir "$node_dir" || return $?
+	printf '%s\n' '{"type":"commonjs"}' > "$node_dir/package.json" || return $?
+	.out/engine-rust/tools/bin/wasm-bindgen "$wasm" --target web --out-dir ".out/engine-rust/wasm-web$suffix"
+}
+
+# @cmd Build scalar and SIMD variants of the experimental Rust engine for Node and browser WASM
 rust-build() {
 	if [[ ! -x .out/engine-rust/tools/bin/wasm-bindgen ]]; then
 		echo 'Run argc rust-setup before building the Rust experiment.' >&2
@@ -467,10 +476,11 @@ rust-build() {
 	fi
 	# Development invokes this as a guarded substep, where Bash does not apply errexit inside functions.
 	run_engine_rust cargo build --locked --release --target wasm32-unknown-unknown || return $?
-	local wasm=.out/engine-rust/target/wasm32-unknown-unknown/release/serakki_engine_experiment.wasm
-	.out/engine-rust/tools/bin/wasm-bindgen "$wasm" --target nodejs --out-dir .out/engine-rust/wasm-node || return $?
-	printf '%s\n' '{"type":"commonjs"}' > .out/engine-rust/wasm-node/package.json || return $?
-	.out/engine-rust/tools/bin/wasm-bindgen "$wasm" --target web --out-dir .out/engine-rust/wasm-web || return $?
+	run_engine_rust cargo rustc --locked --release --lib --target wasm32-unknown-unknown \
+		--target-dir ../.out/engine-rust/target-simd -- -Ctarget-feature=+simd128 || return $?
+	local wasm=wasm32-unknown-unknown/release/serakki_engine_experiment.wasm
+	rust_bindings ".out/engine-rust/target/$wasm" "" || return $?
+	rust_bindings ".out/engine-rust/target-simd/$wasm" "-simd"
 }
 
 # @cmd Compare current TS and Rust/WASM controls, Production, Tick and Outcomes

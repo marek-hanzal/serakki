@@ -567,3 +567,20 @@ Obsidian ran three baseline and three candidate processes in before → candidat
 Candidate mean latency was lower in each of the three paired comparisons. Of 316 ordinals exceeding 100 ms in at least one process, all candidate samples beat all baseline samples on 30 and trailed all on 10.
 
 A separate 100-step replay matched persisted State, transition sequence and all 57,699 ordered events, including 482 consumption events with exact source and owner identities. A focused case also matched the committed order of Job start, paid Job abort, Item removal and material consumption. Raw receipts and per-step results are under `.out/core06-current/`.
+
+## Rust WASM SIMD with scalar fallback
+
+The same Rust source builds separate scalar and `simd128` variants for Node and web. The opted-in Worker validates a small SIMD module, loads the SIMD artifact when supported, and retries with scalar WASM if SIMD initialization fails. The regular TypeScript build omits both artifacts. Chromium Worker smoke exercised all three enabled paths with matching Applied bytes and also verified the disabled build.
+
+The benchmark compares SIMD against the adopted Replace common pass on Apple M3 Max with Node 26.13.0. Four isolated copies ran serially in balanced ABBA/BAAB blocks, with 350 warmup and 700 measured steps per copy. The table pools two copies per variant. The host was shared and ambient samples caught concurrent TypeScript checks.
+
+| Scenario | Worker CPU mean (ms) | CPU P95 (ms) | CPU steps over 100 ms | Snapshot wall mean (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| dense-64 | 13.015 → 12.939 | 23.770 → 23.805 | 0 → 0 / 1,400 | 24.932 → 24.812 |
+| dense-192 | 67.856 → 67.720 | 123.232 → 124.192 | 171 → 167 / 1,400 | 106.880 → 106.772 |
+
+Performance was effectively unchanged over the adopted common pass. Dense-192 mean CPU fell by 0.69% in the scalar-first blocks and rose by 0.25% in the SIMD-first blocks.
+
+All four copies matched exact Applied bytes at every step, including warmup, across both workloads. The workload inputs match the earlier full TypeScript parity replay byte for byte. Both exact WASM variants also passed the 577-operation differential suite independently against TypeScript at `297ea9a8f` after the material payment and Item retirement changes. This comparison covers performance on Apple Silicon.
+
+Raw rows are in `.out/engine-rust/simd-integration/cpu-2026-11-09T11-30-27Z-dense-64/` and `cpu-2026-11-09T11-30-27Z-dense-192/` in the same directory. The `simd-cpu-summary.json` SHA-256 is `feccce18eae00663182ba627f7b5f517a38a0471b1d21a8d0917b01652c7d20f`. Worker smoke receipts are under `.out/playwright/simd-integration/`.

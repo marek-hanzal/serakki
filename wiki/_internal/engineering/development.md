@@ -79,9 +79,10 @@ crate's exact dependency. Cargo's lockfile is tracked. Tool binaries, native/WAS
 builds, browser and Node bindings and comparison results stay under
 `.out/engine-rust/`. Initial CLI installation compiles Rust dependencies.
 
-`argc rust-format` formats this experiment. `argc rust-build` emits both Node and
-browser WASM modules; `argc rust-shadow` builds them, typechecks the replay entrypoints
-and compares current TS scalar controls, paid Production starts, Job completion, Intervals,
+`argc rust-format` formats this experiment. `argc rust-build` emits scalar and SIMD
+WASM variants for Node and browsers. `argc rust-shadow` builds them and typechecks the
+replay entrypoints. It uses the scalar Node artifact to compare current TS controls,
+paid Production starts, Job completion, Intervals,
 Atmosphere and all Outcome variants through fixed-step replay, including State and ordered events
 with Rust/WASM over shared synthetic content. It does not launch or alter
 the active Game. Standalone replay does not establish browser/Electron Worker execution
@@ -111,8 +112,9 @@ argc dev-web --rust-shadow
 
 These flags run `argc rust-build` and enable `SERAKKI_RUST_SHADOW=1` for that launch.
 Other application builds can use the same environment variable after preparing artifacts
-with `argc rust-build`. The opted-in Vite pipeline emits the browser binding and WASM with
-a URL relative to the Worker chunk; disabled builds do not read generated Rust artifacts.
+with `argc rust-build`. The opted-in Vite pipeline emits both browser WASM variants with
+URLs relative to the Worker chunk. The Worker selects SIMD by capability and keeps scalar
+WASM as an initialization fallback. Disabled builds do not read generated Rust artifacts.
 Relaunch with the flag after Rust source changes to replace the Worker's loaded WASM.
 
 ## Application builds and infrastructure
