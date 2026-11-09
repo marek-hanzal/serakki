@@ -630,6 +630,77 @@ const recordSerializedValueFn = (
 		recordFn(checker.getPropertiesOfType(element), "dynamic", site);
 };
 
+const isReadonlyRecordFieldFn = (member: ts.TypeElement): member is ts.PropertySignature => {
+	if (!ts.isPropertySignature(member) || member.questionToken !== undefined) return false;
+	if (!ts.isIdentifier(member.name) && !ts.isStringLiteral(member.name)) return false;
+	return (
+		member.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ReadonlyKeyword) ===
+		true
+	);
+};
+
+const isJsonScalarFn = (type: ts.Type) => {
+	const scalar =
+		ts.TypeFlags.StringLike |
+		ts.TypeFlags.NumberLike |
+		ts.TypeFlags.BooleanLike |
+		ts.TypeFlags.Null;
+	const members = type.isUnion()
+		? type.types
+		: [
+				type,
+			];
+	return members.every((member) => (member.flags & scalar) !== 0);
+};
+
+const readReadonlyRecordArrayFn = (checker: ts.TypeChecker, member: ts.TypeElement) => {
+	if (!isReadonlyRecordFieldFn(member)) return undefined;
+	const array = member.type;
+	if (array === undefined || !ts.isTypeOperatorNode(array)) return undefined;
+	if (array.operator !== ts.SyntaxKind.ReadonlyKeyword || !ts.isArrayTypeNode(array.type))
+		return undefined;
+	const element = array.type.elementType;
+	if (!ts.isTypeLiteralNode(element) || !element.members.every(isReadonlyRecordFieldFn))
+		return undefined;
+	if (checker.getPropertyOfType(checker.getTypeFromTypeNode(array), "toJSON") !== undefined)
+		return undefined;
+	return checker.getTypeFromTypeNode(element);
+};
+
+const readSerializedInterfaceArraysFn = (
+	node: ts.CallExpression,
+	type: ts.Type,
+	checker: ts.TypeChecker,
+	program: ts.Program,
+	recordFn: RecordUsageFn,
+) => {
+	if (node.arguments.length !== 1 || ts.isSpreadElement(node.arguments[0])) return;
+	if (!isNamedInterfaceFn(type)) return;
+	const signature = checker.getResolvedSignature(node)?.getDeclaration();
+	if (signature === undefined || !program.isSourceFileDefaultLibrary(signature.getSourceFile()))
+		return;
+	if (
+		checker.getPropertyOfType(type, "toJSON") !== undefined ||
+		checker.getIndexInfosOfType(type).length !== 0
+	)
+		return;
+	const declarations = type.getSymbol()?.declarations;
+	if (declarations?.length !== 1 || !ts.isInterfaceDeclaration(declarations[0])) return;
+	// One explicit layer: neither named elements nor nested object fields prove a flat wire record.
+	for (const member of declarations[0].members) {
+		const element = readReadonlyRecordArrayFn(checker, member);
+		if (element === undefined || checker.getPropertyOfType(element, "toJSON") !== undefined)
+			continue;
+		const fields = checker.getPropertiesOfType(element);
+		if (
+			fields.every((field) =>
+				isJsonScalarFn(checker.getTypeOfSymbolAtLocation(field, member)),
+			)
+		)
+			recordFn(fields, "dynamic", node);
+	}
+};
+
 const readSerializedLiteralFn = (
 	literal: ts.ObjectLiteralExpression,
 	checker: ts.TypeChecker,
@@ -700,10 +771,12 @@ const readCallReferenceFn = (
 			!program.isSourceFileDefaultLibrary(declaration.getSourceFile())
 		)
 			return;
-		recordSerializedValueFn(checker, recordFn, checker.getTypeAtLocation(object), node);
+		const type = checker.getTypeAtLocation(object);
+		recordSerializedValueFn(checker, recordFn, type, node);
 		// A literal exposes its immediate values. Chase only the root binding and explicit nested literals.
 		const literal = readSerializationRootFn(object, checker);
 		if (literal !== undefined) readSerializedLiteralFn(literal, checker, recordFn);
+		readSerializedInterfaceArraysFn(node, type, checker, program, recordFn);
 	}
 };
 
