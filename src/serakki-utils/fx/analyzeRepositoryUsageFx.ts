@@ -681,9 +681,12 @@ const readPatternPropertiesFn = (
 	}
 };
 
-const readFirstPlainPatternKeyFn = (pattern: ts.ObjectLiteralExpression) => {
+const readPlainPatternKeysFn = (pattern: ts.ObjectLiteralExpression) => {
 	const names = new Set<string>();
-	let first: ts.Identifier | ts.StringLiteral | undefined;
+	const keys: {
+		readonly key: ts.Identifier | ts.StringLiteral;
+		readonly value: ts.Expression;
+	}[] = [];
 	for (const property of pattern.properties) {
 		if (!ts.isPropertyAssignment(property)) return undefined;
 		const key = property.name;
@@ -691,9 +694,12 @@ const readFirstPlainPatternKeyFn = (pattern: ts.ObjectLiteralExpression) => {
 		if (key.text === "__proto__" || /^(?:0|[1-9]\d*)$/u.test(key.text)) return undefined;
 		if (names.has(key.text)) return undefined;
 		names.add(key.text);
-		first ??= key;
+		keys.push({
+			key,
+			value: property.initializer,
+		});
 	}
-	return first;
+	return keys;
 };
 
 const readMatchBranchFn = (
@@ -705,15 +711,37 @@ const readMatchBranchFn = (
 	if (call.arguments.length !== 2 || call.arguments.some(ts.isSpreadElement)) return;
 	const pattern = call.arguments[0];
 	if (!ts.isObjectLiteralExpression(pattern)) return;
-	// A failed earlier key prevents inspecting later keys and their nested patterns.
-	const key = readFirstPlainPatternKeyFn(pattern);
-	if (key === undefined) return;
+	const keys = readPlainPatternKeysFn(pattern);
+	if (keys === undefined || keys.length === 0) return;
 
 	const matcher = checker.getTypeAtLocation(receiver);
 	const input = matcher.getAliasTypeArguments()[0];
 	if (input === undefined || !fromPackageFn(matcher.getAliasSymbol(), "Match", "ts-pattern"))
 		return;
-	recordFn(propertiesNamedFn(checker, input, key.text), "read", key);
+	let remaining = input.isUnionType()
+		? input.getTypes()
+		: [
+				input,
+			];
+	for (const [index, { key, value }] of keys.entries()) {
+		const symbols = remaining.map((variant) => readPropertyFn(checker, variant, key.text));
+		recordFn(symbols, "read", key);
+		// ts-pattern short-circuits in own-key order. Advance only past a proven string literal.
+		if (index === keys.length - 1 || !ts.isStringLiteral(value)) return;
+		remaining = remaining.filter((_variant, variantIndex) => {
+			const symbol = symbols[variantIndex];
+			if (
+				symbol === undefined ||
+				(symbol.flags &
+					(SymbolFlags.Optional | SymbolFlags.GetAccessor | SymbolFlags.SetAccessor)) !==
+					0
+			)
+				return false;
+			const member = checker.getTypeOfSymbolAtLocation(symbol, key);
+			return member.isStringLiteralType() && member.value === value.text;
+		});
+		if (remaining.length === 0) return;
+	}
 };
 
 const matchChainMethods = new Set([
@@ -1016,16 +1044,49 @@ const isNamedInterfaceFn = (type: Type | undefined): type is InterfaceType =>
 	type?.isClassOrInterface() === true && (type.objectFlags & ObjectFlags.Interface) !== 0;
 
 type IsArrayInputFn = (node: ts.Expression) => boolean;
-type LinkMembersFn = (source: Type, target: Type, isArrayInputFn?: IsArrayInputFn) => void;
+type LinkMembersFn = (
+	source: Type,
+	target: Type,
+	options?: {
+		readonly isArrayInputFn: IsArrayInputFn;
+		readonly requiredSourceMembers?: boolean;
+	},
+) => void;
 
-const isNativeSetMethodFn = (declaration: ts.Declaration | undefined, program: Program) => {
+const isNativeMethodFn = (
+	declaration: ts.Declaration | undefined,
+	program: Program,
+	owners: readonly string[],
+) => {
 	if (declaration === undefined || !ts.isMethodSignatureDeclaration(declaration)) return false;
 	const owner = declaration.parent;
 	return (
 		ts.isInterfaceDeclaration(owner) &&
-		owner.name.text === "Set" &&
+		owners.includes(owner.name.text) &&
 		program.isSourceFileDefaultLibrary(owner.getSourceFile())
 	);
+};
+
+const readNativeArrayReceiverFn = (
+	call: ts.CallExpression,
+	checker: Checker,
+	program: Program,
+	methods: readonly string[],
+) => {
+	const access = call.expression;
+	if (!ts.isPropertyAccessExpression(access) || !methods.includes(access.name.text))
+		return undefined;
+	const signature = checker.getResolvedSignature(call).declaration?.resolve();
+	if (
+		!isNativeMethodFn(signature, program, [
+			"Array",
+			"ReadonlyArray",
+		])
+	)
+		return undefined;
+	return checker.isArrayType(checker.getTypeAtLocation(access.expression))
+		? access.expression
+		: undefined;
 };
 
 const readSetMemberLinksFn = (
@@ -1038,7 +1099,11 @@ const readSetMemberLinksFn = (
 		return;
 	const argument = node.arguments[0];
 	if (node.arguments.length !== 1 || argument === undefined) return;
-	if (!isNativeSetMethodFn(checker.getResolvedSignature(node).declaration?.resolve(), program))
+	if (
+		!isNativeMethodFn(checker.getResolvedSignature(node).declaration?.resolve(), program, [
+			"Set",
+		])
+	)
 		return;
 	const literal = readObjectLiteralValueFn(argument, checker);
 	if (literal === undefined || literal.properties.some(ts.isSpreadAssignment)) return;
@@ -1094,21 +1159,26 @@ const readPositionalParameterFn = (callable: ts.FunctionLikeDeclaration, index: 
 	return callable.parameters[index + offset];
 };
 
-const isBindingWriteSiteFn = (name: ts.Identifier) => {
-	let target: ts.Node = name;
+const isAssignmentWriteSiteFn = (node: ts.Node) => {
+	let target = node;
 	while (true) {
 		const usage = accessUsageFn(target);
 		if (usage === "write" || usage === "read-write") return true;
 		const parent = target.parent;
 		if (ts.isForOfStatement(parent) || ts.isForInStatement(parent))
 			return parent.initializer === target;
-		// An assignment may reach a binding through a destructuring pattern.
+		// A write may reach a binding or member through a destructuring pattern.
 		if (
 			ts.isArrayLiteralExpression(parent) ||
 			ts.isObjectLiteralExpression(parent) ||
 			ts.isParenthesizedExpression(parent) ||
 			ts.isSpreadElement(parent) ||
 			ts.isSpreadAssignment(parent) ||
+			((ts.isNonNullExpression(parent) ||
+				ts.isAsExpression(parent) ||
+				ts.isSatisfiesExpression(parent) ||
+				ts.isTypeAssertion(parent)) &&
+				parent.expression === target) ||
 			(ts.isPropertyAssignment(parent) && parent.initializer === target) ||
 			(ts.isShorthandPropertyAssignment(parent) && parent.name === target)
 		)
@@ -1120,7 +1190,7 @@ const isBindingWriteSiteFn = (name: ts.Identifier) => {
 const hasBindingWriteFn = (body: ts.Node, name: ts.Identifier, checker: Checker) => {
 	const binding = checker.getSymbolAtLocation(name);
 	const visitFn = (node: ts.Node): true | undefined => {
-		if (ts.isIdentifier(node) && node.text === name.text && isBindingWriteSiteFn(node)) {
+		if (ts.isIdentifier(node) && node.text === name.text && isAssignmentWriteSiteFn(node)) {
 			const symbol = ts.isShorthandPropertyAssignment(node.parent)
 				? checker.getShorthandAssignmentValueSymbol(node.parent)
 				: checker.getSymbolAtLocation(node);
@@ -1208,16 +1278,37 @@ const readForwardedArrayInputsFn = (
 	};
 };
 
-const readArrayItemSourceFn = (receiver: ts.Expression, checker: Checker) => {
+const readArrayItemSourceFn = (receiver: ts.Expression, checker: Checker, program: Program) => {
 	if (ts.isElementAccessExpression(receiver)) return receiver.expression;
 	if (!ts.isIdentifier(receiver)) return undefined;
-	const parameter = checker.getSymbolAtLocation(receiver)?.valueDeclaration?.resolve();
-	if (parameter === undefined || !ts.isParameterDeclaration(parameter)) return undefined;
-	const callback = parameter.parent;
+	const declaration = checker.getSymbolAtLocation(receiver)?.valueDeclaration?.resolve();
+	if (declaration === undefined) return undefined;
+	if (isConstDeclarationFn(declaration)) {
+		const loop = declaration.parent.parent;
+		return ts.isForOfStatement(loop) &&
+			loop.initializer === declaration.parent &&
+			loop.awaitModifier === undefined
+			? loop.expression
+			: undefined;
+	}
+	if (!ts.isParameterDeclaration(declaration)) return undefined;
+	const callback = declaration.parent;
 	if (!ts.isArrowFunction(callback) && !ts.isFunctionExpression(callback)) return undefined;
-	if (callback.parameters[0] !== parameter) return undefined;
+	if (callback.parameters[0] !== declaration) return undefined;
 	const call = callback.parent;
-	if (!ts.isCallExpression(call) || call.arguments[1] !== callback) return undefined;
+	if (!ts.isCallExpression(call)) return undefined;
+	if (call.arguments[0] === callback && declaration.initializer === undefined) {
+		const array = readNativeArrayReceiverFn(call, checker, program, [
+			"find",
+			"map",
+			"flatMap",
+			"filter",
+		]);
+		return array !== undefined && !hasBindingWriteFn(callback.body, receiver, checker)
+			? array
+			: undefined;
+	}
+	if (call.arguments[1] !== callback) return undefined;
 	const callee = resolveAliasFn(checker, checker.getSymbolAtLocation(call.expression));
 	return fromPackageFn(callee, "forEach", "effect") &&
 		!hasBindingWriteFn(callback.body, receiver, checker)
@@ -1257,7 +1348,10 @@ const readArrayArgumentMemberLinksFn = (
 	)
 		return;
 	const isArrayInputFn = readForwardedArrayInputsFn(owner, index, key, checker);
-	if (isArrayInputFn !== undefined) linkFn(received, supplied, isArrayInputFn);
+	if (isArrayInputFn !== undefined)
+		linkFn(received, supplied, {
+			isArrayInputFn,
+		});
 };
 
 const readCallbackMemberLinksFn = (
@@ -1290,6 +1384,115 @@ const readFunctionOwnerFn = (node: ts.Node): ts.FunctionLikeDeclaration | undefi
 		parent = parent.parent;
 	}
 	return undefined;
+};
+
+const readArrayHandoffFn = (checker: Checker, provided: Type, admitted: Type | undefined) => {
+	if (admitted === undefined || !checker.isArrayType(provided) || !checker.isArrayType(admitted))
+		return undefined;
+	if (!checker.isTypeAssignableTo(provided, admitted)) return undefined;
+	const source = checker.getIndexTypeOfType(provided, IndexKind.Number);
+	const target = checker.getIndexTypeOfType(admitted, IndexKind.Number);
+	if (source === undefined || target === undefined || source === target) return undefined;
+	// A union's same-name members may represent distinct runtime variants.
+	if (!source.isObjectType() && !source.isIntersectionType()) return undefined;
+	if (!target.isObjectType() && !target.isIntersectionType()) return undefined;
+	return {
+		source,
+		target,
+	};
+};
+
+const readNativeArrayMapResultFn = (value: ts.Expression, checker: Checker, program: Program) => {
+	if (!ts.isCallExpression(value) || value.arguments.some(ts.isSpreadElement)) return undefined;
+	const [callback] = value.arguments;
+	if (callback === undefined || !ts.isArrowFunction(callback)) return undefined;
+	const body = ts.isParenthesizedExpression(callback.body)
+		? callback.body.expression
+		: callback.body;
+	if (!ts.isObjectLiteralExpression(body) || !hasExplicitPropertiesFn(body)) return undefined;
+	return readNativeArrayReceiverFn(value, checker, program, [
+		"map",
+	]) === undefined
+		? undefined
+		: checker.getTypeAtLocation(value);
+};
+
+const readArrayContainerMemberFn = (value: ts.Expression, checker: Checker, program: Program) => {
+	let source = value;
+	while (ts.isCallExpression(source)) {
+		// Native filter keeps the selected elements, unlike a mapping operation.
+		const array = readNativeArrayReceiverFn(source, checker, program, [
+			"filter",
+		]);
+		if (array === undefined) return undefined;
+		source = array;
+	}
+	return ts.isPropertyAccessExpression(source)
+		? checker.getSymbolAtLocation(source.name)
+		: undefined;
+};
+
+const readReturnedArrayMemberLinksFn = (
+	node: ts.ReturnStatement,
+	checker: Checker,
+	program: Program,
+	linkFn: LinkMembersFn,
+) => {
+	const value = node.expression;
+	if (value === undefined) return;
+	const check = ts.isSatisfiesExpression(value) ? value : undefined;
+	const object = check?.expression ?? value;
+	if (!ts.isObjectLiteralExpression(object) || !hasExplicitPropertiesFn(object)) return;
+	const owner = readFunctionOwnerFn(node);
+	const annotation = check?.type ?? owner?.type;
+	if (annotation === undefined) return;
+	const contract = checker.getTypeFromTypeNode(annotation);
+	if (!isNamedInterfaceFn(contract)) return;
+
+	for (const property of object.properties) {
+		let provided: Type | undefined;
+		if (check === undefined && ts.isShorthandPropertyAssignment(property)) {
+			const local = checker
+				.getShorthandAssignmentValueSymbol(property)
+				?.valueDeclaration?.resolve();
+			if (
+				local === undefined ||
+				!isConstDeclarationFn(local) ||
+				local.type === undefined ||
+				readFunctionOwnerFn(local) !== owner
+			)
+				continue;
+			provided = checker.getTypeFromTypeNode(local.type);
+		} else if (check !== undefined && ts.isPropertyAssignment(property))
+			provided = readNativeArrayMapResultFn(property.initializer, checker, program);
+		if (provided === undefined || ts.isSpreadAssignment(property)) continue;
+		const key = literalNameFn(property.name);
+		if (key === undefined || !key.isWellFormed() || key === "__proto__") continue;
+		const handoff = readArrayHandoffFn(
+			checker,
+			provided,
+			checker.getTypeOfPropertyOfType(contract, key),
+		);
+		if (handoff === undefined) continue;
+		// An annotation exposes the declared element. `satisfies` exposes the inferred element.
+		if (check !== undefined) linkFn(handoff.source, handoff.target);
+		else {
+			const member = readPropertyFn(checker, contract, key);
+			if (member === undefined || !checker.isReadonlySymbol(member)) continue;
+			const roots = readRootSymbolsFn(checker, member);
+			linkFn(handoff.target, handoff.source, {
+				// The container symbol represents every instance. Optional members can vary by producer.
+				requiredSourceMembers: true,
+				isArrayInputFn: (array) => {
+					const container = readArrayContainerMemberFn(array, checker, program);
+					return (
+						container !== undefined &&
+						readRootSymbolsFn(checker, container).some((root) => roots.includes(root))
+					);
+				},
+			});
+		}
+	}
 };
 
 const readCollapsedReturnMembersFn = (
@@ -1350,9 +1553,11 @@ const readProjectedMemberUsagesFn = ({
 			readonly isArrayInputFn?: IsArrayInputFn;
 		}[]
 	>();
-	const linkMembersFn: LinkMembersFn = (source, target, isArrayInputFn) => {
+	const linkMembersFn: LinkMembersFn = (source, target, options) => {
 		for (const property of checker.getPropertiesOfType(source)) {
 			if (!candidateNames.has(property.name)) continue;
+			if (options?.requiredSourceMembers && (property.flags & SymbolFlags.Optional) !== 0)
+				continue;
 			const member = readPropertyFn(checker, target, property.name);
 			if (member === undefined || member === property) continue;
 			const usages = resolveUsageFn(member);
@@ -1362,7 +1567,7 @@ const readProjectedMemberUsagesFn = ({
 				for (const usage of usages)
 					linked.push({
 						usage,
-						isArrayInputFn,
+						isArrayInputFn: options?.isArrayInputFn,
 					});
 				projectedReads.set(root, linked);
 			}
@@ -1373,8 +1578,10 @@ const readProjectedMemberUsagesFn = ({
 		else if (ts.isPropertyAssignment(node)) {
 			readArrayArgumentMemberLinksFn(node, checker, linkMembersFn);
 			readCallbackMemberLinksFn(node, checker, linkMembersFn);
-		} else if (ts.isReturnStatement(node))
+		} else if (ts.isReturnStatement(node)) {
 			readCollapsedReturnMembersFn(node, checker, linkMembersFn);
+			readReturnedArrayMemberLinksFn(node, checker, program, linkMembersFn);
+		}
 		node.forEachChild(scanLinksFn);
 	};
 	// Tests can use production members, but they cannot establish a live handoff.
@@ -1384,14 +1591,14 @@ const readProjectedMemberUsagesFn = ({
 		if (mode !== "read" && mode !== "call") return [];
 		const access = node.parent;
 		if (!ts.isPropertyAccessExpression(access) || access.name !== node) return [];
-		if (isPossibleAssignmentTargetFn(access)) return [];
+		if (isAssignmentWriteSiteFn(access)) return [];
 		return readRootSymbolsFn(checker, symbol).flatMap((root) =>
 			(projectedReads.get(root) ?? []).flatMap(({ usage, isArrayInputFn }) => {
 				if (isArrayInputFn === undefined)
 					return [
 						usage,
 					];
-				const array = readArrayItemSourceFn(access.expression, checker);
+				const array = readArrayItemSourceFn(access.expression, checker, program);
 				return array !== undefined && isArrayInputFn(array)
 					? [
 							usage,
