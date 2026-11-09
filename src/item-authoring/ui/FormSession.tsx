@@ -107,7 +107,6 @@ export const FormSession = ({
 	const context = useMemo(
 		() => ({
 			...controller,
-			isNew,
 			create,
 			inputIndex,
 			ruleIndex,
@@ -124,7 +123,6 @@ export const FormSession = ({
 		}),
 		[
 			controller,
-			isNew,
 			create,
 			inputIndex,
 			ruleIndex,
