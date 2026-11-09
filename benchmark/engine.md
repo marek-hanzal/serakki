@@ -477,3 +477,35 @@ Dense-192 core overruns fell from 109 to 75 and from 148 to 84 in the two orders
 The parity gate reran after `fca1c56dfebce39223bab534bb356f4c72eca20a` added the material consumption owner to both engines. The integrated scalar release passed strict Clippy and 53 native tests. Both scalar and SIMD releases matched 577 TS differential operations each on that source. The SIMD change is isolated in the trial worktree and its measured speedup is specific to the ARM64 host above.
 
 Raw timing receipts, bindings, ambient samples and the paired summary are under `.out/engine-rust/simd-trial/matched/2026-11-09T09-29-57.516Z/`. The summary SHA-256 is `98a2998e774029b6e9d220a28df52734aa1c980c45c1d4f72fd8a6f11c214fbb`. The source patch, profile attribution, same-Worker smoke and updated parity logs are under `.out/engine-rust/simd-trial/`.
+
+## Rust Replace common-pass trial
+
+The candidate finds the first exact owner and tests the replacement cell in a single ordered Item traversal. It excludes only the retired ordinal and compares coordinates before Space IDs. When the owner has no Inventory, Space cleanup reuses that ordinal and emits the same terminal snapshot without an empty subtree walk. Inventory owners still check the live cell after recursive cleanup. Root Job cancellation, replacement admission, fact order and draft adoption keep their existing boundaries.
+
+Both releases were frozen at `3c5c8b69bceb0b2870d914298207b5c3b464db2e`. The inputs, TS kernel, map and Node glue were byte-identical. The original and candidate WASM SHA-256 hashes were `b3bb851088c5123c07a52d7097af97ad0101045c1a3054d6afb271a93d716886` and `f2aaf50eabc9602a487dcd0e517f2c16127c063a408f5ce49fc09fa6c187bb43`. Strict Clippy and 54 native tests passed. The focused regression checks claimants before and after the retired slot and confirms that a blocked Replace preserves the original Item, paid Job and facts. The exact candidate matched 577 TS shadow operations and all 2,100 coupled dense steps, comparing State, sequence and ordered events in one Worker per scenario. Review also identified a pre-existing difference for artificially aliased Item IDs. Scalar Rust retires the first occurrence and TS removes all occurrences of that ID. The ordinary Worker admits unique identities and supplies fresh identity entropy. The trial preserves the scalar behavior on those artificial inputs.
+
+All four unprofiled pairs qualified on Apple M3 Max on AC power with Node 26.13.0. Each fresh process ran one Worker with 350 warmup steps and 700 measured steps. Both variants produced the same World, final State, work and fourteen work cohorts. The longest gap between ambient observations in a qualified pair was 15.005 s. Each pooled row contains 1,400 observations per variant.
+
+| Scenario | Core mean original → candidate (ms) | Core P95 (ms) | Core P99 (ms) | Core steps >100 ms | Snapshot mean (ms) | Snapshot P95 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| dense-64 | 14.230 → 13.604 | 28.518 → 25.021 | 46.338 → 35.851 | 0 → 0 / 1,400 | 26.921 → 26.330 | 41.810 → 38.073 |
+| dense-192 | 71.848 → 75.971 | 138.712 → 135.288 | 188.081 → 172.007 | 244 → 255 / 1,400 | 112.750 → 119.895 | 183.397 → 180.947 |
+
+The 86 dense-192 ordinals were fixed before timing. They were above 100 ms in five earlier scalar wall-time runs and both copies of a separate thread-CPU control. The exact input, final State and fourteen work cohorts match the historical reference. A newly below-budget step starts at or above 100 ms in its paired original and falls strictly below 100 ms in the candidate.
+
+| Dense-192 order | Core P95 original → candidate (ms) | Core steps >100 ms | Watched steps <100 ms | Newly <100 ms | Newly ≥100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original first | 153.807 → 128.642 | 157 → 110 / 700 | 0 → 8 / 86 | 8 | 0 |
+| Candidate first | 125.275 → 138.342 | 87 → 145 / 700 | 4 → 3 / 86 | 2 | 3 |
+
+Two of the 86, #328 and #329, crossed below 100 ms in both orders. Three candidate steps were below 100 ms in both runs, including #14, which already passed in the second original. Across the 86, 26 steps were faster in both orders and 14 were slower in both. Step #505 slowed by 20.09 and 24.17 ms. Step #506, outside the 86, went from below 100 ms to above it in both orders.
+
+| Dense-192 logical step | Original first, original → candidate (ms) | Candidate first, original → candidate (ms) |
+| --- | ---: | ---: |
+| #343 | 233.19 → 159.01 | 203.99 → 181.00 |
+| #676 | 325.31 → 226.09 | 241.05 → 235.01 |
+| #693 | 243.49 → 210.59 | 243.70 → 213.48 |
+
+The candidate remains isolated. The peak savings repeated, while the dense-192 P95 and budget-overrun improvements changed direction with the order. The pooled dense-192 mean and overrun count increased.
+
+Raw receipts, bindings and the 86 paired step readings are in `.out/engine-rust/replace-fused-trial/matched/2026-11-09T10-24-53.520Z/`. The paired summary SHA-256 is `22c00c4496f672bccaae6dfa60d2ddf9d08b1c3b3ba5bd9749716da7119614d4`. The exact patch, native and differential logs, and coupled parity receipts are under `.out/engine-rust/replace-fused-trial/`.
