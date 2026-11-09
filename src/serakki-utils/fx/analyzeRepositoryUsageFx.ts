@@ -639,6 +639,34 @@ const readCallReferenceFn = (
 	}
 };
 
+const isNamedInterfaceFn = (type: ts.Type | undefined): type is ts.InterfaceType =>
+	type?.isClassOrInterface() === true && (type.objectFlags & ts.ObjectFlags.Interface) !== 0;
+
+const readNarrowedPropertyHandoffFn = (
+	value: ts.Expression,
+	checker: ts.TypeChecker,
+	recordFn: RecordUsageFn,
+) => {
+	if (!ts.isIdentifier(value) && !ts.isPropertyAccessExpression(value)) return;
+	const target = checker.getContextualType(value);
+	if (!isNamedInterfaceFn(target)) return;
+	const source = checker.getTypeAtLocation(value);
+	if (source === target || !isNamedInterfaceFn(source)) return;
+	if (!checker.isTypeAssignableTo(source, target) || checker.isTypeAssignableTo(target, source))
+		return;
+
+	// A narrower capability can read the original value through a different member declaration.
+	for (const admitted of checker.getPropertiesOfType(target)) {
+		const provided = checker.getPropertyOfType(source, admitted.name);
+		if (provided === undefined || provided === admitted) continue;
+		const admittedRoots = checker.getRootSymbols(admitted);
+		const handoffRoots = checker
+			.getRootSymbols(provided)
+			.filter((root) => !admittedRoots.includes(root));
+		recordFn(handoffRoots, "dynamic", value);
+	}
+};
+
 const readNamedReferenceFn = (
 	node: ts.Node,
 	checker: ts.TypeChecker,
@@ -679,6 +707,8 @@ const readNamedReferenceFn = (
 				"write",
 				node,
 			);
+			if (ts.isPropertyAssignment(parent))
+				readNarrowedPropertyHandoffFn(parent.initializer, checker, recordFn);
 		}
 		if (ts.isShorthandPropertyAssignment(parent))
 			recordFn(
