@@ -12,14 +12,14 @@ import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnost
 export namespace createStudioBoardGameFx {
 	export interface Props {
 		readonly project: ProjectPayloadSchema.Type;
-		readonly startPaused?: boolean;
+		readonly startPaused: boolean;
 	}
 }
 
 /** A revision-pinned Worker and media session are acquired together; Studio never receives save authority. */
 export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(function* ({
 	project,
-	startPaused = false,
+	startPaused,
 }: createStudioBoardGameFx.Props) {
 	const scope = yield* Scope.make();
 	return yield* Effect.gen(function* () {

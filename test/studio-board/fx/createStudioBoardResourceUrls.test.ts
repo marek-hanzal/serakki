@@ -81,6 +81,7 @@ it.each([
 		const game = await Effect.runPromise(
 			createStudioBoardGameFx({
 				project,
+				startPaused: false,
 			}).pipe(
 				Effect.provideService(ProjectResourceUrls, urls),
 				Effect.provideService(ApplicationDiagnostics, diagnostics),
@@ -135,6 +136,7 @@ it("rolls back the URL lease after failed host binding and retains the original 
 	const exit = await Effect.runPromiseExit(
 		createStudioBoardGameFx({
 			project,
+			startPaused: false,
 		}).pipe(
 			Effect.provideService(ProjectResourceUrls, urls),
 			Effect.provideService(ApplicationDiagnostics, diagnostics),
@@ -174,6 +176,7 @@ it("joins interrupted disposal until the stopped game releases its URL lease exa
 	const game = await Effect.runPromise(
 		createStudioBoardGameFx({
 			project,
+			startPaused: false,
 		}).pipe(
 			Effect.provideService(ProjectResourceUrls, urls),
 			Effect.provideService(ApplicationDiagnostics, diagnostics),

@@ -234,9 +234,7 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 			const setModeFx: StudioBoardGameResource["setModeFx"] = (mode, expectedGame) =>
 				lifecycle.withPermits(1)(
 					Effect.suspend(() =>
-						expectedGame !== undefined && current?.game !== expectedGame
-							? Effect.void
-							: setModeOwnedFx(mode),
+						current?.game !== expectedGame ? Effect.void : setModeOwnedFx(mode),
 					),
 				);
 

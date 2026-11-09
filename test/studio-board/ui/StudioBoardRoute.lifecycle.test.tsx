@@ -140,9 +140,9 @@ it("settles Detail close when publication replaces the Board and retires the nex
 		),
 	);
 	await Effect.runPromise(owner.syncFx(project));
-	await Effect.runPromise(owner.setModeFx("manual"));
 	const first = Effect.runSync(SubscriptionRef.get(owner.state));
 	if (first.type !== "ready") throw new Error("Initial Board is missing.");
+	await Effect.runPromise(owner.setModeFx("manual", first.resource.game));
 	const stopBoards = [
 		first.resource.game.observeBoardFn(),
 	];

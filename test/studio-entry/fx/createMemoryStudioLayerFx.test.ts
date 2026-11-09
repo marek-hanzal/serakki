@@ -81,9 +81,9 @@ it("wires real memory creation and authoring publication into the same routed Bo
 					project,
 				});
 				yield* board.syncFx(project);
-				yield* board.setModeFx("manual");
 				const before = yield* SubscriptionRef.get(board.state);
 				if (before.type !== "ready") throw new Error("Memory Board did not start");
+				yield* board.setModeFx("manual", before.resource.game);
 				yield* Effect.promise(() =>
 					before.resource.game.requestFn({
 						op: "session.activate",

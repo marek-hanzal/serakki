@@ -106,9 +106,9 @@ afterAll(async () => {
 export const readOwnerFn = () => owner;
 export const acquireBoardFn = async () => {
 	await Effect.runPromise(owner.syncFx(project));
-	await Effect.runPromise(owner.setModeFx("manual"));
 	const state = SubscriptionRef.getUnsafe(owner.state);
 	if (state.type !== "ready") throw new Error("Canonical Board missing.");
+	await Effect.runPromise(owner.setModeFx("manual", state.resource.game));
 	return state.resource;
 };
 

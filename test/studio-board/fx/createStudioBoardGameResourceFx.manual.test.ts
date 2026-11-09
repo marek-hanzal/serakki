@@ -45,9 +45,9 @@ describe("Studio Board Manual settlement", () => {
 				);
 				try {
 					yield* owner.syncFx(project);
-					if (mode === "default") yield* owner.setModeFx("manual");
 					const before = yield* SubscriptionRef.get(owner.state);
 					if (before.type !== "ready") throw new Error("Expected ready Board.");
+					if (mode === "default") yield* owner.setModeFx("manual", before.resource.game);
 					yield* Effect.promise(() =>
 						before.resource.game.requestFn({
 							op: "session.activate",
@@ -75,7 +75,7 @@ describe("Studio Board Manual settlement", () => {
 										},
 									},
 								])
-							: owner.setModeFx(mode);
+							: owner.setModeFx(mode, before.resource.game);
 					const changing = yield* command.pipe(
 						Effect.forkChild({
 							startImmediately: true,
@@ -166,13 +166,13 @@ describe("Studio Board Manual settlement", () => {
 							).then(() => setModeFn(nextMode)),
 					);
 
-					const changing = yield* owner.setModeFx("manual").pipe(
+					const changing = yield* owner.setModeFx("manual", before.resource.game).pipe(
 						Effect.forkChild({
 							startImmediately: true,
 						}),
 					);
 					yield* Deferred.await(modeEntered);
-					const waiting = yield* owner.setModeFx("speed_up").pipe(
+					const waiting = yield* owner.setModeFx("speed_up", before.resource.game).pipe(
 						Effect.forkChild({
 							startImmediately: true,
 						}),

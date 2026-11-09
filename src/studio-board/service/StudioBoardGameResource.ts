@@ -41,11 +41,12 @@ export namespace StudioBoardGameResource {
 export interface StudioBoardGameResource {
 	readonly state: SubscriptionRef.SubscriptionRef<StudioBoardGameResource.State>;
 	readonly manualMode: SubscriptionRef.SubscriptionRef<boolean>;
-	/** UI requests pin the displayed Game; project-scoped MCP commands select current state. */
+	/** Changes playback only for the exact displayed Game. */
 	readonly setModeFx: (
 		mode: StudioBoardModeSchema.Type,
-		expectedGame?: StudioBoardGame,
+		expectedGame: StudioBoardGame,
 	) => Effect.Effect<void, unknown, never>;
+	/** Toolbar Tick pins the displayed Game; project-scoped MCP commands select current state. */
 	readonly runCommandsFx: (
 		project: ProjectPayloadSchema.Type,
 		commands: BoardCommandSchema.Type["commands"],

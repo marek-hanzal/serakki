@@ -65,6 +65,7 @@ describe("Studio Board createStudioBoardGameFx", () => {
 		const game = await Effect.runPromise(
 			createStudioBoardGameFx({
 				project,
+				startPaused: false,
 			}).pipe(
 				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 				Effect.provideService(
