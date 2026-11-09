@@ -11,7 +11,7 @@ describe("createGameSessionFx / planner disposal", () => {
 	it("disposes an in-flight planner without committing runtime or events", async () => {
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 		});
 		const planningEntered = await Effect.runPromise(Deferred.make<void>());
 		const planningGate = await Effect.runPromise(Deferred.make<void>());

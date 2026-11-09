@@ -12,7 +12,7 @@ describe("createGameSessionFx / unsubscribe and async delivery", () => {
 	it("stops subscriptions synchronously before later commits", async () => {
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 		});
 		const initialSequence = session.getTransitionSnapshotFn().sequence;
 		const observedSequences: number[] = [];
@@ -40,7 +40,7 @@ describe("createGameSessionFx / unsubscribe and async delivery", () => {
 	it("does not let pending async listeners block the remaining delivery", async () => {
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 		});
 		let releasePending: (() => void) | undefined;
 		const pending = new Promise<void>((resolve) => {

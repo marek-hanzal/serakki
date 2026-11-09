@@ -12,7 +12,6 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 interface GameSessionLayerProps {
 	config: GameConfig;
 	state?: StateSchema.Type;
-	intervalMs?: number;
 	startPaused?: boolean;
 	speedUpMultiplier?: number;
 	cheatsEnabledFx?: Effect.Effect<boolean>;
@@ -23,7 +22,6 @@ interface GameSessionLayerProps {
 export const GameSessionLayerFx = ({
 	config,
 	state,
-	intervalMs,
 	startPaused,
 	speedUpMultiplier,
 	cheatsEnabledFx,
@@ -40,7 +38,6 @@ export const GameSessionLayerFx = ({
 		}).pipe(Layer.provide(runtime));
 		const core = Layer.merge(runtime, tick);
 		const loop = GameLoopLayerFx({
-			intervalMs,
 			startPaused,
 			onFatalErrorFn,
 		}).pipe(Layer.provide(core));

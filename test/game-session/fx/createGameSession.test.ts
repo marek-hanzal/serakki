@@ -16,7 +16,7 @@ describe("createGameSessionFx / fail-stop", () => {
 	it("freezes the session when a transition listener throws", async () => {
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 		});
 		const initialSequence = session.getTransitionSnapshotFn().sequence;
 		let notifications = 0;
@@ -82,7 +82,7 @@ describe("createGameSessionFx / fail-stop", () => {
 	it("freezes the session when an async transition listener rejects", async () => {
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 		});
 		let markFatalDelivered: (() => void) | undefined;
 		const fatalDelivered = new Promise<void>((resolve) => {
@@ -118,7 +118,6 @@ describe("createGameSessionFx / fail-stop", () => {
 			};
 			const session = yield* createGameSessionFx({
 				config,
-				tickIntervalMs: 100,
 			});
 			let notifications = 0;
 			const fatalDelivered = yield* Deferred.make<void>();

@@ -111,7 +111,6 @@ describe("GameLoopLayerFx", () => {
 			}).pipe(
 				Effect.provide(
 					GameLoopLayerFx({
-						intervalMs: 1,
 						onFatalErrorFn: () => {
 							fatalFailures += 1;
 						},

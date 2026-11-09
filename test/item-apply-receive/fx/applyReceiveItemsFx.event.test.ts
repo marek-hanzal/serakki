@@ -125,7 +125,7 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 			],
 			jobs: [],
 		},
-		tickIntervalMs: 60_000,
+		startPaused: true,
 	});
 	const publication = captureNextPublication(session);
 
@@ -279,7 +279,7 @@ it("publishes exact interaction output placement facts after the interaction out
 			],
 			jobs: [],
 		},
-		tickIntervalMs: 60_000,
+		startPaused: true,
 	});
 	const publication = captureNextPublication(session);
 

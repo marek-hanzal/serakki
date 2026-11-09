@@ -4,7 +4,6 @@ import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
 import { TickFx } from "~/game-tick/service/TickFx";
 
 interface GameLoopLayerProps {
-	readonly intervalMs?: number;
 	readonly startPaused?: boolean;
 	readonly onFatalErrorFn?: (cause: unknown) => void;
 }
@@ -17,7 +16,6 @@ interface GameLoopLayerProps {
  * listener runs would silently move job completion boundaries under renderer load.
  */
 export const GameLoopLayerFx = ({
-	intervalMs,
 	startPaused = false,
 	onFatalErrorFn = () => undefined,
 }: GameLoopLayerProps = {}) => {
@@ -77,7 +75,7 @@ export const GameLoopLayerFx = ({
 				Effect.flatMap((step) =>
 					step.type === "paused"
 						? Deferred.await(step.signal)
-						: Effect.sleep(Math.max(1, intervalMs ?? step.nextDelayMs)),
+						: Effect.sleep(Math.max(1, step.nextDelayMs)),
 				),
 				Effect.forever,
 				Effect.forkScoped({

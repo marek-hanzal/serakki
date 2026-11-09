@@ -12,7 +12,7 @@ describe("GameSession.runFx", () => {
 		Effect.gen(function* () {
 			const session = yield* createGameSessionFx({
 				config: prepareGameConfigFn(createJobTestConfig()),
-				tickIntervalMs: 60_000,
+				startPaused: true,
 			});
 			yield* Effect.addFinalizer(() => session.disposeFx.pipe(Effect.orDie));
 			const failure = {
@@ -29,7 +29,7 @@ describe("GameSession.runFx", () => {
 		Effect.gen(function* () {
 			const session = yield* createGameSessionFx({
 				config: prepareGameConfigFn(createJobTestConfig()),
-				tickIntervalMs: 60_000,
+				startPaused: true,
 			});
 			yield* Effect.addFinalizer(() => session.disposeFx.pipe(Effect.orDie));
 			const defect = new Error("command defect");
@@ -51,7 +51,7 @@ describe("GameSession.runFx", () => {
 		Effect.gen(function* () {
 			const session = yield* createGameSessionFx({
 				config: prepareGameConfigFn(createJobTestConfig()),
-				tickIntervalMs: 60_000,
+				startPaused: true,
 			});
 			yield* Effect.addFinalizer(() => session.disposeFx.pipe(Effect.orDie));
 
@@ -84,7 +84,7 @@ describe("GameSession.runFx", () => {
 		Effect.gen(function* () {
 			const session = yield* createGameSessionFx({
 				config: prepareGameConfigFn(createJobTestConfig()),
-				tickIntervalMs: 60_000,
+				startPaused: true,
 			});
 			const entered = yield* Deferred.make<void>();
 			const interrupted = yield* Deferred.make<void>();
@@ -117,7 +117,7 @@ describe("GameSession.runFx", () => {
 			const releaseSave = yield* Deferred.make<void>();
 			const session = yield* createGameSessionFx({
 				config: prepareGameConfigFn(createJobTestConfig()),
-				tickIntervalMs: 60_000,
+				startPaused: true,
 				save: {
 					intervalMs: 60_000,
 					writeFx: () =>

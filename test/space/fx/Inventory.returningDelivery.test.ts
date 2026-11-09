@@ -155,7 +155,6 @@ effectIt.effect(
 			const session = yield* createGameSessionFx({
 				config: prepareGameConfigFn(returningInventoryConfigFn(true)),
 				state,
-				tickIntervalMs: 100,
 			});
 			try {
 				yield* session.runFx(prepareReturningInventoryMaterialFx);

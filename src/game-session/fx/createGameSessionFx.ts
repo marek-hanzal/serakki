@@ -33,7 +33,6 @@ export namespace createGameSessionFx {
 	export interface Props<SaveError = unknown> {
 		config: GameConfig;
 		state?: StateSchema.Type;
-		tickIntervalMs?: number;
 		startPaused?: boolean;
 		speedUpMultiplier?: number;
 		cheatsEnabledFx?: Effect.Effect<boolean>;
@@ -156,7 +155,6 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 	<SaveError>({
 		config,
 		state,
-		tickIntervalMs,
 		startPaused,
 		speedUpMultiplier,
 		cheatsEnabledFx,
@@ -197,7 +195,6 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 				const sessionLayer = GameSessionLayerFx({
 					config,
 					state,
-					intervalMs: tickIntervalMs,
 					startPaused,
 					speedUpMultiplier,
 					cheatsEnabledFx,

@@ -12,7 +12,7 @@ describe("createGameSessionFx / transition replay", () => {
 	it("replays one exact current committed transition and then every later commit in order", async () => {
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 		});
 		type ObservedTransition = {
 			readonly sequence: number;

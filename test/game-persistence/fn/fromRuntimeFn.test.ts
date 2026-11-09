@@ -12,7 +12,7 @@ import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGam
 it("creates a detached complete state that constructs one fresh session", async () => {
 	const first = await createTestGameSession({
 		config: prepareGameConfigFn(testGameDirectoryConfig),
-		tickIntervalMs: 60_000,
+		startPaused: true,
 	});
 	try {
 		expect(first.getSnapshotFn().entrySeen).toBe(false);
@@ -47,7 +47,7 @@ it("creates a detached complete state that constructs one fresh session", async 
 		const restored = await createTestGameSession({
 			config: prepareGameConfigFn(testGameDirectoryConfig),
 			state,
-			tickIntervalMs: 60_000,
+			startPaused: true,
 		});
 		try {
 			expect(restored.getSnapshotFn().entrySeen).toBe(true);

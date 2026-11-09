@@ -99,7 +99,7 @@ describe("RuntimeSaveLayerFx", () => {
 		const releaseWrite = Effect.runSync(Deferred.make<void>());
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 			save: {
 				intervalMs: 0,
 				writeFx: () =>
@@ -133,7 +133,7 @@ describe("RuntimeSaveLayerFx", () => {
 		const releaseWrite = Effect.runSync(Deferred.make<void>());
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 			save: {
 				intervalMs: 0,
 				writeFx: () =>
@@ -180,7 +180,7 @@ describe("RuntimeSaveLayerFx", () => {
 		const completions: string[] = [];
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 			save: {
 				intervalMs: 60_000,
 				writeFx: () =>
@@ -388,7 +388,7 @@ it("serializes autosave and explicit flush so an older write cannot win", async 
 	});
 	const session = await createTestGameSession({
 		config: prepareGameConfigFn(createJobTestConfig()),
-		tickIntervalMs: 60_000,
+		startPaused: true,
 		save: {
 			intervalMs: 0,
 			writeFx: (state) =>
@@ -467,7 +467,7 @@ it("closes command admission before starting a slow final save", async () => {
 	});
 	const session = await createTestGameSession({
 		config: prepareGameConfigFn(createJobTestConfig()),
-		tickIntervalMs: 60_000,
+		startPaused: true,
 		save: {
 			intervalMs: 60_000,
 			writeFx: (state) =>

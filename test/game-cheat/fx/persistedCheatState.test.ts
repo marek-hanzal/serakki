@@ -20,7 +20,7 @@ describe("persisted cheat state", () => {
 		const session = await createTestGameSession({
 			cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
 			config: prepareGameConfigFn(config),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 			save: {
 				intervalMs: 0,
 				writeFx: (state) =>
@@ -63,7 +63,7 @@ describe("persisted cheat state", () => {
 			cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
 			config: prepareGameConfigFn(config),
 			state: saved,
-			tickIntervalMs: 60_000,
+			startPaused: true,
 		});
 		try {
 			expect(restored.getSnapshotFn().cheats).toEqual(saved.cheats);

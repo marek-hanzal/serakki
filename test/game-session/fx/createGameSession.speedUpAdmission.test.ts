@@ -73,7 +73,7 @@ describe("GameSession Speed up admission", () => {
 		const session = await createTestGameSession({
 			cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 		});
 		await Effect.runPromise(session.runFx(startFx()));
 

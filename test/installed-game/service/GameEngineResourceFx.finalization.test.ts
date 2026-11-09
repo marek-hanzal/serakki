@@ -192,7 +192,7 @@ describe("GameEngineResourceFx / finalization", () => {
 		);
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 			save: {
 				intervalMs: 60_000,
 				writeFx: () => Effect.failCause(finalSaveCause),

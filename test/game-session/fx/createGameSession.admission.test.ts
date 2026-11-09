@@ -16,7 +16,7 @@ describe("createGameSessionFx / synchronous admission", () => {
 	it("closes a subscription when disposal starts reentrantly during its replay", async () => {
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 		});
 		await Effect.runPromise(session.runFx(startFx()));
 		let replayedTransitions = 0;
@@ -41,7 +41,7 @@ describe("createGameSessionFx / synchronous admission", () => {
 	it("replays the committed state while a mutation plans and then delivers its commit", async () => {
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 		});
 		await Effect.runPromise(session.runFx(startFx()));
 		const before = session.getTransitionSnapshotFn();
@@ -113,7 +113,7 @@ describe("createGameSessionFx / synchronous admission", () => {
 	it("exposes a committed command runtime synchronously when run resolves", async () => {
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 		});
 		await Effect.runPromise(session.runFx(startFx()));
 		const initial = session.getTransitionSnapshotFn();

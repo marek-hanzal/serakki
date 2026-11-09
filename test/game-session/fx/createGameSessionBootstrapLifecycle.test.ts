@@ -101,7 +101,7 @@ describe("createGameSessionFx bootstrap lifecycle", () => {
 				const exit = yield* Effect.exit(
 					createGameSessionFx({
 						config: prepareGameConfigFn(createJobTestConfig()),
-						tickIntervalMs: 60_000,
+						startPaused: true,
 					}),
 				);
 
@@ -125,7 +125,7 @@ describe("createGameSessionFx bootstrap lifecycle", () => {
 				let preparedState: StateSchema.Type | undefined;
 				const preparation = yield* createGameSessionFx({
 					config: prepareGameConfigFn(config),
-					tickIntervalMs: 60_000,
+					startPaused: true,
 					save: {
 						intervalMs: 60_000,
 						writeFx: (state) =>
@@ -157,7 +157,6 @@ describe("createGameSessionFx bootstrap lifecycle", () => {
 				const creating = yield* createGameSessionFx({
 					config: prepareGameConfigFn(config),
 					state: preparedState,
-					tickIntervalMs: 2,
 					save: {
 						intervalMs: 0,
 						writeFx: () =>

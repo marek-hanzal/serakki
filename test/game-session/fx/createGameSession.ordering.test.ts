@@ -17,7 +17,7 @@ describe("createGameSessionFx / callback ordering", () => {
 	it("delivers the canonical runtime and events together for a combined commit", async () => {
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 		});
 		await Effect.runPromise(session.runFx(startFx()));
 		const before = session.getTransitionSnapshotFn();
@@ -81,7 +81,7 @@ describe("createGameSessionFx / callback ordering", () => {
 	it("replays the exact current commit to a listener registered during delivery", async () => {
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 		});
 		await Effect.runPromise(session.runFx(startFx()));
 		const before = session.getTransitionSnapshotFn();
@@ -119,7 +119,7 @@ describe("createGameSessionFx / callback ordering", () => {
 	it("publishes ordered job events through the committed transition stream", async () => {
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 		});
 		await Effect.runPromise(session.runFx(startFx()));
 		const batches: Array<ReadonlyArray<string>> = [];

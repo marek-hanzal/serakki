@@ -52,7 +52,7 @@ effectIt.effect(
 				const session = yield* Effect.acquireRelease(
 					createGameSessionFx({
 						config: prepareGameConfigFn(createJobTestConfig()),
-						tickIntervalMs: 120_000,
+						startPaused: true,
 						save: {
 							intervalMs: 0,
 							writeFx: () =>

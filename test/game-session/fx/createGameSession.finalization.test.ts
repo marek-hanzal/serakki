@@ -13,7 +13,7 @@ describe("createGameSessionFx / final save lifecycle", () => {
 		const cause = Cause.combine(Cause.fail(failure), Cause.die(defect));
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 			save: {
 				intervalMs: 60_000,
 				writeFx: () => Effect.failCause(cause),
@@ -52,7 +52,7 @@ describe("createGameSessionFx / final save lifecycle", () => {
 		let writes = 0;
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 			save: {
 				intervalMs: 60_000,
 				writeFx: () =>
@@ -95,7 +95,7 @@ describe("createGameSessionFx / final save lifecycle", () => {
 		const savedItemIds: string[][] = [];
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 			save: {
 				intervalMs: 60_000,
 				writeFx: (state) =>
@@ -161,7 +161,7 @@ describe("createGameSessionFx / final save lifecycle", () => {
 		const failure = new Error("save target unavailable");
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
+			startPaused: true,
 			save: {
 				intervalMs: 60_000,
 				writeFx: () => Effect.fail(failure),
