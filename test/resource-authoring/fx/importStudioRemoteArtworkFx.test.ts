@@ -36,7 +36,6 @@ it("imports remote AVIF and publishes its exact source bytes", async () => {
 					input: {
 						file: {
 							download_url: "https://example.com/temporary-file",
-							file_id: "file-avif",
 							file_name: "stone.avif",
 							mime_type: "image/avif",
 						},
@@ -73,7 +72,6 @@ it("rejects a stale revision before downloading or changing project files", asyn
 	const input = {
 		file: {
 			download_url: "https://example.com/temporary-file",
-			file_id: "file-invalid",
 			file_name: "invalid.png",
 		},
 		revision: project.revision,
@@ -113,7 +111,6 @@ it("rejects the import atomically if another Studio write lands during download"
 				input: {
 					file: {
 						download_url: "https://example.com/temporary-file",
-						file_id: "file-delayed",
 						file_name: "delayed.png",
 					},
 					revision: project.revision,
@@ -155,7 +152,6 @@ it("does not import into a project that was closed while its file was downloadin
 				input: {
 					file: {
 						download_url: "https://example.com/temporary-file",
-						file_id: "file-switched",
 						file_name: "switched.png",
 					},
 					revision: project.revision,

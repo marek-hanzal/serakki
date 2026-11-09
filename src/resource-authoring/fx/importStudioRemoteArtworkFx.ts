@@ -12,7 +12,6 @@ export namespace importStudioRemoteArtworkFx {
 		readonly input: {
 			readonly file: {
 				readonly download_url: string;
-				readonly file_id: string;
 				readonly mime_type?: string;
 				readonly file_name?: string;
 			};
