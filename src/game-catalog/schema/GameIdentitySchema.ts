@@ -6,8 +6,3 @@ export const GameIdentitySchema = z
 		packageId: IdSchema,
 	})
 	.strict();
-
-export type GameIdentitySchema = typeof GameIdentitySchema;
-export namespace GameIdentitySchema {
-	export type Type = z.infer<GameIdentitySchema>;
-}

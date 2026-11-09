@@ -4,7 +4,3 @@ import { z } from "zod";
 export const GameEntrySearchSchema = z.object({
 	newGame: z.boolean().optional(),
 });
-export type GameEntrySearchSchema = typeof GameEntrySearchSchema;
-export namespace GameEntrySearchSchema {
-	export type Type = z.infer<GameEntrySearchSchema>;
-}

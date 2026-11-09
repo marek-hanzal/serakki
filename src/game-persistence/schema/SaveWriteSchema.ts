@@ -10,8 +10,3 @@ export const SaveWriteSchema = SaveKeySchema.extend({
 		.optional(),
 	bytes: z.instanceof(Uint8Array),
 });
-
-export type SaveWriteSchema = typeof SaveWriteSchema;
-export namespace SaveWriteSchema {
-	export type Type = z.infer<SaveWriteSchema>;
-}
