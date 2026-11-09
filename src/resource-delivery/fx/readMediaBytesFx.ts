@@ -3,11 +3,11 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 
 /** Downloads the exact admitted revision while its transport capability is held. */
-export const readMediaBytesFx = (media: MediaUrl, fetchFn: typeof fetch = fetch) =>
+export const readMediaBytesFx = (media: MediaUrl) =>
 	useMediaUrlFx(media, (url) =>
 		Effect.tryPromise({
 			try: async (signal) => {
-				const response = await fetchFn(url, {
+				const response = await fetch(url, {
 					signal,
 				});
 				if (!response.ok) {

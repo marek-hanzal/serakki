@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { expect, it } from "vitest";
+import { expect, it, onTestFinished, vi } from "vitest";
 import { readMediaBytesFx } from "~/resource-delivery/fx/readMediaBytesFx";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
@@ -18,7 +18,7 @@ it("cancels rejected response bodies before releasing transport and retains stat
 			),
 	};
 	let cleanupFailure: Error | undefined;
-	const fetchFn: typeof fetch = async () => {
+	const fetchFn = vi.spyOn(globalThis, "fetch").mockImplementation(async () => {
 		return new Response(
 			new ReadableStream({
 				cancel() {
@@ -30,8 +30,11 @@ it("cancels rejected response bodies before releasing transport and retains stat
 				status: 409,
 			},
 		);
-	};
-	const rejected = await Effect.runPromise(Effect.result(readMediaBytesFx(source, fetchFn)));
+	});
+	onTestFinished(() => {
+		fetchFn.mockRestore();
+	});
+	const rejected = await Effect.runPromise(Effect.result(readMediaBytesFx(source)));
 	if (rejected._tag !== "Failure") throw Error("Expected failed HTTP status");
 	expect(rejected.failure).toMatchObject({
 		message: "Media download failed: 409",
@@ -42,7 +45,7 @@ it("cancels rejected response bodies before releasing transport and retains stat
 	]);
 	events.length = 0;
 	cleanupFailure = new Error("body cleanup failed");
-	const failed = await Effect.runPromise(Effect.result(readMediaBytesFx(source, fetchFn)));
+	const failed = await Effect.runPromise(Effect.result(readMediaBytesFx(source)));
 	if (failed._tag !== "Failure" || !(failed.failure instanceof AggregateError))
 		throw Error("Expected complete failure evidence");
 	expect(failed.failure.errors).toEqual([
