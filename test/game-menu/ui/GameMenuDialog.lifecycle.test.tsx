@@ -96,7 +96,14 @@ const renderDialogFn = async () => {
 
 it("rejects old entering and exiting callbacks after a host pause returns to the same phase", async () => {
 	const h = await renderDialogFn();
-	await act(async () => h.readMenuFn().openFn());
+	await act(async () => {
+		window.dispatchEvent(
+			new KeyboardEvent("keydown", {
+				key: "Escape",
+				cancelable: true,
+			}),
+		);
+	});
 	const oldEnterFn = h.readCompletionFn();
 	await act(async () => h.readMenuFn().closeFn());
 	await act(async () => h.readMenuFn().openForSystemPauseFn());
@@ -117,7 +124,14 @@ it("rejects old entering and exiting callbacks after a host pause returns to the
 
 it("retires old session callbacks without completing the new Menu phase", async () => {
 	const h = await renderDialogFn();
-	await act(async () => h.readMenuFn().openFn());
+	await act(async () => {
+		window.dispatchEvent(
+			new KeyboardEvent("keydown", {
+				key: "Escape",
+				cancelable: true,
+			}),
+		);
+	});
 	const oldEnterFn = h.readCompletionFn();
 	const successor = await createGameFn();
 	await act(async () => h.renderFn(successor));
@@ -136,7 +150,14 @@ it("retires old session callbacks without completing the new Menu phase", async 
 
 it("keeps the retained entering callback active across a metadata wrapper", async () => {
 	const h = await renderDialogFn();
-	await act(async () => h.readMenuFn().openFn());
+	await act(async () => {
+		window.dispatchEvent(
+			new KeyboardEvent("keydown", {
+				key: "Escape",
+				cancelable: true,
+			}),
+		);
+	});
 	const enterFn = h.readCompletionFn();
 	await act(async () =>
 		h.renderFn({

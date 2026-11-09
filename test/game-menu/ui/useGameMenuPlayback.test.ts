@@ -59,7 +59,14 @@ it("keeps the menu pause reason through motion and host interruptions without lo
 		await updateFn(renderFn);
 		expect(pauseListeners.size).toBe(1);
 		expect(game.setPauseReasonFn).toHaveBeenLastCalledWith("menu", false);
-		await updateFn(() => readMenuFn().openFn());
+		await updateFn(() => {
+			window.dispatchEvent(
+				new KeyboardEvent("keydown", {
+					key: "Escape",
+					cancelable: true,
+				}),
+			);
+		});
 		expect(game.setPauseReasonFn).toHaveBeenLastCalledWith("menu", true);
 		await updateFn(() => {
 			readMenuFn().completeEnterFn();

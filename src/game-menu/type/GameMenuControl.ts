@@ -13,11 +13,9 @@ export interface GameMenuControl {
 	readonly readPhaseFn: () => GameMenuControl.Phase;
 	readonly isInteractionBlockedFn: () => boolean;
 	readonly subscribeFn: (notifyFn: () => void) => () => void;
-	readonly openFn: () => void;
 	/** Host pause must reopen an exiting menu without cancelling an accepted action. */
 	readonly openForSystemPauseFn: () => void;
 	readonly closeFn: () => void;
-	readonly toggleFn: () => void;
 	readonly beginActionFn: (action: GameMenuControl.Action) => boolean;
 	readonly completeActionFn: (action: GameMenuControl.Action) => void;
 	/** Completes only this rendered phase transition; stale callbacks are rejected. */

@@ -151,7 +151,12 @@ describe("Playable Game shell overlay precedence", () => {
 			).toBe(false);
 		};
 		await act(async () => {
-			readGameMenu().openFn();
+			window.dispatchEvent(
+				new KeyboardEvent("keydown", {
+					key: "Escape",
+					cancelable: true,
+				}),
+			);
 			assertBlockedFn();
 		});
 		await act(async () => {

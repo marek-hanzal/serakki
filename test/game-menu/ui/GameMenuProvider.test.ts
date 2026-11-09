@@ -39,7 +39,12 @@ describe("GameMenuProvider", () => {
 		if (menu === undefined) throw new Error("Expected game menu control.");
 
 		await act(async () => {
-			menu?.openFn();
+			window.dispatchEvent(
+				new KeyboardEvent("keydown", {
+					key: "Escape",
+					cancelable: true,
+				}),
+			);
 			expect(menu?.beginActionFn("save")).toBe(false);
 		});
 		await act(async () => {

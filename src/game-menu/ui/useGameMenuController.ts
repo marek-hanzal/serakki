@@ -69,17 +69,6 @@ export const useGameMenuController = ({
 			owner,
 		],
 	);
-	const openFn = useCallback(() => {
-		const current = owner.value;
-		if (current.activeAction !== null || current.phase !== "closed") return;
-		publishFn({
-			...current,
-			phase: "entering",
-		});
-	}, [
-		owner,
-		publishFn,
-	]);
 	const closeFn = useCallback(() => {
 		const current = owner.value;
 		if (
@@ -204,10 +193,8 @@ export const useGameMenuController = ({
 			readPhaseFn,
 			isInteractionBlockedFn,
 			subscribeFn,
-			openFn,
 			openForSystemPauseFn,
 			closeFn,
-			toggleFn,
 			beginActionFn,
 			completeActionFn,
 			completeEnterFn,
@@ -219,13 +206,11 @@ export const useGameMenuController = ({
 			completeActionFn,
 			completeEnterFn,
 			completeExitFn,
-			openFn,
 			openForSystemPauseFn,
 			state,
 			readPhaseFn,
 			isInteractionBlockedFn,
 			subscribeFn,
-			toggleFn,
 		],
 	);
 

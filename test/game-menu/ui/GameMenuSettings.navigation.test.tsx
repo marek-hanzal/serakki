@@ -193,7 +193,7 @@ const renderSettingsFn = async (actualReceipt = false) => {
 	if (actualReceipt) {
 		const menu = menuControl;
 		if (menu === undefined) throw new Error("Expected mounted Game menu.");
-		await act(async () => menu.openFn());
+		await act(async () => menu.openForSystemPauseFn());
 		const enteringMenu = menuControl;
 		if (enteringMenu === undefined) throw new Error("Expected entering Game menu.");
 		await act(async () => enteringMenu.completeEnterFn());

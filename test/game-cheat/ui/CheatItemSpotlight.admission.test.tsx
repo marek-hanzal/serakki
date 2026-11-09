@@ -58,7 +58,7 @@ it.each([
 		const selectFn = retained.selectFn;
 		if (selectFn === undefined) throw new Error("Missing selection callback.");
 		await act(async () => {
-			if (higher === "menu") readMenu().openFn();
+			if (higher === "menu") readMenu().openForSystemPauseFn();
 			else if (higher === "load") expect(readMenu().beginActionFn("load")).toBe(true);
 			else if (higher === "retirement") Effect.runSync(game.presentation.retireFx);
 			else {

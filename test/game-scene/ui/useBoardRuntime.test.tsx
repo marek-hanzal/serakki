@@ -23,7 +23,7 @@ it("keeps overlapping Menu and Detail admission blocked until both owners finish
 	await act(async () => {
 		Effect.runSync(readDetailFn().completeEnterFx(entering.generation));
 		expect(runtime.blocks.at(-1)).toBe(true);
-		readMenuFn().openFn();
+		readMenuFn().openForSystemPauseFn();
 	});
 	await act(async () => {
 		readMenuFn().completeEnterFn();
@@ -54,7 +54,14 @@ it("reads current admission after delayed scene acquisition and observes later c
 	});
 	const runtime = runtimes[0];
 	if (runtime === undefined) throw new Error("Missing pending scene.");
-	await act(async () => readMenuFn().openFn());
+	await act(async () => {
+		window.dispatchEvent(
+			new KeyboardEvent("keydown", {
+				key: "Escape",
+				cancelable: true,
+			}),
+		);
+	});
 	expect(runtime.blocks).toEqual([]);
 	await act(async () => {
 		Effect.runSync(Deferred.succeed(acquisition, undefined));
@@ -168,13 +175,20 @@ it.each([
 );
 
 it("publishes the exact live blocking failure into the owning Game", async () => {
-	const { runtimes, readMenuFn, game } = await renderBoardFn();
+	const { runtimes, game } = await renderBoardFn();
 	const runtime = runtimes[0];
 	if (runtime === undefined) throw new Error("Missing scene.");
 	const defect = new Error("Native admission update failed");
 	const reportFn = vi.spyOn(game, "reportCriticalFailureFn");
 	runtime.blockFailure.cause = defect;
-	await act(async () => readMenuFn().openFn());
+	await act(async () => {
+		window.dispatchEvent(
+			new KeyboardEvent("keydown", {
+				key: "Escape",
+				cancelable: true,
+			}),
+		);
+	});
 	expect(reportFn).toHaveBeenCalledOnce();
 	const cause: unknown = reportFn.mock.calls[0]?.[1];
 	expect(Cause.isCause(cause)).toBe(true);
