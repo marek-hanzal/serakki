@@ -19,7 +19,6 @@ export namespace useStudioMaterialFormController {
 		readonly material?: MaterialSchema.Type;
 	}
 	export interface Output extends useStudioCatalogEntryDraft.State {
-		readonly materialUid: string;
 		readonly material: MaterialSchema.Type;
 		readonly editFn: (change: Partial<Omit<MaterialSchema.Type, "uid">>) => void;
 		readonly titleError?: string;
@@ -176,7 +175,6 @@ export const useStudioMaterialFormController = ({
 		ownsRouteFn,
 	});
 	return {
-		materialUid: identity.uid,
 		material: draft.value,
 		editFn: draft.editFn,
 		titleError: readStudioFormValidationErrorFn(draft.validationIssues, "title"),
