@@ -10,7 +10,7 @@ All Note writes require a current project `token`. For a new Note, use the token
 
 ## Read or share a Note as Markdown
 
-Find the relevant Note with `note_collection` and open the Markdown resource URI in `structuredContent.matches[].resourceUri`. The same address appears in the MCP resource list while its project is open. Share it to let another agent open the complete Markdown directly in that project. Each read serves the latest accepted content at the same address. A closed or different project, or a deleted Note, makes the address unavailable. List again after switching projects or changing the collection. Use the pinned `note_detail` call for link metadata, timestamps and edit tokens.
+Find the relevant Note with `note_collection` and open the Markdown resource URI in `structuredContent.matches[].resourceUri`. The same address appears in the MCP resource list while its project is open. Share it to let another agent open the complete Markdown directly in that project. Each read serves the latest accepted content at the same address. A closed or different project, or a deleted Note, makes the address unavailable. List again after switching projects or changing the collection. Its Linked Items block derives live resource links from the saved Item UIDs. Open a link for the latest accepted Item JSON and token, even after a rename. Links resolve only within the open project and an absent Item makes its link unavailable. Use the pinned `note_detail` call for the original Markdown, link metadata, timestamps and Note edit tokens.
 
 ## Replace a Note without losing links
 

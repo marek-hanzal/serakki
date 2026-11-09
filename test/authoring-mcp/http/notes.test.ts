@@ -267,6 +267,8 @@ describe("Studio MCP project notes", () => {
 		)
 			throw new Error("Missing Note Markdown address.");
 		const uri = navigation.matches[0].resourceUri;
+		const itemUri = "serakki://items/p-note-mutation/i-water";
+		const linkBlock = `**Linked Items**\n\n- <${itemUri}>\n\n`;
 		expect((await client.listResources()).resources).toContainEqual(
 			expect.objectContaining({
 				name: noteId,
@@ -284,7 +286,7 @@ describe("Studio MCP project notes", () => {
 			{
 				uri,
 				mimeType: "text/markdown",
-				text: created.content,
+				text: linkBlock + created.content,
 			},
 		]);
 		await expect(
@@ -350,7 +352,7 @@ describe("Studio MCP project notes", () => {
 			{
 				uri,
 				mimeType: "text/markdown",
-				text: updated.content,
+				text: linkBlock + updated.content,
 			},
 		]);
 		ownership.clearProjectContextFn("note-mutation");
@@ -360,6 +362,11 @@ describe("Studio MCP project notes", () => {
 		await expect(
 			client.readResource({
 				uri,
+			}),
+		).rejects.toBeDefined();
+		await expect(
+			client.readResource({
+				uri: itemUri,
 			}),
 		).rejects.toBeDefined();
 		ownership.setProjectContextFn("note-mutation");
@@ -409,11 +416,50 @@ describe("Studio MCP project notes", () => {
 			updated,
 		]);
 
+		const renamed = await client.callTool({
+			name: "rename_item",
+			arguments: {
+				itemUid: "water",
+				title: "Renamed Water",
+				token: reopenedToken,
+			},
+		});
+		expect(renamed.isError, readTextFn(renamed)).not.toBe(true);
+		const renamedToken = readMcpReceiptTokenFn(renamed);
+		const [linkedItem] = (
+			await client.readResource({
+				uri: itemUri,
+			})
+		).contents;
+		if (linkedItem === undefined || !("text" in linkedItem))
+			throw new Error("Missing Item resource text.");
+		expect(linkedItem.mimeType).toBe("application/json");
+		expect(JSON.parse(linkedItem.text)).toMatchObject({
+			token: renamedToken,
+			item: {
+				uid: "water",
+				title: "Renamed Water",
+			},
+		});
+		expect(
+			(
+				await client.readResource({
+					uri,
+				})
+			).contents,
+		).toEqual([
+			{
+				uri,
+				mimeType: "text/markdown",
+				text: linkBlock + updated.content,
+			},
+		]);
+
 		const deleted = await client.callTool({
 			name: "delete_note",
 			arguments: {
 				noteId: updated.noteId,
-				token: reopenedToken,
+				token: renamedToken,
 			},
 		});
 		expect(deleted.isError).not.toBe(true);
@@ -426,6 +472,6 @@ describe("Studio MCP project notes", () => {
 				uri,
 			}),
 		).rejects.toBeDefined();
-		expect(notifyProjectChanged).toHaveBeenCalledTimes(3);
+		expect(notifyProjectChanged).toHaveBeenCalledTimes(4);
 	});
 });

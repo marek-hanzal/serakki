@@ -140,11 +140,27 @@ namespace NoteCollectionInputSchema {
 
 const noteResourceRoot = "serakki://notes";
 const noteResourceMimeType = "text/markdown";
+const itemResourceRoot = "serakki://items";
+const itemResourceMimeType = "application/json";
 
 // Preserve exact IDs, including JSON-escaped characters, in non-normalizing path segments.
-const encodeNoteResourceIdFn = (id: string) => encodeURIComponent(JSON.stringify(id).slice(1, -1));
+const encodeProjectResourceIdFn = (id: string) =>
+	encodeURIComponent(JSON.stringify(id).slice(1, -1));
 const readNoteResourceUriFn = (projectId: string, noteId: string) =>
-	`${noteResourceRoot}/p-${encodeNoteResourceIdFn(projectId)}/n-${encodeNoteResourceIdFn(noteId)}`;
+	`${noteResourceRoot}/p-${encodeProjectResourceIdFn(projectId)}/n-${encodeProjectResourceIdFn(noteId)}`;
+const readItemResourceUriFn = (projectId: string, itemUid: string) =>
+	`${itemResourceRoot}/p-${encodeProjectResourceIdFn(projectId)}/i-${encodeProjectResourceIdFn(itemUid)}`;
+
+const readNoteResourceTextFn = (note: NoteSchema.Type) =>
+	note.itemUids.length === 0
+		? note.content
+		: [
+				"**Linked Items**",
+				"",
+				...note.itemUids.map((uid) => `- <${readItemResourceUriFn(note.projectId, uid)}>`),
+				"",
+				note.content,
+			].join("\n");
 
 const readExcerptFn = (content: string) => {
 	const normalized = content.replaceAll(/[\s\u001c-\u001e\u0085]+/gu, " ").trim();
@@ -302,8 +318,10 @@ const describeNoteMutationFn = (action: "created" | "updated", note: NoteSchema.
 export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 	notifyProjectChangedFn,
 	readNotesFx,
+	readProjectFx,
 	repository,
 	readProjectContextFn,
+	readProjectContextEpochFn,
 	runPromiseFn,
 	writeProjectFx,
 	runToolFn,
@@ -312,12 +330,14 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 	StudioMcpConfigTools,
 	| "notifyProjectChangedFn"
 	| "readNotesFx"
+	| "readProjectFx"
 	| "repository"
 	| "writeProjectFx"
 	| "runToolFn"
 	| "server"
 > & {
 	readonly readProjectContextFn: () => string | undefined;
+	readonly readProjectContextEpochFn: () => number;
 	readonly runPromiseFn: <Value, Error>(
 		effect: Effect.Effect<Value, Error, ProjectRepository>,
 		signal?: AbortSignal,
@@ -362,7 +382,7 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 			if (
 				snapshot === undefined ||
 				snapshot.projectId !== readProjectContextFn() ||
-				encodeNoteResourceIdFn(snapshot.projectId) !== projectId
+				encodeProjectResourceIdFn(snapshot.projectId) !== projectId
 			)
 				throw new ResourceNotFoundError(uri.href);
 			const note = snapshot.notes.find(
@@ -374,7 +394,60 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 					{
 						uri: uri.href,
 						mimeType: noteResourceMimeType,
-						text: note.content,
+						text: readNoteResourceTextFn(note),
+					},
+				],
+			};
+		},
+	);
+	server.registerResource(
+		"project-item",
+		new ResourceTemplate(`${itemResourceRoot}/p-{projectId}/i-{itemUid}`, {
+			list: undefined,
+		}),
+		{
+			description: "Read the latest accepted Item by exact project and Item UID.",
+			mimeType: itemResourceMimeType,
+		},
+		async (uri, { projectId, itemUid }, context) => {
+			const activeProjectId = readProjectContextFn();
+			if (
+				activeProjectId === undefined ||
+				projectId !== encodeProjectResourceIdFn(activeProjectId) ||
+				typeof itemUid !== "string"
+			)
+				throw new ResourceNotFoundError(uri.href);
+			let uid: unknown;
+			try {
+				uid = JSON.parse(`"${decodeURIComponent(itemUid)}"`);
+			} catch {
+				throw new ResourceNotFoundError(uri.href);
+			}
+			if (typeof uid !== "string" || uri.href !== readItemResourceUriFn(activeProjectId, uid))
+				throw new ResourceNotFoundError(uri.href);
+
+			const epoch = readProjectContextEpochFn();
+			const project = await runPromiseFn(
+				readProjectFx().pipe(Effect.catch(() => Effect.succeed(undefined))),
+				context.mcpReq.signal,
+			);
+			const item = project?.config.itemById.get(uid);
+			if (
+				project === undefined ||
+				item === undefined ||
+				project.projectId !== activeProjectId ||
+				readProjectContextEpochFn() !== epoch
+			)
+				throw new ResourceNotFoundError(uri.href);
+			return {
+				contents: [
+					{
+						uri: uri.href,
+						mimeType: itemResourceMimeType,
+						text: JSON.stringify({
+							token: project.token,
+							item,
+						}),
 					},
 				],
 			};
