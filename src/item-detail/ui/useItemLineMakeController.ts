@@ -6,7 +6,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 export namespace useItemLineMakeController {
 	export interface Props {
-		readonly ownerItemId?: IdSchema.Type;
+		readonly ownerItemId: IdSchema.Type;
 		readonly productionUid: IdSchema.Type;
 		readonly disabled: boolean;
 	}
@@ -47,7 +47,7 @@ export const useItemLineMakeController = ({
 	]);
 	return {
 		makeFn: () => {
-			if (!admission.active || disabled || ownerItemId === undefined) return;
+			if (!admission.active || disabled) return;
 			if (
 				!intent?.canSubmitFn({
 					ownerItemId,

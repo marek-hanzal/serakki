@@ -1,11 +1,12 @@
 import { useContext } from "react";
+import { isMatching } from "ts-pattern";
 
 import { ItemDetailProjectionContext } from "~/item-detail/context/ItemDetailProjectionContext";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 export namespace useItemLineProgress {
 	export interface Props {
-		readonly ownerItemId?: IdSchema.Type;
+		readonly ownerItemId: IdSchema.Type;
 		readonly productionUid: IdSchema.Type;
 	}
 }
@@ -13,10 +14,17 @@ export namespace useItemLineProgress {
 /** Formats the displayed work clock; command receipts never supply gameplay progress. */
 export const useItemLineProgress = ({ ownerItemId, productionUid }: useItemLineProgress.Props) => {
 	const detail = useContext(ItemDetailProjectionContext);
-	const line =
-		detail?.target.kind === "live" && detail.target.itemId === ownerItemId
-			? detail.lines.find((candidate) => candidate.productionUid === productionUid)
-			: undefined;
+	const line = isMatching(
+		{
+			target: {
+				kind: "live",
+				itemId: ownerItemId,
+			},
+		},
+		detail,
+	)
+		? detail.lines.find((candidate) => candidate.productionUid === productionUid)
+		: undefined;
 	const remainingMs = line?.work.remainingMs;
 	const durationMs = line?.work.durationMs;
 	let progress: number | undefined;

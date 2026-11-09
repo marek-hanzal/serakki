@@ -18,8 +18,8 @@ type StartPayload = Extract<
 
 export namespace useItemProductionStart {
 	export interface Props {
-		readonly ownerItemId?: IdSchema.Type;
-		readonly productionUid?: IdSchema.Type;
+		readonly ownerItemId: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
 	}
 
 	export interface Output {
@@ -58,12 +58,7 @@ export const useItemProductionStart = ({
 	const startFn = useCallback(
 		(origin: StartPayload["origin"]) => {
 			// Read the Atom before React publishes the first click's waiting result.
-			if (
-				ownerItemId === undefined ||
-				productionUid === undefined ||
-				registry.get(commandAtom).waiting
-			)
-				return;
+			if (registry.get(commandAtom).waiting) return;
 			submitFn({
 				origin,
 				ownerItemId,

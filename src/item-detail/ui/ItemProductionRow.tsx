@@ -5,7 +5,7 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { readControlCursorSemanticFn } from "~/ui/fn/readControlCursorSemanticFn";
 
 interface ItemProductionRowProps {
-	readonly activateFn?: () => void;
+	readonly activateFn: () => void;
 	readonly disabled: boolean;
 	readonly pending: boolean;
 	readonly line: Pick<
@@ -40,14 +40,11 @@ export const ItemProductionRow = ({
 			{...readDataUiFn({
 				dataUi: "ItemProductionRow",
 				state: {
-					clickable: activateFn !== undefined && !disabled && !ruleDisabled,
-					cursor:
-						activateFn === undefined && !ruleDisabled
-							? undefined
-							: readControlCursorSemanticFn({
-									disabled: disabled || ruleDisabled,
-									intent: pending && !ruleDisabled ? "wait" : undefined,
-								}),
+					clickable: !disabled && !ruleDisabled,
+					cursor: readControlCursorSemanticFn({
+						disabled: disabled || ruleDisabled,
+						intent: pending && !ruleDisabled ? "wait" : undefined,
+					}),
 					colorAvailable,
 					ruleDisabled,
 					simple: line.ui === "simple",
@@ -61,7 +58,7 @@ export const ItemProductionRow = ({
 				// Nested controls own their clicks, including disabled buttons and their artwork.
 				if (event.target.closest("button, a, input, select, textarea, [contenteditable]"))
 					return;
-				activateFn?.();
+				activateFn();
 			}}
 			data-line-uid={line.uid}
 		>

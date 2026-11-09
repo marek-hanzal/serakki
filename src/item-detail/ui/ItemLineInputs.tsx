@@ -76,7 +76,7 @@ const ItemLineInputStrip = ({
 	alignment,
 	children,
 }: {
-	readonly ownerItemId?: IdSchema.Type;
+	readonly ownerItemId: IdSchema.Type;
 	readonly productionUid: IdSchema.Type;
 	readonly ruleDisabled: boolean;
 	readonly alignment: "start" | "center";

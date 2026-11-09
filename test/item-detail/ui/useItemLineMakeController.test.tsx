@@ -128,16 +128,12 @@ it("retires retained Make callbacks on line, owner, disabled, session changes an
 			...base,
 			disabled: true,
 		},
-		{
-			...base,
-			ownerItemId: undefined,
-		},
 	]) {
 		const retiredFn = readFn().makeFn;
 		await renderFn(props);
 		await act(async () => {
 			retiredFn();
-			if (props.disabled || props.ownerItemId === undefined) readFn().makeFn();
+			if (props.disabled) readFn().makeFn();
 		});
 		expect(state.enqueueFx).not.toHaveBeenCalled();
 		await renderFn(base);

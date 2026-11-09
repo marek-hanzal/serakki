@@ -131,10 +131,6 @@ it("retires stored callbacks on owner, line, job, disabled, session changes and 
 			...base,
 			disabled: true,
 		},
-		{
-			...base,
-			ownerItemId: undefined,
-		},
 	]) {
 		const old = fixture.readFn();
 		await fixture.renderFn(props);

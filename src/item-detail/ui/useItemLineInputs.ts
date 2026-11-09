@@ -8,7 +8,7 @@ import type { projectItemLineInputsFn } from "~/item-detail-read/fn/projectItemL
 
 export namespace useItemLineInputs {
 	export interface Props {
-		readonly ownerItemId?: IdSchema.Type;
+		readonly ownerItemId: IdSchema.Type;
 		readonly line: Pick<ProductionLineSchema.Type, "uid" | "input">;
 	}
 }
@@ -29,7 +29,7 @@ export const useItemLineInputs = ({
 		)
 	)
 		return [];
-	if (ownerItemId !== undefined && detail.target.itemId !== ownerItemId) return [];
+	if (detail.target.itemId !== ownerItemId) return [];
 	const projected =
 		detail.lines.find((candidate) => candidate.productionUid === line.uid) ??
 		(detail.actionLine?.productionUid === line.uid ? detail.actionLine : undefined);

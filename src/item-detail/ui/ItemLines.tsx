@@ -104,7 +104,6 @@ const ItemLine = ({
 		!makeDisabled &&
 		playReady &&
 		!controller.pending &&
-		props.ownerItemId !== undefined &&
 		!ruleDisabled;
 	const colorAvailable = !ruleDisabled && (line.input.length === 0 || materialVisualAvailable);
 	return (
@@ -117,7 +116,7 @@ const ItemLine = ({
 		>
 			<ItemProductionRow
 				line={line}
-				activateFn={props.ownerItemId === undefined ? undefined : controller.makeFn}
+				activateFn={controller.makeFn}
 				disabled={!canActivate}
 				pending={controller.pending}
 				colorAvailable={colorAvailable}
@@ -215,7 +214,7 @@ export const ItemLines = ({
 	readonly lineBlockingHints: Readonly<Record<string, readLineBlockingHintFn.Result | undefined>>;
 	readonly materialVisualAvailableLineUids: readonly string[];
 	readonly playReadyLineUids: readonly string[];
-	readonly ownerItemId?: IdSchema.Type;
+	readonly ownerItemId: IdSchema.Type;
 	readonly ownerItemUid: IdSchema.Type;
 	readonly disabled: boolean;
 	readonly makeDisabled: boolean;

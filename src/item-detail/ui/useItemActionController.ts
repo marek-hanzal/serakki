@@ -7,8 +7,8 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 export namespace useItemActionController {
 	export interface Props {
-		readonly ownerItemId?: IdSchema.Type;
-		readonly productionUid?: IdSchema.Type;
+		readonly ownerItemId: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
 		readonly disabled: boolean;
 		readonly ready: boolean;
 	}
@@ -55,7 +55,6 @@ export const useItemActionController = ({
 	return {
 		startFn: () => {
 			if (!admission.active || disabled || !ready) return;
-			if (ownerItemId === undefined || productionUid === undefined) return;
 			if (game.getViewFn().view.detail?.activeJob !== undefined) return;
 			if (
 				!intent?.canSubmitFn({

@@ -15,7 +15,7 @@ import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErr
 
 export namespace useItemLineWorkController {
 	export interface Props {
-		readonly ownerItemId?: IdSchema.Type;
+		readonly ownerItemId: IdSchema.Type;
 		readonly productionUid: IdSchema.Type;
 		readonly jobId?: IdSchema.Type;
 		readonly disabled: boolean;
@@ -102,8 +102,7 @@ export const useItemLineWorkController = ({
 		pending: result.waiting,
 		cancelJobDisabled: disabled || result.waiting || !canCancelFn(detail),
 		cancelJobFn: () => {
-			if (!admission.active || disabled || ownerItemId === undefined || jobId === undefined)
-				return;
+			if (!admission.active || disabled || jobId === undefined) return;
 			if (
 				!intent?.canSubmitFn({
 					ownerItemId,
