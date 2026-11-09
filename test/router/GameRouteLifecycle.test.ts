@@ -103,6 +103,7 @@ afterEach(async () => {
 	vi.useRealTimers();
 	for (const runtime of runtimes.splice(0)) await runtime.dispose();
 	Reflect.deleteProperty(window, "serakki");
+	vi.unstubAllGlobals();
 });
 
 describe("game route lifecycle", () => {
@@ -176,9 +177,9 @@ describe("game route lifecycle", () => {
 			Effect.gen(function* () {
 				const config = createJobTestConfig();
 				const transport = yield* createGameWorkerTransportFixtureFx();
+				vi.stubGlobal("Worker", transport.Worker);
 				const client = yield* createGameWorkerClientFx({
 					sessionId: "route-worker",
-					createWorkerFn: transport.createWorkerFn,
 					open: {
 						config,
 						initial: {

@@ -31,9 +31,9 @@ afterEach(() => {
 
 const createWorkerGameFx = Effect.fnUntraced(function* () {
 	const transport = yield* createGameWorkerTransportFixtureFx();
+	vi.stubGlobal("Worker", transport.Worker);
 	const client = yield* createGameWorkerClientFx({
 		sessionId: crypto.randomUUID(),
-		createWorkerFn: transport.createWorkerFn,
 		open: {
 			config: serializeGameConfigFn(sceneConfig),
 			initial: {

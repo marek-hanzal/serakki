@@ -10,6 +10,7 @@ const releases: Array<() => void> = [];
 afterEach(async () => {
 	for (const releaseFn of releases.splice(0)) releaseFn();
 	for (const scope of scopes.splice(0)) await Effect.runPromise(Scope.close(scope, Exit.void));
+	vi.unstubAllGlobals();
 });
 const gateFn = () => {
 	let resolveFn: () => void = () => undefined;
@@ -35,6 +36,60 @@ const fixtureFn = async (
 	const transport = await Effect.runPromise(
 		createGameWorkerTransportFixtureFx().pipe(Scope.provide(scope)),
 	);
+	class InterceptingWorker extends transport.Worker {
+		constructor(url: string | URL, options?: WorkerOptions) {
+			super(url, options);
+			this.addEventListener("message", (event) => {
+				if (!(event instanceof MessageEvent))
+					throw new Error("Expected a Worker message.");
+				const message = GameWorkerProtocolSchema.parse(event.data);
+				if (message.kind === "reply" && message.outcome.kind === "ok") {
+					if (
+						message.outcome.result.op === "cheat.setSpeedUp" &&
+						props.holdMutationReplies?.()
+					)
+						event.stopImmediatePropagation();
+					if (
+						message.outcome.result.op === "view.set" &&
+						props.rejectNextViewSelection?.()
+					) {
+						event.stopImmediatePropagation();
+						this.dispatchEvent(
+							new MessageEvent("message", {
+								data: {
+									...message,
+									outcome: {
+										kind: "error",
+										error: {
+											code: "internal-failure",
+											message: "Projection acquisition failed",
+										},
+									},
+								},
+							}),
+						);
+					}
+				}
+				if (message.kind !== "view") return;
+				if (props.holdViews?.()) event.stopImmediatePropagation();
+				else if (props.corruptNextView?.() && message.frame.mode === "update") {
+					event.stopImmediatePropagation();
+					this.dispatchEvent(
+						new MessageEvent("message", {
+							data: {
+								...message,
+								frame: {
+									...message.frame,
+									basePublicationId: 999_999,
+								},
+							},
+						}),
+					);
+				}
+			});
+		}
+	}
+	vi.stubGlobal("Worker", InterceptingWorker);
 	const client = await Effect.runPromise(
 		createGameWorkerClientFx({
 			sessionId: crypto.randomUUID(),
@@ -66,58 +121,6 @@ const fixtureFn = async (
 				},
 			},
 			...props,
-			createWorkerFn: () => {
-				const worker = transport.createWorkerFn();
-				worker.addEventListener("message", (event) => {
-					if (!(event instanceof MessageEvent))
-						throw new Error("Expected a Worker message.");
-					const message = GameWorkerProtocolSchema.parse(event.data);
-					if (message.kind === "reply" && message.outcome.kind === "ok") {
-						if (
-							message.outcome.result.op === "cheat.setSpeedUp" &&
-							props.holdMutationReplies?.()
-						)
-							event.stopImmediatePropagation();
-						if (
-							message.outcome.result.op === "view.set" &&
-							props.rejectNextViewSelection?.()
-						) {
-							event.stopImmediatePropagation();
-							worker.dispatchEvent(
-								new MessageEvent("message", {
-									data: {
-										...message,
-										outcome: {
-											kind: "error",
-											error: {
-												code: "internal-failure",
-												message: "Projection acquisition failed",
-											},
-										},
-									},
-								}),
-							);
-						}
-					}
-					if (message.kind !== "view") return;
-					if (props.holdViews?.()) event.stopImmediatePropagation();
-					else if (props.corruptNextView?.() && message.frame.mode === "update") {
-						event.stopImmediatePropagation();
-						worker.dispatchEvent(
-							new MessageEvent("message", {
-								data: {
-									...message,
-									frame: {
-										...message.frame,
-										basePublicationId: 999_999,
-									},
-								},
-							}),
-						);
-					}
-				});
-				return worker;
-			},
 		}).pipe(Scope.provide(scope)),
 	);
 	await client.requestFn({

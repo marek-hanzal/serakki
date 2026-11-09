@@ -5,7 +5,7 @@ import { Deferred, Effect, Exit, Scope } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
@@ -13,6 +13,8 @@ import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtoco
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import { useItemLineMakeController } from "~/item-detail/ui/useItemLineMakeController";
+
+afterEach(() => vi.unstubAllGlobals());
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const state = vi.hoisted(() => {
@@ -41,6 +43,7 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 		const transport = await Effect.runPromise(
 			createGameWorkerTransportFixtureFx().pipe(Scope.provide(scope)),
 		);
+		vi.stubGlobal("Worker", transport.Worker);
 		const client = await Effect.runPromise(
 			createGameWorkerClientFx({
 				sessionId: crypto.randomUUID(),
@@ -62,7 +65,6 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 						autosaveIntervalMs: 300_000,
 					},
 				},
-				createWorkerFn: transport.createWorkerFn,
 				saveFn: async (request) => {
 					Effect.runSync(Deferred.succeed(saving, undefined));
 					await Effect.runPromise(Deferred.await(release));

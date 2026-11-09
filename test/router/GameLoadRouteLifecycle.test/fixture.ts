@@ -69,9 +69,9 @@ export const createLiveGameFn = async (): Promise<Game> => {
 	const client = await Effect.runPromise(
 		Effect.gen(function* () {
 			const transport = yield* createGameWorkerTransportFixtureFx();
+			vi.stubGlobal("Worker", transport.Worker);
 			const client = yield* createGameWorkerClientFx({
 				sessionId: crypto.randomUUID(),
-				createWorkerFn: transport.createWorkerFn,
 				open: {
 					config: serializeGameConfigFn(game.config),
 					initial: {
@@ -303,6 +303,7 @@ export const tearDownGameLoadRouteTest = async () => {
 	vi.useRealTimers();
 	for (const runtime of runtimes.splice(0)) await runtime.dispose();
 	vi.restoreAllMocks();
+	vi.unstubAllGlobals();
 	document.body.replaceChildren();
 };
 

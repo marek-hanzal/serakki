@@ -10,7 +10,10 @@ import { bindGameWorkerHostFx } from "~/playable-game/fx/bindGameWorkerHostFx";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+	vi.restoreAllMocks();
+	vi.unstubAllGlobals();
+});
 
 it.effect(
 	"pauses the cloud Worker below the minimum width and rebases its clock on return without requesting account data",
@@ -27,9 +30,9 @@ it.effect(
 			);
 			const lifecycle = Context.get(context, RendererLifecycle);
 			const transport = yield* createGameWorkerTransportFixtureFx();
+			vi.stubGlobal("Worker", transport.Worker);
 			const client = yield* createGameWorkerClientFx({
 				sessionId: crypto.randomUUID(),
-				createWorkerFn: transport.createWorkerFn,
 				open: {
 					config: createJobTestConfig(),
 					initial: {

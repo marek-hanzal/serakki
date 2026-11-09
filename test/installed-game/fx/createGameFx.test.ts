@@ -223,7 +223,7 @@ describe("createGameFx", () => {
 		vi.stubGlobal(
 			"Worker",
 			vi.fn(function () {
-				const worker = transport.createWorkerFn();
+				const worker = new transport.Worker();
 				worker.addEventListener("message", (event) => {
 					if (!(event instanceof MessageEvent))
 						throw new Error("Expected a Worker message.");

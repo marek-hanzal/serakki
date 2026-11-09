@@ -13,7 +13,7 @@ import { createElectronDiagnosticsFilesFx } from "~/application-diagnostics/fx/c
 import { StudioProjectDirectoryHost } from "~/project-authoring/service/StudioProjectDirectoryHost";
 import { createElectronStudioProjectDirectoryHostFx } from "~/project-authoring/fx/createElectronStudioProjectDirectoryHostFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { Effect, Layer } from "effect";
+import { Effect, Fiber, Layer, type Scope } from "effect";
 import { vi } from "vitest";
 import type { createGameWorkerClientFx as GameWorkerClientFactory } from "~/game-worker/fx/createGameWorkerClientFx";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
@@ -72,22 +72,40 @@ import { createElectronShellCompletionInstallationFx } from "~/cli-installation/
 import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~/application-data/fx/createElectronApplicationUserDataFx";
 
-// Refresh acquires a real new Board session. Keep that lifecycle on the actual client/server
-// while the test host supplies its scoped MessageChannel instead of a browser Worker global.
+// Refresh acquires a real Board session. Use the test host's scoped MessageChannel
+// through the same Worker constructor as the application.
 vi.mock("~/game-worker/fx/createGameWorkerClientFx", async (importOriginal) => {
 	const original =
 		await importOriginal<typeof import("~/game-worker/fx/createGameWorkerClientFx")>();
+	const defaultWorker = globalThis.Worker;
 	return {
 		createGameWorkerClientFx: (props: GameWorkerClientFactory.Props) =>
-			props.createWorkerFn === undefined
-				? Effect.gen(function* () {
-						const transport = yield* createGameWorkerTransportFixtureFx();
-						return yield* original.createGameWorkerClientFx({
-							...props,
-							createWorkerFn: transport.createWorkerFn,
+			Effect.gen(function* () {
+				const clientFx = original.createGameWorkerClientFx(props);
+				if (globalThis.Worker !== defaultWorker) return yield* clientFx;
+				const transport = yield* createGameWorkerTransportFixtureFx();
+				const context = yield* Effect.context<Scope.Scope>();
+				return yield* Effect.uninterruptibleMask((restore) =>
+					Effect.suspend(() => {
+						const previous = Object.getOwnPropertyDescriptor(globalThis, "Worker");
+						Object.defineProperty(globalThis, "Worker", {
+							configurable: true,
+							value: transport.Worker,
+							writable: true,
 						});
-					})
-				: original.createGameWorkerClientFx(props),
+						try {
+							// The client constructs its Worker before suspending for session.open.
+							const opening = Effect.runForkWith(context)(restore(clientFx));
+							return restore(Fiber.join(opening)).pipe(
+								Effect.onInterrupt(() => Fiber.interrupt(opening)),
+							);
+						} finally {
+							if (previous === undefined) Reflect.deleteProperty(globalThis, "Worker");
+							else Object.defineProperty(globalThis, "Worker", previous);
+						}
+					}),
+				);
+			}),
 	};
 });
 

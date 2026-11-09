@@ -1,5 +1,5 @@
 import { Deferred, Effect, Exit, Scope } from "effect";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import {
@@ -10,6 +10,8 @@ import {
 } from "./MainDragController.test/fixture";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
+
+afterEach(() => vi.unstubAllGlobals());
 
 it.each([
 	false,
@@ -27,6 +29,7 @@ it.each([
 			const transport = await Effect.runPromise(
 				createGameWorkerTransportFixtureFx().pipe(Scope.provide(scope)),
 			);
+			vi.stubGlobal("Worker", transport.Worker);
 			const client = await Effect.runPromise(
 				createGameWorkerClientFx({
 					sessionId: crypto.randomUUID(),
@@ -48,7 +51,6 @@ it.each([
 							autosaveIntervalMs: 300_000,
 						},
 					},
-					createWorkerFn: transport.createWorkerFn,
 					saveFn: async (request) => {
 						Deferred.doneUnsafe(entered, Effect.void);
 						await Effect.runPromise(Deferred.await(release));

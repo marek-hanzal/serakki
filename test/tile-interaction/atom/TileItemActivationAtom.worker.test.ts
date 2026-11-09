@@ -2,7 +2,7 @@ import { scheduleTask } from "@effect/atom-react";
 import { Deferred, Effect, Exit, Scope } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { isMatching } from "ts-pattern";
-import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -16,6 +16,7 @@ import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
+afterEach(() => vi.unstubAllGlobals());
 
 it("settles admitted Board activations after Atom unmount without cancellation or delayed Open", async () => {
 	const base = createJobTestConfig();
@@ -47,6 +48,7 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 		const transport = await Effect.runPromise(
 			createGameWorkerTransportFixtureFx().pipe(Scope.provide(scope)),
 		);
+		vi.stubGlobal("Worker", transport.Worker);
 		const client = await Effect.runPromise(
 			createGameWorkerClientFx({
 				sessionId: crypto.randomUUID(),
@@ -68,7 +70,6 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 						autosaveIntervalMs: 300_000,
 					},
 				},
-				createWorkerFn: transport.createWorkerFn,
 				saveFn: async (request) => {
 					Effect.runSync(Deferred.succeed(saving, undefined));
 					await Effect.runPromise(Deferred.await(release));

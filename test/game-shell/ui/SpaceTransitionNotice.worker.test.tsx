@@ -2,7 +2,7 @@
 import { Effect, Exit, Scope } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
@@ -12,6 +12,8 @@ import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineR
 import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import { SpaceTransitionNotice } from "~/game-shell/ui/SpaceTransitionNotice";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
+
+afterEach(() => vi.unstubAllGlobals());
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 type View = Extract<
@@ -44,6 +46,31 @@ it("applies and ACKs a delayed old frame silently after remount, and retires his
 			createGameWorkerTransportFixtureFx().pipe(Scope.provide(scope)),
 		);
 		const authored = createJobTestConfig();
+		class InterceptingWorker extends transport.Worker {
+			constructor(url: string | URL, options?: WorkerOptions) {
+				super(url, options);
+				this.addEventListener("message", (event) => {
+					if (releasing) return;
+					if (!(event instanceof MessageEvent))
+						throw new Error("Expected Worker message.");
+					const message = GameWorkerProtocolSchema.parse(event.data);
+					if (holdViews && message.kind === "view") {
+						heldViews.push(message);
+						event.stopImmediatePropagation();
+					}
+					if (
+						holdSelectionReplies &&
+						message.kind === "reply" &&
+						message.outcome.kind === "ok" &&
+						message.outcome.result.op === "view.set"
+					) {
+						heldSelectionReplies.push(message);
+						event.stopImmediatePropagation();
+					}
+				});
+			}
+		}
+		vi.stubGlobal("Worker", InterceptingWorker);
 		const client = await Effect.runPromise(
 			createGameWorkerClientFx({
 				sessionId: crypto.randomUUID(),
@@ -63,29 +90,6 @@ it("applies and ACKs a delayed old frame silently after remount, and retires his
 					persistence: {
 						kind: "none",
 					},
-				},
-				createWorkerFn: () => {
-					const worker = transport.createWorkerFn();
-					worker.addEventListener("message", (event) => {
-						if (releasing) return;
-						if (!(event instanceof MessageEvent))
-							throw new Error("Expected Worker message.");
-						const message = GameWorkerProtocolSchema.parse(event.data);
-						if (holdViews && message.kind === "view") {
-							heldViews.push(message);
-							event.stopImmediatePropagation();
-						}
-						if (
-							holdSelectionReplies &&
-							message.kind === "reply" &&
-							message.outcome.kind === "ok" &&
-							message.outcome.result.op === "view.set"
-						) {
-							heldSelectionReplies.push(message);
-							event.stopImmediatePropagation();
-						}
-					});
-					return worker;
 				},
 			}).pipe(Scope.provide(scope)),
 		);

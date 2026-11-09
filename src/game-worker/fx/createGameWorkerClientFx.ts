@@ -20,11 +20,6 @@ export namespace createGameWorkerClientFx {
 			readonly slot: "current" | "manual";
 			readonly savedAtUnixMs: number;
 		}>;
-		/** Tests may bind a real MessagePort pair; production always constructs the DedicatedWorker below. */
-		readonly createWorkerFn?: () => Pick<
-			Worker,
-			"postMessage" | "addEventListener" | "removeEventListener" | "terminate"
-		>;
 	}
 }
 
@@ -77,11 +72,9 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	open,
 	saveFn,
 	diagnosticsFn,
-	createWorkerFn,
 }: createGameWorkerClientFx.Props) {
 	const transport = yield* Effect.sync(
 		() =>
-			createWorkerFn?.() ??
 			new Worker(new URL("../worker/gameEngine.worker.ts", import.meta.url), {
 				type: "module",
 				name: "Serakki Engine " + sessionId,

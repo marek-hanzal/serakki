@@ -76,7 +76,6 @@ export const createGameWorkerTransportFixtureFx = Effect.fnUntraced(function* ()
 	yield* Effect.addFinalizer(() => disposeFx);
 	return {
 		Worker: TestWorker,
-		createWorkerFn: () => new TestWorker(),
 		workers,
 		disposeFx,
 	};

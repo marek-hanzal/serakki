@@ -1,5 +1,5 @@
 import { Effect, Exit, Scope } from "effect";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
@@ -9,6 +9,8 @@ import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClien
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { runBoardCommandBatchFx } from "~/studio-board/fx/runBoardCommandBatchFx";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
+
+afterEach(() => vi.unstubAllGlobals());
 
 const configFn = () => {
 	const base = createJobTestConfig();
@@ -85,6 +87,7 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 		const transport = await Effect.runPromise(
 			createGameWorkerTransportFixtureFx().pipe(Scope.provide(scope)),
 		);
+		vi.stubGlobal("Worker", transport.Worker);
 		const config = configFn();
 		config.counters = [
 			{
@@ -112,7 +115,6 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 						kind: "none",
 					},
 				},
-				createWorkerFn: transport.createWorkerFn,
 			}).pipe(Scope.provide(scope)),
 		);
 		await client.requestFn({
