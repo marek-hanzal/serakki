@@ -57,74 +57,70 @@ it.effect(
 		}),
 );
 
-it.effect(
-	"keeps mixed admission fatal, exact rejection typed and interruption intact before accepting a patch",
-	() =>
-		Effect.gen(function* () {
-			const rejected = new Error("Account changed");
-			const mixed = Cause.combine(
-				Cause.combine(Cause.fail(rejected), Cause.die(new Error("Admission defect"))),
-				Cause.interrupt(),
-			);
-			const interrupted = Cause.interrupt();
-			let admission: Cause.Cause<unknown> | undefined;
-			const saved: number[] = [];
-			const preferences = yield* createPreferencesFx({
-				readFx: Effect.succeed(null),
-				readyFx: Effect.suspend(() =>
-					admission === undefined ? Effect.void : Effect.failCause(admission),
-				),
-				writeFx: (bytes) =>
-					Effect.sync(() => {
-						saved.push(
-							PreferencesSchema.parse(JSON.parse(new TextDecoder().decode(bytes)))
-								.sound.music,
-						);
-					}),
-			});
-			const before = yield* preferences.soundPreferences.readFx;
-			admission = mixed;
-			const exit = yield* Effect.exit(
-				preferences.soundPreferences.writeVolumeFx("music", 25),
-			);
-			expect(Exit.isFailure(exit)).toBe(true);
-			if (!Exit.isFailure(exit)) throw new Error("Rejected patch was accepted");
-			expect(exit.cause.reasons).toHaveLength(1);
-			const fatal = exit.cause.reasons[0];
-			if (!Cause.isDieReason(fatal) || !Cause.isCause(fatal.defect))
-				throw new Error("Mixed admission Cause was flattened");
-			expect(fatal.defect.reasons).toMatchObject(
-				mixed.reasons.map(({ annotations: _, ...reason }) => reason),
-			);
-			admission = Cause.fail(rejected);
-			const typed = yield* Effect.exit(
-				preferences.soundPreferences.writeVolumeFx("music", 25),
-			);
-			expect(Exit.isFailure(typed) && typed.cause.reasons).toMatchObject([
-				{
-					_tag: "Fail",
-					error: new PreferenceError({
-						operation: "write preferences",
-						cause: rejected,
-					}),
-				},
-			]);
-			admission = interrupted;
-			const cancelled = yield* Effect.exit(
-				preferences.soundPreferences.writeVolumeFx("music", 25),
-			);
-			expect(Exit.isFailure(cancelled) && cancelled.cause.reasons).toMatchObject(
-				interrupted.reasons.map(({ annotations: _, ...reason }) => reason),
-			);
-			admission = undefined;
-			expect(yield* preferences.soundPreferences.readFx).toEqual(before);
-			yield* TestClock.adjust(1000);
-			expect(saved).toEqual([]);
-			yield* preferences.soundPreferences.writeVolumeFx("music", 50);
-			yield* TestClock.adjust(1000);
-			expect(saved).toEqual([
-				50,
-			]);
-			expect((yield* preferences.soundPreferences.readFx).music).toBe(50);
-		}),
+it.effect("preserves lazy storage read Causes when a patch cannot load its base snapshot", () =>
+	Effect.gen(function* () {
+		const rejected = new Error("Preference storage unavailable");
+		const mixed = Cause.combine(
+			Cause.combine(Cause.fail(rejected), Cause.die(new Error("Read cleanup defect"))),
+			Cause.interrupt(),
+		);
+		const interrupted = Cause.interrupt();
+		let readFailure: Cause.Cause<unknown> | undefined = mixed;
+		let reads = 0;
+		const saved: number[] = [];
+		const preferences = yield* createPreferencesFx({
+			readFx: Effect.suspend(() => {
+				reads += 1;
+				return readFailure === undefined
+					? Effect.succeed(null)
+					: Effect.failCause(readFailure);
+			}),
+			writeFx: (bytes) =>
+				Effect.sync(() => {
+					saved.push(
+						PreferencesSchema.parse(JSON.parse(new TextDecoder().decode(bytes))).sound
+							.music,
+					);
+				}),
+		});
+		const exit = yield* Effect.exit(preferences.soundPreferences.writeVolumeFx("music", 25));
+		expect(Exit.isFailure(exit)).toBe(true);
+		if (!Exit.isFailure(exit)) throw new Error("Rejected patch was accepted");
+		expect(exit.cause.reasons).toHaveLength(1);
+		const fatal = exit.cause.reasons[0];
+		if (!Cause.isDieReason(fatal) || !Cause.isCause(fatal.defect))
+			throw new Error("Mixed storage read Cause was flattened");
+		expect(fatal.defect.reasons).toMatchObject(
+			mixed.reasons.map(({ annotations: _, ...reason }) => reason),
+		);
+		readFailure = Cause.fail(rejected);
+		const typed = yield* Effect.exit(preferences.soundPreferences.writeVolumeFx("music", 25));
+		expect(Exit.isFailure(typed) && typed.cause.reasons).toMatchObject([
+			{
+				_tag: "Fail",
+				error: new PreferenceError({
+					operation: "write preferences",
+					cause: rejected,
+				}),
+			},
+		]);
+		readFailure = interrupted;
+		const cancelled = yield* Effect.exit(
+			preferences.soundPreferences.writeVolumeFx("music", 25),
+		);
+		expect(Exit.isFailure(cancelled) && cancelled.cause.reasons).toMatchObject(
+			interrupted.reasons.map(({ annotations: _, ...reason }) => reason),
+		);
+		yield* TestClock.adjust(1000);
+		expect(saved).toEqual([]);
+		readFailure = undefined;
+		expect(yield* preferences.soundPreferences.readFx).toEqual(defaultSoundSettings);
+		expect(reads).toBe(4);
+		yield* preferences.soundPreferences.writeVolumeFx("music", 50);
+		yield* TestClock.adjust(1000);
+		expect(saved).toEqual([
+			50,
+		]);
+		expect((yield* preferences.soundPreferences.readFx).music).toBe(50);
+	}),
 );

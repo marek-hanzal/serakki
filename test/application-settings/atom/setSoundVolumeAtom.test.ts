@@ -19,20 +19,18 @@ it.effect(
 	"projects only accepted sound and cursor changes, retains them through failed persistence and settles retired slider intents",
 	() =>
 		Effect.gen(function* () {
-			let admitted = false;
-			let blocked = false;
+			let storageUnavailable = true;
 			const entered = yield* Deferred.make<void>();
 			const release = yield* Deferred.make<void>();
+			const persistFx = vi.fn(() => Effect.fail(new Error("Storage offline")));
 			const preferences = yield* createPreferencesFx({
-				readFx: Effect.succeed(null),
-				readyFx: Effect.gen(function* () {
-					if (!admitted) return yield* Effect.fail(new Error("Account changed"));
-					if (blocked) {
-						yield* Deferred.succeed(entered, undefined);
-						yield* Deferred.await(release);
-					}
+				readFx: Effect.gen(function* () {
+					if (storageUnavailable) return yield* Effect.fail(new Error("Storage offline"));
+					yield* Deferred.succeed(entered, undefined);
+					yield* Deferred.await(release);
+					return null;
 				}),
-				writeFx: () => Effect.fail(new Error("Storage offline")),
+				writeFx: persistFx,
 			});
 			yield* RendererRuntime.installFx(
 				Layer.merge(
@@ -55,32 +53,13 @@ it.effect(
 					}),
 				);
 				expect(registry.get(SoundSettingsAtom)).toEqual(defaultSoundSettings);
-				admitted = true;
-				registry.set(setCursorSizeAtom, 32);
-				yield* Effect.promise(() =>
-					vi.waitFor(() => expect(registry.get(CursorSizeAtom)).toBe(32)),
-				);
-				registry.set(setSoundVolumeAtom, {
-					channel: "music",
-					volume: 25,
-				});
-				yield* Effect.promise(() =>
-					vi.waitFor(() => {
-						expect(registry.get(SoundSettingsAtom).music).toBe(25);
-					}),
-				);
-				yield* TestClock.adjust(1000);
-				expect((yield* preferences.soundPreferences.readFx).music).toBe(25);
-				expect(registry.get(SoundSettingsAtom).music).toBe(25);
-				expect(registry.get(SettingsCommandAtom)).toEqual({
-					kind: "idle",
-				});
-				blocked = true;
+				storageUnavailable = false;
 				registry.set(setSoundVolumeAtom, {
 					channel: "music",
 					volume: 35,
 				});
 				yield* Deferred.await(entered);
+				expect(registry.get(SoundSettingsAtom)).toEqual(defaultSoundSettings);
 				registry.set(setSoundVolumeAtom, {
 					channel: "music",
 					volume: 50,
@@ -95,7 +74,6 @@ it.effect(
 				yield* Effect.yieldNow;
 				unmountFn();
 				unmountCursorFn();
-				blocked = false;
 				yield* Deferred.succeed(release, undefined);
 				yield* Effect.promise(() =>
 					vi.waitFor(() => {
@@ -106,17 +84,25 @@ it.effect(
 						});
 					}),
 				);
-				expect(yield* preferences.soundPreferences.readFx).toEqual(
-					registry.get(SoundSettingsAtom),
-				);
 				yield* Effect.promise(() =>
 					vi.waitFor(() => expect(registry.get(CursorSizeAtom)).toBe(96)),
 				);
+				yield* TestClock.adjust(1000);
+				expect(persistFx).toHaveBeenCalledOnce();
+				expect(yield* preferences.soundPreferences.readFx).toEqual({
+					...defaultSoundSettings,
+					music: 50,
+					sfx: 40,
+				});
+				expect(registry.get(SoundSettingsAtom).music).toBe(50);
 				expect(yield* preferences.cursorSizePreferences.readFx).toBe(96);
+				expect(registry.get(CursorSizeAtom)).toBe(96);
+				expect(registry.get(SettingsCommandAtom)).toEqual({
+					kind: "idle",
+				});
 			}).pipe(
 				Effect.ensuring(
 					Effect.gen(function* () {
-						blocked = false;
 						yield* Deferred.succeed(release, undefined);
 						unmountFn();
 						unmountCursorFn();

@@ -17,7 +17,6 @@ import { persistSnapshotFx } from "~/snapshot-persistence/fx/persistSnapshotFx";
 export namespace createPreferencesFx {
 	export interface Props extends persistSnapshotFx.Target {
 		readonly readFx: Effect.Effect<Uint8Array | null, unknown>;
-		readonly readyFx?: Effect.Effect<void, unknown>;
 	}
 	export interface Output {
 		readonly appearancePreferences: AppearancePreferences;
@@ -38,7 +37,6 @@ const maxPreferenceBytes = 16 * 1_024;
 export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 	readFx,
 	writeFx,
-	readyFx = Effect.void,
 }: createPreferencesFx.Props) {
 	const gate = yield* Semaphore.make(1);
 	const defaults = PreferencesSchema.parse({
@@ -55,13 +53,13 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 	let closed = false;
 	let tutorialWriteRevision = 0;
 	const assertOpenFx = Effect.suspend(() =>
-		closed ? Effect.fail(new Error("The preferences owner is closed.")) : readyFx,
+		closed ? Effect.fail(new Error("The preferences owner is closed.")) : Effect.void,
 	);
 	const flushFx = Effect.gen(function* () {
 		const snapshot = pending;
 		if (snapshot === undefined) return true;
 		return yield* persistSnapshotFx(snapshot, {
-			writeFx: (bytes) => readyFx.pipe(Effect.andThen(writeFx(bytes))),
+			writeFx,
 		}).pipe(
 			Effect.andThen(
 				Effect.sync(() => {

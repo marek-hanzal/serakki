@@ -209,33 +209,23 @@ it.effect(
 		}),
 );
 
-it.effect(
-	"preserves admission and validation before accepting memory or scheduling persistence",
-	() =>
-		Effect.gen(function* () {
-			let admitted = true;
-			const writeFn = vi.fn(() => Effect.void);
-			const preferences = yield* createPreferencesFx({
-				readFx: Effect.succeed(null),
-				readyFx: Effect.suspend(() =>
-					admitted ? Effect.void : Effect.fail(new Error("Account changed")),
-				),
-				writeFx: writeFn,
-			});
-			expect(
-				(yield* Effect.result(
-					preferences.launcherPreferences.writeLastPackageIdFx("x".repeat(16 * 1024)),
-				))._tag,
-			).toBe("Failure");
-			expect(yield* preferences.soundPreferences.readFx).toEqual(defaultSoundSettings);
-			expect(yield* preferences.launcherPreferences.readLastPackageIdFx).toBeNull();
-			admitted = false;
-			expect((yield* Effect.result(preferences.cheatPreferences.writeFx(false)))._tag).toBe(
-				"Failure",
-			);
-			yield* TestClock.adjust(1000);
-			expect(writeFn).not.toHaveBeenCalled();
-		}),
+it.effect("rejects an oversized update before accepting memory or scheduling persistence", () =>
+	Effect.gen(function* () {
+		const writeFn = vi.fn(() => Effect.void);
+		const preferences = yield* createPreferencesFx({
+			readFx: Effect.succeed(null),
+			writeFx: writeFn,
+		});
+		expect(
+			(yield* Effect.result(
+				preferences.launcherPreferences.writeLastPackageIdFx("x".repeat(16 * 1024)),
+			))._tag,
+		).toBe("Failure");
+		expect(yield* preferences.soundPreferences.readFx).toEqual(defaultSoundSettings);
+		expect(yield* preferences.launcherPreferences.readLastPackageIdFx).toBeNull();
+		yield* TestClock.adjust(1000);
+		expect(writeFn).not.toHaveBeenCalled();
+	}),
 );
 
 it.effect(
