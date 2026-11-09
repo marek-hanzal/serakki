@@ -10,15 +10,10 @@ import { resolveBoardItemLineFx } from "~/production-job/fx/resolveBoardItemLine
 import type { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineFx";
 export namespace createLineAdmissionSnapshotFx {
 	export interface Result {
-		readonly runtime: RuntimeSchema.Type;
 		readonly readJobsFx: (props: {
 			readonly ownerItemId: IdSchema.Type;
 			readonly runtime: RuntimeSchema.Type;
 		}) => Effect.Effect<readonly JobSchema.Type[]>;
-		readonly readItemFx: (props: {
-			readonly itemId: IdSchema.Type;
-			readonly runtime: RuntimeSchema.Type;
-		}) => Effect.Effect<RuntimeItemSchema.Type, ItemNotFoundError>;
 		readonly readLineFx: (
 			props: readBoardItemLineFx.Props,
 		) => Effect.Effect<
@@ -46,14 +41,7 @@ export const createLineAdmissionSnapshotFx = Effect.fnUntraced(function* (
 			? Effect.void
 			: Effect.die(new Error("Line admission snapshot does not match Runtime."));
 
-	const readItemFx = Effect.fnUntraced(function* ({
-		itemId,
-		runtime: candidate,
-	}: {
-		readonly itemId: IdSchema.Type;
-		readonly runtime: RuntimeSchema.Type;
-	}) {
-		yield* assertRuntimeFx(candidate);
+	const readItemFx = Effect.fnUntraced(function* (itemId: IdSchema.Type) {
 		let item: RuntimeItemSchema.Type | undefined;
 		if (itemIndex === undefined) {
 			if (itemsById === undefined) {
@@ -80,7 +68,6 @@ export const createLineAdmissionSnapshotFx = Effect.fnUntraced(function* (
 		return item;
 	});
 	const snapshot: createLineAdmissionSnapshotFx.Result = {
-		runtime,
 		readJobsFx: Effect.fnUntraced(function* ({
 			ownerItemId,
 			runtime: candidate,
@@ -103,7 +90,6 @@ export const createLineAdmissionSnapshotFx = Effect.fnUntraced(function* (
 			}
 			return jobsByOwner.get(ownerItemId) ?? emptyJobs;
 		}),
-		readItemFx,
 		readLineFx: Effect.fnUntraced(function* ({
 			ownerItemId,
 			productionUid,
@@ -112,10 +98,7 @@ export const createLineAdmissionSnapshotFx = Effect.fnUntraced(function* (
 			yield* assertRuntimeFx(candidate);
 			const cached = linesByOwner?.get(ownerItemId)?.get(productionUid);
 			if (cached !== undefined) return cached;
-			const item = yield* readItemFx({
-				itemId: ownerItemId,
-				runtime: candidate,
-			});
+			const item = yield* readItemFx(ownerItemId);
 			const resolved = yield* resolveBoardItemLineFx({
 				item,
 				productionUid,

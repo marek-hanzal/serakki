@@ -13,37 +13,22 @@ it("rejects a different Runtime identity after structural reads are cached", () 
 		productionUid: line.uid,
 		runtime,
 	};
-	Effect.runSync(
-		snapshot.readItemFx({
-			itemId: "owner",
-			runtime,
-		}),
-	);
 	Effect.runSync(snapshot.readLineFx(valid));
-	const other = {
-		...runtime,
-	};
-	for (const effect of [
-		snapshot
-			.readItemFx({
-				itemId: "owner",
-				runtime: other,
-			})
-			.pipe(Effect.asVoid),
-		snapshot
-			.readLineFx({
+	const exit = Effect.runSync(
+		Effect.exit(
+			snapshot.readLineFx({
 				...valid,
-				runtime: other,
-			})
-			.pipe(Effect.asVoid),
-	]) {
-		const exit = Effect.runSync(Effect.exit(effect));
-		expect(Exit.isFailure(exit)).toBe(true);
-		if (Exit.isFailure(exit)) {
-			expect(Cause.hasDies(exit.cause)).toBe(true);
-			expect(Cause.squash(exit.cause)).toMatchObject({
-				message: "Line admission snapshot does not match Runtime.",
-			});
-		}
+				runtime: {
+					...runtime,
+				},
+			}),
+		),
+	);
+	expect(Exit.isFailure(exit)).toBe(true);
+	if (Exit.isFailure(exit)) {
+		expect(Cause.hasDies(exit.cause)).toBe(true);
+		expect(Cause.squash(exit.cause)).toMatchObject({
+			message: "Line admission snapshot does not match Runtime.",
+		});
 	}
 });
