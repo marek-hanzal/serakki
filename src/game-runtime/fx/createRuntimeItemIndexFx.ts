@@ -113,6 +113,12 @@ export const createRuntimeItemIndexFx = () =>
 				}
 				return index.population;
 			},
+			readPreparedSlotsFn: (items) => {
+				const index = cells.get(items)?.index;
+				return index?.population.hasDuplicateIds === false
+					? index.firstSlotById
+					: undefined;
+			},
 			readSpaceOrdinalsFn: (items, space) => {
 				let cell = cells.get(items);
 				if (cell === undefined) {

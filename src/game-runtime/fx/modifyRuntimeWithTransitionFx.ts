@@ -1,10 +1,11 @@
 import { settleRuntimeNavigationFn } from "~/game-runtime/fn/settleRuntimeNavigationFn";
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
 
 import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
@@ -69,10 +70,16 @@ export const modifyRuntimeWithTransitionFx = Effect.fn("modifyRuntimeWithTransit
 					runtime: nextRuntime,
 					previousRuntime: transition.runtime,
 				});
+			const index =
+				facts.length === 0
+					? undefined
+					: Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
 			const events = projectCommittedEngineFactsFn({
 				previousRuntime: transition.runtime,
 				runtime: nextRuntime,
 				facts,
+				previousSlots: index?.readPreparedSlotsFn(transition.runtime.items),
+				finalSlots: index?.readPreparedSlotsFn(nextRuntime.items),
 			});
 			const changed = nextRuntime !== transition.runtime || events.length > 0;
 			const nextTransition = changed

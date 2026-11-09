@@ -641,3 +641,34 @@ The post-Replace comparison used the committed Rust source with and without `sim
 The mean CPU gain was 0.77% and 0.60% respectively. Dense-192 gained four logical steps below 100 ms in both CPU copies and lost two in the other direction. The build now keeps one scalar variant with Node and web bindings. The opted-in Chromium Worker loaded the exact scalar asset and completed a simulation step. The disabled build emitted zero WASM assets. The scalar artifact matched 577 current TypeScript differential operations.
 
 Raw data and order splits are in `.out/engine-rust/simd-after-leaf-replace/`. The summary SHA-256 is `5d5eea44d03ea0bb4f06322d2a5ea396b21d6db61878830fe641795f06dd8777`.
+
+## TypeScript E3 prepared Item ordinals for committed events
+
+Adopted after retesting against the current TypeScript engine.
+
+The projector borrows the existing full unique Item ordinals separately for each exact committed endpoint. It reads values from those exact arrays. Cold, sparse and duplicate layouts use the existing scans and last-occurrence lookup. Commit order and facts are unchanged.
+
+Obsidian ran fresh minified Node 26.13.0 processes on `0758fbacb0c1ee9afe1f26bccf01e578e12dd970`, with 350 warmup and 350 measured 100 ms ticks per process. Dense-192 has 33,600 Items and dense-64 has 11,200. Both retain the 50-slot Space rotation. Every compared run within a case matched world, final persisted State, cadence and work.
+
+| Run | Mean (ms) | P50 (ms) | P95 (ms) | P99 (ms) | Steps over 100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dense-192 pair 1, baseline first | 196.82 → 191.57 | 163.74 → 165.53 | 461.32 → 424.36 | 606.77 → 616.42 | 281 → 276 / 350 |
+| Dense-192 pair 2, candidate first | 195.59 → 192.53 | 161.98 → 160.33 | 433.04 → 423.62 | 612.04 → 576.83 | 282 → 277 / 350 |
+| Dense-192 pooled | 196.21 → 192.05 | 162.77 → 162.41 | 438.86 → 423.62 | 606.77 → 576.83 | 563 → 553 / 700 |
+| Dense-64 control, candidate first | 42.64 → 41.84 | 37.05 → 35.88 | 98.33 → 96.71 | 146.65 → 143.22 | 17 → 15 / 350 |
+
+Among 303 dense-192 ordinals exceeding 100 ms in any sample, every candidate sample beat every baseline sample at 82 ordinals and trailed every baseline sample at 37.
+
+| Dense-192 ordinal | Spaces | Baseline min–max (ms) | Candidate min–max (ms) |
+| ---: | ---: | ---: | ---: |
+| 343 | 12 | 981.2–1007.8 | 911.7–917.2 |
+| 326 | 12 | 841.0–857.3 | 835.2–843.0 |
+| 261 | 7 | 207.6–213.9 | 138.9–142.7 |
+| 254 | 3 | 95.0–97.7 | 158.3–158.7 |
+| 132 | 8 | 133.9–135.9 | 192.2–197.5 |
+
+A separate replay matched all 500,943 ordered events across 702 projector calls against the exact baseline on the same Runtime endpoints and facts. Both prepared indexes were available in all 350 measured projector calls. The focused diagnostic covered cold, sparse and duplicate fallbacks, moved values and the exact terminal snapshot.
+
+Independent source review, 24 focused and 176 affected tests, TypeScript checks, Dependency Cruiser and scoped formatting passed. Lint reported the existing projector complexity warning at 51. The added guard stays with the final Item lookup because both paths resolve the same exact endpoint; separating it would split one decision.
+
+Candidate patch SHA-256 was `3960921cf5b3e9987d08d8b96e49129295483a8f5f935c4c7c399ffd0b4540e4`. Raw samples, artifact and source receipts and parity evidence are under `.out/e3-current/`.

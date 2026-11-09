@@ -138,10 +138,15 @@ export const projectCommittedEngineFactsFn = ({
 	previousRuntime,
 	runtime,
 	facts,
+	previousSlots,
+	finalSlots,
 }: {
 	readonly previousRuntime: RuntimeSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 	readonly facts: readonly EngineFact[];
+	/** Borrowed unique ordinals for the exact previous and final Item arrays. */
+	readonly previousSlots?: ReadonlyMap<IdSchema.Type, number>;
+	readonly finalSlots?: ReadonlyMap<IdSchema.Type, number>;
 }): GameEventSchema.Type[] => {
 	// Navigation can emit from Runtime endpoints even without an explicit receipt.
 	if (facts.length === 0 && previousRuntime.currentSpace === runtime.currentSpace) return [];
@@ -149,6 +154,10 @@ export const projectCommittedEngineFactsFn = ({
 	// This call prepares final membership only when endpoint filtering needs it.
 	// Previous membership alone settles ordinary Counter facts.
 	const readFinalItemFn = (itemId: IdSchema.Type) => {
+		if (finalSlots !== undefined) {
+			const ordinal = finalSlots.get(itemId);
+			return ordinal === undefined ? undefined : runtime.items[ordinal];
+		}
 		if (finalItemsById === undefined) {
 			finalItemsById = new Map();
 			for (const item of runtime.items) finalItemsById.set(item.id, item);
@@ -157,7 +166,7 @@ export const projectCommittedEngineFactsFn = ({
 	};
 	const candidates = readEventCandidatesFn(facts);
 
-	const previousIds = readPreviousIdsFn(previousRuntime.items, candidates);
+	const previousIds = previousSlots ?? readPreviousIdsFn(previousRuntime.items, candidates);
 	let liveOrSettledJobIds: Set<IdSchema.Type> | undefined;
 	const capturedIds = new Set<string>();
 	const committed: Candidate[] = [];
