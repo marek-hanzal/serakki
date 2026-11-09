@@ -26,7 +26,6 @@ import type { InputRunPlanInvalidError } from "~/production-input/error/InputRun
 
 interface InteractionRuntimeProps {
 	readonly rule: InteractionSchema.Type;
-	readonly ruleIndex: number;
 	readonly runtime: RuntimeSchema.Type;
 	readonly source: RuntimeItemSchema.Type;
 	readonly target: RuntimeItemSchema.Type;

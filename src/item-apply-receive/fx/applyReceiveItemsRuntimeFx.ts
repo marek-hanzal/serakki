@@ -61,7 +61,6 @@ export const applyReceiveItemsRuntimeFx = Effect.fnUntraced(function* ({
 	const interactionTransition = yield* makeInteractionRandomFx({
 		program: applyInteractionRuntimeFx({
 			rule: resolved.rule,
-			ruleIndex: resolved.index,
 			runtime,
 			source,
 			target,

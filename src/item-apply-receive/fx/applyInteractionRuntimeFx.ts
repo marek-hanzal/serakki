@@ -65,7 +65,6 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(function* ({
 	target,
 }: {
 	readonly rule: InteractionSchema.Type;
-	readonly ruleIndex: number;
 	readonly runtime: RuntimeSchema.Type;
 	readonly source: RuntimeItemSchema.Type;
 	readonly target: RuntimeItemSchema.Type;

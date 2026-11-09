@@ -262,7 +262,6 @@ export const applyMoveOutcomeFx: (props: {
 			source: source,
 			target,
 			rule: selected.rule,
-			ruleIndex: selected.index,
 		}),
 		source: source,
 		target,
