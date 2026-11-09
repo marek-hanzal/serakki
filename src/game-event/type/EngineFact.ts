@@ -64,7 +64,6 @@ export type EngineFact =
 	  }
 	| {
 			readonly type: "lifecycle:settled";
-			readonly cause: "removed";
 			readonly itemId: IdSchema.Type;
 			readonly itemUid: IdSchema.Type;
 			readonly location: BoardLocationSchema.Type;

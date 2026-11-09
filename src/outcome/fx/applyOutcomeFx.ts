@@ -155,7 +155,6 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 							...removed.facts,
 							{
 								type: "lifecycle:settled",
-								cause: "removed",
 								itemId: owner.id,
 								itemUid: owner.item.uid,
 								location: removalOrigin,
