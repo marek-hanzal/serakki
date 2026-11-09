@@ -391,13 +391,8 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 
 			const releaseFx: GameEngineResourceFx.Service["releaseFx"] = Effect.fn(
 				"GameEngineResourceFx.releaseFx",
-			)(({ allowAlreadyFinalized = false, resource }) =>
-				finalizeFx(
-					resource,
-					"release",
-					disposeForReleaseFx(resource),
-					allowAlreadyFinalized,
-				),
+			)(({ resource }) =>
+				finalizeFx(resource, "release", disposeForReleaseFx(resource), false),
 			);
 
 			const restoreFx: GameEngineResourceFx.Service["restoreFx"] = Effect.fn(

@@ -285,7 +285,6 @@ describe("GameEngineResourceFx / finalization", () => {
 		await expect(harness.close(resource)).resolves.toEqual({
 			type: "saved",
 		});
-		await expect(harness.releaseAlreadyFinalized(resource)).resolves.toBeUndefined();
 		await expect(harness.close(resource)).resolves.toEqual({
 			type: "saved",
 		});

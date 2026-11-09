@@ -129,17 +129,6 @@ export const createHarness = (
 					),
 				),
 			),
-		releaseAlreadyFinalized: (resource: InstalledGameEngineResource) =>
-			runtime.runPromise(
-				GameEngineResourceFx.pipe(
-					Effect.flatMap((service) =>
-						service.releaseFx({
-							allowAlreadyFinalized: true,
-							resource,
-						}),
-					),
-				),
-			),
 		reset: (resource: InstalledGameEngineResource) =>
 			runtime.runPromise(
 				GameEngineResourceFx.pipe(

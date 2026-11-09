@@ -14,7 +14,6 @@ export namespace GameEngineResourceFx {
 	}
 
 	export interface ReleaseProps {
-		readonly allowAlreadyFinalized?: boolean;
 		readonly resource: InstalledGameEngineResource;
 	}
 
