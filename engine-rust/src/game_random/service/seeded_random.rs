@@ -25,16 +25,6 @@
 
 use std::rc::Rc;
 
-#[cfg(target_arch = "wasm32")]
-use wasm_bindgen::prelude::wasm_bindgen;
-
-#[cfg(target_arch = "wasm32")]
-#[wasm_bindgen]
-extern "C" {
-    #[wasm_bindgen(js_name = String)]
-    fn format_host_number(value: f64) -> String;
-}
-
 /// Gameplay randomness matches Effect.withSeed; identity entropy has its own external owner.
 /// Clones share heap-owned state; the first draw detaches from every pinned predecessor.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -121,20 +111,9 @@ impl SeededRandom {
     }
 }
 
-/// Nested gameplay stream labels use the same decimal ticket as the actual JS host.
+/// Both hosts derive the same nested gameplay seed from the ECMAScript ticket spelling.
 pub fn seed_ticket(value: f64) -> String {
-    #[cfg(target_arch = "wasm32")]
-    {
-        format_host_number(value)
-    }
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        if value != 0.0 && value < 0.000_001 {
-            format!("{value:e}")
-        } else {
-            value.to_string()
-        }
-    }
+    ryu_js::Buffer::new().format(value).to_owned()
 }
 
 impl IsaacState {

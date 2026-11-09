@@ -61,6 +61,12 @@ files:
     filter:
       - '**/*'
 extraResources:
+  - from: .out/desktop/rust/${env.SERAKKI_PACKAGE_PLATFORM}_${arch}
+    to: engine
+    filter:
+      - serakki-engine.node
+      - THIRD-PARTY-NOTICES.txt
+      - RUST-STANDARD-LIBRARY.html
   - from: .out/desktop/steam
     to: steam
     filter:

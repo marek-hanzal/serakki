@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpus, totalmem, platform, arch, release } from "node:os";
-import { cp, mkdir, readFile, writeFile, rename } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile, rename } from "node:fs/promises";
 import { relative, resolve } from "node:path";
 import { build } from "vite";
 import { z } from "zod";
@@ -22,6 +22,7 @@ await mkdir(output, {
 	recursive: true,
 });
 const hashFn = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+const nativeArtifact = ".out/engine-rust/native/serakki-engine.node";
 const fingerprintFn = async () => {
 	const files = execFileSync(
 		"git",
@@ -50,16 +51,26 @@ const fingerprintFn = async () => {
 	)
 		.split("\0")
 		.filter(Boolean);
-	files.push(
-		".out/engine-rust/wasm-node/serakki_engine_experiment.js",
-		".out/engine-rust/wasm-node/serakki_engine_experiment_bg.wasm",
-		".out/engine-rust/wasm-node/package.json",
-	);
+	files.push(nativeArtifact);
 	const hashes: Record<string, string> = {};
 	for (const file of [
 		...new Set(files),
-	].sort())
-		hashes[file] = hashFn(await readFile(resolve(root, file)));
+	].sort()) {
+		// Tracked deletions still appear in ls-files while a candidate is uncommitted.
+		try {
+			hashes[file] = hashFn(await readFile(resolve(root, file)));
+		} catch (cause) {
+			if (
+				file === nativeArtifact ||
+				typeof cause !== "object" ||
+				cause === null ||
+				!("code" in cause) ||
+				cause.code !== "ENOENT"
+			)
+				throw cause;
+			hashes[file] = "deleted";
+		}
+	}
 	return {
 		hash: hashFn(JSON.stringify(hashes)),
 		inputs: hashes,
@@ -143,10 +154,8 @@ await build({
 	},
 });
 const runner = resolve(output, "build/benchmark-kernel.mjs");
-await cp(resolve(root, ".out/engine-rust/wasm-node"), resolve(output, "wasm"), {
-	recursive: true,
-});
-const modulePath = resolve(output, "wasm/serakki_engine_experiment.js");
+const modulePath = resolve(output, "serakki-engine.node");
+await copyFile(resolve(root, nativeArtifact), modulePath);
 const bundleHash = hashFn(await readFile(runner));
 const sourceMapHash = hashFn(await readFile(`${runner}.map`));
 assert.equal(
@@ -315,7 +324,7 @@ const verifyInputsFn = async () => {
 	assert.equal(
 		after.hash,
 		before.hash,
-		"Source/WASM inputs changed during the benchmark; previous report retained",
+		"Source/native inputs changed during the benchmark; previous report retained",
 	);
 	assert.equal(hashFn(await readFile(runner)), bundleHash, "Benchmark bundle changed");
 	assert.equal(
@@ -329,16 +338,11 @@ const verifyInputsFn = async () => {
 			expected,
 			`Measured build input changed: ${path}`,
 		);
-	for (const name of [
-		"serakki_engine_experiment.js",
-		"serakki_engine_experiment_bg.wasm",
-		"package.json",
-	])
-		assert.equal(
-			hashFn(await readFile(resolve(output, "wasm", name))),
-			before.inputs[`.out/engine-rust/wasm-node/${name}`],
-			"Frozen WASM artifact changed",
-		);
+	assert.equal(
+		hashFn(await readFile(modulePath)),
+		before.inputs[nativeArtifact],
+		"Frozen native Rust artifact changed",
+	);
 };
 const machine = `${cpus()[0]?.model}; ${cpus().length} CPUs; ${(totalmem() / 1024 ** 3).toFixed(0)} GiB; ${platform()} ${arch()} ${release()}`;
 if (prepareOnly) {
@@ -490,7 +494,7 @@ const numberFn = (value: number) => value.toFixed(2);
 const report = [
 	`# Engine benchmark — ${machine}`,
 	"",
-	`TS ↔ Rust release WASM; Node ${process.version}; ${manifest.locale}. Two fresh-process repeats in TS/Rust then Rust/TS order.`,
+	`TS ↔ native Rust release; Node ${process.version}; ${manifest.locale}. Two fresh-process repeats in TS/Rust then Rust/TS order.`,
 	"",
 	"Both kernels resume the same post-setup checkpoint with identical revisions, a fresh common identity namespace and a reset common gameplay seed. Each run uses 350 warmup and 700 measured fixed steps. A separate 1,050-step preflight per scenario compares every complete State, commit sequence and ordered event before timing. Measured final hashes and two renewal cycles of Moves, interactions, Jobs and hits must match.",
 	"",

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { Effect, Result } from "effect";
 import { match, P } from "ts-pattern";
 import { z } from "zod";
-import { WasmEngine } from "../.out/engine-rust/wasm-node/serakki_engine_experiment.js";
+import { RustEngine } from "./native-engine";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
@@ -144,7 +144,7 @@ const referenceOperationFx = Effect.fn("referenceOutcomeOperationFx")(function* 
 		.exhaustive();
 });
 
-/** Each trace owns one continuously evolving TS/WASM pair and exact identity capability. */
+/** Each trace owns one continuously evolving TS/Rust pair and exact identity capability. */
 export const runOutcomeTracesFx = Effect.fn("runOutcomeTracesFx")(function* (
 	traces: readonly OutcomeTrace[],
 ) {
@@ -176,7 +176,7 @@ export const runOutcomeTracesFx = Effect.fn("runOutcomeTracesFx")(function* (
 			Effect.gen(function* () {
 				const store = yield* CommittedTransitionsFx;
 				const initial = yield* store.read;
-				const rust = new WasmEngine(
+				const rust = RustEngine.fromBootstrapFn(
 					JSON.stringify({
 						config: fixture.config,
 						checkpoint: {

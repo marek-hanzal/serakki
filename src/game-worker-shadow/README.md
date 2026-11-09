@@ -1,22 +1,26 @@
 # Rust Worker shadow
 
-An opt-in experiment runs one Rust/WASM kernel beside the canonical TypeScript
-session in the same dedicated Worker. The [client protocol](../game-worker/schema/GameWorkerProtocolSchema.ts),
-client API, publication, admission, cancellation and host-save ownership stay unchanged.
+Desktop packages run a native Rust shadow beside the canonical TypeScript session.
+TS stays in the same Web Worker on both desktop and browser. The optional Electron
+utility process alone loads the Node-API addon. The renderer transfers a replay
+MessagePort to the Worker and main brokers its other endpoint to Rust once. The
+[client protocol](../game-worker/schema/GameWorkerProtocolSchema.ts), publication,
+admission, cancellation and host-save ownership stay with TS.
 
 | Concern | Owner |
 | --- | --- |
-| Bootstrap, comparison, terminal coverage and kernel disposal | [createGameWorkerShadowFx](fx/createGameWorkerShadowFx.ts) |
+| Bootstrap, ordered comparison and terminal coverage | [createGameWorkerShadowFx](fx/createGameWorkerShadowFx.ts) |
 | Exact accepted child intent | [GameWorkerShadowIntentFx](context/GameWorkerShadowIntentFx.ts) |
 | Parsed core reply and recorded identity receipt | [RustRecordedAppliedSchema](schema/RustRecordedAppliedSchema.ts) |
-| Prepared browser binding and emitted WASM asset | [rustShadowPlugin](../application-build/plugin/rustShadowPlugin.ts) |
+| Trusted port admission and child retirement | [registerRustShadowIpcFx](../../electron/main/registerRustShadowIpcFx.ts) |
+| Native addon lifetime | [rust-shadow utility entry](../../electron/utility/rust-shadow.ts) |
 | Authoritative write lock and optional observer boundary | [makeRuntimeStoreFx](../game-runtime/fx/makeRuntimeStoreFx.ts) |
 
-The Worker entry passes the build-owned loader to its server. Loading happens
-during `session.open`, after message listeners exist. Disabled builds resolve a
-null loader without reading Rust artifacts. The opted-in loader initializes the
-scalar WASM artifact. Loader or kernel failures affect only the experiment. The
-canonical TS session owns the result and lifecycle.
+The TS Worker owns a separate lifetime port to main so retiring the shadow kills
+the utility process even during a stuck call. Navigation or renderer loss also
+retires it.
+Rust exit, addon loading failure and replay timeout close shadow coverage. TS open,
+commands, durable writes and close proceed independently of the utility process.
 
 Rust initializes independently from the same admitted Config and original requested
 State, before any start or setting mutation. Fresh initialization builds an empty
@@ -33,10 +37,10 @@ Atmosphere checks from their own domains. Invalid saved receipts are never repai
 `RuntimeStoreObservationFx` is captured through the session's existing managed
 runtime. Its attempt begins under the original write lock, after cancellation
 admission. It delegates the original `RuntimeIdentityFx`, recording the opaque
-tokens actually produced by TS, including failed drafts. Assignment and publication
-precede synchronous replay in that same owner. Observers cannot veto, mutate or
-revoke primary state, typed failure or interruption. The disabled store retains
-its original direct update/assignment path.
+tokens actually produced by TS, including failed drafts. Assignment and publication precede enqueueing the immutable observation. The
+shadow replays asynchronously in admission order, with at most one request on the
+port and sixteen outstanding jobs including bootstrap. Overflow ends that session’s
+coverage and releases the queue. The disabled store retains its direct update path.
 
 Each supported attempt compares sequence, portable State, ordered events including
 terminal snapshots, live revisions, Item holds, complete identity consumption
@@ -58,16 +62,8 @@ No native pending-interaction registry mirrors the TS request lifecycle. TS cont
 after shadow failure; only an independently matched initialization rejection is
 reported as `bootstrap-rejected`.
 `[serakki:rust-shadow]` console reports identify ready, periodic matched progress,
-the first stopped reason and the final matched sequence/count. Close joins accepted
-TS work before freeing the kernel; the server scope provides an idempotent fallback.
-
-Enable with `argc dev --rust-shadow ...` or `argc dev-web --rust-shadow ...`, or
-prepare `argc rust-build` and set `SERAKKI_RUST_SHADOW=1` for an application build.
-No WASM, generated bindings or diagnostics are tracked. Dual execution, parsing,
-full projection and comparison deliberately add overhead; this mode is a correctness
-probe, not a measurement of Rust's standalone speed.
-
-Likely impact: Worker/session construction, canonical write observation, Rust ABI,
-browser asset loading and their focused lifecycle/cancellation tests. Explicit
-non-impact: client wire schema, UI bindings, save format, publication policy,
-ordinary Tick cadence and authored gameplay semantics.
+the first stopped reason and the final matched sequence/count. Close joins accepted TS work and retires the shadow immediately, reporting only the
+prefix already compared. Run `argc dev --rust-shadow ...` to use the same path in
+development. `argc rust-shadow` verifies the shared core in Node, independently
+of the desktop application. Dual execution and full reply comparison add work to
+live sessions. The standalone benchmark measures kernel continuation separately.

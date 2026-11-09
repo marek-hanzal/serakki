@@ -10,7 +10,6 @@ import { registrationArtworkPlugin } from "./src/application-build/plugin/regist
 import { compileAccountMailTemplatesFx } from "./src/authentication-mail-build/fx/compileAccountMailTemplatesFx.ts";
 import { markdownHtmlPlugin } from "./src/application-build/plugin/markdownHtmlPlugin.ts";
 import { wikiPlugin } from "./src/application-build/plugin/wikiPlugin.ts";
-import { rustShadowPlugin } from "./src/application-build/plugin/rustShadowPlugin.ts";
 import wikiNavigation from "./wiki/navigation.json" with { type: "json" };
 
 const cloud = process.env.SERAKKI_HOST === "cloud";
@@ -44,9 +43,7 @@ export default defineConfig(({ command }) => {
 		publicDir: publicRoot,
 		worker: {
 			format: "es",
-			plugins: () => [
-				rustShadowPlugin(),
-			],
+			plugins: () => [],
 		},
 		define: {
 			"import.meta.env.VITE_SERAKKI_APP_ORIGIN": JSON.stringify(
@@ -81,7 +78,6 @@ export default defineConfig(({ command }) => {
 			},
 		},
 		plugins: [
-			rustShadowPlugin(),
 			wikiPlugin,
 			markdownHtmlPlugin,
 			registrationArtworkPlugin,

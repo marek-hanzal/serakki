@@ -1,3 +1,4 @@
+import { readRustShadowBindingFn } from "./registerRustShadowIpcFx";
 import { app, BrowserWindow, ipcMain, Menu, screen } from "electron";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,6 +53,12 @@ export const createMainWindowFx = Effect.fn("createMainWindowFx")(
 					contextIsolation: true,
 					nodeIntegration: false,
 					sandbox: true,
+					additionalArguments:
+						readRustShadowBindingFn() === undefined
+							? []
+							: [
+									SerakkiElectronApi.rustShadowArgument,
+								],
 					navigateOnDragDrop: false,
 				},
 			});

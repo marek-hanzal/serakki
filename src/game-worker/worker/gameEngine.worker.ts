@@ -1,9 +1,11 @@
 import { Effect, Scheduler } from "effect";
 import { createGameWorkerSchedulerFx } from "~/game-worker/fx/createGameWorkerSchedulerFx";
 import { createGameWorkerServerFx } from "~/game-worker/fx/createGameWorkerServerFx";
-import { loadRustShadowFn } from "virtual:serakki-rust-shadow";
+import { RustShadowPortMessage } from "~/game-worker-shadow/constant/RustShadowPortMessage";
+import { createNativeRustShadowTransportFn } from "~/game-worker-shadow/fn/createNativeRustShadowTransportFn";
+import type { RustShadowTransport } from "~/game-worker-shadow/type/RustShadowTransport";
 
-/** Web and Desktop load this same module; only the host save capability differs. */
+/** The canonical TS server always runs in this Worker. Desktop can attach one shadow port. */
 Effect.runFork(
 	Effect.scoped(
 		Effect.gen(function* () {
@@ -11,11 +13,25 @@ Effect.runFork(
 			// the channel closes, and its own release can use the enclosing scheduler.
 			const scheduler = yield* createGameWorkerSchedulerFx();
 			yield* Effect.gen(function* () {
+				let shadow: RustShadowTransport | undefined;
+				let started = false;
 				const server = yield* createGameWorkerServerFx({
-					loadRustShadowModuleFn: loadRustShadowFn,
+					readRustShadowTransportFn: () => shadow,
 					postMessageFn: (message) => self.postMessage(message),
 				});
-				const receiveFn = (event: MessageEvent<unknown>) => server.receiveFn(event.data);
+				const receiveFn = (event: MessageEvent<unknown>) => {
+					if (event.data === RustShadowPortMessage) {
+						const [port, lifetime] = event.ports;
+						if (!started && shadow === undefined && event.ports.length === 2) {
+							shadow = createNativeRustShadowTransportFn(port, lifetime);
+						} else {
+							for (const port of event.ports) port.close();
+						}
+						return;
+					}
+					started = true;
+					server.receiveFn(event.data);
+				};
 				const messageErrorFn = (event: MessageEvent<unknown>) =>
 					server.transportErrorFn(event.data);
 				self.addEventListener("message", receiveFn);
@@ -24,6 +40,7 @@ Effect.runFork(
 					Effect.sync(() => {
 						self.removeEventListener("message", receiveFn);
 						self.removeEventListener("messageerror", messageErrorFn);
+						shadow?.closeFn();
 					}),
 				);
 				yield* Effect.never;

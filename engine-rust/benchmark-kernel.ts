@@ -1,7 +1,7 @@
+import { loadNativeRustEngineFn } from "~/game-worker-shadow/fn/loadNativeRustEngineFn";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 import { Effect, Random, Scheduler } from "effect";
 import { z } from "zod";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -126,16 +126,10 @@ const readMeasuredFn = (source: string) => {
 	assert.equal(parsed.applied.outcome.kind, "ok", JSON.stringify(parsed.applied.outcome));
 	return parsed;
 };
-const wasmFx = (input: Prepared) =>
+const rustFx = (input: Prepared) =>
 	Effect.acquireRelease(
 		Effect.sync(() => {
-			const require = createRequire(import.meta.url);
-			const {
-				WasmEngine,
-			}: typeof import("../.out/engine-rust/wasm-node/serakki_engine_experiment") = require(
-				process.argv[5],
-			);
-			return new WasmEngine(
+			return loadNativeRustEngineFn(process.argv[5]).fromBootstrapFn(
 				JSON.stringify({
 					checkpoint: input.checkpoint,
 					config: input.config,
@@ -292,7 +286,7 @@ const prepareFx = (input: EngineBenchmarkInputSchema.Type) =>
 		);
 	});
 
-/** TS and WASM resume the same receipt once; no measured step is rebased. */
+/** TS and Rust resume the same receipt once; no measured step is rebased. */
 const runCycleFx = (input: Prepared, mode: "ts" | "rust" | "parity") =>
 	Effect.gen(function* () {
 		const acquiredAt = performance.now();
@@ -333,7 +327,7 @@ const runCycleFx = (input: Prepared, mode: "ts" | "rust" | "parity") =>
 		);
 		const tsRestoreMs = performance.now() - acquiredAt;
 		const rustAt = performance.now();
-		const rust = mode === "ts" ? undefined : yield* wasmFx(input);
+		const rust = mode === "ts" ? undefined : yield* rustFx(input);
 		if (rust !== undefined) {
 			const checkpoint: unknown = JSON.parse(rust.checkpoint_json());
 			assert.deepEqual(checkpoint, input.checkpoint);

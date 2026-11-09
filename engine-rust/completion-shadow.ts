@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import { z } from "zod";
-import { WasmEngine } from "../.out/engine-rust/wasm-node/serakki_engine_experiment.js";
+import { RustEngine } from "./native-engine";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -166,7 +166,7 @@ export const runCompletionShadowFx = Effect.fn("runCompletionShadowFx")(function
 			Effect.gen(function* () {
 				const store = yield* CommittedTransitionsFx;
 				const initial = yield* store.read;
-				const rust = new WasmEngine(
+				const rust = RustEngine.fromBootstrapFn(
 					JSON.stringify({
 						config: fixture.config,
 						checkpoint: {
@@ -355,7 +355,7 @@ export const runCompletionShadowFx = Effect.fn("runCompletionShadowFx")(function
 			assert.equal(
 				state.jobs[0]?.remainingMs,
 				0,
-				"WASM32 narrowed a valid large quantity instead of retaining ready work",
+				"Rust narrowed a valid large quantity instead of retaining ready work",
 			);
 			assert.equal(state.items.length, 3);
 			assert.equal(

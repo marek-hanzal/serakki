@@ -9,11 +9,15 @@ import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedT
 import { GameWorkerShadowIntentFx } from "~/game-worker-shadow/context/GameWorkerShadowIntentFx";
 import { createGameWorkerShadowFx } from "~/game-worker-shadow/fx/createGameWorkerShadowFx";
 import type { RustRecordedAppliedSchema } from "~/game-worker-shadow/schema/RustRecordedAppliedSchema";
-import type { RustShadowModule } from "~/game-worker-shadow/type/RustShadowModule";
+import type { RustShadowTransport } from "~/game-worker-shadow/type/RustShadowTransport";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 const config = createJobTestConfig();
-// These fake receipts exercise comparison and lifetime only. Native/WASM proofs own actual
+// Every fake response settles in Promise jobs before the next turn.
+const settleReplayFx = Effect.promise(
+	() => new Promise<void>((resolveFn) => setImmediate(resolveFn)),
+);
+// These fake receipts exercise comparison and lifetime only. Native parity proofs own actual
 // independent initialization; the synthetic RuntimeStore here starts with no live Items.
 const initialReplyFn = (initial: CommittedTransitionSchema.Type) =>
 	({
@@ -57,65 +61,56 @@ describe("Rust Worker shadow lifetime", () => {
 				const operations: string[] = [];
 				const receipts: string[] = [];
 				const reports: createGameWorkerShadowFx.Report[] = [];
-				const module: RustShadowModule = {
-					createSessionFn: (sessionJson, identitiesJson) => {
+				const transport: RustShadowTransport = {
+					initializeFn: async (sessionJson, identitiesJson) => {
 						creates += 1;
 						sessions.push(sessionJson);
 						bootstrapReceipts.push(identitiesJson);
-						return {
-							checkpoint_json: () => JSON.stringify(checkpoint),
-							bootstrap_json: () =>
-								JSON.stringify({
-									...checkpoint,
-									identityReplay: {
-										status: "matched",
-										provided: 1,
-										consumed: 1,
-									},
-								}),
-							apply_json: () => {
-								throw new Error("Worker replay requires identity receipts");
+						return JSON.stringify({
+							...checkpoint,
+							identityReplay: {
+								status: "matched",
+								provided: 1,
+								consumed: 1,
 							},
-							apply_recorded_json: (operationJson, identitiesJson) => {
-								operations.push(operationJson);
-								receipts.push(identitiesJson);
-								return JSON.stringify({
-									...checkpoint,
-									sequence:
-										mode === "mismatch"
-											? checkpoint.sequence + 1
-											: checkpoint.sequence,
-									events: [],
-									runtimeIdentity: {
-										revisions: {},
-										itemHolds: {},
-									},
-									identityReplay: {
-										status: "matched",
-										provided: 0,
-										consumed: 0,
-									},
-									outcome:
-										mode === "unsupported-operation"
-											? {
-													kind: "error",
-													error: {
-														code: mode,
-														message: "Unsupported fixture operation",
-													},
-												}
-											: {
-													kind: "ok",
-													result: {
-														kind: "void",
-													},
-												},
-								});
+						});
+					},
+					applyRecordedFn: async (operationJson, identitiesJson) => {
+						operations.push(operationJson);
+						receipts.push(identitiesJson);
+						return JSON.stringify({
+							...checkpoint,
+							sequence:
+								mode === "mismatch" ? checkpoint.sequence + 1 : checkpoint.sequence,
+							events: [],
+							runtimeIdentity: {
+								revisions: {},
+								itemHolds: {},
 							},
-							free: () => {
-								frees += 1;
+							identityReplay: {
+								status: "matched",
+								provided: 0,
+								consumed: 0,
 							},
-						};
+							outcome:
+								mode === "unsupported-operation"
+									? {
+											kind: "error",
+											error: {
+												code: mode,
+												message: "Unsupported fixture operation",
+											},
+										}
+									: {
+											kind: "ok",
+											result: {
+												kind: "void",
+											},
+										},
+						});
+					},
+					closeFn: () => {
+						frees += 1;
 					},
 				};
 				const shadow = yield* createGameWorkerShadowFx({
@@ -123,7 +118,7 @@ describe("Rust Worker shadow lifetime", () => {
 						simpleMode: false,
 						cheats: false,
 					},
-					module,
+					transport,
 					config,
 					initial: {
 						kind: "new",
@@ -138,6 +133,7 @@ describe("Rust Worker shadow lifetime", () => {
 				expect((yield* shadow.observation.beginFx(initial)).kind).toBe("inactive");
 				expect(yield* shadow.bootstrapIdentityFx).toBe("hydration:fixture");
 				shadow.initializeFn(initial);
+				yield* settleReplayFx;
 				expect(sessions.map((session) => JSON.parse(session))).toEqual([
 					{
 						preferences: {
@@ -170,6 +166,7 @@ describe("Rust Worker shadow lifetime", () => {
 					result: undefined,
 					transition: null,
 				});
+				yield* settleReplayFx;
 				expect(reports.at(-1)?.reason).toBe(mode);
 				first.committedFn(initial, {
 					result: undefined,
@@ -208,6 +205,82 @@ describe("Rust Worker shadow lifetime", () => {
 		),
 	);
 
+	it.effect("retires a stalled shadow when ordered replay fills without blocking TS", () =>
+		Effect.gen(function* () {
+			const store = yield* RuntimeStoreFx;
+			const initial = store.readUnsafeFn();
+			let opened = false;
+			let replayed = false;
+			let closed = 0;
+			let rejectBootstrapFn: (cause: Error) => void = () => undefined;
+			const reports: createGameWorkerShadowFx.Report[] = [];
+			const shadow = yield* createGameWorkerShadowFx({
+				preferences: {
+					simpleMode: false,
+					cheats: false,
+				},
+				transport: {
+					initializeFn: () =>
+						new Promise((_, rejectFn) => {
+							opened = true;
+							rejectBootstrapFn = rejectFn;
+						}),
+					applyRecordedFn: async () => {
+						replayed = true;
+						return JSON.stringify(initialReplyFn(initial));
+					},
+					closeFn: () => {
+						closed += 1;
+						rejectBootstrapFn(new Error("Fixture transport closed"));
+					},
+				},
+				config,
+				initial: {
+					kind: "new",
+				},
+				sessionId: "stalled",
+				reportFn: (report) => {
+					reports.push(report);
+				},
+			});
+			shadow.initializeFn(initial);
+			yield* settleReplayFx;
+			expect(opened).toBe(true);
+			for (let index = 0; index < 64; index += 1) {
+				const attempt = yield* shadow.observation.beginFx(initial).pipe(
+					Effect.provideService(GameWorkerShadowIntentFx, {
+						op: "game.acknowledgeEntry",
+						payload: {},
+					}),
+				);
+				if (attempt.kind === "inactive") break;
+				attempt.committedFn(initial, {
+					result: undefined,
+					transition: null,
+				});
+			}
+			expect(reports).toMatchObject([
+				{
+					kind: "stopped",
+					reason: "queue-full",
+					attempts: 0,
+				},
+			]);
+			expect((yield* shadow.observation.beginFx(initial)).kind).toBe("inactive");
+			yield* settleReplayFx;
+			shadow.closeFn();
+			expect(closed).toBe(1);
+			expect(replayed).toBe(false);
+			expect(store.readUnsafeFn()).toBe(initial);
+		}).pipe(
+			Effect.provide(
+				GameRuntimeLayerFx({
+					config: prepareGameConfigFn(config),
+				}),
+			),
+		),
+	);
+
 	// An allocation can fail before or after a kernel exists; optional comparison must never
 	// leak/recreate that lifetime or let reporting/free defects reject primary Worker disposal.
 	it.effect("closes failed bootstrap exactly once even when diagnostics and release throw", () =>
@@ -223,34 +296,22 @@ describe("Rust Worker shadow lifetime", () => {
 				let applies = 0;
 				const checkpoint = initialReplyFn(initial);
 				const reports: createGameWorkerShadowFx.Report[] = [];
-				const module: RustShadowModule = {
-					createSessionFn: () => {
+				const transport: RustShadowTransport = {
+					initializeFn: async () => {
 						creates += 1;
 						if (mode === "create") throw new Error("Fixture kernel creation failed");
-						return {
-							bootstrap_json: () =>
-								JSON.stringify({
-									...checkpoint,
-									sequence: checkpoint.sequence + 1,
-								}),
-							checkpoint_json: () =>
-								JSON.stringify({
-									...checkpoint,
-									sequence: checkpoint.sequence + 1,
-								}),
-							apply_json: () => {
-								applies += 1;
-								throw new Error("Failed bootstrap cannot replay");
-							},
-							apply_recorded_json: () => {
-								applies += 1;
-								throw new Error("Failed bootstrap cannot replay");
-							},
-							free: () => {
-								frees += 1;
-								throw new Error("Fixture release failed");
-							},
-						};
+						return JSON.stringify({
+							...checkpoint,
+							sequence: checkpoint.sequence + 1,
+						});
+					},
+					applyRecordedFn: async () => {
+						applies += 1;
+						throw new Error("Failed bootstrap cannot replay");
+					},
+					closeFn: () => {
+						frees += 1;
+						throw new Error("Fixture release failed");
 					},
 				};
 				const shadow = yield* createGameWorkerShadowFx({
@@ -258,7 +319,7 @@ describe("Rust Worker shadow lifetime", () => {
 						simpleMode: false,
 						cheats: false,
 					},
-					module,
+					transport,
 					config,
 					initial: {
 						kind: "new",
@@ -271,6 +332,7 @@ describe("Rust Worker shadow lifetime", () => {
 				});
 				expect(() => shadow.initializeFn(initial)).not.toThrow();
 				shadow.initializeFn(initial);
+				yield* settleReplayFx;
 				expect((yield* shadow.observation.beginFx(initial)).kind).toBe("inactive");
 				expect(() => shadow.closeFn()).not.toThrow();
 				expect(() => shadow.closeFn()).not.toThrow();
@@ -278,7 +340,7 @@ describe("Rust Worker shadow lifetime", () => {
 				expect((yield* shadow.observation.beginFx(initial)).kind).toBe("inactive");
 				expect(creates).toBe(1);
 				expect(applies).toBe(0);
-				expect(frees).toBe(mode === "checkpoint" ? 1 : 0);
+				expect(frees).toBe(1);
 				expect(reports).toMatchObject([
 					{
 						kind: "stopped",
@@ -309,37 +371,31 @@ describe("Rust Worker shadow lifetime", () => {
 			let applies = 0;
 			let frees = 0;
 			const reports: createGameWorkerShadowFx.Report[] = [];
-			const module: RustShadowModule = {
-				createSessionFn: () => ({
-					checkpoint_json: () => JSON.stringify(checkpoint),
-					bootstrap_json: () => JSON.stringify(checkpoint),
-					apply_json: () => {
-						throw new Error("Replay requires an identity receipt");
-					},
-					apply_recorded_json: () => {
-						applies += 1;
-						return JSON.stringify({
-							...checkpoint,
-							outcome: {
-								kind: "ok",
-								result: {
-									kind: "value",
-									value: true,
-								},
+			const transport: RustShadowTransport = {
+				initializeFn: async () => JSON.stringify(checkpoint),
+				applyRecordedFn: async () => {
+					applies += 1;
+					return JSON.stringify({
+						...checkpoint,
+						outcome: {
+							kind: "ok",
+							result: {
+								kind: "value",
+								value: true,
 							},
-						});
-					},
-					free: () => {
-						frees += 1;
-					},
-				}),
+						},
+					});
+				},
+				closeFn: () => {
+					frees += 1;
+				},
 			};
 			const shadow = yield* createGameWorkerShadowFx({
 				preferences: {
 					simpleMode: false,
 					cheats: false,
 				},
-				module,
+				transport,
 				config,
 				initial: {
 					kind: "new",
@@ -368,6 +424,7 @@ describe("Rust Worker shadow lifetime", () => {
 				result: false,
 				transition: null,
 			});
+			yield* settleReplayFx;
 			expect(reports.at(-1)).toMatchObject({
 				kind: "stopped",
 				reason: "mismatch",
@@ -422,29 +479,23 @@ describe("Rust Worker shadow lifetime", () => {
 					const rawBootstrap = bootstrap.replace('"time":0', `"time":${time}`);
 					const rawReplay = replay.replace('"time":0', `"time":${time}`);
 					expect(rawBootstrap).not.toBe(bootstrap);
-					const module: RustShadowModule = {
-						createSessionFn: () => ({
-							checkpoint_json: () => bootstrap,
-							bootstrap_json: () =>
-								stage === "bootstrap" ? rawBootstrap : bootstrap,
-							apply_json: () => {
-								throw new Error("Replay requires an identity receipt");
-							},
-							apply_recorded_json: () => {
-								applies += 1;
-								return applies === 1 ? replay : rawReplay;
-							},
-							free: () => {
-								frees += 1;
-							},
-						}),
+					const transport: RustShadowTransport = {
+						initializeFn: async () =>
+							stage === "bootstrap" ? rawBootstrap : bootstrap,
+						applyRecordedFn: async () => {
+							applies += 1;
+							return applies === 1 ? replay : rawReplay;
+						},
+						closeFn: () => {
+							frees += 1;
+						},
 					};
 					const shadow = yield* createGameWorkerShadowFx({
 						preferences: {
 							simpleMode: false,
 							cheats: false,
 						},
-						module,
+						transport,
 						config: {
 							...config,
 							start: {
@@ -461,6 +512,7 @@ describe("Rust Worker shadow lifetime", () => {
 						},
 					});
 					shadow.initializeFn(initial);
+					yield* settleReplayFx;
 					const receipt = {
 						result: false,
 						transition: null,
@@ -484,6 +536,7 @@ describe("Rust Worker shadow lifetime", () => {
 						if (attempt.kind !== "active")
 							throw new Error("Exact bootstrap must start replay");
 						attempt.committedFn(initial, receipt);
+						yield* settleReplayFx;
 						expect(reports.at(-1)).toMatchObject({
 							kind: "progress",
 							attempts: 1,
@@ -491,6 +544,7 @@ describe("Rust Worker shadow lifetime", () => {
 						attempt.committedFn(initial, receipt);
 						attempt.committedFn(initial, receipt);
 					}
+					yield* settleReplayFx;
 					expect(reports.at(-1)).toMatchObject({
 						kind: "stopped",
 						reason: stage === "bootstrap" ? "bootstrap-failed" : "mismatch",

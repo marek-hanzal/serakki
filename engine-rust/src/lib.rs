@@ -131,9 +131,6 @@ pub mod space;
 pub mod space_reset;
 #[path = "production_job/service/start_action.rs"]
 pub mod start_action;
-#[cfg(target_arch = "wasm32")]
-#[path = "game_worker/worker/wasm_engine.rs"]
-mod wasm_engine;
 
 #[path = "atmosphere/fn/check_runtime_states.rs"]
 pub mod atmosphere_validation;

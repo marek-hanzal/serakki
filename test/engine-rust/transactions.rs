@@ -4,7 +4,7 @@ use serakki_engine_experiment::counter_state_issue::CounterStateIssueReason;
 use serakki_engine_experiment::engine_error::{DomainError, EngineError, ErrorKind};
 use serakki_engine_experiment::game_config::GameConfig;
 use serakki_engine_experiment::game_persistence::Checkpoint;
-use serakki_engine_experiment::game_random::SeededRandom;
+use serakki_engine_experiment::game_random::{SeededRandom, seed_ticket};
 use serakki_engine_experiment::game_runtime::Runtime;
 use serakki_engine_experiment::game_tick::replay;
 use serakki_engine_experiment::game_worker::{Engine, Outcome};
@@ -445,4 +445,13 @@ fn seeded_gameplay_matches_effect_utf8_and_refill_vectors() {
         }
         assert_eq!(observed, expected, "Effect seed {seed}");
     }
+}
+
+#[test]
+fn nested_move_seed_uses_ecmascript_rounding_on_a_decimal_tie() {
+    let ticket = 65_537.0 / 131_072.0;
+    let label = seed_ticket(ticket);
+    assert_eq!(label, "0.5000076293945312");
+    let mut step_random = SeededRandom::new(&format!("serakki:move-step:v1:{label}"));
+    assert_eq!((step_random.next_f64() * 8.0).floor(), 1.0);
 }

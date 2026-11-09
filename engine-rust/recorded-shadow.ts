@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { Effect, Result } from "effect";
 import { isMatching, match, P } from "ts-pattern";
 import { z } from "zod";
-import { WasmEngine } from "../.out/engine-rust/wasm-node/serakki_engine_experiment.js";
+import { RustEngine } from "./native-engine";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -335,7 +335,7 @@ const runTraceFx = Effect.fn("runRecordedCoreTraceFx")(function* (trace: Trace) 
 	if (Result.isFailure(restored)) {
 		assert.ok(trace.bootstrapError, `${trace.name}: unexpected TS initialization refusal`);
 		const native = yield* Effect.try(() =>
-			WasmEngine.from_session_json(sessionJson, JSON.stringify(identities)),
+			RustEngine.fromSessionFn(sessionJson, JSON.stringify(identities)),
 		).pipe(Effect.result);
 		if (Result.isSuccess(native)) {
 			native.success.free();
@@ -360,7 +360,7 @@ const runTraceFx = Effect.fn("runRecordedCoreTraceFx")(function* (trace: Trace) 
 		Effect.gen(function* () {
 			const store = yield* CommittedTransitionsFx;
 			const initial = yield* store.read;
-			const rust = WasmEngine.from_session_json(sessionJson, JSON.stringify(identities));
+			const rust = RustEngine.fromSessionFn(sessionJson, JSON.stringify(identities));
 			yield* Effect.addFinalizer(() => Effect.sync(() => rust.free()));
 			const bootstrap = readRecordedFn(rust.bootstrap_json());
 			assert.deepEqual(
@@ -1583,7 +1583,7 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 			],
 		});
 	}
-	// Raw saved endpoints cross independent WASM admission without TS normalization first.
+	// Raw saved endpoints cross independent Rust admission without TS normalization first.
 	// Invalid cases supply the same empty identity tape as TS shape rejection, so identity
 	// exhaustion cannot masquerade as validation of null or intrinsically invalid bounds.
 	const counterBoundAdmission = [];
@@ -1696,7 +1696,7 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 		});
 		if (accepted) {
 			assert.ok(admitted.success);
-			const rust = WasmEngine.from_session_json(
+			const rust = RustEngine.fromSessionFn(
 				source,
 				JSON.stringify(state.items.map((_, index) => `${name}:${index}`)),
 			);
@@ -1711,7 +1711,7 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 			}
 		} else {
 			assert.throws(
-				() => WasmEngine.from_session_json(source, "[]"),
+				() => RustEngine.fromSessionFn(source, "[]"),
 				(cause: unknown) => {
 					const error = RustErrorSchema.parse(cause);
 					assert.equal(error.code, "invalid-runtime");
@@ -1767,7 +1767,7 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 			},
 		});
 		if (accepted) {
-			const rust = WasmEngine.from_session_json(
+			const rust = RustEngine.fromSessionFn(
 				source,
 				JSON.stringify(state.items.map((_, index) => `${name}:${index}`)),
 			);
@@ -1783,7 +1783,7 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 			}
 		} else {
 			assert.throws(
-				() => WasmEngine.from_session_json(source, "[]"),
+				() => RustEngine.fromSessionFn(source, "[]"),
 				(cause: unknown) => {
 					const error = RustErrorSchema.parse(cause);
 					assert.equal(error.code, "invalid-runtime");
@@ -1897,7 +1897,7 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 		if (accepted) {
 			assert.ok(admitted.success);
 			const identities = state.items.map((_, index) => `${name}:${index}`);
-			const rust = WasmEngine.from_session_json(source, JSON.stringify(identities));
+			const rust = RustEngine.fromSessionFn(source, JSON.stringify(identities));
 			try {
 				const receipt = readRecordedFn(rust.bootstrap_json());
 				assert.deepEqual(receipt.state, wireFn(admitted.data));
@@ -1919,7 +1919,7 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 			}
 		} else {
 			assert.throws(
-				() => WasmEngine.from_session_json(source, "[]"),
+				() => RustEngine.fromSessionFn(source, "[]"),
 				(cause: unknown) => {
 					const error = RustErrorSchema.parse(cause);
 					assert.equal(error.code, "invalid-runtime");

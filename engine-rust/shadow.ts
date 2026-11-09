@@ -3,7 +3,7 @@ import { Effect, Result } from "effect";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
-import { WasmEngine } from "../.out/engine-rust/wasm-node/serakki_engine_experiment.js";
+import { RustEngine } from "./native-engine";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
@@ -224,7 +224,7 @@ export const runShadowFx = Effect.fn("runShadowFx")(function* (input: unknown) {
 				1,
 				"Replay must preserve one real Item's opaque state",
 			);
-			const rust = new WasmEngine(
+			const rust = RustEngine.fromBootstrapFn(
 				JSON.stringify({
 					checkpoint,
 					config: replayConfig,

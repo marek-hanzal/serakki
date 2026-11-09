@@ -672,3 +672,22 @@ A separate replay matched all 500,943 ordered events across 702 projector calls 
 Independent source review, 24 focused and 176 affected tests, TypeScript checks, Dependency Cruiser and scoped formatting passed. Lint reported the existing projector complexity warning at 51. The added guard stays with the final Item lookup because both paths resolve the same exact endpoint; separating it would split one decision.
 
 Candidate patch SHA-256 was `3960921cf5b3e9987d08d8b96e49129295483a8f5f935c4c7c399ffd0b4540e4`. Raw samples, artifact and source receipts and parity evidence are under `.out/e3-current/`.
+
+## Native Rust in Electron utility processes
+
+The probe compared the same Engine source at `51750971a` through scalar WASM and a Node-API addon on Apple M3 Max with Electron 45.2.3 and its Node 24.22.2. Each workload used four fresh utility processes, two per variant, with 350 warmup and 700 measured steps in balanced per-step orders. The renderer used direct MessagePorts and applied the same synthetic actor delta for each response. The round trip includes the JSON adapter, diagnostic digest and projection. Main relayed zero simulation messages. Ambient sampling recorded concurrent work on the shared host.
+
+| Scenario | Core CPU mean (ms) | Core CPU P95 (ms) | Renderer round-trip mean (ms) | Renderer round-trip P95 (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| small-world | 2.661 → 2.149 | 3.855 → 2.975 | 4.827 → 4.257 | 6.100 → 5.200 |
+| dense-64 | 13.176 → 10.426 | 24.422 → 17.992 | 25.319 → 21.918 | 37.100 → 30.300 |
+| dense-192 | 68.232 → 50.234 | 125.169 → 86.484 | 106.092 → 84.826 | 166.000 → 123.000 |
+| dense-192 with shared seed formatter | 68.976 → 50.872 | 119.933 → 85.902 | 107.306 → 85.758 | 160.800 → 121.800 |
+
+The original matrix matched exact Applied bytes, sequence and applied actor deltas at all 3,150 steps. The corrected dense-192 pair matched all 1,050 steps, including the earlier scalar digests. Both release variants passed 577 TypeScript differential operations with the formatter change. The fixed release passed 56 native tests. The exact ticket `65537 / 131072` previously changed a Wander choice from index 1 to 5 through decimal tie rounding. The shared ECMAScript formatter passed the regression and matched JS String across all 131,072 tickets on that grid.
+
+In the corrected dense-192 run, the native mean core CPU improvement was 26.36% with WASM first and 26.13% with native first. The same 226 logical renderer round trips crossed below 100 ms in both native copies. No logical round trip crossed the other way in both copies. The synthetic Board deltas had a JSON-equivalent P95 of 3,472 bytes. The separate 8,268,953-byte checkpoint transfer took 37.9 and 38.3 ms with WASM and 33.6 and 32.8 ms with native, measured from request through renderer parse. These are two samples per variant.
+
+A separate dense-64 run compared the corrected portable native release with `-Ctarget-cpu=native` applied across the Rust dependency graph. Mean core CPU was 10.034 → 10.085 ms and the renderer round trip was 21.302 → 21.338 ms. All 1,050 steps matched. The portable release is the reference for the desktop experiment.
+
+The prototype and receipts are under `.out/engine-rust/native-probe/`. The original comparison is in `ab-2026-11-09T13-08-58Z/`, the corrected comparison in `fixed/`, and the host-specific compiler trial in `tuned/`. The formatter and report are in the isolated `codex/native-engine-probe` worktree.

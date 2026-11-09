@@ -25,6 +25,9 @@
 !.out/desktop/
 !.out/desktop/build/
 !.out/desktop/build/**
+!.out/desktop/rust/
+!.out/desktop/rust/win32_x64/
+!.out/desktop/rust/win32_x64/**
 !.out/desktop/legal/
 !.out/desktop/legal/**
 !.out/desktop/game/

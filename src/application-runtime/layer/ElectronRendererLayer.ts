@@ -1,3 +1,5 @@
+import { attachElectronRustShadowFn } from "~/game-worker-shadow/fn/attachElectronRustShadowFn";
+import { GameWorkerShadowPort } from "~/game-worker-shadow/context/GameWorkerShadowPort";
 import { PlatformOverlay } from "~/platform-overlay/service/PlatformOverlay";
 import { createElectronPlatformOverlayFx } from "~/platform-overlay/fx/createElectronPlatformOverlayFx";
 import { Effect, Layer } from "effect";
@@ -48,6 +50,7 @@ const DesktopDiagnosticsLayer = Layer.unwrap(
 
 // Every native getter runs after host acquisition, never while modules or command Atoms load.
 const NativeHostLayer = Layer.mergeAll(
+	Layer.succeed(GameWorkerShadowPort, attachElectronRustShadowFn),
 	Layer.effect(
 		DeveloperMode,
 		Effect.promise(() => window.serakki.development.readFn()),

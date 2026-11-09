@@ -27,7 +27,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { RuntimeStoreObservationFx } from "~/game-runtime/context/RuntimeStoreObservationFx";
 import { createGameWorkerShadowFx } from "~/game-worker-shadow/fx/createGameWorkerShadowFx";
-import type { RustShadowModule } from "~/game-worker-shadow/type/RustShadowModule";
+import type { RustShadowTransport } from "~/game-worker-shadow/type/RustShadowTransport";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { GameWorkerShadowIntentFx } from "~/game-worker-shadow/context/GameWorkerShadowIntentFx";
 
@@ -180,11 +180,11 @@ const readLifecycleAdmissionFn = (
 /** Owns one process session, ordered request admission and durable host-write settlement. */
 export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(function* ({
 	postMessageFn,
-	loadRustShadowModuleFn,
+	readRustShadowTransportFn,
 	reportRustShadowFn = (report) => console.info("[serakki:rust-shadow]", report),
 }: {
 	readonly postMessageFn: (message: GameWorkerProtocolSchema.Type) => void;
-	readonly loadRustShadowModuleFn?: () => Promise<RustShadowModule | null>;
+	readonly readRustShadowTransportFn?: () => RustShadowTransport | undefined;
 	readonly reportRustShadowFn?: (report: createGameWorkerShadowFx.Report) => void;
 }) {
 	const ownerScope = yield* Scope.make();
@@ -580,20 +580,10 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 			};
 			config = prepareGameConfigFn(payload.config);
 			mode = payload.simulation.mode;
-			const rustShadowModule =
-				loadRustShadowModuleFn === undefined
-					? null
-					: yield* Effect.tryPromise(loadRustShadowModuleFn).pipe(
-							Effect.catch((cause) =>
-								Effect.sync(() => {
-									console.warn("[serakki:rust-shadow] unavailable", cause);
-									return null;
-								}),
-							),
-						);
-			if (rustShadowModule !== null && sessionId !== null) {
+			const rustShadowTransport = readRustShadowTransportFn?.();
+			if (rustShadowTransport !== undefined && sessionId !== null) {
 				shadow = yield* createGameWorkerShadowFx({
-					module: rustShadowModule,
+					transport: rustShadowTransport,
 					config: payload.config,
 					initial: payload.initial,
 					preferences: payload.preferences,

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { Effect, Result } from "effect";
 import { match, P } from "ts-pattern";
 import { z } from "zod";
-import { WasmEngine } from "../.out/engine-rust/wasm-node/serakki_engine_experiment.js";
+import { RustEngine } from "./native-engine";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -161,7 +161,7 @@ export const runProductionShadowFx = Effect.fn("runProductionShadowFx")(function
 		Effect.gen(function* () {
 			const store = yield* CommittedTransitionsFx;
 			const initial = yield* store.read;
-			const rust = new WasmEngine(
+			const rust = RustEngine.fromBootstrapFn(
 				JSON.stringify({
 					config: fixture.config,
 					checkpoint: {
@@ -384,7 +384,7 @@ export const runProductionShadowFx = Effect.fn("runProductionShadowFx")(function
 			});
 			assert.throws(
 				() => {
-					const unexpected = new WasmEngine(`${deepBootstrapJson} false`);
+					const unexpected = RustEngine.fromBootstrapFn(`${deepBootstrapJson} false`);
 					unexpected.free();
 				},
 				(cause: unknown) => {

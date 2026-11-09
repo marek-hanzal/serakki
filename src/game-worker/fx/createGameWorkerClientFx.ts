@@ -1,3 +1,4 @@
+import { GameWorkerShadowPort } from "~/game-worker-shadow/context/GameWorkerShadowPort";
 import { Effect } from "effect";
 import { isMatching, match } from "ts-pattern";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
@@ -73,6 +74,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	saveFn,
 	diagnosticsFn,
 }: createGameWorkerClientFx.Props) {
+	const attachShadowFn = yield* GameWorkerShadowPort;
 	const transport = yield* Effect.sync(
 		() =>
 			new Worker(new URL("../worker/gameEngine.worker.ts", import.meta.url), {
@@ -80,6 +82,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 				name: "Serakki Engine " + sessionId,
 			}),
 	);
+	attachShadowFn?.(transport);
 	const header = {
 		protocol: 1 as const,
 		sessionId,

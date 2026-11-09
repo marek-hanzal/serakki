@@ -1,7 +1,7 @@
 # Experimental Rust engine
 
 This experimental partial backend runs beside the TypeScript reference. Standalone
-tools and the opt-in [Worker shadow](../src/game-worker-shadow/README.md) exercise the
+tools and the desktop [Worker shadow](../src/game-worker-shadow/README.md) exercise the
 same core. TS retains canonical Worker authority; Rust has no save writer, resource
 catalog or presentation authority.
 
@@ -54,7 +54,7 @@ generic backend framework. New independent policies belong to peer semantic doma
 | game_event | [GameEvent](src/game_event/schema/game_event.rs) | Calculation facts and final ordered publication |
 | runtime_identity | [RuntimeIdentity](src/runtime_identity/service/runtime_identity.rs), [identity order](src/runtime_identity/service/identity_order.rs) | Independent identity allocation outside rollback and locale-independent ordinal UTF-16 ordering |
 | game_random, game_time, game_cheat | [seeded RNG](src/game_random/service/seeded_random.rs), [clock](src/game_time/schema/game_time.rs), [cheats](src/game_cheat/schema/cheat_state.rs) | Gameplay entropy, four-decimal game minutes, saved cheat history/speed and explicit cheat permission |
-| game_worker | [Engine](src/game_worker/service/engine.rs), [WasmEngine](src/game_worker/worker/wasm_engine.rs) | Finite core dispatch, coverage admission and JSON/WASM lifetime |
+| game_worker | [Engine](src/game_worker/service/engine.rs), [native addon](native-addon/src/lib.rs) | Finite core dispatch, coverage admission and Node-API lifetime |
 
 ## Transactions and paid starts
 
@@ -227,10 +227,10 @@ revision and any live Item hold.
 ## Continuous comparison
 
 [shadow-runner.ts](shadow-runner.ts) hashes current source, dependencies, fixtures and
-generated WASM before importing TS owners and rejects evidence if those inputs change.
+the exact native addon before importing TS owners and rejects evidence if those inputs change.
 [shadow.ts](shadow.ts) exercises saved controls and transient preference updates.
 [production-shadow.ts](production-shadow.ts) hydrates the shared synthetic world, then
-independently advances TS and Rust/WASM through start/refusal/retry operations. It compares
+independently advances TS and native Rust through start/refusal/retry operations. It compares
 complete State, commit sequences, result/error tags and the entire ordered event stream,
 including exact removed Runtime snapshots. Identity entropy is aligned explicitly;
 no Job IDs, revisions or terminal snapshots are erased to manufacture equality. Rust's
@@ -254,13 +254,13 @@ payments under captured gates and populations, and late rollback. Native Move pr
 A two-dimensional material world distinguishes current TS Chebyshev preference from the
 previous Rust Manhattan implementation; destructive Inventory cleanup must follow the
 same selected stock.
-A valid material demand above WASM32 address space opens normally and refuses Production
+A valid material demand above four billion units opens normally and refuses Production
 atomically; allocation is bounded by real candidates rather than the requested quantity.
 [conditions-shadow.ts](conditions-shadow.ts) compares spatial counts/patterns, captured
 facts with live nested material consumption, newborn context admission,
 and daily/transition/global Atmosphere-phase lifetime.
 [recorded-shadow.ts](recorded-shadow.ts) calls the actual TS domain operations directly
-against the recorded WASM ABI. Each kernel acquires the original new/save request once,
+against the recorded native ABI. Each kernel acquires the original new/save request once,
 then advances independently. The trace compares exact hydration and per-call identity
 tapes, live revision/hold maps, raw return values (including void/null), State and every
 ordered fact. It includes hold/release/drop, busy work and destructive interaction receipts,
@@ -273,8 +273,8 @@ Rust is never refreshed from TS between operations. Unsupported work permanently
 continuous coverage in that Engine instance. An explicit new checkpoint opens another
 interval and proves nothing about the missing interval. Seeded gameplay uses the installed
 Effect ISAAC algorithm, including UTF-8 little-endian seed words, reverse result consumption
-and exact 53-bit draws. Nested numeric seed tickets use the actual WASM host's String
-conversion. ISAAC state remains heap-owned. Cloned streams share immutable state until
+and exact 53-bit draws. Nested numeric seed tickets use ECMAScript number formatting
+shared by the Rust tests and native addon. ISAAC state remains heap-owned. Cloned streams share immutable state until
 their first draw detaches it, so transactions without draws copy neither arrays nor heap
 allocations for randomness. The algorithm and draw order remain unchanged.
 
@@ -355,26 +355,26 @@ under [test/engine-rust](../test/engine-rust):
   paid movement, Swap and nested interaction rollback.
 
 The shared [production-start.json](../test/engine-rust/production-start.json) is synthetic
-current-format content used by native tests and actual WASM comparison. No fixture depends
+current-format content used by native tests and native addon comparison. No fixture depends
 on official projects. [job-completion.json](../test/engine-rust/job-completion.json) owns the
 masked blocked-output world; [completion-tick.json](../test/engine-rust/completion-tick.json)
 owns the independent clock/continuation traces. [autonomy-tick.json](../test/engine-rust/autonomy-tick.json)
-owns the mixed-phase WASM world; intervals.json owns the native Interval lifecycle
+owns the mixed-phase shadow world; intervals.json owns the native Interval lifecycle
 proofs. The Space, Move/Drop, lifecycle/interaction and Order fixtures are also synthetic
-current-format worlds shared with actual WASM comparison. Worker views/explanations,
+current-format worlds shared with native addon comparison. Worker views/explanations,
 host saves, cancellation and session close remain TS-owned. Internal identity ordering follows
 the shared [gameplay contract](../wiki/_internal/engine/game.md): lexicographic UTF-16 code
 units, without locale, normalization, case folding or numeric collation. A shorter equal prefix
 sorts first; equal identities retain their original stable order. Rust compares `encode_utf16`
-iterators on both native and WASM targets. Job, Interval, query and material ID tie-breaks use
+iterators. Job, Interval, query and material ID tie-breaks use
 that same comparator. Native ordering has no locale or ASCII admission restriction.
-Native and standalone parity proofs establish no performance or browser/Electron Worker
-execution conclusion. The opt-in bridge additionally requires an emitted-Worker artifact smoke.
+Standalone parity proofs cover core semantics. Platform tests exercise the packaged
+Electron utility process and isolation from the canonical TS Worker.
 
 The JSON reader has no separate 127-container cap. Its serde reader retains complete syntax
 and trailing-data checks; the shared deep trace admits an 80-group Condition and executes
 actual Production and Tick. Focused diagnostics additionally exercised TS-admitted depths
-through 512 groups on release WASM and the native default stack, including engine drop.
+through 512 groups on the native default stack, including engine drop.
 This is finite resource evidence, not a promise of unlimited host stack or memory. A lone
 UTF-16 surrogate still passes TS strings but cannot be represented by Rust String; the
 adapter returns `invalid-message` for JSON that TS admits. This affects TS-admitted Config,
@@ -383,7 +383,7 @@ transport parity gap alongside the separate TS-owned full Config validation boun
 
 ## Paired performance experiment
 
-`argc rust-benchmark` builds release WASM and a frozen minified Node runner with its source
+`argc rust-benchmark` builds the release native addon and a frozen minified Node runner with its source
 map for JS profile attribution, then exercises
 the existing eight authored synthetic benchmark scenarios. Optional case names write a focused
 diagnostic under `.out/engine-rust/benchmark/`. The command automatically replaces
@@ -391,9 +391,9 @@ diagnostic under `.out/engine-rust/benchmark/`. The command automatically replac
 `argc rust-benchmark --prepare-only <cases...>` freezes the same current inputs and
 artifacts without preflight or timings, writing `prepared.json` instead of a completed report.
 The explicitly requested first-results report records the completed subset separately from
-incomplete cases, retaining the measured snapshot's hashes. Raw inputs, source/bundle/WASM
+incomplete cases, retaining the measured snapshot's hashes. Raw inputs, source/bundle/native addon
 hashes, per-step samples, logs and results stay under `.out/engine-rust/benchmark/`.
-Each run retains its own frozen bundle and Node WASM package. Vite records the exact
+Each run retains its own frozen bundle and Node-API binary. Vite records the exact
 TS/JS/JSON bytes it compiles, including dependencies; pre/post checks bind those modules,
 the parent generator/configuration, native source and artifacts to the reported input hash.
 
@@ -404,7 +404,7 @@ and ordered events before timing. Two fresh-process repeats reverse TS/Rust orde
 use 350 warmup plus 700 measured steps; final hashes and per-rotation work/cadence must match.
 
 The TS core timer wraps `advanceRuntimeElapsedFx` with its production MessageChannel
-scheduler. WASM `apply_measured_json` times the unchanged `Engine.apply` before serializing
+scheduler. The native `apply_measured_json` times the unchanged `Engine.apply` before serializing
 the complete Applied snapshot. The full adapter time includes snapshot projection, JSON
 serialization and parsing on both sides. Schema checks and diagnostics occur outside the
 timer but still allocate and influence later samples; these are core parts of a snapshot

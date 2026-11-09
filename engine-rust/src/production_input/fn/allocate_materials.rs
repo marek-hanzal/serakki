@@ -14,7 +14,7 @@ pub fn allocate_materials(slots: &[MaterialSlot]) -> Vec<Vec<String>> {
     order.sort_by_key(|index| slots[*index].candidates.len());
     for start in order {
         // Work is bounded by the concrete candidate cohort, even when the authored request
-        // exceeds WASM32 address space. Exhausted search returns an ordinary partial plan.
+        // exceeds the host index range. Exhausted search returns an ordinary partial plan.
         while u64::try_from(selected[start].len()).expect("Allocated identity counts fit u64")
             < slots[start].quantity
         {

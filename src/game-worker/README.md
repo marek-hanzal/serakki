@@ -7,8 +7,8 @@ tutorial and public Board demos on both browser and Electron hosts.
 
 The [protocol schema](schema/GameWorkerProtocolSchema.ts) is the exact wire contract.
 Its plain objects, arrays, scalar IDs and finite errors carry no Effect, closure,
-class instance, hydrated Item or Runtime. A replacement backend, including Rust/WASM,
-implements these messages and semantics without changing UI gameplay bindings.
+class instance, hydrated Item or Runtime. The native Rust shadow replays TS observations
+through a private port and leaves this client protocol and its UI bindings intact.
 The current TypeScript server may use Effect internally. The host-facing
 [client](type/GameWorkerClient.ts) exposes Promises and subscriptions; UI may wrap it
 with [requestGameWorkerFx](fx/requestGameWorkerFx.ts) and existing Atoms.
@@ -18,7 +18,7 @@ with [requestGameWorkerFx](fx/requestGameWorkerFx.ts) and existing Atoms.
 | Concern | Public owner |
 | --- | --- |
 | Closed operations, results, frame and host-I/O vocabulary | [GameWorkerProtocolSchema](schema/GameWorkerProtocolSchema.ts) |
-| Native Worker entry and scoped execution root | [gameEngine.worker](worker/gameEngine.worker.ts) |
+| Canonical browser Worker entry and scoped execution root | [gameEngine.worker](worker/gameEngine.worker.ts) |
 | Cooperative fiber scheduling and scoped MessageChannel | [createGameWorkerSchedulerFx](fx/createGameWorkerSchedulerFx.ts) |
 | Admission, cancellation, lifecycle and host save receipts | [createGameWorkerServerFx](fx/createGameWorkerServerFx.ts) |
 | Finite domain dispatch and pinned queries | [runGameWorkerOperationFx](fx/runGameWorkerOperationFx.ts) |

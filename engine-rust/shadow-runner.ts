@@ -31,10 +31,7 @@ const fingerprintFn = async () => {
 	)
 		.split("\0")
 		.filter(Boolean);
-	files.push(
-		".out/engine-rust/wasm-node/serakki_engine_experiment.js",
-		".out/engine-rust/wasm-node/serakki_engine_experiment_bg.wasm",
-	);
+	files.push(".out/engine-rust/native/serakki-engine.node");
 	const hash = createHash("sha256");
 	for (const path of [
 		...new Set(files),
@@ -195,7 +192,7 @@ const report = JSON.stringify(
 await writeFile(resolve(output, "result.json"), report);
 await writeFile(resolve(output, `result-${locale}.json`), report);
 console.log(
-	`TS ↔ Rust/WASM: ${rows.length} controls, ${production.operations.length} paid starts, ${completion.traces.reduce((sum, trace) => sum + trace.operations, 0)} completion/Tick, ${autonomy.traces.reduce((sum, trace) => sum + trace.operations, 0)} autonomous and ${[
+	`TS ↔ native Rust: ${rows.length} controls, ${production.operations.length} paid starts, ${completion.traces.reduce((sum, trace) => sum + trace.operations, 0)} completion/Tick, ${autonomy.traces.reduce((sum, trace) => sum + trace.operations, 0)} autonomous and ${[
 		...spaces.traces,
 		...movement.traces,
 		...remaining.traces,

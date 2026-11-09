@@ -37,7 +37,7 @@ export const makeRuntimeStoreFx = Effect.fn("makeRuntimeStoreFx")(function* (
 								ref.value = nextTransition;
 								PubSub.publishUnsafe(ref.pubsub, nextTransition);
 							}
-							// No asynchronous boundary may separate assignment and comparison.
+							// Capture the accepted attempt under the same lock as assignment.
 							try {
 								if (attempt.kind === "active")
 									attempt.committedFn(nextTransition, result);

@@ -216,12 +216,12 @@ Document discard unmounts React before joining route/command producers, retiring
 
 ## Runtime
 
-The opt-in [`Rust engine experiment`](../../../engine-rust/README.md) is a separate
-crate with flat semantic domains and native Rust grammar. It imports TS-admitted
-checkpoints only for bounded headless comparison; it is not an active Game backend.
-Its independent shadow state has no save or presentation authority. The existing
-Worker protocol remains the intended future client boundary, while unported
-operations explicitly end continuous parity coverage.
+The [Rust engine](../../../engine-rust/README.md) is a separate crate with flat
+semantic domains. Its Node-API addon links the same core as the standalone
+comparison. The [desktop shadow](../../../src/game-worker-shadow/README.md) replays
+the canonical TS Worker asynchronously in its own utility process. That process owns
+only the shadow state. The existing Worker retains save, publication and client
+authority when the addon is unavailable, behind or terminated.
 
 Serakki has three game forms:
 

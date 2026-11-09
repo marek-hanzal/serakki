@@ -14,7 +14,7 @@ export const afterPack = (context) => {
 		"bash",
 		[
 			"-c",
-			'source "$1"; verify_packaged_steam "$2" "$3" "$4"',
+			'source "$1"; verify_packaged_native "$2" "$3" "$4"',
 			"serakki-after-pack",
 			join(packager.projectDir, "Argcfile.sh"),
 			resources,

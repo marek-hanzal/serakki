@@ -27,7 +27,7 @@ const targetMove = {
 	},
 } as const satisfies OutcomeSchema.Type;
 
-/** Captured candidates/facts, live payment and identity retirement must compose in WASM. */
+/** Captured candidates/facts, live payment and identity retirement must compose in Rust. */
 export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* (
 	orderInput: unknown,
 	lifecycleInput: unknown,

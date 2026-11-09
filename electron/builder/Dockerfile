@@ -35,7 +35,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
 const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
 const packages = new Set([
-    'electron-builder', 'tsx', 'vite',
+    'electron-builder', 'tsx', 'typescript', 'vite',
     '@effect/platform-node', '@tanstack/router-generator',
     'effect', 'ts-pattern', 'zod',
     'unified', 'remark-parse', 'remark-gfm',
@@ -86,6 +86,7 @@ COPY electron/resources/ electron/resources/
 COPY src/ src/
 COPY shared/ shared/
 COPY .out/desktop/build/ .out/desktop/build/
+COPY .out/desktop/rust/win32_x64/ .out/desktop/rust/win32_x64/
 COPY .out/desktop/legal/ .out/desktop/legal/
 COPY .out/desktop/game/ .out/desktop/game/
 COPY .out/desktop/steam/ .out/desktop/steam/

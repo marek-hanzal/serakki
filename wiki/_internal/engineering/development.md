@@ -63,10 +63,11 @@ host. Run that subset on other supported operating systems when available and
 record unavailable platforms; a local Mac result does not establish Windows or
 Linux behavior. [`TESTING.md`](testing.md) owns test scope and evidence.
 
-## Experimental Rust engine
+## Native Rust engine shadow
 
-The standalone [`engine-rust`](../../../engine-rust/README.md) backend is opt-in. Its
-own `mise.toml` pins Rust independently of the application toolchain. Run:
+[The Rust engine](../../../engine-rust/README.md) has a pinned toolchain and a single
+Cargo lockfile. The Node-API addon links the same core as the standalone Rust tests.
+Use these commands to prepare and verify it.
 
 ```bash
 argc rust-setup
@@ -74,45 +75,31 @@ argc rust-check
 argc rust-shadow
 ```
 
-Setup installs the WASM target, rustfmt/Clippy and a `wasm-bindgen` CLI matching the
-crate's exact dependency. Cargo's lockfile is tracked. Tool binaries, native/WASM
-builds, browser and Node bindings and comparison results stay under
-`.out/engine-rust/`. Initial CLI installation compiles Rust dependencies.
+`argc rust-build` builds a host addon under `.out/engine-rust/native/`. `argc rust-shadow`
+typechecks the replay entrypoints and compares independent native Rust and TS results
+in Node. Browser builds and the ordinary application check need no Rust toolchain.
 
-`argc rust-format` formats this experiment. `argc rust-build` builds scalar WASM
-once and generates bindings for Node and the browser. `argc rust-shadow` builds
-the module, typechecks the replay entrypoints, and compares TS and Rust State and
-ordered events for controls, paid Production starts, Job completion, Intervals,
-Atmosphere and Outcomes over shared synthetic content. The replay runs in Node
-independently of the active Game. The ordinary application check does not require Rust yet.
+Both desktop editions stage the target addon under `.out/desktop/rust/` and package it
+under `Resources/engine/` on macOS or `resources/engine/` on Windows, next to its notices.
+macOS arm64 builds locally. For Windows x64 packaging on macOS, install LLVM and LLD
+(`brew install llvm lld`) and run `argc rust-setup --windows`. On Linux packaging hosts
+put `clang-cl` and `lld-link` on PATH and use the same setup flag. The build uses pinned
+cargo-xwin to prepare the Windows SDK and link the x64 MSVC addon with the static CRT.
+The existing Docker/Wine step consumes the staged Windows artifact. Packaging checks
+the staged and copied bytes before signing.
 
-`argc rust-benchmark` compares the current TS reference and release WASM on the fixed
-synthetic engine matrix. It builds a dedicated Node runner, verifies every preflight
-State/event step, then times both kernels sequentially in fresh processes with reversed
-backend order. The complete matrix atomically replaces `benchmark/engine.md`; optional
-case names (for example `argc rust-benchmark eight-hubs`) keep a focused report only under
-`.out/engine-rust/benchmark/`. It measures continuation from one shared post-setup
-checkpoint, separately recording core apply and full snapshot JSON costs. See the
+Packaged desktop sessions start the Rust shadow in a separate Electron utility
+process. The TS Worker remains authoritative and continues if Rust fails.
+Use `argc dev --rust-shadow --project game/serakki` to enable this path for a development
+launch. Relaunch after rebuilding the addon to load a new copy. The
+[Worker shadow contract](../../../src/game-worker-shadow/README.md) owns the replay lifetime.
+
+`argc rust-benchmark` compares TS and the native addon on the fixed synthetic matrix.
+The complete matrix atomically replaces `benchmark/engine.md`. Selected case names
+keep a focused report under `.out/engine-rust/benchmark/`. `argc rust-profile <run-directory>
+<scenario>` samples the frozen native benchmark input and binary in V8. The
 [experiment contract](../../../engine-rust/README.md#paired-performance-experiment)
-for initialization, validation and timing limits. Stop other CPU work before measuring.
-
-`argc rust-profile <run-directory> <scenario>` samples the release WASM from an existing
-frozen paired run without rebuilding it. Raw V8 CPU profiles, result JSON and pre/post
-artifact hashes stay under `.out/engine-rust/profile/`. Separate engine, serialization,
-JS validation and setup stacks; use a fresh unprofiled paired run for latency comparisons.
-
-To load the Rust shadow beside the authoritative TS engine in the application's actual Worker:
-
-```bash
-argc dev --rust-shadow --project game/serakki
-argc dev-web --rust-shadow
-```
-
-These flags run `argc rust-build` and enable `SERAKKI_RUST_SHADOW=1` for that launch.
-Other application builds can use the same environment variable after preparing artifacts
-with `argc rust-build`. The opted-in Vite pipeline emits the browser binding and
-scalar WASM with a URL relative to the Worker chunk. Disabled builds skip Rust artifacts.
-Relaunch with the flag after Rust source changes to replace the Worker's loaded WASM.
+defines setup, timing, validation and transport coverage.
 
 ## Application builds and infrastructure
 
