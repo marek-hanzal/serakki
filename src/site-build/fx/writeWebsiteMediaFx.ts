@@ -12,11 +12,7 @@ import type { WebsiteImagesSchema } from "~/site-playground/schema/WebsiteImages
 export namespace writeWebsiteMediaFx {
 	export interface Props {
 		readonly config: GameConfigSchema.Type;
-		readonly resources: ReadonlyArray<
-			ResourceDescriptorSchema.Type & {
-				readonly title: string;
-			}
-		>;
+		readonly resources: readonly ResourceDescriptorSchema.Type[];
 		readonly publicRoot: string;
 		readonly images: WebsiteImagesSchema.Type;
 	}
