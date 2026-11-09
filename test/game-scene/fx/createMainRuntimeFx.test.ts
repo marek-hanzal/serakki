@@ -35,7 +35,6 @@ const createWorkerGameFx = Effect.fnUntraced(function* () {
 		sessionId: crypto.randomUUID(),
 		createWorkerFn: transport.createWorkerFn,
 		open: {
-			contentKey: "scene-activation",
 			config: serializeGameConfigFn(sceneConfig),
 			initial: {
 				kind: "new",

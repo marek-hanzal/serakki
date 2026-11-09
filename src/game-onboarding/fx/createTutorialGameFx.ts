@@ -35,7 +35,6 @@ export const createTutorialGameFx = Effect.fn("createTutorialGameFx")(function* 
 	const session = yield* createGameWorkerClientFx({
 		sessionId: yield* yield* RuntimeIdentityFx,
 		open: {
-			contentKey: `tutorial:${spaceUid}`,
 			config: serializeGameConfigFn(config),
 			initial: {
 				kind: "new",

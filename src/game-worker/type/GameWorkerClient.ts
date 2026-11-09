@@ -24,7 +24,6 @@ export namespace GameWorkerClient {
 /** Host-owned projection cache and finite request port; neither execution model nor backend language leaks out. */
 export interface GameWorkerClient {
 	readonly sessionId: string;
-	readonly contentKey: string;
 	readonly limits: GameWorkerProtocolSchema.Limits;
 	readonly requestFn: <Operation extends GameWorkerProtocolSchema.Operation>(
 		operation: Operation,

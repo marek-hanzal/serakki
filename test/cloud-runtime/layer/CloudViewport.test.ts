@@ -31,7 +31,6 @@ it.effect(
 				sessionId: crypto.randomUUID(),
 				createWorkerFn: transport.createWorkerFn,
 				open: {
-					contentKey: "cloud-viewport",
 					config: createJobTestConfig(),
 					initial: {
 						kind: "new",

@@ -4,5 +4,4 @@ import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerPr
 export const GameWorkerLimits = {
 	maxViewHz: 30,
 	maxPendingRequests: 64,
-	maxPresentationHints: 128,
 } as const satisfies GameWorkerProtocolSchema.Limits;

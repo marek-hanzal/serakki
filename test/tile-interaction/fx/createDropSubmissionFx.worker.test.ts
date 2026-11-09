@@ -31,7 +31,6 @@ it.each([
 				createGameWorkerClientFx({
 					sessionId: crypto.randomUUID(),
 					open: {
-						contentKey: "drop-admission-pressure",
 						config: createJobTestConfig(),
 						initial: {
 							kind: "new",

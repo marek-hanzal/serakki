@@ -180,7 +180,6 @@ describe("game route lifecycle", () => {
 					sessionId: "route-worker",
 					createWorkerFn: transport.createWorkerFn,
 					open: {
-						contentKey: "route-worker",
 						config,
 						initial: {
 							kind: "new",

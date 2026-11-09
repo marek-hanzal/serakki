@@ -75,7 +75,6 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 			sessionId,
 			diagnosticsFn: diagnostics.acceptFn,
 			open: {
-				contentKey: loaded.descriptor.contentHash,
 				config: loaded.payload.config,
 				initial:
 					state === undefined

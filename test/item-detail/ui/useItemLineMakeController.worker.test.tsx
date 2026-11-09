@@ -45,7 +45,6 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 			createGameWorkerClientFx({
 				sessionId: crypto.randomUUID(),
 				open: {
-					contentKey: "accepted-detail-intent",
 					config: createTickFailureTestConfig(),
 					initial: {
 						kind: "new",

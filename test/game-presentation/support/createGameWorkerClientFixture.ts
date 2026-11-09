@@ -102,11 +102,9 @@ export const createGameWorkerClientFixture = ({
 	};
 	const client: GameWorkerClient = {
 		sessionId: `test-session-${++nextSessionId}`,
-		contentKey: "test-content",
 		limits: {
 			maxViewHz: 30,
 			maxPendingRequests: 64,
-			maxPresentationHints: 128,
 		},
 		requestFn: () => Promise.reject(new Error("Unexpected test Worker request.")),
 		getViewFn: () => view,

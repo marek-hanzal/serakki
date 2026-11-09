@@ -73,7 +73,6 @@ export const createLiveGameFn = async (): Promise<Game> => {
 				sessionId: crypto.randomUUID(),
 				createWorkerFn: transport.createWorkerFn,
 				open: {
-					contentKey: "route-game",
 					config: serializeGameConfigFn(game.config),
 					initial: {
 						kind: "new",

@@ -109,7 +109,6 @@ export const createGameWorkerServerFixtureFx = Effect.fnUntraced(function* ({
 		requestFn({
 			op: "session.open",
 			payload: {
-				contentKey: "content:test",
 				config: createJobTestConfig(),
 				initial: {
 					kind: "new",

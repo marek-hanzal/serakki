@@ -173,12 +173,10 @@ const limitsSchema = z
 	.object({
 		maxViewHz: z.number().finite().positive(),
 		maxPendingRequests: z.number().int().positive(),
-		maxPresentationHints: z.number().int().positive(),
 	})
 	.strict();
 const openSchema = z
 	.object({
-		contentKey: IdSchema,
 		config: GameConfigSchema,
 		initial: z.discriminatedUnion("kind", [
 			z
@@ -620,7 +618,6 @@ const resultSchema = z.discriminatedUnion("op", [
 			op: z.literal("session.open"),
 			value: z
 				.object({
-					contentKey: IdSchema,
 					limits: limitsSchema,
 					session: sessionSchema,
 				})

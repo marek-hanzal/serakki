@@ -838,7 +838,6 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	};
 	return {
 		sessionId,
-		contentKey: opened.contentKey,
 		limits,
 		requestFn,
 		getViewFn,

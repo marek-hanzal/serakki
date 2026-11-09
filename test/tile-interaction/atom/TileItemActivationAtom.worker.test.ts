@@ -51,7 +51,6 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 			createGameWorkerClientFx({
 				sessionId: crypto.randomUUID(),
 				open: {
-					contentKey: "accepted-board-activation",
 					config,
 					initial: {
 						kind: "new",

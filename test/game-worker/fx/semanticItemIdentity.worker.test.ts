@@ -96,7 +96,6 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 			createGameWorkerClientFx({
 				sessionId: crypto.randomUUID(),
 				open: {
-					contentKey: "semantic-item-identity",
 					config,
 					initial: {
 						kind: "new",

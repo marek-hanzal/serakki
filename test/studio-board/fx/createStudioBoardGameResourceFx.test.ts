@@ -113,7 +113,10 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 		const state = await Effect.runPromise(SubscriptionRef.get(owner.state));
 		expect(state.type).toBe("ready");
 		if (state.type !== "ready") throw new Error("Board is missing");
-		expect(state.resource.game.contentKey).toBe("studio-board:1");
+		expect(state.resource.game).toMatchObject({
+			projectId: "studio-board",
+			projectRevision: 1,
+		});
 		expect(state.resource.game.sessionId).toBe("selected-board-1");
 		expect(state.resource.game.getStatusFn().lifecycle).toBe("prepared");
 		expect(identities).toEqual([]);
@@ -130,7 +133,10 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 		const reset = await Effect.runPromise(SubscriptionRef.get(owner.state));
 		if (reset.type !== "ready") throw new Error("Reset Board is missing");
 		expect(reset.resource.game).not.toBe(state.resource.game);
-		expect(reset.resource.game.contentKey).toBe("studio-board:1");
+		expect(reset.resource.game).toMatchObject({
+			projectId: "studio-board",
+			projectRevision: 1,
+		});
 		expect(reset.resource.game.sessionId).toBe("selected-board-2");
 		expect(subscribeSimulationPauseFx).toHaveBeenCalledTimes(2);
 		expect(reset.resource.game.getResourceUrlFn("item-water")).toBe("test:selected-host");

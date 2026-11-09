@@ -48,7 +48,6 @@ it("applies and ACKs a delayed old frame silently after remount, and retires his
 			createGameWorkerClientFx({
 				sessionId: crypto.randomUUID(),
 				open: {
-					contentKey: "navigation-notice",
 					config: authored,
 					initial: {
 						kind: "new",

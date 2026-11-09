@@ -39,7 +39,6 @@ const fixtureFn = async (
 		createGameWorkerClientFx({
 			sessionId: crypto.randomUUID(),
 			open: {
-				contentKey: "test",
 				config: createJobTestConfig(),
 				initial: {
 					kind: "new",

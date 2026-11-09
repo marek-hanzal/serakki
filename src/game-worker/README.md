@@ -37,9 +37,9 @@ command implementation hierarchy.
 ## Open, requests and commands
 
 Every envelope has `protocol: 1` and an opaque `sessionId`. Each new load, restore or
-reset acquires a fresh ID. `session.open` sends a revision-pinned `contentKey`, portable
-config, a fresh-world intent or portable saved State, current player preferences, simulation mode and an explicit
-host-save capability. Config crosses once. Resource bytes, URLs, textures and audio
+reset acquires a fresh ID. `session.open` sends the portable config, a fresh-world
+intent or portable saved State, current player preferences, simulation mode and an
+explicit host-save capability. Config crosses once. Resource bytes, URLs, textures and audio
 buffers stay in the renderer's static catalog. Replies repeat the request ID and exact
 operation discriminator; no result is inferred from arrival order.
 

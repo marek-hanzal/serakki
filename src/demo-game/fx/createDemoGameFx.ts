@@ -49,7 +49,6 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 				const session = yield* createGameWorkerClientFx({
 					sessionId: yield* yield* RuntimeIdentityFx,
 					open: {
-						contentKey: `${websitePlayground.packHash}:${spaceUid}`,
 						config: serializeGameConfigFn(config),
 						initial: {
 							kind: "new",

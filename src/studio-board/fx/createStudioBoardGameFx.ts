@@ -37,7 +37,6 @@ export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(func
 			sessionId,
 			diagnosticsFn: diagnostics.acceptFn,
 			open: {
-				contentKey: `${project.projectId}:${project.revision}`,
 				config: serializeGameConfigFn(project.config),
 				initial: {
 					kind: "new",

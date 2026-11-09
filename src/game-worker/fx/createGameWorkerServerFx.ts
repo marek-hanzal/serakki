@@ -740,7 +740,6 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 			openReady = true;
 			statusFn();
 			return {
-				contentKey: payload.contentKey,
 				limits: GameWorkerLimits,
 				session: readSessionFn(created.getSnapshotFn()),
 			};
