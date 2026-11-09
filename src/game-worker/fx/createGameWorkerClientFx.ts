@@ -831,7 +831,6 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	};
 	return {
 		sessionId,
-		limits,
 		requestFn,
 		getViewFn,
 		getBoardObservationRevisionFn: () => desiredView.boardObservationRevision,

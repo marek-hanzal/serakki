@@ -8,6 +8,7 @@ import {
 	mountController,
 	pointer,
 } from "./MainDragController.test/fixture";
+import { GameWorkerLimits } from "~/game-worker/constant/GameWorkerLimits";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 
@@ -123,7 +124,7 @@ it.each([
 				saving,
 				...Array.from(
 					{
-						length: client.limits.maxPendingRequests - 1,
+						length: GameWorkerLimits.maxPendingRequests - 1,
 					},
 					() =>
 						client.requestFn({
