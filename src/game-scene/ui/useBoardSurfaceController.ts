@@ -23,6 +23,8 @@ export namespace useBoardSurfaceController {
 	export interface Props {
 		/** Automatic camera movement near canvas edges; enabled unless explicitly disabled. */
 		readonly edgePan?: boolean;
+		/** Total padding added to each axis of the projected Board when fitting the camera. */
+		readonly fitPadding?: number;
 		readonly onRuntimeReadyFn?: (runtime: MainRuntime) => () => void;
 		readonly reveal?: boolean;
 	}
@@ -36,6 +38,7 @@ export namespace useBoardSurfaceController {
 /** Binds desktop activation, audio and diagnostics to the existing scene lifetime owner. */
 export const useBoardSurfaceController = ({
 	edgePan,
+	fitPadding,
 	onRuntimeReadyFn,
 	reveal,
 }: useBoardSurfaceController.Props): useBoardSurfaceController.Output => {
@@ -99,6 +102,7 @@ export const useBoardSurfaceController = ({
 				},
 				dragThreshold: PointerDragThreshold,
 				edgePan,
+				fitPadding,
 				game,
 				host,
 				onActivateFn: activateFn,
@@ -109,6 +113,7 @@ export const useBoardSurfaceController = ({
 		[
 			activateFn,
 			edgePan,
+			fitPadding,
 			game,
 			graphics,
 			onRejectedDropFn,

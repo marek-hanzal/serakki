@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794016819356,
+	"revision": 1794249065374,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -1905,6 +1905,48 @@
 						"padding": 62
 					}
 				}
+			},
+			{
+				"artworkUid": "i79jlwsuschlq301que32tdw",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.880859375,
+						"left": 0.048828125,
+						"right": 0.958984375,
+						"top": 0.19140625
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"roughness": {
+					"factor": 0.9
+				},
+				"specular": {
+					"factor": 0.15
+				},
+				"title": "Sky · Cloud Veils",
+				"uid": "background-cloud-veils"
+			},
+			{
+				"artworkUid": "pft362zx2gh3v81yc30s6u1x",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.9375,
+						"left": 0.060546875,
+						"right": 0.94921875,
+						"top": 0.0546875
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"title": "Sky · Midnight Sparks",
+				"uid": "background-midnight-sparks"
 			}
 		],
 		"atmospheres": [
@@ -2116,6 +2158,260 @@
 						}
 					]
 				}
+			},
+			{
+				"uid": "campfire-demo-atmosphere",
+				"title": "Emberlight",
+				"lighting": {
+					"shadowCapacity": 1,
+					"phases": [
+						{
+							"uid": "daylight",
+							"title": "Daylight",
+							"time": 720,
+							"blend": {
+								"duration": 0
+							},
+							"frame": {
+								"maxBrightness": 1,
+								"bloom": 0.2,
+								"saturation": 1,
+								"board": {
+									"color": "#F3BF97",
+									"intensity": 0.72
+								},
+								"items": {
+									"color": "#FFF0DB",
+									"intensity": 0.86
+								},
+								"body": {
+									"angle": 225,
+									"strength": 0.27
+								},
+								"background": {
+									"visible": true,
+									"color": "#644C51",
+									"scale": 1,
+									"bloom": 0,
+									"illumination": {
+										"color": "#FFFFFF",
+										"intensity": 0
+									},
+									"maxBrightness": 1,
+									"saturation": 1
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"uid": "pillow-demo-atmosphere",
+				"title": "Sage Daylight",
+				"lighting": {
+					"shadowCapacity": 1,
+					"phases": [
+						{
+							"uid": "daylight",
+							"title": "Daylight",
+							"time": 720,
+							"blend": {
+								"duration": 0
+							},
+							"frame": {
+								"maxBrightness": 1,
+								"bloom": 0.2,
+								"saturation": 1,
+								"board": {
+									"color": "#D6E3AB",
+									"intensity": 0.72
+								},
+								"items": {
+									"color": "#FFF9EC",
+									"intensity": 0.86
+								},
+								"body": {
+									"angle": 300,
+									"strength": 0.27
+								},
+								"background": {
+									"visible": true,
+									"color": "#4A675E",
+									"scale": 1,
+									"bloom": 0,
+									"illumination": {
+										"color": "#FFFFFF",
+										"intensity": 0
+									},
+									"maxBrightness": 1,
+									"saturation": 1
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"uid": "jachymov-valley-sky",
+				"title": "Jáchymov Valley Sky",
+				"lighting": {
+					"shadowCapacity": 1,
+					"backgroundPeriod": 24,
+					"phases": [
+						{
+							"uid": "morning",
+							"title": "Morning",
+							"time": 420,
+							"blend": {
+								"duration": 50
+							},
+							"frame": {
+								"maxBrightness": 1,
+								"bloom": 0.18,
+								"saturation": 1,
+								"board": {
+									"color": "#F0D5B0",
+									"intensity": 0.74
+								},
+								"items": {
+									"color": "#FFF1DB",
+									"intensity": 0.86
+								},
+								"body": {
+									"angle": 225,
+									"strength": 0.23
+								},
+								"background": {
+									"visible": true,
+									"color": "#A4A9B2",
+									"materialUid": "background-cloud-veils",
+									"scale": 2,
+									"bloom": 0,
+									"illumination": {
+										"color": "#FFE9D6",
+										"intensity": 0.72
+									},
+									"maxBrightness": 0.88,
+									"saturation": 1
+								}
+							}
+						},
+						{
+							"uid": "day",
+							"title": "Daylight",
+							"time": 720,
+							"blend": {
+								"duration": 50
+							},
+							"frame": {
+								"maxBrightness": 1,
+								"bloom": 0.18,
+								"saturation": 1,
+								"board": {
+									"color": "#DCE0B3",
+									"intensity": 0.76
+								},
+								"items": {
+									"color": "#FFF6E3",
+									"intensity": 0.89
+								},
+								"body": {
+									"angle": 270,
+									"strength": 0.23
+								},
+								"background": {
+									"visible": true,
+									"color": "#94ADB8",
+									"materialUid": "background-cloud-veils",
+									"scale": 2,
+									"bloom": 0,
+									"illumination": {
+										"color": "#FFF4DD",
+										"intensity": 0.78
+									},
+									"maxBrightness": 0.88,
+									"saturation": 1
+								}
+							}
+						},
+						{
+							"uid": "dusk",
+							"title": "Dusk",
+							"time": 1080,
+							"blend": {
+								"duration": 50
+							},
+							"frame": {
+								"maxBrightness": 1,
+								"bloom": 0.18,
+								"saturation": 0.9,
+								"board": {
+									"color": "#E4B3A0",
+									"intensity": 0.66
+								},
+								"items": {
+									"color": "#FFDDD1",
+									"intensity": 0.82
+								},
+								"body": {
+									"angle": 305,
+									"strength": 0.23
+								},
+								"background": {
+									"visible": true,
+									"color": "#99798A",
+									"materialUid": "background-cloud-veils",
+									"scale": 2,
+									"bloom": 0,
+									"illumination": {
+										"color": "#F1CCD8",
+										"intensity": 0.64
+									},
+									"maxBrightness": 0.88,
+									"saturation": 0.9
+								}
+							}
+						},
+						{
+							"uid": "night",
+							"title": "Blue Night",
+							"time": 1170,
+							"blend": {
+								"duration": 50
+							},
+							"frame": {
+								"maxBrightness": 1,
+								"bloom": 0.18,
+								"saturation": 0.78,
+								"board": {
+									"color": "#B6C8EB",
+									"intensity": 0.6
+								},
+								"items": {
+									"color": "#CFDCF3",
+									"intensity": 0.77
+								},
+								"body": {
+									"angle": 285,
+									"strength": 0.23
+								},
+								"background": {
+									"visible": true,
+									"color": "#5D7290",
+									"materialUid": "background-midnight-sparks",
+									"scale": 2,
+									"bloom": 0,
+									"illumination": {
+										"color": "#B6CAFC",
+										"intensity": 0.55
+									},
+									"maxBrightness": 0.88,
+									"saturation": 0.78
+								}
+							}
+						}
+					]
+				}
 			}
 		],
 		"music": {
@@ -2132,7 +2428,7 @@
 		},
 		"spaces": [
 			{
-				"width": 4,
+				"width": 3,
 				"height": 3,
 				"mask": [],
 				"board": [
@@ -2152,14 +2448,14 @@
 						"itemUid": "emr4t30fqrib8lmjcwuuuind"
 					},
 					{
-						"x": 3,
-						"y": 1,
+						"x": 2,
+						"y": 2,
 						"itemUid": "zbbqibkd1lwabrdebjlfl194"
 					}
 				],
 				"uid": "campfire-demo",
 				"title": "home-01",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
+				"atmosphereUid": "campfire-demo-atmosphere"
 			},
 			{
 				"width": 4,
@@ -2207,7 +2503,7 @@
 				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
 			},
 			{
-				"width": 4,
+				"width": 3,
 				"height": 3,
 				"mask": [],
 				"board": [
@@ -2234,7 +2530,7 @@
 				],
 				"uid": "9b3713a1-26ae-4c35-87dd-ba2d3e5e85f3",
 				"title": "home-02",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
+				"atmosphereUid": "pillow-demo-atmosphere"
 			},
 			{
 				"width": 8,
@@ -2359,11 +2655,24 @@
 			{
 				"width": 6,
 				"height": 4,
-				"mask": [],
+				"mask": [
+					{
+						"x": 0,
+						"y": 0
+					},
+					{
+						"x": 0,
+						"y": 3
+					},
+					{
+						"x": 5,
+						"y": 3
+					}
+				],
 				"board": [
 					{
 						"x": 0,
-						"y": 2,
+						"y": 1,
 						"itemUid": "evspala2zraae3pkvcxyxg49"
 					},
 					{
@@ -2373,7 +2682,7 @@
 					},
 					{
 						"x": 1,
-						"y": 1,
+						"y": 0,
 						"itemUid": "rhgop3z9we0xkflhclq9jmig"
 					},
 					{
@@ -2387,34 +2696,14 @@
 						"itemUid": "hcv9m0kr675npgyrtoi71yl0"
 					},
 					{
-						"x": 0,
+						"x": 3,
 						"y": 0,
 						"itemUid": "g88enaubut44rnb5tjg0pikw"
-					},
-					{
-						"x": 2,
-						"y": 0,
-						"itemUid": "kt68v6q4t3a8ovu0esges43f"
 					},
 					{
 						"x": 5,
 						"y": 2,
-						"itemUid": "g88enaubut44rnb5tjg0pikw"
-					},
-					{
-						"x": 0,
-						"y": 3,
-						"itemUid": "fumg6x0z163qut7oi67n8f0n"
-					},
-					{
-						"x": 3,
-						"y": 3,
 						"itemUid": "kt68v6q4t3a8ovu0esges43f"
-					},
-					{
-						"x": 5,
-						"y": 3,
-						"itemUid": "fumg6x0z163qut7oi67n8f0n"
 					},
 					{
 						"x": 2,
@@ -2424,16 +2713,29 @@
 				],
 				"uid": "jachymov-opening",
 				"title": "gameplay",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
+				"atmosphereUid": "jachymov-valley-sky"
 			},
 			{
 				"width": 6,
 				"height": 4,
-				"mask": [],
+				"mask": [
+					{
+						"x": 0,
+						"y": 0
+					},
+					{
+						"x": 0,
+						"y": 3
+					},
+					{
+						"x": 5,
+						"y": 3
+					}
+				],
 				"board": [
 					{
 						"x": 0,
-						"y": 2,
+						"y": 1,
 						"itemUid": "evspala2zraae3pkvcxyxg49"
 					},
 					{
@@ -2443,7 +2745,7 @@
 					},
 					{
 						"x": 1,
-						"y": 1,
+						"y": 0,
 						"itemUid": "pau2i4qsecpourc1e1n01j6k"
 					},
 					{
@@ -2472,34 +2774,14 @@
 						"itemUid": "lteeqsxh4ner37d6wu10hj1g"
 					},
 					{
-						"x": 0,
+						"x": 3,
 						"y": 0,
 						"itemUid": "g88enaubut44rnb5tjg0pikw"
-					},
-					{
-						"x": 2,
-						"y": 0,
-						"itemUid": "kt68v6q4t3a8ovu0esges43f"
 					},
 					{
 						"x": 5,
 						"y": 2,
-						"itemUid": "g88enaubut44rnb5tjg0pikw"
-					},
-					{
-						"x": 0,
-						"y": 3,
-						"itemUid": "fumg6x0z163qut7oi67n8f0n"
-					},
-					{
-						"x": 3,
-						"y": 3,
 						"itemUid": "kt68v6q4t3a8ovu0esges43f"
-					},
-					{
-						"x": 5,
-						"y": 3,
-						"itemUid": "fumg6x0z163qut7oi67n8f0n"
 					},
 					{
 						"x": 2,
@@ -2509,7 +2791,7 @@
 				],
 				"uid": "kzn0o06qrz6x45zgldgxxthl",
 				"title": "The name that travelled the world",
-				"atmosphereUid": "4d0394f0-5399-4b93-9a0a-a1e69aa2f10d"
+				"atmosphereUid": "jachymov-valley-sky"
 			}
 		],
 		"start": {
@@ -6508,6 +6790,10 @@
 										"x": 3,
 										"y": 1
 									}
+								},
+								{
+									"type": "time",
+									"time": 1080
 								}
 							]
 						}
@@ -6644,6 +6930,10 @@
 										"x": 4,
 										"y": 2
 									}
+								},
+								{
+									"type": "time",
+									"time": 1170
 								}
 							]
 						}
@@ -7085,6 +7375,10 @@
 									"type": "space-reset",
 									"spaceUid": "kzn0o06qrz6x45zgldgxxthl",
 									"targetSpaceUid": "jachymov-opening"
+								},
+								{
+									"type": "time",
+									"time": 480
 								}
 							]
 						}
@@ -8781,6 +9075,16 @@
 			"title": "Axe Normal Generated",
 			"uid": "zz11ft7z04fg0k09j2lle2pw",
 			"type": "artwork"
+		},
+		{
+			"uid": "i79jlwsuschlq301que32tdw",
+			"type": "artwork",
+			"title": "Cloud Veils"
+		},
+		{
+			"uid": "pft362zx2gh3v81yc30s6u1x",
+			"type": "artwork",
+			"title": "Midnight Sparks"
 		}
 	],
 	"notes": {

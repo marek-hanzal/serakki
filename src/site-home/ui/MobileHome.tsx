@@ -492,10 +492,10 @@ function MobileExperience() {
 				<ArtworkImage
 					className="w-full h-auto rounded-media border border-border-dark"
 					src={readWebsiteImageSourceFn("mobile-gameplay-preview")}
-					width="1400"
-					height="820"
+					width="1404"
+					height="824"
 					loading="lazy"
-					alt="The Jáchymov story on a real Serakki Board, with a silver town, mint and thaler."
+					alt="The Ore Mountains, a village and the Atlantic on the Jáchymov Board."
 				/>
 				<figcaption className="pt-3 text-[15px] text-panel-text">
 					A real Serakki Board. Play on a computer; this is a preview.

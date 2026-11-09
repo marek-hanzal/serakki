@@ -53,6 +53,7 @@ import type { GraphicsSettingsSchema } from "~/application-settings/schema/Graph
 interface CreateMainRuntimeProps {
 	readonly dragThreshold: number;
 	readonly edgePan?: boolean;
+	readonly fitPadding?: number;
 	readonly game: GameEngine;
 	readonly host: HTMLElement;
 	readonly onActivateFn: (
@@ -80,6 +81,7 @@ interface CreateMainRuntimeProps {
 export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	dragThreshold,
 	edgePan,
+	fitPadding,
 	game,
 	host,
 	onActivateFn,
@@ -380,6 +382,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				drag,
 				dragThreshold,
 				edgePan,
+				fitPadding,
 				surfaces: [
 					layout,
 				],

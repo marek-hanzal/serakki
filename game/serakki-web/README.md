@@ -30,16 +30,21 @@ The website selects exactly one Space definition with each title:
   Pillow on the Puppy. The puppy tears it for two seconds of Board time, then
   returns to its normal state and drops two tufts of cotton wool and two coins.
   This compact adaptation uses Serakki's original hidden-coins pillow artwork.
-- `gameplay`: the six-column, four-row Jáchymov story in a 700px-wide, 3:2 frame.
+- `gameplay`: the six-column, four-row Jáchymov story with three masked corners in a 700px-wide, 3:2 frame.
   Click the mountains, bring Štěpán Šlik to the village, then put the growing town
   onto the mountains. Gather wood and stone to build the mint, refine silver and
   mint a thaler. Build and load a ship, cross the ocean and bring it to the harbour.
   The final Space reset rebuilds the current Jáchymov instance with modern Jáchymov, the thaler and a green
   dollar banknote. It retires old jobs and materials and stops further production.
+  The valley uses painted clouds and a softly blue, starry night. Opening the mines moves the clock to dusk,
+  minting the first coin reaches night, and completing the trade brings back morning.
 - `line`: the production Space definition. Place Item UID `line` exactly once alongside
   its supplies. That Item owns the real production Lines; successful job start
   for Production Line UID `11eaf4bb-8ce1-47b1-8a21-96759a429933` triggers the healthy bear. Display titles remain
   player-facing copy and do not identify the production root or event.
+
+The two opening demos use 3 × 3 Boards in square frames. Each Space owns its
+own single-phase Atmosphere, Emberlight for the campfire and Sage Daylight for the pillow.
 
 The browser Studio loads the complete project and its authored start spaces. It
 requires no Space definition titled `studio`.

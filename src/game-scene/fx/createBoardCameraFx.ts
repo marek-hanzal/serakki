@@ -28,6 +28,7 @@ interface Props {
 	};
 	readonly dragThreshold: number;
 	readonly edgePan?: boolean;
+	readonly fitPadding?: number;
 	readonly surfaces: readonly [
 		SurfaceLayout,
 		...SurfaceLayout[],
@@ -189,6 +190,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	drag,
 	dragThreshold,
 	edgePan = true,
+	fitPadding = 256,
 	surfaces,
 }: Props) {
 	const animationDriver = yield* AnimationDriver;
@@ -657,7 +659,11 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	};
 	const fitFn = (animate = false) => {
 		stopFitFn();
-		const scale = Math.min(width / (right - left + 256), height / (bottom - top + 256), 1);
+		const scale = Math.min(
+			width / (right - left + fitPadding),
+			height / (bottom - top + fitPadding),
+			1,
+		);
 		const x = (width - (right + left) * scale) / 2;
 		const y = (height - (bottom + top) * scale) / 2;
 		if (!animate) {

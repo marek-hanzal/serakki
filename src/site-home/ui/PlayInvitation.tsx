@@ -12,6 +12,9 @@ import { useRef } from "react";
 import { homeProductFacts } from "~/site-home/constant/homeProductFacts";
 import { Sparkle } from "lucide-react";
 
+const curiosityBoardFrame =
+	"aspect-square rounded-[14px] border-8 border-media shadow-[0_15px_24px_color-mix(in_srgb,var(--color-ink)_12.549%,transparent)]";
+
 export function PlayInvitation() {
 	const cropSeenRef = useRef<HTMLDivElement>(null);
 	return (
@@ -56,10 +59,10 @@ export function PlayInvitation() {
 			<p className="relative z-[1] w-[1120px] mx-auto mb-[38px] text-[19px] leading-[1.6] text-muted-paper">
 				{homeProductFacts.identity} {homeProductFacts.personality} Go on. See what happens.
 			</p>
-			<div className="curiosity-playground relative z-[1] isolate w-[1120px] h-[700px] m-auto">
+			<div className="curiosity-playground relative z-[1] isolate w-[1120px] h-[810px] m-auto">
 				<svg
 					className="absolute inset-0 overflow-visible pointer-events-none [stroke-width:2] [stroke-linecap:round] [stroke-linejoin:round] w-full h-full"
-					viewBox="0 0 1120 700"
+					viewBox="0 0 1120 810"
 					fill="none"
 				>
 					<g className="stroke-accent-paper opacity-[0.6]">
@@ -91,7 +94,10 @@ export function PlayInvitation() {
 							cy="320"
 							r="2"
 						/>
-						<path d="M74 548C64 568 71 584 95 585M85 573L95 585L79 592" />
+						<path
+							d="M74 548C64 568 71 584 95 585M85 573L95 585L79 592"
+							transform="translate(0 112)"
+						/>
 					</g>
 					<g className="stroke-muted-paper opacity-[0.4]">
 						{[
@@ -131,7 +137,7 @@ export function PlayInvitation() {
 						))}
 					</g>
 				</svg>
-				<div className="curiosity-camp absolute z-[3] left-[130px] top-[530px] w-[280px] h-[135px] pointer-events-none">
+				<div className="curiosity-camp absolute z-[3] left-[130px] top-[642px] w-[280px] h-[135px] pointer-events-none">
 					<ArtworkImage
 						className="left-0 bottom-[5px] w-[114px] h-[114px] rotate-[-12deg] absolute object-contain drop-shadow-[0_12px_8px_color-mix(in_srgb,var(--color-ink)_12.549%,transparent)]"
 						src={readWebsiteResourceUrlFn("firewood")}
@@ -171,7 +177,7 @@ export function PlayInvitation() {
 						Split the log. Build the fire. Add a spark.
 					</p>
 					<BoardDemo
-						frameClassName="aspect-[4/3] rounded-[14px] border-8 border-media shadow-[0_15px_24px_color-mix(in_srgb,var(--color-ink)_12.549%,transparent)]"
+						frameClassName={curiosityBoardFrame}
 						demo="home-01"
 					/>
 				</div>
@@ -196,7 +202,7 @@ export function PlayInvitation() {
 						Hide the coins. Stitch the pillow. Introduce the puppy.
 					</p>
 					<BoardDemo
-						frameClassName="aspect-[4/3] rounded-[14px] border-8 border-media shadow-[0_15px_24px_color-mix(in_srgb,var(--color-ink)_12.549%,transparent)]"
+						frameClassName={curiosityBoardFrame}
 						demo="home-02"
 					/>
 				</div>

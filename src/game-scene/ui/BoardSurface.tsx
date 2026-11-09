@@ -9,9 +9,15 @@ interface BoardSurfaceProps extends useBoardSurfaceController.Props {}
  * Activation follows the live Item trigger through its command owner; this surface owns
  * only the scene mount and pointer/display lifetime.
  */
-export const BoardSurface = ({ edgePan, onRuntimeReadyFn, reveal }: BoardSurfaceProps) => {
+export const BoardSurface = ({
+	edgePan,
+	fitPadding,
+	onRuntimeReadyFn,
+	reveal,
+}: BoardSurfaceProps) => {
 	const { hostRef, pending } = useBoardSurfaceController({
 		edgePan,
+		fitPadding,
 		onRuntimeReadyFn,
 		reveal,
 	});
