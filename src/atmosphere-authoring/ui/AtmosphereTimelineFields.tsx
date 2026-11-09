@@ -294,7 +294,7 @@ export const AtmosphereTimelineFields = ({
 								{() => (
 									<StudioValueField
 										label="Transition duration"
-									description="The previous and new appearances blend across the whole scene at once. The blend finishes at Phase start. Use 00:00 for an instant change."
+										description="The previous and new appearances blend across the whole scene at once. The blend finishes at Phase start. Use 00:00 for an instant change."
 										error={blendError}
 									>
 										<StudioTimeInput
