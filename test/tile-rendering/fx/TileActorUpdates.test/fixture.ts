@@ -22,7 +22,6 @@ export const palette: ScenePalette = {
 	danger: 0,
 	line: 0,
 	overlay: 0,
-	overlayForeground: 0xffffff,
 };
 export const createItemFn = (artworkScale: number): TileActorItem => ({
 	artworkScale,

@@ -3,5 +3,4 @@ export interface ScenePalette {
 	readonly danger: number;
 	readonly line: number;
 	readonly overlay: number;
-	readonly overlayForeground: number;
 }

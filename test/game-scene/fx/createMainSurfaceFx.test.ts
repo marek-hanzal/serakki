@@ -37,7 +37,6 @@ const palette = {
 	danger: 0xff0000,
 	line: 0x333333,
 	overlay: 0x444444,
-	overlayForeground: 0xffffff,
 };
 
 const config = GameConfigSchema.parse({

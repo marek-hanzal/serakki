@@ -562,7 +562,6 @@ export const createReconcilerHarness = ({
 				danger: 0,
 				line: 0,
 				overlay: 0x231c2d,
-				overlayForeground: 0,
 			}),
 			textures: {
 				acquireMaterialFn: () => ({

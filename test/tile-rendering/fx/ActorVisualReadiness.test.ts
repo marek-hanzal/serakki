@@ -27,7 +27,6 @@ const palette = {
 	danger: 0,
 	line: 0,
 	overlay: 0,
-	overlayForeground: 0xffffff,
 } satisfies ScenePalette;
 
 const createItem = ({
