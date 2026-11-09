@@ -1,10 +1,10 @@
 import { useRouter } from "@tanstack/react-router";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { studioSectionLinkAppearance } from "~/authoring-shell/constant/studioSectionLinkAppearance";
 import { StudioSectionBar } from "~/authoring-shell/ui/StudioSectionBar";
 import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
@@ -76,16 +76,7 @@ export const StudioCounterSections = ({
 					to={section.to}
 					params={params}
 					disabled={disabled || !navigation.enabled}
-					activeOptions={{
-						exact: true,
-					}}
-					activeProps={{
-						"data-ui-selected": true,
-					}}
-					inactiveProps={{
-						"data-ui-selected": false,
-					}}
-					className={sectionLinkClassName}
+					{...studioSectionLinkAppearance}
 				>
 					<ShortcutLabel
 						label={section.label}
