@@ -379,3 +379,20 @@ Evidence:
 - Completed matrix and pooled samples: `.out/engine-rust/validation-matched/2026-11-08T23-57-51.901Z/`; source-reference hash `80f305b3cfdcf465f8a5181a93ad1be7a480099f2a806fc824e078bacf5af3bf`.
 - Before and after prepared packages: `.out/engine-rust/benchmark/2026-11-08T23-49-38.653Z/` and `2026-11-08T23-55-25.354Z/`. Source and validation receipts: `.out/engine-rust/cow-work/`; independent bindings and review: `.out/rust-review/composed-cow-2357-execution-binding.json` and `cow-composed-review.json`.
 - Profile: `.out/engine-rust/profile/2026-11-08T23-57-51Z-dense-192-rust/`. Profile and activation evidence review: `.out/rust-review/cow-profile-and-activation-review.json`.
+
+## Rust live Material slot trial
+
+This isolated trial starts from `54e327cd30d76313210ccffd7e18d9bf4dd69b22`. After validating the whole disjoint cohort, payment resolves the first live Item once and passes its ordinal through forced retirement to Space cleanup. Cancelling root work preserves the Item order in the fork. Space checks the expected ID at that slot before retiring it. The next material resolves again in the live draft. In the exercised three-material payment this removes six ordered prefix scans. The shared retirement path also reuses the slot for Remove and Replace.
+
+Strict Clippy and 53 native tests passed on both versions, including a paid start with a material that owns a Job and the exact order of its receipts. A direct payment plan exercises late `MaterialRetired` after the first material destroys the Inventory containing the next. It preserves the committed checkpoint, receipts and next gameplay draw while consuming one provisional identity. This is a payment-level fixture because authored material selection stays within one Space. Candidate release WASM passed 577 differential operations against TS at the same source cut.
+
+Unprofiled release WASM ran on the same Apple M3 Max on AC, in Node 26.13.0. Four opposite-order pairs were accepted from four attempts. Each fresh process used 350 warmup and 700 measured steps, giving 1,400 samples per case and version. Both builds used identical frozen kernel, map and case input bytes. World, final State, work and all fourteen cohorts matched. No qualifying foreign load was observed in the timed pairs, with a maximum ambient observation gap of 15.007 s.
+
+| Scenario | Rust core mean before → after (ms) | Mean change | Core P95 (ms) | Core P99 (ms) | Core steps >100 ms | Snapshot mean (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| dense-64 | 15.166 → 15.010 | −1.03% | 34.372 → 33.647 | 58.403 → 59.465 | 0 → 0 / 1,400 | 27.467 → 27.268 |
+| dense-192 | 81.725 → 80.378 | −1.65% | 190.442 → 188.872 | 296.022 → 290.705 | 308 → 292 / 1,400 | 121.533 → 120.264 |
+
+Dense-192 saved 1.096 and 1.598 ms per step in the two orders. Its heaviest cohort saved about 1.1 ms in each order. Measured step 675 took 235.64/235.46 → 236.93/237.69 ms in the two pairs. The 521.86 ms candidate maximum occurred at step 343 in the first pair. That same step improved from 475.24 to 460.50 ms in the reverse pair. Dense-64 P99 worsened in both orders. The candidate remains isolated because the small absolute gains and mixed tail results do not justify changing the shared retirement path.
+
+Raw samples, receipts and pooled analysis are in `.out/engine-rust/material-slot-trial/matched/2026-11-09T02-08-16.025Z/`. The paired summary SHA-256 is `2dd0e58e65bc4cad3f3584a552fd443161e973e412c767a54b14b339cb1f4a0f`. The isolated source patch, payment proof and validation logs are in `.out/engine-rust/material-slot-trial/`.
