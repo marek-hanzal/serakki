@@ -11,7 +11,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { createJobRunnableSnapshotFx } from "~/production-job/fx/createJobRunnableSnapshotFx";
-import { resolveJobRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
+import { readJobRunBlockersFx } from "~/production-job/fx/readJobRunBlockersFx";
 import { resolveJobsStepRunnableFx } from "~/production-job/fx/resolveJobsStepRunnableFx";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
@@ -184,7 +184,7 @@ export const runRunnablePathsFn = (
 	Effect.runSync(
 		Effect.gen(function* () {
 			const snapshot = yield* createJobRunnableSnapshotFx(runtime);
-			const single = yield* resolveJobRunnableFx({
+			const blockers = yield* readJobRunBlockersFx({
 				job: selectedJob,
 				runtime,
 			});
@@ -194,13 +194,12 @@ export const runRunnablePathsFn = (
 				],
 				runtime,
 			});
-			const projected = yield* resolveJobRunnableFx({
+			const projected = yield* snapshot.resolveRunnableFx({
 				job: selectedJob,
 				runtime,
-				snapshot,
 			});
 			return [
-				single,
+				blockers.length === 0,
 				batch.get(selectedJob.id),
 				projected,
 			];

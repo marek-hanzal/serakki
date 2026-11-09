@@ -9,7 +9,7 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { resolveJobRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
+import { readJobRunBlockersFx } from "~/production-job/fx/readJobRunBlockersFx";
 import { resolveJobsStepRunnableFx } from "~/production-job/fx/resolveJobsStepRunnableFx";
 import { queryFx } from "~/item-query/fx/queryFx";
 
@@ -125,7 +125,7 @@ const config = GameConfigSchema.parse({
 		},
 	},
 });
-it("keeps visibility queries outside active-job and trigger availability while retaining fixed duration", () => {
+it("keeps visibility queries outside active-job continuation while retaining fixed duration", () => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnItemFx({
@@ -150,7 +150,7 @@ it("keeps visibility queries outside active-job and trigger availability while r
 			});
 			const runtime = yield* readRuntimeFx();
 			vi.mocked(queryFx).mockClear();
-			const runnable = yield* resolveJobRunnableFx({
+			const blockers = yield* readJobRunBlockersFx({
 				job: runtime.jobs[0],
 				runtime,
 			});
@@ -160,7 +160,7 @@ it("keeps visibility queries outside active-job and trigger availability while r
 			});
 
 			return {
-				runnable,
+				blockers,
 				batchRunnable: batch.get(runtime.jobs[0].id),
 				conditionCalls: vi.mocked(queryFx).mock.calls.length,
 				duration: runtime.jobs[0].durationMs,
@@ -172,7 +172,7 @@ it("keeps visibility queries outside active-job and trigger availability while r
 		),
 	);
 	expect(result).toEqual({
-		runnable: true,
+		blockers: [],
 		batchRunnable: true,
 		conditionCalls: 0,
 		duration: 5000,

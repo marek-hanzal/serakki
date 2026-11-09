@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { createJobRunnableSnapshotFx } from "~/production-job/fx/createJobRunnableSnapshotFx";
-import { resolveJobRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
+import { readJobRunBlockersFx } from "~/production-job/fx/readJobRunBlockersFx";
 import { resolveJobsStepRunnableFx } from "~/production-job/fx/resolveJobsStepRunnableFx";
 import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobStatusFx";
 import {
@@ -45,12 +45,13 @@ describe("active-job pinned snapshot resolution", () => {
 		const runtime = runtimeFn(items);
 		const snapshot = Effect.runSync(createJobRunnableSnapshotFx(runtime));
 		const effects = [
-			resolveJobRunnableFx({
-				job,
-				runtime,
-				snapshot,
-			}).pipe(Effect.asVoid),
-			resolveJobRunnableFx({
+			snapshot
+				.resolveRunnableFx({
+					job,
+					runtime,
+				})
+				.pipe(Effect.asVoid),
+			readJobRunBlockersFx({
 				job,
 				runtime,
 			}).pipe(Effect.asVoid),
@@ -165,20 +166,17 @@ describe("active-job pinned snapshot resolution", () => {
 			const result = Effect.runSync(
 				Effect.gen(function* () {
 					const snapshot = yield* createJobRunnableSnapshotFx(runtime);
+					const blockers = yield* readJobRunBlockersFx({
+						job: readyJob,
+						runtime,
+					});
 					return {
 						status: yield* resolveActiveJobStatusFx({
 							job: readyJob,
 							runtime,
-						}),
-						projected: yield* resolveActiveJobStatusFx({
-							job: readyJob,
-							runtime,
 							snapshot,
 						}),
-						single: yield* resolveJobRunnableFx({
-							job: readyJob,
-							runtime,
-						}),
+						canContinue: blockers.length === 0,
 						batch: (yield* resolveJobsStepRunnableFx({
 							jobs: [
 								readyJob,
@@ -195,8 +193,7 @@ describe("active-job pinned snapshot resolution", () => {
 			);
 			expect(result).toEqual({
 				status: enable ? "awaiting-outcome" : "paused",
-				projected: enable ? "awaiting-outcome" : "paused",
-				single: enable,
+				canContinue: enable,
 				batch: enable,
 			});
 		}

@@ -1,6 +1,5 @@
 import { Effect } from "effect";
 
-import { resolveJobRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
 import type { createJobRunnableSnapshotFx } from "~/production-job/fx/createJobRunnableSnapshotFx";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { readActiveJobStatusFn } from "~/production-job/fn/readActiveJobStatusFn";
@@ -10,7 +9,7 @@ export namespace resolveActiveJobStatusFx {
 	export interface Props {
 		readonly job: JobSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
-		readonly snapshot?: createJobRunnableSnapshotFx.Result;
+		readonly snapshot: createJobRunnableSnapshotFx.Result;
 	}
 }
 
@@ -20,10 +19,9 @@ export const resolveActiveJobStatusFx = Effect.fnUntraced(function* ({
 	runtime,
 	snapshot,
 }: resolveActiveJobStatusFx.Props) {
-	const runnable = yield* resolveJobRunnableFx({
+	const runnable = yield* snapshot.resolveRunnableFx({
 		job,
 		runtime,
-		snapshot,
 	});
 	return readActiveJobStatusFn({
 		remainingMs: job.remainingMs,
