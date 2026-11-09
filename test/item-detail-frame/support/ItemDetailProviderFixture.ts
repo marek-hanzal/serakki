@@ -1,7 +1,9 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
+import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, createElement, type ReactNode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, vi } from "vitest";
@@ -18,6 +20,7 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const games: GameEngine[] = [];
+const registries: AtomRegistry.AtomRegistry[] = [];
 
 export const openItemDetail = (
 	control: ItemDetailControl,
@@ -30,15 +33,11 @@ export const completeEnter = (control: ItemDetailControl, generation: number) =>
 export const completeExit = (control: ItemDetailControl, generation: number) =>
 	Effect.runSync(control.completeExitFx(generation));
 
-export const close = (
-	control: ItemDetailControl,
-	props?: Parameters<ItemDetailControl["closeFx"]>[0],
-) => Effect.runPromise(control.closeFx(props));
-
 afterEach(async () => {
 	await act(async () => {
 		for (const root of roots.splice(0)) root.unmount();
 	});
+	for (const registry of registries.splice(0)) registry.dispose();
 	for (const game of games.splice(0)) await Effect.runPromise(game.disposeWithoutSaveFx);
 	document.body.replaceChildren();
 });
@@ -69,6 +68,10 @@ export const renderProvider = async (
 ) => {
 	const fixture = createFixtureFn(initialGame.config);
 	const providerGame = fixture.game;
+	const registry = AtomRegistry.make({
+		scheduleTask,
+	});
+	registries.push(registry);
 	let control: ItemDetailControl | undefined;
 	const playSfxEventFn = vi.fn();
 	const container = document.createElement("div");
@@ -78,26 +81,32 @@ export const renderProvider = async (
 	const render = (game: Partial<GameEngine> = providerGame) =>
 		root.render(
 			createElement(
-				GameAudioContext.Provider,
+				RegistryContext.Provider,
 				{
-					value: {
-						playSfxEventFn,
-					},
+					value: registry,
 				},
 				createElement(
-					ItemDetailProvider,
+					GameAudioContext.Provider,
 					{
-						game: {
-							...providerGame,
-							...game,
+						value: {
+							playSfxEventFn,
 						},
 					},
-					createElement(Probe, {
-						onControl: (next) => {
-							control = next;
+					createElement(
+						ItemDetailProvider,
+						{
+							game: {
+								...providerGame,
+								...game,
+							},
 						},
-					}),
-					children,
+						createElement(Probe, {
+							onControl: (next) => {
+								control = next;
+							},
+						}),
+						children,
+					),
 				),
 			),
 		);
@@ -107,6 +116,14 @@ export const renderProvider = async (
 		readControl: () => {
 			if (control === undefined) throw new Error("Missing Item Detail control.");
 			return control;
+		},
+		close: (control: ItemDetailControl) => {
+			registry.set(control.closeAtom, undefined);
+			return Effect.runPromise(
+				AtomRegistry.getResult(registry, control.closeAtom, {
+					suspendOnWaiting: true,
+				}),
+			);
 		},
 		playSfxEventFn,
 		createGameFn,

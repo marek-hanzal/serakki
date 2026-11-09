@@ -78,6 +78,17 @@ it.each([
 		expect(document.activeElement).toBe(higherFocus);
 		await toggleSpotlight();
 		expect(container.querySelector('[data-ui="CheatItemSpotlight"]')).toBeNull();
+		if (higher === "detail") {
+			await act(async () =>
+				higherFocus.dispatchEvent(
+					new KeyboardEvent("keydown", {
+						key: "Escape",
+						bubbles: true,
+						cancelable: true,
+					}),
+				),
+			);
+		}
 		await act(async () => {
 			if (higher === "menu") {
 				readMenu().completeEnterFn();
@@ -85,10 +96,8 @@ it.each([
 				selectFn("item:alpha");
 			} else if (higher === "detail") {
 				const state = readDetail().state;
-				if (state.phase === "closed") throw new Error("Missing Detail.");
-				const closing = Effect.runPromise(readDetail().closeFx());
+				if (state.phase !== "exiting") throw new Error("Expected Escape to close Detail.");
 				Effect.runSync(readDetail().completeExitFx(state.generation));
-				await closing;
 			}
 			selectFn("item:alpha");
 		});

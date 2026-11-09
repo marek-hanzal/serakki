@@ -8,7 +8,6 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
-	close,
 	completeEnter,
 	completeExit,
 	openItemDetail,
@@ -77,10 +76,6 @@ it("retains Detail across a Game wrapper change without replaying a historical S
 		exitDelayMs: 360,
 	});
 	expect(playSfxEventFn).toHaveBeenCalledOnce();
-	const closing = close(readControl(), {
-		restoreFocus: false,
-		exitDelayMs: 360,
-	});
 	await act(async () => completeExit(readControl(), entering.generation));
-	await closing;
+	expect(readControl().state.phase).toBe("closed");
 });

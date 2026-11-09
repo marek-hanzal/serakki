@@ -16,7 +16,6 @@ import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailContro
 import { useItemDetailMotion } from "~/item-detail/ui/useItemDetailMotion";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import {
-	close,
 	completeEnter,
 	completeExit,
 	openItemDetail,
@@ -47,7 +46,7 @@ it("retires retained and pre-created open, close and motion operations on Game r
 		const { state } = useItemDetailControl();
 		return state.phase === "closed" ? null : <Motion state={state} />;
 	};
-	const { readControl, render, playSfxEventFn, createGameFn, game } = await renderProvider(
+	const { close, readControl, render, playSfxEventFn, createGameFn, game } = await renderProvider(
 		{},
 		<Probe />,
 	);
@@ -61,7 +60,6 @@ it("retires retained and pre-created open, close and motion operations on Game r
 	const deferredOpen = retired.openItemDetailFx({
 		itemId: "runtime:late",
 	});
-	const deferredClose = retired.closeFx();
 	const successor = await createGameFn();
 	await act(async () => render(successor));
 	expect(readControl().state.phase).toBe("closed");
@@ -80,7 +78,7 @@ it("retires retained and pre-created open, close and motion operations on Game r
 				itemId: "runtime:retired",
 			}),
 		).toBe(false);
-		Effect.runSync(deferredClose);
+		await close(retired);
 		oldMotionFn();
 	});
 	expect(readControl().state).toBe(entering);
@@ -93,7 +91,7 @@ it("retires retained and pre-created open, close and motion operations on Game r
 });
 
 it("settles the departed Game's accepted close and ignores its late exit completion", async () => {
-	const { readControl, render, createGameFn } = await renderProvider();
+	const { close, readControl, render, createGameFn } = await renderProvider();
 	await act(async () => {
 		await openItemDetail(readControl(), {
 			itemId: "runtime:first",
@@ -103,9 +101,13 @@ it("settles the departed Game's accepted close and ignores its late exit complet
 	if (retired.state.phase === "closed") throw new Error("Expected first detail.");
 	const oldGeneration = retired.state.generation;
 	let settled = false;
-	const pending = close(retired).then(() => {
-		settled = true;
-	});
+	const { pending } = await act(async () => ({
+		pending: close(retired).then(() => {
+			settled = true;
+		}),
+	}));
+	expect(retired.readPhaseFn()).toBe("exiting");
+	expect(settled).toBe(false);
 	const successor = await createGameFn();
 	await act(async () => render(successor));
 	await vi.waitFor(() => expect(settled).toBe(true));
@@ -118,7 +120,10 @@ it("settles the departed Game's accepted close and ignores its late exit complet
 	const entering = readControl().state;
 	if (entering.phase !== "entering") throw new Error("Expected new detail.");
 	await act(async () => completeEnter(readControl(), entering.generation));
-	const successorClose = close(readControl());
+	const { successorClose } = await act(async () => ({
+		successorClose: close(readControl()),
+	}));
+	expect(readControl().readPhaseFn()).toBe("exiting");
 	await act(async () => completeExit(retired, oldGeneration));
 	expect(readControl().state.phase).toBe("exiting");
 	await act(async () => completeExit(readControl(), entering.generation));
@@ -190,7 +195,7 @@ it("keeps a newer pending Detail watch through the previous target's exit comple
 		closeSecondFn = vi.fn();
 	let call = 0;
 	const first = createDetailProjectionFn("water", "first");
-	const { readControl, publishDetailFn } = await renderProvider({
+	const { close, readControl, publishDetailFn } = await renderProvider({
 		observeDetailFn: () =>
 			++call === 1
 				? {
@@ -214,13 +219,15 @@ it("keeps a newer pending Detail watch through the previous target's exit comple
 	});
 	const entering = readControl().state;
 	if (entering.phase !== "entering") throw new Error("Expected first Detail entry.");
-	let closing: Promise<void> | undefined, opening: Promise<boolean> | undefined;
-	await act(async () => {
-		closing = close(readControl());
-		opening = openItemDetail(readControl(), {
+	const { closing } = await act(async () => ({
+		closing: close(readControl()),
+	}));
+	expect(readControl().readPhaseFn()).toBe("exiting");
+	const { opening } = await act(async () => ({
+		opening: openItemDetail(readControl(), {
 			itemId: "second",
-		});
-	});
+		}),
+	}));
 	expect(readControl().state.phase).toBe("exiting");
 	expect(closeFirstFn).toHaveBeenCalledOnce();
 	await act(async () => {
@@ -249,10 +256,13 @@ it("keeps a newer pending Detail watch through the previous target's exit comple
 	});
 	const successor = readControl().state;
 	if (successor.phase !== "entering") throw new Error("Expected successor Detail entry.");
+	const { successorClose } = await act(async () => ({
+		successorClose: close(readControl()),
+	}));
+	expect(readControl().readPhaseFn()).toBe("exiting");
 	await act(async () => {
-		closing = close(readControl());
 		completeExit(readControl(), successor.generation);
-		await closing;
+		await successorClose;
 	});
 	expect(readControl().state.phase).toBe("closed");
 	expect(closeSecondFn).toHaveBeenCalledOnce();

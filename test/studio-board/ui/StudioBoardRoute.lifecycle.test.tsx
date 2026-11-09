@@ -213,10 +213,11 @@ it("settles Detail close when publication replaces the Board and retires the nex
 			phase: "exiting",
 			restoreFocus: false,
 		});
+		const closeAtom = readControlFn().closeAtom;
+		expect(registry.get(closeAtom).waiting).toBe(true);
 		const closing = Effect.runPromise(
-			readControlFn().closeFx({
-				exitDelayMs: 360,
-				restoreFocus: false,
+			AtomRegistry.getResult(registry, closeAtom, {
+				suspendOnWaiting: true,
 			}),
 		);
 		await act(async () => {

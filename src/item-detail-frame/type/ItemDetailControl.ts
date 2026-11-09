@@ -60,7 +60,6 @@ export interface ItemDetailControl {
 		props: ItemDetailControl.OpenProps,
 	) => Effect.Effect<boolean, never, never>;
 	readonly closeAtom: Atom.AtomResultFn<ItemDetailControl.CloseProps | undefined, void, never>;
-	readonly closeFx: (props?: ItemDetailControl.CloseProps) => Effect.Effect<void, never, never>;
 	readonly completeEnterFx: (generation: number) => Effect.Effect<void, never, never>;
 	readonly completeExitFx: (generation: number) => Effect.Effect<void, never, never>;
 }

@@ -8,7 +8,6 @@ import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { createDetailProjectionFn } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import {
 	completeExit,
-	close,
 	openItemDetail,
 	renderProvider,
 } from "../support/ItemDetailProviderFixture";
@@ -130,7 +129,7 @@ it("ignores another watch and resets scroll policy on a manual target change", a
 });
 
 it("closes on Board epoch change and never revives an exiting detail from a later projection", async () => {
-	const { readControl, publishViewFn, publishDetailFn, game } = await renderProvider();
+	const { close, readControl, publishViewFn, publishDetailFn, game } = await renderProvider();
 	await act(async () =>
 		publishViewFn({
 			...game.getViewFn().view,
@@ -162,7 +161,10 @@ it("closes on Board epoch change and never revives an exiting detail from a late
 			itemId: "next",
 		}),
 	);
-	const closing = close(readControl());
+	const { closing } = await act(async () => ({
+		closing: close(readControl()),
+	}));
+	expect(readControl().readPhaseFn()).toBe("exiting");
 	await act(async () =>
 		publishDetailFn({
 			...createDetailProjectionFn("later", "later"),

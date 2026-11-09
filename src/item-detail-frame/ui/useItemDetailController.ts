@@ -471,13 +471,11 @@ export const useItemDetailController = ({
 			state: snapshot,
 			openItemDetailFx,
 			closeAtom,
-			closeFx,
 			completeEnterFx,
 			completeExitFx,
 		}),
 		[
 			closeAtom,
-			closeFx,
 			isCurrentFn,
 			isTargetCurrentFn,
 			readPhaseFn,
