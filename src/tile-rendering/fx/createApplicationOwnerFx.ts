@@ -281,9 +281,13 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(fu
 						const target = renderer.getRenderTarget();
 						const mrt = renderer.getMRT();
 						const contextNode = renderer.contextNode;
+						const stencil = renderer.stencil;
 						try {
+							// Three precompiles with renderer stencil state, while draws use the pass target.
+							renderer.stencil = scenePass.renderTarget.stencilBuffer;
 							await scenePass.compileAsync(renderer);
 						} finally {
+							renderer.stencil = stencil;
 							renderer.setRenderTarget(target);
 							renderer.setMRT(mrt);
 							renderer.contextNode = contextNode;
