@@ -1,6 +1,6 @@
 import { Data } from "effect";
 
 export class AppearanceAccentError extends Data.TaggedError("AppearanceAccentError")<{
-	readonly operation: "read" | "write";
+	readonly operation: "read";
 	readonly cause: unknown;
 }> {}
