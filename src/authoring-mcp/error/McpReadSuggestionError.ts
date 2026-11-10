@@ -1,4 +1,5 @@
 import { Data } from "effect";
+import type { McpToolCall } from "~/authoring-mcp/type/McpToolCall";
 
 export class McpReadSuggestionError extends Data.TaggedError("McpReadSuggestionError")<{
 	readonly message: string;
@@ -6,8 +7,5 @@ export class McpReadSuggestionError extends Data.TaggedError("McpReadSuggestionE
 		readonly uid: string;
 		readonly title: string;
 	}[];
-	readonly reads: readonly {
-		readonly name: string;
-		readonly arguments: Record<string, unknown>;
-	}[];
+	readonly reads: readonly McpToolCall[];
 }> {}

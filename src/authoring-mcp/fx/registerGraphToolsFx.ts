@@ -26,12 +26,12 @@ import type { GraphDiscoveryResult } from "~/graph/type/GraphDiscoveryResult";
 import type { GraphAuditResult } from "~/graph/type/GraphAuditResult";
 import { readGraphDiscoveryTextFn } from "~/authoring-mcp/fn/readGraphDiscoveryTextFn";
 import { readGraphSchemaTextFn } from "~/authoring-mcp/fn/readGraphSchemaTextFn";
+import type { McpToolCall } from "~/authoring-mcp/type/McpToolCall";
 
 type GraphPage = Pick<GraphDiscoveryResult, "revision" | "snapshotId" | "nextCursor">;
 const staleGraphSnapshotCode = "STALE_GRAPH_SNAPSHOT";
 const graphCursorExpiredCode = "GRAPH_CURSOR_EXPIRED";
 const graphNodeNotFoundCode = "GRAPH_NODE_NOT_FOUND";
-type GraphToolCall = Parameters<typeof formatMcpToolCallFn>[0];
 
 const readGraphRecoveryCodeFn = (reason: string | undefined) =>
 	match(reason)
@@ -54,7 +54,7 @@ const readGraphDiscoveryRestartFn = (
 	{ kind, ...input }: GraphDiscoveryQuerySchema.Type,
 	code: GraphRecoveryCode,
 	{ revision, snapshotId }: Pick<GraphPage, "revision" | "snapshotId">,
-): GraphToolCall => {
+): McpToolCall => {
 	const args = readGraphRestartArgumentsFn(input, code);
 	return {
 		name: `graph_${kind}`,
@@ -69,7 +69,7 @@ const readGraphDiscoveryRestartFn = (
 	};
 };
 
-const readGraphBatchRestartFn = (input: GraphBatchQuerySchema.Type): GraphToolCall => ({
+const readGraphBatchRestartFn = (input: GraphBatchQuerySchema.Type): McpToolCall => ({
 	name: "graph_batch",
 	arguments: {
 		queries: input.queries.map(({ id, query }) => ({
@@ -84,7 +84,7 @@ const readGraphBatchRestartFn = (input: GraphBatchQuerySchema.Type): GraphToolCa
 const readGraphRecoveryResultFn = (
 	{ reason, message }: GraphQueryError,
 	code: GraphRecoveryCode,
-	restart?: GraphToolCall,
+	restart?: McpToolCall,
 ): CallToolResult => {
 	const recovery =
 		restart === undefined
@@ -116,7 +116,7 @@ const readGraphMissingNodeNavigationFn = (
 ) => ({
 	code: graphNodeNotFoundCode,
 	missingNodeIds,
-	reads: missingNodeIds.flatMap((nodeId): GraphToolCall[] => {
+	reads: missingNodeIds.flatMap((nodeId): McpToolCall[] => {
 		const separator = nodeId.indexOf(":");
 		const kind = GraphSearchQuerySchema.shape.nodeKinds
 			.unwrap()
@@ -337,11 +337,11 @@ type GraphBatchEntry = Pick<
 	Omit<ReturnType<typeof readGraphCallsFn>, "reads" | "matches"> & {
 		readonly code?: GraphRecoveryCode | typeof graphNodeNotFoundCode;
 		readonly missingNodeIds?: readonly string[];
-		readonly reads?: readonly GraphToolCall[];
+		readonly reads?: readonly McpToolCall[];
 		readonly matches?:
 			| ReturnType<typeof readGraphCallsFn>["matches"]
 			| ReturnType<typeof readGraphAuditMatchesFn>["matches"];
-		readonly restart?: GraphToolCall;
+		readonly restart?: McpToolCall;
 	};
 
 const readGraphSnapshotIdentityFn = ({
@@ -409,7 +409,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 }) {
 	const runGraphFn = (
 		effect: Effect.Effect<string | CallToolResult, unknown>,
-		readRestartFn?: (code: GraphRecoveryCode) => GraphToolCall,
+		readRestartFn?: (code: GraphRecoveryCode) => McpToolCall,
 	) =>
 		runToolFn(
 			effect.pipe(

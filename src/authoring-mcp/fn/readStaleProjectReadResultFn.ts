@@ -1,14 +1,12 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
+import type { McpToolCall } from "~/authoring-mcp/type/McpToolCall";
 
 /** A read can only continue on the publication from which its call was built. */
 export const readStaleProjectReadResultFn = (
 	expected: string | number | undefined,
 	current: string | number | undefined,
-	restart: {
-		readonly name: string;
-		readonly arguments: Record<string, unknown>;
-	},
+	restart: McpToolCall,
 ): CallToolResult | undefined => {
 	if (expected === undefined || expected === current) return undefined;
 	return {
