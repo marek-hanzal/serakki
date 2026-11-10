@@ -23,9 +23,3 @@ export const NoteFileSchema = z
 		id: "StudioProjectNoteFileSchema",
 		description: "One Note body stored under its ID in project.json.notes.",
 	});
-
-export type NoteFileSchema = typeof NoteFileSchema;
-
-export namespace NoteFileSchema {
-	export type Type = z.infer<NoteFileSchema>;
-}
