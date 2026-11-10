@@ -22,7 +22,6 @@ import { BackendConnection } from "~/backend-connection/service/BackendConnectio
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import type { SerakkiRouter } from "~/application-shell/type/SerakkiRouter";
 import { bootstrapLauncherFx } from "~/launcher/fx/bootstrapLauncherFx";
-import { refreshStudioServiceStatusFx } from "~/project-authoring/fx/refreshStudioServiceStatusFx";
 import { bootstrapWindowModeSyncFx } from "~/window-mode/fx/bootstrapWindowModeSyncFx";
 import { readGraphicsAvailabilityFx } from "~/tile-rendering/fx/readGraphicsAvailabilityFx";
 
@@ -81,7 +80,6 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(
 					return yield* Effect.fail(new RendererGraphicsUnavailableError());
 
 				yield* bootstrapGameDirectoryCatalogFx();
-				yield* refreshStudioServiceStatusFx.pipe(Effect.forkScoped);
 				yield* Effect.acquireRelease(
 					installRendererNativeDragGuardFx({
 						root: rootElement,

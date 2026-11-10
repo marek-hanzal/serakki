@@ -2,10 +2,8 @@ import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
-import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { StudioServiceStatusAtom } from "~/project-authoring/atom/StudioServiceStatusAtom";
 import { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost";
 import { createTestStudioProjectHostFx } from "~test/support/fx/createTestStudioProjectHostFx";
 import { refreshStudioServiceStatusFx } from "~/project-authoring/fx/refreshStudioServiceStatusFx";
@@ -18,7 +16,7 @@ afterEach(() => {
 });
 
 describe("refreshStudioServiceStatusFx", () => {
-	it("retains a readiness publication made before the React consumer mounts", async () => {
+	it("returns host readiness for Studio route admission", async () => {
 		const status = {
 			type: "ready" as const,
 		};
@@ -30,12 +28,8 @@ describe("refreshStudioServiceStatusFx", () => {
 				},
 			},
 		});
-		const registry = AtomRegistry.make({
-			defaultIdleTTL: 10,
-		});
-		await Effect.runPromise(
+		const result = await Effect.runPromise(
 			refreshStudioServiceStatusFx.pipe(
-				Effect.provideService(AtomRegistry.AtomRegistry, registry),
 				Effect.provideService(
 					StudioProjectHost,
 					Effect.runSync(
@@ -45,13 +39,10 @@ describe("refreshStudioServiceStatusFx", () => {
 			),
 		);
 
-		await new Promise((resolve) => setTimeout(resolve, 30));
-
-		expect(registry.get(StudioServiceStatusAtom)).toEqual(status);
-		registry.dispose();
+		expect(result).toEqual(status);
 	});
 
-	it("publishes unavailable when status IPC never settles", async () => {
+	it("returns unavailable when the host status request never settles", async () => {
 		vi.useFakeTimers();
 		Object.defineProperty(window, "serakki", {
 			configurable: true,
@@ -61,10 +52,8 @@ describe("refreshStudioServiceStatusFx", () => {
 				},
 			},
 		});
-		const registry = AtomRegistry.make();
 		const statusPromise = Effect.runPromise(
 			refreshStudioServiceStatusFx.pipe(
-				Effect.provideService(AtomRegistry.AtomRegistry, registry),
 				Effect.provideService(
 					StudioProjectHost,
 					Effect.runSync(
@@ -80,7 +69,5 @@ describe("refreshStudioServiceStatusFx", () => {
 		expect(status).toMatchObject({
 			type: "unavailable",
 		});
-		expect(registry.get(StudioServiceStatusAtom)).toEqual(status);
-		registry.dispose();
 	});
 });
