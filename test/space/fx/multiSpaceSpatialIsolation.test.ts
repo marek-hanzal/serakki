@@ -1,10 +1,9 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
 
-import { commitInteractionFx } from "~test/item-apply-receive/support/commitInteractionFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
@@ -20,7 +19,7 @@ const useTestGame = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
 	);
 
 describe("multi-space spatial isolation", () => {
-	it("rejects occupied cross-space drops and direct interactions atomically", () => {
+	it("rejects occupied cross-space drops with or without a matching interaction rule", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const movable = yield* spawnItemFx({
@@ -81,9 +80,22 @@ describe("multi-space spatial isolation", () => {
 						},
 					},
 				});
-				const interacted = yield* commitInteractionFx(source.id, target.id).pipe(
-					Effect.result,
-				);
+				const interacted = yield* dropItemFx({
+					kind: "exact",
+					source: {
+						itemId: source.id,
+						revision: source.revision,
+						location: source.location,
+					},
+					target: {
+						kind: "slot",
+						location: target.location,
+						occupant: {
+							itemId: target.id,
+							revision: target.revision,
+						},
+					},
+				});
 				const after = yield* readRuntimeFx();
 
 				return {
@@ -99,12 +111,10 @@ describe("multi-space spatial isolation", () => {
 			kind: DropItemResultKind.Reject,
 			reason: DropItemRejectedReason.InvalidTarget,
 		});
-		expect(Result.isFailure(result.interacted)).toBe(true);
-		if (Result.isFailure(result.interacted)) {
-			expect(result.interacted.failure).toMatchObject({
-				_tag: "CrossSpaceBoardOperationError",
-			});
-		}
+		expect(result.interacted).toMatchObject({
+			kind: DropItemResultKind.Reject,
+			reason: DropItemRejectedReason.InvalidTarget,
+		});
 		expect(result.after).toEqual(result.before);
 	});
 });

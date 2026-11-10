@@ -38,13 +38,12 @@ export const applyItemOutcomeFx = Effect.fnUntraced(function* ({
 	const results: PlacementPlan[] = [];
 	let quantity = drop.quantity;
 	if (usesRandomBoardPlacement) {
-		const item = yield* resolveItemFx({
+		yield* resolveItemFx({
 			itemUid: drop.itemUid,
 		});
 		// Bound individual random origins by canonical Board capacity before any draws or IDs.
 		yield* assertDropPlacementCapacityFx({
-			drop,
-			item,
+			quantity: drop.quantity,
 			origin: placementOrigin,
 			runtime: destinationRuntime,
 		});

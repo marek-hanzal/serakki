@@ -3,7 +3,6 @@ import { Effect } from "effect";
 
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 
@@ -26,8 +25,7 @@ export const planDropPlacementFx = Effect.fnUntraced(function* ({
 		itemUid: drop.itemUid,
 	});
 	yield* assertDropPlacementCapacityFx({
-		drop,
-		item,
+		quantity: drop.quantity,
 		origin,
 		runtime,
 	});
@@ -39,9 +37,7 @@ export const planDropPlacementFx = Effect.fnUntraced(function* ({
 		runtime,
 	});
 	return yield* assertPlacementPlanCompleteFx({
-		drop,
 		plan,
 		quantity: drop.quantity,
-		reason: PlacementUnavailableError.Reason.BoardFull,
 	});
 });

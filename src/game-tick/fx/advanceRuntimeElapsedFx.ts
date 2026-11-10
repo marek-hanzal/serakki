@@ -15,7 +15,6 @@ import type { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidErr
 import { modifyRuntimeWithTransitionFx } from "~/game-runtime/fx/modifyRuntimeWithTransitionFx";
 import type { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import type { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
-import type { PlacementPlanInvalidError } from "~/item-placement/error/PlacementPlanInvalidError";
 import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import type { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
@@ -42,7 +41,6 @@ export namespace advanceRuntimeElapsedFx {
 		| SpaceNotFoundError
 		| RuntimeInvalidError
 		| ItemNotFoundError
-		| PlacementPlanInvalidError
 		| PlacementUnavailableError
 		| ProductionLineNotFoundError
 		| JobOwnerBusyError

@@ -218,7 +218,6 @@ export const dropItemFx = Effect.fnUntraced(function* (command: DropItemCommand)
 			Effect.catchTags({
 				ItemHeldError: blockedFx,
 				ItemHoldConflictError: () => rejectedFx(rejectedFn("stale-source")),
-				CrossSpaceBoardOperationError: () => rejectedFx(rejectedFn("invalid-target")),
 				InteractionRuleNotFoundError: () => rejectedFx(rejectedFn("invalid-target")),
 				ItemNotFoundError: (error) =>
 					rejectedFx(

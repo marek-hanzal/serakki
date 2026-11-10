@@ -68,9 +68,6 @@ it("blocks Previous Self Drop into its own room while retaining ready work and a
 				error: {
 					_tag: "DropDestinationUnavailableError",
 					reason: "self-inventory",
-					cause: {
-						reason: "inventory:self",
-					},
 				},
 			});
 			expect(

@@ -85,7 +85,6 @@ it("rejects insufficient enabled-cell capacity before allocating identities", ()
 				expect(rejected.failure).toMatchObject({
 					_tag: "PlacementUnavailableError",
 					reason: "board:full",
-					remainingQuantity: 1,
 				});
 			expect(identities).toBe(0);
 			const accepted = yield* planDropPlacementFx(props);

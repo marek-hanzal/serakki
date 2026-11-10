@@ -42,10 +42,6 @@ export const relocateBoardItemFx = Effect.fnUntraced(function* ({
 		}).has(item)
 	)
 		return yield* new PlacementUnavailableError({
-			itemUid: item.item.uid,
-			placement,
-			quantity: 1,
-			remainingQuantity: 1,
 			reason: PlacementUnavailableError.Reason.OwnInventory,
 		});
 	const [location] = yield* readBoardPlacementLocationsFx({
@@ -60,10 +56,6 @@ export const relocateBoardItemFx = Effect.fnUntraced(function* ({
 	if (location === undefined)
 		return yield* Effect.fail(
 			new PlacementUnavailableError({
-				itemUid: item.item.uid,
-				placement,
-				quantity: 1,
-				remainingQuantity: 1,
 				reason: PlacementUnavailableError.Reason.BoardFull,
 			}),
 		);

@@ -11,7 +11,6 @@ import { assertPlacementPlanCompleteFx } from "~/item-placement/fx/assertPlaceme
 import { planBoardPlacementFx } from "~/item-placement/fx/planBoardPlacementFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
-import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { readGridLocationItemAtFn } from "~/item-location/fn/readGridLocationItemAtFn";
 import { CheatItemPositionUnavailableError } from "~/game-cheat/error/CheatItemPositionUnavailableError";
@@ -31,12 +30,6 @@ export const spawnCheatItemFx = Effect.fnUntraced(function* ({
 	const item = yield* resolveItemFx({
 		itemUid,
 	});
-	const drop = {
-		type: "item" as const,
-		itemUid,
-		placement: PlacementSchema.enum.Drop,
-		quantity: 1 as const,
-	};
 
 	return yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
@@ -96,10 +89,8 @@ export const spawnCheatItemFx = Effect.fnUntraced(function* ({
 				runtime,
 			});
 			yield* assertPlacementPlanCompleteFx({
-				drop,
 				plan,
 				quantity: 1,
-				reason: PlacementUnavailableError.Reason.BoardFull,
 			});
 			const nextRuntime = applyPlacementPlanFn({
 				plan,

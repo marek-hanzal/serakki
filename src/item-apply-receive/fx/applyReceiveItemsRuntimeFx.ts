@@ -5,7 +5,6 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import { CrossSpaceBoardOperationError } from "~/item-location/error/CrossSpaceBoardOperationError";
 import { InteractionSameItemError } from "~/item-apply-receive/error/InteractionSameItemError";
 import { applyInteractionRuntimeFx } from "~/item-apply-receive/fx/applyInteractionRuntimeFx";
 import { makeInteractionRandomFx } from "~/item-apply-receive/fx/makeInteractionRandomFx";
@@ -31,7 +30,7 @@ export namespace applyReceiveItemsRuntimeFx {
 	}
 }
 
-/** Applies one directional interaction to participants admitted in the caller's current atomic draft. */
+/** Applies one directional interaction to same-Space participants admitted in the caller's atomic draft. */
 export const applyReceiveItemsRuntimeFx = Effect.fnUntraced(function* ({
 	runtime,
 	source,
@@ -43,14 +42,6 @@ export const applyReceiveItemsRuntimeFx = Effect.fnUntraced(function* ({
 				itemId: source.id,
 			}),
 		);
-	if (source.location.space !== target.location.space) {
-		return yield* Effect.fail(
-			new CrossSpaceBoardOperationError({
-				fromSpace: source.location.space,
-				toSpace: target.location.space,
-			}),
-		);
-	}
 
 	yield* assertItemAvailableFx(source);
 	yield* assertItemAvailableFx(target);

@@ -18,7 +18,6 @@ import type { ProductionLineNotFoundError } from "~/production/error/ProductionL
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
-import { PlacementPlanInvalidError } from "~/item-placement/error/PlacementPlanInvalidError";
 import { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
@@ -50,7 +49,6 @@ type MoveOutcomeError =
 	| JobOwnerBusyError
 	| PlacementUnavailableError
 	| RuntimeInvalidError
-	| PlacementPlanInvalidError
 	| InputRunPlanInvalidError
 	| SpaceNotFoundError;
 
@@ -189,8 +187,6 @@ export const applyMoveOutcomeFx: (props: MoveOutcomeProps) => Effect.Effect<
 	const blockedFx = (reason: MoveBlockedError["reason"]) =>
 		Effect.fail(
 			new MoveBlockedError({
-				itemId: source.id,
-				itemUid: source.item.uid,
 				reason,
 			}),
 		);

@@ -2,23 +2,20 @@ import { Effect } from "effect";
 
 import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import type { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import { readGridLocationKeyFn } from "~/item-location/fn/readGridLocationKeyFn";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
-import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { readBoardLocationsFn } from "~/item-placement/fn/readBoardLocationsFn";
 
 /** Admits the complete quantity before placement consumes randomness or allocates identities. */
 export const assertDropPlacementCapacityFx = Effect.fnUntraced(function* ({
-	drop,
-	item,
+	quantity,
 	origin,
 	runtime,
 }: {
-	readonly drop: ResolvedOutcome.Item;
-	readonly item: ItemSchema.Type;
+	readonly quantity: PositiveIntegerSchema.Type;
 	readonly origin: BoardLocationSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 }) {
@@ -44,15 +41,11 @@ export const assertDropPlacementCapacityFx = Effect.fnUntraced(function* ({
 			geometry,
 			space: boardSpace,
 		}).length - occupied.size;
-	if (available >= drop.quantity) return;
+	if (available >= quantity) return;
 
 	return yield* Effect.fail(
 		new PlacementUnavailableError({
-			itemUid: item.uid,
-			placement: drop.placement,
-			quantity: drop.quantity,
 			reason: PlacementUnavailableError.Reason.BoardFull,
-			remainingQuantity: drop.quantity - available,
 		}),
 	);
 });

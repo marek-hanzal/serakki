@@ -106,10 +106,6 @@ export const forceRemoveRuntimeItemFx = Effect.fnUntraced(function* ({
 			}).length === 0
 		)
 			return yield* new PlacementUnavailableError({
-				itemUid: replacement.item.uid,
-				placement: "drop",
-				quantity: 1,
-				remainingQuantity: 1,
 				reason: PlacementUnavailableError.Reason.BoardFull,
 			});
 		const placed = applyPlacementPlanFn({

@@ -256,8 +256,7 @@ describe("Apply/Receive atomicity", () => {
 		if (Result.isFailure(result.attempt)) {
 			expect(result.attempt.failure).toMatchObject({
 				_tag: "PlacementUnavailableError",
-				itemUid: "output",
-				remainingQuantity: 2,
+				reason: "board:full",
 			});
 		}
 		expect(result.after).toEqual(result.before);

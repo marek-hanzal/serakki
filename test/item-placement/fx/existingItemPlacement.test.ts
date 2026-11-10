@@ -180,10 +180,6 @@ it("rejects a full enabled-cell destination without allocating revisions", () =>
 					...result.failure,
 				}).toEqual({
 					_tag: "PlacementUnavailableError",
-					itemUid: "log",
-					placement: "drop",
-					quantity: 1,
-					remainingQuantity: 1,
 					reason: "board:full",
 				});
 		}).pipe(

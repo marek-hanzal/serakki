@@ -21,7 +21,6 @@ import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundErro
 import type { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
 import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import type { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
-import type { PlacementPlanInvalidError } from "~/item-placement/error/PlacementPlanInvalidError";
 import type { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
 
 interface InteractionRuntimeProps {
@@ -52,7 +51,6 @@ export type OutcomeRuntimeError =
 	| PlacementUnavailableError
 	| ProductionLineNotFoundError
 	| RuntimeInvalidError
-	| PlacementPlanInvalidError
 	| InputRunPlanInvalidError
 	| SpaceNotFoundError;
 

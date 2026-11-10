@@ -11,7 +11,6 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
 import { commitInteractionFx } from "~test/item-apply-receive/support/commitInteractionFx";
 import { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
-import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { startLineFx } from "~/production-job/fx/startLineFx";
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import {
@@ -187,13 +186,6 @@ it("keeps direct transport's original placement failure and does not publish the
 it("does not treat a defect with a transport rejection tag as an unavailable candidate", () => {
 	const defect = new DropDestinationUnavailableError({
 		reason: "full",
-		cause: new PlacementUnavailableError({
-			itemUid: "owner",
-			placement: "drop",
-			quantity: 1,
-			remainingQuantity: 1,
-			reason: "board:full",
-		}),
 	});
 	const result = Effect.runSync(
 		Effect.gen(function* () {

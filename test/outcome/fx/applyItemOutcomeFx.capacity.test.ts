@@ -115,8 +115,7 @@ describe("random Item outcome capacity", () => {
 			_tag: "Failure",
 			failure: {
 				_tag: "PlacementUnavailableError",
-				quantity: hugeQuantity,
-				remainingQuantity: hugeQuantity - 2,
+				reason: "board:full",
 			},
 		});
 		expect(result.nextRandom).toBe(0.9);
@@ -191,8 +190,7 @@ describe("random Item outcome capacity", () => {
 			_tag: "Failure",
 			failure: {
 				_tag: "PlacementUnavailableError",
-				quantity: hugeQuantity,
-				remainingQuantity: hugeQuantity - 3,
+				reason: "board:full",
 			},
 		});
 		expect(identities).toBe(0);
