@@ -1,56 +1,45 @@
 import { Effect, SubscriptionRef } from "effect";
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import type { StudioBuildMajorUpdateConfirmation } from "~/studio-build/type/StudioBuildMajorUpdateConfirmation";
-import { readStudioBuildInstallPlanFn } from "~/studio-build/fn/readStudioBuildInstallPlanFn";
+import { readMajorFn } from "~/game-version/fn/readMajorFn";
 import type { StudioProjectBuildSchema } from "~/studio-build/schema/StudioProjectBuildSchema";
-
-const matchesConfirmationFn = (
-	actual: StudioBuildMajorUpdateConfirmation,
-	candidate: StudioBuildMajorUpdateConfirmation | undefined,
-) =>
-	candidate !== undefined &&
-	candidate.installedContentHash === actual.installedContentHash &&
-	candidate.installedVersion === actual.installedVersion &&
-	candidate.targetContentHash === actual.targetContentHash &&
-	candidate.targetVersion === actual.targetVersion;
 
 /** Admits, rereads, and installs one exact Studio Build against current catalog truth. */
 export const installBuiltStudioGameDirectoryFx = Effect.fn("installBuiltStudioGameDirectoryFx")(
 	function* ({
 		artifact,
 		catalog,
-		confirmation,
 	}: {
 		readonly artifact: StudioProjectBuildSchema.Type;
 		readonly catalog: GameDirectoryCatalog;
-		readonly confirmation?: StudioBuildMajorUpdateConfirmation;
 	}) {
 		const contentHash = artifact.contentHash;
 		const catalogState = yield* SubscriptionRef.get(catalog.state);
 		if (catalogState.type !== "ready") {
 			return yield* Effect.fail(new Error("Game catalog is not ready."));
 		}
-		const plan = readStudioBuildInstallPlanFn({
-			games: catalogState.games,
-			artifact: {
-				projectId: artifact.projectId,
-				version: artifact.version,
-				contentHash,
-			},
-		});
+		const installed = catalogState.games.find(
+			({ packageId }) => packageId === artifact.projectId,
+		);
 		if (
-			plan.confirmation !== undefined &&
-			!matchesConfirmationFn(plan.confirmation, confirmation)
+			installed !== undefined &&
+			readMajorFn(installed.version).major !== readMajorFn(artifact.version).major
 		) {
 			return yield* Effect.fail(
-				new Error("Updating across gameplay major versions requires confirmation."),
+				new Error("The registered game has a different gameplay major version."),
 			);
 		}
 		return yield* catalog.installFx({
 			packageId: artifact.projectId,
 			expectedRevision: artifact.revision,
 			contentHash,
-			expectedCurrent: plan.expectedCurrent,
+			expectedCurrent:
+				installed === undefined
+					? null
+					: {
+							packageId: installed.packageId,
+							contentHash: installed.contentHash,
+							version: installed.version,
+						},
 		});
 	},
 );

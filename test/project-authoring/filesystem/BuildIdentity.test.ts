@@ -6,11 +6,9 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { match } from "ts-pattern";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 
 import { installBuiltStudioGameDirectoryFx } from "~/studio-build/fx/installBuiltStudioGameDirectoryFx";
-import { readStudioBuildInstallPlanFn } from "~/studio-build/fn/readStudioBuildInstallPlanFn";
 import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
@@ -25,7 +23,7 @@ beforeEach(async () => {
 });
 afterEach(async () => harness.close());
 
-const setupFn = async (installedMajor?: number) => {
+const setupFn = async () => {
 	const fileSystem = Effect.runSync(
 		FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
 	);
@@ -44,20 +42,7 @@ const setupFn = async (installedMajor?: number) => {
 	const project = await harness.createProject(repository, "project-identity");
 	const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 	if (root === null) throw new Error("Missing project root.");
-	let installed: readonly GameDirectoryFileSchema.Type[] =
-		installedMajor === undefined
-			? []
-			: [
-					{
-						packageId: project.projectId,
-						title: "Installed",
-						version: `${installedMajor}.0`,
-						contentHash: "a".repeat(64),
-						serakki: SerakkiAppVersion,
-						source: "user",
-						overridesBundled: false,
-					},
-				];
+	let installed: readonly GameDirectoryFileSchema.Type[] = [];
 	const consumeFx = vi.fn((path: string) =>
 		readGameDirectoryFx({
 			input: path,
@@ -181,9 +166,9 @@ it.each([
 	"refresh",
 	"version-return",
 ] as const)(
-	"rejects delayed major confirmation after %s before consuming the artifact",
+	"rejects a stale install after %s before consuming the artifact",
 	async (change) => {
-		const { repository, project, catalog, replaceFromDiskFn, consumeFx } = await setupFn(2);
+		const { repository, project, catalog, replaceFromDiskFn, consumeFx } = await setupFn();
 		const artifact = await Effect.runPromise(
 			repository.buildProjectFx({
 				projectId: project.projectId,
@@ -192,16 +177,10 @@ it.each([
 		const contentHash = artifact.contentHash;
 		if (contentHash === undefined) throw new Error("Native Build has no content hash.");
 		const before = Effect.runSync(SubscriptionRef.get(catalog.state));
-		if (before.type !== "ready") throw new Error("Missing installed package.");
-		const plan = readStudioBuildInstallPlanFn({
-			games: before.games,
-			artifact: {
-				projectId: artifact.projectId,
-				version: artifact.version,
-				contentHash,
-			},
+		expect(before).toEqual({
+			type: "ready",
+			games: [],
 		});
-		if (plan.confirmation === undefined) throw new Error("Expected major confirmation.");
 		await match(change)
 			.with("refresh", () => replaceFromDiskFn())
 			.with("version-return", async () => {
@@ -229,7 +208,6 @@ it.each([
 			Effect.runPromise(
 				installBuiltStudioGameDirectoryFx({
 					artifact,
-					confirmation: plan.confirmation,
 					catalog,
 				}),
 			),

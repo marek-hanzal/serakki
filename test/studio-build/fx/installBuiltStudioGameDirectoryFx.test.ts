@@ -1,13 +1,12 @@
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
-import { Effect } from "effect";
+import { Effect, SubscriptionRef } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
 import { installBuiltStudioGameDirectoryFx } from "~/studio-build/fx/installBuiltStudioGameDirectoryFx";
-import { readStudioBuildInstallPlanFn } from "~/studio-build/fn/readStudioBuildInstallPlanFn";
 import type { StudioProjectBuildSchema } from "~/studio-build/schema/StudioProjectBuildSchema";
 import {
 	studioTestConfig,
@@ -42,26 +41,18 @@ const artifact = {
 	})),
 } satisfies StudioProjectBuildSchema.Type;
 
-const descriptor = (
-	version: GameDirectoryFileSchema.Type["version"],
-	source: GameDirectoryFileSchema.Type["source"] = "user",
-	contentHash = "a".repeat(64),
-): GameDirectoryFileSchema.Type => ({
-	packageId: artifact.projectId,
-	contentHash,
-	title: "Installed title is not identity",
-	version,
-	serakki: SerakkiAppVersion,
-	source,
-	overridesBundled: false,
-});
-
 describe("Studio Build install admission", () => {
-	it("blocks an unconfirmed major update before artifact read or catalog mutation", async () => {
-		const installed = descriptor("1.5");
-		const install = vi.fn(() =>
-			Effect.succeed(descriptor("2.0", "user", artifact.contentHash)),
-		);
+	it("blocks a different gameplay major before artifact read or catalog mutation", async () => {
+		const installed = {
+			packageId: artifact.projectId,
+			contentHash: "a".repeat(64),
+			title: "Installed",
+			version: "2.0",
+			serakki: SerakkiAppVersion,
+			source: "user",
+			overridesBundled: false,
+		} satisfies GameDirectoryFileSchema.Type;
+		const install = vi.fn(() => Effect.succeed(installed));
 		const catalog = Effect.runSync(
 			createGameDirectoryCatalogFx().pipe(
 				Effect.provideService(GameDirectoryStorage, {
@@ -74,48 +65,16 @@ describe("Studio Build install admission", () => {
 			),
 		);
 		await Effect.runPromise(catalog.refreshFx);
+		const before = Effect.runSync(SubscriptionRef.get(catalog.state));
 		await expect(
 			Effect.runPromise(
 				installBuiltStudioGameDirectoryFx({
-					artifact: {
-						...artifact,
-						version: "2.0",
-					},
+					artifact,
 					catalog,
 				}),
 			),
-		).rejects.toThrow("requires confirmation");
+		).rejects.toThrow("different gameplay major version");
 		expect(install).not.toHaveBeenCalled();
-
-		const plan = readStudioBuildInstallPlanFn({
-			games: [
-				installed,
-			],
-			artifact: {
-				...artifact,
-				version: "2.0",
-			},
-		});
-		await expect(
-			Effect.runPromise(
-				installBuiltStudioGameDirectoryFx({
-					artifact: {
-						...artifact,
-						version: "2.0",
-					},
-					catalog,
-					confirmation: plan.confirmation,
-				}),
-			),
-		).resolves.toMatchObject({
-			packageId: artifact.projectId,
-			version: "2.0",
-		});
-		expect(install).toHaveBeenCalledOnce();
-		expect(install).toHaveBeenCalledWith({
-			packageId: artifact.projectId,
-			expectedRevision: artifact.revision,
-			contentHash: artifact.contentHash,
-		});
+		expect(Effect.runSync(SubscriptionRef.get(catalog.state))).toBe(before);
 	});
 });
