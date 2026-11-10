@@ -102,7 +102,6 @@ describe("exact-Game Cheat command result", () => {
 		await vi.waitFor(() =>
 			expect(registry.get(atom)).toEqual({
 				kind: "saved",
-				action: "speed-up-gameplay",
 			}),
 		);
 		expect(admittedFn).toHaveBeenCalledOnce();
@@ -137,7 +136,6 @@ describe("exact-Game Cheat command result", () => {
 		await vi.waitFor(() =>
 			expect(registry.get(atom)).toEqual({
 				kind: "error",
-				action: "control",
 				error,
 			}),
 		);
@@ -196,7 +194,6 @@ describe("exact-Game Cheat command result", () => {
 		await completed;
 		expect(registry.get(atom)).toEqual({
 			kind: "pending",
-			action: "control",
 		});
 		const retryFn = vi.fn();
 		registry.set(atom, {
@@ -217,7 +214,6 @@ describe("exact-Game Cheat command result", () => {
 		registry.set(atom, command);
 		expect(registry.get(atom)).toEqual({
 			kind: "pending",
-			action: "control",
 		});
 		unmountFn();
 		await vi.waitFor(() => expect(interruptedFn).toHaveBeenCalledOnce());
@@ -228,7 +224,6 @@ describe("exact-Game Cheat command result", () => {
 		registry.set(atom, command);
 		expect(registry.get(atom)).toEqual({
 			kind: "pending",
-			action: "control",
 		});
 		registry.dispose();
 		await vi.waitFor(() => expect(interruptedFn).toHaveBeenCalledTimes(2));

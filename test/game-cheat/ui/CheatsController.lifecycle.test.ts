@@ -218,7 +218,6 @@ it("settles a mutation accepted before revocation without admitting same-tick Ba
 		expect(probe.closeFn).not.toHaveBeenCalled();
 		expect(probe.registry.get(updateGameCheatsAtom(game))).toEqual({
 			kind: "pending",
-			action: "speed-up-gameplay",
 		});
 	} finally {
 		await act(async () => {

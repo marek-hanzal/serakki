@@ -9,8 +9,6 @@ import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactC
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 
-type UpdateGameCheatsAction = "speed-up-gameplay" | "control";
-
 export namespace updateGameCheatsAtom {
 	export type Command =
 		| {
@@ -28,16 +26,13 @@ export namespace updateGameCheatsAtom {
 		  }
 		| {
 				readonly kind: "pending";
-				readonly action: UpdateGameCheatsAction;
 		  }
 		| {
 				readonly kind: "error";
-				readonly action: UpdateGameCheatsAction;
 				readonly error: unknown;
 		  }
 		| {
 				readonly kind: "saved";
-				readonly action: Exclude<UpdateGameCheatsAction, "control">;
 		  };
 }
 
@@ -116,14 +111,12 @@ export const updateGameCheatsAtom = Effect.runSync(
 				if (unresolved || interrupted)
 					return {
 						kind: "pending",
-						action: request.command.action,
 					};
 				if (AsyncResult.isFailure(result)) {
 					const failure = readExactCauseFailureFn(result.cause);
 					if (Option.isNone(failure)) throw result.cause;
 					return {
 						kind: "error",
-						action: request.command.action,
 						error: failure.value,
 					};
 				}
@@ -133,7 +126,6 @@ export const updateGameCheatsAtom = Effect.runSync(
 						}
 					: {
 							kind: "saved",
-							action: request.command.action,
 						};
 			},
 			(context, command: updateGameCheatsAtom.Command) => {
