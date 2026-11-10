@@ -8,7 +8,3 @@ export const GameTimeIssueSchema = z
 	.meta({
 		id: "GameTimeIssueSchema",
 	});
-export type GameTimeIssueSchema = typeof GameTimeIssueSchema;
-export namespace GameTimeIssueSchema {
-	export type Type = z.infer<GameTimeIssueSchema>;
-}

@@ -41,9 +41,3 @@ export const RuntimeCheckIssueSchema = z
 		id: "RuntimeCheckIssueSchema",
 		description: "One explicitly reported runtime invariant violation.",
 	});
-
-export type RuntimeCheckIssueSchema = typeof RuntimeCheckIssueSchema;
-
-export namespace RuntimeCheckIssueSchema {
-	export type Type = z.infer<RuntimeCheckIssueSchema>;
-}

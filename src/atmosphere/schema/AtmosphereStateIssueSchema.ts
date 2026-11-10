@@ -14,7 +14,3 @@ export const AtmosphereStateIssueSchema = z
 		id: "AtmosphereStateIssueSchema",
 		description: "An atmosphere override refers to a missing Space or environment.",
 	});
-export type AtmosphereStateIssueSchema = typeof AtmosphereStateIssueSchema;
-export namespace AtmosphereStateIssueSchema {
-	export type Type = z.infer<AtmosphereStateIssueSchema>;
-}

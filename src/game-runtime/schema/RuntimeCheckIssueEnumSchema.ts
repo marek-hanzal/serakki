@@ -23,9 +23,3 @@ export const RuntimeCheckIssueEnumSchema = z
 		id: "RuntimeCheckIssueEnumSchema",
 		description: "The finite vocabulary of runtime invariant violations.",
 	});
-
-export type RuntimeCheckIssueEnumSchema = typeof RuntimeCheckIssueEnumSchema;
-
-export namespace RuntimeCheckIssueEnumSchema {
-	export type Type = z.infer<RuntimeCheckIssueEnumSchema>;
-}

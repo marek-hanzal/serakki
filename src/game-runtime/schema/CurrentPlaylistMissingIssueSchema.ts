@@ -14,9 +14,3 @@ export const CurrentPlaylistMissingIssueSchema = z
 		id: "CurrentPlaylistMissingIssueSchema",
 		description: "The active background playlist is absent from the loaded Game configuration.",
 	});
-
-export type CurrentPlaylistMissingIssueSchema = typeof CurrentPlaylistMissingIssueSchema;
-
-export namespace CurrentPlaylistMissingIssueSchema {
-	export type Type = z.infer<CurrentPlaylistMissingIssueSchema>;
-}
