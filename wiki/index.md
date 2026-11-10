@@ -16,6 +16,7 @@ Serakki is a game of [Items](glossary.md#item), places, and surprising interacti
 | Make another [Item](glossary.md#item) start work | [Orders](studio/orders.md) |
 | Add health, wear, or fatigue | [Counters](studio/counters.md) |
 | Give a place its light and mood | [Atmospheres](studio/atmospheres.md) |
+| Generate matching item artwork and maps | [Artwork generation](studio/media.md#generate-matching-artwork-and-maps) |
 | Make surfaces shine or glow | [Materials](studio/materials.md) |
 | Store Items inside another Item | [Inventories](studio/inventories.md) |
 | Build a specific mechanic | [Examples](studio/patterns.md) |

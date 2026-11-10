@@ -220,9 +220,15 @@ In Studio, start work on **Board** and inspect the producer's live detail. [Guid
 
 ## Material
 
-A reusable visual surface made from base Artwork and optional normal, roughness, metallic, specular, Emissive and Glow settings. Items and Atmosphere backgrounds can share it.
+A reusable visual surface made from base Artwork and optional normal, roughness, metallic, specular, translucency, Emissive and Glow settings. Items and Atmosphere backgrounds can share it.
 
 In Studio, open **Visuals → Materials**, then assign one through an Item's **Visuals → Artwork**. [Guide](studio/materials.md).
+
+## Mini-PBR
+
+Serakki's surface lighting model for Artwork. Maps describe how surface relief, reflection and translucency respond to light. Emissive and Glow add visible emission and can have their own Bloom.
+
+In Studio, choose the channels you need in **Visuals → Materials**. [Guide](studio/materials.md#choose-the-surface).
 
 ## Move
 
@@ -349,6 +355,12 @@ In the game, open **Settings → Game → Simple mode**. A recipe's **Interface 
 A reusable room design with Board dimensions, enabled cells, starting Items and an Atmosphere. The shared global room and Item-owned Inventories can use the same design.
 
 In Studio, open **Game → Spaces**. [Guide](studio/authoring.md#put-it-in-a-space).
+
+## Subsurface scattering
+
+Also called SSS. Light entering a thin material spreads through it, as when a lamp makes wax or a leaf appear lit from within. A transmission mask selects where light can pass. A thickness map controls how much is absorbed.
+
+In Studio, open the Material's **Translucency** tab. [Guide](studio/materials.md#let-light-pass-through-wax).
 
 ## Tick
 
