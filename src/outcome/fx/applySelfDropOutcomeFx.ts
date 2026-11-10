@@ -45,7 +45,6 @@ export const applySelfDropOutcomeFx = Effect.fnUntraced(function* ({
 						.with(PlacementUnavailableError.Reason.BoardFull, () => "full")
 						.with(PlacementUnavailableError.Reason.OwnInventory, () => "self-inventory")
 						.exhaustive(),
-					ownerItemId: owner.id,
 				}),
 			),
 		),

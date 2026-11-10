@@ -57,7 +57,6 @@ export const resolveDropPlacementFx = Effect.fnUntraced(function* ({
 					if (!runtime.items.some(({ id }) => id === ownerItemId))
 						return yield* new DropDestinationUnavailableError({
 							reason: "missing-owner",
-							ownerItemId,
 						});
 					return yield* resolveSpaceInstanceFx({
 						runtime,

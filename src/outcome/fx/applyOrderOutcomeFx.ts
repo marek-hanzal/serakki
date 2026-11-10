@@ -41,7 +41,5 @@ export const applyOrderOutcomeFx = Effect.fnUntraced(function* ({
 		);
 		if (accepted !== undefined) return accepted;
 	}
-	return yield* new OrderUnavailableError({
-		productionUid: outcome.productionUid,
-	});
+	return yield* new OrderUnavailableError();
 });

@@ -36,12 +36,7 @@ export const applyReceiveItemsRuntimeFx = Effect.fnUntraced(function* ({
 	source,
 	target,
 }: applyReceiveItemsRuntimeFx.Props) {
-	if (source.id === target.id)
-		return yield* Effect.fail(
-			new InteractionSameItemError({
-				itemId: source.id,
-			}),
-		);
+	if (source.id === target.id) return yield* new InteractionSameItemError();
 
 	yield* assertItemAvailableFx(source);
 	yield* assertItemAvailableFx(target);

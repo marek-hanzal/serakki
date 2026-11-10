@@ -14,25 +14,20 @@ import { InteractionUnavailableError } from "~/item-apply-receive/error/Interact
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
 interface PreparedBranch {
-	readonly branch: "dragged" | "target";
 	readonly subject: RuntimeItemSchema.Type;
 	readonly outcome: resolveOutcomeTableFx.Result;
 }
 
 const assertInteractionAvailabilityFx = Effect.fnUntraced(function* ({
-	rule,
 	conditionUid,
 	owner,
 	subject,
-	branch,
 	conditionRuntime,
 	contextRuntime,
 }: {
-	readonly rule: InteractionSchema.Type;
 	readonly conditionUid: string;
 	readonly owner: RuntimeItemSchema.Type;
 	readonly subject: RuntimeItemSchema.Type;
-	readonly branch: PreparedBranch["branch"];
 	readonly conditionRuntime: RuntimeSchema.Type;
 	readonly contextRuntime: RuntimeSchema.Type;
 }) {
@@ -45,16 +40,7 @@ const assertInteractionAvailabilityFx = Effect.fnUntraced(function* ({
 		subjectItemId: subject.id,
 		subject,
 	});
-	if (!availability.active)
-		return yield* new InteractionUnavailableError({
-			interactionUid: rule.uid,
-			branch,
-			reason: "availability-unmet",
-			conditionUid,
-			ruleSetUid: availability.ruleSetUid,
-			ruleIndex: availability.ruleIndex,
-			hint: availability.hint,
-		});
+	if (!availability.active) return yield* new InteractionUnavailableError();
 });
 
 /** Both branches resolve against one pre-interaction world and settle in owner-first order. */
@@ -104,16 +90,13 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(function* ({
 		const { available, ...outcome } = action;
 		if (available !== undefined)
 			yield* assertInteractionAvailabilityFx({
-				rule,
 				conditionUid: available,
 				owner,
 				subject,
-				branch,
 				conditionRuntime,
 				contextRuntime: runtime,
 			});
 		prepared.push({
-			branch,
 			subject,
 			outcome: yield* resolveOutcomeTableFx({
 				definitions: owner.item,
@@ -151,17 +134,13 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(function* ({
 		...draft,
 		items: interactionItems,
 	};
-	for (const { branch, subject, outcome } of prepared) {
+	for (const { subject, outcome } of prepared) {
 		const liveIndex =
 			runtimeItemIndex?.findSlotFn(draft.items, subject.id) ??
 			draft.items.findIndex(({ id }) => id === subject.id);
 		const live = draft.items[liveIndex];
 		if (live === undefined || live.item.uid !== subject.item.uid)
-			return yield* new InteractionUnavailableError({
-				interactionUid: rule.uid,
-				branch,
-				reason: "subject-changed",
-			});
+			return yield* new InteractionUnavailableError();
 		const applied = yield* applyOutcomeTableFx({
 			outcome,
 			runtime: draft,

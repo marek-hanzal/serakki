@@ -23,9 +23,7 @@ export const assertRevisionFx = Effect.fnUntraced(function* ({
 	if (actualRevision !== expectedRevision) {
 		return yield* Effect.fail(
 			new RevisionConflictError({
-				actualRevision,
 				entityId,
-				expectedRevision,
 			}),
 		);
 	}

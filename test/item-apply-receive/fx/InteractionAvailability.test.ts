@@ -1,12 +1,15 @@
 import { match } from "ts-pattern";
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import { commitInteractionFx } from "~test/item-apply-receive/support/commitInteractionFx";
+import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
+import {
+	createInteractionTestConfig,
+	exactDropCommandFn,
+} from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 
@@ -27,7 +30,6 @@ it.each([
 				const ownerBranch = on === "apply" ? "dragged" : "receiver";
 				const counterpartyBranch = on === "apply" ? "receiver" : "dragged";
 				const branch = gate === "owner" ? ownerBranch : counterpartyBranch;
-				const runtimeBranch = branch === "receiver" ? "target" : "dragged";
 				const config = createInteractionTestConfig({
 					rule: [
 						{
@@ -164,12 +166,10 @@ it.each([
 								},
 							},
 						});
-						const sourceId = on === "apply" ? author.id : other.id;
-						const targetId = on === "apply" ? other.id : author.id;
+						const source = on === "apply" ? author : other;
+						const target = on === "apply" ? other : author;
 						const before = yield* readRuntimeFx();
-						const result = yield* Effect.result(
-							commitInteractionFx(sourceId, targetId),
-						);
+						const result = yield* dropItemFx(exactDropCommandFn(source, target));
 						return {
 							before,
 							result,
@@ -182,21 +182,17 @@ it.each([
 					),
 				);
 				if (blocked) {
-					expect(Result.isFailure(observed.result)).toBe(true);
-					if (Result.isFailure(observed.result))
-						expect(observed.result.failure).toMatchObject({
-							_tag: "InteractionUnavailableError",
-							interactionUid: "selected",
-							reason: "availability-unmet",
-							branch: runtimeBranch,
-							conditionUid: "author",
-							ruleSetUid: "author-group",
-							ruleIndex: 0,
-							hint: "Author gate blocks.",
-						});
+					expect(observed.result).toMatchObject({
+						kind: "reject",
+						reason: "blocked",
+					});
 					expect(observed.after).toEqual(observed.before);
 				} else {
-					expect(Result.isSuccess(observed.result)).toBe(true);
+					expect(observed.result).toMatchObject({
+						kind: "interaction",
+						interactionUid: "selected",
+						on,
+					});
 					expect(
 						observed.after.items.find(
 							({ id }) => id === (gate === "owner" ? "author" : "other"),

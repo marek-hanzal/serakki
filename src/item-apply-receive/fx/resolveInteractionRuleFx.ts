@@ -16,10 +16,5 @@ export const resolveInteractionRuleFx = Effect.fnUntraced(function* ({
 		target: target.item,
 	});
 	if (selected !== undefined) return selected;
-	return yield* new InteractionRuleNotFoundError({
-		sourceItemId: source.id,
-		sourceItemUid: source.item.uid,
-		targetItemId: target.id,
-		targetItemUid: target.item.uid,
-	});
+	return yield* new InteractionRuleNotFoundError();
 });
