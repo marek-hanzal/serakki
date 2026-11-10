@@ -12,8 +12,3 @@ export const AtmosphereSectionSearchSchema = z.object({
 		.catch(undefined),
 	phaseUid: IdSchema.optional().catch(undefined),
 });
-
-export type AtmosphereSectionSearchSchema = typeof AtmosphereSectionSearchSchema;
-export namespace AtmosphereSectionSearchSchema {
-	export type Type = z.infer<AtmosphereSectionSearchSchema>;
-}

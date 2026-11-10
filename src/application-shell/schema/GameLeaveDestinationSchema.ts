@@ -25,9 +25,3 @@ export const GameLeaveDestinationSchema = z.discriminatedUnion("destination", [
 		})
 		.strict(),
 ]);
-
-export type GameLeaveDestinationSchema = typeof GameLeaveDestinationSchema;
-
-export namespace GameLeaveDestinationSchema {
-	export type Type = z.infer<GameLeaveDestinationSchema>;
-}
