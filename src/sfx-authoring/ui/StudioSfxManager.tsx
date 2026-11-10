@@ -33,11 +33,9 @@ export const StudioSfxManager = createClientOnlyFn(() => {
 			value: "unused",
 			shortcut: "u",
 		},
-	] as const satisfies ReadonlyArray<{
-		readonly label: string;
-		readonly shortcut: string;
-		readonly value: useStudioSfxManagerController.View;
-	}>;
+	] as const satisfies ReadonlyArray<
+		Omit<StudioSectionShortcutNavigation.Option<useStudioSfxManagerController.View>, "icon">
+	>;
 	const renderResourceActionFn = (resource: ProjectResourceSchema.Type) => {
 		const assignedEvents = SfxEventPresentation.filter(
 			({ event }) => controller.resourceUidByEvent[event] === resource.uid,

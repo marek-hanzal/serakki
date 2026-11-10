@@ -7,16 +7,20 @@ import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { LinkButton } from "~/ui/ui/LinkButton";
 
-interface StudioSectionShortcutNavigationProps<Value extends string> {
-	readonly dataUi: string;
-	readonly enabled?: boolean;
-	readonly onChangeFn: (value: Value) => void;
-	readonly options: ReadonlyArray<{
+export namespace StudioSectionShortcutNavigation {
+	export interface Option<Value extends string> {
 		readonly icon?: LucideIcon;
 		readonly label: string;
 		readonly shortcut: string;
 		readonly value: Value;
-	}>;
+	}
+}
+
+interface StudioSectionShortcutNavigationProps<Value extends string> {
+	readonly dataUi: string;
+	readonly enabled?: boolean;
+	readonly onChangeFn: (value: Value) => void;
+	readonly options: ReadonlyArray<StudioSectionShortcutNavigation.Option<Value>>;
 	readonly value: Value;
 }
 

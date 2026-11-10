@@ -49,12 +49,9 @@ const artworkFilters = [
 		value: "with-note",
 		shortcut: "w",
 	},
-] as const satisfies ReadonlyArray<{
-	readonly label: string;
-	readonly shortcut: string;
-	readonly icon: LucideIcon;
-	readonly value: ArtworkCatalogFilterSchema.Type;
-}>;
+] as const satisfies ReadonlyArray<
+	Required<StudioSectionShortcutNavigation.Option<ArtworkCatalogFilterSchema.Type>>
+>;
 
 const artworkCatalogStatuses = {
 	empty: {

@@ -69,12 +69,9 @@ export const List = ({
 			value: "with-note",
 			shortcut: "w",
 		},
-	] as const satisfies ReadonlyArray<{
-		readonly icon: typeof ArrowDownAZ;
-		readonly label: string;
-		readonly shortcut: string;
-		readonly value: selectItemCollectionFn.View;
-	}>;
+	] as const satisfies ReadonlyArray<
+		Required<StudioSectionShortcutNavigation.Option<selectItemCollectionFn.View>>
+	>;
 
 	const items = useMemo(
 		() => search.searchItemsFn(query),
