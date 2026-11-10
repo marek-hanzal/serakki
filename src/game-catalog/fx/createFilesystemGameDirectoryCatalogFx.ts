@@ -86,11 +86,7 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 		);
 	});
 	const readCandidatesFx = Effect.fn("GameDirectoryCatalog.readCandidatesFx")(function* () {
-		const roots: Array<{
-			root: string;
-			source: "bundled" | "user";
-			isDefault: boolean;
-		}> = [];
+		const roots: Omit<Candidate, "directory">[] = [];
 		const defaultRoot = join(bundledRoot, "default");
 		if (yield* fileSystem.exists(defaultRoot))
 			roots.push({
