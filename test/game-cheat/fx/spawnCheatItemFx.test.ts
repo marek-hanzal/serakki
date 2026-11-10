@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
 import { spawnCheatItemFx } from "~/game-cheat/fx/spawnCheatItemFx";
-import { CheatItemPositionUnavailableError } from "~/game-cheat/error/CheatItemPositionUnavailableError";
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -63,6 +62,7 @@ describe("Cheat item spawning", () => {
 						},
 					}),
 				);
+				const afterOutside = yield* readRuntimeFx();
 				const masked = yield* Effect.result(
 					spawnCheatItemFx({
 						itemUid: "water",
@@ -84,7 +84,8 @@ describe("Cheat item spawning", () => {
 					occupied,
 					afterOccupied,
 					outside,
-					afterOutside: yield* readRuntimeFx(),
+					afterOutside,
+					afterMasked: yield* readRuntimeFx(),
 				};
 			}).pipe(
 				useGameFx({
@@ -117,26 +118,21 @@ describe("Cheat item spawning", () => {
 				y: 1,
 			},
 		});
-		expect(Result.isFailure(result.occupied)).toBe(true);
-		if (Result.isFailure(result.occupied))
-			expect(result.occupied.failure).toMatchObject({
-				_tag: "CheatItemPositionUnavailableError",
-				reason: "occupied",
-			} satisfies Partial<CheatItemPositionUnavailableError>);
-		expect(Result.isFailure(result.outside)).toBe(true);
-		if (Result.isFailure(result.outside))
-			expect(result.outside.failure).toMatchObject({
-				_tag: "CheatItemPositionUnavailableError",
-				reason: "out-of-bounds",
-			} satisfies Partial<CheatItemPositionUnavailableError>);
-		expect(Result.isFailure(result.masked)).toBe(true);
-		if (Result.isFailure(result.masked))
-			expect(result.masked.failure).toMatchObject({
-				_tag: "CheatItemPositionUnavailableError",
-				reason: "disabled",
+		for (const rejection of [
+			result.occupied,
+			result.outside,
+			result.masked,
+		]) {
+			expect(rejection).toMatchObject({
+				_tag: "Failure",
+				failure: {
+					_tag: "CheatItemPositionUnavailableError",
+				},
 			});
+		}
 		expect(result.afterOccupied).toEqual(result.afterPlaced);
 		expect(result.afterOutside).toEqual(result.afterPlaced);
+		expect(result.afterMasked).toEqual(result.afterPlaced);
 	});
 	it("authorizes standard Board placement only from the persisted Cheat mode", () => {
 		let cheatsEnabled = false;
@@ -177,7 +173,6 @@ describe("Cheat item spawning", () => {
 		if (Result.isFailure(result.disabled)) {
 			expect(result.disabled.failure).toMatchObject({
 				_tag: "CheatModeDisabledError",
-				command: "spawn-item",
 			});
 		}
 		expect(result.afterDisabled).toEqual(result.before);
@@ -248,7 +243,6 @@ describe("Cheat item spawning", () => {
 		if (Result.isFailure(result.disabled)) {
 			expect(result.disabled.failure).toMatchObject({
 				_tag: "CheatModeDisabledError",
-				command: "remove-item",
 			});
 		}
 		expect(result.afterDisabled.items).toContainEqual(result.spawned);

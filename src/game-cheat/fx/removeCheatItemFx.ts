@@ -14,13 +14,7 @@ export namespace removeCheatItemFx {
 export const removeCheatItemFx = Effect.fnUntraced(function* (props: removeCheatItemFx.Props) {
 	return yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
-			if (!(yield* yield* CheatModeFx)) {
-				return yield* Effect.fail(
-					new CheatModeDisabledError({
-						command: "remove-item",
-					}),
-				);
-			}
+			if (!(yield* yield* CheatModeFx)) return yield* new CheatModeDisabledError();
 			const removal = yield* removeItemRuntimeTransitionFx({
 				...props,
 				runtime,

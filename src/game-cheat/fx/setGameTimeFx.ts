@@ -9,12 +9,7 @@ import { setRuntimeGameTimeFn } from "~/game-time/fn/setRuntimeGameTimeFn";
 export const setGameTimeFx = Effect.fnUntraced(function* (time: GameTimeSchema.Type) {
 	yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
-			if (!(yield* yield* CheatModeFx))
-				return yield* Effect.fail(
-					new CheatModeDisabledError({
-						command: "set-time",
-					}),
-				);
+			if (!(yield* yield* CheatModeFx)) return yield* new CheatModeDisabledError();
 			const parsed = GameTimeSchema.safeParse(time);
 			if (!parsed.success) return yield* Effect.fail(parsed.error);
 			return [

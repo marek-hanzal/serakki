@@ -33,47 +33,25 @@ export const spawnCheatItemFx = Effect.fnUntraced(function* ({
 
 	return yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
-			if (!(yield* yield* CheatModeFx)) {
-				return yield* Effect.fail(
-					new CheatModeDisabledError({
-						command: "spawn-item",
-					}),
-				);
-			}
+			if (!(yield* yield* CheatModeFx)) return yield* new CheatModeDisabledError();
 			const space = exactLocation?.space ?? runtime.currentSpace;
 			const geometry = yield* readBoardGeometryFx({
 				runtime,
 				space,
 			});
 			if (exactLocation !== undefined) {
-				const { x, y } = exactLocation.position;
 				if (
 					!isSpaceCellFn({
 						geometry,
 						position: exactLocation.position,
 					})
 				)
-					return yield* Effect.fail(
-						new CheatItemPositionUnavailableError({
-							location: exactLocation,
-							reason: geometry.mask.some((cell) => cell.x === x && cell.y === y)
-								? "disabled"
-								: "out-of-bounds",
-							message: `Space ${space} position (${x}, ${y}) is not an enabled cell of its ${geometry.width} × ${geometry.height} Board.`,
-						}),
-					);
+					return yield* new CheatItemPositionUnavailableError();
 				const occupant = readGridLocationItemAtFn({
 					items: runtime.items,
 					location: exactLocation,
 				});
-				if (occupant !== undefined)
-					return yield* Effect.fail(
-						new CheatItemPositionUnavailableError({
-							location: exactLocation,
-							reason: "occupied",
-							message: `Space ${space} position (${x}, ${y}) is occupied by item ${occupant.id}.`,
-						}),
-					);
+				if (occupant !== undefined) return yield* new CheatItemPositionUnavailableError();
 			}
 			const plan = yield* planBoardPlacementFx({
 				item,
