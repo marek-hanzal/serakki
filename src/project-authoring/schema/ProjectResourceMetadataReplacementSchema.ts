@@ -9,10 +9,3 @@ export const ProjectResourceMetadataReplacementSchema = z
 		title: z.string().trim().min(1),
 	})
 	.strict();
-
-export type ProjectResourceMetadataReplacementSchema =
-	typeof ProjectResourceMetadataReplacementSchema;
-
-export namespace ProjectResourceMetadataReplacementSchema {
-	export type Type = z.infer<ProjectResourceMetadataReplacementSchema>;
-}

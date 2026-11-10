@@ -6,7 +6,3 @@ export const ProjectDataIdSchema = z
 		projectId: IdSchema,
 	})
 	.strict();
-export type ProjectDataIdSchema = typeof ProjectDataIdSchema;
-export namespace ProjectDataIdSchema {
-	export type Type = z.infer<ProjectDataIdSchema>;
-}

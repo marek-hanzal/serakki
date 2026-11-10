@@ -8,9 +8,3 @@ export const ProjectResourceFileReplacementSchema = ProjectResourceMetadataRepla
 		size: NonNegativeIntegerSchema,
 	},
 );
-
-export type ProjectResourceFileReplacementSchema = typeof ProjectResourceFileReplacementSchema;
-
-export namespace ProjectResourceFileReplacementSchema {
-	export type Type = z.infer<ProjectResourceFileReplacementSchema>;
-}

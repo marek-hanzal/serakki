@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import { ProjectRecordSchema } from "~/project-authoring/schema/ProjectRecordSchema";
 
@@ -11,7 +10,3 @@ export const ProjectTransportSchema = ProjectRecordSchema.safeExtend({
 		"title",
 	],
 });
-export type ProjectTransportSchema = typeof ProjectTransportSchema;
-export namespace ProjectTransportSchema {
-	export type Type = z.infer<ProjectTransportSchema>;
-}
