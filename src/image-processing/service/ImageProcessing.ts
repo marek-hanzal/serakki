@@ -7,10 +7,11 @@ import type { ImageProcessingRequest } from "../schema/ImageProcessingRequest";
 
 export namespace ImageProcessing {
 	export interface BakeRequest extends Omit<MaterialBakeRequest, "inputs"> {
-		readonly inputs: ReadonlyArray<{
-			readonly channel: MaterialBakeRequest["inputs"][number]["channel"];
-			readonly bytes: Uint8Array;
-		}>;
+		readonly inputs: ReadonlyArray<
+			Omit<MaterialBakeRequest["inputs"][number], "bytes"> & {
+				readonly bytes: Uint8Array;
+			}
+		>;
 	}
 	export interface Request extends Omit<ImageProcessingRequest, "bytes"> {
 		readonly bytes: Uint8Array;

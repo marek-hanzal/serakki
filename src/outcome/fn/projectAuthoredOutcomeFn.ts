@@ -11,8 +11,10 @@ import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeProjection } from "~/outcome/type/OutcomeProjection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import type { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 
 type ItemTitles = ReadonlyMap<string, Pick<ItemSchema.Type, "title" | "production">>;
+type AtmosphereTitles = readonly Pick<AtmosphereSchema.Type, "uid" | "title">[];
 
 const projectOutcomeFn = (
 	outcome: OutcomeSchema.Type,
@@ -20,10 +22,7 @@ const projectOutcomeFn = (
 	spaces: readonly SpaceSchema.Type[] = [],
 	playlists?: MusicSchema.Type["playlists"],
 	ownerItemUid?: string,
-	atmospheres?: readonly {
-		readonly uid: string;
-		readonly title: string;
-	}[],
+	atmospheres?: AtmosphereTitles,
 	counters: readonly CounterSchema.Type[] = [],
 ):
 	| OutcomeProjection.AuthoredItem
@@ -255,10 +254,7 @@ export const projectAuthoredOutcomeFn = (
 	spaces: readonly SpaceSchema.Type[] = [],
 	playlists?: MusicSchema.Type["playlists"],
 	ownerItemUid?: string,
-	atmospheres?: readonly {
-		readonly uid: string;
-		readonly title: string;
-	}[],
+	atmospheres?: AtmosphereTitles,
 	counters: readonly CounterSchema.Type[] = [],
 ): readonly OutcomeProjection.Set<OutcomeProjection.AuthoredItem>[] =>
 	readOutcomeSetsFn(table).map((set) => ({

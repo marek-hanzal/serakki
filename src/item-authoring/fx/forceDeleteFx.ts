@@ -60,10 +60,10 @@ const pruneInteractionsFn = (
 	cleanup: Pick<ItemCleanup, "interactionIndexes" | "interactionBranches">,
 ) => {
 	const removedRuleNumbers: number[] = [];
-	const removedBranches: {
-		ruleNumber: number;
-		branch: InteractionSchema.Participant;
-	}[] = [];
+	const removedBranches: Omit<
+		forceDeleteFx.Impact["removedInteractionBranches"][number],
+		"ownerItemUid"
+	>[] = [];
 	const retained = interactions.flatMap((interaction, index) => {
 		if (cleanup.interactionIndexes.has(index)) {
 			removedRuleNumbers.push(index + 1);
