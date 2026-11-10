@@ -39,13 +39,7 @@ export const readActionLineStartTargetFx = Effect.fnUntraced(function* ({
 	const line = readActionLineFn({
 		item: owner.item,
 	});
-	if (line === undefined) {
-		return yield* Effect.fail(
-			new ActionLineUnavailableError({
-				ownerItemId,
-			}),
-		);
-	}
+	if (line === undefined) return yield* new ActionLineUnavailableError();
 	const gate = yield* evaluateConditionGateFx({
 		explain: false,
 		definitions: owner.item,
@@ -55,12 +49,6 @@ export const readActionLineStartTargetFx = Effect.fnUntraced(function* ({
 		subjectItemId: owner.id,
 		runtime,
 	});
-	if (!gate.active) {
-		return yield* Effect.fail(
-			new ActionLineUnavailableError({
-				ownerItemId,
-			}),
-		);
-	}
+	if (!gate.active) return yield* new ActionLineUnavailableError();
 	return line;
 });

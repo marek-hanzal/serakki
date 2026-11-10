@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
 
-import { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
+import { ProductionLineNotFoundError } from "~/production/error/ProductionLineNotFoundError";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 const ownerItemId = "runtime:item:queued-owner";
@@ -88,11 +88,9 @@ describe("Game fatal-state diagnostics", () => {
 		const fatal = new GameSessionFatalError({
 			source: "tick",
 			cause: Cause.fail(
-				new JobOwnerBusyError({
-					ownerItemId,
-					jobIds: [
-						"job:last",
-					],
+				new ProductionLineNotFoundError({
+					itemId: ownerItemId,
+					productionUid: "line:finite:work",
 				}),
 			),
 		});

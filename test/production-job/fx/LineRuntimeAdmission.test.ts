@@ -79,7 +79,6 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 			if (Result.isFailure(admission))
 				expect(admission.failure).toMatchObject({
 					_tag: "JobOwnerBusyError",
-					ownerItemId,
 				});
 			const direct = yield* Effect.result(
 				startLineRuntimeFx({

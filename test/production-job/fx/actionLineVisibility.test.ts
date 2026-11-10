@@ -172,17 +172,12 @@ describe("Action recipe visibility", () => {
 			kind: "start-action-line",
 			canStart: false,
 		});
-		for (const attempt of [
-			result.enqueue,
-		]) {
-			expect(attempt._tag).toBe("Failure");
-			if (attempt._tag === "Failure") {
-				expect(attempt.failure).toMatchObject({
-					_tag: "ActionLineUnavailableError",
-					ownerItemId,
-				});
-			}
-		}
+		expect(result.enqueue).toMatchObject({
+			_tag: "Failure",
+			failure: {
+				_tag: "ActionLineUnavailableError",
+			},
+		});
 		expect(result.after).toBe(result.before);
 		expect(result.after.runtime.jobs).toEqual([
 			result.accepted,

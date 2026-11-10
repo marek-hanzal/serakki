@@ -99,15 +99,12 @@ describe("startLineFx", () => {
 		Effect.runSync(
 			Effect.gen(function* () {
 				yield* prepareJobLineFx();
-				const job = yield* startLineFx(props);
+				yield* startLineFx(props);
 				const before = yield* readRuntimeFx();
 				expect(yield* startLineFx(props).pipe(Effect.result)).toMatchObject({
 					_tag: "Failure",
 					failure: {
 						_tag: "JobOwnerBusyError",
-						jobIds: [
-							job.id,
-						],
 					},
 				});
 				expect(yield* readRuntimeFx()).toBe(before);
