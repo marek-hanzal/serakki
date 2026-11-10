@@ -23,17 +23,11 @@ const readStructureResultFn = ({
 	found,
 	reasons,
 	expansions,
-}: {
+}: StructureSearchResult & {
 	readonly facts: GraphFacts;
 	readonly projectId: string;
 	readonly revision: number;
 	readonly query: GraphQuerySchema.Type;
-	readonly selected: ReadonlySet<number>;
-	readonly nodeIds: ReadonlySet<string>;
-	readonly paths: readonly StructurePath[];
-	readonly found: boolean;
-	readonly reasons: ReadonlySet<GraphResult["reasons"][number]>;
-	readonly expansions: number;
 }): GraphResult => {
 	const selectedEdges = new Set(selected);
 	const selectedNodes = new Set(nodeIds);
