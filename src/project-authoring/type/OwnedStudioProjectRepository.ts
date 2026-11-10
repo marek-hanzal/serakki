@@ -65,7 +65,6 @@ export interface OwnedStudioProjectRepository
 			readonly version: string;
 			/** Expected stat fingerprint for a canonical disk body. Staged bodies are immutable. */
 			readonly fileVersion?: string;
-			readonly size: number;
 		} | null,
 		ProjectRepositoryError,
 		never

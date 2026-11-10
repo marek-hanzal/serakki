@@ -54,7 +54,6 @@ it("serves exact project and resource identities and rejects stale versions", as
 							type: "music" as const,
 							version,
 							fileVersion,
-							size: 6,
 						}
 					: null,
 			),
