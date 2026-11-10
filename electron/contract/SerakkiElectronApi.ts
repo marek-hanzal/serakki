@@ -53,6 +53,13 @@ export namespace SerakkiElectronApi {
 		readonly paused: boolean;
 	}
 
+	export interface InstallationCommands<Status> {
+		readonly statusFn: () => Promise<Status>;
+		readonly installFn: () => Promise<Status>;
+		readonly replaceFn: () => Promise<Status>;
+		readonly uninstallFn: () => Promise<Status>;
+	}
+
 	export interface Api {
 		readonly development: {
 			readonly readFn: () => Promise<boolean>;
@@ -71,17 +78,8 @@ export namespace SerakkiElectronApi {
 		readonly clipboard: {
 			readonly writeTextFn: (text: string) => Promise<void>;
 		};
-		readonly cli: {
-			readonly statusFn: () => Promise<InstallationStatus>;
-			readonly installFn: () => Promise<InstallationStatus>;
-			readonly replaceFn: () => Promise<InstallationStatus>;
-			readonly uninstallFn: () => Promise<InstallationStatus>;
-			readonly completion: {
-				readonly statusFn: () => Promise<CompletionStatus>;
-				readonly installFn: () => Promise<CompletionStatus>;
-				readonly replaceFn: () => Promise<CompletionStatus>;
-				readonly uninstallFn: () => Promise<CompletionStatus>;
-			};
+		readonly cli: InstallationCommands<InstallationStatus> & {
+			readonly completion: InstallationCommands<CompletionStatus>;
 		};
 		readonly studio: {
 			readonly importJsonDirectoryFn: () => Promise<

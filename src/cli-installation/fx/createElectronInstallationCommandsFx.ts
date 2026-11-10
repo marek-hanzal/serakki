@@ -1,18 +1,10 @@
 import { Effect } from "effect";
-
-export namespace createElectronInstallationCommandsFx {
-	export interface Api<Status> {
-		readonly statusFn: () => Promise<Status>;
-		readonly installFn: () => Promise<Status>;
-		readonly replaceFn: () => Promise<Status>;
-		readonly uninstallFn: () => Promise<Status>;
-	}
-}
+import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 
 /** Shares native admission and failure mapping while each installation keeps its own status. */
 export const createElectronInstallationCommandsFx = Effect.fn(
 	"createElectronInstallationCommandsFx",
-)(<Status>(getApiFn: () => createElectronInstallationCommandsFx.Api<Status>) =>
+)(<Status>(getApiFn: () => SerakkiElectronApi.InstallationCommands<Status>) =>
 	Effect.sync(() => ({
 		readFx: Effect.tryPromise({
 			try: () => getApiFn().statusFn(),

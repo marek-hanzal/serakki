@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import type { CompletionStatus } from "~electron/contract/cli/CompletionStatus";
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import type { ShellCompletionInstallation } from "~/cli-installation/service/ShellCompletionInstallation";
 import { createElectronInstallationCommandsFx } from "~/cli-installation/fx/createElectronInstallationCommandsFx";
@@ -7,7 +8,7 @@ import { createElectronInstallationCommandsFx } from "~/cli-installation/fx/crea
 export const createElectronShellCompletionInstallationFx = Effect.fn(
 	"createElectronShellCompletionInstallationFx",
 )(
-	(getApiFn: () => SerakkiElectronApi.Api["cli"]["completion"]) =>
+	(getApiFn: () => SerakkiElectronApi.InstallationCommands<CompletionStatus>) =>
 		createElectronInstallationCommandsFx(
 			getApiFn,
 		) satisfies Effect.Effect<ShellCompletionInstallation>,
