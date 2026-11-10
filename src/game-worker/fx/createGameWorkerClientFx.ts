@@ -17,11 +17,9 @@ export namespace createGameWorkerClientFx {
 		) => Promise<void>;
 		readonly sessionId: string;
 		readonly open: GameWorkerProtocolSchema.Open;
-		readonly saveFn?: (request: GameWorkerProtocolSchema.HostSave) => Promise<{
-			readonly writeId: string;
-			readonly slot: "current" | "manual";
-			readonly savedAtUnixMs: number;
-		}>;
+		readonly saveFn?: (
+			request: GameWorkerProtocolSchema.HostSave,
+		) => Promise<Readonly<GameWorkerProtocolSchema.HostSaveReceipt>>;
 	}
 }
 

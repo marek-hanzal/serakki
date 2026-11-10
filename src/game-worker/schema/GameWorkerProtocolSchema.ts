@@ -574,6 +574,16 @@ const diagnosticCaptureSchema = z
 	})
 	.strict();
 
+const hostSaveReceiptSchema = z
+	.object({
+		writeId: IdSchema,
+		slot: z.enum([
+			"current",
+			"manual",
+		]),
+		savedAtUnixMs: z.number().finite(),
+	})
+	.strict();
 const saveReceiptSchema = z
 	.object({
 		coveredSequence: counterSchema,
@@ -581,12 +591,7 @@ const saveReceiptSchema = z
 			"written",
 			"already-current",
 		]),
-		writeId: IdSchema,
-		slot: z.enum([
-			"current",
-			"manual",
-		]),
-		savedAtUnixMs: z.number().finite(),
+		...hostSaveReceiptSchema.shape,
 	})
 	.strict();
 const diagnosticSchema = z.discriminatedUnion("kind", [
@@ -1065,16 +1070,7 @@ export const GameWorkerProtocolSchema = z
 					z
 						.object({
 							kind: z.literal("ok"),
-							receipt: z
-								.object({
-									writeId: IdSchema,
-									slot: z.enum([
-										"current",
-										"manual",
-									]),
-									savedAtUnixMs: z.number().finite(),
-								})
-								.strict(),
+							receipt: hostSaveReceiptSchema,
 						})
 						.strict(),
 					z
@@ -1116,6 +1112,7 @@ export namespace GameWorkerProtocolSchema {
 	export type BoardPatch = z.infer<typeof boardPatchSchema>;
 	export type SaveReceipt = z.infer<typeof saveReceiptSchema>;
 	export type HostSave = z.infer<typeof hostSaveSchema>;
+	export type HostSaveReceipt = z.infer<typeof hostSaveReceiptSchema>;
 	export type Diagnostic = z.infer<typeof diagnosticSchema>;
 	export type DiagnosticCapture = z.infer<typeof diagnosticCaptureSchema>;
 }
