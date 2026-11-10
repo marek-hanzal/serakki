@@ -783,30 +783,37 @@ const readPlainPatternKeysFn = (pattern: ts.ObjectLiteralExpression) => {
 	return keys;
 };
 
-const readMatchBranchFn = (
-	call: ts.CallExpression,
-	receiver: ts.CallExpression,
+const readOrderedObjectPatternFn = (
+	pattern: ts.ObjectLiteralExpression,
+	inputs: readonly Type[],
 	checker: Checker,
 	recordFn: RecordUsageFn,
-) => {
-	if (call.arguments.length !== 2 || call.arguments.some(ts.isSpreadElement)) return;
-	const pattern = call.arguments[0];
-	if (!ts.isObjectLiteralExpression(pattern)) return;
+): void => {
 	const keys = readPlainPatternKeysFn(pattern);
 	if (keys === undefined || keys.length === 0) return;
 
-	const matcher = checker.getTypeAtLocation(receiver);
-	const input = matcher.getAliasTypeArguments()[0];
-	if (input === undefined || !fromPackageFn(matcher.getAliasSymbol(), "Match", "ts-pattern"))
-		return;
-	let remaining = input.isUnionType()
-		? input.getTypes()
-		: [
-				input,
-			];
+	let remaining = Array.from(
+		new Set(
+			inputs.flatMap((input) =>
+				input.isUnionType()
+					? input.getTypes()
+					: [
+							input,
+						],
+			),
+		),
+	);
 	for (const [index, { key, value }] of keys.entries()) {
 		const symbols = remaining.map((variant) => readPropertyFn(checker, variant, key.text));
 		recordFn(symbols, "read", key);
+		if (ts.isObjectLiteralExpression(value)) {
+			const members: Type[] = [];
+			for (const symbol of new Set(symbols))
+				if (symbol !== undefined)
+					members.push(checker.getTypeOfSymbolAtLocation(symbol, key));
+			readOrderedObjectPatternFn(value, members, checker, recordFn);
+			return;
+		}
 		// ts-pattern short-circuits in own-key order. Advance only past a proven string literal.
 		if (index === keys.length - 1 || !ts.isStringLiteral(value)) return;
 		remaining = remaining.filter((_variant, variantIndex) => {
@@ -823,6 +830,29 @@ const readMatchBranchFn = (
 		});
 		if (remaining.length === 0) return;
 	}
+};
+
+const readMatchBranchFn = (
+	call: ts.CallExpression,
+	receiver: ts.CallExpression,
+	checker: Checker,
+	recordFn: RecordUsageFn,
+) => {
+	if (call.arguments.length !== 2 || call.arguments.some(ts.isSpreadElement)) return;
+	const pattern = call.arguments[0];
+	if (!ts.isObjectLiteralExpression(pattern)) return;
+	const matcher = checker.getTypeAtLocation(receiver);
+	const input = matcher.getAliasTypeArguments()[0];
+	if (input === undefined || !fromPackageFn(matcher.getAliasSymbol(), "Match", "ts-pattern"))
+		return;
+	readOrderedObjectPatternFn(
+		pattern,
+		[
+			input,
+		],
+		checker,
+		recordFn,
+	);
 };
 
 const matchChainMethods = new Set([
