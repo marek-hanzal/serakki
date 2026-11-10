@@ -25,7 +25,6 @@ describe("createHttpStudioProjectHostFx", () => {
 		);
 		expect(status).toEqual({
 			type: "unavailable",
-			message: "The Studio service did not respond.",
 		});
 	});
 

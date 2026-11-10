@@ -6,7 +6,6 @@ const StudioServiceReadinessTimeoutMs = 2_000;
 
 const readStudioServiceDidNotRespondFn = (): StudioProjectHost.ServiceStatus => ({
 	type: "unavailable",
-	message: "The Studio service did not respond.",
 });
 
 /** Reads current Studio readiness for route admission with a bounded response time. */

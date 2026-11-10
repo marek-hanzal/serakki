@@ -8,19 +8,12 @@ import { StudioProjectHostError } from "~/project-authoring/error/StudioProjectH
 import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
 import { ProjectRefreshPublicationSchema } from "~/project-authoring/schema/ProjectRefreshPublicationSchema";
 import { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost";
-const serviceStatusSchema = z.discriminatedUnion("type", [
-	z
-		.object({
-			type: z.literal("ready"),
-		})
-		.strict(),
-	z
-		.object({
-			type: z.literal("unavailable"),
-			message: z.string(),
-		})
-		.strict(),
-]);
+const serviceStatusSchema = z.strictObject({
+	type: z.enum([
+		"ready",
+		"unavailable",
+	]),
+});
 /** Reads native project readiness and publishes project invalidations from the Studio event channel. */
 export const createHttpStudioProjectHostFx = Effect.gen(function* () {
 	const connection = yield* BackendConnection;

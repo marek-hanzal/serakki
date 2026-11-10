@@ -14,15 +14,6 @@ export namespace TestStudioProjectTransport {
 		readonly suffix?: string;
 	}
 
-	export type ServiceStatus =
-		| {
-				readonly type: "ready";
-		  }
-		| {
-				readonly type: "unavailable";
-				readonly message: string;
-		  };
-
 	export type ProjectCandidate =
 		| {
 				readonly type: "valid";

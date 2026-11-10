@@ -6,14 +6,9 @@ import type { StudioProjectHostError } from "~/project-authoring/error/StudioPro
 import type { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 
 export namespace StudioProjectHost {
-	export type ServiceStatus =
-		| {
-				readonly type: "ready";
-		  }
-		| {
-				readonly type: "unavailable";
-				readonly message: string;
-		  };
+	export interface ServiceStatus {
+		readonly type: "ready" | "unavailable";
+	}
 
 	export interface Service {
 		readonly readServiceStatusFx?: Effect.Effect<ServiceStatus, unknown>;

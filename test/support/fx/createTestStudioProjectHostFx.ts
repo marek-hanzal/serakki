@@ -9,19 +9,12 @@ import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTr
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost";
 
-const serviceStatusSchema = z.discriminatedUnion("type", [
-	z
-		.object({
-			type: z.literal("ready"),
-		})
-		.strict(),
-	z
-		.object({
-			type: z.literal("unavailable"),
-			message: z.string(),
-		})
-		.strict(),
-]);
+const serviceStatusSchema = z.strictObject({
+	type: z.enum([
+		"ready",
+		"unavailable",
+	]),
+});
 
 /** Binds this host capability without resolving preload during construction. */
 export const createTestStudioProjectHostFx = (

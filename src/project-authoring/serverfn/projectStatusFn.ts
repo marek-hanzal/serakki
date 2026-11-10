@@ -13,17 +13,9 @@ export const projectStatusFn = createServerFn({
 	.handler(({ context }) =>
 		runLocalBackendFn(
 			context.localRequest,
-			Effect.gen(function* () {
-				const ownership = (yield* ProjectBackend).ownership;
-				return ownership.type === "ready"
-					? {
-							type: "ready" as const,
-						}
-					: {
-							type: "unavailable" as const,
-							message: ownership.message,
-						};
-			}),
+			Effect.map(ProjectBackend, ({ ownership }) => ({
+				type: ownership.type,
+			})),
 			{
 				settle: false,
 			},

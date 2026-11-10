@@ -1,4 +1,5 @@
 import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
+import type { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost";
 import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
 import type { StudioMcpRequestSchema } from "~/authoring-mcp/schema/StudioMcpRequestSchema";
 import type { StudioMcpResultSchema } from "~/authoring-mcp/schema/StudioMcpResultSchema";
@@ -110,7 +111,7 @@ export namespace TestRendererApi {
 			readonly writeLastPackageIdFn: (packageId: IdSchema.Type) => Promise<void>;
 		};
 		readonly studio: {
-			readonly statusFn: () => Promise<TestStudioProjectTransport.ServiceStatus>;
+			readonly statusFn: () => Promise<StudioProjectHost.ServiceStatus>;
 			readonly awaitIdleFn: (
 				projectId?: string,
 			) => Promise<StudioProjectTransport.Result<void>>;
