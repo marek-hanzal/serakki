@@ -44,13 +44,6 @@ const readVisualDraftFn = (
 	return draft.source === resource ? draft : undefined;
 };
 
-interface EditStudioVisualCommandProps {
-	readonly expectedRevision: number;
-	readonly title: string;
-	readonly file?: File;
-	readonly resourceUid: string;
-}
-
 const validateStudioVisualTitleFx = Effect.fn("validateStudioVisualTitleFx")(function* ({
 	title,
 	type,
@@ -74,7 +67,7 @@ const validateStudioVisualTitleFx = Effect.fn("validateStudioVisualTitleFx")(fun
 
 const editStudioVisualCommandAtom = Atom.family((projectId: string) => {
 	const commandFn = (type: "artwork" | "image") =>
-		RendererCommandRuntime.fn((props: EditStudioVisualCommandProps) =>
+		RendererCommandRuntime.fn((props: Omit<editStudioVisualFx.Props, "projectId" | "type">) =>
 			editStudioVisualFx({
 				...props,
 				projectId,

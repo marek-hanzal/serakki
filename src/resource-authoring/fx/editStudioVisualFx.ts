@@ -8,6 +8,17 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 
+export namespace editStudioVisualFx {
+	export interface Props {
+		readonly expectedRevision: number;
+		readonly file?: File;
+		readonly projectId: string;
+		readonly resourceUid: string;
+		readonly title: string;
+		readonly type: "artwork" | "image";
+	}
+}
+
 /** Saves visual metadata and optional bytes as one canonical Artwork or Image revision. */
 export const editStudioVisualFx = Effect.fn("editStudioVisualFx")(function* ({
 	expectedRevision,
@@ -16,14 +27,7 @@ export const editStudioVisualFx = Effect.fn("editStudioVisualFx")(function* ({
 	resourceUid,
 	title: candidateTitle,
 	type,
-}: {
-	readonly expectedRevision: number;
-	readonly file?: File;
-	readonly projectId: string;
-	readonly resourceUid: string;
-	readonly title: string;
-	readonly type: "artwork" | "image";
-}) {
+}: editStudioVisualFx.Props) {
 	const { title } = yield* Effect.try({
 		try: () =>
 			ResourceMetadataSchema.parse({

@@ -5,12 +5,11 @@ import { publishStudioProjectFx } from "~/authoring-session/fx/publishStudioProj
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 
 /** Deletes one Studio resource and publishes the canonical project snapshot. */
-export const deleteStudioResourceFx = Effect.fn("deleteStudioResourceFx")(function* (props: {
-	readonly expectedRevision: number;
-	readonly projectId: string;
-	readonly resourceUid: string;
-	readonly onDeletedFn: () => Promise<void>;
-}) {
+export const deleteStudioResourceFx = Effect.fn("deleteStudioResourceFx")(function* (
+	props: ProjectRepository.DeleteResourceProps & {
+		readonly onDeletedFn: () => Promise<void>;
+	},
+) {
 	const repository = yield* ProjectRepository;
 	const admission = yield* ProjectWriteAdmission;
 	yield* Effect.yieldNow;
