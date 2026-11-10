@@ -23,9 +23,10 @@ it.effect(
 					writeDiagnosticRecordFx: () => Effect.void,
 				}),
 				Effect.provideService(ProjectResourceUrls, {
-					openSessionFx: Effect.succeed({
-						readUrlFn: () => "test:board",
-					}),
+					openSessionFx: () =>
+						Effect.succeed({
+							readUrlFn: () => "test:board",
+						}),
 				}),
 			);
 			try {

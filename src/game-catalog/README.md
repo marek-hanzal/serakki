@@ -20,8 +20,10 @@ Bundled `default/` designates the default slot. Additional games live under `add
 
 The immutable Mini build mode reads only `default/`, independently of its package ID. It does not read additional slots or the external registration file, and rejects import/removal before filesystem writes. Direct package reads therefore cannot bypass the bundled slot or select a same-ID external override. A missing default has no fallback to other content. Shared pack-schema admission remains edition-independent.
 
+Each scan validates one compiled directory at a time. Listings retain descriptors and icon paths, while registration and removal retain identities and roots. A native load only grants URLs for the selected admitted directory. An unreadable or invalid user override leaves its admitted bundled counterpart eligible.
+
 External registration records only root paths in `game/games/directories.json`; it copies no game files. Removing a registration preserves the selected source directory. Pack admission is independent of application edition; authored configs and catalog descriptors carry no runtime target. Compiled-config semantics and typed references use common pack admission; media bodies remain opaque until consumed.
 
 ## Resource lifetime
 
-The backend captures resource paths for each admitted load and returns HTTP `/api/media/game` URLs. Exact resource identities cross the UTF-8 query boundary as JSON strings. The concrete Start media route serves contained regular files with media MIME, HEAD, byte ranges, and streaming.
+The backend captures resource paths for each admitted load. The consumer Scope records grant IDs without retaining the raw candidate configurations. Package audio keeps Music/SFX configuration and audio URLs after selecting the package. The backend returns HTTP `/api/media/game` URLs. Exact resource identities cross the UTF-8 query boundary as JSON strings. The concrete Start media route serves contained regular files with media MIME, HEAD, byte ranges, and streaming.

@@ -16,7 +16,7 @@ export const prepareGameEntryFx = Effect.fn("prepareGameEntryFx")(function* (
 	const state = yield* readGameEntryStateFx(loaded, newGame);
 	if (state.kind === "skip") return null;
 	const urls = yield* Effect.acquireRelease(
-		createGameMediaUrlsFx(loaded),
+		createGameMediaUrlsFx(loaded.payload.resources),
 		(lease) => lease.releaseFx,
 	);
 	const config = prepareGameConfigFn(loaded.payload.config);

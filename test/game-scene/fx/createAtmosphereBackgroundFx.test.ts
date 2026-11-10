@@ -62,10 +62,8 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 			releaseFn,
 		}),
 	);
-	const textures: TextureStore = {
+	const textures: Pick<TextureStore, "acquireMaterialFn"> = {
 		acquireMaterialFn: acquireFn,
-
-		closeFx: Effect.void,
 	};
 	let samples: readonly AtmosphereBackgroundSample[] = [];
 	let material = createTestArtworkMaterial("background-v1");
@@ -305,9 +303,8 @@ it("preserves transition weights through clock handoff display and capture witho
 	const unexpectedAcquireFn = (): TextureStore.Lease => {
 		throw new Error("Color-only Background acquired a Material");
 	};
-	const textures: TextureStore = {
+	const textures: Pick<TextureStore, "acquireMaterialFn"> = {
 		acquireMaterialFn: unexpectedAcquireFn,
-		closeFx: Effect.void,
 	};
 	const owner = Effect.runSync(
 		createAtmosphereBackgroundFx({
@@ -499,7 +496,6 @@ it("closes every unadopted appearance after a staged publication failure even wh
 				acquireMaterialFn: () => {
 					throw new Error("Color-only Background acquired a Material");
 				},
-				closeFx: Effect.void,
 			},
 			readSamplesFn: () => [],
 		}),

@@ -2,23 +2,16 @@ import { NonExhaustiveError } from "ts-pattern";
 
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
+import { expandEngineFactsFn } from "~/game-event/fn/expandEngineFactsFn";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
-type LifecycleFact = Extract<
-	EngineFact,
-	{
-		type: "lifecycle:settled";
-	}
->;
-type Candidate = GameEventSchema.Type | LifecycleFact;
-
 /** Only receipt participants need previous membership; finding them all proves the rest irrelevant. */
 const readPreviousIdsFn = (
 	previousItems: readonly RuntimeItemSchema.Type[],
-	candidates: readonly Candidate[],
+	candidates: readonly EngineFact.EventCandidate[],
 ) => {
 	const requestedIds = new Set<IdSchema.Type>();
 	for (const candidate of candidates) {
@@ -38,95 +31,6 @@ const readPreviousIdsFn = (
 		if (previousIds.size === requestedIds.size) break;
 	}
 	return previousIds;
-};
-
-/** Ordered receipt expansion writes candidates once before endpoint membership coalescing. */
-const readEventCandidatesFn = (facts: readonly EngineFact[]): Candidate[] => {
-	const candidates: Candidate[] = [];
-	const appendSpaceResetFn = (effect: EngineFact.AppliedOutcome.SpaceReset) => {
-		if (effect.evacuation !== undefined) candidates.push(effect.evacuation);
-		for (const snapshot of effect.removed)
-			candidates.push({
-				type: GameEventEnumSchema.enum.ItemRemoved,
-				snapshot,
-			});
-		candidates.push({
-			type: GameEventEnumSchema.enum.SpaceReset,
-			space: effect.space,
-			spaceUid: effect.spaceUid,
-		});
-	};
-	const appendFactsFn = (facts: readonly EngineFact[]) => {
-		for (const fact of facts) {
-			switch (fact.type) {
-				case "outcome:applied":
-					for (const effect of fact.effects) {
-						switch (effect.type) {
-							case "move":
-							case "remove":
-							case "replace":
-							case "counter":
-							case "order":
-								appendFactsFn(effect.facts);
-								continue;
-							case "space-reset":
-								appendSpaceResetFn(effect);
-								continue;
-							case "item":
-								for (const spawned of effect.placement.spawn) {
-									candidates.push({
-										type: GameEventEnumSchema.enum.ItemSpawned,
-										itemId: spawned.id,
-										itemUid: spawned.item.uid,
-										originItemId: fact.originItemId,
-										location: spawned.location,
-									});
-								}
-								if (effect.facts !== undefined) appendFactsFn(effect.facts);
-								break;
-							default:
-								throw new NonExhaustiveError(effect satisfies never);
-						}
-					}
-					break;
-				case "space:rebuilt":
-					appendSpaceResetFn(fact.effect);
-					break;
-				case "job:admitted":
-					candidates.push({
-						type: GameEventEnumSchema.enum.JobStarted,
-						space: fact.space,
-						jobId: fact.jobId,
-						ownerItemId: fact.ownerItemId,
-						itemUid: fact.itemUid,
-						productionUid: fact.productionUid,
-					});
-					break;
-				case "lifecycle:settled":
-				case GameEventEnumSchema.enum.CounterChanged:
-				case GameEventEnumSchema.enum.SpaceReset:
-				case GameEventEnumSchema.enum.CurrentSpaceChanged:
-				case GameEventEnumSchema.enum.JobStarted:
-				case GameEventEnumSchema.enum.JobCompleted:
-				case GameEventEnumSchema.enum.JobAborted:
-				case GameEventEnumSchema.enum.ItemInteracted:
-				case GameEventEnumSchema.enum.ItemSpawned:
-				case GameEventEnumSchema.enum.ItemPlaced:
-				case GameEventEnumSchema.enum.ItemMoved:
-				case GameEventEnumSchema.enum.ItemSwapped:
-				case GameEventEnumSchema.enum.ItemConsumed:
-				case GameEventEnumSchema.enum.ItemDisappeared:
-				case GameEventEnumSchema.enum.ItemRemoved:
-					candidates.push(fact);
-					break;
-				default:
-					throw new NonExhaustiveError(fact satisfies never);
-			}
-		}
-	};
-	appendFactsFn(facts);
-
-	return candidates;
 };
 
 /**
@@ -164,12 +68,12 @@ export const projectCommittedEngineFactsFn = ({
 		}
 		return finalItemsById.get(itemId);
 	};
-	const candidates = readEventCandidatesFn(facts);
+	const candidates = expandEngineFactsFn(facts);
 
 	const previousIds = previousSlots ?? readPreviousIdsFn(previousRuntime.items, candidates);
 	let liveOrSettledJobIds: Set<IdSchema.Type> | undefined;
 	const capturedIds = new Set<string>();
-	const committed: Candidate[] = [];
+	const committed: EngineFact.EventCandidate[] = [];
 	for (let index = candidates.length - 1; index >= 0; index -= 1) {
 		const candidate = candidates[index];
 		switch (candidate.type) {

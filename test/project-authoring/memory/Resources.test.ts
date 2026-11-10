@@ -321,6 +321,7 @@ it("gives a recreated project new content identities while old detached resource
 	);
 	const project = await Effect.runPromise(repository.createProjectFx(creation));
 	const before = repository.readResourcesFn();
+	const readOldSourceFn = repository.captureResourceSourcesFn(project.projectId);
 	await Effect.runPromise(repository.deleteProjectFx(project.projectId));
 	const replacementResources = structuredClone(creation.resources);
 	replacementResources[0]!.bytes[0] = 99;
@@ -338,4 +339,35 @@ it("gives a recreated project new content identities while old detached resource
 	if (current === undefined || !("resource" in current))
 		throw new Error("Expected new resource bytes");
 	expect(current.resource.bytes[0]).toBe(99);
+	const oldIdentity = before[0]?.identity;
+	if (oldIdentity === undefined) throw new Error("Expected old resource identity");
+	const admitted = readOldSourceFn(oldIdentity);
+	if (admitted === undefined || !("readResourceFn" in admitted))
+		throw new Error("Expected a binary reader from the old publication");
+	const detached = admitted.readResourceFn();
+	detached.bytes[0] = 98;
+	expect(admitted.readResourceFn()).toEqual(old.resource);
+	expect(repository.captureResourceSourcesFn(project.projectId)(oldIdentity)).toBeUndefined();
+	const unrelated = await Effect.runPromise(
+		repository.createProjectFx({
+			...creation,
+			config: {
+				...creation.config,
+				meta: {
+					...creation.config.meta,
+					id: "unrelated",
+				},
+			},
+		}),
+	);
+	const unrelatedIdentity = repository
+		.readResourcesFn()
+		.find(({ identity }) => identity.projectId === unrelated.projectId)?.identity;
+	if (unrelatedIdentity === undefined) throw new Error("Expected unrelated resource identity");
+	expect(
+		repository.captureResourceSourcesFn(unrelated.projectId)(unrelatedIdentity),
+	).toBeDefined();
+	expect(
+		repository.captureResourceSourcesFn(project.projectId)(unrelatedIdentity),
+	).toBeUndefined();
 });

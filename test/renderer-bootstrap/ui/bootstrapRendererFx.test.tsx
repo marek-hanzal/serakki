@@ -91,7 +91,7 @@ const createOwnersFn = () => ({
 				writeDiagnosticRecordFx: () => Effect.void,
 			}),
 			Effect.provideService(ProjectResourceUrls, {
-				openSessionFx: Effect.die("Bootstrap proof opens no resource session."),
+				openSessionFx: () => Effect.die("Bootstrap proof opens no resource session."),
 			}),
 		),
 	),

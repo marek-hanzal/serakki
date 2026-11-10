@@ -61,7 +61,7 @@ it("shares one HTTP connection and write authority while resolving media against
 			Effect.scoped(
 				Effect.gen(function* () {
 					const host = yield* ProjectResourceUrls;
-					const session = yield* host.openSessionFx;
+					const session = yield* host.openSessionFx("project-\ud800");
 					return session.readUrlFn({
 						projectId: "project-\ud800",
 						resourceUid: "music-\udc00",

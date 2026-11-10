@@ -246,6 +246,9 @@ describe("main surface", () => {
 		);
 		const texture = new Texture();
 		const textures = {
+			acquireAdvancedMaterialFn: () => ({
+				releaseFn: () => {},
+			}),
 			acquireMaterialFn: () => ({
 				textureFx: Effect.succeed(texture),
 				alphaBoundsFx: Effect.succeed({

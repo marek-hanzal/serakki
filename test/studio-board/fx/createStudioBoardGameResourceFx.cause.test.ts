@@ -41,9 +41,10 @@ const HostLayer = Layer.mergeAll(
 		writeDiagnosticRecordFx: () => Effect.void,
 	}),
 	Layer.succeed(ProjectResourceUrls, {
-		openSessionFx: Effect.succeed({
-			readUrlFn: () => "test:board",
-		}),
+		openSessionFx: () =>
+			Effect.succeed({
+				readUrlFn: () => "test:board",
+			}),
 	}),
 );
 
@@ -153,7 +154,7 @@ describe("Studio Board nonrecoverable lifecycle Causes", () => {
 		Effect.gen(function* () {
 			const owner = yield* createStudioBoardGameResourceFx().pipe(
 				Effect.provideService(ProjectResourceUrls, {
-					openSessionFx: Effect.interrupt,
+					openSessionFx: () => Effect.interrupt,
 				}),
 				Effect.provide(HostLayer),
 			);

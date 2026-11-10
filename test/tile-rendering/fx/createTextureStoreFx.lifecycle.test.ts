@@ -76,6 +76,51 @@ afterEach(async () => {
 	vi.unstubAllGlobals();
 });
 
+it("bounds fetch and decode across stores and retires a queued fetch without opening it", async () => {
+	const first = storeFn(),
+		second = storeFn();
+	const decodeGate = Deferred.makeUnsafe<void>();
+	decode.mockImplementation(() => Effect.runPromise(Deferred.await(decodeGate)).then(bitmapFn));
+	const materialFn = (index: number) => createTestArtworkMaterial(`queued:${index}`);
+	const admitted = [
+		first.acquireMaterialFn(materialFn(1)),
+		second.acquireMaterialFn(materialFn(2)),
+		first.acquireMaterialFn(materialFn(3)),
+		second.acquireMaterialFn(materialFn(4)),
+	];
+	const canceled = first.acquireMaterialFn(materialFn(5));
+	const waiting = second.acquireMaterialFn(materialFn(6));
+	try {
+		await vi.waitFor(() => expect(decode).toHaveBeenCalledTimes(4));
+		expect(download).toHaveBeenCalledTimes(4);
+		expect(first.readMemoryFn().pendingTextureLoads).toBe(3);
+		expect(second.readMemoryFn().pendingTextureLoads).toBe(3);
+		canceled.releaseFn();
+	} finally {
+		Effect.runSync(Deferred.succeed(decodeGate, undefined));
+	}
+	await Effect.runPromise(
+		Effect.all(
+			[
+				...admitted,
+				waiting,
+			].map((lease) => lease.textureFx),
+		),
+	);
+	expect(download.mock.calls.map(([source]) => source)).toEqual([
+		"queued:1",
+		"queued:2",
+		"queued:3",
+		"queued:4",
+		"queued:6",
+	]);
+	expect(second.readMemoryFn()).toMatchObject({
+		activeDecodedTextures: 3,
+		activeDecodedTextureBytes: 48,
+		pendingTextureLoads: 0,
+	});
+});
+
 it("shares a pending mask decode across stores and closes the bitmap after its final owner retires", async () => {
 	const pending = Deferred.makeUnsafe<ImageBitmap>();
 	decode

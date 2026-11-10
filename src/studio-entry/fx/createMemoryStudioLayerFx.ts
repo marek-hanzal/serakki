@@ -26,7 +26,7 @@ export const createMemoryStudioLayerFx = Effect.fn("createMemoryStudioLayerFx")(
 			((candidate) => withBrowserImageProcessingFx(prepareProjectMaterialsFx(candidate))),
 	});
 	const resourceUrls = yield* createMemoryProjectResourceUrlsFx({
-		readResourcesFn: repository.readResourcesFn,
+		captureSourcesFn: repository.captureResourceSourcesFn,
 		createObjectUrlFn: props.createObjectUrlFn,
 		revokeObjectUrlFn: props.revokeObjectUrlFn,
 	});

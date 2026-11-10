@@ -61,6 +61,8 @@ export const createDragActor = (actorItem: TileActorItem): TileActor => {
 		primaryOcclusion: new Mesh(new PlaneGeometry(1, 1), new MeshBasicNodeMaterial()),
 		readyListeners: new Set(),
 		releaseTexturesFn: () => {},
+		setAdvancedMaterialsFx: () => Effect.void,
+		advancedMapsPending: false,
 		reportCriticalFailureFn: () => {},
 		size: 80,
 		opacity: 1,

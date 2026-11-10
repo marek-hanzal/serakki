@@ -70,7 +70,7 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 	background: AtmosphereBackgroundSchema.Type,
 	target: RenderTarget,
 	application: SceneApplication,
-	textures: TextureStore,
+	textures: Pick<TextureStore, "acquireMaterialFn">,
 	artwork: ArtworkMaterial | undefined,
 ) {
 	const renderer = application.renderer;
@@ -286,7 +286,7 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 	enabled = true,
 }: {
 	readonly application: SceneApplication;
-	readonly textures: TextureStore;
+	readonly textures: Pick<TextureStore, "acquireMaterialFn">;
 	readonly readSamplesFn: () => readonly AtmosphereBackgroundSample[];
 	readonly enabled?: boolean;
 }) {

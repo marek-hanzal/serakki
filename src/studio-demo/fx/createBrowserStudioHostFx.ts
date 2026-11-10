@@ -24,7 +24,7 @@ export const createBrowserStudioHostFx = Effect.fn("createBrowserStudioHostFx")(
 			URL.createObjectURL(
 				new Blob(
 					[
-						new Uint8Array(bytes),
+						bytes,
 					],
 					{
 						type: readResourceContentTypeFn(type),

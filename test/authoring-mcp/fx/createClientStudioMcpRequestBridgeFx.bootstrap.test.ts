@@ -43,12 +43,13 @@ const createFixtureFn = async () => {
 						writeDiagnosticRecordFx: () => Effect.void,
 					}),
 					Layer.succeed(ProjectResourceUrls, {
-						openSessionFx: Deferred.succeed(createEntered, undefined).pipe(
-							Effect.andThen(Deferred.await(createGate)),
-							Effect.as({
-								readUrlFn: () => "test:board",
-							}),
-						),
+						openSessionFx: () =>
+							Deferred.succeed(createEntered, undefined).pipe(
+								Effect.andThen(Deferred.await(createGate)),
+								Effect.as({
+									readUrlFn: () => "test:board",
+								}),
+							),
 					}),
 				),
 			),

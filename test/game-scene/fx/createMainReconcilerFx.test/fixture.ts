@@ -556,6 +556,7 @@ export const createReconcilerHarness = ({
 			} as unknown as SceneApplication,
 			drag: dragHarness.drag,
 			game,
+			readAdvancedMaterialsFn: () => false,
 			readPaletteFn: (): ScenePalette => ({
 				accent: 0,
 				danger: 0,
@@ -567,8 +568,10 @@ export const createReconcilerHarness = ({
 					textureFx: Effect.die("Unexpected material texture load."),
 					maskTextureFx: Effect.die("Unexpected shadow/contact-mask load."),
 				}),
-				closeFx: Effect.void,
-			} satisfies TextureStore,
+				acquireAdvancedMaterialFn: () => ({
+					releaseFn: () => {},
+				}),
+			} satisfies TextureStore.Materials,
 		}).pipe(
 			Effect.provideService(MainActorStore, store),
 			Effect.provideService(ActorAnimator, animatorHarness.animator),

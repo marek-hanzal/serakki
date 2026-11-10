@@ -39,7 +39,8 @@ export const useMediaImageController = ({
 				};
 				const loadedFn = () => {
 					cleanupFn();
-					queueMicrotask(() => resumeFn(Effect.void));
+					// A mounted image may still be opened or saved through its object URL.
+					if (!url.startsWith("blob:")) queueMicrotask(() => resumeFn(Effect.void));
 				};
 				const failedFn = () => rejectReadFn(new Error("Media image load failed."));
 				try {
@@ -63,8 +64,8 @@ export const useMediaImageController = ({
 				reportFailureFn();
 		});
 		return () => {
-			controller.abort();
 			image.removeAttribute("src");
+			controller.abort();
 		};
 	}, [
 		src,

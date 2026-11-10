@@ -164,22 +164,23 @@ export const createStudioProjectRouteHarness = async () => {
 		createStudioBoardGameResourceFx().pipe(
 			Effect.provideService(RendererLifecycle, lifecycle),
 			Effect.provideService(ProjectResourceUrls, {
-				openSessionFx: Effect.gen(function* () {
-					const lease: NonNullable<typeof openingLease> = {};
-					openingLease = lease;
-					// Register first so this receipt follows the URL host's own release.
-					yield* Effect.addFinalizer(() =>
-						Effect.sync(() => {
-							const project = lease.project;
-							if (project !== undefined) {
-								events.push(
-									`release-end-${project.projectId}-r${project.revision}`,
-								);
-							}
-						}),
-					);
-					return yield* urls.openSessionFx;
-				}),
+				openSessionFx: (projectId) =>
+					Effect.gen(function* () {
+						const lease: NonNullable<typeof openingLease> = {};
+						openingLease = lease;
+						// Register first so this receipt follows the URL host's own release.
+						yield* Effect.addFinalizer(() =>
+							Effect.sync(() => {
+								const project = lease.project;
+								if (project !== undefined) {
+									events.push(
+										`release-end-${project.projectId}-r${project.revision}`,
+									);
+								}
+							}),
+						);
+						return yield* urls.openSessionFx(projectId);
+					}),
 			}),
 			Effect.provideService(ApplicationDiagnostics, {
 				...diagnostics,

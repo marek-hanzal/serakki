@@ -57,7 +57,7 @@ export const createDocumentBridgeFixtureFn = async (outcome: "success" | "failur
 		Layer.succeed(ProjectWriteAdmission, writeAdmission),
 		Layer.succeed(StudioUnsavedChanges, unsavedChanges),
 		Layer.succeed(ProjectResourceUrls, {
-			openSessionFx: Effect.die("No resource access expected."),
+			openSessionFx: () => Effect.die("No resource access expected."),
 		}),
 		Layer.effect(
 			ApplicationDiagnostics,

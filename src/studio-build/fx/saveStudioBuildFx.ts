@@ -78,7 +78,7 @@ export const saveStudioBuildFx = Effect.fn("saveStudioBuildFx")(function* ({
 		prepareFx: Effect.gen(function* () {
 			yield* assertCurrentFx;
 
-			const session = yield* urls.openSessionFx;
+			const session = yield* urls.openSessionFx(artifact.projectId);
 			const files = yield* Effect.try(() =>
 				artifact.resources.map((resource) => ({
 					path: readGameResourcePathFn(resource),

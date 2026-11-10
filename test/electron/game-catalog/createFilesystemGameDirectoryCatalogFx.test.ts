@@ -67,16 +67,19 @@ it("plays bundled directories in place and resolves the exact external override"
 	const catalog = await createCatalog();
 	await run(catalog.importFx(main));
 	const loaded = await run(catalog.readFx("main", "renderer"));
-	expect(loaded).toHaveLength(2);
-	expect(loaded[0]?.titleTranslations).toBeUndefined();
-	expect(loaded[1]).toMatchObject({
-		title: "Test game",
-		titleTranslations: {
-			cs: "Zkušební hra",
-		},
-	});
-	expect(loaded[1]?.config.meta.title).toBe("Test game");
-	const session = loaded[1]?.resourceSessionId;
+	expect(loaded).toEqual([
+		expect.objectContaining({
+			title: "Test game",
+			titleTranslations: {
+				cs: "Zkušební hra",
+			},
+			source: "user",
+			isDefault: true,
+			overridesBundled: true,
+		}),
+	]);
+	expect(loaded[0]?.config.meta.title).toBe("Test game");
+	const session = loaded[0]?.resourceSessionId;
 	if (session === undefined) throw new Error("Missing resource session");
 	expect(catalog.readResourceFn(session, "asset-water")?.root).toBe(main);
 	await expect(access(join(root, "installed"))).rejects.toThrow();
@@ -100,6 +103,16 @@ it("plays bundled directories in place and resolves the exact external override"
 	);
 	expect(exit.cause.reasons.find(Cause.isFailReason)?.error).toBe(failure);
 	expect(exit.cause.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
+
+	await writeFile(join(main, "pack.json"), "invalid pack");
+	const fallback = await run(catalog.readFx("main", "renderer"));
+	expect(fallback).toEqual([
+		expect.objectContaining({
+			source: "bundled",
+			isDefault: true,
+			overridesBundled: false,
+		}),
+	]);
 });
 
 it("Mini admits only its bundled default and preserves external registrations without reading them", async () => {
@@ -133,6 +146,17 @@ it("Mini admits only its bundled default and preserves external registrations wi
 	});
 	expect(await run(mini.listFx)).toEqual([]);
 	expect(await run(mini.readFx("arbitrary-default", "mini-renderer"))).toEqual([]);
+});
+
+it("rejects duplicate admitted identities outside the requested package", async () => {
+	await writeGame(join(root, "bundled", "default"), "main");
+	await writeGame(join(root, "bundled", "additional", "first"), "duplicate");
+	await writeGame(join(root, "bundled", "additional", "second"), "duplicate");
+	const catalog = await createCatalog();
+
+	await expect(run(catalog.readFx("main", "renderer"))).rejects.toThrow(
+		"Multiple bundled directories declare game duplicate.",
+	);
 });
 
 it("unregisters an external game without deleting its project or retiring open resource URLs", async () => {

@@ -22,8 +22,9 @@ export const createBrowserRendererLifecycleFx = () =>
 			).pipe(Effect.asVoid),
 		waitUntilVisibleFx: Effect.callback<number>((resumeFn) => {
 			const onVisibleFn = () => {
-				if (document.visibilityState !== "hidden")
-					resumeFn(Effect.succeed(performance.now()));
+				if (document.visibilityState === "hidden") return;
+				document.removeEventListener("visibilitychange", onVisibleFn);
+				resumeFn(Effect.succeed(performance.now()));
 			};
 			document.addEventListener("visibilitychange", onVisibleFn);
 			onVisibleFn();

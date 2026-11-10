@@ -105,9 +105,10 @@ it("edits the live template and time without changing the saved project or gamep
 		createStudioBoardGameResourceFx().pipe(
 			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 			Effect.provideService(ProjectResourceUrls, {
-				openSessionFx: Effect.succeed({
-					readUrlFn: ({ resourceUid }: ProjectResourceUrls.Identity) => resourceUid,
-				}),
+				openSessionFx: () =>
+					Effect.succeed({
+						readUrlFn: ({ resourceUid }: ProjectResourceUrls.Identity) => resourceUid,
+					}),
 			}),
 			Effect.provideService(ApplicationDiagnostics, {
 				writeApplicationLogFx: () => Effect.void,

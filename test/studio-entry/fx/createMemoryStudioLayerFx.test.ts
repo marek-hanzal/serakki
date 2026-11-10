@@ -13,9 +13,10 @@ import { saveFx } from "~/item-authoring/fx/saveFx";
 import { StudioBuildRepository } from "~/studio-build/service/StudioBuildRepository";
 import { StudioMcp } from "~/authoring-mcp/service/StudioMcp";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
-it("wires real memory creation and authoring publication into the same routed Board, then releases its binary URLs with the host", async () => {
+it("wires memory creation and authoring publication into the routed Board and leases binary URLs on use", async () => {
 	const scope = Effect.runSync(Scope.make());
 	const transport = await Effect.runPromise(
 		createGameWorkerTransportFixtureFx().pipe(Scope.provide(scope)),
@@ -95,9 +96,12 @@ it("wires real memory creation and authoring publication into the same routed Bo
 					throw new Error("Initial Board unavailable.");
 				expect(initialBoard.value.board.actors[0]?.itemUid).toBe("water");
 				expect(before.resource.game.config.itemById.get("water")?.title).toBe("Water");
-				expect(before.resource.game.getResourceUrlFn("item-water")).toBe(
+				const initialUrl = before.resource.game.getResourceUrlFn("item-water");
+				expect(createObjectUrlFn).not.toHaveBeenCalled();
+				expect(yield* useMediaUrlFx(initialUrl, Effect.succeed)).toBe(
 					"blob:memory-artwork",
 				);
+				expect(revokeObjectUrlFn).toHaveBeenCalledExactlyOnceWith("blob:memory-artwork");
 				const item = project.config.itemById.get("water");
 				if (item === undefined) throw new Error("Seed item is missing");
 				yield* saveFx({
@@ -136,10 +140,12 @@ it("wires real memory creation and authoring publication into the same routed Bo
 				);
 				expect(saved.config.itemById.get("water")?.title).toBe("A tiny ocean");
 				expect(after.resource.game).not.toBe(before.resource.game);
-				expect(revokeObjectUrlFn).toHaveBeenCalledTimes(1);
-				expect(after.resource.game.getResourceUrlFn("item-water")).toBe(
+				const updatedUrl = after.resource.game.getResourceUrlFn("item-water");
+				expect(createObjectUrlFn).toHaveBeenCalledTimes(1);
+				expect(yield* useMediaUrlFx(updatedUrl, Effect.succeed)).toBe(
 					"blob:memory-artwork",
 				);
+				expect(revokeObjectUrlFn).toHaveBeenCalledTimes(2);
 			}),
 		);
 	} finally {

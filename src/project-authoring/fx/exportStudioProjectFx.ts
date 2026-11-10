@@ -76,7 +76,7 @@ export const exportStudioProjectFx = Effect.fn("exportStudioProjectFx")(function
 						new Error("The project changed. Start a new export."),
 					);
 			});
-			const session = yield* urls.openSessionFx;
+			const session = yield* urls.openSessionFx(project.projectId);
 			const files: saveDirectoryFx.File[] = [];
 			for (const resource of project.resources) {
 				const visual = resource.type === "artwork" || resource.type === "image";

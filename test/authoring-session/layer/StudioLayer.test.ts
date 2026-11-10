@@ -27,19 +27,20 @@ it("owns host-injected Board resources and exact UI projections until the Studio
 	const registry = AtomRegistry.make();
 	const events: string[] = [];
 	const resourceUrls: ProjectResourceUrls = {
-		openSessionFx: Effect.acquireRelease(
-			Effect.sync(() => {
-				events.push("resource-acquired");
-				return {
-					readUrlFn: ({ resourceUid }: ProjectResourceUrls.Identity) =>
-						`memory:${resourceUid}`,
-				};
-			}),
-			() =>
+		openSessionFx: () =>
+			Effect.acquireRelease(
 				Effect.sync(() => {
-					events.push("resource-released");
+					events.push("resource-acquired");
+					return {
+						readUrlFn: ({ resourceUid }: ProjectResourceUrls.Identity) =>
+							`memory:${resourceUid}`,
+					};
 				}),
-		),
+				() =>
+					Effect.sync(() => {
+						events.push("resource-released");
+					}),
+			),
 	};
 	const diagnostics: ApplicationDiagnostics = {
 		writeApplicationLogFx: () => Effect.void,

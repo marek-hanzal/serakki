@@ -468,6 +468,8 @@ export const createFx = (
 		onActivateFn: () => undefined,
 		textures: {
 			acquireMaterialFn: unavailable,
+			acquireAdvancedMaterialFn: unavailable,
+			readMemoryFn: unavailable,
 			closeFx: Effect.sync(state.textureClose),
 		},
 	});

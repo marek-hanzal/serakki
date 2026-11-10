@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
-import { Effect, Exit, Layer, Scope } from "effect";
+import { Effect, Exit, Fiber, Layer, Scope } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, Suspense } from "react";
 import { createRoot } from "react-dom/client";
@@ -18,12 +18,34 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { createMemoryProjectResourceUrlsFx } from "~/project-resource/fx/createMemoryProjectResourceUrlsFx";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjectResource";
+import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
+import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 let sources: ReadonlyArray<MemoryProjectResource> = [];
-const readResourcesFn = vi.fn(() => sources);
+const captureSourcesFn = vi.fn((admittedProjectId: string): MemoryProjectResource.ReadSourceFn => {
+	const captured = sources;
+	return ({ projectId, resourceUid, version, body }) => {
+		if (projectId !== admittedProjectId) return undefined;
+		const entry = captured.find(
+			({ identity }) =>
+				identity.projectId === projectId && identity.resourceUid === resourceUid,
+		);
+		const capturedVersion = body === "pack" ? entry?.packVersion : entry?.identity.version;
+		if (capturedVersion !== version) return undefined;
+		const source = body === "pack" ? entry?.pack : entry?.source;
+		return source !== undefined && "resource" in source
+			? {
+					readResourceFn: () => ({
+						...source.resource,
+						bytes: new Uint8Array(source.resource.bytes),
+					}),
+				}
+			: source;
+	};
+});
 const createObjectUrlFn = vi.fn(
 	(resource: { readonly uid: string; readonly bytes: Uint8Array }) =>
 		`blob:${resource.uid}:${resource.bytes[0]}`,
@@ -31,7 +53,7 @@ const createObjectUrlFn = vi.fn(
 const revokeObjectUrlFn = vi.fn();
 const urls = Effect.runSync(
 	createMemoryProjectResourceUrlsFx({
-		readResourcesFn,
+		captureSourcesFn,
 		createObjectUrlFn,
 		revokeObjectUrlFn,
 	}),
@@ -51,7 +73,7 @@ afterEach(async () => {
 	for (const scope of scopes.splice(0)) await Effect.runPromise(Scope.close(scope, Exit.void));
 	for (const registry of registries.splice(0)) registry.dispose();
 	sources = [];
-	readResourcesFn.mockClear();
+	captureSourcesFn.mockClear();
 	createObjectUrlFn.mockClear();
 	revokeObjectUrlFn.mockClear();
 });
@@ -144,15 +166,25 @@ const Probe = () => {
 	const resources = useResourceUrls(resourceUids);
 	return (
 		<>
-			<output data-kind="scalar">{typeof scalar === "string" ? scalar : scalar?.key}</output>
-			<output data-kind="pack">{typeof pack === "string" ? pack : pack?.key}</output>
-			<output data-kind="collection">
-				{[
-					...resources,
-				]
-					.map(([uid, url]) => `${uid}:${url}`)
-					.join("|")}
-			</output>
+			{scalar === undefined ? null : (
+				<MediaImage
+					data-kind="scalar"
+					src={scalar}
+				/>
+			)}
+			{pack === undefined ? null : (
+				<MediaImage
+					data-kind="pack"
+					src={pack}
+				/>
+			)}
+			{Array.from(resources, ([uid, url]) => (
+				<MediaImage
+					key={uid}
+					data-collection={uid}
+					src={url}
+				/>
+			))}
 		</>
 	);
 };
@@ -183,65 +215,89 @@ const createViewFn = () => {
 	};
 };
 
-it("admits replacement and imported identities without retiring unchanged presentation or independent Board URLs", async () => {
+it("retires replaced DOM URLs while preserving unchanged presentation and an independent Board load", async () => {
 	const { root, registry, container, view } = createViewFn();
 	const boardScope = Effect.runSync(Scope.make());
 	scopes.push(boardScope);
 	const board = Effect.runSync(
-		urls.openSessionFx.pipe(Effect.provideService(Scope.Scope, boardScope)),
+		urls.openSessionFx("project-one").pipe(Effect.provideService(Scope.Scope, boardScope)),
 	);
 	const oldIdentity = {
 		projectId: "project-one",
 		resourceUid: "hero",
 		version: "1",
 	};
-	expect(board.readUrlFn(oldIdentity)).toBe("blob:hero:1");
-	await act(async () => root.render(view));
-	expect(container.querySelector('[data-kind="scalar"]')?.textContent).toBe("blob:hero:1");
-	expect(container.querySelector('[data-kind="collection"]')?.textContent).toBe(
-		"hero:blob:hero:1|overlay:blob:overlay:1",
+	const boardLoad = Effect.runFork(
+		useMediaUrlFx(board.readUrlFn(oldIdentity), () => Effect.never),
 	);
-	expect(container.querySelector('[data-kind="pack"]')?.textContent).toBe("blob:hero:11");
-	const optimized = projectFn("1", false, "20");
-	await act(async () => {
-		admitFn(optimized);
-		registry.set(StudioProjectAtom(optimized.projectId), {
-			project: optimized,
+	const srcFn = (selector: string) => container.querySelector(selector)?.getAttribute("src");
+	try {
+		await act(async () => root.render(view));
+		expect(srcFn('[data-kind="scalar"]')).toBe("blob:hero:1");
+		expect(srcFn('[data-collection="hero"]')).toBe("blob:hero:1");
+		expect(srcFn('[data-collection="overlay"]')).toBe("blob:overlay:1");
+		expect(srcFn('[data-kind="pack"]')).toBe("blob:hero:11");
+		await act(async () => {
+			for (const image of container.querySelectorAll("img")) {
+				image.dispatchEvent(new Event("load"));
+			}
 		});
-	});
-	expect(container.querySelector('[data-kind="scalar"]')?.textContent).toBe("blob:hero:1");
-	expect(container.querySelector('[data-kind="pack"]')?.textContent).toBe("blob:hero:30");
-	const replacement = projectFn("2", true);
-	await act(async () => {
-		admitFn(replacement);
-		registry.set(StudioProjectAtom(replacement.projectId), {
-			project: replacement,
+		expect(revokeObjectUrlFn).not.toHaveBeenCalled();
+		const optimized = projectFn("1", false, "20");
+		await act(async () => {
+			admitFn(optimized);
+			registry.set(StudioProjectAtom(optimized.projectId), {
+				project: optimized,
+			});
 		});
-	});
-	expect(container.querySelector('[data-kind="scalar"]')?.textContent).toBe("blob:hero:2");
-	expect(container.querySelector('[data-kind="collection"]')?.textContent).toBe(
-		"hero:blob:hero:2|overlay:blob:overlay:1|added:blob:added:1",
-	);
-	expect(createObjectUrlFn.mock.calls.map(([resource]) => resource.uid)).toEqual([
-		"hero",
-		"hero",
-		"overlay",
-		"hero",
-		"hero",
-		"added",
-	]);
-	expect(revokeObjectUrlFn).not.toHaveBeenCalled();
-	expect(board.readUrlFn(oldIdentity)).toBe("blob:hero:1");
-	await act(async () => root.render(null));
-	expect(revokeObjectUrlFn.mock.calls.map(([url]) => url).sort()).toEqual([
-		"blob:added:1",
-		"blob:hero:11",
-		"blob:hero:2",
-		"blob:hero:30",
-		"blob:overlay:1",
-	]);
-	expect(board.readUrlFn(oldIdentity)).toBe("blob:hero:1");
-	await Effect.runPromise(Scope.close(boardScope, Exit.void));
+		expect(srcFn('[data-kind="scalar"]')).toBe("blob:hero:1");
+		expect(srcFn('[data-kind="pack"]')).toBe("blob:hero:30");
+		expect(revokeObjectUrlFn).toHaveBeenCalledExactlyOnceWith("blob:hero:11");
+		const replacement = projectFn("2", true, "21");
+		await act(async () => {
+			admitFn(replacement);
+			registry.set(StudioProjectAtom(replacement.projectId), {
+				project: replacement,
+			});
+		});
+		expect(srcFn('[data-kind="scalar"]')).toBe("blob:hero:2");
+		expect(srcFn('[data-kind="pack"]')).toBe("blob:hero:31");
+		expect(srcFn('[data-collection="hero"]')).toBe("blob:hero:2");
+		expect(srcFn('[data-collection="overlay"]')).toBe("blob:overlay:1");
+		expect(srcFn('[data-collection="added"]')).toBe("blob:added:1");
+		expect(
+			createObjectUrlFn.mock.calls.map(([{ uid, bytes }]) => `${uid}:${bytes[0]}`).sort(),
+		).toEqual([
+			"added:1",
+			"hero:1",
+			"hero:11",
+			"hero:2",
+			"hero:30",
+			"hero:31",
+			"overlay:1",
+		]);
+		expect(revokeObjectUrlFn.mock.calls).toEqual([
+			[
+				"blob:hero:11",
+			],
+			[
+				"blob:hero:30",
+			],
+		]);
+		await act(async () => root.render(null));
+		expect(revokeObjectUrlFn.mock.calls.map(([url]) => url).sort()).toEqual([
+			"blob:added:1",
+			"blob:hero:11",
+			"blob:hero:2",
+			"blob:hero:30",
+			"blob:hero:31",
+			"blob:overlay:1",
+		]);
+		await Effect.runPromise(Scope.close(boardScope, Exit.void));
+		expect(revokeObjectUrlFn.mock.calls.some(([url]) => url === "blob:hero:1")).toBe(false);
+	} finally {
+		await Effect.runPromise(Fiber.interrupt(boardLoad));
+	}
 	expect(revokeObjectUrlFn.mock.calls.filter(([url]) => url === "blob:hero:1")).toHaveLength(1);
 });
 
@@ -265,7 +321,7 @@ it("acquires no URL session or binary body for an abandoned suspended presentati
 			</Suspense>,
 		),
 	);
-	expect(readResourcesFn).not.toHaveBeenCalled();
+	expect(captureSourcesFn).not.toHaveBeenCalled();
 	expect(createObjectUrlFn).not.toHaveBeenCalled();
 	await act(async () => root.render(null));
 	expect(revokeObjectUrlFn).not.toHaveBeenCalled();

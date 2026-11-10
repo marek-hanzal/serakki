@@ -23,7 +23,9 @@ export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(func
 }: createStudioBoardGameFx.Props) {
 	const scope = yield* Scope.make();
 	return yield* Effect.gen(function* () {
-		const resourceSession = yield* (yield* ProjectResourceUrls).openSessionFx;
+		const resourceSession = yield* (yield* ProjectResourceUrls).openSessionFx(
+			project.projectId,
+		);
 		const sessionId = yield* yield* RuntimeIdentityFx;
 		const diagnostics = yield* installGameDiagnosticsFx({
 			projectId: project.projectId,

@@ -3,8 +3,10 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
 /** Resolves already-admitted resource identities without reading their bodies. */
 export interface ProjectResourceUrls {
-	/** Opens synchronously without body I/O; the consumer retains the lease until its users stop. */
-	readonly openSessionFx: Effect.Effect<ProjectResourceUrls.Session, never, Scope.Scope>;
+	/** Opens synchronous identity admission for one project without body I/O. */
+	readonly openSessionFx: (
+		projectId: string,
+	) => Effect.Effect<ProjectResourceUrls.Session, never, Scope.Scope>;
 }
 
 export namespace ProjectResourceUrls {
@@ -16,7 +18,7 @@ export namespace ProjectResourceUrls {
 	}
 
 	export interface Session {
-		/** Resolves stable media identity synchronously; temporary grants are acquired at load time. */
+		/** Resolves a media identity that owns its exact version independently of this admission. */
 		readonly readUrlFn: (identity: Identity) => MediaUrl;
 	}
 }

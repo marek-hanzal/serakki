@@ -1,4 +1,5 @@
-import { Cause, Effect, Exit, Scope, Semaphore } from "effect";
+import { Cause, Context, Effect, Exit, Scope, Semaphore, Tracer } from "effect";
+import { CurrentStackFrame } from "effect/References";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
@@ -89,15 +90,20 @@ export const createPackageAudioFx = Effect.fn("createPackageAudioFx")(function* 
 					return yield* Effect.fail(
 						new Error("The audio package changed after Game acquisition."),
 					);
-				const urls = yield* Effect.acquireRelease(
-					createGameMediaUrlsFx(loaded),
-					(value) => value.releaseFx,
+				const resources = loaded.payload.resources.filter(
+					({ type }) => type === "music" || type === "sfx",
 				);
+				const urls = yield* createGameMediaUrlsFx(resources);
+				yield* Scope.addFinalizer(scope, urls.releaseFx);
+				const { music, sfx } = loaded.payload.config;
 				const audio = yield* Effect.acquireRelease(
 					createGameAudioRuntimeFx({
 						game: {
-							config: loaded.payload.config,
-							resources: loaded.payload.resources,
+							config: {
+								music,
+								sfx,
+							},
+							resources,
 							getResourceUrlFn: urls.getFn,
 						},
 						sound: registry.get(SoundSettingsAtom),
@@ -117,6 +123,10 @@ export const createPackageAudioFx = Effect.fn("createPackageAudioFx")(function* 
 			}).pipe(
 				Effect.provideService(Scope.Scope, scope),
 				Effect.onError(() => Scope.close(scope, Exit.void)),
+				// Media callbacks can outlive the route or Game that selected this mixer.
+				Effect.updateContext((context: Context.Context<never>) =>
+					Context.omit(Tracer.ParentSpan, CurrentStackFrame)(context),
+				),
 			);
 		});
 	return {

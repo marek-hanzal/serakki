@@ -72,12 +72,13 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 		};
 		const identities: ProjectResourceUrls.Identity[] = [];
 		const urls: ProjectResourceUrls = {
-			openSessionFx: Effect.succeed({
-				readUrlFn: (identity) => {
-					identities.push(identity);
-					return "test:selected-host";
-				},
-			}),
+			openSessionFx: () =>
+				Effect.succeed({
+					readUrlFn: (identity) => {
+						identities.push(identity);
+						return "test:selected-host";
+					},
+				}),
 		};
 
 		let nextSession = 0;
@@ -100,7 +101,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					Effect.provideService(ApplicationDiagnostics, decoy),
 					Effect.provideService(RuntimeIdentityFx, Effect.succeed("caller-board")),
 					Effect.provideService(ProjectResourceUrls, {
-						openSessionFx: Effect.die("Wrong URL host"),
+						openSessionFx: () => Effect.die("Wrong URL host"),
 					}),
 					Effect.provideService(RendererLifecycle, {
 						...IdleRendererLifecycle,

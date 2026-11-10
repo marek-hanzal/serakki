@@ -42,41 +42,44 @@ it.each([
 		const readFn = vi.fn();
 		let nextLease = 0;
 		const urls: ProjectResourceUrls = {
-			openSessionFx: Effect.acquireRelease(
-				Effect.sync(() => ++nextLease),
-				(id) =>
-					Effect.sync(() => {
-						released.push(id);
-					}),
-			).pipe(
-				Effect.map((id) => ({
-					readUrlFn: ({ projectId, resourceUid, version, body }) => {
-						if (released.includes(id)) throw new Error("Released lease");
-						readFn({
-							projectId,
-							resourceUid,
-							version,
-							body,
-						});
-						const key = `test:${projectId}/${resourceUid}/${version}`;
-						const source: MediaUrl =
-							mode === "native"
-								? key
-								: {
-										key,
-										useFx: (consumeFx) =>
-											Effect.sync(consumedFn).pipe(
-												Effect.andThen(consumeFx(key)),
-											),
-									};
-						return source;
-					},
-				})),
-			),
+			openSessionFx: () =>
+				Effect.acquireRelease(
+					Effect.sync(() => ++nextLease),
+					(id) =>
+						Effect.sync(() => {
+							released.push(id);
+						}),
+				).pipe(
+					Effect.map((id) => ({
+						readUrlFn: ({ projectId, resourceUid, version, body }) => {
+							if (released.includes(id)) throw new Error("Released lease");
+							readFn({
+								projectId,
+								resourceUid,
+								version,
+								body,
+							});
+							const key = `test:${projectId}/${resourceUid}/${version}`;
+							const source: MediaUrl =
+								mode === "native"
+									? key
+									: {
+											key,
+											useFx: (consumeFx) =>
+												Effect.sync(consumedFn).pipe(
+													Effect.andThen(consumeFx(key)),
+												),
+										};
+							return source;
+						},
+					})),
+				),
 		};
 		const presentationScope = Effect.runSync(Scope.make());
 		await Effect.runPromise(
-			urls.openSessionFx.pipe(Effect.provideService(Scope.Scope, presentationScope)),
+			urls
+				.openSessionFx(project.projectId)
+				.pipe(Effect.provideService(Scope.Scope, presentationScope)),
 		);
 		const game = await Effect.runPromise(
 			createStudioBoardGameFx({
@@ -121,17 +124,19 @@ it("rolls back the URL lease after failed host binding and retains the original 
 	let releases = 0;
 	let childStopped = false;
 	const urls: ProjectResourceUrls = {
-		openSessionFx: Effect.acquireRelease(
-			Effect.succeed({
-				readUrlFn: () => "test:unused",
-			}),
-			() =>
-				Effect.sync(() => {
-					if (transport.workers.length !== 1) throw new Error("Child was never acquired");
-					childStopped = transport.workers[0]?.terminated === true;
-					releases++;
+		openSessionFx: () =>
+			Effect.acquireRelease(
+				Effect.succeed({
+					readUrlFn: () => "test:unused",
 				}),
-		),
+				() =>
+					Effect.sync(() => {
+						if (transport.workers.length !== 1)
+							throw new Error("Child was never acquired");
+						childStopped = transport.workers[0]?.terminated === true;
+						releases++;
+					}),
+			),
 	};
 	const exit = await Effect.runPromiseExit(
 		createStudioBoardGameFx({
@@ -159,19 +164,21 @@ it("joins interrupted disposal until the stopped game releases its URL lease exa
 	let releases = 0;
 	let childStopped = false;
 	const urls: ProjectResourceUrls = {
-		openSessionFx: Effect.acquireRelease(
-			Effect.succeed({
-				readUrlFn: () => "test:live",
-			}),
-			() =>
-				Effect.gen(function* () {
-					if (transport.workers.length !== 1) throw new Error("Child was never acquired");
-					childStopped = transport.workers[0]?.terminated === true;
-					yield* Deferred.succeed(entered, undefined);
-					yield* Deferred.await(gate);
-					releases++;
+		openSessionFx: () =>
+			Effect.acquireRelease(
+				Effect.succeed({
+					readUrlFn: () => "test:live",
 				}),
-		),
+				() =>
+					Effect.gen(function* () {
+						if (transport.workers.length !== 1)
+							throw new Error("Child was never acquired");
+						childStopped = transport.workers[0]?.terminated === true;
+						yield* Deferred.succeed(entered, undefined);
+						yield* Deferred.await(gate);
+						releases++;
+					}),
+			),
 	};
 	const game = await Effect.runPromise(
 		createStudioBoardGameFx({
@@ -204,12 +211,13 @@ it("releases Board media even if writing the session end diagnostic defects", as
 			startPaused: false,
 		}).pipe(
 			Effect.provideService(ProjectResourceUrls, {
-				openSessionFx: Effect.acquireRelease(
-					Effect.succeed({
-						readUrlFn: () => "test:live",
-					}),
-					() => Effect.sync(releaseFn),
-				),
+				openSessionFx: () =>
+					Effect.acquireRelease(
+						Effect.succeed({
+							readUrlFn: () => "test:live",
+						}),
+						() => Effect.sync(releaseFn),
+					),
 			}),
 			Effect.provideService(ApplicationDiagnostics, {
 				...diagnostics,

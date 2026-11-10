@@ -56,9 +56,10 @@ const mountFn = (
 	return scope;
 };
 const urls: ProjectResourceUrls = {
-	openSessionFx: Effect.succeed({
-		readUrlFn: ({ resourceUid, version }) => `${resourceUid}:${version}`,
-	}),
+	openSessionFx: () =>
+		Effect.succeed({
+			readUrlFn: ({ resourceUid, version }) => `${resourceUid}:${version}`,
+		}),
 };
 
 it("publishes synchronously in each mount's Context and ignores retired unsubscribe receipts", async () => {
@@ -70,11 +71,14 @@ it("publishes synchronously in each mount's Context and ignores retired unsubscr
 		currentHost = {};
 	const observedHosts: Array<object | undefined> = [];
 	const resourceUrls: ProjectResourceUrls = {
-		openSessionFx: Effect.gen(function* () {
-			const context = yield* Effect.context<never>();
-			observedHosts.push(Option.getOrUndefined(Context.getOption(context, ExecutionHost)));
-			return yield* urls.openSessionFx;
-		}),
+		openSessionFx: (projectId) =>
+			Effect.gen(function* () {
+				const context = yield* Effect.context<never>();
+				observedHosts.push(
+					Option.getOrUndefined(Context.getOption(context, ExecutionHost)),
+				);
+				return yield* urls.openSessionFx(projectId);
+			}),
 	};
 	const store = Effect.runSync(
 		createProjectResourceUrlStoreFx({
@@ -118,7 +122,7 @@ it("retains the original fatal Cause for consumer reads instead of throwing from
 	const initialProject = projectFn("1");
 	const cause = Cause.combine(Cause.die(new Error("admission failed")), Cause.interrupt());
 	const resourceUrls: ProjectResourceUrls = {
-		openSessionFx: Effect.failCause(cause),
+		openSessionFx: () => Effect.failCause(cause),
 	};
 	const store = Effect.runSync(
 		createProjectResourceUrlStoreFx({

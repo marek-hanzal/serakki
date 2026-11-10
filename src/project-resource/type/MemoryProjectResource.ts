@@ -19,3 +19,24 @@ export interface MemoryProjectResource {
 				readonly path: string;
 		  };
 }
+
+export namespace MemoryProjectResource {
+	export interface DetachedBinary extends ResourceSchema.Type {
+		readonly bytes: Uint8Array<ArrayBuffer>;
+	}
+
+	export type AdmittedSource =
+		| Exclude<
+				MemoryProjectResource["source"],
+				{
+					readonly resource: ResourceSchema.Type;
+				}
+		  >
+		| {
+				readonly readResourceFn: () => DetachedBinary;
+		  };
+
+	export type ReadSourceFn = (
+		identity: ProjectResourceUrls.Identity,
+	) => AdmittedSource | undefined;
+}

@@ -134,9 +134,10 @@ it("writes the exact native build and selected media in one pass", async () => {
 			}).pipe(
 				Effect.provideService(ProjectRepository, repository),
 				Effect.provideService(ProjectResourceUrls, {
-					openSessionFx: Effect.succeed({
-						readUrlFn,
-					}),
+					openSessionFx: () =>
+						Effect.succeed({
+							readUrlFn,
+						}),
 				}),
 			),
 		);

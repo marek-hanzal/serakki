@@ -58,7 +58,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 			simpleMode: yield* (yield* SimpleModePreferences).readFx,
 			cheats: yield* (yield* CheatAvailabilityPreferences).readFx,
 		};
-		const resourceUrls = yield* createGameMediaUrlsFx(loaded);
+		const resourceUrls = yield* createGameMediaUrlsFx(loaded.payload.resources);
 		yield* Effect.addFinalizer(() => resourceUrls.releaseFx);
 		const identityFx = yield* RuntimeIdentityFx;
 		const sessionId = yield* identityFx;

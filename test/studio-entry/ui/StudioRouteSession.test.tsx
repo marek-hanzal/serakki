@@ -133,10 +133,11 @@ beforeAll(async () => {
 							writeDiagnosticRecordFx: () => Effect.void,
 						}),
 						Layer.succeed(ProjectResourceUrls, {
-							openSessionFx: Effect.succeed({
-								readUrlFn: ({ resourceUid }: ProjectResourceUrls.Identity) =>
-									`memory:${resourceUid}`,
-							}),
+							openSessionFx: () =>
+								Effect.succeed({
+									readUrlFn: ({ resourceUid }: ProjectResourceUrls.Identity) =>
+										`memory:${resourceUid}`,
+								}),
 						}),
 						Layer.succeed(ProjectRepository, {
 							...UnavailableStudioProjectRepository,

@@ -34,7 +34,7 @@ After the first Board view and native scene are ready, the scene activates its p
 Worker session before releasing route and Board pause reasons. It checks retirement again
 after activation and each pause reply before dispatching the next operation.
 
-Every scene holds an exact host `loading` pause while its initial artwork and first complete frame prepare. Installed-player Boards also opt into a one-shot reveal: the invisible canvas waits for the active route snapshot, prepares the current face generations and fades into view before releasing that pause. The scene Scope owns readiness, the route wait and native animation; retirement cancels them together. Studio and practice Boards prepare the same first frame without this initial animation.
+Every scene holds an exact host `loading` pause while its initial artwork and first complete frame prepare. Installed-player Boards also opt into a one-shot reveal: the invisible canvas waits for the active route snapshot, prepares the current face generations and fades into view before releasing that pause. The scene Scope owns readiness, the route wait and native animation; retirement cancels them together. The temporary subscription for the first Board frame detaches on success, fatal failure or cancellation. Studio and practice Boards prepare the same first frame without this initial animation.
 
 Visible PNG capture belongs to that scene lifetime. After each render it checks submitted drops, finite presentation requests, unheld actor pose animations, Board fade settlement and actor artwork readiness. With playback stopped, it also checks BoardLighting's accepted clock and environment interpolation, including a Tick queued behind a clock assignment. Running playback captures the currently rendered light without waiting for the continuously moving clock. The capture copies the visible canvas after the applicable owners settle; active drag, hover and recurring feedback do not block it. A scene failure or failed artwork rejects capture. The Studio Board caller bounds capture to 15 seconds. Close rejects pending captures before the frame loop discards their callbacks; caller interruption retires only its own capture. The after-render callback synchronously copies the native canvas into a private 2D canvas before browser compositing can clear its back buffer. PNG encoding may then outlive another frame or scene teardown. Capture never renders the scene a second time or creates a temporary GPU target. Close never waits for a frame or native encoding, and a late encoding result cannot publish into a retired capture.
 
@@ -299,7 +299,14 @@ and directional/contact shadows. [readPointLightingFn](../lighting/fn/readPointL
 samples explicit visible source poses for the renderer; gameplay Rules do not observe incident light.
 
 [createTextureStoreFx](../tile-rendering/fx/createTextureStoreFx.ts) shares exact media versions across
-canvas remounts with active pins, a 64MiB decoded idle LRU and acquisition Effect Context. Color and
+canvas remounts with active pins, a 128 MiB decoded idle LRU per store and acquisition Effect Context.
+Active leases can exceed the idle budget. Each of four shared load slots covers transport and native
+decode so compressed downloads do not collect ahead of their decoders. Board faces borrow normal,
+transmission and surface maps only with Advanced
+Materials enabled. Toggling the setting leaves the base face intact; disabling retires pending map
+loads and enabling replaces the flat response when its maps are ready. Atmosphere background baking
+and Studio material previews retain their existing material response. Board memory samples separate
+active and idle decoded texture estimates and pending loads from the renderer's GPU estimates. Color and
 linear data roles stay separate. All source AVIFs and flat prepared maps use this same cache; raw f16
 halos read their dimensions from generated `Material.baked`, which also supplies alpha bounds and
 mask content sizes/padding. One opaque linear Material `mask` texture supplies cast coverage in R

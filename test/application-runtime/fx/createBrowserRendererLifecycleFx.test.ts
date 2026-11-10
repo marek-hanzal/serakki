@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
 
 afterEach(() => vi.restoreAllMocks());
-it("waits for the browser to become visible and releases the document listener on cancellation", async () => {
+it("releases visibility waiters on both cancellation and visibility", async () => {
 	let hidden = true;
 	vi.spyOn(document, "visibilityState", "get").mockImplementation(() =>
 		hidden ? "hidden" : "visible",
@@ -19,8 +19,12 @@ it("waits for the browser to become visible and releases the document listener o
 	controller.abort();
 	await expect(waiting).rejects.toBeDefined();
 	expect(remove).toHaveBeenCalledWith("visibilitychange", expect.any(Function));
+	remove.mockClear();
+	const becomingVisible = Effect.runPromise(lifecycle.waitUntilVisibleFx);
 	hidden = false;
-	expect(await Effect.runPromise(lifecycle.waitUntilVisibleFx)).toBeGreaterThanOrEqual(0);
+	document.dispatchEvent(new Event("visibilitychange"));
+	expect(await becomingVisible).toBeGreaterThanOrEqual(0);
+	expect(remove).toHaveBeenCalledExactlyOnceWith("visibilitychange", expect.any(Function));
 });
 it("publishes document visibility and retires both pause listeners with their Scope", async () => {
 	let hidden = false;

@@ -1,4 +1,4 @@
-import { type Context, Effect, Exit, Scope } from "effect";
+import { type Context, Effect, Exit, type Scope } from "effect";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -29,12 +29,7 @@ export namespace createProjectResourceUrlStoreFx {
 
 interface MountedResourceUrls {
 	readonly context: Context.Context<never>;
-	readonly scope: Scope.Closeable;
 	readonly resourceUrls: ProjectResourceUrls;
-	admission?: {
-		readonly resources: ProjectPayloadSchema.Type["resources"];
-		readonly session: ProjectResourceUrls.Session;
-	};
 }
 
 /** Acquired URL receipts are local; resource descriptors always come from the canonical Atom. */
@@ -65,6 +60,7 @@ export const createProjectResourceUrlStoreFx = ({
 				const resources = (registry.get(projectAtom) ?? initialProject).resources;
 				const nextUrls = new Map(urls);
 				let changed = false;
+				let session: ProjectResourceUrls.Session | undefined;
 				for (const [key, { resourceUid, body }] of listenersById) {
 					const resource = resources.find((entry) => entry.uid === resourceUid);
 					const previous = urls.get(key);
@@ -74,22 +70,10 @@ export const createProjectResourceUrlStoreFx = ({
 						nextUrls.delete(key);
 					} else {
 						if (previous?.version === version) continue;
-						if (owner.admission?.resources !== resources) {
-							const scope = yield* Scope.fork(owner.scope);
-							const session = yield* owner.resourceUrls.openSessionFx.pipe(
-								Effect.provideService(Scope.Scope, scope),
-								Effect.onError((cause) =>
-									Scope.close(scope, Exit.failCause(cause)),
-								),
-							);
-							// Admission pins this exact source snapshot. Older sessions retain URLs
-							// still used by the DOM until the provider itself retires.
-							owner.admission = {
-								resources,
-								session,
-							};
-						}
-						const url = owner.admission.session.readUrlFn({
+						session ??= yield* owner.resourceUrls.openSessionFx(
+							initialProject.projectId,
+						);
+						const url = session.readUrlFn({
 							projectId: initialProject.projectId,
 							resourceUid,
 							version,
@@ -103,7 +87,7 @@ export const createProjectResourceUrlStoreFx = ({
 					changed = true;
 				}
 				return changed ? nextUrls : urls;
-			});
+			}).pipe(Effect.scoped);
 		// Native settlement is the only snapshot, including defects raised outside React callbacks.
 		const reconcileFn = (owner: MountedResourceUrls) => {
 			if (mounted !== owner || Exit.isFailure(snapshot)) return;
@@ -165,21 +149,19 @@ export const createProjectResourceUrlStoreFx = ({
 			mountFx: Effect.gen(function* () {
 				const context = yield* Effect.context<never>();
 				const resourceUrls = yield* ProjectResourceUrls;
-				const scope = yield* Scope.make();
 				const owner: MountedResourceUrls = {
 					context,
-					scope,
 					resourceUrls,
 				};
 				let unsubscribeFn: (() => void) | undefined;
-				yield* Effect.addFinalizer((exit) =>
+				yield* Effect.addFinalizer(() =>
 					Effect.sync(() => {
 						unsubscribeFn?.();
 						if (mounted !== owner) return;
 						mounted = undefined;
 						listenersById.clear();
 						snapshot = Exit.succeed(new Map());
-					}).pipe(Effect.andThen(Scope.close(scope, exit))),
+					}),
 				);
 				mounted = owner;
 				unsubscribeFn = registry.subscribe(projectAtom, () => reconcileFn(owner));

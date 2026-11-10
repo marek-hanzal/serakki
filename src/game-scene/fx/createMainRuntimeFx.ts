@@ -158,6 +158,8 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		let latestTransition = yield* Effect.suspend(() => {
 			const available = readGameSceneFrameFn(game.getViewFn());
 			if (available !== null) return Effect.succeed(available);
+			let removeViewFn: () => void = () => undefined;
+			let removeFatalFn: () => void = () => undefined;
 			return Effect.callback<GameSceneFrame>((resumeFn) => {
 				const readFn = () => {
 					const fatal = game.getFatalErrorFn();
@@ -165,14 +167,17 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					const frame = readGameSceneFrameFn(game.getViewFn());
 					if (frame !== null) resumeFn(Effect.succeed(frame));
 				};
-				const removeViewFn = game.subscribeViewFn(readFn);
-				const removeFatalFn = game.subscribeFatalErrorFn(readFn);
+				removeViewFn = game.subscribeViewFn(readFn);
+				removeFatalFn = game.subscribeFatalErrorFn(readFn);
 				readFn();
-				return Effect.sync(() => {
-					removeViewFn();
-					removeFatalFn();
-				});
-			});
+			}).pipe(
+				Effect.ensuring(
+					Effect.sync(() => {
+						removeViewFn();
+						removeFatalFn();
+					}),
+				),
+			);
 		});
 		let observedTransition = latestTransition;
 		let atmosphereEnvironment = readBoardAtmosphereFn({
@@ -316,9 +321,21 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					getResourceUrlFn: game.getResourceUrlFn,
 				}),
 		);
-		const unsubscribeGraphicsFn = graphics.subscribeFn(() =>
-			runSyncFn(lightingOwner.refreshFx),
-		);
+		let advancedMaterials = graphics.readFn().advancedMaterials;
+		const unsubscribeGraphicsFn = graphics.subscribeFn(() => {
+			if (closed) return;
+			const enabled = graphics.readFn().advancedMaterials;
+			if (enabled !== advancedMaterials) {
+				advancedMaterials = enabled;
+				for (const actor of actorStore.actors.values())
+					for (const visual of actor.visuals)
+						runSyncFn(visual.setAdvancedMaterialsFx(enabled));
+				for (const actor of actorStore.exitingActors)
+					for (const visual of actor.visuals)
+						runSyncFn(visual.setAdvancedMaterialsFx(enabled));
+			}
+			runSyncFn(lightingOwner.refreshFx);
+		});
 		registerRollbackFn(Effect.sync(unsubscribeGraphicsFn));
 		const surfaceContext = Context.add(animatorContext, MainSurface, surface);
 		const dragOriginGhosts = yield* acquireOwnerFx(
@@ -402,6 +419,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				drag,
 				dropPresentation,
 				game,
+				readAdvancedMaterialsFn: () => advancedMaterials,
 				readPaletteFn: () => paletteState.current,
 				textures,
 			}).pipe(Effect.provideContext(reconcileContext)),
@@ -589,8 +607,13 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 
 		if (onMemoryDiagnosticFn !== undefined) {
 			yield* Effect.try(() => {
-				const { textures, texturesSize, total, geometries, renderTargets } =
-					application.renderer.info.memory;
+				const {
+					textures: uploadedTextures,
+					texturesSize,
+					total,
+					geometries,
+					renderTargets,
+				} = application.renderer.info.memory;
 				onMemoryDiagnosticFn({
 					category: [
 						"game",
@@ -600,7 +623,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					level: "info",
 					sessionId: game.diagnosticSessionId,
 					data: {
-						textures,
+						textures: uploadedTextures,
 						textureBytes: texturesSize,
 						estimatedGpuBytes: total,
 						geometries,
@@ -609,6 +632,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 						exitingActors: actorStore.exitingActors.size,
 						canvasWidth: application.canvas.width,
 						canvasHeight: application.canvas.height,
+						...textures.readMemoryFn(),
 					},
 				});
 			}).pipe(

@@ -5,6 +5,17 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import type { PlacementPlan } from "~/item-placement/type/PlacementPlan";
 
 export namespace EngineFact {
+	export type EventCandidate = GameEventSchema.Type | LifecycleSettlement;
+	export interface LifecycleSettlement {
+		readonly type: "lifecycle:settled";
+		readonly itemId: IdSchema.Type;
+		readonly itemUid: IdSchema.Type;
+		readonly location: BoardLocationSchema.Type;
+		readonly visible: boolean;
+		/** Only identities produced by this lifecycle's own outcome count as replacements. */
+		readonly replacementItemIds: readonly IdSchema.Type[];
+	}
+
 	/** Ordered outcome effects and their nested transition facts form one recursive contract. */
 	export type AppliedOutcome =
 		| EngineFact.AppliedOutcome.Item
@@ -52,7 +63,7 @@ export namespace EngineFact {
 
 /** Internal transition facts; only the final Runtime draft can turn them into public events. */
 export type EngineFact =
-	| GameEventSchema.Type
+	| EngineFact.EventCandidate
 	| {
 			readonly type: "outcome:applied";
 			readonly originItemId: IdSchema.Type;
@@ -61,15 +72,6 @@ export type EngineFact =
 	| {
 			readonly type: "space:rebuilt";
 			readonly effect: EngineFact.AppliedOutcome.SpaceReset;
-	  }
-	| {
-			readonly type: "lifecycle:settled";
-			readonly itemId: IdSchema.Type;
-			readonly itemUid: IdSchema.Type;
-			readonly location: BoardLocationSchema.Type;
-			readonly visible: boolean;
-			/** Only identities produced by this lifecycle's own outcome count as replacements. */
-			readonly replacementItemIds: readonly IdSchema.Type[];
 	  }
 	| {
 			readonly type: "job:admitted";

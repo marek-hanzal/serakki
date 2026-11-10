@@ -217,7 +217,8 @@ for the final view ACK. Worker save requests carry one captured State and sequen
 the host owns encoding/storage and returns a durable write receipt. Failed flush keeps
 the frozen session available for the owner's retry or explicit discard policy. An explicit
 discard releases the transport after accepted host work drains, even when the close receipt
-fails. The caller still receives that failure.
+fails. The caller still receives that failure. Terminal close delivers the final status and
+then clears retained presentation subscribers.
 
 Fatal control status is immediate; terminal diagnostics follow the last protected
 commit and are sent once before close acknowledgement. The host

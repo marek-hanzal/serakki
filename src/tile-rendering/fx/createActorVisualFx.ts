@@ -23,15 +23,17 @@ import { updateActorArtworkLayoutFx } from "~/tile-rendering/fx/updateActorArtwo
 
 export namespace createActorVisualFx {
 	export interface Props {
+		readonly advancedMaterials?: boolean;
 		readonly frames: DemandFrameLoop;
 		readonly item: TileActorItem;
 		readonly size: number;
-		readonly textures: TextureStore;
+		readonly textures: TextureStore.Materials;
 	}
 }
 
 /** All maps settle before one face becomes visible; retiring a face invalidates late decode results. */
 export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
+	advancedMaterials = true,
 	frames,
 	item,
 	size,
@@ -41,15 +43,19 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	const runSyncFn = Effect.runSyncWith(context),
 		runPromiseFn = Effect.runPromiseWith(context);
 	const lease = textures.acquireMaterialFn(item.material, {
+		advancedMaterials: false,
 		shadow:
 			item.lighting?.shadow !== false ||
 			(item.lighting?.occlusionColor ?? DefaultItemLighting.occlusionColor).toUpperCase() !==
 				"#FFFFFF",
 	});
 	let released = false;
+	let advancedLease: TextureStore.AdvancedLease | undefined;
 	const releaseTexturesFn = () => {
 		if (!released) {
 			released = true;
+			advancedLease?.releaseFn();
+			advancedLease = undefined;
 			lease.releaseFn();
 		}
 	};
@@ -94,8 +100,10 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		primaryLighting,
 		primaryOcclusion,
 		primaryGlow,
+		advancedMapsPending: false,
 		readyListeners: new Set(),
 		releaseTexturesFn,
+		setAdvancedMaterialsFx: (enabled) => setAdvancedMaterialsFx(enabled),
 		reportCriticalFailureFn: frames.reportCriticalFailureFn,
 		item,
 		size,
@@ -110,18 +118,93 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		size,
 		visual,
 	}).pipe(Effect.onError(() => destroyActorVisualFx(visual)));
-	const generation = yield* runVisualReadinessFx({
+	yield* runVisualReadinessFx({
 		kind: "begin",
 		visual,
 	});
+	const generation = visual.textureGeneration;
+	let baseReady = false;
+	const publishReadyFx = Effect.gen(function* () {
+		if (baseReady && !visual.advancedMapsPending && visual.textureState === "loading") {
+			yield* runVisualReadinessFx({
+				kind: "complete",
+				generation,
+				visual,
+			});
+		}
+		if (visual.textureState === "ready") yield* frames.invalidateFx;
+	});
+	const failFx = Effect.fnUntraced(function* (cause: unknown) {
+		yield* runVisualReadinessFx({
+			kind: "fail",
+			generation,
+			visual,
+		});
+		releaseTexturesFn();
+		frames.reportCriticalFailureFn(cause);
+	});
+	const setAdvancedMaterialsFx = Effect.fnUntraced(function* (enabled: boolean) {
+		if (released || visual.closed || enabled === (advancedLease !== undefined)) return;
+		if (!enabled) {
+			visual.primaryNormal = undefined;
+			visual.primaryTransmission = undefined;
+			visual.primarySurface = undefined;
+			advancedLease?.releaseFn();
+			advancedLease = undefined;
+			visual.advancedMapsPending = false;
+			yield* publishReadyFx;
+			return;
+		}
+		const acquired = textures.acquireAdvancedMaterialFn(item.material);
+		advancedLease = acquired;
+		const { normalTextureFx, transmissionTextureFx, surfaceTextureFx } = acquired;
+		if (
+			normalTextureFx === undefined &&
+			transmissionTextureFx === undefined &&
+			surfaceTextureFx === undefined
+		)
+			return;
+		visual.advancedMapsPending = true;
+		// A live setting change retires only this batch, leaving the visible face and base maps intact.
+		void runPromiseFn(
+			Effect.all(
+				{
+					normal: normalTextureFx ?? Effect.succeed(undefined),
+					transmission: transmissionTextureFx ?? Effect.succeed(undefined),
+					surface: surfaceTextureFx ?? Effect.succeed(undefined),
+				},
+				{
+					concurrency: "unbounded",
+				},
+			),
+		).then(
+			({ normal, transmission, surface }) => {
+				if (advancedLease !== acquired) return;
+				visual.advancedMapsPending = false;
+				visual.primaryNormal = normal;
+				visual.primaryTransmission = transmission;
+				visual.primarySurface = surface;
+				runSyncFn(publishReadyFx);
+			},
+			(cause) => {
+				if (advancedLease !== acquired) return;
+				visual.advancedMapsPending = false;
+				if (visual.textureState === "loading") {
+					runSyncFn(failFx(cause));
+					return;
+				}
+				acquired.releaseFn();
+				advancedLease = undefined;
+				frames.reportCriticalFailureFn(cause);
+			},
+		);
+	});
+	yield* setAdvancedMaterialsFx(advancedMaterials);
 	void runPromiseFn(
 		Effect.all(
 			{
 				albedo: lease.textureFx,
 				bounds: lease.alphaBoundsFx ?? Effect.succeed(undefined),
-				normal: lease.normalTextureFx ?? Effect.succeed(undefined),
-				transmission: lease.transmissionTextureFx ?? Effect.succeed(undefined),
-				surface: lease.surfaceTextureFx ?? Effect.succeed(undefined),
 				emissive: lease.emissiveTextureFx ?? Effect.succeed(undefined),
 				bloom: lease.bloomTextureFx ?? Effect.succeed(undefined),
 				glow: lease.glowTextureFx ?? Effect.succeed(undefined),
@@ -134,14 +217,11 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		),
 	).then(
 		(loaded) => {
-			if (visual.closed || visual.textureGeneration !== generation) return;
+			if (released || visual.closed || visual.textureGeneration !== generation) return;
 			primary.material.map = loaded.albedo;
 			primary.material.needsUpdate = true;
 			visual.alphaBounds = loaded.bounds;
 			runSyncFn(updateActorArtworkLayoutFx(visual));
-			visual.primaryNormal = loaded.normal;
-			visual.primaryTransmission = loaded.transmission;
-			visual.primarySurface = loaded.surface;
 			visual.primaryEmissive = loaded.emissive;
 			visual.primaryBloom = loaded.bloom;
 			visual.primaryGlowTexture = loaded.glow;
@@ -160,26 +240,12 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 				primaryOcclusion.material.opacityNode = float(1);
 				primaryOcclusion.material.needsUpdate = true;
 			}
-			runSyncFn(
-				runVisualReadinessFx({
-					kind: "complete",
-					generation,
-					visual,
-				}),
-			);
-			runSyncFn(frames.invalidateFx);
+			baseReady = true;
+			runSyncFn(publishReadyFx);
 		},
 		(cause) => {
-			if (visual.closed || visual.textureGeneration !== generation) return;
-			runSyncFn(
-				runVisualReadinessFx({
-					kind: "fail",
-					generation,
-					visual,
-				}),
-			);
-			releaseTexturesFn();
-			frames.reportCriticalFailureFn(cause);
+			if (released || visual.closed || visual.textureGeneration !== generation) return;
+			runSyncFn(failFx(cause));
 		},
 	);
 	return visual;

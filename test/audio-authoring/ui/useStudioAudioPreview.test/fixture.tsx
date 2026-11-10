@@ -109,14 +109,15 @@ beforeAll(() => {
 						baseUrl: "http://localhost/api",
 					});
 					return {
-						openSessionFx: local.openSessionFx.pipe(
-							Effect.map((session) => ({
-								readUrlFn: (identity: ProjectResourceUrls.Identity) =>
-									mediaUrls.get(
-										mediaKeyFn(identity.resourceUid, identity.version),
-									) ?? session.readUrlFn(identity),
-							})),
-						),
+						openSessionFx: (projectId) =>
+							local.openSessionFx(projectId).pipe(
+								Effect.map((session) => ({
+									readUrlFn: (identity: ProjectResourceUrls.Identity) =>
+										mediaUrls.get(
+											mediaKeyFn(identity.resourceUid, identity.version),
+										) ?? session.readUrlFn(identity),
+								})),
+							),
 					} satisfies ProjectResourceUrls;
 				}),
 			),

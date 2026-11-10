@@ -98,10 +98,40 @@ describe("main scene ownership", () => {
 				const { game } = yield* createWorkerGameFx();
 				expect(game.getStatusFn().lifecycle).toBe("prepared");
 				expect(game.getStatusFn().playback.running).toBe(false);
+				// Force the cold frame handoff even if the Worker published before the host
+				// finished applying its loading pause. Only the live scene readers may remain.
+				const firstView = game.getViewFn();
+				vi.spyOn(game, "getViewFn").mockReturnValueOnce({
+					...firstView,
+					view: {
+						...firstView.view,
+						board: null,
+					},
+				});
+				const retiredView = vi.fn();
+				const retiredFatal = vi.fn();
+				const subscribeViewFn = game.subscribeViewFn;
+				const subscribeFatalErrorFn = game.subscribeFatalErrorFn;
+				vi.spyOn(game, "subscribeViewFn").mockImplementationOnce((listenerFn) => {
+					const releaseFn = subscribeViewFn(listenerFn);
+					return () => {
+						releaseFn();
+						retiredView();
+					};
+				});
+				vi.spyOn(game, "subscribeFatalErrorFn").mockImplementationOnce((listenerFn) => {
+					const releaseFn = subscribeFatalErrorFn(listenerFn);
+					return () => {
+						releaseFn();
+						retiredFatal();
+					};
+				});
 				yield* Effect.acquireRelease(
 					createFx(undefined, game),
 					(runtime) => runtime.closeFx,
 				);
+				expect(retiredView).toHaveBeenCalledOnce();
+				expect(retiredFatal).toHaveBeenCalledOnce();
 				expect(game.getStatusFn().lifecycle).toBe("active");
 				expect(game.getStatusFn().playback.running).toBe(true);
 				const step = game.getViewFn().simulationStep;

@@ -11,7 +11,7 @@ export namespace useProjectResourceUrlStore {
 	}
 }
 
-/** The keyed provider admits URL sessions after commit and retains them until its users stop. */
+/** The keyed provider resolves exact media capabilities only after commit. */
 export const useProjectResourceUrlStore = ({
 	initialProject,
 }: useProjectResourceUrlStore.Props): createProjectResourceUrlStoreFx.Output => {

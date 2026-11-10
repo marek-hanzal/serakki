@@ -12,6 +12,7 @@ import { isSameTileActorArtworkFn } from "~/tile-rendering/fn/isSameTileActorArt
 
 export namespace transitionActorVisualFx {
 	export interface Props {
+		readonly advancedMaterials?: boolean;
 		readonly actor: TileActor;
 		readonly crossfadeArtworkFx: (props: {
 			readonly actor: TileActor;
@@ -21,7 +22,7 @@ export namespace transitionActorVisualFx {
 		readonly frames: DemandFrameLoop;
 		readonly item: TileActorItem;
 		readonly size: number;
-		readonly textures: TextureStore;
+		readonly textures: TextureStore.Materials;
 	}
 }
 
@@ -64,6 +65,7 @@ const publishPendingVisualFx = Effect.fn("publishPendingVisualFx")(function* (
 
 /** Keeps the old face visible until the complete replacement is ready to publish. */
 export const transitionActorVisualFx = Effect.fn("transitionActorVisualFx")(function* ({
+	advancedMaterials,
 	actor,
 	crossfadeArtworkFx,
 	frames,
@@ -99,6 +101,7 @@ export const transitionActorVisualFx = Effect.fn("transitionActorVisualFx")(func
 	const incoming =
 		retained ??
 		(yield* createActorVisualFx({
+			advancedMaterials,
 			frames,
 			item,
 			size,

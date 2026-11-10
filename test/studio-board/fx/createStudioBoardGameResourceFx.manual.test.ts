@@ -22,9 +22,10 @@ const HostLayer = Layer.mergeAll(
 		writeDiagnosticRecordFx: () => Effect.void,
 	}),
 	Layer.succeed(ProjectResourceUrls, {
-		openSessionFx: Effect.succeed({
-			readUrlFn: () => "test:board",
-		}),
+		openSessionFx: () =>
+			Effect.succeed({
+				readUrlFn: () => "test:board",
+			}),
 	}),
 );
 

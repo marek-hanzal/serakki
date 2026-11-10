@@ -64,8 +64,9 @@ export const createHarnessFn = (
 		maskTextureFx: Effect.succeed(createTestShadowMask(whiteTexture)),
 	});
 	const textures = {
-		acquireMaterialFn: (material: ArtworkMaterial) => ({
-			...acquireFn(material.albedo),
+		acquireMaterialFn: (material: ArtworkMaterial) => acquireFn(material.albedo),
+		acquireAdvancedMaterialFn: (material: ArtworkMaterial) => ({
+			releaseFn: () => {},
 			normalTextureFx:
 				material.normal === undefined
 					? undefined

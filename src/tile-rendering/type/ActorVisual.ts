@@ -1,4 +1,5 @@
 import type { Group, Mesh, MeshBasicNodeMaterial, PlaneGeometry, Texture } from "three/webgpu";
+import type { Effect } from "effect";
 import type { createArtworkLightingFx } from "~/tile-rendering/fx/createArtworkLightingFx";
 import type { createArtworkGlowFx } from "~/tile-rendering/fx/createArtworkGlowFx";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
@@ -18,6 +19,7 @@ export interface ActorVisual {
 	readonly primary: Mesh<PlaneGeometry, MeshBasicNodeMaterial>;
 	readonly primaryLighting: createArtworkLightingFx.Owner;
 	readonly primaryGlow?: createArtworkGlowFx.Owner;
+	advancedMapsPending: boolean;
 	primaryNormal?: Texture;
 	primaryTransmission?: Texture;
 	primarySurface?: Texture;
@@ -35,6 +37,7 @@ export interface ActorVisual {
 	};
 	readonly readyListeners: Set<ActorVisual.ReadyListener>;
 	readonly releaseTexturesFn: () => void;
+	readonly setAdvancedMaterialsFx: (enabled: boolean) => Effect.Effect<void>;
 	readonly reportCriticalFailureFn: (cause: unknown) => void;
 	item: TileActorItem;
 	size: number;

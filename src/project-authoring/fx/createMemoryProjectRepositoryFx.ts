@@ -40,6 +40,7 @@ import { assertProjectNoteLinksFx } from "~/project-note/fx/assertProjectNoteLin
 import { reconcileProjectNotesFn } from "~/project-note/fn/reconcileProjectNotesFn";
 import { readNextNoteTimestampFn } from "~/project-note/fn/readNextNoteTimestampFn";
 import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjectResource";
+import { match, P } from "ts-pattern";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
@@ -65,6 +66,11 @@ const errorFn = (operation: ProjectRepositoryOperation, message: string, cause?:
 				cause,
 			});
 
+const cloneResourceFn = (resource: ResourceSchema.Type): MemoryProjectResource.DetachedBinary => ({
+	...resource,
+	bytes: new Uint8Array(resource.bytes),
+});
+
 const cloneSourceFn = (
 	source: MemoryProjectResource["source"],
 ): MemoryProjectResource["source"] => {
@@ -77,12 +83,23 @@ const cloneSourceFn = (
 			path: source.path,
 		};
 	return {
-		resource: {
-			...source.resource,
-			bytes: new Uint8Array(source.resource.bytes),
-		},
+		resource: cloneResourceFn(source.resource),
 	};
 };
+
+const admitUrlSourceFn = (
+	source: MemoryProjectResource["source"] | undefined,
+): MemoryProjectResource.AdmittedSource | undefined =>
+	match(source)
+		.with(
+			{
+				resource: P.select(),
+			},
+			(resource) => ({
+				readResourceFn: () => cloneResourceFn(resource),
+			}),
+		)
+		.otherwise((source) => source);
 
 const cloneNotesFn = (notes: readonly NoteSchema.Type[]) =>
 	notes
@@ -194,8 +211,12 @@ export namespace createMemoryProjectRepositoryFx {
 				readonly size: number;
 			};
 		}) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError>;
-		/** Detached current resource admission snapshot; sessions may pin it across later writes. */
+		/** Returns a detached copy of all current resource bodies. */
 		readonly readResourcesFn: () => readonly MemoryProjectResource[];
+		/** Pins immutable publication metadata; a binary reader detaches only the requested body. */
+		readonly captureResourceSourcesFn: (
+			projectId: string,
+		) => MemoryProjectResource.ReadSourceFn;
 	}
 }
 
@@ -1355,6 +1376,21 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						),
 				),
 			),
+			captureResourceSourcesFn: (projectId) => {
+				const state = states.get(projectId);
+				const resources = state?.project.resources;
+				const sourcesByUid = state?.sources;
+				return ({ projectId: requestedProjectId, resourceUid, version, body }) => {
+					if (requestedProjectId !== projectId) return undefined;
+					const resource = resources?.find(({ uid }) => uid === resourceUid);
+					if (resource === undefined) return undefined;
+					const admittedVersion =
+						body === "pack" ? resource.pack?.version : resource.version;
+					if (admittedVersion !== version) return undefined;
+					const sources = sourcesByUid?.get(resourceUid);
+					return admitUrlSourceFn(body === "pack" ? sources?.pack : sources?.source);
+				};
+			},
 			readResourcesFn: () =>
 				[
 					...states.values(),

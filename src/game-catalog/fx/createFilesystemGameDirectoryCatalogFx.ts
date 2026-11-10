@@ -14,11 +14,12 @@ import { type FilesystemGameDirectoryCatalog } from "~/game-catalog/service/File
 import { type FilesystemGameResourceLocation } from "~/game-catalog/type/FilesystemGameResourceLocation";
 import type { SerakkiBuildSchema } from "~/application-build/schema/SerakkiBuildSchema";
 import { readPackTitleTranslationsFn } from "~/pack-translation/fn/readPackTitleTranslationsFn";
-interface Candidate {
+interface Candidate<Value> {
 	readonly root: string;
 	readonly source: "bundled" | "user";
 	readonly isDefault: boolean;
-	readonly directory: GameDirectory;
+	readonly packageId: string;
+	readonly value: Value;
 }
 
 export namespace createFilesystemGameDirectoryCatalogFx {
@@ -85,8 +86,11 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 			),
 		);
 	});
-	const readCandidatesFx = Effect.fn("GameDirectoryCatalog.readCandidatesFx")(function* () {
-		const roots: Omit<Candidate, "directory">[] = [];
+	// Admit every root, then keep only the projection this catalog operation needs.
+	const readCandidatesFx = Effect.fnUntraced(function* <Value>(
+		projectFn: (directory: GameDirectory, source: Candidate<Value>["source"]) => Value,
+	) {
+		const roots: Pick<Candidate<Value>, "root" | "source" | "isDefault">[] = [];
 		const defaultRoot = join(bundledRoot, "default");
 		if (yield* fileSystem.exists(defaultRoot))
 			roots.push({
@@ -111,7 +115,7 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 					isDefault: false,
 				});
 		}
-		const admitted: Candidate[] = [];
+		const admitted: Candidate<Value>[] = [];
 		for (const candidate of roots) {
 			const directory = yield* provideFx(
 				readGameDirectoryFx({
@@ -130,7 +134,7 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 				admitted.some(
 					(entry) =>
 						entry.source === candidate.source &&
-						entry.directory.packageId === directory.packageId,
+						entry.packageId === directory.packageId,
 				)
 			)
 				return yield* Effect.fail(
@@ -140,35 +144,19 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 				);
 			admitted.push({
 				...candidate,
-				directory,
+				packageId: directory.packageId,
+				value: projectFn(directory, candidate.source),
 			});
 		}
 		return admitted;
 	});
-	const describeFx = Effect.fn("GameDirectoryCatalog.describeFx")(function* (
-		entry: Candidate,
-		defaultId?: string,
-		includeIcon = false,
-	) {
-		const { directory, source } = entry;
+	const describeFn = (
+		directory: GameDirectory,
+		source: Candidate<unknown>["source"],
+		isDefault: boolean,
+		overridesBundled: boolean,
+	): GameDirectoryFileSchema.Type => {
 		const titleTranslations = readPackTitleTranslationsFn(directory.config);
-		const icon = includeIcon
-			? directory.resources.find(
-					(resource) =>
-						resource.uid === directory.config.resources.icon &&
-						resource.type === "artwork",
-				)
-			: undefined;
-		const iconUrl =
-			icon === undefined
-				? undefined
-				: yield* createVisualThumbnailFx(icon.path).pipe(
-						Effect.catchCause((cause) =>
-							Option.isSome(readExactCauseFailureFn(cause))
-								? Effect.succeed(undefined)
-								: Effect.failCause(cause),
-						),
-					);
 		return {
 			packageId: directory.packageId,
 			contentHash: directory.contentHash,
@@ -181,32 +169,53 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 			version: directory.version,
 			serakki: directory.serakki,
 			source,
-			isDefault: entry.isDefault || (source === "user" && directory.packageId === defaultId),
-			overridesBundled: false,
-			...(iconUrl === undefined
-				? {}
-				: {
-						iconUrl,
-					}),
-		} satisfies GameDirectoryFileSchema.Type;
-	});
+			isDefault,
+			overridesBundled,
+		};
+	};
+	const readIconFx = (iconPath: string | undefined) =>
+		iconPath === undefined
+			? Effect.succeed(undefined)
+			: createVisualThumbnailFx(iconPath).pipe(
+					Effect.catchCause((cause) =>
+						Option.isSome(readExactCauseFailureFn(cause))
+							? Effect.succeed(undefined)
+							: Effect.failCause(cause),
+					),
+				);
 	const listFx = operations.withPermits(1)(
 		Effect.gen(function* () {
-			const entries = yield* readCandidatesFx();
-			const defaultId = entries.find((entry) => entry.isDefault)?.directory.packageId;
+			const entries = yield* readCandidatesFx((directory, source) => ({
+				descriptor: describeFn(directory, source, false, false),
+				iconPath: directory.resources.find(
+					(resource) =>
+						resource.uid === directory.config.resources.icon &&
+						resource.type === "artwork",
+				)?.path,
+			}));
+			const defaultId = entries.find((entry) => entry.isDefault)?.packageId;
+			const bundledIds = new Set(
+				entries
+					.filter(({ source }) => source === "bundled")
+					.map(({ packageId }) => packageId),
+			);
 			return yield* Effect.forEach(entries, (entry) =>
-				describeFx(entry, defaultId, true).pipe(
-					Effect.map((descriptor) => ({
-						...descriptor,
+				Effect.gen(function* () {
+					const iconUrl = yield* readIconFx(entry.value.iconPath);
+					return {
+						...entry.value.descriptor,
+						isDefault:
+							entry.isDefault ||
+							(entry.source === "user" && entry.packageId === defaultId),
 						overridesBundled:
-							entry.source === "user" &&
-							entries.some(
-								(candidate) =>
-									candidate.source === "bundled" &&
-									candidate.directory.packageId === entry.directory.packageId,
-							),
-					})),
-				),
+							entry.source === "user" && bundledIds.has(entry.packageId),
+						...(iconUrl === undefined
+							? {}
+							: {
+									iconUrl,
+								}),
+					} satisfies GameDirectoryFileSchema.Type;
+				}),
 			);
 		}),
 	);
@@ -214,56 +223,55 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 		(packageId: string, consumerId: string) =>
 			operations.withPermits(1)(
 				Effect.gen(function* () {
-					const entries = yield* readCandidatesFx();
-					const defaultId = entries.find((entry) => entry.isDefault)?.directory.packageId;
-					return yield* Effect.forEach(
-						entries.filter((entry) => entry.directory.packageId === packageId),
-						(entry) =>
-							Effect.gen(function* () {
-								const directory = entry.directory;
-								const descriptor = yield* describeFx(
-									{
-										...entry,
-										directory,
-									},
-									defaultId,
-								);
-								const resourceSessionId = yield* yield* RuntimeIdentityFx;
-								sessions.set(resourceSessionId, {
-									consumerId,
-									resources: new Map(
-										directory.resources.map((resource) => [
-											resource.uid,
-											{
-												root: directory.root,
-												path: resource.path,
-												type: resource.type,
-											},
-										]),
-									),
-								});
-								return {
-									...descriptor,
-									overridesBundled:
-										entry.source === "user" &&
-										entries.some(
-											(candidate) =>
-												candidate.source === "bundled" &&
-												candidate.directory.packageId === packageId,
-										),
-									config: directory.config,
-									resourceSessionId,
-									resources: directory.resources.map((resource) => ({
-										uid: resource.uid,
-										type: resource.type,
-										url: `${apiBaseUrl}/media/game?${new URLSearchParams({
-											sessionId: resourceSessionId,
-											resourceUid: JSON.stringify(resource.uid),
-										})}`,
-									})),
-								} satisfies GameBackend.InstalledFile;
-							}),
+					const entries = yield* readCandidatesFx((directory) =>
+						directory.packageId === packageId ? directory : undefined,
 					);
+					const defaultId = entries.find((entry) => entry.isDefault)?.packageId;
+					const bundled = entries.find(
+						(entry) => entry.packageId === packageId && entry.source === "bundled",
+					);
+					const selected =
+						entries.find(
+							(entry) => entry.packageId === packageId && entry.source === "user",
+						) ?? bundled;
+					if (selected?.value === undefined) return [];
+					const { source, value: directory } = selected;
+					const descriptor = describeFn(
+						directory,
+						source,
+						selected.isDefault || (source === "user" && packageId === defaultId),
+						source === "user" && bundled !== undefined,
+					);
+					const resourceSessionId = yield* yield* RuntimeIdentityFx;
+					const resources = directory.resources.map((resource) => ({
+						uid: resource.uid,
+						type: resource.type,
+						url: `${apiBaseUrl}/media/game?${new URLSearchParams({
+							sessionId: resourceSessionId,
+							resourceUid: JSON.stringify(resource.uid),
+						})}`,
+					}));
+					sessions.set(resourceSessionId, {
+						consumerId,
+						resources: new Map(
+							directory.resources.map((resource) => [
+								resource.uid,
+								{
+									root: directory.root,
+									path: resource.path,
+									type: resource.type,
+								},
+							]),
+						),
+					});
+					return [
+						{
+							...descriptor,
+							config: directory.config,
+							resourceSessionId,
+							resources,
+						} satisfies GameBackend.InstalledFile,
+					];
 				}),
 			),
 	);
@@ -282,14 +290,13 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 								return yield* filesystemWrite.withLockFx(
 									catalogLock,
 									Effect.gen(function* () {
-										const entries = yield* readCandidatesFx();
+										const entries = yield* readCandidatesFx(() => undefined);
 										const replaced = new Set(
 											entries
 												.filter(
 													(entry) =>
 														entry.source === "user" &&
-														entry.directory.packageId ===
-															directory.packageId,
+														entry.packageId === directory.packageId,
 												)
 												.map((entry) => entry.root),
 										);
@@ -305,22 +312,15 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 										const bundled = entries.find(
 											(entry) =>
 												entry.source === "bundled" &&
-												entry.directory.packageId === directory.packageId,
+												entry.packageId === directory.packageId,
 										);
-										const descriptor = yield* describeFx(
-											{
-												directory,
-												root: directory.root,
-												source: "user",
-												isDefault: false,
-											},
-											entries.find((entry) => entry.isDefault)?.directory
-												.packageId,
+										return describeFn(
+											directory,
+											"user",
+											entries.find((entry) => entry.isDefault)?.packageId ===
+												directory.packageId,
+											bundled !== undefined,
 										);
-										return {
-											...descriptor,
-											overridesBundled: bundled !== undefined,
-										};
 									}),
 								);
 							}),
@@ -334,13 +334,13 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 						filesystemWrite.withLockFx(
 							catalogLock,
 							Effect.gen(function* () {
-								const entries = yield* readCandidatesFx();
+								const entries = yield* readCandidatesFx(() => undefined);
 								const removed = new Set(
 									entries
 										.filter(
 											(entry) =>
 												entry.source === "user" &&
-												entry.directory.packageId === packageId,
+												entry.packageId === packageId,
 										)
 										.map((entry) => entry.root),
 								);

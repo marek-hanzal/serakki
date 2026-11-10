@@ -161,7 +161,21 @@ vi.mock("~/tile-rendering/fx/createTextureStoreFx", async () => {
 	return {
 		createTextureStoreFx: () =>
 			Effect.succeed({
-				acquireMaterialFn: () => {
+				acquireAdvancedMaterialFn: () => {
+					const load = state.load;
+					if (load === undefined) throw new Error("Missing controlled surface load.");
+					return {
+						normalTextureFx: Effect.succeed(whiteTexture),
+						surfaceTextureFx: Deferred.await(load),
+						releaseFn: () => {},
+					};
+				},
+				acquireMaterialFn: (
+					_material: unknown,
+					options?: {
+						readonly advancedMaterials?: boolean;
+					},
+				) => {
 					state.acquired++;
 					const load = state.load;
 					const bloom = state.bloom;
@@ -177,8 +191,12 @@ vi.mock("~/tile-rendering/fx/createTextureStoreFx", async () => {
 					return {
 						textureFx: Effect.succeed(whiteTexture),
 						maskTextureFx: Effect.succeed(undefined),
-						normalTextureFx: Effect.succeed(whiteTexture),
-						surfaceTextureFx: Deferred.await(load),
+						normalTextureFx:
+							options?.advancedMaterials === false
+								? undefined
+								: Effect.succeed(whiteTexture),
+						surfaceTextureFx:
+							options?.advancedMaterials === false ? undefined : Deferred.await(load),
 						emissiveTextureFx: Effect.succeed(whiteTexture),
 						bloomTextureFx: Deferred.await(bloom),
 						glowTextureFx: Deferred.await(glow),

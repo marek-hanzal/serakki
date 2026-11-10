@@ -153,6 +153,7 @@ describe("scene presentation requests", () => {
 			...original,
 			readyListeners: new Set(),
 			textureState: "loading",
+			advancedMapsPending: false,
 		} satisfies ActorVisual;
 		actor.pendingVisual = replacement;
 		Effect.runSync(
@@ -187,6 +188,9 @@ describe("scene presentation requests", () => {
 		const texture = createTestTexture();
 		const releases: Array<ReturnType<typeof vi.fn>> = [];
 		const textures = {
+			acquireAdvancedMaterialFn: () => ({
+				releaseFn: () => {},
+			}),
 			acquireMaterialFn: () => {
 				const releaseFn = vi.fn();
 				releases.push(releaseFn);
@@ -196,8 +200,7 @@ describe("scene presentation requests", () => {
 					maskTextureFx: Effect.succeed(undefined),
 				};
 			},
-			closeFx: Effect.void,
-		} satisfies TextureStore;
+		} satisfies TextureStore.Materials;
 		const firstItem = createItemFn(0.8);
 		const nextItemFn = (name: string): TileActorItem => ({
 			...firstItem,

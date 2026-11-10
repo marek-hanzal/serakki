@@ -607,12 +607,14 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				: undefined;
 			const artworkSources =
 				surfaceLighting !== undefined &&
-				faces.some(({ visual }) =>
-					usesMaterialSurfaceFn(
-						visual.item.material.definition,
-						surfaceSettings,
-						visual.primaryTransmission,
-					),
+				faces.some(
+					({ visual }) =>
+						!visual.advancedMapsPending &&
+						usesMaterialSurfaceFn(
+							visual.item.material.definition,
+							surfaceSettings,
+							visual.primaryTransmission,
+						),
 				)
 					? runSyncFn(surfaceLighting.sources.updateFx(sources))
 					: undefined;
@@ -643,6 +645,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				const definition = visual.item.material.definition;
 				const useArtworkSurface =
 					artworkSurface !== undefined &&
+					!visual.advancedMapsPending &&
 					usesMaterialSurfaceFn(
 						definition,
 						artworkSurface.settings,

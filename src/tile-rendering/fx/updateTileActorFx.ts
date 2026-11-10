@@ -13,13 +13,14 @@ import { isSameTileActorArtworkFn } from "~/tile-rendering/fn/isSameTileActorArt
 
 export namespace updateTileActorFx {
 	export interface Props {
+		readonly advancedMaterials?: boolean;
 		readonly actor: TileActor;
 		readonly crossfadeArtworkFx: transitionActorVisualFx.Props["crossfadeArtworkFx"];
 		readonly frames: DemandFrameLoop;
 		readonly item: TileActorItem;
 		readonly palette: ScenePalette;
 		readonly size: number;
-		readonly textures: TextureStore;
+		readonly textures: TextureStore.Materials;
 	}
 }
 
@@ -28,6 +29,7 @@ const sameVisualFn = (left: TileActorItem, right: TileActorItem) =>
 
 /** Reconciles metadata and geometry while texture-bearing revisions publish only when ready. */
 export const updateTileActorFx = Effect.fnUntraced(function* ({
+	advancedMaterials,
 	actor,
 	crossfadeArtworkFx,
 	frames,
@@ -71,6 +73,7 @@ export const updateTileActorFx = Effect.fnUntraced(function* ({
 	} else {
 		if (texturesChanged || actor.pendingVisual !== null) {
 			yield* transitionActorVisualFx({
+				advancedMaterials,
 				actor,
 				crossfadeArtworkFx,
 				frames,

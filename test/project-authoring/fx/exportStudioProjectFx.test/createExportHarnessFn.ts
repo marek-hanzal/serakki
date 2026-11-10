@@ -131,24 +131,25 @@ export const createExportHarnessFn = () => {
 		upsertItemFx: () => Effect.die("Unexpected upsert"),
 	};
 	const urls: ProjectResourceUrls = {
-		openSessionFx: Effect.acquireRelease(
-			Effect.succeed({
-				readUrlFn: (identity: ProjectResourceUrls.Identity) => {
-					identities.push(identity);
-					return {
-						key: identity.resourceUid,
-						useFx: <A, E, R>(consumeFx: (url: string) => Effect.Effect<A, E, R>) =>
-							consumeFx(
-								`https://private.invalid/${identity.version}?token=signed-token`,
-							),
-					};
-				},
-			}),
-			() =>
-				Effect.sync(() => {
-					state.released = true;
+		openSessionFx: () =>
+			Effect.acquireRelease(
+				Effect.succeed({
+					readUrlFn: (identity: ProjectResourceUrls.Identity) => {
+						identities.push(identity);
+						return {
+							key: identity.resourceUid,
+							useFx: <A, E, R>(consumeFx: (url: string) => Effect.Effect<A, E, R>) =>
+								consumeFx(
+									`https://private.invalid/${identity.version}?token=signed-token`,
+								),
+						};
+					},
 				}),
-		),
+				() =>
+					Effect.sync(() => {
+						state.released = true;
+					}),
+			),
 	};
 	const controller = new AbortController();
 	const progress: saveDirectoryFx.Progress[] = [];

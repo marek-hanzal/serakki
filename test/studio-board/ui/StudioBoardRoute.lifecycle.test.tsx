@@ -129,9 +129,10 @@ it("settles Detail close when publication replaces the Board and retires the nex
 		createStudioBoardGameResourceFx().pipe(
 			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 			Effect.provideService(ProjectResourceUrls, {
-				openSessionFx: Effect.succeed({
-					readUrlFn: ({ resourceUid }: ProjectResourceUrls.Identity) => resourceUid,
-				}),
+				openSessionFx: () =>
+					Effect.succeed({
+						readUrlFn: ({ resourceUid }: ProjectResourceUrls.Identity) => resourceUid,
+					}),
 			}),
 			Effect.provideService(ApplicationDiagnostics, {
 				writeApplicationLogFx: () => Effect.void,

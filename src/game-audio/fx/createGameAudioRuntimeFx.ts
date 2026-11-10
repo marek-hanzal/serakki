@@ -42,7 +42,11 @@ const crossfadeSeconds = 2;
 
 /** Owns one immutable package's streamed Music and bounded lazy SFX mixer. */
 export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(function* ({
-	game,
+	game: {
+		config: { music, sfx },
+		getResourceUrlFn,
+		resources,
+	},
 	sound: initialSound,
 }: createGameAudioRuntimeFx.Props) {
 	const random = yield* Random.Random;
@@ -52,16 +56,14 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 	const runWaitFn = yield* FiberMap.runtime(waits)<never>();
 	return yield* Effect.gen(function* () {
 		const packagedMusicIds = new Set(
-			game.resources.filter(({ type }) => type === "music").map(({ uid }) => uid),
+			resources.filter(({ type }) => type === "music").map(({ uid }) => uid),
 		);
-		let playlistUid = game.config.music?.defaultPlaylistUid;
+		let playlistUid = music?.defaultPlaylistUid;
 		let musicIds = (
-			playlistUid === undefined
-				? []
-				: (game.config.music?.playlists[playlistUid]?.tracks ?? [])
+			playlistUid === undefined ? [] : (music?.playlists[playlistUid]?.tracks ?? [])
 		).filter((id) => packagedMusicIds.has(id));
 		const sfxIds = new Set(
-			game.resources.filter(({ type }) => type === "sfx").map(({ uid }) => uid),
+			resources.filter(({ type }) => type === "sfx").map(({ uid }) => uid),
 		);
 		let sound = initialSound;
 		let disposed = false;
@@ -257,7 +259,7 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 			runWaitFn("music", Effect.void);
 			clearSlotFn(next);
 			pendingMusicSlot = next;
-			const loading = media.loadFn(next.audio, game.getResourceUrlFn(resourceUid), () => {
+			const loading = media.loadFn(next.audio, getResourceUrlFn(resourceUid), () => {
 				if (disposed || generation !== musicGeneration || !ownsPlaylistSlotFn(next)) return;
 				failedMusic.add(resourceUid);
 				pendingMusicSlot = undefined;
@@ -331,7 +333,7 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 
 		const playCueFn = (cue: GameAudioCue) => {
 			const activeContext = context;
-			const resourceUid = game.config.sfx?.events[cue.event];
+			const resourceUid = sfx?.events[cue.event];
 			if (disposed || !unlocked || activeContext === null) return;
 			if (sound.master === 0 || sound.sfx === 0) return;
 			if (resourceUid === undefined || !sfxIds.has(resourceUid)) return;
@@ -345,7 +347,7 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 				activeContext.currentTime,
 			);
 			void media
-				.loadFn(slot.audio, game.getResourceUrlFn(resourceUid), () => {
+				.loadFn(slot.audio, getResourceUrlFn(resourceUid), () => {
 					if (slot.generation === generation) releaseSfxSlotFn(slot);
 				})
 				.then(() => {
@@ -411,9 +413,7 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 					if (disposed || nextUid === playlistUid) return;
 					playlistUid = nextUid;
 					const tracks =
-						nextUid === undefined
-							? undefined
-							: game.config.music?.playlists[nextUid]?.tracks;
+						nextUid === undefined ? undefined : music?.playlists[nextUid]?.tracks;
 					musicIds = (tracks ?? []).filter((uid) => packagedMusicIds.has(uid));
 					musicBag = [];
 					playlistChangePending = true;

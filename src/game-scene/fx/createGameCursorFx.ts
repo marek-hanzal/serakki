@@ -339,23 +339,27 @@ export const createGameCursorFx = Effect.fn("createGameCursorFx")(function* ({
 			({ image, source }) =>
 				useMediaUrlFx(source, (url) =>
 					Effect.callback<void, Error>((resumeFn) => {
+						const cleanupFn = () => {
+							image.removeEventListener("load", loadedFn);
+							image.removeEventListener("error", failedFn);
+						};
 						const loadedFn = () => {
+							cleanupFn();
 							paintFn();
 							resumeFn(Effect.void);
 						};
-						const failedFn = () =>
+						const failedFn = () => {
+							cleanupFn();
 							resumeFn(
 								Effect.fail(
 									new Error("The game cursor Artwork could not be loaded."),
 								),
 							);
+						};
 						image.addEventListener("load", loadedFn);
 						image.addEventListener("error", failedFn);
 						image.src = url;
-						return Effect.sync(() => {
-							image.removeEventListener("load", loadedFn);
-							image.removeEventListener("error", failedFn);
-						});
+						return Effect.sync(cleanupFn);
 					}),
 				),
 			{

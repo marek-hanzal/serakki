@@ -8,15 +8,17 @@ import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 
 export namespace createTileActorFx {
 	export interface Props {
+		readonly advancedMaterials?: boolean;
 		readonly frames: DemandFrameLoop;
 		readonly item: TileActorItem;
-		readonly textures: TextureStore;
+		readonly textures: TextureStore.Materials;
 	}
 }
 let nextActorInstance = 0;
 
 /** One native actor retains identity while logical faces load and crossfade. */
 export const createTileActorFx = Effect.fn("createTileActorFx")(function* ({
+	advancedMaterials,
 	frames,
 	item,
 	textures,
@@ -41,6 +43,7 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(function* ({
 	progressBar.layers.set(1);
 	progressBar.renderOrder = 10000;
 	const currentVisual = yield* createActorVisualFx({
+		advancedMaterials,
 		frames,
 		item,
 		size: 0,

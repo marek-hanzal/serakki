@@ -802,6 +802,9 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 					},
 				};
 			notifyFn(statusListeners);
+			viewListeners.clear();
+			statusListeners.clear();
+			fatalListeners.clear();
 			if (discardFailure !== undefined) throw discardFailure.cause;
 		})().finally(() => {
 			closeAttempt = null;

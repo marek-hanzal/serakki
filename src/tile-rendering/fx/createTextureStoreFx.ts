@@ -3,7 +3,7 @@ import type { MaterialBakeSchema } from "~/artwork-material/schema/MaterialBakeS
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { readMediaBytesFx } from "~/resource-delivery/fx/readMediaBytesFx";
-import { Cause, Effect, Exit, Option } from "effect";
+import { Cause, Effect, Exit, Option, Semaphore } from "effect";
 import { match, P } from "ts-pattern";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import {
@@ -27,15 +27,20 @@ interface SharedTextureEntry {
 }
 interface TextureEntry {
 	readonly shared: SharedTextureEntry;
-	idleOrder: number;
 	leases: number;
-	texture: Texture | undefined;
+	decodedBytes: number | undefined;
 }
 
 // Active canvases share exact resource versions. A pending unload completes before that version reopens.
 const sharedEntries = new Map<string, SharedTextureEntry>();
 const sharedUnloadsByKey = new Map<string, Promise<void>>();
-const defaultIdleBudgetBytes = 64 * 1024 * 1024;
+const defaultIdleBudgetBytes = 128 * 1024 * 1024;
+// Transport retains compressed bytes until native decode finishes. Admit both under one permit.
+const textureLoads = Semaphore.makeUnsafe(4);
+const readDecodedBytesFn = (texture: Texture) => {
+	const { width, height } = readTextureSizeFn(texture);
+	return width * height * (texture.type === HalfFloatType ? 8 : 4);
+};
 const enabledHalo = {
 	intensity: P.number.gt(0),
 	bloom: {
@@ -52,11 +57,13 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 			const unloads = new Set<Promise<void>>();
 			const failures = new Set<Cause.Cause<unknown>>();
 			let closed = false;
-			let idleClock = 0;
+			let idleDecodedTextureBytes = 0;
 
 			const unloadFn = (entry: TextureEntry) => {
 				const shared = entry.shared;
 				if (entries.get(shared.key) !== entry) return;
+				if (entry.leases === 0 && entry.decodedBytes !== undefined)
+					idleDecodedTextureBytes -= entry.decodedBytes;
 				entries.delete(shared.key);
 				shared.stores.delete(entry);
 				if (shared.stores.size > 0) return;
@@ -76,21 +83,9 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 					});
 			};
 			const evictIdleFn = () => {
-				const idle = [
-					...entries.values(),
-				]
-					.filter((entry) => entry.leases === 0 && entry.texture !== undefined)
-					.sort((a, b) => a.idleOrder - b.idleOrder);
-				const sizeFn = (entry: TextureEntry) => {
-					if (entry.texture === undefined) return 0;
-					const { width, height } = readTextureSizeFn(entry.texture);
-					return width * height * (entry.texture.type === HalfFloatType ? 8 : 4);
-				};
-				let bytes = idle.reduce((sum, entry) => sum + sizeFn(entry), 0);
-				for (const entry of idle) {
-					if (bytes <= idleBudgetBytes) break;
-					bytes -= sizeFn(entry);
-					unloadFn(entry);
+				for (const entry of entries.values()) {
+					if (idleDecodedTextureBytes <= idleBudgetBytes) break;
+					if (entry.leases === 0 && entry.decodedBytes !== undefined) unloadFn(entry);
 				}
 			};
 			const acquireFn = (
@@ -171,6 +166,7 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 												? Effect.sync(() => allocated?.dispose())
 												: Effect.void,
 										),
+										textureLoads.withPermits(1),
 									),
 									{
 										signal: controller.signal,
@@ -188,14 +184,14 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 					const created: TextureEntry = {
 						shared,
 						leases: 0,
-						idleOrder: 0,
-						texture: undefined,
+						decodedBytes: undefined,
 					};
 					entry = created;
 					entries.set(key, entry);
 					shared.stores.add(entry);
 					void shared.load.then((exit) => {
-						if (Exit.isSuccess(exit)) created.texture = exit.value;
+						if (Exit.isSuccess(exit))
+							created.decodedBytes = readDecodedBytesFn(exit.value);
 						else {
 							if (
 								!Cause.hasInterruptsOnly(exit.cause) &&
@@ -207,6 +203,8 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 					});
 				}
 				const retained = entry;
+				if (retained.leases === 0 && retained.decodedBytes !== undefined)
+					idleDecodedTextureBytes -= retained.decodedBytes;
 				retained.leases++;
 				let released = false;
 				return {
@@ -225,9 +223,12 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 						released = true;
 						retained.leases--;
 						if (retained.leases > 0 || entries.get(key) !== retained) return;
-						if (retained.texture === undefined) unloadFn(retained);
+						if (retained.decodedBytes === undefined) unloadFn(retained);
 						else {
-							retained.idleOrder = ++idleClock;
+							// Active entries do not participate in LRU order. A final release makes this the newest idle entry.
+							entries.delete(key);
+							entries.set(key, retained);
+							idleDecodedTextureBytes += retained.decodedBytes;
 							evictIdleFn();
 						}
 					},
@@ -255,6 +256,31 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 								})),
 							),
 						);
+			const acquireAdvancedMaterialFn: TextureStore["acquireAdvancedMaterialFn"] = (
+				material,
+			) => {
+				const normal =
+					material.normal === undefined ? undefined : acquireFn(material.normal, true);
+				const transmission =
+					material.transmission === undefined ||
+					material.definition.translucency?.strength === 0
+						? undefined
+						: acquireFn(material.transmission, true);
+				const surface =
+					material.surface === undefined ? undefined : acquireFn(material.surface, true);
+				return {
+					normalTextureFx: normal?.textureFx,
+					transmissionTextureFx:
+						transmission === undefined ? undefined : optionalFx(transmission.textureFx),
+					surfaceTextureFx:
+						surface === undefined ? undefined : optionalFx(surface.textureFx),
+					releaseFn: () => {
+						normal?.releaseFn();
+						transmission?.releaseFn();
+						surface?.releaseFn();
+					},
+				};
+			};
 			return {
 				acquireMaterialFn: (material, options) => {
 					const leases: Array<ReturnType<typeof acquireFn>> = [];
@@ -271,12 +297,10 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 					const definition = material.definition;
 					const albedo = acquireFn(material.albedo);
 					leases.push(albedo);
-					const normalTextureFx = takeFn(material.normal, true)?.textureFx;
-					const transmission = takeFn(
-						definition.translucency?.strength === 0 ? undefined : material.transmission,
-						true,
-					)?.textureFx;
-					const surface = takeFn(material.surface, true)?.textureFx;
+					const advanced =
+						options?.advancedMaterials === false
+							? undefined
+							: acquireAdvancedMaterialFn(material);
 					const emission = definition.emissive;
 					const glow = definition.glow;
 					const emissiveTextureFx = takeFn(
@@ -315,23 +339,47 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 					)?.textureFx;
 					return {
 						textureFx: albedo.textureFx,
-						normalTextureFx,
+						normalTextureFx: advanced?.normalTextureFx,
 						emissiveTextureFx,
 						glowTextureFx,
 						alphaBoundsFx:
 							definition.baked === undefined
 								? undefined
 								: Effect.succeed(definition.baked.alphaBounds),
-						transmissionTextureFx:
-							transmission === undefined ? undefined : optionalFx(transmission),
-						surfaceTextureFx: surface === undefined ? undefined : optionalFx(surface),
+						transmissionTextureFx: advanced?.transmissionTextureFx,
+						surfaceTextureFx: advanced?.surfaceTextureFx,
 						bloomTextureFx: bloom === undefined ? undefined : optionalFx(bloom),
 						glowBloomTextureFx:
 							glowBloom === undefined ? undefined : optionalFx(glowBloom),
 						maskTextureFx: maskFx(maskImageFx, mask),
 						releaseFn: () => {
+							advanced?.releaseFn();
 							for (const lease of leases) lease.releaseFn();
 						},
+					};
+				},
+				acquireAdvancedMaterialFn,
+				readMemoryFn: () => {
+					let activeDecodedTextureBytes = 0,
+						activeDecodedTextures = 0,
+						idleDecodedTextures = 0,
+						pendingTextureLoads = 0;
+					for (const entry of entries.values()) {
+						if (entry.decodedBytes === undefined) pendingTextureLoads++;
+						else if (entry.leases === 0) {
+							idleDecodedTextures++;
+						} else {
+							activeDecodedTextures++;
+							activeDecodedTextureBytes += entry.decodedBytes;
+						}
+					}
+					return {
+						activeDecodedTextureBytes,
+						idleDecodedTextureBytes,
+						activeDecodedTextures,
+						idleDecodedTextures,
+						pendingTextureLoads,
+						idleTextureBudgetBytes: idleBudgetBytes,
 					};
 				},
 				closeFx: Effect.tryPromise({

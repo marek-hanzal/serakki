@@ -31,8 +31,9 @@ interface CreateMainReconcilerProps {
 	readonly drag: MainDragController;
 	readonly dropPresentation: DropPresentation;
 	readonly game: GameEngine;
+	readonly readAdvancedMaterialsFn: () => boolean;
 	readonly readPaletteFn: () => ScenePalette;
-	readonly textures: TextureStore;
+	readonly textures: TextureStore.Materials;
 }
 
 interface MainReconciler {
@@ -126,6 +127,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	drag,
 	dropPresentation,
 	game,
+	readAdvancedMaterialsFn,
 	readPaletteFn,
 	textures,
 }: CreateMainReconcilerProps) {
@@ -156,6 +158,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		readonly pose: ActorPose;
 	}) {
 		yield* updateTileActorFx({
+			advancedMaterials: readAdvancedMaterialsFn(),
 			actor,
 			crossfadeArtworkFx: presentation.crossfadeArtworkFx,
 			frames: application.frames,
@@ -188,6 +191,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		return yield* Effect.uninterruptibleMask((restoreFx) =>
 			Effect.gen(function* () {
 				const actor = yield* createTileActorFx({
+					advancedMaterials: readAdvancedMaterialsFn(),
 					frames: application.frames,
 					item,
 					textures,

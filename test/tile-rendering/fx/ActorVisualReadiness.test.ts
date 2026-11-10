@@ -173,6 +173,14 @@ const createControlledTextures = (
 					material.definition.glow === undefined
 						? undefined
 						: acquireFn(`glow-bloom:${url}`).textureFx,
+			};
+		},
+		acquireAdvancedMaterialFn: (material: ArtworkMaterial) => {
+			const url = readMediaUrlKeyFn(material.albedo);
+			const releaseFn = vi.fn();
+			releases.set(`advanced:${url}`, releaseFn);
+			return {
+				releaseFn,
 				normalTextureFx:
 					controlledNormals && material.definition.normal !== undefined
 						? Effect.promise(
@@ -193,8 +201,7 @@ const createControlledTextures = (
 						: undefined,
 			};
 		},
-		closeFx: Effect.void,
-	} satisfies TextureStore;
+	} satisfies TextureStore.Materials;
 	return {
 		rejects,
 		releases,
@@ -223,15 +230,18 @@ const createFrames = () => {
 };
 
 const createActor = ({
+	advancedMaterials,
 	item = createItem(),
 	textures,
 }: {
+	readonly advancedMaterials?: boolean;
 	readonly item?: TileActorItem;
-	readonly textures: TextureStore;
+	readonly textures: TextureStore.Materials;
 }) => {
 	const { frames, invalidate } = createFrames();
 	const actor = Effect.runSync(
 		createTileActorFx({
+			advancedMaterials,
 			frames,
 			item,
 			textures,
@@ -262,6 +272,63 @@ describe("texture readiness", () => {
 		});
 		expect(frames.reportCriticalFailureFn).toHaveBeenCalledWith(failure);
 		expect(actor.currentVisual.textureState).toBe("failed");
+	});
+
+	it("keeps base artwork while only the enabled advanced maps load and rejects retired maps", async () => {
+		const { resolves, releases, textures } = createControlledTextures(false, true, true);
+		const { actor, frames } = createActor({
+			advancedMaterials: false,
+			item: createItem({
+				normal: true,
+				surface: true,
+			}),
+			textures,
+		});
+		const face = actor.currentVisual;
+		const retiredMap = createTestTexture();
+		try {
+			await vi.waitFor(() => expect(resolves.has("resource:old")).toBe(true));
+			resolves.get("resource:old")?.(whiteTexture);
+			await vi.waitFor(() => expect(face.textureState).toBe("ready"));
+			expect(releases.has("advanced:resource:old")).toBe(false);
+			expect(resolves.has("normal:resource:old")).toBe(false);
+
+			Effect.runSync(face.setAdvancedMaterialsFx(true));
+			await vi.waitFor(() => expect(resolves.has("surface:resource:old")).toBe(true));
+			const firstNormalFn = resolves.get("normal:resource:old");
+			const firstSurfaceFn = resolves.get("surface:resource:old");
+			const firstReleaseFn = releases.get("advanced:resource:old");
+			expect(face.advancedMapsPending).toBe(true);
+			expect(face.textureState).toBe("ready");
+			Effect.runSync(face.setAdvancedMaterialsFx(false));
+			expect(firstReleaseFn).toHaveBeenCalledOnce();
+			Effect.runSync(face.setAdvancedMaterialsFx(true));
+			await vi.waitFor(() =>
+				expect(resolves.get("surface:resource:old")).not.toBe(firstSurfaceFn),
+			);
+			firstNormalFn?.(retiredMap);
+			firstSurfaceFn?.(retiredMap);
+			await new Promise<void>((resolve) => setTimeout(resolve, 0));
+			expect(face.advancedMapsPending).toBe(true);
+			expect(face.primaryNormal).toBeUndefined();
+			expect(face.primarySurface).toBeUndefined();
+
+			resolves.get("normal:resource:old")?.(whiteTexture);
+			resolves.get("surface:resource:old")?.(whiteTexture);
+			await vi.waitFor(() => expect(face.advancedMapsPending).toBe(false));
+			expect(face.primaryNormal).toBe(whiteTexture);
+			expect(face.primarySurface).toBe(whiteTexture);
+			Effect.runSync(face.setAdvancedMaterialsFx(false));
+			expect(face.primaryNormal).toBeUndefined();
+			expect(face.primarySurface).toBeUndefined();
+			expect(actor.currentVisual).toBe(face);
+			expect(face.primary.material.map).toBe(whiteTexture);
+			expect(releases.get("resource:old")).not.toHaveBeenCalled();
+			expect(frames.reportCriticalFailureFn).not.toHaveBeenCalled();
+		} finally {
+			Effect.runSync(destroyTileActorFx(actor));
+			retiredMap.dispose();
+		}
 	});
 
 	it("keeps the current visual renderable while a delayed incoming revision loads", async () => {
