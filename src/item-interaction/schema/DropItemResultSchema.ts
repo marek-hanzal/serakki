@@ -75,7 +75,3 @@ export const DropItemResultSchema = z
 		id: "DropItemResultSchema",
 		description: "Exact player drop result across the renderer serialization boundary.",
 	}) satisfies z.ZodType<DropItemResult>;
-export type DropItemResultSchema = typeof DropItemResultSchema;
-export namespace DropItemResultSchema {
-	export type Type = z.infer<DropItemResultSchema>;
-}

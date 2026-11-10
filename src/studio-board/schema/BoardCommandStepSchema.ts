@@ -168,7 +168,3 @@ export const BoardCommandStepSchema = z
 		description:
 			"Per-command typed success payload or explicit failure/skip, captured at that step.",
 	});
-export type BoardCommandStepSchema = typeof BoardCommandStepSchema;
-export namespace BoardCommandStepSchema {
-	export type Type = z.infer<BoardCommandStepSchema>;
-}
