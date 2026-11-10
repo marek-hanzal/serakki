@@ -53,7 +53,3 @@ export const GraphTraverseQuerySchema = GraphDiscoveryBoundsSchema.extend({
 		description:
 			"Advanced broad structural exploration. Depth above one requires explicit nonempty edge kinds.",
 	});
-export type GraphTraverseQuerySchema = typeof GraphTraverseQuerySchema;
-export namespace GraphTraverseQuerySchema {
-	export type Type = z.infer<GraphTraverseQuerySchema>;
-}

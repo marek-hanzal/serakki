@@ -23,7 +23,3 @@ export const GraphConnectionsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 		description:
 			"Direct authored relationships of one node, with optional counterpart and compact continuation.",
 	});
-export type GraphConnectionsQuerySchema = typeof GraphConnectionsQuerySchema;
-export namespace GraphConnectionsQuerySchema {
-	export type Type = z.infer<GraphConnectionsQuerySchema>;
-}

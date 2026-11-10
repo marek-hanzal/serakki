@@ -29,7 +29,3 @@ export const GraphPathQuerySchema = GraphDiscoveryBoundsSchema.extend({
 		description:
 			"Structural paths in the authored graph; not gameplay recipes or proof of runtime feasibility.",
 	});
-export type GraphPathQuerySchema = typeof GraphPathQuerySchema;
-export namespace GraphPathQuerySchema {
-	export type Type = z.infer<GraphPathQuerySchema>;
-}

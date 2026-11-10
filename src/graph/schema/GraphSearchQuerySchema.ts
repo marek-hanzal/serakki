@@ -40,7 +40,3 @@ export const GraphSearchQuerySchema = GraphDiscoveryBoundsSchema.pick({
 		description:
 			"Find titled graph nodes by title or identity, including Item description and keywords, without authored configuration bodies.",
 	});
-export type GraphSearchQuerySchema = typeof GraphSearchQuerySchema;
-export namespace GraphSearchQuerySchema {
-	export type Type = z.infer<GraphSearchQuerySchema>;
-}

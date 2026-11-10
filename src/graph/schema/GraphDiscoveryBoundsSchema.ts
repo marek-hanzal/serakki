@@ -11,7 +11,3 @@ export const GraphDiscoveryBoundsSchema = z
 		snapshotId: IdSchema.optional(),
 	})
 	.strict();
-export type GraphDiscoveryBoundsSchema = typeof GraphDiscoveryBoundsSchema;
-export namespace GraphDiscoveryBoundsSchema {
-	export type Type = z.infer<GraphDiscoveryBoundsSchema>;
-}
