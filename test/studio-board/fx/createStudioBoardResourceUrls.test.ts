@@ -194,3 +194,35 @@ it("joins interrupted disposal until the stopped game releases its URL lease exa
 	await Effect.runPromise(Fiber.join(joined));
 	expect(releases).toBe(1);
 });
+
+it("releases Board media even if writing the session end diagnostic defects", async () => {
+	const failure = new Error("Board session end diagnostic failed");
+	const releaseFn = vi.fn();
+	const game = await Effect.runPromise(
+		createStudioBoardGameFx({
+			project,
+			startPaused: false,
+		}).pipe(
+			Effect.provideService(ProjectResourceUrls, {
+				openSessionFx: Effect.acquireRelease(
+					Effect.succeed({
+						readUrlFn: () => "test:live",
+					}),
+					() => Effect.sync(releaseFn),
+				),
+			}),
+			Effect.provideService(ApplicationDiagnostics, {
+				...diagnostics,
+				writeDiagnosticRecordFx: (record) =>
+					record.event === "session-ended" ? Effect.die(failure) : Effect.void,
+			}),
+			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
+		),
+	);
+	const exit = await Effect.runPromiseExit(game.disposeWithoutSaveFx);
+	if (Exit.isSuccess(exit)) throw new Error("Unexpected Board disposal success");
+	expect(Cause.squash(exit.cause)).toBe(failure);
+	expect(transport.workers[0]?.terminated).toBe(true);
+	expect(releaseFn).toHaveBeenCalledOnce();
+	expect(() => game.getResourceUrlFn("item-water")).toThrow("unavailable");
+});

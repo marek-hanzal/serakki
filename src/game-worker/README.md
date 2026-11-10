@@ -215,7 +215,9 @@ Close stops new gameplay admission and automatic work, cancels uncommitted queue
 joins protected work, and performs the requested final flush or discard. It never waits
 for the final view ACK. Worker save requests carry one captured State and sequence;
 the host owns encoding/storage and returns a durable write receipt. Failed flush keeps
-the frozen session available for the owner's retry or explicit discard policy.
+the frozen session available for the owner's retry or explicit discard policy. An explicit
+discard releases the transport after accepted host work drains, even when the close receipt
+fails. The caller still receives that failure.
 
 Fatal control status is immediate; terminal diagnostics follow the last protected
 commit and are sent once before close acknowledgement. The host

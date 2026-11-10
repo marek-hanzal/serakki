@@ -71,8 +71,11 @@ export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(func
 			Effect.andThen(() =>
 				diagnostics.closeFx("discarded", client.getViewFn().throughSequence),
 			),
-			Effect.andThen(Scope.close(scope, Exit.void)),
-			Effect.andThen(Effect.sync(() => resourcesByUid.clear())),
+			Effect.ensuring(
+				Scope.close(scope, Exit.void).pipe(
+					Effect.ensuring(Effect.sync(() => resourcesByUid.clear())),
+				),
+			),
 			Effect.uninterruptible,
 		);
 		return {

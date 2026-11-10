@@ -17,6 +17,7 @@ import { PointerDragThreshold } from "~/ui/constant/PointerDragThreshold";
 import { useGameSceneRuntime } from "~/game-scene/ui/useGameSceneRuntime";
 import type { MainRuntime } from "~/game-scene/service/MainRuntime";
 import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagnosticRecordFx";
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
 
 export namespace useBoardSurfaceController {
@@ -100,6 +101,14 @@ export const useBoardSurfaceController = ({
 						}),
 					);
 				},
+				onMemoryDiagnosticFn: (record) =>
+					RendererRuntime.runSync(
+						Effect.flatMap(ApplicationDiagnostics, (diagnostics) =>
+							diagnostics.writeDiagnosticRecordFx(record, {
+								flush: true,
+							}),
+						),
+					),
 				dragThreshold: PointerDragThreshold,
 				edgePan,
 				fitPadding,

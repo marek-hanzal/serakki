@@ -482,6 +482,25 @@ it("drains accepted storage when transport dies during an already pending close"
 	expect(settled).toBe(true);
 });
 
+it("terminates after a failed discard dispatch and preserves the failure receipt", async () => {
+	const { client, worker } = await fixtureFn();
+	const post = vi.spyOn(worker, "postMessage").mockImplementation(() => {
+		throw new Error("Cannot post the close request");
+	});
+	const failure = {
+		code: "invalid-message",
+		message: "Cannot post the close request",
+	};
+
+	await expect(client.closeFn("flush")).rejects.toMatchObject(failure);
+	expect(worker.terminated).toBe(false);
+	await expect(client.closeFn("discard")).rejects.toMatchObject(failure);
+	expect(worker.terminated).toBe(true);
+	expect(client.getStatusFn().lifecycle).toBe("closed");
+	await client.closeFn("discard");
+	expect(post).toHaveBeenCalledTimes(2);
+});
+
 it("reports an unknown outcome when a committed command loses its reply", async () => {
 	const { client, worker } = await fixtureFn({
 		holdMutationReplies: () => true,

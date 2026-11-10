@@ -2,7 +2,18 @@ import { RendererLifecycle } from "~/application-runtime/service/RendererLifecyc
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import type { StudioBoardModeSchema } from "~/studio-board/schema/StudioBoardModeSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { Cause, Clock, Effect, Exit, Option, Semaphore, SubscriptionRef } from "effect";
+import {
+	Cause,
+	Clock,
+	Context,
+	Effect,
+	Exit,
+	Option,
+	Semaphore,
+	SubscriptionRef,
+	Tracer,
+} from "effect";
+import { CurrentStackFrame } from "effect/References";
 
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
@@ -80,6 +91,11 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 				Effect.provideService(Clock.Clock, clock),
 				Effect.provideService(RuntimeIdentityFx, identityFx),
 				Effect.flatMap((game) => createGameEngineResourceFx(game)),
+				// Session callbacks and finalizers retain their acquisition Context. A tool or
+				// route caller's trace can retain earlier sessions and completed screenshot batches.
+				Effect.updateContext((context: Context.Context<never>) =>
+					Context.omit(Tracer.ParentSpan, CurrentStackFrame)(context),
+				),
 			);
 		const publishFailureFx = (
 			project: Pick<ProjectPayloadSchema.Type, "projectId" | "revision">,

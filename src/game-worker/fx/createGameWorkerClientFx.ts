@@ -744,6 +744,11 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 		clearInteractionTargetFn();
 		retireObserversFn();
 		closeAttempt = (async () => {
+			let discardFailure:
+				| {
+						readonly cause: unknown;
+				  }
+				| undefined;
 			try {
 				if (active)
 					await rawRequestFn({
@@ -759,6 +764,13 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 							message: "Cannot flush a terminated Worker.",
 						}
 					);
+			} catch (cause) {
+				// A failed flush may still be recovered by discard. Discard already owns terminal release.
+				if (save === "flush") throw cause;
+				active = false;
+				discardFailure = {
+					cause,
+				};
 			} finally {
 				// Transport loss while close is in flight cannot let accepted host I/O outlive this boundary.
 				await Promise.allSettled([
@@ -790,6 +802,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 					},
 				};
 			notifyFn(statusListeners);
+			if (discardFailure !== undefined) throw discardFailure.cause;
 		})().finally(() => {
 			closeAttempt = null;
 		});

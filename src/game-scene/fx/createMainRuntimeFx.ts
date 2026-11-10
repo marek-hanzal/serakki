@@ -2,7 +2,7 @@ import { readBoardAtmosphereFn } from "~/game-scene/fn/readBoardAtmosphereFn";
 import { readGameSceneFrameFn } from "~/game-scene/fn/readGameSceneFrameFn";
 import { BoardCaptureFrameEvent } from "~/game-scene/constant/BoardCaptureFrameEvent";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
-import { Context, Effect, Exit, Scope } from "effect";
+import { Context, Effect, Exit, Schedule, Scope } from "effect";
 import { createBoardCaptureFx } from "~/game-scene/fx/createBoardCaptureFx";
 import { match } from "ts-pattern";
 
@@ -65,6 +65,7 @@ interface CreateMainRuntimeProps {
 	readonly textures: TextureStore;
 	readonly reveal?: boolean;
 	readonly onCaptureDiagnosticFn?: (record: DiagnosticRecordSchema.Type) => void;
+	readonly onMemoryDiagnosticFn?: (record: DiagnosticRecordSchema.Type) => void;
 	readonly graphics: {
 		readonly readFn: () => GraphicsSettingsSchema.Type;
 		readonly subscribeFn: (onChangeFn: () => void) => () => void;
@@ -89,6 +90,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	textures,
 	reveal = false,
 	onCaptureDiagnosticFn,
+	onMemoryDiagnosticFn,
 	graphics,
 }: CreateMainRuntimeProps) {
 	const context = yield* Effect.context<never>();
@@ -584,6 +586,38 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			if (isRetiredFn()) return;
 			await game.setPauseReasonFn("board", false);
 		});
+
+		if (onMemoryDiagnosticFn !== undefined) {
+			yield* Effect.try(() => {
+				const { textures, texturesSize, total, geometries, renderTargets } =
+					application.renderer.info.memory;
+				onMemoryDiagnosticFn({
+					category: [
+						"game",
+						"presentation",
+					],
+					event: "board-memory-sample",
+					level: "info",
+					sessionId: game.diagnosticSessionId,
+					data: {
+						textures,
+						textureBytes: texturesSize,
+						estimatedGpuBytes: total,
+						geometries,
+						renderTargets,
+						actors: actorStore.actors.size,
+						exitingActors: actorStore.exitingActors.size,
+						canvasWidth: application.canvas.width,
+						canvasHeight: application.canvas.height,
+					},
+				});
+			}).pipe(
+				Effect.ignore,
+				Effect.repeat(Schedule.spaced("60 seconds")),
+				Effect.delay("5 seconds"),
+				Effect.forkIn(scope),
+			);
+		}
 
 		return {
 			canvas: application.canvas,

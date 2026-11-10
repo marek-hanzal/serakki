@@ -323,7 +323,9 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		).pipe(Effect.ensuring(Scope.close(backendScope, Exit.void))),
 		pathRoots,
 	);
-	yield* registerMemoryWatchdogFx(writeApplicationSafelyFx).pipe(Scope.provide(backendScope));
+	yield* registerMemoryWatchdogFx(writeApplicationSafelyFx, diagnostics.writeFx).pipe(
+		Scope.provide(backendScope),
+	);
 	const preferences = yield* createFilesystemPreferencesFx({
 		root: userDataPaths.game.root,
 	}).pipe(Scope.provide(backendScope));

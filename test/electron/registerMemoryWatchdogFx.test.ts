@@ -54,8 +54,9 @@ it("requires consecutive aggregate memory samples and forces a stalled quit afte
 			const backendScope = yield* Effect.acquireRelease(Scope.make(), (scope) =>
 				Scope.close(scope, Exit.void),
 			);
-			yield* registerMemoryWatchdogFx((record) =>
-				Effect.sync(() => log(record)).pipe(Effect.andThen(Effect.never)),
+			yield* registerMemoryWatchdogFx(
+				(record) => Effect.sync(() => log(record)).pipe(Effect.andThen(Effect.never)),
+				() => Effect.fail(new Error("Sample log unavailable")),
 			).pipe(Scope.provide(backendScope));
 
 			yield* TestClock.adjust(10_000);
@@ -77,6 +78,71 @@ it("requires consecutive aggregate memory samples and forces a stalled quit afte
 			yield* TestClock.adjust(1);
 			expect(app.exit).toHaveBeenCalledExactlyOnceWith(1);
 			expect(app.getAppMetrics).toHaveBeenCalledTimes(6);
+		}).pipe(Effect.scoped, Effect.provide(TestClock.layer())),
+	);
+});
+
+it("reports current and peak memory at startup and once per minute while the watchdog is live", async () => {
+	vi.clearAllMocks();
+	const browser = memoryMetric(101, "Browser", 256 * 1024);
+	const gpu = memoryMetric(102, "GPU", 512 * 1024);
+	vi.mocked(app.getAppMetrics)
+		.mockReturnValueOnce([
+			browser,
+		])
+		.mockReturnValueOnce([
+			browser,
+			gpu,
+		])
+		.mockReturnValue([
+			browser,
+		]);
+	const samples = vi.fn();
+
+	await Effect.runPromise(
+		Effect.gen(function* () {
+			const backendScope = yield* Effect.acquireRelease(Scope.make(), (scope) =>
+				Scope.close(scope, Exit.void),
+			);
+			yield* registerMemoryWatchdogFx(
+				() => Effect.void,
+				(record) => Effect.sync(() => samples(record)),
+			).pipe(Scope.provide(backendScope));
+
+			yield* TestClock.adjust(2_000);
+			expect(samples).toHaveBeenCalledExactlyOnceWith(
+				expect.objectContaining({
+					event: "electron-memory-sample",
+					data: expect.objectContaining({
+						totalKiB: browser.memory.workingSetSize,
+						peakTotalKiB: browser.memory.workingSetSize,
+						processes: [
+							{
+								basis: "working-set",
+								kib: browser.memory.workingSetSize,
+								pid: browser.pid,
+								type: "Browser",
+							},
+						],
+					}),
+				}),
+			);
+			yield* TestClock.adjust(59_999);
+			expect(samples).toHaveBeenCalledTimes(1);
+			yield* TestClock.adjust(1);
+			expect(samples).toHaveBeenCalledTimes(2);
+			expect(samples).toHaveBeenLastCalledWith(
+				expect.objectContaining({
+					data: expect.objectContaining({
+						totalKiB: browser.memory.workingSetSize,
+						peakTotalKiB: browser.memory.workingSetSize + gpu.memory.workingSetSize,
+					}),
+				}),
+			);
+			yield* Scope.close(backendScope, Exit.void);
+			yield* TestClock.adjust(60_000);
+			expect(samples).toHaveBeenCalledTimes(2);
+			expect(app.quit).not.toHaveBeenCalled();
 		}).pipe(Effect.scoped, Effect.provide(TestClock.layer())),
 	);
 });
