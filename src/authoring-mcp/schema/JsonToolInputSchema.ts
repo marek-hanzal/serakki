@@ -17,9 +17,3 @@ export const JsonToolInputSchema = z
 		description:
 			"One serialized JSON object whose exact schema is named by the authoring tool.",
 	});
-
-export type JsonToolInputSchema = typeof JsonToolInputSchema;
-
-export namespace JsonToolInputSchema {
-	export type Type = z.infer<JsonToolInputSchema>;
-}

@@ -28,7 +28,3 @@ export const EditItemsInputSchema = z
 			"unique-item-uids",
 		],
 	});
-export type EditItemsInputSchema = typeof EditItemsInputSchema;
-export namespace EditItemsInputSchema {
-	export type Type = z.output<EditItemsInputSchema>;
-}

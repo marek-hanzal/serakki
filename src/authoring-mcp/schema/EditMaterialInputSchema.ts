@@ -16,8 +16,3 @@ export const EditMaterialInputSchema = z
 		title: "Edit one Material",
 		description: "Replace one existing Material by its UID using the current project token.",
 	});
-
-export type EditMaterialInputSchema = typeof EditMaterialInputSchema;
-export namespace EditMaterialInputSchema {
-	export type Type = z.infer<EditMaterialInputSchema>;
-}

@@ -14,7 +14,3 @@ export const PatchTranslationsInputSchema = z
 		description:
 			"A nonblank translation batch merged into one language with the current project token. Omitted slots stay unchanged.",
 	});
-export type PatchTranslationsInputSchema = typeof PatchTranslationsInputSchema;
-export namespace PatchTranslationsInputSchema {
-	export type Type = z.infer<PatchTranslationsInputSchema>;
-}

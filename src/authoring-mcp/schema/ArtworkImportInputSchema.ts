@@ -20,9 +20,3 @@ export const ArtworkImportInputSchema = z
 		title: "Artwork import input",
 		description: "One ChatGPT file and the current Studio project token.",
 	});
-
-export type ArtworkImportInputSchema = typeof ArtworkImportInputSchema;
-
-export namespace ArtworkImportInputSchema {
-	export type Type = z.infer<ArtworkImportInputSchema>;
-}
