@@ -285,6 +285,40 @@ const isUtilityFilterPropertyFn = (node: ts.Node, checker: Checker, program: Pro
 	});
 };
 
+const isExternalInterfaceAugmentationFn = (
+	node: ts.Node,
+	symbol: Symbol,
+	checker: Checker,
+	program: Program,
+) => {
+	if (!ts.isInterfaceDeclaration(node) || !ts.isModuleBlock(node.parent)) return false;
+	const augmentation = node.parent.parent;
+	if (
+		!ts.isModuleDeclaration(augmentation) ||
+		!ts.isStringLiteral(augmentation.name) ||
+		!ts.isSourceFile(augmentation.parent) ||
+		!ts.isExternalModule(augmentation.parent)
+	)
+		return false;
+	const target = checker.getSymbolAtLocation(augmentation.name);
+	const externalTarget = target?.declarations.some((handle) => {
+		const declaration = handle.resolve();
+		return (
+			declaration !== undefined &&
+			program.isSourceFileFromExternalLibrary(declaration.getSourceFile())
+		);
+	});
+	if (externalTarget !== true) return false;
+	return symbol.declarations.some((handle) => {
+		const declaration = handle.resolve();
+		return (
+			declaration !== undefined &&
+			ts.isInterfaceDeclaration(declaration) &&
+			program.isSourceFileFromExternalLibrary(declaration.getSourceFile())
+		);
+	});
+};
+
 const readPropertyFn = (checker: Checker, type: Type, name: string) =>
 	// Native JSON RPC rejects lone UTF-16 surrogates; replacing them would change the key.
 	name.isWellFormed() ? checker.getPropertyOfType(type, name) : undefined;
@@ -1927,6 +1961,9 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 					const symbol = checker.getSymbolAtLocation(name);
 					if (symbolName !== undefined && symbol !== undefined) {
 						declarationNames.add(name);
+						// The merged interface is visible beyond the scanned graph.
+						if (isExternalInterfaceAugmentationFn(node, symbol, checker, graph.program))
+							return;
 						// Optional never excludes defined values in this variant.
 						if (isExclusiveUnionSlotFn(node, checker)) return;
 						// Extract and Exclude use this member only for assignability.
