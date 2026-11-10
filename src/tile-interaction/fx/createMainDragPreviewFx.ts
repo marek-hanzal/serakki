@@ -32,10 +32,9 @@ export namespace createMainDragPreviewFx {
 			actor: TileActor,
 			preservePose?: boolean,
 		) => Effect.Effect<void, never, never>;
-		readonly previewTargetFx: (props: {
-			readonly drag: State;
-			readonly targetFacts: MainInteractionSurface.TargetFacts;
-		}) => Effect.Effect<TileActorItem | null, never, never>;
+		readonly previewTargetFx: (
+			props: PreviewTargetProps,
+		) => Effect.Effect<TileActorItem | null, never, never>;
 		readonly readCurrentSourceFx: (
 			drag: State,
 		) => Effect.Effect<TileActorItem | null, never, never>;
@@ -46,6 +45,11 @@ interface Props {
 	readonly isSwapPendingFx: DropSubmission["isSwapPendingFx"];
 	readonly game: GameEngine;
 	readonly surface: MainInteractionSurface;
+}
+
+interface PreviewTargetProps {
+	readonly drag: createMainDragPreviewFx.State;
+	readonly targetFacts: MainInteractionSurface.TargetFacts;
 }
 
 /** Keeps pixel feedback local and accepts semantics only for the current item interaction target. */
@@ -152,10 +156,7 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 	const previewTargetFx = Effect.fn("MainDragPreview.previewTargetFx")(function* ({
 		drag,
 		targetFacts,
-	}: {
-		readonly drag: createMainDragPreviewFx.State;
-		readonly targetFacts: MainInteractionSurface.TargetFacts;
-	}) {
+	}: PreviewTargetProps) {
 		const sourceItem = yield* readCurrentSourceFx(drag);
 		if (sourceItem === null) {
 			drag.targetKey = targetFacts.stableKey;
