@@ -47,6 +47,12 @@ export namespace SerakkiElectronApi {
 		forceClose: "serakki:lifecycle:force-close",
 	} as const;
 
+	/** Revision prevents an initial read from overwriting a newer pause/resume event. */
+	export interface SimulationPauseState {
+		readonly revision: number;
+		readonly paused: boolean;
+	}
+
 	export interface Api {
 		readonly development: {
 			readonly readFn: () => Promise<boolean>;
@@ -104,13 +110,9 @@ export namespace SerakkiElectronApi {
 			) => () => void;
 		};
 		readonly lifecycle: {
-			/** Revision prevents an initial read from overwriting a newer pause/resume event. */
-			readonly readSimulationPauseFn: () => Promise<{
-				revision: number;
-				paused: boolean;
-			}>;
+			readonly readSimulationPauseFn: () => Promise<SimulationPauseState>;
 			readonly onSimulationPauseFn: (
-				listenerFn: (state: { revision: number; paused: boolean }) => void,
+				listenerFn: (state: SimulationPauseState) => void,
 			) => () => void;
 			readonly onSystemPauseFn: (listenerFn: () => void) => () => void;
 			readonly waitUntilVisibleFn: () => Promise<number>;

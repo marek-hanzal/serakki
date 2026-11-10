@@ -5,7 +5,7 @@ const beforeCloseListeners = new Set<() => Promise<void>>();
 const beforeCloseReadyListeners = new Set<() => Promise<void>>();
 const systemPauseListeners = new Set<() => void>();
 const simulationPauseListeners = new Set<
-	Parameters<SerakkiElectronApi.Api["lifecycle"]["onSimulationPauseFn"]>[0]
+	(state: SerakkiElectronApi.SimulationPauseState) => void
 >();
 const windowModeListeners = new Set<
 	Parameters<SerakkiElectronApi.Api["window"]["onModeChangedFn"]>[0]

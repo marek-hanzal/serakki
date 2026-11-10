@@ -22,7 +22,7 @@ export const createRendererLifecycleFx = Effect.fn("createRendererLifecycleFx")(
 			subscribeSimulationPauseFx: (listenerFn) =>
 				Effect.gen(function* () {
 					let revision = -1;
-					const updateFn = (state: { revision: number; paused: boolean }) => {
+					const updateFn = (state: SerakkiElectronApi.SimulationPauseState) => {
 						if (state.revision <= revision) return;
 						revision = state.revision;
 						listenerFn(state.paused);

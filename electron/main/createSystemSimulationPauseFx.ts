@@ -1,14 +1,15 @@
 import type { EventEmitter } from "node:events";
 import { Effect } from "effect";
+import type { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
 
 /** Sleep and screen lock are independent reasons; only changes to their union cross IPC. */
 export const createSystemSimulationPauseFx = Effect.fn("createSystemSimulationPauseFx")(function* (
 	monitor: Pick<EventEmitter, "on" | "removeListener">,
-	onChangeFn: (state: { revision: number; paused: boolean }) => void,
+	onChangeFn: (state: SerakkiElectronApi.SimulationPauseState) => void,
 ) {
 	let suspended = false;
 	let locked = false;
-	let state = {
+	let state: SerakkiElectronApi.SimulationPauseState = {
 		revision: 0,
 		paused: false,
 	};
