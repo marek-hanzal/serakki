@@ -4,7 +4,6 @@ import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchem
 import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProjectSourceFx";
 import { StudioProjectReplacementEpochAtom } from "~/authoring-session/atom/StudioProjectReplacementEpochAtom";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import type { StudioBuildMajorUpdateConfirmation } from "~/studio-build/type/StudioBuildMajorUpdateConfirmation";
 import { installBuiltStudioGameDirectoryFx } from "~/studio-build/fx/installBuiltStudioGameDirectoryFx";
 import type { StudioProjectBuildSchema } from "~/studio-build/schema/StudioProjectBuildSchema";
 import { StudioBuildRepository } from "~/studio-build/service/StudioBuildRepository";
@@ -67,17 +66,13 @@ export const BuildCommandAtoms = {
 	),
 	install: Atom.family((contentHash: string) =>
 		RendererCommandRuntime.fn(
-			(request: {
-				readonly artifact: StudioProjectBuildSchema.Type;
-				readonly confirmation?: StudioBuildMajorUpdateConfirmation;
-			}) => {
-				const { artifact } = request;
+			({ artifact }: { readonly artifact: StudioProjectBuildSchema.Type }) => {
 				if (artifact.contentHash !== contentHash)
 					return Effect.fail(new Error("The selected Studio build artifact is stale."));
 				return Effect.gen(function* () {
 					const catalog = yield* GameDirectoryCatalog;
 					return yield* installBuiltStudioGameDirectoryFx({
-						...request,
+						artifact,
 						catalog,
 					});
 				});
