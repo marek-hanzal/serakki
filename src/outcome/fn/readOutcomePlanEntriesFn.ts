@@ -18,10 +18,7 @@ export const readOutcomePlanEntriesFn = (
 		readonly line: Line;
 		readonly path: Path;
 	}[],
-	direct: readonly {
-		readonly outcome: OutcomePlanSchema.Type;
-		readonly path: Path;
-	}[],
+	direct: readonly Pick<readOutcomePlanEntriesFn.Entry, "outcome" | "path">[],
 ) => {
 	const entries: readOutcomePlanEntriesFn.Entry[] = [];
 	for (const { line, path } of lines)

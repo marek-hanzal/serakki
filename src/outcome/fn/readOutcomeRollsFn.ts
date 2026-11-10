@@ -1,5 +1,10 @@
 import { match } from "ts-pattern";
 
+interface Roll<Outcomes extends readonly unknown[]> {
+	readonly chance: number;
+	readonly outcome: Outcomes;
+}
+
 /** A direct sequence is one certain resolution group, never an authored Roll. */
 export const readOutcomeRollsFn = <Outcomes extends readonly unknown[]>(
 	group:
@@ -9,15 +14,9 @@ export const readOutcomeRollsFn = <Outcomes extends readonly unknown[]>(
 		  }
 		| {
 				readonly type: "roll";
-				readonly roll: readonly {
-					readonly chance: number;
-					readonly outcome: Outcomes;
-				}[];
+				readonly roll: readonly Roll<Outcomes>[];
 		  },
-): readonly {
-	readonly chance: number;
-	readonly outcome: Outcomes;
-}[] =>
+): readonly Roll<Outcomes>[] =>
 	match(group)
 		.with(
 			{
