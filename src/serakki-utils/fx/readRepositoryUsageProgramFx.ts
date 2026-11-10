@@ -6,13 +6,20 @@ import { version } from "@typescript/native";
 import * as ts from "@typescript/native/ast";
 import { API, formatDiagnostics, type ModuleResolver } from "@typescript/native/sync";
 
+// The Vite plugin binds this router entry to Start's virtual import on both client and server.
+const startRouterExport = {
+	name: "getRouter",
+	path: "src/router.tsx",
+	site: "TanStack Start #tanstack-router-entry",
+};
+
 // Start/Vite, Electron, their builders and the repository's independent commands.
 const repositoryEntrypoints = [
 	".dependency-cruiser.cjs",
 	"vite.config.ts",
 	"electron.vite.config.ts",
 	"src/client.tsx",
-	"src/router.tsx",
+	startRouterExport.path,
 	"src/server.ts",
 	"src/start.ts",
 	"electron/main/index.ts",
@@ -371,7 +378,10 @@ const loadRepositorySourcesFx = (repository: string, api: API) =>
 				roots,
 				relativePathFn,
 				sourceFingerprint: fingerprint.digest("hex"),
-				frameworkCalls: readElectronBuilderHookExportsFn(electronBuilderConfig ?? ""),
+				frameworkCalls: [
+					startRouterExport,
+					...readElectronBuilderHookExportsFn(electronBuilderConfig ?? ""),
+				],
 			};
 		});
 	}).pipe(
