@@ -1,7 +1,6 @@
 import { ItemInfo } from "~/item-detail/ui/ItemInfo";
 import { ItemLines } from "~/item-detail/ui/ItemLines";
-import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
-import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
+import type { useItemDetailPresentation } from "~/item-detail/ui/useItemDetailPresentation";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { motion } from "motion/react";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
@@ -9,20 +8,13 @@ import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useItemDetailLayoutController } from "~/item-detail/ui/useItemDetailLayoutController";
 import { ItemDetailArtwork } from "~/item-detail/ui/ItemDetailArtwork";
 
-interface ItemDetailProductionProps {
-	readonly detail: useItemDetailSceneController.Detail;
-	readonly disabled: boolean;
-	readonly stale: boolean;
-	readonly target: ItemDetailControl.Target;
-}
-
 /** Derive the intro budget beside its measured row reserve; inherited variables would freeze it. */
 export const ItemDetailProduction = ({
 	detail,
 	disabled,
 	stale,
 	target,
-}: ItemDetailProductionProps) => {
+}: useItemDetailPresentation.ContentProps) => {
 	const header = useItemDetailLayoutController({
 		firstLineUid: stale ? undefined : detail.lines[0]?.uid,
 	});

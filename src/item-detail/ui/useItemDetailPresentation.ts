@@ -11,6 +11,10 @@ export namespace useItemDetailPresentation {
 		readonly stale: boolean;
 	}
 
+	export interface ContentProps extends Props {
+		readonly detail: useItemDetailSceneController.Detail;
+	}
+
 	export interface Output extends Omit<Props, "disabled"> {
 		readonly pending: boolean;
 		readonly key: string;

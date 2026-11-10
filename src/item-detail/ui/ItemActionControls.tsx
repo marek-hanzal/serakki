@@ -2,18 +2,16 @@ import type { ProductionLineSchema } from "~/production/schema/ProductionLineSch
 import { LoaderCircle, Play } from "lucide-react";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useItemActionController } from "~/item-detail/ui/useItemActionController";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
+import type { useItemDetailPresentation } from "~/item-detail/ui/useItemDetailPresentation";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 
-interface ItemActionControlsProps {
-	readonly detail: useItemDetailSceneController.Detail;
-	readonly disabled: boolean;
-	readonly stale: boolean;
-	readonly target: ItemDetailControl.Target;
-	readonly line?: ProductionLineSchema.Type;
+export namespace ItemActionControls {
+	export interface Props extends useItemDetailPresentation.ContentProps {
+		readonly line?: ProductionLineSchema.Type;
+	}
 }
 
 const ActionButton = ({
@@ -62,7 +60,7 @@ export const ItemActionControls = ({
 	disabled,
 	stale,
 	target,
-}: ItemActionControlsProps) => {
+}: ItemActionControls.Props) => {
 	const { translateHintFn } = useGamePackTranslation();
 	const hint =
 		detail.actionLineDisabled &&

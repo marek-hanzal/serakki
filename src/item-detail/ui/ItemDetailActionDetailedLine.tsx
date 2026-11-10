@@ -3,14 +3,8 @@ import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTransl
 import { ItemInfo } from "~/item-detail/ui/ItemInfo";
 import { ItemLineInputs } from "~/item-detail/ui/ItemLineInputs";
 import { ItemActionControls } from "~/item-detail/ui/ItemActionControls";
-import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
-import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 
-interface ItemDetailActionDetailedLineProps {
-	readonly detail: useItemDetailSceneController.Detail;
-	readonly disabled: boolean;
-	readonly stale: boolean;
-	readonly target: ItemDetailControl.Target;
+interface ItemDetailActionDetailedLineProps extends ItemActionControls.Props {
 	readonly line: ProductionLineSchema.Type;
 }
 
