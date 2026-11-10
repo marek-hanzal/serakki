@@ -33,22 +33,12 @@ export const createTestStudioProjectHostFx = (
 	Effect.succeed({
 		readServiceStatusFx: Effect.tryPromise({
 			try: () => readApiFn().statusFn(),
-			catch: (cause) =>
-				new StudioProjectHostError({
-					operation: "read-service-status",
-					message: "The Studio service status request failed.",
-					cause,
-				}),
+			catch: (cause) => cause,
 		}).pipe(
 			Effect.flatMap((status) =>
 				Effect.try({
 					try: () => serviceStatusSchema.parse(status),
-					catch: (cause) =>
-						new StudioProjectHostError({
-							operation: "read-service-status",
-							message: "The Studio service status response is invalid.",
-							cause,
-						}),
+					catch: (cause) => cause,
 				}),
 			),
 		),

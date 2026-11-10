@@ -16,7 +16,7 @@ export namespace StudioProjectHost {
 		  };
 
 	export interface Service {
-		readonly readServiceStatusFx?: Effect.Effect<ServiceStatus, StudioProjectHostError>;
+		readonly readServiceStatusFx?: Effect.Effect<ServiceStatus, unknown>;
 		readonly refreshProjectFx?: (
 			projectId: string,
 			options?: ProjectRepository.RefreshProjectOptions,

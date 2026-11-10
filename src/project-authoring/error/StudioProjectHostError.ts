@@ -1,8 +1,8 @@
 import { Data } from "effect";
 
-/** Renderer host readiness or invalidation failed before any repository request. */
+/** Renderer host failed to register project invalidations. */
 export class StudioProjectHostError extends Data.TaggedError("StudioProjectHostError")<{
-	readonly operation: "read-service-status" | "subscribe-project-changes";
+	readonly operation: "subscribe-project-changes";
 	readonly message: string;
 	readonly cause: unknown;
 }> {}
