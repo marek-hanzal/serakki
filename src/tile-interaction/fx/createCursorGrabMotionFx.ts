@@ -9,7 +9,6 @@ import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 
 const cursorGrabSpring = {
-	type: "spring",
 	stiffness: 560,
 	damping: 38,
 	mass: 0.85,
