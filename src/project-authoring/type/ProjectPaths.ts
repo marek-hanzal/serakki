@@ -13,8 +13,14 @@ export interface ProjectPaths {
 		readonly uid: string;
 		readonly type: "artwork" | "image";
 	}) => Effect.Effect<string, Error, never>;
-	readonly resourceFileFx: (props: {
+	readonly resourceFileFx: (
+		props: ProjectPaths.ResourceFileProps,
+	) => Effect.Effect<string, Error, never>;
+}
+
+export namespace ProjectPaths {
+	export interface ResourceFileProps {
 		readonly uid: string;
 		readonly type: ResourceTypeSchema.Type;
-	}) => Effect.Effect<string, Error, never>;
+	}
 }

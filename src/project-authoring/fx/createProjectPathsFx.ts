@@ -4,7 +4,6 @@ import { Effect, Path } from "effect";
 
 import { GameProjectManifestFileName } from "~/game-config-source/constant/GameProjectManifestFileName";
 import type { ProjectPaths } from "~/project-authoring/type/ProjectPaths";
-import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 
 /** Resolves every fixed and identity-derived path below one Studio project root. */
 export const createProjectPathsFx = Effect.fn("createProjectPathsFx")(function* (
@@ -39,13 +38,7 @@ export const createProjectPathsFx = Effect.fn("createProjectPathsFx")(function* 
 		// biome-ignore-end lint/plugin/review-long-condition: Filename admission ends here.
 		return path.join(directory, `${resourceUid}${extension}`);
 	});
-	const resourceFileFx = ({
-		uid,
-		type,
-	}: {
-		readonly uid: string;
-		readonly type: ResourceTypeSchema.Type;
-	}) =>
+	const resourceFileFx = ({ uid, type }: ProjectPaths.ResourceFileProps) =>
 		match(type)
 			.with("artwork", () => readResourceFileFx(artwork, uid, ".avif"))
 			.with("image", () => readResourceFileFx(image, uid, ".avif"))
