@@ -9,51 +9,49 @@ import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema
 
 /** Shared projection vocabulary for authored outcome alternatives and rolls. */
 export namespace OutcomeProjection {
+	export interface Availability {
+		readonly available?: IdSchema.Type;
+	}
+
 	export interface Order
-		extends Pick<OrderOutcomeSchema.Type, "type" | "target" | "productionUid"> {
+		extends Availability,
+			Pick<OrderOutcomeSchema.Type, "type" | "target" | "productionUid"> {
 		readonly lineUid?: IdSchema.Type;
 		readonly title?: string;
 		readonly targetItemTitle?: string;
-		readonly available?: IdSchema.Type;
 	}
 
-	export interface Time {
+	export interface Time extends Availability {
 		readonly type: "time";
 		readonly time: GameTimeSchema.Type;
-		readonly available?: IdSchema.Type;
 	}
-	export interface Replace {
+	export interface Replace extends Availability {
 		readonly type: "replace";
 		readonly title: string;
-		readonly available?: IdSchema.Type;
 	}
-	export interface SelfDrop {
+	export interface SelfDrop extends Availability {
 		readonly type: "self-drop";
 		readonly placement: PlacementSchema.Type;
 		readonly destinationLabel?: string;
-		readonly available?: string;
 	}
 
 	export interface Counter
-		extends Pick<CounterOutcomeSchema.Type, "type" | "counterUid" | "delta"> {
+		extends Availability,
+			Pick<CounterOutcomeSchema.Type, "type" | "counterUid" | "delta"> {
 		readonly title?: string;
-		readonly available?: IdSchema.Type;
 	}
-	export interface CounterTransfer {
+	export interface CounterTransfer extends Availability {
 		readonly type: "counter-transfer";
 		readonly counterUid: IdSchema.Type;
 		readonly title?: string;
-		readonly available?: IdSchema.Type;
 	}
 
-	export interface Remove {
+	export interface Remove extends Availability {
 		readonly type: "remove";
-		readonly available?: IdSchema.Type;
 	}
-	export interface Move {
+	export interface Move extends Availability {
 		readonly type: "move";
 		readonly title?: string;
-		readonly available?: IdSchema.Type;
 	}
 
 	export interface Item {
@@ -64,37 +62,32 @@ export namespace OutcomeProjection {
 		readonly quantity: Readonly<QuantitySchema.Type>;
 	}
 
-	export interface AuthoredItem extends Item {
+	export interface AuthoredItem extends Item, Availability {
 		readonly placement: PlacementSchema.Type;
-		readonly available?: IdSchema.Type;
 	}
 
-	export interface Space {
+	export interface Space extends Availability {
 		readonly type: "space";
 		readonly space: SpaceDestinationSchema.Type;
 		readonly spaceTitle?: string;
-		readonly available?: IdSchema.Type;
 	}
 
-	export interface SpaceReset {
+	export interface SpaceReset extends Availability {
 		readonly type: "space-reset";
 		readonly spaceUid: string;
 		readonly targetSpaceUid?: string;
 		readonly title?: string;
-		readonly available?: IdSchema.Type;
 	}
 
-	export interface Atmosphere {
+	export interface Atmosphere extends Availability {
 		readonly type: "atmosphere";
 		readonly atmosphereUid: IdSchema.Type;
 		readonly duration: GameTimeSchema.Type;
 		readonly title?: string;
-		readonly available?: IdSchema.Type;
 	}
-	export interface Playlist {
+	export interface Playlist extends Availability {
 		readonly type: "playlist";
 		readonly title?: string;
-		readonly available?: IdSchema.Type;
 	}
 
 	export interface Roll<Item> {
@@ -116,17 +109,16 @@ export namespace OutcomeProjection {
 		)[];
 	}
 
-	export type Set<Item> = {
-		readonly available?: IdSchema.Type;
+	export type Set<Item> = Availability & {
 		readonly weight?: number;
 	} & (
-		| {
-				readonly type: "sequence";
-				readonly outcome: Roll<Item>["outcome"];
-		  }
-		| {
-				readonly type: "roll";
-				readonly roll: readonly Roll<Item>[];
-		  }
-	);
+			| {
+					readonly type: "sequence";
+					readonly outcome: Roll<Item>["outcome"];
+			  }
+			| {
+					readonly type: "roll";
+					readonly roll: readonly Roll<Item>[];
+			  }
+		);
 }

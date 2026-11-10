@@ -6,6 +6,7 @@ import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { projectAuthoredOutcomeFn } from "~/outcome/fn/projectAuthoredOutcomeFn";
+import type { OutcomeProjection } from "~/outcome/type/OutcomeProjection";
 import { Outcomes } from "~/outcome/ui/Outcomes";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { DetailReference } from "~/item-authoring/ui/DetailReference";
@@ -24,9 +25,7 @@ const OutcomeConditionsDetail = ({
 	value,
 	item,
 }: {
-	readonly value: {
-		readonly available?: string;
-	};
+	readonly value: OutcomeProjection.Availability;
 	readonly item: ItemSchema.Type;
 }) => {
 	const project = useStudioProject();
