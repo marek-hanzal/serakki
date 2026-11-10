@@ -17,20 +17,12 @@ export const createTestLastPlayedPackageFx = Effect.fn("createTestLastPlayedPack
 					const packageId = await readApiFn().readLastPackageIdFn();
 					return packageId === null ? null : IdSchema.parse(packageId);
 				},
-				catch: (cause) =>
-					new LastPackageIdError({
-						operation: "read",
-						cause,
-					}),
+				catch: () => new LastPackageIdError(),
 			}),
 			writeFx: (packageId) =>
 				Effect.tryPromise({
 					try: () => readApiFn().writeLastPackageIdFn(packageId),
-					catch: (cause) =>
-						new LastPackageIdError({
-							operation: "write",
-							cause,
-						}),
+					catch: () => new LastPackageIdError(),
 				}),
 		} satisfies LastPlayedPackage),
 );

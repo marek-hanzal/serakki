@@ -69,7 +69,6 @@ it("settles an interrupted last-played write before a newer selection and retire
 });
 
 it("preserves a last-played rejection alongside pending interruption and releases the next write", async () => {
-	const failure = new Error("Last-played HTTP rejection.");
 	const entered = Promise.withResolvers<void>();
 	const release = Promise.withResolvers<void>();
 	let requests = 0;
@@ -83,7 +82,7 @@ it("preserves a last-played rejection alongside pending interruption and release
 				if (requests++ === 0) {
 					entered.resolve();
 					await release.promise;
-					throw failure;
+					throw new Error("Last-played HTTP rejection.");
 				}
 				return Response.json(null);
 			},
@@ -103,10 +102,6 @@ it("preserves a last-played rejection alongside pending interruption and release
 		expect(Cause.hasFails(exit.cause)).toBe(true);
 		const reason = exit.cause.reasons.find(Cause.isFailReason);
 		expect(reason?.error).toBeInstanceOf(LastPackageIdError);
-		expect(reason?.error).toMatchObject({
-			operation: "write",
-			cause: failure,
-		});
 		expect(requests).toBe(2);
 	} finally {
 		release.resolve();

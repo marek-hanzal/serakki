@@ -21,23 +21,11 @@ export const createHttpLastPlayedPackageFx = Effect.fn("createHttpLastPlayedPack
 					catch: (cause) => cause,
 				}),
 			),
-			Effect.mapError(
-				(cause) =>
-					new LastPackageIdError({
-						operation: "read",
-						cause,
-					}),
-			),
+			Effect.mapError(() => new LastPackageIdError()),
 		),
 		writeFx: (packageId) =>
 			connection.readyFx.pipe(
-				Effect.mapError(
-					(cause) =>
-						new LastPackageIdError({
-							operation: "write",
-							cause,
-						}),
-				),
+				Effect.mapError(() => new LastPackageIdError()),
 				Effect.andThen(
 					writes.withPermits(1)(
 						Effect.uninterruptible(
@@ -50,11 +38,7 @@ export const createHttpLastPlayedPackageFx = Effect.fn("createHttpLastPlayedPack
 										},
 									});
 								},
-								catch: (cause) =>
-									new LastPackageIdError({
-										operation: "write",
-										cause,
-									}),
+								catch: () => new LastPackageIdError(),
 							}),
 						),
 					),
