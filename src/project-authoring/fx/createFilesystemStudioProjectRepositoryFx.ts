@@ -237,6 +237,12 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 							awaitIdleFx: operations.withPermits(1)(
 								core.awaitIdleFx.pipe(Effect.andThen(autosave.awaitIdleFx)),
 							),
+							awaitProjectIdleFx: (projectId) =>
+								operations.withPermits(1)(
+									core.awaitIdleFx.pipe(
+										Effect.andThen(autosave.awaitProjectIdleFx(projectId)),
+									),
+								),
 							readPersistenceStatusFx: autosave.readStatusFx,
 							readProjectFx: (projectId) =>
 								withPublicationPermitFx(core.readProjectFx(projectId)),
@@ -260,7 +266,7 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 								withPublicationPermitFx(
 									Effect.gen(function* () {
 										if (props.config.meta.id !== props.projectId)
-											yield* autosave.awaitIdleFx;
+											yield* autosave.awaitProjectIdleFx(props.projectId);
 										const state = states.get(props.projectId);
 										const commit = yield* core.replaceConfigFx(props);
 										if (

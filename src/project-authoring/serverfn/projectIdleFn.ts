@@ -3,6 +3,7 @@ import { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
 import { createServerFn } from "@tanstack/react-start";
 import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
+import { ProjectDataIdSchema } from "~/project-authoring/schema/ProjectDataIdSchema";
 
 export const projectIdleFn = createServerFn({
 	method: "POST",
@@ -10,12 +11,13 @@ export const projectIdleFn = createServerFn({
 	.middleware([
 		localApplicationMiddleware,
 	])
-	.handler(({ context }) =>
+	.validator(ProjectDataIdSchema.partial())
+	.handler(({ context, data }) =>
 		runLocalBackendFn(
 			context.localRequest,
 			Effect.gen(function* () {
 				const backend = yield* ProjectBackend;
-				return yield* backend.awaitIdleFx.pipe(
+				return yield* backend.awaitIdleFx(data.projectId).pipe(
 					Effect.match({
 						onFailure: (error) => ({
 							type: "failure" as const,

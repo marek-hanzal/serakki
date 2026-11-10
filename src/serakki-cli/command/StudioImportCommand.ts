@@ -65,7 +65,7 @@ const importFilesFx = Effect.fn("importStudioFilesCliFx")(function* ({
 				...request,
 				repository,
 			});
-			yield* repository.awaitIdleFx;
+			yield* repository.awaitProjectIdleFx(projectId);
 			yield* Console.log(
 				imported.resources.map(({ uid, title }) => `${title}\t${uid}`).join("\n"),
 			);

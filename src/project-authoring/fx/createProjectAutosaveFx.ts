@@ -13,6 +13,9 @@ export namespace createProjectAutosaveFx {
 			previousProjectId: string,
 		) => Effect.Effect<void>;
 		readonly awaitIdleFx: Effect.Effect<void, ProjectRepositoryError>;
+		readonly awaitProjectIdleFx: (
+			projectId: string,
+		) => Effect.Effect<void, ProjectRepositoryError>;
 		readonly readStatusFx: (
 			projectId: string,
 		) => Effect.Effect<ProjectPersistenceStatusSchema.Type>;
@@ -43,54 +46,60 @@ export const createProjectAutosaveFx = Effect.fn("createProjectAutosaveFx")(func
 	>();
 	const errors = new Map<string, ProjectRepositoryError>();
 	let closed = false;
-	const flushFx = gate.withPermits(1)(
-		Effect.uninterruptible(
-			Effect.gen(function* () {
-				let failure: ProjectRepositoryError | undefined;
-				for (const [projectId, entry] of [
-					...pending,
-				]) {
-					const result = yield* Effect.exit(
-						persistFx(entry.snapshot, entry.previousProjectId),
-					);
-					if (Exit.isSuccess(result)) {
-						if (pending.get(projectId) === entry) pending.delete(projectId);
-						errors.delete(projectId);
-						continue;
+	const flushFx = (selectedProjectId?: string) =>
+		gate.withPermits(1)(
+			Effect.uninterruptible(
+				Effect.gen(function* () {
+					let failure: ProjectRepositoryError | undefined;
+					for (const [projectId, entry] of [
+						...pending,
+					]) {
+						if (selectedProjectId !== undefined && projectId !== selectedProjectId)
+							continue;
+						const result = yield* Effect.exit(
+							persistFx(entry.snapshot, entry.previousProjectId),
+						);
+						if (Exit.isSuccess(result)) {
+							if (pending.get(projectId) === entry) pending.delete(projectId);
+							errors.delete(projectId);
+							continue;
+						}
+						// Storage interruption is fatal evidence, distinct from the worker's ordinary scope retirement.
+						if (Option.isNone(readExactCauseFailureFn(result.cause)))
+							return yield* Effect.die(result.cause);
+						const error = new ProjectRepositoryError({
+							operation: "await-idle",
+							message: `Project ${projectId} could not be persisted.`,
+							cause: result.cause,
+						});
+						errors.set(projectId, error);
+						failure ??= error;
+						yield* diagnostics
+							?.writeApplicationLogFx({
+								level: "error",
+								message: error.message,
+								body: Cause.pretty(result.cause),
+							})
+							.pipe(Effect.catch(() => Effect.void)) ??
+							Effect.logError(error.message, result.cause);
 					}
-					// Storage interruption is fatal evidence, distinct from the worker's ordinary scope retirement.
-					if (Option.isNone(readExactCauseFailureFn(result.cause)))
-						return yield* Effect.die(result.cause);
-					const error = new ProjectRepositoryError({
-						operation: "await-idle",
-						message: `Project ${projectId} could not be persisted.`,
-						cause: result.cause,
-					});
-					errors.set(projectId, error);
-					failure ??= error;
-					yield* diagnostics
-						?.writeApplicationLogFx({
-							level: "error",
-							message: error.message,
-							body: Cause.pretty(result.cause),
-						})
-						.pipe(Effect.catch(() => Effect.void)) ??
-						Effect.logError(error.message, result.cause);
-				}
-				if (failure !== undefined) return yield* Effect.fail(failure);
-			}),
-		),
-	);
-	const awaitIdleFx: Effect.Effect<void, ProjectRepositoryError> = Effect.gen(function* () {
-		do {
-			yield* flushFx;
-		} while (pending.size > 0);
-	});
+					if (failure !== undefined) return yield* Effect.fail(failure);
+				}),
+			),
+		);
+	const drainFx = (projectId?: string) =>
+		Effect.gen(function* () {
+			const attemptFx = flushFx(projectId);
+			do {
+				yield* attemptFx;
+			} while (projectId === undefined ? pending.size > 0 : pending.has(projectId));
+		});
+	const awaitIdleFx = drainFx();
 	const writer = yield* Effect.forkIn(
 		Effect.forever(
 			Effect.gen(function* () {
 				yield* Effect.sleep("1 second");
-				yield* flushFx.pipe(Effect.catch(() => Effect.sleep("4 seconds")));
+				yield* flushFx().pipe(Effect.catch(() => Effect.sleep("4 seconds")));
 			}),
 		),
 		scope,
@@ -108,6 +117,7 @@ export const createProjectAutosaveFx = Effect.fn("createProjectAutosaveFx")(func
 				});
 			}),
 		awaitIdleFx,
+		awaitProjectIdleFx: drainFx,
 		readStatusFx: (projectId: string) =>
 			Effect.sync(() => ({
 				pending: pending.has(projectId),

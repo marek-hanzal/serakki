@@ -8,7 +8,7 @@ import type { DiagnosticLog } from "~/application-diagnostics/service/Diagnostic
 export interface ProjectBackend {
 	readonly ownership: StudioProjectServiceOwnership;
 	readonly diagnostics: Pick<DiagnosticLog, "writeApplicationFx">;
-	readonly awaitIdleFx: Effect.Effect<void, ProjectRepositoryError>;
+	readonly awaitIdleFx: (projectId?: string) => Effect.Effect<void, ProjectRepositoryError>;
 	readonly sourceTransfers: Semaphore.Semaphore;
 	readonly importResourcesFx: (
 		request: StudioProjectTransport.ImportResourcesRequest,

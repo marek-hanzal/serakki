@@ -62,7 +62,7 @@ export const refreshStudioProjectFx = Effect.fn("refreshStudioProjectFx")(functi
 				const repository = yield* ProjectRepository;
 				const unsavedChanges = yield* StudioUnsavedChanges;
 				stage = "await-idle";
-				yield* repository.awaitIdleFx;
+				yield* repository.awaitProjectIdleFx(projectId);
 				const current = yield* Atom.get(StudioProjectAtom(projectId));
 				return yield* Effect.uninterruptible(
 					Effect.gen(function* () {

@@ -22,12 +22,6 @@ export namespace StudioProjectTransport {
 				readonly error: Failure;
 		  };
 
-	export interface ReadBuildRequest {
-		readonly contentHash: string;
-		readonly expectedRevision: number;
-		readonly projectId: string;
-	}
-
 	export interface ImportResourcesFile {
 		readonly name: string;
 		readonly path: string;

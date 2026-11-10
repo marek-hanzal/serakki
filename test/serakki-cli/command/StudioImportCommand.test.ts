@@ -16,7 +16,6 @@ import {
 } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
 
 const paths = vi.hoisted(() => ({
-	root: "",
 	catalog: "",
 	projects: "",
 	runtime: "",
@@ -31,8 +30,7 @@ vi.mock("~/application-data/fx/resolveSerakkiUserDataPathsFx", () => ({
 let harness: ProjectTestHarness;
 beforeEach(async () => {
 	harness = await createProjectTestHarness("serakki-standalone-import-");
-	paths.root = dirname(harness.catalogPath);
-	paths.runtime = join(paths.root, "runtime.json");
+	paths.runtime = join(dirname(harness.catalogPath), "runtime.json");
 	paths.catalog = harness.catalogPath;
 	paths.projects = harness.projectsRoot;
 });

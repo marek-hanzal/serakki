@@ -97,6 +97,16 @@ it("persists the supplied project and exact binary identities through Start tran
 		})),
 	);
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
+	await Effect.runPromise(repository.awaitProjectIdleFx(project.projectId));
+	await Effect.runPromise(repository.awaitIdleFx);
+	expect(vi.mocked(fixture.backend.awaitIdleFx).mock.calls).toEqual([
+		[
+			project.projectId,
+		],
+		[
+			undefined,
+		],
+	]);
 	expect(
 		stored.readResourcesFn().map(({ identity, source }) => ({
 			projectId: identity.projectId,

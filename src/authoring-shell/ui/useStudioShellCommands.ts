@@ -12,10 +12,10 @@ import { useStudioHostNavigation } from "~/authoring-shell/ui/useStudioHostNavig
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRef from "effect/reactivity/AtomRef";
 
-const waitForStudioProjectWritesCommandAtom = RendererCommandRuntime.fn(() =>
+const waitForStudioProjectWritesCommandAtom = RendererCommandRuntime.fn((projectId: string) =>
 	Effect.gen(function* () {
 		const repository = yield* ProjectRepository;
-		yield* repository.awaitIdleFx;
+		yield* repository.awaitProjectIdleFx(projectId);
 	}),
 ).pipe(Atom.setIdleTTL(0));
 
@@ -112,7 +112,7 @@ export const useStudioShellCommands = ({
 			try {
 				if (!(await owner.requestLeaveFn()) || signal.aborted) return;
 				while (true) {
-					await waitForProjectWritesFn(undefined);
+					await waitForProjectWritesFn(projectId);
 					if (signal.aborted || writeAdmission.isNavigationBlockedFn()) return;
 					owner.refreshFn();
 					if (!owner.getSnapshotFn().hasDirtySession) {
@@ -130,6 +130,7 @@ export const useStudioShellCommands = ({
 		},
 		[
 			lifetime,
+			projectId,
 			refresh.isPendingFn,
 			writeAdmission,
 			owner,

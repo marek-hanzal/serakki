@@ -17,7 +17,6 @@ export const createSerakkiUserDataPathsFn = (root: string): SerakkiUserDataPaths
 			saves: join(gameRoot, "saves"),
 		},
 		studio: {
-			root: studioRoot,
 			catalog: join(studioRoot, "projects.json"),
 			projects: join(studioRoot, "projects"),
 			runtime: join(studioRoot, "runtime.json"),

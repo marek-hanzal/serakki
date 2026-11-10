@@ -100,6 +100,7 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 		studioProjectRepository: {
 			...UnusedStudioProjectRepository,
 			awaitIdleFx: Effect.void,
+			awaitProjectIdleFx: () => Effect.void,
 			createProjectFx: () => Effect.die("Unexpected project create."),
 			deleteItemFx: () => Effect.die("Unexpected item delete."),
 			listProjectsFx: Effect.die("Unexpected project list."),

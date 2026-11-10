@@ -1304,6 +1304,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					}),
 				),
 			awaitIdleFx: operations.withPermits(1)(Effect.void),
+			awaitProjectIdleFx: () => operations.withPermits(1)(Effect.void),
 			createProjectFx,
 			upsertItemFx,
 			replaceConfigFx,

@@ -49,15 +49,21 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 		operation: ProjectRepositoryOperation,
 		effect: Effect.Effect<Value, ProjectRepositoryError, never>,
 	) => admission.admitWriteFx(operation, effect);
-	return {
-		awaitIdleFx: callFx(
+	const awaitIdleFx = (projectId?: string) =>
+		callFx(
 			"await-idle",
 			() =>
 				projectIdleFn({
 					fetch: connection.fetchFn,
+					data: {
+						projectId,
+					},
 				}),
 			() => undefined,
-		),
+		);
+	return {
+		awaitIdleFx: awaitIdleFx(),
+		awaitProjectIdleFx: awaitIdleFx,
 		createProjectFx: (request) =>
 			writeFx(
 				"create-project",

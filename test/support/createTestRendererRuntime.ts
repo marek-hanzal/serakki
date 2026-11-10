@@ -132,6 +132,7 @@ const unavailableStudioProjectRepositoryFx = (operation: ProjectRepositoryOperat
 export const UnavailableStudioProjectRepository: ProjectRepository.Service = {
 	...UnusedStudioProjectRepository,
 	awaitIdleFx: Effect.void,
+	awaitProjectIdleFx: () => Effect.void,
 	createProjectFx: () => unavailableStudioProjectRepositoryFx("create-project"),
 	listProjectsFx: unavailableStudioProjectRepositoryFx("list-projects"),
 	readProjectFx: () => unavailableStudioProjectRepositoryFx("read-project"),

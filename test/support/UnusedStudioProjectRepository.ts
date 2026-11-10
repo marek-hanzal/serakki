@@ -4,6 +4,7 @@ import type { ProjectRepository } from "~/project-authoring/service/ProjectRepos
 
 /** Explicitly unavailable repository domains for focused tests outside their ownership. */
 export const UnusedStudioProjectRepository = {
+	awaitProjectIdleFx: () => Effect.die("Unexpected Studio project idle wait."),
 	createNoteFx: () => Effect.die("Unexpected Studio note create."),
 	deleteNoteFx: () => Effect.die("Unexpected Studio note delete."),
 	deleteProjectFx: () => Effect.die("Unexpected Studio project deletion."),
@@ -13,6 +14,7 @@ export const UnusedStudioProjectRepository = {
 	updateNoteFx: () => Effect.die("Unexpected Studio note update."),
 } satisfies Pick<
 	ProjectRepository.Service,
+	| "awaitProjectIdleFx"
 	| "deleteProjectFx"
 	| "deleteResourceFx"
 	| "saveResourceMetadataFx"

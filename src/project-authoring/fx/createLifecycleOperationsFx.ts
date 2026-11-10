@@ -408,7 +408,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 									yield* fileSystem.makeDirectory(pendingRoot, {
 										recursive: true,
 									});
-									yield* autosave.awaitIdleFx;
+									yield* autosave.awaitProjectIdleFx(project.projectId);
 									yield* filesystemWrite.replaceFileFx({
 										lock: paths.lockFile,
 										target: paths.gitignoreFile,
@@ -526,7 +526,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 	) =>
 		operations.withPermits(1)(
 			Effect.gen(function* () {
-				yield* autosave.awaitIdleFx;
+				yield* autosave.awaitProjectIdleFx(projectId);
 				const current = yield* readStateFx(projectId);
 				const state = yield* materializeFx(current.catalog);
 				if (
@@ -569,7 +569,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 	const deleteProjectFx: ProjectRepository.Service["deleteProjectFx"] = (projectId) =>
 		operations.withPermits(1)(
 			Effect.gen(function* () {
-				yield* autosave.awaitIdleFx;
+				yield* autosave.awaitProjectIdleFx(projectId);
 				const state = yield* readStateFx(projectId);
 				const removeStateFx = Effect.gen(function* () {
 					yield* autosave.removeFx(projectId);

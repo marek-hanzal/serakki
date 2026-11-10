@@ -22,7 +22,7 @@ export const createProjectApiFixtureFn = () => {
 		diagnostics: {
 			writeApplicationFx: vi.fn(() => Effect.void),
 		},
-		awaitIdleFx: Effect.void,
+		awaitIdleFx: vi.fn(() => Effect.void),
 		sourceTransfers: Effect.runSync(Semaphore.make(1)),
 		importResourcesFx: vi.fn(() =>
 			Effect.succeed({

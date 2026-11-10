@@ -114,7 +114,12 @@ const runRefresh = async (
 	});
 	const repository: ProjectRepository.Service = {
 		...UnusedStudioProjectRepository,
-		awaitIdleFx: Effect.sync(() => events.push("idle")),
+		awaitIdleFx: Effect.die("Refresh must settle only its project."),
+		awaitProjectIdleFx: (projectId) =>
+			Effect.sync(() => {
+				expect(projectId).toBe(project.projectId);
+				events.push("idle");
+			}),
 		createProjectFx: () => Effect.die("Unexpected project create."),
 		listProjectsFx: Effect.die("Unexpected project list."),
 		readProjectFx: () => Effect.die("Unexpected project read."),

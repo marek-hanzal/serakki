@@ -58,6 +58,12 @@ export const createTestProjectRepositoryFx = (
 				() => readApiFn().awaitIdleFn(),
 				() => undefined,
 			),
+			awaitProjectIdleFx: (projectId) =>
+				callFx(
+					"await-idle",
+					() => readApiFn().awaitIdleFn(projectId),
+					() => undefined,
+				),
 			createProjectFx: (request) =>
 				writeFx(
 					"create-project",

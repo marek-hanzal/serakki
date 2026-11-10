@@ -101,6 +101,10 @@ export namespace ProjectRepository {
 	export interface Service {
 		/** Joins every repository write admitted before this Effect acquires the write boundary. */
 		readonly awaitIdleFx: Effect.Effect<void, ProjectRepositoryError, never>;
+		/** Settles accepted writes for the selected project before a project-local action. */
+		readonly awaitProjectIdleFx: (
+			projectId: string,
+		) => Effect.Effect<void, ProjectRepositoryError, never>;
 		readonly createProjectFx: (
 			props: ProjectCreationSchema.Type,
 		) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;

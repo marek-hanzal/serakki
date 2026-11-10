@@ -134,14 +134,14 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 		operations
 			.withPermits(1)(
 				Effect.gen(function* () {
-					yield* autosave.awaitIdleFx;
+					yield* autosave.awaitProjectIdleFx(projectId);
 					const state = yield* readStateFx(projectId);
 					const previousBuild = builtProjects.get(state.project);
 					if (reuseCurrent && previousBuild !== undefined)
 						return structuredClone(previousBuild);
 					builtProjects.delete(state.project);
 					yield* autosave.enqueueFx(state, projectId);
-					yield* autosave.awaitIdleFx;
+					yield* autosave.awaitProjectIdleFx(projectId);
 					const build = yield* providePlatformFx(
 						buildGameDirectoryFx({
 							input: state.paths.root,
@@ -234,7 +234,7 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 	) =>
 		operations.withPermits(1)(
 			Effect.gen(function* () {
-				yield* autosave.awaitIdleFx;
+				yield* autosave.awaitProjectIdleFx(projectId);
 				const state = yield* readStateFx(projectId);
 				// Lock preparation creates parents; reading an artifact never owns recreating its project root.
 				yield* fileSystem.access(state.paths.root);

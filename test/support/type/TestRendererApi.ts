@@ -111,7 +111,9 @@ export namespace TestRendererApi {
 		};
 		readonly studio: {
 			readonly statusFn: () => Promise<TestStudioProjectTransport.ServiceStatus>;
-			readonly awaitIdleFn: () => Promise<StudioProjectTransport.Result<void>>;
+			readonly awaitIdleFn: (
+				projectId?: string,
+			) => Promise<StudioProjectTransport.Result<void>>;
 			readonly saveBuildVersionFn: (
 				request: TestStudioProjectTransport.SaveBuildVersionRequest,
 			) => Promise<StudioProjectTransport.Result<TestStudioProjectTransport.BuildVersion>>;

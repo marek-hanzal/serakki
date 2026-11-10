@@ -39,7 +39,7 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const registry = RendererAtomRegistry;
 export const owner = Effect.runSync(createStudioUnsavedChangesOwnerFx());
 export const admission = Effect.runSync(createProjectWriteAdmissionFx);
-export let awaitIdleFn = vi.fn<() => Promise<void>>(async () => undefined);
+export let awaitIdleFn = vi.fn<(projectId: string) => Promise<void>>(async () => undefined);
 export let removeCatalogFn = vi.fn<() => Promise<void>>(async () => undefined);
 export const catalogIdleFn = vi.fn();
 export const catalog = Effect.runSync(
@@ -69,7 +69,7 @@ beforeAll(async () => {
 				}),
 				Layer.succeed(ProjectRepository, {
 					...UnavailableStudioProjectRepository,
-					awaitIdleFx: Effect.promise(() => awaitIdleFn()),
+					awaitProjectIdleFx: (projectId) => Effect.promise(() => awaitIdleFn(projectId)),
 				}),
 			),
 		),
@@ -77,7 +77,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-	awaitIdleFn = vi.fn<() => Promise<void>>(async () => undefined);
+	awaitIdleFn = vi.fn<(projectId: string) => Promise<void>>(async () => undefined);
 	removeCatalogFn = vi.fn<() => Promise<void>>(async () => undefined);
 });
 

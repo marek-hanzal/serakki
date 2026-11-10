@@ -66,6 +66,7 @@ export const createDocumentBridgeFixtureFn = async (outcome: "success" | "failur
 		Layer.succeed(ProjectRepository, {
 			...UnusedStudioProjectRepository,
 			awaitIdleFx: Effect.void,
+			awaitProjectIdleFx: () => Effect.void,
 			createProjectFx: () => Effect.die("Unexpected create."),
 			deleteItemFx: () => Effect.die("Unexpected delete."),
 			listProjectsFx: Effect.die("Unexpected list."),

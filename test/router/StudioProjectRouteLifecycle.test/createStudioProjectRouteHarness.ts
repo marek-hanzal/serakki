@@ -86,6 +86,7 @@ const createRepository = (
 ): ProjectRepository.Service => ({
 	...UnusedStudioProjectRepository,
 	awaitIdleFx: Effect.void,
+	awaitProjectIdleFx: () => Effect.void,
 	createProjectFx: () => Effect.die("Unexpected createProjectFx call."),
 	listProjectsFx: Effect.succeed([]),
 	readProjectFx: (projectId) =>

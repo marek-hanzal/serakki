@@ -399,17 +399,18 @@ describe("StudioShell", () => {
 			replacementFx.pipe(
 				Effect.provideService(ProjectRepository, {
 					...repository,
-					awaitIdleFx: Effect.sync(() => replacementStarted.resolve()).pipe(
-						Effect.andThen(Effect.promise(() => replacement.promise)),
-						Effect.andThen(
-							Effect.fail(
-								new ProjectRepositoryError({
-									operation: "await-idle",
-									message: "Pending replacement failed.",
-								}),
+					awaitProjectIdleFx: () =>
+						Effect.sync(() => replacementStarted.resolve()).pipe(
+							Effect.andThen(Effect.promise(() => replacement.promise)),
+							Effect.andThen(
+								Effect.fail(
+									new ProjectRepositoryError({
+										operation: "await-idle",
+										message: "Pending replacement failed.",
+									}),
+								),
 							),
 						),
-					),
 				}),
 			),
 		);

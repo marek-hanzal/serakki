@@ -497,11 +497,20 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 			ownership: studioProjectServiceOwnership,
 			diagnostics,
 			sourceTransfers,
-			awaitIdleFx: sourceTransfers.withPermits(1)(
-				studioProjectServiceOwnership.type === "ready"
-					? studioProjectServiceOwnership.repository.awaitIdleFx
-					: Effect.void,
-			),
+			awaitIdleFx: (projectId) =>
+				sourceTransfers.withPermits(1)(
+					match(studioProjectServiceOwnership)
+						.with(
+							{
+								type: "ready",
+							},
+							({ repository }) =>
+								projectId === undefined
+									? repository.awaitIdleFx
+									: repository.awaitProjectIdleFx(projectId),
+						)
+						.otherwise(() => Effect.void),
+				),
 			importResourcesFx: (request) =>
 				studioProjectServiceOwnership.type !== "ready"
 					? Effect.fail(
