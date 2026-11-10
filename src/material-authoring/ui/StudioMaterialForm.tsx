@@ -20,6 +20,7 @@ import { MaterialHelp } from "~/material-authoring/ui/MaterialHelp";
 import { MaterialPreview } from "~/material-authoring/ui/MaterialPreview";
 import { useStudioMaterialFormController } from "~/material-authoring/ui/useStudioMaterialFormController";
 import { StudioCapabilityTransition } from "~/studio-control/ui/StudioCapabilityTransition";
+import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
@@ -57,6 +58,11 @@ const sectionOptions = [
 		label: "Specular",
 		value: "specular",
 		shortcut: "s",
+	},
+	{
+		label: "Translucency",
+		value: "translucency",
+		shortcut: "t",
 	},
 	{
 		label: "Emissive",
@@ -97,6 +103,12 @@ const channelPresentation = {
 		icon: Blend,
 		title: "Add reflected highlights to this surface.",
 		description: "Use a constant or a grayscale map to control dielectric reflections.",
+	},
+	translucency: {
+		icon: Droplets,
+		title: "Let light pass through thin parts.",
+		description:
+			"Choose a transmission mask and a thickness map to scatter incident light through the surface.",
 	},
 	emissive: {
 		icon: Lightbulb,
@@ -338,6 +350,153 @@ const EmissionFields = ({
 	</div>
 );
 
+type Translucency = NonNullable<MaterialSchema.Type["translucency"]>;
+
+const TranslucencyFields = ({
+	value,
+	onChangeFn,
+}: {
+	readonly value: Translucency;
+	readonly onChangeFn: (value: Translucency) => void;
+}) => {
+	const { selfLight } = value;
+	return (
+		<StudioFormCard>
+			<MapFields
+				label="Transmission mask"
+				description="White passes light. Black keeps the surface opaque."
+				artworkUid={value.artworkUid}
+				optional={false}
+				onChangeFn={(artworkUid) =>
+					onChangeFn({
+						...value,
+						artworkUid: artworkUid ?? "",
+					})
+				}
+			/>
+			<MapFields
+				label="Thickness map"
+				description="Dark areas are thin. White gives the strongest attenuation."
+				artworkUid={value.thicknessArtworkUid}
+				optional={false}
+				onChangeFn={(artworkUid) =>
+					onChangeFn({
+						...value,
+						thicknessArtworkUid: artworkUid ?? "",
+					})
+				}
+			/>
+			{(
+				[
+					[
+						"strength",
+						"Transmission strength",
+						4,
+						0.05,
+					],
+					[
+						"density",
+						"Thickness attenuation",
+						12,
+						0.1,
+					],
+				] as const
+			).map(([key, label, max, step]) => (
+				<StudioNumberControl
+					key={key}
+					name={`material-translucency-${key}`}
+					label={label}
+					min={0}
+					max={max}
+					step={step}
+					value={value[key]}
+					onChangeFn={(number) =>
+						onChangeFn({
+							...value,
+							[key]: number,
+						})
+					}
+				/>
+			))}
+			<StudioNumberControl
+				name="material-translucency-radius"
+				label="Scatter radius (‰)"
+				description="In thousandths of the Artwork width. For example, 13 is 1.3%."
+				min={0}
+				max={100}
+				step={1}
+				value={Math.round(value.radius * 1000)}
+				onChangeFn={(radius) =>
+					onChangeFn({
+						...value,
+						radius: Math.round(radius) / 1000,
+					})
+				}
+			/>
+			<StudioChoiceControl
+				label="Use Item's own light"
+				value={selfLight === undefined ? "disabled" : "enabled"}
+				options={[
+					{
+						value: "disabled",
+						label: "Disabled",
+						icon: PowerOff,
+						description: "Only light from other sources passes through this Material.",
+					},
+					{
+						value: "enabled",
+						label: "Enabled",
+						icon: Lightbulb,
+						description: "The Item’s own light can also pass through this Material.",
+					},
+				]}
+				onChangeFn={(choice) =>
+					onChangeFn({
+						...value,
+						selfLight:
+							choice === "enabled"
+								? (selfLight ?? {
+										x: 0.5,
+										y: 0.5,
+									})
+								: undefined,
+					})
+				}
+			/>
+			{selfLight !== undefined && (
+				<div className="grid grid-cols-2 gap-4">
+					{(
+						[
+							"x",
+							"y",
+						] as const
+					).map((axis) => (
+						<StudioNumberControl
+							key={axis}
+							name={`material-translucency-self-light-${axis}`}
+							label={`Item light ${axis.toUpperCase()} (%)`}
+							description="Position on the Artwork, measured from the top-left corner."
+							min={0}
+							max={100}
+							step={0.1}
+							value={Math.round(selfLight[axis] * 1000) / 10}
+							onChangeFn={(position) =>
+								onChangeFn({
+									...value,
+									selfLight: {
+										...selfLight,
+										[axis]: Math.round(position * 10) / 1000,
+									},
+								})
+							}
+						/>
+					))}
+				</div>
+			)}
+		</StudioFormCard>
+	);
+};
+
 const EmissiveFields = ({
 	value: emissive,
 	onChangeFn,
@@ -482,6 +641,18 @@ export const StudioMaterialForm = createClientOnlyFn(
 					/>
 				)),
 			)
+			.with("translucency", (channel) =>
+				readChannelSectionFn(channel, (value) => (
+					<TranslucencyFields
+						value={value}
+						onChangeFn={(translucency) =>
+							controller.editFn({
+								translucency,
+							})
+						}
+					/>
+				)),
+			)
 			.with("emissive", (channel) =>
 				readChannelSectionFn(channel, (value) => (
 					<EmissiveFields
@@ -529,6 +700,17 @@ export const StudioMaterialForm = createClientOnlyFn(
 							artworkUid: "",
 							strength: 1,
 							influence: 0.6,
+						},
+					}),
+				)
+				.with("translucency", () =>
+					controller.editFn({
+						translucency: {
+							artworkUid: "",
+							thicknessArtworkUid: "",
+							strength: 1.1,
+							density: 2,
+							radius: 0.013,
 						},
 					}),
 				)

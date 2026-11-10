@@ -4,6 +4,11 @@ import type { MaterialBake } from "~/artwork-material/type/MaterialBake";
 export const readMaterialTextureChannelsFn = (
 	material: MaterialSchema.Type,
 ): MaterialBake.Channel[] => [
+	...(material.translucency === undefined
+		? []
+		: [
+				"transmission" as const,
+			]),
 	"mask",
 	...([
 		material.roughness,

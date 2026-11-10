@@ -19,6 +19,7 @@ export interface ActorVisual {
 	readonly primaryLighting: createArtworkLightingFx.Owner;
 	readonly primaryGlow?: createArtworkGlowFx.Owner;
 	primaryNormal?: Texture;
+	primaryTransmission?: Texture;
 	primarySurface?: Texture;
 	primaryEmissive?: Texture;
 	primaryBloom?: Texture;

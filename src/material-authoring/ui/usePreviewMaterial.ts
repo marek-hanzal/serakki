@@ -52,12 +52,23 @@ export const usePreviewMaterial = (
 		prepareDraft ? definition?.specular?.artworkUid : undefined,
 		"pack",
 	);
+	const translucency = useResourceUrl(
+		prepareDraft ? definition?.translucency?.artworkUid : undefined,
+		"pack",
+	);
+	const thickness = useResourceUrl(
+		prepareDraft ? definition?.translucency?.thicknessArtworkUid : undefined,
+		"pack",
+	);
 	const emissive = useResourceUrl(definition?.emissive?.artworkUid, "pack");
 	const glow = useResourceUrl(definition?.glow?.artworkUid, "pack");
 	const savedUidFn = (channel: MaterialBake.Channel) =>
 		definition === undefined || savedBake === undefined || prepareDraft
 			? undefined
 			: readMaterialBakeResourceUidFn(definition.uid, channel);
+	const transmission = useResourceUrl(savedUidFn("transmission"));
+	const transmissionNormal =
+		prepareDraft && definition?.translucency !== undefined ? normal : undefined;
 	const surface = useResourceUrl(savedUidFn("surface"));
 	const mask = useResourceUrl(savedUidFn("mask"));
 	const bloom = useResourceUrl(savedUidFn("bloom"));
@@ -68,6 +79,9 @@ export const usePreviewMaterial = (
 			roughness,
 			metallic,
 			specular,
+			transmissionNormal,
+			translucency,
+			thickness,
 			emissive,
 			glow,
 		}),
@@ -76,6 +90,9 @@ export const usePreviewMaterial = (
 			roughness,
 			metallic,
 			specular,
+			transmissionNormal,
+			translucency,
+			thickness,
 			emissive,
 			glow,
 		],
@@ -110,6 +127,9 @@ export const usePreviewMaterial = (
 			"roughness",
 			"metallic",
 			"specular",
+			"transmissionNormal",
+			"translucency",
+			"thickness",
 			"emissive",
 			"glow",
 		] as const) {
@@ -199,6 +219,7 @@ export const usePreviewMaterial = (
 				normal,
 				emissive,
 				glow,
+				transmission,
 				surface,
 				mask,
 				bloom,
@@ -248,6 +269,7 @@ export const usePreviewMaterial = (
 		normal,
 		emissive,
 		glow,
+		transmission,
 		surface,
 		mask,
 		bloom,

@@ -5,6 +5,7 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 export interface ArtworkMaterial {
 	readonly definition: MaterialSchema.Type;
 	readonly surface?: MediaUrl;
+	readonly transmission?: MediaUrl;
 	readonly mask?: MediaUrl;
 	readonly bloom?: MediaUrl;
 	readonly glowBloom?: MediaUrl;

@@ -120,6 +120,7 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 				albedo: lease.textureFx,
 				bounds: lease.alphaBoundsFx ?? Effect.succeed(undefined),
 				normal: lease.normalTextureFx ?? Effect.succeed(undefined),
+				transmission: lease.transmissionTextureFx ?? Effect.succeed(undefined),
 				surface: lease.surfaceTextureFx ?? Effect.succeed(undefined),
 				emissive: lease.emissiveTextureFx ?? Effect.succeed(undefined),
 				bloom: lease.bloomTextureFx ?? Effect.succeed(undefined),
@@ -139,6 +140,7 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 			visual.alphaBounds = loaded.bounds;
 			runSyncFn(updateActorArtworkLayoutFx(visual));
 			visual.primaryNormal = loaded.normal;
+			visual.primaryTransmission = loaded.transmission;
 			visual.primarySurface = loaded.surface;
 			visual.primaryEmissive = loaded.emissive;
 			visual.primaryBloom = loaded.bloom;

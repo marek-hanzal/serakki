@@ -48,7 +48,7 @@ export const EditProjectInputSchema = z
 				materials: GameConfigSchema.shape.materials
 					.optional()
 					.describe(
-						"Complete Material catalogue replacement. Item compositions select these UIDs; every base, normal, roughness, metallic, specular, emissive and glow map references an Artwork UID. Surface emission, independent Glow and bloom are visual Material properties independent of Item Lighting.",
+						"Complete Material catalogue replacement. Item compositions select these UIDs; every base, normal, roughness, metallic, specular, translucency, thickness, emissive and glow map references an Artwork UID. Surface emission, independent Glow and bloom are visual Material properties independent of Item Lighting.",
 					),
 				start: StartSchema.optional().describe(
 					"Complete replacement of the initial game time, Home Space and list of global Spaces to initialize. Each Space definition supplies its own starting Board contents.",

@@ -241,3 +241,82 @@ it("bakes visible alpha bounds in both axes for placement without runtime scanni
 	expect(image.bytes.every((value, index) => index % 4 !== 2 || value === 0)).toBe(true);
 	expect(image.bytes.every((value, index) => index % 4 !== 3 || value === 255)).toBe(true);
 });
+
+it("bakes diffusion across thin and thick wax without lighting an opaque neighboring material", async () => {
+	const strip = (valueFn: (x: number) => number) =>
+		createTestImage({
+			width: 16,
+			height: 16,
+			pixels: Uint8Array.from(
+				Array.from(
+					{
+						length: 256,
+					},
+					(_, i) => {
+						const value = valueFn(i % 16);
+						return [
+							value,
+							value,
+							value,
+							255,
+						];
+					},
+				).flat(),
+			),
+		});
+	const [base, mask, thickness] = await Promise.all([
+		strip(() => 255),
+		strip((x) => (x < 8 ? 255 : 0)),
+		strip((x) => (x < 4 ? 0 : 255)),
+	]);
+	const sources = new Map([
+		[
+			"base",
+			base,
+		],
+		[
+			"mask",
+			mask,
+		],
+		[
+			"thickness",
+			thickness,
+		],
+	]);
+	const translucency = {
+		artworkUid: "mask",
+		thicknessArtworkUid: "thickness",
+		strength: 1,
+		density: 2,
+		radius: 0.1,
+	};
+	const material = createTestMaterial("wax", "base");
+	const [sharp, soft] = await Promise.all([
+		runBake(
+			{
+				...material,
+				translucency: {
+					...translucency,
+					radius: 0,
+				},
+			},
+			sources,
+		),
+		runBake(
+			{
+				...material,
+				translucency,
+			},
+			sources,
+		),
+	]);
+	const [direct, scattered] = await Promise.all([
+		readTestImage(sharp.textures.transmission!),
+		readTestImage(soft.textures.transmission!),
+	]);
+	const energy = (bytes: Uint8Array, x: number) => bytes[(8 * 16 + x) * 4 + 2]!;
+	expect(energy(direct.bytes, 2)).toBeGreaterThan(245);
+	expect(energy(direct.bytes, 5)).toBeLessThan(40);
+	expect(energy(scattered.bytes, 5)).toBeGreaterThan(energy(direct.bytes, 5));
+	expect(energy(scattered.bytes, 8)).toBe(0);
+});

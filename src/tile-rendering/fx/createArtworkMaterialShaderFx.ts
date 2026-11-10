@@ -16,6 +16,7 @@ import {
 	Fn,
 	materialOpacity,
 	uniform,
+	sampler,
 	uniformTexture,
 	uv,
 	vec2,
@@ -45,6 +46,7 @@ export namespace createArtworkMaterialShaderFx {
 		readonly sourceIndex?: LightSourceIndex;
 		readonly texture: Texture;
 		readonly normal?: Texture;
+		readonly transmission?: Texture;
 		readonly surface?: Texture;
 		readonly lights?: createArtworkLightSourcesFx.Frame;
 		readonly settings?: ArtworkSurfaceLighting;
@@ -85,7 +87,7 @@ const reflectionCode = `fn reflection(n:vec3<f32>,l:vec3<f32>,h:vec3<f32>,f:vec3
   return f*distribution*visibility*nl;
 }
 `;
-const localLightCode = `
+const localLightCodeFn = (transmission: boolean) => `
     let position=textureLoad(uLights,vec2<i32>((index%64)*3+0,index/64),0);let delta=position.xy-point;let distanceSquared=dot(delta,delta);
     if(distanceSquared>=position.z*position.z) { continue; }
     let fraction=distanceSquared/(position.z*position.z);let window=1.0-fraction*fraction;
@@ -95,6 +97,19 @@ const localLightCode = `
     let incidence=select(mix(max(direction.z,0.0),max(dot(normal,direction),0.0),influence),1.0,isEmitter);
     let physical=textureLoad(uLights,vec2<i32>((index%64)*3+1,index/64),0);let weight=dot(physical.rgb,weights)*falloff*incidence;
     energy+=weight;gradedEnergy+=weight*physical.a;
+    ${
+		transmission
+			? `if(transport.a>0.0) {
+      if(!isEmitter) {
+        transmittedLight+=physical.rgb*falloff*transmissionLobe(transport,direction);
+      } else if(uTransmission.w>0.0) {
+        let wick=(uTransmission.yz-materialUv)*vec2<f32>(1.0,-1.0);
+        let wickDirection=normalize(vec3<f32>(wick,-0.11));
+        transmittedLight+=physical.rgb*transmissionLobe(transport,wickDirection)/(1.0+9.0*dot(wick,wick));
+      }
+    }`
+			: ""
+	}
     if(isEmitter) { continue; }
     let halfway=normalize(direction+front);let schlick=pow(1.0-max(halfway.z,0.0),5.0);
     let dielectric=rms.b*(.04+.96*schlick);
@@ -105,10 +120,17 @@ const localLightCode = `
     diffuseLight+=textureLoad(uLights,vec2<i32>((index%64)*3+2,index/64),0).rgb*diffuse*falloff;
     specularLight+=physical.rgb*specular*falloff;
 `;
-const surfaceCode = `fn serakkiSurface(
+// Packed direction/weight come from the Studio diffusion bake. Lighting stays dynamic.
+const transmissionCode = `fn transmissionLobe(transport:vec4<f32>,direction:vec3<f32>)->f32{
+  let facing=dot(transport.xyz,direction);
+  let back=clamp(0.25-facing,0.0,1.0);
+  return transport.a*(0.22*max(facing,0.0)+0.7*back*sqrt(back));
+}`;
+const surfaceCodeFn = (transmission: boolean) => `fn serakkiSurface(
   picture:vec4<f32>, sampleNormal:vec4<f32>, surfaceSample:vec4<f32>, emissionSample:vec4<f32>,
   materialUv:vec2<f32>, uLights:texture_2d<f32>, uAmbient:vec4<f32>, uCelestialLight:vec3<f32>, uEmission:vec4<f32>,
   uMeta:vec4<f32>, uNormalParams:vec4<f32>, uFactors:vec4<f32>, uPoseX:vec4<f32>, uPoseY:vec4<f32>, uFlat:vec4<f32>,uIndex:texture_2d<f32>,uIndexBounds:vec4<f32>,uIndexLayout:vec4<f32>
+  ${transmission ? ",uTransmission:vec4<f32>,uPacked:texture_2d<f32>,uPackedSampler:sampler" : ""}
 )->vec4<f32> {
   let rms=clamp(surfaceSample.rgb*uFactors.rgb,vec3<f32>(0.0),vec3<f32>(1.0));
   if(picture.a<0.00001) { return vec4<f32>(0.0); }
@@ -142,26 +164,43 @@ const surfaceCode = `fn serakkiSurface(
   let tangent=normalize(uPoseX.zw);let bitangent=normalize(uPoseY.xy);
   var diffuseLight=vec3<f32>(0.0);var specularLight=vec3<f32>(0.0);
   var energy=dot(uAmbient.rgb,weights);var gradedEnergy=energy*uMeta.x;
+  ${
+		transmission
+			? `
+  var transport=vec4<f32>(0.0);
+  if(uMeta.y>0.0) {
+    let packed=textureSampleLevel(uPacked,uPackedSampler,vec2<f32>(materialUv.x,1.0-materialUv.y),0.0).rgb;
+    if(packed.b>0.004) {
+      let xy=packed.rg*2.0-1.0;
+      let mean=normalize(vec3<f32>(xy,max(0.0,1.0-abs(xy.x)-abs(xy.y))));
+      transport=vec4<f32>(mean,packed.b*uTransmission.x);
+    }
+  }
+  var transmittedLight=vec3<f32>(0.0);
+  `
+			: ""
+  }
   var cursor=beginLightIndex(point,uIndexBounds,uIndexLayout);
   if(cursor.x<0){
-    for(var index=0;index<i32(uMeta.y);index++){${localLightCode}}
+    for(var index=0;index<i32(uMeta.y);index++){${localLightCodeFn(transmission)}}
   }else{
     for(var candidate=0;candidate<i32(uMeta.y);candidate++){
       let index=nextLightIndex(&cursor,uIndex,candidate,uIndexLayout);if(index<0){break;}
-      ${localLightCode}
+      ${localLightCodeFn(transmission)}
     }
   }
   var saturation=uMeta.x;if(energy>0.0) { saturation=gradedEnergy/energy; }
   var ambient=uAmbient.rgb;let ceiling=uAmbient.a;
   let ambientPeak=max(ambient.r,max(ambient.g,ambient.b));if(ambientPeak>ceiling) { ambient*=ceiling/ambientPeak; }
-  let local=diffuseLight+specularLight;
+  ${transmission ? "let transmitted=transmittedLight*mix(vec3<f32>(.25),albedo,.75);" : ""}
+  let local=diffuseLight+specularLight${transmission ? "+transmitted" : ""};
   let budget=max(0.0,ceiling-max(ambient.r,max(ambient.g,ambient.b)));
   let peak=max(local.r,max(local.g,local.b));let knee=budget*.7;let shoulder=budget-knee;
   var gain=select(0.0,1.0,budget>0.0);if(budget>0.0 && peak>knee) { gain=(knee+shoulder*(peak-knee)/(shoulder+peak-knee))/peak; }
   // The key redistributes the existing Item ambient. Reserve lamp headroom against the
   // same unmodulated ambient so an unlit facet cannot boost a neighboring lamp.
   let ambientResponse=max(1.0-uCelestialLight.z*influence,1.0+dot(normal-front,uCelestialLight)*influence);
-  let lit=albedo*(ambient*ambientResponse+diffuseLight*gain)+specularLight*gain;
+  let lit=albedo*(ambient*ambientResponse+diffuseLight*gain)+specularLight*gain${transmission ? "+transmitted*gain" : ""};
   var graded=max(vec3<f32>(0.0),mix(vec3<f32>(dot(lit,weights)),lit,saturation));
   if(uEmission.a>0.0) {
     let emissionMap=emissionSample;
@@ -180,6 +219,7 @@ interface FaceValues {
 	readonly meta: Vector4;
 	readonly normalParams: Vector4;
 	readonly factors: Vector4;
+	readonly transport: Vector4;
 	readonly poseX: Vector4;
 	readonly poseY: Vector4;
 	readonly flat: Vector4;
@@ -229,6 +269,9 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 		const surface = uniformTexture(white).onObjectUpdate(
 			({ material }) => readValuesFn(material)?.input?.surface ?? white,
 		);
+		const transmissionMap = uniformTexture(white).onObjectUpdate(
+			({ material }) => readValuesFn(material)?.input?.transmission ?? white,
+		);
 		const emissive = uniformTexture(white).onObjectUpdate(
 			({ material }) => readValuesFn(material)?.input?.emissive ?? white,
 		);
@@ -255,46 +298,66 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 		const uCelestialLight = uniform(zeroCelestial).onObjectUpdate(
 			({ material }) => readValuesFn(material)?.celestial ?? zeroCelestial,
 		);
-		const shadeFn = wgslFn(surfaceCode, [
-			wgsl(reflectionCode),
-			wgsl(lightSourceIndexShader),
-		]);
-		const shaded = Fn(() =>
-			vec4()
-				.toVar()
-				.assign(
-					shadeFn({
-						uIndex: indexNode,
-						uIndexBounds: indexBounds,
-						uIndexLayout: indexLayout,
-						picture: albedo,
-						sampleNormal: normal,
-						surfaceSample: surface,
-						emissionSample: emissive,
-						materialUv: vec2(uv().x, uv().y.oneMinus()),
-						uLights: lights,
-						uAmbient,
-						uCelestialLight,
-						uEmission,
-						uMeta,
-						uNormalParams,
-						uFactors,
-						uPoseX,
-						uPoseY,
-						uFlat,
-					}),
-				),
-		)();
-		const colorNode = shaded.rgb;
-		const opacityNode = shaded.a.mul(materialOpacity);
+		const uTransmission = faceVec4Fn("transport");
+		const createShadedFn = (transmission: boolean) => {
+			const shadeFn = wgslFn(surfaceCodeFn(transmission), [
+				wgsl(reflectionCode),
+				...(transmission
+					? [
+							wgsl(transmissionCode),
+						]
+					: []),
+				wgsl(lightSourceIndexShader),
+			]);
+			const shaded = Fn(() =>
+				vec4()
+					.toVar()
+					.assign(
+						shadeFn({
+							...(transmission
+								? {
+										uTransmission,
+										uPacked: transmissionMap,
+										uPackedSampler: sampler(transmissionMap),
+									}
+								: {}),
+							uIndex: indexNode,
+							uIndexBounds: indexBounds,
+							uIndexLayout: indexLayout,
+							picture: albedo,
+							sampleNormal: normal,
+							surfaceSample: surface,
+							emissionSample: emissive,
+							materialUv: vec2(uv().x, uv().y.oneMinus()),
+							uLights: lights,
+							uAmbient,
+							uCelestialLight,
+							uEmission,
+							uMeta,
+							uNormalParams,
+							uFactors,
+							uPoseX,
+							uPoseY,
+							uFlat,
+						}),
+					),
+			)();
+			return {
+				color: shaded.rgb,
+				opacity: shaded.a.mul(materialOpacity),
+			};
+		};
+		const baseline = createShadedFn(false);
+		const transmissive = createShadedFn(true);
 		const createFaceFx = Effect.sync((): createArtworkMaterialShaderFx.Face => {
 			const material = new MeshBasicNodeMaterial({
 				transparent: true,
 				alphaTest: 0.01,
 				toneMapped: false,
 			});
-			material.colorNode = colorNode;
-			material.opacityNode = opacityNode;
+			material.colorNode = baseline.color;
+			material.opacityNode = baseline.opacity;
+			let usesTransmission = false;
 			const values: FaceValues = {
 				input: undefined,
 				ambient: new Vector4(),
@@ -303,9 +366,33 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 				meta: new Vector4(),
 				normalParams: new Vector4(),
 				factors: new Vector4(),
+				transport: new Vector4(),
 				poseX: new Vector4(),
 				poseY: new Vector4(),
 				flat: new Vector4(),
+			};
+			const updateTransmissionFn = (input: createArtworkMaterialShaderFx.Input) => {
+				const transport = input.material?.translucency;
+				const active =
+					transport !== undefined &&
+					transport.strength > 0 &&
+					input.settings?.enabled === true &&
+					input.transmission !== undefined;
+				if (active !== usesTransmission) {
+					usesTransmission = active;
+					const nodes = active ? transmissive : baseline;
+					material.colorNode = nodes.color;
+					material.opacityNode = nodes.opacity;
+					material.needsUpdate = true;
+				}
+				if (active) {
+					values.transport.set(
+						transport.strength,
+						transport.selfLight?.x ?? 0,
+						transport.selfLight?.y ?? 0,
+						transport.selfLight === undefined ? 0 : 1,
+					);
+				}
 			};
 			valuesByMaterial.set(material, values);
 			return {
@@ -366,6 +453,7 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 							definition?.specular?.factor ?? 0,
 							0,
 						);
+						updateTransmissionFn(input);
 						values.poseX.set(...input.origin, ...input.axisX);
 						values.poseY.set(...input.axisY, 0, 0);
 						values.flat.set(
@@ -379,7 +467,12 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 					valuesByMaterial.delete(material);
 					values.input = undefined;
 					// The nodes can still contain the last draw's borrowed resources.
-					albedo.value = normal.value = surface.value = emissive.value = white;
+					albedo.value =
+						normal.value =
+						surface.value =
+						emissive.value =
+						transmissionMap.value =
+							white;
 					lights.value = emptyLights;
 					indexNode.value = emptyIndex;
 				}).pipe(Effect.ensuring(Effect.sync(() => material.dispose()))),

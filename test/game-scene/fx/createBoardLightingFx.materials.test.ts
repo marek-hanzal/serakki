@@ -37,7 +37,7 @@ vi.mock("~/tile-rendering/fx/createAtmosphereBloomFx", () => ({
 		}),
 }));
 
-it("keeps flat Items illuminated beside advanced Items and drops the surface path after Disable", async () => {
+it("keeps flat Items illuminated beside advanced Items and while transmission is unavailable", async () => {
 	const base = createItemFn(1);
 	const advancedMaterial = createTestArtworkMaterial("advanced");
 	const receiverItem = {
@@ -200,7 +200,19 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 
 		const disabled = {
 			...advancedItem,
-			material: advancedMaterial,
+			material: {
+				...advancedMaterial,
+				definition: {
+					...advancedMaterial.definition,
+					translucency: {
+						artworkUid: "translucency",
+						thicknessArtworkUid: "thickness",
+						strength: 1,
+						density: 1,
+						radius: 0,
+					},
+				},
+			},
 		};
 		advanced.updateFn(disabled, 512);
 		await vi.waitFor(() => expect(advanced.actor.currentVisual.item).toBe(disabled));

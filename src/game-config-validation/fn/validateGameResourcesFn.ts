@@ -1,4 +1,4 @@
-import { match, P } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
 import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
@@ -103,7 +103,17 @@ export const validateGameResourcesFn = ({
 			.exhaustive();
 	const referenced = new Set(usages.map(({ resourceUid }) => resourceUid));
 	for (const usage of usages) {
-		if (usage.optional === true) continue;
+		// Markdown decorations can fall back on a wrong type. Material bakes can only be absent.
+		if (
+			isMatching(
+				{
+					optional: true,
+					resourceType: P.not("material"),
+				},
+				usage,
+			)
+		)
+			continue;
 		const resource = firstByUid.get(usage.resourceUid);
 		if (resource !== undefined) {
 			if (resource.type !== usage.resourceType)
@@ -119,6 +129,7 @@ export const validateGameResourcesFn = ({
 				});
 			continue;
 		}
+		if (usage.optional === true) continue;
 		diagnostics.push({
 			code: DiagnosticCodeEnumSchema.enum.ResourceMissing,
 			severity: DiagnosticSeverityEnumSchema.enum.Error,

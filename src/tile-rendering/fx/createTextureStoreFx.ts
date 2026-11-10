@@ -276,6 +276,10 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 					const albedo = acquireFn(material.albedo);
 					leases.push(albedo);
 					const normalTextureFx = takeFn(material.normal, true)?.textureFx;
+					const transmission = takeFn(
+						definition.translucency?.strength === 0 ? undefined : material.transmission,
+						true,
+					)?.textureFx;
 					const surface = takeFn(material.surface, true)?.textureFx;
 					const emission = definition.emissive;
 					const glow = definition.glow;
@@ -322,6 +326,8 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 							definition.baked === undefined
 								? undefined
 								: Effect.succeed(definition.baked.alphaBounds),
+						transmissionTextureFx:
+							transmission === undefined ? undefined : optionalFx(transmission),
 						surfaceTextureFx: surface === undefined ? undefined : optionalFx(surface),
 						bloomTextureFx: bloom === undefined ? undefined : optionalFx(bloom),
 						glowBloomTextureFx:

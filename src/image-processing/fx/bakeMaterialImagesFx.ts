@@ -32,6 +32,7 @@ export const bakeMaterialImagesFx = Effect.fn("bakeMaterialImagesFx")(function* 
 	const baked = bakeMaterialPixelsFn({
 		...decoded,
 		albedo: decoded.albedo,
+		transmission: request.transmission,
 		emissiveRadius: request.emissiveRadius,
 		glowRadius: request.glowRadius,
 	});
@@ -44,6 +45,10 @@ export const bakeMaterialImagesFx = Effect.fn("bakeMaterialImagesFx")(function* 
 		[
 			"surface",
 			baked.surface,
+		],
+		[
+			"transmission",
+			baked.transmission,
 		],
 	] as const) {
 		if (image === undefined) continue;

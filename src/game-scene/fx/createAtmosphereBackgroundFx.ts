@@ -139,6 +139,7 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 		{
 			albedo: lease.textureFx,
 			normal: lease.normalTextureFx ?? Effect.succeed(undefined),
+			transmission: lease.transmissionTextureFx ?? Effect.succeed(undefined),
 			surface: lease.surfaceTextureFx ?? Effect.succeed(undefined),
 			emissive: lease.emissiveTextureFx ?? Effect.succeed(undefined),
 			bloom: lease.bloomTextureFx ?? Effect.succeed(undefined),
@@ -212,6 +213,7 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 		bloom: loaded.bloom,
 		surface: {
 			normal: loaded.normal,
+			transmission: loaded.transmission,
 			surface: loaded.surface,
 			lights,
 			settings: {

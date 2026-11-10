@@ -20,6 +20,9 @@ export const bakeArtworkMaterialFx = Effect.fn("bakeArtworkMaterialFx")(function
 			"roughness",
 			"metallic",
 			"specular",
+			"transmissionNormal",
+			"translucency",
+			"thickness",
 			"emissive",
 			"glow",
 		] as const,
@@ -37,6 +40,11 @@ export const bakeArtworkMaterialFx = Effect.fn("bakeArtworkMaterialFx")(function
 	const processing = yield* ImageProcessing;
 	const result = yield* processing.bakeMaterialFx({
 		inputs: inputs.filter((input) => input !== undefined),
+		...(recipe.transmission === undefined
+			? {}
+			: {
+					transmission: recipe.transmission,
+				}),
 		...(recipe.emissiveRadius === undefined
 			? {}
 			: {

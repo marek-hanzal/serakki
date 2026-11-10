@@ -4,6 +4,7 @@ import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGa
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGameResourcesFn";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 const config = prepareGameConfigFn({
 	...studioTestConfig,
@@ -87,6 +88,71 @@ describe("resource reference admission", () => {
 			],
 		});
 		expect(diagnostics).toEqual(base);
+	});
+
+	it("allows an absent baked mask but rejects Artwork at the Material mask UID", () => {
+		const config = prepareGameConfigFn({
+			...studioTestConfig,
+			materials: [
+				{
+					...createTestMaterial("item-water", "item-water"),
+					baked: {
+						alphaBounds: {
+							left: 0,
+							top: 0,
+							right: 1,
+							bottom: 1,
+						},
+						mask: {
+							width: 1,
+							height: 1,
+							padding: 0,
+						},
+					},
+				},
+			],
+		});
+		const resources = [
+			{
+				uid: "hero",
+				type: "image",
+				path: "image/hero.avif",
+			},
+			{
+				uid: "item-water",
+				type: "artwork",
+				path: "artwork/item-water.avif",
+			},
+		] as const;
+		expect(
+			validateGameResourcesFn({
+				config,
+				provenance,
+				resources,
+			}),
+		).toEqual([]);
+		expect(
+			validateGameResourcesFn({
+				config,
+				provenance,
+				resources: [
+					...resources,
+					{
+						uid: "item-water.material.mask",
+						type: "artwork",
+						path: "artwork/item-water.material.mask.avif",
+					},
+				],
+			}),
+		).toEqual([
+			expect.objectContaining({
+				code: "resource:type-mismatch",
+				resourceUid: "item-water.material.mask",
+				expectedType: "material",
+				actualType: "artwork",
+				source: "materials.json",
+			}),
+		]);
 	});
 
 	it("rejects missing and wrong semantic types with the exact source for every provenance owner", () => {

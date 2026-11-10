@@ -49,6 +49,31 @@ export const MaterialSchema = z
 			.describe(
 				"Dielectric reflection weight: 0 off, 1 standard. Omission disables dielectric reflection. Metals use base color.",
 			),
+		translucency: z
+			.strictObject({
+				artworkUid: IdSchema.describe("Grayscale transmission mask. White passes light."),
+				thicknessArtworkUid: IdSchema.describe("Grayscale thickness. White is thickest."),
+				strength: z.number().min(0).max(4),
+				density: z.number().min(0).max(12),
+				radius: z
+					.number()
+					.min(0)
+					.max(0.1)
+					.describe("Scatter radius as a fraction of the original Artwork width."),
+				selfLight: z
+					.strictObject({
+						x: z.number().min(0).max(1),
+						y: z.number().min(0).max(1),
+					})
+					.optional()
+					.describe(
+						"Optional source location on the Artwork, measured from top left. Uses the Item's own existing light.",
+					),
+			})
+			.optional()
+			.describe(
+				"Incident light transmitted and scattered by thin regions. Does not emit light.",
+			),
 		emissive: z
 			.object({
 				artworkUid: IdSchema.optional().describe(

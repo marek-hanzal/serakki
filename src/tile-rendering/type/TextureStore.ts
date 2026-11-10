@@ -9,6 +9,7 @@ export namespace TextureStore {
 		readonly textureFx: Effect.Effect<Texture, unknown, never>;
 		readonly alphaBoundsFx?: Effect.Effect<ArtworkBounds, unknown, never>;
 		readonly normalTextureFx?: Effect.Effect<Texture, unknown, never>;
+		readonly transmissionTextureFx?: Effect.Effect<Texture | undefined, unknown, never>;
 		readonly surfaceTextureFx?: Effect.Effect<Texture | undefined, unknown, never>;
 		readonly emissiveTextureFx?: Effect.Effect<Texture, unknown, never>;
 		readonly bloomTextureFx?: Effect.Effect<Texture | undefined, unknown, never>;

@@ -34,11 +34,27 @@ import type { AtmosphereBackgroundSample } from "~/atmosphere/type/AtmosphereBac
 const usesMaterialSurfaceFn = (
 	material: MaterialSchema.Type | undefined,
 	settings: ArtworkSurfaceLighting | undefined,
+	transmission: ActorVisual["primaryTransmission"],
 ) =>
 	match({
 		material,
 		settings,
+		transmission,
 	})
+		.with(
+			{
+				material: {
+					translucency: {
+						strength: P.when((strength) => strength > 0),
+					},
+				},
+				settings: {
+					enabled: true,
+				},
+				transmission: P.not(undefined),
+			},
+			() => true,
+		)
 		.with(
 			{
 				material: P.not(undefined),
@@ -592,7 +608,11 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			const artworkSources =
 				surfaceLighting !== undefined &&
 				faces.some(({ visual }) =>
-					usesMaterialSurfaceFn(visual.item.material.definition, surfaceSettings),
+					usesMaterialSurfaceFn(
+						visual.item.material.definition,
+						surfaceSettings,
+						visual.primaryTransmission,
+					),
 				)
 					? runSyncFn(surfaceLighting.sources.updateFx(sources))
 					: undefined;
@@ -623,7 +643,11 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				const definition = visual.item.material.definition;
 				const useArtworkSurface =
 					artworkSurface !== undefined &&
-					usesMaterialSurfaceFn(definition, artworkSurface.settings);
+					usesMaterialSurfaceFn(
+						definition,
+						artworkSurface.settings,
+						visual.primaryTransmission,
+					);
 				if (!useArtworkSurface) {
 					const lighting = readPointLightingFn({
 						x,
@@ -707,6 +731,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						surface: {
 							sourceIndex: sourceIndex?.frame,
 							normal,
+							transmission: visual.primaryTransmission,
 							surface: packed,
 							lights: artworkSurface.sources,
 							settings: artworkSurface.settings,

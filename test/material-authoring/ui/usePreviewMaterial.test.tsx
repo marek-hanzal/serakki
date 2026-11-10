@@ -152,6 +152,18 @@ it("reuses accepted textures through uniform edits and adopts Save after a pixel
 		await settleFn();
 		expect(bakes).toHaveLength(1);
 		expect(result?.definition.artworkUid).toBe("another-tree");
+		draft = {
+			...draft,
+			normal: {
+				artworkUid: "tree-normal",
+				strength: 1,
+				influence: 1,
+			},
+		};
+		await renderFn();
+		expect(result?.normal).toBe(urls.get("1:tree-normal:pack"));
+		await settleFn();
+		expect(bakes).toHaveLength(1);
 		canonical = {
 			...draft,
 			baked: {

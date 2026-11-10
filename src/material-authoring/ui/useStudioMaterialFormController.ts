@@ -43,6 +43,11 @@ const normalizeMaterialDraftFn = (material: MaterialSchema.Type): MaterialSchema
 		...material,
 	};
 	if (draft.normal === undefined) delete draft.normal;
+	if (draft.translucency === undefined) delete draft.translucency;
+	else if (draft.translucency.selfLight === undefined) {
+		const { selfLight: _selfLight, ...translucency } = draft.translucency;
+		draft.translucency = translucency;
+	}
 	if (draft.glow === undefined) delete draft.glow;
 	for (const key of [
 		"roughness",

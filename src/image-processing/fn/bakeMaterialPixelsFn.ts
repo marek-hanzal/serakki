@@ -4,6 +4,14 @@ export namespace bakeMaterialPixelsFn {
 		readonly roughness?: ImageData;
 		readonly metallic?: ImageData;
 		readonly specular?: ImageData;
+		readonly transmission?: {
+			readonly density: number;
+			readonly radius: number;
+			readonly normalStrength: number;
+		};
+		readonly transmissionNormal?: ImageData;
+		readonly translucency?: ImageData;
+		readonly thickness?: ImageData;
 		readonly emissive?: ImageData;
 		readonly glow?: ImageData;
 		readonly emissiveRadius?: number;
@@ -284,6 +292,117 @@ const bloomFn = (
 };
 
 /** The shared CPU pixel recipe. Game consumes its bytes; it never performs this calculation. */
+const seedTransmissionFn = (
+	alphaSource: Uint8ClampedArray,
+	mask: Uint8ClampedArray,
+	depths: Uint8ClampedArray,
+	normals: Uint8ClampedArray | undefined,
+	density: number,
+	normalStrength: number,
+) => {
+	const transport = new Float32Array(mask.length);
+	for (let i = 0; i < mask.length; i += 4) {
+		const coverage = (mask[i]! * mask[i + 3]!) / 65025;
+		if (coverage === 0 || alphaSource[i + 3]! < 3) continue;
+		const depth = 1 - ((255 - depths[i]!) * depths[i + 3]!) / 65025;
+		const energy = coverage * Math.exp(-density * depth);
+		const hasNormal = normals !== undefined && normals[i + 3]! >= 3;
+		const x = hasNormal ? (normals[i]! / 127.5 - 1) * normalStrength : 0;
+		const y = hasNormal ? (normals[i + 1]! / 127.5 - 1) * normalStrength : 0;
+		const z = hasNormal ? Math.max(0, 1 + (normals[i + 2]! / 127.5 - 2) * normalStrength) : 1;
+		const length = Math.hypot(x, y, z);
+		transport[i] = length > 0.001 ? (x / length) * energy : 0;
+		transport[i + 1] = length > 0.001 ? (y / length) * energy : 0;
+		transport[i + 2] = length > 0.001 ? (z / length) * energy : energy;
+		transport[i + 3] = energy;
+	}
+	return transport;
+};
+
+/** Bake material-space scattering, independent of the light pose and scene. */
+const bakeTransmissionFn = ({
+	albedo,
+	translucency,
+	thickness,
+	transmission,
+	transmissionNormal,
+}: bakeMaterialPixelsFn.Input) => {
+	if (translucency === undefined || thickness === undefined || transmission === undefined)
+		return undefined;
+	const { width, height } = albedo;
+	const { density, radius, normalStrength } = transmission;
+	const mask = resizeFn(translucency, width, height).data;
+	const depths = resizeFn(thickness, width, height).data;
+	const normals =
+		transmissionNormal === undefined
+			? undefined
+			: resizeFn(transmissionNormal, width, height).data;
+	const transport = seedTransmissionFn(
+		albedo.data,
+		mask,
+		depths,
+		normals,
+		density,
+		normalStrength,
+	);
+	const data = new Uint8ClampedArray(mask.length);
+	const step = Math.round(radius * width);
+	for (let y = 0; y < height; y++) {
+		for (let x = 0; x < width; x++) {
+			const i = (y * width + x) * 4;
+			data[i] = data[i + 1] = 128;
+			data[i + 3] = 255;
+			if (transport[i + 3] === 0) continue;
+			let normalX = 2 * transport[i]!;
+			let normalY = 2 * transport[i + 1]!;
+			let normalZ = 2 * transport[i + 2]!;
+			let energy = 2 * transport[i + 3]!;
+			let coverage = (2 * mask[i]! * mask[i + 3]!) / 65025;
+			if (step > 0)
+				for (const [dx, dy] of transmissionOffsets) {
+					const nx = x + dx * step;
+					const ny = y + dy * step;
+					if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+					const n = (ny * width + nx) * 4;
+					if (transport[n + 3] === 0) continue;
+					normalX += transport[n]!;
+					normalY += transport[n + 1]!;
+					normalZ += transport[n + 2]!;
+					energy += transport[n + 3]!;
+					coverage += (mask[n]! * mask[n + 3]!) / 65025;
+				}
+			// Upper-hemisphere octahedral encoding. Keep the final mask at the
+			// receiver so filtering cannot spread into the brass or glazed ceramic.
+			const l1 = Math.abs(normalX) + Math.abs(normalY) + normalZ;
+			if (l1 > 0) {
+				data[i] = 127.5 * (1 + normalX / l1);
+				data[i + 1] = 127.5 * (1 + normalY / l1);
+			}
+			data[i + 2] = ((energy / coverage) * (mask[i]! * mask[i + 3]!)) / 255;
+		}
+	}
+	return imageFn(width, height, data);
+};
+
+const transmissionOffsets = [
+	[
+		-1,
+		0,
+	],
+	[
+		1,
+		0,
+	],
+	[
+		0,
+		-1,
+	],
+	[
+		0,
+		1,
+	],
+] as const;
+
 export const bakeMaterialPixelsFn = (input: bakeMaterialPixelsFn.Input) => {
 	const albedo = input.albedo;
 	let left = albedo.width,
@@ -340,6 +459,7 @@ export const bakeMaterialPixelsFn = (input: bakeMaterialPixelsFn.Input) => {
 						right: right / albedo.width,
 						bottom: bottom / albedo.height,
 					},
+		transmission: bakeTransmissionFn(input),
 		surface,
 		masks: masksFn(albedo),
 		bloom: bloomFn(albedo, input.emissive, input.emissiveRadius),

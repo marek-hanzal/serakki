@@ -86,6 +86,7 @@ export const createItemDetailArtworkFx = Effect.fn("createItemDetailArtworkFx")(
 					definition.roughness,
 					definition.metallic,
 					definition.specular,
+					definition.translucency,
 					definition.emissive,
 					definition.glow,
 				].every((channel) => channel === undefined)

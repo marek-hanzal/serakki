@@ -173,7 +173,7 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 						"materials",
 						index,
 					],
-					optional: true,
+					optional: channel === "transmission" ? undefined : true,
 				});
 		usages.push({
 			resourceUid: material.artworkUid,
@@ -192,6 +192,7 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 			"roughness",
 			"metallic",
 			"specular",
+			"translucency",
 			"emissive",
 			"glow",
 		] as const) {
@@ -211,6 +212,20 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 				],
 			});
 		}
+		if (material.translucency !== undefined)
+			usages.push({
+				resourceUid: material.translucency.thicknessArtworkUid,
+				resourceType: "artwork",
+				owner: "project",
+				ownerLabel: "Project",
+				roleLabel: `Material ${material.title}: thickness`,
+				path: [
+					"materials",
+					index,
+					"translucency",
+					"thicknessArtworkUid",
+				],
+			});
 	});
 	for (const [itemUid, item] of Array.from(config.itemById.entries()).sort(([left], [right]) =>
 		Order.String(left, right),
