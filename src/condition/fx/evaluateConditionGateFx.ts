@@ -21,10 +21,6 @@ export namespace evaluateConditionGateFx {
 		| evaluateConditionFx.Result
 		| {
 				readonly active: true;
-				readonly conditionUid?: never;
-				readonly ruleSetUid?: never;
-				readonly ruleIndex?: never;
-				readonly hint?: never;
 		  };
 }
 
