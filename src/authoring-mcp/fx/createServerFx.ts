@@ -9,6 +9,7 @@ import { isMatching, match, P } from "ts-pattern";
 import { schemaDetailResolveDepthLimit } from "~/authoring-mcp/constant/schemaDetailResolveDepthLimit";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { StudioMcpProjectExecution } from "~/authoring-mcp/type/StudioMcpProjectExecution";
+import type { StudioMcpRunPromiseFn } from "~/authoring-mcp/type/StudioMcpRunPromiseFn";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { BoardCommandRequestFailureSchema } from "~/studio-board/schema/BoardCommandRequestFailureSchema";
 import { BoardCommandStepSchema } from "~/studio-board/schema/BoardCommandStepSchema";
@@ -579,12 +580,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 		readonly repository: OwnedStudioProjectRepository;
 		readonly writeDownloadDiagnosticFx?: (body: string) => Effect.Effect<void, unknown, never>;
 
-		readonly runPromiseFn: <Value, Error>(
-			effect: Effect.Effect<Value, Error, never>,
-			options?: {
-				readonly signal: AbortSignal;
-			},
-		) => Promise<Value>;
+		readonly runPromiseFn: StudioMcpRunPromiseFn;
 	}) =>
 		Effect.gen(function* () {
 			// SDK callbacks retain this listener's canonical repository and construction host;

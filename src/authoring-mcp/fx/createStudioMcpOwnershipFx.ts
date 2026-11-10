@@ -2,6 +2,7 @@ import type { ProjectRepositoryError } from "~/project-authoring/error/ProjectRe
 import type { StudioProjectBuildSchema } from "~/studio-build/schema/StudioProjectBuildSchema";
 import { createMcpEvidenceFx } from "~/authoring-mcp/fx/createMcpEvidenceFx";
 import type { StudioMcpProjectExecution } from "~/authoring-mcp/type/StudioMcpProjectExecution";
+import type { StudioMcpRunPromiseFn } from "~/authoring-mcp/type/StudioMcpRunPromiseFn";
 import type { createMcpDiagnosticHandlerFx } from "~/authoring-mcp/fx/createMcpDiagnosticHandlerFx";
 import { Effect, Exit, Semaphore } from "effect";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -40,12 +41,7 @@ export namespace createStudioMcpOwnershipFx {
 		readonly studio: StudioProjectServiceOwnership;
 		readonly notifyOverviewChangedFn: (overview: StudioMcpOverviewSchema.Type) => void;
 		readonly notifyProjectChangedFn: (projectId: string) => void;
-		readonly runPromiseFn: <Value, Error>(
-			effect: Effect.Effect<Value, Error, never>,
-			options?: {
-				readonly signal: AbortSignal;
-			},
-		) => Promise<Value>;
+		readonly runPromiseFn: StudioMcpRunPromiseFn;
 	}
 }
 

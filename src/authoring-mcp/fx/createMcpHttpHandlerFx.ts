@@ -1,5 +1,6 @@
 import { readArtworkDownloadPinFn } from "~/authoring-mcp/fn/readArtworkDownloadPinFn";
 import type { StudioMcpProjectExecution } from "~/authoring-mcp/type/StudioMcpProjectExecution";
+import type { StudioMcpRunPromiseFn } from "~/authoring-mcp/type/StudioMcpRunPromiseFn";
 import { createMcpDiagnosticHandlerFx } from "~/authoring-mcp/fx/createMcpDiagnosticHandlerFx";
 import { readArtworkPreviewFx } from "~/authoring-mcp/fx/readArtworkPreviewFx";
 import { readArtworkAtlasFx } from "~/authoring-mcp/fx/readArtworkAtlasFx";
@@ -40,12 +41,7 @@ export namespace createMcpHttpHandlerFx {
 		readonly registerBuildEvidenceFx: createMcpEvidenceFx.Output["registerFx"];
 		readonly readLocalStatusFn: () => StudioMcpStatusSchema.Type;
 
-		readonly runPromiseFn: <Value, Error>(
-			effect: Effect.Effect<Value, Error, never>,
-			options?: {
-				readonly signal: AbortSignal;
-			},
-		) => Promise<Value>;
+		readonly runPromiseFn: StudioMcpRunPromiseFn;
 	}
 }
 
