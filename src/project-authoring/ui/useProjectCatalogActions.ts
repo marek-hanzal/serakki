@@ -57,13 +57,7 @@ export const useProjectCatalogActions = () => {
 		registry,
 	]);
 	const requestFn = useCallback(
-		(
-			command:
-				| ProjectCatalogCommandAtom.Command
-				| {
-						readonly action: "refresh";
-				  },
-		) => {
+		(command: ProjectCatalogCommandAtom.Input) => {
 			if (!readBlockedFn()) runCommandFn(command);
 		},
 		[

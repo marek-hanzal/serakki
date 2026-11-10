@@ -30,6 +30,12 @@ export namespace ProjectCatalogCommandAtom {
 		readonly identity?: object;
 	};
 
+	export type Input =
+		| Command
+		| {
+				readonly action: "refresh";
+		  };
+
 	export interface Request {
 		readonly command: Command;
 		readonly identity: object;
@@ -166,14 +172,7 @@ export const ProjectCatalogCommandAtom = Atom.writable(
 		request: get(RequestAtom),
 		result: get(RunnerAtom),
 	}),
-	(
-		context,
-		command:
-			| ProjectCatalogCommandAtom.Command
-			| {
-					readonly action: "refresh";
-			  },
-	) => {
+	(context, command: ProjectCatalogCommandAtom.Input) => {
 		const result = context.get(RunnerAtom);
 		if (result.waiting) return;
 		if (AsyncResult.isFailure(result) && Option.isNone(readExactCauseFailureFn(result.cause)))

@@ -1,6 +1,7 @@
 import { useAtom } from "@effect/atom-react";
 import { useEffect } from "react";
 import { Effect, Option } from "effect";
+import { match, P } from "ts-pattern";
 import { StudioMcp } from "~/authoring-mcp/service/StudioMcp";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { StudioMcpOverviewSchema } from "~/authoring-mcp/schema/StudioMcpOverviewSchema";
@@ -21,7 +22,14 @@ export namespace useStudioMcpOverviewController {
 /** Owns the single renderer subscription and command admission for the MCP overview. */
 export const useStudioMcpOverviewController = (): useStudioMcpOverviewController.Output => {
 	const [state, dispatchFn] = useAtom(StudioMcpCommandAtom);
-	const overview = "overview" in state ? state.overview : undefined;
+	const overview = match(state)
+		.with(
+			{
+				overview: P.select(),
+			},
+			(overview) => overview,
+		)
+		.otherwise(() => undefined);
 
 	useEffect(() => {
 		const mcp = Option.getOrUndefined(RendererRuntime.runSync(Effect.serviceOption(StudioMcp)));
@@ -64,26 +72,18 @@ export const useStudioMcpOverviewController = (): useStudioMcpOverviewController
 		dispatchFn,
 	]);
 
-	const executeFn = (
-		command: StudioMcpCommandAtom.Command & {
-			readonly type: "execute";
-		},
-	) => {
-		dispatchFn(command);
-	};
-
 	return {
 		commandError: state.kind === "error" ? state.message : undefined,
 		overview,
 		startingLocal: state.kind === "pending" && state.action === "start-local",
 		pending: state.kind === "loading" || state.kind === "pending",
 		startLocalFn: () =>
-			executeFn({
+			dispatchFn({
 				type: "execute",
 				command: "start-local",
 			}),
 		stopLocalFn: () =>
-			executeFn({
+			dispatchFn({
 				type: "execute",
 				command: "stop-local",
 			}),
