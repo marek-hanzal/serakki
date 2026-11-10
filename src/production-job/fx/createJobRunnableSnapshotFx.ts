@@ -12,12 +12,16 @@ import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemInd
 import { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
+interface ResolveRunnableProps {
+	readonly job: JobSchema.Type;
+	readonly runtime: RuntimeSchema.Type;
+}
+
 export namespace createJobRunnableSnapshotFx {
 	export interface Result {
-		readonly resolveRunnableFx: (props: {
-			readonly job: JobSchema.Type;
-			readonly runtime: RuntimeSchema.Type;
-		}) => Effect.Effect<
+		readonly resolveRunnableFx: (
+			props: ResolveRunnableProps,
+		) => Effect.Effect<
 			boolean,
 			| ConditionEvaluationError
 			| ItemNotFoundError
@@ -39,10 +43,7 @@ export const createJobRunnableSnapshotFx = Effect.fnUntraced(function* (
 		resolveRunnableFx: Effect.fnUntraced(function* ({
 			job,
 			runtime: candidate,
-		}: {
-			readonly job: JobSchema.Type;
-			readonly runtime: RuntimeSchema.Type;
-		}) {
+		}: ResolveRunnableProps) {
 			if (candidate !== runtime)
 				return yield* Effect.die(
 					new Error("Job runnable snapshot does not match Runtime."),

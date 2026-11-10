@@ -8,12 +8,15 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { resolveBoardItemLineFx } from "~/production-job/fx/resolveBoardItemLineFx";
 import type { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineFx";
+
+interface ReadJobsProps {
+	readonly ownerItemId: IdSchema.Type;
+	readonly runtime: RuntimeSchema.Type;
+}
+
 export namespace createLineAdmissionSnapshotFx {
 	export interface Result {
-		readonly readJobsFx: (props: {
-			readonly ownerItemId: IdSchema.Type;
-			readonly runtime: RuntimeSchema.Type;
-		}) => Effect.Effect<readonly JobSchema.Type[]>;
+		readonly readJobsFx: (props: ReadJobsProps) => Effect.Effect<readonly JobSchema.Type[]>;
 		readonly readLineFx: (
 			props: readBoardItemLineFx.Props,
 		) => Effect.Effect<
@@ -71,10 +74,7 @@ export const createLineAdmissionSnapshotFx = Effect.fnUntraced(function* (
 		readJobsFx: Effect.fnUntraced(function* ({
 			ownerItemId,
 			runtime: candidate,
-		}: {
-			readonly ownerItemId: IdSchema.Type;
-			readonly runtime: RuntimeSchema.Type;
-		}) {
+		}: ReadJobsProps) {
 			yield* assertRuntimeFx(candidate);
 			if (jobsByOwner === undefined) {
 				const index = new Map<IdSchema.Type, JobSchema.Type[]>();
