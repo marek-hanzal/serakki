@@ -16,9 +16,3 @@ export const GameProjectManifestSchema = z
 		description:
 			"Writer provenance and revision fields; persisted snapshots use ProjectSchema.",
 	});
-
-export type GameProjectManifestSchema = typeof GameProjectManifestSchema;
-
-export namespace GameProjectManifestSchema {
-	export type Type = z.infer<GameProjectManifestSchema>;
-}

@@ -15,7 +15,3 @@ export const PackTranslationPatchSchema = PackTranslationExchangeSchema.extend({
 	description:
 		"One batch of 1–20 nonblank translations. Only supplied slots are replaced; omitted translations and other languages are preserved.",
 });
-export type PackTranslationPatchSchema = typeof PackTranslationPatchSchema;
-export namespace PackTranslationPatchSchema {
-	export type Type = z.infer<PackTranslationPatchSchema>;
-}
