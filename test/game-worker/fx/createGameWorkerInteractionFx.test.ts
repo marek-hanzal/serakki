@@ -63,9 +63,12 @@ const fixtureFn = async (source = createJobTestConfig()) => {
 		Effect.runPromise(
 			interaction.startFx(
 				{
-					...sourceFn(),
-					itemUid,
 					interactionId,
+					origin: { kind: "tool" },
+					source: {
+						...sourceFn(),
+						itemUid,
+					},
 				},
 				() => true,
 			),
@@ -337,9 +340,12 @@ describe("Worker item interaction ownership", () => {
 					fixture.interaction.startFx(
 						{
 							interactionId: 2,
-							itemId: target.id,
-							itemUid: target.item.uid,
-							location: target.location,
+							origin: { kind: "tool" },
+							source: {
+								itemId: target.id,
+								itemUid: target.item.uid,
+								location: target.location,
+							},
 						},
 						() => true,
 					),

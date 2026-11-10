@@ -76,6 +76,13 @@ const targetSchema = z
 			.nullable(),
 	})
 	.strict();
+const interactionStartSchema = z
+	.object({
+		interactionId: counterSchema,
+		origin: originSchema,
+		source: boardItemSchema,
+	})
+	.strict();
 const interactionExecutionSchema = z.discriminatedUnion("kind", [
 	z
 		.object({
@@ -453,13 +460,7 @@ const operationSchema = z.discriminatedUnion("op", [
 	z
 		.object({
 			op: z.literal("interaction.start"),
-			payload: z
-				.object({
-					interactionId: counterSchema,
-					origin: originSchema,
-					source: boardItemSchema,
-				})
-				.strict(),
+			payload: interactionStartSchema,
 		})
 		.strict(),
 	z
@@ -1106,6 +1107,7 @@ export namespace GameWorkerProtocolSchema {
 	export type Origin = z.infer<typeof originSchema>;
 	export type InteractionDestination = z.infer<typeof targetSchema>;
 	export type BoardItem = z.infer<typeof boardItemSchema>;
+	export type InteractionStart = z.infer<typeof interactionStartSchema>;
 	export type InteractionTarget = z.infer<typeof interactionTargetSchema>;
 	export type InteractionExecution = z.infer<typeof interactionExecutionSchema>;
 	export type Frame = z.infer<typeof frameSchema>;

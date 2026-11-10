@@ -23,12 +23,14 @@ export namespace createGameWorkerClientFx {
 	}
 }
 
+interface PendingReply {
+	result: GameWorkerProtocolSchema.Result;
+	sequence: number;
+}
+
 interface PendingRequest {
 	readonly op: GameWorkerProtocolSchema.Operation["op"];
-	readonly resolveFn: (reply: {
-		result: GameWorkerProtocolSchema.Result;
-		sequence: number;
-	}) => void;
+	readonly resolveFn: (reply: PendingReply) => void;
 	readonly rejectFn: (error: GameWorkerErrorSchema.Type) => void;
 	readonly detachFn: () => void;
 }
@@ -259,10 +261,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	const rawRequestFn = (
 		operation: GameWorkerProtocolSchema.Operation,
 		signal?: AbortSignal,
-	): Promise<{
-		result: GameWorkerProtocolSchema.Result;
-		sequence: number;
-	}> => {
+	): Promise<PendingReply> => {
 		if (!active || disposed)
 			return Promise.reject({
 				code: "outcome-unknown",

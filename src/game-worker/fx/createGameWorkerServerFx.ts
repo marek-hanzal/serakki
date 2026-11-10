@@ -961,13 +961,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 									accepted:
 										interaction === null
 											? false
-											: yield* interaction.startFx(
-													{
-														...payload.source,
-														interactionId: payload.interactionId,
-													},
-													protectFn,
-												),
+											: yield* interaction.startFx(payload, protectFn),
 								},
 							};
 						}),

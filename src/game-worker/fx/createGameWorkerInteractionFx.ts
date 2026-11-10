@@ -51,9 +51,7 @@ export namespace createGameWorkerInteractionFx {
 
 	export interface Output extends ViewReader {
 		readonly startFx: (
-			payload: GameWorkerProtocolSchema.BoardItem & {
-				readonly interactionId: number;
-			},
+			payload: Readonly<GameWorkerProtocolSchema.InteractionStart>,
 			onCommitFn: () => boolean,
 		) => Effect.Effect<boolean, unknown>;
 		readonly cancelFx: (interactionId: number) => Effect.Effect<void>;
@@ -153,22 +151,20 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 		dirtyFn();
 	};
 	const startFx = (
-		payload: GameWorkerProtocolSchema.BoardItem & {
-			interactionId: number;
-		},
+		{ interactionId, source }: Readonly<GameWorkerProtocolSchema.InteractionStart>,
 		onCommitFn: () => boolean,
 	) =>
 		Effect.uninterruptibleMask((restoreFx) =>
 			Effect.gen(function* () {
-				if (payload.interactionId <= retiredThrough) return false;
+				if (interactionId <= retiredThrough) return false;
 				if (interaction !== null)
 					return yield* Effect.fail({
 						code: "interaction-busy",
 						message: "Another interaction owns the Item.",
 					} satisfies GameWorkerErrorSchema.Type);
 				const value: Interaction = {
-					id: payload.interactionId,
-					source: payload,
+					id: interactionId,
+					source,
 					hold: null,
 					target: null,
 					targetRevision: 0,
@@ -176,9 +172,9 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 				};
 				interaction = value;
 				const reference = {
-					itemId: payload.itemId,
-					itemUid: payload.itemUid,
-					location: payload.location,
+					itemId: source.itemId,
+					itemUid: source.itemUid,
+					location: source.location,
 				};
 				const hold = yield* restoreFx(
 					session.runFx(
