@@ -20,9 +20,3 @@ export const DiagnosticRecordEntityEnumSchema = z
 		id: "DiagnosticRecordEntityEnumSchema",
 		description: "The canonical record domain referenced by one completed-game diagnostic.",
 	});
-
-export type DiagnosticRecordEntityEnumSchema = typeof DiagnosticRecordEntityEnumSchema;
-
-export namespace DiagnosticRecordEntityEnumSchema {
-	export type Type = z.infer<DiagnosticRecordEntityEnumSchema>;
-}

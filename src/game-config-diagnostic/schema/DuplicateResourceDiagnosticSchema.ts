@@ -25,8 +25,3 @@ export const DuplicateResourceDiagnosticSchema = z
 	.meta({
 		id: "DuplicateResourceDiagnosticSchema",
 	});
-
-export type DuplicateResourceDiagnosticSchema = typeof DuplicateResourceDiagnosticSchema;
-export namespace DuplicateResourceDiagnosticSchema {
-	export type Type = z.infer<DuplicateResourceDiagnosticSchema>;
-}

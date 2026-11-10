@@ -21,9 +21,3 @@ export const ConfigSchemaDiagnosticSchema = z
 		id: "ConfigSchemaDiagnosticSchema",
 		description: "The supplied game config violates the completed config schema.",
 	});
-
-export type ConfigSchemaDiagnosticSchema = typeof ConfigSchemaDiagnosticSchema;
-
-export namespace ConfigSchemaDiagnosticSchema {
-	export type Type = z.infer<ConfigSchemaDiagnosticSchema>;
-}

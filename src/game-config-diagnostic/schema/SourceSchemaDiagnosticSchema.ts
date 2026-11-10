@@ -21,9 +21,3 @@ export const SourceSchemaDiagnosticSchema = z
 		id: "SourceSchemaDiagnosticSchema",
 		description: "The project snapshot violates the current authoring schema.",
 	});
-
-export type SourceSchemaDiagnosticSchema = typeof SourceSchemaDiagnosticSchema;
-
-export namespace SourceSchemaDiagnosticSchema {
-	export type Type = z.infer<SourceSchemaDiagnosticSchema>;
-}

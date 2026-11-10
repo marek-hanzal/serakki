@@ -20,9 +20,3 @@ export const SourceJsonDiagnosticSchema = z
 		id: "SourceJsonDiagnosticSchema",
 		description: "One game source file contains invalid JSON syntax.",
 	});
-
-export type SourceJsonDiagnosticSchema = typeof SourceJsonDiagnosticSchema;
-
-export namespace SourceJsonDiagnosticSchema {
-	export type Type = z.infer<SourceJsonDiagnosticSchema>;
-}

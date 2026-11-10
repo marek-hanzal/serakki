@@ -19,8 +19,3 @@ export const InvalidOutcomePositionDiagnosticSchema = z
 		description:
 			"An Item outcome origin lies outside its authored destination Board dimensions.",
 	});
-
-export type InvalidOutcomePositionDiagnosticSchema = typeof InvalidOutcomePositionDiagnosticSchema;
-export namespace InvalidOutcomePositionDiagnosticSchema {
-	export type Type = z.infer<InvalidOutcomePositionDiagnosticSchema>;
-}

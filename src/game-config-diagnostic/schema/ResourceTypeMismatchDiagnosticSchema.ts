@@ -23,8 +23,3 @@ export const ResourceTypeMismatchDiagnosticSchema = z
 	.meta({
 		id: "ResourceTypeMismatchDiagnosticSchema",
 	});
-
-export type ResourceTypeMismatchDiagnosticSchema = typeof ResourceTypeMismatchDiagnosticSchema;
-export namespace ResourceTypeMismatchDiagnosticSchema {
-	export type Type = z.infer<ResourceTypeMismatchDiagnosticSchema>;
-}

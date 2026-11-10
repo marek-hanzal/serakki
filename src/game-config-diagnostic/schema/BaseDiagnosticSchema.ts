@@ -15,9 +15,3 @@ export const BaseDiagnosticSchema = z
 		id: "BaseDiagnosticSchema",
 		description: "Fields shared by every completed-game diagnostic.",
 	});
-
-export type BaseDiagnosticSchema = typeof BaseDiagnosticSchema;
-
-export namespace BaseDiagnosticSchema {
-	export type Type = z.infer<BaseDiagnosticSchema>;
-}

@@ -29,8 +29,3 @@ export const DuplicateLineUidDiagnosticSchema = z
 		description:
 			"Two local Line definitions use the same project-wide UID; paths identify both owners and occurrences.",
 	});
-
-export type DuplicateLineUidDiagnosticSchema = typeof DuplicateLineUidDiagnosticSchema;
-export namespace DuplicateLineUidDiagnosticSchema {
-	export type Type = z.infer<DuplicateLineUidDiagnosticSchema>;
-}

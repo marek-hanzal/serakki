@@ -21,8 +21,3 @@ export const UnusedResourceDiagnosticSchema = z
 	.meta({
 		id: "UnusedResourceDiagnosticSchema",
 	});
-
-export type UnusedResourceDiagnosticSchema = typeof UnusedResourceDiagnosticSchema;
-export namespace UnusedResourceDiagnosticSchema {
-	export type Type = z.infer<UnusedResourceDiagnosticSchema>;
-}

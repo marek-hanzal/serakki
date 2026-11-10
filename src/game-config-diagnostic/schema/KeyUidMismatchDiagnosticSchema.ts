@@ -25,9 +25,3 @@ export const KeyUidMismatchDiagnosticSchema = z
 		id: "KeyUidMismatchDiagnosticSchema",
 		description: "A canonical record key differs from its embedded immutable UID.",
 	});
-
-export type KeyUidMismatchDiagnosticSchema = typeof KeyUidMismatchDiagnosticSchema;
-
-export namespace KeyUidMismatchDiagnosticSchema {
-	export type Type = z.infer<KeyUidMismatchDiagnosticSchema>;
-}
