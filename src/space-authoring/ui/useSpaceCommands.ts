@@ -27,6 +27,11 @@ export namespace useSpaceCommands {
 	}
 }
 
+interface SpaceCommandState {
+	readonly pendingUid?: string;
+	readonly result: AsyncResult.AsyncResult<void, unknown>;
+}
+
 /** One routed command admission; canonical publication precedes the accepted command's return. */
 export const useSpaceCommands = ({ project }: useSpaceCommands.Props): useSpaceCommands.Output => {
 	const studioEntry = useStudioEntry();
@@ -39,15 +44,9 @@ export const useSpaceCommands = ({ project }: useSpaceCommands.Props): useSpaceC
 	const owner = useMemo(() => {
 		const value: {
 			controller?: AbortController;
-			state: AtomRef.AtomRef<{
-				readonly pendingUid?: string;
-				readonly result: AsyncResult.AsyncResult<void, unknown>;
-			}>;
+			state: AtomRef.AtomRef<SpaceCommandState>;
 		} = {
-			state: AtomRef.make<{
-				readonly pendingUid?: string;
-				readonly result: AsyncResult.AsyncResult<void, unknown>;
-			}>({
+			state: AtomRef.make<SpaceCommandState>({
 				result: AsyncResult.initial(),
 			}),
 		};

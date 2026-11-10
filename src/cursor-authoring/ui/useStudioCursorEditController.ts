@@ -1,6 +1,7 @@
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Cause } from "effect";
 import { useCallback, useState } from "react";
+import { isMatching } from "ts-pattern";
 import { useStudioDraftWrite } from "~/authoring-session/ui/useStudioDraftWrite";
 import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProjectSourceFx";
 import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
@@ -18,12 +19,15 @@ import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx"
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 
+interface RetainedCursorValue {
+	readonly value: CursorSchema.Type | undefined;
+}
+
 export namespace useStudioCursorEditController {
 	export interface Props {
 		readonly cursorId: CursorSlotEnumSchema.Type;
 	}
-	export interface Output {
-		readonly value: CursorSchema.Type | undefined;
+	export interface Output extends RetainedCursorValue {
 		readonly dirty: boolean;
 		readonly pending: boolean;
 		readonly canSave: boolean;
@@ -67,15 +71,14 @@ export const useStudioCursorEditController = ({
 		],
 	);
 	const source = project.config.cursors[cursorId];
-	const [draft, setDraftFn] = useState<{
-		readonly source: CursorSchema.Type | undefined;
-		readonly value: CursorSchema.Type | undefined;
-	}>();
+	const [draft, setDraftFn] = useState<
+		RetainedCursorValue & {
+			readonly source: CursorSchema.Type | undefined;
+		}
+	>();
 	const [error, setErrorFn] = useState<unknown>();
 	const [failure, setFailureFn] = useState<Cause.Cause<unknown>>();
-	const { active, claimFn, releaseFn, readActiveFn } = useExclusiveAction<{
-		readonly value: CursorSchema.Type | undefined;
-	}>();
+	const { active, claimFn, releaseFn, readActiveFn } = useExclusiveAction<RetainedCursorValue>();
 	const pending = active !== null;
 	const retained = draft ?? active;
 	const value = retained === null ? source : retained.value;
@@ -217,10 +220,13 @@ export const useStudioCursorEditController = ({
 		isValidFn: () => valid,
 		ownsRouteFn: (location) =>
 			location.routeId === resolvePath(studioEntry, "./cursors/$cursorId/edit", "preserve") &&
-			"projectId" in location.params &&
-			location.params.projectId === project.projectId &&
-			"cursorId" in location.params &&
-			location.params.cursorId === cursorId,
+			isMatching(
+				{
+					projectId: project.projectId,
+					cursorId,
+				},
+				location.params,
+			),
 		saveFn: saveDraftFn,
 	});
 	if (failure !== undefined) throw failure;

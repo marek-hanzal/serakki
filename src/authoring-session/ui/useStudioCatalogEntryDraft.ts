@@ -21,13 +21,12 @@ import type { StudioFormValidationIssue } from "~/studio-control/type/StudioForm
 import type { BlockerLocation } from "~/tss/type/BlockerLocation";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 
+interface CatalogEntryIdentity {
+	readonly uid: string;
+}
+
 export namespace useStudioCatalogEntryDraft {
-	export interface Props<
-		Draft extends {
-			readonly uid: string;
-		},
-		Value extends Draft = Draft,
-	> {
+	export interface Props<Draft extends CatalogEntryIdentity, Value extends Draft = Draft> {
 		readonly commandName: string;
 		readonly uid: Draft["uid"];
 		readonly isNew: boolean;
@@ -57,11 +56,7 @@ export namespace useStudioCatalogEntryDraft {
 		readonly deleteFn: () => Promise<boolean>;
 		readonly discardFn: () => void;
 	}
-	export interface Output<
-		Draft extends {
-			readonly uid: string;
-		},
-	> extends State {
+	export interface Output<Draft extends CatalogEntryIdentity> extends State {
 		readonly value: Draft;
 		readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 		readonly editFn: (change: Partial<Omit<Draft, "uid">>) => void;
@@ -70,9 +65,7 @@ export namespace useStudioCatalogEntryDraft {
 
 /** Incomplete drafts stay local; parsed values replace only their entry in the confirmed Project. */
 export const useStudioCatalogEntryDraft = <
-	Draft extends {
-		readonly uid: string;
-	},
+	Draft extends CatalogEntryIdentity,
 	Value extends Draft = Draft,
 >({
 	commandName,
