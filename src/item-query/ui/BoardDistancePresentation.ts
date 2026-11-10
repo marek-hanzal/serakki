@@ -46,11 +46,13 @@ export const BoardDistancePresentation = {
 		label: "Far",
 		phrase: "anywhere in this Space except the starting cell",
 	},
-} as const satisfies Record<DistanceSchema.Type, Presentation>;
+} as const satisfies Record<DistanceSchema.Type, BoardDistancePresentation.Entry>;
 
-interface Presentation {
-	readonly description: string;
-	readonly icon: LucideIcon;
-	readonly label: string;
-	readonly phrase: string;
+export namespace BoardDistancePresentation {
+	export interface Entry {
+		readonly description: string;
+		readonly icon: LucideIcon;
+		readonly label: string;
+		readonly phrase: string;
+	}
 }

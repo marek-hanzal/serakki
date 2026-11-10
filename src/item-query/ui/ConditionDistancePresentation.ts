@@ -1,6 +1,6 @@
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
-import { Globe2, type LucideIcon } from "lucide-react";
+import { Globe2 } from "lucide-react";
 
 export const ConditionDistancePresentation = {
 	...BoardDistancePresentation,
@@ -10,11 +10,4 @@ export const ConditionDistancePresentation = {
 		label: "Spaces",
 		phrase: "across all searchable Spaces and Inventories",
 	},
-} as const satisfies Record<ConditionQuerySchema.Type["distance"], Presentation>;
-
-interface Presentation {
-	readonly description: string;
-	readonly icon: LucideIcon;
-	readonly label: string;
-	readonly phrase: string;
-}
+} as const satisfies Record<ConditionQuerySchema.Type["distance"], BoardDistancePresentation.Entry>;
