@@ -422,7 +422,6 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 	let casterVersion = 0;
 	let fillVersion = 0;
 	let previousSamples: readonly {
-		readonly caster: createLightFieldFx.Caster;
 		readonly geometryKey: readonly unknown[];
 		readonly geometry: ShadowGeometry;
 		readonly x: number;
