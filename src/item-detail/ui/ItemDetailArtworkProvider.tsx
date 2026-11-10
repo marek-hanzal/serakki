@@ -56,7 +56,7 @@ export const ItemDetailArtworkProvider = ({ children }: PropsWithChildren) => {
 		<ItemDetailArtworkContext value={ready?.game === game ? ready.owner : null}>
 			<div
 				ref={hostRef}
-				className="pointer-events-none absolute top-0 left-0 -z-10 size-48 overflow-hidden opacity-0"
+				className="pointer-events-none absolute top-0 left-0 -z-10 size-[512px] overflow-hidden opacity-0"
 				data-ui="ItemDetailArtworkRenderer"
 			/>
 			{children}
