@@ -17,7 +17,9 @@ export const readDropItemPreviewFx = Effect.fnUntraced(function* (command: DropI
 			command,
 			runtime,
 		});
-		return { kind };
+		return {
+			kind,
+		};
 	}).pipe(
 		Effect.catchTag("ItemHoldConflictError", () =>
 			Effect.succeed({

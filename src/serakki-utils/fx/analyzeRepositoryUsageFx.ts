@@ -271,8 +271,7 @@ const isUtilityFilterPropertyFn = (node: ts.Node, checker: Checker, program: Pro
 		return false;
 	const filter = node.parent;
 	const reference = filter.parent;
-	if (!ts.isTypeReferenceNode(reference) || reference.typeArguments?.[1] !== filter)
-		return false;
+	if (!ts.isTypeReferenceNode(reference) || reference.typeArguments?.[1] !== filter) return false;
 	const symbol = resolveAliasFn(checker, checker.getSymbolAtLocation(reference.typeName));
 	if (symbol?.name !== "Extract" && symbol?.name !== "Exclude") return false;
 	return symbol.declarations.some((handle) => {
@@ -954,7 +953,9 @@ const recordMemberFn = (
 			: [
 					keyType,
 				];
-		if (choices.every((choice) => choice.isStringLiteralType() || choice.isNumberLiteralType())) {
+		if (
+			choices.every((choice) => choice.isStringLiteralType() || choice.isNumberLiteralType())
+		) {
 			for (const name of new Set(choices.map((choice) => String(choice.value))))
 				recordFn(propertiesNamedFn(checker, type, name), mode, key);
 			return;

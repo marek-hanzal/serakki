@@ -383,7 +383,9 @@ export const mountController = ({
 	const targets: GameWorkerProtocolSchema.InteractionTarget[] = [];
 	const publishPreviewFn = (kind = previewState.kind) => {
 		if (drag?.state !== "active") return;
-		drag.preview = { kind };
+		drag.preview = {
+			kind,
+		};
 	};
 	const requestFn = (operation: GameWorkerProtocolSchema.Operation): Promise<unknown> => {
 		requests.push(operation);

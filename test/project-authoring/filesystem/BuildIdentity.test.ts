@@ -165,73 +165,70 @@ it("reuses exact native builds across detached reads and Notes, then installs re
 it.each([
 	"refresh",
 	"version-return",
-] as const)(
-	"rejects a stale install after %s before consuming the artifact",
-	async (change) => {
-		const { repository, project, catalog, replaceFromDiskFn, consumeFx } = await setupFn();
-		const artifact = await Effect.runPromise(
-			repository.buildProjectFx({
-				projectId: project.projectId,
-			}),
-		);
-		const contentHash = artifact.contentHash;
-		if (contentHash === undefined) throw new Error("Native Build has no content hash.");
-		const before = Effect.runSync(SubscriptionRef.get(catalog.state));
-		expect(before).toEqual({
-			type: "ready",
-			games: [],
-		});
-		await match(change)
-			.with("refresh", () => replaceFromDiskFn())
-			.with("version-return", async () => {
-				await Effect.runPromise(
-					repository.saveBuildVersionFx({
-						projectId: project.projectId,
-						version: {
-							major: 3,
-							minor: 0,
-						},
-					}),
-				);
-				await Effect.runPromise(
-					repository.saveBuildVersionFx({
-						projectId: project.projectId,
-						version: project.version,
-					}),
-				);
-				expect(
-					(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.version,
-				).toEqual(project.version);
-			})
-			.exhaustive();
-		await expect(
-			Effect.runPromise(
-				installBuiltStudioGameDirectoryFx({
-					artifact,
-					catalog,
-				}),
-			),
-		).rejects.toMatchObject({
-			operation: "read-project-build",
-			cause: expect.objectContaining({
-				message:
-					"The selected Studio build no longer matches the current project. Build again.",
-			}),
-		});
-		expect(consumeFx).not.toHaveBeenCalled();
-		expect(Effect.runSync(SubscriptionRef.get(catalog.state))).toEqual(before);
-		// Export still pins the exact old bytes; it does not admit installation into the current project.
-		await expect(
-			Effect.runPromise(
-				repository.withProjectBuildPathFx(
-					{
-						projectId: project.projectId,
-						contentHash,
-						expectedRevision: artifact.revision,
+] as const)("rejects a stale install after %s before consuming the artifact", async (change) => {
+	const { repository, project, catalog, replaceFromDiskFn, consumeFx } = await setupFn();
+	const artifact = await Effect.runPromise(
+		repository.buildProjectFx({
+			projectId: project.projectId,
+		}),
+	);
+	const contentHash = artifact.contentHash;
+	if (contentHash === undefined) throw new Error("Native Build has no content hash.");
+	const before = Effect.runSync(SubscriptionRef.get(catalog.state));
+	expect(before).toEqual({
+		type: "ready",
+		games: [],
+	});
+	await match(change)
+		.with("refresh", () => replaceFromDiskFn())
+		.with("version-return", async () => {
+			await Effect.runPromise(
+				repository.saveBuildVersionFx({
+					projectId: project.projectId,
+					version: {
+						major: 3,
+						minor: 0,
 					},
-					() => Effect.succeed("export"),
-				),
+				}),
+			);
+			await Effect.runPromise(
+				repository.saveBuildVersionFx({
+					projectId: project.projectId,
+					version: project.version,
+				}),
+			);
+			expect(
+				(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.version,
+			).toEqual(project.version);
+		})
+		.exhaustive();
+	await expect(
+		Effect.runPromise(
+			installBuiltStudioGameDirectoryFx({
+				artifact,
+				catalog,
+			}),
+		),
+	).rejects.toMatchObject({
+		operation: "read-project-build",
+		cause: expect.objectContaining({
+			message:
+				"The selected Studio build no longer matches the current project. Build again.",
+		}),
+	});
+	expect(consumeFx).not.toHaveBeenCalled();
+	expect(Effect.runSync(SubscriptionRef.get(catalog.state))).toEqual(before);
+	// Export still pins the exact old bytes; it does not admit installation into the current project.
+	await expect(
+		Effect.runPromise(
+			repository.withProjectBuildPathFx(
+				{
+					projectId: project.projectId,
+					contentHash,
+					expectedRevision: artifact.revision,
+				},
+				() => Effect.succeed("export"),
 			),
-		).resolves.toBe("export");
-	},
-);
+		),
+	).resolves.toBe("export");
+});

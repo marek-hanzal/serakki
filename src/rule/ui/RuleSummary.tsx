@@ -311,10 +311,7 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 		.exhaustive();
 };
 
-export const readRuleSentenceFn = (
-	rule: RuleSchema.Type,
-	config: GameConfig,
-): ReactNode => {
+export const readRuleSentenceFn = (rule: RuleSchema.Type, config: GameConfig): ReactNode => {
 	const body = ruleBodyFn(rule, config);
 	const fragments: readonly SentenceFragment[] = rule.not
 		? [

@@ -242,15 +242,13 @@ export const ConditionTree = ({
 									</div>
 									{node.type === "group" ? null : (
 										<p className="px-3 text-sm text-muted [overflow-wrap:anywhere]">
-											{
-												readRuleSentenceFn(
-													{
-														...node,
-														not: false,
-													},
-													config,
-												)
-											}
+											{readRuleSentenceFn(
+												{
+													...node,
+													not: false,
+												},
+												config,
+											)}
 										</p>
 									)}
 									<div className="justify-self-end">

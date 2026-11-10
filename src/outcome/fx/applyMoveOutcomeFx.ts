@@ -65,15 +65,13 @@ interface MoveOutcomeProps {
 }
 
 /** One invocation uses its authored destination and plans once, then admits one step or one captured interaction. */
-export const applyMoveOutcomeFx: (props: MoveOutcomeProps) => Effect.Effect<
+export const applyMoveOutcomeFx: (
+	props: MoveOutcomeProps,
+) => Effect.Effect<
 	RuntimeFactResult,
 	MoveOutcomeError,
 	GameConfigFx | RuntimeFx | OutcomeRuntimeFx
-> = Effect.fnUntraced(function* ({
-	outcome,
-	runtime,
-	admitMoveFx,
-}: MoveOutcomeProps) {
+> = Effect.fnUntraced(function* ({ outcome, runtime, admitMoveFx }: MoveOutcomeProps) {
 	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
 	const ownerIndex =
 		runtimeItemIndex?.findSlotFn(runtime.items, outcome.ownerItemId) ??
