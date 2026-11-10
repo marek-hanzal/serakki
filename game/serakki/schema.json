@@ -558,6 +558,65 @@
 					],
 					"additionalProperties": false
 				},
+				"translucency": {
+					"description": "Incident light transmitted and scattered by thin regions. Does not emit light.",
+					"type": "object",
+					"properties": {
+						"artworkUid": {
+							"description": "Grayscale transmission mask. White passes light.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"thicknessArtworkUid": {
+							"description": "Grayscale thickness. White is thickest.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"strength": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 4
+						},
+						"density": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 12
+						},
+						"radius": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 0.1,
+							"description": "Scatter radius as a fraction of the original Artwork width."
+						},
+						"selfLight": {
+							"description": "Optional source location on the Artwork, measured from top left. Uses the Item's own existing light.",
+							"type": "object",
+							"properties": {
+								"x": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 1
+								},
+								"y": {
+									"type": "number",
+									"minimum": 0,
+									"maximum": 1
+								}
+							},
+							"required": [
+								"x",
+								"y"
+							],
+							"additionalProperties": false
+						}
+					},
+					"required": [
+						"artworkUid",
+						"thicknessArtworkUid",
+						"strength",
+						"density",
+						"radius"
+					],
+					"additionalProperties": false
+				},
 				"emissive": {
 					"description": "Self-lit surface and derived bloom. Independent of Item Lighting and reflected surface response.",
 					"type": "object",
