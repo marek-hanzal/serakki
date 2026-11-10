@@ -5,9 +5,8 @@ import { StudioInputClassName } from "~/studio-control/constant/StudioInputClass
 import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
 import type { StudioValueControlProps } from "~/studio-control/type/StudioValueControlProps";
 
-interface StudioNumericControlProps extends StudioValueControlProps.Named {
+export interface StudioNumericControlProps extends StudioValueControlProps.Named {
 	readonly clearLabel?: string;
-	readonly children?: ReactNode;
 	readonly trailing?: ReactNode;
 	readonly disabled?: boolean;
 	readonly labelVisible?: boolean;
@@ -21,7 +20,6 @@ interface StudioNumericControlProps extends StudioValueControlProps.Named {
 
 export const StudioNumericControl = ({
 	clearLabel,
-	children,
 	trailing,
 	description,
 	disabled = false,
@@ -83,7 +81,6 @@ export const StudioNumericControl = ({
 				)}
 				{trailing === undefined ? null : <span className="shrink-0">{trailing}</span>}
 			</div>
-			{children}
 		</div>
 	</StudioValueField>
 );
