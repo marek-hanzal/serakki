@@ -664,7 +664,6 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						texture: glowTexture,
 						bloom: glowBloom,
 						size: visual.size,
-						maxBrightness: illumination.maxBrightness,
 					}) ?? Effect.void,
 				);
 				if (!useArtworkSurface) {

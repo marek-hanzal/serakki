@@ -242,7 +242,6 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 		texture: loaded.glow,
 		bloom: loaded.glowBloom,
 		size: target.width,
-		maxBrightness: background.maxBrightness,
 	}) ?? Effect.void;
 	const padding = Math.ceil(
 		Math.max(

@@ -24,7 +24,6 @@ export namespace createArtworkGlowFx {
 			readonly texture?: Texture;
 			readonly bloom?: Texture;
 			readonly size: number;
-			readonly maxBrightness: number;
 		}) => Effect.Effect<void>;
 		readonly closeFx: Effect.Effect<void>;
 	}
