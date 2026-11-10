@@ -46,7 +46,6 @@ export const createArtworkLightingFx = Effect.fn("createArtworkLightingFx")(func
 			yield* bloom?.updateFx({
 				material: input.material,
 				texture: input.bloom,
-				maxBrightness: input.maxBrightness,
 			}) ?? Effect.void;
 			yield* surface.updateFx({
 				texture: mesh.material.map,

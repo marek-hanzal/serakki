@@ -20,7 +20,6 @@ export namespace createArtworkBloomFx {
 		readonly updateFx: (input: {
 			readonly material?: MaterialSchema.Type;
 			readonly texture?: Texture;
-			readonly maxBrightness: number;
 		}) => Effect.Effect<void>;
 		readonly closeFx: Effect.Effect<void>;
 	}
