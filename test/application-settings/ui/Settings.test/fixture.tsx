@@ -118,7 +118,6 @@ export const renderSettings = async (
 		beforeGameLoadFn,
 		cliStatus = {
 			type: "unavailable",
-			commandPath: "/tmp/serakki-cli",
 			message: "Available in packaged builds.",
 		},
 		completionStatus = {
@@ -143,7 +142,7 @@ export const renderSettings = async (
 	const replaceCli = vi.fn(() =>
 		Promise.resolve({
 			type: "installed" as const,
-			commandPath: cliStatus.commandPath,
+			commandPath: "/tmp/serakki-cli",
 		}),
 	);
 	const readCliStatus = vi.fn(() => Promise.resolve(cliStatus));

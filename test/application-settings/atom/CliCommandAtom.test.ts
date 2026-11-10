@@ -38,7 +38,6 @@ describe("Settings CLI command", () => {
 					statusFn: () =>
 						Promise.resolve({
 							type: "conflict" as const,
-							commandPath: "/tmp/serakki-cli",
 							message: "Another file already exists.",
 							replaceable: true,
 						}),

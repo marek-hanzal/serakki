@@ -49,7 +49,6 @@ export const createInstallationFx = Effect.fn("createInstallationFx")(function* 
 		if (unavailableMessage !== undefined) {
 			return {
 				type: "unavailable",
-				commandPath,
 				message: unavailableMessage,
 			};
 		}
@@ -58,7 +57,6 @@ export const createInstallationFx = Effect.fn("createInstallationFx")(function* 
 		} catch (cause) {
 			return {
 				type: "unavailable",
-				commandPath,
 				message: `The packaged serakki-cli launcher is unavailable: ${String(cause)}`,
 			};
 		}
@@ -72,7 +70,6 @@ export const createInstallationFx = Effect.fn("createInstallationFx")(function* 
 				},
 				(inspection) => ({
 					type: "conflict",
-					commandPath,
 					message: inspection.message,
 					replaceable: inspection.replaceable,
 				}),
@@ -83,7 +80,6 @@ export const createInstallationFx = Effect.fn("createInstallationFx")(function* 
 				},
 				() => ({
 					type: "repairable",
-					commandPath,
 					message:
 						"serakki-cli no longer matches this app or its executable permissions changed. Repair the command to use this Serakki installation.",
 				}),

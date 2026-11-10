@@ -109,7 +109,6 @@ it.each(kinds)("does not let old %s Replace consent act on a new conflict record
 			kind === "cli"
 				? {
 						type: "conflict",
-						commandPath: "/tmp/serakki-cli",
 						replaceable: true,
 						message: "First conflict",
 					}
@@ -129,7 +128,6 @@ it.each(kinds)("does not let old %s Replace consent act on a new conflict record
 	if (kind === "cli")
 		f.cliReplace.mockResolvedValueOnce({
 			type: "conflict",
-			commandPath: "/tmp/serakki-cli",
 			replaceable: true,
 			message: "New conflict",
 		});
