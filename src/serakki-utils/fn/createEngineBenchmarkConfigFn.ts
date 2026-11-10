@@ -1,6 +1,7 @@
 import { isMatching, P } from "ts-pattern";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { EngineBenchmarkScenario } from "~/serakki-utils/type/EngineBenchmarkScenario";
+import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 
 /** Rebind fixture identities and their authored bottom-row Drop targets. */
 const rebindFn = (value: unknown, from: string, to: string, bottomRow?: number): unknown => {
@@ -46,11 +47,7 @@ export const createEngineBenchmarkConfigFn = (
 		const count = Math.floor(width * height * fill);
 		const targetActive = Math.floor(count * activity);
 		const enabled = targetActive >= 3;
-		const board: {
-			itemUid: string;
-			x: number;
-			y: number;
-		}[] = [];
+		const board: SpaceSchema.Type["board"] = [];
 		const occupied = new Set<number>();
 		const vacancies = new Set<number>();
 		const placeFn = (itemUid: string, x: number, y: number) => {
