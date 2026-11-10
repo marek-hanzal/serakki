@@ -23,7 +23,6 @@ export const createGameEngineFixture = (
 		reportCriticalFailureFn: vi.fn(),
 		disposeFx: presentation.retireFx,
 		disposeWithoutSaveFx: presentation.retireFx,
-		flushSaveFx: Effect.void,
 	} satisfies GameEngine;
 	return {
 		...fixture,

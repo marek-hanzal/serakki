@@ -374,7 +374,10 @@ describe("createGameFx", () => {
 			}),
 		);
 		try {
-			await Effect.runPromise(game.flushSaveFx);
+			await game.requestFn({
+				op: "save.flush",
+				payload: {},
+			});
 			const bytes = storages.readSaved();
 			if (bytes === null) throw new Error("Expected saved bytes");
 			const saved = await Effect.runPromise(decodeSerakkiSaveFx(bytes));
@@ -550,7 +553,10 @@ describe("createGameFx", () => {
 					enabled: true,
 				},
 			});
-			await Effect.runPromise(first.flushSaveFx);
+			await first.requestFn({
+				op: "save.flush",
+				payload: {},
+			});
 			const bytes = storages.readSaved();
 			if (bytes === null) throw new Error("Expected saved world.");
 			const saved = await Effect.runPromise(decodeSerakkiSaveFx(bytes));

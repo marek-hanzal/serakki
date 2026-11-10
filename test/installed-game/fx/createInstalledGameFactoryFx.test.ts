@@ -321,7 +321,10 @@ it("resets and recovers failed bootstrap in the same captured save store used by
 		op: "session.activate",
 		payload: {},
 	});
-	await Effect.runPromise(resource.game.flushSaveFx);
+	await resource.game.requestFn({
+		op: "save.flush",
+		payload: {},
+	});
 	await harness.reset(resource);
 	await initial.close();
 	fixture.corrupt();

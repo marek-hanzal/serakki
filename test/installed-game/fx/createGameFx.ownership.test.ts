@@ -184,7 +184,10 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 	await harness.adopt(lease);
 	const resource = lease.resource;
 	try {
-		await Effect.runPromise(resource.game.flushSaveFx);
+		await resource.game.requestFn({
+			op: "save.flush",
+			payload: {},
+		});
 		const saved = current;
 		expect(saved).not.toBeNull();
 		const snapshot = await resource.game.requestFn({

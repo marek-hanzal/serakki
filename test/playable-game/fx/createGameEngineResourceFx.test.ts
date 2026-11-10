@@ -30,7 +30,6 @@ const createResourceHarness = () => {
 			getResourceUrlFn: () => "blob:test",
 			disposeFx: Effect.sync(disposedFn),
 			disposeWithoutSaveFx: Effect.sync(disposedFn),
-			flushSaveFx: Effect.void,
 		}),
 	);
 	return {

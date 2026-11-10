@@ -52,7 +52,6 @@ export const createGame = ({
 	manualSaveFx: Effect.void,
 	listSavesFx: Effect.succeed([]),
 	prepareRestoreFx: () => Effect.succeed(Effect.void),
-	flushSaveFx: Effect.void,
 	resources: [],
 	getResourceUrlFn: () => "blob:test",
 	...createGameWorkerClientFixture().client,

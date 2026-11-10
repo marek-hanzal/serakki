@@ -13,5 +13,4 @@ export interface PlayableGame extends Omit<GameWorkerClient, "closeFn"> {
 	/** Host aggregate closure joins its accepted workflows, worker writes and media ownership. */
 	readonly disposeFx: Effect.Effect<void, unknown>;
 	readonly disposeWithoutSaveFx: Effect.Effect<void, unknown>;
-	readonly flushSaveFx: Effect.Effect<void, unknown>;
 }

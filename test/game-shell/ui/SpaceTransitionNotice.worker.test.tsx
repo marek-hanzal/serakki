@@ -115,7 +115,6 @@ it("applies and ACKs a delayed old frame silently after remount, and retires his
 				getResourceUrlFn: (uid) => uid,
 				disposeFx: Effect.void,
 				disposeWithoutSaveFx: Effect.void,
-				flushSaveFx: Effect.void,
 			}),
 		);
 		const renderFn = () =>

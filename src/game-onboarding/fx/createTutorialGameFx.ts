@@ -66,7 +66,6 @@ export const createTutorialGameFx = Effect.fn("createTutorialGameFx")(function* 
 		...session,
 		disposeFx,
 		disposeWithoutSaveFx: disposeFx,
-		flushSaveFx: Effect.void,
 		config,
 		resources: TutorialMedia.map(({ uid, type }) => ({
 			uid,

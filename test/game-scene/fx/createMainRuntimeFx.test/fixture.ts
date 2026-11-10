@@ -405,7 +405,6 @@ const game = {
 	reportCriticalFailureFn: unavailable,
 	disposeFx: Effect.void,
 	disposeWithoutSaveFx: Effect.void,
-	flushSaveFx: Effect.void,
 	getStatusFn: () => {
 		const status = fixture.client.getStatusFn();
 		return {

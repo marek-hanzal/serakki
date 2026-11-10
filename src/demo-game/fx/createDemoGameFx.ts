@@ -79,7 +79,6 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 					...session,
 					disposeFx,
 					disposeWithoutSaveFx: disposeFx,
-					flushSaveFx: Effect.void,
 					config,
 					resources: pack.resources,
 					getResourceUrlFn,

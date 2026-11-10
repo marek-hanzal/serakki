@@ -82,7 +82,6 @@ export const createGameFn = async () => {
 			getResourceUrlFn: (uid) => uid,
 			disposeFx: Effect.promise(() => client.closeFn("flush")),
 			disposeWithoutSaveFx: Effect.promise(() => client.closeFn("discard")),
-			flushSaveFx: Effect.void,
 		}),
 	).game;
 	games.push(game);

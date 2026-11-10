@@ -85,7 +85,6 @@ export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(func
 			diagnosticSessionId: client.sessionId,
 			disposeFx,
 			disposeWithoutSaveFx: disposeFx,
-			flushSaveFx: Effect.void,
 			projectId: project.projectId,
 			projectRevision: project.revision,
 			getResourceUrlFn: (resourceUid) => {

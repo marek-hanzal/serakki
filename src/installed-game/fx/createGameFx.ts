@@ -174,13 +174,6 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 			acknowledgeEntryFx: entry.acknowledgeFx,
 			disposeFx: disposeFx("flush"),
 			disposeWithoutSaveFx: disposeFx("discard"),
-			flushSaveFx: requestGameWorkerFx({
-				game: client,
-				request: {
-					op: "save.flush",
-					payload: {},
-				},
-			}).pipe(Effect.asVoid),
 			manualSaveFx: requestGameWorkerFx({
 				game: client,
 				request: {

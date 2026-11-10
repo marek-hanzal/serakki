@@ -59,7 +59,6 @@ const createWorkerGameFx = Effect.fnUntraced(function* () {
 		resources: [],
 		disposeFx,
 		disposeWithoutSaveFx: disposeFx,
-		flushSaveFx: Effect.void,
 		getResourceUrlFn: () => {
 			throw new Error("This empty Board has no media.");
 		},

@@ -99,10 +99,12 @@ const gameSnapshots = {
 	},
 } as const;
 
-const createGame = (flushSaveFx: Game["flushSaveFx"] = Effect.void, cheatEnabled = false): Game => {
+const createGame = (
+	manualSaveFx: Game["manualSaveFx"] = Effect.void,
+	cheatEnabled = false,
+): Game => {
 	const fixture = createInstalledGameFixture({
-		manualSaveFx: flushSaveFx,
-		flushSaveFx,
+		manualSaveFx,
 		directory: {
 			packageId: "package:menu",
 			contentHash: "content:menu",
@@ -649,13 +651,8 @@ describe("GameMenu", () => {
 	it("quick-saves with the menu closed and blocks repeated shortcuts and load until saving settles", async () => {
 		const gate = deferred();
 		const manual = vi.fn(() => gate.promise);
-		const flush = vi.fn();
 		const { container, router } = await renderMenu({
-			game: {
-				...createGame(),
-				manualSaveFx: fromPromiseFx(manual),
-				flushSaveFx: Effect.sync(flush),
-			},
+			game: createGame(fromPromiseFx(manual)),
 		});
 		expect(container.querySelector('[data-ui="GameMenu"]')).toBeNull();
 		const pressFn = (key: string) => {
@@ -673,7 +670,6 @@ describe("GameMenu", () => {
 			pressFn("F9");
 		});
 		expect(manual).toHaveBeenCalledOnce();
-		expect(flush).not.toHaveBeenCalled();
 		expect(router.state.location.pathname).toBe("/desktop/game/package:menu/board");
 		expect(container.querySelector('[data-ui="GameMenu"]')).toBeNull();
 		await act(async () => {

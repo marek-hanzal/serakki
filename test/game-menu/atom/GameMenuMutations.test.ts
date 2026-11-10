@@ -32,7 +32,6 @@ const makeRegistry = () => {
 const createGame = (explicitSaveFx: Effect.Effect<void, unknown> = Effect.void): Game =>
 	createInstalledGameFixture({
 		manualSaveFx: explicitSaveFx,
-		flushSaveFx: Effect.die("Lifecycle flushSaveFx must not own an explicit UI save."),
 		failStopFn: failStop,
 	}).game;
 

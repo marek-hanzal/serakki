@@ -24,7 +24,6 @@ it("baselines applied receipts, expires each new notice once and clears navigati
 			getResourceUrlFn: (uid) => uid,
 			disposeFx: Effect.void,
 			disposeWithoutSaveFx: Effect.void,
-			flushSaveFx: Effect.void,
 		}),
 	);
 	const publishFn = (navigationNotice: GameViewSchema.NavigationNotice | null) =>
