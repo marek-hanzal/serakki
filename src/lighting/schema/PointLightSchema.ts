@@ -23,7 +23,3 @@ export const PointLightSchema = z
 	.meta({
 		id: "PointLightSchema",
 	});
-export type PointLightSchema = typeof PointLightSchema;
-export namespace PointLightSchema {
-	export type Type = z.infer<PointLightSchema>;
-}

@@ -35,9 +35,3 @@ export const MetaSchema = z
 		id: "MetaSchema",
 		description: "Core game metadata and default dimensions for newly created Spaces.",
 	});
-
-export type MetaSchema = typeof MetaSchema;
-
-export namespace MetaSchema {
-	export type Type = z.infer<MetaSchema>;
-}

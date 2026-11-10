@@ -12,8 +12,3 @@ export const ItemSelectorSchema = z
 		id: "ItemSelectorSchema",
 		description: "Selects one exact Item definition by immutable UID.",
 	});
-
-export type ItemSelectorSchema = typeof ItemSelectorSchema;
-export namespace ItemSelectorSchema {
-	export type Type = z.infer<ItemSelectorSchema>;
-}

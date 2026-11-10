@@ -18,7 +18,3 @@ export const OutcomeEnumSchema = z
 		id: "OutcomeEnumSchema",
 		description: "The type of an authored Outcome operation.",
 	});
-export type OutcomeEnumSchema = typeof OutcomeEnumSchema;
-export namespace OutcomeEnumSchema {
-	export type Type = z.infer<OutcomeEnumSchema>;
-}

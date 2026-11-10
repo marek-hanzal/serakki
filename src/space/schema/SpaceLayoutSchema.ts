@@ -122,8 +122,3 @@ export const SpaceLayoutSchema = z
 			"initial-items-on-enabled-cells",
 		],
 	});
-
-export type SpaceLayoutSchema = typeof SpaceLayoutSchema;
-export namespace SpaceLayoutSchema {
-	export type Type = z.infer<SpaceLayoutSchema>;
-}

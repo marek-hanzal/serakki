@@ -1,4 +1,3 @@
-import type { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
 /** Exact Music identities selected by each playlist. */
@@ -11,9 +10,3 @@ export const MusicPlaylistTracksSchema = IdSchema.array()
 		description: "Unique Music resource IDs in authored selection order.",
 		uniqueItems: true,
 	});
-
-export type MusicPlaylistTracksSchema = typeof MusicPlaylistTracksSchema;
-
-export namespace MusicPlaylistTracksSchema {
-	export type Type = z.infer<MusicPlaylistTracksSchema>;
-}

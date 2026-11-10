@@ -18,8 +18,3 @@ export const TimeOutcomeSchema = z
 		id: "TimeOutcomeSchema",
 		description: "Sets the single save-backed world clock shared by every Space and Inventory.",
 	});
-
-export type TimeOutcomeSchema = typeof TimeOutcomeSchema;
-export namespace TimeOutcomeSchema {
-	export type Type = z.infer<TimeOutcomeSchema>;
-}

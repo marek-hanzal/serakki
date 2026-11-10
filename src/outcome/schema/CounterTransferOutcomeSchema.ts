@@ -12,7 +12,3 @@ export const CounterTransferOutcomeSchema = z
 		description:
 			"Copy one Counter's value and bounds from exact Self immediately before its successful Replace to that replacement, within this plan only. No prior Replace or missing source Counter is a no-op. Other Self operations retain their original identity.",
 	});
-export type CounterTransferOutcomeSchema = typeof CounterTransferOutcomeSchema;
-export namespace CounterTransferOutcomeSchema {
-	export type Type = z.infer<CounterTransferOutcomeSchema>;
-}

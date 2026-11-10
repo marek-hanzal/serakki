@@ -17,7 +17,3 @@ export const LightTintSchema = z
 	.meta({
 		id: "LightTintSchema",
 	});
-export type LightTintSchema = typeof LightTintSchema;
-export namespace LightTintSchema {
-	export type Type = z.infer<LightTintSchema>;
-}

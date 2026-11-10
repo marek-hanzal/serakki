@@ -12,7 +12,3 @@ export const CounterNumberSchema = z
 		description:
 			"A finite Counter value from -1,000,000 to 1,000,000, rounded to whole hundredths on admission. The technical guard is not an authored minimum or maximum.",
 	});
-export type CounterNumberSchema = typeof CounterNumberSchema;
-export namespace CounterNumberSchema {
-	export type Type = z.infer<CounterNumberSchema>;
-}

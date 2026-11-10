@@ -18,9 +18,3 @@ export const CheatStateSchema = z
 		description:
 			"Cheat provenance and Speed up option owned by one exact Game runtime and save.",
 	});
-
-export type CheatStateSchema = typeof CheatStateSchema;
-
-export namespace CheatStateSchema {
-	export type Type = z.infer<CheatStateSchema>;
-}

@@ -15,7 +15,3 @@ export const ProductionSchema = z
 		id: "ProductionSchema",
 		description: "An Item capability that owns explicitly addressed timed Production recipes.",
 	});
-export type ProductionSchema = typeof ProductionSchema;
-export namespace ProductionSchema {
-	export type Type = z.infer<ProductionSchema>;
-}

@@ -16,9 +16,3 @@ export const RolesSchema = z
 		description:
 			"Resource roles assign the Hero Image and optional preview icon Artwork. The media inventories are stored separately.",
 	});
-
-export type RolesSchema = typeof RolesSchema;
-
-export namespace RolesSchema {
-	export type Type = z.infer<RolesSchema>;
-}

@@ -6,7 +6,3 @@ export const SpaceSimulationCursorSchema = z
 	.int()
 	.nonnegative()
 	.max(Number.MAX_SAFE_INTEGER);
-export type SpaceSimulationCursorSchema = typeof SpaceSimulationCursorSchema;
-export namespace SpaceSimulationCursorSchema {
-	export type Type = z.infer<SpaceSimulationCursorSchema>;
-}

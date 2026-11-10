@@ -13,8 +13,3 @@ export const RemoveOutcomeSchema = z
 		description:
 			"Permanently remove exact Self, its owned Inventories and pending or paid work without refunds or return placement.",
 	});
-
-export type RemoveOutcomeSchema = typeof RemoveOutcomeSchema;
-export namespace RemoveOutcomeSchema {
-	export type Type = z.infer<RemoveOutcomeSchema>;
-}

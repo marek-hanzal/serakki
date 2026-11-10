@@ -11,8 +11,3 @@ export const AtmosphereAmbientSchema = z
 	.meta({
 		id: "AtmosphereAmbientSchema",
 	});
-
-export type AtmosphereAmbientSchema = typeof AtmosphereAmbientSchema;
-export namespace AtmosphereAmbientSchema {
-	export type Type = z.infer<AtmosphereAmbientSchema>;
-}

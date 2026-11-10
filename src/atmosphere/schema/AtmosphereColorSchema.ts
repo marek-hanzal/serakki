@@ -6,7 +6,3 @@ export const AtmosphereColorSchema = z
 	.meta({
 		id: "AtmosphereColorSchema",
 	});
-export type AtmosphereColorSchema = typeof AtmosphereColorSchema;
-export namespace AtmosphereColorSchema {
-	export type Type = z.infer<AtmosphereColorSchema>;
-}
