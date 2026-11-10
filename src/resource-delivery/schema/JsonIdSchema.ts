@@ -13,7 +13,3 @@ export const JsonIdSchema = z.string().transform((value, context) => {
 		return z.NEVER;
 	}
 });
-export type JsonIdSchema = typeof JsonIdSchema;
-export namespace JsonIdSchema {
-	export type Type = z.infer<JsonIdSchema>;
-}
