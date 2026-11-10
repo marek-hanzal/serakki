@@ -383,11 +383,29 @@ const readSatisfiedArrayElementTypeFn = (checker: Checker, literal: ts.ObjectLit
 		: undefined;
 };
 
+const readSatisfiedObjectEntryTypeFn = (checker: Checker, literal: ts.ObjectLiteralExpression) => {
+	const value = readConstWrappedLiteralFn(literal);
+	const entry = value.parent;
+	if (!ts.isPropertyAssignment(entry) || entry.initializer !== value) return undefined;
+	const object = entry.parent;
+	if (!ts.isObjectLiteralExpression(object)) return undefined;
+	const contract = readSatisfiedTypeFn(checker, readConstWrappedLiteralFn(object));
+	if (contract?.isObjectType() !== true || checker.getIndexInfosOfType(contract).length !== 0)
+		return undefined;
+	const key = readPlainObjectKeysFn(object)?.find((property) => property.value === value)?.key;
+	if (key === undefined) return undefined;
+	// Use an enumerated contract member, since property lookup can fall back to Object members.
+	const member = checker.getPropertiesOfType(contract).find(({ name }) => name === key.text);
+	return member === undefined ? undefined : checker.getTypeOfSymbolAtLocation(member, key);
+};
+
 const satisfiedMemberFn = (checker: Checker, property: Symbol) => {
 	const literal = property.valueDeclaration?.resolve()?.parent;
 	if (literal === undefined || !ts.isObjectLiteralExpression(literal)) return undefined;
 	const contract =
-		readSatisfiedTypeFn(checker, literal) ?? readSatisfiedArrayElementTypeFn(checker, literal);
+		readSatisfiedTypeFn(checker, literal) ??
+		readSatisfiedArrayElementTypeFn(checker, literal) ??
+		readSatisfiedObjectEntryTypeFn(checker, literal);
 	if (contract === undefined) return undefined;
 	if (!contract.isUnionType()) return readPropertyFn(checker, contract, property.name);
 	const actual = checker.getTypeAtLocation(literal);
@@ -762,13 +780,13 @@ const readPatternPropertiesFn = (
 	}
 };
 
-const readPlainPatternKeysFn = (pattern: ts.ObjectLiteralExpression) => {
+const readPlainObjectKeysFn = (object: ts.ObjectLiteralExpression) => {
 	const names = new Set<string>();
 	const keys: {
 		readonly key: ts.Identifier | ts.StringLiteral;
 		readonly value: ts.Expression;
 	}[] = [];
-	for (const property of pattern.properties) {
+	for (const property of object.properties) {
 		if (!ts.isPropertyAssignment(property)) return undefined;
 		const key = property.name;
 		if (!ts.isIdentifier(key) && !ts.isStringLiteral(key)) return undefined;
@@ -789,7 +807,7 @@ const readOrderedObjectPatternFn = (
 	checker: Checker,
 	recordFn: RecordUsageFn,
 ): void => {
-	const keys = readPlainPatternKeysFn(pattern);
+	const keys = readPlainObjectKeysFn(pattern);
 	if (keys === undefined || keys.length === 0) return;
 
 	let remaining = Array.from(
