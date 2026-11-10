@@ -7,10 +7,7 @@ import type { FormValues } from "~/item-authoring/type/FormValues";
 import { applyGroupMembershipChangesFn } from "~/item-authoring/fn/applyGroupMembershipChangesFn";
 
 /** Gives the Studio field-level feedback from the same decision used for saving. */
-export const createFormSchema = (
-	project: Pick<ProjectPayloadSchema.Type, "config">,
-	_itemUid: string,
-) => {
+export const createFormSchema = (project: Pick<ProjectPayloadSchema.Type, "config">) => {
 	const validateSavedConfigItemFn = createItemAuthoringValidatorFn(project.config);
 	return z.custom<FormValues>().transform((values, context) => {
 		const parsed = FormSchema.safeParse(values);

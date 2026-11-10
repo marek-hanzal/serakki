@@ -52,9 +52,3 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 	}
 	return z.NEVER;
 });
-
-export type FormSchema = typeof FormSchema;
-
-export namespace FormSchema {
-	export type Type = z.infer<FormSchema>;
-}

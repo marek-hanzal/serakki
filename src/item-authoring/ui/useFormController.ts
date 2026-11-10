@@ -171,14 +171,10 @@ export const useFormController = ({
 	]);
 	const schema = useMemo(
 		() =>
-			createFormSchema(
-				{
-					config: project.config,
-				},
-				initialItem.uid,
-			),
+			createFormSchema({
+				config: project.config,
+			}),
 		[
-			initialItem.uid,
 			project.config,
 		],
 	);

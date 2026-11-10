@@ -46,7 +46,7 @@ describe("createFormSchema", () => {
 				},
 			} satisfies GameConfigSchema.Type),
 		};
-		const schema = createFormSchema(project, producer.uid);
+		const schema = createFormSchema(project);
 		const values = readFormValues(producer);
 		const { outcome } = producer.production!.lines[0];
 		expect(schema.safeParse(values).success).toBe(true);
