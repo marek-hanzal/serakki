@@ -17,6 +17,8 @@ import {
 } from "three/webgpu";
 import { readTextureSizeFn } from "~/tile-rendering/fn/readTextureSizeFn";
 
+type BakedBloomDimensions = Readonly<NonNullable<MaterialBakeSchema.Type["bloom"]>>;
+
 interface SharedTextureEntry {
 	readonly load: Promise<Exit.Exit<Texture, unknown>>;
 	readonly key: string;
@@ -94,10 +96,7 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 			const acquireFn = (
 				source: MediaUrl,
 				linear = false,
-				dimensions?: {
-					readonly width: number;
-					readonly height: number;
-				},
+				dimensions?: BakedBloomDimensions,
 			) => {
 				if (closed) throw new Error("Three texture store is closed.");
 				const key = JSON.stringify([
@@ -262,10 +261,7 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 					const takeFn = (
 						source: MediaUrl | undefined,
 						linear = false,
-						dimensions?: {
-							readonly width: number;
-							readonly height: number;
-						},
+						dimensions?: BakedBloomDimensions,
 					) => {
 						if (source === undefined) return undefined;
 						const lease = acquireFn(source, linear, dimensions);
