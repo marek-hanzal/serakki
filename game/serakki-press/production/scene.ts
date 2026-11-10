@@ -87,6 +87,3 @@ export const SceneSchema = z
 	});
 
 export type SceneSchema = typeof SceneSchema;
-export namespace SceneSchema {
-	export type Type = z.infer<SceneSchema>;
-}
