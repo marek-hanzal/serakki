@@ -47,6 +47,7 @@ import { importStudioSelectedResourceFilesFx } from "~/resource-authoring/fx/imp
 import { replaceStudioCliArtworkFx } from "~/resource-authoring/fx/replaceStudioCliArtworkFx";
 import { readLocalBackendFx } from "~/application-backend/fx/readLocalBackendFx";
 import { registerPersistenceQuitFx } from "./registerPersistenceQuitFx";
+import { registerMemoryWatchdogFx } from "./registerMemoryWatchdogFx";
 import { createSteamPlatformFx } from "./createSteamPlatformFx";
 import { PlatformOverlayError } from "~/platform-overlay/error/PlatformOverlayError";
 import type { SerakkiUserDataPaths } from "~/application-data/type/SerakkiUserDataPaths";
@@ -322,6 +323,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		).pipe(Effect.ensuring(Scope.close(backendScope, Exit.void))),
 		pathRoots,
 	);
+	yield* registerMemoryWatchdogFx(writeApplicationSafelyFx).pipe(Scope.provide(backendScope));
 	const preferences = yield* createFilesystemPreferencesFx({
 		root: userDataPaths.game.root,
 	}).pipe(Scope.provide(backendScope));
