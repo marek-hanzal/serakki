@@ -24,9 +24,7 @@ export namespace evaluateProductionLineFx {
 		readonly availability: evaluateConditionGateFx.Result;
 		readonly runWhile: evaluateConditionGateFx.Result;
 		readonly input: readonly InputRun.Resolution[];
-		readonly plan?: {
-			readonly input: readonly InputRun.Plan[];
-		};
+		readonly inputPlan?: readonly InputRun.Plan[];
 	}
 }
 
@@ -77,7 +75,7 @@ export const evaluateProductionLineFx = Effect.fnUntraced(function* ({
 				availability,
 				runWhile,
 				input,
-				plan: undefined,
+				inputPlan: undefined,
 			} satisfies evaluateProductionLineFx.Result;
 		plans.push(resolved.plan);
 	}
@@ -85,11 +83,6 @@ export const evaluateProductionLineFx = Effect.fnUntraced(function* ({
 		availability,
 		runWhile,
 		input,
-		plan:
-			availability.active && runWhile.active
-				? {
-						input: plans,
-					}
-				: undefined,
+		inputPlan: availability.active && runWhile.active ? plans : undefined,
 	} satisfies evaluateProductionLineFx.Result;
 });
