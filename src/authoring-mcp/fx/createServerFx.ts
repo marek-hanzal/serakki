@@ -1,3 +1,6 @@
+import { formatBoardCommandResponseFn } from "~/authoring-mcp/fn/formatBoardCommandResponseFn";
+import { RuntimeInspectionInputSchema } from "~/studio-board/schema/RuntimeInspectionInputSchema";
+import { formatRuntimeInspectionFn } from "~/studio-board/fn/formatRuntimeInspectionFn";
 import { readAuthoringTextResultFn } from "~/authoring-mcp/fn/readAuthoringTextResultFn";
 import { readArtworkDownloadPinFn } from "~/authoring-mcp/fn/readArtworkDownloadPinFn";
 import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
@@ -141,16 +144,12 @@ const BoardSnapshotInputSchema = z
 		description: "An optional Space; omitted means the current Space.",
 	});
 
-const RuntimeSnapshotInputSchema = z
-	.object({
-		itemId: IdSchema.optional(),
-	})
-	.strict()
-	.meta({
-		$id: "urn:serakki:schema:mcp:runtime-snapshot-input",
-		title: "Live Runtime snapshot input",
-		description: "An optional live item instance ID; omitted means the complete runtime.",
-	});
+const RuntimeSnapshotInputSchema = RuntimeInspectionInputSchema.meta({
+	$id: "urn:serakki:schema:mcp:runtime-snapshot-input",
+	title: "Live Runtime snapshot input",
+	description:
+		"Optional exact itemId; sections require itemId and return only that item's counters, position or jobs. Omit sections for full diagnostics.",
+});
 
 const LineStatusInputSchema = z
 	.object({
@@ -1063,7 +1062,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								"board_command",
 								{
 									annotations: StudioToolAnnotations.replace,
-									description: `Run ordered commands on the ephemeral Board; auto-opens Board with draft Save/Discard/Cancel admission. Manual mode is required for mutations/Tick. set_time assigns game minutes without a Tick. screenshot waits for settled lighting when playback is stopped. Failure stops later steps without rollback; a failed step may have applied effects. Read a snapshot before recovery. structuredContent owns step outcomes and screenshotPublicationErrors; executionStatus unknown and requested cancellation leave settlement unconfirmed. remove_item destroys owned Inventories; cancel_job does not refund material. Screenshots return PNGs/URLs. Set publishEvidence:true to return structuredContent.evidenceUri for the captured commands and step outcomes. Result schemas: ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandStepSchema))}, ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandRequestFailureSchema))}.`,
+									description: `Run ordered commands on the ephemeral Board; response:text omits structured duplication, response:full (default) keeps typed results. runtime data.sections selects counters/position/jobs for one itemId; omitted sections retain full diagnostics. board data may be omitted; auto-opens Board with draft Save/Discard/Cancel admission. Manual mode is required for mutations/Tick. set_time assigns game minutes without a Tick. screenshot waits for settled lighting when playback is stopped. Failure stops later steps without rollback; a failed step may have applied effects. Read a snapshot before recovery. In full responses, structuredContent owns step outcomes and screenshotPublicationErrors; executionStatus unknown and requested cancellation leave settlement unconfirmed. remove_item destroys owned Inventories; cancel_job does not refund material. Screenshots return PNGs/URLs. Set publishEvidence:true to capture commands and step outcomes as an evidence resource; its URI is returned in text and, for full responses, structuredContent.evidenceUri. Result schemas: ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandStepSchema))}, ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandRequestFailureSchema))}.`,
 									inputSchema:
 										yield* createCatalogInputSchemaFx(BoardCommandSchema),
 								},
@@ -1102,7 +1101,13 @@ export const createServerFx = Effect.fn("createServerFx")(
 												requestOrigin,
 											),
 										);
-										if (capture === undefined) return response;
+										const presentFn = (value: CallToolResult) =>
+											formatBoardCommandResponseFn(
+												value,
+												result,
+												input.response,
+											);
+										if (capture === undefined) return presentFn(response);
 										const evidence = Effect.runSync(
 											boardEvidence.publishFx({
 												epoch: capture.epoch,
@@ -1116,7 +1121,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 												}),
 											}),
 										);
-										return {
+										return presentFn({
 											...response,
 											structuredContent: {
 												...response.structuredContent,
@@ -1129,7 +1134,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 																evidence.unavailable,
 														}),
 											},
-										};
+										});
 									} catch (cause) {
 										if (context.mcpReq.signal.aborted) throw cause;
 										const failure = {
@@ -1192,7 +1197,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Read complete canonical Board runtime, or the ownership closure of one live itemId, without advancing time. Output is untruncated and can be enormous; prefer runtime_instances_json for compact identities.",
+										"Read Board runtime without advancing time. With itemId, sections:[counters,position,jobs] returns readable selected fields for that exact item only; jobs exclude descendants. Omit sections for complete untruncated diagnostics (potentially enormous). Missing identities fail explicitly.",
 									inputSchema: yield* createCatalogInputSchemaFx(
 										RuntimeSnapshotInputSchema,
 									),
@@ -1207,6 +1212,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 														type: "runtime",
 														data: {
 															itemId: input.itemId,
+															sections: input.sections,
 														},
 													},
 												]).pipe(
@@ -1228,6 +1234,19 @@ export const createServerFx = Effect.fn("createServerFx")(
 																		step.status !== "success"
 																		? step.error
 																		: "Runtime snapshot did not settle.",
+																),
+															);
+														if (
+															isMatching(
+																{
+																	item: P._,
+																},
+																step.result,
+															)
+														)
+															return Effect.succeed(
+																formatRuntimeInspectionFn(
+																	step.result,
 																),
 															);
 														const heading =

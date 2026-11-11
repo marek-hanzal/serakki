@@ -1,3 +1,4 @@
+import { RuntimeInspectionInputSchema } from "~/studio-board/schema/RuntimeInspectionInputSchema";
 import { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInstancesInputSchema";
 import { z } from "zod";
 
@@ -10,6 +11,15 @@ const screenshotLimit = 4;
 
 export const BoardCommandSchema = z
 	.object({
+		response: z
+			.enum([
+				"full",
+				"text",
+			])
+			.optional()
+			.describe(
+				"full (default) retains typed results; text returns only readable content, without duplicated structured payload.",
+			),
 		publishEvidence: z
 			.boolean()
 			.optional()
@@ -152,7 +162,8 @@ export const BoardCommandSchema = z
 								.object({
 									space: IdSchema.optional(),
 								})
-								.strict(),
+								.strict()
+								.optional(),
 						})
 						.strict(),
 					z
@@ -170,12 +181,7 @@ export const BoardCommandSchema = z
 						.object({
 							id: IdSchema,
 							type: z.literal("runtime"),
-							data: z
-								.object({
-									itemId: IdSchema.optional(),
-								})
-								.strict()
-								.optional(),
+							data: RuntimeInspectionInputSchema.optional(),
 						})
 						.strict(),
 					z

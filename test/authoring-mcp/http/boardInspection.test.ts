@@ -1,0 +1,360 @@
+import { Effect, Exit, Layer, Scope } from "effect";
+import { afterEach, expect, it, vi } from "vitest";
+import { isMatching, P } from "ts-pattern";
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
+import { createStudioBoardGameResourceFx } from "~/studio-board/fx/createStudioBoardGameResourceFx";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import {
+	cleanupMcpHarnesses,
+	connectMcpClient,
+	createMcpHarness,
+	registerMcpCleanup,
+} from "./support/createMcpHarness";
+
+afterEach(async () => {
+	await cleanupMcpHarnesses();
+	vi.unstubAllGlobals();
+});
+
+it("admits optional Board data through HTTP and returns only selected live item sections in text mode", async () => {
+	const scope = Effect.runSync(Scope.make());
+	registerMcpCleanup(() => Effect.runPromise(Scope.close(scope, Exit.void)));
+	const transport = await Effect.runPromise(
+		createGameWorkerTransportFixtureFx().pipe(Scope.provide(scope)),
+	);
+	vi.stubGlobal("Worker", transport.Worker);
+	const owner = await Effect.runPromise(
+		createStudioBoardGameResourceFx().pipe(
+			Effect.provide(
+				Layer.mergeAll(
+					Layer.succeed(RendererLifecycle, IdleRendererLifecycle),
+					Layer.succeed(ApplicationDiagnostics, {
+						writeApplicationLogFx: () => Effect.void,
+						writeDiagnosticRecordFx: () => Effect.void,
+					}),
+					Layer.succeed(ProjectResourceUrls, {
+						openSessionFx: () =>
+							Effect.succeed({
+								readUrlFn: () => "test:board",
+							}),
+					}),
+				),
+			),
+		),
+	);
+	registerMcpCleanup(() => Effect.runPromise(owner.shutdownFx));
+	const config = GameConfigSchema.parse({
+		...studioTestConfig,
+		items: {
+			...studioTestConfig.items,
+			water: {
+				...studioTestConfig.items.water,
+				interval: Array.from(
+					{
+						length: 40,
+					},
+					(_, index) => ({
+						uid: `pulse:${index}`,
+						intervalMs: 1000,
+						type: "sequence",
+						outcome: [],
+					}),
+				),
+			},
+		},
+		spaces: studioTestConfig.spaces.map((space, index) =>
+			index === 0
+				? {
+						...space,
+						width: 13,
+						height: 13,
+						board: Array.from(
+							{
+								length: 56,
+							},
+							(_, cell) => ({
+								itemUid: "water",
+								x: cell % 13,
+								y: Math.floor(cell / 13),
+							}),
+						),
+					}
+				: space,
+		),
+	});
+	let dispatches = 0;
+	const { ownership, port, repository } = await createMcpHarness(
+		Effect.runPromise,
+		undefined,
+		undefined,
+		(projectId, commands) =>
+			Effect.gen(function* () {
+				dispatches += 1;
+				const snapshot = yield* repository.readProjectSnapshotFx(projectId);
+				if (snapshot === null || snapshot.status !== "changed")
+					return yield* Effect.fail(new Error("Missing project"));
+				yield* owner.syncFx(snapshot.project);
+				return yield* owner.runCommandsFx(snapshot.project, commands);
+			}),
+	);
+	const project = await Effect.runPromise(
+		repository.createProjectFx({
+			version: {
+				major: 1,
+				minor: 0,
+			},
+			config,
+			resources: [],
+		}),
+	);
+	ownership.setProjectContextFn(project.projectId);
+	await Effect.runPromise(ownership.startLocalFx);
+	const client = await connectMcpClient(port);
+	const listed = (await client.listTools()).tools.find((tool) => tool.name === "board_command");
+	const published = JSON.stringify(listed?.inputSchema);
+	expect(published).toContain('"response"');
+	expect(listed?.inputSchema).toMatchObject({
+		properties: {
+			commands: {
+				items: {
+					oneOf: expect.arrayContaining([
+						expect.objectContaining({
+							properties: expect.objectContaining({
+								type: {
+									type: "string",
+									const: "board",
+								},
+							}),
+							required: [
+								"id",
+								"type",
+							],
+						}),
+					]),
+				},
+			},
+		},
+	});
+	const commands = BoardCommandSchema.parse({
+		commands: [
+			{
+				id: "pause",
+				type: "mode",
+				data: {
+					mode: "manual",
+				},
+			},
+			{
+				id: "board",
+				type: "board",
+			},
+		],
+	}).commands;
+	await client.callTool({
+		name: "board_command",
+		arguments: {
+			commands: [
+				commands[0],
+			],
+		},
+	});
+	const full = await client.callTool({
+		name: "board_command",
+		arguments: {
+			commands,
+		},
+	});
+	expect(full.isError).not.toBe(true);
+	expect(full.structuredContent).toMatchObject({
+		status: "success",
+		steps: [
+			{
+				type: "mode",
+				status: "success",
+			},
+			{
+				type: "board",
+				result: {
+					text: expect.any(String),
+				},
+			},
+		],
+	});
+	const text = await client.callTool({
+		name: "board_command",
+		arguments: {
+			commands,
+			response: "text",
+		},
+	});
+	expect(text.isError).not.toBe(true);
+	expect(text.structuredContent).toBeUndefined();
+	expect(text.content).toEqual(full.content);
+	expect(Buffer.byteLength(JSON.stringify(text))).toBeLessThan(
+		Buffer.byteLength(JSON.stringify(full)),
+	);
+	const boardWithData = await client.callTool({
+		name: "board_command",
+		arguments: {
+			commands: [
+				{
+					id: "board",
+					type: "board",
+					data: {},
+				},
+			],
+		},
+	});
+	expect(boardWithData.isError).not.toBe(true);
+	const identities = await client.callTool({
+		name: "board_command",
+		arguments: {
+			commands: [
+				{
+					id: "instances",
+					type: "instances",
+				},
+				{
+					id: "runtime",
+					type: "runtime",
+				},
+			],
+		},
+	});
+	if (
+		!isMatching(
+			{
+				steps: [
+					{
+						type: "instances",
+						result: {
+							instances: P.array({
+								itemId: P.string,
+							}),
+						},
+					},
+					P._,
+				],
+			},
+			identities.structuredContent,
+		)
+	)
+		throw new Error("Expected live identities");
+	const itemId = identities.structuredContent.steps[0].result.instances[0]?.itemId;
+	if (itemId === undefined) throw new Error("No item");
+	const focusedFull = await client.callTool({
+		name: "board_command",
+		arguments: {
+			commands: [
+				{
+					id: "inspect",
+					type: "runtime",
+					data: {
+						itemId,
+					},
+				},
+			],
+		},
+	});
+	expect(JSON.stringify(focusedFull)).toContain("pulseSequence");
+	const selected = await client.callTool({
+		name: "board_command",
+		arguments: {
+			response: "text",
+			commands: [
+				{
+					id: "inspect",
+					type: "runtime",
+					data: {
+						itemId,
+						sections: [
+							"counters",
+							"position",
+							"jobs",
+						],
+					},
+				},
+			],
+		},
+	});
+	expect(selected.isError).not.toBe(true);
+	expect(selected.structuredContent).toBeUndefined();
+	const selectedText = JSON.stringify(selected);
+	expect(selectedText).toContain("Counters: none.");
+	expect(selectedText).toContain("Jobs owned by this item: none.");
+	expect(selectedText).toContain("Position:");
+	expect(selectedText).not.toMatch(/schedule|pulseSequence|inventor/iu);
+	const countersOnly = await client.callTool({
+		name: "runtime_snapshot",
+		arguments: {
+			itemId,
+			sections: [
+				"counters",
+			],
+		},
+	});
+	expect(countersOnly.isError).not.toBe(true);
+	expect(JSON.stringify(countersOnly)).not.toMatch(/Position:|Jobs owned|schedule/iu);
+	const missing = await client.callTool({
+		name: "board_command",
+		arguments: {
+			response: "text",
+			commands: [
+				{
+					id: "missing",
+					type: "runtime",
+					data: {
+						itemId: "absent",
+						sections: [
+							"jobs",
+						],
+					},
+				},
+				{
+					id: "skipped",
+					type: "board",
+				},
+			],
+		},
+	});
+	expect(missing.isError).toBe(true);
+	expect(JSON.stringify(missing)).toContain("does not exist");
+	expect(JSON.stringify(missing)).toContain("skipped");
+	const beforeInvalid = dispatches;
+	const invalid = await client.callTool({
+		name: "board_command",
+		arguments: {
+			commands: [
+				{
+					id: "bad",
+					type: "runtime",
+					data: {
+						sections: [
+							"jobs",
+						],
+					},
+				},
+			],
+		},
+	});
+	expect(invalid.isError).toBe(true);
+	const missingRequired = await client.callTool({
+		name: "board_command",
+		arguments: {
+			commands: [
+				{
+					id: "bad",
+					type: "mode",
+				},
+			],
+		},
+	});
+	expect(missingRequired.isError).toBe(true);
+	expect(dispatches).toBe(beforeInvalid);
+});

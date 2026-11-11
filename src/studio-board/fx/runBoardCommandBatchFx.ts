@@ -1,3 +1,5 @@
+import { readRuntimeInspectionFn } from "~/studio-board/fn/readRuntimeInspectionFn";
+import { formatRuntimeInspectionFn } from "~/studio-board/fn/formatRuntimeInspectionFn";
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
 import type { StudioBoardModeSchema } from "~/studio-board/schema/StudioBoardModeSchema";
@@ -372,7 +374,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 				case "board": {
 					const { space, text } = yield* requestFx({
 						op: "studio.boardText",
-						payload: command.data,
+						payload: command.data ?? {},
 					});
 					return {
 						type: "board" as const,
@@ -416,13 +418,22 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 								`Live item instance ${readSingleLineValueFn(String(command.data?.itemId))} does not exist.`,
 							),
 						);
+					if (command.data?.sections !== undefined && value.kind === "item") {
+						const result = readRuntimeInspectionFn(value.value, command.data.sections);
+						return {
+							type: "runtime" as const,
+							result,
+							text: formatRuntimeInspectionFn(result),
+						};
+					}
+
 					return {
 						type: "runtime" as const,
 						result: value.value,
 						text:
 							command.data?.itemId === undefined
-								? "Complete runtime state is in this step’s structured result."
-								: `Runtime details for live item instance ${escapeJsonLineSeparatorsFn(JSON.stringify(command.data.itemId))} are in this step’s structured result.`,
+								? "Complete runtime state captured for this step."
+								: `Runtime details for live item instance ${escapeJsonLineSeparatorsFn(JSON.stringify(command.data.itemId))} captured for this step.`,
 					};
 				}
 				case "instances": {
@@ -433,7 +444,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					return {
 						type: "instances" as const,
 						result,
-						text: `Read ${result.instances.length} live instance(s); ${result.missingItemIds.length} requested identity/identities missing. See this step’s structured result.`,
+						text: `Read ${result.instances.length} live instance(s); ${result.missingItemIds.length} requested identity/identities missing.`,
 					};
 				}
 				case "screenshot": {

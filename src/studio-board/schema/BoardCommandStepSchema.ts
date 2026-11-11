@@ -1,3 +1,4 @@
+import { RuntimeInspectionSchema } from "~/studio-board/schema/RuntimeInspectionSchema";
 import { z } from "zod";
 import { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
@@ -125,7 +126,10 @@ const SuccessSchema = z.discriminatedUnion("type", [
 	}).strict(),
 	SuccessBaseSchema.extend({
 		type: z.literal("runtime"),
-		result: RuntimeSnapshotSchema,
+		result: z.union([
+			RuntimeSnapshotSchema,
+			RuntimeInspectionSchema,
+		]),
 	}).strict(),
 	SuccessBaseSchema.extend({
 		type: z.literal("instances"),
