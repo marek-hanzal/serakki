@@ -508,6 +508,11 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					shadows: graphics.shadows,
 				});
 				const scale = actor.container.scale.x * actor.lifecycleLayer.scale.x;
+				// Ground-projected silhouettes lose their grounding as the visible Item rises.
+				const shadowContact = Math.max(
+					0,
+					1 - Math.max(0, actor.container.position.z) / (actor.size * 0.5),
+				);
 				const x =
 					(actor.container.position.x +
 						(actor.size * tileArtworkGroundAnchor - actor.grabOffset.x) *
@@ -549,6 +554,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					// would invalidate every source's cached light field on every animation frame.
 					if (
 						actor.assistanceOpacity < 1 ||
+						shadowContact <= 0 ||
 						!graphics.shadows ||
 						visual.item.lighting?.shadow === false
 					)
@@ -566,7 +572,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						imageAnchorX: bounds === undefined ? 0.5 : (bounds.left + bounds.right) / 2,
 						imageAnchorY: bounds?.bottom ?? 1,
 						imageTop: bounds?.top ?? 0,
-						alpha: actor.opacity * visual.opacity,
+						alpha: actor.opacity * visual.opacity * shadowContact,
 						size: imageSize,
 						primary: mask,
 						offset: visual.item.lighting?.shadowOffset,

@@ -222,7 +222,8 @@ center and bottom. That point uses the shared
 [tileArtworkGroundAnchor](../tile-rendering/constant/tileArtworkGroundAnchor.ts) at
 `(x + 2/3, y + 2/3)`, one third of the projected cell height above its front tip.
 Artwork, fake AO, sources, cast masks and origin ghosts use this anchor. Artwork and fake AO
-rise together during a lift. Cast masks stay on the Board. Locate reports the visible image
+rise together during a lift. Cast masks stay on the Board and fade with visible height,
+disappearing at half a cell size above the ground. Locate reports the visible image
 center, and picking excludes transparent padding outside those bounds.
 Pickup springs center that same visible alpha area under the pointer using the camera's ground inverse,
 independently of image padding, camera pan and zoom.
@@ -233,7 +234,8 @@ Item previews frame the visible image plus its optical quads. Tutorial framing i
 anchor. Engine cells retain their authored coordinates. It uses native
 depth ordering; the held Item moves into the
 existing foreground pass with its own optical overlays, progress above every other
-Item, then restores depth ordering on release. Ray hits select the canonical occupant rather
+Item. Other raised Items share that pass below the held Item so world Glow cannot shine
+through their artwork; grounded Items restore native depth ordering. Ray hits select the canonical occupant rather
 than the floor cell behind the visible picture. [isSpaceCellFn](../space/fn/isSpaceCellFn.ts)
 still decides whether a location exists. A hole neither receives light nor blocks light travelling
 across it. Floor stencil clips the fake contact AO to real receiving pixels without another pass.

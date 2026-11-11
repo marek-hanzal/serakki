@@ -20,11 +20,13 @@ import {
 } from "~test/tile-rendering/fx/TileActorUpdates.test/fixture";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 
+const field = vi.hoisted(() => ({ frames: Array<createLightFieldFx.Frame>() }));
 vi.mock("~/tile-rendering/fx/createLightFieldFx", () => ({
 	createLightFieldFx: vi.fn(() =>
 		Effect.succeed({
 			captureFx: Effect.void,
-			updateFx: () => Effect.void,
+			updateFx: (frame: createLightFieldFx.Frame) =>
+				Effect.sync(() => field.frames.push(frame)),
 			closeFx: Effect.void,
 		}),
 	),
@@ -253,15 +255,31 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 		expect(enabledPrimary.mock.lastCall?.[0].surface?.sourceIndex).toBe(sourceIndex.frame);
 		expect(flatAdvanced.mock.lastCall?.[0].surface).toBeUndefined();
 		expect(flatAdvanced.mock.lastCall?.[0].local.red).toBeGreaterThan(0);
+		const readReceiverCasterFn = () =>
+			field.frames.at(-1)?.casters.find((caster) => caster.ownerId === receiver.actor.instanceId);
+		expect(readReceiverCasterFn()?.alpha).toBe(1);
+		receiver.actor.container.position.z = receiver.actor.size * 0.25;
+		prepareFn();
+		expect(readReceiverCasterFn()?.alpha).toBe(0.5);
+		expect(receiver.actor.currentVisual.primary.layers.isEnabled(1)).toBe(true);
+		expect(receiver.actor.currentVisual.primary.material.depthTest).toBe(false);
+		const raisedOrder = receiver.actor.currentVisual.primary.renderOrder;
+		expect(raisedOrder).toBeGreaterThan(advanced.actor.progressBar.renderOrder);
+		receiver.actor.container.position.z = receiver.actor.size * 0.825;
+		prepareFn();
+		expect(readReceiverCasterFn()).toBeUndefined();
+		expect(receiver.actor.currentVisual.primaryOcclusion.visible).toBe(false);
 		receiver.actor.dragging = true;
 		prepareFn();
 		expect(receiver.actor.currentVisual.primary.layers.isEnabled(1)).toBe(true);
 		expect(receiver.actor.currentVisual.primary.material.depthTest).toBe(false);
 		expect(receiver.actor.currentVisual.primary.renderOrder).toBeGreaterThan(
-			advanced.actor.progressBar.renderOrder,
+			raisedOrder,
 		);
 		receiver.actor.dragging = false;
+		receiver.actor.container.position.z = 0;
 		prepareFn();
+		expect(readReceiverCasterFn()?.alpha).toBe(1);
 		expect(receiver.actor.currentVisual.primary.layers.isEnabled(0)).toBe(true);
 		expect(receiver.actor.currentVisual.primary.material.depthTest).toBe(true);
 	} finally {
