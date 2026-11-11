@@ -439,6 +439,13 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 										},
 									]),
 							{
+								value: "parent",
+								label: "Parent Board",
+								icon: Backpack,
+								description:
+									"Leave the origin Inventory beside its owner at its current position.",
+							},
+							{
 								value: "previous",
 								label: "Previous Space",
 								icon: History,
@@ -451,6 +458,9 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 									.returnType<ItemOutcomeSchema.Type["destination"]>()
 									.with("origin", () => undefined)
 									.with("previous", () => "previous")
+									.with("parent", () => ({
+										type: "parent",
+									}))
 									.with("space", () => ({
 										type: "space",
 										spaceUid: "",

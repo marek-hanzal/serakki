@@ -1,3 +1,4 @@
+import type { DropDestinationSchema } from "~/outcome/schema/DropDestinationSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
@@ -188,6 +189,12 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 							},
 							() => "Previous Space",
 						)
+						.with(
+							{
+								key: "parent",
+							},
+							() => "Parent Board",
+						)
 						.otherwise(({ key }) => `Space ${key}`),
 					missing: inventorySpaceUid !== undefined && inventorySpace === undefined,
 					...(inventorySpaceUid === undefined
@@ -336,7 +343,9 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		});
 	};
 
-	const destinationNodeFn = (destination: SpaceDestinationSchema.Type) => {
+	const destinationNodeFn = (
+		destination: SpaceDestinationSchema.Type | DropDestinationSchema.Type,
+	) => {
 		const id = readGraphSpaceDestinationIdFn(destination);
 		return id.startsWith("space:")
 			? {
@@ -348,7 +357,10 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					key: id.slice("destination:".length),
 				};
 	};
-	const destinationFn = (destination: SpaceDestinationSchema.Type, source: Source): string => {
+	const destinationFn = (
+		destination: SpaceDestinationSchema.Type | DropDestinationSchema.Type,
+		source: Source,
+	): string => {
 		const { kind, key } = destinationNodeFn(destination);
 		return nodeFn(kind, key, source);
 	};

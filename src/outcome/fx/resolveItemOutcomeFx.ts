@@ -1,3 +1,4 @@
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { match } from "ts-pattern";
 import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import { Effect } from "effect";
@@ -10,6 +11,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 /** Resolve destination and quantity only after the table admits this Item outcome. */
 export const resolveItemOutcomeFx = Effect.fnUntraced(function* ({
 	outcome,
+	origin,
 	subjectItemId,
 	interactionTargetItemId,
 }: {
@@ -19,12 +21,23 @@ export const resolveItemOutcomeFx = Effect.fnUntraced(function* ({
 			type: "item";
 		}
 	>;
+	readonly origin: BoardLocationSchema.Type;
 	readonly subjectItemId?: IdSchema.Type;
 	readonly interactionTargetItemId?: IdSchema.Type;
 }) {
 	const runtime = yield* readRuntimeFx();
 
 	const destination = yield* match(outcome.destination)
+		.with(
+			{
+				type: "parent",
+			},
+			() =>
+				Effect.succeed({
+					type: "parent",
+					originSpace: origin.space,
+				} satisfies ResolvedOutcome.DropDestination),
+		)
 		.with(undefined, () => Effect.succeed(undefined))
 		.with("previous", () =>
 			Effect.succeed({

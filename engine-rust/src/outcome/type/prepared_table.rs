@@ -22,6 +22,9 @@ pub enum Placement {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum DropDestination {
+    Parent {
+        origin_space: String,
+    },
     Space {
         space_uid: String,
     },

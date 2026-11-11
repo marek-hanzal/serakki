@@ -27,6 +27,21 @@ export const resolveDropPlacementFx = Effect.fnUntraced(function* ({
 			origin,
 			facts: [],
 		};
+	// Parent binds the captured physical room to live ownership, never to the placement anchor.
+	if (destination.type === "parent") {
+		const owner = runtime.items.find((item) =>
+			Object.values(item.inventories ?? {}).includes(destination.originSpace),
+		);
+		if (owner === undefined)
+			return yield* new DropDestinationUnavailableError({
+				reason: "missing-owner",
+			});
+		return {
+			runtime,
+			origin: owner.location,
+			facts: [],
+		};
+	}
 	const resolved = yield* (() => {
 		switch (destination.type) {
 			case "previous": {

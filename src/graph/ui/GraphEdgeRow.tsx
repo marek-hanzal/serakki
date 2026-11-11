@@ -1,7 +1,7 @@
+import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphOperationOutcomeFn } from "~/graph/fn/readGraphOperationOutcomeFn";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
-import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { GraphEdgeKindLabels } from "~/graph/constant/GraphEdgeKindLabels";
 import { isMatching, match, P } from "ts-pattern";
@@ -350,7 +350,7 @@ export const GraphEdgeRow = ({
 								{annotations.outcome.destination === undefined ? null : (
 									<DetailFact
 										label="Destination"
-										value={readSpaceDestinationLabelFn(
+										value={readDropDestinationLabelFn(
 											annotations.outcome.destination,
 										)}
 									/>

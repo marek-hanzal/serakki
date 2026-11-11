@@ -8,6 +8,7 @@ export const readDropDestinationLabelFn = (
 	destination: DropDestinationSchema.Type,
 	spaces?: readonly SpaceSchema.Type[],
 ): string => {
+	if (destination !== "previous" && destination.type === "parent") return "Parent Board";
 	const label = readSpaceDestinationLabelFn(destination, spaces);
 	return match(destination)
 		.with(

@@ -57,7 +57,8 @@ describe("compileGameSourceFx", () => {
 		if (
 			leaf?.type !== "item" ||
 			leaf.destination === undefined ||
-			leaf.destination === "previous"
+			leaf.destination === "previous" ||
+			leaf.destination.type !== "inventory"
 		)
 			throw new Error("Expected an authored Inventory Drop");
 		leaf.destination.spaceUid = "__proto__";

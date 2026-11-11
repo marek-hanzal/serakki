@@ -61,7 +61,7 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"space-reset-target":
 		"Outcome owner → explicit global instance definition targeted by rebuild.",
 	"item-space":
-		"Outcome owner → explicit Item placement destination: a global Space definition, Previous Space or an Inventory recipe. An explicit Drop position contributes its target Space and coordinates. This does not identify a live room instance.",
+		"Outcome owner → explicit Item placement destination: a global Space definition, Parent Board, Previous Space or an Inventory recipe. An explicit Drop position contributes its target Space and coordinates. This does not identify a live room instance.",
 	"playlist-outcome":
 		"Outcome owner → selected background playlist by UID; a command reference, never a material-production flow.",
 	"inventory-space":
@@ -89,7 +89,7 @@ export const readGraphSchemaTextFn = () =>
 			condition: "condition:[owner Item UID,local Condition UID] (JSON tuple)",
 			counter: "counter:<project Counter UID>",
 			destination:
-				"destination:previous or destination:inventory:<exact Space UID>; authored recipes, never exact runtime instances",
+				"destination:parent, destination:previous or destination:inventory:<exact Space UID>; authored recipes, never exact runtime instances",
 			start: "start",
 			semantics:
 				"Every node carries id, kind and a required human-readable title. Inventory destination nodes also carry spaceUid; matching recipes share one runtime Space only on the same exact live owner instance. Exact owners remain on operations and occurrence source paths. Missing authored references remain inspectable. Node identity is distinct from operation identity. Titles travel with references so discovery needs no item lookup just to name an entity.",

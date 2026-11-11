@@ -128,6 +128,9 @@ fn destination(
         }));
     }
     Ok(Some(match text(value, "type")? {
+        "parent" => DropDestination::Parent {
+            origin_space: context.origin.space.clone(),
+        },
         "space" => DropDestination::Space {
             space_uid: text(value, "spaceUid")?.to_owned(),
         },

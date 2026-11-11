@@ -166,6 +166,7 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 					}
 					case "item": {
 						result = yield* resolveItemOutcomeFx({
+							origin,
 							subjectItemId: ownerItemId,
 							outcome: operation,
 							interactionTargetItemId,

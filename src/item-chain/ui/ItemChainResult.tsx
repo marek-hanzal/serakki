@@ -1,6 +1,6 @@
+import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
 import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
-import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { ArrowRight } from "lucide-react";
 import { useMemo } from "react";
@@ -366,7 +366,7 @@ const Relationship = ({
 						{itemOutcome.placement === "random" ? "Random placement" : "Drop"}
 						{itemOutcome.destination === undefined
 							? ""
-							: ` · ${readSpaceDestinationLabelFn(itemOutcome.destination)}`}
+							: ` · ${readDropDestinationLabelFn(itemOutcome.destination)}`}
 						{itemOutcome.target?.type === "position"
 							? ` · ${readDropTargetLabelFn({
 									target: itemOutcome.target,

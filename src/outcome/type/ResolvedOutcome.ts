@@ -65,6 +65,10 @@ export namespace ResolvedOutcome {
 	}
 	export type DropDestination =
 		| {
+				readonly type: "parent";
+				readonly originSpace: IdSchema.Type;
+		  }
+		| {
 				readonly type: "space";
 				readonly spaceUid: IdSchema.Type;
 		  }

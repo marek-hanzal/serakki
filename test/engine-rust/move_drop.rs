@@ -652,6 +652,28 @@ fn placement_keeps_identity_and_active_geometry_without_contacts_or_partial_quan
     assert_eq!(parcel.location.space, ROOM);
     assert_eq!(parcel.location.position, Position { x: 2, y: 0 });
 
+    // Parent follows this exact Inventory owner after relocation, independently of navigation.
+    let parcel_id = parcel.id.clone();
+    let parcel_counters = parcel.counters.clone();
+    run(
+        &mut runtime,
+        &parcel_id,
+        vec![
+            json!({ "type": "item", "subject": "self", "placement": "drop", "destination": { "type": "parent" } }),
+        ],
+        &config,
+        &mut identity,
+    );
+    let returned = owner(&runtime.checkpoint().state, &parcel_id);
+    assert_eq!(returned.location.space, REMOTE);
+    assert_eq!(returned.location.position, Position { x: 1, y: 0 });
+    assert_eq!(returned.counters, parcel_counters);
+    assert_eq!(runtime.checkpoint().state.current_space, HOME);
+    assert_eq!(
+        runtime.checkpoint().state.previous_space,
+        before.state.previous_space
+    );
+
     let positioned = json!({ "type": "item", "subject": "item", "itemUid": "parcel", "quantity": { "min": 2, "max": 2 }, "placement": "drop", "target": { "type": "position", "spaceUid": "fresh", "x": 1, "y": 0 } });
     run(
         &mut runtime,

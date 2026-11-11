@@ -32,6 +32,7 @@ export const ItemOutcomeSchema = z
 				.union([
 					DropDestinationSchema.options[0],
 					DropDestinationSchema.options[1],
+					DropDestinationSchema.options[3],
 					DropDestinationSchema.options[2].extend({
 						owner: z.literal("interaction-target"),
 					}),

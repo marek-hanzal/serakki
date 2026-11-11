@@ -143,6 +143,25 @@ fn destination(
     } else {
         match destination {
             None => return Ok((origin.clone(), Vec::new())),
+            Some(DropDestination::Parent { origin_space }) => {
+                let owner = draft
+                    .state
+                    .items
+                    .iter()
+                    .find(|item| {
+                        item.inventories.as_ref().is_some_and(|bindings| {
+                            bindings.values().any(|space| space == origin_space)
+                        })
+                    })
+                    .ok_or_else(|| {
+                        destination_unavailable(
+                            None,
+                            DropDestinationFailure::MissingOwner,
+                            "missing-owner",
+                        )
+                    })?;
+                return Ok((owner.location.clone(), Vec::new()));
+            }
             Some(DropDestination::Previous { space }) => (
                 space.clone().ok_or_else(|| {
                     destination_unavailable(

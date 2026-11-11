@@ -24,6 +24,14 @@ export const DropDestinationSchema = z
 					),
 			})
 			.strict(),
+		z
+			.object({
+				type: z.literal("parent"),
+			})
+			.strict()
+			.describe(
+				"One level out of the physical origin Inventory, beside its exact owner at its current Board cell. Missing owner blocks; never follows player navigation.",
+			),
 	])
 	.meta({
 		id: "DropDestinationSchema",
