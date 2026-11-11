@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794402748782,
+	"revision": 1794420203660,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -88314,6 +88314,11 @@
 			"title": "Mouse Right"
 		},
 		{
+			"uid": "07267533-ba97-43d1-bbee-d28cbf31aa7c",
+			"type": "artwork",
+			"title": "Dwarf Carrying Firewood"
+		},
+		{
 			"uid": "0759cc0e-e1bb-4592-906a-979153571030.material.mask",
 			"type": "material",
 			"title": "Hammer"
@@ -88519,6 +88524,11 @@
 			"title": "Coffee Farm"
 		},
 		{
+			"uid": "12c03a46-1a9d-4355-997a-05dfde43114c",
+			"type": "artwork",
+			"title": "Dwarf Chopping Wood"
+		},
+		{
 			"uid": "12e7913b-57cd-42cd-9db2-4f7e45c49b38.material.mask",
 			"type": "material",
 			"title": "Spoiled Sausage"
@@ -88627,6 +88637,11 @@
 			"uid": "17140ee9-cb17-4459-86c9-0cd26a951522",
 			"type": "artwork",
 			"title": "Unlit Campfire Normal"
+		},
+		{
+			"uid": "17719a50-f62e-4934-8147-460bb28324d7",
+			"type": "artwork",
+			"title": "Dwarf Carrying Axe Specular"
 		},
 		{
 			"uid": "17c9183e-a94a-409f-bac9-c4fcd09863df.material.mask",
@@ -88739,6 +88754,11 @@
 			"title": "Spoiled Beer Barrel"
 		},
 		{
+			"uid": "1c46fccd-3736-4a41-987a-d1d31fb70a03",
+			"type": "artwork",
+			"title": "Dwarf Carrying Log Normal"
+		},
+		{
 			"uid": "1d6b8608-b021-4228-b72a-c04e9f83150e.material.mask",
 			"type": "material",
 			"title": "Sheep Farm"
@@ -88752,6 +88772,11 @@
 			"uid": "1e231115-d4c0-47fd-ad2e-7cae8dfaa57d.material.mask",
 			"type": "material",
 			"title": "Dirty Wooden Scoop"
+		},
+		{
+			"uid": "1e799474-78cc-4d18-b7ca-9cf8cbaaed7a",
+			"type": "artwork",
+			"title": "Dwarf Carrying Firewood Transmission"
 		},
 		{
 			"uid": "1e8b0591-fdd5-48ef-80d6-d7d1ff11583b.material.mask",
@@ -88777,6 +88802,11 @@
 			"uid": "1efb3376-b32e-410b-94f3-9dd640f478ba.material.mask",
 			"type": "material",
 			"title": "Spoiled Fruit Crate"
+		},
+		{
+			"uid": "20186e29-a2f8-47a9-91b5-3647e9a4bf61",
+			"type": "artwork",
+			"title": "Dwarf Carrying Axe Thickness"
 		},
 		{
 			"uid": "215e3600-89f7-45cc-ad45-45f810b23ab9.material.mask",
@@ -88817,6 +88847,11 @@
 			"uid": "22ba494b-fdd8-4738-96c3-78c8c541bf2f.material.mask",
 			"type": "material",
 			"title": "Well Fed Wolf"
+		},
+		{
+			"uid": "2313a9d2-4429-4b6a-ba5f-ca75edcf2d9a",
+			"type": "artwork",
+			"title": "Dwarf Carrying Firewood Thickness"
 		},
 		{
 			"uid": "23981c8e-664b-43e7-acd0-245bd34d3867.material.mask",
@@ -88944,6 +88979,11 @@
 			"title": "Empty Chicken Coop"
 		},
 		{
+			"uid": "2b3ad2e5-4579-4762-b650-fd6af95886fb",
+			"type": "artwork",
+			"title": "Dwarf Carrying Log Transmission"
+		},
+		{
 			"uid": "2b4e3196-71b7-4219-a27d-73135f2908ee.material.mask",
 			"type": "material",
 			"title": "Corn Kernels"
@@ -88979,6 +89019,11 @@
 			"title": "Dirty Clay Bowl"
 		},
 		{
+			"uid": "2cd23d5d-c66f-4976-8ff0-6705fc4a13a8",
+			"type": "artwork",
+			"title": "Chopping Block With Log Normal"
+		},
+		{
 			"uid": "2ce5c9db-66be-48a2-bc5f-9d8763e76b64.material.mask",
 			"type": "material",
 			"title": "Glowing Charcoal"
@@ -89012,6 +89057,11 @@
 			"uid": "2dec4d70-0161-4920-9c10-c0e3b5f86be5.material.mask",
 			"type": "material",
 			"title": "Spoiled Animal Fat"
+		},
+		{
+			"uid": "2e6d80a3-7525-49b6-a742-fc145b1ec109",
+			"type": "artwork",
+			"title": "Dwarf Chopping Wood Thickness"
 		},
 		{
 			"uid": "2e89fe09-12f1-4459-9588-ef7ef03bd005.material.mask",
@@ -89237,6 +89287,11 @@
 			"uid": "3924cca4-92ce-42b9-aa69-98a166e59d02.material.mask",
 			"type": "material",
 			"title": "Cotton Wool"
+		},
+		{
+			"uid": "3931abf2-ccd5-4371-903c-1aeced1e056e",
+			"type": "artwork",
+			"title": "Dwarf Chopping Wood Metallic"
 		},
 		{
 			"uid": "39875905-ff6b-4a48-b03c-030a8bc46582.material.mask",
@@ -89484,6 +89539,11 @@
 			"title": "Cauldron With Vegetables"
 		},
 		{
+			"uid": "438ccf37-5a2b-4f82-bc2c-3728e7192eed",
+			"type": "artwork",
+			"title": "Dwarf Chopping Wood Roughness"
+		},
+		{
 			"uid": "439285ec-328c-45b6-a2ca-22a6417786e7.material.mask",
 			"type": "material",
 			"title": "Key T6"
@@ -89532,6 +89592,11 @@
 			"uid": "454ceef3-474b-4b58-8890-7cb2dd072a8e.material.mask",
 			"type": "material",
 			"title": "Stonemason Camp"
+		},
+		{
+			"uid": "458d3038-8c58-40e3-a534-2858ec033662",
+			"type": "artwork",
+			"title": "Chopping Block With Log Specular"
 		},
 		{
 			"uid": "45cf7619-3221-4577-b205-11084d61c2ac.material.mask",
@@ -89657,6 +89722,11 @@
 			"uid": "4aa24cdd-5447-421c-a99f-f6999d5000c3.material.mask",
 			"type": "material",
 			"title": "Grass Field"
+		},
+		{
+			"uid": "4aa9bd6d-c38e-476b-b7f5-aab055c497a0",
+			"type": "artwork",
+			"title": "Empty Wicker Basket Roughness"
 		},
 		{
 			"uid": "4aaeab82-afdf-49fb-992d-9377d07026e9.material.mask",
@@ -89944,6 +90014,11 @@
 			"title": "Dwarf With Pickaxe Thickness"
 		},
 		{
+			"uid": "5b41786d-de08-47c2-943e-f188f6980322",
+			"type": "artwork",
+			"title": "Dwarf Carrying Axe Transmission"
+		},
+		{
 			"uid": "5bf7d3db-e639-4317-85f7-a4bf4d3b0418.material.mask",
 			"type": "material",
 			"title": "Empty Honeycomb"
@@ -89957,6 +90032,11 @@
 			"uid": "5cb4be5a-848d-4a07-9122-e53c59c78f3f.material.mask",
 			"type": "material",
 			"title": "Labor T3"
+		},
+		{
+			"uid": "5ce968de-15f9-4cd4-8066-c34afb43133c",
+			"type": "artwork",
+			"title": "Dwarf Carrying Log Metallic"
 		},
 		{
 			"uid": "5d277cc9-abff-4082-8e0e-854fecc17f09.material.mask",
@@ -89982,6 +90062,11 @@
 			"uid": "5e198b58-ee40-4282-ac4d-62a65350ccc2.material.mask",
 			"type": "material",
 			"title": "Haunted Bed Beer"
+		},
+		{
+			"uid": "5ef80102-488c-43ef-8732-20cfa4bddc82",
+			"type": "artwork",
+			"title": "Dwarf Carrying Log Roughness"
 		},
 		{
 			"uid": "5f25c72c-a466-444b-9efa-82cac714a9fc.material.mask",
@@ -90057,6 +90142,11 @@
 			"uid": "624bb35d-f96d-4c1b-9886-0cb05c8d20fd.material.mask",
 			"type": "material",
 			"title": "Scythe"
+		},
+		{
+			"uid": "624ed20a-7714-4a0a-8ea5-7f2ba3854121",
+			"type": "artwork",
+			"title": "Chopping Block With Log"
 		},
 		{
 			"uid": "6279f447-c76b-49dc-91c3-2d4cee151415.material.mask",
@@ -90484,6 +90574,11 @@
 			"title": "Empty Painted Pitcher"
 		},
 		{
+			"uid": "793c581f-9d90-44c9-b8f9-77037a2a0d60",
+			"type": "artwork",
+			"title": "Dwarf Carrying Log"
+		},
+		{
 			"uid": "795b3b9c-9863-4bf8-99fa-abf92523e53f.material.mask",
 			"type": "material",
 			"title": "Arrowheads"
@@ -90542,6 +90637,11 @@
 			"uid": "7b991553-bb00-4a44-8e92-f30893a4d4c1.material.mask",
 			"type": "material",
 			"title": "Knife"
+		},
+		{
+			"uid": "7bb44993-2289-413b-ab0d-618c0cba9b43",
+			"type": "artwork",
+			"title": "Dwarf Carrying Axe"
 		},
 		{
 			"uid": "7c3ec432-0203-46ae-843a-58e45f2fff3c.material.mask",
@@ -90989,6 +91089,11 @@
 			"title": "Grim Reaper"
 		},
 		{
+			"uid": "969da2d7-dc96-42cd-a00e-854ab317a5ee",
+			"type": "artwork",
+			"title": "Dwarf Carrying Firewood Metallic"
+		},
+		{
 			"uid": "96a3e732-8a54-4f6e-821c-b4bf4b2cec8d.material.mask",
 			"type": "material",
 			"title": "Wooden Scoop"
@@ -91067,6 +91172,11 @@
 			"uid": "9aa9e6cb-0ca3-4783-ae1a-83bea6942e91.material.mask",
 			"type": "material",
 			"title": "Recovering Wolf"
+		},
+		{
+			"uid": "9ab70d63-bae6-4b45-8ad7-9fb497c847af",
+			"type": "artwork",
+			"title": "Empty Wicker Basket Normal Final"
 		},
 		{
 			"uid": "9b743408-7368-4479-b06b-d2cd618047f4.material.mask",
@@ -91232,6 +91342,11 @@
 			"uid": "a6377ffd-15ba-44dc-8e8e-ef0fe0e17918.material.mask",
 			"type": "material",
 			"title": "Stone Source Depleted"
+		},
+		{
+			"uid": "a63c48bd-0d78-4663-ab94-0b51412809e9",
+			"type": "artwork",
+			"title": "Dwarf Carrying Firewood Roughness"
 		},
 		{
 			"uid": "a65e6849-29c1-40b2-8a9c-26868a7a7dff.material.mask",
@@ -91449,6 +91564,11 @@
 			"title": "Clay Bowl With Water"
 		},
 		{
+			"uid": "afe6a6ec-328b-470f-9eb3-c98378e7f47e",
+			"type": "artwork",
+			"title": "Dwarf Carrying Axe Metallic"
+		},
+		{
 			"uid": "afltbo7chaacqih2cmn15hbl",
 			"type": "artwork",
 			"title": "Cauldron With Ice"
@@ -91644,6 +91764,11 @@
 			"title": "Mana Reservoir"
 		},
 		{
+			"uid": "b01297a3-f6ac-4cbf-981e-75ef09813434",
+			"type": "artwork",
+			"title": "Empty Wicker Basket Specular"
+		},
+		{
 			"uid": "b03deb09-2439-439d-963f-f823839c91e8.material.mask",
 			"type": "material",
 			"title": "Arrow Down"
@@ -91777,6 +91902,11 @@
 			"uid": "b44da378-0c27-4a78-85b0-8761a37ababa.material.mask",
 			"type": "material",
 			"title": "Copper Bathtub With Water"
+		},
+		{
+			"uid": "b45428a1-a040-414e-9a31-bd2a166ddec6",
+			"type": "artwork",
+			"title": "Dwarf Carrying Log Specular"
 		},
 		{
 			"uid": "b4iu9hqidvxt0ps0h2i4v1nq",
@@ -91937,6 +92067,11 @@
 			"uid": "b9cbde93-e166-4c40-beef-c1add9a4978b.material.mask",
 			"type": "material",
 			"title": "Beagle Puppy Tearing Pillow With Coins"
+		},
+		{
+			"uid": "ba7e7826-57e4-466e-8912-f89edb95a8aa",
+			"type": "artwork",
+			"title": "Empty Wicker Basket"
 		},
 		{
 			"uid": "ba8yybck1l5zjee9j4i5et9e",
@@ -92384,6 +92519,11 @@
 			"title": "Sweet Pastry"
 		},
 		{
+			"uid": "c4b349cb-2c09-4fcd-87dc-33de8fbf2a39",
+			"type": "artwork",
+			"title": "Dwarf Chopping Wood Normal"
+		},
+		{
 			"uid": "c4by6gcy972xr9i4cill94d9",
 			"type": "artwork",
 			"title": "Raw Ruby"
@@ -92592,6 +92732,11 @@
 			"uid": "cddbc76a-e912-4fb7-8a48-e3fadb190f38.material.mask",
 			"type": "material",
 			"title": "Stone T2"
+		},
+		{
+			"uid": "ce3ff6de-ba64-43c0-90ba-65620c376601",
+			"type": "artwork",
+			"title": "Dwarf Carrying Log Thickness"
 		},
 		{
 			"uid": "ce5c81ce-32ef-4f6b-83e4-585a3c579602",
@@ -92819,6 +92964,11 @@
 			"title": "Sick Beagle"
 		},
 		{
+			"uid": "d009c1b2-8bdb-454b-9532-0d2d88bfb008",
+			"type": "artwork",
+			"title": "Dwarf Carrying Axe Normal"
+		},
+		{
 			"uid": "d0104bbe-13b2-4a77-b7fb-3f5639816a34.material.mask",
 			"type": "material",
 			"title": "Scissors"
@@ -92862,6 +93012,11 @@
 			"uid": "d1nx3rme3j7j161hpd2cu7jv",
 			"type": "artwork",
 			"title": "Composting Workshop"
+		},
+		{
+			"uid": "d242003c-4cbf-463e-9472-178e8462fb1e",
+			"type": "artwork",
+			"title": "Dwarf Chopping Wood Specular"
 		},
 		{
 			"uid": "d2440gptyyn5wph108va7147",
@@ -92912,6 +93067,11 @@
 			"uid": "d3ef8956-f136-4af3-95fc-07ed1aa80018.material.mask",
 			"type": "material",
 			"title": "Knowledge T4"
+		},
+		{
+			"uid": "d43f1a4b-b58a-42c9-afec-8c4abea95119",
+			"type": "artwork",
+			"title": "Dwarf Chopping Wood Transmission"
 		},
 		{
 			"uid": "d45f7c15-d420-4703-b86a-b81e62ecb3aa.material.mask",
@@ -92992,6 +93152,16 @@
 			"uid": "d6be5765-d773-4f4f-8006-42216ad90abf.material.mask",
 			"type": "material",
 			"title": "Sugar"
+		},
+		{
+			"uid": "d6ea5586-af81-4737-a4e2-18be236672de",
+			"type": "artwork",
+			"title": "Chopping Block With Log Roughness"
+		},
+		{
+			"uid": "d6f3a302-bf56-4988-bc80-01a453fc5998",
+			"type": "artwork",
+			"title": "Dwarf Carrying Firewood Specular"
 		},
 		{
 			"uid": "d6hbkv4992erhcqgv63v65mp",
@@ -93539,6 +93709,11 @@
 			"title": "Yarn"
 		},
 		{
+			"uid": "e89bc2ef-03d6-4b56-b4d7-dc99c4435e4d",
+			"type": "artwork",
+			"title": "Dwarf Carrying Axe Roughness"
+		},
+		{
 			"uid": "e8cbed48-652f-42fc-8748-3a22ed9c7150.material.mask",
 			"type": "material",
 			"title": "Clay Bowl With Cream"
@@ -93687,6 +93862,11 @@
 			"uid": "ee094d36-04bf-498c-98d3-e3e5f00b90f2.material.mask",
 			"type": "material",
 			"title": "Compost"
+		},
+		{
+			"uid": "ee22c5d8-6473-4945-927f-6adafd08a6aa",
+			"type": "artwork",
+			"title": "Dwarf Carrying Firewood Normal"
 		},
 		{
 			"uid": "ee418abc-17ea-4a45-9a6d-fb66b98713b8.material.mask",
