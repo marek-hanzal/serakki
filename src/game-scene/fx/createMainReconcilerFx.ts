@@ -737,6 +737,16 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 					popAtDestination.add(item.id);
 					continue;
 				}
+				const contactLocation = moveInteractionTargetsBySource
+					.get(origin.item.id)
+					?.at(-1)?.targetLocation;
+				// A retired mover's result at contact belongs to landing, not a second output flight.
+				if (
+					!nextById.has(origin.item.id) &&
+					contactLocation !== undefined &&
+					isSameTileActorLocationFn(contactLocation, item.location)
+				)
+					continue;
 				// A departing owner still anchors outputs; its own former cell crossfades in place.
 				if (
 					hint.origin !== undefined &&

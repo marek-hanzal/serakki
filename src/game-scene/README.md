@@ -125,9 +125,12 @@ authored Material or Engine state.
   choreography. Departures without an admitted target use the ordinary fade.
 - Move keeps the same actor and uses a short hop along the placement arc for each visible step.
   When Move interacts with an occupied cell, its actor lands at the target before the target's
-  ordinary Apply/Receive replacement or departure begins. A surviving actor then hops to its
-  canonical relocation cell. A redirected hop starts at the visible height and adjusts its lift
-  to keep repeated redirects from accumulating height. Each source retains its active contact and
+  ordinary Apply/Receive replacement or departure begins. A retired source's result in that
+  contacted cell also waits for landing and crossfades there; it never flies from the source's
+  former pose alongside the original actor. Other originated outputs keep their ordinary flights.
+  A surviving actor then hops to its canonical relocation cell. A redirected hop starts at the
+  visible height and adjusts its lift to keep repeated redirects from accumulating height.
+  Each source retains its active contact and
   at most the newest queued contact. Faster commits replace older queued destinations and immediately
   release their stale targets. The scene removes completed contacts.
   `move-contact` hints precede ordinary departure feedback. An outgoing actor

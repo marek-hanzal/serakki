@@ -84,7 +84,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		expect(target.closed).toBe(false);
 	});
 
-	it("travels a Move interaction source before crossfading its replaced target across later publications", () => {
+	it("keeps a Move source visible until its replacement crossfades at the contacted target", () => {
 		const source = createItem("runtime:wolf", boardLocation);
 		const targetLocation = {
 			...boardLocation,
@@ -100,6 +100,13 @@ describe("main reconciliation / snapshot ownership", () => {
 		const output = createItem("runtime:key", boardLocation, {
 			itemUid: "key",
 		});
+		const distantOutput = createItem("runtime:splinter", {
+			...boardLocation,
+			position: {
+				x: 2,
+				y: 1,
+			},
+		});
 		const sourceActor = createActor(source);
 		const targetActor = createActor(target);
 		const harness = createReconcilerHarness({
@@ -109,6 +116,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		projectionState.main = [
 			replacement,
 			output,
+			distantOutput,
 		];
 		const runtimeItem = createRuntimeItem;
 		Effect.runSync(
@@ -131,10 +139,24 @@ describe("main reconciliation / snapshot ownership", () => {
 						},
 						{
 							type: "item:spawned",
+							itemId: replacement.id,
+							itemUid: replacement.itemUid,
+							originItemId: source.id,
+							location: replacement.location,
+						},
+						{
+							type: "item:spawned",
 							itemId: output.id,
 							itemUid: output.itemUid,
 							originItemId: target.id,
 							location: output.location,
+						},
+						{
+							type: "item:spawned",
+							itemId: distantOutput.id,
+							itemUid: distantOutput.itemUid,
+							originItemId: source.id,
+							location: distantOutput.location,
 						},
 					],
 					{
@@ -145,6 +167,7 @@ describe("main reconciliation / snapshot ownership", () => {
 						items: [
 							runtimeItem(replacement),
 							runtimeItem(output),
+							runtimeItem(distantOutput),
 						],
 					},
 				),
@@ -152,12 +175,20 @@ describe("main reconciliation / snapshot ownership", () => {
 		);
 		expect(harness.travels).toHaveLength(1);
 		expect(harness.travels[0]?.actor).toBe(sourceActor);
+		expect(harness.actors.has(replacement.id)).toBe(false);
+		expect(harness.arrivals.map(({ actor }) => actor.item.id)).toEqual([
+			output.id,
+			distantOutput.id,
+		]);
+		expect(sourceActor.item).toBe(source);
 		expect(sourceActor.container.parent).toBe(harness.transientActorLayer);
 		expect(harness.disappears).toHaveLength(0);
 		expect(targetActor.item.itemUid).toBe(target.itemUid);
 		Effect.runSync(harness.reconciler.reconcileFx(transition(3)));
 		expect(sourceActor.closed).toBe(false);
 		expect(targetActor.item.itemUid).toBe(target.itemUid);
+		expect(harness.actors.has(replacement.id)).toBe(false);
+		expect(harness.crossfades).toHaveLength(0);
 		harness.travels[0]?.onCompleteFn?.();
 		expect(harness.crossfades).toHaveLength(1);
 		expect(harness.crossfades[0]?.outgoing).toBe(targetActor);
