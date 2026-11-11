@@ -1,6 +1,13 @@
 // @vitest-environment jsdom
 import { Effect } from "effect";
-import { Group, Mesh, BufferGeometry, MeshBasicNodeMaterial, Quaternion } from "three/webgpu";
+import {
+	Group,
+	Mesh,
+	BufferGeometry,
+	MeshBasicMaterial,
+	MeshBasicNodeMaterial,
+	Quaternion,
+} from "three/webgpu";
 import { expect, it, vi } from "vitest";
 import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
@@ -20,7 +27,9 @@ import {
 } from "~test/tile-rendering/fx/TileActorUpdates.test/fixture";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 
-const field = vi.hoisted(() => ({ frames: Array<createLightFieldFx.Frame>() }));
+const field = vi.hoisted(() => ({
+	frames: Array<createLightFieldFx.Frame>(),
+}));
 vi.mock("~/tile-rendering/fx/createLightFieldFx", () => ({
 	createLightFieldFx: vi.fn(() =>
 		Effect.succeed({
@@ -45,6 +54,25 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 	const receiverItem = {
 		...base,
 		id: "receiver:flat",
+		material: {
+			...base.material,
+			definition: {
+				...base.material.definition,
+				glow: {
+					artworkUid: "glow",
+					color: "#FFFFFF",
+					intensity: 1,
+					offset: {
+						x: 0,
+						y: 0,
+					},
+					bloom: {
+						intensity: 1,
+						radius: 0.2,
+					},
+				},
+			},
+		},
 	};
 	const advancedItem = {
 		...base,
@@ -235,7 +263,7 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 			material: {
 				...base.material,
 				definition: {
-					...base.material.definition,
+					...receiverItem.material.definition,
 					specular: {
 						factor: 1,
 					},
@@ -255,8 +283,27 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 		expect(enabledPrimary.mock.lastCall?.[0].surface?.sourceIndex).toBe(sourceIndex.frame);
 		expect(flatAdvanced.mock.lastCall?.[0].surface).toBeUndefined();
 		expect(flatAdvanced.mock.lastCall?.[0].local.red).toBeGreaterThan(0);
+		const visual = receiver.actor.currentVisual;
+		visual.primaryGlowTexture = visual.shadowMask?.texture;
+		visual.primaryGlowBloom = visual.shadowMask?.texture;
+		const glowMeshes = visual.container.children.filter(
+			(mesh) => mesh.name === "MaterialGlow" || mesh.name === "MaterialGlowBloom",
+		);
+		expect(glowMeshes).toHaveLength(2);
+		const expectGlowClippingFn = (clipped: boolean) => {
+			for (const mesh of glowMeshes) {
+				if (!(mesh instanceof Mesh) || !(mesh.material instanceof MeshBasicMaterial))
+					throw new Error("Missing Glow material.");
+				expect(mesh.visible).toBe(true);
+				expect(mesh.material.stencilWrite).toBe(clipped);
+			}
+		};
+		prepareFn();
+		expectGlowClippingFn(true);
 		const readReceiverCasterFn = () =>
-			field.frames.at(-1)?.casters.find((caster) => caster.ownerId === receiver.actor.instanceId);
+			field.frames
+				.at(-1)
+				?.casters.find((caster) => caster.ownerId === receiver.actor.instanceId);
 		expect(readReceiverCasterFn()?.alpha).toBe(1);
 		receiver.actor.container.position.z = receiver.actor.size * 0.25;
 		prepareFn();
@@ -271,14 +318,14 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 		expect(receiver.actor.currentVisual.primaryOcclusion.visible).toBe(false);
 		receiver.actor.dragging = true;
 		prepareFn();
+		expectGlowClippingFn(false);
 		expect(receiver.actor.currentVisual.primary.layers.isEnabled(1)).toBe(true);
 		expect(receiver.actor.currentVisual.primary.material.depthTest).toBe(false);
-		expect(receiver.actor.currentVisual.primary.renderOrder).toBeGreaterThan(
-			raisedOrder,
-		);
+		expect(receiver.actor.currentVisual.primary.renderOrder).toBeGreaterThan(raisedOrder);
 		receiver.actor.dragging = false;
 		receiver.actor.container.position.z = 0;
 		prepareFn();
+		expectGlowClippingFn(true);
 		expect(readReceiverCasterFn()?.alpha).toBe(1);
 		expect(receiver.actor.currentVisual.primary.layers.isEnabled(0)).toBe(true);
 		expect(receiver.actor.currentVisual.primary.material.depthTest).toBe(true);

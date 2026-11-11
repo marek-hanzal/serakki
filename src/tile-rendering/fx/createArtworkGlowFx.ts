@@ -24,6 +24,7 @@ export namespace createArtworkGlowFx {
 			readonly texture?: Texture;
 			readonly bloom?: Texture;
 			readonly size: number;
+			readonly clipToBoard?: boolean;
 		}) => Effect.Effect<void>;
 		readonly closeFx: Effect.Effect<void>;
 	}
@@ -88,6 +89,9 @@ export const createArtworkGlowFx = Effect.fn("createArtworkGlowFx")(function* (
 			halo.visible =
 				glow.visible && definition.bloom.intensity > 0 && input.bloom !== undefined;
 			if (!glow.visible) return;
+			// Held artwork can leave the Board; its optical siblings follow without the floor mask.
+			glow.material.stencilWrite = input.clipToBoard !== false;
+			halo.material.stencilWrite = input.clipToBoard !== false;
 			const energy = readLightRadianceFn({
 				color: Number.parseInt(definition.color.slice(1), 16),
 				intensity: definition.intensity,
