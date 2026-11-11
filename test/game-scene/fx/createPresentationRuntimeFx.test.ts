@@ -335,6 +335,10 @@ describe("scene presentation requests", () => {
 		const scene = harness();
 		const actor = scene.createActor("runtime:autofill");
 		const outgoing = scene.createActor("runtime:outgoing");
+		outgoing.currentVisual.item = {
+			...outgoing.item,
+			material: createTestArtworkMaterial("resource:outgoing"),
+		};
 		const completed = vi.fn(() => Effect.runSync(destroyTileActorFx(outgoing)));
 		Effect.runSync(
 			scene.presentation.crossfadeFx({
@@ -387,6 +391,36 @@ describe("scene presentation requests", () => {
 		expect(completed).toHaveBeenCalledOnce();
 		expect(departed).not.toHaveBeenCalled();
 		expect(traveled).toHaveBeenCalledOnce();
+
+		// A new autonomous identity with the same picture retires its predecessor
+		// after readiness without briefly making the replacement translucent.
+		const replacement = scene.createActor("runtime:same-art", false);
+		const retired = vi.fn(() => Effect.runSync(destroyTileActorFx(actor)));
+		const tweenCount = scene.tweens.length;
+		Effect.runSync(
+			scene.presentation.crossfadeFx({
+				incoming: replacement,
+				outgoing: actor,
+				onCompleteFn: retired,
+			}),
+		);
+		expect(retired).not.toHaveBeenCalled();
+		expect(actor.opacity).toBe(1);
+		Effect.runSync(
+			runVisualReadinessFx({
+				kind: "complete",
+				generation: replacement.currentVisual.textureGeneration,
+				visual: replacement.currentVisual,
+			}),
+		);
+		expect(replacement.opacity).toBe(1);
+		expect(replacement.interactive).toBe(true);
+		expect(actor.closed).toBe(true);
+		expect(retired).toHaveBeenCalledOnce();
+		expect(scene.tweens).toHaveLength(tweenCount);
+		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(true);
+		Effect.runSync(scene.presentation.closeFx);
+		expect(retired).toHaveBeenCalledOnce();
 	});
 
 	it("lifts from the captured origin and lands on the retargeted cell at ground height", () => {

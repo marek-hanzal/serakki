@@ -92,8 +92,10 @@ authored Material or Engine state.
   Hydration and cosmetic hint resets do not change clock continuity. A clock assignment is detected
   from actual world time against that committed advance and retargets from the visible appearance.
 - An ordinary publication updates canonical actor identities and presentation requests. The reconciler
-  requests pop on arrival, fade and shrink on departure, crossfade for different identities
-  replacing one another in a slot, or travel toward a live target. Artwork
+  requests pop on arrival, fade and shrink on departure, crossfade for different artwork
+  replacing one another in a slot, or travel toward a live target. A ready single-face
+  replacement with identical artwork and size takes over a fully visible predecessor
+  without an opacity transition, even when its runtime identity changes. Artwork
   replacement waits for a complete texture and then
   crossfades through the same presentation owner, including interactions that keep their runtime ID.
   A matching retained face reverses from the visible blend without new resources. Two faces
@@ -115,7 +117,7 @@ authored Material or Engine state.
   Interval actions. Missing or different-Space origin actors use destination
   pops. Only surviving committed identities animate; outputs consumed within the same transaction
   do not produce a birth animation. Canonical placement, interaction order and availability never wait for travel.
-  A same-slot replacement without
+  A same-slot replacement with different artwork and without
   that birth relationship also crossfades. A replacement or output admitted with a departure
   survives later publications without cutting its flight or crossfade. A newly claimed former
   slot still retires obsolete departure feedback.

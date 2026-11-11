@@ -6,6 +6,7 @@ import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { createRetargetablePoseSamplerFx } from "~/tile-rendering/fx/createRetargetablePoseSamplerFx";
 import { whenVisualReadyFx } from "~/tile-rendering/fx/whenVisualReadyFx";
 import { readTravelDurationMsFn } from "~/tile-rendering/fn/readTravelDurationMsFn";
+import { isSameTileActorArtworkFn } from "~/tile-rendering/fn/isSameTileActorArtworkFn";
 
 interface ActiveActorRequest {
 	readonly actors: readonly TileActor[];
@@ -539,6 +540,31 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 					});
 					yield* startWhenReadyFx(request, incoming, () =>
 						Effect.gen(function* () {
+							// Runtime identity can change without changing the picture (for example,
+							// an autonomous intent). Blending identical faces still loses opacity.
+							if (
+								incoming.visuals.size === 1 &&
+								outgoing.visuals.size === 1 &&
+								outgoing.opacity === 1 &&
+								outgoing.currentVisual.opacity === 1 &&
+								outgoing.currentVisual.textureState === "ready" &&
+								incoming.size === outgoing.size &&
+								incoming.currentVisual.item.artworkScale ===
+									outgoing.currentVisual.item.artworkScale &&
+								isSameTileActorArtworkFn(
+									incoming.currentVisual.item,
+									outgoing.currentVisual.item,
+								)
+							) {
+								yield* animator.setFx({
+									actor: incoming,
+									channel: "lifecycle-opacity",
+									alpha: 1,
+								});
+								incoming.interactive = true;
+								completeFn(request, onCompleteFn);
+								return;
+							}
 							let completeChannels = 0;
 							const finishFn = () => {
 								if (++completeChannels !== 2 || !ownsFn(request)) return;
