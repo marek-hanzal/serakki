@@ -1,3 +1,4 @@
+import { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInstancesInputSchema";
 import { z } from "zod";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -446,6 +447,14 @@ const operationSchema = z.discriminatedUnion("op", [
 				.strict(),
 		})
 		.strict(),
+	z.strictObject({
+		op: z.literal("studio.relocateItem"),
+		payload: z.strictObject({
+			itemId: IdSchema,
+			location: BoardLocationSchema,
+		}),
+	}),
+
 	z
 		.object({
 			op: z.literal("studio.resetSpace"),
@@ -502,13 +511,7 @@ const operationSchema = z.discriminatedUnion("op", [
 	z
 		.object({
 			op: z.literal("studio.instances"),
-			payload: z
-				.object({
-					itemIds: z.array(IdSchema).min(1).max(200).optional(),
-					itemUid: IdSchema.optional(),
-					space: IdSchema.optional(),
-				})
-				.strict(),
+			payload: RuntimeInstancesInputSchema,
 		})
 		.strict(),
 	z
@@ -785,6 +788,15 @@ const resultSchema = z.discriminatedUnion("op", [
 				.strict(),
 		})
 		.strict(),
+	z.strictObject({
+		op: z.literal("studio.relocateItem"),
+		value: z.strictObject({
+			itemId: IdSchema,
+			itemUid: IdSchema,
+			previousLocation: BoardLocationSchema,
+			location: BoardLocationSchema,
+		}),
+	}),
 	z
 		.object({
 			op: z.literal("studio.resetSpace"),

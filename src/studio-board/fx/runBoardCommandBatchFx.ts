@@ -284,6 +284,28 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							: `No active Job ${readSingleLineValueFn(command.data.jobId)} belongs to item instance ${readSingleLineValueFn(command.data.ownerItemId)}; nothing changed.`,
 					};
 				}
+				case "relocate_item": {
+					yield* requireManualFx;
+					const { itemId, targetSpace, x, y } = command.data;
+					const result = yield* requestFx({
+						op: "studio.relocateItem",
+						payload: {
+							itemId,
+							location: {
+								space: targetSpace,
+								position: {
+									x,
+									y,
+								},
+							},
+						},
+					});
+					return {
+						type: "relocate_item" as const,
+						result,
+						text: `Relocated instance ${readSingleLineValueFn(itemId)} to Space ${readSingleLineValueFn(targetSpace)} (${x}, ${y}); identity and owned state preserved.`,
+					};
+				}
 				case "move": {
 					yield* requireManualFx;
 					const { itemId, space, x, y } = command.data;

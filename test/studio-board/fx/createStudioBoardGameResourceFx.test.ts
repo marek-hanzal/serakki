@@ -465,6 +465,76 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					spaceUid: "initial",
 				},
 			});
+			const instances = yield* requestGameWorkerFx({
+				game: state.resource.game,
+				request: {
+					op: "studio.instances",
+					payload: {},
+				},
+			});
+			const water = instances.value.instances[0];
+			if (water === undefined) throw new Error("Missing live fixture Item.");
+			const transferred = yield* owner.runCommandsFx(project, [
+				{
+					id: "fixture-transfer",
+					type: "relocate_item",
+					data: {
+						itemId: water.itemId,
+						targetSpace: readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						}),
+						x: 1,
+						y: 0,
+					},
+				},
+				{
+					id: "observe-transfer",
+					type: "instances",
+					data: {
+						itemIds: [
+							water.itemId,
+						],
+					},
+				},
+			]);
+			expect(transferred.steps[0]).toMatchObject({
+				status: "success",
+				type: "relocate_item",
+				result: {
+					itemId: water.itemId,
+					previousLocation: water.location,
+					location: {
+						space: readSpaceInstanceIdFn({
+							spaceUid: "remote",
+						}),
+						position: {
+							x: 1,
+							y: 0,
+						},
+					},
+				},
+			});
+			expect(transferred.steps[1]).toMatchObject({
+				status: "success",
+				type: "instances",
+				result: {
+					instances: [
+						{
+							itemId: water.itemId,
+							location: {
+								space: readSpaceInstanceIdFn({
+									spaceUid: "remote",
+								}),
+								position: {
+									x: 1,
+									y: 0,
+								},
+							},
+						},
+					],
+				},
+			});
+
 			yield* owner.releaseCurrentFx;
 		}),
 	);

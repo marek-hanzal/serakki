@@ -56,9 +56,19 @@ const result = settled(await board_command({ commands: [
 
 This attempts an immediate Production start without advancing the world clock. Copy `jobId` from the successful `start_line` step when cancelling work that still exists. Every Job waits for a later eligible Tick, including zero duration; Manual mode requires explicit Tick advancement. An Interval UID is not a Production target.
 
+## Exact fixture relocation
+
+Hint: relocate_item debug transfer cross-Space Inventory runtime instance preserve Job Counter schedule
+
+Use `board_command({ commands: [{ id: "fixture-transfer", type: "relocate_item", data: { itemId, targetSpace, x, y } }] })` to transfer one exact living instance between already initialized Spaces. `targetSpace` is an exact runtime key from live state, including the selected owner's Inventory key; a Space definition UID does not select an Inventory instance. The command requires Manual mode and an ephemeral Studio session. It rejects save-backed sessions.
+
+This debug command preserves `itemId`, Counter values and bounds, Inventory bindings and their complete contents, Interval phases, interaction sequence and the owner's paid Job/progress. Only location and the optimistic revision change. Current/previous Board and world time remain unchanged; no Tick, Apply, Receive, Swap, consumption, nearest-empty fallback or Space initialization runs. The next eligible Tick evaluates Run while and other physical queries in the destination. An interaction-held Item, occupied cell, masked/out-of-bounds cell, missing instance or placement in the owner's own Inventory/descendant rejects atomically. Relocating to the same currently occupied source cell is allowed and revises that surviving identity.
+
+The compact success result is `{ itemId, itemUid, previousLocation, location }`. An entire Board batch retains its ordinary ordered partial-commit contract; this individual command admits its exact transfer atomically. `move` remains an ordinary player drop with gameplay contact rules.
+
 ## Compact live instances
 
-Use `runtime_instances_json` for compact live identities, definition UIDs/titles, Board locations and saved per-Interval phases without repeating definitions. Optional `itemIds`, `itemUid` and Board `space` filters intersect. `missingItemIds` distinguishes absent identities from existing ones excluded by filters. Null schedule means no intervals; otherwise it maps each Interval UID to `{ remainingMs, pulseSequence }`. All living Items have Board locations. The ordered `instances` batch step returns the same projection between mutations.
+Use `runtime_instances_json` for compact live identities, definition UIDs/titles, Board locations and saved per-Interval phases without repeating definitions. Optional `itemIds`, `itemUid`, `itemUids` and Board `space` filters intersect. `itemUids` matches any of up to 200 exact definition UIDs, allowing one selected actor cohort across rooms. These reads return every match without pagination or silent truncation; filter large worlds before requesting them. `missingItemIds` distinguishes absent identities from existing ones excluded by filters. Null schedule means no intervals; otherwise it maps each Interval UID to `{ remainingMs, pulseSequence }`. All living Items have Board locations. The ordered `instances` batch step returns the same projection between mutations.
 
 ## Full Board and runtime snapshots
 
@@ -114,7 +124,7 @@ const observed = settled(await board_command({ commands: [
 ] }));
 ```
 
-**Pitfall:** `productionUid` is required. Copy the exact portal recipe UID from the authored `enterBagProduction` or discover it through `line_status`; never substitute an Interval UID. `start_line.result.jobId` proves accepted paid start, not completed output. Every Job, including zero duration, waits for a later eligible Tick; blocked output retains the ready Job. Missing material refuses the command, so a later retry is explicit. The one-step example selects an owner on the viewed Board. A background owner waits for its normal rotation visit; inspect Job and Board status rather than assuming a 100 ms advance completed it. Further Tick steps advance already running timed work. With no explicit Space filter, board.result.space identifies the viewed instance; compare it and Item locations with the intended Inventory. Instance filters intersect; use singular itemUid. Authoring writes/reset invalidate previous live identities. Every command has a unique ID and board requires data: {}.
+**Pitfall:** `productionUid` is required. Copy the exact portal recipe UID from the authored `enterBagProduction` or discover it through `line_status`; never substitute an Interval UID. `start_line.result.jobId` proves accepted paid start, not completed output. Every Job, including zero duration, waits for a later eligible Tick; blocked output retains the ready Job. Missing material refuses the command, so a later retry is explicit. The one-step example selects an owner on the viewed Board. A background owner waits for its normal rotation visit; inspect Job and Board status rather than assuming a 100 ms advance completed it. Further Tick steps advance already running timed work. With no explicit Space filter, board.result.space identifies the viewed instance; compare it and Item locations with the intended Inventory. Instance filters intersect; use `itemUid` for one definition or `itemUids` for any of several exact definitions. Authoring writes/reset invalidate previous live identities. Every command has a unique ID and board requires data: {}.
 
 ## Spawn an adaptive fixture, then use its returned identity
 

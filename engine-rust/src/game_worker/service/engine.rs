@@ -119,6 +119,13 @@ struct ResetRequest {
 }
 
 #[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct RelocateRequest {
+    item_id: String,
+    location: BoardLocation,
+}
+
+#[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ActivationRequest {
     origin: Value,
@@ -528,6 +535,26 @@ impl Engine {
                     value_result(item.terminal_snapshot(config)?)
                 } else {
                     json!({ "removed": true })
+                }
+            }
+            "studio.relocateItem" => {
+                let payload: RelocateRequest = decode(request.payload)?;
+                let config = &self.config;
+                let identity = &mut self.identity;
+                let owner = self.runtime.transact(config, |_, draft, _| {
+                    crate::drop_outcome::relocate_exact(
+                        draft,
+                        &payload.item_id,
+                        &payload.location,
+                        config,
+                        identity,
+                    )
+                })?;
+                let result = json!({ "itemId": owner.id, "itemUid": owner.item_uid, "previousLocation": owner.location, "location": payload.location });
+                if recorded {
+                    value_result(result)
+                } else {
+                    result
                 }
             }
             "studio.resetSpace" => {

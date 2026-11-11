@@ -245,6 +245,9 @@ pub enum DomainError {
         location: BoardLocation,
         reason: CheatPositionFailure,
     },
+    ExactPlacementUnavailable {
+        reason: &'static str,
+    },
     BoardItemReferenceConflict {
         item_id: String,
     },
@@ -372,6 +375,7 @@ impl EngineError {
                 DomainError::RuntimeNotEmpty { .. }
                 | DomainError::ActionLineUnavailable { .. }
                 | DomainError::CheatItemPositionUnavailable { .. }
+                | DomainError::ExactPlacementUnavailable { .. }
                 | DomainError::ConditionEvaluation { .. }
                 | DomainError::OutcomeContextMissing { .. }
                 | DomainError::OrderReference { .. }
@@ -406,6 +410,7 @@ impl EngineError {
                 DomainError::CheatItemPositionUnavailable { .. } => {
                     "CheatItemPositionUnavailableError"
                 }
+                DomainError::ExactPlacementUnavailable { .. } => "PlacementUnavailableError",
                 DomainError::BoardItemReferenceConflict { .. } => "BoardItemReferenceConflictError",
                 DomainError::RevisionConflict { .. } => "RevisionConflictError",
                 DomainError::IdentityReplay { .. } => "IdentityReplayError",
@@ -483,6 +488,7 @@ impl EngineError {
                     "reason": "unused", "consumed": consumed, "provided": provided,
                 }),
             },
+            DomainError::ExactPlacementUnavailable { reason } => json!({ "reason": reason }),
             DomainError::ItemNotFound { item_id, item_uid } => {
                 json!({ "itemId": item_id, "itemUid": item_uid })
             }

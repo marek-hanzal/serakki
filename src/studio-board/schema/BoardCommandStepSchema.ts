@@ -86,6 +86,15 @@ const SuccessSchema = z.discriminatedUnion("type", [
 			.strict(),
 	}).strict(),
 	SuccessBaseSchema.extend({
+		type: z.literal("relocate_item"),
+		result: z.strictObject({
+			itemId: IdSchema,
+			itemUid: IdSchema,
+			previousLocation: BoardLocationSchema,
+			location: BoardLocationSchema,
+		}),
+	}).strict(),
+	SuccessBaseSchema.extend({
 		type: z.literal("move"),
 		result: z.discriminatedUnion("kind", [
 			DropItemResultSchema.options[0],

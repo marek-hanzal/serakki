@@ -49,7 +49,7 @@ values come from the exact store tuple, separately from the resulting world: ful
 Jobs, hydrated Runtime/Item values, placement plans and drop actor receipts. A tagged void result remains distinct from a returned null. Neither
 side reconstructs these receipts from the committed State or public response.
 Read-only commands, pre-store admission and the outer activation/presentation result
-remain TS-owned. Automatic successful Tick is recognized only from a new transition's
+remain TS-owned. Exact Studio fixture relocation (`studio.relocateItem`) replays through the native placement owner, including surviving identity, paid work, Inventory ownership, complete receipt and rejected-candidate errors. TS admits its Manual/ephemeral requirement before any store attempt. Accepted or refused fixture transfers retain ordinary continuous parity coverage. Automatic successful Tick is recognized only from a new transition's
 simulation budget, never stale metadata.
 
 Unsupported or unlabelled mutations, unlabelled failed Tick, interruption, kernel

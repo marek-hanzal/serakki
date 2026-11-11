@@ -1099,6 +1099,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 							context: {
 								boardEpoch: publication.readBoardEpochFn(),
 								manual: mode === "manual",
+								ephemeral: opened?.persistence.kind === "none",
 							},
 						});
 					}),

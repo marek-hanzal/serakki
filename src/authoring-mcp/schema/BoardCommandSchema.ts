@@ -112,6 +112,18 @@ export const BoardCommandSchema = z
 								.strict(),
 						})
 						.strict(),
+					z.strictObject({
+						id: IdSchema,
+						type: z.literal("relocate_item"),
+						data: z.strictObject({
+							itemId: IdSchema,
+							targetSpace: IdSchema.describe(
+								"Exact already initialized runtime Space key, including an owner's Inventory instance. Not a Space definition UID.",
+							),
+							x: CoordinateSchema,
+							y: CoordinateSchema,
+						}),
+					}),
 					z
 						.object({
 							id: IdSchema,

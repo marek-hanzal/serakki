@@ -1,3 +1,4 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Exit, Layer, Scope } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { isMatching, P } from "ts-pattern";
@@ -51,6 +52,13 @@ it("admits optional Board data through HTTP and returns only selected live item 
 	registerMcpCleanup(() => Effect.runPromise(owner.shutdownFx));
 	const config = GameConfigSchema.parse({
 		...studioTestConfig,
+		start: {
+			...studioTestConfig.start,
+			initialSpaceUids: [
+				"initial",
+				"second",
+			],
+		},
 		items: {
 			...studioTestConfig.items,
 			water: {
@@ -357,4 +365,90 @@ it("admits optional Board data through HTTP and returns only selected live item 
 	});
 	expect(missingRequired.isError).toBe(true);
 	expect(dispatches).toBe(beforeInvalid);
+	// This boundary proves new SDK command admission and exact runtime Space/identity wiring.
+	const transferred = await client.callTool({
+		name: "board_command",
+		arguments: {
+			commands: [
+				{
+					id: "transfer",
+					type: "relocate_item",
+					data: {
+						itemId,
+						targetSpace: readSpaceInstanceIdFn({
+							spaceUid: "second",
+						}),
+						x: 1,
+						y: 1,
+					},
+				},
+				{
+					id: "selected",
+					type: "instances",
+					data: {
+						itemIds: [
+							itemId,
+						],
+						itemUids: [
+							"water",
+							"absent-definition",
+						],
+						space: readSpaceInstanceIdFn({
+							spaceUid: "second",
+						}),
+					},
+				},
+			],
+		},
+	});
+	expect(transferred.isError, JSON.stringify(transferred)).not.toBe(true);
+	expect(transferred.structuredContent).toMatchObject({
+		status: "success",
+		steps: [
+			{
+				type: "relocate_item",
+				status: "success",
+				result: {
+					itemId,
+					itemUid: "water",
+					previousLocation: {
+						space: readSpaceInstanceIdFn({
+							spaceUid: "initial",
+						}),
+					},
+					location: {
+						space: readSpaceInstanceIdFn({
+							spaceUid: "second",
+						}),
+						position: {
+							x: 1,
+							y: 1,
+						},
+					},
+				},
+			},
+			{
+				type: "instances",
+				status: "success",
+				result: {
+					instances: [
+						{
+							itemId,
+							itemUid: "water",
+							location: {
+								space: readSpaceInstanceIdFn({
+									spaceUid: "second",
+								}),
+								position: {
+									x: 1,
+									y: 1,
+								},
+							},
+						},
+					],
+					missingItemIds: [],
+				},
+			},
+		],
+	});
 });

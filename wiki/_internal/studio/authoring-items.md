@@ -22,6 +22,14 @@ await edit_items({ input: JSON.stringify({
 
 Check `isError` on every call. Success confirms the accepted memory commit. Background persistence has its own pending/error status and retry. The receipt schema is `urn:serakki:schema:mcp:item-mutation-receipt`.
 
+## Compact discovery and focused reads
+
+Hint: item_collection response compact full item_read fields artwork item_section_read production lines
+
+`item_collection` defaults to compact identities in `structuredContent.matches` and same-index callable text detail entries in `reads`. It exposes total/returned/page counts and token-pinned `previous`/`continue`; follow them for further pages. `response:"full"` opts into selection facts, description previews and text navigation as well as complete JSON detail calls. Search uses complete descriptions in either mode.
+
+Read only appearance with `item_read({itemUid,format:"json",fields:["uid","artwork"]})`. `fields` selects top-level canonical fields and the returned JSON repeats the requested list, so absent optional fields remain distinguishable from an unrequested field. Omit `fields` for the complete Item authoring document; text does not accept `fields`. For a few Lines use `item_section_read({itemUid,section:"production.lines",view:"index"})`, then read each selected `uid`. Those existing reads preserve complete selected definitions without loading unrelated behavior.
+
 ## Item identities and owned Lines
 
 Hint: create_item edit_item edit_items rename_item Action lineUid UID token replacement

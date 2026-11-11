@@ -63,10 +63,27 @@ export const readItemCollectionResultFn = (
 					limit: input.limit,
 				},
 				itemUid: item.uid,
-				format: "json",
+				format: input.response === "full" ? "json" : "text",
 			},
 		},
 	}));
+	if (input.response !== "full")
+		return readAuthoringTextResultFn(
+			`Item collection: ${pageItems.length} of ${matches.length} matches; page ${input.page}/${totalPages}; limit ${input.limit}. Identities: structuredContent.matches; same-index detail calls: structuredContent.reads. Pagination: structuredContent.previous/continue.`,
+			project.token,
+			{
+				matches: entries.map(({ item }) => ({
+					uid: item.uid,
+					title: item.title,
+				})),
+				reads: entries.map(({ read }) => read),
+				page: input.page,
+				totalPages,
+				total: matches.length,
+				returned: pageItems.length,
+				...navigation,
+			},
+		);
 	const renderedItems = entries
 		.map(({ item, read, descriptionPreview }) =>
 			[

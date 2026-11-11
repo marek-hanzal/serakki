@@ -61,7 +61,7 @@ import { EditItemInputSchema } from "~/authoring-mcp/schema/EditItemInputSchema"
 import { ItemCollectionInputSchema } from "~/authoring-mcp/schema/ItemCollectionInputSchema";
 import type { ItemCollectionSectionSchema } from "~/authoring-mcp/schema/ItemCollectionSectionSchema";
 import type { ItemSectionReadInputSchema } from "~/authoring-mcp/schema/ItemSectionReadInputSchema";
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { JsonToolInputSchema } from "~/authoring-mcp/schema/JsonToolInputSchema";
 import { createItemFx } from "~/authoring-mcp/fx/createItemFx";
 import { editItemFx } from "~/authoring-mcp/fx/editItemFx";
@@ -175,12 +175,25 @@ const ItemReadInputSchema = z
 			.optional()
 			.describe("Original collection filters and limit for a stale Read restart."),
 		itemUid: IdSchema.describe("The exact item UID returned by item_collection."),
+		fields: z
+			.array(ItemSchema.keyof())
+			.min(1)
+			.optional()
+			.describe(
+				"JSON only: select exact top-level authored fields. Omitted fields returns the complete Item. The JSON fields array explicitly marks a projection; A projection is not a complete Item; preserve selected nested values when preparing patches.",
+			),
 		format: z.enum([
 			"text",
 			"json",
 		]),
 	})
 	.strict()
+	.refine(({ fields, format }) => fields === undefined || format === "json", {
+		path: [
+			"fields",
+		],
+		message: "fields requires format: json.",
+	})
 	.meta({
 		$id: "urn:serakki:schema:mcp:item-read-input",
 		title: "Item read tool input",
@@ -489,13 +502,25 @@ const readItemJsonFx = Effect.fn("readItemJsonFx")(
 			readonly token: string;
 		},
 		itemUid: string,
+		fields?: readonly (keyof ItemSchema.Type)[],
 	) =>
 		Effect.gen(function* () {
 			const item = yield* readItemFx(project, itemUid, "json");
 			return readAuthoringTextResultFn(
 				JSON.stringify({
 					token: project.token,
-					item,
+					fields,
+					item:
+						fields === undefined
+							? item
+							: Object.fromEntries(
+									fields
+										.filter((field) => Object.hasOwn(item, field))
+										.map((field) => [
+											field,
+											item[field],
+										]),
+								),
 				}),
 				project.token,
 			);
@@ -1062,7 +1087,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								"board_command",
 								{
 									annotations: StudioToolAnnotations.replace,
-									description: `Run ordered commands on the ephemeral Board; response:text omits structured duplication, response:full (default) keeps typed results. runtime data.sections selects counters/position/jobs for one itemId; omitted sections retain full diagnostics. board data may be omitted; auto-opens Board with draft Save/Discard/Cancel admission. Manual mode is required for mutations/Tick. set_time assigns game minutes without a Tick. screenshot waits for settled lighting when playback is stopped. Failure stops later steps without rollback; a failed step may have applied effects. Read a snapshot before recovery. In full responses, structuredContent owns step outcomes and screenshotPublicationErrors; executionStatus unknown and requested cancellation leave settlement unconfirmed. remove_item destroys owned Inventories; cancel_job does not refund material. Screenshots return PNGs/URLs. Set publishEvidence:true to capture commands and step outcomes as an evidence resource; its URI is returned in text and, for full responses, structuredContent.evidenceUri. Result schemas: ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandStepSchema))}, ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandRequestFailureSchema))}.`,
+									description: `Run ordered commands on the ephemeral Board; response:text omits structured duplication, response:full (default) keeps typed results. runtime data.sections selects counters/position/jobs for one itemId; omitted sections retain full diagnostics. board data may be omitted; auto-opens Board with draft Save/Discard/Cancel admission. Manual mode is required for mutations/Tick. relocate_item is an exact debug transfer to initialized targetSpace without Apply/Receive; requires an ephemeral session. set_time assigns game minutes without a Tick. screenshot waits for settled lighting when playback is stopped. Failure stops later steps without rollback; a failed step may have applied effects. Read a snapshot before recovery. In full responses, structuredContent owns step outcomes and screenshotPublicationErrors; executionStatus unknown and requested cancellation leave settlement unconfirmed. remove_item destroys owned Inventories; cancel_job does not refund material. Screenshots return PNGs/URLs. Set publishEvidence:true to capture commands and step outcomes as an evidence resource; its URI is returned in text and, for full responses, structuredContent.evidenceUri. Result schemas: ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandStepSchema))}, ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandRequestFailureSchema))}.`,
 									inputSchema:
 										yield* createCatalogInputSchemaFx(BoardCommandSchema),
 								},
@@ -1268,7 +1293,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Read compact live Board identities/state as {instances,missingItemIds}, without advancing time or hydrating definitions. Optional itemIds/itemUid/space filters intersect; filtered-out existing IDs are not missing. Board opens automatically. Use an instances batch step between mutations; see knowledge topic board for locations/termination.",
+										"Read compact live Board identities/state as {instances,missingItemIds}, without advancing time or hydrating definitions. Optional itemIds/itemUid/itemUids/space filters intersect; filtered-out existing IDs are not missing. Board opens automatically. Use an instances batch step between mutations; see knowledge topic board for locations/termination.",
 									// A tool-root resource ID must not change fragment scope inside the batch schema.
 									inputSchema: yield* createCatalogInputSchemaFx(
 										z.object(RuntimeInstancesInputSchema.shape).strict().meta({
@@ -1828,7 +1853,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Discover paged Item identities, description previews, exact item_read calls and the current project token. Use structuredContent.reads for details, or previous/continue for adjacent result pages. Studio fuzzy search uses complete descriptions.",
+										"Discover paged Item identities and exact text item_read calls in structuredContent. response:full adds previews, selection facts and complete JSON read calls. Use structuredContent.reads for details, or previous/continue for adjacent result pages. Studio fuzzy search uses complete descriptions.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(
 											ItemCollectionInputSchema,
@@ -2146,11 +2171,11 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Read one Item and token. Text lists authored sections, Line counts and calls for collection indexes. Pass entries from structuredContent.reads directly to callTool. JSON returns the complete Item configuration. An unknown UID fails and can suggest up to three exact item_read calls.",
+										"Read one Item and token. Text lists authored sections, Line counts and calls for collection indexes. Pass entries from structuredContent.reads directly to callTool. JSON returns the complete Item configuration unless fields explicitly selects top-level fields. Use fields for appearance and item_section_read for individual Lines. An unknown UID fails and can suggest up to three exact item_read calls.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ItemReadInputSchema),
 								},
-								async ({ itemUid, format, token, collection }) =>
+								async ({ itemUid, format, token, collection, fields }) =>
 									runToolFn(
 										readProjectFx().pipe(
 											Effect.flatMap(
@@ -2179,7 +2204,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 													if (stale !== undefined)
 														return Effect.succeed(stale);
 													return format === "json"
-														? readItemJsonFx(project, itemUid)
+														? readItemJsonFx(project, itemUid, fields)
 														: readItemDetailResultFx(project, itemUid);
 												},
 											),

@@ -1,3 +1,5 @@
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { relocateStudioBoardItemFx } from "~/studio-board/fx/relocateStudioBoardItemFx";
 import assert from "node:assert/strict";
 import { Effect, Result } from "effect";
 import { isMatching, match, P } from "ts-pattern";
@@ -55,6 +57,7 @@ type Operation =
 					| "production.cancelJob"
 					| "simulation.advance"
 					| "studio.resetSpace"
+					| "studio.relocateItem"
 					| "interaction.hold"
 					| "interaction.release"
 					| "interaction.drop";
@@ -275,6 +278,12 @@ const referenceOperationFx = Effect.fn("referenceRecordedCoreFx")(function* (
 		)
 		.with(
 			{
+				op: "studio.relocateItem",
+			},
+			({ payload }) => relocateStudioBoardItemFx(payload),
+		)
+		.with(
+			{
 				op: "studio.resetSpace",
 			},
 			({ payload }) => resetSpaceFx(payload),
@@ -303,11 +312,7 @@ const referenceOperationFx = Effect.fn("referenceRecordedCoreFx")(function* (
 			},
 			({ payload: { sourceItemId, sourceRevision, targetItemId, targetRevision } }) => {
 				if (sourceItemId === targetItemId)
-					return Effect.fail(
-						new InteractionSameItemError({
-							itemId: sourceItemId,
-						}),
-					);
+					return Effect.fail(new InteractionSameItemError());
 				return modifyRuntimeFx((runtime) =>
 					Effect.gen(function* () {
 						const source = yield* readRuntimeItemByIdFx({
@@ -826,6 +831,93 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 			],
 		},
 	];
+
+	const relocation = structuredClone(movement);
+	const relocationHome = relocation.state.currentSpace;
+	const relocationRemote = readSpaceInstanceIdFn({
+		spaceUid: "remote",
+	});
+	const firstRoom = readSpaceInstanceIdFn({
+		spaceUid: "room",
+		ownerItemId: "carrier",
+	});
+	const nestedRoom = readSpaceInstanceIdFn({
+		spaceUid: "room",
+		ownerItemId: "inner",
+	});
+	const remoteDefinition = relocation.config.spaces.find(({ uid }) => uid === "remote");
+	assert.ok(remoteDefinition);
+	remoteDefinition.mask = [
+		{
+			x: 4,
+			y: 0,
+		},
+	];
+	const relocateFn = (itemId: string, space: string, x = 0, y = 0): Operation => ({
+		op: "studio.relocateItem",
+		payload: {
+			itemId,
+			location: {
+				space,
+				position: {
+					x,
+					y,
+				},
+			},
+		},
+	});
+	traces.push({
+		name: "exact-studio-relocation-keeps-paid-work-and-inventory-trees",
+		config: relocation.config,
+		initial: {
+			kind: "restore",
+			state: relocation.state,
+		},
+		steps: [
+			{
+				command: relocateFn("carrier", relocationRemote, 1),
+			},
+			{
+				command: advance,
+			},
+			{
+				command: relocateFn("descendant", firstRoom, 1),
+			},
+			{
+				command: relocateFn("descendant", nestedRoom, 1, 1),
+			},
+			{
+				command: relocateFn("carrier", relocationRemote),
+				errorTag: "PlacementUnavailableError",
+			},
+			{
+				command: relocateFn("carrier", "missing-space"),
+				errorTag: "SpaceNotFoundError",
+			},
+			{
+				command: relocateFn("carrier", relocationRemote, 4),
+				errorTag: "PlacementUnavailableError",
+			},
+			{
+				command: relocateFn("carrier", firstRoom, 1),
+				errorTag: "PlacementUnavailableError",
+			},
+			{
+				command: relocateFn("carrier", nestedRoom, 2, 2),
+				errorTag: "PlacementUnavailableError",
+			},
+			{
+				command: relocateFn("missing-item", relocationRemote, 2),
+				errorTag: "ItemNotFoundError",
+			},
+			{
+				command: relocateFn("carrier", relocationHome, 3),
+			},
+			{
+				command: advance,
+			},
+		],
+	});
 	const fresh = structuredClone(fixture.config);
 	const room = fresh.spaces.find((space) => space.uid === "home");
 	assert.ok(room);

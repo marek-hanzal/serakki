@@ -4,6 +4,15 @@ import { z } from "zod";
 export const ItemCollectionInputSchema = z
 	.object({
 		token: CollectionPageTokenSchema,
+		response: z
+			.enum([
+				"compact",
+				"full",
+			])
+			.default("compact")
+			.describe(
+				"compact returns identities and callable reads once in structuredContent; full includes selection facts, description previews and text calls.",
+			),
 		page: z.number().int().min(1).default(1).describe("One-based page number."),
 		limit: z
 			.number()

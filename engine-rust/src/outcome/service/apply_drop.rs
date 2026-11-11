@@ -430,6 +430,19 @@ pub fn apply_self(
         space: origin.space,
         position,
     };
+    draft.facts.extend(initialization);
+    commit_relocation(draft, &owner, location, identity)?;
+
+    Ok(OutcomeStatus::Accepted)
+}
+
+// Self Drop and explicit fixture transfer share the exact surviving-identity mutation.
+fn commit_relocation(
+    draft: &mut RuntimeDraft,
+    owner: &RuntimeItem,
+    location: BoardLocation,
+    identity: &mut RuntimeIdentity,
+) -> Result<(), EngineError> {
     if owner.location.space != location.space {
         draft.invalidate_item_population();
     }
@@ -442,7 +455,6 @@ pub fn apply_self(
     let live = &mut Rc::make_mut(&mut draft.state.items)[index];
     live.location = location.clone();
     live.revision = format!("revision:{}", identity.issue()?);
-    draft.facts.extend(initialization);
     draft.facts.push(EngineFact::Event(GameEvent::ItemPlaced {
         item_id: owner.id.clone(),
         item_uid: owner.item_uid.clone(),
@@ -450,5 +462,56 @@ pub fn apply_self(
         previous_location: owner.location.clone(),
         location,
     }));
-    Ok(OutcomeStatus::Accepted)
+    Ok(())
+}
+
+/// Recorded Studio fixture transfer never initializes Spaces or invokes gameplay contact.
+pub fn relocate_exact(
+    draft: &mut RuntimeDraft,
+    item_id: &str,
+    location: &BoardLocation,
+    config: &GameConfig,
+    identity: &mut RuntimeIdentity,
+) -> Result<RuntimeItem, EngineError> {
+    let owner = draft
+        .state
+        .items
+        .iter()
+        .find(|item| item.id == item_id)
+        .cloned()
+        .ok_or_else(|| {
+            EngineError::domain(
+                DomainError::ItemNotFound {
+                    item_id: Some(item_id.to_owned()),
+                    item_uid: None,
+                },
+                "The fixture Item does not exist.",
+            )
+        })?;
+    owner.assert_available()?;
+    if owns_destination(&draft.state, item_id, &location.space) {
+        return Err(EngineError::domain(
+            DomainError::ExactPlacementUnavailable {
+                reason: "inventory:self",
+            },
+            "inventory:self",
+        ));
+    }
+    let geometry = read_geometry(&draft.state, &location.space, config)?;
+    if !geometry.is_cell(&location.position)
+        || draft
+            .state
+            .items
+            .iter()
+            .any(|item| item.id != item_id && item.location == *location)
+    {
+        return Err(EngineError::domain(
+            DomainError::ExactPlacementUnavailable {
+                reason: "board:full",
+            },
+            "board:full",
+        ));
+    }
+    commit_relocation(draft, &owner, location.clone(), identity)?;
+    Ok(owner)
 }

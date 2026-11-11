@@ -44,7 +44,10 @@ it("rejects foreign collection pages and expires a pinned page after write or sa
 	const requests = [
 		{
 			name: "item_collection",
-			arguments: filters,
+			arguments: {
+				...filters,
+				response: "compact",
+			},
 		},
 		{
 			name: "artwork_collection",

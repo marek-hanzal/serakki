@@ -56,6 +56,7 @@ operation discriminator; no result is inferred from arrival order.
 | `game.acknowledgeEntry` | Monotonic saved entry acknowledgement |
 | `cheat.setSpeedUp`, `cheat.spawnItem`, `cheat.removeItem`, `cheat.setWorldTime` | Explicit cheat operations with Worker admission |
 | `studio.resetSpace` | Atomic reset of one exact initialized Space |
+| `studio.relocateItem` | Manual ephemeral-only fixture transfer to one exact initialized cell, preserving live ownership and paid work without gameplay contact |
 | `interaction.start`, `interaction.execute`, `interaction.cancel` | Capture one source and Item hold, execute a pending or direct intent, or release it |
 | `board.read`, `studio.instances`, `studio.productionStatus`, `studio.inspectState`, `studio.boardText` | Explicit pinned tool reads, never a UI Runtime subscription |
 | `save.flush`, `save.manual`, `save.validate` | Durable save requests and restore admission |

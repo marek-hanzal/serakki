@@ -43,7 +43,9 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 	const client = await connectMcpClient(port);
 	const result = await client.callTool({
 		name: "item_collection",
-		arguments: {},
+		arguments: {
+			response: "full",
+		},
 	});
 	expect(result.isError).not.toBe(true);
 	const block = result.content[0];

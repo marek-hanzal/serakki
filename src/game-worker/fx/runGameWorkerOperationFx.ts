@@ -1,3 +1,4 @@
+import { relocateStudioBoardItemFx } from "~/studio-board/fx/relocateStudioBoardItemFx";
 import { Effect } from "effect";
 import { isMatching, match, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -48,6 +49,7 @@ export namespace runGameWorkerOperationFx {
 	export interface Context {
 		readonly boardEpoch: number;
 		readonly manual: boolean;
+		readonly ephemeral?: boolean;
 	}
 	export interface Props {
 		readonly session: GameSession;
@@ -165,6 +167,7 @@ const readAdmissionErrorFn = (error: unknown): GameWorkerErrorSchema.Type | unde
 			{
 				_tag: P.union(
 					"CheatItemPositionUnavailableError",
+					"SpaceNotFoundError",
 					"PlacementUnavailableError",
 					"JobOwnerBusyError",
 				),
@@ -454,6 +457,24 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 							steps: payload.steps,
 							simulatedMs,
 						},
+					};
+				}),
+		)
+		.with(
+			{
+				op: "studio.relocateItem",
+			},
+			({ op, payload }) =>
+				Effect.gen(function* () {
+					if (!context.manual || context.ephemeral !== true)
+						return yield* Effect.fail({
+							code: "control-unavailable",
+							message:
+								"Fixture relocation requires Manual mode and an ephemeral session.",
+						} satisfies GameWorkerErrorSchema.Type);
+					return {
+						op,
+						value: yield* relocateStudioBoardItemFx(payload),
 					};
 				}),
 		)

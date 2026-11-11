@@ -11,7 +11,7 @@ destruction, paid Job creation, Tick-only completion for all durations and order
 events. Jobs and Item Intervals share every authored Outcome variant through
 sequences, Chance rolls and weighted alternatives. This includes nested paid Orders,
 Move and Apply/Receive, fresh Item placement and exact Self relocation, lifecycle cleanup,
-Space/Inventory navigation and reset, Atmosphere and Playlist selection.
+Space/Inventory navigation and reset, Atmosphere and Playlist selection. Exact Studio fixture relocation reuses surviving-identity placement without contact, navigation or Space initialization; its recorded native receipt and rejections keep shadow coverage continuous.
 Available supports Item-local AND/OR/NOT trees over every authored Rule: Self Counter,
 Time, Range, Pattern, In Space and Atmosphere (with an optional daily phase).
 The Worker independently bootstraps from the original fresh-game request or saved State,

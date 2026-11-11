@@ -51,6 +51,7 @@ it("returns reusable Item page calls only for existing result pages", async () =
 
 	const name = "item_collection";
 	const filters = {
+		response: "compact",
 		query: "audit",
 		limit: 1,
 	};

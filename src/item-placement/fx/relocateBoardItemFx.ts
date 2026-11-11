@@ -19,12 +19,15 @@ export const relocateBoardItemFx = Effect.fnUntraced(function* ({
 	originItemId,
 	runtime,
 	placement = "drop",
+	exact = false,
 }: {
 	readonly itemId: IdSchema.Type;
 	readonly origin: BoardLocationSchema.Type;
 	readonly originItemId: IdSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 	readonly placement?: PlacementSchema.Type;
+	/** Fixture relocation rejects an unavailable exact cell instead of using nearest-empty. */
+	readonly exact?: boolean;
 }) {
 	const item = yield* readRuntimeItemByIdFx({
 		itemId,
@@ -53,7 +56,13 @@ export const relocateBoardItemFx = Effect.fnUntraced(function* ({
 			items: runtime.items.filter((candidate) => candidate.id !== item.id),
 		},
 	});
-	if (location === undefined)
+	if (
+		location === undefined ||
+		(exact &&
+			(location.space !== origin.space ||
+				location.position.x !== origin.position.x ||
+				location.position.y !== origin.position.y))
+	)
 		return yield* Effect.fail(
 			new PlacementUnavailableError({
 				reason: PlacementUnavailableError.Reason.BoardFull,

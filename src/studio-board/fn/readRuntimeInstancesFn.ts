@@ -8,6 +8,7 @@ export const readRuntimeInstancesFn = (
 	filters: RuntimeInstancesInputSchema.Type,
 ): RuntimeInstancesSchema.Type => {
 	const requested = filters.itemIds === undefined ? undefined : new Set(filters.itemIds);
+	const definitions = filters.itemUids === undefined ? undefined : new Set(filters.itemUids);
 	const present = new Set(runtime.items.map((item) => item.id));
 	return {
 		instances: runtime.items
@@ -15,6 +16,7 @@ export const readRuntimeInstancesFn = (
 				(item) =>
 					(requested === undefined || requested.has(item.id)) &&
 					(filters.itemUid === undefined || item.item.uid === filters.itemUid) &&
+					(definitions === undefined || definitions.has(item.item.uid)) &&
 					(filters.space === undefined || item.location.space === filters.space),
 			)
 			.map((item) => ({

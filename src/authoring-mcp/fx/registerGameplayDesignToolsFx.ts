@@ -1,3 +1,5 @@
+import { CreateMaterialsInputSchema } from "~/authoring-mcp/schema/CreateMaterialsInputSchema";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { readAuthoringTextResultFn } from "~/authoring-mcp/fn/readAuthoringTextResultFn";
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
@@ -266,6 +268,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 	readonly readValidationReportEpochFn: () => number;
 }) {
 	const editProjectInputSchemaId = yield* resolveSchemaIdFx(EditProjectInputSchema);
+	const createMaterialsInputSchemaId = yield* resolveSchemaIdFx(CreateMaterialsInputSchema);
 	const editMaterialInputSchemaId = yield* resolveSchemaIdFx(EditMaterialInputSchema);
 	server.registerTool(
 		"audio_collection",
@@ -350,6 +353,55 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 						structuredContent: result,
 					};
 				}),
+			),
+	);
+	server.registerTool(
+		"create_materials",
+		{
+			annotations: StudioToolAnnotations.guardedCreate,
+			description: `Create 1–20 Materials atomically from imported Artwork UIDs. Omit uid/baked; Studio generates them. Preserves existing Materials and Items. Receipt materialUids follows request order; copy its token for assignment or edit_material. Input schema: ${JSON.stringify(createMaterialsInputSchemaId)}.`,
+			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
+		},
+		async ({ input }) =>
+			runToolFn(
+				parseToolInputJsonFx(input, CreateMaterialsInputSchema).pipe(
+					Effect.flatMap(({ token, materials }) =>
+						writeProjectFx(token, (project, repository) =>
+							Effect.gen(function* () {
+								const identityFx = yield* RuntimeIdentityFx;
+								const created = yield* Effect.forEach(materials, (material) =>
+									Effect.map(identityFx, (uid) => ({
+										...material,
+										uid,
+									})),
+								);
+								yield* commitProjectConfigFx({
+									config: {
+										...serializeGameConfigFn(project.config),
+										materials: [
+											...project.config.materials,
+											...created,
+										],
+									},
+									project,
+									repository,
+									notifyProjectChangedFn,
+								});
+								return {
+									content: [
+										{
+											type: "text" as const,
+											text: `Created ${created.length} Materials. UIDs in structuredContent.materialUids follow request order.`,
+										},
+									],
+									structuredContent: {
+										materialUids: created.map(({ uid }) => uid),
+									},
+								};
+							}),
+						),
+					),
+				),
 			),
 	);
 	server.registerTool(
