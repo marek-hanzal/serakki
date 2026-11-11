@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794320668467,
+	"revision": 1794406302812,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -23,7 +23,7 @@
 										"color": "#9E9CDD",
 										"intensity": 0.02
 									},
-									"materialUid": "background-midnight-sparks",
+									"materialUid": "8e781758-862e-49b3-87b5-b7adeb8f7328",
 									"maxBrightness": 0.85,
 									"saturation": 0.85,
 									"scale": 1.7,
@@ -48,7 +48,7 @@
 							},
 							"time": 0,
 							"title": "Midnight",
-							"uid": "midnight"
+							"uid": "0bae572e-0a33-4213-89a2-70b588ec549d"
 						},
 						{
 							"blend": {
@@ -62,7 +62,7 @@
 										"color": "#A2A9DF",
 										"intensity": 0.05
 									},
-									"materialUid": "background-midnight-sparks",
+									"materialUid": "8e781758-862e-49b3-87b5-b7adeb8f7328",
 									"maxBrightness": 0.75,
 									"saturation": 0.85,
 									"scale": 1.7,
@@ -86,7 +86,7 @@
 							},
 							"time": 90,
 							"title": "Late night",
-							"uid": "late-night"
+							"uid": "50667e5a-827b-4353-b66c-f2e1cd921b2c"
 						},
 						{
 							"blend": {
@@ -100,7 +100,7 @@
 										"color": "#FFE6CD",
 										"intensity": 0.65
 									},
-									"materialUid": "background-dawn-veils",
+									"materialUid": "780f21e3-8053-436f-8097-38d2a4549a4e",
 									"maxBrightness": 0.75,
 									"saturation": 0.85,
 									"scale": 1.8,
@@ -129,7 +129,7 @@
 							},
 							"time": 360,
 							"title": "Dawn",
-							"uid": "dawn"
+							"uid": "22969822-c5d9-4201-ad1c-099df72381cc"
 						},
 						{
 							"blend": {
@@ -143,7 +143,7 @@
 										"color": "#F1EDFF",
 										"intensity": 0.62
 									},
-									"materialUid": "background-cloud-veils",
+									"materialUid": "db50f688-2207-4f7c-a833-6ca2e3612e7d",
 									"maxBrightness": 0.75,
 									"saturation": 0.85,
 									"scale": 1.6,
@@ -173,7 +173,7 @@
 							},
 							"time": 450,
 							"title": "Morning",
-							"uid": "morning"
+							"uid": "8420a129-9600-480c-a99a-a764bdd96dc0"
 						},
 						{
 							"blend": {
@@ -187,7 +187,7 @@
 										"color": "#FFF6D6",
 										"intensity": 0.78
 									},
-									"materialUid": "background-cloud-veils",
+									"materialUid": "db50f688-2207-4f7c-a833-6ca2e3612e7d",
 									"maxBrightness": 0.85,
 									"saturation": 0.85,
 									"scale": 1.6,
@@ -211,7 +211,7 @@
 							},
 							"time": 720,
 							"title": "Noon",
-							"uid": "noon"
+							"uid": "c1fa64d6-f188-4a0e-b22e-cfe19460d296"
 						},
 						{
 							"blend": {
@@ -225,7 +225,7 @@
 										"color": "#F1EDFF",
 										"intensity": 0.62
 									},
-									"materialUid": "background-cloud-veils",
+									"materialUid": "db50f688-2207-4f7c-a833-6ca2e3612e7d",
 									"maxBrightness": 0.75,
 									"saturation": 0.85,
 									"scale": 1.6,
@@ -255,7 +255,7 @@
 							},
 							"time": 810,
 							"title": "Afternoon",
-							"uid": "afternoon"
+							"uid": "0fab2791-c4e3-415a-9a28-c04dbf16e7c3"
 						},
 						{
 							"blend": {
@@ -269,7 +269,7 @@
 										"color": "#EBC0D3",
 										"intensity": 0.4
 									},
-									"materialUid": "background-dusk-veils",
+									"materialUid": "07570c87-f272-43fc-9873-073625188ae5",
 									"maxBrightness": 0.7,
 									"saturation": 0.85,
 									"scale": 1.8,
@@ -293,7 +293,7 @@
 							},
 							"time": 1080,
 							"title": "Dusk",
-							"uid": "dusk"
+							"uid": "7203a41c-b4c5-4d80-8581-ffbb60fcff46"
 						},
 						{
 							"blend": {
@@ -307,7 +307,7 @@
 										"color": "#A2A9DF",
 										"intensity": 0.05
 									},
-									"materialUid": "background-midnight-sparks",
+									"materialUid": "8e781758-862e-49b3-87b5-b7adeb8f7328",
 									"maxBrightness": 0.75,
 									"saturation": 0.85,
 									"scale": 1.7,
@@ -331,7 +331,7 @@
 							},
 							"time": 1170,
 							"title": "Night",
-							"uid": "night"
+							"uid": "b05b25ce-6b68-4e5d-a37e-f444e5d5f209"
 						}
 					],
 					"shadowCapacity": 1
@@ -361,7 +361,7 @@
 							},
 							"time": 0,
 							"title": "All day",
-							"uid": "all-day"
+							"uid": "9bbb976a-0de6-4ed4-ae0a-8b6153c6cad5"
 						}
 					],
 					"shadowCapacity": 1
@@ -405,7 +405,7 @@
 							},
 							"time": 0,
 							"title": "All day",
-							"uid": "all-day"
+							"uid": "9b701138-6b4a-4039-9257-6ac4d52a76a2"
 						}
 					],
 					"shadowCapacity": 1
@@ -435,7 +435,7 @@
 							},
 							"time": 0,
 							"title": "All day",
-							"uid": "all-day"
+							"uid": "f54235fa-44a8-4dbd-87db-496f770a7f4d"
 						}
 					],
 					"shadowCapacity": 1
@@ -465,7 +465,7 @@
 							},
 							"time": 0,
 							"title": "All day",
-							"uid": "all-day"
+							"uid": "90cf9667-75a4-4ffc-afe2-fadbf10ae2f0"
 						}
 					],
 					"shadowCapacity": 1
@@ -495,7 +495,7 @@
 							},
 							"time": 0,
 							"title": "Soft starlight",
-							"uid": "all-day"
+							"uid": "29922b94-ccf4-4594-b0a3-e34d89d6fe79"
 						}
 					],
 					"shadowCapacity": 1
@@ -541,7 +541,7 @@
 							},
 							"time": 0,
 							"title": "Midnight",
-							"uid": "midnight"
+							"uid": "69b9fc26-d1d3-4828-a3b8-e57cfc1c2791"
 						},
 						{
 							"blend": {
@@ -578,7 +578,7 @@
 							},
 							"time": 720,
 							"title": "Noon",
-							"uid": "noon"
+							"uid": "392a0702-ce92-494b-839a-8fb4a02579ca"
 						}
 					],
 					"shadowCapacity": 1
@@ -612,7 +612,7 @@
 							},
 							"time": 0,
 							"title": "Library Interior",
-							"uid": "library-interior"
+							"uid": "53e45d15-1208-4fbe-9e17-60af871ba4df"
 						}
 					],
 					"shadowCapacity": 1.05
@@ -642,7 +642,7 @@
 							},
 							"time": 0,
 							"title": "All day",
-							"uid": "all-day"
+							"uid": "dc6802a9-4772-4954-8c2d-c4f1c19d640a"
 						}
 					],
 					"shadowCapacity": 1
@@ -672,7 +672,7 @@
 							},
 							"time": 0,
 							"title": "All day",
-							"uid": "all-day"
+							"uid": "b7510734-8d38-4f45-86e1-b23e774e8d48"
 						}
 					],
 					"shadowCapacity": 1
@@ -702,7 +702,7 @@
 							},
 							"time": 0,
 							"title": "Perpetual lamplight",
-							"uid": "underworld-all-day"
+							"uid": "2fbf4887-362a-4110-97e3-f83be2795f04"
 						}
 					],
 					"shadowCapacity": 1.05
@@ -732,7 +732,7 @@
 							},
 							"time": 0,
 							"title": "All day",
-							"uid": "all-day"
+							"uid": "a4ae0e4c-1c8f-4fe4-9d62-fd0064a38308"
 						}
 					],
 					"shadowCapacity": 1
@@ -753,86 +753,86 @@
 									"bloom": 0,
 									"color": "#624E46",
 									"illumination": {
-										"color": "#D3D9E5",
-										"intensity": 0.32
-									},
-									"materialUid": "e5d96dd4-9c18-49c6-aeeb-6745b3ba7aa8",
-									"maxBrightness": 0.7,
-									"saturation": 0.41600000000000004,
-									"scale": 2.45,
-									"visible": true
-								},
-								"bloom": 0.035,
-								"board": {
-									"color": "#D3D9E5",
-									"intensity": 0.3
-								},
-								"items": {
-									"color": "#D3D9E5",
-									"intensity": 0.39
-								},
-								"maxBrightness": 0.94,
-								"saturation": 0.65
-							},
-							"time": 0,
-							"title": "Midnight",
-							"uid": "all-day"
-						},
-						{
-							"blend": {
-								"duration": 45
-							},
-							"frame": {
-								"background": {
-									"bloom": 0,
-									"color": "#624E46",
-									"illumination": {
-										"color": "#D7DCE6",
-										"intensity": 0.34
-									},
-									"materialUid": "e5d96dd4-9c18-49c6-aeeb-6745b3ba7aa8",
-									"maxBrightness": 0.7,
-									"saturation": 0.4288,
-									"scale": 2.45,
-									"visible": true
-								},
-								"bloom": 0.035,
-								"board": {
-									"color": "#D7DCE6",
-									"intensity": 0.33
-								},
-								"items": {
-									"color": "#D7DCE6",
-									"intensity": 0.41
-								},
-								"maxBrightness": 0.94,
-								"saturation": 0.67
-							},
-							"time": 90,
-							"title": "Late night",
-							"uid": "late-night"
-						},
-						{
-							"blend": {
-								"duration": 45
-							},
-							"frame": {
-								"background": {
-									"bloom": 0,
-									"color": "#624E46",
-									"illumination": {
-										"color": "#E9DFD7",
+										"color": "#B8C1D9",
 										"intensity": 0.4
 									},
 									"materialUid": "e5d96dd4-9c18-49c6-aeeb-6745b3ba7aa8",
 									"maxBrightness": 0.7,
-									"saturation": 0.4672,
+									"saturation": 0.16,
 									"scale": 2.45,
 									"visible": true
 								},
 								"bloom": 0.035,
 								"board": {
-									"color": "#E9DFD7",
+									"color": "#B8C1D9",
+									"intensity": 0.27
+								},
+								"items": {
+									"color": "#B8C1D9",
+									"intensity": 0.34
+								},
+								"maxBrightness": 0.94,
+								"saturation": 0.24
+							},
+							"time": 0,
+							"title": "Midnight",
+							"uid": "cb62d634-f21c-4e6d-a777-7571b5fb6b24"
+						},
+						{
+							"blend": {
+								"duration": 45
+							},
+							"frame": {
+								"background": {
+									"bloom": 0,
+									"color": "#624E46",
+									"illumination": {
+										"color": "#BBC6DC",
+										"intensity": 0.41
+									},
+									"materialUid": "e5d96dd4-9c18-49c6-aeeb-6745b3ba7aa8",
+									"maxBrightness": 0.7,
+									"saturation": 0.17,
+									"scale": 2.45,
+									"visible": true
+								},
+								"bloom": 0.035,
+								"board": {
+									"color": "#BBC6DC",
+									"intensity": 0.28
+								},
+								"items": {
+									"color": "#BBC6DC",
+									"intensity": 0.35
+								},
+								"maxBrightness": 0.94,
+								"saturation": 0.27
+							},
+							"time": 90,
+							"title": "Late night",
+							"uid": "372b22a5-2b3b-4b4a-ba77-5bc7dd52c242"
+						},
+						{
+							"blend": {
+								"duration": 45
+							},
+							"frame": {
+								"background": {
+									"bloom": 0,
+									"color": "#624E46",
+									"illumination": {
+										"color": "#F4D9A2",
+										"intensity": 0.44
+									},
+									"materialUid": "e5d96dd4-9c18-49c6-aeeb-6745b3ba7aa8",
+									"maxBrightness": 0.7,
+									"saturation": 0.44,
+									"scale": 2.45,
+									"visible": true
+								},
+								"bloom": 0.035,
+								"board": {
+									"color": "#F4D9A2",
 									"intensity": 0.43
 								},
 								"body": {
@@ -840,15 +840,15 @@
 									"strength": 0.08
 								},
 								"items": {
-									"color": "#E9DFD7",
+									"color": "#F4D9A2",
 									"intensity": 0.51
 								},
 								"maxBrightness": 0.94,
-								"saturation": 0.73
+								"saturation": 0.95
 							},
 							"time": 360,
 							"title": "Dawn",
-							"uid": "dawn"
+							"uid": "b3e0861d-7da4-4462-940a-c1a8484138f3"
 						},
 						{
 							"blend": {
@@ -859,18 +859,18 @@
 									"bloom": 0,
 									"color": "#624E46",
 									"illumination": {
-										"color": "#F7ECE0",
-										"intensity": 0.49
+										"color": "#F9E5B9",
+										"intensity": 0.47
 									},
 									"materialUid": "e5d96dd4-9c18-49c6-aeeb-6745b3ba7aa8",
 									"maxBrightness": 0.7,
-									"saturation": 0.5312,
+									"saturation": 0.51,
 									"scale": 2.45,
 									"visible": true
 								},
 								"bloom": 0.035,
 								"board": {
-									"color": "#F7ECE0",
+									"color": "#F9E5B9",
 									"intensity": 0.59
 								},
 								"body": {
@@ -878,15 +878,15 @@
 									"strength": 0.13
 								},
 								"items": {
-									"color": "#F7ECE0",
+									"color": "#F9E5B9",
 									"intensity": 0.67
 								},
 								"maxBrightness": 0.94,
-								"saturation": 0.83
+								"saturation": 1.02
 							},
 							"time": 450,
 							"title": "Morning",
-							"uid": "morning"
+							"uid": "73e8a01e-f864-4c1e-86f2-a0e070f0f2c2"
 						},
 						{
 							"blend": {
@@ -902,7 +902,7 @@
 									},
 									"materialUid": "e5d96dd4-9c18-49c6-aeeb-6745b3ba7aa8",
 									"maxBrightness": 0.7,
-									"saturation": 0.5504,
+									"saturation": 0.55,
 									"scale": 2.45,
 									"visible": true
 								},
@@ -924,7 +924,7 @@
 							},
 							"time": 720,
 							"title": "Noon",
-							"uid": "noon"
+							"uid": "e3ef8937-1356-4151-a80f-065c188c41cc"
 						},
 						{
 							"blend": {
@@ -935,18 +935,18 @@
 									"bloom": 0,
 									"color": "#624E46",
 									"illumination": {
-										"color": "#F6EBDF",
-										"intensity": 0.49
+										"color": "#F0E3D7",
+										"intensity": 0.47
 									},
 									"materialUid": "e5d96dd4-9c18-49c6-aeeb-6745b3ba7aa8",
 									"maxBrightness": 0.7,
-									"saturation": 0.5312,
+									"saturation": 0.49,
 									"scale": 2.45,
 									"visible": true
 								},
 								"bloom": 0.035,
 								"board": {
-									"color": "#F6EBDF",
+									"color": "#F0E3D7",
 									"intensity": 0.6
 								},
 								"body": {
@@ -954,15 +954,15 @@
 									"strength": 0.13
 								},
 								"items": {
-									"color": "#F6EBDF",
+									"color": "#F0E3D7",
 									"intensity": 0.68
 								},
 								"maxBrightness": 0.94,
-								"saturation": 0.83
+								"saturation": 0.9
 							},
 							"time": 810,
 							"title": "Afternoon",
-							"uid": "afternoon"
+							"uid": "3ced8f5d-cf4a-4e44-adb6-aa8cc849d48b"
 						},
 						{
 							"blend": {
@@ -973,34 +973,34 @@
 									"bloom": 0,
 									"color": "#624E46",
 									"illumination": {
-										"color": "#E9DBD1",
-										"intensity": 0.4
+										"color": "#C6B9E7",
+										"intensity": 0.43
 									},
 									"materialUid": "e5d96dd4-9c18-49c6-aeeb-6745b3ba7aa8",
 									"maxBrightness": 0.7,
-									"saturation": 0.4672,
+									"saturation": 0.43,
 									"scale": 2.45,
 									"visible": true
 								},
 								"bloom": 0.035,
 								"board": {
-									"color": "#E9DBD1",
-									"intensity": 0.43
+									"color": "#C6B9E7",
+									"intensity": 0.42
 								},
 								"body": {
 									"angle": 180,
 									"strength": 0.06
 								},
 								"items": {
-									"color": "#E9DBD1",
-									"intensity": 0.51
+									"color": "#C6B9E7",
+									"intensity": 0.5
 								},
 								"maxBrightness": 0.94,
-								"saturation": 0.73
+								"saturation": 0.96
 							},
 							"time": 1080,
 							"title": "Dusk",
-							"uid": "dusk"
+							"uid": "808fa2e3-e640-4118-a27b-a44a44117af4"
 						},
 						{
 							"blend": {
@@ -1011,30 +1011,30 @@
 									"bloom": 0,
 									"color": "#624E46",
 									"illumination": {
-										"color": "#D9DDE7",
-										"intensity": 0.35
+										"color": "#B2BBD5",
+										"intensity": 0.41
 									},
 									"materialUid": "e5d96dd4-9c18-49c6-aeeb-6745b3ba7aa8",
 									"maxBrightness": 0.7,
-									"saturation": 0.43520000000000003,
+									"saturation": 0.17,
 									"scale": 2.45,
 									"visible": true
 								},
 								"bloom": 0.035,
 								"board": {
-									"color": "#D9DDE7",
-									"intensity": 0.34
+									"color": "#B2BBD5",
+									"intensity": 0.28
 								},
 								"items": {
-									"color": "#D9DDE7",
-									"intensity": 0.43
+									"color": "#B2BBD5",
+									"intensity": 0.35
 								},
 								"maxBrightness": 0.94,
-								"saturation": 0.68
+								"saturation": 0.25
 							},
 							"time": 1170,
 							"title": "Night",
-							"uid": "night"
+							"uid": "22bb981c-10c5-45f4-8de6-2be1b126f53d"
 						}
 					],
 					"shadowCapacity": 1.2
@@ -1058,94 +1058,33 @@
 			},
 			{
 				"title": "Health",
-				"uid": "counter:dwarf-health"
+				"uid": "3a1a5957-0e2d-4acd-929b-639a3774f6ad"
 			},
 			{
-				"title": "Variant",
-				"uid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90"
+				"title": "Hearth Routine",
+				"uid": "d728ac27-4597-4e22-9533-b9794c8d965c"
+			},
+			{
+				"title": "Stored Axes",
+				"uid": "397ce7e8-4a87-4f28-98f3-b4973cdb058e"
+			},
+			{
+				"title": "Stored Pickaxes",
+				"uid": "73e8a994-7e24-4ecb-822a-bde5619f2e13"
+			},
+			{
+				"title": "Stored Flint And Steel",
+				"uid": "dd61edc0-fd13-4e91-9113-0e302f7431fc"
 			}
 		],
 		"cursors": {},
 		"items": {
 			"03fd87a6-57d3-5c06-8853-228866a6b031": {
 				"artwork": {
-					"alternatives": [
-						{
-							"conditionUid": "7e52df2b-3668-5724-a99d-186f390f0d33",
-							"materialUid": "56bb77f4-968d-5b3d-8736-7e863120d660"
-						}
-					],
 					"materialUid": "1301c23a-f131-5e8a-818e-cd991a0c40a1",
 					"scale": 1
 				},
-				"conditions": [
-					{
-						"root": {
-							"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-							"max": 0,
-							"maxInclusive": true,
-							"min": 0,
-							"minInclusive": true,
-							"not": false,
-							"type": "counter"
-						},
-						"title": "Choose a shape",
-						"uid": "6146c0d4-0b48-57b2-99df-f7a3bd063668"
-					},
-					{
-						"root": {
-							"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-							"max": 2,
-							"maxInclusive": true,
-							"min": 2,
-							"minInclusive": true,
-							"not": false,
-							"type": "counter"
-						},
-						"title": "Low ruin",
-						"uid": "7e52df2b-3668-5724-a99d-186f390f0d33"
-					}
-				],
-				"counters": [
-					{
-						"initial": 0,
-						"max": 2,
-						"min": 0,
-						"uid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90"
-					}
-				],
-				"interval": [
-					{
-						"available": "6146c0d4-0b48-57b2-99df-f7a3bd063668",
-						"intervalMs": 1000,
-						"sets": [
-							{
-								"outcome": [
-									{
-										"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-										"delta": 1,
-										"type": "counter"
-									}
-								],
-								"type": "sequence",
-								"weight": 1
-							},
-							{
-								"outcome": [
-									{
-										"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-										"delta": 2,
-										"type": "counter"
-									}
-								],
-								"type": "sequence",
-								"weight": 1
-							}
-						],
-						"type": "roll-set",
-						"uid": "c73eb4e9-f6aa-518b-bdb5-9a1c5075178e"
-					}
-				],
+				"conditions": [],
 				"lighting": {
 					"occlusionColor": "#544759",
 					"shadow": true,
@@ -1278,83 +1217,10 @@
 			},
 			"1d4ee670-2527-55e9-8bc5-f904f8106ae2": {
 				"artwork": {
-					"alternatives": [
-						{
-							"conditionUid": "207aaf79-d7e3-52d8-8897-cc27ae685492",
-							"materialUid": "fca987fa-10db-5c0c-abef-ddbecc77114d"
-						}
-					],
 					"materialUid": "4e0cfaba-d759-563e-9dd9-1bf8e0ee6db5",
 					"scale": 1
 				},
-				"conditions": [
-					{
-						"root": {
-							"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-							"max": 0,
-							"maxInclusive": true,
-							"min": 0,
-							"minInclusive": true,
-							"not": false,
-							"type": "counter"
-						},
-						"title": "Choose a shape",
-						"uid": "709dc0e4-7a68-52d0-90e2-8c6d42270007"
-					},
-					{
-						"root": {
-							"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-							"max": 2,
-							"maxInclusive": true,
-							"min": 2,
-							"minInclusive": true,
-							"not": false,
-							"type": "counter"
-						},
-						"title": "Low ruin",
-						"uid": "207aaf79-d7e3-52d8-8897-cc27ae685492"
-					}
-				],
-				"counters": [
-					{
-						"initial": 0,
-						"max": 2,
-						"min": 0,
-						"uid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90"
-					}
-				],
-				"interval": [
-					{
-						"available": "709dc0e4-7a68-52d0-90e2-8c6d42270007",
-						"intervalMs": 1000,
-						"sets": [
-							{
-								"outcome": [
-									{
-										"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-										"delta": 1,
-										"type": "counter"
-									}
-								],
-								"type": "sequence",
-								"weight": 1
-							},
-							{
-								"outcome": [
-									{
-										"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-										"delta": 2,
-										"type": "counter"
-									}
-								],
-								"type": "sequence",
-								"weight": 1
-							}
-						],
-						"type": "roll-set",
-						"uid": "5e04a76b-74be-5e0d-b383-34e61ae7f256"
-					}
-				],
+				"conditions": [],
 				"lighting": {
 					"occlusionColor": "#B1A398",
 					"shadow": true,
@@ -1541,83 +1407,10 @@
 			},
 			"7224a99d-180f-5827-845a-27cff86d8970": {
 				"artwork": {
-					"alternatives": [
-						{
-							"conditionUid": "8c152e02-33bb-5622-b867-03e6a4545147",
-							"materialUid": "981adf2b-c678-5d9b-a674-f871aec75e8f"
-						}
-					],
 					"materialUid": "8e977ac3-0cae-53c6-9eb2-92bf163d2134",
 					"scale": 1
 				},
-				"conditions": [
-					{
-						"root": {
-							"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-							"max": 0,
-							"maxInclusive": true,
-							"min": 0,
-							"minInclusive": true,
-							"not": false,
-							"type": "counter"
-						},
-						"title": "Choose a shape",
-						"uid": "92c5f3b8-9485-5354-ac18-2f04faed7d71"
-					},
-					{
-						"root": {
-							"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-							"max": 2,
-							"maxInclusive": true,
-							"min": 2,
-							"minInclusive": true,
-							"not": false,
-							"type": "counter"
-						},
-						"title": "Low ruin",
-						"uid": "8c152e02-33bb-5622-b867-03e6a4545147"
-					}
-				],
-				"counters": [
-					{
-						"initial": 0,
-						"max": 2,
-						"min": 0,
-						"uid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90"
-					}
-				],
-				"interval": [
-					{
-						"available": "92c5f3b8-9485-5354-ac18-2f04faed7d71",
-						"intervalMs": 1000,
-						"sets": [
-							{
-								"outcome": [
-									{
-										"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-										"delta": 1,
-										"type": "counter"
-									}
-								],
-								"type": "sequence",
-								"weight": 1
-							},
-							{
-								"outcome": [
-									{
-										"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-										"delta": 2,
-										"type": "counter"
-									}
-								],
-								"type": "sequence",
-								"weight": 1
-							}
-						],
-						"type": "roll-set",
-						"uid": "c1486be0-d3b3-578c-b1a2-b7cf83a52c46"
-					}
-				],
+				"conditions": [],
 				"lighting": {
 					"occlusionColor": "#565D6C",
 					"shadow": true,
@@ -1668,83 +1461,10 @@
 			},
 			"82023cde-e59d-516c-8d39-f1abc41fbe00": {
 				"artwork": {
-					"alternatives": [
-						{
-							"conditionUid": "eb67d2ef-c704-581c-bfd0-471f92d21f7e",
-							"materialUid": "8a9e5048-8276-54d1-82c6-1358f26cf122"
-						}
-					],
 					"materialUid": "e4b430db-d8cb-526f-9a9a-142b258d4db8",
 					"scale": 1
 				},
-				"conditions": [
-					{
-						"root": {
-							"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-							"max": 0,
-							"maxInclusive": true,
-							"min": 0,
-							"minInclusive": true,
-							"not": false,
-							"type": "counter"
-						},
-						"title": "Choose a shape",
-						"uid": "194b539a-048d-5420-b305-6cebab6d0862"
-					},
-					{
-						"root": {
-							"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-							"max": 2,
-							"maxInclusive": true,
-							"min": 2,
-							"minInclusive": true,
-							"not": false,
-							"type": "counter"
-						},
-						"title": "Low ruin",
-						"uid": "eb67d2ef-c704-581c-bfd0-471f92d21f7e"
-					}
-				],
-				"counters": [
-					{
-						"initial": 0,
-						"max": 2,
-						"min": 0,
-						"uid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90"
-					}
-				],
-				"interval": [
-					{
-						"available": "194b539a-048d-5420-b305-6cebab6d0862",
-						"intervalMs": 1000,
-						"sets": [
-							{
-								"outcome": [
-									{
-										"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-										"delta": 1,
-										"type": "counter"
-									}
-								],
-								"type": "sequence",
-								"weight": 1
-							},
-							{
-								"outcome": [
-									{
-										"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-										"delta": 2,
-										"type": "counter"
-									}
-								],
-								"type": "sequence",
-								"weight": 1
-							}
-						],
-						"type": "roll-set",
-						"uid": "8a637eee-bcd2-5830-b3c4-9ddfc2e3c8dd"
-					}
-				],
+				"conditions": [],
 				"lighting": {
 					"occlusionColor": "#666D67",
 					"shadow": true,
@@ -1876,83 +1596,10 @@
 			},
 			"93fad8b9-0eca-52a7-b79e-ae4446267d50": {
 				"artwork": {
-					"alternatives": [
-						{
-							"conditionUid": "e86fd9d2-ba2c-506e-952b-a7d6f6e73cb1",
-							"materialUid": "263fac61-72af-5182-bdf2-0c09cc620d0d"
-						}
-					],
 					"materialUid": "2221470b-8a5d-5dc7-88c3-87230c218e90",
 					"scale": 1
 				},
-				"conditions": [
-					{
-						"root": {
-							"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-							"max": 0,
-							"maxInclusive": true,
-							"min": 0,
-							"minInclusive": true,
-							"not": false,
-							"type": "counter"
-						},
-						"title": "Choose a shape",
-						"uid": "993f3173-6424-5317-aa9d-4c289027d588"
-					},
-					{
-						"root": {
-							"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-							"max": 2,
-							"maxInclusive": true,
-							"min": 2,
-							"minInclusive": true,
-							"not": false,
-							"type": "counter"
-						},
-						"title": "Low ruin",
-						"uid": "e86fd9d2-ba2c-506e-952b-a7d6f6e73cb1"
-					}
-				],
-				"counters": [
-					{
-						"initial": 0,
-						"max": 2,
-						"min": 0,
-						"uid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90"
-					}
-				],
-				"interval": [
-					{
-						"available": "993f3173-6424-5317-aa9d-4c289027d588",
-						"intervalMs": 1000,
-						"sets": [
-							{
-								"outcome": [
-									{
-										"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-										"delta": 1,
-										"type": "counter"
-									}
-								],
-								"type": "sequence",
-								"weight": 1
-							},
-							{
-								"outcome": [
-									{
-										"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-										"delta": 2,
-										"type": "counter"
-									}
-								],
-								"type": "sequence",
-								"weight": 1
-							}
-						],
-						"type": "roll-set",
-						"uid": "130ac5e7-e312-52b8-9ae3-2ea16ad563ef"
-					}
-				],
+				"conditions": [],
 				"lighting": {
 					"occlusionColor": "#35293D",
 					"shadow": true,
@@ -2125,7 +1772,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "d74ad678-1005-4223-968e-63864d8ffb0e"
 					}
 				],
 				"title": "Blossom Sapling",
@@ -2727,7 +2374,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "interval"
+						"uid": "5c29578f-cbb4-4624-b7e5-c9a283453f7a"
 					}
 				],
 				"keywords": "ghost receptionist cap hat duch recepce čepička klobouček",
@@ -2789,7 +2436,7 @@
 							}
 						],
 						"type": "roll",
-						"uid": "interval"
+						"uid": "fd154fff-35a8-4ee5-9692-abb283122d2d"
 					},
 					{
 						"intervalMs": 900000,
@@ -2799,7 +2446,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "cf96492d-22e1-47b9-af6c-411896556954"
 					}
 				],
 				"title": "Corruption",
@@ -3255,7 +2902,7 @@
 							}
 						],
 						"type": "roll-set",
-						"uid": "interval"
+						"uid": "f1978d99-cbc0-4557-b871-b02c6240f9e3"
 					}
 				],
 				"lighting": {
@@ -4273,7 +3920,7 @@
 							}
 						],
 						"type": "roll-set",
-						"uid": "interval"
+						"uid": "4fe131fa-05f3-4d13-b38a-495320f9bd23"
 					}
 				],
 				"title": "Ghost",
@@ -4468,7 +4115,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "interval"
+						"uid": "08204c1d-ed44-4e32-a336-e13bc61dda2f"
 					}
 				],
 				"keywords": "underworld sock roaming ponožka",
@@ -4538,7 +4185,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "75967fdf-c7ec-4fc1-a8fa-b4ac5abbd2ce"
 					}
 				],
 				"production": {
@@ -4596,7 +4243,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "e0446730-93d1-49a4-acc7-7bd344adf449"
 					}
 				],
 				"title": "Circular Fern Garden",
@@ -4909,7 +4556,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "interval"
+						"uid": "8ac2b6a1-6623-4105-90ab-6b229ac32552"
 					}
 				],
 				"keywords": "castle ghost porter flowers bouquet feather hrad duch kytka pírko",
@@ -5078,83 +4725,10 @@
 			},
 			"b9183ce8-d3fd-58a7-8b6f-415788c08267": {
 				"artwork": {
-					"alternatives": [
-						{
-							"conditionUid": "8b25472e-815f-506f-bd90-8be862ac580f",
-							"materialUid": "47e6df00-b7e6-5089-ad75-9affbf3d3732"
-						}
-					],
 					"materialUid": "4a09c461-ca71-5be6-a64e-2617f899c8c5",
 					"scale": 1
 				},
-				"conditions": [
-					{
-						"root": {
-							"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-							"max": 0,
-							"maxInclusive": true,
-							"min": 0,
-							"minInclusive": true,
-							"not": false,
-							"type": "counter"
-						},
-						"title": "Choose a shape",
-						"uid": "81ccdca1-7254-5d4d-886b-744b08a24aeb"
-					},
-					{
-						"root": {
-							"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-							"max": 2,
-							"maxInclusive": true,
-							"min": 2,
-							"minInclusive": true,
-							"not": false,
-							"type": "counter"
-						},
-						"title": "Low ruin",
-						"uid": "8b25472e-815f-506f-bd90-8be862ac580f"
-					}
-				],
-				"counters": [
-					{
-						"initial": 0,
-						"max": 2,
-						"min": 0,
-						"uid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90"
-					}
-				],
-				"interval": [
-					{
-						"available": "81ccdca1-7254-5d4d-886b-744b08a24aeb",
-						"intervalMs": 1000,
-						"sets": [
-							{
-								"outcome": [
-									{
-										"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-										"delta": 1,
-										"type": "counter"
-									}
-								],
-								"type": "sequence",
-								"weight": 1
-							},
-							{
-								"outcome": [
-									{
-										"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-										"delta": 2,
-										"type": "counter"
-									}
-								],
-								"type": "sequence",
-								"weight": 1
-							}
-						],
-						"type": "roll-set",
-						"uid": "d1713488-b739-55cc-9254-f03e9d3c6ef8"
-					}
-				],
+				"conditions": [],
 				"lighting": {
 					"occlusionColor": "#3C362B",
 					"shadow": true,
@@ -5294,7 +4868,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "1c044c52-5547-4b37-aa3e-11b634acaecb"
 					}
 				],
 				"title": "Blooming Low Hedge",
@@ -5392,7 +4966,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "769a3c9e-34dd-410f-8425-3fb1d59404b7"
 					}
 				],
 				"lighting": {
@@ -5594,7 +5168,7 @@
 							}
 						],
 						"type": "roll-set",
-						"uid": "interval"
+						"uid": "121c036c-c808-4a72-a7ba-07e42a5d0f51"
 					},
 					{
 						"intervalMs": 100,
@@ -5614,7 +5188,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "fb1b931a-1cc6-44d8-b7ca-91b6082c6087"
 					}
 				],
 				"title": "Pebble Cap Sprout",
@@ -5695,7 +5269,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "84a18189-cdf9-4f02-a3e0-f100f94bf716"
 					}
 				],
 				"production": {
@@ -6062,7 +5636,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "9751514c-bab0-404c-82ec-ac6244ca1550"
 					}
 				],
 				"title": "Copyists' Workroom — Closed",
@@ -6135,13 +5709,13 @@
 							"type": "range"
 						},
 						"title": "Beside the Order Desk",
-						"uid": "ticket:beside-desk"
+						"uid": "87863261-2657-4d3e-a29a-c1e19ae94e2b"
 					}
 				],
 				"description": "Leave this ticket beside the Order Desk. It stays here until an oven accepts one order. Its acceptance and consumption happen together.",
 				"interval": [
 					{
-						"available": "ticket:beside-desk",
+						"available": "87863261-2657-4d3e-a29a-c1e19ae94e2b",
 						"intervalMs": 1000,
 						"outcome": [
 							{
@@ -6158,7 +5732,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "ticket:send-order"
+						"uid": "edc7e7d3-a855-48cd-8a98-603a7ea80039"
 					}
 				],
 				"title": "Workshop Order Ticket",
@@ -6268,7 +5842,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "0b88fc7b-67a2-4009-aeac-af713ece2f51"
 					}
 				],
 				"title": "Burning Cotton Fabric",
@@ -6640,7 +6214,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "interval"
+						"uid": "684a6d30-059f-4ab0-94f4-4deb8d43ea4b"
 					},
 					{
 						"intervalMs": 100,
@@ -6660,7 +6234,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "147aa35d-bd32-44ea-bb16-601d2f735b5a"
 					}
 				],
 				"title": "Restless Castle Porter",
@@ -6707,7 +6281,7 @@
 							}
 						],
 						"type": "roll-set",
-						"uid": "interval"
+						"uid": "93ca35f7-f84a-44b2-8772-2d624987e36c"
 					}
 				],
 				"title": "Ember Imp",
@@ -6835,11 +6409,59 @@
 					"materialUid": "2483385d-54d4-4181-8230-8f3644c52cf9",
 					"scale": 1
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"root": {
+							"children": [
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 0,
+									"maxInclusive": true,
+									"min": 0,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 9,
+									"maxInclusive": true,
+									"min": 9,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								}
+							],
+							"operator": "or",
+							"title": "",
+							"type": "group",
+							"uid": "303de8f5-ce6b-4024-9b69-f9fb223f5d8b"
+						},
+						"title": "Hands are free",
+						"uid": "56a1498d-72b0-436d-8d53-71ef28837a6a"
+					},
+					{
+						"root": {
+							"max": 0,
+							"not": false,
+							"query": {
+								"distance": "close",
+								"selector": {
+									"group": "light",
+									"type": "group"
+								}
+							},
+							"type": "range"
+						},
+						"title": "Let him sleep in the dark",
+						"uid": "303b2573-1b39-4022-9faa-60157b30799d"
+					}
+				],
 				"description": "An empty crate waiting for the next expedition.",
 				"interactions": [
 					{
 						"dragged": {
+							"available": "56a1498d-72b0-436d-8d53-71ef28837a6a",
 							"outcome": [
 								{
 									"placement": "drop",
@@ -6851,11 +6473,15 @@
 									"type": "replace"
 								},
 								{
-									"counterUid": "counter:dwarf-health",
+									"counterUid": "3a1a5957-0e2d-4acd-929b-639a3774f6ad",
 									"type": "counter-transfer"
 								},
 								{
 									"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
+									"type": "counter-transfer"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
 									"type": "counter-transfer"
 								}
 							],
@@ -6863,6 +6489,7 @@
 						},
 						"on": "receive",
 						"receiver": {
+							"available": "303b2573-1b39-4022-9faa-60157b30799d",
 							"outcome": [
 								{
 									"type": "remove"
@@ -6871,10 +6498,10 @@
 							"type": "sequence"
 						},
 						"selector": {
-							"itemUid": "experiment:dwarf",
+							"itemUid": "4781ae18-dec3-4ee8-a858-bd3281f4ee85",
 							"type": "item"
 						},
-						"uid": "dwarf-nap"
+						"uid": "e19a86b8-b04c-45e9-834d-9d4e86b688d2"
 					}
 				],
 				"title": "Empty Wooden Crate",
@@ -7949,7 +7576,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "5c923c3e-b233-47e1-85ab-f50a5f308cd6"
 					}
 				],
 				"keywords": "candelabrum candles fire svícen hořící svíčky",
@@ -7978,139 +7605,10 @@
 			},
 			"d7372a15-476c-5cb5-bcb5-1cbbb355eeff": {
 				"artwork": {
-					"alternatives": [
-						{
-							"conditionUid": "d600da67-e81f-5bcb-9b49-9c123588b2fe",
-							"materialUid": "35c00fe6-f339-57a6-ac4b-c7cec251c696"
-						},
-						{
-							"conditionUid": "1e06d1ec-e422-507b-ae99-53174abed145",
-							"materialUid": "9b3f7cf4-88f0-5fd1-9426-f4ab498ab3c5"
-						},
-						{
-							"conditionUid": "81ac6ea8-8f4e-56f1-a4d4-8ba376de70dc",
-							"materialUid": "98986a03-5726-501d-ac8c-da0431799f58"
-						}
-					],
 					"materialUid": "7009d6d8-b4ac-5c77-94b4-41f62aa191e3",
 					"scale": 1
 				},
-				"conditions": [
-					{
-						"root": {
-							"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-							"max": 0,
-							"maxInclusive": true,
-							"min": 0,
-							"minInclusive": true,
-							"not": false,
-							"type": "counter"
-						},
-						"title": "Choose a shape",
-						"uid": "27cf93fb-8e26-5c8a-bd89-7beda913daa0"
-					},
-					{
-						"root": {
-							"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-							"max": 2,
-							"maxInclusive": true,
-							"min": 2,
-							"minInclusive": true,
-							"not": false,
-							"type": "counter"
-						},
-						"title": "Low ruin",
-						"uid": "d600da67-e81f-5bcb-9b49-9c123588b2fe"
-					},
-					{
-						"root": {
-							"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-							"max": 3,
-							"maxInclusive": true,
-							"min": 3,
-							"minInclusive": true,
-							"not": false,
-							"type": "counter"
-						},
-						"title": "Heraldic Wall Ruin",
-						"uid": "1e06d1ec-e422-507b-ae99-53174abed145"
-					},
-					{
-						"root": {
-							"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-							"max": 4,
-							"maxInclusive": true,
-							"min": 4,
-							"minInclusive": true,
-							"not": false,
-							"type": "counter"
-						},
-						"title": "Broken Stone Balustrade",
-						"uid": "81ac6ea8-8f4e-56f1-a4d4-8ba376de70dc"
-					}
-				],
-				"counters": [
-					{
-						"initial": 0,
-						"max": 4,
-						"min": 0,
-						"uid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90"
-					}
-				],
-				"interval": [
-					{
-						"available": "27cf93fb-8e26-5c8a-bd89-7beda913daa0",
-						"intervalMs": 1000,
-						"sets": [
-							{
-								"outcome": [
-									{
-										"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-										"delta": 1,
-										"type": "counter"
-									}
-								],
-								"type": "sequence",
-								"weight": 1
-							},
-							{
-								"outcome": [
-									{
-										"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-										"delta": 2,
-										"type": "counter"
-									}
-								],
-								"type": "sequence",
-								"weight": 1
-							},
-							{
-								"outcome": [
-									{
-										"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-										"delta": 3,
-										"type": "counter"
-									}
-								],
-								"type": "sequence",
-								"weight": 1
-							},
-							{
-								"outcome": [
-									{
-										"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-										"delta": 4,
-										"type": "counter"
-									}
-								],
-								"type": "sequence",
-								"weight": 1
-							}
-						],
-						"type": "roll-set",
-						"uid": "f80e34ef-fa39-5603-b669-122876a69bfe"
-					}
-				],
+				"conditions": [],
 				"lighting": {
 					"occlusionColor": "#E1DADF",
 					"shadow": false,
@@ -8211,7 +7709,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "6184c5cc-0402-425d-839e-8b373e4b3d37"
 					}
 				],
 				"lighting": {
@@ -8368,7 +7866,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "ae2cca6c-8da6-4e29-b96b-a811b0946933"
 					}
 				],
 				"lighting": {
@@ -8760,7 +8258,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "93fce881-5c8a-45a3-b9d6-565445612eea"
 					}
 				],
 				"title": "Roasted Magpie On Stick",
@@ -9011,7 +8509,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "613ec481-fcac-430f-a330-366a931a86ee"
 					}
 				],
 				"keywords": "castle nursery ghost cradle sleeping hrad duch postýlka spánek",
@@ -9310,7 +8808,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "interval"
+						"uid": "747fb1f0-78ae-4097-b6df-8b36117d7adc"
 					},
 					{
 						"intervalMs": 100,
@@ -9330,7 +8828,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "2e34a9a3-95b5-4e21-9320-b702d066f4ea"
 					}
 				],
 				"title": "Laughing Off-Duty Castle Porter",
@@ -9499,7 +8997,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "9649741a-25f5-434f-95e2-9800c6897217"
 					}
 				],
 				"lighting": {
@@ -10040,7 +9538,7 @@
 							}
 						],
 						"type": "roll-set",
-						"uid": "interval"
+						"uid": "4fe4bb25-4be3-4140-b326-769a362c26cd"
 					}
 				],
 				"lighting": {
@@ -10258,7 +9756,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "ac9a1cb6-06a7-4cef-8fa1-26a2efefca03"
 					}
 				],
 				"title": "Blooming Fern Border",
@@ -10590,7 +10088,7 @@
 							}
 						],
 						"type": "roll-set",
-						"uid": "interval"
+						"uid": "3055e65e-887a-4777-bdce-ba03eb028184"
 					},
 					{
 						"intervalMs": 6000,
@@ -10620,7 +10118,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "ea50c9da-e4ab-4f27-a658-ea96ca5ec2db"
 					}
 				],
 				"title": "Roasted Magpie Holding Stone",
@@ -10640,11 +10138,11 @@
 				"ui": "detail",
 				"uid": "exf9niinqvdb9gox8v48orx4"
 			},
-			"experiment:counter-door": {
+			"fbe1a638-ae18-4ad8-8022-be031caa1579": {
 				"artwork": {
 					"alternatives": [
 						{
-							"conditionUid": "workshop-windows-after-dark",
+							"conditionUid": "024f0f35-33d5-4545-9d79-836761ff7cd0",
 							"materialUid": "eb5363dc-a215-4cb8-8b1b-fd93b8603960"
 						}
 					],
@@ -10660,7 +10158,7 @@
 							"type": "time"
 						},
 						"title": "Outside daylight hours",
-						"uid": "workshop-windows-after-dark"
+						"uid": "024f0f35-33d5-4545-9d79-836761ff7cd0"
 					}
 				],
 				"description": "A low stone cottage with a tinker's bench inside. Step through to the Dwarf Workshop.",
@@ -10672,7 +10170,7 @@
 								"outcome": [
 									{
 										"space": {
-											"spaceUid": "experiment:counter-workshop",
+											"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
 											"type": "space"
 										},
 										"type": "space"
@@ -10683,16 +10181,16 @@
 							"runtimeMs": 0,
 							"title": "Enter",
 							"ui": "default",
-							"uid": "experiment:counter-door:enter"
+							"uid": "40711c1b-598b-4298-821a-8a358c82152e"
 						}
 					]
 				},
 				"title": "The Dwarf Workshop",
 				"trigger": "action",
 				"ui": "action",
-				"uid": "experiment:counter-door"
+				"uid": "fbe1a638-ae18-4ad8-8022-be031caa1579"
 			},
-			"experiment:counter-notice": {
+			"b44c40e2-fb27-48ff-b616-8412eb08a974": {
 				"artwork": {
 					"materialUid": "0d4d4f0b-d3d2-4727-8d35-bee841340567",
 					"scale": 1
@@ -10702,9 +10200,9 @@
 				"title": "The Dwarf Workshop",
 				"trigger": "open",
 				"ui": "detail",
-				"uid": "experiment:counter-notice"
+				"uid": "b44c40e2-fb27-48ff-b616-8412eb08a974"
 			},
-			"experiment:counter-return": {
+			"7b7e6bcf-15ac-4414-a96a-ea126864d8e8": {
 				"artwork": {
 					"materialUid": "898085c8-e375-451a-b3e6-c71f5f11ccb7",
 					"scale": 1
@@ -10730,36 +10228,1063 @@
 							"runtimeMs": 0,
 							"title": "Return",
 							"ui": "default",
-							"uid": "experiment:counter-return:enter"
+							"uid": "b6e4f725-3a38-48fb-88e8-ecf4d1a7eb27"
 						}
 					]
 				},
 				"title": "Return to the clearing",
 				"trigger": "action",
 				"ui": "action",
-				"uid": "experiment:counter-return"
+				"uid": "7b7e6bcf-15ac-4414-a96a-ea126864d8e8"
 			},
-			"experiment:dwarf": {
+			"4781ae18-dec3-4ee8-a858-bd3281f4ee85": {
 				"artwork": {
+					"alternatives": [
+						{
+							"conditionUid": "e747862c-54f7-44ab-9171-3f50b8f851b2",
+							"materialUid": "72100c55-2ca6-4369-8067-5e4e7b34fcca"
+						},
+						{
+							"conditionUid": "375efef0-eb7c-4ef6-964c-f61b18288e15",
+							"materialUid": "5e41c624-5d8b-4c25-8271-2d0267e9f9e6"
+						},
+						{
+							"conditionUid": "0541dbba-702e-471a-990d-17412692e4d8",
+							"materialUid": "30081fe2-2a01-4890-a3e8-35c5bdc13bd7"
+						},
+						{
+							"conditionUid": "fe17f125-4de2-4ff4-976f-96e9d7218994",
+							"materialUid": "3dfcc296-751a-4194-81ff-2ac5d7ee3f96"
+						}
+					],
 					"materialUid": "565e01e5-b614-4b31-81c8-385a4a7c3fb1",
 					"scale": 1
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"root": {
+							"children": [
+								{
+									"not": false,
+									"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+									"type": "in-space"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 0,
+									"maxInclusive": true,
+									"min": 0,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "a3b41a44-76a1-4892-87c5-b2b8b45595e0"
+						},
+						"title": "Idle",
+						"uid": "58f5bf26-8334-41c8-80f5-b4e97adf8065"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"not": false,
+									"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+									"type": "in-space"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 1,
+									"maxInclusive": true,
+									"min": 1,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "83469140-8c57-4409-8b0d-fbb932c5f4be"
+						},
+						"title": "Carrying axe",
+						"uid": "972d0788-eb40-4085-b5f0-bfd657f5ec92"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"not": false,
+									"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+									"type": "in-space"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 2,
+									"maxInclusive": true,
+									"min": 2,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "764ccc8d-3281-42c8-b54c-b9d3ffcfcb60"
+						},
+						"title": "Collect the log",
+						"uid": "779786d3-dd9a-47af-9d35-fe198f23f3a1"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"not": false,
+									"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+									"type": "in-space"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 3,
+									"maxInclusive": true,
+									"min": 3,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "fcdd78a7-d82a-41ca-8a0a-f07e725d5c88"
+						},
+						"title": "Carry log to block",
+						"uid": "a45e1409-d7fd-49ae-a71e-f63949d236cb"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"not": false,
+									"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+									"type": "in-space"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 4,
+									"maxInclusive": true,
+									"min": 4,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "8470a7f2-5337-4cb5-95a4-3246e36a6b23"
+						},
+						"title": "Chopping",
+						"uid": "1654822e-61cf-42f4-8680-992552ea150f"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"not": false,
+									"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+									"type": "in-space"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 5,
+									"maxInclusive": true,
+									"min": 5,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "93cbe495-98a8-40f3-a1fc-33445ee902b0"
+						},
+						"title": "Carrying split wood",
+						"uid": "0541dbba-702e-471a-990d-17412692e4d8"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"not": false,
+									"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+									"type": "in-space"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 6,
+									"maxInclusive": true,
+									"min": 6,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "0502a2a7-1268-4f9d-abc2-3c27e1301050"
+						},
+						"title": "Fetch flint",
+						"uid": "dec8bb7c-faba-4201-a9c8-c1f6dc62db04"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"not": false,
+									"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+									"type": "in-space"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 7,
+									"maxInclusive": true,
+									"min": 7,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "cac88ff0-abf1-4eca-b08e-3e0fa4e93bb7"
+						},
+						"title": "Ready to light",
+						"uid": "1519a6f1-e346-487d-93fa-d7bff3bbb9d1"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"not": false,
+									"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+									"type": "in-space"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 8,
+									"maxInclusive": true,
+									"min": 8,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "687d4457-e883-42d3-a75b-c1df01c5a40d"
+						},
+						"title": "Return flint and steel",
+						"uid": "1034278c-07ec-4c92-a84e-8dc4a2ade0a3"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"not": false,
+									"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+									"type": "in-space"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 0,
+									"maxInclusive": true,
+									"min": 0,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								},
+								{
+									"max": 330,
+									"min": 1080,
+									"not": false,
+									"type": "time"
+								},
+								{
+									"max": 0,
+									"not": false,
+									"query": {
+										"distance": "any",
+										"selector": {
+											"itemUid": "8a511830-59b0-4304-a743-048f064140d5",
+											"type": "item"
+										}
+									},
+									"type": "range"
+								},
+								{
+									"max": 0,
+									"not": false,
+									"query": {
+										"distance": "any",
+										"selector": {
+											"itemUid": "3e940e15-503a-4042-b09e-04b20a5d5f29",
+											"type": "item"
+										}
+									},
+									"type": "range"
+								},
+								{
+									"children": [
+										{
+											"min": 1,
+											"not": false,
+											"query": {
+												"distance": "any",
+												"selector": {
+													"itemUid": "51223693-ff05-44c6-8335-7823dd63b484",
+													"type": "item"
+												}
+											},
+											"type": "range"
+										},
+										{
+											"min": 1,
+											"not": false,
+											"query": {
+												"distance": "any",
+												"selector": {
+													"itemUid": "4d51a342-32bb-41d5-b396-a74fd98b378f",
+													"type": "item"
+												}
+											},
+											"type": "range"
+										}
+									],
+									"operator": "or",
+									"title": "",
+									"type": "group",
+									"uid": "670ef4ba-4e5e-4a55-9bb4-e541be859ea7"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "8ab8727f-fbb1-45ed-b23d-7532a4a19589"
+						},
+						"title": "Evening fire needs wood",
+						"uid": "d45b53cc-d9d8-488f-84f4-f62f661f14d7"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 0,
+									"maxInclusive": true,
+									"min": 0,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 9,
+									"maxInclusive": true,
+									"min": 9,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								}
+							],
+							"operator": "or",
+							"title": "",
+							"type": "group",
+							"uid": "597256ce-29a3-4cc3-b162-f274e389ae5b"
+						},
+						"title": "Hands are free",
+						"uid": "6bc312e6-7f78-46e1-8afd-6fa9f2130782"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"not": false,
+									"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+									"type": "in-space"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 9,
+									"maxInclusive": true,
+									"min": 9,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								},
+								{
+									"max": 1079,
+									"min": 360,
+									"not": false,
+									"type": "time"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "70d9461f-af68-4840-b877-48d187899e1a"
+						},
+						"title": "A new day",
+						"uid": "0388a6fd-b290-49b9-a4b0-a317afba5026"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"not": false,
+									"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+									"type": "in-space"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 0,
+									"maxInclusive": true,
+									"min": 0,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								},
+								{
+									"max": 330,
+									"min": 1080,
+									"not": false,
+									"type": "time"
+								},
+								{
+									"min": 1,
+									"not": false,
+									"query": {
+										"distance": "any",
+										"selector": {
+											"itemUid": "3e940e15-503a-4042-b09e-04b20a5d5f29",
+											"type": "item"
+										}
+									},
+									"type": "range"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "01c5e3bd-795c-4dc8-bd7d-0af6e243bbb2"
+						},
+						"title": "Wood already on the grate",
+						"uid": "6133b949-85b9-4465-8a1a-4db2120f8c9b"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"not": false,
+									"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+									"type": "in-space"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 0,
+									"maxInclusive": true,
+									"min": 0,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								},
+								{
+									"max": 330,
+									"min": 1080,
+									"not": false,
+									"type": "time"
+								},
+								{
+									"min": 1,
+									"not": false,
+									"query": {
+										"distance": "any",
+										"selector": {
+											"itemUid": "8a511830-59b0-4304-a743-048f064140d5",
+											"type": "item"
+										}
+									},
+									"type": "range"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "304fbd5a-b9b9-4d6f-b6ac-61ae26da0600"
+						},
+						"title": "The evening fire is already lit",
+						"uid": "06452c6b-25b6-4af4-938e-312e81607e4f"
+					},
+					{
+						"root": {
+							"hint": "Bring the chopping block back beside him to let him finish.",
+							"min": 1,
+							"not": false,
+							"query": {
+								"distance": "close",
+								"selector": {
+									"itemUid": "3f0d53c0-c66e-4370-bcf9-5e25cafde9f8",
+									"type": "item"
+								}
+							},
+							"type": "range"
+						},
+						"title": "Keep the chopping block beside him",
+						"uid": "cada9499-5a95-41a2-9324-49af8fa0c927"
+					},
+					{
+						"root": {
+							"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+							"max": 10,
+							"maxInclusive": true,
+							"min": 0,
+							"minInclusive": true,
+							"not": true,
+							"type": "counter"
+						},
+						"title": "Automatic work",
+						"uid": "4c785073-e7f7-4a6a-a391-cfe17b44004e"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 2,
+									"maxInclusive": true,
+									"min": 1,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 6,
+									"maxInclusive": true,
+									"min": 6,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								}
+							],
+							"operator": "or",
+							"title": "",
+							"type": "group",
+							"uid": "05cbfb11-f5d9-4cbb-ab9a-a60cea418a40"
+						},
+						"title": "Axe in hand",
+						"uid": "e747862c-54f7-44ab-9171-3f50b8f851b2"
+					},
+					{
+						"root": {
+							"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+							"max": 4,
+							"maxInclusive": true,
+							"min": 3,
+							"minInclusive": true,
+							"not": false,
+							"type": "counter"
+						},
+						"title": "Log in hand",
+						"uid": "375efef0-eb7c-4ef6-964c-f61b18288e15"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"not": false,
+									"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+									"type": "in-space"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 9,
+									"maxInclusive": true,
+									"min": 9,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "749b6e3f-a4fa-4a05-a2df-536983c2dacf"
+						},
+						"title": "Evening fire ready",
+						"uid": "ba34f2e6-9e4e-4a33-a522-d25d08335477"
+					},
+					{
+						"root": {
+							"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+							"max": 8,
+							"maxInclusive": true,
+							"min": 7,
+							"minInclusive": true,
+							"not": false,
+							"type": "counter"
+						},
+						"title": "Flint and steel in hand",
+						"uid": "fe17f125-4de2-4ff4-976f-96e9d7218994"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"not": false,
+									"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+									"type": "in-space"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 9,
+									"maxInclusive": true,
+									"min": 9,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								},
+								{
+									"max": 359,
+									"min": 1080,
+									"not": false,
+									"type": "time"
+								},
+								{
+									"max": 0,
+									"not": false,
+									"query": {
+										"distance": "any",
+										"selector": {
+											"itemUid": "8a511830-59b0-4304-a743-048f064140d5",
+											"type": "item"
+										}
+									},
+									"type": "range"
+								},
+								{
+									"max": 0,
+									"not": false,
+									"query": {
+										"distance": "any",
+										"selector": {
+											"itemUid": "3e940e15-503a-4042-b09e-04b20a5d5f29",
+											"type": "item"
+										}
+									},
+									"type": "range"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "bfb9a179-1e09-4422-be01-64a8b1b8f470"
+						},
+						"title": "The fire is out; time for bed",
+						"uid": "ce825017-9953-4fe2-a1d1-a19f8293e2fa"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"not": false,
+									"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+									"type": "in-space"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 0,
+									"maxInclusive": true,
+									"min": 0,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								},
+								{
+									"max": 330,
+									"min": 1080,
+									"not": false,
+									"type": "time"
+								},
+								{
+									"max": 0,
+									"not": false,
+									"query": {
+										"distance": "any",
+										"selector": {
+											"itemUid": "8a511830-59b0-4304-a743-048f064140d5",
+											"type": "item"
+										}
+									},
+									"type": "range"
+								},
+								{
+									"max": 0,
+									"not": false,
+									"query": {
+										"distance": "any",
+										"selector": {
+											"itemUid": "3e940e15-503a-4042-b09e-04b20a5d5f29",
+											"type": "item"
+										}
+									},
+									"type": "range"
+								},
+								{
+									"children": [
+										{
+											"min": 1,
+											"not": false,
+											"query": {
+												"distance": "any",
+												"selector": {
+													"itemUid": "51223693-ff05-44c6-8335-7823dd63b484",
+													"type": "item"
+												}
+											},
+											"type": "range"
+										},
+										{
+											"min": 1,
+											"not": false,
+											"query": {
+												"distance": "any",
+												"selector": {
+													"itemUid": "4d51a342-32bb-41d5-b396-a74fd98b378f",
+													"type": "item"
+												}
+											},
+											"type": "range"
+										}
+									],
+									"operator": "or",
+									"title": "",
+									"type": "group",
+									"uid": "c2f02369-17ab-40cd-bd83-060a5b149212"
+								},
+								{
+									"max": 0,
+									"not": false,
+									"query": {
+										"distance": "any",
+										"selector": {
+											"itemUid": "v7itehpyrxop89t4hhpyz2z7",
+											"type": "item"
+										}
+									},
+									"type": "range"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "1a58c7bf-eb26-460e-a83d-346157405b61"
+						},
+						"title": "Ask the rack for an axe",
+						"uid": "3926da14-eaf3-4a8e-9f65-acc8b42b8dae"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"children": [
+										{
+											"not": false,
+											"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+											"type": "in-space"
+										},
+										{
+											"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+											"max": 0,
+											"maxInclusive": true,
+											"min": 0,
+											"minInclusive": true,
+											"not": false,
+											"type": "counter"
+										},
+										{
+											"max": 330,
+											"min": 1080,
+											"not": false,
+											"type": "time"
+										},
+										{
+											"max": 0,
+											"not": false,
+											"query": {
+												"distance": "any",
+												"selector": {
+													"itemUid": "8a511830-59b0-4304-a743-048f064140d5",
+													"type": "item"
+												}
+											},
+											"type": "range"
+										},
+										{
+											"max": 0,
+											"not": false,
+											"query": {
+												"distance": "any",
+												"selector": {
+													"itemUid": "3e940e15-503a-4042-b09e-04b20a5d5f29",
+													"type": "item"
+												}
+											},
+											"type": "range"
+										},
+										{
+											"children": [
+												{
+													"min": 1,
+													"not": false,
+													"query": {
+														"distance": "any",
+														"selector": {
+															"itemUid": "51223693-ff05-44c6-8335-7823dd63b484",
+															"type": "item"
+														}
+													},
+													"type": "range"
+												},
+												{
+													"min": 1,
+													"not": false,
+													"query": {
+														"distance": "any",
+														"selector": {
+															"itemUid": "4d51a342-32bb-41d5-b396-a74fd98b378f",
+															"type": "item"
+														}
+													},
+													"type": "range"
+												}
+											],
+											"operator": "or",
+											"title": "",
+											"type": "group",
+											"uid": "702b7a40-529a-4f33-a6ae-df82852e4b1d"
+										},
+										{
+											"max": 0,
+											"not": false,
+											"query": {
+												"distance": "any",
+												"selector": {
+													"itemUid": "v7itehpyrxop89t4hhpyz2z7",
+													"type": "item"
+												}
+											},
+											"type": "range"
+										}
+									],
+									"operator": "and",
+									"title": "",
+									"type": "group",
+									"uid": "5328b470-8a0e-42e5-88c8-71ba037487be"
+								},
+								{
+									"children": [
+										{
+											"not": false,
+											"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+											"type": "in-space"
+										},
+										{
+											"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+											"max": 6,
+											"maxInclusive": true,
+											"min": 6,
+											"minInclusive": true,
+											"not": false,
+											"type": "counter"
+										}
+									],
+									"operator": "and",
+									"title": "",
+									"type": "group",
+									"uid": "476873b2-010f-43f7-afa8-df8a02213a49"
+								}
+							],
+							"operator": "or",
+							"title": "",
+							"type": "group",
+							"uid": "e4d16490-47ba-4d3e-a007-455bcec815cd"
+						},
+						"title": "Borrow or return the axe",
+						"uid": "7f4aac6f-8ad3-4f01-9ad4-6007eb4e8433"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"not": false,
+									"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+									"type": "in-space"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 10,
+									"maxInclusive": true,
+									"min": 10,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "d94f8562-0f38-4119-8810-92bc245cae8f"
+						},
+						"title": "Fetch flint after returning the axe",
+						"uid": "41907590-fc2a-4c23-bfb7-beedf44dc151"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"not": false,
+									"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+									"type": "in-space"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 10,
+									"maxInclusive": true,
+									"min": 10,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								},
+								{
+									"max": 0,
+									"not": false,
+									"query": {
+										"distance": "any",
+										"selector": {
+											"itemUid": "oevbu0b1hnmrvvosuvi84zjb",
+											"type": "item"
+										}
+									},
+									"type": "range"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "d4aa18ec-5663-46f1-8226-1f0f430b15f0"
+						},
+						"title": "Ask the chest for flint and steel",
+						"uid": "ddbb87ac-7bb8-4555-8559-c4e98a552629"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"children": [
+										{
+											"not": false,
+											"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+											"type": "in-space"
+										},
+										{
+											"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+											"max": 10,
+											"maxInclusive": true,
+											"min": 10,
+											"minInclusive": true,
+											"not": false,
+											"type": "counter"
+										},
+										{
+											"max": 0,
+											"not": false,
+											"query": {
+												"distance": "any",
+												"selector": {
+													"itemUid": "oevbu0b1hnmrvvosuvi84zjb",
+													"type": "item"
+												}
+											},
+											"type": "range"
+										}
+									],
+									"operator": "and",
+									"title": "",
+									"type": "group",
+									"uid": "d1989d2c-9b40-4fd5-a024-dcc40fc4a640"
+								},
+								{
+									"children": [
+										{
+											"not": false,
+											"spaceUid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
+											"type": "in-space"
+										},
+										{
+											"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+											"max": 8,
+											"maxInclusive": true,
+											"min": 8,
+											"minInclusive": true,
+											"not": false,
+											"type": "counter"
+										}
+									],
+									"operator": "and",
+									"title": "",
+									"type": "group",
+									"uid": "3e54f7d8-73b0-4903-b73b-9224060c60df"
+								}
+							],
+							"operator": "or",
+							"title": "",
+							"type": "group",
+							"uid": "122ef372-c15e-4ac3-966d-4875d5048872"
+						},
+						"title": "Borrow or return flint and steel",
+						"uid": "552c3117-218e-451e-a02e-28b13d8a0d5c"
+					}
+				],
 				"counters": [
 					{
 						"initial": 80,
 						"max": 100,
 						"min": 0,
-						"uid": "counter:dwarf-health"
+						"uid": "3a1a5957-0e2d-4acd-929b-639a3774f6ad"
 					},
 					{
 						"initial": 2,
 						"max": 10,
 						"min": 0,
 						"uid": "87ed1ffd-36b3-5cd3-a179-48215ed98956"
+					},
+					{
+						"initial": 0,
+						"max": 10,
+						"min": 0,
+						"uid": "d728ac27-4597-4e22-9533-b9794c8d965c"
 					}
 				],
-				"description": "Drag the mine pickaxe onto me to equip it. Health and Fatigue travel with me. Equipping costs 5 Health; putting the pickaxe down keeps my current values and limits.",
+				"description": "He tends the workshop hearth in the evening. Leave an axe, the wood basket, a chopping block and flint and steel within reach; he will take care of the rest.",
 				"interactions": [
 					{
 						"dragged": {
@@ -10772,13 +11297,14 @@
 						},
 						"on": "receive",
 						"receiver": {
+							"available": "6bc312e6-7f78-46e1-8afd-6fa9f2130782",
 							"outcome": [
 								{
 									"itemUid": "f6ca4121-e8c5-47a7-b532-c57baa49e0dd",
 									"type": "replace"
 								},
 								{
-									"counterUid": "counter:dwarf-health",
+									"counterUid": "3a1a5957-0e2d-4acd-929b-639a3774f6ad",
 									"type": "counter-transfer"
 								},
 								{
@@ -10792,7 +11318,558 @@
 							"itemUid": "38904b02-7959-4651-96b3-1dee5e7f0ab5",
 							"type": "item"
 						},
-						"uid": "dwarf-pick-up-workshop-lantern"
+						"uid": "d4b0119d-83de-4d7e-a49f-b63efea41cd0"
+					},
+					{
+						"dragged": {
+							"available": "d45b53cc-d9d8-488f-84f4-f62f661f14d7",
+							"outcome": [
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"delta": 1,
+									"type": "counter"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "v7itehpyrxop89t4hhpyz2z7",
+							"type": "item"
+						},
+						"uid": "ded6db9f-d398-4dbd-837e-d65b1fe90c12"
+					},
+					{
+						"dragged": {
+							"available": "972d0788-eb40-4085-b5f0-bfd657f5ec92",
+							"outcome": [
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"delta": 1,
+									"type": "counter"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "ny4pcki0ul2d2jy2gr6icue8",
+									"placement": "drop",
+									"quantity": {
+										"max": 1,
+										"min": 1
+									},
+									"subject": "item",
+									"type": "item"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "ab3c6eb2-e9bd-41a5-b66a-3eb848625b9b",
+							"type": "item"
+						},
+						"uid": "b1784ee1-c64a-4ba9-9434-c2d65d9c459b"
+					},
+					{
+						"dragged": {
+							"available": "779786d3-dd9a-47af-9d35-fe198f23f3a1",
+							"outcome": [
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"delta": 1,
+									"type": "counter"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "ny4pcki0ul2d2jy2gr6icue8",
+							"type": "item"
+						},
+						"uid": "468809f1-8b43-4e34-8bca-f7039680960e"
+					},
+					{
+						"dragged": {
+							"available": "a45e1409-d7fd-49ae-a71e-f63949d236cb",
+							"outcome": [
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"delta": 1,
+									"type": "counter"
+								},
+								{
+									"productionUid": "c9f56566-6dc3-4f16-991f-8c9e725f4df0",
+									"target": {
+										"type": "self"
+									},
+									"type": "order"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"selector": {
+							"itemUid": "3f0d53c0-c66e-4370-bcf9-5e25cafde9f8",
+							"type": "item"
+						},
+						"uid": "124b8f6f-fab8-4950-8b7d-2477fab9b2bd"
+					},
+					{
+						"dragged": {
+							"available": "0541dbba-702e-471a-990d-17412692e4d8",
+							"outcome": [
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"delta": 1,
+									"type": "counter"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "3e940e15-503a-4042-b09e-04b20a5d5f29",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "51223693-ff05-44c6-8335-7823dd63b484",
+							"type": "item"
+						},
+						"uid": "2a0b3840-aa14-43a0-8956-70c882a61f22"
+					},
+					{
+						"dragged": {
+							"available": "0541dbba-702e-471a-990d-17412692e4d8",
+							"outcome": [
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"delta": 1,
+									"type": "counter"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "3e940e15-503a-4042-b09e-04b20a5d5f29",
+									"type": "replace"
+								},
+								{
+									"itemUid": "jqdx2ous07lj9wny51zw99rh",
+									"placement": "drop",
+									"quantity": {
+										"max": 1,
+										"min": 1
+									},
+									"subject": "item",
+									"type": "item"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "4d51a342-32bb-41d5-b396-a74fd98b378f",
+							"type": "item"
+						},
+						"uid": "2513d1bd-401d-4ff4-81a2-8557acfea341"
+					},
+					{
+						"dragged": {
+							"available": "41907590-fc2a-4c23-bfb7-beedf44dc151",
+							"outcome": [
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"delta": -3,
+									"type": "counter"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "oevbu0b1hnmrvvosuvi84zjb",
+							"type": "item"
+						},
+						"uid": "e62ab665-74cc-4460-a990-3dec38760ae5"
+					},
+					{
+						"dragged": {
+							"available": "1519a6f1-e346-487d-93fa-d7bff3bbb9d1",
+							"outcome": [
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"delta": 1,
+									"type": "counter"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "8a511830-59b0-4304-a743-048f064140d5",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "3e940e15-503a-4042-b09e-04b20a5d5f29",
+							"type": "item"
+						},
+						"uid": "6d0dea8d-77fb-4c1d-8094-43a4e438b19e"
+					},
+					{
+						"dragged": {
+							"available": "552c3117-218e-451e-a02e-28b13d8a0d5c",
+							"outcome": [
+								{
+									"available": "ddbb87ac-7bb8-4555-8559-c4e98a552629",
+									"productionUid": "88d256f9-0896-4b2c-9a27-77e23aa97ae8",
+									"target": {
+										"distance": "close",
+										"itemUid": "ba0e66ff-c288-4f5a-8e90-76b6a8d0eca9",
+										"type": "query"
+									},
+									"type": "order"
+								},
+								{
+									"available": "1034278c-07ec-4c92-a84e-8dc4a2ade0a3",
+									"productionUid": "53347afd-cfb0-45c0-9790-690e6997a329",
+									"target": {
+										"distance": "close",
+										"itemUid": "ba0e66ff-c288-4f5a-8e90-76b6a8d0eca9",
+										"type": "query"
+									},
+									"type": "order"
+								},
+								{
+									"available": "1034278c-07ec-4c92-a84e-8dc4a2ade0a3",
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"delta": 1,
+									"type": "counter"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"selector": {
+							"itemUid": "ba0e66ff-c288-4f5a-8e90-76b6a8d0eca9",
+							"type": "item"
+						},
+						"uid": "de03097d-2fc8-41d3-8b7b-45882fd916c8"
+					},
+					{
+						"dragged": {
+							"available": "7f4aac6f-8ad3-4f01-9ad4-6007eb4e8433",
+							"outcome": [
+								{
+									"available": "3926da14-eaf3-4a8e-9f65-acc8b42b8dae",
+									"productionUid": "bf3ed480-9b77-4540-9671-b254eb60227f",
+									"target": {
+										"distance": "close",
+										"itemUid": "d202a79b-bcc0-4472-aa1f-e6cd99ff3c4d",
+										"type": "query"
+									},
+									"type": "order"
+								},
+								{
+									"available": "dec8bb7c-faba-4201-a9c8-c1f6dc62db04",
+									"productionUid": "512a9cf6-b456-4c2d-ac68-6f443b785645",
+									"target": {
+										"distance": "close",
+										"itemUid": "d202a79b-bcc0-4472-aa1f-e6cd99ff3c4d",
+										"type": "query"
+									},
+									"type": "order"
+								},
+								{
+									"available": "dec8bb7c-faba-4201-a9c8-c1f6dc62db04",
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"delta": 4,
+									"type": "counter"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"selector": {
+							"itemUid": "d202a79b-bcc0-4472-aa1f-e6cd99ff3c4d",
+							"type": "item"
+						},
+						"uid": "106f21df-db1e-4750-92b1-5070ad524cd7"
+					}
+				],
+				"interval": [
+					{
+						"available": "d45b53cc-d9d8-488f-84f4-f62f661f14d7",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"target": {
+									"itemUid": "v7itehpyrxop89t4hhpyz2z7",
+									"type": "item"
+								},
+								"type": "move"
+							}
+						],
+						"type": "sequence",
+						"uid": "ee8846cc-56ba-494d-8335-fcb6e627c940"
+					},
+					{
+						"available": "972d0788-eb40-4085-b5f0-bfd657f5ec92",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"target": {
+									"itemUid": "ab3c6eb2-e9bd-41a5-b66a-3eb848625b9b",
+									"type": "item"
+								},
+								"type": "move"
+							}
+						],
+						"type": "sequence",
+						"uid": "45d81d9a-75ad-4b18-b684-259d757804b3"
+					},
+					{
+						"available": "779786d3-dd9a-47af-9d35-fe198f23f3a1",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"target": {
+									"itemUid": "ny4pcki0ul2d2jy2gr6icue8",
+									"type": "item"
+								},
+								"type": "move"
+							}
+						],
+						"type": "sequence",
+						"uid": "c944d2d7-6b2a-4a39-a5fa-e079829be322"
+					},
+					{
+						"available": "a45e1409-d7fd-49ae-a71e-f63949d236cb",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"target": {
+									"itemUid": "3f0d53c0-c66e-4370-bcf9-5e25cafde9f8",
+									"type": "item"
+								},
+								"type": "move"
+							}
+						],
+						"type": "sequence",
+						"uid": "f2d6bc56-46e3-4738-a950-262ff8b4ee87"
+					},
+					{
+						"available": "0541dbba-702e-471a-990d-17412692e4d8",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"target": {
+									"itemUid": "51223693-ff05-44c6-8335-7823dd63b484",
+									"type": "item"
+								},
+								"type": "move"
+							}
+						],
+						"type": "sequence",
+						"uid": "f03a3623-aed8-45eb-8d79-37ce54f7312e"
+					},
+					{
+						"available": "0541dbba-702e-471a-990d-17412692e4d8",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"target": {
+									"itemUid": "4d51a342-32bb-41d5-b396-a74fd98b378f",
+									"type": "item"
+								},
+								"type": "move"
+							}
+						],
+						"type": "sequence",
+						"uid": "8a6c8f96-6d9b-4e1a-a589-fa0fe3226693"
+					},
+					{
+						"available": "dec8bb7c-faba-4201-a9c8-c1f6dc62db04",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"target": {
+									"itemUid": "d202a79b-bcc0-4472-aa1f-e6cd99ff3c4d",
+									"type": "item"
+								},
+								"type": "move"
+							}
+						],
+						"type": "sequence",
+						"uid": "fd5bcef6-c947-456e-a8ef-3e6ac8959d30"
+					},
+					{
+						"available": "1519a6f1-e346-487d-93fa-d7bff3bbb9d1",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"target": {
+									"itemUid": "3e940e15-503a-4042-b09e-04b20a5d5f29",
+									"type": "item"
+								},
+								"type": "move"
+							}
+						],
+						"type": "sequence",
+						"uid": "1f584258-51a0-407a-b286-e0bcc09d65bd"
+					},
+					{
+						"available": "0388a6fd-b290-49b9-a4b0-a317afba5026",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+								"delta": -9,
+								"type": "counter"
+							}
+						],
+						"type": "sequence",
+						"uid": "2e12c407-3801-4d16-995e-ee1ccc18dd6f"
+					},
+					{
+						"available": "6133b949-85b9-4465-8a1a-4db2120f8c9b",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+								"delta": 6,
+								"type": "counter"
+							}
+						],
+						"type": "sequence",
+						"uid": "726f3484-2851-42d1-8474-352299abe3a2"
+					},
+					{
+						"available": "06452c6b-25b6-4af4-938e-312e81607e4f",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+								"delta": 9,
+								"type": "counter"
+							}
+						],
+						"type": "sequence",
+						"uid": "f806b446-4351-418f-bc12-06e98ae2dbf3"
+					},
+					{
+						"available": "1034278c-07ec-4c92-a84e-8dc4a2ade0a3",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"target": {
+									"itemUid": "ba0e66ff-c288-4f5a-8e90-76b6a8d0eca9",
+									"type": "item"
+								},
+								"type": "move"
+							}
+						],
+						"type": "sequence",
+						"uid": "2933dff2-7ad4-4545-a6d5-7139013dfb1e"
+					},
+					{
+						"available": "ce825017-9953-4fe2-a1d1-a19f8293e2fa",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"target": {
+									"itemUid": "cp9ljb89klnl27ycgni4gnxi",
+									"type": "item"
+								},
+								"type": "move"
+							}
+						],
+						"type": "sequence",
+						"uid": "6da03938-6156-45c2-a34d-9c1272d3d7f6"
+					},
+					{
+						"available": "3926da14-eaf3-4a8e-9f65-acc8b42b8dae",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"target": {
+									"itemUid": "d202a79b-bcc0-4472-aa1f-e6cd99ff3c4d",
+									"type": "item"
+								},
+								"type": "move"
+							}
+						],
+						"type": "sequence",
+						"uid": "37d211bc-3cf4-4beb-88fe-8762ab4fc2e7"
+					},
+					{
+						"available": "41907590-fc2a-4c23-bfb7-beedf44dc151",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"target": {
+									"itemUid": "oevbu0b1hnmrvvosuvi84zjb",
+									"type": "item"
+								},
+								"type": "move"
+							}
+						],
+						"type": "sequence",
+						"uid": "b9bbf05f-6a91-48a6-9ae2-7d3fde207111"
+					},
+					{
+						"available": "ddbb87ac-7bb8-4555-8559-c4e98a552629",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"target": {
+									"itemUid": "ba0e66ff-c288-4f5a-8e90-76b6a8d0eca9",
+									"type": "item"
+								},
+								"type": "move"
+							}
+						],
+						"type": "sequence",
+						"uid": "ffc01989-66d1-486b-a81f-d03947968752"
 					}
 				],
 				"production": {
@@ -10812,14 +11889,14 @@
 							"runtimeMs": 0,
 							"title": "Rest",
 							"ui": "default",
-							"uid": "experiment:dwarf-rest"
+							"uid": "e6a6a352-57e7-4ef4-954c-c56336d5f904"
 						},
 						{
 							"input": [],
 							"outcome": {
 								"outcome": [
 									{
-										"counterUid": "counter:dwarf-health",
+										"counterUid": "3a1a5957-0e2d-4acd-929b-639a3774f6ad",
 										"delta": -7,
 										"type": "counter"
 									}
@@ -10829,16 +11906,60 @@
 							"runtimeMs": 0,
 							"title": "Take a knock",
 							"ui": "default",
-							"uid": "experiment:dwarf-knock"
+							"uid": "f3d60dea-e8f3-4659-a4e6-3cf00ba0b6eb"
+						},
+						{
+							"available": "a45e1409-d7fd-49ae-a71e-f63949d236cb",
+							"description": "Three seconds of work at the chopping block.",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+										"delta": 1,
+										"type": "counter"
+									}
+								],
+								"type": "sequence"
+							},
+							"runWhile": "cada9499-5a95-41a2-9324-49af8fa0c927",
+							"runtimeMs": 3000,
+							"title": "Split the Log",
+							"ui": "simple",
+							"uid": "c9f56566-6dc3-4f16-991f-8c9e725f4df0",
+							"visible": "4c785073-e7f7-4a6a-a391-cfe17b44004e"
+						},
+						{
+							"available": "6bc312e6-7f78-46e1-8afd-6fa9f2130782",
+							"description": "Ask the workshop tool rack to lend its pickaxe.",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"productionUid": "cea7c4fa-a48c-4ffd-ae14-aedf95ae4ebc",
+										"target": {
+											"distance": "any",
+											"itemUid": "d202a79b-bcc0-4472-aa1f-e6cd99ff3c4d",
+											"type": "query"
+										},
+										"type": "order"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Request Pickaxe",
+							"ui": "simple",
+							"uid": "f274b3d9-67c7-4117-980f-7c76e492ea53"
 						}
 					]
 				},
 				"title": "Dwarf",
 				"trigger": "open",
 				"ui": "production",
-				"uid": "experiment:dwarf"
+				"uid": "4781ae18-dec3-4ee8-a858-bd3281f4ee85"
 			},
-			"experiment:dwarf-pickaxe": {
+			"8f958ef0-6107-4c7c-b618-833e572937db": {
 				"artwork": {
 					"materialUid": "b3724a63-ede2-4f3f-bb41-0a75cfa6cbf7",
 					"scale": 1
@@ -10855,16 +11976,16 @@
 							"type": "counter"
 						},
 						"title": "Not exhausted",
-						"uid": "experiment:can-work"
+						"uid": "0cc3e8d0-84b1-4e2e-b838-01d56dcbcd61"
 					},
 					{
 						"root": {
-							"counterUid": "counter:dwarf-health",
+							"counterUid": "3a1a5957-0e2d-4acd-929b-639a3774f6ad",
 							"not": false,
 							"type": "has-counter"
 						},
 						"title": "Has Health",
-						"uid": "experiment:has-health"
+						"uid": "cdbf7bbb-d0fd-4f9a-b965-a9a8171cbac8"
 					}
 				],
 				"counters": [
@@ -10879,7 +12000,7 @@
 				"production": {
 					"lines": [
 						{
-							"available": "experiment:can-work",
+							"available": "0cc3e8d0-84b1-4e2e-b838-01d56dcbcd61",
 							"input": [],
 							"outcome": {
 								"outcome": [
@@ -10894,7 +12015,7 @@
 							"runtimeMs": 0,
 							"title": "Work",
 							"ui": "default",
-							"uid": "experiment:dwarf-work"
+							"uid": "496b90ac-5935-4517-a906-7a3df9ce49a8"
 						},
 						{
 							"input": [],
@@ -10911,18 +12032,18 @@
 							"runtimeMs": 0,
 							"title": "Rest",
 							"ui": "default",
-							"uid": "experiment:dwarf-equipped-rest"
+							"uid": "1dc95f67-9b6b-4301-ba6a-461df3e441d5"
 						},
 						{
 							"input": [],
 							"outcome": {
 								"outcome": [
 									{
-										"itemUid": "experiment:dwarf",
+										"itemUid": "4781ae18-dec3-4ee8-a858-bd3281f4ee85",
 										"type": "replace"
 									},
 									{
-										"counterUid": "counter:dwarf-health",
+										"counterUid": "3a1a5957-0e2d-4acd-929b-639a3774f6ad",
 										"type": "counter-transfer"
 									},
 									{
@@ -10945,14 +12066,14 @@
 							"runtimeMs": 0,
 							"title": "Put down pickaxe",
 							"ui": "default",
-							"uid": "experiment:dwarf-put-down"
+							"uid": "6b23eec5-0f5b-4ce8-a572-3ee0f1d0fc6c"
 						}
 					]
 				},
 				"title": "Dwarf with Pickaxe",
 				"trigger": "open",
 				"ui": "production",
-				"uid": "experiment:dwarf-pickaxe"
+				"uid": "8f958ef0-6107-4c7c-b618-833e572937db"
 			},
 			"exyk9xs0hcqelhd60anp9oad": {
 				"artwork": {
@@ -11498,7 +12619,7 @@
 							}
 						],
 						"type": "roll-set",
-						"uid": "interval"
+						"uid": "07b57cdc-909e-41b6-9a77-cf9f7916f81a"
 					},
 					{
 						"intervalMs": 100,
@@ -11518,7 +12639,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "112420be-2f2b-4f8e-b648-6aab4d6db8f8"
 					}
 				],
 				"title": "Pebble Cap Sprout With Bird Droppings",
@@ -11672,7 +12793,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "f9541e7b-3c4c-44c2-8270-b47b637f34a5"
 					}
 				],
 				"title": "Grass Stepping Stone",
@@ -12248,7 +13369,7 @@
 							"operator": "or",
 							"title": "",
 							"type": "group",
-							"uid": "0b8dd1ab-7109-536c-a772-2a3facb94220:alternatives"
+							"uid": "3f4950da-e4d0-4d89-bcae-3f7a95c55c91"
 						},
 						"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide",
 						"uid": "0b8dd1ab-7109-536c-a772-2a3facb94220"
@@ -13181,7 +14302,7 @@
 							}
 						],
 						"type": "roll-set",
-						"uid": "interval"
+						"uid": "0666c949-10b9-4575-921b-916c52ca3aeb"
 					}
 				],
 				"lighting": {
@@ -13589,7 +14710,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "e4e411f6-9326-4e0c-b03e-6fce91399d59"
 					}
 				],
 				"title": "Showering Sandstone Cap Sprout",
@@ -13623,7 +14744,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "7b50a1ee-0074-41c5-84a2-30133709c6a1"
 					}
 				],
 				"title": "Leaf Rosette Stone",
@@ -14785,7 +15906,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "aedec348-000c-45a0-9551-b3ae69c71433"
 					}
 				],
 				"title": "Round Hedge",
@@ -14982,7 +16103,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "159f87f4-4615-490f-8bdc-4ad12d579d19"
 					}
 				],
 				"title": "Magpie In Wooden Crate",
@@ -15377,7 +16498,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "a4294097-830f-4725-9d02-d1af8f13208c"
 					}
 				],
 				"title": "Mossy Salamander Statue",
@@ -15662,7 +16783,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "interval"
+						"uid": "8c5aab1a-fe1c-47db-b5ed-d0d7cab0c71c"
 					}
 				],
 				"production": {
@@ -15910,7 +17031,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "a3dd8764-fcf2-473a-b2f7-d869da8d9dd8"
 					}
 				],
 				"title": "Clover Stepping Stones",
@@ -16408,7 +17529,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "interval"
+						"uid": "b229fe1a-381a-420a-87c1-6caf68d8dbab"
 					}
 				],
 				"keywords": "castle ghost porter flowers bouquet feather hrad duch kytka pírko",
@@ -16443,7 +17564,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "bad4c5c5-1504-4efc-8bf3-7485b085d628"
 					}
 				],
 				"title": "Terracotta Flowerpot With Flowers",
@@ -16789,7 +17910,7 @@
 							}
 						],
 						"type": "roll-set",
-						"uid": "interval"
+						"uid": "435edd3e-1d10-46cc-bd2f-e2b17fa2d777"
 					},
 					{
 						"intervalMs": 100,
@@ -16809,7 +17930,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "995a3a74-f4f4-409a-8085-976fca20b527"
 					}
 				],
 				"title": "Leafstone Cap Sprout With Bird Droppings",
@@ -17700,7 +18821,7 @@
 							"operator": "or",
 							"title": "",
 							"type": "group",
-							"uid": "6143957c-d50b-50c0-91d7-b8bc7c85a682:alternatives"
+							"uid": "0d2f95bc-492c-48b2-8847-8b92f818e3db"
 						},
 						"title": "Archaeologist — Trace The Overgrown Shrine hide",
 						"uid": "6143957c-d50b-50c0-91d7-b8bc7c85a682"
@@ -18128,7 +19249,7 @@
 							"operator": "or",
 							"title": "",
 							"type": "group",
-							"uid": "f8781955-6cf1-594f-817f-e8475fb2db27:alternatives"
+							"uid": "3bddc135-0c76-409b-a6d4-d4aebee87176"
 						},
 						"title": "Archaeologist — Survey The Homeward Crossing hide",
 						"uid": "f8781955-6cf1-594f-817f-e8475fb2db27"
@@ -19259,7 +20380,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "7f7bd500-f84c-477a-9bb1-5cbea6766286"
 					}
 				],
 				"keywords": "pigment powder loose dry prasek hromadka",
@@ -19622,7 +20743,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "1fe8ce25-c55e-4042-8057-a266c077adfc"
 					}
 				],
 				"lighting": {
@@ -19882,7 +21003,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "26786aa1-b22a-4c87-ab90-5168561d4c27"
 					}
 				],
 				"lighting": {
@@ -19934,7 +21055,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "e75032dd-22e1-40ee-bc51-b1879e66dbe6"
 					}
 				],
 				"title": "Well-Fed Leafstone Cap Sprout",
@@ -20236,7 +21357,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "827bf9c8-c036-4e46-bf3b-2f4de9557346"
 					}
 				],
 				"keywords": "pigment powder loose dry prasek hromadka",
@@ -20550,7 +21671,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "6771acdf-f680-4cea-bcbd-4d1ff64dbc7e"
 					}
 				],
 				"keywords": "pigment powder loose dry prasek hromadka",
@@ -20634,7 +21755,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "bdf066d2-949a-453e-ae60-da85a8e8df9e"
 					}
 				],
 				"keywords": "underworld monster lamp podsvětí příšerka lampa",
@@ -20724,7 +21845,7 @@
 							}
 						],
 						"type": "roll",
-						"uid": "interval"
+						"uid": "5b3e8f80-0e12-46a1-a9dc-3056c3a82be8"
 					},
 					{
 						"intervalMs": 180000,
@@ -20734,7 +21855,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "7b1c3030-9876-49ce-b4a7-72084ac624af"
 					}
 				],
 				"title": "Grim",
@@ -21055,7 +22176,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "interval"
+						"uid": "d8e495da-3c2a-4add-b5e8-41bc4772c8be"
 					}
 				],
 				"keywords": "ghost sock cleanup receptionist duch ponožka úklid recepce",
@@ -21114,7 +22235,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "3c80428e-a0df-4a8b-9d81-45190f502304"
 					}
 				],
 				"title": "Eating Leafstone Cap Sprout",
@@ -21290,7 +22411,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "71657778-d187-4716-8a4f-2a9303f3f02b"
 					}
 				],
 				"title": "Burning Well-Fed Magpie",
@@ -21440,7 +22561,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "e6c05a9d-6343-4080-91af-2067795c4de6"
 					}
 				],
 				"title": "Roasted Apple On Stick",
@@ -22420,7 +23541,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "interval"
+						"uid": "b4500f35-92bd-41f1-b0c4-80be86b40136"
 					}
 				],
 				"keywords": "underworld sock roaming ponožka",
@@ -22902,7 +24023,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "b5698b3a-6010-43fc-8749-2ae1d00a7fbe"
 					}
 				],
 				"title": "Burning Note For The Road",
@@ -23388,7 +24509,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "interval"
+						"uid": "44e67114-5e2f-4d80-9b8f-1e62a75f4083"
 					}
 				],
 				"keywords": "underworld sock roaming ponožka",
@@ -23695,7 +24816,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "e9a06cbe-cf1b-4ed6-b1eb-e8a1da64a0e1"
 					}
 				],
 				"title": "Blooming Round Hedge",
@@ -23803,7 +24924,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "b0bc83b3-30ad-4117-a638-3a9f21f544c6"
 					}
 				],
 				"title": "Well-Fed Pebble Cap Sprout",
@@ -23933,7 +25054,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "76a175c9-bd15-462a-b1ba-b128b5861d98"
 					}
 				],
 				"lighting": {
@@ -24293,7 +25414,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "interval"
+						"uid": "53b28d88-0ab6-4131-bcf3-938e952e5a2b"
 					}
 				],
 				"keywords": "castle ghost porter flowers bouquet feather hrad duch kytka pírko",
@@ -24455,7 +25576,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "96c80ea3-7c9a-49ee-9fa4-9cb31169c83c"
 					}
 				],
 				"keywords": "Abandoned Mine Survey Chamber",
@@ -24514,7 +25635,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "4a301f72-3efd-4633-ac67-e43f3f958285"
 					}
 				],
 				"title": "Showering Leafstone Cap Sprout",
@@ -24699,7 +25820,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "103056dd-7775-4699-b727-da4ba080c2c8"
 					}
 				],
 				"title": "Sandstone Cap Sprout With A Magpie",
@@ -25482,7 +26603,7 @@
 							}
 						],
 						"type": "roll-set",
-						"uid": "interval"
+						"uid": "4297efcd-ed55-4011-8632-b2ec84ba0564"
 					}
 				],
 				"production": {
@@ -26340,7 +27461,7 @@
 							}
 						],
 						"type": "roll-set",
-						"uid": "interval"
+						"uid": "edb5e7a2-2e98-430b-b385-0c06c6ed7c43"
 					}
 				],
 				"lighting": {
@@ -26415,7 +27536,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "43e720fb-c0a1-40dd-a197-fd8174dfff30"
 					}
 				],
 				"lighting": {
@@ -26601,7 +27722,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "c0b34c67-4187-4cba-961b-c148a4f6cac6"
 					}
 				],
 				"production": {
@@ -26848,7 +27969,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "7c367bb6-588b-49a3-be60-379341b916b5"
 					}
 				],
 				"title": "Well-Fed Sandstone Cap Sprout",
@@ -28776,7 +29897,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "b88d855f-9af2-4488-aca4-670b718e01b0"
 					}
 				],
 				"title": "Fire Beyond The Gate",
@@ -28980,7 +30101,7 @@
 							}
 						],
 						"type": "roll-set",
-						"uid": "interval"
+						"uid": "1b2104b8-3916-4754-ae87-72cc49703d83"
 					}
 				],
 				"title": "Roasted Magpie",
@@ -29648,7 +30769,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "e4e17349-f158-4315-8b35-41720c486750"
 					}
 				],
 				"keywords": "underworld growing pumpkin field dýně růst",
@@ -29822,7 +30943,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "1f0046a6-f25a-4595-a281-dcceb8525ee2"
 					}
 				],
 				"title": "Leafstone Cap Sprout With A Magpie",
@@ -30721,7 +31842,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "915d51ee-4492-421d-94c9-47c8e208851f"
 					}
 				],
 				"keywords": "pigment powder loose dry prasek hromadka",
@@ -30924,7 +32045,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "interval"
+						"uid": "f47b5188-065b-4813-9788-caf0949af2bf"
 					}
 				],
 				"keywords": "ghost sock cleanup receptionist duch ponožka úklid recepce",
@@ -31271,7 +32392,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "531b4661-c74e-48cb-bcf0-e66e45ce3df8"
 					}
 				],
 				"title": "Raw Game Meat",
@@ -31415,7 +32536,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "1f5d43c1-1079-43e3-8c96-d400b1ad19eb"
 					}
 				],
 				"lighting": {
@@ -32673,7 +33794,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "cd193665-f7a7-403a-b50e-ce7682b42052"
 					}
 				],
 				"title": "Burning Magpie",
@@ -32801,7 +33922,7 @@
 							"operator": "or",
 							"title": "",
 							"type": "group",
-							"uid": "0b8dd1ab-7109-536c-a772-2a3facb94220:alternatives"
+							"uid": "858d3af2-60a5-45ff-ae20-64d5ecd823bd"
 						},
 						"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide",
 						"uid": "0b8dd1ab-7109-536c-a772-2a3facb94220"
@@ -32869,7 +33990,7 @@
 							"operator": "or",
 							"title": "",
 							"type": "group",
-							"uid": "f50a44c6-ddbb-5a4f-a28d-259eed50e249:alternatives"
+							"uid": "159667c0-df04-4ee5-8292-ccade6c86981"
 						},
 						"title": "Ancient Architect Restored — Build Foundry hide",
 						"uid": "f50a44c6-ddbb-5a4f-a28d-259eed50e249"
@@ -33360,7 +34481,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "c713b7ac-f549-40eb-a3f2-358ae85c7642"
 					}
 				],
 				"title": "Apple",
@@ -34273,7 +35394,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "c630cdd8-7514-489c-8969-b69cdab191c4"
 					}
 				],
 				"title": "Terracotta Flowerpot With Withered Flowers",
@@ -34332,7 +35453,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "94748487-db23-4443-967d-952f9fa4a658"
 					}
 				],
 				"title": "Tucked-In Castle Porter",
@@ -34479,7 +35600,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "7fedea64-c487-4348-97d3-f6603d05641e"
 					}
 				],
 				"title": "Laughing Tucked-In Castle Porter",
@@ -34626,7 +35747,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "2490967b-c839-4702-b794-deed0130da92"
 					}
 				],
 				"production": {
@@ -35225,7 +36346,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "interval"
+						"uid": "2283451f-1ff0-4b37-b24e-c235f052daa1"
 					},
 					{
 						"intervalMs": 100,
@@ -35245,7 +36366,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "3046578c-aca5-432e-9033-a0535cfef37f"
 					}
 				],
 				"title": "Off-Duty Castle Porter",
@@ -35319,7 +36440,7 @@
 							"operator": "or",
 							"title": "",
 							"type": "group",
-							"uid": "0b8dd1ab-7109-536c-a772-2a3facb94220:alternatives"
+							"uid": "f87f50ac-e68a-4669-9c0d-301656690fcc"
 						},
 						"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide",
 						"uid": "0b8dd1ab-7109-536c-a772-2a3facb94220"
@@ -35514,7 +36635,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "33462ead-4f5e-46e7-b2ba-26c39498eaf1"
 					}
 				],
 				"title": "Low Hedge",
@@ -35722,7 +36843,7 @@
 							"operator": "or",
 							"title": "",
 							"type": "group",
-							"uid": "0b8dd1ab-7109-536c-a772-2a3facb94220:alternatives"
+							"uid": "e39e02f7-3f32-4bc5-93e5-8829a4bd69e5"
 						},
 						"title": "Ancient Architect Restoration II — Draw Chromatic Scriptorium Blueprint hide",
 						"uid": "0b8dd1ab-7109-536c-a772-2a3facb94220"
@@ -35790,7 +36911,7 @@
 							"operator": "or",
 							"title": "",
 							"type": "group",
-							"uid": "f50a44c6-ddbb-5a4f-a28d-259eed50e249:alternatives"
+							"uid": "01e8acea-46fd-4649-b933-420f850c6e07"
 						},
 						"title": "Ancient Architect Restored — Build Foundry hide",
 						"uid": "f50a44c6-ddbb-5a4f-a28d-259eed50e249"
@@ -37116,7 +38237,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "c2e8b278-287a-47f5-90b1-ff9cb6d117e5"
 					}
 				],
 				"keywords": "pigment powder loose dry prasek hromadka",
@@ -37549,7 +38670,7 @@
 							}
 						],
 						"type": "roll-set",
-						"uid": "interval"
+						"uid": "e7fe56d0-b9c6-4f43-b0af-335d87a8ca88"
 					}
 				],
 				"lighting": {
@@ -37825,7 +38946,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "interval"
+						"uid": "b3ff84b5-e9db-4b48-b5bc-80503d07bf50"
 					}
 				],
 				"keywords": "castle ghost porter flowers bouquet feather hrad duch kytka pírko",
@@ -37860,7 +38981,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "561f40b9-05c3-422f-8734-e58cd44cf723"
 					}
 				],
 				"lighting": {
@@ -38594,7 +39715,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "8dd53426-1236-4512-a8bd-eda3f861a2cb"
 					}
 				],
 				"title": "Blooming Willow Sapling",
@@ -38652,6 +39773,36 @@
 						},
 						"title": "Always available",
 						"uid": "d9afe5de-a497-5b10-b358-662cb6bb9389"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 0,
+									"maxInclusive": true,
+									"min": 0,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 9,
+									"maxInclusive": true,
+									"min": 9,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								}
+							],
+							"operator": "or",
+							"title": "",
+							"type": "group",
+							"uid": "605f67f1-c1e1-48c4-a2e4-9083021ea223"
+						},
+						"title": "Hands are free",
+						"uid": "7057a3b6-4dc4-4d97-9ee5-79aeb229c925"
 					}
 				],
 				"description": "A sturdy pickaxe for breaking rock. It can be used again.",
@@ -39595,18 +40746,19 @@
 						},
 						"on": "apply",
 						"receiver": {
+							"available": "7057a3b6-4dc4-4d97-9ee5-79aeb229c925",
 							"outcome": [
 								{
-									"counterUid": "counter:dwarf-health",
+									"counterUid": "3a1a5957-0e2d-4acd-929b-639a3774f6ad",
 									"delta": -5,
 									"type": "counter"
 								},
 								{
-									"itemUid": "experiment:dwarf-pickaxe",
+									"itemUid": "8f958ef0-6107-4c7c-b618-833e572937db",
 									"type": "replace"
 								},
 								{
-									"counterUid": "counter:dwarf-health",
+									"counterUid": "3a1a5957-0e2d-4acd-929b-639a3774f6ad",
 									"type": "counter-transfer"
 								},
 								{
@@ -39617,10 +40769,10 @@
 							"type": "sequence"
 						},
 						"selector": {
-							"itemUid": "experiment:dwarf",
+							"itemUid": "4781ae18-dec3-4ee8-a858-bd3281f4ee85",
 							"type": "item"
 						},
-						"uid": "experiment:equip-dwarf"
+						"uid": "a7c12685-47a8-4579-9ade-5dd8d39551ca"
 					}
 				],
 				"title": "Pickaxe",
@@ -39915,7 +41067,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "2e2b8a57-82c3-4cc6-bd6b-85c4f31e8b36"
 					}
 				],
 				"keywords": "Abandoned Mine Survey Chamber",
@@ -40118,7 +41270,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "interval"
+						"uid": "0253c959-a6b7-4233-9388-2dc588686e42"
 					}
 				],
 				"keywords": "ghost sock cleanup receptionist duch ponožka úklid recepce",
@@ -40265,7 +41417,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "e304e24a-3ebc-4cb3-bf0d-af1e80b9aa98"
 					}
 				],
 				"title": "Blossoming Bonsai Planter",
@@ -40387,7 +41539,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "18e761f4-a52b-4723-8eac-c35bc3b0da23"
 					}
 				],
 				"lighting": {
@@ -40439,7 +41591,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "5c27b25c-b9b3-413a-94f8-f7604f323c0e"
 					}
 				],
 				"title": "Closed Sliding Bookcase",
@@ -41956,7 +43108,7 @@
 							}
 						],
 						"type": "roll-set",
-						"uid": "interval"
+						"uid": "b37663f6-0937-4ff2-8945-eb4416a3ee86"
 					},
 					{
 						"intervalMs": 100,
@@ -41976,7 +43128,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "3c8fa436-2c5e-49ad-a914-f4f4291e8440"
 					}
 				],
 				"title": "Leafstone Cap Sprout",
@@ -42281,7 +43433,7 @@
 							}
 						],
 						"type": "roll-set",
-						"uid": "interval"
+						"uid": "05471720-028f-44c4-b67d-6ae92aa3d820"
 					},
 					{
 						"intervalMs": 100,
@@ -42301,7 +43453,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "a794eff5-1788-4f38-8648-cb203f056660"
 					}
 				],
 				"title": "Sandstone Cap Sprout With Bird Droppings",
@@ -42591,7 +43743,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "4ed01b98-ec9e-42f3-8a2e-273337d84344"
 					}
 				],
 				"title": "Apple On Stick",
@@ -42725,7 +43877,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "ee60514e-d084-4bed-ad27-af8cf6d5bced"
 					}
 				],
 				"lighting": {
@@ -43268,7 +44420,7 @@
 							}
 						],
 						"type": "roll-set",
-						"uid": "interval"
+						"uid": "c8d741a4-acc8-4c46-8bfc-740a0a70afcf"
 					},
 					{
 						"intervalMs": 100,
@@ -43288,7 +44440,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "968201cc-29f3-4c35-b2eb-f57184b9c6ba"
 					}
 				],
 				"title": "Sandstone Cap Sprout",
@@ -43541,7 +44693,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "20926268-5404-4add-b694-66ff5530ad7d"
 					}
 				],
 				"keywords": "pigment powder loose dry prasek hromadka",
@@ -43978,7 +45130,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "interval"
+						"uid": "249f0bc4-7881-4443-b73d-e3bad9e5903a"
 					},
 					{
 						"intervalMs": 100,
@@ -43998,7 +45150,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "6dd22bda-cbc0-471b-8724-af1db9754015"
 					}
 				],
 				"title": "Laughing Castle Porter",
@@ -44128,7 +45280,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "ed25a2ed-736d-4a1f-adf2-3959d19ebc59"
 					}
 				],
 				"title": "Fern Border",
@@ -44925,7 +46077,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "212e7519-5ee8-48c0-b2d1-1d65ab5d9aa3"
 					}
 				],
 				"title": "Willow Sapling",
@@ -45029,7 +46181,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "e5891779-26aa-4b5c-9440-a52ed282ff71"
 					}
 				],
 				"title": "Showering Pebble Cap Sprout",
@@ -45202,7 +46354,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "74313f09-c316-4fbf-82fe-abebd37f531e"
 					}
 				],
 				"title": "Pebble Cap Sprout With A Magpie",
@@ -45312,7 +46464,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "c9cf8014-7e24-451a-924e-d0e3816037bd"
 					}
 				],
 				"title": "Burning Tree",
@@ -45460,7 +46612,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "4303035a-c490-472c-b07e-b56485d6179e"
 					}
 				],
 				"title": "Eating Sandstone Cap Sprout",
@@ -45665,7 +46817,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "7a8ed1ba-163f-4e0f-88ad-51c4895359fa"
 					}
 				],
 				"title": "Blooming Blossom Sapling",
@@ -45862,7 +47014,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "d9bf3559-d9af-43e1-8d52-b08196800d85"
 					}
 				],
 				"title": "Magpie On Stick",
@@ -46435,7 +47587,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "d4484559-3043-430a-8c56-a80eaa108102"
 					}
 				],
 				"production": {
@@ -47623,7 +48775,7 @@
 							}
 						],
 						"type": "roll-set",
-						"uid": "interval"
+						"uid": "674b7aa4-f079-4746-853a-5eaca223043d"
 					}
 				],
 				"lighting": {
@@ -47773,7 +48925,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "cbc1560d-6a83-4067-a6c6-f37dccc8b1aa"
 					}
 				],
 				"title": "Joyful Bonsai Spirit",
@@ -47877,7 +49029,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "5e5dc5fd-f4d0-4714-86ef-8009a195bacd"
 					}
 				],
 				"title": "Magpie Matrix Dodge",
@@ -48385,7 +49537,7 @@
 							}
 						],
 						"type": "roll-set",
-						"uid": "interval"
+						"uid": "de1fea32-0711-4c64-9676-6f73f6ecd541"
 					}
 				],
 				"lighting": {
@@ -48437,7 +49589,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "phase"
+						"uid": "f79cd155-77b7-4eb8-8444-ac3c6dfe2092"
 					}
 				],
 				"title": "Eating Pebble Cap Sprout",
@@ -48483,83 +49635,10 @@
 			},
 			"45ef32e0-1fa3-56ca-ad45-c7d290660570": {
 				"artwork": {
-					"alternatives": [
-						{
-							"conditionUid": "b83d94f9-6b33-5938-ba0b-50f828ffba79",
-							"materialUid": "9897059c-01a3-5888-88cf-4a3bdbe40f5b"
-						}
-					],
 					"materialUid": "2d4de3e6-e392-52e0-8ac9-15ad473ceb08",
 					"scale": 1
 				},
-				"conditions": [
-					{
-						"root": {
-							"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-							"max": 0,
-							"maxInclusive": true,
-							"min": 0,
-							"minInclusive": true,
-							"not": false,
-							"type": "counter"
-						},
-						"title": "Choose a shape",
-						"uid": "c769eb4e-f871-5d01-9883-505ad40359b6"
-					},
-					{
-						"root": {
-							"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-							"max": 2,
-							"maxInclusive": true,
-							"min": 2,
-							"minInclusive": true,
-							"not": false,
-							"type": "counter"
-						},
-						"title": "Low ruin",
-						"uid": "b83d94f9-6b33-5938-ba0b-50f828ffba79"
-					}
-				],
-				"counters": [
-					{
-						"initial": 0,
-						"max": 2,
-						"min": 0,
-						"uid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90"
-					}
-				],
-				"interval": [
-					{
-						"available": "c769eb4e-f871-5d01-9883-505ad40359b6",
-						"intervalMs": 1000,
-						"sets": [
-							{
-								"outcome": [
-									{
-										"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-										"delta": 1,
-										"type": "counter"
-									}
-								],
-								"type": "sequence",
-								"weight": 1
-							},
-							{
-								"outcome": [
-									{
-										"counterUid": "f4e7a2c5-2e12-4cea-9a34-ae5e9e48fd90",
-										"delta": 2,
-										"type": "counter"
-									}
-								],
-								"type": "sequence",
-								"weight": 1
-							}
-						],
-						"type": "roll-set",
-						"uid": "81e78159-a4f6-5e5d-9130-123890636592"
-					}
-				],
+				"conditions": [],
 				"lighting": {
 					"occlusionColor": "#494350",
 					"shadow": true,
@@ -48740,7 +49819,7 @@
 							"itemUid": "p6q15wrnq6xhioq021b0sy9t",
 							"type": "item"
 						},
-						"uid": "sweep-ash"
+						"uid": "fbd00b22-9245-49f1-ae7a-c72ee7115ea4"
 					}
 				],
 				"title": "Brazier With Ash",
@@ -48765,7 +49844,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "burn-out"
+						"uid": "8d1627e3-4fef-45bc-b65d-2905aaa3b683"
 					}
 				],
 				"lighting": {
@@ -48814,7 +49893,7 @@
 							"itemUid": "oevbu0b1hnmrvvosuvi84zjb",
 							"type": "item"
 						},
-						"uid": "light-with-flint"
+						"uid": "39c67260-4405-4c27-bad4-f8666b4ff0c1"
 					},
 					{
 						"on": "receive",
@@ -48831,7 +49910,7 @@
 							"itemUid": "nswcli4s6zkosqnel2pb842e",
 							"type": "item"
 						},
-						"uid": "light-with-torch"
+						"uid": "c1792762-e38a-4362-a6bc-cfd47cf4c76d"
 					}
 				],
 				"title": "Brazier With Firewood",
@@ -48870,7 +49949,7 @@
 							"itemUid": "p3g5kh9rzoo7bdr826gcb54c",
 							"type": "item"
 						},
-						"uid": "load-firewood"
+						"uid": "238a0f79-b84a-41b7-89e9-310a78e36cc5"
 					}
 				],
 				"title": "Brazier",
@@ -48885,6 +49964,9 @@
 				},
 				"conditions": [],
 				"description": "A stout caged lamp that casts a warm pool of light over the workbench.",
+				"groups": [
+					"light"
+				],
 				"lighting": {
 					"occlusionColor": "#50433D",
 					"shadow": false,
@@ -48924,7 +50006,7 @@
 				"artwork": {
 					"alternatives": [
 						{
-							"conditionUid": "outside-daylight-hours",
+							"conditionUid": "e8621ed7-2725-405d-af46-27e3e98380d8",
 							"materialUid": "78d6f9d6-e8f5-4ed5-b7fa-ac71b1120012"
 						}
 					],
@@ -48940,7 +50022,7 @@
 							"type": "time"
 						},
 						"title": "Outside daylight hours",
-						"uid": "outside-daylight-hours"
+						"uid": "e8621ed7-2725-405d-af46-27e3e98380d8"
 					}
 				],
 				"description": "The little window hangs by itself. Warm daylight fades to a faint blue gleam after dusk.",
@@ -48962,11 +50044,194 @@
 					"materialUid": "78d6f9d6-e8f5-4ed5-b7fa-ac71b1120013",
 					"scale": 0.83
 				},
-				"conditions": [],
-				"description": "Tongs, a hand plane and a hammer hang ready above a shelf of offcuts.",
+				"conditions": [
+					{
+						"root": {
+							"counterUid": "397ce7e8-4a87-4f28-98f3-b4973cdb058e",
+							"hint": "That tool is currently out of the rack. Return it to borrow it again.",
+							"maxInclusive": true,
+							"min": 1,
+							"minInclusive": true,
+							"not": false,
+							"type": "counter"
+						},
+						"title": "An axe is stored",
+						"uid": "e74887e0-8112-44cb-bce7-85a76ad2ab1f"
+					},
+					{
+						"root": {
+							"counterUid": "73e8a994-7e24-4ecb-822a-bde5619f2e13",
+							"hint": "That tool is currently out of the rack. Return it to borrow it again.",
+							"maxInclusive": true,
+							"min": 1,
+							"minInclusive": true,
+							"not": false,
+							"type": "counter"
+						},
+						"title": "A pickaxe is stored",
+						"uid": "0c860bdd-ceca-4e70-8852-a368743e0307"
+					},
+					{
+						"root": {
+							"counterUid": "397ce7e8-4a87-4f28-98f3-b4973cdb058e",
+							"maxInclusive": true,
+							"min": 0,
+							"minInclusive": true,
+							"not": true,
+							"type": "counter"
+						},
+						"title": "Automatic tool return",
+						"uid": "cd169aaf-eeb5-4eae-a994-f33f0b383914"
+					}
+				],
+				"counters": [
+					{
+						"initial": 1,
+						"min": 0,
+						"uid": "397ce7e8-4a87-4f28-98f3-b4973cdb058e"
+					},
+					{
+						"initial": 1,
+						"min": 0,
+						"uid": "73e8a994-7e24-4ecb-822a-bde5619f2e13"
+					}
+				],
+				"description": "An axe and a pickaxe are stored here. The dwarf can ask the rack to lend a tool. Drop tools back onto the rack to return them.",
+				"interactions": [
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "receive",
+						"receiver": {
+							"outcome": [
+								{
+									"counterUid": "397ce7e8-4a87-4f28-98f3-b4973cdb058e",
+									"delta": 1,
+									"type": "counter"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "v7itehpyrxop89t4hhpyz2z7",
+							"type": "item"
+						},
+						"uid": "55e7562b-d5a9-423e-9993-f1cb681da2eb"
+					},
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "receive",
+						"receiver": {
+							"outcome": [
+								{
+									"counterUid": "73e8a994-7e24-4ecb-822a-bde5619f2e13",
+									"delta": 1,
+									"type": "counter"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "tx35xndd2lzxk5f1p3l4a5r6",
+							"type": "item"
+						},
+						"uid": "f838416f-d499-40cb-92ff-ac438cbee7d7"
+					}
+				],
+				"production": {
+					"lines": [
+						{
+							"available": "e74887e0-8112-44cb-bce7-85a76ad2ab1f",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"counterUid": "397ce7e8-4a87-4f28-98f3-b4973cdb058e",
+										"delta": -1,
+										"type": "counter"
+									},
+									{
+										"itemUid": "v7itehpyrxop89t4hhpyz2z7",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Take Axe",
+							"ui": "simple",
+							"uid": "bf3ed480-9b77-4540-9671-b254eb60227f"
+						},
+						{
+							"available": "0c860bdd-ceca-4e70-8852-a368743e0307",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"counterUid": "73e8a994-7e24-4ecb-822a-bde5619f2e13",
+										"delta": -1,
+										"type": "counter"
+									},
+									{
+										"itemUid": "tx35xndd2lzxk5f1p3l4a5r6",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Take Pickaxe",
+							"ui": "simple",
+							"uid": "cea7c4fa-a48c-4ffd-ae14-aedf95ae4ebc"
+						},
+						{
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"counterUid": "397ce7e8-4a87-4f28-98f3-b4973cdb058e",
+										"delta": 1,
+										"type": "counter"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Put Away Axe",
+							"ui": "simple",
+							"uid": "512a9cf6-b456-4c2d-ac68-6f443b785645",
+							"visible": "cd169aaf-eeb5-4eae-a994-f33f0b383914"
+						}
+					]
+				},
 				"title": "Workshop Tool Rack",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "production",
 				"uid": "d202a79b-bcc0-4472-aa1f-e6cd99ff3c4d"
 			},
 			"4d51a342-32bb-41d5-b396-a74fd98b378f": {
@@ -49002,7 +50267,7 @@
 							"itemUid": "p6q15wrnq6xhioq021b0sy9t",
 							"type": "item"
 						},
-						"uid": "sweep-ash"
+						"uid": "0048f7ef-618c-45f3-91ac-0ac94a22f11f"
 					}
 				],
 				"title": "Workshop Hearth With Ash",
@@ -49027,7 +50292,7 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "burn-out"
+						"uid": "b53ad2de-2f21-4915-9de5-f9eb3ca0264f"
 					}
 				],
 				"lighting": {
@@ -49076,7 +50341,7 @@
 							"itemUid": "oevbu0b1hnmrvvosuvi84zjb",
 							"type": "item"
 						},
-						"uid": "light-with-flint"
+						"uid": "cfe001f7-3f50-4ebc-94b9-adbd1cb7b79e"
 					},
 					{
 						"on": "receive",
@@ -49093,7 +50358,7 @@
 							"itemUid": "nswcli4s6zkosqnel2pb842e",
 							"type": "item"
 						},
-						"uid": "light-with-torch"
+						"uid": "596384e3-004e-4043-90dd-b907ccb7adec"
 					}
 				],
 				"title": "Workshop Hearth With Firewood",
@@ -49132,7 +50397,7 @@
 							"itemUid": "p3g5kh9rzoo7bdr826gcb54c",
 							"type": "item"
 						},
-						"uid": "load-firewood"
+						"uid": "22764946-70be-45a1-b3fb-81683d55698b"
 					}
 				],
 				"title": "Workshop Hearth",
@@ -49157,11 +50422,122 @@
 					"materialUid": "5ae12c84-21ef-4d45-90cc-fbf32f94bb9b",
 					"scale": 0.88
 				},
-				"conditions": [],
-				"description": "A squat oak chest with a forged latch and a rag over one corner.",
+				"conditions": [
+					{
+						"root": {
+							"counterUid": "dd61edc0-fd13-4e91-9113-0e302f7431fc",
+							"hint": "The flint and steel is currently out of the chest. Return it to borrow it again.",
+							"maxInclusive": true,
+							"min": 1,
+							"minInclusive": true,
+							"not": false,
+							"type": "counter"
+						},
+						"title": "Flint and steel is stored",
+						"uid": "2cbbd1da-2140-408a-8177-8df4d0f2178e"
+					},
+					{
+						"root": {
+							"counterUid": "dd61edc0-fd13-4e91-9113-0e302f7431fc",
+							"maxInclusive": true,
+							"min": 0,
+							"minInclusive": true,
+							"not": true,
+							"type": "counter"
+						},
+						"title": "Automatic flint return",
+						"uid": "c77a239a-2756-4d02-9632-61d47932a3ce"
+					}
+				],
+				"counters": [
+					{
+						"initial": 1,
+						"min": 0,
+						"uid": "dd61edc0-fd13-4e91-9113-0e302f7431fc"
+					}
+				],
+				"description": "Flint and steel is stored here between fires. Ask for it when needed, then drop it back onto the chest.",
+				"interactions": [
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "receive",
+						"receiver": {
+							"outcome": [
+								{
+									"counterUid": "dd61edc0-fd13-4e91-9113-0e302f7431fc",
+									"delta": 1,
+									"type": "counter"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "oevbu0b1hnmrvvosuvi84zjb",
+							"type": "item"
+						},
+						"uid": "98929487-76d5-4cf6-9f67-cf81e8ede198"
+					}
+				],
+				"production": {
+					"lines": [
+						{
+							"available": "2cbbd1da-2140-408a-8177-8df4d0f2178e",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"counterUid": "dd61edc0-fd13-4e91-9113-0e302f7431fc",
+										"delta": -1,
+										"type": "counter"
+									},
+									{
+										"itemUid": "oevbu0b1hnmrvvosuvi84zjb",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Take Flint And Steel",
+							"ui": "simple",
+							"uid": "88d256f9-0896-4b2c-9a27-77e23aa97ae8"
+						},
+						{
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"counterUid": "dd61edc0-fd13-4e91-9113-0e302f7431fc",
+										"delta": 1,
+										"type": "counter"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Put Away Flint And Steel",
+							"ui": "simple",
+							"uid": "53347afd-cfb0-45c0-9790-690e6997a329",
+							"visible": "c77a239a-2756-4d02-9632-61d47932a3ce"
+						}
+					]
+				},
 				"title": "Workshop Tool Chest",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "production",
 				"uid": "ba0e66ff-c288-4f5a-8e90-76b6a8d0eca9"
 			},
 			"a3733ffe-4d7c-4741-8bbf-4e353d932378": {
@@ -49169,22 +50545,84 @@
 					"materialUid": "133f7a93-6e13-447a-8c1c-80a62566355f",
 					"scale": 1
 				},
-				"conditions": [],
-				"description": "A perfectly good crate, according to the workshop. A perfectly good bed, according to the dwarf. He’ll be up in twenty seconds.",
+				"conditions": [
+					{
+						"root": {
+							"max": 1079,
+							"min": 360,
+							"not": false,
+							"type": "time"
+						},
+						"title": "Morning has come",
+						"uid": "81edb419-fd0e-43c3-ba15-8f92bdaf8915"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"max": 1079,
+									"min": 360,
+									"not": false,
+									"type": "time"
+								},
+								{
+									"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+									"max": 9,
+									"maxInclusive": true,
+									"min": 9,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "d2fcad89-a373-46e7-91a3-7e6d5b999ecf"
+						},
+						"title": "Wake after the night's rest",
+						"uid": "20757125-347d-4352-9c13-e86ba5327b7f"
+					},
+					{
+						"root": {
+							"min": 1,
+							"not": false,
+							"query": {
+								"distance": "close",
+								"selector": {
+									"group": "light",
+									"type": "group"
+								}
+							},
+							"type": "range"
+						},
+						"title": "A light is beside the bed",
+						"uid": "2dee93dd-8079-423c-8689-28334ca4f616"
+					}
+				],
+				"description": "A perfectly good crate, according to the workshop. A perfectly good bed, according to the dwarf. At night, he sleeps until morning.",
 				"interval": [
 					{
+						"available": "81edb419-fd0e-43c3-ba15-8f92bdaf8915",
 						"intervalMs": 20000,
 						"outcome": [
 							{
-								"itemUid": "experiment:dwarf",
+								"type": "move"
+							},
+							{
+								"itemUid": "4781ae18-dec3-4ee8-a858-bd3281f4ee85",
 								"type": "replace"
 							},
 							{
-								"counterUid": "counter:dwarf-health",
+								"counterUid": "3a1a5957-0e2d-4acd-929b-639a3774f6ad",
 								"type": "counter-transfer"
 							},
 							{
 								"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
+								"type": "counter-transfer"
+							},
+							{
+								"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
 								"type": "counter-transfer"
 							},
 							{
@@ -49199,7 +50637,81 @@
 							}
 						],
 						"type": "sequence",
-						"uid": "wake-up"
+						"uid": "4d8cbf23-4ae0-4e3b-8838-4b2341059930"
+					},
+					{
+						"available": "20757125-347d-4352-9c13-e86ba5327b7f",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"type": "move"
+							},
+							{
+								"itemUid": "4781ae18-dec3-4ee8-a858-bd3281f4ee85",
+								"type": "replace"
+							},
+							{
+								"counterUid": "3a1a5957-0e2d-4acd-929b-639a3774f6ad",
+								"type": "counter-transfer"
+							},
+							{
+								"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
+								"type": "counter-transfer"
+							},
+							{
+								"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+								"type": "counter-transfer"
+							},
+							{
+								"itemUid": "cp9ljb89klnl27ycgni4gnxi",
+								"placement": "drop",
+								"quantity": {
+									"max": 1,
+									"min": 1
+								},
+								"subject": "item",
+								"type": "item"
+							}
+						],
+						"type": "sequence",
+						"uid": "5babf21e-8082-4e45-9ad3-efe11d365d96"
+					},
+					{
+						"available": "2dee93dd-8079-423c-8689-28334ca4f616",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"type": "move"
+							},
+							{
+								"itemUid": "4781ae18-dec3-4ee8-a858-bd3281f4ee85",
+								"type": "replace"
+							},
+							{
+								"counterUid": "3a1a5957-0e2d-4acd-929b-639a3774f6ad",
+								"type": "counter-transfer"
+							},
+							{
+								"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
+								"type": "counter-transfer"
+							},
+							{
+								"counterUid": "d728ac27-4597-4e22-9533-b9794c8d965c",
+								"type": "counter-transfer"
+							},
+							{
+								"itemUid": "cp9ljb89klnl27ycgni4gnxi",
+								"placement": "drop",
+								"quantity": {
+									"max": 1,
+									"min": 1
+								},
+								"subject": "item",
+								"type": "item"
+							}
+						],
+						"type": "sequence",
+						"uid": "81a3136c-e1de-44d9-a2af-6f993aa40711"
 					}
 				],
 				"title": "Sleeping Dwarf In Crate",
@@ -49213,10 +50725,36 @@
 					"scale": 0.92
 				},
 				"conditions": [],
-				"description": "A shallow woven basket full of split wood, kept close to the hearth.",
+				"description": "Unsplit logs for the workshop hearth. Take one to the chopping block.",
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "ny4pcki0ul2d2jy2gr6icue8",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Take a Log",
+							"ui": "simple",
+							"uid": "d3c1b59a-b784-41cc-ae70-07faabd049e1"
+						}
+					]
+				},
 				"title": "Workshop Firewood Basket",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "production",
 				"uid": "ab3c6eb2-e9bd-41a5-b66a-3eb848625b9b"
 			},
 			"3f0d53c0-c66e-4370-bcf9-5e25cafde9f8": {
@@ -49242,7 +50780,7 @@
 						"initial": 80,
 						"max": 100,
 						"min": 0,
-						"uid": "counter:dwarf-health"
+						"uid": "3a1a5957-0e2d-4acd-929b-639a3774f6ad"
 					},
 					{
 						"initial": 2,
@@ -49287,14 +50825,14 @@
 							"runtimeMs": 0,
 							"title": "Rest",
 							"ui": "default",
-							"uid": "dwarf-with-lantern-rest"
+							"uid": "eb4862f1-0404-4cb8-89f8-a0d6c72177cd"
 						},
 						{
 							"input": [],
 							"outcome": {
 								"outcome": [
 									{
-										"counterUid": "counter:dwarf-health",
+										"counterUid": "3a1a5957-0e2d-4acd-929b-639a3774f6ad",
 										"delta": -7,
 										"type": "counter"
 									}
@@ -49304,18 +50842,18 @@
 							"runtimeMs": 0,
 							"title": "Take a knock",
 							"ui": "default",
-							"uid": "dwarf-with-lantern-knock"
+							"uid": "90c68656-47f8-435f-9b05-e7d44bef0e59"
 						},
 						{
 							"input": [],
 							"outcome": {
 								"outcome": [
 									{
-										"itemUid": "experiment:dwarf",
+										"itemUid": "4781ae18-dec3-4ee8-a858-bd3281f4ee85",
 										"type": "replace"
 									},
 									{
-										"counterUid": "counter:dwarf-health",
+										"counterUid": "3a1a5957-0e2d-4acd-929b-639a3774f6ad",
 										"type": "counter-transfer"
 									},
 									{
@@ -49338,7 +50876,7 @@
 							"runtimeMs": 0,
 							"title": "Put Down Lantern",
 							"ui": "default",
-							"uid": "dwarf-with-lantern-put-down"
+							"uid": "38e0d2db-40b4-4094-b238-18b6ca245d83"
 						}
 					]
 				},
@@ -49346,6 +50884,196 @@
 				"trigger": "open",
 				"ui": "production",
 				"uid": "f6ca4121-e8c5-47a7-b532-c57baa49e0dd"
+			},
+			"01cfc36d-0991-4b2f-8e56-472905f8c6e8": {
+				"artwork": {
+					"materialUid": "56bb77f4-968d-5b3d-8736-7e863120d660",
+					"scale": 1
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#544759",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Timber-Braced Stone Wall – Low Ruin",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "01cfc36d-0991-4b2f-8e56-472905f8c6e8"
+			},
+			"7da2a756-a3bb-4560-8bf4-c4812cb10922": {
+				"artwork": {
+					"materialUid": "fca987fa-10db-5c0c-abef-ddbecc77114d",
+					"scale": 1
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#B1A398",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Inlaid Limestone Wall – Low Ruin",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "7da2a756-a3bb-4560-8bf4-c4812cb10922"
+			},
+			"694cbab3-1c01-4dfa-9825-f2f157f612b6": {
+				"artwork": {
+					"materialUid": "981adf2b-c678-5d9b-a674-f871aec75e8f",
+					"scale": 1
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#565D6C",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Star-Inlaid Slate Wall – Low Ruin",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "694cbab3-1c01-4dfa-9825-f2f157f612b6"
+			},
+			"6d728563-df67-436c-8d5d-9cafc73e4724": {
+				"artwork": {
+					"materialUid": "8a9e5048-8276-54d1-82c6-1358f26cf122",
+					"scale": 1
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#666D67",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Waterworn Stone Wall – Low Ruin",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "6d728563-df67-436c-8d5d-9cafc73e4724"
+			},
+			"877635c3-85b8-40d4-9400-0d64582e2807": {
+				"artwork": {
+					"materialUid": "263fac61-72af-5182-bdf2-0c09cc620d0d",
+					"scale": 1
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#35293D",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Plum Basalt Wall – Low Ruin",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "877635c3-85b8-40d4-9400-0d64582e2807"
+			},
+			"4bfd2f63-0e5f-42ec-a6a9-961f50151a01": {
+				"artwork": {
+					"materialUid": "47e6df00-b7e6-5089-ad75-9affbf3d3732",
+					"scale": 1
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#3C362B",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Mossbound Garden Wall – Low Ruin",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "4bfd2f63-0e5f-42ec-a6a9-961f50151a01"
+			},
+			"056c6d27-12ea-4cc7-b229-63d4748064a2": {
+				"artwork": {
+					"materialUid": "35c00fe6-f339-57a6-ac4b-c7cec251c696",
+					"scale": 1
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#E1DADF",
+					"shadow": false,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Weathered Castle Wall – Low Ruin",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "056c6d27-12ea-4cc7-b229-63d4748064a2"
+			},
+			"cfef4789-3887-45e0-bcac-caee238f1760": {
+				"artwork": {
+					"materialUid": "9b3f7cf4-88f0-5fd1-9426-f4ab498ab3c5",
+					"scale": 1
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#E1DADF",
+					"shadow": false,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Heraldic Wall Ruin",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "cfef4789-3887-45e0-bcac-caee238f1760"
+			},
+			"ffe5f3bb-b956-44b2-b974-ef9d9899c09b": {
+				"artwork": {
+					"materialUid": "98986a03-5726-501d-ac8c-da0431799f58",
+					"scale": 1
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#E1DADF",
+					"shadow": false,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Broken Stone Balustrade",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "ffe5f3bb-b956-44b2-b974-ef9d9899c09b"
+			},
+			"6b547899-5070-4617-a777-8a697982f117": {
+				"artwork": {
+					"materialUid": "9897059c-01a3-5888-88cf-4a3bdbe40f5b",
+					"scale": 1
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#494350",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Fractured Stone Wall – Low Ruin",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "6b547899-5070-4617-a777-8a697982f117"
 			}
 		},
 		"materials": [
@@ -62292,7 +64020,7 @@
 					"factor": 0.15
 				},
 				"title": "Sky · Cloud Veils",
-				"uid": "background-cloud-veils"
+				"uid": "db50f688-2207-4f7c-a833-6ca2e3612e7d"
 			},
 			{
 				"artworkUid": "qkj36ah0o4hep3109m612mss",
@@ -62325,7 +64053,7 @@
 					"factor": 0.9
 				},
 				"title": "Sky · Dawn Veils",
-				"uid": "background-dawn-veils"
+				"uid": "780f21e3-8053-436f-8097-38d2a4549a4e"
 			},
 			{
 				"artworkUid": "fp92e1ftw2fxu2i0zhv07dqt",
@@ -62358,7 +64086,7 @@
 					"factor": 0.95
 				},
 				"title": "Sky · Dusk Veils",
-				"uid": "background-dusk-veils"
+				"uid": "07570c87-f272-43fc-9873-073625188ae5"
 			},
 			{
 				"artworkUid": "pft362zx2gh3v81yc30s6u1x",
@@ -62388,7 +64116,7 @@
 					"intensity": 0.7
 				},
 				"title": "Sky · Midnight Sparks",
-				"uid": "background-midnight-sparks"
+				"uid": "8e781758-862e-49b3-87b5-b7adeb8f7328"
 			},
 			{
 				"artworkUid": "g6550rrw7vh0jzys92cbyhti",
@@ -66834,13 +68562,13 @@
 				"uid": "71b64043-315f-542c-a4ce-d742fcf2e719"
 			},
 			{
-				"artworkUid": "5f319bc0-d265-4c18-892e-a3a6ce32b591",
+				"artworkUid": "ed8e35a9-b02c-4ca1-a8a8-51f5dc197130",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.919921875,
-						"left": 0.234375,
-						"right": 0.767578125,
-						"top": 0.080078125
+						"bottom": 1,
+						"left": 0.146484375,
+						"right": 0.82421875,
+						"top": 0
 					},
 					"mask": {
 						"height": 512,
@@ -66849,32 +68577,40 @@
 					}
 				},
 				"metallic": {
-					"factor": 0
+					"artworkUid": "5b2f2131-de71-4168-894a-65290a0b364d",
+					"factor": 0.88
 				},
 				"normal": {
-					"artworkUid": "d74f41ab-2b7b-497c-8b18-4aa94619e1c8",
-					"influence": 0.92,
-					"strength": 0.83
+					"artworkUid": "8cbde5bf-3467-4dfc-aa5f-d9ad65f0ef72",
+					"influence": 0.85,
+					"strength": 0.8
 				},
 				"roughness": {
-					"artworkUid": "3dd621f3-6fb1-4011-a0b6-97255e9e23f8",
+					"artworkUid": "da63bfcb-f2d0-43e3-9707-c94cf351177d",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "8c2ef863-0aab-4b02-8631-235844461cbd",
-					"factor": 1
+					"artworkUid": "c9e063c3-b471-46fb-ae1b-a4aa69811a87",
+					"factor": 0.85
 				},
 				"title": "Dwarf",
+				"translucency": {
+					"artworkUid": "684a01c1-5b5e-4d9d-9d8a-151b500f99ad",
+					"density": 1.8,
+					"radius": 0.012,
+					"strength": 0.65,
+					"thicknessArtworkUid": "41f08fd6-28af-4091-93fc-b16eb178a182"
+				},
 				"uid": "565e01e5-b614-4b31-81c8-385a4a7c3fb1"
 			},
 			{
-				"artworkUid": "fe0aca8a-8909-4feb-979b-02aeb7f5e4f4",
+				"artworkUid": "97b2c24d-ee16-4133-8331-6d8bc9d6a00e",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.919921875,
-						"left": 0.15234375,
-						"right": 0.84765625,
-						"top": 0.080078125
+						"bottom": 0.98046875,
+						"left": 0.095703125,
+						"right": 0.79296875,
+						"top": 0.00390625
 					},
 					"mask": {
 						"height": 512,
@@ -66883,23 +68619,30 @@
 					}
 				},
 				"metallic": {
-					"artworkUid": "db5ea93f-a5f0-42a5-b016-f3fdf172b8f7",
-					"factor": 1
+					"artworkUid": "4576a253-7117-44ef-919c-b536dcc01517",
+					"factor": 0.88
 				},
 				"normal": {
-					"artworkUid": "73303019-790a-4c72-b7e7-a2f38d9bfbc4",
-					"influence": 0.92,
-					"strength": 0.83
+					"artworkUid": "a87213ef-c161-4ffa-8351-397553092e8a",
+					"influence": 0.85,
+					"strength": 0.8
 				},
 				"roughness": {
-					"artworkUid": "07b9ff4d-72c9-4386-b32d-14a3215d0832",
+					"artworkUid": "fc7f0300-a935-4bb5-ba54-cbe234531de4",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "4c4a4773-7a54-4086-8cc6-b77ba2b621ea",
-					"factor": 1
+					"artworkUid": "51ce8030-a4dd-4d20-9bf9-e2c1abc4c221",
+					"factor": 0.85
 				},
-				"title": "Dwarf with Pickaxe",
+				"title": "Dwarf With Pickaxe",
+				"translucency": {
+					"artworkUid": "f2b941f4-e216-4ef4-8456-dce4fba75758",
+					"density": 1.8,
+					"radius": 0.012,
+					"strength": 0.65,
+					"thicknessArtworkUid": "a41fec3b-2620-432f-af80-114188a40677"
+				},
 				"uid": "b3724a63-ede2-4f3f-bb41-0a75cfa6cbf7"
 			},
 			{
@@ -67830,13 +69573,13 @@
 				"uid": "5ae12c84-21ef-4d45-90cc-fbf32f94bb9b"
 			},
 			{
-				"artworkUid": "53a0cbe8-9939-437c-af16-1c1616d50cf8",
+				"artworkUid": "ce61b5e6-a95b-4408-9219-8cfd34c3dec6",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.81640625,
+						"bottom": 0.94140625,
 						"left": 0.03515625,
-						"right": 0.9453125,
-						"top": 0.21875
+						"right": 0.95703125,
+						"top": 0.087890625
 					},
 					"mask": {
 						"height": 512,
@@ -67845,29 +69588,29 @@
 					}
 				},
 				"metallic": {
-					"artworkUid": "caea48b0-21ab-4e32-8ea8-3efdb070e20e",
-					"factor": 1
+					"artworkUid": "72ed3dbe-6ffa-423d-9aa1-02bd686f6fe1",
+					"factor": 0.88
 				},
 				"normal": {
-					"artworkUid": "e81cea52-395d-4943-9539-dbad14d42471",
-					"influence": 0.88,
-					"strength": 0.74
+					"artworkUid": "11b906a6-a382-4bef-9db3-291f6dba1c4e",
+					"influence": 0.85,
+					"strength": 0.8
 				},
 				"roughness": {
-					"artworkUid": "2d186c41-40a6-4be9-a55c-f9b53aaa10c2",
+					"artworkUid": "aef379b2-b2d9-4f1d-887a-62b3464cb8de",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "0f0224ac-5884-419c-9253-a97cb878714e",
-					"factor": 1
+					"artworkUid": "efb02dd1-f099-4c25-bc6b-48ec8a131de0",
+					"factor": 0.85
 				},
 				"title": "Sleeping Dwarf In Crate",
 				"translucency": {
-					"artworkUid": "18c26d21-6df5-43fe-84dc-8b308d8bd2eb",
-					"density": 2,
-					"radius": 0.014,
-					"strength": 0.64,
-					"thicknessArtworkUid": "9bbe4592-0c64-43c6-85a6-15419ab56a16"
+					"artworkUid": "b09e2183-363d-45c7-9eae-33e26fe4028b",
+					"density": 1.8,
+					"radius": 0.012,
+					"strength": 0.65,
+					"thicknessArtworkUid": "fa277d97-1091-4ef8-9b2f-45eb5b26543b"
 				},
 				"uid": "133f7a93-6e13-447a-8c1c-80a62566355f"
 			},
@@ -67934,13 +69677,13 @@
 				"uid": "27053930-1b02-4d63-a8e6-d566b819e767"
 			},
 			{
-				"artworkUid": "337b5ee2-7080-4a86-8830-d9cdeb48bf4e",
+				"artworkUid": "c4cfe345-9ac2-4916-a711-f7c6b7f12e5f",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.921875,
-						"left": 0.228515625,
-						"right": 0.8359375,
-						"top": 0.078125
+						"bottom": 1,
+						"left": 0.138671875,
+						"right": 0.8984375,
+						"top": 0
 					},
 					"bloom": {
 						"height": 140,
@@ -67957,57 +69700,165 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "9e6ba9e4-b40e-4bda-981a-2ab17ddb139a",
+					"artworkUid": "5f825cfa-cf89-46e4-b0b4-acf59db9b2e9",
 					"bloom": {
-						"intensity": 0.23,
+						"intensity": 0.12,
 						"radius": 0.045
 					},
 					"color": "#FFFFFF",
-					"intensity": 1.25
+					"intensity": 0.85
 				},
 				"glow": {
-					"artworkUid": "0539350c-5d48-427e-a91b-0019976f6d02",
+					"artworkUid": "5f825cfa-cf89-46e4-b0b4-acf59db9b2e9",
 					"bloom": {
-						"intensity": 0.17,
+						"intensity": 0.1,
 						"radius": 0.07
 					},
 					"color": "#FFFFFF",
-					"intensity": 0.72,
+					"intensity": 0.32,
 					"offset": {
 						"x": 0,
 						"y": 0
 					}
 				},
 				"metallic": {
-					"artworkUid": "804ee937-e7a8-4da8-b3f2-b456d9111c84",
-					"factor": 0.85
+					"artworkUid": "74f60223-0d6d-4d43-8572-26c33d2814fb",
+					"factor": 0.88
 				},
 				"normal": {
-					"artworkUid": "f19353f4-2e02-471e-b748-037612169dd8",
-					"influence": 0.86,
-					"strength": 0.83
+					"artworkUid": "65399310-b4ed-44ad-ac4d-b2fdde502a2a",
+					"influence": 0.85,
+					"strength": 0.8
 				},
 				"roughness": {
-					"artworkUid": "b918e05f-0220-4680-935c-c5c660f0ae59",
+					"artworkUid": "07c470ac-3908-4844-9373-3bfb6eb80991",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "26541773-1167-4a31-80c4-caf3bfb6616f",
-					"factor": 0.91
+					"artworkUid": "d71a5063-99db-4c36-8c1c-d8184e97817e",
+					"factor": 0.85
 				},
-				"title": "Dwarf with Lantern",
+				"title": "Dwarf With Lantern",
 				"translucency": {
-					"artworkUid": "626bb3cb-939d-4c2b-9917-31a21878f891",
-					"density": 1.7,
-					"radius": 0.013,
+					"artworkUid": "3fec413b-39e3-49ad-a8d8-988fe4b7540c",
+					"density": 1.8,
+					"radius": 0.012,
 					"selfLight": {
-						"x": 0.745,
-						"y": 0.715
+						"x": 0.8,
+						"y": 0.708
 					},
-					"strength": 0.64,
-					"thicknessArtworkUid": "6ab35768-cd35-49ed-9d35-0425b2121af3"
+					"strength": 0.65,
+					"thicknessArtworkUid": "34ce3a65-8d3a-46b2-920e-0c74d55e5473"
 				},
 				"uid": "337b5ee2-7080-4a86-8830-d9cdeb48bf4e"
+			},
+			{
+				"artworkUid": "72100c55-2ca6-4369-8067-5e4e7b34fcca",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 1,
+						"left": 0.173828125,
+						"right": 0.87109375,
+						"top": 0
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"roughness": {
+					"factor": 0.85
+				},
+				"specular": {
+					"factor": 0.12
+				},
+				"title": "Dwarf Carrying Axe",
+				"uid": "72100c55-2ca6-4369-8067-5e4e7b34fcca"
+			},
+			{
+				"artworkUid": "5e41c624-5d8b-4c25-8271-2d0267e9f9e6",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.99609375,
+						"left": 0.109375,
+						"right": 0.912109375,
+						"top": 0.001953125
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"roughness": {
+					"factor": 0.85
+				},
+				"specular": {
+					"factor": 0.12
+				},
+				"title": "Dwarf Carrying Log",
+				"uid": "5e41c624-5d8b-4c25-8271-2d0267e9f9e6"
+			},
+			{
+				"artworkUid": "30081fe2-2a01-4890-a3e8-35c5bdc13bd7",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 1,
+						"left": 0.09765625,
+						"right": 0.861328125,
+						"top": 0
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"roughness": {
+					"factor": 0.85
+				},
+				"specular": {
+					"factor": 0.12
+				},
+				"title": "Dwarf Carrying Firewood",
+				"uid": "30081fe2-2a01-4890-a3e8-35c5bdc13bd7"
+			},
+			{
+				"artworkUid": "3dfcc296-751a-4194-81ff-2ac5d7ee3f96",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 1,
+						"left": 0.197265625,
+						"right": 0.779296875,
+						"top": 0
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"roughness": {
+					"factor": 0.85
+				},
+				"specular": {
+					"factor": 0.12
+				},
+				"title": "Dwarf With Flint And Steel",
+				"uid": "3dfcc296-751a-4194-81ff-2ac5d7ee3f96"
 			}
 		],
 		"meta": {
@@ -68304,7 +70155,7 @@
 						"y": 7
 					},
 					{
-						"itemUid": "experiment:counter-door",
+						"itemUid": "fbe1a638-ae18-4ad8-8022-be031caa1579",
 						"x": 7,
 						"y": 6
 					},
@@ -68721,7 +70572,7 @@
 						"y": 0
 					},
 					{
-						"itemUid": "1d4ee670-2527-55e9-8bc5-f904f8106ae2",
+						"itemUid": "7da2a756-a3bb-4560-8bf4-c4812cb10922",
 						"x": 4,
 						"y": 1
 					},
@@ -68880,7 +70731,7 @@
 						"y": 0
 					},
 					{
-						"itemUid": "1d4ee670-2527-55e9-8bc5-f904f8106ae2",
+						"itemUid": "7da2a756-a3bb-4560-8bf4-c4812cb10922",
 						"x": 8,
 						"y": 1
 					},
@@ -69169,7 +71020,7 @@
 						"y": 0
 					},
 					{
-						"itemUid": "1d4ee670-2527-55e9-8bc5-f904f8106ae2",
+						"itemUid": "7da2a756-a3bb-4560-8bf4-c4812cb10922",
 						"x": 8,
 						"y": 0
 					},
@@ -69179,7 +71030,7 @@
 						"y": 4
 					},
 					{
-						"itemUid": "1d4ee670-2527-55e9-8bc5-f904f8106ae2",
+						"itemUid": "7da2a756-a3bb-4560-8bf4-c4812cb10922",
 						"x": 5,
 						"y": 6
 					}
@@ -69407,17 +71258,17 @@
 						"y": 0
 					},
 					{
-						"itemUid": "d7372a15-476c-5cb5-bcb5-1cbbb355eeff",
+						"itemUid": "056c6d27-12ea-4cc7-b229-63d4748064a2",
 						"x": 5,
 						"y": 1
 					},
 					{
-						"itemUid": "d7372a15-476c-5cb5-bcb5-1cbbb355eeff",
+						"itemUid": "cfef4789-3887-45e0-bcac-caee238f1760",
 						"x": 9,
 						"y": 3
 					},
 					{
-						"itemUid": "d7372a15-476c-5cb5-bcb5-1cbbb355eeff",
+						"itemUid": "ffe5f3bb-b956-44b2-b974-ef9d9899c09b",
 						"x": 1,
 						"y": 7
 					},
@@ -69427,17 +71278,17 @@
 						"y": 5
 					},
 					{
-						"itemUid": "d7372a15-476c-5cb5-bcb5-1cbbb355eeff",
+						"itemUid": "056c6d27-12ea-4cc7-b229-63d4748064a2",
 						"x": 7,
 						"y": 1
 					},
 					{
-						"itemUid": "d7372a15-476c-5cb5-bcb5-1cbbb355eeff",
+						"itemUid": "cfef4789-3887-45e0-bcac-caee238f1760",
 						"x": 9,
 						"y": 6
 					},
 					{
-						"itemUid": "d7372a15-476c-5cb5-bcb5-1cbbb355eeff",
+						"itemUid": "ffe5f3bb-b956-44b2-b974-ef9d9899c09b",
 						"x": 3,
 						"y": 9
 					},
@@ -69693,17 +71544,17 @@
 						"y": 1
 					},
 					{
-						"itemUid": "d7372a15-476c-5cb5-bcb5-1cbbb355eeff",
+						"itemUid": "056c6d27-12ea-4cc7-b229-63d4748064a2",
 						"x": 4,
 						"y": 0
 					},
 					{
-						"itemUid": "d7372a15-476c-5cb5-bcb5-1cbbb355eeff",
+						"itemUid": "cfef4789-3887-45e0-bcac-caee238f1760",
 						"x": 8,
 						"y": 3
 					},
 					{
-						"itemUid": "d7372a15-476c-5cb5-bcb5-1cbbb355eeff",
+						"itemUid": "ffe5f3bb-b956-44b2-b974-ef9d9899c09b",
 						"x": 2,
 						"y": 7
 					},
@@ -69713,12 +71564,12 @@
 						"y": 6
 					},
 					{
-						"itemUid": "d7372a15-476c-5cb5-bcb5-1cbbb355eeff",
+						"itemUid": "056c6d27-12ea-4cc7-b229-63d4748064a2",
 						"x": 6,
 						"y": 1
 					},
 					{
-						"itemUid": "d7372a15-476c-5cb5-bcb5-1cbbb355eeff",
+						"itemUid": "cfef4789-3887-45e0-bcac-caee238f1760",
 						"x": 7,
 						"y": 7
 					},
@@ -69917,7 +71768,7 @@
 						"y": 2
 					},
 					{
-						"itemUid": "7224a99d-180f-5827-845a-27cff86d8970",
+						"itemUid": "694cbab3-1c01-4dfa-9825-f2f157f612b6",
 						"x": 6,
 						"y": 0
 					},
@@ -69927,7 +71778,7 @@
 						"y": 10
 					},
 					{
-						"itemUid": "7224a99d-180f-5827-845a-27cff86d8970",
+						"itemUid": "694cbab3-1c01-4dfa-9825-f2f157f612b6",
 						"x": 7,
 						"y": 10
 					}
@@ -70164,7 +72015,7 @@
 						"y": 1
 					},
 					{
-						"itemUid": "7224a99d-180f-5827-845a-27cff86d8970",
+						"itemUid": "694cbab3-1c01-4dfa-9825-f2f157f612b6",
 						"x": 5,
 						"y": 0
 					},
@@ -70174,7 +72025,7 @@
 						"y": 7
 					},
 					{
-						"itemUid": "7224a99d-180f-5827-845a-27cff86d8970",
+						"itemUid": "694cbab3-1c01-4dfa-9825-f2f157f612b6",
 						"x": 1,
 						"y": 6
 					}
@@ -70385,7 +72236,7 @@
 						"y": 2
 					},
 					{
-						"itemUid": "82023cde-e59d-516c-8d39-f1abc41fbe00",
+						"itemUid": "6d728563-df67-436c-8d5d-9cafc73e4724",
 						"x": 5,
 						"y": 0
 					},
@@ -70395,7 +72246,7 @@
 						"y": 5
 					},
 					{
-						"itemUid": "82023cde-e59d-516c-8d39-f1abc41fbe00",
+						"itemUid": "6d728563-df67-436c-8d5d-9cafc73e4724",
 						"x": 2,
 						"y": 7
 					}
@@ -70606,7 +72457,7 @@
 						"y": 0
 					},
 					{
-						"itemUid": "82023cde-e59d-516c-8d39-f1abc41fbe00",
+						"itemUid": "6d728563-df67-436c-8d5d-9cafc73e4724",
 						"x": 6,
 						"y": 0
 					},
@@ -70616,7 +72467,7 @@
 						"y": 2
 					},
 					{
-						"itemUid": "82023cde-e59d-516c-8d39-f1abc41fbe00",
+						"itemUid": "6d728563-df67-436c-8d5d-9cafc73e4724",
 						"x": 1,
 						"y": 8
 					}
@@ -70983,7 +72834,7 @@
 						"y": 5
 					},
 					{
-						"itemUid": "b9183ce8-d3fd-58a7-8b6f-415788c08267",
+						"itemUid": "4bfd2f63-0e5f-42ec-a6a9-961f50151a01",
 						"x": 4,
 						"y": 1
 					},
@@ -70993,7 +72844,7 @@
 						"y": 3
 					},
 					{
-						"itemUid": "b9183ce8-d3fd-58a7-8b6f-415788c08267",
+						"itemUid": "4bfd2f63-0e5f-42ec-a6a9-961f50151a01",
 						"x": 9,
 						"y": 8
 					}
@@ -71300,7 +73151,7 @@
 						"y": 2
 					},
 					{
-						"itemUid": "b9183ce8-d3fd-58a7-8b6f-415788c08267",
+						"itemUid": "4bfd2f63-0e5f-42ec-a6a9-961f50151a01",
 						"x": 5,
 						"y": 1
 					},
@@ -71310,7 +73161,7 @@
 						"y": 3
 					},
 					{
-						"itemUid": "b9183ce8-d3fd-58a7-8b6f-415788c08267",
+						"itemUid": "4bfd2f63-0e5f-42ec-a6a9-961f50151a01",
 						"x": 7,
 						"y": 9
 					}
@@ -71612,7 +73463,7 @@
 						"y": 2
 					},
 					{
-						"itemUid": "b9183ce8-d3fd-58a7-8b6f-415788c08267",
+						"itemUid": "4bfd2f63-0e5f-42ec-a6a9-961f50151a01",
 						"x": 6,
 						"y": 3
 					},
@@ -71808,7 +73659,7 @@
 						"y": 2
 					},
 					{
-						"itemUid": "03fd87a6-57d3-5c06-8853-228866a6b031",
+						"itemUid": "01cfc36d-0991-4b2f-8e56-472905f8c6e8",
 						"x": 6,
 						"y": 0
 					},
@@ -71818,7 +73669,7 @@
 						"y": 1
 					},
 					{
-						"itemUid": "03fd87a6-57d3-5c06-8853-228866a6b031",
+						"itemUid": "01cfc36d-0991-4b2f-8e56-472905f8c6e8",
 						"x": 3,
 						"y": 11
 					}
@@ -72115,7 +73966,7 @@
 						"y": 1
 					},
 					{
-						"itemUid": "03fd87a6-57d3-5c06-8853-228866a6b031",
+						"itemUid": "01cfc36d-0991-4b2f-8e56-472905f8c6e8",
 						"x": 5,
 						"y": 1
 					},
@@ -72125,7 +73976,7 @@
 						"y": 1
 					},
 					{
-						"itemUid": "03fd87a6-57d3-5c06-8853-228866a6b031",
+						"itemUid": "01cfc36d-0991-4b2f-8e56-472905f8c6e8",
 						"x": 8,
 						"y": 10
 					}
@@ -72442,7 +74293,7 @@
 						"y": 2
 					},
 					{
-						"itemUid": "45ef32e0-1fa3-56ca-ad45-c7d290660570",
+						"itemUid": "6b547899-5070-4617-a777-8a697982f117",
 						"x": 5,
 						"y": 0
 					},
@@ -72452,7 +74303,7 @@
 						"y": 4
 					},
 					{
-						"itemUid": "45ef32e0-1fa3-56ca-ad45-c7d290660570",
+						"itemUid": "6b547899-5070-4617-a777-8a697982f117",
 						"x": 3,
 						"y": 8
 					}
@@ -72689,7 +74540,7 @@
 						"y": 3
 					},
 					{
-						"itemUid": "45ef32e0-1fa3-56ca-ad45-c7d290660570",
+						"itemUid": "6b547899-5070-4617-a777-8a697982f117",
 						"x": 4,
 						"y": 0
 					},
@@ -72906,7 +74757,7 @@
 						"y": 4
 					},
 					{
-						"itemUid": "93fad8b9-0eca-52a7-b79e-ae4446267d50",
+						"itemUid": "877635c3-85b8-40d4-9400-0d64582e2807",
 						"x": 3,
 						"y": 0
 					},
@@ -72916,7 +74767,7 @@
 						"y": 2
 					},
 					{
-						"itemUid": "93fad8b9-0eca-52a7-b79e-ae4446267d50",
+						"itemUid": "877635c3-85b8-40d4-9400-0d64582e2807",
 						"x": 2,
 						"y": 7
 					}
@@ -73068,7 +74919,7 @@
 						"y": 2
 					},
 					{
-						"itemUid": "93fad8b9-0eca-52a7-b79e-ae4446267d50",
+						"itemUid": "877635c3-85b8-40d4-9400-0d64582e2807",
 						"x": 4,
 						"y": 0
 					},
@@ -73552,7 +75403,7 @@
 						"y": 1
 					},
 					{
-						"itemUid": "45ef32e0-1fa3-56ca-ad45-c7d290660570",
+						"itemUid": "6b547899-5070-4617-a777-8a697982f117",
 						"x": 6,
 						"y": 0
 					},
@@ -73562,7 +75413,7 @@
 						"y": 4
 					},
 					{
-						"itemUid": "45ef32e0-1fa3-56ca-ad45-c7d290660570",
+						"itemUid": "6b547899-5070-4617-a777-8a697982f117",
 						"x": 4,
 						"y": 9
 					}
@@ -73769,7 +75620,7 @@
 						"y": 1
 					},
 					{
-						"itemUid": "45ef32e0-1fa3-56ca-ad45-c7d290660570",
+						"itemUid": "6b547899-5070-4617-a777-8a697982f117",
 						"x": 6,
 						"y": 0
 					},
@@ -73779,7 +75630,7 @@
 						"y": 4
 					},
 					{
-						"itemUid": "45ef32e0-1fa3-56ca-ad45-c7d290660570",
+						"itemUid": "6b547899-5070-4617-a777-8a697982f117",
 						"x": 4,
 						"y": 9
 					}
@@ -73996,7 +75847,7 @@
 						"y": 1
 					},
 					{
-						"itemUid": "03fd87a6-57d3-5c06-8853-228866a6b031",
+						"itemUid": "01cfc36d-0991-4b2f-8e56-472905f8c6e8",
 						"x": 5,
 						"y": 0
 					},
@@ -74006,7 +75857,7 @@
 						"y": 2
 					},
 					{
-						"itemUid": "03fd87a6-57d3-5c06-8853-228866a6b031",
+						"itemUid": "01cfc36d-0991-4b2f-8e56-472905f8c6e8",
 						"x": 2,
 						"y": 10
 					}
@@ -74207,44 +76058,34 @@
 				"atmosphereUid": "36fbe89b-b75e-41a0-be42-d8ef83aaff14",
 				"board": [
 					{
-						"itemUid": "experiment:counter-return",
+						"itemUid": "7b7e6bcf-15ac-4414-a96a-ea126864d8e8",
 						"x": 2,
 						"y": 6
 					},
 					{
-						"itemUid": "experiment:counter-notice",
+						"itemUid": "b44c40e2-fb27-48ff-b616-8412eb08a974",
 						"x": 2,
 						"y": 3
 					},
 					{
-						"itemUid": "tx35xndd2lzxk5f1p3l4a5r6",
-						"x": 4,
-						"y": 4
-					},
-					{
-						"itemUid": "experiment:dwarf",
+						"itemUid": "4781ae18-dec3-4ee8-a858-bd3281f4ee85",
 						"x": 3,
 						"y": 4
 					},
 					{
-						"itemUid": "experiment:dwarf-pickaxe",
-						"x": 6,
-						"y": 3
-					},
-					{
 						"itemUid": "38904b02-7959-4651-96b3-1dee5e7f0ab5",
-						"x": 2,
-						"y": 4
+						"x": 4,
+						"y": 2
 					},
 					{
 						"itemUid": "38904b02-7959-4651-96b3-1dee5e7f0ab5",
 						"x": 7,
-						"y": 2
+						"y": 3
 					},
 					{
 						"itemUid": "d928a653-fb1a-445d-9e49-1ad1deb89255",
-						"x": 4,
-						"y": 1
+						"x": 6,
+						"y": 3
 					},
 					{
 						"itemUid": "cp9ljb89klnl27ycgni4gnxi",
@@ -74267,7 +76108,7 @@
 						"y": 1
 					},
 					{
-						"itemUid": "03fd87a6-57d3-5c06-8853-228866a6b031",
+						"itemUid": "01cfc36d-0991-4b2f-8e56-472905f8c6e8",
 						"x": 3,
 						"y": 0
 					},
@@ -74292,18 +76133,18 @@
 						"y": 5
 					},
 					{
-						"itemUid": "8a511830-59b0-4304-a743-048f064140d5",
+						"itemUid": "51223693-ff05-44c6-8335-7823dd63b484",
 						"x": 0,
 						"y": 4
 					},
 					{
 						"itemUid": "ab3c6eb2-e9bd-41a5-b66a-3eb848625b9b",
 						"x": 1,
-						"y": 4
+						"y": 3
 					},
 					{
 						"itemUid": "3f0d53c0-c66e-4370-bcf9-5e25cafde9f8",
-						"x": 1,
+						"x": 4,
 						"y": 5
 					}
 				],
@@ -74375,7 +76216,7 @@
 					}
 				],
 				"title": "The Dwarf Workshop",
-				"uid": "experiment:counter-workshop",
+				"uid": "c3c1eae9-986a-4102-9ddf-425ae8d58e07",
 				"width": 9
 			}
 		],
@@ -104722,6 +106563,11 @@
 			"title": "Suit Of Armour Offering Flowers — Thickness (castle Giabv)"
 		},
 		{
+			"uid": "07c470ac-3908-4844-9373-3bfb6eb80991",
+			"type": "artwork",
+			"title": "Dwarf With Lantern Roughness"
+		},
+		{
 			"uid": "07c649d6-2562-4f25-9960-c02d68ad4c6e",
 			"type": "artwork",
 			"title": "Moon Nap Gravestone — Normal (underworld Ustsk)"
@@ -105710,6 +107556,11 @@
 			"uid": "11ace874-97a0-4840-97dd-ea133f02e62e",
 			"type": "artwork",
 			"title": "Burning Grass Stone — Albedo (shrine Z9hzf)"
+		},
+		{
+			"uid": "11b906a6-a382-4bef-9db3-291f6dba1c4e",
+			"type": "artwork",
+			"title": "Sleeping Dwarf In Crate Normal"
 		},
 		{
 			"uid": "11ba9d5f-8024-4cca-9cfa-e620e6a3f8b2",
@@ -108797,6 +110648,16 @@
 			"title": "Burning Bonsai Planter"
 		},
 		{
+			"uid": "30081fe2-2a01-4890-a3e8-35c5bdc13bd7",
+			"type": "artwork",
+			"title": "Dwarf Carrying Firewood"
+		},
+		{
+			"uid": "30081fe2-2a01-4890-a3e8-35c5bdc13bd7.material.mask",
+			"type": "material",
+			"title": "Dwarf Carrying Firewood"
+		},
+		{
 			"uid": "3031af3e-80eb-421b-a5c2-d4ccc216495a",
 			"type": "artwork",
 			"title": "Spoiled Flowers — Transmission (shrine T0r4e)"
@@ -109119,27 +110980,27 @@
 		{
 			"uid": "337b5ee2-7080-4a86-8830-d9cdeb48bf4e.material.bloom",
 			"type": "material",
-			"title": "Dwarf with Lantern"
+			"title": "Dwarf With Lantern"
 		},
 		{
 			"uid": "337b5ee2-7080-4a86-8830-d9cdeb48bf4e.material.glowBloom",
 			"type": "material",
-			"title": "Dwarf with Lantern"
+			"title": "Dwarf With Lantern"
 		},
 		{
 			"uid": "337b5ee2-7080-4a86-8830-d9cdeb48bf4e.material.mask",
 			"type": "material",
-			"title": "Dwarf with Lantern"
+			"title": "Dwarf With Lantern"
 		},
 		{
 			"uid": "337b5ee2-7080-4a86-8830-d9cdeb48bf4e.material.surface",
 			"type": "material",
-			"title": "Dwarf with Lantern"
+			"title": "Dwarf With Lantern"
 		},
 		{
 			"uid": "337b5ee2-7080-4a86-8830-d9cdeb48bf4e.material.transmission",
 			"type": "material",
-			"title": "Dwarf with Lantern"
+			"title": "Dwarf With Lantern"
 		},
 		{
 			"uid": "338c3935-defa-4320-8a49-d5f408521e2f",
@@ -109255,6 +111116,11 @@
 			"uid": "34af85c8-f707-4f95-8ea1-99b0de92a76d",
 			"type": "artwork",
 			"title": "Planks — Normal (mine Y3aew)"
+		},
+		{
+			"uid": "34ce3a65-8d3a-46b2-920e-0c74d55e5473",
+			"type": "artwork",
+			"title": "Dwarf With Lantern Thickness"
 		},
 		{
 			"uid": "34d829b2-a741-48a5-99eb-371bfcfc1ad3",
@@ -110187,6 +112053,16 @@
 			"title": "Flowering Root Passage — Normal (shrine Uhol8)"
 		},
 		{
+			"uid": "3dfcc296-751a-4194-81ff-2ac5d7ee3f96",
+			"type": "artwork",
+			"title": "Dwarf With Flint And Steel"
+		},
+		{
+			"uid": "3dfcc296-751a-4194-81ff-2ac5d7ee3f96.material.mask",
+			"type": "material",
+			"title": "Dwarf With Flint And Steel"
+		},
+		{
 			"uid": "3e0bffb0-c377-4e7e-b4ba-f60e4d90dc39",
 			"type": "artwork",
 			"title": "Empty Used Paint Barrel — Metallic (gallery Haee9)"
@@ -110382,6 +112258,11 @@
 			"title": "Showering Sandstone Cap Sprout — Albedo (shrine S9ui3)"
 		},
 		{
+			"uid": "3fec413b-39e3-49ad-a8d8-988fe4b7540c",
+			"type": "artwork",
+			"title": "Dwarf With Lantern Transmission"
+		},
+		{
 			"uid": "401403a9-3391-4972-ab67-f333a8c074b6",
 			"type": "artwork",
 			"title": "Mine Wall Corner Albedo"
@@ -110530,6 +112411,11 @@
 			"uid": "41c53938-471a-4ddc-a380-17ed07d34827",
 			"type": "artwork",
 			"title": "Sun Oculus — Albedo (observatory K4aia)"
+		},
+		{
+			"uid": "41f08fd6-28af-4091-93fc-b16eb178a182",
+			"type": "artwork",
+			"title": "Dwarf Thickness"
 		},
 		{
 			"uid": "41f30901-c7f2-44a5-a2ce-2786a97395e0",
@@ -110790,6 +112676,11 @@
 			"uid": "4572beb1-016a-4a53-be9e-40030187b1df",
 			"type": "artwork",
 			"title": "Paint Barrels — Specular (gallery Rjgpl)"
+		},
+		{
+			"uid": "4576a253-7117-44ef-919c-b536dcc01517",
+			"type": "artwork",
+			"title": "Dwarf With Pickaxe Metallic"
 		},
 		{
 			"uid": "45791863-f24b-4c09-9406-52e135145387.material.mask",
@@ -112012,6 +113903,11 @@
 			"title": "Corruption — Specular (gallery S1lte)"
 		},
 		{
+			"uid": "51ce8030-a4dd-4d20-9bf9-e2c1abc4c221",
+			"type": "artwork",
+			"title": "Dwarf With Pickaxe Specular"
+		},
+		{
 			"uid": "51d60ac6-a696-44c2-91e3-d85262ecc8c6",
 			"type": "artwork",
 			"title": "Star Chart — Metallic (observatory Ftjyf)"
@@ -112453,6 +114349,11 @@
 		},
 		{
 			"uid": "565e01e5-b614-4b31-81c8-385a4a7c3fb1.material.surface",
+			"type": "material",
+			"title": "Dwarf"
+		},
+		{
+			"uid": "565e01e5-b614-4b31-81c8-385a4a7c3fb1.material.transmission",
 			"type": "material",
 			"title": "Dwarf"
 		},
@@ -112912,6 +114813,11 @@
 			"title": "Wrinkled Apple Thickness"
 		},
 		{
+			"uid": "5b2f2131-de71-4168-894a-65290a0b364d",
+			"type": "artwork",
+			"title": "Dwarf Metallic"
+		},
+		{
 			"uid": "5b3c5dbc-6afd-4c1c-a8f7-e6d7c2ec574d",
 			"type": "artwork",
 			"title": "Sandstone Cap Sprout — Roughness (shrine Lt0ma)"
@@ -113207,6 +115113,16 @@
 			"title": "Walnut Two Position Lever On — Emission (library Bfha2)"
 		},
 		{
+			"uid": "5e41c624-5d8b-4c25-8271-2d0267e9f9e6",
+			"type": "artwork",
+			"title": "Dwarf Carrying Log"
+		},
+		{
+			"uid": "5e41c624-5d8b-4c25-8271-2d0267e9f9e6.material.mask",
+			"type": "material",
+			"title": "Dwarf Carrying Log"
+		},
+		{
 			"uid": "5e47679e-cefc-4407-902f-49378a4a875c",
 			"type": "artwork",
 			"title": "Underworld F62d8fae Specular Rubble Foot"
@@ -113325,6 +115241,11 @@
 			"uid": "5f7b22da-e0a1-49f0-ab68-6726b708ab27",
 			"type": "artwork",
 			"title": "Finale Footbridge Construction 1 — Albedo (gallery I8fxf)"
+		},
+		{
+			"uid": "5f825cfa-cf89-46e4-b0b4-acf59db9b2e9",
+			"type": "artwork",
+			"title": "Dwarf With Lantern Emission"
 		},
 		{
 			"uid": "5f88879e-27de-4055-9b5b-c70022cc167a",
@@ -113852,6 +115773,11 @@
 			"title": "Walnut Parquet Tile — Specular (library Qqi68)"
 		},
 		{
+			"uid": "65399310-b4ed-44ad-ac4d-b2fdde502a2a",
+			"type": "artwork",
+			"title": "Dwarf With Lantern Normal"
+		},
+		{
 			"uid": "65681084-49e7-46c3-9478-f828c3d0770b",
 			"type": "artwork",
 			"title": "Prepared Red Pigment Mixture — Albedo (gallery Bzgmo)"
@@ -114185,6 +116111,11 @@
 			"uid": "6840f427-3124-4482-85ec-c271e8f5d5e6",
 			"type": "artwork",
 			"title": "Ghost Blanket Calm Base — Transmission (castle P3ffo)"
+		},
+		{
+			"uid": "684a01c1-5b5e-4d9d-9d8a-151b500f99ad",
+			"type": "artwork",
+			"title": "Dwarf Transmission"
 		},
 		{
 			"uid": "685e03ea-252c-4d82-92fe-bba38826c6aa.material.mask",
@@ -115152,6 +117083,16 @@
 			"title": "Crescent Lancet Window — Emission (observatory Khsen)"
 		},
 		{
+			"uid": "72100c55-2ca6-4369-8067-5e4e7b34fcca",
+			"type": "artwork",
+			"title": "Dwarf Carrying Axe"
+		},
+		{
+			"uid": "72100c55-2ca6-4369-8067-5e4e7b34fcca.material.mask",
+			"type": "material",
+			"title": "Dwarf Carrying Axe"
+		},
+		{
 			"uid": "7210631a-ad1d-4d2b-8b58-00c7d22b5650",
 			"type": "artwork",
 			"title": "Architect Ruins Albedo"
@@ -115220,6 +117161,11 @@
 			"uid": "72dac911-d887-4a0d-aca6-35508d43bede.material.mask",
 			"type": "material",
 			"title": "Scythe Rack"
+		},
+		{
+			"uid": "72ed3dbe-6ffa-423d-9aa1-02bd686f6fe1",
+			"type": "artwork",
+			"title": "Sleeping Dwarf In Crate Metallic"
 		},
 		{
 			"uid": "72f0bb19-8217-4073-ac65-adafffd8ddc5",
@@ -115460,6 +117406,11 @@
 			"uid": "74f14ce2-afeb-463f-9ee5-bf5cf642a8a5.material.mask",
 			"type": "material",
 			"title": "Pebble Cap Sprout With Bird Droppings"
+		},
+		{
+			"uid": "74f60223-0d6d-4d43-8572-26c33d2814fb",
+			"type": "artwork",
+			"title": "Dwarf With Lantern Metallic"
 		},
 		{
 			"uid": "7503a664-669a-4287-add2-4f7c97971230",
@@ -117962,6 +119913,11 @@
 			"title": "Tree"
 		},
 		{
+			"uid": "8cbde5bf-3467-4dfc-aa5f-d9ad65f0ef72",
+			"type": "artwork",
+			"title": "Dwarf Normal"
+		},
+		{
 			"uid": "8cd01980-e70e-456a-a5ca-ccca83e8b03a",
 			"type": "artwork",
 			"title": "Underworld 263fac61 Roughness Rubble Foot"
@@ -118920,6 +120876,11 @@
 			"uid": "97aedd81-311d-4cef-8371-48b5a2170b0c",
 			"type": "artwork",
 			"title": "Charred Bonsai Planter — Roughness (shrine Yz7op)"
+		},
+		{
+			"uid": "97b2c24d-ee16-4133-8331-6d8bc9d6a00e",
+			"type": "artwork",
+			"title": "Dwarf With Pickaxe"
 		},
 		{
 			"uid": "97bb0122-0bf4-444e-83be-1d087330d0cf",
@@ -120177,6 +122138,11 @@
 			"title": "Dry Root Arch — Normal (shrine Hpz7x)"
 		},
 		{
+			"uid": "a41fec3b-2620-432f-af80-114188a40677",
+			"type": "artwork",
+			"title": "Dwarf With Pickaxe Thickness"
+		},
+		{
 			"uid": "a433104d-701c-45b7-b291-f1c1c02b13d2",
 			"type": "artwork",
 			"title": "Bronze Lantern Rounded Normal"
@@ -120665,6 +122631,11 @@
 			"uid": "a870713d-5f1d-4a76-8f2e-dc67ce850a1c.material.mask",
 			"type": "material",
 			"title": "Plum Urn With Mustard Sock"
+		},
+		{
+			"uid": "a87213ef-c161-4ffa-8351-397553092e8a",
+			"type": "artwork",
+			"title": "Dwarf With Pickaxe Normal"
 		},
 		{
 			"uid": "a8784724-a788-4045-8e62-637859d38102",
@@ -121277,6 +123248,11 @@
 			"title": "Survey Desk With Cracked Trilobite — Roughness (mine Dlhfc)"
 		},
 		{
+			"uid": "aef379b2-b2d9-4f1d-887a-62b3464cb8de",
+			"type": "artwork",
+			"title": "Sleeping Dwarf In Crate Roughness"
+		},
+		{
 			"uid": "af04bcbe-d9e0-4788-af73-29dd5359b387",
 			"type": "artwork",
 			"title": "Cistern C5632e89 Albedo Rubble Foot"
@@ -121577,6 +123553,11 @@
 			"title": "Magpie With Key Feather Transmission"
 		},
 		{
+			"uid": "b09e2183-363d-45c7-9eae-33e26fe4028b",
+			"type": "artwork",
+			"title": "Sleeping Dwarf In Crate Transmission"
+		},
+		{
 			"uid": "b0ab2ee0-6eda-4271-960c-7eed3ca340e1",
 			"type": "artwork",
 			"title": "Stone Canary — Normal (mine Wykxx)"
@@ -121789,12 +123770,17 @@
 		{
 			"uid": "b3724a63-ede2-4f3f-bb41-0a75cfa6cbf7.material.mask",
 			"type": "material",
-			"title": "Dwarf with Pickaxe"
+			"title": "Dwarf With Pickaxe"
 		},
 		{
 			"uid": "b3724a63-ede2-4f3f-bb41-0a75cfa6cbf7.material.surface",
 			"type": "material",
-			"title": "Dwarf with Pickaxe"
+			"title": "Dwarf With Pickaxe"
+		},
+		{
+			"uid": "b3724a63-ede2-4f3f-bb41-0a75cfa6cbf7.material.transmission",
+			"type": "material",
+			"title": "Dwarf With Pickaxe"
 		},
 		{
 			"uid": "b376d2d9-dcfa-44a0-8667-26acc60d52ff",
@@ -122547,37 +124533,37 @@
 			"title": "Reconciled Magpie"
 		},
 		{
-			"uid": "background-cloud-veils.material.mask",
+			"uid": "db50f688-2207-4f7c-a833-6ca2e3612e7d.material.mask",
 			"type": "material",
 			"title": "Sky · Cloud Veils"
 		},
 		{
-			"uid": "background-dawn-veils.material.bloom",
+			"uid": "780f21e3-8053-436f-8097-38d2a4549a4e.material.bloom",
 			"type": "material",
 			"title": "Sky · Dawn Veils"
 		},
 		{
-			"uid": "background-dawn-veils.material.mask",
+			"uid": "780f21e3-8053-436f-8097-38d2a4549a4e.material.mask",
 			"type": "material",
 			"title": "Sky · Dawn Veils"
 		},
 		{
-			"uid": "background-dusk-veils.material.bloom",
+			"uid": "07570c87-f272-43fc-9873-073625188ae5.material.bloom",
 			"type": "material",
 			"title": "Sky · Dusk Veils"
 		},
 		{
-			"uid": "background-dusk-veils.material.mask",
+			"uid": "07570c87-f272-43fc-9873-073625188ae5.material.mask",
 			"type": "material",
 			"title": "Sky · Dusk Veils"
 		},
 		{
-			"uid": "background-midnight-sparks.material.bloom",
+			"uid": "8e781758-862e-49b3-87b5-b7adeb8f7328.material.bloom",
 			"type": "material",
 			"title": "Sky · Midnight Sparks"
 		},
 		{
-			"uid": "background-midnight-sparks.material.mask",
+			"uid": "8e781758-862e-49b3-87b5-b7adeb8f7328.material.mask",
 			"type": "material",
 			"title": "Sky · Midnight Sparks"
 		},
@@ -123682,6 +125668,11 @@
 			"title": "Wooden Sticks — Albedo (gallery Vlr0r)"
 		},
 		{
+			"uid": "c4cfe345-9ac2-4916-a711-f7c6b7f12e5f",
+			"type": "artwork",
+			"title": "Dwarf With Lantern"
+		},
+		{
 			"uid": "c4d1b7b5-50df-4c68-9a32-9fe8fd8898c8",
 			"type": "artwork",
 			"title": "Feather Duster — Transmission (gallery Hyz9s)"
@@ -124332,6 +126323,11 @@
 			"title": "Sunless Miniature Orrery — Specular (observatory Edvnh)"
 		},
 		{
+			"uid": "c9e063c3-b471-46fb-ae1b-a4aa69811a87",
+			"type": "artwork",
+			"title": "Dwarf Specular"
+		},
+		{
 			"uid": "c9ea29bd-29d0-4c99-86ff-ac38df216572",
 			"type": "artwork",
 			"title": "Copper Edged Stone Bench — Specular (cistern S93bo)"
@@ -124725,6 +126721,11 @@
 			"uid": "ce616007-b3a2-4bce-8011-d912c41d0b07",
 			"type": "artwork",
 			"title": "Gallery Wall With Small Hole — Roughness (gallery Ieddz)"
+		},
+		{
+			"uid": "ce61b5e6-a95b-4408-9219-8cfd34c3dec6",
+			"type": "artwork",
+			"title": "Sleeping Dwarf In Crate"
 		},
 		{
 			"uid": "ce652b6f-e4cc-4627-8370-ee5d822c807b",
@@ -125717,6 +127718,11 @@
 			"title": "Architect Restoration I Roughness"
 		},
 		{
+			"uid": "d71a5063-99db-4c36-8c1c-d8184e97817e",
+			"type": "artwork",
+			"title": "Dwarf With Lantern Specular"
+		},
+		{
 			"uid": "d729769c-fa39-4110-9da6-ffcecc8c0eb9",
 			"type": "artwork",
 			"title": "Brass Indexed Archive Chest Open Empty — Specular (library H7mrx)"
@@ -125990,6 +127996,11 @@
 			"uid": "da483959-00f2-4107-991d-a66b4c35cf39",
 			"type": "artwork",
 			"title": "Riveted Stone Paving — Albedo (mine Rd63f)"
+		},
+		{
+			"uid": "da63bfcb-f2d0-43e3-9707-c94cf351177d",
+			"type": "artwork",
+			"title": "Dwarf Roughness"
 		},
 		{
 			"uid": "da7369ad-f7e5-4aab-af15-4cb30e8e2ae8",
@@ -127947,6 +129958,11 @@
 			"title": "Yellow Dry Pigment Cauldron — Roughness (gallery U1ccc)"
 		},
 		{
+			"uid": "ed8e35a9-b02c-4ca1-a8a8-51f5dc197130",
+			"type": "artwork",
+			"title": "Dwarf"
+		},
+		{
 			"uid": "ed946ced-5b8c-4522-aef7-01437c5e5834",
 			"type": "artwork",
 			"title": "Mine Siding With Cart — Specular (mine Fx7pw)"
@@ -128115,6 +130131,11 @@
 			"uid": "efb009a9-c26b-4ad7-8806-db696253b2e3",
 			"type": "artwork",
 			"title": "Mine Wall Low X Specular"
+		},
+		{
+			"uid": "efb02dd1-f099-4c25-bc6b-48ec8a131de0",
+			"type": "artwork",
+			"title": "Sleeping Dwarf In Crate Specular"
 		},
 		{
 			"uid": "efb3467a-a8a1-4e82-8b50-7bd9e197edf7",
@@ -128500,6 +130521,11 @@
 			"uid": "f2af5f77-ffb7-4d04-a4f4-548b594e7924.material.surface",
 			"type": "material",
 			"title": "Sawmill Construction Kit"
+		},
+		{
+			"uid": "f2b941f4-e216-4ef4-8456-dce4fba75758",
+			"type": "artwork",
+			"title": "Dwarf With Pickaxe Transmission"
 		},
 		{
 			"uid": "f2dd4feb-3a1f-4eb1-8205-fd6c7f1bf4fa.material.mask",
@@ -129282,6 +131308,11 @@
 			"title": "Leather Book Stack — Pristine — Normal (library C66tp)"
 		},
 		{
+			"uid": "fa277d97-1091-4ef8-9b2f-45eb5b26543b",
+			"type": "artwork",
+			"title": "Sleeping Dwarf In Crate Thickness"
+		},
+		{
 			"uid": "fa2e3514-ee45-498f-bbd9-f88bc36ec12e",
 			"type": "artwork",
 			"title": "Observatory 8e977ac3 Albedo Rubble Foot"
@@ -129530,6 +131561,11 @@
 			"uid": "fc747e17-dd0f-4deb-9869-2d32635259a4",
 			"type": "artwork",
 			"title": "Leather Bound Journal Copied Record — Specular (library Bu2b3)"
+		},
+		{
+			"uid": "fc7f0300-a935-4bb5-ba54-cbe234531de4",
+			"type": "artwork",
+			"title": "Dwarf With Pickaxe Roughness"
 		},
 		{
 			"uid": "fc8baeab-b3b8-4bd0-826b-5c8a99a83086",
@@ -133403,6 +135439,20 @@
 		}
 	],
 	"notes": {
+		"memory-f6a8796a-b625-4d64-a657-06a24fa8f61f-217": {
+			"content": "# Odložené materiály trpaslíka\n\nNa výslovné přání jsou nové podoby pro večerní práci zatím zapojené pouze s barevným artworkem a konstantami materiálu. Doplnit kompletní mini-PBR mapy po odsouhlasení chování. Původní čtyři schválené podoby už mapy mají.",
+			"itemUids": [
+				"4781ae18-dec3-4ee8-a858-bd3281f4ee85"
+			],
+			"resourceUids": [
+				"72100c55-2ca6-4369-8067-5e4e7b34fcca",
+				"5e41c624-5d8b-4c25-8271-2d0267e9f9e6",
+				"30081fe2-2a01-4890-a3e8-35c5bdc13bd7",
+				"3dfcc296-751a-4194-81ff-2ac5d7ee3f96"
+			],
+			"createdAtMs": 1794402782055,
+			"updatedAtMs": 1794402782055
+		},
 		"memory-0a48c003-f5a9-4bf6-8b4e-d5f4d17f8399-46": {
 			"content": "# Výtvarný standard Mini\n\nBarevnou referencí je strom a skála z úvodní mýtiny pod stejným světlem. Tlumené přírodní tóny nechávají prostor barevným akcentům, které hráč potřebuje rozeznat. Nové assety posuzujeme vedle referencí na Boardu za denního i místního světla.\n\nDo základní kresby patří jemné lokální zastínění ve spárách, pod překryvy a v kontaktech uvnitř objektu. Směrové stíny patří světlu ve scéně. Normála popisuje tvar a musí sedět na kresbu. Drsnost, kovovost a odlesk ladíme podle povrchu napříč assety. Emisi kreslíme jen na části, které samy září.\n\nObvod interiérů naznačujeme skutečnými izometrickými úseky zdí. Vyšší díly patří dozadu, nízké do popředí. Hráč si je může přestavět; při návrhu místnosti necháváme průchody a pracovní střed čitelné.\n\nSvětlo má jeden neutrální základ. Emise rozsvítí povrch, Glow vykreslí záři a fyzický zdroj nasvítí okolí. Tma v dungeonu má slabé okolní světlo, aby v něm předměty nezmizely.",
 			"itemUids": [

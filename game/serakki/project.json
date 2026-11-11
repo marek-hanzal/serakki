@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794258688552,
+	"revision": 1794402748782,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -88374,6 +88374,11 @@
 			"title": "Spoiled Dye Seed"
 		},
 		{
+			"uid": "0b1aa2f5-3e7b-4a66-99d9-4b0e73ef3f19",
+			"type": "artwork",
+			"title": "Dwarf Thickness"
+		},
+		{
 			"uid": "0b81d6af-cedb-4ce3-a811-80f73561cad7.material.mask",
 			"type": "material",
 			"title": "Spoiled Cutting Board With Animal Fat"
@@ -88412,6 +88417,11 @@
 			"uid": "0c3a0fbe-b8c8-4add-bf6b-00c3eba4beb5.material.mask",
 			"type": "material",
 			"title": "Copper Pan With Popcorn"
+		},
+		{
+			"uid": "0c9b1a7a-80fe-4c1f-992f-0c7a63997fa8",
+			"type": "artwork",
+			"title": "Dwarf Metallic"
 		},
 		{
 			"uid": "0d625527-158f-4402-9e54-359d812ec797.material.mask",
@@ -88519,6 +88529,11 @@
 			"title": "Sack With Seeds"
 		},
 		{
+			"uid": "131edd26-fba1-46ca-83a7-9ebb1a8e6d9c",
+			"type": "artwork",
+			"title": "Dwarf With Lantern Specular"
+		},
+		{
 			"uid": "134104fa-1e92-4e3a-87bf-39e794317197.material.mask",
 			"type": "material",
 			"title": "Rapeseed"
@@ -88542,6 +88557,11 @@
 			"uid": "14f0a8e9-0283-4757-b07d-a03e2b18094a.material.mask",
 			"type": "material",
 			"title": "Spoiled Rapeseed"
+		},
+		{
+			"uid": "15235472-f987-4396-a123-e631530e3d44",
+			"type": "artwork",
+			"title": "Dwarf Carrying Log"
 		},
 		{
 			"uid": "152a5133-a75c-4db0-8004-41b71f1ef262.material.mask",
@@ -88829,6 +88849,11 @@
 			"title": "Key T4"
 		},
 		{
+			"uid": "255c1808-8c14-468c-957d-dcd8f42d5e56",
+			"type": "artwork",
+			"title": "Dwarf Specular"
+		},
+		{
 			"uid": "260b1c2c-16dc-4786-85fa-b863d70a6771.material.mask",
 			"type": "material",
 			"title": "Wishing Well"
@@ -88847,6 +88872,11 @@
 			"uid": "26d6fc96-498b-4639-ad72-1f7e444f7a1f.material.mask",
 			"type": "material",
 			"title": "Toilet"
+		},
+		{
+			"uid": "27552396-28e7-4c61-bd79-db28ca35d913",
+			"type": "artwork",
+			"title": "Dwarf Roughness"
 		},
 		{
 			"uid": "27ce5921-d219-4c1b-8f81-7e5fa22f0fcb.material.mask",
@@ -88989,6 +89019,16 @@
 			"title": "Spoiled Raw Game Meat"
 		},
 		{
+			"uid": "2eee5e0b-c421-40dc-90f9-98618e7bb794",
+			"type": "artwork",
+			"title": "Dwarf Carrying Firewood"
+		},
+		{
+			"uid": "2f2231ea-524d-4275-bb9e-8f5025c7742b",
+			"type": "artwork",
+			"title": "Dwarf With Pickaxe"
+		},
+		{
 			"uid": "2f6b6e33-eedf-4aea-9136-850e7b4f6a9b",
 			"type": "artwork",
 			"title": "Candle Thickness"
@@ -89082,6 +89122,11 @@
 			"uid": "34605d5d-5f98-45fe-8b4e-fa3397432593.material.mask",
 			"type": "material",
 			"title": "Spoiled Mug"
+		},
+		{
+			"uid": "34691985-560e-4a16-9913-2efa986a3dde",
+			"type": "artwork",
+			"title": "Dwarf With Lantern Transmission"
 		},
 		{
 			"uid": "3489d453-2073-4ee4-a50e-032c9173e091.material.mask",
@@ -89222,6 +89267,11 @@
 			"uid": "3b1bb122-5108-41d2-8dd4-82ffacfd1ccc.material.mask",
 			"type": "material",
 			"title": "British Shorthair"
+		},
+		{
+			"uid": "3bc4555c-c270-42a8-b512-5f5c12740bbf",
+			"type": "artwork",
+			"title": "Dwarf With Pickaxe Normal"
 		},
 		{
 			"uid": "3bc6ac18-88de-41ea-a2ad-a1fb0a76e906.material.mask",
@@ -89494,6 +89544,11 @@
 			"title": "Clay Camp"
 		},
 		{
+			"uid": "45f3295e-bab7-4b2e-a25d-ac7ade4201f5",
+			"type": "artwork",
+			"title": "Dwarf With Lantern Thickness"
+		},
+		{
 			"uid": "46369d78-659b-45c0-9069-7a58e9c89a81.material.mask",
 			"type": "material",
 			"title": "Toxic Filter"
@@ -89507,6 +89562,11 @@
 			"uid": "46e72a17-51eb-4b41-9f03-b6c135ec588a.material.mask",
 			"type": "material",
 			"title": "Spoiled Herbs"
+		},
+		{
+			"uid": "46fccf95-02f3-40b7-8ad2-62dfe638fe7a",
+			"type": "artwork",
+			"title": "Sleeping Dwarf In Crate Thickness"
 		},
 		{
 			"uid": "47494800-7cd0-42f1-a7f2-f1276c7cd655.material.mask",
@@ -89572,6 +89632,11 @@
 			"uid": "498fc26c-c59f-4fc7-bc11-26ae8a00cb74.material.mask",
 			"type": "material",
 			"title": "Bear"
+		},
+		{
+			"uid": "49b41a8e-84e8-4446-be11-d135e86b0230",
+			"type": "artwork",
+			"title": "Dwarf With Pickaxe Specular"
 		},
 		{
 			"uid": "49ecad46-6b30-44c0-9ca0-d66ae489d310.material.mask",
@@ -89844,6 +89909,11 @@
 			"title": "Clay Bowl With Wine"
 		},
 		{
+			"uid": "59663e37-389b-4470-9896-fe81210fe60c",
+			"type": "artwork",
+			"title": "Dwarf Carrying Axe"
+		},
+		{
 			"uid": "596c0eca-4893-4648-b18e-56e1a659e3f1.material.mask",
 			"type": "material",
 			"title": "Packed Tent"
@@ -89867,6 +89937,11 @@
 			"uid": "5ad1c723-fb1f-41c6-b13e-028e0e666207.material.mask",
 			"type": "material",
 			"title": "Grain Field"
+		},
+		{
+			"uid": "5b40b4df-86fd-4661-90a5-4edaf20fc75e",
+			"type": "artwork",
+			"title": "Dwarf With Pickaxe Thickness"
 		},
 		{
 			"uid": "5bf7d3db-e639-4317-85f7-a4bf4d3b0418.material.mask",
@@ -90154,6 +90229,11 @@
 			"title": "Trimmed Scrubbing Brush"
 		},
 		{
+			"uid": "6dbc702f-93c9-4493-ab85-f70f032c8939",
+			"type": "artwork",
+			"title": "Sleeping Dwarf In Crate Metallic"
+		},
+		{
 			"uid": "6ead003b-1f83-4d2a-9c18-af3232919158.material.mask",
 			"type": "material",
 			"title": "Sunflower Farm"
@@ -90414,6 +90494,11 @@
 			"title": "Tomasek"
 		},
 		{
+			"uid": "79d372f7-4427-417d-b67c-cc369ed5b73f",
+			"type": "artwork",
+			"title": "Dwarf With Pickaxe Roughness"
+		},
+		{
 			"uid": "79dce2d3-512b-4918-8ee3-6eed770aeed5.material.mask",
 			"type": "material",
 			"title": "Wood"
@@ -90427,6 +90512,11 @@
 			"uid": "79fa881b-f91d-4e72-8f6f-0be677f0344b.material.mask",
 			"type": "material",
 			"title": "British Shorthair Full Belly"
+		},
+		{
+			"uid": "7a3f9916-2e51-469e-a898-76572996a5ab",
+			"type": "artwork",
+			"title": "Dwarf With Lantern Normal"
 		},
 		{
 			"uid": "7ae34ad7-fa72-4e46-9435-e87415d51c4f.material.mask",
@@ -90604,6 +90694,11 @@
 			"title": "Flax Seed"
 		},
 		{
+			"uid": "839dcec3-fedb-400a-a193-a99a57b134df",
+			"type": "artwork",
+			"title": "Dwarf Normal"
+		},
+		{
 			"uid": "83d3edf9-1d1a-454e-88e1-70eb15108110.material.mask",
 			"type": "material",
 			"title": "Corn Field"
@@ -90714,6 +90809,11 @@
 			"title": "Dirty Bucket"
 		},
 		{
+			"uid": "8b985dce-a523-4557-838a-e1ab6e5aee2f",
+			"type": "artwork",
+			"title": "Dwarf With Lantern Metallic"
+		},
+		{
 			"uid": "8ba31ca0-92c9-4574-9916-599549884b9b",
 			"type": "artwork",
 			"title": "Candle Normal"
@@ -90742,6 +90842,11 @@
 			"uid": "8d4989c7-a5be-493a-988c-51855e5ffe4f.material.mask",
 			"type": "material",
 			"title": "Sugar Cane"
+		},
+		{
+			"uid": "8d6d258e-b049-4f59-a546-503f78ece111",
+			"type": "artwork",
+			"title": "Dwarf With Flint And Steel"
 		},
 		{
 			"uid": "8d77e12b-492b-44c2-8ab3-da172d6c6d3d.material.mask",
@@ -90839,6 +90944,11 @@
 			"title": "Well"
 		},
 		{
+			"uid": "93942a65-0b22-4636-a13c-e9446667ae45",
+			"type": "artwork",
+			"title": "Sleeping Dwarf In Crate Roughness"
+		},
+		{
 			"uid": "941085a7-224a-48f2-8bde-0629f75cfbe2.material.mask",
 			"type": "material",
 			"title": "Clay Mug With Water"
@@ -90907,6 +91017,11 @@
 			"uid": "97e9769f-7b81-4e3b-b1e7-229e2c3f573e.material.mask",
 			"type": "material",
 			"title": "Empty Bed T1"
+		},
+		{
+			"uid": "97f80e80-7331-4404-8380-e7c441f4d0e3",
+			"type": "artwork",
+			"title": "Sleeping Dwarf In Crate Transmission"
 		},
 		{
 			"uid": "97ff80ec-c9cb-4586-b825-3e651ff6ebff.material.mask",
@@ -91324,6 +91439,11 @@
 			"title": "Iron Mine"
 		},
 		{
+			"uid": "af70ced9-c46b-4347-92ff-a7a7741310f1",
+			"type": "artwork",
+			"title": "Dwarf With Lantern"
+		},
+		{
 			"uid": "afd4396b-bf4d-4642-9b54-e26032b1280a.material.mask",
 			"type": "material",
 			"title": "Clay Bowl With Water"
@@ -91719,6 +91839,11 @@
 			"title": "Empty Cotton Field"
 		},
 		{
+			"uid": "b6f35961-73fb-4ea8-b81f-54727896f97a",
+			"type": "artwork",
+			"title": "Sleeping Dwarf In Crate Specular"
+		},
+		{
 			"uid": "b6f52f3f-3dd8-4b3c-8fb6-358c48317be9.material.mask",
 			"type": "material",
 			"title": "Chest Key"
@@ -91732,6 +91857,11 @@
 			"uid": "b71ccfb5-6046-406a-9342-4f84eaccc4de.material.mask",
 			"type": "material",
 			"title": "Key Shift"
+		},
+		{
+			"uid": "b743a97b-9ebf-4f2b-a0c7-276cb0a89c20",
+			"type": "artwork",
+			"title": "Sleeping Dwarf In Crate"
 		},
 		{
 			"uid": "b76e294b-bed9-4d94-aa55-f762022a4bd5.material.mask",
@@ -92184,6 +92314,11 @@
 			"title": "Rope"
 		},
 		{
+			"uid": "c1aa49f1-0187-4577-b93d-42d24c35b847",
+			"type": "artwork",
+			"title": "Dwarf"
+		},
+		{
 			"uid": "c1c61f10-d589-4594-880f-9569d7ce77fd.material.mask",
 			"type": "material",
 			"title": "Rapeseed Oil"
@@ -92232,6 +92367,11 @@
 			"uid": "c3ttk8lw0bdtv87w99qwj8vr",
 			"type": "artwork",
 			"title": "Clay Jug With Wine"
+		},
+		{
+			"uid": "c412363d-f6f6-4517-8dfb-c5d8d239435f",
+			"type": "artwork",
+			"title": "Dwarf With Pickaxe Transmission"
 		},
 		{
 			"uid": "c46da5c4-e7d1-42ca-8179-2252df531da4.material.mask",
@@ -92452,6 +92592,11 @@
 			"uid": "cddbc76a-e912-4fb7-8a48-e3fadb190f38.material.mask",
 			"type": "material",
 			"title": "Stone T2"
+		},
+		{
+			"uid": "ce5c81ce-32ef-4f6b-83e4-585a3c579602",
+			"type": "artwork",
+			"title": "Dwarf With Lantern Roughness"
 		},
 		{
 			"uid": "cece3f0f-29ec-48b2-accf-5dad6627215d.material.mask",
@@ -92964,6 +93109,11 @@
 			"title": "House Of Engineers"
 		},
 		{
+			"uid": "db6c3381-dfd4-4637-a4e3-08910f16cb4d",
+			"type": "artwork",
+			"title": "Dwarf With Pickaxe Metallic"
+		},
+		{
 			"uid": "dba516b9-c204-430a-ad34-0990cc36f3cc.material.mask",
 			"type": "material",
 			"title": "Spoiled Bucket"
@@ -93022,6 +93172,11 @@
 			"uid": "deb1e91a-9dc1-4e69-9330-f9cf65705bac.material.mask",
 			"type": "material",
 			"title": "Empty Inkwell"
+		},
+		{
+			"uid": "dee89cac-2a0c-4334-a90f-bbce3c94df6f",
+			"type": "artwork",
+			"title": "Sleeping Dwarf In Crate Normal"
 		},
 		{
 			"uid": "deh1b8rzpejmybvtu64xijv4",
@@ -93292,6 +93447,11 @@
 			"uid": "e4aa924a-572d-47da-8753-22b33a355c2c.material.mask",
 			"type": "material",
 			"title": "Faith Chest"
+		},
+		{
+			"uid": "e4ebe4cb-d793-4163-90cc-d6a1ea6b5e2c",
+			"type": "artwork",
+			"title": "Dwarf Transmission"
 		},
 		{
 			"uid": "e50140db-e0ce-43e3-8332-5de9be6f8766.material.mask",
@@ -93837,6 +93997,11 @@
 			"uid": "f41xlt9xdukmsr6l5hqz5vt3",
 			"type": "artwork",
 			"title": "Packed Tent"
+		},
+		{
+			"uid": "f4724df7-8950-428e-95e3-f4506cc30073",
+			"type": "artwork",
+			"title": "Dwarf With Lantern Emission"
 		},
 		{
 			"uid": "f5138131-7085-4b00-97c8-05b64b2d7229.material.mask",
