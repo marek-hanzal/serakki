@@ -50,6 +50,7 @@ export const StudioTimeInput = ({
 }: StudioTimeInputProps) => {
 	const [draft, setDraftFn] = useState<{
 		readonly text: string;
+		readonly edited: boolean;
 		readonly time: number;
 	}>();
 	// A persisted owner's reset retires local text; the live clock never overwrites an active edit.
@@ -64,6 +65,7 @@ export const StudioTimeInput = ({
 				: (current + minutes + 1440) % 1440;
 		setDraftFn({
 			text: formatGameTimeFn(next),
+			edited: true,
 			time: next,
 		});
 		onChangeFn?.(next);
@@ -88,11 +90,20 @@ export const StudioTimeInput = ({
 					invalid,
 				},
 			})}
+			onFocus={(event) => {
+				if (onChangeFn === undefined)
+					setDraftFn({
+						text: event.currentTarget.value,
+						time,
+						edited: false,
+					});
+			}}
 			onChange={(event) => {
 				const text = event.currentTarget.value;
 				const next = readGameTimeInputFn(text, kind) ?? Number.NaN;
 				setDraftFn({
 					text,
+					edited: true,
 					time: next,
 				});
 				// NaN follows StudioNumericControl's invalid-draft contract and blocks form admission.
@@ -112,7 +123,9 @@ export const StudioTimeInput = ({
 			}}
 			onBlur={(event) => {
 				const next =
-					retained === undefined ? undefined : readGameTimeInputFn(retained.text, kind);
+					retained?.edited === true
+						? readGameTimeInputFn(retained.text, kind)
+						: undefined;
 				if (onChangeFn === undefined || retained === undefined || next !== undefined)
 					setDraftFn(undefined);
 				if (!disabled && next !== undefined) onCommitFn?.(next, event);

@@ -57,6 +57,21 @@ it("commits an entered time on blur or dismissal and sends only a chosen preset"
 				if (movesFocus) trigger.focus();
 			});
 
+		await act(async () => input.focus());
+		await act(async () =>
+			root.render(
+				<StudioBoardTimeControl
+					time={721}
+					disabled={false}
+					onChangeFn={changeTimeFn}
+				/>,
+			),
+		);
+		expect(input.value).toBe("12:00");
+		await act(async () => input.blur());
+		expect(input.value).toBe("12:01");
+		expect(changeTimeFn).not.toHaveBeenCalled();
+
 		await typeTimeFn("14:25");
 		await act(async () => trigger.focus());
 		expect(changeTimeFn.mock.calls).toEqual([
