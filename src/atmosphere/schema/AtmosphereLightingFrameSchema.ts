@@ -37,7 +37,7 @@ export const AtmosphereLightingFrameSchema = z
 				"Surface color saturation: 0 grayscale, 1 original, 2 vivid. Does not change incident energy.",
 			),
 		body: BodyShadowSchema.optional().describe(
-			"Optional Sun, Moon or fixed directional shadow that removes only atmospheric ground light.",
+			"Optional clock-driven Sun/Moon shadows and Material lighting. Celestial shadows remove only atmospheric ground light.",
 		),
 		board: AtmosphereAmbientSchema,
 		items: AtmosphereAmbientSchema,

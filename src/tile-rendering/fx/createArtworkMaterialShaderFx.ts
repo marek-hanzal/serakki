@@ -1,3 +1,4 @@
+import type { CelestialLight } from "~/lighting/type/CelestialLight";
 import { lightSourceIndexShader } from "~/tile-rendering/constant/lightSourceIndexShader";
 import { Effect } from "effect";
 import {
@@ -8,7 +9,6 @@ import {
 	NearestFilter,
 	RGBAFormat,
 	UnsignedByteType,
-	Vector3,
 	Vector4,
 	type Texture,
 } from "three/webgpu";
@@ -52,11 +52,7 @@ export namespace createArtworkMaterialShaderFx {
 		readonly settings?: ArtworkSurfaceLighting;
 		readonly material?: MaterialSchema.Type;
 		readonly ambient: Light;
-		readonly celestialLight?: readonly [
-			number,
-			number,
-			number,
-		];
+		readonly celestialLight?: CelestialLight;
 		readonly emissive?: Texture;
 		readonly maxBrightness: number;
 		readonly ambientSaturation: number;
@@ -128,7 +124,7 @@ const transmissionCode = `fn transmissionLobe(transport:vec4<f32>,direction:vec3
 }`;
 const surfaceCodeFn = (transmission: boolean) => `fn serakkiSurface(
   picture:vec4<f32>, sampleNormal:vec4<f32>, surfaceSample:vec4<f32>, emissionSample:vec4<f32>,
-  materialUv:vec2<f32>, uLights:texture_2d<f32>, uAmbient:vec4<f32>, uCelestialLight:vec3<f32>, uEmission:vec4<f32>,
+  materialUv:vec2<f32>, uLights:texture_2d<f32>, uAmbient:vec4<f32>, uCelestialSun:vec4<f32>, uCelestialMoon:vec4<f32>, uEmission:vec4<f32>,
   uMeta:vec4<f32>, uNormalParams:vec4<f32>, uFactors:vec4<f32>, uPoseX:vec4<f32>, uPoseY:vec4<f32>, uFlat:vec4<f32>,uIndex:texture_2d<f32>,uIndexBounds:vec4<f32>,uIndexLayout:vec4<f32>
   ${transmission ? ",uTransmission:vec4<f32>,uPacked:texture_2d<f32>,uPackedSampler:sampler" : ""}
 )->vec4<f32> {
@@ -199,8 +195,23 @@ const surfaceCodeFn = (transmission: boolean) => `fn serakkiSurface(
   var gain=select(0.0,1.0,budget>0.0);if(budget>0.0 && peak>knee) { gain=(knee+shoulder*(peak-knee)/(shoulder+peak-knee))/peak; }
   // The key redistributes the existing Item ambient. Reserve lamp headroom against the
   // same unmodulated ambient so an unlit facet cannot boost a neighboring lamp.
-  let ambientResponse=max(1.0-uCelestialLight.z*influence,1.0+dot(normal-front,uCelestialLight)*influence);
-  let lit=albedo*(ambient*ambientResponse+diffuseLight*gain)+specularLight*gain${transmission ? "+transmitted*gain" : ""};
+  var ambientResponse=1.0;var celestialSpecular=vec3<f32>(0.0);
+  let celestial=array<vec4<f32>,2>(uCelestialSun,uCelestialMoon);
+  for(var body=0u;body<2u;body++) {
+    let key=celestial[body];
+    if(key.w<=0.0 || dot(key.xyz,key.xyz)<0.000001) { continue; }
+    let direction=normalize(key.xyz);
+    ambientResponse+=key.w*(max(dot(normal,direction),0.0)-max(direction.z,0.0))*influence;
+    let halfwayVector=direction+front;
+    if(dot(halfwayVector,halfwayVector)<0.000001) { continue; }
+    let halfway=normalize(halfwayVector);let schlick=pow(1.0-max(halfway.z,0.0),5.0);
+    let dielectric=rms.b*(.04+.96*schlick);
+    let fresnel=mix(vec3<f32>(dielectric),albedo+(1.0-albedo)*schlick,rms.g);
+    var specular=reflection(front,direction,halfway,fresnel,a2);
+    if(influence>0.0) { specular=mix(specular,reflection(normal,direction,halfway,fresnel,a2),influence); }
+    celestialSpecular+=ambient*key.w*specular;
+  }
+  let lit=albedo*(ambient*ambientResponse+diffuseLight*gain)+celestialSpecular+specularLight*gain${transmission ? "+transmitted*gain" : ""};
   var graded=max(vec3<f32>(0.0),mix(vec3<f32>(dot(lit,weights)),lit,saturation));
   if(uEmission.a>0.0) {
     let emissionMap=emissionSample;
@@ -214,7 +225,8 @@ const surfaceCodeFn = (transmission: boolean) => `fn serakkiSurface(
 interface FaceValues {
 	input: createArtworkMaterialShaderFx.Input | undefined;
 	readonly ambient: Vector4;
-	readonly celestial: Vector3;
+	readonly celestialSun: Vector4;
+	readonly celestialMoon: Vector4;
 	readonly emission: Vector4;
 	readonly meta: Vector4;
 	readonly normalParams: Vector4;
@@ -256,8 +268,7 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 		const readValuesFn = (material: object | null) =>
 			material === null ? undefined : valuesByMaterial.get(material);
 		const zero = new Vector4();
-		const zeroCelestial = new Vector3();
-		const faceVec4Fn = (key: Exclude<keyof FaceValues, "input" | "celestial">) =>
+		const faceVec4Fn = (key: Exclude<keyof FaceValues, "input">) =>
 			uniform(zero).onObjectUpdate(({ material }) => readValuesFn(material)?.[key] ?? zero);
 		// Fallbacks share pixels. The sampler slots must still bind independent textures.
 		const albedo = uniformTexture(white).onObjectUpdate(
@@ -295,9 +306,8 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 			uPoseX = faceVec4Fn("poseX"),
 			uPoseY = faceVec4Fn("poseY"),
 			uFlat = faceVec4Fn("flat");
-		const uCelestialLight = uniform(zeroCelestial).onObjectUpdate(
-			({ material }) => readValuesFn(material)?.celestial ?? zeroCelestial,
-		);
+		const uCelestialSun = faceVec4Fn("celestialSun"),
+			uCelestialMoon = faceVec4Fn("celestialMoon");
 		const uTransmission = faceVec4Fn("transport");
 		const createShadedFn = (transmission: boolean) => {
 			const shadeFn = wgslFn(surfaceCodeFn(transmission), [
@@ -331,7 +341,8 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 							materialUv: vec2(uv().x, uv().y.oneMinus()),
 							uLights: lights,
 							uAmbient,
-							uCelestialLight,
+							uCelestialSun,
+							uCelestialMoon,
 							uEmission,
 							uMeta,
 							uNormalParams,
@@ -361,7 +372,8 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 			const values: FaceValues = {
 				input: undefined,
 				ambient: new Vector4(),
-				celestial: new Vector3(),
+				celestialSun: new Vector4(),
+				celestialMoon: new Vector4(),
 				emission: new Vector4(),
 				meta: new Vector4(),
 				normalParams: new Vector4(),
@@ -401,10 +413,17 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 					Effect.sync(() => {
 						values.input = input;
 						const ambient = readLightRadianceFn(input.ambient);
-						values.celestial.set(
+						values.celestialSun.set(
 							input.celestialLight?.[0] ?? 0,
 							input.celestialLight?.[1] ?? 0,
 							input.celestialLight?.[2] ?? 0,
+							input.celestialLight?.[3] ?? 0,
+						);
+						values.celestialMoon.set(
+							input.celestialLight?.[4] ?? 0,
+							input.celestialLight?.[5] ?? 0,
+							input.celestialLight?.[6] ?? 0,
+							input.celestialLight?.[7] ?? 0,
 						);
 						values.ambient.set(
 							ambient.red,

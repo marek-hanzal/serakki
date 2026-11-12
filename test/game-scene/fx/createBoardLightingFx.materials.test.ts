@@ -226,6 +226,31 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 			sourceIndex.frame,
 		);
 		expect(sourceUpdate).toHaveBeenCalledOnce();
+		// Celestial keys must reach RMS-only faces too, while retaining the deliberate Material-only angular offset.
+		const readCelestialKeyFn = (time: number) => {
+			Effect.runSync(lighting.setStaticTimeFx(time));
+			prepareFn?.();
+			const key = advancedUpdate.mock.lastCall?.[0].surface?.celestialLight;
+			if (key === undefined) throw new Error("Missing celestial Material keys.");
+			return key;
+		};
+		expect(readCelestialKeyFn(420)[0]).toBeGreaterThan(0);
+		const noonKey = readCelestialKeyFn(720);
+		expect(noonKey[0]).toBeLessThan(0);
+		expect(noonKey[1]).toBeGreaterThan(0);
+		expect(Number.isFinite(noonKey[2])).toBe(true);
+		expect(noonKey[3]).toBeGreaterThan(0);
+		expect(noonKey[7]).toBe(0);
+		expect(readCelestialKeyFn(1020)[0]).toBeLessThan(0);
+		const duskKey = readCelestialKeyFn(1080);
+		expect(duskKey[0]).toBeLessThan(0);
+		expect(duskKey[4]).toBeGreaterThan(0);
+		expect(duskKey[3]).toBeCloseTo(duskKey[7]);
+		const midnightKey = readCelestialKeyFn(0);
+		expect(midnightKey[3]).toBe(0);
+		expect(midnightKey[7]).toBeGreaterThan(0);
+		Effect.runSync(lighting.setStaticTimeFx(720));
+		prepareFn();
 		const uploadsBeforeDisable = sourceUpdate.mock.calls.length;
 
 		const disabled = {

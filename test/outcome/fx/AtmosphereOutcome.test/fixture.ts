@@ -78,7 +78,6 @@ export const configFn = () => {
 								bloom: 0.015,
 								saturation: 1,
 								body: {
-									angle: 225,
 									strength: 0.28,
 								},
 								board: {

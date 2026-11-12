@@ -296,11 +296,14 @@ shares its mask material across projected copies and supplies each mask's own co
 Normal maps remain +X right, +Y up, +Z toward the viewer. The image axes map through the same ground
 inverse as pointer input. [createArtworkLightSourcesFx](../tile-rendering/fx/createArtworkLightSourcesFx.ts)
 shares the scene's nearest float source table; all-flat frames skip its upload. Studio Material Bake packs scalar Artwork red channels into roughness/metallic/specular without gamma conversion; the renderer reads that prepared AVIF. Ambient remains isotropic
-fill. On normal-mapped Board artwork the existing Sun/Moon pose steers part of that diffuse
-fill with a fixed artistic angular offset. As the Sun moves from noon to dusk, the default arc
-lights different sides of the artwork. The face keeps its flat response at zero normal
-influence, and the lamp budget uses the unmodulated fill. The key follows the same spatial and
-clock handoff, storing three coefficients alongside each captured sample. Production retains
+fill. Clock-derived Sun/Moon poses steer diffuse fill and GGX reflection through the same billboard
+basis as the artwork, with a deliberate 155° azimuth offset for Material shading only. This
+keeps billboard facets directionally shaded; cast shadows keep the primary celestial direction. Morning shadows point right, noon
+shadows behind, and evening shadows left; the Moon repeats this orbit at night. A 90-minute
+crossfade centered at dawn/dusk retains both opposing bodies. Celestial pose updates continue
+inside a single all-day phase. The face keeps its flat diffuse response at zero normal
+influence, and the lamp budget uses the unmodulated fill. Both keys follow the same spatial
+and clock handoff, storing weighted XYZ and strength per body alongside each captured sample. Production retains
 local-light height 1.25 and lit view. Graphics settings still select advanced materials
 and directional/contact shadows. [readPointLightingFn](../lighting/fn/readPointLightingFn.ts)
 samples explicit visible source poses for the renderer; gameplay Rules do not observe incident light.

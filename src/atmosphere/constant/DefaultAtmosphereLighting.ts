@@ -89,7 +89,7 @@ const blend = {
 	duration: 45,
 } as const;
 
-/** Outdoor palette with explicit shadow direction at every authored phase. */
+/** Outdoor palette with clock-driven celestial lighting and phase-authored strength. */
 export const DefaultAtmosphereLighting = {
 	shadowCapacity: 1,
 	phases: [
@@ -103,7 +103,6 @@ export const DefaultAtmosphereLighting = {
 			frame: {
 				...midnight,
 				body: {
-					angle: 225,
 					strength: 0.18,
 				},
 			},
@@ -118,7 +117,6 @@ export const DefaultAtmosphereLighting = {
 			frame: {
 				...night,
 				body: {
-					angle: 240,
 					strength: 0.18,
 				},
 			},
@@ -133,7 +131,6 @@ export const DefaultAtmosphereLighting = {
 			frame: {
 				...dawn,
 				body: {
-					angle: 180,
 					strength: 0.14,
 				},
 			},
@@ -148,7 +145,6 @@ export const DefaultAtmosphereLighting = {
 			frame: {
 				...day,
 				body: {
-					angle: 180,
 					strength: 0.28,
 				},
 			},
@@ -163,7 +159,6 @@ export const DefaultAtmosphereLighting = {
 			frame: {
 				...noon,
 				body: {
-					angle: 225,
 					strength: 0.28,
 				},
 			},
@@ -178,7 +173,6 @@ export const DefaultAtmosphereLighting = {
 			frame: {
 				...day,
 				body: {
-					angle: 240,
 					strength: 0.28,
 				},
 			},
@@ -193,7 +187,6 @@ export const DefaultAtmosphereLighting = {
 			frame: {
 				...dusk,
 				body: {
-					angle: 180,
 					strength: 0.09,
 				},
 			},
@@ -208,7 +201,6 @@ export const DefaultAtmosphereLighting = {
 			frame: {
 				...night,
 				body: {
-					angle: 180,
 					strength: 0.18,
 				},
 			},

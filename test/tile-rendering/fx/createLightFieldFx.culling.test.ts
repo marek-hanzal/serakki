@@ -106,6 +106,7 @@ it("retains complete filtered shadow footprints across local culling and passive
 				shadowCapacity: 1,
 				bodies: [
 					{
+						kind: "sun",
 						angle: 270,
 						strength: 0.5,
 					},

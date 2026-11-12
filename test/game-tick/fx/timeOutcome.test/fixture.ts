@@ -132,7 +132,6 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 								bloom: 0,
 								saturation: 0.8,
 								body: {
-									angle: 225,
 									strength: 0.18,
 								},
 								board: {

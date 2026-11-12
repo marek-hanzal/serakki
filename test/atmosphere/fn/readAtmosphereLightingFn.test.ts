@@ -21,7 +21,6 @@ const night = {
 		intensity: 0.1,
 	},
 	body: {
-		angle: 0,
 		strength: 0.3,
 	},
 } satisfies AtmosphereLightingFrameSchema.Type;
@@ -40,7 +39,6 @@ const noon = {
 		intensity: 0.2,
 	},
 	body: {
-		angle: 360,
 		strength: 0.3,
 	},
 	fog: {
@@ -88,7 +86,7 @@ it("blends the whole Board and background throughout the complete incoming daily
 	});
 	const old = readAtmosphereLightingFn(lighting, 0);
 	const targetBackground = lighting.phases[1]!.frame.background;
-	expect(readAtmosphereLightingFn(lighting, 690)).toEqual(old);
+	expect(readAtmosphereLightingFn(lighting, 690).board).toEqual(old.board);
 	for (const time of [
 		690,
 		695,
@@ -140,7 +138,81 @@ it("blends the whole Board and background throughout the complete incoming daily
 	expect(center.board.intensity).toBeCloseTo(0.5);
 	expect(center.items.intensity).toBeCloseTo(0.15);
 	expect(center.maxBrightness).toBeCloseTo(0.7);
-	expect(center.bodies).toEqual(old.bodies);
+	expect(center.bodies).toEqual([
+		{
+			kind: "sun",
+			angle: 228.75,
+			strength: 0.3,
+		},
+	]);
+	// Direction keeps moving outside palette blend windows, including a single all-day frame.
+	const fixed = {
+		...lighting,
+		phases: [
+			lighting.phases[0]!,
+		],
+	};
+	const bodiesFn = (time: number) => readAtmosphereLightingFn(fixed, time).bodies;
+	expect(
+		[
+			420,
+			660,
+			720,
+			1020,
+		].map((time) => bodiesFn(time)[0]?.angle),
+	).toEqual([
+		300,
+		240,
+		225,
+		150,
+	]);
+	const sunset = bodiesFn(1080);
+	expect(sunset).toEqual([
+		{
+			kind: "sun",
+			angle: 135,
+			strength: 0.15,
+		},
+		{
+			kind: "moon",
+			angle: 315,
+			strength: 0.15,
+		},
+	]);
+	expect(bodiesFn(1035)).toEqual([
+		{
+			kind: "sun",
+			angle: 146.25,
+			strength: 0.3,
+		},
+	]);
+	expect(bodiesFn(1125)).toEqual([
+		{
+			kind: "moon",
+			angle: 303.75,
+			strength: 0.3,
+		},
+	]);
+	expect(bodiesFn(0)).toEqual([
+		{
+			kind: "moon",
+			angle: 225,
+			strength: 0.3,
+		},
+	]);
+	expect(bodiesFn(1439.9)[0]!.angle - bodiesFn(0.1)[0]!.angle).toBeCloseTo(0.05);
+	expect(bodiesFn(360)).toEqual([
+		{
+			kind: "sun",
+			angle: 315,
+			strength: 0.15,
+		},
+		{
+			kind: "moon",
+			angle: 135,
+			strength: 0.15,
+		},
+	]);
 	expect(center.fog).toEqual({
 		ambientColor: 0xd9e4ec,
 		density: 0.3,
@@ -167,7 +239,16 @@ it("blends the whole Board and background throughout the complete incoming daily
 		intensity: 0.2,
 	});
 	expect(settled.boardOcclusionColor).toBe(0xffffff);
-	expect(readAtmosphereLightingFn(lighting, 1439.9999)).toEqual(settled);
+	expect(readAtmosphereLightingFn(lighting, 1439.9999)).toEqual({
+		...settled,
+		bodies: [
+			{
+				kind: "moon",
+				angle: 225.00002500000005,
+				strength: 0.3,
+			},
+		],
+	});
 	expect(
 		sampleAtmosphereBackgroundFn(
 			{

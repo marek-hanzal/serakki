@@ -36,7 +36,6 @@
 								},
 								"boardOcclusionColor": "#FFFFFF",
 								"body": {
-									"angle": 225,
 									"strength": 0.18
 								},
 								"items": {
@@ -74,7 +73,6 @@
 									"intensity": 0.2
 								},
 								"body": {
-									"angle": 240,
 									"strength": 0.18
 								},
 								"items": {
@@ -112,7 +110,6 @@
 									"intensity": 0.28
 								},
 								"body": {
-									"angle": 180,
 									"strength": 0.35
 								},
 								"fog": {
@@ -156,7 +153,6 @@
 								},
 								"boardOcclusionColor": "#737373",
 								"body": {
-									"angle": 180,
 									"strength": 0.7
 								},
 								"fog": {
@@ -199,7 +195,6 @@
 									"intensity": 0.76
 								},
 								"body": {
-									"angle": 225,
 									"strength": 0.7
 								},
 								"items": {
@@ -238,7 +233,6 @@
 								},
 								"boardOcclusionColor": "#737373",
 								"body": {
-									"angle": 240,
 									"strength": 0.7
 								},
 								"fog": {
@@ -281,7 +275,6 @@
 									"intensity": 0.22
 								},
 								"body": {
-									"angle": 180,
 									"strength": 0.09
 								},
 								"items": {
@@ -319,7 +312,6 @@
 									"intensity": 0.2
 								},
 								"body": {
-									"angle": 180,
 									"strength": 0.18
 								},
 								"items": {
@@ -529,7 +521,6 @@
 									"intensity": 0.26
 								},
 								"body": {
-									"angle": 225,
 									"strength": 0.08
 								},
 								"items": {
@@ -566,7 +557,6 @@
 									"intensity": 0.37
 								},
 								"body": {
-									"angle": 225,
 									"strength": 0.18
 								},
 								"items": {
@@ -600,7 +590,6 @@
 									"intensity": 0.24
 								},
 								"body": {
-									"angle": 215,
 									"strength": 0.18
 								},
 								"items": {
@@ -836,7 +825,6 @@
 									"intensity": 0.43
 								},
 								"body": {
-									"angle": 180,
 									"strength": 0.08
 								},
 								"items": {
@@ -874,7 +862,6 @@
 									"intensity": 0.59
 								},
 								"body": {
-									"angle": 180,
 									"strength": 0.13
 								},
 								"items": {
@@ -912,7 +899,6 @@
 									"intensity": 0.66
 								},
 								"body": {
-									"angle": 225,
 									"strength": 0.16
 								},
 								"items": {
@@ -950,7 +936,6 @@
 									"intensity": 0.6
 								},
 								"body": {
-									"angle": 240,
 									"strength": 0.13
 								},
 								"items": {
@@ -988,7 +973,6 @@
 									"intensity": 0.42
 								},
 								"body": {
-									"angle": 180,
 									"strength": 0.06
 								},
 								"items": {

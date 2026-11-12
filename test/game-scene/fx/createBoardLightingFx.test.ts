@@ -232,7 +232,6 @@ it("retargets from the visible time across midnight, settles without extrapolati
 					...day,
 					body: {
 						...day.body,
-						angle: 225,
 					},
 				},
 			},
@@ -332,7 +331,10 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	const noon = tweens[2];
 	if (noon === undefined) throw new Error("Missing Noon Tick display tween.");
 	noon.updateFn((noon.from + noon.to) / 2);
-	expect(owner.readFn()).toEqual(beforeNoon);
+	expect(owner.readFn()).toEqual({
+		...beforeNoon,
+		bodies: readAtmosphereLightingFn(settings, 719.98125).bodies,
+	});
 	expect(Effect.runSync(owner.isClockSettledFx)).toBe(false);
 	noon.updateFn(noon.to);
 	noon.completeFn?.();
@@ -367,7 +369,6 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		...day,
 		body: {
 			strength: 0,
-			angle: 0,
 		},
 	});
 	const beforeArrivalCount = tweens.length;
@@ -462,7 +463,11 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	frame = applyLightingFrameFn(owner, frame, 1.0125);
 	tweens.at(-1)!.updateFn(tweens.at(-1)!.to);
 	tweens.at(-1)!.completeFn?.();
-	expect(owner.readFn()).toEqual(fixed);
+	expect(owner.readFn()).toEqual({
+		...fixed,
+		bodies: readAtmosphereLightingFn(settings, 1.0125).bodies,
+	});
+	expect(owner.readFn().bodies).not.toEqual(fixed.bodies);
 	prepareFn();
 	const fixedGround = field.updateFn.mock.lastCall?.[0].lighting.ground;
 	Effect.runSync(owner.refreshFx);

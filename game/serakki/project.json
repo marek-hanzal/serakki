@@ -21,7 +21,6 @@
 									"intensity": 0.04
 								},
 								"body": {
-									"angle": 270,
 									"strength": 0.18
 								},
 								"items": {
@@ -46,7 +45,6 @@
 									"intensity": 0.025
 								},
 								"body": {
-									"angle": 285,
 									"strength": 0.18
 								},
 								"items": {
@@ -71,7 +69,6 @@
 									"intensity": 0.28
 								},
 								"body": {
-									"angle": 225,
 									"strength": 0.14
 								},
 								"items": {
@@ -96,7 +93,6 @@
 									"intensity": 0.65
 								},
 								"body": {
-									"angle": 225,
 									"strength": 0.28
 								},
 								"items": {
@@ -121,7 +117,6 @@
 									"intensity": 0.76
 								},
 								"body": {
-									"angle": 270,
 									"strength": 0.28
 								},
 								"items": {
@@ -146,7 +141,6 @@
 									"intensity": 0.65
 								},
 								"body": {
-									"angle": 285,
 									"strength": 0.28
 								},
 								"items": {
@@ -171,7 +165,6 @@
 									"intensity": 0.22
 								},
 								"body": {
-									"angle": 225,
 									"strength": 0.09
 								},
 								"items": {
@@ -196,7 +189,6 @@
 									"intensity": 0.025
 								},
 								"body": {
-									"angle": 225,
 									"strength": 0.18
 								},
 								"items": {

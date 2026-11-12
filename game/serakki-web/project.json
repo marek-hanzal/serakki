@@ -1976,7 +1976,6 @@
 									"intensity": 0.018
 								},
 								"body": {
-									"angle": 270,
 									"strength": 0.18
 								}
 							}
@@ -1993,7 +1992,6 @@
 								"bloom": 0,
 								"saturation": 0.8,
 								"body": {
-									"angle": 285,
 									"strength": 0.18
 								},
 								"board": {
@@ -2026,7 +2024,6 @@
 									"intensity": 0.3
 								},
 								"body": {
-									"angle": 225,
 									"strength": 0.14
 								}
 							}
@@ -2043,7 +2040,6 @@
 								"bloom": 0.015,
 								"saturation": 1,
 								"body": {
-									"angle": 225,
 									"strength": 0.28
 								},
 								"board": {
@@ -2076,7 +2072,6 @@
 									"intensity": 0.86
 								},
 								"body": {
-									"angle": 270,
 									"strength": 0.28
 								}
 							}
@@ -2093,7 +2088,6 @@
 								"bloom": 0.015,
 								"saturation": 1,
 								"body": {
-									"angle": 285,
 									"strength": 0.28
 								},
 								"board": {
@@ -2126,7 +2120,6 @@
 									"intensity": 0.25
 								},
 								"body": {
-									"angle": 225,
 									"strength": 0.09
 								}
 							}
@@ -2143,7 +2136,6 @@
 								"bloom": 0,
 								"saturation": 0.8,
 								"body": {
-									"angle": 225,
 									"strength": 0.18
 								},
 								"board": {
@@ -2185,7 +2177,6 @@
 									"intensity": 0.86
 								},
 								"body": {
-									"angle": 225,
 									"strength": 0.27
 								},
 								"background": {
@@ -2231,7 +2222,6 @@
 									"intensity": 0.86
 								},
 								"body": {
-									"angle": 300,
 									"strength": 0.27
 								},
 								"background": {
@@ -2278,7 +2268,6 @@
 									"intensity": 0.86
 								},
 								"body": {
-									"angle": 225,
 									"strength": 0.23
 								},
 								"background": {
@@ -2316,7 +2305,6 @@
 									"intensity": 0.89
 								},
 								"body": {
-									"angle": 270,
 									"strength": 0.23
 								},
 								"background": {
@@ -2354,7 +2342,6 @@
 									"intensity": 0.82
 								},
 								"body": {
-									"angle": 305,
 									"strength": 0.23
 								},
 								"background": {
@@ -2392,7 +2379,6 @@
 									"intensity": 0.77
 								},
 								"body": {
-									"angle": 285,
 									"strength": 0.23
 								},
 								"background": {

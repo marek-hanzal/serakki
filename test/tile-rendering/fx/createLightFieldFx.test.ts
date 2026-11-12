@@ -196,6 +196,7 @@ it("keeps two lazy shadow snapshots through repeated retarget, resize, failure a
 				bodies: [
 					{
 						angle,
+						kind: "sun",
 						strength: 0.25,
 					},
 				],

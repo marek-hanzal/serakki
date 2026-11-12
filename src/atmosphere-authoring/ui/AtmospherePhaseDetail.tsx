@@ -78,11 +78,7 @@ export const AtmospherePhaseDetail = ({
 					/>
 					<Fact
 						label="Sun / Moon"
-						value={
-							body === undefined
-								? "Off"
-								: `${body.angle}° · Strength ${body.strength}`
-						}
+						value={body === undefined ? "Off" : `Strength ${body.strength}`}
 					/>
 				</FactList>
 			</StudioRootCard>

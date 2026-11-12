@@ -17,7 +17,7 @@
 | **Brightness limit** | Cap how bright lit surfaces appear, even with overlapping lamps. |
 | **Saturation** | **0** grayscale, **1** ordinary color, **2** vivid color. |
 | **[Bloom](../glossary.md#bloom)** | Add a soft glow to the lit world. **0** turns it off. |
-| **Sun / Moon** | Enable directional light and set its shadow direction and strength. |
+| **Sun / Moon** | Enable moving Sun/Moon lighting and set its strength. Direction follows the game clock. |
 | **[Board AO](../glossary.md#board-ao)** | Color the soft contact shadow beneath the Board outline and its holes. White turns it off. |
 | **[Ground fog](../glossary.md#ground-fog)** | Add a low layer of mist, with its own ambient color, density and height. |
 | **Shadow capacity** | Keep shadows visible under stronger competing light. |

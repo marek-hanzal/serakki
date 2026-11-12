@@ -15,6 +15,8 @@ An **Atmosphere** Rule checks the selected Space’s Atmosphere. Leave or clear 
 
 **Appearance** owns the Board and Item ambient colors and intensities, saturation, brightness limit, Bloom, fog, directional shadows, Board AO and Background. The brightness limit caps lit surfaces before Bloom. Saturation ranges from 0 for grayscale through 1 for ordinary color to 2 for vivid. Lamps contribute their own saturation according to light energy.
 
+**Sun / Moon** strength controls celestial shadows and Material lighting. Their direction follows the game clock continuously, independently of phase blend windows. The Sun travels from 06:00 to 18:00 and the Moon from 18:00 to 06:00. Morning shadows point right, pass behind the artwork at noon and point left toward evening. Dawn and dusk crossfade the outgoing and incoming bodies over 90 minutes centered on 06:00 and 18:00; each body keeps moving during the fade.
+
 **Background** is the view behind the Board and its mask holes. Choose a color and optional repeating Material for each phase. **Board AO** adds contact shadow beneath the Board. White turns it off.
 
 **General** owns the name, shadow capacity and shared Background period. Shadow capacity controls how much competing light fills shadows. Background period is seconds per horizontal Material repeat at normal playback speed. A period of 0 stops automatic drift. Pause stops it and Speed up accelerates it.

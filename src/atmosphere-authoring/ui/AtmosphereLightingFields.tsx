@@ -239,9 +239,9 @@ const SunMoonFields = ({
 						},
 						() => "No shadows",
 					)
-					.otherwise(({ angle, strength }) =>
-						Number.isFinite(angle) && Number.isFinite(strength)
-							? `${angle}° · ${lightingPercent.format(strength)} strength`
+					.otherwise(({ strength }) =>
+						Number.isFinite(strength)
+							? `${lightingPercent.format(strength)} strength`
 							: "On",
 					)}
 				icon={SunMoon}
@@ -262,7 +262,6 @@ const SunMoonFields = ({
 								data-action="enable atmosphere sun moon"
 								onClick={() =>
 									onChangeFn({
-										angle: 225,
 										strength: 0.28,
 									})
 								}
@@ -274,22 +273,8 @@ const SunMoonFields = ({
 				) : (
 					<div className="grid grid-cols-2 gap-4">
 						<StudioNumberControl
-							label="Shadow direction (degrees)"
-							description="The direction shadows point in Board coordinates. 0° points right and 90° points down."
-							min={0}
-							max={360}
-							step={1}
-							value={value.angle}
-							onChangeFn={(angle) =>
-								onChangeFn({
-									...value,
-									angle,
-								})
-							}
-						/>
-						<StudioNumberControl
 							label="Strength"
-							description="Controls global shadow opacity and how much the Sun or Moon changes the shading of normal-mapped Items."
+							description="Controls celestial shadow opacity and Material lighting. The game clock moves the Sun and Moon continuously."
 							min={0}
 							max={1}
 							step={0.05}

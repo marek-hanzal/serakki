@@ -1,3 +1,4 @@
+import type { CelestialLight } from "~/lighting/type/CelestialLight";
 import type { createLightSourceIndexFx } from "~/tile-rendering/fx/createLightSourceIndexFx";
 import { tileArtworkGroundAnchor } from "~/tile-rendering/constant/tileArtworkGroundAnchor";
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
@@ -91,27 +92,44 @@ const usesMaterialSurfaceFn = (
 		)
 		.otherwise(() => false);
 
-const readCelestialLightFn = (
-	lighting: AtmosphereLighting,
-): captureAtmosphereLightingFn.CelestialLight => {
-	let x = 0;
-	let y = 0;
-	let strength = 0;
-	for (const body of lighting.bodies) {
-		// Shift the moving key so the orbit crosses the sprite's visible faces
-		// between noon and dusk, while the ground keeps its authored shadow direction.
-		const angle = (body.angle + 155) * (Math.PI / 180);
-		const dx = Math.cos(angle);
-		const dy = Math.sin(angle);
-		// Project into the fixed billboard axes with an upward lift.
-		x += (dy - dx) * Math.SQRT1_2 * body.strength;
-		y += ((dx + dy) * (Math.SQRT1_2 / 2) + 0.35) * body.strength;
-		strength += body.strength;
-	}
+const readCelestialLightFn = (lighting: AtmosphereLighting): CelestialLight => {
+	const readBodyFn = (
+		kind: "sun" | "moon",
+	): readonly [
+		number,
+		number,
+		number,
+		number,
+	] => {
+		let x = 0,
+			y = 0,
+			z = 0,
+			strength = 0;
+		for (const body of lighting.bodies) {
+			if (body.kind !== kind) continue;
+			// Deliberately offset only the Material key so billboard facets keep directional contrast.
+			const angle = ((body.angle + 155) * Math.PI) / 180;
+			const elevation =
+				(Math.max(0, Math.sin(((315 - body.angle) * Math.PI) / 180)) * Math.PI) / 4;
+			const dx = -Math.cos(angle) * Math.cos(elevation);
+			const dy = -Math.sin(angle) * Math.cos(elevation);
+			const dz = Math.sin(elevation);
+			// The fixed camera's exact billboard basis, after authored Board Y reflection.
+			x += (dx - dy) * Math.SQRT1_2 * body.strength;
+			y += ((-(dx + dy) * Math.SQRT1_2) / 2 + (dz * Math.sqrt(3)) / 2) * body.strength;
+			z += ((dx + dy) * Math.sqrt(3 / 8) + dz / 2) * body.strength;
+			strength += body.strength;
+		}
+		return [
+			x,
+			y,
+			z,
+			strength,
+		];
+	};
 	return [
-		x / 0.4,
-		y / 0.4,
-		strength,
+		...readBodyFn("sun"),
+		...readBodyFn("moon"),
 	];
 };
 
@@ -384,15 +402,20 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 									),
 									bodies: targetSample.bodies,
 								},
-								get celestialLight(): captureAtmosphereLightingFn.CelestialLight {
+								get celestialLight(): CelestialLight {
 									const start = from.celestialLight;
 									const end = readCelestialLightFn(targetSample);
-									const blendFn = (channel: 0 | 1 | 2) =>
+									const blendFn = (channel: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7) =>
 										start[channel] + (end[channel] - start[channel]) * progress;
 									return [
 										blendFn(0),
 										blendFn(1),
 										blendFn(2),
+										blendFn(3),
+										blendFn(4),
+										blendFn(5),
+										blendFn(6),
+										blendFn(7),
 									];
 								},
 							};
@@ -747,8 +770,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 							surface: packed,
 							lights: artworkSurface.sources,
 							settings: artworkSurface.settings,
-							celestialLight:
-								normal === undefined ? undefined : sample.celestialLight,
+							celestialLight: sample.celestialLight,
 							material: definition,
 							emissive,
 							ambientSaturation: illumination.saturation,
@@ -906,6 +928,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				!crossfade &&
 				unchanged &&
 				(settings.lighting?.phases.length ?? 0) < 2 &&
+				!settings.lighting?.phases.some((phase) => (phase.frame.body?.strength ?? 0) > 0) &&
 				settings.transition === undefined &&
 				profile.transition === undefined;
 			const snapshot = crossfade && handoff !== undefined;

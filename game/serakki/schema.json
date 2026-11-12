@@ -876,7 +876,7 @@
 					"description": "Surface color saturation: 0 grayscale, 1 original, 2 vivid. Does not change incident energy."
 				},
 				"body": {
-					"description": "Optional Sun, Moon or fixed directional shadow that removes only atmospheric ground light.",
+					"description": "Optional clock-driven Sun/Moon shadows and Material lighting. Celestial shadows remove only atmospheric ground light.",
 					"$ref": "urn:serakki:schema:project#/$defs/BodyShadowSchema"
 				},
 				"board": {
@@ -1001,21 +1001,14 @@
 		"BodyShadowSchema": {
 			"type": "object",
 			"properties": {
-				"angle": {
-					"type": "number",
-					"minimum": 0,
-					"maximum": 360,
-					"description": "Fixed shadow direction or center of the 90-degree Day/Night arc in Board coordinates: 0 +X, 90 +Y, 180 −X, 270 −Y."
-				},
 				"strength": {
 					"type": "number",
 					"minimum": 0,
 					"maximum": 1,
-					"description": "Shadow opacity. Day/Night mode blends Sun and Moon during dawn/dusk. Global shadows combine with local shadows; 0 hides this body."
+					"description": "Celestial shadow and Material lighting strength. The game clock moves the Sun and Moon and crossfades them at dawn and dusk; 0 disables their contribution."
 				}
 			},
 			"required": [
-				"angle",
 				"strength"
 			],
 			"additionalProperties": false

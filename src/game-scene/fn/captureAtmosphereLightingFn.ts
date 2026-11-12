@@ -1,12 +1,8 @@
+import type { CelestialLight } from "~/lighting/type/CelestialLight";
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
 import { blendAtmosphereLightingFn } from "~/atmosphere/fn/blendAtmosphereLightingFn";
 
 export namespace captureAtmosphereLightingFn {
-	export type CelestialLight = readonly [
-		number,
-		number,
-		number,
-	];
 	export interface Sample {
 		readonly lighting: AtmosphereLighting;
 		readonly celestialLight: CelestialLight;
@@ -53,8 +49,8 @@ const readCaptureFn = (
 					weight,
 				})),
 			),
-			get celestialLight(): captureAtmosphereLightingFn.CelestialLight {
-				const channelFn = (channel: 0 | 1 | 2) =>
+			get celestialLight(): CelestialLight {
+				const channelFn = (channel: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7) =>
 					samples.reduce(
 						(sum, { sample, weight }) => sum + sample.celestialLight[channel] * weight,
 						0,
@@ -63,6 +59,11 @@ const readCaptureFn = (
 					channelFn(0),
 					channelFn(1),
 					channelFn(2),
+					channelFn(3),
+					channelFn(4),
+					channelFn(5),
+					channelFn(6),
+					channelFn(7),
 				];
 			},
 		};

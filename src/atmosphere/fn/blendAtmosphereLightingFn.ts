@@ -81,7 +81,14 @@ export const blendAtmosphereLightingFn = (
 		.exhaustive();
 	const scalarFn = (field: "bloom" | "maxBrightness" | "saturation" | "shadowCapacity") =>
 		samples.reduce((sum, sample) => sum + sample.lighting[field] * sample.weight, 0);
-	const directions = new Map<number, number>();
+	const directions = new Map<
+		string,
+		{
+			kind: "sun" | "moon";
+			angle: number;
+			strength: number;
+		}
+	>();
 	const density = samples.reduce(
 		(sum, { lighting, weight }) => sum + (lighting.fog?.density ?? 0) * weight,
 		0,
@@ -113,11 +120,14 @@ export const blendAtmosphereLightingFn = (
 				255,
 		);
 	for (const { lighting, weight } of samples)
-		for (const body of lighting.bodies)
-			directions.set(
-				body.angle % 360,
-				(directions.get(body.angle % 360) ?? 0) + body.strength * weight,
-			);
+		for (const body of lighting.bodies) {
+			const key = `${body.kind}:${body.angle}`;
+			directions.set(key, {
+				...body,
+				strength: (directions.get(key)?.strength ?? 0) + body.strength * weight,
+			});
+		}
+
 	return {
 		fog:
 			density <= 0
@@ -145,12 +155,12 @@ export const blendAtmosphereLightingFn = (
 		saturation: scalarFn("saturation"),
 		shadowCapacity: scalarFn("shadowCapacity"),
 		bodies: [
-			...directions,
+			...directions.values(),
 		]
-			.filter(([, strength]) => strength > 0)
-			.map(([angle, strength]) => ({
-				angle,
-				strength: Math.min(1, strength),
+			.filter(({ strength }) => strength > 0)
+			.map((body) => ({
+				...body,
+				strength: Math.min(1, body.strength),
 			})),
 	};
 };
