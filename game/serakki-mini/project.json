@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794490430979,
+	"revision": 1794514670926,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -434,6 +434,9 @@
 								"board": {
 									"color": "#FFF1E2",
 									"intensity": 0.79
+								},
+								"body": {
+									"strength": 0.8
 								},
 								"items": {
 									"color": "#FFF4E8",
@@ -1503,6 +1506,10 @@
 			{
 				"title": "Stored Firewood",
 				"uid": "2e73865e-4771-451e-99e2-85b9be059c49"
+			},
+			{
+				"title": "Resources",
+				"uid": "882fd6ba-a9d2-4b74-ab56-a8fd89daebbc"
 			}
 		],
 		"cursors": {},
@@ -12612,12 +12619,12 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1079.9999,
-							"min": 360,
-							"not": true,
+							"max": 1439.9999,
+							"min": 1080,
+							"not": false,
 							"type": "time"
 						},
-						"title": "Outside daylight hours",
+						"title": "Evening before midnight",
 						"uid": "024f0f35-33d5-4545-9d79-836761ff7cd0"
 					}
 				],
@@ -29633,22 +29640,42 @@
 			},
 			"hr8p0fx87k74vpru36vb5re3": {
 				"artwork": {
+					"alternatives": [
+						{
+							"conditionUid": "1f0ed9bb-9aad-4b64-a709-43c5289a9241",
+							"materialUid": "c7e699da-7d72-40fb-99fc-aabd64473665"
+						}
+					],
 					"materialUid": "0545871d-1bf3-4c77-9cbc-4081f16d60f3",
 					"scale": 1
 				},
 				"conditions": [
 					{
 						"root": {
-							"min": 1,
-							"not": false,
-							"query": {
-								"distance": "far",
-								"selector": {
-									"itemUid": "r4dbe9xqa3m2jzh2n235d0ys",
-									"type": "item"
+							"children": [
+								{
+									"max": 1079.9999,
+									"min": 360,
+									"not": false,
+									"type": "time"
+								},
+								{
+									"min": 1,
+									"not": false,
+									"query": {
+										"distance": "far",
+										"selector": {
+											"itemUid": "r4dbe9xqa3m2jzh2n235d0ys",
+											"type": "item"
+										}
+									},
+									"type": "range"
 								}
-							},
-							"type": "range"
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "ce89421f-037d-4bd8-8226-8e069a72f496"
 						},
 						"title": "An Apple?",
 						"uid": "5f71c3ad-6a26-4e67-a099-91a70557830f"
@@ -29657,35 +29684,49 @@
 						"root": {
 							"children": [
 								{
-									"min": 1,
+									"max": 1079.9999,
+									"min": 360,
 									"not": false,
-									"query": {
-										"distance": "any",
-										"selector": {
-											"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
-											"type": "item"
-										}
-									},
-									"type": "range"
+									"type": "time"
 								},
 								{
-									"max": 0,
-									"not": false,
-									"query": {
-										"distance": "close",
-										"selector": {
-											"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
-											"type": "item"
+									"children": [
+										{
+											"min": 1,
+											"not": false,
+											"query": {
+												"distance": "any",
+												"selector": {
+													"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
+													"type": "item"
+												}
+											},
+											"type": "range"
+										},
+										{
+											"max": 0,
+											"not": false,
+											"query": {
+												"distance": "close",
+												"selector": {
+													"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
+													"type": "item"
+												}
+											},
+											"type": "range"
 										}
-									},
-									"type": "range"
+									],
+									"not": false,
+									"operator": "and",
+									"title": "",
+									"type": "group",
+									"uid": "4321fc17-24c0-44c2-bed2-5946e32807d2"
 								}
 							],
-							"not": false,
 							"operator": "and",
 							"title": "",
 							"type": "group",
-							"uid": "4321fc17-24c0-44c2-bed2-5946e32807d2"
+							"uid": "35608f56-29ec-4ade-b4c4-4e6876e2afd2"
 						},
 						"title": "That strange bird is calling",
 						"uid": "d442f259-feab-467d-b729-98efe91a172a"
@@ -29694,21 +29735,87 @@
 						"root": {
 							"children": [
 								{
-									"max": 0,
+									"max": 1079.9999,
+									"min": 360,
 									"not": false,
-									"query": {
-										"distance": "any",
-										"selector": {
-											"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
-											"type": "item"
-										}
-									},
-									"type": "range"
+									"type": "time"
 								},
 								{
 									"children": [
 										{
 											"max": 0,
+											"not": false,
+											"query": {
+												"distance": "any",
+												"selector": {
+													"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
+													"type": "item"
+												}
+											},
+											"type": "range"
+										},
+										{
+											"children": [
+												{
+													"max": 0,
+													"not": false,
+													"query": {
+														"distance": "spaces",
+														"selector": {
+															"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
+															"type": "item"
+														}
+													},
+													"type": "range"
+												},
+												{
+													"max": 0,
+													"not": false,
+													"query": {
+														"distance": "any",
+														"selector": {
+															"itemUid": "fbe1a638-ae18-4ad8-8022-be031caa1579",
+															"type": "item"
+														}
+													},
+													"type": "range"
+												}
+											],
+											"not": false,
+											"operator": "or",
+											"title": "",
+											"type": "group",
+											"uid": "77a7408c-e594-45ad-840c-e3edf559458e"
+										}
+									],
+									"not": false,
+									"operator": "and",
+									"title": "",
+									"type": "group",
+									"uid": "a314ccfd-1f36-4cae-8889-ec0316ae2863"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "8142331f-f8a5-48d5-9e32-6323cc16be8d"
+						},
+						"title": "No reachable dwarf is playing bird",
+						"uid": "cabec960-eba4-4376-8973-10500718f63e"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"max": 1079.9999,
+									"min": 360,
+									"not": false,
+									"type": "time"
+								},
+								{
+									"children": [
+										{
+											"min": 1,
 											"not": false,
 											"query": {
 												"distance": "spaces",
@@ -29725,6 +29832,18 @@
 											"query": {
 												"distance": "any",
 												"selector": {
+													"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
+													"type": "item"
+												}
+											},
+											"type": "range"
+										},
+										{
+											"min": 1,
+											"not": false,
+											"query": {
+												"distance": "any",
+												"selector": {
 													"itemUid": "fbe1a638-ae18-4ad8-8022-be031caa1579",
 													"type": "item"
 												}
@@ -29733,69 +29852,119 @@
 										}
 									],
 									"not": false,
-									"operator": "or",
+									"operator": "and",
 									"title": "",
 									"type": "group",
-									"uid": "77a7408c-e594-45ad-840c-e3edf559458e"
+									"uid": "2968d308-533a-4566-9748-d4b857a83876"
 								}
 							],
-							"not": false,
 							"operator": "and",
 							"title": "",
 							"type": "group",
-							"uid": "a314ccfd-1f36-4cae-8889-ec0316ae2863"
+							"uid": "5f754759-af10-45b0-849e-3249dbf301a2"
 						},
-						"title": "No reachable dwarf is playing bird",
-						"uid": "cabec960-eba4-4376-8973-10500718f63e"
+						"title": "The strange bird is calling from the workshop",
+						"uid": "2529c134-10da-4413-bf86-fd4a634a8c42"
+					},
+					{
+						"root": {
+							"max": 1079.9999,
+							"min": 360,
+							"not": false,
+							"type": "time"
+						},
+						"title": "Daylight",
+						"uid": "51e14093-1166-4403-957c-e6cca08b8622"
 					},
 					{
 						"root": {
 							"children": [
 								{
-									"min": 1,
+									"max": 359.9999,
+									"min": 1080,
 									"not": false,
-									"query": {
-										"distance": "spaces",
-										"selector": {
-											"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
-											"type": "item"
-										}
-									},
-									"type": "range"
+									"type": "time"
 								},
 								{
 									"max": 0,
 									"not": false,
 									"query": {
-										"distance": "any",
+										"distance": "close",
 										"selector": {
-											"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
-											"type": "item"
-										}
-									},
-									"type": "range"
-								},
-								{
-									"min": 1,
-									"not": false,
-									"query": {
-										"distance": "any",
-										"selector": {
-											"itemUid": "fbe1a638-ae18-4ad8-8022-be031caa1579",
-											"type": "item"
+											"groupUid": "ffc84833-1168-5b15-bdbf-e437427f695f",
+											"type": "group"
 										}
 									},
 									"type": "range"
 								}
 							],
-							"not": false,
 							"operator": "and",
 							"title": "",
 							"type": "group",
-							"uid": "2968d308-533a-4566-9748-d4b857a83876"
+							"uid": "c18b9a04-47be-44cf-99c2-f819d6d22d4a"
 						},
-						"title": "The strange bird is calling from the workshop",
-						"uid": "2529c134-10da-4413-bf86-fd4a634a8c42"
+						"title": "Night, with no nearby light",
+						"uid": "1f0ed9bb-9aad-4b64-a709-43c5289a9241"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"max": 359.9999,
+									"min": 1080,
+									"not": false,
+									"type": "time"
+								},
+								{
+									"min": 1,
+									"not": false,
+									"query": {
+										"distance": "close",
+										"selector": {
+											"groupUid": "ffc84833-1168-5b15-bdbf-e437427f695f",
+											"type": "group"
+										}
+									},
+									"type": "range"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "db681be6-60b9-46d3-aa7b-722504a0d863"
+						},
+						"title": "A light disturbs her sleep",
+						"uid": "e4e8aa4b-c9dd-44eb-aff8-712f5909daa6"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"max": 1079.9999,
+									"min": 360,
+									"not": false,
+									"type": "time"
+								},
+								{
+									"min": 1,
+									"not": false,
+									"query": {
+										"distance": "close",
+										"selector": {
+											"groupUid": "ffc84833-1168-5b15-bdbf-e437427f695f",
+											"type": "group"
+										}
+									},
+									"type": "range"
+								}
+							],
+							"operator": "or",
+							"title": "",
+							"type": "group",
+							"uid": "d845d7b9-1d95-4972-a762-58e4d2e49c89"
+						},
+						"title": "The magpie is awake",
+						"uid": "0322546a-87bb-49ee-9cca-0af785c38d88"
 					}
 				],
 				"counters": [],
@@ -30094,11 +30263,23 @@
 						],
 						"type": "sequence",
 						"uid": "9ac0de69-c004-4ad2-848a-ad813dc478e0"
+					},
+					{
+						"available": "e4e8aa4b-c9dd-44eb-aff8-712f5909daa6",
+						"intervalMs": 1000,
+						"outcome": [
+							{
+								"type": "move"
+							}
+						],
+						"type": "sequence",
+						"uid": "25b325f5-e0c0-461f-851f-4bf5f5c02afd"
 					}
 				],
 				"production": {
 					"lines": [
 						{
+							"available": "0322546a-87bb-49ee-9cca-0af785c38d88",
 							"description": "Ask politely. The magpie shares a feather.",
 							"input": [],
 							"outcome": {
@@ -40567,8 +40748,132 @@
 					"materialUid": "2e99f523-6510-4673-b377-907cccd4e0c5",
 					"scale": 1
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"root": {
+							"counterUid": "882fd6ba-a9d2-4b74-ab56-a8fd89daebbc",
+							"maxInclusive": true,
+							"min": 1,
+							"minInclusive": true,
+							"not": false,
+							"type": "counter"
+						},
+						"title": "Resources Remain",
+						"uid": "f7cfe099-c39c-4b40-b48d-d44205a22eea"
+					},
+					{
+						"root": {
+							"counterUid": "882fd6ba-a9d2-4b74-ab56-a8fd89daebbc",
+							"max": 1,
+							"maxInclusive": true,
+							"min": 1,
+							"minInclusive": true,
+							"not": false,
+							"type": "counter"
+						},
+						"title": "Last Resource",
+						"uid": "7f513aa9-13bf-47e8-b1d2-0bfef05ef573"
+					}
+				],
+				"counters": [
+					{
+						"initial": 4,
+						"max": 4,
+						"min": 0,
+						"uid": "882fd6ba-a9d2-4b74-ab56-a8fd89daebbc"
+					}
+				],
 				"description": "A rocky outcrop with a limited supply of stone.",
+				"interactions": [
+					{
+						"on": "receive",
+						"receiver": {
+							"available": "f7cfe099-c39c-4b40-b48d-d44205a22eea",
+							"outcome": [
+								{
+									"counterUid": "882fd6ba-a9d2-4b74-ab56-a8fd89daebbc",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"itemUid": "fnlr8b78q85rtg38z9uh89wb",
+									"placement": "drop",
+									"quantity": {
+										"max": 1,
+										"min": 1
+									},
+									"subject": "item",
+									"type": "item"
+								},
+								{
+									"available": "7f513aa9-13bf-47e8-b1d2-0bfef05ef573",
+									"itemUid": "b54m10bpto2i8hsmwoglsh92",
+									"placement": "drop",
+									"quantity": {
+										"max": 1,
+										"min": 1
+									},
+									"subject": "item",
+									"type": "item"
+								},
+								{
+									"available": "7f513aa9-13bf-47e8-b1d2-0bfef05ef573",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "tx35xndd2lzxk5f1p3l4a5r6",
+							"type": "item"
+						},
+						"uid": "bdb2b930-146c-4cb7-b836-3c62a804decf"
+					},
+					{
+						"dragged": {
+							"available": "f7cfe099-c39c-4b40-b48d-d44205a22eea",
+							"outcome": [
+								{
+									"counterUid": "882fd6ba-a9d2-4b74-ab56-a8fd89daebbc",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"itemUid": "fnlr8b78q85rtg38z9uh89wb",
+									"placement": "drop",
+									"quantity": {
+										"max": 1,
+										"min": 1
+									},
+									"subject": "item",
+									"type": "item"
+								},
+								{
+									"available": "7f513aa9-13bf-47e8-b1d2-0bfef05ef573",
+									"itemUid": "b54m10bpto2i8hsmwoglsh92",
+									"placement": "drop",
+									"quantity": {
+										"max": 1,
+										"min": 1
+									},
+									"subject": "item",
+									"type": "item"
+								},
+								{
+									"available": "7f513aa9-13bf-47e8-b1d2-0bfef05ef573",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"selector": {
+							"itemUid": "tx35xndd2lzxk5f1p3l4a5r6",
+							"type": "item"
+						},
+						"uid": "da56e922-a1b5-47bd-87f1-433ebbebb55d"
+					}
+				],
 				"title": "Stone Outcrop",
 				"trigger": "open",
 				"ui": "detail",
@@ -42367,6 +42672,12 @@
 			},
 			"ne8x68xsxv4ioy613xnhhg8p": {
 				"artwork": {
+					"alternatives": [
+						{
+							"conditionUid": "44909b7f-27d8-421e-8cef-c3c2438e1b45",
+							"materialUid": "c7e699da-7d72-40fb-99fc-aabd64473665"
+						}
+					],
 					"materialUid": "ee64ef38-049e-45d8-acd4-350f4b20f77b",
 					"scale": 1
 				},
@@ -42375,35 +42686,49 @@
 						"root": {
 							"children": [
 								{
-									"min": 1,
+									"max": 1079.9999,
+									"min": 360,
 									"not": false,
-									"query": {
-										"distance": "any",
-										"selector": {
-											"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
-											"type": "item"
-										}
-									},
-									"type": "range"
+									"type": "time"
 								},
 								{
-									"max": 0,
-									"not": false,
-									"query": {
-										"distance": "close",
-										"selector": {
-											"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
-											"type": "item"
+									"children": [
+										{
+											"min": 1,
+											"not": false,
+											"query": {
+												"distance": "any",
+												"selector": {
+													"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
+													"type": "item"
+												}
+											},
+											"type": "range"
+										},
+										{
+											"max": 0,
+											"not": false,
+											"query": {
+												"distance": "close",
+												"selector": {
+													"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
+													"type": "item"
+												}
+											},
+											"type": "range"
 										}
-									},
-									"type": "range"
+									],
+									"not": false,
+									"operator": "and",
+									"title": "",
+									"type": "group",
+									"uid": "b21b1682-3fc5-449b-876a-bea24e6426d0"
 								}
 							],
-							"not": false,
 							"operator": "and",
 							"title": "",
 							"type": "group",
-							"uid": "b21b1682-3fc5-449b-876a-bea24e6426d0"
+							"uid": "6a55f883-c67b-4dd5-9fa7-3811773135b1"
 						},
 						"title": "That strange bird is calling",
 						"uid": "9b3df352-f74a-44fa-b962-88e7c2329302"
@@ -42412,21 +42737,87 @@
 						"root": {
 							"children": [
 								{
-									"max": 0,
+									"max": 1079.9999,
+									"min": 360,
 									"not": false,
-									"query": {
-										"distance": "any",
-										"selector": {
-											"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
-											"type": "item"
-										}
-									},
-									"type": "range"
+									"type": "time"
 								},
 								{
 									"children": [
 										{
 											"max": 0,
+											"not": false,
+											"query": {
+												"distance": "any",
+												"selector": {
+													"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
+													"type": "item"
+												}
+											},
+											"type": "range"
+										},
+										{
+											"children": [
+												{
+													"max": 0,
+													"not": false,
+													"query": {
+														"distance": "spaces",
+														"selector": {
+															"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
+															"type": "item"
+														}
+													},
+													"type": "range"
+												},
+												{
+													"max": 0,
+													"not": false,
+													"query": {
+														"distance": "any",
+														"selector": {
+															"itemUid": "fbe1a638-ae18-4ad8-8022-be031caa1579",
+															"type": "item"
+														}
+													},
+													"type": "range"
+												}
+											],
+											"not": false,
+											"operator": "or",
+											"title": "",
+											"type": "group",
+											"uid": "19174c0f-221e-46c3-a2f9-1915d80e19b6"
+										}
+									],
+									"not": false,
+									"operator": "and",
+									"title": "",
+									"type": "group",
+									"uid": "fd6dd955-a7da-43bc-990f-5c6143e5c928"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "b13494fd-16ab-47a1-ac06-a23e4783891f"
+						},
+						"title": "No reachable dwarf is playing bird",
+						"uid": "17ce7f70-eca7-47d3-8e60-cd37feaa4a29"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"max": 1079.9999,
+									"min": 360,
+									"not": false,
+									"type": "time"
+								},
+								{
+									"children": [
+										{
+											"min": 1,
 											"not": false,
 											"query": {
 												"distance": "spaces",
@@ -42443,6 +42834,18 @@
 											"query": {
 												"distance": "any",
 												"selector": {
+													"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
+													"type": "item"
+												}
+											},
+											"type": "range"
+										},
+										{
+											"min": 1,
+											"not": false,
+											"query": {
+												"distance": "any",
+												"selector": {
 													"itemUid": "fbe1a638-ae18-4ad8-8022-be031caa1579",
 													"type": "item"
 												}
@@ -42451,69 +42854,119 @@
 										}
 									],
 									"not": false,
-									"operator": "or",
+									"operator": "and",
 									"title": "",
 									"type": "group",
-									"uid": "19174c0f-221e-46c3-a2f9-1915d80e19b6"
+									"uid": "e32e86b9-3c3a-458a-ba01-06e3e72407c7"
 								}
 							],
-							"not": false,
 							"operator": "and",
 							"title": "",
 							"type": "group",
-							"uid": "fd6dd955-a7da-43bc-990f-5c6143e5c928"
+							"uid": "a7feebe2-632a-4ed6-b160-04d845d84b9f"
 						},
-						"title": "No reachable dwarf is playing bird",
-						"uid": "17ce7f70-eca7-47d3-8e60-cd37feaa4a29"
+						"title": "The strange bird is calling from the workshop",
+						"uid": "ffe3bf13-c987-4c77-899d-8d9dc8d02b5a"
+					},
+					{
+						"root": {
+							"max": 1079.9999,
+							"min": 360,
+							"not": false,
+							"type": "time"
+						},
+						"title": "Daylight",
+						"uid": "47a9af0d-c08b-4408-8338-b0180b060827"
 					},
 					{
 						"root": {
 							"children": [
 								{
-									"min": 1,
+									"max": 359.9999,
+									"min": 1080,
 									"not": false,
-									"query": {
-										"distance": "spaces",
-										"selector": {
-											"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
-											"type": "item"
-										}
-									},
-									"type": "range"
+									"type": "time"
 								},
 								{
 									"max": 0,
 									"not": false,
 									"query": {
-										"distance": "any",
+										"distance": "close",
 										"selector": {
-											"itemUid": "5e311687-3dd4-48f1-875e-8f9850ab7c72",
-											"type": "item"
-										}
-									},
-									"type": "range"
-								},
-								{
-									"min": 1,
-									"not": false,
-									"query": {
-										"distance": "any",
-										"selector": {
-											"itemUid": "fbe1a638-ae18-4ad8-8022-be031caa1579",
-											"type": "item"
+											"groupUid": "ffc84833-1168-5b15-bdbf-e437427f695f",
+											"type": "group"
 										}
 									},
 									"type": "range"
 								}
 							],
-							"not": false,
 							"operator": "and",
 							"title": "",
 							"type": "group",
-							"uid": "e32e86b9-3c3a-458a-ba01-06e3e72407c7"
+							"uid": "2993dd4e-2844-41d8-b3ed-ce90d27b991a"
 						},
-						"title": "The strange bird is calling from the workshop",
-						"uid": "ffe3bf13-c987-4c77-899d-8d9dc8d02b5a"
+						"title": "Night, with no nearby light",
+						"uid": "44909b7f-27d8-421e-8cef-c3c2438e1b45"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"max": 359.9999,
+									"min": 1080,
+									"not": false,
+									"type": "time"
+								},
+								{
+									"min": 1,
+									"not": false,
+									"query": {
+										"distance": "close",
+										"selector": {
+											"groupUid": "ffc84833-1168-5b15-bdbf-e437427f695f",
+											"type": "group"
+										}
+									},
+									"type": "range"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "f758d9b1-d979-412b-8dca-1d07889ec3b6"
+						},
+						"title": "A light disturbs her sleep",
+						"uid": "21a6ecb4-d016-4c35-ae30-753cd511213f"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"max": 1079.9999,
+									"min": 360,
+									"not": false,
+									"type": "time"
+								},
+								{
+									"min": 1,
+									"not": false,
+									"query": {
+										"distance": "close",
+										"selector": {
+											"groupUid": "ffc84833-1168-5b15-bdbf-e437427f695f",
+											"type": "group"
+										}
+									},
+									"type": "range"
+								}
+							],
+							"operator": "or",
+							"title": "",
+							"type": "group",
+							"uid": "4577ea87-2b09-4842-b521-3cb12ded2bf8"
+						},
+						"title": "The magpie is awake",
+						"uid": "2c7ea271-c734-4089-a0b9-233314c7a586"
 					}
 				],
 				"description": "A cheeky magpie guarding something shiny. Perhaps it is hungry.",
@@ -42687,6 +43140,28 @@
 				],
 				"interval": [
 					{
+						"available": "44909b7f-27d8-421e-8cef-c3c2438e1b45",
+						"intervalMs": 1000,
+						"outcome": [
+							{
+								"itemUid": "hr8p0fx87k74vpru36vb5re3",
+								"type": "replace"
+							},
+							{
+								"itemUid": "t6nhtruneeejfr29vtossni8",
+								"placement": "drop",
+								"quantity": {
+									"max": 1,
+									"min": 1
+								},
+								"subject": "item",
+								"type": "item"
+							}
+						],
+						"type": "sequence",
+						"uid": "194ed362-b8cb-47f6-b091-9fe712c8a5a2"
+					},
+					{
 						"available": "17ce7f70-eca7-47d3-8e60-cd37feaa4a29",
 						"intervalMs": 3000,
 						"sets": [
@@ -42750,11 +43225,23 @@
 						],
 						"type": "sequence",
 						"uid": "7d7820e4-85b9-4a94-91d8-ed31abd6615c"
+					},
+					{
+						"available": "21a6ecb4-d016-4c35-ae30-753cd511213f",
+						"intervalMs": 1000,
+						"outcome": [
+							{
+								"type": "move"
+							}
+						],
+						"type": "sequence",
+						"uid": "ba4a05e1-24ee-4b04-bab0-6651f0ba29e1"
 					}
 				],
 				"production": {
 					"lines": [
 						{
+							"available": "2c7ea271-c734-4089-a0b9-233314c7a586",
 							"description": "Ask politely. The magpie shares a feather.",
 							"input": [],
 							"outcome": {
@@ -44548,13 +45035,131 @@
 					"materialUid": "3979f46c-1db9-4f0e-8692-dc480561051d",
 					"scale": 1
 				},
-				"conditions": [],
-				"description": "A burning torch lasts three minutes. Using it does not renew the flame. It can burn dry roots, timber, garden plants and the flowers on the prepared altar. Once its flame is gone, the unlit torch can be lit again.",
+				"conditions": [
+					{
+						"root": {
+							"children": [
+								{
+									"children": [
+										{
+											"not": false,
+											"spaceUid": "rlmb8qiq3rpox8aglz2vkx89",
+											"type": "in-space"
+										},
+										{
+											"not": false,
+											"spaceUid": "aaiw8nqguzmimhmskdhcouco",
+											"type": "in-space"
+										},
+										{
+											"not": false,
+											"spaceUid": "sc1k9y691eg8m9ivgu8kjx5v",
+											"type": "in-space"
+										}
+									],
+									"operator": "or",
+									"title": "",
+									"type": "group",
+									"uid": "0a46b301-7139-4229-b302-fe6ea8cddc3b"
+								},
+								{
+									"min": 1,
+									"not": true,
+									"query": {
+										"distance": "spaces",
+										"selector": {
+											"itemUid": "m7ccjrzzacuh74y15hxir5v9",
+											"type": "item"
+										}
+									},
+									"type": "range"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "81c1b992-64a7-4936-9a4b-92484b50c5d7"
+						},
+						"title": "First Fire In The Garden",
+						"uid": "1b37dfcd-9890-44db-a1a9-a14a8258720a"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"not": false,
+									"spaceUid": "rlmb8qiq3rpox8aglz2vkx89",
+									"type": "in-space"
+								},
+								{
+									"not": false,
+									"spaceUid": "aaiw8nqguzmimhmskdhcouco",
+									"type": "in-space"
+								},
+								{
+									"not": false,
+									"spaceUid": "sc1k9y691eg8m9ivgu8kjx5v",
+									"type": "in-space"
+								}
+							],
+							"operator": "or",
+							"title": "",
+							"type": "group",
+							"uid": "eda2dfa3-6aac-4f75-acca-161ea1176191"
+						},
+						"title": "Inside The Shrine Gardens",
+						"uid": "a5e6e5e2-ef71-4538-8145-b23b5f5e4140"
+					}
+				],
+				"description": "A burning torch lasts three minutes. Using it does not renew the flame. It can burn dry roots, timber, garden plants and the flowers on the prepared altar. Once its flame is gone, the unlit torch can be lit again. Lighting a tree uses up its flame.",
 				"groups": [
 					"ffc84833-1168-5b15-bdbf-e437427f695f",
 					"6cd6d395-38f8-46d0-a996-14e0505b11b8"
 				],
 				"interactions": [
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"itemUid": "bamw90pb6g4byocoar2igt97",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"available": "1b37dfcd-9890-44db-a1a9-a14a8258720a",
+									"itemUid": "m7ccjrzzacuh74y15hxir5v9",
+									"placement": "drop",
+									"quantity": {
+										"max": 1,
+										"min": 1
+									},
+									"subject": "item",
+									"type": "item"
+								},
+								{
+									"atmosphereUid": "248434d1-2341-4739-9318-ea3d0e19ce0b",
+									"available": "a5e6e5e2-ef71-4538-8145-b23b5f5e4140",
+									"duration": 3,
+									"type": "atmosphere"
+								},
+								{
+									"itemUid": "yiptcv08746fwpeqow1m33fa",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "vcivubq9aqitet35qge1dje4",
+							"type": "item"
+						},
+						"uid": "1af87470-77a3-4966-9c3a-d4c30279b622"
+					},
 					{
 						"dragged": {
 							"outcome": [
@@ -59757,10 +60362,86 @@
 						},
 						"title": "Inside The Shrine Gardens",
 						"uid": "a5e6e5e2-ef71-4538-8145-b23b5f5e4140"
+					},
+					{
+						"root": {
+							"counterUid": "882fd6ba-a9d2-4b74-ab56-a8fd89daebbc",
+							"maxInclusive": true,
+							"min": 1,
+							"minInclusive": true,
+							"not": false,
+							"type": "counter"
+						},
+						"title": "Resources Remain",
+						"uid": "0da58121-3549-4aa6-87bb-288028dc893f"
+					},
+					{
+						"root": {
+							"counterUid": "882fd6ba-a9d2-4b74-ab56-a8fd89daebbc",
+							"max": 1,
+							"maxInclusive": true,
+							"min": 1,
+							"minInclusive": true,
+							"not": false,
+							"type": "counter"
+						},
+						"title": "Last Resource",
+						"uid": "6f33b41e-ab2c-4c54-8d49-4c1cbb53132e"
+					}
+				],
+				"counters": [
+					{
+						"initial": 4,
+						"max": 4,
+						"min": 0,
+						"uid": "882fd6ba-a9d2-4b74-ab56-a8fd89daebbc"
 					}
 				],
 				"description": "A healthy tree with a limited supply of timber.",
 				"interactions": [
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"available": "1b37dfcd-9890-44db-a1a9-a14a8258720a",
+									"itemUid": "m7ccjrzzacuh74y15hxir5v9",
+									"placement": "drop",
+									"quantity": {
+										"max": 1,
+										"min": 1
+									},
+									"subject": "item",
+									"type": "item"
+								},
+								{
+									"atmosphereUid": "248434d1-2341-4739-9318-ea3d0e19ce0b",
+									"available": "a5e6e5e2-ef71-4538-8145-b23b5f5e4140",
+									"duration": 3,
+									"type": "atmosphere"
+								},
+								{
+									"itemUid": "yiptcv08746fwpeqow1m33fa",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "bamw90pb6g4byocoar2igt97",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "nswcli4s6zkosqnel2pb842e",
+							"type": "item"
+						},
+						"uid": "5ee01456-515a-4858-9e5f-d5d2afa5a05b"
+					},
 					{
 						"on": "receive",
 						"receiver": {
@@ -59785,16 +60466,6 @@
 								{
 									"itemUid": "yiptcv08746fwpeqow1m33fa",
 									"type": "replace"
-								},
-								{
-									"itemUid": "bamw90pb6g4byocoar2igt97",
-									"placement": "drop",
-									"quantity": {
-										"max": 1,
-										"min": 1
-									},
-									"subject": "item",
-									"type": "item"
 								}
 							],
 							"type": "sequence"
@@ -59828,16 +60499,6 @@
 								{
 									"itemUid": "yiptcv08746fwpeqow1m33fa",
 									"type": "replace"
-								},
-								{
-									"itemUid": "bamw90pb6g4byocoar2igt97",
-									"placement": "drop",
-									"quantity": {
-										"max": 1,
-										"min": 1
-									},
-									"subject": "item",
-									"type": "item"
 								}
 							],
 							"type": "sequence"
@@ -59848,6 +60509,94 @@
 							"type": "group"
 						},
 						"uid": "7cb7259f-a354-415e-a4a8-4694b84e0cc3"
+					},
+					{
+						"on": "receive",
+						"receiver": {
+							"available": "0da58121-3549-4aa6-87bb-288028dc893f",
+							"outcome": [
+								{
+									"counterUid": "882fd6ba-a9d2-4b74-ab56-a8fd89daebbc",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"itemUid": "ny4pcki0ul2d2jy2gr6icue8",
+									"placement": "drop",
+									"quantity": {
+										"max": 1,
+										"min": 1
+									},
+									"subject": "item",
+									"type": "item"
+								},
+								{
+									"available": "6f33b41e-ab2c-4c54-8d49-4c1cbb53132e",
+									"itemUid": "r4dbe9xqa3m2jzh2n235d0ys",
+									"placement": "drop",
+									"quantity": {
+										"max": 1,
+										"min": 1
+									},
+									"subject": "item",
+									"type": "item"
+								},
+								{
+									"available": "6f33b41e-ab2c-4c54-8d49-4c1cbb53132e",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "v7itehpyrxop89t4hhpyz2z7",
+							"type": "item"
+						},
+						"uid": "16586a79-0744-46ef-b8d2-60d5c42891ea"
+					},
+					{
+						"dragged": {
+							"available": "0da58121-3549-4aa6-87bb-288028dc893f",
+							"outcome": [
+								{
+									"counterUid": "882fd6ba-a9d2-4b74-ab56-a8fd89daebbc",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"itemUid": "ny4pcki0ul2d2jy2gr6icue8",
+									"placement": "drop",
+									"quantity": {
+										"max": 1,
+										"min": 1
+									},
+									"subject": "item",
+									"type": "item"
+								},
+								{
+									"available": "6f33b41e-ab2c-4c54-8d49-4c1cbb53132e",
+									"itemUid": "r4dbe9xqa3m2jzh2n235d0ys",
+									"placement": "drop",
+									"quantity": {
+										"max": 1,
+										"min": 1
+									},
+									"subject": "item",
+									"type": "item"
+								},
+								{
+									"available": "6f33b41e-ab2c-4c54-8d49-4c1cbb53132e",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"selector": {
+							"itemUid": "v7itehpyrxop89t4hhpyz2z7",
+							"type": "item"
+						},
+						"uid": "8904c67e-4324-498d-90d7-2df038b9252d"
 					}
 				],
 				"production": {
@@ -80756,7 +81505,26 @@
 					"scale": 0.8
 				},
 				"conditions": [],
+				"counters": [],
 				"description": "A small watch with an unreasonable amount of sky inside.\n\nChoose **dawn, noon, dusk or midnight** to turn the clock for the whole world. You can use it as often as you like; work already in progress keeps its own pace.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FF94F1",
+						"intensity": 0.25,
+						"itemTint": {
+							"color": "#FFADDD",
+							"strength": 0.9
+						},
+						"radius": 0.6,
+						"saturation": 1
+					}
+				},
 				"production": {
 					"lines": [
 						{
@@ -83100,19 +83868,35 @@
 				"uid": "22d3a0bf-3225-46d0-9f83-dfdb73a3c5a6"
 			},
 			{
-				"artworkUid": "m3s2vp8j3wbq4ax6pyat9qtv",
+				"artworkUid": "28e8cb65-5777-4b17-90bd-fead319b0e2f",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.849609375,
-						"left": 0.12109375,
-						"right": 0.880859375,
-						"top": 0.15625
+						"bottom": 0.8515625,
+						"left": 0.109375,
+						"right": 0.87890625,
+						"top": 0.158203125
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "2f06859e-c293-4140-8215-d433b4ddea9a",
+					"influence": 0.875,
+					"strength": 0.85
+				},
+				"roughness": {
+					"artworkUid": "c804fceb-d74a-4829-9c09-0d3b87c62eaa",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "a92d819a-0fff-4784-a4f6-9d348bb76d53",
+					"factor": 0.45
 				},
 				"title": "Stone",
 				"uid": "234d30bb-0023-419e-8ffc-807b9f716f3b"
@@ -86007,7 +86791,7 @@
 				"uid": "48952725-aa56-4b7e-8d86-1599d9ab4357"
 			},
 			{
-				"artworkUid": "buyot7enzkligykrenw8k4ts",
+				"artworkUid": "2666a189-f03a-4099-ba8f-5a39b3b7ad38",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.94921875,
@@ -86020,6 +86804,22 @@
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "b40d45f8-2699-40ff-a8ca-e3a67d0d8e2c",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "cbd132a4-48c9-4f64-8ec8-4f7832eca1fe",
+					"influence": 0.875,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "76c06b90-a206-44c2-870e-7c9cd45074ec",
+					"factor": 0.82
+				},
+				"specular": {
+					"factor": 0.45
 				},
 				"title": "Hand Saw",
 				"uid": "48fefdad-4007-464c-8b64-71f4076e2e88"
@@ -90095,19 +90895,35 @@
 				"uid": "833b3fcb-647f-47c1-8008-06331c84358f"
 			},
 			{
-				"artworkUid": "uny9u4zzbrafhdv38xzpv35p",
+				"artworkUid": "79edb242-6be0-43eb-8666-b7f864d7cad8",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.859375,
-						"left": 0.078125,
-						"right": 0.927734375,
-						"top": 0.11328125
+						"bottom": 0.861328125,
+						"left": 0.1328125,
+						"right": 0.908203125,
+						"top": 0.21484375
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "0817b25d-a0e4-4e8e-aafc-182074e4f323",
+					"influence": 0.875,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "1658fed2-3057-400f-8311-b38bcb9e36df",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "9115191c-63bb-4a9d-8eb0-62b61792296f",
+					"factor": 0.65
 				},
 				"title": "Wood",
 				"uid": "83ae8d23-aa25-43c1-a3bd-41ef98a0a349"
@@ -92037,12 +92853,12 @@
 				"uid": "9c23bf3f-b709-4987-a405-a2fccbfdad0c"
 			},
 			{
-				"artworkUid": "effbsdv13qoss7v2ryuhhs9l",
+				"artworkUid": "6e689399-93cd-40ff-940f-e83774651822",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.90625,
+						"bottom": 0.908203125,
 						"left": 0.052734375,
-						"right": 0.962890625,
+						"right": 0.9609375,
 						"top": 0.0625
 					},
 					"mask": {
@@ -92050,6 +92866,23 @@
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "80c83e94-a7a6-49a6-a709-400871f0e727",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "61b7b17f-58fc-4308-8500-484547f316fa",
+					"influence": 0.95,
+					"strength": 1.1
+				},
+				"roughness": {
+					"artworkUid": "d3d0b0c4-2ada-4132-9f22-05ebaf64eab7",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "a3b215ad-9b48-46c4-b545-d19e46cc04eb",
+					"factor": 1
 				},
 				"title": "Chest Key",
 				"uid": "9c950a31-cea3-4bf0-9017-f4afaeedb9f4"
@@ -94855,19 +95688,35 @@
 				"uid": "c3a4e1e0-48c6-4cd0-9b16-2fa34067edb7"
 			},
 			{
-				"artworkUid": "y3aew2l2wokj1ihz6nh2hohn",
+				"artworkUid": "dd46766c-e1f9-4e16-a88e-cc1681f85db8",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.904296875,
-						"left": 0.03125,
-						"right": 0.966796875,
-						"top": 0.095703125
+						"bottom": 0.908203125,
+						"left": 0.033203125,
+						"right": 0.958984375,
+						"top": 0.09375
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "9ae3c75d-af36-49f0-a6d2-d1f1eb1220d5",
+					"influence": 0.875,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "e98d57b9-da39-43ae-aa89-83e249a46f10",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "e88b52bb-ddeb-414d-8cce-8392c71eac72",
+					"factor": 0.65
 				},
 				"title": "Planks",
 				"uid": "c3cba85f-c3e7-45aa-9368-a542a7b391b6"
@@ -95037,19 +95886,35 @@
 				"uid": "c5a0bcbe-0fd0-4f2d-b81b-671875c680dc"
 			},
 			{
-				"artworkUid": "kt4b6xy0wgbv20w40so1lxod",
+				"artworkUid": "95223200-54e7-45bc-8123-dcbd1be371a4",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.880859375,
-						"left": 0.091796875,
-						"right": 0.9140625,
-						"top": 0.138671875
+						"bottom": 0.873046875,
+						"left": 0.099609375,
+						"right": 0.8984375,
+						"top": 0.140625
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "6a0e1926-daee-4169-96e8-a4a0dece2386",
+					"influence": 0.875,
+					"strength": 0.85
+				},
+				"roughness": {
+					"artworkUid": "ee16417e-1f68-471a-be6b-db8b528bb2c9",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "4f44e8cc-6fde-4c23-9cd9-03f309bf9640",
+					"factor": 0.45
 				},
 				"title": "Stone Block",
 				"uid": "c5dacf6d-f3ef-469e-9212-3194ff1bcad5"
@@ -95895,19 +96760,35 @@
 				"uid": "d565cafe-6d87-48a4-bdde-3a0bdb1b52fd"
 			},
 			{
-				"artworkUid": "p5hmr6jj0csjuehmtk03hmx7",
+				"artworkUid": "85f2f508-bf5a-442f-a4b1-7c4bff16fa22",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.955078125,
-						"left": 0.099609375,
-						"right": 0.865234375,
-						"top": 0.03125
+						"left": 0.095703125,
+						"right": 0.873046875,
+						"top": 0.029296875
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "8df632e5-8341-4473-a8ff-0ede96b9b39b",
+					"influence": 0.875,
+					"strength": 0.85
+				},
+				"roughness": {
+					"artworkUid": "456b7838-0ba3-49b5-8890-cbdee966649f",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "a0b3a522-14a9-4252-8944-c9ab291187cc",
+					"factor": 0.45
 				},
 				"title": "Majestic Magpie Statue",
 				"uid": "d5fe6453-494b-4b90-ac3e-fe08593f9f83"
@@ -95949,24 +96830,24 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "e3b98177-7603-4bef-bde8-4803fdbd5c82",
-					"influence": 0.875,
-					"strength": 1.12
+					"artworkUid": "00ba9fa8-13e6-4036-a059-4ad04d6a9a8d",
+					"influence": 1,
+					"strength": 1.3
 				},
 				"roughness": {
-					"artworkUid": "20791bfd-a1ca-474b-ac0b-fe949915851b",
+					"artworkUid": "fd6ad044-01a1-4a43-af72-8b6871b9655c",
 					"factor": 1
 				},
 				"specular": {
 					"artworkUid": "f9dbbac9-cdfe-4e42-83e7-f687bb9b8c28",
-					"factor": 0.52
+					"factor": 1
 				},
 				"title": "Clay Vase With Flowers",
 				"translucency": {
 					"artworkUid": "875779e9-871e-4eb9-861f-3d350e461d37",
 					"density": 2,
 					"radius": 0.012759170653907496,
-					"strength": 1.1,
+					"strength": 0.85,
 					"thicknessArtworkUid": "4ca9c239-36bb-4ac9-9c5c-b18ee85a721a"
 				},
 				"uid": "d679eaf7-b938-4504-9c31-b07747573e0c"
@@ -96237,13 +97118,13 @@
 				"uid": "db8905b1-e685-4fa0-bae9-0357c01d857d"
 			},
 			{
-				"artworkUid": "ur1zh3i896331cy2ays50sd5",
+				"artworkUid": "3e2976c0-1832-462a-9a76-2b9db3f62088",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.94921875,
 						"left": 0.0625,
-						"right": 0.92578125,
-						"top": 0.052734375
+						"right": 0.923828125,
+						"top": 0.0546875
 					},
 					"mask": {
 						"height": 512,
@@ -96251,7 +97132,30 @@
 						"width": 512
 					}
 				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "931b287c-abd9-46af-a921-a206ca110415",
+					"influence": 0.875,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "add2f5ee-dd28-4030-915e-c9276b795bb7",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "80043ca4-1bb8-490b-acfa-93ed2790ea83",
+					"factor": 0.65
+				},
 				"title": "Feather",
+				"translucency": {
+					"artworkUid": "7e2f03e6-cd3f-4295-a171-1b1be28f4743",
+					"density": 1.1,
+					"radius": 0.008,
+					"strength": 0.95,
+					"thicknessArtworkUid": "d93d1340-7c73-4b7f-8ab1-7764a8e9fd71"
+				},
 				"uid": "dc174a68-2fb2-4087-820c-1cb5b07761cb"
 			},
 			{
@@ -97452,6 +98356,22 @@
 						"width": 512
 					}
 				},
+				"metallic": {
+					"artworkUid": "21513f9a-fa33-427a-ba89-daa5fc4cd059",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "ead4fee8-74fb-4844-bc5c-3ffbe022aefd",
+					"influence": 0.875,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "008d86c6-0193-4ae9-afd8-8e637b042aec",
+					"factor": 0.82
+				},
+				"specular": {
+					"factor": 0.45
+				},
 				"title": "Pickaxe",
 				"uid": "eb95c236-acec-4287-b25b-5bfaf7098e43"
 			},
@@ -98327,11 +99247,11 @@
 				"uid": "f8ae6843-6579-4aaa-bccb-9a9202a9251c"
 			},
 			{
-				"artworkUid": "bfa3d714-ef90-43e5-8b4e-02d94fe9b722",
+				"artworkUid": "4245d718-df56-4f02-abea-92038f0ee35d",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.89453125,
-						"left": 0.13671875,
+						"left": 0.134765625,
 						"right": 0.87109375,
 						"top": 0.0625
 					},
@@ -98345,7 +99265,7 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "49cf7f82-d5a9-468c-87a9-db01bb713722",
+					"artworkUid": "32f2c2c7-76b3-4ce5-bf46-1756cad94b4d",
 					"influence": 0.875,
 					"strength": 1
 				},
@@ -98864,7 +99784,7 @@
 					"strength": 1
 				},
 				"roughness": {
-					"artworkUid": "da63bfcb-f2d0-43e3-9707-c94cf351177d",
+					"artworkUid": "1b930e3a-c475-4033-8bef-1e19c58d3df5",
 					"factor": 1
 				},
 				"specular": {
@@ -98906,7 +99826,7 @@
 					"strength": 1
 				},
 				"roughness": {
-					"artworkUid": "fc7f0300-a935-4bb5-ba54-cbe234531de4",
+					"artworkUid": "c4df87fd-dad7-4b3b-b147-5c1fbdd50176",
 					"factor": 1
 				},
 				"specular": {
@@ -99339,6 +100259,17 @@
 					"factor": 1
 				},
 				"title": "Burning Brazier",
+				"translucency": {
+					"artworkUid": "2cdf6c5c-4e92-4f7d-ad26-6b67722b86f2",
+					"density": 0.35,
+					"radius": 0.02,
+					"selfLight": {
+						"x": 0.5,
+						"y": 0.55
+					},
+					"strength": 4,
+					"thicknessArtworkUid": "b355bad5-7597-449b-9721-d8b32da8018a"
+				},
 				"uid": "1ae41dd2-2b42-41b9-a3a8-30ae67007508"
 			},
 			{
@@ -99384,7 +100315,7 @@
 					"strength": 1
 				},
 				"roughness": {
-					"artworkUid": "57db0613-fe42-4252-9f14-cad7456d69dd",
+					"artworkUid": "41b1abd6-3dfd-4765-8560-d8f487c33b16",
 					"factor": 1
 				},
 				"specular": {
@@ -99448,7 +100379,7 @@
 					"strength": 1
 				},
 				"roughness": {
-					"artworkUid": "57db0613-fe42-4252-9f14-cad7456d69dd",
+					"artworkUid": "41b1abd6-3dfd-4765-8560-d8f487c33b16",
 					"factor": 1
 				},
 				"specular": {
@@ -99530,7 +100461,7 @@
 					"strength": 1
 				},
 				"roughness": {
-					"artworkUid": "23db216e-5318-402c-8249-5a1c0b0e2869",
+					"artworkUid": "26ad967f-d5fb-4f69-bea9-d6c8a9ca2e51",
 					"factor": 1
 				},
 				"specular": {
@@ -99602,7 +100533,7 @@
 					"strength": 1
 				},
 				"roughness": {
-					"artworkUid": "23db216e-5318-402c-8249-5a1c0b0e2869",
+					"artworkUid": "26ad967f-d5fb-4f69-bea9-d6c8a9ca2e51",
 					"factor": 1
 				},
 				"specular": {
@@ -99644,7 +100575,7 @@
 					"strength": 1
 				},
 				"roughness": {
-					"artworkUid": "003ce35a-5954-4cea-82d3-3ff3fe5aa00d",
+					"artworkUid": "3a46fb74-6370-4dd1-9a62-74a5a472c1ee",
 					"factor": 1
 				},
 				"specular": {
@@ -99679,7 +100610,7 @@
 					"strength": 1
 				},
 				"roughness": {
-					"artworkUid": "0db9903a-ef79-4845-814a-63e18f259899",
+					"artworkUid": "64932d22-7d42-4dcc-99c7-a2fb3cfd7c77",
 					"factor": 1
 				},
 				"specular": {
@@ -99714,7 +100645,7 @@
 					"strength": 1
 				},
 				"roughness": {
-					"artworkUid": "12b1fb15-8184-4f0b-a0a6-06f1441d89fc",
+					"artworkUid": "ac7a8a70-1021-4e99-8e47-57c7835787d5",
 					"factor": 1
 				},
 				"specular": {
@@ -99779,7 +100710,7 @@
 					"strength": 1
 				},
 				"roughness": {
-					"artworkUid": "12b1fb15-8184-4f0b-a0a6-06f1441d89fc",
+					"artworkUid": "ac7a8a70-1021-4e99-8e47-57c7835787d5",
 					"factor": 1
 				},
 				"specular": {
@@ -99814,7 +100745,7 @@
 					"strength": 1
 				},
 				"roughness": {
-					"artworkUid": "a79fae5d-2063-4dc1-802b-ddb9819efdc0",
+					"artworkUid": "4403e932-34a1-4b5e-95c5-6079daab57d5",
 					"factor": 1
 				},
 				"specular": {
@@ -99849,7 +100780,7 @@
 					"strength": 1
 				},
 				"roughness": {
-					"artworkUid": "5413791e-9215-44bb-bc77-d2707c3b0203",
+					"artworkUid": "5a3e3fc2-5ff4-4e48-9633-117d46dc3cb1",
 					"factor": 1
 				},
 				"specular": {
@@ -99884,7 +100815,7 @@
 					"strength": 1
 				},
 				"roughness": {
-					"artworkUid": "f2a53aab-85ed-497d-b8f6-7953d726462d",
+					"artworkUid": "2e2bb1ce-336d-4417-a124-154e4972aaf1",
 					"factor": 1
 				},
 				"specular": {
@@ -99957,7 +100888,7 @@
 					"strength": 1
 				},
 				"roughness": {
-					"artworkUid": "2b198cf7-8e36-48c9-8d41-eea6da2baeeb",
+					"artworkUid": "4489b17b-f3d5-4be8-9830-3444f858800e",
 					"factor": 1
 				},
 				"specular": {
@@ -99988,7 +100919,7 @@
 					"strength": 1
 				},
 				"roughness": {
-					"artworkUid": "82596e77-9b4a-46b8-9b2d-e758c2abb5be",
+					"artworkUid": "e218b93a-352e-4e2c-8d08-1240813a9236",
 					"factor": 1
 				},
 				"specular": {
@@ -100053,7 +100984,7 @@
 					"strength": 1
 				},
 				"roughness": {
-					"artworkUid": "07c470ac-3908-4844-9373-3bfb6eb80991",
+					"artworkUid": "ca70f1df-1185-4efd-8418-f1992a6540c9",
 					"factor": 1
 				},
 				"specular": {
@@ -100624,6 +101555,47 @@
 				},
 				"title": "Garden Smoke Clouds",
 				"uid": "ce644b4e-f079-40f9-a55b-c9e819db1db3"
+			},
+			{
+				"artworkUid": "71d20efa-66cf-41c3-888b-3889b148a9f6",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.748046875,
+						"left": 0.037109375,
+						"right": 0.91796875,
+						"top": 0.287109375
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "8b710847-09a8-43c9-8981-7d788cb97b42",
+					"influence": 0.875,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "755ab381-1b98-4833-9958-4e923811fd42",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "4b774775-93ac-4240-81aa-c61251522640",
+					"factor": 1
+				},
+				"title": "Sleeping Magpie",
+				"translucency": {
+					"artworkUid": "4eb4759c-cb1a-427c-9acb-a80a1d6b8739",
+					"density": 2.1,
+					"radius": 0.006,
+					"strength": 0.76,
+					"thicknessArtworkUid": "9dce410c-aeb4-4621-ac7c-d1a602c8f0be"
+				},
+				"uid": "c7e699da-7d72-40fb-99fc-aabd64473665"
 			}
 		],
 		"meta": {
@@ -137982,6 +138954,11 @@
 			"title": "Prepared Yellow Pigment Mixture"
 		},
 		{
+			"uid": "008d86c6-0193-4ae9-afd8-8e637b042aec",
+			"type": "artwork",
+			"title": "Pickaxe Roughness"
+		},
+		{
 			"uid": "00918d9a-6fc4-4d3a-9341-7510dccdf0ab",
 			"type": "artwork",
 			"title": "Velvet Curtained Window — Metallic (castle Bfd8c)"
@@ -137995,6 +138972,11 @@
 			"uid": "00af4487-bf9f-44cb-be6a-e4c6804b43ed",
 			"type": "artwork",
 			"title": "Pumpkin With Curled Stem — Transmission (underworld Qdztz)"
+		},
+		{
+			"uid": "00ba9fa8-13e6-4036-a059-4ad04d6a9a8d",
+			"type": "artwork",
+			"title": "Flower Vase Normal"
 		},
 		{
 			"uid": "00d15a02-4ed2-4a37-af07-fbff143824f0",
@@ -138680,6 +139662,11 @@
 			"uid": "08060d64-2fba-4986-94db-3d08e3090110.material.mask",
 			"type": "material",
 			"title": "Low Bookshelf Journal Inserted"
+		},
+		{
+			"uid": "0817b25d-a0e4-4e8e-aafc-182074e4f323",
+			"type": "artwork",
+			"title": "Wood Log Normal"
 		},
 		{
 			"uid": "081b49a7-7eed-4fb3-a60e-29edc5afaf47",
@@ -140177,6 +141164,11 @@
 			"title": "Loose Stardust — Emission (observatory Es7le)"
 		},
 		{
+			"uid": "1658fed2-3057-400f-8311-b38bcb9e36df",
+			"type": "artwork",
+			"title": "Wood Log Roughness"
+		},
+		{
 			"uid": "165fb280-bee0-487f-935e-e0877c7904b4",
 			"type": "artwork",
 			"title": "Neri Oilskin Work Notebook — Roughness (mine Vr2by)"
@@ -140617,6 +141609,11 @@
 			"title": "Burning Brazier"
 		},
 		{
+			"uid": "1ae41dd2-2b42-41b9-a3a8-30ae67007508.material.transmission",
+			"type": "material",
+			"title": "Burning Brazier"
+		},
+		{
 			"uid": "1b034868-581d-49dc-9786-da7d3e52eb4d",
 			"type": "artwork",
 			"title": "Castle Chamberstick Decor Translucency"
@@ -140655,6 +141652,11 @@
 			"uid": "1b8e0491-4223-40ac-99d1-51a843858575",
 			"type": "artwork",
 			"title": "Celestial Staircase — Albedo (observatory Tp7rz)"
+		},
+		{
+			"uid": "1b930e3a-c475-4033-8bef-1e19c58d3df5",
+			"type": "artwork",
+			"title": "Dwarf Roughness"
 		},
 		{
 			"uid": "1b9efbc7-7c66-43f2-a533-ecb024c97c25",
@@ -140710,6 +141712,11 @@
 			"uid": "1c9ca0ba-1523-4e13-b7f3-52175a03015a",
 			"type": "artwork",
 			"title": "Plum Urn With Cream Sock — Metallic (underworld Npane)"
+		},
+		{
+			"uid": "1ca472aa-f952-49bc-995e-52c55f6aef8e",
+			"type": "artwork",
+			"title": "Dwarf Cottage Warm Foundation Glow"
 		},
 		{
 			"uid": "1cafd1e1-db33-4c05-bbec-c69d76cdf1c6.material.bloom",
@@ -141152,6 +142159,11 @@
 			"title": "Ghost Seal Floor Tiles — Metallic (underworld Ndrbo)"
 		},
 		{
+			"uid": "21513f9a-fa33-427a-ba89-daa5fc4cd059",
+			"type": "artwork",
+			"title": "Pickaxe Metallic"
+		},
+		{
 			"uid": "215ea61f-34df-4836-90f4-6acbaed5d4ea",
 			"type": "artwork",
 			"title": "Magpie Memorial — Roughness (gallery Ahmzh)"
@@ -141428,6 +142440,11 @@
 		},
 		{
 			"uid": "234d30bb-0023-419e-8ffc-807b9f716f3b.material.mask",
+			"type": "material",
+			"title": "Stone"
+		},
+		{
+			"uid": "234d30bb-0023-419e-8ffc-807b9f716f3b.material.surface",
 			"type": "material",
 			"title": "Stone"
 		},
@@ -141767,6 +142784,11 @@
 			"title": "Comet Mobile — Normal (castle Elwg3)"
 		},
 		{
+			"uid": "2666a189-f03a-4099-ba8f-5a39b3b7ad38",
+			"type": "artwork",
+			"title": "Hand Saw Balanced Albedo"
+		},
+		{
 			"uid": "266e9c9d-19f3-45f9-9d35-9bece6609c69",
 			"type": "artwork",
 			"title": "Workshop Tool Chest"
@@ -141780,6 +142802,11 @@
 			"uid": "2694b44f-db86-436e-9baa-8fc5f483e3bb",
 			"type": "artwork",
 			"title": "Eating Sandstone Cap Sprout — Albedo (shrine Gv6h1)"
+		},
+		{
+			"uid": "26ad967f-d5fb-4f69-bea9-d6c8a9ca2e51",
+			"type": "artwork",
+			"title": "Workshop Floating Window — Daylight Roughness"
 		},
 		{
 			"uid": "26c5a4ab-3ee4-4c59-843e-afe2f9faa05d",
@@ -142010,6 +143037,11 @@
 			"uid": "28bb113c-3475-48ea-a8e9-82e20d8f348f",
 			"type": "artwork",
 			"title": "Cooking Cyan Paint — Albedo (gallery Gkd1n)"
+		},
+		{
+			"uid": "28e8cb65-5777-4b17-90bd-fead319b0e2f",
+			"type": "artwork",
+			"title": "Stone Albedo"
 		},
 		{
 			"uid": "28f70546-ce4d-40bf-824c-0e8b49f08a4c",
@@ -142462,6 +143494,11 @@
 			"title": "Homeward Bridge Foundation Normal"
 		},
 		{
+			"uid": "2cdf6c5c-4e92-4f7d-ad26-6b67722b86f2",
+			"type": "artwork",
+			"title": "Brazier Firelight Transmission"
+		},
+		{
 			"uid": "2ce0452f-0b15-4cdc-bd4d-5aaa39d5477c",
 			"type": "artwork",
 			"title": "Cooking Blue Paint — Albedo (gallery Aqai1)"
@@ -142575,6 +143612,11 @@
 			"uid": "2e2aa1df-b9c4-4ada-886b-b364c5f9431a",
 			"type": "artwork",
 			"title": "Underworld Wall End Y Albedo"
+		},
+		{
+			"uid": "2e2bb1ce-336d-4417-a124-154e4972aaf1",
+			"type": "artwork",
+			"title": "Workshop Tool Chest Roughness"
 		},
 		{
 			"uid": "2e2c5544-8a97-4632-96ab-0970a55da077.material.bloom",
@@ -142735,6 +143777,11 @@
 			"uid": "2eff9689-2637-4655-8b09-2cdb93dba760.material.mask",
 			"type": "material",
 			"title": "Mine Passage Dust"
+		},
+		{
+			"uid": "2f06859e-c293-4140-8215-d433b4ddea9a",
+			"type": "artwork",
+			"title": "Stone Normal"
 		},
 		{
 			"uid": "2f178fed-c86e-444a-823b-f4218b3f1229",
@@ -143200,6 +144247,11 @@
 			"uid": "32f0665e-f6cb-42aa-9f5b-d5f663dfde59",
 			"type": "artwork",
 			"title": "Copper Framed Water Level Gauge — Specular (cistern An70o)"
+		},
+		{
+			"uid": "32f2c2c7-76b3-4ce5-bf46-1756cad94b4d",
+			"type": "artwork",
+			"title": "Apple Relit Normal"
 		},
 		{
 			"uid": "32fc252e-cb57-42a7-99ca-889503eb272f",
@@ -143962,6 +145014,11 @@
 			"title": "Burning Leafstone Cap Sprout Emission"
 		},
 		{
+			"uid": "3a46fb74-6370-4dd1-9a62-74a5a472c1ee",
+			"type": "artwork",
+			"title": "Workshop Tool Rack Roughness"
+		},
+		{
 			"uid": "3a6de851-7f96-4514-a65a-397b398c47a0",
 			"type": "artwork",
 			"title": "Ghost Blanket Indignant Base — Emission (castle Azlm1)"
@@ -144407,6 +145464,11 @@
 			"title": "Golden Pumpkin Medal — Specular (underworld Rrdxn)"
 		},
 		{
+			"uid": "3e2976c0-1832-462a-9a76-2b9db3f62088",
+			"type": "artwork",
+			"title": "Feather Albedo"
+		},
+		{
 			"uid": "3e2a0ac1-5cf4-44f8-a4e3-b934bba921c6",
 			"type": "artwork",
 			"title": "Wooden Suspended Hourglass — Weathered — Normal (library Sobum)"
@@ -144612,6 +145674,11 @@
 			"title": "Sealed Parchment Note — Pristine — Normal (library Zqiyj)"
 		},
 		{
+			"uid": "402bbba2-02f4-4e62-83d9-65e549395ee1",
+			"type": "artwork",
+			"title": "Sleeping Magpie Normal"
+		},
+		{
 			"uid": "402c0155-8bb5-4dd7-afe2-3e8db31180f9.material.mask",
 			"type": "material",
 			"title": "Cyan Dry Pigment Cauldron"
@@ -144737,6 +145804,11 @@
 			"title": "Ajar Celestial Cabinet — Albedo (observatory Ikv2w)"
 		},
 		{
+			"uid": "41b1abd6-3dfd-4765-8560-d8f487c33b16",
+			"type": "artwork",
+			"title": "Dwarf Workshop Cottage Roughness"
+		},
+		{
 			"uid": "41b48891-39bb-47a3-8a05-ffa1750cdd4f",
 			"type": "artwork",
 			"title": "Dozing Gargoyle — Metallic (castle Yfwmg)"
@@ -144800,6 +145872,11 @@
 			"uid": "4238d3c0-a888-44db-8f7c-2c6120295f8b",
 			"type": "artwork",
 			"title": "Mine Wall Low X Normal"
+		},
+		{
+			"uid": "4245d718-df56-4f02-abea-92038f0ee35d",
+			"type": "artwork",
+			"title": "Apple Relit Albedo"
 		},
 		{
 			"uid": "424713b6-5c6d-427d-a373-47f30ea8bb11.material.mask",
@@ -144952,6 +146029,11 @@
 			"title": "Gallery 9bf03ed1 Normal Rubble Foot"
 		},
 		{
+			"uid": "4403e932-34a1-4b5e-95c5-6079daab57d5",
+			"type": "artwork",
+			"title": "Workshop Hearth With Ash Roughness"
+		},
+		{
 			"uid": "442ebc7d-6106-4c32-961e-5a3bf61d21a3",
 			"type": "artwork",
 			"title": "Candelabrum — Burned Out — Thickness (castle Vhf54)"
@@ -144980,6 +146062,11 @@
 			"uid": "44610f3e-8fd4-4e27-b388-c5623b4eaacb",
 			"type": "artwork",
 			"title": "Timber Delivery Docket — Roughness (mine Kul05)"
+		},
+		{
+			"uid": "4489b17b-f3d5-4be8-9830-3444f858800e",
+			"type": "artwork",
+			"title": "Workshop Firewood Basket Roughness"
 		},
 		{
 			"uid": "44988699-cd28-4015-aac6-4ec3c99ae676",
@@ -145025,6 +146112,11 @@
 			"uid": "4543c4e1-ffee-4047-be9a-13c64733b670",
 			"type": "artwork",
 			"title": "Yellow Painters Brush — Albedo (gallery Tau6u)"
+		},
+		{
+			"uid": "456b7838-0ba3-49b5-8890-cbdee966649f",
+			"type": "artwork",
+			"title": "Majestic Magpie Statue Roughness"
 		},
 		{
 			"uid": "4572beb1-016a-4a53-be9e-40030187b1df",
@@ -145402,6 +146494,11 @@
 			"title": "Hand Saw"
 		},
 		{
+			"uid": "48fefdad-4007-464c-8b64-71f4076e2e88.material.surface",
+			"type": "material",
+			"title": "Hand Saw"
+		},
+		{
 			"uid": "4941f961-4584-4bff-8b00-01a36945549c",
 			"type": "artwork",
 			"title": "Shared Ghost With Orb Base — Emission (gallery Netoy)"
@@ -145640,6 +146737,11 @@
 			"uid": "4b735238-6265-41eb-ad00-cd61ca837933",
 			"type": "artwork",
 			"title": "Blooming Round Hedge — Thickness (shrine Wsdkt)"
+		},
+		{
+			"uid": "4b774775-93ac-4240-81aa-c61251522640",
+			"type": "artwork",
+			"title": "Sleeping Magpie Specular"
 		},
 		{
 			"uid": "4b905ccf-005e-49d0-8595-64757d60ba1b",
@@ -145982,6 +147084,11 @@
 			"title": "Warning Gong — Albedo (mine Ew9nm)"
 		},
 		{
+			"uid": "4eb4759c-cb1a-427c-9acb-a80a1d6b8739",
+			"type": "artwork",
+			"title": "Sleeping Magpie Transmission"
+		},
+		{
 			"uid": "4eb809a8-9c16-4ae5-8fe3-69c61d13eaec",
 			"type": "artwork",
 			"title": "Charred Bonsai Planter — Normal (shrine Yz7op)"
@@ -146050,6 +147157,11 @@
 			"uid": "4f312d18-1031-47ca-9514-10a16d62df03",
 			"type": "artwork",
 			"title": "Root Altar With First Flowers — Transmission (shrine Mcu4b)"
+		},
+		{
+			"uid": "4f44e8cc-6fde-4c23-9cd9-03f309bf9640",
+			"type": "artwork",
+			"title": "Stone Block Specular"
 		},
 		{
 			"uid": "4f55584b-5a64-44bc-b76a-d049dd9be9e3",
@@ -147127,6 +148239,11 @@
 			"title": "Charred Salamander Statue — Specular (shrine Ipcyr)"
 		},
 		{
+			"uid": "5a3e3fc2-5ff4-4e48-9633-117d46dc3cb1",
+			"type": "artwork",
+			"title": "Workshop Oak Bench Roughness"
+		},
+		{
 			"uid": "5a467172-6290-47e3-9717-d56b5dd9a05d",
 			"type": "artwork",
 			"title": "Dwarf"
@@ -147917,6 +149034,11 @@
 			"title": "Ghost With Flowers — Specular (castle Ovfi9)"
 		},
 		{
+			"uid": "61b7b17f-58fc-4308-8500-484547f316fa",
+			"type": "artwork",
+			"title": "Chest Key Normal"
+		},
+		{
 			"uid": "61b7c23a-2a0d-49d4-8892-cdc9f63846ab",
 			"type": "artwork",
 			"title": "Stone Paving With Coloured Inlays — Roughness (gallery Ozfyf)"
@@ -148157,6 +149279,11 @@
 			"title": "Weathered Castle Wall Volumetric Normal"
 		},
 		{
+			"uid": "64932d22-7d42-4dcc-99c7-a2fb3cfd7c77",
+			"type": "artwork",
+			"title": "Workshop Hearth Roughness"
+		},
+		{
 			"uid": "6494c0f2-3e8b-4ff6-a897-f9f03e22c50b",
 			"type": "artwork",
 			"title": "Red Paint Cauldron — Specular (gallery D76af)"
@@ -148380,6 +149507,11 @@
 			"uid": "6638d9f3-a728-4bf9-b4b0-a2d6126d22da",
 			"type": "artwork",
 			"title": "Burning Round Hedge — Normal (shrine Ydiae)"
+		},
+		{
+			"uid": "663b0c1e-7a0b-4622-9be1-53f19237dca1",
+			"type": "artwork",
+			"title": "Sleeping Magpie Albedo"
 		},
 		{
 			"uid": "665597ca-0439-41d2-adf2-826e0524b75a",
@@ -148800,6 +149932,11 @@
 			"uid": "6a08d3b6-9fc9-4710-80eb-e66ac56f8f8e",
 			"type": "artwork",
 			"title": "Red Apple Specular"
+		},
+		{
+			"uid": "6a0e1926-daee-4169-96e8-a4a0dece2386",
+			"type": "artwork",
+			"title": "Stone Block Normal"
 		},
 		{
 			"uid": "6a17e4c3-d527-49c4-8e79-a5d11333c4cc",
@@ -149247,6 +150384,11 @@
 			"title": "Architect Restoration I Thickness"
 		},
 		{
+			"uid": "6e689399-93cd-40ff-940f-e83774651822",
+			"type": "artwork",
+			"title": "Chest Key Albedo"
+		},
+		{
 			"uid": "6e71efde-9e7b-4a03-859e-daaf3f855031",
 			"type": "artwork",
 			"title": "Crescent Lancet Window — Albedo (observatory Khsen)"
@@ -149615,6 +150757,11 @@
 			"uid": "71c9d90d-840a-5050-8cb6-3d096f36f0b1.material.mask",
 			"type": "material",
 			"title": "Blue Orb (Emissive C1D3FF)"
+		},
+		{
+			"uid": "71d20efa-66cf-41c3-888b-3889b148a9f6",
+			"type": "artwork",
+			"title": "Sleeping Magpie Albedo"
 		},
 		{
 			"uid": "71e823c0-7b0a-4ed9-9dff-9b63966a7173",
@@ -149992,6 +151139,11 @@
 			"title": "Castle Balustrade Decor Albedo"
 		},
 		{
+			"uid": "755ab381-1b98-4833-9958-4e923811fd42",
+			"type": "artwork",
+			"title": "Sleeping Magpie Roughness"
+		},
+		{
 			"uid": "7571c4f2-8d4d-4548-95d4-78e8eb9f1a42",
 			"type": "artwork",
 			"title": "Shrine Moss Wall Low X Specular"
@@ -150105,6 +151257,11 @@
 			"uid": "769a60a5-e78b-4f5d-adef-04533f67bd08.material.mask",
 			"type": "material",
 			"title": "Abandoned Ore Cart"
+		},
+		{
+			"uid": "76c06b90-a206-44c2-870e-7c9cd45074ec",
+			"type": "artwork",
+			"title": "Hand Saw Roughness"
 		},
 		{
 			"uid": "76c8a526-ab4f-4b64-84e0-fbc9cd72ca4b",
@@ -150572,9 +151729,19 @@
 			"title": "Cyan Paint Cauldron — Specular (gallery Xafxm)"
 		},
 		{
+			"uid": "79defe44-1291-4930-b5ef-6e38a39821e8",
+			"type": "artwork",
+			"title": "Sleeping Magpie Registered Normal"
+		},
+		{
 			"uid": "79ecadba-6ca4-46e9-856a-d3d35f500e8e",
 			"type": "artwork",
 			"title": "Corrected Star Chart Base — Normal (observatory Mg68c)"
+		},
+		{
+			"uid": "79edb242-6be0-43eb-8666-b7f864d7cad8",
+			"type": "artwork",
+			"title": "Wood Log"
 		},
 		{
 			"uid": "79efa55a-2f39-4860-94e3-7d2c336d9a12",
@@ -151017,6 +152184,11 @@
 			"title": "Root Altar With First Flowers — Thickness (shrine Mcu4b)"
 		},
 		{
+			"uid": "7e2f03e6-cd3f-4295-a171-1b1be28f4743",
+			"type": "artwork",
+			"title": "Feather Transmission"
+		},
+		{
 			"uid": "7e403666-7482-464e-bda8-30eaea83e3b7",
 			"type": "artwork",
 			"title": "Softened Silt Sluice — Normal (cistern Vbvq5)"
@@ -151217,6 +152389,11 @@
 			"title": "Terracotta Flowerpot With Withered Flowers — Specular (shrine Wxbra)"
 		},
 		{
+			"uid": "80043ca4-1bb8-490b-acfa-93ed2790ea83",
+			"type": "artwork",
+			"title": "Feather Specular"
+		},
+		{
 			"uid": "8017af2a-460c-4eeb-a006-4a52309818c6.material.glowBloom",
 			"type": "material",
 			"title": "Campfire Burning"
@@ -151300,6 +152477,11 @@
 			"uid": "80c564e1-c567-4fbe-a985-cff6a72388b8",
 			"type": "artwork",
 			"title": "Open Water Valve — Emission (cistern P7y3s)"
+		},
+		{
+			"uid": "80c83e94-a7a6-49a6-a709-400871f0e727",
+			"type": "artwork",
+			"title": "Chest Key Metallic"
 		},
 		{
 			"uid": "80de7da5-58ef-40fb-adec-df6a724395a0",
@@ -151622,6 +152804,11 @@
 			"title": "Wood"
 		},
 		{
+			"uid": "83ae8d23-aa25-43c1-a3bd-41ef98a0a349.material.surface",
+			"type": "material",
+			"title": "Wood"
+		},
+		{
 			"uid": "83baffe0-10a4-477a-b456-e975f801b82b",
 			"type": "artwork",
 			"title": "Shrine 2fe75950 Specular Rubble Foot"
@@ -151840,6 +153027,11 @@
 			"uid": "85c957a5-0d48-442c-9519-5447e9a97d03.material.mask",
 			"type": "material",
 			"title": "Wooden Suspended Hourglass — Pristine"
+		},
+		{
+			"uid": "85f2f508-bf5a-442f-a4b1-7c4bff16fa22",
+			"type": "artwork",
+			"title": "Majestic Magpie Statue Albedo"
 		},
 		{
 			"uid": "860e0ee2-6269-44db-a06d-774842b1e3ca",
@@ -152452,6 +153644,11 @@
 			"title": "Silver Mirror — Albedo (observatory Bzbve)"
 		},
 		{
+			"uid": "8b710847-09a8-43c9-8981-7d788cb97b42",
+			"type": "artwork",
+			"title": "Sleeping Magpie Normal"
+		},
+		{
 			"uid": "8b8534c6-e343-4333-ba6c-1e536b8da95a",
 			"type": "artwork",
 			"title": "Showering Leafstone Cap Sprout — Albedo (shrine Jkmzj)"
@@ -152695,6 +153892,11 @@
 			"uid": "8dea17e1-facd-5306-8533-d31c613d86ea.material.transmission",
 			"type": "material",
 			"title": "Bronze Inlet Inspection Lantern"
+		},
+		{
+			"uid": "8df632e5-8341-4473-a8ff-0ede96b9b39b",
+			"type": "artwork",
+			"title": "Majestic Magpie Statue Normal"
 		},
 		{
 			"uid": "8dfc4299-d446-4a64-961c-afa412516c3a",
@@ -153012,6 +154214,11 @@
 			"title": "Potted Fern Flourishing — Roughness (library Wueo6)"
 		},
 		{
+			"uid": "9115191c-63bb-4a9d-8eb0-62b61792296f",
+			"type": "artwork",
+			"title": "Wood Log Specular"
+		},
+		{
 			"uid": "911f8cec-cf4d-4f52-94d4-10081d1d79b1",
 			"type": "artwork",
 			"title": "Apple Family Fresh Translucency"
@@ -153207,6 +154414,11 @@
 			"title": "Observatory Slate Parapet Along Y Albedo"
 		},
 		{
+			"uid": "931b287c-abd9-46af-a921-a206ca110415",
+			"type": "artwork",
+			"title": "Feather Normal"
+		},
+		{
 			"uid": "9321406e-5325-4d68-8c3c-7ad1e1ea6133",
 			"type": "artwork",
 			"title": "Paint Barrels — Roughness (gallery Rjgpl)"
@@ -153350,6 +154562,11 @@
 			"uid": "950560ee-f59c-41bf-97a6-ed81e4cf1523",
 			"type": "artwork",
 			"title": "Silt Choked Sluice — Normal (cistern Ubgph)"
+		},
+		{
+			"uid": "95223200-54e7-45bc-8123-dcbd1be371a4",
+			"type": "artwork",
+			"title": "Stone Block Albedo"
 		},
 		{
 			"uid": "9547ee25-008c-49d4-89f5-30f0768ebd88",
@@ -153947,6 +155164,11 @@
 			"title": "Magpie Memorial — Normal (gallery Ahmzh)"
 		},
 		{
+			"uid": "9ae3c75d-af36-49f0-a6d2-d1f1eb1220d5",
+			"type": "artwork",
+			"title": "Wood Planks Normal"
+		},
+		{
 			"uid": "9ae88448-0462-49f4-b4d9-c95ec4b42182",
 			"type": "artwork",
 			"title": "Cistern Wall Y Normal"
@@ -154162,6 +155384,11 @@
 			"title": "Chest Key"
 		},
 		{
+			"uid": "9c950a31-cea3-4bf0-9017-f4afaeedb9f4.material.surface",
+			"type": "material",
+			"title": "Chest Key"
+		},
+		{
 			"uid": "9cced2ce-5820-4737-8a3c-c49a8e9d3a01",
 			"type": "artwork",
 			"title": "Green Glass Reading Lamp — Transmission (library S0wo1)"
@@ -154257,6 +155484,11 @@
 			"title": "Quill Inlay Parquet Tile — Roughness (library G6550)"
 		},
 		{
+			"uid": "9dce410c-aeb4-4621-ac7c-d1a602c8f0be",
+			"type": "artwork",
+			"title": "Sleeping Magpie Thickness"
+		},
+		{
 			"uid": "9dd3be1c-b046-4780-95b9-b7d06079f64e",
 			"type": "artwork",
 			"title": "Workshop Floating Window Specular"
@@ -154295,6 +155527,11 @@
 			"uid": "9e15ac21-57b2-4160-a927-6b221444ece2",
 			"type": "artwork",
 			"title": "Red Paint Cauldron — Albedo (gallery D76af)"
+		},
+		{
+			"uid": "9e1f01c8-f133-42e6-b3a7-15f99669f6b4",
+			"type": "artwork",
+			"title": "Sleeping Magpie Transmission"
 		},
 		{
 			"uid": "9e2a03a6-e144-4bad-82f7-ec28a141ada0",
@@ -154515,6 +155752,11 @@
 			"uid": "a0a79b1c-a043-4265-8d81-1ce2ed6738bf",
 			"type": "artwork",
 			"title": "Cleared Braced Mine Passage — Specular (mine Smkzp)"
+		},
+		{
+			"uid": "a0b3a522-14a9-4252-8944-c9ab291187cc",
+			"type": "artwork",
+			"title": "Majestic Magpie Statue Specular"
 		},
 		{
 			"uid": "a0b99222-7c0f-4e76-8768-73e09a1edeb1",
@@ -154832,6 +156074,11 @@
 			"title": "Roasted Magpie Catching Stone"
 		},
 		{
+			"uid": "a3b215ad-9b48-46c4-b545-d19e46cc04eb",
+			"type": "artwork",
+			"title": "Chest Key Specular"
+		},
+		{
 			"uid": "a3b243de-c086-401d-b732-e1c928930fec",
 			"type": "artwork",
 			"title": "Sooty Survey Desk — Transmission (mine Bs8wd)"
@@ -154865,6 +156112,11 @@
 			"uid": "a3q42xcpsfh8bjgdv8vnuhz8",
 			"type": "artwork",
 			"title": "Tall Clockwork Clock Missing Pendulum"
+		},
+		{
+			"uid": "a40fea90-7c3e-4f23-b64f-a844fa2dc205",
+			"type": "artwork",
+			"title": "Sleeping Magpie Thickness"
 		},
 		{
 			"uid": "a417431c-7521-42f9-831b-841a79630437",
@@ -155472,6 +156724,11 @@
 			"title": "Charred Blossom Sapling — Albedo (shrine Hfrq1)"
 		},
 		{
+			"uid": "a92d819a-0fff-4784-a4f6-9d348bb76d53",
+			"type": "artwork",
+			"title": "Stone Specular"
+		},
+		{
 			"uid": "a94c78cc-40e9-4cf5-b981-c38b04a54d31.material.bloom",
 			"type": "material",
 			"title": "Flowering Root Gate"
@@ -155787,6 +157044,11 @@
 			"title": "Homeward Bridge Empty Sockets Roughness"
 		},
 		{
+			"uid": "ac7a8a70-1021-4e99-8e47-57c7835787d5",
+			"type": "artwork",
+			"title": "Burning Workshop Hearth Roughness"
+		},
+		{
 			"uid": "accf067a-cc73-41d8-bbe4-72af9b1a7d7b",
 			"type": "artwork",
 			"title": "Quill Pot — Thickness (library Fc43z)"
@@ -155905,6 +157167,11 @@
 			"uid": "adbf6afe-fd0b-488d-9955-2b5a6c2a4fe0",
 			"type": "artwork",
 			"title": "Charred Grass Stone — Roughness (shrine Ii8ut)"
+		},
+		{
+			"uid": "add2f5ee-dd28-4030-915e-c9276b795bb7",
+			"type": "artwork",
+			"title": "Feather Roughness"
 		},
 		{
 			"uid": "adeccd0a-dcae-4090-a01d-4ff20d2d21e6",
@@ -156050,6 +157317,11 @@
 			"uid": "af0cf421-2e7f-4ea8-bd24-0b16261b39f0",
 			"type": "artwork",
 			"title": "Lamp Rack Unlit — Metallic (mine Zyh6g)"
+		},
+		{
+			"uid": "af2858de-d41c-4dc6-b494-8242f2b9bf8d",
+			"type": "artwork",
+			"title": "Sleeping Magpie Specular"
 		},
 		{
 			"uid": "af2a2d50-d93b-4205-9d0d-09942f625d40",
@@ -156562,6 +157834,11 @@
 			"title": "Painted Bowl With Fresh Flowers — Specular (shrine Rgqfn)"
 		},
 		{
+			"uid": "b355bad5-7597-449b-9721-d8b32da8018a",
+			"type": "artwork",
+			"title": "Brazier Firelight Thickness"
+		},
+		{
 			"uid": "b35ee3dd-2bbc-474d-b9a2-dcfcbf6e5851",
 			"type": "artwork",
 			"title": "Gallery Insight Token — Normal (gallery Khv2o)"
@@ -156660,6 +157937,11 @@
 			"uid": "b408e9d0-b8f1-491f-b79f-a9e8a6711ba4.material.mask",
 			"type": "material",
 			"title": "Optical Lens Rack"
+		},
+		{
+			"uid": "b40d45f8-2699-40ff-a8ca-e3a67d0d8e2c",
+			"type": "artwork",
+			"title": "Hand Saw Metallic"
 		},
 		{
 			"uid": "b4166c09-37e9-45c0-957a-935c0a980543",
@@ -157202,6 +158484,11 @@
 			"title": "Star Chart"
 		},
 		{
+			"uid": "b95dc62f-11e3-4b7a-9a93-9186304dbba0",
+			"type": "artwork",
+			"title": "Pickaxe Albedo"
+		},
+		{
 			"uid": "b96bcf34-c36c-4345-9bb7-f78e7c53f1fc",
 			"type": "artwork",
 			"title": "Dwarf Carrying Firewood Normal"
@@ -157440,6 +158727,11 @@
 			"uid": "bbd4c3f2-cc88-4e62-9360-7b7ae016ab76",
 			"type": "artwork",
 			"title": "Portal Broken Base — Albedo (gallery Av8hx)"
+		},
+		{
+			"uid": "bbd62e05-ac82-4d05-9811-7b53082655c8",
+			"type": "artwork",
+			"title": "Dwarf Cottage Evening Spill Glow"
 		},
 		{
 			"uid": "bbe50aab-71d7-47a1-9b53-f645a5a9f18f",
@@ -158442,6 +159734,11 @@
 			"title": "Planks"
 		},
 		{
+			"uid": "c3cba85f-c3e7-45aa-9368-a542a7b391b6.material.surface",
+			"type": "material",
+			"title": "Planks"
+		},
+		{
 			"uid": "c3f3661f-1a4c-4fd6-9c87-43a6af6355bc",
 			"type": "artwork",
 			"title": "Letter With Brass Bell — Normal (underworld Ivit4)"
@@ -158535,6 +159832,11 @@
 			"uid": "c4d1b7b5-50df-4c68-9a32-9fe8fd8898c8",
 			"type": "artwork",
 			"title": "Feather Duster — Transmission (gallery Hyz9s)"
+		},
+		{
+			"uid": "c4df87fd-dad7-4b3b-b147-5c1fbdd50176",
+			"type": "artwork",
+			"title": "Dwarf With Pickaxe Roughness"
 		},
 		{
 			"uid": "c4e0eeff-a44d-4749-a249-eceed2ebf100",
@@ -158713,6 +160015,11 @@
 		},
 		{
 			"uid": "c5dacf6d-f3ef-469e-9212-3194ff1bcad5.material.mask",
+			"type": "material",
+			"title": "Stone Block"
+		},
+		{
+			"uid": "c5dacf6d-f3ef-469e-9212-3194ff1bcad5.material.surface",
 			"type": "material",
 			"title": "Stone Block"
 		},
@@ -158922,6 +160229,21 @@
 			"title": "Round Hedge"
 		},
 		{
+			"uid": "c7e699da-7d72-40fb-99fc-aabd64473665.material.mask",
+			"type": "material",
+			"title": "Sleeping Magpie"
+		},
+		{
+			"uid": "c7e699da-7d72-40fb-99fc-aabd64473665.material.surface",
+			"type": "material",
+			"title": "Sleeping Magpie"
+		},
+		{
+			"uid": "c7e699da-7d72-40fb-99fc-aabd64473665.material.transmission",
+			"type": "material",
+			"title": "Sleeping Magpie"
+		},
+		{
 			"uid": "c7efaf94-83ec-55ac-8629-91f3e8b76176.material.bloom",
 			"type": "material",
 			"title": "Walnut Archive Reading Lamp"
@@ -158950,6 +160272,11 @@
 			"uid": "c8047a58-1e0c-45f7-86f0-71e4a44ec567",
 			"type": "artwork",
 			"title": "Three Position Lever Right — Specular (library U6q41)"
+		},
+		{
+			"uid": "c804fceb-d74a-4829-9c09-0d3b87c62eaa",
+			"type": "artwork",
+			"title": "Stone Roughness"
 		},
 		{
 			"uid": "c80a47ee-e8b4-40f5-bcb2-5e22f8fb375f",
@@ -159252,6 +160579,11 @@
 			"title": "Mossy Root Altar — Normal (shrine Arwhb)"
 		},
 		{
+			"uid": "ca70f1df-1185-4efd-8418-f1992a6540c9",
+			"type": "artwork",
+			"title": "Dwarf With Lantern Roughness"
+		},
+		{
 			"uid": "ca7ad550-d5ae-4c2a-bdf7-46b09d67a5aa",
 			"type": "artwork",
 			"title": "Shared Orb Base — Roughness (gallery Jvpt0)"
@@ -159400,6 +160732,11 @@
 			"uid": "cbc7f1b6-09e2-410e-9009-eae7cd290250",
 			"type": "artwork",
 			"title": "Gallery Cracked Standalone Roughness"
+		},
+		{
+			"uid": "cbd132a4-48c9-4f64-8ec8-4f7832eca1fe",
+			"type": "artwork",
+			"title": "Hand Saw Normal"
 		},
 		{
 			"uid": "cbda0057-ca1b-47f5-8d91-d4260640b1d1",
@@ -160257,6 +161594,11 @@
 			"title": "Flowering Root Gate — Roughness (shrine S48x7)"
 		},
 		{
+			"uid": "d3d0b0c4-2ada-4132-9f22-05ebaf64eab7",
+			"type": "artwork",
+			"title": "Chest Key Roughness"
+		},
+		{
 			"uid": "d3d57694-e1c6-441b-8b98-bdee893f62cc",
 			"type": "artwork",
 			"title": "Royal Ghost Awake In Cradle — Thickness (castle Fcr8c)"
@@ -160527,6 +161869,11 @@
 			"title": "Majestic Magpie Statue"
 		},
 		{
+			"uid": "d5fe6453-494b-4b90-ac3e-fe08593f9f83.material.surface",
+			"type": "material",
+			"title": "Majestic Magpie Statue"
+		},
+		{
 			"uid": "d6262f15-c89f-4c92-bf3d-50c56b4a1cde",
 			"type": "artwork",
 			"title": "Brass Telescope With Dirty Lens — Metallic (observatory Qyr8s)"
@@ -160540,6 +161887,11 @@
 			"uid": "d65b0625-12f3-4ba8-b26f-52c77575213b",
 			"type": "artwork",
 			"title": "Prepared Yellow Pigment Mixture — Albedo (gallery Crgvv)"
+		},
+		{
+			"uid": "d65fa81b-9335-42df-8f61-9bc80763755a",
+			"type": "artwork",
+			"title": "Hand Saw Albedo"
 		},
 		{
 			"uid": "d65fcc5b-73f8-425f-b32d-1d69c97f6e58",
@@ -160862,6 +162214,11 @@
 			"title": "Dwarf Carrying Axe Transmission"
 		},
 		{
+			"uid": "d93d1340-7c73-4b7f-8ab1-7764a8e9fd71",
+			"type": "artwork",
+			"title": "Feather Thickness"
+		},
+		{
 			"uid": "d952f2dc-fe01-4141-b932-b4ee01be3b6d",
 			"type": "artwork",
 			"title": "Silt Coated Survey Tablet — Albedo (cistern Qgy99)"
@@ -161147,6 +162504,16 @@
 			"title": "Feather"
 		},
 		{
+			"uid": "dc174a68-2fb2-4087-820c-1cb5b07761cb.material.surface",
+			"type": "material",
+			"title": "Feather"
+		},
+		{
+			"uid": "dc174a68-2fb2-4087-820c-1cb5b07761cb.material.transmission",
+			"type": "material",
+			"title": "Feather"
+		},
+		{
 			"uid": "dc1b4f2e-87ff-4706-91c9-24afcff2d442",
 			"type": "artwork",
 			"title": "Mine 2d4de3e6 Albedo Rubble Foot"
@@ -161250,6 +162617,11 @@
 			"uid": "dd3bfd2a-eb65-4aef-9f17-b1caeee35a05",
 			"type": "artwork",
 			"title": "Chunky Portal Return — Glow (gallery Rb46z)"
+		},
+		{
+			"uid": "dd46766c-e1f9-4e16-a88e-cc1681f85db8",
+			"type": "artwork",
+			"title": "Wood Planks"
 		},
 		{
 			"uid": "dd67c57f-8d5d-4b68-9aff-6bde004e71b8",
@@ -161830,6 +163202,11 @@
 			"uid": "e217ea02-f6cf-49b6-9465-c2664ac41e64",
 			"type": "artwork",
 			"title": "Cistern Wall Y Albedo"
+		},
+		{
+			"uid": "e218b93a-352e-4e2c-8d08-1240813a9236",
+			"type": "artwork",
+			"title": "Workshop Chopping Block Roughness"
 		},
 		{
 			"uid": "e223f366-ba01-426b-89ae-0ed07a9db968.material.mask",
@@ -162472,6 +163849,11 @@
 			"title": "Walnut Two Position Lever Off — Specular (library Puudr)"
 		},
 		{
+			"uid": "e88b52bb-ddeb-414d-8cce-8392c71eac72",
+			"type": "artwork",
+			"title": "Wood Planks Specular"
+		},
+		{
 			"uid": "e897bfd2-cd10-4f2c-82fe-4a1f7a460dd0",
 			"type": "artwork",
 			"title": "Fireside Magpie Normal"
@@ -162617,6 +163999,11 @@
 			"title": "Castle Low X End Normal"
 		},
 		{
+			"uid": "e98d57b9-da39-43ae-aa89-83e249a46f10",
+			"type": "artwork",
+			"title": "Wood Planks Roughness"
+		},
+		{
 			"uid": "e99166b2-de47-4f1a-ba2f-3acf696949d4",
 			"type": "artwork",
 			"title": "Painted Bowl With Fresh Flowers — Normal (shrine Rgqfn)"
@@ -162757,6 +164144,11 @@
 			"title": "Ghost — Normal (castle Gymd7)"
 		},
 		{
+			"uid": "ead4fee8-74fb-4844-bc5c-3ffbe022aefd",
+			"type": "artwork",
+			"title": "Pickaxe Normal"
+		},
+		{
 			"uid": "eadf4bd9-d56f-4553-847b-9482d9f26437",
 			"type": "artwork",
 			"title": "Mossy Drain Grate — Specular (cistern Fedco)"
@@ -162848,6 +164240,11 @@
 		},
 		{
 			"uid": "eb95c236-acec-4287-b25b-5bfaf7098e43.material.mask",
+			"type": "material",
+			"title": "Pickaxe"
+		},
+		{
+			"uid": "eb95c236-acec-4287-b25b-5bfaf7098e43.material.surface",
 			"type": "material",
 			"title": "Pickaxe"
 		},
@@ -163097,6 +164494,11 @@
 			"title": "Sunless Miniature Orrery"
 		},
 		{
+			"uid": "ee16417e-1f68-471a-be6b-db8b528bb2c9",
+			"type": "artwork",
+			"title": "Stone Block Roughness"
+		},
+		{
 			"uid": "ee64ef38-049e-45d8-acd4-350f4b20f77b.material.mask",
 			"type": "material",
 			"title": "Magpie With Key"
@@ -163110,6 +164512,11 @@
 			"uid": "ee64ef38-049e-45d8-acd4-350f4b20f77b.material.transmission",
 			"type": "material",
 			"title": "Magpie With Key"
+		},
+		{
+			"uid": "ee76d1ea-840c-4c14-aba2-5baa72993fde",
+			"type": "artwork",
+			"title": "Sleeping Magpie Roughness"
 		},
 		{
 			"uid": "ee7a5e0b-210f-437a-8c7c-ec48912f25ae",
@@ -164790,6 +166197,11 @@
 			"uid": "fd4d75a1-ff41-4fb4-8b44-69a69eb9afd1",
 			"type": "artwork",
 			"title": "Little Monster With Lantern And Slippers — Emission (underworld Qso43)"
+		},
+		{
+			"uid": "fd6ad044-01a1-4a43-af72-8b6871b9655c",
+			"type": "artwork",
+			"title": "Flower Vase Roughness"
 		},
 		{
 			"uid": "fd6c9efe-6495-4411-a161-10bf2b0020e0.material.mask",

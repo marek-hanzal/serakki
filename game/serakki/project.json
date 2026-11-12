@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794490380549,
+	"revision": 1794514663788,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -88212,6 +88212,11 @@
 			"title": "Corn Farm"
 		},
 		{
+			"uid": "0042f85c-0f53-4f21-a74f-5e2078801ac9",
+			"type": "artwork",
+			"title": "Feather Specular"
+		},
+		{
 			"uid": "00462e27-ccbc-4569-ab81-c3d936ae8d87.material.mask",
 			"type": "material",
 			"title": "Fertilized Herb Garden"
@@ -88290,6 +88295,11 @@
 			"uid": "05425c2d-5bc2-4bfc-808c-5714e0aa1cb7",
 			"type": "artwork",
 			"title": "Plum Basalt Wall Low Ruin Volumetric Normal"
+		},
+		{
+			"uid": "05577082-4c40-417f-9c31-4e5074773347",
+			"type": "artwork",
+			"title": "Majestic Magpie Statue Specular"
 		},
 		{
 			"uid": "05990c38-95f5-4189-a146-d1440a2c8a0b.material.mask",
@@ -88437,6 +88447,11 @@
 			"title": "Cow Farm"
 		},
 		{
+			"uid": "0c175843-b2c2-4c13-9197-db6ca14b9d37",
+			"type": "artwork",
+			"title": "Brazier Firelight Thickness"
+		},
+		{
 			"uid": "0c19f8b6-4037-4b7a-af4e-8d668e71ca55.material.mask",
 			"type": "material",
 			"title": "Molasses Jar"
@@ -88465,6 +88480,11 @@
 			"uid": "0cd1e4b5-1c37-457d-9aa1-543a0116c70f",
 			"type": "artwork",
 			"title": "Dwarf Having A Feast Translucency"
+		},
+		{
+			"uid": "0ce169d8-b065-4edc-bd39-cc923ad039cb",
+			"type": "artwork",
+			"title": "Stone Block Roughness"
 		},
 		{
 			"uid": "0d625527-158f-4402-9e54-359d812ec797.material.mask",
@@ -88577,6 +88597,11 @@
 			"title": "Dwarf Playing Bird Thickness"
 		},
 		{
+			"uid": "116f5e13-7b27-49d1-9ce5-bcb4860d60c7",
+			"type": "artwork",
+			"title": "Stone Roughness"
+		},
+		{
 			"uid": "12a61a10-aadc-4aad-8618-e9b11a22d8a3.material.mask",
 			"type": "material",
 			"title": "Coffee Farm"
@@ -88672,6 +88697,11 @@
 			"title": "Coal"
 		},
 		{
+			"uid": "16197c8d-e983-4ddb-8e8d-510c52486c63",
+			"type": "artwork",
+			"title": "Wood Planks Roughness"
+		},
+		{
 			"uid": "1638d16a-a65b-4357-a8d6-8786c5ce5072.material.mask",
 			"type": "material",
 			"title": "Dye Workshop Milk"
@@ -88752,6 +88782,11 @@
 			"title": "Coffee Field"
 		},
 		{
+			"uid": "185d9b14-f141-4c27-b584-4ea5257ba8ab",
+			"type": "artwork",
+			"title": "Wood Log"
+		},
+		{
 			"uid": "186894bd-feef-48ee-a9ad-69b66d1afad9.material.mask",
 			"type": "material",
 			"title": "Spoiled Pancake"
@@ -88770,6 +88805,11 @@
 			"uid": "18ad8a31-3a0d-49de-9b34-7cd2e8786279.material.mask",
 			"type": "material",
 			"title": "Spoiled Chopped Fruit"
+		},
+		{
+			"uid": "18cb0d0b-601b-48be-8484-bfa9399f707d",
+			"type": "artwork",
+			"title": "Wood Log Roughness"
 		},
 		{
 			"uid": "18f1778e-e20d-4b3b-897d-e3e3392e0c50.material.mask",
@@ -88847,6 +88887,11 @@
 			"title": "Sheep Farm"
 		},
 		{
+			"uid": "1d875a1c-6fe1-4573-82af-2724a8ebd65f",
+			"type": "artwork",
+			"title": "Pickaxe Albedo"
+		},
+		{
 			"uid": "1de37c4c-8bc0-422d-878d-e32a242dc96f.material.mask",
 			"type": "material",
 			"title": "Raw Emerald"
@@ -88895,6 +88940,11 @@
 			"uid": "20186e29-a2f8-47a9-91b5-3647e9a4bf61",
 			"type": "artwork",
 			"title": "Dwarf Carrying Axe Thickness"
+		},
+		{
+			"uid": "202d6310-912c-4417-9d97-8d3b8bc5a6a2",
+			"type": "artwork",
+			"title": "Chest Key Specular"
 		},
 		{
 			"uid": "215e3600-89f7-45cc-ad45-45f810b23ab9.material.mask",
@@ -88952,6 +89002,11 @@
 			"title": "Goose Farm"
 		},
 		{
+			"uid": "241e1795-3fc0-4611-ad93-3329cb19ec21",
+			"type": "artwork",
+			"title": "Stone Specular"
+		},
+		{
 			"uid": "246002d4-b7ff-40b4-9010-6f32fc0f8ee0.material.mask",
 			"type": "material",
 			"title": "Pot With Coins"
@@ -88982,6 +89037,11 @@
 			"title": "Stone Chisel Volumetric Normal"
 		},
 		{
+			"uid": "25f07768-ebe0-484f-8008-1cc6bc83f77f",
+			"type": "artwork",
+			"title": "Sleeping Magpie Roughness"
+		},
+		{
 			"uid": "260b1c2c-16dc-4786-85fa-b863d70a6771.material.mask",
 			"type": "material",
 			"title": "Wishing Well"
@@ -88990,6 +89050,11 @@
 			"uid": "2640c484-8b75-4f28-bde6-d317b95d2f8f.material.mask",
 			"type": "material",
 			"title": "Dye Seed"
+		},
+		{
+			"uid": "266a2869-d220-4c1e-860e-2c172fcbca92",
+			"type": "artwork",
+			"title": "Stone Block Specular"
 		},
 		{
 			"uid": "26d587a5-e499-4a2c-970c-a497fcf224c3.material.mask",
@@ -89035,6 +89100,11 @@
 			"uid": "28b5960f-24af-48fe-9860-1d7d26c47987.material.mask",
 			"type": "material",
 			"title": "Wood T2"
+		},
+		{
+			"uid": "28b843eb-3d48-42b8-8873-75bedf6f7251",
+			"type": "artwork",
+			"title": "Flower Vase Roughness"
 		},
 		{
 			"uid": "29209e1f-6908-4745-a64e-6d37de6491fc.material.mask",
@@ -89110,6 +89180,11 @@
 			"uid": "2c15de8c-4650-4af8-93ae-c5284329bfa8",
 			"type": "artwork",
 			"title": "Dwarf Carrying Firewood Volumetric Normal"
+		},
+		{
+			"uid": "2c552fc6-1165-4580-8b1c-38a1a345cf6b",
+			"type": "artwork",
+			"title": "Sleeping Magpie Albedo"
 		},
 		{
 			"uid": "2c9e9e2c-38d4-4ddc-b951-b2c94e1bcc91.material.mask",
@@ -89332,6 +89407,11 @@
 			"title": "Mage Lodge"
 		},
 		{
+			"uid": "36540d1a-bdae-455c-bc25-510aabe36508",
+			"type": "artwork",
+			"title": "Sleeping Magpie Transmission"
+		},
+		{
 			"uid": "367465d2-3ff9-4143-8c20-2e4312383c91.material.mask",
 			"type": "material",
 			"title": "Labor T1"
@@ -89442,6 +89522,11 @@
 			"title": "Magic Sawmill"
 		},
 		{
+			"uid": "3a7d6e64-3587-481e-bbc1-21bebbd26abb",
+			"type": "artwork",
+			"title": "Apple Relit Normal"
+		},
+		{
 			"uid": "3b1bb122-5108-41d2-8dd4-82ffacfd1ccc.material.mask",
 			"type": "material",
 			"title": "British Shorthair"
@@ -89522,6 +89607,11 @@
 			"title": "Raw Steak Slices"
 		},
 		{
+			"uid": "3dcf0394-3878-440c-85eb-e44d11a242e7",
+			"type": "artwork",
+			"title": "Workshop Tool Rack Roughness"
+		},
+		{
 			"uid": "3dd77c23-3861-4d22-b198-49f432ecd0a6.material.mask",
 			"type": "material",
 			"title": "Pumpkin Seeds"
@@ -89550,6 +89640,11 @@
 			"uid": "3e4c5d22-37fe-4aaf-ae00-0f93f79bd9e1.material.mask",
 			"type": "material",
 			"title": "Bed Wine"
+		},
+		{
+			"uid": "3e6ffe95-472d-4419-b606-537a1deed7f3",
+			"type": "artwork",
+			"title": "Flower Vase Normal"
 		},
 		{
 			"uid": "3e94d49b-e965-4e72-8618-960e4e059a19.material.mask",
@@ -89630,6 +89725,11 @@
 			"uid": "41178e6c-592a-40c1-9678-a2301339e971.material.mask",
 			"type": "material",
 			"title": "Sack With Milk"
+		},
+		{
+			"uid": "4189cd22-c683-4c31-aca7-b485eb8e72a6",
+			"type": "artwork",
+			"title": "Hand Saw Roughness"
 		},
 		{
 			"uid": "419f2c91-d028-4f11-a3b3-9ef47a0c2129.material.mask",
@@ -89897,6 +89997,11 @@
 			"title": "Clay"
 		},
 		{
+			"uid": "4c1c7f76-4353-41d2-a4a6-7e354191fc24",
+			"type": "artwork",
+			"title": "Dwarf Cottage Warm Foundation Glow"
+		},
+		{
 			"uid": "4c299722-c161-4afa-9079-03eecbb83fde.material.mask",
 			"type": "material",
 			"title": "Fertilized Sugar Cane Field"
@@ -89932,6 +90037,11 @@
 			"title": "Cut Grass"
 		},
 		{
+			"uid": "4d9072d1-31f4-4eef-a93a-b48f45d6fca1",
+			"type": "artwork",
+			"title": "Dwarf Cottage Evening Spill Glow"
+		},
+		{
 			"uid": "4ddeeda2-384e-4e30-9549-1bf7156f6736.material.mask",
 			"type": "material",
 			"title": "Explosive Egg"
@@ -89940,6 +90050,16 @@
 			"uid": "4dff1edb-a39d-4ab0-b099-c5f739607034.material.mask",
 			"type": "material",
 			"title": "Marek"
+		},
+		{
+			"uid": "4e619c42-ed68-4e86-8d70-57c490a75e7d",
+			"type": "artwork",
+			"title": "Sleeping Magpie Transmission"
+		},
+		{
+			"uid": "4e79ea34-3def-4c6a-afa0-1506171bed6d",
+			"type": "artwork",
+			"title": "Workshop Hearth Roughness"
 		},
 		{
 			"uid": "4ed138ef-66f3-4f05-ab49-bf18fe98ced6.material.mask",
@@ -90002,6 +90122,11 @@
 			"title": "Spoiled Grain Seed"
 		},
 		{
+			"uid": "5150dde3-7217-42aa-a7d7-8a9d569d664e",
+			"type": "artwork",
+			"title": "Hand Saw Albedo"
+		},
+		{
 			"uid": "51cb5f6b-497a-48dc-abd6-2b6dcc68b2e4.material.mask",
 			"type": "material",
 			"title": "Recovering British Shorthair"
@@ -90045,6 +90170,11 @@
 			"uid": "52f0c62d-91cc-450d-8015-24c297d37372.material.mask",
 			"type": "material",
 			"title": "Rum Bottle"
+		},
+		{
+			"uid": "52fe8c95-c75b-4819-8754-be2f5be0b624",
+			"type": "artwork",
+			"title": "Feather Roughness"
 		},
 		{
 			"uid": "5327497e-c119-4726-8ef0-05f5e75356d1.material.mask",
@@ -90110,6 +90240,11 @@
 			"uid": "56e59758-846c-4a7b-9ab8-2642560767d1.material.mask",
 			"type": "material",
 			"title": "Laboratory Glassware"
+		},
+		{
+			"uid": "56f305d7-b9a0-4c6e-9d0c-5bbefc63cced",
+			"type": "artwork",
+			"title": "Sleeping Magpie Albedo"
 		},
 		{
 			"uid": "578ffddd-f931-4b9c-8c82-fa3b14a579e0.material.mask",
@@ -90192,6 +90327,11 @@
 			"title": "Grain Field"
 		},
 		{
+			"uid": "5b080931-1360-491b-a90c-bb5d2638679a",
+			"type": "artwork",
+			"title": "Hand Saw Metallic"
+		},
+		{
 			"uid": "5b40b4df-86fd-4661-90a5-4edaf20fc75e",
 			"type": "artwork",
 			"title": "Dwarf With Pickaxe Thickness"
@@ -90255,6 +90395,11 @@
 			"uid": "5ef80102-488c-43ef-8732-20cfa4bddc82",
 			"type": "artwork",
 			"title": "Dwarf Carrying Log Roughness"
+		},
+		{
+			"uid": "5f188c66-63dd-4db8-8f23-850a6891dd39",
+			"type": "artwork",
+			"title": "Sleeping Magpie Roughness"
 		},
 		{
 			"uid": "5f25c72c-a466-444b-9efa-82cac714a9fc.material.mask",
@@ -90367,9 +90512,19 @@
 			"title": "Iron Ingot"
 		},
 		{
+			"uid": "649a5c0b-c499-4320-acac-1c5a685a7282",
+			"type": "artwork",
+			"title": "Hand Saw Normal"
+		},
+		{
 			"uid": "64a2e03c-231b-4845-bcbe-75bc98d8743c.material.mask",
 			"type": "material",
 			"title": "Spoiled Clay Jug"
+		},
+		{
+			"uid": "64d5942d-7fb5-473e-96d3-57b58e5c8b3c",
+			"type": "artwork",
+			"title": "Workshop Firewood Basket Roughness"
 		},
 		{
 			"uid": "64ffc6f1-0e17-47bc-ab05-17aa23daeb7c.material.mask",
@@ -90387,6 +90542,11 @@
 			"title": "Shorn Wild Boar"
 		},
 		{
+			"uid": "6581b168-942d-4a14-b941-f1ea9753fbd4",
+			"type": "artwork",
+			"title": "Stone Albedo"
+		},
+		{
 			"uid": "6586ee79-2d19-4153-b4d7-ac5c6d6f50bb",
 			"type": "artwork",
 			"title": "Dwarf Having A Feast Volumetric Normal"
@@ -90397,9 +90557,19 @@
 			"title": "Herb Garden"
 		},
 		{
+			"uid": "65e0cdc9-d8d2-4994-badd-34bb29bad569",
+			"type": "artwork",
+			"title": "Workshop Tool Chest Roughness"
+		},
+		{
 			"uid": "65e383c5-e60f-4441-b9b0-ee44f67eff8f.material.mask",
 			"type": "material",
 			"title": "Empty Bottle"
+		},
+		{
+			"uid": "664e99e8-cb0e-482e-a4a4-fab9cd6a3035",
+			"type": "artwork",
+			"title": "Workshop Chopping Block Roughness"
 		},
 		{
 			"uid": "66842590-5285-42b5-9971-8b03990f4fc8.material.mask",
@@ -90427,6 +90597,11 @@
 			"title": "Clay Jug With Milk"
 		},
 		{
+			"uid": "679967c3-6f81-4e2b-9eda-f2aa14070f69",
+			"type": "artwork",
+			"title": "Dwarf Roughness"
+		},
+		{
 			"uid": "6803eac1-5b91-4009-b85e-1a16e4e4e470.material.mask",
 			"type": "material",
 			"title": "Copper Pan With Green Coffee Beans"
@@ -90445,6 +90620,11 @@
 			"uid": "6886954c-101b-48c5-879a-fd9face4561f",
 			"type": "artwork",
 			"title": "Rounded Dwarf Door Normal"
+		},
+		{
+			"uid": "6924914f-8c91-4599-ad95-452b66e8aeba",
+			"type": "artwork",
+			"title": "Stone Block Normal"
 		},
 		{
 			"uid": "69454aac-7fd4-45c1-a299-9c2f0b6474bf.material.mask",
@@ -90617,6 +90797,11 @@
 			"title": "Empty Lantern"
 		},
 		{
+			"uid": "709e177a-dae5-4a72-9bcd-d185617faef0",
+			"type": "artwork",
+			"title": "Wood Log Normal"
+		},
+		{
 			"uid": "70ab59fb-f68e-4f11-b903-0d576c2033c7.material.mask",
 			"type": "material",
 			"title": "Chocolate"
@@ -90667,6 +90852,11 @@
 			"title": "Spoiled Clay Vase With Flowers"
 		},
 		{
+			"uid": "7353fd27-bb57-40d0-a00e-8f40e34a5c2b",
+			"type": "artwork",
+			"title": "Majestic Magpie Statue Roughness"
+		},
+		{
 			"uid": "7395ab5b-4ae8-4dd0-8f55-248860ea2d77.material.mask",
 			"type": "material",
 			"title": "Steam Dairy Farm"
@@ -90675,6 +90865,11 @@
 			"uid": "73be550b-b0f0-4e9e-978b-40d8471fa28a.material.mask",
 			"type": "material",
 			"title": "Harmless Air Pollution"
+		},
+		{
+			"uid": "73c45006-a3b3-4252-9243-6f1ba88860eb",
+			"type": "artwork",
+			"title": "Workshop Floating Window — Daylight Roughness"
 		},
 		{
 			"uid": "74177b82-2f1e-4559-87f6-0cb72a417ed3.material.mask",
@@ -90802,6 +90997,11 @@
 			"title": "Herbalist"
 		},
 		{
+			"uid": "7793222e-47f8-4996-b149-fa6bb3ac257c",
+			"type": "artwork",
+			"title": "Dwarf Workshop Cottage Roughness"
+		},
+		{
 			"uid": "77be7deb-f339-45e8-9ba2-1fd5baa84176.material.mask",
 			"type": "material",
 			"title": "Farmland Portal"
@@ -90892,6 +91092,11 @@
 			"title": "Weathered Castle Wall Volumetric Normal"
 		},
 		{
+			"uid": "7a8e85fb-02ae-4e66-b28d-4cb90ab744e4",
+			"type": "artwork",
+			"title": "Sleeping Magpie Thickness"
+		},
+		{
 			"uid": "7ae34ad7-fa72-4e46-9435-e87415d51c4f.material.mask",
 			"type": "material",
 			"title": "Leafs"
@@ -90942,6 +91147,11 @@
 			"title": "Well Fed Fawn"
 		},
 		{
+			"uid": "7ca9f66f-760d-49c9-a29e-6a83bc32bb09",
+			"type": "artwork",
+			"title": "Feather Albedo"
+		},
+		{
 			"uid": "7cc26cea-954a-482d-b835-1493ca7283d9.material.mask",
 			"type": "material",
 			"title": "Hungry British Shorthair Kitten"
@@ -90950,6 +91160,11 @@
 			"uid": "7d2bb136-7a0a-4ed4-a372-921c8ac8358e.material.mask",
 			"type": "material",
 			"title": "Spoiled Copper Bathtub"
+		},
+		{
+			"uid": "7d835f60-d570-4646-a023-20edcf04af43",
+			"type": "artwork",
+			"title": "Wood Log Specular"
 		},
 		{
 			"uid": "7da88a2e-86ef-408f-8cd1-6d9ad35a99cf.material.mask",
@@ -91112,6 +91327,11 @@
 			"title": "Spoiled Grapes"
 		},
 		{
+			"uid": "835842a3-17c4-4b96-84e0-586c49696b9a",
+			"type": "artwork",
+			"title": "Sleeping Magpie Specular"
+		},
+		{
 			"uid": "835ae1ba-d247-48ac-ac0a-26a8446500df.material.mask",
 			"type": "material",
 			"title": "Flax Seed"
@@ -91212,6 +91432,11 @@
 			"title": "Carved Pumpkin"
 		},
 		{
+			"uid": "880950cf-aec2-40af-84f8-d48191df71eb",
+			"type": "artwork",
+			"title": "Feather Transmission"
+		},
+		{
 			"uid": "880acdbd-97b6-4345-b4a5-8f780e3e5f57.material.mask",
 			"type": "material",
 			"title": "Hop Seed"
@@ -91235,6 +91460,11 @@
 			"uid": "88695ad9-1a98-4a60-8214-d00bf6225d08.material.mask",
 			"type": "material",
 			"title": "Furniture"
+		},
+		{
+			"uid": "88cb5135-6210-45e9-8cfa-f3cbc13340ac",
+			"type": "artwork",
+			"title": "Sleeping Magpie Thickness"
 		},
 		{
 			"uid": "89103480-43b1-4724-863f-ec0819fdf551.material.mask",
@@ -91267,6 +91497,11 @@
 			"title": "Stone T3"
 		},
 		{
+			"uid": "8b2eefcb-f13a-4171-a57c-607287c07979",
+			"type": "artwork",
+			"title": "Chest Key Roughness"
+		},
+		{
 			"uid": "8b36af89-c8d5-4d17-b297-bd066d6662aa.material.mask",
 			"type": "material",
 			"title": "Fighting British Shorthairs"
@@ -91275,6 +91510,11 @@
 			"uid": "8b384918-d29e-45dc-a540-1282ecf66bfd",
 			"type": "artwork",
 			"title": "Burning Waygate Volumetric Normal"
+		},
+		{
+			"uid": "8b684464-176b-42ea-a827-36148d12eb1b",
+			"type": "artwork",
+			"title": "Chest Key Albedo"
 		},
 		{
 			"uid": "8b923545-ec33-450e-beb7-a048d0a89faf.material.mask",
@@ -91367,9 +91607,19 @@
 			"title": "Faith Paper Scriptorium"
 		},
 		{
+			"uid": "8e366cdf-9421-4644-bf3a-4883e055ab79",
+			"type": "artwork",
+			"title": "Workshop Hearth With Ash Roughness"
+		},
+		{
 			"uid": "8e9ac507-e34e-4825-aa99-277bc24be9b9.material.mask",
 			"type": "material",
 			"title": "Forester"
+		},
+		{
+			"uid": "8ef5c180-317d-47a3-bd72-e5fa5dc34b7a",
+			"type": "artwork",
+			"title": "Pickaxe Normal"
 		},
 		{
 			"uid": "8f099022-90cc-4de3-a1ff-7807328e9b9b.material.mask",
@@ -91387,6 +91637,11 @@
 			"title": "Grape Field"
 		},
 		{
+			"uid": "8f90fd68-550a-4d3d-8569-2eb9acbfdcaa",
+			"type": "artwork",
+			"title": "Sleeping Magpie Registered Normal"
+		},
+		{
 			"uid": "900f1e01-b41f-4104-9782-c0598cad68e6.material.mask",
 			"type": "material",
 			"title": "Spoiled Pumpkin"
@@ -91402,9 +91657,19 @@
 			"title": "Wild Boar"
 		},
 		{
+			"uid": "90a167e6-05d6-42aa-adcb-486d8942989c",
+			"type": "artwork",
+			"title": "Sleeping Magpie Normal"
+		},
+		{
 			"uid": "90a6f9a8-3651-477b-bb24-1b17c7c97de1.material.mask",
 			"type": "material",
 			"title": "Quest Shredded"
+		},
+		{
+			"uid": "90bd40f8-b84e-4600-97de-1572dd7820f5",
+			"type": "artwork",
+			"title": "Apple Relit Albedo"
 		},
 		{
 			"uid": "90ce207d-0b5c-4d47-80c6-3fb4d0331bc7.material.mask",
@@ -91415,6 +91680,11 @@
 			"uid": "91415e73-f98a-4a41-a4e3-d4f06e2e37a9.material.mask",
 			"type": "material",
 			"title": "Lit Base Camp"
+		},
+		{
+			"uid": "918d5905-c300-41cf-807b-5ec074201e79",
+			"type": "artwork",
+			"title": "Workshop Oak Bench Roughness"
 		},
 		{
 			"uid": "91c4098c-c422-4c33-afd9-fd2ebc6dba7b.material.mask",
@@ -91445,6 +91715,11 @@
 			"uid": "92ac53a5-4a83-4835-855b-09c3dcb0e014.material.mask",
 			"type": "material",
 			"title": "Well"
+		},
+		{
+			"uid": "93150891-dfee-4c7d-a804-ee861c591f5a",
+			"type": "artwork",
+			"title": "Feather Normal"
 		},
 		{
 			"uid": "93942a65-0b22-4636-a13c-e9446667ae45",
@@ -91550,6 +91825,11 @@
 			"uid": "98c97343-51ab-4126-8246-a96ec1ee8734.material.mask",
 			"type": "material",
 			"title": "Empty Well"
+		},
+		{
+			"uid": "99017279-e83f-4d7b-b52d-5ef1f6bae1b8",
+			"type": "artwork",
+			"title": "Majestic Magpie Statue Albedo"
 		},
 		{
 			"uid": "9917bcba-57df-4c86-9002-28c86a66e9fe",
@@ -91847,6 +92127,11 @@
 			"title": "Repaired Timber Frame Volumetric Normal"
 		},
 		{
+			"uid": "a7cc8f09-9822-46bd-8178-e12fe3b5058d",
+			"type": "artwork",
+			"title": "Hand Saw Balanced Albedo"
+		},
+		{
 			"uid": "a7d407nun9wnx87v73u7lp66",
 			"type": "artwork",
 			"title": "Well With Milk"
@@ -91880,6 +92165,11 @@
 			"uid": "a899cd9c-238b-4d61-ad49-3e6c1dbe1124.material.mask",
 			"type": "material",
 			"title": "Sewn Pillow With Coins"
+		},
+		{
+			"uid": "a8bf9b60-ff72-45af-bf23-3d18eaf66e60",
+			"type": "artwork",
+			"title": "Chest Key Normal"
 		},
 		{
 			"uid": "a92a72af-908a-4a75-9b9f-733c6bafdda0.material.mask",
@@ -92367,6 +92657,11 @@
 			"title": "Spoiled Clay Mug"
 		},
 		{
+			"uid": "b2e6ae80-2f94-4a73-8e72-a7ce2940727f",
+			"type": "artwork",
+			"title": "Pickaxe Metallic"
+		},
+		{
 			"uid": "b317c3b2-f559-4154-894a-b38e7e8d80a0.material.mask",
 			"type": "material",
 			"title": "Toilet Milk"
@@ -92435,6 +92730,21 @@
 			"uid": "b45428a1-a040-414e-9a31-bd2a166ddec6",
 			"type": "artwork",
 			"title": "Dwarf Carrying Log Specular"
+		},
+		{
+			"uid": "b4abb86d-1552-45f9-b388-9a73f0214097",
+			"type": "artwork",
+			"title": "Stone Normal"
+		},
+		{
+			"uid": "b4b40145-f20c-4f7a-bcff-6af2099dd1b7",
+			"type": "artwork",
+			"title": "Majestic Magpie Statue Normal"
+		},
+		{
+			"uid": "b4e3d7d4-83e0-4b3b-8f1b-d23b33b4b313",
+			"type": "artwork",
+			"title": "Wood Planks"
 		},
 		{
 			"uid": "b4iu9hqidvxt0ps0h2i4v1nq",
@@ -92722,6 +93032,11 @@
 			"title": "Bear With Teddy Bear"
 		},
 		{
+			"uid": "bd396af0-8eef-4415-bab6-7026029a9fe1",
+			"type": "artwork",
+			"title": "Pickaxe Roughness"
+		},
+		{
 			"uid": "bd4kctq376n9sif0g2r725ai",
 			"type": "sfx",
 			"title": "switch18"
@@ -93002,6 +93317,11 @@
 			"title": "Cut Flowers"
 		},
 		{
+			"uid": "c0a0b5fe-f91b-4320-bf76-4a693bd9a432",
+			"type": "artwork",
+			"title": "Brazier Firelight Transmission"
+		},
+		{
 			"uid": "c0f11f33-1267-4620-9a7d-d6da7f8ca6ff.material.mask",
 			"type": "material",
 			"title": "Grain Seed"
@@ -93100,6 +93420,11 @@
 			"uid": "c4901d52-c443-49a4-b43f-e96e16b969c3.material.mask",
 			"type": "material",
 			"title": "Sweet Pastry"
+		},
+		{
+			"uid": "c4adfade-6b3d-4b74-addd-82cf45f3c619",
+			"type": "artwork",
+			"title": "Sleeping Magpie Specular"
 		},
 		{
 			"uid": "c4b349cb-2c09-4fcd-87dc-33de8fbf2a39",
@@ -93717,6 +94042,11 @@
 			"title": "British Shorthair With Sack On Head"
 		},
 		{
+			"uid": "d4a6992d-7b7b-4fbd-b32b-4a2e90109e67",
+			"type": "artwork",
+			"title": "Wood Planks Normal"
+		},
+		{
 			"uid": "d4aysc0ynhkzn6n2sh8ob0g5",
 			"type": "artwork",
 			"title": "Seized Lower Sluice"
@@ -93827,6 +94157,11 @@
 			"title": "Well With Wine"
 		},
 		{
+			"uid": "d847d476-b65a-4b9c-bccc-498df29aa461",
+			"type": "artwork",
+			"title": "Dwarf With Lantern Roughness"
+		},
+		{
 			"uid": "d849jmpyesvhw3kxx0in38ni",
 			"type": "artwork",
 			"title": "Lantern"
@@ -93900,6 +94235,11 @@
 			"uid": "dad0fe7b-0f54-4e9f-980a-df84646feb90",
 			"type": "artwork",
 			"title": "Burning Round Hedge Emission"
+		},
+		{
+			"uid": "dafa918e-68ac-4d4f-b938-2b8643a9ca06",
+			"type": "artwork",
+			"title": "Sleeping Magpie Normal"
 		},
 		{
 			"uid": "daow1b3ak47qy8z4cjfjcbp6",
@@ -94227,6 +94567,11 @@
 			"title": "Treasure Chest T6"
 		},
 		{
+			"uid": "e1f9082c-fa79-4e89-ac4f-0d02d7e5a14e",
+			"type": "artwork",
+			"title": "Stone Block Albedo"
+		},
+		{
 			"uid": "e2806joktigyab8l2uo9rwp3",
 			"type": "artwork",
 			"title": "Butcher"
@@ -94335,6 +94680,11 @@
 			"uid": "e6cee827-a01d-4810-b7b7-a7e66a800bca.material.mask",
 			"type": "material",
 			"title": "Recovering Beagle Puppy"
+		},
+		{
+			"uid": "e6d44bfa-b01c-4c04-98b1-8ffaed634f01",
+			"type": "artwork",
+			"title": "Burning Workshop Hearth Roughness"
 		},
 		{
 			"uid": "e6f13b29-8958-4ea0-aea2-b611b9c90783.material.mask",
@@ -94827,6 +95177,11 @@
 			"title": "British Shorthair In Sack"
 		},
 		{
+			"uid": "f22748a3-131d-417e-a904-053ff1b4c5c0",
+			"type": "artwork",
+			"title": "Feather Thickness"
+		},
+		{
 			"uid": "f2298cde-a32f-433e-a252-7ce6f57479b4",
 			"type": "artwork",
 			"title": "Clay Vase With Flowers Pattern Roughness"
@@ -94940,6 +95295,11 @@
 			"uid": "f5e37913-20b7-49b6-a19e-d8a8a95e65e8.material.mask",
 			"type": "material",
 			"title": "Empty Coffee Field"
+		},
+		{
+			"uid": "f5e9db9b-66e5-48c0-82ef-bb065894a146",
+			"type": "artwork",
+			"title": "Chest Key Metallic"
 		},
 		{
 			"uid": "f5ebe291-a502-423a-b2f4-7fcd232ea2bf.material.mask",
@@ -95077,6 +95437,11 @@
 			"title": "Air Pollution"
 		},
 		{
+			"uid": "f9b25ce8-3806-4fc7-9019-942d463a0604",
+			"type": "artwork",
+			"title": "Wood Planks Specular"
+		},
+		{
 			"uid": "f9be61da-cfa1-4024-88c2-a736b3a2df94",
 			"type": "artwork",
 			"title": "Workshop Firewood Basket Volumetric Normal"
@@ -95210,6 +95575,11 @@
 			"uid": "fd7b31f8-cb83-4673-86af-e380982845c4.material.mask",
 			"type": "material",
 			"title": "Trimmed Tree"
+		},
+		{
+			"uid": "fda6e7aa-3c4c-4d53-9dc7-8af27eaa6af7",
+			"type": "artwork",
+			"title": "Dwarf With Pickaxe Roughness"
 		},
 		{
 			"uid": "fda908be-f89a-4203-83f8-d26596bba9be.material.mask",
