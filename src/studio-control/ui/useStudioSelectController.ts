@@ -1,3 +1,4 @@
+import { useVirtualizer, type VirtualItem } from "@tanstack/react-virtual";
 import {
 	autoUpdate,
 	flip,
@@ -45,6 +46,10 @@ export namespace useStudioSelectController {
 		readonly open: boolean;
 		readonly selectedOption: Option<Value> | undefined;
 		readonly activeValue: Value | undefined;
+		readonly virtualized: boolean;
+		readonly virtualOptions: readonly VirtualItem[];
+		readonly menuHeight: number;
+		readonly measureOptionFn: (node: Element | null) => void;
 		readonly floatingStyles: CSSProperties;
 		readonly portalRoot: RefObject<HTMLElement | null>;
 		readonly referenceRefFn: (node: HTMLElement | null) => void;
@@ -85,7 +90,7 @@ export const useStudioSelectController = <Value extends string>({
 		disabled,
 		handleOpenChangeFn,
 	]);
-	const { context, floatingStyles, refs, isPositioned } = useFloating({
+	const { context, elements, floatingStyles, refs, isPositioned } = useFloating({
 		middleware: [
 			offset(4),
 			flip(),
@@ -96,7 +101,7 @@ export const useStudioSelectController = <Value extends string>({
 				padding: 8,
 				apply: ({ availableHeight, availableWidth, elements, rects }) => {
 					elements.floating.style.width = `${Math.min(rects.reference.width, availableWidth)}px`;
-					elements.floating.style.maxHeight = `${Math.max(0, availableHeight)}px`;
+					elements.floating.style.maxHeight = `${Math.max(0, Math.min(560, availableHeight))}px`;
 				},
 			}),
 		],
@@ -105,8 +110,46 @@ export const useStudioSelectController = <Value extends string>({
 		placement: "bottom-end",
 		whileElementsMounted: autoUpdate,
 	});
+	const virtualized = options.length > 20;
+	const getScrollElementFn = useCallback(
+		() => elements.floating,
+		[
+			elements.floating,
+		],
+	);
+	const getOptionKeyFn = useCallback(
+		(index: number) => options[index]?.value ?? index,
+		[
+			options,
+		],
+	);
+	const virtualizer = useVirtualizer({
+		count: options.length,
+		enabled: open && virtualized,
+		getScrollElement: getScrollElementFn,
+		getItemKey: getOptionKeyFn,
+		estimateSize: () => 48,
+		initialRect: {
+			width: 0,
+			height: 560,
+		},
+		gap: 4,
+		paddingStart: 6,
+		paddingEnd: 6,
+		overscan: 3,
+	});
+
 	useLayoutEffect(() => {
 		if (!open || !isPositioned || !scrollToActiveRef.current) return;
+		if (virtualized) {
+			const index = options.findIndex((option) => option.value === activeOption?.value);
+			if (index < 0) return;
+			scrollToActiveRef.current = false;
+			virtualizer.scrollToIndex(index, {
+				align: "auto",
+			});
+			return;
+		}
 		const menu = refs.floating.current;
 		const active = menu?.querySelector<HTMLElement>(
 			'[data-ui="StudioSelectOption"][data-ui-active="true"]',
@@ -123,6 +166,9 @@ export const useStudioSelectController = <Value extends string>({
 		isPositioned,
 		open,
 		refs.floating,
+		options,
+		virtualized,
+		virtualizer,
 	]);
 	const { getFloatingProps: getFloatingPropsFn, getReferenceProps: getReferencePropsFn } =
 		useInteractions([
@@ -187,6 +233,10 @@ export const useStudioSelectController = <Value extends string>({
 		open,
 		selectedOption,
 		activeValue: activeOption?.value,
+		virtualized,
+		virtualOptions: virtualizer.getVirtualItems(),
+		menuHeight: virtualizer.getTotalSize(),
+		measureOptionFn: virtualizer.measureElement,
 		floatingStyles,
 		portalRoot,
 		referenceRefFn,

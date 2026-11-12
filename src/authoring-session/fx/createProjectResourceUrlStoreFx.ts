@@ -1,6 +1,7 @@
 import { type Context, Effect, Exit, type Scope } from "effect";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
@@ -39,8 +40,10 @@ export const createProjectResourceUrlStoreFx = ({
 }: createProjectResourceUrlStoreFx.Props) =>
 	Effect.sync((): createProjectResourceUrlStoreFx.Output => {
 		const projectAtom = StudioProjectAtom(initialProject.projectId);
-		let snapshot: Exit.Exit<ReadonlyMap<string, createProjectResourceUrlStoreFx.Receipt>> =
-			Exit.succeed(new Map());
+		const urls = new Map<string, createProjectResourceUrlStoreFx.Receipt>();
+		let snapshot: Exit.Exit<void> = Exit.void;
+		let indexedResources: readonly ProjectResourceSchema.Type[] | undefined;
+		let resourcesById: ReadonlyMap<string, ProjectResourceSchema.Type> = new Map();
 		const listenersById = new Map<
 			string,
 			{
@@ -52,22 +55,33 @@ export const createProjectResourceUrlStoreFx = ({
 			}
 		>();
 		let mounted: MountedResourceUrls | undefined;
-		const reconcileFx = (
-			owner: MountedResourceUrls,
-			urls: ReadonlyMap<string, createProjectResourceUrlStoreFx.Receipt>,
-		) =>
+		const reconcileFx = (owner: MountedResourceUrls, keys: Iterable<string>) =>
 			Effect.gen(function* () {
+				const changes = new Map<
+					string,
+					createProjectResourceUrlStoreFx.Receipt | undefined
+				>();
 				const resources = (registry.get(projectAtom) ?? initialProject).resources;
-				const nextUrls = new Map(urls);
-				let changed = false;
+				if (resources !== indexedResources) {
+					resourcesById = new Map(
+						resources.map((resource) => [
+							resource.uid,
+							resource,
+						]),
+					);
+					indexedResources = resources;
+				}
 				let session: ProjectResourceUrls.Session | undefined;
-				for (const [key, { resourceUid, body }] of listenersById) {
-					const resource = resources.find((entry) => entry.uid === resourceUid);
+				for (const key of keys) {
+					const request = listenersById.get(key);
+					if (request === undefined) continue;
+					const { resourceUid, body } = request;
+					const resource = resourcesById.get(resourceUid);
 					const previous = urls.get(key);
 					const version = body === "pack" ? resource?.pack?.version : resource?.version;
 					if (version === undefined) {
 						if (previous === undefined) continue;
-						nextUrls.delete(key);
+						changes.set(key, undefined);
 					} else {
 						if (previous?.version === version) continue;
 						session ??= yield* owner.resourceUrls.openSessionFx(
@@ -79,33 +93,39 @@ export const createProjectResourceUrlStoreFx = ({
 							version,
 							body,
 						});
-						nextUrls.set(key, {
+						changes.set(key, {
 							url,
 							version,
 						});
 					}
-					changed = true;
 				}
-				return changed ? nextUrls : urls;
+				return changes;
 			}).pipe(Effect.scoped);
-		// Native settlement is the only snapshot, including defects raised outside React callbacks.
-		const reconcileFn = (owner: MountedResourceUrls) => {
-			if (mounted !== owner || Exit.isFailure(snapshot)) return;
-			const previous = snapshot.value;
-			const settled = Effect.runSyncExitWith(owner.context)(reconcileFx(owner, previous));
-			if (Exit.isSuccess(settled) && settled.value === previous) return;
-			snapshot = settled;
+		// Stage receipts before publication so a failed admission cannot expose a partial update.
+		const reconcileFn = (
+			owner: MountedResourceUrls,
+			keys: Iterable<string> = listenersById.keys(),
+		) => {
+			if (mounted !== owner || listenersById.size === 0 || Exit.isFailure(snapshot)) return;
+			const settled = Effect.runSyncExitWith(owner.context)(reconcileFx(owner, keys));
 			const changedListeners = new Set<() => void>();
-			for (const [key, { subscriptions }] of listenersById) {
-				if (Exit.isSuccess(settled) && previous.get(key) === settled.value.get(key))
-					continue;
-				for (const listener of subscriptions) changedListeners.add(listener.notifyFn);
+			if (Exit.isFailure(settled)) {
+				snapshot = settled;
+				for (const { subscriptions } of listenersById.values())
+					for (const listener of subscriptions) changedListeners.add(listener.notifyFn);
+			} else {
+				for (const [key, receipt] of settled.value) {
+					if (receipt === undefined) urls.delete(key);
+					else urls.set(key, receipt);
+					for (const listener of listenersById.get(key)?.subscriptions ?? [])
+						changedListeners.add(listener.notifyFn);
+				}
 			}
 			for (const listenerFn of changedListeners) listenerFn();
 		};
 		const readSnapshotFn = () => {
 			if (Exit.isFailure(snapshot)) throw snapshot.cause;
-			return snapshot.value;
+			return urls;
 		};
 		return {
 			readFn: (resourceUid, body) =>
@@ -135,15 +155,15 @@ export const createProjectResourceUrlStoreFx = ({
 					notifyFn: listenerFn,
 				};
 				subscriptions.add(subscription);
-				if (mounted !== undefined) reconcileFn(mounted);
+				if (mounted !== undefined)
+					reconcileFn(mounted, [
+						key,
+					]);
 				return () => {
 					subscriptions.delete(subscription);
 					if (subscriptions.size > 0 || listenersById.get(key) !== request) return;
 					listenersById.delete(key);
-					if (Exit.isFailure(snapshot) || !snapshot.value.has(key)) return;
-					const nextUrls = new Map(snapshot.value);
-					nextUrls.delete(key);
-					snapshot = Exit.succeed(nextUrls);
+					urls.delete(key);
 				};
 			},
 			mountFx: Effect.gen(function* () {
@@ -160,11 +180,19 @@ export const createProjectResourceUrlStoreFx = ({
 						if (mounted !== owner) return;
 						mounted = undefined;
 						listenersById.clear();
-						snapshot = Exit.succeed(new Map());
+						urls.clear();
+						snapshot = Exit.void;
+						indexedResources = undefined;
+						resourcesById = new Map();
 					}),
 				);
 				mounted = owner;
-				unsubscribeFn = registry.subscribe(projectAtom, () => reconcileFn(owner));
+				unsubscribeFn = registry.subscribe(projectAtom, () => {
+					if (
+						(registry.get(projectAtom) ?? initialProject).resources !== indexedResources
+					)
+						reconcileFn(owner);
+				});
 				reconcileFn(owner);
 			}).pipe(Effect.uninterruptible),
 		};

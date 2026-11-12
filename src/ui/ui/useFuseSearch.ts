@@ -47,38 +47,43 @@ export const useFuseSearch = <Identity extends string>(
 			searchFn,
 		],
 	);
+	const hasQuery = query.trim() !== "";
 	const fuzzyFn = useMemo(
 		() =>
 			searchFn ??
-			createFuzzySearchFn({
-				candidates: candidates.map(
-					({
-						identity,
-						terms,
-						identityTerms,
-						descriptionTerms,
-						keywordTerms,
-						relatedTerms,
-					}) => ({
-						terms,
-						identityTerms,
-						descriptionTerms,
-						keywordTerms,
-						relatedTerms,
-						value: identity,
-					}),
-				),
-			}),
+			(hasQuery
+				? createFuzzySearchFn({
+						candidates: candidates.map(
+							({
+								identity,
+								terms,
+								identityTerms,
+								descriptionTerms,
+								keywordTerms,
+								relatedTerms,
+							}) => ({
+								terms,
+								identityTerms,
+								descriptionTerms,
+								keywordTerms,
+								relatedTerms,
+								value: identity,
+							}),
+						),
+					})
+				: undefined),
 		[
+			hasQuery,
 			corpusKey,
 			searchFn,
 		],
 	);
 	return useMemo(
-		() => fuzzyFn(query),
+		() => (fuzzyFn === undefined ? candidates.map(({ identity }) => identity) : fuzzyFn(query)),
 		[
 			fuzzyFn,
 			query,
+			candidates,
 		],
 	);
 };

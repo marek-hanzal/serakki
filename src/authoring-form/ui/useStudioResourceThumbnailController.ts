@@ -26,7 +26,10 @@ export const useStudioResourceThumbnailController = ({
 	const project = useStudioProject();
 	const resource = project.resources.find(({ uid }) => uid === resourceUid);
 	const audio = resource?.type === "music" || resource?.type === "sfx";
-	const url = useResourceUrl(audio ? undefined : resourceUid);
+	const url = useResourceUrl(
+		audio ? undefined : resourceUid,
+		resource?.type === "artwork" ? "pack" : undefined,
+	);
 	const [failedUrlKey, setFailedUrlKeyFn] = useState<string>();
 	const urlKey = url === undefined ? undefined : readMediaUrlKeyFn(url);
 	if (audio)

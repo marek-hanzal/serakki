@@ -1,4 +1,4 @@
-import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
+import { useMemo } from "react";
 import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
@@ -22,6 +22,32 @@ export const MaterialSelector = ({
 	readonly onChangeFn: (materialUid: string) => void;
 }) => {
 	const { config } = useStudioProject();
+	const materialsById = useMemo(
+		() =>
+			new Map(
+				config.materials.map((material) => [
+					material.uid,
+					material,
+				]),
+			),
+		[
+			config.materials,
+		],
+	);
+	const options = useMemo(
+		() =>
+			config.materials.map((material) => ({
+				id: material.uid,
+				label: material.title,
+				terms: [
+					material.uid,
+					material.title,
+				],
+			})),
+		[
+			config.materials,
+		],
+	);
 	return (
 		<StudioSearchCombobox
 			label={label}
@@ -36,34 +62,17 @@ export const MaterialSelector = ({
 			value={value}
 			onBlurFn={onBlurFn}
 			onChangeFn={onChangeFn}
-			options={config.materials.map((material) => ({
-				id: material.uid,
-				label: material.title,
-				terms: [
-					material.uid,
-					material.title,
-				],
-			}))}
+			options={options}
 			renderPreviewFn={(option) => (
 				<StudioResourceThumbnail
-					resourceUid={
-						readArtworkMaterialFn({
-							materials: config.materials,
-							uid: option.id,
-						})?.artworkUid
-					}
+					resourceUid={materialsById.get(option.id)?.artworkUid}
 					size="xl"
 				/>
 			)}
 			renderSelectedPreviewFn={(option) => (
 				<StudioResourceThumbnail
 					resourceUid={
-						option === undefined
-							? undefined
-							: readArtworkMaterialFn({
-									materials: config.materials,
-									uid: option.id,
-								})?.artworkUid
+						option === undefined ? undefined : materialsById.get(option.id)?.artworkUid
 					}
 					size="input"
 				/>

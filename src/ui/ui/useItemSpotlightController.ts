@@ -1,3 +1,4 @@
+import { useVirtualizer, type VirtualItem } from "@tanstack/react-virtual";
 import { Effect } from "effect";
 import {
 	type KeyboardEvent,
@@ -48,6 +49,10 @@ export namespace useItemSpotlightController {
 	export interface Output {
 		readonly pickerRef: RefObject<HTMLDivElement | null>;
 		readonly inputRef: RefObject<HTMLInputElement | null>;
+		readonly virtualized: boolean;
+		readonly virtualRows: readonly VirtualItem[];
+		readonly resultsHeight: number;
+		readonly measureRowFn: (node: Element | null) => void;
 		readonly resultsRef: RefObject<HTMLDivElement | null>;
 		readonly navigateSelectionFn: (index: number) => void;
 		readonly onKeyDownFn: (event: KeyboardEvent<HTMLDivElement>) => void;
@@ -142,6 +147,34 @@ export const useItemSpotlightController = ({
 		],
 	);
 	const selectedIndex = cursor?.results === resultSet ? cursor.index : 0;
+	const virtualized = results.length > 20;
+	const getScrollElementFn = useCallback(() => resultsRef.current, []);
+	const getItemKeyFn = useCallback(
+		(index: number) => results[index]?.itemUid ?? index,
+		[
+			results,
+		],
+	);
+	const virtualizer = useVirtualizer({
+		count: results.length,
+		enabled: virtualized,
+		getScrollElement: getScrollElementFn,
+		getItemKey: getItemKeyFn,
+		estimateSize: () => 112,
+		gap: 4,
+		overscan: 3,
+		initialRect: {
+			width: 0,
+			height: 416,
+		},
+	});
+	useLayoutEffect(() => {
+		if (virtualized) virtualizer.scrollToOffset(0);
+	}, [
+		resultSet,
+		virtualized,
+		virtualizer,
+	]);
 	const setSelectedIndexFn = useCallback(
 		(index: number) => {
 			setCursorFn({
@@ -166,6 +199,13 @@ export const useItemSpotlightController = ({
 	useLayoutEffect(() => {
 		const menu = resultsRef.current;
 		if (menu === null || searchPending || !keyboardScrollPendingRef.current) return;
+		if (virtualized) {
+			keyboardScrollPendingRef.current = false;
+			virtualizer.scrollToIndex(selectedIndex, {
+				align: "auto",
+			});
+			return;
+		}
 		const selected = menu.querySelector<HTMLElement>('[data-ui-selected="true"]');
 		if (selected === null) return;
 		keyboardScrollPendingRef.current = false;
@@ -179,6 +219,8 @@ export const useItemSpotlightController = ({
 		results,
 		searchPending,
 		selectedIndex,
+		virtualized,
+		virtualizer,
 	]);
 	const selectItemFn = useCallback(
 		({ index, itemUid }: useItemSpotlightController.SelectItemProps) => {
@@ -254,6 +296,10 @@ export const useItemSpotlightController = ({
 	}, []);
 
 	return {
+		virtualized,
+		virtualRows: virtualizer.getVirtualItems(),
+		resultsHeight: virtualizer.getTotalSize(),
+		measureRowFn: virtualizer.measureElement,
 		pickerRef,
 		inputRef,
 		resultsRef,

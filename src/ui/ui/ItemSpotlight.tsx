@@ -1,3 +1,4 @@
+import { match, P } from "ts-pattern";
 import { createPortal } from "react-dom";
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { ModalStyle } from "~/ui/constant/ModalStyle";
@@ -34,52 +35,78 @@ export const ItemSpotlight = (props: ItemSpotlightProps) => {
 					{props.emptyMessage}
 				</p>
 			) : (
-				controller.results.map((option, index) => (
-					<button
-						data-action={`select item ${option.itemUid}`}
-						className="ak-spotlight-option group/spotlight grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-lg border border-transparent bg-transparent px-3 py-2 text-left text-foreground transition-[background-color,border-color,box-shadow,color,opacity] duration-[var(--ak-list-row-transition-duration)] ease-[var(--ak-list-row-transition-easing)] data-[ui-selected=true]:border-accent-contrast/42 data-[ui-selected=true]:bg-accent data-[ui-selected=true]:text-accent-contrast disabled:cursor-not-allowed disabled:opacity-60"
-						data-item-uid={option.itemUid}
-						disabled={option.disabled || controller.searchPending}
-						key={option.itemUid}
-						onClick={() =>
-							controller.selectItemFn({
-								index,
-								itemUid: option.itemUid,
-							})
-						}
-						onMouseEnter={() => controller.setSelectedIndexFn(index)}
-						type="button"
-						{...readDataUiFn({
-							dataUi: "ItemSpotlightOption",
-							state: {
-								selected: index === controller.selectedIndex,
-							},
-						})}
-					>
-						{option.artwork}
-						<span className="min-w-0">
-							<span className="block truncate text-sm font-semibold">
-								{option.label}
+				(controller.virtualized
+					? controller.virtualRows
+					: controller.results.map((_, index) => ({
+							index,
+						}))
+				).map((row) => {
+					const index = row.index;
+					const option = controller.results[index];
+					if (option === undefined) return null;
+					return (
+						<button
+							data-action={`select item ${option.itemUid}`}
+							ref={controller.virtualized ? controller.measureRowFn : undefined}
+							data-index={index}
+							style={match(row)
+								.with(
+									{
+										start: P.select(P.number),
+									},
+									(start) => ({
+										transform: `translateY(${start}px)`,
+									}),
+								)
+								.otherwise(() => undefined)}
+							className="ak-spotlight-option group/spotlight grid w-full data-[ui-virtual=true]:absolute data-[ui-virtual=true]:top-0 data-[ui-virtual=true]:left-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-lg border border-transparent bg-transparent px-3 py-2 text-left text-foreground transition-[background-color,border-color,box-shadow,color,opacity] duration-[var(--ak-list-row-transition-duration)] ease-[var(--ak-list-row-transition-easing)] data-[ui-selected=true]:border-accent-contrast/42 data-[ui-selected=true]:bg-accent data-[ui-selected=true]:text-accent-contrast disabled:cursor-not-allowed disabled:opacity-60"
+							data-item-uid={option.itemUid}
+							disabled={option.disabled || controller.searchPending}
+							key={option.itemUid}
+							onClick={() =>
+								controller.selectItemFn({
+									index,
+									itemUid: option.itemUid,
+								})
+							}
+							onMouseEnter={() => controller.setSelectedIndexFn(index)}
+							type="button"
+							{...readDataUiFn({
+								dataUi: "ItemSpotlightOption",
+								state: {
+									selected: index === controller.selectedIndex,
+									virtual: controller.virtualized,
+								},
+							})}
+						>
+							{option.artwork}
+							<span className="min-w-0">
+								<span className="block truncate text-sm font-semibold">
+									{option.label}
+								</span>
+								{option.secondary === undefined ? null : (
+									<span className="block truncate text-xs text-muted group-data-[ui-selected=true]/spotlight:text-accent-contrast/78">
+										{option.secondary}
+									</span>
+								)}
+								{option.disabledReason === undefined ? null : (
+									<span
+										className="block truncate text-xs font-semibold text-danger"
+										data-ui="ItemSpotlightOptionDisabledReason"
+									>
+										{option.disabledReason}
+									</span>
+								)}
 							</span>
-							{option.secondary === undefined ? null : (
-								<span className="block truncate text-xs text-muted group-data-[ui-selected=true]/spotlight:text-accent-contrast/78">
-									{option.secondary}
-								</span>
-							)}
-							{option.disabledReason === undefined ? null : (
-								<span
-									className="block truncate text-xs font-semibold text-danger"
-									data-ui="ItemSpotlightOptionDisabledReason"
-								>
-									{option.disabledReason}
-								</span>
-							)}
-						</span>
-					</button>
-				))
+						</button>
+					);
+				})
 			),
 		[
 			controller.results,
+			controller.virtualized,
+			controller.virtualRows,
+			controller.measureRowFn,
 			controller.searchPending,
 			controller.selectedIndex,
 			controller.selectItemFn,
@@ -119,11 +146,30 @@ export const ItemSpotlight = (props: ItemSpotlightProps) => {
 					selectedIndex={controller.selectedIndex}
 				/>
 				<Scrollable
-					className="grid max-h-[26rem] gap-1"
+					className="grid max-h-[26rem] gap-1 data-[ui-virtual=true]:block"
+					style={
+						controller.virtualized
+							? {
+									height: Math.min(416, controller.resultsHeight),
+								}
+							: undefined
+					}
+					data-ui-virtual={controller.virtualized}
 					data-ui={`${props.dataUi}Results`}
 					ref={controller.resultsRef}
 				>
-					{resultOptions}
+					{controller.virtualized ? (
+						<div
+							className="relative w-full"
+							style={{
+								height: controller.resultsHeight,
+							}}
+						>
+							{resultOptions}
+						</div>
+					) : (
+						resultOptions
+					)}
 				</Scrollable>
 				{props.footer}
 			</div>

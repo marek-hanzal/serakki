@@ -259,11 +259,12 @@ export const StudioSearchCombobox = ({
 			</span>
 			{open && !disabled ? (
 				<FloatingPortal>
+					{/* Bound the first virtualizer measurement before Floating UI refines the available height. */}
 					<Scrollable
 						as="div"
 						ref={menuRefFn}
 						style={floatingStyles}
-						className={`${ModalStyle.panel} z-50 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 p-1.5 data-[ui-virtual=true]:block data-[ui-virtual=true]:p-0`}
+						className={`${ModalStyle.panel} z-50 grid max-h-[560px] min-w-0 grid-cols-[minmax(0,1fr)] gap-1 p-1.5 data-[ui-virtual=true]:block data-[ui-virtual=true]:p-0`}
 						{...readDataUiFn({
 							dataUi: "StudioSearchComboboxMenu",
 							state: {

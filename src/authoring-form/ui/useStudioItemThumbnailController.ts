@@ -30,7 +30,7 @@ export const useStudioItemThumbnailController = ({
 		materials: config.materials,
 		uid: materialUid,
 	});
-	const sourceUrl = useResourceUrl(material?.artworkUid);
+	const sourceUrl = useResourceUrl(material?.artworkUid, "pack");
 	const [failedImageKey, setFailedImageKeyFn] = useState<string>();
 	const imageKey = sourceUrl === undefined ? undefined : readMediaUrlKeyFn(sourceUrl);
 	if (sourceUrl === undefined || failedImageKey === imageKey)
