@@ -32,22 +32,58 @@ beforeEach(() => {
 });
 
 it("refuses to route another profile or provider into the existing window", async () => {
-	await Effect.runPromise(admitApplicationInstanceFx("/steam/account-a", true, false));
+	const forwardFn = vi.fn();
+	await Effect.runPromise(admitApplicationInstanceFx("/steam/account-a", true, false, forwardFn));
 	const listener: unknown = harness.on.mock.calls[0]?.[1];
 	if (typeof listener !== "function") throw new Error("Missing second-instance callback.");
 	listener(undefined, [], "", {
 		data: "/steam/account-b",
 		steam: true,
+		argv: [],
+		directory: "/working",
 	});
 	listener(undefined, [], "", {
 		data: "/steam/account-a",
 		steam: false,
+		argv: [],
+		directory: "/working",
 	});
 	expect(harness.error).toHaveBeenCalledTimes(2);
 	expect(harness.focus).not.toHaveBeenCalled();
-	listener(undefined, [], "", {
+	expect(forwardFn).not.toHaveBeenCalled();
+	listener(
+		undefined,
+		[
+			"--control",
+			"--studio",
+		],
+		"/electron-directory",
+		{
+			data: "/steam/account-a",
+			steam: true,
+			argv: [
+				"--studio",
+				"project",
+				"--control",
+				"9223",
+			],
+			directory: "/working",
+		},
+	);
+	expect(harness.focus).toHaveBeenCalledTimes(1);
+	expect(harness.lock).toHaveBeenCalledWith({
 		data: "/steam/account-a",
 		steam: true,
+		argv: process.argv.slice(1),
+		directory: process.cwd(),
 	});
-	expect(harness.focus).toHaveBeenCalledTimes(1);
+	expect(forwardFn).toHaveBeenCalledWith(
+		[
+			"--studio",
+			"project",
+			"--control",
+			"9223",
+		],
+		"/working",
+	);
 });

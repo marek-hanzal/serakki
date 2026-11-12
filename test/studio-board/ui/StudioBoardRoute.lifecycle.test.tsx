@@ -57,6 +57,9 @@ const DetailProbe = () => {
 vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 	useStudioProject: () => useAtomValue(StudioProjectAtom(project.projectId)) ?? project,
 }));
+vi.mock("~/studio-board/ui/StudioBoardPlayback", () => ({
+	StudioBoardPlayback: ({ children }: PropsWithChildren) => children,
+}));
 vi.mock("~/studio-board/ui/StudioBoardViewport", () => ({
 	StudioBoardViewport: ({
 		children,

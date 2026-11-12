@@ -1,0 +1,107 @@
+import { randomUUID } from "node:crypto";
+import { resolve } from "node:path";
+import { parseArgs } from "node:util";
+import { Effect } from "effect";
+import { z } from "zod";
+
+export namespace readApplicationLaunchFx {
+	export interface Studio {
+		readonly root: string;
+		readonly space?: string;
+		readonly paused: boolean;
+		readonly launch: string;
+	}
+	export interface Output {
+		readonly studio?: Studio;
+		readonly data?: string;
+		readonly controlPort?: number;
+	}
+}
+
+/** Parse native launch intent before Chromium and project storage are initialized. */
+export const readApplicationLaunchFx = Effect.fn("readApplicationLaunchFx")(
+	(argv: readonly string[], directory: string) =>
+		Effect.try((): readApplicationLaunchFx.Output => {
+			const { values } = parseArgs({
+				args: [
+					...argv,
+				],
+				strict: false,
+				allowPositionals: true,
+				options: {
+					studio: {
+						type: "string",
+						multiple: true,
+					},
+					space: {
+						type: "string",
+						multiple: true,
+					},
+					data: {
+						type: "string",
+						multiple: true,
+					},
+					launch: {
+						type: "string",
+						multiple: true,
+					},
+					paused: {
+						type: "boolean",
+					},
+					control: {
+						type: "string",
+						multiple: true,
+					},
+				},
+			});
+			const singles: Partial<
+				Record<"studio" | "space" | "control" | "launch" | "data", string>
+			> = {};
+			for (const name of [
+				"studio",
+				"space",
+				"control",
+				"launch",
+				"data",
+			] as const) {
+				const entries = values[name];
+				if (entries === undefined) continue;
+				const entry = entries[0];
+				if (entries.length !== 1 || typeof entry !== "string" || entry.trim().length === 0)
+					throw new Error(`--${name} requires exactly one non-empty value.`);
+				singles[name] = entry;
+			}
+			const { studio: root, space, control: rawControl, launch, data } = singles;
+			if (
+				root === undefined &&
+				(space !== undefined || values.paused || launch !== undefined)
+			)
+				throw new Error(
+					"--space, --paused and --launch require --studio <project directory>.",
+				);
+			if (launch !== undefined && !z.uuid().safeParse(launch).success)
+				throw new Error("--launch must be a UUID.");
+			const controlPort = rawControl === undefined ? undefined : Number(rawControl);
+			if (
+				controlPort !== undefined &&
+				(!/^\d+$/u.test(rawControl ?? "") ||
+					!Number.isInteger(controlPort) ||
+					controlPort < 1 ||
+					controlPort > 65535)
+			)
+				throw new Error("--control must be an integer between 1 and 65535.");
+			return {
+				controlPort,
+				data: data === undefined ? undefined : resolve(directory, data),
+				studio:
+					root === undefined
+						? undefined
+						: {
+								root: resolve(directory, root),
+								space,
+								paused: values.paused === true,
+								launch: launch ?? randomUUID(),
+							},
+			};
+		}),
+);

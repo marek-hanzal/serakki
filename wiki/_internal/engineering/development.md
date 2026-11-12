@@ -376,10 +376,30 @@ argc press list
 argc press play garden
 ```
 
-`start` launches ordinary development Serakki with the Press project and control
-enabled. Playback requires its prepared Press Game Board open. The Press project
-owns scene discovery, timelines and playback; see its
+`play` opens the prepared native application's Studio Board directly, prepares a
+fresh paused scene, expands the retained Board, counts down, plays and pauses at
+the end. It requires no per-take Build or menu setup. `start` remains an optional
+development launch. `--app` selects another prepared application; `--port` selects
+the Chromium control port. Use `--data <directory> --app-port <port>` with a separate
+control port for an isolated parallel instance. The Press project owns scene
+discovery, timelines and playback; see its
 [playback contract](../../../game/serakki-press/README.md#external-scene-playback).
+
+Native launch parameters also work independently of Press:
+
+```sh
+Serakki --studio game/serakki-press --space press-garden-magpie-shower --paused --control 9222
+```
+
+`--studio` opens a portable project directory on its Board; `--space` selects a
+fresh session's initial Space while retaining supporting startup Spaces; `--paused`
+prevents automatic simulation from the beginning. Space and pause require Studio.
+These options never edit Project Start. Unknown projects/Spaces fail explicitly.
+`--control <port>` enables loopback-only Chromium control in development or packaged
+applications. The optional `--launch <UUID>` identifies one automation invocation;
+omitting it generates a fresh identity. A compatible second launch from the main
+menu or a plain Studio Board prepares the new session; editing forms reject it to
+preserve drafts. Existing control ports cannot change without restarting.
 
 Screenshot subjects, Item gestures and framing guidance belong in named Press Space definitions
 and Notes. Old recorder/replay/gallery-save/retouch/trailer scripts and their

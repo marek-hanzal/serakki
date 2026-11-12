@@ -4,13 +4,20 @@ import { z } from "zod";
 
 /** A second launch may focus this process only when its data and provider match. */
 export const admitApplicationInstanceFx = Effect.fn("admitApplicationInstanceFx")(
-	(data: string, steam: boolean, parallelPreview: boolean) =>
+	(
+		data: string,
+		steam: boolean,
+		parallelPreview: boolean,
+		onSecondInstanceFn?: (argv: readonly string[], directory: string) => void,
+	) =>
 		Effect.sync(() => {
 			if (parallelPreview) return true;
 			if (
 				!app.requestSingleInstanceLock({
 					data,
 					steam,
+					argv: process.argv.slice(1),
+					directory: process.cwd(),
 				})
 			)
 				return false;
@@ -19,6 +26,8 @@ export const admitApplicationInstanceFx = Effect.fn("admitApplicationInstanceFx"
 					.object({
 						data: z.string(),
 						steam: z.boolean(),
+						argv: z.array(z.string()),
+						directory: z.string().min(1),
 					})
 					.strict()
 					.safeParse(candidate);
@@ -29,6 +38,8 @@ export const admitApplicationInstanceFx = Effect.fn("admitApplicationInstanceFx"
 					);
 					return;
 				}
+				// Electron may reorder its second-instance argv; forward the original caller payload.
+				onSecondInstanceFn?.(launch.data.argv, launch.data.directory);
 				const window = BrowserWindow.getAllWindows()[0];
 				if (!window) return;
 				if (window.isMinimized()) window.restore();

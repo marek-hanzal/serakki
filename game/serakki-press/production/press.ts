@@ -1,5 +1,8 @@
+import { spawn } from "node:child_process";
+import { access } from "node:fs/promises";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { StudioPlaybackEvent } from "~/studio-board/constant/StudioPlaybackEvent";
 import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -20,6 +23,16 @@ const { values, positionals } = parseArgs({
 			type: "boolean",
 			short: "h",
 		},
+		app: {
+			type: "string",
+		},
+		data: {
+			type: "string",
+		},
+		"app-port": {
+			type: "string",
+			default: "32310",
+		},
 		port: {
 			type: "string",
 			default: "9222",
@@ -29,7 +42,7 @@ const { values, positionals } = parseArgs({
 const usage = `Usage:
   argc press start
   argc press list
-  argc press play <scene> [--port <Chromium control port>]`;
+  argc press play <scene> [--app <application>] [--port <control port>] [--data <directory> --app-port <HTTP port>]`;
 if (values.help || positionals.length === 0 || positionals[0] === "help") {
 	console.log(usage);
 	process.exit(0);
@@ -138,35 +151,88 @@ const pointerTrack = scene.pointer.map((point) => {
 	};
 });
 const port = z.coerce.number().int().min(1).max(65535).parse(values.port);
-const targets = z
-	.array(
-		z.object({
-			type: z.string(),
-			url: z.string(),
-			webSocketDebuggerUrl: z.string().optional(),
-		}),
-	)
-	.parse(
+const TargetSchema = z.array(
+	z.object({
+		type: z.string(),
+		url: z.string(),
+		webSocketDebuggerUrl: z.string().optional(),
+	}),
+);
+const targetsFn = async () =>
+	TargetSchema.parse(
 		await (
 			await fetch(`http://127.0.0.1:${port}/json/list`, {
-				signal: AbortSignal.timeout(8000),
+				signal: AbortSignal.timeout(1500),
 			})
 		).json(),
 	);
-const candidates = targets.filter((target) => {
-	if (target.type !== "page" || !URL.canParse(target.url)) return false;
-	const url = new URL(target.url);
-	return (
-		url.protocol === "http:" &&
-		url.hostname === "127.0.0.1" &&
-		url.pathname === "/desktop/game/serakki-press/board"
-	);
+const projectRoot = resolve(dirname(import.meta.filename), "..");
+const appPath = resolve(values.app ?? ".out/preview/macos/game/mac-arm64/Serakki Preview.app");
+const executable = appPath.endsWith(".app") ? join(appPath, "Contents/MacOS/Serakki") : appPath;
+await access(executable);
+const launchId = randomUUID();
+const launchArguments = [
+	"--studio",
+	projectRoot,
+	"--launch",
+	launchId,
+	"--space",
+	scene.spaceUid,
+	"--paused",
+	"--control",
+	String(port),
+];
+const appPort = z.coerce.number().int().min(1).max(65535).parse(values["app-port"]);
+if (values.data) {
+	const data = resolve(values.data);
+	launchArguments.push("--data", data, "--port", String(appPort));
+} else if (appPort !== 32310)
+	throw new Error("--app-port requires --data for an isolated instance.");
+let launchFailure: Error | undefined;
+const child = spawn(executable, launchArguments, {
+	detached: true,
+	stdio: [
+		"ignore",
+		"ignore",
+		"inherit",
+	],
 });
-if (candidates.length !== 1 || !candidates[0]!.webSocketDebuggerUrl)
-	throw new Error(
-		"Run one Serakki instance with --control and open its prepared Serakki Press Game Board.",
-	);
-const socket = new WebSocket(candidates[0]!.webSocketDebuggerUrl!);
+child.on("error", (error) => {
+	launchFailure = error;
+});
+child.on("exit", (code, signal) => {
+	if (code !== 0)
+		launchFailure = new Error(
+			`Serakki launch failed (${signal ?? code}). See the application startup error.`,
+		);
+});
+child.unref();
+console.log(`Opening Studio scene ${sceneName}.`);
+const launchStarted = performance.now();
+let target: z.infer<typeof TargetSchema>[number] | undefined;
+while (!target) {
+	if (launchFailure) throw launchFailure;
+	const candidates = (await targetsFn().catch(() => [])).filter((candidate) => {
+		if (candidate.type !== "page" || !URL.canParse(candidate.url)) return false;
+		const url = new URL(candidate.url);
+		return (
+			url.hostname === "127.0.0.1" &&
+			url.port === String(appPort) &&
+			url.pathname === "/desktop/studio/serakki-press/board" &&
+			url.searchParams.get("space") === scene.spaceUid &&
+			url.searchParams.get("launch") === launchId
+		);
+	});
+	if (candidates.length > 1) throw new Error("More than one prepared Press Board is open.");
+	target = candidates[0];
+	if (!target && performance.now() - launchStarted > 60_000)
+		throw new Error(
+			"Studio launch did not prepare the requested scene. Check the application startup error and control port.",
+		);
+	if (!target) await delayFn(100);
+}
+if (!target.webSocketDebuggerUrl) throw new Error("Studio Board has no Chromium control endpoint.");
+const socket = new WebSocket(target.webSocketDebuggerUrl);
 const pending = new Map<
 	number,
 	{
@@ -273,6 +339,7 @@ process.once("SIGINT", stopFn);
 process.once("SIGTERM", stopFn);
 let held = false;
 let boardId: string | undefined;
+let setPlaybackModeFn: ((mode: "manual" | "default") => Promise<unknown>) | undefined;
 let lastPoint = {
 	x: 0,
 	y: 0,
@@ -283,16 +350,25 @@ try {
 	});
 	await sendFn("Page.bringToFront");
 	boardId = await evaluateFn(`(() => {
-		let canvas=null;
+		let canvas=null; let bridge=null; let pointerId=1; const pressed=event=>{pointerId=event.pointerId;};
 		const ready=()=>{
 			const current=document.querySelector('[data-ui="BoardSurface"] canvas');
 			if(canvas&&canvas!==current)throw Error('The prepared Board canvas was retired.');
 			if(!current||!current.isConnected||document.hidden||!document.hasFocus()||document.querySelector('[data-ui="GameMenuBackdrop"],[data-ui="GameMenuStatus"],[data-ui="GameIntroduction"],[data-ui-cursor-scope="wait"]'))return false;
+			if(!canvas)current.addEventListener("pointerdown",pressed);
+			bridge=document.querySelector('[data-ui="StudioBoardPlayback"]');
+			if(!bridge||bridge.dataset.uiSpaceUid!==${JSON.stringify(scene.spaceUid)}||bridge.dataset.uiLaunch!==${JSON.stringify(launchId)})return false;
 			canvas=current;
 			return true;
 		};
 		return {
 			ready,
+ paused(){return bridge?.dataset.uiPaused === "true";},
+ mode(mode){return new Promise((resolve,reject)=>{
+ if(!bridge?.isConnected||bridge.dataset.uiLaunch!==${JSON.stringify(launchId)})return reject(Error("The prepared Studio Board was retired."));
+ bridge.dispatchEvent(new CustomEvent(${JSON.stringify(StudioPlaybackEvent)},{detail:{mode,replyFn:error=>error?reject(Error(error)):resolve(null)}}));
+ });},
+ cancel(){canvas?.dispatchEvent(new PointerEvent("pointercancel",{pointerId,bubbles:true,isPrimary:true}));},
 			frame(pose,queries){
 				if(!ready())throw Error('The prepared Board is no longer active.');
 				canvas.dispatchEvent(new CustomEvent(${JSON.stringify(CameraEvent)},{detail:pose}));
@@ -306,12 +382,12 @@ try {
 				return {rect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},locations};
 			},
 			hit(x,y){return document.elementFromPoint(x,y)===canvas;},
-			release(){canvas?.dispatchEvent(new CustomEvent(${JSON.stringify(CameraEvent)},{detail:null}));}
+			release(){canvas?.removeEventListener("pointerdown",pressed);canvas?.dispatchEvent(new CustomEvent(${JSON.stringify(CameraEvent)},{detail:null}));}
 		};
 	})()`);
 	if (!boardId) throw new Error("Could not acquire the prepared Board canvas.");
 	const callBoardFn = async (
-		method: "frame" | "hit" | "ready",
+		method: "frame" | "hit" | "ready" | "mode" | "cancel" | "paused",
 		args: readonly unknown[] = [],
 	) => {
 		const reply = z
@@ -329,20 +405,55 @@ try {
 						value,
 					})),
 					returnByValue: true,
+					awaitPromise: true,
 				}),
 			);
 		if (reply.exceptionDetails)
 			throw new Error(`Board command failed: ${JSON.stringify(reply.exceptionDetails)}`);
 		return reply.result.value;
 	};
+	setPlaybackModeFn = (mode) =>
+		callBoardFn("mode", [
+			mode,
+		]);
 	const armingStarted = performance.now();
-	console.log("Armed: reset the chosen Space definition, then Continue within 30 seconds.");
+	console.log("Waiting for the paused Studio Board.");
 	while ((await callBoardFn("ready")) !== true) {
 		controller.signal.throwIfAborted();
 		if (performance.now() - armingStarted > 30_000)
 			throw new Error("The prepared Board did not become ready.");
 		await delayFn(16, undefined, {
 			signal: controller.signal,
+		});
+	}
+	if ((await callBoardFn("paused")) !== true)
+		throw new Error("Studio must prepare the scene paused.");
+	const fullscreen = await sendFn("Runtime.evaluate", {
+		expression: `document.querySelector('[data-ui="StudioBoardViewport"]')?.dataset.uiFullscreen === "true"`,
+		returnByValue: true,
+	});
+	const alreadyFullscreen = z
+		.object({
+			result: z.object({
+				value: z.boolean(),
+			}),
+		})
+		.parse(fullscreen).result.value;
+	if (!alreadyFullscreen) {
+		for (const type of [
+			"rawKeyDown",
+			"keyUp",
+		])
+			await sendFn("Input.dispatchKeyEvent", {
+				type,
+				key: "f",
+				code: "KeyF",
+				windowsVirtualKeyCode: 70,
+			});
+		await sendFn("Runtime.evaluate", {
+			expression:
+				"new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))",
+			awaitPromise: true,
 		});
 	}
 	let activeSegment: (typeof pointerTrack)[number] | undefined;
@@ -499,6 +610,14 @@ try {
 			return waited ? performance.now() - waitingStarted : 0;
 		}
 	};
+	await stepFn(0);
+	console.log("Ready. Starting in 3 seconds.");
+	await delayFn(3000, undefined, {
+		signal: controller.signal,
+	});
+	await callBoardFn("mode", [
+		"default",
+	]);
 	let eventIndex = 0;
 	let pausedMs = 0;
 	const started = performance.now();
@@ -521,39 +640,18 @@ try {
 			signal: controller.signal,
 		});
 	}
-	console.log(`Finished ${sceneName}.`);
+	await setPlaybackModeFn("manual");
+	console.log(`Finished ${sceneName}; Studio is paused.`);
 } finally {
-	if (held) {
-		const menuOpen = await sendFn("Runtime.evaluate", {
-			expression: `!!document.querySelector('[data-ui="GameMenuBackdrop"],[data-ui="GameMenuStatus"]')`,
-			returnByValue: true,
-		})
-			.then(
-				(reply) =>
-					z
-						.object({
-							result: z.object({
-								value: z.boolean(),
-							}),
-						})
-						.parse(reply).result.value,
-			)
-			.catch(() => true);
-		if (!menuOpen)
-			for (const type of [
-				"rawKeyDown",
-				"keyUp",
-			])
-				await sendFn("Input.dispatchKeyEvent", {
-					type,
-					key: "Escape",
-					code: "Escape",
-					windowsVirtualKeyCode: 27,
-				}).catch(() => {});
-		await sendFn("Runtime.evaluate", {
-			expression:
-				"new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(null))))",
-			awaitPromise: true,
+	if (setPlaybackModeFn)
+		await setPlaybackModeFn("manual").catch((error) =>
+			console.error("Could not pause the retired Studio session:", error),
+		);
+
+	if (held && boardId) {
+		await sendFn("Runtime.callFunctionOn", {
+			objectId: boardId,
+			functionDeclaration: "function(){this.cancel();}",
 		}).catch(() => {});
 		await sendFn("Input.dispatchMouseEvent", {
 			type: "mouseReleased",
@@ -563,6 +661,7 @@ try {
 			pointerType: "mouse",
 		}).catch(() => {});
 	}
+
 	if (boardId)
 		await sendFn("Runtime.callFunctionOn", {
 			objectId: boardId,

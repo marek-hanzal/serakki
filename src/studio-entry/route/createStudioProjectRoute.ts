@@ -1,3 +1,4 @@
+import { StudioBoardLaunchSearchSchema } from "~/studio-board/schema/StudioBoardLaunchSearchSchema";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Result } from "effect";
@@ -16,13 +17,15 @@ export const createStudioProjectRoute = (
 ) => {
 	const syncRoutedStudioBoardGameFx = Effect.fn("syncRoutedStudioBoardGameFx")(function* (
 		project: ProjectPayloadSchema.Type | undefined,
+		launch?: StudioBoardLaunchSearchSchema.Type,
 	) {
 		if (project === undefined) return yield* releaseCurrentStudioBoardGameFx;
 		// Cached route data may precede a hard Refresh to a lower revision.
 		const current = yield* Atom.get(StudioProjectAtom(project.projectId));
-		yield* syncStudioBoardGameFx(current ?? project);
+		yield* syncStudioBoardGameFx(current ?? project, launch);
 	});
 	return createFileRoute(routeId)({
+		validateSearch: StudioBoardLaunchSearchSchema,
 		params: {
 			parse: ({ projectId }) => ({
 				projectId: Result.getOrThrowWith(
@@ -46,13 +49,16 @@ export const createStudioProjectRoute = (
 				)(),
 			staleReloadMode: "blocking",
 		},
-		onEnter: ({ context, loaderData, status }) => {
+		onEnter: ({ context, loaderData, status, search }) => {
 			// Router lifecycle also runs during SSR; stop before invoking the throwing client-only stub.
 			if (typeof window === "undefined") return;
 			return createClientOnlyFn(() => {
 				void context.rendererRuntime
 					.runPromise(
-						syncRoutedStudioBoardGameFx(status === "success" ? loaderData : undefined),
+						syncRoutedStudioBoardGameFx(
+							status === "success" ? loaderData : undefined,
+							search,
+						),
 					)
 					.catch((cause) =>
 						console.error(
@@ -62,12 +68,15 @@ export const createStudioProjectRoute = (
 					);
 			})();
 		},
-		onStay: ({ context, loaderData, status }) => {
+		onStay: ({ context, loaderData, status, search }) => {
 			if (typeof window === "undefined") return;
 			return createClientOnlyFn(() => {
 				void context.rendererRuntime
 					.runPromise(
-						syncRoutedStudioBoardGameFx(status === "success" ? loaderData : undefined),
+						syncRoutedStudioBoardGameFx(
+							status === "success" ? loaderData : undefined,
+							search,
+						),
 					)
 					.catch((cause) =>
 						console.error(

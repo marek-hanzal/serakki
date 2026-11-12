@@ -1,3 +1,5 @@
+import { readApplicationLaunchFx } from "./readApplicationLaunchFx";
+import { openStudioLaunchFx } from "./openStudioLaunchFx";
 import { registerRustShadowIpcFx } from "./registerRustShadowIpcFx";
 import { registerEnginePerformanceIpcFx } from "./diagnostics/registerEnginePerformanceIpcFx";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
@@ -56,6 +58,7 @@ import { admitApplicationInstanceFx } from "./admitApplicationInstanceFx";
 export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	backendScope: Scope.Closeable,
 	onDataPathsFn: (paths: SerakkiUserDataPaths) => void,
+	launchArguments: readApplicationLaunchFx.Output = {},
 ) {
 	const developerMode = process.argv.includes("--dev");
 	const parallelPreview =
@@ -66,7 +69,9 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 			app.quit();
 		});
 	});
-	yield* Effect.promise(() => app.whenReady());
+	// Steam identity selects its account-scoped data before admission; local launches can
+	// acquire Electron's singleton before Chromium creates its profile singleton.
+	if (process.argv.includes("--steam")) yield* Effect.promise(() => app.whenReady());
 
 	const steamAppId = SerakkiBuild.mode === "mini" ? 5475010 : 5475020;
 	const steamLibrary = match({
@@ -141,17 +146,33 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 					: undefined,
 		});
 	}).pipe(Effect.onError((cause) => Scope.close(backendScope, Exit.failCause(cause))));
+	let secondLaunchFn: ((argv: readonly string[], directory: string) => void) | undefined;
+	let pendingLaunch:
+		| {
+				readonly argv: readonly string[];
+				readonly directory: string;
+		  }
+		| undefined;
 	if (
 		!(yield* admitApplicationInstanceFx(
 			userDataPaths.root,
 			process.argv.includes("--steam"),
 			parallelPreview,
+			(argv, directory) => {
+				if (secondLaunchFn === undefined)
+					pendingLaunch = {
+						argv,
+						directory,
+					};
+				else secondLaunchFn(argv, directory);
+			},
 		))
 	) {
 		yield* Scope.close(backendScope, Exit.void);
 		app.quit();
 		return;
 	}
+	yield* Effect.promise(() => app.whenReady());
 	yield* Effect.sync(() => onDataPathsFn(userDataPaths));
 	const resetSucceeded = yield* consumeApplicationHardResetFx(userDataPaths).pipe(
 		Effect.match({
@@ -557,8 +578,20 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		nativeTheme.themeSource = "dark";
 	});
 
+	const resolveStudioUrlFx = (studio: readApplicationLaunchFx.Studio) =>
+		studioProjectServiceOwnership.type === "ready"
+			? openStudioLaunchFx(
+					studioProjectServiceOwnership.repository,
+					localServer.origin,
+					studio,
+				)
+			: Effect.fail(new Error("Studio storage is unavailable."));
+	const rendererUrl =
+		launchArguments.studio === undefined
+			? `${localServer.origin}/desktop`
+			: yield* resolveStudioUrlFx(launchArguments.studio);
 	const trustedRenderer = yield* createTrustedRendererFx({
-		rendererUrl: `${localServer.origin}/desktop`,
+		rendererUrl,
 	});
 	const packagedCliLauncherPath = join(process.resourcesPath, "serakki-cli");
 	const transientMacAppPath =
@@ -666,7 +699,68 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 			}).pipe(Effect.tap((window) => platform.attachWindowFx(window))),
 		),
 	);
+
 	yield* createWindowFx;
+	const launchGate = yield* Semaphore.make(1);
+	secondLaunchFn = (argv, directory) => {
+		void ElectronMainRuntime.runPromise(
+			launchGate.withPermits(1)(
+				Effect.gen(function* () {
+					const next = yield* readApplicationLaunchFx(argv, directory);
+					yield* writeApplicationSafelyFx({
+						level: "info",
+						message: "Studio launch requested",
+						body: `Launch: ${next.studio?.launch ?? "none"}`,
+					});
+					if (next.studio === undefined) return;
+					const window = BrowserWindow.getAllWindows()[0];
+					if (window === undefined) return;
+					const pathname = new URL(window.webContents.getURL()).pathname;
+					if (
+						pathname !== "/desktop/main-menu" &&
+						!/^\/desktop\/studio\/[^/]+\/board\/?$/u.test(pathname)
+					)
+						return yield* Effect.fail(
+							new Error(
+								"Return to the Studio Board before launching a scene. Unsaved editor forms are preserved.",
+							),
+						);
+					if (
+						next.controlPort !== undefined &&
+						next.controlPort !== launchArguments.controlPort
+					)
+						return yield* Effect.fail(
+							new Error(
+								"The running application uses another control port. Restart it with the requested --control port.",
+							),
+						);
+					const url = yield* resolveStudioUrlFx(next.studio);
+					yield* Effect.promise(() => window.loadURL(url));
+					yield* writeApplicationSafelyFx({
+						level: "info",
+						message: "Studio launch opened",
+						body: `Launch: ${next.studio.launch}`,
+					});
+				}),
+			),
+		).catch((cause: unknown) => {
+			console.error(
+				"Serakki Studio launch failed",
+				formatApplicationDiagnosticTextFn({
+					value: cause,
+					pathRoots,
+				}),
+			);
+			dialog.showErrorBox(
+				"Serakki could not open the Studio scene",
+				cause instanceof Error ? cause.message : String(cause),
+			);
+		});
+	};
+	if (pendingLaunch !== undefined) {
+		secondLaunchFn(pendingLaunch.argv, pendingLaunch.directory);
+		pendingLaunch = undefined;
+	}
 	yield* writeApplicationSafelyFx({
 		level: "info",
 		message: "Main window loaded",

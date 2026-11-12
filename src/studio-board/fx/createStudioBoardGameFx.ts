@@ -13,6 +13,8 @@ export namespace createStudioBoardGameFx {
 	export interface Props {
 		readonly project: ProjectPayloadSchema.Type;
 		readonly startPaused: boolean;
+		readonly spaceUid?: string;
+		readonly launchId?: string;
 	}
 }
 
@@ -20,7 +22,27 @@ export namespace createStudioBoardGameFx {
 export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(function* ({
 	project,
 	startPaused,
+	spaceUid,
+	launchId,
 }: createStudioBoardGameFx.Props) {
+	const config =
+		spaceUid === undefined
+			? project.config
+			: {
+					...project.config,
+					start: {
+						...project.config.start,
+						currentSpaceUid: spaceUid,
+						initialSpaceUids: [
+							...new Set([
+								...project.config.start.initialSpaceUids,
+								spaceUid,
+							]),
+						],
+					},
+				};
+	if (spaceUid !== undefined && !project.config.spaces?.some((space) => space.uid === spaceUid))
+		return yield* Effect.fail(new Error(`Unknown Studio Board Space: ${spaceUid}`));
 	const scope = yield* Scope.make();
 	return yield* Effect.gen(function* () {
 		const resourceSession = yield* (yield* ProjectResourceUrls).openSessionFx(
@@ -30,7 +52,7 @@ export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(func
 		const diagnostics = yield* installGameDiagnosticsFx({
 			projectId: project.projectId,
 			projectRevision: project.revision,
-			config: project.config,
+			config,
 			restored: false,
 			runRendererEffectFn: Effect.runSync,
 			sessionId,
@@ -39,7 +61,7 @@ export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(func
 			sessionId,
 			diagnosticsFn: diagnostics.acceptFn,
 			open: {
-				config: serializeGameConfigFn(project.config),
+				config: serializeGameConfigFn(config),
 				initial: {
 					kind: "new",
 				},
@@ -82,7 +104,7 @@ export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(func
 		);
 		return {
 			...client,
-			config: project.config,
+			config,
 			resources: project.resources.map(({ uid, type }) => ({
 				uid,
 				type,
@@ -92,6 +114,7 @@ export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(func
 			disposeWithoutSaveFx: disposeFx,
 			projectId: project.projectId,
 			projectRevision: project.revision,
+			launchId,
 			getResourceUrlFn: (resourceUid) => {
 				const resource = resourcesByUid.get(resourceUid);
 				if (resource === undefined)

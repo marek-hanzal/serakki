@@ -1,3 +1,4 @@
+import type { StudioBoardLaunchSearchSchema } from "~/studio-board/schema/StudioBoardLaunchSearchSchema";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import type { StudioBoardModeSchema } from "~/studio-board/schema/StudioBoardModeSchema";
@@ -77,12 +78,15 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 			) => void;
 		}>();
 		let routedProjectId: string | undefined;
+		let launch: StudioBoardLaunchSearchSchema.Type | undefined;
 		const createResourceFx = (project: ProjectPayloadSchema.Type) =>
 			SubscriptionRef.get(manualMode).pipe(
 				Effect.flatMap((startPaused) =>
 					createStudioBoardGameFx({
 						project,
 						startPaused,
+						spaceUid: launch?.space,
+						launchId: launch?.launch,
 					}),
 				),
 				Effect.provideService(RendererLifecycle, hostLifecycle),
@@ -160,11 +164,28 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 			});
 		const syncFx: StudioBoardGameResource["syncFx"] = Effect.fn(
 			"StudioBoardGameResourceFx.syncFx",
-		)((project) =>
+		)((project, requestedLaunch) =>
 			lifecycle.withPermits(1)(
 				Effect.gen(function* () {
+					if (ownsNewerRevisionFn(yield* SubscriptionRef.get(state), project)) return;
+					if (
+						requestedLaunch?.space !== undefined &&
+						!project.config.spaces?.some((space) => space.uid === requestedLaunch.space)
+					)
+						return yield* Effect.fail(
+							new Error(`Unknown Studio Board Space: ${requestedLaunch.space}`),
+						);
+					const fresh =
+						requestedLaunch?.launch !== undefined &&
+						(routedProjectId !== project.projectId ||
+							launch?.launch !== requestedLaunch.launch);
+					if (routedProjectId !== project.projectId) launch = undefined;
 					routedProjectId = project.projectId;
-					yield* syncOwnedProjectFx(project);
+					if (fresh) {
+						launch = requestedLaunch;
+						yield* SubscriptionRef.set(manualMode, requestedLaunch.paused ?? false);
+					}
+					yield* syncOwnedProjectFx(project, fresh);
 				}).pipe(Effect.uninterruptible),
 			),
 		);
@@ -193,6 +214,7 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 			.withPermits(1)(
 				Effect.gen(function* () {
 					routedProjectId = undefined;
+					launch = undefined;
 					if (current !== undefined) {
 						const owned = current;
 						const release = yield* Effect.exit(owned.game.disposeWithoutSaveFx);

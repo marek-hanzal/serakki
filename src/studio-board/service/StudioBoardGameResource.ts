@@ -1,3 +1,4 @@
+import type { StudioBoardLaunchSearchSchema } from "~/studio-board/schema/StudioBoardLaunchSearchSchema";
 import type { StudioBoardModeSchema } from "~/studio-board/schema/StudioBoardModeSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { type Cause, Context, type Effect, type SubscriptionRef } from "effect";
@@ -63,7 +64,10 @@ export interface StudioBoardGameResource {
 		expectedGame: StudioBoardGame,
 	) => Effect.Effect<void, unknown, never>;
 	/** Claims the routed project before synchronizing its latest loaded revision. */
-	readonly syncFx: (project: ProjectPayloadSchema.Type) => Effect.Effect<void, unknown, never>;
+	readonly syncFx: (
+		project: ProjectPayloadSchema.Type,
+		launch?: StudioBoardLaunchSearchSchema.Type,
+	) => Effect.Effect<void, unknown, never>;
 	/** Synchronizes a committed revision only while its project still owns the route. */
 	readonly publishFx: (project: ProjectPayloadSchema.Type) => Effect.Effect<void, unknown, never>;
 	readonly releaseCurrentFx: Effect.Effect<void, unknown, never>;

@@ -50,14 +50,10 @@ The production-desk Note
 links the whole workflow. The 26 original Mini Spaces remain available because
 authored rules and supporting Spaces refer to them.
 
-The default Board starts in the named Garden Space. Before another take, select
-that scene's `spaceUid` as the current Space and include it in the Project's
-initial global Space list, preserving other gameplay startup rooms. Reset the
-Board or Build and start a new Game. Each timeline resolves the shared global
-instance of its own named Space definition; no numeric capture slot remains.
-The live Space definition selector explicitly rebuilds the current instance
-without changing its identity. MCP `reset_space` targets an exact initialized
-instance ID returned by runtime inspection and does not navigate.
+`argc press play <name>` opens Studio directly on a fresh, paused session of that
+scene's named Space. Supporting startup rooms stay available. Project Start is
+never rewritten, and no per-take game Build is needed. Repeating the command
+creates a new session even for the same scene.
 
 Spaces store dimensions and placements. The timeline JSONs separately own
 camera paths, gestures and timing. Original clocks, random movement, job duration
@@ -148,47 +144,52 @@ remain unchanged. Working files stay under `.out/press/graphics/`.
 ## External scene playback
 
 [`production/press.ts`](production/press.ts) animates camera and native mouse
-input in an actual Serakki Game window. It does not record, capture screenshots,
-request saves, reset gameplay or write evidence. Record the application externally.
+input in the actual Studio Board window. Each play prepares a fresh ephemeral
+session. It does not record, capture screenshots, request saves or write evidence.
+Record the application externally.
 All 18 PR sets and three About chapters have named timelines.
 [`garden`](production/scenes/garden.json) plays the full water → magpie → dirty
 sprout → shower gag. [`about-apple`](production/scenes/about-apple.json) follows
 the returning roasted magpie wherever its ordinary movement takes it.
 
-Use one ordinary Serakki instance with Chromium control enabled. From the
-repository root:
+Build the current native application once after engine/application changes:
 
 ```sh
-argc press start
-```
-
-`start` delegates to the ordinary `dev --control --project game/serakki-press`
-command. Prepare the chosen named Space in Project Start, then Build for
-Game after authoring changes. Open New Game or use Start over for a fresh take.
-A paused old world retains its existing clock phases and actor positions.
-
-Start playback while the introduction or reset menu holds the fresh world. The
-player reports **Armed**, waits up to 30 seconds, and starts when you Continue
-and the Board becomes ready. An already ready Board starts immediately. The
-animator does not reset, restore saves, select Spaces or skip the introduction.
-It controls the one open Press Game Board.
-In a second terminal:
-
-```sh
+argc build-macos --project game/serakki-press
+argc press list
 argc press play garden
 ```
 
-List available playable scenes with `argc press list`; this works without a
-running application. A scene's name is its filename without `.json` under
-[`production/scenes/`](production/scenes), using lower-case words separated by
-hyphens. Add a timeline there and it becomes available automatically. Studio
-Spaces become playable after their timeline is authored; `list` shows timelines.
+`play` launches the prepared application with `--studio <project directory>`,
+`--space <Space UID>`, `--paused` and `--control <port>`. It waits for the exact
+new session, expands the Board with F, sets the opening camera/cursor, counts
+down three seconds and starts ordinary gameplay with directing. Completion or
+interruption pauses the owned session. Interruption cancels a held drag before
+releasing the native mouse button. Record the application externally.
 
-The animator connects to Chromium control on port 9222 and discovers the one
-loopback Press Game Board among its pages. Optional `--port` selects another
-Chromium control port. It needs no application data directory or application
-address. It emulates renderer focus through CDP and restores it on exit. Keep
-the window visible, not minimized or hidden.
+The default application is `.out/preview/macos/game/mac-arm64/Serakki Preview.app`;
+`--app` accepts another prepared `.app` or native executable. `--port` selects the
+loopback Chromium control port (default 9222). An existing compatible application
+accepts repeat launches from its plain Studio Board or main menu; return from
+editing forms first. A running instance's control port cannot change.
+
+For a separate instance alongside your normal Studio:
+
+```sh
+argc press play garden --port 9223 --app-port 32426 --data .out/press-player/native
+```
+
+Explicit `--data` isolates application and Chromium data; `--app-port` selects
+its HTTP listener. Repeat the same command to prepare another clean take in that
+instance. The normal application's project and live Board remain independent.
+`argc press start` remains an optional development launch; `play` needs no prior
+manual launch. Scene discovery, timelines and short names belong to this project.
+
+The player supplies an invocation UUID through `--launch` and accepts only the
+matching acquired Studio session. Failed launches cannot replay an old matching
+Board. Playback uses the exact mounted `StudioBoardPlayback` event bridge to
+acknowledge automatic/manual simulation changes; it installs no runtime global.
+Keep the window visible while playing.
 
 Camera keyframes carry the ordinary `camera` pose command: Board-relative center
 and absolute zoom. Pointer keyframes use continuous **cell coordinates**, so
@@ -222,8 +223,8 @@ left clicks on their Press `direct` actors.
 Mouse press/move/release uses native Chromium input and the current game cursor.
 Ordinary hit testing, merge rules and clocks remain active. A retired canvas,
 hidden window or open menu stops animation. Interruption cancels a held drag
-through the real menu blocker before release; camera and focus ownership are
-released on exit.
+through ordinary pointer cancellation before release; camera and focus ownership
+are released on exit.
 
 ```sh
 argc tool node_modules/typescript/lib/tsc.js \
