@@ -7,7 +7,15 @@ import { useMemo, type MouseEvent, type ReactNode } from "react";
 import { useGamePreviewController } from "~/game-selector/ui/useGamePreviewController";
 import { AnimatePresence, motion } from "motion/react";
 import type { useGameDirectorySelectorActions } from "~/game-selector/ui/useGameDirectorySelectorActions";
-import { FolderKanban, FolderOpen, FolderX, PackageOpen, Play, Trash2 } from "lucide-react";
+import {
+	FolderKanban,
+	FolderOpen,
+	FolderX,
+	LoaderCircle,
+	PackageOpen,
+	Play,
+	Trash2,
+} from "lucide-react";
 
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
@@ -150,16 +158,26 @@ const CatalogOpenLink = ({
 const GamePreview = ({
 	iconUrl,
 	kind,
+	opening = false,
 	pending = false,
 }: {
 	readonly kind: "directory" | "project";
+	readonly opening?: boolean;
 } & useGamePreviewController.Props) => {
 	const preview = useGamePreviewController({
 		iconUrl,
 		pending,
 	});
 	return (
-		<div className="absolute inset-0 grid place-items-center bg-[color-mix(in_srgb,var(--ak-accent)_8%,var(--ak-canvas))] group-data-[ui-locked=true]/game:saturate-35">
+		<div
+			className="group/preview absolute inset-0 grid place-items-center bg-[color-mix(in_srgb,var(--ak-accent)_8%,var(--ak-canvas))] group-data-[ui-locked=true]/game:saturate-35"
+			{...readDataUiFn({
+				dataUi: "GamePreview",
+				state: {
+					opening,
+				},
+			})}
+		>
 			{match(preview)
 				.with(
 					{
@@ -181,7 +199,7 @@ const GamePreview = ({
 							key={key}
 							src={url}
 							alt=""
-							className="size-full object-contain p-4 transition-transform duration-300 ease-out group-hover/game:scale-105"
+							className="size-full object-contain p-4 transition-[transform,opacity] duration-300 ease-out group-hover/game:scale-105 group-data-[ui-opening=true]/preview:opacity-60"
 							onFailureFn={onFailureFn}
 						/>
 					),
@@ -198,6 +216,9 @@ const GamePreview = ({
 						),
 				)
 				.exhaustive()}
+			{opening ? (
+				<LoaderCircle className="pointer-events-none absolute size-8 animate-spin text-accent" />
+			) : null}
 		</div>
 	);
 };
@@ -517,7 +538,7 @@ export const YourGamesList = ({
 										<GamePreview
 											iconUrl={candidate.iconUrl}
 											kind="project"
-											pending={
+											opening={
 												openingProjectId === candidate.project.projectId
 											}
 										/>
