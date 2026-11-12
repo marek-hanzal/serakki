@@ -17,7 +17,7 @@ import { Scrollable } from "~/ui/ui/Scrollable";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 
 /** Lists accepted definitions, independently of current Board availability. */
-const GroupInputMembers = ({ group }: { readonly group: string }) => {
+const GroupInputMembers = ({ groupUid }: { readonly groupUid: string }) => {
 	const game = useGameEngine();
 	const { translate } = useGameTranslation();
 	const { translateItemFn } = useGamePackTranslation();
@@ -27,7 +27,7 @@ const GroupInputMembers = ({ group }: { readonly group: string }) => {
 		],
 		selector: {
 			type: "group",
-			group,
+			groupUid,
 		},
 	});
 	return (
@@ -364,14 +364,15 @@ export const ItemLineInputs = ({
 						{
 							type: "group",
 						},
-						({ group }) => ({
-							title: `${translate("Group")}: ${group}`,
-							groupMembers: <GroupInputMembers group={group} />,
+						({ groupUid }) => ({
+							title: `${translate("Group")}: ${game.config.groups.find(({ uid }) => uid === groupUid)?.title ?? ""}`,
+							groupMembers: <GroupInputMembers groupUid={groupUid} />,
 							artwork: (
 								<span className="grid size-[var(--ak-item-detail-line-input-size)] place-content-center gap-1 rounded-xl bg-canvas/70 p-2 text-accent group-data-[ui-compact=true]/line-inputs:size-23 group-data-[ui-compact=true]/line-inputs:group-data-[ui-layout=strip]/line-inputs:size-22">
 									<Tags className="mx-auto size-9" />
 									<span className="line-clamp-2 text-xs font-semibold text-foreground">
-										{group}
+										{game.config.groups.find(({ uid }) => uid === groupUid)
+											?.title ?? ""}
 									</span>
 								</span>
 							),

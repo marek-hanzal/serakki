@@ -15,7 +15,7 @@ export const matchesItemSelectorFn = ({
 		case "item":
 			return selector.itemUid === item.uid;
 		case "group":
-			return item.groups?.includes(selector.group) ?? false;
+			return item.groups?.includes(selector.groupUid) ?? false;
 		default:
 			return selector satisfies never;
 	}

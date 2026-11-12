@@ -36,46 +36,56 @@ it("keeps Production and Interval Move targets distinct from Self through admiss
 			],
 		});
 	const config = prepareGameConfigFn(
-		configFn({
-			A: itemFn("A", {
-				groups: [
-					"Goals",
-				],
+		configFn(
+			{
+				A: itemFn("A", {
+					groups: [
+						"Goals",
+					],
 
-				production: {
-					lines: [
+					production: {
+						lines: [
+							{
+								uid: "move-to-b",
+								title: "Move to B",
+								runtimeMs: 0,
+								ui: "default",
+								input: [],
+								outcome: outcomesFn({
+									type: "item",
+									itemUid: "B",
+								}),
+							},
+						],
+					},
+				}),
+				B: itemFn("B", {
+					groups: [
+						"Goals",
+					],
+				}),
+				C: itemFn("C", {
+					interval: [
 						{
-							uid: "move-to-b",
-							title: "Move to B",
-							runtimeMs: 0,
-							ui: "default",
-							input: [],
-							outcome: outcomesFn({
-								type: "item",
-								itemUid: "B",
+							uid: "interval",
+							intervalMs: 100,
+							...outcomesFn({
+								type: "group",
+								groupUid: "Goals",
 							}),
 						},
 					],
-				},
-			}),
-			B: itemFn("B", {
+				}),
+			},
+			{
 				groups: [
-					"Goals",
-				],
-			}),
-			C: itemFn("C", {
-				interval: [
 					{
-						uid: "interval",
-						intervalMs: 100,
-						...outcomesFn({
-							type: "group",
-							group: "Goals",
-						}),
+						uid: "Goals",
+						title: "Goals",
 					},
 				],
-			}),
-		}),
+			},
+		),
 	);
 	const facts = compileGraphFactsFn(config);
 	expect(
@@ -139,6 +149,12 @@ it("keeps Production and Interval Move targets distinct from Self through admiss
 	const broken = {
 		...config,
 		itemById: new Map(config.itemById),
+		groups: [
+			{
+				uid: "Goals",
+				title: "Goals",
+			},
+		],
 	};
 	broken.itemById.delete("B");
 	expect(
@@ -188,7 +204,7 @@ it("keeps Production and Interval Move targets distinct from Self through admiss
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: "SELECT s.value AS subject_item_uid,o.move_selector_type,o.move_item_uid,o.move_group_name,g.source_json AS operation_source FROM outcomes o JOIN graph_operations g ON g.id=o.operation_id JOIN json_each(CASE WHEN g.kind='interval' THEN json_array(o.owner_item_uid) ELSE json_extract(g.json,'$.selfItemUids') END) s WHERE o.type='move' ORDER BY s.value",
+				query: "SELECT s.value AS subject_item_uid,o.move_selector_type,o.move_item_uid,o.move_group_uid,g.source_json AS operation_source FROM outcomes o JOIN graph_operations g ON g.id=o.operation_id JOIN json_each(CASE WHEN g.kind='interval' THEN json_array(o.owner_item_uid) ELSE json_extract(g.json,'$.selfItemUids') END) s WHERE o.type='move' ORDER BY s.value",
 			}),
 		);
 		expect(
@@ -201,7 +217,7 @@ it("keeps Production and Interval Move targets distinct from Self through admiss
 				subject_item_uid: "A",
 				move_selector_type: "item",
 				move_item_uid: "B",
-				move_group_name: null,
+				move_group_uid: null,
 				operation_source: JSON.stringify([
 					"items",
 					"A",
@@ -214,7 +230,7 @@ it("keeps Production and Interval Move targets distinct from Self through admiss
 				subject_item_uid: "C",
 				move_selector_type: "group",
 				move_item_uid: null,
-				move_group_name: "Goals",
+				move_group_uid: "Goals",
 				operation_source: JSON.stringify([
 					"items",
 					"C",

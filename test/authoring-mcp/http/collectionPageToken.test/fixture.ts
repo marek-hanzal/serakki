@@ -42,6 +42,7 @@ export const createCollectionProjectFixtureFn = (repository: McpHarness["reposit
 							title: "Audit Night",
 						},
 					],
+					groups: [],
 				},
 				resources: [
 					...jobTestResources,

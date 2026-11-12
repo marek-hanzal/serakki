@@ -95,6 +95,7 @@ const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): G
 	tutorialSeen,
 	resolveResourceFn: () => undefined,
 	config: prepareGameConfigFn({
+		groups: [],
 		counters: [],
 		meta: {
 			id: "entry",

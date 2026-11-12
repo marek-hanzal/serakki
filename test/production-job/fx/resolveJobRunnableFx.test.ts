@@ -35,6 +35,7 @@ const facts = [
 	},
 ];
 const config = GameConfigSchema.parse({
+	groups: [],
 	counters: [],
 	materials: [
 		"owner-art",

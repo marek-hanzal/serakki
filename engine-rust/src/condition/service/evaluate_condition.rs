@@ -150,7 +150,7 @@ fn condition_error(
         ConditionFailure::MissingCounter { counter_uid } => {
             format!("missing-counter {counter_uid}")
         }
-        ConditionFailure::MissingGroup { group } => format!("missing-group {group}"),
+        ConditionFailure::MissingGroup { group_uid } => format!("missing-group {group_uid}"),
         ConditionFailure::MissingSpace { space_uid, .. } => format!("missing-space {space_uid}"),
         ConditionFailure::MissingAtmosphere { atmosphere_uid, .. } => {
             format!("missing-atmosphere {atmosphere_uid}")
@@ -204,20 +204,15 @@ fn admit_selector(
                 ))
             }
         }
-        Selector::Group { group } => {
-            if context
-                .config
-                .items
-                .values()
-                .any(|item| item.groups.contains(group))
-            {
+        Selector::Group { group_uid } => {
+            if context.config.group_uids.contains(group_uid) {
                 Ok(())
             } else {
                 Err(condition_error(
                     context,
                     provenance,
                     ConditionFailure::MissingGroup {
-                        group: group.clone(),
+                        group_uid: group_uid.clone(),
                     },
                 ))
             }
@@ -630,12 +625,12 @@ fn matches_selector(selector: &Selector, item: &RuntimeItem, config: &GameConfig
     match selector {
         Selector::Any => true,
         Selector::Item { item_uid } => *item_uid == item.item_uid,
-        Selector::Group { group } => config
+        Selector::Group { group_uid } => config
             .items
             .get(&item.item_uid)
             .expect("A pinned canonical Item retains its immutable definition")
             .groups
-            .contains(group),
+            .contains(group_uid),
     }
 }
 

@@ -18,6 +18,7 @@ const baseItem = ({ id }: { id: string }) => {
 };
 
 export const inputRuntimeTestConfig = GameConfigSchema.parse({
+	groups: [],
 	counters: [],
 	materials: [
 		"workshop",

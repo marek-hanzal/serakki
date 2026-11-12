@@ -50,6 +50,7 @@ const expiryLineFn = (uid: string, outcome: ReturnType<typeof guaranteedOutput>)
 
 export const createTemporaryLifetimeTestConfig = () =>
 	GameConfigSchema.parse({
+		groups: [],
 		counters: [],
 		materials: [
 			"blocker",

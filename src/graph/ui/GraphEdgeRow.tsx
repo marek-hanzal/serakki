@@ -1,3 +1,4 @@
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphOperationOutcomeFn } from "~/graph/fn/readGraphOperationOutcomeFn";
@@ -167,6 +168,7 @@ export const GraphEdgeRow = ({
 	readonly nodes: readonly GraphNode[];
 	readonly operation?: GraphOperation;
 }) => {
+	const project = useStudioProject();
 	const annotations = edge.annotations;
 	const table = operation === undefined ? undefined : readGraphOperationOutcomeFn(operation);
 	const set = readOutcomeSetsFn(table)[annotations.setIndex ?? 0];
@@ -270,7 +272,8 @@ export const GraphEdgeRow = ({
 								{
 									type: "group",
 								},
-								({ group }) => ` · Group: ${group}`,
+								({ groupUid }) =>
+									` · Group: ${project.config.groups.find(({ uid }) => uid === groupUid)?.title ?? "Missing Group"}`,
 							)
 							.otherwise(() => null)}
 					</span>

@@ -108,7 +108,7 @@
 										"distance": "any",
 										"selector": {
 											"type": "group",
-											"group": "A"
+											"groupUid": "A"
 										}
 									}
 								},
@@ -119,7 +119,7 @@
 										"distance": "any",
 										"selector": {
 											"type": "group",
-											"group": "B"
+											"groupUid": "B"
 										}
 									}
 								},
@@ -130,7 +130,7 @@
 										"distance": "any",
 										"selector": {
 											"type": "group",
-											"group": "C"
+											"groupUid": "C"
 										}
 									}
 								}
@@ -309,6 +309,20 @@
 			{
 				"uid": "charge",
 				"title": "Charge"
+			}
+		],
+		"groups": [
+			{
+				"uid": "A",
+				"title": "A"
+			},
+			{
+				"uid": "B",
+				"title": "B"
+			},
+			{
+				"uid": "C",
+				"title": "C"
 			}
 		]
 	},

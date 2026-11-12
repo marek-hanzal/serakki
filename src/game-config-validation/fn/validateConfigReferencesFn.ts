@@ -129,11 +129,11 @@ const validateSelectorReferenceFn = ({
 			{
 				type: "group",
 			},
-			({ group }) => ({
-				exists: groups.has(group),
-				field: "group",
+			({ groupUid }) => ({
+				exists: groups.has(groupUid),
+				field: "groupUid",
 				type: DiagnosticRecordEntityEnumSchema.enum.Group,
-				id: group,
+				id: groupUid,
 			}),
 		)
 		.exhaustive();
@@ -871,6 +871,38 @@ const validateItemOutcomeReferencesFn = ({
 	return diagnostics;
 };
 
+const validateGroupMembershipReferencesFn = ({
+	items,
+	groups,
+	provenance,
+}: {
+	readonly items: readonly ItemSchema.Type[];
+	readonly groups: ReadonlySet<string>;
+	readonly provenance: GameSourceProvenance;
+}): GameDiagnosticsSchema.Type => {
+	const diagnostics: GameDiagnosticsSchema.Type = [];
+	for (const item of items) {
+		for (const [index, groupUid] of (item.groups ?? []).entries()) {
+			if (groups.has(groupUid)) continue;
+			diagnostics.push({
+				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+				severity: DiagnosticSeverityEnumSchema.enum.Error,
+				path: [
+					"items",
+					item.uid,
+					"groups",
+					index,
+				],
+				source: provenance.itemSourceById.get(item.uid),
+				message: `Item ${item.uid} references missing Group ${groupUid}.`,
+				reference: DiagnosticRecordEntityEnumSchema.enum.Group,
+				referenceId: groupUid,
+			});
+		}
+	}
+	return diagnostics;
+};
+
 export namespace validateConfigReferencesFn {
 	export interface Props {
 		config: GameConfig;
@@ -904,7 +936,14 @@ export const validateConfigReferencesFn = ({
 	const items = [
 		...config.itemById.values(),
 	];
-	const groups = new Set(items.flatMap((item) => item.groups ?? []));
+	const groups = new Set(config.groups.map(({ uid }) => uid));
+	diagnostics.push(
+		...validateGroupMembershipReferencesFn({
+			items,
+			groups,
+			provenance,
+		}),
+	);
 	const materialUids = new Set(config.materials.map(({ uid }) => uid));
 	for (const usage of readMaterialUsagesFn(config)) {
 		if (usage.kind !== "atmosphere" || materialUids.has(usage.materialUid)) continue;

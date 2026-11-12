@@ -4,11 +4,10 @@ import { createItemAuthoringValidatorFn } from "~/item-authoring/fn/createItemAu
 import { FormSchema } from "./FormSchema";
 import { z } from "zod";
 import type { FormValues } from "~/item-authoring/type/FormValues";
-import { applyGroupMembershipChangesFn } from "~/item-authoring/fn/applyGroupMembershipChangesFn";
 
 /** Gives the Studio field-level feedback from the same decision used for saving. */
 export const createFormSchema = (project: Pick<ProjectPayloadSchema.Type, "config">) => {
-	const validateSavedConfigItemFn = createItemAuthoringValidatorFn(project.config);
+	const validateItemFn = createItemAuthoringValidatorFn(project.config);
 	return z.custom<FormValues>().transform((values, context) => {
 		const parsed = FormSchema.safeParse(values);
 		if (!parsed.success) {
@@ -21,25 +20,7 @@ export const createFormSchema = (project: Pick<ProjectPayloadSchema.Type, "confi
 				});
 			return z.NEVER;
 		}
-		const candidate = applyGroupMembershipChangesFn({
-			config: project.config,
-			changes: values.groupMembershipChanges,
-		});
-		if (!candidate.success) {
-			context.addIssue({
-				code: "custom",
-				path: [
-					"groups",
-				],
-				message: candidate.message,
-			});
-			return z.NEVER;
-		}
 		const item = parsed.data;
-		const validateItemFn =
-			candidate.config === project.config
-				? validateSavedConfigItemFn
-				: createItemAuthoringValidatorFn(candidate.config, project.config);
 		for (const issue of validateItemFn(item))
 			context.addIssue({
 				code: "custom",

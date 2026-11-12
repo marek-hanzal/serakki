@@ -20,7 +20,7 @@ fn matches(definition: &ItemDefinition, item_uid: &str, selector: &Selector) -> 
     match selector {
         Selector::Any => true,
         Selector::Item { item_uid: expected } => expected == item_uid,
-        Selector::Group { group } => definition.groups.contains(group),
+        Selector::Group { group_uid } => definition.groups.contains(group_uid),
     }
 }
 

@@ -25,7 +25,7 @@ export type GraphDiscoveryOperation = {
 			readonly ownership: "source" | "receiver";
 			readonly selectorType: "item" | "group" | "any";
 			readonly target?: string;
-			readonly targetGroup?: string;
+			readonly targetGroupUid?: string;
 	  }
 	| {
 			readonly kind: "interaction-branch";

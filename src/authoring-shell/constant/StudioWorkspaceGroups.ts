@@ -16,6 +16,10 @@ export const StudioWorkspaceGroups = [
 				description: "Shared identities & authored usage",
 			},
 			{
+				id: "groups",
+				description: "Shared identities & Item membership",
+			},
+			{
 				id: "spaces",
 				description: "Rooms & starting layouts",
 			},

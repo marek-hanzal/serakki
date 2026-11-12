@@ -102,6 +102,7 @@ export const createClockConfig = (
 	counters: GameConfigSchema.Type["counters"] = [],
 ) =>
 	GameConfigSchema.parse({
+		groups: [],
 		counters,
 		materials: [
 			"clock",

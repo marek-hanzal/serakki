@@ -116,8 +116,8 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					{
 						type: "group",
 					},
-					({ group }) => ({
-						group,
+					({ groupUid }) => ({
+						groupUid,
 					}),
 				)
 				.otherwise(() => ({})),
@@ -136,13 +136,13 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					},
 					({ target }) => ({
 						selectorType: target?.type,
-						group: match(target)
+						groupUid: match(target)
 							.with(
 								{
 									type: "group",
-									group: P.select(),
+									groupUid: P.select(),
 								},
-								(group) => group,
+								(groupUid) => groupUid,
 							)
 							.otherwise(() => undefined),
 					}),

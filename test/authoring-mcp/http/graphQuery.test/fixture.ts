@@ -197,6 +197,7 @@ export const createGraphDiscoveryFixtureFn = async () => {
 				title: "Beagle Puppy With Fawn",
 			},
 		},
+		groups: [],
 	});
 	await Effect.runPromise(
 		harness.repository.createProjectFx({

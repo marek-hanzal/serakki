@@ -42,6 +42,7 @@ const workerFuelLineUid = "line:worker:fuel";
 const upgradeLineUid = "line:upgrade:construct";
 
 const config = GameConfigSchema.parse({
+	groups: [],
 	counters: [],
 	materials: [
 		workerItemId,

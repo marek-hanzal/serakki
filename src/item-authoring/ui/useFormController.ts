@@ -62,7 +62,6 @@ export namespace useFormController {
 
 const readFormValuesFn = (item: ItemSchema.Type): FormValues => ({
 	...item,
-	groupMembershipChanges: {},
 	counters: item.counters ?? [],
 	description: item.description ?? "",
 	keywords: item.keywords ?? "",
@@ -232,7 +231,6 @@ export const useFormController = ({
 						config: fresh.config,
 						expectedRevision: token,
 						item,
-						groupMembershipChanges: value.groupMembershipChanges,
 					}),
 			});
 			if (

@@ -117,6 +117,7 @@ export const configFn = (items: Record<string, unknown>, extra: Record<string, u
 		items,
 		counters: [],
 		...extra,
+		groups: [],
 	});
 
 /** One compiler-valid world combining independent relation roles on the same item pair. */

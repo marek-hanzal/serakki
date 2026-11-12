@@ -297,6 +297,7 @@ export const OutcomeList = ({
 			playlists: project.config.music?.playlists,
 			atmospheres: project.config.atmospheres,
 			counters: project.config.counters,
+			groups: project.config.groups,
 			readItemLabelFn,
 		}),
 	);
@@ -305,6 +306,7 @@ export const OutcomeList = ({
 	const catalog = {
 		atmospheres: project.config.atmospheres,
 		counters: project.config.counters,
+		groups: project.config.groups,
 		spaces: project.config.spaces,
 		conditions,
 	};

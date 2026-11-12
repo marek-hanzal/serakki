@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
+import { GroupMembers } from "~/item-authoring/ui/GroupMembers";
 import { DetailReference } from "~/item-authoring/ui/DetailReference";
 import { match } from "ts-pattern";
 import { Tags } from "lucide-react";
@@ -51,7 +52,7 @@ export const SelectorDetail = ({
 			{
 				type: "group",
 			},
-			({ group }) => (
+			({ groupUid }) => (
 				<div
 					className="grid min-w-0 gap-3"
 					data-ui="StudioGroupSelectorDetail"
@@ -61,26 +62,23 @@ export const SelectorDetail = ({
 						<div className="min-w-0">
 							{eyebrow}
 							<strong className="block break-words text-foreground">
-								Group: {group}
+								Group:{" "}
+								{project.config.groups.find(({ uid }) => uid === groupUid)?.title ??
+									"Missing Group"}
 							</strong>
 							{description === undefined ? null : (
 								<span className="block text-xs text-muted">{description}</span>
 							)}
 						</div>
 					</div>
-					<div className="flex min-w-0 flex-wrap gap-3">
-						{selectItemsFn({
+					<GroupMembers
+						items={selectItemsFn({
 							items: [
 								...project.config.itemById.values(),
 							],
 							selector,
-						}).map((item) => (
-							<DetailReference
-								key={item.uid}
-								itemUid={item.uid}
-							/>
-						))}
-					</div>
+						})}
+					/>
 				</div>
 			),
 		)

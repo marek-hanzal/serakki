@@ -63,6 +63,12 @@ const prepared = {
 			],
 		},
 	],
+	groups: [
+		{
+			uid: "signal",
+			title: "signal",
+		},
+	],
 };
 export const cells: PatternRuleSchema.Type["cells"] = [
 	{
@@ -78,7 +84,7 @@ export const cells: PatternRuleSchema.Type["cells"] = [
 		dy: -1,
 		expect: {
 			type: "group",
-			group: "signal",
+			groupUid: "signal",
 		},
 	},
 	{

@@ -203,6 +203,12 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 				],
 			},
 		},
+		groups: [
+			{
+				uid: "Water",
+				title: "Water",
+			},
+		],
 	});
 	config.items.observer = {
 		...structuredClone(config.items.water),
@@ -252,7 +258,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 									dy: -1,
 									expect: {
 										type: "group",
-										group: "Water",
+										groupUid: "Water",
 									},
 								},
 								{
@@ -301,6 +307,12 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					items: {
 						observer: config.items.observer,
 					},
+					groups: [
+						{
+							uid: "Water",
+							title: "Water",
+						},
+					],
 				},
 			}),
 		),
@@ -329,9 +341,6 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 
 	for (const patch of [
 		{
-			groups: [],
-		},
-		{
 			conditions: [],
 		},
 		...[
@@ -356,6 +365,12 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 								...patch,
 							},
 						},
+						groups: [
+							{
+								uid: "Water",
+								title: "Water",
+							},
+						],
 					},
 				}),
 			),
@@ -374,6 +389,12 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					items: {
 						observer: saved.items.observer,
 					},
+					groups: [
+						{
+							uid: "Water",
+							title: "Water",
+						},
+					],
 				},
 			}),
 		),
@@ -519,10 +540,6 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		},
 		{
 			path: "items.observer.conditions.2.root.children.0.cells.1.expect.itemUid",
-			forceDeletable: false,
-		},
-		{
-			path: "items.observer.conditions.2.root.children.0.cells.2.expect.group",
 			forceDeletable: false,
 		},
 	]);

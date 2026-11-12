@@ -206,7 +206,8 @@
 				"uid": "quality",
 				"title": "Quality"
 			}
-		]
+		],
+		"groups": []
 	},
 	"state": {
 		"time": 720,

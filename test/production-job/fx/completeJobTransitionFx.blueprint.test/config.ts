@@ -108,6 +108,7 @@ const blueprintOutput = (
 	]);
 
 export const blueprintConfig = GameConfigSchema.parse({
+	groups: [],
 	counters: [],
 	materials: [
 		"blueprint:outcome",

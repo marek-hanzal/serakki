@@ -173,8 +173,8 @@ fn condition_data(reason: &ConditionFailure) -> Value {
         ConditionFailure::MissingCounter { counter_uid } => {
             json!({ "reason": "missing-counter", "counterUid": counter_uid })
         }
-        ConditionFailure::MissingGroup { group } => {
-            json!({ "reason": "missing-group", "group": group })
+        ConditionFailure::MissingGroup { group_uid } => {
+            json!({ "reason": "missing-group", "groupUid": group_uid })
         }
         ConditionFailure::MissingSpace {
             space_uid,

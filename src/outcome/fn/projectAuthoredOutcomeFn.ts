@@ -1,3 +1,4 @@
+import type { GroupSchema } from "~/group/schema/GroupSchema";
 import type { CounterSchema } from "~/counter/schema/CounterSchema";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
@@ -19,6 +20,7 @@ type AtmosphereTitles = readonly Pick<AtmosphereSchema.Type, "uid" | "title">[];
 const projectOutcomeFn = (
 	outcome: OutcomeSchema.Type,
 	items: ItemTitles,
+	groups: readonly GroupSchema.Type[],
 	spaces: readonly SpaceSchema.Type[] = [],
 	playlists?: MusicSchema.Type["playlists"],
 	ownerItemUid?: string,
@@ -163,6 +165,7 @@ const projectOutcomeFn = (
 						: readSelectorLabelFn({
 								selector: outcome.target,
 								items,
+								groups,
 							}),
 				available: outcome.available,
 			}),
@@ -251,6 +254,7 @@ const projectOutcomeFn = (
 export const projectAuthoredOutcomeFn = (
 	table: OutcomePlanSchema.Type | undefined,
 	items: ItemTitles,
+	groups: readonly GroupSchema.Type[],
 	spaces: readonly SpaceSchema.Type[] = [],
 	playlists?: MusicSchema.Type["playlists"],
 	ownerItemUid?: string,
@@ -289,6 +293,7 @@ export const projectAuthoredOutcomeFn = (
 						projectOutcomeFn(
 							entry,
 							items,
+							groups,
 							spaces,
 							playlists,
 							ownerItemUid,
@@ -310,6 +315,7 @@ export const projectAuthoredOutcomeFn = (
 							projectOutcomeFn(
 								entry,
 								items,
+								groups,
 								spaces,
 								playlists,
 								ownerItemUid,

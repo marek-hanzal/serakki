@@ -6401,7 +6401,7 @@
 							"query": {
 								"distance": "close",
 								"selector": {
-									"group": "light",
+									"groupUid": "ffc84833-1168-5b15-bdbf-e437427f695f",
 									"type": "group"
 								}
 							},
@@ -59636,7 +59636,7 @@
 				"conditions": [],
 				"description": "A stout caged lamp that casts a warm pool of light over the workbench.",
 				"groups": [
-					"light"
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
 				],
 				"lighting": {
 					"occlusionColor": "#50433D",
@@ -61012,7 +61012,7 @@
 							"query": {
 								"distance": "close",
 								"selector": {
-									"group": "light",
+									"groupUid": "ffc84833-1168-5b15-bdbf-e437427f695f",
 									"type": "group"
 								}
 							},
@@ -126973,7 +126973,13 @@
 					"value": "Finish Lunch"
 				}
 			]
-		}
+		},
+		"groups": [
+			{
+				"uid": "ffc84833-1168-5b15-bdbf-e437427f695f",
+				"title": "light"
+			}
+		]
 	},
 	"resources": [
 		{

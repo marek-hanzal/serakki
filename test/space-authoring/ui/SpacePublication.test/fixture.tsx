@@ -70,6 +70,7 @@ export const projectFn = (
 			id: "space-publication",
 		},
 		spaces,
+		groups: [],
 	}),
 	resources: studioTestResources,
 });

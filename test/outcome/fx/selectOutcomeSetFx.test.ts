@@ -20,6 +20,7 @@ const origin = {
 	},
 };
 const config = GameConfigSchema.parse({
+	groups: [],
 	counters: [],
 	materials: [],
 	atmospheres: [

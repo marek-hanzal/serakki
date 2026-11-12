@@ -300,7 +300,8 @@
 				"uid": "hits",
 				"title": "hits"
 			}
-		]
+		],
+		"groups": []
 	},
 	"state": {
 		"time": 720,

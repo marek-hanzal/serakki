@@ -9,6 +9,7 @@ import type { GameLayerFx } from "~test/support/GameLayerFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 export const configInput = {
+	groups: [],
 	counters: [],
 	materials: [
 		"artwork:water",
@@ -134,6 +135,7 @@ export const interactionConfig = GameConfigSchema.parse({
 			],
 		},
 	},
+	groups: [],
 });
 
 export const sourceLocation = {

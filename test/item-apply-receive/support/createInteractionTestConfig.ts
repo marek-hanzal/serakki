@@ -76,6 +76,7 @@ export const createInteractionTestConfig = ({
 		  ];
 }) =>
 	GameConfigSchema.parse({
+		groups: [],
 		counters: [],
 		materials: [
 			"source",

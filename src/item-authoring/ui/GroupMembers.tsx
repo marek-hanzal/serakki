@@ -1,67 +1,113 @@
-import { Pencil, X } from "lucide-react";
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { ArrowRight, Trash2 } from "lucide-react";
+import { match, P } from "ts-pattern";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
-import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { useGroupMembersController } from "~/item-authoring/ui/useGroupMembersController";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { LinkButton } from "~/ui/ui/LinkButton";
 
-/** Shows distinct authored members and routes to their exact Item definitions. */
-export const GroupMembers = ({
-	items,
-	onRemoveFn,
-}: {
-	readonly items: readonly ItemSchema.Type[];
+interface GroupMembersProps extends useGroupMembersController.Props {
 	readonly onRemoveFn?: (itemUid: string) => void;
-}) => {
+}
+
+/** Member rows navigate to Item detail; their sibling removal action belongs to the editing Group. */
+export const GroupMembers = ({ items, onRemoveFn }: GroupMembersProps) => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
+	const { hostRef, virtualized, rows, height, measureRowFn } = useGroupMembersController({
+		items,
+	});
 	return (
 		<div
-			className="grid gap-2"
-			data-ui="ItemGroupMembers"
+			ref={hostRef}
+			className="min-w-0 data-[ui-virtual=true]:max-h-[min(30rem,60dvh)] data-[ui-virtual=true]:overflow-y-auto data-[ui-virtual=true]:overscroll-contain"
+			{...readDataUiFn({
+				dataUi: "ItemGroupMembers",
+				state: {
+					virtual: virtualized,
+				},
+			})}
 		>
 			{items.length === 0 ? (
-				<p className="text-sm text-muted">
-					No other Item definitions belong to this group.
-				</p>
+				<p className="text-sm text-muted">No Item definitions belong to this group.</p>
 			) : null}
-			{items.map((member) => (
-				<div
-					key={member.uid}
-					className="flex items-center gap-3 rounded-lg border border-control-border bg-surface p-3"
-				>
-					<StudioItemThumbnail
-						materialUid={member.artwork.materialUid}
-						size="sm"
-					/>
-					<span className="min-w-0 flex-1 truncate text-sm font-semibold">
-						{member.title}
-					</span>
-					<ButtonLink
-						data-action={`edit group member ${member.uid}`}
-						from={studioEntry}
-						to="./items/$itemUid/form/$sectionId"
-						params={{
-							projectId: project.projectId,
-							itemUid: member.uid,
-							sectionId: "identity",
-						}}
-						className="min-h-0 gap-2 px-3 py-2 text-sm"
-					>
-						<Pencil className="size-4" /> Edit
-					</ButtonLink>
-					{onRemoveFn === undefined ? null : (
-						<LinkButton
-							data-action={`remove group member ${member.uid}`}
-							onClick={() => onRemoveFn(member.uid)}
-							className="gap-1 text-sm"
+			<div
+				className="ak-list relative grid min-w-0"
+				style={
+					virtualized
+						? {
+								height,
+							}
+						: undefined
+				}
+			>
+				{(virtualized
+					? rows
+					: items.map((_, index) => ({
+							index,
+						}))
+				).map((row) => {
+					const member = items[row.index];
+					if (member === undefined) return null;
+					return (
+						<div
+							key={member.uid}
+							ref={virtualized ? measureRowFn : undefined}
+							data-index={row.index}
+							className="ak-list-row ak-list-row-interactive flex min-w-0 items-center data-[ui-virtual=true]:absolute data-[ui-virtual=true]:top-0 data-[ui-virtual=true]:left-0 data-[ui-virtual=true]:w-full"
+							style={match(row)
+								.with(
+									{
+										start: P.select(P.number),
+									},
+									(start) => ({
+										transform: `translateY(${start}px)`,
+									}),
+								)
+								.otherwise(() => undefined)}
+							{...readDataUiFn({
+								dataUi: "ItemGroupMember",
+								state: {
+									virtual: virtualized,
+								},
+							})}
 						>
-							<X className="size-4" /> Remove
-						</LinkButton>
-					)}
-				</div>
-			))}
+							<ButtonLink
+								data-action={`open group member ${member.uid}`}
+								from={studioEntry}
+								to="./items/$itemUid/detail/$sectionId"
+								params={{
+									projectId: project.projectId,
+									itemUid: member.uid,
+									sectionId: "identity",
+								}}
+								className="static flex min-h-0 min-w-0 flex-1 items-center justify-start gap-3 rounded-none border-0 bg-transparent p-3 text-left shadow-none hover:bg-transparent active:bg-transparent after:absolute after:inset-0 after:content-['']"
+							>
+								<StudioItemThumbnail
+									materialUid={member.artwork.materialUid}
+									size="sm"
+								/>
+								<span className="min-w-0 flex-1 truncate text-sm font-semibold">
+									{member.title}
+								</span>
+								<ArrowRight className="size-4 shrink-0 text-muted" />
+							</ButtonLink>
+							{onRemoveFn === undefined ? null : (
+								<LinkButton
+									data-action={`remove group member ${member.uid}`}
+									title={`Remove ${member.title} from group`}
+									onClick={() => onRemoveFn(member.uid)}
+									className="relative z-10 mr-3 inline-flex size-8 shrink-0 items-center justify-center"
+								>
+									<Trash2 className="size-4" />
+								</LinkButton>
+							)}
+						</div>
+					);
+				})}
+			</div>
 		</div>
 	);
 };

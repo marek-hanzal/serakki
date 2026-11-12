@@ -134,6 +134,7 @@ const portalConfig = GameConfigSchema.parse({
 			},
 		},
 	},
+	groups: [],
 });
 
 const dropOntoFx = Effect.fn("dropOntoFx")(function* ({

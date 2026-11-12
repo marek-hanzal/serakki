@@ -104,6 +104,12 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 			],
 		});
 		const source = createRootSource({
+			groups: [
+				{
+					uid: "targets",
+					title: "targets",
+				},
+			],
 			counters: [
 				{
 					uid: "charge",
@@ -145,7 +151,7 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 		for (const selector of [
 			{
 				type: "group",
-				group: "targets",
+				groupUid: "targets",
 			},
 			{
 				type: "any",
@@ -166,6 +172,12 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 					},
 					target,
 				},
+				groups: [
+					{
+						uid: "targets",
+						title: "targets",
+					},
+				],
 			} satisfies GameConfigSchema.Type;
 			const compiled = await Effect.runPromise(
 				compileGameSourceFx({
@@ -198,6 +210,12 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 						],
 					},
 				},
+				groups: [
+					{
+						uid: "targets",
+						title: "targets",
+					},
+				],
 			} satisfies GameConfigSchema.Type;
 			expect(GameConfigSchema.safeParse(ownOnly).success).toBe(true);
 			const accepted = await Effect.runPromise(

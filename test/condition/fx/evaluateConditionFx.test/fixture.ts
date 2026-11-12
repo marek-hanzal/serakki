@@ -35,6 +35,7 @@ const equippedWater = ItemSchema.parse({
 	],
 });
 const config = GameConfigSchema.parse({
+	groups: [],
 	counters: [
 		{
 			uid: "charge",

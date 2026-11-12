@@ -47,6 +47,7 @@ export const InteractionCollectionSelector = ({
 			selectedIndex={selectedIndex}
 			itemLabelFn={(index) =>
 				`${label} ${index + 1} — ${readSelectorLabelFn({
+					groups: project.config.groups,
 					selector: entries[index].interaction.selector,
 					items: project.config.itemById,
 				})}`

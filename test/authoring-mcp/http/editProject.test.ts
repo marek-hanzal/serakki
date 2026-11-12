@@ -405,6 +405,7 @@ describe("Studio MCP project configuration", () => {
 							"missing-template",
 						],
 					},
+					groups: [],
 				}),
 			}),
 		);

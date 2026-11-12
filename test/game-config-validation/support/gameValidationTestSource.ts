@@ -135,6 +135,7 @@ export const createOutput = (
 	});
 
 export const createRootSource = ({
+	groups = [],
 	counters = [],
 	path = "/game/project.json",
 	items = {},
@@ -161,6 +162,7 @@ export const createRootSource = ({
 	},
 }: {
 	path?: string;
+	groups?: GameConfigSchema.Type["groups"];
 	counters?: GameConfigSchema.Type["counters"];
 	items?: Record<string, unknown>;
 	materials?: MaterialSchema.Type[];
@@ -169,6 +171,7 @@ export const createRootSource = ({
 } = {}) => ({
 	path,
 	value: GameConfigSchema.parse({
+		groups,
 		counters,
 		materials,
 		atmospheres: [

@@ -143,5 +143,6 @@ export const createConfigFn = () => {
 				],
 			},
 		},
+		groups: [],
 	});
 };

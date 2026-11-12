@@ -88,12 +88,14 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 				count={value.length}
 				itemLabelFn={(index) =>
 					`Material input ${index + 1} — ${readSelectorLabelFn({
+						groups: project.config.groups,
 						selector: value[index].query.selector,
 						items: project.config.itemById,
 					})}`
 				}
 				itemSearchTermsFn={(index) => [
 					readSelectorLabelFn({
+						groups: project.config.groups,
 						selector: value[index].query.selector,
 						items: project.config.itemById,
 					}),

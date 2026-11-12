@@ -61,9 +61,9 @@ vi.mock("~/item-authoring/ui/SelectorDetail", () => ({
 	}: {
 		selector: {
 			itemUid?: string;
-			group?: string;
+			groupUid?: string;
 		};
-	}) => <span>{selector.itemUid ?? selector.group}</span>,
+	}) => <span>{selector.itemUid ?? selector.groupUid}</span>,
 }));
 vi.mock("~/graph/ui/GraphOriginLink", () => ({
 	GraphOriginLink: ({ edge }: { readonly edge: GraphEdge }) => (

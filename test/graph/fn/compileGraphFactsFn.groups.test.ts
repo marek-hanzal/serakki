@@ -9,7 +9,7 @@ import { configFn, itemFn, lineFn, outputFn } from "./compileGraphFactsFn.test/f
 it("keeps every group member and repeated occurrence without multiplying operations or result identities", () => {
 	const selector = {
 		type: "group",
-		group: "Pigments",
+		groupUid: "Pigments",
 	};
 	const input = {
 		type: "materials",
@@ -19,146 +19,160 @@ it("keeps every group member and repeated occurrence without multiplying operati
 		},
 		quantity: 1,
 	};
-	const config = configFn({
-		A: itemFn("A", {
-			conditions: [
-				{
-					uid: "condition:" + "members",
-					title: "Members",
-					root: {
-						type: "group" as const,
-						operator: "and" as const,
-						uid: "members",
+	const config = configFn(
+		{
+			A: itemFn("A", {
+				conditions: [
+					{
+						uid: "condition:" + "members",
 						title: "Members",
-						children: [
-							{
-								type: "range",
-								min: 1,
-								query: {
-									selector,
-									distance: "spaces",
+						root: {
+							type: "group" as const,
+							operator: "and" as const,
+							uid: "members",
+							title: "Members",
+							children: [
+								{
+									type: "range",
+									min: 1,
+									query: {
+										selector,
+										distance: "spaces",
+									},
 								},
-							},
-							{
-								type: "pattern",
-								not: true,
-								cells: [
-									{
-										dx: -1,
-										dy: 0,
-										expect: {
-											type: "item",
-											itemUid: "B",
+								{
+									type: "pattern",
+									not: true,
+									cells: [
+										{
+											dx: -1,
+											dy: 0,
+											expect: {
+												type: "item",
+												itemUid: "B",
+											},
 										},
-									},
-									{
-										dx: 1,
-										dy: 0,
-										expect: {
-											type: "item",
-											itemUid: "B",
+										{
+											dx: 1,
+											dy: 0,
+											expect: {
+												type: "item",
+												itemUid: "B",
+											},
 										},
-									},
-									{
-										dx: 0,
-										dy: -1,
-										expect: selector,
-									},
-									{
-										dx: -1,
-										dy: -1,
-										expect: "empty",
-									},
-									{
-										dx: 1,
-										dy: -1,
-										expect: {
-											type: "any",
+										{
+											dx: 0,
+											dy: -1,
+											expect: selector,
 										},
-									},
-								],
-							},
-						],
-						not: false,
+										{
+											dx: -1,
+											dy: -1,
+											expect: "empty",
+										},
+										{
+											dx: 1,
+											dy: -1,
+											expect: {
+												type: "any",
+											},
+										},
+									],
+								},
+							],
+							not: false,
+						},
 					},
+				],
+				production: {
+					lines: [
+						lineFn("L", {
+							input: [
+								input,
+								input,
+							],
+							outcome: outputFn("D"),
+						}),
+					].map((line) => ({
+						...line,
+						uid: line.uid,
+						runtimeMs: 0,
+						ui: "default",
+					})),
 				},
-			],
-			production: {
-				lines: [
-					lineFn("L", {
-						input: [
-							input,
-							input,
-						],
-						outcome: outputFn("D"),
-					}),
-				].map((line) => ({
-					...line,
-					uid: line.uid,
-					runtimeMs: 0,
-					ui: "default",
-				})),
-			},
-			interactions: [
+				interactions: [
+					{
+						uid: "interaction:d3e8856d50dba86feb7e4110",
+						on: "apply" as const,
+						selector: selector,
+						dragged: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+						receiver: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "replace",
+													itemUid: "D",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					},
+				],
+			}),
+			B: itemFn("B", {
+				groups: [
+					"Pigments",
+					"Glass",
+				],
+			}),
+			C: itemFn("C", {
+				groups: [
+					"Pigments",
+				],
+			}),
+			D: itemFn("D"),
+		},
+		{
+			groups: [
 				{
-					uid: "interaction:d3e8856d50dba86feb7e4110",
-					on: "apply" as const,
-					selector: selector,
-					dragged: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "remove",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-					receiver: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "replace",
-												itemUid: "D",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
+					uid: "Glass",
+					title: "Glass",
+				},
+				{
+					uid: "Pigments",
+					title: "Pigments",
 				},
 			],
-		}),
-		B: itemFn("B", {
-			groups: [
-				"Pigments",
-				"Glass",
-			],
-		}),
-		C: itemFn("C", {
-			groups: [
-				"Pigments",
-			],
-		}),
-		D: itemFn("D"),
-	});
+		},
+	);
 	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
 	const inputs = facts.edges.filter(({ kind }) => kind === "line-material");
 	expect(
@@ -186,11 +200,12 @@ it("keeps every group member and repeated occurrence without multiplying operati
 			1,
 		],
 	]);
-	expect(inputs.every(({ source }) => source.at(-1) === "group")).toBe(true);
+	expect(inputs.every(({ source }) => source.at(-1) === "groupUid")).toBe(true);
 	expect(
 		inputs.every(
 			({ annotations }) =>
-				annotations.selector?.type === "group" && annotations.selector.group === "Pigments",
+				annotations.selector?.type === "group" &&
+				annotations.selector.groupUid === "Pigments",
 		),
 	).toBe(true);
 	expect(
@@ -229,13 +244,13 @@ it("keeps every group member and repeated occurrence without multiplying operati
 		},
 		{
 			to: "item:B",
-			source: "items.A.conditions.0.root.children.1.cells.2.expect.group",
+			source: "items.A.conditions.0.root.children.1.cells.2.expect.groupUid",
 			dx: 0,
 			dy: -1,
 		},
 		{
 			to: "item:C",
-			source: "items.A.conditions.0.root.children.1.cells.2.expect.group",
+			source: "items.A.conditions.0.root.children.1.cells.2.expect.groupUid",
 			dx: 0,
 			dy: -1,
 		},
@@ -290,7 +305,7 @@ it("keeps every group member and repeated occurrence without multiplying operati
 		"item:A",
 	]);
 	expect(readGraphOperationSummaryFn(header.operation, "A")).toMatchObject({
-		targetGroup: "Pigments",
+		targetGroupUid: "Pigments",
 		on: "apply",
 	});
 	const targetLine = index.operations.find(

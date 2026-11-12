@@ -47,6 +47,7 @@ describe("Studio MCP project notes", () => {
 							title: itemTitle,
 						},
 					},
+					groups: [],
 				},
 				resources,
 				version: {

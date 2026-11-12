@@ -38,6 +38,7 @@ export const config = GameConfigSchema.parse({
 			},
 		},
 	},
+	groups: [],
 });
 
 export const jobFn = (index: number, remainingMs = 500000): JobSchema.Type => ({

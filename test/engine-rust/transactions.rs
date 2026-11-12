@@ -19,6 +19,7 @@ const HOME: &str = r#"["global","home"]"#;
 
 fn config() -> GameConfig {
     GameConfig::from_value(json!({
+        "groups": [],
         "counters": [{"uid":"units", "title":"Units"}],
         "start": { "currentSpaceUid": "home" },
         "spaces": [{ "uid": "home", "width": 1, "height": 1, "board": [] }],
@@ -320,13 +321,15 @@ fn late_tick_admission_preserves_paid_predecessor_and_entropy_before_valid_follo
 fn job_admission_keeps_first_occurrences_and_order_with_or_without_prepared_population() {
     const UNSAFE_DURATION: u64 = 9_007_199_254_740_992;
     let source = json!({
+        "groups": [],
         "counters": [{ "uid": "units", "title": "Units" }],
         "start": { "currentSpaceUid": "home" },
         "spaces": [{ "uid": "home", "width": 2, "height": 1, "board": [] }],
         "items": {
             "tool": {
                 "uid": "tool",
-                "counters": [{ "uid": "units", "initial": 3, "min": 0, "max": 10 }],
+                "groups": [],
+        "counters": [{ "uid": "units", "initial": 3, "min": 0, "max": 10 }],
                 "conditions": [{ "uid": "paused", "title": "Paused", "root": { "type": "time", "min": 0, "max": 0 } }],
                 "production": { "lines": [{ "uid": "line", "input": [], "runtimeMs": 123,
                     "runWhile": "paused", "outcome": { "type": "sequence", "outcome": [] }

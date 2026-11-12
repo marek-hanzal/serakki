@@ -118,6 +118,7 @@ export const createRandomCompletionConfig = () => {
 				},
 			},
 		},
+		groups: [],
 	});
 };
 

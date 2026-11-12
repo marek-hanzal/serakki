@@ -1,7 +1,7 @@
 import type { FormValues } from "~/item-authoring/type/FormValues";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
-/** Selectors see the current Item and pending group edits alongside the accepted definitions. */
+/** Selectors see only the current Item draft alongside the accepted definitions. */
 export const readItemAuthoringPopulationFn = (
 	acceptedItems: Iterable<ItemSchema.Type>,
 	draft?: FormValues,
@@ -9,17 +9,7 @@ export const readItemAuthoringPopulationFn = (
 	const items: (ItemSchema.Type | FormValues)[] = [];
 	for (const item of acceptedItems) {
 		if (item.uid === draft?.uid) continue;
-		const groups = draft?.groupMembershipChanges?.[item.uid];
-		items.push(
-			groups === undefined
-				? item
-				: {
-						...item,
-						groups: [
-							...groups,
-						],
-					},
-		);
+		items.push(item);
 	}
 	if (draft !== undefined) items.push(draft);
 	return items;

@@ -12,7 +12,7 @@ export const readSectionForPathFn = (
 	return match(path[0])
 		.returnType<SectionId>()
 		.with("artwork", () => "artwork")
-		.with("groups", "groupMembershipChanges", () => "groups")
+		.with("groups", () => "groups")
 		.with("lighting", () => "lighting")
 		.with("interactions", () =>
 			isMatching({

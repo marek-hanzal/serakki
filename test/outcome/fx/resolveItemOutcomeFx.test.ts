@@ -107,6 +107,7 @@ const definitions = {
 } satisfies Pick<ItemSchema.Type, "uid" | "conditions">;
 
 const config = GameConfigSchema.parse({
+	groups: [],
 	counters: [],
 	materials: [
 		"artwork:source",

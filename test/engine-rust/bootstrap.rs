@@ -23,6 +23,7 @@ const ROOM: &str = r#"["inventory","owner","pocket"]"#;
 
 fn config_source() -> Value {
     json!({
+        "groups": [],
         "counters": [{"uid":"fuel", "title":"Fuel"}],
         "start": { "time": 720, "currentSpaceUid": "home", "initialSpaceUids": ["remote", "home"] },
         "music": { "defaultPlaylistUid": "quiet", "playlists": { "quiet": { "tracks": [] } } },

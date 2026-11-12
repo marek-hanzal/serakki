@@ -135,6 +135,7 @@ const readItemSidesFn = (
 									playlists: config.music?.playlists,
 									atmospheres: config.atmospheres,
 									counters: config.counters,
+									groups: config.groups,
 									readItemLabelFn: (itemUid, fallback) =>
 										config.itemById.get(itemUid)?.title || fallback,
 								}).label,
@@ -229,10 +230,12 @@ const readItemSidesFn = (
 
 /** Only an exact Item selector has an artwork; broad selections remain compact labels. */
 const SelectorReferences = ({
+	groups,
 	selectors,
 	items,
 	emptyLabel,
 }: {
+	readonly groups: GameConfig["groups"];
 	readonly selectors: readonly SelectorSchema.Type[];
 	readonly items: GameConfig["itemById"];
 	readonly emptyLabel: string;
@@ -252,7 +255,7 @@ const SelectorReferences = ({
 							{
 								type: "group",
 							},
-							({ group }) => `group:${group}`,
+							({ groupUid }) => `group:${groupUid}`,
 						)
 						.with(
 							{
@@ -290,14 +293,17 @@ const SelectorReferences = ({
 						{
 							type: "group",
 						},
-						({ group }) => (
+						({ groupUid }) => (
 							<span
 								key={key}
 								className="flex min-w-0 items-center gap-1 text-xs text-muted"
 							>
 								<Tags className="size-4 shrink-0 text-accent" />
 								<span className="truncate">
-									[Group — {group || "Choose a Group"}]
+									[Group —{" "}
+									{groups.find(({ uid }) => uid === groupUid)?.title ??
+										"Choose a Group"}
+									]
 								</span>
 							</span>
 						),
@@ -351,6 +357,7 @@ export const ProductionLineOption = ({
 			>
 				<span className="flex min-w-0 flex-wrap items-center gap-2">
 					<SelectorReferences
+						groups={project.config.groups}
 						selectors={inputs}
 						items={items}
 						emptyLabel="No inputs"
@@ -389,6 +396,7 @@ export const ProductionLineOption = ({
 						</span>
 					))}
 					<SelectorReferences
+						groups={project.config.groups}
 						selectors={outputs}
 						items={items}
 						emptyLabel={

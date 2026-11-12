@@ -160,9 +160,9 @@ const operationRowFn = (operation: GraphDiscoveryOperation, labelFn: NodeLabelFn
 					)
 					.with(
 						{
-							targetGroup: P.string,
+							targetGroupUid: P.string,
 						},
-						({ targetGroup }) => `Group ${titleFn(targetGroup)}`,
+						({ targetGroupUid }) => `Group ${titleFn(targetGroupUid)}`,
 					)
 					.with(
 						{

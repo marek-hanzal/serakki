@@ -27,6 +27,7 @@ const itemFn = (uid: string) => ({
 
 export const inventoryTestConfigFn = () =>
 	GameConfigSchema.parse({
+		groups: [],
 		counters: [],
 		materials: [
 			"token",

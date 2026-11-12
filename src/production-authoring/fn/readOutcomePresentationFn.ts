@@ -33,6 +33,7 @@ export namespace readOutcomePresentationFn {
 			};
 		};
 		readonly items?: GameConfig["itemById"];
+		readonly groups: GameConfig["groups"];
 		readonly conditions: readonly ConditionSchema.Type[];
 		readonly spaces: readonly SpaceSchema.Type[] | undefined;
 		readonly atmospheres?: GameConfig["atmospheres"];
@@ -54,6 +55,7 @@ export const readOutcomePresentationFn = ({
 	ownerItem,
 	selfItemUid = ownerItem?.uid,
 	items,
+	groups,
 	conditions,
 	spaces,
 	playlists,
@@ -257,6 +259,7 @@ export const readOutcomePresentationFn = ({
 						? "Wander"
 						: readSelectorLabelFn({
 								selector: value.target,
+								groups,
 								items: items ?? new Map(),
 							});
 				return {

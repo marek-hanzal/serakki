@@ -35,6 +35,7 @@ describe("readGameSourceFilesFx", () => {
 						board: [],
 					},
 				],
+				groups: [],
 			};
 			yield* writeTestGameProjectFx(input, maximum);
 			const accepted = yield* readGameSourceFilesFx({

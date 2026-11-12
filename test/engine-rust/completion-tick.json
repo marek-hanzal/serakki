@@ -244,7 +244,8 @@
 				"uid": "charge",
 				"title": "Charge"
 			}
-		]
+		],
+		"groups": []
 	},
 	"state": {
 		"time": 720,

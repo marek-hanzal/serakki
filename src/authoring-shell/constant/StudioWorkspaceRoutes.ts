@@ -1,6 +1,7 @@
 import {
 	Boxes,
 	Gauge,
+	Tags,
 	Layers3,
 	CloudSun,
 	Map as MapIcon,
@@ -51,6 +52,14 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "./counters",
 		shortcut: "Mod+Shift+K",
 		to: "./counters",
+	},
+	{
+		id: "groups",
+		icon: Tags,
+		label: "Groups",
+		matchTo: "./groups",
+		shortcut: "Mod+Shift+Y",
+		to: "./groups",
 	},
 	{
 		id: "materials",

@@ -17,6 +17,7 @@ export const projectFn = (
 		]),
 	];
 	const config = GameConfigSchema.parse({
+		groups: [],
 		counters: [],
 		materials: [
 			"art",

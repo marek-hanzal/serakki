@@ -4,11 +4,14 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioSelect } from "~/studio-control/ui/StudioSelect";
 import { GroupMembers } from "~/item-authoring/ui/GroupMembers";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { Status } from "~/ui/ui/Status";
 
 /** Explores the saved definition memberships without inventing runtime identities. */
 export const GroupsDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 	const project = useStudioProject();
+	const studioEntry = useStudioEntry();
 	const [selectedGroup, setSelectedGroupFn] = useState<string>();
 	const groups = item.groups ?? [];
 	const group =
@@ -35,13 +38,25 @@ export const GroupsDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 				value={group}
 				options={groups.map((value) => ({
 					value,
-					label: value,
+					label:
+						project.config.groups.find(({ uid }) => uid === value)?.title ??
+						"Missing Group",
 				}))}
 				onChangeFn={setSelectedGroupFn}
 			/>
+			<LinkButtonLink
+				data-action={`open group ${group}`}
+				from={studioEntry}
+				to="./groups/$groupUid/detail"
+				params={{
+					projectId: project.projectId,
+					groupUid: group,
+				}}
+			>
+				View Group
+			</LinkButtonLink>
 			<p className="text-sm text-muted">
-				Other Item definitions in “{group}”. Choose Edit to add or remove memberships in one
-				draft.
+				Other members of this Group. Choose Edit to change this Item’s memberships.
 			</p>
 			<GroupMembers
 				items={[

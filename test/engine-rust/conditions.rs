@@ -11,6 +11,7 @@ use serde_json::{Value, json};
 
 fn config(conditions: Value) -> GameConfig {
     GameConfig::from_value(json!({
+        "groups": [{"uid":"tools", "title":"Tools"}],
         "counters": [{"uid":"charge", "title":"Charge"}],
         "start": { "currentSpaceUid": "home" },
         "spaces": [{
@@ -154,7 +155,7 @@ fn spatial_admission_keeps_preorder_references_and_exact_rule_context() {
             {"type":"time","min":0,"max":1439},
             {"type":"group","uid":"inner","title":"","operator":"and","children":[
                 {"type":"range","min":0,"query":{"selector":{"type":"any"},"distance":"spaces"}},
-                {"type":"range","min":1,"query":{"selector":{"type":"group","group":"absent"},"distance":"any"}}
+                {"type":"range","min":1,"query":{"selector":{"type":"group","groupUid":"absent"},"distance":"any"}}
             ]}
         ]}
     }, {
@@ -202,7 +203,7 @@ fn spatial_admission_keeps_preorder_references_and_exact_rule_context() {
     let rejected = evaluate_condition(&config, &facts, subject, "origin-first").unwrap_err();
     assert!(
         matches!(rejected.kind, ErrorKind::Domain(domain) if matches!(domain.as_ref(),
-            DomainError::ConditionEvaluation { rule_set_uid:Some(group), rule_index:Some(1), reason:ConditionFailure::MissingGroup { group:missing }, .. }
+            DomainError::ConditionEvaluation { rule_set_uid:Some(group), rule_index:Some(1), reason:ConditionFailure::MissingGroup { group_uid:missing }, .. }
                 if group == "inner" && missing == "absent"
         ))
     );
@@ -215,10 +216,10 @@ fn spatial_observation_pins_busy_self_and_inventory_witnesses_through_context_re
     let config = config(json!([{
         "uid":"layout", "title":"Layout",
         "root":{"type":"group","uid":"physical","title":"","operator":"and","children":[
-            {"type":"range","min":1,"max":1,"query":{"selector":{"type":"group","group":"tools"},"distance":"close"}},
+            {"type":"range","min":1,"max":1,"query":{"selector":{"type":"group","groupUid":"tools"},"distance":"close"}},
             {"type":"range","min":1,"max":1,"query":{"selector":{"type":"any"},"distance":"self"}},
-            {"type":"range","min":2,"max":2,"query":{"selector":{"type":"group","group":"tools"},"distance":"spaces"}},
-            {"type":"pattern","cells":[{"dx":1,"dy":0,"expect":{"type":"group","group":"tools"}},{"dx":1,"dy":1,"expect":"empty"}]},
+            {"type":"range","min":2,"max":2,"query":{"selector":{"type":"group","groupUid":"tools"},"distance":"spaces"}},
+            {"type":"pattern","cells":[{"dx":1,"dy":0,"expect":{"type":"group","groupUid":"tools"}},{"dx":1,"dy":1,"expect":"empty"}]},
             {"type":"pattern","not":true,"cells":[{"dx":0,"dy":1,"expect":{"type":"any"}}]},
             {"type":"in-space","spaceUid":"reset"}
         ]}

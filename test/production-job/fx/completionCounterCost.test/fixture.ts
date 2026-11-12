@@ -94,6 +94,7 @@ export const createCounterCompletionConfigFn = () => {
 				},
 			},
 		},
+		groups: [],
 	});
 };
 

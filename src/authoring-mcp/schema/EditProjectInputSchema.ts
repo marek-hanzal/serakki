@@ -38,6 +38,11 @@ export const EditProjectInputSchema = z
 					.describe(
 						"Complete SFX event assignment replacement using audio_collection (type sfx) UIDs; null removes every assignment.",
 					),
+				groups: GameConfigSchema.shape.groups
+					.optional()
+					.describe(
+						"Complete Group identity/name catalogue. Referenced identities cannot be deleted; empty groups remain valid.",
+					),
 				counters: GameConfigSchema.shape.counters
 					.optional()
 					.describe(

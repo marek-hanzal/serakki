@@ -43,8 +43,9 @@ export const readCapabilityRelatedTermsFn = (
 				{
 					type: "group",
 				},
-				({ group }) => [
-					group,
+				({ groupUid }) => [
+					groupUid,
+					config.groups.find(({ uid }) => uid === groupUid)?.title ?? "",
 					...selectItemsFn({
 						items: definitions,
 						selector,

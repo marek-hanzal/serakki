@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { ItemSelectorSchema } from "~/item-definition/schema/ItemSelectorSchema";
-import { GroupNameSchema } from "~/item-definition/schema/GroupNameSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 
 /**
  * One exact Item definition, one authored membership group, or the consumer's entire population.
@@ -17,14 +17,14 @@ export const SelectorSchema = z
 		z
 			.object({
 				type: z.literal("group"),
-				group: GroupNameSchema,
+				groupUid: IdSchema,
 			})
 			.strict(),
 	])
 	.meta({
 		id: "SelectorSchema",
 		description:
-			"Selects one exact Item UID, one group name, or Any definition. The consumer owns population, visibility, distance, order, self exclusion and eligibility. Any requires a present Item, never an empty cell. A selector never chooses an output definition.",
+			"Selects one exact Item UID, one Group UID, or Any definition. The consumer owns population, visibility, distance, order, self exclusion and eligibility. Any requires a present Item, never an empty cell. A selector never chooses an output definition.",
 	});
 
 export type SelectorSchema = typeof SelectorSchema;

@@ -73,6 +73,7 @@ import { Route as DesktopStudioProjectIdBuildRouteImport } from "./@routes/deskt
 import { Route as DesktopStudioProjectIdCountersRouteImport } from "./@routes/desktop/studio/$projectId/counters"
 import { Route as DesktopStudioProjectIdCursorsRouteImport } from "./@routes/desktop/studio/$projectId/cursors"
 import { Route as DesktopStudioProjectIdExportRouteImport } from "./@routes/desktop/studio/$projectId/export"
+import { Route as DesktopStudioProjectIdGroupsRouteImport } from "./@routes/desktop/studio/$projectId/groups"
 import { Route as DesktopStudioProjectIdImagesRouteImport } from "./@routes/desktop/studio/$projectId/images"
 import { Route as DesktopStudioProjectIdItemsRouteImport } from "./@routes/desktop/studio/$projectId/items"
 import { Route as DesktopStudioProjectIdMaterialsRouteImport } from "./@routes/desktop/studio/$projectId/materials"
@@ -91,6 +92,7 @@ import { Route as StudioDemoStudioProjectIdBuildRouteImport } from "./@routes/st
 import { Route as StudioDemoStudioProjectIdCountersRouteImport } from "./@routes/studio-demo/studio/$projectId/counters"
 import { Route as StudioDemoStudioProjectIdCursorsRouteImport } from "./@routes/studio-demo/studio/$projectId/cursors"
 import { Route as StudioDemoStudioProjectIdExportRouteImport } from "./@routes/studio-demo/studio/$projectId/export"
+import { Route as StudioDemoStudioProjectIdGroupsRouteImport } from "./@routes/studio-demo/studio/$projectId/groups"
 import { Route as StudioDemoStudioProjectIdImagesRouteImport } from "./@routes/studio-demo/studio/$projectId/images"
 import { Route as StudioDemoStudioProjectIdItemsRouteImport } from "./@routes/studio-demo/studio/$projectId/items"
 import { Route as StudioDemoStudioProjectIdMaterialsRouteImport } from "./@routes/studio-demo/studio/$projectId/materials"
@@ -117,6 +119,9 @@ import { Route as DesktopStudioProjectIdCountersCounterUidRouteImport } from "./
 import { Route as DesktopStudioProjectIdCountersNewRouteImport } from "./@routes/desktop/studio/$projectId/counters/new"
 import { Route as DesktopStudioProjectIdCursorsIndexRouteImport } from "./@routes/desktop/studio/$projectId/cursors/index"
 import { Route as DesktopStudioProjectIdCursorsCursorIdRouteImport } from "./@routes/desktop/studio/$projectId/cursors/$cursorId"
+import { Route as DesktopStudioProjectIdGroupsIndexRouteImport } from "./@routes/desktop/studio/$projectId/groups/index"
+import { Route as DesktopStudioProjectIdGroupsGroupUidRouteImport } from "./@routes/desktop/studio/$projectId/groups/$groupUid"
+import { Route as DesktopStudioProjectIdGroupsNewRouteImport } from "./@routes/desktop/studio/$projectId/groups/new"
 import { Route as DesktopStudioProjectIdImagesIndexRouteImport } from "./@routes/desktop/studio/$projectId/images/index"
 import { Route as DesktopStudioProjectIdImagesResourceUidRouteImport } from "./@routes/desktop/studio/$projectId/images/$resourceUid"
 import { Route as DesktopStudioProjectIdItemsItemUidRouteImport } from "./@routes/desktop/studio/$projectId/items/$itemUid"
@@ -149,6 +154,9 @@ import { Route as StudioDemoStudioProjectIdCountersCounterUidRouteImport } from 
 import { Route as StudioDemoStudioProjectIdCountersNewRouteImport } from "./@routes/studio-demo/studio/$projectId/counters/new"
 import { Route as StudioDemoStudioProjectIdCursorsIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/cursors/index"
 import { Route as StudioDemoStudioProjectIdCursorsCursorIdRouteImport } from "./@routes/studio-demo/studio/$projectId/cursors/$cursorId"
+import { Route as StudioDemoStudioProjectIdGroupsIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/groups/index"
+import { Route as StudioDemoStudioProjectIdGroupsGroupUidRouteImport } from "./@routes/studio-demo/studio/$projectId/groups/$groupUid"
+import { Route as StudioDemoStudioProjectIdGroupsNewRouteImport } from "./@routes/studio-demo/studio/$projectId/groups/new"
 import { Route as StudioDemoStudioProjectIdImagesIndexRouteImport } from "./@routes/studio-demo/studio/$projectId/images/index"
 import { Route as StudioDemoStudioProjectIdImagesResourceUidRouteImport } from "./@routes/studio-demo/studio/$projectId/images/$resourceUid"
 import { Route as StudioDemoStudioProjectIdItemsItemUidRouteImport } from "./@routes/studio-demo/studio/$projectId/items/$itemUid"
@@ -179,6 +187,9 @@ import { Route as DesktopStudioProjectIdCountersCounterUidDetailRouteImport } fr
 import { Route as DesktopStudioProjectIdCountersCounterUidFormRouteImport } from "./@routes/desktop/studio/$projectId/counters/$counterUid/form"
 import { Route as DesktopStudioProjectIdCursorsCursorIdDeleteRouteImport } from "./@routes/desktop/studio/$projectId/cursors/$cursorId/delete"
 import { Route as DesktopStudioProjectIdCursorsCursorIdEditRouteImport } from "./@routes/desktop/studio/$projectId/cursors/$cursorId/edit"
+import { Route as DesktopStudioProjectIdGroupsGroupUidDeleteRouteImport } from "./@routes/desktop/studio/$projectId/groups/$groupUid/delete"
+import { Route as DesktopStudioProjectIdGroupsGroupUidDetailRouteImport } from "./@routes/desktop/studio/$projectId/groups/$groupUid/detail"
+import { Route as DesktopStudioProjectIdGroupsGroupUidFormRouteImport } from "./@routes/desktop/studio/$projectId/groups/$groupUid/form"
 import { Route as DesktopStudioProjectIdImagesResourceUidDetailRouteImport } from "./@routes/desktop/studio/$projectId/images/$resourceUid/detail"
 import { Route as DesktopStudioProjectIdImagesResourceUidEditRouteImport } from "./@routes/desktop/studio/$projectId/images/$resourceUid/edit"
 import { Route as DesktopStudioProjectIdItemsItemUidDetailRouteImport } from "./@routes/desktop/studio/$projectId/items/$itemUid/detail"
@@ -202,6 +213,9 @@ import { Route as StudioDemoStudioProjectIdCountersCounterUidDetailRouteImport }
 import { Route as StudioDemoStudioProjectIdCountersCounterUidFormRouteImport } from "./@routes/studio-demo/studio/$projectId/counters/$counterUid/form"
 import { Route as StudioDemoStudioProjectIdCursorsCursorIdDeleteRouteImport } from "./@routes/studio-demo/studio/$projectId/cursors/$cursorId/delete"
 import { Route as StudioDemoStudioProjectIdCursorsCursorIdEditRouteImport } from "./@routes/studio-demo/studio/$projectId/cursors/$cursorId/edit"
+import { Route as StudioDemoStudioProjectIdGroupsGroupUidDeleteRouteImport } from "./@routes/studio-demo/studio/$projectId/groups/$groupUid/delete"
+import { Route as StudioDemoStudioProjectIdGroupsGroupUidDetailRouteImport } from "./@routes/studio-demo/studio/$projectId/groups/$groupUid/detail"
+import { Route as StudioDemoStudioProjectIdGroupsGroupUidFormRouteImport } from "./@routes/studio-demo/studio/$projectId/groups/$groupUid/form"
 import { Route as StudioDemoStudioProjectIdImagesResourceUidDetailRouteImport } from "./@routes/studio-demo/studio/$projectId/images/$resourceUid/detail"
 import { Route as StudioDemoStudioProjectIdImagesResourceUidEditRouteImport } from "./@routes/studio-demo/studio/$projectId/images/$resourceUid/edit"
 import { Route as StudioDemoStudioProjectIdItemsItemUidDetailRouteImport } from "./@routes/studio-demo/studio/$projectId/items/$itemUid/detail"
@@ -587,6 +601,12 @@ const DesktopStudioProjectIdExportRoute =
     path: "/export",
     getParentRoute: () => DesktopStudioProjectIdRoute,
   } as any)
+const DesktopStudioProjectIdGroupsRoute =
+  DesktopStudioProjectIdGroupsRouteImport.update({
+    id: "/groups",
+    path: "/groups",
+    getParentRoute: () => DesktopStudioProjectIdRoute,
+  } as any)
 const DesktopStudioProjectIdImagesRoute =
   DesktopStudioProjectIdImagesRouteImport.update({
     id: "/images",
@@ -693,6 +713,12 @@ const StudioDemoStudioProjectIdExportRoute =
   StudioDemoStudioProjectIdExportRouteImport.update({
     id: "/export",
     path: "/export",
+    getParentRoute: () => StudioDemoStudioProjectIdRoute,
+  } as any)
+const StudioDemoStudioProjectIdGroupsRoute =
+  StudioDemoStudioProjectIdGroupsRouteImport.update({
+    id: "/groups",
+    path: "/groups",
     getParentRoute: () => StudioDemoStudioProjectIdRoute,
   } as any)
 const StudioDemoStudioProjectIdImagesRoute =
@@ -850,6 +876,24 @@ const DesktopStudioProjectIdCursorsCursorIdRoute =
     id: "/$cursorId",
     path: "/$cursorId",
     getParentRoute: () => DesktopStudioProjectIdCursorsRoute,
+  } as any)
+const DesktopStudioProjectIdGroupsIndexRoute =
+  DesktopStudioProjectIdGroupsIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () => DesktopStudioProjectIdGroupsRoute,
+  } as any)
+const DesktopStudioProjectIdGroupsGroupUidRoute =
+  DesktopStudioProjectIdGroupsGroupUidRouteImport.update({
+    id: "/$groupUid",
+    path: "/$groupUid",
+    getParentRoute: () => DesktopStudioProjectIdGroupsRoute,
+  } as any)
+const DesktopStudioProjectIdGroupsNewRoute =
+  DesktopStudioProjectIdGroupsNewRouteImport.update({
+    id: "/new",
+    path: "/new",
+    getParentRoute: () => DesktopStudioProjectIdGroupsRoute,
   } as any)
 const DesktopStudioProjectIdImagesIndexRoute =
   DesktopStudioProjectIdImagesIndexRouteImport.update({
@@ -1043,6 +1087,24 @@ const StudioDemoStudioProjectIdCursorsCursorIdRoute =
     path: "/$cursorId",
     getParentRoute: () => StudioDemoStudioProjectIdCursorsRoute,
   } as any)
+const StudioDemoStudioProjectIdGroupsIndexRoute =
+  StudioDemoStudioProjectIdGroupsIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () => StudioDemoStudioProjectIdGroupsRoute,
+  } as any)
+const StudioDemoStudioProjectIdGroupsGroupUidRoute =
+  StudioDemoStudioProjectIdGroupsGroupUidRouteImport.update({
+    id: "/$groupUid",
+    path: "/$groupUid",
+    getParentRoute: () => StudioDemoStudioProjectIdGroupsRoute,
+  } as any)
+const StudioDemoStudioProjectIdGroupsNewRoute =
+  StudioDemoStudioProjectIdGroupsNewRouteImport.update({
+    id: "/new",
+    path: "/new",
+    getParentRoute: () => StudioDemoStudioProjectIdGroupsRoute,
+  } as any)
 const StudioDemoStudioProjectIdImagesIndexRoute =
   StudioDemoStudioProjectIdImagesIndexRouteImport.update({
     id: "/",
@@ -1223,6 +1285,24 @@ const DesktopStudioProjectIdCursorsCursorIdEditRoute =
     path: "/edit",
     getParentRoute: () => DesktopStudioProjectIdCursorsCursorIdRoute,
   } as any)
+const DesktopStudioProjectIdGroupsGroupUidDeleteRoute =
+  DesktopStudioProjectIdGroupsGroupUidDeleteRouteImport.update({
+    id: "/delete",
+    path: "/delete",
+    getParentRoute: () => DesktopStudioProjectIdGroupsGroupUidRoute,
+  } as any)
+const DesktopStudioProjectIdGroupsGroupUidDetailRoute =
+  DesktopStudioProjectIdGroupsGroupUidDetailRouteImport.update({
+    id: "/detail",
+    path: "/detail",
+    getParentRoute: () => DesktopStudioProjectIdGroupsGroupUidRoute,
+  } as any)
+const DesktopStudioProjectIdGroupsGroupUidFormRoute =
+  DesktopStudioProjectIdGroupsGroupUidFormRouteImport.update({
+    id: "/form",
+    path: "/form",
+    getParentRoute: () => DesktopStudioProjectIdGroupsGroupUidRoute,
+  } as any)
 const DesktopStudioProjectIdImagesResourceUidDetailRoute =
   DesktopStudioProjectIdImagesResourceUidDetailRouteImport.update({
     id: "/detail",
@@ -1362,6 +1442,24 @@ const StudioDemoStudioProjectIdCursorsCursorIdEditRoute =
     id: "/edit",
     path: "/edit",
     getParentRoute: () => StudioDemoStudioProjectIdCursorsCursorIdRoute,
+  } as any)
+const StudioDemoStudioProjectIdGroupsGroupUidDeleteRoute =
+  StudioDemoStudioProjectIdGroupsGroupUidDeleteRouteImport.update({
+    id: "/delete",
+    path: "/delete",
+    getParentRoute: () => StudioDemoStudioProjectIdGroupsGroupUidRoute,
+  } as any)
+const StudioDemoStudioProjectIdGroupsGroupUidDetailRoute =
+  StudioDemoStudioProjectIdGroupsGroupUidDetailRouteImport.update({
+    id: "/detail",
+    path: "/detail",
+    getParentRoute: () => StudioDemoStudioProjectIdGroupsGroupUidRoute,
+  } as any)
+const StudioDemoStudioProjectIdGroupsGroupUidFormRoute =
+  StudioDemoStudioProjectIdGroupsGroupUidFormRouteImport.update({
+    id: "/form",
+    path: "/form",
+    getParentRoute: () => StudioDemoStudioProjectIdGroupsGroupUidRoute,
   } as any)
 const StudioDemoStudioProjectIdImagesResourceUidDetailRoute =
   StudioDemoStudioProjectIdImagesResourceUidDetailRouteImport.update({
@@ -1694,6 +1792,7 @@ export interface FileRoutesByFullPath {
   "/desktop/studio/$projectId/counters": typeof DesktopStudioProjectIdCountersRouteWithChildren
   "/desktop/studio/$projectId/cursors": typeof DesktopStudioProjectIdCursorsRouteWithChildren
   "/desktop/studio/$projectId/export": typeof DesktopStudioProjectIdExportRoute
+  "/desktop/studio/$projectId/groups": typeof DesktopStudioProjectIdGroupsRouteWithChildren
   "/desktop/studio/$projectId/images": typeof DesktopStudioProjectIdImagesRouteWithChildren
   "/desktop/studio/$projectId/items": typeof DesktopStudioProjectIdItemsRouteWithChildren
   "/desktop/studio/$projectId/materials": typeof DesktopStudioProjectIdMaterialsRouteWithChildren
@@ -1711,6 +1810,7 @@ export interface FileRoutesByFullPath {
   "/studio-demo/studio/$projectId/counters": typeof StudioDemoStudioProjectIdCountersRouteWithChildren
   "/studio-demo/studio/$projectId/cursors": typeof StudioDemoStudioProjectIdCursorsRouteWithChildren
   "/studio-demo/studio/$projectId/export": typeof StudioDemoStudioProjectIdExportRoute
+  "/studio-demo/studio/$projectId/groups": typeof StudioDemoStudioProjectIdGroupsRouteWithChildren
   "/studio-demo/studio/$projectId/images": typeof StudioDemoStudioProjectIdImagesRouteWithChildren
   "/studio-demo/studio/$projectId/items": typeof StudioDemoStudioProjectIdItemsRouteWithChildren
   "/studio-demo/studio/$projectId/materials": typeof StudioDemoStudioProjectIdMaterialsRouteWithChildren
@@ -1735,6 +1835,8 @@ export interface FileRoutesByFullPath {
   "/desktop/studio/$projectId/counters/$counterUid": typeof DesktopStudioProjectIdCountersCounterUidRouteWithChildren
   "/desktop/studio/$projectId/counters/new": typeof DesktopStudioProjectIdCountersNewRoute
   "/desktop/studio/$projectId/cursors/$cursorId": typeof DesktopStudioProjectIdCursorsCursorIdRouteWithChildren
+  "/desktop/studio/$projectId/groups/$groupUid": typeof DesktopStudioProjectIdGroupsGroupUidRouteWithChildren
+  "/desktop/studio/$projectId/groups/new": typeof DesktopStudioProjectIdGroupsNewRoute
   "/desktop/studio/$projectId/images/$resourceUid": typeof DesktopStudioProjectIdImagesResourceUidRouteWithChildren
   "/desktop/studio/$projectId/items/$itemUid": typeof DesktopStudioProjectIdItemsItemUidRouteWithChildren
   "/desktop/studio/$projectId/items/list": typeof DesktopStudioProjectIdItemsListRoute
@@ -1754,6 +1856,8 @@ export interface FileRoutesByFullPath {
   "/studio-demo/studio/$projectId/counters/$counterUid": typeof StudioDemoStudioProjectIdCountersCounterUidRouteWithChildren
   "/studio-demo/studio/$projectId/counters/new": typeof StudioDemoStudioProjectIdCountersNewRoute
   "/studio-demo/studio/$projectId/cursors/$cursorId": typeof StudioDemoStudioProjectIdCursorsCursorIdRouteWithChildren
+  "/studio-demo/studio/$projectId/groups/$groupUid": typeof StudioDemoStudioProjectIdGroupsGroupUidRouteWithChildren
+  "/studio-demo/studio/$projectId/groups/new": typeof StudioDemoStudioProjectIdGroupsNewRoute
   "/studio-demo/studio/$projectId/images/$resourceUid": typeof StudioDemoStudioProjectIdImagesResourceUidRouteWithChildren
   "/studio-demo/studio/$projectId/items/$itemUid": typeof StudioDemoStudioProjectIdItemsItemUidRouteWithChildren
   "/studio-demo/studio/$projectId/items/list": typeof StudioDemoStudioProjectIdItemsListRoute
@@ -1772,6 +1876,7 @@ export interface FileRoutesByFullPath {
   "/desktop/studio/$projectId/board/": typeof DesktopStudioProjectIdBoardIndexRoute
   "/desktop/studio/$projectId/counters/": typeof DesktopStudioProjectIdCountersIndexRoute
   "/desktop/studio/$projectId/cursors/": typeof DesktopStudioProjectIdCursorsIndexRoute
+  "/desktop/studio/$projectId/groups/": typeof DesktopStudioProjectIdGroupsIndexRoute
   "/desktop/studio/$projectId/images/": typeof DesktopStudioProjectIdImagesIndexRoute
   "/desktop/studio/$projectId/materials/": typeof DesktopStudioProjectIdMaterialsIndexRoute
   "/desktop/studio/$projectId/mcp/": typeof DesktopStudioProjectIdMcpIndexRoute
@@ -1785,6 +1890,7 @@ export interface FileRoutesByFullPath {
   "/studio-demo/studio/$projectId/board/": typeof StudioDemoStudioProjectIdBoardIndexRoute
   "/studio-demo/studio/$projectId/counters/": typeof StudioDemoStudioProjectIdCountersIndexRoute
   "/studio-demo/studio/$projectId/cursors/": typeof StudioDemoStudioProjectIdCursorsIndexRoute
+  "/studio-demo/studio/$projectId/groups/": typeof StudioDemoStudioProjectIdGroupsIndexRoute
   "/studio-demo/studio/$projectId/images/": typeof StudioDemoStudioProjectIdImagesIndexRoute
   "/studio-demo/studio/$projectId/materials/": typeof StudioDemoStudioProjectIdMaterialsIndexRoute
   "/studio-demo/studio/$projectId/mcp/": typeof StudioDemoStudioProjectIdMcpIndexRoute
@@ -1802,6 +1908,9 @@ export interface FileRoutesByFullPath {
   "/desktop/studio/$projectId/counters/$counterUid/form": typeof DesktopStudioProjectIdCountersCounterUidFormRoute
   "/desktop/studio/$projectId/cursors/$cursorId/delete": typeof DesktopStudioProjectIdCursorsCursorIdDeleteRoute
   "/desktop/studio/$projectId/cursors/$cursorId/edit": typeof DesktopStudioProjectIdCursorsCursorIdEditRoute
+  "/desktop/studio/$projectId/groups/$groupUid/delete": typeof DesktopStudioProjectIdGroupsGroupUidDeleteRoute
+  "/desktop/studio/$projectId/groups/$groupUid/detail": typeof DesktopStudioProjectIdGroupsGroupUidDetailRoute
+  "/desktop/studio/$projectId/groups/$groupUid/form": typeof DesktopStudioProjectIdGroupsGroupUidFormRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail": typeof DesktopStudioProjectIdImagesResourceUidDetailRouteWithChildren
   "/desktop/studio/$projectId/images/$resourceUid/edit": typeof DesktopStudioProjectIdImagesResourceUidEditRoute
   "/desktop/studio/$projectId/items/$itemUid/detail": typeof DesktopStudioProjectIdItemsItemUidDetailRouteWithChildren
@@ -1823,6 +1932,9 @@ export interface FileRoutesByFullPath {
   "/studio-demo/studio/$projectId/counters/$counterUid/form": typeof StudioDemoStudioProjectIdCountersCounterUidFormRoute
   "/studio-demo/studio/$projectId/cursors/$cursorId/delete": typeof StudioDemoStudioProjectIdCursorsCursorIdDeleteRoute
   "/studio-demo/studio/$projectId/cursors/$cursorId/edit": typeof StudioDemoStudioProjectIdCursorsCursorIdEditRoute
+  "/studio-demo/studio/$projectId/groups/$groupUid/delete": typeof StudioDemoStudioProjectIdGroupsGroupUidDeleteRoute
+  "/studio-demo/studio/$projectId/groups/$groupUid/detail": typeof StudioDemoStudioProjectIdGroupsGroupUidDetailRoute
+  "/studio-demo/studio/$projectId/groups/$groupUid/form": typeof StudioDemoStudioProjectIdGroupsGroupUidFormRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail": typeof StudioDemoStudioProjectIdImagesResourceUidDetailRouteWithChildren
   "/studio-demo/studio/$projectId/images/$resourceUid/edit": typeof StudioDemoStudioProjectIdImagesResourceUidEditRoute
   "/studio-demo/studio/$projectId/items/$itemUid/detail": typeof StudioDemoStudioProjectIdItemsItemUidDetailRouteWithChildren
@@ -1939,6 +2051,8 @@ export interface FileRoutesByTo {
   "/desktop/studio/$projectId/counters/$counterUid": typeof DesktopStudioProjectIdCountersCounterUidRouteWithChildren
   "/desktop/studio/$projectId/counters/new": typeof DesktopStudioProjectIdCountersNewRoute
   "/desktop/studio/$projectId/cursors/$cursorId": typeof DesktopStudioProjectIdCursorsCursorIdRouteWithChildren
+  "/desktop/studio/$projectId/groups/$groupUid": typeof DesktopStudioProjectIdGroupsGroupUidRouteWithChildren
+  "/desktop/studio/$projectId/groups/new": typeof DesktopStudioProjectIdGroupsNewRoute
   "/desktop/studio/$projectId/images/$resourceUid": typeof DesktopStudioProjectIdImagesResourceUidRouteWithChildren
   "/desktop/studio/$projectId/items/$itemUid": typeof DesktopStudioProjectIdItemsItemUidRouteWithChildren
   "/desktop/studio/$projectId/items/list": typeof DesktopStudioProjectIdItemsListRoute
@@ -1956,6 +2070,8 @@ export interface FileRoutesByTo {
   "/studio-demo/studio/$projectId/counters/$counterUid": typeof StudioDemoStudioProjectIdCountersCounterUidRouteWithChildren
   "/studio-demo/studio/$projectId/counters/new": typeof StudioDemoStudioProjectIdCountersNewRoute
   "/studio-demo/studio/$projectId/cursors/$cursorId": typeof StudioDemoStudioProjectIdCursorsCursorIdRouteWithChildren
+  "/studio-demo/studio/$projectId/groups/$groupUid": typeof StudioDemoStudioProjectIdGroupsGroupUidRouteWithChildren
+  "/studio-demo/studio/$projectId/groups/new": typeof StudioDemoStudioProjectIdGroupsNewRoute
   "/studio-demo/studio/$projectId/images/$resourceUid": typeof StudioDemoStudioProjectIdImagesResourceUidRouteWithChildren
   "/studio-demo/studio/$projectId/items/$itemUid": typeof StudioDemoStudioProjectIdItemsItemUidRouteWithChildren
   "/studio-demo/studio/$projectId/items/list": typeof StudioDemoStudioProjectIdItemsListRoute
@@ -1972,6 +2088,7 @@ export interface FileRoutesByTo {
   "/desktop/studio/$projectId/board": typeof DesktopStudioProjectIdBoardIndexRoute
   "/desktop/studio/$projectId/counters": typeof DesktopStudioProjectIdCountersIndexRoute
   "/desktop/studio/$projectId/cursors": typeof DesktopStudioProjectIdCursorsIndexRoute
+  "/desktop/studio/$projectId/groups": typeof DesktopStudioProjectIdGroupsIndexRoute
   "/desktop/studio/$projectId/images": typeof DesktopStudioProjectIdImagesIndexRoute
   "/desktop/studio/$projectId/materials": typeof DesktopStudioProjectIdMaterialsIndexRoute
   "/desktop/studio/$projectId/mcp": typeof DesktopStudioProjectIdMcpIndexRoute
@@ -1985,6 +2102,7 @@ export interface FileRoutesByTo {
   "/studio-demo/studio/$projectId/board": typeof StudioDemoStudioProjectIdBoardIndexRoute
   "/studio-demo/studio/$projectId/counters": typeof StudioDemoStudioProjectIdCountersIndexRoute
   "/studio-demo/studio/$projectId/cursors": typeof StudioDemoStudioProjectIdCursorsIndexRoute
+  "/studio-demo/studio/$projectId/groups": typeof StudioDemoStudioProjectIdGroupsIndexRoute
   "/studio-demo/studio/$projectId/images": typeof StudioDemoStudioProjectIdImagesIndexRoute
   "/studio-demo/studio/$projectId/materials": typeof StudioDemoStudioProjectIdMaterialsIndexRoute
   "/studio-demo/studio/$projectId/mcp": typeof StudioDemoStudioProjectIdMcpIndexRoute
@@ -2001,6 +2119,9 @@ export interface FileRoutesByTo {
   "/desktop/studio/$projectId/counters/$counterUid/form": typeof DesktopStudioProjectIdCountersCounterUidFormRoute
   "/desktop/studio/$projectId/cursors/$cursorId/delete": typeof DesktopStudioProjectIdCursorsCursorIdDeleteRoute
   "/desktop/studio/$projectId/cursors/$cursorId/edit": typeof DesktopStudioProjectIdCursorsCursorIdEditRoute
+  "/desktop/studio/$projectId/groups/$groupUid/delete": typeof DesktopStudioProjectIdGroupsGroupUidDeleteRoute
+  "/desktop/studio/$projectId/groups/$groupUid/detail": typeof DesktopStudioProjectIdGroupsGroupUidDetailRoute
+  "/desktop/studio/$projectId/groups/$groupUid/form": typeof DesktopStudioProjectIdGroupsGroupUidFormRoute
   "/desktop/studio/$projectId/images/$resourceUid/edit": typeof DesktopStudioProjectIdImagesResourceUidEditRoute
   "/desktop/studio/$projectId/items/$itemUid/form": typeof DesktopStudioProjectIdItemsItemUidFormRouteWithChildren
   "/desktop/studio/$projectId/materials/$materialUid/detail": typeof DesktopStudioProjectIdMaterialsMaterialUidDetailRoute
@@ -2019,6 +2140,9 @@ export interface FileRoutesByTo {
   "/studio-demo/studio/$projectId/counters/$counterUid/form": typeof StudioDemoStudioProjectIdCountersCounterUidFormRoute
   "/studio-demo/studio/$projectId/cursors/$cursorId/delete": typeof StudioDemoStudioProjectIdCursorsCursorIdDeleteRoute
   "/studio-demo/studio/$projectId/cursors/$cursorId/edit": typeof StudioDemoStudioProjectIdCursorsCursorIdEditRoute
+  "/studio-demo/studio/$projectId/groups/$groupUid/delete": typeof StudioDemoStudioProjectIdGroupsGroupUidDeleteRoute
+  "/studio-demo/studio/$projectId/groups/$groupUid/detail": typeof StudioDemoStudioProjectIdGroupsGroupUidDetailRoute
+  "/studio-demo/studio/$projectId/groups/$groupUid/form": typeof StudioDemoStudioProjectIdGroupsGroupUidFormRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/edit": typeof StudioDemoStudioProjectIdImagesResourceUidEditRoute
   "/studio-demo/studio/$projectId/items/$itemUid/form": typeof StudioDemoStudioProjectIdItemsItemUidFormRouteWithChildren
   "/studio-demo/studio/$projectId/materials/$materialUid/detail": typeof StudioDemoStudioProjectIdMaterialsMaterialUidDetailRoute
@@ -2128,6 +2252,7 @@ export interface FileRoutesById {
   "/desktop/studio/$projectId/counters": typeof DesktopStudioProjectIdCountersRouteWithChildren
   "/desktop/studio/$projectId/cursors": typeof DesktopStudioProjectIdCursorsRouteWithChildren
   "/desktop/studio/$projectId/export": typeof DesktopStudioProjectIdExportRoute
+  "/desktop/studio/$projectId/groups": typeof DesktopStudioProjectIdGroupsRouteWithChildren
   "/desktop/studio/$projectId/images": typeof DesktopStudioProjectIdImagesRouteWithChildren
   "/desktop/studio/$projectId/items": typeof DesktopStudioProjectIdItemsRouteWithChildren
   "/desktop/studio/$projectId/materials": typeof DesktopStudioProjectIdMaterialsRouteWithChildren
@@ -2145,6 +2270,7 @@ export interface FileRoutesById {
   "/studio-demo/studio/$projectId/counters": typeof StudioDemoStudioProjectIdCountersRouteWithChildren
   "/studio-demo/studio/$projectId/cursors": typeof StudioDemoStudioProjectIdCursorsRouteWithChildren
   "/studio-demo/studio/$projectId/export": typeof StudioDemoStudioProjectIdExportRoute
+  "/studio-demo/studio/$projectId/groups": typeof StudioDemoStudioProjectIdGroupsRouteWithChildren
   "/studio-demo/studio/$projectId/images": typeof StudioDemoStudioProjectIdImagesRouteWithChildren
   "/studio-demo/studio/$projectId/items": typeof StudioDemoStudioProjectIdItemsRouteWithChildren
   "/studio-demo/studio/$projectId/materials": typeof StudioDemoStudioProjectIdMaterialsRouteWithChildren
@@ -2169,6 +2295,8 @@ export interface FileRoutesById {
   "/desktop/studio/$projectId/counters/$counterUid": typeof DesktopStudioProjectIdCountersCounterUidRouteWithChildren
   "/desktop/studio/$projectId/counters/new": typeof DesktopStudioProjectIdCountersNewRoute
   "/desktop/studio/$projectId/cursors/$cursorId": typeof DesktopStudioProjectIdCursorsCursorIdRouteWithChildren
+  "/desktop/studio/$projectId/groups/$groupUid": typeof DesktopStudioProjectIdGroupsGroupUidRouteWithChildren
+  "/desktop/studio/$projectId/groups/new": typeof DesktopStudioProjectIdGroupsNewRoute
   "/desktop/studio/$projectId/images/$resourceUid": typeof DesktopStudioProjectIdImagesResourceUidRouteWithChildren
   "/desktop/studio/$projectId/items/$itemUid": typeof DesktopStudioProjectIdItemsItemUidRouteWithChildren
   "/desktop/studio/$projectId/items/list": typeof DesktopStudioProjectIdItemsListRoute
@@ -2188,6 +2316,8 @@ export interface FileRoutesById {
   "/studio-demo/studio/$projectId/counters/$counterUid": typeof StudioDemoStudioProjectIdCountersCounterUidRouteWithChildren
   "/studio-demo/studio/$projectId/counters/new": typeof StudioDemoStudioProjectIdCountersNewRoute
   "/studio-demo/studio/$projectId/cursors/$cursorId": typeof StudioDemoStudioProjectIdCursorsCursorIdRouteWithChildren
+  "/studio-demo/studio/$projectId/groups/$groupUid": typeof StudioDemoStudioProjectIdGroupsGroupUidRouteWithChildren
+  "/studio-demo/studio/$projectId/groups/new": typeof StudioDemoStudioProjectIdGroupsNewRoute
   "/studio-demo/studio/$projectId/images/$resourceUid": typeof StudioDemoStudioProjectIdImagesResourceUidRouteWithChildren
   "/studio-demo/studio/$projectId/items/$itemUid": typeof StudioDemoStudioProjectIdItemsItemUidRouteWithChildren
   "/studio-demo/studio/$projectId/items/list": typeof StudioDemoStudioProjectIdItemsListRoute
@@ -2206,6 +2336,7 @@ export interface FileRoutesById {
   "/desktop/studio/$projectId/board/": typeof DesktopStudioProjectIdBoardIndexRoute
   "/desktop/studio/$projectId/counters/": typeof DesktopStudioProjectIdCountersIndexRoute
   "/desktop/studio/$projectId/cursors/": typeof DesktopStudioProjectIdCursorsIndexRoute
+  "/desktop/studio/$projectId/groups/": typeof DesktopStudioProjectIdGroupsIndexRoute
   "/desktop/studio/$projectId/images/": typeof DesktopStudioProjectIdImagesIndexRoute
   "/desktop/studio/$projectId/materials/": typeof DesktopStudioProjectIdMaterialsIndexRoute
   "/desktop/studio/$projectId/mcp/": typeof DesktopStudioProjectIdMcpIndexRoute
@@ -2219,6 +2350,7 @@ export interface FileRoutesById {
   "/studio-demo/studio/$projectId/board/": typeof StudioDemoStudioProjectIdBoardIndexRoute
   "/studio-demo/studio/$projectId/counters/": typeof StudioDemoStudioProjectIdCountersIndexRoute
   "/studio-demo/studio/$projectId/cursors/": typeof StudioDemoStudioProjectIdCursorsIndexRoute
+  "/studio-demo/studio/$projectId/groups/": typeof StudioDemoStudioProjectIdGroupsIndexRoute
   "/studio-demo/studio/$projectId/images/": typeof StudioDemoStudioProjectIdImagesIndexRoute
   "/studio-demo/studio/$projectId/materials/": typeof StudioDemoStudioProjectIdMaterialsIndexRoute
   "/studio-demo/studio/$projectId/mcp/": typeof StudioDemoStudioProjectIdMcpIndexRoute
@@ -2236,6 +2368,9 @@ export interface FileRoutesById {
   "/desktop/studio/$projectId/counters/$counterUid/form": typeof DesktopStudioProjectIdCountersCounterUidFormRoute
   "/desktop/studio/$projectId/cursors/$cursorId/delete": typeof DesktopStudioProjectIdCursorsCursorIdDeleteRoute
   "/desktop/studio/$projectId/cursors/$cursorId/edit": typeof DesktopStudioProjectIdCursorsCursorIdEditRoute
+  "/desktop/studio/$projectId/groups/$groupUid/delete": typeof DesktopStudioProjectIdGroupsGroupUidDeleteRoute
+  "/desktop/studio/$projectId/groups/$groupUid/detail": typeof DesktopStudioProjectIdGroupsGroupUidDetailRoute
+  "/desktop/studio/$projectId/groups/$groupUid/form": typeof DesktopStudioProjectIdGroupsGroupUidFormRoute
   "/desktop/studio/$projectId/images/$resourceUid/detail": typeof DesktopStudioProjectIdImagesResourceUidDetailRouteWithChildren
   "/desktop/studio/$projectId/images/$resourceUid/edit": typeof DesktopStudioProjectIdImagesResourceUidEditRoute
   "/desktop/studio/$projectId/items/$itemUid/detail": typeof DesktopStudioProjectIdItemsItemUidDetailRouteWithChildren
@@ -2257,6 +2392,9 @@ export interface FileRoutesById {
   "/studio-demo/studio/$projectId/counters/$counterUid/form": typeof StudioDemoStudioProjectIdCountersCounterUidFormRoute
   "/studio-demo/studio/$projectId/cursors/$cursorId/delete": typeof StudioDemoStudioProjectIdCursorsCursorIdDeleteRoute
   "/studio-demo/studio/$projectId/cursors/$cursorId/edit": typeof StudioDemoStudioProjectIdCursorsCursorIdEditRoute
+  "/studio-demo/studio/$projectId/groups/$groupUid/delete": typeof StudioDemoStudioProjectIdGroupsGroupUidDeleteRoute
+  "/studio-demo/studio/$projectId/groups/$groupUid/detail": typeof StudioDemoStudioProjectIdGroupsGroupUidDetailRoute
+  "/studio-demo/studio/$projectId/groups/$groupUid/form": typeof StudioDemoStudioProjectIdGroupsGroupUidFormRoute
   "/studio-demo/studio/$projectId/images/$resourceUid/detail": typeof StudioDemoStudioProjectIdImagesResourceUidDetailRouteWithChildren
   "/studio-demo/studio/$projectId/images/$resourceUid/edit": typeof StudioDemoStudioProjectIdImagesResourceUidEditRoute
   "/studio-demo/studio/$projectId/items/$itemUid/detail": typeof StudioDemoStudioProjectIdItemsItemUidDetailRouteWithChildren
@@ -2367,6 +2505,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/counters"
     | "/desktop/studio/$projectId/cursors"
     | "/desktop/studio/$projectId/export"
+    | "/desktop/studio/$projectId/groups"
     | "/desktop/studio/$projectId/images"
     | "/desktop/studio/$projectId/items"
     | "/desktop/studio/$projectId/materials"
@@ -2384,6 +2523,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/counters"
     | "/studio-demo/studio/$projectId/cursors"
     | "/studio-demo/studio/$projectId/export"
+    | "/studio-demo/studio/$projectId/groups"
     | "/studio-demo/studio/$projectId/images"
     | "/studio-demo/studio/$projectId/items"
     | "/studio-demo/studio/$projectId/materials"
@@ -2408,6 +2548,8 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/counters/$counterUid"
     | "/desktop/studio/$projectId/counters/new"
     | "/desktop/studio/$projectId/cursors/$cursorId"
+    | "/desktop/studio/$projectId/groups/$groupUid"
+    | "/desktop/studio/$projectId/groups/new"
     | "/desktop/studio/$projectId/images/$resourceUid"
     | "/desktop/studio/$projectId/items/$itemUid"
     | "/desktop/studio/$projectId/items/list"
@@ -2427,6 +2569,8 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/counters/$counterUid"
     | "/studio-demo/studio/$projectId/counters/new"
     | "/studio-demo/studio/$projectId/cursors/$cursorId"
+    | "/studio-demo/studio/$projectId/groups/$groupUid"
+    | "/studio-demo/studio/$projectId/groups/new"
     | "/studio-demo/studio/$projectId/images/$resourceUid"
     | "/studio-demo/studio/$projectId/items/$itemUid"
     | "/studio-demo/studio/$projectId/items/list"
@@ -2445,6 +2589,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/board/"
     | "/desktop/studio/$projectId/counters/"
     | "/desktop/studio/$projectId/cursors/"
+    | "/desktop/studio/$projectId/groups/"
     | "/desktop/studio/$projectId/images/"
     | "/desktop/studio/$projectId/materials/"
     | "/desktop/studio/$projectId/mcp/"
@@ -2458,6 +2603,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/board/"
     | "/studio-demo/studio/$projectId/counters/"
     | "/studio-demo/studio/$projectId/cursors/"
+    | "/studio-demo/studio/$projectId/groups/"
     | "/studio-demo/studio/$projectId/images/"
     | "/studio-demo/studio/$projectId/materials/"
     | "/studio-demo/studio/$projectId/mcp/"
@@ -2475,6 +2621,9 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/counters/$counterUid/form"
     | "/desktop/studio/$projectId/cursors/$cursorId/delete"
     | "/desktop/studio/$projectId/cursors/$cursorId/edit"
+    | "/desktop/studio/$projectId/groups/$groupUid/delete"
+    | "/desktop/studio/$projectId/groups/$groupUid/detail"
+    | "/desktop/studio/$projectId/groups/$groupUid/form"
     | "/desktop/studio/$projectId/images/$resourceUid/detail"
     | "/desktop/studio/$projectId/images/$resourceUid/edit"
     | "/desktop/studio/$projectId/items/$itemUid/detail"
@@ -2496,6 +2645,9 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/counters/$counterUid/form"
     | "/studio-demo/studio/$projectId/cursors/$cursorId/delete"
     | "/studio-demo/studio/$projectId/cursors/$cursorId/edit"
+    | "/studio-demo/studio/$projectId/groups/$groupUid/delete"
+    | "/studio-demo/studio/$projectId/groups/$groupUid/detail"
+    | "/studio-demo/studio/$projectId/groups/$groupUid/form"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail"
     | "/studio-demo/studio/$projectId/images/$resourceUid/edit"
     | "/studio-demo/studio/$projectId/items/$itemUid/detail"
@@ -2612,6 +2764,8 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/counters/$counterUid"
     | "/desktop/studio/$projectId/counters/new"
     | "/desktop/studio/$projectId/cursors/$cursorId"
+    | "/desktop/studio/$projectId/groups/$groupUid"
+    | "/desktop/studio/$projectId/groups/new"
     | "/desktop/studio/$projectId/images/$resourceUid"
     | "/desktop/studio/$projectId/items/$itemUid"
     | "/desktop/studio/$projectId/items/list"
@@ -2629,6 +2783,8 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/counters/$counterUid"
     | "/studio-demo/studio/$projectId/counters/new"
     | "/studio-demo/studio/$projectId/cursors/$cursorId"
+    | "/studio-demo/studio/$projectId/groups/$groupUid"
+    | "/studio-demo/studio/$projectId/groups/new"
     | "/studio-demo/studio/$projectId/images/$resourceUid"
     | "/studio-demo/studio/$projectId/items/$itemUid"
     | "/studio-demo/studio/$projectId/items/list"
@@ -2645,6 +2801,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/board"
     | "/desktop/studio/$projectId/counters"
     | "/desktop/studio/$projectId/cursors"
+    | "/desktop/studio/$projectId/groups"
     | "/desktop/studio/$projectId/images"
     | "/desktop/studio/$projectId/materials"
     | "/desktop/studio/$projectId/mcp"
@@ -2658,6 +2815,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/board"
     | "/studio-demo/studio/$projectId/counters"
     | "/studio-demo/studio/$projectId/cursors"
+    | "/studio-demo/studio/$projectId/groups"
     | "/studio-demo/studio/$projectId/images"
     | "/studio-demo/studio/$projectId/materials"
     | "/studio-demo/studio/$projectId/mcp"
@@ -2674,6 +2832,9 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/counters/$counterUid/form"
     | "/desktop/studio/$projectId/cursors/$cursorId/delete"
     | "/desktop/studio/$projectId/cursors/$cursorId/edit"
+    | "/desktop/studio/$projectId/groups/$groupUid/delete"
+    | "/desktop/studio/$projectId/groups/$groupUid/detail"
+    | "/desktop/studio/$projectId/groups/$groupUid/form"
     | "/desktop/studio/$projectId/images/$resourceUid/edit"
     | "/desktop/studio/$projectId/items/$itemUid/form"
     | "/desktop/studio/$projectId/materials/$materialUid/detail"
@@ -2692,6 +2853,9 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/counters/$counterUid/form"
     | "/studio-demo/studio/$projectId/cursors/$cursorId/delete"
     | "/studio-demo/studio/$projectId/cursors/$cursorId/edit"
+    | "/studio-demo/studio/$projectId/groups/$groupUid/delete"
+    | "/studio-demo/studio/$projectId/groups/$groupUid/detail"
+    | "/studio-demo/studio/$projectId/groups/$groupUid/form"
     | "/studio-demo/studio/$projectId/images/$resourceUid/edit"
     | "/studio-demo/studio/$projectId/items/$itemUid/form"
     | "/studio-demo/studio/$projectId/materials/$materialUid/detail"
@@ -2800,6 +2964,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/counters"
     | "/desktop/studio/$projectId/cursors"
     | "/desktop/studio/$projectId/export"
+    | "/desktop/studio/$projectId/groups"
     | "/desktop/studio/$projectId/images"
     | "/desktop/studio/$projectId/items"
     | "/desktop/studio/$projectId/materials"
@@ -2817,6 +2982,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/counters"
     | "/studio-demo/studio/$projectId/cursors"
     | "/studio-demo/studio/$projectId/export"
+    | "/studio-demo/studio/$projectId/groups"
     | "/studio-demo/studio/$projectId/images"
     | "/studio-demo/studio/$projectId/items"
     | "/studio-demo/studio/$projectId/materials"
@@ -2841,6 +3007,8 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/counters/$counterUid"
     | "/desktop/studio/$projectId/counters/new"
     | "/desktop/studio/$projectId/cursors/$cursorId"
+    | "/desktop/studio/$projectId/groups/$groupUid"
+    | "/desktop/studio/$projectId/groups/new"
     | "/desktop/studio/$projectId/images/$resourceUid"
     | "/desktop/studio/$projectId/items/$itemUid"
     | "/desktop/studio/$projectId/items/list"
@@ -2860,6 +3028,8 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/counters/$counterUid"
     | "/studio-demo/studio/$projectId/counters/new"
     | "/studio-demo/studio/$projectId/cursors/$cursorId"
+    | "/studio-demo/studio/$projectId/groups/$groupUid"
+    | "/studio-demo/studio/$projectId/groups/new"
     | "/studio-demo/studio/$projectId/images/$resourceUid"
     | "/studio-demo/studio/$projectId/items/$itemUid"
     | "/studio-demo/studio/$projectId/items/list"
@@ -2878,6 +3048,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/board/"
     | "/desktop/studio/$projectId/counters/"
     | "/desktop/studio/$projectId/cursors/"
+    | "/desktop/studio/$projectId/groups/"
     | "/desktop/studio/$projectId/images/"
     | "/desktop/studio/$projectId/materials/"
     | "/desktop/studio/$projectId/mcp/"
@@ -2891,6 +3062,7 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/board/"
     | "/studio-demo/studio/$projectId/counters/"
     | "/studio-demo/studio/$projectId/cursors/"
+    | "/studio-demo/studio/$projectId/groups/"
     | "/studio-demo/studio/$projectId/images/"
     | "/studio-demo/studio/$projectId/materials/"
     | "/studio-demo/studio/$projectId/mcp/"
@@ -2908,6 +3080,9 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/counters/$counterUid/form"
     | "/desktop/studio/$projectId/cursors/$cursorId/delete"
     | "/desktop/studio/$projectId/cursors/$cursorId/edit"
+    | "/desktop/studio/$projectId/groups/$groupUid/delete"
+    | "/desktop/studio/$projectId/groups/$groupUid/detail"
+    | "/desktop/studio/$projectId/groups/$groupUid/form"
     | "/desktop/studio/$projectId/images/$resourceUid/detail"
     | "/desktop/studio/$projectId/images/$resourceUid/edit"
     | "/desktop/studio/$projectId/items/$itemUid/detail"
@@ -2929,6 +3104,9 @@ export interface FileRouteTypes {
     | "/studio-demo/studio/$projectId/counters/$counterUid/form"
     | "/studio-demo/studio/$projectId/cursors/$cursorId/delete"
     | "/studio-demo/studio/$projectId/cursors/$cursorId/edit"
+    | "/studio-demo/studio/$projectId/groups/$groupUid/delete"
+    | "/studio-demo/studio/$projectId/groups/$groupUid/detail"
+    | "/studio-demo/studio/$projectId/groups/$groupUid/form"
     | "/studio-demo/studio/$projectId/images/$resourceUid/detail"
     | "/studio-demo/studio/$projectId/images/$resourceUid/edit"
     | "/studio-demo/studio/$projectId/items/$itemUid/detail"
@@ -3456,6 +3634,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DesktopStudioProjectIdExportRouteImport
       parentRoute: typeof DesktopStudioProjectIdRoute
     }
+    "/desktop/studio/$projectId/groups": {
+      id: "/desktop/studio/$projectId/groups"
+      path: "/groups"
+      fullPath: "/desktop/studio/$projectId/groups"
+      preLoaderRoute: typeof DesktopStudioProjectIdGroupsRouteImport
+      parentRoute: typeof DesktopStudioProjectIdRoute
+    }
     "/desktop/studio/$projectId/images": {
       id: "/desktop/studio/$projectId/images"
       path: "/images"
@@ -3580,6 +3765,13 @@ declare module "@tanstack/react-router" {
       path: "/export"
       fullPath: "/studio-demo/studio/$projectId/export"
       preLoaderRoute: typeof StudioDemoStudioProjectIdExportRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdRoute
+    }
+    "/studio-demo/studio/$projectId/groups": {
+      id: "/studio-demo/studio/$projectId/groups"
+      path: "/groups"
+      fullPath: "/studio-demo/studio/$projectId/groups"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdGroupsRouteImport
       parentRoute: typeof StudioDemoStudioProjectIdRoute
     }
     "/studio-demo/studio/$projectId/images": {
@@ -3763,6 +3955,27 @@ declare module "@tanstack/react-router" {
       fullPath: "/desktop/studio/$projectId/cursors/$cursorId"
       preLoaderRoute: typeof DesktopStudioProjectIdCursorsCursorIdRouteImport
       parentRoute: typeof DesktopStudioProjectIdCursorsRoute
+    }
+    "/desktop/studio/$projectId/groups/": {
+      id: "/desktop/studio/$projectId/groups/"
+      path: "/"
+      fullPath: "/desktop/studio/$projectId/groups/"
+      preLoaderRoute: typeof DesktopStudioProjectIdGroupsIndexRouteImport
+      parentRoute: typeof DesktopStudioProjectIdGroupsRoute
+    }
+    "/desktop/studio/$projectId/groups/$groupUid": {
+      id: "/desktop/studio/$projectId/groups/$groupUid"
+      path: "/$groupUid"
+      fullPath: "/desktop/studio/$projectId/groups/$groupUid"
+      preLoaderRoute: typeof DesktopStudioProjectIdGroupsGroupUidRouteImport
+      parentRoute: typeof DesktopStudioProjectIdGroupsRoute
+    }
+    "/desktop/studio/$projectId/groups/new": {
+      id: "/desktop/studio/$projectId/groups/new"
+      path: "/new"
+      fullPath: "/desktop/studio/$projectId/groups/new"
+      preLoaderRoute: typeof DesktopStudioProjectIdGroupsNewRouteImport
+      parentRoute: typeof DesktopStudioProjectIdGroupsRoute
     }
     "/desktop/studio/$projectId/images/": {
       id: "/desktop/studio/$projectId/images/"
@@ -3988,6 +4201,27 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof StudioDemoStudioProjectIdCursorsCursorIdRouteImport
       parentRoute: typeof StudioDemoStudioProjectIdCursorsRoute
     }
+    "/studio-demo/studio/$projectId/groups/": {
+      id: "/studio-demo/studio/$projectId/groups/"
+      path: "/"
+      fullPath: "/studio-demo/studio/$projectId/groups/"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdGroupsIndexRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdGroupsRoute
+    }
+    "/studio-demo/studio/$projectId/groups/$groupUid": {
+      id: "/studio-demo/studio/$projectId/groups/$groupUid"
+      path: "/$groupUid"
+      fullPath: "/studio-demo/studio/$projectId/groups/$groupUid"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdGroupsGroupUidRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdGroupsRoute
+    }
+    "/studio-demo/studio/$projectId/groups/new": {
+      id: "/studio-demo/studio/$projectId/groups/new"
+      path: "/new"
+      fullPath: "/studio-demo/studio/$projectId/groups/new"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdGroupsNewRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdGroupsRoute
+    }
     "/studio-demo/studio/$projectId/images/": {
       id: "/studio-demo/studio/$projectId/images/"
       path: "/"
@@ -4198,6 +4432,27 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DesktopStudioProjectIdCursorsCursorIdEditRouteImport
       parentRoute: typeof DesktopStudioProjectIdCursorsCursorIdRoute
     }
+    "/desktop/studio/$projectId/groups/$groupUid/delete": {
+      id: "/desktop/studio/$projectId/groups/$groupUid/delete"
+      path: "/delete"
+      fullPath: "/desktop/studio/$projectId/groups/$groupUid/delete"
+      preLoaderRoute: typeof DesktopStudioProjectIdGroupsGroupUidDeleteRouteImport
+      parentRoute: typeof DesktopStudioProjectIdGroupsGroupUidRoute
+    }
+    "/desktop/studio/$projectId/groups/$groupUid/detail": {
+      id: "/desktop/studio/$projectId/groups/$groupUid/detail"
+      path: "/detail"
+      fullPath: "/desktop/studio/$projectId/groups/$groupUid/detail"
+      preLoaderRoute: typeof DesktopStudioProjectIdGroupsGroupUidDetailRouteImport
+      parentRoute: typeof DesktopStudioProjectIdGroupsGroupUidRoute
+    }
+    "/desktop/studio/$projectId/groups/$groupUid/form": {
+      id: "/desktop/studio/$projectId/groups/$groupUid/form"
+      path: "/form"
+      fullPath: "/desktop/studio/$projectId/groups/$groupUid/form"
+      preLoaderRoute: typeof DesktopStudioProjectIdGroupsGroupUidFormRouteImport
+      parentRoute: typeof DesktopStudioProjectIdGroupsGroupUidRoute
+    }
     "/desktop/studio/$projectId/images/$resourceUid/detail": {
       id: "/desktop/studio/$projectId/images/$resourceUid/detail"
       path: "/detail"
@@ -4358,6 +4613,27 @@ declare module "@tanstack/react-router" {
       fullPath: "/studio-demo/studio/$projectId/cursors/$cursorId/edit"
       preLoaderRoute: typeof StudioDemoStudioProjectIdCursorsCursorIdEditRouteImport
       parentRoute: typeof StudioDemoStudioProjectIdCursorsCursorIdRoute
+    }
+    "/studio-demo/studio/$projectId/groups/$groupUid/delete": {
+      id: "/studio-demo/studio/$projectId/groups/$groupUid/delete"
+      path: "/delete"
+      fullPath: "/studio-demo/studio/$projectId/groups/$groupUid/delete"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdGroupsGroupUidDeleteRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdGroupsGroupUidRoute
+    }
+    "/studio-demo/studio/$projectId/groups/$groupUid/detail": {
+      id: "/studio-demo/studio/$projectId/groups/$groupUid/detail"
+      path: "/detail"
+      fullPath: "/studio-demo/studio/$projectId/groups/$groupUid/detail"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdGroupsGroupUidDetailRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdGroupsGroupUidRoute
+    }
+    "/studio-demo/studio/$projectId/groups/$groupUid/form": {
+      id: "/studio-demo/studio/$projectId/groups/$groupUid/form"
+      path: "/form"
+      fullPath: "/studio-demo/studio/$projectId/groups/$groupUid/form"
+      preLoaderRoute: typeof StudioDemoStudioProjectIdGroupsGroupUidFormRouteImport
+      parentRoute: typeof StudioDemoStudioProjectIdGroupsGroupUidRoute
     }
     "/studio-demo/studio/$projectId/images/$resourceUid/detail": {
       id: "/studio-demo/studio/$projectId/images/$resourceUid/detail"
@@ -4921,6 +5197,47 @@ const DesktopStudioProjectIdCursorsRouteWithChildren =
     DesktopStudioProjectIdCursorsRouteChildren,
   )
 
+interface DesktopStudioProjectIdGroupsGroupUidRouteChildren {
+  DesktopStudioProjectIdGroupsGroupUidDeleteRoute: typeof DesktopStudioProjectIdGroupsGroupUidDeleteRoute
+  DesktopStudioProjectIdGroupsGroupUidDetailRoute: typeof DesktopStudioProjectIdGroupsGroupUidDetailRoute
+  DesktopStudioProjectIdGroupsGroupUidFormRoute: typeof DesktopStudioProjectIdGroupsGroupUidFormRoute
+}
+
+const DesktopStudioProjectIdGroupsGroupUidRouteChildren: DesktopStudioProjectIdGroupsGroupUidRouteChildren =
+  {
+    DesktopStudioProjectIdGroupsGroupUidDeleteRoute:
+      DesktopStudioProjectIdGroupsGroupUidDeleteRoute,
+    DesktopStudioProjectIdGroupsGroupUidDetailRoute:
+      DesktopStudioProjectIdGroupsGroupUidDetailRoute,
+    DesktopStudioProjectIdGroupsGroupUidFormRoute:
+      DesktopStudioProjectIdGroupsGroupUidFormRoute,
+  }
+
+const DesktopStudioProjectIdGroupsGroupUidRouteWithChildren =
+  DesktopStudioProjectIdGroupsGroupUidRoute._addFileChildren(
+    DesktopStudioProjectIdGroupsGroupUidRouteChildren,
+  )
+
+interface DesktopStudioProjectIdGroupsRouteChildren {
+  DesktopStudioProjectIdGroupsGroupUidRoute: typeof DesktopStudioProjectIdGroupsGroupUidRouteWithChildren
+  DesktopStudioProjectIdGroupsNewRoute: typeof DesktopStudioProjectIdGroupsNewRoute
+  DesktopStudioProjectIdGroupsIndexRoute: typeof DesktopStudioProjectIdGroupsIndexRoute
+}
+
+const DesktopStudioProjectIdGroupsRouteChildren: DesktopStudioProjectIdGroupsRouteChildren =
+  {
+    DesktopStudioProjectIdGroupsGroupUidRoute:
+      DesktopStudioProjectIdGroupsGroupUidRouteWithChildren,
+    DesktopStudioProjectIdGroupsNewRoute: DesktopStudioProjectIdGroupsNewRoute,
+    DesktopStudioProjectIdGroupsIndexRoute:
+      DesktopStudioProjectIdGroupsIndexRoute,
+  }
+
+const DesktopStudioProjectIdGroupsRouteWithChildren =
+  DesktopStudioProjectIdGroupsRoute._addFileChildren(
+    DesktopStudioProjectIdGroupsRouteChildren,
+  )
+
 interface DesktopStudioProjectIdImagesResourceUidDetailRouteChildren {
   DesktopStudioProjectIdImagesResourceUidDetailDeleteRoute: typeof DesktopStudioProjectIdImagesResourceUidDetailDeleteRoute
   DesktopStudioProjectIdImagesResourceUidDetailNotesRoute: typeof DesktopStudioProjectIdImagesResourceUidDetailNotesRoute
@@ -5300,6 +5617,7 @@ interface DesktopStudioProjectIdRouteChildren {
   DesktopStudioProjectIdCountersRoute: typeof DesktopStudioProjectIdCountersRouteWithChildren
   DesktopStudioProjectIdCursorsRoute: typeof DesktopStudioProjectIdCursorsRouteWithChildren
   DesktopStudioProjectIdExportRoute: typeof DesktopStudioProjectIdExportRoute
+  DesktopStudioProjectIdGroupsRoute: typeof DesktopStudioProjectIdGroupsRouteWithChildren
   DesktopStudioProjectIdImagesRoute: typeof DesktopStudioProjectIdImagesRouteWithChildren
   DesktopStudioProjectIdItemsRoute: typeof DesktopStudioProjectIdItemsRouteWithChildren
   DesktopStudioProjectIdMaterialsRoute: typeof DesktopStudioProjectIdMaterialsRouteWithChildren
@@ -5327,6 +5645,8 @@ const DesktopStudioProjectIdRouteChildren: DesktopStudioProjectIdRouteChildren =
     DesktopStudioProjectIdCursorsRoute:
       DesktopStudioProjectIdCursorsRouteWithChildren,
     DesktopStudioProjectIdExportRoute: DesktopStudioProjectIdExportRoute,
+    DesktopStudioProjectIdGroupsRoute:
+      DesktopStudioProjectIdGroupsRouteWithChildren,
     DesktopStudioProjectIdImagesRoute:
       DesktopStudioProjectIdImagesRouteWithChildren,
     DesktopStudioProjectIdItemsRoute:
@@ -5627,6 +5947,48 @@ const StudioDemoStudioProjectIdCursorsRouteChildren: StudioDemoStudioProjectIdCu
 const StudioDemoStudioProjectIdCursorsRouteWithChildren =
   StudioDemoStudioProjectIdCursorsRoute._addFileChildren(
     StudioDemoStudioProjectIdCursorsRouteChildren,
+  )
+
+interface StudioDemoStudioProjectIdGroupsGroupUidRouteChildren {
+  StudioDemoStudioProjectIdGroupsGroupUidDeleteRoute: typeof StudioDemoStudioProjectIdGroupsGroupUidDeleteRoute
+  StudioDemoStudioProjectIdGroupsGroupUidDetailRoute: typeof StudioDemoStudioProjectIdGroupsGroupUidDetailRoute
+  StudioDemoStudioProjectIdGroupsGroupUidFormRoute: typeof StudioDemoStudioProjectIdGroupsGroupUidFormRoute
+}
+
+const StudioDemoStudioProjectIdGroupsGroupUidRouteChildren: StudioDemoStudioProjectIdGroupsGroupUidRouteChildren =
+  {
+    StudioDemoStudioProjectIdGroupsGroupUidDeleteRoute:
+      StudioDemoStudioProjectIdGroupsGroupUidDeleteRoute,
+    StudioDemoStudioProjectIdGroupsGroupUidDetailRoute:
+      StudioDemoStudioProjectIdGroupsGroupUidDetailRoute,
+    StudioDemoStudioProjectIdGroupsGroupUidFormRoute:
+      StudioDemoStudioProjectIdGroupsGroupUidFormRoute,
+  }
+
+const StudioDemoStudioProjectIdGroupsGroupUidRouteWithChildren =
+  StudioDemoStudioProjectIdGroupsGroupUidRoute._addFileChildren(
+    StudioDemoStudioProjectIdGroupsGroupUidRouteChildren,
+  )
+
+interface StudioDemoStudioProjectIdGroupsRouteChildren {
+  StudioDemoStudioProjectIdGroupsGroupUidRoute: typeof StudioDemoStudioProjectIdGroupsGroupUidRouteWithChildren
+  StudioDemoStudioProjectIdGroupsNewRoute: typeof StudioDemoStudioProjectIdGroupsNewRoute
+  StudioDemoStudioProjectIdGroupsIndexRoute: typeof StudioDemoStudioProjectIdGroupsIndexRoute
+}
+
+const StudioDemoStudioProjectIdGroupsRouteChildren: StudioDemoStudioProjectIdGroupsRouteChildren =
+  {
+    StudioDemoStudioProjectIdGroupsGroupUidRoute:
+      StudioDemoStudioProjectIdGroupsGroupUidRouteWithChildren,
+    StudioDemoStudioProjectIdGroupsNewRoute:
+      StudioDemoStudioProjectIdGroupsNewRoute,
+    StudioDemoStudioProjectIdGroupsIndexRoute:
+      StudioDemoStudioProjectIdGroupsIndexRoute,
+  }
+
+const StudioDemoStudioProjectIdGroupsRouteWithChildren =
+  StudioDemoStudioProjectIdGroupsRoute._addFileChildren(
+    StudioDemoStudioProjectIdGroupsRouteChildren,
   )
 
 interface StudioDemoStudioProjectIdImagesResourceUidDetailRouteChildren {
@@ -6012,6 +6374,7 @@ interface StudioDemoStudioProjectIdRouteChildren {
   StudioDemoStudioProjectIdCountersRoute: typeof StudioDemoStudioProjectIdCountersRouteWithChildren
   StudioDemoStudioProjectIdCursorsRoute: typeof StudioDemoStudioProjectIdCursorsRouteWithChildren
   StudioDemoStudioProjectIdExportRoute: typeof StudioDemoStudioProjectIdExportRoute
+  StudioDemoStudioProjectIdGroupsRoute: typeof StudioDemoStudioProjectIdGroupsRouteWithChildren
   StudioDemoStudioProjectIdImagesRoute: typeof StudioDemoStudioProjectIdImagesRouteWithChildren
   StudioDemoStudioProjectIdItemsRoute: typeof StudioDemoStudioProjectIdItemsRouteWithChildren
   StudioDemoStudioProjectIdMaterialsRoute: typeof StudioDemoStudioProjectIdMaterialsRouteWithChildren
@@ -6039,6 +6402,8 @@ const StudioDemoStudioProjectIdRouteChildren: StudioDemoStudioProjectIdRouteChil
     StudioDemoStudioProjectIdCursorsRoute:
       StudioDemoStudioProjectIdCursorsRouteWithChildren,
     StudioDemoStudioProjectIdExportRoute: StudioDemoStudioProjectIdExportRoute,
+    StudioDemoStudioProjectIdGroupsRoute:
+      StudioDemoStudioProjectIdGroupsRouteWithChildren,
     StudioDemoStudioProjectIdImagesRoute:
       StudioDemoStudioProjectIdImagesRouteWithChildren,
     StudioDemoStudioProjectIdItemsRoute:

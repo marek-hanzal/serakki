@@ -127,6 +127,7 @@ export const configFn = (
 	counters?: readonly InitialCounterSchema.Type[],
 ) =>
 	GameConfigSchema.parse({
+		groups: [],
 		counters: [
 			{
 				uid: "charge",

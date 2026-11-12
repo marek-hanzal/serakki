@@ -111,6 +111,7 @@ export const createBlockedStartFixture = (blocker: Blocker) => {
 				...localLogic,
 			},
 		},
+		groups: [],
 	});
 	const board = (x: number) => ({
 		space: readSpaceInstanceIdFn({

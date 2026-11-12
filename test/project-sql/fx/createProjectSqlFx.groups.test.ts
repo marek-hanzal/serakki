@@ -12,95 +12,105 @@ import {
 it("retains authored group selectors separately from expanded definition membership and outputs", async () => {
 	const selector = {
 		type: "group",
-		group: "Pigments",
+		groupUid: "Pigments",
 	};
 	const config = prepareGameConfigFn(
-		configFn({
-			A: itemFn("A", {
-				production: {
-					lines: [
-						lineFn("L", {
-							input: [
-								{
-									type: "materials",
-									query: {
-										selector,
-										distance: "close",
+		configFn(
+			{
+				A: itemFn("A", {
+					production: {
+						lines: [
+							lineFn("L", {
+								input: [
+									{
+										type: "materials",
+										query: {
+											selector,
+											distance: "close",
+										},
+										quantity: 1,
 									},
-									quantity: 1,
+								],
+								outcome: {
+									type: "roll",
+									roll: outputFn("D").sets[0].roll,
 								},
-							],
-							outcome: {
-								type: "roll",
-								roll: outputFn("D").sets[0].roll,
+							}),
+						].map((line) => ({
+							...line,
+							uid: line.uid,
+							runtimeMs: 0,
+							ui: "default",
+						})),
+					},
+					interactions: [
+						{
+							uid: "interaction:f80e11681e372cb23b14dcc7",
+							on: "apply" as const,
+							selector: selector,
+							dragged: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
 							},
-						}),
-					].map((line) => ({
-						...line,
-						uid: line.uid,
-						runtimeMs: 0,
-						ui: "default",
-					})),
-				},
-				interactions: [
+							receiver: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "replace",
+														itemUid: "D",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
+					],
+				}),
+				B: itemFn("B", {
+					groups: [
+						"Pigments",
+					],
+				}),
+				C: itemFn("C", {
+					groups: [
+						"Pigments",
+					],
+				}),
+				D: itemFn("D"),
+			},
+			{
+				groups: [
 					{
-						uid: "interaction:f80e11681e372cb23b14dcc7",
-						on: "apply" as const,
-						selector: selector,
-						dragged: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-						receiver: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "replace",
-													itemUid: "D",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+						uid: "Pigments",
+						title: "Pigments",
 					},
 				],
-			}),
-			B: itemFn("B", {
-				groups: [
-					"Pigments",
-				],
-			}),
-			C: itemFn("C", {
-				groups: [
-					"Pigments",
-				],
-			}),
-			D: itemFn("D"),
-		}),
+			},
+		),
 	);
 	const owner = await Effect.runPromise(createProjectSqlFx());
 	try {
@@ -121,7 +131,7 @@ it("retains authored group selectors separately from expanded definition members
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: `SELECT i.selector_type,i.item_uid,i.group_name,i.distance,m.selector_type AS interaction_selector_type,m.selector_item_uid,m.selector_group_name,m.interaction_on,
+				query: `SELECT i.selector_type,i.item_uid,i.group_uid,i.distance,m.selector_type AS interaction_selector_type,m.selector_item_uid,m.selector_group_uid,m.interaction_on,
 			(SELECT count(*) FROM item_groups) AS memberships,
 			(SELECT count(*) FROM line_inputs) AS inputs,
 			(SELECT count(*) FROM interactions) AS interactions,
@@ -137,11 +147,11 @@ it("retains authored group selectors separately from expanded definition members
 		expect(JSON.parse(result)).toEqual({
 			selector_type: "group",
 			item_uid: null,
-			group_name: "Pigments",
+			group_uid: "Pigments",
 			distance: "close",
 			interaction_selector_type: "group",
 			selector_item_uid: null,
-			selector_group_name: "Pigments",
+			selector_group_uid: "Pigments",
 			interaction_on: "apply",
 			memberships: 2,
 			inputs: 1,
@@ -161,7 +171,7 @@ it("retains authored group selectors separately from expanded definition members
 				params: [
 					"Pigments",
 				],
-				query: "SELECT item_uid,membership_index,source_json FROM item_groups WHERE group_name=? ORDER BY item_uid",
+				query: "SELECT item_uid,membership_index,source_json FROM item_groups WHERE group_uid=? ORDER BY item_uid",
 			}),
 		);
 		expect(members.split("\n").map((row) => JSON.parse(row))).toEqual([
@@ -210,6 +220,12 @@ it("retains authored group selectors separately from expanded definition members
 					config: {
 						...config,
 						itemById,
+						groups: [
+							{
+								uid: "Pigments",
+								title: "Pigments",
+							},
+						],
 					},
 				},
 			}),
@@ -220,13 +236,13 @@ it("retains authored group selectors separately from expanded definition members
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: "SELECT selector_type,selector_item_uid,selector_group_name,interaction_on,(SELECT count(*) FROM interactions) AS headers,(SELECT count(*) FROM graph_edges WHERE kind='interaction-selector' AND json_extract(json,'$.annotations.selector.type')='any') AS participants FROM interactions",
+				query: "SELECT selector_type,selector_item_uid,selector_group_uid,interaction_on,(SELECT count(*) FROM interactions) AS headers,(SELECT count(*) FROM graph_edges WHERE kind='interaction-selector' AND json_extract(json,'$.annotations.selector.type')='any') AS participants FROM interactions",
 			}),
 		);
 		expect(JSON.parse(anyRow)).toEqual({
 			selector_type: "any",
 			selector_item_uid: null,
-			selector_group_name: null,
+			selector_group_uid: null,
 			interaction_on: "receive",
 			headers: 1,
 			participants: 12,

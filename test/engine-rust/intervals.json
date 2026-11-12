@@ -197,7 +197,8 @@
 				"uid": "pulses",
 				"title": "Pulses"
 			}
-		]
+		],
+		"groups": []
 	},
 	"state": {
 		"time": 720,

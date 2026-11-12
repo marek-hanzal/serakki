@@ -12,7 +12,6 @@ import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
-import { GroupNameSchema } from "~/item-definition/schema/GroupNameSchema";
 
 /**
  * An Item's independent authored capabilities and their owned recipes.
@@ -26,14 +25,14 @@ export const ItemSchema = z
 		 */
 		title: TitleSchema.describe("The human-readable title of this item."),
 		groups: z
-			.array(GroupNameSchema)
+			.array(IdSchema)
 			.refine(
 				(groups) => new Set(groups).size === groups.length,
 				"Item group memberships must be unique.",
 			)
 			.optional()
 			.describe(
-				"Zero or more case-sensitive group names shared by every runtime instance of this definition.",
+				"Zero or more project Group UIDs shared by every runtime instance of this definition.",
 			)
 			.meta({
 				"x-serakki-canonical-validation": [

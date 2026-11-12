@@ -162,6 +162,7 @@ const simpleItem = (id: string) =>
 
 /** One canonical parse owns every compact authored fixture builder above. */
 export const craftCompletionConfig = GameConfigSchema.parse({
+	groups: [],
 	counters: [],
 	materials: [
 		"craft:ordered-outcome",

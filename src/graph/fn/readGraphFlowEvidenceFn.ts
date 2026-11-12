@@ -36,7 +36,7 @@ const selectorFn = (selector: SelectorSchema.Type, nodes: ReadonlyMap<string, Gr
 			{
 				type: "group",
 			},
-			({ group }) => `Group ${JSON.stringify(group)}`,
+			({ groupUid }) => `Group ${JSON.stringify(groupUid)}`,
 		)
 		.exhaustive();
 const queryFn = (query: ConditionQuerySchema.Type, nodes: ReadonlyMap<string, GraphNode>): string =>

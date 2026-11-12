@@ -63,6 +63,7 @@ it("keeps authored names and IDs from adding fake Token or Continue rows to MCP 
 						trigger: "open",
 					},
 				},
+				groups: [],
 			},
 			resources: jobTestResources,
 			version: {

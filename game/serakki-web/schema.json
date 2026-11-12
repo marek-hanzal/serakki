@@ -16,6 +16,13 @@
 		"config": {
 			"type": "object",
 			"properties": {
+				"groups": {
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/GroupSchema"
+					},
+					"description": "Project Group identities and names; Item definitions own their memberships."
+				},
 				"counters": {
 					"type": "array",
 					"items": {
@@ -103,6 +110,7 @@
 				}
 			},
 			"required": [
+				"groups",
 				"counters",
 				"meta",
 				"resources",
@@ -203,6 +211,37 @@
 			"additionalProperties": false,
 			"description": "The structured project-owned gameplay version."
 		},
+		"GroupSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"description": "Stable project-wide Group identity.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 80,
+					"description": "The Group name; references use UID.",
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				}
+			},
+			"required": [
+				"uid",
+				"title"
+			],
+			"additionalProperties": false
+		},
+		"IdSchema": {
+			"type": "string",
+			"minLength": 1,
+			"description": "A non-empty exact identity used across Serakki."
+		},
+		"TitleSchema": {
+			"type": "string",
+			"minLength": 1,
+			"description": "A required non-empty configuration title."
+		},
 		"CounterSchema": {
 			"type": "object",
 			"properties": {
@@ -223,16 +262,6 @@
 				"title"
 			],
 			"additionalProperties": false
-		},
-		"IdSchema": {
-			"type": "string",
-			"minLength": 1,
-			"description": "A non-empty exact identity used across Serakki."
-		},
-		"TitleSchema": {
-			"type": "string",
-			"minLength": 1,
-			"description": "A required non-empty configuration title."
 		},
 		"PositiveIntegerSchema": {
 			"type": "integer",
@@ -1416,13 +1445,13 @@
 					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
 				},
 				"groups": {
-					"description": "Zero or more case-sensitive group names shared by every runtime instance of this definition.",
+					"description": "Zero or more project Group UIDs shared by every runtime instance of this definition.",
 					"x-serakki-canonical-validation": [
 						"unique-item-group-memberships"
 					],
 					"type": "array",
 					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/GroupNameSchema"
+						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 					}
 				},
 				"description": {
@@ -1517,12 +1546,6 @@
 				"action-has-one-production-recipe"
 			],
 			"description": "An ordinary Item with Production and Intervals."
-		},
-		"GroupNameSchema": {
-			"type": "string",
-			"minLength": 1,
-			"maxLength": 80,
-			"description": "An exact case-sensitive group name, trimmed and 1–80 characters long. Groups exist through Item definition memberships, without a separate catalogue or runtime state."
 		},
 		"DescriptionSchema": {
 			"type": "string",
@@ -1929,18 +1952,18 @@
 							"type": "string",
 							"const": "group"
 						},
-						"group": {
-							"$ref": "urn:serakki:schema:project#/$defs/GroupNameSchema"
+						"groupUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						}
 					},
 					"required": [
 						"type",
-						"group"
+						"groupUid"
 					],
 					"additionalProperties": false
 				}
 			],
-			"description": "Selects one exact Item UID, one group name, or Any definition. The consumer owns population, visibility, distance, order, self exclusion and eligibility. Any requires a present Item, never an empty cell. A selector never chooses an output definition."
+			"description": "Selects one exact Item UID, one Group UID, or Any definition. The consumer owns population, visibility, distance, order, self exclusion and eligibility. Any requires a present Item, never an empty cell. A selector never chooses an output definition."
 		},
 		"ItemSelectorSchema": {
 			"type": "object",
@@ -2596,6 +2619,20 @@
 									"properties": {
 										"type": {
 											"type": "string",
+											"const": "parent"
+										}
+									},
+									"required": [
+										"type"
+									],
+									"additionalProperties": false,
+									"description": "One level out of the physical origin Inventory, beside its exact owner at its current Board cell. Missing owner blocks; never follows player navigation."
+								},
+								{
+									"type": "object",
+									"properties": {
+										"type": {
+											"type": "string",
 											"const": "inventory"
 										},
 										"spaceUid": {
@@ -2688,6 +2725,20 @@
 						"owner"
 					],
 					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "parent"
+						}
+					},
+					"required": [
+						"type"
+					],
+					"additionalProperties": false,
+					"description": "One level out of the physical origin Inventory, beside its exact owner at its current Board cell. Missing owner blocks; never follows player navigation."
 				}
 			],
 			"description": "Explicit Item placement destination; omission keeps the captured placement anchor. This never navigates the player."

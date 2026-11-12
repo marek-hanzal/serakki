@@ -1,3 +1,4 @@
+import { GroupSchema } from "~/group/schema/GroupSchema";
 import { PackTranslationsSchema } from "~/pack-translation/schema/PackTranslationsSchema";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
@@ -22,6 +23,15 @@ import { CounterSchema } from "~/counter/schema/CounterSchema";
  */
 export const GameConfigSchema = z
 	.object({
+		groups: z
+			.array(GroupSchema)
+			.refine(
+				(entries) => new Set(entries.map(({ uid }) => uid)).size === entries.length,
+				"Group UIDs must be unique in the project.",
+			)
+			.describe(
+				"Project Group identities and names; Item definitions own their memberships.",
+			),
 		counters: z
 			.array(CounterSchema)
 			.refine(

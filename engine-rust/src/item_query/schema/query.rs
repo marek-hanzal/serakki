@@ -12,7 +12,7 @@ use crate::item_location::Distance;
 pub enum Selector {
     Any,
     Item { item_uid: String },
-    Group { group: String },
+    Group { group_uid: String },
 }
 
 #[derive(Clone, Debug, Deserialize)]

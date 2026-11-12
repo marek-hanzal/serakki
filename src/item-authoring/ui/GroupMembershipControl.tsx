@@ -1,12 +1,13 @@
-import { useMemo, useState } from "react";
-import { Tags, X } from "lucide-react";
-import { GroupNameSchema } from "~/item-definition/schema/GroupNameSchema";
-import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
+import { useMemo } from "react";
+import { Tags, Trash2 } from "lucide-react";
+import type { GroupSchema } from "~/group/schema/GroupSchema";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { LinkButton } from "~/ui/ui/LinkButton";
-import { Button } from "~/ui/ui/Button";
 
-/** Assigns existing project groups or explicitly creates a named membership in this draft. */
+/** This Item chooses existing Group identities; Group creation and peer membership have their own workspace. */
 export const GroupMembershipControl = ({
 	groups,
 	knownGroups,
@@ -14,20 +15,22 @@ export const GroupMembershipControl = ({
 	error,
 }: {
 	readonly groups: readonly string[];
-	readonly knownGroups: readonly string[];
+	readonly knownGroups: readonly GroupSchema.Type[];
 	readonly onChangeFn: (groups: string[]) => void;
 	readonly error?: string;
 }) => {
-	const [query, setQueryFn] = useState("");
+	const project = useStudioProject();
+	const studioEntry = useStudioEntry();
 	const options = useMemo(
 		() =>
 			knownGroups
-				.filter((group) => !groups.includes(group))
-				.map((group) => ({
-					id: group,
-					label: group,
+				.filter(({ uid }) => !groups.includes(uid))
+				.map(({ uid, title }) => ({
+					id: uid,
+					label: title,
 					terms: [
-						group,
+						uid,
+						title,
 					],
 				})),
 		[
@@ -35,21 +38,6 @@ export const GroupMembershipControl = ({
 			knownGroups,
 		],
 	);
-	const searchFn = useMemo(
-		() =>
-			createFuzzySearchFn({
-				candidates: options.map((option) => ({
-					terms: option.terms,
-					value: option.id,
-				})),
-			}),
-		[
-			options,
-		],
-	);
-	const parsedName = GroupNameSchema.safeParse(query);
-	const newGroup =
-		parsedName.success && !knownGroups.includes(parsedName.data) ? parsedName.data : undefined;
 	return (
 		<div
 			className="grid gap-3"
@@ -58,61 +46,55 @@ export const GroupMembershipControl = ({
 			<StudioSearchCombobox
 				key={JSON.stringify(groups)}
 				label="Groups"
-				description="Membership applies to every instance of this Item. Group names are case-sensitive."
+				description="Choose the Groups this Item belongs to. Create Groups and manage other members in Game → Groups."
 				emptyLabel="No available Groups"
 				emptyIcon={Tags}
-				emptyDescription="Enter a name in this field and choose Create group to add a new Group."
+				emptyDescription="Create a Group in Game → Groups, then return here to join it."
 				error={error}
 				options={options}
-				searchFn={searchFn}
 				value=""
-				onInputChangeFn={setQueryFn}
-				onChangeFn={(group) => {
-					if (group !== "" && !groups.includes(group))
+				onChangeFn={(groupUid) => {
+					if (groupUid !== "" && !groups.includes(groupUid))
 						onChangeFn([
 							...groups,
-							group,
+							groupUid,
 						]);
-					setQueryFn("");
 				}}
 				renderPreviewFn={() => <Tags className="size-5 shrink-0 text-accent" />}
 			/>
-			<p className="text-xs text-muted">
-				To create a Group, enter its name above and choose Create group.
-			</p>
-			{newGroup === undefined ? null : (
-				<Button
-					data-action={`create item group ${newGroup}`}
-					onClick={() => {
-						onChangeFn([
-							...groups,
-							newGroup,
-						]);
-						setQueryFn("");
-					}}
-					className="w-fit gap-2 px-3 py-2 text-sm"
-				>
-					<Tags className="size-4" /> Create group “{newGroup}”
-				</Button>
-			)}
-			<div className="flex flex-wrap gap-2">
-				{groups.map((group) => (
-					<span
-						key={group}
-						className="flex items-center gap-2 rounded-lg border border-control-border bg-surface px-3 py-2 text-sm"
+			<ul className="ak-list grid gap-2">
+				{groups.map((groupUid) => (
+					<li
+						key={groupUid}
+						className="ak-list-row relative flex items-center gap-3"
 					>
-						<Tags className="size-4 text-accent" />
-						{group}
-						<LinkButton
-							data-action={`remove item group ${group}`}
-							title={`Remove ${group}`}
-							onClick={() => onChangeFn(groups.filter((value) => value !== group))}
+						<ButtonLink
+							data-action={`open group ${groupUid}`}
+							from={studioEntry}
+							to="./groups/$groupUid/detail"
+							params={{
+								projectId: project.projectId,
+								groupUid,
+							}}
+							className="ak-list-row-interactive flex min-w-0 flex-1 justify-start gap-3 p-3 text-left"
 						>
-							<X className="size-4" />
+							<Tags className="size-4 shrink-0 text-accent" />
+							<span className="truncate">
+								{knownGroups.find(({ uid }) => uid === groupUid)?.title ??
+									"Missing Group"}
+							</span>
+						</ButtonLink>
+						<LinkButton
+							data-action={`remove item group ${groupUid}`}
+							title="Leave Group"
+							className="mr-3 inline-flex size-9 shrink-0 items-center justify-center"
+							onClick={() => onChangeFn(groups.filter((uid) => uid !== groupUid))}
+						>
+							<Trash2 className="size-4" />
 						</LinkButton>
-					</span>
+					</li>
 				))}
-			</div>
+			</ul>
 		</div>
 	);
 };

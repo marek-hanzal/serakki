@@ -124,6 +124,7 @@ export const OutcomeDetail = ({
 				outcome={projectAuthoredOutcomeFn(
 					outcome,
 					items,
+					project.config.groups,
 					project.config.spaces,
 					project.config.music?.playlists,
 					selfItemUid ?? undefined,

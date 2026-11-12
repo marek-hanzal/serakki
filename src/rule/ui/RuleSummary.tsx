@@ -190,6 +190,7 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 										)
 										.otherwise((selector) =>
 											readSelectorLabelFn({
+												groups: config.groups,
 												selector,
 												items: config.itemById,
 												emptyLabel: "—",
@@ -209,6 +210,7 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 				},
 				valueFn(
 					readSelectorLabelFn({
+						groups: config.groups,
 						selector: query.selector,
 						items: config.itemById,
 					}),

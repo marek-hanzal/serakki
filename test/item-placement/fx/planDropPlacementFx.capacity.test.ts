@@ -143,6 +143,7 @@ it("places one random spawn on enabled cells beyond occupants with exact entropy
 					},
 				],
 			})),
+			groups: [],
 		}),
 	);
 	const origin = {

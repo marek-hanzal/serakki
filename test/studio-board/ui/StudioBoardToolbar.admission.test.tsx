@@ -12,10 +12,9 @@ import { StudioBoardToolbar } from "~/studio-board/ui/StudioBoardToolbar";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { Effect, Exit, Scope, SubscriptionRef } from "effect";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
-import type { StudioBoardModeSchema } from "~/studio-board/schema/StudioBoardModeSchema";
 
 const callbacks = vi.hoisted(() => ({
-	modeFn: (_mode: StudioBoardModeSchema.Type): void => undefined,
+	modeFn: (): void => undefined,
 	timeFn: (_time: number): void => undefined,
 }));
 vi.mock("~/studio-board/ui/StudioBoardTimeControl", () => ({
@@ -25,11 +24,15 @@ vi.mock("~/studio-board/ui/StudioBoardTimeControl", () => ({
 	},
 }));
 vi.mock("~/studio-control/ui/StudioSelect", () => ({
-	StudioSelect: (props: {
-		readonly label: string;
-		readonly onChangeFn: (mode: StudioBoardModeSchema.Type) => void;
-	}) => {
-		if (props.label === "Simulation mode") callbacks.modeFn = props.onChangeFn;
+	StudioSelect: () => null,
+}));
+vi.mock("~/ui/ui/LinkButton", () => ({
+	LinkButton: (props: { readonly "data-action"?: string; readonly onClick?: () => void }) => {
+		if (
+			props["data-action"] === "cycle studio board simulation mode" &&
+			props.onClick !== undefined
+		)
+			callbacks.modeFn = props.onClick;
 		return null;
 	},
 }));
@@ -79,6 +82,11 @@ it("rejects a captured Board mode through Exit and admits a fresh callback after
 			payload: {},
 		});
 	});
+	const readSpeedUpFn = () => {
+		const state = RendererRuntime.runSync(SubscriptionRef.get(owner.state));
+		if (state.type !== "ready") throw Error("Missing live Board.");
+		return state.resource.game.getStatusFn().cheats.speedUpGameplay;
+	};
 	const retainedFn = callbacks.modeFn;
 	const retainedTimeFn = callbacks.timeFn;
 	const gate = Promise.withResolvers<void>();
@@ -92,23 +100,19 @@ it("rejects a captured Board mode through Exit and admits a fresh callback after
 	try {
 		await act(async () => {
 			f.exitFn();
-			retainedFn("manual");
+			retainedFn();
 			retainedTimeFn(0);
 		});
-		expect(RendererRuntime.runSync(SubscriptionRef.get(owner.manualMode))).toBe(false);
+		expect(readSpeedUpFn()).toBe(false);
 	} finally {
 		await act(async () => gate.resolve());
 	}
 	await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
-	await act(async () => retainedFn("manual"));
-	expect(RendererRuntime.runSync(SubscriptionRef.get(owner.manualMode))).toBe(false);
+	await act(async () => retainedFn());
+	expect(readSpeedUpFn()).toBe(false);
 	// This fixture deliberately keeps the Shell mounted after its host acknowledges Exit.
-	await act(async () => callbacks.modeFn("manual"));
-	await act(async () =>
-		vi.waitFor(() =>
-			expect(RendererRuntime.runSync(SubscriptionRef.get(owner.manualMode))).toBe(true),
-		),
-	);
+	await act(async () => callbacks.modeFn());
+	await act(async () => vi.waitFor(() => expect(readSpeedUpFn()).toBe(true)));
 	const state = RendererRuntime.runSync(SubscriptionRef.get(owner.state));
 	if (state.type !== "ready") throw Error("Missing live Board.");
 	await act(async () => retainedTimeFn(0));

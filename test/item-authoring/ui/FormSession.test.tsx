@@ -255,6 +255,12 @@ const setFixtureItem = (item: ItemSchema.Type) => {
 	const config = {
 		...project.config,
 		itemById: new Map(project.config.itemById).set(item.uid, item),
+		groups: [
+			{
+				uid: "charged items",
+				title: "charged items",
+			},
+		],
 	};
 	state.project = {
 		...project,
@@ -285,6 +291,12 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	state.canonical = {
 		config: prepareGameConfigFn({
+			groups: [
+				{
+					uid: "charged items",
+					title: "charged items",
+				},
+			],
 			counters: [
 				{
 					uid: "shared-charge",
@@ -460,6 +472,12 @@ describe("item section form session", () => {
 			config: {
 				...projectFn().config,
 				itemById: new Map(),
+				groups: [
+					{
+						uid: "charged items",
+						title: "charged items",
+					},
+				],
 			},
 		};
 		let session: ReturnType<typeof useFormSession>;
@@ -652,7 +670,7 @@ describe("item section form session", () => {
 					...rule,
 					selector: {
 						type: "group",
-						group: "charged items",
+						groupUid: "charged items",
 					},
 					receiver: {
 						type: "sequence",
@@ -1071,6 +1089,12 @@ describe("item section form session", () => {
 			config: {
 				...projectFn().config,
 				itemById: new Map(),
+				groups: [
+					{
+						uid: "charged items",
+						title: "charged items",
+					},
+				],
 			},
 		};
 		await renderSection(<IdentitySection />);

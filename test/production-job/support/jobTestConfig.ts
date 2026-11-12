@@ -39,6 +39,7 @@ const baseItem = ({ id }: { id: string }) => ({
 
 export const createJobTestConfig = (runtimeMs = 1_000) =>
 	GameConfigSchema.parse({
+		groups: [],
 		counters: [],
 		materials: [
 			"forge",

@@ -69,7 +69,7 @@ pub fn resolve_inputs(
             let matches = match &query.selector {
                 Selector::Any => true,
                 Selector::Item { item_uid } => *item_uid == candidate.item_uid,
-                Selector::Group { group } => definition.groups.contains(group),
+                Selector::Group { group_uid } => definition.groups.contains(group_uid),
             };
             if matches {
                 candidates.push(candidate);

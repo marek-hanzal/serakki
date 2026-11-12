@@ -37,7 +37,7 @@ const config = GameConfigSchema.parse({
 							distance: "any",
 							selector: {
 								type: "group",
-								group,
+								groupUid: group,
 							},
 						},
 					})),
@@ -70,6 +70,20 @@ const config = GameConfigSchema.parse({
 			],
 		},
 	},
+	groups: [
+		{
+			uid: "A",
+			title: "A",
+		},
+		{
+			uid: "B",
+			title: "B",
+		},
+		{
+			uid: "C",
+			title: "C",
+		},
+	],
 });
 const owner = config.items.workshop;
 if (owner === undefined) throw new Error("Missing material owner.");
@@ -130,7 +144,7 @@ it("starts overlapping Group and Any/Group/Item recipes with a complete disjoint
 			expect(presentation[0]).toMatchObject({
 				selector: {
 					type: "group",
-					group: "A",
+					groupUid: "A",
 				},
 			});
 			expect(world.map(({ plan }) => plan?.item.map(({ itemId }) => itemId) ?? [])).toEqual([
@@ -169,6 +183,20 @@ it("starts overlapping Group and Any/Group/Item recipes with a complete disjoint
 			const short = {
 				...runtime,
 				items: runtime.items.filter(({ id }) => id !== "b"),
+				groups: [
+					{
+						uid: "A",
+						title: "A",
+					},
+					{
+						uid: "B",
+						title: "B",
+					},
+					{
+						uid: "C",
+						title: "C",
+					},
+				],
 			};
 			expect(
 				yield* Effect.result(

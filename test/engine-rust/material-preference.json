@@ -106,7 +106,8 @@
 				"conditions": []
 			}
 		},
-		"counters": []
+		"counters": [],
+		"groups": []
 	},
 	"state": {
 		"time": 720,

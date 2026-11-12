@@ -53,7 +53,7 @@ A `space-reset` outcome chooses the rebuilding `spaceUid` and optional global `t
 
 Board-relative queries and interaction admission remain in their exact origin instance. Item outcomes may select another global Space definition for placement while rules retain the captured origin. Items have no authored storage scope.
 
-Queries select either one exact Item definition or one authored group. Group membership belongs to the definition and applies to each of its runtime instances; it adds no runtime state. Matching a group changes no physical visibility, sleep, reach or material-eligibility rule below. Each live identity is counted once. Separate Condition facts may have separate witnesses; two group queries do not require a shared matching instance. Counter Rules and Outcomes use exact Self; Counter UIDs reference the project Counter catalogue. Output and replacement definitions always remain exact Item references.
+Queries select either one exact Item definition or one authored Group UID from the project catalogue. Group membership belongs only to Item definitions and applies to each of their runtime instances; it adds no runtime state. A catalogue Group with no members is valid and matches nothing. Removing the last member does not remove the Group identity. Matching a group changes no physical visibility, sleep, reach or material-eligibility rule below. Each live identity is counted once. Separate Condition facts may have separate witnesses; two group queries do not require a shared matching instance. Counter Rules and Outcomes use exact Self; Counter UIDs reference the project Counter catalogue. Output and replacement definitions always remain exact Item references.
 
 Queries have one `distance`; rules additionally support global `spaces` reach:
 

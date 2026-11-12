@@ -189,6 +189,7 @@ export const PatternRuleFields = ({
 									)
 									.otherwise((selector) =>
 										readSelectorLabelFn({
+											groups: project.config.groups,
 											selector,
 											items: project.config.itemById,
 										}),

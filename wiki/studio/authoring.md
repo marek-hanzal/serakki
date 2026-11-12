@@ -44,9 +44,9 @@ In **General**, a preview shows your Space at noon with its chosen [Atmosphere](
 
 ## Reuse a group
 
-Add shared group names through the [Item](../glossary.md#item)’s **Explore → [Group](../glossary.md#group)** section. A [Rule](../glossary.md#rule) or material selector can then accept any member: for example, both **Water source** and **Wet pipe** can belong to **water-fed**.
+Create shared [Groups](../glossary.md#group) in **Game → Groups**. Open a Group to view its members, then choose **Edit** to rename it or add and remove [Items](../glossary.md#item). An Item’s **Group** section changes only that Item’s own memberships. A [Rule](../glossary.md#rule) or material selector can then accept any member: for example, both **Water source** and **Wet pipe** can belong to **water-fed**.
 
-Items can belong to several groups. Names are case-sensitive, so **wood** and **Wood** are different groups. Groups select designs; they do not combine placed Items into one object.
+Items can belong to several Groups. Each Group has a stable identity and an editable name, so renaming it preserves its members and selectors. Empty Groups remain available. Groups select designs; they do not combine placed Items into one object.
 
 [Try the pipe example.](examples/water-pipe.md)
 

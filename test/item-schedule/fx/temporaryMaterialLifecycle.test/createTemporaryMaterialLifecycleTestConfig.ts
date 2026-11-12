@@ -42,6 +42,7 @@ const guaranteedOutput = (itemId: string) => ({
 
 export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, quantity = 1) =>
 	GameConfigSchema.parse({
+		groups: [],
 		counters: [],
 		materials: [
 			"owner",

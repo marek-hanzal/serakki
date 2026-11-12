@@ -17,6 +17,7 @@ import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 
 const config = GameConfigSchema.parse({
+	groups: [],
 	counters: [
 		{
 			uid: "focus",

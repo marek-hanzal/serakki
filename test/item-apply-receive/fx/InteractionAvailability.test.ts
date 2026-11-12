@@ -54,7 +54,7 @@ it.each([
 									},
 									() => ({
 										type: "group" as const,
-										group: "targets",
+										groupUid: "targets",
 									}),
 								)
 								.otherwise(() => ({

@@ -2,7 +2,6 @@ import type { ConditionDraft } from "~/condition/type/ConditionDraft";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
-import type { GroupMembershipChanges } from "~/item-authoring/type/GroupMembershipChanges";
 
 /** Local presentation values owned only by one mounted item form. */
 export type FormValues = Omit<
@@ -24,5 +23,4 @@ export type FormValues = Omit<
 	readonly interval?: ProductionDraft.Interval[];
 	readonly interactions?: ProductionDraft.Interaction[];
 	readonly counters: InitialCounterSchema.Type[];
-	readonly groupMembershipChanges?: GroupMembershipChanges;
 };

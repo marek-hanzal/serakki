@@ -73,8 +73,8 @@ export const readGraphOperationSummaryFn = (
 						{
 							type: "group",
 						},
-						({ group }) => ({
-							targetGroup: group,
+						({ groupUid }) => ({
+							targetGroupUid: groupUid,
 						}),
 					)
 					.with(

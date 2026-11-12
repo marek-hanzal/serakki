@@ -47,7 +47,12 @@ export namespace compileConditionFn {
 				readonly type: "condition-error";
 				readonly issue: Pick<
 					ConditionEvaluationError,
-					"ruleSetUid" | "ruleIndex" | "spaceUid" | "atmosphereUid" | "phaseUid" | "group"
+					| "ruleSetUid"
+					| "ruleIndex"
+					| "spaceUid"
+					| "atmosphereUid"
+					| "phaseUid"
+					| "groupUid"
 				> & {
 					readonly reason:
 						| "empty-ruleset"
@@ -169,14 +174,13 @@ const readSelectorFailureFn = (
 			{
 				type: "group",
 			},
-			({ group }) => {
-				for (const item of config.itemById.values())
-					if (item.groups?.includes(group)) return undefined;
+			({ groupUid }) => {
+				if (config.groups.some(({ uid }) => uid === groupUid)) return undefined;
 				return {
 					type: "condition-error",
 					issue: {
 						reason: "missing-group",
-						group,
+						groupUid,
 					},
 				} satisfies DefinitionFailure;
 			},

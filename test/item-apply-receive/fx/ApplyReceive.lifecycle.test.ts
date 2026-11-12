@@ -68,6 +68,7 @@ const createLifecycleConfig = ({
 	targetDurationMs?: number;
 } = {}) =>
 	GameConfigSchema.parse({
+		groups: [],
 		counters: [
 			{
 				uid: "charge",

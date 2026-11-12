@@ -1,3 +1,4 @@
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { CounterDefinitionDetail } from "~/counter/ui/CounterDefinitionDetail";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Gauge } from "lucide-react";
@@ -21,6 +22,7 @@ export const IdentityDetail = ({
 	readonly item: ItemSchema.Type;
 	readonly counterUid?: string;
 }) => {
+	const project = useStudioProject();
 	const selectedCounter = item.counters?.find(({ uid }) => uid === counterUid);
 	const counters =
 		selectedCounter === undefined
@@ -56,7 +58,16 @@ export const IdentityDetail = ({
 							<DetailFact
 								label="Groups"
 								description="Definition memberships shared by every runtime instance. Open Explore → Group to inspect or edit them."
-								value={item.groups?.join(", ") || "No groups"}
+								value={
+									item.groups
+										?.map(
+											(groupUid) =>
+												project.config.groups.find(
+													({ uid }) => uid === groupUid,
+												)?.title ?? "Missing Group",
+										)
+										.join(", ") || "No groups"
+								}
 							/>
 							<DetailFact
 								label="Item interface"

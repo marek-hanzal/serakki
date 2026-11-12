@@ -148,9 +148,9 @@ In Studio, open an **Atmosphere → Timeline → Edit**, select a phase, then op
 
 ## Group
 
-A shared name assigned to Item definitions. A selector can match any definition in that Group.
+A shared catalogue entry with a stable identity and editable name. Item definitions join it through membership; a selector can match any definition in that Group. A Group can exist without members.
 
-In Studio, open **Item → Explore → Group** to edit membership. [Guide](studio/authoring.md#reuse-a-group).
+In Studio, open **Game → Groups** to create, rename and manage members. **Item → Group** changes only that Item’s membership. [Guide](studio/authoring.md#reuse-a-group).
 
 ## Held Item
 

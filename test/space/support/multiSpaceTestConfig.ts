@@ -41,6 +41,7 @@ const guaranteedOutput = (itemId: string) => ({
 });
 
 export const multiSpaceTestConfig = GameConfigSchema.parse({
+	groups: [],
 	counters: [],
 	materials: [
 		"log",

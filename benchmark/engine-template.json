@@ -103,8 +103,8 @@
 			"uid": "stress:clock",
 			"title": "stress:clock",
 			"groups": [
-				"stress-active",
-				"stress-pulses"
+				"3874deb4-50b8-5322-a263-f082c6dced66",
+				"49a80d3b-4841-57e3-bdd3-5e110a6d4582"
 			],
 			"ui": "detail",
 			"trigger": "open",
@@ -205,8 +205,8 @@
 			"uid": "stress:courier:0",
 			"title": "stress:courier:0",
 			"groups": [
-				"stress-active",
-				"stress-delivery"
+				"3874deb4-50b8-5322-a263-f082c6dced66",
+				"1a5fbb96-fb5e-5b63-9c99-16011553843b"
 			],
 			"ui": "detail",
 			"trigger": "open",
@@ -294,8 +294,8 @@
 			"uid": "stress:job:0",
 			"title": "stress:job:0",
 			"groups": [
-				"stress-active",
-				"stress-jobs"
+				"3874deb4-50b8-5322-a263-f082c6dced66",
+				"c6facf8b-b2cc-5d18-a95d-4f622e419bb0"
 			],
 			"ui": "detail",
 			"trigger": "open",
@@ -386,8 +386,8 @@
 			"uid": "stress:lifetime:0",
 			"title": "stress:lifetime:0",
 			"groups": [
-				"stress-active",
-				"stress-lifetime"
+				"3874deb4-50b8-5322-a263-f082c6dced66",
+				"30e5d946-dc23-5156-b371-732802e58228"
 			],
 			"ui": "detail",
 			"trigger": "open",
@@ -414,8 +414,8 @@
 			"uid": "stress:move:0",
 			"title": "stress:move:0",
 			"groups": [
-				"stress-active",
-				"stress-moves"
+				"3874deb4-50b8-5322-a263-f082c6dced66",
+				"07d72374-91b9-5276-9760-98e2e1085d41"
 			],
 			"ui": "detail",
 			"trigger": "open",
@@ -565,8 +565,8 @@
 			"uid": "stress:pulse:0",
 			"title": "stress:pulse:0",
 			"groups": [
-				"stress-active",
-				"stress-pulses"
+				"3874deb4-50b8-5322-a263-f082c6dced66",
+				"49a80d3b-4841-57e3-bdd3-5e110a6d4582"
 			],
 			"ui": "detail",
 			"trigger": "open",
@@ -724,6 +724,32 @@
 		{
 			"uid": "contacts",
 			"title": "contacts"
+		}
+	],
+	"groups": [
+		{
+			"uid": "3874deb4-50b8-5322-a263-f082c6dced66",
+			"title": "stress-active"
+		},
+		{
+			"uid": "1a5fbb96-fb5e-5b63-9c99-16011553843b",
+			"title": "stress-delivery"
+		},
+		{
+			"uid": "c6facf8b-b2cc-5d18-a95d-4f622e419bb0",
+			"title": "stress-jobs"
+		},
+		{
+			"uid": "30e5d946-dc23-5156-b371-732802e58228",
+			"title": "stress-lifetime"
+		},
+		{
+			"uid": "07d72374-91b9-5276-9760-98e2e1085d41",
+			"title": "stress-moves"
+		},
+		{
+			"uid": "49a80d3b-4841-57e3-bdd3-5e110a6d4582",
+			"title": "stress-pulses"
 		}
 	]
 }

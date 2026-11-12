@@ -11,7 +11,7 @@ export class ConditionEvaluationError extends Data.TaggedError("ConditionEvaluat
 	readonly spaceUid?: IdSchema.Type;
 	readonly atmosphereUid?: IdSchema.Type;
 	readonly phaseUid?: IdSchema.Type;
-	readonly group?: string;
+	readonly groupUid?: IdSchema.Type;
 	readonly reason:
 		| "missing-condition"
 		| "empty-condition"

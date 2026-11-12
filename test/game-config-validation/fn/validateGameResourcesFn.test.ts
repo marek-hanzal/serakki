@@ -67,6 +67,7 @@ describe("resource reference admission", () => {
 							"![Map](image:item-map) ![Missing](artwork:item-missing) ![Wrong type](image:wrong)",
 					},
 				},
+				groups: [],
 			}),
 			provenance,
 			resources: [

@@ -50,6 +50,76 @@ const materialInput = (itemUid: string) => ({
 });
 
 describe("completed config reference validation", () => {
+	it("rejects unknown Group memberships and selectors at their exact authored identities", async () => {
+		const result = await Effect.runPromise(
+			compileGameSourceFx(
+				createRootSource({
+					groups: [
+						{
+							uid: "declared",
+							title: "Declared empty Group",
+						},
+					],
+					items: {
+						water: {
+							...createSimpleItem("water"),
+							groups: [
+								"unknown-member",
+							],
+							conditions: [
+								{
+									uid: "presence",
+									title: "Presence",
+									root: {
+										type: "range",
+										min: 1,
+										query: {
+											distance: "any",
+											selector: {
+												type: "group",
+												groupUid: "unknown-selector",
+											},
+										},
+									},
+								},
+							],
+						},
+					},
+				}),
+			),
+		);
+		expect(result.diagnostics).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+					reference: DiagnosticRecordEntityEnumSchema.enum.Group,
+					referenceId: "unknown-member",
+					path: [
+						"items",
+						"water",
+						"groups",
+						0,
+					],
+				}),
+				expect.objectContaining({
+					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+					reference: DiagnosticRecordEntityEnumSchema.enum.Group,
+					referenceId: "unknown-selector",
+					path: [
+						"items",
+						"water",
+						"conditions",
+						0,
+						"root",
+						"query",
+						"selector",
+						"groupUid",
+					],
+				}),
+			]),
+		);
+	});
+
 	it("reports an Item Material reference at its authored field without treating it as Artwork", async () => {
 		const result = await Effect.runPromise(
 			compileGameSourceFx(

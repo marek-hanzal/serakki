@@ -8,7 +8,7 @@ pub enum ConditionFailure {
         counter_uid: String,
     },
     MissingGroup {
-        group: String,
+        group_uid: String,
     },
     MissingSpace {
         space_uid: String,

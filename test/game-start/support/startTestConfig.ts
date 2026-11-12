@@ -18,6 +18,7 @@ const simpleItem = ({ id }: { id: string }) => {
 };
 
 export const startTestConfig = GameConfigSchema.parse({
+	groups: [],
 	counters: [],
 	materials: [
 		"tree",

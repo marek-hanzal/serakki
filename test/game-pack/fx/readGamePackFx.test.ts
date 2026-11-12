@@ -11,6 +11,7 @@ const pack = {
 	serakki: SerakkiAppVersion,
 	projectRevision: 0,
 	config: GameConfigSchema.parse({
+		groups: [],
 		counters: [],
 		materials: [],
 		atmospheres: [

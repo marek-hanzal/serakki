@@ -96,6 +96,7 @@ it("selects each live face in priority order from committed facts without changi
 			"sick",
 			"night",
 		].map((uid) => createTestMaterial(uid, `art:${uid}`)),
+		groups: [],
 	});
 	config.counters = [
 		{

@@ -37,7 +37,7 @@ it("selects ordered Receive rules by incoming selector and distinguishes no matc
 						on: "receive",
 						selector: {
 							type: "group",
-							group: "incoming",
+							groupUid: "incoming",
 						},
 						dragged: {
 							type: "sequence",
@@ -60,6 +60,12 @@ it("selects ordered Receive rules by incoming selector and distinguishes no matc
 				],
 			},
 		},
+		groups: [
+			{
+				uid: "incoming",
+				title: "incoming",
+			},
+		],
 	});
 	const attemptFn = (candidate: typeof config) =>
 		run(

@@ -6,7 +6,7 @@ import { ProjectRepository } from "~/project-authoring/service/ProjectRepository
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
-it("commits an Item draft and sibling memberships in one revision, rejecting orphaned selectors atomically", async () => {
+it("persists only current Item memberships and retains a referenced empty Group", async () => {
 	const water = ItemSchema.parse({
 		...studioTestPayload.config.items.water,
 		groups: [
@@ -14,27 +14,18 @@ it("commits an Item draft and sibling memberships in one revision, rejecting orp
 		],
 		conditions: [
 			{
-				uid: "condition:" + "resource-presence",
+				uid: "resource-presence",
 				title: "Resource presence",
 				root: {
-					type: "group" as const,
-					operator: "and" as const,
-					uid: "resource-presence",
-					title: "Resource presence",
-					children: [
-						{
-							type: "range",
-							min: 1,
-							query: {
-								distance: "any",
-								selector: {
-									type: "group",
-									group: "Resources",
-								},
-							},
+					type: "range",
+					min: 1,
+					query: {
+						distance: "any",
+						selector: {
+							type: "group",
+							groupUid: "Resources",
 						},
-					],
-					not: false,
+					},
 				},
 			},
 		],
@@ -62,6 +53,12 @@ it("commits an Item draft and sibling memberships in one revision, rejecting orp
 					water,
 					sibling,
 				},
+				groups: [
+					{
+						uid: "Resources",
+						title: "Resources",
+					},
+				],
 			},
 		}),
 	);
@@ -71,47 +68,26 @@ it("commits an Item draft and sibling memberships in one revision, rejecting orp
 		groups: [],
 	};
 	const replaceFn = vi.spyOn(repository, "replaceConfigFx");
+	const upsertFn = vi.spyOn(repository, "upsertItemFx");
 	const result = await Effect.runPromise(
 		saveWithRepositoryFx({
 			config: project.config,
 			expectedRevision: project.revision,
 			projectId: project.projectId,
 			item: candidate,
-			groupMembershipChanges: {
-				sibling: [
-					"Resources",
-				],
-			},
 		}).pipe(Effect.provideService(ProjectRepository, repository)),
 	);
-	expect(replaceFn).toHaveBeenCalledOnce();
+	expect(upsertFn).toHaveBeenCalledOnce();
+	expect(replaceFn).not.toHaveBeenCalled();
 	expect(result.commit.previousRevision).toBe(project.revision);
 	expect(result.commit.revision).toBeGreaterThan(project.revision);
 	expect(result.commit.config.itemById.get("water")).toMatchObject({
 		title: "Edited water",
 		groups: [],
 	});
-	expect(result.commit.config.itemById.get("sibling")?.groups).toEqual([
-		"Resources",
-	]);
+	expect(result.commit.config.itemById.get("sibling")).toEqual(sibling);
 	const saved = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	expect(saved?.revision).toBe(result.commit.revision);
-
-	await expect(
-		Effect.runPromise(
-			saveWithRepositoryFx({
-				config: result.commit.config,
-				expectedRevision: result.commit.revision,
-				projectId: project.projectId,
-				item: {
-					...candidate,
-					title: "Must not publish",
-				},
-				groupMembershipChanges: {
-					sibling: [],
-				},
-			}).pipe(Effect.provideService(ProjectRepository, repository)),
-		),
-	).rejects.toThrow("references missing");
-	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(saved);
+	expect(saved?.config.groups).toEqual(project.config.groups);
+	expect(saved?.config.itemById.get("water")?.groups).toEqual([]);
 });

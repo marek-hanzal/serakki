@@ -190,7 +190,8 @@
 				"uid": "marks",
 				"title": "Marks"
 			}
-		]
+		],
+		"groups": []
 	},
 	"state": {
 		"time": 720,

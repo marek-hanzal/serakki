@@ -99,6 +99,7 @@ it("encodes exact DTO JSON bytes with numeric catalog ordering, own prototype-lo
 					},
 				]),
 			),
+			groups: [],
 		});
 		const prepared = prepareGameConfigFn(source);
 		const entries = [

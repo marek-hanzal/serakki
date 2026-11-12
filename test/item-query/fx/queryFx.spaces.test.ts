@@ -96,7 +96,7 @@ it("counts group members once across separate Inventory and global Boards", () =
 		Effect.gen(function* () {
 			const selector = {
 				type: "group",
-				group: "Stock",
+				groupUid: "Stock",
 			} as const;
 			return {
 				all: yield* queryFx({

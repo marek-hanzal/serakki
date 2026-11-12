@@ -60,6 +60,7 @@ const interactionBeforeInputConfig = GameConfigSchema.parse({
 			],
 		},
 	},
+	groups: [],
 });
 
 const workshopDefinition = inputRuntimeTestConfig.items.workshop;
@@ -84,6 +85,7 @@ const authoredDefaultConfig = GameConfigSchema.parse({
 			},
 		},
 	},
+	groups: [],
 });
 
 const run = <A, E>(

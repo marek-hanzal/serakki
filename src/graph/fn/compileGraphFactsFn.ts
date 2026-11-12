@@ -257,7 +257,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				},
 				() => [
 					...source,
-					"group",
+					"groupUid",
 				],
 			)
 			.exhaustive();

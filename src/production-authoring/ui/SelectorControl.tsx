@@ -6,7 +6,6 @@ import { useMemo } from "react";
 import { Asterisk, Box, Tags } from "lucide-react";
 import { match } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 
@@ -41,34 +40,20 @@ export const SelectorControl = ({
 	value,
 }: SelectorControlProps) => {
 	const project = useStudioProject();
-	const { selfItem } = useLineAuthoring();
-	const draftUid = selfItem?.uid;
-	const draftGroups = selfItem?.groups;
-	const membershipChanges = selfItem?.groupMembershipChanges;
-	const groupOptions = useMemo(() => {
-		const groups = new Set(draftGroups ?? []);
-		for (const item of project.config.itemById.values()) {
-			if (item.uid === draftUid) continue;
-			for (const group of membershipChanges?.[item.uid] ?? item.groups ?? [])
-				groups.add(group);
-		}
-		return [
-			...groups,
-		]
-			.sort()
-			.map((group) => ({
-				id: group,
-				label: group,
+	const groupOptions = useMemo(
+		() =>
+			project.config.groups.map(({ uid, title }) => ({
+				id: uid,
+				label: title,
 				terms: [
-					group,
+					uid,
+					title,
 				],
-			}));
-	}, [
-		draftUid,
-		draftGroups,
-		membershipChanges,
-		project.config.itemById,
-	]);
+			})),
+		[
+			project.config.groups,
+		],
+	);
 	return (
 		<div
 			className="grid min-w-0 gap-3"
@@ -118,7 +103,7 @@ export const SelectorControl = ({
 								() =>
 									({
 										type: "group",
-										group: "",
+										groupUid: "",
 									}) as const,
 							)
 							.with(
@@ -165,21 +150,21 @@ export const SelectorControl = ({
 					{
 						type: "group",
 					},
-					({ group }) => (
+					({ groupUid }) => (
 						<StudioSearchCombobox
 							clearLabel={clearLabel}
 							displaySelectedLabel
-							emptyLabel="No Groups found. Assign a Group to an Item first."
+							emptyLabel="No Groups found. Create one in Game → Groups."
 							error={error}
 							label={referenceLabel ?? "Group"}
 							placeholder="Search group…"
 							options={groupOptions}
-							value={group}
+							value={groupUid}
 							renderPreviewFn={() => <Tags className="size-4 shrink-0 text-accent" />}
 							onChangeFn={(selectedGroup) =>
 								onChangeFn({
 									type: "group",
-									group: selectedGroup,
+									groupUid: selectedGroup,
 								})
 							}
 						/>
