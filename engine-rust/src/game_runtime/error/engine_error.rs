@@ -3,11 +3,10 @@ use serde_json::{Value, json};
 
 use crate::action_line_failure::ActionLineFailure;
 use crate::atmosphere_failure::AtmosphereFailure;
-use crate::cheat_item_failure::{CheatCommand, CheatPositionFailure};
+use crate::cheat_item_failure::CheatCommand;
 use crate::condition_failure::ConditionFailure;
 use crate::identity_replay_failure::IdentityReplayFailure;
 use crate::interaction_failure::{InteractionBranch, InteractionFailure};
-use crate::item_location::BoardLocation;
 use crate::line_run_failure::LineRunFailure;
 use crate::outcome_result::{
     DropDestinationFailure, OutcomeBlock, OutcomeBlockReason, OutcomeContextFailure,
@@ -89,19 +88,24 @@ fn block_data(reason: &OutcomeBlockReason) -> Option<Value> {
             reason,
             ..
         } => match reason {
-            InteractionFailure::SubjectChanged { branch, .. } => json!({
+            InteractionFailure::SubjectChanged { branch, item_id } => json!({
                 "interactionUid": interaction_uid,
-                "reason": "subject-changed",
                 "branch": branch_name(*branch),
+                "detail": { "reason": "subject-changed", "itemId": item_id },
             }),
             InteractionFailure::AvailabilityUnmet { branch, condition } => json!({
                 "interactionUid": interaction_uid,
-                "reason": "availability-unmet",
                 "branch": branch_name(*branch),
-                "conditionUid": condition.condition_uid,
-                "ruleSetUid": condition.rule_set_uid,
-                "ruleIndex": condition.rule_index,
-                "hint": condition.hint,
+                "detail": {
+                    "reason": "availability-unmet",
+                    "condition": omit_absent(json!({
+                        "active": condition.active,
+                        "conditionUid": condition.condition_uid,
+                        "ruleSetUid": condition.rule_set_uid,
+                        "ruleIndex": condition.rule_index,
+                        "hint": condition.hint,
+                    })),
+                },
             }),
         },
         OutcomeBlockReason::InputRunPlanInvalid {
@@ -119,9 +123,9 @@ fn block_data(reason: &OutcomeBlockReason) -> Option<Value> {
         OutcomeBlockReason::JobOwnerBusy {
             owner_item_id,
             job_ids,
-        } => {
-            json!({ "ownerItemId": owner_item_id, "jobIds": job_ids })
-        }
+        } => json!({
+            "ownerItemId": owner_item_id, "jobIds": job_ids,
+        }),
         OutcomeBlockReason::DropDestinationUnavailable {
             owner_item_id,
             reason,
@@ -240,10 +244,6 @@ pub enum DomainError {
     },
     CheatModeDisabled {
         command: CheatCommand,
-    },
-    CheatItemPositionUnavailable {
-        location: BoardLocation,
-        reason: CheatPositionFailure,
     },
     ExactPlacementUnavailable {
         reason: &'static str,
@@ -374,7 +374,6 @@ impl EngineError {
                 }
                 DomainError::RuntimeNotEmpty { .. }
                 | DomainError::ActionLineUnavailable { .. }
-                | DomainError::CheatItemPositionUnavailable { .. }
                 | DomainError::ExactPlacementUnavailable { .. }
                 | DomainError::ConditionEvaluation { .. }
                 | DomainError::OutcomeContextMissing { .. }
@@ -407,9 +406,6 @@ impl EngineError {
                 DomainError::RuntimeNotEmpty { .. } => "RuntimeNotEmptyError",
                 DomainError::ActionLineUnavailable { .. } => "ActionLineUnavailableError",
                 DomainError::CheatModeDisabled { .. } => "CheatModeDisabledError",
-                DomainError::CheatItemPositionUnavailable { .. } => {
-                    "CheatItemPositionUnavailableError"
-                }
                 DomainError::ExactPlacementUnavailable { .. } => "PlacementUnavailableError",
                 DomainError::BoardItemReferenceConflict { .. } => "BoardItemReferenceConflictError",
                 DomainError::RevisionConflict { .. } => "RevisionConflictError",
@@ -460,14 +456,6 @@ impl EngineError {
                     CheatCommand::SpawnItem => "spawn-item",
                     CheatCommand::RemoveItem => "remove-item",
                     CheatCommand::SetTime => "set-time",
-                },
-            }),
-            DomainError::CheatItemPositionUnavailable { location, reason } => json!({
-                "location": location,
-                "reason": match reason {
-                    CheatPositionFailure::OutOfBounds => "out-of-bounds",
-                    CheatPositionFailure::Disabled => "disabled",
-                    CheatPositionFailure::Occupied { .. } => "occupied",
                 },
             }),
             DomainError::BoardItemReferenceConflict { item_id } => json!({ "itemId": item_id }),

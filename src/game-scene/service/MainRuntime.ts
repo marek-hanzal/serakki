@@ -1,8 +1,11 @@
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { Effect } from "effect";
 
 /** Main Board canvas lifetime and interaction capability. */
 export interface MainRuntime {
 	readonly canvas: HTMLCanvasElement;
+	/** Current viewport center as a Drop anchor; unavailable during transition or retirement. */
+	readonly readViewportCenterLocationFx: Effect.Effect<BoardLocationSchema.Type | null>;
 	/** Captures the full viewport after finite state-change feedback and artwork loading settle. */
 	readonly capturePngFx: Effect.Effect<string, unknown, never>;
 	readonly cancelInteractionFx: Effect.Effect<void, never, never>;

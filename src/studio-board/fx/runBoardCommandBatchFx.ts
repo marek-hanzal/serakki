@@ -189,7 +189,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						op: "cheat.spawnItem",
 						payload: {
 							itemUid,
-							exactLocation: {
+							origin: {
 								space,
 								position: {
 									x,
@@ -205,7 +205,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							itemUid: created.itemUid,
 							location: created.location,
 						},
-						text: `Spawned item ${readSingleLineValueFn(itemUid)} [instance:${readSingleLineValueFn(created.itemId)}] at Space ${readSingleLineValueFn(space)} (${x}, ${y}).`,
+						text: `Spawned item ${readSingleLineValueFn(itemUid)} [instance:${readSingleLineValueFn(created.itemId)}] at Space ${readSingleLineValueFn(space)} (${created.location.position.x}, ${created.location.position.y}).`,
 					};
 				}
 				case "remove_item": {

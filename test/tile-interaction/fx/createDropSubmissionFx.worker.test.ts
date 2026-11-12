@@ -73,7 +73,7 @@ it.each([
 				op: "cheat.spawnItem",
 				payload: {
 					itemUid: "water",
-					exactLocation: {
+					origin: {
 						space: client.getStatusFn().currentSpace,
 						position: {
 							x: 0,

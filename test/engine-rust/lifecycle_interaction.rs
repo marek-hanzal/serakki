@@ -385,12 +385,20 @@ fn branches_pin_author_gates_and_exact_subjects_before_the_first_time_mutation()
     else {
         panic!("The selected owner branch gate must reject");
     };
+    assert!(matches!(&block.reason,
+        OutcomeBlockReason::InteractionUnavailable { interaction_uid, reason: InteractionFailure::AvailabilityUnmet { branch: InteractionBranch::Dragged, condition }, .. }
+        if interaction_uid == "selected" && condition.condition_uid == "ready" && condition.rule_index == 0
+    ));
     let error = serde_json::to_value(EngineError::from(block)).expect("Typed refusal serializes");
     assert_eq!(error["domainTag"], "InteractionUnavailableError");
     assert_eq!(
         error["domainData"],
         json!({
-            "interactionUid": "selected", "reason": "availability-unmet", "branch": "dragged", "conditionUid": "ready", "ruleIndex": 0
+            "interactionUid": "selected", "branch": "dragged", "detail": {
+                "reason": "availability-unmet", "condition": {
+                    "active": false, "conditionUid": "ready", "ruleIndex": 0
+                }
+            }
         })
     );
     assert_eq!(draft.state, before);
@@ -510,9 +518,41 @@ fn unavailable_interactions_retain_nested_negated_and_silent_rule_witnesses() {
         else {
             panic!("Authored unavailable interaction must reject");
         };
+        let OutcomeBlockReason::InteractionUnavailable {
+            interaction_uid,
+            reason: InteractionFailure::AvailabilityUnmet { branch, condition },
+            ..
+        } = &block.reason
+        else {
+            panic!("The native refusal must retain its deciding Condition");
+        };
+        assert_eq!(json!(interaction_uid), expected["interactionUid"]);
+        assert_eq!(
+            *branch,
+            if gate == "dragged" {
+                InteractionBranch::Dragged
+            } else {
+                InteractionBranch::Target
+            }
+        );
+        assert_eq!(json!(condition.condition_uid), expected["conditionUid"]);
+        assert_eq!(json!(condition.rule_set_uid), expected["ruleSetUid"]);
+        assert_eq!(json!(condition.rule_index), expected["ruleIndex"]);
+        assert_eq!(json!(condition.hint), expected["hint"]);
         let error =
             serde_json::to_value(EngineError::from(block)).expect("Typed refusal serializes");
-        assert_eq!(error["domainData"], expected);
+        let mut condition = expected.as_object().unwrap().clone();
+        condition.remove("interactionUid");
+        condition.remove("reason");
+        condition.remove("branch");
+        condition.insert("active".into(), json!(false));
+        assert_eq!(
+            error["domainData"],
+            json!({
+                "interactionUid": "selected", "branch": expected["branch"],
+                "detail": { "reason": "availability-unmet", "condition": condition }
+            })
+        );
         assert_eq!(draft.state, initial.state);
         assert!(draft.facts.is_empty());
         let replay = identity.finish_replay();

@@ -703,7 +703,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					op: "cheat.spawnItem",
 					payload: {
 						itemUid: "water",
-						exactLocation: {
+						origin: {
 							space: oldGame.getStatusFn().currentSpace,
 							position: {
 								x: 1,

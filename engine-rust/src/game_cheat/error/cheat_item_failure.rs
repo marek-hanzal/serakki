@@ -4,10 +4,3 @@ pub enum CheatCommand {
     RemoveItem,
     SetTime,
 }
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum CheatPositionFailure {
-    OutOfBounds,
-    Disabled,
-    Occupied { occupant_item_id: String },
-}

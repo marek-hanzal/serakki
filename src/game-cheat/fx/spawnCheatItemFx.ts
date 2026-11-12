@@ -1,5 +1,4 @@
 import { CheatModeFx } from "~/game-runtime/context/CheatModeFx";
-import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import { Effect } from "effect";
 
@@ -12,20 +11,18 @@ import { planBoardPlacementFx } from "~/item-placement/fx/planBoardPlacementFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { readGridLocationItemAtFn } from "~/item-location/fn/readGridLocationItemAtFn";
-import { CheatItemPositionUnavailableError } from "~/game-cheat/error/CheatItemPositionUnavailableError";
 
 export namespace spawnCheatItemFx {
 	export interface Props {
 		readonly itemUid: IdSchema.Type;
-		readonly exactLocation?: BoardLocationSchema.Type;
+		readonly origin?: BoardLocationSchema.Type;
 	}
 }
 
 /** Authorizes and atomically places one ordinary item through canonical Board placement. */
 export const spawnCheatItemFx = Effect.fnUntraced(function* ({
 	itemUid,
-	exactLocation,
+	origin,
 }: spawnCheatItemFx.Props) {
 	const item = yield* resolveItemFx({
 		itemUid,
@@ -34,28 +31,14 @@ export const spawnCheatItemFx = Effect.fnUntraced(function* ({
 	return yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			if (!(yield* yield* CheatModeFx)) return yield* new CheatModeDisabledError();
-			const space = exactLocation?.space ?? runtime.currentSpace;
+			const space = origin?.space ?? runtime.currentSpace;
 			const geometry = yield* readBoardGeometryFx({
 				runtime,
 				space,
 			});
-			if (exactLocation !== undefined) {
-				if (
-					!isSpaceCellFn({
-						geometry,
-						position: exactLocation.position,
-					})
-				)
-					return yield* new CheatItemPositionUnavailableError();
-				const occupant = readGridLocationItemAtFn({
-					items: runtime.items,
-					location: exactLocation,
-				});
-				if (occupant !== undefined) return yield* new CheatItemPositionUnavailableError();
-			}
 			const plan = yield* planBoardPlacementFx({
 				item,
-				origin: exactLocation ?? {
+				origin: origin ?? {
 					space,
 					position: {
 						x: Math.floor(geometry.width / 2),

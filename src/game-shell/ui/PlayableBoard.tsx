@@ -1,5 +1,5 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { CheatItemSpotlight } from "~/game-cheat/ui/CheatItemSpotlight";
@@ -21,6 +21,26 @@ export const PlayableBoard = createClientOnlyFn(
 		readonly onBoardRuntimeReadyFn?: (runtime: MainRuntime) => () => void;
 		readonly reveal?: boolean;
 	}) => {
+		const runtimeRef = useRef<MainRuntime | null>(null);
+		const bindRuntimeFn = useCallback(
+			(runtime: MainRuntime) => {
+				runtimeRef.current = runtime;
+				const unregisterFn = onBoardRuntimeReadyFn?.(runtime);
+				return () => {
+					if (runtimeRef.current === runtime) runtimeRef.current = null;
+					unregisterFn?.();
+				};
+			},
+			[
+				onBoardRuntimeReadyFn,
+			],
+		);
+		const readSpawnOriginFn = useCallback(() => {
+			const runtime = runtimeRef.current;
+			return runtime === null
+				? null
+				: RendererRuntime.runSync(runtime.readViewportCenterLocationFx);
+		}, []);
 		const game = useGameEngine();
 		const { interaction } = useGameSceneRuntime();
 		const cancelInteractionFn = useCallback(() => {
@@ -38,13 +58,14 @@ export const PlayableBoard = createClientOnlyFn(
 					<BoardSurface
 						edgePan={edgePan}
 						reveal={reveal}
-						onRuntimeReadyFn={onBoardRuntimeReadyFn}
+						onRuntimeReadyFn={bindRuntimeFn}
 					/>
 				</div>
 				<CheatItemSpotlight
 					alwaysAvailable={cheatAlwaysAvailable}
 					game={game}
 					onBeforeOpenFn={cancelInteractionFn}
+					readSpawnOriginFn={readSpawnOriginFn}
 				/>
 			</>
 		);

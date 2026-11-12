@@ -73,6 +73,8 @@ Player Production Start and Stop also recheck the live Line control inside that 
 Exact `interaction.execute` and tool-origin `cheat.removeItem` retain revision checks; their references
 come from a pinned `studio.instances` query, never from the UI projection. Delete's wire
 payload explicitly distinguishes Board semantic intent from tool revision intent.
+`cheat.spawnItem` accepts an optional concrete `origin` for ordinary nearest-free Drop; omission uses the selected Board geometry center. Camera projection belongs to the caller, and explicit Studio coordinates share this placement semantics.
+
 UI does not evaluate Conditions, select
 materials, plan production, validate a drop or reconstruct Job state.
 

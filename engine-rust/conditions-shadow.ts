@@ -61,6 +61,10 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			y: 1,
 		},
 	];
+	spatial.config.groups.push({
+		uid: "ore",
+		title: "Ore",
+	});
 	machine.groups = [
 		"ore",
 	];
@@ -148,7 +152,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 				query: {
 					selector: {
 						type: "group",
-						group: "ore",
+						groupUid: "ore",
 					},
 					distance: "spaces",
 				},

@@ -1,3 +1,4 @@
+import { boardCellSize } from "~/game-scene/constant/boardCellSize";
 // @vitest-environment jsdom
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -92,6 +93,46 @@ const teardownOrder = [
 ];
 
 describe("main scene ownership", () => {
+	it("captures the live viewport center for Drop and retires the location during transition and close", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const scene = yield* createFx();
+					state.unproject.mockReturnValue({
+						x: boardCellSize * 2.4,
+						y: boardCellSize * 1.3,
+					});
+					expect(yield* scene.readViewportCenterLocationFx).toEqual({
+						space: transition.board.space,
+						position: {
+							x: 2,
+							y: 1,
+						},
+					});
+					expect(state.unproject).toHaveBeenLastCalledWith({
+						x: 400,
+						y: 300,
+					});
+					state.unproject.mockReturnValue({
+						x: -boardCellSize * 4,
+						y: boardCellSize * 8,
+					});
+					expect(yield* scene.readViewportCenterLocationFx).toEqual({
+						space: transition.board.space,
+						position: {
+							x: 0,
+							y: 2,
+						},
+					});
+					state.boardSettled = false;
+					expect(yield* scene.readViewportCenterLocationFx).toBeNull();
+					state.boardSettled = true;
+					yield* scene.closeFx;
+					expect(yield* scene.readViewportCenterLocationFx).toBeNull();
+				}),
+			),
+		);
+	});
 	it("activates a prepared automatic Worker before releasing scene pause and advances on its clock", async () => {
 		await Effect.runPromise(
 			Effect.gen(function* () {

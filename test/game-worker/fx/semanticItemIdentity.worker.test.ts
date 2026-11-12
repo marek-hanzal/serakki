@@ -130,7 +130,7 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 				op: "cheat.spawnItem",
 				payload: {
 					itemUid: "water",
-					exactLocation: {
+					origin: {
 						space: board.space,
 						position: {
 							x,

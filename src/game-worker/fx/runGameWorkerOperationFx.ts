@@ -166,7 +166,6 @@ const readAdmissionErrorFn = (error: unknown): GameWorkerErrorSchema.Type | unde
 		.with(
 			{
 				_tag: P.union(
-					"CheatItemPositionUnavailableError",
 					"SpaceNotFoundError",
 					"PlacementUnavailableError",
 					"JobOwnerBusyError",
@@ -360,8 +359,8 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 					const config = yield* GameConfigFx;
 					if (
 						!config.itemById.has(payload.itemUid) ||
-						(payload.exactLocation !== undefined &&
-							!Object.hasOwn(runtime.spaceUidByInstance, payload.exactLocation.space))
+						(payload.origin !== undefined &&
+							!Object.hasOwn(runtime.spaceUidByInstance, payload.origin.space))
 					)
 						return yield* Effect.fail({
 							code: "admission-rejected",

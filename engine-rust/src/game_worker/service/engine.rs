@@ -101,7 +101,7 @@ struct CancelRequest {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct CheatSpawnRequest {
     item_uid: String,
-    exact_location: Option<BoardLocation>,
+    origin: Option<BoardLocation>,
 }
 
 #[derive(Deserialize)]
@@ -499,7 +499,7 @@ impl Engine {
                     crate::cheat_spawn::spawn(
                         draft,
                         &payload.item_uid,
-                        payload.exact_location.as_ref(),
+                        payload.origin.as_ref(),
                         self.cheats_enabled,
                         config,
                         identity,

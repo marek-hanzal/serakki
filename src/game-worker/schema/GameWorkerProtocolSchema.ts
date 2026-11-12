@@ -413,7 +413,7 @@ const operationSchema = z.discriminatedUnion("op", [
 			payload: z
 				.object({
 					itemUid: IdSchema,
-					exactLocation: BoardLocationSchema.optional(),
+					origin: BoardLocationSchema.optional(),
 				})
 				.strict(),
 		})

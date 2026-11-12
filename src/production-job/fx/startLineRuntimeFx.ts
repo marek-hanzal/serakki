@@ -26,7 +26,11 @@ export const startLineRuntimeFx = Effect.fnUntraced(function* ({
 	if (owner === undefined)
 		return yield* Effect.die(new Error(`Admitted Production owner ${ownerItemId} is missing.`));
 	yield* assertItemAvailableFx(owner);
-	if (resolution.jobs.length > 0) return yield* new JobOwnerBusyError();
+	if (resolution.jobs.length > 0)
+		return yield* new JobOwnerBusyError({
+			ownerItemId,
+			jobIds: resolution.jobs.map(({ id }) => id),
+		});
 	const plan = resolution.run.plan;
 	if (plan === undefined) {
 		const inputIndex = resolution.run.input.findIndex(({ resolution }) => !resolution.ready);

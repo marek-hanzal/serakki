@@ -1,3 +1,4 @@
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { Cause, Effect, Exit } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
@@ -14,6 +15,7 @@ export namespace CheatItemSpawnCommandAtom {
 		| {
 				readonly kind: "spawn";
 				readonly itemUid: string;
+				readonly origin?: BoardLocationSchema.Type;
 		  };
 
 	export type State =
@@ -69,6 +71,7 @@ export const CheatItemSpawnCommandAtom = Effect.runSync(
 								op: "cheat.spawnItem",
 								payload: {
 									itemUid: command.itemUid,
+									origin: command.origin,
 								},
 							},
 						}).pipe(Effect.uninterruptible),

@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
 use crate::board_geometry::read_geometry;
-use crate::cheat_item_failure::{CheatCommand, CheatPositionFailure};
+use crate::cheat_item_failure::CheatCommand;
 use crate::create_runtime_item::create;
 use crate::engine_error::{DomainError, EngineError};
 use crate::game_config::GameConfig;
@@ -16,7 +16,7 @@ use crate::runtime_item::RuntimeItem;
 pub fn spawn(
     draft: &mut RuntimeDraft,
     item_uid: &str,
-    exact_location: Option<&BoardLocation>,
+    origin_location: Option<&BoardLocation>,
     cheats_enabled: bool,
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
@@ -38,43 +38,11 @@ pub fn spawn(
             "Cheats are disabled.",
         ));
     }
-    let space = exact_location.map_or(draft.state.current_space.as_str(), |location| {
+    let space = origin_location.map_or(draft.state.current_space.as_str(), |location| {
         location.space.as_str()
     });
     let geometry = read_geometry(&draft.state, space, config)?;
-    if let Some(location) = exact_location {
-        if !geometry.is_cell(&location.position) {
-            let reason = if geometry.mask.contains(&location.position) {
-                CheatPositionFailure::Disabled
-            } else {
-                CheatPositionFailure::OutOfBounds
-            };
-            return Err(EngineError::domain(
-                DomainError::CheatItemPositionUnavailable {
-                    location: location.clone(),
-                    reason,
-                },
-                "The requested cheat position is not an enabled Board cell.",
-            ));
-        }
-        if let Some(occupant) = draft
-            .state
-            .items
-            .iter()
-            .find(|item| item.location == *location)
-        {
-            return Err(EngineError::domain(
-                DomainError::CheatItemPositionUnavailable {
-                    location: location.clone(),
-                    reason: CheatPositionFailure::Occupied {
-                        occupant_item_id: occupant.id.clone(),
-                    },
-                },
-                "The requested cheat position is occupied.",
-            ));
-        }
-    }
-    let origin = exact_location.map_or(
+    let origin = origin_location.map_or(
         Position {
             x: geometry.width / 2,
             y: geometry.height / 2,

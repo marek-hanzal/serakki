@@ -645,6 +645,34 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 
 		return {
 			canvas: application.canvas,
+			readViewportCenterLocationFx: Effect.gen(function* () {
+				if (closed || !(yield* transitionPresenter.isSettledFx)) return null;
+				const point = application.unprojectFn({
+					x: application.screen.width / 2,
+					y: application.screen.height / 2,
+				});
+				const layout = surface.readLayoutFn();
+				// Clamping outside the rectangle preserves Manhattan ordering of all usable cells.
+				return {
+					space: latestTransition.board.space,
+					position: {
+						x: Math.max(
+							0,
+							Math.min(
+								layout.columns - 1,
+								Math.floor((point.x - layout.x) / layout.cellSize),
+							),
+						),
+						y: Math.max(
+							0,
+							Math.min(
+								layout.rows - 1,
+								Math.floor((point.y - layout.y) / layout.cellSize),
+							),
+						),
+					},
+				};
+			}),
 			setCelestialMaterialArcTiltFx: lightingOwner.setCelestialMaterialArcTiltFx,
 			capturePngFx: capture.capturePngFx,
 			cancelInteractionFx: camera.cancelInteractionFx,

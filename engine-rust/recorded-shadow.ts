@@ -796,7 +796,7 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 						op: "cheat.spawnItem",
 						payload: {
 							itemUid: "bar",
-							exactLocation: {
+							origin: {
 								space: home,
 								position: {
 									x: 0,

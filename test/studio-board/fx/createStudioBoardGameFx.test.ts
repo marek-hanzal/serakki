@@ -101,7 +101,7 @@ describe("Studio Board createStudioBoardGameFx", () => {
 			op: "cheat.spawnItem",
 			payload: {
 				itemUid: "water",
-				exactLocation: {
+				origin: {
 					space: game.getStatusFn().currentSpace,
 					position: {
 						x: 1,

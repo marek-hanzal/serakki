@@ -1,3 +1,4 @@
+import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
@@ -24,6 +25,13 @@ const state = vi.hoisted(() => ({
 	poseActive: new Set<TileActor>(),
 	presentationSettled: true,
 	boardSettled: true,
+	unproject:
+		vi.fn<
+			(point: { readonly x: number; readonly y: number }) => {
+				readonly x: number;
+				readonly y: number;
+			}
+		>(),
 	lightingSettled: true,
 	playbackRunning: false,
 	failAt: "",
@@ -123,6 +131,7 @@ vi.mock("~/tile-rendering/fx/createApplicationOwnerFx", () => ({
 				width: 800,
 				height: 600,
 			},
+			unprojectFn: state.unproject,
 			stage: new Group(),
 			view: {
 				x: 0,
@@ -225,6 +234,11 @@ vi.mock("~/game-scene/fx/createMainSurfaceFx", () => ({
 			const surface = {
 				...owner,
 				setBoardFx: () => Effect.void,
+				readLayoutFn: () =>
+					readMainLayoutFn({
+						boardWidth: 3,
+						boardHeight: 3,
+					}),
 				readGeometryFn: () => ({
 					width: 3,
 					height: 3,
@@ -490,6 +504,10 @@ export const resetSceneMocksFn = () => {
 	state.poseActive.clear();
 	state.presentationSettled = true;
 	state.boardSettled = true;
+	state.unproject.mockReset().mockReturnValue({
+		x: 0,
+		y: 0,
+	});
 	state.lightingSettled = true;
 	state.playbackRunning = false;
 	captureControl.fatalError = null;

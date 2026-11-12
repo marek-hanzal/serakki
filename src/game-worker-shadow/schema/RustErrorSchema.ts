@@ -18,7 +18,6 @@ export const RustErrorSchema = z.union([
 			"RuntimeNotEmptyError",
 			"ActionLineUnavailableError",
 			"CheatModeDisabledError",
-			"CheatItemPositionUnavailableError",
 			"BoardItemReferenceConflictError",
 			"RevisionConflictError",
 			"IdentityReplayError",

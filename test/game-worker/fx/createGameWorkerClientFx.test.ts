@@ -193,7 +193,7 @@ it("publishes an Item Detail opened while the previous Board selection reply dra
 		op: "cheat.spawnItem",
 		payload: {
 			itemUid: "water",
-			exactLocation: {
+			origin: {
 				space: currentSpace,
 				position: {
 					x: 0,

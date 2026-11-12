@@ -1,3 +1,4 @@
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { useHotkey } from "@tanstack/react-hotkeys";
@@ -39,6 +40,7 @@ export namespace useCheatItemSpotlightController {
 		readonly alwaysAvailable?: boolean;
 		readonly game: GameEngine;
 		readonly onBeforeOpenFn?: () => void;
+		readonly readSpawnOriginFn?: () => BoardLocationSchema.Type | null;
 	}
 
 	export interface Output {
@@ -57,6 +59,7 @@ export const useCheatItemSpotlightController = ({
 	alwaysAvailable = false,
 	game,
 	onBeforeOpenFn,
+	readSpawnOriginFn,
 }: useCheatItemSpotlightController.Props): useCheatItemSpotlightController.Output => {
 	const { translate } = useGameTranslation();
 	const registry = use(RegistryContext);
@@ -179,12 +182,15 @@ export const useCheatItemSpotlightController = ({
 	const selectItemFn = useCallback(
 		(itemUid: string) => {
 			if (owner.phase.value !== "open" || !canOpenFn()) return;
-			requestSpawnFn(itemUid);
+			const origin = readSpawnOriginFn?.();
+			if (origin === null) return;
+			requestSpawnFn(itemUid, origin);
 		},
 		[
 			owner,
 			canOpenFn,
 			requestSpawnFn,
+			readSpawnOriginFn,
 		],
 	);
 	const resetSpawnStatusFn = useCallback(() => {

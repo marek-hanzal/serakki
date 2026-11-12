@@ -135,7 +135,7 @@ it("applies and ACKs a delayed old frame silently after remount, and retires his
 			op: "cheat.spawnItem",
 			payload: {
 				itemUid: "water",
-				exactLocation: {
+				origin: {
 					space: initial.space,
 					position: {
 						x: 0,

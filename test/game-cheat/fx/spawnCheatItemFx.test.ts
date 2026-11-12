@@ -11,35 +11,52 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 describe("Cheat item spawning", () => {
-	it("places an explicit item only at its requested free cell and leaves rejected cells unchanged", () => {
-		let cheatsEnabled = false;
-
+	it("uses ordinary nearest-free Drop from occupied, masked and outside anchors and rolls back a full Board", () => {
+		const config = createJobTestConfig();
+		const space = readSpaceInstanceIdFn({
+			spaceUid: "home",
+		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* startFx();
-				yield* Effect.sync(() => {
-					cheatsEnabled = true;
-				}).pipe(Effect.andThen(markCheatsEnabledFx()));
-				const placed = yield* spawnCheatItemFx({
-					itemUid: "water",
-					exactLocation: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 2,
-							y: 1,
-						},
+				const locations = [];
+				for (const position of [
+					{
+						x: 2,
+						y: 1,
 					},
-				});
-				const afterPlaced = yield* readRuntimeFx();
-				const occupied = yield* Effect.result(
+					{
+						x: 2,
+						y: 1,
+					},
+					{
+						x: 3,
+						y: 1,
+					},
+					{
+						x: 5,
+						y: 1,
+					},
+				]) {
+					const plan = yield* spawnCheatItemFx({
+						itemUid: "water",
+						origin: {
+							space,
+							position,
+						},
+					});
+					locations.push(plan.spawn[0]?.location);
+				}
+				for (let remaining = 5; remaining > 0; remaining -= 1)
+					yield* spawnCheatItemFx({
+						itemUid: "water",
+					});
+				const beforeFull = yield* readRuntimeFx();
+				const full = yield* Effect.result(
 					spawnCheatItemFx({
 						itemUid: "water",
-						exactLocation: {
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
+						origin: {
+							space,
 							position: {
 								x: 2,
 								y: 1,
@@ -47,92 +64,67 @@ describe("Cheat item spawning", () => {
 						},
 					}),
 				);
-				const afterOccupied = yield* readRuntimeFx();
-				const outside = yield* Effect.result(
-					spawnCheatItemFx({
-						itemUid: "water",
-						exactLocation: {
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
-							position: {
-								x: 5,
-								y: 1,
-							},
-						},
-					}),
-				);
-				const afterOutside = yield* readRuntimeFx();
-				const masked = yield* Effect.result(
-					spawnCheatItemFx({
-						itemUid: "water",
-						exactLocation: {
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
-							position: {
-								x: 3,
-								y: 1,
-							},
-						},
-					}),
-				);
 				return {
-					placed,
-					masked,
-					afterPlaced,
-					occupied,
-					afterOccupied,
-					outside,
-					afterOutside,
-					afterMasked: yield* readRuntimeFx(),
+					locations,
+					beforeFull,
+					full,
+					afterFull: yield* readRuntimeFx(),
 				};
 			}).pipe(
 				useGameFx({
-					cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
-					config: (() => {
-						const config = createJobTestConfig();
-						return {
-							...config,
-							spaces: config.spaces.map((space) => ({
-								...space,
-								mask: [
-									{
-										x: 3,
-										y: 1,
-									},
-								],
-							})),
-						};
-					})(),
+					cheatsEnabledFx: Effect.succeed(true),
+					config: {
+						...config,
+						spaces: config.spaces.map((definition) => ({
+							...definition,
+							mask: [
+								{
+									x: 3,
+									y: 1,
+								},
+							],
+						})),
+					},
 				}),
 			),
 		);
-		expect(result.placed.spawn).toHaveLength(1);
-		expect(result.placed.spawn[0]?.location).toEqual({
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			position: {
-				x: 2,
-				y: 1,
-			},
-		});
-		for (const rejection of [
-			result.occupied,
-			result.outside,
-			result.masked,
-		]) {
-			expect(rejection).toMatchObject({
-				_tag: "Failure",
-				failure: {
-					_tag: "CheatItemPositionUnavailableError",
+		expect(result.locations).toEqual([
+			{
+				space,
+				position: {
+					x: 2,
+					y: 1,
 				},
+			},
+			{
+				space,
+				position: {
+					x: 2,
+					y: 0,
+				},
+			},
+			{
+				space,
+				position: {
+					x: 3,
+					y: 0,
+				},
+			},
+			{
+				space,
+				position: {
+					x: 4,
+					y: 1,
+				},
+			},
+		]);
+		expect(Result.isFailure(result.full)).toBe(true);
+		if (Result.isFailure(result.full))
+			expect(result.full.failure).toMatchObject({
+				_tag: "PlacementUnavailableError",
+				reason: "board:full",
 			});
-		}
-		expect(result.afterOccupied).toEqual(result.afterPlaced);
-		expect(result.afterOutside).toEqual(result.afterPlaced);
-		expect(result.afterMasked).toEqual(result.afterPlaced);
+		expect(result.afterFull).toEqual(result.beforeFull);
 	});
 	it("authorizes standard Board placement only from the persisted Cheat mode", () => {
 		let cheatsEnabled = false;

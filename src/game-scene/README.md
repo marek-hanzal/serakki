@@ -44,6 +44,8 @@ Background uses [createAtmosphereBackgroundFx](fx/createAtmosphereBackgroundFx.t
 
 [createBoardOcclusionFx](fx/createBoardOcclusionFx.ts) puts timeline-colored Board AO between Background and Board. [createBoardOcclusionMaskFx](fx/createBoardOcclusionMaskFx.ts) bakes the contact mask with quarter-width soft edges and a fade confined to the upper ten percent of Board height. [readSurfaceMaskShapesFn](fn/readSurfaceMaskShapesFn.ts) supplies the same silhouette as [drawMaskFx](fx/drawMaskFx.ts). Only geometry changes replace its owned mask; BoardLighting supplies color and the existing frame lifetime supplies camera updates. [CONFIG.md](../../wiki/_internal/engine/config.md) owns appearance and disable semantics; Engine light and hit geometry are unchanged.
 
+[`MainRuntime.readViewportCenterLocationFx`](service/MainRuntime.ts) captures the live viewport center through the native ground inverse and the applied Board layout. It returns no location during transitions or after close. Outside-rectangle coordinates clamp to its edge, preserving ordinary Manhattan nearest-cell ordering; mask and occupancy remain Worker decisions. The shared [`PlayableBoard`](../game-shell/ui/PlayableBoard.tsx) supplies this capability to the cheat picker at selection, retaining the exact canvas lifetime and any Studio runtime observer. No camera value enters Runtime or saves.
+
 ## Owners
 
 | Concern | Public owner |
