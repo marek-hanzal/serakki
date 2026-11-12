@@ -32,6 +32,13 @@ export const Route = createFileRoute("/board-demo")({
 	beforeLoad: createClientOnlyFn(() => Effect.runSync(activateWebsiteDocumentFx)),
 	validateSearch: (search) => ({
 		board: websiteBoardSlots.find((slot) => slot === search.board) ?? "home-01",
+		clockPreview:
+			import.meta.env.DEV && (search.clockPreview === true || search.clockPreview === "true"),
 	}),
-	component: createClientOnlyFn(() => <NativeBoard demo={Route.useSearch().board} />),
+	component: createClientOnlyFn(() => (
+		<NativeBoard
+			demo={Route.useSearch().board}
+			clockPreview={Route.useSearch().clockPreview}
+		/>
+	)),
 });

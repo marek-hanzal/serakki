@@ -92,7 +92,12 @@ const usesMaterialSurfaceFn = (
 		)
 		.otherwise(() => false);
 
-const readCelestialLightFn = (lighting: AtmosphereLighting): CelestialLight => {
+const celestialMaterialArcTiltDegrees = 80;
+
+const readCelestialLightFn = (
+	lighting: AtmosphereLighting,
+	tiltDegrees: number,
+): CelestialLight => {
 	const readBodyFn = (
 		kind: "sun" | "moon",
 	): readonly [
@@ -107,13 +112,14 @@ const readCelestialLightFn = (lighting: AtmosphereLighting): CelestialLight => {
 			strength = 0;
 		for (const body of lighting.bodies) {
 			if (body.kind !== kind) continue;
-			// Deliberately offset only the Material key so billboard facets keep directional contrast.
-			const angle = ((body.angle + 155) * Math.PI) / 180;
-			const elevation =
-				(Math.max(0, Math.sin(((315 - body.angle) * Math.PI) / 180)) * Math.PI) / 4;
-			const dx = -Math.cos(angle) * Math.cos(elevation);
-			const dy = -Math.sin(angle) * Math.cos(elevation);
-			const dz = Math.sin(elevation);
+			// A vertical arc across the image leans toward the viewer; ground shadows keep their own orbit.
+			const phase = ((315 - body.angle) * Math.PI) / 180;
+			const tilt = (tiltDegrees * Math.PI) / 180;
+			const side = -Math.cos(phase);
+			const forward = Math.sin(phase) * Math.cos(tilt);
+			const dx = (side + forward) * Math.SQRT1_2;
+			const dy = (-side + forward) * Math.SQRT1_2;
+			const dz = Math.sin(phase) * Math.sin(tilt);
 			// The fixed camera's exact billboard basis, after authored Board Y reflection.
 			x += (dx - dy) * Math.SQRT1_2 * body.strength;
 			y += ((-(dx + dy) * Math.SQRT1_2) / 2 + (dz * Math.sqrt(3)) / 2) * body.strength;
@@ -133,12 +139,13 @@ const readCelestialLightFn = (lighting: AtmosphereLighting): CelestialLight => {
 	];
 };
 
-const readCelestialSampleFn = (
+const readCelestialSampleWithTiltFn = (
 	lighting: AtmosphereLighting,
+	tiltDegrees: number,
 ): captureAtmosphereLightingFn.Sample => ({
 	lighting,
 	get celestialLight() {
-		return readCelestialLightFn(lighting);
+		return readCelestialLightFn(lighting, tiltDegrees);
 	},
 });
 
@@ -174,6 +181,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	const context = yield* Effect.context<never>();
 	const runSyncFn = Effect.runSyncWith(context);
 	const scope = yield* Scope.make();
+	let materialArcTilt = celestialMaterialArcTiltDegrees;
 	let visible = time;
 	let target = time;
 	let profile = readEnvironmentFn();
@@ -207,7 +215,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	let bodyKey: readonly number[] = [];
 	let clearSamplesFn = () => {};
 	let previousUniformField: readonly unknown[] | undefined;
-	const initialSample = readCelestialSampleFn(current);
+	const initialSample = readCelestialSampleWithTiltFn(current, materialArcTilt);
 	let sampleFn: (x: number, y: number) => captureAtmosphereLightingFn.Sample = () =>
 		initialSample;
 	let capturePoints: readonly {
@@ -365,6 +373,9 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			if (closed) return;
 			clearSamplesFn();
 			clearSamplesFn = () => {};
+			const sampledTilt = materialArcTilt;
+			const readCelestialSampleFn = (lighting: AtmosphereLighting) =>
+				readCelestialSampleWithTiltFn(lighting, sampledTilt);
 			const sampledProfile = profile,
 				sampledTime = visible,
 				sampledHandoff = handoff;
@@ -404,7 +415,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 								},
 								get celestialLight(): CelestialLight {
 									const start = from.celestialLight;
-									const end = readCelestialLightFn(targetSample);
+									const end = readCelestialLightFn(targetSample, sampledTilt);
 									const blendFn = (channel: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7) =>
 										start[channel] + (end[channel] - start[channel]) * progress;
 									return [
@@ -1098,6 +1109,12 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 		}, Effect.uninterruptible);
 		return {
 			applyFrameFx,
+			setCelestialMaterialArcTiltFx: (degrees: number) =>
+				Effect.gen(function* () {
+					if (closed || !Number.isFinite(degrees) || degrees < 0 || degrees > 180) return;
+					materialArcTilt = degrees;
+					yield* refreshFx;
+				}),
 			setStaticTimeFx,
 			readFn: () => current,
 			readBackgroundFn: () => background,

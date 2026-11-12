@@ -20,10 +20,12 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 		spaceUid,
 		onFailureFn,
 		simpleMode = false,
+		clockPreview = false,
 	}: {
 		readonly spaceUid: string;
 		readonly onFailureFn: () => void;
 		readonly simpleMode?: boolean;
+		readonly clockPreview?: boolean;
 	}) =>
 		Effect.gen(function* () {
 			const pack = yield* readGamePackFx({
@@ -55,10 +57,10 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 						},
 						preferences: {
 							simpleMode,
-							cheats: false,
+							cheats: clockPreview,
 						},
 						simulation: {
-							mode: "automatic",
+							mode: clockPreview ? "manual" : "automatic",
 							speedUpMultiplier: 1,
 						},
 						persistence: {

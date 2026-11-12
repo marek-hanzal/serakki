@@ -645,6 +645,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 
 		return {
 			canvas: application.canvas,
+			setCelestialMaterialArcTiltFx: lightingOwner.setCelestialMaterialArcTiltFx,
 			capturePngFx: capture.capturePngFx,
 			cancelInteractionFx: camera.cancelInteractionFx,
 			setInteractionBlockedFx: transitionPresenter.setInteractionBlockedFx,

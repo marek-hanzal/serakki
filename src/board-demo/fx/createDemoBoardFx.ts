@@ -7,9 +7,11 @@ import type { websiteBoardSlots as WebsiteBoardSlot } from "~/site-playground/co
 export const createDemoBoardFx = Effect.fn("createDemoBoardFx")(
 	({
 		demo,
+		clockPreview = false,
 		onFailureFn,
 	}: {
 		readonly demo: WebsiteBoardSlot;
+		readonly clockPreview?: boolean;
 		readonly onFailureFn: () => void;
 	}) =>
 		Effect.gen(function* () {
@@ -19,6 +21,7 @@ export const createDemoBoardFx = Effect.fn("createDemoBoardFx")(
 			return yield* createDemoGameFx({
 				spaceUid,
 				onFailureFn,
+				clockPreview,
 				simpleMode: demo === "gameplay",
 			});
 		}),

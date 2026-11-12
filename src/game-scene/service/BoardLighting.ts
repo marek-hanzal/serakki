@@ -17,5 +17,7 @@ export interface BoardLighting {
 	/** Settles a new Board or immutable capture at its committed environment without a live handoff. */
 	readonly setStaticTimeFx: (time: GameTimeSchema.Type) => Effect.Effect<void>;
 	readonly refreshFx: Effect.Effect<void>;
+	/** Presentation-only arc tuning in degrees above the Board; 90 is vertical. */
+	readonly setCelestialMaterialArcTiltFx: (degrees: number) => Effect.Effect<void>;
 	readonly closeFx: Effect.Effect<void>;
 }

@@ -226,7 +226,7 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 			sourceIndex.frame,
 		);
 		expect(sourceUpdate).toHaveBeenCalledOnce();
-		// Celestial keys must reach RMS-only faces too, while retaining the deliberate Material-only angular offset.
+		// Celestial keys must reach RMS-only faces too, along the elevated Material arc, independently of the ground-shadow azimuth.
 		const readCelestialKeyFn = (time: number) => {
 			Effect.runSync(lighting.setStaticTimeFx(time));
 			prepareFn?.();
@@ -234,22 +234,35 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 			if (key === undefined) throw new Error("Missing celestial Material keys.");
 			return key;
 		};
-		expect(readCelestialKeyFn(420)[0]).toBeGreaterThan(0);
+		expect(readCelestialKeyFn(420)[0]).toBeLessThan(0);
 		const noonKey = readCelestialKeyFn(720);
-		expect(noonKey[0]).toBeLessThan(0);
+		expect(noonKey[0]).toBeCloseTo(0);
 		expect(noonKey[1]).toBeGreaterThan(0);
-		expect(Number.isFinite(noonKey[2])).toBe(true);
+		expect(noonKey[2]).toBeGreaterThan(0);
+		// Noon is 80° above the Board and tilted toward the camera, in its exact billboard basis.
+		expect(noonKey[1] / noonKey[3]).toBeCloseTo(Math.sin((50 * Math.PI) / 180));
+		expect(noonKey[2] / noonKey[3]).toBeCloseTo(Math.cos((50 * Math.PI) / 180));
 		expect(noonKey[3]).toBeGreaterThan(0);
 		expect(noonKey[7]).toBe(0);
-		expect(readCelestialKeyFn(1020)[0]).toBeLessThan(0);
+		expect(readCelestialKeyFn(1020)[0]).toBeGreaterThan(0);
 		const duskKey = readCelestialKeyFn(1080);
-		expect(duskKey[0]).toBeLessThan(0);
-		expect(duskKey[4]).toBeGreaterThan(0);
+		expect(duskKey[0]).toBeGreaterThan(0);
+		expect(duskKey[4]).toBeLessThan(0);
 		expect(duskKey[3]).toBeCloseTo(duskKey[7]);
 		const midnightKey = readCelestialKeyFn(0);
 		expect(midnightKey[3]).toBe(0);
 		expect(midnightKey[7]).toBeGreaterThan(0);
 		Effect.runSync(lighting.setStaticTimeFx(720));
+		prepareFn();
+		const shadowsBeforeTilt = lighting.readFn().bodies;
+		Effect.runSync(lighting.setCelestialMaterialArcTiltFx(90));
+		prepareFn();
+		const verticalKey = advancedUpdate.mock.lastCall?.[0].surface?.celestialLight;
+		if (verticalKey === undefined) throw new Error("Missing vertical Material key.");
+		expect(verticalKey[1] / verticalKey[3]).toBeCloseTo(Math.sqrt(3) / 2);
+		expect(verticalKey[2] / verticalKey[3]).toBeCloseTo(0.5);
+		expect(lighting.readFn().bodies).toEqual(shadowsBeforeTilt);
+		Effect.runSync(lighting.setCelestialMaterialArcTiltFx(80));
 		prepareFn();
 		const uploadsBeforeDisable = sourceUpdate.mock.calls.length;
 

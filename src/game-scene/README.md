@@ -297,8 +297,12 @@ Normal maps remain +X right, +Y up, +Z toward the viewer. The image axes map thr
 inverse as pointer input. [createArtworkLightSourcesFx](../tile-rendering/fx/createArtworkLightSourcesFx.ts)
 shares the scene's nearest float source table; all-flat frames skip its upload. Studio Material Bake packs scalar Artwork red channels into roughness/metallic/specular without gamma conversion; the renderer reads that prepared AVIF. Ambient remains isotropic
 fill. Clock-derived Sun/Moon poses steer diffuse fill and GGX reflection through the same billboard
-basis as the artwork, with a deliberate 155° azimuth offset for Material shading only. This
-keeps billboard facets directionally shaded; cast shadows keep the primary celestial direction. Morning shadows point right, noon
+basis as the artwork. Material light follows a semicircle from screen-left through overhead to
+screen-right in a plane tilted 80° above the Board toward the viewer. The private
+`celestialMaterialArcTiltDegrees` value supplies the 80° default; the scene-lifetime
+`MainRuntime.setCelestialMaterialArcTiltFx` capability accepts finite 0–180° preview tuning.
+It refreshes immutable Material samples without changing time, bodies or ground-shadow geometry.
+The development demo clock exposes this as a live slider; no authored config or save stores it. Morning shadows point right, noon
 shadows behind, and evening shadows left; the Moon repeats this orbit at night. A 90-minute
 crossfade centered at dawn/dusk retains both opposing bodies. Celestial pose updates continue
 inside a single all-day phase. The face keeps its flat diffuse response at zero normal
