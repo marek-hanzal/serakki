@@ -135,6 +135,7 @@ describe("drag origin ghosts", () => {
 	});
 	it("keeps a live non-interactive mirror below actors until settlement completes", () => {
 		const { actor, layer, render, beforeRenderListeners, tweens, ghosts } = createFixtureFn();
+		actor.currentVisual.opticalOcclusion.visible = true;
 		Effect.runSync(ghosts.beginFx(actor));
 		const ghost = readGhostFn(layer, actor.container);
 		expect(beforeRenderListeners).toHaveLength(1);
@@ -149,9 +150,16 @@ describe("drag origin ghosts", () => {
 		expect(meshes.some((mesh) => mesh.geometry === actor.currentVisual.primary.geometry)).toBe(
 			true,
 		);
+		const mask = meshes.find(
+			(mesh) => mesh.material === actor.currentVisual.opticalOcclusion.material,
+		);
+		expect(mask?.visible).toBe(false);
+		expect(actor.currentVisual.opticalOcclusion.visible).toBe(true);
+		for (const listenerFn of beforeRenderListeners) listenerFn();
+		expect(mask?.visible).toBe(false);
 		actor.closed = true;
 		for (const listenerFn of beforeRenderListeners) listenerFn();
-		expect(render).toHaveBeenCalledOnce();
+		expect(render).toHaveBeenCalledTimes(2);
 		Effect.runSync(ghosts.settleFx(actor));
 		expect(ghost?.parent).toBe(layer);
 		expect(tweens).toHaveLength(2);

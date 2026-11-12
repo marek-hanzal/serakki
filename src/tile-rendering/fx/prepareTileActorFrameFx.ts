@@ -9,15 +9,18 @@ export const prepareTileActorFrameFx = Effect.fnUntraced(function* ({
 	actor,
 	billboardQuaternion,
 	shadows,
+	foregroundOrder = 0,
 }: {
 	readonly actor: TileActor;
 	readonly billboardQuaternion: Quaternion;
 	readonly shadows: boolean;
+	readonly foregroundOrder?: number;
 }) {
 	yield* updateActorOcclusionFx(actor);
 	const foreground = actor.dragging || actor.container.position.z > 0;
 	const raisedOrder = foreground ? 15000 : 0;
-	const renderOrder = actor.dragging ? 20000 : raisedOrder;
+	// Keep one actor’s erase, emission, Glow and progress draws together before the next face.
+	const renderOrder = (actor.dragging ? 20000 : raisedOrder) + foregroundOrder * 8;
 	actor.lifecycleLayer.position.set(
 		actor.size * tileArtworkGroundAnchor - actor.grabOffset.x,
 		actor.size * tileArtworkGroundAnchor - actor.grabOffset.y,
@@ -35,12 +38,22 @@ export const prepareTileActorFrameFx = Effect.fnUntraced(function* ({
 		visual.container.visible = actor.opacity * visual.opacity > 0;
 		visual.primaryOcclusion.visible &&= shadows;
 		visual.primary.visible = visual.textureState === "ready";
-		// Raised artwork must cover world optics in their pass; a held Item stays above other lifts.
-		visual.primary.layers.set(foreground ? 1 : 0);
+		// Raised faces retain atmosphere bloom; a separate silhouette erases world optics below.
+		visual.primary.layers.set(foreground ? 2 : 0);
 		visual.primary.renderOrder = renderOrder;
 		visual.primary.material.depthTest = !foreground;
 		visual.primary.material.depthWrite = !foreground;
 		visual.primary.material.opacity =
 			actor.opacity * actor.assistanceOpacity * actor.feedbackOpacity * visual.opacity;
+		const mask = visual.opticalOcclusion;
+		mask.visible = foreground && visual.primary.visible;
+		mask.position.copy(visual.primary.position);
+		mask.scale.copy(visual.primary.scale);
+		mask.renderOrder = renderOrder;
+		mask.material.opacity = visual.primary.material.opacity;
+		if (mask.material.map !== visual.primary.material.map) {
+			mask.material.map = visual.primary.material.map;
+			mask.material.needsUpdate = true;
+		}
 	}
 });

@@ -159,6 +159,9 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(fu
 		const scenePass = pass(scene, camera, {
 			stencilBuffer: true,
 		});
+		const surfaceLayers = new Layers();
+		surfaceLayers.enable(2);
+		scenePass.setLayers(surfaceLayers);
 		const color = scenePass.getTextureNode("output");
 		const backgroundPass = pass(backgroundScene, camera, {
 			depthBuffer: false,

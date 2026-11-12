@@ -1,6 +1,11 @@
 import { Effect } from "effect";
 import {
 	EqualStencilFunc,
+	CustomBlending,
+	AddEquation,
+	ZeroFactor,
+	OneMinusSrcAlphaFactor,
+	MeshBasicMaterial,
 	Group,
 	Mesh,
 	MeshBasicNodeMaterial,
@@ -69,6 +74,26 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 			toneMapped: false,
 		}),
 	);
+	// Erase earlier optical energy without painting over the atmosphere-lit face.
+	const opticalOcclusion = new Mesh(
+		primary.geometry,
+		new MeshBasicMaterial({
+			transparent: true,
+			alphaTest: 0.01,
+			depthTest: false,
+			depthWrite: false,
+			blending: CustomBlending,
+			blendEquation: AddEquation,
+			blendSrc: ZeroFactor,
+			blendDst: OneMinusSrcAlphaFactor,
+			blendSrcAlpha: ZeroFactor,
+			blendDstAlpha: OneMinusSrcAlphaFactor,
+			toneMapped: false,
+		}),
+	);
+	opticalOcclusion.name = "MaterialOpticalOcclusion";
+	opticalOcclusion.layers.set(1);
+	opticalOcclusion.visible = false;
 	const primaryOcclusion = new Mesh(
 		new PlaneGeometry(1, 1).translate(0, 0.5, 0),
 		new MeshBasicNodeMaterial({
@@ -88,7 +113,7 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	primaryOcclusion.renderOrder = -1;
 	primaryOcclusion.visible = false;
 
-	container.add(primaryOcclusion, primary);
+	container.add(primaryOcclusion, primary, opticalOcclusion);
 	const primaryLighting = yield* createArtworkLightingFx(primary);
 	const primaryGlow =
 		(item.material.definition.glow?.intensity ?? 0) > 0
@@ -98,6 +123,7 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		container,
 		primary,
 		primaryLighting,
+		opticalOcclusion,
 		primaryOcclusion,
 		primaryGlow,
 		advancedMapsPending: false,

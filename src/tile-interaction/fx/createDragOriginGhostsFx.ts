@@ -157,6 +157,11 @@ export const createDragOriginGhostsFx = Effect.fn("createDragOriginGhostsFx")(fu
 					copy.scale.copy(source.scale);
 					copy.visible = source.visible;
 				}
+				// This capture draws faces and optics together; optical-only erasers would cut out the face.
+				for (const visual of actor.visuals) {
+					const mask = pairs.get(visual.opticalOcclusion);
+					if (mask !== undefined) mask.visible = false;
+				}
 				actor.container.updateWorldMatrix(true, true);
 				actor.lifecycleLayer.getWorldPosition(foot);
 				let left = Infinity,

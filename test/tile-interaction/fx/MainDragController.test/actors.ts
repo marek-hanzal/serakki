@@ -58,6 +58,7 @@ export const createDragActor = (actorItem: TileActorItem): TileActor => {
 		container: new Group(),
 		item: actorItem,
 		primary,
+		opticalOcclusion: new Mesh(primary.geometry, new MeshBasicMaterial()),
 		primaryOcclusion: new Mesh(new PlaneGeometry(1, 1), new MeshBasicNodeMaterial()),
 		readyListeners: new Set(),
 		releaseTexturesFn: () => {},
@@ -70,7 +71,7 @@ export const createDragActor = (actorItem: TileActorItem): TileActor => {
 		textureGeneration: 0,
 		textureState: "ready",
 	};
-	visual.container.add(primary, visual.primaryOcclusion);
+	visual.container.add(primary, visual.primaryOcclusion, visual.opticalOcclusion);
 	visualLayer.add(visual.container);
 	hoverLayer.add(visualLayer);
 	lifecycleLayer.add(hoverLayer);

@@ -346,27 +346,41 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 		receiver.actor.container.position.z = receiver.actor.size * 0.25;
 		prepareFn();
 		expect(readReceiverCasterFn()?.alpha).toBe(0.5);
-		expect(receiver.actor.currentVisual.primary.layers.isEnabled(1)).toBe(true);
+		expectGlowClippingFn(false);
+		expect(visual.opticalOcclusion.visible).toBe(true);
+		expect(visual.opticalOcclusion.material.map).toBe(visual.primary.material.map);
+		expect(visual.opticalOcclusion.renderOrder).toBe(visual.primary.renderOrder);
+		expect(receiver.actor.currentVisual.primary.layers.isEnabled(2)).toBe(true);
 		expect(receiver.actor.currentVisual.primary.material.depthTest).toBe(false);
 		const raisedOrder = receiver.actor.currentVisual.primary.renderOrder;
 		expect(raisedOrder).toBeGreaterThan(advanced.actor.progressBar.renderOrder);
+		advanced.actor.container.position.copy(receiver.actor.container.position);
+		advanced.actor.container.position.z = receiver.actor.size * 0.25;
 		receiver.actor.container.position.z = receiver.actor.size * 0.825;
 		prepareFn();
 		expect(readReceiverCasterFn()).toBeUndefined();
+		// Another hopping face's complete optical sequence precedes this nearer silhouette.
+		expect(visual.opticalOcclusion.renderOrder).toBeGreaterThan(
+			advanced.actor.currentVisual.primary.renderOrder + 5,
+		);
+		expect(advanced.actor.currentVisual.primaryOcclusion.renderOrder).toBe(-1);
+		expectGlowClippingFn(false);
 		expect(receiver.actor.currentVisual.primaryOcclusion.visible).toBe(false);
 		receiver.actor.dragging = true;
 		prepareFn();
 		expectGlowClippingFn(false);
-		expect(receiver.actor.currentVisual.primary.layers.isEnabled(1)).toBe(true);
+		expect(receiver.actor.currentVisual.primary.layers.isEnabled(2)).toBe(true);
 		expect(receiver.actor.currentVisual.primary.material.depthTest).toBe(false);
 		expect(receiver.actor.currentVisual.primary.renderOrder).toBeGreaterThan(raisedOrder);
 		receiver.actor.dragging = false;
 		receiver.actor.container.position.z = 0;
 		prepareFn();
 		expectGlowClippingFn(true);
+		expect(visual.opticalOcclusion.visible).toBe(false);
 		expect(readReceiverCasterFn()?.alpha).toBe(1);
 		expect(receiver.actor.currentVisual.primary.layers.isEnabled(0)).toBe(true);
 		expect(receiver.actor.currentVisual.primary.material.depthTest).toBe(true);
+		expect(visual.opticalOcclusion.renderOrder).toBe(0);
 	} finally {
 		Effect.runSync(lighting.closeFx);
 		Effect.runSync(destroyTileActorFx(receiver.actor));

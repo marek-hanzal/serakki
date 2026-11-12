@@ -1,4 +1,11 @@
-import type { Group, Mesh, MeshBasicNodeMaterial, PlaneGeometry, Texture } from "three/webgpu";
+import type {
+	Group,
+	Mesh,
+	MeshBasicMaterial,
+	MeshBasicNodeMaterial,
+	PlaneGeometry,
+	Texture,
+} from "three/webgpu";
 import type { Effect } from "effect";
 import type { createArtworkLightingFx } from "~/tile-rendering/fx/createArtworkLightingFx";
 import type { createArtworkGlowFx } from "~/tile-rendering/fx/createArtworkGlowFx";
@@ -17,6 +24,7 @@ export namespace ActorVisual {
 export interface ActorVisual {
 	readonly container: Group;
 	readonly primary: Mesh<PlaneGeometry, MeshBasicNodeMaterial>;
+	readonly opticalOcclusion: Mesh<PlaneGeometry, MeshBasicMaterial>;
 	readonly primaryLighting: createArtworkLightingFx.Owner;
 	readonly primaryGlow?: createArtworkGlowFx.Owner;
 	advancedMapsPending: boolean;

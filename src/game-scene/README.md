@@ -234,10 +234,12 @@ for placement and masks. All PBR maps keep their original UVs; image, contact, o
 placement receive the same translation.
 Item previews frame the visible image plus its optical quads. Tutorial framing includes the same
 anchor. Engine cells retain their authored coordinates. It uses native
-depth ordering; the held Item moves into the
-existing foreground pass with its own optical overlays, progress above every other
-Item. Other raised Items share that pass below the held Item so world Glow cannot shine
-through their artwork; grounded Items restore native depth ordering. Ray hits select the canonical occupant rather
+depth ordering. Raised and held artwork remains in the atmosphere-lit surface pass.
+A matching base-alpha silhouette erases earlier optics before its own emission, Glow and progress.
+BoardLighting sorts foreground actors by camera depth, with held Items last; consecutive mesh
+orders keep one actor's silhouette and optics together without moving its ground contact shadow.
+Glow may overlap around silhouettes but cannot shine through the foreground body.
+Grounded Items restore native depth ordering. Ray hits select the canonical occupant rather
 than the floor cell behind the visible picture. [isSpaceCellFn](../space/fn/isSpaceCellFn.ts)
 still decides whether a location exists. A hole neither receives light nor blocks light travelling
 across it. Floor stencil clips the fake contact AO to real receiving pixels without another pass.
@@ -348,10 +350,10 @@ geometry-only bake. This is the retained fake AO, not a screen-space AO effect.
 [createArtworkGlowFx](../tile-rendering/fx/createArtworkGlowFx.ts) borrow cached linear half-float
 convolutions. Native additive image planes preserve independent emission, Glow and their halos
 without per-frame image convolution. Their alpha blend does not create opaque optical rectangles.
-Glow and its halo use the Board top stencil except while their Item is held; releasing the
+Glow and its halo use the Board top stencil except while their Item is raised or held; grounding the
 Item restores clipping on the next prepared frame. Emission and its bloom have no Board stencil.
 Progress indicators are cached canvas-texture planes. The native foreground pass composites these
-above the lit world; held artwork shares that pass so depth cannot hide it behind another Item.
+above the lit world; foreground alpha erasers cover earlier optics while artwork retains atmosphere bloom.
 [createAtmosphereBloomFx](../tile-rendering/fx/createAtmosphereBloomFx.ts) extracts the spatial B
 channel from the same grading texture and uses the native separable Gaussian blur bounded to
 512px. A zero field selects the plain pipeline, bypassing that blur. The final native RenderPipeline

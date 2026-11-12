@@ -20,6 +20,7 @@ import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { createLightFieldFx } from "~/tile-rendering/fx/createLightFieldFx";
 import type { PointLight } from "~/lighting/type/PointLight";
+import type { TileActor } from "~/tile-rendering/type/TileActor";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import { prepareTileActorFrameFx } from "~/tile-rendering/fx/prepareTileActorFrameFx";
 import { readPointLightingFn } from "~/lighting/fn/readPointLightingFn";
@@ -31,6 +32,11 @@ import { defaultGraphicsSettings } from "~/application-settings/constant/default
 import { advanceGameTimeFn } from "~/game-time/fn/advanceGameTimeFn";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import type { AtmosphereBackgroundSample } from "~/atmosphere/type/AtmosphereBackgroundSample";
+
+const readForegroundDepthFn = (actor: TileActor) =>
+	actor.container.position.x +
+	actor.container.position.y +
+	actor.container.position.z * Math.sqrt(2 / 3);
 
 const usesMaterialSurfaceFn = (
 	material: MaterialSchema.Type | undefined,
@@ -532,15 +538,35 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				scale: number;
 				clipGlowToBoard: boolean;
 			}[] = [];
-			for (const actor of [
+			const actors = [
 				...store.actors.values(),
 				...store.exitingActors,
-			]) {
+			];
+			// Camera depth in the Board's reflected Y basis; held artwork remains above every hop.
+			const foregroundOrders = new Map(
+				actors
+					.filter((actor) => actor.dragging || actor.container.position.z > 0)
+					.sort(
+						(left, right) =>
+							Number(left.dragging) - Number(right.dragging) ||
+							readForegroundDepthFn(left) - readForegroundDepthFn(right) ||
+							left.container.id - right.container.id,
+					)
+					.map(
+						(actor, index) =>
+							[
+								actor,
+								index,
+							] as const,
+					),
+			);
+			for (const actor of actors) {
 				if (actor.closed || !actor.container.visible || actor.size <= 0) continue;
 				yield* prepareTileActorFrameFx({
 					actor,
 					billboardQuaternion: application.billboardQuaternion,
 					shadows: graphics.shadows,
+					foregroundOrder: foregroundOrders.get(actor),
 				});
 				const scale = actor.container.scale.x * actor.lifecycleLayer.scale.x;
 				// Ground-projected silhouettes lose their grounding as the visible Item rises.
@@ -569,7 +595,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						x,
 						y,
 						scale,
-						clipGlowToBoard: !actor.dragging,
+						clipGlowToBoard: !actor.dragging && actor.container.position.z <= 0,
 					});
 					const source = visual.item.lighting?.source;
 					if (source !== undefined && source.intensity > 0)
