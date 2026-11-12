@@ -12,12 +12,12 @@ export const StudioWorkspaceGroups = [
 				description: "Objects, recipes & interactions",
 			},
 			{
-				id: "counters",
-				description: "Shared identities & authored usage",
-			},
-			{
 				id: "groups",
 				description: "Shared identities & Item membership",
+			},
+			{
+				id: "counters",
+				description: "Shared identities & authored usage",
 			},
 			{
 				id: "spaces",

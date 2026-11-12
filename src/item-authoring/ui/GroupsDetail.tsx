@@ -4,14 +4,11 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioSelect } from "~/studio-control/ui/StudioSelect";
 import { GroupMembers } from "~/item-authoring/ui/GroupMembers";
-import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { Status } from "~/ui/ui/Status";
 
 /** Explores the saved definition memberships without inventing runtime identities. */
 export const GroupsDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const [selectedGroup, setSelectedGroupFn] = useState<string>();
 	const groups = item.groups ?? [];
 	const group =
@@ -33,6 +30,7 @@ export const GroupsDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 			data-ui="ItemGroupsDetail"
 		>
 			<StudioSelect
+				fill
 				label="Group"
 				actionLabel="group"
 				value={group}
@@ -44,17 +42,6 @@ export const GroupsDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 				}))}
 				onChangeFn={setSelectedGroupFn}
 			/>
-			<LinkButtonLink
-				data-action={`open group ${group}`}
-				from={studioEntry}
-				to="./groups/$groupUid/detail"
-				params={{
-					projectId: project.projectId,
-					groupUid: group,
-				}}
-			>
-				View Group
-			</LinkButtonLink>
 			<p className="text-sm text-muted">
 				Other members of this Group. Choose Edit to change this Item’s memberships.
 			</p>

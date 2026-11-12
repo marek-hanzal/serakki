@@ -5,13 +5,10 @@ import { GroupMembershipControl } from "~/item-authoring/ui/GroupMembershipContr
 import { GroupMembers } from "~/item-authoring/ui/GroupMembers";
 import { StudioSelect } from "~/studio-control/ui/StudioSelect";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
-import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 
 /** Item editing owns only its own memberships; Group editing owns its other members. */
 export const GroupsSection = () => {
 	const { form, project } = useFormSession();
-	const studioEntry = useStudioEntry();
 	const itemUid = useStore(form.store, (state) => state.values.uid);
 	const groups = useStore(form.store, (state) => state.values.groups);
 	const [selectedGroup, setSelectedGroupFn] = useState<string>();
@@ -46,29 +43,17 @@ export const GroupsSection = () => {
 			</form.AppField>
 			{groupUid === undefined ? null : (
 				<div className="grid gap-4">
-					<div className="flex items-center gap-3">
-						<StudioSelect
-							label="Group"
-							actionLabel="group"
-							value={groupUid}
-							options={knownGroups.map(({ uid, title }) => ({
-								value: uid,
-								label: title,
-							}))}
-							onChangeFn={setSelectedGroupFn}
-						/>
-						<LinkButtonLink
-							data-action={`open group ${groupUid}`}
-							from={studioEntry}
-							to="./groups/$groupUid/detail"
-							params={{
-								projectId: project.projectId,
-								groupUid,
-							}}
-						>
-							View Group
-						</LinkButtonLink>
-					</div>
+					<StudioSelect
+						fill
+						label="Group"
+						actionLabel="group"
+						value={groupUid}
+						options={knownGroups.map(({ uid, title }) => ({
+							value: uid,
+							label: title,
+						}))}
+						onChangeFn={setSelectedGroupFn}
+					/>
 					<GroupMembers items={members} />
 				</div>
 			)}
