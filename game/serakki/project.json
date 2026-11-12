@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794465906541,
+	"revision": 1794490380549,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -220,6 +220,7 @@
 			}
 		],
 		"cursors": {},
+		"groups": [],
 		"items": {
 			"88bff6e2676f6c42f80c1c7c": {
 				"artwork": {
@@ -88202,8 +88203,7 @@
 				"3e7226b5-4205-4a57-87e3-5cd875a27c88"
 			],
 			"time": 720
-		},
-		"groups": []
+		}
 	},
 	"resources": [
 		{
@@ -88215,6 +88215,11 @@
 			"uid": "00462e27-ccbc-4569-ab81-c3d936ae8d87.material.mask",
 			"type": "material",
 			"title": "Fertilized Herb Garden"
+		},
+		{
+			"uid": "00b87b99-30f3-4616-a3ad-3127e3d1a676",
+			"type": "artwork",
+			"title": "Brazier Ash Metallic"
 		},
 		{
 			"uid": "00c07800-4cee-4b67-8592-f782226245da.material.mask",
@@ -88722,6 +88727,11 @@
 			"title": "Sunflower Oil"
 		},
 		{
+			"uid": "180b0057-7a19-4fdf-b06c-417eaac4ee5f",
+			"type": "artwork",
+			"title": "Burning Leafstone Cap Sprout Emission"
+		},
+		{
 			"uid": "185219c5-c1c5-425d-b910-befde02c262d.material.mask",
 			"type": "material",
 			"title": "Sunflower Field"
@@ -88877,6 +88887,11 @@
 			"title": "Spoiled Fruit Crate"
 		},
 		{
+			"uid": "1fcaca82-0d09-4c8e-8a33-14130b10b043",
+			"type": "artwork",
+			"title": "Time Midnight"
+		},
+		{
 			"uid": "20186e29-a2f8-47a9-91b5-3647e9a4bf61",
 			"type": "artwork",
 			"title": "Dwarf Carrying Axe Thickness"
@@ -88985,6 +89000,11 @@
 			"uid": "26d6fc96-498b-4639-ad72-1f7e444f7a1f.material.mask",
 			"type": "material",
 			"title": "Toilet"
+		},
+		{
+			"uid": "2709fb40-9b97-41be-9fd6-6c6bc5feb08b",
+			"type": "artwork",
+			"title": "Wayfarers Watch Glow"
 		},
 		{
 			"uid": "27552396-28e7-4c61-bd79-db28ca35d913",
@@ -89242,6 +89262,11 @@
 			"title": "Pumpkin Field"
 		},
 		{
+			"uid": "33371838-d3ab-423e-9bd9-6ba47e4ba453",
+			"type": "artwork",
+			"title": "Brazier Firewood Normal"
+		},
+		{
 			"uid": "33688b61-7ef8-4ec4-8150-cab6d89d238f.material.mask",
 			"type": "material",
 			"title": "Spoiled Corn Kernels"
@@ -89355,6 +89380,11 @@
 			"uid": "380e2ebd-05da-440b-8bf9-87721264f07f.material.mask",
 			"type": "material",
 			"title": "Empty Hop Field"
+		},
+		{
+			"uid": "38226b3d-f820-4b9c-a463-b06dce3893d4",
+			"type": "artwork",
+			"title": "Brazier Firewood Metallic"
 		},
 		{
 			"uid": "38329bcc-88e6-441b-a04f-b2013ae467fc.material.mask",
@@ -89572,6 +89602,11 @@
 			"title": "Mouse Left"
 		},
 		{
+			"uid": "3f977452-0faa-4761-852b-82d5f0e38dd7",
+			"type": "artwork",
+			"title": "Time Dawn"
+		},
+		{
 			"uid": "3fa622dc-5c99-45c2-95e6-b68cf1f215bf.material.mask",
 			"type": "material",
 			"title": "Dirty Clay Mug"
@@ -89760,6 +89795,11 @@
 			"uid": "485aa52d-73d7-462a-b092-db91351b9d38.material.mask",
 			"type": "material",
 			"title": "Bakery"
+		},
+		{
+			"uid": "48781706-1ed0-489b-b92e-106e154dd3d3",
+			"type": "artwork",
+			"title": "Brazier Ash Specular"
 		},
 		{
 			"uid": "48b48fab-8870-44a3-bf5c-b3846d9981fb.material.mask",
@@ -89992,6 +90032,11 @@
 			"title": "Cutting Board With Bread"
 		},
 		{
+			"uid": "526b13ce-1791-4fc1-873d-49b17813df76",
+			"type": "artwork",
+			"title": "Wayfarers Watch Transmission"
+		},
+		{
 			"uid": "526bb9be-132e-4e1d-98eb-773ecfac9dd1.material.mask",
 			"type": "material",
 			"title": "Hop Farm"
@@ -90155,6 +90200,11 @@
 			"uid": "5b41786d-de08-47c2-943e-f188f6980322",
 			"type": "artwork",
 			"title": "Dwarf Carrying Axe Transmission"
+		},
+		{
+			"uid": "5bb3033a-0e3e-4817-a30d-af97ad6e7908",
+			"type": "artwork",
+			"title": "Brazier Ash Roughness"
 		},
 		{
 			"uid": "5bf7d3db-e639-4317-85f7-a4bf4d3b0418.material.mask",
@@ -90382,6 +90432,11 @@
 			"title": "Copper Pan With Green Coffee Beans"
 		},
 		{
+			"uid": "681adaa4-185d-496f-b054-9b672500ba76",
+			"type": "artwork",
+			"title": "Brazier Firewood Roughness"
+		},
+		{
 			"uid": "683fb952-7092-40fa-b4cf-06d044745de2.material.mask",
 			"type": "material",
 			"title": "Spoiled Sunflower Seed"
@@ -90462,6 +90517,11 @@
 			"title": "Abstract Clutter Thickness"
 		},
 		{
+			"uid": "6bbcb9e9-e5ed-4416-9621-4c123198385c",
+			"type": "artwork",
+			"title": "Burning Fern Planter Emission"
+		},
+		{
 			"uid": "6c1897ec-bc1e-4d34-8e49-552df284a876.material.mask",
 			"type": "material",
 			"title": "Grass Farm"
@@ -90505,6 +90565,11 @@
 			"uid": "6eba5acc-6271-43e1-a39f-760a3251eef3.material.mask",
 			"type": "material",
 			"title": "Linen"
+		},
+		{
+			"uid": "6fb71043-7c05-460c-9f0e-e00e0cbdf991",
+			"type": "artwork",
+			"title": "Brazier Firewood Specular"
 		},
 		{
 			"uid": "6fb7c4c6-74d2-4790-a3c9-6c92e7ee85df",
@@ -90555,6 +90620,11 @@
 			"uid": "70ab59fb-f68e-4f11-b903-0d576c2033c7.material.mask",
 			"type": "material",
 			"title": "Chocolate"
+		},
+		{
+			"uid": "70b2d31a-738c-49b2-919d-c91330cc4072",
+			"type": "artwork",
+			"title": "Burning Low Hedge Emission"
 		},
 		{
 			"uid": "70c8d09a-9a5d-4683-81ac-1e9d057c23c1.material.mask",
@@ -90887,6 +90957,11 @@
 			"title": "Medicine Satchel"
 		},
 		{
+			"uid": "7dcbc3d0-4123-48ea-a240-5c45182d2dc9",
+			"type": "artwork",
+			"title": "Burning Rosette Stone Emission"
+		},
+		{
 			"uid": "7ddd6835-fc97-4fd3-bc7e-085a5bdb95da.material.mask",
 			"type": "material",
 			"title": "Trimmed Dirty Scrubbing Brush"
@@ -91062,6 +91137,11 @@
 			"title": "Foundry Extinguished"
 		},
 		{
+			"uid": "844d6eca-3ced-4f14-8ce9-8a9b1c6f8b2b",
+			"type": "artwork",
+			"title": "Wayfarers Watch Normal"
+		},
+		{
 			"uid": "857b74c8-be8a-46c5-ae82-2879ad204dd4",
 			"type": "artwork",
 			"title": "Dwarf Having A Feast Thickness"
@@ -91075,6 +91155,11 @@
 			"uid": "85c068ca-5b3e-4f44-a682-ea6bb08cc3ad.material.mask",
 			"type": "material",
 			"title": "Laboratory Glassware With Beer"
+		},
+		{
+			"uid": "8633c281-1087-4848-b7db-1d46ee54380b",
+			"type": "artwork",
+			"title": "Burning Fern Border Emission"
 		},
 		{
 			"uid": "863696b9-77af-47d6-af59-68dd06dcbf01",
@@ -91095,6 +91180,16 @@
 			"uid": "86582904-b23d-4af7-84b9-ba9a7075812b.material.mask",
 			"type": "material",
 			"title": "Wool"
+		},
+		{
+			"uid": "866c628a-e8f3-4ff8-be57-2f15722843d1",
+			"type": "artwork",
+			"title": "Time Dusk"
+		},
+		{
+			"uid": "86e721ff-086b-4f81-8968-6e9a399b2edc",
+			"type": "artwork",
+			"title": "Wayfarers Watch Metallic"
 		},
 		{
 			"uid": "86f09fab-194f-4b42-8bd5-f8baa7a77fa8.material.mask",
@@ -91225,6 +91320,11 @@
 			"uid": "8d0092a4-0e0d-49f5-b86a-5cdfbc8918ee.material.mask",
 			"type": "material",
 			"title": "Glass Goblet With Beer"
+		},
+		{
+			"uid": "8d088b94-8f4c-424d-8604-af490edbf968",
+			"type": "artwork",
+			"title": "Brazier Empty Metallic"
 		},
 		{
 			"uid": "8d477ff1-7c46-4ba0-bab0-4702da4edd32",
@@ -91532,6 +91632,11 @@
 			"title": "Cotton Thread"
 		},
 		{
+			"uid": "9d9924bc-2e23-4b7b-ac71-aff6b9c4a3ad",
+			"type": "artwork",
+			"title": "Wayfarers Watch Thickness"
+		},
+		{
 			"uid": "9e069ad5-468a-4538-8832-f93201c29863.material.mask",
 			"type": "material",
 			"title": "Leather Satchel"
@@ -91607,6 +91712,11 @@
 			"title": "Purple Orb"
 		},
 		{
+			"uid": "a24ee4d0-ed02-4c8b-8ffc-f4db5e5d99ee",
+			"type": "artwork",
+			"title": "Brazier Ash Normal"
+		},
+		{
 			"uid": "a29e0be1-8772-4c49-9808-173a83278d43.material.mask",
 			"type": "material",
 			"title": "Arrows T3"
@@ -91630,6 +91740,11 @@
 			"uid": "a3bro9q1myn9ft3exxr5txyq",
 			"type": "artwork",
 			"title": "Purple Pigment Jar"
+		},
+		{
+			"uid": "a3f2703f-f774-430d-afe9-2a83ae8f4166",
+			"type": "artwork",
+			"title": "Wayfarers Watch Emission"
 		},
 		{
 			"uid": "a3ojp93hkll1kriy5l35pun6",
@@ -91757,6 +91872,11 @@
 			"title": "Dwarf Living Statue Normal"
 		},
 		{
+			"uid": "a8244748-bf0f-48c5-9cdc-28ef7dfafbba",
+			"type": "artwork",
+			"title": "Burning Pebble Cap Sprout Emission"
+		},
+		{
 			"uid": "a899cd9c-238b-4d61-ad49-3e6c1dbe1124.material.mask",
 			"type": "material",
 			"title": "Sewn Pillow With Coins"
@@ -91812,6 +91932,11 @@
 			"title": "Bread Slices"
 		},
 		{
+			"uid": "abf05bf2-698a-44dc-a11a-e881a66f1c97",
+			"type": "artwork",
+			"title": "Burning Sandstone Cap Sprout Emission"
+		},
+		{
 			"uid": "ac28lqlpea5pfmd5213ixwl3",
 			"type": "artwork",
 			"title": "Raw Amethyst"
@@ -91852,9 +91977,19 @@
 			"title": "House - Tier 5"
 		},
 		{
+			"uid": "ad22d0ec-8303-4edc-b7b2-20f7c09cc0b7",
+			"type": "artwork",
+			"title": "Burning Bonsai Planter Emission"
+		},
+		{
 			"uid": "ad365287-d8ae-425f-bed4-3b506cb68d50.material.mask",
 			"type": "material",
 			"title": "Pig"
+		},
+		{
+			"uid": "adc91d00-69f6-454c-8c5c-dbcd273c225d",
+			"type": "artwork",
+			"title": "Brazier Empty Normal"
 		},
 		{
 			"uid": "adcf5b57-be77-477d-a7b1-640b88ed1d71.material.mask",
@@ -91910,6 +92045,11 @@
 			"uid": "af2f9f57-aac5-40f6-834d-3846e9dd480f.material.mask",
 			"type": "material",
 			"title": "Wick"
+		},
+		{
+			"uid": "af3cea94-2712-4345-ba92-d6398fc3ecd2",
+			"type": "artwork",
+			"title": "Workshop Tool Chest Geometric Normal"
 		},
 		{
 			"uid": "af3hkqmypfr7prsme7b84ihv",
@@ -92472,6 +92612,11 @@
 			"title": "Beagle Puppy Tearing Pillow With Coins"
 		},
 		{
+			"uid": "b9fc9d70-c84b-478b-8127-5c1f4c4796a7",
+			"type": "artwork",
+			"title": "Burning Root Bench Emission"
+		},
+		{
 			"uid": "ba06127f-cc4d-4344-b659-afb64a335cc9",
 			"type": "artwork",
 			"title": "Dwarf Having A Feast Roughness"
@@ -92565,6 +92710,11 @@
 			"uid": "bd043e0c-7977-47e3-8246-3caa33e4f7a5",
 			"type": "artwork",
 			"title": "Dwarf Living Statue Volumetric Normal"
+		},
+		{
+			"uid": "bd2ddac2-09b0-4a75-912f-7b1da7908fea",
+			"type": "artwork",
+			"title": "Burning Grass Stone Emission"
 		},
 		{
 			"uid": "bd3074a7-3c2f-4413-ac5d-8bdc1ad3cb93.material.mask",
@@ -92820,6 +92970,11 @@
 			"uid": "c053003d-051d-4e0c-bc8b-f1db59f21c5f.material.mask",
 			"type": "material",
 			"title": "Wooden Hot Chocolate"
+		},
+		{
+			"uid": "c05eec4c-189e-416e-ba8a-90e546d5f829",
+			"type": "artwork",
+			"title": "Wayfarers Watch"
 		},
 		{
 			"uid": "c06kvnkoius6gz95o8gesqwm",
@@ -93437,6 +93592,11 @@
 			"title": "Lit Enchanted Jack-o-Lantern"
 		},
 		{
+			"uid": "d07c10d6-2ee0-44a9-bc31-ec628aa4b6e1",
+			"type": "artwork",
+			"title": "Wayfarers Watch Specular"
+		},
+		{
 			"uid": "d08864ff-a0b9-4b2a-bc35-e1bff5ad460e.material.mask",
 			"type": "material",
 			"title": "Empty Cacao Grove"
@@ -93637,6 +93797,16 @@
 			"title": "Sack With Popcorn"
 		},
 		{
+			"uid": "d70efb23-2ac4-41db-8e44-d7b55113ddcf",
+			"type": "artwork",
+			"title": "Garden Smoke Embers"
+		},
+		{
+			"uid": "d73a7e26-e74b-44be-aef1-e8af3e281a24",
+			"type": "artwork",
+			"title": "Garden Smoke Clouds"
+		},
+		{
 			"uid": "d74955be-30d6-4fad-b20b-27d7e847ec5c.material.mask",
 			"type": "material",
 			"title": "Arrows T2"
@@ -93725,6 +93895,11 @@
 			"uid": "dac119ac-6ef6-4434-b0bf-ed71cacf9e91.material.mask",
 			"type": "material",
 			"title": "Empty Basket"
+		},
+		{
+			"uid": "dad0fe7b-0f54-4e9f-980a-df84646feb90",
+			"type": "artwork",
+			"title": "Burning Round Hedge Emission"
 		},
 		{
 			"uid": "daow1b3ak47qy8z4cjfjcbp6",
@@ -94072,6 +94247,11 @@
 			"title": "Bear Eating Honey"
 		},
 		{
+			"uid": "e39dfbae-81c7-40e3-9e3c-cd50acf27578",
+			"type": "artwork",
+			"title": "Brazier Empty Roughness"
+		},
+		{
 			"uid": "e3b3679b-618f-4dd6-98d9-f22df8bb34a8.material.mask",
 			"type": "material",
 			"title": "Sack With Water"
@@ -94107,6 +94287,11 @@
 			"title": "Well Fed Sheep"
 		},
 		{
+			"uid": "e5447f0c-a8d2-451e-bbe7-86e352c2ac06",
+			"type": "artwork",
+			"title": "Burning Willow Sapling Emission"
+		},
+		{
 			"uid": "e5b4cfe2-054f-430b-962b-fba3614fb402.material.mask",
 			"type": "material",
 			"title": "Book T1"
@@ -94120,6 +94305,11 @@
 			"uid": "e5fa77c5-862c-4fc5-8673-5fecfcf6172d.material.mask",
 			"type": "material",
 			"title": "Pillow With Coins"
+		},
+		{
+			"uid": "e5fc2092-b589-4bbb-9e67-18d67f28fd14",
+			"type": "artwork",
+			"title": "Burning Clover Stones Emission"
 		},
 		{
 			"uid": "e5m9ewjnhe08wh9cqbjodval",
@@ -94237,6 +94427,11 @@
 			"title": "Glass Goblet With Hot Chocolate"
 		},
 		{
+			"uid": "eaf65980-011d-489a-b9df-69b78350719f",
+			"type": "artwork",
+			"title": "Burning Flowerpot Emission"
+		},
+		{
 			"uid": "eau4xgy20liyishcjkgrzpht",
 			"type": "artwork",
 			"title": "Rapeseed"
@@ -94250,6 +94445,11 @@
 			"uid": "eb21e9fe-5c7e-4104-b702-34cad674afa1.material.mask",
 			"type": "material",
 			"title": "Crop Market"
+		},
+		{
+			"uid": "eb9167bd-d9f0-4245-bd5e-0726c8b42e6c",
+			"type": "artwork",
+			"title": "Wayfarers Watch Roughness"
 		},
 		{
 			"uid": "ebzwjjc7okyt1ijn92cy2uxy",
@@ -94567,6 +94767,11 @@
 			"title": "Mana Vessel"
 		},
 		{
+			"uid": "f010f557-9a46-43bb-9d25-db4a32153cab",
+			"type": "artwork",
+			"title": "Time Noon"
+		},
+		{
 			"uid": "f01625fb-bb5f-450c-8b84-6ab868ef6e00.material.mask",
 			"type": "material",
 			"title": "Air Purifier"
@@ -94672,6 +94877,11 @@
 			"title": "Paper Shredded"
 		},
 		{
+			"uid": "f3cc1a47-3b37-4050-850b-faf2f107106d",
+			"type": "artwork",
+			"title": "Brazier Empty Specular"
+		},
+		{
 			"uid": "f3dcc9b3-5273-488b-9b84-65e581ea535a",
 			"type": "artwork",
 			"title": "Dwarf Volumetric Normal"
@@ -94690,6 +94900,11 @@
 			"uid": "f41xlt9xdukmsr6l5hqz5vt3",
 			"type": "artwork",
 			"title": "Packed Tent"
+		},
+		{
+			"uid": "f45dc5ba-9810-4e45-9139-9d12d1da6937",
+			"type": "artwork",
+			"title": "Burning Blossom Sapling Emission"
 		},
 		{
 			"uid": "f4724df7-8950-428e-95e3-f4506cc30073",
