@@ -4,6 +4,8 @@ import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { RotateCcw, StepForward, Play, FastForward, Hand } from "lucide-react";
 
+import { match } from "ts-pattern";
+import { Tooltip } from "~/ui/ui/Tooltip";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import type { StudioBoardGame } from "~/studio-board/type/StudioBoardGame";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
@@ -21,7 +23,7 @@ const BoardGameplayControls = ({ game, project }: BoardGameplayControlsProps) =>
 	const {
 		blocked,
 		resetDisabled,
-		showManualTick,
+		tickDisabled,
 		selectedMode,
 		spaceUid,
 		spaces,
@@ -29,12 +31,30 @@ const BoardGameplayControls = ({ game, project }: BoardGameplayControlsProps) =>
 		changeTimeFn,
 		resetFn,
 		changeSpaceFn,
-		changeModeFn,
+		cycleModeFn,
 		tickFn,
 	} = useStudioBoardGameplayControlsController({
 		game,
 		project,
 	});
+	const mode = match(selectedMode)
+		.with("default", () => ({
+			icon: Play,
+			label: "Default",
+			description: "Run the Board at normal speed. Click to speed up.",
+		}))
+		.with("speed_up", () => ({
+			icon: FastForward,
+			label: "Speed up",
+			description: "Run the Board faster. Click for Manual mode.",
+		}))
+		.with("manual", () => ({
+			icon: Hand,
+			label: "Manual",
+			description: "Pause automatic updates and advance with Tick. Click for normal speed.",
+		}))
+		.exhaustive();
+	const ModeIcon = mode.icon;
 	return (
 		<>
 			<LinkButton
@@ -65,50 +85,30 @@ const BoardGameplayControls = ({ game, project }: BoardGameplayControlsProps) =>
 				time={time}
 				onChangeFn={changeTimeFn}
 			/>
-			<div
-				className="shrink-0"
-				data-ui="StudioBoardGameplayMode"
-			>
-				<StudioSelect
-					label="Simulation mode"
-					size="compact"
-					disabled={blocked}
-					value={selectedMode}
-					onChangeFn={changeModeFn}
-					options={[
-						{
-							label: "Default",
-							value: "default",
-							icon: Play,
-							description: "Run the Board at normal speed.",
-						},
-						{
-							label: "Speed up",
-							value: "speed_up",
-							icon: FastForward,
-							description: "Run the Board faster.",
-						},
-						{
-							label: "Manual",
-							value: "manual",
-							icon: Hand,
-							description: "Pause automatic updates and advance with Tick.",
-						},
-					]}
-				/>
-			</div>
-			{showManualTick ? (
+			<Tooltip content={`${mode.label}: ${mode.description}`}>
 				<LinkButton
-					data-action="advance studio board tick"
-					className="ml-2 inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap px-3 py-1"
-					data-ui="StudioBoardManualTick"
+					data-action="cycle studio board simulation mode"
+					className="inline-flex size-9 shrink-0 items-center justify-center"
+					data-ui="StudioBoardGameplayMode"
 					disabled={blocked}
-					onClick={tickFn}
+					onClick={cycleModeFn}
 				>
-					<StepForward className="size-4" />
-					Tick
+					<ModeIcon className="size-4" />
 				</LinkButton>
-			) : null}
+			</Tooltip>
+			<Tooltip content="Tick: advance one step in Manual mode.">
+				<span className="inline-flex shrink-0">
+					<LinkButton
+						data-action="advance studio board tick"
+						className="inline-flex size-9 shrink-0 items-center justify-center"
+						data-ui="StudioBoardManualTick"
+						disabled={tickDisabled}
+						onClick={tickFn}
+					>
+						<StepForward className="size-4" />
+					</LinkButton>
+				</span>
+			</Tooltip>
 		</>
 	);
 };
@@ -163,7 +163,7 @@ export const StudioBoardToolbar = ({
 				content={
 					<Markdown>
 						{
-							"**Try your saved project as a real game.** Test recipes, interactions, lighting and placement together. Playing here does not edit your project, and this test session is not saved.\n\n- `F` expands the Board across the editor window. Press it again to restore the Studio tools.\n- `Cmd+P` (`Ctrl+P` on Windows) finds Items and adds them to the Board.\n- **Default** uses normal timing; **Speed up** makes the game run faster. **Manual** pauses automatic updates; use **Tick** to advance one step at a time.\n- **Space** replaces the current Space with the selected layout. Select it again to start that layout over.\n- **Time** follows the game clock. Enter hours (**12** means **12:00**) or **HH:mm**, then press Enter or leave the input. Its menu jumps to Dawn, Noon, Dusk or Midnight. For example, enter **18** to check how your lighting looks in the evening.\n- **Reset** throws away this test session and starts again from your saved project.\n- **Preview language** changes the game text on this Board so you can check translations. It does not change your project or your Game language setting."
+							"**Try your saved project as a real game.** Test recipes, interactions, lighting and placement together. Playing here does not edit your project, and this test session is not saved.\n\n- `F` expands the Board across the editor window. Press it again to restore the Studio tools.\n- `Cmd+P` (`Ctrl+P` on Windows) finds Items and adds them to the Board.\n- Click the playback icon to cycle **Default → Speed up → Manual → Default**. **Default** uses normal timing; **Speed up** makes the game run faster. **Manual** pauses automatic updates; use **Tick** to advance one step at a time.\n- **Space** replaces the current Space with the selected layout. Select it again to start that layout over.\n- **Time** follows the game clock. Enter hours (**12** means **12:00**) or **HH:mm**, then press Enter or leave the input. Its menu jumps to Dawn, Noon, Dusk or Midnight. For example, enter **18** to check how your lighting looks in the evening.\n- **Reset** throws away this test session and starts again from your saved project.\n- **Preview language** changes the game text on this Board so you can check translations. It does not change your project or your Game language setting."
 						}
 					</Markdown>
 				}

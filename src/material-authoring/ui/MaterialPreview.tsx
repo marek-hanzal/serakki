@@ -1,3 +1,5 @@
+import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
+import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { ImageOff, Lightbulb, Moon } from "lucide-react";
 import { useMemo, useState, type PropsWithChildren } from "react";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
@@ -27,14 +29,38 @@ const lightingOptions = [
 	},
 ] as const;
 
+const MaterialMapPreview = ({ artworkUid }: { readonly artworkUid: string | undefined }) => {
+	const url = useResourceUrl(artworkUid, "pack");
+	return url === undefined ? (
+		<div
+			className="grid size-full place-items-center text-subtle"
+			title="No map"
+		>
+			<ImageOff className="size-8" />
+		</div>
+	) : (
+		<MediaImage
+			src={url}
+			alt=""
+			draggable={false}
+			className="size-full object-contain"
+		/>
+	);
+};
+
 /** Preview lighting stays local across tabs; only the Material draft can be saved. */
 export const MaterialPreview = ({
 	material,
+	maps,
 	enabled,
 	fullWidth = false,
 	children,
 }: PropsWithChildren<{
 	readonly material: MaterialSchema.Type;
+	readonly maps: readonly {
+		readonly label: string;
+		readonly artworkUid: string | undefined;
+	}[];
 	readonly enabled: boolean;
 	readonly fullWidth?: boolean;
 }>) => {
@@ -129,24 +155,53 @@ export const MaterialPreview = ({
 			detail={
 				enabled ? (
 					<div
-						className="h-full min-h-0 min-w-0 overflow-hidden"
+						className="grid h-full min-h-0 min-w-0 grid-rows-2 gap-4 overflow-hidden"
 						data-ui="MaterialPreview"
 					>
-						{resolved !== undefined && (mode === "dark" || validLighting) ? (
-							<ArtworkPreview
-								material={resolved}
-								scale={1}
-								atmosphere={atmosphere}
-								lights={lights}
-							/>
-						) : (
-							<div
-								className="grid size-full place-items-center p-4 text-subtle"
-								title="Preview unavailable"
-							>
-								{unavailable}
+						<div
+							className="flex min-h-0 min-w-0 gap-4"
+							data-ui="MaterialMapPreviews"
+						>
+							{maps.map(({ label, artworkUid }) => (
+								<div
+									key={label}
+									className="flex min-h-0 min-w-0 flex-1 flex-col gap-2"
+								>
+									<p className="shrink-0 text-sm text-muted">{label}</p>
+									<div className="relative min-h-0 flex-1 [container-type:size]">
+										<div className="absolute top-1/2 left-1/2 size-[min(100cqw,100cqh)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-xl bg-canvas">
+											<MaterialMapPreview artworkUid={artworkUid} />
+										</div>
+									</div>
+								</div>
+							))}
+						</div>
+						<div
+							className="flex min-h-0 min-w-0 flex-col gap-2"
+							data-ui="MaterialResultPreview"
+						>
+							<p className="shrink-0 text-sm text-muted">Result</p>
+							<div className="relative min-h-0 flex-1 [container-type:size]">
+								<div className="absolute top-1/2 left-1/2 size-[min(100cqw,100cqh)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-xl">
+									{resolved !== undefined &&
+									(mode === "dark" || validLighting) ? (
+										<ArtworkPreview
+											material={resolved}
+											scale={1}
+											atmosphere={atmosphere}
+											lights={lights}
+										/>
+									) : (
+										<div
+											className="grid size-full place-items-center p-4 text-subtle"
+											title="Preview unavailable"
+										>
+											{unavailable}
+										</div>
+									)}
+								</div>
 							</div>
-						)}
+						</div>
 					</div>
 				) : undefined
 			}

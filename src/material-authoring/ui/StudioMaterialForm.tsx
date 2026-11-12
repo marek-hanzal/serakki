@@ -755,6 +755,30 @@ export const StudioMaterialForm = createClientOnlyFn(
 			(usage) => usage.materialUid === material.uid,
 		);
 		const disabled = controller.pending || controller.missing || !navigation.enabled;
+		const previewMaps = match(section)
+			.with("artwork", () => [
+				{
+					label: "Base Artwork",
+					artworkUid: material.artworkUid,
+				},
+			])
+			.with("delete", () => [])
+			.with("translucency", () => [
+				{
+					label: "Transmission mask",
+					artworkUid: material.translucency?.artworkUid,
+				},
+				{
+					label: "Thickness map",
+					artworkUid: material.translucency?.thicknessArtworkUid,
+				},
+			])
+			.otherwise((channel) => [
+				{
+					label: `${sectionOptions.find(({ value }) => value === channel)?.label} map`,
+					artworkUid: material[channel]?.artworkUid,
+				},
+			]);
 		const previewVisible = section === "artwork" || enabledChannel !== undefined;
 		return (
 			<StudioFormSectionPage
@@ -831,6 +855,7 @@ export const StudioMaterialForm = createClientOnlyFn(
 					) : null}
 					<MaterialPreview
 						material={material}
+						maps={previewMaps}
 						enabled={previewVisible}
 						fullWidth={activeSection.section === "delete"}
 					>

@@ -2,7 +2,7 @@ import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { use, useCallback, useLayoutEffect, useMemo } from "react";
-import { isMatching } from "ts-pattern";
+import { isMatching, match } from "ts-pattern";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
@@ -27,7 +27,7 @@ export namespace useStudioBoardGameplayControlsController {
 	export interface Output {
 		readonly blocked: boolean;
 		readonly resetDisabled: boolean;
-		readonly showManualTick: boolean;
+		readonly tickDisabled: boolean;
 		readonly selectedMode: StudioBoardModeSchema.Type;
 		readonly spaceUid: string;
 		readonly spaces: readonly SpaceSchema.Type[];
@@ -35,7 +35,7 @@ export namespace useStudioBoardGameplayControlsController {
 		readonly changeTimeFn: (time: GameTimeSchema.Type) => void;
 		readonly resetFn: () => void;
 		readonly changeSpaceFn: (spaceUid: string) => void;
-		readonly changeModeFn: (mode: StudioBoardModeSchema.Type) => void;
+		readonly cycleModeFn: () => void;
 		readonly tickFn: () => void;
 	}
 }
@@ -154,7 +154,7 @@ export const useStudioBoardGameplayControlsController = ({
 	return {
 		blocked: !navigation.enabled || cheats.blocked,
 		resetDisabled: !navigation.enabled || cheats.blocked || owner === undefined,
-		showManualTick: manual && owner !== undefined,
+		tickDisabled: !manual || !navigation.enabled || cheats.blocked || owner === undefined,
 		selectedMode,
 		spaceUid,
 		time,
@@ -165,12 +165,22 @@ export const useStudioBoardGameplayControlsController = ({
 				cheats.requestControlFn(owner.resetFx(project, game));
 		},
 		changeSpaceFn,
-		changeModeFn: (mode) => {
+		cycleModeFn: () => {
 			if (canActFn() && owner !== undefined)
-				cheats.requestControlFn(owner.setModeFx(mode, game));
+				cheats.requestControlFn(
+					owner.setModeFx(
+						match(selectedMode)
+							.with("default", () => "speed_up" as const)
+							.with("speed_up", () => "manual" as const)
+							.with("manual", () => "default" as const)
+							.exhaustive(),
+						game,
+					),
+				);
 		},
 		tickFn: () => {
-			if (!canActFn() || owner === undefined) return;
+			if (!canActFn() || owner === undefined || !registry.get(StudioBoardManualModeAtom))
+				return;
 			cheats.requestControlFn(
 				owner
 					.runCommandsFx(
