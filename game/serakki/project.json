@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794420203660,
+	"revision": 1794465906541,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -88289,6 +88289,11 @@
 			"title": "Spoiled Cutting Board With Fruit"
 		},
 		{
+			"uid": "05425c2d-5bc2-4bfc-808c-5714e0aa1cb7",
+			"type": "artwork",
+			"title": "Plum Basalt Wall Low Ruin Volumetric Normal"
+		},
+		{
 			"uid": "05990c38-95f5-4189-a146-d1440a2c8a0b.material.mask",
 			"type": "material",
 			"title": "Empty Rapeseed Field"
@@ -88297,6 +88302,11 @@
 			"uid": "05a11b16-609e-449f-9b1f-59a1f8326e9c.material.mask",
 			"type": "material",
 			"title": "Clay Bowl With Lye"
+		},
+		{
+			"uid": "05f05439-05c1-43ea-bb44-ce9a384be436",
+			"type": "artwork",
+			"title": "Dwarf Living Statue Specular"
 		},
 		{
 			"uid": "062c9b68-72d2-425c-9410-fcfee334ab2a.material.mask",
@@ -88329,6 +88339,11 @@
 			"title": "Bathhouse"
 		},
 		{
+			"uid": "0838ae6d-2328-487d-b2b0-11312e8b0cbc",
+			"type": "artwork",
+			"title": "Dwarf Playing Bird Metallic"
+		},
+		{
 			"uid": "0840fe1f-96db-4f44-b97a-bbe0453959dd.material.mask",
 			"type": "material",
 			"title": "Wine Toilet"
@@ -88337,6 +88352,16 @@
 			"uid": "084674ec-6c12-462f-9a7c-1a7659273767.material.mask",
 			"type": "material",
 			"title": "Treasure Chest T4"
+		},
+		{
+			"uid": "084cac19-7bf3-492a-9abd-e1700df9d305",
+			"type": "artwork",
+			"title": "Carpenters Workbench Normal"
+		},
+		{
+			"uid": "0880f4d5-9a22-4da7-acdc-9d8873145be5",
+			"type": "artwork",
+			"title": "Abstract Clutter Normal"
 		},
 		{
 			"uid": "08811aa4-7be4-42d6-8513-0238ef448e0d.material.mask",
@@ -88377,6 +88402,11 @@
 			"uid": "0ae839be-7b72-4a53-95b0-5e496fb84d95.material.mask",
 			"type": "material",
 			"title": "Spoiled Dye Seed"
+		},
+		{
+			"uid": "0af413a3-a7d1-43ab-8522-b8a5fe29a34a",
+			"type": "artwork",
+			"title": "Inlaid Limestone Wall Low Ruin Volumetric Normal"
 		},
 		{
 			"uid": "0b1aa2f5-3e7b-4a66-99d9-4b0e73ef3f19",
@@ -88424,9 +88454,19 @@
 			"title": "Copper Pan With Popcorn"
 		},
 		{
+			"uid": "0c47e8b8-1087-4552-91d1-14e3448feb25",
+			"type": "artwork",
+			"title": "Dwarf Having A Feast Normal"
+		},
+		{
 			"uid": "0c9b1a7a-80fe-4c1f-992f-0c7a63997fa8",
 			"type": "artwork",
 			"title": "Dwarf Metallic"
+		},
+		{
+			"uid": "0cd1e4b5-1c37-457d-9aa1-543a0116c70f",
+			"type": "artwork",
+			"title": "Dwarf Having A Feast Translucency"
 		},
 		{
 			"uid": "0d625527-158f-4402-9e54-359d812ec797.material.mask",
@@ -88444,6 +88484,11 @@
 			"title": "Stone Source Base With Painted Occlusion"
 		},
 		{
+			"uid": "0e1a3d7e-ec68-408c-b235-6592af48a0b5",
+			"type": "artwork",
+			"title": "Carpenters Workbench Metallic"
+		},
+		{
 			"uid": "0e8eb795-92a4-4b1d-91f0-60b427d4768b.material.mask",
 			"type": "material",
 			"title": "Glass"
@@ -88452,6 +88497,11 @@
 			"uid": "0eb5ce5a-0c07-4f21-8a61-d34fa54331ef.material.mask",
 			"type": "material",
 			"title": "Corrupted Well Fed Beagle"
+		},
+		{
+			"uid": "0ee6bd1b-ea46-420b-9cc0-a4a209b44499",
+			"type": "artwork",
+			"title": "Mine Caged Lantern Volumetric Normal"
 		},
 		{
 			"uid": "0efec0ad-98ee-4ee4-b412-c6d0881bcde1.material.mask",
@@ -88467,6 +88517,11 @@
 			"uid": "0f6c20a1-772f-4650-9471-bc0816b3eba5.material.mask",
 			"type": "material",
 			"title": "Spoiled Corn"
+		},
+		{
+			"uid": "0f708af4-747f-4527-85b2-9fd2c999d019",
+			"type": "artwork",
+			"title": "Abstract Clutter"
 		},
 		{
 			"uid": "0f70fcdc-2f94-4c20-8c69-62233f73661b.material.mask",
@@ -88517,6 +88572,11 @@
 			"uid": "1107f770-97fa-4536-92df-f6038532126d.material.mask",
 			"type": "material",
 			"title": "Paper"
+		},
+		{
+			"uid": "1137366a-b54e-415b-8aef-e8894e9d16d8",
+			"type": "artwork",
+			"title": "Dwarf Playing Bird Thickness"
 		},
 		{
 			"uid": "12a61a10-aadc-4aad-8618-e9b11a22d8a3.material.mask",
@@ -88639,9 +88699,19 @@
 			"title": "Unlit Campfire Normal"
 		},
 		{
+			"uid": "174fb36a-e06b-4322-aa32-c074caae4c21",
+			"type": "artwork",
+			"title": "Carpenters Workbench Specular"
+		},
+		{
 			"uid": "17719a50-f62e-4934-8147-460bb28324d7",
 			"type": "artwork",
 			"title": "Dwarf Carrying Axe Specular"
+		},
+		{
+			"uid": "179cf3e1-abcc-4e1e-9a2c-a38e4a088f6f",
+			"type": "artwork",
+			"title": "Gallery Wall With Small Hole Volumetric Normal"
 		},
 		{
 			"uid": "17c9183e-a94a-409f-bac9-c4fcd09863df.material.mask",
@@ -88709,6 +88779,11 @@
 			"title": "British Shorthair Kitten On Sword"
 		},
 		{
+			"uid": "1932342b-7cb8-478c-9d75-81fc23f65a88",
+			"type": "artwork",
+			"title": "Dwarf Tea Break Thickness"
+		},
+		{
 			"uid": "1955b39f-bec7-4d40-9c6d-ee8329c93581.material.mask",
 			"type": "material",
 			"title": "Window"
@@ -88757,6 +88832,11 @@
 			"uid": "1c46fccd-3736-4a41-987a-d1d31fb70a03",
 			"type": "artwork",
 			"title": "Dwarf Carrying Log Normal"
+		},
+		{
+			"uid": "1cce7eba-faeb-4d00-bcd8-8ae64a3694a4",
+			"type": "artwork",
+			"title": "Ribboned Copper Candlestick Volumetric Normal"
 		},
 		{
 			"uid": "1d6b8608-b021-4228-b72a-c04e9f83150e.material.mask",
@@ -88889,6 +88969,11 @@
 			"title": "Dwarf Specular"
 		},
 		{
+			"uid": "2569b895-99b5-45d4-8db2-4c2e7615fb7a",
+			"type": "artwork",
+			"title": "Stone Chisel Volumetric Normal"
+		},
+		{
 			"uid": "260b1c2c-16dc-4786-85fa-b863d70a6771.material.mask",
 			"type": "material",
 			"title": "Wishing Well"
@@ -89007,6 +89092,11 @@
 			"uid": "2c048777-dd53-4432-a569-18bd2b8c2c89.material.mask",
 			"type": "material",
 			"title": "Dirty Clay Jug"
+		},
+		{
+			"uid": "2c15de8c-4650-4af8-93ae-c5284329bfa8",
+			"type": "artwork",
+			"title": "Dwarf Carrying Firewood Volumetric Normal"
 		},
 		{
 			"uid": "2c9e9e2c-38d4-4ddc-b951-b2c94e1bcc91.material.mask",
@@ -89134,6 +89224,11 @@
 			"title": "Recovering Goose"
 		},
 		{
+			"uid": "31c26b16-a66d-40d5-a2bb-0d150f215137",
+			"type": "artwork",
+			"title": "Spoiled Apple Volumetric Normal"
+		},
+		{
 			"uid": "32186adc-4cf9-454c-9554-14c0f250d6f2.material.mask",
 			"type": "material",
 			"title": "Fertilized Dye Field"
@@ -89227,6 +89322,11 @@
 			"uid": "3691375d-013b-41fc-a382-13e239d4b5a5.material.mask",
 			"type": "material",
 			"title": "Treasure Chest T2"
+		},
+		{
+			"uid": "36ba2b45-c895-4c5d-9881-032a4724c445",
+			"type": "artwork",
+			"title": "Jar Sump Inspection Lantern Volumetric Normal"
 		},
 		{
 			"uid": "36be0714-24d6-4201-af2a-0d56375f7c1d.material.mask",
@@ -89434,6 +89534,11 @@
 			"title": "Wolf With Arrow"
 		},
 		{
+			"uid": "3e97befd-cff3-48e5-abdb-824fd5bce34d",
+			"type": "artwork",
+			"title": "Green Reading Armchair Volumetric Normal"
+		},
+		{
 			"uid": "3eb036cf-9fd1-403d-8523-2892dc2a548a.material.mask",
 			"type": "material",
 			"title": "Industrial Chemicals"
@@ -89534,6 +89639,11 @@
 			"title": "Cotton Fabric"
 		},
 		{
+			"uid": "42c655e2-f0fb-4a80-9ec5-2cb19eb84adc",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Low Ruin Volumetric Normal"
+		},
+		{
 			"uid": "4368d611-5de8-4272-bf00-31de497591de.material.mask",
 			"type": "material",
 			"title": "Cauldron With Vegetables"
@@ -89547,6 +89657,11 @@
 			"uid": "439285ec-328c-45b6-a2ca-22a6417786e7.material.mask",
 			"type": "material",
 			"title": "Key T6"
+		},
+		{
+			"uid": "43a6acca-3723-4faf-a1b0-82ee2c3c7fa9",
+			"type": "artwork",
+			"title": "Boarded Waygate Volumetric Normal"
 		},
 		{
 			"uid": "43bfd6a5-398c-45d8-bf13-612943a5c4ae.material.mask",
@@ -89754,6 +89869,16 @@
 			"title": "Fertilized Sugar Cane Field"
 		},
 		{
+			"uid": "4c9a2171-73e7-45b6-9ca2-bb427cb1bf3f",
+			"type": "artwork",
+			"title": "Burgundy Velvet Bench Volumetric Normal"
+		},
+		{
+			"uid": "4ca5a375-d357-480e-9301-f6912a9d171a",
+			"type": "artwork",
+			"title": "Dwarf Having A Feast Metallic"
+		},
+		{
 			"uid": "4cebcd42-364a-44db-83e1-dbced80b525d.material.mask",
 			"type": "material",
 			"title": "Earth Source Depleted"
@@ -89804,6 +89929,11 @@
 			"title": "Spoiled Animal Bones"
 		},
 		{
+			"uid": "4ee8de4f-e04d-4f77-803b-c0040b9dfa57",
+			"type": "artwork",
+			"title": "Dwarf Tea Break Normal"
+		},
+		{
 			"uid": "4fa67812-bf70-42f4-9e22-7ea74291eb08.material.mask",
 			"type": "material",
 			"title": "Cauldron With Boiling Water"
@@ -89842,6 +89972,16 @@
 			"uid": "51cb5f6b-497a-48dc-abd6-2b6dcc68b2e4.material.mask",
 			"type": "material",
 			"title": "Recovering British Shorthair"
+		},
+		{
+			"uid": "51f1cdf4-746a-4107-849a-5deed336b5ae",
+			"type": "artwork",
+			"title": "Carpenters Workbench Translucency"
+		},
+		{
+			"uid": "51f8f123-f8a0-4d03-a5fd-1938796dce1f",
+			"type": "artwork",
+			"title": "Locked Chest Volumetric Normal"
 		},
 		{
 			"uid": "522653f6-e849-4bf6-af30-e963d56ab037.material.mask",
@@ -89974,6 +90114,11 @@
 			"title": "Spoiled Cotton"
 		},
 		{
+			"uid": "588b609f-6963-47ac-9eeb-2c228881e23c",
+			"type": "artwork",
+			"title": "Fractured Stone Wall Volumetric Normal"
+		},
+		{
 			"uid": "59199792-9b62-4ab0-8ae2-8baf4c79ff5b.material.mask",
 			"type": "material",
 			"title": "Clay Bowl With Wine"
@@ -90089,6 +90234,11 @@
 			"title": "Clay Jug With Lye"
 		},
 		{
+			"uid": "5f86b4db-df39-48ab-ad75-7212f68b98b3",
+			"type": "artwork",
+			"title": "Crossed Key Heraldic Stand Volumetric Normal"
+		},
+		{
 			"uid": "5fa98238-2672-4424-950f-179c1caf43e9.material.mask",
 			"type": "material",
 			"title": "Rapeseed Field"
@@ -90107,6 +90257,11 @@
 			"uid": "60b84492-8dd1-4444-8a6f-587ec671f77f.material.mask",
 			"type": "material",
 			"title": "Jack O Lantern"
+		},
+		{
+			"uid": "60f445a5-5e50-48e5-ab19-021170e7c158",
+			"type": "artwork",
+			"title": "Carpenters Workbench Roughness"
 		},
 		{
 			"uid": "611488ea-0821-46ce-9a25-240575954753.material.mask",
@@ -90179,9 +90334,19 @@
 			"title": "Beagle"
 		},
 		{
+			"uid": "6521514f-db7a-41a0-bcde-800a6af610f3",
+			"type": "artwork",
+			"title": "Mossbound Garden Wall Volumetric Normal"
+		},
+		{
 			"uid": "655d85f9-0b64-4b91-b16e-946d4f67a549.material.mask",
 			"type": "material",
 			"title": "Shorn Wild Boar"
+		},
+		{
+			"uid": "6586ee79-2d19-4153-b4d7-ac5c6d6f50bb",
+			"type": "artwork",
+			"title": "Dwarf Having A Feast Volumetric Normal"
 		},
 		{
 			"uid": "65957f16-52f1-412f-a84e-648fc262410e.material.mask",
@@ -90274,6 +90439,11 @@
 			"title": "Mana"
 		},
 		{
+			"uid": "6b2bc915-dd2b-44b1-a340-724e5be6325b",
+			"type": "artwork",
+			"title": "Dwarf Chopping Wood Volumetric Normal"
+		},
+		{
 			"uid": "6b34f607-917a-442e-86af-6a8b688dbeca.material.mask",
 			"type": "material",
 			"title": "Faith Toilet"
@@ -90292,6 +90462,11 @@
 			"uid": "6b8e0100-b282-4a31-83a0-9794c70f5c8d.material.mask",
 			"type": "material",
 			"title": "Cauldron With Boiling Beeswax"
+		},
+		{
+			"uid": "6bac1c7c-def0-43cf-a57f-3fd604c1e8e9",
+			"type": "artwork",
+			"title": "Abstract Clutter Thickness"
 		},
 		{
 			"uid": "6c1897ec-bc1e-4d34-8e49-552df284a876.material.mask",
@@ -90324,6 +90499,11 @@
 			"title": "Sleeping Dwarf In Crate Metallic"
 		},
 		{
+			"uid": "6e5d6815-b8ff-42de-b5c5-ac85e0db9f56",
+			"type": "artwork",
+			"title": "Gallery Wall With Large Breach Volumetric Normal"
+		},
+		{
 			"uid": "6ead003b-1f83-4d2a-9c18-af3232919158.material.mask",
 			"type": "material",
 			"title": "Sunflower Farm"
@@ -90332,6 +90512,11 @@
 			"uid": "6eba5acc-6271-43e1-a39f-760a3251eef3.material.mask",
 			"type": "material",
 			"title": "Linen"
+		},
+		{
+			"uid": "6fb7c4c6-74d2-4790-a3c9-6c92e7ee85df",
+			"type": "artwork",
+			"title": "Walnut Rocking Horse Volumetric Normal"
 		},
 		{
 			"uid": "6fdfbf6e-6a0c-489e-b5b4-81f0e2590375.material.mask",
@@ -90392,6 +90577,11 @@
 			"uid": "715b5e2a-9209-4574-980e-2f2f38a71f6b.material.mask",
 			"type": "material",
 			"title": "Key Ctrl"
+		},
+		{
+			"uid": "71e1be53-3800-4808-8e43-7b6b199a1144",
+			"type": "artwork",
+			"title": "Dwarf Living Statue Metallic"
 		},
 		{
 			"uid": "72732b66-de99-4f57-821e-302b706aa3d6.material.mask",
@@ -90462,6 +90652,16 @@
 			"uid": "74bfa969-4293-4d9c-9789-c7bc836ae71a.material.mask",
 			"type": "material",
 			"title": "Pig Farm"
+		},
+		{
+			"uid": "74c9bd0a-f7a4-4824-86e6-658c5439e69f",
+			"type": "artwork",
+			"title": "Dwarf With Pickaxe Volumetric Normal"
+		},
+		{
+			"uid": "74cbc045-b21d-43c5-b001-6ed7985fccd5",
+			"type": "artwork",
+			"title": "Water Bucket Volumetric Normal"
 		},
 		{
 			"uid": "74e3c161-71f2-4a18-b2f9-17be773a73a9.material.mask",
@@ -90544,6 +90744,11 @@
 			"title": "Farmland Portal"
 		},
 		{
+			"uid": "77c1491c-1db1-469d-8eed-c77918e4bad9",
+			"type": "artwork",
+			"title": "Plum Basalt Wall Volumetric Normal"
+		},
+		{
 			"uid": "77c6cf39-042c-4227-8888-0301a28af004.material.mask",
 			"type": "material",
 			"title": "Spoiled Chocolate"
@@ -90584,6 +90789,11 @@
 			"title": "Arrowheads"
 		},
 		{
+			"uid": "7978c7ea-ebf2-465a-8567-66887370c205",
+			"type": "artwork",
+			"title": "Empty Wicker Basket Volumetric Normal"
+		},
+		{
 			"uid": "79c9ddd3-40bc-4427-b9bb-4194452ed411.material.mask",
 			"type": "material",
 			"title": "Tomasek"
@@ -90614,6 +90824,11 @@
 			"title": "Dwarf With Lantern Normal"
 		},
 		{
+			"uid": "7a707763-9f8a-47fc-8d18-7c03b939c689",
+			"type": "artwork",
+			"title": "Weathered Castle Wall Volumetric Normal"
+		},
+		{
 			"uid": "7ae34ad7-fa72-4e46-9435-e87415d51c4f.material.mask",
 			"type": "material",
 			"title": "Leafs"
@@ -90632,6 +90847,11 @@
 			"uid": "7b8350d1-a19a-4587-a57b-8dccfe5694ee.material.mask",
 			"type": "material",
 			"title": "Cutting Board With Fruit"
+		},
+		{
+			"uid": "7b89fd75-178b-47dc-aca0-5e363c12a733",
+			"type": "artwork",
+			"title": "Mossbound Garden Wall Low Ruin Volumetric Normal"
 		},
 		{
 			"uid": "7b991553-bb00-4a44-8e92-f30893a4d4c1.material.mask",
@@ -90699,6 +90919,11 @@
 			"title": "Inkwell"
 		},
 		{
+			"uid": "7e584b1f-bfda-4a8c-8faa-fed1cfec14b0",
+			"type": "artwork",
+			"title": "Inlaid Limestone Wall Volumetric Normal"
+		},
+		{
 			"uid": "7e5a7116-b917-4353-892f-f9432f3eeed4.material.mask",
 			"type": "material",
 			"title": "Hungry British Shorthair"
@@ -90709,9 +90934,24 @@
 			"title": "Boar Bristles"
 		},
 		{
+			"uid": "7ef7e16d-4ef0-4e87-970f-789157107b01",
+			"type": "artwork",
+			"title": "Workshop Chopping Block Volumetric Normal"
+		},
+		{
+			"uid": "7f497f6f-aedb-486f-b276-82051055e8e0",
+			"type": "artwork",
+			"title": "Dwarf Living Statue Thickness"
+		},
+		{
 			"uid": "7f5cb1cf-a5c4-4b32-8dd7-c97c3434299b.material.mask",
 			"type": "material",
 			"title": "Serakki Banknote"
+		},
+		{
+			"uid": "7f6bb751-ae8a-4142-b4e5-0bccf08f665e",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Volumetric Normal"
 		},
 		{
 			"uid": "7f9a8ddc-c17b-47ef-bef3-a1838427edd0.material.mask",
@@ -90749,9 +90989,24 @@
 			"title": "Eggs"
 		},
 		{
+			"uid": "80f17a3e-0a82-483d-8382-a4f44fb0f0f1",
+			"type": "artwork",
+			"title": "Low Bookshelf Empty Book Slot Volumetric Normal"
+		},
+		{
+			"uid": "81516694-9645-4e93-9063-9231144e6db9",
+			"type": "artwork",
+			"title": "Dwarf Carrying Axe Volumetric Normal"
+		},
+		{
 			"uid": "8204f56b-5ece-40b4-83d1-7909e7814825.material.mask",
 			"type": "material",
 			"title": "Raw Chicken"
+		},
+		{
+			"uid": "8219df25-cdfd-4e66-9d45-7cb790ed1c01",
+			"type": "artwork",
+			"title": "Dwarf Playing Bird Roughness"
 		},
 		{
 			"uid": "82385674-c411-4b07-a7d4-33e8aab76ec3.material.mask",
@@ -90814,6 +91069,11 @@
 			"title": "Foundry Extinguished"
 		},
 		{
+			"uid": "857b74c8-be8a-46c5-ae82-2879ad204dd4",
+			"type": "artwork",
+			"title": "Dwarf Having A Feast Thickness"
+		},
+		{
 			"uid": "8589e0b0-fec8-4907-afb7-edf5efd0579a.material.mask",
 			"type": "material",
 			"title": "Cauldron With Jam"
@@ -90822,6 +91082,11 @@
 			"uid": "85c068ca-5b3e-4f44-a682-ea6bb08cc3ad.material.mask",
 			"type": "material",
 			"title": "Laboratory Glassware With Beer"
+		},
+		{
+			"uid": "863696b9-77af-47d6-af59-68dd06dcbf01",
+			"type": "artwork",
+			"title": "Fractured Stone Wall Low Ruin Volumetric Normal"
 		},
 		{
 			"uid": "864b4b6a-245a-48cd-bff9-affa94964bb0.material.mask",
@@ -90869,6 +91134,11 @@
 			"title": "Cow Pen"
 		},
 		{
+			"uid": "881e47f0-003b-4aa6-873e-48ad88faf769",
+			"type": "artwork",
+			"title": "Carpenters Workbench"
+		},
+		{
 			"uid": "882f18f6-4930-4cc4-aa30-6a7fc83b3611.material.mask",
 			"type": "material",
 			"title": "Sack With Grain"
@@ -90884,6 +91154,11 @@
 			"title": "Sack With Beer"
 		},
 		{
+			"uid": "895b2813-32f7-4c66-927e-e178fd3a1b54",
+			"type": "artwork",
+			"title": "Dwarf Playing Bird"
+		},
+		{
 			"uid": "89871946-b24c-4625-bf39-5ee263db039f.material.mask",
 			"type": "material",
 			"title": "British Shorthair Kitten In Sack"
@@ -90894,6 +91169,11 @@
 			"title": "Chicken"
 		},
 		{
+			"uid": "89f111d1-2fce-4339-bc3b-2a9a03a6bd7a",
+			"type": "artwork",
+			"title": "Workshop Tool Chest Volumetric Normal"
+		},
+		{
 			"uid": "8a60bd36-3d12-454e-9f26-96b74c7b09ad.material.mask",
 			"type": "material",
 			"title": "Stone T3"
@@ -90902,6 +91182,11 @@
 			"uid": "8b36af89-c8d5-4d17-b297-bd066d6662aa.material.mask",
 			"type": "material",
 			"title": "Fighting British Shorthairs"
+		},
+		{
+			"uid": "8b384918-d29e-45dc-a540-1282ecf66bfd",
+			"type": "artwork",
+			"title": "Burning Waygate Volumetric Normal"
 		},
 		{
 			"uid": "8b923545-ec33-450e-beb7-a048d0a89faf.material.mask",
@@ -90919,9 +91204,19 @@
 			"title": "Candle Normal"
 		},
 		{
+			"uid": "8bc251cf-4e28-44f5-a03f-4e6c8b4665a7",
+			"type": "artwork",
+			"title": "Volumetric Normal 45"
+		},
+		{
 			"uid": "8c2af333-3738-4256-8250-3ecd2d0fd602.material.mask",
 			"type": "material",
 			"title": "Corrupted Faith Bear"
+		},
+		{
+			"uid": "8c396780-41fc-4020-a993-0a6ef562c981",
+			"type": "artwork",
+			"title": "Waterworn Stone Wall Volumetric Normal"
 		},
 		{
 			"uid": "8c751a1e-c9ce-44d6-8543-97c20df691b9.material.mask",
@@ -90937,6 +91232,11 @@
 			"uid": "8d0092a4-0e0d-49f5-b86a-5cdfbc8918ee.material.mask",
 			"type": "material",
 			"title": "Glass Goblet With Beer"
+		},
+		{
+			"uid": "8d477ff1-7c46-4ba0-bab0-4702da4edd32",
+			"type": "artwork",
+			"title": "Dwarf Having A Feast"
 		},
 		{
 			"uid": "8d4989c7-a5be-493a-988c-51855e5ffe4f.material.mask",
@@ -90962,6 +91262,11 @@
 			"uid": "8ddca72e-2668-4af2-97d2-3061c54a2e87.material.mask",
 			"type": "material",
 			"title": "Empty Wine Barrel"
+		},
+		{
+			"uid": "8dfb974d-8f8b-4462-902d-eba73d5aec40",
+			"type": "artwork",
+			"title": "Dwarf Carrying Log Volumetric Normal"
 		},
 		{
 			"uid": "8e0dd180-c923-499c-a2a1-020f516b424e.material.mask",
@@ -91027,6 +91332,11 @@
 			"uid": "92337694-d350-402c-98c0-8b6d2da8b4a3.material.mask",
 			"type": "material",
 			"title": "Cotton Sewing Kit"
+		},
+		{
+			"uid": "92353fcd-4602-4454-8eac-0428260e35cf",
+			"type": "artwork",
+			"title": "Abstract Clutter Roughness"
 		},
 		{
 			"uid": "924315dc-9398-422f-a928-be893ef15b9a.material.mask",
@@ -91139,9 +91449,19 @@
 			"title": "Spoiled Sunflower"
 		},
 		{
+			"uid": "98875fa5-493e-41b4-b67f-494461ec3bb8",
+			"type": "artwork",
+			"title": "Dwarf Tea Break Metallic"
+		},
+		{
 			"uid": "98c97343-51ab-4126-8246-a96ec1ee8734.material.mask",
 			"type": "material",
 			"title": "Empty Well"
+		},
+		{
+			"uid": "9917bcba-57df-4c86-9002-28c86a66e9fe",
+			"type": "artwork",
+			"title": "Sleeping Dwarf In Crate Volumetric Normal"
 		},
 		{
 			"uid": "9943101a-11e3-420a-b788-4de4fcae565f.material.mask",
@@ -91157,6 +91477,16 @@
 			"uid": "996b0cf6-82b6-4b46-8229-0bf4e4e3486f.material.surface",
 			"type": "material",
 			"title": "Sheep Farm Construction Kit"
+		},
+		{
+			"uid": "99aeda9d-596f-4aa6-9183-8be2331fd4a4",
+			"type": "artwork",
+			"title": "Broken Stone Balustrade Volumetric Normal"
+		},
+		{
+			"uid": "99fb8d3d-4e9a-4009-af47-3878d42552b4",
+			"type": "artwork",
+			"title": "Dwarf Living Statue Roughness"
 		},
 		{
 			"uid": "9a553ec1-af2c-4f95-87a0-c7cfd2ff5b2b.material.mask",
@@ -91187,6 +91517,11 @@
 			"uid": "9b9b91b9-4cc1-4650-b47d-4c7dddc78d52.material.mask",
 			"type": "material",
 			"title": "Wishing Well With Coffee"
+		},
+		{
+			"uid": "9c77953f-e1ea-42c1-9a10-d8e579be56ea",
+			"type": "artwork",
+			"title": "Dwarf Having A Feast Specular"
 		},
 		{
 			"uid": "9c84752e-d7e5-4a9a-ac2b-8a87083648a4.material.mask",
@@ -91227,6 +91562,11 @@
 			"uid": "9f282cdb-514c-452f-ab30-e9825f02a792.material.mask",
 			"type": "material",
 			"title": "Roasted Chicken"
+		},
+		{
+			"uid": "9f6156f4-2a02-4885-8808-dcb61bacf560",
+			"type": "artwork",
+			"title": "Dwarf Playing Bird Specular"
 		},
 		{
 			"uid": "9f6eca3f-da4e-4936-9bd1-79dfc9c09eac.material.mask",
@@ -91309,6 +91649,11 @@
 			"title": "Fertilized Flax Field"
 		},
 		{
+			"uid": "a49cb755-70d8-437a-a795-66c0b4bbdbc0",
+			"type": "artwork",
+			"title": "Broken Waygate Volumetric Normal"
+		},
+		{
 			"uid": "a4fa416c-c61b-4496-bbb8-506fdeaed6b6.material.mask",
 			"type": "material",
 			"title": "Sugar Cane Field"
@@ -91354,6 +91699,11 @@
 			"title": "Vegetable Seed"
 		},
 		{
+			"uid": "a689b502-d17d-4237-977e-eef6447086dc",
+			"type": "artwork",
+			"title": "Heraldic Wall Ruin Volumetric Normal"
+		},
+		{
 			"uid": "a6bgukrscsew999mepaddzx4",
 			"type": "artwork",
 			"title": "Toilet Toxic Waste"
@@ -91384,6 +91734,11 @@
 			"title": "Duvet"
 		},
 		{
+			"uid": "a7c522d1-5eb1-4a72-b5cf-22adfd469df8",
+			"type": "artwork",
+			"title": "Repaired Timber Frame Volumetric Normal"
+		},
+		{
 			"uid": "a7d407nun9wnx87v73u7lp66",
 			"type": "artwork",
 			"title": "Well With Milk"
@@ -91402,6 +91757,11 @@
 			"uid": "a81lh5zmzyaz8qlki6n450kk",
 			"type": "artwork",
 			"title": "Potted Fern Flourishing"
+		},
+		{
+			"uid": "a822b668-e9b2-46a8-9650-4ca139b82368",
+			"type": "artwork",
+			"title": "Dwarf Living Statue Normal"
 		},
 		{
 			"uid": "a899cd9c-238b-4d61-ad49-3e6c1dbe1124.material.mask",
@@ -91427,6 +91787,11 @@
 			"uid": "aa0bfca7v8ntljsjp9y5b011",
 			"type": "artwork",
 			"title": "Rum Distillery"
+		},
+		{
+			"uid": "aa7d6ec3-c9dd-4921-a2ce-fbb239c2f291",
+			"type": "artwork",
+			"title": "Dwarf Tea Break Volumetric Normal"
 		},
 		{
 			"uid": "aaecdd7d-3a39-4e82-92fb-0c8b361870b7.material.mask",
@@ -91457,6 +91822,11 @@
 			"uid": "ac28lqlpea5pfmd5213ixwl3",
 			"type": "artwork",
 			"title": "Raw Amethyst"
+		},
+		{
+			"uid": "ac7682ea-4215-4f31-aa87-7f8385763677",
+			"type": "artwork",
+			"title": "Workshop Tool Chest Volumetric Normal"
 		},
 		{
 			"uid": "ac9folct26mpgt58z3011rt2",
@@ -91517,6 +91887,11 @@
 			"uid": "ae082e94-8205-4ec4-9932-e0ba52c7954c.material.mask",
 			"type": "material",
 			"title": "Copper Bathtub With Chocolate"
+		},
+		{
+			"uid": "ae662867-f24c-40d3-870c-da56301bd68b",
+			"type": "artwork",
+			"title": "Abstract Clutter Specular"
 		},
 		{
 			"uid": "ae8d5f44-9388-4bd4-8df4-2278510057c4.material.mask",
@@ -91789,6 +92164,11 @@
 			"title": "Construction Site"
 		},
 		{
+			"uid": "b09dbffa-c553-42f8-aeb4-6bd7844aae4c",
+			"type": "artwork",
+			"title": "Dwarf Tea Break Specular"
+		},
+		{
 			"uid": "b0b3fe36-8365-44e7-818a-473830908395.material.mask",
 			"type": "material",
 			"title": "Sheep Pen"
@@ -91822,6 +92202,16 @@
 			"uid": "b19104d8-cf77-4be5-835d-2d5b6a20fdfb.material.mask",
 			"type": "material",
 			"title": "Spoiled Flowers"
+		},
+		{
+			"uid": "b192ad49-516c-48d5-8f2e-fc7cfd927dac",
+			"type": "artwork",
+			"title": "Abstract Clutter Metallic"
+		},
+		{
+			"uid": "b1a5f19b-b81c-41be-bc38-052da4f80588",
+			"type": "artwork",
+			"title": "Waterworn Stone Wall Low Ruin Volumetric Normal"
 		},
 		{
 			"uid": "b1sapc0z44ppzdhusf9dczhr",
@@ -91862,6 +92252,11 @@
 			"uid": "b3880c07-7a9e-4f20-ac66-f49be5b7ba08.material.mask",
 			"type": "material",
 			"title": "Book T3"
+		},
+		{
+			"uid": "b3c049cf-ecb3-4f32-a091-cf1cbd3ace8f",
+			"type": "artwork",
+			"title": "Dwarf Tea Break Roughness"
 		},
 		{
 			"uid": "b3e1c54e-f704-4ed3-bb61-0673374aed56.material.mask",
@@ -91939,6 +92334,11 @@
 			"title": "Magic Grain Mill"
 		},
 		{
+			"uid": "b60da9aa-76f4-4868-bf13-0a52d660f8b7",
+			"type": "artwork",
+			"title": "Dwarf Playing Bird Volumetric Normal"
+		},
+		{
 			"uid": "b62a1fae-acda-4507-bd69-98d9f6f8fc17.material.mask",
 			"type": "material",
 			"title": "Bandage Satchel"
@@ -91962,6 +92362,11 @@
 			"uid": "b6bbfw1pg8mg2fw0krsjq7sv",
 			"type": "artwork",
 			"title": "Toy Sheep"
+		},
+		{
+			"uid": "b6c32496-39ce-4f6c-8a7c-bf510adce42c",
+			"type": "artwork",
+			"title": "Empty Open Chest Volumetric Normal"
 		},
 		{
 			"uid": "b6d3c6bc-f6a2-4951-add5-48054d2556c5.material.mask",
@@ -92059,6 +92464,11 @@
 			"title": "Dye Field"
 		},
 		{
+			"uid": "b97acc0e-8b19-4b43-94a4-6450ba000944",
+			"type": "artwork",
+			"title": "Dwarf Tea Break Translucency"
+		},
+		{
 			"uid": "b983f5c2-e0d8-44e6-a209-5a8b3ceb4424.material.mask",
 			"type": "material",
 			"title": "Paper Boat"
@@ -92067,6 +92477,11 @@
 			"uid": "b9cbde93-e166-4c40-beef-c1add9a4978b.material.mask",
 			"type": "material",
 			"title": "Beagle Puppy Tearing Pillow With Coins"
+		},
+		{
+			"uid": "ba06127f-cc4d-4344-b659-afb64a335cc9",
+			"type": "artwork",
+			"title": "Dwarf Having A Feast Roughness"
 		},
 		{
 			"uid": "ba7e7826-57e4-466e-8912-f89edb95a8aa",
@@ -92082,6 +92497,11 @@
 			"uid": "baaa7659-bd71-457b-9799-87f7fc4694c0.material.mask",
 			"type": "material",
 			"title": "Recovering Beagle"
+		},
+		{
+			"uid": "baea95bb-39c9-40b0-a5f2-e59af2110dfe",
+			"type": "artwork",
+			"title": "Dwarf Playing Bird Translucency"
 		},
 		{
 			"uid": "bb0b142c-408b-4ded-9790-f60c695c05dc.material.mask",
@@ -92149,6 +92569,11 @@
 			"title": "Spoiled Copper Bathtub"
 		},
 		{
+			"uid": "bd043e0c-7977-47e3-8246-3caa33e4f7a5",
+			"type": "artwork",
+			"title": "Dwarf Living Statue Volumetric Normal"
+		},
+		{
 			"uid": "bd3074a7-3c2f-4413-ac5d-8bdc1ad3cb93.material.mask",
 			"type": "material",
 			"title": "Bear With Teddy Bear"
@@ -92172,6 +92597,11 @@
 			"uid": "bd75oa2rjp7c4jd3nuawvd7y",
 			"type": "artwork",
 			"title": "Pottery Normal Generated"
+		},
+		{
+			"uid": "bdd93bca-ad45-4557-b784-455b084e18f8",
+			"type": "artwork",
+			"title": "Dwarf Living Statue"
 		},
 		{
 			"uid": "bde6pwsdg8ijxhxg3ygw9ojl",
@@ -92474,6 +92904,11 @@
 			"title": "Spoiled Cutting Board With Bread"
 		},
 		{
+			"uid": "c34320ae-686a-4c76-8f85-52be262a3a64",
+			"type": "artwork",
+			"title": "Workshop Oak Bench Volumetric Normal"
+		},
+		{
 			"uid": "c37e7edc-61a4-45a4-a951-80f34820f02d.material.mask",
 			"type": "material",
 			"title": "Unfinished Arrows"
@@ -92549,6 +92984,11 @@
 			"title": "Sack With Salt"
 		},
 		{
+			"uid": "c5b112f6-ab7d-4d2f-9f01-90bd27c3b1c6",
+			"type": "artwork",
+			"title": "Carpenters Workbench Thickness"
+		},
+		{
 			"uid": "c5e03ce7-3c2e-4c61-8a36-cbaab7b017ab.material.mask",
 			"type": "material",
 			"title": "Dirty Pig"
@@ -92619,6 +93059,21 @@
 			"title": "Cutting Board With Animal Fat"
 		},
 		{
+			"uid": "c88ac817-558e-40bb-9513-3ed97fe65d3a",
+			"type": "artwork",
+			"title": "Volumetric Normal 137"
+		},
+		{
+			"uid": "c8bab040-febe-45cf-a21d-f414e807ecb2",
+			"type": "artwork",
+			"title": "Dwarf Playing Bird Normal"
+		},
+		{
+			"uid": "c8d29a8e-92a4-4124-886b-35595102f006",
+			"type": "artwork",
+			"title": "Rolling Ladder Volumetric Normal"
+		},
+		{
 			"uid": "c8zrfc4k7gnp6k2jhsoxn9ss",
 			"type": "artwork",
 			"title": "Hand Water Pump"
@@ -92662,6 +93117,11 @@
 			"uid": "c9dff4a1-c98a-4629-8a1b-316f3d407a4a.material.mask",
 			"type": "material",
 			"title": "Spoiled Sugar Beet Seed"
+		},
+		{
+			"uid": "cac3c82a-6038-49e6-bd5a-36a050fdb886",
+			"type": "artwork",
+			"title": "Abstract Clutter Translucency"
 		},
 		{
 			"uid": "caf080ca-0324-4ec6-b23c-cb89653f53ec.material.mask",
@@ -92737,6 +93197,11 @@
 			"uid": "ce3ff6de-ba64-43c0-90ba-65620c376601",
 			"type": "artwork",
 			"title": "Dwarf Carrying Log Thickness"
+		},
+		{
+			"uid": "ce445fd9-fc42-4b1a-8bd4-3468078fd084",
+			"type": "artwork",
+			"title": "Empty Used Paint Barrel Volumetric Normal"
 		},
 		{
 			"uid": "ce5c81ce-32ef-4f6b-83e4-585a3c579602",
@@ -92982,6 +93447,11 @@
 			"uid": "d08864ff-a0b9-4b2a-bc35-e1bff5ad460e.material.mask",
 			"type": "material",
 			"title": "Empty Cacao Grove"
+		},
+		{
+			"uid": "d0b18d97-810d-4ac2-9a24-bd2e12a4f7a0",
+			"type": "artwork",
+			"title": "Partly Unboarded Waygate Volumetric Normal"
 		},
 		{
 			"uid": "d0ehuyl3odqje7lsedr9oe2c",
@@ -93237,6 +93707,16 @@
 			"uid": "da2038c9-1cf6-444a-b04b-06cb6a9389e4.material.mask",
 			"type": "material",
 			"title": "Dirty Clay Vase"
+		},
+		{
+			"uid": "da6e9318-eb36-4232-a137-a954e6615cfc",
+			"type": "artwork",
+			"title": "Timber Braced Stone Wall Volumetric Normal"
+		},
+		{
+			"uid": "da8f914b-7e77-4033-a5b1-92031625c1fd",
+			"type": "artwork",
+			"title": "Cracked Gallery Wall Volumetric Normal"
 		},
 		{
 			"uid": "da91a975-847d-4936-bab1-a5009d63afe7.material.mask",
@@ -93704,6 +94184,11 @@
 			"title": "Dirty Cauldron"
 		},
 		{
+			"uid": "e8309cf5-1213-4cb9-858b-9673fc125459",
+			"type": "artwork",
+			"title": "Dwarf Living Statue Translucency"
+		},
+		{
 			"uid": "e895b801-85a0-4eb6-9aff-7e8eae3d38bc.material.mask",
 			"type": "material",
 			"title": "Yarn"
@@ -93717,6 +94202,11 @@
 			"uid": "e8cbed48-652f-42fc-8748-3a22ed9c7150.material.mask",
 			"type": "material",
 			"title": "Clay Bowl With Cream"
+		},
+		{
+			"uid": "e8cc8fd5-f350-47a5-ae8d-7ee41b319c17",
+			"type": "artwork",
+			"title": "Bronze Inlet Inspection Lantern Volumetric Normal"
 		},
 		{
 			"uid": "e8ec308e-94f6-4c28-9854-e7ac960bda16.material.mask",
@@ -93737,6 +94227,11 @@
 			"uid": "ea2f9b33-17b0-4a7f-b7ec-0a4818701fa9.material.mask",
 			"type": "material",
 			"title": "Copper Wire"
+		},
+		{
+			"uid": "ea7b680e-eae3-4086-95b2-8963f443fac4",
+			"type": "artwork",
+			"title": "Dormant Waygate Volumetric Normal"
 		},
 		{
 			"uid": "ea964123-9144-4fe5-bd9f-0e9a6f6a3865.material.mask",
@@ -93907,6 +94402,11 @@
 			"uid": "ef326fdf-0e23-42a5-85f7-d52c2c8f1787.material.mask",
 			"type": "material",
 			"title": "School T1"
+		},
+		{
+			"uid": "ef41098d-eb68-4031-9ce2-fa338adb4d54",
+			"type": "artwork",
+			"title": "Dwarf With Lantern Volumetric Normal"
 		},
 		{
 			"uid": "ef5s2q1xxgglpcwe3hyg3b72",
@@ -94114,6 +94614,11 @@
 			"title": "Glassworks"
 		},
 		{
+			"uid": "f1ef11f7-e15d-4dfd-82c3-eb771bc3fc0b",
+			"type": "artwork",
+			"title": "Loose Ash Volumetric Normal"
+		},
+		{
 			"uid": "f1leotb0tjluwjf52cxpodg4",
 			"type": "artwork",
 			"title": "Architect Keystone"
@@ -94164,14 +94669,29 @@
 			"title": "Empty Cacao Grove"
 		},
 		{
+			"uid": "f30b664c-8874-4051-a42c-348657ed459d",
+			"type": "artwork",
+			"title": "Chopping Block With Log Volumetric Normal"
+		},
+		{
 			"uid": "f3346536-ea0b-4581-8c4c-a81fba58de1a.material.mask",
 			"type": "material",
 			"title": "Paper Shredded"
 		},
 		{
+			"uid": "f3dcc9b3-5273-488b-9b84-65e581ea535a",
+			"type": "artwork",
+			"title": "Dwarf Volumetric Normal"
+		},
+		{
 			"uid": "f3f61c2c-52d2-4aeb-b28e-942704180bb6.material.mask",
 			"type": "material",
 			"title": "Gear T3"
+		},
+		{
+			"uid": "f3f9ae2a-ff2c-4922-af8a-54190c2c55cf",
+			"type": "artwork",
+			"title": "Toy Drum And Spinning Top Volumetric Normal"
 		},
 		{
 			"uid": "f41xlt9xdukmsr6l5hqz5vt3",
@@ -94222,6 +94742,11 @@
 			"uid": "f5ef4475-b6de-4945-929a-ec6ed7300818.material.mask",
 			"type": "material",
 			"title": "Grape Seed"
+		},
+		{
+			"uid": "f5fa9bd4-724c-4d63-a8ea-a829383d3cdf",
+			"type": "artwork",
+			"title": "Exec 4656dc69 2479 4971 9ae2 4654dc8378a1"
 		},
 		{
 			"uid": "f5j5vbmok6nbfnxj8mvf8i3h",
@@ -94344,6 +94869,11 @@
 			"title": "Air Pollution"
 		},
 		{
+			"uid": "f9be61da-cfa1-4024-88c2-a736b3a2df94",
+			"type": "artwork",
+			"title": "Workshop Firewood Basket Volumetric Normal"
+		},
+		{
 			"uid": "f9de0d98-30d5-4309-b3f0-b33d7709aa1d.material.mask",
 			"type": "material",
 			"title": "Flax Farm"
@@ -94357,6 +94887,11 @@
 			"uid": "f9oeapuvst33yim69nqt5q6u",
 			"type": "artwork",
 			"title": "Velvet-Curtained Window"
+		},
+		{
+			"uid": "fa00ac6f-ea1d-4212-be30-1a3a008ef0d9",
+			"type": "artwork",
+			"title": "Weathered Castle Wall Low Ruin Volumetric Normal"
 		},
 		{
 			"uid": "fa3e1079-647f-4ed5-92f8-14d92c55ecce.material.mask",
@@ -94412,6 +94947,11 @@
 			"uid": "fb7u0axkw6gqtb3qyjhcgm7o",
 			"type": "artwork",
 			"title": "Wooden Suspended Hourglass — Weathered"
+		},
+		{
+			"uid": "fb9d3cd7-de02-43f4-ae73-9e7abcc55e6a",
+			"type": "artwork",
+			"title": "Workshop Tool Chest Volumetric Normal"
 		},
 		{
 			"uid": "fbc5ba80-4a0b-4d99-990d-b5d112d107ff.material.mask",
