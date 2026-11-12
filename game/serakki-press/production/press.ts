@@ -92,6 +92,15 @@ const segmentFn = <
 	};
 };
 const lerpFn = (from: number, to: number, blend: number) => from + (to - from) * blend;
+// Match SceneApplication's fixed isometric ground projection; locate supplies the visual center.
+const projectOffsetFn = (x: number, y: number) => ({
+	x: (x - y) * Math.SQRT1_2,
+	y: ((x + y) * Math.SQRT1_2) / 2,
+});
+const unprojectOffsetFn = (x: number, y: number) => ({
+	x: x * Math.SQRT1_2 + y * Math.SQRT2,
+	y: -x * Math.SQRT1_2 + y * Math.SQRT2,
+});
 interface Binding {
 	readonly itemUid: string;
 	readonly near: {
@@ -409,13 +418,13 @@ try {
 				const location = locations[index];
 				if (!location) continue;
 				binding.itemId ??= location.itemId;
+				const offset = unprojectOffsetFn(
+					((location.x - 0.5) * rect.width) / pose.zoom,
+					((location.y - 0.5) * rect.height) / pose.zoom,
+				);
 				binding.last = {
-					x:
-						(((location.x - 0.5) * rect.width) / pose.zoom + pose.x * layout.width) /
-						layout.cellSize,
-					y:
-						(((location.y - 0.5) * rect.height) / pose.zoom + pose.y * layout.height) /
-						layout.cellSize,
+					x: (offset.x + pose.x * layout.width) / layout.cellSize,
+					y: (offset.y + pose.y * layout.height) / layout.cellSize,
 				};
 			}
 			const destination = to.binding?.last ?? to;
@@ -434,15 +443,13 @@ try {
 				pixelsPerCell: layout.cellSize * pose.zoom,
 				seed,
 			});
+			const offset = projectOffsetFn(
+				point.x * layout.cellSize - pose.x * layout.width,
+				point.y * layout.cellSize - pose.y * layout.height,
+			);
 			lastPoint = {
-				x:
-					rect.x +
-					rect.width / 2 +
-					(point.x * layout.cellSize - pose.x * layout.width) * pose.zoom,
-				y:
-					rect.y +
-					rect.height / 2 +
-					(point.y * layout.cellSize - pose.y * layout.height) * pose.zoom,
+				x: rect.x + rect.width / 2 + offset.x * pose.zoom,
+				y: rect.y + rect.height / 2 + offset.y * pose.zoom,
 			};
 			if (
 				lastPoint.x < rect.x ||

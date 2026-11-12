@@ -194,6 +194,8 @@ Camera keyframes carry the ordinary `camera` pose command: Board-relative center
 and absolute zoom. Pointer keyframes use continuous **cell coordinates**, so
 cell (7, 3)'s center is (7.5, 3.5). Geometry comes from the selected Space definition and
 the existing Board layout operation.
+The player projects cell offsets through the renderer's fixed isometric view and
+inverts that projection for located visual centers, including raised artwork.
 Playback targets 60 Hz from elapsed time and skips missed deadlines rather than
 bursting through overdue frames. [`production/motion.ts`](production/motion.ts)
 owns the pointer path: gently curved approaches, asymmetric acceleration and
