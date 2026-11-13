@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794589797894,
+	"revision": 1794599403098,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -88337,9 +88337,19 @@
 			"title": "Pillow"
 		},
 		{
+			"uid": "03cd5966-1171-44a1-9b81-a206d5a696b2",
+			"type": "artwork",
+			"title": "Magpie Roasted Stick Transmission"
+		},
+		{
 			"uid": "0465f806-019f-4c9d-a068-da80ecd5b456",
 			"type": "artwork",
 			"title": "Eclipse Lantern Albedo"
+		},
+		{
+			"uid": "047a9074-a666-4560-861d-2fa4ea97d630",
+			"type": "artwork",
+			"title": "Magpie Stick Transmission"
 		},
 		{
 			"uid": "049be7ea-91e4-490c-9c56-7a42e3abb2eb.material.mask",
@@ -88422,6 +88432,11 @@
 			"title": "Twisted Brass Candelabrum With Purple Candles Glow"
 		},
 		{
+			"uid": "068cc3ad-f9f8-4893-9e6b-0fa4af9c9ca2",
+			"type": "artwork",
+			"title": "Magpie Roasted Stick Normal"
+		},
+		{
 			"uid": "06f053cc-0a4e-47c3-8134-0acd41767fc0",
 			"type": "artwork",
 			"title": "Clean Wooden Sign Albedo"
@@ -88502,6 +88517,11 @@
 			"title": "Knowledge T3"
 		},
 		{
+			"uid": "09645bdf-5295-481f-961a-4ceccd315881",
+			"type": "artwork",
+			"title": "Magpie Roasted Stick Specular"
+		},
+		{
 			"uid": "09947dbc-168e-40a9-a923-72c24d1997b6",
 			"type": "artwork",
 			"title": "Yellow Paint Barrel Normal"
@@ -88515,6 +88535,11 @@
 			"uid": "0a39cc89-3516-44dc-b9b9-7bfa9536adfa.material.mask",
 			"type": "material",
 			"title": "Sick Pig"
+		},
+		{
+			"uid": "0a582ee2-8ae4-4ce4-8afa-ae9f4cea579a",
+			"type": "artwork",
+			"title": "Magpie Reference Fire"
 		},
 		{
 			"uid": "0a76a741-fd43-4b40-a351-aceeb58b9d67.material.mask",
@@ -89037,6 +89062,11 @@
 			"title": "Wood Log"
 		},
 		{
+			"uid": "185f3b12-c87b-49a0-832d-e7f88e92d039",
+			"type": "artwork",
+			"title": "Magpie Stone Roughness"
+		},
+		{
 			"uid": "186894bd-feef-48ee-a9ad-69b66d1afad9.material.mask",
 			"type": "material",
 			"title": "Spoiled Pancake"
@@ -89115,6 +89145,11 @@
 			"uid": "1b439900-f2f7-4bab-bc5a-dbe2598803e1.material.mask",
 			"type": "material",
 			"title": "Foundation Chest"
+		},
+		{
+			"uid": "1b9dc8eb-35c0-4e42-9023-c0835b6c441d",
+			"type": "artwork",
+			"title": "Magpie Stone Albedo"
 		},
 		{
 			"uid": "1bc6b04b-339b-42e4-a0b9-97b72120632f",
@@ -89642,6 +89677,11 @@
 			"title": "Dwarf Carrying Firewood Volumetric Normal"
 		},
 		{
+			"uid": "2c46ffb8-e8b4-49d4-8446-9cf4586ff895",
+			"type": "artwork",
+			"title": "Magpie Dodge Roughness"
+		},
+		{
 			"uid": "2c552fc6-1165-4580-8b1c-38a1a345cf6b",
 			"type": "artwork",
 			"title": "Sleeping Magpie Albedo"
@@ -90157,6 +90197,11 @@
 			"title": "Blue Paint Barrel Albedo"
 		},
 		{
+			"uid": "3d13c361-be31-4940-9624-7041f243f620",
+			"type": "artwork",
+			"title": "Magpie Roasted Roughness"
+		},
+		{
 			"uid": "3d41ef33-f276-4d04-833c-a14dc1cb3081.material.mask",
 			"type": "material",
 			"title": "Hunted Game"
@@ -90525,6 +90570,11 @@
 			"uid": "47682928-698f-42ce-bee8-8fa0e151e751",
 			"type": "artwork",
 			"title": "Ornamented Broken Waygate Metallic"
+		},
+		{
+			"uid": "4789ddea-323a-4b7e-abb0-7038e20a06b1",
+			"type": "artwork",
+			"title": "Locked Chest Neutral Albedo"
 		},
 		{
 			"uid": "47a9ed80-8b40-4cd1-aaaf-907202c807a1.material.mask",
@@ -91017,6 +91067,11 @@
 			"title": "Cotton Seed"
 		},
 		{
+			"uid": "56dcb2d5-ac1c-4577-83fc-30e088616f15",
+			"type": "artwork",
+			"title": "Magpie Dodge Normal"
+		},
+		{
 			"uid": "56e59758-846c-4a7b-9ab8-2642560767d1.material.mask",
 			"type": "material",
 			"title": "Laboratory Glassware"
@@ -91050,6 +91105,11 @@
 			"uid": "57ef0b43-7b1a-4ff8-a8ea-6edaac9dea5e.material.mask",
 			"type": "material",
 			"title": "Shepherds Crook"
+		},
+		{
+			"uid": "57f9e1ba-8885-45ff-9397-4f83148715d5",
+			"type": "artwork",
+			"title": "Magpie Stick Thickness"
 		},
 		{
 			"uid": "581234b3-4071-441b-a4f3-ff5aea80aa6c.material.mask",
@@ -91237,9 +91297,19 @@
 			"title": "Copper Pan With Fried Chicken"
 		},
 		{
+			"uid": "5db89451-6f8f-49fb-b90d-72280ced8908",
+			"type": "artwork",
+			"title": "Magpie Stone Specular"
+		},
+		{
 			"uid": "5dcfc770-246f-407a-b65b-a672abea64ca",
 			"type": "artwork",
 			"title": "Window Rays Triptych"
+		},
+		{
+			"uid": "5dd442a4-dacc-4d79-a087-ed8d238948e0",
+			"type": "artwork",
+			"title": "Magpie Stick Specular"
 		},
 		{
 			"uid": "5de61e01-8ea3-454b-abdd-43745d914a8a.material.mask",
@@ -91265,6 +91335,11 @@
 			"uid": "5f162470-41e4-4ea2-af81-e5098f484cdd",
 			"type": "artwork",
 			"title": "Stargazer Chair Specular"
+		},
+		{
+			"uid": "5f17715a-9eec-4895-a0d6-04b4b72ea71a",
+			"type": "artwork",
+			"title": "Magpie Stick Roughness"
 		},
 		{
 			"uid": "5f188c66-63dd-4db8-8f23-850a6891dd39",
@@ -91552,6 +91627,11 @@
 			"title": "Crossed Key Banner Albedo"
 		},
 		{
+			"uid": "68b5cc90-3e6a-4504-a759-1a51d02174fb",
+			"type": "artwork",
+			"title": "Magpie Stone Transmission"
+		},
+		{
 			"uid": "6924914f-8c91-4599-ad95-452b66e8aeba",
 			"type": "artwork",
 			"title": "Stone Block Normal"
@@ -91712,6 +91792,11 @@
 			"title": "Trimmed Scrubbing Brush"
 		},
 		{
+			"uid": "6d7e097a-a690-4419-872d-b39b52b85b0c",
+			"type": "artwork",
+			"title": "Magpie Dodge Transmission"
+		},
+		{
 			"uid": "6dbc702f-93c9-4493-ab85-f70f032c8939",
 			"type": "artwork",
 			"title": "Sleeping Dwarf In Crate Metallic"
@@ -91750,6 +91835,11 @@
 			"uid": "6f82b62f-a2fd-4ff0-90ae-f727900bb65f",
 			"type": "artwork",
 			"title": "Cracked Gallery Wall Neutral Albedo"
+		},
+		{
+			"uid": "6fa33388-de3a-4a86-af56-6ffe792cdf29",
+			"type": "artwork",
+			"title": "Magpie Wellfed Fire"
 		},
 		{
 			"uid": "6fb71043-7c05-460c-9f0e-e00e0cbdf991",
@@ -92285,6 +92375,11 @@
 			"uid": "7d2bb136-7a0a-4ed4-a372-921c8ac8358e.material.mask",
 			"type": "material",
 			"title": "Spoiled Copper Bathtub"
+		},
+		{
+			"uid": "7d3f25cb-4231-438a-8c26-4d81e92bf825",
+			"type": "artwork",
+			"title": "Magpie Roasted Transmission"
 		},
 		{
 			"uid": "7d835f60-d570-4646-a023-20edcf04af43",
@@ -92882,6 +92977,11 @@
 			"title": "Glass Goblet With Beer"
 		},
 		{
+			"uid": "8d073b72-ed00-4e3e-ac26-377eddda25de",
+			"type": "artwork",
+			"title": "Magpie Stone Normal"
+		},
+		{
 			"uid": "8d088b94-8f4c-424d-8604-af490edbf968",
 			"type": "artwork",
 			"title": "Brazier Empty Metallic"
@@ -92950,6 +93050,11 @@
 			"uid": "8e9ac507-e34e-4825-aa99-277bc24be9b9.material.mask",
 			"type": "material",
 			"title": "Forester"
+		},
+		{
+			"uid": "8ead0332-0a6e-4580-9442-188a49557d24",
+			"type": "artwork",
+			"title": "Magpie Dodge Thickness"
 		},
 		{
 			"uid": "8ef5c180-317d-47a3-bd72-e5fa5dc34b7a",
@@ -93400,6 +93505,11 @@
 			"uid": "9e069ad5-468a-4538-8832-f93201c29863.material.mask",
 			"type": "material",
 			"title": "Leather Satchel"
+		},
+		{
+			"uid": "9e0ffbbb-2d25-4965-9677-736311572c55",
+			"type": "artwork",
+			"title": "Magpie Roasted Thickness"
 		},
 		{
 			"uid": "9e10bd0a-7d40-4484-8c5d-c6bbc8161648.material.mask",
@@ -94422,6 +94532,11 @@
 			"title": "Wood Planks"
 		},
 		{
+			"uid": "b4eeaf20-06b9-4b90-b9aa-039a088d2f9f",
+			"type": "artwork",
+			"title": "Magpie Roasted Albedo"
+		},
+		{
 			"uid": "b4iu9hqidvxt0ps0h2i4v1nq",
 			"type": "artwork",
 			"title": "Quill Inlay Parquet Tile"
@@ -94745,6 +94860,11 @@
 			"uid": "bc0cc557-5858-434c-a81c-caddb69c760a.material.mask",
 			"type": "material",
 			"title": "Cauldron With Vegetables And Meat"
+		},
+		{
+			"uid": "bc2e73d1-901c-4c04-afab-28c54bae5b85",
+			"type": "artwork",
+			"title": "Magpie Roasted Stick Albedo"
 		},
 		{
 			"uid": "bc6b44f0-7d08-414e-b648-160e25effb0b.material.mask",
@@ -95200,6 +95320,11 @@
 			"uid": "c25cb941-d8d0-44e2-b5c8-71ae6ec0d5e5",
 			"type": "artwork",
 			"title": "Isometric Stone Portal Normal"
+		},
+		{
+			"uid": "c275a4d6-d39e-4610-aeda-bbd0ae27adc9",
+			"type": "artwork",
+			"title": "Magpie Stone Thickness"
 		},
 		{
 			"uid": "c2c8ec20-468f-496e-bf5a-1b90da484d1d.material.mask",
@@ -95882,6 +96007,11 @@
 			"title": "Scissors"
 		},
 		{
+			"uid": "d0589c1f-e07d-4cad-8c0b-3694feba20a5",
+			"type": "artwork",
+			"title": "Locked Chest Material Roughness"
+		},
+		{
 			"uid": "d05a653c-885d-45de-a9fd-3af3b9718f86",
 			"type": "artwork",
 			"title": "Linen Coffer Normal"
@@ -96175,6 +96305,11 @@
 			"uid": "d7615837-fe92-4a69-9d41-cc6b2709b3fa.material.mask",
 			"type": "material",
 			"title": "Armored Beagle With Sword And Shield"
+		},
+		{
+			"uid": "d767971d-2c20-422b-8f91-14a296367328",
+			"type": "artwork",
+			"title": "Magpie Roasted Stick Roughness"
 		},
 		{
 			"uid": "d76b0d9f-e814-45f5-b3ee-c3d728520083.material.mask",
@@ -97057,6 +97192,11 @@
 			"title": "Ornamented Burning Waygate Albedo"
 		},
 		{
+			"uid": "ebb85e37-bef7-4c6f-be0d-3662f210e54d",
+			"type": "artwork",
+			"title": "Magpie Stick Albedo"
+		},
+		{
 			"uid": "ebe94617-928d-4658-8b75-2e321bc7187c",
 			"type": "artwork",
 			"title": "Arched Stained Glass Windows Albedo"
@@ -97087,6 +97227,11 @@
 			"title": "Arched Stained Glass Windows Transmission"
 		},
 		{
+			"uid": "ec596a85-e242-4d49-bff9-ef5a85024b76",
+			"type": "artwork",
+			"title": "Magpie Roasted Specular"
+		},
+		{
 			"uid": "ec7320b6-3a18-4466-81b4-54466d6e8729.material.mask",
 			"type": "material",
 			"title": "Labor T4"
@@ -97095,6 +97240,11 @@
 			"uid": "ec8ebb6c-2de9-4c65-b31f-83434e7a099a.material.mask",
 			"type": "material",
 			"title": "Spoiled Grass Seed"
+		},
+		{
+			"uid": "ec9b04e4-a9aa-48d6-a06e-ee1587bd9251",
+			"type": "artwork",
+			"title": "Magpie Dodge Specular"
 		},
 		{
 			"uid": "ecazf1vzt5cv7nh87ggim9ho",
@@ -97622,6 +97772,11 @@
 			"title": "Low Bookshelf Specular"
 		},
 		{
+			"uid": "f4830d96-7f7e-4ff4-a006-8b495c6bc931",
+			"type": "artwork",
+			"title": "Magpie Stick Normal"
+		},
+		{
 			"uid": "f4870a5a-9300-476a-818e-4d4a6c74e9af",
 			"type": "artwork",
 			"title": "Empty Royal Rocking Cradle Metallic"
@@ -97782,6 +97937,11 @@
 			"title": "Sarka"
 		},
 		{
+			"uid": "f809d917-2606-4116-8b1b-4efb2422f67e",
+			"type": "artwork",
+			"title": "Magpie Roasted Stick Thickness"
+		},
+		{
 			"uid": "f8381914-c48d-45a8-8e99-78bfc8f68686.material.mask",
 			"type": "material",
 			"title": "Windmill"
@@ -97922,6 +98082,11 @@
 			"title": "Steam Sugar Refinery"
 		},
 		{
+			"uid": "fb0e1015-79e8-455c-ab9b-98bd212cbc8c",
+			"type": "artwork",
+			"title": "Magpie Dodge Albedo"
+		},
+		{
 			"uid": "fb1e4jt1jb1gdoxfs3bgdwey",
 			"type": "artwork",
 			"title": "Cauldron With Molasses"
@@ -97970,6 +98135,11 @@
 			"uid": "fbf4c2f9-6365-4040-895d-c6eee6dbc404",
 			"type": "artwork",
 			"title": "Stone Chisel Volume Normal"
+		},
+		{
+			"uid": "fbfdd357-4520-46e9-ad41-976283873763",
+			"type": "artwork",
+			"title": "Magpie Roasted Normal"
 		},
 		{
 			"uid": "fc1fa8d6-86fe-4ae3-a506-7aa7926ce9a6.material.mask",

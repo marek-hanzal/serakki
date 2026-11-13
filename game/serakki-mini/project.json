@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794591339763,
+	"revision": 1794600715816,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -1699,6 +1699,10 @@
 			{
 				"title": "Resources",
 				"uid": "882fd6ba-a9d2-4b74-ab56-a8fd89daebbc"
+			},
+			{
+				"title": "Strikes Remaining",
+				"uid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e"
 			}
 		],
 		"cursors": {},
@@ -10267,7 +10271,7 @@
 			"dsv7h2jmas38me5mod3w1mu9": {
 				"artwork": {
 					"materialUid": "4a841fdd-a660-4554-a312-38a8ccd4da31",
-					"scale": 1
+					"scale": 0.8
 				},
 				"conditions": [],
 				"description": "A broken socket. A fine stoneworking tool might uncover its old markings.",
@@ -12453,36 +12457,12 @@
 				"interval": [
 					{
 						"intervalMs": 3000,
-						"sets": [
+						"outcome": [
 							{
-								"outcome": [
-									{
-										"type": "move"
-									}
-								],
-								"type": "sequence",
-								"weight": 70
-							},
-							{
-								"outcome": [
-									{
-										"type": "move"
-									}
-								],
-								"type": "sequence",
-								"weight": 25
-							},
-							{
-								"outcome": [
-									{
-										"type": "move"
-									}
-								],
-								"type": "sequence",
-								"weight": 5
+								"type": "move"
 							}
 						],
-						"type": "roll-set",
+						"type": "sequence",
 						"uid": "3055e65e-887a-4777-bdce-ba03eb028184"
 					},
 					{
@@ -26531,7 +26511,7 @@
 			"g5xr7si72tau7ne19ybe1npc": {
 				"artwork": {
 					"materialUid": "4a841fdd-a660-4554-a312-38a8ccd4da31",
-					"scale": 1
+					"scale": 0.8
 				},
 				"conditions": [],
 				"description": "A broken socket. A fine stoneworking tool might uncover its old markings.",
@@ -28750,9 +28730,40 @@
 						"uid": "159f87f4-4615-490f-8bdc-4ad12d579d19"
 					}
 				],
+				"production": {
+					"lines": [
+						{
+							"description": "Lift her out gently. The empty crate stays yours.",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "cp9ljb89klnl27ycgni4gnxi",
+										"type": "replace"
+									},
+									{
+										"itemUid": "hr8p0fx87k74vpru36vb5re3",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Let Her Out",
+							"ui": "simple",
+							"uid": "2a6193ee-a2cf-4ecf-80c7-487223aff98a"
+						}
+					]
+				},
 				"title": "Magpie In Wooden Crate",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "action",
 				"uid": "h617a3axy9idgi61vbnjuq9n"
 			},
 			"h8tdidx6jsaxmvbavgeyh69k": {
@@ -37175,11 +37186,12 @@
 				],
 				"description": "The magpie is burning. Only ash, bones, and corruption will remain.",
 				"groups": [
-					"6cd6d395-38f8-46d0-a996-14e0505b11b8"
+					"6cd6d395-38f8-46d0-a996-14e0505b11b8",
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
 				],
 				"interval": [
 					{
-						"intervalMs": 3000,
+						"intervalMs": 180000,
 						"outcome": [
 							{
 								"type": "remove"
@@ -37236,6 +37248,24 @@
 						"uid": "71657778-d187-4716-8a4f-2a9303f3f02b"
 					}
 				],
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFAC62",
+						"intensity": 1.8,
+						"itemTint": {
+							"color": "#FFC184",
+							"strength": 0.65
+						},
+						"radius": 4,
+						"saturation": 1
+					}
+				},
 				"title": "Burning Well-Fed Magpie",
 				"trigger": "open",
 				"ui": "detail",
@@ -42964,6 +42994,36 @@
 						},
 						"title": "The magpie is awake",
 						"uid": "2c7ea271-c734-4089-a0b9-233314c7a586"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"max": 1079.9999,
+									"min": 360,
+									"not": false,
+									"type": "time"
+								},
+								{
+									"min": 1,
+									"not": false,
+									"query": {
+										"distance": "far",
+										"selector": {
+											"itemUid": "u5pp9894b8k2iu0hka5xu4ff",
+											"type": "item"
+										}
+									},
+									"type": "range"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "59fea012-18b2-4a3e-b564-003c54c3ac85"
+						},
+						"title": "An irresistible likeness",
+						"uid": "2b6792db-d2e9-4fd4-ae35-568234b38923"
 					}
 				],
 				"description": "A cheeky magpie guarding something shiny. Perhaps it is hungry.",
@@ -43161,36 +43221,12 @@
 					{
 						"available": "17ce7f70-eca7-47d3-8e60-cd37feaa4a29",
 						"intervalMs": 3000,
-						"sets": [
+						"outcome": [
 							{
-								"outcome": [
-									{
-										"type": "move"
-									}
-								],
-								"type": "sequence",
-								"weight": 70
-							},
-							{
-								"outcome": [
-									{
-										"type": "move"
-									}
-								],
-								"type": "sequence",
-								"weight": 25
-							},
-							{
-								"outcome": [
-									{
-										"type": "move"
-									}
-								],
-								"type": "sequence",
-								"weight": 5
+								"type": "move"
 							}
 						],
-						"type": "roll-set",
+						"type": "sequence",
 						"uid": "4297efcd-ed55-4011-8632-b2ec84ba0564"
 					},
 					{
@@ -43233,6 +43269,21 @@
 						],
 						"type": "sequence",
 						"uid": "ba4a05e1-24ee-4b04-bab0-6651f0ba29e1"
+					},
+					{
+						"available": "2b6792db-d2e9-4fd4-ae35-568234b38923",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"target": {
+									"itemUid": "u5pp9894b8k2iu0hka5xu4ff",
+									"type": "item"
+								},
+								"type": "move"
+							}
+						],
+						"type": "sequence",
+						"uid": "487a5876-d5fa-4eba-ab1d-54a866424a9c"
 					}
 				],
 				"production": {
@@ -45947,16 +45998,377 @@
 					"materialUid": "c0bd038c-182e-4309-b339-a8adb8bf37bd",
 					"scale": 1
 				},
-				"conditions": [],
-				"description": "Eight chances to turn a good idea into a fire. Strike it against a prepared torch, campfire, lamp rack or unlit candelabrum.",
+				"conditions": [
+					{
+						"root": {
+							"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+							"maxInclusive": true,
+							"min": 1,
+							"minInclusive": true,
+							"not": false,
+							"type": "counter"
+						},
+						"title": "Sparks remain",
+						"uid": "565da471-a969-4cc3-bdc8-798fa76168bd"
+					},
+					{
+						"root": {
+							"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+							"max": 1,
+							"maxInclusive": true,
+							"min": 1,
+							"minInclusive": true,
+							"not": false,
+							"type": "counter"
+						},
+						"title": "The last spark",
+						"uid": "6e4f551c-c930-414d-85c0-a16daf644dcb"
+					},
+					{
+						"root": {
+							"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+							"maxInclusive": true,
+							"min": 2,
+							"minInclusive": true,
+							"not": false,
+							"type": "counter"
+						},
+						"title": "More sparks remain",
+						"uid": "082312e7-3834-4def-9e93-c6262cf45a7f"
+					}
+				],
+				"counters": [
+					{
+						"initial": 8,
+						"max": 8,
+						"min": 0,
+						"uid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e"
+					}
+				],
+				"description": "Eight sparks for a prepared fire. Light a torch, stacked firewood, a lamp rack or a candelabrum. Paper and cloth will catch too — choose carefully.",
 				"interactions": [
+					{
+						"dragged": {
+							"available": "565da471-a969-4cc3-bdc8-798fa76168bd",
+							"outcome": [
+								{
+									"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"available": "082312e7-3834-4def-9e93-c6262cf45a7f",
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								},
+								{
+									"available": "6e4f551c-c930-414d-85c0-a16daf644dcb",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "nswcli4s6zkosqnel2pb842e",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "s1rq65ptnl5j7flubbe0j6v0",
+							"type": "item"
+						},
+						"uid": "0d06cbe4-218a-4170-8c21-3935d373b04a"
+					},
 					{
 						"dragged": {
 							"outcome": [
 								{
+									"itemUid": "nswcli4s6zkosqnel2pb842e",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "receive",
+						"receiver": {
+							"available": "565da471-a969-4cc3-bdc8-798fa76168bd",
+							"outcome": [
+								{
+									"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"available": "082312e7-3834-4def-9e93-c6262cf45a7f",
 									"placement": "drop",
 									"subject": "self",
 									"type": "item"
+								},
+								{
+									"available": "6e4f551c-c930-414d-85c0-a16daf644dcb",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "s1rq65ptnl5j7flubbe0j6v0",
+							"type": "item"
+						},
+						"uid": "b7d76961-e6a6-4dfe-91e6-b479b053d42c"
+					},
+					{
+						"dragged": {
+							"available": "565da471-a969-4cc3-bdc8-798fa76168bd",
+							"outcome": [
+								{
+									"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"available": "082312e7-3834-4def-9e93-c6262cf45a7f",
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								},
+								{
+									"available": "6e4f551c-c930-414d-85c0-a16daf644dcb",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "tp2czz8817ofrev1taxyho6f",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "xyz7dxp07e9f6buhwohp8r0s",
+							"type": "item"
+						},
+						"uid": "e22cea66-bcee-483f-bb6d-d9d2340eac17"
+					},
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"itemUid": "tp2czz8817ofrev1taxyho6f",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "receive",
+						"receiver": {
+							"available": "565da471-a969-4cc3-bdc8-798fa76168bd",
+							"outcome": [
+								{
+									"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"available": "082312e7-3834-4def-9e93-c6262cf45a7f",
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								},
+								{
+									"available": "6e4f551c-c930-414d-85c0-a16daf644dcb",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "xyz7dxp07e9f6buhwohp8r0s",
+							"type": "item"
+						},
+						"uid": "953fa318-25af-4b29-a30e-06f2f54f76b2"
+					},
+					{
+						"dragged": {
+							"available": "565da471-a969-4cc3-bdc8-798fa76168bd",
+							"outcome": [
+								{
+									"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"available": "082312e7-3834-4def-9e93-c6262cf45a7f",
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								},
+								{
+									"available": "6e4f551c-c930-414d-85c0-a16daf644dcb",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "l832tvwbvk8lskdnnt4ea7fo",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "aijobhx5er2fsg26d2sdsfk2",
+							"type": "item"
+						},
+						"uid": "22ee00a1-0c06-4c19-bf31-3435636273ea"
+					},
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"itemUid": "l832tvwbvk8lskdnnt4ea7fo",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "receive",
+						"receiver": {
+							"available": "565da471-a969-4cc3-bdc8-798fa76168bd",
+							"outcome": [
+								{
+									"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"available": "082312e7-3834-4def-9e93-c6262cf45a7f",
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								},
+								{
+									"available": "6e4f551c-c930-414d-85c0-a16daf644dcb",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "aijobhx5er2fsg26d2sdsfk2",
+							"type": "item"
+						},
+						"uid": "1ae07697-3595-4d9e-9cd6-59c845c8c0b4"
+					},
+					{
+						"dragged": {
+							"available": "565da471-a969-4cc3-bdc8-798fa76168bd",
+							"outcome": [
+								{
+									"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"available": "082312e7-3834-4def-9e93-c6262cf45a7f",
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								},
+								{
+									"available": "6e4f551c-c930-414d-85c0-a16daf644dcb",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "c8q6pqu1m1l9lfh6tjgjjg9c",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "iqow57rja8fvdzlemz8zueas",
+							"type": "item"
+						},
+						"uid": "bb99fa9a-415e-4fad-9bc8-6f9133fe8e86"
+					},
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"itemUid": "c8q6pqu1m1l9lfh6tjgjjg9c",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "receive",
+						"receiver": {
+							"available": "565da471-a969-4cc3-bdc8-798fa76168bd",
+							"outcome": [
+								{
+									"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"available": "082312e7-3834-4def-9e93-c6262cf45a7f",
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								},
+								{
+									"available": "6e4f551c-c930-414d-85c0-a16daf644dcb",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "iqow57rja8fvdzlemz8zueas",
+							"type": "item"
+						},
+						"uid": "48139ddf-d59b-4715-b673-c795c984217a"
+					},
+					{
+						"dragged": {
+							"available": "565da471-a969-4cc3-bdc8-798fa76168bd",
+							"outcome": [
+								{
+									"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"available": "082312e7-3834-4def-9e93-c6262cf45a7f",
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								},
+								{
+									"available": "6e4f551c-c930-414d-85c0-a16daf644dcb",
+									"type": "remove"
 								}
 							],
 							"type": "sequence"
@@ -45975,7 +46387,349 @@
 							"itemUid": "g3cwpstoirgyjm2rp8nxldsw",
 							"type": "item"
 						},
-						"uid": "95cf7563e7307267b7575360"
+						"uid": "d982da4f-a50f-4413-af4b-3b1383a54841"
+					},
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"itemUid": "uzqahduourocjtce4y1r7151",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "receive",
+						"receiver": {
+							"available": "565da471-a969-4cc3-bdc8-798fa76168bd",
+							"outcome": [
+								{
+									"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"available": "082312e7-3834-4def-9e93-c6262cf45a7f",
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								},
+								{
+									"available": "6e4f551c-c930-414d-85c0-a16daf644dcb",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "g3cwpstoirgyjm2rp8nxldsw",
+							"type": "item"
+						},
+						"uid": "d76933f4-3f26-42cb-9fe9-e479aa8acb23"
+					},
+					{
+						"dragged": {
+							"available": "565da471-a969-4cc3-bdc8-798fa76168bd",
+							"outcome": [
+								{
+									"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"available": "082312e7-3834-4def-9e93-c6262cf45a7f",
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								},
+								{
+									"available": "6e4f551c-c930-414d-85c0-a16daf644dcb",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "nd5otcl5eix5knznicuq48fg",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "yyslxpmdcwfd7y9kx36tqets",
+							"type": "item"
+						},
+						"uid": "ef0ad123-c290-45de-b4fe-fe6ea365e6ee"
+					},
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"itemUid": "nd5otcl5eix5knznicuq48fg",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "receive",
+						"receiver": {
+							"available": "565da471-a969-4cc3-bdc8-798fa76168bd",
+							"outcome": [
+								{
+									"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"available": "082312e7-3834-4def-9e93-c6262cf45a7f",
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								},
+								{
+									"available": "6e4f551c-c930-414d-85c0-a16daf644dcb",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "yyslxpmdcwfd7y9kx36tqets",
+							"type": "item"
+						},
+						"uid": "69c74a85-8f28-419e-861d-e8f2c8c75f98"
+					},
+					{
+						"dragged": {
+							"available": "565da471-a969-4cc3-bdc8-798fa76168bd",
+							"outcome": [
+								{
+									"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"available": "082312e7-3834-4def-9e93-c6262cf45a7f",
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								},
+								{
+									"available": "6e4f551c-c930-414d-85c0-a16daf644dcb",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "d5t3k0nb7h2kuurk2wrd8lzd",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "iszcq1scsd7lpzco87gjf7sz",
+							"type": "item"
+						},
+						"uid": "2c7e91b8-65f6-47b9-be96-ed6cd8b0213f"
+					},
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"itemUid": "d5t3k0nb7h2kuurk2wrd8lzd",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "receive",
+						"receiver": {
+							"available": "565da471-a969-4cc3-bdc8-798fa76168bd",
+							"outcome": [
+								{
+									"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"available": "082312e7-3834-4def-9e93-c6262cf45a7f",
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								},
+								{
+									"available": "6e4f551c-c930-414d-85c0-a16daf644dcb",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "iszcq1scsd7lpzco87gjf7sz",
+							"type": "item"
+						},
+						"uid": "70633596-bd2c-4cca-8ec4-e81d7d0e9bfd"
+					},
+					{
+						"dragged": {
+							"available": "565da471-a969-4cc3-bdc8-798fa76168bd",
+							"outcome": [
+								{
+									"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"available": "082312e7-3834-4def-9e93-c6262cf45a7f",
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								},
+								{
+									"available": "6e4f551c-c930-414d-85c0-a16daf644dcb",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "7fd910df-2c66-40ac-962a-5acd3a236f6b",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "7717358f-5101-4971-853f-fe325423afe0",
+							"type": "item"
+						},
+						"uid": "ddfec338-7e6b-4b11-90b1-caf15baa521a"
+					},
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"itemUid": "7fd910df-2c66-40ac-962a-5acd3a236f6b",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "receive",
+						"receiver": {
+							"available": "565da471-a969-4cc3-bdc8-798fa76168bd",
+							"outcome": [
+								{
+									"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"available": "082312e7-3834-4def-9e93-c6262cf45a7f",
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								},
+								{
+									"available": "6e4f551c-c930-414d-85c0-a16daf644dcb",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "7717358f-5101-4971-853f-fe325423afe0",
+							"type": "item"
+						},
+						"uid": "79928b17-d993-476f-b01a-07be3a5e46d4"
+					},
+					{
+						"dragged": {
+							"available": "565da471-a969-4cc3-bdc8-798fa76168bd",
+							"outcome": [
+								{
+									"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"available": "082312e7-3834-4def-9e93-c6262cf45a7f",
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								},
+								{
+									"available": "6e4f551c-c930-414d-85c0-a16daf644dcb",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "8a511830-59b0-4304-a743-048f064140d5",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "3e940e15-503a-4042-b09e-04b20a5d5f29",
+							"type": "item"
+						},
+						"uid": "82583b0d-5415-4a63-8a34-f78cc1188f54"
+					},
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"itemUid": "8a511830-59b0-4304-a743-048f064140d5",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "receive",
+						"receiver": {
+							"available": "565da471-a969-4cc3-bdc8-798fa76168bd",
+							"outcome": [
+								{
+									"counterUid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e",
+									"delta": -1,
+									"type": "counter"
+								},
+								{
+									"available": "082312e7-3834-4def-9e93-c6262cf45a7f",
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								},
+								{
+									"available": "6e4f551c-c930-414d-85c0-a16daf644dcb",
+									"type": "remove"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "3e940e15-503a-4042-b09e-04b20a5d5f29",
+							"type": "item"
+						},
+						"uid": "533d602e-85d1-4f91-aa43-39e84c297315"
 					}
 				],
 				"title": "Flint And Steel",
@@ -46108,36 +46862,12 @@
 				"interval": [
 					{
 						"intervalMs": 3000,
-						"sets": [
+						"outcome": [
 							{
-								"outcome": [
-									{
-										"type": "move"
-									}
-								],
-								"type": "sequence",
-								"weight": 70
-							},
-							{
-								"outcome": [
-									{
-										"type": "move"
-									}
-								],
-								"type": "sequence",
-								"weight": 25
-							},
-							{
-								"outcome": [
-									{
-										"type": "move"
-									}
-								],
-								"type": "sequence",
-								"weight": 5
+								"type": "move"
 							}
 						],
-						"type": "roll-set",
+						"type": "sequence",
 						"uid": "1b2104b8-3916-4754-ae87-72cc49703d83"
 					}
 				],
@@ -46728,7 +47458,7 @@
 			"ou6ad00ngc8fb2s7xvp98zxk": {
 				"artwork": {
 					"materialUid": "4a841fdd-a660-4554-a312-38a8ccd4da31",
-					"scale": 1
+					"scale": 0.8
 				},
 				"conditions": [],
 				"description": "A broken socket. A fine stoneworking tool might uncover its old markings.",
@@ -50130,11 +50860,12 @@
 				],
 				"description": "The magpie is burning. Only ash, bones, and corruption will remain.",
 				"groups": [
-					"6cd6d395-38f8-46d0-a996-14e0505b11b8"
+					"6cd6d395-38f8-46d0-a996-14e0505b11b8",
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
 				],
 				"interval": [
 					{
-						"intervalMs": 3000,
+						"intervalMs": 180000,
 						"outcome": [
 							{
 								"type": "remove"
@@ -50191,6 +50922,24 @@
 						"uid": "cd193665-f7a7-403a-b50e-ce7682b42052"
 					}
 				],
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFAC62",
+						"intensity": 1.8,
+						"itemTint": {
+							"color": "#FFC184",
+							"strength": 0.65
+						},
+						"radius": 4,
+						"saturation": 1
+					}
+				},
 				"title": "Burning Magpie",
 				"trigger": "open",
 				"ui": "detail",
@@ -58377,6 +59126,62 @@
 				},
 				"conditions": [],
 				"description": "A monument to somebody who was already quite pleased with herself. Even a magpie carrying a precious trinket may drop everything to admire it.",
+				"interactions": [
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"itemUid": "hr8p0fx87k74vpru36vb5re3",
+									"type": "replace"
+								},
+								{
+									"itemUid": "t6nhtruneeejfr29vtossni8",
+									"placement": "drop",
+									"quantity": {
+										"max": 1,
+										"min": 1
+									},
+									"subject": "item",
+									"type": "item"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "receive",
+						"selector": {
+							"itemUid": "ne8x68xsxv4ioy613xnhhg8p",
+							"type": "item"
+						},
+						"uid": "307ceaf8-5126-4dde-b4e4-f2d24aaea710"
+					},
+					{
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "hr8p0fx87k74vpru36vb5re3",
+									"type": "replace"
+								},
+								{
+									"itemUid": "t6nhtruneeejfr29vtossni8",
+									"placement": "drop",
+									"quantity": {
+										"max": 1,
+										"min": 1
+									},
+									"subject": "item",
+									"type": "item"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "ne8x68xsxv4ioy613xnhhg8p",
+							"type": "item"
+						},
+						"uid": "cfaa2bb8-c3d4-4919-8f7d-3e6a98c1eb01"
+					}
+				],
 				"title": "The Magnificent Magpie",
 				"trigger": "open",
 				"ui": "detail",
@@ -62202,7 +63007,7 @@
 			"w6vq9yw5xx4jtckgszv6g4yg": {
 				"artwork": {
 					"materialUid": "4a841fdd-a660-4554-a312-38a8ccd4da31",
-					"scale": 1
+					"scale": 0.8
 				},
 				"conditions": [],
 				"description": "A broken socket. A fine stoneworking tool might uncover its old markings.",
@@ -69016,7 +69821,7 @@
 			"zo3lsvdn9wam6cbk49x77h86": {
 				"artwork": {
 					"materialUid": "4a841fdd-a660-4554-a312-38a8ccd4da31",
-					"scale": 1
+					"scale": 0.8
 				},
 				"conditions": [],
 				"description": "A broken socket. A fine stoneworking tool might uncover its old markings.",
@@ -70597,23 +71402,6 @@
 							"type": "sequence"
 						},
 						"selector": {
-							"itemUid": "oevbu0b1hnmrvvosuvi84zjb",
-							"type": "item"
-						},
-						"uid": "39c67260-4405-4c27-bad4-f8666b4ff0c1"
-					},
-					{
-						"on": "receive",
-						"receiver": {
-							"outcome": [
-								{
-									"itemUid": "7fd910df-2c66-40ac-962a-5acd3a236f6b",
-									"type": "replace"
-								}
-							],
-							"type": "sequence"
-						},
-						"selector": {
 							"groupUid": "6cd6d395-38f8-46d0-a996-14e0505b11b8",
 							"type": "group"
 						},
@@ -71663,23 +72451,6 @@
 				"conditions": [],
 				"description": "Split logs wait for a spark from flint and steel or a lit torch.",
 				"interactions": [
-					{
-						"on": "receive",
-						"receiver": {
-							"outcome": [
-								{
-									"itemUid": "8a511830-59b0-4304-a743-048f064140d5",
-									"type": "replace"
-								}
-							],
-							"type": "sequence"
-						},
-						"selector": {
-							"itemUid": "oevbu0b1hnmrvvosuvi84zjb",
-							"type": "item"
-						},
-						"uid": "cfe001f7-3f50-4ebc-94b9-adbd1cb7b79e"
-					},
 					{
 						"on": "receive",
 						"receiver": {
@@ -89140,11 +89911,11 @@
 				"uid": "5c7e777e-e2ce-47af-9b06-8d1d221cb12d"
 			},
 			{
-				"artworkUid": "1e00ca4a-1a31-4a02-b762-f83314f7036e",
+				"artworkUid": "bbe81b8f-eafa-4cc0-bd5b-65b69c90d7a0",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.841796875,
-						"left": 0.15234375,
+						"left": 0.154296875,
 						"right": 0.84765625,
 						"top": 0.17578125
 					},
@@ -89171,16 +89942,16 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "cb919724-f761-4750-9c93-de6e789a461c",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "830b2612-679b-4a84-a274-2fd056cd8197",
+					"influence": 1,
+					"strength": 1.3
 				},
 				"roughness": {
-					"artworkUid": "51e7ffe7-1af2-4a68-ac10-d5135cf63051",
+					"artworkUid": "3d453040-29c8-4536-9dd4-20b1f6c1cbc0",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "f57abbcf-fa49-4f5b-bf32-ad0e82f646e6",
+					"artworkUid": "14abe4db-047c-4eca-9479-c6df4ebf420f",
 					"factor": 0.75
 				},
 				"title": "Yellow Pedestal",
@@ -91887,17 +92658,21 @@
 				"uid": "7f8323fd-b817-411b-be90-7b6c5448acbb"
 			},
 			{
-				"artworkUid": "rfm34ci196moxbsjeu3npsql",
+				"artworkUid": "ff7513ee-5357-4885-ab38-770b09904ff5",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.9609375,
-						"left": 0.044921875,
-						"right": 0.9609375,
-						"top": 0.037109375
+						"bottom": 0.875,
+						"left": 0.080078125,
+						"right": 0.91796875,
+						"top": 0.125
 					},
 					"bloom": {
-						"height": 180,
-						"width": 180
+						"height": 150,
+						"width": 150
+					},
+					"glowBloom": {
+						"height": 160,
+						"width": 160
 					},
 					"mask": {
 						"height": 512,
@@ -91906,29 +92681,42 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "iort8ucq625rrjp77kqupluo",
+					"artworkUid": "6c6fd8c1-615e-42f8-a8e9-8247e6beafa7",
 					"bloom": {
-						"intensity": 0.35,
-						"radius": 0.2
+						"intensity": 0.18,
+						"radius": 0.08
 					},
 					"color": "#FFFFFF",
 					"intensity": 0.65
 				},
+				"glow": {
+					"artworkUid": "6c6fd8c1-615e-42f8-a8e9-8247e6beafa7",
+					"bloom": {
+						"intensity": 0.2,
+						"radius": 0.12
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.5,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
+				},
 				"metallic": {
-					"artworkUid": "p6echq2tr7wee9amd1k2qlra",
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "mxbx27m70ot1f5d00qtltkmc",
+					"artworkUid": "00709aff-2cd9-445d-9f91-37b46b483385",
 					"influence": 0.875,
 					"strength": 1
 				},
 				"roughness": {
-					"artworkUid": "c3zdj3gdhjg490ylwp6nbrb5",
+					"artworkUid": "d1c2b4fa-49d6-4d97-84c0-de2089b65ef4",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "hmgn3jar9be98taguw9se3zf",
+					"artworkUid": "bfd2ec07-af6b-4e48-9246-4f6a8e43c96e",
 					"factor": 1
 				},
 				"title": "Burning Well-Fed Magpie",
@@ -92150,21 +92938,21 @@
 				"uid": "82644a03-2a5f-5a6a-972a-53ab03c22628"
 			},
 			{
-				"artworkUid": "z9jupiaipc4yub6d17e9e4n9",
+				"artworkUid": "0ffa5432-91fa-47f7-b965-14439daf732d",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.9453125,
 						"left": 0.150390625,
-						"right": 0.849609375,
+						"right": 0.84765625,
 						"top": 0.068359375
 					},
 					"bloom": {
-						"height": 176,
-						"width": 176
+						"height": 144,
+						"width": 144
 					},
 					"glowBloom": {
-						"height": 154,
-						"width": 154
+						"height": 150,
+						"width": 150
 					},
 					"mask": {
 						"height": 512,
@@ -92173,29 +92961,52 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "zrgiq6wed7vdf29ka3ofwl7h",
+					"artworkUid": "98ccc28f-3335-445d-badf-cbebfc5d1a8e",
 					"bloom": {
-						"intensity": 0.6,
-						"radius": 0.18
+						"intensity": 0.12,
+						"radius": 0.06
 					},
 					"color": "#A53DFF",
-					"intensity": 12
+					"intensity": 1.6
 				},
 				"glow": {
-					"artworkUid": "73e207bd-6ea0-460c-a8aa-a46088fb69b2",
+					"artworkUid": "081b49a7-7eed-4fb3-a60e-29edc5afaf47",
 					"bloom": {
-						"intensity": 0.25,
-						"radius": 0.1
+						"intensity": 0.12,
+						"radius": 0.08
 					},
 					"color": "#A53DFF",
-					"intensity": 1.3,
+					"intensity": 0.5,
 					"offset": {
 						"x": 0,
 						"y": 0
 					},
 					"scale": 1
 				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "bff51425-c257-4386-934c-0ba28c2fe7ff",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "2e24d26c-9271-4389-8b12-1d6441ca081c",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "b0971b81-0892-4833-a7be-fb9b063a5322",
+					"factor": 0.75
+				},
 				"title": "Purple Orb On Pedestal",
+				"translucency": {
+					"artworkUid": "74090fb2-8b57-45d8-ab02-3256abdbeccc",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.3,
+					"thicknessArtworkUid": "026ed34a-181c-4453-aeeb-8e2d3048631a"
+				},
 				"uid": "82c25d51-1dec-48d6-b820-b0830e8b7aea"
 			},
 			{
@@ -92217,13 +93028,13 @@
 				"uid": "82c8fad3-b7a4-47ed-8dd9-5e21fd45bfb2"
 			},
 			{
-				"artworkUid": "w8cuy3dak2u2pbd4zlte14vh",
+				"artworkUid": "d2353ebb-20e0-46f0-b714-de451ecf6cf6",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.9765625,
-						"left": 0.150390625,
-						"right": 0.84375,
-						"top": 0.0390625
+						"bottom": 0.96875,
+						"left": 0.154296875,
+						"right": 0.83984375,
+						"top": 0.046875
 					},
 					"mask": {
 						"height": 512,
@@ -92231,25 +93042,48 @@
 						"width": 512
 					}
 				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "384404fb-5ff4-4e41-816c-6aa6db3bf1bf",
+					"influence": 0.875,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "bb676f49-3e0b-4d8b-b69e-f364c3f7ad82",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "2d7fd4e1-1d54-48ef-ad06-e6131dbd3263",
+					"factor": 0.85
+				},
 				"title": "Roasted Magpie",
+				"translucency": {
+					"artworkUid": "ecc6bf9f-6e8d-4352-9f7c-fc15b40a61e6",
+					"density": 2.1,
+					"radius": 0.006,
+					"strength": 0.65,
+					"thicknessArtworkUid": "026f0507-7eb9-46bd-9ed0-63354ed58383"
+				},
 				"uid": "82cf1b9f-9705-47c9-86fb-4979ba9a63c3"
 			},
 			{
-				"artworkUid": "z9jupiaipc4yub6d17e9e4n9",
+				"artworkUid": "0ffa5432-91fa-47f7-b965-14439daf732d",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.9453125,
 						"left": 0.150390625,
-						"right": 0.849609375,
+						"right": 0.84765625,
 						"top": 0.068359375
 					},
 					"bloom": {
-						"height": 176,
-						"width": 176
+						"height": 144,
+						"width": 144
 					},
 					"glowBloom": {
-						"height": 154,
-						"width": 154
+						"height": 150,
+						"width": 150
 					},
 					"mask": {
 						"height": 512,
@@ -92258,29 +93092,52 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "zrgiq6wed7vdf29ka3ofwl7h",
+					"artworkUid": "98ccc28f-3335-445d-badf-cbebfc5d1a8e",
 					"bloom": {
-						"intensity": 0.6,
-						"radius": 0.18
+						"intensity": 0.12,
+						"radius": 0.06
 					},
 					"color": "#FFC400",
-					"intensity": 12
+					"intensity": 1.6
 				},
 				"glow": {
-					"artworkUid": "73e207bd-6ea0-460c-a8aa-a46088fb69b2",
+					"artworkUid": "081b49a7-7eed-4fb3-a60e-29edc5afaf47",
 					"bloom": {
-						"intensity": 0.25,
-						"radius": 0.1
+						"intensity": 0.12,
+						"radius": 0.08
 					},
 					"color": "#FFC400",
-					"intensity": 1.3,
+					"intensity": 0.5,
 					"offset": {
 						"x": 0,
 						"y": 0
 					},
 					"scale": 1
 				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "bff51425-c257-4386-934c-0ba28c2fe7ff",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "2e24d26c-9271-4389-8b12-1d6441ca081c",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "b0971b81-0892-4833-a7be-fb9b063a5322",
+					"factor": 0.75
+				},
 				"title": "Yellow Orb On Pedestal",
+				"translucency": {
+					"artworkUid": "74090fb2-8b57-45d8-ab02-3256abdbeccc",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.3,
+					"thicknessArtworkUid": "026ed34a-181c-4453-aeeb-8e2d3048631a"
+				},
 				"uid": "833b3fcb-647f-47c1-8008-06331c84358f"
 			},
 			{
@@ -92390,11 +93247,11 @@
 				"uid": "84ebe77e-fb6a-46f1-9e77-50ee445c7fca"
 			},
 			{
-				"artworkUid": "1e00ca4a-1a31-4a02-b762-f83314f7036e",
+				"artworkUid": "bbe81b8f-eafa-4cc0-bd5b-65b69c90d7a0",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.841796875,
-						"left": 0.15234375,
+						"left": 0.154296875,
 						"right": 0.84765625,
 						"top": 0.17578125
 					},
@@ -92421,16 +93278,16 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "cb919724-f761-4750-9c93-de6e789a461c",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "830b2612-679b-4a84-a274-2fd056cd8197",
+					"influence": 1,
+					"strength": 1.3
 				},
 				"roughness": {
-					"artworkUid": "51e7ffe7-1af2-4a68-ac10-d5135cf63051",
+					"artworkUid": "3d453040-29c8-4536-9dd4-20b1f6c1cbc0",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "f57abbcf-fa49-4f5b-bf32-ad0e82f646e6",
+					"artworkUid": "14abe4db-047c-4eca-9479-c6df4ebf420f",
 					"factor": 0.75
 				},
 				"title": "Purple Pedestal",
@@ -92842,13 +93699,13 @@
 				"uid": "891b87a2-2d05-4a3d-957b-896a4e37bd00"
 			},
 			{
-				"artworkUid": "lw9h2mzltueymzvm98srehvm",
+				"artworkUid": "95e55635-29bd-4a7e-951b-19835121f39f",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.87890625,
-						"left": 0.099609375,
+						"bottom": 0.880859375,
+						"left": 0.09765625,
 						"right": 0.90234375,
-						"top": 0.13671875
+						"top": 0.1328125
 					},
 					"mask": {
 						"height": 512,
@@ -92866,7 +93723,7 @@
 					"strength": 1
 				},
 				"roughness": {
-					"artworkUid": "gsfm4y8kcf17ph7404i1tbru",
+					"artworkUid": "9c7a341d-2cf4-4007-9df6-7f029dc6a87a",
 					"factor": 1
 				},
 				"specular": {
@@ -93038,13 +93895,13 @@
 				"uid": "8ae7573f-bfe2-4518-bdc7-137a778cc80f"
 			},
 			{
-				"artworkUid": "frs2jt2dgpqwxfzrzvv53qeb",
+				"artworkUid": "2ac0b06f-4d16-4b75-be19-cca57e19e963",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.982421875,
-						"left": 0.154296875,
-						"right": 0.986328125,
-						"top": 0.033203125
+						"left": 0.138671875,
+						"right": 0.9765625,
+						"top": 0.029296875
 					},
 					"mask": {
 						"height": 512,
@@ -93052,7 +93909,30 @@
 						"width": 512
 					}
 				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "efde2ef7-5186-4a66-8033-c1474840274d",
+					"influence": 0.875,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "4404c613-33e1-4c31-9a8e-c2975fbd9aef",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "6477863d-5c41-4ed3-91c5-a3dbe07fc698",
+					"factor": 0.85
+				},
 				"title": "Roasted Magpie On Stick",
+				"translucency": {
+					"artworkUid": "7a391452-4949-42af-89dc-3925c967902c",
+					"density": 2.1,
+					"radius": 0.006,
+					"strength": 0.65,
+					"thicknessArtworkUid": "ad76c37e-dedb-4190-afe6-d3c49a856b2e"
+				},
 				"uid": "8afaeafb-1388-420f-94bd-34d6a0c656d9"
 			},
 			{
@@ -94767,13 +95647,13 @@
 				"uid": "a0da5041-495b-45fd-a9c8-473914ea47b8"
 			},
 			{
-				"artworkUid": "lbdiyq3e530c7jc1861u19o2",
+				"artworkUid": "3777657f-9570-45c1-9052-b36804f5abcb",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.890625,
+						"bottom": 0.92578125,
 						"left": 0.021484375,
-						"right": 0.986328125,
-						"top": 0.103515625
+						"right": 0.98046875,
+						"top": 0.08203125
 					},
 					"mask": {
 						"height": 512,
@@ -94781,7 +95661,30 @@
 						"width": 512
 					}
 				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "fe8d49e4-dfc2-42c9-af27-abc7f2dcb468",
+					"influence": 0.875,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "bb7ca9e1-bca7-42cc-956a-3ba0535e7e40",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "b909a74c-18ae-4880-99bc-f4341be18c8a",
+					"factor": 0.85
+				},
 				"title": "Magpie Matrix Dodge",
+				"translucency": {
+					"artworkUid": "43e9af44-f5eb-470c-bcaf-dbb5c3d12429",
+					"density": 2.1,
+					"radius": 0.006,
+					"strength": 0.65,
+					"thicknessArtworkUid": "5b50b3e4-e759-476e-a101-50a57bb7158d"
+				},
 				"uid": "a0e8f5bf-1ff4-466a-ba4f-c72857d28989"
 			},
 			{
@@ -95007,13 +95910,13 @@
 				"uid": "a359406b-eef3-4e04-82c3-eacc8af64559"
 			},
 			{
-				"artworkUid": "ojwanh38tj7ol34h4l2yba65",
+				"artworkUid": "a375c523-2a4d-4591-aa7f-8d9b7386d445",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.982421875,
-						"left": 0.16015625,
-						"right": 0.84765625,
-						"top": 0.0234375
+						"bottom": 0.978515625,
+						"left": 0.15234375,
+						"right": 0.82421875,
+						"top": 0.03125
 					},
 					"mask": {
 						"height": 512,
@@ -95021,7 +95924,30 @@
 						"width": 512
 					}
 				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "a90b57aa-25f2-487b-bf43-09d8012005ce",
+					"influence": 0.875,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "cb06bc23-2ff7-4953-82a9-f2a014005f2d",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "dd931a7e-6fd4-4f2b-8365-dc8818d506c9",
+					"factor": 0.85
+				},
 				"title": "Roasted Magpie Catching Stone",
+				"translucency": {
+					"artworkUid": "4b98b033-999f-4247-8391-3b0e87f5709d",
+					"density": 2.1,
+					"radius": 0.006,
+					"strength": 0.65,
+					"thicknessArtworkUid": "ada19512-d3dd-48b2-a0f8-382ac4c7703c"
+				},
 				"uid": "a399c48d-3fe2-415b-945b-53537add8e58"
 			},
 			{
@@ -95269,11 +96195,11 @@
 				"uid": "a71adab4-c7a8-4510-b545-64aa587c58df"
 			},
 			{
-				"artworkUid": "1e00ca4a-1a31-4a02-b762-f83314f7036e",
+				"artworkUid": "bbe81b8f-eafa-4cc0-bd5b-65b69c90d7a0",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.841796875,
-						"left": 0.15234375,
+						"left": 0.154296875,
 						"right": 0.84765625,
 						"top": 0.17578125
 					},
@@ -95300,16 +96226,16 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "cb919724-f761-4750-9c93-de6e789a461c",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "830b2612-679b-4a84-a274-2fd056cd8197",
+					"influence": 1,
+					"strength": 1.3
 				},
 				"roughness": {
-					"artworkUid": "51e7ffe7-1af2-4a68-ac10-d5135cf63051",
+					"artworkUid": "3d453040-29c8-4536-9dd4-20b1f6c1cbc0",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "f57abbcf-fa49-4f5b-bf32-ad0e82f646e6",
+					"artworkUid": "14abe4db-047c-4eca-9479-c6df4ebf420f",
 					"factor": 0.75
 				},
 				"title": "Green Pedestal",
@@ -96491,21 +97417,21 @@
 				"uid": "b6baec3a-02dd-4a45-8522-1f49092f1883"
 			},
 			{
-				"artworkUid": "z9jupiaipc4yub6d17e9e4n9",
+				"artworkUid": "0ffa5432-91fa-47f7-b965-14439daf732d",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.9453125,
 						"left": 0.150390625,
-						"right": 0.849609375,
+						"right": 0.84765625,
 						"top": 0.068359375
 					},
 					"bloom": {
-						"height": 176,
-						"width": 176
+						"height": 144,
+						"width": 144
 					},
 					"glowBloom": {
-						"height": 154,
-						"width": 154
+						"height": 150,
+						"width": 150
 					},
 					"mask": {
 						"height": 512,
@@ -96514,29 +97440,52 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "zrgiq6wed7vdf29ka3ofwl7h",
+					"artworkUid": "98ccc28f-3335-445d-badf-cbebfc5d1a8e",
 					"bloom": {
-						"intensity": 0.6,
-						"radius": 0.18
+						"intensity": 0.12,
+						"radius": 0.06
 					},
 					"color": "#2869FF",
-					"intensity": 12
+					"intensity": 1.6
 				},
 				"glow": {
-					"artworkUid": "73e207bd-6ea0-460c-a8aa-a46088fb69b2",
+					"artworkUid": "081b49a7-7eed-4fb3-a60e-29edc5afaf47",
 					"bloom": {
-						"intensity": 0.25,
-						"radius": 0.1
+						"intensity": 0.12,
+						"radius": 0.08
 					},
 					"color": "#2869FF",
-					"intensity": 1.3,
+					"intensity": 0.5,
 					"offset": {
 						"x": 0,
 						"y": 0
 					},
 					"scale": 1
 				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "bff51425-c257-4386-934c-0ba28c2fe7ff",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "2e24d26c-9271-4389-8b12-1d6441ca081c",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "b0971b81-0892-4833-a7be-fb9b063a5322",
+					"factor": 0.75
+				},
 				"title": "Blue Orb On Pedestal",
+				"translucency": {
+					"artworkUid": "74090fb2-8b57-45d8-ab02-3256abdbeccc",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.3,
+					"thicknessArtworkUid": "026ed34a-181c-4453-aeeb-8e2d3048631a"
+				},
 				"uid": "b6bda507-bb89-47eb-8a42-7699b70968f9"
 			},
 			{
@@ -96558,17 +97507,21 @@
 				"uid": "b738a6bf-5273-4d78-bb5b-5f68d1b9ec42"
 			},
 			{
-				"artworkUid": "ihgj8ijywr862ybs6twlriyq",
+				"artworkUid": "812fd16b-931b-4bf4-a249-1e147f6f68c1",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.96484375,
-						"left": 0.037109375,
-						"right": 0.96875,
-						"top": 0.0390625
+						"bottom": 0.9375,
+						"left": 0.029296875,
+						"right": 0.80859375,
+						"top": 0.06640625
 					},
 					"bloom": {
-						"height": 180,
-						"width": 180
+						"height": 150,
+						"width": 150
+					},
+					"glowBloom": {
+						"height": 160,
+						"width": 160
 					},
 					"mask": {
 						"height": 512,
@@ -96577,32 +97530,49 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "fawj68344gy5lzw0yawtvd4r",
+					"artworkUid": "f263519e-a1c3-4669-ac60-0370c7ea77f2",
 					"bloom": {
-						"intensity": 0.35,
-						"radius": 0.2
+						"intensity": 0.18,
+						"radius": 0.08
 					},
-					"color": "#ffffff",
+					"color": "#FFFFFF",
 					"intensity": 0.65
 				},
-				"metallic": {
-					"artworkUid": "p6echq2tr7wee9amd1k2qlra",
-					"factor": 0
+				"glow": {
+					"artworkUid": "f263519e-a1c3-4669-ac60-0370c7ea77f2",
+					"bloom": {
+						"intensity": 0.2,
+						"radius": 0.12
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.5,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
 				},
 				"normal": {
-					"artworkUid": "a8zxzw381uu7cuoyjp4qtprr",
+					"artworkUid": "0de06b10-43e3-484a-892d-65702cd00e51",
 					"influence": 0.875,
 					"strength": 1
 				},
 				"roughness": {
-					"artworkUid": "fayn14hc8mqdn2796t5kx3bx",
+					"artworkUid": "3dd172b4-39c5-4d9a-8aa7-85c94354fbda",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "dvw1n9q0jv6rc9ofbh66zatw",
+					"artworkUid": "46a1ed5f-443c-4b2a-9e50-29c3d077ff15",
 					"factor": 1
 				},
 				"title": "Burning Magpie",
+				"translucency": {
+					"artworkUid": "d5ed0085-713a-4630-ae42-21a45088a080",
+					"density": 2.1,
+					"radius": 0.006,
+					"strength": 0.76,
+					"thicknessArtworkUid": "ed5e9a53-2419-4d90-a344-0f2fb8b29909"
+				},
 				"uid": "b792cd51-30a0-435d-b242-9ca1a7528585"
 			},
 			{
@@ -96768,21 +97738,21 @@
 				"uid": "b9ad4186-84b9-4e4d-b3d6-712ed433a5b6"
 			},
 			{
-				"artworkUid": "z9jupiaipc4yub6d17e9e4n9",
+				"artworkUid": "0ffa5432-91fa-47f7-b965-14439daf732d",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.9453125,
 						"left": 0.150390625,
-						"right": 0.849609375,
+						"right": 0.84765625,
 						"top": 0.068359375
 					},
 					"bloom": {
-						"height": 176,
-						"width": 176
+						"height": 144,
+						"width": 144
 					},
 					"glowBloom": {
-						"height": 154,
-						"width": 154
+						"height": 150,
+						"width": 150
 					},
 					"mask": {
 						"height": 512,
@@ -96791,29 +97761,52 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "zrgiq6wed7vdf29ka3ofwl7h",
+					"artworkUid": "98ccc28f-3335-445d-badf-cbebfc5d1a8e",
 					"bloom": {
-						"intensity": 0.6,
-						"radius": 0.18
+						"intensity": 0.12,
+						"radius": 0.06
 					},
 					"color": "#FF1F32",
-					"intensity": 12
+					"intensity": 1.6
 				},
 				"glow": {
-					"artworkUid": "73e207bd-6ea0-460c-a8aa-a46088fb69b2",
+					"artworkUid": "081b49a7-7eed-4fb3-a60e-29edc5afaf47",
 					"bloom": {
-						"intensity": 0.25,
-						"radius": 0.1
+						"intensity": 0.12,
+						"radius": 0.08
 					},
 					"color": "#FF1F32",
-					"intensity": 1.3,
+					"intensity": 0.5,
 					"offset": {
 						"x": 0,
 						"y": 0
 					},
 					"scale": 1
 				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "bff51425-c257-4386-934c-0ba28c2fe7ff",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "2e24d26c-9271-4389-8b12-1d6441ca081c",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "b0971b81-0892-4833-a7be-fb9b063a5322",
+					"factor": 0.75
+				},
 				"title": "Red Orb On Pedestal",
+				"translucency": {
+					"artworkUid": "74090fb2-8b57-45d8-ab02-3256abdbeccc",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.3,
+					"thicknessArtworkUid": "026ed34a-181c-4453-aeeb-8e2d3048631a"
+				},
 				"uid": "ba17f8f9-013a-4418-b06a-ed34987bbf5e"
 			},
 			{
@@ -98423,13 +99416,13 @@
 				"uid": "cd0f1484-d9d4-4d4e-8291-50e2b87b991a"
 			},
 			{
-				"artworkUid": "w9k7la4xvlm79py3v59zg6t2",
+				"artworkUid": "e21ab6a1-e9c2-46e6-83dd-1987fa37c131",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.98046875,
-						"left": 0.033203125,
-						"right": 0.982421875,
-						"top": 0.033203125
+						"bottom": 0.98828125,
+						"left": 0.037109375,
+						"right": 0.9765625,
+						"top": 0.02734375
 					},
 					"mask": {
 						"height": 512,
@@ -98437,7 +99430,30 @@
 						"width": 512
 					}
 				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "f1f8b697-7b68-4b97-b1a8-e42eb7726abc",
+					"influence": 0.875,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "b33b2f1b-80b3-45ee-a447-faac7a15783c",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "bbe894b1-ad69-4048-9443-68d3b8881e47",
+					"factor": 0.85
+				},
 				"title": "Magpie On Stick",
+				"translucency": {
+					"artworkUid": "9aba9ce9-2d7d-4c6d-b383-c8edfaba72a0",
+					"density": 2.1,
+					"radius": 0.006,
+					"strength": 0.65,
+					"thicknessArtworkUid": "771dc448-9b8e-4274-a740-dc6f4625544a"
+				},
 				"uid": "cd79d114-e5a6-4486-abbf-b75cc59d6b32"
 			},
 			{
@@ -100994,11 +102010,11 @@
 				"uid": "f3705af6-aaec-4ba6-b0b7-bcbe72e2933e"
 			},
 			{
-				"artworkUid": "1e00ca4a-1a31-4a02-b762-f83314f7036e",
+				"artworkUid": "bbe81b8f-eafa-4cc0-bd5b-65b69c90d7a0",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.841796875,
-						"left": 0.15234375,
+						"left": 0.154296875,
 						"right": 0.84765625,
 						"top": 0.17578125
 					},
@@ -101025,16 +102041,16 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "cb919724-f761-4750-9c93-de6e789a461c",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "830b2612-679b-4a84-a274-2fd056cd8197",
+					"influence": 1,
+					"strength": 1.3
 				},
 				"roughness": {
-					"artworkUid": "51e7ffe7-1af2-4a68-ac10-d5135cf63051",
+					"artworkUid": "3d453040-29c8-4536-9dd4-20b1f6c1cbc0",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "f57abbcf-fa49-4f5b-bf32-ad0e82f646e6",
+					"artworkUid": "14abe4db-047c-4eca-9479-c6df4ebf420f",
 					"factor": 0.75
 				},
 				"title": "Red Pedestal",
@@ -101540,21 +102556,21 @@
 				"uid": "fa68408d-7391-43bd-b8ee-05d1ca4880e9"
 			},
 			{
-				"artworkUid": "z9jupiaipc4yub6d17e9e4n9",
+				"artworkUid": "0ffa5432-91fa-47f7-b965-14439daf732d",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.9453125,
 						"left": 0.150390625,
-						"right": 0.849609375,
+						"right": 0.84765625,
 						"top": 0.068359375
 					},
 					"bloom": {
-						"height": 176,
-						"width": 176
+						"height": 144,
+						"width": 144
 					},
 					"glowBloom": {
-						"height": 154,
-						"width": 154
+						"height": 150,
+						"width": 150
 					},
 					"mask": {
 						"height": 512,
@@ -101563,29 +102579,52 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "zrgiq6wed7vdf29ka3ofwl7h",
+					"artworkUid": "98ccc28f-3335-445d-badf-cbebfc5d1a8e",
 					"bloom": {
-						"intensity": 0.6,
-						"radius": 0.18
+						"intensity": 0.12,
+						"radius": 0.06
 					},
 					"color": "#10E936",
-					"intensity": 12
+					"intensity": 1.6
 				},
 				"glow": {
-					"artworkUid": "73e207bd-6ea0-460c-a8aa-a46088fb69b2",
+					"artworkUid": "081b49a7-7eed-4fb3-a60e-29edc5afaf47",
 					"bloom": {
-						"intensity": 0.25,
-						"radius": 0.1
+						"intensity": 0.12,
+						"radius": 0.08
 					},
 					"color": "#10E936",
-					"intensity": 1.3,
+					"intensity": 0.5,
 					"offset": {
 						"x": 0,
 						"y": 0
 					},
 					"scale": 1
 				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "bff51425-c257-4386-934c-0ba28c2fe7ff",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "2e24d26c-9271-4389-8b12-1d6441ca081c",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "b0971b81-0892-4833-a7be-fb9b063a5322",
+					"factor": 0.75
+				},
 				"title": "Green Orb On Pedestal",
+				"translucency": {
+					"artworkUid": "74090fb2-8b57-45d8-ab02-3256abdbeccc",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.3,
+					"thicknessArtworkUid": "026ed34a-181c-4453-aeeb-8e2d3048631a"
+				},
 				"uid": "fad49f12-6c29-48dc-908a-2a24b9b47110"
 			},
 			{
@@ -101740,11 +102779,11 @@
 				"uid": "fd6c9efe-6495-4411-a161-10bf2b0020e0"
 			},
 			{
-				"artworkUid": "1e00ca4a-1a31-4a02-b762-f83314f7036e",
+				"artworkUid": "bbe81b8f-eafa-4cc0-bd5b-65b69c90d7a0",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.841796875,
-						"left": 0.15234375,
+						"left": 0.154296875,
 						"right": 0.84765625,
 						"top": 0.17578125
 					},
@@ -101771,16 +102810,16 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "cb919724-f761-4750-9c93-de6e789a461c",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "830b2612-679b-4a84-a274-2fd056cd8197",
+					"influence": 1,
+					"strength": 1.3
 				},
 				"roughness": {
-					"artworkUid": "51e7ffe7-1af2-4a68-ac10-d5135cf63051",
+					"artworkUid": "3d453040-29c8-4536-9dd4-20b1f6c1cbc0",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "f57abbcf-fa49-4f5b-bf32-ad0e82f646e6",
+					"artworkUid": "14abe4db-047c-4eca-9479-c6df4ebf420f",
 					"factor": 0.75
 				},
 				"title": "Blue Pedestal",
@@ -143773,6 +144812,11 @@
 			"title": "Shared Occupied Orb Pedestal Base — Thickness (gallery Z9jup)"
 		},
 		{
+			"uid": "026f0507-7eb9-46bd-9ed0-63354ed58383",
+			"type": "artwork",
+			"title": "Magpie Roasted Thickness"
+		},
+		{
 			"uid": "02725f7d-bc16-4f8e-8aaa-6ad9743a19de",
 			"type": "artwork",
 			"title": "Celestial Staircase — Specular (observatory Tp7rz)"
@@ -148403,6 +149447,11 @@
 			"title": "Brass Telescope Without Lens — Normal (observatory M5rqm)"
 		},
 		{
+			"uid": "2ac0b06f-4d16-4b75-be19-cca57e19e963",
+			"type": "artwork",
+			"title": "Magpie Roasted Stick Albedo"
+		},
+		{
 			"uid": "2ac36155-0e64-44a8-a5cb-ef42a7a2314d",
 			"type": "artwork",
 			"title": "Cistern 8a9e5048 Albedo Rubble Foot"
@@ -148736,6 +149785,11 @@
 			"uid": "2d4de3e6-e392-52e0-8ac9-15ad473ceb08.material.surface",
 			"type": "material",
 			"title": "Fractured Stone Wall"
+		},
+		{
+			"uid": "2d7fd4e1-1d54-48ef-ad06-e6131dbd3263",
+			"type": "artwork",
+			"title": "Magpie Roasted Specular"
 		},
 		{
 			"uid": "2d8ec2db-b156-4bd1-a9e7-89184da00b4a",
@@ -150113,6 +151167,11 @@
 			"title": "Survey Desk With Trilobite — Thickness (mine Ihxem)"
 		},
 		{
+			"uid": "3777657f-9570-45c1-9052-b36804f5abcb",
+			"type": "artwork",
+			"title": "Magpie Dodge Albedo"
+		},
+		{
 			"uid": "377fa94d-d59f-459c-98cd-139b1997ad03",
 			"type": "artwork",
 			"title": "Portal Open Base — Metallic (library Y3gen)"
@@ -150196,6 +151255,11 @@
 			"uid": "383f09f4-5499-4460-852b-59743b265709",
 			"type": "artwork",
 			"title": "Golden Pumpkin Medal — Metallic (underworld Rrdxn)"
+		},
+		{
+			"uid": "384404fb-5ff4-4e41-816c-6aa6db3bf1bf",
+			"type": "artwork",
+			"title": "Magpie Roasted Normal"
 		},
 		{
 			"uid": "3845067c-b72f-4671-a472-ec0160b51d3d",
@@ -151608,6 +152672,11 @@
 			"title": "Charred Root Bench — Albedo (shrine G1lzq)"
 		},
 		{
+			"uid": "43e9af44-f5eb-470c-bcaf-dbb5c3d12429",
+			"type": "artwork",
+			"title": "Magpie Dodge Transmission"
+		},
+		{
 			"uid": "43f79273-b946-4203-a633-a96e0e9fe1a9.material.mask",
 			"type": "material",
 			"title": "Flowering Root Bench"
@@ -151621,6 +152690,11 @@
 			"uid": "4403e932-34a1-4b5e-95c5-6079daab57d5",
 			"type": "artwork",
 			"title": "Workshop Hearth With Ash Roughness"
+		},
+		{
+			"uid": "4404c613-33e1-4c31-9a8e-c2975fbd9aef",
+			"type": "artwork",
+			"title": "Magpie Roasted Stick Roughness"
 		},
 		{
 			"uid": "4404c9ef-7d12-4cb0-af6a-86fcfb6ddb42",
@@ -152481,6 +153555,11 @@
 			"uid": "4b905ccf-005e-49d0-8595-64757d60ba1b",
 			"type": "artwork",
 			"title": "Ghost Carrying Cream Sock — Specular (underworld Nb1jb)"
+		},
+		{
+			"uid": "4b98b033-999f-4247-8391-3b0e87f5709d",
+			"type": "artwork",
+			"title": "Magpie Stone Transmission"
 		},
 		{
 			"uid": "4b9d7bbd-1aee-47b7-b8ca-7e3a04846843",
@@ -154358,6 +155437,11 @@
 			"title": "Brass Telescope With Blue Lens — Albedo (observatory Ws3sr)"
 		},
 		{
+			"uid": "5b50b3e4-e759-476e-a101-50a57bb7158d",
+			"type": "artwork",
+			"title": "Magpie Dodge Thickness"
+		},
+		{
 			"uid": "5b5823df-491c-4f3d-81d8-67fac702e49c",
 			"type": "artwork",
 			"title": "Reconciled Grim — Specular (gallery F5apk)"
@@ -155361,6 +156445,11 @@
 			"uid": "64704e00-355c-4c0b-87ab-5206d7dc418b",
 			"type": "artwork",
 			"title": "Constellation Bow Window — Specular (observatory Sp2fq)"
+		},
+		{
+			"uid": "6477863d-5c41-4ed3-91c5-a3dbe07fc698",
+			"type": "artwork",
+			"title": "Magpie Roasted Stick Specular"
 		},
 		{
 			"uid": "6477fcb9-36a6-4e1b-b753-1db4111fcef0",
@@ -156461,6 +157550,11 @@
 			"uid": "6c6461e9-6c24-441f-b7f3-e7e30df877ce",
 			"type": "artwork",
 			"title": "Twisted Brass Candelabrum With Purple Candles — Metallic (underworld Ajgfj)"
+		},
+		{
+			"uid": "6c6fd8c1-615e-42f8-a8e9-8247e6beafa7",
+			"type": "artwork",
+			"title": "Magpie Wellfed Fire"
 		},
 		{
 			"uid": "6c76da1e-348f-435d-bcdd-1ef045db6074",
@@ -157673,6 +158767,11 @@
 			"title": "Showering Sandstone Cap Sprout — Specular (shrine S9ui3)"
 		},
 		{
+			"uid": "771dc448-9b8e-4274-a740-dc6f4625544a",
+			"type": "artwork",
+			"title": "Magpie Stick Thickness"
+		},
+		{
 			"uid": "771f81d7-3548-4655-968a-b1e69edcc829.material.mask",
 			"type": "material",
 			"title": "Burnt Out Torch"
@@ -158221,6 +159320,11 @@
 			"uid": "7a36d7dd-ab0b-4376-84a2-0ef881032b81",
 			"type": "artwork",
 			"title": "Sunken Glass Jar Sump — Thickness (cistern Y8daa)"
+		},
+		{
+			"uid": "7a391452-4949-42af-89dc-3925c967902c",
+			"type": "artwork",
+			"title": "Magpie Roasted Stick Transmission"
 		},
 		{
 			"uid": "7a3c81ca-dc0d-45a8-aebc-ce3478802893",
@@ -158898,6 +160002,11 @@
 			"title": "Burning Well-Fed Magpie"
 		},
 		{
+			"uid": "7fff9d1a-2f4c-4edc-b06c-4bc3ea3f8eb8.material.glowBloom",
+			"type": "material",
+			"title": "Burning Well-Fed Magpie"
+		},
+		{
 			"uid": "7fff9d1a-2f4c-4edc-b06c-4bc3ea3f8eb8.material.mask",
 			"type": "material",
 			"title": "Burning Well-Fed Magpie"
@@ -159248,12 +160357,32 @@
 			"title": "Purple Orb On Pedestal"
 		},
 		{
+			"uid": "82c25d51-1dec-48d6-b820-b0830e8b7aea.material.surface",
+			"type": "material",
+			"title": "Purple Orb On Pedestal"
+		},
+		{
+			"uid": "82c25d51-1dec-48d6-b820-b0830e8b7aea.material.transmission",
+			"type": "material",
+			"title": "Purple Orb On Pedestal"
+		},
+		{
 			"uid": "82c8fad3-b7a4-47ed-8dd9-5e21fd45bfb2.material.mask",
 			"type": "material",
 			"title": "Open Water Valve"
 		},
 		{
 			"uid": "82cf1b9f-9705-47c9-86fb-4979ba9a63c3.material.mask",
+			"type": "material",
+			"title": "Roasted Magpie"
+		},
+		{
+			"uid": "82cf1b9f-9705-47c9-86fb-4979ba9a63c3.material.surface",
+			"type": "material",
+			"title": "Roasted Magpie"
+		},
+		{
+			"uid": "82cf1b9f-9705-47c9-86fb-4979ba9a63c3.material.transmission",
 			"type": "material",
 			"title": "Roasted Magpie"
 		},
@@ -159324,6 +160453,16 @@
 		},
 		{
 			"uid": "833b3fcb-647f-47c1-8008-06331c84358f.material.mask",
+			"type": "material",
+			"title": "Yellow Orb On Pedestal"
+		},
+		{
+			"uid": "833b3fcb-647f-47c1-8008-06331c84358f.material.surface",
+			"type": "material",
+			"title": "Yellow Orb On Pedestal"
+		},
+		{
+			"uid": "833b3fcb-647f-47c1-8008-06331c84358f.material.transmission",
 			"type": "material",
 			"title": "Yellow Orb On Pedestal"
 		},
@@ -160254,6 +161393,16 @@
 		},
 		{
 			"uid": "8afaeafb-1388-420f-94bd-34d6a0c656d9.material.mask",
+			"type": "material",
+			"title": "Roasted Magpie On Stick"
+		},
+		{
+			"uid": "8afaeafb-1388-420f-94bd-34d6a0c656d9.material.surface",
+			"type": "material",
+			"title": "Roasted Magpie On Stick"
+		},
+		{
+			"uid": "8afaeafb-1388-420f-94bd-34d6a0c656d9.material.transmission",
 			"type": "material",
 			"title": "Roasted Magpie On Stick"
 		},
@@ -161448,6 +162597,11 @@
 			"title": "Observatory Star Lantern Normal"
 		},
 		{
+			"uid": "95e55635-29bd-4a7e-951b-19835121f39f",
+			"type": "artwork",
+			"title": "Locked Chest Neutral Albedo"
+		},
+		{
 			"uid": "95ec6013-13ba-4898-85dd-60cc54568da7",
 			"type": "artwork",
 			"title": "Lamp Rack Unlit — Normal (mine Zyh6g)"
@@ -162078,6 +163232,11 @@
 			"title": "Cyan Pigment Jar"
 		},
 		{
+			"uid": "9aba9ce9-2d7d-4c6d-b383-c8edfaba72a0",
+			"type": "artwork",
+			"title": "Magpie Stick Transmission"
+		},
+		{
 			"uid": "9ac60247-6d8f-4447-ac49-34574bf2bac7",
 			"type": "artwork",
 			"title": "Twisted Brass Candelabrum With Purple Candles — Thickness (underworld Ajgfj)"
@@ -162326,6 +163485,11 @@
 			"uid": "9c666b57-cea0-4b25-865d-ed8893648817",
 			"type": "artwork",
 			"title": "Chunky Portal Return — Normal (gallery Rb46z)"
+		},
+		{
+			"uid": "9c7a341d-2cf4-4007-9df6-7f029dc6a87a",
+			"type": "artwork",
+			"title": "Locked Chest Material Roughness"
 		},
 		{
 			"uid": "9c910547-f541-45d6-ac83-d4be20d43971",
@@ -162868,6 +164032,16 @@
 			"title": "Magpie Matrix Dodge"
 		},
 		{
+			"uid": "a0e8f5bf-1ff4-466a-ba4f-c72857d28989.material.surface",
+			"type": "material",
+			"title": "Magpie Matrix Dodge"
+		},
+		{
+			"uid": "a0e8f5bf-1ff4-466a-ba4f-c72857d28989.material.transmission",
+			"type": "material",
+			"title": "Magpie Matrix Dodge"
+		},
+		{
 			"uid": "a0f626d0-8c32-45ca-ad01-6721fe13885b",
 			"type": "artwork",
 			"title": "Dirty Blue Lens Transmission"
@@ -163163,6 +164337,11 @@
 			"title": "Cotton Fabric — Roughness (observatory J8jie)"
 		},
 		{
+			"uid": "a375c523-2a4d-4591-aa7f-8d9b7386d445",
+			"type": "artwork",
+			"title": "Magpie Stone Albedo"
+		},
+		{
 			"uid": "a380d280-b50e-4921-812e-fdbd7a3563b2",
 			"type": "artwork",
 			"title": "Brass Shim — Specular (library Bl3v4)"
@@ -163174,6 +164353,16 @@
 		},
 		{
 			"uid": "a399c48d-3fe2-415b-945b-53537add8e58.material.mask",
+			"type": "material",
+			"title": "Roasted Magpie Catching Stone"
+		},
+		{
+			"uid": "a399c48d-3fe2-415b-945b-53537add8e58.material.surface",
+			"type": "material",
+			"title": "Roasted Magpie Catching Stone"
+		},
+		{
+			"uid": "a399c48d-3fe2-415b-945b-53537add8e58.material.transmission",
 			"type": "material",
 			"title": "Roasted Magpie Catching Stone"
 		},
@@ -163898,6 +165087,11 @@
 			"title": "Blocked Mine Passage — Specular (mine Sqsx7)"
 		},
 		{
+			"uid": "a90b57aa-25f2-487b-bf43-09d8012005ce",
+			"type": "artwork",
+			"title": "Magpie Stone Normal"
+		},
+		{
 			"uid": "a91094a3-1be7-4176-95ad-900aeb250c73.material.mask",
 			"type": "material",
 			"title": "Arched Stair Door — Closed"
@@ -164428,6 +165622,11 @@
 			"title": "Green Reading Armchair Volumetric Normal"
 		},
 		{
+			"uid": "ad76c37e-dedb-4190-afe6-d3c49a856b2e",
+			"type": "artwork",
+			"title": "Magpie Roasted Stick Thickness"
+		},
+		{
 			"uid": "ad7a323b-8533-4c06-b378-3c074313a902",
 			"type": "artwork",
 			"title": "Library 8bf63ce0 Specular Rubble Foot"
@@ -164446,6 +165645,11 @@
 			"uid": "ad96b8d3-3b59-4570-bd21-d33eefe32994",
 			"type": "artwork",
 			"title": "Indignant Ghost — Transmission (castle Fr9ud)"
+		},
+		{
+			"uid": "ada19512-d3dd-48b2-a0f8-382ac4c7703c",
+			"type": "artwork",
+			"title": "Magpie Stone Thickness"
 		},
 		{
 			"uid": "adb1a083-5195-47ce-89d0-1726b110c48b",
@@ -165153,6 +166357,11 @@
 			"title": "Shrine 8edfbb40 Roughness Rubble Foot"
 		},
 		{
+			"uid": "b33b2f1b-80b3-45ee-a447-faac7a15783c",
+			"type": "artwork",
+			"title": "Magpie Stick Roughness"
+		},
+		{
 			"uid": "b3404e2a-a301-444c-9236-cc8b74be71e5",
 			"type": "artwork",
 			"title": "Green Loose Pigment — Roughness (gallery Lo6j2)"
@@ -165573,6 +166782,16 @@
 			"title": "Blue Orb On Pedestal"
 		},
 		{
+			"uid": "b6bda507-bb89-47eb-8a42-7699b70968f9.material.surface",
+			"type": "material",
+			"title": "Blue Orb On Pedestal"
+		},
+		{
+			"uid": "b6bda507-bb89-47eb-8a42-7699b70968f9.material.transmission",
+			"type": "material",
+			"title": "Blue Orb On Pedestal"
+		},
+		{
 			"uid": "b6eafd53-6398-4b3a-907d-17c897c80d7f",
 			"type": "artwork",
 			"title": "Rolled Paintings Rack — Specular (gallery Ouvjv)"
@@ -165628,12 +166847,22 @@
 			"title": "Burning Magpie"
 		},
 		{
+			"uid": "b792cd51-30a0-435d-b242-9ca1a7528585.material.glowBloom",
+			"type": "material",
+			"title": "Burning Magpie"
+		},
+		{
 			"uid": "b792cd51-30a0-435d-b242-9ca1a7528585.material.mask",
 			"type": "material",
 			"title": "Burning Magpie"
 		},
 		{
 			"uid": "b792cd51-30a0-435d-b242-9ca1a7528585.material.surface",
+			"type": "material",
+			"title": "Burning Magpie"
+		},
+		{
+			"uid": "b792cd51-30a0-435d-b242-9ca1a7528585.material.transmission",
 			"type": "material",
 			"title": "Burning Magpie"
 		},
@@ -165843,6 +167072,11 @@
 			"title": "Winged Sock Gravestone — Albedo (underworld E1v44)"
 		},
 		{
+			"uid": "b909a74c-18ae-4880-99bc-f4341be18c8a",
+			"type": "artwork",
+			"title": "Magpie Dodge Specular"
+		},
+		{
 			"uid": "b918e05f-0220-4680-935c-c5c660f0ae59",
 			"type": "artwork",
 			"title": "Dwarf With Lantern Roughness"
@@ -165969,6 +167203,16 @@
 		},
 		{
 			"uid": "ba17f8f9-013a-4418-b06a-ed34987bbf5e.material.mask",
+			"type": "material",
+			"title": "Red Orb On Pedestal"
+		},
+		{
+			"uid": "ba17f8f9-013a-4418-b06a-ed34987bbf5e.material.surface",
+			"type": "material",
+			"title": "Red Orb On Pedestal"
+		},
+		{
+			"uid": "ba17f8f9-013a-4418-b06a-ed34987bbf5e.material.transmission",
 			"type": "material",
 			"title": "Red Orb On Pedestal"
 		},
@@ -166128,6 +167372,16 @@
 			"title": "Violet Vortex — Albedo (underworld A6p5c)"
 		},
 		{
+			"uid": "bb676f49-3e0b-4d8b-b69e-f364c3f7ad82",
+			"type": "artwork",
+			"title": "Magpie Roasted Roughness"
+		},
+		{
+			"uid": "bb7ca9e1-bca7-42cc-956a-3ba0535e7e40",
+			"type": "artwork",
+			"title": "Magpie Dodge Roughness"
+		},
+		{
 			"uid": "bbaed708-7053-49f0-9244-2e4002fcfc6a",
 			"type": "artwork",
 			"title": "Ghost With Flowers — Roughness (castle Ovfi9)"
@@ -166171,6 +167425,11 @@
 			"uid": "bbe81b8f-eafa-4cc0-bd5b-65b69c90d7a0",
 			"type": "artwork",
 			"title": "Shared Empty Orb Pedestal Base — Albedo (gallery Mhzuf)"
+		},
+		{
+			"uid": "bbe894b1-ad69-4048-9443-68d3b8881e47",
+			"type": "artwork",
+			"title": "Magpie Stick Specular"
 		},
 		{
 			"uid": "bbf4946a-1666-4ff3-a09c-45979793b4d9",
@@ -168273,6 +169532,11 @@
 			"title": "Stone Source"
 		},
 		{
+			"uid": "cb06bc23-2ff7-4953-82a9-f2a014005f2d",
+			"type": "artwork",
+			"title": "Magpie Stone Roughness"
+		},
+		{
 			"uid": "cb15efbd-b3b4-4930-ad35-715662674269",
 			"type": "artwork",
 			"title": "Cooking Yellow Paint — Emission (gallery Zv0rz)"
@@ -168529,6 +169793,16 @@
 		},
 		{
 			"uid": "cd79d114-e5a6-4486-abbf-b75cc59d6b32.material.mask",
+			"type": "material",
+			"title": "Magpie On Stick"
+		},
+		{
+			"uid": "cd79d114-e5a6-4486-abbf-b75cc59d6b32.material.surface",
+			"type": "material",
+			"title": "Magpie On Stick"
+		},
+		{
+			"uid": "cd79d114-e5a6-4486-abbf-b75cc59d6b32.material.transmission",
 			"type": "material",
 			"title": "Magpie On Stick"
 		},
@@ -169211,6 +170485,11 @@
 			"uid": "d22545fe-bae6-41ff-b5dd-6ca33f50dd3a",
 			"type": "artwork",
 			"title": "Empty Linen Coffer Roughness"
+		},
+		{
+			"uid": "d2353ebb-20e0-46f0-b714-de451ecf6cf6",
+			"type": "artwork",
+			"title": "Magpie Roasted Albedo"
 		},
 		{
 			"uid": "d238d9dc-2f86-4ba6-96f2-f5e7e7fc7f01.material.mask",
@@ -170618,6 +171897,11 @@
 			"title": "Plum Urn With Cream And Purple Socks — Normal (underworld Fmlh5)"
 		},
 		{
+			"uid": "dd931a7e-6fd4-4f2b-8365-dc8818d506c9",
+			"type": "artwork",
+			"title": "Magpie Stone Specular"
+		},
+		{
 			"uid": "dd94fa9c-4358-4288-9d60-485be7e2c23c",
 			"type": "artwork",
 			"title": "Sump Lantern Rounded Metallic"
@@ -171226,6 +172510,11 @@
 			"uid": "e218b93a-352e-4e2c-8d08-1240813a9236",
 			"type": "artwork",
 			"title": "Workshop Chopping Block Roughness"
+		},
+		{
+			"uid": "e21ab6a1-e9c2-46e6-83dd-1987fa37c131",
+			"type": "artwork",
+			"title": "Magpie Stick Albedo"
 		},
 		{
 			"uid": "e223f366-ba01-426b-89ae-0ed07a9db968.material.mask",
@@ -172478,6 +173767,11 @@
 			"title": "Amber Boarded Portal"
 		},
 		{
+			"uid": "ecc6bf9f-6e8d-4352-9f7c-fc15b40a61e6",
+			"type": "artwork",
+			"title": "Magpie Roasted Transmission"
+		},
+		{
 			"uid": "ecde11f2-8fe7-4a1b-9b6d-64b364845428",
 			"type": "artwork",
 			"title": "Walnut Bookbinding Press Folded Papers — Roughness (library Frsra)"
@@ -172791,6 +174085,11 @@
 			"uid": "efd4dea3-5e66-462c-8081-8d313463a6ca",
 			"type": "artwork",
 			"title": "Observatory E2a2b5ca Specular Rubble Foot"
+		},
+		{
+			"uid": "efde2ef7-5186-4a66-8033-c1474840274d",
+			"type": "artwork",
+			"title": "Magpie Roasted Stick Normal"
 		},
 		{
 			"uid": "effbsdv13qoss7v2ryuhhs9l",
@@ -173158,6 +174457,11 @@
 			"title": "Mine Lantern Rounded Albedo"
 		},
 		{
+			"uid": "f1f8b697-7b68-4b97-b1a8-e42eb7726abc",
+			"type": "artwork",
+			"title": "Magpie Stick Normal"
+		},
+		{
 			"uid": "f206862e-8cbe-4582-ae37-c15b07875abc",
 			"type": "artwork",
 			"title": "Mine Rubble Standalone Normal"
@@ -173236,6 +174540,11 @@
 			"uid": "f25f0d91-731c-48f3-9ed0-961166cb2228",
 			"type": "artwork",
 			"title": "Leafy Forest Cluster Normal"
+		},
+		{
+			"uid": "f263519e-a1c3-4669-ac60-0370c7ea77f2",
+			"type": "artwork",
+			"title": "Magpie Reference Fire"
 		},
 		{
 			"uid": "f2924bcb-fb71-4524-bf35-4d0f994f27ac",
@@ -174238,6 +175547,16 @@
 			"title": "Green Orb On Pedestal"
 		},
 		{
+			"uid": "fad49f12-6c29-48dc-908a-2a24b9b47110.material.surface",
+			"type": "material",
+			"title": "Green Orb On Pedestal"
+		},
+		{
+			"uid": "fad49f12-6c29-48dc-908a-2a24b9b47110.material.transmission",
+			"type": "material",
+			"title": "Green Orb On Pedestal"
+		},
+		{
 			"uid": "fadc5bd7-a5c5-49ae-b896-0aab3b8f06b2",
 			"type": "artwork",
 			"title": "Broken Orb Pedestal Albedo"
@@ -174681,6 +176000,11 @@
 			"uid": "fe8bc797-a8a6-449c-b37e-68e6050b47aa",
 			"type": "artwork",
 			"title": "Dwarf Carrying Log Normal"
+		},
+		{
+			"uid": "fe8d49e4-dfc2-42c9-af27-abc7f2dcb468",
+			"type": "artwork",
+			"title": "Magpie Dodge Normal"
 		},
 		{
 			"uid": "fea0b744-0b00-4b76-85de-abeebe752afe",
