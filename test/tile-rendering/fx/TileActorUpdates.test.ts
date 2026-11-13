@@ -73,7 +73,10 @@ it("hides the retained outgoing halo at zero alpha before retiring the face", as
 		}),
 	);
 	const halo = readVisibleMeshesFn().find(
-		(mesh) => mesh.parent === outgoing.container && mesh.layers.isEnabled(1),
+		(mesh) =>
+			mesh.parent === outgoing.container &&
+			mesh !== outgoing.opticalOcclusion &&
+			mesh.layers.isEnabled(1),
 	);
 	if (!(halo?.material instanceof MeshBasicMaterial)) throw new Error("Missing outgoing halo.");
 	expect(halo.material.opacity).toBe(0.5);

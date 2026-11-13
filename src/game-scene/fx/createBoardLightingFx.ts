@@ -33,7 +33,7 @@ import { advanceGameTimeFn } from "~/game-time/fn/advanceGameTimeFn";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import type { AtmosphereBackgroundSample } from "~/atmosphere/type/AtmosphereBackgroundSample";
 
-const readForegroundDepthFn = (actor: TileActor) =>
+const readActorDepthFn = (actor: TileActor) =>
 	actor.container.position.x +
 	actor.container.position.y +
 	actor.container.position.z * Math.sqrt(2 / 3);
@@ -541,14 +541,15 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				...store.actors.values(),
 				...store.exitingActors,
 			];
-			// Camera depth in the Board's reflected Y basis; held artwork remains above every hop.
-			const foregroundOrders = new Map(
+			// Every face erases earlier optics; raised and held artwork keep their foreground priority.
+			const drawOrders = new Map(
 				actors
-					.filter((actor) => actor.dragging || actor.container.position.z > 0)
-					.sort(
+					.toSorted(
 						(left, right) =>
 							Number(left.dragging) - Number(right.dragging) ||
-							readForegroundDepthFn(left) - readForegroundDepthFn(right) ||
+							Number(left.container.position.z > 0) -
+								Number(right.container.position.z > 0) ||
+							readActorDepthFn(left) - readActorDepthFn(right) ||
 							left.container.id - right.container.id,
 					)
 					.map(
@@ -565,7 +566,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					actor,
 					billboardQuaternion: application.billboardQuaternion,
 					shadows: graphics.shadows,
-					foregroundOrder: foregroundOrders.get(actor),
+					drawOrder: drawOrders.get(actor),
 				});
 				const scale = actor.container.scale.x * actor.lifecycleLayer.scale.x;
 				// Ground-projected silhouettes lose their grounding as the visible Item rises.

@@ -338,6 +338,25 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 		};
 		prepareFn();
 		expectUnclippedGlowFn();
+		const frontMask = advanced.actor.currentVisual.opticalOcclusion;
+		expect(visual.opticalOcclusion.visible).toBe(true);
+		expect(frontMask.visible).toBe(true);
+		for (const mesh of glowMeshes)
+			expect(frontMask.renderOrder).toBeGreaterThan(mesh.renderOrder);
+		// Hover transforms follow the same silhouette without raising this actor above its neighbour.
+		advanced.actor.hoverLayer.scale.setScalar(1.05);
+		prepareFn();
+		expect(frontMask.visible).toBe(true);
+		expect(frontMask.scale).toEqual(advanced.actor.currentVisual.primary.scale);
+		for (const mesh of glowMeshes)
+			expect(frontMask.renderOrder).toBeGreaterThan(mesh.renderOrder);
+		advanced.actor.hoverLayer.scale.setScalar(1);
+		// Canonical movement reverses which complete optical sequence must be covered.
+		receiver.actor.container.position.x = 1024;
+		prepareFn();
+		expect(visual.opticalOcclusion.renderOrder).toBeGreaterThan(frontMask.renderOrder + 5);
+		receiver.actor.container.position.x = 0;
+		prepareFn();
 		const readReceiverCasterFn = () =>
 			field.frames
 				.at(-1)
@@ -371,16 +390,18 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 		expectUnclippedGlowFn();
 		expect(receiver.actor.currentVisual.primary.layers.isEnabled(2)).toBe(true);
 		expect(receiver.actor.currentVisual.primary.material.depthTest).toBe(false);
-		expect(receiver.actor.currentVisual.primary.renderOrder).toBeGreaterThan(raisedOrder);
+		expect(receiver.actor.currentVisual.primary.renderOrder).toBeGreaterThan(
+			advanced.actor.progressBar.renderOrder,
+		);
 		receiver.actor.dragging = false;
 		receiver.actor.container.position.z = 0;
 		prepareFn();
 		expectUnclippedGlowFn();
-		expect(visual.opticalOcclusion.visible).toBe(false);
+		expect(visual.opticalOcclusion.visible).toBe(true);
 		expect(readReceiverCasterFn()?.alpha).toBe(1);
 		expect(receiver.actor.currentVisual.primary.layers.isEnabled(0)).toBe(true);
 		expect(receiver.actor.currentVisual.primary.material.depthTest).toBe(true);
-		expect(visual.opticalOcclusion.renderOrder).toBe(0);
+		expect(visual.opticalOcclusion.renderOrder).toBeLessThan(frontMask.renderOrder);
 	} finally {
 		Effect.runSync(lighting.closeFx);
 		Effect.runSync(destroyTileActorFx(receiver.actor));

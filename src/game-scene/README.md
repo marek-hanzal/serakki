@@ -236,11 +236,13 @@ Item previews frame the visible image plus its optical quads. Tutorial framing i
 anchor. Engine cells retain their authored coordinates. It uses native
 depth ordering. Raised and held artwork remains in the atmosphere-lit surface pass.
 A matching base-alpha silhouette erases earlier optics before its own emission, Glow and progress.
-BoardLighting sorts foreground actors by camera depth, with held Items last; consecutive mesh
-orders keep one actor's silhouette and optics together without moving its ground contact shadow.
+BoardLighting sorts all actors by camera depth, with raised Items after grounded Items and held
+Items last; consecutive mesh orders keep one actor's silhouette and optics together without moving
+its ground contact shadow.
 Glow may overlap around silhouettes but cannot shine through the foreground body.
-Grounded Items restore native depth ordering. Ray hits select the canonical occupant rather
-than the floor cell behind the visible picture. [isSpaceCellFn](../space/fn/isSpaceCellFn.ts)
+Grounded surfaces retain native depth testing in normal and hover states; their silhouettes still
+cover earlier optics. Ray hits select the canonical occupant rather than the floor cell behind the
+visible picture. [isSpaceCellFn](../space/fn/isSpaceCellFn.ts)
 still decides whether a location exists. A hole neither receives light nor blocks light travelling
 across it. Floor stencil clips the fake contact AO to real receiving pixels without another pass.
 
