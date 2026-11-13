@@ -304,6 +304,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 
 		const background = yield* Effect.acquireRelease(
 			createAtmosphereBackgroundFx({
+				readLayoutFn: () => layout,
 				application,
 				textures,
 				enabled: !transparent,

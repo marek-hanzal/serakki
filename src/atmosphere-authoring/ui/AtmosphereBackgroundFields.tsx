@@ -1,3 +1,6 @@
+import { AtmosphereBackgroundModeEnumSchema } from "~/atmosphere/schema/AtmosphereBackgroundModeEnumSchema";
+import { Button } from "~/ui/ui/Button";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereBackgroundSchema";
@@ -16,6 +19,7 @@ import { Status } from "~/ui/ui/Status";
 
 const defaultBackground = {
 	visible: true,
+	mode: "normal",
 	scale: 2,
 	bloom: 1,
 	illumination: {
@@ -86,7 +90,7 @@ export const AtmosphereBackgroundFields = ({
 					}
 				/>
 			</StudioValueField>
-			<div className="grid grid-cols-2 gap-4">
+			<div className="grid gap-4">
 				<div className="min-w-0 only:col-span-2">
 					<MaterialSelector
 						label="Background Material"
@@ -97,13 +101,43 @@ export const AtmosphereBackgroundFields = ({
 								materialUid: materialUid || undefined,
 							})
 						}
-						description="Automatically repeats the actual Material with its surface maps, emission and Glow. Clear to keep only the color."
+						description="Displays the actual Material with its surface maps, emission and Glow. Clear to keep only the color."
 					/>
 				</div>
 				{material === undefined ? null : (
+					<StudioValueField
+						as="div"
+						label="Mode"
+						description="Normal centers one image with camera parallax. Repeat tiles the image and applies the Atmosphere's background drift."
+					>
+						<div className="flex gap-2">
+							{AtmosphereBackgroundModeEnumSchema.options.map((mode) => (
+								<Button
+									key={mode}
+									data-action={`set background mode ${mode}`}
+									{...readDataUiFn({
+										dataUi: "AtmosphereBackgroundMode",
+										state: {
+											selected: background.mode === mode,
+										},
+									})}
+									className="flex-1 data-[ui-selected=true]:border-accent data-[ui-selected=true]:text-accent"
+									onClick={() =>
+										editFn({
+											mode,
+										})
+									}
+								>
+									{mode === "normal" ? "Normal" : "Repeat"}
+								</Button>
+							))}
+						</div>
+					</StudioValueField>
+				)}
+				{material === undefined ? null : (
 					<StudioNumberControl
 						label="Scale"
-						description="The width of each Material tile in Board cells. The pattern repeats and keeps its proportions."
+						description="The Material image width in Board cells. Both modes preserve its proportions and camera parallax."
 						value={background.scale}
 						min={0.5}
 						max={16}

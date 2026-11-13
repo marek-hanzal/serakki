@@ -6,6 +6,7 @@ import type { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereB
 it("keeps whole appearances and black endpoints weighted through a fixed transition", () => {
 	const stars: AtmosphereBackgroundSchema.Type = {
 		visible: true,
+		mode: "repeat",
 		bloom: 1,
 		materialUid: "stars",
 		scale: 2,

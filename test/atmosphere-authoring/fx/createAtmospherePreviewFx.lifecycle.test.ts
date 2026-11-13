@@ -448,6 +448,7 @@ it("retains the cursor's accepted Background until the newest authored Space is 
 					...phase.frame,
 					background: {
 						visible: true,
+						mode: "repeat",
 						color: phase.uid === "midnight" ? midnight : noon,
 						scale: 2,
 						bloom: 0,

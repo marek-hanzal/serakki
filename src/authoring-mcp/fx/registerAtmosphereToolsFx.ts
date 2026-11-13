@@ -258,7 +258,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 						`Background period: ${atmosphere.lighting.backgroundPeriod ?? 0} game hours per repeat (0 stops drift; 24 is one tile per day)`,
 						...readAtmosphereBackgroundsFn(atmosphere.lighting).map(
 							({ background, path }) =>
-								`Background ${path.join(".")}: ${background?.visible ? "visible" : "black"}; color ${background?.color ?? "#000000"}; Material ${readSingleLineValueFn(background?.materialUid ?? "none")}; tile width ${background?.scale ?? 2} cells; Bloom ${background?.bloom ?? 0} × Material halos`,
+								`Background ${path.join(".")}: ${background?.visible ? "visible" : "black"}; color ${background?.color ?? "#000000"}; Material ${readSingleLineValueFn(background?.materialUid ?? "none")}; mode ${background?.mode ?? "normal"}; image width ${background?.scale ?? 2} cells; Bloom ${background?.bloom ?? 0} × Material halos`,
 						),
 						`Spaces using this atmosphere: ${spaces.length}`,
 						...spaces.map(

@@ -1,3 +1,4 @@
+import type { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereBackgroundSchema";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import { expect, it } from "vitest";
@@ -661,8 +662,9 @@ it("guards a background-only Material assignment without publishing rejected edi
 		}),
 	);
 	const backgroundMaterial = createTestMaterial("background-only", "item-water");
-	const background = {
+	const background: AtmosphereBackgroundSchema.Type = {
 		visible: true,
+		mode: "repeat",
 		bloom: 1,
 		materialUid: backgroundMaterial.uid,
 		scale: 2,

@@ -1,3 +1,4 @@
+import { AtmosphereBackgroundModeEnumSchema } from "~/atmosphere/schema/AtmosphereBackgroundModeEnumSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { AtmosphereColorSchema } from "~/atmosphere/schema/AtmosphereColorSchema";
@@ -6,6 +7,7 @@ import { AtmosphereAmbientSchema } from "~/atmosphere/schema/AtmosphereAmbientSc
 /** Decorative surroundings, independently illuminated; no Board cell or gameplay light. */
 export const AtmosphereBackgroundSchema = z
 	.object({
+		mode: AtmosphereBackgroundModeEnumSchema,
 		visible: z
 			.boolean()
 			.describe(
@@ -22,7 +24,7 @@ export const AtmosphereBackgroundSchema = z
 			.min(0.5)
 			.max(16)
 			.describe(
-				"Repeating Material tile width in Board cells at camera zoom 1. The original aspect ratio is preserved. Parallax uses an affine quarter-depth projection of camera pan and zoom.",
+				"Material image width in Board cells at camera zoom 1. The original aspect ratio is preserved. Parallax uses an affine quarter-depth projection of camera pan and zoom.",
 			),
 		bloom: z
 			.number()

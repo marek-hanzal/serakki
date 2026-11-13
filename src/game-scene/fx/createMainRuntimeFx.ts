@@ -303,6 +303,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 
 		const background = yield* acquireOwnerFx(
 			createAtmosphereBackgroundFx({
+				readLayoutFn: surface.readLayoutFn,
 				application,
 				textures,
 				readSamplesFn: lightingOwner.readBackgroundFn,

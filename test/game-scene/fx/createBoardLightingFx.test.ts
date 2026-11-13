@@ -1,3 +1,4 @@
+import type { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereBackgroundSchema";
 import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
 import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
 import { Effect } from "effect";
@@ -637,8 +638,9 @@ it("keeps shared-period drift through accepted midnight/catch-up and bounds tiny
 					};
 				}),
 		};
-		const background = {
+		const background: AtmosphereBackgroundSchema.Type = {
 			visible: true,
+			mode: "repeat",
 			bloom: 1,
 			materialUid: "clouds",
 			scale: 2,

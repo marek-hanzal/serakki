@@ -19,6 +19,7 @@ import type { SceneApplication } from "~/tile-rendering/service/SceneApplication
 interface Pose {
 	readonly weights: number[];
 	readonly offsets: number[];
+	readonly placements: Vector4[];
 	readonly images: Texture[];
 }
 
@@ -28,6 +29,7 @@ const readPoseFn = (object: Object3D | undefined): Pose => {
 	const result: Pose = {
 		weights: [],
 		offsets: [],
+		placements: [],
 		images: [],
 	};
 	const visited = new Set<Node>();
@@ -37,7 +39,10 @@ const readPoseFn = (object: Object3D | undefined): Pose => {
 		visited.add(node);
 		if (node instanceof UniformNode) {
 			if (typeof node.value === "number") result.weights.push(node.value);
-			if (node.value instanceof Vector4) result.offsets.push(node.value.w);
+			if (node.value instanceof Vector4) {
+				result.offsets.push(node.value.w);
+				result.placements.push(node.value.clone());
+			}
 			if (node.value instanceof Texture) result.images.push(node.value);
 		}
 		if (
@@ -86,6 +91,8 @@ export const createBackgroundHarnessFn = () => {
 			y: 0,
 			scale: 1,
 		},
+		readProjectedBoundsFn: (layout: { x: number; y: number; width: number; height: number }) =>
+			layout,
 		readCanvasPointFn: () => null,
 		addResizeListenerFx: () => Effect.succeed(() => undefined),
 		closeFx: Effect.void,

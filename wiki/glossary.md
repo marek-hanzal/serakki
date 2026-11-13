@@ -40,7 +40,7 @@ In Studio, open **Available → Set up rules** on the action or result you are e
 
 ## Background
 
-Decorative color and optional repeating Material behind a Board, visible around its edges and through holes. Camera parallax makes it move more slowly than the Board.
+Decorative color and optional centered or repeating Material behind a Board, visible around its edges and through holes. Camera parallax makes it move more slowly than the Board.
 
 In Studio, open an **Atmosphere → Timeline → Edit**, select a phase, then open **Background**. [Guide](studio/backgrounds.md).
 

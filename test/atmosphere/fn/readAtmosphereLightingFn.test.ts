@@ -48,6 +48,7 @@ const noon = {
 	},
 	background: {
 		visible: true,
+		mode: "repeat",
 		color: "#AABBFF",
 		scale: 2,
 		bloom: 0,

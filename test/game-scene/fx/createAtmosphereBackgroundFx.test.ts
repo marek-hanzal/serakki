@@ -50,7 +50,7 @@ const lightingFn = (
 });
 
 it("refreshes changed Material bytes, bounds edited palettes and retires a cold lease before late completion", async () => {
-	const { application, beforeRenderFn, captures, disposed, renderFn } =
+	const { application, beforeRenderFn, captures, disposed, renderFn, readPoseFn } =
 		createBackgroundHarnessFn();
 	const cold = Effect.runSync(Deferred.make<Texture>());
 	let block = false;
@@ -69,6 +69,15 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 	let material = createTestArtworkMaterial("background-v1");
 	const owner = Effect.runSync(
 		createAtmosphereBackgroundFx({
+			readLayoutFn: () => ({
+				x: 0,
+				y: 0,
+				width: 1600,
+				height: 600,
+				rows: 0,
+				columns: 0,
+				cellSize: 640,
+			}),
 			application,
 			textures,
 			readSamplesFn: () => samples,
@@ -76,6 +85,7 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 	);
 	const background: AtmosphereBackgroundSchema.Type = {
 		visible: true,
+		mode: "repeat",
 		bloom: 1,
 		materialUid: "background",
 		scale: 2,
@@ -202,8 +212,9 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 		].every((target) => disposed.has(target)),
 	).toBe(true);
 	for (let index = 0; index < 3; index++) {
-		const edited = {
+		const edited: AtmosphereBackgroundSchema.Type = {
 			...background,
+			mode: index === 0 ? "normal" : "repeat",
 			scale: 1 + index,
 		};
 		await Effect.runPromise(
@@ -218,8 +229,39 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 			{
 				background: edited,
 				weight: 1,
+				offset: 0.7,
 			},
 		];
+		if (index === 0) {
+			application.view.x = 100;
+			application.view.y = 150;
+			beforeRenderFn();
+			const centered = readPoseFn(root.children[0]).placements[0];
+			expect(centered?.toArray()).toEqual([
+				500,
+				300,
+				560,
+				0,
+			]);
+			application.view.x += 40;
+			application.view.y += 80;
+			beforeRenderFn();
+			expect(readPoseFn(root.children[0]).placements[0]?.toArray()).toEqual([
+				510,
+				320,
+				560,
+				0,
+			]);
+			const captured = Effect.runSync(owner.captureFx(samples));
+			samples = captured;
+			beforeRenderFn();
+			expect(readPoseFn(root.children[0]).placements[0]?.toArray()).toEqual([
+				510,
+				320,
+				560,
+				0,
+			]);
+		}
 		beforeRenderFn();
 		expect(root.children).toHaveLength(2);
 	}
@@ -249,6 +291,7 @@ it("preserves transition weights through clock handoff display and capture witho
 	const { application, beforeRenderFn, rendered, readPoseFn } = createBackgroundHarnessFn();
 	const a: AtmosphereBackgroundSchema.Type = {
 		visible: true,
+		mode: "repeat",
 		bloom: 1,
 		scale: 2,
 		color: "#112233",
@@ -308,6 +351,15 @@ it("preserves transition weights through clock handoff display and capture witho
 	};
 	const owner = Effect.runSync(
 		createAtmosphereBackgroundFx({
+			readLayoutFn: () => ({
+				x: 0,
+				y: 0,
+				width: 0,
+				height: 0,
+				rows: 0,
+				columns: 0,
+				cellSize: 640,
+			}),
 			application,
 			textures,
 			readSamplesFn: () => samples,
@@ -479,6 +531,7 @@ it("closes every unadopted appearance after a staged publication failure even wh
 	const materialDisposal = vi.spyOn(MeshBasicNodeMaterial.prototype, "dispose");
 	const background: AtmosphereBackgroundSchema.Type = {
 		visible: true,
+		mode: "repeat",
 		bloom: 1,
 		scale: 2,
 		color: "#112233",
@@ -491,6 +544,15 @@ it("closes every unadopted appearance after a staged publication failure even wh
 	};
 	const owner = Effect.runSync(
 		createAtmosphereBackgroundFx({
+			readLayoutFn: () => ({
+				x: 0,
+				y: 0,
+				width: 0,
+				height: 0,
+				rows: 0,
+				columns: 0,
+				cellSize: 640,
+			}),
 			application,
 			textures: {
 				acquireMaterialFn: () => {

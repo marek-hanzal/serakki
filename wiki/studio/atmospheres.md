@@ -40,7 +40,7 @@ An **[Atmosphere](../glossary.md#atmosphere)** [Rule](../glossary.md#rule) can c
 
 ## Add a background
 
-The **[Background](../glossary.md#background)** controls add a color and optional repeating [Material](../glossary.md#material) behind the [Board](../glossary.md#board), visible around its edges and through disabled-cell holes. Each timeline [phase](../glossary.md#atmosphere-phase) can have its own sky, with smooth blends and camera parallax.
+The **[Background](../glossary.md#background)** controls add a color and optional centered or repeating [Material](../glossary.md#material) behind the [Board](../glossary.md#board), visible around its edges and through disabled-cell holes. Each timeline [phase](../glossary.md#atmosphere-phase) can have its own sky, with smooth blends and camera parallax.
 
 [Create clouds, stars, and their transitions.](backgrounds.md)
 

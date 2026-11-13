@@ -1,3 +1,4 @@
+import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import { Effect, Exit, Fiber, Scope } from "effect";
 import { match, P } from "ts-pattern";
 import {
@@ -14,7 +15,16 @@ import {
 	Scene,
 	Vector4,
 } from "three/webgpu";
-import { positionLocal, screenCoordinate, texture, uniform, uv, vec2, vec4 } from "three/tsl";
+import {
+	positionLocal,
+	screenCoordinate,
+	texture,
+	uniform,
+	uv,
+	vec2,
+	color,
+	vec4,
+} from "three/tsl";
 import type { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereBackgroundSchema";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmosphereBackgroundSample } from "~/atmosphere/type/AtmosphereBackgroundSample";
@@ -66,6 +76,17 @@ const readBackgroundPosesFn = (
 	return poses;
 };
 
+const readOpticalPaddingFn = (definition: ArtworkMaterial["definition"]) =>
+	Math.max(
+		definition.emissive?.bloom.radius ?? 0,
+		(definition.glow?.bloom.radius ?? 0) +
+			Math.max(
+				Math.abs(definition.glow?.offset.x ?? 0),
+				Math.abs(definition.glow?.offset.y ?? 0),
+			) /
+				100,
+	);
+
 const bakeAppearanceFx = Effect.fnUntraced(function* (
 	background: AtmosphereBackgroundSchema.Type,
 	target: RenderTarget,
@@ -95,6 +116,11 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 		return;
 	}
 	const definition = artwork.definition;
+	const padding = background.mode === "normal" ? readOpticalPaddingFn(definition) : 0;
+	const imageSize = target.width / (1 + 2 * padding);
+	camera.left = camera.bottom = -padding * imageSize;
+	camera.right = camera.top = (1 + padding) * imageSize;
+	camera.updateProjectionMatrix();
 	const opticalMaterial = {
 		...definition,
 		emissive: match(definition)
@@ -154,8 +180,8 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 		new PlaneGeometry(1, 1).translate(0, 0.5, 0),
 		new MeshBasicNodeMaterial(),
 	);
-	sprite.scale.set(target.width, target.height, 1);
-	sprite.position.x = target.width / 2;
+	sprite.scale.set(imageSize, imageSize, 1);
+	sprite.position.x = imageSize / 2;
 	scene.add(sprite);
 	yield* Effect.addFinalizer(() =>
 		Effect.sync(() => sprite.geometry.dispose()).pipe(
@@ -243,33 +269,27 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 		glow: opticalMaterial.glow,
 		texture: loaded.glow,
 		bloom: loaded.glowBloom,
-		size: target.width,
+		size: imageSize,
 	}) ?? Effect.void;
-	const padding = Math.ceil(
-		Math.max(
-			definition.emissive?.bloom.radius ?? 0,
-			(definition.glow?.bloom.radius ?? 0) +
-				Math.max(
-					Math.abs(definition.glow?.offset.x ?? 0),
-					Math.abs(definition.glow?.offset.y ?? 0),
-				) /
-					100,
-		),
-	);
+
 	yield* renderFx;
 	try {
 		renderer.setRenderTarget(target);
 		renderer.autoClear = false;
 		scene.background = null;
 		camera.layers.set(1);
-		for (let y = -padding; y <= padding; y++)
-			for (let x = -padding; x <= padding; x++) {
+		const wrapPadding =
+			background.mode === "repeat" ? Math.ceil(readOpticalPaddingFn(definition)) : 0;
+		for (let y = -wrapPadding; y <= wrapPadding; y++)
+			for (let x = -wrapPadding; x <= wrapPadding; x++) {
 				// Every optical mesh shares the source footprint and is translated with the scene root.
-				camera.left = x * target.width;
-				camera.right = (x + 1) * target.width;
-				camera.bottom = y * target.height;
-				camera.top = (y + 1) * target.height;
-				camera.updateProjectionMatrix();
+				if (background.mode === "repeat") {
+					camera.left = x * target.width;
+					camera.right = (x + 1) * target.width;
+					camera.bottom = y * target.height;
+					camera.top = (y + 1) * target.height;
+					camera.updateProjectionMatrix();
+				}
 				renderer.render(scene, camera);
 			}
 	} finally {
@@ -278,15 +298,17 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 	}
 });
 
-/** Prepared periodic tiles and two bounded UV poses share the Board's accepted clock. */
+/** Prepared background appearances and two bounded UV poses share the Board's accepted clock. */
 export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroundFx")(function* ({
 	application,
 	textures,
 	readSamplesFn,
+	readLayoutFn,
 	enabled = true,
 }: {
 	readonly application: SceneApplication;
 	readonly textures: Pick<TextureStore, "acquireMaterialFn">;
+	readonly readLayoutFn: () => SurfaceLayout;
 	readonly readSamplesFn: () => readonly AtmosphereBackgroundSample[];
 	readonly enabled?: boolean;
 }) {
@@ -300,6 +322,7 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 		AtmosphereBackgroundSchema.Type,
 		{
 			readonly key: string;
+			readonly extent: number;
 			readonly scope: Scope.Closeable;
 			readonly target: RenderTarget;
 			readonly poses: readonly {
@@ -337,6 +360,14 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 			width: application.screen.width,
 			height: application.screen.height,
 		});
+		const bounds = application.readProjectedBoundsFn(readLayoutFn());
+		const centeredCamera = readBackgroundCameraFn({
+			x: application.view.x + (bounds.x + bounds.width / 2) * application.view.scale,
+			y: application.view.y + (bounds.y + bounds.height / 2) * application.view.scale,
+			zoom: application.view.scale,
+			width: application.screen.width,
+			height: application.screen.height,
+		});
 		const samples = readSamplesFn();
 		for (const [background, entry] of palette) {
 			const poses = readBackgroundPosesFn(samples, background);
@@ -345,6 +376,7 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 				palette.delete(background);
 				continue;
 			}
+			const placementCamera = background.mode === "normal" ? centeredCamera : camera;
 			for (const [index, pose] of entry.poses.entries()) {
 				const sample = poses[index];
 				pose.mesh.visible = sample !== undefined;
@@ -354,13 +386,14 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 						? entry.target.texture
 						: (entry.captures?.[sample.capture].texture ?? entry.target.texture);
 				pose.placement.value.set(
-					camera.x * application.renderer.getPixelRatio(),
-					camera.y * application.renderer.getPixelRatio(),
+					placementCamera.x * application.renderer.getPixelRatio(),
+					placementCamera.y * application.renderer.getPixelRatio(),
 					background.scale *
+						entry.extent *
 						boardCellSize *
 						camera.zoom *
 						application.renderer.getPixelRatio(),
-					sample.offset ?? 0,
+					background.mode === "repeat" ? (sample.offset ?? 0) : 0,
 				);
 				pose.weight.value = sample.weight;
 			}
@@ -397,11 +430,20 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 					toneMapped: false,
 				});
 				material.colorNode = firstImage
-					.sample(uv().sub(vec2(first?.offset ?? 0, 0)))
+					.sample(
+						uv().sub(vec2(background.mode === "repeat" ? (first?.offset ?? 0) : 0, 0)),
+					)
 					.rgb.mul((first?.weight ?? 0) / weight)
 					.add(
 						secondImage
-							.sample(uv().sub(vec2(second?.offset ?? 0, 0)))
+							.sample(
+								uv().sub(
+									vec2(
+										background.mode === "repeat" ? (second?.offset ?? 0) : 0,
+										0,
+									),
+								),
+							)
 							.rgb.mul((second?.weight ?? 0) / weight),
 					);
 				const quad = new QuadMesh(material),
@@ -518,9 +560,30 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 										.sub(placement.xy)
 										.div(placement.z)
 										.sub(vec2(placement.w, 0));
-									material.colorNode = image
-										.sample(vec2(repeat.x, repeat.y))
-										.rgb.mul(weight);
+									const coordinates =
+										background.mode === "normal" ? repeat.add(0.5) : repeat;
+									const sampled = image.sample(coordinates).rgb;
+									// The opaque color extends beyond the single image and its optical padding.
+									const appearance =
+										background.mode === "normal"
+											? coordinates.x
+													.greaterThanEqual(0)
+													.and(coordinates.x.lessThanEqual(1))
+													.and(coordinates.y.greaterThanEqual(0))
+													.and(coordinates.y.lessThanEqual(1))
+													.select(
+														sampled,
+														color(
+															new Color(
+																background.visible
+																	? (background.color ??
+																			"#000000")
+																	: "#000000",
+															),
+														),
+													)
+											: sampled;
+									material.colorNode = appearance.mul(weight);
 									material.vertexNode = vec4(positionLocal.xy, 1, 1);
 									const mesh = new Mesh(new PlaneGeometry(2, 2), material);
 									mesh.frustumCulled = false;
@@ -551,6 +614,10 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 								);
 								return {
 									key,
+									extent:
+										background.mode === "normal" && artwork !== undefined
+											? 1 + 2 * readOpticalPaddingFn(artwork.definition)
+											: 1,
 									scope: appearanceScope,
 									target,
 									poses,
