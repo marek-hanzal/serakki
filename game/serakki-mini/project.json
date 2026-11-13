@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794603183229,
+	"revision": 1794604069144,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -28586,8 +28586,25 @@
 					"materialUid": "9f51639e-82c5-4e01-9234-9f05e72aa16f",
 					"scale": 1
 				},
-				"conditions": [],
-				"description": "The ancient arch is awake. The way to the next chamber is open.",
+				"conditions": [
+					{
+						"root": {
+							"max": 0,
+							"not": false,
+							"query": {
+								"distance": "close",
+								"selector": {
+									"itemUid": "zhg9sl74arw89bpnhnr4rr52",
+									"type": "item"
+								}
+							},
+							"type": "range"
+						},
+						"title": "The red pedestal has moved away",
+						"uid": "a7e85f02-6d5d-4ff5-be3c-675939670300"
+					}
+				],
+				"description": "The nearby red orb keeps this arch awake. Leave its pedestal beside the arch to keep the way open.",
 				"interactions": [
 					{
 						"dragged": {
@@ -28609,6 +28626,20 @@
 							"type": "any"
 						},
 						"uid": "bd5027a15e0a6178f0d10faf"
+					}
+				],
+				"interval": [
+					{
+						"available": "a7e85f02-6d5d-4ff5-be3c-675939670300",
+						"intervalMs": 1000,
+						"outcome": [
+							{
+								"itemUid": "r7iubq0y4knwac5bjln17kh1",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "bc9ab80d-d8ea-4388-92fc-821a39040363"
 					}
 				],
 				"lighting": {
@@ -51968,8 +51999,39 @@
 					"materialUid": "3125acf9-712e-4e23-a8f9-0911d4720d4c",
 					"scale": 1
 				},
-				"conditions": [],
-				"description": "An empty arch, waiting for the light of an orb seated in the old stonework.",
+				"conditions": [
+					{
+						"root": {
+							"min": 1,
+							"not": false,
+							"query": {
+								"distance": "close",
+								"selector": {
+									"itemUid": "zhg9sl74arw89bpnhnr4rr52",
+									"type": "item"
+								}
+							},
+							"type": "range"
+						},
+						"title": "A red orb is seated beside the arch",
+						"uid": "81f97833-18a3-4c75-83a9-616ed6c17800"
+					}
+				],
+				"description": "Repair the red pedestal, seat its orb, then place it beside this arch. Its light will open the way while it stays nearby.",
+				"interval": [
+					{
+						"available": "81f97833-18a3-4c75-83a9-616ed6c17800",
+						"intervalMs": 1000,
+						"outcome": [
+							{
+								"itemUid": "h4po6mra8eairpng5bqj2wan",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "3d0921a8-048d-4176-9fc8-52c33e160ff9"
+					}
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -67195,7 +67257,7 @@
 					"scale": 1
 				},
 				"conditions": [],
-				"description": "# Before you fetch the paint\n\nThe red orb is ready. Its stand has had a less comfortable journey.\n\nWe keep tools **beside the work**, so a visitor need not return to the front desk every time something falls apart. A careful repair should be enough here.\n\nPlease leave some space around the doorways. Carrying a pedestal through a crowded room is nobody's favourite part of an exhibition.",
+				"description": "# Before you fetch the paint\n\nThe red orb is ready. Its stand has had a less comfortable journey.\n\nWe keep tools **beside the work**, so a visitor need not return to the front desk every time something falls apart. A careful repair should be enough here.\n\nPlease leave some space around the doorways. Carrying a pedestal through a crowded room is nobody's favourite part of an exhibition.\n\nSeat the red orb on its repaired stand, then move the whole pedestal **beside the empty arch**. It lends the doorway its light; move it away and the arch goes quiet again.",
 				"keywords": "reading lore Rain Supper Gallery welcome",
 				"title": "A Note for Gallery Visitors",
 				"trigger": "open",
@@ -108103,8 +108165,8 @@
 					},
 					{
 						"itemUid": "cnubhhuil3xc427yhkozdhvs",
-						"x": 2,
-						"y": 3
+						"x": 3,
+						"y": 4
 					},
 					{
 						"itemUid": "qd5ha5zxl5twv94yaphc27sp",
@@ -108206,6 +108268,14 @@
 					{
 						"x": 6,
 						"y": 6
+					},
+					{
+						"x": 3,
+						"y": 2
+					},
+					{
+						"x": 3,
+						"y": 3
 					}
 				],
 				"title": "Tess's Colour Galleries — Arrival",
