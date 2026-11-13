@@ -91,7 +91,11 @@ export const createArtworkGlowFx = Effect.fn("createArtworkGlowFx")(function* (
 				glow.material.map = texture;
 				glow.material.needsUpdate = true;
 			}
-			glow.scale.set(primary.scale.x, primary.scale.y, 1);
+			glow.scale.set(
+				primary.scale.x * definition.scale,
+				primary.scale.y * definition.scale,
+				1,
+			);
 			glow.position.set(
 				primary.position.x + (input.size * definition.offset.x) / 100,
 				primary.position.y + primary.scale.y / 2 - (input.size * definition.offset.y) / 100,

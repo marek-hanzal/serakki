@@ -54,6 +54,8 @@ Use **Transmission strength** to set how much light comes through, **Thickness a
 
 To light the wax from within and illuminate the Board, give the lit candle Item form an [Item light](atmospheres.md#make-a-lamp). In its Material, enable **Use Item's own light** and set **Item light X (%)** and **Item light Y (%)** to the wick's position, measured from the Artwork's top left. Use a [Material Variant](#change-appearance-with-a-condition) when the switch only changes appearance.
 
+Glow **Scale** controls the light image separately from the base Artwork: **1** keeps its size, **2** doubles it. Use a larger, softly transparent map for window rays that reach across several tiles. Scaling is centered on the Artwork canvas; align the ray origin with **Offset X/Y (%)**. The halo scales with the Glow image. Item size, shadows and Engine light stay unchanged.
+
 ## Make eyes glow
 
 Enable **[Emissive](../glossary.md#emissive)** and choose a map with colored eyes and black or transparent surroundings. Adjust **Color**, **Emission intensity**, **[Bloom](../glossary.md#bloom) intensity**, and **Bloom radius**. Without a map, emission covers the whole base silhouette. Inspect it with the preview’s **Darkness** option.

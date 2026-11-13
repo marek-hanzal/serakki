@@ -549,6 +549,21 @@ const GlowFields = ({
 				})
 			}
 		/>
+		<StudioNumberControl
+			name="material-glow-scale"
+			label="Glow scale"
+			description="Size of the Glow canvas relative to the base Artwork. 1 keeps its size; 2 doubles it. Enlarges the rays and their bloom around the canvas center; use Offset to align their origin."
+			min={0.25}
+			max={8}
+			step={0.05}
+			value={glow.scale}
+			onChangeFn={(scale) =>
+				onChangeFn({
+					...glow,
+					scale,
+				})
+			}
+		/>
 		<div className="grid grid-cols-2 gap-5">
 			<StudioNumberControl
 				name="material-glow-offset-x"
@@ -729,6 +744,7 @@ export const StudioMaterialForm = createClientOnlyFn(
 				.with("glow", () =>
 					controller.editFn({
 						glow: {
+							scale: 1,
 							artworkUid: "",
 							color: "#FFFFFF",
 							intensity: 1,

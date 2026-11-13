@@ -59,12 +59,13 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 			definition: {
 				...base.material.definition,
 				glow: {
+					scale: 2.5,
 					artworkUid: "glow",
 					color: "#FFFFFF",
 					intensity: 1,
 					offset: {
-						x: 0,
-						y: 0,
+						x: 50,
+						y: 25,
 					},
 					bloom: {
 						intensity: 1,
@@ -334,6 +335,14 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 					throw new Error("Missing Glow material.");
 				expect(mesh.visible).toBe(true);
 				expect(mesh.material.stencilWrite).toBe(false);
+				const ratio = mesh.name === "MaterialGlow" ? 2.5 : 3.5;
+				expect(mesh.scale.x).toBeCloseTo(visual.primary.scale.x * ratio);
+				expect(mesh.scale.y).toBeCloseTo(visual.primary.scale.y * ratio);
+				// Enlarging the canvas must retain the authored center and tile-based offset, even while held.
+				expect(mesh.position.x).toBeCloseTo(visual.primary.position.x + visual.size * 0.5);
+				expect(mesh.position.y).toBeCloseTo(
+					visual.primary.position.y + visual.primary.scale.y / 2 - visual.size * 0.25,
+				);
 			}
 		};
 		prepareFn();

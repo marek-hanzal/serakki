@@ -79,7 +79,7 @@ const readBackgroundPosesFn = (
 const readOpticalPaddingFn = (definition: ArtworkMaterial["definition"]) =>
 	Math.max(
 		definition.emissive?.bloom.radius ?? 0,
-		(definition.glow?.bloom.radius ?? 0) +
+		((definition.glow?.scale ?? 1) * (1 + 2 * (definition.glow?.bloom.radius ?? 0)) - 1) / 2 +
 			Math.max(
 				Math.abs(definition.glow?.offset.x ?? 0),
 				Math.abs(definition.glow?.offset.y ?? 0),

@@ -137,6 +137,7 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 			},
 		},
 		glow: {
+			scale: 1,
 			artworkUid: "surface-map",
 			color: "#FFFFFF",
 			intensity: 1,

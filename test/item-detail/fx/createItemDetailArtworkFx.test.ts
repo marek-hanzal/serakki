@@ -46,6 +46,7 @@ const material: MaterialSchema.Type = {
 		},
 	},
 	glow: {
+		scale: 1,
 		artworkUid: "glow",
 		color: "#20FF30",
 		intensity: 1,

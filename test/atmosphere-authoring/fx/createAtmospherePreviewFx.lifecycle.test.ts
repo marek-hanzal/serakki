@@ -631,6 +631,7 @@ it("retires Board, Item and queued thumbnail previews before pending material ma
 					},
 				},
 				glow: {
+					scale: 1,
 					artworkUid: "item-glow",
 					color: "#FFFFFF",
 					intensity: 1,

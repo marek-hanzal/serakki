@@ -76,6 +76,7 @@ const createItem = ({
 					: undefined,
 				glow: glow
 					? {
+							scale: 1,
 							artworkUid: `glow:${sourceUrl}`,
 							color: "#FFFFFF",
 							intensity: 2,

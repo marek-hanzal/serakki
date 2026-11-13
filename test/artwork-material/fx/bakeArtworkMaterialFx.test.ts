@@ -111,6 +111,7 @@ it("bakes exact prepared AVIFs, scalar channels, alpha geometry and weak indepen
 			},
 		},
 		glow: {
+			scale: 1,
 			artworkUid: "glow",
 			color: "#FFFFFF",
 			intensity: 1,

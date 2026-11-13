@@ -121,6 +121,13 @@ export const MaterialSchema = z
 			),
 		glow: z
 			.object({
+				scale: z
+					.number()
+					.min(0.25)
+					.max(8)
+					.describe(
+						"Glow canvas size relative to the base Artwork canvas, centered before the tile-based offset. Does not resize the Item or change incident light.",
+					),
 				artworkUid: IdSchema.describe(
 					"Independent sRGB emission Artwork. RGB and alpha own its light mask; base Artwork alpha does not clip it.",
 				),

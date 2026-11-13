@@ -144,7 +144,7 @@ const readItemPreviewFrameFn = (actors: Iterable<TileActor>, imageSize: number) 
 		includeSquareFn(
 			artwork.x + (visual.size * glow.offset.x) / 100,
 			artwork.y + artwork.size / 2 - (visual.size * glow.offset.y) / 100,
-			(artwork.size * (1 + 2 * spread)) / 2,
+			(artwork.size * glow.scale * (1 + 2 * spread)) / 2,
 		);
 	}
 	if (rectangles.length === 0)
