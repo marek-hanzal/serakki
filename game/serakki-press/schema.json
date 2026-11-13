@@ -699,6 +699,12 @@
 					"description": "Independent visual emission above lit world artwork and below UI. Neither casts shadows nor contributes Engine light; works without surface Emissive.",
 					"type": "object",
 					"properties": {
+						"scale": {
+							"type": "number",
+							"minimum": 0.25,
+							"maximum": 8,
+							"description": "Glow canvas size relative to the base Artwork canvas, centered before the tile-based offset. Does not resize the Item or change incident light."
+						},
 						"artworkUid": {
 							"description": "Independent sRGB emission Artwork. RGB and alpha own its light mask; base Artwork alpha does not clip it.",
 							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
@@ -755,6 +761,7 @@
 						}
 					},
 					"required": [
+						"scale",
 						"artworkUid",
 						"color",
 						"intensity",

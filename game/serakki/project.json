@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794575824580,
+	"revision": 1794589797894,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -88267,6 +88267,16 @@
 			"title": "Clay Quarry Specular"
 		},
 		{
+			"uid": "0149a320-0721-4ded-8603-9b86d73e67ff",
+			"type": "artwork",
+			"title": "Window Rays Rose"
+		},
+		{
+			"uid": "01574d49-9198-4eec-80a7-1a4e3bbb8f7d",
+			"type": "artwork",
+			"title": "Rose Roughness"
+		},
+		{
 			"uid": "016aada7-69fb-4266-95c1-f858c3ec91d2.material.mask",
 			"type": "material",
 			"title": "Steel"
@@ -88377,6 +88387,11 @@
 			"title": "Clay Bowl With Lye"
 		},
 		{
+			"uid": "05ec6357-1bd0-4e5d-989b-173d3c015a0d",
+			"type": "artwork",
+			"title": "Arched Stained Glass Windows Emission"
+		},
+		{
 			"uid": "05f05439-05c1-43ea-bb44-ce9a384be436",
 			"type": "artwork",
 			"title": "Dwarf Living Statue Specular"
@@ -88467,6 +88482,11 @@
 			"title": "Dirty Feather Duster Specular"
 		},
 		{
+			"uid": "08ed8192-3c22-4af6-9417-2a83bc689a5a",
+			"type": "artwork",
+			"title": "Folded Parchment Volume Normal"
+		},
+		{
 			"uid": "08f6d6fe-2c50-4397-8855-739fdc64e260",
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Stone Glow"
@@ -88520,6 +88540,11 @@
 			"uid": "0b1aa2f5-3e7b-4a66-99d9-4b0e73ef3f19",
 			"type": "artwork",
 			"title": "Dwarf Thickness"
+		},
+		{
+			"uid": "0b3705e4-9629-4f2c-b1fe-51fb36b13a10",
+			"type": "artwork",
+			"title": "Folded Parchment Detailed Roughness"
 		},
 		{
 			"uid": "0b672008-2623-451c-b199-fdbd34f21d85",
@@ -88630,6 +88655,11 @@
 			"uid": "0e0c5e97-14f5-43df-a84a-e88390c414b6",
 			"type": "artwork",
 			"title": "Stone Source Base With Painted Occlusion"
+		},
+		{
+			"uid": "0e0e5011-2bdd-4e98-8836-7a5636d314ca",
+			"type": "artwork",
+			"title": "Mosaic Stone Bench Volume Normal"
 		},
 		{
 			"uid": "0e1a3d7e-ec68-408c-b235-6592af48a0b5",
@@ -88912,6 +88942,11 @@
 			"title": "Dye Workshop Milk"
 		},
 		{
+			"uid": "16858179-2c98-40dc-b45b-4487a6f41fa3",
+			"type": "artwork",
+			"title": "Inlaid Limestone Wall Detailed Roughness"
+		},
+		{
 			"uid": "16a1f89a-8bb0-49a1-812a-8ceb371b4d5f.material.mask",
 			"type": "material",
 			"title": "Fire"
@@ -89057,6 +89092,11 @@
 			"title": "Coin Bag"
 		},
 		{
+			"uid": "1a841da3-ed7e-4c68-9583-13048253898d",
+			"type": "artwork",
+			"title": "Narrow Metallic"
+		},
+		{
 			"uid": "1aac3540-6c15-472f-bb5a-668ab94f3987.material.mask",
 			"type": "material",
 			"title": "Haunted Bed With Teddy Bear"
@@ -89075,6 +89115,11 @@
 			"uid": "1b439900-f2f7-4bab-bc5a-dbe2598803e1.material.mask",
 			"type": "material",
 			"title": "Foundation Chest"
+		},
+		{
+			"uid": "1bc6b04b-339b-42e4-a0b9-97b72120632f",
+			"type": "artwork",
+			"title": "Window Rays Rose"
 		},
 		{
 			"uid": "1be0d2d6-0fac-4a7e-9461-0265687fba8c.material.mask",
@@ -89110,6 +89155,16 @@
 			"uid": "1cce7eba-faeb-4d00-bcd8-8ae64a3694a4",
 			"type": "artwork",
 			"title": "Ribboned Copper Candlestick Volumetric Normal"
+		},
+		{
+			"uid": "1d452f74-735d-4d75-bb1d-f0beae4fa071",
+			"type": "artwork",
+			"title": "Pearl Lantern Transmission"
+		},
+		{
+			"uid": "1d63dc57-e536-4011-9e3a-eab4392a6d07",
+			"type": "artwork",
+			"title": "Cracked Gallery Wall Detailed Roughness"
 		},
 		{
 			"uid": "1d6b8608-b021-4228-b72a-c04e9f83150e.material.mask",
@@ -89160,6 +89215,11 @@
 			"uid": "1ebade93-1bf7-4a8e-baf0-f9ba4f7bd87b.material.mask",
 			"type": "material",
 			"title": "Fertilized Grain Field"
+		},
+		{
+			"uid": "1ec4b424-e7cd-4272-88b0-381c4456f8c7",
+			"type": "artwork",
+			"title": "Arched Stained Glass Windows Thickness"
 		},
 		{
 			"uid": "1ee123b3-e969-43ab-95d0-07d0957365b1.material.mask",
@@ -89232,6 +89292,11 @@
 			"title": "Gallery Colour Swatch Folio Normal"
 		},
 		{
+			"uid": "21b354f5-9036-41ca-8412-cc0442bf6984",
+			"type": "artwork",
+			"title": "Rose Transmission"
+		},
+		{
 			"uid": "21bd75c3-c2d2-41aa-998a-f9fac5b338e8",
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Active Glow"
@@ -89287,6 +89352,11 @@
 			"title": "Dwarf Carrying Firewood Thickness"
 		},
 		{
+			"uid": "23440686-05fc-4502-a10b-3ab5a2c09263",
+			"type": "artwork",
+			"title": "Rose Glow"
+		},
+		{
 			"uid": "235719ba-2f28-4377-8ade-e443a2ac4a04",
 			"type": "artwork",
 			"title": "Bent Armillary Sphere Albedo"
@@ -89330,6 +89400,11 @@
 			"uid": "24610f03-7835-4888-bbd7-ba570aadbf92",
 			"type": "artwork",
 			"title": "Dusty Wooden Sign Normal"
+		},
+		{
+			"uid": "24dd03c1-ae96-4f02-83b6-47570b250a26",
+			"type": "artwork",
+			"title": "Narrow Glow"
 		},
 		{
 			"uid": "24effedf-6fd2-4934-a359-5e355d8f2e2f",
@@ -89385,6 +89460,11 @@
 			"uid": "266a2869-d220-4c1e-860e-2c172fcbca92",
 			"type": "artwork",
 			"title": "Stone Block Specular"
+		},
+		{
+			"uid": "26889968-cb29-4dbf-89b2-2c80cf338f58",
+			"type": "artwork",
+			"title": "Gallery Folded Paint Notice Volume Normal"
 		},
 		{
 			"uid": "26ceadd4-e630-4a42-bdcf-4661f82e9eca",
@@ -89632,6 +89712,11 @@
 			"title": "Brass Telescope Without Lens Normal"
 		},
 		{
+			"uid": "2e2574f8-1de6-4981-ba45-d33168076351",
+			"type": "artwork",
+			"title": "Rolled Paintings Rack Volume Normal"
+		},
+		{
 			"uid": "2e6d80a3-7525-49b6-a742-fc145b1ec109",
 			"type": "artwork",
 			"title": "Dwarf Chopping Wood Thickness"
@@ -89725,6 +89810,11 @@
 			"uid": "3240a29a-aa40-40df-93cf-52c07f667b45.material.mask",
 			"type": "material",
 			"title": "Copper Pan With Roasted Coffee Beans"
+		},
+		{
+			"uid": "3263e32b-74ab-45c6-acd8-8196f3c47283",
+			"type": "artwork",
+			"title": "Rose Emission"
 		},
 		{
 			"uid": "328c6296-da90-42c3-8981-e7ae8fc34a42.material.mask",
@@ -89852,6 +89942,11 @@
 			"title": "Spoiled Pumpkin Seed"
 		},
 		{
+			"uid": "3704b128-49ce-43d1-9ad1-89932326daad",
+			"type": "artwork",
+			"title": "Pearl Lantern Albedo"
+		},
+		{
 			"uid": "372b217d-48b9-4cc4-9b23-15bbee7c078c.material.mask",
 			"type": "material",
 			"title": "Copper Bathtub"
@@ -89950,6 +90045,11 @@
 			"uid": "3948bb2a-5366-4567-917d-366ea39dba82",
 			"type": "artwork",
 			"title": "Reverse Stone Portal Metallic"
+		},
+		{
+			"uid": "397c0ab6-4d03-485e-94a0-0995e58491fd",
+			"type": "artwork",
+			"title": "Dormant Waygate Volume Normal"
 		},
 		{
 			"uid": "39875905-ff6b-4a48-b03c-030a8bc46582.material.mask",
@@ -90337,6 +90437,11 @@
 			"title": "Spoiled Cauldron"
 		},
 		{
+			"uid": "450f8c01-e109-4c6d-a53d-a4c77af116fc",
+			"type": "artwork",
+			"title": "Pearl Lantern Metallic"
+		},
+		{
 			"uid": "45254168-dcd1-4b67-8b04-c428de547b75.material.mask",
 			"type": "material",
 			"title": "Animal Bones T3"
@@ -90717,6 +90822,11 @@
 			"title": "Spoiled Grain Seed"
 		},
 		{
+			"uid": "513743ed-9492-410c-a624-dfc39074b193",
+			"type": "artwork",
+			"title": "Narrow Emission"
+		},
+		{
 			"uid": "5150dde3-7217-42aa-a7d7-8a9d569d664e",
 			"type": "artwork",
 			"title": "Hand Saw Albedo"
@@ -90770,6 +90880,11 @@
 			"uid": "526bb9be-132e-4e1d-98eb-773ecfac9dd1.material.mask",
 			"type": "material",
 			"title": "Hop Farm"
+		},
+		{
+			"uid": "52bfb6cf-2112-4fbe-8689-17a8c36ad4d1",
+			"type": "artwork",
+			"title": "Narrow Soft Glow"
 		},
 		{
 			"uid": "52f0c62d-91cc-450d-8015-24c297d37372.material.mask",
@@ -90840,6 +90955,11 @@
 			"uid": "54a4844a-6221-4be5-bac2-2bce747ce81f",
 			"type": "artwork",
 			"title": "Spoiled Raw Game Meat Specular"
+		},
+		{
+			"uid": "54ead8c4-2065-4d96-8acc-303b8a2f5073",
+			"type": "artwork",
+			"title": "Rose Normal"
 		},
 		{
 			"uid": "55239639-298e-49c7-ab19-5ace89c4dec6.material.mask",
@@ -91052,6 +91172,11 @@
 			"title": "Teddy Bear Normal"
 		},
 		{
+			"uid": "5b8b8782-cec8-42f7-8330-eb962e5ccd46",
+			"type": "artwork",
+			"title": "Narrow Thickness"
+		},
+		{
 			"uid": "5bb3033a-0e3e-4817-a30d-af97ad6e7908",
 			"type": "artwork",
 			"title": "Brazier Ash Roughness"
@@ -91110,6 +91235,11 @@
 			"uid": "5daff063-9cb2-42ac-a534-1cb0d692daf6.material.mask",
 			"type": "material",
 			"title": "Copper Pan With Fried Chicken"
+		},
+		{
+			"uid": "5dcfc770-246f-407a-b65b-a672abea64ca",
+			"type": "artwork",
+			"title": "Window Rays Triptych"
 		},
 		{
 			"uid": "5de61e01-8ea3-454b-abdd-43745d914a8a.material.mask",
@@ -91195,6 +91325,11 @@
 			"uid": "60bea5f2-da12-49d2-89a8-a60cd75ad11b",
 			"type": "artwork",
 			"title": "Well Specular"
+		},
+		{
+			"uid": "60e01fc9-b2b2-4bac-9951-2640e2dfe997",
+			"type": "artwork",
+			"title": "Pearl Lantern Emission"
 		},
 		{
 			"uid": "60f445a5-5e50-48e5-ab19-021170e7c158",
@@ -91467,6 +91602,11 @@
 			"title": "Cheese"
 		},
 		{
+			"uid": "6ac9fa86-39b0-4581-9989-3e1ce5832e30",
+			"type": "artwork",
+			"title": "Arched Stained Glass Windows Glow"
+		},
+		{
 			"uid": "6ae2ed55-e5e1-4682-8a7e-235f2902b44c",
 			"type": "artwork",
 			"title": "Pigment Workbench Normal"
@@ -91607,6 +91747,11 @@
 			"title": "Isometric Homeward Bridge Stone Albedo"
 		},
 		{
+			"uid": "6f82b62f-a2fd-4ff0-90ae-f727900bb65f",
+			"type": "artwork",
+			"title": "Cracked Gallery Wall Neutral Albedo"
+		},
+		{
 			"uid": "6fb71043-7c05-460c-9f0e-e00e0cbdf991",
 			"type": "artwork",
 			"title": "Brazier Firewood Specular"
@@ -91695,6 +91840,11 @@
 			"uid": "70f2210b-21fd-43f4-a71a-63e86fb1dc4e.material.mask",
 			"type": "material",
 			"title": "Bubble"
+		},
+		{
+			"uid": "71062b44-507d-4dbb-b298-9dd768b0ee5f",
+			"type": "artwork",
+			"title": "Pearl Lantern Roughness"
 		},
 		{
 			"uid": "715b5e2a-9209-4574-980e-2f2f38a71f6b.material.mask",
@@ -91887,6 +92037,11 @@
 			"title": "Candle Unlit"
 		},
 		{
+			"uid": "76658a3b-37b7-4135-bd99-0739ac158595",
+			"type": "artwork",
+			"title": "Pearl Lantern Normal"
+		},
+		{
 			"uid": "769235a8-e8ed-4e4a-90dd-cffe5974a045.material.mask",
 			"type": "material",
 			"title": "Lit Carved Pumpkin"
@@ -92052,6 +92207,11 @@
 			"title": "Sleeping Magpie Thickness"
 		},
 		{
+			"uid": "7aaf2860-c15c-447c-a377-9e2f633f1b4d",
+			"type": "artwork",
+			"title": "Window Rays Narrow"
+		},
+		{
 			"uid": "7abb3845-72bf-413e-a8de-04462ec66cc2",
 			"type": "artwork",
 			"title": "Roofed Stone Well Transmission"
@@ -92192,6 +92352,11 @@
 			"title": "Workshop Chopping Block Volumetric Normal"
 		},
 		{
+			"uid": "7f1a0561-cc39-45af-9798-7d5d3e30ac5c",
+			"type": "artwork",
+			"title": "Narrow Normal"
+		},
+		{
 			"uid": "7f22d0b9-f009-44c6-955f-3965cc42b29b",
 			"type": "artwork",
 			"title": "Flint And Steel Specular"
@@ -92285,6 +92450,11 @@
 			"uid": "81a4eb0d-1dce-46e5-b337-e77ecc8b597a",
 			"type": "artwork",
 			"title": "Dirty Blue Lens Transmission"
+		},
+		{
+			"uid": "81b47d7f-00ee-4e5a-bb38-1bcae66e9095",
+			"type": "artwork",
+			"title": "Arched Stained Glass Windows Normal"
 		},
 		{
 			"uid": "81be5531-b753-4830-90eb-10e87bd2b462",
@@ -92405,6 +92575,11 @@
 			"uid": "844d6eca-3ced-4f14-8ce9-8a9b1c6f8b2b",
 			"type": "artwork",
 			"title": "Wayfarers Watch Normal"
+		},
+		{
+			"uid": "8498143b-989c-4ca4-b790-61c0f802a9e0",
+			"type": "artwork",
+			"title": "Rose Metallic"
 		},
 		{
 			"uid": "851f96f5-79a9-496c-b9db-a5ff73106c68",
@@ -92537,6 +92712,11 @@
 			"title": "Sack With Grain"
 		},
 		{
+			"uid": "883ebd51-56f4-4670-b427-7674a41d25bf",
+			"type": "artwork",
+			"title": "Stone Portal – Opposite Orientation Volume Normal"
+		},
+		{
 			"uid": "8855bc56-dc96-4877-bfe9-9dfbd4f9f251",
 			"type": "artwork",
 			"title": "Gallery Folded Paint Notice Roughness"
@@ -92617,6 +92797,11 @@
 			"title": "Celestial Dust Catcher Metallic"
 		},
 		{
+			"uid": "8af59d41-7947-4c65-9718-5be4e295c8dd",
+			"type": "artwork",
+			"title": "Abstract Colour Sculpture Volume Normal"
+		},
+		{
 			"uid": "8b2eefcb-f13a-4171-a57c-607287c07979",
 			"type": "artwork",
 			"title": "Chest Key Roughness"
@@ -92645,6 +92830,11 @@
 			"uid": "8b985dce-a523-4557-838a-e1ab6e5aee2f",
 			"type": "artwork",
 			"title": "Dwarf With Lantern Metallic"
+		},
+		{
+			"uid": "8ba262a3-7d17-47ca-bc4c-daf7d7f69495",
+			"type": "artwork",
+			"title": "Cracked Gallery Wall Volume Normal"
 		},
 		{
 			"uid": "8ba2e041-3dc9-47f0-bf71-35657d4bcd25",
@@ -92775,6 +92965,11 @@
 			"uid": "8f11dfaa-57a0-455d-95cc-0be78bbf36ca",
 			"type": "artwork",
 			"title": "Isometric Partly Unboarded Waygate Glow"
+		},
+		{
+			"uid": "8f16915d-0692-4d63-8423-cf116d2bb28b",
+			"type": "artwork",
+			"title": "Narrow Albedo"
 		},
 		{
 			"uid": "8f17691c-f827-4e1d-b91a-46653d15a101.material.mask",
@@ -93547,6 +93742,11 @@
 			"title": "Chest Key Normal"
 		},
 		{
+			"uid": "a8eba437-17ba-49c1-8a1d-8f8edbedefd9",
+			"type": "artwork",
+			"title": "Window Rays Triptych"
+		},
+		{
 			"uid": "a92284b9-dd89-46f9-9bf8-ca2cc32c3f98",
 			"type": "artwork",
 			"title": "Ornamented Boarded Waygate Metallic"
@@ -93675,6 +93875,11 @@
 			"uid": "ad365287-d8ae-425f-bed4-3b506cb68d50.material.mask",
 			"type": "material",
 			"title": "Pig"
+		},
+		{
+			"uid": "ad5316f6-5660-4fe7-8128-57c55c935af3",
+			"type": "artwork",
+			"title": "Bronze Inlet Inspection Lantern Volume Normal"
 		},
 		{
 			"uid": "adc91d00-69f6-454c-8c5c-dbcd273c225d",
@@ -93992,6 +94197,11 @@
 			"title": "Arrow Down"
 		},
 		{
+			"uid": "b0413a7a-8392-42bf-b630-3464802b0c04",
+			"type": "artwork",
+			"title": "Inlaid Limestone Wall — Low Ruin Neutral Albedo"
+		},
+		{
 			"uid": "b04e6639-aae2-409b-9bb6-d001a2d5568d",
 			"type": "artwork",
 			"title": "Clay Vase With Flowers Rounded Normal"
@@ -94020,6 +94230,11 @@
 			"uid": "b0bd8aba-883f-48aa-af52-6deabed770cf.material.mask",
 			"type": "material",
 			"title": "Herb Seed"
+		},
+		{
+			"uid": "b0d31057-2069-4a09-9b50-8f108da1f661",
+			"type": "artwork",
+			"title": "Clay Vase With Flowers Volume Normal"
 		},
 		{
 			"uid": "b0fe8e52-33e3-4202-8617-bda381351ccf",
@@ -94132,6 +94347,11 @@
 			"title": "Book T3"
 		},
 		{
+			"uid": "b3a19613-9931-4fe6-b355-3ab023bb8498",
+			"type": "artwork",
+			"title": "Window Rays Narrow"
+		},
+		{
 			"uid": "b3c049cf-ecb3-4f32-a091-cf1cbd3ace8f",
 			"type": "artwork",
 			"title": "Dwarf Tea Break Roughness"
@@ -94192,6 +94412,11 @@
 			"title": "Majestic Magpie Statue Normal"
 		},
 		{
+			"uid": "b4e14509-045f-46a9-a694-b8d4a86bd319",
+			"type": "artwork",
+			"title": "Rose Soft Glow"
+		},
+		{
 			"uid": "b4e3d7d4-83e0-4b3b-8f1b-d23b33b4b313",
 			"type": "artwork",
 			"title": "Wood Planks"
@@ -94205,6 +94430,11 @@
 			"uid": "b4rizxi0ndgp0msf7iu03ftc",
 			"type": "artwork",
 			"title": "Leather Book Stack — Pristine"
+		},
+		{
+			"uid": "b519bc42-be00-450f-af6c-26e635d8d5f6",
+			"type": "artwork",
+			"title": "Broken Orb Pedestal Volume Normal"
 		},
 		{
 			"uid": "b51wxulwhjwdhlkjceqzd483",
@@ -94422,6 +94652,11 @@
 			"title": "Low Bookshelf Roughness"
 		},
 		{
+			"uid": "b9f57759-cc66-44c1-b47d-5ae1a6640ba5",
+			"type": "artwork",
+			"title": "Arched Stained Glass Windows Roughness"
+		},
+		{
 			"uid": "b9fc9d70-c84b-478b-8127-5c1f4c4796a7",
 			"type": "artwork",
 			"title": "Burning Root Bench Emission"
@@ -94515,6 +94750,11 @@
 			"uid": "bc6b44f0-7d08-414e-b648-160e25effb0b.material.mask",
 			"type": "material",
 			"title": "Flower Seed"
+		},
+		{
+			"uid": "bc9b2d0c-df6c-4656-a96a-254672699d9e",
+			"type": "artwork",
+			"title": "Inlaid Limestone Wall Neutral Albedo"
 		},
 		{
 			"uid": "bcc027e5-ce57-4b2e-a23f-294aad7206eb.material.mask",
@@ -94877,6 +95117,11 @@
 			"title": "Brazier Firelight Transmission"
 		},
 		{
+			"uid": "c0aba04a-20ae-45f9-a988-202bbf23e2a3",
+			"type": "artwork",
+			"title": "Pearl Lantern Glow"
+		},
+		{
 			"uid": "c0c9c970-de58-42d2-9547-c35d1f507b4b",
 			"type": "artwork",
 			"title": "Roofed Stone Well Roughness"
@@ -95182,6 +95427,11 @@
 			"title": "Rolling Ladder Volumetric Normal"
 		},
 		{
+			"uid": "c8e7912a-0e11-493c-b224-a02d3287f5b3",
+			"type": "artwork",
+			"title": "Inlaid Limestone Wall — Low Ruin Detailed Roughness"
+		},
+		{
 			"uid": "c8zrfc4k7gnp6k2jhsoxn9ss",
 			"type": "artwork",
 			"title": "Hand Water Pump"
@@ -95240,6 +95490,11 @@
 			"uid": "c9edc010-6302-44c1-b338-55f594b5330b",
 			"type": "artwork",
 			"title": "Clean Painters Brush Roughness"
+		},
+		{
+			"uid": "caae3b06-75c3-4e98-9dbe-9e00f3412c92",
+			"type": "artwork",
+			"title": "Narrow Roughness"
 		},
 		{
 			"uid": "cac3c82a-6038-49e6-bd5a-36a050fdb886",
@@ -95355,6 +95610,11 @@
 			"uid": "ce445fd9-fc42-4b1a-8bd4-3468078fd084",
 			"type": "artwork",
 			"title": "Empty Used Paint Barrel Volumetric Normal"
+		},
+		{
+			"uid": "ce571bfd-da5a-4da6-99de-d24eb8996783",
+			"type": "artwork",
+			"title": "Narrow Transmission"
 		},
 		{
 			"uid": "ce5c81ce-32ef-4f6b-83e4-585a3c579602",
@@ -95702,6 +95962,11 @@
 			"title": "Bio Waste"
 		},
 		{
+			"uid": "d2e390f9-da38-47b6-97ce-363da9319bc0",
+			"type": "artwork",
+			"title": "Paintling Portrait Volume Normal"
+		},
+		{
 			"uid": "d2eb50d1-1264-4694-940a-fa2c9670541e",
 			"type": "artwork",
 			"title": "Twisted Brass Candelabrum With Purple Candles Metallic"
@@ -95765,6 +96030,11 @@
 			"uid": "d43f1a4b-b58a-42c9-afec-8c4abea95119",
 			"type": "artwork",
 			"title": "Dwarf Chopping Wood Transmission"
+		},
+		{
+			"uid": "d448ec62-22fd-4945-a03c-d63d49fbcc9b",
+			"type": "artwork",
+			"title": "Inlaid Limestone Wall Volume Normal"
 		},
 		{
 			"uid": "d45f7c15-d420-4703-b86a-b81e62ecb3aa.material.mask",
@@ -96155,6 +96425,11 @@
 			"uid": "de02aaca-03ba-4a5c-afd9-534876d2ce39",
 			"type": "artwork",
 			"title": "Painter's Easel Metallic"
+		},
+		{
+			"uid": "de22c268-ec50-4aca-8629-95dde43ecf15",
+			"type": "artwork",
+			"title": "Pearl Lantern Thickness"
 		},
 		{
 			"uid": "de988fba-0068-48ca-92f0-3398fd375d83",
@@ -96602,6 +96877,11 @@
 			"title": "Gardener"
 		},
 		{
+			"uid": "e6735d41-344b-42a7-bdb6-150c39acb0ad",
+			"type": "artwork",
+			"title": "Inlaid Limestone Wall — Low Ruin Volume Normal"
+		},
+		{
 			"uid": "e67637e9-68e3-45e5-85e3-222226d6f4f0.material.mask",
 			"type": "material",
 			"title": "Cauldron With Beeswax"
@@ -96777,9 +97057,19 @@
 			"title": "Ornamented Burning Waygate Albedo"
 		},
 		{
+			"uid": "ebe94617-928d-4658-8b75-2e321bc7187c",
+			"type": "artwork",
+			"title": "Arched Stained Glass Windows Albedo"
+		},
+		{
 			"uid": "ebzwjjc7okyt1ijn92cy2uxy",
 			"type": "artwork",
 			"title": "Apple"
+		},
+		{
+			"uid": "ec0fb538-ce72-43fb-8596-fc977eb60556",
+			"type": "artwork",
+			"title": "Rose Thickness"
 		},
 		{
 			"uid": "ec1abb95-e2cb-4ba1-a723-3d154e8fb1cc.material.mask",
@@ -96790,6 +97080,11 @@
 			"uid": "ec341204-c082-4401-8125-3b9c254d6051.material.mask",
 			"type": "material",
 			"title": "Book T4"
+		},
+		{
+			"uid": "ec494d79-29b5-4612-bdec-7c9832c8ef8f",
+			"type": "artwork",
+			"title": "Arched Stained Glass Windows Transmission"
 		},
 		{
 			"uid": "ec7320b6-3a18-4466-81b4-54466d6e8729.material.mask",
@@ -96930,6 +97225,11 @@
 			"uid": "ef1767cb-3d31-48d6-b8e6-fbfdb0cdc9ec.material.mask",
 			"type": "material",
 			"title": "Filter Bank Depleted"
+		},
+		{
+			"uid": "ef2e3cf8-7929-4b39-a46f-8984ddaae1c2",
+			"type": "artwork",
+			"title": "Arched Stained Glass Windows Metallic"
 		},
 		{
 			"uid": "ef326fdf-0e23-42a5-85f7-d52c2c8f1787.material.mask",
@@ -97487,6 +97787,11 @@
 			"title": "Windmill"
 		},
 		{
+			"uid": "f83bef2e-71d2-45a1-924c-f115ad790814",
+			"type": "artwork",
+			"title": "Rose Albedo"
+		},
+		{
 			"uid": "f88e60cb-f00f-44f4-b2e5-083fa57acaef.material.mask",
 			"type": "material",
 			"title": "Scriptorium"
@@ -97550,6 +97855,11 @@
 			"uid": "f9df4571-1a8d-4d6b-ae9f-8e6e66cc4e0c",
 			"type": "artwork",
 			"title": "Dirty Blue Lens Thickness"
+		},
+		{
+			"uid": "f9f07934-fb03-4767-b84d-9e7ead923fde",
+			"type": "artwork",
+			"title": "Pearl Lantern Geometry Normal"
 		},
 		{
 			"uid": "f9kaykvhfo1r33s6nphuhvny",
@@ -97655,6 +97965,11 @@
 			"uid": "fbd245b4-ef53-4b9c-bdfb-ca30bf53d5fb.material.mask",
 			"type": "material",
 			"title": "Spoiled Flax Seed"
+		},
+		{
+			"uid": "fbf4c2f9-6365-4040-895d-c6eee6dbc404",
+			"type": "artwork",
+			"title": "Stone Chisel Volume Normal"
 		},
 		{
 			"uid": "fc1fa8d6-86fe-4ae3-a506-7aa7926ce9a6.material.mask",

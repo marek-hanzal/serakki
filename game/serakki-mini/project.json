@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794575863774,
+	"revision": 1794591339763,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -17,7 +17,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 1,
 									"color": "#101123",
 									"illumination": {
@@ -26,6 +25,7 @@
 									},
 									"materialUid": "8e781758-862e-49b3-87b5-b7adeb8f7328",
 									"maxBrightness": 0.85,
+									"mode": "repeat",
 									"saturation": 0.85,
 									"scale": 1.7,
 									"visible": true
@@ -56,7 +56,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 1,
 									"color": "#16182E",
 									"illumination": {
@@ -65,6 +64,7 @@
 									},
 									"materialUid": "8e781758-862e-49b3-87b5-b7adeb8f7328",
 									"maxBrightness": 0.75,
+									"mode": "repeat",
 									"saturation": 0.85,
 									"scale": 1.7,
 									"visible": true
@@ -94,7 +94,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 1,
 									"color": "#9899AE",
 									"illumination": {
@@ -103,6 +102,7 @@
 									},
 									"materialUid": "780f21e3-8053-436f-8097-38d2a4549a4e",
 									"maxBrightness": 0.75,
+									"mode": "repeat",
 									"saturation": 0.65,
 									"scale": 1.8,
 									"visible": true
@@ -137,7 +137,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 1,
 									"color": "#879BB5",
 									"illumination": {
@@ -146,6 +145,7 @@
 									},
 									"materialUid": "db50f688-2207-4f7c-a833-6ca2e3612e7d",
 									"maxBrightness": 0.75,
+									"mode": "repeat",
 									"saturation": 0.85,
 									"scale": 1.6,
 									"visible": true
@@ -181,7 +181,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 1,
 									"color": "#B8B6C0",
 									"illumination": {
@@ -190,6 +189,7 @@
 									},
 									"materialUid": "db50f688-2207-4f7c-a833-6ca2e3612e7d",
 									"maxBrightness": 0.85,
+									"mode": "repeat",
 									"saturation": 0.85,
 									"scale": 1.6,
 									"visible": true
@@ -219,7 +219,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 1,
 									"color": "#879BB5",
 									"illumination": {
@@ -228,6 +227,7 @@
 									},
 									"materialUid": "db50f688-2207-4f7c-a833-6ca2e3612e7d",
 									"maxBrightness": 0.75,
+									"mode": "repeat",
 									"saturation": 0.85,
 									"scale": 1.6,
 									"visible": true
@@ -263,7 +263,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 1,
 									"color": "#737991",
 									"illumination": {
@@ -272,6 +271,7 @@
 									},
 									"materialUid": "07570c87-f272-43fc-9873-073625188ae5",
 									"maxBrightness": 0.7,
+									"mode": "repeat",
 									"saturation": 0.6,
 									"scale": 1.8,
 									"visible": true
@@ -306,7 +306,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 1,
 									"color": "#33374F",
 									"illumination": {
@@ -315,6 +314,7 @@
 									},
 									"materialUid": "07570c87-f272-43fc-9873-073625188ae5",
 									"maxBrightness": 0.7,
+									"mode": "repeat",
 									"saturation": 0.55,
 									"scale": 1.8,
 									"visible": true
@@ -349,7 +349,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 1,
 									"color": "#16182E",
 									"illumination": {
@@ -358,6 +357,7 @@
 									},
 									"materialUid": "8e781758-862e-49b3-87b5-b7adeb8f7328",
 									"maxBrightness": 0.75,
+									"mode": "repeat",
 									"saturation": 0.85,
 									"scale": 1.7,
 									"visible": true
@@ -389,36 +389,6 @@
 			},
 			{
 				"lighting": {
-					"phases": [
-						{
-							"blend": {
-								"duration": 0
-							},
-							"frame": {
-								"bloom": 0,
-								"board": {
-									"color": "#FFD1EA",
-									"intensity": 0.65
-								},
-								"items": {
-									"color": "#D1D1D1",
-									"intensity": 0.65
-								},
-								"maxBrightness": 0.8,
-								"saturation": 0.75
-							},
-							"time": 0,
-							"title": "All day",
-							"uid": "9bbb976a-0de6-4ed4-ae0a-8b6153c6cad5"
-						}
-					],
-					"shadowCapacity": 1
-				},
-				"title": "Gallery",
-				"uid": "2d33aef5-bd42-44af-8446-2eb9a1cc29d2"
-			},
-			{
-				"lighting": {
 					"backgroundPeriod": 0,
 					"phases": [
 						{
@@ -427,7 +397,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0,
 									"color": "#C89F79",
 									"illumination": {
@@ -436,8 +405,9 @@
 									},
 									"materialUid": "c82431a6-20a0-4c0d-8dc3-b9b64ff83ca5",
 									"maxBrightness": 0.84,
+									"mode": "normal",
 									"saturation": 0.43,
-									"scale": 2.6,
+									"scale": 3.5,
 									"visible": true
 								},
 								"bloom": 0,
@@ -564,7 +534,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0,
 									"color": "#202832",
 									"illumination": {
@@ -572,6 +541,7 @@
 										"intensity": 0
 									},
 									"maxBrightness": 1,
+									"mode": "repeat",
 									"saturation": 1,
 									"scale": 1,
 									"visible": true
@@ -601,7 +571,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0,
 									"color": "#252F35",
 									"illumination": {
@@ -609,6 +578,7 @@
 										"intensity": 0
 									},
 									"maxBrightness": 1,
+									"mode": "repeat",
 									"saturation": 1,
 									"scale": 1,
 									"visible": true
@@ -703,32 +673,222 @@
 			},
 			{
 				"lighting": {
+					"backgroundPeriod": 0,
 					"phases": [
 						{
 							"blend": {
-								"duration": 0
+								"duration": 180
 							},
 							"frame": {
-								"bloom": 0,
+								"background": {
+									"bloom": 0.2,
+									"color": "#312F37",
+									"illumination": {
+										"color": "#A4AACF",
+										"intensity": 0.18
+									},
+									"materialUid": "98a60628-f864-428a-86e4-2269e6410c4c",
+									"maxBrightness": 0.28,
+									"mode": "normal",
+									"saturation": 0.72,
+									"scale": 3.5,
+									"visible": true
+								},
+								"bloom": 0.015,
 								"board": {
-									"color": "#E9DFD2",
-									"intensity": 0.5
+									"color": "#A4AACF",
+									"intensity": 0.105
 								},
 								"items": {
-									"color": "#EFE8E0",
-									"intensity": 0.54
+									"color": "#A4AACF",
+									"intensity": 0.14
 								},
-								"maxBrightness": 0.84,
-								"saturation": 0.92
+								"maxBrightness": 0.69,
+								"saturation": 0.77
 							},
 							"time": 0,
-							"title": "All day",
+							"title": "Moonlit Glass",
 							"uid": "b7510734-8d38-4f45-86e1-b23e774e8d48"
+						},
+						{
+							"blend": {
+								"duration": 150
+							},
+							"frame": {
+								"background": {
+									"bloom": 0.2,
+									"color": "#312F37",
+									"illumination": {
+										"color": "#CFC3D0",
+										"intensity": 0.25
+									},
+									"materialUid": "8a65a6c3-12c2-4749-814b-191e6ed254c0",
+									"maxBrightness": 0.34,
+									"mode": "normal",
+									"saturation": 0.72,
+									"scale": 3.5,
+									"visible": true
+								},
+								"bloom": 0.015,
+								"board": {
+									"color": "#CFC3D0",
+									"intensity": 0.23
+								},
+								"items": {
+									"color": "#CFC3D0",
+									"intensity": 0.28
+								},
+								"maxBrightness": 0.83,
+								"saturation": 0.86
+							},
+							"time": 300,
+							"title": "First Light",
+							"uid": "cc78e6b9-b348-44e6-8ac9-7b61dbc852a2"
+						},
+						{
+							"blend": {
+								"duration": 180
+							},
+							"frame": {
+								"background": {
+									"bloom": 0.2,
+									"color": "#312F37",
+									"illumination": {
+										"color": "#F2E1C7",
+										"intensity": 0.36
+									},
+									"materialUid": "0170e7ae-2549-48fd-8bcf-d85344e21eb2",
+									"maxBrightness": 0.44,
+									"mode": "normal",
+									"saturation": 0.72,
+									"scale": 3.5,
+									"visible": true
+								},
+								"bloom": 0.015,
+								"board": {
+									"color": "#F2E1C7",
+									"intensity": 0.39
+								},
+								"items": {
+									"color": "#F2E1C7",
+									"intensity": 0.44
+								},
+								"maxBrightness": 0.94,
+								"saturation": 0.95
+							},
+							"time": 480,
+							"title": "Morning Glass",
+							"uid": "107b121b-db68-4998-993d-8930eed05aa3"
+						},
+						{
+							"blend": {
+								"duration": 180
+							},
+							"frame": {
+								"background": {
+									"bloom": 0.2,
+									"color": "#312F37",
+									"illumination": {
+										"color": "#F2E6D4",
+										"intensity": 0.4
+									},
+									"materialUid": "90517685-e54c-416d-a90e-a9808a7fb466",
+									"maxBrightness": 0.47,
+									"mode": "normal",
+									"saturation": 0.72,
+									"scale": 3.5,
+									"visible": true
+								},
+								"bloom": 0.015,
+								"board": {
+									"color": "#F2E6D4",
+									"intensity": 0.43
+								},
+								"items": {
+									"color": "#F2E6D4",
+									"intensity": 0.48
+								},
+								"maxBrightness": 0.96,
+								"saturation": 0.94
+							},
+							"time": 720,
+							"title": "Golden Daylight",
+							"uid": "863c108e-1cdc-4886-abca-e8d2f4e7ae50"
+						},
+						{
+							"blend": {
+								"duration": 150
+							},
+							"frame": {
+								"background": {
+									"bloom": 0.2,
+									"color": "#312F37",
+									"illumination": {
+										"color": "#B9AECF",
+										"intensity": 0.26
+									},
+									"materialUid": "d02c56cf-9c90-425c-828f-597a5aee0576",
+									"maxBrightness": 0.35,
+									"mode": "normal",
+									"saturation": 0.72,
+									"scale": 3.5,
+									"visible": true
+								},
+								"bloom": 0.015,
+								"board": {
+									"color": "#B9AECF",
+									"intensity": 0.23
+								},
+								"items": {
+									"color": "#B9AECF",
+									"intensity": 0.29
+								},
+								"maxBrightness": 0.82,
+								"saturation": 0.84
+							},
+							"time": 1020,
+							"title": "Violet Dusk",
+							"uid": "0be6e62b-050e-4e38-8760-4588146f8396"
+						},
+						{
+							"blend": {
+								"duration": 180
+							},
+							"frame": {
+								"background": {
+									"bloom": 0.2,
+									"color": "#312F37",
+									"illumination": {
+										"color": "#A7AECF",
+										"intensity": 0.2
+									},
+									"materialUid": "a5242e04-92e8-4d29-92d1-03fe51da6f62",
+									"maxBrightness": 0.29,
+									"mode": "normal",
+									"saturation": 0.72,
+									"scale": 3.5,
+									"visible": true
+								},
+								"bloom": 0.015,
+								"board": {
+									"color": "#A7AECF",
+									"intensity": 0.12
+								},
+								"items": {
+									"color": "#A7AECF",
+									"intensity": 0.16
+								},
+								"maxBrightness": 0.72,
+								"saturation": 0.78
+							},
+							"time": 1200,
+							"title": "Evening Glass",
+							"uid": "219d4d58-6f6a-4c7a-ae27-232ef6c153e2"
 						}
 					],
 					"shadowCapacity": 1
 				},
-				"title": "Galleries • Warm Limestone",
+				"title": "Galleries • Stained Glass",
 				"uid": "d6504e8b-0963-5478-b4c7-36fd077bee35"
 			},
 			{
@@ -801,7 +961,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0,
 									"color": "#624E46",
 									"illumination": {
@@ -810,6 +969,7 @@
 									},
 									"materialUid": "e5d96dd4-9c18-49c6-aeeb-6745b3ba7aa8",
 									"maxBrightness": 0.7,
+									"mode": "repeat",
 									"saturation": 0.16,
 									"scale": 2.45,
 									"visible": true
@@ -836,7 +996,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0,
 									"color": "#624E46",
 									"illumination": {
@@ -845,6 +1004,7 @@
 									},
 									"materialUid": "e5d96dd4-9c18-49c6-aeeb-6745b3ba7aa8",
 									"maxBrightness": 0.7,
+									"mode": "repeat",
 									"saturation": 0.17,
 									"scale": 2.45,
 									"visible": true
@@ -871,7 +1031,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0,
 									"color": "#624E46",
 									"illumination": {
@@ -880,6 +1039,7 @@
 									},
 									"materialUid": "e5d96dd4-9c18-49c6-aeeb-6745b3ba7aa8",
 									"maxBrightness": 0.7,
+									"mode": "repeat",
 									"saturation": 0.44,
 									"scale": 2.45,
 									"visible": true
@@ -909,7 +1069,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0,
 									"color": "#624E46",
 									"illumination": {
@@ -918,6 +1077,7 @@
 									},
 									"materialUid": "e5d96dd4-9c18-49c6-aeeb-6745b3ba7aa8",
 									"maxBrightness": 0.7,
+									"mode": "repeat",
 									"saturation": 0.51,
 									"scale": 2.45,
 									"visible": true
@@ -947,7 +1107,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0,
 									"color": "#624E46",
 									"illumination": {
@@ -956,6 +1115,7 @@
 									},
 									"materialUid": "e5d96dd4-9c18-49c6-aeeb-6745b3ba7aa8",
 									"maxBrightness": 0.7,
+									"mode": "repeat",
 									"saturation": 0.55,
 									"scale": 2.45,
 									"visible": true
@@ -985,7 +1145,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0,
 									"color": "#624E46",
 									"illumination": {
@@ -994,6 +1153,7 @@
 									},
 									"materialUid": "e5d96dd4-9c18-49c6-aeeb-6745b3ba7aa8",
 									"maxBrightness": 0.7,
+									"mode": "repeat",
 									"saturation": 0.49,
 									"scale": 2.45,
 									"visible": true
@@ -1023,7 +1183,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0,
 									"color": "#624E46",
 									"illumination": {
@@ -1032,6 +1191,7 @@
 									},
 									"materialUid": "e5d96dd4-9c18-49c6-aeeb-6745b3ba7aa8",
 									"maxBrightness": 0.7,
+									"mode": "repeat",
 									"saturation": 0.43,
 									"scale": 2.45,
 									"visible": true
@@ -1061,7 +1221,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0,
 									"color": "#624E46",
 									"illumination": {
@@ -1070,6 +1229,7 @@
 									},
 									"materialUid": "e5d96dd4-9c18-49c6-aeeb-6745b3ba7aa8",
 									"maxBrightness": 0.7,
+									"mode": "repeat",
 									"saturation": 0.17,
 									"scale": 2.45,
 									"visible": true
@@ -1106,7 +1266,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0.35,
 									"color": "#4F4B54",
 									"illumination": {
@@ -1115,6 +1274,7 @@
 									},
 									"materialUid": "ce644b4e-f079-40f9-a55b-c9e819db1db3",
 									"maxBrightness": 0.85,
+									"mode": "repeat",
 									"saturation": 0.18,
 									"scale": 3.4,
 									"visible": true
@@ -1150,7 +1310,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0.35,
 									"color": "#4F4B54",
 									"illumination": {
@@ -1159,6 +1318,7 @@
 									},
 									"materialUid": "ce644b4e-f079-40f9-a55b-c9e819db1db3",
 									"maxBrightness": 0.85,
+									"mode": "repeat",
 									"saturation": 0.18,
 									"scale": 3.4,
 									"visible": true
@@ -1194,7 +1354,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0.35,
 									"color": "#8C8174",
 									"illumination": {
@@ -1203,6 +1362,7 @@
 									},
 									"materialUid": "ce644b4e-f079-40f9-a55b-c9e819db1db3",
 									"maxBrightness": 0.85,
+									"mode": "repeat",
 									"saturation": 0.3,
 									"scale": 3.4,
 									"visible": true
@@ -1238,7 +1398,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0.35,
 									"color": "#8C8174",
 									"illumination": {
@@ -1247,6 +1406,7 @@
 									},
 									"materialUid": "ce644b4e-f079-40f9-a55b-c9e819db1db3",
 									"maxBrightness": 0.85,
+									"mode": "repeat",
 									"saturation": 0.3,
 									"scale": 3.4,
 									"visible": true
@@ -1282,7 +1442,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0.35,
 									"color": "#8C8174",
 									"illumination": {
@@ -1291,6 +1450,7 @@
 									},
 									"materialUid": "ce644b4e-f079-40f9-a55b-c9e819db1db3",
 									"maxBrightness": 0.85,
+									"mode": "repeat",
 									"saturation": 0.3,
 									"scale": 3.4,
 									"visible": true
@@ -1326,7 +1486,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0.35,
 									"color": "#8C8174",
 									"illumination": {
@@ -1335,6 +1494,7 @@
 									},
 									"materialUid": "ce644b4e-f079-40f9-a55b-c9e819db1db3",
 									"maxBrightness": 0.85,
+									"mode": "repeat",
 									"saturation": 0.3,
 									"scale": 3.4,
 									"visible": true
@@ -1370,7 +1530,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0.35,
 									"color": "#70636D",
 									"illumination": {
@@ -1379,6 +1538,7 @@
 									},
 									"materialUid": "ce644b4e-f079-40f9-a55b-c9e819db1db3",
 									"maxBrightness": 0.85,
+									"mode": "repeat",
 									"saturation": 0.3,
 									"scale": 3.4,
 									"visible": true
@@ -1414,7 +1574,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0.35,
 									"color": "#70636D",
 									"illumination": {
@@ -1423,6 +1582,7 @@
 									},
 									"materialUid": "ce644b4e-f079-40f9-a55b-c9e819db1db3",
 									"maxBrightness": 0.85,
+									"mode": "repeat",
 									"saturation": 0.3,
 									"scale": 3.4,
 									"visible": true
@@ -1458,7 +1618,6 @@
 							},
 							"frame": {
 								"background": {
-									"mode": "repeat",
 									"bloom": 0.35,
 									"color": "#4F4B54",
 									"illumination": {
@@ -1467,6 +1626,7 @@
 									},
 									"materialUid": "ce644b4e-f079-40f9-a55b-c9e819db1db3",
 									"maxBrightness": 0.85,
+									"mode": "repeat",
 									"saturation": 0.18,
 									"scale": 3.4,
 									"visible": true
@@ -1944,12 +2104,12 @@
 					},
 					"source": {
 						"color": "#FFDFB5",
-						"intensity": 1.32,
+						"intensity": 1.7,
 						"itemTint": {
 							"color": "#FFF0DA",
-							"strength": 0.82
+							"strength": 0.55
 						},
-						"radius": 4.25,
+						"radius": 4.1,
 						"saturation": 0.93
 					}
 				},
@@ -81525,6 +81685,511 @@
 				"trigger": "open",
 				"ui": "production",
 				"uid": "7d5f4c12-0eb5-475d-b33b-b8807a0bd6f3"
+			},
+			"743d627c-9b20-46f9-a258-992392b04355": {
+				"artwork": {
+					"alternatives": [
+						{
+							"conditionUid": "56a19a7f-4ca9-4403-8412-7f72746e1443",
+							"materialUid": "58725501-425a-4812-8ac3-d14721897a31"
+						},
+						{
+							"conditionUid": "1024d95e-0b32-4699-8377-61c7029e09bb",
+							"materialUid": "4b26ee9b-c9d4-4b17-856b-4707bd6b6dea"
+						},
+						{
+							"conditionUid": "cb5b700d-f189-4516-af2c-28f26695a396",
+							"materialUid": "33a931a3-963e-4825-9998-7b67b840dde0"
+						},
+						{
+							"conditionUid": "93f19c60-99b2-4847-b669-ef4af029ae37",
+							"materialUid": "24f66d28-de42-43ac-9a99-a13effc47497"
+						},
+						{
+							"conditionUid": "5b02447a-4e3a-4dce-8334-e0fe9616c481",
+							"materialUid": "c705faa1-0abf-4389-bdd5-e699cb45f92d"
+						},
+						{
+							"conditionUid": "09989863-0e9d-42e1-ad26-1d2c6548fb93",
+							"materialUid": "9df328f7-1887-4331-8599-13cd56d365b5"
+						}
+					],
+					"materialUid": "11bb3e00-241f-48f1-b79e-cfd562f7d1d4",
+					"scale": 0.9
+				},
+				"conditions": [
+					{
+						"root": {
+							"atmosphereUid": "d6504e8b-0963-5478-b4c7-36fd077bee35",
+							"not": false,
+							"phaseUid": "b7510734-8d38-4f45-86e1-b23e774e8d48",
+							"space": {
+								"type": "origin"
+							},
+							"type": "atmosphere-phase"
+						},
+						"title": "Moonlit Glass",
+						"uid": "56a19a7f-4ca9-4403-8412-7f72746e1443"
+					},
+					{
+						"root": {
+							"atmosphereUid": "d6504e8b-0963-5478-b4c7-36fd077bee35",
+							"not": false,
+							"phaseUid": "cc78e6b9-b348-44e6-8ac9-7b61dbc852a2",
+							"space": {
+								"type": "origin"
+							},
+							"type": "atmosphere-phase"
+						},
+						"title": "First Light",
+						"uid": "1024d95e-0b32-4699-8377-61c7029e09bb"
+					},
+					{
+						"root": {
+							"atmosphereUid": "d6504e8b-0963-5478-b4c7-36fd077bee35",
+							"not": false,
+							"phaseUid": "107b121b-db68-4998-993d-8930eed05aa3",
+							"space": {
+								"type": "origin"
+							},
+							"type": "atmosphere-phase"
+						},
+						"title": "Morning Glass",
+						"uid": "cb5b700d-f189-4516-af2c-28f26695a396"
+					},
+					{
+						"root": {
+							"atmosphereUid": "d6504e8b-0963-5478-b4c7-36fd077bee35",
+							"not": false,
+							"phaseUid": "863c108e-1cdc-4886-abca-e8d2f4e7ae50",
+							"space": {
+								"type": "origin"
+							},
+							"type": "atmosphere-phase"
+						},
+						"title": "Golden Daylight",
+						"uid": "93f19c60-99b2-4847-b669-ef4af029ae37"
+					},
+					{
+						"root": {
+							"atmosphereUid": "d6504e8b-0963-5478-b4c7-36fd077bee35",
+							"not": false,
+							"phaseUid": "0be6e62b-050e-4e38-8760-4588146f8396",
+							"space": {
+								"type": "origin"
+							},
+							"type": "atmosphere-phase"
+						},
+						"title": "Violet Dusk",
+						"uid": "5b02447a-4e3a-4dce-8334-e0fe9616c481"
+					},
+					{
+						"root": {
+							"atmosphereUid": "d6504e8b-0963-5478-b4c7-36fd077bee35",
+							"not": false,
+							"phaseUid": "219d4d58-6f6a-4c7a-ae27-232ef6c153e2",
+							"space": {
+								"type": "origin"
+							},
+							"type": "atmosphere-phase"
+						},
+						"title": "Evening Glass",
+						"uid": "09989863-0e9d-42e1-ad26-1d2c6548fb93"
+					}
+				],
+				"description": "Light slips between the coloured panes. Nobody remembers who left the windows standing after the walls came down.",
+				"lighting": {
+					"occlusionColor": "#D2CCD5",
+					"shadow": false,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#E1DEF5",
+						"intensity": 1.05,
+						"itemTint": {
+							"color": "#E8E3F3",
+							"strength": 0.25
+						},
+						"radius": 4,
+						"saturation": 0.35
+					}
+				},
+				"title": "Arched Stained Glass Windows",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "743d627c-9b20-46f9-a258-992392b04355"
+			},
+			"11dbf8ef-deef-4d4b-868c-ad65a78a319a": {
+				"artwork": {
+					"alternatives": [
+						{
+							"conditionUid": "1bc33b65-103c-4097-8cf0-da3b12dce289",
+							"materialUid": "ad074010-4efb-4c00-ac8a-e146dd451524"
+						},
+						{
+							"conditionUid": "5ca040f6-445f-4bf5-8ad4-9bcafd7072b2",
+							"materialUid": "d04a262a-92b3-4dcd-8bb9-02034eb87b50"
+						},
+						{
+							"conditionUid": "4beb6917-945a-47a6-97f3-bfdcd857bd5e",
+							"materialUid": "328f62a8-9ff9-4959-927a-5edb9a353a49"
+						},
+						{
+							"conditionUid": "4af47689-d177-4123-834a-38c00d9398af",
+							"materialUid": "7c9eb5e6-f576-4ff4-b3f9-4cebf0ac014e"
+						},
+						{
+							"conditionUid": "1590465d-7e0c-4e14-b961-e80c6637854b",
+							"materialUid": "9d628357-4956-4da5-8050-cfda3694d361"
+						},
+						{
+							"conditionUid": "66779a86-3fd6-4bda-9933-bae1e53b56cb",
+							"materialUid": "9f559907-820d-4054-bfbf-08c37d91cf0a"
+						}
+					],
+					"materialUid": "f09c01a5-f886-4de2-b7b6-624574ed5b02",
+					"scale": 0.72
+				},
+				"conditions": [
+					{
+						"root": {
+							"atmosphereUid": "d6504e8b-0963-5478-b4c7-36fd077bee35",
+							"not": false,
+							"phaseUid": "b7510734-8d38-4f45-86e1-b23e774e8d48",
+							"space": {
+								"type": "origin"
+							},
+							"type": "atmosphere-phase"
+						},
+						"title": "Moonlit Glass",
+						"uid": "1bc33b65-103c-4097-8cf0-da3b12dce289"
+					},
+					{
+						"root": {
+							"atmosphereUid": "d6504e8b-0963-5478-b4c7-36fd077bee35",
+							"not": false,
+							"phaseUid": "cc78e6b9-b348-44e6-8ac9-7b61dbc852a2",
+							"space": {
+								"type": "origin"
+							},
+							"type": "atmosphere-phase"
+						},
+						"title": "First Light",
+						"uid": "5ca040f6-445f-4bf5-8ad4-9bcafd7072b2"
+					},
+					{
+						"root": {
+							"atmosphereUid": "d6504e8b-0963-5478-b4c7-36fd077bee35",
+							"not": false,
+							"phaseUid": "107b121b-db68-4998-993d-8930eed05aa3",
+							"space": {
+								"type": "origin"
+							},
+							"type": "atmosphere-phase"
+						},
+						"title": "Morning Glass",
+						"uid": "4beb6917-945a-47a6-97f3-bfdcd857bd5e"
+					},
+					{
+						"root": {
+							"atmosphereUid": "d6504e8b-0963-5478-b4c7-36fd077bee35",
+							"not": false,
+							"phaseUid": "863c108e-1cdc-4886-abca-e8d2f4e7ae50",
+							"space": {
+								"type": "origin"
+							},
+							"type": "atmosphere-phase"
+						},
+						"title": "Golden Daylight",
+						"uid": "4af47689-d177-4123-834a-38c00d9398af"
+					},
+					{
+						"root": {
+							"atmosphereUid": "d6504e8b-0963-5478-b4c7-36fd077bee35",
+							"not": false,
+							"phaseUid": "0be6e62b-050e-4e38-8760-4588146f8396",
+							"space": {
+								"type": "origin"
+							},
+							"type": "atmosphere-phase"
+						},
+						"title": "Violet Dusk",
+						"uid": "1590465d-7e0c-4e14-b961-e80c6637854b"
+					},
+					{
+						"root": {
+							"atmosphereUid": "d6504e8b-0963-5478-b4c7-36fd077bee35",
+							"not": false,
+							"phaseUid": "219d4d58-6f6a-4c7a-ae27-232ef6c153e2",
+							"space": {
+								"type": "origin"
+							},
+							"type": "atmosphere-phase"
+						},
+						"title": "Evening Glass",
+						"uid": "66779a86-3fd6-4bda-9933-bae1e53b56cb"
+					}
+				],
+				"description": "A circle of coloured glass, still catching light long after the wall was lost.",
+				"lighting": {
+					"occlusionColor": "#D2CCD5",
+					"shadow": false,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#E8E3FA",
+						"intensity": 1.15,
+						"itemTint": {
+							"color": "#ECE6EF",
+							"strength": 0.22
+						},
+						"radius": 3.7,
+						"saturation": 0.3
+					}
+				},
+				"title": "Round Stained Glass Rose Window",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "11dbf8ef-deef-4d4b-868c-ad65a78a319a"
+			},
+			"09ed4708-1e18-421f-b15d-42a724e1078e": {
+				"artwork": {
+					"alternatives": [
+						{
+							"conditionUid": "ff6f7282-5245-498a-8b20-8f00e1a02e88",
+							"materialUid": "f3d9162c-57ff-4316-b99c-bb5329522319"
+						},
+						{
+							"conditionUid": "bac62f09-a5df-4eab-b344-adbfee6aca91",
+							"materialUid": "78b84591-6831-4881-9720-8379a0b62252"
+						},
+						{
+							"conditionUid": "867de079-ff32-4716-88dc-d718dc780559",
+							"materialUid": "e71fb0fd-2671-4288-af7c-fb47990d2516"
+						},
+						{
+							"conditionUid": "7d3e81eb-8efc-4162-99c3-944d01489a33",
+							"materialUid": "488b1aa3-9669-44bb-9672-0b61bdc6d176"
+						},
+						{
+							"conditionUid": "f8930598-9c09-4bfe-ba09-60fd81c4f0d6",
+							"materialUid": "4e5693ea-dc5d-4417-9a3a-4605b70c2e01"
+						},
+						{
+							"conditionUid": "bc613517-6be6-4778-93d4-75bd65153fb5",
+							"materialUid": "36990d6c-8340-4396-b633-a7f244d3c423"
+						}
+					],
+					"materialUid": "7683e011-230b-4ca0-ad6f-a56dc9b1f352",
+					"scale": 0.86
+				},
+				"conditions": [
+					{
+						"root": {
+							"atmosphereUid": "d6504e8b-0963-5478-b4c7-36fd077bee35",
+							"not": false,
+							"phaseUid": "b7510734-8d38-4f45-86e1-b23e774e8d48",
+							"space": {
+								"type": "origin"
+							},
+							"type": "atmosphere-phase"
+						},
+						"title": "Moonlit Glass",
+						"uid": "ff6f7282-5245-498a-8b20-8f00e1a02e88"
+					},
+					{
+						"root": {
+							"atmosphereUid": "d6504e8b-0963-5478-b4c7-36fd077bee35",
+							"not": false,
+							"phaseUid": "cc78e6b9-b348-44e6-8ac9-7b61dbc852a2",
+							"space": {
+								"type": "origin"
+							},
+							"type": "atmosphere-phase"
+						},
+						"title": "First Light",
+						"uid": "bac62f09-a5df-4eab-b344-adbfee6aca91"
+					},
+					{
+						"root": {
+							"atmosphereUid": "d6504e8b-0963-5478-b4c7-36fd077bee35",
+							"not": false,
+							"phaseUid": "107b121b-db68-4998-993d-8930eed05aa3",
+							"space": {
+								"type": "origin"
+							},
+							"type": "atmosphere-phase"
+						},
+						"title": "Morning Glass",
+						"uid": "867de079-ff32-4716-88dc-d718dc780559"
+					},
+					{
+						"root": {
+							"atmosphereUid": "d6504e8b-0963-5478-b4c7-36fd077bee35",
+							"not": false,
+							"phaseUid": "863c108e-1cdc-4886-abca-e8d2f4e7ae50",
+							"space": {
+								"type": "origin"
+							},
+							"type": "atmosphere-phase"
+						},
+						"title": "Golden Daylight",
+						"uid": "7d3e81eb-8efc-4162-99c3-944d01489a33"
+					},
+					{
+						"root": {
+							"atmosphereUid": "d6504e8b-0963-5478-b4c7-36fd077bee35",
+							"not": false,
+							"phaseUid": "0be6e62b-050e-4e38-8760-4588146f8396",
+							"space": {
+								"type": "origin"
+							},
+							"type": "atmosphere-phase"
+						},
+						"title": "Violet Dusk",
+						"uid": "f8930598-9c09-4bfe-ba09-60fd81c4f0d6"
+					},
+					{
+						"root": {
+							"atmosphereUid": "d6504e8b-0963-5478-b4c7-36fd077bee35",
+							"not": false,
+							"phaseUid": "219d4d58-6f6a-4c7a-ae27-232ef6c153e2",
+							"space": {
+								"type": "origin"
+							},
+							"type": "atmosphere-phase"
+						},
+						"title": "Evening Glass",
+						"uid": "bc613517-6be6-4778-93d4-75bd65153fb5"
+					}
+				],
+				"description": "The glass bends the light; the mason seems to have taken that as permission.",
+				"lighting": {
+					"occlusionColor": "#D2CCD5",
+					"shadow": false,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#F4E9D6",
+						"intensity": 1.15,
+						"itemTint": {
+							"color": "#ECE6EF",
+							"strength": 0.22
+						},
+						"radius": 3.7,
+						"saturation": 0.3
+					}
+				},
+				"title": "Crooked Arched Stained Glass Window",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "09ed4708-1e18-421f-b15d-42a724e1078e"
+			},
+			"a04a1c49-a3b1-4ce2-9bfc-2b717da10650": {
+				"artwork": {
+					"materialUid": "6785bc62-4f40-4523-b42a-abdff7b9a3bb",
+					"scale": 0.76
+				},
+				"conditions": [
+					{
+						"root": {
+							"max": 1019.9999,
+							"min": 480,
+							"not": false,
+							"type": "time"
+						},
+						"title": "Daylight hours",
+						"uid": "9999c5a6-1b10-4205-83c7-ac75c4187150"
+					}
+				],
+				"description": "A pearl of warm light, held in brass curls. The mason gave its pedestal the same ornaments as the windows.",
+				"interval": [
+					{
+						"available": "9999c5a6-1b10-4205-83c7-ac75c4187150",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"itemUid": "d7e9e882-9cef-4b81-97a6-949612bc796d",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "8d210ebd-67c8-4f1b-b14c-f5402e417816"
+					}
+				],
+				"lighting": {
+					"occlusionColor": "#D2CCD5",
+					"shadow": false,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFE4B4",
+						"intensity": 1.7,
+						"itemTint": {
+							"color": "#FFE7C3",
+							"strength": 0.35
+						},
+						"radius": 4,
+						"saturation": 0.38
+					}
+				},
+				"title": "Pearl Lantern",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "a04a1c49-a3b1-4ce2-9bfc-2b717da10650"
+			},
+			"d7e9e882-9cef-4b81-97a6-949612bc796d": {
+				"artwork": {
+					"materialUid": "5340ebb0-f30f-4581-a25a-c72c7aebb39a",
+					"scale": 0.76
+				},
+				"conditions": [
+					{
+						"root": {
+							"max": 1019.9999,
+							"min": 480,
+							"not": true,
+							"type": "time"
+						},
+						"title": "Outside daylight hours",
+						"uid": "8547d956-bb78-4bc3-93c0-2506f1494a82"
+					}
+				],
+				"description": "Daylight rests in the pearl glass. When the gallery grows dim, its warm light returns.",
+				"interval": [
+					{
+						"available": "8547d956-bb78-4bc3-93c0-2506f1494a82",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"itemUid": "a04a1c49-a3b1-4ce2-9bfc-2b717da10650",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "223b59aa-702f-4e9c-b845-e2bab7041df0"
+					}
+				],
+				"lighting": {
+					"occlusionColor": "#D2CCD5",
+					"shadow": false,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Unlit Pearl Lantern",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "d7e9e882-9cef-4b81-97a6-949612bc796d"
 			}
 		},
 		"materials": [
@@ -81710,7 +82375,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Lamp Rack",
 				"uid": "049dcd92-3cb2-4641-8dc0-a90b7ad136c5"
@@ -81952,7 +82618,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "2cf09fab-59e2-43b7-8699-651ef59dd7c1",
@@ -82088,7 +82755,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Burning Root Bench",
 				"uid": "07e7bdb4-967c-4e42-9130-6bfc8a814378"
@@ -82353,7 +83021,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "p6echq2tr7wee9amd1k2qlra",
@@ -82731,7 +83400,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "p6echq2tr7wee9amd1k2qlra",
@@ -82904,7 +83574,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Burning Flowerpot",
 				"uid": "129c6af0-6e18-4d79-a5dd-24f09dfe05c4"
@@ -83268,7 +83939,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "19635397-5e4f-4d2c-8625-352f5d99bf00",
@@ -83571,7 +84243,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Burning Fern Planter",
 				"uid": "1cafd1e1-db33-4c05-bbec-c69d76cdf1c6"
@@ -83842,9 +84515,9 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "d74cc870-9a27-4723-9ea5-8992e13cada1",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "7e6d886a-6a6d-4c83-9b89-9c0d616aadfe",
+					"influence": 1,
+					"strength": 1.5
 				},
 				"roughness": {
 					"artworkUid": "a9aeb392-08f1-45d0-9d42-cf1866cc2d06",
@@ -84148,7 +84821,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"factor": 0
@@ -84312,7 +84986,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "d832aaf8-76bd-4d23-92c8-13a40ef32de5",
@@ -84485,7 +85160,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Burning Low Hedge",
 				"uid": "2af7ceef-b48a-4232-a3e8-9e8956213e4a"
@@ -84682,7 +85358,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Green Glass Reading Lamp — Pristine Lit",
 				"uid": "2da58234-7da9-45c1-8936-57cbad2bb3b5"
@@ -84748,7 +85425,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Burning Blossom Sapling",
 				"uid": "2e2c5544-8a97-4632-96ab-0970a55da077"
@@ -84939,7 +85617,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Glowing Astral Lantern",
 				"uid": "2f3cecd2-a130-4687-a7d1-1768f5329ce6"
@@ -84987,7 +85666,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"normal": {
 					"artworkUid": "66ad6190-1e87-460b-8f9b-4929e2b61f9c",
@@ -85059,7 +85739,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Burning Bonsai Planter",
 				"uid": "2ff5e4a6-c67b-42bf-b892-2d625e43ff35"
@@ -85102,9 +85783,9 @@
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "3139a0b6-e668-401f-a142-2ffc362f5466",
-					"influence": 0.9,
-					"strength": 1.15
+					"artworkUid": "2489e3dc-46f0-4a9a-9686-75543e4a82a8",
+					"influence": 1,
+					"strength": 1.55
 				},
 				"roughness": {
 					"artworkUid": "114249fc-2541-400f-94cf-9d121cb15d8f",
@@ -85232,7 +85913,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Corruption",
 				"uid": "31794040-dc3e-4b44-a17b-1c9ef4a064c5"
@@ -85498,7 +86180,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "p6echq2tr7wee9amd1k2qlra",
@@ -85674,8 +86357,8 @@
 				},
 				"normal": {
 					"artworkUid": "dlmjvdsrllm8u8fqyzi5736f",
-					"influence": 0.875,
-					"strength": 1
+					"influence": 1,
+					"strength": 1.25
 				},
 				"roughness": {
 					"factor": 0.22
@@ -85865,7 +86548,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"factor": 0
@@ -86163,7 +86847,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"normal": {
 					"artworkUid": "a06c61ce-7377-4f96-9abf-2f15f030035d",
@@ -86227,7 +86912,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "aad0ee2f-dd92-49df-9a20-176451c0d7b0",
@@ -86291,7 +86977,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "7e11c178-37d8-40ef-baba-7887963c28d4",
@@ -86363,7 +87050,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Burning Fern Border",
 				"uid": "3cca694e-4f2c-4185-b93a-1f11b06e7ef1"
@@ -86405,9 +87093,9 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "0931a411-a908-4a52-ac87-fddd784c104f",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "902ea481-0352-42e2-937f-4c5c126421c7",
+					"influence": 1,
+					"strength": 1.5
 				},
 				"roughness": {
 					"artworkUid": "8105a721-86fb-4ac9-9eba-650380ff5497",
@@ -87060,7 +87748,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Burning Rosette Stone",
 				"uid": "47f6bd9d-3d1b-4fde-bcb3-e029f049b8e2"
@@ -87296,9 +87985,9 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "4ce49447-291d-48c9-94a9-ed0a37e4ec89",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "0d55fe99-c179-41d9-84a5-98b83bf13e8b",
+					"influence": 1,
+					"strength": 1.55
 				},
 				"roughness": {
 					"artworkUid": "d0615cb9-dd81-4df7-a58a-f223f5b82372",
@@ -87468,12 +88157,12 @@
 				"uid": "4d926ede-0363-426b-97a6-07dd42a3061a"
 			},
 			{
-				"artworkUid": "f90983dc-95f2-48e5-97aa-d9534d9dfc01",
+				"artworkUid": "233441aa-7d91-4d88-954a-841b4487ce1f",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.890625,
-						"left": 0.078125,
-						"right": 0.919921875,
+						"left": 0.076171875,
+						"right": 0.921875,
 						"top": 0.234375
 					},
 					"mask": {
@@ -87482,17 +88171,20 @@
 						"width": 512
 					}
 				},
+				"metallic": {
+					"factor": 0
+				},
 				"normal": {
-					"artworkUid": "4db2cd94-5eac-4dab-aa9f-8bdb41c1c30a",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "1b2e7c9f-4373-421c-8f31-52eba5fc19b0",
+					"influence": 1,
+					"strength": 1.55
 				},
 				"roughness": {
-					"artworkUid": "16bca449-6aa7-412d-a647-5fb22df8abd6",
+					"artworkUid": "ff600907-eff6-48bb-a057-a22a068a2c40",
 					"factor": 1
 				},
 				"specular": {
-					"factor": 0.26
+					"factor": 0.35
 				},
 				"title": "Inlaid Limestone Wall",
 				"uid": "4e0cfaba-d759-563e-9dd9-1bf8e0ee6db5"
@@ -87680,7 +88372,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "2cf09fab-59e2-43b7-8699-651ef59dd7c1",
@@ -87834,7 +88527,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "p6echq2tr7wee9amd1k2qlra",
@@ -87965,9 +88659,9 @@
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "893bcf42-276b-4cfb-bc9d-003738c443e6",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "6e908187-2bf0-44ed-94e1-b9a003667675",
+					"influence": 1,
+					"strength": 1.35
 				},
 				"roughness": {
 					"artworkUid": "p0zh2v4oxb83drngdlbo1lvp",
@@ -88302,7 +88996,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "2cf09fab-59e2-43b7-8699-651ef59dd7c1",
@@ -88534,7 +89229,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "b633f6b9-5668-45de-a25d-f49ae9b45379",
@@ -88830,7 +89526,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "a779ef6a-b664-4057-bffc-64a58092dff6",
@@ -88930,7 +89627,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "818324cb-85a7-4aba-8327-4f70f5f395c0",
@@ -89024,7 +89722,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "p6echq2tr7wee9amd1k2qlra",
@@ -89211,7 +89910,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Burning Leafstone Cap Sprout",
 				"uid": "66d26c5a-5e0e-41f1-9713-552ef0fb0730"
@@ -89438,7 +90138,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "2cf09fab-59e2-43b7-8699-651ef59dd7c1",
@@ -89667,7 +90368,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "p6echq2tr7wee9amd1k2qlra",
@@ -89830,7 +90532,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Burning Pebble Cap Sprout",
 				"uid": "6f34c43e-76ca-4ad9-84a0-aaaaf3833354"
@@ -90192,7 +90895,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "42cb5951-c78e-411c-b461-db3029c6b1b6",
@@ -90245,9 +90949,9 @@
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "4895a4d4-6d37-4091-915c-85f8dc5f42b1",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "94bdebe0-eac8-47ec-88f5-07987f7d775f",
+					"influence": 1,
+					"strength": 1.45
 				},
 				"roughness": {
 					"artworkUid": "923f8866-34f1-4d68-a47a-9072b7a0f9c4",
@@ -90379,7 +91083,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Green Glass Sconce",
 				"uid": "73f6dec2-7ea4-4537-9684-ee6cb498373f"
@@ -90516,7 +91221,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "z7029npaayo964i90f2q10ch",
@@ -90886,9 +91592,9 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "99ab557b-4b4d-49b2-8a2d-257b00ae0f7d",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "ce8982f3-53de-4fd7-8b8f-d37f7caddd71",
+					"influence": 1,
+					"strength": 1.3
 				},
 				"roughness": {
 					"artworkUid": "d707faa0-27fa-4e5c-9110-e2988b641857",
@@ -90963,12 +91669,12 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "s0zm9084z74t6fyf8284oa94",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "a58c2209-b131-42ac-91d6-e25a5d024cef",
+					"influence": 1,
+					"strength": 1.3
 				},
 				"roughness": {
-					"artworkUid": "gukak99kwhjy6mur95zcqqcq",
+					"artworkUid": "8792cae3-73fa-4bdf-9e34-48adf72a9abe",
 					"factor": 1
 				},
 				"specular": {
@@ -91267,7 +91973,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"factor": 0
@@ -91485,7 +92192,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Purple Orb On Pedestal",
 				"uid": "82c25d51-1dec-48d6-b820-b0830e8b7aea"
@@ -91569,7 +92277,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Yellow Orb On Pedestal",
 				"uid": "833b3fcb-647f-47c1-8008-06331c84358f"
@@ -92009,13 +92718,13 @@
 				"uid": "880615b0-cc75-43aa-842f-bdb4e426103e"
 			},
 			{
-				"artworkUid": "6e548c36-54e4-4b4a-8c4e-e1cecaffc2fc",
+				"artworkUid": "7c28f4f3-301c-437d-a286-0c0117b0555b",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.87109375,
-						"left": 0.07421875,
-						"right": 0.921875,
-						"top": 0.3125
+						"bottom": 0.873046875,
+						"left": 0.072265625,
+						"right": 0.923828125,
+						"top": 0.310546875
 					},
 					"mask": {
 						"height": 512,
@@ -92023,17 +92732,20 @@
 						"width": 512
 					}
 				},
+				"metallic": {
+					"factor": 0
+				},
 				"normal": {
-					"artworkUid": "1cc6d537-dc0e-43a2-a9bf-511ef1dcee5c",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "4ec2a638-0b2e-4db5-b6d7-4b2d5a6309e5",
+					"influence": 1,
+					"strength": 1.55
 				},
 				"roughness": {
-					"artworkUid": "cbc7f1b6-09e2-410e-9009-eae7cd290250",
+					"artworkUid": "5c0e39a0-0a44-48b1-9690-d1fa38054ccb",
 					"factor": 1
 				},
 				"specular": {
-					"factor": 0.26
+					"factor": 0.35
 				},
 				"title": "Cracked Gallery Wall",
 				"uid": "885f88a7-a8e1-4371-8e9b-72671fdc88ba"
@@ -92081,7 +92793,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"normal": {
 					"artworkUid": "3360fc1c-7279-45c4-a8cc-611156a20504",
@@ -92403,7 +93116,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "2cf09fab-59e2-43b7-8699-651ef59dd7c1",
@@ -92485,7 +93199,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "380986db-ad1a-46ef-97c3-22d7eab6879a",
@@ -92640,16 +93355,17 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "6260ff3b-2e5f-4c28-a3fa-f181c056ab39",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "e5d8e3a0-deea-4703-9e9b-dea3e36f04c9",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "b7593b6c-e67f-4cf0-b779-62dd612d9970",
+					"influence": 1,
+					"strength": 1.3
 				},
 				"roughness": {
 					"artworkUid": "7f6be497-679b-4ddb-8d10-922c573faa96",
@@ -92891,7 +93607,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Burning Sandstone Cap Sprout",
 				"uid": "92228c58-b850-4f54-93d6-c1b094821d10"
@@ -93081,7 +93798,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "2cf09fab-59e2-43b7-8699-651ef59dd7c1",
@@ -93677,7 +94395,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "2cf09fab-59e2-43b7-8699-651ef59dd7c1",
@@ -93718,9 +94437,9 @@
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "12b77d24-ad2d-4bce-af66-30f711354f61",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "40938c99-a7a4-41b1-8ab2-7c7567a2ca2a",
+					"influence": 1,
+					"strength": 1.5
 				},
 				"roughness": {
 					"artworkUid": "12b5f62a-c74b-46d4-9956-6b734045d681",
@@ -93914,16 +94633,17 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "a5a016e4-0001-4a49-85a2-993cd6080f36",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "3139a0b6-e668-401f-a142-2ffc362f5466",
-					"influence": 0.9,
-					"strength": 1.15
+					"artworkUid": "2489e3dc-46f0-4a9a-9686-75543e4a82a8",
+					"influence": 1,
+					"strength": 1.55
 				},
 				"roughness": {
 					"artworkUid": "114249fc-2541-400f-94cf-9d121cb15d8f",
@@ -94125,7 +94845,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "2cf09fab-59e2-43b7-8699-651ef59dd7c1",
@@ -94489,7 +95210,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "a779ef6a-b664-4057-bffc-64a58092dff6",
@@ -94667,7 +95389,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "p6echq2tr7wee9amd1k2qlra",
@@ -94821,7 +95544,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "a6434f39-ea3c-40cb-9efd-4f5487db5c01",
@@ -94935,7 +95659,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Burning Round Hedge",
 				"uid": "a9dcd987-796e-418c-9df4-9988be9073d2"
@@ -95068,7 +95793,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"factor": 0
@@ -95223,7 +95949,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "p6echq2tr7wee9amd1k2qlra",
@@ -95806,7 +96533,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Blue Orb On Pedestal",
 				"uid": "b6bda507-bb89-47eb-8a42-7699b70968f9"
@@ -96082,7 +96810,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Red Orb On Pedestal",
 				"uid": "ba17f8f9-013a-4418-b06a-ed34987bbf5e"
@@ -96549,7 +97278,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "dd94fa9c-4358-4288-9d60-485be7e2c23c",
@@ -96779,7 +97509,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Burning Willow Sapling",
 				"uid": "c224b5fb-87e0-418d-aa91-be94d3f80e23"
@@ -97041,7 +97772,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Lit Enchanted Jack-o-Lantern",
 				"uid": "c5734897-495b-4b16-9e86-a7a3f0f0a349"
@@ -97411,7 +98143,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "99e3ed21-004f-4f20-895c-9f66208dc84f",
@@ -97564,7 +98297,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Burning Grass Stone",
 				"uid": "cab4eeff-cf78-4f35-be10-e13729c12420"
@@ -98142,9 +98876,9 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "00ba9fa8-13e6-4036-a059-4ad04d6a9a8d",
+					"artworkUid": "c29bf032-6751-484a-a894-4b5e2261275d",
 					"influence": 1,
-					"strength": 1.3
+					"strength": 1.45
 				},
 				"roughness": {
 					"artworkUid": "fd6ad044-01a1-4a43-af72-8b6871b9655c",
@@ -98606,7 +99340,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Lamp Rack (Emissive FFD48A)",
 				"uid": "dcfcfd6c-dc5c-5ea6-aec7-77eb80ffdd74"
@@ -98786,7 +99521,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "19635397-5e4f-4d2c-8625-352f5d99bf00",
@@ -99012,7 +99748,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Burning Clover Stones",
 				"uid": "e217de59-160c-4fdb-9051-b4fba2afd1df"
@@ -99417,7 +100154,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Lotus Candelabrum",
 				"uid": "e702e603-3999-4738-8032-73bc14cdd0cb"
@@ -99710,7 +100448,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "bb5100aa-2132-481b-93a8-b1b8b4853ac5",
@@ -100199,7 +100938,8 @@
 					"offset": {
 						"x": 80,
 						"y": -0.05
-					}
+					},
+					"scale": 1
 				},
 				"title": "Shutter Lantern Narrow",
 				"uid": "f36c9e61-205f-41a1-9fb9-0b8605c19970"
@@ -100247,7 +100987,8 @@
 					"offset": {
 						"x": 64.66,
 						"y": -3.14
-					}
+					},
+					"scale": 1
 				},
 				"title": "Shutter Lantern Diffuse",
 				"uid": "f3705af6-aaec-4ba6-b0b7-bcbe72e2933e"
@@ -100342,7 +101083,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "0fe109fa-acdf-4e2e-adc8-eeb21e6b1aad",
@@ -100614,7 +101356,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "c7126415-9e3f-4955-97b0-5acaa97d611b",
@@ -100839,7 +101582,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"title": "Green Orb On Pedestal",
 				"uid": "fad49f12-6c29-48dc-908a-2a24b9b47110"
@@ -100898,13 +101642,13 @@
 				"uid": "fc62f66a-13c8-4057-a9cc-46da44c863a1"
 			},
 			{
-				"artworkUid": "fe85ae2c-8621-4480-846e-ee127ec658a7",
+				"artworkUid": "56ad36ea-c9d8-42fc-b859-f727cf725f55",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.888671875,
-						"left": 0.0703125,
-						"right": 0.9296875,
-						"top": 0.490234375
+						"bottom": 0.890625,
+						"left": 0.068359375,
+						"right": 0.931640625,
+						"top": 0.48828125
 					},
 					"mask": {
 						"height": 512,
@@ -100912,17 +101656,20 @@
 						"width": 512
 					}
 				},
+				"metallic": {
+					"factor": 0
+				},
 				"normal": {
-					"artworkUid": "8c78aa09-e149-4f8c-a3f6-138249613591",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "aa8bcd8a-4c97-4f4a-9fd0-5d93c0879b78",
+					"influence": 1,
+					"strength": 1.55
 				},
 				"roughness": {
-					"artworkUid": "545456e1-ccc3-4a20-a041-f8b46d3d83e3",
+					"artworkUid": "57f14e7e-7742-41cf-ab27-51595cc61475",
 					"factor": 1
 				},
 				"specular": {
-					"factor": 0.26
+					"factor": 0.35
 				},
 				"title": "Inlaid Limestone Wall — Low Ruin",
 				"uid": "fca987fa-10db-5c0c-abef-ddbecc77114d"
@@ -101214,7 +101961,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "60ebd7b1-f843-4771-a75c-10b74dcd0eed",
@@ -101548,7 +102296,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "8765798b-3d1c-4451-9b29-e497751c5c94",
@@ -101727,7 +102476,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "4abe5539-b26e-4859-8a48-98cf2d5f33f1",
@@ -101855,7 +102605,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "1a8e67cc-521a-41e2-b041-986978538f7d",
@@ -101937,7 +102688,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "a5b94ad4-931f-435d-91e1-13bd1abb30d2",
@@ -102009,7 +102761,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "a5b94ad4-931f-435d-91e1-13bd1abb30d2",
@@ -102186,7 +102939,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "948c51c2-9fd4-47e0-854d-9e9d706aec73",
@@ -102460,7 +103214,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "74f60223-0d6d-4d43-8572-26c33d2814fb",
@@ -102964,7 +103719,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "d69347d9-8218-4707-a991-1a52a13cd33a",
@@ -103036,7 +103792,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"roughness": {
 					"factor": 1
@@ -103128,7 +103885,8 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "fbfef33c-f4b1-4eb0-b284-cc582b319096",
@@ -103192,16 +103950,17 @@
 					"offset": {
 						"x": 0,
 						"y": 0
-					}
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "a167f68b-9f81-4028-9c64-a909da7de69d",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "fb912811-49cd-4759-b80f-df2aa5175811",
-					"influence": 0.9,
-					"strength": 1.15
+					"artworkUid": "d4773160-f3e4-4953-a727-88c6acf71dda",
+					"influence": 1,
+					"strength": 1.55
 				},
 				"roughness": {
 					"artworkUid": "9445816a-a6af-4bcd-95e7-570667dda127",
@@ -103212,6 +103971,1959 @@
 				},
 				"title": "Stone Portal – Opposite Orientation",
 				"uid": "96117069-47c1-4762-afc7-a2f14574e4c7"
+			},
+			{
+				"artworkUid": "dfd6d872-8d31-468f-8c7f-f9c86e39180a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.955078125,
+						"left": 0.08203125,
+						"right": 0.94140625,
+						"top": 0.046875
+					},
+					"bloom": {
+						"height": 134,
+						"width": 134
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "6bd65fd5-106f-4b86-8279-b433fdb22dcf",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.02
+					},
+					"color": "#FFF1DA",
+					"intensity": 0.32
+				},
+				"glow": {
+					"artworkUid": "2a4efaaf-335a-420e-ba78-bde859d11bb8",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#E4DFF5",
+					"intensity": 0.22,
+					"offset": {
+						"x": 0,
+						"y": 56
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "3f1191ee-6ef2-4097-b30f-0dd511bfdf73",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "9bbd571c-c156-4b9b-a77a-a16c9ea994c6",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "c2d4489c-e796-42ef-a12c-dd631a805b58",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Arched Stained Glass Windows",
+				"translucency": {
+					"artworkUid": "329fe029-ae07-4db4-958a-d34c5d16959f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "31e1446f-d295-49bf-868e-04a7725d2ae5"
+				},
+				"uid": "11bb3e00-241f-48f1-b79e-cfd562f7d1d4"
+			},
+			{
+				"artworkUid": "dfd6d872-8d31-468f-8c7f-f9c86e39180a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.955078125,
+						"left": 0.08203125,
+						"right": 0.94140625,
+						"top": 0.046875
+					},
+					"bloom": {
+						"height": 134,
+						"width": 134
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "6bd65fd5-106f-4b86-8279-b433fdb22dcf",
+					"bloom": {
+						"intensity": 0.025,
+						"radius": 0.02
+					},
+					"color": "#A4A3FF",
+					"intensity": 0.2356
+				},
+				"metallic": {
+					"artworkUid": "3f1191ee-6ef2-4097-b30f-0dd511bfdf73",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "9bbd571c-c156-4b9b-a77a-a16c9ea994c6",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "c2d4489c-e796-42ef-a12c-dd631a805b58",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Stained Glass Background Violet",
+				"translucency": {
+					"artworkUid": "329fe029-ae07-4db4-958a-d34c5d16959f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "31e1446f-d295-49bf-868e-04a7725d2ae5"
+				},
+				"uid": "98a60628-f864-428a-86e4-2269e6410c4c"
+			},
+			{
+				"artworkUid": "dfd6d872-8d31-468f-8c7f-f9c86e39180a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.955078125,
+						"left": 0.08203125,
+						"right": 0.94140625,
+						"top": 0.046875
+					},
+					"bloom": {
+						"height": 134,
+						"width": 134
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "6bd65fd5-106f-4b86-8279-b433fdb22dcf",
+					"bloom": {
+						"intensity": 0.025,
+						"radius": 0.02
+					},
+					"color": "#E3C9F1",
+					"intensity": 0.248
+				},
+				"metallic": {
+					"artworkUid": "3f1191ee-6ef2-4097-b30f-0dd511bfdf73",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "9bbd571c-c156-4b9b-a77a-a16c9ea994c6",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "c2d4489c-e796-42ef-a12c-dd631a805b58",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Stained Glass Background Blue",
+				"translucency": {
+					"artworkUid": "329fe029-ae07-4db4-958a-d34c5d16959f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "31e1446f-d295-49bf-868e-04a7725d2ae5"
+				},
+				"uid": "8a65a6c3-12c2-4749-814b-191e6ed254c0"
+			},
+			{
+				"artworkUid": "dfd6d872-8d31-468f-8c7f-f9c86e39180a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.955078125,
+						"left": 0.08203125,
+						"right": 0.94140625,
+						"top": 0.046875
+					},
+					"bloom": {
+						"height": 134,
+						"width": 134
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "6bd65fd5-106f-4b86-8279-b433fdb22dcf",
+					"bloom": {
+						"intensity": 0.025,
+						"radius": 0.02
+					},
+					"color": "#FFE7B5",
+					"intensity": 0.31
+				},
+				"metallic": {
+					"artworkUid": "3f1191ee-6ef2-4097-b30f-0dd511bfdf73",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "9bbd571c-c156-4b9b-a77a-a16c9ea994c6",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "c2d4489c-e796-42ef-a12c-dd631a805b58",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Stained Glass Background Green",
+				"translucency": {
+					"artworkUid": "329fe029-ae07-4db4-958a-d34c5d16959f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "31e1446f-d295-49bf-868e-04a7725d2ae5"
+				},
+				"uid": "0170e7ae-2549-48fd-8bcf-d85344e21eb2"
+			},
+			{
+				"artworkUid": "dfd6d872-8d31-468f-8c7f-f9c86e39180a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.955078125,
+						"left": 0.08203125,
+						"right": 0.94140625,
+						"top": 0.046875
+					},
+					"bloom": {
+						"height": 134,
+						"width": 134
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "6bd65fd5-106f-4b86-8279-b433fdb22dcf",
+					"bloom": {
+						"intensity": 0.025,
+						"radius": 0.02
+					},
+					"color": "#FFF0CB",
+					"intensity": 0.3224
+				},
+				"metallic": {
+					"artworkUid": "3f1191ee-6ef2-4097-b30f-0dd511bfdf73",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "9bbd571c-c156-4b9b-a77a-a16c9ea994c6",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "c2d4489c-e796-42ef-a12c-dd631a805b58",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Stained Glass Background Gold",
+				"translucency": {
+					"artworkUid": "329fe029-ae07-4db4-958a-d34c5d16959f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "31e1446f-d295-49bf-868e-04a7725d2ae5"
+				},
+				"uid": "90517685-e54c-416d-a90e-a9808a7fb466"
+			},
+			{
+				"artworkUid": "dfd6d872-8d31-468f-8c7f-f9c86e39180a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.955078125,
+						"left": 0.08203125,
+						"right": 0.94140625,
+						"top": 0.046875
+					},
+					"bloom": {
+						"height": 134,
+						"width": 134
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "6bd65fd5-106f-4b86-8279-b433fdb22dcf",
+					"bloom": {
+						"intensity": 0.025,
+						"radius": 0.02
+					},
+					"color": "#C4B1F5",
+					"intensity": 0.26039999999999996
+				},
+				"metallic": {
+					"artworkUid": "3f1191ee-6ef2-4097-b30f-0dd511bfdf73",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "9bbd571c-c156-4b9b-a77a-a16c9ea994c6",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "c2d4489c-e796-42ef-a12c-dd631a805b58",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Stained Glass Background Orange",
+				"translucency": {
+					"artworkUid": "329fe029-ae07-4db4-958a-d34c5d16959f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "31e1446f-d295-49bf-868e-04a7725d2ae5"
+				},
+				"uid": "d02c56cf-9c90-425c-828f-597a5aee0576"
+			},
+			{
+				"artworkUid": "dfd6d872-8d31-468f-8c7f-f9c86e39180a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.955078125,
+						"left": 0.08203125,
+						"right": 0.94140625,
+						"top": 0.046875
+					},
+					"bloom": {
+						"height": 134,
+						"width": 134
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "6bd65fd5-106f-4b86-8279-b433fdb22dcf",
+					"bloom": {
+						"intensity": 0.025,
+						"radius": 0.02
+					},
+					"color": "#A5B6FF",
+					"intensity": 0.2356
+				},
+				"metallic": {
+					"artworkUid": "3f1191ee-6ef2-4097-b30f-0dd511bfdf73",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "9bbd571c-c156-4b9b-a77a-a16c9ea994c6",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "c2d4489c-e796-42ef-a12c-dd631a805b58",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Stained Glass Background Rose",
+				"translucency": {
+					"artworkUid": "329fe029-ae07-4db4-958a-d34c5d16959f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "31e1446f-d295-49bf-868e-04a7725d2ae5"
+				},
+				"uid": "a5242e04-92e8-4d29-92d1-03fe51da6f62"
+			},
+			{
+				"artworkUid": "b102cbd3-d39d-4840-9307-31567071e3b1",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.9375,
+						"left": 0.08203125,
+						"right": 0.91015625,
+						"top": 0.04296875
+					},
+					"bloom": {
+						"height": 134,
+						"width": 134
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "a781e1ca-40f1-4d7a-bbb3-593708a121f0",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.02
+					},
+					"color": "#FFF1DA",
+					"intensity": 0.16
+				},
+				"glow": {
+					"artworkUid": "2ef40c5c-7259-4d15-a265-e46ed7d359ad",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#E4DFF5",
+					"intensity": 0.22,
+					"offset": {
+						"x": 0,
+						"y": 45
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "58beb49c-9abb-4d4e-a28d-06c6bc725971",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "78cb7daf-9689-490a-8b10-b272a68834ad",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "5ecd9e0c-5aa8-43c4-8c6b-25ba153e538c",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Round Stained Glass Rose Window",
+				"translucency": {
+					"artworkUid": "b1e9fceb-1a0d-4923-817c-c890f4f7431f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "f8138b90-710a-496c-8a9d-670833286d16"
+				},
+				"uid": "f09c01a5-f886-4de2-b7b6-624574ed5b02"
+			},
+			{
+				"artworkUid": "445af5ed-f665-4326-9069-9e4f8600365a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.94140625,
+						"left": 0.2734375,
+						"right": 0.70703125,
+						"top": 0.02734375
+					},
+					"bloom": {
+						"height": 134,
+						"width": 134
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "5130f58e-eaa8-47a1-b699-d749bda2ba28",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.02
+					},
+					"color": "#FFF1DA",
+					"intensity": 0.16
+				},
+				"glow": {
+					"artworkUid": "c67cd7cd-c041-4a28-b7ab-71dd0043e97f",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#E4DFF5",
+					"intensity": 0.22,
+					"offset": {
+						"x": 0,
+						"y": 54
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "7fe77baa-9481-430f-99a7-ee5ea9dd9c61",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "d2da822c-9ece-4bc4-a0d1-5772f23efb2f",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "f1143a09-4e63-4760-b832-91b13bf28b23",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Crooked Arched Stained Glass Window",
+				"translucency": {
+					"artworkUid": "87828690-ee39-4b9c-9abc-529b1a551bae",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "8a50ebc0-598b-4318-8132-1269680f3cf3"
+				},
+				"uid": "7683e011-230b-4ca0-ad6f-a56dc9b1f352"
+			},
+			{
+				"artworkUid": "dfd6d872-8d31-468f-8c7f-f9c86e39180a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.955078125,
+						"left": 0.08203125,
+						"right": 0.94140625,
+						"top": 0.046875
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "6bd65fd5-106f-4b86-8279-b433fdb22dcf",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.035
+					},
+					"color": "#A4A3FF",
+					"intensity": 0.22
+				},
+				"glow": {
+					"artworkUid": "2a4efaaf-335a-420e-ba78-bde859d11bb8",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#A4A3FF",
+					"intensity": 0.2,
+					"offset": {
+						"x": 0,
+						"y": 56
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "3f1191ee-6ef2-4097-b30f-0dd511bfdf73",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "9bbd571c-c156-4b9b-a77a-a16c9ea994c6",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "c2d4489c-e796-42ef-a12c-dd631a805b58",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Arched Stained Glass Windows • Moonlit Glass",
+				"translucency": {
+					"artworkUid": "329fe029-ae07-4db4-958a-d34c5d16959f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "31e1446f-d295-49bf-868e-04a7725d2ae5"
+				},
+				"uid": "58725501-425a-4812-8ac3-d14721897a31"
+			},
+			{
+				"artworkUid": "dfd6d872-8d31-468f-8c7f-f9c86e39180a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.955078125,
+						"left": 0.08203125,
+						"right": 0.94140625,
+						"top": 0.046875
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "6bd65fd5-106f-4b86-8279-b433fdb22dcf",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.035
+					},
+					"color": "#E3C9F1",
+					"intensity": 0.24
+				},
+				"glow": {
+					"artworkUid": "2a4efaaf-335a-420e-ba78-bde859d11bb8",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#E3C9F1",
+					"intensity": 0.22,
+					"offset": {
+						"x": 0,
+						"y": 56
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "3f1191ee-6ef2-4097-b30f-0dd511bfdf73",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "9bbd571c-c156-4b9b-a77a-a16c9ea994c6",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "c2d4489c-e796-42ef-a12c-dd631a805b58",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Arched Stained Glass Windows • First Light",
+				"translucency": {
+					"artworkUid": "329fe029-ae07-4db4-958a-d34c5d16959f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "31e1446f-d295-49bf-868e-04a7725d2ae5"
+				},
+				"uid": "4b26ee9b-c9d4-4b17-856b-4707bd6b6dea"
+			},
+			{
+				"artworkUid": "dfd6d872-8d31-468f-8c7f-f9c86e39180a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.955078125,
+						"left": 0.08203125,
+						"right": 0.94140625,
+						"top": 0.046875
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "6bd65fd5-106f-4b86-8279-b433fdb22dcf",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.035
+					},
+					"color": "#FFE7B5",
+					"intensity": 0.32
+				},
+				"glow": {
+					"artworkUid": "2a4efaaf-335a-420e-ba78-bde859d11bb8",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#FFE7B5",
+					"intensity": 0.27,
+					"offset": {
+						"x": 0,
+						"y": 56
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "3f1191ee-6ef2-4097-b30f-0dd511bfdf73",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "9bbd571c-c156-4b9b-a77a-a16c9ea994c6",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "c2d4489c-e796-42ef-a12c-dd631a805b58",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Arched Stained Glass Windows • Morning Glass",
+				"translucency": {
+					"artworkUid": "329fe029-ae07-4db4-958a-d34c5d16959f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "31e1446f-d295-49bf-868e-04a7725d2ae5"
+				},
+				"uid": "33a931a3-963e-4825-9998-7b67b840dde0"
+			},
+			{
+				"artworkUid": "dfd6d872-8d31-468f-8c7f-f9c86e39180a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.955078125,
+						"left": 0.08203125,
+						"right": 0.94140625,
+						"top": 0.046875
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "6bd65fd5-106f-4b86-8279-b433fdb22dcf",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.035
+					},
+					"color": "#FFF0CB",
+					"intensity": 0.34
+				},
+				"glow": {
+					"artworkUid": "2a4efaaf-335a-420e-ba78-bde859d11bb8",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#FFF0CB",
+					"intensity": 0.28,
+					"offset": {
+						"x": 0,
+						"y": 56
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "3f1191ee-6ef2-4097-b30f-0dd511bfdf73",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "9bbd571c-c156-4b9b-a77a-a16c9ea994c6",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "c2d4489c-e796-42ef-a12c-dd631a805b58",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Arched Stained Glass Windows • Golden Daylight",
+				"translucency": {
+					"artworkUid": "329fe029-ae07-4db4-958a-d34c5d16959f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "31e1446f-d295-49bf-868e-04a7725d2ae5"
+				},
+				"uid": "24f66d28-de42-43ac-9a99-a13effc47497"
+			},
+			{
+				"artworkUid": "dfd6d872-8d31-468f-8c7f-f9c86e39180a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.955078125,
+						"left": 0.08203125,
+						"right": 0.94140625,
+						"top": 0.046875
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "6bd65fd5-106f-4b86-8279-b433fdb22dcf",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.035
+					},
+					"color": "#C4B1F5",
+					"intensity": 0.25
+				},
+				"glow": {
+					"artworkUid": "2a4efaaf-335a-420e-ba78-bde859d11bb8",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#C4B1F5",
+					"intensity": 0.22,
+					"offset": {
+						"x": 0,
+						"y": 56
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "3f1191ee-6ef2-4097-b30f-0dd511bfdf73",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "9bbd571c-c156-4b9b-a77a-a16c9ea994c6",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "c2d4489c-e796-42ef-a12c-dd631a805b58",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Arched Stained Glass Windows • Violet Dusk",
+				"translucency": {
+					"artworkUid": "329fe029-ae07-4db4-958a-d34c5d16959f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "31e1446f-d295-49bf-868e-04a7725d2ae5"
+				},
+				"uid": "c705faa1-0abf-4389-bdd5-e699cb45f92d"
+			},
+			{
+				"artworkUid": "dfd6d872-8d31-468f-8c7f-f9c86e39180a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.955078125,
+						"left": 0.08203125,
+						"right": 0.94140625,
+						"top": 0.046875
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "6bd65fd5-106f-4b86-8279-b433fdb22dcf",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.035
+					},
+					"color": "#A5B6FF",
+					"intensity": 0.22
+				},
+				"glow": {
+					"artworkUid": "2a4efaaf-335a-420e-ba78-bde859d11bb8",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#A5B6FF",
+					"intensity": 0.2,
+					"offset": {
+						"x": 0,
+						"y": 56
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "3f1191ee-6ef2-4097-b30f-0dd511bfdf73",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "9bbd571c-c156-4b9b-a77a-a16c9ea994c6",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "c2d4489c-e796-42ef-a12c-dd631a805b58",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Arched Stained Glass Windows • Evening Glass",
+				"translucency": {
+					"artworkUid": "329fe029-ae07-4db4-958a-d34c5d16959f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "31e1446f-d295-49bf-868e-04a7725d2ae5"
+				},
+				"uid": "9df328f7-1887-4331-8599-13cd56d365b5"
+			},
+			{
+				"artworkUid": "b102cbd3-d39d-4840-9307-31567071e3b1",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.9375,
+						"left": 0.08203125,
+						"right": 0.91015625,
+						"top": 0.04296875
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "a781e1ca-40f1-4d7a-bbb3-593708a121f0",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.035
+					},
+					"color": "#A4A3FF",
+					"intensity": 0.22
+				},
+				"glow": {
+					"artworkUid": "2ef40c5c-7259-4d15-a265-e46ed7d359ad",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#A4A3FF",
+					"intensity": 0.2,
+					"offset": {
+						"x": 0,
+						"y": 45
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "58beb49c-9abb-4d4e-a28d-06c6bc725971",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "78cb7daf-9689-490a-8b10-b272a68834ad",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "5ecd9e0c-5aa8-43c4-8c6b-25ba153e538c",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Round Stained Glass Rose Window • Moonlit Glass",
+				"translucency": {
+					"artworkUid": "b1e9fceb-1a0d-4923-817c-c890f4f7431f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "f8138b90-710a-496c-8a9d-670833286d16"
+				},
+				"uid": "ad074010-4efb-4c00-ac8a-e146dd451524"
+			},
+			{
+				"artworkUid": "b102cbd3-d39d-4840-9307-31567071e3b1",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.9375,
+						"left": 0.08203125,
+						"right": 0.91015625,
+						"top": 0.04296875
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "a781e1ca-40f1-4d7a-bbb3-593708a121f0",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.035
+					},
+					"color": "#E3C9F1",
+					"intensity": 0.24
+				},
+				"glow": {
+					"artworkUid": "2ef40c5c-7259-4d15-a265-e46ed7d359ad",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#E3C9F1",
+					"intensity": 0.22,
+					"offset": {
+						"x": 0,
+						"y": 45
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "58beb49c-9abb-4d4e-a28d-06c6bc725971",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "78cb7daf-9689-490a-8b10-b272a68834ad",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "5ecd9e0c-5aa8-43c4-8c6b-25ba153e538c",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Round Stained Glass Rose Window • First Light",
+				"translucency": {
+					"artworkUid": "b1e9fceb-1a0d-4923-817c-c890f4f7431f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "f8138b90-710a-496c-8a9d-670833286d16"
+				},
+				"uid": "d04a262a-92b3-4dcd-8bb9-02034eb87b50"
+			},
+			{
+				"artworkUid": "b102cbd3-d39d-4840-9307-31567071e3b1",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.9375,
+						"left": 0.08203125,
+						"right": 0.91015625,
+						"top": 0.04296875
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "a781e1ca-40f1-4d7a-bbb3-593708a121f0",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.035
+					},
+					"color": "#FFE7B5",
+					"intensity": 0.32
+				},
+				"glow": {
+					"artworkUid": "2ef40c5c-7259-4d15-a265-e46ed7d359ad",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#FFE7B5",
+					"intensity": 0.27,
+					"offset": {
+						"x": 0,
+						"y": 45
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "58beb49c-9abb-4d4e-a28d-06c6bc725971",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "78cb7daf-9689-490a-8b10-b272a68834ad",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "5ecd9e0c-5aa8-43c4-8c6b-25ba153e538c",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Round Stained Glass Rose Window • Morning Glass",
+				"translucency": {
+					"artworkUid": "b1e9fceb-1a0d-4923-817c-c890f4f7431f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "f8138b90-710a-496c-8a9d-670833286d16"
+				},
+				"uid": "328f62a8-9ff9-4959-927a-5edb9a353a49"
+			},
+			{
+				"artworkUid": "b102cbd3-d39d-4840-9307-31567071e3b1",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.9375,
+						"left": 0.08203125,
+						"right": 0.91015625,
+						"top": 0.04296875
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "a781e1ca-40f1-4d7a-bbb3-593708a121f0",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.035
+					},
+					"color": "#FFF0CB",
+					"intensity": 0.34
+				},
+				"glow": {
+					"artworkUid": "2ef40c5c-7259-4d15-a265-e46ed7d359ad",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#FFF0CB",
+					"intensity": 0.28,
+					"offset": {
+						"x": 0,
+						"y": 45
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "58beb49c-9abb-4d4e-a28d-06c6bc725971",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "78cb7daf-9689-490a-8b10-b272a68834ad",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "5ecd9e0c-5aa8-43c4-8c6b-25ba153e538c",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Round Stained Glass Rose Window • Golden Daylight",
+				"translucency": {
+					"artworkUid": "b1e9fceb-1a0d-4923-817c-c890f4f7431f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "f8138b90-710a-496c-8a9d-670833286d16"
+				},
+				"uid": "7c9eb5e6-f576-4ff4-b3f9-4cebf0ac014e"
+			},
+			{
+				"artworkUid": "b102cbd3-d39d-4840-9307-31567071e3b1",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.9375,
+						"left": 0.08203125,
+						"right": 0.91015625,
+						"top": 0.04296875
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "a781e1ca-40f1-4d7a-bbb3-593708a121f0",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.035
+					},
+					"color": "#C4B1F5",
+					"intensity": 0.25
+				},
+				"glow": {
+					"artworkUid": "2ef40c5c-7259-4d15-a265-e46ed7d359ad",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#C4B1F5",
+					"intensity": 0.22,
+					"offset": {
+						"x": 0,
+						"y": 45
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "58beb49c-9abb-4d4e-a28d-06c6bc725971",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "78cb7daf-9689-490a-8b10-b272a68834ad",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "5ecd9e0c-5aa8-43c4-8c6b-25ba153e538c",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Round Stained Glass Rose Window • Violet Dusk",
+				"translucency": {
+					"artworkUid": "b1e9fceb-1a0d-4923-817c-c890f4f7431f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "f8138b90-710a-496c-8a9d-670833286d16"
+				},
+				"uid": "9d628357-4956-4da5-8050-cfda3694d361"
+			},
+			{
+				"artworkUid": "b102cbd3-d39d-4840-9307-31567071e3b1",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.9375,
+						"left": 0.08203125,
+						"right": 0.91015625,
+						"top": 0.04296875
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "a781e1ca-40f1-4d7a-bbb3-593708a121f0",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.035
+					},
+					"color": "#A5B6FF",
+					"intensity": 0.22
+				},
+				"glow": {
+					"artworkUid": "2ef40c5c-7259-4d15-a265-e46ed7d359ad",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#A5B6FF",
+					"intensity": 0.2,
+					"offset": {
+						"x": 0,
+						"y": 45
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "58beb49c-9abb-4d4e-a28d-06c6bc725971",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "78cb7daf-9689-490a-8b10-b272a68834ad",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "5ecd9e0c-5aa8-43c4-8c6b-25ba153e538c",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Round Stained Glass Rose Window • Evening Glass",
+				"translucency": {
+					"artworkUid": "b1e9fceb-1a0d-4923-817c-c890f4f7431f",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "f8138b90-710a-496c-8a9d-670833286d16"
+				},
+				"uid": "9f559907-820d-4054-bfbf-08c37d91cf0a"
+			},
+			{
+				"artworkUid": "445af5ed-f665-4326-9069-9e4f8600365a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.94140625,
+						"left": 0.2734375,
+						"right": 0.70703125,
+						"top": 0.02734375
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "5130f58e-eaa8-47a1-b699-d749bda2ba28",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.035
+					},
+					"color": "#A4A3FF",
+					"intensity": 0.22
+				},
+				"glow": {
+					"artworkUid": "c67cd7cd-c041-4a28-b7ab-71dd0043e97f",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#A4A3FF",
+					"intensity": 0.2,
+					"offset": {
+						"x": 0,
+						"y": 54
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "7fe77baa-9481-430f-99a7-ee5ea9dd9c61",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "d2da822c-9ece-4bc4-a0d1-5772f23efb2f",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "f1143a09-4e63-4760-b832-91b13bf28b23",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Crooked Arched Stained Glass Window • Moonlit Glass",
+				"translucency": {
+					"artworkUid": "87828690-ee39-4b9c-9abc-529b1a551bae",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "8a50ebc0-598b-4318-8132-1269680f3cf3"
+				},
+				"uid": "f3d9162c-57ff-4316-b99c-bb5329522319"
+			},
+			{
+				"artworkUid": "445af5ed-f665-4326-9069-9e4f8600365a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.94140625,
+						"left": 0.2734375,
+						"right": 0.70703125,
+						"top": 0.02734375
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "5130f58e-eaa8-47a1-b699-d749bda2ba28",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.035
+					},
+					"color": "#E3C9F1",
+					"intensity": 0.24
+				},
+				"glow": {
+					"artworkUid": "c67cd7cd-c041-4a28-b7ab-71dd0043e97f",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#E3C9F1",
+					"intensity": 0.22,
+					"offset": {
+						"x": 0,
+						"y": 54
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "7fe77baa-9481-430f-99a7-ee5ea9dd9c61",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "d2da822c-9ece-4bc4-a0d1-5772f23efb2f",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "f1143a09-4e63-4760-b832-91b13bf28b23",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Crooked Arched Stained Glass Window • First Light",
+				"translucency": {
+					"artworkUid": "87828690-ee39-4b9c-9abc-529b1a551bae",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "8a50ebc0-598b-4318-8132-1269680f3cf3"
+				},
+				"uid": "78b84591-6831-4881-9720-8379a0b62252"
+			},
+			{
+				"artworkUid": "445af5ed-f665-4326-9069-9e4f8600365a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.94140625,
+						"left": 0.2734375,
+						"right": 0.70703125,
+						"top": 0.02734375
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "5130f58e-eaa8-47a1-b699-d749bda2ba28",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.035
+					},
+					"color": "#FFE7B5",
+					"intensity": 0.32
+				},
+				"glow": {
+					"artworkUid": "c67cd7cd-c041-4a28-b7ab-71dd0043e97f",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#FFE7B5",
+					"intensity": 0.27,
+					"offset": {
+						"x": 0,
+						"y": 54
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "7fe77baa-9481-430f-99a7-ee5ea9dd9c61",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "d2da822c-9ece-4bc4-a0d1-5772f23efb2f",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "f1143a09-4e63-4760-b832-91b13bf28b23",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Crooked Arched Stained Glass Window • Morning Glass",
+				"translucency": {
+					"artworkUid": "87828690-ee39-4b9c-9abc-529b1a551bae",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "8a50ebc0-598b-4318-8132-1269680f3cf3"
+				},
+				"uid": "e71fb0fd-2671-4288-af7c-fb47990d2516"
+			},
+			{
+				"artworkUid": "445af5ed-f665-4326-9069-9e4f8600365a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.94140625,
+						"left": 0.2734375,
+						"right": 0.70703125,
+						"top": 0.02734375
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "5130f58e-eaa8-47a1-b699-d749bda2ba28",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.035
+					},
+					"color": "#FFF0CB",
+					"intensity": 0.34
+				},
+				"glow": {
+					"artworkUid": "c67cd7cd-c041-4a28-b7ab-71dd0043e97f",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#FFF0CB",
+					"intensity": 0.28,
+					"offset": {
+						"x": 0,
+						"y": 54
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "7fe77baa-9481-430f-99a7-ee5ea9dd9c61",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "d2da822c-9ece-4bc4-a0d1-5772f23efb2f",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "f1143a09-4e63-4760-b832-91b13bf28b23",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Crooked Arched Stained Glass Window • Golden Daylight",
+				"translucency": {
+					"artworkUid": "87828690-ee39-4b9c-9abc-529b1a551bae",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "8a50ebc0-598b-4318-8132-1269680f3cf3"
+				},
+				"uid": "488b1aa3-9669-44bb-9672-0b61bdc6d176"
+			},
+			{
+				"artworkUid": "445af5ed-f665-4326-9069-9e4f8600365a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.94140625,
+						"left": 0.2734375,
+						"right": 0.70703125,
+						"top": 0.02734375
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "5130f58e-eaa8-47a1-b699-d749bda2ba28",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.035
+					},
+					"color": "#C4B1F5",
+					"intensity": 0.25
+				},
+				"glow": {
+					"artworkUid": "c67cd7cd-c041-4a28-b7ab-71dd0043e97f",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#C4B1F5",
+					"intensity": 0.22,
+					"offset": {
+						"x": 0,
+						"y": 54
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "7fe77baa-9481-430f-99a7-ee5ea9dd9c61",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "d2da822c-9ece-4bc4-a0d1-5772f23efb2f",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "f1143a09-4e63-4760-b832-91b13bf28b23",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Crooked Arched Stained Glass Window • Violet Dusk",
+				"translucency": {
+					"artworkUid": "87828690-ee39-4b9c-9abc-529b1a551bae",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "8a50ebc0-598b-4318-8132-1269680f3cf3"
+				},
+				"uid": "4e5693ea-dc5d-4417-9a3a-4605b70c2e01"
+			},
+			{
+				"artworkUid": "445af5ed-f665-4326-9069-9e4f8600365a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.94140625,
+						"left": 0.2734375,
+						"right": 0.70703125,
+						"top": 0.02734375
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "5130f58e-eaa8-47a1-b699-d749bda2ba28",
+					"bloom": {
+						"intensity": 0.06,
+						"radius": 0.035
+					},
+					"color": "#A5B6FF",
+					"intensity": 0.22
+				},
+				"glow": {
+					"artworkUid": "c67cd7cd-c041-4a28-b7ab-71dd0043e97f",
+					"bloom": {
+						"intensity": 0.07,
+						"radius": 0.045
+					},
+					"color": "#A5B6FF",
+					"intensity": 0.2,
+					"offset": {
+						"x": 0,
+						"y": 54
+					},
+					"scale": 2.5
+				},
+				"metallic": {
+					"artworkUid": "7fe77baa-9481-430f-99a7-ee5ea9dd9c61",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "d2da822c-9ece-4bc4-a0d1-5772f23efb2f",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "f1143a09-4e63-4760-b832-91b13bf28b23",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Crooked Arched Stained Glass Window • Evening Glass",
+				"translucency": {
+					"artworkUid": "87828690-ee39-4b9c-9abc-529b1a551bae",
+					"density": 1.4,
+					"radius": 0.008,
+					"strength": 0.65,
+					"thicknessArtworkUid": "8a50ebc0-598b-4318-8132-1269680f3cf3"
+				},
+				"uid": "36990d6c-8340-4396-b633-a7f244d3c423"
+			},
+			{
+				"artworkUid": "629eb056-b77d-4a0d-9f10-fbe4ff9001ad",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.912109375,
+						"left": 0.30859375,
+						"right": 0.681640625,
+						"top": 0.056640625
+					},
+					"bloom": {
+						"height": 140,
+						"width": 140
+					},
+					"glowBloom": {
+						"height": 160,
+						"width": 160
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "4012ca76-bae5-4c54-8cef-32839dc32e3f",
+					"bloom": {
+						"intensity": 0.12,
+						"radius": 0.045
+					},
+					"color": "#FFE9BD",
+					"intensity": 0.65
+				},
+				"glow": {
+					"artworkUid": "82073f65-8070-4822-a8d6-352278495f76",
+					"bloom": {
+						"intensity": 0.12,
+						"radius": 0.12
+					},
+					"color": "#FFE7BA",
+					"intensity": 0.45,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
+				},
+				"metallic": {
+					"artworkUid": "664c98d6-c83c-477e-99f2-0ea5082f2a57",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "cf9d80cc-9577-49cc-991d-a9c00bf5f572",
+					"influence": 1,
+					"strength": 1.15
+				},
+				"roughness": {
+					"artworkUid": "d0a6f266-e539-491f-a635-731aecd49d76",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Pearl Lantern",
+				"translucency": {
+					"artworkUid": "5487b370-c2b5-4930-a126-88703cd2b0ba",
+					"density": 1.3,
+					"radius": 0.012,
+					"selfLight": {
+						"x": 0.5,
+						"y": 0.29
+					},
+					"strength": 0.75,
+					"thicknessArtworkUid": "b796e32a-616e-4306-9a56-166ada335f55"
+				},
+				"uid": "6785bc62-4f40-4523-b42a-abdff7b9a3bb"
+			},
+			{
+				"artworkUid": "629eb056-b77d-4a0d-9f10-fbe4ff9001ad",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.912109375,
+						"left": 0.30859375,
+						"right": 0.681640625,
+						"top": 0.056640625
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "664c98d6-c83c-477e-99f2-0ea5082f2a57",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "cf9d80cc-9577-49cc-991d-a9c00bf5f572",
+					"influence": 1,
+					"strength": 1.15
+				},
+				"roughness": {
+					"artworkUid": "d0a6f266-e539-491f-a635-731aecd49d76",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Pearl Lantern — Unlit",
+				"translucency": {
+					"artworkUid": "5487b370-c2b5-4930-a126-88703cd2b0ba",
+					"density": 1.3,
+					"radius": 0.012,
+					"strength": 0.75,
+					"thicknessArtworkUid": "b796e32a-616e-4306-9a56-166ada335f55"
+				},
+				"uid": "5340ebb0-f30f-4581-a25a-c72c7aebb39a"
 			}
 		],
 		"meta": {
@@ -104127,8 +106839,8 @@
 					},
 					{
 						"itemUid": "r7iubq0y4knwac5bjln17kh1",
-						"x": 6,
-						"y": 2
+						"x": 4,
+						"y": 0
 					},
 					{
 						"itemUid": "u68za6p176hgc0ltu03jdksl",
@@ -104182,11 +106894,11 @@
 					},
 					{
 						"itemUid": "xcjqxgxq5tx57pm1odhpwgm5",
-						"x": 6,
-						"y": 3
+						"x": 5,
+						"y": 6
 					},
 					{
-						"itemUid": "9d56652b-edd6-527d-91da-fa9a4ff5915b",
+						"itemUid": "a04a1c49-a3b1-4ce2-9bfc-2b717da10650",
 						"x": 3,
 						"y": 0
 					},
@@ -104197,13 +106909,33 @@
 					},
 					{
 						"itemUid": "7da2a756-a3bb-4560-8bf4-c4812cb10922",
-						"x": 4,
-						"y": 1
+						"x": 6,
+						"y": 2
 					},
 					{
 						"itemUid": "1d4ee670-2527-55e9-8bc5-f904f8106ae2",
 						"x": 0,
 						"y": 4
+					},
+					{
+						"itemUid": "743d627c-9b20-46f9-a258-992392b04355",
+						"x": 1,
+						"y": 6
+					},
+					{
+						"itemUid": "a04a1c49-a3b1-4ce2-9bfc-2b717da10650",
+						"x": 4,
+						"y": 5
+					},
+					{
+						"itemUid": "11dbf8ef-deef-4d4b-868c-ad65a78a319a",
+						"x": 1,
+						"y": 1
+					},
+					{
+						"itemUid": "09ed4708-1e18-421f-b15d-42a724e1078e",
+						"x": 6,
+						"y": 3
 					}
 				],
 				"height": 7,
@@ -104345,7 +107077,7 @@
 						"y": 8
 					},
 					{
-						"itemUid": "9d56652b-edd6-527d-91da-fa9a4ff5915b",
+						"itemUid": "a04a1c49-a3b1-4ce2-9bfc-2b717da10650",
 						"x": 6,
 						"y": 0
 					},
@@ -104363,6 +107095,26 @@
 						"itemUid": "1d4ee670-2527-55e9-8bc5-f904f8106ae2",
 						"x": 1,
 						"y": 6
+					},
+					{
+						"itemUid": "11dbf8ef-deef-4d4b-868c-ad65a78a319a",
+						"x": 4,
+						"y": 0
+					},
+					{
+						"itemUid": "a04a1c49-a3b1-4ce2-9bfc-2b717da10650",
+						"x": 1,
+						"y": 5
+					},
+					{
+						"itemUid": "a04a1c49-a3b1-4ce2-9bfc-2b717da10650",
+						"x": 7,
+						"y": 7
+					},
+					{
+						"itemUid": "09ed4708-1e18-421f-b15d-42a724e1078e",
+						"x": 8,
+						"y": 7
 					}
 				],
 				"height": 10,
@@ -104629,12 +107381,12 @@
 						"y": 3
 					},
 					{
-						"itemUid": "9d56652b-edd6-527d-91da-fa9a4ff5915b",
+						"itemUid": "a04a1c49-a3b1-4ce2-9bfc-2b717da10650",
 						"x": 5,
 						"y": 1
 					},
 					{
-						"itemUid": "9d56652b-edd6-527d-91da-fa9a4ff5915b",
+						"itemUid": "a04a1c49-a3b1-4ce2-9bfc-2b717da10650",
 						"x": 8,
 						"y": 1
 					},
@@ -104657,6 +107409,26 @@
 						"itemUid": "7da2a756-a3bb-4560-8bf4-c4812cb10922",
 						"x": 5,
 						"y": 6
+					},
+					{
+						"itemUid": "09ed4708-1e18-421f-b15d-42a724e1078e",
+						"x": 6,
+						"y": 0
+					},
+					{
+						"itemUid": "a04a1c49-a3b1-4ce2-9bfc-2b717da10650",
+						"x": 4,
+						"y": 8
+					},
+					{
+						"itemUid": "a04a1c49-a3b1-4ce2-9bfc-2b717da10650",
+						"x": 2,
+						"y": 5
+					},
+					{
+						"itemUid": "11dbf8ef-deef-4d4b-868c-ad65a78a319a",
+						"x": 6,
+						"y": 9
 					}
 				],
 				"height": 10,
@@ -140881,6 +143653,26 @@
 			"title": "Burning Cotton Fabric — Specular (observatory Ay2oi)"
 		},
 		{
+			"uid": "0170e7ae-2549-48fd-8bcf-d85344e21eb2.material.bloom",
+			"type": "material",
+			"title": "Stained Glass Background Green"
+		},
+		{
+			"uid": "0170e7ae-2549-48fd-8bcf-d85344e21eb2.material.mask",
+			"type": "material",
+			"title": "Stained Glass Background Green"
+		},
+		{
+			"uid": "0170e7ae-2549-48fd-8bcf-d85344e21eb2.material.surface",
+			"type": "material",
+			"title": "Stained Glass Background Green"
+		},
+		{
+			"uid": "0170e7ae-2549-48fd-8bcf-d85344e21eb2.material.transmission",
+			"type": "material",
+			"title": "Stained Glass Background Green"
+		},
+		{
 			"uid": "018f97e9-a696-4156-9f3f-8eadd8e7041d",
 			"type": "artwork",
 			"title": "Eating Pebble Cap Sprout — Roughness (shrine Si2co)"
@@ -142156,6 +144948,11 @@
 			"title": "Walnut Bookbinding Press Folded Papers"
 		},
 		{
+			"uid": "0d55fe99-c179-41d9-84a5-98b83bf13e8b",
+			"type": "artwork",
+			"title": "Broken Orb Pedestal Volume Normal"
+		},
+		{
 			"uid": "0d6326d5-7dbc-4af6-841d-6e11a3e19206.material.mask",
 			"type": "material",
 			"title": "Brass Indexed Archive Chest Open Empty"
@@ -142639,6 +145436,31 @@
 			"uid": "11ba9d5f-8024-4cca-9cfa-e620e6a3f8b2",
 			"type": "artwork",
 			"title": "Paintling Portrait — Specular (gallery A7o0j)"
+		},
+		{
+			"uid": "11bb3e00-241f-48f1-b79e-cfd562f7d1d4.material.bloom",
+			"type": "material",
+			"title": "Arched Stained Glass Windows"
+		},
+		{
+			"uid": "11bb3e00-241f-48f1-b79e-cfd562f7d1d4.material.glowBloom",
+			"type": "material",
+			"title": "Arched Stained Glass Windows"
+		},
+		{
+			"uid": "11bb3e00-241f-48f1-b79e-cfd562f7d1d4.material.mask",
+			"type": "material",
+			"title": "Arched Stained Glass Windows"
+		},
+		{
+			"uid": "11bb3e00-241f-48f1-b79e-cfd562f7d1d4.material.surface",
+			"type": "material",
+			"title": "Arched Stained Glass Windows"
+		},
+		{
+			"uid": "11bb3e00-241f-48f1-b79e-cfd562f7d1d4.material.transmission",
+			"type": "material",
+			"title": "Arched Stained Glass Windows"
 		},
 		{
 			"uid": "11d63522-3dec-47b4-af69-be920c13721d",
@@ -143766,6 +146588,11 @@
 			"title": "Flowering Mossy Salamander Statue — Albedo (shrine Ol0iv)"
 		},
 		{
+			"uid": "1b2e7c9f-4373-421c-8f31-52eba5fc19b0",
+			"type": "artwork",
+			"title": "Inlaid Limestone Wall Volume Normal"
+		},
+		{
 			"uid": "1b51e2c9-51e4-4766-a11d-9225edb83011",
 			"type": "artwork",
 			"title": "Leaf Shaped Rootwork Window — Thickness (shrine Fpplm)"
@@ -144661,6 +147488,11 @@
 			"title": "Fireside Ghost Normal"
 		},
 		{
+			"uid": "233441aa-7d91-4d88-954a-841b4487ce1f",
+			"type": "artwork",
+			"title": "Inlaid Limestone Wall Neutral Albedo"
+		},
+		{
 			"uid": "233a82a9-d476-466b-85bb-1a1f81ce5ae1",
 			"type": "artwork",
 			"title": "Sump Lantern Rounded Translucency"
@@ -144846,6 +147678,11 @@
 			"title": "Empty Crate"
 		},
 		{
+			"uid": "2489e3dc-46f0-4a9a-9686-75543e4a82a8",
+			"type": "artwork",
+			"title": "Dormant Waygate Volume Normal"
+		},
+		{
 			"uid": "248aee66-2c57-4827-9863-8da36e85a1ac",
 			"type": "artwork",
 			"title": "Leafstone Cap Sprout With A Magpie — Albedo (shrine R0wlp)"
@@ -144894,6 +147731,31 @@
 			"uid": "24f25358-f3b7-4df3-9620-23ea63b3966e",
 			"type": "artwork",
 			"title": "Isometric Stone Portal Glow"
+		},
+		{
+			"uid": "24f66d28-de42-43ac-9a99-a13effc47497.material.bloom",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Golden Daylight"
+		},
+		{
+			"uid": "24f66d28-de42-43ac-9a99-a13effc47497.material.glowBloom",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Golden Daylight"
+		},
+		{
+			"uid": "24f66d28-de42-43ac-9a99-a13effc47497.material.mask",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Golden Daylight"
+		},
+		{
+			"uid": "24f66d28-de42-43ac-9a99-a13effc47497.material.surface",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Golden Daylight"
+		},
+		{
+			"uid": "24f66d28-de42-43ac-9a99-a13effc47497.material.transmission",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Golden Daylight"
 		},
 		{
 			"uid": "24ffdef1-b923-4b72-b4a2-2d76ff09c553",
@@ -145479,6 +148341,11 @@
 			"uid": "29f4e696-69c1-4bb1-b3dc-9e7bb39965eb",
 			"type": "artwork",
 			"title": "Pebble Cap Sprout — Specular (shrine W1fx5)"
+		},
+		{
+			"uid": "2a4efaaf-335a-420e-ba78-bde859d11bb8",
+			"type": "artwork",
+			"title": "Window Rays Triptych"
 		},
 		{
 			"uid": "2a55031a-6391-438e-92c6-2cc830f42fb4",
@@ -146116,6 +148983,11 @@
 			"title": "Shrine Moss Wall Low Y Roughness"
 		},
 		{
+			"uid": "2ef40c5c-7259-4d15-a265-e46ed7d359ad",
+			"type": "artwork",
+			"title": "Window Rays Rose"
+		},
+		{
 			"uid": "2ef8d166-0fba-46b4-85da-4325d1de2696",
 			"type": "artwork",
 			"title": "Fern Crowned Column — Specular (cistern Czouo)"
@@ -146546,6 +149418,11 @@
 			"title": "Clipped Paper Bundle — Normal (library Ocnj0)"
 		},
 		{
+			"uid": "31e1446f-d295-49bf-868e-04a7725d2ae5",
+			"type": "artwork",
+			"title": "Arched Stained Glass Windows Thickness"
+		},
+		{
 			"uid": "3206482e-07f4-40e7-af44-5459b912adb6",
 			"type": "artwork",
 			"title": "Raw Game Cuts Transmission"
@@ -146589,6 +149466,36 @@
 			"uid": "328c4b13-f416-4526-9fc8-5271b698cc0c.material.mask",
 			"type": "material",
 			"title": "Walnut Parquet Tile"
+		},
+		{
+			"uid": "328f62a8-9ff9-4959-927a-5edb9a353a49.material.bloom",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Morning Glass"
+		},
+		{
+			"uid": "328f62a8-9ff9-4959-927a-5edb9a353a49.material.glowBloom",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Morning Glass"
+		},
+		{
+			"uid": "328f62a8-9ff9-4959-927a-5edb9a353a49.material.mask",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Morning Glass"
+		},
+		{
+			"uid": "328f62a8-9ff9-4959-927a-5edb9a353a49.material.surface",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Morning Glass"
+		},
+		{
+			"uid": "328f62a8-9ff9-4959-927a-5edb9a353a49.material.transmission",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Morning Glass"
+		},
+		{
+			"uid": "329fe029-ae07-4db4-958a-d34c5d16959f",
+			"type": "artwork",
+			"title": "Arched Stained Glass Windows Transmission"
 		},
 		{
 			"uid": "32c190b2-e083-4ed0-a2ba-3a179f722304.material.bloom",
@@ -146764,6 +149671,31 @@
 			"uid": "339dc9f1-b305-4e4e-999f-74f35c5f24a5",
 			"type": "artwork",
 			"title": "Yellow Painters Brush — Roughness (gallery Tau6u)"
+		},
+		{
+			"uid": "33a931a3-963e-4825-9998-7b67b840dde0.material.bloom",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Morning Glass"
+		},
+		{
+			"uid": "33a931a3-963e-4825-9998-7b67b840dde0.material.glowBloom",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Morning Glass"
+		},
+		{
+			"uid": "33a931a3-963e-4825-9998-7b67b840dde0.material.mask",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Morning Glass"
+		},
+		{
+			"uid": "33a931a3-963e-4825-9998-7b67b840dde0.material.surface",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Morning Glass"
+		},
+		{
+			"uid": "33a931a3-963e-4825-9998-7b67b840dde0.material.transmission",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Morning Glass"
 		},
 		{
 			"uid": "33ad84f1-9d0c-4ba4-b209-ac7a98fbb43a",
@@ -147031,6 +149963,11 @@
 			"title": "Isometric Homeward Bridge Normal"
 		},
 		{
+			"uid": "361791ce-5687-4626-bb35-555b2aa2cf21",
+			"type": "artwork",
+			"title": "Rose Soft Glow"
+		},
+		{
 			"uid": "361e0335-05d5-4c85-a0cc-77c804445387",
 			"type": "artwork",
 			"title": "Celestial Stone Door — Albedo (observatory F2h8s)"
@@ -147089,6 +150026,31 @@
 			"uid": "3695f2a9-c6d7-4fb4-afc4-9bb5d93f155f",
 			"type": "artwork",
 			"title": "Apple Family Skewer Specular"
+		},
+		{
+			"uid": "36990d6c-8340-4396-b633-a7f244d3c423.material.bloom",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Evening Glass"
+		},
+		{
+			"uid": "36990d6c-8340-4396-b633-a7f244d3c423.material.glowBloom",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Evening Glass"
+		},
+		{
+			"uid": "36990d6c-8340-4396-b633-a7f244d3c423.material.mask",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Evening Glass"
+		},
+		{
+			"uid": "36990d6c-8340-4396-b633-a7f244d3c423.material.surface",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Evening Glass"
+		},
+		{
+			"uid": "36990d6c-8340-4396-b633-a7f244d3c423.material.transmission",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Evening Glass"
 		},
 		{
 			"uid": "369d080c-2888-4c1d-8375-150fd3da1ad2",
@@ -147796,6 +150758,11 @@
 			"title": "Abandoned Mine — Specular (mine M3yky)"
 		},
 		{
+			"uid": "3cb8a470-5304-4903-99c9-2f44753886ed",
+			"type": "artwork",
+			"title": "Arched Stained Glass Windows Glow"
+		},
+		{
 			"uid": "3cca62fe-9b56-4407-8b60-6ce634fdd7d4",
 			"type": "artwork",
 			"title": "Red Loose Pigment — Roughness (gallery Sxbta)"
@@ -148121,6 +151088,11 @@
 			"title": "Sunken Cistern — Emission (cistern Ybn6o)"
 		},
 		{
+			"uid": "3f1191ee-6ef2-4097-b30f-0dd511bfdf73",
+			"type": "artwork",
+			"title": "Arched Stained Glass Windows Metallic"
+		},
+		{
 			"uid": "3f1e8d47-1790-471d-86e6-a3518ecf1566",
 			"type": "artwork",
 			"title": "Occupied Canary Cage — Albedo (mine Xr4z1)"
@@ -148226,6 +151198,11 @@
 			"title": "Dwarf With Lantern Transmission"
 		},
 		{
+			"uid": "4012ca76-bae5-4c54-8cef-32839dc32e3f",
+			"type": "artwork",
+			"title": "Pearl Lantern Emission"
+		},
+		{
 			"uid": "401403a9-3391-4972-ab67-f333a8c074b6",
 			"type": "artwork",
 			"title": "Mine Wall Corner Albedo"
@@ -148269,6 +151246,11 @@
 			"uid": "407fd45a-7edf-4197-98aa-6852078931b7",
 			"type": "artwork",
 			"title": "Stone Pillar — Albedo (shrine X56c4)"
+		},
+		{
+			"uid": "40938c99-a7a4-41b1-8ab2-7c7567a2ca2a",
+			"type": "artwork",
+			"title": "Rolled Paintings Rack Volume Normal"
 		},
 		{
 			"uid": "4095619f-1134-4067-9412-3afb81234a89",
@@ -148671,6 +151653,11 @@
 			"title": "The Colour Galleries — Roughness (gallery Vwoy5)"
 		},
 		{
+			"uid": "445af5ed-f665-4326-9069-9e4f8600365a",
+			"type": "artwork",
+			"title": "Narrow Albedo"
+		},
+		{
 			"uid": "44610f3e-8fd4-4e27-b388-c5623b4eaacb",
 			"type": "artwork",
 			"title": "Timber Delivery Docket — Roughness (mine Kul05)"
@@ -148916,6 +151903,11 @@
 			"title": "Star Chart Rolls — Albedo (observatory Zmo6u)"
 		},
 		{
+			"uid": "46f14d98-8a68-4509-b8e5-b83153b3e95e",
+			"type": "artwork",
+			"title": "Window Rays Rose"
+		},
+		{
 			"uid": "46f3f78b-174d-4e52-8457-d51cef04f268",
 			"type": "artwork",
 			"title": "Flowering Root Gate — Specular (shrine S48x7)"
@@ -149094,6 +152086,31 @@
 			"uid": "4882d256-c533-4ce0-b49f-2bd5cf3aef08.material.mask",
 			"type": "material",
 			"title": "Green Glass Reading Lamp — Weathered Unlit"
+		},
+		{
+			"uid": "488b1aa3-9669-44bb-9672-0b61bdc6d176.material.bloom",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Golden Daylight"
+		},
+		{
+			"uid": "488b1aa3-9669-44bb-9672-0b61bdc6d176.material.glowBloom",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Golden Daylight"
+		},
+		{
+			"uid": "488b1aa3-9669-44bb-9672-0b61bdc6d176.material.mask",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Golden Daylight"
+		},
+		{
+			"uid": "488b1aa3-9669-44bb-9672-0b61bdc6d176.material.surface",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Golden Daylight"
+		},
+		{
+			"uid": "488b1aa3-9669-44bb-9672-0b61bdc6d176.material.transmission",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Golden Daylight"
 		},
 		{
 			"uid": "48952725-aa56-4b7e-8d86-1599d9ab4357.material.mask",
@@ -149404,6 +152421,31 @@
 			"uid": "4b1e0e14-68ad-4c1d-888a-85e6121ccf65.material.mask",
 			"type": "material",
 			"title": "Leaf-shaped Rootwork Window"
+		},
+		{
+			"uid": "4b26ee9b-c9d4-4b17-856b-4707bd6b6dea.material.bloom",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • First Light"
+		},
+		{
+			"uid": "4b26ee9b-c9d4-4b17-856b-4707bd6b6dea.material.glowBloom",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • First Light"
+		},
+		{
+			"uid": "4b26ee9b-c9d4-4b17-856b-4707bd6b6dea.material.mask",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • First Light"
+		},
+		{
+			"uid": "4b26ee9b-c9d4-4b17-856b-4707bd6b6dea.material.surface",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • First Light"
+		},
+		{
+			"uid": "4b26ee9b-c9d4-4b17-856b-4707bd6b6dea.material.transmission",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • First Light"
 		},
 		{
 			"uid": "4b2a0bc8-2ca5-4487-b7c7-5dfad5d6413c",
@@ -149736,6 +152778,31 @@
 			"title": "Stone Inspection Grate"
 		},
 		{
+			"uid": "4e5693ea-dc5d-4417-9a3a-4605b70c2e01.material.bloom",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Violet Dusk"
+		},
+		{
+			"uid": "4e5693ea-dc5d-4417-9a3a-4605b70c2e01.material.glowBloom",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Violet Dusk"
+		},
+		{
+			"uid": "4e5693ea-dc5d-4417-9a3a-4605b70c2e01.material.mask",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Violet Dusk"
+		},
+		{
+			"uid": "4e5693ea-dc5d-4417-9a3a-4605b70c2e01.material.surface",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Violet Dusk"
+		},
+		{
+			"uid": "4e5693ea-dc5d-4417-9a3a-4605b70c2e01.material.transmission",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Violet Dusk"
+		},
+		{
 			"uid": "4e5e8d19-fa54-4884-8005-4627f7fe1133.material.bloom",
 			"type": "material",
 			"title": "Well"
@@ -149824,6 +152891,11 @@
 			"uid": "4eb809a8-9c16-4ae5-8fe3-69c61d13eaec",
 			"type": "artwork",
 			"title": "Charred Bonsai Planter — Normal (shrine Yz7op)"
+		},
+		{
+			"uid": "4ec2a638-0b2e-4db5-b6d7-4b2d5a6309e5",
+			"type": "artwork",
+			"title": "Cracked Gallery Wall Volume Normal"
 		},
 		{
 			"uid": "4ec48a2c-3b44-4996-b4fc-087c96d64457.material.mask",
@@ -150126,6 +153198,11 @@
 			"title": "Fireside Knight Specular"
 		},
 		{
+			"uid": "5130f58e-eaa8-47a1-b699-d749bda2ba28",
+			"type": "artwork",
+			"title": "Narrow Emission"
+		},
+		{
 			"uid": "517072b7-44c9-48b6-a1a2-caa8afdc225a",
 			"type": "artwork",
 			"title": "Mine Wall X Normal"
@@ -150356,6 +153433,21 @@
 			"title": "Empty Open Chest Volumetric Normal"
 		},
 		{
+			"uid": "5340ebb0-f30f-4581-a25a-c72c7aebb39a.material.mask",
+			"type": "material",
+			"title": "Pearl Lantern — Unlit"
+		},
+		{
+			"uid": "5340ebb0-f30f-4581-a25a-c72c7aebb39a.material.surface",
+			"type": "material",
+			"title": "Pearl Lantern — Unlit"
+		},
+		{
+			"uid": "5340ebb0-f30f-4581-a25a-c72c7aebb39a.material.transmission",
+			"type": "material",
+			"title": "Pearl Lantern — Unlit"
+		},
+		{
 			"uid": "53415c7e-b7e2-4c71-b6c2-d84bf6645fc5",
 			"type": "artwork",
 			"title": "Closed Ticket Booth — Roughness (underworld G9hu0)"
@@ -150484,6 +153576,11 @@
 			"uid": "5467d1e2-cb9b-4ae8-a163-63671fcfbbad",
 			"type": "artwork",
 			"title": "Shared Ghost With Orb Base — Specular (gallery Netoy)"
+		},
+		{
+			"uid": "5487b370-c2b5-4930-a126-88703cd2b0ba",
+			"type": "artwork",
+			"title": "Pearl Lantern Transmission"
 		},
 		{
 			"uid": "548a4a78-55a0-4ebb-b925-4a7bf65f4c70",
@@ -150721,6 +153818,11 @@
 			"title": "Ancient Ledger Faded — Albedo (library Bfes7)"
 		},
 		{
+			"uid": "56ad36ea-c9d8-42fc-b859-f727cf725f55",
+			"type": "artwork",
+			"title": "Inlaid Limestone Wall — Low Ruin Neutral Albedo"
+		},
+		{
 			"uid": "56b96c13-98b4-49a8-a87e-d7502d093484",
 			"type": "artwork",
 			"title": "Abandoned Ore Cart — Normal (mine Piyj6)"
@@ -150856,6 +153958,11 @@
 			"title": "Survey Desk With Trilobite — Normal (mine Ihxem)"
 		},
 		{
+			"uid": "57f14e7e-7742-41cf-ab27-51595cc61475",
+			"type": "artwork",
+			"title": "Inlaid Limestone Wall — Low Ruin Detailed Roughness"
+		},
+		{
 			"uid": "57f7d7b5-e25f-4555-a811-562c527657bb.material.bloom",
 			"type": "material",
 			"title": "Burning Workshop Hearth"
@@ -150911,6 +154018,31 @@
 			"title": "Crescent Flagstones — Normal (observatory Gw65m)"
 		},
 		{
+			"uid": "58725501-425a-4812-8ac3-d14721897a31.material.bloom",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Moonlit Glass"
+		},
+		{
+			"uid": "58725501-425a-4812-8ac3-d14721897a31.material.glowBloom",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Moonlit Glass"
+		},
+		{
+			"uid": "58725501-425a-4812-8ac3-d14721897a31.material.mask",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Moonlit Glass"
+		},
+		{
+			"uid": "58725501-425a-4812-8ac3-d14721897a31.material.surface",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Moonlit Glass"
+		},
+		{
+			"uid": "58725501-425a-4812-8ac3-d14721897a31.material.transmission",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Moonlit Glass"
+		},
+		{
 			"uid": "58774990-ad18-477c-9ad3-60feb5c8602b",
 			"type": "artwork",
 			"title": "Dozing Gargoyle Specular"
@@ -150924,6 +154056,11 @@
 			"uid": "58a58d66-7c3f-4ad8-8607-d70a5c60c0cf.material.mask",
 			"type": "material",
 			"title": "Timber Delivery Docket"
+		},
+		{
+			"uid": "58beb49c-9abb-4d4e-a28d-06c6bc725971",
+			"type": "artwork",
+			"title": "Rose Metallic"
 		},
 		{
 			"uid": "58d44142-0ba6-4652-9316-0e7181fe3c88",
@@ -151301,6 +154438,11 @@
 			"title": "Crossed Key Banner — Albedo (castle X2dyt)"
 		},
 		{
+			"uid": "5c0e39a0-0a44-48b1-9690-d1fa38054ccb",
+			"type": "artwork",
+			"title": "Cracked Gallery Wall Detailed Roughness"
+		},
+		{
 			"uid": "5c10b16b-1de3-4ec0-9fa9-a0368f55d405",
 			"type": "artwork",
 			"title": "Well Fed Pebble Cap Sprout — Specular (shrine Bqtwf)"
@@ -151609,6 +154751,16 @@
 			"uid": "5eb9dacd-3bb3-41b8-9a5b-4d1c94ab4dff",
 			"type": "artwork",
 			"title": "Empty Inkwell — Thickness (library J5kjp)"
+		},
+		{
+			"uid": "5ebc7f2b-525e-4b62-99f9-ec4fcca5b78e",
+			"type": "artwork",
+			"title": "Narrow Soft Glow"
+		},
+		{
+			"uid": "5ecd9e0c-5aa8-43c4-8c6b-25ba153e538c",
+			"type": "artwork",
+			"title": "Rose Roughness"
 		},
 		{
 			"uid": "5ecf8711-9dd7-455b-ace9-280aad957620",
@@ -152046,6 +155198,11 @@
 			"title": "Candle Unlit — Transmission (underworld Ce4c5)"
 		},
 		{
+			"uid": "629eb056-b77d-4a0d-9f10-fbe4ff9001ad",
+			"type": "artwork",
+			"title": "Pearl Lantern Albedo"
+		},
+		{
 			"uid": "62bcb59e-98d9-452c-acfb-1f7f60e7c0b0",
 			"type": "artwork",
 			"title": "Dwarf Living Statue Roughness"
@@ -152471,6 +155628,11 @@
 			"title": "Sleeping Magpie Albedo"
 		},
 		{
+			"uid": "664c98d6-c83c-477e-99f2-0ea5082f2a57",
+			"type": "artwork",
+			"title": "Pearl Lantern Metallic"
+		},
+		{
 			"uid": "665597ca-0439-41d2-adf2-826e0524b75a",
 			"type": "artwork",
 			"title": "Red Paint Barrel — Roughness (gallery G3q09)"
@@ -152634,6 +155796,31 @@
 			"uid": "677f220e-7b09-4f12-a9c6-933db9480b8b",
 			"type": "artwork",
 			"title": "Laughing Suit Of Armour With Flowers — Metallic (castle Zj8qe)"
+		},
+		{
+			"uid": "6785bc62-4f40-4523-b42a-abdff7b9a3bb.material.bloom",
+			"type": "material",
+			"title": "Pearl Lantern"
+		},
+		{
+			"uid": "6785bc62-4f40-4523-b42a-abdff7b9a3bb.material.glowBloom",
+			"type": "material",
+			"title": "Pearl Lantern"
+		},
+		{
+			"uid": "6785bc62-4f40-4523-b42a-abdff7b9a3bb.material.mask",
+			"type": "material",
+			"title": "Pearl Lantern"
+		},
+		{
+			"uid": "6785bc62-4f40-4523-b42a-abdff7b9a3bb.material.surface",
+			"type": "material",
+			"title": "Pearl Lantern"
+		},
+		{
+			"uid": "6785bc62-4f40-4523-b42a-abdff7b9a3bb.material.transmission",
+			"type": "material",
+			"title": "Pearl Lantern"
 		},
 		{
 			"uid": "6796a830-7ca6-43c5-8b01-089a642efe49",
@@ -153161,6 +156348,11 @@
 			"title": "Gallery Gallery Sconce X Thickness"
 		},
 		{
+			"uid": "6bd65fd5-106f-4b86-8279-b433fdb22dcf",
+			"type": "artwork",
+			"title": "Arched Stained Glass Windows Emission"
+		},
+		{
 			"uid": "6be2a3fc-b5d5-4652-a5dd-5092da0e6831",
 			"type": "artwork",
 			"title": "Clay Quarry Specular"
@@ -153449,6 +156641,11 @@
 			"uid": "6e8baf53-9f5a-4721-b194-583fa47c9144",
 			"type": "artwork",
 			"title": "Arched Stair Door — Closed — Thickness (castle Ogw5k)"
+		},
+		{
+			"uid": "6e908187-2bf0-44ed-94e1-b9a003667675",
+			"type": "artwork",
+			"title": "Stone Chisel Volume Normal"
 		},
 		{
 			"uid": "6e95de92-84de-4ec4-85a1-095aba78a5f7",
@@ -154071,6 +157268,11 @@
 			"title": "Quill — Specular (library F2w3c)"
 		},
 		{
+			"uid": "739c6793-917b-4118-b011-85eda0d35665",
+			"type": "artwork",
+			"title": "Rose Glow"
+		},
+		{
 			"uid": "73ab1518-5967-483b-9604-973266d9bedb",
 			"type": "artwork",
 			"title": "Roofed Stone Well Metallic"
@@ -154381,6 +157583,31 @@
 			"title": "Garden Preparation Slate — Roughness (shrine Klul1)"
 		},
 		{
+			"uid": "7683e011-230b-4ca0-ad6f-a56dc9b1f352.material.bloom",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window"
+		},
+		{
+			"uid": "7683e011-230b-4ca0-ad6f-a56dc9b1f352.material.glowBloom",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window"
+		},
+		{
+			"uid": "7683e011-230b-4ca0-ad6f-a56dc9b1f352.material.mask",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window"
+		},
+		{
+			"uid": "7683e011-230b-4ca0-ad6f-a56dc9b1f352.material.surface",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window"
+		},
+		{
+			"uid": "7683e011-230b-4ca0-ad6f-a56dc9b1f352.material.transmission",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window"
+		},
+		{
 			"uid": "76875833-a549-468c-82d9-fe6a2ba13e25",
 			"type": "artwork",
 			"title": "Cooking Green Paint — Metallic (gallery Rgbrh)"
@@ -154676,6 +157903,31 @@
 			"title": "Flowering Copper Leaf Wind Chimes — Roughness (shrine Zijdf)"
 		},
 		{
+			"uid": "78b84591-6831-4881-9720-8379a0b62252.material.bloom",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • First Light"
+		},
+		{
+			"uid": "78b84591-6831-4881-9720-8379a0b62252.material.glowBloom",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • First Light"
+		},
+		{
+			"uid": "78b84591-6831-4881-9720-8379a0b62252.material.mask",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • First Light"
+		},
+		{
+			"uid": "78b84591-6831-4881-9720-8379a0b62252.material.surface",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • First Light"
+		},
+		{
+			"uid": "78b84591-6831-4881-9720-8379a0b62252.material.transmission",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • First Light"
+		},
+		{
 			"uid": "78b863c2-2e5e-4317-916b-b6a0e82d7452",
 			"type": "artwork",
 			"title": "Scowling Carved Pumpkin — Thickness (underworld K0egl)"
@@ -154684,6 +157936,11 @@
 			"uid": "78c1c11a-8fa9-4bc5-a3ae-7465ed6e72ff",
 			"type": "artwork",
 			"title": "Apple Family Roasted Specular"
+		},
+		{
+			"uid": "78cb7daf-9689-490a-8b10-b272a68834ad",
+			"type": "artwork",
+			"title": "Rose Normal"
 		},
 		{
 			"uid": "78d1b71e-397e-4182-8105-b24611671209",
@@ -155161,6 +158418,11 @@
 			"title": "Castle 35f0f9bc Specular Rubble Foot"
 		},
 		{
+			"uid": "7c28f4f3-301c-437d-a286-0c0117b0555b",
+			"type": "artwork",
+			"title": "Cracked Gallery Wall Neutral Albedo"
+		},
+		{
 			"uid": "7c2e0167-8cd3-41f6-887b-a95ac0f9d49c.material.mask",
 			"type": "material",
 			"title": "Empty Royal Rocking Cradle"
@@ -155229,6 +158491,31 @@
 			"uid": "7c88429b-88c1-40d0-b216-ff5a652fb4ce",
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Seven Tokens Glow"
+		},
+		{
+			"uid": "7c9eb5e6-f576-4ff4-b3f9-4cebf0ac014e.material.bloom",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Golden Daylight"
+		},
+		{
+			"uid": "7c9eb5e6-f576-4ff4-b3f9-4cebf0ac014e.material.glowBloom",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Golden Daylight"
+		},
+		{
+			"uid": "7c9eb5e6-f576-4ff4-b3f9-4cebf0ac014e.material.mask",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Golden Daylight"
+		},
+		{
+			"uid": "7c9eb5e6-f576-4ff4-b3f9-4cebf0ac014e.material.surface",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Golden Daylight"
+		},
+		{
+			"uid": "7c9eb5e6-f576-4ff4-b3f9-4cebf0ac014e.material.transmission",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Golden Daylight"
 		},
 		{
 			"uid": "7ca09fa2-e42b-4763-ad30-12904c007353",
@@ -155436,6 +158723,11 @@
 			"title": "Empty Royal Rocking Cradle — Metallic (castle Gg96z)"
 		},
 		{
+			"uid": "7e6d886a-6a6d-4c83-9b89-9c0d616aadfe",
+			"type": "artwork",
+			"title": "Abstract Colour Sculpture Volume Normal"
+		},
+		{
 			"uid": "7e71c2e6-d5b0-43ce-9cab-c1364fc6dd87",
 			"type": "artwork",
 			"title": "Burning Cotton Fabric — Glow (observatory Ay2oi)"
@@ -155596,6 +158888,11 @@
 			"title": "Abstract Clutter Thickness"
 		},
 		{
+			"uid": "7fe77baa-9481-430f-99a7-ee5ea9dd9c61",
+			"type": "artwork",
+			"title": "Narrow Metallic"
+		},
+		{
 			"uid": "7fff9d1a-2f4c-4edc-b06c-4bc3ea3f8eb8.material.bloom",
 			"type": "material",
 			"title": "Burning Well-Fed Magpie"
@@ -155741,6 +159038,11 @@
 			"title": "Arched Stair Door — Closed — Normal (castle Ogw5k)"
 		},
 		{
+			"uid": "81142881-00a7-4bc7-a2aa-f232b19db0c4",
+			"type": "artwork",
+			"title": "Narrow Glow"
+		},
+		{
 			"uid": "811825ea-b585-4fb4-8e74-00bfc7bc53e3.material.mask",
 			"type": "material",
 			"title": "Gallery Wall With Large Breach"
@@ -155839,6 +159141,11 @@
 			"uid": "81f510f2-6d32-459a-90cf-80def7830f26.material.surface",
 			"type": "material",
 			"title": "Burning Oven"
+		},
+		{
+			"uid": "82073f65-8070-4822-a8d6-352278495f76",
+			"type": "artwork",
+			"title": "Pearl Lantern Glow"
 		},
 		{
 			"uid": "8241d715-b387-4097-b1a6-2d0f29955f5f",
@@ -155959,6 +159266,11 @@
 			"uid": "82ed9731-d5be-4cf8-a969-f887325ca9bd",
 			"type": "artwork",
 			"title": "Torch Cloth Thickness"
+		},
+		{
+			"uid": "82f558ce-2630-40af-af00-3e9dfd9da15e",
+			"type": "artwork",
+			"title": "Window Rays Narrow"
 		},
 		{
 			"uid": "82fc505a-ae51-4cb8-9449-a47fecf18de3",
@@ -156471,9 +159783,19 @@
 			"title": "Teddy Bear — Roughness (castle Vl2bk)"
 		},
 		{
+			"uid": "87828690-ee39-4b9c-9abc-529b1a551bae",
+			"type": "artwork",
+			"title": "Narrow Transmission"
+		},
+		{
 			"uid": "87881018-94d6-42d8-8a0f-6bba7215e64c",
 			"type": "artwork",
 			"title": "Flowering Circular Fern Garden — Specular (shrine Sdo63)"
+		},
+		{
+			"uid": "8792cae3-73fa-4bdf-9e34-48adf72a9abe",
+			"type": "artwork",
+			"title": "Folded Parchment Detailed Roughness"
 		},
 		{
 			"uid": "87968449-7657-4441-8558-2526189b4745",
@@ -156836,6 +160158,11 @@
 			"title": "Seized Lower Sluice"
 		},
 		{
+			"uid": "8a50ebc0-598b-4318-8132-1269680f3cf3",
+			"type": "artwork",
+			"title": "Narrow Thickness"
+		},
+		{
 			"uid": "8a612872-55b4-4fea-8226-e23f44e74155",
 			"type": "artwork",
 			"title": "Round Iron Vent — Roughness (mine D4aq5)"
@@ -156844,6 +160171,26 @@
 			"uid": "8a61abb2-ebca-4aeb-83ed-fa63b39dfc27",
 			"type": "artwork",
 			"title": "Ghost Blanket Calm Base — Emission (castle P3ffo)"
+		},
+		{
+			"uid": "8a65a6c3-12c2-4749-814b-191e6ed254c0.material.bloom",
+			"type": "material",
+			"title": "Stained Glass Background Blue"
+		},
+		{
+			"uid": "8a65a6c3-12c2-4749-814b-191e6ed254c0.material.mask",
+			"type": "material",
+			"title": "Stained Glass Background Blue"
+		},
+		{
+			"uid": "8a65a6c3-12c2-4749-814b-191e6ed254c0.material.surface",
+			"type": "material",
+			"title": "Stained Glass Background Blue"
+		},
+		{
+			"uid": "8a65a6c3-12c2-4749-814b-191e6ed254c0.material.transmission",
+			"type": "material",
+			"title": "Stained Glass Background Blue"
 		},
 		{
 			"uid": "8a77595a-c30b-4993-9449-b7c03d3e83b0",
@@ -157541,6 +160888,11 @@
 			"title": "Cyan Dry Pigment Cauldron — Roughness (gallery Li8f7)"
 		},
 		{
+			"uid": "902ea481-0352-42e2-937f-4c5c126421c7",
+			"type": "artwork",
+			"title": "Mosaic Stone Bench Volume Normal"
+		},
+		{
 			"uid": "9033f2b1-68e1-4bec-95b7-0f201885f935",
 			"type": "artwork",
 			"title": "Castle Chamberstick Decor Thickness"
@@ -157564,6 +160916,26 @@
 			"uid": "904e7071-ad1a-48c6-8915-4df626d744f1",
 			"type": "artwork",
 			"title": "Charred Bonsai Planter — Specular (shrine Yz7op)"
+		},
+		{
+			"uid": "90517685-e54c-416d-a90e-a9808a7fb466.material.bloom",
+			"type": "material",
+			"title": "Stained Glass Background Gold"
+		},
+		{
+			"uid": "90517685-e54c-416d-a90e-a9808a7fb466.material.mask",
+			"type": "material",
+			"title": "Stained Glass Background Gold"
+		},
+		{
+			"uid": "90517685-e54c-416d-a90e-a9808a7fb466.material.surface",
+			"type": "material",
+			"title": "Stained Glass Background Gold"
+		},
+		{
+			"uid": "90517685-e54c-416d-a90e-a9808a7fb466.material.transmission",
+			"type": "material",
+			"title": "Stained Glass Background Gold"
 		},
 		{
 			"uid": "9054d714-ed55-4373-95ba-9605455adf63",
@@ -157981,6 +161353,11 @@
 			"title": "Cooking Cyan Paint — Normal (gallery Gkd1n)"
 		},
 		{
+			"uid": "94bdebe0-eac8-47ec-88f5-07987f7d775f",
+			"type": "artwork",
+			"title": "Paintling Portrait Volume Normal"
+		},
+		{
 			"uid": "94fa73ee-b7db-496b-ac31-4c480bf5eb30",
 			"type": "artwork",
 			"title": "Cistern Wall X Normal"
@@ -158384,6 +161761,26 @@
 			"uid": "98986a03-5726-501d-ac8c-da0431799f58.material.mask",
 			"type": "material",
 			"title": "Broken Stone Balustrade"
+		},
+		{
+			"uid": "98a60628-f864-428a-86e4-2269e6410c4c.material.bloom",
+			"type": "material",
+			"title": "Stained Glass Background Violet"
+		},
+		{
+			"uid": "98a60628-f864-428a-86e4-2269e6410c4c.material.mask",
+			"type": "material",
+			"title": "Stained Glass Background Violet"
+		},
+		{
+			"uid": "98a60628-f864-428a-86e4-2269e6410c4c.material.surface",
+			"type": "material",
+			"title": "Stained Glass Background Violet"
+		},
+		{
+			"uid": "98a60628-f864-428a-86e4-2269e6410c4c.material.transmission",
+			"type": "material",
+			"title": "Stained Glass Background Violet"
 		},
 		{
 			"uid": "98ccc28f-3335-445d-badf-cbebfc5d1a8e",
@@ -158831,6 +162228,11 @@
 			"title": "Compost Scraps Albedo"
 		},
 		{
+			"uid": "9bbd571c-c156-4b9b-a77a-a16c9ea994c6",
+			"type": "artwork",
+			"title": "Arched Stained Glass Windows Normal"
+		},
+		{
 			"uid": "9bbe4592-0c64-43c6-85a6-15419ab56a16",
 			"type": "artwork",
 			"title": "Sleeping Dwarf In Crate Thickness"
@@ -159011,6 +162413,31 @@
 			"title": "Fire (Emissive FFC16E)"
 		},
 		{
+			"uid": "9d628357-4956-4da5-8050-cfda3694d361.material.bloom",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Violet Dusk"
+		},
+		{
+			"uid": "9d628357-4956-4da5-8050-cfda3694d361.material.glowBloom",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Violet Dusk"
+		},
+		{
+			"uid": "9d628357-4956-4da5-8050-cfda3694d361.material.mask",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Violet Dusk"
+		},
+		{
+			"uid": "9d628357-4956-4da5-8050-cfda3694d361.material.surface",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Violet Dusk"
+		},
+		{
+			"uid": "9d628357-4956-4da5-8050-cfda3694d361.material.transmission",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Violet Dusk"
+		},
+		{
 			"uid": "9d7d7829-e127-43e8-8a5c-8a91f5de1ba0",
 			"type": "artwork",
 			"title": "Closed Ticket Booth — Specular (underworld G9hu0)"
@@ -159074,6 +162501,31 @@
 			"uid": "9de81e11-1a6c-4f74-9cc5-568b0a60b45a",
 			"type": "artwork",
 			"title": "Finale Footbridge Construction 1 — Roughness (gallery I8fxf)"
+		},
+		{
+			"uid": "9df328f7-1887-4331-8599-13cd56d365b5.material.bloom",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Evening Glass"
+		},
+		{
+			"uid": "9df328f7-1887-4331-8599-13cd56d365b5.material.glowBloom",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Evening Glass"
+		},
+		{
+			"uid": "9df328f7-1887-4331-8599-13cd56d365b5.material.mask",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Evening Glass"
+		},
+		{
+			"uid": "9df328f7-1887-4331-8599-13cd56d365b5.material.surface",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Evening Glass"
+		},
+		{
+			"uid": "9df328f7-1887-4331-8599-13cd56d365b5.material.transmission",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Evening Glass"
 		},
 		{
 			"uid": "9dfeecdf-b1f1-4c50-82db-440bb7895db6",
@@ -159224,6 +162676,31 @@
 			"uid": "9f51639e-82c5-4e01-9234-9f05e72aa16f.material.surface",
 			"type": "material",
 			"title": "Open Waygate"
+		},
+		{
+			"uid": "9f559907-820d-4054-bfbf-08c37d91cf0a.material.bloom",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Evening Glass"
+		},
+		{
+			"uid": "9f559907-820d-4054-bfbf-08c37d91cf0a.material.glowBloom",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Evening Glass"
+		},
+		{
+			"uid": "9f559907-820d-4054-bfbf-08c37d91cf0a.material.mask",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Evening Glass"
+		},
+		{
+			"uid": "9f559907-820d-4054-bfbf-08c37d91cf0a.material.surface",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Evening Glass"
+		},
+		{
+			"uid": "9f559907-820d-4054-bfbf-08c37d91cf0a.material.transmission",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Evening Glass"
 		},
 		{
 			"uid": "9f6b8c87-6022-46f2-a745-a4316ecd9b11.material.mask",
@@ -159851,6 +163328,26 @@
 			"title": "Isometric Boarded Waygate Glow"
 		},
 		{
+			"uid": "a5242e04-92e8-4d29-92d1-03fe51da6f62.material.bloom",
+			"type": "material",
+			"title": "Stained Glass Background Rose"
+		},
+		{
+			"uid": "a5242e04-92e8-4d29-92d1-03fe51da6f62.material.mask",
+			"type": "material",
+			"title": "Stained Glass Background Rose"
+		},
+		{
+			"uid": "a5242e04-92e8-4d29-92d1-03fe51da6f62.material.surface",
+			"type": "material",
+			"title": "Stained Glass Background Rose"
+		},
+		{
+			"uid": "a5242e04-92e8-4d29-92d1-03fe51da6f62.material.transmission",
+			"type": "material",
+			"title": "Stained Glass Background Rose"
+		},
+		{
 			"uid": "a52795f5-9c07-4b1e-a832-9983143b325e",
 			"type": "artwork",
 			"title": "Blocked Mine Passage — Normal (mine Sqsx7)"
@@ -159889,6 +163386,11 @@
 			"uid": "a586cb54-ad81-4719-a617-fdb43fde3ca9",
 			"type": "artwork",
 			"title": "Celestial Tapestry — Specular (observatory Sk16u)"
+		},
+		{
+			"uid": "a58c2209-b131-42ac-91d6-e25a5d024cef",
+			"type": "artwork",
+			"title": "Folded Parchment Volume Normal"
 		},
 		{
 			"uid": "a58dec34-0d6e-463b-ac0b-bc5c4c6b7422",
@@ -160154,6 +163656,11 @@
 			"uid": "a77c6c7c-604d-48cf-957b-8c59e4db1434",
 			"type": "artwork",
 			"title": "Castle Wall X Specular"
+		},
+		{
+			"uid": "a781e1ca-40f1-4d7a-bbb3-593708a121f0",
+			"type": "artwork",
+			"title": "Rose Emission"
 		},
 		{
 			"uid": "a783e17f-e562-4556-985f-6ebe3eb8e5b5",
@@ -160601,6 +164108,11 @@
 			"title": "Carpenters Workbench Metallic"
 		},
 		{
+			"uid": "aa8bcd8a-4c97-4f4a-9fd0-5d93c0879b78",
+			"type": "artwork",
+			"title": "Inlaid Limestone Wall — Low Ruin Volume Normal"
+		},
+		{
 			"uid": "aa8bed9c-909e-49e3-9421-3809369cedc9",
 			"type": "artwork",
 			"title": "Bio Waste Moist Translucency"
@@ -160664,6 +164176,11 @@
 			"uid": "ab20b218-2298-4c13-ac09-1bb4fd433de5",
 			"type": "artwork",
 			"title": "Laughing Ghost — Thickness (castle N84rt)"
+		},
+		{
+			"uid": "ab63e28e-c7b1-4a5c-8489-9aef63e6b0b3",
+			"type": "artwork",
+			"title": "Pearl Lantern Normal"
 		},
 		{
 			"uid": "ab651853-ddb1-4626-ab74-4f364d6e54ea",
@@ -160819,6 +164336,31 @@
 			"uid": "ad0505c6-c579-5c88-b754-3e47245ec6c6.material.surface",
 			"type": "material",
 			"title": "Library Open-Back Book Divider X"
+		},
+		{
+			"uid": "ad074010-4efb-4c00-ac8a-e146dd451524.material.bloom",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Moonlit Glass"
+		},
+		{
+			"uid": "ad074010-4efb-4c00-ac8a-e146dd451524.material.glowBloom",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Moonlit Glass"
+		},
+		{
+			"uid": "ad074010-4efb-4c00-ac8a-e146dd451524.material.mask",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Moonlit Glass"
+		},
+		{
+			"uid": "ad074010-4efb-4c00-ac8a-e146dd451524.material.surface",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Moonlit Glass"
+		},
+		{
+			"uid": "ad074010-4efb-4c00-ac8a-e146dd451524.material.transmission",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • Moonlit Glass"
 		},
 		{
 			"uid": "ad13d11b-e403-4a69-bfaf-054f9a418d0d",
@@ -161446,6 +164988,11 @@
 			"title": "Bucket With Ice Normal"
 		},
 		{
+			"uid": "b102cbd3-d39d-4840-9307-31567071e3b1",
+			"type": "artwork",
+			"title": "Rose Albedo"
+		},
+		{
 			"uid": "b10b3d88-90c5-4a3f-9a7b-cc66d76c0998",
 			"type": "artwork",
 			"title": "Prepared Cyan Pigment Mixture — Metallic (gallery Ur3mm)"
@@ -161504,6 +165051,11 @@
 			"uid": "b1e8c889-110e-4931-8442-1fa30c8725f2",
 			"type": "artwork",
 			"title": "Mustard Striped Sock — Roughness (underworld Nva97)"
+		},
+		{
+			"uid": "b1e9fceb-1a0d-4923-817c-c890f4f7431f",
+			"type": "artwork",
+			"title": "Rose Transmission"
 		},
 		{
 			"uid": "b1fd4f9d-4b90-4061-b65f-cf7d201241d9",
@@ -162056,6 +165608,11 @@
 			"title": "Plum Urn With Mustard And Purple Socks"
 		},
 		{
+			"uid": "b7593b6c-e67f-4cf0-b779-62dd612d9970",
+			"type": "artwork",
+			"title": "Bronze Inlet Inspection Lantern Volume Normal"
+		},
+		{
 			"uid": "b777ce5c-e091-4944-bfa4-e9dc7e408aef",
 			"type": "artwork",
 			"title": "Tree Flat Albedo"
@@ -162079,6 +165636,11 @@
 			"uid": "b792cd51-30a0-435d-b242-9ca1a7528585.material.surface",
 			"type": "material",
 			"title": "Burning Magpie"
+		},
+		{
+			"uid": "b796e32a-616e-4306-9a56-166ada335f55",
+			"type": "artwork",
+			"title": "Pearl Lantern Thickness"
 		},
 		{
 			"uid": "b79b44eb-8457-4e3a-9fe3-92e52c343c5b",
@@ -163286,6 +166848,11 @@
 			"title": "Showering Leafstone Cap Sprout — Roughness (shrine Jkmzj)"
 		},
 		{
+			"uid": "c032a223-10cf-4a38-a2e8-ce1e9519b989",
+			"type": "artwork",
+			"title": "Window Rays Triptych"
+		},
+		{
 			"uid": "c03892e1-baaa-4364-895a-4f71d03cddf4",
 			"type": "artwork",
 			"title": "Workshop Floating Window Transmission"
@@ -163541,6 +167108,11 @@
 			"title": "Ghost Carrying Cream Sock — Thickness (underworld Nb1jb)"
 		},
 		{
+			"uid": "c29bf032-6751-484a-a894-4b5e2261275d",
+			"type": "artwork",
+			"title": "Clay Vase With Flowers Volume Normal"
+		},
+		{
 			"uid": "c2a968cc-47cc-4b30-aa23-7ac8f580d313",
 			"type": "artwork",
 			"title": "Homeward Bridge Stone Metallic"
@@ -163559,6 +167131,11 @@
 			"uid": "c2d2ee59-caa1-4e68-86fa-4ccd16535a19",
 			"type": "artwork",
 			"title": "Painted Bowl With Ash — Normal (shrine T2spq)"
+		},
+		{
+			"uid": "c2d4489c-e796-42ef-a12c-dd631a805b58",
+			"type": "artwork",
+			"title": "Arched Stained Glass Windows Roughness"
 		},
 		{
 			"uid": "c2d4e530-0636-401f-b995-a373bd8d5531",
@@ -164066,6 +167643,11 @@
 			"title": "Leather Book Stack — Pristine"
 		},
 		{
+			"uid": "c67cd7cd-c041-4a28-b7ab-71dd0043e97f",
+			"type": "artwork",
+			"title": "Window Rays Narrow"
+		},
+		{
 			"uid": "c68688cd-05fb-46fe-9ee8-9bae973290ba",
 			"type": "artwork",
 			"title": "Carving Spoon — Albedo (underworld Wlrgw)"
@@ -164144,6 +167726,31 @@
 			"uid": "c6fb7407-044a-4d60-961f-505f31c78757",
 			"type": "artwork",
 			"title": "Library 56bb77f4 Specular Rubble Foot"
+		},
+		{
+			"uid": "c705faa1-0abf-4389-bdd5-e699cb45f92d.material.bloom",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Violet Dusk"
+		},
+		{
+			"uid": "c705faa1-0abf-4389-bdd5-e699cb45f92d.material.glowBloom",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Violet Dusk"
+		},
+		{
+			"uid": "c705faa1-0abf-4389-bdd5-e699cb45f92d.material.mask",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Violet Dusk"
+		},
+		{
+			"uid": "c705faa1-0abf-4389-bdd5-e699cb45f92d.material.surface",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Violet Dusk"
+		},
+		{
+			"uid": "c705faa1-0abf-4389-bdd5-e699cb45f92d.material.transmission",
+			"type": "material",
+			"title": "Arched Stained Glass Windows • Violet Dusk"
 		},
 		{
 			"uid": "c7126415-9e3f-4955-97b0-5acaa97d611b",
@@ -165071,6 +168678,11 @@
 			"title": "Cistern 5bc56f6e Roughness Rubble Foot"
 		},
 		{
+			"uid": "ce8982f3-53de-4fd7-8b8f-d37f7caddd71",
+			"type": "artwork",
+			"title": "Gallery Folded Paint Notice Volume Normal"
+		},
+		{
 			"uid": "cea43c64-7282-4418-849d-d08c118f0e3f",
 			"type": "artwork",
 			"title": "Quill — Thickness (library F2w3c)"
@@ -165164,6 +168776,11 @@
 			"uid": "cf8f9051-b99b-4c50-a4fd-842e3cc5c06d",
 			"type": "artwork",
 			"title": "Locked Chest — Albedo (mine Lw9h2)"
+		},
+		{
+			"uid": "cf9d80cc-9577-49cc-991d-a9c00bf5f572",
+			"type": "artwork",
+			"title": "Pearl Lantern Geometry Normal"
 		},
 		{
 			"uid": "cfb20942-5ba7-48fd-9e5a-3779e07e1dcb",
@@ -165361,6 +168978,26 @@
 			"title": "Filled Stone Sump — Roughness (cistern Kq1zc)"
 		},
 		{
+			"uid": "d02c56cf-9c90-425c-828f-597a5aee0576.material.bloom",
+			"type": "material",
+			"title": "Stained Glass Background Orange"
+		},
+		{
+			"uid": "d02c56cf-9c90-425c-828f-597a5aee0576.material.mask",
+			"type": "material",
+			"title": "Stained Glass Background Orange"
+		},
+		{
+			"uid": "d02c56cf-9c90-425c-828f-597a5aee0576.material.surface",
+			"type": "material",
+			"title": "Stained Glass Background Orange"
+		},
+		{
+			"uid": "d02c56cf-9c90-425c-828f-597a5aee0576.material.transmission",
+			"type": "material",
+			"title": "Stained Glass Background Orange"
+		},
+		{
 			"uid": "d035e3d6-60f9-4b5b-bf4e-e6970b084318",
 			"type": "artwork",
 			"title": "Unlit Astral Lantern — Albedo (observatory Yd1a4)"
@@ -165379,6 +169016,31 @@
 			"uid": "d0421439-bb3f-4745-9813-19d51fa4d576",
 			"type": "artwork",
 			"title": "Eclipse Lantern Specular"
+		},
+		{
+			"uid": "d04a262a-92b3-4dcd-8bb9-02034eb87b50.material.bloom",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • First Light"
+		},
+		{
+			"uid": "d04a262a-92b3-4dcd-8bb9-02034eb87b50.material.glowBloom",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • First Light"
+		},
+		{
+			"uid": "d04a262a-92b3-4dcd-8bb9-02034eb87b50.material.mask",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • First Light"
+		},
+		{
+			"uid": "d04a262a-92b3-4dcd-8bb9-02034eb87b50.material.surface",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • First Light"
+		},
+		{
+			"uid": "d04a262a-92b3-4dcd-8bb9-02034eb87b50.material.transmission",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window • First Light"
 		},
 		{
 			"uid": "d05d4eb5-533f-4447-a1ac-9b5db5731e34.material.mask",
@@ -165414,6 +169076,11 @@
 			"uid": "d0a27d9b-ff4e-4ef3-aafa-ef1fa2ee8819",
 			"type": "artwork",
 			"title": "Low Bookshelf Hidden Lever Revealed — Albedo (library Qfh5o)"
+		},
+		{
+			"uid": "d0a6f266-e539-491f-a635-731aecd49d76",
+			"type": "artwork",
+			"title": "Pearl Lantern Roughness"
 		},
 		{
 			"uid": "d0bc3ab5-f56f-4fa4-a3cc-b1a3491835a8.material.mask",
@@ -165601,6 +169268,11 @@
 			"title": "Star Chart Rolls — Metallic (observatory Zmo6u)"
 		},
 		{
+			"uid": "d2da822c-9ece-4bc4-a0d1-5772f23efb2f",
+			"type": "artwork",
+			"title": "Narrow Normal"
+		},
+		{
 			"uid": "d2dd810e-01f4-4880-b89f-8ff2b8822ab5",
 			"type": "artwork",
 			"title": "Red Orb — Albedo (gallery Xcqkr)"
@@ -165784,6 +169456,11 @@
 			"uid": "d4760e88-517a-47e8-b242-483f0b86b055",
 			"type": "artwork",
 			"title": "Mossy Copper Pipe — Roughness (cistern Ux1qf)"
+		},
+		{
+			"uid": "d4773160-f3e4-4953-a727-88c6acf71dda",
+			"type": "artwork",
+			"title": "Stone Portal – Opposite Orientation Volume Normal"
 		},
 		{
 			"uid": "d4805dfc-0014-4b48-86c6-4ead1378753e",
@@ -167186,6 +170863,11 @@
 			"title": "Underworld Wall Standalone Roughness"
 		},
 		{
+			"uid": "dfd6d872-8d31-468f-8c7f-f9c86e39180a",
+			"type": "artwork",
+			"title": "Arched Stained Glass Windows Albedo"
+		},
+		{
 			"uid": "dfea4157-97e2-477f-9270-a45e7cfac19f",
 			"type": "artwork",
 			"title": "Softened Silt Sluice — Albedo (cistern Vbvq5)"
@@ -168049,6 +171731,31 @@
 			"uid": "e7031c2c-23dc-4911-b7bf-9ec488ddd584",
 			"type": "artwork",
 			"title": "Underworld Moon Wisp Lamp Transmission"
+		},
+		{
+			"uid": "e71fb0fd-2671-4288-af7c-fb47990d2516.material.bloom",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Morning Glass"
+		},
+		{
+			"uid": "e71fb0fd-2671-4288-af7c-fb47990d2516.material.glowBloom",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Morning Glass"
+		},
+		{
+			"uid": "e71fb0fd-2671-4288-af7c-fb47990d2516.material.mask",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Morning Glass"
+		},
+		{
+			"uid": "e71fb0fd-2671-4288-af7c-fb47990d2516.material.surface",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Morning Glass"
+		},
+		{
+			"uid": "e71fb0fd-2671-4288-af7c-fb47990d2516.material.transmission",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Morning Glass"
 		},
 		{
 			"uid": "e720f43a-e848-478f-8b1a-c546ece47304",
@@ -169236,6 +172943,31 @@
 			"title": "Eating Sandstone Cap Sprout — Roughness (shrine Gv6h1)"
 		},
 		{
+			"uid": "f09c01a5-f886-4de2-b7b6-624574ed5b02.material.bloom",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window"
+		},
+		{
+			"uid": "f09c01a5-f886-4de2-b7b6-624574ed5b02.material.glowBloom",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window"
+		},
+		{
+			"uid": "f09c01a5-f886-4de2-b7b6-624574ed5b02.material.mask",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window"
+		},
+		{
+			"uid": "f09c01a5-f886-4de2-b7b6-624574ed5b02.material.surface",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window"
+		},
+		{
+			"uid": "f09c01a5-f886-4de2-b7b6-624574ed5b02.material.transmission",
+			"type": "material",
+			"title": "Round Stained Glass Rose Window"
+		},
+		{
 			"uid": "f0a125cf-442d-47e9-8e5a-8ab0168245bc",
 			"type": "artwork",
 			"title": "Roofed Stone Well Emission"
@@ -169279,6 +173011,11 @@
 			"uid": "f10b4327-6863-4941-b878-083587dee0fc.material.mask",
 			"type": "material",
 			"title": "Partly Exposed Chest"
+		},
+		{
+			"uid": "f1143a09-4e63-4760-b832-91b13bf28b23",
+			"type": "artwork",
+			"title": "Narrow Roughness"
 		},
 		{
 			"uid": "f1182328-4c19-453e-992a-3b9b35732ba0",
@@ -169654,6 +173391,31 @@
 			"uid": "f3cf293f-cbc6-4a27-b6ad-6f6d9c2a4e4b",
 			"type": "artwork",
 			"title": "Eating Sandstone Cap Sprout — Thickness (shrine Gv6h1)"
+		},
+		{
+			"uid": "f3d9162c-57ff-4316-b99c-bb5329522319.material.bloom",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Moonlit Glass"
+		},
+		{
+			"uid": "f3d9162c-57ff-4316-b99c-bb5329522319.material.glowBloom",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Moonlit Glass"
+		},
+		{
+			"uid": "f3d9162c-57ff-4316-b99c-bb5329522319.material.mask",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Moonlit Glass"
+		},
+		{
+			"uid": "f3d9162c-57ff-4316-b99c-bb5329522319.material.surface",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Moonlit Glass"
+		},
+		{
+			"uid": "f3d9162c-57ff-4316-b99c-bb5329522319.material.transmission",
+			"type": "material",
+			"title": "Crooked Arched Stained Glass Window • Moonlit Glass"
 		},
 		{
 			"uid": "f3e6b95c-2039-5e54-bf5b-d63a513474cb.material.bloom",
@@ -170164,6 +173926,11 @@
 			"uid": "f7jl80ey0y7kjdv3ulj6simj",
 			"type": "artwork",
 			"title": "Architect Crystal Heart"
+		},
+		{
+			"uid": "f8138b90-710a-496c-8a9d-670833286d16",
+			"type": "artwork",
+			"title": "Rose Thickness"
 		},
 		{
 			"uid": "f81eba64-342c-4f47-abd7-b69e4ae62158",
@@ -170984,6 +174751,11 @@
 			"uid": "ff5ee911-34ce-4ad0-9de7-33af83c93cbc",
 			"type": "artwork",
 			"title": "Gallery Fca987fa Normal Rubble Foot"
+		},
+		{
+			"uid": "ff600907-eff6-48bb-a057-a22a068a2c40",
+			"type": "artwork",
+			"title": "Inlaid Limestone Wall Detailed Roughness"
 		},
 		{
 			"uid": "ff66e76f-b1e6-408c-9a94-07b20e63d749",
