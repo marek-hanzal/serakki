@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794514663788,
+	"revision": 1794561176725,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -88222,6 +88222,11 @@
 			"title": "Fertilized Herb Garden"
 		},
 		{
+			"uid": "009de9c8-d250-433b-b45a-3d501a652763",
+			"type": "artwork",
+			"title": "Feather Duster Roughness"
+		},
+		{
 			"uid": "00b87b99-30f3-4616-a3ad-3127e3d1a676",
 			"type": "artwork",
 			"title": "Brazier Ash Metallic"
@@ -88232,9 +88237,29 @@
 			"title": "Filter Bank"
 		},
 		{
+			"uid": "00dc62d4-181c-4029-a581-369dc9672d2f",
+			"type": "artwork",
+			"title": "Arched Stair Door — Closed Specular"
+		},
+		{
+			"uid": "0105e190-ae1a-4825-a673-ac0fe59a158e",
+			"type": "artwork",
+			"title": "Dirty Blue Lens Roughness"
+		},
+		{
 			"uid": "01138b7c-eb6f-4226-9b84-cb95447ff1d5.material.mask",
 			"type": "material",
 			"title": "Animal Feed"
+		},
+		{
+			"uid": "0117abd3-3557-447d-b084-e31dc184f186",
+			"type": "artwork",
+			"title": "Yellow Paint Barrel Roughness"
+		},
+		{
+			"uid": "0148e4b0-4e41-479d-bb4f-3322bae05808",
+			"type": "artwork",
+			"title": "Clay Quarry Specular"
 		},
 		{
 			"uid": "016aada7-69fb-4266-95c1-f858c3ec91d2.material.mask",
@@ -88252,9 +88277,19 @@
 			"title": "Corrupted Beagle"
 		},
 		{
+			"uid": "0195f046-23c8-4c09-907e-86171b126e55",
+			"type": "artwork",
+			"title": "Blue Paint Barrel Normal"
+		},
+		{
 			"uid": "02157cc1-65a9-4f71-9ae4-8fca99fc934e.material.mask",
 			"type": "material",
 			"title": "Bear Eating Honey"
+		},
+		{
+			"uid": "02225a04-9e87-4668-afde-082e447fb975",
+			"type": "artwork",
+			"title": "Clay Quarry Albedo"
 		},
 		{
 			"uid": "02354742-2d5d-4b61-838a-4efe8649266a.material.mask",
@@ -88265,6 +88300,11 @@
 			"uid": "0236137e-5c62-4800-81c8-edb20ea616d3.material.mask",
 			"type": "material",
 			"title": "Empty Oven"
+		},
+		{
+			"uid": "0243f58e-2dab-44ba-9041-cbf8a969a69a",
+			"type": "artwork",
+			"title": "Gallery Sewn Workshop Notebook Thickness"
 		},
 		{
 			"uid": "02780611-88aa-4d84-a8cb-ff4ef68cd0e5.material.mask",
@@ -88282,9 +88322,19 @@
 			"title": "Pillow"
 		},
 		{
+			"uid": "0465f806-019f-4c9d-a068-da80ecd5b456",
+			"type": "artwork",
+			"title": "Eclipse Lantern Albedo"
+		},
+		{
 			"uid": "049be7ea-91e4-490c-9c56-7a42e3abb2eb.material.mask",
 			"type": "material",
 			"title": "Wishing Well With Milk"
+		},
+		{
+			"uid": "04c0ccb2-a0f5-4b25-8a28-99bc88fa0baa",
+			"type": "artwork",
+			"title": "Clean Painters Brush Metallic"
 		},
 		{
 			"uid": "04dd35f1-1707-4151-9972-da57e316f99b.material.mask",
@@ -88330,6 +88380,11 @@
 			"uid": "0645a322-c10b-4579-b7bc-11e56aa75579.material.mask",
 			"type": "material",
 			"title": "Mouse Right"
+		},
+		{
+			"uid": "0684d350-b1ed-4a8a-8f81-bd4345ef49b7",
+			"type": "artwork",
+			"title": "Twisted Brass Candelabrum With Purple Candles Glow"
 		},
 		{
 			"uid": "07267533-ba97-43d1-bbee-d28cbf31aa7c",
@@ -88392,6 +88447,11 @@
 			"title": "Knowledge T3"
 		},
 		{
+			"uid": "09947dbc-168e-40a9-a923-72c24d1997b6",
+			"type": "artwork",
+			"title": "Yellow Paint Barrel Normal"
+		},
+		{
 			"uid": "09f76406-f32b-4339-83d4-eab554eb7ca6.material.mask",
 			"type": "material",
 			"title": "Pot"
@@ -88407,6 +88467,11 @@
 			"title": "Spoiled Raw Steak Slices"
 		},
 		{
+			"uid": "0a7a8846-13c9-4232-bbd9-814189369669",
+			"type": "artwork",
+			"title": "Clean Painters Brush Specular"
+		},
+		{
 			"uid": "0ae839be-7b72-4a53-95b0-5e496fb84d95.material.mask",
 			"type": "material",
 			"title": "Spoiled Dye Seed"
@@ -88420,6 +88485,11 @@
 			"uid": "0b1aa2f5-3e7b-4a66-99d9-4b0e73ef3f19",
 			"type": "artwork",
 			"title": "Dwarf Thickness"
+		},
+		{
+			"uid": "0b672008-2623-451c-b199-fdbd34f21d85",
+			"type": "artwork",
+			"title": "Velvet Curtained Window Albedo"
 		},
 		{
 			"uid": "0b81d6af-cedb-4ce3-a811-80f73561cad7.material.mask",
@@ -88472,9 +88542,24 @@
 			"title": "Dwarf Having A Feast Normal"
 		},
 		{
+			"uid": "0c566f6a-221c-4590-89fb-58b8bb0d1dc6",
+			"type": "artwork",
+			"title": "Twisted Brass Candelabrum With Purple Candles Thickness"
+		},
+		{
+			"uid": "0c575030-f464-4836-9535-32738aef9a69",
+			"type": "artwork",
+			"title": "Flint And Steel Albedo"
+		},
+		{
 			"uid": "0c9b1a7a-80fe-4c1f-992f-0c7a63997fa8",
 			"type": "artwork",
 			"title": "Dwarf Metallic"
+		},
+		{
+			"uid": "0ca777ac-5f7a-4077-8209-87569ba39b16",
+			"type": "artwork",
+			"title": "Celestial Dust Catcher Normal"
 		},
 		{
 			"uid": "0cd1e4b5-1c37-457d-9aa1-543a0116c70f",
@@ -88497,6 +88582,11 @@
 			"title": "Ash"
 		},
 		{
+			"uid": "0db36c41-77ac-489b-b9a6-81bfb2238820",
+			"type": "artwork",
+			"title": "Empty Linen Coffer Transmission"
+		},
+		{
 			"uid": "0e0c5e97-14f5-43df-a84a-e88390c414b6",
 			"type": "artwork",
 			"title": "Stone Source Base With Painted Occlusion"
@@ -88505,6 +88595,11 @@
 			"uid": "0e1a3d7e-ec68-408c-b235-6592af48a0b5",
 			"type": "artwork",
 			"title": "Carpenters Workbench Metallic"
+		},
+		{
+			"uid": "0e88e7f2-c260-4f44-b5d3-3d84d6465c85",
+			"type": "artwork",
+			"title": "Dozing Gargoyle Roughness"
 		},
 		{
 			"uid": "0e8eb795-92a4-4b1d-91f0-60b427d4768b.material.mask",
@@ -88530,6 +88625,11 @@
 			"uid": "0f2e75db-390c-46d6-b3ca-e5837e743304",
 			"type": "artwork",
 			"title": "Clay Vase Matte Base"
+		},
+		{
+			"uid": "0f3cffcb-f5dc-4f18-b381-4b68573f400b",
+			"type": "artwork",
+			"title": "Eclipse Lantern Emission"
 		},
 		{
 			"uid": "0f6c20a1-772f-4650-9471-bc0816b3eba5.material.mask",
@@ -88562,6 +88662,11 @@
 			"title": "Spoiled Hay"
 		},
 		{
+			"uid": "0f9f858b-4359-48ed-b616-9021bcd0a463",
+			"type": "artwork",
+			"title": "Roofed Stone Well Volume Normal"
+		},
+		{
 			"uid": "1013d207-5398-4c2a-8c05-caf50c4a7c00.material.mask",
 			"type": "material",
 			"title": "Wood Fibers"
@@ -88580,6 +88685,11 @@
 			"uid": "10c976c5-e142-4fb7-82d5-1f6b63ecc98f.material.mask",
 			"type": "material",
 			"title": "Clay Jug With Wine"
+		},
+		{
+			"uid": "10ecd1b0-5d1c-4982-86f0-c60a6146a389",
+			"type": "artwork",
+			"title": "Comet Mobile Roughness"
 		},
 		{
 			"uid": "10fe4c6b-7df7-44d0-aad9-a66211f37664.material.mask",
@@ -88612,6 +88722,11 @@
 			"title": "Dwarf Chopping Wood"
 		},
 		{
+			"uid": "12c5f76c-a930-48e1-ace8-b8fa254b4d3e",
+			"type": "artwork",
+			"title": "Sun Oculus Glow"
+		},
+		{
 			"uid": "12e7913b-57cd-42cd-9db2-4f7e45c49b38.material.mask",
 			"type": "material",
 			"title": "Spoiled Sausage"
@@ -88632,6 +88747,16 @@
 			"title": "Rapeseed"
 		},
 		{
+			"uid": "13b853fe-4669-4e67-93b5-d76509748bad",
+			"type": "artwork",
+			"title": "Painter's Easel Albedo"
+		},
+		{
+			"uid": "13dcb24a-488b-44f6-bbee-0ff27562bf7f",
+			"type": "artwork",
+			"title": "Painter's Easel Normal"
+		},
+		{
 			"uid": "13e8aac5-74de-4320-b724-6ae222169370.material.mask",
 			"type": "material",
 			"title": "Medicine Jar"
@@ -88647,9 +88772,19 @@
 			"title": "Beagles Sniffing Each Other"
 		},
 		{
+			"uid": "1475f936-3b9f-41f7-ad5a-36b4a0f7060b",
+			"type": "artwork",
+			"title": "Well Roughness"
+		},
+		{
 			"uid": "14f0a8e9-0283-4757-b07d-a03e2b18094a.material.mask",
 			"type": "material",
 			"title": "Spoiled Rapeseed"
+		},
+		{
+			"uid": "14f5ca41-5e99-42a9-b12b-c64bdeceb7f9",
+			"type": "artwork",
+			"title": "Pigment Workbench Roughness"
 		},
 		{
 			"uid": "15235472-f987-4396-a123-e631530e3d44",
@@ -88690,6 +88825,11 @@
 			"uid": "15a8de6f-66e6-4d2c-b10b-06a0a2bcc314.material.mask",
 			"type": "material",
 			"title": "Base Camp"
+		},
+		{
+			"uid": "15b0e8b4-e6a1-42a1-9739-3d60a9e186e1",
+			"type": "artwork",
+			"title": "Clean Painters Brush Thickness"
 		},
 		{
 			"uid": "15f74c9c-f127-453a-9b36-ea44a8942fbf.material.mask",
@@ -88737,6 +88877,11 @@
 			"title": "Dwarf Carrying Axe Specular"
 		},
 		{
+			"uid": "178b5dd1-ecdf-4977-b054-d0b14a68e685",
+			"type": "artwork",
+			"title": "Gilded Suit Of Armour Roughness"
+		},
+		{
 			"uid": "179cf3e1-abcc-4e1e-9a2c-a38e4a088f6f",
 			"type": "artwork",
 			"title": "Gallery Wall With Small Hole Volumetric Normal"
@@ -88760,6 +88905,11 @@
 			"uid": "180b0057-7a19-4fdf-b06c-417eaac4ee5f",
 			"type": "artwork",
 			"title": "Burning Leafstone Cap Sprout Emission"
+		},
+		{
+			"uid": "182b67cc-75e6-42f7-83bd-755c7a3f84e3",
+			"type": "artwork",
+			"title": "Linen Coffer Roughness"
 		},
 		{
 			"uid": "185219c5-c1c5-425d-b910-befde02c262d.material.mask",
@@ -88832,6 +88982,11 @@
 			"title": "Window"
 		},
 		{
+			"uid": "19ba549b-4931-4ac1-a4bc-0ef42e3cad9f",
+			"type": "artwork",
+			"title": "Chunky Portal Return Glow"
+		},
+		{
 			"uid": "19d46724-ee4b-458c-b766-975f67f1f071.material.mask",
 			"type": "material",
 			"title": "Coin Bag"
@@ -88877,6 +89032,11 @@
 			"title": "Dwarf Carrying Log Normal"
 		},
 		{
+			"uid": "1c8fda52-44e9-4781-98bf-aa62d55b269b",
+			"type": "artwork",
+			"title": "Pigment Workbench Specular"
+		},
+		{
 			"uid": "1cce7eba-faeb-4d00-bcd8-8ae64a3694a4",
 			"type": "artwork",
 			"title": "Ribboned Copper Candlestick Volumetric Normal"
@@ -88917,6 +89077,16 @@
 			"title": "Diamond"
 		},
 		{
+			"uid": "1e9abf3e-dbfd-4f2c-8ee9-e04257624e7b",
+			"type": "artwork",
+			"title": "Well Albedo"
+		},
+		{
+			"uid": "1e9ca3a5-e6d6-4b8a-96fb-05dee04145f5",
+			"type": "artwork",
+			"title": "Empty Jar Albedo"
+		},
+		{
 			"uid": "1ebade93-1bf7-4a8e-baf0-f9ba4f7bd87b.material.mask",
 			"type": "material",
 			"title": "Fertilized Grain Field"
@@ -88927,9 +89097,24 @@
 			"title": "Bucket With Soapy Water"
 		},
 		{
+			"uid": "1eedff65-9394-4f22-973f-62a9d95eab18",
+			"type": "artwork",
+			"title": "Gallery Sewn Workshop Notebook Normal"
+		},
+		{
 			"uid": "1efb3376-b32e-410b-94f3-9dd640f478ba.material.mask",
 			"type": "material",
 			"title": "Spoiled Fruit Crate"
+		},
+		{
+			"uid": "1f042480-b60a-441b-89a8-f22f423c2ec3",
+			"type": "artwork",
+			"title": "Empty Royal Rocking Cradle Transmission"
+		},
+		{
+			"uid": "1f0b9f90-b427-4e8f-aa5a-deecdf1112df",
+			"type": "artwork",
+			"title": "Roofed Stone Well Emission"
 		},
 		{
 			"uid": "1fcaca82-0d09-4c8e-8a33-14130b10b043",
@@ -88947,14 +89132,34 @@
 			"title": "Chest Key Specular"
 		},
 		{
+			"uid": "208fc3fc-a1fa-46c3-9c48-da684d0d1994",
+			"type": "artwork",
+			"title": "Gallery Colour Swatch Folio Metallic"
+		},
+		{
+			"uid": "211843fd-2429-4223-9383-4ebaa7a20cc4",
+			"type": "artwork",
+			"title": "Stargazer Chair Albedo"
+		},
+		{
 			"uid": "215e3600-89f7-45cc-ad45-45f810b23ab9.material.mask",
 			"type": "material",
 			"title": "Empty Pig Pen"
 		},
 		{
+			"uid": "21877403-c9f6-4897-af13-4d1947202fe2",
+			"type": "artwork",
+			"title": "Gallery Colour Swatch Folio Normal"
+		},
+		{
 			"uid": "2228126f-bc87-4318-9ab6-f24e7fc4264e.material.mask",
 			"type": "material",
 			"title": "Beagle With Sword"
+		},
+		{
+			"uid": "225a5a76-d924-4e22-952e-f941fe3a7523",
+			"type": "artwork",
+			"title": "Eclipse Lantern Normal"
 		},
 		{
 			"uid": "226f7113-9a04-479d-9f1c-7fac35aa8780.material.mask",
@@ -88992,6 +89197,16 @@
 			"title": "Dwarf Carrying Firewood Thickness"
 		},
 		{
+			"uid": "235719ba-2f28-4377-8ade-e443a2ac4a04",
+			"type": "artwork",
+			"title": "Bent Armillary Sphere Albedo"
+		},
+		{
+			"uid": "238302c7-bf7f-4b85-a8a6-b01d55463445",
+			"type": "artwork",
+			"title": "Linen Coffer Thickness"
+		},
+		{
 			"uid": "23981c8e-664b-43e7-acd0-245bd34d3867.material.mask",
 			"type": "material",
 			"title": "Pralines"
@@ -89017,6 +89232,11 @@
 			"title": "Dusty Wooden Sign Normal"
 		},
 		{
+			"uid": "24effedf-6fd2-4934-a359-5e355d8f2e2f",
+			"type": "artwork",
+			"title": "Roofed Stone Well Albedo"
+		},
+		{
 			"uid": "2505c5eb-fb1a-45a9-ac11-4bd4dfc45d2f.material.mask",
 			"type": "material",
 			"title": "Empty Corn Field"
@@ -89025,6 +89245,11 @@
 			"uid": "25298228-a02d-488b-9040-1a6ff0772d6e.material.mask",
 			"type": "material",
 			"title": "Key T4"
+		},
+		{
+			"uid": "253c37a2-8adc-4cd2-b4cd-be4501687f5d",
+			"type": "artwork",
+			"title": "Sand Quarry Thickness"
 		},
 		{
 			"uid": "255c1808-8c14-468c-957d-dcd8f42d5e56",
@@ -89042,6 +89267,11 @@
 			"title": "Sleeping Magpie Roughness"
 		},
 		{
+			"uid": "26044a59-eeb2-4ca0-bc2b-b91a94946543",
+			"type": "artwork",
+			"title": "Cotton Fabric Roughness"
+		},
+		{
 			"uid": "260b1c2c-16dc-4786-85fa-b863d70a6771.material.mask",
 			"type": "material",
 			"title": "Wishing Well"
@@ -89057,6 +89287,11 @@
 			"title": "Stone Block Specular"
 		},
 		{
+			"uid": "26ceadd4-e630-4a42-bdcf-4661f82e9eca",
+			"type": "artwork",
+			"title": "Miniature Orrery Roughness"
+		},
+		{
 			"uid": "26d587a5-e499-4a2c-970c-a497fcf224c3.material.mask",
 			"type": "material",
 			"title": "Well With Coffee"
@@ -89065,6 +89300,11 @@
 			"uid": "26d6fc96-498b-4639-ad72-1f7e444f7a1f.material.mask",
 			"type": "material",
 			"title": "Toilet"
+		},
+		{
+			"uid": "26f0ce85-f2c2-4f98-9bc1-17fd73f17742",
+			"type": "artwork",
+			"title": "Gallery Colour Swatch Folio Transmission"
 		},
 		{
 			"uid": "2709fb40-9b97-41be-9fd6-6c6bc5feb08b",
@@ -89092,6 +89332,11 @@
 			"title": "Fruit Farm"
 		},
 		{
+			"uid": "289cc7ae-82a6-440a-bbf7-dbc95d7218d4",
+			"type": "artwork",
+			"title": "Paintling Portrait Roughness"
+		},
+		{
 			"uid": "28a5f87a-598f-4ba7-a746-c9ef4f703c42.material.mask",
 			"type": "material",
 			"title": "Stoneworks"
@@ -89117,14 +89362,34 @@
 			"title": "Battle Axe"
 		},
 		{
+			"uid": "293bf1ac-2510-4596-b550-05b1202c3761",
+			"type": "artwork",
+			"title": "Chunky Portal Return Specular"
+		},
+		{
 			"uid": "294cef0b-1d8d-4e88-ad47-5397aead4f5d.material.mask",
 			"type": "material",
 			"title": "Toilet Toxic Waste"
 		},
 		{
+			"uid": "29b0c85b-4412-4e27-8b8a-e0fd851044b0",
+			"type": "artwork",
+			"title": "Empty Jar Specular"
+		},
+		{
 			"uid": "29f7335c-120f-4663-ad63-d08761daf18d.material.mask",
 			"type": "material",
 			"title": "Hand Saw"
+		},
+		{
+			"uid": "2a1210cb-44e1-48d6-b8ee-5414ae56671c",
+			"type": "artwork",
+			"title": "Low Bookshelf Metallic"
+		},
+		{
+			"uid": "2a42aca6-630e-4b5a-895a-786f5792ff98",
+			"type": "artwork",
+			"title": "Arched Stair Door — Open Normal"
 		},
 		{
 			"uid": "2a4898d0-2fda-44be-802a-d0b288f4ef03.material.mask",
@@ -89157,6 +89422,11 @@
 			"title": "Corn Kernels"
 		},
 		{
+			"uid": "2b6145fd-c4f8-4829-b948-2db32f14ac7a",
+			"type": "artwork",
+			"title": "Dozing Gargoyle Specular"
+		},
+		{
 			"uid": "2b6af81d-a990-4313-b4b4-e82a4659b9da.material.mask",
 			"type": "material",
 			"title": "Spoiled Coffee Plant"
@@ -89170,6 +89440,11 @@
 			"uid": "2bb1cbd3-e64c-45e5-a3bd-6b91add3c281.material.mask",
 			"type": "material",
 			"title": "Spoiled Chopped Vegetables"
+		},
+		{
+			"uid": "2bebaeee-6aa2-4491-8f77-78d3c556fa76",
+			"type": "artwork",
+			"title": "Roofed Stone Well Metallic"
 		},
 		{
 			"uid": "2c048777-dd53-4432-a569-18bd2b8c2c89.material.mask",
@@ -89217,6 +89492,11 @@
 			"title": "Well With Beer"
 		},
 		{
+			"uid": "2d60c641-f8be-4047-9d6d-a1b171dd4173",
+			"type": "artwork",
+			"title": "Brass Telescope Without Lens Albedo"
+		},
+		{
 			"uid": "2d6c36f5-8112-4700-a29e-ae1aeef09e5d.material.mask",
 			"type": "material",
 			"title": "Arrow Right"
@@ -89227,6 +89507,11 @@
 			"title": "Firewood"
 		},
 		{
+			"uid": "2dc82a4f-ebb3-44af-bb1c-df31e8ca1488",
+			"type": "artwork",
+			"title": "Twisted Brass Candelabrum With Purple Candles Transmission"
+		},
+		{
 			"uid": "2debaa79-cfed-4e79-bcd6-db1fa14857f2.material.mask",
 			"type": "material",
 			"title": "Clay Vase"
@@ -89235,6 +89520,11 @@
 			"uid": "2dec4d70-0161-4920-9c10-c0e3b5f86be5.material.mask",
 			"type": "material",
 			"title": "Spoiled Animal Fat"
+		},
+		{
+			"uid": "2df737c8-b84a-422b-b0a5-545f36ffc243",
+			"type": "artwork",
+			"title": "Brass Telescope Without Lens Normal"
 		},
 		{
 			"uid": "2e6d80a3-7525-49b6-a742-fc145b1ec109",
@@ -89357,6 +89647,11 @@
 			"title": "Vase Thickness"
 		},
 		{
+			"uid": "344bb266-750a-4a64-9504-d53e86bbc3e0",
+			"type": "artwork",
+			"title": "Clean Painters Brush Albedo"
+		},
+		{
 			"uid": "34605d5d-5f98-45fe-8b4e-fa3397432593.material.mask",
 			"type": "material",
 			"title": "Spoiled Mug"
@@ -89397,6 +89692,11 @@
 			"title": "Golden Egg"
 		},
 		{
+			"uid": "35e14eaf-2e33-48c1-bd53-9c154506a7ba",
+			"type": "artwork",
+			"title": "Green Pedestal Roughness"
+		},
+		{
 			"uid": "36094778-07e7-48e6-b864-ee9e050b0a28.material.mask",
 			"type": "material",
 			"title": "Jam"
@@ -89415,6 +89715,11 @@
 			"uid": "367465d2-3ff9-4143-8c20-2e4312383c91.material.mask",
 			"type": "material",
 			"title": "Labor T1"
+		},
+		{
+			"uid": "36837b72-ceb7-4c3e-9170-214bcb106ad9",
+			"type": "artwork",
+			"title": "Flint And Steel Normal"
 		},
 		{
 			"uid": "3691375d-013b-41fc-a382-13e239d4b5a5.material.mask",
@@ -89442,9 +89747,34 @@
 			"title": "Copper Bathtub"
 		},
 		{
+			"uid": "37319de5-edd2-4ff6-9c3a-320d737a14a3",
+			"type": "artwork",
+			"title": "Open Red Leather Book Normal"
+		},
+		{
+			"uid": "37527bee-264f-429a-9af0-69302afd5c9e",
+			"type": "artwork",
+			"title": "Empty Linen Coffer Specular"
+		},
+		{
 			"uid": "3753c2f0-001f-4300-9990-79352b1a9479.material.mask",
 			"type": "material",
 			"title": "Cooked Steak"
+		},
+		{
+			"uid": "378ae261-f252-45a0-9b0a-6ac2a438e53f",
+			"type": "artwork",
+			"title": "Empty Jar Thickness"
+		},
+		{
+			"uid": "37d872b6-41b3-42d0-b1fc-a5f83e40ba36",
+			"type": "artwork",
+			"title": "Brass Telescope Without Lens Metallic"
+		},
+		{
+			"uid": "37f24749-91f6-4f26-9441-b7f18a9cbc2d",
+			"type": "artwork",
+			"title": "Gallery Folded Paint Notice Normal"
 		},
 		{
 			"uid": "37f99da5-a063-46bd-b94b-032897f1a35d.material.mask",
@@ -89480,6 +89810,11 @@
 			"uid": "38522910-4173-42c1-8d76-529ad5dc1dac.material.mask",
 			"type": "material",
 			"title": "Bread Basket"
+		},
+		{
+			"uid": "38a3982e-40b4-4371-8021-551f2eb36fee",
+			"type": "artwork",
+			"title": "Empty Royal Rocking Cradle Normal"
 		},
 		{
 			"uid": "39246b5a-d2d0-402d-aee7-8621d70c3ab4.material.mask",
@@ -89527,9 +89862,19 @@
 			"title": "Apple Relit Normal"
 		},
 		{
+			"uid": "3ad2dba8-f699-4956-b540-8f098c60a2b1",
+			"type": "artwork",
+			"title": "Yellow Paint Barrel Albedo"
+		},
+		{
 			"uid": "3b1bb122-5108-41d2-8dd4-82ffacfd1ccc.material.mask",
 			"type": "material",
 			"title": "British Shorthair"
+		},
+		{
+			"uid": "3bb4496e-e38c-428b-a107-d0f8ae8bb4d3",
+			"type": "artwork",
+			"title": "Dozing Gargoyle Metallic"
 		},
 		{
 			"uid": "3bc4555c-c270-42a8-b512-5f5c12740bbf",
@@ -89582,9 +89927,24 @@
 			"title": "Shorn Sheep"
 		},
 		{
+			"uid": "3cdb81f5-eb18-4f34-a2e3-326a5b1c016d",
+			"type": "artwork",
+			"title": "Blue Paint Barrel Albedo"
+		},
+		{
 			"uid": "3d41ef33-f276-4d04-833c-a14dc1cb3081.material.mask",
 			"type": "material",
 			"title": "Hunted Game"
+		},
+		{
+			"uid": "3d4297bb-b6e8-411d-a1d7-fad51d7e9b1c",
+			"type": "artwork",
+			"title": "Empty Linen Coffer Thickness"
+		},
+		{
+			"uid": "3d61ab6e-bf66-40de-a0bf-87167bd80232",
+			"type": "artwork",
+			"title": "Empty Oven Specular"
 		},
 		{
 			"uid": "3d7dad03-6694-4671-a65d-bc3530fac09c.material.mask",
@@ -89612,6 +89972,11 @@
 			"title": "Workshop Tool Rack Roughness"
 		},
 		{
+			"uid": "3dd19e9b-51fb-49c1-b9d3-4777fda27d61",
+			"type": "artwork",
+			"title": "Teddy Bear Roughness"
+		},
+		{
 			"uid": "3dd77c23-3861-4d22-b198-49f432ecd0a6.material.mask",
 			"type": "material",
 			"title": "Pumpkin Seeds"
@@ -89625,6 +89990,11 @@
 			"uid": "3de5c027-f1b1-4234-92cb-3009ced1346c.material.mask",
 			"type": "material",
 			"title": "Copper Ingot"
+		},
+		{
+			"uid": "3e17633c-7ed6-436a-b528-48d4fd5ba182",
+			"type": "artwork",
+			"title": "Optical Lens Rack Roughness"
 		},
 		{
 			"uid": "3e360f4a-6279-4b3d-aad8-c17de7ce3f5e.material.mask",
@@ -89697,6 +90067,21 @@
 			"title": "Mouse Left"
 		},
 		{
+			"uid": "3f27a267-e1a1-4e68-89cf-5224a296f53e",
+			"type": "artwork",
+			"title": "Candelabrum — Unlit Metallic"
+		},
+		{
+			"uid": "3f3c1e77-76b8-44af-879d-9b95a588e579",
+			"type": "artwork",
+			"title": "Arched Stair Door — Closed Roughness"
+		},
+		{
+			"uid": "3f7d8e5a-03f2-454f-9cbb-25eb025e2460",
+			"type": "artwork",
+			"title": "Sand Quarry Specular"
+		},
+		{
 			"uid": "3f977452-0faa-4761-852b-82d5f0e38dd7",
 			"type": "artwork",
 			"title": "Time Dawn"
@@ -89722,9 +90107,19 @@
 			"title": "Wolf"
 		},
 		{
+			"uid": "41056be7-3350-4a76-8974-81131f172b31",
+			"type": "artwork",
+			"title": "Candelabrum — Unlit Roughness"
+		},
+		{
 			"uid": "41178e6c-592a-40c1-9678-a2301339e971.material.mask",
 			"type": "material",
 			"title": "Sack With Milk"
+		},
+		{
+			"uid": "4123630f-609d-4393-8793-b284591b4795",
+			"type": "artwork",
+			"title": "Teddy Bear Transmission"
 		},
 		{
 			"uid": "4189cd22-c683-4c31-aca7-b485eb8e72a6",
@@ -89827,6 +90222,11 @@
 			"title": "Toilet Biowaste"
 		},
 		{
+			"uid": "453b49d8-8df0-493d-904a-ee732904cd98",
+			"type": "artwork",
+			"title": "Gallery Sewn Workshop Notebook Albedo"
+		},
+		{
 			"uid": "4543be7c-8049-40ef-a503-69dd3b63bc51.material.mask",
 			"type": "material",
 			"title": "Dirty Jar"
@@ -89840,6 +90240,11 @@
 			"uid": "458d3038-8c58-40e3-a534-2858ec033662",
 			"type": "artwork",
 			"title": "Chopping Block With Log Specular"
+		},
+		{
+			"uid": "45a2653b-a07f-4397-8d3e-1d2716a7aaff",
+			"type": "artwork",
+			"title": "Clean Painters Brush Transmission"
 		},
 		{
 			"uid": "45cf7619-3221-4577-b205-11084d61c2ac.material.mask",
@@ -89867,6 +90272,11 @@
 			"title": "Sick Wolf"
 		},
 		{
+			"uid": "46cef11a-69aa-4ed7-a85f-727d223f3299",
+			"type": "artwork",
+			"title": "Raw Game Meat Transmission"
+		},
+		{
 			"uid": "46e72a17-51eb-4b41-9f03-b6c135ec588a.material.mask",
 			"type": "material",
 			"title": "Spoiled Herbs"
@@ -89885,6 +90295,11 @@
 			"uid": "47a9ed80-8b40-4cd1-aaaf-907202c807a1.material.mask",
 			"type": "material",
 			"title": "Dye"
+		},
+		{
+			"uid": "47ab7e38-bf6c-4b6b-abe4-603eb78009db",
+			"type": "artwork",
+			"title": "Gilded Suit Of Armour Albedo"
 		},
 		{
 			"uid": "48518acd-1421-405e-b8a7-4294c911341e.material.mask",
@@ -89910,6 +90325,11 @@
 			"uid": "48bc9439-558e-4e91-8c4b-6f32a705f2cf.material.mask",
 			"type": "material",
 			"title": "Oven With Wood"
+		},
+		{
+			"uid": "48c227c1-c6ca-428e-978b-c09a158d9f32",
+			"type": "artwork",
+			"title": "Abstract Colour Sculpture Normal"
 		},
 		{
 			"uid": "48cee00a-ba1d-42d2-b04d-18611e62a9c3.material.mask",
@@ -89977,9 +90397,24 @@
 			"title": "Empty Wicker Basket Roughness"
 		},
 		{
+			"uid": "4aae3fc4-bdbd-486f-83e7-d1435114a7e4",
+			"type": "artwork",
+			"title": "Order Workshop Cottage Metallic"
+		},
+		{
 			"uid": "4aaeab82-afdf-49fb-992d-9377d07026e9.material.mask",
 			"type": "material",
 			"title": "Clay Bowl With Chopped Fruit"
+		},
+		{
+			"uid": "4ac3215c-18ba-477c-8337-d97e6f6a4609",
+			"type": "artwork",
+			"title": "Sleeping King Portrait Normal"
+		},
+		{
+			"uid": "4afad40d-252e-466d-ba1a-b7cd9f4ce24b",
+			"type": "artwork",
+			"title": "Colour Gallery Entrance Roughness"
 		},
 		{
 			"uid": "4b92288a-851d-4006-93c5-aa55a681ea5e.material.mask",
@@ -90000,6 +90435,11 @@
 			"uid": "4c1c7f76-4353-41d2-a4a6-7e354191fc24",
 			"type": "artwork",
 			"title": "Dwarf Cottage Warm Foundation Glow"
+		},
+		{
+			"uid": "4c27a89f-35a6-4dc0-93c7-5afad98df78a",
+			"type": "artwork",
+			"title": "Twisted Brass Candelabrum With Purple Candles Albedo"
 		},
 		{
 			"uid": "4c299722-c161-4afa-9079-03eecbb83fde.material.mask",
@@ -90027,6 +90467,11 @@
 			"title": "Spoiled Herb Seed"
 		},
 		{
+			"uid": "4d3ce385-7fbc-448e-8e48-d727edcee40d",
+			"type": "artwork",
+			"title": "Empty Jar Metallic"
+		},
+		{
 			"uid": "4d4b7123-b1f7-4abe-9fb3-c2c217ee37b4.material.mask",
 			"type": "material",
 			"title": "Copper Mine"
@@ -90035,6 +90480,11 @@
 			"uid": "4d62eb9b-c696-4d23-8dbb-aad76a000b80.material.mask",
 			"type": "material",
 			"title": "Cut Grass"
+		},
+		{
+			"uid": "4d76b46f-c274-40a7-a6fc-0f930f7ae9f1",
+			"type": "artwork",
+			"title": "Ghost (Emissive C1 D3 FF) Albedo"
 		},
 		{
 			"uid": "4d9072d1-31f4-4eef-a93a-b48f45d6fca1",
@@ -90102,6 +90552,11 @@
 			"title": "Cauldron With Beer"
 		},
 		{
+			"uid": "5022f79a-9143-4058-8f1c-01b44dea998b",
+			"type": "artwork",
+			"title": "Order Workshop Cottage Specular"
+		},
+		{
 			"uid": "5071d044-f3e4-4fc5-8173-39ff9fce5f15.material.mask",
 			"type": "material",
 			"title": "Amethyst"
@@ -90157,6 +90612,11 @@
 			"title": "Cutting Board With Bread"
 		},
 		{
+			"uid": "524b3a11-dd3b-4aed-b446-1d109d635e84",
+			"type": "artwork",
+			"title": "Haunted Castle Metallic"
+		},
+		{
 			"uid": "526b13ce-1791-4fc1-873d-49b17813df76",
 			"type": "artwork",
 			"title": "Wayfarers Watch Transmission"
@@ -90177,6 +90637,11 @@
 			"title": "Feather Roughness"
 		},
 		{
+			"uid": "5303cebd-fe2f-4bce-b2ee-e3e174e4b75a",
+			"type": "artwork",
+			"title": "Comet Mobile Normal"
+		},
+		{
 			"uid": "5327497e-c119-4726-8ef0-05f5e75356d1.material.mask",
 			"type": "material",
 			"title": "Book - Tier 2"
@@ -90192,14 +90657,44 @@
 			"title": "Cauldron With Lye"
 		},
 		{
+			"uid": "53ac9bfc-d29b-4de6-9e71-f50301062759",
+			"type": "artwork",
+			"title": "Velvet Curtained Window Transmission"
+		},
+		{
+			"uid": "53b0ceb4-3431-4771-ab6a-36a3f5e0bfe0",
+			"type": "artwork",
+			"title": "Cotton Fabric Thickness"
+		},
+		{
 			"uid": "53f351ee-b050-49ff-afab-13be02395f77.material.mask",
 			"type": "material",
 			"title": "Bubble Maker"
 		},
 		{
+			"uid": "5427ba18-28df-436e-a1d7-2887eaf3c2a3",
+			"type": "artwork",
+			"title": "Gallery Colour Swatch Folio Thickness"
+		},
+		{
 			"uid": "546a69af-3981-4cac-99c5-653c448008f6.material.mask",
 			"type": "material",
 			"title": "Chicken Farm"
+		},
+		{
+			"uid": "54874d4b-c9b0-4812-abc1-bb888824c188",
+			"type": "artwork",
+			"title": "Cotton Fabric Normal"
+		},
+		{
+			"uid": "548af42e-fb1e-46a5-8294-26073d7c359e",
+			"type": "artwork",
+			"title": "Dozing Gargoyle Albedo"
+		},
+		{
+			"uid": "54a4844a-6221-4be5-bac2-2bce747ce81f",
+			"type": "artwork",
+			"title": "Spoiled Raw Game Meat Specular"
 		},
 		{
 			"uid": "55239639-298e-49c7-ab19-5ace89c4dec6.material.mask",
@@ -90232,6 +90727,21 @@
 			"title": "Butter"
 		},
 		{
+			"uid": "5667481f-c473-4e9b-808e-53cb73c8b6b0",
+			"type": "artwork",
+			"title": "Chunky Portal Return Normal"
+		},
+		{
+			"uid": "569dfa1e-c95e-42d8-b6df-47fda8db875f",
+			"type": "artwork",
+			"title": "Feather Duster Normal"
+		},
+		{
+			"uid": "56b52ea5-dcfb-4921-bcc7-166e471be2d6",
+			"type": "artwork",
+			"title": "Abstract Colour Sculpture Roughness"
+		},
+		{
 			"uid": "56cb6c70-f3ef-4de0-a624-02ad07bc551d.material.mask",
 			"type": "material",
 			"title": "Cotton Seed"
@@ -90245,6 +90755,11 @@
 			"uid": "56f305d7-b9a0-4c6e-9d0c-5bbefc63cced",
 			"type": "artwork",
 			"title": "Sleeping Magpie Albedo"
+		},
+		{
+			"uid": "575e16a5-dbc8-452b-9f8c-c96a65fd2e72",
+			"type": "artwork",
+			"title": "Empty Royal Rocking Cradle Roughness"
 		},
 		{
 			"uid": "578ffddd-f931-4b9c-8c82-fa3b14a579e0.material.mask",
@@ -90282,6 +90797,11 @@
 			"title": "Vase Translucency"
 		},
 		{
+			"uid": "587ea93d-000b-4d9c-8c02-e6cdb8ef4c60",
+			"type": "artwork",
+			"title": "Mosaic Stone Bench Roughness"
+		},
+		{
 			"uid": "58831a2f-1d76-4515-beb4-187c7135fc9a.material.mask",
 			"type": "material",
 			"title": "Spoiled Cotton"
@@ -90297,6 +90817,11 @@
 			"title": "Clay Bowl With Wine"
 		},
 		{
+			"uid": "591b6c99-b266-4c97-822c-1e0ef04e51ba",
+			"type": "artwork",
+			"title": "Bent Armillary Sphere Roughness"
+		},
+		{
 			"uid": "59663e37-389b-4470-9896-fe81210fe60c",
 			"type": "artwork",
 			"title": "Dwarf Carrying Axe"
@@ -90305,6 +90830,21 @@
 			"uid": "596c0eca-4893-4648-b18e-56e1a659e3f1.material.mask",
 			"type": "material",
 			"title": "Packed Tent"
+		},
+		{
+			"uid": "59dd7606-bcc3-4d45-98e9-e11e88998963",
+			"type": "artwork",
+			"title": "Twisted Brass Candelabrum With Purple Candles Normal"
+		},
+		{
+			"uid": "59df90e5-d80c-40fe-9075-85b2a677d222",
+			"type": "artwork",
+			"title": "Gilded Suit Of Armour Normal"
+		},
+		{
+			"uid": "5a712b45-7fc1-44c1-8cc2-00a583a4c6b2",
+			"type": "artwork",
+			"title": "Mosaic Stone Bench Normal"
 		},
 		{
 			"uid": "5a856691-e272-44ba-8c92-298019a32235.material.mask",
@@ -90332,6 +90872,11 @@
 			"title": "Hand Saw Metallic"
 		},
 		{
+			"uid": "5b186ad9-0c85-4b3c-8897-82a1e68e3d5c",
+			"type": "artwork",
+			"title": "Bent Armillary Sphere Normal"
+		},
+		{
 			"uid": "5b40b4df-86fd-4661-90a5-4edaf20fc75e",
 			"type": "artwork",
 			"title": "Dwarf With Pickaxe Thickness"
@@ -90340,6 +90885,11 @@
 			"uid": "5b41786d-de08-47c2-943e-f188f6980322",
 			"type": "artwork",
 			"title": "Dwarf Carrying Axe Transmission"
+		},
+		{
+			"uid": "5b710c6c-86de-4ac7-93a4-6fe338a6a9b9",
+			"type": "artwork",
+			"title": "Teddy Bear Normal"
 		},
 		{
 			"uid": "5bb3033a-0e3e-4817-a30d-af97ad6e7908",
@@ -90352,6 +90902,11 @@
 			"title": "Empty Honeycomb"
 		},
 		{
+			"uid": "5c007a4c-65c7-4bfa-b29d-1f7f88f01e1f",
+			"type": "artwork",
+			"title": "Empty Royal Rocking Cradle Thickness"
+		},
+		{
 			"uid": "5c5e5172-3440-4c44-8288-9a57a2c6a444.material.mask",
 			"type": "material",
 			"title": "Sapphire"
@@ -90362,6 +90917,11 @@
 			"title": "Labor T3"
 		},
 		{
+			"uid": "5cca1957-606c-41ea-b518-0324e2b215c1",
+			"type": "artwork",
+			"title": "Celestial Stone Door Albedo"
+		},
+		{
 			"uid": "5ce968de-15f9-4cd4-8066-c34afb43133c",
 			"type": "artwork",
 			"title": "Dwarf Carrying Log Metallic"
@@ -90370,6 +90930,11 @@
 			"uid": "5d277cc9-abff-4082-8e0e-854fecc17f09.material.mask",
 			"type": "material",
 			"title": "Iron Ore"
+		},
+		{
+			"uid": "5d3ebb6c-01d7-4b24-809a-5c2cc12d0bc9",
+			"type": "artwork",
+			"title": "Brass Telescope Without Lens Specular"
 		},
 		{
 			"uid": "5d6db2f6-0828-4f9f-8f34-9c58eb66125e.material.mask",
@@ -90392,9 +90957,19 @@
 			"title": "Haunted Bed Beer"
 		},
 		{
+			"uid": "5e3f9b0a-afcc-420f-aa05-3d59021b14bb",
+			"type": "artwork",
+			"title": "Rolled Paintings Rack Metallic"
+		},
+		{
 			"uid": "5ef80102-488c-43ef-8732-20cfa4bddc82",
 			"type": "artwork",
 			"title": "Dwarf Carrying Log Roughness"
+		},
+		{
+			"uid": "5f162470-41e4-4ea2-af81-e5098f484cdd",
+			"type": "artwork",
+			"title": "Stargazer Chair Specular"
 		},
 		{
 			"uid": "5f188c66-63dd-4db8-8f23-850a6891dd39",
@@ -90445,6 +91020,11 @@
 			"uid": "60b84492-8dd1-4444-8a6f-587ec671f77f.material.mask",
 			"type": "material",
 			"title": "Jack O Lantern"
+		},
+		{
+			"uid": "60bea5f2-da12-49d2-89a8-a60cd75ad11b",
+			"type": "artwork",
+			"title": "Well Specular"
 		},
 		{
 			"uid": "60f445a5-5e50-48e5-ab19-021170e7c158",
@@ -90522,6 +91102,11 @@
 			"title": "Spoiled Clay Jug"
 		},
 		{
+			"uid": "64c0d78f-9b23-4893-90bd-5b843506cdcb",
+			"type": "artwork",
+			"title": "Empty Oven Albedo"
+		},
+		{
 			"uid": "64d5942d-7fb5-473e-96d3-57b58e5c8b3c",
 			"type": "artwork",
 			"title": "Workshop Firewood Basket Roughness"
@@ -90555,6 +91140,11 @@
 			"uid": "65957f16-52f1-412f-a84e-648fc262410e.material.mask",
 			"type": "material",
 			"title": "Herb Garden"
+		},
+		{
+			"uid": "65b602a6-8f0d-4147-b75c-b7c9c013aaa7",
+			"type": "artwork",
+			"title": "Haunted Castle Roughness"
 		},
 		{
 			"uid": "65e0cdc9-d8d2-4994-badd-34bb29bad569",
@@ -90597,6 +91187,11 @@
 			"title": "Clay Jug With Milk"
 		},
 		{
+			"uid": "6758d472-0f86-45cf-a78a-e29e9ff56a5d",
+			"type": "artwork",
+			"title": "Clay Quarry Transmission"
+		},
+		{
 			"uid": "679967c3-6f81-4e2b-9eda-f2aa14070f69",
 			"type": "artwork",
 			"title": "Dwarf Roughness"
@@ -90620,6 +91215,11 @@
 			"uid": "6886954c-101b-48c5-879a-fd9face4561f",
 			"type": "artwork",
 			"title": "Rounded Dwarf Door Normal"
+		},
+		{
+			"uid": "68941ce7-1835-437c-8c99-fbd827ce21d1",
+			"type": "artwork",
+			"title": "Crossed Key Banner Albedo"
 		},
 		{
 			"uid": "6924914f-8c91-4599-ad95-452b66e8aeba",
@@ -90662,6 +91262,11 @@
 			"title": "Cheese"
 		},
 		{
+			"uid": "6ae2ed55-e5e1-4682-8a7e-235f2902b44c",
+			"type": "artwork",
+			"title": "Pigment Workbench Normal"
+		},
+		{
 			"uid": "6aeb33ec-bcdf-401f-af70-a5b095c3b1dc.material.mask",
 			"type": "material",
 			"title": "Mana"
@@ -90675,6 +91280,11 @@
 			"uid": "6b34f607-917a-442e-86af-6a8b688dbeca.material.mask",
 			"type": "material",
 			"title": "Faith Toilet"
+		},
+		{
+			"uid": "6b74d8ec-bdc7-4822-a2ea-8ad0e96c72a7",
+			"type": "artwork",
+			"title": "Ghost (Emissive C1 D3 FF) Transmission"
 		},
 		{
 			"uid": "6b78c52a-7892-4c96-9b11-2639c7ebe97f.material.mask",
@@ -90712,6 +91322,11 @@
 			"title": "Spoiled Copper Pan"
 		},
 		{
+			"uid": "6c488447-ae91-45b3-a10d-973be6b0a66a",
+			"type": "artwork",
+			"title": "Flint And Steel Roughness"
+		},
+		{
 			"uid": "6c8a3b25-238b-4475-8ea4-2a9bad7d4e76.material.mask",
 			"type": "material",
 			"title": "Corrupted Beagle Puppy With Fawn"
@@ -90720,6 +91335,16 @@
 			"uid": "6c9a2142-db34-4660-9ca2-bbe06df9565d.material.mask",
 			"type": "material",
 			"title": "Cauldron With Water"
+		},
+		{
+			"uid": "6ccf66ff-7dec-48aa-9420-183f4dea3753",
+			"type": "artwork",
+			"title": "Arched Stair Door — Closed Metallic"
+		},
+		{
+			"uid": "6d5dfe6e-322a-4c94-bb46-a7ae445a7bbe",
+			"type": "artwork",
+			"title": "Raw Game Meat Thickness"
 		},
 		{
 			"uid": "6d6ddefb-a0d7-4505-8845-3825c2167d4e.material.mask",
@@ -90732,9 +91357,19 @@
 			"title": "Sleeping Dwarf In Crate Metallic"
 		},
 		{
+			"uid": "6e5a5508-ff5e-4c90-98b1-bbfa1fd7176b",
+			"type": "artwork",
+			"title": "Sleeping King Portrait Roughness"
+		},
+		{
 			"uid": "6e5d6815-b8ff-42de-b5c5-ac85e0db9f56",
 			"type": "artwork",
 			"title": "Gallery Wall With Large Breach Volumetric Normal"
+		},
+		{
+			"uid": "6e850ee8-acfd-48fe-883b-138e1b3bd591",
+			"type": "artwork",
+			"title": "Colour Gallery Entrance Transmission"
 		},
 		{
 			"uid": "6ead003b-1f83-4d2a-9c18-af3232919158.material.mask",
@@ -90812,6 +91447,11 @@
 			"title": "Burning Low Hedge Emission"
 		},
 		{
+			"uid": "70bfed91-2ad5-4dd3-b74e-fc28b06f9c81",
+			"type": "artwork",
+			"title": "Pigment Workbench Albedo"
+		},
+		{
 			"uid": "70c8d09a-9a5d-4683-81ac-1e9d057c23c1.material.mask",
 			"type": "material",
 			"title": "Clay Mug With Lye"
@@ -90825,6 +91465,11 @@
 			"uid": "715b5e2a-9209-4574-980e-2f2f38a71f6b.material.mask",
 			"type": "material",
 			"title": "Key Ctrl"
+		},
+		{
+			"uid": "71b38607-06fb-410d-abb1-9cbd4c08bf73",
+			"type": "artwork",
+			"title": "Dozing Gargoyle Normal"
 		},
 		{
 			"uid": "71e1be53-3800-4808-8e43-7b6b199a1144",
@@ -90857,6 +91502,11 @@
 			"title": "Majestic Magpie Statue Roughness"
 		},
 		{
+			"uid": "736715d7-dc89-4f82-9b5b-c6c2f5a0ec3c",
+			"type": "artwork",
+			"title": "Velvet Curtained Window Specular"
+		},
+		{
 			"uid": "7395ab5b-4ae8-4dd0-8f55-248860ea2d77.material.mask",
 			"type": "material",
 			"title": "Steam Dairy Farm"
@@ -90870,6 +91520,16 @@
 			"uid": "73c45006-a3b3-4252-9243-6f1ba88860eb",
 			"type": "artwork",
 			"title": "Workshop Floating Window — Daylight Roughness"
+		},
+		{
+			"uid": "740a4b93-9479-47cf-98e0-de060de77f35",
+			"type": "artwork",
+			"title": "Mosaic Stone Bench Specular"
+		},
+		{
+			"uid": "74118908-4e16-4217-b9d1-7bca35620afb",
+			"type": "artwork",
+			"title": "Gilded Suit Of Armour Specular"
 		},
 		{
 			"uid": "74177b82-2f1e-4559-87f6-0cb72a417ed3.material.mask",
@@ -90897,6 +91557,11 @@
 			"title": "Adventurers Guild"
 		},
 		{
+			"uid": "74af374f-017f-442a-a167-7f8782c9ae1b",
+			"type": "artwork",
+			"title": "Order Workshop Cottage Glow"
+		},
+		{
 			"uid": "74b1433d-c391-4236-8ef1-4755a0b1f01b.material.mask",
 			"type": "material",
 			"title": "Pancake"
@@ -90905,6 +91570,11 @@
 			"uid": "74b38a77-d222-4b4c-8213-6d766af87e66.material.mask",
 			"type": "material",
 			"title": "Spoiled Cutting Board With Raw Steak"
+		},
+		{
+			"uid": "74bc3d3f-2240-4265-849b-449e475b564d",
+			"type": "artwork",
+			"title": "Rolled Paintings Rack Normal"
 		},
 		{
 			"uid": "74bfa969-4293-4d9c-9789-c7bc836ae71a.material.mask",
@@ -90930,6 +91600,11 @@
 			"uid": "7506be9c-be90-4a80-8c64-467fd2ff4646.material.mask",
 			"type": "material",
 			"title": "Wishing Well With Wine"
+		},
+		{
+			"uid": "750972c6-ea92-4b20-926b-95bd03c75781",
+			"type": "artwork",
+			"title": "Colour Gallery Entrance Specular"
 		},
 		{
 			"uid": "751163f1-52cd-4848-ae82-5f5782657cda.material.mask",
@@ -90972,6 +91647,11 @@
 			"title": "Lit Carved Pumpkin"
 		},
 		{
+			"uid": "76a29b41-bd07-4465-9c2a-5d143f888d86",
+			"type": "artwork",
+			"title": "Well Transmission"
+		},
+		{
 			"uid": "76a3be9c-dfb7-4312-b968-78eb148a0382.material.mask",
 			"type": "material",
 			"title": "Flower Farm"
@@ -90982,6 +91662,16 @@
 			"title": "Fertilized Cacao Grove"
 		},
 		{
+			"uid": "76e50d50-79fb-444c-8dd3-a97a58e645ee",
+			"type": "artwork",
+			"title": "Crossed Key Banner Transmission"
+		},
+		{
+			"uid": "771c33f1-4b5f-47b6-85ae-0dc6c88d6bbb",
+			"type": "artwork",
+			"title": "Gallery Folded Paint Notice Specular"
+		},
+		{
 			"uid": "7737675a-704b-494a-a5ff-078e8737cf65.material.mask",
 			"type": "material",
 			"title": "Grape Farm"
@@ -90990,6 +91680,11 @@
 			"uid": "7739f9cd-2a44-4534-8a4d-27ccf5fb1df8.material.mask",
 			"type": "material",
 			"title": "Painted Pitcher With Water"
+		},
+		{
+			"uid": "774158c3-d007-4e9d-af44-eb2c9a566dac",
+			"type": "artwork",
+			"title": "Eclipse Lantern Metallic"
 		},
 		{
 			"uid": "7788656c-bca2-434c-a5ca-cb7539705133.material.mask",
@@ -91012,6 +91707,16 @@
 			"title": "Plum Basalt Wall Volumetric Normal"
 		},
 		{
+			"uid": "77c29a35-bdbb-45f7-874d-27364c849037",
+			"type": "artwork",
+			"title": "Order Workshop Cottage Albedo"
+		},
+		{
+			"uid": "77c45e47-696f-44b1-aa2d-cbc82ed73d32",
+			"type": "artwork",
+			"title": "Colourful Mosaic Fragments Specular"
+		},
+		{
 			"uid": "77c6cf39-042c-4227-8888-0301a28af004.material.mask",
 			"type": "material",
 			"title": "Spoiled Chocolate"
@@ -91030,6 +91735,11 @@
 			"uid": "785395ce-2cc2-44cd-8869-0187f092486a.material.mask",
 			"type": "material",
 			"title": "Pig Pen"
+		},
+		{
+			"uid": "78898f32-222e-42c0-acd2-bb67faa65463",
+			"type": "artwork",
+			"title": "Paintling Portrait Normal"
 		},
 		{
 			"uid": "790f4776-6115-4252-bcba-d98b3560b045.material.mask",
@@ -91087,6 +91797,11 @@
 			"title": "Dwarf With Lantern Normal"
 		},
 		{
+			"uid": "7a43d6c1-fa71-4890-ba9a-ff35773c82ba",
+			"type": "artwork",
+			"title": "Clay Quarry Normal"
+		},
+		{
 			"uid": "7a707763-9f8a-47fc-8d18-7c03b939c689",
 			"type": "artwork",
 			"title": "Weathered Castle Wall Volumetric Normal"
@@ -91097,6 +91812,11 @@
 			"title": "Sleeping Magpie Thickness"
 		},
 		{
+			"uid": "7abb3845-72bf-413e-a8de-04462ec66cc2",
+			"type": "artwork",
+			"title": "Roofed Stone Well Transmission"
+		},
+		{
 			"uid": "7ae34ad7-fa72-4e46-9435-e87415d51c4f.material.mask",
 			"type": "material",
 			"title": "Leafs"
@@ -91105,6 +91825,11 @@
 			"uid": "7b113fe2-0d61-47db-bd86-c4da56852b0d.material.mask",
 			"type": "material",
 			"title": "Gear T2"
+		},
+		{
+			"uid": "7b331699-3992-4355-b1f5-06fd297d4d47",
+			"type": "artwork",
+			"title": "Colourful Mosaic Fragments Normal"
 		},
 		{
 			"uid": "7b4ee84c-cdf7-4d91-a2ad-07c09090d898.material.mask",
@@ -91182,6 +91907,11 @@
 			"title": "Trimmed Dirty Scrubbing Brush"
 		},
 		{
+			"uid": "7dfceeb3-2cc5-4845-aa8c-7dd940476c9d",
+			"type": "artwork",
+			"title": "Abstract Colour Sculpture Albedo"
+		},
+		{
 			"uid": "7e0a1c64-dbca-40a4-b939-de16d5abf542.material.mask",
 			"type": "material",
 			"title": "Well With Wine"
@@ -91222,6 +91952,11 @@
 			"title": "Workshop Chopping Block Volumetric Normal"
 		},
 		{
+			"uid": "7f22d0b9-f009-44c6-955f-3965cc42b29b",
+			"type": "artwork",
+			"title": "Flint And Steel Specular"
+		},
+		{
 			"uid": "7f497f6f-aedb-486f-b276-82051055e8e0",
 			"type": "artwork",
 			"title": "Dwarf Living Statue Thickness"
@@ -91237,6 +91972,11 @@
 			"title": "Star Inlaid Slate Wall Volumetric Normal"
 		},
 		{
+			"uid": "7f88fd12-42c0-4684-b1fd-05918df66ca9",
+			"type": "artwork",
+			"title": "Gallery Sewn Workshop Notebook Specular"
+		},
+		{
 			"uid": "7f9a8ddc-c17b-47ef-bef3-a1838427edd0.material.mask",
 			"type": "material",
 			"title": "Unlit Candle"
@@ -91250,6 +91990,11 @@
 			"uid": "7fa2652b-ac1b-4694-b8db-8306f62069e8.material.surface",
 			"type": "material",
 			"title": "Animal Feed Workshop Construction Kit"
+		},
+		{
+			"uid": "800e8c07-3f61-41ae-a8d1-3a2c5b3ba917",
+			"type": "artwork",
+			"title": "Raw Game Meat Roughness"
 		},
 		{
 			"uid": "801861ea-59d9-4439-bcad-2f2867771bd0.material.mask",
@@ -91277,9 +92022,39 @@
 			"title": "Low Bookshelf Empty Book Slot Volumetric Normal"
 		},
 		{
+			"uid": "8124f83e-a2ab-467d-941a-fea2592bf690",
+			"type": "artwork",
+			"title": "Comet Mobile Metallic"
+		},
+		{
 			"uid": "81516694-9645-4e93-9063-9231144e6db9",
 			"type": "artwork",
 			"title": "Dwarf Carrying Axe Volumetric Normal"
+		},
+		{
+			"uid": "81a4eb0d-1dce-46e5-b337-e77ecc8b597a",
+			"type": "artwork",
+			"title": "Dirty Blue Lens Transmission"
+		},
+		{
+			"uid": "81be5531-b753-4830-90eb-10e87bd2b462",
+			"type": "artwork",
+			"title": "Teddy Bear Albedo"
+		},
+		{
+			"uid": "81d72913-76e6-4b55-849f-e80cd834da8d",
+			"type": "artwork",
+			"title": "Celestial Dust Catcher Albedo"
+		},
+		{
+			"uid": "81db8703-68d9-4bcb-80d6-6988b13f2e39",
+			"type": "artwork",
+			"title": "Pigment Workbench Metallic"
+		},
+		{
+			"uid": "8203505f-aef8-4ef9-9a5c-92c10574ece8",
+			"type": "artwork",
+			"title": "Haunted Castle Albedo"
 		},
 		{
 			"uid": "8204f56b-5ece-40b4-83d1-7909e7814825.material.mask",
@@ -91302,6 +92077,11 @@
 			"title": "Holy Shit"
 		},
 		{
+			"uid": "82517cdb-fc50-4b94-b3a5-6c06a68c6650",
+			"type": "artwork",
+			"title": "Colour Gallery Entrance Thickness"
+		},
+		{
 			"uid": "8292d1ce-c2ab-4df9-8eeb-66b3bdb1200c.material.mask",
 			"type": "material",
 			"title": "Fertilized Cotton Field"
@@ -91310,6 +92090,16 @@
 			"uid": "82965a95-6166-470b-ad1e-2eb9643f7ec0.material.mask",
 			"type": "material",
 			"title": "Clay Mug"
+		},
+		{
+			"uid": "82b95517-fd54-4f0f-be67-7134d1ca7be9",
+			"type": "artwork",
+			"title": "Optical Lens Rack Metallic"
+		},
+		{
+			"uid": "82d103fe-b068-4e72-bee2-720ae087a792",
+			"type": "artwork",
+			"title": "Abstract Colour Sculpture Specular"
 		},
 		{
 			"uid": "82de6b1a-e35a-4b74-b7b2-1490244ea040.material.mask",
@@ -91372,6 +92162,11 @@
 			"title": "Cauldron With Jam"
 		},
 		{
+			"uid": "85c05d51-9370-4656-ab90-e40b820e5ede",
+			"type": "artwork",
+			"title": "Clay Quarry Thickness"
+		},
+		{
 			"uid": "85c068ca-5b3e-4f44-a682-ea6bb08cc3ad.material.mask",
 			"type": "material",
 			"title": "Laboratory Glassware With Beer"
@@ -91387,6 +92182,11 @@
 			"title": "Fractured Stone Wall Low Ruin Volumetric Normal"
 		},
 		{
+			"uid": "863799ca-e3d2-4808-99f9-2a3d6e44b0ca",
+			"type": "artwork",
+			"title": "Broken Orb Pedestal Normal"
+		},
+		{
 			"uid": "864b4b6a-245a-48cd-bff9-affa94964bb0.material.mask",
 			"type": "material",
 			"title": "Beagle Cuddling Puppy"
@@ -91400,6 +92200,11 @@
 			"uid": "86582904-b23d-4af7-84b9-ba9a7075812b.material.mask",
 			"type": "material",
 			"title": "Wool"
+		},
+		{
+			"uid": "866136da-2bcd-4601-863a-ab69c61669b8",
+			"type": "artwork",
+			"title": "Optical Lens Rack Specular"
 		},
 		{
 			"uid": "866c628a-e8f3-4ff8-be57-2f15722843d1",
@@ -91425,6 +92230,11 @@
 			"uid": "8740552e-9426-4c00-9ef9-065298c8b060.material.mask",
 			"type": "material",
 			"title": "Beer Barrel"
+		},
+		{
+			"uid": "8755eb4a-f104-4f1a-a745-fc506762e60e",
+			"type": "artwork",
+			"title": "Chunky Portal Return Roughness"
 		},
 		{
 			"uid": "8771f282-7bd7-4b88-b799-0e8d89ed8ccb.material.mask",
@@ -91457,9 +92267,19 @@
 			"title": "Sack With Grain"
 		},
 		{
+			"uid": "8855bc56-dc96-4877-bfe9-9dfbd4f9f251",
+			"type": "artwork",
+			"title": "Gallery Folded Paint Notice Roughness"
+		},
+		{
 			"uid": "88695ad9-1a98-4a60-8214-d00bf6225d08.material.mask",
 			"type": "material",
 			"title": "Furniture"
+		},
+		{
+			"uid": "88a101d0-2b05-4214-995e-a20e9f73e77c",
+			"type": "artwork",
+			"title": "Well Metallic"
 		},
 		{
 			"uid": "88cb5135-6210-45e9-8cfa-f3cbc13340ac",
@@ -91482,6 +92302,11 @@
 			"title": "British Shorthair Kitten In Sack"
 		},
 		{
+			"uid": "89e062be-fc73-4478-a524-5b21bb5936a0",
+			"type": "artwork",
+			"title": "Mosaic Stone Bench Albedo"
+		},
+		{
 			"uid": "89ebce4b-8939-4599-b3ef-bb37a500dd71.material.mask",
 			"type": "material",
 			"title": "Chicken"
@@ -91492,9 +92317,24 @@
 			"title": "Workshop Tool Chest Volumetric Normal"
 		},
 		{
+			"uid": "89ffd291-a2c5-46e9-8080-62c89b2e10bf",
+			"type": "artwork",
+			"title": "Paintling Portrait Specular"
+		},
+		{
 			"uid": "8a60bd36-3d12-454e-9f26-96b74c7b09ad.material.mask",
 			"type": "material",
 			"title": "Stone T3"
+		},
+		{
+			"uid": "8aa2356a-b0f5-4697-9ee2-921d2573c974",
+			"type": "artwork",
+			"title": "Gilded Suit Of Armour Metallic"
+		},
+		{
+			"uid": "8acd4458-5069-4112-b6e4-2615d86cc669",
+			"type": "artwork",
+			"title": "Celestial Dust Catcher Metallic"
 		},
 		{
 			"uid": "8b2eefcb-f13a-4171-a57c-607287c07979",
@@ -91527,6 +92367,11 @@
 			"title": "Dwarf With Lantern Metallic"
 		},
 		{
+			"uid": "8ba2e041-3dc9-47f0-bf71-35657d4bcd25",
+			"type": "artwork",
+			"title": "Empty Linen Coffer Roughness"
+		},
+		{
 			"uid": "8ba31ca0-92c9-4574-9916-599549884b9b",
 			"type": "artwork",
 			"title": "Candle Normal"
@@ -91557,6 +92402,11 @@
 			"title": "Blueprint"
 		},
 		{
+			"uid": "8cc392a9-0c4f-42ff-95e6-f1a6939897e8",
+			"type": "artwork",
+			"title": "Colour Gallery Entrance Metallic"
+		},
+		{
 			"uid": "8d0092a4-0e0d-49f5-b86a-5cdfbc8918ee.material.mask",
 			"type": "material",
 			"title": "Glass Goblet With Beer"
@@ -91565,6 +92415,11 @@
 			"uid": "8d088b94-8f4c-424d-8604-af490edbf968",
 			"type": "artwork",
 			"title": "Brazier Empty Metallic"
+		},
+		{
+			"uid": "8d0b3c08-443b-40c5-916b-a303c884354b",
+			"type": "artwork",
+			"title": "Crossed Key Banner Metallic"
 		},
 		{
 			"uid": "8d477ff1-7c46-4ba0-bab0-4702da4edd32",
@@ -91607,6 +92462,11 @@
 			"title": "Faith Paper Scriptorium"
 		},
 		{
+			"uid": "8e360b5c-17cc-4020-bd89-f19d41176cc4",
+			"type": "artwork",
+			"title": "Colour Gallery Entrance Volume Normal"
+		},
+		{
 			"uid": "8e366cdf-9421-4644-bf3a-4883e055ab79",
 			"type": "artwork",
 			"title": "Workshop Hearth With Ash Roughness"
@@ -91637,9 +92497,24 @@
 			"title": "Grape Field"
 		},
 		{
+			"uid": "8f3e51b8-0ee1-4e9b-93ec-4cfcc4cb01ba",
+			"type": "artwork",
+			"title": "Gallery Colour Swatch Folio Specular"
+		},
+		{
 			"uid": "8f90fd68-550a-4d3d-8569-2eb9acbfdcaa",
 			"type": "artwork",
 			"title": "Sleeping Magpie Registered Normal"
+		},
+		{
+			"uid": "8fec807d-6b26-4c60-8d31-6bad9965dea4",
+			"type": "artwork",
+			"title": "Sun Oculus Specular"
+		},
+		{
+			"uid": "8fec81c0-4b07-44fc-a46f-059e7e2d9edd",
+			"type": "artwork",
+			"title": "Well Normal"
 		},
 		{
 			"uid": "900f1e01-b41f-4104-9782-c0598cad68e6.material.mask",
@@ -91672,9 +92547,19 @@
 			"title": "Apple Relit Albedo"
 		},
 		{
+			"uid": "90c661cd-b32a-463c-837b-27d98368defb",
+			"type": "artwork",
+			"title": "Broken Orb Pedestal Specular"
+		},
+		{
 			"uid": "90ce207d-0b5c-4d47-80c6-3fb4d0331bc7.material.mask",
 			"type": "material",
 			"title": "Bow"
+		},
+		{
+			"uid": "90e5f759-2468-4fe1-9cac-0e7ce0abfbfd",
+			"type": "artwork",
+			"title": "Empty Jar Normal"
 		},
 		{
 			"uid": "91415e73-f98a-4a41-a4e3-d4f06e2e37a9.material.mask",
@@ -91682,14 +92567,29 @@
 			"title": "Lit Base Camp"
 		},
 		{
+			"uid": "9142e69a-a7d5-4c4d-bd84-d0fae5b817d9",
+			"type": "artwork",
+			"title": "Painter's Easel Roughness"
+		},
+		{
 			"uid": "918d5905-c300-41cf-807b-5ec074201e79",
 			"type": "artwork",
 			"title": "Workshop Oak Bench Roughness"
 		},
 		{
+			"uid": "919c0544-3f3c-4df6-acdf-f49dca92044e",
+			"type": "artwork",
+			"title": "Miniature Orrery Albedo"
+		},
+		{
 			"uid": "91c4098c-c422-4c33-afd9-fd2ebc6dba7b.material.mask",
 			"type": "material",
 			"title": "Empty Paper Drying Rack"
+		},
+		{
+			"uid": "91def649-c620-46f1-8893-567132be1d23",
+			"type": "artwork",
+			"title": "Gallery Folded Paint Notice Albedo"
 		},
 		{
 			"uid": "92337694-d350-402c-98c0-8b6d2da8b4a3.material.mask",
@@ -91717,6 +92617,11 @@
 			"title": "Well"
 		},
 		{
+			"uid": "92b3f923-2c91-4990-9a56-3f724aa1dd33",
+			"type": "artwork",
+			"title": "Feather Duster Specular"
+		},
+		{
 			"uid": "93150891-dfee-4c7d-a804-ee861c591f5a",
 			"type": "artwork",
 			"title": "Feather Normal"
@@ -91732,6 +92637,11 @@
 			"title": "Clay Mug With Water"
 		},
 		{
+			"uid": "941df651-f99a-4f3f-9a6d-6cd8dd0fadce",
+			"type": "artwork",
+			"title": "Miniature Orrery Normal"
+		},
+		{
 			"uid": "946ec20f-fe35-4e6e-9847-0a2798f9007c.material.mask",
 			"type": "material",
 			"title": "Dirty Knife"
@@ -91745,6 +92655,11 @@
 			"uid": "94afe079-65d6-4dac-b497-45ca9599a453.material.mask",
 			"type": "material",
 			"title": "Spoiled Dye Plants"
+		},
+		{
+			"uid": "94c67a65-7224-4176-88d8-b87ed84e000d",
+			"type": "artwork",
+			"title": "Green Pedestal Albedo"
 		},
 		{
 			"uid": "952cd0c0-5532-4b49-bddf-6cfce491e411.material.mask",
@@ -91782,6 +92697,11 @@
 			"title": "Sand Source"
 		},
 		{
+			"uid": "97215798-9c1b-47c6-b7ab-d61fc5a08ce4",
+			"type": "artwork",
+			"title": "Order Workshop Cottage Emission"
+		},
+		{
 			"uid": "97574025-781b-43ed-9d3a-15a7743a60e0.material.mask",
 			"type": "material",
 			"title": "Empty Vegetable Garden"
@@ -91792,9 +92712,24 @@
 			"title": "Sawmill"
 		},
 		{
+			"uid": "9764e337-bcfa-48ab-9ebf-2cccaf48cc41",
+			"type": "artwork",
+			"title": "Open Red Leather Book Albedo"
+		},
+		{
 			"uid": "978a5442-38d8-4ce2-9b74-749e05728213.material.mask",
 			"type": "material",
 			"title": "Grapes"
+		},
+		{
+			"uid": "97d636f1-2751-4412-a57c-ae3a2ed52508",
+			"type": "artwork",
+			"title": "Sand Quarry Albedo"
+		},
+		{
+			"uid": "97e1a442-5a7d-4811-889d-7c3f84ed75e4",
+			"type": "artwork",
+			"title": "Colour Gallery Entrance Normal"
 		},
 		{
 			"uid": "97e9769f-7b81-4e3b-b1e7-229e2c3f573e.material.mask",
@@ -91817,6 +92752,11 @@
 			"title": "Spoiled Sunflower"
 		},
 		{
+			"uid": "9874ccb7-893c-4432-9e27-86cc7759dfa4",
+			"type": "artwork",
+			"title": "Order Workshop Cottage Transmission"
+		},
+		{
 			"uid": "98875fa5-493e-41b4-b67f-494461ec3bb8",
 			"type": "artwork",
 			"title": "Dwarf Tea Break Metallic"
@@ -91832,9 +92772,19 @@
 			"title": "Majestic Magpie Statue Albedo"
 		},
 		{
+			"uid": "990b4835-ae0c-414f-a685-56d7f268bb96",
+			"type": "artwork",
+			"title": "Sun Oculus Metallic"
+		},
+		{
 			"uid": "9917bcba-57df-4c86-9002-28c86a66e9fe",
 			"type": "artwork",
 			"title": "Sleeping Dwarf In Crate Volumetric Normal"
+		},
+		{
+			"uid": "992c4408-d011-4c69-b4b1-31766fec0dfc",
+			"type": "artwork",
+			"title": "Comet Mobile Albedo"
 		},
 		{
 			"uid": "9943101a-11e3-420a-b788-4de4fcae565f.material.mask",
@@ -91852,14 +92802,29 @@
 			"title": "Sheep Farm Construction Kit"
 		},
 		{
+			"uid": "99727cf3-aefd-485e-81b7-ebfe879334c9",
+			"type": "artwork",
+			"title": "Stargazer Chair Metallic"
+		},
+		{
 			"uid": "99aeda9d-596f-4aa6-9183-8be2331fd4a4",
 			"type": "artwork",
 			"title": "Broken Stone Balustrade Volumetric Normal"
 		},
 		{
+			"uid": "99c53b7d-05cd-482a-8b8a-f159e926a8be",
+			"type": "artwork",
+			"title": "Yellow Paint Barrel Specular"
+		},
+		{
 			"uid": "99fb8d3d-4e9a-4009-af47-3878d42552b4",
 			"type": "artwork",
 			"title": "Dwarf Living Statue Roughness"
+		},
+		{
+			"uid": "9a2bd66a-cb9e-4fcc-8c5b-13be1ca649a7",
+			"type": "artwork",
+			"title": "Order Workshop Cottage Normal"
 		},
 		{
 			"uid": "9a553ec1-af2c-4f95-87a0-c7cfd2ff5b2b.material.mask",
@@ -91890,6 +92855,11 @@
 			"uid": "9b9b91b9-4cc1-4650-b47d-4c7dddc78d52.material.mask",
 			"type": "material",
 			"title": "Wishing Well With Coffee"
+		},
+		{
+			"uid": "9be6c37f-51de-406e-a7ca-f02a427a1e12",
+			"type": "artwork",
+			"title": "Celestial Stone Door Metallic"
 		},
 		{
 			"uid": "9c77953f-e1ea-42c1-9a10-d8e579be56ea",
@@ -91962,9 +92932,19 @@
 			"title": "Disease"
 		},
 		{
+			"uid": "a05c7dff-a0e9-414b-bd00-aa260a7e3135",
+			"type": "artwork",
+			"title": "Ghost (Emissive C1 D3 FF) Normal"
+		},
+		{
 			"uid": "a0674f9f-5524-413b-980f-64661f7addcb.material.mask",
 			"type": "material",
 			"title": "Foundry"
+		},
+		{
+			"uid": "a08b3b4f-3cee-4baf-9474-5b42a46819ed",
+			"type": "artwork",
+			"title": "Empty Jar Roughness"
 		},
 		{
 			"uid": "a0b63f29-6e74-43fd-a878-de793d951d42.material.mask",
@@ -91977,6 +92957,11 @@
 			"title": "Vegetable Crate"
 		},
 		{
+			"uid": "a0d5a254-2488-409b-a874-7976c4d54cbb",
+			"type": "artwork",
+			"title": "Roofed Stone Well Thickness"
+		},
+		{
 			"uid": "a0rxmc0qu2ynivm3lhjcibi2",
 			"type": "artwork",
 			"title": "Faith"
@@ -91985,6 +92970,11 @@
 			"uid": "a14a979a-0dac-408e-b8b5-2efb0f490b86.material.mask",
 			"type": "material",
 			"title": "Composting Workshop"
+		},
+		{
+			"uid": "a1d50583-4151-4304-afda-4144de656ce0",
+			"type": "artwork",
+			"title": "Eclipse Lantern Specular"
 		},
 		{
 			"uid": "a1hsyntiy6ytccr3ow96qa0o",
@@ -92017,6 +93007,11 @@
 			"title": "Butcher"
 		},
 		{
+			"uid": "a3b2b00e-197f-4cf0-97c8-5d2b29bba12c",
+			"type": "artwork",
+			"title": "Empty Oven Metallic"
+		},
+		{
 			"uid": "a3bro9q1myn9ft3exxr5txyq",
 			"type": "artwork",
 			"title": "Purple Pigment Jar"
@@ -92037,6 +93032,11 @@
 			"title": "Fertilized Flax Field"
 		},
 		{
+			"uid": "a44fe7d4-119a-4d20-a468-200bfccf80c6",
+			"type": "artwork",
+			"title": "Arched Stair Door — Open Metallic"
+		},
+		{
 			"uid": "a49cb755-70d8-437a-a795-66c0b4bbdbc0",
 			"type": "artwork",
 			"title": "Broken Waygate Volumetric Normal"
@@ -92045,6 +93045,11 @@
 			"uid": "a4fa416c-c61b-4496-bbb8-506fdeaed6b6.material.mask",
 			"type": "material",
 			"title": "Sugar Cane Field"
+		},
+		{
+			"uid": "a5079ea5-ca4c-464c-bd13-52483797142c",
+			"type": "artwork",
+			"title": "Sand Quarry Transmission"
 		},
 		{
 			"uid": "a51hn27b3qp46tftbafw11df",
@@ -92067,9 +93072,19 @@
 			"title": "Poison Jar"
 		},
 		{
+			"uid": "a5bd201a-a46a-4fd2-bc9c-f3d586394cde",
+			"type": "artwork",
+			"title": "Celestial Stone Door Normal"
+		},
+		{
 			"uid": "a5d780c2-0e06-423f-b50a-d8c2fea5ea60.material.mask",
 			"type": "material",
 			"title": "Well Fed Cow"
+		},
+		{
+			"uid": "a6189770-f7db-4291-beb6-4aaa4704e29a",
+			"type": "artwork",
+			"title": "Order Workshop Cottage Thickness"
 		},
 		{
 			"uid": "a6377ffd-15ba-44dc-8e8e-ef0fe0e17918.material.mask",
@@ -92080,6 +93095,11 @@
 			"uid": "a63c48bd-0d78-4663-ab94-0b51412809e9",
 			"type": "artwork",
 			"title": "Dwarf Carrying Firewood Roughness"
+		},
+		{
+			"uid": "a64cba4c-6283-4c6c-ae5b-57fda0670ba3",
+			"type": "artwork",
+			"title": "Broken Orb Pedestal Roughness"
 		},
 		{
 			"uid": "a65e6849-29c1-40b2-8a9c-26868a7a7dff.material.mask",
@@ -92095,6 +93115,11 @@
 			"uid": "a6bgukrscsew999mepaddzx4",
 			"type": "artwork",
 			"title": "Toilet Toxic Waste"
+		},
+		{
+			"uid": "a6fc304a-f351-4d07-95bb-ae233f356a91",
+			"type": "artwork",
+			"title": "Paintling Portrait Albedo"
 		},
 		{
 			"uid": "a6ldjf9a94l1hszpl8lwzb7e",
@@ -92117,6 +93142,11 @@
 			"title": "Sugar Beet Field"
 		},
 		{
+			"uid": "a7a72885-0c37-4ce2-9a7f-2e9e0c5af13c",
+			"type": "artwork",
+			"title": "Colourful Mosaic Fragments Albedo"
+		},
+		{
 			"uid": "a7acfb35-a40e-4298-89df-20c7a65c67de.material.mask",
 			"type": "material",
 			"title": "Duvet"
@@ -92137,6 +93167,11 @@
 			"title": "Well With Milk"
 		},
 		{
+			"uid": "a7d57593-e78d-4490-951e-c8c229ce4243",
+			"type": "artwork",
+			"title": "Rolled Paintings Rack Specular"
+		},
+		{
 			"uid": "a7tqhjgj6ibiat4oqnpe8uzf",
 			"type": "music",
 			"title": "Dusty Plains"
@@ -92145,6 +93180,11 @@
 			"uid": "a810e29d-19af-4c8f-8f5d-cee615a5b352.material.mask",
 			"type": "material",
 			"title": "Empty Pumpkin Field"
+		},
+		{
+			"uid": "a8137d81-8417-41a3-95a9-779b8ed3859a",
+			"type": "artwork",
+			"title": "Candelabrum — Unlit Transmission"
 		},
 		{
 			"uid": "a81lh5zmzyaz8qlki6n450kk",
@@ -92162,6 +93202,16 @@
 			"title": "Burning Pebble Cap Sprout Emission"
 		},
 		{
+			"uid": "a82e98c1-5307-4852-a7c0-a41aed78c127",
+			"type": "artwork",
+			"title": "Arched Stair Door — Open Albedo"
+		},
+		{
+			"uid": "a835b9fb-12d3-41e5-a486-74e4f946915c",
+			"type": "artwork",
+			"title": "Gallery Colour Swatch Folio Roughness"
+		},
+		{
 			"uid": "a899cd9c-238b-4d61-ad49-3e6c1dbe1124.material.mask",
 			"type": "material",
 			"title": "Sewn Pillow With Coins"
@@ -92170,6 +93220,11 @@
 			"uid": "a8bf9b60-ff72-45af-bf23-3d18eaf66e60",
 			"type": "artwork",
 			"title": "Chest Key Normal"
+		},
+		{
+			"uid": "a926c942-e324-4f4c-a57f-296cd6dde30c",
+			"type": "artwork",
+			"title": "Brass Telescope Without Lens Roughness"
 		},
 		{
 			"uid": "a92a72af-908a-4a75-9b9f-733c6bafdda0.material.mask",
@@ -92210,6 +93265,11 @@
 			"uid": "ab269033-b3c9-45ab-80d7-557209c6cb04.material.mask",
 			"type": "material",
 			"title": "Clay Plate With Pancake"
+		},
+		{
+			"uid": "ab7a57c9-5406-4bbf-ae4b-aec4394a92c3",
+			"type": "artwork",
+			"title": "Candelabrum — Unlit Specular"
 		},
 		{
 			"uid": "ab7b60f6-01c7-405a-b182-c8d58f163c02.material.mask",
@@ -92332,6 +93392,16 @@
 			"title": "Toxic Waste"
 		},
 		{
+			"uid": "af1607cb-9198-46b3-ba27-eb63457b5719",
+			"type": "artwork",
+			"title": "Ghost (Emissive C1 D3 FF) Thickness"
+		},
+		{
+			"uid": "af23be88-5cae-4008-b944-8ba9c0933383",
+			"type": "artwork",
+			"title": "Dirty Blue Lens Normal"
+		},
+		{
 			"uid": "af2f9f57-aac5-40f6-834d-3846e9dd480f.material.mask",
 			"type": "material",
 			"title": "Wick"
@@ -92350,6 +93420,11 @@
 			"uid": "af4718f5-ee0c-45eb-851e-a074c783fcc8.material.mask",
 			"type": "material",
 			"title": "Iron Mine"
+		},
+		{
+			"uid": "af6fb21e-3504-4967-af8d-8244640833a0",
+			"type": "artwork",
+			"title": "Empty Royal Rocking Cradle Specular"
 		},
 		{
 			"uid": "af70ced9-c46b-4347-92ff-a7a7741310f1",
@@ -92602,9 +93677,19 @@
 			"title": "Herb Seed"
 		},
 		{
+			"uid": "b0fe8e52-33e3-4202-8617-bda381351ccf",
+			"type": "artwork",
+			"title": "Velvet Curtained Window Metallic"
+		},
+		{
 			"uid": "b0jqnbbbd7llm0glsgh383xk",
 			"type": "artwork",
 			"title": "Mana Extractor"
+		},
+		{
+			"uid": "b10dca9e-f19a-444c-bfd6-4afc745663d4",
+			"type": "artwork",
+			"title": "Flint And Steel Metallic"
 		},
 		{
 			"uid": "b112b6ea-1f8e-4c78-95c0-429debeaef2d.material.mask",
@@ -92637,9 +93722,19 @@
 			"title": "Waterworn Stone Wall Low Ruin Volumetric Normal"
 		},
 		{
+			"uid": "b1fdbac7-91bc-4fca-b40a-52135bc58bfb",
+			"type": "artwork",
+			"title": "Arched Stair Door — Closed Albedo"
+		},
+		{
 			"uid": "b1sapc0z44ppzdhusf9dczhr",
 			"type": "artwork",
 			"title": "Tickled Suit Of Armour"
+		},
+		{
+			"uid": "b20a9f5a-947e-498a-810e-4dfcf388844d",
+			"type": "artwork",
+			"title": "Twisted Brass Candelabrum With Purple Candles Roughness"
 		},
 		{
 			"uid": "b233ef54-b1dd-4076-a546-d57c49ca9e28.material.mask",
@@ -92655,6 +93750,11 @@
 			"uid": "b29b1b51-364d-4d57-af36-a215a4064392.material.mask",
 			"type": "material",
 			"title": "Spoiled Clay Mug"
+		},
+		{
+			"uid": "b2c4dec3-475e-454f-a6f3-08c9a89eb5de",
+			"type": "artwork",
+			"title": "Arched Stair Door — Open Roughness"
 		},
 		{
 			"uid": "b2e6ae80-2f94-4a73-8e72-a7ce2940727f",
@@ -92762,9 +93862,19 @@
 			"title": "Steam Brewery"
 		},
 		{
+			"uid": "b539283c-da3a-4c63-8711-ff969f552098",
+			"type": "artwork",
+			"title": "Paintling Portrait Metallic"
+		},
+		{
 			"uid": "b594f18b-a4f1-42e8-a6c7-73cfb6f62c0e.material.mask",
 			"type": "material",
 			"title": "Hand Plane"
+		},
+		{
+			"uid": "b5f87eed-48c0-4efa-9ada-b012cb602bdd",
+			"type": "artwork",
+			"title": "Broken Orb Pedestal Albedo"
 		},
 		{
 			"uid": "b5fae3db-cadf-4bcd-8462-575bac3c76e7.material.mask",
@@ -92837,6 +93947,11 @@
 			"title": "Key Shift"
 		},
 		{
+			"uid": "b72976ce-9895-417a-857a-8b0a7288c992",
+			"type": "artwork",
+			"title": "Feather Duster Albedo"
+		},
+		{
 			"uid": "b743a97b-9ebf-4f2b-a0c7-276cb0a89c20",
 			"type": "artwork",
 			"title": "Sleeping Dwarf In Crate"
@@ -92867,6 +93982,11 @@
 			"title": "Key T2"
 		},
 		{
+			"uid": "b88f9484-57dd-429a-9fa7-1d8cb38552be",
+			"type": "artwork",
+			"title": "Bent Armillary Sphere Metallic"
+		},
+		{
 			"uid": "b8e31cf0-6a2f-4e74-b2e2-e0c6dd670a75.material.mask",
 			"type": "material",
 			"title": "Clay Mug With Wine"
@@ -92892,6 +94012,11 @@
 			"title": "Soap"
 		},
 		{
+			"uid": "b93e8068-8b25-4d63-b96c-62d512b4aaa0",
+			"type": "artwork",
+			"title": "Empty Oven Normal"
+		},
+		{
 			"uid": "b93iouvzvyckv3aeui79sc21",
 			"type": "artwork",
 			"title": "Construction Material Box T2"
@@ -92912,14 +94037,34 @@
 			"title": "Dwarf Tea Break Translucency"
 		},
 		{
+			"uid": "b97c75f3-7bb4-4314-86a0-e2839241de61",
+			"type": "artwork",
+			"title": "Teddy Bear Thickness"
+		},
+		{
+			"uid": "b98038ba-46b1-4c5f-8592-2d38e5b2e546",
+			"type": "artwork",
+			"title": "Eclipse Lantern Roughness"
+		},
+		{
 			"uid": "b983f5c2-e0d8-44e6-a209-5a8b3ceb4424.material.mask",
 			"type": "material",
 			"title": "Paper Boat"
 		},
 		{
+			"uid": "b9b3ef2e-8756-4bbd-9e41-c07e404a2e20",
+			"type": "artwork",
+			"title": "Charred Game Meat Roughness"
+		},
+		{
 			"uid": "b9cbde93-e166-4c40-beef-c1add9a4978b.material.mask",
 			"type": "material",
 			"title": "Beagle Puppy Tearing Pillow With Coins"
+		},
+		{
+			"uid": "b9d9c0a5-32a0-40ac-9170-6215e3fb7c99",
+			"type": "artwork",
+			"title": "Low Bookshelf Roughness"
 		},
 		{
 			"uid": "b9fc9d70-c84b-478b-8127-5c1f4c4796a7",
@@ -92932,6 +94077,11 @@
 			"title": "Dwarf Having A Feast Roughness"
 		},
 		{
+			"uid": "ba10963b-c092-4428-912b-6916b5772959",
+			"type": "artwork",
+			"title": "Green Pedestal Specular"
+		},
+		{
 			"uid": "ba7e7826-57e4-466e-8912-f89edb95a8aa",
 			"type": "artwork",
 			"title": "Empty Wicker Basket"
@@ -92940,6 +94090,11 @@
 			"uid": "ba8yybck1l5zjee9j4i5et9e",
 			"type": "sfx",
 			"title": "Unit spent"
+		},
+		{
+			"uid": "ba9dee64-b1c8-4e5d-b6bf-b54b21d415cf",
+			"type": "artwork",
+			"title": "Crossed Key Banner Roughness"
 		},
 		{
 			"uid": "baaa7659-bd71-457b-9799-87f7fc4694c0.material.mask",
@@ -93042,6 +94197,11 @@
 			"title": "switch18"
 		},
 		{
+			"uid": "bd50b11f-aa6d-4abd-81f7-8141189f46cd",
+			"type": "artwork",
+			"title": "Gallery Folded Paint Notice Transmission"
+		},
+		{
 			"uid": "bd57639b-41ee-415b-a0d0-7881c2379afa.material.mask",
 			"type": "material",
 			"title": "Hay"
@@ -93055,6 +94215,11 @@
 			"uid": "bd75oa2rjp7c4jd3nuawvd7y",
 			"type": "artwork",
 			"title": "Pottery Normal Generated"
+		},
+		{
+			"uid": "bdaf5045-2c34-4f12-8979-6076da051054",
+			"type": "artwork",
+			"title": "Gallery Folded Paint Notice Thickness"
 		},
 		{
 			"uid": "bdd93bca-ad45-4557-b784-455b084e18f8",
@@ -93092,6 +94257,11 @@
 			"title": "Dye Workshop Beer"
 		},
 		{
+			"uid": "be33a597-9605-4c65-a65d-ce87f998c1df",
+			"type": "artwork",
+			"title": "Sun Oculus Albedo"
+		},
+		{
 			"uid": "be636a01-9b00-42c9-9ad0-2a6492427adc.material.mask",
 			"type": "material",
 			"title": "Cauldron With Corn"
@@ -93120,6 +94290,16 @@
 			"uid": "bf010f51-0fc1-4654-8685-4b37e5a24625.material.mask",
 			"type": "material",
 			"title": "Clay Bowl With Milk"
+		},
+		{
+			"uid": "bf3e3714-bf62-43f8-b5d0-286f9b9f0b4a",
+			"type": "artwork",
+			"title": "Empty Royal Rocking Cradle Albedo"
+		},
+		{
+			"uid": "bf71b86f-53bd-43f7-8ae3-c97c65cac02e",
+			"type": "artwork",
+			"title": "Blue Paint Barrel Metallic"
 		},
 		{
 			"uid": "bfd3fa09-9574-47af-a20a-5bdc86ba8c14.material.mask",
@@ -93267,6 +94447,11 @@
 			"title": "Playing British Shorthair Kittens"
 		},
 		{
+			"uid": "c00cda0d-e4db-4e45-a517-a33c12eea19d",
+			"type": "artwork",
+			"title": "Sun Oculus Emission"
+		},
+		{
 			"uid": "c01f46ee-9678-43b9-be49-036d0e5bd291.material.mask",
 			"type": "material",
 			"title": "Fertilized Fruit Garden"
@@ -93290,6 +94475,11 @@
 			"uid": "c05eec4c-189e-416e-ba8a-90e546d5f829",
 			"type": "artwork",
 			"title": "Wayfarers Watch"
+		},
+		{
+			"uid": "c05fcf67-123a-408d-9130-7eef98873d32",
+			"type": "artwork",
+			"title": "Low Bookshelf Normal"
 		},
 		{
 			"uid": "c06kvnkoius6gz95o8gesqwm",
@@ -93322,6 +94512,11 @@
 			"title": "Brazier Firelight Transmission"
 		},
 		{
+			"uid": "c0c9c970-de58-42d2-9547-c35d1f507b4b",
+			"type": "artwork",
+			"title": "Roofed Stone Well Roughness"
+		},
+		{
 			"uid": "c0f11f33-1267-4620-9a7d-d6da7f8ca6ff.material.mask",
 			"type": "material",
 			"title": "Grain Seed"
@@ -93347,14 +94542,39 @@
 			"title": "Rope"
 		},
 		{
+			"uid": "c1695379-f10f-48df-b7bd-00803ee27028",
+			"type": "artwork",
+			"title": "Painter's Easel Specular"
+		},
+		{
 			"uid": "c1aa49f1-0187-4577-b93d-42d24c35b847",
 			"type": "artwork",
 			"title": "Dwarf"
 		},
 		{
+			"uid": "c1ae889e-72b5-4a2f-821a-1caea4965f25",
+			"type": "artwork",
+			"title": "Linen Coffer Metallic"
+		},
+		{
 			"uid": "c1c61f10-d589-4594-880f-9569d7ce77fd.material.mask",
 			"type": "material",
 			"title": "Rapeseed Oil"
+		},
+		{
+			"uid": "c1d626fa-b71b-49e5-9b0e-ec75225c7310",
+			"type": "artwork",
+			"title": "Chunky Portal Return Albedo"
+		},
+		{
+			"uid": "c1e449b4-5efc-41e9-a246-d322f2912cf7",
+			"type": "artwork",
+			"title": "Sand Quarry Roughness"
+		},
+		{
+			"uid": "c1f2b76b-5f3f-4333-87a0-325f3a87d238",
+			"type": "artwork",
+			"title": "Dirty Blue Lens Albedo"
 		},
 		{
 			"uid": "c1jh0q0aju2abp6ygnjrkotp",
@@ -93370,6 +94590,11 @@
 			"uid": "c2c8ec20-468f-496e-bf5a-1b90da484d1d.material.mask",
 			"type": "material",
 			"title": "Spoiled Cutting Board With Bread"
+		},
+		{
+			"uid": "c2d1edb7-a13e-4b88-8954-958d72d29797",
+			"type": "artwork",
+			"title": "Blue Paint Barrel Roughness"
 		},
 		{
 			"uid": "c34320ae-686a-4c76-8f85-52be262a3a64",
@@ -93422,6 +94647,11 @@
 			"title": "Sweet Pastry"
 		},
 		{
+			"uid": "c4ac7a3c-2617-4e22-bde7-f38866af6b5f",
+			"type": "artwork",
+			"title": "Empty Jar Transmission"
+		},
+		{
 			"uid": "c4adfade-6b3d-4b74-addd-82cf45f3c619",
 			"type": "artwork",
 			"title": "Sleeping Magpie Specular"
@@ -93442,6 +94672,11 @@
 			"title": "Shield"
 		},
 		{
+			"uid": "c4f7b159-ca3d-4657-a223-79e86a804bff",
+			"type": "artwork",
+			"title": "Candelabrum — Unlit Thickness"
+		},
+		{
 			"uid": "c519ac69-fc43-493f-9ef7-7f2b8c8489ea.material.mask",
 			"type": "material",
 			"title": "Fertilized Grape Field"
@@ -93457,9 +94692,19 @@
 			"title": "Sack With Salt"
 		},
 		{
+			"uid": "c59f301d-483f-4f22-946c-76657a2e4a0d",
+			"type": "artwork",
+			"title": "Well Thickness"
+		},
+		{
 			"uid": "c5b112f6-ab7d-4d2f-9f01-90bd27c3b1c6",
 			"type": "artwork",
 			"title": "Carpenters Workbench Thickness"
+		},
+		{
+			"uid": "c5b8cd06-a389-4953-a14d-53cc3fe96071",
+			"type": "artwork",
+			"title": "Candelabrum — Unlit Normal"
 		},
 		{
 			"uid": "c5e03ce7-3c2e-4c61-8a36-cbaab7b017ab.material.mask",
@@ -93512,6 +94757,11 @@
 			"title": "Hot Chocolate"
 		},
 		{
+			"uid": "c7542127-4c52-429a-9171-9a3cc07b3554",
+			"type": "artwork",
+			"title": "Clay Quarry Roughness"
+		},
+		{
 			"uid": "c7592a86-72a0-4387-8d74-4496856a7dd1.material.mask",
 			"type": "material",
 			"title": "Coffee Plant"
@@ -93530,6 +94780,11 @@
 			"uid": "c80e39f4-34dc-4c10-889f-5bf19c66c340.material.mask",
 			"type": "material",
 			"title": "Cutting Board With Animal Fat"
+		},
+		{
+			"uid": "c8527a81-ca3a-472b-acf9-64a2efb426e2",
+			"type": "artwork",
+			"title": "Celestial Dust Catcher Roughness"
 		},
 		{
 			"uid": "c88ac817-558e-40bb-9513-3ed97fe65d3a",
@@ -93572,6 +94827,16 @@
 			"title": "Terracotta Flowerpot With Withered Flowers"
 		},
 		{
+			"uid": "c9851be7-6dbf-479b-9b70-fa840f59300d",
+			"type": "artwork",
+			"title": "Empty Linen Coffer Metallic"
+		},
+		{
+			"uid": "c994d2ee-a24a-4e77-81c1-67e4517268ed",
+			"type": "artwork",
+			"title": "Open Red Leather Book Specular"
+		},
+		{
 			"uid": "c9a7b1cd-ba6e-4d14-800c-32b23ecf8df6",
 			"type": "artwork",
 			"title": "Stone Outcrop With Exposed Chest Normal"
@@ -93592,6 +94857,16 @@
 			"title": "Spoiled Sugar Beet Seed"
 		},
 		{
+			"uid": "c9edc010-6302-44c1-b338-55f594b5330b",
+			"type": "artwork",
+			"title": "Clean Painters Brush Roughness"
+		},
+		{
+			"uid": "caa292a2-f406-4668-8c43-033d3d055ffb",
+			"type": "artwork",
+			"title": "Order Workshop Cottage Roughness"
+		},
+		{
 			"uid": "cac3c82a-6038-49e6-bd5a-36a050fdb886",
 			"type": "artwork",
 			"title": "Abstract Clutter Translucency"
@@ -93600,6 +94875,21 @@
 			"uid": "caf080ca-0324-4ec6-b23c-cb89653f53ec.material.mask",
 			"type": "material",
 			"title": "Lumber Camp"
+		},
+		{
+			"uid": "cb37c03a-7462-4292-a088-304f1774f9bf",
+			"type": "artwork",
+			"title": "Cotton Fabric Transmission"
+		},
+		{
+			"uid": "cb4a7a42-8d31-4ea2-96bc-f948a2f2287a",
+			"type": "artwork",
+			"title": "Cotton Fabric Specular"
+		},
+		{
+			"uid": "cb83c6d4-ddc8-4e45-b437-d0c8610c9ee1",
+			"type": "artwork",
+			"title": "Roofed Stone Well Specular"
 		},
 		{
 			"uid": "cb868b52-31b6-4a5f-bdb0-e32c7b519403.material.mask",
@@ -93632,6 +94922,11 @@
 			"title": "Dirty Scissors"
 		},
 		{
+			"uid": "cc59b0f2-6ca2-4751-87e4-6e55e6af8dd6",
+			"type": "artwork",
+			"title": "Crossed Key Banner Thickness"
+		},
+		{
 			"uid": "ccf18cbb-4abf-4cca-a44a-c2aa9f0a9257.material.mask",
 			"type": "material",
 			"title": "Silenced Bow"
@@ -93662,6 +94957,11 @@
 			"title": "House - Tier 2"
 		},
 		{
+			"uid": "cd7f3a60-2a5f-42f5-8fbc-09399b9a9701",
+			"type": "artwork",
+			"title": "Open Red Leather Book Roughness"
+		},
+		{
 			"uid": "cddbc76a-e912-4fb7-8a48-e3fadb190f38.material.mask",
 			"type": "material",
 			"title": "Stone T2"
@@ -93687,9 +94987,24 @@
 			"title": "Forest Portal"
 		},
 		{
+			"uid": "cedcbf67-1a63-40a6-8291-52e4c9051388",
+			"type": "artwork",
+			"title": "Sun Oculus Normal"
+		},
+		{
+			"uid": "cee63b7f-6dc9-4e37-b3a8-b10fe5a51865",
+			"type": "artwork",
+			"title": "Celestial Stone Door Roughness"
+		},
+		{
 			"uid": "cepf602vecdhm30jmqhqe2am",
 			"type": "artwork",
 			"title": "Bio Waste"
+		},
+		{
+			"uid": "cf14af3e-d427-4295-a115-fd6d743a32f6",
+			"type": "artwork",
+			"title": "Candelabrum — Unlit Albedo"
 		},
 		{
 			"uid": "cf2dcde6-ecb1-460f-a5af-c05a8d3b5769.material.mask",
@@ -93705,6 +95020,16 @@
 			"uid": "cf671c87-f4e5-40fe-988f-76a7e8e24219.material.mask",
 			"type": "material",
 			"title": "Treasure Chest T5"
+		},
+		{
+			"uid": "cf6f1e97-c313-400a-a703-f3157554d9b7",
+			"type": "artwork",
+			"title": "Twisted Brass Candelabrum With Purple Candles Specular"
+		},
+		{
+			"uid": "cfa117f0-0ed6-40ee-bacb-fb955c9b53db",
+			"type": "artwork",
+			"title": "Sleeping King Portrait Metallic"
 		},
 		{
 			"uid": "cfc3812e-4d26-4a81-8c80-e66cf2fff8e3.material.mask",
@@ -93912,6 +95237,11 @@
 			"title": "Scissors"
 		},
 		{
+			"uid": "d05a653c-885d-45de-a9fd-3af3b9718f86",
+			"type": "artwork",
+			"title": "Linen Coffer Normal"
+		},
+		{
 			"uid": "d06xnint2wm1xpqt15kg1l2s",
 			"type": "artwork",
 			"title": "Lit Enchanted Jack-o-Lantern"
@@ -93940,6 +95270,11 @@
 			"uid": "d14de4ef-4667-49f3-b914-83c351fac6be.material.mask",
 			"type": "material",
 			"title": "Broken Toilet"
+		},
+		{
+			"uid": "d186ac5c-81ba-401c-8fef-9ed48d0fe99f",
+			"type": "artwork",
+			"title": "Spoiled Raw Game Meat Thickness"
 		},
 		{
 			"uid": "d1adae6e-c42d-4abf-b19a-198a8d967f0a.material.mask",
@@ -93977,9 +95312,19 @@
 			"title": "Bio Waste"
 		},
 		{
+			"uid": "d2eb50d1-1264-4694-940a-fa2c9670541e",
+			"type": "artwork",
+			"title": "Twisted Brass Candelabrum With Purple Candles Metallic"
+		},
+		{
 			"uid": "d2ygu0kq1673ttso9mlqa09m",
 			"type": "artwork",
 			"title": "Gem Mine"
+		},
+		{
+			"uid": "d31335d3-e040-4cf1-a5b7-76c7a19945ca",
+			"type": "artwork",
+			"title": "Velvet Curtained Window Thickness"
 		},
 		{
 			"uid": "d324528e-d7e1-49f8-a1bc-08e54669ddd5.material.mask",
@@ -94015,6 +95360,11 @@
 			"uid": "d3ef8956-f136-4af3-95fc-07ed1aa80018.material.mask",
 			"type": "material",
 			"title": "Knowledge T4"
+		},
+		{
+			"uid": "d4186a2e-906c-4469-80e0-deb368cf80a9",
+			"type": "artwork",
+			"title": "Gallery Colour Swatch Folio Albedo"
 		},
 		{
 			"uid": "d43f1a4b-b58a-42c9-afec-8c4abea95119",
@@ -94055,6 +95405,11 @@
 			"uid": "d4ec2130-39a1-4293-b200-9d4795861285.material.mask",
 			"type": "material",
 			"title": "Glass Goblet With Coffee"
+		},
+		{
+			"uid": "d51710e5-8dee-4a6e-b8cb-74945a36e0cb",
+			"type": "artwork",
+			"title": "Bent Armillary Sphere Specular"
 		},
 		{
 			"uid": "d5219f80-bbcc-4f3e-94e8-269e2bbcb7c9.material.mask",
@@ -94132,6 +95487,11 @@
 			"title": "Garden Smoke Embers"
 		},
 		{
+			"uid": "d71522b7-d6ad-441e-a1a2-9efcb0c89601",
+			"type": "artwork",
+			"title": "Low Bookshelf Albedo"
+		},
+		{
 			"uid": "d73a7e26-e74b-44be-aef1-e8af3e281a24",
 			"type": "artwork",
 			"title": "Garden Smoke Clouds"
@@ -94152,9 +95512,24 @@
 			"title": "Dye Farm"
 		},
 		{
+			"uid": "d7ba9a29-499d-4990-8c30-5cd6617aacd3",
+			"type": "artwork",
+			"title": "Spoiled Raw Game Meat Transmission"
+		},
+		{
 			"uid": "d7unvnxj20tv0rbzcblkf49i",
 			"type": "artwork",
 			"title": "Well With Wine"
+		},
+		{
+			"uid": "d80e42ea-0ba9-4a24-ac24-1acbe36b2274",
+			"type": "artwork",
+			"title": "Ghost (Emissive C1 D3 FF) Roughness"
+		},
+		{
+			"uid": "d80fa404-fa17-46c5-835c-b7c80e3070a1",
+			"type": "artwork",
+			"title": "Crossed Key Banner Normal"
 		},
 		{
 			"uid": "d847d476-b65a-4b9c-bccc-498df29aa461",
@@ -94172,6 +95547,16 @@
 			"title": "Candle Workshop"
 		},
 		{
+			"uid": "d8576c05-1055-49ef-ba60-c658c9fc8b4f",
+			"type": "artwork",
+			"title": "Rolled Paintings Rack Albedo"
+		},
+		{
+			"uid": "d87bd5a4-09d7-4e9a-87b5-14918361fb6a",
+			"type": "artwork",
+			"title": "Crossed Key Banner Specular"
+		},
+		{
 			"uid": "d8b570b7-4132-42f9-a38a-3b457d3520c4.material.mask",
 			"type": "material",
 			"title": "Clay Mug With Beer"
@@ -94187,9 +95572,24 @@
 			"title": "British Shorthair Kitten With Sack On Head"
 		},
 		{
+			"uid": "d9849a76-f119-45e6-802e-6f916dee6df7",
+			"type": "artwork",
+			"title": "Linen Coffer Transmission"
+		},
+		{
 			"uid": "d9af3i4h5rue0k0qqb3yine7",
 			"type": "artwork",
 			"title": "Teddy Bear"
+		},
+		{
+			"uid": "d9d6527f-8067-4565-8f59-5f46e535be2b",
+			"type": "artwork",
+			"title": "Empty Oven Roughness"
+		},
+		{
+			"uid": "d9f5ef06-0491-4c4c-ac7f-0376d41f7180",
+			"type": "artwork",
+			"title": "Clean Painters Brush Normal"
 		},
 		{
 			"uid": "d9wm9928ev3jomet9ke6fqn5",
@@ -94247,6 +95647,11 @@
 			"title": "Goose Pen"
 		},
 		{
+			"uid": "db110f6c-741f-4fb9-b7ee-8cc9690f767b",
+			"type": "artwork",
+			"title": "Miniature Orrery Metallic"
+		},
+		{
 			"uid": "db23d1e1-95ae-4fbc-a768-8183172a8255.material.mask",
 			"type": "material",
 			"title": "Roasted Coffee Beans"
@@ -94287,9 +95692,24 @@
 			"title": "Well With Milk"
 		},
 		{
+			"uid": "dbb21d7d-fc2f-4dfd-85fc-56ac61b0cef9",
+			"type": "artwork",
+			"title": "Sun Oculus Roughness"
+		},
+		{
 			"uid": "dbb4lzwit1iojmegwsj95vf8",
 			"type": "artwork",
 			"title": "Coffee Seed"
+		},
+		{
+			"uid": "dbe9119d-fd82-4d9d-8a7a-289cd04b1e0d",
+			"type": "artwork",
+			"title": "Empty Linen Coffer Albedo"
+		},
+		{
+			"uid": "dc0f28fd-e8fb-4938-a2b7-da65f6466ba1",
+			"type": "artwork",
+			"title": "Gallery Sewn Workshop Notebook Roughness"
 		},
 		{
 			"uid": "dc55d65b-7543-42d1-8f41-563d551c18c6.material.mask",
@@ -94327,9 +95747,24 @@
 			"title": "British Shorthair Stabbed With Sword"
 		},
 		{
+			"uid": "de02aaca-03ba-4a5c-afd9-534876d2ce39",
+			"type": "artwork",
+			"title": "Painter's Easel Metallic"
+		},
+		{
+			"uid": "de988fba-0068-48ca-92f0-3398fd375d83",
+			"type": "artwork",
+			"title": "Haunted Castle Normal"
+		},
+		{
 			"uid": "deb1e91a-9dc1-4e69-9330-f9cf65705bac.material.mask",
 			"type": "material",
 			"title": "Empty Inkwell"
+		},
+		{
+			"uid": "deb8eb1f-1b12-43f8-902b-40a7b22d13e1",
+			"type": "artwork",
+			"title": "Haunted Castle Specular"
 		},
 		{
 			"uid": "dee89cac-2a0c-4334-a90f-bbce3c94df6f",
@@ -94360,6 +95795,11 @@
 			"uid": "df6af3c7-bcbe-4611-b3e1-c6426eb93143.material.mask",
 			"type": "material",
 			"title": "Faith"
+		},
+		{
+			"uid": "df75f2d8-33ff-4247-a154-35d73663c56b",
+			"type": "artwork",
+			"title": "Colourful Mosaic Fragments Roughness"
 		},
 		{
 			"uid": "dff3fd82-6c35-43f3-818b-a08f4a72c1b2.material.mask",
@@ -94527,6 +95967,11 @@
 			"title": "Bobik"
 		},
 		{
+			"uid": "e0502424-4bfa-4281-9fa9-8568a049461e",
+			"type": "artwork",
+			"title": "Linen Coffer Albedo"
+		},
+		{
 			"uid": "e07a5ae3-d424-424e-a10a-c65372443ac5.material.mask",
 			"type": "material",
 			"title": "Bowstring"
@@ -94540,6 +95985,11 @@
 			"uid": "e10a4aa2-0cf1-4fd0-9a4d-42ed3054e37e.material.mask",
 			"type": "material",
 			"title": "Townhall T1"
+		},
+		{
+			"uid": "e11bd28b-7ec3-4188-affa-c6888be9f8b6",
+			"type": "artwork",
+			"title": "Sand Quarry Normal"
 		},
 		{
 			"uid": "e13faa44-12bb-4631-a3c1-13cc3fcb67a5.material.mask",
@@ -94562,14 +96012,29 @@
 			"title": "Construction Material Box T2"
 		},
 		{
+			"uid": "e1ad20fb-ce97-4fd0-bac0-71cbfac0e371",
+			"type": "artwork",
+			"title": "Roofed Stone Well Normal"
+		},
+		{
 			"uid": "e1d557b8-1190-47be-be5e-bd5206204d6b.material.mask",
 			"type": "material",
 			"title": "Treasure Chest T6"
 		},
 		{
+			"uid": "e1d8f31b-177f-477e-9bc7-d03487fe729d",
+			"type": "artwork",
+			"title": "Eclipse Lantern Glow"
+		},
+		{
 			"uid": "e1f9082c-fa79-4e89-ac4f-0d02d7e5a14e",
 			"type": "artwork",
 			"title": "Stone Block Albedo"
+		},
+		{
+			"uid": "e279e0d0-1ef4-41a7-9612-148cbeb9335b",
+			"type": "artwork",
+			"title": "Charred Game Meat Specular"
 		},
 		{
 			"uid": "e2806joktigyab8l2uo9rwp3",
@@ -94582,9 +96047,24 @@
 			"title": "Mana Reservoir"
 		},
 		{
+			"uid": "e3291ad9-c6fe-434b-8f2d-cc054067140d",
+			"type": "artwork",
+			"title": "Colour Gallery Entrance Albedo"
+		},
+		{
 			"uid": "e3439953-3fac-44c4-8516-d01f751b2f80.material.mask",
 			"type": "material",
 			"title": "Clay Vase With Flowers"
+		},
+		{
+			"uid": "e3451c87-afac-41ae-8075-cce4516b691d",
+			"type": "artwork",
+			"title": "Optical Lens Rack Albedo"
+		},
+		{
+			"uid": "e36a5e2e-2302-472f-9d38-8eea0670929e",
+			"type": "artwork",
+			"title": "Feather Duster Transmission"
 		},
 		{
 			"uid": "e38uolvnoy9kpjhxuzpzhos9",
@@ -94595,6 +96075,11 @@
 			"uid": "e39dfbae-81c7-40e3-9e3c-cd50acf27578",
 			"type": "artwork",
 			"title": "Brazier Empty Roughness"
+		},
+		{
+			"uid": "e3a6b33e-e515-41de-bc6e-a515ee771896",
+			"type": "artwork",
+			"title": "Celestial Stone Door Specular"
 		},
 		{
 			"uid": "e3b3679b-618f-4dd6-98d9-f22df8bb34a8.material.mask",
@@ -94627,6 +96112,16 @@
 			"title": "Honeyed Fruit"
 		},
 		{
+			"uid": "e50a5f18-951c-46c1-b49a-1fcba4d5acd7",
+			"type": "artwork",
+			"title": "Stargazer Chair Normal"
+		},
+		{
+			"uid": "e5182234-55cc-4738-82cc-c5207d3534cb",
+			"type": "artwork",
+			"title": "Open Red Leather Book Metallic"
+		},
+		{
 			"uid": "e52e0beb-66d3-44e5-8e96-26e3fefcb2ed.material.mask",
 			"type": "material",
 			"title": "Well Fed Sheep"
@@ -94640,6 +96135,11 @@
 			"uid": "e5b4cfe2-054f-430b-962b-fba3614fb402.material.mask",
 			"type": "material",
 			"title": "Book T1"
+		},
+		{
+			"uid": "e5bb96d2-02bc-4f86-a37b-d57a4972dcda",
+			"type": "artwork",
+			"title": "Teddy Bear Specular"
 		},
 		{
 			"uid": "e5c837fe-9069-42c4-8095-a5f92d492bf3.material.mask",
@@ -94665,6 +96165,11 @@
 			"uid": "e61c3yhqmcw656fbs880cqu1",
 			"type": "artwork",
 			"title": "Gold Ore"
+		},
+		{
+			"uid": "e641a0e9-c524-4f3f-8442-dfa837092d53",
+			"type": "artwork",
+			"title": "Celestial Dust Catcher Specular"
 		},
 		{
 			"uid": "e66c5l38fesf2qr41s7335ux",
@@ -94700,6 +96205,11 @@
 			"uid": "e7481f9d-040b-4132-84c6-66a2cdc61c91.material.mask",
 			"type": "material",
 			"title": "Spoiled Tree Seed"
+		},
+		{
+			"uid": "e74a323d-ecba-46b4-8180-243e3df22725",
+			"type": "artwork",
+			"title": "Dirty Blue Lens Metallic"
 		},
 		{
 			"uid": "e7750wb583gmvrnv02pjwov0",
@@ -94772,6 +96282,16 @@
 			"title": "Bricks"
 		},
 		{
+			"uid": "eaba09ec-de04-4213-9236-826232de7266",
+			"type": "artwork",
+			"title": "Miniature Orrery Specular"
+		},
+		{
+			"uid": "eac642b6-e585-48d7-b440-f7440956cb7c",
+			"type": "artwork",
+			"title": "Empty Linen Coffer Normal"
+		},
+		{
 			"uid": "eae7f482-f3cd-4236-b418-71c8d286635f.material.mask",
 			"type": "material",
 			"title": "Glass Goblet With Hot Chocolate"
@@ -94795,6 +96315,11 @@
 			"uid": "eb21e9fe-5c7e-4104-b702-34cad674afa1.material.mask",
 			"type": "material",
 			"title": "Crop Market"
+		},
+		{
+			"uid": "eb78ced2-1fe1-4779-95ee-db62b4e437d6",
+			"type": "artwork",
+			"title": "Spoiled Raw Game Meat Roughness"
 		},
 		{
 			"uid": "eb9167bd-d9f0-4245-bd5e-0726c8b42e6c",
@@ -94852,9 +96377,24 @@
 			"title": "Spoiled Sugar Beet Seed"
 		},
 		{
+			"uid": "ed007c2d-2b48-4838-a150-bed06c869301",
+			"type": "artwork",
+			"title": "Corruption Emission"
+		},
+		{
+			"uid": "ed227503-b0ea-43ca-a4c5-d37f0f1fd68f",
+			"type": "artwork",
+			"title": "Comet Mobile Specular"
+		},
+		{
 			"uid": "ed2f6e62-3133-4c03-8c96-833bba076943.material.mask",
 			"type": "material",
 			"title": "Knowledge T2"
+		},
+		{
+			"uid": "ed30b5a0-2a6b-4cd0-94b7-05fa7d496d6c",
+			"type": "artwork",
+			"title": "Optical Lens Rack Normal"
 		},
 		{
 			"uid": "ed3b5948-47f5-45d7-acff-eca95d1e6f7f.material.mask",
@@ -94970,6 +96510,11 @@
 			"uid": "efe7ff32-86ee-409c-b442-8ee2474a5b9f.material.mask",
 			"type": "material",
 			"title": "Building Ruins"
+		},
+		{
+			"uid": "eff386ea-be51-4c45-908d-7085669b793d",
+			"type": "artwork",
+			"title": "Velvet Curtained Window Normal"
 		},
 		{
 			"uid": "efjdlmtouxt2q46q03xgu3xr",
@@ -95127,9 +96672,24 @@
 			"title": "Air Purifier"
 		},
 		{
+			"uid": "f09df8f1-792a-4864-b9c7-0bf397cc80d4",
+			"type": "artwork",
+			"title": "Stargazer Chair Roughness"
+		},
+		{
+			"uid": "f09f4410-43f5-48e0-8624-cad2c41dc8df",
+			"type": "artwork",
+			"title": "Arched Stair Door — Open Specular"
+		},
+		{
 			"uid": "f0c63c8b-69e7-4e7a-b42c-0e35548fa7de",
 			"type": "artwork",
 			"title": "Candle Translucency"
+		},
+		{
+			"uid": "f0d2ebae-1c6e-43d6-bd53-50135ad13fee",
+			"type": "artwork",
+			"title": "Corruption Glow"
 		},
 		{
 			"uid": "f0pqgd1tkgnffoodlh2igd0c",
@@ -95147,9 +96707,24 @@
 			"title": "Beeswax"
 		},
 		{
+			"uid": "f12b827c-697a-45db-bc88-436290268e91",
+			"type": "artwork",
+			"title": "Ghost (Emissive C1 D3 FF) Specular"
+		},
+		{
 			"uid": "f134929a-be17-4a13-9b47-e9622def0495.material.mask",
 			"type": "material",
 			"title": "Cotton Farm"
+		},
+		{
+			"uid": "f1500041-c324-4a96-ae11-eb80aeca3a95",
+			"type": "artwork",
+			"title": "Cotton Fabric Albedo"
+		},
+		{
+			"uid": "f1cd8223-b50b-4959-ab5d-fee4e9c106b8",
+			"type": "artwork",
+			"title": "Sleeping King Portrait Specular"
 		},
 		{
 			"uid": "f1e1b460-d8f9-45b5-94c4-784506073087.material.mask",
@@ -95162,6 +96737,11 @@
 			"title": "Glassworks"
 		},
 		{
+			"uid": "f1ee9caf-f6c2-442a-9d3f-cd411d2e9f31",
+			"type": "artwork",
+			"title": "Gallery Sewn Workshop Notebook Transmission"
+		},
+		{
 			"uid": "f1ef11f7-e15d-4dfd-82c3-eb771bc3fc0b",
 			"type": "artwork",
 			"title": "Loose Ash Volumetric Normal"
@@ -95170,6 +96750,11 @@
 			"uid": "f1leotb0tjluwjf52cxpodg4",
 			"type": "artwork",
 			"title": "Architect Keystone"
+		},
+		{
+			"uid": "f21138e6-edfa-49bc-935f-0dce5ef3d324",
+			"type": "artwork",
+			"title": "Sleeping King Portrait Albedo"
 		},
 		{
 			"uid": "f2269d8b-368d-4923-b26e-718d558b6f5c.material.mask",
@@ -95247,6 +96832,11 @@
 			"title": "Gear T3"
 		},
 		{
+			"uid": "f3f6f65e-6a10-48da-a66e-304273e403d8",
+			"type": "artwork",
+			"title": "Feather Duster Thickness"
+		},
+		{
 			"uid": "f3f9ae2a-ff2c-4922-af8a-54190c2c55cf",
 			"type": "artwork",
 			"title": "Toy Drum And Spinning Top Volumetric Normal"
@@ -95265,6 +96855,21 @@
 			"uid": "f4724df7-8950-428e-95e3-f4506cc30073",
 			"type": "artwork",
 			"title": "Dwarf With Lantern Emission"
+		},
+		{
+			"uid": "f47a114c-432d-4ed7-89d6-dfe27a56ca88",
+			"type": "artwork",
+			"title": "Low Bookshelf Specular"
+		},
+		{
+			"uid": "f4870a5a-9300-476a-818e-4d4a6c74e9af",
+			"type": "artwork",
+			"title": "Empty Royal Rocking Cradle Metallic"
+		},
+		{
+			"uid": "f49e6f4d-b70e-45c3-9bc7-4f08dcb69f1a",
+			"type": "artwork",
+			"title": "Blue Paint Barrel Specular"
 		},
 		{
 			"uid": "f5138131-7085-4b00-97c8-05b64b2d7229.material.mask",
@@ -95412,9 +97017,24 @@
 			"title": "Scriptorium"
 		},
 		{
+			"uid": "f8c91fd8-0b31-4201-b0b3-8c7aa8f53e7d",
+			"type": "artwork",
+			"title": "Linen Coffer Specular"
+		},
+		{
+			"uid": "f8de0606-8525-4b6b-a6d9-5eec460ae108",
+			"type": "artwork",
+			"title": "Chunky Portal Return Emission"
+		},
+		{
 			"uid": "f8haz4zmnttjmzl48ob9cu1a",
 			"type": "artwork",
 			"title": "Grape Field"
+		},
+		{
+			"uid": "f90f6db3-33dd-4461-8129-6fc842d7bd15",
+			"type": "artwork",
+			"title": "Twisted Brass Candelabrum With Purple Candles Emission"
 		},
 		{
 			"uid": "f938a304-2e72-4e28-8475-c31ebc06557c.material.mask",
@@ -95452,6 +97072,11 @@
 			"title": "Flax Farm"
 		},
 		{
+			"uid": "f9df4571-1a8d-4d6b-ae9f-8e6e66cc4e0c",
+			"type": "artwork",
+			"title": "Dirty Blue Lens Thickness"
+		},
+		{
 			"uid": "f9kaykvhfo1r33s6nphuhvny",
 			"type": "artwork",
 			"title": "Blooming Low Hedge"
@@ -95470,6 +97095,11 @@
 			"uid": "fa3e1079-647f-4ed5-92f8-14d92c55ecce.material.mask",
 			"type": "material",
 			"title": "Glass Goblet With Wine"
+		},
+		{
+			"uid": "fa576308-46ce-42db-b021-9eff4327abfa",
+			"type": "artwork",
+			"title": "Arched Stair Door — Closed Normal"
 		},
 		{
 			"uid": "fa8913f7-b05b-4c93-b692-557a57d428f9.material.mask",
@@ -95517,9 +97147,19 @@
 			"title": "Dirty Pot"
 		},
 		{
+			"uid": "fb52b247-a7b7-4caa-ac60-2af75f19fbf4",
+			"type": "artwork",
+			"title": "Yellow Paint Barrel Metallic"
+		},
+		{
 			"uid": "fb7u0axkw6gqtb3qyjhcgm7o",
 			"type": "artwork",
 			"title": "Wooden Suspended Hourglass — Weathered"
+		},
+		{
+			"uid": "fb971b63-69cb-452b-aad9-b84453512290",
+			"type": "artwork",
+			"title": "Rolled Paintings Rack Roughness"
 		},
 		{
 			"uid": "fb9d3cd7-de02-43f4-ae73-9e7abcc55e6a",
@@ -95577,6 +97217,11 @@
 			"title": "Trimmed Tree"
 		},
 		{
+			"uid": "fd888ddf-6aeb-4224-bae9-37a70954174b",
+			"type": "artwork",
+			"title": "Dirty Blue Lens Specular"
+		},
+		{
 			"uid": "fda6e7aa-3c4c-4d53-9dc7-8af27eaa6af7",
 			"type": "artwork",
 			"title": "Dwarf With Pickaxe Roughness"
@@ -95585,6 +97230,11 @@
 			"uid": "fda908be-f89a-4203-83f8-d26596bba9be.material.mask",
 			"type": "material",
 			"title": "Spoiled Steak"
+		},
+		{
+			"uid": "fdbb8f35-5813-41af-809a-d73dcf5a056d",
+			"type": "artwork",
+			"title": "Raw Game Meat Specular"
 		},
 		{
 			"uid": "fdbe3fdd-8576-4821-ac8d-a657e8f29483.material.mask",
@@ -95657,6 +97307,11 @@
 			"title": "Sunflower"
 		},
 		{
+			"uid": "ff7ac7d9-ce31-4af1-abba-da1c6b5ffa61",
+			"type": "artwork",
+			"title": "Green Pedestal Normal"
+		},
+		{
 			"uid": "ff88274b-74d1-4815-9b30-0082d0338a85.material.mask",
 			"type": "material",
 			"title": "Stone"
@@ -95670,6 +97325,11 @@
 			"uid": "ffbzxdufwade6ssq81so5b9z",
 			"type": "artwork",
 			"title": "Crop Market"
+		},
+		{
+			"uid": "ffc6bd0f-5d9c-4846-bd96-26104e29dea3",
+			"type": "artwork",
+			"title": "Velvet Curtained Window Roughness"
 		},
 		{
 			"uid": "ffxid4d84aejl0dwfuqy9735",
