@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794572733038,
+	"revision": 1794575824580,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -88357,6 +88357,11 @@
 			"title": "Plum Basalt Wall Low Ruin Volumetric Normal"
 		},
 		{
+			"uid": "05509725-1dbc-4fed-ae8c-fde97283732f",
+			"type": "artwork",
+			"title": "Reverse Stone Portal Roughness"
+		},
+		{
 			"uid": "05577082-4c40-417f-9c31-4e5074773347",
 			"type": "artwork",
 			"title": "Majestic Magpie Statue Specular"
@@ -88782,6 +88787,11 @@
 			"title": "Spoiled Sausage"
 		},
 		{
+			"uid": "12ff93f4-4c36-43b9-a435-f4ebae2c8f07",
+			"type": "artwork",
+			"title": "Refined Open Waygate Emission"
+		},
+		{
 			"uid": "13145b43-e035-478f-810e-83dfaeac70f0.material.mask",
 			"type": "material",
 			"title": "Sack With Seeds"
@@ -88810,6 +88820,11 @@
 			"uid": "13e8aac5-74de-4320-b724-6ae222169370.material.mask",
 			"type": "material",
 			"title": "Medicine Jar"
+		},
+		{
+			"uid": "13eb4a41-a6ca-4d63-bbf0-05b696e50ec2",
+			"type": "artwork",
+			"title": "Reverse Ornate Waygate Albedo"
 		},
 		{
 			"uid": "13f50df0-c384-4ccf-9398-245bdb586d82.material.mask",
@@ -89932,6 +89947,11 @@
 			"title": "Dwarf Chopping Wood Metallic"
 		},
 		{
+			"uid": "3948bb2a-5366-4567-917d-366ea39dba82",
+			"type": "artwork",
+			"title": "Reverse Stone Portal Metallic"
+		},
+		{
 			"uid": "39875905-ff6b-4a48-b03c-030a8bc46582.material.mask",
 			"type": "material",
 			"title": "Fertilized Rapeseed Field"
@@ -90527,6 +90547,11 @@
 			"title": "Isometric Violet Vortex Albedo"
 		},
 		{
+			"uid": "4b5491a1-73d1-480e-ba07-0b3bc5c0ad48",
+			"type": "artwork",
+			"title": "Reverse Ornate Waygate Metallic"
+		},
+		{
 			"uid": "4b92288a-851d-4006-93c5-aa55a681ea5e.material.mask",
 			"type": "material",
 			"title": "Gear - Tier 4"
@@ -90610,6 +90635,11 @@
 			"uid": "4dff1edb-a39d-4ab0-b099-c5f739607034.material.mask",
 			"type": "material",
 			"title": "Marek"
+		},
+		{
+			"uid": "4e13f1ef-f02d-4ea0-a7a3-5734a282b47e",
+			"type": "artwork",
+			"title": "Reverse Stone Portal Normal"
 		},
 		{
 			"uid": "4e619c42-ed68-4e86-8d70-57c490a75e7d",
@@ -91522,6 +91552,11 @@
 			"title": "Cauldron With Water"
 		},
 		{
+			"uid": "6cb26c4d-e457-410c-9980-d2732f7d5192",
+			"type": "artwork",
+			"title": "Reverse Stone Portal Glow"
+		},
+		{
 			"uid": "6ccf66ff-7dec-48aa-9420-183f4dea3753",
 			"type": "artwork",
 			"title": "Arched Stair Door — Closed Metallic"
@@ -91615,6 +91650,11 @@
 			"uid": "701a0fee-1920-4e6d-9554-2d29ba6a427e.material.mask",
 			"type": "material",
 			"title": "Haunted Empty Bed T1"
+		},
+		{
+			"uid": "706f1b32-3ee6-4bdf-9afd-6e83198b1740",
+			"type": "artwork",
+			"title": "Reverse Ornate Waygate Normal"
 		},
 		{
 			"uid": "70770350-a8e8-453a-b3c2-b7dce2732489.material.mask",
@@ -91810,6 +91850,11 @@
 			"uid": "751163f1-52cd-4848-ae82-5f5782657cda.material.mask",
 			"type": "material",
 			"title": "Wine Mug"
+		},
+		{
+			"uid": "7519121a-8e8c-420f-8a3e-bb474a181001",
+			"type": "artwork",
+			"title": "Reverse Ornate Waygate Roughness"
 		},
 		{
 			"uid": "75199c46-bc4a-443a-b085-bbfe05f7e6a6.material.mask",
@@ -92512,6 +92557,11 @@
 			"title": "Well Metallic"
 		},
 		{
+			"uid": "88c82a18-24c4-4347-a2a9-5202df69a1fe",
+			"type": "artwork",
+			"title": "Reverse Ornate Waygate Emission"
+		},
+		{
 			"uid": "88cb5135-6210-45e9-8cfa-f3cbc13340ac",
 			"type": "artwork",
 			"title": "Sleeping Magpie Thickness"
@@ -92805,6 +92855,11 @@
 			"uid": "90e5f759-2468-4fe1-9cac-0e7ce0abfbfd",
 			"type": "artwork",
 			"title": "Empty Jar Normal"
+		},
+		{
+			"uid": "913938e2-5e07-4870-b8a1-6949a54dc546",
+			"type": "artwork",
+			"title": "Reverse Stone Portal Albedo"
 		},
 		{
 			"uid": "91415e73-f98a-4a41-a4e3-d4f06e2e37a9.material.mask",
@@ -94402,6 +94457,11 @@
 			"title": "Recovering Beagle"
 		},
 		{
+			"uid": "bab6e332-5c9c-42d5-8d6a-ace8d01c4057",
+			"type": "artwork",
+			"title": "Refined Partly Unboarded Waygate Glow"
+		},
+		{
 			"uid": "baea95bb-39c9-40b0-a5f2-e59af2110dfe",
 			"type": "artwork",
 			"title": "Dwarf Playing Bird Translucency"
@@ -94945,6 +95005,11 @@
 			"uid": "c412363d-f6f6-4517-8dfb-c5d8d239435f",
 			"type": "artwork",
 			"title": "Dwarf With Pickaxe Transmission"
+		},
+		{
+			"uid": "c4576b44-8ecd-4ee0-8bed-87907e196b90",
+			"type": "artwork",
+			"title": "Refined Boarded Waygate Glow"
 		},
 		{
 			"uid": "c46da5c4-e7d1-42ca-8179-2252df531da4.material.mask",
@@ -96657,6 +96722,11 @@
 			"title": "Bricks"
 		},
 		{
+			"uid": "eab91bf1-e081-46b3-bce0-5259ec81260c",
+			"type": "artwork",
+			"title": "Soft Golden Portal Glow"
+		},
+		{
 			"uid": "eaba09ec-de04-4213-9236-826232de7266",
 			"type": "artwork",
 			"title": "Miniature Orrery Specular"
@@ -97387,6 +97457,11 @@
 			"title": "Closed Ticket Booth"
 		},
 		{
+			"uid": "f7a52182-a82c-480d-9b96-5667820223ac",
+			"type": "artwork",
+			"title": "Refined Open Waygate Glow"
+		},
+		{
 			"uid": "f7c24fda-4ec4-40e3-a245-751ea4f06aa2.material.mask",
 			"type": "material",
 			"title": "Empty Sugar Beet Field"
@@ -97590,6 +97665,11 @@
 			"uid": "fc2bc387-fe75-47ba-b2aa-877820e989b3.material.mask",
 			"type": "material",
 			"title": "Quest"
+		},
+		{
+			"uid": "fc5dda55-20c9-4b75-a15a-c53c187ad754",
+			"type": "artwork",
+			"title": "Reverse Ornate Waygate Glow"
 		},
 		{
 			"uid": "fc864ae4-1943-414e-b539-0697905061b4.material.mask",

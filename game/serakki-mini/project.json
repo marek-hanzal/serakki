@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794573226725,
+	"revision": 1794575863774,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -10754,7 +10754,7 @@
 			},
 			"e5q441m1zarxzufguenz2tzk": {
 				"artwork": {
-					"materialUid": "9f51639e-82c5-4e01-9234-9f05e72aa16f",
+					"materialUid": "1704f14d-438a-47c6-bbfb-a7a4b12eb836",
 					"scale": 1
 				},
 				"conditions": [],
@@ -28006,7 +28006,7 @@
 			},
 			"h2ah3zogepoazd3snjagmprf": {
 				"artwork": {
-					"materialUid": "60e717a1-919d-4a61-8ebc-798005134990",
+					"materialUid": "96117069-47c1-4762-afc7-a2f14574e4c7",
 					"scale": 1
 				},
 				"conditions": [],
@@ -83220,22 +83220,22 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "3199a368-d90e-4b08-9213-c5068adb3a50",
+					"artworkUid": "ee1ae5aa-8397-4f74-8b13-92db0a10614f",
 					"bloom": {
-						"intensity": 0.15,
+						"intensity": 0.08,
 						"radius": 0.075
 					},
 					"color": "#FFFFFF",
-					"intensity": 0.3
+					"intensity": 0.8
 				},
 				"glow": {
-					"artworkUid": "3199a368-d90e-4b08-9213-c5068adb3a50",
+					"artworkUid": "c467c2ab-d215-470b-b311-c06e46388c06",
 					"bloom": {
-						"intensity": 0.35,
+						"intensity": 0.18,
 						"radius": 0.16
 					},
 					"color": "#FFFFFF",
-					"intensity": 0.6,
+					"intensity": 0.35,
 					"offset": {
 						"x": 0,
 						"y": 0
@@ -86179,22 +86179,22 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "8496f670-1958-459b-aaf2-dc6057ea5cfd",
+					"artworkUid": "ee1ae5aa-8397-4f74-8b13-92db0a10614f",
 					"bloom": {
 						"intensity": 0.08,
 						"radius": 0.075
 					},
 					"color": "#FFFFFF",
-					"intensity": 0.2
+					"intensity": 2
 				},
 				"glow": {
-					"artworkUid": "8496f670-1958-459b-aaf2-dc6057ea5cfd",
+					"artworkUid": "800204f1-266a-4422-952e-f8dd7c565272",
 					"bloom": {
 						"intensity": 0.18,
 						"radius": 0.16
 					},
 					"color": "#FFFFFF",
-					"intensity": 0.55,
+					"intensity": 0.6,
 					"offset": {
 						"x": 0,
 						"y": 0
@@ -88782,7 +88782,7 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "24f25358-f3b7-4df3-9620-23ea63b3966e",
+					"artworkUid": "7f320f50-d8bd-4955-b9ba-eb5bf688ad55",
 					"bloom": {
 						"intensity": 0.15,
 						"radius": 0.075
@@ -88791,7 +88791,7 @@
 					"intensity": 0.35
 				},
 				"glow": {
-					"artworkUid": "24f25358-f3b7-4df3-9620-23ea63b3966e",
+					"artworkUid": "7f320f50-d8bd-4955-b9ba-eb5bf688ad55",
 					"bloom": {
 						"intensity": 0.35,
 						"radius": 0.16
@@ -93866,22 +93866,22 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "55a07be1-9052-47af-88a5-ff8270e8d5fe",
+					"artworkUid": "ee1ae5aa-8397-4f74-8b13-92db0a10614f",
 					"bloom": {
 						"intensity": 0.08,
 						"radius": 0.075
 					},
 					"color": "#FFFFFF",
-					"intensity": 0.22
+					"intensity": 2
 				},
 				"glow": {
-					"artworkUid": "55a07be1-9052-47af-88a5-ff8270e8d5fe",
+					"artworkUid": "52c80ae1-3a55-4d27-aa88-04d7a4582c95",
 					"bloom": {
 						"intensity": 0.18,
 						"radius": 0.16
 					},
 					"color": "#FFFFFF",
-					"intensity": 0.75,
+					"intensity": 0.9,
 					"offset": {
 						"x": 0,
 						"y": 0
@@ -94441,7 +94441,7 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "24f25358-f3b7-4df3-9620-23ea63b3966e",
+					"artworkUid": "7f320f50-d8bd-4955-b9ba-eb5bf688ad55",
 					"bloom": {
 						"intensity": 0.15,
 						"radius": 0.075
@@ -94450,7 +94450,7 @@
 					"intensity": 0.35
 				},
 				"glow": {
-					"artworkUid": "24f25358-f3b7-4df3-9620-23ea63b3966e",
+					"artworkUid": "7f320f50-d8bd-4955-b9ba-eb5bf688ad55",
 					"bloom": {
 						"intensity": 0.35,
 						"radius": 0.16
@@ -103055,6 +103055,134 @@
 					"thicknessArtworkUid": "9dce410c-aeb4-4621-ac7c-d1a602c8f0be"
 				},
 				"uid": "c7e699da-7d72-40fb-99fc-aabd64473665"
+			},
+			{
+				"artworkUid": "7d6fb652-02fa-4982-9f40-624d940c0d16",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.95703125,
+						"left": 0.109375,
+						"right": 0.86328125,
+						"top": 0.072265625
+					},
+					"bloom": {
+						"height": 148,
+						"width": 148
+					},
+					"glowBloom": {
+						"height": 170,
+						"width": 170
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "9d43d7ca-299d-4bd5-8672-2efbde67799d",
+					"bloom": {
+						"intensity": 0.08,
+						"radius": 0.075
+					},
+					"color": "#FFFFFF",
+					"intensity": 1.2
+				},
+				"glow": {
+					"artworkUid": "3c7d7374-6fff-48ca-a97b-cd621dd9d38e",
+					"bloom": {
+						"intensity": 0.18,
+						"radius": 0.16
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.9,
+					"offset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"metallic": {
+					"artworkUid": "fbfef33c-f4b1-4eb0-b284-cc582b319096",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "add2e853-3c37-437b-90fe-cafa03321386",
+					"influence": 0.9,
+					"strength": 1.15
+				},
+				"roughness": {
+					"artworkUid": "153895ff-faef-4a38-9eb4-6d686c4e3690",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Open Waygate – Opposite Orientation",
+				"uid": "1704f14d-438a-47c6-bbfb-a7a4b12eb836"
+			},
+			{
+				"artworkUid": "50bc7200-a5f6-42c5-b6d3-c8820afc0103",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.951171875,
+						"left": 0.119140625,
+						"right": 0.837890625,
+						"top": 0.0546875
+					},
+					"bloom": {
+						"height": 148,
+						"width": 148
+					},
+					"glowBloom": {
+						"height": 170,
+						"width": 170
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "72d6044a-811a-470c-a416-a8ef9298c718",
+					"bloom": {
+						"intensity": 0.15,
+						"radius": 0.075
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.35
+				},
+				"glow": {
+					"artworkUid": "72d6044a-811a-470c-a416-a8ef9298c718",
+					"bloom": {
+						"intensity": 0.35,
+						"radius": 0.16
+					},
+					"color": "#FFFFFF",
+					"intensity": 1,
+					"offset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"metallic": {
+					"artworkUid": "a167f68b-9f81-4028-9c64-a909da7de69d",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "fb912811-49cd-4759-b80f-df2aa5175811",
+					"influence": 0.9,
+					"strength": 1.15
+				},
+				"roughness": {
+					"artworkUid": "9445816a-a6af-4bcd-95e7-570667dda127",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Stone Portal – Opposite Orientation",
+				"uid": "96117069-47c1-4762-afc7-a2f14574e4c7"
 			}
 		],
 		"meta": {
@@ -142984,6 +143112,11 @@
 			"title": "Folded Written Signatures — Roughness (library U2kdr)"
 		},
 		{
+			"uid": "153895ff-faef-4a38-9eb4-6d686c4e3690",
+			"type": "artwork",
+			"title": "Reverse Ornate Waygate Roughness"
+		},
+		{
 			"uid": "154fdeed-c675-4190-a03e-cd9a88d3147e",
 			"type": "artwork",
 			"title": "Empty Brass Lever Socket — Metallic (library F7j68)"
@@ -143147,6 +143280,26 @@
 			"uid": "16e830ba-cec4-4c5d-97d0-c38211ef40e9",
 			"type": "artwork",
 			"title": "Painters Brush — Normal (gallery Wbs00)"
+		},
+		{
+			"uid": "1704f14d-438a-47c6-bbfb-a7a4b12eb836.material.bloom",
+			"type": "material",
+			"title": "Open Waygate – Opposite Orientation"
+		},
+		{
+			"uid": "1704f14d-438a-47c6-bbfb-a7a4b12eb836.material.glowBloom",
+			"type": "material",
+			"title": "Open Waygate – Opposite Orientation"
+		},
+		{
+			"uid": "1704f14d-438a-47c6-bbfb-a7a4b12eb836.material.mask",
+			"type": "material",
+			"title": "Open Waygate – Opposite Orientation"
+		},
+		{
+			"uid": "1704f14d-438a-47c6-bbfb-a7a4b12eb836.material.surface",
+			"type": "material",
+			"title": "Open Waygate – Opposite Orientation"
 		},
 		{
 			"uid": "170923a8-118a-4a0c-9dad-bd30f7faa53f",
@@ -147564,6 +147717,11 @@
 			"title": "Flowering Root Gate — Emission (shrine S48x7)"
 		},
 		{
+			"uid": "3c7d7374-6fff-48ca-a97b-cd621dd9d38e",
+			"type": "artwork",
+			"title": "Reverse Ornate Waygate Glow"
+		},
+		{
 			"uid": "3c88f083-1dde-43a0-afb2-cbec6839b13f.material.bloom",
 			"type": "material",
 			"title": "Twisted Brass Candelabrum With Purple Candles"
@@ -149884,6 +150042,11 @@
 			"title": "Low Bookshelf Hidden Lever Revealed — Roughness (library Qfh5o)"
 		},
 		{
+			"uid": "50bc7200-a5f6-42c5-b6d3-c8820afc0103",
+			"type": "artwork",
+			"title": "Reverse Stone Portal Albedo"
+		},
+		{
 			"uid": "50be693a-2e04-4851-a391-47e9b78567ce",
 			"type": "artwork",
 			"title": "Green Glass Reading Lamp — Pristine Unlit — Thickness (library Wo560)"
@@ -150112,6 +150275,11 @@
 			"uid": "52c645d2-4218-4f39-86fb-06ccbc37fb76",
 			"type": "artwork",
 			"title": "Prepared Blue Pigment Mixture — Normal (gallery Rml4p)"
+		},
+		{
+			"uid": "52c80ae1-3a55-4d27-aa88-04d7a4582c95",
+			"type": "artwork",
+			"title": "Refined Open Waygate Glow"
 		},
 		{
 			"uid": "52d1bacc-ee8f-4e4d-833b-2ec42668b80b",
@@ -153759,6 +153927,11 @@
 			"title": "Wood Propped Reading Armchair — Specular (library Lmwtn)"
 		},
 		{
+			"uid": "72d6044a-811a-470c-a416-a8ef9298c718",
+			"type": "artwork",
+			"title": "Reverse Stone Portal Glow"
+		},
+		{
 			"uid": "72dac911-d887-4a0d-aca6-35508d43bede.material.mask",
 			"type": "material",
 			"title": "Scythe Rack"
@@ -155134,6 +155307,11 @@
 			"title": "Green Paint Cauldron — Specular (gallery Jk742)"
 		},
 		{
+			"uid": "7d6fb652-02fa-4982-9f40-624d940c0d16",
+			"type": "artwork",
+			"title": "Reverse Ornate Waygate Albedo"
+		},
+		{
 			"uid": "7d7767c4-c3e8-41fc-a17b-7d492b756028",
 			"type": "artwork",
 			"title": "Stargazer Chair — Specular (observatory Llacm)"
@@ -155269,6 +155447,11 @@
 			"title": "Underworld 2221470b Specular Rubble Foot"
 		},
 		{
+			"uid": "7f320f50-d8bd-4955-b9ba-eb5bf688ad55",
+			"type": "artwork",
+			"title": "Soft Golden Portal Glow"
+		},
+		{
 			"uid": "7f480ebe-99ee-4057-b08f-60300e238a3c",
 			"type": "artwork",
 			"title": "Wooden Sticks Albedo"
@@ -155402,6 +155585,11 @@
 			"uid": "8001f084-1e8a-4a68-a7eb-abf928826c9c",
 			"type": "artwork",
 			"title": "Terracotta Flowerpot With Withered Flowers — Specular (shrine Wxbra)"
+		},
+		{
+			"uid": "800204f1-266a-4422-952e-f8dd7c565272",
+			"type": "artwork",
+			"title": "Refined Partly Unboarded Waygate Glow"
 		},
 		{
 			"uid": "80043ca4-1bb8-490b-acfa-93ed2790ea83",
@@ -157714,6 +157902,11 @@
 			"title": "Empty Inkwell — Transmission (library J5kjp)"
 		},
 		{
+			"uid": "9445816a-a6af-4bcd-95e7-570667dda127",
+			"type": "artwork",
+			"title": "Reverse Stone Portal Roughness"
+		},
+		{
 			"uid": "9449c12c-3b83-45eb-82ce-6eeab5a75098",
 			"type": "artwork",
 			"title": "Loose Wood Ash Roughness"
@@ -157857,6 +158050,26 @@
 			"uid": "960f16db-806c-4a36-b5c7-219021e5a23f",
 			"type": "artwork",
 			"title": "Shutter Lantern Closed — Roughness (mine Scj7r)"
+		},
+		{
+			"uid": "96117069-47c1-4762-afc7-a2f14574e4c7.material.bloom",
+			"type": "material",
+			"title": "Stone Portal – Opposite Orientation"
+		},
+		{
+			"uid": "96117069-47c1-4762-afc7-a2f14574e4c7.material.glowBloom",
+			"type": "material",
+			"title": "Stone Portal – Opposite Orientation"
+		},
+		{
+			"uid": "96117069-47c1-4762-afc7-a2f14574e4c7.material.mask",
+			"type": "material",
+			"title": "Stone Portal – Opposite Orientation"
+		},
+		{
+			"uid": "96117069-47c1-4762-afc7-a2f14574e4c7.material.surface",
+			"type": "material",
+			"title": "Stone Portal – Opposite Orientation"
 		},
 		{
 			"uid": "96335f77-a92f-4a4c-ac33-6a2d41664c46",
@@ -158754,6 +158967,11 @@
 			"title": "Library Corner Xy Normal"
 		},
 		{
+			"uid": "9d43d7ca-299d-4bd5-8672-2efbde67799d",
+			"type": "artwork",
+			"title": "Reverse Ornate Waygate Emission"
+		},
+		{
 			"uid": "9d49bf4b-c872-51bc-ba00-ef1d6496b652.material.bloom",
 			"type": "material",
 			"title": "Fire (Emissive FFC16E)"
@@ -159187,6 +159405,11 @@
 			"uid": "a146f037-b61c-470f-9dd2-c0d7aaaae59c",
 			"type": "artwork",
 			"title": "Library Desk Lamp Thickness"
+		},
+		{
+			"uid": "a167f68b-9f81-4028-9c64-a909da7de69d",
+			"type": "artwork",
+			"title": "Reverse Stone Portal Metallic"
 		},
 		{
 			"uid": "a173bf2b-0443-4811-b9c1-e87f4eb3f58b",
@@ -160667,6 +160890,11 @@
 			"uid": "adbf6afe-fd0b-488d-9955-2b5a6c2a4fe0",
 			"type": "artwork",
 			"title": "Charred Grass Stone — Roughness (shrine Ii8ut)"
+		},
+		{
+			"uid": "add2e853-3c37-437b-90fe-cafa03321386",
+			"type": "artwork",
+			"title": "Reverse Ornate Waygate Normal"
 		},
 		{
 			"uid": "add2f5ee-dd28-4030-915e-c9276b795bb7",
@@ -163487,6 +163715,11 @@
 			"uid": "c44f3b94-af25-4dbc-bf21-ebf6cb58f7b6.material.mask",
 			"type": "material",
 			"title": "Marble"
+		},
+		{
+			"uid": "c467c2ab-d215-470b-b311-c06e46388c06",
+			"type": "artwork",
+			"title": "Refined Boarded Waygate Glow"
 		},
 		{
 			"uid": "c4788f51-f520-47b6-b4a6-4aaaf0cf3d92",
@@ -168634,6 +168867,11 @@
 			"title": "Stone Block Roughness"
 		},
 		{
+			"uid": "ee1ae5aa-8397-4f74-8b13-92db0a10614f",
+			"type": "artwork",
+			"title": "Refined Open Waygate Emission"
+		},
+		{
 			"uid": "ee6250e3-2f98-4643-82cd-4f2263706edd",
 			"type": "artwork",
 			"title": "Celestial Stone Door Normal"
@@ -170319,6 +170557,11 @@
 			"title": "Workshop Firewood Basket"
 		},
 		{
+			"uid": "fb912811-49cd-4759-b80f-df2aa5175811",
+			"type": "artwork",
+			"title": "Reverse Stone Portal Normal"
+		},
+		{
 			"uid": "fb9ff38e-9e91-43ce-b5fb-9513fa5a1220",
 			"type": "artwork",
 			"title": "Quill Pot — Normal (library Fc43z)"
@@ -170347,6 +170590,11 @@
 			"uid": "fbfe83d2-9cbe-48e5-ac9a-2440559d3059",
 			"type": "artwork",
 			"title": "Celestial Cabinet — Albedo (observatory Rnl81)"
+		},
+		{
+			"uid": "fbfef33c-f4b1-4eb0-b284-cc582b319096",
+			"type": "artwork",
+			"title": "Reverse Ornate Waygate Metallic"
 		},
 		{
 			"uid": "fbffab9a-2bb9-4050-9b56-bd6574592e09",
