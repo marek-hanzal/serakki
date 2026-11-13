@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 import {
 	CustomBlending,
-	EqualStencilFunc,
 	AddEquation,
 	OneFactor,
 	SrcAlphaFactor,
@@ -15,7 +14,6 @@ import {
 import { match, P } from "ts-pattern";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
-import { boardStencil } from "~/tile-rendering/constant/boardStencil";
 
 export namespace createArtworkGlowFx {
 	export interface Owner {
@@ -24,7 +22,6 @@ export namespace createArtworkGlowFx {
 			readonly texture?: Texture;
 			readonly bloom?: Texture;
 			readonly size: number;
-			readonly clipToBoard?: boolean;
 		}) => Effect.Effect<void>;
 		readonly closeFx: Effect.Effect<void>;
 	}
@@ -41,13 +38,6 @@ export const createArtworkGlowFx = Effect.fn("createArtworkGlowFx")(function* (
 			transparent: true,
 			depthWrite: false,
 			depthTest: false,
-			// The live Board's optical target contains the top mask.
-			// Stencil-free captures draw the complete Glow.
-			stencilWrite: true,
-			stencilWriteMask: 0,
-			stencilFuncMask: boardStencil.top,
-			stencilRef: boardStencil.top,
-			stencilFunc: EqualStencilFunc,
 			blending: CustomBlending,
 			blendEquation: AddEquation,
 			blendSrc: SrcAlphaFactor,
@@ -89,9 +79,6 @@ export const createArtworkGlowFx = Effect.fn("createArtworkGlowFx")(function* (
 			halo.visible =
 				glow.visible && definition.bloom.intensity > 0 && input.bloom !== undefined;
 			if (!glow.visible) return;
-			// Held artwork can leave the Board; its optical siblings follow without the floor mask.
-			glow.material.stencilWrite = input.clipToBoard !== false;
-			halo.material.stencilWrite = input.clipToBoard !== false;
 			const energy = readLightRadianceFn({
 				color: Number.parseInt(definition.color.slice(1), 16),
 				intensity: definition.intensity,

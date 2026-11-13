@@ -48,9 +48,7 @@ describe("main drag controller: commands", () => {
 		expect(mounted.reportCriticalFailureFn).not.toHaveBeenCalled();
 		const returning = mounted.animations.find((animation) => animation.channel === "pose");
 		if (returning === undefined) throw new Error("Expected the used item to return.");
-		expect(mounted.settleOriginGhost).not.toHaveBeenCalled();
 		returning.onCompleteFn?.();
-		expect(mounted.settleOriginGhost).toHaveBeenCalledOnce();
 		expect(mounted.onSettledDrop).toHaveBeenCalledOnce();
 		expect(mounted.onRejectedDrop).not.toHaveBeenCalled();
 	});

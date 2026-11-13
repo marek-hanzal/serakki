@@ -25,7 +25,7 @@ export const StudioCounterSections = ({
 	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const navigation = useStudioShellNavigation();
-	const { canActFn, navigateFn } = useStudioFormNavigation({
+	const { navigateFn } = useStudioFormNavigation({
 		projectId: project.projectId,
 		identity: `counter-sections:${counterUid}`,
 	});
@@ -55,16 +55,14 @@ export const StudioCounterSections = ({
 	useSectionShortcuts({
 		enabled: !disabled && navigation.enabled,
 		options: sections,
-		onSelectFn: (section) => {
-			if (!canActFn()) return;
+		onSelectFn: ({ to }) =>
 			void navigateFn(
 				router.buildLocation({
 					from: studioEntry,
-					to: section.to,
+					to,
 					params,
 				}),
-			);
-		},
+			),
 	});
 	return (
 		<StudioSectionBar>

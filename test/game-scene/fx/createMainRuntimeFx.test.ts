@@ -79,7 +79,6 @@ const teardownOrder = [
 	"presentation",
 	"drop-presentation",
 	"grab",
-	"ghosts",
 	"graphics",
 	"background",
 	"board-ao",

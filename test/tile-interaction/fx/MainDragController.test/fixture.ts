@@ -19,7 +19,6 @@ import { createDropPresentationFx } from "~/tile-interaction/fx/createDropPresen
 import { createDropSubmissionFx } from "~/tile-interaction/fx/createDropSubmissionFx";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
-import type { DragOriginGhosts } from "~/tile-interaction/type/DragOriginGhosts";
 import {
 	createDragActor,
 	createItem as createTestItem,
@@ -195,8 +194,7 @@ export const mountController = ({
 	const cancelAnimation = vi.fn();
 	const cancelChannel = vi.fn();
 	const finishCursorGrab = vi.fn();
-	const beginOriginGhost = vi.fn();
-	const settleOriginGhost = vi.fn();
+	const onReturnSettledFn = vi.fn();
 	const startCursorGrab = vi.fn();
 	let scheduledFrameWork: (() => void) | null = null;
 	const flushFrame = () => {
@@ -360,12 +358,6 @@ export const mountController = ({
 		finishFx: () => Effect.sync(finishCursorGrab),
 		startFx: (actor, pointer) => Effect.sync(() => startCursorGrab(actor, pointer)),
 	} satisfies CursorGrabMotion;
-	const dragOriginGhosts = {
-		beginFx: (ghostActor) => Effect.sync(() => beginOriginGhost(ghostActor)),
-		closeFx: Effect.void,
-		settleFx: (ghostActor) => Effect.sync(() => settleOriginGhost(ghostActor)),
-		clearFx: Effect.void,
-	} satisfies DragOriginGhosts;
 	let interactionId = 0;
 	let drag: GameViewSchema.Interaction | null = null;
 	let sourceItemId = item.id;
@@ -577,7 +569,6 @@ export const mountController = ({
 				} as unknown as SceneApplication,
 				cursorGrab,
 				dragThreshold: 6,
-				dragOriginGhosts,
 				dropSubmission,
 				game,
 				isTravelingFx: () => Effect.sync(isTraveling),
@@ -609,7 +600,6 @@ export const mountController = ({
 		isPoseActive,
 		isSwapLiftActive,
 		isTraveling,
-		beginOriginGhost,
 		canonicalItems,
 		cancelAnimation,
 		cancelChannel,
@@ -685,7 +675,7 @@ export const mountController = ({
 			targetFactsFailure = cause;
 		},
 		startCursorGrab,
-		settleOriginGhost,
+		onReturnSettledFn,
 		stage,
 		transientActorLayer,
 	};

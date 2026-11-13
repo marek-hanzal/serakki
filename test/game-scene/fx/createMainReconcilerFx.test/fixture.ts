@@ -345,13 +345,11 @@ export const createDrag = () => {
 	const hoverClears: TileActor[] = [];
 	const requestRefresh = vi.fn();
 	const refreshHover = vi.fn();
-	const settledOriginGhosts: TileActor[] = [];
 	return {
 		detached,
 		hoverClears,
 		requestRefresh,
 		refreshHover,
-		settledOriginGhosts,
 		drag: {
 			refreshAssistanceFx: Effect.void,
 			prepareActorAssistanceFx: (_actor: TileActor) => Effect.void,
@@ -371,10 +369,6 @@ export const createDrag = () => {
 			refreshHoverFx: Effect.sync(refreshHover),
 			refreshHoverAtFx: () => Effect.void,
 			refreshPointerFx: () => Effect.void,
-			settleOriginGhostFx: (actor: TileActor) =>
-				Effect.sync(() => {
-					settledOriginGhosts.push(actor);
-				}),
 			setInteractionBlockedFx: () => Effect.void,
 		} satisfies MainDragController,
 	};

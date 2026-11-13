@@ -328,16 +328,16 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 			(mesh) => mesh.name === "MaterialGlow" || mesh.name === "MaterialGlowBloom",
 		);
 		expect(glowMeshes).toHaveLength(2);
-		const expectGlowClippingFn = (clipped: boolean) => {
+		const expectUnclippedGlowFn = () => {
 			for (const mesh of glowMeshes) {
 				if (!(mesh instanceof Mesh) || !(mesh.material instanceof MeshBasicMaterial))
 					throw new Error("Missing Glow material.");
 				expect(mesh.visible).toBe(true);
-				expect(mesh.material.stencilWrite).toBe(clipped);
+				expect(mesh.material.stencilWrite).toBe(false);
 			}
 		};
 		prepareFn();
-		expectGlowClippingFn(true);
+		expectUnclippedGlowFn();
 		const readReceiverCasterFn = () =>
 			field.frames
 				.at(-1)
@@ -346,7 +346,7 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 		receiver.actor.container.position.z = receiver.actor.size * 0.25;
 		prepareFn();
 		expect(readReceiverCasterFn()?.alpha).toBe(0.5);
-		expectGlowClippingFn(false);
+		expectUnclippedGlowFn();
 		expect(visual.opticalOcclusion.visible).toBe(true);
 		expect(visual.opticalOcclusion.material.map).toBe(visual.primary.material.map);
 		expect(visual.opticalOcclusion.renderOrder).toBe(visual.primary.renderOrder);
@@ -364,18 +364,18 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 			advanced.actor.currentVisual.primary.renderOrder + 5,
 		);
 		expect(advanced.actor.currentVisual.primaryOcclusion.renderOrder).toBe(-1);
-		expectGlowClippingFn(false);
+		expectUnclippedGlowFn();
 		expect(receiver.actor.currentVisual.primaryOcclusion.visible).toBe(false);
 		receiver.actor.dragging = true;
 		prepareFn();
-		expectGlowClippingFn(false);
+		expectUnclippedGlowFn();
 		expect(receiver.actor.currentVisual.primary.layers.isEnabled(2)).toBe(true);
 		expect(receiver.actor.currentVisual.primary.material.depthTest).toBe(false);
 		expect(receiver.actor.currentVisual.primary.renderOrder).toBeGreaterThan(raisedOrder);
 		receiver.actor.dragging = false;
 		receiver.actor.container.position.z = 0;
 		prepareFn();
-		expectGlowClippingFn(true);
+		expectUnclippedGlowFn();
 		expect(visual.opticalOcclusion.visible).toBe(false);
 		expect(readReceiverCasterFn()?.alpha).toBe(1);
 		expect(receiver.actor.currentVisual.primary.layers.isEnabled(0)).toBe(true);

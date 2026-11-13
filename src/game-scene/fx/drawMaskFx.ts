@@ -2,10 +2,8 @@ import { Effect } from "effect";
 import {
 	ExtrudeGeometry,
 	Shape,
-	ShapeGeometry,
 	type BufferGeometry,
 	type Mesh,
-	type MeshBasicMaterial,
 	type MeshBasicNodeMaterial,
 } from "three/webgpu";
 import { readSurfaceMaskShapesFn } from "~/game-scene/fn/readSurfaceMaskShapesFn";
@@ -15,12 +13,10 @@ import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
 /** The same authored silhouette owns physical floor geometry and canonical receiving cells. */
 export const drawMaskFx = Effect.fn("drawMaskFx")(function* ({
 	mesh,
-	topMask,
 	surface,
 	geometry,
 }: {
 	readonly mesh: Mesh<BufferGeometry, MeshBasicNodeMaterial>;
-	readonly topMask?: Mesh<BufferGeometry, MeshBasicMaterial>;
 	readonly surface: SurfaceLayout | null;
 	readonly geometry: SpaceGeometry;
 }) {
@@ -48,10 +44,4 @@ export const drawMaskFx = Effect.fn("drawMaskFx")(function* ({
 	floor.translate(0, 0, -48);
 	mesh.geometry.dispose();
 	mesh.geometry = floor;
-	if (topMask !== undefined) {
-		// The mask follows the authored footprint at floor height.
-		const top = new ShapeGeometry(shapes, 8);
-		topMask.geometry.dispose();
-		topMask.geometry = top;
-	}
 });

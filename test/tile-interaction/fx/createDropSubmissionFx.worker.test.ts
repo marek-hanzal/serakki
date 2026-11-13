@@ -182,7 +182,7 @@ it.each([
 						},
 						occupant: null,
 					},
-					onReturnSettledFn: first.settleOriginGhost,
+					onReturnSettledFn: first.onReturnSettledFn,
 					sourceItem: item,
 				}),
 			);

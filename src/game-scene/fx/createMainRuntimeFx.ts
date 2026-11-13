@@ -30,7 +30,6 @@ import { createMainSurfaceFx } from "~/game-scene/fx/createMainSurfaceFx";
 import { createBoardTransitionPresenterFx } from "~/game-scene/fx/createBoardTransitionPresenterFx";
 import { createPresentationRuntimeFx } from "~/game-scene/fx/createPresentationRuntimeFx";
 import type { MainRuntime } from "~/game-scene/service/MainRuntime";
-import { createDragOriginGhostsFx } from "~/tile-interaction/fx/createDragOriginGhostsFx";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
@@ -189,7 +188,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				createApplicationOwnerFx({
 					host,
 					reportCriticalFailureFn,
-					clipBoardGlow: true,
 				}),
 			).pipe(
 				Effect.tap((application) =>
@@ -338,12 +336,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		});
 		registerRollbackFn(Effect.sync(unsubscribeGraphicsFn));
 		const surfaceContext = Context.add(animatorContext, MainSurface, surface);
-		const dragOriginGhosts = yield* acquireOwnerFx(
-			createDragOriginGhostsFx({
-				application,
-				surface,
-			}).pipe(Effect.provideContext(surfaceContext)),
-		);
 		const cursorGrab = yield* acquireOwnerFx(
 			createCursorGrabMotionFx({
 				application,
@@ -382,7 +374,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				application,
 				cursorGrab,
 				dragThreshold,
-				dragOriginGhosts,
 				dropSubmission,
 				game,
 				isTravelingFx: presentation.isTravelingFx,
@@ -434,7 +425,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		) => {
 			if (closed) return;
 			if (mode === "board-arrive") {
-				runSyncFn(dragOriginGhosts.clearFx);
 				runSyncFn(dropFeedback.clearFx);
 				runSyncFn(presentation.cancelAllFx);
 			}

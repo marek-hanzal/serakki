@@ -19,7 +19,6 @@ import { setDraggedActorPoseFx } from "~/tile-interaction/fx/setDraggedActorPose
 import { settleDraggedActorFx } from "~/tile-interaction/fx/settleDraggedActorFx";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import type { MainActivationIntent } from "~/tile-interaction/type/MainActivationIntent";
-import type { DragOriginGhosts } from "~/tile-interaction/type/DragOriginGhosts";
 import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import { ItemHoverEvent } from "~/tile-interaction/constant/ItemHoverEvent";
 import { readItemHoverKindFn } from "~/tile-interaction/fn/readItemHoverKindFn";
@@ -28,7 +27,6 @@ interface Props {
 	readonly application: SceneApplication;
 	readonly cursorGrab: CursorGrabMotion;
 	readonly dragThreshold: number;
-	readonly dragOriginGhosts: DragOriginGhosts;
 	readonly dropSubmission: DropSubmission;
 	readonly game: GameEngine;
 	readonly isTravelingFx: (actor: TileActor) => Effect.Effect<boolean, never, never>;
@@ -98,7 +96,6 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	application,
 	cursorGrab,
 	dragThreshold,
-	dragOriginGhosts,
 	dropSubmission,
 	game,
 	isTravelingFx,
@@ -265,10 +262,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			settleDraggedActorFx({
 				actor,
 				animator,
-				onCompleteFn: () => {
-					runSyncFn(dragOriginGhosts.settleFx(actor));
-					refreshHoverAtPointerFn();
-				},
+				onCompleteFn: refreshHoverAtPointerFn,
 				surface,
 			}),
 		);
@@ -326,10 +320,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		else if (actor.hoverLayer.scale.x !== 1) animateHoverScaleFn(actor, 1);
 		runSyncFn(dragPreview.detachTargetFx(actor, preservePose));
 		runSyncFn(detachActorListenersFx(actor));
-		if (activeDrag?.actor !== actor) {
-			runSyncFn(dragOriginGhosts.settleFx(actor));
-			return;
-		}
+		if (activeDrag?.actor !== actor) return;
 		runSyncFn(pointerSampler.cancelFx);
 		const drag = activeDrag;
 		runSyncFn(clearActiveDragFx);
@@ -339,7 +330,6 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		runSyncFn(surface.renderDropFeedbackFx(null, null));
 		runSyncFn(cursorGrab.finishFx(actor));
 		actor.dragging = false;
-		runSyncFn(dragOriginGhosts.settleFx(actor));
 	};
 
 	const applyPointerMoveFn = (sample: createPointerFrameSamplerFx.Sample) => {
@@ -408,7 +398,6 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 						if (!closed && activeDrag === drag) cancelDragFn(drag);
 					},
 				);
-			runSyncFn(dragOriginGhosts.beginFx(drag.actor));
 			surface.transientActorLayer.add(drag.actor.container);
 			drag.actor.container.renderOrder = 10_000;
 			runSyncFn(animator.cancelChannelFx(drag.actor, "pose"));
@@ -585,10 +574,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 					actor: drag.actor,
 					interactionId: drag.interactionId,
 					commandTarget: targetFacts.commandTarget,
-					onReturnSettledFn: () => {
-						runSyncFn(dragOriginGhosts.settleFx(drag.actor));
-						refreshHoverAtPointerFn();
-					},
+					onReturnSettledFn: refreshHoverAtPointerFn,
 					sourceItem,
 					swapTarget,
 				}),
@@ -760,7 +746,6 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 							}),
 						),
 						Effect.ensuring(dragPreview.detachTargetFx(actor)),
-						Effect.ensuring(dragOriginGhosts.settleFx(actor)),
 					),
 				),
 				Effect.sync(() => {
@@ -848,9 +833,6 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		),
 		detachActorFx: Effect.fn("MainDragController.detachActorFx")(
 			(actor, preservePose = false) => Effect.sync(() => detachActorFn(actor, preservePose)),
-		),
-		settleOriginGhostFx: Effect.fn("MainDragController.settleOriginGhostFx")((actor) =>
-			dragOriginGhosts.settleFx(actor),
 		),
 		requestRefreshFx: Effect.gen(function* () {
 			const drag = activeDrag;

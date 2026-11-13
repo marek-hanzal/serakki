@@ -12,7 +12,7 @@ const submitFx = (mounted: ReturnType<typeof mountController>, interactionId = 1
 			location: mounted.actor.item.location,
 			occupant: null,
 		},
-		onReturnSettledFn: mounted.settleOriginGhost,
+		onReturnSettledFn: mounted.onReturnSettledFn,
 		sourceItem: mounted.actor.item,
 	});
 
@@ -59,7 +59,7 @@ describe("drop submission admission", () => {
 		await flushMicrotasks();
 		expect(mounted.onSettledDrop).not.toHaveBeenCalled();
 		expect(mounted.onRejectedDrop).not.toHaveBeenCalled();
-		expect(mounted.settleOriginGhost).not.toHaveBeenCalled();
+		expect(mounted.onReturnSettledFn).not.toHaveBeenCalled();
 		Effect.runSync(mounted.controller.closeFx);
 	});
 });

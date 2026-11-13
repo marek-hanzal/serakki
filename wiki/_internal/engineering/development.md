@@ -144,6 +144,8 @@ does not change its mode. Steam launch options may likewise combine `--steam
 
 `argc dc` checks the dependency graph; `argc jscpd` checks duplicate
 code across `src/`, `electron/` and `shared/` with the same rules used by `argc check`.
+Static `import … from` declarations are excluded from clone detection: repeated dependency
+syntax is not shared behavior, and does not justify forwarding modules or import reshuffling.
 
 `argc dead-code` writes the review overview to `.out/dead-code/report.md`.
 Pass a repository-relative file or directory, for example

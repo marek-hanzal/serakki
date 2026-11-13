@@ -52,7 +52,7 @@ it("keeps overlapping drop settlements isolated when a later result precedes a r
 					occupant: null,
 				},
 				sourceItem: actor.item,
-				onReturnSettledFn: mounted.settleOriginGhost,
+				onReturnSettledFn: mounted.onReturnSettledFn,
 			}),
 		);
 	Effect.runSync(Deferred.succeed(secondGate, undefined));

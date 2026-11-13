@@ -5,10 +5,8 @@ import {
 	BufferGeometry,
 	Group,
 	Mesh,
-	MeshBasicMaterial,
 	MeshBasicNodeMaterial,
 	Raycaster,
-	ReplaceStencilOp,
 	Vector2,
 	type Intersection,
 } from "three/webgpu";
@@ -23,7 +21,6 @@ import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 import type { DropFeedback } from "~/game-scene/service/DropFeedback";
 import { drawMaskFx } from "~/game-scene/fx/drawMaskFx";
-import { boardStencil } from "~/tile-rendering/constant/boardStencil";
 import { readSlotFn } from "~/game-scene/fn/readSlotFn";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
@@ -75,26 +72,8 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			const ground = new Mesh(new BufferGeometry(), new MeshBasicNodeMaterial());
 			ground.name = "BoardFloor";
 			ground.visible = false;
-			const topMask = new Mesh(
-				new BufferGeometry(),
-				new MeshBasicMaterial({
-					colorWrite: false,
-					depthTest: false,
-					depthWrite: false,
-					fog: false,
-					stencilWrite: true,
-					stencilWriteMask: boardStencil.top,
-					stencilRef: boardStencil.top,
-					stencilZPass: ReplaceStencilOp,
-				}),
-			);
-			topMask.name = "BoardTopMask";
-			// The world bitmap and optical Glow read this silhouette in their respective targets.
-			topMask.layers.enable(1);
-			topMask.visible = false;
 			boardPresentationLayer.add(
 				ground,
-				topMask,
 				dropFeedback.container,
 				boardActorLayer,
 				transientActorLayer,
@@ -274,8 +253,6 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 					Effect.ensuring(Effect.sync(() => boardPresentationLayer.removeFromParent())),
 					Effect.ensuring(Effect.sync(() => boardPresentationLayer.clear())),
 					Effect.ensuring(Effect.sync(() => ground.geometry.dispose())),
-					Effect.ensuring(Effect.sync(() => topMask.geometry.dispose())),
-					Effect.ensuring(Effect.sync(() => topMask.material.dispose())),
 					Effect.exit,
 					Effect.uninterruptible,
 				),
@@ -341,12 +318,10 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 					) {
 						yield* drawMaskFx({
 							mesh: ground,
-							topMask,
 							surface: layout,
 							geometry,
 						});
 						ground.visible = true;
-						topMask.visible = true;
 						drawnGeometry = geometry;
 					}
 					yield* application.frames.invalidateFx;

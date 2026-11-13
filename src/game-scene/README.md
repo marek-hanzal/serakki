@@ -223,7 +223,7 @@ is an upright alpha-cut plane. The baked albedo alpha bounds determine its visib
 center and bottom. That point uses the shared
 [tileArtworkGroundAnchor](../tile-rendering/constant/tileArtworkGroundAnchor.ts) at
 `(x + 2/3, y + 2/3)`, one third of the projected cell height above its front tip.
-Artwork, fake AO, sources, cast masks and origin ghosts use this anchor. Artwork and fake AO
+Artwork, fake AO, sources and cast masks use this anchor. Artwork and fake AO
 rise together during a lift. Cast masks stay on the Board and fade with visible height,
 disappearing at half a cell size above the ground. Locate reports the visible image
 center, and picking excludes transparent padding outside those bounds.
@@ -251,7 +251,7 @@ keeps its independent Board/Item ambient, exposure, saturation and accepted cloc
 one linear progress across the whole scene and Background; Atmosphere commands retain spatial fronts.
 A 66×33 half-float texture contains the two 33×33 energy and grading planes. Camera motion
 changes neither authored illumination nor competing-light fill. Current and retained ready faces
-contribute their physical source and caster positions; loading faces and drag ghosts do not.
+contribute their physical source and caster positions; loading faces do not.
 Hover, drop feedback and assistance dimming do not attenuate physical source energy. Assistance
 removes shadow membership discretely until the Item is fully restored.
 
@@ -350,8 +350,9 @@ geometry-only bake. This is the retained fake AO, not a screen-space AO effect.
 [createArtworkGlowFx](../tile-rendering/fx/createArtworkGlowFx.ts) borrow cached linear half-float
 convolutions. Native additive image planes preserve independent emission, Glow and their halos
 without per-frame image convolution. Their alpha blend does not create opaque optical rectangles.
-Glow and its halo use the Board top stencil except while their Item is raised or held; grounding the
-Item restores clipping on the next prepared frame. Emission and its bloom have no Board stencil.
+Glow, emission and their halos have no Board stencil; they extend across holes and external bounds
+for grounded, raised and held Items alike. The optical pass has no depth/stencil attachment.
+Dragging moves the actual Item without leaving a bitmap at its origin.
 Progress indicators are cached canvas-texture planes. The native foreground pass composites these
 above the lit world; foreground alpha erasers cover earlier optics while artwork retains atmosphere bloom.
 [createAtmosphereBloomFx](../tile-rendering/fx/createAtmosphereBloomFx.ts) extracts the spatial B
@@ -540,7 +541,7 @@ second animation clock.
 
 Ground fog uses [createAtmosphereFogFx](../tile-rendering/fx/createAtmosphereFogFx.ts), owned by the native application and driven by BoardLighting's existing sampled environment. A density-weighted 33×33 field carries local extinction, height and independent fog ambient RGB at Board ambient intensity. Unshadowed physical lamp radiance borrows the ground owner's exact source table; a bounded XY irradiance bake evaluates each source with its existing radius rejection and falloff. No Item mask or surface exposure enters this bake. Camera movement reuses it.
 
-A parallel orthographic ray is clipped to the finite Board volume in cell units, then integrated in 16 cubic-spaced segments. Ten fixed, ground-weighted height slices share one RGBA16F atlas (scattering RGB and transmittance); each slice is at most a quarter of native resolution and 256 pixels on its longest side. The native `Scene.fogNode` samples this integral before ordinary surface alpha blending, retaining cropped cards, lifecycle fades and held artwork. Floor geometry and artwork alpha clip the visible fog to their receivers, including masked holes; no separate fog light covers the decorative sky. Contact AO uses the fourth power of that transmittance to fade its multiplier more strongly toward neutral white without adding fog RGB to the multiplier. Premultiplied ghosts, UI and additive optical layers opt out. There is no depth reconstruction, shadow march, new AA or temporal history. Height/XY interpolation is deliberately a low-frequency approximation.
+A parallel orthographic ray is clipped to the finite Board volume in cell units, then integrated in 16 cubic-spaced segments. Ten fixed, ground-weighted height slices share one RGBA16F atlas (scattering RGB and transmittance); each slice is at most a quarter of native resolution and 256 pixels on its longest side. The native `Scene.fogNode` samples this integral before ordinary surface alpha blending, retaining cropped cards, lifecycle fades and held artwork. Floor geometry and artwork alpha clip the visible fog to their receivers, including masked holes; no separate fog light covers the decorative sky. Contact AO uses the fourth power of that transmittance to fade its multiplier more strongly toward neutral white without adding fog RGB to the multiplier. UI and additive optical layers opt out. There is no depth reconstruction, shadow march, new AA or temporal history. Height/XY interpolation is deliberately a low-frequency approximation.
 
 Zero density removes the fog hook, retires its private targets/materials/field, and submits no fog pass or upload. The application owns final cleanup after native initialization; BoardLighting disables the hook before its borrowed source table retires. Static fog and camera poses reuse the complete integral until a relevant input changes. The light bake is capped at 257 pixels per axis, at up to four samples per cell, so ray steps never repeat a per-lamp loop.
 

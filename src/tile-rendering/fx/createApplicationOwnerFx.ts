@@ -24,7 +24,6 @@ export namespace createApplicationOwnerFx {
 	export interface Props {
 		readonly host: HTMLElement;
 		readonly reportCriticalFailureFn: (cause: unknown) => void;
-		readonly clipBoardGlow?: boolean;
 	}
 }
 
@@ -36,7 +35,6 @@ const upXY = -Math.SQRT1_2 / 2;
 export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(function* ({
 	host,
 	reportCriticalFailureFn,
-	clipBoardGlow = false,
 }: createApplicationOwnerFx.Props) {
 	const scope = yield* Scope.make();
 	let closed = false;
@@ -167,14 +165,12 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(fu
 			depthBuffer: false,
 		});
 		const backgroundColor = backgroundPass.getTextureNode("output");
-		const lit = vec4(color.rgb, color.a);
 		const atmosphereBloom = yield* Effect.acquireRelease(
-			createAtmosphereBloomFx(lit),
+			createAtmosphereBloomFx(color),
 			(owner) => owner.closeFx,
 		);
 		const opticalPass = pass(scene, camera, {
-			depthBuffer: clipBoardGlow,
-			stencilBuffer: clipBoardGlow,
+			depthBuffer: false,
 		});
 		const opticalLayers = new Layers();
 		opticalLayers.set(1);
@@ -184,27 +180,29 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(fu
 		// Transparent Detail PNGs need coverage for optical energy outside the base Artwork.
 		// Opaque Boards retain alpha one and their additive RGB composition unchanged.
 		const opticalCoverage = optics.r.max(optics.g).max(optics.b).clamp(0, 1);
-		const outputAlpha = lit.a
-			.add(backgroundColor.a.mul(lit.a.oneMinus()))
-			.add(optics.a.mul(lit.a.oneMinus()).mul(backgroundColor.a.oneMinus()))
+		const outputAlpha = color.a
+			.add(backgroundColor.a.mul(color.a.oneMinus()))
+			.add(optics.a.mul(color.a.oneMinus()).mul(backgroundColor.a.oneMinus()))
 			.max(opticalCoverage);
 
 		const plainPipeline = new RenderPipeline(renderer);
 		const bloomPipeline = new RenderPipeline(renderer);
-		plainPipeline.outputNode = vec4(
-			lit.rgb
-				.add(backgroundColor.rgb.mul(lit.a.oneMinus()))
-				.mul(optics.a.oneMinus())
-				.add(optics.rgb),
-			outputAlpha,
-		);
-		bloomPipeline.outputNode = vec4(
-			atmosphereBloom.node.rgb
-				.add(backgroundColor.rgb.mul(lit.a.oneMinus()))
-				.mul(optics.a.oneMinus())
-				.add(optics.rgb),
-			outputAlpha,
-		);
+		const backgroundThroughWorld = backgroundColor.rgb.mul(color.a.oneMinus());
+		for (const [pipeline, world] of [
+			[
+				plainPipeline,
+				color,
+			],
+			[
+				bloomPipeline,
+				atmosphereBloom.node,
+			],
+		] as const) {
+			pipeline.outputNode = vec4(
+				world.rgb.add(backgroundThroughWorld).mul(optics.a.oneMinus()).add(optics.rgb),
+				outputAlpha,
+			);
+		}
 
 		yield* Effect.addFinalizer(() =>
 			Effect.sync(() => plainPipeline.dispose()).pipe(

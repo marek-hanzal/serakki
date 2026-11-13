@@ -251,13 +251,6 @@ vi.mock("~/game-scene/fx/createMainSurfaceFx", () => ({
 			return surface;
 		}),
 }));
-vi.mock("~/tile-interaction/fx/createDragOriginGhostsFx", () => ({
-	createDragOriginGhostsFx: () =>
-		Effect.map(ownerFx("ghosts"), (owner) => ({
-			...owner,
-			clearFx: Effect.void,
-		})),
-}));
 vi.mock("~/tile-interaction/fx/createCursorGrabMotionFx", () => ({
 	createCursorGrabMotionFx: () => ownerFx("grab"),
 }));

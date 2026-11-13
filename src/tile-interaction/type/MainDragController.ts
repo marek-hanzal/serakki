@@ -11,7 +11,6 @@ export interface MainDragController {
 		actor: TileActor,
 		preservePose?: boolean,
 	) => Effect.Effect<void, never, never>;
-	readonly settleOriginGhostFx: (actor: TileActor) => Effect.Effect<void, never, never>;
 	/** Coalesces canonical/layout invalidation onto the current drag frame slot. */
 	readonly requestRefreshFx: Effect.Effect<void, never, never>;
 	/** Rechecks the stationary pointer after a committed actor finishes traveling. */

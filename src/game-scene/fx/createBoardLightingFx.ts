@@ -536,7 +536,6 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				x: number;
 				y: number;
 				scale: number;
-				clipGlowToBoard: boolean;
 			}[] = [];
 			const actors = [
 				...store.actors.values(),
@@ -595,7 +594,6 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						x,
 						y,
 						scale,
-						clipGlowToBoard: !actor.dragging && actor.container.position.z <= 0,
 					});
 					const source = visual.item.lighting?.source;
 					if (source !== undefined && source.intensity > 0)
@@ -698,7 +696,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					(surface) => surface,
 				)
 				.otherwise(() => undefined);
-			for (const { visual, x, y, ownerId, scale, clipGlowToBoard } of faces) {
+			for (const { visual, x, y, ownerId, scale } of faces) {
 				const sample = readSampleFn(
 					(x * layout.cellSize - layout.x) / layout.width,
 					(y * layout.cellSize - layout.y) / layout.height,
@@ -759,7 +757,6 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						texture: glowTexture,
 						bloom: glowBloom,
 						size: visual.size,
-						clipToBoard: clipGlowToBoard,
 					}) ?? Effect.void,
 				);
 				if (!useArtworkSurface) {

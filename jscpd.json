@@ -20,5 +20,8 @@
 	"reporters": [
 		"console"
 	],
-	"exitCode": 1
+	"exitCode": 1,
+	"ignorePattern": [
+		"(?m)^import\\s[^;]*\\sfrom\\s[\"'][^\"'\\r\\n]+[\"'];"
+	]
 }

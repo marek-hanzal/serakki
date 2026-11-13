@@ -358,7 +358,6 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 					if (actorStore.actors.get(item.id) !== actor || actor.closed) return;
 					const latest = runSyncFn(surface.readActorPoseFx(actor.item));
 					if (latest !== null) latest.layer.add(actor.container);
-					runSyncFn(drag.settleOriginGhostFx(actor));
 					runSyncFn(drag.refreshHoverFx);
 				},
 			});
@@ -379,7 +378,6 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				z: actor.container.position.z,
 			});
 		}
-		yield* drag.settleOriginGhostFx(actor);
 	});
 
 	const settleTargetFx = Effect.fn("MainReconciler.settleTargetFx")(function* (
@@ -542,7 +540,6 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 						if (actorStore.actors.get(actor.item.id) !== actor) return;
 						const latestPose = runSyncFn(surface.readActorPoseFx(actor.item));
 						if (latestPose !== null) latestPose.layer.add(actor.container);
-						runSyncFn(drag.settleOriginGhostFx(actor));
 						runSyncFn(drag.refreshHoverFx);
 					},
 				});

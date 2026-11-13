@@ -59,7 +59,7 @@ describe("useStudioNavigationBlocker", () => {
 				await pending;
 			});
 			expect(fixture.refreshProjectFn).toHaveBeenCalledOnce();
-			expect(fixture.syncFx).toHaveBeenCalledWith(fixture.project);
+			expect(fixture.syncFx).toHaveBeenCalledWith(fixture.project, undefined);
 			await act(async () =>
 				fixture.router.navigate({
 					href: "/desktop/studio/project-two/draft",
