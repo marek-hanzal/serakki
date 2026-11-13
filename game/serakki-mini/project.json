@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794568773105,
+	"revision": 1794573226725,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -7760,10 +7760,10 @@
 					},
 					"source": {
 						"color": "#80B8FF",
-						"intensity": 2.8,
+						"intensity": 1.9,
 						"itemTint": {
 							"color": "#80B8FF",
-							"strength": 0.8
+							"strength": 0.4
 						},
 						"radius": 6,
 						"saturation": 1
@@ -10791,10 +10791,10 @@
 					},
 					"source": {
 						"color": "#80B8FF",
-						"intensity": 2.8,
+						"intensity": 1.9,
 						"itemTint": {
 							"color": "#80B8FF",
-							"strength": 0.8
+							"strength": 0.4
 						},
 						"radius": 6,
 						"saturation": 1
@@ -12177,10 +12177,10 @@
 					},
 					"source": {
 						"color": "#80B8FF",
-						"intensity": 2.8,
+						"intensity": 1.9,
 						"itemTint": {
 							"color": "#80B8FF",
-							"strength": 0.8
+							"strength": 0.4
 						},
 						"radius": 6,
 						"saturation": 1
@@ -28433,10 +28433,10 @@
 					},
 					"source": {
 						"color": "#80B8FF",
-						"intensity": 2.8,
+						"intensity": 1.9,
 						"itemTint": {
 							"color": "#80B8FF",
-							"strength": 0.8
+							"strength": 0.4
 						},
 						"radius": 6,
 						"saturation": 1
@@ -50074,10 +50074,10 @@
 					},
 					"source": {
 						"color": "#80B8FF",
-						"intensity": 1.6,
+						"intensity": 1.3,
 						"itemTint": {
 							"color": "#80B8FF",
-							"strength": 0.8
+							"strength": 0.35
 						},
 						"radius": 4.5,
 						"saturation": 1
@@ -52328,10 +52328,10 @@
 					},
 					"source": {
 						"color": "#80B8FF",
-						"intensity": 2.8,
+						"intensity": 1.9,
 						"itemTint": {
 							"color": "#80B8FF",
-							"strength": 0.8
+							"strength": 0.4
 						},
 						"radius": 6,
 						"saturation": 1
@@ -64037,10 +64037,10 @@
 					},
 					"source": {
 						"color": "#80B8FF",
-						"intensity": 2.8,
+						"intensity": 1.9,
 						"itemTint": {
 							"color": "#80B8FF",
-							"strength": 0.8
+							"strength": 0.4
 						},
 						"radius": 6,
 						"saturation": 1
@@ -66533,10 +66533,10 @@
 					},
 					"source": {
 						"color": "#80B8FF",
-						"intensity": 2.8,
+						"intensity": 1.9,
 						"itemTint": {
 							"color": "#80B8FF",
-							"strength": 0.8
+							"strength": 0.4
 						},
 						"radius": 6,
 						"saturation": 1
@@ -83197,13 +83197,13 @@
 				"uid": "16e0726b-d60a-4dbc-ae59-5171001b541e"
 			},
 			{
-				"artworkUid": "cc8ececb-a5da-4dc0-9fac-5af7b49cd115",
+				"artworkUid": "2555e693-fbac-47ca-8caf-3a18c5020d49",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.955078125,
-						"left": 0.09765625,
-						"right": 0.87890625,
-						"top": 0.046875
+						"bottom": 0.912109375,
+						"left": 0.10546875,
+						"right": 0.873046875,
+						"top": 0.080078125
 					},
 					"bloom": {
 						"height": 148,
@@ -83220,16 +83220,16 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "a51a96f6-cee5-4150-a240-cd7dd45d1595",
+					"artworkUid": "3199a368-d90e-4b08-9213-c5068adb3a50",
 					"bloom": {
 						"intensity": 0.15,
 						"radius": 0.075
 					},
 					"color": "#FFFFFF",
-					"intensity": 0.35
+					"intensity": 0.3
 				},
 				"glow": {
-					"artworkUid": "a51a96f6-cee5-4150-a240-cd7dd45d1595",
+					"artworkUid": "3199a368-d90e-4b08-9213-c5068adb3a50",
 					"bloom": {
 						"intensity": 0.35,
 						"radius": 0.16
@@ -83242,16 +83242,16 @@
 					}
 				},
 				"metallic": {
-					"artworkUid": "cfe23a64-4469-451b-88a4-0a40eeda18a5",
+					"artworkUid": "19635397-5e4f-4d2c-8625-352f5d99bf00",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "6fa6043a-aa5e-4bd2-b9f0-0dc9aecf60eb",
+					"artworkUid": "d97f27ed-1bf9-43c7-916f-aa716c1c1802",
 					"influence": 0.9,
 					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "6b994434-ac8f-4437-917f-72cb0a2e0140",
+					"artworkUid": "69064bcd-0dd1-41a3-bbbe-d76a7c1b56c2",
 					"factor": 1
 				},
 				"specular": {
@@ -85054,13 +85054,13 @@
 				"uid": "30728233-6722-491d-895a-7dc61f560fbe"
 			},
 			{
-				"artworkUid": "ca33bbe0-893b-4aa9-be1e-7c26a8434fb0",
+				"artworkUid": "f8cb7939-3ae8-4595-9123-94934cdc7a1c",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.953125,
-						"left": 0.099609375,
-						"right": 0.876953125,
-						"top": 0.048828125
+						"bottom": 0.91015625,
+						"left": 0.107421875,
+						"right": 0.87109375,
+						"top": 0.080078125
 					},
 					"mask": {
 						"height": 512,
@@ -85069,16 +85069,16 @@
 					}
 				},
 				"metallic": {
-					"artworkUid": "bacf9c4d-2f44-422c-8198-6673f972454b",
+					"artworkUid": "a5a016e4-0001-4a49-85a2-993cd6080f36",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "18d261b0-8da7-458e-96ea-b3e4451f0bce",
+					"artworkUid": "3139a0b6-e668-401f-a142-2ffc362f5466",
 					"influence": 0.9,
 					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "d6a22fd8-f1e6-422f-b193-716a73247817",
+					"artworkUid": "114249fc-2541-400f-94cf-9d121cb15d8f",
 					"factor": 1
 				},
 				"specular": {
@@ -86156,13 +86156,13 @@
 				"uid": "3c2ae165-b110-4f7f-8c11-8cf186f43fcb"
 			},
 			{
-				"artworkUid": "f6d33df4-7ca6-42e6-a93c-42acb00f6bc3",
+				"artworkUid": "2e8f23ae-15e2-4061-9866-9ae200f33dbc",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.953125,
-						"left": 0.09765625,
-						"right": 0.87890625,
-						"top": 0.046875
+						"bottom": 0.9140625,
+						"left": 0.103515625,
+						"right": 0.875,
+						"top": 0.078125
 					},
 					"bloom": {
 						"height": 148,
@@ -86179,38 +86179,38 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "48e05774-0c33-4592-9ea0-1092cc5e5957",
+					"artworkUid": "8496f670-1958-459b-aaf2-dc6057ea5cfd",
 					"bloom": {
-						"intensity": 0.15,
+						"intensity": 0.08,
 						"radius": 0.075
 					},
 					"color": "#FFFFFF",
-					"intensity": 0.35
+					"intensity": 0.2
 				},
 				"glow": {
-					"artworkUid": "48e05774-0c33-4592-9ea0-1092cc5e5957",
+					"artworkUid": "8496f670-1958-459b-aaf2-dc6057ea5cfd",
 					"bloom": {
-						"intensity": 0.35,
+						"intensity": 0.18,
 						"radius": 0.16
 					},
 					"color": "#FFFFFF",
-					"intensity": 0.85,
+					"intensity": 0.55,
 					"offset": {
 						"x": 0,
 						"y": 0
 					}
 				},
 				"metallic": {
-					"artworkUid": "3f4b1e01-63ce-4034-a901-499758b65643",
+					"artworkUid": "aad0ee2f-dd92-49df-9a20-176451c0d7b0",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "0209a2f3-ec59-49e2-a3f8-edb30310658e",
+					"artworkUid": "4ea94cef-8cd8-420c-94c2-76c0db43e4a2",
 					"influence": 0.9,
 					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "7467aa25-a91b-412c-b03f-a6c500eeaaa7",
+					"artworkUid": "372a9fe4-e9a2-47ff-bd0e-169efcefe841",
 					"factor": 1
 				},
 				"specular": {
@@ -93554,13 +93554,13 @@
 				"uid": "9aade0a6-5514-4ba5-835f-cf944f20cff8"
 			},
 			{
-				"artworkUid": "9ffe8886-a3c4-4422-a924-72ce028896ae",
+				"artworkUid": "1f11fd74-3b8b-47b8-b40a-5d1bb423bc0a",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.955078125,
-						"left": 0.09765625,
-						"right": 0.87890625,
-						"top": 0.26953125
+						"bottom": 0.91015625,
+						"left": 0.10546875,
+						"right": 0.873046875,
+						"top": 0.15234375
 					},
 					"mask": {
 						"height": 512,
@@ -93569,16 +93569,16 @@
 					}
 				},
 				"metallic": {
-					"artworkUid": "7c0794f3-5af7-4094-8044-c45e0fd1521d",
+					"artworkUid": "805fa0d5-09de-45b1-bae9-00a62b0d162d",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "33ea2711-ce48-4e2c-be3d-fba24b71337f",
+					"artworkUid": "36e02c7f-9e96-4d6f-86c6-f1896e3db6d6",
 					"influence": 0.9,
 					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "f0dff0c8-ae03-4b5a-9086-f6765878a7b5",
+					"artworkUid": "a2802e25-2559-4e74-82ca-fe2d57a2dc7a",
 					"factor": 1
 				},
 				"specular": {
@@ -93843,13 +93843,13 @@
 				"uid": "9e2af406-042a-46bf-b450-4611fd105f6c"
 			},
 			{
-				"artworkUid": "ca33bbe0-893b-4aa9-be1e-7c26a8434fb0",
+				"artworkUid": "f8cb7939-3ae8-4595-9123-94934cdc7a1c",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.953125,
-						"left": 0.099609375,
-						"right": 0.876953125,
-						"top": 0.048828125
+						"bottom": 0.91015625,
+						"left": 0.107421875,
+						"right": 0.87109375,
+						"top": 0.080078125
 					},
 					"bloom": {
 						"height": 148,
@@ -93866,38 +93866,38 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "24b42c31-6ee0-4718-8dd9-a7c77fe99650",
+					"artworkUid": "55a07be1-9052-47af-88a5-ff8270e8d5fe",
 					"bloom": {
-						"intensity": 0.15,
+						"intensity": 0.08,
 						"radius": 0.075
 					},
 					"color": "#FFFFFF",
-					"intensity": 0.35
+					"intensity": 0.22
 				},
 				"glow": {
-					"artworkUid": "24b42c31-6ee0-4718-8dd9-a7c77fe99650",
+					"artworkUid": "55a07be1-9052-47af-88a5-ff8270e8d5fe",
 					"bloom": {
-						"intensity": 0.35,
+						"intensity": 0.18,
 						"radius": 0.16
 					},
 					"color": "#FFFFFF",
-					"intensity": 1,
+					"intensity": 0.75,
 					"offset": {
 						"x": 0,
 						"y": 0
 					}
 				},
 				"metallic": {
-					"artworkUid": "bacf9c4d-2f44-422c-8198-6673f972454b",
+					"artworkUid": "a5a016e4-0001-4a49-85a2-993cd6080f36",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "18d261b0-8da7-458e-96ea-b3e4451f0bce",
+					"artworkUid": "3139a0b6-e668-401f-a142-2ffc362f5466",
 					"influence": 0.9,
 					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "d6a22fd8-f1e6-422f-b193-716a73247817",
+					"artworkUid": "114249fc-2541-400f-94cf-9d121cb15d8f",
 					"factor": 1
 				},
 				"specular": {
@@ -98715,13 +98715,13 @@
 				"uid": "dfa22993-c98b-48e4-a5fe-abed10df9af4"
 			},
 			{
-				"artworkUid": "90bcec2a-45fc-4cca-bc9f-e03cd5372966",
+				"artworkUid": "8821aae9-4f50-402d-bf75-3bab4ec8000f",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.955078125,
-						"left": 0.09765625,
-						"right": 0.87890625,
-						"top": 0.046875
+						"bottom": 0.912109375,
+						"left": 0.10546875,
+						"right": 0.873046875,
+						"top": 0.080078125
 					},
 					"bloom": {
 						"height": 148,
@@ -98738,38 +98738,38 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "84d800df-8c34-41f8-9ff2-1cd68d8e7d82",
+					"artworkUid": "266b35c0-36f5-423d-872f-fd1c9cbb464c",
 					"bloom": {
 						"intensity": 0.15,
 						"radius": 0.075
 					},
 					"color": "#FFFFFF",
-					"intensity": 0.35
+					"intensity": 0.45
 				},
 				"glow": {
-					"artworkUid": "84d800df-8c34-41f8-9ff2-1cd68d8e7d82",
+					"artworkUid": "266b35c0-36f5-423d-872f-fd1c9cbb464c",
 					"bloom": {
 						"intensity": 0.35,
 						"radius": 0.16
 					},
 					"color": "#FFFFFF",
-					"intensity": 1.1,
+					"intensity": 1,
 					"offset": {
 						"x": 0,
 						"y": 0
 					}
 				},
 				"metallic": {
-					"artworkUid": "cfe23a64-4469-451b-88a4-0a40eeda18a5",
+					"artworkUid": "19635397-5e4f-4d2c-8625-352f5d99bf00",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "6fa6043a-aa5e-4bd2-b9f0-0dc9aecf60eb",
+					"artworkUid": "d97f27ed-1bf9-43c7-916f-aa716c1c1802",
 					"influence": 0.9,
 					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "6b994434-ac8f-4437-917f-72cb0a2e0140",
+					"artworkUid": "69064bcd-0dd1-41a3-bbbe-d76a7c1b56c2",
 					"factor": 1
 				},
 				"specular": {
@@ -142409,6 +142409,11 @@
 			"title": "Willow Sapling — Roughness (shrine Alx00)"
 		},
 		{
+			"uid": "114249fc-2541-400f-94cf-9d121cb15d8f",
+			"type": "artwork",
+			"title": "Ornamented Isometric Waygate Roughness"
+		},
+		{
 			"uid": "1149c418-67e5-4143-9c99-6902815c57e5",
 			"type": "artwork",
 			"title": "Gallery Gallery Sconce X Transmission"
@@ -143404,6 +143409,11 @@
 			"title": "Underworld Wall End Y Specular"
 		},
 		{
+			"uid": "19635397-5e4f-4d2c-8625-352f5d99bf00",
+			"type": "artwork",
+			"title": "Ornamented Boarded Waygate Metallic"
+		},
+		{
 			"uid": "197195df-e749-4d7f-b0a3-f619ad2d3b3a",
 			"type": "artwork",
 			"title": "Armed Mine Passage — Normal (mine Yu7k6)"
@@ -143977,6 +143987,11 @@
 			"uid": "1eeeed34-f29f-4780-b63f-88697c757f87",
 			"type": "artwork",
 			"title": "Cracked Blue Grey Flagstones — Normal (observatory Yki4y)"
+		},
+		{
+			"uid": "1f11fd74-3b8b-47b8-b40a-5d1bb423bc0a",
+			"type": "artwork",
+			"title": "Ornamented Broken Waygate Albedo"
 		},
 		{
 			"uid": "1f3118a3-1f59-4623-9973-2e3124a96b6a",
@@ -144734,6 +144749,11 @@
 			"title": "Charred Game Cuts Specular"
 		},
 		{
+			"uid": "2555e693-fbac-47ca-8caf-3a18c5020d49",
+			"type": "artwork",
+			"title": "Ornamented Boarded Waygate Albedo"
+		},
+		{
 			"uid": "255fd9a0-a025-480a-b57d-9f56fc95503d",
 			"type": "artwork",
 			"title": "Walnut Parquet Tile — Roughness (library Qqi68)"
@@ -144872,6 +144892,11 @@
 			"uid": "2666a189-f03a-4099-ba8f-5a39b3b7ad38",
 			"type": "artwork",
 			"title": "Hand Saw Balanced Albedo"
+		},
+		{
+			"uid": "266b35c0-36f5-423d-872f-fd1c9cbb464c",
+			"type": "artwork",
+			"title": "Ornamented Burning Waygate Glow"
 		},
 		{
 			"uid": "266e9c9d-19f3-45f9-9d35-9bece6609c69",
@@ -145839,6 +145864,11 @@
 			"title": "Fireside Knight Normal"
 		},
 		{
+			"uid": "2e8f23ae-15e2-4061-9866-9ae200f33dbc",
+			"type": "artwork",
+			"title": "Ornamented Partly Unboarded Waygate Albedo"
+		},
+		{
 			"uid": "2e99f523-6510-4673-b377-907cccd4e0c5.material.mask",
 			"type": "material",
 			"title": "Stone Outcrop With Exposed Chest"
@@ -146224,6 +146254,11 @@
 			"title": "Celestial Dust Catcher Specular"
 		},
 		{
+			"uid": "3139a0b6-e668-401f-a142-2ffc362f5466",
+			"type": "artwork",
+			"title": "Ornamented Isometric Waygate Normal"
+		},
+		{
 			"uid": "314bcd0b-761e-4d8b-95fb-a6536cd3ef02",
 			"type": "artwork",
 			"title": "Blooming Round Hedge — Albedo (shrine Wsdkt)"
@@ -146287,6 +146322,11 @@
 			"uid": "31971e37-8af8-4552-90c8-c6238d597d1b",
 			"type": "artwork",
 			"title": "Empty Royal Rocking Cradle Normal"
+		},
+		{
+			"uid": "3199a368-d90e-4b08-9213-c5068adb3a50",
+			"type": "artwork",
+			"title": "Ornamented Boarded Waygate Glow"
 		},
 		{
 			"uid": "31b0c194-d918-4c0b-99e5-8b88d73cfacf",
@@ -146884,6 +146924,11 @@
 			"title": "Architect Ruins Normal"
 		},
 		{
+			"uid": "36e02c7f-9e96-4d6f-86c6-f1896e3db6d6",
+			"type": "artwork",
+			"title": "Ornamented Broken Waygate Normal"
+		},
+		{
 			"uid": "36fb2251-568b-4ddf-a15c-f43dda66bca9",
 			"type": "artwork",
 			"title": "Cistern Wall Low X Roughness"
@@ -146897,6 +146942,11 @@
 			"uid": "370e9c1e-e25d-47db-b99c-e546d6f0966f",
 			"type": "artwork",
 			"title": "Eclipse Lantern — Transmission (observatory Q4q4g)"
+		},
+		{
+			"uid": "372a9fe4-e9a2-47ff-bd0e-169efcefe841",
+			"type": "artwork",
+			"title": "Ornamented Partly Unboarded Waygate Roughness"
 		},
 		{
 			"uid": "37363104-b405-4a52-b529-d61f62b44855.material.bloom",
@@ -149574,6 +149624,11 @@
 			"title": "Warning Gong — Albedo (mine Ew9nm)"
 		},
 		{
+			"uid": "4ea94cef-8cd8-420c-94c2-76c0db43e4a2",
+			"type": "artwork",
+			"title": "Ornamented Partly Unboarded Waygate Normal"
+		},
+		{
 			"uid": "4eb4759c-cb1a-427c-9acb-a80a1d6b8739",
 			"type": "artwork",
 			"title": "Sleeping Magpie Transmission"
@@ -150327,6 +150382,11 @@
 			"uid": "559d4a48-9d17-40a6-8be1-3ac90cd2f7e7",
 			"type": "artwork",
 			"title": "Underworld Pumpkin Lantern Transmission"
+		},
+		{
+			"uid": "55a07be1-9052-47af-88a5-ff8270e8d5fe",
+			"type": "artwork",
+			"title": "Ornamented Isometric Waygate Glow"
 		},
 		{
 			"uid": "55ab860e-5fe9-4021-9e6d-1d7124ecb0d3",
@@ -152552,6 +152612,11 @@
 			"uid": "68fa4cab-667b-4419-ad60-d0de79fda548.material.mask",
 			"type": "material",
 			"title": "Empty Brass Lever Socket"
+		},
+		{
+			"uid": "69064bcd-0dd1-41a3-bbbe-d76a7c1b56c2",
+			"type": "artwork",
+			"title": "Ornamented Boarded Waygate Roughness"
 		},
 		{
 			"uid": "691146dd-40e3-454b-8d60-41b5188b19de",
@@ -155394,6 +155459,11 @@
 			"title": "Torch Cloth Transmission"
 		},
 		{
+			"uid": "805fa0d5-09de-45b1-bae9-00a62b0d162d",
+			"type": "artwork",
+			"title": "Ornamented Broken Waygate Metallic"
+		},
+		{
 			"uid": "80710810-3d5e-45b9-b289-912a00947765",
 			"type": "artwork",
 			"title": "Corrected Star Chart Base — Emission (observatory Mg68c)"
@@ -155879,6 +155949,11 @@
 			"title": "Burning Blossom Sapling — Roughness (shrine K02q4)"
 		},
 		{
+			"uid": "8496f670-1958-459b-aaf2-dc6057ea5cfd",
+			"type": "artwork",
+			"title": "Ornamented Partly Unboarded Waygate Glow"
+		},
+		{
 			"uid": "849cc936-e2b9-4fcc-b064-1ed91b5cfde9.material.mask",
 			"type": "material",
 			"title": "Waterworks Insight Token"
@@ -156247,6 +156322,11 @@
 			"uid": "88199300-22f5-4282-92f4-bcd7f8ebe711",
 			"type": "artwork",
 			"title": "Cotton Fabric — Albedo (observatory J8jie)"
+		},
+		{
+			"uid": "8821aae9-4f50-402d-bf75-3bab4ec8000f",
+			"type": "artwork",
+			"title": "Ornamented Burning Waygate Albedo"
 		},
 		{
 			"uid": "88256ed5-6bbb-4ac9-883d-8ba30020af8f",
@@ -159224,6 +159304,11 @@
 			"title": "Optical Lens Rack Normal"
 		},
 		{
+			"uid": "a2802e25-2559-4e74-82ca-fe2d57a2dc7a",
+			"type": "artwork",
+			"title": "Ornamented Broken Waygate Roughness"
+		},
+		{
 			"uid": "a2b55ae7-e7ca-4a43-9d63-4bb90ee222e7",
 			"type": "artwork",
 			"title": "Lotus Candelabrum — Metallic (shrine Zcjoi)"
@@ -159567,6 +159652,11 @@
 			"uid": "a5936129-2b9c-4cef-a6b2-9c1ac1d70d20",
 			"type": "artwork",
 			"title": "Moonstitched Blanket — Normal (castle Cqdb5)"
+		},
+		{
+			"uid": "a5a016e4-0001-4a49-85a2-993cd6080f36",
+			"type": "artwork",
+			"title": "Ornamented Isometric Waygate Metallic"
 		},
 		{
 			"uid": "a5a08c5d-db4e-4e92-8f31-bf08260f0177.material.mask",
@@ -160282,6 +160372,11 @@
 			"uid": "aacbf711-05ed-4622-aaef-2f1ef0b5d585",
 			"type": "artwork",
 			"title": "Cyan Paint Cauldron — Roughness (gallery Xafxm)"
+		},
+		{
+			"uid": "aad0ee2f-dd92-49df-9a20-176451c0d7b0",
+			"type": "artwork",
+			"title": "Ornamented Partly Unboarded Waygate Metallic"
 		},
 		{
 			"uid": "aad93ab4-a993-415e-97d3-dbb797cf3662",
@@ -165734,6 +165829,11 @@
 			"title": "Clay Vase With Flowers"
 		},
 		{
+			"uid": "d67f364b-9353-4985-8f32-bfa597ff559d",
+			"type": "artwork",
+			"title": "Ornamented Partly Unboarded Waygate Normal"
+		},
+		{
 			"uid": "d68005cc-2f09-4505-95af-55a7a6d7681a",
 			"type": "artwork",
 			"title": "Green Glass Sconce — Albedo (cistern L97it)"
@@ -166112,6 +166212,11 @@
 			"uid": "d97d8273-8230-4cf6-ba25-ba70bce13b2b",
 			"type": "artwork",
 			"title": "Tall Clockwork Clock Missing Mechanism — Albedo (library Fawbo)"
+		},
+		{
+			"uid": "d97f27ed-1bf9-43c7-916f-aa716c1c1802",
+			"type": "artwork",
+			"title": "Ornamented Boarded Waygate Normal"
 		},
 		{
 			"uid": "d992bea9-f65f-4b76-a5bb-85837dde7208",
@@ -169509,6 +169614,11 @@
 			"title": "Green Pedestal Specular"
 		},
 		{
+			"uid": "f581fcf3-b5b5-48a3-b09d-63eec9bd301f",
+			"type": "artwork",
+			"title": "Ornamented Boarded Waygate Normal"
+		},
+		{
 			"uid": "f584ec2a-3b3e-4c4c-8baa-45c028e39436",
 			"type": "artwork",
 			"title": "Burning Grass Stone — Glow (shrine Z9hzf)"
@@ -169842,6 +169952,11 @@
 			"uid": "f8ae6843-6579-4aaa-bccb-9a9202a9251c.material.mask",
 			"type": "material",
 			"title": "Timber Brace"
+		},
+		{
+			"uid": "f8cb7939-3ae8-4595-9123-94934cdc7a1c",
+			"type": "artwork",
+			"title": "Ornamented Isometric Waygate Albedo"
 		},
 		{
 			"uid": "f8cb7b4d-5496-407a-9d3d-bfc9a9c8fa76",

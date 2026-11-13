@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794568643931,
+	"revision": 1794572733038,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -88222,6 +88222,11 @@
 			"title": "Fertilized Herb Garden"
 		},
 		{
+			"uid": "00728f13-3efa-460b-abda-c1392effaa4d",
+			"type": "artwork",
+			"title": "Ornamented Broken Waygate Roughness"
+		},
+		{
 			"uid": "009de9c8-d250-433b-b45a-3d501a652763",
 			"type": "artwork",
 			"title": "Feather Duster Roughness"
@@ -89082,6 +89087,11 @@
 			"title": "Pigment Workbench Specular"
 		},
 		{
+			"uid": "1cba0576-6c22-4ca3-b70c-40cac90ae677",
+			"type": "artwork",
+			"title": "Ornamented Isometric Waygate Normal"
+		},
+		{
 			"uid": "1cce7eba-faeb-4d00-bcd8-8ae64a3694a4",
 			"type": "artwork",
 			"title": "Ribboned Copper Candlestick Volumetric Normal"
@@ -89160,6 +89170,11 @@
 			"uid": "1f0b9f90-b427-4e8f-aa5a-deecdf1112df",
 			"type": "artwork",
 			"title": "Roofed Stone Well Emission"
+		},
+		{
+			"uid": "1f2f29d7-6d7c-4bf4-992f-ee6ed00b6e59",
+			"type": "artwork",
+			"title": "Ornamented Partly Unboarded Waygate Glow"
 		},
 		{
 			"uid": "1f632275-b349-444c-8361-8ac841e9dfac",
@@ -89247,6 +89262,11 @@
 			"title": "Well Fed Wolf"
 		},
 		{
+			"uid": "22bac2e6-3cc8-4408-933d-7a3c4b7f9fa3",
+			"type": "artwork",
+			"title": "Ornamented Partly Unboarded Waygate Normal"
+		},
+		{
 			"uid": "2313a9d2-4429-4b6a-ba5f-ca75edcf2d9a",
 			"type": "artwork",
 			"title": "Dwarf Carrying Firewood Thickness"
@@ -89260,6 +89280,11 @@
 			"uid": "238302c7-bf7f-4b85-a8a6-b01d55463445",
 			"type": "artwork",
 			"title": "Linen Coffer Thickness"
+		},
+		{
+			"uid": "2389eb2b-04b2-4539-8352-d817e2cf2257",
+			"type": "artwork",
+			"title": "Ornamented Partly Unboarded Waygate Roughness"
 		},
 		{
 			"uid": "238aaa9e-0d73-4e81-a131-9b743df4756d",
@@ -90372,6 +90397,11 @@
 			"title": "Water Jar"
 		},
 		{
+			"uid": "47682928-698f-42ce-bee8-8fa0e151e751",
+			"type": "artwork",
+			"title": "Ornamented Broken Waygate Metallic"
+		},
+		{
 			"uid": "47a9ed80-8b40-4cd1-aaaf-907202c807a1.material.mask",
 			"type": "material",
 			"title": "Dye"
@@ -90662,6 +90692,11 @@
 			"title": "Hand Saw Albedo"
 		},
 		{
+			"uid": "516fc05d-0ed4-4184-b2b0-6483a6526f62",
+			"type": "artwork",
+			"title": "Ornamented Burning Waygate Glow"
+		},
+		{
 			"uid": "51cb5f6b-497a-48dc-abd6-2b6dcc68b2e4.material.mask",
 			"type": "material",
 			"title": "Recovering British Shorthair"
@@ -90797,6 +90832,11 @@
 			"title": "Empty Cow Pen"
 		},
 		{
+			"uid": "55acac2c-9302-44ca-ac46-c858f59ee586",
+			"type": "artwork",
+			"title": "Ornamented Partly Unboarded Waygate Metallic"
+		},
+		{
 			"uid": "55e2a91d-a0cb-4ced-b20a-be90c8507baa.material.mask",
 			"type": "material",
 			"title": "Forest"
@@ -90845,6 +90885,11 @@
 			"uid": "575e16a5-dbc8-452b-9f8c-c96a65fd2e72",
 			"type": "artwork",
 			"title": "Empty Royal Rocking Cradle Roughness"
+		},
+		{
+			"uid": "578db127-2f5c-4ffc-ba4e-e42fcd608f16",
+			"type": "artwork",
+			"title": "Ornamented Partly Unboarded Waygate Albedo"
 		},
 		{
 			"uid": "578ffddd-f931-4b9c-8c82-fa3b14a579e0.material.mask",
@@ -91202,6 +91247,11 @@
 			"title": "Iron Ingot"
 		},
 		{
+			"uid": "63b5c99f-a070-43a2-a73d-2d233bc8239f",
+			"type": "artwork",
+			"title": "Ornamented Boarded Waygate Glow"
+		},
+		{
 			"uid": "649a5c0b-c499-4320-acac-1c5a685a7282",
 			"type": "artwork",
 			"title": "Hand Saw Normal"
@@ -91317,6 +91367,11 @@
 			"title": "Brazier Firewood Roughness"
 		},
 		{
+			"uid": "68247bf5-dd78-4f8b-9d9b-f35630bcba63",
+			"type": "artwork",
+			"title": "Ornamented Boarded Waygate Albedo"
+		},
+		{
 			"uid": "683fb952-7092-40fa-b4cf-06d044745de2.material.mask",
 			"type": "material",
 			"title": "Spoiled Sunflower Seed"
@@ -91370,6 +91425,11 @@
 			"uid": "6a510f64-70b7-4914-b016-5d08bd356df9.material.mask",
 			"type": "material",
 			"title": "Coin Chest"
+		},
+		{
+			"uid": "6a67c10a-5893-42f9-ab86-76cecc1ebc68",
+			"type": "artwork",
+			"title": "Ornamented Isometric Waygate Albedo"
 		},
 		{
 			"uid": "6a8199b4-7618-4080-82a0-73bea3741cc6.material.mask",
@@ -91600,6 +91660,11 @@
 			"uid": "715b5e2a-9209-4574-980e-2f2f38a71f6b.material.mask",
 			"type": "material",
 			"title": "Key Ctrl"
+		},
+		{
+			"uid": "716146bf-9aea-46c5-a89a-ce4255b217c3",
+			"type": "artwork",
+			"title": "Ornamented Broken Waygate Albedo"
 		},
 		{
 			"uid": "71b38607-06fb-410d-abb1-9cbd4c08bf73",
@@ -92132,6 +92197,11 @@
 			"title": "Hungry Chicken"
 		},
 		{
+			"uid": "8066edb2-3cba-469a-88ae-d6efb3a20813",
+			"type": "artwork",
+			"title": "Ornamented Boarded Waygate Roughness"
+		},
+		{
 			"uid": "806d72d4-8ea6-431f-9280-91f76f4b3137.material.mask",
 			"type": "material",
 			"title": "Leather"
@@ -92160,6 +92230,11 @@
 			"uid": "81516694-9645-4e93-9063-9231144e6db9",
 			"type": "artwork",
 			"title": "Dwarf Carrying Axe Volumetric Normal"
+		},
+		{
+			"uid": "8180cf1b-4d06-41af-9e24-6968ae14596d",
+			"type": "artwork",
+			"title": "Ornamented Boarded Waygate Normal"
 		},
 		{
 			"uid": "81a4eb0d-1dce-46e5-b337-e77ecc8b597a",
@@ -92290,6 +92365,11 @@
 			"uid": "851f96f5-79a9-496c-b9db-a5ff73106c68",
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Garden Albedo"
+		},
+		{
+			"uid": "8558f4c5-8668-4f5f-a2c4-8b412276bac4",
+			"type": "artwork",
+			"title": "Ornamented Partly Unboarded Waygate Normal"
 		},
 		{
 			"uid": "857b74c8-be8a-46c5-ae82-2879ad204dd4",
@@ -92927,6 +93007,11 @@
 			"title": "Dwarf Tea Break Metallic"
 		},
 		{
+			"uid": "98c0cdbe-1c66-4dc6-bb16-6ffca8be3f3e",
+			"type": "artwork",
+			"title": "Ornamented Isometric Waygate Glow"
+		},
+		{
 			"uid": "98c97343-51ab-4126-8246-a96ec1ee8734.material.mask",
 			"type": "material",
 			"title": "Empty Well"
@@ -93407,6 +93492,11 @@
 			"title": "Chest Key Normal"
 		},
 		{
+			"uid": "a92284b9-dd89-46f9-9bf8-ca2cc32c3f98",
+			"type": "artwork",
+			"title": "Ornamented Boarded Waygate Metallic"
+		},
+		{
 			"uid": "a926c942-e324-4f4c-a57f-296cd6dde30c",
 			"type": "artwork",
 			"title": "Brass Telescope Without Lens Roughness"
@@ -93415,6 +93505,11 @@
 			"uid": "a92a72af-908a-4a75-9b9f-733c6bafdda0.material.mask",
 			"type": "material",
 			"title": "Empty Mug"
+		},
+		{
+			"uid": "a943080c-e1ed-46fa-8b84-245b9cbf8a17",
+			"type": "artwork",
+			"title": "Ornamented Isometric Waygate Roughness"
 		},
 		{
 			"uid": "a9f265f3-9ac9-4054-8551-cffbc791039d.material.mask",
@@ -96292,6 +96387,11 @@
 			"title": "Isometric Homeward Bridge Garden Glow"
 		},
 		{
+			"uid": "e2f550a7-cd48-455b-a62e-defc3e9cbdad",
+			"type": "artwork",
+			"title": "Ornamented Isometric Waygate Metallic"
+		},
+		{
 			"uid": "e30af94d-5275-43aa-adab-c3c6468277a3.material.mask",
 			"type": "material",
 			"title": "Mana Reservoir"
@@ -96345,6 +96445,11 @@
 			"uid": "e3gohmyayw4bt9cpu3jnnkaz",
 			"type": "artwork",
 			"title": "Cauldron With Lye"
+		},
+		{
+			"uid": "e4a16a0d-c06b-4c64-8ffe-5e7a941ae280",
+			"type": "artwork",
+			"title": "Ornamented Broken Waygate Normal"
 		},
 		{
 			"uid": "e4aa924a-572d-47da-8753-22b33a355c2c.material.mask",
@@ -96487,6 +96592,11 @@
 			"title": "Isometric Partly Unboarded Waygate Metallic"
 		},
 		{
+			"uid": "e8005b46-d6c5-46cb-882d-f0e150e5052b",
+			"type": "artwork",
+			"title": "Ornamented Boarded Waygate Normal"
+		},
+		{
 			"uid": "e80b0296-eacd-432d-bd88-28088fb3ee71.material.mask",
 			"type": "material",
 			"title": "Dirty Cauldron"
@@ -96590,6 +96700,11 @@
 			"uid": "eb9167bd-d9f0-4245-bd5e-0726c8b42e6c",
 			"type": "artwork",
 			"title": "Wayfarers Watch Roughness"
+		},
+		{
+			"uid": "eb9aeca6-ae35-4196-91ca-afbf387b9cce",
+			"type": "artwork",
+			"title": "Ornamented Burning Waygate Albedo"
 		},
 		{
 			"uid": "ebzwjjc7okyt1ijn92cy2uxy",
