@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794602723605,
+	"revision": 1794610283047,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -88297,6 +88297,11 @@
 			"title": "Blue Paint Barrel Normal"
 		},
 		{
+			"uid": "01c31a21-7ca8-4a3c-9b5e-af38c5229730",
+			"type": "artwork",
+			"title": "Paint Barrel Neutral Albedo"
+		},
+		{
 			"uid": "02157cc1-65a9-4f71-9ae4-8fca99fc934e.material.mask",
 			"type": "material",
 			"title": "Bear Eating Honey"
@@ -88322,6 +88327,11 @@
 			"title": "Gallery Sewn Workshop Notebook Thickness"
 		},
 		{
+			"uid": "025c9a4a-2e2b-41c1-9e24-ba132f880fcb",
+			"type": "artwork",
+			"title": "Empty Bucket Roughness"
+		},
+		{
 			"uid": "02780611-88aa-4d84-a8cb-ff4ef68cd0e5.material.mask",
 			"type": "material",
 			"title": "Empty Dye Field"
@@ -88340,6 +88350,16 @@
 			"uid": "03cd5966-1171-44a1-9b81-a206d5a696b2",
 			"type": "artwork",
 			"title": "Magpie Roasted Stick Transmission"
+		},
+		{
+			"uid": "03e90a6a-7c7c-4502-9596-65947f325c2c",
+			"type": "artwork",
+			"title": "Painter Easel Neutral Albedo"
+		},
+		{
+			"uid": "0435ab48-2700-476a-94da-ceb9572fbfce",
+			"type": "artwork",
+			"title": "Empty Bucket Forward Volume Normal"
 		},
 		{
 			"uid": "0465f806-019f-4c9d-a068-da80ecd5b456",
@@ -88365,6 +88385,11 @@
 			"uid": "04dd35f1-1707-4151-9972-da57e316f99b.material.mask",
 			"type": "material",
 			"title": "Spoiled Cutting Board With Fruit"
+		},
+		{
+			"uid": "051d4b5a-ab88-4ccb-97b4-22649b92cc74",
+			"type": "artwork",
+			"title": "Painter Easel Roughness"
 		},
 		{
 			"uid": "053bbd76-f391-4f8b-93dd-b6c18e7a0e02",
@@ -88482,6 +88507,11 @@
 			"title": "Carpenters Workbench Normal"
 		},
 		{
+			"uid": "0873d3be-159a-4c03-9e48-3be32fe1035d",
+			"type": "artwork",
+			"title": "Used Paint Barrel Volume Normal"
+		},
+		{
 			"uid": "0880f4d5-9a22-4da7-acdc-9d8873145be5",
 			"type": "artwork",
 			"title": "Abstract Clutter Normal"
@@ -88490,6 +88520,11 @@
 			"uid": "08811aa4-7be4-42d6-8513-0238ef448e0d.material.mask",
 			"type": "material",
 			"title": "British Shorthair Kitten"
+		},
+		{
+			"uid": "088afac0-b738-4db9-a27d-cabe522f7bf5",
+			"type": "artwork",
+			"title": "Empty Bucket Specular"
 		},
 		{
 			"uid": "08b1b649-8ea1-419c-a07d-5855780390fa.material.mask",
@@ -88592,6 +88627,11 @@
 			"title": "Key T5"
 		},
 		{
+			"uid": "0ba0c4de-4474-45e4-9593-6a2a048ba4f9",
+			"type": "artwork",
+			"title": "Painter Easel Specular"
+		},
+		{
 			"uid": "0bca28ec-7284-4cab-968b-fb3025c41de5.material.mask",
 			"type": "material",
 			"title": "Spoiled Grape Seed"
@@ -88665,6 +88705,11 @@
 			"uid": "0ce169d8-b065-4edc-bd39-cc923ad039cb",
 			"type": "artwork",
 			"title": "Stone Block Roughness"
+		},
+		{
+			"uid": "0d386d84-f250-43bb-b7ae-d27689e18e46",
+			"type": "artwork",
+			"title": "Water Bucket Volume Normal"
 		},
 		{
 			"uid": "0d625527-158f-4402-9e54-359d812ec797.material.mask",
@@ -89097,6 +89142,11 @@
 			"title": "Wood Log Roughness"
 		},
 		{
+			"uid": "18cff83d-86c3-4285-a9e1-b8b808d2bef9",
+			"type": "artwork",
+			"title": "Painter Easel Metallic"
+		},
+		{
 			"uid": "18f1778e-e20d-4b3b-897d-e3e3392e0c50.material.mask",
 			"type": "material",
 			"title": "Grain Farm"
@@ -89160,6 +89210,11 @@
 			"uid": "1bc6b04b-339b-42e4-a0b9-97b72120632f",
 			"type": "artwork",
 			"title": "Window Rays Rose"
+		},
+		{
+			"uid": "1bd83f44-fc55-4909-ba37-c67550dabbc5",
+			"type": "artwork",
+			"title": "Red Painter Brush Neutral Albedo"
 		},
 		{
 			"uid": "1be0d2d6-0fac-4a7e-9461-0265687fba8c.material.mask",
@@ -89387,6 +89442,11 @@
 			"title": "Ornamented Partly Unboarded Waygate Normal"
 		},
 		{
+			"uid": "22ff27fc-be0d-4f5b-a9b5-0932062d5a98",
+			"type": "artwork",
+			"title": "Wet Brush Metallic"
+		},
+		{
 			"uid": "2313a9d2-4429-4b6a-ba5f-ca75edcf2d9a",
 			"type": "artwork",
 			"title": "Dwarf Carrying Firewood Thickness"
@@ -89420,6 +89480,11 @@
 			"uid": "23981c8e-664b-43e7-acd0-245bd34d3867.material.mask",
 			"type": "material",
 			"title": "Pralines"
+		},
+		{
+			"uid": "239f4147-e265-4117-9967-781288b814d7",
+			"type": "artwork",
+			"title": "Paint Barrel Roughness"
 		},
 		{
 			"uid": "23e9a0ba-d863-4722-8e24-0100273a96dc.material.mask",
@@ -89532,9 +89597,19 @@
 			"title": "Wayfarers Watch Glow"
 		},
 		{
+			"uid": "273d39cc-f5d4-42bb-9a31-a92494cdd562",
+			"type": "artwork",
+			"title": "Painter Brush Specular"
+		},
+		{
 			"uid": "27552396-28e7-4c61-bd79-db28ca35d913",
 			"type": "artwork",
 			"title": "Dwarf Roughness"
+		},
+		{
+			"uid": "278700c7-f3fb-4c91-8f69-77ff0f000e93",
+			"type": "artwork",
+			"title": "Used Paint Barrel Roughness"
 		},
 		{
 			"uid": "27ce5921-d219-4c1b-8f81-7e5fa22f0fcb.material.mask",
@@ -89625,6 +89700,11 @@
 			"uid": "2a681042-3d51-48d5-bcdc-fdb6cdc99d77.material.mask",
 			"type": "material",
 			"title": "Spoiled Sugar Cane"
+		},
+		{
+			"uid": "2ae487c2-367b-49c6-8391-d80685fc5526",
+			"type": "artwork",
+			"title": "Painter Brush Roughness"
 		},
 		{
 			"uid": "2b1d61dc-b85e-4171-adc1-1fb42c4c06ef.material.mask",
@@ -89892,6 +89972,11 @@
 			"title": "Clean Painters Brush Albedo"
 		},
 		{
+			"uid": "345afdb3-0b01-43ba-80d5-4832f5764806",
+			"type": "artwork",
+			"title": "Dirty Bucket Neutral Albedo"
+		},
+		{
 			"uid": "34605d5d-5f98-45fe-8b4e-fa3397432593.material.mask",
 			"type": "material",
 			"title": "Spoiled Mug"
@@ -90122,6 +90207,11 @@
 			"title": "Confectionery"
 		},
 		{
+			"uid": "3a19fb27-f9ec-4e0e-80b3-8e9a57dcff5f",
+			"type": "artwork",
+			"title": "Colour Folio Roughness"
+		},
+		{
 			"uid": "3a6d4f9f-1f34-4f60-b3dd-c7fdccc4e16c.material.mask",
 			"type": "material",
 			"title": "Magic Sawmill"
@@ -90272,6 +90362,11 @@
 			"title": "Scrubbing Brush"
 		},
 		{
+			"uid": "3de1f57a-3883-49ea-9980-aa425dc0eac9",
+			"type": "artwork",
+			"title": "Water Bucket Roughness"
+		},
+		{
 			"uid": "3de5c027-f1b1-4234-92cb-3009ced1346c.material.mask",
 			"type": "material",
 			"title": "Copper Ingot"
@@ -90300,6 +90395,11 @@
 			"uid": "3e6ffe95-472d-4419-b606-537a1deed7f3",
 			"type": "artwork",
 			"title": "Flower Vase Normal"
+		},
+		{
+			"uid": "3e7a9c0a-9bca-4b50-b354-657354377d4c",
+			"type": "artwork",
+			"title": "Cyan Painter Brush Neutral Albedo"
 		},
 		{
 			"uid": "3e94d49b-e965-4e72-8618-960e4e059a19.material.mask",
@@ -90360,6 +90460,11 @@
 			"uid": "3f3c1e77-76b8-44af-879d-9b95a588e579",
 			"type": "artwork",
 			"title": "Arched Stair Door — Closed Roughness"
+		},
+		{
+			"uid": "3f603580-92b7-48a6-9658-a1ac9cb8c153",
+			"type": "artwork",
+			"title": "Used Paint Barrel Metallic"
 		},
 		{
 			"uid": "3f7d8e5a-03f2-454f-9cbb-25eb025e2460",
@@ -90485,6 +90590,11 @@
 			"uid": "43fe511b-6115-4e6b-98fb-ea6e15f3accd.material.mask",
 			"type": "material",
 			"title": "Spoiled Flower Seed"
+		},
+		{
+			"uid": "4424174c-643e-4b2b-8054-c87658e2a6fe",
+			"type": "artwork",
+			"title": "Wet Brush Specular"
 		},
 		{
 			"uid": "446c93fa-8749-4254-8d16-abc4c48c4940.material.mask",
@@ -90665,6 +90775,11 @@
 			"uid": "498fc26c-c59f-4fc7-bc11-26ae8a00cb74.material.mask",
 			"type": "material",
 			"title": "Bear"
+		},
+		{
+			"uid": "499e7b20-da2f-4a1c-abc1-1c254d975559",
+			"type": "artwork",
+			"title": "Colour Folio Volume Normal"
 		},
 		{
 			"uid": "49b41a8e-84e8-4446-be11-d135e86b0230",
@@ -90947,6 +91062,11 @@
 			"title": "Hop Farm"
 		},
 		{
+			"uid": "526e8edc-9f9b-423e-bc60-d707a6d2ef29",
+			"type": "artwork",
+			"title": "Folio Thickness"
+		},
+		{
 			"uid": "52bfb6cf-2112-4fbe-8689-17a8c36ad4d1",
 			"type": "artwork",
 			"title": "Narrow Soft Glow"
@@ -91035,6 +91155,11 @@
 			"uid": "553d85a0-5a3f-4bb1-a017-2c279ec6bd3a.material.mask",
 			"type": "material",
 			"title": "Cotton Cloth"
+		},
+		{
+			"uid": "555dbd3c-5146-4b71-b415-fcc9fd0de2e1",
+			"type": "artwork",
+			"title": "Prop 5 Sculpted Volume Normal"
 		},
 		{
 			"uid": "557e0738-dea8-4ae7-88ed-8fe6893c5e0b.material.mask",
@@ -91230,6 +91355,11 @@
 			"uid": "5b186ad9-0c85-4b3c-8897-82a1e68e3d5c",
 			"type": "artwork",
 			"title": "Bent Armillary Sphere Normal"
+		},
+		{
+			"uid": "5b37f19b-6c09-4d31-a760-d571c6c03b3f",
+			"type": "artwork",
+			"title": "Water Bucket Specular"
 		},
 		{
 			"uid": "5b40b4df-86fd-4661-90a5-4edaf20fc75e",
@@ -91442,6 +91572,11 @@
 			"title": "Raw Game Meat"
 		},
 		{
+			"uid": "61701bef-4e55-495b-9aea-2f517103ec15",
+			"type": "artwork",
+			"title": "Wet Brush Roughness"
+		},
+		{
 			"uid": "617eb5e4-d5f0-495d-b2c9-6e782d91311f",
 			"type": "artwork",
 			"title": "Seated Orb Pedestal Specular"
@@ -91607,6 +91742,11 @@
 			"title": "Clay Jug With Milk"
 		},
 		{
+			"uid": "6727546d-5948-471a-bd5a-686cebfdfc08",
+			"type": "artwork",
+			"title": "Yellow Paint Barrel Neutral Albedo"
+		},
+		{
 			"uid": "6758d472-0f86-45cf-a78a-e29e9ff56a5d",
 			"type": "artwork",
 			"title": "Clay Quarry Transmission"
@@ -91677,6 +91817,11 @@
 			"title": "Glass Goblet Dirty"
 		},
 		{
+			"uid": "6a0ed843-c91b-4f66-8070-a0acf3a9305f",
+			"type": "artwork",
+			"title": "Used Paint Barrel Neutral Albedo"
+		},
+		{
 			"uid": "6a306c2f-a947-42b2-adc2-011b3a7c4a06.material.mask",
 			"type": "material",
 			"title": "Hungry Goose"
@@ -91715,6 +91860,11 @@
 			"uid": "6aeb33ec-bcdf-401f-af70-a5b095c3b1dc.material.mask",
 			"type": "material",
 			"title": "Mana"
+		},
+		{
+			"uid": "6b102fa8-b77f-4d71-992e-b86ca1217035",
+			"type": "artwork",
+			"title": "Prop 4 Sculpted Volume Normal"
 		},
 		{
 			"uid": "6b17ff7f-a746-4e4a-9df0-62e4854445a9",
@@ -91810,6 +91960,11 @@
 			"uid": "6d6ddefb-a0d7-4505-8845-3825c2167d4e.material.mask",
 			"type": "material",
 			"title": "Trimmed Scrubbing Brush"
+		},
+		{
+			"uid": "6d6fb2fe-6923-4d22-a8d3-86d36f7a5858",
+			"type": "artwork",
+			"title": "Colour Folio Specular"
 		},
 		{
 			"uid": "6d7e097a-a690-4419-872d-b39b52b85b0c",
@@ -91982,6 +92137,11 @@
 			"title": "Construction Material Box T3"
 		},
 		{
+			"uid": "72995c20-3fe9-4b35-b90b-7a5991dd0f38",
+			"type": "artwork",
+			"title": "Folio Transmission"
+		},
+		{
 			"uid": "72c953b4-123d-4cbe-b68a-67de49a758de.material.mask",
 			"type": "material",
 			"title": "Copper Pan With Corn Kernels"
@@ -92135,6 +92295,11 @@
 			"uid": "75e7d082-3437-4001-97a2-f2f879b2db73.material.mask",
 			"type": "material",
 			"title": "Mouse Full Belly"
+		},
+		{
+			"uid": "76319829-ebf2-4600-8657-a628b76c222d",
+			"type": "artwork",
+			"title": "Colour Folio Neutral Albedo"
 		},
 		{
 			"uid": "763f19da-8227-43ca-b2d6-d337fa7896e6.material.mask",
@@ -92307,6 +92472,11 @@
 			"title": "Clay Quarry Normal"
 		},
 		{
+			"uid": "7a62cd3c-705f-46f7-a1c6-9b84f1cce2a5",
+			"type": "artwork",
+			"title": "Brush Transmission"
+		},
+		{
 			"uid": "7a707763-9f8a-47fc-8d18-7c03b939c689",
 			"type": "artwork",
 			"title": "Weathered Castle Wall Volumetric Normal"
@@ -92365,6 +92535,11 @@
 			"uid": "7bb44993-2289-413b-ab0d-618c0cba9b43",
 			"type": "artwork",
 			"title": "Dwarf Carrying Axe"
+		},
+		{
+			"uid": "7bf2fd1a-ebf7-49fb-acb8-f4478c4a7eab",
+			"type": "artwork",
+			"title": "Prop 2 Sculpted Volume Normal"
 		},
 		{
 			"uid": "7c3ec432-0203-46ae-843a-58e45f2fff3c.material.mask",
@@ -92577,6 +92752,11 @@
 			"title": "Teddy Bear Albedo"
 		},
 		{
+			"uid": "81c3cf55-ecd0-4787-80ed-c7fc89b9fed0",
+			"type": "artwork",
+			"title": "Painter Brush Volume Normal"
+		},
+		{
 			"uid": "81d72913-76e6-4b55-849f-e80cd834da8d",
 			"type": "artwork",
 			"title": "Celestial Dust Catcher Albedo"
@@ -92700,6 +92880,11 @@
 			"uid": "851f96f5-79a9-496c-b9db-a5ff73106c68",
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Garden Albedo"
+		},
+		{
+			"uid": "85235601-97e5-4bc9-88b3-dccef8cdd018",
+			"type": "artwork",
+			"title": "Paint Barrel Volume Normal"
 		},
 		{
 			"uid": "8558f4c5-8668-4f5f-a2c4-8b412276bac4",
@@ -92877,6 +93062,11 @@
 			"title": "British Shorthair Kitten In Sack"
 		},
 		{
+			"uid": "89d57744-9f9e-4ec8-bc54-4a3718a20e3b",
+			"type": "artwork",
+			"title": "Water Bucket Metallic"
+		},
+		{
 			"uid": "89e062be-fc73-4478-a524-5b21bb5936a0",
 			"type": "artwork",
 			"title": "Mosaic Stone Bench Albedo"
@@ -92982,6 +93172,11 @@
 			"title": "Cacao Seed"
 		},
 		{
+			"uid": "8c8d29a4-7139-451f-9c73-76e120fabea7",
+			"type": "artwork",
+			"title": "Used Paint Barrel Specular"
+		},
+		{
 			"uid": "8cc2fef2-d9cd-4cd2-a08d-74d38b046a32.material.mask",
 			"type": "material",
 			"title": "Blueprint"
@@ -93032,6 +93227,11 @@
 			"title": "Dwarf With Flint And Steel"
 		},
 		{
+			"uid": "8d71b37f-580d-42c3-acaf-a1682a1ceb5a",
+			"type": "artwork",
+			"title": "Paint Barrel Metallic"
+		},
+		{
 			"uid": "8d77e12b-492b-44c2-8ab3-da172d6c6d3d.material.mask",
 			"type": "material",
 			"title": "Cow"
@@ -93040,6 +93240,11 @@
 			"uid": "8dbc329a-cc88-45a3-a868-fbb4fd2f684f.material.mask",
 			"type": "material",
 			"title": "Pumpkin"
+		},
+		{
+			"uid": "8dd7e9ed-7cdf-4efa-a5fc-f8fbd9c65738",
+			"type": "artwork",
+			"title": "Water Bucket Neutral Albedo"
 		},
 		{
 			"uid": "8ddca72e-2668-4af2-97d2-3061c54a2e87.material.mask",
@@ -93252,6 +93457,11 @@
 			"title": "Feather Normal"
 		},
 		{
+			"uid": "9331d792-44d9-4117-9744-d39aa54c02e4",
+			"type": "artwork",
+			"title": "Green Painter Brush Neutral Albedo"
+		},
+		{
 			"uid": "93942a65-0b22-4636-a13c-e9446667ae45",
 			"type": "artwork",
 			"title": "Sleeping Dwarf In Crate Roughness"
@@ -93380,6 +93590,11 @@
 			"uid": "9851b1f4-44ec-4164-ac98-7c0e0b25afa8.material.mask",
 			"type": "material",
 			"title": "Spoiled Sunflower"
+		},
+		{
+			"uid": "98714b29-fccc-4d72-bfdf-9b68c8ad1f18",
+			"type": "artwork",
+			"title": "Green Paint Barrel Neutral Albedo"
 		},
 		{
 			"uid": "98875fa5-493e-41b4-b67f-494461ec3bb8",
@@ -93622,6 +93837,11 @@
 			"title": "Isometric Boarded Waygate Glow"
 		},
 		{
+			"uid": "a144a4ce-1770-4497-99d0-3d2c1c718709",
+			"type": "artwork",
+			"title": "Red Paint Barrel Neutral Albedo"
+		},
+		{
 			"uid": "a14a979a-0dac-408e-b8b5-2efb0f490b86.material.mask",
 			"type": "material",
 			"title": "Composting Workshop"
@@ -93672,9 +93892,19 @@
 			"title": "Purple Pigment Jar"
 		},
 		{
+			"uid": "a3cc1bac-6392-4997-8fa9-7c080b3bf7fd",
+			"type": "artwork",
+			"title": "Empty Bucket Neutral Albedo"
+		},
+		{
 			"uid": "a3f2703f-f774-430d-afe9-2a83ae8f4166",
 			"type": "artwork",
 			"title": "Wayfarers Watch Emission"
+		},
+		{
+			"uid": "a3fb296e-7f7f-433d-846e-67c2ab0bc99a",
+			"type": "artwork",
+			"title": "Yellow Painter Brush Neutral Albedo"
 		},
 		{
 			"uid": "a3ojp93hkll1kriy5l35pun6",
@@ -94957,6 +95187,11 @@
 			"title": "Charcoal Kiln"
 		},
 		{
+			"uid": "bd732554-2552-43ca-b2eb-668b11303343",
+			"type": "artwork",
+			"title": "Prop 1 Sculpted Volume Normal"
+		},
+		{
 			"uid": "bd75oa2rjp7c4jd3nuawvd7y",
 			"type": "artwork",
 			"title": "Pottery Normal Generated"
@@ -95312,6 +95547,11 @@
 			"title": "Linen Coffer Metallic"
 		},
 		{
+			"uid": "c1c02e7b-2fe1-4045-8bb8-c48134fb44d1",
+			"type": "artwork",
+			"title": "Colour Folio Metallic"
+		},
+		{
 			"uid": "c1c61f10-d589-4594-880f-9569d7ce77fd.material.mask",
 			"type": "material",
 			"title": "Rapeseed Oil"
@@ -95647,6 +95887,11 @@
 			"title": "Clean Painters Brush Roughness"
 		},
 		{
+			"uid": "ca4f79d6-3642-46f8-b3a7-c99ceabe6973",
+			"type": "artwork",
+			"title": "Blue Painter Brush Neutral Albedo"
+		},
+		{
 			"uid": "caae3b06-75c3-4e98-9dbe-9e00f3412c92",
 			"type": "artwork",
 			"title": "Narrow Roughness"
@@ -95670,6 +95915,11 @@
 			"uid": "cb4a7a42-8d31-4ea2-96bc-f948a2f2287a",
 			"type": "artwork",
 			"title": "Cotton Fabric Specular"
+		},
+		{
+			"uid": "cb542820-1b17-4939-857a-854d99981637",
+			"type": "artwork",
+			"title": "Empty Bucket Metallic"
 		},
 		{
 			"uid": "cb83c6d4-ddc8-4e45-b437-d0c8610c9ee1",
@@ -95700,6 +95950,11 @@
 			"uid": "cbdh5p2zal44t1za61v30kww",
 			"type": "artwork",
 			"title": "Softened Silt Sluice"
+		},
+		{
+			"uid": "cc10e990-50ce-4586-afa6-f6e619d7340d",
+			"type": "artwork",
+			"title": "Brush Thickness"
 		},
 		{
 			"uid": "cc1b3d6c-1959-4e64-871b-5547cb117af7.material.mask",
@@ -96077,6 +96332,11 @@
 			"title": "Broken Toilet"
 		},
 		{
+			"uid": "d17c32f0-1ce8-40cd-a2d1-b4b47bc173ed",
+			"type": "artwork",
+			"title": "Prop 3 Sculpted Volume Normal"
+		},
+		{
 			"uid": "d186ac5c-81ba-401c-8fef-9ed48d0fe99f",
 			"type": "artwork",
 			"title": "Spoiled Raw Game Meat Thickness"
@@ -96180,6 +96440,11 @@
 			"uid": "d3ef8956-f136-4af3-95fc-07ed1aa80018.material.mask",
 			"type": "material",
 			"title": "Knowledge T4"
+		},
+		{
+			"uid": "d3f9ffd5-888a-4767-966c-09a03a3f48ae",
+			"type": "artwork",
+			"title": "Purple Paint Barrel Neutral Albedo"
 		},
 		{
 			"uid": "d4186a2e-906c-4469-80e0-deb368cf80a9",
@@ -96552,6 +96817,11 @@
 			"title": "Gallery Sewn Workshop Notebook Roughness"
 		},
 		{
+			"uid": "dc40a968-3195-4885-bc35-60788a69b0fc",
+			"type": "artwork",
+			"title": "Empty Bucket Volume Normal"
+		},
+		{
 			"uid": "dc55d65b-7543-42d1-8f41-563d551c18c6.material.mask",
 			"type": "material",
 			"title": "Goose Pen"
@@ -96645,6 +96915,11 @@
 			"uid": "df75f2d8-33ff-4247-a154-35d73663c56b",
 			"type": "artwork",
 			"title": "Colourful Mosaic Fragments Roughness"
+		},
+		{
+			"uid": "dfce7c7a-cabe-45bc-9d02-d00395c46184",
+			"type": "artwork",
+			"title": "Painter Easel Volume Normal"
 		},
 		{
 			"uid": "dff3fd82-6c35-43f3-818b-a08f4a72c1b2.material.mask",
@@ -96875,6 +97150,11 @@
 			"uid": "e1f9082c-fa79-4e89-ac4f-0d02d7e5a14e",
 			"type": "artwork",
 			"title": "Stone Block Albedo"
+		},
+		{
+			"uid": "e25ace94-87c4-4e7a-a88e-ace1cd390489",
+			"type": "artwork",
+			"title": "Painter Brush Metallic"
 		},
 		{
 			"uid": "e279e0d0-1ef4-41a7-9612-148cbeb9335b",
@@ -97150,6 +97430,16 @@
 			"uid": "e8i2rluk2ofq80egmthgz98i",
 			"type": "artwork",
 			"title": "Half Melted Ice Cube"
+		},
+		{
+			"uid": "e93d0fc9-6ed3-4723-a5cf-56a45115b558",
+			"type": "artwork",
+			"title": "Purple Painter Brush Neutral Albedo"
+		},
+		{
+			"uid": "ea15ad7d-5f98-4174-8c68-0b55a67980c3",
+			"type": "artwork",
+			"title": "Paint Barrel Specular"
 		},
 		{
 			"uid": "ea2f9b33-17b0-4a7f-b7ec-0a4818701fa9.material.mask",
@@ -97717,6 +98007,11 @@
 			"title": "Blank Star Chart"
 		},
 		{
+			"uid": "f243da50-607d-4023-8608-9dd1a51d934c",
+			"type": "artwork",
+			"title": "Painter Brush Neutral Albedo"
+		},
+		{
 			"uid": "f24jfovukq575d6snpl9eces",
 			"type": "artwork",
 			"title": "Blocked Mine Passage"
@@ -98167,6 +98462,11 @@
 			"title": "Spoiled Flax"
 		},
 		{
+			"uid": "fbcfcc3d-8575-4c84-bfaa-e786b6aa5d06",
+			"type": "artwork",
+			"title": "Cyan Paint Barrel Neutral Albedo"
+		},
+		{
 			"uid": "fbd245b4-ef53-4b9c-bdfb-ca30bf53d5fb.material.mask",
 			"type": "material",
 			"title": "Spoiled Flax Seed"
@@ -98250,6 +98550,11 @@
 			"uid": "fdbe3fdd-8576-4821-ac8d-a657e8f29483.material.mask",
 			"type": "material",
 			"title": "Sick Bear"
+		},
+		{
+			"uid": "fdc28fb7-4ee0-446c-a79d-ee7837526890",
+			"type": "artwork",
+			"title": "Dirty Painter Brush Neutral Albedo"
 		},
 		{
 			"uid": "fdda6b2c-503a-4f99-bcdb-474b15431afe.material.mask",
