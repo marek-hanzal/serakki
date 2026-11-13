@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794561176725,
+	"revision": 1794568643931,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -88342,6 +88342,11 @@
 			"title": "Spoiled Cutting Board With Fruit"
 		},
 		{
+			"uid": "053bbd76-f391-4f8b-93dd-b6c18e7a0e02",
+			"type": "artwork",
+			"title": "Isometric Broken Waygate Normal"
+		},
+		{
 			"uid": "05425c2d-5bc2-4bfc-808c-5714e0aa1cb7",
 			"type": "artwork",
 			"title": "Plum Basalt Wall Low Ruin Volumetric Normal"
@@ -88367,6 +88372,11 @@
 			"title": "Dwarf Living Statue Specular"
 		},
 		{
+			"uid": "06027372-f0f5-46fd-9713-eebe7638983e",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Construction Metallic"
+		},
+		{
 			"uid": "062c9b68-72d2-425c-9410-fcfee334ab2a.material.mask",
 			"type": "material",
 			"title": "Spoiled Vegetable Crate"
@@ -88385,6 +88395,11 @@
 			"uid": "0684d350-b1ed-4a8a-8f81-bd4345ef49b7",
 			"type": "artwork",
 			"title": "Twisted Brass Candelabrum With Purple Candles Glow"
+		},
+		{
+			"uid": "06f053cc-0a4e-47c3-8134-0acd41767fc0",
+			"type": "artwork",
+			"title": "Clean Wooden Sign Albedo"
 		},
 		{
 			"uid": "07267533-ba97-43d1-bbee-d28cbf31aa7c",
@@ -88435,6 +88450,16 @@
 			"uid": "08b1b649-8ea1-419c-a07d-5855780390fa.material.mask",
 			"type": "material",
 			"title": "Stone Block"
+		},
+		{
+			"uid": "08bfa4f9-d1f5-47fb-b8fd-d214cb8a12f1",
+			"type": "artwork",
+			"title": "Dirty Feather Duster Specular"
+		},
+		{
+			"uid": "08f6d6fe-2c50-4397-8855-739fdc64e260",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Stone Glow"
 		},
 		{
 			"uid": "09041fd1-2b43-4398-9e41-d97119e9e473.material.mask",
@@ -88515,6 +88540,11 @@
 			"uid": "0bfd4802-df06-4851-8d06-25a4e653d379.material.mask",
 			"type": "material",
 			"title": "Cow Farm"
+		},
+		{
+			"uid": "0c0b08a0-d7ab-4382-a881-e0680b17a8c7",
+			"type": "artwork",
+			"title": "Dirty Feather Duster Thickness"
 		},
 		{
 			"uid": "0c175843-b2c2-4c13-9197-db6ca14b9d37",
@@ -88622,6 +88652,11 @@
 			"title": "Cutting Board"
 		},
 		{
+			"uid": "0f24bd9a-0489-443a-b31d-12db766bc0ef",
+			"type": "artwork",
+			"title": "Isometric Stone Portal Albedo"
+		},
+		{
 			"uid": "0f2e75db-390c-46d6-b3ca-e5837e743304",
 			"type": "artwork",
 			"title": "Clay Vase Matte Base"
@@ -88707,9 +88742,19 @@
 			"title": "Dwarf Playing Bird Thickness"
 		},
 		{
+			"uid": "113c5794-0068-4666-894b-0e99585e91a4",
+			"type": "artwork",
+			"title": "Isometric Stone Portal Roughness"
+		},
+		{
 			"uid": "116f5e13-7b27-49d1-9ce5-bcb4860d60c7",
 			"type": "artwork",
 			"title": "Stone Roughness"
+		},
+		{
+			"uid": "1221ce0a-e00a-4c89-ba71-5b206374ce92",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Foundation Roughness"
 		},
 		{
 			"uid": "12a61a10-aadc-4aad-8618-e9b11a22d8a3.material.mask",
@@ -89117,6 +89162,11 @@
 			"title": "Roofed Stone Well Emission"
 		},
 		{
+			"uid": "1f632275-b349-444c-8361-8ac841e9dfac",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Roughness"
+		},
+		{
 			"uid": "1fcaca82-0d09-4c8e-8a33-14130b10b043",
 			"type": "artwork",
 			"title": "Time Midnight"
@@ -89150,6 +89200,11 @@
 			"uid": "21877403-c9f6-4897-af13-4d1947202fe2",
 			"type": "artwork",
 			"title": "Gallery Colour Swatch Folio Normal"
+		},
+		{
+			"uid": "21bd75c3-c2d2-41aa-998a-f9fac5b338e8",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Active Glow"
 		},
 		{
 			"uid": "2228126f-bc87-4318-9ab6-f24e7fc4264e.material.mask",
@@ -89205,6 +89260,11 @@
 			"uid": "238302c7-bf7f-4b85-a8a6-b01d55463445",
 			"type": "artwork",
 			"title": "Linen Coffer Thickness"
+		},
+		{
+			"uid": "238aaa9e-0d73-4e81-a131-9b743df4756d",
+			"type": "artwork",
+			"title": "Isometric Ornate Waygate Albedo"
 		},
 		{
 			"uid": "23981c8e-664b-43e7-acd0-245bd34d3867.material.mask",
@@ -89375,6 +89435,11 @@
 			"uid": "29b0c85b-4412-4e27-8b8a-e0fd851044b0",
 			"type": "artwork",
 			"title": "Empty Jar Specular"
+		},
+		{
+			"uid": "29d3297e-ed16-439e-b1ac-e9111594d242",
+			"type": "artwork",
+			"title": "Isometric Violet Vortex Glow"
 		},
 		{
 			"uid": "29f7335c-120f-4663-ad63-d08761daf18d.material.mask",
@@ -89692,6 +89757,11 @@
 			"title": "Golden Egg"
 		},
 		{
+			"uid": "35e0191e-82ce-474c-acee-18ea62fd0868",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Metallic"
+		},
+		{
 			"uid": "35e14eaf-2e33-48c1-bd53-9c154506a7ba",
 			"type": "artwork",
 			"title": "Green Pedestal Roughness"
@@ -89785,6 +89855,11 @@
 			"uid": "3808e442-bf6a-4286-8d3e-ce5a8ea780ae.material.mask",
 			"type": "material",
 			"title": "Luxury Clothes"
+		},
+		{
+			"uid": "380bea5f-402d-4727-b8ba-b27b5b8fdbd0",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Stories Albedo"
 		},
 		{
 			"uid": "380e2ebd-05da-440b-8bf9-87721264f07f.material.mask",
@@ -89920,6 +89995,11 @@
 			"uid": "3c7d41fc-1bcc-4d37-b4e8-7d7ce1e6d801.material.mask",
 			"type": "material",
 			"title": "Laboratory Glassware With Coffee"
+		},
+		{
+			"uid": "3cc79be2-5bfe-4454-9797-17e0f039f63d",
+			"type": "artwork",
+			"title": "Isometric Boarded Waygate Albedo"
 		},
 		{
 			"uid": "3cd1de8b-c5a6-45d9-8883-c6b937d26038.material.mask",
@@ -90397,11 +90477,6 @@
 			"title": "Empty Wicker Basket Roughness"
 		},
 		{
-			"uid": "4aae3fc4-bdbd-486f-83e7-d1435114a7e4",
-			"type": "artwork",
-			"title": "Order Workshop Cottage Metallic"
-		},
-		{
 			"uid": "4aaeab82-afdf-49fb-992d-9377d07026e9.material.mask",
 			"type": "material",
 			"title": "Clay Bowl With Chopped Fruit"
@@ -90415,6 +90490,11 @@
 			"uid": "4afad40d-252e-466d-ba1a-b7cd9f4ce24b",
 			"type": "artwork",
 			"title": "Colour Gallery Entrance Roughness"
+		},
+		{
+			"uid": "4b3360ab-b486-4466-8fac-4af033215a7c",
+			"type": "artwork",
+			"title": "Isometric Violet Vortex Albedo"
 		},
 		{
 			"uid": "4b92288a-851d-4006-93c5-aa55a681ea5e.material.mask",
@@ -90552,9 +90632,9 @@
 			"title": "Cauldron With Beer"
 		},
 		{
-			"uid": "5022f79a-9143-4058-8f1c-01b44dea998b",
+			"uid": "505edfe9-adad-48f6-8d37-311663cf23b4",
 			"type": "artwork",
-			"title": "Order Workshop Cottage Specular"
+			"title": "Isometric Stone Portal Glow"
 		},
 		{
 			"uid": "5071d044-f3e4-4fc5-8173-39ff9fce5f15.material.mask",
@@ -90757,6 +90837,11 @@
 			"title": "Sleeping Magpie Albedo"
 		},
 		{
+			"uid": "573053b7-100b-4e90-bf72-7102742c0a04",
+			"type": "artwork",
+			"title": "Isometric Burning Waygate Glow"
+		},
+		{
 			"uid": "575e16a5-dbc8-452b-9f8c-c96a65fd2e72",
 			"type": "artwork",
 			"title": "Empty Royal Rocking Cradle Roughness"
@@ -90937,6 +91022,11 @@
 			"title": "Brass Telescope Without Lens Specular"
 		},
 		{
+			"uid": "5d656c06-75cc-415c-8934-413ea1078737",
+			"type": "artwork",
+			"title": "Isometric Burning Waygate Albedo"
+		},
+		{
 			"uid": "5d6db2f6-0828-4f9f-8f34-9c58eb66125e.material.mask",
 			"type": "material",
 			"title": "Herbs"
@@ -91022,6 +91112,11 @@
 			"title": "Jack O Lantern"
 		},
 		{
+			"uid": "60bba70c-ce57-4403-ac1f-8105ef02c455",
+			"type": "artwork",
+			"title": "Isometric Ornate Waygate Glow"
+		},
+		{
 			"uid": "60bea5f2-da12-49d2-89a8-a60cd75ad11b",
 			"type": "artwork",
 			"title": "Well Specular"
@@ -91057,9 +91152,19 @@
 			"title": "Mana Vessel"
 		},
 		{
+			"uid": "61dfa1cb-bc04-4fdb-aba4-3e5f23fad462",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Stars Albedo"
+		},
+		{
 			"uid": "62293aa5-bc17-4714-876e-1490c85c6dad.material.mask",
 			"type": "material",
 			"title": "Fruit Seed"
+		},
+		{
+			"uid": "624a978e-6998-45e6-8c84-a25bf79a909a",
+			"type": "artwork",
+			"title": "Isometric Ornate Waygate Normal"
 		},
 		{
 			"uid": "624bb35d-f96d-4c1b-9886-0cb05c8d20fd.material.mask",
@@ -91070,6 +91175,11 @@
 			"uid": "624ed20a-7714-4a0a-8ea5-7f2ba3854121",
 			"type": "artwork",
 			"title": "Chopping Block With Log"
+		},
+		{
+			"uid": "6268fa42-cd2a-4e1f-b428-a1782e165f55",
+			"type": "artwork",
+			"title": "Wooden Sticks Normal"
 		},
 		{
 			"uid": "6279f447-c76b-49dc-91c3-2d4cee151415.material.mask",
@@ -91227,6 +91337,11 @@
 			"title": "Stone Block Normal"
 		},
 		{
+			"uid": "693276f4-afd1-464e-907b-5952986dde3d",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Colours Albedo"
+		},
+		{
 			"uid": "69454aac-7fd4-45c1-a299-9c2f0b6474bf.material.mask",
 			"type": "material",
 			"title": "Tree"
@@ -91272,6 +91387,11 @@
 			"title": "Mana"
 		},
 		{
+			"uid": "6b17ff7f-a746-4e4a-9df0-62e4854445a9",
+			"type": "artwork",
+			"title": "Isometric Stone Portal Metallic"
+		},
+		{
 			"uid": "6b2bc915-dd2b-44b1-a340-724e5be6325b",
 			"type": "artwork",
 			"title": "Dwarf Chopping Wood Volumetric Normal"
@@ -91310,6 +91430,11 @@
 			"uid": "6bbcb9e9-e5ed-4416-9621-4c123198385c",
 			"type": "artwork",
 			"title": "Burning Fern Planter Emission"
+		},
+		{
+			"uid": "6c0f544e-389f-4d7e-87a3-bc3dd71179e9",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Foundation Albedo"
 		},
 		{
 			"uid": "6c1897ec-bc1e-4d34-8e49-552df284a876.material.mask",
@@ -91382,6 +91507,11 @@
 			"title": "Linen"
 		},
 		{
+			"uid": "6f469b32-0fb0-4b20-82f6-612629d89cd3",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Stone Albedo"
+		},
+		{
 			"uid": "6fb71043-7c05-460c-9f0e-e00e0cbdf991",
 			"type": "artwork",
 			"title": "Brazier Firewood Specular"
@@ -91390,6 +91520,11 @@
 			"uid": "6fb7c4c6-74d2-4790-a3c9-6c92e7ee85df",
 			"type": "artwork",
 			"title": "Walnut Rocking Horse Volumetric Normal"
+		},
+		{
+			"uid": "6fd636aa-db9e-4599-8200-51a8b77225da",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Foundation Metallic"
 		},
 		{
 			"uid": "6fdfbf6e-6a0c-489e-b5b4-81f0e2590375.material.mask",
@@ -91557,11 +91692,6 @@
 			"title": "Adventurers Guild"
 		},
 		{
-			"uid": "74af374f-017f-442a-a167-7f8782c9ae1b",
-			"type": "artwork",
-			"title": "Order Workshop Cottage Glow"
-		},
-		{
 			"uid": "74b1433d-c391-4236-8ef1-4755a0b1f01b.material.mask",
 			"type": "material",
 			"title": "Pancake"
@@ -91575,6 +91705,11 @@
 			"uid": "74bc3d3f-2240-4265-849b-449e475b564d",
 			"type": "artwork",
 			"title": "Rolled Paintings Rack Normal"
+		},
+		{
+			"uid": "74bd9d49-102c-46f8-a7df-e593eb1fb467",
+			"type": "artwork",
+			"title": "Dirty Feather Duster Transmission"
 		},
 		{
 			"uid": "74bfa969-4293-4d9c-9789-c7bc836ae71a.material.mask",
@@ -91705,11 +91840,6 @@
 			"uid": "77c1491c-1db1-469d-8eed-c77918e4bad9",
 			"type": "artwork",
 			"title": "Plum Basalt Wall Volumetric Normal"
-		},
-		{
-			"uid": "77c29a35-bdbb-45f7-874d-27364c849037",
-			"type": "artwork",
-			"title": "Order Workshop Cottage Albedo"
 		},
 		{
 			"uid": "77c45e47-696f-44b1-aa2d-cbc82ed73d32",
@@ -92117,6 +92247,11 @@
 			"title": "Spoiled Grapes"
 		},
 		{
+			"uid": "832f224c-f162-4150-8785-2008d4202924",
+			"type": "artwork",
+			"title": "Wooden Sticks Roughness"
+		},
+		{
 			"uid": "835842a3-17c4-4b96-84e0-586c49696b9a",
 			"type": "artwork",
 			"title": "Sleeping Magpie Specular"
@@ -92150,6 +92285,11 @@
 			"uid": "844d6eca-3ced-4f14-8ce9-8a9b1c6f8b2b",
 			"type": "artwork",
 			"title": "Wayfarers Watch Normal"
+		},
+		{
+			"uid": "851f96f5-79a9-496c-b9db-a5ff73106c68",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Garden Albedo"
 		},
 		{
 			"uid": "857b74c8-be8a-46c5-ae82-2879ad204dd4",
@@ -92217,6 +92357,11 @@
 			"title": "Wayfarers Watch Metallic"
 		},
 		{
+			"uid": "86e8ee31-376a-4ac0-97dc-840166137b28",
+			"type": "artwork",
+			"title": "Isometric Partly Unboarded Waygate Albedo"
+		},
+		{
 			"uid": "86f09fab-194f-4b42-8bd5-f8baa7a77fa8.material.mask",
 			"type": "material",
 			"title": "Corrupted Mouse"
@@ -92275,6 +92420,11 @@
 			"uid": "88695ad9-1a98-4a60-8214-d00bf6225d08.material.mask",
 			"type": "material",
 			"title": "Furniture"
+		},
+		{
+			"uid": "88833f9f-a46b-4912-9f5c-7d368d688dd0",
+			"type": "artwork",
+			"title": "Wooden Sticks Albedo"
 		},
 		{
 			"uid": "88a101d0-2b05-4214-995e-a20e9f73e77c",
@@ -92422,6 +92572,11 @@
 			"title": "Crossed Key Banner Metallic"
 		},
 		{
+			"uid": "8d249257-4580-428b-afab-6b820b3df223",
+			"type": "artwork",
+			"title": "Wooden Sticks Specular"
+		},
+		{
 			"uid": "8d477ff1-7c46-4ba0-bab0-4702da4edd32",
 			"type": "artwork",
 			"title": "Dwarf Having A Feast"
@@ -92487,6 +92642,11 @@
 			"title": "Clay Mug With Milk"
 		},
 		{
+			"uid": "8f11dfaa-57a0-455d-95cc-0be78bbf36ca",
+			"type": "artwork",
+			"title": "Isometric Partly Unboarded Waygate Glow"
+		},
+		{
 			"uid": "8f17691c-f827-4e1d-b91a-46653d15a101.material.mask",
 			"type": "material",
 			"title": "Well Fed Chicken"
@@ -92505,6 +92665,11 @@
 			"uid": "8f90fd68-550a-4d3d-8569-2eb9acbfdcaa",
 			"type": "artwork",
 			"title": "Sleeping Magpie Registered Normal"
+		},
+		{
+			"uid": "8fd43327-49d5-4b60-9ccf-0497157d69cb",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Construction Roughness"
 		},
 		{
 			"uid": "8fec807d-6b26-4c60-8d31-6bad9965dea4",
@@ -92582,6 +92747,11 @@
 			"title": "Miniature Orrery Albedo"
 		},
 		{
+			"uid": "91c1a7b7-b7dc-45e3-a36e-64cb0805c886",
+			"type": "artwork",
+			"title": "Isometric Partly Unboarded Waygate Normal"
+		},
+		{
 			"uid": "91c4098c-c422-4c33-afd9-fd2ebc6dba7b.material.mask",
 			"type": "material",
 			"title": "Empty Paper Drying Rack"
@@ -92642,6 +92812,11 @@
 			"title": "Miniature Orrery Normal"
 		},
 		{
+			"uid": "9466d77c-d1fa-452b-949c-f3a12bb9ad12",
+			"type": "artwork",
+			"title": "Dirty Feather Duster Normal"
+		},
+		{
 			"uid": "946ec20f-fe35-4e6e-9847-0a2798f9007c.material.mask",
 			"type": "material",
 			"title": "Dirty Knife"
@@ -92697,11 +92872,6 @@
 			"title": "Sand Source"
 		},
 		{
-			"uid": "97215798-9c1b-47c6-b7ab-d61fc5a08ce4",
-			"type": "artwork",
-			"title": "Order Workshop Cottage Emission"
-		},
-		{
 			"uid": "97574025-781b-43ed-9d3a-15a7743a60e0.material.mask",
 			"type": "material",
 			"title": "Empty Vegetable Garden"
@@ -92750,11 +92920,6 @@
 			"uid": "9851b1f4-44ec-4164-ac98-7c0e0b25afa8.material.mask",
 			"type": "material",
 			"title": "Spoiled Sunflower"
-		},
-		{
-			"uid": "9874ccb7-893c-4432-9e27-86cc7759dfa4",
-			"type": "artwork",
-			"title": "Order Workshop Cottage Transmission"
 		},
 		{
 			"uid": "98875fa5-493e-41b4-b67f-494461ec3bb8",
@@ -92822,11 +92987,6 @@
 			"title": "Dwarf Living Statue Roughness"
 		},
 		{
-			"uid": "9a2bd66a-cb9e-4fcc-8c5b-13be1ca649a7",
-			"type": "artwork",
-			"title": "Order Workshop Cottage Normal"
-		},
-		{
 			"uid": "9a553ec1-af2c-4f95-87a0-c7cfd2ff5b2b.material.mask",
 			"type": "material",
 			"title": "Recovering Fawn"
@@ -92845,6 +93005,16 @@
 			"uid": "9ab70d63-bae6-4b45-8ad7-9fb497c847af",
 			"type": "artwork",
 			"title": "Empty Wicker Basket Normal Final"
+		},
+		{
+			"uid": "9ac2506d-c165-4b09-8486-52def9f9d313",
+			"type": "artwork",
+			"title": "Isometric Broken Waygate Metallic"
+		},
+		{
+			"uid": "9b5df66a-9fd2-44ff-8599-6b997c74b8d5",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Colours Glow"
 		},
 		{
 			"uid": "9b743408-7368-4479-b06b-d2cd618047f4.material.mask",
@@ -92872,6 +93042,11 @@
 			"title": "Raw Diamond"
 		},
 		{
+			"uid": "9d471a30-4541-4dce-aff4-3fbbc5077ba5",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Stars Glow"
+		},
+		{
 			"uid": "9d71fe25-5faa-4668-a9ba-488b77d4d4d0.material.mask",
 			"type": "material",
 			"title": "Corrupted Beagle Puppy"
@@ -92895,6 +93070,11 @@
 			"uid": "9e10bd0a-7d40-4484-8c5d-c6bbc8161648.material.mask",
 			"type": "material",
 			"title": "Brickworks"
+		},
+		{
+			"uid": "9e405ede-6247-45f5-8e7f-7d2488659e2a",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Foundation Normal"
 		},
 		{
 			"uid": "9e555336-6c35-4b8e-9500-b56346ecabcd.material.mask",
@@ -92965,6 +93145,11 @@
 			"uid": "a0rxmc0qu2ynivm3lhjcibi2",
 			"type": "artwork",
 			"title": "Faith"
+		},
+		{
+			"uid": "a1077595-70bf-4d5d-939c-3dbf4e840dfa",
+			"type": "artwork",
+			"title": "Isometric Boarded Waygate Glow"
 		},
 		{
 			"uid": "a14a979a-0dac-408e-b8b5-2efb0f490b86.material.mask",
@@ -93082,11 +93267,6 @@
 			"title": "Well Fed Cow"
 		},
 		{
-			"uid": "a6189770-f7db-4291-beb6-4aaa4704e29a",
-			"type": "artwork",
-			"title": "Order Workshop Cottage Thickness"
-		},
-		{
 			"uid": "a6377ffd-15ba-44dc-8e8e-ef0fe0e17918.material.mask",
 			"type": "material",
 			"title": "Stone Source Depleted"
@@ -93130,6 +93310,11 @@
 			"uid": "a71bd979-e548-46d1-94d3-b79591b2dd8a.material.mask",
 			"type": "material",
 			"title": "Treasure Chest T3"
+		},
+		{
+			"uid": "a7259a97-e7fc-4d7a-afae-4838a23bb402",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Seven Tokens Glow"
 		},
 		{
 			"uid": "a7328901-abed-47aa-88e5-d5044851bb9f",
@@ -93250,6 +93435,11 @@
 			"uid": "aa7d6ec3-c9dd-4921-a2ce-fbb239c2f291",
 			"type": "artwork",
 			"title": "Dwarf Tea Break Volumetric Normal"
+		},
+		{
+			"uid": "aae1a5db-6f2e-446f-93f7-9cafa57eb3a2",
+			"type": "artwork",
+			"title": "Dirty Feather Duster Albedo"
 		},
 		{
 			"uid": "aaecdd7d-3a39-4e82-92fb-0c8b361870b7.material.mask",
@@ -93642,6 +93832,11 @@
 			"title": "Empty Wicker Basket Specular"
 		},
 		{
+			"uid": "b02e1b00-0a3e-4e11-b11c-e5be935b5e94",
+			"type": "artwork",
+			"title": "Isometric Boarded Waygate Roughness"
+		},
+		{
 			"uid": "b03deb09-2439-439d-963f-f823839c91e8.material.mask",
 			"type": "material",
 			"title": "Arrow Down"
@@ -93760,6 +93955,11 @@
 			"uid": "b2e6ae80-2f94-4a73-8e72-a7ce2940727f",
 			"type": "artwork",
 			"title": "Pickaxe Metallic"
+		},
+		{
+			"uid": "b308662c-cc6a-4b58-968f-b64d86d3ed2d",
+			"type": "artwork",
+			"title": "Isometric Boarded Waygate Normal"
 		},
 		{
 			"uid": "b317c3b2-f559-4154-894a-b38e7e8d80a0.material.mask",
@@ -93900,6 +94100,11 @@
 			"uid": "b63d4052-6fb3-4475-8f26-1c05b4805caf.material.mask",
 			"type": "material",
 			"title": "Pumpkin Farm"
+		},
+		{
+			"uid": "b6460775-3529-45c9-a049-bba8f40fb858",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Normal"
 		},
 		{
 			"uid": "b681gtair0i22okcvoweaviz",
@@ -94252,6 +94457,11 @@
 			"title": "Corrupted British Shorthair Kitten"
 		},
 		{
+			"uid": "be323c4f-036c-410f-88de-ae70e36990fb",
+			"type": "artwork",
+			"title": "Isometric Broken Waygate Albedo"
+		},
+		{
 			"uid": "be337ad4-9bdf-4253-b406-5f2f6b7b3c96.material.mask",
 			"type": "material",
 			"title": "Dye Workshop Beer"
@@ -94587,6 +94797,11 @@
 			"title": "Green Paint Cauldron"
 		},
 		{
+			"uid": "c25cb941-d8d0-44e2-b5c8-71ae6ec0d5e5",
+			"type": "artwork",
+			"title": "Isometric Stone Portal Normal"
+		},
+		{
 			"uid": "c2c8ec20-468f-496e-bf5a-1b90da484d1d.material.mask",
 			"type": "material",
 			"title": "Spoiled Cutting Board With Bread"
@@ -94640,6 +94855,11 @@
 			"uid": "c46da5c4-e7d1-42ca-8179-2252df531da4.material.mask",
 			"type": "material",
 			"title": "Wine Bath"
+		},
+		{
+			"uid": "c48fb647-e957-4dfa-b4f1-b3e02cdfc0b3",
+			"type": "artwork",
+			"title": "Isometric Boarded Waygate Metallic"
 		},
 		{
 			"uid": "c4901d52-c443-49a4-b43f-e96e16b969c3.material.mask",
@@ -94862,11 +95082,6 @@
 			"title": "Clean Painters Brush Roughness"
 		},
 		{
-			"uid": "caa292a2-f406-4668-8c43-033d3d055ffb",
-			"type": "artwork",
-			"title": "Order Workshop Cottage Roughness"
-		},
-		{
 			"uid": "cac3c82a-6038-49e6-bd5a-36a050fdb886",
 			"type": "artwork",
 			"title": "Abstract Clutter Translucency"
@@ -94925,6 +95140,11 @@
 			"uid": "cc59b0f2-6ca2-4751-87e4-6e55e6af8dd6",
 			"type": "artwork",
 			"title": "Crossed Key Banner Thickness"
+		},
+		{
+			"uid": "ccc63608-9a9c-4ed8-974d-04456c61b2f6",
+			"type": "artwork",
+			"title": "Burning Waygate Emission"
 		},
 		{
 			"uid": "ccf18cbb-4abf-4cca-a44a-c2aa9f0a9257.material.mask",
@@ -95035,6 +95255,11 @@
 			"uid": "cfc3812e-4d26-4a81-8c80-e66cf2fff8e3.material.mask",
 			"type": "material",
 			"title": "Copper Pan"
+		},
+		{
+			"uid": "cfe700fd-3878-4da8-a189-816c5854af9c",
+			"type": "artwork",
+			"title": "Dirty Feather Duster Roughness"
 		},
 		{
 			"uid": "cfixrs2tbrg5ch8iz0fr0fcz",
@@ -95307,6 +95532,11 @@
 			"title": "Badly Trimmed Beagle"
 		},
 		{
+			"uid": "d25535a2-3e4b-45fc-a6ad-e038ce4f80bb",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Albedo"
+		},
+		{
 			"uid": "d25df40b-3489-4d0f-ab1e-d52cce8c8e12.material.mask",
 			"type": "material",
 			"title": "Bio Waste"
@@ -95330,6 +95560,11 @@
 			"uid": "d324528e-d7e1-49f8-a1bc-08e54669ddd5.material.mask",
 			"type": "material",
 			"title": "Flour"
+		},
+		{
+			"uid": "d3453a7f-4d77-4c7b-91eb-a1e485058773",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Construction Albedo"
 		},
 		{
 			"uid": "d353bd9c-89eb-49f9-8478-0a9cf4371d26.material.mask",
@@ -95492,6 +95727,11 @@
 			"title": "Low Bookshelf Albedo"
 		},
 		{
+			"uid": "d737a4d4-2110-43ef-be40-23a43e7c9b7f",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Construction Normal"
+		},
+		{
 			"uid": "d73a7e26-e74b-44be-aef1-e8af3e281a24",
 			"type": "artwork",
 			"title": "Garden Smoke Clouds"
@@ -95515,6 +95755,11 @@
 			"uid": "d7ba9a29-499d-4990-8c30-5cd6617aacd3",
 			"type": "artwork",
 			"title": "Spoiled Raw Game Meat Transmission"
+		},
+		{
+			"uid": "d7d055af-9480-4390-b510-957e556c739f",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Seven Tokens Albedo"
 		},
 		{
 			"uid": "d7unvnxj20tv0rbzcblkf49i",
@@ -96042,6 +96287,11 @@
 			"title": "Butcher"
 		},
 		{
+			"uid": "e296f324-81c2-4a34-82af-b040e3dd798e",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Garden Glow"
+		},
+		{
 			"uid": "e30af94d-5275-43aa-adab-c3c6468277a3.material.mask",
 			"type": "material",
 			"title": "Mana Reservoir"
@@ -96125,6 +96375,11 @@
 			"uid": "e52e0beb-66d3-44e5-8e96-26e3fefcb2ed.material.mask",
 			"type": "material",
 			"title": "Well Fed Sheep"
+		},
+		{
+			"uid": "e5433ca5-bdbc-442e-8ada-b6ac0bb0ea01",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Water Glow"
 		},
 		{
 			"uid": "e5447f0c-a8d2-451e-bbe7-86e352c2ac06",
@@ -96212,6 +96467,11 @@
 			"title": "Dirty Blue Lens Metallic"
 		},
 		{
+			"uid": "e772b500-1d70-4051-9661-472430984b34",
+			"type": "artwork",
+			"title": "Isometric Ornate Waygate Roughness"
+		},
+		{
 			"uid": "e7750wb583gmvrnv02pjwov0",
 			"type": "artwork",
 			"title": "Suit Of Armour Shielding Its Eyes"
@@ -96220,6 +96480,11 @@
 			"uid": "e7be2120-aa72-4457-ba31-7a3db4ced7c5.material.mask",
 			"type": "material",
 			"title": "Spoiled Hop Seed"
+		},
+		{
+			"uid": "e7c086ae-5c76-44d9-ad18-99f616371b5b",
+			"type": "artwork",
+			"title": "Isometric Partly Unboarded Waygate Metallic"
 		},
 		{
 			"uid": "e80b0296-eacd-432d-bd88-28088fb3ee71.material.mask",
@@ -96497,6 +96762,11 @@
 			"title": "Dirty Knife"
 		},
 		{
+			"uid": "ef839d22-e76e-4d48-905c-d563e7c96e1e",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Water Albedo"
+		},
+		{
 			"uid": "ef9f3338-4db1-408b-8505-1448170bb869.material.mask",
 			"type": "material",
 			"title": "Burned Sack With Corn Kernels"
@@ -96722,6 +96992,11 @@
 			"title": "Cotton Fabric Albedo"
 		},
 		{
+			"uid": "f1b03f83-09b6-446f-9869-ebe0dc8275ef",
+			"type": "artwork",
+			"title": "Isometric Broken Waygate Roughness"
+		},
+		{
 			"uid": "f1cd8223-b50b-4959-ab5d-fee4e9c106b8",
 			"type": "artwork",
 			"title": "Sleeping King Portrait Specular"
@@ -96942,9 +97217,19 @@
 			"title": "Worn Cobblestones"
 		},
 		{
+			"uid": "f640f52c-b765-4b76-9790-de157d7948f2",
+			"type": "artwork",
+			"title": "Isometric Ornate Waygate Metallic"
+		},
+		{
 			"uid": "f644586b-dbfd-45ec-a228-6a93d3785e53.material.mask",
 			"type": "material",
 			"title": "Fertilized Hop Field"
+		},
+		{
+			"uid": "f6bf36da-5bac-4292-9453-3c984ff3fa22",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Stories Glow"
 		},
 		{
 			"uid": "f6c8eaef-1dd6-49b8-be63-8d5685b8be55.material.mask",
@@ -97140,6 +97425,11 @@
 			"uid": "fb1e4jt1jb1gdoxfs3bgdwey",
 			"type": "artwork",
 			"title": "Cauldron With Molasses"
+		},
+		{
+			"uid": "fb3b9bf4-d3ad-4bd3-b763-6862ebbfb512",
+			"type": "artwork",
+			"title": "Isometric Partly Unboarded Waygate Roughness"
 		},
 		{
 			"uid": "fb3c2f7c-f23e-4d7a-86c8-e8ebf0e4a85b.material.mask",

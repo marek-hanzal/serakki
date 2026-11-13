@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794561181324,
+	"revision": 1794568773105,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -1679,129 +1679,6 @@
 				"ui": "detail",
 				"uid": "1d4ee670-2527-55e9-8bc5-f904f8106ae2"
 			},
-			"2ae0b255-bbc3-4705-a321-6418b8e731be": {
-				"artwork": {
-					"materialUid": "81f510f2-6d32-459a-90cf-80def7830f26",
-					"scale": 1
-				},
-				"conditions": [
-					{
-						"root": {
-							"min": 1,
-							"not": false,
-							"query": {
-								"distance": "close",
-								"selector": {
-									"itemUid": "dd5b57bf-23ed-40df-8bb9-2ae8619b6f44",
-									"type": "item"
-								}
-							},
-							"type": "range"
-						},
-						"title": "Ready Sign beside the oven",
-						"uid": "4494fbdd-a44f-460b-a9ca-2a5058f53fc1"
-					}
-				],
-				"description": "A Ready Sign beside this oven permits an immediate start when the oven is idle and an Apple Skewer is available. Orders select the eight-second roasting action; the two-second action remains the manual Default.",
-				"lighting": {
-					"occlusionColor": "#241B30",
-					"shadow": true,
-					"shadowOffset": {
-						"x": 0,
-						"y": 0
-					},
-					"source": {
-						"color": "#F9B980",
-						"intensity": 5,
-						"itemTint": {
-							"color": "#FFB867",
-							"strength": 1
-						},
-						"radius": 8,
-						"saturation": 1
-					}
-				},
-				"production": {
-					"lines": [
-						{
-							"description": "Roast a Skewer",
-							"input": [
-								{
-									"quantity": 1,
-									"query": {
-										"distance": "any",
-										"selector": {
-											"itemUid": "e0d092e6-7c58-4716-a1e1-9445cb5b6505",
-											"type": "item"
-										}
-									},
-									"type": "materials"
-								}
-							],
-							"outcome": {
-								"outcome": [
-									{
-										"itemUid": "f759145e-dadd-4ddc-9d16-cd6701f4f428",
-										"placement": "drop",
-										"quantity": {
-											"max": 1,
-											"min": 1
-										},
-										"subject": "item",
-										"type": "item"
-									}
-								],
-								"type": "sequence"
-							},
-							"runWhile": "4494fbdd-a44f-460b-a9ca-2a5058f53fc1",
-							"runtimeMs": 2000,
-							"title": "Roast a Skewer",
-							"ui": "default",
-							"uid": "96c02cf1-d770-4859-98f0-61f9f3aca4d9"
-						},
-						{
-							"description": "Roast a Skewer",
-							"input": [
-								{
-									"quantity": 1,
-									"query": {
-										"distance": "any",
-										"selector": {
-											"itemUid": "e0d092e6-7c58-4716-a1e1-9445cb5b6505",
-											"type": "item"
-										}
-									},
-									"type": "materials"
-								}
-							],
-							"outcome": {
-								"outcome": [
-									{
-										"itemUid": "f759145e-dadd-4ddc-9d16-cd6701f4f428",
-										"placement": "drop",
-										"quantity": {
-											"max": 1,
-											"min": 1
-										},
-										"subject": "item",
-										"type": "item"
-									}
-								],
-								"type": "sequence"
-							},
-							"runWhile": "4494fbdd-a44f-460b-a9ca-2a5058f53fc1",
-							"runtimeMs": 8000,
-							"title": "Roast a Skewer",
-							"ui": "default",
-							"uid": "5ad1f2df-eea4-440d-b167-613a161f5f9b"
-						}
-					]
-				},
-				"title": "Workshop Oven",
-				"trigger": "open",
-				"ui": "production",
-				"uid": "2ae0b255-bbc3-4705-a321-6418b8e731be"
-			},
 			"3434d022-8093-55b6-93ed-582c66e6530b": {
 				"artwork": {
 					"materialUid": "f7b048f8-28c9-5f69-861d-250b1afff1be",
@@ -1868,58 +1745,6 @@
 				"trigger": "open",
 				"ui": "detail",
 				"uid": "7224a99d-180f-5827-845a-27cff86d8970"
-			},
-			"7ab7a29a-5c5c-4b63-9eac-0f610113f0db": {
-				"artwork": {
-					"alternatives": [
-						{
-							"conditionUid": "a3ea90b2-9290-4aef-b55a-aebdfc0ca91a",
-							"materialUid": "acd5af5c-b665-498a-84d9-f79cd9b0f43d"
-						}
-					],
-					"materialUid": "4cf12d9f-e07d-4511-8bbe-21d7b4b14ec0",
-					"scale": 1
-				},
-				"conditions": [
-					{
-						"root": {
-							"max": 1079.9999,
-							"min": 360,
-							"not": true,
-							"type": "time"
-						},
-						"title": "Outside daylight hours",
-						"uid": "a3ea90b2-9290-4aef-b55a-aebdfc0ca91a"
-					}
-				],
-				"description": "A little workshop with a bell by the window and more orders than oven space.",
-				"production": {
-					"lines": [
-						{
-							"input": [],
-							"outcome": {
-								"outcome": [
-									{
-										"space": {
-											"spaceUid": "a027c5e1-f1fa-4b2e-9668-955dabfc18bf",
-											"type": "space"
-										},
-										"type": "space"
-									}
-								],
-								"type": "sequence"
-							},
-							"runtimeMs": 0,
-							"title": "Enter the Workshop",
-							"ui": "simple",
-							"uid": "5a1b3dd9-6b59-49d4-81c0-8abcf6c170ae"
-						}
-					]
-				},
-				"title": "Order Workshop",
-				"trigger": "action",
-				"ui": "action",
-				"uid": "7ab7a29a-5c5c-4b63-9eac-0f610113f0db"
 			},
 			"82023cde-e59d-516c-8d39-f1abc41fbe00": {
 				"artwork": {
@@ -2074,51 +1899,6 @@
 				"trigger": "open",
 				"ui": "detail",
 				"uid": "93fad8b9-0eca-52a7-b79e-ae4446267d50"
-			},
-			"9cd73b85-494b-43af-9cf0-9e52f821f88a": {
-				"artwork": {
-					"materialUid": "0d4d4f0b-d3d2-4727-8d35-bee841340567",
-					"scale": 1
-				},
-				"conditions": [],
-				"description": "## The Order Workshop\n\nWrite a ticket and leave it beside this desk. Each ticket tries once per second to start **Roast a Skewer — 8 seconds** on an idle, ready oven. An Apple Skewer must already be available. The ticket is consumed atomically only when an oven starts paid work. A busy oven, missing Ready Sign or missing skewer leaves the ticket for a later pulse.\n\nClick the Supply Crate to send a skewer, then watch the oven work. Move the Ready Sign beside another oven to change which can start. Paid work pauses when its sign is removed and resumes when the sign returns. The two-second roasting recipe remains available manually.",
-				"production": {
-					"lines": [
-						{
-							"description": "Write a Ticket",
-							"input": [],
-							"outcome": {
-								"outcome": [
-									{
-										"itemUid": "c3139b64-654e-4d60-849d-38555b18f18c",
-										"placement": "drop",
-										"quantity": {
-											"max": 1,
-											"min": 1
-										},
-										"subject": "item",
-										"target": {
-											"spaceUid": "a027c5e1-f1fa-4b2e-9668-955dabfc18bf",
-											"type": "position",
-											"x": 1,
-											"y": 3
-										},
-										"type": "item"
-									}
-								],
-								"type": "sequence"
-							},
-							"runtimeMs": 0,
-							"title": "Write a Ticket",
-							"ui": "default",
-							"uid": "054914df-0b27-47db-95cf-30ee7eb0bf95"
-						}
-					]
-				},
-				"title": "Order Desk",
-				"trigger": "open",
-				"ui": "production",
-				"uid": "9cd73b85-494b-43af-9cf0-9e52f821f88a"
 			},
 			"9d56652b-edd6-527d-91da-fa9a4ff5915b": {
 				"artwork": {
@@ -5951,41 +5731,6 @@
 				"ui": "detail",
 				"uid": "bbb3193vsc6zlxjqu7ogjimf"
 			},
-			"bc539cf6-9b0c-4fee-91dc-e8b7bfb2e19e": {
-				"artwork": {
-					"materialUid": "898085c8-e375-451a-b3e6-c71f5f11ccb7",
-					"scale": 1
-				},
-				"conditions": [],
-				"description": "Return to Homeland. The workshop continues to keep its accepted orders.",
-				"production": {
-					"lines": [
-						{
-							"input": [],
-							"outcome": {
-								"outcome": [
-									{
-										"space": {
-											"spaceUid": "ocorn4h6vnhdzj601ydz39h8",
-											"type": "space"
-										},
-										"type": "space"
-									}
-								],
-								"type": "sequence"
-							},
-							"runtimeMs": 0,
-							"title": "Return to Homeland",
-							"ui": "simple",
-							"uid": "faef8c1f-1007-4e3f-91e9-c9d5054a8f0f"
-						}
-					]
-				},
-				"title": "Homeland Door",
-				"trigger": "action",
-				"ui": "action",
-				"uid": "bc539cf6-9b0c-4fee-91dc-e8b7bfb2e19e"
-			},
 			"beh1djgefnl50oojlp42wanx": {
 				"artwork": {
 					"materialUid": "50fc9e57-9940-45b5-a688-c89c3a0bafdf",
@@ -6817,6 +6562,14 @@
 				},
 				"conditions": [],
 				"description": "The bridge is built, but its seven sockets are empty. The first is marked with three small colours: bring the Gallery Insight Token.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
 				"title": "Homeward Bridge — Seven Empty Sockets",
 				"trigger": "open",
 				"ui": "detail",
@@ -7245,6 +6998,24 @@
 				},
 				"conditions": [],
 				"description": "The book is seated. One socket remains, marked with a ghost and lantern: bring the Spectral Family Seal from the Haunted Castle.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFD3A0",
+						"intensity": 1.53,
+						"itemTint": {
+							"color": "#FFD3A0",
+							"strength": 0.8
+						},
+						"radius": 4.8,
+						"saturation": 1
+					}
+				},
 				"title": "Homeward Bridge — Stories Remembered",
 				"trigger": "open",
 				"ui": "detail",
@@ -7328,57 +7099,6 @@
 				"trigger": "open",
 				"ui": "detail",
 				"uid": "c1zmjupx0v41vowk6jjm9230"
-			},
-			"c3139b64-654e-4d60-849d-38555b18f18c": {
-				"artwork": {
-					"materialUid": "a313fecc-1824-42c7-90da-f171af1930a9",
-					"scale": 1
-				},
-				"conditions": [
-					{
-						"root": {
-							"min": 1,
-							"not": false,
-							"query": {
-								"distance": "close",
-								"selector": {
-									"itemUid": "9cd73b85-494b-43af-9cf0-9e52f821f88a",
-									"type": "item"
-								}
-							},
-							"type": "range"
-						},
-						"title": "Beside the Order Desk",
-						"uid": "87863261-2657-4d3e-a29a-c1e19ae94e2b"
-					}
-				],
-				"description": "Leave this ticket beside the Order Desk. It stays here until an oven accepts one order. Its acceptance and consumption happen together.",
-				"interval": [
-					{
-						"available": "87863261-2657-4d3e-a29a-c1e19ae94e2b",
-						"intervalMs": 1000,
-						"outcome": [
-							{
-								"productionUid": "5ad1f2df-eea4-440d-b167-613a161f5f9b",
-								"target": {
-									"distance": "any",
-									"itemUid": "2ae0b255-bbc3-4705-a321-6418b8e731be",
-									"type": "query"
-								},
-								"type": "order"
-							},
-							{
-								"type": "remove"
-							}
-						],
-						"type": "sequence",
-						"uid": "edc7e7d3-a855-48cd-8a98-603a7ea80039"
-					}
-				],
-				"title": "Workshop Order Ticket",
-				"trigger": "open",
-				"ui": "detail",
-				"uid": "c3139b64-654e-4d60-849d-38555b18f18c"
 			},
 			"c3e2lonxl906qrcf1s19o35u": {
 				"artwork": {
@@ -8039,11 +7759,11 @@
 						"y": 0
 					},
 					"source": {
-						"color": "#57E3DF",
-						"intensity": 3,
+						"color": "#80B8FF",
+						"intensity": 2.8,
 						"itemTint": {
-							"color": "#64DCD8",
-							"strength": 1
+							"color": "#80B8FF",
+							"strength": 0.8
 						},
 						"radius": 6,
 						"saturation": 1
@@ -9695,18 +9415,6 @@
 				"ui": "detail",
 				"uid": "d95ia1wikdp4qcrv34rnktr8"
 			},
-			"dd5b57bf-23ed-40df-8bb9-2ae8619b6f44": {
-				"artwork": {
-					"materialUid": "04ad0246-cc17-4a92-85c5-553b989623c9",
-					"scale": 1
-				},
-				"conditions": [],
-				"description": "Move this sign beside an oven to let it accept orders. At the start it opens the farther oven, so the nearer closed oven is skipped.",
-				"title": "Workshop Ready Sign",
-				"trigger": "open",
-				"ui": "detail",
-				"uid": "dd5b57bf-23ed-40df-8bb9-2ae8619b6f44"
-			},
 			"df5ollb363jh3o392jpk1qo4": {
 				"artwork": {
 					"materialUid": "e702e603-3999-4738-8032-73bc14cdd0cb",
@@ -10404,18 +10112,6 @@
 				"ui": "detail",
 				"uid": "dww7h9jvdwn95z95zdqo8kqa"
 			},
-			"e0d092e6-7c58-4716-a1e1-9445cb5b6505": {
-				"artwork": {
-					"materialUid": "85a1e537-95de-451f-865a-cbdf3c3825e1",
-					"scale": 1
-				},
-				"conditions": [],
-				"description": "One skewer supplies one roast. Supply delivery and roasting begin only after the order is accepted.",
-				"title": "Workshop Apple Skewer",
-				"trigger": "open",
-				"ui": "detail",
-				"uid": "e0d092e6-7c58-4716-a1e1-9445cb5b6505"
-			},
 			"e0eym9rijh5cdmmpmx4ww0ib": {
 				"artwork": {
 					"materialUid": "8afaeafb-1388-420f-94bd-34d6a0c656d9",
@@ -11094,11 +10790,11 @@
 						"y": 0
 					},
 					"source": {
-						"color": "#57E3DF",
-						"intensity": 3,
+						"color": "#80B8FF",
+						"intensity": 2.8,
 						"itemTint": {
-							"color": "#64DCD8",
-							"strength": 1
+							"color": "#80B8FF",
+							"strength": 0.8
 						},
 						"radius": 6,
 						"saturation": 1
@@ -11214,6 +10910,14 @@
 				},
 				"conditions": [],
 				"description": "The arch has collapsed and its light is gone. Fine stonework could mend the frame.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
 				"title": "Broken Gallery Portal",
 				"trigger": "open",
 				"ui": "detail",
@@ -12472,11 +12176,11 @@
 						"y": 0
 					},
 					"source": {
-						"color": "#57E3DF",
-						"intensity": 3,
+						"color": "#80B8FF",
+						"intensity": 2.8,
 						"itemTint": {
-							"color": "#64DCD8",
-							"strength": 1
+							"color": "#80B8FF",
+							"strength": 0.8
 						},
 						"radius": 6,
 						"saturation": 1
@@ -12635,6 +12339,14 @@
 				},
 				"conditions": [],
 				"description": "The arch has collapsed and its light is gone. Fine stonework could mend the frame.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
 				"title": "Broken Gallery Portal",
 				"trigger": "open",
 				"ui": "detail",
@@ -23943,57 +23655,6 @@
 				"ui": "detail",
 				"uid": "f5wc4hymvfpgq6r60lfsc8av"
 			},
-			"f668678f-613d-4178-a8f6-e4a4af5ad4e2": {
-				"artwork": {
-					"materialUid": "0203037d-9b7b-4ea2-806e-8212fddecb3f",
-					"scale": 1
-				},
-				"conditions": [],
-				"description": "Click **Prepare a Skewer** to supply the oven before placing an order. Work starts only when the complete recipe is ready.",
-				"production": {
-					"lines": [
-						{
-							"description": "Prepare a Skewer",
-							"input": [],
-							"outcome": {
-								"outcome": [
-									{
-										"itemUid": "e0d092e6-7c58-4716-a1e1-9445cb5b6505",
-										"placement": "drop",
-										"quantity": {
-											"max": 1,
-											"min": 1
-										},
-										"subject": "item",
-										"type": "item"
-									}
-								],
-								"type": "sequence"
-							},
-							"runtimeMs": 0,
-							"title": "Prepare a Skewer",
-							"ui": "default",
-							"uid": "54c5ac37-8ef1-4139-a5a6-055013463b42"
-						}
-					]
-				},
-				"title": "Workshop Supply Crate",
-				"trigger": "action",
-				"ui": "production",
-				"uid": "f668678f-613d-4178-a8f6-e4a4af5ad4e2"
-			},
-			"f759145e-dadd-4ddc-9d16-cd6701f4f428": {
-				"artwork": {
-					"materialUid": "d8bfe10a-e996-429a-b9cd-f428888d2707",
-					"scale": 1
-				},
-				"conditions": [],
-				"description": "A completed order from the workshop oven. The ticket ordered the work; ordinary Production delivered this roast.",
-				"title": "Workshop Roast",
-				"trigger": "open",
-				"ui": "detail",
-				"uid": "f759145e-dadd-4ddc-9d16-cd6701f4f428"
-			},
 			"f892h6exd9w87ueu180rakvi": {
 				"artwork": {
 					"materialUid": "d26d7256-bf04-442f-88b5-7a4c4b2211c3",
@@ -25812,6 +25473,24 @@
 						"uid": "640b08c1fa10bcb30936e4de"
 					}
 				],
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#B990FF",
+						"intensity": 2.8,
+						"itemTint": {
+							"color": "#B990FF",
+							"strength": 0.8
+						},
+						"radius": 6,
+						"saturation": 1
+					}
+				},
 				"production": {
 					"lines": [
 						{
@@ -28355,6 +28034,24 @@
 						"uid": "dea89175a5e7e84896bf4126"
 					}
 				],
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFC16D",
+						"intensity": 2.8,
+						"itemTint": {
+							"color": "#FFC16D",
+							"strength": 0.8
+						},
+						"radius": 6,
+						"saturation": 1
+					}
+				},
 				"production": {
 					"lines": [
 						{
@@ -28735,11 +28432,11 @@
 						"y": 0
 					},
 					"source": {
-						"color": "#57E3DF",
-						"intensity": 3,
+						"color": "#80B8FF",
+						"intensity": 2.8,
 						"itemTint": {
-							"color": "#64DCD8",
-							"strength": 1
+							"color": "#80B8FF",
+							"strength": 0.8
 						},
 						"radius": 6,
 						"saturation": 1
@@ -32872,6 +32569,14 @@
 				},
 				"conditions": [],
 				"description": "Fit mica to catch the light, gold around the sockets, pigment crust for the coloured inlay, and the brass shim beneath the uneven footing. The seven sockets will be ready for their tokens.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
 				"title": "Homeward Bridge — Stone Span",
 				"trigger": "open",
 				"ui": "detail",
@@ -35628,6 +35333,24 @@
 				},
 				"conditions": [],
 				"description": "The garden has a place here, however you left it. A waterdrop marks the next socket: bring the Cistern Insight Token.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFD3A0",
+						"intensity": 0.99,
+						"itemTint": {
+							"color": "#FFD3A0",
+							"strength": 0.8
+						},
+						"radius": 3.9,
+						"saturation": 1
+					}
+				},
 				"title": "Homeward Bridge — Garden Remembered",
 				"trigger": "open",
 				"ui": "detail",
@@ -37619,6 +37342,14 @@
 				},
 				"conditions": [],
 				"description": "A few patient stones mark the beginning of a way home. One Stone Block and one Marble Block will make the pale stone span.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
 				"title": "Homeward Bridge — Foundation",
 				"trigger": "open",
 				"ui": "detail",
@@ -39286,6 +39017,24 @@
 						"uid": "66e350d743ec4adbc730df23"
 					}
 				],
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFC16D",
+						"intensity": 2.8,
+						"itemTint": {
+							"color": "#FFC16D",
+							"strength": 0.8
+						},
+						"radius": 6,
+						"saturation": 1
+					}
+				},
 				"production": {
 					"lines": [
 						{
@@ -39566,6 +39315,24 @@
 						"uid": "3f8174174f21cc6f3b621bcd"
 					}
 				],
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFC16D",
+						"intensity": 2.8,
+						"itemTint": {
+							"color": "#FFC16D",
+							"strength": 0.8
+						},
+						"radius": 6,
+						"saturation": 1
+					}
+				},
 				"production": {
 					"lines": [
 						{
@@ -41417,18 +41184,6 @@
 				"ui": "detail",
 				"uid": "mmyfh8drlewbvfzpgs6n911w"
 			},
-			"mobfnashzmnya5hyhc1rkik1": {
-				"artwork": {
-					"materialUid": "04ad0246-cc17-4a92-85c5-553b989623c9",
-					"scale": 1
-				},
-				"conditions": [],
-				"description": "There is something written here, somewhere under all that dust.",
-				"title": "Dusty Sign",
-				"trigger": "open",
-				"ui": "detail",
-				"uid": "mobfnashzmnya5hyhc1rkik1"
-			},
 			"mpzmqpy6i3qvt9jnx1af2vry": {
 				"artwork": {
 					"materialUid": "414c0b0b-7607-4a76-bd19-a734a39694ac",
@@ -42184,6 +41939,24 @@
 				},
 				"conditions": [],
 				"description": "The waterdrop is seated. A small fossil marks the next socket: bring either Mine Insight Token.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFD3A0",
+						"intensity": 1.17,
+						"itemTint": {
+							"color": "#FFD3A0",
+							"strength": 0.8
+						},
+						"radius": 4.2,
+						"saturation": 1
+					}
+				},
 				"title": "Homeward Bridge — Water Remembered",
 				"trigger": "open",
 				"ui": "detail",
@@ -44589,6 +44362,14 @@
 				},
 				"conditions": [],
 				"description": "An empty arch, waiting for the light of an orb seated in the old stonework.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
 				"title": "Dormant Gallery Portal",
 				"trigger": "open",
 				"ui": "detail",
@@ -45194,96 +44975,6 @@
 							"type": "item"
 						},
 						"uid": "1af87470-77a3-4966-9c3a-d4c30279b622"
-					},
-					{
-						"dragged": {
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							],
-							"type": "sequence"
-						},
-						"on": "apply",
-						"receiver": {
-							"outcome": [
-								{
-									"itemUid": "pxthajgs1nny8aa8uh41ryaf",
-									"type": "replace"
-								},
-								{
-									"itemUid": "bamw90pb6g4byocoar2igt97",
-									"placement": "drop",
-									"quantity": {
-										"max": 1,
-										"min": 1
-									},
-									"subject": "item",
-									"type": "item"
-								},
-								{
-									"itemUid": "d95ia1wikdp4qcrv34rnktr8",
-									"placement": "drop",
-									"quantity": {
-										"max": 1,
-										"min": 1
-									},
-									"subject": "item",
-									"type": "item"
-								}
-							],
-							"type": "sequence"
-						},
-						"selector": {
-							"itemUid": "pq85fwc5jogp4uogpkq98rka",
-							"type": "item"
-						},
-						"uid": "84a257549db24f00a6748303"
-					},
-					{
-						"dragged": {
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							],
-							"type": "sequence"
-						},
-						"on": "apply",
-						"receiver": {
-							"outcome": [
-								{
-									"itemUid": "pxthajgs1nny8aa8uh41ryaf",
-									"type": "replace"
-								},
-								{
-									"itemUid": "bamw90pb6g4byocoar2igt97",
-									"placement": "drop",
-									"quantity": {
-										"max": 1,
-										"min": 1
-									},
-									"subject": "item",
-									"type": "item"
-								},
-								{
-									"itemUid": "d95ia1wikdp4qcrv34rnktr8",
-									"placement": "drop",
-									"quantity": {
-										"max": 1,
-										"min": 1
-									},
-									"subject": "item",
-									"type": "item"
-								}
-							],
-							"type": "sequence"
-						},
-						"selector": {
-							"itemUid": "qonsh6mo74civmxos5pum145",
-							"type": "item"
-						},
-						"uid": "95d9d8952e24aeaff4f865db"
 					},
 					{
 						"dragged": {
@@ -47635,33 +47326,6 @@
 						"receiver": {
 							"outcome": [
 								{
-									"itemUid": "vj1wvy1x3rj5qawcfrgfbx8f",
-									"type": "replace"
-								}
-							],
-							"type": "sequence"
-						},
-						"selector": {
-							"itemUid": "mobfnashzmnya5hyhc1rkik1",
-							"type": "item"
-						},
-						"uid": "590188a086707a3747e81e18"
-					},
-					{
-						"dragged": {
-							"outcome": [
-								{
-									"placement": "drop",
-									"subject": "self",
-									"type": "item"
-								}
-							],
-							"type": "sequence"
-						},
-						"on": "apply",
-						"receiver": {
-							"outcome": [
-								{
 									"itemUid": "p8b7bc0h3121u2ycwz1sxi3b",
 									"type": "replace"
 								},
@@ -48763,6 +48427,24 @@
 						"uid": "b49833fde86b0ed835703920"
 					}
 				],
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#B990FF",
+						"intensity": 2.8,
+						"itemTint": {
+							"color": "#B990FF",
+							"strength": 0.8
+						},
+						"radius": 6,
+						"saturation": 1
+					}
+				},
 				"production": {
 					"lines": [
 						{
@@ -48924,6 +48606,45 @@
 				},
 				"conditions": [],
 				"description": "A mysterious gateway sealed with nailed planks. Find a way through.",
+				"interactions": [
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "receive",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "pxthajgs1nny8aa8uh41ryaf",
+									"type": "replace"
+								},
+								{
+									"itemUid": "d95ia1wikdp4qcrv34rnktr8",
+									"placement": "drop",
+									"quantity": {
+										"max": 1,
+										"min": 1
+									},
+									"subject": "item",
+									"type": "item"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"groupUid": "6cd6d395-38f8-46d0-a996-14e0505b11b8",
+							"type": "group"
+						},
+						"uid": "330cad63-229d-4e92-bcc0-783bd4ea267f"
+					}
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -48932,13 +48653,13 @@
 						"y": 0
 					},
 					"source": {
-						"color": "#57E3DF",
-						"intensity": 3,
+						"color": "#80B8FF",
+						"intensity": 0.7,
 						"itemTint": {
-							"color": "#64DCD8",
-							"strength": 1
+							"color": "#80B8FF",
+							"strength": 0.8
 						},
-						"radius": 6,
+						"radius": 3,
 						"saturation": 1
 					}
 				},
@@ -49010,11 +48731,11 @@
 						"y": 0
 					},
 					"source": {
-						"color": "#57E3DF",
-						"intensity": 3,
+						"color": "#FFAD55",
+						"intensity": 3.5,
 						"itemTint": {
-							"color": "#64DCD8",
-							"strength": 1
+							"color": "#FFAD55",
+							"strength": 0.8
 						},
 						"radius": 6,
 						"saturation": 1
@@ -49158,6 +48879,24 @@
 				},
 				"conditions": [],
 				"description": "The fossil rests in its socket. An open book marks the next: bring the Library Insight Token.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFD3A0",
+						"intensity": 1.3499999999999999,
+						"itemTint": {
+							"color": "#FFD3A0",
+							"strength": 0.8
+						},
+						"radius": 4.5,
+						"saturation": 1
+					}
+				},
 				"title": "Homeward Bridge — Stone Remembered",
 				"trigger": "open",
 				"ui": "detail",
@@ -50287,6 +50026,45 @@
 				},
 				"conditions": [],
 				"description": "Some boards have broken away. The passage is still blocked.",
+				"interactions": [
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"placement": "drop",
+									"subject": "self",
+									"type": "item"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "receive",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "pxthajgs1nny8aa8uh41ryaf",
+									"type": "replace"
+								},
+								{
+									"itemUid": "d95ia1wikdp4qcrv34rnktr8",
+									"placement": "drop",
+									"quantity": {
+										"max": 1,
+										"min": 1
+									},
+									"subject": "item",
+									"type": "item"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"groupUid": "6cd6d395-38f8-46d0-a996-14e0505b11b8",
+							"type": "group"
+						},
+						"uid": "06166228-f766-49cf-92bd-0d13dafcfaa9"
+					}
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -50295,13 +50073,13 @@
 						"y": 0
 					},
 					"source": {
-						"color": "#57E3DF",
-						"intensity": 3,
+						"color": "#80B8FF",
+						"intensity": 1.6,
 						"itemTint": {
-							"color": "#64DCD8",
-							"strength": 1
+							"color": "#80B8FF",
+							"strength": 0.8
 						},
-						"radius": 6,
+						"radius": 4.5,
 						"saturation": 1
 					}
 				},
@@ -51218,6 +50996,14 @@
 				},
 				"conditions": [],
 				"description": "An empty arch, waiting for the light of an orb seated in the old stonework.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
 				"title": "Dormant Gallery Portal",
 				"trigger": "open",
 				"ui": "detail",
@@ -52446,6 +52232,24 @@
 				},
 				"conditions": [],
 				"description": "The star is seated beside the colours. The next socket bears a leaf: bring either garden token.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFD3A0",
+						"intensity": 0.81,
+						"itemTint": {
+							"color": "#FFD3A0",
+							"strength": 0.8
+						},
+						"radius": 3.6,
+						"saturation": 1
+					}
+				},
 				"title": "Homeward Bridge — Stars Remembered",
 				"trigger": "open",
 				"ui": "detail",
@@ -52523,11 +52327,11 @@
 						"y": 0
 					},
 					"source": {
-						"color": "#57E3DF",
-						"intensity": 3,
+						"color": "#80B8FF",
+						"intensity": 2.8,
 						"itemTint": {
-							"color": "#64DCD8",
-							"strength": 1
+							"color": "#80B8FF",
+							"strength": 0.8
 						},
 						"radius": 6,
 						"saturation": 1
@@ -55810,6 +55614,14 @@
 				},
 				"conditions": [],
 				"description": "An empty arch, waiting for the light of an orb seated in the old stonework.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
 				"title": "Dormant Gallery Portal",
 				"trigger": "open",
 				"ui": "detail",
@@ -58356,6 +58168,14 @@
 				},
 				"conditions": [],
 				"description": "The arch has collapsed and its light is gone. Fine stonework could mend the frame.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
 				"title": "Broken Gallery Portal",
 				"trigger": "open",
 				"ui": "detail",
@@ -60728,8 +60548,8 @@
 					"scale": 1
 				},
 				"conditions": [],
-				"description": "THE GREAT COLLECTOR\n\nEven the finest key cannot compete with a truly magnificent likeness.\n\nPlease admire responsibly.",
-				"title": "The Great Collector's Sign",
+				"description": "## Those boards aren't a lock\n\nTake the **axe** from your backpack and drag it onto the boarded gateway. Keep going until the passage is clear — one swing may not be enough.\n\nThen **click the open portal** to enter Homeland. Opening the gate won't send you through by itself.\n\n**Taking things with you?** Drag them onto the open portal first. You can send your whole backpack through, with everything inside.\n\n> No need to pack up the entire clearing. You can always come back.",
+				"title": "A Way Through",
 				"trigger": "open",
 				"ui": "detail",
 				"uid": "vj1wvy1x3rj5qawcfrgfbx8f"
@@ -63179,6 +62999,24 @@
 				},
 				"conditions": [],
 				"description": "All seven memories are in place. The crossing is still quiet. Pour one Jar of Stardust onto it to kindle the way; the empty jar will remain.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFD3A0",
+						"intensity": 1.71,
+						"itemTint": {
+							"color": "#FFD3A0",
+							"strength": 0.8
+						},
+						"radius": 5.1,
+						"saturation": 1
+					}
+				},
 				"title": "Homeward Bridge — Ready To Kindle",
 				"trigger": "open",
 				"ui": "detail",
@@ -64198,11 +64036,11 @@
 						"y": 0
 					},
 					"source": {
-						"color": "#57E3DF",
-						"intensity": 3,
+						"color": "#80B8FF",
+						"intensity": 2.8,
 						"itemTint": {
-							"color": "#64DCD8",
-							"strength": 1
+							"color": "#80B8FF",
+							"strength": 0.8
 						},
 						"radius": 6,
 						"saturation": 1
@@ -64313,6 +64151,24 @@
 				},
 				"conditions": [],
 				"description": "Colour has found its place. A star is carved into the next socket: bring the Observatory Insight Token.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFD3A0",
+						"intensity": 0.63,
+						"itemTint": {
+							"color": "#FFD3A0",
+							"strength": 0.8
+						},
+						"radius": 3.3,
+						"saturation": 1
+					}
+				},
 				"title": "Homeward Bridge — Colours Remembered",
 				"trigger": "open",
 				"ui": "detail",
@@ -66072,14 +65928,14 @@
 						"y": 0
 					},
 					"source": {
-						"color": "#FFCE8D",
-						"intensity": 0.94,
+						"color": "#FFD3A0",
+						"intensity": 3.5,
 						"itemTint": {
-							"color": "#FFE2A2",
-							"strength": 0.52
+							"color": "#FFD3A0",
+							"strength": 0.8
 						},
-						"radius": 3.9,
-						"saturation": 0.85
+						"radius": 7,
+						"saturation": 1
 					}
 				},
 				"production": {
@@ -66216,14 +66072,14 @@
 						"y": 0
 					},
 					"source": {
-						"color": "#FFCE8D",
-						"intensity": 0.94,
+						"color": "#FFD3A0",
+						"intensity": 3.5,
 						"itemTint": {
-							"color": "#FFE2A2",
-							"strength": 0.52
+							"color": "#FFD3A0",
+							"strength": 0.8
 						},
-						"radius": 3.9,
-						"saturation": 0.85
+						"radius": 7,
+						"saturation": 1
 					}
 				},
 				"production": {
@@ -66676,11 +66532,11 @@
 						"y": 0
 					},
 					"source": {
-						"color": "#57E3DF",
-						"intensity": 3,
+						"color": "#80B8FF",
+						"intensity": 2.8,
 						"itemTint": {
-							"color": "#64DCD8",
-							"strength": 1
+							"color": "#80B8FF",
+							"strength": 0.8
 						},
 						"radius": 6,
 						"saturation": 1
@@ -82025,13 +81881,21 @@
 				"uid": "0679a508-0534-480a-a044-3bde216ff2b5"
 			},
 			{
-				"artworkUid": "d2b1ffb1-f451-482f-819a-d9146ea1a844",
+				"artworkUid": "b30336db-10ed-4786-9fed-947e0d425a61",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.91015625,
-						"left": 0.08203125,
-						"right": 0.91796875,
-						"top": 0.08984375
+						"bottom": 0.9921875,
+						"left": 0.068359375,
+						"right": 0.927734375,
+						"top": 0.025390625
+					},
+					"bloom": {
+						"height": 148,
+						"width": 148
+					},
+					"glowBloom": {
+						"height": 170,
+						"width": 170
 					},
 					"mask": {
 						"height": 512,
@@ -82039,22 +81903,43 @@
 						"width": 512
 					}
 				},
+				"emissive": {
+					"artworkUid": "140f0081-83ba-405b-b17b-4b223b1507c5",
+					"bloom": {
+						"intensity": 0.15,
+						"radius": 0.075
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.35
+				},
+				"glow": {
+					"artworkUid": "140f0081-83ba-405b-b17b-4b223b1507c5",
+					"bloom": {
+						"intensity": 0.35,
+						"radius": 0.16
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.65,
+					"offset": {
+						"x": 0,
+						"y": 0
+					}
+				},
 				"metallic": {
-					"artworkUid": "c2a968cc-47cc-4b30-aa23-7ac8f580d313",
+					"artworkUid": "2cf09fab-59e2-43b7-8699-651ef59dd7c1",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "a2c86872-3534-4adc-a8bb-f0e305076f76",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "3613dabb-5804-41e8-b994-eb68e1f060ff",
+					"influence": 0.9,
+					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "74de04aa-c4bb-4d6e-b969-0b1815269463",
+					"artworkUid": "0597eeb8-3799-4468-aba1-9a6aa33b99ad",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "413cdca0-b946-4766-95ea-ce0181e0239b",
-					"factor": 1
+					"factor": 0.8
 				},
 				"title": "Finale Footbridge Activation 5",
 				"uid": "0687d972-4b75-46af-9849-e0277fe90e26"
@@ -83312,17 +83197,21 @@
 				"uid": "16e0726b-d60a-4dbc-ae59-5171001b541e"
 			},
 			{
-				"artworkUid": "vbjrwv1lhzlt6ghikyayyc5r",
+				"artworkUid": "cc8ececb-a5da-4dc0-9fac-5af7b49cd115",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.939453125,
-						"left": 0.05859375,
-						"right": 0.947265625,
-						"top": 0.056640625
+						"bottom": 0.955078125,
+						"left": 0.09765625,
+						"right": 0.87890625,
+						"top": 0.046875
 					},
 					"bloom": {
-						"height": 160,
-						"width": 160
+						"height": 148,
+						"width": 148
+					},
+					"glowBloom": {
+						"height": 170,
+						"width": 170
 					},
 					"mask": {
 						"height": 512,
@@ -83331,30 +83220,42 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "kv7gi1f8eawhjagcbfm8x22f",
+					"artworkUid": "a51a96f6-cee5-4150-a240-cd7dd45d1595",
 					"bloom": {
-						"intensity": 0.25,
-						"radius": 0.12
+						"intensity": 0.15,
+						"radius": 0.075
 					},
-					"color": "#ffffff",
-					"intensity": 0.45
+					"color": "#FFFFFF",
+					"intensity": 0.35
+				},
+				"glow": {
+					"artworkUid": "a51a96f6-cee5-4150-a240-cd7dd45d1595",
+					"bloom": {
+						"intensity": 0.35,
+						"radius": 0.16
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.6,
+					"offset": {
+						"x": 0,
+						"y": 0
+					}
 				},
 				"metallic": {
-					"artworkUid": "y4x997tj7xplwn051upm7q9t",
+					"artworkUid": "cfe23a64-4469-451b-88a4-0a40eeda18a5",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "5fca939e-bb65-4542-b6bb-85f7cb4149e3",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "6fa6043a-aa5e-4bd2-b9f0-0dc9aecf60eb",
+					"influence": 0.9,
+					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "e03fpvhdv3u9f3u0dgcjavjk",
+					"artworkUid": "6b994434-ac8f-4437-917f-72cb0a2e0140",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "l00gbizhs5tr8odoghq3rqt8",
-					"factor": 1
+					"factor": 0.8
 				},
 				"title": "Boarded Waygate",
 				"uid": "175cb571-4150-4825-b52e-d99c7d12c9ee"
@@ -84176,19 +84077,58 @@
 				"uid": "2523b11f-17d6-4eae-b909-3e1ba7282195"
 			},
 			{
-				"artworkUid": "a6p5c0wnfflze3aobaqib7zg",
+				"artworkUid": "6877f550-7d8f-42ab-bd31-7afe0f4602c0",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.95703125,
-						"left": 0.03125,
-						"right": 0.98046875,
-						"top": 0.048828125
+						"bottom": 0.935546875,
+						"left": 0.21484375,
+						"right": 0.7890625,
+						"top": 0.044921875
+					},
+					"bloom": {
+						"height": 148,
+						"width": 148
+					},
+					"glowBloom": {
+						"height": 170,
+						"width": 170
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"emissive": {
+					"artworkUid": "aebc8e15-b062-4c55-817c-794593bce78e",
+					"bloom": {
+						"intensity": 0.15,
+						"radius": 0.075
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.75
+				},
+				"glow": {
+					"artworkUid": "aebc8e15-b062-4c55-817c-794593bce78e",
+					"bloom": {
+						"intensity": 0.35,
+						"radius": 0.16
+					},
+					"color": "#FFFFFF",
+					"intensity": 1,
+					"offset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"roughness": {
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0
 				},
 				"title": "Violet Vortex",
 				"uid": "25e8921a-0afd-4022-b7ef-d14c0ae6a9ae"
@@ -85114,13 +85054,13 @@
 				"uid": "30728233-6722-491d-895a-7dc61f560fbe"
 			},
 			{
-				"artworkUid": "iiislf65vblt7x4ehokvkx4a",
+				"artworkUid": "ca33bbe0-893b-4aa9-be1e-7c26a8434fb0",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.939453125,
-						"left": 0.05859375,
-						"right": 0.9453125,
-						"top": 0.05859375
+						"bottom": 0.953125,
+						"left": 0.099609375,
+						"right": 0.876953125,
+						"top": 0.048828125
 					},
 					"mask": {
 						"height": 512,
@@ -85128,31 +85068,21 @@
 						"width": 512
 					}
 				},
-				"emissive": {
-					"artworkUid": "yndpyp5eaxb8cm7j3f2vyxq3",
-					"bloom": {
-						"intensity": 0,
-						"radius": 0
-					},
-					"color": "#ffffff",
-					"intensity": 0
-				},
 				"metallic": {
-					"artworkUid": "y4x997tj7xplwn051upm7q9t",
+					"artworkUid": "bacf9c4d-2f44-422c-8198-6673f972454b",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "9b7a5bbd-2572-4515-a015-af87b2c30813",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "18d261b0-8da7-458e-96ea-b3e4451f0bce",
+					"influence": 0.9,
+					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "mf35cfkkneqt5gqqw3rsb602",
+					"artworkUid": "d6a22fd8-f1e6-422f-b193-716a73247817",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "x3merux30oksez9e62qs9qr1",
-					"factor": 1
+					"factor": 0.8
 				},
 				"title": "Dormant Waygate",
 				"uid": "3125acf9-712e-4e23-a8f9-0911d4720d4c"
@@ -86226,17 +86156,21 @@
 				"uid": "3c2ae165-b110-4f7f-8c11-8cf186f43fcb"
 			},
 			{
-				"artworkUid": "xx5nrxqaxhxekyg5ak16prlr",
+				"artworkUid": "f6d33df4-7ca6-42e6-a93c-42acb00f6bc3",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.94140625,
-						"left": 0.05859375,
-						"right": 0.9453125,
-						"top": 0.056640625
+						"bottom": 0.953125,
+						"left": 0.09765625,
+						"right": 0.87890625,
+						"top": 0.046875
 					},
 					"bloom": {
-						"height": 160,
-						"width": 160
+						"height": 148,
+						"width": 148
+					},
+					"glowBloom": {
+						"height": 170,
+						"width": 170
 					},
 					"mask": {
 						"height": 512,
@@ -86245,30 +86179,42 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "iospu3lvzivayyst3m2xsyzg",
+					"artworkUid": "48e05774-0c33-4592-9ea0-1092cc5e5957",
 					"bloom": {
-						"intensity": 0.25,
-						"radius": 0.12
+						"intensity": 0.15,
+						"radius": 0.075
 					},
-					"color": "#ffffff",
-					"intensity": 0.45
+					"color": "#FFFFFF",
+					"intensity": 0.35
+				},
+				"glow": {
+					"artworkUid": "48e05774-0c33-4592-9ea0-1092cc5e5957",
+					"bloom": {
+						"intensity": 0.35,
+						"radius": 0.16
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.85,
+					"offset": {
+						"x": 0,
+						"y": 0
+					}
 				},
 				"metallic": {
-					"artworkUid": "y4x997tj7xplwn051upm7q9t",
+					"artworkUid": "3f4b1e01-63ce-4034-a901-499758b65643",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "8b0c8ea8-9e76-442a-adaa-705d0c06d22f",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "0209a2f3-ec59-49e2-a3f8-edb30310658e",
+					"influence": 0.9,
+					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "cnzsc52cdxieqk5o8i5cjucp",
+					"artworkUid": "7467aa25-a91b-412c-b03f-a6c500eeaaa7",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "pm1yb3u63xir0z6v58utjki2",
-					"factor": 1
+					"factor": 0.8
 				},
 				"title": "Partly Unboarded Waygate",
 				"uid": "3c43d9ba-6394-4d14-aa93-014262e2cfce"
@@ -86919,13 +86865,13 @@
 				"uid": "45902ce1-f5c6-4b31-b356-5d23d4a29d0e"
 			},
 			{
-				"artworkUid": "432f7037-ea67-4646-9b5d-7bf548b0aec3",
+				"artworkUid": "5efa2886-3f40-4de6-8a4d-bd9efebb1993",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.908203125,
-						"left": 0.080078125,
-						"right": 0.91796875,
-						"top": 0.091796875
+						"bottom": 0.990234375,
+						"left": 0.068359375,
+						"right": 0.923828125,
+						"top": 0.029296875
 					},
 					"mask": {
 						"height": 512,
@@ -86934,21 +86880,20 @@
 					}
 				},
 				"metallic": {
-					"artworkUid": "f5d492aa-647c-4271-921a-2aa0ab6937a3",
+					"artworkUid": "2cf09fab-59e2-43b7-8699-651ef59dd7c1",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "528f0737-a175-41ac-984f-7f630a3ab1b4",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "3613dabb-5804-41e8-b994-eb68e1f060ff",
+					"influence": 0.9,
+					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "ac79f39a-0b99-4738-a64c-181df69a3f6b",
+					"artworkUid": "0597eeb8-3799-4468-aba1-9a6aa33b99ad",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "cd31d22c-03ce-40e0-b373-c7a067bf79d0",
-					"factor": 1
+					"factor": 0.8
 				},
 				"title": "Finale Footbridge Construction 6",
 				"uid": "45ae5a9c-9723-4e6c-8997-fe3b86c189d0"
@@ -87664,13 +87609,21 @@
 				"uid": "4fa989c5-94dc-4e1a-8aab-5590aa239f32"
 			},
 			{
-				"artworkUid": "79044204-c502-43e4-ab71-5952d240eeb1",
+				"artworkUid": "f58f1167-ea39-47e8-ba29-808a5dab8666",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.91015625,
-						"left": 0.08203125,
-						"right": 0.91796875,
-						"top": 0.08984375
+						"bottom": 0.990234375,
+						"left": 0.068359375,
+						"right": 0.92578125,
+						"top": 0.029296875
+					},
+					"bloom": {
+						"height": 148,
+						"width": 148
+					},
+					"glowBloom": {
+						"height": 170,
+						"width": 170
 					},
 					"mask": {
 						"height": 512,
@@ -87678,22 +87631,43 @@
 						"width": 512
 					}
 				},
+				"emissive": {
+					"artworkUid": "b31b138f-133c-4786-8259-fbe8019a9254",
+					"bloom": {
+						"intensity": 0.15,
+						"radius": 0.075
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.35
+				},
+				"glow": {
+					"artworkUid": "b31b138f-133c-4786-8259-fbe8019a9254",
+					"bloom": {
+						"intensity": 0.35,
+						"radius": 0.16
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.65,
+					"offset": {
+						"x": 0,
+						"y": 0
+					}
+				},
 				"metallic": {
-					"artworkUid": "1b9efbc7-7c66-43f2-a533-ecb024c97c25",
+					"artworkUid": "2cf09fab-59e2-43b7-8699-651ef59dd7c1",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "bf2d2f76-9744-42ee-b9dc-e86709b57cdc",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "3613dabb-5804-41e8-b994-eb68e1f060ff",
+					"influence": 0.9,
+					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "c6336870-3c34-42f3-8fa1-1354a87d808e",
+					"artworkUid": "0597eeb8-3799-4468-aba1-9a6aa33b99ad",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "235cc87d-4157-4022-b01d-98c8caba5ab3",
-					"factor": 1
+					"factor": 0.8
 				},
 				"title": "Finale Footbridge Activation 2",
 				"uid": "504013bd-154e-4685-a790-468904eca32e"
@@ -88257,13 +88231,21 @@
 				"uid": "5a275e8a-4f81-45a4-942a-509dde24204f"
 			},
 			{
-				"artworkUid": "6baa623d-63a8-4f01-baab-978f49834509",
+				"artworkUid": "77318405-38f0-41de-8eee-e35e10763ddc",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.91015625,
-						"left": 0.080078125,
-						"right": 0.91796875,
-						"top": 0.08984375
+						"bottom": 0.990234375,
+						"left": 0.0703125,
+						"right": 0.92578125,
+						"top": 0.029296875
+					},
+					"bloom": {
+						"height": 148,
+						"width": 148
+					},
+					"glowBloom": {
+						"height": 170,
+						"width": 170
 					},
 					"mask": {
 						"height": 512,
@@ -88271,22 +88253,43 @@
 						"width": 512
 					}
 				},
+				"emissive": {
+					"artworkUid": "bc3f3316-5cf8-43a7-8103-7209da497d44",
+					"bloom": {
+						"intensity": 0.15,
+						"radius": 0.075
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.35
+				},
+				"glow": {
+					"artworkUid": "bc3f3316-5cf8-43a7-8103-7209da497d44",
+					"bloom": {
+						"intensity": 0.35,
+						"radius": 0.16
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.65,
+					"offset": {
+						"x": 0,
+						"y": 0
+					}
+				},
 				"metallic": {
-					"artworkUid": "d85ee5bb-ceec-45a2-849c-2305f5f706fd",
+					"artworkUid": "2cf09fab-59e2-43b7-8699-651ef59dd7c1",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "b5e32a0a-a0ce-4401-b76b-7f6fa7aae7a0",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "3613dabb-5804-41e8-b994-eb68e1f060ff",
+					"influence": 0.9,
+					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "545356be-106c-4080-a5e2-200db35d196d",
+					"artworkUid": "0597eeb8-3799-4468-aba1-9a6aa33b99ad",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "548c78b2-0232-4549-a0d3-e585d422bef4",
-					"factor": 1
+					"factor": 0.8
 				},
 				"title": "Finale Footbridge Activation 1",
 				"uid": "5ab95839-f1b7-4dd2-8f89-28cd6c65b4c9"
@@ -88554,13 +88557,13 @@
 				"uid": "5dab6882-abc3-4b32-83ff-31905fdeac76"
 			},
 			{
-				"artworkUid": "lmf07tt6l0o42lm22vf3tm2f",
+				"artworkUid": "c05ebe8c-1cc5-4ccf-82b9-d52cf10bd3f2",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.951171875,
 						"left": 0.064453125,
 						"right": 0.994140625,
-						"top": 0.03515625
+						"top": 0.033203125
 					},
 					"mask": {
 						"height": 512,
@@ -88568,7 +88571,30 @@
 						"width": 512
 					}
 				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "a4d66772-da82-4bcd-87cd-1ab6efe9f1cf",
+					"influence": 1,
+					"strength": 1.4
+				},
+				"roughness": {
+					"artworkUid": "43340523-7867-4cf5-819f-eef57562f5ba",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "cf15ac58-6436-4992-b524-5d27b6629a3e",
+					"factor": 1
+				},
 				"title": "Dirty Feather Duster",
+				"translucency": {
+					"artworkUid": "8d2a8ae9-9e86-46b2-93fe-31438d640aea",
+					"density": 1.8,
+					"radius": 0.008,
+					"strength": 0.45,
+					"thicknessArtworkUid": "b322fc89-fb07-458c-b11f-fe23ec58cab7"
+				},
 				"uid": "5dd5385a-3a20-4379-87f7-39771dd9b7a4"
 			},
 			{
@@ -88733,21 +88759,21 @@
 				"uid": "60ac95ad-b5e2-47dd-af2a-75325d529183"
 			},
 			{
-				"artworkUid": "c68ad936-01e7-4460-8ae2-92e8f2d439f8",
+				"artworkUid": "eb3ffe73-25e9-46a2-956b-6f3ea5a8c912",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.92578125,
-						"left": 0.009765625,
-						"right": 0.98828125,
-						"top": 0.0625
+						"bottom": 0.919921875,
+						"left": 0.142578125,
+						"right": 0.853515625,
+						"top": 0.064453125
 					},
 					"bloom": {
-						"height": 144,
-						"width": 144
+						"height": 148,
+						"width": 148
 					},
 					"glowBloom": {
-						"height": 154,
-						"width": 154
+						"height": 170,
+						"width": 170
 					},
 					"mask": {
 						"height": 512,
@@ -88756,42 +88782,42 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "e145ca1c-3107-4bfe-b443-9656389dbc74",
+					"artworkUid": "24f25358-f3b7-4df3-9620-23ea63b3966e",
 					"bloom": {
-						"intensity": 0.2,
-						"radius": 0.055
+						"intensity": 0.15,
+						"radius": 0.075
 					},
 					"color": "#FFFFFF",
-					"intensity": 1.2
+					"intensity": 0.35
 				},
 				"glow": {
-					"artworkUid": "71ca253e-eb3f-478d-a964-edd7899f2629",
+					"artworkUid": "24f25358-f3b7-4df3-9620-23ea63b3966e",
 					"bloom": {
-						"intensity": 0.18,
-						"radius": 0.1
+						"intensity": 0.35,
+						"radius": 0.16
 					},
 					"color": "#FFFFFF",
-					"intensity": 0.65,
+					"intensity": 1,
 					"offset": {
 						"x": 0,
 						"y": 0
 					}
 				},
 				"metallic": {
-					"factor": 0
+					"artworkUid": "a779ef6a-b664-4057-bffc-64a58092dff6",
+					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "4dff206a-6fae-46a7-90c9-26f9ecd13386",
+					"artworkUid": "14c45cb9-1190-443c-b471-bfdf2371cb71",
 					"influence": 0.9,
-					"strength": 1
+					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "628f32c4-2ae6-428f-824f-cb1141d1b9d0",
+					"artworkUid": "08d36621-65ab-42a7-bd93-1dcf3623009b",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "0f599e42-8a2a-4fd7-9a2f-05582da9a341",
-					"factor": 0.75
+					"factor": 0.8
 				},
 				"title": "Chunky Portal Return",
 				"uid": "60e717a1-919d-4a61-8ebc-798005134990"
@@ -89341,13 +89367,21 @@
 				"uid": "68fa4cab-667b-4419-ad60-d0de79fda548"
 			},
 			{
-				"artworkUid": "8987dcca-cccb-4a63-ab6a-4b79f6114b01",
+				"artworkUid": "3e13cf23-fcd4-4c35-a107-242f25ed0576",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.91015625,
-						"left": 0.083984375,
-						"right": 0.91796875,
-						"top": 0.08984375
+						"bottom": 0.990234375,
+						"left": 0.068359375,
+						"right": 0.927734375,
+						"top": 0.02734375
+					},
+					"bloom": {
+						"height": 148,
+						"width": 148
+					},
+					"glowBloom": {
+						"height": 170,
+						"width": 170
 					},
 					"mask": {
 						"height": 512,
@@ -89355,22 +89389,43 @@
 						"width": 512
 					}
 				},
+				"emissive": {
+					"artworkUid": "ea56c2fa-71c8-4d9c-917a-89c586510c69",
+					"bloom": {
+						"intensity": 0.15,
+						"radius": 0.075
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.35
+				},
+				"glow": {
+					"artworkUid": "ea56c2fa-71c8-4d9c-917a-89c586510c69",
+					"bloom": {
+						"intensity": 0.35,
+						"radius": 0.16
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.65,
+					"offset": {
+						"x": 0,
+						"y": 0
+					}
+				},
 				"metallic": {
-					"artworkUid": "222c2348-808b-4bb3-b2f0-2f1344f61004",
+					"artworkUid": "2cf09fab-59e2-43b7-8699-651ef59dd7c1",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "074193d3-7b5b-426c-a4c4-53a9a5f058f9",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "3613dabb-5804-41e8-b994-eb68e1f060ff",
+					"influence": 0.9,
+					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "925309fb-5424-422e-b490-9fc04729b0df",
+					"artworkUid": "0597eeb8-3799-4468-aba1-9a6aa33b99ad",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "22ad9913-0850-40c5-9a38-c517af333bf5",
-					"factor": 1
+					"factor": 0.8
 				},
 				"title": "Finale Footbridge Activation 6",
 				"uid": "69dbed5c-0f91-4e53-a55e-4ed71c9827f6"
@@ -90337,13 +90392,13 @@
 				"uid": "74ef610f-ad2d-46be-926e-30ff8f26a1dd"
 			},
 			{
-				"artworkUid": "xf42ijt468pze79t8mml04yy",
+				"artworkUid": "3eb2d829-fb5b-4e11-aeba-c990a255de9c",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.951171875,
-						"left": 0.09375,
-						"right": 0.927734375,
-						"top": 0.037109375
+						"bottom": 0.94921875,
+						"left": 0.091796875,
+						"right": 0.92578125,
+						"top": 0.03515625
 					},
 					"mask": {
 						"height": 512,
@@ -90357,8 +90412,8 @@
 				},
 				"normal": {
 					"artworkUid": "pgg8yhc1yp0i0j4tnbg7l3ak",
-					"influence": 0.875,
-					"strength": 1
+					"influence": 1,
+					"strength": 1.25
 				},
 				"roughness": {
 					"artworkUid": "pnmjqyx40x8ve52tdl7r13hz",
@@ -92277,13 +92332,21 @@
 				"uid": "8ba93c72-d3fe-410f-9ad2-6698e4c66d61"
 			},
 			{
-				"artworkUid": "b838d909-c620-4d8c-a97e-f752ce016451",
+				"artworkUid": "b9963922-ec90-4f01-b1b4-3bb648812fb7",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.91015625,
-						"left": 0.080078125,
-						"right": 0.91796875,
-						"top": 0.08984375
+						"bottom": 0.9921875,
+						"left": 0.068359375,
+						"right": 0.9296875,
+						"top": 0.025390625
+					},
+					"bloom": {
+						"height": 148,
+						"width": 148
+					},
+					"glowBloom": {
+						"height": 170,
+						"width": 170
 					},
 					"mask": {
 						"height": 512,
@@ -92291,22 +92354,43 @@
 						"width": 512
 					}
 				},
+				"emissive": {
+					"artworkUid": "d4ca4d41-e8b6-4239-96ba-43aed2625ddd",
+					"bloom": {
+						"intensity": 0.15,
+						"radius": 0.075
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.35
+				},
+				"glow": {
+					"artworkUid": "d4ca4d41-e8b6-4239-96ba-43aed2625ddd",
+					"bloom": {
+						"intensity": 0.35,
+						"radius": 0.16
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.65,
+					"offset": {
+						"x": 0,
+						"y": 0
+					}
+				},
 				"metallic": {
-					"artworkUid": "0e0ddf15-ebea-467e-90f7-e7f916cc0bda",
+					"artworkUid": "2cf09fab-59e2-43b7-8699-651ef59dd7c1",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "eb47e35e-de08-4387-bba4-d95908cc0c32",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "3613dabb-5804-41e8-b994-eb68e1f060ff",
+					"influence": 0.9,
+					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "ba1717b1-5b55-45e8-a6c1-c8bb07689281",
+					"artworkUid": "0597eeb8-3799-4468-aba1-9a6aa33b99ad",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "0b08f1c2-ff86-4be3-a8d6-5e63f6c633d3",
-					"factor": 1
+					"factor": 0.8
 				},
 				"title": "Finale Footbridge Activation 3",
 				"uid": "8bae7bf8-7834-402c-b9e7-e8ae6473f722"
@@ -92926,13 +93010,21 @@
 				"uid": "95533608-61be-44ad-8abc-9f720180e187"
 			},
 			{
-				"artworkUid": "dee2e626-3585-4f99-a603-803df8f46213",
+				"artworkUid": "90a301c5-08e8-4b84-b461-aa3ba7dec215",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.91015625,
-						"left": 0.080078125,
-						"right": 0.91796875,
-						"top": 0.08984375
+						"bottom": 0.990234375,
+						"left": 0.068359375,
+						"right": 0.927734375,
+						"top": 0.02734375
+					},
+					"bloom": {
+						"height": 148,
+						"width": 148
+					},
+					"glowBloom": {
+						"height": 170,
+						"width": 170
 					},
 					"mask": {
 						"height": 512,
@@ -92940,22 +93032,43 @@
 						"width": 512
 					}
 				},
+				"emissive": {
+					"artworkUid": "1f356a0d-121d-4cea-b046-c9c681e0fa10",
+					"bloom": {
+						"intensity": 0.15,
+						"radius": 0.075
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.35
+				},
+				"glow": {
+					"artworkUid": "1f356a0d-121d-4cea-b046-c9c681e0fa10",
+					"bloom": {
+						"intensity": 0.35,
+						"radius": 0.16
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.65,
+					"offset": {
+						"x": 0,
+						"y": 0
+					}
+				},
 				"metallic": {
-					"artworkUid": "75d49923-1936-42f4-9fc1-11bda4ccd8e0",
+					"artworkUid": "2cf09fab-59e2-43b7-8699-651ef59dd7c1",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "4bb41c81-ab00-4cfd-b9cb-fd4862e5902a",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "3613dabb-5804-41e8-b994-eb68e1f060ff",
+					"influence": 0.9,
+					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "ab651853-ddb1-4626-ab74-4f364d6e54ea",
+					"artworkUid": "0597eeb8-3799-4468-aba1-9a6aa33b99ad",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "a4fb15f3-f62c-4a7d-88a6-6bb33a7623e6",
-					"factor": 1
+					"factor": 0.8
 				},
 				"title": "Finale Footbridge Activation 4",
 				"uid": "95b1476e-eed1-4b35-9ae6-138aaef07a7d"
@@ -93441,13 +93554,13 @@
 				"uid": "9aade0a6-5514-4ba5-835f-cf944f20cff8"
 			},
 			{
-				"artworkUid": "av8hx7dcvmmdzn7l4p4glhhr",
+				"artworkUid": "9ffe8886-a3c4-4422-a924-72ce028896ae",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.939453125,
-						"left": 0.044921875,
-						"right": 0.955078125,
-						"top": 0.177734375
+						"bottom": 0.955078125,
+						"left": 0.09765625,
+						"right": 0.87890625,
+						"top": 0.26953125
 					},
 					"mask": {
 						"height": 512,
@@ -93455,31 +93568,21 @@
 						"width": 512
 					}
 				},
-				"emissive": {
-					"artworkUid": "yndpyp5eaxb8cm7j3f2vyxq3",
-					"bloom": {
-						"intensity": 0,
-						"radius": 0
-					},
-					"color": "#ffffff",
-					"intensity": 0
-				},
 				"metallic": {
-					"artworkUid": "sa1ba3zbifotj93dpl8d04bk",
+					"artworkUid": "7c0794f3-5af7-4094-8044-c45e0fd1521d",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "c4189d8e-c754-46cd-8452-bfe16a890fc1",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "33ea2711-ce48-4e2c-be3d-fba24b71337f",
+					"influence": 0.9,
+					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "y17fh5eq7hnj1mrvyguv6685",
+					"artworkUid": "f0dff0c8-ae03-4b5a-9086-f6765878a7b5",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "rwbz2sue7xw9kxvk3n2spr13",
-					"factor": 1
+					"factor": 0.8
 				},
 				"title": "Broken Waygate",
 				"uid": "9aea427c-47ac-4917-8195-de3b084fd02c"
@@ -93503,13 +93606,21 @@
 				"uid": "9b2a7c26-582c-4ae7-9f58-9b225dcab456"
 			},
 			{
-				"artworkUid": "3426c2c5-fbe1-4039-a1c1-d18dd85866be",
+				"artworkUid": "3583a626-db34-4254-9520-86fd55cb5a04",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.9609375,
-						"left": 0.0234375,
-						"right": 0.986328125,
+						"bottom": 0.9921875,
+						"left": 0.06640625,
+						"right": 0.9296875,
 						"top": 0.025390625
+					},
+					"bloom": {
+						"height": 148,
+						"width": 148
+					},
+					"glowBloom": {
+						"height": 170,
+						"width": 170
 					},
 					"mask": {
 						"height": 512,
@@ -93517,22 +93628,43 @@
 						"width": 512
 					}
 				},
+				"emissive": {
+					"artworkUid": "7c88429b-88c1-40d0-b216-ff5a652fb4ce",
+					"bloom": {
+						"intensity": 0.15,
+						"radius": 0.075
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.35
+				},
+				"glow": {
+					"artworkUid": "7c88429b-88c1-40d0-b216-ff5a652fb4ce",
+					"bloom": {
+						"intensity": 0.35,
+						"radius": 0.16
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.65,
+					"offset": {
+						"x": 0,
+						"y": 0
+					}
+				},
 				"metallic": {
-					"artworkUid": "77b2e122-54bd-4a37-ba74-0948d92ba6ac",
+					"artworkUid": "2cf09fab-59e2-43b7-8699-651ef59dd7c1",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "4591fed9-bf1d-49e4-9f9b-0c9bac3211b1",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "3613dabb-5804-41e8-b994-eb68e1f060ff",
+					"influence": 0.9,
+					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "0aa7a2ab-c834-40a6-a57e-36cd0d48ad45",
+					"artworkUid": "0597eeb8-3799-4468-aba1-9a6aa33b99ad",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "2929fdb6-2b21-4f67-918a-17f767b22215",
-					"factor": 1
+					"factor": 0.8
 				},
 				"title": "Finale Footbridge Activation 7",
 				"uid": "9ba33af6-805d-4916-8790-a69f60ad0cb8"
@@ -93711,17 +93843,21 @@
 				"uid": "9e2af406-042a-46bf-b450-4611fd105f6c"
 			},
 			{
-				"artworkUid": "y3gen3ofz47rhw6k0948gubc",
+				"artworkUid": "ca33bbe0-893b-4aa9-be1e-7c26a8434fb0",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.939453125,
-						"left": 0.060546875,
-						"right": 0.9453125,
-						"top": 0.05859375
+						"bottom": 0.953125,
+						"left": 0.099609375,
+						"right": 0.876953125,
+						"top": 0.048828125
 					},
 					"bloom": {
-						"height": 160,
-						"width": 160
+						"height": 148,
+						"width": 148
+					},
+					"glowBloom": {
+						"height": 170,
+						"width": 170
 					},
 					"mask": {
 						"height": 512,
@@ -93730,30 +93866,42 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "e5wqneejod7ph48y9pdjzyjs",
+					"artworkUid": "24b42c31-6ee0-4718-8dd9-a7c77fe99650",
 					"bloom": {
-						"intensity": 0.25,
-						"radius": 0.12
+						"intensity": 0.15,
+						"radius": 0.075
 					},
-					"color": "#ffffff",
-					"intensity": 0.45
+					"color": "#FFFFFF",
+					"intensity": 0.35
+				},
+				"glow": {
+					"artworkUid": "24b42c31-6ee0-4718-8dd9-a7c77fe99650",
+					"bloom": {
+						"intensity": 0.35,
+						"radius": 0.16
+					},
+					"color": "#FFFFFF",
+					"intensity": 1,
+					"offset": {
+						"x": 0,
+						"y": 0
+					}
 				},
 				"metallic": {
-					"artworkUid": "y4x997tj7xplwn051upm7q9t",
+					"artworkUid": "bacf9c4d-2f44-422c-8198-6673f972454b",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "9b7a5bbd-2572-4515-a015-af87b2c30813",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "18d261b0-8da7-458e-96ea-b3e4451f0bce",
+					"influence": 0.9,
+					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "mf35cfkkneqt5gqqw3rsb602",
+					"artworkUid": "d6a22fd8-f1e6-422f-b193-716a73247817",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "x3merux30oksez9e62qs9qr1",
-					"factor": 1
+					"factor": 0.8
 				},
 				"title": "Open Waygate",
 				"uid": "9f51639e-82c5-4e01-9234-9f05e72aa16f"
@@ -93906,21 +94054,21 @@
 				"uid": "a1200eb9-2748-413d-969f-2af10d5b72b4"
 			},
 			{
-				"artworkUid": "3426c2c5-fbe1-4039-a1c1-d18dd85866be",
+				"artworkUid": "3583a626-db34-4254-9520-86fd55cb5a04",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.9609375,
-						"left": 0.0234375,
-						"right": 0.986328125,
+						"bottom": 0.9921875,
+						"left": 0.06640625,
+						"right": 0.9296875,
 						"top": 0.025390625
 					},
 					"bloom": {
-						"height": 144,
-						"width": 144
+						"height": 148,
+						"width": 148
 					},
 					"glowBloom": {
-						"height": 146,
-						"width": 146
+						"height": 190,
+						"width": 190
 					},
 					"mask": {
 						"height": 512,
@@ -93929,43 +94077,42 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "de785e86-e611-480e-b3e6-8b593938a72f",
+					"artworkUid": "d3ee2f31-b4d4-4dee-93f7-e7fc6bf5a635",
 					"bloom": {
-						"intensity": 0.12,
-						"radius": 0.055
+						"intensity": 0.15,
+						"radius": 0.075
 					},
-					"color": "#FFCD78",
-					"intensity": 0.62
+					"color": "#FFFFFF",
+					"intensity": 0.35
 				},
 				"glow": {
-					"artworkUid": "f98eaa06-d07b-42d1-a971-b5449638cdef",
+					"artworkUid": "d3ee2f31-b4d4-4dee-93f7-e7fc6bf5a635",
 					"bloom": {
-						"intensity": 0.14,
-						"radius": 0.07
+						"intensity": 0.35,
+						"radius": 0.24
 					},
-					"color": "#FFBD58",
-					"intensity": 1.03,
+					"color": "#FFFFFF",
+					"intensity": 1.1,
 					"offset": {
 						"x": 0,
 						"y": 0
 					}
 				},
 				"metallic": {
-					"artworkUid": "77b2e122-54bd-4a37-ba74-0948d92ba6ac",
+					"artworkUid": "2cf09fab-59e2-43b7-8699-651ef59dd7c1",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "4591fed9-bf1d-49e4-9f9b-0c9bac3211b1",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "3613dabb-5804-41e8-b994-eb68e1f060ff",
+					"influence": 0.9,
+					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "0aa7a2ab-c834-40a6-a57e-36cd0d48ad45",
+					"artworkUid": "0597eeb8-3799-4468-aba1-9a6aa33b99ad",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "2929fdb6-2b21-4f67-918a-17f767b22215",
-					"factor": 1
+					"factor": 0.8
 				},
 				"title": "Finale Footbridge Active",
 				"uid": "a1a2972a-479f-4c4c-8a88-1c66a3f2d8ee"
@@ -94271,21 +94418,21 @@
 				"uid": "a65bf036-1782-4c16-9b84-adc49916c892"
 			},
 			{
-				"artworkUid": "c68ad936-01e7-4460-8ae2-92e8f2d439f8",
+				"artworkUid": "eb3ffe73-25e9-46a2-956b-6f3ea5a8c912",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.92578125,
-						"left": 0.009765625,
-						"right": 0.98828125,
-						"top": 0.0625
+						"bottom": 0.919921875,
+						"left": 0.142578125,
+						"right": 0.853515625,
+						"top": 0.064453125
 					},
 					"bloom": {
-						"height": 144,
-						"width": 144
+						"height": 148,
+						"width": 148
 					},
 					"glowBloom": {
-						"height": 154,
-						"width": 154
+						"height": 170,
+						"width": 170
 					},
 					"mask": {
 						"height": 512,
@@ -94294,42 +94441,42 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "e145ca1c-3107-4bfe-b443-9656389dbc74",
+					"artworkUid": "24f25358-f3b7-4df3-9620-23ea63b3966e",
 					"bloom": {
-						"intensity": 0.2,
-						"radius": 0.055
+						"intensity": 0.15,
+						"radius": 0.075
 					},
 					"color": "#FFFFFF",
-					"intensity": 0.62
+					"intensity": 0.35
 				},
 				"glow": {
-					"artworkUid": "71ca253e-eb3f-478d-a964-edd7899f2629",
+					"artworkUid": "24f25358-f3b7-4df3-9620-23ea63b3966e",
 					"bloom": {
-						"intensity": 0.18,
-						"radius": 0.1
+						"intensity": 0.35,
+						"radius": 0.16
 					},
 					"color": "#FFFFFF",
-					"intensity": 0.65,
+					"intensity": 1,
 					"offset": {
 						"x": 0,
 						"y": 0
 					}
 				},
 				"metallic": {
-					"factor": 0
+					"artworkUid": "a779ef6a-b664-4057-bffc-64a58092dff6",
+					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "4dff206a-6fae-46a7-90c9-26f9ecd13386",
+					"artworkUid": "14c45cb9-1190-443c-b471-bfdf2371cb71",
 					"influence": 0.9,
-					"strength": 1
+					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "628f32c4-2ae6-428f-824f-cb1141d1b9d0",
+					"artworkUid": "08d36621-65ab-42a7-bd93-1dcf3623009b",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "0f599e42-8a2a-4fd7-9a2f-05582da9a341",
-					"factor": 0.75
+					"factor": 0.8
 				},
 				"title": "Chunky Portal Return (Emissive FFC46B)",
 				"uid": "a6f432a0-7858-57cb-8586-28c7d1f7e27c"
@@ -97051,12 +97198,12 @@
 				"uid": "c6cc3269-d6f5-45d2-8ea5-238b2cd553ec"
 			},
 			{
-				"artworkUid": "vlr0rl1dwlv0e94rvork18ka",
+				"artworkUid": "7f480ebe-99ee-4057-b08f-60300e238a3c",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.861328125,
-						"left": 0.068359375,
-						"right": 0.93359375,
+						"bottom": 0.86328125,
+						"left": 0.06640625,
+						"right": 0.931640625,
 						"top": 0.126953125
 					},
 					"mask": {
@@ -97064,6 +97211,22 @@
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "30a93c6a-a6f1-4cf8-b365-848b21f14877",
+					"influence": 1,
+					"strength": 1.4
+				},
+				"roughness": {
+					"artworkUid": "a6cbb56d-1ae7-4572-b0bb-2ae35a481c1e",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "db908c4d-03e5-41c7-b13b-0424cd2423ad",
+					"factor": 1
 				},
 				"title": "Wooden Sticks",
 				"uid": "c6cf4478-7b5d-4580-aa83-b16fb9451eba"
@@ -97697,13 +97860,13 @@
 				"uid": "d187a296-f0c4-4b1c-a064-9e8de6e85e7c"
 			},
 			{
-				"artworkUid": "fa3b2484-58b6-4c9f-ac9e-e7c80d8893d1",
+				"artworkUid": "f51fd9cb-94b4-429e-bac1-70492c904e7e",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.71875,
-						"left": 0.08203125,
-						"right": 0.91796875,
-						"top": 0.28515625
+						"bottom": 0.966796875,
+						"left": 0.04296875,
+						"right": 0.953125,
+						"top": 0.318359375
 					},
 					"mask": {
 						"height": 512,
@@ -97712,21 +97875,20 @@
 					}
 				},
 				"metallic": {
-					"artworkUid": "6c4d8f41-4995-4b57-a971-a68c2228cfb7",
+					"artworkUid": "a645d50e-5fe6-45ba-aaac-8e966012dda4",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "2cd2d6f0-ac9a-444a-b3d5-73d61b8795fb",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "a99579e7-27d5-414f-a0d4-8f3461601c59",
+					"influence": 0.9,
+					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "d4bcedc2-b320-4bd7-a314-9a8655732ad6",
+					"artworkUid": "cb1c3fac-aa4e-43eb-b6fd-b2555d0e70df",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "23ef1163-2b58-40dc-8a7b-5b12a18a451b",
-					"factor": 1
+					"factor": 0.8
 				},
 				"title": "Finale Footbridge Construction 1",
 				"uid": "d21feeac-2a43-4c4a-84aa-070e1f96e2bb"
@@ -98553,17 +98715,21 @@
 				"uid": "dfa22993-c98b-48e4-a5fe-abed10df9af4"
 			},
 			{
-				"artworkUid": "uzs8impiqt3f30ahmj73pvjw",
+				"artworkUid": "90bcec2a-45fc-4cca-bc9f-e03cd5372966",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.94140625,
-						"left": 0.05859375,
-						"right": 0.947265625,
-						"top": 0.056640625
+						"bottom": 0.955078125,
+						"left": 0.09765625,
+						"right": 0.87890625,
+						"top": 0.046875
 					},
 					"bloom": {
-						"height": 160,
-						"width": 160
+						"height": 148,
+						"width": 148
+					},
+					"glowBloom": {
+						"height": 170,
+						"width": 170
 					},
 					"mask": {
 						"height": 512,
@@ -98572,30 +98738,42 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "utek5638tdfifgafjwftnp9g",
+					"artworkUid": "84d800df-8c34-41f8-9ff2-1cd68d8e7d82",
 					"bloom": {
-						"intensity": 0.25,
-						"radius": 0.12
+						"intensity": 0.15,
+						"radius": 0.075
 					},
-					"color": "#ffffff",
-					"intensity": 0.55
+					"color": "#FFFFFF",
+					"intensity": 0.35
+				},
+				"glow": {
+					"artworkUid": "84d800df-8c34-41f8-9ff2-1cd68d8e7d82",
+					"bloom": {
+						"intensity": 0.35,
+						"radius": 0.16
+					},
+					"color": "#FFFFFF",
+					"intensity": 1.1,
+					"offset": {
+						"x": 0,
+						"y": 0
+					}
 				},
 				"metallic": {
-					"artworkUid": "y4x997tj7xplwn051upm7q9t",
+					"artworkUid": "cfe23a64-4469-451b-88a4-0a40eeda18a5",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "cee536fe-5a28-4834-ba7f-d06848f64565",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "6fa6043a-aa5e-4bd2-b9f0-0dc9aecf60eb",
+					"influence": 0.9,
+					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "d4pmipvplk5yvzsstihpuloz",
+					"artworkUid": "6b994434-ac8f-4437-917f-72cb0a2e0140",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "kkebqtwb0rh3mbg42sp9zr9g",
-					"factor": 1
+					"factor": 0.8
 				},
 				"title": "Burning Waygate",
 				"uid": "dfa4c00b-82ec-49fb-a2ce-bc4e532c3d91"
@@ -99763,8 +99941,8 @@
 				},
 				"normal": {
 					"artworkUid": "e0b8ac42-6776-4e80-993d-cd4c3d99365c",
-					"influence": 0.9,
-					"strength": 1
+					"influence": 1,
+					"strength": 1.2
 				},
 				"roughness": {
 					"artworkUid": "3e0c39b6-98a9-4e76-a9d8-91f943929513",
@@ -100752,13 +100930,13 @@
 				"uid": "fd003e45-043c-4a32-a857-f62f652ba742"
 			},
 			{
-				"artworkUid": "beae35cb-8fc5-4de8-a126-56ce3700fdcd",
+				"artworkUid": "2a55031a-6391-438e-92c6-2cc830f42fb4",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.904296875,
-						"left": 0.08203125,
-						"right": 0.91796875,
-						"top": 0.09375
+						"bottom": 0.98828125,
+						"left": 0.06640625,
+						"right": 0.9296875,
+						"top": 0.08203125
 					},
 					"mask": {
 						"height": 512,
@@ -100767,21 +100945,20 @@
 					}
 				},
 				"metallic": {
-					"artworkUid": "9d2bba25-e25b-4e35-b1c3-6760ae6da5a5",
+					"artworkUid": "d4ee3936-72c2-4f0c-adf7-2ef6371ccd2b",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "3f4d0cdd-a7e8-433e-80c6-dc249275b550",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "d1249a15-36b2-4278-8998-89c39c4be6ba",
+					"influence": 0.9,
+					"strength": 1.15
 				},
 				"roughness": {
-					"artworkUid": "72adbda9-8a71-4e90-b2a4-c5a6110234eb",
+					"artworkUid": "6872fcd4-7db9-4f8a-a07e-e34fb47361a3",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "3de45799-5ed6-4ca9-98c8-eadeff4c7e6f",
-					"factor": 1
+					"factor": 0.8
 				},
 				"title": "Finale Footbridge Construction 3",
 				"uid": "fd6c9efe-6495-4411-a161-10bf2b0020e0"
@@ -102878,120 +103055,6 @@
 					"thicknessArtworkUid": "9dce410c-aeb4-4621-ac7c-d1a602c8f0be"
 				},
 				"uid": "c7e699da-7d72-40fb-99fc-aabd64473665"
-			},
-			{
-				"artworkUid": "ef141f6b-afa8-49a6-a8b1-338c9661e2d6",
-				"baked": {
-					"alphaBounds": {
-						"bottom": 0.994140625,
-						"left": 0.029296875,
-						"right": 0.978515625,
-						"top": 0.0078125
-					},
-					"mask": {
-						"height": 512,
-						"padding": 62,
-						"width": 512
-					}
-				},
-				"metallic": {
-					"artworkUid": "222fa590-c229-4bf7-9418-2c0e7481f381",
-					"factor": 1
-				},
-				"normal": {
-					"artworkUid": "8dc4f288-1315-46fc-a5fa-cd06b85c45d4",
-					"influence": 0.875,
-					"strength": 1
-				},
-				"roughness": {
-					"artworkUid": "11f20f87-81c0-46e0-ace0-453646093958",
-					"factor": 1
-				},
-				"specular": {
-					"artworkUid": "e35a5d8e-e70d-4d01-9ed2-a4236861fb7c",
-					"factor": 0.7
-				},
-				"title": "Order Workshop Cottage",
-				"translucency": {
-					"artworkUid": "962d5982-3c0e-4ef7-9355-a10ec5d23c21",
-					"density": 1.8,
-					"radius": 0.004,
-					"strength": 0.25,
-					"thicknessArtworkUid": "d2ed2b5b-8045-4a58-8bca-600f51412580"
-				},
-				"uid": "4cf12d9f-e07d-4511-8bbe-21d7b4b14ec0"
-			},
-			{
-				"artworkUid": "ef141f6b-afa8-49a6-a8b1-338c9661e2d6",
-				"baked": {
-					"alphaBounds": {
-						"bottom": 0.994140625,
-						"left": 0.029296875,
-						"right": 0.978515625,
-						"top": 0.0078125
-					},
-					"bloom": {
-						"height": 138,
-						"width": 138
-					},
-					"glowBloom": {
-						"height": 148,
-						"width": 148
-					},
-					"mask": {
-						"height": 512,
-						"padding": 62,
-						"width": 512
-					}
-				},
-				"emissive": {
-					"artworkUid": "cce3eaec-26c0-4a5c-b63c-3eb33467683c",
-					"bloom": {
-						"intensity": 0.13,
-						"radius": 0.035
-					},
-					"color": "#FFFFFF",
-					"intensity": 0.95
-				},
-				"glow": {
-					"artworkUid": "d490eae7-37f7-4f67-b820-7e658995f81c",
-					"bloom": {
-						"intensity": 0.15,
-						"radius": 0.075
-					},
-					"color": "#FFFFFF",
-					"intensity": 0.75,
-					"offset": {
-						"x": 0,
-						"y": 0
-					}
-				},
-				"metallic": {
-					"artworkUid": "222fa590-c229-4bf7-9418-2c0e7481f381",
-					"factor": 1
-				},
-				"normal": {
-					"artworkUid": "8dc4f288-1315-46fc-a5fa-cd06b85c45d4",
-					"influence": 0.875,
-					"strength": 1
-				},
-				"roughness": {
-					"artworkUid": "11f20f87-81c0-46e0-ace0-453646093958",
-					"factor": 1
-				},
-				"specular": {
-					"artworkUid": "e35a5d8e-e70d-4d01-9ed2-a4236861fb7c",
-					"factor": 0.7
-				},
-				"title": "Order Workshop Cottage — Lit Windows",
-				"translucency": {
-					"artworkUid": "962d5982-3c0e-4ef7-9355-a10ec5d23c21",
-					"density": 1.8,
-					"radius": 0.004,
-					"strength": 0.25,
-					"thicknessArtworkUid": "d2ed2b5b-8045-4a58-8bca-600f51412580"
-				},
-				"uid": "acd5af5c-b665-498a-84d9-f79cd9b0f43d"
 			}
 		],
 		"meta": {
@@ -103083,7 +103146,7 @@
 						"y": 8
 					},
 					{
-						"itemUid": "mobfnashzmnya5hyhc1rkik1",
+						"itemUid": "vj1wvy1x3rj5qawcfrgfbx8f",
 						"x": 9,
 						"y": 2
 					},
@@ -103603,11 +103666,6 @@
 						"itemUid": "ka491yi5c4otaz0noio8sg9g",
 						"x": 10,
 						"y": 7
-					},
-					{
-						"itemUid": "7ab7a29a-5c5c-4b63-9eac-0f610113f0db",
-						"x": 9,
-						"y": 6
 					},
 					{
 						"itemUid": "0ac825a3-3d07-42e8-9a58-915f0b92acbb",
@@ -109422,51 +109480,6 @@
 				"title": "Forgotten Library — Clock Archive",
 				"uid": "pn2zqgq5ed92zh8cui44f6w1",
 				"width": 13
-			},
-			{
-				"atmosphereUid": "31f68da7-d9b4-424e-8d17-2e29fccd156c",
-				"board": [
-					{
-						"itemUid": "9cd73b85-494b-43af-9cf0-9e52f821f88a",
-						"x": 1,
-						"y": 2
-					},
-					{
-						"itemUid": "c3139b64-654e-4d60-849d-38555b18f18c",
-						"x": 1,
-						"y": 3
-					},
-					{
-						"itemUid": "2ae0b255-bbc3-4705-a321-6418b8e731be",
-						"x": 3,
-						"y": 2
-					},
-					{
-						"itemUid": "2ae0b255-bbc3-4705-a321-6418b8e731be",
-						"x": 7,
-						"y": 2
-					},
-					{
-						"itemUid": "dd5b57bf-23ed-40df-8bb9-2ae8619b6f44",
-						"x": 7,
-						"y": 3
-					},
-					{
-						"itemUid": "f668678f-613d-4178-a8f6-e4a4af5ad4e2",
-						"x": 8,
-						"y": 5
-					},
-					{
-						"itemUid": "bc539cf6-9b0c-4fee-91dc-e8b7bfb2e19e",
-						"x": 10,
-						"y": 5
-					}
-				],
-				"height": 7,
-				"mask": [],
-				"title": "The Order Workshop",
-				"uid": "a027c5e1-f1fa-4b2e-9668-955dabfc18bf",
-				"width": 11
 			},
 			{
 				"atmosphereUid": "36fbe89b-b75e-41a0-be42-d8ef83aaff14",
@@ -140761,6 +140774,11 @@
 			"title": "Cyan Loose Pigment — Normal (gallery Bspyk)"
 		},
 		{
+			"uid": "0209a2f3-ec59-49e2-a3f8-edb30310658e",
+			"type": "artwork",
+			"title": "Isometric Partly Unboarded Waygate Normal"
+		},
+		{
 			"uid": "0227de57-3e41-5919-8732-2494b81605dc.material.mask",
 			"type": "material",
 			"title": "Walnut Rocking Horse"
@@ -141116,6 +141134,11 @@
 			"title": "Yellow Dry Pigment Cauldron — Metallic (gallery U1ccc)"
 		},
 		{
+			"uid": "0597eeb8-3799-4468-aba1-9a6aa33b99ad",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Roughness"
+		},
+		{
 			"uid": "05a86d93-f779-4626-9cb0-faf2a3f56013",
 			"type": "artwork",
 			"title": "Suits Of Armour Fencing With Flowers — Specular (castle Mpgan)"
@@ -141204,6 +141227,16 @@
 			"uid": "067f96ef-f0f6-4759-a3be-48d39ae9582a",
 			"type": "artwork",
 			"title": "Well Fed Sandstone Cap Sprout — Albedo (shrine Cyrzn)"
+		},
+		{
+			"uid": "0687d972-4b75-46af-9849-e0277fe90e26.material.bloom",
+			"type": "material",
+			"title": "Finale Footbridge Activation 5"
+		},
+		{
+			"uid": "0687d972-4b75-46af-9849-e0277fe90e26.material.glowBloom",
+			"type": "material",
+			"title": "Finale Footbridge Activation 5"
 		},
 		{
 			"uid": "0687d972-4b75-46af-9849-e0277fe90e26.material.mask",
@@ -141444,6 +141477,11 @@
 			"uid": "08c79bbc-2fc5-42be-bce4-57d148615da1",
 			"type": "artwork",
 			"title": "Grim Reaper — Albedo (underworld Eke23)"
+		},
+		{
+			"uid": "08d36621-65ab-42a7-bd93-1dcf3623009b",
+			"type": "artwork",
+			"title": "Isometric Stone Portal Roughness"
 		},
 		{
 			"uid": "08f1704f-e449-4d95-8785-304bb526e192",
@@ -142466,11 +142504,6 @@
 			"title": "Colourful Mosaic Fragments — Specular (gallery Xvzwg)"
 		},
 		{
-			"uid": "11f20f87-81c0-46e0-ace0-453646093958",
-			"type": "artwork",
-			"title": "Order Workshop Cottage Roughness"
-		},
-		{
 			"uid": "11ffd179-a5fa-4fd3-bd79-e5f7e88a190e",
 			"type": "artwork",
 			"title": "Corrected Star Chart Base — Specular (observatory Mg68c)"
@@ -142786,6 +142819,11 @@
 			"title": "Magpie In Wooden Crate"
 		},
 		{
+			"uid": "140f0081-83ba-405b-b17b-4b223b1507c5",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Stone Glow"
+		},
+		{
 			"uid": "141f0c5e-db9c-4e93-8661-9afc4138b2fd",
 			"type": "artwork",
 			"title": "Underworld Wall End X Specular"
@@ -142884,6 +142922,11 @@
 			"uid": "14c1bfe9-c5bc-4060-8ed8-51a0dc3fcf25",
 			"type": "artwork",
 			"title": "Cyan Paint Cauldron — Normal (gallery Xafxm)"
+		},
+		{
+			"uid": "14c45cb9-1190-443c-b471-bfdf2371cb71",
+			"type": "artwork",
+			"title": "Isometric Stone Portal Normal"
 		},
 		{
 			"uid": "14cf4ff7-871f-4bde-a761-ea6a7b5bc00b",
@@ -143126,6 +143169,11 @@
 			"title": "Boarded Waygate"
 		},
 		{
+			"uid": "175cb571-4150-4825-b52e-d99c7d12c9ee.material.glowBloom",
+			"type": "material",
+			"title": "Boarded Waygate"
+		},
+		{
 			"uid": "175cb571-4150-4825-b52e-d99c7d12c9ee.material.mask",
 			"type": "material",
 			"title": "Boarded Waygate"
@@ -143309,6 +143357,11 @@
 			"uid": "18ce09d8-e699-4ac6-a54d-6adad089b589",
 			"type": "artwork",
 			"title": "Round Iron Vent — Albedo (mine D4aq5)"
+		},
+		{
+			"uid": "18d261b0-8da7-458e-96ea-b3e4451f0bce",
+			"type": "artwork",
+			"title": "Isometric Ornate Waygate Normal"
 		},
 		{
 			"uid": "18d6a27a-51e1-4841-a319-4d3d2290b04e",
@@ -143931,6 +143984,11 @@
 			"title": "Brazier Empty Roughness"
 		},
 		{
+			"uid": "1f356a0d-121d-4cea-b046-c9c681e0fa10",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Water Glow"
+		},
+		{
 			"uid": "1f3eabd7-ed63-4a77-a36e-188714068cc5",
 			"type": "artwork",
 			"title": "Library 1a0b62b9 Normal Rubble Foot"
@@ -144254,11 +144312,6 @@
 			"uid": "222c2348-808b-4bb3-b2f0-2f1344f61004",
 			"type": "artwork",
 			"title": "Homeward Bridge Stories Metallic"
-		},
-		{
-			"uid": "222fa590-c229-4bf7-9418-2c0e7481f381",
-			"type": "artwork",
-			"title": "Order Workshop Cottage Metallic"
 		},
 		{
 			"uid": "223df585-5756-4a6f-93ef-dc84660dd16b",
@@ -144606,6 +144659,11 @@
 			"title": "Cooking Green Paint — Roughness (gallery Rgbrh)"
 		},
 		{
+			"uid": "24b42c31-6ee0-4718-8dd9-a7c77fe99650",
+			"type": "artwork",
+			"title": "Isometric Ornate Waygate Glow"
+		},
+		{
 			"uid": "24b5f69e-0fe9-4b76-8949-cf597ea09ac8",
 			"type": "artwork",
 			"title": "Abandoned Mine — Albedo (mine M3yky)"
@@ -144634,6 +144692,11 @@
 			"uid": "24e4a324-415f-4b46-875e-6d0428294589",
 			"type": "artwork",
 			"title": "Bronze Lantern Rounded Emissive"
+		},
+		{
+			"uid": "24f25358-f3b7-4df3-9620-23ea63b3966e",
+			"type": "artwork",
+			"title": "Isometric Stone Portal Glow"
 		},
 		{
 			"uid": "24ffdef1-b923-4b72-b4a2-2d76ff09c553",
@@ -144724,6 +144787,16 @@
 			"uid": "25d707b1-3411-45ef-91d1-6cfb36c034c2",
 			"type": "artwork",
 			"title": "Workshop Tool Chest Geometric Normal"
+		},
+		{
+			"uid": "25e8921a-0afd-4022-b7ef-d14c0ae6a9ae.material.bloom",
+			"type": "material",
+			"title": "Violet Vortex"
+		},
+		{
+			"uid": "25e8921a-0afd-4022-b7ef-d14c0ae6a9ae.material.glowBloom",
+			"type": "material",
+			"title": "Violet Vortex"
 		},
 		{
 			"uid": "25e8921a-0afd-4022-b7ef-d14c0ae6a9ae.material.mask",
@@ -145201,6 +145274,11 @@
 			"title": "Pebble Cap Sprout — Specular (shrine W1fx5)"
 		},
 		{
+			"uid": "2a55031a-6391-438e-92c6-2cc830f42fb4",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Construction Albedo"
+		},
+		{
 			"uid": "2a5d7649-519d-4c1b-b1b7-a4f175011543",
 			"type": "artwork",
 			"title": "Blue Grey Flagstones — Albedo (observatory S6g02)"
@@ -145559,6 +145637,11 @@
 			"uid": "2ce8cabc-4568-41d8-853e-98080e10447e",
 			"type": "artwork",
 			"title": "Mine Lantern Rounded Specular"
+		},
+		{
+			"uid": "2cf09fab-59e2-43b7-8699-651ef59dd7c1",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Metallic"
 		},
 		{
 			"uid": "2d053c6d-5bfb-4306-955c-70b1d54c5011",
@@ -146071,6 +146154,11 @@
 			"title": "Dwarf Playing Bird Translucency"
 		},
 		{
+			"uid": "30a93c6a-a6f1-4cf8-b365-848b21f14877",
+			"type": "artwork",
+			"title": "Wooden Sticks Normal"
+		},
+		{
 			"uid": "30d1ee35-d0c1-4f85-89b6-3f350ceba3d5",
 			"type": "artwork",
 			"title": "Chest Key — Roughness (castle Effbs)"
@@ -146471,6 +146559,11 @@
 			"title": "Gallery Folded Paint Notice — Metallic (gallery U4a2y)"
 		},
 		{
+			"uid": "33ea2711-ce48-4e2c-be3d-fba24b71337f",
+			"type": "artwork",
+			"title": "Isometric Broken Waygate Normal"
+		},
+		{
 			"uid": "33f8d544-4793-48d1-9f81-03f31b814ec2",
 			"type": "artwork",
 			"title": "Sunken Glass Jar Sump — Transmission (cistern Y8daa)"
@@ -146616,6 +146709,11 @@
 			"title": "Laughing Ghost Possessed Suit Of Armour — Roughness (castle Cyc4o)"
 		},
 		{
+			"uid": "3583a626-db34-4254-9520-86fd55cb5a04",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Seven Tokens Albedo"
+		},
+		{
 			"uid": "358ae8d0-cf9b-43ec-9a92-07c6d931296f.material.mask",
 			"type": "material",
 			"title": "Flowering Copper Leaf Wind Chimes"
@@ -146704,6 +146802,11 @@
 			"uid": "3607842d-0d25-485e-a12c-94d3a2799b50",
 			"type": "artwork",
 			"title": "Eclipse Lantern — Normal (observatory Q4q4g)"
+		},
+		{
+			"uid": "3613dabb-5804-41e8-b994-eb68e1f060ff",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Normal"
 		},
 		{
 			"uid": "361e0335-05d5-4c85-a0cc-77c804445387",
@@ -147366,6 +147469,11 @@
 			"title": "Partly Unboarded Waygate"
 		},
 		{
+			"uid": "3c43d9ba-6394-4d14-aa93-014262e2cfce.material.glowBloom",
+			"type": "material",
+			"title": "Partly Unboarded Waygate"
+		},
+		{
 			"uid": "3c43d9ba-6394-4d14-aa93-014262e2cfce.material.mask",
 			"type": "material",
 			"title": "Partly Unboarded Waygate"
@@ -147651,6 +147759,11 @@
 			"title": "Feather Duster Roughness"
 		},
 		{
+			"uid": "3e13cf23-fcd4-4c35-a107-242f25ed0576",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Stories Albedo"
+		},
+		{
 			"uid": "3e19011c-a60d-460d-83e7-64be7f6b3f56",
 			"type": "artwork",
 			"title": "Floral Mosaic Paving — Normal (gallery Wurq6)"
@@ -147746,6 +147859,11 @@
 			"title": "Cooking Green Paint"
 		},
 		{
+			"uid": "3eb2d829-fb5b-4e11-aeba-c990a255de9c",
+			"type": "artwork",
+			"title": "Clean Wooden Sign Albedo"
+		},
+		{
 			"uid": "3ed23780-2dba-4f06-809f-b97e9ea01fdb",
 			"type": "artwork",
 			"title": "Weathered Track Section — Albedo (mine Vmu4e)"
@@ -147784,6 +147902,11 @@
 			"uid": "3f478ea3-7bdf-4043-8f6f-868d4c368644",
 			"type": "artwork",
 			"title": "Blooming Overgrown Shrine — Thickness (shrine Cjtnx)"
+		},
+		{
+			"uid": "3f4b1e01-63ce-4034-a901-499758b65643",
+			"type": "artwork",
+			"title": "Isometric Partly Unboarded Waygate Metallic"
 		},
 		{
 			"uid": "3f4d0cdd-a7e8-433e-80c6-dc249275b550",
@@ -148199,6 +148322,11 @@
 			"uid": "43336bf4-acfb-4841-8ef8-f9de5dfd491a",
 			"type": "artwork",
 			"title": "Paint Stained Cauldron — Roughness (gallery Zopy0)"
+		},
+		{
+			"uid": "43340523-7867-4cf5-819f-eef57562f5ba",
+			"type": "artwork",
+			"title": "Dirty Feather Duster Roughness"
 		},
 		{
 			"uid": "433cfba9-1d24-425c-8976-ac027ed6c2a7",
@@ -148776,6 +148904,11 @@
 			"title": "Braced Blocked Mine Passage — Normal (mine L8lmx)"
 		},
 		{
+			"uid": "48e05774-0c33-4592-9ea0-1092cc5e5957",
+			"type": "artwork",
+			"title": "Isometric Partly Unboarded Waygate Glow"
+		},
+		{
 			"uid": "48fefdad-4007-464c-8b64-71f4076e2e88.material.mask",
 			"type": "material",
 			"title": "Hand Saw"
@@ -149209,21 +149342,6 @@
 			"uid": "4ce49447-291d-48c9-94a9-ed0a37e4ec89",
 			"type": "artwork",
 			"title": "Broken Orb Pedestal Normal"
-		},
-		{
-			"uid": "4cf12d9f-e07d-4511-8bbe-21d7b4b14ec0.material.mask",
-			"type": "material",
-			"title": "Order Workshop Cottage"
-		},
-		{
-			"uid": "4cf12d9f-e07d-4511-8bbe-21d7b4b14ec0.material.surface",
-			"type": "material",
-			"title": "Order Workshop Cottage"
-		},
-		{
-			"uid": "4cf12d9f-e07d-4511-8bbe-21d7b4b14ec0.material.transmission",
-			"type": "material",
-			"title": "Order Workshop Cottage"
 		},
 		{
 			"uid": "4cf29667-c687-49fe-9c96-8ee9f3aa239e",
@@ -149664,6 +149782,16 @@
 			"uid": "503c7275-3e81-4a09-86d6-481b11b8f78b",
 			"type": "artwork",
 			"title": "Burning Leafstone Cap Sprout — Thickness (shrine Lyeua)"
+		},
+		{
+			"uid": "504013bd-154e-4685-a790-468904eca32e.material.bloom",
+			"type": "material",
+			"title": "Finale Footbridge Activation 2"
+		},
+		{
+			"uid": "504013bd-154e-4685-a790-468904eca32e.material.glowBloom",
+			"type": "material",
+			"title": "Finale Footbridge Activation 2"
 		},
 		{
 			"uid": "504013bd-154e-4685-a790-468904eca32e.material.mask",
@@ -150741,6 +150869,16 @@
 			"title": "Sooty Survey Desk — Specular (mine Bs8wd)"
 		},
 		{
+			"uid": "5ab95839-f1b7-4dd2-8f89-28cd6c65b4c9.material.bloom",
+			"type": "material",
+			"title": "Finale Footbridge Activation 1"
+		},
+		{
+			"uid": "5ab95839-f1b7-4dd2-8f89-28cd6c65b4c9.material.glowBloom",
+			"type": "material",
+			"title": "Finale Footbridge Activation 1"
+		},
+		{
 			"uid": "5ab95839-f1b7-4dd2-8f89-28cd6c65b4c9.material.mask",
 			"type": "material",
 			"title": "Finale Footbridge Activation 1"
@@ -151076,6 +151214,16 @@
 			"title": "Dirty Feather Duster"
 		},
 		{
+			"uid": "5dd5385a-3a20-4379-87f7-39771dd9b7a4.material.surface",
+			"type": "material",
+			"title": "Dirty Feather Duster"
+		},
+		{
+			"uid": "5dd5385a-3a20-4379-87f7-39771dd9b7a4.material.transmission",
+			"type": "material",
+			"title": "Dirty Feather Duster"
+		},
+		{
 			"uid": "5ddd6c20-9941-4409-8f47-e9497b07fef4.material.mask",
 			"type": "material",
 			"title": "Green Pigment Jar"
@@ -151239,6 +151387,11 @@
 			"uid": "5ef61419-8ae7-4323-ad63-5a6e56e2e296",
 			"type": "artwork",
 			"title": "Painter's Easel Albedo"
+		},
+		{
+			"uid": "5efa2886-3f40-4de6-8a4d-bd9efebb1993",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Albedo"
 		},
 		{
 			"uid": "5efa7f8b-71c1-4749-9f78-b1ef935628d2",
@@ -152326,9 +152479,19 @@
 			"title": "Ruined Observatory"
 		},
 		{
+			"uid": "6872fcd4-7db9-4f8a-a07e-e34fb47361a3",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Construction Roughness"
+		},
+		{
 			"uid": "68730619-29d7-4be9-aa8c-6ed092605e63",
 			"type": "artwork",
 			"title": "Lamp Rack Unlit — Roughness (mine Zyh6g)"
+		},
+		{
+			"uid": "6877f550-7d8f-42ab-bd31-7afe0f4602c0",
+			"type": "artwork",
+			"title": "Isometric Violet Vortex Albedo"
 		},
 		{
 			"uid": "687badbc-da53-49aa-947e-9fd520c464d9",
@@ -152474,6 +152637,16 @@
 			"uid": "69d7d0ea-e5d7-45d1-9b76-aca3e6aeac69",
 			"type": "artwork",
 			"title": "Blooming Fern Border — Transmission (shrine Irkfw)"
+		},
+		{
+			"uid": "69dbed5c-0f91-4e53-a55e-4ed71c9827f6.material.bloom",
+			"type": "material",
+			"title": "Finale Footbridge Activation 6"
+		},
+		{
+			"uid": "69dbed5c-0f91-4e53-a55e-4ed71c9827f6.material.glowBloom",
+			"type": "material",
+			"title": "Finale Footbridge Activation 6"
 		},
 		{
 			"uid": "69dbed5c-0f91-4e53-a55e-4ed71c9827f6.material.mask",
@@ -152684,6 +152857,11 @@
 			"uid": "6b7ac8bf-1a95-43c8-b31d-125f2cff704a",
 			"type": "artwork",
 			"title": "Empty Oven — Normal (gallery Tlrff)"
+		},
+		{
+			"uid": "6b994434-ac8f-4437-917f-72cb0a2e0140",
+			"type": "artwork",
+			"title": "Isometric Boarded Waygate Roughness"
 		},
 		{
 			"uid": "6b9ab4f2-2a53-4f5a-83f2-3218b6540ba0",
@@ -153134,6 +153312,11 @@
 			"uid": "6fa0b974-ed7b-4a79-9d28-d7a066a7b341",
 			"type": "artwork",
 			"title": "Low Bookshelf Empty Book Slot — Albedo (library Ysyvs)"
+		},
+		{
+			"uid": "6fa6043a-aa5e-4bd2-b9f0-0dc9aecf60eb",
+			"type": "artwork",
+			"title": "Isometric Boarded Waygate Normal"
 		},
 		{
 			"uid": "6fac577e-3ba9-44a0-9016-20c682b7e8f9.material.mask",
@@ -153736,6 +153919,11 @@
 			"title": "Pink Blossoming Bonsai Planter"
 		},
 		{
+			"uid": "7467aa25-a91b-412c-b03f-a6c500eeaaa7",
+			"type": "artwork",
+			"title": "Isometric Partly Unboarded Waygate Roughness"
+		},
+		{
 			"uid": "74a8a491-04e7-4ce5-86f8-4a5053cd2f19",
 			"type": "artwork",
 			"title": "Sand Quarry Transmission"
@@ -153999,6 +154187,11 @@
 			"uid": "771f81d7-3548-4655-968a-b1e69edcc829.material.surface",
 			"type": "material",
 			"title": "Burnt Out Torch"
+		},
+		{
+			"uid": "77318405-38f0-41de-8eee-e35e10763ddc",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Colours Albedo"
 		},
 		{
 			"uid": "7734af28-4c5d-4083-86e5-0549dc8bd999",
@@ -154681,6 +154874,11 @@
 			"title": "Shrine Moss Wall X Albedo"
 		},
 		{
+			"uid": "7c0794f3-5af7-4094-8044-c45e0fd1521d",
+			"type": "artwork",
+			"title": "Isometric Broken Waygate Metallic"
+		},
+		{
 			"uid": "7c0ce52f-b6d0-4906-9a4f-4153bfe3d85c",
 			"type": "artwork",
 			"title": "Crescent Lancet Window — Specular (observatory Khsen)"
@@ -154759,6 +154957,11 @@
 			"uid": "7c861a1d-31d3-4c3b-a25a-5331464a6537",
 			"type": "artwork",
 			"title": "Constellation Bow Window — Emission (observatory Sp2fq)"
+		},
+		{
+			"uid": "7c88429b-88c1-40d0-b216-ff5a652fb4ce",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Seven Tokens Glow"
 		},
 		{
 			"uid": "7ca09fa2-e42b-4763-ad30-12904c007353",
@@ -154999,6 +155202,11 @@
 			"uid": "7f2d0206-0ff7-4e24-9dbb-4c1a84502c98",
 			"type": "artwork",
 			"title": "Underworld 2221470b Specular Rubble Foot"
+		},
+		{
+			"uid": "7f480ebe-99ee-4057-b08f-60300e238a3c",
+			"type": "artwork",
+			"title": "Wooden Sticks Albedo"
 		},
 		{
 			"uid": "7f4ddcad-4b82-4b94-a516-3b9573dad5b4",
@@ -155684,6 +155892,11 @@
 			"uid": "84ccefb3-cf90-4b97-b870-77d4359cb11f",
 			"type": "artwork",
 			"title": "Laughing Suit Of Armour — Normal (castle Jr9rh)"
+		},
+		{
+			"uid": "84d800df-8c34-41f8-9ff2-1cd68d8e7d82",
+			"type": "artwork",
+			"title": "Isometric Burning Waygate Glow"
 		},
 		{
 			"uid": "84ebe77e-fb6a-46f1-9e77-50ee445c7fca.material.mask",
@@ -156501,6 +156714,16 @@
 			"title": "Scissors"
 		},
 		{
+			"uid": "8bae7bf8-7834-402c-b9e7-e8ae6473f722.material.bloom",
+			"type": "material",
+			"title": "Finale Footbridge Activation 3"
+		},
+		{
+			"uid": "8bae7bf8-7834-402c-b9e7-e8ae6473f722.material.glowBloom",
+			"type": "material",
+			"title": "Finale Footbridge Activation 3"
+		},
+		{
 			"uid": "8bae7bf8-7834-402c-b9e7-e8ae6473f722.material.mask",
 			"type": "material",
 			"title": "Finale Footbridge Activation 3"
@@ -156671,6 +156894,11 @@
 			"title": "Stone Tile With Book Inlay — Roughness (library Cvf8u)"
 		},
 		{
+			"uid": "8d2a8ae9-9e86-46b2-93fe-31438d640aea",
+			"type": "artwork",
+			"title": "Dirty Feather Duster Transmission"
+		},
+		{
 			"uid": "8d504884-8051-4c69-9f9f-ed8effaaf5b4",
 			"type": "artwork",
 			"title": "Workshop Tool Chest Metallic"
@@ -156709,11 +156937,6 @@
 			"uid": "8db31c22-854b-4046-a33f-5734318289de",
 			"type": "artwork",
 			"title": "Round Iron Vent — Specular (mine D4aq5)"
-		},
-		{
-			"uid": "8dc4f288-1315-46fc-a5fa-cd06b85c45d4",
-			"type": "artwork",
-			"title": "Order Workshop Cottage Normal"
 		},
 		{
 			"uid": "8dc6b022-f4ed-48ca-bfdf-60f52509ee16",
@@ -157064,6 +157287,16 @@
 			"uid": "9078520e-bfd3-489d-979f-6d6ee353581b",
 			"type": "artwork",
 			"title": "Brass Telescope With Dirty Lens — Emission (observatory Qyr8s)"
+		},
+		{
+			"uid": "90a301c5-08e8-4b84-b461-aa3ba7dec215",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Water Albedo"
+		},
+		{
+			"uid": "90bcec2a-45fc-4cca-bc9f-e03cd5372966",
+			"type": "artwork",
+			"title": "Isometric Burning Waygate Albedo"
 		},
 		{
 			"uid": "90ca23e4-c312-4610-b026-9aa54dff02b4",
@@ -157506,6 +157739,16 @@
 			"title": "Shrine Dew Bloom Specular"
 		},
 		{
+			"uid": "95b1476e-eed1-4b35-9ae6-138aaef07a7d.material.bloom",
+			"type": "material",
+			"title": "Finale Footbridge Activation 4"
+		},
+		{
+			"uid": "95b1476e-eed1-4b35-9ae6-138aaef07a7d.material.glowBloom",
+			"type": "material",
+			"title": "Finale Footbridge Activation 4"
+		},
+		{
 			"uid": "95b1476e-eed1-4b35-9ae6-138aaef07a7d.material.mask",
 			"type": "material",
 			"title": "Finale Footbridge Activation 4"
@@ -157534,11 +157777,6 @@
 			"uid": "960f16db-806c-4a36-b5c7-219021e5a23f",
 			"type": "artwork",
 			"title": "Shutter Lantern Closed — Roughness (mine Scj7r)"
-		},
-		{
-			"uid": "962d5982-3c0e-4ef7-9355-a10ec5d23c21",
-			"type": "artwork",
-			"title": "Order Workshop Cottage Transmission"
 		},
 		{
 			"uid": "96335f77-a92f-4a4c-ac33-6a2d41664c46",
@@ -158241,6 +158479,16 @@
 			"title": "Gallery Colour Swatch Folio Albedo"
 		},
 		{
+			"uid": "9ba33af6-805d-4916-8790-a69f60ad0cb8.material.bloom",
+			"type": "material",
+			"title": "Finale Footbridge Activation 7"
+		},
+		{
+			"uid": "9ba33af6-805d-4916-8790-a69f60ad0cb8.material.glowBloom",
+			"type": "material",
+			"title": "Finale Footbridge Activation 7"
+		},
+		{
 			"uid": "9ba33af6-805d-4916-8790-a69f60ad0cb8.material.mask",
 			"type": "material",
 			"title": "Finale Footbridge Activation 7"
@@ -158636,6 +158884,11 @@
 			"title": "Open Waygate"
 		},
 		{
+			"uid": "9f51639e-82c5-4e01-9234-9f05e72aa16f.material.glowBloom",
+			"type": "material",
+			"title": "Open Waygate"
+		},
+		{
 			"uid": "9f51639e-82c5-4e01-9234-9f05e72aa16f.material.mask",
 			"type": "material",
 			"title": "Open Waygate"
@@ -158694,6 +158947,11 @@
 			"uid": "9fe8680b-50b4-4b6b-90ab-51c921150493",
 			"type": "artwork",
 			"title": "Cistern Lamp Inlet Thickness"
+		},
+		{
+			"uid": "9ffe8886-a3c4-4422-a924-72ce028896ae",
+			"type": "artwork",
+			"title": "Isometric Broken Waygate Albedo"
 		},
 		{
 			"uid": "a0189b81-8ac3-4d42-9d6b-81e0f13d315c",
@@ -159216,6 +159474,11 @@
 			"title": "Prepared Green Pigment Mixture — Metallic (gallery Ce36z)"
 		},
 		{
+			"uid": "a4d66772-da82-4bcd-87cd-1ab6efe9f1cf",
+			"type": "artwork",
+			"title": "Dirty Feather Duster Normal"
+		},
+		{
 			"uid": "a4dee416-d4a2-4e12-9edd-f3ed7b7bf932",
 			"type": "artwork",
 			"title": "Showering Sandstone Cap Sprout — Normal (shrine S9ui3)"
@@ -159244,6 +159507,11 @@
 			"uid": "a51a0d4b-03eb-41c2-a4c9-aa1345e3ae8e.material.mask",
 			"type": "material",
 			"title": "Empty Pumpkin Field"
+		},
+		{
+			"uid": "a51a96f6-cee5-4150-a240-cd7dd45d1595",
+			"type": "artwork",
+			"title": "Isometric Boarded Waygate Glow"
 		},
 		{
 			"uid": "a52795f5-9c07-4b1e-a832-9983143b325e",
@@ -159386,6 +159654,11 @@
 			"title": "Eclipse Lantern Metallic"
 		},
 		{
+			"uid": "a645d50e-5fe6-45ba-aaac-8e966012dda4",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Foundation Metallic"
+		},
+		{
 			"uid": "a65bf036-1782-4c16-9b84-adc49916c892.material.mask",
 			"type": "material",
 			"title": "Plum Urn With Cream Sock"
@@ -159414,6 +159687,11 @@
 			"uid": "a6a4909c-c83b-4e9e-8116-6146e2e19d2e",
 			"type": "artwork",
 			"title": "Empty Oven — Specular (gallery Tlrff)"
+		},
+		{
+			"uid": "a6cbb56d-1ae7-4572-b0bb-2ae35a481c1e",
+			"type": "artwork",
+			"title": "Wooden Sticks Roughness"
 		},
 		{
 			"uid": "a6e50cdd-fc27-4880-9a1c-3f33ebb908df",
@@ -159524,6 +159802,11 @@
 			"uid": "a774b0cd-b2be-4dc4-b399-3a674f3afc88.material.mask",
 			"type": "material",
 			"title": "Cooking Red Paint"
+		},
+		{
+			"uid": "a779ef6a-b664-4057-bffc-64a58092dff6",
+			"type": "artwork",
+			"title": "Isometric Stone Portal Metallic"
 		},
 		{
 			"uid": "a77c6c7c-604d-48cf-957b-8c59e4db1434",
@@ -159861,6 +160144,11 @@
 			"title": "Dwarf Tea Break"
 		},
 		{
+			"uid": "a99579e7-27d5-414f-a0d4-8f3461601c59",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Foundation Normal"
+		},
+		{
 			"uid": "a9a1a97a-d646-4317-9591-d2cfdde08bc7",
 			"type": "artwork",
 			"title": "Painted Offering Bowl — Albedo (shrine Xy89l)"
@@ -160166,31 +160454,6 @@
 			"title": "Quill Pot — Thickness (library Fc43z)"
 		},
 		{
-			"uid": "acd5af5c-b665-498a-84d9-f79cd9b0f43d.material.bloom",
-			"type": "material",
-			"title": "Order Workshop Cottage — Lit Windows"
-		},
-		{
-			"uid": "acd5af5c-b665-498a-84d9-f79cd9b0f43d.material.glowBloom",
-			"type": "material",
-			"title": "Order Workshop Cottage — Lit Windows"
-		},
-		{
-			"uid": "acd5af5c-b665-498a-84d9-f79cd9b0f43d.material.mask",
-			"type": "material",
-			"title": "Order Workshop Cottage — Lit Windows"
-		},
-		{
-			"uid": "acd5af5c-b665-498a-84d9-f79cd9b0f43d.material.surface",
-			"type": "material",
-			"title": "Order Workshop Cottage — Lit Windows"
-		},
-		{
-			"uid": "acd5af5c-b665-498a-84d9-f79cd9b0f43d.material.transmission",
-			"type": "material",
-			"title": "Order Workshop Cottage — Lit Windows"
-		},
-		{
 			"uid": "acd8519d-078a-42c4-a00a-e24586d1b773",
 			"type": "artwork",
 			"title": "Stone Source Base With Painted Occlusion"
@@ -160399,6 +160662,11 @@
 			"uid": "aebabcf0-c8f2-472b-a11b-817517b10732",
 			"type": "artwork",
 			"title": "Charred Bonsai Planter — Albedo (shrine Yz7op)"
+		},
+		{
+			"uid": "aebc8e15-b062-4c55-817c-794593bce78e",
+			"type": "artwork",
+			"title": "Isometric Violet Vortex Glow"
 		},
 		{
 			"uid": "aebf55d1-0637-4991-949e-4cf70d0c3ea3",
@@ -160956,9 +161224,24 @@
 			"title": "Charred Round Hedge"
 		},
 		{
+			"uid": "b30336db-10ed-4786-9fed-947e0d425a61",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Stone Albedo"
+		},
+		{
 			"uid": "b30b7b9a-a2a9-480b-b5ca-98a473e5156e",
 			"type": "artwork",
 			"title": "Prepared Green Pigment Mixture — Normal (gallery Ce36z)"
+		},
+		{
+			"uid": "b31b138f-133c-4786-8259-fbe8019a9254",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Stars Glow"
+		},
+		{
+			"uid": "b322fc89-fb07-458c-b11f-fe23ec58cab7",
+			"type": "artwork",
+			"title": "Dirty Feather Duster Thickness"
 		},
 		{
 			"uid": "b32faaf9-aa69-405a-80b9-45e1a7b93001",
@@ -161701,6 +161984,11 @@
 			"title": "Chest Key — Normal (castle Effbs)"
 		},
 		{
+			"uid": "b9963922-ec90-4f01-b1b4-3bb648812fb7",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Garden Albedo"
+		},
+		{
 			"uid": "b9a85eb5-2943-4005-8ff0-6764fbdc95ef",
 			"type": "artwork",
 			"title": "Charred Grass Stone — Normal (shrine Ii8ut)"
@@ -161861,6 +162149,11 @@
 			"title": "Reconciled Magpie"
 		},
 		{
+			"uid": "bacf9c4d-2f44-422c-8198-6673f972454b",
+			"type": "artwork",
+			"title": "Isometric Ornate Waygate Metallic"
+		},
+		{
 			"uid": "baddafe2-f99e-40e9-b6d4-ac749d4f1c44",
 			"type": "artwork",
 			"title": "Grumpy Gargoyle — Metallic (castle Pvyn4)"
@@ -162009,6 +162302,11 @@
 			"uid": "bc345f40-cdd0-4171-b1e7-689312cf9681",
 			"type": "artwork",
 			"title": "Library End Y Albedo"
+		},
+		{
+			"uid": "bc3f3316-5cf8-43a7-8103-7209da497d44",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Colours Glow"
 		},
 		{
 			"uid": "bc420056-5849-4be8-82fe-8925f3a2b22f",
@@ -162654,6 +162952,11 @@
 			"uid": "c059746c-403e-407a-b617-54973316730b",
 			"type": "artwork",
 			"title": "Pink Blossoming Bonsai Planter — Thickness (shrine Tpfjd)"
+		},
+		{
+			"uid": "c05ebe8c-1cc5-4ccf-82b9-d52cf10bd3f2",
+			"type": "artwork",
+			"title": "Dirty Feather Duster Albedo"
 		},
 		{
 			"uid": "c08fa931-296a-4460-9ff5-d32996277c33",
@@ -163456,6 +163759,11 @@
 			"title": "Wooden Sticks"
 		},
 		{
+			"uid": "c6cf4478-7b5d-4580-aa83-b16fb9451eba.material.surface",
+			"type": "material",
+			"title": "Wooden Sticks"
+		},
+		{
 			"uid": "c6da7422-e814-4c65-b6c2-a4559dae257a",
 			"type": "artwork",
 			"title": "Mossy Copper Pipe — Specular (cistern Ux1qf)"
@@ -163916,6 +164224,11 @@
 			"title": "Cistern Feddacca Normal Rubble Foot"
 		},
 		{
+			"uid": "ca33bbe0-893b-4aa9-be1e-7c26a8434fb0",
+			"type": "artwork",
+			"title": "Isometric Ornate Waygate Albedo"
+		},
+		{
 			"uid": "ca3e8165-f011-43d7-894d-36532f77125e",
 			"type": "artwork",
 			"title": "Gallery D50e74c4 Normal Rubble Foot"
@@ -163999,6 +164312,11 @@
 			"uid": "cb15efbd-b3b4-4930-ad35-715662674269",
 			"type": "artwork",
 			"title": "Cooking Yellow Paint — Emission (gallery Zv0rz)"
+		},
+		{
+			"uid": "cb1c3fac-aa4e-43eb-b6fd-b2555d0e70df",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Foundation Roughness"
 		},
 		{
 			"uid": "cb28ab1e-fdbb-46ae-b772-46fe3b78ad8f",
@@ -164151,6 +164469,11 @@
 			"title": "Ancient Architect Restoration II — Albedo (gallery Xfmx6)"
 		},
 		{
+			"uid": "cc8ececb-a5da-4dc0-9fac-5af7b49cd115",
+			"type": "artwork",
+			"title": "Isometric Boarded Waygate Albedo"
+		},
+		{
 			"uid": "cc90b83e-0dbe-43f6-aff6-cfc13f1f2961",
 			"type": "artwork",
 			"title": "Shrine Moss Wall Low Y Albedo"
@@ -164169,11 +164492,6 @@
 			"uid": "cce2263a-ed1d-48ae-850a-a6ed3cbc34a8",
 			"type": "artwork",
 			"title": "Charred Rosette Stone — Specular (shrine X33jl)"
-		},
-		{
-			"uid": "cce3eaec-26c0-4a5c-b63c-3eb33467683c",
-			"type": "artwork",
-			"title": "Order Workshop Cottage Emission"
 		},
 		{
 			"uid": "ccf144b4-c9ea-4f73-a182-a71429299121",
@@ -164441,6 +164759,11 @@
 			"title": "Empty Bucket — Roughness (cistern J9ujz)"
 		},
 		{
+			"uid": "cf15ac58-6436-4992-b524-5d27b6629a3e",
+			"type": "artwork",
+			"title": "Dirty Feather Duster Specular"
+		},
+		{
 			"uid": "cf1674ae-1818-4abb-8a92-fa6a5cf650a0",
 			"type": "artwork",
 			"title": "Underworld Wall Low X Specular"
@@ -164519,6 +164842,11 @@
 			"uid": "cfe123ac-28ed-40c9-b2b5-e093fb5358f7",
 			"type": "artwork",
 			"title": "Leather Book Stack — Pristine — Albedo (library C66tp)"
+		},
+		{
+			"uid": "cfe23a64-4469-451b-88a4-0a40eeda18a5",
+			"type": "artwork",
+			"title": "Isometric Boarded Waygate Metallic"
 		},
 		{
 			"uid": "cfe5a72a-1e60-4ce0-b9a0-5598459b683e",
@@ -164746,6 +165074,11 @@
 			"title": "Blue Pigment Jar — Thickness (gallery Gwglb)"
 		},
 		{
+			"uid": "d1249a15-36b2-4278-8998-89c39c4be6ba",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Construction Normal"
+		},
+		{
 			"uid": "d138ab1c-0a64-4f7e-842b-0e03be9cabf3",
 			"type": "artwork",
 			"title": "Walnut Bookbinding Press Empty — Albedo (library Gkfjj)"
@@ -164921,11 +165254,6 @@
 			"title": "Observatory Rubble Standalone Roughness"
 		},
 		{
-			"uid": "d2ed2b5b-8045-4a58-8bca-600f51412580",
-			"type": "artwork",
-			"title": "Order Workshop Cottage Thickness"
-		},
-		{
 			"uid": "d2f27896-8590-478e-8137-17665b0d0d07",
 			"type": "artwork",
 			"title": "Leather Bound Journal Copied Record — Roughness (library Bu2b3)"
@@ -165056,6 +165384,11 @@
 			"title": "Flowering Copper Leaf Wind Chimes — Metallic (shrine Zijdf)"
 		},
 		{
+			"uid": "d3ee2f31-b4d4-4dee-93f7-e7fc6bf5a635",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Active Glow"
+		},
+		{
 			"uid": "d3f90c78-c7b2-4148-be41-a49e98b1a0dd",
 			"type": "artwork",
 			"title": "Flowering Root Bench — Transmission (shrine C33oa)"
@@ -165111,11 +165444,6 @@
 			"title": "Paintling Portrait — Albedo (gallery A7o0j)"
 		},
 		{
-			"uid": "d490eae7-37f7-4f67-b820-7e658995f81c",
-			"type": "artwork",
-			"title": "Order Workshop Cottage Glow"
-		},
-		{
 			"uid": "d4980cf9-adc8-4302-b408-b74cfbf6cfdb",
 			"type": "artwork",
 			"title": "Castle Lantern X Thickness"
@@ -165146,6 +165474,11 @@
 			"title": "Observatory Insight Token — Emission (observatory Mpwzl)"
 		},
 		{
+			"uid": "d4ca4d41-e8b6-4239-96ba-43aed2625ddd",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Garden Glow"
+		},
+		{
 			"uid": "d4d372c8-c7de-4722-83c4-671bba382270",
 			"type": "artwork",
 			"title": "Occupied Canary Cage — Roughness (mine Xr4z1)"
@@ -165164,6 +165497,11 @@
 			"uid": "d4ec1f9c-4593-4edf-88ba-d7e3a05fe1ae",
 			"type": "artwork",
 			"title": "Linen Coffer Thickness"
+		},
+		{
+			"uid": "d4ee3936-72c2-4f0c-adf7-2ef6371ccd2b",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Construction Metallic"
 		},
 		{
 			"uid": "d4f1071c-37be-4257-8a84-189ba1c19851.material.bloom",
@@ -165419,6 +165757,11 @@
 			"uid": "d699a015-a87b-48bc-a2bf-14c18184a87b",
 			"type": "artwork",
 			"title": "Garden Preparation Slate — Transmission (shrine Klul1)"
+		},
+		{
+			"uid": "d6a22fd8-f1e6-422f-b193-716a73247817",
+			"type": "artwork",
+			"title": "Isometric Ornate Waygate Roughness"
 		},
 		{
 			"uid": "d6ad4422-02da-4439-bec3-c78ee355be41",
@@ -165986,6 +166329,11 @@
 			"title": "Charred Clover Stones"
 		},
 		{
+			"uid": "db908c4d-03e5-41c7-b13b-0424cd2423ad",
+			"type": "artwork",
+			"title": "Wooden Sticks Specular"
+		},
+		{
 			"uid": "db9df7f7-c6f1-4812-82b9-b807225a148a",
 			"type": "artwork",
 			"title": "Burning Sandstone Cap Sprout — Roughness (shrine Yqgky)"
@@ -166442,6 +166790,11 @@
 		},
 		{
 			"uid": "dfa4c00b-82ec-49fb-a2ce-bc4e532c3d91.material.bloom",
+			"type": "material",
+			"title": "Burning Waygate"
+		},
+		{
+			"uid": "dfa4c00b-82ec-49fb-a2ce-bc4e532c3d91.material.glowBloom",
 			"type": "material",
 			"title": "Burning Waygate"
 		},
@@ -166934,11 +167287,6 @@
 			"uid": "e351dbd2-2ab6-4713-85c6-6dd9f914ef91",
 			"type": "artwork",
 			"title": "Plum Flagstones — Specular (underworld F017s)"
-		},
-		{
-			"uid": "e35a5d8e-e70d-4d01-9ed2-a4236861fb7c",
-			"type": "artwork",
-			"title": "Order Workshop Cottage Specular"
 		},
 		{
 			"uid": "e3659da8-2057-4402-888b-985f8ccfdf67",
@@ -167466,6 +167814,11 @@
 			"title": "Wooden Suspended Hourglass — Pristine — Transmission (library Z1xoz)"
 		},
 		{
+			"uid": "e85405f6-0c07-49ba-b018-b43a1e9f695a",
+			"type": "artwork",
+			"title": "Burning Waygate Emission"
+		},
+		{
 			"uid": "e85a0283-87d2-4de6-9e25-d4a1699d8d4d",
 			"type": "artwork",
 			"title": "Open Red Leather Book — Albedo (castle Qye1a)"
@@ -167716,6 +168069,11 @@
 			"title": "Bookworm Hideaway — Metallic (library Wabd0)"
 		},
 		{
+			"uid": "ea56c2fa-71c8-4d9c-917a-89c586510c69",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Stories Glow"
+		},
+		{
 			"uid": "ea6b62a1-c61f-4e0c-83d9-f9cff3c2dda2",
 			"type": "artwork",
 			"title": "Burning Fern Planter — Specular (shrine Gdqzm)"
@@ -167854,6 +168212,11 @@
 			"uid": "eb2c1f80-eb47-4d29-a19c-036043cdd43c",
 			"type": "artwork",
 			"title": "Sooty Survey Desk — Normal (mine Bs8wd)"
+		},
+		{
+			"uid": "eb3ffe73-25e9-46a2-956b-6f3ea5a8c912",
+			"type": "artwork",
+			"title": "Isometric Stone Portal Albedo"
 		},
 		{
 			"uid": "eb4651b1-0386-49be-8b83-f3a7ab93a132",
@@ -168246,11 +168609,6 @@
 			"title": "Potted Fern Dry — Thickness (library Zx7xh)"
 		},
 		{
-			"uid": "ef141f6b-afa8-49a6-a8b1-338c9661e2d6",
-			"type": "artwork",
-			"title": "Order Workshop Cottage Albedo"
-		},
-		{
 			"uid": "ef2027d8-2e6c-410e-8a43-5e01c8565340",
 			"type": "artwork",
 			"title": "Candelabrum — Burned Out — Specular (castle Vhf54)"
@@ -168539,6 +168897,11 @@
 			"uid": "f0d899e1-b2b1-47e8-9f4b-78719878209a",
 			"type": "artwork",
 			"title": "Walnut Two Position Lever On — Normal (library Bfha2)"
+		},
+		{
+			"uid": "f0dff0c8-ae03-4b5a-9086-f6765878a7b5",
+			"type": "artwork",
+			"title": "Isometric Broken Waygate Roughness"
 		},
 		{
 			"uid": "f10b4327-6863-4941-b878-083587dee0fc.material.mask",
@@ -169071,6 +169434,11 @@
 			"title": "Observatory Slate End At −X Albedo"
 		},
 		{
+			"uid": "f51fd9cb-94b4-429e-bac1-70492c904e7e",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Foundation Albedo"
+		},
+		{
 			"uid": "f5378093-7d73-4c25-9c50-714b295dc358",
 			"type": "artwork",
 			"title": "Stone Encased Chest — Specular (shrine T39j1)"
@@ -169144,6 +169512,11 @@
 			"uid": "f584ec2a-3b3e-4c4c-8baa-45c028e39436",
 			"type": "artwork",
 			"title": "Burning Grass Stone — Glow (shrine Z9hzf)"
+		},
+		{
+			"uid": "f58f1167-ea39-47e8-ba29-808a5dab8666",
+			"type": "artwork",
+			"title": "Isometric Homeward Bridge Stars Albedo"
 		},
 		{
 			"uid": "f5adb38b-3368-4351-9d75-71141f319e74",
@@ -169274,6 +169647,11 @@
 			"uid": "f6c8bde3-5d13-4aef-b30a-2801c9ccd25c",
 			"type": "artwork",
 			"title": "Charred Round Hedge — Albedo (shrine B2h9w)"
+		},
+		{
+			"uid": "f6d33df4-7ca6-42e6-a93c-42acb00f6bc3",
+			"type": "artwork",
+			"title": "Isometric Partly Unboarded Waygate Albedo"
 		},
 		{
 			"uid": "f6ea329a-557e-4a14-851b-35903eae0b09",
@@ -173822,6 +174200,87 @@
 		}
 	],
 	"notes": {
+		"86d1afa3-7121-48ad-a355-12f17e517441": {
+			"content": "# Oheň, potraviny a úklid — rozhodnutí\n\nOheň má podporovat zkoušení: hráč si složí louč a ohniště, může opékat, spalovat i hasit překvapivými věcmi. Fire je sekundární artwork overlay; nevytvářet samostatný přenositelný „ohen Item“.\n\nPředměty a zbytky mají fyzický význam. Jídlo se kazí i na tyčce, takže nasazení není konzervant. Použitelná tyčka se vrací, ohořelá už ne. Maso hozené přímo do plamenů zuhelnatí; nevydává se hotový pokrm bez přípravy.\n\nMalý papír nebo látka nespotřebuje celou hořící louč; závažnější podpálení ji může nechat dohořet. Peří může shořet beze zbytku, těžší odpad zanechá popel. Přesné kombinace a časy vlastní Studio.\n\nSmetátko pomáhá udržovat Board, ale není univerzální mazátko: lehký bordel uklidí, pokus o těžkou špínu ho zašpiní a Corruption nepřemůže. Očištění špinavého smetátka zatím není navržené.\n\nOhniště má být živá rekvizita s palivem a zbytky. Straky a násilí mají vlastní konceptovou poznámku; samovolné šíření požáru jsme nezavedli.\n\nHvězdný prach ve sklenici je záměrně magická, čistá alternativa běžného zapalování a paliva. Působí pouze na místa určená k ohni; neslouží k podpálení libovolných předmětů nebo bytostí. Při rozhoření uklidí starý popel bez rozházení dalších zbytků. Magické zapalování spotřebovává zásobu prachu; sklenice se vrací prázdná.",
+			"itemUids": [
+				"tq07vy6zkci0f62jifltrg9b",
+				"iqow57rja8fvdzlemz8zueas",
+				"s1rq65ptnl5j7flubbe0j6v0",
+				"nswcli4s6zkosqnel2pb842e",
+				"bamw90pb6g4byocoar2igt97",
+				"oevbu0b1hnmrvvosuvi84zjb",
+				"vcivubq9aqitet35qge1dje4",
+				"yiptcv08746fwpeqow1m33fa",
+				"p3g5kh9rzoo7bdr826gcb54c",
+				"fnlr8b78q85rtg38z9uh89wb",
+				"xyz7dxp07e9f6buhwohp8r0s",
+				"tp2czz8817ofrev1taxyho6f",
+				"rdkirnoepceuwpzpkg71gqs8",
+				"jqdx2ous07lj9wny51zw99rh",
+				"r4dbe9xqa3m2jzh2n235d0ys",
+				"dstokj2xoch325is30opvmkd",
+				"w0isv214zpxid59666675odm",
+				"krrbu36xphycobwg2cxos0l5",
+				"pows5gjsncpbw0qtqcb2m1v0",
+				"tevxy1z9cmdzh39xg27v14ke",
+				"vwdxddcg2jguxo972y5sacft",
+				"flf9lqonxme3rftvrncb93yy",
+				"i9r8e3ithirhn2zcraipnopz",
+				"kyzzcr48eoouxuhx2785j5qc",
+				"aijobhx5er2fsg26d2sdsfk2",
+				"l832tvwbvk8lskdnnt4ea7fo",
+				"c8q6pqu1m1l9lfh6tjgjjg9c",
+				"p6q15wrnq6xhioq021b0sy9t",
+				"d95ia1wikdp4qcrv34rnktr8",
+				"ac8vdqdycvqrh429oez74bbh",
+				"vj1wvy1x3rj5qawcfrgfbx8f",
+				"bn7yyx7d7jvcj92scsy1hn0d",
+				"oml105suncv0qkcveiddu6fb"
+			],
+			"resourceUids": [
+				"x4vk23ldhsfmhxbv5sclb6cu",
+				"kglit1jlj80b4a9dtxdgiyz0",
+				"j8jie8lagckt1m7u341020ty",
+				"lmf07tt6l0o42lm22vf3tm2f",
+				"hz0suw16sq2gy4l2t1u58m3t",
+				"xf42ijt468pze79t8mml04yy"
+			],
+			"createdAtMs": 1791237085894,
+			"updatedAtMs": 1794563717090
+		},
+		"2285e1f5-ed97-4b1a-973a-2f8c05e64d0e": {
+			"content": "# Tutorial a ruční ekonomika\n\nTutorial učí objevování Apply/Receive a fyzické důsledky, ne automatizaci. Hráč začíná s vybaveným Inventory batůžkem; starter s Unpack jsme odstranili, protože dvě různé podoby batohu mátly. Úvodní dopis má vysvětlit, že hráč je tu „bůh“: přesouvá věci, zkouší kombinace a může vozit i stromy či dungeonové vstupy.\n\nZákladní cesta: vytáhnout nástroje, zkusit dřevo/kámen a ruční opracování, získat jablko pro straku a klíč k truhlám, otevřít portál. Není nutné udělat vše ani najít jediné správné řešení. Pila je jemnější alternativa ke hrubé síle; klíč dovolí zachránit obsah obou truhliček.\n\nZásoby jsou konečné, ale přesná ekonomika není cíl. Kombinace postupné těžby a pokácení pilou nebo vtip se sekerou zaseknutou ve skále jsou schválené odměny za objev. Excalixe obnovuje existující ložisko; běžná obnova zaniklých zdrojů zatím není.\n\nTyčky a látka jsou celé předměty; Units jsme zrušili, protože vracení použitých tyček dělalo zmatek.\n\nBorder je přenositelná přírodní výzdoba. Obyčejné skály používají již existující artwork, ale neslibují skrytou truhlu. Rozmístění a přesné recepty patří Studiu.",
+			"itemUids": [
+				"v7itehpyrxop89t4hhpyz2z7",
+				"rayixo9xp0iw60h90b4adlos",
+				"tx35xndd2lzxk5f1p3l4a5r6",
+				"trvw5lpizj3ohjpqy8w3acwo",
+				"vcivubq9aqitet35qge1dje4",
+				"mfdfdpexfx7pfgxs7erclzuc",
+				"ny4pcki0ul2d2jy2gr6icue8",
+				"djk61p51hmr1p93h07wb6968",
+				"tq07vy6zkci0f62jifltrg9b",
+				"iqow57rja8fvdzlemz8zueas",
+				"fnlr8b78q85rtg38z9uh89wb",
+				"la7ai7nm3j7rq98as7tsc73p",
+				"zojl8egm3z7vx5k01ufugjft",
+				"r4dbe9xqa3m2jzh2n235d0ys",
+				"b54m10bpto2i8hsmwoglsh92",
+				"dmcih85xbzz8gud40578j71k",
+				"t6nhtruneeejfr29vtossni8",
+				"oevbu0b1hnmrvvosuvi84zjb",
+				"vosv8s8yeqaymmamrcm9bp2n",
+				"sodbrbcssizdhnacdhesxnk3",
+				"aijobhx5er2fsg26d2sdsfk2",
+				"u5pp9894b8k2iu0hka5xu4ff"
+			],
+			"resourceUids": [
+				"kglit1jlj80b4a9dtxdgiyz0",
+				"p5hmr6jj0csjuehmtk03hmx7"
+			],
+			"createdAtMs": 1791233027728,
+			"updatedAtMs": 1794563717090
+		},
 		"memory-f6a8796a-b625-4d64-a657-06a24fa8f61f-217": {
 			"content": "# Odložené materiály trpaslíka\n\nNa výslovné přání jsou nové podoby pro večerní práci zatím zapojené pouze s barevným artworkem a konstantami materiálu. Doplnit kompletní mini-PBR mapy po odsouhlasení chování. Původní čtyři schválené podoby už mapy mají.",
 			"itemUids": [
@@ -173969,40 +174428,6 @@
 			],
 			"createdAtMs": 1791303440950,
 			"updatedAtMs": 1793368634473
-		},
-		"2285e1f5-ed97-4b1a-973a-2f8c05e64d0e": {
-			"content": "# Tutorial a ruční ekonomika\n\nTutorial učí objevování Apply/Receive a fyzické důsledky, ne automatizaci. Hráč začíná s vybaveným Inventory batůžkem; starter s Unpack jsme odstranili, protože dvě různé podoby batohu mátly. Úvodní dopis má vysvětlit, že hráč je tu „bůh“: přesouvá věci, zkouší kombinace a může vozit i stromy či dungeonové vstupy.\n\nZákladní cesta: vytáhnout nástroje, zkusit dřevo/kámen a ruční opracování, získat jablko pro straku a klíč k truhlám, otevřít portál. Není nutné udělat vše ani najít jediné správné řešení. Pila je jemnější alternativa ke hrubé síle; klíč dovolí zachránit obsah obou truhliček.\n\nZásoby jsou konečné, ale přesná ekonomika není cíl. Kombinace postupné těžby a pokácení pilou nebo vtip se sekerou zaseknutou ve skále jsou schválené odměny za objev. Excalixe obnovuje existující ložisko; běžná obnova zaniklých zdrojů zatím není.\n\nTyčky a látka jsou celé předměty; Units jsme zrušili, protože vracení použitých tyček dělalo zmatek.\n\nBorder je přenositelná přírodní výzdoba. Obyčejné skály používají již existující artwork, ale neslibují skrytou truhlu. Rozmístění a přesné recepty patří Studiu.",
-			"itemUids": [
-				"v7itehpyrxop89t4hhpyz2z7",
-				"rayixo9xp0iw60h90b4adlos",
-				"tx35xndd2lzxk5f1p3l4a5r6",
-				"trvw5lpizj3ohjpqy8w3acwo",
-				"vcivubq9aqitet35qge1dje4",
-				"mfdfdpexfx7pfgxs7erclzuc",
-				"ny4pcki0ul2d2jy2gr6icue8",
-				"djk61p51hmr1p93h07wb6968",
-				"tq07vy6zkci0f62jifltrg9b",
-				"iqow57rja8fvdzlemz8zueas",
-				"fnlr8b78q85rtg38z9uh89wb",
-				"la7ai7nm3j7rq98as7tsc73p",
-				"zojl8egm3z7vx5k01ufugjft",
-				"r4dbe9xqa3m2jzh2n235d0ys",
-				"b54m10bpto2i8hsmwoglsh92",
-				"dmcih85xbzz8gud40578j71k",
-				"t6nhtruneeejfr29vtossni8",
-				"oevbu0b1hnmrvvosuvi84zjb",
-				"vosv8s8yeqaymmamrcm9bp2n",
-				"sodbrbcssizdhnacdhesxnk3",
-				"aijobhx5er2fsg26d2sdsfk2",
-				"u5pp9894b8k2iu0hka5xu4ff",
-				"mobfnashzmnya5hyhc1rkik1"
-			],
-			"resourceUids": [
-				"kglit1jlj80b4a9dtxdgiyz0",
-				"p5hmr6jj0csjuehmtk03hmx7"
-			],
-			"createdAtMs": 1791233027728,
-			"updatedAtMs": 1793195507435
 		},
 		"31e5932c-ece1-4f9d-b450-2c775bd03231": {
 			"content": "# Koordinace Mini a postup dungeonů\n\nRoot vlastní tutorial, hub, galerii a společnou vrstvu architekta/archeologa. Autoři vlastní tematické puzzle a své Notes:\n| Dungeon | Chat (local) | Note |\n| --- | --- | --- |\n| Observatory | 01a111ff-8972-72b0-b0da-b9029fd3e066 | a6ccf769-0803-4f05-96e2-7ba40b96455d |\n| Cistern | 01a111ff-8b7e-74c1-95ac-8cba92930a9b | 010d6773-1a1a-4999-916f-51c32aecec6e |\n| Mine | 01a111ff-8dbd-7492-bb20-9fd1423a1d58 | 2eda8f8d-60f7-4931-be9d-4110817692c1 |\n| Shrine | 01a111ff-9071-7a50-abc3-4619248d0857 | d5f34963-2a22-4441-a95a-66c953f513e8 |\n| Library | 01a111ff-93a7-7673-bfc8-cc99abe54fc7 | 581bf362-4e59-468d-8851-7da05fa8052e |\n| Castle | 01a111ff-9775-7442-88f9-352e790e8f27 | 8d2aade6-d3c4-4ae8-afc8-be0db4df73eb |\n| Underworld | 01a1129f-8837-7220-a40b-aa3745c629c6 | ce631253-ed8b-4fe9-b908-ab416692f595 |\n\nGalerie je vstupní lekce. Její nález otevře Observatory, potom Shrine, Cistern, Mine, Library a Castle. Stopy jsou vratné, aby přenesený nebo ztracený vstup šel znovu odkrýt bez resetu puzzle/lootu. Tím se ještě neřeší ztracená vnitřní rekvizita; Market je otevřený.\n\nArchitekt skládá odměny z Galerie, Observatory a Shrine. Archeolog představuje výpravy, Scriptorium návaznost barevné magie do hubu. Underworld je skrytá volitelná odbočka přes ducha a straku, mimo posloupnost archeologa.\n\nBez kvóty tří místností, času nebo čtvercových map. Chceme různé cesty, fyzické následky a recovery; širší kompozice a globální dopady ještě k dohodě. Autoři mají průběžně sladit sdílené zásahy, ne nezávisle měnit společné Items. Note-only úklid vlastních Notes může běžet paralelně; staré granty a fronty nejsou současný backlog.",
@@ -174787,55 +175212,6 @@
 			"resourceUids": [],
 			"createdAtMs": 1791223830677,
 			"updatedAtMs": 1791793079588
-		},
-		"86d1afa3-7121-48ad-a355-12f17e517441": {
-			"content": "# Oheň, potraviny a úklid — rozhodnutí\n\nOheň má podporovat zkoušení: hráč si složí louč a ohniště, může opékat, spalovat i hasit překvapivými věcmi. Fire je sekundární artwork overlay; nevytvářet samostatný přenositelný „ohen Item“.\n\nPředměty a zbytky mají fyzický význam. Jídlo se kazí i na tyčce, takže nasazení není konzervant. Použitelná tyčka se vrací, ohořelá už ne. Maso hozené přímo do plamenů zuhelnatí; nevydává se hotový pokrm bez přípravy.\n\nMalý papír nebo látka nespotřebuje celou hořící louč; závažnější podpálení ji může nechat dohořet. Peří může shořet beze zbytku, těžší odpad zanechá popel. Přesné kombinace a časy vlastní Studio.\n\nSmetátko pomáhá udržovat Board, ale není univerzální mazátko: lehký bordel uklidí, pokus o těžkou špínu ho zašpiní a Corruption nepřemůže. Očištění špinavého smetátka zatím není navržené.\n\nOhniště má být živá rekvizita s palivem a zbytky. Straky a násilí mají vlastní konceptovou poznámku; samovolné šíření požáru jsme nezavedli.\n\nHvězdný prach ve sklenici je záměrně magická, čistá alternativa běžného zapalování a paliva. Působí pouze na místa určená k ohni; neslouží k podpálení libovolných předmětů nebo bytostí. Při rozhoření uklidí starý popel bez rozházení dalších zbytků. Magické zapalování spotřebovává zásobu prachu; sklenice se vrací prázdná.",
-			"itemUids": [
-				"tq07vy6zkci0f62jifltrg9b",
-				"iqow57rja8fvdzlemz8zueas",
-				"s1rq65ptnl5j7flubbe0j6v0",
-				"nswcli4s6zkosqnel2pb842e",
-				"bamw90pb6g4byocoar2igt97",
-				"oevbu0b1hnmrvvosuvi84zjb",
-				"vcivubq9aqitet35qge1dje4",
-				"yiptcv08746fwpeqow1m33fa",
-				"p3g5kh9rzoo7bdr826gcb54c",
-				"fnlr8b78q85rtg38z9uh89wb",
-				"xyz7dxp07e9f6buhwohp8r0s",
-				"tp2czz8817ofrev1taxyho6f",
-				"rdkirnoepceuwpzpkg71gqs8",
-				"jqdx2ous07lj9wny51zw99rh",
-				"r4dbe9xqa3m2jzh2n235d0ys",
-				"dstokj2xoch325is30opvmkd",
-				"w0isv214zpxid59666675odm",
-				"krrbu36xphycobwg2cxos0l5",
-				"pows5gjsncpbw0qtqcb2m1v0",
-				"tevxy1z9cmdzh39xg27v14ke",
-				"vwdxddcg2jguxo972y5sacft",
-				"flf9lqonxme3rftvrncb93yy",
-				"i9r8e3ithirhn2zcraipnopz",
-				"kyzzcr48eoouxuhx2785j5qc",
-				"aijobhx5er2fsg26d2sdsfk2",
-				"l832tvwbvk8lskdnnt4ea7fo",
-				"c8q6pqu1m1l9lfh6tjgjjg9c",
-				"p6q15wrnq6xhioq021b0sy9t",
-				"d95ia1wikdp4qcrv34rnktr8",
-				"ac8vdqdycvqrh429oez74bbh",
-				"mobfnashzmnya5hyhc1rkik1",
-				"vj1wvy1x3rj5qawcfrgfbx8f",
-				"bn7yyx7d7jvcj92scsy1hn0d",
-				"oml105suncv0qkcveiddu6fb"
-			],
-			"resourceUids": [
-				"x4vk23ldhsfmhxbv5sclb6cu",
-				"kglit1jlj80b4a9dtxdgiyz0",
-				"j8jie8lagckt1m7u341020ty",
-				"lmf07tt6l0o42lm22vf3tm2f",
-				"hz0suw16sq2gy4l2t1u58m3t",
-				"xf42ijt468pze79t8mml04yy"
-			],
-			"createdAtMs": 1791237085894,
-			"updatedAtMs": 1791569072390
 		},
 		"dcc91dd8-00ad-40ba-9933-a0733c0d8b7c": {
 			"content": "# Scriptorium a odměna galerie\n\nGalerie má dát vlastní token „rozluštil jsi záhadu“ a součástku k architektovi. Token zachoval původní identitu průzkumného nálezu, aby zůstala archeologova návaznost.\n\nScriptorium plán získáš až z opraveného architekta vedle archeologa. Blueprint je pergamen s overlayem dílny; při stavbě se spotřebuje, nedělá další dekorativní použitý stůl. Nabídka má chránit před bezúčelnými duplicitami a zůstává i po další opravě architekta.\n\nTři staré kreslicí stoly s obrázky odstraněné z obou her. Sawmill nabídka odložená, dokud pro ni není rozumná herní role.",
