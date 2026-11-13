@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794599403098,
+	"revision": 1794602723605,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -88437,6 +88437,11 @@
 			"title": "Magpie Roasted Stick Normal"
 		},
 		{
+			"uid": "06a9c355-7435-4fe4-bf15-075476d481b3",
+			"type": "artwork",
+			"title": "Seated Orb Pedestal Normal"
+		},
+		{
 			"uid": "06f053cc-0a4e-47c3-8134-0acd41767fc0",
 			"type": "artwork",
 			"title": "Clean Wooden Sign Albedo"
@@ -89927,6 +89932,11 @@
 			"title": "Golden Egg"
 		},
 		{
+			"uid": "35b459f5-dab6-44e7-a429-25855b9ebe66",
+			"type": "artwork",
+			"title": "Seated Orb Pedestal Transmission"
+		},
+		{
 			"uid": "35e0191e-82ce-474c-acee-18ea62fd0868",
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Metallic"
@@ -90245,6 +90255,11 @@
 			"uid": "3dd19e9b-51fb-49c1-b9d3-4777fda27d61",
 			"type": "artwork",
 			"title": "Teddy Bear Roughness"
+		},
+		{
+			"uid": "3dd47055-e403-47b3-bb1c-5e65d8658770",
+			"type": "artwork",
+			"title": "Seated Orb Pedestal Thickness"
 		},
 		{
 			"uid": "3dd77c23-3861-4d22-b198-49f432ecd0a6.material.mask",
@@ -91425,6 +91440,11 @@
 			"uid": "6152c16a-c666-4593-96eb-2f7cf76195a9.material.mask",
 			"type": "material",
 			"title": "Raw Game Meat"
+		},
+		{
+			"uid": "617eb5e4-d5f0-495d-b2c9-6e782d91311f",
+			"type": "artwork",
+			"title": "Seated Orb Pedestal Specular"
 		},
 		{
 			"uid": "61ca6cb3-a773-4d69-9d0a-3036cafece26",
@@ -93290,6 +93310,11 @@
 			"uid": "95ec7120-fad7-4093-bf98-228775944135.material.mask",
 			"type": "material",
 			"title": "Grim Reaper"
+		},
+		{
+			"uid": "960fc7a3-046c-478a-b55e-1bd6bebded75",
+			"type": "artwork",
+			"title": "Seated Orb Pedestal Roughness"
 		},
 		{
 			"uid": "969da2d7-dc96-42cd-a00e-854ab317a5ee",
@@ -95365,6 +95390,11 @@
 			"uid": "c3e37c19-3bb2-4c8e-9faf-7cb58464f827.material.mask",
 			"type": "material",
 			"title": "Lantern"
+		},
+		{
+			"uid": "c3e4cc35-c63b-4917-90fe-724d307ad215",
+			"type": "artwork",
+			"title": "Seated Orb Pedestal Albedo"
 		},
 		{
 			"uid": "c3ttk8lw0bdtv87w99qwj8vr",
@@ -98037,6 +98067,11 @@
 			"title": "Weathered Castle Wall Low Ruin Volumetric Normal"
 		},
 		{
+			"uid": "fa03e769-326f-46d4-b01b-edda18f088ea",
+			"type": "artwork",
+			"title": "Seated Orb Pedestal Empty Emission"
+		},
+		{
 			"uid": "fa3e1079-647f-4ed5-92f8-14d92c55ecce.material.mask",
 			"type": "material",
 			"title": "Glass Goblet With Wine"
@@ -98050,6 +98085,11 @@
 			"uid": "fa8913f7-b05b-4c93-b692-557a57d428f9.material.mask",
 			"type": "material",
 			"title": "Empty Goose Pen"
+		},
+		{
+			"uid": "fa8be72f-e4c4-4774-92eb-7a2266bb6596",
+			"type": "artwork",
+			"title": "Seated Orb Pedestal Emission"
 		},
 		{
 			"uid": "faa5lg0b1u3hfjd1fd5ccguw",

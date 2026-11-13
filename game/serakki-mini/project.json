@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794600715816,
+	"revision": 1794603183229,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -28558,6 +28558,24 @@
 				},
 				"conditions": [],
 				"description": "An empty violet pedestal.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#A53DFF",
+						"intensity": 0.35,
+						"itemTint": {
+							"color": "#A53DFF",
+							"strength": 0.18
+						},
+						"radius": 1.6,
+						"saturation": 1
+					}
+				},
 				"title": "Purple Pedestal",
 				"trigger": "open",
 				"ui": "detail",
@@ -51416,6 +51434,24 @@
 				},
 				"conditions": [],
 				"description": "An empty red pedestal.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FF1F32",
+						"intensity": 0.35,
+						"itemTint": {
+							"color": "#FF1F32",
+							"strength": 0.18
+						},
+						"radius": 1.6,
+						"saturation": 1
+					}
+				},
 				"title": "Red Pedestal",
 				"trigger": "open",
 				"ui": "detail",
@@ -53600,6 +53636,24 @@
 				},
 				"conditions": [],
 				"description": "A blue socket waiting for its matching orb.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#2869FF",
+						"intensity": 0.35,
+						"itemTint": {
+							"color": "#2869FF",
+							"strength": 0.18
+						},
+						"radius": 1.6,
+						"saturation": 1
+					}
+				},
 				"title": "Blue Pedestal",
 				"trigger": "open",
 				"ui": "detail",
@@ -63158,6 +63212,24 @@
 				},
 				"conditions": [],
 				"description": "An empty green pedestal.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#10E936",
+						"intensity": 0.35,
+						"itemTint": {
+							"color": "#10E936",
+							"strength": 0.18
+						},
+						"radius": 1.6,
+						"saturation": 1
+					}
+				},
 				"title": "Green Pedestal",
 				"trigger": "open",
 				"ui": "detail",
@@ -70342,6 +70414,24 @@
 				},
 				"conditions": [],
 				"description": "A yellow socket waiting for its matching orb.",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFC400",
+						"intensity": 0.35,
+						"itemTint": {
+							"color": "#FFC400",
+							"strength": 0.18
+						},
+						"radius": 1.6,
+						"saturation": 1
+					}
+				},
 				"title": "Yellow Pedestal",
 				"trigger": "open",
 				"ui": "detail",
@@ -89920,8 +90010,12 @@
 						"top": 0.17578125
 					},
 					"bloom": {
-						"height": 142,
-						"width": 142
+						"height": 144,
+						"width": 144
+					},
+					"glowBloom": {
+						"height": 154,
+						"width": 154
 					},
 					"mask": {
 						"height": 512,
@@ -89930,21 +90024,35 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "t95mssffzub1lt4ldjdkve0c",
+					"artworkUid": "acf09874-7014-4af3-8ec7-1ca75f331082",
 					"bloom": {
-						"intensity": 0.1,
-						"radius": 0.05
+						"intensity": 0.12,
+						"radius": 0.06
 					},
 					"color": "#FFC400",
-					"intensity": 0.5
+					"intensity": 0.7
+				},
+				"glow": {
+					"artworkUid": "acf09874-7014-4af3-8ec7-1ca75f331082",
+					"bloom": {
+						"intensity": 0.16,
+						"radius": 0.1
+					},
+					"color": "#FFC400",
+					"intensity": 0.1,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"factor": 0
 				},
 				"normal": {
 					"artworkUid": "830b2612-679b-4a84-a274-2fd056cd8197",
-					"influence": 1,
-					"strength": 1.3
+					"influence": 0.9,
+					"strength": 0.85
 				},
 				"roughness": {
 					"artworkUid": "3d453040-29c8-4536-9dd4-20b1f6c1cbc0",
@@ -92938,11 +93046,11 @@
 				"uid": "82644a03-2a5f-5a6a-972a-53ab03c22628"
 			},
 			{
-				"artworkUid": "0ffa5432-91fa-47f7-b965-14439daf732d",
+				"artworkUid": "aa72ff47-11a8-4d16-b1a4-806b985c9f1c",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.9453125,
-						"left": 0.150390625,
+						"left": 0.15234375,
 						"right": 0.84765625,
 						"top": 0.068359375
 					},
@@ -92951,8 +93059,8 @@
 						"width": 144
 					},
 					"glowBloom": {
-						"height": 150,
-						"width": 150
+						"height": 154,
+						"width": 154
 					},
 					"mask": {
 						"height": 512,
@@ -92961,22 +93069,22 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "98ccc28f-3335-445d-badf-cbebfc5d1a8e",
+					"artworkUid": "3f095bf3-4385-4398-a23b-0cc27b2cf6e9",
 					"bloom": {
 						"intensity": 0.12,
 						"radius": 0.06
 					},
 					"color": "#A53DFF",
-					"intensity": 1.6
+					"intensity": 1.25
 				},
 				"glow": {
-					"artworkUid": "081b49a7-7eed-4fb3-a60e-29edc5afaf47",
+					"artworkUid": "3f095bf3-4385-4398-a23b-0cc27b2cf6e9",
 					"bloom": {
-						"intensity": 0.12,
-						"radius": 0.08
+						"intensity": 0.16,
+						"radius": 0.1
 					},
 					"color": "#A53DFF",
-					"intensity": 0.5,
+					"intensity": 0.18,
 					"offset": {
 						"x": 0,
 						"y": 0
@@ -92987,25 +93095,25 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "bff51425-c257-4386-934c-0ba28c2fe7ff",
-					"influence": 1,
-					"strength": 1.3
+					"artworkUid": "7c5b3856-10ce-4e19-938c-31eedc4d4817",
+					"influence": 0.9,
+					"strength": 0.85
 				},
 				"roughness": {
-					"artworkUid": "2e24d26c-9271-4389-8b12-1d6441ca081c",
-					"factor": 1
+					"artworkUid": "2faf93b0-a2b2-4e01-b1ad-8ce93336dc57",
+					"factor": 0.9
 				},
 				"specular": {
-					"artworkUid": "b0971b81-0892-4833-a7be-fb9b063a5322",
-					"factor": 0.75
+					"artworkUid": "4c4f395f-d756-4a69-8b7a-ddb2657414fb",
+					"factor": 0.6
 				},
 				"title": "Purple Orb On Pedestal",
 				"translucency": {
-					"artworkUid": "74090fb2-8b57-45d8-ab02-3256abdbeccc",
+					"artworkUid": "21a9fb14-b88f-429f-8dff-976aeea16b21",
 					"density": 1.4,
 					"radius": 0.008,
 					"strength": 0.3,
-					"thicknessArtworkUid": "026ed34a-181c-4453-aeeb-8e2d3048631a"
+					"thicknessArtworkUid": "7ebb7da6-d80a-4f16-a0b7-6529153600da"
 				},
 				"uid": "82c25d51-1dec-48d6-b820-b0830e8b7aea"
 			},
@@ -93069,11 +93177,11 @@
 				"uid": "82cf1b9f-9705-47c9-86fb-4979ba9a63c3"
 			},
 			{
-				"artworkUid": "0ffa5432-91fa-47f7-b965-14439daf732d",
+				"artworkUid": "aa72ff47-11a8-4d16-b1a4-806b985c9f1c",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.9453125,
-						"left": 0.150390625,
+						"left": 0.15234375,
 						"right": 0.84765625,
 						"top": 0.068359375
 					},
@@ -93082,8 +93190,8 @@
 						"width": 144
 					},
 					"glowBloom": {
-						"height": 150,
-						"width": 150
+						"height": 154,
+						"width": 154
 					},
 					"mask": {
 						"height": 512,
@@ -93092,22 +93200,22 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "98ccc28f-3335-445d-badf-cbebfc5d1a8e",
+					"artworkUid": "3f095bf3-4385-4398-a23b-0cc27b2cf6e9",
 					"bloom": {
 						"intensity": 0.12,
 						"radius": 0.06
 					},
 					"color": "#FFC400",
-					"intensity": 1.6
+					"intensity": 1.25
 				},
 				"glow": {
-					"artworkUid": "081b49a7-7eed-4fb3-a60e-29edc5afaf47",
+					"artworkUid": "3f095bf3-4385-4398-a23b-0cc27b2cf6e9",
 					"bloom": {
-						"intensity": 0.12,
-						"radius": 0.08
+						"intensity": 0.16,
+						"radius": 0.1
 					},
 					"color": "#FFC400",
-					"intensity": 0.5,
+					"intensity": 0.18,
 					"offset": {
 						"x": 0,
 						"y": 0
@@ -93118,25 +93226,25 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "bff51425-c257-4386-934c-0ba28c2fe7ff",
-					"influence": 1,
-					"strength": 1.3
+					"artworkUid": "7c5b3856-10ce-4e19-938c-31eedc4d4817",
+					"influence": 0.9,
+					"strength": 0.85
 				},
 				"roughness": {
-					"artworkUid": "2e24d26c-9271-4389-8b12-1d6441ca081c",
-					"factor": 1
+					"artworkUid": "2faf93b0-a2b2-4e01-b1ad-8ce93336dc57",
+					"factor": 0.9
 				},
 				"specular": {
-					"artworkUid": "b0971b81-0892-4833-a7be-fb9b063a5322",
-					"factor": 0.75
+					"artworkUid": "4c4f395f-d756-4a69-8b7a-ddb2657414fb",
+					"factor": 0.6
 				},
 				"title": "Yellow Orb On Pedestal",
 				"translucency": {
-					"artworkUid": "74090fb2-8b57-45d8-ab02-3256abdbeccc",
+					"artworkUid": "21a9fb14-b88f-429f-8dff-976aeea16b21",
 					"density": 1.4,
 					"radius": 0.008,
 					"strength": 0.3,
-					"thicknessArtworkUid": "026ed34a-181c-4453-aeeb-8e2d3048631a"
+					"thicknessArtworkUid": "7ebb7da6-d80a-4f16-a0b7-6529153600da"
 				},
 				"uid": "833b3fcb-647f-47c1-8008-06331c84358f"
 			},
@@ -93256,8 +93364,12 @@
 						"top": 0.17578125
 					},
 					"bloom": {
-						"height": 142,
-						"width": 142
+						"height": 144,
+						"width": 144
+					},
+					"glowBloom": {
+						"height": 154,
+						"width": 154
 					},
 					"mask": {
 						"height": 512,
@@ -93266,21 +93378,35 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "t95mssffzub1lt4ldjdkve0c",
+					"artworkUid": "acf09874-7014-4af3-8ec7-1ca75f331082",
 					"bloom": {
-						"intensity": 0.1,
-						"radius": 0.05
+						"intensity": 0.12,
+						"radius": 0.06
 					},
 					"color": "#A53DFF",
-					"intensity": 0.5
+					"intensity": 0.7
+				},
+				"glow": {
+					"artworkUid": "acf09874-7014-4af3-8ec7-1ca75f331082",
+					"bloom": {
+						"intensity": 0.16,
+						"radius": 0.1
+					},
+					"color": "#A53DFF",
+					"intensity": 0.1,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"factor": 0
 				},
 				"normal": {
 					"artworkUid": "830b2612-679b-4a84-a274-2fd056cd8197",
-					"influence": 1,
-					"strength": 1.3
+					"influence": 0.9,
+					"strength": 0.85
 				},
 				"roughness": {
 					"artworkUid": "3d453040-29c8-4536-9dd4-20b1f6c1cbc0",
@@ -96204,8 +96330,12 @@
 						"top": 0.17578125
 					},
 					"bloom": {
-						"height": 142,
-						"width": 142
+						"height": 144,
+						"width": 144
+					},
+					"glowBloom": {
+						"height": 154,
+						"width": 154
 					},
 					"mask": {
 						"height": 512,
@@ -96214,21 +96344,35 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "t95mssffzub1lt4ldjdkve0c",
+					"artworkUid": "acf09874-7014-4af3-8ec7-1ca75f331082",
 					"bloom": {
-						"intensity": 0.1,
-						"radius": 0.05
+						"intensity": 0.12,
+						"radius": 0.06
 					},
 					"color": "#10E936",
-					"intensity": 0.5
+					"intensity": 0.7
+				},
+				"glow": {
+					"artworkUid": "acf09874-7014-4af3-8ec7-1ca75f331082",
+					"bloom": {
+						"intensity": 0.16,
+						"radius": 0.1
+					},
+					"color": "#10E936",
+					"intensity": 0.1,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"factor": 0
 				},
 				"normal": {
 					"artworkUid": "830b2612-679b-4a84-a274-2fd056cd8197",
-					"influence": 1,
-					"strength": 1.3
+					"influence": 0.9,
+					"strength": 0.85
 				},
 				"roughness": {
 					"artworkUid": "3d453040-29c8-4536-9dd4-20b1f6c1cbc0",
@@ -97417,11 +97561,11 @@
 				"uid": "b6baec3a-02dd-4a45-8522-1f49092f1883"
 			},
 			{
-				"artworkUid": "0ffa5432-91fa-47f7-b965-14439daf732d",
+				"artworkUid": "aa72ff47-11a8-4d16-b1a4-806b985c9f1c",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.9453125,
-						"left": 0.150390625,
+						"left": 0.15234375,
 						"right": 0.84765625,
 						"top": 0.068359375
 					},
@@ -97430,8 +97574,8 @@
 						"width": 144
 					},
 					"glowBloom": {
-						"height": 150,
-						"width": 150
+						"height": 154,
+						"width": 154
 					},
 					"mask": {
 						"height": 512,
@@ -97440,22 +97584,22 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "98ccc28f-3335-445d-badf-cbebfc5d1a8e",
+					"artworkUid": "3f095bf3-4385-4398-a23b-0cc27b2cf6e9",
 					"bloom": {
 						"intensity": 0.12,
 						"radius": 0.06
 					},
 					"color": "#2869FF",
-					"intensity": 1.6
+					"intensity": 1.25
 				},
 				"glow": {
-					"artworkUid": "081b49a7-7eed-4fb3-a60e-29edc5afaf47",
+					"artworkUid": "3f095bf3-4385-4398-a23b-0cc27b2cf6e9",
 					"bloom": {
-						"intensity": 0.12,
-						"radius": 0.08
+						"intensity": 0.16,
+						"radius": 0.1
 					},
 					"color": "#2869FF",
-					"intensity": 0.5,
+					"intensity": 0.18,
 					"offset": {
 						"x": 0,
 						"y": 0
@@ -97466,25 +97610,25 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "bff51425-c257-4386-934c-0ba28c2fe7ff",
-					"influence": 1,
-					"strength": 1.3
+					"artworkUid": "7c5b3856-10ce-4e19-938c-31eedc4d4817",
+					"influence": 0.9,
+					"strength": 0.85
 				},
 				"roughness": {
-					"artworkUid": "2e24d26c-9271-4389-8b12-1d6441ca081c",
-					"factor": 1
+					"artworkUid": "2faf93b0-a2b2-4e01-b1ad-8ce93336dc57",
+					"factor": 0.9
 				},
 				"specular": {
-					"artworkUid": "b0971b81-0892-4833-a7be-fb9b063a5322",
-					"factor": 0.75
+					"artworkUid": "4c4f395f-d756-4a69-8b7a-ddb2657414fb",
+					"factor": 0.6
 				},
 				"title": "Blue Orb On Pedestal",
 				"translucency": {
-					"artworkUid": "74090fb2-8b57-45d8-ab02-3256abdbeccc",
+					"artworkUid": "21a9fb14-b88f-429f-8dff-976aeea16b21",
 					"density": 1.4,
 					"radius": 0.008,
 					"strength": 0.3,
-					"thicknessArtworkUid": "026ed34a-181c-4453-aeeb-8e2d3048631a"
+					"thicknessArtworkUid": "7ebb7da6-d80a-4f16-a0b7-6529153600da"
 				},
 				"uid": "b6bda507-bb89-47eb-8a42-7699b70968f9"
 			},
@@ -97738,11 +97882,11 @@
 				"uid": "b9ad4186-84b9-4e4d-b3d6-712ed433a5b6"
 			},
 			{
-				"artworkUid": "0ffa5432-91fa-47f7-b965-14439daf732d",
+				"artworkUid": "aa72ff47-11a8-4d16-b1a4-806b985c9f1c",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.9453125,
-						"left": 0.150390625,
+						"left": 0.15234375,
 						"right": 0.84765625,
 						"top": 0.068359375
 					},
@@ -97751,8 +97895,8 @@
 						"width": 144
 					},
 					"glowBloom": {
-						"height": 150,
-						"width": 150
+						"height": 154,
+						"width": 154
 					},
 					"mask": {
 						"height": 512,
@@ -97761,22 +97905,22 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "98ccc28f-3335-445d-badf-cbebfc5d1a8e",
+					"artworkUid": "3f095bf3-4385-4398-a23b-0cc27b2cf6e9",
 					"bloom": {
 						"intensity": 0.12,
 						"radius": 0.06
 					},
 					"color": "#FF1F32",
-					"intensity": 1.6
+					"intensity": 1.25
 				},
 				"glow": {
-					"artworkUid": "081b49a7-7eed-4fb3-a60e-29edc5afaf47",
+					"artworkUid": "3f095bf3-4385-4398-a23b-0cc27b2cf6e9",
 					"bloom": {
-						"intensity": 0.12,
-						"radius": 0.08
+						"intensity": 0.16,
+						"radius": 0.1
 					},
 					"color": "#FF1F32",
-					"intensity": 0.5,
+					"intensity": 0.18,
 					"offset": {
 						"x": 0,
 						"y": 0
@@ -97787,25 +97931,25 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "bff51425-c257-4386-934c-0ba28c2fe7ff",
-					"influence": 1,
-					"strength": 1.3
+					"artworkUid": "7c5b3856-10ce-4e19-938c-31eedc4d4817",
+					"influence": 0.9,
+					"strength": 0.85
 				},
 				"roughness": {
-					"artworkUid": "2e24d26c-9271-4389-8b12-1d6441ca081c",
-					"factor": 1
+					"artworkUid": "2faf93b0-a2b2-4e01-b1ad-8ce93336dc57",
+					"factor": 0.9
 				},
 				"specular": {
-					"artworkUid": "b0971b81-0892-4833-a7be-fb9b063a5322",
-					"factor": 0.75
+					"artworkUid": "4c4f395f-d756-4a69-8b7a-ddb2657414fb",
+					"factor": 0.6
 				},
 				"title": "Red Orb On Pedestal",
 				"translucency": {
-					"artworkUid": "74090fb2-8b57-45d8-ab02-3256abdbeccc",
+					"artworkUid": "21a9fb14-b88f-429f-8dff-976aeea16b21",
 					"density": 1.4,
 					"radius": 0.008,
 					"strength": 0.3,
-					"thicknessArtworkUid": "026ed34a-181c-4453-aeeb-8e2d3048631a"
+					"thicknessArtworkUid": "7ebb7da6-d80a-4f16-a0b7-6529153600da"
 				},
 				"uid": "ba17f8f9-013a-4418-b06a-ed34987bbf5e"
 			},
@@ -102019,8 +102163,12 @@
 						"top": 0.17578125
 					},
 					"bloom": {
-						"height": 142,
-						"width": 142
+						"height": 144,
+						"width": 144
+					},
+					"glowBloom": {
+						"height": 154,
+						"width": 154
 					},
 					"mask": {
 						"height": 512,
@@ -102029,21 +102177,35 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "t95mssffzub1lt4ldjdkve0c",
+					"artworkUid": "acf09874-7014-4af3-8ec7-1ca75f331082",
 					"bloom": {
-						"intensity": 0.1,
-						"radius": 0.05
+						"intensity": 0.12,
+						"radius": 0.06
 					},
 					"color": "#FF1F32",
-					"intensity": 0.5
+					"intensity": 0.7
+				},
+				"glow": {
+					"artworkUid": "acf09874-7014-4af3-8ec7-1ca75f331082",
+					"bloom": {
+						"intensity": 0.16,
+						"radius": 0.1
+					},
+					"color": "#FF1F32",
+					"intensity": 0.1,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"factor": 0
 				},
 				"normal": {
 					"artworkUid": "830b2612-679b-4a84-a274-2fd056cd8197",
-					"influence": 1,
-					"strength": 1.3
+					"influence": 0.9,
+					"strength": 0.85
 				},
 				"roughness": {
 					"artworkUid": "3d453040-29c8-4536-9dd4-20b1f6c1cbc0",
@@ -102556,11 +102718,11 @@
 				"uid": "fa68408d-7391-43bd-b8ee-05d1ca4880e9"
 			},
 			{
-				"artworkUid": "0ffa5432-91fa-47f7-b965-14439daf732d",
+				"artworkUid": "aa72ff47-11a8-4d16-b1a4-806b985c9f1c",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.9453125,
-						"left": 0.150390625,
+						"left": 0.15234375,
 						"right": 0.84765625,
 						"top": 0.068359375
 					},
@@ -102569,8 +102731,8 @@
 						"width": 144
 					},
 					"glowBloom": {
-						"height": 150,
-						"width": 150
+						"height": 154,
+						"width": 154
 					},
 					"mask": {
 						"height": 512,
@@ -102579,22 +102741,22 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "98ccc28f-3335-445d-badf-cbebfc5d1a8e",
+					"artworkUid": "3f095bf3-4385-4398-a23b-0cc27b2cf6e9",
 					"bloom": {
 						"intensity": 0.12,
 						"radius": 0.06
 					},
 					"color": "#10E936",
-					"intensity": 1.6
+					"intensity": 1.25
 				},
 				"glow": {
-					"artworkUid": "081b49a7-7eed-4fb3-a60e-29edc5afaf47",
+					"artworkUid": "3f095bf3-4385-4398-a23b-0cc27b2cf6e9",
 					"bloom": {
-						"intensity": 0.12,
-						"radius": 0.08
+						"intensity": 0.16,
+						"radius": 0.1
 					},
 					"color": "#10E936",
-					"intensity": 0.5,
+					"intensity": 0.18,
 					"offset": {
 						"x": 0,
 						"y": 0
@@ -102605,25 +102767,25 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "bff51425-c257-4386-934c-0ba28c2fe7ff",
-					"influence": 1,
-					"strength": 1.3
+					"artworkUid": "7c5b3856-10ce-4e19-938c-31eedc4d4817",
+					"influence": 0.9,
+					"strength": 0.85
 				},
 				"roughness": {
-					"artworkUid": "2e24d26c-9271-4389-8b12-1d6441ca081c",
-					"factor": 1
+					"artworkUid": "2faf93b0-a2b2-4e01-b1ad-8ce93336dc57",
+					"factor": 0.9
 				},
 				"specular": {
-					"artworkUid": "b0971b81-0892-4833-a7be-fb9b063a5322",
-					"factor": 0.75
+					"artworkUid": "4c4f395f-d756-4a69-8b7a-ddb2657414fb",
+					"factor": 0.6
 				},
 				"title": "Green Orb On Pedestal",
 				"translucency": {
-					"artworkUid": "74090fb2-8b57-45d8-ab02-3256abdbeccc",
+					"artworkUid": "21a9fb14-b88f-429f-8dff-976aeea16b21",
 					"density": 1.4,
 					"radius": 0.008,
 					"strength": 0.3,
-					"thicknessArtworkUid": "026ed34a-181c-4453-aeeb-8e2d3048631a"
+					"thicknessArtworkUid": "7ebb7da6-d80a-4f16-a0b7-6529153600da"
 				},
 				"uid": "fad49f12-6c29-48dc-908a-2a24b9b47110"
 			},
@@ -102788,8 +102950,12 @@
 						"top": 0.17578125
 					},
 					"bloom": {
-						"height": 142,
-						"width": 142
+						"height": 144,
+						"width": 144
+					},
+					"glowBloom": {
+						"height": 154,
+						"width": 154
 					},
 					"mask": {
 						"height": 512,
@@ -102798,21 +102964,35 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "t95mssffzub1lt4ldjdkve0c",
+					"artworkUid": "acf09874-7014-4af3-8ec7-1ca75f331082",
 					"bloom": {
-						"intensity": 0.1,
-						"radius": 0.05
+						"intensity": 0.12,
+						"radius": 0.06
 					},
 					"color": "#2869FF",
-					"intensity": 0.5
+					"intensity": 0.7
+				},
+				"glow": {
+					"artworkUid": "acf09874-7014-4af3-8ec7-1ca75f331082",
+					"bloom": {
+						"intensity": 0.16,
+						"radius": 0.1
+					},
+					"color": "#2869FF",
+					"intensity": 0.1,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"factor": 0
 				},
 				"normal": {
 					"artworkUid": "830b2612-679b-4a84-a274-2fd056cd8197",
-					"influence": 1,
-					"strength": 1.3
+					"influence": 0.9,
+					"strength": 0.85
 				},
 				"roughness": {
 					"artworkUid": "3d453040-29c8-4536-9dd4-20b1f6c1cbc0",
@@ -148272,6 +148452,11 @@
 			"title": "Spoiled Raw Game Meat Specular"
 		},
 		{
+			"uid": "21a9fb14-b88f-429f-8dff-976aeea16b21",
+			"type": "artwork",
+			"title": "Seated Orb Pedestal Transmission"
+		},
+		{
 			"uid": "21ad860e-dbe4-429a-a1b4-a9d45db77546",
 			"type": "artwork",
 			"title": "Fireside Imp Albedo"
@@ -150165,6 +150350,11 @@
 			"uid": "2fabf5f9-b553-451f-b2ae-804398a1804a",
 			"type": "artwork",
 			"title": "Occupied Canary Cage — Glow (mine Xr4z1)"
+		},
+		{
+			"uid": "2faf93b0-a2b2-4e01-b1ad-8ce93336dc57",
+			"type": "artwork",
+			"title": "Seated Orb Pedestal Roughness"
 		},
 		{
 			"uid": "2fc39b51-a9f3-4c18-94ad-34608d774813",
@@ -152152,6 +152342,11 @@
 			"title": "Sunken Cistern — Emission (cistern Ybn6o)"
 		},
 		{
+			"uid": "3f095bf3-4385-4398-a23b-0cc27b2cf6e9",
+			"type": "artwork",
+			"title": "Seated Orb Pedestal Emission"
+		},
+		{
 			"uid": "3f1191ee-6ef2-4097-b30f-0dd511bfdf73",
 			"type": "artwork",
 			"title": "Arched Stained Glass Windows Metallic"
@@ -153660,6 +153855,11 @@
 			"uid": "4c4a4773-7a54-4086-8cc6-b77ba2b621ea",
 			"type": "artwork",
 			"title": "Workshop Dwarf With Pickaxe Specular"
+		},
+		{
+			"uid": "4c4f395f-d756-4a69-8b7a-ddb2657414fb",
+			"type": "artwork",
+			"title": "Seated Orb Pedestal Specular"
 		},
 		{
 			"uid": "4c57489f-aeb7-41a2-83d5-571b397f2216",
@@ -155628,6 +155828,11 @@
 		},
 		{
 			"uid": "5cfb970b-231f-4928-a1b8-e9f84badc73b.material.bloom",
+			"type": "material",
+			"title": "Yellow Pedestal"
+		},
+		{
+			"uid": "5cfb970b-231f-4928-a1b8-e9f84badc73b.material.glowBloom",
 			"type": "material",
 			"title": "Yellow Pedestal"
 		},
@@ -159567,6 +159772,11 @@
 			"title": "Shrine Moss Wall End X Specular"
 		},
 		{
+			"uid": "7c5b3856-10ce-4e19-938c-31eedc4d4817",
+			"type": "artwork",
+			"title": "Seated Orb Pedestal Normal"
+		},
+		{
 			"uid": "7c636bc2-e8f1-4ef2-a7c4-144caab11351",
 			"type": "artwork",
 			"title": "Mine Caged Lantern Normal"
@@ -159860,6 +160070,11 @@
 			"uid": "7eb48cb8-2cd2-4afd-8711-2559959ed990",
 			"type": "artwork",
 			"title": "Castle Wall Y End Specular"
+		},
+		{
+			"uid": "7ebb7da6-d80a-4f16-a0b7-6529153600da",
+			"type": "artwork",
+			"title": "Seated Orb Pedestal Thickness"
 		},
 		{
 			"uid": "7f1e241d-e354-477f-8ba9-1bf1b84416b6",
@@ -160688,6 +160903,11 @@
 		},
 		{
 			"uid": "8563f42f-8922-4b84-903e-9377741e6cb0.material.bloom",
+			"type": "material",
+			"title": "Purple Pedestal"
+		},
+		{
+			"uid": "8563f42f-8922-4b84-903e-9377741e6cb0.material.glowBloom",
 			"type": "material",
 			"title": "Purple Pedestal"
 		},
@@ -164817,6 +165037,11 @@
 			"title": "Green Pedestal"
 		},
 		{
+			"uid": "a75e7f58-3cf2-48c7-8190-ad5d01370240.material.glowBloom",
+			"type": "material",
+			"title": "Green Pedestal"
+		},
+		{
 			"uid": "a75e7f58-3cf2-48c7-8190-ad5d01370240.material.mask",
 			"type": "material",
 			"title": "Green Pedestal"
@@ -165297,6 +165522,11 @@
 			"title": "Clean Painters Brush — Thickness (gallery H3gci)"
 		},
 		{
+			"uid": "aa72ff47-11a8-4d16-b1a4-806b985c9f1c",
+			"type": "artwork",
+			"title": "Seated Orb Pedestal Albedo"
+		},
+		{
 			"uid": "aa7d21c1-a2b9-40f2-92d1-2d58a60b12cb",
 			"type": "artwork",
 			"title": "Carpenters Workbench Metallic"
@@ -165520,6 +165750,11 @@
 			"uid": "aced0cf7-e1bd-4dbf-a751-f8643ccb27ec",
 			"type": "artwork",
 			"title": "Leaf Shaped Rootwork Window — Specular (shrine Fpplm)"
+		},
+		{
+			"uid": "acf09874-7014-4af3-8ec7-1ca75f331082",
+			"type": "artwork",
+			"title": "Seated Orb Pedestal Empty Emission"
 		},
 		{
 			"uid": "ad0505c6-c579-5c88-b754-3e47245ec6c6.material.mask",
@@ -174682,6 +174917,11 @@
 			"title": "Red Pedestal"
 		},
 		{
+			"uid": "f3a70a69-d13d-41f6-9b38-0285fc24208d.material.glowBloom",
+			"type": "material",
+			"title": "Red Pedestal"
+		},
+		{
 			"uid": "f3a70a69-d13d-41f6-9b38-0285fc24208d.material.mask",
 			"type": "material",
 			"title": "Red Pedestal"
@@ -175913,6 +176153,11 @@
 		},
 		{
 			"uid": "fdf5e79c-b008-405d-bfb7-c2474df7e075.material.bloom",
+			"type": "material",
+			"title": "Blue Pedestal"
+		},
+		{
+			"uid": "fdf5e79c-b008-405d-bfb7-c2474df7e075.material.glowBloom",
 			"type": "material",
 			"title": "Blue Pedestal"
 		},
