@@ -9,6 +9,7 @@ export namespace readApplicationLaunchFx {
 		readonly root: string;
 		readonly space?: string;
 		readonly paused: boolean;
+		readonly mcp: boolean;
 		readonly launch: string;
 	}
 	export interface Output {
@@ -45,6 +46,9 @@ export const readApplicationLaunchFx = Effect.fn("readApplicationLaunchFx")(
 						type: "string",
 						multiple: true,
 					},
+					mcp: {
+						type: "boolean",
+					},
 					paused: {
 						type: "boolean",
 					},
@@ -74,10 +78,10 @@ export const readApplicationLaunchFx = Effect.fn("readApplicationLaunchFx")(
 			const { studio: root, space, control: rawControl, launch, data } = singles;
 			if (
 				root === undefined &&
-				(space !== undefined || values.paused || launch !== undefined)
+				(space !== undefined || values.paused || values.mcp || launch !== undefined)
 			)
 				throw new Error(
-					"--space, --paused and --launch require --studio <project directory>.",
+					"--space, --paused, --mcp and --launch require --studio <project directory>.",
 				);
 			if (launch !== undefined && !z.uuid().safeParse(launch).success)
 				throw new Error("--launch must be a UUID.");
@@ -100,6 +104,7 @@ export const readApplicationLaunchFx = Effect.fn("readApplicationLaunchFx")(
 								root: resolve(directory, root),
 								space,
 								paused: values.paused === true,
+								mcp: values.mcp === true,
 								launch: launch ?? randomUUID(),
 							},
 			};

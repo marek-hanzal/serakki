@@ -390,12 +390,15 @@ discovery, timelines and playback; see its
 Native launch parameters also work independently of Press:
 
 ```sh
-Serakki --studio game/serakki-press --space press-garden-magpie-shower --paused --control 9222
+Serakki --studio game/serakki-press --mcp --space press-garden-magpie-shower --paused --control 9222
 ```
 
 `--studio` opens a portable project directory on its Board; `--space` selects a
 fresh session's initial Space while retaining supporting startup Spaces; `--paused`
-prevents automatic simulation from the beginning. Space and pause require Studio.
+prevents automatic simulation from the beginning. `--mcp` starts Local MCP on the
+application launch port using the same owner as **Studio > MCP**. Space, pause and
+MCP require `--studio`. MCP activation applies to this running process and is also
+accepted by a compatible second launch.
 These options never edit Project Start. Unknown projects/Spaces fail explicitly.
 `--control <port>` enables loopback-only Chromium control in development or packaged
 applications. The optional `--launch <UUID>` identifies one automation invocation;
