@@ -2,10 +2,12 @@
 
 ## C++ whole-world baseline — 2026-11-14
 
-The best measured C++ variant so far is ThinLTO: **17.48 ms core versus Rust
-10.59 ms** in the same legacy 64-Space case. C++ still trails Rust. The initial
-baseline and the separate compiler experiment below retain their own source cut;
-the newer gameplay profiles and algorithm changes have no timing result yet.
+The best measured C++ variant so far has the Item identity index: **12.32 ms core
+versus current Rust 10.78 ms**, and **25.74 versus 13.93 ms** for the whole call,
+in the legacy 64-Space case. C++ still trails Rust. Material scratch and the index
+each have matched standalone gains below; their combined implementation at
+`c7b8f0b63` and the newer gameplay profiles have not been timed yet. Different
+experiments retain their own source, artifact and Node versions.
 
 The first independent C++ engine is **about 1.87× slower than native Rust** in the
 matched `small-world` continuation. C++ beats TS in this case, but the language
@@ -89,9 +91,9 @@ Process RSS rises from 92.6 MiB at step 50 to 167.3 MiB at step 1,050 and includ
 V8, JSON and allocations outside this pool. These observations do not establish
 a native leak or a completed long-run memory stability proof.
 
-Next bounded experiments reduce Material scratch to actual candidates and replace
-repeated Item searches with snapshot-owned lookup metadata. Changes require the same
-outputs/work, independent review and uninstrumented matched timing before adoption.
+The Material and Item lookup experiments motivated by these samples are reported
+separately below. Their measured gains require the same outputs/work, independent
+review and uninstrumented matched timing; the profile alone does not establish them.
 
 Evidence: `.out/engine-cpp/benchmark/2026-11-14T05-40-18.070Z/` contains the frozen
 bundle, both native artifacts, common input, preflights and all nine raw results;
@@ -142,6 +144,112 @@ Source and all 18 raw results were independently reviewed. This predates later
 record/private-storage/material/index changes and establishes no new Thin ASan,
 Windows, production host or 192-Space result.
 
+The frozen Thin artifact has function symbols but no resolvable source DWARF:
+65 OSO records have empty paths, its debug map has no object entries, and
+`dsymutil --no-output` reports no debug symbols. Source-line and optimized-inline
+attribution are therefore unproven for this artifact. Retaining the LTO objects
+and a matching dSYM is a separate build repair; default `off` remains unchanged.
+
+### Material candidate preparation
+
+The isolated three-path change `68b49e252` (integrated as `a1818228b`) prepares
+exact-ID representatives only for filtered, ordered material candidates. It
+removes the old all-world identity-map prepass for every input resolution while
+preserving occurrence preference, disjoint matching, external plan IDs and
+first-live held-payment admission. The production delta is only
+`production_input/service/line_inputs.cpp`; the other two paths extend existing
+allocator/runtime proofs. Source digest is
+`2c5edf0bf9b79a771b9dc3cdb8a68688afd3ac4103fba4470db9bf2329413340`.
+
+The control starts at `44ae21547`; the candidate adds only the three-path delta
+above. Both use off/O3, Node 26.13.1 and the frozen common input/bundle above.
+Each of four fresh processes runs
+350 warmup plus 700 measured steps in A/B/B/A order. Pooled 1,400 observations
+per variant give descriptive nearest-rank tails, not a confidence interval:
+
+| Material variant | Core mean | Core P95 | Whole-call mean | Whole-call P95 |
+| --- | ---: | ---: | ---: | ---: |
+| All-world preparation | 19.740 | 27.734 | 33.206 | 43.639 |
+| Selected candidates | 16.559 | 24.482 | 30.141 | 40.797 |
+
+Core mean falls **16.12%**, whole-call mean **9.23%**. Both chronological pairs
+and all 14 aligned 50-step blocks improve. Every complete Applied value matches
+through all 1,050 steps; aggregate operation calls/work, final State and measured
+work totals also match. Release, ASan/UBSan, complete lint and 606 TS/C++ operations
+including 88 recorded operations pass. This is one legacy 64-Space case.
+
+Over the same 700 accepted steps, logical pool allocation requests fall from
+74,112,769 to 13,856,769 (**81.30%**), and requested bytes from 9,325,773,202 to
+6,433,709,202 (**31.01%**). These count pool requests, not physical heap allocations
+or exact map nodes. Upstream allocations fall from 32,491 to 4,491, and allocation
+traffic from 767,682,520 to 284,738,520 bytes. Upstream live bytes are flat across
+each run's measured endpoints, 3,567,344 for A and 3,468,896 for B. Logical live
+payloads and layout/population counts are unchanged. Sampled RSS is slightly
+higher for B; there is no demonstrated RSS, live-State footprint or leak win.
+
+The frozen A artifact is `c9d5f7277d483951dcc50e263bc492272e6c21c557be4817c550068c7702f447`,
+B is `0e24f768eabd4a4375c4c2e37f096235a17a84a94e5a31cd305adf372f14ed67`.
+The material worktree's
+`.out/cpp-quest/materials-ab-2026-11-14T08-45-48.814Z/receipt.json` and
+`materials-ab-analysis.json` bind raw results, exact source, scripts, Node and
+artifacts before/after. Source, executable gates and raw evidence were independently
+reviewed. This experiment excludes later Item-storage, index and Rust repairs.
+
+### Snapshot-owned Item lookup
+
+The reviewed six-path change `cea187f0d` (integrated as `c7b8f0b63`) replaces
+repeated canonical Item scans with a lazily built hash table and same-ID links.
+Each snapshot owns its metadata header and shares immutable COW pages; there is
+no shared mutable lookup or copied identity string. Full text equality resolves
+hash collisions. Canonical alias order, exact `(ID, UID)` lookup, slot reuse,
+ID/UID rewrites and rejected-draft isolation retain their existing meaning.
+The included page-array move fix preserves copy accounting. The six-source digest
+is `976a5d6ad251a1d652bc9d9ce0c313e0758be15f08ef92949ff2bba281b0360c`.
+
+This separate experiment uses fresh no-index source `3cd5ec859`, the index
+candidate above, off/O3 and pinned Node 26.13.0. A freshly built Rust control
+includes the reviewed record representation and finite-admission repairs.
+It uses the same legacy input and frozen bundle, with fresh processes ordered
+Rust/A/B/B/A/Rust. Each variant has 1,400 measured observations:
+
+| Item lookup variant | Core mean | Core P95 | Whole-call mean | Whole-call P95 |
+| --- | ---: | ---: | ---: | ---: |
+| Canonical scan | 19.618 | 27.614 | 33.132 | 43.832 |
+| Snapshot index | 12.322 | 17.904 | 25.735 | 33.498 |
+| Current Rust control | 10.775 | 14.392 | 13.933 | 18.204 |
+
+Index core mean falls **37.19%**, whole-call mean **22.33%**; all 14 aligned
+blocks improve. C++ is still **1.14× slower in core and 1.85× in the whole call**
+than current Rust. All measured work/final hashes and every complete Applied
+value through the 1,050-step equality pass match. Release, ASan/UBSan, full lint,
+606 TS/C++ operations and a separate direct-core sanitized replay of 827 calls
+(606 applies, 69 frees; the capture footer reports zero live Engines) pass for
+the exact source.
+
+The index costs memory. Its 4,096 eight-byte buckets and 2,153 four-byte links use
+41,380 raw bytes, excluding headers/page rounding. Logical live storage grows
+43,136 bytes at both measured endpoints, upstream retained storage 195,656 bytes.
+Logical requests rise from 74,112,769 to 74,520,006 over 700 steps; upstream
+allocation count stays 32,491. The candidate builds the lookup once and records
+no linear fallback visits in this run. Snapshot-local diagnostic counters exclude
+discarded branches; current-array copy counters are not cumulative tick totals.
+Sampled RSS is higher, so this is a measured speed/memory tradeoff, not a footprint
+win. A real addon mutation also reproduced zero copy bytes before the move repair
+and 784 bytes after it, with the same index-key change.
+
+A is `230c137482433c337cb572b455428937a5ae9315fe8cc939aa2d9b7acaf56016`,
+B is `12b4bb2140e5444db7d1d7aa98d3769e37b0b2936e3c788c81ff07d1e51038f4`,
+Rust is `f6ef822b3154d93c6532f043adc365496963775d9e67d2d9ac502f5328aec7b1`.
+The index worktree's
+`.out/cpp-quest/index/ab-2026-11-14T08-52-18.814Z/receipt.json` retains raw results
+and stable source/artifact/script/input/Node bindings. Independent review verified
+all raw summaries and integration. The window coordinated development jobs but
+did not isolate the host: observed desktop snapshots include active Serakki
+Preview, WindowServer and Codex processes. This and the two-process-per-variant
+sample size limit the result. Material/Index/LTO gains from different source cuts
+and Node versions must not be added or multiplied; the combined engine needs its
+own matched measurement.
+
 ### Gameplay workload preparation
 
 Commit `709f9dc34ecbcba6ec1c798f4b0af78cdb2e33eb` (integrated as `ac9d0a29f`) adds
@@ -182,7 +290,8 @@ finite placement/relocation gaps and encapsulated physical Item storage. The Rus
 record repair also changes its DOM/record representation; future comparisons use
 a freshly built reference and retain a separate source cut. The lone UTF-16
 transport gap, long-run memory checks and actual GameWorker integration remain
-open. None of the prepared algorithm candidates is a measured win yet.
+open. Material preparation and Item lookup now have the separate measured wins
+above; their combined behavior and gameplay-profile performance still need proof.
 
 ## Rust admission and immutable data — 2026-11-08
 
