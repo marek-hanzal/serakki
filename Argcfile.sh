@@ -468,6 +468,7 @@ await collect(resource);
 for (const file of ["Argcfile.sh", "mise.toml", "engine-cpp/mise.toml", "engine-cpp/.clang-format", "engine-cpp/.clang-tidy"])
   files.add(resolve(root, file));
 for (const path of [resolve(sdk, "SDKSettings.json"), resolve(llvm, "bin/clang++"), resolve(llvm, "bin/llvm-ar"),
+  resolve(llvm, "bin/dsymutil"), resolve(llvm, "bin/llvm-dwarfdump"),
   resolve(llvm, "lib/libLTO.dylib"), "/usr/bin/ld", linker, process.execPath])
   files.add(path);
 const combined = createHash("sha256");
@@ -489,6 +490,103 @@ for (const path of [...files].sort()) {
 const sha256 = combined.digest("hex");
 await writeFile(manifest, JSON.stringify({ sha256, files: entries }, null, 2) + "\n");
 process.stdout.write(sha256 + "\n");
+JS
+}
+
+cpp_debug_artifact() {
+	local binary="$1" llvm="$2" node_root="$3" input_hash="$4"
+	# Link DWARF while every object still exists, before publishing or cleaning the candidate.
+	"$llvm/bin/dsymutil" --num-threads 1 "$binary" -o "$binary.dSYM" >"$binary.dsymutil.log" 2>&1 || {
+		cat "$binary.dsymutil.log" >&2; return 1;
+	}
+	if rg -n 'warning:|error:' "$binary.dsymutil.log" >&2; then
+		echo 'C++ source debug information was incomplete; candidate artifacts were not published.' >&2; return 1
+	fi
+	"$llvm/bin/llvm-dwarfdump" --uuid "$binary" "$binary.dSYM" >"$binary.debug-uuid.txt" || return $?
+	"$llvm/bin/llvm-dwarfdump" --show-section-sizes "$binary.dSYM" >"$binary.debug-sections.txt" || return $?
+	"$node_root/bin/node" --input-type=module - "$binary" "$input_hash" <<'JS'
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { readdir, readFile, writeFile } from "node:fs/promises";
+import { basename, dirname, join } from "node:path";
+
+const [binary, buildInputSha256] = process.argv.slice(2);
+const name = basename(binary);
+const uuids = [...(await readFile(`${binary}.debug-uuid.txt`, "utf8")).matchAll(/^UUID: ([0-9A-F-]+) \(arm64\) /gm)];
+assert.equal(uuids.length, 2, "Expected one arm64 binary and one dSYM UUID");
+assert.equal(uuids[0][1], uuids[1][1], "Native artifact and dSYM UUIDs differ");
+const sections = await readFile(`${binary}.debug-sections.txt`, "utf8");
+const sectionBytes = section => {
+  const match = sections.match(new RegExp(`^${section}\\s+(\\d+)`, "m"));
+  assert.ok(match && Number(match[1]) > 0, `Missing ${section}`);
+  return Number(match[1]);
+};
+const hash = async path => {
+  const result = createHash("sha256");
+  for await (const chunk of createReadStream(path)) result.update(chunk);
+  return result.digest("hex");
+};
+const collect = async (directory, prefix = "") => {
+  const files = [];
+  for (const entry of (await readdir(directory, { withFileTypes: true })).sort((a, b) => a.name < b.name ? -1 : Number(a.name > b.name))) {
+    const path = join(directory, entry.name), name = join(prefix, entry.name);
+    if (entry.isDirectory()) files.push(...await collect(path, name));
+    else if (entry.isFile()) files.push({ path: name, sha256: await hash(path) });
+  }
+  return files;
+};
+const lto = process.env.SERAKKI_CPP_LTO ?? "off";
+const ltoObjects = lto === "thin" ? await collect(join(dirname(binary), "lto"), "lto") : [];
+assert.ok(lto !== "thin" || ltoObjects.length > 0, "ThinLTO backend objects were not retained");
+await writeFile(`${binary}.debug.json`, JSON.stringify({
+  buildInputSha256, cppLto: lto,
+  artifact: { path: name, sha256: await hash(binary), uuid: uuids[0][1] },
+  dsym: { path: `${name}.dSYM`, uuid: uuids[1][1], debugInfoBytes: sectionBytes("__debug_info"),
+    debugLineBytes: sectionBytes("__debug_line"), files: await collect(`${binary}.dSYM`) },
+  ltoObjects,
+}, null, 2) + "\n");
+JS
+}
+
+check_cpp_debug_artifact() {
+	local manifest="$1" llvm node_root
+	llvm=$(cd engine-cpp && mise where github:llvm/llvm-project) || return $?
+	node_root=$(mise where node) || return $?
+	"$node_root/bin/node" --input-type=module - "$manifest" "$llvm" <<'JS'
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+
+const [manifest, llvm] = process.argv.slice(2);
+const output = dirname(resolve(manifest));
+const hash = async path => {
+  const result = createHash("sha256");
+  for await (const chunk of createReadStream(path)) result.update(chunk);
+  return result.digest("hex");
+};
+const original = await hash(manifest);
+const expected = JSON.parse(await readFile(manifest, "utf8"));
+const artifact = join(output, expected.artifact.path), dsym = join(output, expected.dsym.path);
+assert.equal(await hash(artifact), expected.artifact.sha256, "Native artifact hash differs");
+for (const file of expected.dsym.files)
+  assert.equal(await hash(join(dsym, file.path)), file.sha256, `dSYM file differs: ${file.path}`);
+for (const file of expected.ltoObjects)
+  assert.equal(await hash(join(output, file.path)), file.sha256, `Retained LTO object differs: ${file.path}`);
+const uuids = [...execFileSync(join(llvm, "bin/llvm-dwarfdump"), ["--uuid", artifact, dsym], { encoding: "utf8" })
+  .matchAll(/^UUID: ([0-9A-F-]+) \(arm64\) /gm)];
+assert.equal(uuids.length, 2, "Expected one arm64 native image and one dSYM");
+assert.equal(uuids[0][1], uuids[1][1], "Native artifact and dSYM UUIDs differ");
+assert.equal(uuids[0][1], expected.artifact.uuid, "Manifest native UUID differs");
+assert.equal(uuids[1][1], expected.dsym.uuid, "Manifest dSYM UUID differs");
+for (const name of ["build-inputs.before.json", "build-inputs.after.json"])
+  assert.equal(JSON.parse(await readFile(join(output, name), "utf8")).sha256, expected.buildInputSha256, "Build input provenance differs");
+assert.equal(await hash(manifest), original, "Debug manifest changed during validation");
+console.log(JSON.stringify({ valid: true, manifest, artifactSha256: expected.artifact.sha256,
+  uuid: uuids[0][1], ltoObjects: expected.ltoObjects.length }));
 JS
 }
 
@@ -522,8 +620,10 @@ build_cpp_core() (
 	mkdir "$cpp_build_lock" 2>/dev/null || {
 		echo "A C++ $variant build already owns this output directory." >&2; return 2;
 	}
-	trap 'rm -f "$output/libserakki-engine.tmp.a" "$output/engine-tests.tmp"; rmdir "$cpp_build_lock"' EXIT
-	before=$(cpp_build_fingerprint "$output/build-inputs.before.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker") || return $?
+	trap 'cpp_build_exit=$?; rm -f "$output/libserakki-engine.tmp.a"; rm -rf "$output/.link"; rmdir "$cpp_build_lock"; exit "$cpp_build_exit"' EXIT
+	rm -rf "$output/.link" || return $?
+	mkdir -p "$output/.link" || return $?
+	before=$(cpp_build_fingerprint "$output/.link/build-inputs.before.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker") || return $?
 	local -a objects=() tests=()
 	while IFS= read -r source; do
 		relative="${source#engine-cpp/src/}"
@@ -533,15 +633,30 @@ build_cpp_core() (
 	done < <(rg --files engine-cpp/src -g '*.cpp' | sort)
 	rm -f "$output/libserakki-engine.tmp.a" || return $?
 	run_engine_cpp llvm-ar rcs "$output/libserakki-engine.tmp.a" "${objects[@]}" || return $?
-	while IFS= read -r source; do tests+=("$root/$source"); done < <(rg --files test/engine-cpp -g '*.cpp' | sort)
+	while IFS= read -r source; do
+		relative="${source#test/engine-cpp/}"
+		object="$output/objects/test.${relative//\//.}.o"
+		run_engine_cpp clang++ "${flags[@]}" -c "$root/$source" -o "$object" || return $?
+		tests+=("$object")
+	done < <(rg --files test/engine-cpp -g '*.cpp' | sort)
+	if [[ "${SERAKKI_CPP_LTO:-off}" == thin ]]; then flags+=(-Wl,-object_path_lto,"$output/.link/lto"); fi
 	# SDK headers and the macOS runtime form one ABI pair, including PMR exception unwinding.
-	run_engine_cpp clang++ "${flags[@]}" "${tests[@]}" "$output/libserakki-engine.tmp.a" -o "$output/engine-tests.tmp" || return $?
-	after=$(cpp_build_fingerprint "$output/build-inputs.after.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker") || return $?
+	run_engine_cpp clang++ "${flags[@]}" "${tests[@]}" "$output/libserakki-engine.tmp.a" -o "$output/.link/engine-tests" || return $?
+	cpp_debug_artifact "$output/.link/engine-tests" "$llvm" "$node_root" "$before" || return $?
+	after=$(cpp_build_fingerprint "$output/.link/build-inputs.after.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker") || return $?
 	[[ "$before" == "$after" ]] || {
 		echo 'C++ build inputs changed during compilation; candidate artifacts were not published.' >&2; return 1;
 	}
+	check_cpp_debug_artifact "$output/.link/engine-tests.debug.json" || return $?
+	rm -rf "$output/lto" || return $?
+	if [[ -d "$output/.link/lto" ]]; then mv "$output/.link/lto" "$output/lto" || return $?; fi
 	mv "$output/libserakki-engine.tmp.a" "$output/libserakki-engine.a" || return $?
-	mv "$output/engine-tests.tmp" "$output/engine-tests"
+	rm -rf "$output/engine-tests.dSYM" || return $?
+	mv "$output/.link/engine-tests.dSYM" "$output/engine-tests.dSYM" || return $?
+	mv "$output/.link/engine-tests" "$output/engine-tests" || return $?
+	mv "$output/.link/build-inputs.before.json" "$output/build-inputs.before.json" || return $?
+	mv "$output/.link/build-inputs.after.json" "$output/build-inputs.after.json" || return $?
+	mv "$output/.link/engine-tests.debug.json" "$output/engine-tests.debug.json"
 )
 
 # @cmd Build the independent C++ core and its native regression executable
@@ -578,8 +693,10 @@ cpp-native-build() (
 	mkdir "$cpp_build_lock" 2>/dev/null || {
 		echo 'A C++ addon build already owns this output directory.' >&2; return 2;
 	}
-	trap 'rm -f "$output/addon.tmp.o" "$output/serakki-engine.tmp.node"; rmdir "$cpp_build_lock"' EXIT
-	before=$(cpp_build_fingerprint "$output/build-inputs.before.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker") || return $?
+	trap 'cpp_build_exit=$?; rm -rf "$output/.link"; rmdir "$cpp_build_lock"; exit "$cpp_build_exit"' EXIT
+	rm -rf "$output/.link" || return $?
+	mkdir -p "$output/.link" || return $?
+	before=$(cpp_build_fingerprint "$output/.link/build-inputs.before.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker") || return $?
 	if [[ "${argc_adapter_only:-0}" != 1 ]]; then build_cpp_core release || return $?; fi
 	local -a flags=(-std=c++23 -O3 -DNDEBUG -g -fPIC -fno-omit-frame-pointer -ffp-contract=off
 		-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow
@@ -592,18 +709,45 @@ cpp-native-build() (
 		thin) flags+=(-flto=thin) ;;
 		*) echo 'SERAKKI_CPP_LTO must be off or thin.' >&2; return 2 ;;
 	esac
-	run_engine_cpp clang++ "${flags[@]}" -c "$root/engine-cpp/native-addon/addon.cpp" -o "$output/addon.tmp.o" || return $?
+	run_engine_cpp clang++ "${flags[@]}" -c "$root/engine-cpp/native-addon/addon.cpp" -o "$output/.link/addon.o" || return $?
 	if [[ "${argc_adapter_only:-0}" != 1 ]]; then
-		run_engine_cpp clang++ "${flags[@]}" -bundle -undefined dynamic_lookup "$output/addon.tmp.o" \
-			"$root/.out/engine-cpp/release/libserakki-engine.a" -o "$output/serakki-engine.tmp.node" || return $?
+		if [[ "${SERAKKI_CPP_LTO:-off}" == thin ]]; then flags+=(-Wl,-object_path_lto,"$output/.link/lto"); fi
+		run_engine_cpp clang++ "${flags[@]}" -bundle -undefined dynamic_lookup "$output/.link/addon.o" \
+			"$root/.out/engine-cpp/release/libserakki-engine.a" -o "$output/.link/serakki-engine.node" || return $?
+		cpp_debug_artifact "$output/.link/serakki-engine.node" "$llvm" "$node_root" "$before" || return $?
 	fi
-	after=$(cpp_build_fingerprint "$output/build-inputs.after.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker") || return $?
+	after=$(cpp_build_fingerprint "$output/.link/build-inputs.after.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker") || return $?
 	[[ "$before" == "$after" ]] || {
 		echo 'C++ addon inputs changed during compilation; candidate artifacts were not published.' >&2; return 1;
 	}
-	mv "$output/addon.tmp.o" "$output/addon.o" || return $?
-	if [[ "${argc_adapter_only:-0}" != 1 ]]; then mv "$output/serakki-engine.tmp.node" "$output/serakki-engine.node"; fi
+	if [[ "${argc_adapter_only:-0}" != 1 ]]; then
+		check_cpp_debug_artifact "$output/.link/serakki-engine.node.debug.json" || return $?
+		rm -rf "$output/lto" || return $?
+		if [[ -d "$output/.link/lto" ]]; then mv "$output/.link/lto" "$output/lto" || return $?; fi
+		rm -rf "$output/serakki-engine.node.dSYM" || return $?
+		mv "$output/.link/serakki-engine.node.dSYM" "$output/serakki-engine.node.dSYM" || return $?
+		mv "$output/.link/serakki-engine.node" "$output/serakki-engine.node" || return $?
+		mv "$output/.link/addon.o" "$output/addon.o" || return $?
+		mv "$output/.link/build-inputs.before.json" "$output/build-inputs.before.json" || return $?
+		mv "$output/.link/build-inputs.after.json" "$output/build-inputs.after.json" || return $?
+		mv "$output/.link/serakki-engine.node.debug.json" "$output/serakki-engine.node.debug.json"
+	else
+		mv "$output/.link/addon.o" "$output/adapter-only.o" || return $?
+		mv "$output/.link/build-inputs.before.json" "$output/adapter-only.build-inputs.before.json" || return $?
+		mv "$output/.link/build-inputs.after.json" "$output/adapter-only.build-inputs.after.json"
+	fi
 )
+
+# @cmd Verify a frozen native image, matching dSYM and retained LTO objects
+# @arg manifest Path to a generated debug manifest
+cpp-debug-check() {
+	local manifest="${argc_manifest:-.out/engine-cpp/native/serakki-engine.node.debug.json}"
+	local output
+	output=$(dirname "$manifest") || return $?
+	[[ ! -d "$output/.build-lock" ]] || { echo 'A build still owns this debug artifact.' >&2; return 2; }
+	check_cpp_debug_artifact "$manifest" || return $?
+	[[ ! -d "$output/.build-lock" ]] || { echo 'A build started during debug validation.' >&2; return 2; }
+}
 
 # @cmd Verify the pinned ThinLTO plugin with the selected Apple linker and SDK libc++
 cpp-lto-probe() (

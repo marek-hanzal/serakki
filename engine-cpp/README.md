@@ -89,13 +89,48 @@ The macOS SDK C++ headers and system libc++ remain one ABI pair. Windows packagi
 is a later target; this entrypoint adds no Linux build or platform tuning.
 
 The isolated LTO experiment accepts `SERAKKI_CPP_LTO=off` (default) or `thin` for
-core and addon builds. Thin mode adds only `-flto=thin`; pinned Clang selects its
-matching `libLTO.dylib` for Apple ld. The build guard includes the selected mode,
-plugin and linker identities. `argc cpp-lto-probe` verifies this toolchain pair.
+core and addon builds. Thin compilation adds `-flto=thin`; pinned Clang selects its
+matching `libLTO.dylib` for Apple ld. Final Thin links retain their generated Mach-O
+objects under the owning output's `lto/` directory with `-object_path_lto`.
+The build guard includes the selected mode, plugin, linker and debug-tool
+identities. `argc cpp-lto-probe` verifies the compiler/linker pair.
 `argc cpp-lto-benchmark off|thin` measures a previously frozen artifact on the
 common `small-world` case after validating its inputs and artifact hash. Build,
 parity checks and artifact staging finish before a coordinated CPU quiet window;
 the experiment makes no performance claim from compilation or link time.
+
+Core and full addon builds create a paired `engine-tests.dSYM` or
+`serakki-engine.node.dSYM` before candidate cleanup and publication, in both Off
+and Thin modes. Pinned LLVM `dsymutil` resolves the objects while they still exist;
+missing-debug warnings reject publication. The companion must have the artifact's
+arm64 UUID and nonempty source DWARF/line sections. Its sibling `.debug.json`
+binds the native hash, dSYM files, retained Thin objects and guarded build-input
+digest. Test objects and the addon object have explicit retained paths, rather
+than relying on Clang's deleted link temporaries.
+
+Candidate objects and input manifests stay separate from the published pair until
+debug and source validation pass. Adapter-only compilation writes its own object
+and manifests without replacing a full module's provenance. Publication replaces
+the dSYM, native image and other outputs sequentially, with `.debug.json` last as
+the completion marker. Consumers must check its UUID and file hashes; publication
+is not an atomic multi-file replacement. Raw debug-map paths can describe the link
+staging location; the final dSYM owns the resolved source information.
+
+Source symbolication needs the native artifact, matching dSYM and source revision.
+The full provenance bundle checked below also includes `.debug.json`,
+`build-inputs.before.json`, `build-inputs.after.json` and, for Thin mode, the
+retained `lto/` tree. Freeze that complete set together when keeping a verifiable
+profiling artifact. Later builds replace current output objects; the paired dSYM
+is independent of those mutable archive/object paths. Actual line lookup and
+optimized inline attribution require the matching dSYM and source revision, not
+function names or `-g` alone. The companion adds no gameplay or transport behavior
+and establishes no performance result.
+
+`argc cpp-debug-check [manifest]` verifies a current or frozen pair, defaulting to
+the native addon's debug manifest. It checks actual native/dSYM UUIDs, every
+declared file hash and the matching before/after build-input digest. This checks
+the frozen artifact's provenance; it does not require that its old source/SDK
+remain current. The build also checks the candidate pair before publication.
 
 ## Memory and data
 
