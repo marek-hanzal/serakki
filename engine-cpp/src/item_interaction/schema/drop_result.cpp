@@ -1,21 +1,18 @@
 #include "item_interaction/schema/drop_result.hpp"
 
 #include "game_config/schema/game_config.hpp"
+#include "item_location/service/write_location.hpp"
 
 #include <type_traits>
 
 namespace serakki {
 namespace {
 using Json = nlohmann::ordered_json;
-Json location(const BoardLocation &value) {
-    return {{"space", value.space.text()},
-            {"position", {{"x", value.position.x}, {"y", value.position.y}}}};
-}
 Json moved(const MovedActor &value) {
     return {{"itemId", value.item_id.text()},
             {"revision", value.revision.text()},
-            {"previousLocation", location(value.previous_location)},
-            {"location", location(value.location)}};
+            {"previousLocation", write_location(value.previous_location)},
+            {"location", write_location(value.location)}};
 }
 Json interacted(const InteractedActor &value, const GameConfig &config) {
     Json current = nullptr;
@@ -24,11 +21,11 @@ Json interacted(const InteractedActor &value, const GameConfig &config) {
         current = {{"itemId", actor.item_id.text()},
                    {"itemUid", config.symbols().text(actor.item_uid)},
                    {"revision", actor.revision.text()},
-                   {"location", location(actor.location)}};
+                   {"location", write_location(actor.location)}};
     }
     return {{"itemId", value.item_id.text()},
             {"previousRevision", value.previous_revision.text()},
-            {"previousLocation", location(value.previous_location)},
+            {"previousLocation", write_location(value.previous_location)},
             {"current", std::move(current)}};
 }
 std::string_view reason(DropRejectedReason value) {
@@ -71,7 +68,7 @@ Json write_drop_result(const DropResult &result, const GameConfig &config) {
                 return {{"kind", "ignored"},
                         {"reason", "same-location"},
                         {"itemId", value.item_id.text()},
-                        {"location", location(value.location)}};
+                        {"location", write_location(value.location)}};
             else {
                 static_assert(std::is_same_v<Result, DropRejected>);
                 Json output{{"kind", "reject"},

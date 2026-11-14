@@ -59,6 +59,26 @@ Results own their endpoint snapshots and Config until encoding completes. The
 addon catches native exceptions at every callback; constructor `EngineError`
 messages contain the exact serialized error expected by the existing loader.
 
+`game_json/service/json_output.hpp` owns one concrete byte buffer and reusable
+DOM/record cursor scratch per native instance. Typed State, terminal Item, event
+and Applied writers append directly to it. Their existing DOM APIs cross the
+named wire-to-captured-DOM boundary using the same field policy; ordinary addon
+output builds no complete State/events DOM or measured outer-envelope DOM.
+Counter and location projections are shared with cold result writers. Existing
+small operation outcomes, recorded identity metadata and diagnostics remain cold
+ordered JSON values and stream through an iterative walker. Raw Item source is
+read from pinned Config, without a second serialized definition catalog.
+
+The NAPI UTF-8 string creation copies completed bytes before buffer reuse. The
+snapshot/event/Config owners remain alive through that copy. `free()` releases
+buffer capacity with its original allocator. Diagnostics `output` fields describe
+the last completed response's bytes, capacity and actual byte-buffer growths;
+they do not include their own unfinished response. Output memory accounting is
+separate from Runtime pool counters. The shared `js_text` escaper validates every
+raw key/value, including control/NUL bytes. Current text remains valid UTF-8;
+future exact UTF-16 transport must extend this logical-text/wire/captured boundary,
+not expose private encoded placeholders as the original JS String.
+
 Native builds compare input hashes before and after compilation and stage outputs
 until that comparison succeeds. This includes authored sources/headers, regression
 fixtures, vendored headers, build/tool declarations, selected compiler/runtime

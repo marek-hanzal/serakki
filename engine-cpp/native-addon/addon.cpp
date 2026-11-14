@@ -1,6 +1,7 @@
 #define NAPI_VERSION 8
 #include <node_api.h>
 
+#include "game_json/service/json_output.hpp"
 #include "game_runtime/error/engine_error.hpp"
 #include "game_worker/service/engine.hpp"
 
@@ -18,12 +19,19 @@ namespace {
 
 using serakki::Engine;
 using serakki::EngineError;
+using serakki::JsonOutput;
 using Json = nlohmann::ordered_json;
 
 constexpr napi_type_tag engine_tag{0x3d091eec96824a5bULL, 0x988d6f2ddbc527c1ULL};
 
 struct NativeInstance {
     std::unique_ptr<Engine> engine;
+    JsonOutput output;
+    Engine &live() {
+        if (!engine)
+            throw std::runtime_error("Engine has been released");
+        return *engine;
+    }
 };
 struct AddonState {
     napi_ref constructor = nullptr;
@@ -62,7 +70,11 @@ template <typename Operation> napi_value boundary(napi_env env, Operation operat
         return nullptr;
     } catch (const EngineError &error) {
         try {
-            const auto source = error.wire().dump();
+            JsonOutput output;
+            output.value(error.wire());
+            // The constructor-error API accepts a C string, unlike normal NAPI
+            // output with an explicit byte length. This cold owner supplies it.
+            const std::string source(output.view());
             static_cast<void>(napi_throw_error(env, nullptr, source.c_str()));
         } catch (...) {
             static_cast<void>(napi_throw_error(env, nullptr, error.what()));
@@ -108,7 +120,11 @@ napi_value js_string(napi_env env, std::string_view source) {
     checked(env, napi_create_string_utf8(env, source.data(), source.size(), &result));
     return result;
 }
-napi_value encode(napi_env env, const Json &value) { return js_string(env, value.dump()); }
+napi_value finish_output(napi_env env, JsonOutput &output) {
+    const auto result = js_string(env, output.view());
+    output.complete();
+    return result;
+}
 AddonState &addon(napi_env env) {
     void *data = nullptr;
     checked(env, napi_get_instance_data(env, &data));
@@ -126,12 +142,6 @@ NativeInstance &instance(napi_env env, napi_value receiver) {
     if (!data)
         type_error(env, "Invalid NativeEngine receiver");
     return *static_cast<NativeInstance *>(data);
-}
-Engine &live_engine(napi_env env, napi_value receiver) {
-    auto &value = instance(env, receiver);
-    if (!value.engine)
-        throw std::runtime_error("Engine has been released");
-    return *value.engine;
 }
 
 struct Options {
@@ -260,28 +270,42 @@ napi_value NAPI_CDECL from_session(napi_env env, napi_callback_info info) noexce
 napi_value NAPI_CDECL bootstrap_json(napi_env env, napi_callback_info info) noexcept {
     return boundary(env, [&] {
         const Call call{env, info};
-        return encode(env,
-                      serakki::write_applied(live_engine(env, call.receiver).take_bootstrap()));
+        auto &native = instance(env, call.receiver);
+        const auto applied = native.live().take_bootstrap();
+        native.output.begin();
+        serakki::append_applied(native.output, applied);
+        return finish_output(env, native.output);
     });
 }
 napi_value NAPI_CDECL apply_json(napi_env env, napi_callback_info info) noexcept {
     return boundary(env, [&] {
         const Call call{env, info};
         const auto source = string_argument(env, call, 0);
-        return encode(env, serakki::write_applied(live_engine(env, call.receiver).apply(source)));
+        auto &native = instance(env, call.receiver);
+        const auto applied = native.live().apply(source);
+        native.output.begin();
+        serakki::append_applied(native.output, applied);
+        return finish_output(env, native.output);
     });
 }
 napi_value NAPI_CDECL apply_measured_json(napi_env env, napi_callback_info info) noexcept {
     return boundary(env, [&] {
         const Call call{env, info};
         const auto source = string_argument(env, call, 0);
-        auto &engine = live_engine(env, call.receiver);
+        auto &native = instance(env, call.receiver);
+        auto &engine = native.live();
         const auto start = std::chrono::steady_clock::now();
         const auto applied = engine.apply(source);
         const auto core_ms =
             std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start)
                 .count();
-        return encode(env, {{"coreMs", core_ms}, {"applied", serakki::write_applied(applied)}});
+        native.output.begin();
+        native.output.raw("{\"coreMs\":");
+        native.output.number(core_ms);
+        native.output.raw(",\"applied\":");
+        serakki::append_applied(native.output, applied);
+        native.output.character('}');
+        return finish_output(env, native.output);
     });
 }
 napi_value NAPI_CDECL apply_recorded_json(napi_env env, napi_callback_info info) noexcept {
@@ -289,9 +313,13 @@ napi_value NAPI_CDECL apply_recorded_json(napi_env env, napi_callback_info info)
         const Call call{env, info};
         const auto source = string_argument(env, call, 0);
         const auto identity_source = string_argument(env, call, 1);
-        auto &engine = live_engine(env, call.receiver);
+        auto &native = instance(env, call.receiver);
+        auto &engine = native.live();
         const auto identities = engine.read_identities(identity_source);
-        return encode(env, serakki::write_applied(engine.apply_recorded(source, identities)));
+        const auto applied = engine.apply_recorded(source, identities);
+        native.output.begin();
+        serakki::append_applied(native.output, applied);
+        return finish_output(env, native.output);
     });
 }
 napi_value NAPI_CDECL apply_recorded_measured_json(napi_env env, napi_callback_info info) noexcept {
@@ -299,38 +327,56 @@ napi_value NAPI_CDECL apply_recorded_measured_json(napi_env env, napi_callback_i
         const Call call{env, info};
         const auto source = string_argument(env, call, 0);
         const auto identity_source = string_argument(env, call, 1);
-        auto &engine = live_engine(env, call.receiver);
+        auto &native = instance(env, call.receiver);
+        auto &engine = native.live();
         const auto identities = engine.read_identities(identity_source);
         const auto start = std::chrono::steady_clock::now();
         const auto applied = engine.apply_recorded(source, identities);
         const auto recorded_ms =
             std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start)
                 .count();
-        const auto encoded = encode(env, serakki::write_applied(applied));
+        native.output.begin();
+        serakki::append_applied(native.output, applied);
+        const auto encoded = js_string(env, native.output.view());
         napi_value result, elapsed;
         checked(env, napi_create_object(env, &result));
         checked(env, napi_create_double(env, recorded_ms, &elapsed));
         checked(env, napi_set_named_property(env, result, "source", encoded));
         checked(env, napi_set_named_property(env, result, "recordedApplyMs", elapsed));
+        native.output.complete();
         return result;
     });
 }
 napi_value NAPI_CDECL checkpoint_json(napi_env env, napi_callback_info info) noexcept {
     return boundary(env, [&] {
         const Call call{env, info};
-        return encode(env, live_engine(env, call.receiver).checkpoint());
+        auto &native = instance(env, call.receiver);
+        auto &engine = native.live();
+        native.output.begin();
+        engine.append_checkpoint(native.output);
+        return finish_output(env, native.output);
     });
 }
 napi_value NAPI_CDECL diagnostics_json(napi_env env, napi_callback_info info) noexcept {
     return boundary(env, [&] {
         const Call call{env, info};
-        return encode(env, live_engine(env, call.receiver).diagnostics());
+        auto &native = instance(env, call.receiver);
+        const auto last = native.output.last_completed();
+        auto value = native.live().diagnostics();
+        value["output"] = {{"lastCompletedBytes", last.bytes},
+                           {"lastCompletedCapacity", last.capacity},
+                           {"lastCompletedGrowths", last.growths}};
+        native.output.begin();
+        native.output.value(value);
+        return finish_output(env, native.output);
     });
 }
 napi_value NAPI_CDECL release(napi_env env, napi_callback_info info) noexcept {
     return boundary(env, [&] {
         const Call call{env, info};
-        instance(env, call.receiver).engine.reset();
+        auto &native = instance(env, call.receiver);
+        native.engine.reset();
+        native.output.release();
         napi_value result;
         checked(env, napi_get_undefined(env, &result));
         return result;

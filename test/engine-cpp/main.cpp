@@ -11,6 +11,7 @@ void run_prepared_program_tests();
 void run_runtime_tests();
 void run_interaction_tests();
 void run_host_tests();
+void run_output_tests();
 
 int main() {
     try {
@@ -34,6 +35,8 @@ int main() {
         run_interaction_tests();
         std::cerr << "[C++] host admission and continuous coverage\n";
         run_host_tests();
+        std::cerr << "[C++] canonical output and native value boundaries\n";
+        run_output_tests();
         std::cout
             << "C++ memory, spatial, numeric/random, identity and Condition scenarios passed\n";
         return 0;

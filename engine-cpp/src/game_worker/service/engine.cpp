@@ -3,6 +3,7 @@
 #include "game_cheat/service/remove_item.hpp"
 #include "game_cheat/service/spawn_item.hpp"
 #include "game_event/service/write_event.hpp"
+#include "game_json/service/json_output.hpp"
 #include "game_persistence/service/read_state.hpp"
 #include "game_persistence/service/write_state.hpp"
 #include "game_runtime/error/engine_error.hpp"
@@ -12,6 +13,7 @@
 #include "item_interaction/service/drop_item.hpp"
 #include "item_interaction/service/hold_item.hpp"
 #include "item_interaction/service/release_item.hpp"
+#include "item_location/service/write_location.hpp"
 #include "outcome/service/apply_drop.hpp"
 #include "production_job/service/cancel_job.hpp"
 #include "production_job/service/start_action.hpp"
@@ -149,13 +151,6 @@ void admit_replay(const IdentityReplayReceipt &receipt) {
          {"provided", receipt.provided}},
         "Independent replay did not consume exactly the invocation's identity entropy.");
 }
-Json job_value(const RuntimeJob &job, const GameConfig &config) {
-    return {{"id", job.id.text()},
-            {"ownerItemId", job.owner_item_id.text()},
-            {"productionUid", config.symbols().text(job.production_uid)},
-            {"durationMs", job.duration_ms},
-            {"remainingMs", job.remaining_ms}};
-}
 Json hydrated_runtime(const RuntimeState &state, const GameConfig &config) {
     auto value = write_state(state, config);
     value["items"] = Json::array();
@@ -163,16 +158,9 @@ Json hydrated_runtime(const RuntimeState &state, const GameConfig &config) {
         value["items"].push_back(write_runtime_item(state.item(ordinal), state, config));
     return value;
 }
-Json location_value(const BoardLocation &value) {
-    return {{"space", value.space.text()},
-            {"position", {{"x", value.position.x}, {"y", value.position.y}}}};
-}
 Json void_value() { return {{"kind", "void"}}; }
 Json result_value(Json value) { return {{"kind", "value"}, {"value", std::move(value)}}; }
-Json cheats(const RuntimeState &state) {
-    return {{"everEnabled", state.cheats_ever_enabled},
-            {"speedUpGameplay", state.speed_up_gameplay}};
-}
+
 } // namespace
 
 Engine::Engine(std::shared_ptr<RuntimeMemory> memory, std::shared_ptr<SymbolTable> symbols,
@@ -372,7 +360,7 @@ Json Engine::dispatch(std::string_view operation, const Json &payload) {
                     draft.state.speed_up_gameplay = enabled;
                     draft.touch();
                 }
-                return cheats(draft.state);
+                return write_cheats_state(draft.state);
             });
         result = recorded ? result_value(value) : value;
     } else if (operation == "cheat.setWorldTime") {
@@ -427,7 +415,7 @@ Json Engine::dispatch(std::string_view operation, const Json &payload) {
                 throw line_start_error(std::move(started.error()), *config_, memory_);
             return *started;
         });
-        result = recorded ? result_value(job_value(job, *config_))
+        result = recorded ? result_value(write_runtime_job(job, *config_))
                  : operation == "item.activate"
                      ? Json("accepted")
                      : Json{{"jobId", job.id.text()},
@@ -464,7 +452,7 @@ Json Engine::dispatch(std::string_view operation, const Json &payload) {
                           : Json{{"itemId", item.id.text()},
                                  {"itemUid", config_->symbols().text(item.item_uid)},
                                  {"revision", item.revision.text()},
-                                 {"location", location_value(item.location())}};
+                                 {"location", write_location(item.location())}};
     } else if (operation == "cheat.removeItem") {
         object(payload, {"origin", "item"});
         const auto &origin = field(payload, "origin");
@@ -501,8 +489,8 @@ Json Engine::dispatch(std::string_view operation, const Json &payload) {
             });
         auto value = Json{{"itemId", owner.id.text()},
                           {"itemUid", config_->symbols().text(owner.item_uid)},
-                          {"previousLocation", location_value(owner.location())},
-                          {"location", location_value(destination)}};
+                          {"previousLocation", write_location(owner.location())},
+                          {"location", write_location(destination)}};
         result = recorded ? result_value(std::move(value)) : std::move(value);
     } else if (operation == "studio.resetSpace" || (operation == "game.start" && recorded)) {
         std::string_view instance_name, definition_name;
@@ -591,8 +579,13 @@ Json Engine::dispatch(std::string_view operation, const Json &payload) {
     return recorded ? result : Json{{"op", operation}, {"value", std::move(result)}};
 }
 
+void Engine::append_checkpoint(JsonOutput &output) const {
+    serakki::append_checkpoint(output, {runtime_.sequence(), runtime_.state()}, *config_);
+}
 Json Engine::checkpoint() const {
-    return {{"sequence", runtime_.sequence()}, {"state", write_state(runtime_.state(), *config_)}};
+    JsonOutput output;
+    append_checkpoint(output);
+    return output.captured_dom_from_wire();
 }
 
 Json Engine::diagnostics() const {
@@ -671,24 +664,38 @@ Json Engine::diagnostics() const {
               {"liveInventoryRows", state.inventories.live_size()}}}};
 }
 
-Json write_applied(const AppliedResult &result) {
-    Json events = Json::array();
-    for (std::size_t index = 0; index < result.events.size(); ++index)
-        events.push_back(write_game_event(result.events.at(index), *result.config));
-    Json value = {{"sequence", result.checkpoint.sequence},
-                  {"state", write_state(result.checkpoint.state, *result.config)},
-                  {"outcome", result.outcome},
-                  {"events", std::move(events)}};
+void append_applied(JsonOutput &output, const AppliedResult &result) {
+    output.raw("{\"sequence\":");
+    output.unsigned_integer(result.checkpoint.sequence);
+    output.raw(",\"state\":");
+    append_state(output, result.checkpoint.state, *result.config);
+    output.raw(",\"outcome\":");
+    output.value(result.outcome);
+    output.raw(",\"events\":[");
+    for (std::size_t index = 0; index < result.events.size(); ++index) {
+        if (index != 0)
+            output.character(',');
+        append_game_event(output, result.events.at(index), *result.config);
+    }
+    output.character(']');
     if (result.identity_replay) {
         const auto &receipt = *result.identity_replay;
-        value["identityReplay"] = {
-            {"status", receipt.status == IdentityReplayStatus::matched  ? "matched"
-                       : receipt.status == IdentityReplayStatus::unused ? "unused"
-                                                                        : "exhausted"},
-            {"consumed", receipt.consumed},
-            {"provided", receipt.provided}};
-        value["runtimeIdentity"] = result.runtime_identity;
+        output.raw(",\"identityReplay\":{\"status\":");
+        output.string(receipt.status == IdentityReplayStatus::matched  ? "matched"
+                      : receipt.status == IdentityReplayStatus::unused ? "unused"
+                                                                       : "exhausted");
+        output.raw(",\"consumed\":");
+        output.unsigned_integer(receipt.consumed);
+        output.raw(",\"provided\":");
+        output.unsigned_integer(receipt.provided);
+        output.raw("},\"runtimeIdentity\":");
+        output.value(result.runtime_identity);
     }
-    return value;
+    output.character('}');
+}
+Json write_applied(const AppliedResult &result) {
+    JsonOutput output;
+    append_applied(output, result);
+    return output.captured_dom_from_wire();
 }
 } // namespace serakki

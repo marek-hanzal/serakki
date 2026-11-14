@@ -10,6 +10,7 @@
 namespace serakki {
 
 class GameConfig;
+class JsonOutput;
 
 // A terminal receipt retains one Item and exactly its receipts, never the world
 // pages that happened to contain it. The lease outlives all PMR containers.
@@ -32,6 +33,17 @@ struct CapturedItem {
 [[nodiscard]] std::shared_ptr<const CapturedItem>
 capture_item(const RuntimeItem &item, const RuntimeState &state,
              std::shared_ptr<RuntimeMemory> memory);
+void append_terminal_item(JsonOutput &output, const CapturedItem &captured,
+                          const GameConfig &config);
+void append_runtime_item(JsonOutput &output, const RuntimeItem &item, const RuntimeState &state,
+                         const GameConfig &config);
+void append_state(JsonOutput &output, const RuntimeState &state, const GameConfig &config);
+void append_checkpoint(JsonOutput &output, const Checkpoint &checkpoint, const GameConfig &config);
+void append_runtime_job(JsonOutput &output, const RuntimeJob &job, const GameConfig &config);
+void append_cheats_state(JsonOutput &output, const RuntimeState &state);
+[[nodiscard]] nlohmann::ordered_json write_runtime_job(const RuntimeJob &job,
+                                                       const GameConfig &config);
+[[nodiscard]] nlohmann::ordered_json write_cheats_state(const RuntimeState &state);
 [[nodiscard]] nlohmann::ordered_json write_terminal_item(const CapturedItem &captured,
                                                          const GameConfig &config);
 [[nodiscard]] nlohmann::ordered_json

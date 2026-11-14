@@ -1,122 +1,131 @@
 #include "game_event/service/write_event.hpp"
 
+#include "counter/service/write_counter.hpp"
 #include "game_config/schema/game_config.hpp"
+#include "game_json/service/json_output.hpp"
 #include "game_persistence/service/write_state.hpp"
+#include "item_location/service/write_location.hpp"
+
+#include <type_traits>
 
 namespace serakki {
 namespace {
-nlohmann::ordered_json location(const BoardLocation &value) {
-    return {{"space", value.space.text()},
-            {"position", {{"x", value.position.x}, {"y", value.position.y}}}};
+void text_field(JsonOutput &output, std::string_view prefix, std::string_view text) {
+    output.raw(prefix);
+    output.string(text);
 }
-nlohmann::ordered_json counter(const CounterState &value) {
-    nlohmann::ordered_json result = {{"value", value.value.number()}};
-    if (value.min)
-        result["min"] = value.min->number();
-    if (value.max)
-        result["max"] = value.max->number();
-    return result;
+void location_field(JsonOutput &output, std::string_view prefix, const BoardLocation &location) {
+    output.raw(prefix);
+    append_location(output, location);
 }
 } // namespace
 
-nlohmann::ordered_json write_game_event(const GameEvent &event, const GameConfig &config) {
+void append_game_event(JsonOutput &output, const GameEvent &event, const GameConfig &config) {
     const auto text = [&](Symbol uid) { return config.symbols().text(uid); };
-    return std::visit(
-        [&](const auto &value) -> nlohmann::ordered_json {
+    std::visit(
+        [&](const auto &value) {
             using Event = std::decay_t<decltype(value)>;
+            output.raw("{\"type\":");
             if constexpr (std::is_same_v<Event, JobStarted> ||
                           std::is_same_v<Event, JobCompleted> ||
                           std::is_same_v<Event, JobAborted>) {
+                output.string(std::is_same_v<Event, JobStarted>     ? "job:started"
+                              : std::is_same_v<Event, JobCompleted> ? "job:completed"
+                                                                    : "job:aborted");
                 const auto &job = value.job;
-                nlohmann::ordered_json result = {
-                    {"type", std::is_same_v<Event, JobStarted>     ? "job:started"
-                             : std::is_same_v<Event, JobCompleted> ? "job:completed"
-                                                                   : "job:aborted"},
-                    {"space", job.space.text()},
-                    {"jobId", job.job_id.text()},
-                    {"ownerItemId", job.owner_item_id.text()},
-                    {"itemUid", text(job.item_uid)},
-                    {"productionUid", text(job.production_uid)}};
-                if constexpr (std::is_same_v<Event, JobAborted>) {
-                    result["reason"] = value.reason == JobAbortReason::owner_removed
-                                           ? "owner-removed"
-                                           : "player-cancelled";
-                }
-                return result;
+                text_field(output, ",\"space\":", job.space.text());
+                text_field(output, ",\"jobId\":", job.job_id.text());
+                text_field(output, ",\"ownerItemId\":", job.owner_item_id.text());
+                text_field(output, ",\"itemUid\":", text(job.item_uid));
+                text_field(output, ",\"productionUid\":", text(job.production_uid));
+                if constexpr (std::is_same_v<Event, JobAborted>)
+                    text_field(output, ",\"reason\":",
+                               value.reason == JobAbortReason::owner_removed ? "owner-removed"
+                                                                             : "player-cancelled");
             } else if constexpr (std::is_same_v<Event, SpaceReset>) {
-                return {{"type", "space:reset"},
-                        {"space", value.space.text()},
-                        {"spaceUid", text(value.space_uid)}};
+                output.string("space:reset");
+                text_field(output, ",\"space\":", value.space.text());
+                text_field(output, ",\"spaceUid\":", text(value.space_uid));
             } else if constexpr (std::is_same_v<Event, ItemMoved> ||
                                  std::is_same_v<Event, ItemPlaced>) {
-                nlohmann::ordered_json result = {
-                    {"type", std::is_same_v<Event, ItemMoved> ? "item:moved" : "item:placed"},
-                    {"itemId", value.item_id.text()},
-                    {"itemUid", text(value.item_uid)},
-                    {"previousLocation", location(value.previous_location)},
-                    {"location", location(value.location)}};
+                output.string(std::is_same_v<Event, ItemMoved> ? "item:moved" : "item:placed");
+                text_field(output, ",\"itemId\":", value.item_id.text());
+                text_field(output, ",\"itemUid\":", text(value.item_uid));
+                location_field(output, ",\"previousLocation\":", value.previous_location);
+                location_field(output, ",\"location\":", value.location);
                 if constexpr (std::is_same_v<Event, ItemPlaced>)
-                    result["originItemId"] = value.origin_item_id.text();
-                return result;
+                    text_field(output, ",\"originItemId\":", value.origin_item_id.text());
             } else if constexpr (std::is_same_v<Event, ItemSwapped>) {
-                return {{"type", "item:swapped"},
-                        {"sourceItemId", value.source_item_id.text()},
-                        {"sourceItemUid", text(value.source_item_uid)},
-                        {"targetItemId", value.target_item_id.text()},
-                        {"targetItemUid", text(value.target_item_uid)},
-                        {"sourceLocation", location(value.source_location)},
-                        {"targetLocation", location(value.target_location)}};
+                output.string("item:swapped");
+                text_field(output, ",\"sourceItemId\":", value.source_item_id.text());
+                text_field(output, ",\"sourceItemUid\":", text(value.source_item_uid));
+                text_field(output, ",\"targetItemId\":", value.target_item_id.text());
+                text_field(output, ",\"targetItemUid\":", text(value.target_item_uid));
+                location_field(output, ",\"sourceLocation\":", value.source_location);
+                location_field(output, ",\"targetLocation\":", value.target_location);
             } else if constexpr (std::is_same_v<Event, ItemInteracted>) {
-                nlohmann::ordered_json result = {
-                    {"type", "item:interacted"},
-                    {"space", value.space.text()},
-                    {"sourceItemId", value.source_item_id.text()},
-                    {"sourceItemUid", text(value.source_item_uid)},
-                    {"targetItemId", value.target_item_id.text()},
-                    {"targetItemUid", text(value.target_item_uid)},
-                    {"interactionUid", text(value.interaction_uid)},
-                    {"on", value.on == InteractionOn::apply ? "apply" : "receive"}};
+                output.string("item:interacted");
+                text_field(output, ",\"space\":", value.space.text());
+                text_field(output, ",\"sourceItemId\":", value.source_item_id.text());
+                text_field(output, ",\"sourceItemUid\":", text(value.source_item_uid));
+                text_field(output, ",\"targetItemId\":", value.target_item_id.text());
+                text_field(output, ",\"targetItemUid\":", text(value.target_item_uid));
+                text_field(output, ",\"interactionUid\":", text(value.interaction_uid));
+                text_field(output,
+                           ",\"on\":", value.on == InteractionOn::apply ? "apply" : "receive");
                 if (value.via)
-                    result["via"] = "move";
+                    text_field(output, ",\"via\":", "move");
                 if (value.target_location.space.present())
-                    result["targetLocation"] = location(value.target_location);
-                return result;
+                    location_field(output, ",\"targetLocation\":", value.target_location);
             } else if constexpr (std::is_same_v<Event, ItemDisappeared>) {
-                return {{"type", "item:disappeared"},
-                        {"space", value.space.text()},
-                        {"itemId", value.item_id.text()},
-                        {"itemUid", text(value.item_uid)},
-                        {"location", location(value.location)}};
+                output.string("item:disappeared");
+                text_field(output, ",\"space\":", value.space.text());
+                text_field(output, ",\"itemId\":", value.item_id.text());
+                text_field(output, ",\"itemUid\":", text(value.item_uid));
+                location_field(output, ",\"location\":", value.location);
             } else if constexpr (std::is_same_v<Event, CounterChanged>) {
-                return {
-                    {"type", "counter:changed"},           {"itemId", value.item_id.text()},
-                    {"itemUid", text(value.item_uid)},     {"counterUid", text(value.counter_uid)},
-                    {"previous", counter(value.previous)}, {"state", counter(value.state)}};
+                output.string("counter:changed");
+                text_field(output, ",\"itemId\":", value.item_id.text());
+                text_field(output, ",\"itemUid\":", text(value.item_uid));
+                text_field(output, ",\"counterUid\":", text(value.counter_uid));
+                output.raw(",\"previous\":");
+                append_counter(output, value.previous);
+                output.raw(",\"state\":");
+                append_counter(output, value.state);
             } else if constexpr (std::is_same_v<Event, ItemRemoved>) {
-                return {{"type", "item:removed"},
-                        {"snapshot", write_terminal_item(*value.snapshot, config)}};
+                output.string("item:removed");
+                output.raw(",\"snapshot\":");
+                append_terminal_item(output, *value.snapshot, config);
             } else if constexpr (std::is_same_v<Event, ItemSpawned>) {
-                return {{"type", "item:spawned"},
-                        {"itemId", value.item_id.text()},
-                        {"itemUid", text(value.item_uid)},
-                        {"originItemId", value.origin_item_id.text()},
-                        {"location", location(value.location)}};
+                output.string("item:spawned");
+                text_field(output, ",\"itemId\":", value.item_id.text());
+                text_field(output, ",\"itemUid\":", text(value.item_uid));
+                text_field(output, ",\"originItemId\":", value.origin_item_id.text());
+                location_field(output, ",\"location\":", value.location);
             } else if constexpr (std::is_same_v<Event, ItemConsumed>) {
-                return {{"type", "item:consumed"},
-                        {"space", value.space.text()},
-                        {"sourceItemId", value.source_item_id.text()},
-                        {"ownerItemId", value.owner_item_id.text()},
-                        {"itemUid", text(value.item_uid)},
-                        {"sourceLocation", location(value.source_location)}};
+                output.string("item:consumed");
+                text_field(output, ",\"space\":", value.space.text());
+                text_field(output, ",\"sourceItemId\":", value.source_item_id.text());
+                text_field(output, ",\"ownerItemId\":", value.owner_item_id.text());
+                text_field(output, ",\"itemUid\":", text(value.item_uid));
+                location_field(output, ",\"sourceLocation\":", value.source_location);
             } else if constexpr (std::is_same_v<Event, CurrentSpaceChanged>) {
-                nlohmann::ordered_json result = {{"type", "current-space:changed"},
-                                                 {"previousSpace", value.previous_space.text()},
-                                                 {"currentSpace", value.current_space.text()}};
+                output.string("current-space:changed");
+                text_field(output, ",\"previousSpace\":", value.previous_space.text());
+                text_field(output, ",\"currentSpace\":", value.current_space.text());
                 if (value.destroyed_space_uid.present())
-                    result["destroyedSpaceUid"] = text(value.destroyed_space_uid);
-                return result;
+                    text_field(output, ",\"destroyedSpaceUid\":", text(value.destroyed_space_uid));
+            } else {
+                static_assert(std::is_same_v<Event, void>,
+                              "Every GameEvent needs its wire projection");
             }
+            output.character('}');
         },
         event);
+}
+nlohmann::ordered_json write_game_event(const GameEvent &event, const GameConfig &config) {
+    JsonOutput output;
+    append_game_event(output, event, config);
+    return output.captured_dom_from_wire();
 }
 } // namespace serakki

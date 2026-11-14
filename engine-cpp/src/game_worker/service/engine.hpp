@@ -10,6 +10,7 @@
 #include "runtime_identity/service/runtime_identity.hpp"
 
 namespace serakki {
+class JsonOutput;
 
 // A complete response owns its endpoint snapshot and Config. It can outlive the
 // session, so encoding never observes a later invocation or a released definition.
@@ -21,6 +22,7 @@ struct AppliedResult {
     std::optional<IdentityReplayReceipt> identity_replay;
     nlohmann::ordered_json runtime_identity;
 };
+void append_applied(JsonOutput &output, const AppliedResult &result);
 [[nodiscard]] nlohmann::ordered_json write_applied(const AppliedResult &result);
 
 class Engine {
@@ -40,6 +42,7 @@ class Engine {
     // releasing the Engine; individual opaque values retain their own payloads.
     [[nodiscard]] std::pmr::vector<IdentityText> read_identities(std::string_view source) const;
     [[nodiscard]] nlohmann::ordered_json checkpoint() const;
+    void append_checkpoint(JsonOutput &output) const;
     [[nodiscard]] nlohmann::ordered_json diagnostics() const;
 
   private:
