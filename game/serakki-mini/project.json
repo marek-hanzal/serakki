@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794675273802,
+	"revision": 1794678438818,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -49985,6 +49985,25 @@
 						"uid": "c585f8f3522dc142c42ca62e"
 					}
 				],
+				"lighting": {
+					"occlusionColor": "#777777",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#D8D0FF",
+						"falloff": "soft",
+						"intensity": 0.32,
+						"itemTint": {
+							"color": "#E3DDFF",
+							"strength": 0.4
+						},
+						"radius": 1.4,
+						"saturation": 1
+					}
+				},
 				"title": "Gallery Insight Token",
 				"trigger": "open",
 				"ui": "detail",
@@ -92721,17 +92740,21 @@
 				"uid": "701c52b8-4331-47af-bed5-cf6c1c1ca952"
 			},
 			{
-				"artworkUid": "khv2oz72ftqpkuizwdwbk6hl",
+				"artworkUid": "14eab4fe-e17b-40c7-a2d7-62047464dd52",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.87890625,
-						"left": 0.13671875,
-						"right": 0.865234375,
-						"top": 0.111328125
+						"bottom": 0.890625,
+						"left": 0.126953125,
+						"right": 0.861328125,
+						"top": 0.103515625
 					},
 					"bloom": {
-						"height": 346,
-						"width": 346
+						"height": 160,
+						"width": 160
+					},
+					"glowBloom": {
+						"height": 150,
+						"width": 150
 					},
 					"mask": {
 						"height": 512,
@@ -92740,15 +92763,45 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "khv2oz72ftqpkuizwdwbk6hl",
+					"artworkUid": "9baa2722-a590-4ec8-8d3d-c04a502af37f",
 					"bloom": {
-						"intensity": 0.65,
-						"radius": 0.85
+						"intensity": 0.3,
+						"radius": 0.12
 					},
-					"color": "#FFD36D",
-					"intensity": 0.65
+					"color": "#FFFFFF",
+					"intensity": 1.3
 				},
-				"title": "Gallery Insight Token (Emissive FFD36D)",
+				"glow": {
+					"artworkUid": "e2a342e0-f7cf-4f7a-b311-ee2967c2218a",
+					"bloom": {
+						"intensity": 0.2,
+						"radius": 0.08
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.3,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
+				},
+				"metallic": {
+					"artworkUid": "7abd72a8-5e72-4a3a-b6bc-e5713ee4da98",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "ae596a60-8a1f-48d9-9d68-0e3e870f8c41",
+					"influence": 1,
+					"strength": 1.15
+				},
+				"roughness": {
+					"artworkUid": "34df79b6-60fb-40bb-9d1c-d05e4760d9b4",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 1
+				},
+				"title": "Gallery Insight Token",
 				"uid": "708ff3c5-2bb8-5bdc-897e-0faa887767cb"
 			},
 			{
@@ -103203,19 +103256,31 @@
 				"uid": "eaccedee-99fe-44b2-ba45-d8f7008e915b"
 			},
 			{
-				"artworkUid": "fownmecll9t0386jx1s4scs3",
+				"artworkUid": "48692a0a-b3aa-4fcc-985b-fe89d77c5b34",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.841796875,
+						"bottom": 0.83984375,
 						"left": 0.0625,
 						"right": 0.9375,
-						"top": 0.18359375
+						"top": 0.181640625
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"normal": {
+					"artworkUid": "1c13bb8e-6e16-4b99-ac1c-f258ec5372f8",
+					"influence": 1,
+					"strength": 0.75
+				},
+				"roughness": {
+					"artworkUid": "6ff6c873-6950-46eb-ba65-7d9c6c254c18",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.35
 				},
 				"title": "Architect Keystone",
 				"uid": "eb1d51cc-49d1-4fc6-96b1-74d7e4d9dfc8"
@@ -149401,6 +149466,11 @@
 			"title": "Cream Sock With Purple Toe — Roughness (underworld Bqzta)"
 		},
 		{
+			"uid": "14eab4fe-e17b-40c7-a2d7-62047464dd52",
+			"type": "artwork",
+			"title": "Gallery Insight Token Albedo"
+		},
+		{
 			"uid": "14ee927c-5e5d-4a91-a8ae-b87cef1a1d24",
 			"type": "artwork",
 			"title": "Altar With Shrine Ash — Specular (shrine Qjd57)"
@@ -150189,6 +150259,11 @@
 			"uid": "1bfd138b-7dbd-488d-8fd4-99bcece0a029",
 			"type": "artwork",
 			"title": "Haunted Castle — Normal (castle Tgbgs)"
+		},
+		{
+			"uid": "1c13bb8e-6e16-4b99-ac1c-f258ec5372f8",
+			"type": "artwork",
+			"title": "Architect Keystone Normal"
 		},
 		{
 			"uid": "1c2949a0-128b-47c0-b86b-f48fc1e6e5bc",
@@ -153541,6 +153616,11 @@
 			"title": "Celestial Dust Catcher — Specular (observatory Usa46)"
 		},
 		{
+			"uid": "34df79b6-60fb-40bb-9d1c-d05e4760d9b4",
+			"type": "artwork",
+			"title": "Gallery Insight Token Roughness"
+		},
+		{
 			"uid": "34ef8cb7-1c65-4c48-90c6-66a31a6ff234",
 			"type": "artwork",
 			"title": "Aligned Silver Mirror — Roughness (observatory Oo8zb)"
@@ -156009,6 +156089,11 @@
 			"uid": "4865d330-e50e-4896-bd65-c2b4eb67604e",
 			"type": "artwork",
 			"title": "Dwarf Chopping Wood Transmission"
+		},
+		{
+			"uid": "48692a0a-b3aa-4fcc-985b-fe89d77c5b34",
+			"type": "artwork",
+			"title": "Architect Keystone Albedo"
 		},
 		{
 			"uid": "4882d256-c533-4ce0-b49f-2bd5cf3aef08.material.mask",
@@ -161081,6 +161166,11 @@
 			"title": "Gallery Wall With Large Breach — Roughness (gallery Wzum6)"
 		},
 		{
+			"uid": "6ff6c873-6950-46eb-ba65-7d9c6c254c18",
+			"type": "artwork",
+			"title": "Architect Keystone Roughness"
+		},
+		{
 			"uid": "7004bed5-604d-4622-ab61-f4fc79ed2bda",
 			"type": "artwork",
 			"title": "Green Glass Reading Lamp — Pristine Unlit — Albedo (library Wo560)"
@@ -161148,12 +161238,22 @@
 		{
 			"uid": "708ff3c5-2bb8-5bdc-897e-0faa887767cb.material.bloom",
 			"type": "material",
-			"title": "Gallery Insight Token (Emissive FFD36D)"
+			"title": "Gallery Insight Token"
+		},
+		{
+			"uid": "708ff3c5-2bb8-5bdc-897e-0faa887767cb.material.glowBloom",
+			"type": "material",
+			"title": "Gallery Insight Token"
 		},
 		{
 			"uid": "708ff3c5-2bb8-5bdc-897e-0faa887767cb.material.mask",
 			"type": "material",
-			"title": "Gallery Insight Token (Emissive FFD36D)"
+			"title": "Gallery Insight Token"
+		},
+		{
+			"uid": "708ff3c5-2bb8-5bdc-897e-0faa887767cb.material.surface",
+			"type": "material",
+			"title": "Gallery Insight Token"
 		},
 		{
 			"uid": "7091a1c7-c8a8-436d-8c46-a553c44105a2",
@@ -162629,6 +162729,11 @@
 			"uid": "7aa802e4-85a8-46f5-b7f2-54c26ff0719f",
 			"type": "artwork",
 			"title": "Abstract Colour Sculpture — Normal (gallery B8cpm)"
+		},
+		{
+			"uid": "7abd72a8-5e72-4a3a-b6bc-e5713ee4da98",
+			"type": "artwork",
+			"title": "Gallery Insight Token Metallic"
 		},
 		{
 			"uid": "7acb5c02-7ff5-45f5-bb2b-479a6a6937f5",
@@ -166956,6 +167061,11 @@
 			"title": "Observatory Insight Token — Roughness (observatory Mpwzl)"
 		},
 		{
+			"uid": "9baa2722-a590-4ec8-8d3d-c04a502af37f",
+			"type": "artwork",
+			"title": "Gallery Insight Token Gem Emission"
+		},
+		{
 			"uid": "9baaabb2-0c66-4f9b-8248-ae74735e5f8b",
 			"type": "artwork",
 			"title": "Compost Scraps Albedo"
@@ -169439,6 +169549,11 @@
 			"uid": "ae53b834-8474-4b39-a8f2-87e0e52a3325",
 			"type": "artwork",
 			"title": "Round Wooden Side Table Albedo"
+		},
+		{
+			"uid": "ae596a60-8a1f-48d9-9d68-0e3e870f8c41",
+			"type": "artwork",
+			"title": "Gallery Insight Token Normal"
 		},
 		{
 			"uid": "ae6155cf-541d-435d-8f7e-cbfabb667ecc",
@@ -176741,6 +176856,11 @@
 			"title": "Blue Paint Barrel Albedo"
 		},
 		{
+			"uid": "e2a342e0-f7cf-4f7a-b311-ee2967c2218a",
+			"type": "artwork",
+			"title": "Gallery Insight Token Ground Glow"
+		},
+		{
 			"uid": "e2c5f544-3744-4ea4-9a25-7b859039f149",
 			"type": "artwork",
 			"title": "Library 1a0b62b9 Specular Rubble Foot"
@@ -177797,6 +177917,11 @@
 		},
 		{
 			"uid": "eb1d51cc-49d1-4fc6-96b1-74d7e4d9dfc8.material.mask",
+			"type": "material",
+			"title": "Architect Keystone"
+		},
+		{
+			"uid": "eb1d51cc-49d1-4fc6-96b1-74d7e4d9dfc8.material.surface",
 			"type": "material",
 			"title": "Architect Keystone"
 		},

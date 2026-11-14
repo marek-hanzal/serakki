@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794668125196,
+	"revision": 1794678099940,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -40455,14 +40455,14 @@
 					},
 					"source": {
 						"color": "#FFEBD6",
+						"falloff": "physical",
 						"intensity": 2.75,
 						"itemTint": {
 							"color": "#FFF5EB",
 							"strength": 1
 						},
 						"radius": 6,
-						"saturation": 1,
-						"falloff": "physical"
+						"saturation": 1
 					}
 				},
 				"title": "Campfire Burning",
@@ -51417,14 +51417,14 @@
 					},
 					"source": {
 						"color": "#FFE1AF",
+						"falloff": "physical",
 						"intensity": 0.18,
 						"itemTint": {
 							"color": "#FFE1AF",
 							"strength": 1
 						},
 						"radius": 2.5,
-						"saturation": 1,
-						"falloff": "physical"
+						"saturation": 1
 					}
 				},
 				"title": "Candle",
@@ -88689,6 +88689,11 @@
 			"title": "Key T5"
 		},
 		{
+			"uid": "0ba00650-b4b3-4582-bff8-29fdeae9ed14",
+			"type": "artwork",
+			"title": "Exec 1f9c14cb 7659 4076 A7c5 Cd00d64a0d8d"
+		},
+		{
 			"uid": "0ba0c4de-4474-45e4-9593-6a2a048ba4f9",
 			"type": "artwork",
 			"title": "Painter Easel Specular"
@@ -89637,6 +89642,11 @@
 			"uid": "22bac2e6-3cc8-4408-933d-7a3c4b7f9fa3",
 			"type": "artwork",
 			"title": "Ornamented Partly Unboarded Waygate Normal"
+		},
+		{
+			"uid": "22d572f5-2d77-49ac-84e6-38956d34f182",
+			"type": "artwork",
+			"title": "Exec 49a46dae Ad3f 4f5d 9d6f Ba317ee7e911"
 		},
 		{
 			"uid": "22f80654-e5b2-4bd6-b1dc-685af2c4ae2a",
@@ -91699,6 +91709,11 @@
 			"title": "Spoiled Wine Barrel"
 		},
 		{
+			"uid": "558e97fe-89b4-4d5e-bf0f-887e56fa1266",
+			"type": "artwork",
+			"title": "Exec 492d5930 7262 43f5 B7a3 Fbe50d08f60a"
+		},
+		{
 			"uid": "559211f5-28e7-4f31-8fcd-758f9c71b97e.material.mask",
 			"type": "material",
 			"title": "Empty Cow Pen"
@@ -92107,6 +92122,11 @@
 			"uid": "5fa98238-2672-4424-950f-179c1caf43e9.material.mask",
 			"type": "material",
 			"title": "Rapeseed Field"
+		},
+		{
+			"uid": "603c6a78-b111-4e8f-80c2-323b2c5b6a23",
+			"type": "artwork",
+			"title": "Gallery Insight Token Ground Glow"
 		},
 		{
 			"uid": "6048e35c-7369-408c-9de4-d2177dcae6b1.material.mask",
@@ -92654,6 +92674,11 @@
 			"title": "Linen"
 		},
 		{
+			"uid": "6ebf322e-ea99-4cd8-83fb-6bce2cbb68c9",
+			"type": "artwork",
+			"title": "Exec C615b9d3 A9bd 4859 9df8 4fd4a5a8e261"
+		},
+		{
 			"uid": "6f469b32-0fb0-4b20-82f6-612629d89cd3",
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Stone Albedo"
@@ -92867,6 +92892,11 @@
 			"uid": "7429ddad-2570-46d5-b4f3-9627c1f5f298.material.mask",
 			"type": "material",
 			"title": "British Shorthair Stabbed With Sword"
+		},
+		{
+			"uid": "744e22d2-f2ad-4ab8-8b3b-c3f8805ecaaf",
+			"type": "artwork",
+			"title": "Exec 61064944 8f74 4015 97f3 4f9c4bd97e74"
 		},
 		{
 			"uid": "7472128b-b7e1-4b0d-97fa-2b688955fe54.material.mask",
@@ -94787,6 +94817,11 @@
 			"uid": "a2o7me2pzkte93mq5a4y7ks7",
 			"type": "artwork",
 			"title": "Animal Fat"
+		},
+		{
+			"uid": "a333bd86-946a-431b-9ae9-885b3b4ac542",
+			"type": "artwork",
+			"title": "Exec 91b4e2e0 Fec1 49c8 8f16 Eea25ae33ed1"
 		},
 		{
 			"uid": "a382ef6b-a6b3-43a7-864a-2f972644d135.material.mask",
@@ -98364,6 +98399,11 @@
 			"title": "Linen Coffer Albedo"
 		},
 		{
+			"uid": "e066d03b-64d5-481e-b1cc-ac34fbdffc57",
+			"type": "artwork",
+			"title": "Exec 29383a78 B1fe 4330 B8c2 30e75d1b2484"
+		},
+		{
 			"uid": "e07a5ae3-d424-424e-a10a-c65372443ac5.material.mask",
 			"type": "material",
 			"title": "Bowstring"
@@ -98412,6 +98452,11 @@
 			"uid": "e158da3b-b25c-4f64-a9b2-b6a4236eb585",
 			"type": "artwork",
 			"title": "Empty Jar Metallic"
+		},
+		{
+			"uid": "e15c30ba-6527-4597-aa3f-9bd6ce0c849d",
+			"type": "artwork",
+			"title": "Exec C43ac69e B904 4a43 B15b 2fb2dde97d55"
 		},
 		{
 			"uid": "e15fa4ed-be3a-4af5-94b7-f60412bc4bc4.material.mask",
