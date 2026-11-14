@@ -441,14 +441,14 @@ cpp-setup() {
 }
 
 cpp_build_fingerprint() {
-	local manifest="$1" sdk="$2" llvm="$3" node_root="$4" resource="$5"
-	"$node_root/bin/node" --input-type=module - "$manifest" "$sdk" "$llvm" "$node_root" "$resource" <<'JS'
+	local manifest="$1" sdk="$2" llvm="$3" node_root="$4" resource="$5" linker="$6"
+	"$node_root/bin/node" --input-type=module - "$manifest" "$sdk" "$llvm" "$node_root" "$resource" "$linker" <<'JS'
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { readdir, writeFile } from "node:fs/promises";
 import { relative, resolve } from "node:path";
 
-const [manifest, sdk, llvm, nodeRoot, resource] = process.argv.slice(2);
+const [manifest, sdk, llvm, nodeRoot, resource, linker] = process.argv.slice(2);
 const root = process.cwd();
 const files = new Set();
 const collect = async (directory, accept = () => true) => {
@@ -467,12 +467,14 @@ await collect(resolve(nodeRoot, "include/node"));
 await collect(resource);
 for (const file of ["Argcfile.sh", "mise.toml", "engine-cpp/mise.toml", "engine-cpp/.clang-format", "engine-cpp/.clang-tidy"])
   files.add(resolve(root, file));
-for (const path of [resolve(sdk, "SDKSettings.json"), resolve(llvm, "bin/clang++"), resolve(llvm, "bin/llvm-ar"), process.execPath])
+for (const path of [resolve(sdk, "SDKSettings.json"), resolve(llvm, "bin/clang++"), resolve(llvm, "bin/llvm-ar"),
+  resolve(llvm, "lib/libLTO.dylib"), "/usr/bin/ld", linker, process.execPath])
   files.add(path);
 const combined = createHash("sha256");
 combined.update(JSON.stringify({
   node: process.versions, platform: process.platform, architecture: process.arch,
-  compilerEnvironment: Object.fromEntries(["CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "SDKROOT", "MACOSX_DEPLOYMENT_TARGET", "CCC_OVERRIDE_OPTIONS"]
+  cppLto: process.env.SERAKKI_CPP_LTO ?? "off",
+  compilerEnvironment: Object.fromEntries(["CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "SDKROOT", "DEVELOPER_DIR", "MACOSX_DEPLOYMENT_TARGET", "CCC_OVERRIDE_OPTIONS"]
     .map(key => [key, process.env[key] ?? ""]))
 }));
 const entries = [];
@@ -491,7 +493,7 @@ JS
 }
 
 build_cpp_core() (
-	local variant="$1" root="$PWD" output="$PWD/.out/engine-cpp/$1" source object relative sdk llvm node_root resource before after cpp_build_lock
+	local variant="$1" root="$PWD" output="$PWD/.out/engine-cpp/$1" source object relative sdk llvm node_root resource linker before after cpp_build_lock
 	[[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || {
 		echo 'The initial C++ build targets macOS arm64.' >&2; return 2;
 	}
@@ -499,11 +501,17 @@ build_cpp_core() (
 	llvm=$(cd engine-cpp && mise where github:llvm/llvm-project) || return $?
 	node_root=$(mise where node) || return $?
 	resource=$(run_engine_cpp clang++ -print-resource-dir) || return $?
+	linker=$(xcrun --find ld) || return $?
 	local -a flags=(-std=c++23 -g -fPIC -fno-omit-frame-pointer -ffp-contract=off -Wall -Wextra -Wpedantic -Werror
 		-Wconversion -Wsign-conversion -Wshadow -Wnon-virtual-dtor -Wold-style-cast
 		-Woverloaded-virtual -Wnull-dereference -isysroot "$sdk" -nostdinc++
 		-isystem "$sdk/usr/include/c++/v1" -I "$root/engine-cpp/src"
 		-isystem "$root/engine-cpp/vendor")
+	case "${SERAKKI_CPP_LTO:-off}" in
+		off) ;;
+		thin) flags+=(-flto=thin) ;;
+		*) echo 'SERAKKI_CPP_LTO must be off or thin.' >&2; return 2 ;;
+	esac
 	case "$variant" in
 		release) flags+=(-O3 -DNDEBUG) ;;
 		sanitize) flags+=(-O1 -fsanitize=address,undefined -fno-sanitize-recover=all) ;;
@@ -515,7 +523,7 @@ build_cpp_core() (
 		echo "A C++ $variant build already owns this output directory." >&2; return 2;
 	}
 	trap 'rm -f "$output/libserakki-engine.tmp.a" "$output/engine-tests.tmp"; rmdir "$cpp_build_lock"' EXIT
-	before=$(cpp_build_fingerprint "$output/build-inputs.before.json" "$sdk" "$llvm" "$node_root" "$resource") || return $?
+	before=$(cpp_build_fingerprint "$output/build-inputs.before.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker") || return $?
 	local -a objects=() tests=()
 	while IFS= read -r source; do
 		relative="${source#engine-cpp/src/}"
@@ -528,7 +536,7 @@ build_cpp_core() (
 	while IFS= read -r source; do tests+=("$root/$source"); done < <(rg --files test/engine-cpp -g '*.cpp' | sort)
 	# SDK headers and the macOS runtime form one ABI pair, including PMR exception unwinding.
 	run_engine_cpp clang++ "${flags[@]}" "${tests[@]}" "$output/libserakki-engine.tmp.a" -o "$output/engine-tests.tmp" || return $?
-	after=$(cpp_build_fingerprint "$output/build-inputs.after.json" "$sdk" "$llvm" "$node_root" "$resource") || return $?
+	after=$(cpp_build_fingerprint "$output/build-inputs.after.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker") || return $?
 	[[ "$before" == "$after" ]] || {
 		echo 'C++ build inputs changed during compilation; candidate artifacts were not published.' >&2; return 1;
 	}
@@ -556,7 +564,7 @@ cpp-check() {
 # @cmd Build the host C++ Node-API 8 addon using the pinned local Node headers
 # @flag --adapter-only Compile the host boundary without linking the engine
 cpp-native-build() (
-	local root="$PWD" output="$PWD/.out/engine-cpp/native" sdk llvm node_root resource before after cpp_build_lock
+	local root="$PWD" output="$PWD/.out/engine-cpp/native" sdk llvm node_root resource linker before after cpp_build_lock
 	[[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || {
 		echo 'The initial C++ addon build targets macOS arm64.' >&2; return 2;
 	}
@@ -564,13 +572,14 @@ cpp-native-build() (
 	llvm=$(cd engine-cpp && mise where github:llvm/llvm-project) || return $?
 	node_root=$(mise where node) || return $?
 	resource=$(run_engine_cpp clang++ -print-resource-dir) || return $?
+	linker=$(xcrun --find ld) || return $?
 	mkdir -p "$output" || return $?
 	cpp_build_lock="$output/.build-lock"
 	mkdir "$cpp_build_lock" 2>/dev/null || {
 		echo 'A C++ addon build already owns this output directory.' >&2; return 2;
 	}
 	trap 'rm -f "$output/addon.tmp.o" "$output/serakki-engine.tmp.node"; rmdir "$cpp_build_lock"' EXIT
-	before=$(cpp_build_fingerprint "$output/build-inputs.before.json" "$sdk" "$llvm" "$node_root" "$resource") || return $?
+	before=$(cpp_build_fingerprint "$output/build-inputs.before.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker") || return $?
 	if [[ "${argc_adapter_only:-0}" != 1 ]]; then build_cpp_core release || return $?; fi
 	local -a flags=(-std=c++23 -O3 -DNDEBUG -g -fPIC -fno-omit-frame-pointer -ffp-contract=off
 		-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow
@@ -578,17 +587,50 @@ cpp-native-build() (
 		-isysroot "$sdk" -nostdinc++ -isystem "$sdk/usr/include/c++/v1"
 		-I "$root/engine-cpp/src" -isystem "$root/engine-cpp/vendor"
 		-isystem "$node_root/include/node")
+	case "${SERAKKI_CPP_LTO:-off}" in
+		off) ;;
+		thin) flags+=(-flto=thin) ;;
+		*) echo 'SERAKKI_CPP_LTO must be off or thin.' >&2; return 2 ;;
+	esac
 	run_engine_cpp clang++ "${flags[@]}" -c "$root/engine-cpp/native-addon/addon.cpp" -o "$output/addon.tmp.o" || return $?
 	if [[ "${argc_adapter_only:-0}" != 1 ]]; then
 		run_engine_cpp clang++ "${flags[@]}" -bundle -undefined dynamic_lookup "$output/addon.tmp.o" \
 			"$root/.out/engine-cpp/release/libserakki-engine.a" -o "$output/serakki-engine.tmp.node" || return $?
 	fi
-	after=$(cpp_build_fingerprint "$output/build-inputs.after.json" "$sdk" "$llvm" "$node_root" "$resource") || return $?
+	after=$(cpp_build_fingerprint "$output/build-inputs.after.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker") || return $?
 	[[ "$before" == "$after" ]] || {
 		echo 'C++ addon inputs changed during compilation; candidate artifacts were not published.' >&2; return 1;
 	}
 	mv "$output/addon.tmp.o" "$output/addon.o" || return $?
 	if [[ "${argc_adapter_only:-0}" != 1 ]]; then mv "$output/serakki-engine.tmp.node" "$output/serakki-engine.node"; fi
+)
+
+# @cmd Verify the pinned ThinLTO plugin with the selected Apple linker and SDK libc++
+cpp-lto-probe() (
+	local root="$PWD" output="$PWD/.out/cpp-quest/lto/probe" sdk llvm
+	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
+	llvm=$(cd engine-cpp && mise where github:llvm/llvm-project) || return $?
+	mkdir -p "$output" || return $?
+	cat >"$output/value.cpp" <<'CPP'
+int serakki_lto_probe_value() { return 23; }
+CPP
+	cat >"$output/main.cpp" <<'CPP'
+#include <iostream>
+#include <string>
+int serakki_lto_probe_value();
+int main() {
+    const auto answer = std::to_string(serakki_lto_probe_value());
+    std::cout << answer << '\n';
+    return answer == "23" ? 0 : 1;
+}
+CPP
+	# Clang's Darwin driver selects its own matching libLTO for Apple ld.
+	run_engine_cpp clang++ -std=c++23 -O3 -g -fno-omit-frame-pointer -ffp-contract=off \
+		-flto=thin -isysroot "$sdk" -nostdinc++ -isystem "$sdk/usr/include/c++/v1" -v \
+		"$output/value.cpp" "$output/main.cpp" -o "$output/probe" >"$output/link.log" 2>&1 || return $?
+	"$output/probe" || return $?
+	otool -L "$output/probe" || return $?
+	"$llvm/bin/ld64.lld" --version
 )
 
 # @cmd Compare current TypeScript and C++ on the shared native engine parity traces
@@ -610,6 +652,33 @@ cpp-benchmark() {
 	if [[ -n "${argc_cases+x}" ]]; then args+=("${argc_cases[@]}"); fi
 	tsx engine-rust/benchmark-runner.ts "${args[@]}"
 }
+
+# @cmd Measure one frozen prebuilt LTO experiment variant on the common small-world case
+# @arg variant[off|thin] Prebuilt C++ variant (default off)
+cpp-lto-benchmark() (
+	local mode="${argc_variant:-off}" root="$PWD" sdk llvm node_root resource linker expected actual artifact_hash
+	case "$mode" in off|thin) ;; *) echo 'Expected off or thin.' >&2; return 2 ;; esac
+	local staged="$root/.out/cpp-quest/lto/$mode" output="$root/.out/engine-cpp/native"
+	[[ -f "$staged/serakki-engine.node" && -f "$root/.out/engine-rust/native/serakki-engine.node" ]] || {
+		echo 'Build and freeze both native artifacts before the quiet measurement window.' >&2; return 2;
+	}
+	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
+	llvm=$(cd engine-cpp && mise where github:llvm/llvm-project) || return $?
+	node_root=$(mise where node) || return $?
+	resource=$(run_engine_cpp clang++ -print-resource-dir) || return $?
+	linker=$(xcrun --find ld) || return $?
+	expected=$(jq -er '.sha256' "$staged/build-inputs.after.json") || return $?
+	actual=$(SERAKKI_CPP_LTO="$mode" cpp_build_fingerprint "$staged/benchmark-inputs.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker") || return $?
+	[[ "$expected" == "$actual" ]] || { echo 'Staged LTO experiment inputs are stale.' >&2; return 1; }
+	expected=$(jq -er '.sha256' "$staged/artifact.json") || return $?
+	artifact_hash=$(shasum -a 256 "$staged/serakki-engine.node") || return $?
+	[[ "$expected" == "${artifact_hash%% *}" ]] || { echo 'Staged LTO artifact changed.' >&2; return 1; }
+	cp -c "$staged/serakki-engine.node" "$output/serakki-engine.staged.node" || return $?
+	mv "$output/serakki-engine.staged.node" "$output/serakki-engine.node" || return $?
+	cp "$staged/build-inputs.before.json" "$output/build-inputs.before.json" || return $?
+	cp "$staged/build-inputs.after.json" "$output/build-inputs.after.json" || return $?
+	tsx engine-rust/benchmark-runner.ts --cpp small-world
+)
 
 # @cmd Format only authored C++ source and native tests
 cpp-format() {

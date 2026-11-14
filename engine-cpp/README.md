@@ -68,6 +68,15 @@ The before/after manifests live beside its artifacts under `.out/engine-cpp/`.
 The macOS SDK C++ headers and system libc++ remain one ABI pair. Windows packaging
 is a later target; this entrypoint adds no Linux build or platform tuning.
 
+The isolated LTO experiment accepts `SERAKKI_CPP_LTO=off` (default) or `thin` for
+core and addon builds. Thin mode adds only `-flto=thin`; pinned Clang selects its
+matching `libLTO.dylib` for Apple ld. The build guard includes the selected mode,
+plugin and linker identities. `argc cpp-lto-probe` verifies this toolchain pair.
+`argc cpp-lto-benchmark off|thin` measures a previously frozen artifact on the
+common `small-world` case after validating its inputs and artifact hash. Build,
+parity checks and artifact staging finish before a coordinated CPU quiet window;
+the experiment makes no performance claim from compilation or link time.
+
 ## Memory and data
 
 Immutable prepared Config owns authored programs and definition identities.
