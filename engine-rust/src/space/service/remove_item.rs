@@ -1,5 +1,4 @@
 use crate::outcome_result::OutcomeBlockReason;
-use std::collections::HashSet;
 use std::rc::Rc;
 
 use crate::engine_error::{DomainError, EngineError};
@@ -17,7 +16,7 @@ pub fn remove_item(
     remove_item_with_slot(state, item_id, None, config)
 }
 
-/// A supplied slot identifies the first matching Item in this exact Item order.
+/// A supplied slot proves the only matching Item in this exact Item order.
 /// Cancelling root Jobs keeps that order, so a known leaf needs no subtree walk.
 pub(crate) fn remove_item_with_slot(
     state: &mut CheckpointState,
@@ -56,7 +55,19 @@ pub(crate) fn remove_item_with_slot(
                 "The selected Item no longer exists.",
             )
         })?;
-    let root = remove_item_at(state, index);
+    let unique = known_slot.is_some()
+        || !state
+            .items
+            .iter()
+            .skip(index + 1)
+            .any(|item| item.id == item_id);
+    let root = if unique {
+        remove_item_at(state, index)
+    } else {
+        let root = state.items[index].clone();
+        Rc::make_mut(&mut state.items).retain(|item| item.id != item_id);
+        root
+    };
     if known_slot.is_some()
         && root
             .inventories
@@ -65,77 +76,14 @@ pub(crate) fn remove_item_with_slot(
     {
         return Ok(vec![item_removed(&root, config)?]);
     }
-    let mut spaces: HashSet<String> = root
-        .inventories
-        .as_ref()
-        .into_iter()
-        .flat_map(|bindings| bindings.values().cloned())
-        .collect();
-    let mut removes_interior_items = false;
-    loop {
-        let count = spaces.len();
-        for item in state.items.iter() {
-            if spaces.contains(&item.location.space) {
-                removes_interior_items = true;
-                spaces.extend(
-                    item.inventories
-                        .as_ref()
-                        .into_iter()
-                        .flat_map(|bindings| bindings.values().cloned()),
-                );
-            }
-        }
-        if spaces.len() == count {
-            break;
-        }
-    }
-    let mut removed: Vec<RuntimeItem> = Vec::new();
-    if removes_interior_items {
-        Rc::make_mut(&mut state.items).retain(|item| {
-            if spaces.contains(&item.location.space) {
-                removed.push(item.clone());
-                false
-            } else {
-                true
-            }
-        });
-    }
-    let discarded: HashSet<_> = removed.iter().map(|item| item.id.clone()).collect();
-    if !discarded.is_empty()
-        && state
-            .jobs
-            .iter()
-            .any(|job| discarded.contains(&job.owner_item_id))
-    {
-        Rc::make_mut(&mut state.jobs).retain(|job| !discarded.contains(&job.owner_item_id));
-    }
-    if state
-        .previous_space
-        .as_ref()
-        .is_some_and(|space| spaces.contains(space))
-    {
-        state.previous_space = None;
-    }
+    // Only the first live root owns cleanup and its terminal receipt. Aliases
+    // retire silently; exact room occupants own the separate interior receipts.
+    let destroyed = crate::destroy_inventories::destroy(state, std::slice::from_ref(&root), config);
     let mut facts = Vec::new();
-    if spaces.contains(&state.current_space) {
-        let previous_space =
-            std::mem::replace(&mut state.current_space, config.home_instance.clone());
-        facts.push(EngineFact::Event(GameEvent::CurrentSpaceChanged {
-            destroyed_space_uid: state.space_uid_by_instance.get(&previous_space).cloned(),
-            previous_space,
-            current_space: state.current_space.clone(),
-        }));
+    if let Some(evacuation) = destroyed.evacuation {
+        facts.push(EngineFact::Event(evacuation));
     }
-    if !spaces.is_empty() {
-        Rc::make_mut(&mut state.space_uid_by_instance).retain(|space, _| !spaces.contains(space));
-    }
-    if !spaces.is_empty()
-        && let Some(atmospheres) = &mut state.atmosphere_by_space
-        && atmospheres.keys().any(|space| spaces.contains(space))
-    {
-        Rc::make_mut(atmospheres).retain(|space, _| !spaces.contains(space));
-    }
-    for item in std::iter::once(&root).chain(removed.iter()) {
+    for item in std::iter::once(&root).chain(destroyed.removed.iter()) {
         facts.push(item_removed(item, config)?);
     }
     Ok(facts)

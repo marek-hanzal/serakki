@@ -62,22 +62,17 @@ pub fn reset(
     }
     let board: Vec<BoardCell> = serde_json::from_value(definition["board"].clone())
         .map_err(|error| EngineError::new(ErrorKind::InvalidRuntime, error.to_string()))?;
-    let mut removed = Vec::new();
-    draft.invalidate_item_population();
-    if draft
+    let mut removed: Vec<_> = draft
         .state
         .items
         .iter()
-        .any(|item| item.location.space == space)
-    {
-        Rc::make_mut(&mut draft.state.items).retain(|item| {
-            if item.location.space == space {
-                removed.push(item.clone());
-                false
-            } else {
-                true
-            }
-        });
+        .filter(|item| item.location.space == space)
+        .cloned()
+        .collect();
+    let discarded: HashSet<_> = removed.iter().map(|item| item.id.as_str()).collect();
+    draft.invalidate_item_population();
+    if !discarded.is_empty() {
+        Rc::make_mut(&mut draft.state.items).retain(|item| !discarded.contains(item.id.as_str()));
     }
     // Initial cells retain authored order; each fresh Item mints its ID then revision before
     // the next cell. No ordinary ItemSpawned fact belongs to Board initialization.
@@ -96,7 +91,6 @@ pub fn reset(
         )?;
         Rc::make_mut(&mut draft.state.items).push(item);
     }
-    let discarded: HashSet<_> = removed.iter().map(|item| item.id.as_str()).collect();
     if !discarded.is_empty()
         && draft
             .state

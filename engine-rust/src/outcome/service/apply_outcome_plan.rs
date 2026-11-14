@@ -193,7 +193,7 @@ fn read_counter_change<'a>(
     if !config.counter_uids.contains(counter_uid) {
         return Err(EngineError::domain(
             DomainError::CounterMissing {
-                item_id: subject.id.clone(),
+                item_id: Some(subject.id.clone()),
                 counter_uid: counter_uid.to_owned(),
             },
             format!("Counter {counter_uid} is missing from the project catalog."),
@@ -223,9 +223,13 @@ fn resolve_group(
             "counter-transfer" => {
                 let counter_uid = text(value, "counterUid")?;
                 if !config.counter_uids.contains(counter_uid) {
-                    return Err(invalid(format!(
-                        "Counter {counter_uid} is missing from the project catalog"
-                    )));
+                    return Err(EngineError::domain(
+                        DomainError::CounterMissing {
+                            item_id: None,
+                            counter_uid: counter_uid.to_owned(),
+                        },
+                        format!("Counter {counter_uid} is missing from the project catalog."),
+                    ));
                 }
                 ResolvedOutcome::CounterTransfer {
                     owner_item_id: subject.id.clone(),

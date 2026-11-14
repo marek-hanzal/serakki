@@ -4,9 +4,11 @@ use serakki_engine::engine_error::{DomainError, EngineError, ErrorKind};
 use serakki_engine::game_config::GameConfig;
 use serakki_engine::game_event::{EngineFact, GameEvent};
 use serakki_engine::game_persistence::{Checkpoint, CheckpointState};
-use serakki_engine::game_runtime::Runtime;
+use serakki_engine::game_runtime::{Runtime, RuntimeDraft};
 use serakki_engine::game_worker::{Engine, Outcome};
+use serakki_engine::input_plan_failure::InputPlanFailure;
 use serakki_engine::job::{Job, JobFields};
+use serakki_engine::line_inputs::{InputPlan, apply_inputs};
 use serakki_engine::line_run_failure::LineRunFailure;
 use serakki_engine::outcome_result::OutcomeBlockReason;
 use serakki_engine::production_job::start_line;
@@ -340,6 +342,40 @@ fn rejected_paid_start_restores_the_world_and_receipts_without_recycling_job_ide
     assert_eq!(runtime.checkpoint().sequence, before.sequence + 1);
     assert_paid_state(&before.state, &runtime.checkpoint().state, &retry);
     assert_start_events(runtime.events(), &retry);
+
+    // A later free alias cannot make a held first occurrence payable. This must
+    // be InputRunPlanInvalid, not a recoverable ItemHeld refusal from destruction.
+    let (_, checkpoint) = fixture();
+    let mut draft = RuntimeDraft::new(checkpoint.state);
+    let index = draft
+        .state
+        .items
+        .iter()
+        .position(|item| item.id == "material:b")
+        .unwrap();
+    let free_alias = draft.state.items[index].clone();
+    Rc::make_mut(&mut draft.state.items)[index].item_hold_id = Some("held-first".into());
+    Rc::make_mut(&mut draft.state.items).push(free_alias);
+    let before = draft.state.clone();
+    let error = apply_inputs(
+        &mut draft,
+        &[InputPlan {
+            owner_item_id: "producer".into(),
+            production_uid: "paid".into(),
+            input_index: 0,
+            item_ids: vec!["material:b".into()],
+        }],
+        &config,
+    )
+    .unwrap_err();
+    assert!(
+        matches!(error.kind, ErrorKind::Domain(domain) if matches!(domain.as_ref(),
+        DomainError::Blocked(OutcomeBlockReason::InputRunPlanInvalid {
+            reason:InputPlanFailure::MaterialStaleOrDuplicated, ..
+        })))
+    );
+    assert_eq!(draft.state, before);
+    assert!(draft.facts.is_empty());
 }
 
 fn assert_refused(

@@ -324,6 +324,58 @@ fn original_save_hydrates_receipts_rooms_paid_work_and_revisions_without_initial
             "{atmosphere_by_space}"
         );
     }
+
+    // Portable scalar failures must precede all hydration draws, even when the
+    // equivalent native receipt would instead fail later catalogue admission.
+    for (path, value) in [
+        ("/items/0/id", json!("")),
+        ("/items/0/itemUid", json!("")),
+        ("/items/0/location/space", json!("")),
+        (
+            "/items/0/location/position/x",
+            json!(9_007_199_254_740_992_u64),
+        ),
+        (
+            "/items/0/interactionSequence",
+            json!(9_007_199_254_740_992_u64),
+        ),
+        ("/items/0/counters", json!({"":{"value":1,"min":0}})),
+        ("/items/0/inventories", json!({"":ROOM})),
+        ("/items/0/inventories", json!({"pocket":""})),
+        (
+            "/items/0/schedule",
+            json!({"":{"remainingMs":1,"pulseSequence":0}}),
+        ),
+        ("/items/0/schedule/pulse/remainingMs", json!(0)),
+        (
+            "/items/0/schedule/pulse/remainingMs",
+            json!(9_007_199_254_740_992_u64),
+        ),
+        (
+            "/items/0/schedule/pulse/pulseSequence",
+            json!(9_007_199_254_740_992_u64),
+        ),
+        ("/currentSpace", json!("")),
+        ("/previousSpace", json!("")),
+        ("/currentPlaylistUid", json!("")),
+        ("/spaceUidByInstance", json!({"":"home"})),
+        ("/spaceUidByInstance", json!({HOME:""})),
+        ("/jobs/0/id", json!("")),
+        ("/jobs/0/ownerItemId", json!("")),
+        ("/jobs/0/productionUid", json!("")),
+        ("/jobs/0/durationMs", json!(9_007_199_254_740_992_u64)),
+        ("/jobs/0/remainingMs", json!(9_007_199_254_740_992_u64)),
+    ] {
+        let mut invalid = source.clone();
+        *invalid.pointer_mut(path).expect("The saved scalar exists") = value;
+        identity.begin_replay(vec!["unused-owner".into(), "unused-child".into()]);
+        let error = from_state(invalid, &config, &mut identity)
+            .expect_err("Invalid portable scalars must reject before hydration");
+        assert!(matches!(error.kind, ErrorKind::InvalidRuntime), "{path}");
+        let receipt = identity.finish_replay();
+        assert_eq!(receipt.consumed, 0, "{path}");
+        assert_eq!(receipt.status, IdentityReplayStatus::Unused, "{path}");
+    }
 }
 
 // Admission must normalize saved/authored fractions before Conditions or no-op decisions.
@@ -566,5 +618,48 @@ fn restore_reports_current_invariants_in_order_and_does_not_allocate_for_missing
     assert_eq!(
         identity.finish_replay().status,
         IdentityReplayStatus::Matched
+    );
+
+    let missing_home = json!({
+        "time":0,"entrySeen":false,"cheats":{"everEnabled":false,"speedUpGameplay":false},
+        "currentSpace":REMOTE,"spaceUidByInstance":{REMOTE:"remote"},"items":[],"jobs":[]
+    });
+    identity.begin_replay(Vec::new());
+    let error = from_state(missing_home.clone(), &config, &mut identity)
+        .expect_err("Restore must retain the initialized fallback home");
+    let ErrorKind::Domain(domain) = error.kind else {
+        panic!("Expected a typed missing-home failure")
+    };
+    let DomainError::RuntimeInvalid { result } = *domain else {
+        panic!("Expected the final home invariant")
+    };
+    assert_eq!(
+        result.issues,
+        vec![RuntimeCheckIssue::Inventory {
+            item_id: None,
+            space: HOME.into(),
+            path: vec![
+                RuntimeIssuePathPart::Field("spaceUidByInstance".into()),
+                RuntimeIssuePathPart::Field(HOME.into())
+            ],
+            reason: InventoryIssueReason::UninitializedInstance,
+        }]
+    );
+    assert_eq!(identity.finish_replay().consumed, 0);
+
+    let mut earlier_failure = missing_home;
+    earlier_failure["currentPlaylistUid"] = json!("missing");
+    let error = from_state(earlier_failure, &config, &mut identity).unwrap_err();
+    let ErrorKind::Domain(domain) = error.kind else {
+        panic!("Expected ordinary admission before the final home check")
+    };
+    let DomainError::RuntimeInvalid { result } = *domain else {
+        panic!("Expected ordinary Runtime invariants")
+    };
+    assert_eq!(
+        result.issues,
+        vec![RuntimeCheckIssue::CurrentPlaylistMissing {
+            playlist_uid: "missing".into()
+        }]
     );
 }

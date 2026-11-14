@@ -443,18 +443,31 @@ fn commit_relocation(
     location: BoardLocation,
     identity: &mut RuntimeIdentity,
 ) -> Result<(), EngineError> {
-    if owner.location.space != location.space {
+    let index = draft
+        .find_item_slot(&owner.id, None)
+        .expect("Relocation does not retire its owner");
+    let unique = draft
+        .prepared_item_population()
+        .is_some_and(|population| population.has_unique_ids(draft.state.items.len()));
+    let mut moved = owner.clone();
+    moved.location = location.clone();
+    moved.revision = format!("revision:{}", identity.issue()?);
+    let mut topology_changed = owner.location.space != location.space;
+    let items = Rc::make_mut(&mut draft.state.items);
+    // TS maps every exact ID to the first owner's complete payload. Prepared
+    // uniqueness retains the scalar path without building an index for one move.
+    if !unique {
+        for alias in &mut items[index + 1..] {
+            if alias.id == owner.id {
+                topology_changed |= alias.location.space != location.space;
+                *alias = moved.clone();
+            }
+        }
+    }
+    items[index] = moved;
+    if topology_changed {
         draft.invalidate_item_population();
     }
-    let index = draft
-        .state
-        .items
-        .iter()
-        .position(|item| item.id == owner.id)
-        .expect("Relocation does not retire its owner");
-    let live = &mut Rc::make_mut(&mut draft.state.items)[index];
-    live.location = location.clone();
-    live.revision = format!("revision:{}", identity.issue()?);
     draft.facts.push(EngineFact::Event(GameEvent::ItemPlaced {
         item_id: owner.id.clone(),
         item_uid: owner.item_uid.clone(),

@@ -2,21 +2,23 @@ use std::rc::Rc;
 
 use serakki_engine::board_geometry::BoardGeometry;
 use serakki_engine::counter::CounterNumber;
-use serakki_engine::drop_outcome::{ItemDropApply, apply_item};
+use serakki_engine::drop_outcome::{ItemDropApply, apply_item, apply_self, relocate_exact};
 use serakki_engine::game_config::GameConfig;
 use serakki_engine::game_event::GameEvent;
 use serakki_engine::game_persistence::{Checkpoint, CheckpointState};
 use serakki_engine::game_random::SeededRandom;
 use serakki_engine::game_runtime::{Runtime, RuntimeDraft};
 use serakki_engine::interaction_failure::InteractionFailure;
-use serakki_engine::item_location::Position;
+use serakki_engine::item_location::{BoardLocation, Position};
 use serakki_engine::item_query::Selector;
 use serakki_engine::move_failure::MoveFailure;
 use serakki_engine::move_outcome::apply as apply_move;
 use serakki_engine::move_path::{MoveGoal, MovePlan, MoveTarget, read_move_path};
 use serakki_engine::outcome_attempt::attempt;
 use serakki_engine::outcome_result::{OutcomeBlockReason, OutcomeStatus};
-use serakki_engine::prepared_outcome::{Placement, ResolvedItemDrop, ResolvedMove};
+use serakki_engine::prepared_outcome::{
+    DropDestination, Placement, ResolvedItemDrop, ResolvedMove, ResolvedSelfDrop,
+};
 use serakki_engine::runtime_identity::{IdentityReplayStatus, RuntimeIdentity};
 use serakki_engine::runtime_item::RuntimeItem;
 use serde_json::{Value, json};
@@ -604,7 +606,7 @@ fn placement_keeps_identity_and_active_geometry_without_contacts_or_partial_quan
     let mut identity = RuntimeIdentity::new("placement");
     let original = owner(&initial.state, "carrier").clone();
     let jobs = initial.state.jobs.clone();
-    let mut runtime = Runtime::new(initial, "placement-seed").unwrap();
+    let mut runtime = Runtime::new(initial.clone(), "placement-seed").unwrap();
     let self_remote = json!({ "type": "item", "subject": "self", "placement": "drop", "destination": { "type": "space", "spaceUid": "remote" } });
     run(
         &mut runtime,
@@ -622,6 +624,56 @@ fn placement_keeps_identity_and_active_geometry_without_contacts_or_partial_quan
     assert_eq!(moved, &expected);
     assert_eq!(runtime.checkpoint().state.jobs, jobs);
     assert_eq!(runtime.checkpoint().state.current_space, HOME);
+
+    // Both relocation entry points replace every exact-ID occurrence with the first
+    // owner's complete moved payload, while issuing one revision and one receipt.
+    for exact in [false, true] {
+        let mut draft = RuntimeDraft::new(initial.state.clone());
+        let mut alias = owner(&initial.state, "goal").clone();
+        alias.id = "carrier".into();
+        alias.item_hold_id = Some("ignored-later-alias".into());
+        Rc::make_mut(&mut draft.state.items).push(alias);
+        let pinned = draft.state.clone();
+        let before = serde_json::to_value(&pinned).unwrap();
+        let location = BoardLocation {
+            space: REMOTE.into(),
+            position: Position { x: 2, y: 0 },
+        };
+        identity.begin_replay(vec!["alias-relocation".into()]);
+        if exact {
+            relocate_exact(&mut draft, "carrier", &location, &config, &mut identity).unwrap();
+        } else {
+            let mut random = SeededRandom::new("alias-relocation");
+            apply_self(
+                &mut draft,
+                &ResolvedSelfDrop {
+                    owner_item_id: "carrier".into(),
+                    placement: Placement::Drop,
+                    destination: Some(DropDestination::Space {
+                        space_uid: "remote".into(),
+                    }),
+                },
+                &owner(&pinned, "carrier").location,
+                &config,
+                &mut identity,
+                &mut random,
+            )
+            .unwrap();
+        }
+        let mut expected = owner(&pinned, "carrier").clone();
+        expected.location = location;
+        expected.revision = "revision:alias-relocation".into();
+        let aliases: Vec<_> = draft
+            .state
+            .items
+            .iter()
+            .filter(|item| item.id == "carrier")
+            .collect();
+        assert_eq!(aliases, [&expected, &expected]);
+        assert_eq!(draft.facts.len(), 1);
+        assert_eq!(identity.finish_replay().consumed, 1);
+        assert_eq!(serde_json::to_value(&pinned).unwrap(), before);
+    }
     let before = runtime.checkpoint().clone();
     run(
         &mut runtime,

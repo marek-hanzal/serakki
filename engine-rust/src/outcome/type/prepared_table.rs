@@ -72,6 +72,9 @@ pub struct ResolvedOrder {
     pub self_item_id: Option<String>,
     pub production_uid: String,
     pub candidates: Vec<RuntimeItem>,
+    // Nested Self retains its pre-effect Space environment. Query uses the outer
+    // condition snapshot instead; live input payment never changes either view.
+    pub condition_context_runtime: Option<CheckpointState>,
 }
 
 #[derive(Clone, Debug, PartialEq)]

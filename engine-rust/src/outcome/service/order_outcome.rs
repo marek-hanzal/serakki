@@ -77,10 +77,14 @@ pub fn resolve(
             .then_with(|| left.location.position.x.cmp(&right.location.position.x))
             .then_with(|| compare(&left.id, &right.id))
     });
+    let condition_context_runtime = self_item_id
+        .as_ref()
+        .map(|_| context.context_runtime.clone());
     Ok(ResolvedOrder {
         self_item_id,
         production_uid: production_uid.to_owned(),
         candidates,
+        condition_context_runtime,
     })
 }
 
@@ -101,8 +105,8 @@ pub fn apply(
     }
     for candidate in &outcome.candidates {
         if draft
-            .find_item_slot(&candidate.id, Some(&candidate.item_uid))
-            .is_none()
+            .find_item_slot(&candidate.id, None)
+            .is_none_or(|slot| draft.state.items[slot].item_uid != candidate.item_uid)
         {
             continue;
         }
@@ -110,6 +114,10 @@ pub fn apply(
             snapshot: condition_snapshot,
             subject: candidate,
             origin: &candidate.location,
+            context_runtime: outcome
+                .condition_context_runtime
+                .as_ref()
+                .unwrap_or(condition_snapshot),
         };
         match start_line_in(
             draft,

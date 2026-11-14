@@ -1,6 +1,7 @@
 use std::rc::Rc;
 
 use serakki_engine::counter::CounterNumber;
+use serakki_engine::create_runtime_item::create;
 use serakki_engine::engine_error::{DomainError, ErrorKind};
 use serakki_engine::game_config::GameConfig;
 use serakki_engine::game_event::GameEvent;
@@ -201,6 +202,121 @@ fn step_start_cohort_ages_moved_owners_in_all_rooms_and_excludes_newborns() {
     );
     assert_eq!(owner(&draft.state, "newborn"), &newborn);
     assert!(draft.facts.is_empty());
+
+    // Replayed creation may reuse the retired ID and equal initial phase. Only the
+    // old schedule object earned this step; value equality must not credit its successor.
+    let mut retired = newborn;
+    retired.id = "runtime:item:reused".into();
+    let (_, mut reused) = fixture(&source());
+    reused.state.items = vec![retired.clone()].into();
+    let boundary = reused.state.clone();
+    identity.begin_replay(vec!["reused".into(), "next-generation".into()]);
+    let successor = create("result", retired.location.clone(), &config, &mut identity).unwrap();
+    assert_eq!(successor.id, retired.id);
+    assert_eq!(successor.schedule, retired.schedule);
+    assert_eq!(identity.finish_replay().consumed, 2);
+    Rc::make_mut(&mut reused.state.items)[0] = successor.clone();
+    advance(&mut reused, &boundary, &config, &mut identity).unwrap();
+    assert_eq!(reused.state.items[0], successor);
+    assert!(reused.facts.is_empty());
+    steps(&mut reused, 1, &config, &mut identity);
+    assert_eq!(
+        reused.state.items[0].schedule.as_ref().unwrap()["fresh"].pulse_sequence,
+        1
+    );
+
+    // TS's duplicate-population fallback keeps the last ID ordinal. Distinct
+    // receipt objects must not let the first alias earn or consume the last one's clock.
+    let (_, mut duplicates) = fixture(&source());
+    let mut first = successor;
+    first.id = "same-clock".into();
+    let mut last = first.clone();
+    let phase = last.schedule.as_mut().unwrap().get_mut("fresh").unwrap();
+    phase.remaining_ms = 50;
+    phase.pulse_sequence = 7;
+    duplicates.state.items = vec![first.clone(), last.clone()].into();
+    let boundary = duplicates.state.clone();
+    advance(&mut duplicates, &boundary, &config, &mut identity).unwrap();
+    assert_eq!(duplicates.state.items[0], first);
+    last.schedule
+        .as_mut()
+        .unwrap()
+        .get_mut("fresh")
+        .unwrap()
+        .pulse_sequence = 8;
+    assert_eq!(duplicates.state.items[1], last);
+    assert!(duplicates.facts.is_empty());
+
+    // Initial indexed mode stays first-occurrence after a layout change introduces
+    // aliases. Removing [a,c] shifts old b out of hint 2; its own pulse must still
+    // run and retire both b occurrences before final Runtime admission.
+    let mut project = source();
+    project["config"]["items"]["clock"]["interval"] = json!([{
+        "uid":"phase","intervalMs":100,"type":"sequence","outcome":[{"type":"replace","itemUid":"result"}]
+    }]);
+    project["config"]["items"]["result"]["interval"][0]["outcome"] = json!([{"type":"remove"}]);
+    let room = r#"["inventory","a","remote"]"#;
+    let mut a = project["state"]["items"][1].clone();
+    a["id"] = json!("a");
+    a["inventories"] = json!({"remote":room});
+    a["schedule"] = json!({"phase":{"remainingMs":100,"pulseSequence":0}});
+    project["state"]["spaceUidByInstance"][room] = json!("remote");
+    project["state"]["items"] = json!([
+        a,
+        {"id":"c","itemUid":"blocker","location":{"space":room,"position":{"x":0,"y":0}}},
+        {"id":"runtime:item:b","itemUid":"result","location":{"space":HOME,"position":{"x":2,"y":0}},
+         "schedule":{"fresh":{"remainingMs":100,"pulseSequence":0}}}
+    ]);
+    let (config, mut changed_layout) = fixture(&project);
+    assert_valid(&changed_layout.state, &config).unwrap();
+    identity.begin_replay(vec!["b".into(), "newborn-revision".into()]);
+    steps(&mut changed_layout, 1, &config, &mut identity);
+    assert!(changed_layout.state.items.is_empty());
+    assert_valid(&changed_layout.state, &config).unwrap();
+    assert_eq!(identity.finish_replay().consumed, 2);
+
+    // Repairing b must not move c's still-valid hint off the newborn at slot 2.
+    // Clocking old c would erase both aliases and incorrectly turn rejection into a commit.
+    let mut project = source();
+    project["config"]["items"]["clock"]["interval"] = json!([{
+        "uid":"phase","intervalMs":100,"type":"sequence","outcome":[{"type":"replace","itemUid":"result"}]
+    }]);
+    project["config"]["items"]["passive"] = project["config"]["items"]["result"].clone();
+    project["config"]["items"]["passive"]["uid"] = json!("passive");
+    project["config"]["items"]["result"]["interval"][0]["outcome"] = json!([{"type":"remove"}]);
+    let mut a = project["state"]["items"][1].clone();
+    a["id"] = json!("a");
+    a["schedule"] = json!({"phase":{"remainingMs":100,"pulseSequence":0}});
+    project["state"]["items"] = json!([
+        a,
+        {"id":"b","itemUid":"passive","location":{"space":HOME,"position":{"x":1,"y":0}},
+         "schedule":{"fresh":{"remainingMs":100,"pulseSequence":0}}},
+        {"id":"runtime:item:c","itemUid":"result","location":{"space":HOME,"position":{"x":2,"y":0}},
+         "schedule":{"fresh":{"remainingMs":100,"pulseSequence":0}}}
+    ]);
+    let (config, mut separate_hints) = fixture(&project);
+    assert_valid(&separate_hints.state, &config).unwrap();
+    identity.begin_replay(vec!["c".into(), "newborn-revision".into()]);
+    steps(&mut separate_hints, 1, &config, &mut identity);
+    assert_eq!(separate_hints.state.items.len(), 3);
+    assert_eq!(
+        owner(&separate_hints.state, "b").schedule.as_ref().unwrap()["fresh"].pulse_sequence,
+        1
+    );
+    let error = assert_valid(&separate_hints.state, &config).unwrap_err();
+    let ErrorKind::Domain(domain) = error.kind else {
+        panic!("Expected duplicate-ID rejection")
+    };
+    let DomainError::RuntimeInvalid { result } = *domain else {
+        panic!("Expected final Runtime admission")
+    };
+    assert_eq!(
+        result.issues,
+        vec![RuntimeCheckIssue::DuplicateItemId {
+            item_id: "runtime:item:c".into()
+        }]
+    );
+    assert_eq!(identity.finish_replay().consumed, 2);
 }
 
 // An accepted replacement shifts the later owner while a blocked replacement leaves
@@ -324,7 +440,7 @@ fn blocked_single_replace_pulse_keeps_the_old_owner_and_its_paid_job() {
 
     steps(&mut draft, 1, &config, &mut identity);
 
-    let mut expected = before;
+    let mut expected = before.clone();
     Rc::make_mut(&mut expected.items)[0]
         .schedule
         .as_mut()
@@ -335,6 +451,49 @@ fn blocked_single_replace_pulse_keeps_the_old_owner_and_its_paid_job() {
     assert_eq!(draft.state, expected);
     assert!(draft.facts.is_empty());
     assert_eq!(identity.issue().unwrap(), "blocked-leaf:3");
+
+    // A later append must not replace a still-valid cohort hint. The selected
+    // clock's single-leaf Replace then retires both old and newly appended aliases.
+    project["config"]["items"]["emitter"] = project["config"]["items"]["blocker"].clone();
+    project["config"]["items"]["emitter"]["uid"] = json!("emitter");
+    project["config"]["items"]["emitter"]["interval"] = json!([{
+        "uid":"emit","intervalMs":100,"type":"sequence","outcome":[{
+            "type":"item","subject":"item","itemUid":"blocker","placement":"drop",
+            "quantity":{"min":1,"max":1}
+        }]
+    }]);
+    let items = project["state"]["items"].as_array_mut().unwrap();
+    items.retain(|item| item["id"] != "blocker");
+    items[0]["id"] = json!("runtime:item:reused");
+    items.push(json!({
+        "id":"0-emitter","itemUid":"emitter",
+        "location":{"space":HOME,"position":{"x":1,"y":0}},
+        "schedule":{"emit":{"remainingMs":100,"pulseSequence":0}}
+    }));
+    project["state"]["jobs"][0]["ownerItemId"] = json!("runtime:item:reused");
+    let (config, mut aliases) = fixture(&project);
+    let mut identity = RuntimeIdentity::new("unused");
+    identity.begin_replay(
+        [
+            "reused",
+            "alias-revision",
+            "successor",
+            "successor-revision",
+        ]
+        .map(str::to_owned)
+        .to_vec(),
+    );
+    steps(&mut aliases, 1, &config, &mut identity);
+    assert!(
+        aliases
+            .state
+            .items
+            .iter()
+            .all(|item| item.id != "runtime:item:reused")
+    );
+    assert_eq!(aliases.state.items.len(), 2);
+    assert!(aliases.state.jobs.is_empty());
+    assert_eq!(identity.finish_replay().consumed, 4);
 }
 
 // TS weightedClock/clockSchedule cannot establish this backend's seed wiring. Hydration and

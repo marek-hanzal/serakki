@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use serde_json::Value;
@@ -6,7 +6,7 @@ use serde_json::Value;
 use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
-use crate::game_runtime::{ItemSlotLayout, RuntimeDraft};
+use crate::game_runtime::RuntimeDraft;
 use crate::identity_order::compare;
 use crate::outcome_attempt::attempt;
 use crate::runtime_identity::RuntimeIdentity;
@@ -65,32 +65,50 @@ fn read_intervals(source: &Value) -> Result<Vec<Interval<'_>>, EngineError> {
         .collect()
 }
 
+enum OwnerLookup {
+    First,
+    Last,
+}
+
 struct OwnerSlots<'a> {
     by_id: HashMap<&'a str, Option<usize>>,
-    duplicate_owners: bool,
-    layout: ItemSlotLayout,
+    lookup: OwnerLookup,
 }
 
 impl<'a> OwnerSlots<'a> {
     fn new(owners: &[&'a RuntimeItem], draft: &RuntimeDraft) -> Self {
+        // TS chooses indexed first-occurrence or fallback last-occurrence reads
+        // once from the initial live population. Later births cannot change that mode.
+        let unique = match draft.prepared_item_population() {
+            Some(population) => population.has_unique_ids(draft.state.items.len()),
+            None => {
+                let mut ids = HashSet::with_capacity(draft.state.items.len());
+                draft
+                    .state
+                    .items
+                    .iter()
+                    .all(|item| ids.insert(item.id.as_str()))
+            }
+        };
         let mut slots = Self {
             by_id: owners
                 .iter()
                 .map(|owner| (owner.id.as_str(), None))
                 .collect(),
-            duplicate_owners: false,
-            layout: draft.item_slot_layout(),
+            lookup: if unique {
+                OwnerLookup::First
+            } else {
+                OwnerLookup::Last
+            },
         };
         slots.refresh(draft);
         slots
     }
 
     fn refresh(&mut self, draft: &RuntimeDraft) {
-        self.layout = draft.item_slot_layout();
-        self.duplicate_owners = false;
         let items = &draft.state.items;
-        if let Some(population) = draft.prepared_item_population()
-            && population.has_unique_ids(items.len())
+        if matches!(self.lookup, OwnerLookup::First)
+            && let Some(population) = draft.prepared_item_population()
         {
             for (&id, slot) in &mut self.by_id {
                 *slot = population.find_slot(items, id, None);
@@ -102,55 +120,42 @@ impl<'a> OwnerSlots<'a> {
         }
         for (index, item) in items.iter().enumerate() {
             if let Some(slot) = self.by_id.get_mut(item.id.as_str()) {
-                if slot.is_some() {
-                    self.duplicate_owners = true;
-                } else {
-                    *slot = Some(index);
+                match self.lookup {
+                    OwnerLookup::First => {
+                        if slot.is_none() {
+                            *slot = Some(index);
+                        }
+                    }
+                    OwnerLookup::Last => *slot = Some(index),
                 }
             }
         }
     }
 
-    fn repair_removal(&mut self, draft: &RuntimeDraft) -> bool {
-        let layout = draft.item_slot_layout();
-        let Some(removal) = layout.single_removal_since(self.layout) else {
-            return false;
-        };
-        // A reused ID needs the ordinary first-match and duplicate checks.
-        if removal.appends_replacement
-            && draft
-                .state
-                .items
-                .last()
-                .is_none_or(|item| self.by_id.contains_key(item.id.as_str()))
-        {
-            return false;
-        }
-        for slot in self.by_id.values_mut() {
-            *slot = slot.and_then(|index| match index.cmp(&removal.index) {
-                std::cmp::Ordering::Less => Some(index),
-                std::cmp::Ordering::Equal => None,
-                std::cmp::Ordering::Greater => Some(index - 1),
-            });
-        }
-        self.layout = layout;
-        true
-    }
-
     fn read(&mut self, draft: &RuntimeDraft, item_id: &str) -> Option<usize> {
         let items = &draft.state.items;
-        if self.duplicate_owners {
-            return items.iter().position(|item| item.id == item_id);
-        }
-        // Fresh identities never re-enter this frozen cohort after its old ID disappears.
+        // A still-valid ordinal keeps its selected duplicate even when a later
+        // alias is appended. Only a failed ID check permits layout repair.
         let index = self.by_id.get(item_id).copied().flatten()?;
         if items.get(index).is_some_and(|item| item.id == item_id) {
             return Some(index);
         }
-        if !self.repair_removal(draft) {
-            self.refresh(draft);
+        match self.lookup {
+            OwnerLookup::First => {
+                let slot = draft.find_item_slot(item_id, None);
+                // Indexed TS repairs only this owner. Updating another still-valid
+                // hint could replace its newborn alias with the retired cohort member.
+                *self
+                    .by_id
+                    .get_mut(item_id)
+                    .expect("The owner already had a hint") = slot;
+                slot
+            }
+            OwnerLookup::Last => {
+                self.refresh(draft);
+                self.by_id.get(item_id).copied().flatten()
+            }
         }
-        self.by_id.get(item_id).copied().flatten()
     }
 }
 
@@ -177,35 +182,38 @@ pub fn advance(
             continue;
         };
         let item = &draft.state.items[index];
-        // Current Counter/Time/Drop preserve existing schedule values. Fresh/replacement Items
-        // use new IDs; value comparison admits ordinary revision/location changes, never births.
-        if item.item_uid != snapshot.item_uid || item.schedule != snapshot.schedule {
+        let Some(state) = item.schedule.as_ref() else {
+            continue;
+        };
+        // Counter/Time/Drop preserve the exact schedule object. A fresh Item must
+        // not inherit credit even when replay reuses its retired ID and phase values.
+        if snapshot
+            .schedule
+            .as_ref()
+            .is_none_or(|captured| !state.shares_receipts(captured))
+        {
             continue;
         }
-        let definition = config.items.get(&item.item_uid).ok_or_else(|| {
-            EngineError::domain(
-                DomainError::ItemNotFound {
-                    item_id: Some(item.id.clone()),
-                    item_uid: Some(item.item_uid.clone()),
-                },
-                "Interval owner definition is missing.",
-            )
-        })?;
+        let (owner_uid, definition) =
+            config.items.get_key_value(&item.item_uid).ok_or_else(|| {
+                EngineError::domain(
+                    DomainError::ItemNotFound {
+                        item_id: Some(item.id.clone()),
+                        item_uid: Some(item.item_uid.clone()),
+                    },
+                    "Interval owner definition is missing.",
+                )
+            })?;
         let timers = read_intervals(&definition.source)?;
         if timers.is_empty() {
             continue;
         }
-        let state = item
-            .schedule
-            .as_ref()
-            .expect("Step-start cohort retains an admitted schedule");
         if state.len() != timers.len() {
             return Err(invalid_schedule(
                 "Interval state must address every exact authored UID.",
             ));
         }
         let mut schedule = state.clone();
-        let mut schedule_changed = false;
         let mut due = Vec::new();
         for (index, timer) in timers.iter().enumerate() {
             let receipt = state
@@ -229,8 +237,6 @@ pub fn advance(
             } else {
                 (receipt.remaining_ms - STEP_MS, receipt.pulse_sequence)
             };
-            schedule_changed |=
-                remaining_ms != receipt.remaining_ms || pulse_sequence != receipt.pulse_sequence;
             schedule.insert(
                 timer.uid.to_owned(),
                 IntervalState {
@@ -241,15 +247,16 @@ pub fn advance(
         }
         // Clock-only writes do not revise the Item. All sibling clocks are visible to the
         // first due attempt, while later owners have not earned their step yet.
-        if schedule_changed {
-            Rc::make_mut(&mut draft.state.items)[index].schedule = Some(schedule.clone());
-        }
+        Rc::make_mut(&mut draft.state.items)[index].schedule = Some(schedule.clone());
         for (timer_index, pulse_sequence) in due {
             let Some(current_index) = slots.read(draft, &snapshot.id) else {
                 break;
             };
             let current = &draft.state.items[current_index];
-            if current.item_uid != snapshot.item_uid || current.schedule.as_ref() != Some(&schedule)
+            if current
+                .schedule
+                .as_ref()
+                .is_none_or(|current| !current.shares_receipts(&schedule))
             {
                 break;
             }
@@ -257,7 +264,7 @@ pub fn advance(
             let pulse_seed = serde_json::to_string(&(
                 "item-interval",
                 &snapshot.id,
-                &snapshot.item_uid,
+                owner_uid,
                 timer.uid,
                 pulse_sequence,
             ))

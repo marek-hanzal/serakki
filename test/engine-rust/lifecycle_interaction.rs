@@ -187,12 +187,26 @@ fn explicit_transfer_copies_live_bounds_to_the_exact_newborn_without_rebinding_s
         )
     }).unwrap();
     assert_eq!(runtime.checkpoint(), &after);
+    let error = runtime.transact(&config, |_, draft, random| {
+        serakki_engine::outcome::apply_outcome_plan(
+            draft, &after.state, &old_self,
+            &json!({"type":"sequence","outcome":[{"type":"counter-transfer","counterUid":"not-catalogued"}]}),
+            &config, &mut identity, random
+        )
+    }).unwrap_err();
+    let wire = serde_json::to_value(error).unwrap();
+    assert_eq!(wire["domainTag"], "CounterEvaluationError");
+    assert_eq!(
+        wire["domainData"],
+        json!({"counterUid":"not-catalogued","reason":"missing-counter"})
+    );
+    assert_eq!(runtime.checkpoint(), &after);
 }
 
 // A draft can still contain a claimant that would survive retirement of the first exact ID.
 // Blocking at that cell keeps the original owner, its paid Job and the enclosing draft intact.
 #[test]
-fn leaf_replacement_blocks_for_claimants_on_either_side_of_the_retired_slot() {
+fn leaf_replacement_distinguishes_surviving_claimants_from_retired_id_aliases() {
     let (config, initial) = fixture(source());
     let mut identity = RuntimeIdentity::new("leaf-replacement");
     for claimant_before_owner in [true, false] {
@@ -219,6 +233,31 @@ fn leaf_replacement_blocks_for_claimants_on_either_side_of_the_retired_slot() {
         assert_eq!(draft.state, before);
         assert!(draft.facts.is_empty());
     }
+    let mut draft = RuntimeDraft::new(initial.state.clone());
+    let alias = owner(&draft.state, "target").clone();
+    Rc::make_mut(&mut draft.state.items).push(alias);
+    let (status, receipt) =
+        replace_self(&mut draft, "target", "target", &config, &mut identity).unwrap();
+    assert!(matches!(status, OutcomeStatus::Accepted));
+    assert!(receipt.is_some());
+    assert!(draft.state.items.iter().all(|item| item.id != "target"));
+    assert_eq!(
+        draft
+            .facts
+            .iter()
+            .filter(|fact| matches!(fact, EngineFact::Event(GameEvent::ItemRemoved { .. })))
+            .count(),
+        1
+    );
+
+    let mut removal = RuntimeDraft::new(initial.state.clone());
+    let alias = owner(&removal.state, "source").clone();
+    Rc::make_mut(&mut removal.state.items).push(alias);
+    assert!(matches!(
+        remove_self(&mut removal, "source", &config).unwrap(),
+        OutcomeStatus::Accepted
+    ));
+    assert!(removal.state.items.iter().all(|item| item.id != "source"));
 }
 
 // TS ReplaceOutcome proves its own identity retirement. Rust must initialize a fresh same-cell

@@ -27,7 +27,7 @@ pub(crate) fn prepare_change<'a>(
     if !config.counter_uids.contains(counter_uid) {
         return Err(EngineError::domain(
             DomainError::CounterMissing {
-                item_id: item.id.clone(),
+                item_id: Some(item.id.clone()),
                 counter_uid: counter_uid.to_owned(),
             },
             "Counter identity is missing from the project catalog.",

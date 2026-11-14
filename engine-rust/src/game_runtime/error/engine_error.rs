@@ -268,7 +268,7 @@ pub enum DomainError {
         production_uid: String,
     },
     CounterMissing {
-        item_id: String,
+        item_id: Option<String>,
         counter_uid: String,
     },
     ConditionEvaluation {

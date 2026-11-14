@@ -136,7 +136,8 @@ pub fn apply_inputs(
                     .state
                     .items
                     .iter()
-                    .any(|item| item.id == *id && item.is_available())
+                    .find(|item| item.id == *id)
+                    .is_some_and(RuntimeItem::is_available)
             {
                 return Err(plan.invalid(
                     id,

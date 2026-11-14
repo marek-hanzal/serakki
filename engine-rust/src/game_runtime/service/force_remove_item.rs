@@ -39,14 +39,32 @@ fn replacement_site(
         occupied_before = occupied_before || occupies_cell(item, location);
         false
     })?;
-    // Only this occurrence is retired by leaf cleanup. Inventory destruction can
-    // also remove a claimant, so those replacements read occupancy after cleanup.
+    // Every occurrence of this ID retires. Inventory destruction can also
+    // remove another claimant, so those replacements read occupancy after cleanup.
     let occupied = owner
         .inventories
         .as_ref()
         .is_none_or(|rooms| rooms.is_empty())
-        .then(|| occupied_before || items.any(|(_, item)| occupies_cell(item, location)));
+        .then(|| {
+            occupied_before
+                || items.any(|(_, item)| item.id != owner_id && occupies_cell(item, location))
+        });
     Some((index, occupied))
+}
+
+fn has_alias(draft: &RuntimeDraft, index: usize, owner_id: &str) -> bool {
+    if draft
+        .prepared_item_population()
+        .is_some_and(|population| population.has_unique_ids(draft.state.items.len()))
+    {
+        return false;
+    }
+    draft
+        .state
+        .items
+        .iter()
+        .skip(index + 1)
+        .any(|item| item.id == owner_id)
 }
 
 fn abort_owned_jobs(draft: &mut RuntimeDraft, owner: &RuntimeItem) {
@@ -141,21 +159,33 @@ pub(crate) fn replace_leaf(
     config: &GameConfig,
 ) -> Result<OutcomeStatus, EngineError> {
     let removed = crate::space::item_removed(owner, config)?;
+    let known_unique = draft
+        .prepared_item_population()
+        .is_some_and(|population| population.has_unique_ids(draft.state.items.len()));
+    let mut aliases = false;
     let blocked = replacement_block(&draft.state, owner, &replacement, config, || {
-        draft
-            .state
-            .items
-            .iter()
-            .enumerate()
-            .any(|(slot, item)| slot != index && occupies_cell(item, &owner.location))
+        draft.state.items.iter().enumerate().any(|(slot, item)| {
+            if slot == index {
+                return false;
+            }
+            if !known_unique && item.id == owner.id {
+                aliases = true;
+                return false;
+            }
+            occupies_cell(item, &owner.location)
+        })
     })?;
     if let Some(cause) = blocked {
         return Ok(OutcomeStatus::Blocked(cause));
     }
 
     abort_owned_jobs(draft, owner);
-    draft.invalidate_for_single_item_removal(index, true);
-    crate::space::remove_item_at(&mut draft.state, index);
+    draft.invalidate_item_population();
+    if aliases {
+        Rc::make_mut(&mut draft.state.items).retain(|item| item.id != owner.id);
+    } else {
+        crate::space::remove_item_at(&mut draft.state, index);
+    }
     draft.facts.push(removed);
     spawn_replacement(draft, owner, replacement);
     Ok(OutcomeStatus::Accepted)
@@ -183,22 +213,14 @@ pub fn remove(
     };
     let owner = &draft.state.items[index];
     owner.assert_available()?;
+    let unique = !has_alias(draft, index, &owner.id);
     let mut candidate = draft.fork();
     abort_owned_jobs(&mut candidate, owner);
-    // Without owned spaces, cleanup removes only this ordinal. A successor is appended.
-    if owner
-        .inventories
-        .as_ref()
-        .is_none_or(|rooms| rooms.is_empty())
-    {
-        candidate.invalidate_for_single_item_removal(index, replacement.is_some());
-    } else {
-        candidate.invalidate_item_population();
-    }
+    candidate.invalidate_item_population();
     candidate.facts.extend(crate::space::remove_item_with_slot(
         &mut candidate.state,
         &owner.id,
-        occupied.map(|_| index),
+        unique.then_some(index),
         config,
     )?);
     if let Some(replacement) = replacement {

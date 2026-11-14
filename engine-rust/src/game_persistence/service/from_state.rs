@@ -11,9 +11,11 @@ use crate::game_cheat::CheatState;
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
 use crate::game_time::GameTime;
+use crate::inventory_issue::InventoryIssueReason;
 use crate::item_location::BoardLocation;
 use crate::job::Job;
 use crate::runtime_admission::assert_valid;
+use crate::runtime_check_result::{RuntimeCheckIssue, RuntimeCheckResult, RuntimeIssuePathPart};
 use crate::runtime_identity::RuntimeIdentity;
 use crate::schedule_state::ScheduleState;
 
@@ -102,6 +104,73 @@ fn invalid_state(error: impl std::fmt::Display) -> EngineError {
     EngineError::new(ErrorKind::InvalidRuntime, error.to_string())
 }
 
+/// These are portable State scalars, not native gameplay invariants. Reject them
+/// before resolving any Item or issuing revisions, as StateSchema does in TS.
+fn admit_scalars(saved: &SavedState) -> Result<(), EngineError> {
+    const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
+    if saved.current_space.is_empty()
+        || saved.previous_space.as_deref().is_some_and(str::is_empty)
+        || saved
+            .current_playlist_uid
+            .as_deref()
+            .is_some_and(str::is_empty)
+        || saved
+            .space_uid_by_instance
+            .iter()
+            .any(|(instance, uid)| instance.is_empty() || uid.is_empty())
+    {
+        return Err(invalid_state("Saved State identities must not be empty."));
+    }
+    for item in &saved.items {
+        if item.id.is_empty() || item.item_uid.is_empty() || item.location.space.is_empty() {
+            return Err(invalid_state("Saved Item identities must not be empty."));
+        }
+        if item.location.position.x > MAX_SAFE_INTEGER
+            || item.location.position.y > MAX_SAFE_INTEGER
+            || item
+                .interaction_sequence
+                .is_some_and(|value| value > MAX_SAFE_INTEGER)
+        {
+            return Err(invalid_state(
+                "Saved Item integer scalars must be safe integers.",
+            ));
+        }
+        if item
+            .counters
+            .as_ref()
+            .is_some_and(|counters| counters.contains_key(""))
+            || item.inventories.as_ref().is_some_and(|inventories| {
+                inventories
+                    .iter()
+                    .any(|(uid, instance)| uid.is_empty() || instance.is_empty())
+            })
+        {
+            return Err(invalid_state("Saved receipt identities must not be empty."));
+        }
+        if let Some(schedule) = &item.schedule
+            && schedule.iter().any(|(uid, receipt)| {
+                uid.is_empty()
+                    || receipt.remaining_ms == 0
+                    || receipt.remaining_ms > MAX_SAFE_INTEGER
+                    || receipt.pulse_sequence > MAX_SAFE_INTEGER
+            })
+        {
+            return Err(invalid_state(
+                "Saved Interval receipts require nonempty UIDs and safe positive phases.",
+            ));
+        }
+    }
+    for job in &saved.jobs {
+        if job.id.is_empty() || job.owner_item_id.is_empty() || job.production_uid.is_empty() {
+            return Err(invalid_state("Saved Job identities must not be empty."));
+        }
+        if job.duration_ms > MAX_SAFE_INTEGER || job.remaining_ms > MAX_SAFE_INTEGER {
+            return Err(invalid_state("Saved Job times must be safe integers."));
+        }
+    }
+    Ok(())
+}
+
 /// Hydrates the requested portable State, never a normalized TS checkpoint. Definition
 /// resolution precedes each fresh revision draw in saved Item order. Receipts and stable
 /// ownership are retained exactly; no constructor, clock or Outcome runs here.
@@ -111,6 +180,7 @@ pub fn from_state(
     identity: &mut RuntimeIdentity,
 ) -> Result<CheckpointState, EngineError> {
     let mut saved: SavedState = serde_json::from_value(source).map_err(invalid_state)?;
+    admit_scalars(&saved)?;
     // Jobs already passed their portable codec. Move their allocation into the snapshot
     // instead of serializing and decoding the paid population a second time.
     let jobs = std::mem::take(&mut saved.jobs);
@@ -134,5 +204,28 @@ pub fn from_state(
         Rc::make_mut(&mut state.items)[index].revision = revision;
     }
     assert_valid(&state, config)?;
+    // Inventory destruction returns to this exact instance. Ordinary admission
+    // retains precedence; this is the separate final restore invariant in TS.
+    if !state
+        .space_uid_by_instance
+        .contains_key(&config.home_instance)
+    {
+        return Err(EngineError::domain(
+            DomainError::RuntimeInvalid {
+                result: RuntimeCheckResult {
+                    issues: vec![RuntimeCheckIssue::Inventory {
+                        item_id: None,
+                        space: config.home_instance.clone(),
+                        path: vec![
+                            RuntimeIssuePathPart::Field("spaceUidByInstance".into()),
+                            RuntimeIssuePathPart::Field(config.home_instance.clone()),
+                        ],
+                        reason: InventoryIssueReason::UninitializedInstance,
+                    }],
+                },
+            },
+            "The Game runtime is invalid.",
+        ));
+    }
     Ok(state)
 }

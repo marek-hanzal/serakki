@@ -29,6 +29,7 @@ pub struct LineConditionContext<'a> {
     pub snapshot: &'a CheckpointState,
     pub subject: &'a RuntimeItem,
     pub origin: &'a BoardLocation,
+    pub context_runtime: &'a CheckpointState,
 }
 
 /// Nested Order keeps captured Condition facts while paying from the live candidate.
@@ -80,7 +81,7 @@ pub fn start_line_in(
                 &owner.item_uid,
                 context.subject,
                 uid,
-                &draft.state,
+                context.context_runtime,
                 context.origin,
             ),
         },

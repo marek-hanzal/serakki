@@ -4,7 +4,11 @@ use serakki_engine::engine_error::{DomainError, ErrorKind};
 use serakki_engine::game_config::GameConfig;
 use serakki_engine::game_event::GameEvent;
 use serakki_engine::game_persistence::{Checkpoint, CheckpointState};
+use serakki_engine::game_runtime::RuntimeDraft;
 use serakki_engine::game_worker::{Engine, Outcome};
+use serakki_engine::order_outcome::apply as apply_order;
+use serakki_engine::outcome_result::{OutcomeBlockReason, OutcomeStatus};
+use serakki_engine::prepared_outcome::ResolvedOrder;
 use serakki_engine::runtime_identity::RuntimeIdentity;
 use serde_json::{Value, json};
 
@@ -69,6 +73,18 @@ fn orders_keep_captured_population_conditions_and_origin_while_paying_live_input
     let mut source = source();
     source["config"]["items"]["machine"]["conditions"][0]["root"]["children"][1]["max"] =
         json!(721);
+    source["config"]["atmospheres"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({
+            "uid":"atmosphere:changed","title":"Changed","lighting":{"shadowCapacity":1,"phases":[]}
+        }));
+    source["config"]["items"]["machine"]["conditions"][0]["root"]["children"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({
+            "type":"atmosphere-phase","space":{"type":"origin"},"atmosphereUid":"atmosphere:fixture"
+        }));
     for y in 1..=2 {
         source["state"]["items"]
             .as_array_mut()
@@ -84,10 +100,11 @@ fn orders_keep_captured_population_conditions_and_origin_while_paying_live_input
         "twice",
         json!([
             {"type":"item","subject":"item","itemUid":"machine","quantity":{"min":1,"max":1},"placement":"drop","target":{"type":"position","spaceUid":"home","x":0,"y":1}},
-            {"type":"time","time":900},order,order
+            {"type":"time","time":900},
+            {"type":"atmosphere","atmosphereUid":"atmosphere:changed","duration":0},order,order
         ]),
     );
-    let mut engine = engine(source);
+    let mut engine = engine(source.clone());
     let started = engine.apply(&start("controller", "twice"));
     assert!(matches!(started.outcome, Outcome::Ok { .. }));
     assert!(matches!(started.events, [GameEvent::JobStarted(_)]));
@@ -159,6 +176,37 @@ fn orders_keep_captured_population_conditions_and_origin_while_paying_live_input
     );
     assert_eq!(state.jobs.len(), 1);
     assert_eq!(state.jobs[0].id, "c-job");
+
+    // Order admits the first ID occurrence, then compares its authored identity.
+    // A later matching alias must not expose the first occurrence's missing recipe.
+    let config = GameConfig::from_value(source["config"].clone()).unwrap();
+    let snapshot: CheckpointState = serde_json::from_value(source["state"].clone()).unwrap();
+    let candidate = snapshot
+        .items
+        .iter()
+        .find(|item| item.id == "a")
+        .unwrap()
+        .clone();
+    let mut stale = snapshot.items[0].clone();
+    stale.id.clone_from(&candidate.id);
+    let mut draft = RuntimeDraft::new(snapshot.clone());
+    Rc::make_mut(&mut draft.state.items).insert(0, stale);
+    let before = draft.state.clone();
+    let order = ResolvedOrder {
+        self_item_id: None,
+        production_uid: "spend".into(),
+        candidates: vec![candidate],
+        condition_context_runtime: None,
+    };
+    let mut identity = RuntimeIdentity::new("first-order");
+    identity.begin_replay(Vec::new());
+    let status = apply_order(&mut draft, &order, &snapshot, &config, &mut identity).unwrap();
+    assert!(
+        matches!(status, OutcomeStatus::Blocked(block) if matches!(block.reason, OutcomeBlockReason::OrderUnavailable { .. }))
+    );
+    assert_eq!(draft.state, before);
+    assert!(draft.facts.is_empty());
+    assert_eq!(identity.finish_replay().consumed, 0);
 }
 
 // A self-ordering zero recipe replaces its paid work only once per frozen Tick cohort.
@@ -166,13 +214,28 @@ fn orders_keep_captured_population_conditions_and_origin_while_paying_live_input
 #[test]
 fn zero_duration_order_chains_advance_one_job_per_tick_without_recursive_admission() {
     let mut source = source();
+    source["config"]["atmospheres"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({
+            "uid":"atmosphere:changed","title":"Changed","lighting":{"shadowCapacity":1,"phases":[]}
+        }));
+    source["config"]["items"]["controller"]["conditions"] = json!([{
+        "uid":"old-environment","title":"Old environment","root":{
+            "type":"atmosphere-phase","space":{"type":"origin"},"atmosphereUid":"atmosphere:fixture"
+        }
+    }]);
     add_line(
         &mut source,
         "cycle",
         json!([
-            {"type":"order","target":{"type":"self"},"productionUid":"cycle"}
+            {"type":"atmosphere","atmosphereUid":"atmosphere:changed","duration":0},
+            {"type":"order","target":{"type":"self"},"productionUid":"cycle"},
+            {"type":"atmosphere","atmosphereUid":"atmosphere:fixture","duration":0}
         ]),
     );
+    source["config"]["items"]["controller"]["production"]["lines"][0]["available"] =
+        json!("old-environment");
     let mut engine = engine(source);
     let applied = engine.apply(&start("controller", "cycle"));
     assert!(matches!(applied.outcome, Outcome::Ok { .. }));

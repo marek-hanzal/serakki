@@ -237,6 +237,18 @@ fn reset_discards_nested_work_and_evacuates_to_the_rebuilt_existing_home() {
         .filter(|item| item.id != "peer")
         .map(|item| item.id.clone())
         .collect();
+    // Alias rows outside discarded rooms retire silently by the same exact IDs.
+    for id in ["owner", interior.as_str()] {
+        let mut alias = draft
+            .state
+            .items
+            .iter()
+            .find(|item| item.id == id)
+            .unwrap()
+            .clone();
+        alias.location.space = REMOTE.into();
+        Rc::make_mut(&mut draft.state.items).push(alias);
+    }
     let facts = reset(
         &mut draft,
         HOME,

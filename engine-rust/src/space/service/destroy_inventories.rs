@@ -51,18 +51,20 @@ pub fn destroy(
             break;
         }
     }
-    let mut removed = Vec::new();
-    if removes_items {
-        Rc::make_mut(&mut state.items).retain(|item| {
-            if spaces.contains(&item.location.space) {
-                removed.push(item.clone());
-                false
-            } else {
-                true
-            }
-        });
-    }
+    let removed: Vec<_> = if removes_items {
+        state
+            .items
+            .iter()
+            .filter(|item| spaces.contains(&item.location.space))
+            .cloned()
+            .collect()
+    } else {
+        Vec::new()
+    };
     let ids: HashSet<_> = removed.iter().map(|item| item.id.as_str()).collect();
+    if !ids.is_empty() {
+        Rc::make_mut(&mut state.items).retain(|item| !ids.contains(item.id.as_str()));
+    }
     if !ids.is_empty()
         && state
             .jobs
