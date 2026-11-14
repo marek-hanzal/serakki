@@ -62,11 +62,14 @@ fn read_plan(
             source: reference, ..
         } => source.revision == reference.revision,
     };
-    if !source_matches || source.location != *command.source_location() {
+    if !source_matches {
         return Ok(DropPlan::Rejected(DropRejectedReason::StaleSource));
     }
     if !source.is_available() {
         return Ok(DropPlan::Rejected(DropRejectedReason::Blocked));
+    }
+    if source.location != *command.source_location() {
+        return Ok(DropPlan::Rejected(DropRejectedReason::StaleSource));
     }
     if same_location {
         return Ok(DropPlan::Ignored);
@@ -102,11 +105,14 @@ fn read_plan(
             .as_ref()
             .is_some_and(|reference| target.revision == reference.revision),
     };
-    if !target_matches || target.location != *location {
+    if !target_matches {
         return Ok(DropPlan::Rejected(DropRejectedReason::StaleTarget));
     }
     if !target.is_available() {
         return Ok(DropPlan::Rejected(DropRejectedReason::Blocked));
+    }
+    if target.location != *location {
+        return Ok(DropPlan::Rejected(DropRejectedReason::StaleTarget));
     }
     if source.location.space != target.location.space {
         return Ok(DropPlan::Rejected(DropRejectedReason::InvalidTarget));

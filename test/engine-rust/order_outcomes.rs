@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use serakki_engine::engine_error::{DomainError, ErrorKind};
+use serakki_engine::engine_error::{DomainError, EngineError, ErrorKind};
 use serakki_engine::game_config::GameConfig;
 use serakki_engine::game_event::GameEvent;
 use serakki_engine::game_persistence::{Checkpoint, CheckpointState};
@@ -201,8 +201,15 @@ fn orders_keep_captured_population_conditions_and_origin_while_paying_live_input
     let mut identity = RuntimeIdentity::new("first-order");
     identity.begin_replay(Vec::new());
     let status = apply_order(&mut draft, &order, &snapshot, &config, &mut identity).unwrap();
+    let OutcomeStatus::Blocked(block) = status else {
+        panic!("The captured Order must refuse")
+    };
     assert!(
-        matches!(status, OutcomeStatus::Blocked(block) if matches!(block.reason, OutcomeBlockReason::OrderUnavailable { .. }))
+        matches!(&block.reason, OutcomeBlockReason::OrderUnavailable { production_uid } if production_uid == "spend")
+    );
+    assert_eq!(
+        serde_json::to_value(EngineError::from(block)).unwrap()["domainData"],
+        json!({})
     );
     assert_eq!(draft.state, before);
     assert!(draft.facts.is_empty());

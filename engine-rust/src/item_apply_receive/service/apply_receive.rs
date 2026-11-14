@@ -1,7 +1,7 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::engine_error::{DomainError, EngineError, ErrorKind};
+use crate::engine_error::{DomainError, EngineError};
 use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, GameEvent};
 use crate::game_persistence::CheckpointState;
@@ -60,9 +60,9 @@ pub fn apply_receive(
     identity: &mut RuntimeIdentity,
 ) -> Result<ApplyReceiveResult, EngineError> {
     if command.source_item_id == command.target_item_id {
-        return Err(EngineError::new(
-            ErrorKind::UnsupportedOperation,
-            "Direct same-Item interaction admission is not ported.",
+        return Err(EngineError::domain(
+            DomainError::InteractionSameItem,
+            "An interaction requires distinct Items.",
         ));
     }
     let participant = |id: &str| {
@@ -96,18 +96,12 @@ pub fn apply_receive(
             ));
         }
     }
-    if source.location.space != target.location.space {
-        return Err(EngineError::new(
-            ErrorKind::UnsupportedOperation,
-            "Direct cross-Space interaction admission is not ported.",
-        ));
-    }
     source.assert_available()?;
     target.assert_available()?;
     let InteractionSelection::Selected(selected) = select(&source, &target, config)? else {
-        return Err(EngineError::new(
-            ErrorKind::UnsupportedOperation,
-            "Direct missing-rule interaction admission is not ported.",
+        return Err(EngineError::domain(
+            DomainError::InteractionRuleNotFound,
+            "No Apply or Receive rule matches the participants.",
         ));
     };
     let fact_start = draft.facts.len();

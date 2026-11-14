@@ -221,6 +221,21 @@ fn action_activation_starts_its_single_recipe_through_the_same_paid_boundary() {
         action_reply.runtime_identity.revisions,
         explicit_reply.runtime_identity.revisions
     );
+
+    // The richer native refusal retains owner/reason internally; TS's Action
+    // error is payloadless even when the real owner has ambiguous recipes.
+    let (config, initial) = fixture();
+    let owner = initial
+        .state
+        .items
+        .iter()
+        .find(|item| item.id == "producer")
+        .unwrap();
+    let error = serakki_engine::action_line::read_action(&config, owner)
+        .expect_err("Multiple recipes cannot expose Action");
+    let wire = serde_json::to_value(error).unwrap();
+    assert_eq!(wire["domainTag"], "ActionLineUnavailableError");
+    assert_eq!(wire["domainData"], json!({}));
 }
 
 fn assert_start_events(events: &[GameEvent], job: &Job) {

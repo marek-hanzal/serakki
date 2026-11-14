@@ -1,5 +1,6 @@
 use std::rc::Rc;
 
+use serakki_engine::apply_receive::{ApplyReceiveCommand, apply_receive};
 use serakki_engine::engine_error::{EngineError, ErrorKind};
 use serakki_engine::game_config::GameConfig;
 use serakki_engine::game_event::{EngineFact, GameEvent};
@@ -640,6 +641,87 @@ fn receive_runs_target_first_and_preserves_busy_source_work() {
         })
         .collect();
     assert_eq!(changed, ["target", "source"]);
+
+    // Direct core admission has typed empty-payload errors, before any causal draw.
+    let mut failures = Vec::new();
+    for (source_id, target_id, source_revision, target_revision) in [
+        ("missing", "missing", "stale", "stale"),
+        ("source", "peer", "revision:source", "revision:peer"),
+        ("source", "target", "stale", "revision:target"),
+        ("source", "target", "revision:source", "stale"),
+    ] {
+        let mut direct = RuntimeDraft::new(initial.state.clone());
+        let command: ApplyReceiveCommand = serde_json::from_value(json!({
+            "sourceItemId":source_id,"sourceRevision":source_revision,
+            "targetItemId":target_id,"targetRevision":target_revision
+        }))
+        .unwrap();
+        identity.begin_replay(Vec::new());
+        let error = apply_receive(
+            &mut direct,
+            &initial.state,
+            &command,
+            &config,
+            &mut identity,
+        )
+        .err()
+        .expect("The direct interaction must reject");
+        let error = serde_json::to_value(error).unwrap();
+        failures.push(json!({"tag":error["domainTag"],"data":error["domainData"]}));
+        assert_eq!(direct.state, initial.state);
+        assert!(direct.facts.is_empty());
+        assert_eq!(identity.finish_replay().consumed, 0);
+    }
+    assert_eq!(
+        failures,
+        [
+            json!({"tag":"InteractionSameItemError","data":{}}),
+            json!({"tag":"InteractionRuleNotFoundError","data":{}}),
+            json!({"tag":"RevisionConflictError","data":{"entityId":"source"}}),
+            json!({"tag":"RevisionConflictError","data":{"entityId":"target"}}),
+        ]
+    );
+
+    // The direct operation accepts distinct Spaces; each branch keeps its own origin.
+    let mut direct = RuntimeDraft::new(initial.state.clone());
+    let remote = r#"["global","room"]"#;
+    Rc::make_mut(&mut direct.state.space_uid_by_instance).insert(remote.into(), "room".into());
+    Rc::make_mut(&mut direct.state.items)
+        .iter_mut()
+        .find(|item| item.id == "target")
+        .unwrap()
+        .location = serakki_engine::item_location::BoardLocation {
+        space: remote.into(),
+        position: serakki_engine::item_location::Position { x: 0, y: 0 },
+    };
+    let snapshot = direct.state.clone();
+    serakki_engine::runtime_admission::assert_valid(&snapshot, &config).unwrap();
+    let command: ApplyReceiveCommand = serde_json::from_value(json!({
+        "sourceItemId":"source","sourceRevision":"revision:source",
+        "targetItemId":"target","targetRevision":"revision:target"
+    }))
+    .unwrap();
+    identity.begin_replay(
+        ["cursor", "target-change", "source-change"]
+            .map(str::to_owned)
+            .to_vec(),
+    );
+    let result = apply_receive(&mut direct, &snapshot, &command, &config, &mut identity).unwrap();
+    assert_eq!(result.target_before.location.space, remote);
+    assert_eq!(
+        (
+            charge(&direct.state, "source"),
+            charge(&direct.state, "target")
+        ),
+        (600, 300)
+    );
+    assert_eq!(direct.state.jobs, snapshot.jobs);
+    assert!(matches!(
+        direct.facts.first(),
+        Some(EngineFact::Event(GameEvent::ItemInteracted { .. }))
+    ));
+    assert_eq!(identity.finish_replay().consumed, 3);
+    serakki_engine::runtime_admission::assert_valid(&direct.state, &config).unwrap();
 }
 
 // A later output block must roll back the first branch and binding cursor. Its unchanged
@@ -736,7 +818,7 @@ fn a_consumed_later_subject_rolls_back_the_accepted_first_branch() {
     });
     source["config"]["items"]["source"]["interactions"][0]["receiver"] =
         json!({"type":"sequence","outcome":[]});
-    let (config, initial) = fixture(source);
+    let (config, initial) = fixture(source.clone());
     let mut draft = RuntimeDraft::new(initial.state.clone());
     let mut identity = RuntimeIdentity::new("consumed-subject");
     assert!(matches!(
@@ -754,4 +836,63 @@ fn a_consumed_later_subject_rolls_back_the_accepted_first_branch() {
     ));
     assert_eq!(draft.state, initial.state);
     assert!(draft.facts.is_empty());
+
+    // A later matching alias cannot bypass the first live ID's changed definition.
+    source["state"]["items"][1]["id"] = json!("runtime:item:target");
+    source["state"]["items"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|item| item["id"] != "peer");
+    source["config"]["items"]["source"]["interactions"][0]["dragged"]["outcome"].as_array_mut().unwrap().extend([
+        json!({"type":"item","subject":"item","itemUid":"stock","placement":"drop","quantity":{"min":1,"max":1}}),
+        json!({"type":"item","subject":"item","itemUid":"target","placement":"drop","quantity":{"min":1,"max":1}}),
+    ]);
+    let (config, initial) = fixture(source);
+    serakki_engine::runtime_admission::assert_valid(&initial.state, &config).unwrap();
+    let actor = owner(&initial.state, "source");
+    let target = owner(&initial.state, "runtime:item:target");
+    let InteractionSelection::Selected(selected) = select(actor, target, &config).unwrap() else {
+        panic!("Expected the selected Apply rule")
+    };
+    let mut draft = RuntimeDraft::new(initial.state.clone());
+    identity.begin_replay(
+        [
+            "cursor",
+            "paid",
+            "target",
+            "stock-revision",
+            "target",
+            "target-revision",
+        ]
+        .map(str::to_owned)
+        .to_vec(),
+    );
+    let result = apply(
+        &mut draft,
+        InteractionApply {
+            condition_snapshot: &initial.state,
+            source: actor,
+            target,
+            selected: &selected,
+        },
+        &config,
+        &mut identity,
+    )
+    .unwrap();
+    assert!(matches!(
+        result,
+        OutcomeStatus::Blocked(OutcomeBlock {
+            reason: OutcomeBlockReason::InteractionUnavailable {
+                reason: InteractionFailure::SubjectChanged {
+                    branch: InteractionBranch::Target,
+                    ..
+                },
+                ..
+            },
+            ..
+        })
+    ));
+    assert_eq!(draft.state, initial.state);
+    assert!(draft.facts.is_empty());
+    assert_eq!(identity.finish_replay().consumed, 6);
 }

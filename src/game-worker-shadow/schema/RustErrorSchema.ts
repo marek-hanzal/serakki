@@ -40,6 +40,8 @@ export const RustErrorSchema = z.union([
 			"JobOwnerBusyError",
 			"DropDestinationUnavailableError",
 			"InteractionUnavailableError",
+			"InteractionSameItemError",
+			"InteractionRuleNotFoundError",
 		]),
 		domainData: domainDataSchema,
 	}),

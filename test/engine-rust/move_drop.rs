@@ -476,6 +476,10 @@ fn move_requeries_then_rolls_back_blocked_tails_and_settles_selected_contact() {
         &mut allowance,
     )
     .expect_err("Held orthogonal and masked side must prohibit Wander corner cutting");
+    assert_eq!(
+        serde_json::to_value(&error).unwrap()["domainData"],
+        json!({"reason":"no-route"})
+    );
     assert!(matches!(
         error.into_outcome_block().unwrap().reason,
         OutcomeBlockReason::MoveBlocked {
@@ -805,37 +809,102 @@ fn placement_keeps_identity_and_active_geometry_without_contacts_or_partial_quan
     assert_eq!(parcel.location.position, Position { x: 0, y: 0 });
     assert_eq!(value(parcel, "uses"), 0);
 
+    // Safe authored coordinates can have an unsafe Manhattan sum. JS rounds the
+    // one-unit difference away, so the row/column tie picks x=0 rather than x=1.
+    let mut wide_source = source.clone();
+    let board = wide_source["spaces"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|space| space["uid"] == "fresh")
+        .unwrap();
+    board["width"] = json!(2);
+    board["board"] = json!([]);
+    let wide_config = GameConfig::from_value(wide_source).unwrap();
+    let mut wide = Runtime::new(initial.clone(), "wide-anchor").unwrap();
+    let mut wide_identity = RuntimeIdentity::new("unused");
+    wide_identity.begin_replay(vec!["wide-item".into(), "wide-revision".into()]);
+    run(
+        &mut wide,
+        "mover",
+        vec![json!({
+            "type":"item","subject":"item","itemUid":"parcel","placement":"drop",
+            "quantity":{"min":1,"max":1},
+            "target":{"type":"position","spaceUid":"fresh","x":9_000_000_000_000_000_u64,"y":9_000_000_000_000_000_u64}
+        })],
+        &wide_config,
+        &mut wide_identity,
+    );
+    let parcel = wide
+        .checkpoint()
+        .state
+        .items
+        .iter()
+        .find(|item| item.item_uid == "parcel" && item.location.space == FRESH)
+        .unwrap();
+    assert_eq!(parcel.location.position, Position { x: 0, y: 0 });
+    assert_eq!(wide_identity.finish_replay().consumed, 2);
+
     let mut capacity = Runtime::new(initial.clone(), "placement-seed").unwrap();
     let mut random = SeededRandom::new("capacity");
     let untouched = random.clone();
     let mut capacity_identity = RuntimeIdentity::new("capacity");
-    assert!(
-        capacity
-            .transact(&config, |pinned, draft, _| {
-                let drop = ResolvedItemDrop {
-                    item_uid: "parcel".into(),
-                    quantity: 4_294_967_296,
-                    placement: Placement::Random,
-                    destination: None,
-                    target: None,
-                };
-                apply_item(
-                    draft,
-                    ItemDropApply {
-                        outcome: &drop,
-                        origin: &owner(pinned, "mover").location,
-                        origin_item_id: "mover",
-                    },
-                    &config,
-                    &mut capacity_identity,
-                    &mut random,
-                )
-            })
-            .is_err()
+    let error = capacity
+        .transact(&config, |pinned, draft, _| {
+            let drop = ResolvedItemDrop {
+                item_uid: "parcel".into(),
+                quantity: 4_294_967_296,
+                placement: Placement::Random,
+                destination: None,
+                target: None,
+            };
+            apply_item(
+                draft,
+                ItemDropApply {
+                    outcome: &drop,
+                    origin: &owner(pinned, "mover").location,
+                    origin_item_id: "mover",
+                },
+                &config,
+                &mut capacity_identity,
+                &mut random,
+            )
+        })
+        .expect_err("The complete oversized quantity must refuse");
+    assert_eq!(
+        serde_json::to_value(&error).unwrap()["domainData"],
+        json!({"reason":"board:full"})
     );
     assert_eq!(capacity.checkpoint(), &initial);
     assert_eq!(random, untouched);
     assert_eq!(capacity_identity.issue().unwrap(), "capacity:1");
+
+    // The internal placement cause remains native data; the TS domain error exposes
+    // only its own reason, including when an owned Inventory caused rejection.
+    let mut self_inventory = RuntimeDraft::new(initial.state.clone());
+    identity.begin_replay(Vec::new());
+    let error = apply_self(
+        &mut self_inventory,
+        &ResolvedSelfDrop {
+            owner_item_id: "carrier".into(),
+            placement: Placement::Drop,
+            destination: Some(DropDestination::Previous {
+                space: Some(ROOM.into()),
+            }),
+        },
+        &owner(&initial.state, "carrier").location,
+        &config,
+        &mut identity,
+        &mut SeededRandom::new("self-inventory"),
+    )
+    .expect_err("Self must not enter its own Inventory");
+    assert_eq!(
+        serde_json::to_value(&error).unwrap()["domainData"],
+        json!({"reason":"self-inventory"})
+    );
+    assert_eq!(self_inventory.state, initial.state);
+    assert!(self_inventory.facts.is_empty());
+    assert_eq!(identity.finish_replay().consumed, 0);
 
     let mut gated_source = source;
     gated_source["items"]["parcel"]["counters"][0]["initial"] = json!(0);

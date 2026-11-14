@@ -163,8 +163,8 @@ pub fn apply(
     }
     for branch in prepared {
         if candidate
-            .find_item_slot(&branch.subject.id, Some(&branch.subject.item_uid))
-            .is_none()
+            .find_item_slot(&branch.subject.id, None)
+            .is_none_or(|slot| candidate.state.items[slot].item_uid != branch.subject.item_uid)
         {
             return Ok(reject(InteractionFailure::SubjectChanged {
                 branch: branch.branch,

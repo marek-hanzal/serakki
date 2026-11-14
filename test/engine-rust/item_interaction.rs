@@ -184,7 +184,7 @@ fn semantic_move_and_exact_swap_return_canonical_actors_without_restarting_paid_
     let captured = reference(&initial.state, "mover");
     let target = owner(&initial.state, "carrier").clone();
     let jobs = initial.state.jobs.clone();
-    let mut runtime = Runtime::new(initial, "drops").unwrap();
+    let mut runtime = Runtime::new(initial.clone(), "drops").unwrap();
     let mut identity = RuntimeIdentity::new("drops");
     runtime
         .transact(&config, |_, draft, _| {
@@ -259,6 +259,10 @@ fn semantic_move_and_exact_swap_return_canonical_actors_without_restarting_paid_
             serakki_engine::cheat_remove::remove(draft, &reference, &config, false)
         })
         .unwrap_err();
+    assert_eq!(
+        serde_json::to_value(&refused).unwrap()["domainData"],
+        json!({})
+    );
     assert!(
         matches!(refused.kind, ErrorKind::Domain(domain) if matches!(domain.as_ref(), DomainError::CheatModeDisabled { .. }))
     );
@@ -292,6 +296,51 @@ fn semantic_move_and_exact_swap_return_canonical_actors_without_restarting_paid_
         event,
         GameEvent::JobCompleted(_) | GameEvent::ItemSpawned { .. }
     )));
+
+    // Identity matches first; a live hold then takes precedence over stale locations
+    // for either participant, for both exact tools and semantic player intent.
+    for held_id in ["mover", "carrier"] {
+        for kind in ["exact", "semantic"] {
+            let mut probe = initial.clone();
+            Rc::make_mut(&mut probe.state.items)
+                .iter_mut()
+                .find(|item| item.id == held_id)
+                .unwrap()
+                .item_hold_id = Some("owned-elsewhere".into());
+            let source = owner(&probe.state, "mover");
+            let target = owner(&probe.state, "carrier");
+            let mut source_reference = json!({"itemId":source.id,"location":source.location});
+            let mut target_reference = json!({"itemId":target.id});
+            if kind == "exact" {
+                source_reference["revision"] = json!(source.revision);
+                target_reference["revision"] = json!(target.revision);
+            } else {
+                source_reference["itemUid"] = json!(source.item_uid);
+                target_reference["itemUid"] = json!(target.item_uid);
+            }
+            let mut location = serde_json::to_value(&target.location).unwrap();
+            if held_id == "mover" {
+                source_reference["location"]["position"] = json!({"x":63,"y":63});
+            } else {
+                location["position"] = json!({"x":63,"y":63});
+            }
+            let command = command(
+                json!({"kind":kind,"source":source_reference,"target":{"kind":"slot","location":location,"occupant":target_reference}}),
+            );
+            let mut runtime = Runtime::new(probe.clone(), "precedence").unwrap();
+            identity.begin_replay(Vec::new());
+            assert!(matches!(
+                execute(&mut runtime, &command, &config, &mut identity).unwrap(),
+                DropResult::Reject {
+                    reason: DropRejectedReason::Blocked,
+                    ..
+                }
+            ));
+            assert_eq!(runtime.checkpoint(), &probe);
+            assert!(runtime.events().is_empty());
+            assert_eq!(identity.finish_replay().consumed, 0);
+        }
+    }
 }
 
 // The native Apply implementation already owns branch semantics. Its direct drop caller

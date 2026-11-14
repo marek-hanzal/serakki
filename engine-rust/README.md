@@ -309,13 +309,15 @@ owns the aggregate issue order, identity uniqueness and world occupancy checks.
 The internal [RustErrorSchema](../src/game-worker-shadow/schema/RustErrorSchema.ts)
 retains complete supported domain failure data separately from diagnostic messages and
 the unchanged client error protocol. Recorded failures compare actual TS fields, including
-RuntimeInvalid issues, nested placement causes and Interaction availability's exact deciding
+RuntimeInvalid issues, placement reasons and Interaction availability's exact deciding
 Rule/provenance/hint. Boolean checks and explanations share one Condition evaluator;
 explanation follows the same ordered witness search as TS without reevaluating the tree.
 The standalone recorded `internal.applyReceive` probe reaches that core refusal directly;
-it accepts distinct selected same-Board participants with exact references, without a
-Item-hold argument. It is absent from the Worker client protocol. Same-Item, cross-Space
-and missing-rule admission remain explicitly unsupported by this diagnostic operation.
+it accepts selected participants with exact revisions, without an Item-hold argument.
+It follows the direct TS core's admission: equal IDs reject before lookup/revision,
+missing rules retain their typed error, and selected cross-Space participants are accepted.
+The operation is absent from the Worker client protocol; ordinary player interaction
+retains its caller-owned Board admission.
 
 ## Validation scope
 

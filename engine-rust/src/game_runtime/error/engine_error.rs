@@ -11,14 +11,6 @@ use crate::line_run_failure::LineRunFailure;
 use crate::outcome_result::{
     DropDestinationFailure, OutcomeBlock, OutcomeBlockReason, OutcomeContextFailure,
 };
-use crate::prepared_outcome::Placement;
-
-fn placement_name(placement: &Placement) -> &'static str {
-    match placement {
-        Placement::Drop => "drop",
-        Placement::Random => "random",
-    }
-}
 
 fn branch_name(branch: InteractionBranch) -> &'static str {
     match branch {
@@ -36,50 +28,12 @@ fn omit_absent(mut data: Value) -> Value {
     data
 }
 
-fn placement_data(
-    item_uid: &str,
-    placement: &Placement,
-    quantity: u64,
-    remaining_quantity: u64,
-    reason: &str,
-) -> Value {
-    json!({
-        "itemUid": item_uid,
-        "placement": placement_name(placement),
-        "quantity": quantity,
-        "remainingQuantity": remaining_quantity,
-        "reason": reason,
-    })
-}
-
-fn block_data(reason: &OutcomeBlockReason) -> Option<Value> {
-    Some(omit_absent(match reason {
+fn block_data(reason: &OutcomeBlockReason) -> Value {
+    match reason {
         OutcomeBlockReason::ItemHeld { item_id } => json!({ "itemId": item_id }),
-        OutcomeBlockReason::OrderUnavailable { production_uid } => {
-            json!({ "productionUid": production_uid })
-        }
-        OutcomeBlockReason::MoveBlocked {
-            item_id,
-            item_uid,
-            reason,
-        } => json!({
-            "itemId": item_id,
-            "itemUid": item_uid,
-            "reason": reason.as_str(),
-        }),
-        OutcomeBlockReason::PlacementUnavailable {
-            item_uid,
-            placement,
-            quantity,
-            remaining_quantity,
-            ..
-        } => placement_data(
-            item_uid,
-            placement,
-            *quantity,
-            *remaining_quantity,
-            "board:full",
-        ),
+        OutcomeBlockReason::OrderUnavailable { .. } => json!({}),
+        OutcomeBlockReason::MoveBlocked { reason, .. } => json!({ "reason": reason.as_str() }),
+        OutcomeBlockReason::PlacementUnavailable { .. } => json!({ "reason": "board:full" }),
         OutcomeBlockReason::SpaceNotFound { space, space_uid } => {
             json!({ "space": space, "spaceUid": space_uid })
         }
@@ -126,46 +80,16 @@ fn block_data(reason: &OutcomeBlockReason) -> Option<Value> {
         } => json!({
             "ownerItemId": owner_item_id, "jobIds": job_ids,
         }),
-        OutcomeBlockReason::DropDestinationUnavailable {
-            owner_item_id,
-            reason,
-        } => {
-            let (reason, cause) = match reason {
-                DropDestinationFailure::MissingOwner => ("missing-owner", None),
-                DropDestinationFailure::MissingPrevious => ("missing-previous", None),
-                DropDestinationFailure::SelfInventory {
-                    item_uid,
-                    placement,
-                } => {
-                    let mut cause = placement_data(item_uid, placement, 1, 1, "inventory:self");
-                    cause["_tag"] = json!("PlacementUnavailableError");
-                    ("self-inventory", Some(cause))
-                }
-                DropDestinationFailure::Full { cause } => {
-                    let OutcomeBlockReason::PlacementUnavailable {
-                        item_uid,
-                        placement,
-                        quantity,
-                        remaining_quantity,
-                        ..
-                    } = &cause.reason
-                    else {
-                        return None;
-                    };
-                    let mut data = placement_data(
-                        item_uid,
-                        placement,
-                        *quantity,
-                        *remaining_quantity,
-                        "board:full",
-                    );
-                    data["_tag"] = json!("PlacementUnavailableError");
-                    ("full", Some(data))
-                }
+        OutcomeBlockReason::DropDestinationUnavailable { reason, .. } => {
+            let reason = match reason {
+                DropDestinationFailure::MissingOwner => "missing-owner",
+                DropDestinationFailure::MissingPrevious => "missing-previous",
+                DropDestinationFailure::SelfInventory { .. } => "self-inventory",
+                DropDestinationFailure::Full { .. } => "full",
             };
-            json!({ "ownerItemId": owner_item_id, "reason": reason, "cause": cause })
+            json!({ "reason": reason })
         }
-    }))
+    }
 }
 
 fn condition_data(reason: &ConditionFailure) -> Value {
@@ -256,6 +180,8 @@ pub enum DomainError {
         expected_revision: String,
         actual_revision: String,
     },
+    InteractionSameItem,
+    InteractionRuleNotFound,
     IdentityReplay {
         reason: IdentityReplayFailure,
     },
@@ -373,6 +299,8 @@ impl EngineError {
                     ErrorCode::InvalidRuntime
                 }
                 DomainError::RuntimeNotEmpty { .. }
+                | DomainError::InteractionSameItem
+                | DomainError::InteractionRuleNotFound
                 | DomainError::ActionLineUnavailable { .. }
                 | DomainError::ExactPlacementUnavailable { .. }
                 | DomainError::ConditionEvaluation { .. }
@@ -409,6 +337,8 @@ impl EngineError {
                 DomainError::ExactPlacementUnavailable { .. } => "PlacementUnavailableError",
                 DomainError::BoardItemReferenceConflict { .. } => "BoardItemReferenceConflictError",
                 DomainError::RevisionConflict { .. } => "RevisionConflictError",
+                DomainError::InteractionSameItem => "InteractionSameItemError",
+                DomainError::InteractionRuleNotFound => "InteractionRuleNotFoundError",
                 DomainError::IdentityReplay { .. } => "IdentityReplayError",
                 DomainError::ItemNotFound { .. } => "ItemNotFoundError",
                 DomainError::ProductionLineNotFound { .. } => "ProductionLineNotFoundError",
@@ -448,26 +378,12 @@ impl EngineError {
         Some(omit_absent(match domain.as_ref() {
             DomainError::RuntimeInvalid { result } => json!({ "result": result }),
             DomainError::RuntimeNotEmpty { item_count } => json!({ "itemCount": item_count }),
-            DomainError::ActionLineUnavailable { owner_item_id, .. } => {
-                json!({ "ownerItemId": owner_item_id })
+            DomainError::InteractionSameItem | DomainError::InteractionRuleNotFound => json!({}),
+            DomainError::ActionLineUnavailable { .. } | DomainError::CheatModeDisabled { .. } => {
+                json!({})
             }
-            DomainError::CheatModeDisabled { command } => json!({
-                "command": match command {
-                    CheatCommand::SpawnItem => "spawn-item",
-                    CheatCommand::RemoveItem => "remove-item",
-                    CheatCommand::SetTime => "set-time",
-                },
-            }),
             DomainError::BoardItemReferenceConflict { item_id } => json!({ "itemId": item_id }),
-            DomainError::RevisionConflict {
-                item_id,
-                expected_revision,
-                actual_revision,
-            } => json!({
-                "entityId": item_id,
-                "expectedRevision": expected_revision,
-                "actualRevision": actual_revision,
-            }),
+            DomainError::RevisionConflict { item_id, .. } => json!({ "entityId": item_id }),
             DomainError::IdentityReplay { reason } => match reason {
                 IdentityReplayFailure::Exhausted { consumed, provided } => json!({
                     "reason": "exhausted", "consumed": consumed, "provided": provided,
@@ -552,7 +468,7 @@ impl EngineError {
                     "inputIndex": input_index,
                 })
             }
-            DomainError::Blocked(reason) => return block_data(reason),
+            DomainError::Blocked(reason) => block_data(reason),
         }))
     }
 }

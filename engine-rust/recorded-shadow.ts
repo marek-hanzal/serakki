@@ -40,6 +40,7 @@ import { RustErrorSchema } from "~/game-worker-shadow/schema/RustErrorSchema";
 import type { GameWorkerShadowIntent } from "~/game-worker-shadow/type/GameWorkerShadowIntent";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { OutcomeFixtureSchema } from "./outcomes-shadow";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 type Operation =
 	| Extract<
@@ -964,6 +965,15 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 			},
 			{
 				command: {
+					op: "cheat.setWorldTime",
+					payload: {
+						time: 900,
+					},
+				},
+				errorTag: "CheatModeDisabledError",
+			},
+			{
+				command: {
 					op: "studio.resetSpace",
 					payload: {
 						space: home,
@@ -1708,6 +1718,232 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 					checkFn: (value, runtime) => {
 						assert.equal(value, true);
 						assert.equal(runtime.entrySeen, true);
+					},
+				},
+			],
+		});
+	}
+	// Drag rejection hides block details. Direct core calls must retain the exact
+	// authored error payload and roll back the cursor/revisions as well as the world.
+	const blockedOutcomes: readonly {
+		name: string;
+		sourceId: string;
+		outcome: Exclude<
+			OutcomeSchema.Type,
+			{
+				type: "move";
+			}
+		>;
+		errorTag: string;
+	}[] = [
+		{
+			name: "busy-order",
+			sourceId: "carrier",
+			outcome: {
+				type: "order",
+				target: {
+					type: "self",
+				},
+				productionUid: "carrier-idle",
+			},
+			errorTag: "OrderUnavailableError",
+		},
+		{
+			name: "spawn-capacity",
+			sourceId: "mover",
+			outcome: {
+				type: "item",
+				subject: "item",
+				itemUid: "contact",
+				placement: "drop",
+				quantity: {
+					min: 64,
+					max: 64,
+				},
+			},
+			errorTag: "PlacementUnavailableError",
+		},
+		{
+			name: "self-drop-full",
+			sourceId: "mover",
+			outcome: {
+				type: "item",
+				subject: "self",
+				placement: "drop",
+				destination: "previous",
+			},
+			errorTag: "DropDestinationUnavailableError",
+		},
+	];
+	for (const scenario of blockedOutcomes) {
+		const world = structuredClone(movement);
+		const source = world.config.items[scenario.sourceId];
+		assert.ok(source);
+		source.interactions = [
+			{
+				uid: "blocked",
+				on: "apply",
+				selector: {
+					type: "item",
+					itemUid: "contact",
+				},
+				dragged: {
+					type: "sequence",
+					outcome: [
+						scenario.outcome,
+					],
+				},
+			},
+		];
+		if (scenario.name === "self-drop-full") {
+			const room = world.config.spaces.find(({ uid }) => uid === "room");
+			const occupant = world.state.items.find(({ id }) => id === "descendant");
+			assert.ok(room && occupant);
+			room.width = room.height = 1;
+			occupant.location.position = {
+				x: 0,
+				y: 0,
+			};
+		}
+		traces.push({
+			name: `interaction-block-wire-${scenario.name}`,
+			config: world.config,
+			initial: {
+				kind: "restore",
+				state: world.state,
+			},
+			steps: [
+				{
+					commandFn: (runtime) => ({
+						op: "internal.applyReceive",
+						payload: {
+							sourceItemId: scenario.sourceId,
+							sourceRevision: itemFn(runtime, scenario.sourceId).revision,
+							targetItemId: "goal",
+							targetRevision: itemFn(runtime, "goal").revision,
+						},
+					}),
+					errorTag: scenario.errorTag,
+				},
+				{
+					command: {
+						op: "game.acknowledgeEntry",
+						payload: {},
+					},
+				},
+			],
+		});
+	}
+	for (const scenario of [
+		{
+			name: "same-item",
+			targetId: "mover",
+			errorTag: "InteractionSameItemError",
+		},
+		{
+			name: "missing-rule",
+			targetId: "goal",
+			errorTag: "InteractionRuleNotFoundError",
+		},
+		{
+			name: "cross-space",
+			targetId: "remote-goal",
+			errorTag: undefined,
+		},
+	] as const) {
+		const world = structuredClone(movement);
+		const source = world.config.items.mover;
+		const target = world.config.items.contact;
+		const sourceState = world.state.items.find(({ id }) => id === "mover");
+		assert.ok(source && target && sourceState?.counters?.gate);
+		sourceState.counters.gate.value = 1;
+		if (scenario.name === "missing-rule") {
+			delete source.interactions;
+			delete target.interactions;
+		}
+		traces.push({
+			name: `direct-interaction-admission-${scenario.name}`,
+			config: world.config,
+			initial: {
+				kind: "restore",
+				state: world.state,
+			},
+			steps: [
+				{
+					commandFn: (runtime) => ({
+						op: "internal.applyReceive",
+						payload: {
+							sourceItemId: "mover",
+							sourceRevision: itemFn(runtime, "mover").revision,
+							targetItemId: scenario.targetId,
+							targetRevision: itemFn(runtime, scenario.targetId).revision,
+						},
+					}),
+					...(scenario.errorTag === undefined
+						? {}
+						: {
+								errorTag: scenario.errorTag,
+							}),
+				},
+				...(scenario.name === "same-item"
+					? ([
+							{
+								command: {
+									op: "internal.applyReceive",
+									payload: {
+										sourceItemId: "mover",
+										sourceRevision: "stale",
+										targetItemId: "mover",
+										targetRevision: "stale",
+									},
+								},
+								errorTag: "InteractionSameItemError",
+							},
+							{
+								command: {
+									op: "internal.applyReceive",
+									payload: {
+										sourceItemId: "absent",
+										sourceRevision: "stale",
+										targetItemId: "absent",
+										targetRevision: "stale",
+									},
+								},
+								errorTag: "InteractionSameItemError",
+							},
+						] satisfies Step[])
+					: []),
+				...(scenario.name === "missing-rule"
+					? (
+							[
+								"source",
+								"target",
+							] as const
+						).map(
+							(stale): Step => ({
+								commandFn: (runtime) => ({
+									op: "internal.applyReceive",
+									payload: {
+										sourceItemId: "mover",
+										sourceRevision:
+											stale === "source"
+												? "stale"
+												: itemFn(runtime, "mover").revision,
+										targetItemId: "goal",
+										targetRevision:
+											stale === "target"
+												? "stale"
+												: itemFn(runtime, "goal").revision,
+									},
+								}),
+								errorTag: "RevisionConflictError",
+							}),
+						)
+					: []),
+				{
+					command: {
+						op: "game.acknowledgeEntry",
+						payload: {},
 					},
 				},
 			],

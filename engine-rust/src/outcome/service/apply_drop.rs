@@ -1,3 +1,4 @@
+use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
@@ -52,8 +53,19 @@ fn random_index(random: &mut SeededRandom, length: usize) -> usize {
     index.min(length - 1)
 }
 
-fn distance(left: &Position, right: &Position) -> u128 {
-    u128::from(left.x.abs_diff(right.x)) + u128::from(left.y.abs_diff(right.y))
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "JS Number arithmetic owns placement rank: admitted coordinates convert exactly, while their Manhattan sum may round and select a row/column tie."
+)]
+fn distance(left: &Position, right: &Position) -> f64 {
+    (left.x as f64 - right.x as f64).abs() + (left.y as f64 - right.y as f64).abs()
+}
+
+fn compare_position(left: &Position, right: &Position, origin: &Position) -> Ordering {
+    distance(left, origin)
+        .total_cmp(&distance(right, origin))
+        .then_with(|| left.y.cmp(&right.y))
+        .then_with(|| left.x.cmp(&right.x))
 }
 
 /// Capacity is admitted before random origins or identities. Every random origin includes
@@ -92,9 +104,7 @@ fn locations(
         .expect("Complete capacity admission bounds quantity by an allocated Vec length");
     match placement {
         Placement::Drop => {
-            free.sort_by_key(|position| {
-                (distance(position, &origin.position), position.y, position.x)
-            });
+            free.sort_by(|left, right| compare_position(left, right, &origin.position));
             free.truncate(quantity);
             Ok(free)
         }
@@ -105,9 +115,7 @@ fn locations(
                 let nearest = free
                     .iter()
                     .enumerate()
-                    .min_by_key(|(_, position)| {
-                        (distance(position, origin), position.y, position.x)
-                    })
+                    .min_by(|(_, left), (_, right)| compare_position(left, right, origin))
                     .map(|(index, _)| index)
                     .expect("Complete capacity was admitted");
                 placed.push(free.remove(nearest));
