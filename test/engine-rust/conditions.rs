@@ -1,6 +1,8 @@
 use std::rc::Rc;
 
-use serakki_engine::condition::{evaluate_condition, evaluate_condition_context};
+use serakki_engine::condition::{
+    evaluate_condition, evaluate_condition_context, explain_condition_context,
+};
 use serakki_engine::condition_failure::ConditionFailure;
 use serakki_engine::counter::CounterNumber;
 use serakki_engine::engine_error::{DomainError, ErrorKind};
@@ -140,10 +142,29 @@ fn numeric_counter_absence_disables_the_whole_condition_before_or_and_not() {
     }
     let config = config(json!([
         {"uid":"absent","root":{"type":"has-counter","counterUid":"charge","not":true}},
-        {"uid":"present","root":{"type":"has-counter","counterUid":"charge"}}
+        {"uid":"present","root":{"type":"has-counter","counterUid":"charge"}},
+        {"uid":"hinted-missing","root":{"type":"group","uid":"missing","operator":"and","children":[
+            {"type":"counter","counterUid":"charge","min":1},
+            {"type":"counter","counterUid":"charge","min":2,"hint":"Need some charge"}
+        ]}}
     ]));
     assert!(evaluate_condition(&config, &state, &state.items[0], "absent").unwrap());
     assert!(!evaluate_condition(&config, &state, &state.items[0], "present").unwrap());
+    assert!(!evaluate_condition(&config, &state, &state.items[0], "hinted-missing").unwrap());
+    let explanation = explain_condition_context(
+        &config,
+        &state,
+        "workshop",
+        &state.items[0],
+        "hinted-missing",
+        &state,
+        &state.items[0].location,
+    )
+    .unwrap();
+    assert!(!explanation.active);
+    assert_eq!(explanation.rule_set_uid.as_deref(), Some("missing"));
+    assert_eq!(explanation.rule_index, 1);
+    assert_eq!(explanation.hint.as_deref(), Some("Need some charge"));
     assert_eq!(state, before);
 }
 

@@ -477,6 +477,7 @@ fn evaluate<'a>(context: &Evaluation<'a>, explain: bool) -> Result<Observation<'
     let steps = admit_condition(&condition["root"], context)?;
     // Numeric availability belongs to the complete Condition, before every AND/OR/NOT.
     // Presence tests remain ordinary booleans and never require the Counter to exist.
+    let mut missing_counter = None;
     for step in &steps {
         if let Step::Rule {
             rule: Rule::Counter { counter_uid, .. },
@@ -490,14 +491,24 @@ fn evaluate<'a>(context: &Evaluation<'a>, explain: bool) -> Result<Observation<'
                 .as_ref()
                 .is_none_or(|counters| !counters.contains_key(counter_uid))
         {
-            return Ok(Observation {
-                active: false,
-                witness: Witness {
-                    provenance: *provenance,
-                    hint: *hint,
-                },
-            });
+            let witness = Witness {
+                provenance: *provenance,
+                hint: *hint,
+            };
+            missing_counter.get_or_insert(witness);
+            // Explanation may prefer a later missing input with an authored hint;
+            // boolean-only admission stops at the first missing numeric input.
+            if !explain || hint.is_some() {
+                missing_counter = Some(witness);
+                break;
+            }
         }
+    }
+    if let Some(witness) = missing_counter {
+        return Ok(Observation {
+            active: false,
+            witness,
+        });
     }
     evaluate_steps(&steps, context, explain)
 }
