@@ -14,16 +14,30 @@ import { createEngineBenchmarkConfigFn } from "~/serakki-utils/fn/createEngineBe
 import { EngineBenchmarkResultSchema } from "~/serakki-utils/schema/EngineBenchmarkResultSchema";
 
 const root = resolve(import.meta.dirname, "..");
+const includeCpp = process.argv.includes("--cpp");
+const nativeBackends = includeCpp
+	? ([
+			"rust",
+			"cpp",
+		] as const)
+	: ([
+			"rust",
+		] as const);
+const nativeArtifacts = Object.fromEntries(
+	nativeBackends.map((backend) => [
+		backend,
+		`.out/engine-${backend}/native/serakki-engine.node`,
+	]),
+);
 const output = resolve(
 	root,
-	".out/engine-rust/benchmark",
+	includeCpp ? ".out/engine-cpp/benchmark" : ".out/engine-rust/benchmark",
 	new Date().toISOString().replaceAll(":", "-"),
 );
 await mkdir(output, {
 	recursive: true,
 });
 const hashFn = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
-const nativeArtifact = ".out/engine-rust/native/serakki-engine.node";
 const fingerprintFn = async () => {
 	const files = execFileSync(
 		"git",
@@ -34,6 +48,12 @@ const fingerprintFn = async () => {
 			"-z",
 			"--",
 			"engine-rust",
+			...(includeCpp
+				? [
+						"engine-cpp",
+						"test/engine-cpp",
+					]
+				: []),
 			"src/serakki-utils/constant/EngineBenchmarkScenarios.ts",
 			"src/serakki-utils/fn/createEngineBenchmarkConfigFn.ts",
 			"src/serakki-utils/type/EngineBenchmarkScenario.ts",
@@ -52,7 +72,7 @@ const fingerprintFn = async () => {
 	)
 		.split("\0")
 		.filter(Boolean);
-	files.push(nativeArtifact);
+	files.push(...Object.values(nativeArtifacts));
 	const hashes: Record<string, string> = {};
 	for (const file of [
 		...new Set(files),
@@ -62,7 +82,7 @@ const fingerprintFn = async () => {
 			hashes[file] = hashFn(await readFile(resolve(root, file)));
 		} catch (cause) {
 			if (
-				file === nativeArtifact ||
+				Object.values(nativeArtifacts).includes(file) ||
 				!match(cause)
 					.with(
 						{
@@ -105,7 +125,9 @@ const dirty = execFileSync(
 	},
 );
 const prepareOnly = process.argv.includes("--prepare-only");
-const selected = process.argv.slice(2).filter((argument) => argument !== "--prepare-only");
+const selected = process.argv
+	.slice(2)
+	.filter((argument) => argument !== "--prepare-only" && argument !== "--cpp");
 const powerBefore =
 	platform() === "darwin"
 		? execFileSync(
@@ -159,8 +181,14 @@ await build({
 	},
 });
 const runner = resolve(output, "build/benchmark-kernel.mjs");
-const modulePath = resolve(output, "serakki-engine.node");
-await copyFile(resolve(root, nativeArtifact), modulePath);
+const modulePaths = Object.fromEntries(
+	nativeBackends.map((backend) => [
+		backend,
+		resolve(output, backend === "rust" ? "serakki-engine.node" : "serakki-engine-cpp.node"),
+	]),
+);
+for (const backend of nativeBackends)
+	await copyFile(resolve(root, nativeArtifacts[backend]), modulePaths[backend]);
 const bundleHash = hashFn(await readFile(runner));
 const sourceMapHash = hashFn(await readFile(`${runner}.map`));
 assert.equal(
@@ -204,7 +232,12 @@ await writeFile(
 	)}\n`,
 );
 console.error(`Frozen benchmark run: ${output}`);
-const runFn = async (mode: string, input: string, target: string) => {
+const runFn = async (
+	mode: string,
+	input: string,
+	target: string,
+	nativeBackend: "rust" | "cpp" = "rust",
+) => {
 	const log = `${target}.log`;
 	const started = performance.now();
 	await new Promise<void>((resolveFn, rejectFn) => {
@@ -215,7 +248,7 @@ const runFn = async (mode: string, input: string, target: string) => {
 				mode,
 				input,
 				target,
-				modulePath,
+				modulePaths[nativeBackend],
 			],
 			{
 				cwd: root,
@@ -342,11 +375,12 @@ const verifyInputsFn = async () => {
 			expected,
 			`Measured build input changed: ${path}`,
 		);
-	assert.equal(
-		hashFn(await readFile(modulePath)),
-		before.inputs[nativeArtifact],
-		"Frozen native Rust artifact changed",
-	);
+	for (const backend of nativeBackends)
+		assert.equal(
+			hashFn(await readFile(modulePaths[backend])),
+			before.inputs[nativeArtifacts[backend]],
+			`Frozen native ${backend} artifact changed`,
+		);
 };
 const machine = `${cpus()[0]?.model}; ${cpus().length} CPUs; ${(totalmem() / 1024 ** 3).toFixed(0)} GiB; ${platform()} ${arch()} ${release()}`;
 if (prepareOnly) {
@@ -379,6 +413,7 @@ const resultSchema = z.strictObject({
 	backend: z.enum([
 		"ts",
 		"rust",
+		"cpp",
 		"parity",
 	]),
 	core: EngineBenchmarkResultSchema,
@@ -396,37 +431,62 @@ const resultSchema = z.strictObject({
 type Result = z.infer<typeof resultSchema>;
 const parity = new Map<string, Result>();
 for (const input of inputs) {
-	console.error(`Full checkpoint/event parity before timing: ${input.name}`);
-	const target = resolve(output, `${input.name}.parity.json`);
-	await runFn("parity", input.path, target);
-	const result = resultSchema.parse(JSON.parse(await readFile(target, "utf8")));
-	parity.set(input.name, result);
+	for (const backend of nativeBackends) {
+		console.error(`Full checkpoint/event parity before timing: ${input.name}/${backend}`);
+		const target = resolve(output, `${input.name}.${backend}.parity.json`);
+		await runFn("parity", input.path, target, backend);
+		const result = resultSchema.parse(JSON.parse(await readFile(target, "utf8")));
+		parity.set(`${input.name}:${backend}`, result);
+	}
 }
 const results: {
 	repeat: number;
 	totalMs: number;
 	result: Result;
 }[] = [];
-// Both orders occur in fresh processes. No test, build or other timing runs alongside this loop.
-for (const repeat of [
-	0,
-	1,
-]) {
+// Rotate three backends through every position; paired runs retain both orders.
+// No test, build or profiler runs alongside these fresh timing processes.
+const orders = includeCpp
+	? [
+			[
+				"ts",
+				"rust",
+				"cpp",
+			],
+			[
+				"rust",
+				"cpp",
+				"ts",
+			],
+			[
+				"cpp",
+				"ts",
+				"rust",
+			],
+		]
+	: [
+			[
+				"ts",
+				"rust",
+			],
+			[
+				"rust",
+				"ts",
+			],
+		];
+for (const [repeat, order] of orders.entries()) {
 	for (const input of inputs) {
-		for (const backend of repeat === 0
-			? [
-					"ts",
-					"rust",
-				]
-			: [
-					"rust",
-					"ts",
-				]) {
-			console.error(`Timing ${input.name}/${backend}, repeat ${repeat + 1}/2`);
+		for (const backend of order) {
+			console.error(`Timing ${input.name}/${backend}, repeat ${repeat + 1}/${orders.length}`);
 			const target = resolve(output, `${input.name}.${backend}.${repeat + 1}.json`);
-			const totalMs = await runFn(backend, input.path, target);
+			const totalMs = await runFn(
+				backend,
+				input.path,
+				target,
+				backend === "cpp" ? "cpp" : "rust",
+			);
 			const result = resultSchema.parse(JSON.parse(await readFile(target, "utf8")));
-			const expected = parity.get(input.name);
+			const expected = parity.get(`${input.name}:${backend === "cpp" ? "cpp" : "rust"}`);
 			assert.ok(expected);
 			assert.equal(
 				result.core.finalStateHash,
@@ -498,11 +558,11 @@ const numberFn = (value: number) => value.toFixed(2);
 const report = [
 	`# Engine benchmark — ${machine}`,
 	"",
-	`TS ↔ native Rust release; Node ${process.version}; ${manifest.locale}. Two fresh-process repeats in TS/Rust then Rust/TS order.`,
+	`TS ↔ native Rust${includeCpp ? " ↔ native C++" : ""} release; Node ${process.version}; ${manifest.locale}. ${includeCpp ? "Three fresh-process repeats rotate TS/Rust/C++, Rust/C++/TS, C++/TS/Rust." : "Two fresh-process repeats in TS/Rust then Rust/TS order."}`,
 	"",
 	"Both kernels resume the same post-setup checkpoint with identical revisions, a fresh common identity namespace and a reset common gameplay seed. Each run uses 350 warmup and 700 measured fixed steps. A separate 1,050-step preflight per scenario compares every complete State, commit sequence and ordered event before timing. Measured final hashes and two renewal cycles of Moves, interactions, Jobs and hits must match.",
 	"",
-	"Core is TS advanceRuntimeElapsedFx versus Rust Engine.apply (including its request decode and candidate validation). Snapshot adapter additionally includes complete State projection/serialization and JSON.parse on both sides. Timings share that snapshot-processing loop: later serialization can affect the next core sample. Snapshot-reader schema checks and differential comparisons are outside the timed interval. This is a headless continuation benchmark; it excludes Worker/client queries, rendering and host saves.",
+	"Core is TS advanceRuntimeElapsedFx versus native Engine.apply (including its request decode and candidate validation). Snapshot adapter additionally includes complete State projection/serialization and JSON.parse on each side. Timings share that snapshot-processing loop: later serialization can affect the next core sample. Snapshot-reader schema checks and differential comparisons are outside the timed interval. This is a headless continuation benchmark; it excludes Worker/client queries, rendering and host saves.",
 	"",
 	"| Scenario | Engine | Repeat | Items | Core mean ms | Core P95 ms | Core P99 ms | Core max ms | Core >100 ms % | Snapshot mean ms | Snapshot P95 ms | Snapshot P99 ms | Total s |",
 	"| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
@@ -511,7 +571,7 @@ const report = [
 			`| ${r.core.name} | ${r.backend} | ${repeat} | ${r.core.items} | ${numberFn(r.core.mean)} | ${numberFn(r.core.p95)} | ${numberFn(r.core.p99)} | ${numberFn(r.core.max)} | ${numberFn(r.core.overBudget)} | ${numberFn(r.adapter.mean)} | ${numberFn(r.adapter.p95)} | ${numberFn(r.adapter.p99)} | ${numberFn(totalMs / 1000)} |`,
 	),
 	"",
-	`Source: ${head}; input hash: ${sourceHash}; raw results and frozen bundle: \`.out/engine-rust/benchmark/\`.`,
+	`Source: ${head}; input hash: ${sourceHash}; raw results and frozen bundle: \`.out/engine-${includeCpp ? "cpp" : "rust"}/benchmark/\`.`,
 	"",
 ].join("\n");
 await writeFile(resolve(output, "report.md"), report);

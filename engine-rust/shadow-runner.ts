@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import { match } from "ts-pattern";
 
 const root = resolve(import.meta.dirname, "..");
+const backend = process.env.SERAKKI_NATIVE_ENGINE_BINDING === "cpp" ? "cpp" : "rust";
 const fingerprintFn = async () => {
 	const files = execFileSync(
 		"git",
@@ -18,6 +19,12 @@ const fingerprintFn = async () => {
 			"src",
 			"engine-rust",
 			"test/engine-rust",
+			...(backend === "cpp"
+				? [
+						"engine-cpp",
+						"test/engine-cpp",
+					]
+				: []),
 			"Argcfile.sh",
 			"mise.toml",
 			"package.json",
@@ -31,7 +38,7 @@ const fingerprintFn = async () => {
 	)
 		.split("\0")
 		.filter(Boolean);
-	files.push(".out/engine-rust/native/serakki-engine.node");
+	files.push(`.out/engine-${backend}/native/serakki-engine.node`);
 	const hash = createHash("sha256");
 	for (const path of [
 		...new Set(files),
@@ -149,13 +156,14 @@ const conditions = await Effect.runPromise(
 const recorded = await Effect.runPromise(runRecordedShadowFx(blockedFixture, outcomeInputs[1]));
 const after = await fingerprintFn();
 assert.equal(after, before, "Source inputs changed during shadow replay; result is not comparable");
-const output = resolve(root, ".out/engine-rust/shadow");
+const output = resolve(root, `.out/engine-${backend}/shadow`);
 await mkdir(output, {
 	recursive: true,
 });
 const locale = new Intl.Collator().resolvedOptions().locale;
 const report = JSON.stringify(
 	{
+		backend,
 		head,
 		dirty,
 		toolchain: {
@@ -192,7 +200,7 @@ const report = JSON.stringify(
 await writeFile(resolve(output, "result.json"), report);
 await writeFile(resolve(output, `result-${locale}.json`), report);
 console.log(
-	`TS ↔ native Rust: ${rows.length} controls, ${production.operations.length} paid starts, ${completion.traces.reduce((sum, trace) => sum + trace.operations, 0)} completion/Tick, ${autonomy.traces.reduce((sum, trace) => sum + trace.operations, 0)} autonomous and ${[
+	`TS ↔ native ${backend === "cpp" ? "C++" : "Rust"}: ${rows.length} controls, ${production.operations.length} paid starts, ${completion.traces.reduce((sum, trace) => sum + trace.operations, 0)} completion/Tick, ${autonomy.traces.reduce((sum, trace) => sum + trace.operations, 0)} autonomous and ${[
 		...spaces.traces,
 		...movement.traces,
 		...remaining.traces,

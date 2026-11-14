@@ -8,7 +8,7 @@ class GameConfig;
 
 // Static failure is ordered admission data. Compilation cannot move a later error
 // before an earlier live-context check at evaluation time.
-[[nodiscard]] ConditionProgram compile_condition(const nlohmann::json &source,
+[[nodiscard]] ConditionProgram compile_condition(const nlohmann::ordered_json &source,
                                                  const GameConfig &config,
                                                  std::pmr::memory_resource *memory);
 } // namespace serakki

@@ -25,6 +25,7 @@ namespace serakki {
 // This owner does not admit or repair externally supplied data.
 struct RuntimeState {
   private:
+    std::shared_ptr<RuntimeMemory> memory_;
     std::shared_ptr<SymbolTable> symbols_;
 
     static std::shared_ptr<SymbolTable> checked_symbols(std::shared_ptr<SymbolTable> symbols) {
@@ -36,9 +37,9 @@ struct RuntimeState {
 
   public:
     RuntimeState(const std::shared_ptr<RuntimeMemory> &memory, std::shared_ptr<SymbolTable> symbols)
-        : symbols_(checked_symbols(std::move(symbols))), item_slots(memory), item_order(memory),
-          free_item_slots(memory), counters(memory), inventories(memory), schedules(memory),
-          jobs(memory), spaces(memory), atmospheres(memory) {}
+        : memory_(memory), symbols_(checked_symbols(std::move(symbols))), item_slots(memory),
+          item_order(memory), free_item_slots(memory), counters(memory), inventories(memory),
+          schedules(memory), jobs(memory), spaces(memory), atmospheres(memory) {}
 
     GameTime time;
     IdentityText current_space;
@@ -60,6 +61,7 @@ struct RuntimeState {
     PagedArray<RuntimeAtmosphere> atmospheres;
 
     [[nodiscard]] SymbolTable &symbols() const noexcept { return *symbols_; }
+    [[nodiscard]] const std::shared_ptr<RuntimeMemory> &memory() const noexcept { return memory_; }
 
     [[nodiscard]] std::size_t item_count() const noexcept { return item_order.size(); }
 
@@ -70,14 +72,14 @@ struct RuntimeState {
 
     [[nodiscard]] const RuntimeItem &item(ItemHandle handle) const {
         const auto &value = item_slots.at(handle.slot);
-        if (value.generation != handle.generation) {
+        if (!value.id.present() || value.generation != handle.generation) {
             throw std::logic_error("Runtime order addresses a retired Item generation");
         }
         return value;
     }
 
-    // Invalid intermediate candidates may contain duplicate external identities;
-    // exact reads retain canonical first-occurrence behavior until final admission.
+    // Counter writes select the first exact ID+UID pair. Reference/Move/Order
+    // admission instead reads the first ID alone, then checks its definition.
     [[nodiscard]] std::optional<ItemHandle> find_item(const IdentityText &id,
                                                       Symbol uid = {}) const {
         for (std::size_t ordinal = 0; ordinal < item_count(); ++ordinal) {

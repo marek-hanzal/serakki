@@ -36,6 +36,7 @@ class ConditionEvaluator {
   public:
     ConditionEvaluator(const GameConfig &config, std::shared_ptr<RuntimeMemory> memory,
                        EngineProfile *profile = nullptr);
+    [[nodiscard]] const std::shared_ptr<RuntimeMemory> &memory() const noexcept { return memory_; }
     [[nodiscard]] std::expected<ConditionResult, ConditionError>
     evaluate(Symbol condition_uid, const ConditionContext &context, bool explain = false,
              std::uint64_t tick = 0);

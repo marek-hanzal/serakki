@@ -142,6 +142,14 @@ template <typename T, std::size_t PageSize = 64> class PagedArray {
         root_->size = next_size;
     }
 
+    void erase_at(std::size_t index) {
+        check_index(index);
+        for (std::size_t next = index + 1; next < size(); ++next) {
+            set(next - 1, at(next));
+        }
+        pop_back();
+    }
+
   private:
     template <typename Value, typename... Args> Value *create(Args &&...args) {
         void *storage = memory_->allocate(sizeof(Value), alignof(Value));

@@ -124,7 +124,7 @@ const readMeasuredFn = (source: string) => {
 	assert.equal(parsed.applied.outcome.kind, "ok", JSON.stringify(parsed.applied.outcome));
 	return parsed;
 };
-const rustFx = (input: Prepared) =>
+const nativeFx = (input: Prepared) =>
 	Effect.acquireRelease(
 		Effect.sync(() => {
 			return loadNativeRustEngineFn(process.argv[5]).fromBootstrapFn(
@@ -265,8 +265,8 @@ const prepareFx = (input: EngineBenchmarkInputSchema.Type) =>
 		);
 	});
 
-/** TS and Rust resume the same receipt once; no measured step is rebased. */
-const runCycleFx = (input: Prepared, mode: "ts" | "rust" | "parity") =>
+/** Every backend resumes the same receipt once; no measured step is rebased. */
+const runCycleFx = (input: Prepared, mode: "ts" | "rust" | "cpp" | "parity") =>
 	Effect.gen(function* () {
 		const acquiredAt = performance.now();
 		const config = prepareGameConfigFn(input.config);
@@ -305,13 +305,14 @@ const runCycleFx = (input: Prepared, mode: "ts" | "rust" | "parity") =>
 			input.checkpoint.state,
 		);
 		const tsRestoreMs = performance.now() - acquiredAt;
-		const rustAt = performance.now();
-		const rust = mode === "ts" ? undefined : yield* rustFx(input);
-		if (rust !== undefined) {
-			const checkpoint: unknown = JSON.parse(rust.checkpoint_json());
+		const nativeAt = performance.now();
+		const native = mode === "ts" ? undefined : yield* nativeFx(input);
+		if (native !== undefined) {
+			const checkpoint: unknown = JSON.parse(native.checkpoint_json());
 			assert.deepEqual(checkpoint, input.checkpoint);
 		}
-		const startupMs = mode === "rust" ? performance.now() - rustAt : tsRestoreMs;
+		const startupMs =
+			mode === "rust" || mode === "cpp" ? performance.now() - nativeAt : tsRestoreMs;
 		const scheduler = yield* createGameWorkerSchedulerFx();
 		let identity = 0;
 		return yield* Effect.gen(function* () {
@@ -331,10 +332,10 @@ const runCycleFx = (input: Prepared, mode: "ts" | "rust" | "parity") =>
 				let measured: z.infer<typeof measuredSchema>;
 				let adapterMs: number;
 				let outputBytes: number;
-				if (mode === "rust") {
-					assert.ok(rust);
+				if (mode === "rust" || mode === "cpp") {
+					assert.ok(native);
 					const at = performance.now();
-					const source = rust.apply_measured_json(operation);
+					const source = native.apply_measured_json(operation);
 					const raw: unknown = JSON.parse(source);
 					adapterMs = performance.now() - at;
 					outputBytes = Buffer.byteLength(source);
@@ -363,8 +364,8 @@ const runCycleFx = (input: Prepared, mode: "ts" | "rust" | "parity") =>
 					measured = measuredSchema.parse(raw);
 					if (mode === "parity") {
 						assert.deepEqual(measured, raw, "Benchmark reader repaired the TS output");
-						assert.ok(rust);
-						const observed = readMeasuredFn(rust.apply_measured_json(operation));
+						assert.ok(native);
+						const observed = readMeasuredFn(native.apply_measured_json(operation));
 						assert.deepEqual(
 							observed.applied,
 							measured.applied,
@@ -478,6 +479,7 @@ const mode = z
 		"prepare",
 		"ts",
 		"rust",
+		"cpp",
 		"parity",
 	])
 	.parse(process.argv[2]);

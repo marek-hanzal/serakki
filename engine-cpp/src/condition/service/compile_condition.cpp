@@ -10,7 +10,7 @@
 namespace serakki {
 namespace {
 
-using Json = nlohmann::json;
+using Json = nlohmann::ordered_json;
 struct InvalidCondition final : std::exception {
     explicit InvalidCondition(const char *message) noexcept : diagnostic(message) {}
     [[nodiscard]] const char *what() const noexcept override { return diagnostic; }

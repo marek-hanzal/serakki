@@ -27,6 +27,47 @@ Windows remains a later portability target. Linux builds and tuning are outside
 this implementation's scope. Tool versions belong to `mise.toml`; executable
 repository operations belong only to `Argcfile.sh`.
 
+## Native host
+
+[`native-addon/addon.cpp`](native-addon/addon.cpp) is the exact Node-API entrypoint
+for this implementation. This narrow native boundary uses the stable C Node-API 8
+surface from the pinned local Node installation; it introduces no addon framework
+or gameplay policy. One `NativeEngine` owns one sequential core on its Node event
+loop. Tagged receivers prevent foreign objects from being unwrapped, `free()` is
+idempotent, and environment/instance finalization releases native ownership.
+
+`argc cpp-native-build` prepares
+`.out/engine-cpp/native/serakki-engine.node` on macOS arm64. Its
+`--adapter-only` flag compiles the host boundary while the core is being completed;
+it does not publish a loadable addon. `argc cpp-shadow` builds the addon and runs
+the existing TS/native trace corpus with `SERAKKI_NATIVE_ENGINE_BINDING=cpp`.
+The same traces and public ABI serve both native implementations.
+
+The module exports `NativeEngine`, constructed from a normalized bootstrap JSON
+string, and `NativeEngine.fromSession(sessionJson, identitiesJson)`. Its
+`bootstrap_json`, `apply_json`, `apply_measured_json`, `apply_recorded_json`,
+`apply_recorded_measured_json`, `checkpoint_json`, and `free` methods retain the
+existing native loader ABI. Constructors optionally accept one diagnostics JSON
+string, for example `{"profile":"trace","traceCapacity":4096}`; omission selects
+`off` and zero trace capacity. `diagnostics_json()` returns the core's diagnostic
+projection. JSON arguments are primitive strings; the adapter does not coerce JS
+objects or numbers.
+
+Measured application times only the core invocation. Recorded identity parsing,
+Node argument decoding and response serialization remain outside that timer.
+Results own their endpoint snapshots and Config until encoding completes. The
+addon catches native exceptions at every callback; constructor `EngineError`
+messages contain the exact serialized error expected by the existing loader.
+
+Native builds compare input hashes before and after compilation and stage outputs
+until that comparison succeeds. This includes authored sources/headers, regression
+fixtures, vendored headers, build/tool declarations, selected compiler/runtime
+headers and executable tool identities. A changed input rejects the candidate
+before publication or execution; each output directory also has one build owner.
+The before/after manifests live beside its artifacts under `.out/engine-cpp/`.
+The macOS SDK C++ headers and system libc++ remain one ABI pair. Windows packaging
+is a later target; this entrypoint adds no Linux build or platform tuning.
+
 ## Memory and data
 
 Immutable prepared Config owns authored programs and definition identities.

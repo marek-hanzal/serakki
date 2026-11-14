@@ -440,13 +440,66 @@ cpp-setup() {
 	(cd engine-cpp && MISE_NO_HOOKS=1 mise install github:llvm/llvm-project)
 }
 
-build_cpp_core() {
-	local variant="$1" root="$PWD" output="$PWD/.out/engine-cpp/$1" source object relative sdk
+cpp_build_fingerprint() {
+	local manifest="$1" sdk="$2" llvm="$3" node_root="$4" resource="$5"
+	"$node_root/bin/node" --input-type=module - "$manifest" "$sdk" "$llvm" "$node_root" "$resource" <<'JS'
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { readdir, writeFile } from "node:fs/promises";
+import { relative, resolve } from "node:path";
+
+const [manifest, sdk, llvm, nodeRoot, resource] = process.argv.slice(2);
+const root = process.cwd();
+const files = new Set();
+const collect = async (directory, accept = () => true) => {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const path = resolve(directory, entry.name);
+    if (entry.isDirectory()) await collect(path, accept);
+    else if (entry.isFile() && accept(path)) files.add(path);
+  }
+};
+for (const directory of ["engine-cpp/src", "engine-cpp/native-addon", "test/engine-cpp"])
+  await collect(resolve(root, directory), path => /\.(?:cpp|hpp)$/.test(path));
+await collect(resolve(root, "engine-cpp/vendor"));
+await collect(resolve(root, "test/engine-rust"), path => path.endsWith(".json"));
+await collect(resolve(sdk, "usr/include/c++/v1"));
+await collect(resolve(nodeRoot, "include/node"));
+await collect(resource);
+for (const file of ["Argcfile.sh", "mise.toml", "engine-cpp/mise.toml", "engine-cpp/.clang-format", "engine-cpp/.clang-tidy"])
+  files.add(resolve(root, file));
+for (const path of [resolve(sdk, "SDKSettings.json"), resolve(llvm, "bin/clang++"), resolve(llvm, "bin/llvm-ar"), process.execPath])
+  files.add(path);
+const combined = createHash("sha256");
+combined.update(JSON.stringify({
+  node: process.versions, platform: process.platform, architecture: process.arch,
+  compilerEnvironment: Object.fromEntries(["CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "SDKROOT", "MACOSX_DEPLOYMENT_TARGET", "CCC_OVERRIDE_OPTIONS"]
+    .map(key => [key, process.env[key] ?? ""]))
+}));
+const entries = [];
+for (const path of [...files].sort()) {
+  const hash = createHash("sha256");
+  for await (const chunk of createReadStream(path)) hash.update(chunk);
+  const sha256 = hash.digest("hex");
+  const name = path.startsWith(`${root}/`) ? relative(root, path) : path;
+  entries.push({ path: name, sha256 });
+  combined.update(name).update("\0").update(sha256).update("\0");
+}
+const sha256 = combined.digest("hex");
+await writeFile(manifest, JSON.stringify({ sha256, files: entries }, null, 2) + "\n");
+process.stdout.write(sha256 + "\n");
+JS
+}
+
+build_cpp_core() (
+	local variant="$1" root="$PWD" output="$PWD/.out/engine-cpp/$1" source object relative sdk llvm node_root resource before after cpp_build_lock
 	[[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || {
 		echo 'The initial C++ build targets macOS arm64.' >&2; return 2;
 	}
 	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
-	local -a flags=(-std=c++23 -g -fno-omit-frame-pointer -ffp-contract=off -Wall -Wextra -Wpedantic -Werror
+	llvm=$(cd engine-cpp && mise where github:llvm/llvm-project) || return $?
+	node_root=$(mise where node) || return $?
+	resource=$(run_engine_cpp clang++ -print-resource-dir) || return $?
+	local -a flags=(-std=c++23 -g -fPIC -fno-omit-frame-pointer -ffp-contract=off -Wall -Wextra -Wpedantic -Werror
 		-Wconversion -Wsign-conversion -Wshadow -Wnon-virtual-dtor -Wold-style-cast
 		-Woverloaded-virtual -Wnull-dereference -isysroot "$sdk" -nostdinc++
 		-isystem "$sdk/usr/include/c++/v1" -I "$root/engine-cpp/src"
@@ -457,6 +510,12 @@ build_cpp_core() {
 		*) echo 'Expected C++ variant: release or sanitize.' >&2; return 2 ;;
 	esac
 	mkdir -p "$output/objects" || return $?
+	cpp_build_lock="$output/.build-lock"
+	mkdir "$cpp_build_lock" 2>/dev/null || {
+		echo "A C++ $variant build already owns this output directory." >&2; return 2;
+	}
+	trap 'rm -f "$output/libserakki-engine.tmp.a" "$output/engine-tests.tmp"; rmdir "$cpp_build_lock"' EXIT
+	before=$(cpp_build_fingerprint "$output/build-inputs.before.json" "$sdk" "$llvm" "$node_root" "$resource") || return $?
 	local -a objects=() tests=()
 	while IFS= read -r source; do
 		relative="${source#engine-cpp/src/}"
@@ -466,11 +525,16 @@ build_cpp_core() {
 	done < <(rg --files engine-cpp/src -g '*.cpp' | sort)
 	rm -f "$output/libserakki-engine.tmp.a" || return $?
 	run_engine_cpp llvm-ar rcs "$output/libserakki-engine.tmp.a" "${objects[@]}" || return $?
-	mv "$output/libserakki-engine.tmp.a" "$output/libserakki-engine.a" || return $?
 	while IFS= read -r source; do tests+=("$root/$source"); done < <(rg --files test/engine-cpp -g '*.cpp' | sort)
 	# SDK headers and the macOS runtime form one ABI pair, including PMR exception unwinding.
-	run_engine_cpp clang++ "${flags[@]}" "${tests[@]}" "$output/libserakki-engine.a" -o "$output/engine-tests"
-}
+	run_engine_cpp clang++ "${flags[@]}" "${tests[@]}" "$output/libserakki-engine.tmp.a" -o "$output/engine-tests.tmp" || return $?
+	after=$(cpp_build_fingerprint "$output/build-inputs.after.json" "$sdk" "$llvm" "$node_root" "$resource") || return $?
+	[[ "$before" == "$after" ]] || {
+		echo 'C++ build inputs changed during compilation; candidate artifacts were not published.' >&2; return 1;
+	}
+	mv "$output/libserakki-engine.tmp.a" "$output/libserakki-engine.a" || return $?
+	mv "$output/engine-tests.tmp" "$output/engine-tests"
+)
 
 # @cmd Build the independent C++ core and its native regression executable
 # @flag --sanitize Build with AddressSanitizer and UndefinedBehaviorSanitizer
@@ -489,26 +553,87 @@ cpp-check() {
 	".out/engine-cpp/$variant/engine-tests"
 }
 
+# @cmd Build the host C++ Node-API 8 addon using the pinned local Node headers
+# @flag --adapter-only Compile the host boundary without linking the engine
+cpp-native-build() (
+	local root="$PWD" output="$PWD/.out/engine-cpp/native" sdk llvm node_root resource before after cpp_build_lock
+	[[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || {
+		echo 'The initial C++ addon build targets macOS arm64.' >&2; return 2;
+	}
+	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
+	llvm=$(cd engine-cpp && mise where github:llvm/llvm-project) || return $?
+	node_root=$(mise where node) || return $?
+	resource=$(run_engine_cpp clang++ -print-resource-dir) || return $?
+	mkdir -p "$output" || return $?
+	cpp_build_lock="$output/.build-lock"
+	mkdir "$cpp_build_lock" 2>/dev/null || {
+		echo 'A C++ addon build already owns this output directory.' >&2; return 2;
+	}
+	trap 'rm -f "$output/addon.tmp.o" "$output/serakki-engine.tmp.node"; rmdir "$cpp_build_lock"' EXIT
+	before=$(cpp_build_fingerprint "$output/build-inputs.before.json" "$sdk" "$llvm" "$node_root" "$resource") || return $?
+	if [[ "${argc_adapter_only:-0}" != 1 ]]; then build_cpp_core release || return $?; fi
+	local -a flags=(-std=c++23 -O3 -DNDEBUG -g -fPIC -fno-omit-frame-pointer -ffp-contract=off
+		-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow
+		-Wnon-virtual-dtor -Wold-style-cast -Woverloaded-virtual -Wnull-dereference
+		-isysroot "$sdk" -nostdinc++ -isystem "$sdk/usr/include/c++/v1"
+		-I "$root/engine-cpp/src" -isystem "$root/engine-cpp/vendor"
+		-isystem "$node_root/include/node")
+	run_engine_cpp clang++ "${flags[@]}" -c "$root/engine-cpp/native-addon/addon.cpp" -o "$output/addon.tmp.o" || return $?
+	if [[ "${argc_adapter_only:-0}" != 1 ]]; then
+		run_engine_cpp clang++ "${flags[@]}" -bundle -undefined dynamic_lookup "$output/addon.tmp.o" \
+			"$root/.out/engine-cpp/release/libserakki-engine.a" -o "$output/serakki-engine.tmp.node" || return $?
+	fi
+	after=$(cpp_build_fingerprint "$output/build-inputs.after.json" "$sdk" "$llvm" "$node_root" "$resource") || return $?
+	[[ "$before" == "$after" ]] || {
+		echo 'C++ addon inputs changed during compilation; candidate artifacts were not published.' >&2; return 1;
+	}
+	mv "$output/addon.tmp.o" "$output/addon.o" || return $?
+	if [[ "${argc_adapter_only:-0}" != 1 ]]; then mv "$output/serakki-engine.tmp.node" "$output/serakki-engine.node"; fi
+)
+
+# @cmd Compare current TypeScript and C++ on the shared native engine parity traces
+cpp-shadow() {
+	cpp-native-build || return $?
+	tsc -p engine-rust/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
+	SERAKKI_NATIVE_ENGINE_BINDING=cpp tsx engine-rust/shadow-runner.ts
+}
+
+# @cmd Compare TypeScript, native Rust and native C++ on the same frozen benchmark matrix
+# @flag --prepare-only Freeze common inputs and both artifacts without running timings
+# @arg cases~ Optional named scenarios; the full matrix replaces benchmark/engine.md
+cpp-benchmark() {
+	cpp-native-build || return $?
+	rust-build || return $?
+	tsc -p engine-rust/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
+	local -a args=(--cpp)
+	if [[ -n "${argc_prepare_only:-}" ]]; then args+=(--prepare-only); fi
+	if [[ -n "${argc_cases+x}" ]]; then args+=("${argc_cases[@]}"); fi
+	tsx engine-rust/benchmark-runner.ts "${args[@]}"
+}
+
 # @cmd Format only authored C++ source and native tests
 cpp-format() {
 	local source
 	while IFS= read -r source; do
 		run_engine_cpp clang-format --style="file:$PWD/engine-cpp/.clang-format" -i "$PWD/$source" || return $?
-	done < <(rg --files engine-cpp/src test/engine-cpp -g '*.cpp' -g '*.hpp' | sort)
+	done < <(rg --files engine-cpp/src engine-cpp/native-addon test/engine-cpp -g '*.cpp' -g '*.hpp' | sort)
 }
 
 # @cmd Check authored C++ formatting, defects, portability and performance diagnostics
 cpp-lint() {
-	local source sdk root="$PWD"
+	local source sdk node_root result=0 root="$PWD"
 	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
+	node_root=$(mise where node) || return $?
+	run_engine_cpp clang-tidy --config-file="$root/engine-cpp/.clang-tidy" --verify-config || return $?
 	while IFS= read -r source; do
-		run_engine_cpp clang-format --style="file:$root/engine-cpp/.clang-format" --dry-run --Werror "$root/$source" || return $?
+		run_engine_cpp clang-format --style="file:$root/engine-cpp/.clang-format" --dry-run --Werror "$root/$source" || result=1
 		if [[ "$source" == *.cpp ]]; then
 			run_engine_cpp clang-tidy --config-file="$root/engine-cpp/.clang-tidy" --quiet "$root/$source" -- \
 				-std=c++23 -ffp-contract=off -isysroot "$sdk" -nostdinc++ -isystem "$sdk/usr/include/c++/v1" \
-				-I "$root/engine-cpp/src" -isystem "$root/engine-cpp/vendor" || return $?
+				-I "$root/engine-cpp/src" -isystem "$root/engine-cpp/vendor" -isystem "$node_root/include/node" || result=1
 		fi
-	done < <(rg --files engine-cpp/src test/engine-cpp -g '*.cpp' -g '*.hpp' | sort)
+	done < <(rg --files engine-cpp/src engine-cpp/native-addon test/engine-cpp -g '*.cpp' -g '*.hpp' | sort)
+	return "$result"
 }
 
 run_engine_rust() (
@@ -615,16 +740,19 @@ rust-benchmark() {
 # @cmd Sample one backend in a frozen paired-benchmark scenario
 # @arg run! <PATH> Prepared or completed paired-benchmark directory
 # @arg scenario! Scenario from that run
-# @arg backend[rust|ts|parity] Backend to profile (default rust)
+# @arg backend[rust|cpp|ts|parity] Backend to profile (default rust)
 rust-profile() {
 	local run_dir
 	run_dir=$(cd "$argc_run" && pwd) || return $?
 	local backend="${argc_backend:-rust}"
-	local output=".out/engine-rust/profile/$(date -u +%Y-%m-%dT%H-%M-%SZ)-$argc_scenario-$backend"
+	local profile_engine=rust
+	if [[ "$backend" == cpp ]]; then profile_engine=cpp; fi
+	local output=".out/engine-$profile_engine/profile/$(date -u +%Y-%m-%dT%H-%M-%SZ)-$argc_scenario-$backend"
 	mkdir -p "$output" || return $?
 	local input="$run_dir/$argc_scenario.input.json"
 	local runner="$run_dir/build/benchmark-kernel.mjs"
 	local addon="$run_dir/serakki-engine.node"
+	if [[ "$backend" == cpp ]]; then addon="$run_dir/serakki-engine-cpp.node"; fi
 	local -a artifacts=("$input" "$runner" "$addon")
 	if [[ -f "$runner.map" ]]; then artifacts+=("$runner.map"); fi
 	shasum -a 256 "${artifacts[@]}" >"$output/before.sha256" || return $?

@@ -9,7 +9,7 @@
 namespace {
 
 using namespace serakki;
-using Json = nlohmann::json;
+using Json = nlohmann::ordered_json;
 
 void require(bool condition, const char *message) {
     if (!condition)

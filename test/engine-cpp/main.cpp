@@ -6,6 +6,11 @@ void run_spatial_tests();
 void run_numeric_random_tests();
 void run_identity_tests();
 void run_condition_tests();
+void run_persistence_tests();
+void run_prepared_program_tests();
+void run_runtime_tests();
+void run_interaction_tests();
+void run_host_tests();
 
 int main() {
     try {
@@ -19,6 +24,16 @@ int main() {
         run_identity_tests();
         std::cerr << "[C++] prepared Conditions\n";
         run_condition_tests();
+        std::cerr << "[C++] persistence admission and terminal receipts\n";
+        run_persistence_tests();
+        std::cerr << "[C++] prepared gameplay programs\n";
+        run_prepared_program_tests();
+        std::cerr << "[C++] atomic publication and slot retirement\n";
+        run_runtime_tests();
+        std::cerr << "[C++] movement and interaction control\n";
+        run_interaction_tests();
+        std::cerr << "[C++] host admission and continuous coverage\n";
+        run_host_tests();
         std::cout
             << "C++ memory, spatial, numeric/random, identity and Condition scenarios passed\n";
         return 0;

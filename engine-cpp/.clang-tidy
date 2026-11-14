@@ -12,4 +12,8 @@ WarningsAsErrors: '*'
 HeaderFilterRegex: 'engine-cpp/src/.*'
 SystemHeaders: false
 FormatStyle: file
+CheckOptions:
+  # PMR move assignment between unequal resources may allocate. Its inferred
+  # exception specification is correct; explicit noexcept and destructors remain checked.
+  bugprone-exception-escape.CheckMoveMemberFunctions: false
 # The pinned Clang toolchain and planned clang-cl Windows target support pragma once.

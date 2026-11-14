@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 #include <memory_resource>
 
 namespace serakki {
@@ -36,6 +37,9 @@ class RuntimeMemory final : public std::pmr::memory_resource {
     explicit RuntimeMemory(std::pmr::memory_resource *upstream = std::pmr::new_delete_resource());
     [[nodiscard]] const MemoryCounters &requests() const noexcept;
     [[nodiscard]] const MemoryCounters &upstream() const noexcept;
+    // Logical immutable receipt values need identity even when their pooled
+    // storage is recycled. Issuance is allocation-free and never rolls back.
+    [[nodiscard]] std::uint64_t issue_value_identity();
 
   private:
     void *do_allocate(std::size_t bytes, std::size_t alignment) override;
@@ -45,6 +49,7 @@ class RuntimeMemory final : public std::pmr::memory_resource {
     CountingMemoryResource upstream_;
     std::pmr::unsynchronized_pool_resource pool_;
     MemoryCounters requests_;
+    std::uint64_t next_value_identity_ = 1;
 };
 
 } // namespace serakki

@@ -1,6 +1,7 @@
 #include "runtime_memory/service/runtime_memory.hpp"
 
 #include <algorithm>
+#include <limits>
 #include <stdexcept>
 
 namespace serakki {
@@ -49,6 +50,13 @@ RuntimeMemory::RuntimeMemory(std::pmr::memory_resource *upstream)
 
 const MemoryCounters &RuntimeMemory::requests() const noexcept { return requests_; }
 const MemoryCounters &RuntimeMemory::upstream() const noexcept { return upstream_.counters(); }
+
+std::uint64_t RuntimeMemory::issue_value_identity() {
+    if (next_value_identity_ == std::numeric_limits<std::uint64_t>::max()) {
+        throw std::length_error("Runtime receipt identity storage exhausted");
+    }
+    return next_value_identity_++;
+}
 
 void *RuntimeMemory::do_allocate(std::size_t bytes, std::size_t alignment) {
     void *result = pool_.allocate(bytes, alignment);
