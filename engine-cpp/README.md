@@ -113,6 +113,16 @@ also mark changes and own facts/publication; direct storage calls do not publish
 A failed multi-container mutation discards its enclosing draft. The Item boundary
 does not own the separately mutable Space registry or its authored definitions.
 
+Item ID lookup derives a private snapshot-local COW table. An 8-byte bucket holds
+only a fingerprint and the first canonical physical slot; 4-byte per-slot links
+retain all same-ID occurrences in order. Exact text equality resolves collisions,
+and pair lookup reads each occurrence's live UID. Append/retire update metadata;
+an actual ID rewrite discards it for lazy rebuilding. Incomplete native builder
+states keep the original linear lookup and its prefix failure precedence.
+No index owns another Item payload or retained string dictionary. Diagnostic
+capacity bytes exclude page/pool overhead and retained COW versions; lookup work
+counters follow one snapshot lineage, excluding discarded or unrelated branches.
+
 ## Profiling and evidence
 
 Optimized native artifacts retain source symbols. Optional preallocated profiling

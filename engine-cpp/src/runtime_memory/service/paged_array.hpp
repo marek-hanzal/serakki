@@ -68,7 +68,8 @@ template <typename T, std::size_t PageSize = 64> class PagedArray {
     }
 
     PagedArray(PagedArray &&other) noexcept
-        : memory_(std::move(other.memory_)), root_(std::exchange(other.root_, nullptr)) {}
+        : memory_(std::move(other.memory_)), root_(std::exchange(other.root_, nullptr)),
+          copies_(std::exchange(other.copies_, PageCopyCounters{})) {}
 
     PagedArray &operator=(const PagedArray &other) noexcept {
         PagedArray next(other);

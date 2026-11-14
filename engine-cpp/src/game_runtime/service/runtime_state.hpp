@@ -13,10 +13,12 @@
 #include "space/schema/space_instance.hpp"
 
 #include <cstddef>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <stdexcept>
 #include <string_view>
+#include <type_traits>
 
 namespace serakki {
 
@@ -36,6 +38,15 @@ struct RuntimeState {
     }
 
   public:
+    struct LookupDiagnostics {
+        bool built = false;
+        std::size_t buckets = 0, distinct_ids = 0, links = 0;
+        std::size_t bucket_bytes = 0, link_bytes = 0;
+        std::uint64_t queries = 0, probes = 0, hash_collisions = 0, chain_visits = 0;
+        std::uint64_t builds = 0, shifted_buckets = 0, linear_visits = 0;
+        PageCopyCounters bucket_copies, link_copies;
+    };
+
     RuntimeState(const std::shared_ptr<RuntimeMemory> &memory, std::shared_ptr<SymbolTable> symbols)
         : memory_(memory), symbols_(checked_symbols(std::move(symbols))), item_slots_(memory),
           item_order_(memory), free_item_slots_(memory), counters(memory), inventories(memory),
@@ -54,6 +65,45 @@ struct RuntimeState {
     PagedArray<RuntimeItem> item_slots_;
     PagedArray<ItemHandle> item_order_;
     PagedArray<std::uint32_t> free_item_slots_;
+
+    struct LookupCounters {
+        std::uint64_t queries = 0, probes = 0, hash_collisions = 0, chain_visits = 0;
+        std::uint64_t builds = 0, shifted_buckets = 0, linear_visits = 0;
+    };
+    struct Lookup {
+        static constexpr auto empty_slot = std::numeric_limits<std::uint32_t>::max();
+        struct Bucket {
+            std::uint32_t hash = 0;
+            std::uint32_t head = empty_slot;
+        };
+        static_assert(sizeof(Bucket) == 8);
+
+        explicit Lookup(const std::shared_ptr<RuntimeMemory> &memory)
+            : buckets(memory), next_same_id(memory) {}
+        void initialize(const RuntimeState &state, LookupCounters &counts);
+        [[nodiscard]] std::size_t bucket_for(const RuntimeState &state, const IdentityText &id,
+                                             LookupCounters &counts) const;
+        [[nodiscard]] std::optional<ItemHandle> find(const RuntimeState &state,
+                                                     const IdentityText &id, Symbol uid,
+                                                     LookupCounters &counts) const;
+        void append(const RuntimeState &state, std::uint32_t slot, LookupCounters &counts);
+        void remove(const RuntimeState &state, std::uint32_t slot, LookupCounters &counts);
+        void grow(const RuntimeState &state, LookupCounters &counts);
+        void erase_bucket(std::size_t position, LookupCounters &counts);
+        [[nodiscard]] static std::uint32_t hash_key(const IdentityText &id) noexcept;
+
+        PagedArray<Bucket> buckets;
+        PagedArray<std::uint32_t> next_same_id;
+        std::size_t distinct_ids = 0;
+    };
+    static_assert(std::is_nothrow_move_constructible_v<Lookup> &&
+                  std::is_nothrow_move_assignable_v<Lookup>);
+    // Each snapshot owns this header. Only immutable metadata pages are shared;
+    // bucket heads and links reference that same version's canonical physical slots.
+    mutable std::optional<Lookup> item_lookup_;
+    // Diagnostic work follows snapshot copies; discarded branches are excluded.
+    mutable LookupCounters lookup_counters_;
+    void ensure_item_lookup() const;
 
   public:
     ReceiptStore<CounterReceipt> counters;
@@ -95,15 +145,8 @@ struct RuntimeState {
     // Counter writes select the first exact ID+UID pair. Reference/Move/Order
     // admission instead reads the first ID alone, then checks its definition.
     [[nodiscard]] std::optional<ItemHandle> find_item(const IdentityText &id,
-                                                      Symbol uid = {}) const {
-        for (std::size_t ordinal = 0; ordinal < item_count(); ++ordinal) {
-            const auto &candidate = item(ordinal);
-            if (candidate.id == id && (!uid.present() || candidate.item_uid == uid)) {
-                return item_handle(ordinal);
-            }
-        }
-        return std::nullopt;
-    }
+                                                      Symbol uid = {}) const;
+    [[nodiscard]] LookupDiagnostics item_lookup_diagnostics() const noexcept;
 
     [[nodiscard]] const CounterState *counter(const RuntimeItem &owner, Symbol uid) const {
         if (!owner.has_counters()) {

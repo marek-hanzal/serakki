@@ -623,6 +623,12 @@ Json Engine::diagnostics() const {
                                {"elapsedNs", value.elapsed_ns},
                                {"workUnits", value.work_units}});
     const auto &state = runtime_.state();
+    const auto lookup = state.item_lookup_diagnostics();
+    const auto page_copies = [](const PageCopyCounters &value) {
+        return Json{{"roots", value.root_detachments},
+                    {"pages", value.page_detachments},
+                    {"bytes", value.copied_bytes}};
+    };
     return {{"poolRequests", counters(memory_->requests())},
             {"poolUpstream", counters(memory_->upstream())},
             {"operations", std::move(operations)},
@@ -634,7 +640,26 @@ Json Engine::diagnostics() const {
               {"counter", sizeof(CounterReceipt)},
               {"schedule", sizeof(ScheduleReceipt)},
               {"inventory", sizeof(InventoryBinding)},
-              {"job", sizeof(RuntimeJob)}}},
+              {"job", sizeof(RuntimeJob)},
+              {"snapshotHeader", sizeof(RuntimeState)}}},
+            {"itemLookup",
+             {{"built", lookup.built},
+              {"buckets", lookup.buckets},
+              {"distinctIds", lookup.distinct_ids},
+              {"links", lookup.links},
+              {"bucketBytes", lookup.bucket_bytes},
+              {"linkBytes", lookup.link_bytes},
+              {"counterScope", "snapshot-local; copies inherit, other branches excluded"},
+              {"queries", lookup.queries},
+              {"probes", lookup.probes},
+              {"fullHashCollisions", lookup.hash_collisions},
+              {"chainVisits", lookup.chain_visits},
+              {"builds", lookup.builds},
+              {"shiftedBuckets", lookup.shifted_buckets},
+              {"linearVisits", lookup.linear_visits},
+              {"copyCounterScope", "current arrays since copy or growth"},
+              {"bucketCopies", page_copies(lookup.bucket_copies)},
+              {"linkCopies", page_copies(lookup.link_copies)}}},
             {"storage",
              {{"items", state.item_count()},
               {"slots", state.item_slot_count()},
