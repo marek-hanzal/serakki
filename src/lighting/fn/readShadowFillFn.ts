@@ -28,7 +28,7 @@ export const readShadowFillFn = ({
 		const energy =
 			distance >= source.radius
 				? 0
-				: energyFn(source) * readLightFalloffFn(distance, source.radius);
+				: energyFn(source) * readLightFalloffFn(distance, source.radius, source.falloff);
 		total += energy;
 		owners.set(source.ownerId, (owners.get(source.ownerId) ?? 0) + energy);
 	}

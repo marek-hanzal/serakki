@@ -607,6 +607,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 								intensity: source.itemTint.strength,
 							},
 							radius: source.radius,
+							falloff: source.falloff,
 							saturation: source.saturation,
 							color: Number.parseInt(source.color.slice(1), 16),
 							intensity: source.intensity * alpha,

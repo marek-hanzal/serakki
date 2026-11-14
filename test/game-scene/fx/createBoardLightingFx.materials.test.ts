@@ -104,6 +104,7 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 			shadow: false,
 			occlusionColor: "#FFFFFF",
 			source: {
+				falloff: "physical",
 				color: "#FF0000",
 				intensity: 1,
 				radius: 4,

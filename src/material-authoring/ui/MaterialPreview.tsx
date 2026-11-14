@@ -132,6 +132,7 @@ export const MaterialPreview = ({
 							color: 0xffffff,
 							intensity,
 							radius: 5,
+							falloff: "physical",
 							saturation: 1,
 							itemTint: {
 								color: 0xffffff,

@@ -1,3 +1,5 @@
+import { LightFalloffProfiles } from "~/lighting/constant/LightFalloffProfiles";
+import { LightFalloffCode } from "~/tile-rendering/constant/LightFalloffCode";
 import { lightSourceIndexShader } from "~/tile-rendering/constant/lightSourceIndexShader";
 import { boardStencil } from "~/tile-rendering/constant/boardStencil";
 import { Effect } from "effect";
@@ -214,8 +216,7 @@ const localLightCode = `
     let squared=dot(delta,delta);
     if(squared>=source.z*source.z){continue;}
     let color=textureLoad(sources,vec2<i32>((index%64)*2+1,index/64),0);
-    let fraction=squared/(source.z*source.z);let window=1.0-fraction*fraction;
-    let falloff=window*window/(1.0+squared);
+    let falloff=lightFalloff(squared,source.z,source.w);
     let tile=f32(index+1);let column=tile%uLayout.x;let row=floor(tile/uLayout.x);
     let coverage=textureSampleLevel(masks,maskSampler,(vec2<f32>(column,row)+interior)/uLayout.xy,0.0).r;
     let energy=color.rgb*falloff;
@@ -307,6 +308,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 	const indexBounds = uniform(sourceIndex?.bounds ?? new Vector4());
 	const indexLayout = uniform(sourceIndex?.layout ?? new Vector4(0, 0, 0, 0));
 	const shadeFn = wgslFn(groundCode, [
+		wgsl(LightFalloffCode),
 		wgsl(lightSourceIndexShader),
 	]);
 	const material = new MeshBasicNodeMaterial({
@@ -578,6 +580,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 				source.x,
 				source.y,
 				source.radius,
+				source.falloff,
 				source.color,
 				source.intensity,
 				source.saturation,
@@ -600,6 +603,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 					source.x,
 					source.y,
 					source.radius,
+					source.falloff,
 					source.color,
 					source.intensity,
 				]);
@@ -618,7 +622,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 							source.x,
 							source.y,
 							source.radius,
-							0,
+							LightFalloffProfiles[source.falloff].index,
 							energy.red,
 							energy.green,
 							energy.blue,
@@ -732,7 +736,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 				passiveMotion = false;
 			if (fillsChanged) fillVersion++;
 			// Compare against the last successful coverage, not the already-published source table.
-			// The seven source-key fields above retain exact order and physical owner identity.
+			// The eight source-key fields above retain exact order and physical owner identity.
 			let changedSourceIndex: number | undefined;
 			const singleSourceChange =
 				!castersChanged &&
@@ -740,8 +744,8 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 				sourceKey.length === previousCoverageSources.length &&
 				sourceKey.every((value, index) => {
 					if (value === previousCoverageSources[index]) return true;
-					if (index % 7 === 0) return false;
-					const sourceIndex = Math.floor(index / 7);
+					if (index % 8 === 0) return false;
+					const sourceIndex = Math.floor(index / 8);
 					changedSourceIndex ??= sourceIndex;
 					return changedSourceIndex === sourceIndex;
 				}) &&

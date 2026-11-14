@@ -1,3 +1,4 @@
+import { LightFalloffProfiles } from "~/lighting/constant/LightFalloffProfiles";
 import { Effect } from "effect";
 import { DataTexture, FloatType, NearestFilter, RGBAFormat, type Texture } from "three/webgpu";
 import type { PointLight } from "~/lighting/type/PointLight";
@@ -53,7 +54,7 @@ export const createArtworkLightSourcesFx = Effect.fn("createArtworkLightSourcesF
 						artwork.red,
 						artwork.green,
 						artwork.blue,
-						0,
+						LightFalloffProfiles[light.falloff].index,
 					],
 					index * 12,
 				);

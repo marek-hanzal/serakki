@@ -1,3 +1,4 @@
+import { LightFalloffCode } from "~/tile-rendering/constant/LightFalloffCode";
 import { Effect } from "effect";
 import {
 	DataTexture,
@@ -74,8 +75,7 @@ const lightCode = `fn fogIrradiance(coordinate:vec2<f32>, board:vec4<f32>, uPara
     let source=textureLoad(sources,vec2<i32>((index%64)*2,index/64),0);
     let delta=point-source.xy; let squared=dot(delta,delta);
     if(squared>=source.z*source.z) {continue;}
-    let fraction=squared/(source.z*source.z);let window=1.0-fraction*fraction;
-    energy+=textureLoad(sources,vec2<i32>((index%64)*2+1,index/64),0).rgb*window*window/(1.0+squared);
+    energy+=textureLoad(sources,vec2<i32>((index%64)*2+1,index/64),0).rgb*lightFalloff(squared,source.z,source.w);
   }
   return vec4<f32>(energy,1.0);
 }`;
@@ -162,7 +162,9 @@ export const createAtmosphereFogFx = Effect.fn("createAtmosphereFogFx")(function
 			view = uniform(new Vector4()),
 			viewport = uniform(new Vector4()),
 			uParams = uniform(new Vector4());
-		const lightFn = wgslFn(lightCode);
+		const lightFn = wgslFn(lightCode, [
+			wgsl(LightFalloffCode),
+		]);
 		const integrateFn = wgslFn(integrateCode, [
 			wgsl(heightCode),
 		]);

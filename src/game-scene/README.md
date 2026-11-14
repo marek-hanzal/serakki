@@ -317,6 +317,12 @@ and clock handoff, storing weighted XYZ and strength per body alongside each cap
 local-light height 1.25 and lit view. Graphics settings still select advanced materials
 and directional/contact shadows. [readPointLightingFn](../lighting/fn/readPointLightingFn.ts)
 samples explicit visible source poses for the renderer; gameplay Rules do not observe incident light.
+Required source `falloff` selects Physical, Linear, Soft or Ring.
+[LightFalloffProfiles](../lighting/constant/LightFalloffProfiles.ts) owns the polynomial coefficients;
+CPU sampling and generated WGSL consume that same definition. Ground, Item PBR, shadow fill and
+fog share the profile. Packed source tables reuse a spare float, adding no texture or render pass.
+A profile change invalidates source radiance and shadow fill, but retains radius-based source
+membership and shadow geometry. Profiles share peak intensity, not total integrated energy.
 
 [createTextureStoreFx](../tile-rendering/fx/createTextureStoreFx.ts) shares exact media versions across
 canvas remounts with active pins, a 128 MiB decoded idle LRU per store and acquisition Effect Context.

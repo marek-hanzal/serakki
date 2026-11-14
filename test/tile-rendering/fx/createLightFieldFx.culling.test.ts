@@ -75,6 +75,7 @@ it("retains complete filtered shadow footprints across local culling and passive
 				ownerId: `lamp:${index}`,
 				x: 0.5 + (index % 4),
 				y: 0.5 + Math.floor(index / 4),
+				falloff: "physical" as const,
 				radius: 1,
 				color: 0xffffff,
 				intensity: 0.5,

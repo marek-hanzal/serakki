@@ -1665,6 +1665,10 @@
 				"color": {
 					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
 				},
+				"falloff": {
+					"description": "Distance profile shared by ground, Items, shadows and fog.",
+					"$ref": "urn:serakki:schema:project#/$defs/LightFalloffSchema"
+				},
 				"intensity": {
 					"type": "number",
 					"minimum": 0,
@@ -1688,12 +1692,22 @@
 			},
 			"required": [
 				"color",
+				"falloff",
 				"intensity",
 				"saturation",
 				"itemTint",
 				"radius"
 			],
 			"additionalProperties": false
+		},
+		"LightFalloffSchema": {
+			"type": "string",
+			"enum": [
+				"physical",
+				"linear",
+				"soft",
+				"ring"
+			]
 		},
 		"LightTintSchema": {
 			"type": "object",

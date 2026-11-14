@@ -1,3 +1,4 @@
+import { LightFalloffCode } from "~/tile-rendering/constant/LightFalloffCode";
 import type { CelestialLight } from "~/lighting/type/CelestialLight";
 import { lightSourceIndexShader } from "~/tile-rendering/constant/lightSourceIndexShader";
 import { Effect } from "effect";
@@ -75,7 +76,8 @@ export namespace createArtworkMaterialShaderFx {
 
 // GGX/Smith/Schlick, source-weighted saturation and bounded exposure are Serakki's
 // stylized material policy. Three owns geometry, bindings, depth and output conversion.
-const reflectionCode = `fn reflection(n:vec3<f32>,l:vec3<f32>,h:vec3<f32>,f:vec3<f32>,a2:f32)->vec3<f32> {
+const reflectionCode = `${LightFalloffCode}
+fn reflection(n:vec3<f32>,l:vec3<f32>,h:vec3<f32>,f:vec3<f32>,a2:f32)->vec3<f32> {
   let nl=max(dot(n,l),0.0);let nv=max(n.z,0.0001);let nh=max(dot(n,h),0.0);
   let denominator=max(nh*nh*(a2-1.0)+1.0,0.000001);
   let distribution=a2/(denominator*denominator);
@@ -86,8 +88,8 @@ const reflectionCode = `fn reflection(n:vec3<f32>,l:vec3<f32>,h:vec3<f32>,f:vec3
 const localLightCodeFn = (transmission: boolean) => `
     let position=textureLoad(uLights,vec2<i32>((index%64)*3+0,index/64),0);let delta=position.xy-point;let distanceSquared=dot(delta,delta);
     if(distanceSquared>=position.z*position.z) { continue; }
-    let fraction=distanceSquared/(position.z*position.z);let window=1.0-fraction*fraction;
-    let falloff=window*window/(1.0+distanceSquared);
+    let profile=textureLoad(uLights,vec2<i32>((index%64)*3+2,index/64),0).a;
+    let falloff=lightFalloff(distanceSquared,position.z,profile);
     let direction=normalize(vec3<f32>(dot(delta,tangent),-dot(delta,bitangent),uMeta.w));
     let isEmitter=position.w==uMeta.z;
     let incidence=select(mix(max(direction.z,0.0),max(dot(normal,direction),0.0),influence),1.0,isEmitter);

@@ -211,6 +211,7 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 				ownerId: "background-key",
 				x: (index % 5) - 1.5,
 				y: Math.floor(index / 5) - 1.5,
+				falloff: "physical",
 				radius: 2,
 				color,
 				intensity: background.illumination.intensity * 0.075,

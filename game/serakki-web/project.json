@@ -2983,7 +2983,8 @@
 							"color": "#FFC184",
 							"strength": 1
 						},
-						"radius": 6
+						"radius": 6,
+						"falloff": "physical"
 					}
 				},
 				"conditions": [],
@@ -5297,7 +5298,8 @@
 							"color": "#FFC184",
 							"strength": 1
 						},
-						"radius": 6
+						"radius": 6,
+						"falloff": "physical"
 					}
 				},
 				"conditions": [],
@@ -6181,7 +6183,8 @@
 							"color": "#FFE1AF",
 							"strength": 1
 						},
-						"radius": 2.5
+						"radius": 2.5,
+						"falloff": "physical"
 					}
 				},
 				"interactions": [

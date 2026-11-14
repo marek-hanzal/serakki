@@ -34,7 +34,8 @@ export const readPointLightingFn = ({
 	const contributions: readPointLightingFn.Contribution[] = [];
 	for (const source of sources) {
 		const distance = Math.hypot(x - source.x, y - source.y);
-		const intensity = source.intensity * readLightFalloffFn(distance, source.radius);
+		const intensity =
+			source.intensity * readLightFalloffFn(distance, source.radius, source.falloff);
 		if (intensity <= 0) continue;
 		const light = readLightRadianceFn({
 			color: source.color,
