@@ -123,6 +123,8 @@ pub mod resolve_space_instance;
 pub mod runtime_identity;
 #[path = "game_runtime/schema/runtime_item.rs"]
 pub mod runtime_item;
+#[path = "runtime_record/schema/runtime_record.rs"]
+pub mod runtime_record;
 #[path = "item_schedule/schema/schedule_state.rs"]
 pub mod schedule_state;
 #[path = "space/service/remove_item.rs"]

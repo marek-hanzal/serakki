@@ -1,5 +1,4 @@
-use std::collections::BTreeMap;
-
+use crate::runtime_record::RuntimeRecord;
 use serde::{Deserialize, Deserializer, Serialize};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -61,7 +60,7 @@ pub struct AtmosphereState {
     pub transition: Option<AtmosphereTransition>,
 }
 
-pub type AtmosphereStateBySpace = BTreeMap<String, AtmosphereState>;
+pub type AtmosphereStateBySpace = RuntimeRecord<AtmosphereState>;
 
 pub(crate) fn deserialize_states<'de, D>(
     deserializer: D,

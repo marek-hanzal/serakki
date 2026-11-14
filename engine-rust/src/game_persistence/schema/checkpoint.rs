@@ -1,5 +1,4 @@
 use serde::{Deserialize, Deserializer, Serialize, Serializer, ser::SerializeSeq};
-use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use crate::atmosphere_state::{AtmosphereStateBySpace, deserialize_states};
@@ -7,6 +6,7 @@ use crate::game_cheat::CheatState;
 use crate::game_time::GameTime;
 use crate::job::Job;
 use crate::runtime_item::RuntimeItem;
+use crate::runtime_record::RuntimeRecord;
 
 /// Only omission selects None; explicit null must not erase a checkpoint field.
 fn deserialize_optional<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
@@ -48,7 +48,7 @@ pub struct CheckpointState {
     )]
     pub previous_space: Option<String>,
     /// Lifecycle writes detach bindings while pinned snapshots retain their active definitions.
-    pub space_uid_by_instance: Rc<BTreeMap<String, String>>,
+    pub space_uid_by_instance: Rc<RuntimeRecord<String>>,
     /// Snapshots pin population order and values; actual Item writes detach the vector.
     #[serde(serialize_with = "serialize_items")]
     pub items: Rc<Vec<RuntimeItem>>,

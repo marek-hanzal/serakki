@@ -1,4 +1,3 @@
-use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use serde::{Deserialize, Deserializer, Serialize};
@@ -17,6 +16,7 @@ use crate::job::Job;
 use crate::runtime_admission::assert_valid;
 use crate::runtime_check_result::{RuntimeCheckIssue, RuntimeCheckResult, RuntimeIssuePathPart};
 use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_record::RuntimeRecord;
 use crate::schedule_state::ScheduleState;
 
 /// Only omission selects None; explicit null must not erase an authored receipt.
@@ -48,13 +48,13 @@ struct SavedItem {
         deserialize_with = "deserialize_optional",
         skip_serializing_if = "Option::is_none"
     )]
-    counters: Option<BTreeMap<String, CounterState>>,
+    counters: Option<RuntimeRecord<CounterState>>,
     #[serde(
         default,
         deserialize_with = "deserialize_optional",
         skip_serializing_if = "Option::is_none"
     )]
-    inventories: Option<BTreeMap<String, String>>,
+    inventories: Option<RuntimeRecord<String>>,
     #[serde(
         default,
         deserialize_with = "deserialize_optional",
@@ -89,7 +89,7 @@ struct SavedState {
         skip_serializing_if = "Option::is_none"
     )]
     previous_space: Option<String>,
-    space_uid_by_instance: BTreeMap<String, String>,
+    space_uid_by_instance: RuntimeRecord<String>,
     items: Vec<SavedItem>,
     jobs: Vec<Job>,
     #[serde(

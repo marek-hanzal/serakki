@@ -53,6 +53,7 @@ generic backend framework. New independent policies belong to peer semantic doma
 | space | [remove_item](src/space/service/remove_item.rs), [destroy_inventories](src/space/service/destroy_inventories.rs), [resolve_space_instance](src/space/service/resolve_space_instance.rs), [reset_space](src/space/service/reset_space.rs) | Lazy instance initialization, Inventory bindings, reset, recursive lifetime cleanup and evacuation |
 | game_event | [GameEvent](src/game_event/schema/game_event.rs) | Calculation facts and final ordered publication |
 | runtime_identity | [RuntimeIdentity](src/runtime_identity/service/runtime_identity.rs), [identity order](src/runtime_identity/service/identity_order.rs) | Independent identity allocation outside rollback and locale-independent ordinal UTF-16 ordering |
+| runtime_record | [RuntimeRecord](src/runtime_record/schema/runtime_record.rs) | One ordered value owner for Counter receipts, Inventory bindings, initialized instances and Atmosphere overrides |
 | game_random, game_time, game_cheat | [seeded RNG](src/game_random/service/seeded_random.rs), [clock](src/game_time/schema/game_time.rs), [cheats](src/game_cheat/schema/cheat_state.rs) | Gameplay entropy, four-decimal game minutes, saved cheat history/speed and explicit cheat permission |
 | game_worker | [Engine](src/game_worker/service/engine.rs), [native addon](native-addon/src/lib.rs) | Finite core dispatch, coverage admission and Node-API lifetime |
 
@@ -69,6 +70,12 @@ application immediately writes the same selected Item. Due Interval attempts sti
 when a saturated receipt is unchanged. Settled Atmosphere fronts retain
 the shared map; Space cleanup detaches it only when an override is actually removed.
 No interior mutable payload is shared.
+These four runtime records enumerate canonical array-index keys `0..4294967294` first in
+numeric order, then all other exact keys in insertion order, matching JS property records.
+Overwriting retains a key's position; deletion preserves its peers and reinsertion appends
+an ordinary string key. The serde transport retains incoming insertion order before each
+record applies this policy. Static definition catalogs, Schedule maps, holds and revision
+maps keep their existing owners and representations.
 Runtime retains lazily prepared ID slots and ordered Space membership for its checkpoint.
 Drafts and savepoints share that immutable preparation and adopt it with their State; every lookup reads current
 Item values. Drop, force removal, Space reset and cheat spawn invalidate it before changing

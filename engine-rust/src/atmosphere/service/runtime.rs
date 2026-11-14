@@ -1,4 +1,3 @@
-use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use crate::atmosphere_failure::AtmosphereFailure;
@@ -6,6 +5,7 @@ use crate::atmosphere_state::{AtmosphereState, AtmosphereTransition};
 use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
+use crate::runtime_record::RuntimeRecord;
 
 fn effective_uid<'a>(
     state: &'a CheckpointState,
@@ -83,7 +83,7 @@ pub fn transition(
 /// One quantum for every step-start instance, independent of navigation or clock assignments.
 pub fn advance(
     state: &mut CheckpointState,
-    initialized_instances: &BTreeMap<String, String>,
+    initialized_instances: &RuntimeRecord<String>,
 ) -> Result<(), EngineError> {
     let Some(states) = &mut state.atmosphere_by_space else {
         return Ok(());

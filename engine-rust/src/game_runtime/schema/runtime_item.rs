@@ -1,4 +1,3 @@
-use std::collections::BTreeMap;
 use std::ops::{Deref, DerefMut};
 use std::rc::Rc;
 
@@ -9,6 +8,7 @@ use crate::counter::CounterState;
 use crate::engine_error::{EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::item_location::BoardLocation;
+use crate::runtime_record::RuntimeRecord;
 use crate::schedule_state::ScheduleState;
 
 /// Only omission selects None; explicit null must not erase an authored receipt.
@@ -37,13 +37,13 @@ pub struct RuntimeItemFields {
         deserialize_with = "deserialize_optional",
         skip_serializing_if = "Option::is_none"
     )]
-    pub counters: Option<BTreeMap<String, CounterState>>,
+    pub counters: Option<RuntimeRecord<CounterState>>,
     #[serde(
         default,
         deserialize_with = "deserialize_optional",
         skip_serializing_if = "Option::is_none"
     )]
-    pub inventories: Option<BTreeMap<String, String>>,
+    pub inventories: Option<RuntimeRecord<String>>,
     #[serde(
         default,
         deserialize_with = "deserialize_optional",

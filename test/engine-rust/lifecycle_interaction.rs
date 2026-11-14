@@ -95,7 +95,7 @@ fn explicit_transfer_copies_live_bounds_to_the_exact_newborn_without_rebinding_s
         {"uid":"absent","initial":7,"min":0,"max":9}
     ]);
     source["state"]["items"][0]["counters"]["charge"] = json!({"value":10,"min":0,"max":80});
-    let (config, initial) = fixture(source);
+    let (config, initial) = fixture(source.clone());
     let old_self = owner(&initial.state, "source").clone();
     let plan = json!({"type":"sequence","outcome":[
         {"type":"counter-transfer","counterUid":"charge"},
@@ -202,6 +202,62 @@ fn explicit_transfer_copies_live_bounds_to_the_exact_newborn_without_rebinding_s
         json!({"counterUid":"not-catalogued","reason":"missing-counter"})
     );
     assert_eq!(runtime.checkpoint(), &after);
+
+    // CounterTransfer inserts into fresh equipment through the canonical record
+    // owner: integer UIDs precede the authored string equipment without revising it.
+    for uid in ["z", "10", "2"] {
+        source["config"]["counters"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"uid":uid,"title":uid}));
+        source["state"]["items"][0]["counters"][uid] = json!({"value":1,"min":0});
+    }
+    let (records, original) = fixture(source);
+    let mut record_runtime = Runtime::new(original.clone(), "record-transfer").unwrap();
+    identity.begin_replay(vec!["record-successor".into(), "record-revision".into()]);
+    record_runtime
+        .transact(&records, |_, draft, _| {
+            serakki_engine::outcome_attempt::attempt(
+                draft,
+                0,
+                &json!({"type":"sequence","outcome":[
+                    {"type":"replace","itemUid":"target"},
+                    {"type":"counter-transfer","counterUid":"z"},
+                    {"type":"counter-transfer","counterUid":"10"},
+                    {"type":"counter-transfer","counterUid":"2"}
+                ]}),
+                None,
+                "record-transfer",
+                &records,
+                &mut identity,
+            )
+        })
+        .unwrap();
+    assert_eq!(identity.finish_replay().consumed, 2);
+    let successor = owner(
+        &record_runtime.checkpoint().state,
+        "runtime:item:record-successor",
+    );
+    assert_eq!(
+        successor
+            .counters
+            .as_ref()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+        ["2", "10", "charge", "absent", "z"]
+    );
+    assert_eq!(
+        owner(&original.state, "source")
+            .counters
+            .as_ref()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+        ["2", "10", "charge", "z"]
+    );
 }
 
 // A draft can still contain a claimant that would survive retirement of the first exact ID.

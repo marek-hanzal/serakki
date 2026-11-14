@@ -44,8 +44,8 @@ fn resolved(result: Result<SpaceResolution, EngineError>) -> ResolvedSpace {
 #[test]
 fn atmosphere_retarget_and_all_room_progress_preserve_duration_and_room_independence() {
     let (config, mut draft) = fixture();
-    transition(&mut draft.state, HOME, "warm", 0.07501, &config).unwrap();
     transition(&mut draft.state, REMOTE, "cold", 5.0, &config).unwrap();
+    transition(&mut draft.state, HOME, "warm", 0.07501, &config).unwrap();
     let instances = draft.state.space_uid_by_instance.clone();
     advance(&mut draft.state, &instances).unwrap();
     let pinned = draft.state.clone();
@@ -84,6 +84,31 @@ fn atmosphere_retarget_and_all_room_progress_preserve_duration_and_room_independ
         restored.atmosphere_by_space,
         draft.state.atmosphere_by_space
     );
+    assert_eq!(
+        restored
+            .atmosphere_by_space
+            .as_ref()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+        [REMOTE, HOME]
+    );
+    let mut identity = RuntimeIdentity::new("atmosphere-reset");
+    reset(&mut draft, REMOTE, "remote", None, &config, &mut identity).unwrap();
+    transition(&mut draft.state, REMOTE, "cold", 0.0, &config).unwrap();
+    assert_eq!(
+        draft
+            .state
+            .atmosphere_by_space
+            .as_ref()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+        [HOME, REMOTE]
+    );
+    assert_eq!(serde_json::to_value(&pinned).unwrap(), pinned_json);
 }
 
 // Existing Inventory/reset TS scenarios do not prove Rust's identity allocation or binding
@@ -173,6 +198,59 @@ fn lazy_inventory_initializes_in_authored_order_once_and_keeps_its_creating_bind
     let global = resolved(resolve(&mut draft, "room", None, &config, &mut identity));
     assert_ne!(global.space, room);
     assert_eq!(draft.state.space_uid_by_instance[&global.space], "room");
+    assert_eq!(
+        draft
+            .state
+            .space_uid_by_instance
+            .keys()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+        [HOME, REMOTE, &room, &global.space]
+    );
+    let next = resolved(resolve(
+        &mut draft,
+        "replacement",
+        Some("owner"),
+        &config,
+        &mut identity,
+    ));
+    let bindings = draft
+        .state
+        .items
+        .iter()
+        .find(|item| item.id == "owner")
+        .unwrap()
+        .inventories
+        .as_ref()
+        .unwrap();
+    assert_eq!(
+        bindings.keys().map(String::as_str).collect::<Vec<_>>(),
+        ["room", "replacement"]
+    );
+    assert_eq!(bindings["replacement"], next.space);
+    assert_eq!(
+        draft
+            .state
+            .space_uid_by_instance
+            .keys()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+        [HOME, REMOTE, &room, &global.space, &next.space]
+    );
+    assert_eq!(
+        pinned
+            .items
+            .iter()
+            .find(|item| item.id == "owner")
+            .unwrap()
+            .inventories
+            .as_ref()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+        ["room"]
+    );
     assert!(matches!(
         resolve(&mut draft, "room", Some("retired"), &config, &mut identity).unwrap(),
         SpaceResolution::OwnerRetired { owner_item_id } if owner_item_id == "retired"

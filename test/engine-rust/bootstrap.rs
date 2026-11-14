@@ -190,6 +190,80 @@ fn startup_has_a_separate_empty_checkpoint_and_one_atomic_ordered_initialization
     assert_eq!(identity.finish_replay().consumed, 0);
     assert_eq!(rejected.checkpoint(), &initial);
     assert!(rejected.events().is_empty());
+
+    // Fresh equipment uses authored string order and the same integer prefix as
+    // hydrated records. Updates/deletion must preserve order and pinned Item values.
+    let mut records = config_source();
+    records["items"]["token"]["counters"] = json!([]);
+    for uid in ["z", "a", "4294967295", "10", "2"] {
+        records["counters"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"uid":uid,"title":uid}));
+        records["items"]["token"]["counters"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"uid":uid,"min":0,"max":10,"initial":1}));
+    }
+    let records = GameConfig::from_value(records).unwrap();
+    identity.begin_replay(vec!["record-item".into(), "record-revision".into()]);
+    let mut created = serakki_engine::create_runtime_item::create(
+        "token",
+        BoardLocation {
+            space: HOME.into(),
+            position: Position { x: 0, y: 0 },
+        },
+        &records,
+        &mut identity,
+    )
+    .unwrap();
+    assert_eq!(identity.finish_replay().consumed, 2);
+    let pinned = created.clone();
+    let counters = created.counters.as_mut().unwrap();
+    assert_eq!(
+        counters.keys().map(String::as_str).collect::<Vec<_>>(),
+        ["2", "10", "z", "a", "4294967295"]
+    );
+    let mut changed = counters["z"].clone();
+    changed.value = serakki_engine::counter::CounterNumber::from_hundredths(200).unwrap();
+    assert!(counters.insert("z".into(), changed).is_some());
+    assert_eq!(
+        counters.keys().map(String::as_str).collect::<Vec<_>>(),
+        ["2", "10", "z", "a", "4294967295"]
+    );
+    let value = counters.remove("a").unwrap();
+    counters.insert("a".into(), value);
+    assert_eq!(
+        counters.keys().map(String::as_str).collect::<Vec<_>>(),
+        ["2", "10", "z", "4294967295", "a"]
+    );
+    let value = counters.remove("2").unwrap();
+    counters.insert("2".into(), value);
+    counters.retain(|uid, _| uid != "z");
+    assert_eq!(
+        counters.keys().map(String::as_str).collect::<Vec<_>>(),
+        ["2", "10", "4294967295", "a"]
+    );
+    assert_eq!(
+        pinned
+            .counters
+            .as_ref()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+        ["2", "10", "z", "a", "4294967295"]
+    );
+    let wire = serde_json::to_value(&created).unwrap();
+    assert_eq!(
+        wire["counters"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+        ["2", "10", "4294967295", "a"]
+    );
 }
 
 // TS restore tests cannot prove Rust retains paid work/saved Interval phases without invoking
@@ -662,4 +736,98 @@ fn restore_reports_current_invariants_in_order_and_does_not_allocate_for_missing
             playlist_uid: "missing".into()
         }]
     );
+
+    // Original JSON record order crosses both Value decoding and hydration. JS
+    // orders canonical integer keys first and preserves other keys' insertion;
+    // a sorted native map must not reorder the public admission issue sequence.
+    let counter_issue = |uid: &str| RuntimeCheckIssue::CounterState {
+        item_id: "owner".into(),
+        counter_uid: uid.into(),
+        reason: CounterStateIssueReason::Unexpected,
+    };
+    let cases = [
+        (
+            "/items/0",
+            "counters",
+            r#"{"z":{"value":1,"min":0},"a":{"value":1,"min":0}}"#,
+            ["z", "a"].map(counter_issue).to_vec(),
+        ),
+        (
+            "/items/0",
+            "counters",
+            r#"{"4294967295":{"value":1,"min":0},"z":{"value":1,"min":0},"01":{"value":1,"min":0},"10":{"value":1,"min":0},"2":{"value":1,"min":0},"0":{"value":1,"min":0},"4294967294":{"value":1,"min":0}}"#,
+            ["0", "2", "10", "4294967294", "4294967295", "z", "01"]
+                .map(counter_issue)
+                .to_vec(),
+        ),
+        (
+            "/items/0",
+            "inventories",
+            r#"{"remote":"[\"inventory\",\"owner\",\"remote\"]","pocket":"[\"inventory\",\"owner\",\"pocket\"]"}"#,
+            ["remote", "pocket"]
+                .map(|uid| RuntimeCheckIssue::Inventory {
+                    item_id: Some("owner".into()),
+                    space: serde_json::to_string(&["inventory", "owner", uid]).unwrap(),
+                    path: vec![
+                        RuntimeIssuePathPart::Field("items".into()),
+                        RuntimeIssuePathPart::Index(0),
+                        RuntimeIssuePathPart::Field("inventories".into()),
+                        RuntimeIssuePathPart::Field(uid.into()),
+                    ],
+                    reason: InventoryIssueReason::UninitializedInstance,
+                })
+                .to_vec(),
+        ),
+        (
+            "",
+            "spaceUidByInstance",
+            r#"{"[\"global\",\"home\"]":"home","z":"remote","a":"remote"}"#,
+            ["z", "a"]
+                .map(|space| RuntimeCheckIssue::Inventory {
+                    item_id: None,
+                    space: space.into(),
+                    path: vec![
+                        RuntimeIssuePathPart::Field("spaceUidByInstance".into()),
+                        RuntimeIssuePathPart::Field(space.into()),
+                    ],
+                    reason: InventoryIssueReason::MissingOwner,
+                })
+                .to_vec(),
+        ),
+        (
+            "",
+            "atmosphereBySpace",
+            r#"{"z":{"atmosphereUid":"warm"},"a":{"atmosphereUid":"warm"}}"#,
+            ["z", "a"]
+                .map(|space| RuntimeCheckIssue::AtmosphereState {
+                    space: space.into(),
+                })
+                .to_vec(),
+        ),
+    ];
+    for (path, field, raw, expected) in cases {
+        let mut saved = json!({
+            "time":0,"cheats":{"everEnabled":false,"speedUpGameplay":false},
+            "currentSpace":HOME,"spaceUidByInstance":{HOME:"home"},"jobs":[],
+            "items":[{"id":"owner","itemUid":"token","location":{"space":HOME,"position":{"x":0,"y":0}}}]
+        });
+        saved
+            .pointer_mut(path)
+            .unwrap()
+            .as_object_mut()
+            .unwrap()
+            .insert(field.into(), serde_json::from_str(raw).unwrap());
+        identity.begin_replay(vec!["record-hydration".into()]);
+        let error = from_state(saved, &config, &mut identity).unwrap_err();
+        let ErrorKind::Domain(domain) = error.kind else {
+            panic!("Expected record admission issues for {field}")
+        };
+        let DomainError::RuntimeInvalid { result } = *domain else {
+            panic!("Expected RuntimeInvalid for {field}")
+        };
+        assert_eq!(result.issues, expected, "{field}: {raw}");
+        let receipt = identity.finish_replay();
+        assert_eq!(receipt.status, IdentityReplayStatus::Matched);
+        assert_eq!(receipt.consumed, 1);
+    }
 }

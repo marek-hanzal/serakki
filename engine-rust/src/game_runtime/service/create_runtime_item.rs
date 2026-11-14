@@ -1,5 +1,3 @@
-use std::collections::BTreeMap;
-
 use serde::Deserialize;
 use serde_json::json;
 
@@ -9,6 +7,7 @@ use crate::game_config::GameConfig;
 use crate::item_location::BoardLocation;
 use crate::runtime_identity::RuntimeIdentity;
 use crate::runtime_item::RuntimeItem;
+use crate::runtime_record::RuntimeRecord;
 use crate::schedule_state::IntervalState;
 
 #[derive(Deserialize)]
@@ -54,7 +53,7 @@ pub fn create(
         "id": id, "itemUid": item_uid, "location": location,
     }))
     .map_err(invalid_initial)?;
-    let mut counters = BTreeMap::new();
+    let mut counters = RuntimeRecord::default();
     for counter in &definition.counters {
         let value = definition.source["counters"]
             .as_array()

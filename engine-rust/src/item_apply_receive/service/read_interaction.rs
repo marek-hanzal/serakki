@@ -11,6 +11,10 @@ pub struct SelectedInteraction {
 }
 
 #[derive(Clone, Debug)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "Selection is one ephemeral return/local, not a stored population. Ordered JSON widens its inline rule; boxing would add an allocation to every matching contact."
+)]
 pub enum InteractionSelection {
     Selected(SelectedInteraction),
     NoMatchingRule,
