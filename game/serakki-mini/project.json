@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794670653812,
+	"revision": 1794675273802,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -1703,6 +1703,10 @@
 			{
 				"title": "Strikes Remaining",
 				"uid": "a9d4de8f-f15a-4c6c-8255-d53424e6929e"
+			},
+			{
+				"title": "Gallery Reward Claimed",
+				"uid": "0ab38749-9a78-4ea8-a782-bf7496aaf63b"
 			}
 		],
 		"cursors": {},
@@ -2874,9 +2878,40 @@
 						"saturation": 1
 					}
 				},
+				"production": {
+					"lines": [
+						{
+							"description": "Keep the pedestal here and lift the orb out beside it. A nearby portal will close until the orb is seated again.",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "zul81uz6tmkp4rhajb389zdn",
+										"type": "replace"
+									},
+									{
+										"itemUid": "woce6nyexj9cbwtnlyk78sfi",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Lift Out the Orb",
+							"ui": "simple",
+							"uid": "62d7d09c-3300-489b-a963-4da08b701a71"
+						}
+					]
+				},
 				"title": "Awakened Yellow Pedestal",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "action",
 				"uid": "a5pemll0gcik11sixcqtegs2"
 			},
 			"a7971cye81omc3u9dz3oxui3": {
@@ -7150,9 +7185,40 @@
 						"saturation": 1
 					}
 				},
+				"production": {
+					"lines": [
+						{
+							"description": "Keep the pedestal here and lift the orb out beside it. A nearby portal will close until the orb is seated again.",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "saa0hmaif7v8sptzi3tarn4c",
+										"type": "replace"
+									},
+									{
+										"itemUid": "e243idyaayy6jdkzgbvj848i",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Lift Out the Orb",
+							"ui": "simple",
+							"uid": "8a6e1b47-ed2e-4b68-bc24-f87903796812"
+						}
+					]
+				},
 				"title": "Awakened Blue Pedestal",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "action",
 				"uid": "bsic4vwrfzhab97bthhsq13m"
 			},
 			"buent2xuisf0oggapj8ovbqi": {
@@ -25865,41 +25931,6 @@
 						"receiver": {
 							"outcome": [
 								{
-									"itemUid": "h4po6mra8eairpng5bqj2wan",
-									"type": "replace"
-								},
-								{
-									"itemUid": "am94qd89s6t40uvvbafeqq5a",
-									"placement": "drop",
-									"quantity": {
-										"max": 1,
-										"min": 1
-									},
-									"subject": "item",
-									"type": "item"
-								}
-							],
-							"type": "sequence"
-						},
-						"selector": {
-							"itemUid": "r7iubq0y4knwac5bjln17kh1",
-							"type": "item"
-						},
-						"uid": "01b85a5af08914c798cd3e5e"
-					},
-					{
-						"dragged": {
-							"outcome": [
-								{
-									"type": "remove"
-								}
-							],
-							"type": "sequence"
-						},
-						"on": "apply",
-						"receiver": {
-							"outcome": [
-								{
 									"itemUid": "k55bangjscx7y142v9tq8ij6",
 									"type": "replace"
 								},
@@ -27424,9 +27455,40 @@
 						"saturation": 1
 					}
 				},
+				"production": {
+					"lines": [
+						{
+							"description": "Keep the pedestal here and lift the orb out beside it. A nearby portal will close until the orb is seated again.",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "wl5s2jkr5jf009rl3rglra5d",
+										"type": "replace"
+									},
+									{
+										"itemUid": "lmqhjqasfkennt7lk2kgb1og",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Lift Out the Orb",
+							"ui": "simple",
+							"uid": "794cb057-d28d-4d48-bf27-53f76fe74be7"
+						}
+					]
+				},
 				"title": "Awakened Green Pedestal",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "action",
 				"uid": "glpewnsqqy0osxts2j75quvu"
 			},
 			"gmycqv72ss5ye3fq8rpas5t7": {
@@ -47567,9 +47629,40 @@
 						"saturation": 1
 					}
 				},
+				"production": {
+					"lines": [
+						{
+							"description": "Keep the pedestal here and lift the orb out beside it. A nearby portal will close until the orb is seated again.",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "h4l5smwktzfwqo5kkytlx7d3",
+										"type": "replace"
+									},
+									{
+										"itemUid": "mm5kiirlkuc01639fd69ihy1",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Lift Out the Orb",
+							"ui": "simple",
+							"uid": "3b6d0566-c552-4b8c-a3b1-0eda7749de9d"
+						}
+					]
+				},
 				"title": "Awakened Purple Pedestal",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "action",
 				"uid": "osv82tutlknkkx1xa3hcs840"
 			},
 			"otjpdkdjtej8seuwp74npy7b": {
@@ -53465,8 +53558,46 @@
 					"materialUid": "9f51639e-82c5-4e01-9234-9f05e72aa16f",
 					"scale": 1
 				},
-				"conditions": [],
-				"description": "The gallery has yielded its secret. This arch leads back to the courtyard.",
+				"conditions": [
+					{
+						"root": {
+							"counterUid": "0ab38749-9a78-4ea8-a782-bf7496aaf63b",
+							"max": 0,
+							"maxInclusive": true,
+							"min": 0,
+							"minInclusive": true,
+							"not": false,
+							"type": "counter"
+						},
+						"title": "The gallery has not given its reward yet",
+						"uid": "bc572d57-3036-4b4c-b69e-ac2ace46ff3a"
+					},
+					{
+						"root": {
+							"max": 0,
+							"not": false,
+							"query": {
+								"distance": "close",
+								"selector": {
+									"itemUid": "osv82tutlknkkx1xa3hcs840",
+									"type": "item"
+								}
+							},
+							"type": "range"
+						},
+						"title": "The purple pedestal has moved away",
+						"uid": "7a05505e-ccdc-4889-a95b-90a1545e71cc"
+					}
+				],
+				"counters": [
+					{
+						"initial": 0,
+						"max": 1,
+						"min": 0,
+						"uid": "0ab38749-9a78-4ea8-a782-bf7496aaf63b"
+					}
+				],
+				"description": "The purple pedestal keeps the way home open while it stays nearby. The gallery offers its keystone and Insight Token once; both can be carried through this arch to the courtyard.",
 				"interactions": [
 					{
 						"dragged": {
@@ -53488,6 +53619,57 @@
 							"type": "any"
 						},
 						"uid": "d0dc88c78d444777a0f63adb"
+					}
+				],
+				"interval": [
+					{
+						"available": "bc572d57-3036-4b4c-b69e-ac2ace46ff3a",
+						"intervalMs": 500,
+						"outcome": [
+							{
+								"itemUid": "ewl616nthgp0wdhtlh05wan2",
+								"placement": "drop",
+								"quantity": {
+									"max": 1,
+									"min": 1
+								},
+								"subject": "item",
+								"type": "item"
+							},
+							{
+								"itemUid": "pz24h2xjelsaayvwauha3bsq",
+								"placement": "drop",
+								"quantity": {
+									"max": 1,
+									"min": 1
+								},
+								"subject": "item",
+								"type": "item"
+							},
+							{
+								"counterUid": "0ab38749-9a78-4ea8-a782-bf7496aaf63b",
+								"delta": 1,
+								"type": "counter"
+							}
+						],
+						"type": "sequence",
+						"uid": "616c78a8-05e2-4b95-95ef-ae2e4d37ab52"
+					},
+					{
+						"available": "7a05505e-ccdc-4889-a95b-90a1545e71cc",
+						"intervalMs": 1000,
+						"outcome": [
+							{
+								"itemUid": "tn84hjsqq8n0ed5nohdhbq2g",
+								"type": "replace"
+							},
+							{
+								"counterUid": "0ab38749-9a78-4ea8-a782-bf7496aaf63b",
+								"type": "counter-transfer"
+							}
+						],
+						"type": "sequence",
+						"uid": "7ef6027c-96a6-4af2-956d-6edc203074ad"
 					}
 				],
 				"lighting": {
@@ -56805,8 +56987,51 @@
 					"materialUid": "3125acf9-712e-4e23-a8f9-0911d4720d4c",
 					"scale": 1
 				},
-				"conditions": [],
-				"description": "An empty arch, waiting for the light of an orb seated in the old stonework.",
+				"conditions": [
+					{
+						"root": {
+							"min": 1,
+							"not": false,
+							"query": {
+								"distance": "close",
+								"selector": {
+									"itemUid": "osv82tutlknkkx1xa3hcs840",
+									"type": "item"
+								}
+							},
+							"type": "range"
+						},
+						"title": "A purple orb is seated beside the arch",
+						"uid": "10bc57e3-c8bb-40d0-ae7b-e777c63ce7df"
+					}
+				],
+				"counters": [
+					{
+						"initial": 0,
+						"max": 1,
+						"min": 0,
+						"uid": "0ab38749-9a78-4ea8-a782-bf7496aaf63b"
+					}
+				],
+				"description": "Mix red and blue pigment with water, cook the mixture, then paint an orb purple. Seat it in the purple pedestal and place the pedestal beside this arch. Move it away and the arch closes again.",
+				"interval": [
+					{
+						"available": "10bc57e3-c8bb-40d0-ae7b-e777c63ce7df",
+						"intervalMs": 1000,
+						"outcome": [
+							{
+								"itemUid": "rx4x9yzqe5tnzjj2wfuqsz8z",
+								"type": "replace"
+							},
+							{
+								"counterUid": "0ab38749-9a78-4ea8-a782-bf7496aaf63b",
+								"type": "counter-transfer"
+							}
+						],
+						"type": "sequence",
+						"uid": "87d2fcf2-131d-4209-9052-5f34b06c8876"
+					}
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -69620,9 +69845,40 @@
 						"saturation": 1
 					}
 				},
+				"production": {
+					"lines": [
+						{
+							"description": "Keep the pedestal here and lift the orb out beside it. A nearby portal will close until the orb is seated again.",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "qumkdyy8xizwhvs28mdouy8v",
+										"type": "replace"
+									},
+									{
+										"itemUid": "erouwd1yj3bmwr8kvj40rxdb",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Lift Out the Orb",
+							"ui": "simple",
+							"uid": "5e7e5f01-c84c-4c91-ab82-b25dde989ffe"
+						}
+					]
+				},
 				"title": "Awakened Red Pedestal",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "action",
 				"uid": "zhg9sl74arw89bpnhnr4rr52"
 			},
 			"zi197fywjmcxdlaa5chjgc19": {
@@ -108787,12 +109043,12 @@
 						"top": 0.0546875
 					},
 					"bloom": {
-						"height": 150,
-						"width": 150
+						"height": 160,
+						"width": 160
 					},
 					"glowBloom": {
-						"height": 176,
-						"width": 176
+						"height": 190,
+						"width": 190
 					},
 					"mask": {
 						"height": 512,
@@ -108803,25 +109059,25 @@
 				"emissive": {
 					"artworkUid": "a27df7f8-7569-43b2-ad35-d86a8959ed37",
 					"bloom": {
-						"intensity": 0.18,
-						"radius": 0.08
+						"intensity": 0.4,
+						"radius": 0.12
 					},
 					"color": "#FFE7BC",
-					"intensity": 1.2
+					"intensity": 4
 				},
 				"glow": {
 					"artworkUid": "a27df7f8-7569-43b2-ad35-d86a8959ed37",
 					"bloom": {
-						"intensity": 0.25,
-						"radius": 0.18
+						"intensity": 0.5,
+						"radius": 0.24
 					},
 					"color": "#FFE7BC",
-					"intensity": 0.2,
+					"intensity": 0.65,
 					"offset": {
 						"x": 0,
 						"y": 0
 					},
-					"scale": 1.05
+					"scale": 1.25
 				},
 				"metallic": {
 					"artworkUid": "e8f8c3f1-c0e2-441a-a7fd-8c82689aceac",
@@ -109761,7 +110017,7 @@
 						"y": 0
 					},
 					{
-						"itemUid": "u68za6p176hgc0ltu03jdksl",
+						"itemUid": "7da2a756-a3bb-4560-8bf4-c4812cb10922",
 						"x": 6,
 						"y": 4
 					},
@@ -109772,13 +110028,13 @@
 					},
 					{
 						"itemUid": "erouwd1yj3bmwr8kvj40rxdb",
-						"x": 2,
+						"x": 4,
 						"y": 1
 					},
 					{
 						"itemUid": "w6vq9yw5xx4jtckgszv6g4yg",
-						"x": 4,
-						"y": 2
+						"x": 3,
+						"y": 0
 					},
 					{
 						"itemUid": "e43u38eh7xolz8izm4u0uge9",
@@ -109787,8 +110043,8 @@
 					},
 					{
 						"itemUid": "trvw5lpizj3ohjpqy8w3acwo",
-						"x": 4,
-						"y": 3
+						"x": 3,
+						"y": 1
 					},
 					{
 						"itemUid": "yk17gfs0jqhvoe0qxsfvzwy6",
@@ -109802,8 +110058,8 @@
 					},
 					{
 						"itemUid": "cnubhhuil3xc427yhkozdhvs",
-						"x": 1,
-						"y": 3
+						"x": 0,
+						"y": 4
 					},
 					{
 						"itemUid": "qd5ha5zxl5twv94yaphc27sp",
@@ -109817,8 +110073,8 @@
 					},
 					{
 						"itemUid": "a04a1c49-a3b1-4ce2-9bfc-2b717da10650",
-						"x": 3,
-						"y": 0
+						"x": 2,
+						"y": 3
 					},
 					{
 						"itemUid": "1d4ee670-2527-55e9-8bc5-f904f8106ae2",
@@ -109832,8 +110088,8 @@
 					},
 					{
 						"itemUid": "1d4ee670-2527-55e9-8bc5-f904f8106ae2",
-						"x": 0,
-						"y": 4
+						"x": 1,
+						"y": 3
 					},
 					{
 						"itemUid": "743d627c-9b20-46f9-a258-992392b04355",
@@ -109843,7 +110099,7 @@
 					{
 						"itemUid": "a04a1c49-a3b1-4ce2-9bfc-2b717da10650",
 						"x": 4,
-						"y": 5
+						"y": 6
 					},
 					{
 						"itemUid": "11dbf8ef-deef-4d4b-868c-ad65a78a319a",
@@ -109854,6 +110110,21 @@
 						"itemUid": "09ed4708-1e18-421f-b15d-42a724e1078e",
 						"x": 6,
 						"y": 3
+					},
+					{
+						"itemUid": "d4cba9b5-d4b8-49ca-a60f-f001cf9e9b6a",
+						"x": 3,
+						"y": 3
+					},
+					{
+						"itemUid": "8a46af41-05d7-4b91-b91f-7ac6823ef213",
+						"x": 3,
+						"y": 2
+					},
+					{
+						"itemUid": "a5427526-704d-47c1-aee1-930f9259c144",
+						"x": 2,
+						"y": 6
 					}
 				],
 				"height": 7,
@@ -109905,14 +110176,6 @@
 					{
 						"x": 6,
 						"y": 6
-					},
-					{
-						"x": 3,
-						"y": 2
-					},
-					{
-						"x": 3,
-						"y": 3
 					}
 				],
 				"title": "Tess's Colour Galleries — Arrival",
@@ -110053,16 +110316,6 @@
 						"y": 0
 					},
 					{
-						"itemUid": "a5427526-704d-47c1-aee1-930f9259c144",
-						"x": 1,
-						"y": 5
-					},
-					{
-						"itemUid": "13e32b70-e5d0-4e72-ba63-7e0bf15e25ef",
-						"x": 2,
-						"y": 8
-					},
-					{
 						"itemUid": "0580b098-7d16-4839-b060-8fd1497bf64c",
 						"x": 9,
 						"y": 4
@@ -110070,6 +110323,61 @@
 					{
 						"itemUid": "cc41c087-7028-4b86-81c3-fab558308150",
 						"x": 7,
+						"y": 8
+					},
+					{
+						"itemUid": "cnubhhuil3xc427yhkozdhvs",
+						"x": 2,
+						"y": 7
+					},
+					{
+						"itemUid": "053a9797-6440-46b8-a4f1-49042323574f",
+						"x": 3,
+						"y": 2
+					},
+					{
+						"itemUid": "053a9797-6440-46b8-a4f1-49042323574f",
+						"x": 7,
+						"y": 6
+					},
+					{
+						"itemUid": "743d627c-9b20-46f9-a258-992392b04355",
+						"x": 1,
+						"y": 4
+					},
+					{
+						"itemUid": "11dbf8ef-deef-4d4b-868c-ad65a78a319a",
+						"x": 7,
+						"y": 9
+					},
+					{
+						"itemUid": "09ed4708-1e18-421f-b15d-42a724e1078e",
+						"x": 2,
+						"y": 1
+					},
+					{
+						"itemUid": "13e32b70-e5d0-4e72-ba63-7e0bf15e25ef",
+						"x": 1,
+						"y": 5
+					},
+					{
+						"itemUid": "a5427526-704d-47c1-aee1-930f9259c144",
+						"x": 8,
+						"y": 4
+					},
+					{
+						"itemUid": "cc41c087-7028-4b86-81c3-fab558308150",
+						"x": 5,
+						"y": 9
+					},
+					{
+						"itemUid": "d4cba9b5-d4b8-49ca-a60f-f001cf9e9b6a",
+						"x": 2,
+						"y": 8
+					},
+					{
+						"itemUid": "8a46af41-05d7-4b91-b91f-7ac6823ef213",
+						"x": 3,
 						"y": 8
 					}
 				],
@@ -110206,19 +110514,19 @@
 						"y": 3
 					},
 					{
-						"itemUid": "kflup7b54l081rc4q4ibolls",
+						"itemUid": "7da2a756-a3bb-4560-8bf4-c4812cb10922",
 						"x": 0,
 						"y": 1
 					},
 					{
 						"itemUid": "h4l5smwktzfwqo5kkytlx7d3",
-						"x": 8,
-						"y": 3
+						"x": 10,
+						"y": 2
 					},
 					{
 						"itemUid": "am94qd89s6t40uvvbafeqq5a",
 						"x": 2,
-						"y": 3
+						"y": 4
 					},
 					{
 						"itemUid": "yrjcug8wcnk4xqwrk8e1h9jb",
@@ -110227,8 +110535,8 @@
 					},
 					{
 						"itemUid": "qmg3duw8mmpf7ntpxo4uh376",
-						"x": 5,
-						"y": 8
+						"x": 7,
+						"y": 4
 					},
 					{
 						"itemUid": "e43u38eh7xolz8izm4u0uge9",
@@ -110243,52 +110551,52 @@
 					{
 						"itemUid": "xcjqxgxq5tx57pm1odhpwgm5",
 						"x": 9,
-						"y": 2
+						"y": 8
 					},
 					{
 						"itemUid": "voy4jjx8yl1hvnmkcz84u2qc",
-						"x": 9,
-						"y": 1
+						"x": 10,
+						"y": 5
 					},
 					{
 						"itemUid": "szxjdogefbgi4hv6ittycdq8",
-						"x": 5,
-						"y": 2
+						"x": 6,
+						"y": 3
 					},
 					{
 						"itemUid": "idud93r77vipv3p9azr5j7kw",
 						"x": 6,
-						"y": 2
+						"y": 6
 					},
 					{
 						"itemUid": "q5qdsrauryuf65vb38boyzzr",
-						"x": 4,
-						"y": 2
-					},
-					{
-						"itemUid": "gz4obmew60a01b7jtrndqvme",
 						"x": 5,
-						"y": 4
-					},
-					{
-						"itemUid": "ppdk80jjpel06jq0crfwxtrz",
-						"x": 6,
-						"y": 4
-					},
-					{
-						"itemUid": "ny4pcki0ul2d2jy2gr6icue8",
-						"x": 4,
 						"y": 3
 					},
 					{
+						"itemUid": "gz4obmew60a01b7jtrndqvme",
+						"x": 4,
+						"y": 5
+					},
+					{
+						"itemUid": "ppdk80jjpel06jq0crfwxtrz",
+						"x": 4,
+						"y": 6
+					},
+					{
+						"itemUid": "ny4pcki0ul2d2jy2gr6icue8",
+						"x": 8,
+						"y": 7
+					},
+					{
 						"itemUid": "v7itehpyrxop89t4hhpyz2z7",
-						"x": 3,
-						"y": 4
+						"x": 8,
+						"y": 8
 					},
 					{
 						"itemUid": "cqnuwgyk9atslkm34h107es7",
-						"x": 3,
-						"y": 2
+						"x": 4,
+						"y": 3
 					},
 					{
 						"itemUid": "k3zy1xw72gr9koj03wuurait",
@@ -110297,23 +110605,28 @@
 					},
 					{
 						"itemUid": "oevbu0b1hnmrvvosuvi84zjb",
-						"x": 4,
-						"y": 4
+						"x": 5,
+						"y": 6
 					},
 					{
 						"itemUid": "ny4pcki0ul2d2jy2gr6icue8",
 						"x": 8,
-						"y": 4
+						"y": 6
 					},
 					{
 						"itemUid": "ny4pcki0ul2d2jy2gr6icue8",
-						"x": 9,
-						"y": 4
+						"x": 8,
+						"y": 5
 					},
 					{
 						"itemUid": "p6q15wrnq6xhioq021b0sy9t",
-						"x": 1,
+						"x": 2,
 						"y": 5
+					},
+					{
+						"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha",
+						"x": 2,
+						"y": 1
 					},
 					{
 						"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha",
@@ -110321,24 +110634,19 @@
 						"y": 1
 					},
 					{
-						"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha",
-						"x": 4,
-						"y": 1
-					},
-					{
 						"itemUid": "jkpi1zavhlt3ow682wma54v1",
-						"x": 1,
-						"y": 3
+						"x": 7,
+						"y": 6
 					},
 					{
 						"itemUid": "ofiopzamy807chyms36er1in",
-						"x": 8,
-						"y": 7
+						"x": 0,
+						"y": 2
 					},
 					{
 						"itemUid": "trvw5lpizj3ohjpqy8w3acwo",
 						"x": 5,
-						"y": 3
+						"y": 9
 					},
 					{
 						"itemUid": "053a9797-6440-46b8-a4f1-49042323574f",
@@ -110347,7 +110655,7 @@
 					},
 					{
 						"itemUid": "a04a1c49-a3b1-4ce2-9bfc-2b717da10650",
-						"x": 8,
+						"x": 9,
 						"y": 1
 					},
 					{
@@ -110367,8 +110675,8 @@
 					},
 					{
 						"itemUid": "7da2a756-a3bb-4560-8bf4-c4812cb10922",
-						"x": 5,
-						"y": 6
+						"x": 9,
+						"y": 5
 					},
 					{
 						"itemUid": "09ed4708-1e18-421f-b15d-42a724e1078e",
@@ -110382,13 +110690,38 @@
 					},
 					{
 						"itemUid": "a04a1c49-a3b1-4ce2-9bfc-2b717da10650",
-						"x": 2,
+						"x": 1,
 						"y": 5
 					},
 					{
 						"itemUid": "11dbf8ef-deef-4d4b-868c-ad65a78a319a",
 						"x": 6,
 						"y": 9
+					},
+					{
+						"itemUid": "13e32b70-e5d0-4e72-ba63-7e0bf15e25ef",
+						"x": 8,
+						"y": 9
+					},
+					{
+						"itemUid": "cc41c087-7028-4b86-81c3-fab558308150",
+						"x": 9,
+						"y": 7
+					},
+					{
+						"itemUid": "0580b098-7d16-4839-b060-8fd1497bf64c",
+						"x": 9,
+						"y": 6
+					},
+					{
+						"itemUid": "d4cba9b5-d4b8-49ca-a60f-f001cf9e9b6a",
+						"x": 3,
+						"y": 7
+					},
+					{
+						"itemUid": "8a46af41-05d7-4b91-b91f-7ac6823ef213",
+						"x": 3,
+						"y": 8
 					}
 				],
 				"height": 10,
