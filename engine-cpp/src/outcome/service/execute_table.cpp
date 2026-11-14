@@ -3,12 +3,14 @@
 #include "atmosphere/service/runtime.hpp"
 #include "counter/service/apply_change.hpp"
 #include "engine_profile/service/engine_profile.hpp"
+#include "game_config/schema/game_config.hpp"
 #include "game_runtime/error/engine_error.hpp"
 #include "game_runtime/service/item_storage.hpp"
 #include "item_move/service/apply_move.hpp"
 #include "outcome/service/apply_drop.hpp"
 #include "outcome/service/apply_lifecycle.hpp"
 #include "outcome/service/order_outcome.hpp"
+#include "runtime_record/fn/record_order.hpp"
 #include "space/service/instance_id.hpp"
 #include "space/service/reset_space.hpp"
 #include "space/service/resolve_space_instance.hpp"
@@ -25,7 +27,8 @@ void append_facts(RuntimeDraft &draft, std::pmr::vector<EngineFact> facts) {
 }
 
 OutcomeStatus transfer_counter(RuntimeDraft &draft, const ResolvedCounterTransfer &transfer,
-                               const std::optional<LifecycleReplacement> &replacement) {
+                               const std::optional<LifecycleReplacement> &replacement,
+                               const GameConfig &config) {
     if (!replacement || replacement->source->item.id != transfer.owner_item_id)
         return {};
     const auto &source = replacement->source->counters;
@@ -57,7 +60,10 @@ OutcomeStatus transfer_counter(RuntimeDraft &draft, const ResolvedCounterTransfe
         for (std::size_t offset = 0; offset < item.counters.count; ++offset)
             counters.push_back(draft.state.counters.at(item.counters.begin + offset));
     }
-    counters.push_back(*counter);
+    const auto position = record_insertion_position(
+        counters.begin(), counters.end(), config.symbols().text(transfer.counter_uid),
+        [&](const auto &entry) { return config.symbols().text(entry.uid); });
+    counters.insert(position, *counter);
     const auto range = draft.state.counters.allocate(counters);
     if (item.has_counters())
         draft.state.counters.release(item.counters);
@@ -101,7 +107,7 @@ OutcomeStatus execute_table(RuntimeDraft &draft, const PreparedTable &table,
                                                             value.delta, config, identity)
                                      : OutcomeStatus{};
                     } else if constexpr (std::is_same_v<Outcome, ResolvedCounterTransfer>) {
-                        return transfer_counter(draft, value, replacement);
+                        return transfer_counter(draft, value, replacement, config);
                     } else if constexpr (std::is_same_v<Outcome, ResolvedTime>) {
                         if (draft.state.time != value.time) {
                             draft.state.time = value.time;

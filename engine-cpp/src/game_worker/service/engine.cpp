@@ -16,10 +16,10 @@
 #include "production_job/service/cancel_job.hpp"
 #include "production_job/service/start_action.hpp"
 #include "production_job/service/start_line.hpp"
+#include "runtime_record/fn/record_order.hpp"
 #include "space/service/reset_space.hpp"
 
 #include <algorithm>
-#include <charconv>
 #include <cmath>
 #include <exception>
 #include <numeric>
@@ -76,15 +76,6 @@ BoardLocation location(const Json &source, const std::shared_ptr<RuntimeMemory> 
     return {IdentityText(text(field(source, "space")), memory),
             {integer(field(position, "x")), integer(field(position, "y"))}};
 }
-std::optional<std::uint32_t> array_index(std::string_view key) {
-    if (key.empty() || key.size() > 10 || (key.size() > 1 && key.front() == '0'))
-        return {};
-    std::uint32_t index{};
-    const auto result = std::from_chars(key.data(), key.data() + key.size(), index);
-    if (result.ec != std::errc{} || result.ptr != key.data() + key.size() || index == 0xffffffffU)
-        return {};
-    return index;
-}
 // JS objects enumerate array-index properties numerically, then other keys in
 // insertion order. Input usually comes from JSON.stringify; raw callers get the
 // same ordering before domain admission observes any record.
@@ -98,7 +89,7 @@ void order_records(Json &root, std::pmr::memory_resource *memory) {
             bool sorted = true, ordinary = false;
             std::optional<std::uint32_t> previous;
             for (auto entry = value->begin(); entry != value->end(); ++entry) {
-                const auto index = array_index(entry.key());
+                const auto index = record_array_index(entry.key());
                 if (!index)
                     ordinary = true;
                 else {
@@ -110,9 +101,9 @@ void order_records(Json &root, std::pmr::memory_resource *memory) {
             if (!sorted) {
                 std::pmr::vector<std::string_view> indices(memory), rest(memory);
                 for (auto entry = value->begin(); entry != value->end(); ++entry)
-                    (array_index(entry.key()) ? indices : rest).push_back(entry.key());
+                    (record_array_index(entry.key()) ? indices : rest).push_back(entry.key());
                 std::ranges::sort(indices, [](auto first, auto second) {
-                    return *array_index(first) < *array_index(second);
+                    return *record_array_index(first) < *record_array_index(second);
                 });
                 Json ordered = Json::object();
                 for (const auto key : indices)

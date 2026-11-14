@@ -1,4 +1,104 @@
-# Engine benchmark — Rust admission and immutable data
+# Engine benchmark
+
+## C++ whole-world baseline — 2026-11-14
+
+The first independent C++ engine is **about 1.87× slower than native Rust** in the
+matched `small-world` continuation. C++ beats TS in this case, but the language
+rewrite alone does not achieve the performance goal. This is the initial measured
+baseline; no C++ optimization win or 192-Space budget claim follows from it.
+
+The clean measured source is `44ae21547a76dd79c7c3d74e78922e3d337fa2e4`.
+All three engines advance every initialized step-start Space each 100 ms step.
+This replaces the older background cadence used by historical sections below;
+their latencies are not a before/after comparison against this run. Subsequent
+Runtime record-order repairs are outside this timing cut.
+
+Measured on Apple M3 Max, 16 CPUs (12 performance, 4 efficiency), 48 GiB,
+macOS 27.0.1 arm64 / Darwin 27.0.0, Node 26.13.1, en-US, AC power. C++ uses pinned
+LLVM 23.1.5, C++23, `-O3 -DNDEBUG -ffp-contract=off`, debug symbols and frame pointers,
+with macOS SDK 27.2 headers and the system libc++. This baseline has no C++ LTO;
+Rust's release profile already enables LTO. A same-source C++ ThinLTO experiment
+is pending.
+
+The legacy synthetic `small-world` has 64 Spaces, 2,152 Items and 784 active owners.
+It mixes 17×15, 13×11, 11×9, 9×7 and 7×5 Boards. Its 100 ms movers and short Jobs
+are deliberately harsher than the agreed ordinary 1.5–2 s movement and 30–120 s
+production. Representative Mini/Serakki profiles and 100–192 Space scaling remain
+to be measured.
+
+Three fresh processes per backend rotate TS/Rust/C++, Rust/C++/TS, C++/TS/Rust.
+Each runs 350 warmup and 700 measured steps from one common post-setup checkpoint,
+revisions, reset gameplay seed and fresh identity namespace. Every backend occupies
+each process position once; this is not all six possible predecessor orders.
+The table gives the range across the three process summaries, not pooled
+percentiles or confidence intervals. Milliseconds per step:
+
+| Engine | Core mean range | Core P95 range | Core P99 range | Largest core step | Snapshot mean range | Core >100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| TS | 34.85–35.89 | 52.84–55.24 | 60.02–62.53 | 77.93 | 39.73–40.82 | 0/2,100 |
+| Native Rust | 10.45–10.50 | 14.17–14.27 | 15.27–15.92 | 18.54 | 13.65–13.70 | 0/2,100 |
+| Native C++ | 19.60–19.63 | 27.14–28.00 | 31.70–32.18 | 46.52 | 33.00–33.02 | 0/2,100 |
+
+Core is TS `advanceRuntimeElapsedFx` versus native `Engine.apply`, including native
+request decode and candidate validation. The snapshot adapter additionally projects
+and serializes complete State and parses the response in JS. Both timings share
+that snapshot-processing loop; serialization/allocations can affect the next core
+sample. Reader checks, differential comparison, Worker/client queries, rendering
+and host saves are outside the timer. These are headless continuation results,
+not isolated bare-kernel or production host latency.
+
+Before timings, each native independently matched TS State, commit sequence and
+ordered events after all 1,050 steps. Every measured process retained the same
+final State and work totals: 106,400 Moves, 53,200 interactions, 70,120 completed
+Jobs and 147,120 hits. Separately, the C++ milestone passed 606 shared TS/native
+operations, release native regressions, ASan/UBSan native regressions, complete
+authored clang-tidy/format checks and Node boundary/lifecycle probes. These bounded
+proofs do not establish every admitted edge: lone UTF-16 surrogates and the then
+known record/alias edge differences remain explicit parity work.
+
+### Initial C++ profile and allocation evidence
+
+A separate Time Profiler run used the frozen C++ artifact and common input above,
+again matching the final State and work. Its 20,716 ms of sample weights under
+`Engine::apply` cover warmup plus measured steps. Leaf weights attribute 16.9% to
+`RuntimeState::item`, 15.6% to `IdentityText` equality, 9.7% to `memcmp` and 8.3% to
+hash-table insertion. Inclusive `RuntimeState::find_item` accounts for 24.4%,
+Material resolution 16.3% and Move 15.5%; inclusive categories overlap. This shared
+lookup serves both ID-only and exact `(ID, UID)` calls; samples do not distinguish
+their runtime arguments. ISAAC construction
+is 3.2% of leaf weights. These samples identify candidates; they are neither exact
+instruction costs nor cache-hit ratios.
+
+Software scopes over the 700 measured steps report about 9.36 ms/tick in Job
+completion, 8.47 ms in Intervals, 3.44 ms in Move, 3.63 ms in Material allocation,
+0.71 ms in validation and 0.41 ms in event projection. Nested scopes overlap and
+must not be summed. The explicit query scope has no calls in this workload, so
+this profile does not measure the planned adventure query workload.
+
+The same 700 steps make about **105,875 logical pool requests per tick** and
+**46.4 upstream allocations per tick**, with about 1.10 MB of upstream allocation
+traffic per tick. The pool is therefore not yet meeting the rare-allocation goal.
+At both measured endpoints, upstream live storage is 3,567,344 bytes and its peak
+is 4,304,672 bytes; logical live requests rise from 1,111,505 to 1,200,433 bytes.
+Process RSS rises from 92.6 MiB at step 50 to 167.3 MiB at step 1,050 and includes
+V8, JSON and allocations outside this pool. These observations do not establish
+a native leak or a completed long-run memory stability proof.
+
+Next bounded experiments are C++ ThinLTO, reducing Material scratch to actual
+candidates, and measured lookup reuse/index ownership. Changes require the same
+outputs/work, independent review and uninstrumented matched timing before adoption.
+
+Evidence: `.out/engine-cpp/benchmark/2026-11-14T05-40-18.070Z/` contains the frozen
+bundle, both native artifacts, common input, preflights and all nine raw results;
+its source/input hash is
+`0577020dc4f2ca584f784c7b9ef3402d5d584ee1871b962f510e55e20aaae855`.
+The final State hash is
+`0b3aefa62a6a8cfb38fb2f72af909df91b79c5f3c8ac3d37d723dff02e7fa575`.
+`.out/cpp-quest/baseline-profile/` retains the separate trace, exported samples,
+software counters and before/after artifact receipt. Historical measurements
+below retain their own source, cadence and host boundaries.
+
+## Rust admission and immutable data — 2026-11-08
 
 Measured 2026-11-08 on Apple M3 Max, 16 CPUs, 48 GiB, Darwin 27.0.0 arm64, Node v26.13.0, en-US, AC power.
 

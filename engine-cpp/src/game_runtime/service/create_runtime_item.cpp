@@ -2,6 +2,7 @@
 
 #include "game_config/service/read_prepared.hpp"
 #include "runtime_identity/service/issue_identity.hpp"
+#include "runtime_record/fn/record_order.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -30,14 +31,14 @@ RuntimeItem create_runtime_item(RuntimeDraft &draft, Symbol item_uid, BoardLocat
     std::pmr::vector<CounterReceipt> counters(draft.memory().get());
     for (const auto &counter : definition->counters) {
         const auto found = std::ranges::find(counters, counter.uid, &CounterReceipt::uid);
-        if (found == counters.end())
-            counters.push_back({counter.uid, counter.state});
-        else
+        if (found == counters.end()) {
+            const auto position = record_insertion_position(
+                counters.begin(), counters.end(), config.symbols().text(counter.uid),
+                [&](const auto &entry) { return config.symbols().text(entry.uid); });
+            counters.insert(position, CounterReceipt{counter.uid, counter.state});
+        } else
             found->state = counter.state;
     }
-    std::ranges::sort(counters, [&](const auto &first, const auto &second) {
-        return config.symbols().compare(first.uid, second.uid) < 0;
-    });
     if (!counters.empty()) {
         item.counters = draft.state.counters.allocate(counters);
         item.flags |= RuntimeItem::counters_present;

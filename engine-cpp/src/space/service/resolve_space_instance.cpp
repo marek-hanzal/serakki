@@ -3,6 +3,7 @@
 #include "game_config/schema/game_config.hpp"
 #include "game_runtime/service/item_storage.hpp"
 #include "runtime_identity/service/issue_identity.hpp"
+#include "runtime_record/fn/record_order.hpp"
 #include "space/service/instance_id.hpp"
 
 namespace serakki {
@@ -50,14 +51,13 @@ resolve_space_instance(RuntimeDraft &draft, Symbol space_uid, const IdentityText
         }
         const auto found =
             std::ranges::find(bindings, space_uid, &InventoryBinding::creating_space_uid);
-        if (found == bindings.end())
-            bindings.push_back({space_uid, space});
-        else
+        if (found == bindings.end()) {
+            const auto position = record_insertion_position(
+                bindings.begin(), bindings.end(), config.symbols().text(space_uid),
+                [&](const auto &entry) { return config.symbols().text(entry.creating_space_uid); });
+            bindings.insert(position, InventoryBinding{space_uid, space});
+        } else
             found->instance = space;
-        std::ranges::sort(bindings, [&](const auto &first, const auto &second) {
-            return config.symbols().compare(first.creating_space_uid, second.creating_space_uid) <
-                   0;
-        });
         updated.flags |= RuntimeItem::inventories_present;
         updated.revision =
             IdentityText::prefixed("revision:", issue_identity(identity), draft.memory());

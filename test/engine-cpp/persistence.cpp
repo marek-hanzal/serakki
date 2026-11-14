@@ -2,8 +2,14 @@
 #include "game_persistence/service/read_state.hpp"
 #include "game_persistence/service/write_state.hpp"
 #include "game_runtime/error/engine_error.hpp"
+#include "game_runtime/service/create_runtime_item.hpp"
+#include "game_runtime/service/item_storage.hpp"
+#include "game_start/service/start.hpp"
+#include "outcome/service/execute_table.hpp"
 #include "runtime_identity/service/issue_identity.hpp"
+#include "space/service/resolve_space_instance.hpp"
 
+#include <array>
 #include <memory>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
@@ -190,9 +196,88 @@ void portable_and_retained_terminal() {
             "safely");
 }
 
+// Restore already retains incoming property order. Fresh receipt producers must
+// preserve that same portable contract, including a later transferred numeric key.
+void produced_record_order() {
+    constexpr std::array<std::string_view, 7> authored{"z",  "a",          "10",        "2",
+                                                       "01", "4294967295", "4294967294"};
+    const auto expected = Json::array({"2", "10", "4294967294", "z", "a", "01", "4294967295"});
+    const auto keys = [](const Json &record) {
+        auto result = Json::array();
+        for (auto entry = record.begin(); entry != record.end(); ++entry)
+            result.push_back(entry.key());
+        return result;
+    };
+    auto source = config_source();
+    source["counters"] = Json::array();
+    source["items"]["machine"]["counters"] = Json::array();
+    for (const auto key : authored) {
+        source["counters"].push_back({{"uid", key}});
+        source["items"]["machine"]["counters"].push_back(
+            {{"uid", key}, {"initial", 3}, {"min", 0}});
+        source["spaces"].push_back({{"uid", key},
+                                    {"width", 2},
+                                    {"height", 2},
+                                    {"mask", Json::array()},
+                                    {"board", Json::array()}});
+    }
+    source["items"]["machine"]["counters"].push_back({{"uid", "z"}, {"initial", 5}, {"min", 0}});
+    source["items"]["successor"] = source["items"]["machine"];
+    source["items"]["successor"]["uid"] = "successor";
+    auto &successor = source["items"]["successor"]["counters"];
+    successor.erase(successor.begin() + 3);
+    auto memory = std::make_shared<RuntimeMemory>();
+    auto symbols = std::make_shared<SymbolTable>(memory);
+    GameConfig config{std::move(source), symbols, memory};
+    const auto symbol = [&](std::string_view text) {
+        const auto found = symbols->find(text);
+        if (!found)
+            throw std::logic_error("Synthetic record identity must be compiled");
+        return *found;
+    };
+    RuntimeIdentity identity{"records", memory};
+    RuntimeDraft draft{from_config(config, memory, symbols), memory};
+    start_game(draft, config, identity);
+    const auto handle = append_item(draft, create_runtime_item(draft, symbol("machine"),
+                                                               {IdentityText{home, memory}, {0, 0}},
+                                                               config, identity));
+    const auto owner = draft.state.item(handle).id;
+    auto portable = write_state(draft.state, config);
+    require(keys(portable.at("items")[0].at("counters")) == expected &&
+                portable.at("items")[0].at("counters").at("z").at("value") == 5,
+            "Fresh Counter keys must keep integer prefix and first insertion on overwrite");
+    for (const auto key : authored) {
+        const auto opened = resolve_space_instance(draft, symbol(key), owner, config, identity);
+        require(opened.has_value() && opened->has_value(),
+                "Synthetic owned Inventory must initialize through its actual producer");
+    }
+    portable = write_state(draft.state, config);
+    require(keys(portable.at("items")[0].at("inventories")) == expected,
+            "Initialized Inventory keys must retain numeric prefix and ordinary insertion order");
+    const auto facts = draft.state;
+    const auto &subject = facts.item(0);
+    const TableContext context{subject.item_uid,   facts, subject, subject.location(),
+                               subject.location(), facts, {}};
+    PreparedTable table{facts, context, memory};
+    table.outcomes.push_back(ResolvedReplace{owner, symbol("successor")});
+    table.outcomes.push_back(ResolvedCounterTransfer{owner, symbol("2")});
+    ConditionEvaluator conditions{config, memory};
+    MaterialAllocationScratch materials{memory.get()};
+    MovePathScratch moves{memory.get()};
+    SeededRandom random{"record-transfer", memory};
+    const auto result =
+        execute_table(draft, table, config, identity, conditions, materials, moves, random);
+    portable = write_state(draft.state, config);
+    require(result.has_value() && draft.state.item_count() == 1 &&
+                portable.at("items")[0].at("itemUid") == "successor" &&
+                keys(portable.at("items")[0].at("counters")) == expected,
+            "Replace followed by CounterTransfer must insert a new numeric key in its prefix");
+}
+
 } // namespace
 
 void run_persistence_tests() {
     original_restore_admission();
     portable_and_retained_terminal();
+    produced_record_order();
 }
