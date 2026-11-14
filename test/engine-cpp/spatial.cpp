@@ -132,6 +132,25 @@ void allocate_overlap_and_reuse() {
             check();
         require(resource.allocations == warmed, "warmed matching must reuse all PMR storage");
 
+        // Candidate representatives may relabel external identities without changing
+        // narrow-first matching, alternating paths or returned occurrence preference.
+        const std::array<std::uint32_t, 6> relabel{83, 9, 17, 4, 99, 2};
+        const std::array renamed_abc{relabel[0], relabel[1], relabel[2]};
+        const std::array renamed_ade{relabel[0], relabel[3], relabel[4]};
+        const std::array renamed_def{relabel[3], relabel[4], relabel[5]};
+        const std::array renamed{MaterialSlot{renamed_abc, 2}, MaterialSlot{renamed_ade, 2},
+                                 MaterialSlot{renamed_def, 1}, MaterialSlot{renamed_def, 1}};
+        const auto renamed_result = allocate_materials(renamed, scratch);
+        require(renamed_result.size() == expected.size(),
+                "Relabeling must retain every authored material slot");
+        for (std::size_t slot = 0; slot < renamed_result.size(); ++slot) {
+            require(renamed_result[slot].item_ordinals.size() == expected[slot].size(),
+                    "Relabeling must preserve each complete material allocation");
+            for (std::size_t index = 0; index < expected[slot].size(); ++index)
+                require(renamed_result[slot].item_ordinals[index] == relabel[expected[slot][index]],
+                        "Numeric identity labels must not choose a different material");
+        }
+
         const std::array<std::uint32_t, 2> broad{7, 9};
         const std::array<std::uint32_t, 1> narrow{7};
         const std::array overlapping{MaterialSlot{broad, 1}, MaterialSlot{narrow, 1}};

@@ -4,6 +4,7 @@
 #include "game_persistence/service/read_state.hpp"
 #include "game_persistence/service/write_state.hpp"
 #include "game_runtime/service/item_storage.hpp"
+#include "production_input/service/line_inputs.hpp"
 #include "runtime_identity/service/issue_identity.hpp"
 #include "space/service/remove_item.hpp"
 
@@ -157,6 +158,41 @@ void atomic_publication_and_retirement() {
     require(removed.has_value() && !aliases.state.find_item(owner_id) &&
                 aliases.state.counters.live_size() == 0,
             "All-ID retirement must pin a borrowed source ID before releasing its first slot");
+
+    // An unpublished alias candidate can filter out a held first occurrence while
+    // keeping a later free one. Candidate labels must return the same external ID;
+    // actual payment still admits the first live occurrence before any destruction.
+    RuntimeDraft payment(initial, memory);
+    const auto stock_handle = payment.state.find_item(IdentityText{"stock", memory});
+    const auto payer_handle = payment.state.find_item(IdentityText{"sweeper", memory});
+    if (!stock_handle || !payer_handle)
+        throw std::runtime_error("Material proof requires the shared fixture's stock and payer");
+    const auto payer = payment.state.item(*payer_handle);
+    const auto *definition = config.item(payer.item_uid);
+    if (!definition || !definition->production || definition->production->lines.empty())
+        throw std::runtime_error("Material proof requires the authored sweeper Line");
+    const auto free_stock = payment.state.item(*stock_handle);
+    auto held_stock = free_stock;
+    held_stock.hold_id = IdentityText{"held-first", memory};
+    write_item(payment, *stock_handle, std::move(held_stock));
+    static_cast<void>(append_item(payment, free_stock));
+    const auto payment_before = write_state(payment.state, config);
+    MaterialAllocationScratch materials(memory.get());
+    const auto plans = resolve_inputs(payment.state, payer, definition->production->lines.front(),
+                                      config, materials, memory);
+    static_cast<void>(allocate_materials({}, materials));
+    require(!plans.unavailable && plans.plans.size() == 1 && plans.item_ids.size() == 1 &&
+                plans.item_ids[0] == free_stock.id && plans.plans[0].items.count == 1,
+            "Filtered candidate representatives must retain owned external plan IDs");
+    const auto status = apply_inputs(payment, plans, config);
+    if (status)
+        throw std::runtime_error("A later free alias must not bypass held-first payment admission");
+    const auto *failure = std::get_if<InputRunPlanFailure>(&status.error().reason);
+    require(failure && failure->reason == InputPlanFailure::stale_or_duplicated &&
+                failure->item_id == free_stock.id &&
+                write_state(payment.state, config) == payment_before && payment.facts.empty() &&
+                payment.state.item(*stock_handle).hold_id.text() == "held-first",
+            "Held-first material refusal must preserve its exact world and pending facts");
 
     const auto other_memory = std::make_shared<RuntimeMemory>();
     rejected = false;

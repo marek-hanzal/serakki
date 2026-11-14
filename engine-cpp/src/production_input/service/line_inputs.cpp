@@ -23,10 +23,6 @@ InputPlans resolve_inputs(const RuntimeState &state, const RuntimeItem &owner,
         throw std::length_error("Material population exceeds runtime ordinal storage");
     }
     std::pmr::unordered_map<std::string_view, std::uint32_t> identities(memory.get());
-    identities.reserve(state.item_count());
-    for (std::size_t ordinal = 0; ordinal < state.item_count(); ++ordinal) {
-        identities.try_emplace(state.item(ordinal).id.text(), static_cast<std::uint32_t>(ordinal));
-    }
     std::pmr::vector<std::pmr::vector<std::uint32_t>> candidates(memory.get());
     candidates.reserve(line.input.size());
     for (const auto &input : line.input) {
@@ -72,8 +68,10 @@ InputPlans resolve_inputs(const RuntimeState &state, const RuntimeItem &owner,
             const auto order = left.id <=> right.id;
             return order != 0 ? order < 0 : first < second;
         });
+        // Labels express exact external-ID equality, not physical ownership. Only
+        // candidates need a representative; payment still reads the first live ID.
         for (auto &ordinal : selected)
-            ordinal = identities.at(state.item(ordinal).id.text());
+            ordinal = identities.try_emplace(state.item(ordinal).id.text(), ordinal).first->second;
     }
     std::pmr::vector<MaterialSlot> slots(memory.get());
     slots.reserve(line.input.size());
