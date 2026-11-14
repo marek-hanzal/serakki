@@ -1,4 +1,3 @@
-use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
@@ -13,6 +12,7 @@ use crate::game_runtime::RuntimeDraft;
 use crate::item_location::{BoardLocation, Position};
 use crate::outcome_result::OutcomeStatus;
 use crate::outcome_result::{DropDestinationFailure, OutcomeBlock, OutcomeBlockReason};
+use crate::placement_order::compare_position;
 use crate::prepared_outcome::{
     DropDestination, DropTarget, Placement, ResolvedItemDrop, ResolvedSelfDrop,
 };
@@ -51,21 +51,6 @@ fn random_index(random: &mut SeededRandom, length: usize) -> usize {
     )]
     let index = (random.next_f64() * choices).floor() as usize;
     index.min(length - 1)
-}
-
-#[expect(
-    clippy::cast_precision_loss,
-    reason = "JS Number arithmetic owns placement rank: admitted coordinates convert exactly, while their Manhattan sum may round and select a row/column tie."
-)]
-fn distance(left: &Position, right: &Position) -> f64 {
-    (left.x as f64 - right.x as f64).abs() + (left.y as f64 - right.y as f64).abs()
-}
-
-fn compare_position(left: &Position, right: &Position, origin: &Position) -> Ordering {
-    distance(left, origin)
-        .total_cmp(&distance(right, origin))
-        .then_with(|| left.y.cmp(&right.y))
-        .then_with(|| left.x.cmp(&right.x))
 }
 
 /// Capacity is admitted before random origins or identities. Every random origin includes
@@ -242,25 +227,31 @@ fn destination(
     Ok((BoardLocation { space, position }, facts))
 }
 
-fn owns_destination(state: &CheckpointState, owner_id: &str, space: &str) -> bool {
+fn owns_destination(state: &CheckpointState, owner: &RuntimeItem, space: &str) -> bool {
+    if owner.inventories.is_none() {
+        return false;
+    }
     let mut owners = HashMap::new();
-    for item in state.items.iter() {
+    for (index, item) in state.items.iter().enumerate() {
         if let Some(bindings) = &item.inventories {
             for space in bindings.values() {
-                owners.entry(space.as_str()).or_insert(item);
+                owners.entry(space.as_str()).or_insert(index);
             }
         }
     }
     let mut current_space = space;
     let mut seen = HashSet::new();
-    while let Some(owner) = owners.get(current_space) {
-        if owner.id == owner_id {
+    while let Some(&index) = owners.get(current_space) {
+        let candidate = &state.items[index];
+        // Distinct same-ID occurrences can coexist in an unpublished candidate.
+        // Only this exact immutable Item object receives the hypothetical move.
+        if candidate.shares_fields(owner) {
             return true;
         }
-        if !seen.insert(owner.id.as_str()) {
+        if !seen.insert(index) {
             return false;
         }
-        current_space = &owner.location.space;
+        current_space = &candidate.location.space;
     }
     false
 }
@@ -369,16 +360,14 @@ pub fn apply_self(
     identity: &mut RuntimeIdentity,
     random: &mut SeededRandom,
 ) -> Result<OutcomeStatus, EngineError> {
-    let Some(owner) = draft
+    if !draft
         .state
         .items
         .iter()
-        .find(|item| item.id == drop.owner_item_id)
-        .cloned()
-    else {
+        .any(|item| item.id == drop.owner_item_id)
+    {
         return Ok(OutcomeStatus::Accepted);
-    };
-    owner.assert_available()?;
+    }
     let (origin, initialization) = destination(
         draft,
         drop.destination.as_ref(),
@@ -388,7 +377,25 @@ pub fn apply_self(
         config,
         identity,
     )?;
-    if owns_destination(&draft.state, &owner.id, &origin.space) {
+    // Destination initialization may revise bindings or retire identities. Ordinary
+    // relocation reads the first current owner after those effects, then admits its hold.
+    let owner = draft
+        .state
+        .items
+        .iter()
+        .find(|item| item.id == drop.owner_item_id)
+        .cloned()
+        .ok_or_else(|| {
+            EngineError::domain(
+                DomainError::ItemNotFound {
+                    item_id: Some(drop.owner_item_id.clone()),
+                    item_uid: None,
+                },
+                "The relocation Item does not exist.",
+            )
+        })?;
+    owner.assert_available()?;
+    if owns_destination(&draft.state, &owner, &origin.space) {
         return Err(destination_unavailable(
             Some(&owner.id),
             DropDestinationFailure::SelfInventory {
@@ -510,7 +517,7 @@ pub fn relocate_exact(
             )
         })?;
     owner.assert_available()?;
-    if owns_destination(&draft.state, item_id, &location.space) {
+    if owns_destination(&draft.state, &owner, &location.space) {
         return Err(EngineError::domain(
             DomainError::ExactPlacementUnavailable {
                 reason: "inventory:self",

@@ -8,6 +8,7 @@ use crate::game_config::GameConfig;
 use crate::game_runtime::RuntimeDraft;
 use crate::item_location::{BoardLocation, Position};
 use crate::outcome_result::OutcomeBlockReason;
+use crate::placement_order::compare_position;
 use crate::prepared_outcome::Placement;
 use crate::runtime_identity::RuntimeIdentity;
 use crate::runtime_item::RuntimeItem;
@@ -59,14 +60,7 @@ pub fn spawn(
                 .iter()
                 .any(|item| item.location.space == space && item.location.position == *position)
         })
-        .min_by_key(|position| {
-            (
-                u128::from(position.x.abs_diff(origin.x))
-                    + u128::from(position.y.abs_diff(origin.y)),
-                position.y,
-                position.x,
-            )
-        })
+        .min_by(|left, right| compare_position(left, right, &origin))
         .ok_or_else(|| {
             EngineError::blocked(
                 OutcomeBlockReason::PlacementUnavailable {

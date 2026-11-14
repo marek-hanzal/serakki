@@ -109,6 +109,8 @@ pub mod outcome;
 pub mod outcome_attempt;
 #[path = "outcome/type/outcome_result.rs"]
 pub mod outcome_result;
+#[path = "item_placement/fn/compare_position.rs"]
+mod placement_order;
 #[path = "outcome/type/prepared_table.rs"]
 pub mod prepared_outcome;
 #[path = "production/schema/production.rs"]

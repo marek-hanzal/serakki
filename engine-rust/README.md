@@ -189,6 +189,11 @@ Release matches the exact hold token and cannot clear a successor. Drop releases
 only inside its private candidate, then resolves selected Apply, Receive, Move or Swap.
 Refusal discards attempted gameplay and releases the exact owned hold. Successful movement preserves paid Jobs.
 `RuntimeItem::is_available` and `assert_available` own action eligibility and expected refusal; physical queries keep held identities. Job clocks continue but completion waits, held Interval pulses are consumed without action, and containing Space lifetime overrides a hold.
+Self Drop resolves its captured destination before reading the first current owner and
+admitting relocation availability. Destination initialization identities remain consumed
+on rejection. Placement cycle detection follows exact immutable Item objects, including
+distinct same-ID occurrences in an unpublished candidate. Cheat spawn and Outcome
+placement share JS Number Manhattan arithmetic with row/column ties.
 
 Space initialization is lazy and identity-owned. Reset retains the addressed instance and
 creating Inventory binding, destroys interior work silently and evacuates a destroyed view.

@@ -845,6 +845,34 @@ fn placement_keeps_identity_and_active_geometry_without_contacts_or_partial_quan
     assert_eq!(parcel.location.position, Position { x: 0, y: 0 });
     assert_eq!(wide_identity.finish_replay().consumed, 2);
 
+    // The public Cheat command uses the same ordinary placement rank. Its origin
+    // is an admitted safe integer even when the Manhattan sum loses a unit in JS.
+    let mut cheat_initial = initial.clone();
+    Rc::make_mut(&mut cheat_initial.state.space_uid_by_instance)
+        .insert(FRESH.into(), "fresh".into());
+    let mut cheat = Runtime::new(cheat_initial, "wide-cheat-anchor").unwrap();
+    wide_identity.begin_replay(vec!["cheat-item".into(), "cheat-revision".into()]);
+    let spawned = cheat
+        .transact(&wide_config, |_, draft, _| {
+            serakki_engine::cheat_spawn::spawn(
+                draft,
+                "parcel",
+                Some(&BoardLocation {
+                    space: FRESH.into(),
+                    position: Position {
+                        x: 9_000_000_000_000_000,
+                        y: 9_000_000_000_000_000,
+                    },
+                }),
+                true,
+                &wide_config,
+                &mut wide_identity,
+            )
+        })
+        .unwrap();
+    assert_eq!(spawned.location.position, Position { x: 0, y: 0 });
+    assert_eq!(wide_identity.finish_replay().consumed, 2);
+
     let mut capacity = Runtime::new(initial.clone(), "placement-seed").unwrap();
     let mut random = SeededRandom::new("capacity");
     let untouched = random.clone();
@@ -947,4 +975,198 @@ fn placement_keeps_identity_and_active_geometry_without_contacts_or_partial_quan
     assert_eq!(rejected.checkpoint(), &initial);
     assert!(rejected.events().is_empty());
     assert_eq!(rejected_identity.issue().unwrap(), "rejected:7");
+
+    // Self Drop resolves a destination before the relocation's held admission.
+    // Initialization identities survive rejection even though its world candidate does not.
+    let mut held_world = Runtime::new(initial.clone(), "held-self-drop").unwrap();
+    let mover = owner(&initial.state, "mover");
+    identity.begin_replay(vec!["held-control".into()]);
+    let acquired = held_world
+        .transact(&config, |_, draft, _| {
+            serakki_engine::hold_item::hold(
+                draft,
+                &serakki_engine::item_reference::BoardItemReference {
+                    item_id: mover.id.clone(),
+                    item_uid: mover.item_uid.clone(),
+                    location: mover.location.clone(),
+                },
+                &mut identity,
+            )
+        })
+        .unwrap();
+    assert!(matches!(
+        acquired,
+        serakki_engine::hold_item::HoldResult::Held(_)
+    ));
+    assert_eq!(identity.finish_replay().consumed, 1);
+    let held_initial = held_world.checkpoint().clone();
+    let mut observed = Vec::new();
+    for destination in [
+        DropDestination::Previous { space: None },
+        DropDestination::Space {
+            space_uid: "fresh".into(),
+        },
+    ] {
+        let mut held = Runtime::new(held_initial.clone(), "held-self-drop").unwrap();
+        identity.begin_replay(vec!["held-init".into(), "held-init-revision".into()]);
+        let error = held
+            .transact(&config, |pinned, draft, random| {
+                apply_self(
+                    draft,
+                    &ResolvedSelfDrop {
+                        owner_item_id: "mover".into(),
+                        placement: Placement::Drop,
+                        destination: Some(destination.clone()),
+                    },
+                    &owner(pinned, "mover").location,
+                    &config,
+                    &mut identity,
+                    random,
+                )
+            })
+            .unwrap_err();
+        let wire = serde_json::to_value(error).unwrap();
+        observed.push((
+            wire["domainTag"].clone(),
+            wire["domainData"].clone(),
+            identity.finish_replay().consumed,
+        ));
+        assert_eq!(held.checkpoint(), &held_initial);
+        assert!(held.events().is_empty());
+    }
+    assert_eq!(
+        observed,
+        [
+            (
+                json!("DropDestinationUnavailableError"),
+                json!({"reason":"missing-previous"}),
+                0
+            ),
+            (json!("ItemHeldError"), json!({"itemId":"mover"}), 2),
+        ]
+    );
+
+    // Lazy Self Inventory creation revises the owner before relocation. The fresh
+    // object must still be recognized as Self, while its abandoned identities stay spent.
+    let mut lazy = Runtime::new(initial.clone(), "lazy-self-drop").unwrap();
+    identity.begin_replay(vec![
+        "lazy-child".into(),
+        "lazy-child-revision".into(),
+        "lazy-owner-revision".into(),
+    ]);
+    let error = lazy
+        .transact(&config, |pinned, draft, random| {
+            apply_self(
+                draft,
+                &ResolvedSelfDrop {
+                    owner_item_id: "carrier".into(),
+                    placement: Placement::Drop,
+                    destination: Some(DropDestination::Inventory {
+                        owner_item_id: "carrier".into(),
+                        owner_is_self: true,
+                        space_uid: "fresh".into(),
+                    }),
+                },
+                &owner(pinned, "carrier").location,
+                &config,
+                &mut identity,
+                random,
+            )
+        })
+        .unwrap_err();
+    assert_eq!(
+        serde_json::to_value(error).unwrap()["domainData"],
+        json!({"reason":"self-inventory"})
+    );
+    assert_eq!(identity.finish_replay().consumed, 3);
+    assert_eq!(lazy.checkpoint(), &initial);
+    assert!(lazy.events().is_empty());
+
+    // Internal relocation accepts an unpublished alias candidate. A different Item
+    // object sharing this ID can own the destination without being the moving Self.
+    for exact in [true, false] {
+        let mut draft = RuntimeDraft::new(initial.state.clone());
+        let mut first = owner(&initial.state, "carrier").clone();
+        let own_fresh = r#"["inventory","carrier","fresh"]"#;
+        first.inventories = Some([("fresh".into(), own_fresh.into())].into_iter().collect());
+        Rc::make_mut(&mut draft.state.space_uid_by_instance)
+            .insert(own_fresh.into(), "fresh".into());
+        Rc::make_mut(&mut draft.state.items).insert(0, first.clone());
+        let pinned = draft.state.clone();
+        let location = BoardLocation {
+            space: ROOM.into(),
+            position: Position { x: 2, y: 0 },
+        };
+        identity.begin_replay(vec!["occurrence-relocation".into()]);
+        if exact {
+            relocate_exact(&mut draft, "carrier", &location, &config, &mut identity).unwrap();
+        } else {
+            apply_self(
+                &mut draft,
+                &ResolvedSelfDrop {
+                    owner_item_id: "carrier".into(),
+                    placement: Placement::Drop,
+                    destination: Some(DropDestination::Previous {
+                        space: Some(ROOM.into()),
+                    }),
+                },
+                &first.location,
+                &config,
+                &mut identity,
+                &mut SeededRandom::new("occurrence-relocation"),
+            )
+            .unwrap();
+        }
+        let aliases: Vec<_> = draft
+            .state
+            .items
+            .iter()
+            .filter(|item| item.id == "carrier")
+            .collect();
+        assert_eq!(aliases.len(), 2);
+        assert_eq!(aliases[0], aliases[1]);
+        assert_eq!(aliases[0].location.space, ROOM);
+        assert_eq!(aliases[0].revision, "revision:occurrence-relocation");
+        assert_eq!(aliases[0].inventories, first.inventories);
+        assert_eq!(draft.facts.len(), 1);
+        assert_eq!(identity.finish_replay().consumed, 1);
+        assert_eq!(pinned.items[0], first);
+    }
+
+    // Two distinct intermediate owners can share an ID too. Stopping at their
+    // repeated ID would hide this path back to the moving object's own Inventory.
+    let mut draft = RuntimeDraft::new(initial.state.clone());
+    let room_a = r#"["inventory","cycle-owner","fresh"]"#;
+    let room_b = r#"["inventory","cycle-owner","room"]"#;
+    for (uid, room, containing, x) in [("fresh", room_a, room_b, 0), ("room", room_b, ROOM, 2)] {
+        let mut item = owner(&initial.state, "mover").clone();
+        item.id = "cycle-owner".into();
+        item.inventories = Some([(uid.into(), room.into())].into_iter().collect());
+        item.location = BoardLocation {
+            space: containing.into(),
+            position: Position { x, y: 0 },
+        };
+        Rc::make_mut(&mut draft.state.items).push(item);
+        Rc::make_mut(&mut draft.state.space_uid_by_instance).insert(room.into(), uid.into());
+    }
+    let pinned = draft.state.clone();
+    identity.begin_replay(vec!["cycle-must-not-revise".into()]);
+    let error = relocate_exact(
+        &mut draft,
+        "carrier",
+        &BoardLocation {
+            space: room_a.into(),
+            position: Position { x: 0, y: 0 },
+        },
+        &config,
+        &mut identity,
+    )
+    .expect_err("Exact occurrence traversal must find the actual Self cycle");
+    assert_eq!(
+        serde_json::to_value(error).unwrap()["domainData"],
+        json!({"reason":"inventory:self"})
+    );
+    assert_eq!(identity.finish_replay().consumed, 0);
+    assert_eq!(draft.state, pinned);
+    assert!(draft.facts.is_empty());
 }
