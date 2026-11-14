@@ -166,6 +166,15 @@ export const BoardCommandSchema = z
 								.strict(),
 						})
 						.strict(),
+					z.strictObject({
+						id: IdSchema,
+						type: z.literal("show_space"),
+						data: z.strictObject({
+							space: IdSchema.describe(
+								'Exact initialized runtime Space ID, e.g. ["global","uid"], not an authored Space UID. Selects the visible Board without initializing or rebuilding a Space.',
+							),
+						}),
+					}),
 					z
 						.object({
 							id: IdSchema,

@@ -34,6 +34,10 @@ export namespace runBoardCommandBatchFx {
 		readonly setModeFx: (
 			mode: StudioBoardModeSchema.Type,
 		) => Effect.Effect<void, unknown, never>;
+		readonly showSpaceFx: (
+			session: runBoardCommandBatchFx.Session,
+			space: string,
+		) => Effect.Effect<void, unknown, never>;
 		readonly captureBoardFx: (
 			session: runBoardCommandBatchFx.Session,
 		) => Effect.Effect<string, unknown, never>;
@@ -49,6 +53,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 	resetSessionFx,
 	setModeFx,
 	captureBoardFx,
+	showSpaceFx,
 	requestId,
 	writeDiagnosticRecordFx,
 }: runBoardCommandBatchFx.Props) {
@@ -393,6 +398,18 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						},
 						text: `Advanced ${command.data.elapsedMs} ms (${command.data.elapsedMs / 100} simulation steps).`,
 					};
+				case "show_space": {
+					const result = yield* requestFx({
+						op: "studio.showSpace",
+						payload: command.data,
+					});
+					yield* showSpaceFx(session, result.space);
+					return {
+						type: "show_space" as const,
+						result,
+						text: `Displayed runtime Space ${readSingleLineValueFn(result.space)} (authored Space UID: ${readSingleLineValueFn(result.spaceUid)}).`,
+					};
+				}
 				case "board": {
 					const { space, text } = yield* requestFx({
 						op: "studio.boardText",

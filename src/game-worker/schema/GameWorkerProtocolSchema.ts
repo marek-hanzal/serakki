@@ -448,6 +448,12 @@ const operationSchema = z.discriminatedUnion("op", [
 		})
 		.strict(),
 	z.strictObject({
+		op: z.literal("studio.showSpace"),
+		payload: z.strictObject({
+			space: IdSchema,
+		}),
+	}),
+	z.strictObject({
 		op: z.literal("studio.relocateItem"),
 		payload: z.strictObject({
 			itemId: IdSchema,
@@ -788,6 +794,13 @@ const resultSchema = z.discriminatedUnion("op", [
 				.strict(),
 		})
 		.strict(),
+	z.strictObject({
+		op: z.literal("studio.showSpace"),
+		value: z.strictObject({
+			space: IdSchema,
+			spaceUid: IdSchema,
+		}),
+	}),
 	z.strictObject({
 		op: z.literal("studio.relocateItem"),
 		value: z.strictObject({

@@ -69,12 +69,15 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 			| {
 					readonly game: Pick<GameWorkerClient, "sessionId">;
 					readonly captureFx: Effect.Effect<string, unknown, never>;
+					readonly waitForSpaceFx?: (
+						space: string,
+					) => Effect.Effect<void, unknown, never>;
 			  }
 			| undefined;
 		const captureWaiters = new Set<{
 			readonly game: Pick<GameWorkerClient, "sessionId">;
 			readonly resumeFn: (
-				effect: Effect.Effect<Effect.Effect<string, unknown, never>, unknown, never>,
+				effect: Effect.Effect<NonNullable<typeof sceneCapture>, unknown, never>,
 			) => void;
 		}>();
 		let routedProjectId: string | undefined;
@@ -274,6 +277,31 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 				),
 			);
 
+		const readSceneFx = (game: Pick<GameWorkerClient, "sessionId">) =>
+			Effect.suspend(() => {
+				if (sceneCapture?.game === game) return Effect.succeed(sceneCapture);
+				return Effect.callback<NonNullable<typeof sceneCapture>, unknown>((resumeFn) => {
+					const waiter = {
+						game,
+						resumeFn,
+					};
+					captureWaiters.add(waiter);
+					return Effect.sync(() => {
+						captureWaiters.delete(waiter);
+					});
+				}).pipe(
+					Effect.timeoutOrElse({
+						duration: 3_000,
+						orElse: () =>
+							Effect.fail(
+								new Error(
+									"Open the Studio Board page before observing its canvas.",
+								),
+							),
+					}),
+				);
+			});
+
 		const runCommandsFx: StudioBoardGameResource["runCommandsFx"] = (
 			project,
 			commands,
@@ -318,34 +346,30 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 								return current.game;
 							}),
 						setModeFx: setModeOwnedFx,
-						captureBoardFx: (session) =>
-							Effect.suspend(() => {
-								if (sceneCapture?.game === session) return sceneCapture.captureFx;
-								return Effect.callback<
-									Effect.Effect<string, unknown, never>,
-									unknown
-								>((resumeFn) => {
-									const waiter = {
-										game: session,
-										resumeFn,
-									};
-									captureWaiters.add(waiter);
-									return Effect.sync(() => {
-										captureWaiters.delete(waiter);
-									});
-								}).pipe(
-									Effect.timeoutOrElse({
-										duration: 3_000,
-										orElse: () =>
-											Effect.fail(
+						showSpaceFx: (session, space) =>
+							readSceneFx(session).pipe(
+								Effect.flatMap((scene) =>
+									scene.waitForSpaceFx === undefined
+										? Effect.fail(
 												new Error(
-													"Open the Studio Board page before taking a screenshot.",
+													"The mounted Board cannot confirm Space navigation.",
 												),
+											)
+										: scene.waitForSpaceFx(space),
+								),
+								Effect.timeoutOrElse({
+									duration: 15_000,
+									orElse: () =>
+										Effect.fail(
+											new Error(
+												"The Board did not finish displaying the requested Space.",
 											),
-									}),
-									Effect.flatten,
-								);
-							}).pipe(
+										),
+								}),
+							),
+						captureBoardFx: (session) =>
+							readSceneFx(session).pipe(
+								Effect.flatMap((scene) => scene.captureFx),
 								Effect.timeoutOrElse({
 									duration: 15_000,
 									orElse: () =>
@@ -386,16 +410,21 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 			manualMode,
 			setModeFx,
 			runCommandsFx,
-			registerSceneCaptureFn: (game, captureFx) => {
+			registerSceneCaptureFn: (
+				game,
+				captureFx,
+				waitForSpaceFx?: (space: string) => Effect.Effect<void, unknown, never>,
+			) => {
 				const registration = {
 					game,
 					captureFx,
+					waitForSpaceFx,
 				};
 				sceneCapture = registration;
 				for (const waiter of captureWaiters) {
 					if (waiter.game === game) {
 						captureWaiters.delete(waiter);
-						waiter.resumeFn(Effect.succeed(captureFx));
+						waiter.resumeFn(Effect.succeed(registration));
 					}
 				}
 				return () => {

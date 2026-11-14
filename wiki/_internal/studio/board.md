@@ -8,6 +8,21 @@ Use `board_command` to operate the ephemeral Studio Board. Before executing the 
 
 Run up to 64 commands. Once Board is open, use them to: switch the visible Studio Board to Manual, rebuild an exact instance with `reset_space` and `data: { spaceUid, space }`, cheat one Item near a Space/x/y placement anchor with `spawn_item`, immediately start one Production with `start_line`, drop a live Item instance onto a Space/x/y cell with `move`, advance simulation time with `tick` (up to 600000 ms per command in whole 100 ms steps), reset to the authored start state with `reset`, and request Board text, full Runtime data, or compact live instances in one ordered batch. Give every command a unique top-level `id`. Read successful data from `structuredContent.steps[].result`, narrowed by step `type`; failed/skipped steps contain `error`. Use `spawn_item.result.itemId` and `start_line.result.jobId` directly for subsequent calls. Each result describes its exact step, before later commands change the runtime. Full runtime data is in the structured result; the Markdown log remains concise. Read `schema({ format: "json",id: "BoardCommandStepSchema"})` for exact result shapes.
 
+## Display an exact runtime Space
+
+Hint: show_space switch visible displayed Board screenshot gallery navigation runtime Space ID
+
+`board` and `board_snapshot` only read the requested Space; they never navigate. Their map labels distinguish initialized instances from the current runtime selection. To change the visible Board, use:
+
+```js
+await board_command({ commands: [
+  { id: "show-gallery", type: "show_space", data: { space: '["global","uid"]' } },
+  { id: "capture-gallery", type: "screenshot" }
+] });
+```
+
+Replace `space` with an exact initialized runtime Space ID copied from `runtime_snapshot.spaceUidByInstance` (the map values are authored Space UIDs). An Inventory instance includes its exact owner ID. A definition UID alone is not a runtime ID. Unknown or uninitialized targets fail with a hint; this command never creates a Space. It works in Manual mode and changes the canonical displayed selection and ordinary previous-Space navigation history only: no reset, Tick, time assignment, Item movement or inventory change. Automatic playback continues normally. Success returns `{space,spaceUid}`, confirming the rendered runtime target and its authored definition separately. The command waits for the target scene and finite transitions, and for settled lighting while playback is stopped, before the next step runs. Cancellation or render failure never claims success; an already committed selection can remain. Existing draft admission and partial-batch settlement still apply.
+
 ## Request settlement and cancellation
 
 Request-level failures still have structuredContent: status failed, executionStatus not_started (no commands admitted) or unknown (execution settlement unconfirmed), empty steps, and failure with code, message, optional native requestId and cancellation state. Read BoardCommandRequestFailureSchema for that shape. Native requests time out after 120 seconds. cancellation requested only means cancel was sent; confirmed requires a renderer response after its operation stopped. Unknown execution may have committed effects, so do not blindly retry or assume the runtime mutation slot is free. Late renderer responses are recorded in diagnostics separately.
@@ -72,7 +87,7 @@ Use `runtime_instances_json` for compact live identities, definition UIDs/titles
 
 ## Full Board and runtime snapshots
 
-Use read-only `board_snapshot` and `runtime_snapshot` when no simulation mutation or ordered intermediate read is needed. Board reads distinguish active, defined-but-uninitialized and unknown Spaces. Disabled cells appear as `#`, enabled empty cells as `.`, and occupied symbols name exact live Board identities. Runtime reads include live Items, Jobs, Item timer state with exact initialized Space instances. A focused `itemId` read includes that owner, its work and owned Inventory Spaces. Consumed identities and destroyed rooms are absent. No buffers, reserved identities or deliveries are serialized. The ordered `runtime` batch step accepts the same focused owner.
+Use read-only `board_snapshot` and `runtime_snapshot` when no simulation mutation or ordered intermediate read is needed. Board reads distinguish initialized (selected or not selected), defined-but-uninitialized and unknown Spaces. Disabled cells appear as `#`, enabled empty cells as `.`, and occupied symbols name exact live Board identities. Runtime reads include live Items, Jobs, Item timer state with exact initialized Space instances. A focused `itemId` read includes that owner, its work and owned Inventory Spaces. Consumed identities and destroyed rooms are absent. No buffers, reserved identities or deliveries are serialized. The ordered `runtime` batch step accepts the same focused owner.
 
 # Cookbook: typed live proof
 

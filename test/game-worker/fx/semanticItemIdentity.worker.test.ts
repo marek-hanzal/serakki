@@ -376,6 +376,7 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 				resetSessionFx: () => Effect.die("Unexpected reset."),
 				setModeFx: () => Effect.die("Unexpected mode change."),
 				captureBoardFx: () => Effect.die("Unexpected Board capture."),
+				showSpaceFx: () => Effect.die("Unexpected Space navigation."),
 			}),
 		);
 		expect(batch.steps[0]).toMatchObject({

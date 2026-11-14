@@ -112,6 +112,12 @@ struct CheatRemoveRequest {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ShowSpaceRequest {
+    space: String,
+}
+
+#[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct ResetRequest {
     space: String,
@@ -551,6 +557,33 @@ impl Engine {
                     )
                 })?;
                 let result = json!({ "itemId": owner.id, "itemUid": owner.item_uid, "previousLocation": owner.location, "location": payload.location });
+                if recorded {
+                    value_result(result)
+                } else {
+                    result
+                }
+            }
+            "studio.showSpace" => {
+                let payload: ShowSpaceRequest = decode(request.payload)?;
+                let config = &self.config;
+                let result = self.runtime.transact(config, |_, draft, _| {
+                    let space_uid = draft
+                        .state
+                        .space_uid_by_instance
+                        .get(&payload.space)
+                        .ok_or_else(|| {
+                            EngineError::blocked(
+                                crate::outcome_result::OutcomeBlockReason::SpaceNotFound {
+                                    space: Some(payload.space.clone()),
+                                    space_uid: None,
+                                },
+                                "The runtime Space is not initialized.",
+                            )
+                        })?
+                        .clone();
+                    draft.state.current_space = payload.space.clone();
+                    Ok(json!({ "space": payload.space, "spaceUid": space_uid }))
+                })?;
                 if recorded {
                     value_result(result)
                 } else {

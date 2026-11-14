@@ -55,6 +55,7 @@ operation discriminator; no result is inferred from arrival order.
 | `session.preferences` | Explicit current host preferences for assistance and cheat permission, independent of saved State |
 | `game.acknowledgeEntry` | Monotonic saved entry acknowledgement |
 | `cheat.setSpeedUp`, `cheat.spawnItem`, `cheat.removeItem`, `cheat.setWorldTime` | Explicit cheat operations with Worker admission |
+| `studio.showSpace` | Ephemeral-only selection of one exact initialized runtime Space; keeps world state and uses the canonical current/previous navigation owner. Studio waits for the rendered target before reporting success. |
 | `studio.resetSpace` | Atomic reset of one exact initialized Space |
 | `studio.relocateItem` | Manual ephemeral-only fixture transfer to one exact initialized cell, preserving live ownership and paid work without gameplay contact |
 | `interaction.start`, `interaction.execute`, `interaction.cancel` | Capture one source and Item hold, execute a pending or direct intent, or release it |

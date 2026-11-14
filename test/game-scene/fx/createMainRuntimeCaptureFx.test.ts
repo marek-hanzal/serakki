@@ -11,6 +11,8 @@ import {
 	resetSceneMocksFn,
 	state,
 	useCaptureFramesFn,
+	preparationControl,
+	transition,
 } from "~test/game-scene/fx/createMainRuntimeFx.test/fixture";
 import {
 	createDragActor,
@@ -24,6 +26,44 @@ afterEach(() => {
 });
 
 describe("settled Board capture", () => {
+	it("confirms only the exact rendered Space after stopped lighting settles and retires cancelled waits", async () => {
+		const scheduled = useCaptureFramesFn();
+		const runtime = await Effect.runPromise(createFx());
+		const target = '["global","gallery"]';
+		const pending = Effect.runFork(runtime.waitForSpaceFx(target));
+		scheduled.runNextFn();
+		expect(pending.pollUnsafe()).toBeUndefined();
+		state.lightingSettled = false;
+		preparationControl.applyTransitionFn(
+			{
+				...transition,
+				board: {
+					...transition.board,
+					space: target,
+					spaceUid: "gallery",
+				},
+			},
+			"board-arrive",
+		);
+		scheduled.runNextFn();
+		expect(pending.pollUnsafe()).toBeUndefined();
+		state.lightingSettled = true;
+		scheduled.runNextFn();
+		await Effect.runPromise(Fiber.join(pending));
+		expect(state.captureExtract).not.toHaveBeenCalled();
+		const cancelled = Effect.runFork(runtime.waitForSpaceFx(transition.board.space));
+		scheduled.runNextFn();
+		expect(cancelled.pollUnsafe()).toBeUndefined();
+		await Effect.runPromise(Fiber.interrupt(cancelled));
+		// Arrival may retain its own redraw; the cancelled wait must never schedule another.
+		if (scheduled.callbacks.size > 0) scheduled.runNextFn();
+		expect(scheduled.callbacks.size).toBe(0);
+		const retired = Effect.runFork(runtime.waitForSpaceFx(transition.board.space));
+		await Effect.runPromise(runtime.closeFx);
+		expect(Exit.isFailure(await Effect.runPromise(Fiber.await(retired)))).toBe(true);
+		expect(scheduled.callbacks.size).toBe(0);
+	});
+
 	it("waits for a released drop and its return pose while allowing active drag feedback", async () => {
 		const scheduled = useCaptureFramesFn();
 		const returning = createDragActor(createItem("returning-drop", 0));
