@@ -19,6 +19,7 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { createGameWorkerSchedulerFx } from "~/game-worker/fx/createGameWorkerSchedulerFx";
 import { summarizeEngineBenchmarkFn } from "~/serakki-utils/fn/summarizeEngineBenchmarkFn";
+import { readEngineBenchmarkGameplayFn } from "~/serakki-utils/fn/readEngineBenchmarkGameplayFn";
 import { EngineBenchmarkInputSchema } from "~/serakki-utils/schema/EngineBenchmarkInputSchema";
 import { EngineBenchmarkResultSchema } from "~/serakki-utils/schema/EngineBenchmarkResultSchema";
 
@@ -73,6 +74,15 @@ const runFx = Effect.gen(function* () {
 			}),
 		);
 		const initial = yield* readRuntimeFx();
+		const population =
+			input.gameplay === undefined
+				? undefined
+				: readEngineBenchmarkGameplayFn({
+						runtime: initial,
+						spaces: config.spaces,
+						requested: input.gameplay,
+					});
+		if (population) assert.deepEqual(population.diagnostics, []);
 		const startupMs = performance.now();
 		const stepsPerBlock = 50;
 		const hubs = new Set(
@@ -86,12 +96,13 @@ const runFx = Effect.gen(function* () {
 		const hubSlots = [
 			hubs.size,
 		];
-		// Seven quanta cover the fixture's longest periodic phase.
+		// The common 35 s warmup admits fast recurring Jobs; 120 s Jobs remain in flight.
 		const warmupBlocks = 7;
-		assert.equal(
-			config.items["stress:lifetime:0"].interval?.[0].intervalMs,
-			7 * SimulationStepMs,
-		);
+		if (input.gameplay === undefined)
+			assert.equal(
+				config.items["stress:lifetime:0"].interval?.[0].intervalMs,
+				7 * SimulationStepMs,
+			);
 		const measuredBlocks = 14;
 		const warmupSteps = warmupBlocks * stepsPerBlock;
 		for (let index = 0; index < warmupSteps; index++)
@@ -214,6 +225,11 @@ const runFx = Effect.gen(function* () {
 			work,
 			blocks,
 			...summarizeEngineBenchmarkFn(all, SimulationStepMs),
+			...(population === undefined
+				? {}
+				: {
+						gameplay: population.gameplay,
+					}),
 		});
 	}).pipe(
 		Effect.provide(

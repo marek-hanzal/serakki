@@ -2,6 +2,13 @@ export interface EngineBenchmarkScenario {
 	readonly name: string;
 	readonly description: string;
 	readonly current: number;
+	readonly gameplay?: {
+		readonly fill: number;
+		readonly activity: number;
+		readonly moversPerBoard: number;
+		readonly fastOwnersPerBoard: number;
+		readonly productionOwners: number;
+	};
 	readonly rooms: readonly {
 		readonly uid?: string;
 		readonly width: number;

@@ -1,4 +1,43 @@
 import { z } from "zod";
+import { IdSchema } from "~/game-value/schema/IdSchema";
+import { EngineBenchmarkInputSchema } from "~/serakki-utils/schema/EngineBenchmarkInputSchema";
+
+const population = {
+	items: z.number().int().nonnegative(),
+	activeOwners: z.number().int().nonnegative(),
+	movers: z.number().int().nonnegative(),
+	fastOwners: z.number().int().nonnegative(),
+	productionOwners: z.number().int().nonnegative(),
+	courierOwners: z.number().int().nonnegative(),
+};
+const gameplay = z.strictObject({
+	requested: EngineBenchmarkInputSchema.shape.gameplay.unwrap(),
+	actual: z.strictObject({
+		fill: z.number().nonnegative(),
+		activity: z.number().nonnegative(),
+		movers: population.movers,
+		fastOwners: population.fastOwners,
+		productionOwners: population.productionOwners,
+		courierOwners: population.courierOwners,
+		factoryBoards: z.number().int().nonnegative(),
+		jobs: z.number().int().nonnegative(),
+		intervalOwnersByMs: z.record(z.string(), z.number().int().nonnegative()),
+		productionOwnersByMs: z.record(z.string(), z.number().int().nonnegative()),
+		jobsByMs: z.record(z.string(), z.number().int().nonnegative()),
+		boards: z.array(
+			z.strictObject({
+				instanceId: IdSchema,
+				spaceUid: IdSchema,
+				width: z.number().int().positive(),
+				height: z.number().int().positive(),
+				usableCells: z.number().int().nonnegative(),
+				...population,
+				fill: z.number().nonnegative(),
+				activity: z.number().nonnegative(),
+			}),
+		),
+	}),
+});
 
 const distribution = z
 	.object({
@@ -53,6 +92,7 @@ export const EngineBenchmarkResultSchema = z
 				.strict(),
 		),
 		...distribution.shape,
+		gameplay: gameplay.optional(),
 	})
 	.strict();
 export type EngineBenchmarkResultSchema = typeof EngineBenchmarkResultSchema;

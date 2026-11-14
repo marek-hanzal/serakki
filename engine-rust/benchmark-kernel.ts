@@ -22,6 +22,7 @@ import { RustAppliedSchema } from "~/game-worker-shadow/schema/RustAppliedSchema
 import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { summarizeEngineBenchmarkFn } from "~/serakki-utils/fn/summarizeEngineBenchmarkFn";
+import { readEngineBenchmarkGameplayFn } from "~/serakki-utils/fn/readEngineBenchmarkGameplayFn";
 import { EngineBenchmarkInputSchema } from "~/serakki-utils/schema/EngineBenchmarkInputSchema";
 import { EngineBenchmarkResultSchema } from "~/serakki-utils/schema/EngineBenchmarkResultSchema";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
@@ -72,6 +73,7 @@ const preparedSchema = EngineBenchmarkInputSchema.extend({
 		hubSlots: true,
 		geometry: true,
 		worldHash: true,
+		gameplay: true,
 	}),
 	slots: z.array(
 		z.strictObject({
@@ -199,10 +201,20 @@ const prepareFx = (input: EngineBenchmarkInputSchema.Type) =>
 					hubs: hubs.size,
 				},
 			];
-			assert.equal(
-				input.config.items["stress:lifetime:0"].interval?.[0].intervalMs,
-				7 * SimulationStepMs,
-			);
+			if (input.gameplay === undefined)
+				assert.equal(
+					input.config.items["stress:lifetime:0"].interval?.[0].intervalMs,
+					7 * SimulationStepMs,
+				);
+			const population =
+				input.gameplay === undefined
+					? undefined
+					: readEngineBenchmarkGameplayFn({
+							runtime,
+							spaces: config.spaces,
+							requested: input.gameplay,
+						});
+			if (population) assert.deepEqual(population.diagnostics, []);
 			const geometry: Record<string, number> = {};
 			for (const space of config.spaces) {
 				const key = `${space.width}×${space.height}`;
@@ -247,6 +259,11 @@ const prepareFx = (input: EngineBenchmarkInputSchema.Type) =>
 							},
 						}),
 					),
+					...(population === undefined
+						? {}
+						: {
+								gameplay: population.gameplay,
+							}),
 				},
 			});
 		}).pipe(

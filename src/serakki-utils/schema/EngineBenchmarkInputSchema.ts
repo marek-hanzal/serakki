@@ -1,6 +1,15 @@
 import { z } from "zod";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import type { EngineBenchmarkScenario } from "~/serakki-utils/type/EngineBenchmarkScenario";
+
+const gameplay = z.strictObject({
+	fill: z.number().min(0).max(1),
+	activity: z.number().min(0).max(1),
+	moversPerBoard: z.number().int().positive(),
+	fastOwnersPerBoard: z.number().int().positive(),
+	productionOwners: z.number().int().positive(),
+}) satisfies z.ZodType<NonNullable<EngineBenchmarkScenario["gameplay"]>>;
 
 export const EngineBenchmarkInputSchema = z
 	.object({
@@ -9,6 +18,7 @@ export const EngineBenchmarkInputSchema = z
 		current: z.number().int().nonnegative(),
 		hubUids: z.array(IdSchema),
 		config: GameConfigSchema,
+		gameplay: gameplay.optional(),
 	})
 	.strict();
 export type EngineBenchmarkInputSchema = typeof EngineBenchmarkInputSchema;

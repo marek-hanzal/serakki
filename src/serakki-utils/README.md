@@ -14,10 +14,12 @@ owns the unshipped boundary.
 - `engineBenchmark.node.ts`: one fresh Node process owns one canonical Runtime, warmup, timed commits, per-block activity and teardown.
 - `constant/EngineBenchmarkScenarios.ts`: named shapes, density, active fraction, paired viewpoints and all-room cadence.
 - `fn/createEngineBenchmarkConfigFn.ts`: repeatable movement lanes and repeating Jobs, couriers, conditional pulses and phase timers from the portable synthetic template.
+- `fn/readEngineBenchmarkGameplayFn.ts`: requested budgets and actual post-setup Board populations and cadence histograms for the three gameplay profiles.
 - `schema/EngineBenchmarkInputSchema.ts` and `schema/EngineBenchmarkResultSchema.ts`: exact process value boundaries.
 - `fn/renderEngineBenchmarkReportFn.ts`: one numeric results table; no commentary, history registry or application-facing API.
 
-`benchmark/engine-template.json` owns the authored building blocks. Movements
+`benchmark/engine-template.json` owns the authored building blocks. The original
+seven stress scenarios retain their Config output and template unchanged. Movements
 retain a vacant lane cell and couriers an exact fuel/output cell at every board
 size. Sparse rooms may be passive; hubs retain all mechanics. Each active room
 has a phase-marker Item whose 400 ms direct Intervals replace it and switch the
@@ -31,6 +33,27 @@ non-current hub counts stay aligned with raw timings. Histograms and measurement
 metadata remain in raw JSON; the compact report shows latency, budget overruns,
 startup and total time. Sampling blocks contain 50 steps and do not select or
 throttle simulation owners.
+
+`gameplay-30`, `gameplay-100` and `gameplay-192` are agreed synthetic gameplay
+budgets, not captured Mini or Serakki worlds. Their mixed square Boards use
+65%/45%, 65%/45% and 70%/50% authored fill/active proportions. They cap moving
+beings at 4/4/12 and fast Interval owners at 4/8/20 per Board; the clock counts as
+one fast owner despite its two timers. Courier Production owners have no Move
+timer. Other active owners use 1–2 s Counter timers, 20 s replacement and a 15 s
+local Atmosphere phase. Pulse gates keep the Counter check first, followed by a
+Board-local Range and a neighboring-cell Pattern. Renderer Artwork Conditions
+are excluded from these headless workloads.
+
+The profiles cluster 30/100/150 Production owners into the first 3/10/15 Boards,
+ten per Board: one real fuel courier and seven input-free Jobs at 30 s, plus two
+input-free Jobs at 120 s. Couriers retain paid input, exact output placement and
+self-Order renewal. Both 35 s measured halves must still contain Moves,
+interactions, completed Jobs and hits; 120 s Jobs stay in flight through the
+105 s simulation. Optional gameplay metadata reports requested ratios separately
+from actual post-paid-setup counts, including per-Board fill/active fractions,
+moving beings, fast owners, factories, couriers and period/duration histograms.
+Rounding and the consumed fuel cell mean actual ratios differ from requested
+ones. These budgets do not narrow the engine's admitted 1–64 Board dimensions.
 
 The synthetic workload uses conditional periodic attempts with no observation-wave
 closure. Existing `benchmark/engine.md` timings remain historical and are not a

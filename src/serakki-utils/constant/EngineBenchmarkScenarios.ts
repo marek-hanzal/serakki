@@ -24,6 +24,25 @@ const small = [
 	...roomsFn(16, 9, 7, 0.3, 0.25),
 	...roomsFn(24, 7, 5, 0.2, 0.1),
 ];
+const gameplay30 = {
+	fill: 0.65,
+	activity: 0.45,
+	moversPerBoard: 4,
+	fastOwnersPerBoard: 4,
+	productionOwners: 30,
+};
+const gameplay100 = {
+	...gameplay30,
+	fastOwnersPerBoard: 8,
+	productionOwners: 100,
+};
+const gameplay192 = {
+	fill: 0.7,
+	activity: 0.5,
+	moversPerBoard: 12,
+	fastOwnersPerBoard: 20,
+	productionOwners: 150,
+};
 
 /** A fixed, seeded matrix; paired viewpoints keep identical authored worlds and initial identities. */
 export const EngineBenchmarkScenarios: readonly EngineBenchmarkScenario[] = [
@@ -72,5 +91,43 @@ export const EngineBenchmarkScenarios: readonly EngineBenchmarkScenario[] = [
 		description: "192 dense 17×13 rooms; reference extreme",
 		current: 0,
 		rooms: roomsFn(192, 17, 13, 0.8, 0.5),
+	},
+	{
+		name: "gameplay-30",
+		description:
+			"Agreed synthetic gameplay budget: 30 Boards, 65% authored fill and 45% active owners",
+		current: 0,
+		gameplay: gameplay30,
+		rooms: [
+			...roomsFn(4, 17, 17, gameplay30.fill, gameplay30.activity),
+			...roomsFn(10, 13, 13, gameplay30.fill, gameplay30.activity),
+			...roomsFn(12, 9, 9, gameplay30.fill, gameplay30.activity),
+			...roomsFn(4, 7, 7, gameplay30.fill, gameplay30.activity),
+		],
+	},
+	{
+		name: "gameplay-100",
+		description:
+			"Agreed synthetic gameplay budget: 100 Boards, 65% authored fill and 45% active owners",
+		current: 0,
+		gameplay: gameplay100,
+		rooms: [
+			...roomsFn(8, 17, 17, gameplay100.fill, gameplay100.activity),
+			...roomsFn(32, 13, 13, gameplay100.fill, gameplay100.activity),
+			...roomsFn(40, 11, 11, gameplay100.fill, gameplay100.activity),
+			...roomsFn(20, 9, 9, gameplay100.fill, gameplay100.activity),
+		],
+	},
+	{
+		name: "gameplay-192",
+		description:
+			"Agreed synthetic gameplay stress budget: 192 Boards, 70% authored fill and 50% active owners",
+		current: 0,
+		gameplay: gameplay192,
+		rooms: [
+			...roomsFn(16, 21, 21, gameplay192.fill, gameplay192.activity),
+			...roomsFn(64, 17, 17, gameplay192.fill, gameplay192.activity),
+			...roomsFn(112, 13, 13, gameplay192.fill, gameplay192.activity),
+		],
 	},
 ];

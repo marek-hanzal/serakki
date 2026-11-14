@@ -104,6 +104,7 @@ export const runEngineBenchmarkFx = Effect.fn("runEngineBenchmarkFx")(
 				for (const scenario of EngineBenchmarkScenarios) {
 					if (signal.aborted) throw new Error("Benchmark interrupted");
 					const generated = createEngineBenchmarkConfigFn(template, scenario);
+					if (!generated.ok) throw new Error(generated.diagnostic);
 					const config = GameConfigSchema.parse(generated.config);
 					const inputPath = resolve(output, `${scenario.name}.input.json`);
 					const resultPath = resolve(output, `${scenario.name}.result.json`);
@@ -119,6 +120,11 @@ export const runEngineBenchmarkFx = Effect.fn("runEngineBenchmarkFx")(
 							)
 							.map(({ uid }) => uid),
 						config,
+						...(scenario.gameplay === undefined
+							? {}
+							: {
+									gameplay: scenario.gameplay,
+								}),
 					});
 					caseInputs.push(hashFn(inputBytes));
 					await writeFile(inputPath, inputBytes);

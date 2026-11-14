@@ -299,7 +299,9 @@ const inputs: {
 }[] = [];
 const worlds = new Map<string, string>();
 for (const scenario of cases) {
-	const config = GameConfigSchema.parse(createEngineBenchmarkConfigFn(template, scenario).config);
+	const generated = createEngineBenchmarkConfigFn(template, scenario);
+	if (!generated.ok) throw new Error(generated.diagnostic);
+	const config = GameConfigSchema.parse(generated.config);
 	const authored = resolve(output, `${scenario.name}.authored.json`);
 	const prepared = resolve(output, `${scenario.name}.input.json`);
 	await writeFile(
@@ -315,6 +317,11 @@ for (const scenario of cases) {
 				)
 				.map(({ uid }) => uid),
 			config,
+			...(scenario.gameplay === undefined
+				? {}
+				: {
+						gameplay: scenario.gameplay,
+					}),
 		}),
 	);
 	console.error(`Preparing common checkpoint: ${scenario.name}`);
