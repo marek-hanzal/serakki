@@ -1,7 +1,7 @@
 import { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 
-import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
+import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -283,7 +283,7 @@ describe("Previous Space", () => {
 					]),
 				);
 				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 3 * BackgroundSimulationWindowMs,
+					elapsedMs: 3 * SimulationStepMs,
 				});
 				return {
 					started,

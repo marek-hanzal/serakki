@@ -1,4 +1,4 @@
-import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
+import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -214,13 +214,13 @@ const runFn = (steps: number[], destination: SpaceDestinationSchema.Type = "prev
 it("settles Previous Space between navigation steps sharing one publication", () => {
 	const split = runFn([
 		100,
-		BackgroundSimulationWindowMs * 2,
+		SimulationStepMs * 2,
 	]);
 	const grouped = runFn([
-		100 + BackgroundSimulationWindowMs * 2,
+		100 + SimulationStepMs * 2,
 	]);
 	expect(grouped).toMatchObject({
-		time: 720 + (1 + (BackgroundSimulationWindowMs * 2) / 100) * 0.0375,
+		time: 720 + (1 + (SimulationStepMs * 2) / 100) * 0.0375,
 		currentSpace: readSpaceInstanceIdFn({
 			spaceUid: "start",
 		}),
@@ -239,7 +239,7 @@ it("does not overwrite the last fixed step's history with the outer transaction 
 	const split = runFn(
 		[
 			100,
-			BackgroundSimulationWindowMs * 2,
+			SimulationStepMs * 2,
 		],
 		{
 			type: "space",
@@ -248,7 +248,7 @@ it("does not overwrite the last fixed step's history with the outer transaction 
 	);
 	const grouped = runFn(
 		[
-			100 + BackgroundSimulationWindowMs * 2,
+			100 + SimulationStepMs * 2,
 		],
 		{
 			type: "space",
@@ -256,7 +256,7 @@ it("does not overwrite the last fixed step's history with the outer transaction 
 		},
 	);
 	expect(grouped).toMatchObject({
-		time: 720 + (1 + (BackgroundSimulationWindowMs * 2) / 100) * 0.0375,
+		time: 720 + (1 + (SimulationStepMs * 2) / 100) * 0.0375,
 		currentSpace: readSpaceInstanceIdFn({
 			spaceUid: "room-2",
 		}),

@@ -1,5 +1,5 @@
 import { CheatModeFx } from "~/game-runtime/context/CheatModeFx";
-import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
+import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -316,7 +316,7 @@ export const enterInventoryFx = (ownerItemId: string) =>
 			ownerItemId,
 		});
 		yield* advanceRuntimeElapsedFx({
-			elapsedMs: BackgroundSimulationWindowMs,
+			elapsedMs: SimulationStepMs,
 		});
 		return yield* readRuntimeFx();
 	});

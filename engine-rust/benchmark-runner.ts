@@ -6,6 +6,7 @@ import { copyFile, mkdir, readFile, writeFile, rename } from "node:fs/promises";
 import { relative, resolve } from "node:path";
 import { build } from "vite";
 import { z } from "zod";
+import { match } from "ts-pattern";
 import { StandaloneNodeViteConfig } from "~/application-build/config/StandaloneNodeViteConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { EngineBenchmarkScenarios } from "~/serakki-utils/constant/EngineBenchmarkScenarios";
@@ -62,10 +63,14 @@ const fingerprintFn = async () => {
 		} catch (cause) {
 			if (
 				file === nativeArtifact ||
-				typeof cause !== "object" ||
-				cause === null ||
-				!("code" in cause) ||
-				cause.code !== "ENOENT"
+				!match(cause)
+					.with(
+						{
+							code: "ENOENT",
+						},
+						() => true,
+					)
+					.otherwise(() => false)
 			)
 				throw cause;
 			hashes[file] = "deleted";
@@ -276,7 +281,6 @@ for (const scenario of cases) {
 						scenario.rooms[index].fill >= 0.75 && scenario.rooms[index].activity >= 0.5,
 				)
 				.map(({ uid }) => uid),
-			collidingHubs: scenario.collidingHubs ?? false,
 			config,
 		}),
 	);

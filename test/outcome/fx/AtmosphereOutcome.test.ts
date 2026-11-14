@@ -1,4 +1,4 @@
-import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
+import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -59,7 +59,7 @@ it("changes three independent room instances through an ordinary Item Line and r
 					ownerItemId: actor.id,
 				});
 				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 1 * BackgroundSimulationWindowMs,
+					elapsedMs: 1 * SimulationStepMs,
 				});
 			}
 			const assigned = yield* readRuntimeFx();
@@ -181,7 +181,7 @@ it("orders choices, replaces the running front from its prior target, preserves 
 				},
 			});
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 10 * BackgroundSimulationWindowMs,
+				elapsedMs: 10 * SimulationStepMs,
 			});
 			const midway = yield* readRuntimeFx();
 			const store = yield* RuntimeStoreFx;
@@ -232,7 +232,7 @@ it("orders choices, replaces the running front from its prior target, preserves 
 			])
 				expect(sampleFn(retargeted, x)).toEqual(sampleFn(completedPrior, x));
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 10 * BackgroundSimulationWindowMs,
+				elapsedMs: 10 * SimulationStepMs,
 			});
 			const persisted = yield* readRuntimeFx();
 			expect(persisted.atmosphereBySpace?.[room]?.transition).toEqual({

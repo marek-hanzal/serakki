@@ -51,7 +51,7 @@ const operations = [
 ];
 type Operation = (typeof operations)[number];
 
-/** These traces cross Jobs, old/new Interval cohorts and background pulses. */
+/** These traces cross Jobs, old/new Interval cohorts and all-room pulses. */
 export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (input: unknown) {
 	const fixture = FixtureSchema.parse(input);
 	const split = operations.flatMap<Operation>((operation) =>
@@ -431,8 +431,8 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 		} else {
 			assert.equal(
 				state.items.find((item) => item.id === "remote")?.counters?.hits?.value,
-				11,
-				"Background autonomous work earned more than three visits",
+				11 * Math.floor((155 * 100) / 250),
+				"Each 250 ms offscreen charge must be audited and spent during all 155 steps",
 			);
 			assert.ok(
 				!state.items.some((item) => item.itemUid === "newborn"),

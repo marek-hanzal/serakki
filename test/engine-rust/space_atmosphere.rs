@@ -1,4 +1,3 @@
-use std::collections::HashSet;
 use std::rc::Rc;
 
 use serakki_engine::atmosphere::{advance, transition};
@@ -43,12 +42,12 @@ fn resolved(result: Result<SpaceResolution, EngineError>) -> ResolvedSpace {
 // AtmosphereOutcome TS proves these semantics for TS only. Rust must retain arbitrary f64
 // duration while quantizing accepted progress, and must not restart a same-target front.
 #[test]
-fn atmosphere_retarget_and_selected_progress_preserve_duration_and_room_independence() {
+fn atmosphere_retarget_and_all_room_progress_preserve_duration_and_room_independence() {
     let (config, mut draft) = fixture();
     transition(&mut draft.state, HOME, "warm", 0.07501, &config).unwrap();
     transition(&mut draft.state, REMOTE, "cold", 5.0, &config).unwrap();
-    let spaces = HashSet::from([HOME.to_owned()]);
-    advance(&mut draft.state, &spaces).unwrap();
+    let instances = draft.state.space_uid_by_instance.clone();
+    advance(&mut draft.state, &instances).unwrap();
     let pinned = draft.state.clone();
     let pinned_json = serde_json::to_value(&pinned).unwrap();
     transition(&mut draft.state, HOME, "warm", 0.0, &config).unwrap();
@@ -60,13 +59,13 @@ fn atmosphere_retarget_and_selected_progress_preserve_duration_and_room_independ
         "warm"
     );
     for _ in 0..2 {
-        advance(&mut draft.state, &spaces).unwrap();
+        advance(&mut draft.state, &instances).unwrap();
     }
     let states = draft.state.atmosphere_by_space.as_ref().unwrap();
     assert_eq!(states[HOME].transition.as_ref().unwrap().elapsed, 0.075);
     assert_eq!(states[HOME].transition.as_ref().unwrap().duration, 0.07501);
-    assert_eq!(states[REMOTE].transition.as_ref().unwrap().elapsed, 0.0);
-    advance(&mut draft.state, &spaces).unwrap();
+    assert_eq!(states[REMOTE].transition.as_ref().unwrap().elapsed, 0.1125);
+    advance(&mut draft.state, &instances).unwrap();
     assert!(
         draft.state.atmosphere_by_space.as_ref().unwrap()[HOME]
             .transition

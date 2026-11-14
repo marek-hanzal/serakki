@@ -7,7 +7,6 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
-import { selectSimulationSpacesFn } from "~/game-tick/fn/selectSimulationSpacesFn";
 
 interface ReplayRuntimeStepsProps {
 	readonly elapsedMs: number;
@@ -36,12 +35,8 @@ export const replayRuntimeStepsFx = Effect.fnUntraced(function* ({
 	let originalItemIds: Set<IdSchema.Type> | undefined;
 
 	for (let stepIndex = 0; stepIndex < totalSteps; stepIndex += 1) {
-		const { spaces, nextCursor } = selectSimulationSpacesFn(draft);
-		const step = yield* advanceRuntimeStepFx(draft, spaces);
-		draft = {
-			...step.runtime,
-			spaceSimulationCursor: nextCursor,
-		};
+		const step = yield* advanceRuntimeStepFx(draft);
+		draft = step.runtime;
 		if (totalSteps === 1)
 			return {
 				facts: step.facts,

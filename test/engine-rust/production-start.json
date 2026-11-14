@@ -328,7 +328,6 @@
 	},
 	"state": {
 		"time": 720,
-		"spaceSimulationCursor": 7,
 		"entrySeen": false,
 		"cheats": {
 			"everEnabled": false,

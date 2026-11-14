@@ -22,7 +22,7 @@ const board = (x: number) => ({
 });
 
 describe("Clock lifetime boundaries", () => {
-	it("ages Board phase and lifetime in the selected Space across a position change", () => {
+	it("ages Board phase and lifetime across a position change", () => {
 		const base = createTemporaryMaterialLifecycleTestConfig();
 		const config = GameConfigSchema.parse({
 			...base,
@@ -70,20 +70,7 @@ describe("Clock lifetime boundaries", () => {
 				const aging = yield* advanceItemSchedulesFx({
 					stepStart: stored,
 					runtime: stored,
-					spaces: new Set([
-						board(0).space,
-					]),
 				});
-				const sleeping = yield* advanceItemSchedulesFx({
-					stepStart: stored,
-					runtime: stored,
-					spaces: new Set([
-						readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-					]),
-				});
-				expect(sleeping.runtime).toBe(stored);
 				const returned = {
 					...stored,
 					items: stored.items.map((item) =>

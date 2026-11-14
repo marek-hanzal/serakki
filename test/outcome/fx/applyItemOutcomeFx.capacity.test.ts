@@ -63,7 +63,6 @@ describe("random Item outcome capacity", () => {
 
 		expect(result.retried).toEqual({
 			...result.ready,
-			spaceSimulationCursor: result.retried.spaceSimulationCursor,
 			time: expect.closeTo(result.ready.time + 0.075, 4),
 		});
 		expect(result.retried.items.map(({ item }) => item.uid)).toEqual([

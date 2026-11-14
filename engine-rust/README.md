@@ -46,10 +46,10 @@ generic backend framework. New independent policies belong to peer semantic doma
 | item_placement | [read_geometry](src/item_placement/service/read_geometry.rs) | Active-instance Board dimensions and mask geometry |
 | item_apply_receive | [apply_receive](src/item_apply_receive/service/apply_receive.rs), [read_interaction](src/item_apply_receive/service/read_interaction.rs), [apply_interaction](src/item_apply_receive/service/apply_interaction.rs) | Exact direct admission/receipt, first structural rule selection, author/participant contexts, two-branch savepoint and cursor acknowledgement |
 | item_interaction | [hold](src/item_interaction/service/hold_item.rs), [release](src/item_interaction/service/release_item.rs), [drop](src/item_interaction/service/drop_item.rs) | Exact transient hold ownership and transactional semantic/exact drag intents |
-| atmosphere | [runtime](src/atmosphere/service/runtime.rs), [state](src/atmosphere/schema/atmosphere_state.rs) | Exact-instance target, retargeting and selected fixed-step transition progress |
+| atmosphere | [runtime](src/atmosphere/service/runtime.rs), [state](src/atmosphere/schema/atmosphere_state.rs) | Exact-instance target, retargeting and step-start-instance fixed-step transition progress |
 | atmosphere | [read_observation](src/atmosphere/service/read_observation.rs) | Effective context assignment and pinned-clock daily phase observation |
 | item_schedule | [advance](src/item_schedule/service/advance_schedules.rs), [ScheduleState](src/item_schedule/schema/schedule_state.rs) | Exact owner/UID phases, consumed pulses and identity-bound attempt ordinals |
-| game_tick | [replay](src/game_tick/service/advance_runtime.rs) | Fixed clock quantum, current/background cadence, frozen continuation, work credit and per-step navigation |
+| game_tick | [replay](src/game_tick/service/advance_runtime.rs) | Fixed clock quantum, all-room cadence, frozen continuation, work credit and per-step navigation |
 | space | [remove_item](src/space/service/remove_item.rs), [destroy_inventories](src/space/service/destroy_inventories.rs), [resolve_space_instance](src/space/service/resolve_space_instance.rs), [reset_space](src/space/service/reset_space.rs) | Lazy instance initialization, Inventory bindings, reset, recursive lifetime cleanup and evacuation |
 | game_event | [GameEvent](src/game_event/schema/game_event.rs) | Calculation facts and final ordered publication |
 | runtime_identity | [RuntimeIdentity](src/runtime_identity/service/runtime_identity.rs), [identity order](src/runtime_identity/service/identity_order.rs) | Independent identity allocation outside rollback and locale-independent ordinal UTF-16 ordering |
@@ -66,7 +66,7 @@ addressed Item or Job fields. Missing, unchanged and saturated Counter changes, 
 holds, absent cleanup and unchanged schedule receipts keep their arrays shared. Counter
 preparation completes admission, identity allocation and its fact before array detachment;
 application immediately writes the same selected Item. Due Interval attempts still run
-when a saturated receipt is unchanged. Settled and unselected Atmosphere fronts retain
+when a saturated receipt is unchanged. Settled Atmosphere fronts retain
 the shared map; Space cleanup detaches it only when an override is actually removed.
 No interior mutable payload is shared.
 Runtime retains lazily prepared ID slots and ordered Space membership for its checkpoint.
@@ -130,7 +130,7 @@ reference admission precedes its origin check, while earlier context checks stil
 later static failures. The first spatial Rule admits the origin once. Context supplies the
 active instance definition and geometry; pinned facts supply query occupants and clock;
 exact supplied Self supplies Counter values. Range includes busy/Self
-identities and `spaces` includes sleeping global/Inventory Boards. Pattern inspects pinned
+identities and `spaces` includes all initialized global/Inventory Boards. Pattern inspects pinned
 neighbors even when later context geometry masks their cells. Count bounds remain portable
 safe integers rather than address-space-sized values.
 
@@ -191,20 +191,21 @@ Counter receipt captured immediately before that table's successful Replace into
 newborn successor. The receipt never crosses table, branch, nested operation or pulse
 boundaries. Transfer without a successful Replace, an absent source Counter or a retired
 successor is a no-op. Other Self leaves remain tied to the retired original identity.
-Atmosphere progress runs after Intervals for the selected
-physical instances. Duration retains authored precision; each 100 ms visit earns 0.0375 game minutes rounded to four decimals. Same-target selection does
-not restart the front; retargeting starts from the previous target.
+Atmosphere progress runs after Intervals for all instances initialized at step start.
+Duration retains authored precision; each 100 ms step earns 0.0375 game minutes rounded
+to four decimals. Same-target selection does not restart the front; retargeting starts
+from the previous target.
 
 Explicit `simulation.advance` replays 1–6000 ordinary 100 ms steps under one transaction.
-Each step earns 0.0375 game minutes, freezes all selected Job continuation decisions, credits
-the complete cohort, then attempts ready outputs by stable ID. The current room runs every
-step. Frozen continuation and later live operations share topology ordinals; actual Item
-values are borrowed only during the runnable prepass, before credit or completion.
-Background rooms earn one step per 50-slot rotation using UTF-16 FNV hashing. The
-saved cursor survives hydration. Each step settles navigation before the next one, while
-only the final State and coalesced events publish. Paid work never automatically restarts.
+Each step earns 0.0375 game minutes, freezes all Job continuation decisions, credits
+the complete cohort, then attempts ready outputs by stable ID. Every initialized room runs
+every step, independently of presentation. Frozen continuation and later live operations
+share topology ordinals; actual Item values are borrowed only during the runnable prepass,
+before credit or completion. No background bucket, saved rotation cursor or per-room clock
+exists. Each step settles navigation before the next one, while only the final State and
+coalesced events publish. Paid work never automatically restarts.
 
-Intervals follow Jobs using the step-start identity/physical-space cohort. All clocks on one
+Intervals follow Jobs using the step-start identity cohort. All clocks on one
 owner advance before its authored attempts; an unavailable or blocked pulse is consumed.
 Each UID keeps its sub-step remainder and saved next-pulse ordinal. Fresh Drop initializes
 full Interval periods. New identities wait for a later eligible step; successful, unavailable,
@@ -236,11 +237,11 @@ including exact removed Runtime snapshots. Identity entropy is aligned explicitl
 no Job IDs, revisions or terminal snapshots are erased to manufacture equality. Rust's
 paid State also passes the current TS save hydration boundary.
 [completion-shadow.ts](completion-shadow.ts) compares continuous zero/timed Tick completion,
-post-clock continuation, pause/resume and background work, grouped and separately published
+post-clock continuation, pause/resume and offscreen work, grouped and separately published
 steps, and a blocked Drop followed by material cleanup and successful retry. It also passes
 the resulting saved State through current TS hydration.
 [autonomy-shadow.ts](autonomy-shadow.ts) compares combined Job/Interval phases,
-newborn timing, background visits and grouped/split replay. A later
+newborn timing, all-room credit and grouped/split replay. A later
 material consumption compares the exact terminal Item snapshot, including saved Interval receipts,
 interaction acknowledgements and revision. The resulting autonomous State also passes TS hydration.
 Two small ordered-Time traces use fixed Unicode identities for Jobs and Intervals.
@@ -334,7 +335,7 @@ under [test/engine-rust](../test/engine-rust):
   context assignment, optional phase admission and invalid-reference diagnostics.
 - job_completion.rs: complete blocked output rollback, paid retry/restore randomness,
   deferred zero-duration payment and pinned completion gates.
-- tick.rs: post-clock frozen continuation, UTF-16 background rotation across save/load and
+- tick.rs: post-clock frozen continuation, all-room progress across save/load and
   complete budget rollback when a later step leaves an invalid candidate.
 - intervals.rs: consumed blocked/unavailable pulses, fresh/moved owner timing, saved UID
   phase and ordinal stability across restore, reordering and replay grouping; unsafe
@@ -385,7 +386,7 @@ transport parity gap alongside the separate TS-owned full Config validation boun
 
 `argc rust-benchmark` builds the release native addon and a frozen minified Node runner with its source
 map for JS profile attribution, then exercises
-the existing eight authored synthetic benchmark scenarios. Optional case names write a focused
+the current seven authored synthetic benchmark scenarios. Optional case names write a focused
 diagnostic under `.out/engine-rust/benchmark/`. The command automatically replaces
 [`benchmark/engine.md`](../benchmark/engine.md) only after a successful complete matrix.
 `argc rust-benchmark --prepare-only <cases...>` freezes the same current inputs and
@@ -401,7 +402,7 @@ The existing TS batched paid setup produces one shared checkpoint. Both measured
 resume its exact State and revisions once, with a fresh common identity namespace and
 reset common gameplay seed. A separate 1,050-step preflight compares full State, sequences
 and ordered events before timing. Two fresh-process repeats reverse TS/Rust order and each
-use 350 warmup plus 700 measured steps; final hashes and per-rotation work/cadence must match.
+use 350 warmup plus 700 measured steps; final hashes and per-block work/cadence must match.
 
 The TS core timer wraps `advanceRuntimeElapsedFx` with its production MessageChannel
 scheduler. The native `apply_measured_json` times the unchanged `Engine.apply` before serializing

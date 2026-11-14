@@ -40,14 +40,13 @@ fn job(id: &str, owner: &str, line: &str, duration_ms: u64) -> Value {
         "durationMs": duration_ms, "remainingMs": duration_ms })
 }
 
-fn checkpoint(items: Vec<Value>, jobs: Vec<Value>, cursor: u64) -> Checkpoint {
+fn checkpoint(items: Vec<Value>, jobs: Vec<Value>) -> Checkpoint {
     let mut checkpoint: Checkpoint = serde_json::from_value(json!({
         "sequence": 12,
         "state": {
             "time": 1439.9625, "entrySeen": false,
             "cheats": { "everEnabled": false, "speedUpGameplay": false },
             "currentSpace": HOME, "previousSpace": "[\"global\",\"old\"]",
-            "spaceSimulationCursor": cursor,
             "spaceUidByInstance": { (HOME): "home", (REMOTE): "remote",
                 (UNICODE): "🧪", "[\"global\",\"old\"]": "old" },
             "items": items, "jobs": jobs
@@ -77,9 +76,9 @@ fn advance(
         .expect("Synthetic Tick budget has no unexpected error");
 }
 
-// TS spaceCadence/gameTime cannot establish Rust's UTF-16 hashing, saved cursor or replay grouping.
+// TS proofs cannot establish native all-room credit, retained snapshots or replay grouping.
 #[test]
-fn background_credit_survives_hydration_without_catch_up_or_double_current_credit() {
+fn every_room_earns_one_quantum_across_hydration_grouping_and_navigation() {
     let mut source = config_source();
     source["items"]["tool"]["production"]["lines"][0]["runtimeMs"] = json!(100_000);
     let config = GameConfig::from_value(source).unwrap();
@@ -94,7 +93,6 @@ fn background_credit_survives_hydration_without_catch_up_or_double_current_credi
             job("job:remote", "remote", "tool-idle", 100_000),
             job("job:unicode", "unicode", "tool-idle", 100_000),
         ],
-        20,
     );
     let mut identity = RuntimeIdentity::new("tick");
     // A retained typed receipt must stay immutable after live work credit. Serialize the
@@ -108,7 +106,6 @@ fn background_credit_survives_hydration_without_catch_up_or_double_current_credi
         receipt_before
     );
     assert_eq!(f64::from(partial.checkpoint().state.time), 0.0);
-    assert_eq!(partial.checkpoint().state.space_simulation_cursor, Some(21));
     assert_eq!(
         partial
             .checkpoint()
@@ -117,7 +114,7 @@ fn background_credit_survives_hydration_without_catch_up_or_double_current_credi
             .iter()
             .map(|job| job.remaining_ms)
             .collect::<Vec<_>>(),
-        [99_900, 100_000, 99_900]
+        [99_900, 99_900, 99_900]
     );
     let saved = serde_json::to_vec(partial.checkpoint()).unwrap();
     let mut hydrated: Checkpoint = serde_json::from_slice(&saved).unwrap();
@@ -128,7 +125,6 @@ fn background_credit_survives_hydration_without_catch_up_or_double_current_credi
     advance(&mut grouped, 5000, &config, &mut identity);
     assert_eq!(resumed.checkpoint().state, grouped.checkpoint().state);
     assert_eq!(f64::from(grouped.checkpoint().state.time), 1.8375);
-    assert_eq!(grouped.checkpoint().state.space_simulation_cursor, Some(20));
     assert_eq!(
         grouped
             .checkpoint()
@@ -137,14 +133,14 @@ fn background_credit_survives_hydration_without_catch_up_or_double_current_credi
             .iter()
             .map(|job| job.remaining_ms)
             .collect::<Vec<_>>(),
-        [95_000, 99_900, 99_900]
+        [95_000, 95_000, 95_000]
     );
     let mut entered = grouped.checkpoint().clone();
     entered.state.current_space = UNICODE.into();
     let mut entered = Runtime::new(entered, "tick-seed").unwrap();
-    // The current room and its own hash slot coincide: one visit earns only 100 ms.
+    // Navigation cannot change the common cadence or credit a room twice.
     advance(&mut entered, 100, &config, &mut identity);
-    assert_eq!(entered.checkpoint().state.jobs[2].remaining_ms, 99_800);
+    assert_eq!(entered.checkpoint().state.jobs[2].remaining_ms, 94_900);
 }
 
 // TS jobs-boundary proves its own freeze; Rust must not re-read Available after another output.
@@ -174,7 +170,6 @@ fn completions_keep_the_post_clock_run_while_snapshot_and_stable_order() {
             job("job:b", "second", "second-work", 100),
             job("job:a", "first", "first-work", 100),
         ],
-        0,
     );
     let mut runtime = Runtime::new(initial, "tick-seed").unwrap();
     let mut identity = RuntimeIdentity::new("tick");
@@ -195,7 +190,6 @@ fn completions_keep_the_post_clock_run_while_snapshot_and_stable_order() {
     assert_eq!(completed, ["job:a", "job:b"]);
     advance(&mut runtime, 100, &config, &mut identity);
     assert_eq!(f64::from(runtime.checkpoint().state.time), 900.0375);
-    assert_eq!(runtime.checkpoint().state.space_simulation_cursor, Some(2));
     assert!(runtime.checkpoint().state.jobs.is_empty());
     assert!(runtime.events().is_empty());
 
@@ -214,7 +208,6 @@ fn completions_keep_the_post_clock_run_while_snapshot_and_stable_order() {
                 job("job:duplicate", "first", "first-work", duration_ms),
                 job("job:duplicate", "second", "second-work", 0),
             ],
-            0,
         );
         duplicate.state.time =
             serde_json::from_value(json!(initial_time)).expect("Synthetic Tick time is canonical");
@@ -297,7 +290,7 @@ fn jobs_and_intervals_use_exact_utf16_identity_order_without_locale_admission() 
         .rev()
         .map(|id| job(&format!("job:{id}"), id, "tool-idle", 100))
         .collect();
-    let mut runtime = Runtime::new(checkpoint(items, jobs, 0), "unicode-order")
+    let mut runtime = Runtime::new(checkpoint(items, jobs), "unicode-order")
         .expect("Unicode ordering Runtime initializes");
     let mut identity = RuntimeIdentity::new("unicode-order");
     advance(&mut runtime, 100, &config, &mut identity);
@@ -328,10 +321,10 @@ fn jobs_and_intervals_use_exact_utf16_identity_order_without_locale_admission() 
     assert!(runtime.checkpoint().state.jobs.is_empty());
 }
 
-// A later background output may invalidate only the complete final candidate. Its refusal
-// must discard earlier completions, clocks, cursor and facts from the same replay budget.
+// A later offscreen output may invalidate only the complete final candidate. Its refusal
+// must discard earlier completions, clocks and facts from the same replay budget.
 #[test]
-fn a_later_invalid_background_outcome_rejects_the_whole_replay_budget() {
+fn a_later_invalid_offscreen_outcome_rejects_the_whole_replay_budget() {
     let mut source = config_source();
     source["spaces"][1]["width"] = json!(2);
     source["items"]["tool"]["production"]["lines"][0]["runtimeMs"] = json!(100);
@@ -354,7 +347,6 @@ fn a_later_invalid_background_outcome_rejects_the_whole_replay_budget() {
             job("job:chair", "remote", "tool-idle", 100),
             job("job:desk", "peer", "invalid-work", 100),
         ],
-        17,
     );
     let before = serde_json::to_value(&initial).expect("The detached predecessor serializes");
     let mut runtime = Runtime::new(initial.clone(), "tick-seed").unwrap();
@@ -363,7 +355,6 @@ fn a_later_invalid_background_outcome_rejects_the_whole_replay_budget() {
         .transact_settled(&config, |_, draft, _| {
             replay(draft, 200, &config, &mut identity)?;
             assert_eq!(f64::from(draft.state.time), 0.0375);
-            assert_eq!(draft.state.space_simulation_cursor, Some(19));
             assert!(draft.state.jobs.is_empty());
             assert_eq!(draft.state.current_playlist_uid.as_deref(), Some("missing"));
             let completed: Vec<_> = draft
@@ -377,7 +368,7 @@ fn a_later_invalid_background_outcome_rejects_the_whole_replay_budget() {
                     }
                 })
                 .collect();
-            assert_eq!(completed, ["job:home", "job:chair", "job:desk"]);
+            assert_eq!(completed, ["job:chair", "job:desk", "job:home"]);
             Ok(())
         })
         .unwrap_err();

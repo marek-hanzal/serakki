@@ -32,12 +32,6 @@ where
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CheckpointState {
     pub time: GameTime,
-    #[serde(
-        default,
-        deserialize_with = "deserialize_optional",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub space_simulation_cursor: Option<u64>,
     pub entry_seen: bool,
     #[serde(
         default,

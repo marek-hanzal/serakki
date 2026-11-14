@@ -1,6 +1,6 @@
 import { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
+import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
@@ -398,7 +398,7 @@ describe("Outcome settlement", () => {
 					}),
 				);
 				yield* advanceRuntimeElapsedFx({
-					elapsedMs: BackgroundSimulationWindowMs,
+					elapsedMs: SimulationStepMs,
 				});
 				return {
 					queued,

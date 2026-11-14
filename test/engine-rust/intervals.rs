@@ -1,4 +1,3 @@
-use std::collections::HashSet;
 use std::rc::Rc;
 
 use serakki_engine::counter::CounterNumber;
@@ -51,10 +50,9 @@ fn steps(
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
 ) {
-    let spaces = HashSet::from([HOME.to_owned()]);
     for _ in 0..count {
         let step_start = draft.state.clone();
-        advance(draft, &step_start, &spaces, config, identity)
+        advance(draft, &step_start, config, identity)
             .expect("Synthetic Interval step must settle successfully");
     }
 }
@@ -94,8 +92,8 @@ fn blocked_and_unavailable_pulses_consume_phase_without_output_or_revision() {
     assert_eq!(clock.counters, owner(&original, "a-clock").counters);
     assert_eq!(draft.state.time, original.time);
     assert_eq!(
-        owner(&draft.state, "z-sleeping"),
-        owner(&original, "z-sleeping")
+        owner(&draft.state, "z-sleeping").schedule.as_ref().unwrap()["phase"].remaining_ms,
+        900
     );
     assert_eq!(draft.state.items.len(), original.items.len());
     assert!(draft.facts.is_empty());
@@ -172,9 +170,9 @@ fn blocked_and_unavailable_pulses_consume_phase_without_output_or_revision() {
 }
 
 // TS replacementSchedule covers preserved schedules across movement and fresh identities.
-// A Rust value snapshot must select physical scope at step start, never by a later layout.
+// Every step-start owner earns time even after a move; fresh identities wait for another step.
 #[test]
-fn step_start_scope_ages_a_moved_owner_and_excludes_newborn_and_previously_sleeping_owners() {
+fn step_start_cohort_ages_moved_owners_in_all_rooms_and_excludes_newborns() {
     let (config, mut draft) = fixture(&source());
     let step_start = draft.state.clone();
     for item in Rc::make_mut(&mut draft.state.items) {
@@ -192,21 +190,14 @@ fn step_start_scope_ages_a_moved_owner_and_excludes_newborn_and_previously_sleep
     .unwrap();
     Rc::make_mut(&mut draft.state.items).push(newborn.clone());
     let mut identity = RuntimeIdentity::new("cohort");
-    advance(
-        &mut draft,
-        &step_start,
-        &HashSet::from([HOME.to_owned()]),
-        &config,
-        &mut identity,
-    )
-    .unwrap();
+    advance(&mut draft, &step_start, &config, &mut identity).unwrap();
     assert_eq!(
         owner(&draft.state, "a-clock").schedule.as_ref().unwrap()["phase"].remaining_ms,
         900
     );
     assert_eq!(
-        owner(&draft.state, "z-sleeping").schedule,
-        owner(&step_start, "z-sleeping").schedule
+        owner(&draft.state, "z-sleeping").schedule.as_ref().unwrap()["phase"].remaining_ms,
+        900
     );
     assert_eq!(owner(&draft.state, "newborn"), &newborn);
     assert!(draft.facts.is_empty());
@@ -323,6 +314,10 @@ fn blocked_single_replace_pulse_keeps_the_old_owner_and_its_paid_job() {
         {"id":"job:clock","ownerItemId":"a-clock","productionUid":"clear",
          "durationMs":100,"remainingMs":100}
     ]);
+    project["state"]["items"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|item| item["id"] != "z-sleeping");
     let (config, mut draft) = fixture(&project);
     let before = draft.state.clone();
     let mut identity = RuntimeIdentity::new("blocked-leaf");
@@ -330,7 +325,7 @@ fn blocked_single_replace_pulse_keeps_the_old_owner_and_its_paid_job() {
     steps(&mut draft, 1, &config, &mut identity);
 
     let mut expected = before;
-    Rc::make_mut(&mut expected.items)[1]
+    Rc::make_mut(&mut expected.items)[0]
         .schedule
         .as_mut()
         .unwrap()

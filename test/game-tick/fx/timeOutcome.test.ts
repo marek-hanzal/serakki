@@ -117,7 +117,9 @@ it.each<TimeOutcomePath>([
 						remainingMs: 9800,
 					},
 				});
-				expect(assigned.runtime.atmosphereBySpace?.[remote]?.transition?.elapsed).toBe(0);
+				expect(assigned.runtime.atmosphereBySpace?.[remote]?.transition?.elapsed).toBe(
+					0.075,
+				);
 
 				const state = fromRuntimeFn({
 					runtime: assigned.runtime,

@@ -16,7 +16,6 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { advanceGameTimeFn } from "~/game-time/fn/advanceGameTimeFn";
 import { setRuntimeGameTimeFn } from "~/game-time/fn/setRuntimeGameTimeFn";
-import { readRuntimeSpaceItemsFx } from "~/game-runtime/fx/readRuntimeSpaceItemsFx";
 
 interface RuntimeStepResult {
 	readonly facts: readonly EngineFact[];
@@ -100,24 +99,12 @@ const completeReadyJobFx = Effect.fnUntraced(function* (
  */
 export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* (
 	stepStart: RuntimeSchema.Type,
-	spaces?: ReadonlySet<string>,
 ) {
-	// Credit belongs to Board membership at step start, before Outcomes move it.
-	const stepStartItems =
-		spaces === undefined || stepStart.jobs.length === 0
-			? undefined
-			: yield* readRuntimeSpaceItemsFx(stepStart, spaces);
-	const timedOwners =
-		stepStartItems === undefined ? undefined : new Set(stepStartItems.map((item) => item.id));
 	const workStart = setRuntimeGameTimeFn({
 		runtime: stepStart,
 		time: advanceGameTimeFn(stepStart.time),
 	});
-	const jobs = sortJobsFn(
-		timedOwners === undefined
-			? workStart.jobs
-			: workStart.jobs.filter((job) => timedOwners.has(job.ownerItemId)),
-	);
+	const jobs = sortJobsFn(workStart.jobs);
 	const runnableByJobId = yield* resolveJobsStepRunnableFx({
 		jobs,
 		runtime: workStart,
@@ -162,8 +149,6 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 	const scheduled = yield* advanceItemSchedulesFx({
 		stepStart,
 		runtime: draft,
-		spaces,
-		stepStartItems,
 	});
 	draft = scheduled.runtime;
 	for (const fact of scheduled.facts) facts.push(fact);
@@ -176,7 +161,7 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 					atmosphereBySpace: advanceAtmosphereTransitionsFn(
 						draft.atmosphereBySpace,
 						advanceGameTimeFn(0),
-						spaces,
+						stepStart.spaceUidByInstance,
 					),
 				}),
 	};

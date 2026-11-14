@@ -249,6 +249,7 @@ it("observes the target immediately through handoffs and daily blends, with exac
 					atmosphereBySpace: advanceAtmosphereTransitionsFn(
 						transition.atmosphereBySpace,
 						elapsed,
+						transition.spaceUidByInstance,
 					),
 				};
 				for (const phaseUid of [

@@ -1,4 +1,4 @@
-import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
+import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import {
 	configFn,
 	drop,
@@ -49,7 +49,7 @@ it("blocks Previous Self Drop into its own room while retaining ready work and a
 				productionUid: "run",
 			});
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: BackgroundSimulationWindowMs,
+				elapsedMs: SimulationStepMs,
 			});
 			const blocked = yield* readRuntimeFx();
 			expect(blocked.items.find(({ id }) => id === "owner-live")).toEqual(ownerBefore);
@@ -77,7 +77,7 @@ it("blocks Previous Self Drop into its own room while retaining ready work and a
 			).toEqual(snapshot);
 			expect(yield* transitions.read).toBe(committed);
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: BackgroundSimulationWindowMs,
+				elapsedMs: SimulationStepMs,
 			});
 			const retried = yield* readRuntimeFx();
 			expect(retried.items.find(({ id }) => id === "owner-live")).toEqual(ownerBefore);
@@ -87,7 +87,7 @@ it("blocks Previous Self Drop into its own room while retaining ready work and a
 				productionUid: "run",
 			});
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: BackgroundSimulationWindowMs,
+				elapsedMs: SimulationStepMs,
 			});
 			const legal = yield* readRuntimeFx();
 			expect(legal.items.find(({ id }) => id === "guest-live")?.location).toMatchObject({
@@ -157,7 +157,7 @@ it("blocks Previous Self Drop into a nested owned room and rejects the resulting
 				productionUid: "run",
 			});
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: BackgroundSimulationWindowMs,
+				elapsedMs: SimulationStepMs,
 			});
 			const blocked = yield* readRuntimeFx();
 			const job = blocked.jobs.find(({ ownerItemId }) => ownerItemId === "owner-live");

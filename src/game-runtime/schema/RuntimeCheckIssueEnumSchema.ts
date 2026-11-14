@@ -5,7 +5,6 @@ export const RuntimeCheckIssueEnumSchema = z
 	.enum({
 		GameTime: "game:time",
 		Inventory: "space:inventory",
-		SpaceSimulationCursor: "space:simulation-cursor",
 		AtmosphereState: "atmosphere:state",
 		DuplicateJobId: "job:id:duplicate",
 		JobOwnerMissing: "job:owner-missing",

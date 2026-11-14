@@ -361,7 +361,7 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 				}),
 		},
 		{
-			name: "atmosphere-selected-background",
+			name: "atmosphere-all-room-progress",
 			fixture: background,
 			operations: [
 				startFn("owner", "warm-background"),
@@ -378,7 +378,7 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 					transition: {
 						fromAtmosphereUid: "clear",
 						duration: 10,
-						elapsed: 0.1125,
+						elapsed: 3.7875,
 					},
 				});
 				assert.deepEqual(state.atmosphereBySpace?.[remote], {
@@ -389,8 +389,8 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 						elapsed: 3.75,
 					},
 				});
-				// The clock assignment completes on the background owner’s scheduled visit.
-				assert.equal(state.time, 16.5626);
+				// The offscreen Job completes in the next step; the remaining 98 steps advance its clock.
+				assert.equal(state.time, 16.6751);
 			},
 		},
 		{
@@ -400,7 +400,7 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 				startFn("owner", "lazy-room"),
 				advanceFn(1),
 				startFn("owner", "enter-room"),
-				advanceFn(50),
+				advanceFn(1),
 			],
 			assertFinal: (state) => {
 				assert.equal(state.currentSpace, room);
@@ -434,7 +434,7 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 					state.jobs,
 					source.state.jobs.map((job) => ({
 						...job,
-						remainingMs: job.remainingMs - 100,
+						remainingMs: job.remainingMs - 200,
 					})),
 				);
 			},
@@ -444,9 +444,9 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 			fixture: binding,
 			operations: [
 				startFn("in-room", "reset-own-room"),
-				advanceFn(50),
+				advanceFn(1),
 				startFn("owner", "enter-room"),
-				advanceFn(50),
+				advanceFn(1),
 			],
 			assertFinal: (state) => {
 				assert.equal(state.currentSpace, room);
@@ -481,7 +481,7 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 			fixture: cleanup,
 			operations: [
 				startFn("owner", "reset-home"),
-				advanceFn(50),
+				advanceFn(1),
 			],
 			assertFinal: (state) => {
 				assert.equal(state.currentSpace, home);
@@ -538,9 +538,14 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 					state.items.find((item) => item.id === "owner")?.counters?.charge?.value,
 					5,
 				);
+				const peer = source.state.jobs.find((job) => job.id === "peer-job");
+				assert.ok(peer);
 				assert.deepEqual(
-					state.jobs.find((job) => job.id === "peer-job"),
-					source.state.jobs[0],
+					state.jobs.find((job) => job.id === peer.id),
+					{
+						...peer,
+						remainingMs: peer.remainingMs - 100,
+					},
 				);
 				const waiting = state.jobs.find((job) => job.ownerItemId === "owner");
 				assert.ok(waiting);

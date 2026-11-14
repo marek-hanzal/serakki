@@ -11,8 +11,8 @@ owns the unshipped boundary.
 - `fx/analyzeRepositoryUsageFx.ts`: symbol and property usage from production and test code.
 - `fx/writeRepositoryUsageReportFx.ts`: agent-readable Markdown publication under `.out/dead-code/`.
 - `fx/runEngineBenchmarkFx.ts`: minified runner build, fixed sequential cases, child cleanup, source binding and atomic report publication.
-- `engineBenchmark.node.ts`: one fresh Node process owns one canonical Runtime, warmup, timed commits, per-rotation activity and teardown.
-- `constant/EngineBenchmarkScenarios.ts`: named shapes, density, active fraction, paired viewpoints and an eight-hub collision fixture.
+- `engineBenchmark.node.ts`: one fresh Node process owns one canonical Runtime, warmup, timed commits, per-block activity and teardown.
+- `constant/EngineBenchmarkScenarios.ts`: named shapes, density, active fraction, paired viewpoints and all-room cadence.
 - `fn/createEngineBenchmarkConfigFn.ts`: repeatable movement lanes and repeating Jobs, couriers, conditional pulses and phase timers from the portable synthetic template.
 - `schema/EngineBenchmarkInputSchema.ts` and `schema/EngineBenchmarkResultSchema.ts`: exact process value boundaries.
 - `fn/renderEngineBenchmarkReportFn.ts`: one numeric results table; no commentary, history registry or application-facing API.
@@ -26,10 +26,11 @@ movement and fuel placement. Independent
 Item timer UIDs, periods and Available gates remain authored in their Interval arrays. Pulses update hit Counters only when their ordinary Condition passes.
 Fixed dimensions and activity proportions vary by scenario without switching off
 the retained mechanics.
-The collision fixture is checked through the real scheduler; changing the cadence
-may require new hub identities. Per-step batch sizes and background hub counts
-stay aligned with raw timings. Histograms and measurement metadata remain in raw
-JSON; the compact report shows latency, budget overruns, startup and total time.
+Every initialized room participates in each step. Per-step batch sizes and
+non-current hub counts stay aligned with raw timings. Histograms and measurement
+metadata remain in raw JSON; the compact report shows latency, budget overruns,
+startup and total time. Sampling blocks contain 50 steps and do not select or
+throttle simulation owners.
 
 The synthetic workload uses conditional periodic attempts with no observation-wave
 closure. Existing `benchmark/engine.md` timings remain historical and are not a

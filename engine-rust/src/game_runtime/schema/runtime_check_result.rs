@@ -18,8 +18,6 @@ pub enum RuntimeIssuePathPart {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(tag = "type", rename_all_fields = "camelCase")]
 pub enum RuntimeCheckIssue {
-    #[serde(rename = "space:simulation-cursor")]
-    SpaceSimulationCursor,
     #[serde(rename = "item:counter")]
     CounterState {
         item_id: String,

@@ -118,7 +118,6 @@ export const runEngineBenchmarkFx = Effect.fn("runEngineBenchmarkFx")(
 									scenario.rooms[index].activity >= 0.5,
 							)
 							.map(({ uid }) => uid),
-						collidingHubs: scenario.collidingHubs ?? false,
 						config,
 					});
 					caseInputs.push(hashFn(inputBytes));

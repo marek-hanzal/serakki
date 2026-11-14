@@ -6,11 +6,6 @@ export const readRuntimeStateFieldsFn = (runtime: RuntimeSchema.Type) =>
 	({
 		entrySeen: runtime.entrySeen ?? false,
 		time: runtime.time,
-		...(runtime.spaceSimulationCursor === undefined
-			? {}
-			: {
-					spaceSimulationCursor: runtime.spaceSimulationCursor,
-				}),
 		...(runtime.atmosphereBySpace === undefined
 			? {}
 			: {

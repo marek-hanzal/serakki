@@ -6,7 +6,7 @@ import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { relocateBoardItemFx } from "~/item-placement/fx/relocateBoardItemFx";
 import { startLineFx } from "~/production-job/fx/startLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
+import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
@@ -37,7 +37,7 @@ const config = configFn(
 	],
 );
 const advanceFx = advanceRuntimeElapsedFx({
-	elapsedMs: BackgroundSimulationWindowMs,
+	elapsedMs: SimulationStepMs,
 });
 const roomFx = (ownerItemId: string) =>
 	modifyRuntimeFx((runtime) =>

@@ -16,8 +16,6 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { startFx } from "~/game-start/fx/startFx";
-import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
-import { selectSimulationSpacesFn } from "~/game-tick/fn/selectSimulationSpacesFn";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { createGameWorkerSchedulerFx } from "~/game-worker/fx/createGameWorkerSchedulerFx";
 import { RustAppliedSchema } from "~/game-worker-shadow/schema/RustAppliedSchema";
@@ -29,9 +27,9 @@ import { EngineBenchmarkResultSchema } from "~/serakki-utils/schema/EngineBenchm
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 
-const stepsPerRotation = Math.ceil(BackgroundSimulationWindowMs / SimulationStepMs);
-const warmupSteps = 7 * stepsPerRotation;
-const measuredSteps = 14 * stepsPerRotation;
+const stepsPerBlock = 50;
+const warmupSteps = 7 * stepsPerBlock;
+const measuredSteps = 14 * stepsPerBlock;
 const seed = "engine-benchmark:998:paired";
 const namespace = "benchmark:measure";
 const preferences = {
@@ -195,31 +193,12 @@ const prepareFx = (input: EngineBenchmarkInputSchema.Type) =>
 				),
 			);
 			hubs.delete(runtime.currentSpace);
-			const slots = Array.from(
+			const slots = [
 				{
-					length: stepsPerRotation,
+					size: Object.keys(runtime.spaceUidByInstance).length,
+					hubs: hubs.size,
 				},
-				(_, cursor) => {
-					const selected = selectSimulationSpacesFn({
-						...runtime,
-						spaceSimulationCursor: cursor,
-					}).spaces;
-					return {
-						size: selected.size,
-						hubs: [
-							...selected,
-						].filter((id) => hubs.has(id)).length,
-					};
-				},
-			);
-			assert.equal(
-				slots.reduce((sum, slot) => sum + slot.hubs, 0),
-				hubs.size,
-			);
-			if (input.collidingHubs) {
-				assert.equal(hubs.size, 8);
-				assert.equal(slots.filter(({ hubs }) => hubs > 0).length, 1);
-			}
+			];
 			assert.equal(
 				input.config.items["stress:lifetime:0"].interval?.[0].intervalMs,
 				7 * SimulationStepMs,
@@ -347,7 +326,7 @@ const runCycleFx = (input: Prepared, mode: "ts" | "rust" | "parity") =>
 			let state = input.checkpoint.state;
 			let bytes = 0;
 			for (let step = 0; step < warmupSteps + measuredSteps; step++) {
-				const slot = input.slots[state.spaceSimulationCursor ?? 0];
+				const slot = input.slots[0];
 				assert.ok(slot);
 				let measured: z.infer<typeof measuredSchema>;
 				let adapterMs: number;
@@ -400,7 +379,7 @@ const runCycleFx = (input: Prepared, mode: "ts" | "rust" | "parity") =>
 				);
 				state = measured.applied.state;
 				if (step < warmupSteps) {
-					if ((step + 1) % stepsPerRotation === 0)
+					if ((step + 1) % stepsPerBlock === 0)
 						console.error(`${input.name}/${mode}: warmup ${step + 1}/${warmupSteps}`);
 					continue;
 				}
@@ -419,25 +398,25 @@ const runCycleFx = (input: Prepared, mode: "ts" | "rust" | "parity") =>
 					work[key] += activity[key];
 					blockWork[key] += activity[key];
 				}
-				if (coreSamples.length % stepsPerRotation !== 0) continue;
+				if (coreSamples.length % stepsPerBlock !== 0) continue;
 				assert.equal(
 					state.items.length,
 					input.metadata.items,
 					"Fixture population changed",
 				);
-				const samples = coreSamples.slice(-stepsPerRotation);
+				const samples = coreSamples.slice(-stepsPerBlock);
 				blocks.push({
 					...summarizeEngineBenchmarkFn(samples, SimulationStepMs),
 					samples,
-					batchSizes: batchSizes.slice(-stepsPerRotation),
-					hubBatches: hubBatches.slice(-stepsPerRotation),
+					batchSizes: batchSizes.slice(-stepsPerBlock),
+					hubBatches: hubBatches.slice(-stepsPerBlock),
 					items: state.items.length,
 					jobs: state.jobs.length,
 					work: blockWork,
 				});
 				blockWork = emptyWorkFn();
 				console.error(
-					`${input.name}/${mode}: rotation ${blocks.length}/14; core ${blocks.at(-1)?.mean.toFixed(2)} ms`,
+					`${input.name}/${mode}: block ${blocks.length}/14; core ${blocks.at(-1)?.mean.toFixed(2)} ms`,
 				);
 			}
 			for (const cycle of [
@@ -461,7 +440,7 @@ const runCycleFx = (input: Prepared, mode: "ts" | "rust" | "parity") =>
 					name: input.name,
 					description: input.description,
 					node: process.version,
-					policyMs: BackgroundSimulationWindowMs,
+					policyMs: SimulationStepMs,
 					stepMs: SimulationStepMs,
 					startupMs,
 					warmupSteps,

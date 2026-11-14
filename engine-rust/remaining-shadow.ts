@@ -480,7 +480,7 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 			fixture: replacement,
 			operations: [
 				startFn("source", "replace"),
-				advanceFn(50),
+				advanceFn(1),
 			],
 			assertFinal: (state) => {
 				assert.ok(
@@ -491,8 +491,16 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 				assert.equal(successor?.interactionSequence, undefined);
 				assert.equal(successor?.inventories, undefined);
 				assert.equal(state.currentSpace, '["global","home"]');
-				assert.deepEqual(state.jobs, []);
-				assert.equal(state.time, 851.65);
+				assert.deepEqual(
+					state.jobs,
+					replacement.state.jobs
+						.filter((job) => job.ownerItemId === "target")
+						.map((job) => ({
+							...job,
+							remainingMs: job.remainingMs - 100,
+						})),
+				);
+				assert.equal(state.time, 850);
 			},
 		},
 		{

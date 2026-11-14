@@ -6,7 +6,6 @@ import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { advanceScheduleFn } from "~/item-schedule/fn/advanceScheduleFn";
-import { readRuntimeSpaceItemsFx } from "~/game-runtime/fx/readRuntimeSpaceItemsFx";
 import { attemptOutcomePlanFx } from "~/outcome/fx/attemptOutcomePlanFx";
 import { prepareCounterChangeFx } from "~/counter/fx/prepareCounterChangeFx";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
@@ -21,16 +20,11 @@ import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 	stepStart,
 	runtime,
-	spaces,
-	stepStartItems,
 }: {
 	readonly stepStart: RuntimeSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
-	readonly spaces?: ReadonlySet<string>;
-	/** Already selected from this exact stepStart and scope before lifecycle work. */
-	readonly stepStartItems?: ReadonlyArray<RuntimeSchema.Type["items"][number]>;
 }) {
-	const owners = (stepStartItems ?? (yield* readRuntimeSpaceItemsFx(stepStart, spaces)))
+	const owners = stepStart.items
 		.filter((item) => item.schedule !== undefined)
 		.sort((first, second) => compareRuntimeIdentityFn(first.id, second.id));
 	const facts: EngineFact[] = [];

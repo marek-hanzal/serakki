@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use crate::atmosphere_failure::AtmosphereFailure;
@@ -80,20 +80,22 @@ pub fn transition(
     Ok(())
 }
 
-/// One selected fixed-step quantum, independent of clock assignments or elapsed wall time.
-pub fn advance(state: &mut CheckpointState, spaces: &HashSet<String>) -> Result<(), EngineError> {
+/// One quantum for every step-start instance, independent of navigation or clock assignments.
+pub fn advance(
+    state: &mut CheckpointState,
+    initialized_instances: &BTreeMap<String, String>,
+) -> Result<(), EngineError> {
     let Some(states) = &mut state.atmosphere_by_space else {
         return Ok(());
     };
-    // Settled and unselected overrides stay shared with every pinned predecessor.
-    if !states
-        .iter()
-        .any(|(space, atmosphere)| spaces.contains(space) && atmosphere.transition.is_some())
-    {
+    // Settled fronts and instances born in this step retain their pinned predecessor pages.
+    if !states.iter().any(|(space, atmosphere)| {
+        initialized_instances.contains_key(space) && atmosphere.transition.is_some()
+    }) {
         return Ok(());
     }
     for (space, state) in Rc::make_mut(states) {
-        if !spaces.contains(space) {
+        if !initialized_instances.contains_key(space) {
             continue;
         }
         let Some(transition) = &mut state.transition else {

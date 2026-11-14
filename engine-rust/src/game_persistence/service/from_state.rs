@@ -71,12 +71,6 @@ struct SavedItem {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct SavedState {
     time: GameTime,
-    #[serde(
-        default,
-        deserialize_with = "deserialize_optional",
-        skip_serializing_if = "Option::is_none"
-    )]
-    space_simulation_cursor: Option<u64>,
     #[serde(default)]
     entry_seen: bool,
     #[serde(

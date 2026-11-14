@@ -13,8 +13,6 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { selectSimulationSpacesFn } from "~/game-tick/fn/selectSimulationSpacesFn";
-import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
@@ -76,10 +74,7 @@ const runFx = Effect.gen(function* () {
 		);
 		const initial = yield* readRuntimeFx();
 		const startupMs = performance.now();
-		const stepsPerRotation = Math.max(
-			1,
-			Math.ceil(BackgroundSimulationWindowMs / SimulationStepMs),
-		);
+		const stepsPerBlock = 50;
 		const hubs = new Set(
 			input.hubUids.map((spaceUid) =>
 				readSpaceInstanceIdFn({
@@ -88,38 +83,17 @@ const runFx = Effect.gen(function* () {
 			),
 		);
 		hubs.delete(initial.currentSpace);
-		const hubSlots = Array.from(
-			{
-				length: stepsPerRotation,
-			},
-			(_, cursor) =>
-				[
-					...selectSimulationSpacesFn({
-						...initial,
-						spaceSimulationCursor: cursor,
-					}).spaces,
-				].filter((id) => hubs.has(id)).length,
-		);
-		assert.equal(
-			hubSlots.reduce((total, count) => total + count, 0),
+		const hubSlots = [
 			hubs.size,
-		);
-		if (input.collidingHubs) {
-			assert.equal(hubs.size, 8);
-			assert.equal(
-				hubSlots.filter((count) => count > 0).length,
-				1,
-				"Collision fixture no longer collides; update its IDs for the new cadence policy",
-			);
-		}
-		// Seven background visits cover the fixture's longest periodic phase.
-		const cycleRotations = 7;
+		];
+		// Seven quanta cover the fixture's longest periodic phase.
+		const warmupBlocks = 7;
 		assert.equal(
 			config.items["stress:lifetime:0"].interval?.[0].intervalMs,
-			cycleRotations * SimulationStepMs,
+			7 * SimulationStepMs,
 		);
-		const measuredRotations = 2 * cycleRotations;
-		const warmupSteps = cycleRotations * stepsPerRotation;
+		const measuredBlocks = 14;
+		const warmupSteps = warmupBlocks * stepsPerBlock;
 		for (let index = 0; index < warmupSteps; index++)
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: SimulationStepMs,
@@ -128,15 +102,15 @@ const runFx = Effect.gen(function* () {
 		const blocks: EngineBenchmarkResultSchema.Type["blocks"] = [];
 		const work = emptyWorkFn();
 		const all: number[] = [];
-		for (let block = 0; block < measuredRotations; block++) {
+		for (let block = 0; block < measuredBlocks; block++) {
 			const samples: number[] = [];
 			const batchSizes: number[] = [];
 			const hubBatches: number[] = [];
 			const activity = emptyWorkFn();
-			for (let index = 0; index < stepsPerRotation; index++) {
+			for (let index = 0; index < stepsPerBlock; index++) {
 				const before = yield* readRuntimeFx();
-				const selected = selectSimulationSpacesFn(before).spaces;
-				batchSizes.push(selected.size);
+				const selected = Object.keys(before.spaceUidByInstance);
+				batchSizes.push(selected.length);
 				hubBatches.push(
 					[
 						...selected,
@@ -175,13 +149,13 @@ const runFx = Effect.gen(function* () {
 			});
 			yield* Effect.sync(() =>
 				console.error(
-					`${input.name}: block ${block + 1}/${measuredRotations}, ${blocks.at(-1)?.mean.toFixed(1)} ms`,
+					`${input.name}: block ${block + 1}/${measuredBlocks}, ${blocks.at(-1)?.mean.toFixed(1)} ms`,
 				),
 			);
 		}
 		for (const [index, cycle] of [
-			blocks.slice(0, cycleRotations),
-			blocks.slice(cycleRotations),
+			blocks.slice(0, warmupBlocks),
+			blocks.slice(warmupBlocks),
 		].entries())
 			for (const key of [
 				"moves",
@@ -204,7 +178,7 @@ const runFx = Effect.gen(function* () {
 			name: input.name,
 			description: input.description,
 			node: process.version,
-			policyMs: BackgroundSimulationWindowMs,
+			policyMs: SimulationStepMs,
 			stepMs: SimulationStepMs,
 			startupMs,
 			warmupSteps,

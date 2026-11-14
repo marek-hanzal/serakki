@@ -17,8 +17,6 @@ use crate::runtime_check_result::{RuntimeCheckIssue, RuntimeCheckResult};
 use crate::runtime_item::RuntimeItem;
 use crate::schedule_validation;
 
-const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
-
 fn invalid_definition(error: impl std::fmt::Display) -> EngineError {
     EngineError::new(ErrorKind::InvalidRuntime, error.to_string())
 }
@@ -201,12 +199,6 @@ pub(crate) fn assert_successor_valid(
         }
     }
     let mut result = RuntimeCheckResult { issues: Vec::new() };
-    if state
-        .space_simulation_cursor
-        .is_some_and(|cursor| cursor > MAX_SAFE_INTEGER)
-    {
-        result.issues.push(RuntimeCheckIssue::SpaceSimulationCursor);
-    }
     for (ordinal, item) in state.items.iter().enumerate() {
         if scope.needs_item_check(ordinal, item) {
             result

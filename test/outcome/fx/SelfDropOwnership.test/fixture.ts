@@ -1,4 +1,4 @@
-import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
+import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { Effect } from "effect";
 
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -50,7 +50,7 @@ export const configFn = () => {
 
 const advanceFx = () =>
 	advanceRuntimeElapsedFx({
-		elapsedMs: BackgroundSimulationWindowMs,
+		elapsedMs: SimulationStepMs,
 	});
 
 const navigateOwnerLineFx = (uid: string, ownerItemId = "owner-live") =>

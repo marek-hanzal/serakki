@@ -1,4 +1,3 @@
-import { SpaceSimulationCursorIssueSchema } from "~/game-tick/schema/SpaceSimulationCursorIssueSchema";
 import { GameTimeIssueSchema } from "~/game-time/schema/GameTimeIssueSchema";
 import { AtmosphereStateIssueSchema } from "~/atmosphere/schema/AtmosphereStateIssueSchema";
 import { CounterStateIssueSchema } from "~/counter/schema/CounterStateIssueSchema";
@@ -24,7 +23,6 @@ export const RuntimeCheckIssueSchema = z
 		GameTimeIssueSchema,
 		CounterStateIssueSchema,
 		InventoryIssueSchema,
-		SpaceSimulationCursorIssueSchema,
 		AtmosphereStateIssueSchema,
 		DuplicateJobIdIssueSchema,
 		JobOwnerMissingIssueSchema,

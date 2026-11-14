@@ -8,7 +8,6 @@ export const EngineBenchmarkInputSchema = z
 		description: z.string(),
 		current: z.number().int().nonnegative(),
 		hubUids: z.array(IdSchema),
-		collidingHubs: z.boolean(),
 		config: GameConfigSchema,
 	})
 	.strict();

@@ -1,4 +1,4 @@
-import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
+import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Deferred, Effect, Fiber, Random } from "effect";
@@ -33,7 +33,7 @@ it("caps sibling Production Moves in one plan, finishes non-Move outcomes and ad
 				productionUid: "wander",
 			});
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: BackgroundSimulationWindowMs,
+				elapsedMs: SimulationStepMs,
 			});
 			const second = yield* store.read;
 			yield* assertRuntimeFx({

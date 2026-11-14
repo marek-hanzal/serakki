@@ -5,9 +5,7 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
-import { selectSimulationSpacesFn } from "~/game-tick/fn/selectSimulationSpacesFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { boardLocation, multiSpaceTestConfig } from "~test/space/support/multiSpaceTestConfig";
@@ -91,58 +89,30 @@ const setupFx = Effect.gen(function* () {
 	return yield* readRuntimeFx();
 });
 
-// A sleeping room must not earn current-room speed in a hidden phase, or be credited twice in its slot.
-it("credits every background owner once per rotation and the current room exactly once per step", () =>
+// A room's presentation must not change the Job or Interval work it earns.
+it("credits every initialized room exactly once per fixed step", () =>
 	Effect.runSync(
 		Effect.gen(function* () {
 			const seed = yield* setupFx;
-			const slots = Math.ceil(BackgroundSimulationWindowMs / 100);
-			const sleepingCursor = Array.from(
-				{
-					length: slots,
-				},
-				(_, cursor) => cursor,
-			).find(
-				(cursor) =>
-					!selectSimulationSpacesFn({
-						...seed,
-						spaceSimulationCursor: cursor,
-					}).spaces.has(remote),
-			);
-			expect(sleepingCursor).toBeDefined();
-			const sleeping = (yield* replayRuntimeStepsFx({
-				runtime: {
-					...seed,
-					spaceSimulationCursor: sleepingCursor,
-				},
-				elapsedMs: 100,
-			})).runtime;
-			expect(sleeping.items.find((item) => item.id === remote)?.counters?.energy).toEqual({
-				min: 0,
-				max: 10,
-				value: 10,
-			});
+			const elapsedMs = 500;
 			const { runtime } = yield* replayRuntimeStepsFx({
 				runtime: seed,
-				elapsedMs: BackgroundSimulationWindowMs,
+				elapsedMs,
 			});
-			const steps = Math.ceil(BackgroundSimulationWindowMs / 100);
-			for (const [space, visits] of [
-				[
-					home,
-					steps,
-				],
-				[
-					remote,
-					1,
-				],
-			] as const) {
+			for (const space of [
+				home,
+				remote,
+			]) {
 				expect(runtime.jobs.find((job) => job.ownerItemId === space)?.remainingMs).toBe(
-					100_000 - 100 * visits,
+					100_000 - elapsedMs,
 				);
-				expect(runtime.items.find((item) => item.id === space)?.schedule).toMatchObject({
+				expect(runtime.items.find((item) => item.id === space)?.schedule).toEqual({
+					interval: {
+						remainingMs: 100,
+						pulseSequence: 5,
+					},
 					phase: {
-						remainingMs: 100_000 - 100 * visits,
+						remainingMs: 100_000 - elapsedMs,
 						pulseSequence: 0,
 					},
 				});
@@ -152,7 +122,7 @@ it("credits every background owner once per rotation and the current room exactl
 					value: 10,
 				});
 			}
-			expect(runtime.time).toBe(720 + steps * 0.0375);
+			expect(runtime.time).toBe(720.1875);
 		}).pipe(
 			useGameFx({
 				config,
@@ -160,12 +130,12 @@ it("credits every background owner once per rotation and the current room exactl
 		),
 	));
 
-// Losing the cursor on hydration or crediting elapsed background time at entry changes canonical gameplay.
-it("preserves a partial rotation through JSON save/load and resumes a newly current room without catch-up", () =>
+// Hydration and navigation cannot add or discard work from the common fixed-step clock.
+it("preserves all-room progress through JSON save/load and navigation", () =>
 	Effect.runSync(
 		Effect.gen(function* () {
 			const seed = yield* setupFx;
-			const elapsedMs = BackgroundSimulationWindowMs * 2 + 500;
+			const elapsedMs = 2500;
 			const partial = yield* replayRuntimeStepsFx({
 				runtime: seed,
 				elapsedMs: 700,
@@ -178,9 +148,6 @@ it("preserves a partial rotation through JSON save/load and resumes a newly curr
 						}),
 					),
 				),
-			);
-			expect(saved.spaceSimulationCursor).toBe(
-				7 % Math.ceil(BackgroundSimulationWindowMs / 100),
 			);
 			const hydrated = yield* fromStateFx({
 				state: saved,
@@ -202,9 +169,6 @@ it("preserves a partial rotation through JSON save/load and resumes a newly curr
 					runtime: grouped.runtime,
 				}),
 			);
-			const before = resumed.runtime.jobs.find(
-				(job) => job.ownerItemId === remote,
-			)?.remainingMs;
 			const entered = yield* replayRuntimeStepsFx({
 				runtime: {
 					...resumed.runtime,
@@ -212,13 +176,18 @@ it("preserves a partial rotation through JSON save/load and resumes a newly curr
 				},
 				elapsedMs: 100,
 			});
-			expect(
-				entered.runtime.jobs.find((job) => job.ownerItemId === remote)?.remainingMs,
-			).toBe((before ?? 0) - 100);
-			expect(
-				entered.runtime.items.find((item) => item.id === remote)?.schedule?.phase
-					.remainingMs,
-			).toBe((before ?? 0) - 100);
+			for (const space of [
+				home,
+				remote,
+			]) {
+				expect(
+					entered.runtime.jobs.find((job) => job.ownerItemId === space)?.remainingMs,
+				).toBe(100_000 - elapsedMs - 100);
+				expect(
+					entered.runtime.items.find((item) => item.id === space)?.schedule?.phase
+						.remainingMs,
+				).toBe(100_000 - elapsedMs - 100);
+			}
 		}).pipe(
 			useGameFx({
 				config,

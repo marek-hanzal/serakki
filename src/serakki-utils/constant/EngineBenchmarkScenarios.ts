@@ -17,17 +17,6 @@ const hubs = [
 	...roomsFn(24, 13, 11, 0.3, 0.25),
 	...roomsFn(32, 9, 7, 0.15, 0.1),
 ];
-// These definition IDs collide through real global-instance identity at the 5 s / 100 ms policy.
-const collidingHubUids = [
-	"hub-23",
-	"hub-32",
-	"hub-78",
-	"hub-96",
-	"hub-106",
-	"hub-188",
-	"hub-193",
-	"hub-218",
-];
 const small = [
 	...roomsFn(4, 17, 15, 0.8, 0.5),
 	...roomsFn(8, 13, 11, 0.45, 0.35),
@@ -55,16 +44,6 @@ export const EngineBenchmarkScenarios: readonly EngineBenchmarkScenario[] = [
 		description: "The same eight-hub world; current sparse area",
 		current: 40,
 		rooms: hubs,
-	},
-	{
-		name: "eight-hubs-colliding",
-		description: "Eight heavy background hubs share one hash slot; current sparse area",
-		current: 40,
-		collidingHubs: true,
-		rooms: hubs.map((room, index) => ({
-			...room,
-			uid: collidingHubUids[index],
-		})),
 	},
 	{
 		name: "five-hubs",

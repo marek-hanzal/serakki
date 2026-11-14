@@ -58,11 +58,6 @@ export const fromStateFx = Effect.fn("fromStateFx")(function* ({ state: source }
 	const runtime = yield* assertRuntimeFx({
 		runtime: {
 			time: state.time,
-			...(state.spaceSimulationCursor === undefined
-				? {}
-				: {
-						spaceSimulationCursor: state.spaceSimulationCursor,
-					}),
 			...(state.atmosphereBySpace === undefined
 				? {}
 				: {

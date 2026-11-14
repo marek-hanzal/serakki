@@ -1,4 +1,4 @@
-import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
+import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -250,7 +250,7 @@ export const runChain = (
 			let settledSteps = 0;
 			for (; settledSteps < 100; settledSteps += 1) {
 				yield* advanceRuntimeElapsedFx({
-					elapsedMs: space === initial.currentSpace ? 100 : BackgroundSimulationWindowMs,
+					elapsedMs: SimulationStepMs,
 				});
 				const settled = yield* readRuntimeFx();
 				if (

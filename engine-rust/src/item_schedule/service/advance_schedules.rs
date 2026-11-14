@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::rc::Rc;
 
 use serde_json::Value;
@@ -159,14 +159,13 @@ impl<'a> OwnerSlots<'a> {
 pub fn advance(
     draft: &mut RuntimeDraft,
     step_start: &CheckpointState,
-    spaces: &HashSet<String>,
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
 ) -> Result<(), EngineError> {
     let mut owners: Vec<_> = step_start
         .items
         .iter()
-        .filter(|item| item.schedule.is_some() && spaces.contains(&item.location.space))
+        .filter(|item| item.schedule.is_some())
         .collect();
     owners.sort_by(|first, second| compare(&first.id, &second.id));
     if owners.is_empty() {

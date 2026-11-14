@@ -1,4 +1,4 @@
-import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
+import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -92,7 +92,7 @@ it("keeps each completion at its event-time Space after portal transport and own
 					});
 					const arrived = yield* replayRuntimeStepsFx({
 						runtime: transported.runtime,
-						elapsedMs: BackgroundSimulationWindowMs,
+						elapsedMs: SimulationStepMs,
 					});
 					const working = yield* startLineRuntimeFx({
 						ownerItemId: "moving",
@@ -101,7 +101,7 @@ it("keeps each completion at its event-time Space after portal transport and own
 					});
 					const completed = yield* replayRuntimeStepsFx({
 						runtime: working.runtime,
-						elapsedMs: 3 * BackgroundSimulationWindowMs,
+						elapsedMs: 3 * SimulationStepMs,
 					});
 					return [
 						undefined,

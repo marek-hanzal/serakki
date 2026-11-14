@@ -48,7 +48,7 @@ fn config_source() -> Value {
 
 fn saved_state() -> Value {
     json!({
-        "time": 17.1234, "spaceSimulationCursor": 49,
+        "time": 17.1234,
         "cheats": { "everEnabled": true, "speedUpGameplay": false },
         "currentSpace": HOME, "previousSpace": ROOM, "currentPlaylistUid": "quiet",
         "spaceUidByInstance": { HOME: "home", ROOM: "remote" },
@@ -264,7 +264,6 @@ fn original_save_hydrates_receipts_rooms_paid_work_and_revisions_without_initial
         ("/items/0", "inventories"),
         ("/items/0", "schedule"),
         ("/items/0", "interactionSequence"),
-        ("", "spaceSimulationCursor"),
         ("", "currentPlaylistUid"),
         ("", "previousSpace"),
         ("", "atmosphereBySpace"),
