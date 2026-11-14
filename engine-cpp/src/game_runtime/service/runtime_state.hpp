@@ -1,0 +1,135 @@
+#pragma once
+
+#include "atmosphere/schema/atmosphere_state.hpp"
+#include "counter/schema/counter_receipt.hpp"
+#include "engine_symbol/service/symbol_table.hpp"
+#include "game_runtime/schema/runtime_item.hpp"
+#include "game_time/schema/game_time.hpp"
+#include "item_schedule/schema/schedule_state.hpp"
+#include "production_job/schema/job.hpp"
+#include "runtime_memory/service/paged_array.hpp"
+#include "runtime_memory/service/receipt_store.hpp"
+#include "space/schema/inventory_binding.hpp"
+#include "space/schema/space_instance.hpp"
+
+#include <cstddef>
+#include <memory>
+#include <optional>
+#include <stdexcept>
+#include <string_view>
+
+namespace serakki {
+
+// One version of canonical values. A copy pins every population; a caller's draft
+// writes through set/push only. Canonical order is independent of physical slots.
+// This owner does not admit or repair externally supplied data.
+struct RuntimeState {
+  private:
+    std::shared_ptr<SymbolTable> symbols_;
+
+    static std::shared_ptr<SymbolTable> checked_symbols(std::shared_ptr<SymbolTable> symbols) {
+        if (!symbols) {
+            throw std::invalid_argument("Runtime snapshots require their definition symbols");
+        }
+        return symbols;
+    }
+
+  public:
+    RuntimeState(const std::shared_ptr<RuntimeMemory> &memory, std::shared_ptr<SymbolTable> symbols)
+        : symbols_(checked_symbols(std::move(symbols))), item_slots(memory), item_order(memory),
+          free_item_slots(memory), counters(memory), inventories(memory), schedules(memory),
+          jobs(memory), spaces(memory), atmospheres(memory) {}
+
+    GameTime time;
+    IdentityText current_space;
+    IdentityText previous_space;
+    Symbol current_playlist_uid;
+    bool entry_seen = false;
+    bool cheats_ever_enabled = false;
+    bool speed_up_gameplay = false;
+    bool has_atmosphere_overrides = false;
+
+    PagedArray<RuntimeItem> item_slots;
+    PagedArray<ItemHandle> item_order;
+    PagedArray<std::uint32_t> free_item_slots;
+    ReceiptStore<CounterReceipt> counters;
+    ReceiptStore<InventoryBinding> inventories;
+    ReceiptStore<ScheduleReceipt> schedules;
+    PagedArray<RuntimeJob> jobs;
+    PagedArray<SpaceInstance> spaces;
+    PagedArray<RuntimeAtmosphere> atmospheres;
+
+    [[nodiscard]] SymbolTable &symbols() const noexcept { return *symbols_; }
+
+    [[nodiscard]] std::size_t item_count() const noexcept { return item_order.size(); }
+
+    [[nodiscard]] const RuntimeItem &item(std::size_t ordinal) const {
+        const auto handle = item_order.at(ordinal);
+        return item(handle);
+    }
+
+    [[nodiscard]] const RuntimeItem &item(ItemHandle handle) const {
+        const auto &value = item_slots.at(handle.slot);
+        if (value.generation != handle.generation) {
+            throw std::logic_error("Runtime order addresses a retired Item generation");
+        }
+        return value;
+    }
+
+    // Invalid intermediate candidates may contain duplicate external identities;
+    // exact reads retain canonical first-occurrence behavior until final admission.
+    [[nodiscard]] std::optional<ItemHandle> find_item(const IdentityText &id,
+                                                      Symbol uid = {}) const {
+        for (std::size_t ordinal = 0; ordinal < item_count(); ++ordinal) {
+            const auto &candidate = item(ordinal);
+            if (candidate.id == id && (!uid.present() || candidate.item_uid == uid)) {
+                return item_order.at(ordinal);
+            }
+        }
+        return std::nullopt;
+    }
+
+    [[nodiscard]] const CounterState *counter(const RuntimeItem &owner, Symbol uid) const {
+        if (!owner.has_counters()) {
+            return nullptr;
+        }
+        for (std::size_t offset = 0; offset < owner.counters.count; ++offset) {
+            const auto &receipt =
+                counters.at(static_cast<std::size_t>(owner.counters.begin) + offset);
+            if (receipt.uid == uid) {
+                return &receipt.state;
+            }
+        }
+        return nullptr;
+    }
+
+    [[nodiscard]] Symbol space_definition(std::string_view instance) const {
+        for (std::size_t ordinal = 0; ordinal < spaces.size(); ++ordinal) {
+            const auto &value = spaces.at(ordinal);
+            if (value.id.present() && value.id.text() == instance) {
+                return value.space_uid;
+            }
+        }
+        return {};
+    }
+
+    [[nodiscard]] Symbol space_definition(const IdentityText &instance) const {
+        return instance.present() ? space_definition(instance.text()) : Symbol{};
+    }
+
+    [[nodiscard]] const RuntimeAtmosphere *atmosphere(std::string_view instance) const {
+        for (std::size_t ordinal = 0; ordinal < atmospheres.size(); ++ordinal) {
+            const auto &value = atmospheres.at(ordinal);
+            if (value.space.present() && value.space.text() == instance) {
+                return &value;
+            }
+        }
+        return nullptr;
+    }
+
+    [[nodiscard]] const RuntimeAtmosphere *atmosphere(const IdentityText &instance) const {
+        return instance.present() ? atmosphere(instance.text()) : nullptr;
+    }
+};
+
+} // namespace serakki

@@ -428,6 +428,89 @@ benchmark() {
 	run_repo_utils repository engine-benchmark --repository .
 }
 
+run_engine_cpp() (
+	cd engine-cpp
+	mise exec -- "$@"
+)
+
+# @cmd Prepare the pinned macOS arm64 C++ compiler, formatter and static analyzer
+cpp-setup() {
+	mise trust engine-cpp/mise.toml || return $?
+	# Installing native tools must not reinstall JavaScript through the root install hook.
+	(cd engine-cpp && MISE_NO_HOOKS=1 mise install github:llvm/llvm-project)
+}
+
+build_cpp_core() {
+	local variant="$1" root="$PWD" output="$PWD/.out/engine-cpp/$1" source object relative sdk
+	[[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || {
+		echo 'The initial C++ build targets macOS arm64.' >&2; return 2;
+	}
+	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
+	local -a flags=(-std=c++23 -g -fno-omit-frame-pointer -ffp-contract=off -Wall -Wextra -Wpedantic -Werror
+		-Wconversion -Wsign-conversion -Wshadow -Wnon-virtual-dtor -Wold-style-cast
+		-Woverloaded-virtual -Wnull-dereference -isysroot "$sdk" -nostdinc++
+		-isystem "$sdk/usr/include/c++/v1" -I "$root/engine-cpp/src"
+		-isystem "$root/engine-cpp/vendor")
+	case "$variant" in
+		release) flags+=(-O3 -DNDEBUG) ;;
+		sanitize) flags+=(-O1 -fsanitize=address,undefined -fno-sanitize-recover=all) ;;
+		*) echo 'Expected C++ variant: release or sanitize.' >&2; return 2 ;;
+	esac
+	mkdir -p "$output/objects" || return $?
+	local -a objects=() tests=()
+	while IFS= read -r source; do
+		relative="${source#engine-cpp/src/}"
+		object="$output/objects/${relative//\//.}.o"
+		run_engine_cpp clang++ "${flags[@]}" -c "$root/$source" -o "$object" || return $?
+		objects+=("$object")
+	done < <(rg --files engine-cpp/src -g '*.cpp' | sort)
+	rm -f "$output/libserakki-engine.tmp.a" || return $?
+	run_engine_cpp llvm-ar rcs "$output/libserakki-engine.tmp.a" "${objects[@]}" || return $?
+	mv "$output/libserakki-engine.tmp.a" "$output/libserakki-engine.a" || return $?
+	while IFS= read -r source; do tests+=("$root/$source"); done < <(rg --files test/engine-cpp -g '*.cpp' | sort)
+	# SDK headers and the macOS runtime form one ABI pair, including PMR exception unwinding.
+	run_engine_cpp clang++ "${flags[@]}" "${tests[@]}" "$output/libserakki-engine.a" -o "$output/engine-tests"
+}
+
+# @cmd Build the independent C++ core and its native regression executable
+# @flag --sanitize Build with AddressSanitizer and UndefinedBehaviorSanitizer
+cpp-build() {
+	local variant=release
+	if [[ "${argc_sanitize:-0}" == 1 ]]; then variant=sanitize; fi
+	build_cpp_core "$variant"
+}
+
+# @cmd Build and run native C++ regression scenarios
+# @flag --sanitize Execute the instrumented memory-safety build
+cpp-check() {
+	local variant=release
+	if [[ "${argc_sanitize:-0}" == 1 ]]; then variant=sanitize; fi
+	build_cpp_core "$variant" || return $?
+	".out/engine-cpp/$variant/engine-tests"
+}
+
+# @cmd Format only authored C++ source and native tests
+cpp-format() {
+	local source
+	while IFS= read -r source; do
+		run_engine_cpp clang-format --style="file:$PWD/engine-cpp/.clang-format" -i "$PWD/$source" || return $?
+	done < <(rg --files engine-cpp/src test/engine-cpp -g '*.cpp' -g '*.hpp' | sort)
+}
+
+# @cmd Check authored C++ formatting, defects, portability and performance diagnostics
+cpp-lint() {
+	local source sdk root="$PWD"
+	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
+	while IFS= read -r source; do
+		run_engine_cpp clang-format --style="file:$root/engine-cpp/.clang-format" --dry-run --Werror "$root/$source" || return $?
+		if [[ "$source" == *.cpp ]]; then
+			run_engine_cpp clang-tidy --config-file="$root/engine-cpp/.clang-tidy" --quiet "$root/$source" -- \
+				-std=c++23 -ffp-contract=off -isysroot "$sdk" -nostdinc++ -isystem "$sdk/usr/include/c++/v1" \
+				-I "$root/engine-cpp/src" -isystem "$root/engine-cpp/vendor" || return $?
+		fi
+	done < <(rg --files engine-cpp/src test/engine-cpp -g '*.cpp' -g '*.hpp' | sort)
+}
+
 run_engine_rust() (
 	cd engine-rust
 	mise exec -- "$@"
