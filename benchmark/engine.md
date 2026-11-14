@@ -1,13 +1,15 @@
 # Engine benchmark
 
-## C++ whole-world baseline — 2026-11-14
+## C++ whole-world experiments — 2026-11-14
 
-The best measured C++ variant so far has the Item identity index: **12.32 ms core
-versus current Rust 10.78 ms**, and **25.74 versus 13.93 ms** for the whole call,
-in the legacy 64-Space case. C++ still trails Rust. Material scratch and the index
-each have matched standalone gains below; their combined implementation at
-`c7b8f0b63` and the newer gameplay profiles have not been timed yet. Different
-experiments retain their own source, artifact and Node versions.
+The latest measured C++ combines Material preparation, the Item identity index
+and streaming output: **12.58 ms whole-call mean versus current Rust 13.85 ms**,
+a **9.18% lower mean** in the legacy 64-Space case. Rust still has the better
+whole-call P95, **18.19 versus 18.77 ms**. This is one synthetic case and one
+Rust/A/B/B/A/Rust block, not a general language or 192-Space budget result.
+The streaming source is `9f56b031f`, integrated as `6a4991332`; its matched
+experiment and memory limits are below. Different experiments retain their own
+source, artifact and Node versions.
 
 The first independent C++ engine is **about 1.87× slower than native Rust** in the
 matched `small-world` continuation. C++ beats TS in this case, but the language
@@ -247,8 +249,71 @@ all raw summaries and integration. The window coordinated development jobs but
 did not isolate the host: observed desktop snapshots include active Serakki
 Preview, WindowServer and Codex processes. This and the two-process-per-variant
 sample size limit the result. Material/Index/LTO gains from different source cuts
-and Node versions must not be added or multiplied; the combined engine needs its
-own matched measurement.
+and Node versions must not be added or multiplied; the combined engine is measured
+separately below.
+
+### Streaming the complete response
+
+The reviewed 20-path change `9f56b031f` replaces the hot Applied/State/event DOM
+projection and dump with domain-owned append operations and one reusable output
+buffer per native instance. It retains the complete public snapshot/event payload,
+canonical record enumeration and synchronous Node ownership copy. Endpoint State,
+Config and event snapshots remain pinned until encoding completes. Cold DOM
+wrappers use the same field owners; this is not a reduced-output benchmark.
+
+A is the combined Material/index implementation `c7b8f0b63`; B adds only this
+streaming delta. Both use off/O3, Node 26.13.1 and the common prepared input
+`d2d811f7f3e7cbe08abebd9f0209a2eeefe22af7ea57b3ebcdf79554c0871dbd`.
+The frozen kernel is
+`e1008b2f72ec48a97f07dcf5afa26164177bb3892b0fa96993f736ab9bed7f47`.
+Six fresh processes run Rust/A/B/B/A/Rust, each with 350 warmup and 700 measured
+steps. Pooled 1,400 observations per role give descriptive nearest-rank tails:
+
+| Variant | Core mean | Core P95 | Whole-call mean | Whole-call P95 | Whole-call P99 | Whole-call max |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Combined C++ A | 9.290 | 14.820 | 22.709 | 30.295 | 33.778 | 39.275 |
+| Streaming C++ B | 9.148 | 14.638 | 12.575 | 18.766 | 20.885 | 22.524 |
+| Current Rust control | 10.690 | 14.318 | 13.847 | 18.191 | 19.876 | 27.984 |
+
+All values are milliseconds; no sample exceeded 100 ms. Streaming lowers the
+whole-call mean **44.62%** against the matched combined C++ control. The **1.54%**
+core difference is not attributed to output-only acceleration: Rust bookends also
+change by 1.62% in core and 1.35% in whole-call mean. The shared text escaper also
+runs in seed construction inside core. This single ABBA block has correlated
+samples and coordinated development quiet, with desktop applications still active.
+
+All 1,050 complete Applied values match in a separate A/B equality run, preserving
+arrays, record order and signed zero. Both timed halves retain the same work,
+cohorts and final State. Ordinary measured payloads are exactly 551,438,234 bytes
+per variant; measured-envelope totals differ only with timing number spelling.
+Release units, ASan/UBSan units, full authored lint, the 606-operation TS/native
+corpus and a separate 827-call direct-core sanitized replay pass. Returned output
+survives later calls and engine release; the recorded-measured ABI has an
+additional actual TS-backed check. Source, gates and raw A/B evidence passed
+independent review.
+
+Separate untimed native processes have the same Runtime-pool live/peak and
+upstream live/peak bytes: 1,243,569 / 2,517,913 and 3,664,552 / 4,401,880.
+These counters exclude old DOM/default-heap allocations. B's final output is
+1,048,863 bytes in a 1,572,863-byte buffer with zero byte-buffer growth for that
+response; this does not count every scratch allocation. Single final RSS readings
+are 166,314,496 for A and 180,404,712 for B and do not establish isolated native
+footprint savings or a regression.
+
+Rust and C++ stop the core timer before full State serialization; neither eagerly
+materializes the entire portable State DTO inside every timed apply. A narrower
+asymmetry remains: Rust captures terminal removal snapshots eagerly, while C++
+pins their source for later encoding. Whole-call latency is the common complete
+ABI boundary; no measured frequency attributes a core advantage to this detail.
+
+A is `0e8a820c777ca8ef90814af06fc1b3adebc5a7e7ad4e49d2a853a05bf00b7bf7`,
+B is `03ed71a3569c0bbad3d80329e6614d9f79625109fbb7ac9f26b607fd45946475`,
+and Rust remains `f6ef822b3154d93c6532f043adc365496963775d9e67d2d9ac502f5328aec7b1`.
+The streaming worktree's `.out/cpp-quest/streaming-ab/result-receipt.json` binds
+all seven successful/stable phase certificates, raw results, the exact input,
+Node, scripts and source. It records source digest
+`8fe1772b66d33f09257afb2433896e75e0b30715a9323da958f229bae72f21b5`
+using compact sorted path-to-SHA JSON. Its semantic gate receipt remains separate.
 
 ### Gameplay workload preparation
 
@@ -256,7 +321,14 @@ Commit `709f9dc34ecbcba6ec1c798f4b0af78cdb2e33eb` (integrated as `ac9d0a29f`) ad
 three explicit synthetic workload budgets based on the agreed game primitives.
 These are prepared and validated inputs, not observed player worlds or performance
 results. The seven original authored configurations and checkpoints remain
-byte-identical. No new three-backend preflight or gameplay timing is claimed yet.
+byte-identical. Direct TS/native preflights have since passed all 1,050 steps for
+both Rust and the combined C++ source `c7b8f0b63` on gameplay-30 and gameplay-100,
+as well as the legacy small-world case. Each pair retains the same final State,
+work and all 14 cohorts. The 192-Space Rust/TS preflight hit its 30-minute watchdog
+after at least 950 full-step assertions; this was a timeout, not a value mismatch
+or successful certificate. C++192 had not started. Per-case certificates preserve
+the three completed cases and all 957 frozen source/input hashes before/after.
+A separate TS192 reference capture is in progress; no gameplay timing is claimed.
 
 | Profile | Post-paid Items | Active owners | Moving beings | Fast owners | Production owners / Jobs |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -272,8 +344,10 @@ Boards with 10 owners each: one fuel-consuming courier, seven other 30 s Jobs an
 two 120 s Jobs. Couriers are production owners, not moving beings. The 120 s Jobs
 are expected to remain in flight after a 105 s continuation; the 30 s Jobs are
 designed to exercise both 35 s measured renewal windows. These scheduling
-expectations still require the continuation preflight. Rendering and Artwork
-queries remain excluded.
+expectations are covered by the completed 30/100 continuations; the 192 case
+still requires completion. Rendering and Artwork queries remain excluded.
+Fast-owner caps here are per Board and automatic Counter pulses are intentionally
+heavy synthetic content; these are not measured frequencies from a played world.
 
 Ordinary profiles use 65% authored fill and 45% activity; the 192 profile uses
 70% and 50%, with 16 exceptional 21×21 Boards. Actual ratios include rounding and
@@ -290,8 +364,9 @@ finite placement/relocation gaps and encapsulated physical Item storage. The Rus
 record repair also changes its DOM/record representation; future comparisons use
 a freshly built reference and retain a separate source cut. The lone UTF-16
 transport gap, long-run memory checks and actual GameWorker integration remain
-open. Material preparation and Item lookup now have the separate measured wins
-above; their combined behavior and gameplay-profile performance still need proof.
+open. Material preparation and Item lookup have separate measured wins above;
+their combination with streaming now has a matched legacy-case measurement.
+Gameplay-profile performance and the 192-Space continuation remain unproven.
 
 ## Rust admission and immutable data — 2026-11-08
 
