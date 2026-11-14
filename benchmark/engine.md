@@ -2,6 +2,11 @@
 
 ## C++ whole-world baseline — 2026-11-14
 
+The best measured C++ variant so far is ThinLTO: **17.48 ms core versus Rust
+10.59 ms** in the same legacy 64-Space case. C++ still trails Rust. The initial
+baseline and the separate compiler experiment below retain their own source cut;
+the newer gameplay profiles and algorithm changes have no timing result yet.
+
 The first independent C++ engine is **about 1.87× slower than native Rust** in the
 matched `small-world` continuation. C++ beats TS in this case, but the language
 rewrite alone does not achieve the performance goal. This is the initial measured
@@ -17,8 +22,8 @@ Measured on Apple M3 Max, 16 CPUs (12 performance, 4 efficiency), 48 GiB,
 macOS 27.0.1 arm64 / Darwin 27.0.0, Node 26.13.1, en-US, AC power. C++ uses pinned
 LLVM 23.1.5, C++23, `-O3 -DNDEBUG -ffp-contract=off`, debug symbols and frame pointers,
 with macOS SDK 27.2 headers and the system libc++. This baseline has no C++ LTO;
-Rust's release profile already enables LTO. A same-source C++ ThinLTO experiment
-is pending.
+Rust's release profile already enables LTO. The same-source C++ ThinLTO experiment
+is reported separately below.
 
 The legacy synthetic `small-world` has 64 Spaces, 2,152 Items and 784 active owners.
 It mixes 17×15, 13×11, 11×9, 9×7 and 7×5 Boards. Its 100 ms movers and short Jobs
@@ -84,8 +89,8 @@ Process RSS rises from 92.6 MiB at step 50 to 167.3 MiB at step 1,050 and includ
 V8, JSON and allocations outside this pool. These observations do not establish
 a native leak or a completed long-run memory stability proof.
 
-Next bounded experiments are C++ ThinLTO, reducing Material scratch to actual
-candidates, and measured lookup reuse/index ownership. Changes require the same
+Next bounded experiments reduce Material scratch to actual candidates and replace
+repeated Item searches with snapshot-owned lookup metadata. Changes require the same
 outputs/work, independent review and uninstrumented matched timing before adoption.
 
 Evidence: `.out/engine-cpp/benchmark/2026-11-14T05-40-18.070Z/` contains the frozen
@@ -97,6 +102,87 @@ The final State hash is
 `.out/cpp-quest/baseline-profile/` retains the separate trace, exported samples,
 software counters and before/after artifact receipt. Historical measurements
 below retain their own source, cadence and host boundaries.
+
+### ThinLTO-only experiment
+
+The observed C++ core mean fell by 11.08% with `-flto=thin`; the whole timed call
+fell by 1.70%. Engine and test source remains `44ae21547`. Only the two build/docs
+paths committed as `1c18aef7e0ea8ce7fad2ff7bd22743e90e8fcec4` changed; the option is
+integrated on this branch as `3cd5ec859`, with default `off` retained. Both variants
+use the pinned Clang 23.1.5/Apple linker/libLTO pair, SDK/system-libc++ pair,
+`-ffp-contract=off`, symbols and frame pointers. An actual two-translation-unit
+link/run, release units and 606 shared TS/C++ operations passed for both modes.
+
+Each cell is the mean of three fresh-process means with 350 warmup and 700
+measured steps per process. Each block also has independent native/TS 1,050-step
+State/sequence/ordered-event preflights. Milliseconds:
+
+| Backend | Off core | Thin core | Off whole call | Thin whole call |
+| --- | ---: | ---: | ---: | ---: |
+| TS control | 35.416 | 34.965 | 40.427 | 39.942 |
+| Rust control | 10.703 | 10.590 | 13.915 | 13.806 |
+| C++ | 19.657 | 17.480 | 33.036 | 32.474 |
+
+The outer block order was Off→Thin, with no thermal counterbalance. TS core also
+fell by 1.27% and Rust by 1.05% in the later block. Normalizing against Rust gives
+a 10.13% C++ core improvement and only 0.93% for the whole call (0.51% against TS).
+The C++ call-minus-core gap rises from 13.379 to 14.994 ms; these data do not
+attribute that difference to projection, DOM construction, encoding or JS parsing.
+The observed whole-call change does not establish a broad throughput gain.
+
+Both blocks use exactly the same non-C++-artifact inputs, runner bundle, source
+map and checkpoint (`d2d811f7f3e7cbe08abebd9f0209a2eeefe22af7ea57b3ebcdf79554c0871dbd`).
+Work and final State hashes match the baseline above. The off artifact is
+`87a786861f95a928c331d04b277e94ac32c719b101b83ac0daa8a7f37836e7ca`;
+Thin is `f703f5a5580c8a176c1355e21084ab40f73025562d23581acc8dc163b9cf2148`.
+Raw runs are `2026-11-14T06-59-45.914Z` and `2026-11-14T07-08-41.413Z` under the
+experiment worktree's `.out/engine-cpp/benchmark/`. Its
+`.out/cpp-quest/lto/{receipt,comparison}.json` retains the complete binding.
+Source and all 18 raw results were independently reviewed. This predates later
+record/private-storage/material/index changes and establishes no new Thin ASan,
+Windows, production host or 192-Space result.
+
+### Gameplay workload preparation
+
+Commit `709f9dc34ecbcba6ec1c798f4b0af78cdb2e33eb` (integrated as `ac9d0a29f`) adds
+three explicit synthetic workload budgets based on the agreed game primitives.
+These are prepared and validated inputs, not observed player worlds or performance
+results. The seven original authored configurations and checkpoints remain
+byte-identical. No new three-backend preflight or gameplay timing is claimed yet.
+
+| Profile | Post-paid Items | Active owners | Moving beings | Fast owners | Production owners / Jobs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| gameplay-30 | 2,583 | 1,154 | 120 | 120 | 30 / 30 |
+| gameplay-100 | 9,134 | 4,100 | 400 | 800 | 100 / 100 |
+| gameplay-192 | 31,057 | 15,536 | 2,304 | 3,840 | 150 / 150 |
+
+Movement runs every 2 s and still reselects local targets. Fast 100/200 ms owners
+are capped at 4/8/20 per Board; moving beings at 4/4/12. Remaining active content
+uses 1–2 s Counter pulses, 20 s Replace and 15 s local Atmosphere phases. Pulse
+gates include actual local Range and Pattern work. Factories cluster in 3/10/15
+Boards with 10 owners each: one fuel-consuming courier, seven other 30 s Jobs and
+two 120 s Jobs. Couriers are production owners, not moving beings. The 120 s Jobs
+are expected to remain in flight after a 105 s continuation; the 30 s Jobs are
+designed to exercise both 35 s measured renewal windows. These scheduling
+expectations still require the continuation preflight. Rendering and Artwork
+queries remain excluded.
+
+Ordinary profiles use 65% authored fill and 45% activity; the 192 profile uses
+70% and 50%, with 16 exceptional 21×21 Boards. Actual ratios include rounding and
+the paid fuel removal; detailed per-Board counts and cadence histograms are in
+prepared metadata. These profile limits do not restrict the 1..64 Board schema.
+Actual schema/Config/paid setup, TypeScript/native-runner typechecks, scoped lint,
+dependency graph and eight invalid-input diagnostic probes passed. Final metadata
+for 322 Boards also passed the shared identity schema. Evidence remains in the
+profile worktree's `.out/cpp-quest/profiles/receipt-final.json` and its linked
+prepare/source/byte-continuity receipts.
+
+Subsequent correctness work has closed the recorded Runtime property-order and
+finite placement/relocation gaps and encapsulated physical Item storage. The Rust
+record repair also changes its DOM/record representation; future comparisons use
+a freshly built reference and retain a separate source cut. The lone UTF-16
+transport gap, long-run memory checks and actual GameWorker integration remain
+open. None of the prepared algorithm candidates is a measured win yet.
 
 ## Rust admission and immutable data — 2026-11-08
 
