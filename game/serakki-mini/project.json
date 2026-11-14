@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794678438818,
+	"revision": 1794693957107,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -25291,12 +25291,87 @@
 					"materialUid": "ce1f50c7-d98f-4bd5-8ee7-55ca16adaa5c",
 					"scale": 1
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"root": {
+							"max": 1019.9999,
+							"min": 480,
+							"not": false,
+							"type": "time"
+						},
+						"title": "Daylight hours",
+						"uid": "3340f1db-a7d9-426c-a9e9-79bc056f64ce"
+					}
+				],
 				"description": "A brass model of the wandering planets. Its golden sun looks suspiciously easy to borrow. Take it to uncover a golden star, or put the star back to restore the sun.",
+				"interval": [
+					{
+						"available": "3340f1db-a7d9-426c-a9e9-79bc056f64ce",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"itemUid": "1a0c5800-491b-4053-aab3-3c15f8c59b4c",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "2d17ffc1-356a-418a-9783-3038eadce7d9"
+					}
+				],
 				"keywords": "observatory astronomy celestial stardust",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFD592",
+						"falloff": "soft",
+						"intensity": 0.3,
+						"itemTint": {
+							"color": "#FFD592",
+							"strength": 0.4
+						},
+						"radius": 2.5,
+						"saturation": 1
+					}
+				},
+				"production": {
+					"lines": [
+						{
+							"description": "The planets can manage without their sun for a while. Take the golden star; you can always bring it back.",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "r76zy44r766ak30wn1jpj96a",
+										"type": "replace"
+									},
+									{
+										"itemUid": "ztf8mcs314qd9ovmuhfraobc",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 500,
+							"title": "Borrow A Star",
+							"ui": "simple",
+							"uid": "7f5ccc01-6193-4bd6-b2da-7e3f51c4e7d3"
+						}
+					]
+				},
 				"title": "Miniature Orrery",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "action",
 				"uid": "fgk9001fppg3nsytd57l48ak"
 			},
 			"fkdaw9q5dmyr9abgskvdzj65": {
@@ -27508,8 +27583,33 @@
 					"materialUid": "a914061b-ee08-4177-b6ae-66e9d4680aaf",
 					"scale": 1
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"root": {
+							"max": 1019.9999,
+							"min": 480,
+							"not": false,
+							"type": "time"
+						},
+						"title": "Daylight hours",
+						"uid": "9226b418-ee63-4101-a41e-6c14b13a36f4"
+					}
+				],
 				"description": "An amber pendant lantern hangs inside a brass crescent. Take the lamp out and keep its warm light for a while. Return either the glowing or unlit lamp to the crescent to recharge it.",
+				"interval": [
+					{
+						"available": "9226b418-ee63-4101-a41e-6c14b13a36f4",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"itemUid": "a80eda8e-1c93-4a48-9b89-e4ecbeb4a12c",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "804ad34a-3481-441e-b32a-50d9542c68f8"
+					}
+				],
 				"keywords": "observatory astronomy celestial decoration",
 				"lighting": {
 					"occlusionColor": "#241B30",
@@ -27520,19 +27620,50 @@
 					},
 					"source": {
 						"color": "#FFD592",
-						"falloff": "physical",
+						"falloff": "soft",
 						"intensity": 1,
 						"itemTint": {
 							"color": "#FFD592",
-							"strength": 1
+							"strength": 0.4
 						},
 						"radius": 4,
 						"saturation": 1
 					}
 				},
+				"production": {
+					"lines": [
+						{
+							"description": "Unhook the little amber lantern. Its crescent will wait here until you bring it back.",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "upqgpgircvl3940qmm9y4pht",
+										"type": "replace"
+									},
+									{
+										"itemUid": "mmesut3linfsrsvm4j55gr1y",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 500,
+							"title": "Borrow The Lantern",
+							"ui": "simple",
+							"uid": "c10c1f65-9863-4315-82a2-7c16e010d57a"
+						}
+					]
+				},
 				"title": "Eclipse Lantern",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "action",
 				"uid": "go9y6hm6q609p16726fayw3s"
 			},
 			"gohic2b8s1kdbu7axhmh7m7d": {
@@ -31770,12 +31901,87 @@
 					"materialUid": "8c0c6b7b-2550-4d2e-896e-299fb02d65b5",
 					"scale": 1
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"root": {
+							"max": 1019.9999,
+							"min": 480,
+							"not": false,
+							"type": "time"
+						},
+						"title": "Daylight hours",
+						"uid": "99bfe708-2d95-4048-84eb-ef8e1af4533e"
+					}
+				],
 				"description": "Honey-coloured glass catches the light inside a deep stone sun window. Its golden sun can be borrowed as a golden star and returned to the empty socket.",
+				"interval": [
+					{
+						"available": "99bfe708-2d95-4048-84eb-ef8e1af4533e",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"itemUid": "bb30ec02-1a5a-4d11-9589-fede7cbb03be",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "780f99df-7c64-4180-a18a-46727904f9f7"
+					}
+				],
 				"keywords": "observatory astronomy celestial decoration",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFD592",
+						"falloff": "soft",
+						"intensity": 0.55,
+						"itemTint": {
+							"color": "#FFD592",
+							"strength": 0.4
+						},
+						"radius": 3,
+						"saturation": 1
+					}
+				},
+				"production": {
+					"lines": [
+						{
+							"description": "Lift the golden sun from its socket. A little starlight might be useful elsewhere.",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "yjndvj3vfxgpj9mx6npgc0oh",
+										"type": "replace"
+									},
+									{
+										"itemUid": "ztf8mcs314qd9ovmuhfraobc",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 500,
+							"title": "Borrow A Star",
+							"ui": "simple",
+							"uid": "23a1cf8f-e6e6-4ab9-95e8-f5aed63fc7ba"
+						}
+					]
+				},
 				"title": "Sun Oculus",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "action",
 				"uid": "iiacv1huyst9ru4tf9k81p1p"
 			},
 			"ij5brdu61npdgux8z8zfyyj3": {
@@ -42533,10 +42739,33 @@
 			},
 			"n0e8pyna7d5t6weve4gd8ces": {
 				"artwork": {
+					"alternatives": [
+						{
+							"conditionUid": "ab89c9fe-0f75-446a-9650-8d14231f2c94",
+							"materialUid": "7bde3af8-9778-46a6-8331-6ca2b1f58b46"
+						}
+					],
 					"materialUid": "4774933a-4aa0-4f09-9a00-907fd0055bab",
 					"scale": 1
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"root": {
+							"min": 1,
+							"not": false,
+							"query": {
+								"distance": "spaces",
+								"selector": {
+									"itemUid": "pz24h2xjelsaayvwauha3bsq",
+									"type": "item"
+								}
+							},
+							"type": "range"
+						},
+						"title": "Dungeon token exists in the world",
+						"uid": "ab89c9fe-0f75-446a-9650-8d14231f2c94"
+					}
+				],
 				"description": "Three small chambers guard a piece of the ancient workshop.",
 				"interactions": [
 					{
@@ -45398,7 +45627,7 @@
 						"uid": "a5e6e5e2-ef71-4538-8145-b23b5f5e4140"
 					}
 				],
-				"description": "A burning torch lasts three minutes. Using it does not renew the flame. It can burn dry roots, timber, garden plants and the flowers on the prepared altar. Once its flame is gone, the unlit torch can be lit again. Lighting a tree uses up its flame.",
+				"description": "A burning torch lasts three minutes. Using it does not renew the flame. It can burn dry roots, timber, garden plants and the flowers on the prepared altar. Once burnt out, it needs fresh fabric before it can be lit again. Lighting a tree uses up its flame.",
 				"groups": [
 					"ffc84833-1168-5b15-bdbf-e437427f695f",
 					"6cd6d395-38f8-46d0-a996-14e0505b11b8"
@@ -45828,7 +46057,7 @@
 						"intervalMs": 180000,
 						"outcome": [
 							{
-								"itemUid": "s1rq65ptnl5j7flubbe0j6v0",
+								"itemUid": "bamw90pb6g4byocoar2igt97",
 								"type": "replace"
 							}
 						],
@@ -48846,10 +49075,33 @@
 			},
 			"pajqk8h3a7ormf8no4dnie3d": {
 				"artwork": {
+					"alternatives": [
+						{
+							"conditionUid": "47cbd054-40dd-4e35-8142-1fd7694ec85a",
+							"materialUid": "65ba3b14-0d83-456f-9ce4-6e238ef108df"
+						}
+					],
 					"materialUid": "685e03ea-252c-4d82-92fe-bba38826c6aa",
 					"scale": 1
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"root": {
+							"min": 1,
+							"not": false,
+							"query": {
+								"distance": "spaces",
+								"selector": {
+									"itemUid": "pnnmvoacojy2a5z31fz4m13u",
+									"type": "item"
+								}
+							},
+							"type": "range"
+						},
+						"title": "Dungeon token exists in the world",
+						"uid": "47cbd054-40dd-4e35-8142-1fd7694ec85a"
+					}
+				],
 				"description": "A broken dome hides two chambers: a lens workshop and a mirror archive. Follow the sky's image through glass and silver, then recover the astronomer's compass.",
 				"interactions": [
 					{
@@ -83708,6 +83960,213 @@
 				"trigger": "open",
 				"ui": "detail",
 				"uid": "053a9797-6440-46b8-a4f1-49042323574f"
+			},
+			"a80eda8e-1c93-4a48-9b89-e4ecbeb4a12c": {
+				"artwork": {
+					"materialUid": "b2a8ad5a-bab1-4323-9b8c-457275e2d0c9",
+					"scale": 1
+				},
+				"conditions": [
+					{
+						"root": {
+							"max": 1019.9999,
+							"min": 480,
+							"not": true,
+							"type": "time"
+						},
+						"title": "Outside daylight hours",
+						"uid": "a75f5b4e-77dc-445c-a8dc-b9b828590e47"
+					}
+				],
+				"description": "Unhook the little amber lantern. Its crescent will wait here until you bring it back. It rests during the day and lights up after dusk.",
+				"interval": [
+					{
+						"available": "a75f5b4e-77dc-445c-a8dc-b9b828590e47",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"itemUid": "go9y6hm6q609p16726fayw3s",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "5cc26e88-73fd-4476-bbee-d3bc404db01e"
+					}
+				],
+				"keywords": "observatory astronomy celestial daylight",
+				"production": {
+					"lines": [
+						{
+							"description": "Unhook the little amber lantern. Its crescent will wait here until you bring it back.",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "upqgpgircvl3940qmm9y4pht",
+										"type": "replace"
+									},
+									{
+										"itemUid": "mmesut3linfsrsvm4j55gr1y",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 500,
+							"title": "Borrow The Lantern",
+							"ui": "simple",
+							"uid": "3c132570-c59c-4086-91c0-1be728634fe7"
+						}
+					]
+				},
+				"title": "Eclipse Lantern — Daylight",
+				"trigger": "open",
+				"ui": "action",
+				"uid": "a80eda8e-1c93-4a48-9b89-e4ecbeb4a12c"
+			},
+			"bb30ec02-1a5a-4d11-9589-fede7cbb03be": {
+				"artwork": {
+					"materialUid": "2cf518e7-7b79-4233-a86a-beda8c767a3c",
+					"scale": 1
+				},
+				"conditions": [
+					{
+						"root": {
+							"max": 1019.9999,
+							"min": 480,
+							"not": true,
+							"type": "time"
+						},
+						"title": "Outside daylight hours",
+						"uid": "7266e729-6486-4d6e-862a-0073159c7d95"
+					}
+				],
+				"description": "Lift the golden sun from its socket. A little starlight might be useful elsewhere. It rests during the day and lights up after dusk.",
+				"interval": [
+					{
+						"available": "7266e729-6486-4d6e-862a-0073159c7d95",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"itemUid": "iiacv1huyst9ru4tf9k81p1p",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "c368aee2-908d-45e1-acb8-b4298dd6d957"
+					}
+				],
+				"keywords": "observatory astronomy celestial daylight",
+				"production": {
+					"lines": [
+						{
+							"description": "Lift the golden sun from its socket. A little starlight might be useful elsewhere.",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "yjndvj3vfxgpj9mx6npgc0oh",
+										"type": "replace"
+									},
+									{
+										"itemUid": "ztf8mcs314qd9ovmuhfraobc",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 500,
+							"title": "Borrow A Star",
+							"ui": "simple",
+							"uid": "a6cb6086-f216-479d-b755-43a15c8d6f6f"
+						}
+					]
+				},
+				"title": "Sun Oculus — Daylight",
+				"trigger": "open",
+				"ui": "action",
+				"uid": "bb30ec02-1a5a-4d11-9589-fede7cbb03be"
+			},
+			"1a0c5800-491b-4053-aab3-3c15f8c59b4c": {
+				"artwork": {
+					"materialUid": "198904e0-acc1-4ed7-8acd-183b04262422",
+					"scale": 1
+				},
+				"conditions": [
+					{
+						"root": {
+							"max": 1019.9999,
+							"min": 480,
+							"not": true,
+							"type": "time"
+						},
+						"title": "Outside daylight hours",
+						"uid": "ae9bff21-6ca9-43a5-865c-19bd6027eb2c"
+					}
+				],
+				"description": "The planets can manage without their sun for a while. Take the golden star; you can always bring it back. It rests during the day and lights up after dusk.",
+				"interval": [
+					{
+						"available": "ae9bff21-6ca9-43a5-865c-19bd6027eb2c",
+						"intervalMs": 2000,
+						"outcome": [
+							{
+								"itemUid": "fgk9001fppg3nsytd57l48ak",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "72b8f47b-9cfc-46b9-af88-67d146ae3d87"
+					}
+				],
+				"keywords": "observatory astronomy celestial daylight",
+				"production": {
+					"lines": [
+						{
+							"description": "The planets can manage without their sun for a while. Take the golden star; you can always bring it back.",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "r76zy44r766ak30wn1jpj96a",
+										"type": "replace"
+									},
+									{
+										"itemUid": "ztf8mcs314qd9ovmuhfraobc",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 500,
+							"title": "Borrow A Star",
+							"ui": "simple",
+							"uid": "dda1af7d-98d2-4c8e-8523-11f45a3c7bcb"
+						}
+					]
+				},
+				"title": "Miniature Orrery — Daylight",
+				"trigger": "open",
+				"ui": "action",
+				"uid": "1a0c5800-491b-4053-aab3-3c15f8c59b4c"
 			}
 		},
 		"materials": [
@@ -85352,9 +85811,9 @@
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "ee6250e3-2f98-4643-82cd-4f2263706edd",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "97912099-09e9-47ed-913d-f8a7092e4d60",
+					"influence": 1,
+					"strength": 1.5
 				},
 				"roughness": {
 					"artworkUid": "dc2b173b-5ad1-4495-93ac-a6fcd793a12f",
@@ -86405,9 +86864,9 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "fd620f43-a570-4a15-99d3-5977331e0859",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "240a34cf-1923-4e18-b468-819419864ea6",
+					"influence": 1,
+					"strength": 1.2
 				},
 				"roughness": {
 					"artworkUid": "f65fd3f3-9faa-4277-9457-81352037e57c",
@@ -88174,9 +88633,9 @@
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "d33ccc5a-2fc0-47bf-a94d-6c0495a1e82e",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "07335e97-f767-4ac3-b9ee-7be0181c3bbf",
+					"influence": 1,
+					"strength": 1.45
 				},
 				"roughness": {
 					"artworkUid": "d6e81396-660a-4003-ac73-9b0296755e94",
@@ -89181,6 +89640,17 @@
 						"width": 512
 					}
 				},
+				"normal": {
+					"artworkUid": "000375ed-d2dd-4ce0-8fc9-29a23adfec7d",
+					"influence": 1,
+					"strength": 1.25
+				},
+				"roughness": {
+					"factor": 0.82
+				},
+				"specular": {
+					"factor": 0.35
+				},
 				"title": "Blank Star Chart",
 				"uid": "414c0b0b-7607-4a76-bd19-a734a39694ac"
 			},
@@ -89290,7 +89760,7 @@
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "3e2249b8-9891-4f46-b7d3-cb1386d424d0",
+					"artworkUid": "f1177d9a-522f-4438-8e5b-e63e13add941",
 					"influence": 1,
 					"strength": 1.3
 				},
@@ -91385,6 +91855,17 @@
 						"width": 512
 					}
 				},
+				"normal": {
+					"artworkUid": "708cbd03-73b8-4158-8a69-ba1bfa1b159d",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"factor": 0.82
+				},
+				"specular": {
+					"factor": 0.35
+				},
 				"title": "Tess Observing Book",
 				"uid": "5e4c4151-5632-43ee-88d4-cb818592a3a0"
 			},
@@ -92071,13 +92552,21 @@
 				"uid": "67f68543-ca06-47d4-9672-9dcad718485b"
 			},
 			{
-				"artworkUid": "z5r0dii13tqm1r2jssc8avlc",
+				"artworkUid": "e9f99357-776d-4c55-be39-0b064676a079",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.97265625,
-						"left": 0.10546875,
-						"right": 0.91796875,
-						"top": 0.033203125
+						"bottom": 0.9765625,
+						"left": 0.103515625,
+						"right": 0.921875,
+						"top": 0.029296875
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 136,
+						"width": 136
 					},
 					"mask": {
 						"height": 512,
@@ -92085,7 +92574,53 @@
 						"width": 512
 					}
 				},
+				"emissive": {
+					"artworkUid": "4e534b96-a8c5-43aa-9b4e-80dfe62adf6b",
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.035
+					},
+					"color": "#FFFFFF",
+					"intensity": 2
+				},
+				"glow": {
+					"artworkUid": "bec75764-3ff7-49d4-bcb4-e7a5e1b69b77",
+					"bloom": {
+						"intensity": 0.15,
+						"radius": 0.025
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.3,
+					"offset": {
+						"x": 1,
+						"y": -2
+					},
+					"scale": 1
+				},
+				"metallic": {
+					"artworkUid": "ae71071a-354f-44e1-9d87-d6acb7d25d21",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "02912a0e-7cfd-4a0c-af77-bc71d08d1bab",
+					"influence": 1,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "68fd3cb2-396e-4dec-b40c-bffebc527b25",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.65
+				},
 				"title": "Ruined Observatory",
+				"translucency": {
+					"artworkUid": "88d8dab1-b943-4b4a-924d-b36f948d10bb",
+					"density": 1.7,
+					"radius": 0.009,
+					"strength": 0.35,
+					"thicknessArtworkUid": "c8dc8357-f90b-44c2-bb27-be7c0d66ae2d"
+				},
 				"uid": "685e03ea-252c-4d82-92fe-bba38826c6aa"
 			},
 			{
@@ -93041,9 +93576,9 @@
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "95e10f53-a701-46c7-bd65-663b7a005713",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "a6e16c69-cc50-47d8-9830-238ff4cb6b14",
+					"influence": 1,
+					"strength": 1.45
 				},
 				"roughness": {
 					"artworkUid": "af323a19-57b1-40ed-a411-f96a0b22056e",
@@ -93283,9 +93818,9 @@
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "pgg8yhc1yp0i0j4tnbg7l3ak",
+					"artworkUid": "b5b68b81-79b7-4efb-b6a0-6cc44d1b13fb",
 					"influence": 1,
-					"strength": 1.25
+					"strength": 1.5
 				},
 				"roughness": {
 					"artworkUid": "pnmjqyx40x8ve52tdl7r13hz",
@@ -95559,9 +96094,9 @@
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "cdb0b0a6-29de-436a-a038-89d4576e1d05",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "836ac576-1e1e-4aad-84c3-1b1f44d5da21",
+					"influence": 1,
+					"strength": 1.5
 				},
 				"roughness": {
 					"artworkUid": "0099a02c-4f88-44fc-baed-529d7de766fa",
@@ -95757,9 +96292,9 @@
 					}
 				},
 				"normal": {
-					"artworkUid": "e0095c03-d50b-48d2-bbd5-5363e48e0029",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "941b1e9e-30c4-4ee7-a698-b6a39436548b",
+					"influence": 1,
+					"strength": 1.5
 				},
 				"roughness": {
 					"artworkUid": "4bd1b09a-1c23-45ef-a105-d883437b01b4",
@@ -95899,19 +96434,66 @@
 				"uid": "91a04e46-ec53-4fa4-b35e-cd06c6f01190"
 			},
 			{
-				"artworkUid": "sk16u9xo73ha8ntf3uvl6rit",
+				"artworkUid": "179080b1-fdeb-496a-82c5-e327b6198bd8",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.966796875,
-						"left": 0.041015625,
-						"right": 0.9609375,
-						"top": 0.041015625
+						"left": 0.037109375,
+						"right": 0.962890625,
+						"top": 0.0390625
+					},
+					"bloom": {
+						"height": 134,
+						"width": 134
+					},
+					"glowBloom": {
+						"height": 136,
+						"width": 136
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"emissive": {
+					"artworkUid": "34e201e1-dbdc-4315-9139-eb77d1cb177d",
+					"bloom": {
+						"intensity": 0.08,
+						"radius": 0.018
+					},
+					"color": "#ffe2b4",
+					"intensity": 0.22
+				},
+				"glow": {
+					"artworkUid": "17b80398-c329-4a6b-9d22-b9206217a290",
+					"bloom": {
+						"intensity": 0.04,
+						"radius": 0.025
+					},
+					"color": "#ffdfa6",
+					"intensity": 0.1,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
+				},
+				"metallic": {
+					"artworkUid": "c5b225fc-8110-4076-b4ea-61c0cce68b88",
+					"factor": 0.65
+				},
+				"normal": {
+					"artworkUid": "d12c5601-2e10-47d6-8f06-5e16f354adf1",
+					"influence": 1,
+					"strength": 0.7
+				},
+				"roughness": {
+					"artworkUid": "c58f419a-0319-49af-85f1-1bc70d795ed5",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.45
 				},
 				"title": "Celestial Tapestry",
 				"uid": "91b5057d-7291-4adf-821b-f65d86c18247"
@@ -96319,13 +96901,13 @@
 				"uid": "97a76743-f1b7-4347-b420-9a183322a10f"
 			},
 			{
-				"artworkUid": "3061abf5-1c8e-490e-90c2-84332b34d102",
+				"artworkUid": "c2ab3731-3bc3-42a5-bb6b-adb2f54b54ba",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.900390625,
-						"left": 0.08203125,
-						"right": 0.91796875,
-						"top": 0.099609375
+						"bottom": 0.90234375,
+						"left": 0.080078125,
+						"right": 0.921875,
+						"top": 0.09765625
 					},
 					"mask": {
 						"height": 512,
@@ -96334,27 +96916,27 @@
 					}
 				},
 				"metallic": {
-					"factor": 0
+					"artworkUid": "6715866e-3f62-4113-962b-002d3a5e330f",
+					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "f9d22cde-5665-483e-920c-65b30bbb4bdc",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "4749463b-ccb5-44f4-aa96-fc23d827ba27",
+					"influence": 1,
+					"strength": 0.9
 				},
 				"roughness": {
-					"artworkUid": "d719dcbe-9ea5-4562-8065-1636163b8a75",
+					"artworkUid": "cb93cc12-4c56-4207-9b5d-e5cc7b296dec",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "c49bfe09-810d-4839-aba8-df92a79c6308",
-					"factor": 1
+					"factor": 0.6
 				},
 				"title": "Ancient Architect Restoration I",
 				"translucency": {
-					"artworkUid": "0840844b-155e-4ae5-a0d2-818e4a523896",
+					"artworkUid": "32723f62-af0a-4455-8a32-d2fb45f56ed5",
 					"density": 1.7,
 					"radius": 0.013,
-					"strength": 0.55,
+					"strength": 0.35,
 					"thicknessArtworkUid": "6e600855-76c9-41c0-bd03-91498ca23fa7"
 				},
 				"uid": "9809fede-7ba0-4ffc-8828-0e6d583a6bb4"
@@ -96375,9 +96957,9 @@
 					}
 				},
 				"normal": {
-					"artworkUid": "2e2e4c3a-538b-4960-bfd1-b846d68f3f1a",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "f6ee6a1b-33a7-49d6-9ce7-dc391b5dfddf",
+					"influence": 1,
+					"strength": 1.5
 				},
 				"roughness": {
 					"artworkUid": "d2e1c0e9-7b65-42f6-989b-708664ede73a",
@@ -97143,13 +97725,13 @@
 				"uid": "a03c3d1d-08e1-45a3-b116-f470c23aca53"
 			},
 			{
-				"artworkUid": "f1eace0a-f6e8-4f9c-8c33-33d81dbd7418",
+				"artworkUid": "6e65bfb0-7d2a-477c-b490-7569a9d9eabe",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.916015625,
-						"left": 0.08203125,
-						"right": 0.916015625,
-						"top": 0.080078125
+						"bottom": 0.919921875,
+						"left": 0.076171875,
+						"right": 0.921875,
+						"top": 0.078125
 					},
 					"mask": {
 						"height": 512,
@@ -97158,28 +97740,28 @@
 					}
 				},
 				"metallic": {
-					"factor": 0
+					"artworkUid": "5dd0da34-374f-4c8b-b9e3-b453f7bc9771",
+					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "c89518ef-3a6c-470b-9a1b-ba7622ddc2b4",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "abe1d143-4b6f-4906-9d4d-0cdb6463a79b",
+					"influence": 1,
+					"strength": 0.9
 				},
 				"roughness": {
-					"artworkUid": "aac4267a-fd7a-4bc9-921e-b6ce87e6076b",
+					"artworkUid": "8d0efc09-f87e-4e45-9db3-e1fca456783f",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "f4a24a2f-a09e-4ec5-b18f-d07d57f72ae3",
-					"factor": 1
+					"factor": 0.6
 				},
 				"title": "Archaeologist",
 				"translucency": {
-					"artworkUid": "8241d715-b387-4097-b1a6-2d0f29955f5f",
+					"artworkUid": "ee5cade3-9081-433d-afb4-51148c5fbbcf",
 					"density": 1.7,
 					"radius": 0.013,
-					"strength": 0.55,
-					"thicknessArtworkUid": "e3bea0c4-5869-4d17-abfb-faa69dc286e0"
+					"strength": 0.4,
+					"thicknessArtworkUid": "76d72213-1371-41f7-ae13-5d2f90d1644d"
 				},
 				"uid": "a0da5041-495b-45fd-a9c8-473914ea47b8"
 			},
@@ -98018,13 +98600,13 @@
 				"uid": "a91094a3-1be7-4176-95ad-900aeb250c73"
 			},
 			{
-				"artworkUid": "d7b398e9-4539-4cb2-bd05-50385762f894",
+				"artworkUid": "e0b92b0b-cc24-423a-9d33-c5e81e47f886",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.966796875,
-						"left": 0.197265625,
-						"right": 0.81640625,
-						"top": 0.03515625
+						"bottom": 0.96875,
+						"left": 0.1953125,
+						"right": 0.8203125,
+						"top": 0.029296875
 					},
 					"bloom": {
 						"height": 144,
@@ -98041,22 +98623,22 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "c5940d2d-e490-43b7-a906-5f97ee333b2d",
+					"artworkUid": "e4da2427-55f3-46a9-bc28-05909a055b81",
 					"bloom": {
 						"intensity": 0.2,
 						"radius": 0.055
 					},
 					"color": "#FFFFFF",
-					"intensity": 1.3
+					"intensity": 1.65
 				},
 				"glow": {
-					"artworkUid": "845289f1-fa86-4939-9a91-9212a617e4ea",
+					"artworkUid": "cfd26c28-ff31-447b-adc1-8386ee413e26",
 					"bloom": {
 						"intensity": 0.18,
 						"radius": 0.1
 					},
 					"color": "#FFFFFF",
-					"intensity": 0.65,
+					"intensity": 0.5,
 					"offset": {
 						"x": 0,
 						"y": 0
@@ -98064,23 +98646,33 @@
 					"scale": 1
 				},
 				"metallic": {
-					"artworkUid": "a6434f39-ea3c-40cb-9efd-4f5487db5c01",
+					"artworkUid": "6e92c6f6-843c-410a-b63d-3127e83bb7d1",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "9ca8dc44-59d8-41da-b560-bd8e1b3d4a43",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "3eecc446-923b-4c6e-92a3-7ec75ceb94f0",
+					"influence": 1,
+					"strength": 1.45
 				},
 				"roughness": {
-					"artworkUid": "f1593f02-bb87-496f-9b16-4b5d72cd2892",
+					"artworkUid": "a68131fe-2d00-4509-946d-2386dbf49951",
 					"factor": 1
 				},
 				"specular": {
-					"artworkUid": "d0421439-bb3f-4745-9813-19d51fa4d576",
-					"factor": 1
+					"factor": 0.9
 				},
 				"title": "Eclipse Lantern",
+				"translucency": {
+					"artworkUid": "af9bd6c9-7098-415a-b1e1-57d4c6383699",
+					"density": 2,
+					"radius": 0.012,
+					"selfLight": {
+						"x": 0.615,
+						"y": 0.405
+					},
+					"strength": 0.65,
+					"thicknessArtworkUid": "d401c500-1c57-4d14-a1be-b866047a5912"
+				},
 				"uid": "a914061b-ee08-4177-b6ae-66e9d4680aaf"
 			},
 			{
@@ -98389,9 +98981,9 @@
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "01010635-5416-422d-baad-a3f1f88c08ca",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "fefd5897-ea13-4f29-b516-6818a40fed58",
+					"influence": 1,
+					"strength": 1.4
 				},
 				"roughness": {
 					"artworkUid": "c24bbde0-f95f-418f-a9c2-d7e64fc0422a",
@@ -98733,9 +99325,9 @@
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "a263b7bf-3543-4447-89ce-7838acbb2a19",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "efa60338-3dde-46a8-82cf-66f114bf5b20",
+					"influence": 1,
+					"strength": 1.4
 				},
 				"roughness": {
 					"artworkUid": "76dbd976-d74d-463f-832f-f131884defc5",
@@ -99656,9 +100248,9 @@
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "d7a05a90-ba74-4eee-bc5b-9346e455938c",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "9b8b321d-ff9b-4e80-b081-233324353204",
+					"influence": 1,
+					"strength": 1.4
 				},
 				"roughness": {
 					"artworkUid": "ba736d21-78f8-4cad-ae28-9722fb21452a",
@@ -99950,9 +100542,9 @@
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "0ac3043e-09f4-4bb0-8e55-ee9c50f9be2c",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "36d3dd01-4ff3-4e60-8add-5c79eb3ac2d7",
+					"influence": 1,
+					"strength": 1.3
 				},
 				"roughness": {
 					"artworkUid": "179d9700-de8a-4de8-b68e-009d9a8bc3e7",
@@ -101016,9 +101608,9 @@
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "e625797a-613e-4ad5-aac5-2d327ee428a2",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "c91d49b8-277e-4b13-b5e4-489c28301bba",
+					"influence": 1,
+					"strength": 1.5
 				},
 				"roughness": {
 					"artworkUid": "493fb9b4-3e27-4489-9df2-f567283a456a",
@@ -101189,9 +101781,9 @@
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "3a053093-1df4-4628-9cb1-abba39a8be4a",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "0e9f5ad0-d9c3-4a94-ace3-81b9e7dec2ae",
+					"influence": 1,
+					"strength": 1.5
 				},
 				"roughness": {
 					"artworkUid": "88640fc1-fdcc-4e20-be72-c984339127aa",
@@ -101868,9 +102460,9 @@
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "4d1f0a5f-4184-48b4-a3d7-d4fb25cb993d",
-					"influence": 0.9,
-					"strength": 1
+					"artworkUid": "7a9a65e1-f14e-4eaa-8c80-254f2cb7fbd8",
+					"influence": 1,
+					"strength": 1.4
 				},
 				"roughness": {
 					"artworkUid": "5738fb28-f500-497c-9b2d-08cde770f536",
@@ -102639,19 +103231,35 @@
 				"uid": "e3f2108b-6db0-41d4-99c9-489363d03438"
 			},
 			{
-				"artworkUid": "vyg2kve857sjajaxl3s8p59j",
+				"artworkUid": "b06b96e1-7831-4350-ae3d-40730d9d8f23",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.96875,
+						"bottom": 0.966796875,
 						"left": 0.197265625,
-						"right": 0.818359375,
-						"top": 0.033203125
+						"right": 0.8203125,
+						"top": 0.029296875
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "a35a1fbd-0ad7-4a2d-87a4-41122a71d200",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "e45a2996-0119-4877-a2c9-5ed5e84d6964",
+					"influence": 1,
+					"strength": 1.45
+				},
+				"roughness": {
+					"artworkUid": "41a88bf1-b504-45b1-93d4-b825d0963f8a",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.9
 				},
 				"title": "Empty Eclipse Lantern Stand",
 				"uid": "e4340f34-4e90-4157-9ea8-2f1ceb71f034"
@@ -104589,6 +105197,17 @@
 					},
 					"color": "#A9C6FF",
 					"intensity": 0.22
+				},
+				"normal": {
+					"artworkUid": "2b761f08-a124-48e2-bd97-5b404189a904",
+					"influence": 1,
+					"strength": 1.45
+				},
+				"roughness": {
+					"factor": 0.82
+				},
+				"specular": {
+					"factor": 0.35
 				},
 				"title": "Gated Celestial Staircase",
 				"uid": "fd003e45-043c-4a32-a857-f62f652ba742"
@@ -109163,6 +109782,262 @@
 				},
 				"title": "Opal Light Obelisk",
 				"uid": "ee7ea3f6-0040-4e55-bb82-8a9a5cf5f980"
+			},
+			{
+				"artworkUid": "7860a041-066f-43de-9d56-4b5ee0da5f3a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.953125,
+						"left": 0.041015625,
+						"right": 0.9609375,
+						"top": 0.03515625
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 144,
+						"width": 144
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "bf998e2f-c1a9-425a-a8a2-18b64128c3d0",
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.035
+					},
+					"color": "#FFFFFF",
+					"intensity": 1.3
+				},
+				"glow": {
+					"artworkUid": "bf998e2f-c1a9-425a-a8a2-18b64128c3d0",
+					"bloom": {
+						"intensity": 0.35,
+						"radius": 0.055
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.15,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
+				},
+				"metallic": {
+					"artworkUid": "277e5071-b5f6-457d-9cf2-014acfe5f5e8",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "ef586f77-3798-4e24-b8e4-d39fc09b611a",
+					"influence": 1,
+					"strength": 1.5
+				},
+				"roughness": {
+					"artworkUid": "dc7b5611-b3ee-4768-a6d4-6758409de527",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "a0518a57-f4b2-4a59-bcc3-c39067625e37",
+					"factor": 0.9
+				},
+				"title": "The Colour Galleries — Completed",
+				"translucency": {
+					"artworkUid": "bb537bd2-5408-436d-8cfe-045ef190db6b",
+					"density": 1.8,
+					"radius": 0.005,
+					"strength": 0.3,
+					"thicknessArtworkUid": "18b681d2-af9f-43ba-aa40-9a0a1fe00aa3"
+				},
+				"uid": "7bde3af8-9778-46a6-8331-6ca2b1f58b46"
+			},
+			{
+				"artworkUid": "e9f99357-776d-4c55-be39-0b064676a079",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.9765625,
+						"left": 0.103515625,
+						"right": 0.921875,
+						"top": 0.029296875
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 144,
+						"width": 144
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "49434f9a-2886-4ee5-a87f-9264f6fc8e31",
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.035
+					},
+					"color": "#FFFFFF",
+					"intensity": 1.8
+				},
+				"glow": {
+					"artworkUid": "49434f9a-2886-4ee5-a87f-9264f6fc8e31",
+					"bloom": {
+						"intensity": 0.35,
+						"radius": 0.055
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.15,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
+				},
+				"metallic": {
+					"artworkUid": "ae71071a-354f-44e1-9d87-d6acb7d25d21",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "02912a0e-7cfd-4a0c-af77-bc71d08d1bab",
+					"influence": 1,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "68fd3cb2-396e-4dec-b40c-bffebc527b25",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.65
+				},
+				"title": "Western Observatory — Completed",
+				"translucency": {
+					"artworkUid": "88d8dab1-b943-4b4a-924d-b36f948d10bb",
+					"density": 1.7,
+					"radius": 0.009,
+					"strength": 0.35,
+					"thicknessArtworkUid": "c8dc8357-f90b-44c2-bb27-be7c0d66ae2d"
+				},
+				"uid": "65ba3b14-0d83-456f-9ce4-6e238ef108df"
+			},
+			{
+				"artworkUid": "e0b92b0b-cc24-423a-9d33-c5e81e47f886",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.96875,
+						"left": 0.1953125,
+						"right": 0.8203125,
+						"top": 0.029296875
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "6e92c6f6-843c-410a-b63d-3127e83bb7d1",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "3eecc446-923b-4c6e-92a3-7ec75ceb94f0",
+					"influence": 1,
+					"strength": 1.45
+				},
+				"roughness": {
+					"artworkUid": "a68131fe-2d00-4509-946d-2386dbf49951",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.9
+				},
+				"title": "Eclipse Lantern — Daylight",
+				"translucency": {
+					"artworkUid": "af9bd6c9-7098-415a-b1e1-57d4c6383699",
+					"density": 2,
+					"radius": 0.012,
+					"strength": 0.65,
+					"thicknessArtworkUid": "d401c500-1c57-4d14-a1be-b866047a5912"
+				},
+				"uid": "b2a8ad5a-bab1-4323-9b8c-457275e2d0c9"
+			},
+			{
+				"artworkUid": "5a2f281f-20b3-49fb-abdb-e8ae6b693514",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.986328125,
+						"left": 0.076171875,
+						"right": 0.923828125,
+						"top": 0.00390625
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "380986db-ad1a-46ef-97c3-22d7eab6879a",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "836ac576-1e1e-4aad-84c3-1b1f44d5da21",
+					"influence": 1,
+					"strength": 1.5
+				},
+				"roughness": {
+					"artworkUid": "0099a02c-4f88-44fc-baed-529d7de766fa",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "caca5c61-fa4d-458a-be61-c2e0b852e8a7",
+					"factor": 1
+				},
+				"title": "Sun Oculus — Daylight",
+				"uid": "2cf518e7-7b79-4233-a86a-beda8c767a3c"
+			},
+			{
+				"artworkUid": "461cae9f-beec-48e6-b47e-10cb0dab69f9",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.876953125,
+						"left": 0.08984375,
+						"right": 0.943359375,
+						"top": 0.076171875
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "8c0646a2-02c3-4ded-a5cd-1197505b132d",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "0e9f5ad0-d9c3-4a94-ace3-81b9e7dec2ae",
+					"influence": 1,
+					"strength": 1.5
+				},
+				"roughness": {
+					"artworkUid": "88640fc1-fdcc-4e20-be72-c984339127aa",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "f013ee63-fb50-427a-9f82-a2f60ea73015",
+					"factor": 1
+				},
+				"title": "Miniature Orrery — Daylight",
+				"uid": "198904e0-acc1-4ed7-8acd-183b04262422"
 			}
 		],
 		"meta": {
@@ -146876,6 +147751,11 @@
 	},
 	"resources": [
 		{
+			"uid": "000375ed-d2dd-4ce0-8fc9-29a23adfec7d",
+			"type": "artwork",
+			"title": "Blank Star Chart Sculpted Normal"
+		},
+		{
 			"uid": "003ce35a-5954-4cea-82d3-3ff3fe5aa00d",
 			"type": "artwork",
 			"title": "Workshop Tool Rack Roughness"
@@ -147141,6 +148021,11 @@
 			"title": "Golden Pumpkin Medal — Albedo (underworld Rrdxn)"
 		},
 		{
+			"uid": "02523e9f-2314-4d88-ae95-177850b8711e",
+			"type": "artwork",
+			"title": "Crescent Empty Roughness"
+		},
+		{
 			"uid": "025d9901-5585-4b05-904e-73299d6b1ddc",
 			"type": "artwork",
 			"title": "Cooking Yellow Paint Roughness"
@@ -147184,6 +148069,11 @@
 			"uid": "028d0da3-0f07-4e20-a8c1-9748a8a1e003",
 			"type": "artwork",
 			"title": "Blue Dry Pigment Cauldron — Albedo (gallery Xo96i)"
+		},
+		{
+			"uid": "02912a0e-7cfd-4a0c-af77-bc71d08d1bab",
+			"type": "artwork",
+			"title": "Western Observatory Normal"
 		},
 		{
 			"uid": "02963e3b-9425-4f9e-9b52-ea18664a5370",
@@ -147639,6 +148529,11 @@
 			"uid": "071be733-6a3e-4cab-b52b-b4257a0ad7a0.material.mask",
 			"type": "material",
 			"title": "Blasting Machine"
+		},
+		{
+			"uid": "07335e97-f767-4ac3-b9ee-7be0181c3bbf",
+			"type": "artwork",
+			"title": "Bent Armillary Sphere Sculpted Normal"
 		},
 		{
 			"uid": "07413f6d-023c-45ec-8533-4fe26b2638a7",
@@ -148559,6 +149454,11 @@
 			"uid": "0e889ddc-0930-4ff4-8755-02606ec54299",
 			"type": "artwork",
 			"title": "Yellow Painter Brush Neutral Albedo"
+		},
+		{
+			"uid": "0e9f5ad0-d9c3-4a94-ace3-81b9e7dec2ae",
+			"type": "artwork",
+			"title": "Miniature Orrery Sculpted Normal"
 		},
 		{
 			"uid": "0ea99159-9dea-445d-b659-77bcb15444f7",
@@ -149771,6 +150671,11 @@
 			"title": "Brass Propped Reading Armchair — Albedo (library Va0h4)"
 		},
 		{
+			"uid": "179080b1-fdeb-496a-82c5-e327b6198bd8",
+			"type": "artwork",
+			"title": "Celestial Tapestry Albedo"
+		},
+		{
 			"uid": "17929100-0f74-42af-a51d-16b772270685",
 			"type": "artwork",
 			"title": "Ruined Observatory — Roughness (observatory Z5r0d)"
@@ -149799,6 +150704,11 @@
 			"uid": "17b07997-fbe3-4d80-bffe-e1ce83677bcc",
 			"type": "artwork",
 			"title": "Dirty Blue Lens Albedo"
+		},
+		{
+			"uid": "17b80398-c329-4a6b-9d22-b9206217a290",
+			"type": "artwork",
+			"title": "Celestial Tapestry Glow"
 		},
 		{
 			"uid": "17bd18db-c763-4a0e-bcbd-83be0584cdc9",
@@ -149999,6 +150909,16 @@
 			"uid": "1980692d-62d1-4a5f-8b8e-e57aa97deae9",
 			"type": "artwork",
 			"title": "Stone Tile With Book Inlay — Albedo (library Cvf8u)"
+		},
+		{
+			"uid": "198904e0-acc1-4ed7-8acd-183b04262422.material.mask",
+			"type": "material",
+			"title": "Miniature Orrery — Daylight"
+		},
+		{
+			"uid": "198904e0-acc1-4ed7-8acd-183b04262422.material.surface",
+			"type": "material",
+			"title": "Miniature Orrery — Daylight"
 		},
 		{
 			"uid": "198e7c59-e2cb-413c-8ede-d1cfe010244e.material.mask",
@@ -151281,6 +152201,11 @@
 			"title": "Purple Painters Brush — Roughness (gallery Cdo4j)"
 		},
 		{
+			"uid": "240a34cf-1923-4e18-b468-819419864ea6",
+			"type": "artwork",
+			"title": "Cotton Fabric Sculpted Normal"
+		},
+		{
 			"uid": "241c6667-7c83-471c-aa1b-a6b2d20aa4f4",
 			"type": "artwork",
 			"title": "Ghost Carrying Mustard Sock — Roughness (underworld Sb2m7)"
@@ -152231,6 +153156,11 @@
 			"title": "Architect Crystal Heart — Thickness (gallery F7jl8)"
 		},
 		{
+			"uid": "2b761f08-a124-48e2-bd97-5b404189a904",
+			"type": "artwork",
+			"title": "Sealed Mirror Archive Stairs Sculpted Normal"
+		},
+		{
 			"uid": "2b862fce-3f85-4dd6-b416-c4d4d2c08865",
 			"type": "artwork",
 			"title": "Charred Root Bench — Roughness (shrine G1lzq)"
@@ -152469,6 +153399,16 @@
 			"uid": "2cf09fab-59e2-43b7-8699-651ef59dd7c1",
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Metallic"
+		},
+		{
+			"uid": "2cf518e7-7b79-4233-a86a-beda8c767a3c.material.mask",
+			"type": "material",
+			"title": "Sun Oculus — Daylight"
+		},
+		{
+			"uid": "2cf518e7-7b79-4233-a86a-beda8c767a3c.material.surface",
+			"type": "material",
+			"title": "Sun Oculus — Daylight"
 		},
 		{
 			"uid": "2d053c6d-5bfb-4306-955c-70b1d54c5011",
@@ -153246,6 +154186,11 @@
 			"title": "Burning Blossom Sapling — Normal (shrine K02q4)"
 		},
 		{
+			"uid": "32723f62-af0a-4455-8a32-d2fb45f56ed5",
+			"type": "artwork",
+			"title": "Ancient Architect Restoration I Transmission"
+		},
+		{
 			"uid": "3277a95c-364e-49fc-b7f6-a45366f0683e",
 			"type": "artwork",
 			"title": "Sleeping Ghost Normal"
@@ -153621,6 +154566,11 @@
 			"title": "Gallery Insight Token Roughness"
 		},
 		{
+			"uid": "34e201e1-dbdc-4315-9139-eb77d1cb177d",
+			"type": "artwork",
+			"title": "Celestial Tapestry Emissive"
+		},
+		{
 			"uid": "34ef8cb7-1c65-4c48-90c6-66a31a6ff234",
 			"type": "artwork",
 			"title": "Aligned Silver Mirror — Roughness (observatory Oo8zb)"
@@ -153889,6 +154839,11 @@
 			"uid": "36c88fcb-f5ec-45ab-9114-0e008f14748c",
 			"type": "artwork",
 			"title": "Architect Ruins Normal"
+		},
+		{
+			"uid": "36d3dd01-4ff3-4e60-8add-5c79eb3ac2d7",
+			"type": "artwork",
+			"title": "Dirty Blue Lens Sculpted Normal"
 		},
 		{
 			"uid": "36e02c7f-9e96-4d6f-86c6-f1896e3db6d6",
@@ -154996,6 +155951,11 @@
 			"title": "Chest Key — Albedo (castle Effbs)"
 		},
 		{
+			"uid": "3eecc446-923b-4c6e-92a3-7ec75ceb94f0",
+			"type": "artwork",
+			"title": "Crescent Filled Normal"
+		},
+		{
 			"uid": "3ef18581-7b14-4ab3-90a7-5bd38417b575",
 			"type": "artwork",
 			"title": "Low Bookshelf Journal Inserted — Normal (library Icrqs)"
@@ -155319,6 +156279,11 @@
 			"uid": "41a11f2d-4ff9-4667-bfff-c7c6b1eee06a",
 			"type": "artwork",
 			"title": "Ajar Celestial Cabinet — Albedo (observatory Ikv2w)"
+		},
+		{
+			"uid": "41a88bf1-b504-45b1-93d4-b825d0963f8a",
+			"type": "artwork",
+			"title": "empty Crescent Polished Brass Roughness"
 		},
 		{
 			"uid": "41b1abd6-3dfd-4765-8560-d8f487c33b16",
@@ -155956,6 +156921,11 @@
 			"title": "Shrine Rubble Standalone Roughness"
 		},
 		{
+			"uid": "4749463b-ccb5-44f4-aa96-fc23d827ba27",
+			"type": "artwork",
+			"title": "Ancient Architect Restoration I Normal"
+		},
+		{
 			"uid": "47619630-39b6-4c08-b1cc-780be16148be",
 			"type": "artwork",
 			"title": "Architect Restoration III Specular"
@@ -156204,6 +157174,11 @@
 			"uid": "4941f961-4584-4bff-8b00-01a36945549c",
 			"type": "artwork",
 			"title": "Shared Ghost With Orb Base — Emission (gallery Netoy)"
+		},
+		{
+			"uid": "49434f9a-2886-4ee5-a87f-9264f6fc8e31",
+			"type": "artwork",
+			"title": "Observatory Completed Emission"
 		},
 		{
 			"uid": "4958773e-0944-478f-8ca5-cdf7a0eaef35",
@@ -156854,6 +157829,11 @@
 			"uid": "4e4427d2-ff40-4436-b5f6-b13e819def67",
 			"type": "artwork",
 			"title": "Empty Linen Coffer Transmission"
+		},
+		{
+			"uid": "4e534b96-a8c5-43aa-9b4e-80dfe62adf6b",
+			"type": "artwork",
+			"title": "Western Observatory Emission Aligned"
 		},
 		{
 			"uid": "4e55bd4a-5665-403a-94d7-de0201db4adb.material.mask",
@@ -158801,6 +159781,11 @@
 			"title": "Star Chart Rolls — Normal (observatory Zmo6u)"
 		},
 		{
+			"uid": "5dd0da34-374f-4c8b-b9e3-b453f7bc9771",
+			"type": "artwork",
+			"title": "Archaeologist Metallic"
+		},
+		{
 			"uid": "5dd5385a-3a20-4379-87f7-39771dd9b7a4.material.mask",
 			"type": "material",
 			"title": "Dirty Feather Duster"
@@ -159836,6 +160821,31 @@
 			"title": "Mine B847bd11 Albedo Rubble Foot"
 		},
 		{
+			"uid": "65ba3b14-0d83-456f-9ce4-6e238ef108df.material.bloom",
+			"type": "material",
+			"title": "Western Observatory — Completed"
+		},
+		{
+			"uid": "65ba3b14-0d83-456f-9ce4-6e238ef108df.material.glowBloom",
+			"type": "material",
+			"title": "Western Observatory — Completed"
+		},
+		{
+			"uid": "65ba3b14-0d83-456f-9ce4-6e238ef108df.material.mask",
+			"type": "material",
+			"title": "Western Observatory — Completed"
+		},
+		{
+			"uid": "65ba3b14-0d83-456f-9ce4-6e238ef108df.material.surface",
+			"type": "material",
+			"title": "Western Observatory — Completed"
+		},
+		{
+			"uid": "65ba3b14-0d83-456f-9ce4-6e238ef108df.material.transmission",
+			"type": "material",
+			"title": "Western Observatory — Completed"
+		},
+		{
 			"uid": "65bc677d-ed75-489d-b91a-6a7abd1af851",
 			"type": "artwork",
 			"title": "Library Low X Roughness"
@@ -160051,6 +161061,11 @@
 			"title": "Stone Maintenance Stair — Normal (cistern V4jfk)"
 		},
 		{
+			"uid": "6715866e-3f62-4113-962b-002d3a5e330f",
+			"type": "artwork",
+			"title": "Ancient Architect Restoration I Metallic"
+		},
+		{
 			"uid": "67199e5b-6c91-47ae-ad26-bbf55c6d1f6a",
 			"type": "artwork",
 			"title": "Overgrown Shrine — Albedo (shrine Yaucs)"
@@ -160216,7 +161231,27 @@
 			"title": "Dwarf Transmission"
 		},
 		{
+			"uid": "685e03ea-252c-4d82-92fe-bba38826c6aa.material.bloom",
+			"type": "material",
+			"title": "Ruined Observatory"
+		},
+		{
+			"uid": "685e03ea-252c-4d82-92fe-bba38826c6aa.material.glowBloom",
+			"type": "material",
+			"title": "Ruined Observatory"
+		},
+		{
 			"uid": "685e03ea-252c-4d82-92fe-bba38826c6aa.material.mask",
+			"type": "material",
+			"title": "Ruined Observatory"
+		},
+		{
+			"uid": "685e03ea-252c-4d82-92fe-bba38826c6aa.material.surface",
+			"type": "material",
+			"title": "Ruined Observatory"
+		},
+		{
+			"uid": "685e03ea-252c-4d82-92fe-bba38826c6aa.material.transmission",
 			"type": "material",
 			"title": "Ruined Observatory"
 		},
@@ -160304,6 +161339,11 @@
 			"uid": "68fa4cab-667b-4419-ad60-d0de79fda548.material.mask",
 			"type": "material",
 			"title": "Empty Brass Lever Socket"
+		},
+		{
+			"uid": "68fd3cb2-396e-4dec-b40c-bffebc527b25",
+			"type": "artwork",
+			"title": "Western Observatory Roughness"
 		},
 		{
 			"uid": "69064bcd-0dd1-41a3-bbbe-d76a7c1b56c2",
@@ -160444,6 +161484,11 @@
 			"uid": "6a08d3b6-9fc9-4710-80eb-e66ac56f8f8e",
 			"type": "artwork",
 			"title": "Red Apple Specular"
+		},
+		{
+			"uid": "6a09c40f-3c16-4112-88a8-bda2d5a3b36c",
+			"type": "artwork",
+			"title": "Crescent Filled Roughness"
 		},
 		{
 			"uid": "6a0e1926-daee-4169-96e8-a4a0dece2386",
@@ -160976,6 +162021,11 @@
 			"title": "Architect Restoration I Thickness"
 		},
 		{
+			"uid": "6e65bfb0-7d2a-477c-b490-7569a9d9eabe",
+			"type": "artwork",
+			"title": "Archaeologist Albedo"
+		},
+		{
 			"uid": "6e689399-93cd-40ff-940f-e83774651822",
 			"type": "artwork",
 			"title": "Chest Key Albedo"
@@ -160999,6 +162049,11 @@
 			"uid": "6e908187-2bf0-44ed-94e1-b9a003667675",
 			"type": "artwork",
 			"title": "Stone Chisel Volume Normal"
+		},
+		{
+			"uid": "6e92c6f6-843c-410a-b63d-3127e83bb7d1",
+			"type": "artwork",
+			"title": "Crescent Filled Metallic"
 		},
 		{
 			"uid": "6e95de92-84de-4ec4-85a1-095aba78a5f7",
@@ -161229,6 +162284,11 @@
 			"uid": "708485d9-0a36-4840-b7c8-3c0e49837b49",
 			"type": "artwork",
 			"title": "Brush Thickness"
+		},
+		{
+			"uid": "708cbd03-73b8-4158-8a69-ba1bfa1b159d",
+			"type": "artwork",
+			"title": "Tess's Observing Book Sculpted Normal"
 		},
 		{
 			"uid": "708d2d25-ecf2-4085-9ed5-f982788ad42a",
@@ -162081,6 +163141,11 @@
 			"title": "Irregular Inlaid Flagstones — Albedo (gallery Fhjx8)"
 		},
 		{
+			"uid": "76d72213-1371-41f7-ae13-5d2f90d1644d",
+			"type": "artwork",
+			"title": "Archaeologist Thickness"
+		},
+		{
 			"uid": "76dbd976-d74d-463f-832f-f131884defc5",
 			"type": "artwork",
 			"title": "Optical Lens Rack Roughness"
@@ -162726,6 +163791,11 @@
 			"title": "Root Altar With First Flowers — Roughness (shrine Mcu4b)"
 		},
 		{
+			"uid": "7a9a65e1-f14e-4eaa-8c80-254f2cb7fbd8",
+			"type": "artwork",
+			"title": "Stargazer Chair Sculpted Normal"
+		},
+		{
 			"uid": "7aa802e4-85a8-46f5-b7f2-54c26ff0719f",
 			"type": "artwork",
 			"title": "Abstract Colour Sculpture — Normal (gallery B8cpm)"
@@ -162864,6 +163934,31 @@
 			"uid": "7bb0b589-c2cb-4c3f-9859-78ebc39b19c9",
 			"type": "artwork",
 			"title": "Empty Oven Metallic"
+		},
+		{
+			"uid": "7bde3af8-9778-46a6-8331-6ca2b1f58b46.material.bloom",
+			"type": "material",
+			"title": "The Colour Galleries — Completed"
+		},
+		{
+			"uid": "7bde3af8-9778-46a6-8331-6ca2b1f58b46.material.glowBloom",
+			"type": "material",
+			"title": "The Colour Galleries — Completed"
+		},
+		{
+			"uid": "7bde3af8-9778-46a6-8331-6ca2b1f58b46.material.mask",
+			"type": "material",
+			"title": "The Colour Galleries — Completed"
+		},
+		{
+			"uid": "7bde3af8-9778-46a6-8331-6ca2b1f58b46.material.surface",
+			"type": "material",
+			"title": "The Colour Galleries — Completed"
+		},
+		{
+			"uid": "7bde3af8-9778-46a6-8331-6ca2b1f58b46.material.transmission",
+			"type": "material",
+			"title": "The Colour Galleries — Completed"
 		},
 		{
 			"uid": "7bebf435-7212-49e3-8c5b-4f483fa7c465",
@@ -163941,6 +165036,11 @@
 			"title": "Timber Delivery Docket — Albedo (mine Kul05)"
 		},
 		{
+			"uid": "836ac576-1e1e-4aad-84c3-1b1f44d5da21",
+			"type": "artwork",
+			"title": "Sun Oculus Sculpted Normal"
+		},
+		{
 			"uid": "839ae044-f98c-4d4b-b4fb-d1f8b4f845c4",
 			"type": "artwork",
 			"title": "Laughing Ghost — Normal (castle N84rt)"
@@ -164569,6 +165669,11 @@
 			"uid": "88cedbf6-1730-42f9-a0eb-0ebaa9f5a519",
 			"type": "artwork",
 			"title": "Burning Flowerpot — Glow (shrine Irta6)"
+		},
+		{
+			"uid": "88d8dab1-b943-4b4a-924d-b36f948d10bb",
+			"type": "artwork",
+			"title": "Western Observatory Transmission"
 		},
 		{
 			"uid": "88d90c4a-520f-4390-87db-124a9ff9199a",
@@ -165241,6 +166346,11 @@
 			"title": "Arched Stair Door — Closed Metallic"
 		},
 		{
+			"uid": "8d0efc09-f87e-4e45-9db3-e1fca456783f",
+			"type": "artwork",
+			"title": "Archaeologist Roughness"
+		},
+		{
 			"uid": "8d0fa33c-1071-44ec-aa9f-18180a78507a",
 			"type": "artwork",
 			"title": "Stone Tile With Book Inlay — Roughness (library Cvf8u)"
@@ -165796,7 +166906,22 @@
 			"title": "Reconciled Grim — Normal (gallery F5apk)"
 		},
 		{
+			"uid": "91b5057d-7291-4adf-821b-f65d86c18247.material.bloom",
+			"type": "material",
+			"title": "Celestial Tapestry"
+		},
+		{
+			"uid": "91b5057d-7291-4adf-821b-f65d86c18247.material.glowBloom",
+			"type": "material",
+			"title": "Celestial Tapestry"
+		},
+		{
 			"uid": "91b5057d-7291-4adf-821b-f65d86c18247.material.mask",
+			"type": "material",
+			"title": "Celestial Tapestry"
+		},
+		{
+			"uid": "91b5057d-7291-4adf-821b-f65d86c18247.material.surface",
 			"type": "material",
 			"title": "Celestial Tapestry"
 		},
@@ -166039,6 +167164,11 @@
 			"uid": "94051430-b8ba-485f-9cbc-aaa9e0d7360a",
 			"type": "artwork",
 			"title": "Shutter Lantern Narrow — Roughness (mine Qoysv)"
+		},
+		{
+			"uid": "941b1e9e-30c4-4ee7-a698-b6a39436548b",
+			"type": "artwork",
+			"title": "Star-Inlaid Slate Wall Sculpted Normal"
 		},
 		{
 			"uid": "9422187f-66dc-4bd3-8ecb-78b38d8b9618",
@@ -166414,6 +167544,11 @@
 			"uid": "9766090a-3996-4eb4-888d-29307219f02c",
 			"type": "artwork",
 			"title": "Cracked Gallery Wall — Normal (gallery Eln5b)"
+		},
+		{
+			"uid": "97912099-09e9-47ed-913d-f8a7092e4d60",
+			"type": "artwork",
+			"title": "Observatory Courtyard Return Sculpted Normal"
 		},
 		{
 			"uid": "97968a3a-16a1-473e-88e9-79ec8b6487d7",
@@ -167034,6 +168169,11 @@
 			"uid": "9b8b197f-fc49-473c-bcd6-7bf76f07fd46",
 			"type": "artwork",
 			"title": "Gallery Colour Swatch Folio Albedo"
+		},
+		{
+			"uid": "9b8b321d-ff9b-4e80-b081-233324353204",
+			"type": "artwork",
+			"title": "Comet Mobile Sculpted Normal"
 		},
 		{
 			"uid": "9ba33af6-805d-4916-8790-a69f60ad0cb8.material.bloom",
@@ -168031,6 +169171,11 @@
 			"title": "Crescent Flagstones"
 		},
 		{
+			"uid": "a35a1fbd-0ad7-4a2d-87a4-41122a71d200",
+			"type": "artwork",
+			"title": "Crescent Empty Metallic"
+		},
+		{
 			"uid": "a35d9c13-775d-4c84-ba4d-f8e988d976fc.material.mask",
 			"type": "material",
 			"title": "Round Wooden Side Table"
@@ -168471,6 +169616,11 @@
 			"title": "Library Candle Dish Specular"
 		},
 		{
+			"uid": "a68131fe-2d00-4509-946d-2386dbf49951",
+			"type": "artwork",
+			"title": "filled Crescent Polished Brass Roughness"
+		},
+		{
 			"uid": "a68f2a6e-323c-46af-a514-a93a70f3a042",
 			"type": "artwork",
 			"title": "Burning Fern Planter — Albedo (shrine Gdqzm)"
@@ -168494,6 +169644,11 @@
 			"uid": "a6cdb6fe-81e6-4780-a949-6e098abef91c",
 			"type": "artwork",
 			"title": "Paint Barrel Specular"
+		},
+		{
+			"uid": "a6e16c69-cc50-47d8-9830-238ff4cb6b14",
+			"type": "artwork",
+			"title": "Observatory Star Lantern Sculpted Normal"
 		},
 		{
 			"uid": "a6e50cdd-fc27-4880-9a1c-3f33ebb908df",
@@ -168916,6 +170071,11 @@
 			"title": "Eclipse Lantern"
 		},
 		{
+			"uid": "a914061b-ee08-4177-b6ae-66e9d4680aaf.material.transmission",
+			"type": "material",
+			"title": "Eclipse Lantern"
+		},
+		{
 			"uid": "a91c5eff-81fa-44c8-a085-b4df725e0837",
 			"type": "artwork",
 			"title": "Blasting Machine — Specular (mine Axwdc)"
@@ -169246,6 +170406,11 @@
 			"title": "Colourful Mosaic Fragments Normal"
 		},
 		{
+			"uid": "abe1d143-4b6f-4906-9d4d-0cdb6463a79b",
+			"type": "artwork",
+			"title": "Archaeologist Normal"
+		},
+		{
 			"uid": "ac088535-969c-45d3-b053-3ff04d5a7851",
 			"type": "artwork",
 			"title": "Violet Vortex — Roughness (underworld A6p5c)"
@@ -169571,6 +170736,11 @@
 			"title": "Architect Restored Thickness"
 		},
 		{
+			"uid": "ae71071a-354f-44e1-9d87-d6acb7d25d21",
+			"type": "artwork",
+			"title": "Western Observatory Metallic"
+		},
+		{
 			"uid": "ae79cfbf-33e2-44fe-9885-238fc3726a18",
 			"type": "artwork",
 			"title": "Jar Sump Inspection Lantern Volumetric Normal"
@@ -169719,6 +170889,11 @@
 			"uid": "af98d9ac-4295-4729-9621-5a22b4a198ae",
 			"type": "artwork",
 			"title": "Low Hedge — Roughness (shrine Hh8fw)"
+		},
+		{
+			"uid": "af9bd6c9-7098-415a-b1e1-57d4c6383699",
+			"type": "artwork",
+			"title": "Crescent Filled Transmission"
 		},
 		{
 			"uid": "af9db645-32ed-4c91-8d20-f09d5d07d3cd.material.bloom",
@@ -169946,6 +171121,11 @@
 			"title": "Painters Brush — Thickness (gallery Wbs00)"
 		},
 		{
+			"uid": "b06b96e1-7831-4350-ae3d-40730d9d8f23",
+			"type": "artwork",
+			"title": "Crescent Empty Albedo"
+		},
+		{
 			"uid": "b0792c77-41aa-4214-8cd1-ea554d731341",
 			"type": "artwork",
 			"title": "Workshop Hearth With Firewood"
@@ -170164,6 +171344,21 @@
 			"uid": "b29a7be0-b6d8-4328-b544-5309e7426e7f.material.mask",
 			"type": "material",
 			"title": "Showering Pebble Cap Sprout"
+		},
+		{
+			"uid": "b2a8ad5a-bab1-4323-9b8c-457275e2d0c9.material.mask",
+			"type": "material",
+			"title": "Eclipse Lantern — Daylight"
+		},
+		{
+			"uid": "b2a8ad5a-bab1-4323-9b8c-457275e2d0c9.material.surface",
+			"type": "material",
+			"title": "Eclipse Lantern — Daylight"
+		},
+		{
+			"uid": "b2a8ad5a-bab1-4323-9b8c-457275e2d0c9.material.transmission",
+			"type": "material",
+			"title": "Eclipse Lantern — Daylight"
 		},
 		{
 			"uid": "b2c78099-1542-470e-845c-dab60065cb16",
@@ -170559,6 +171754,11 @@
 			"uid": "b5ae77bc-23d9-431e-ad43-eb5841f6c6a4",
 			"type": "artwork",
 			"title": "Damp Block Paving — Roughness (cistern Ynd81)"
+		},
+		{
+			"uid": "b5b68b81-79b7-4efb-b6a0-6cc44d1b13fb",
+			"type": "artwork",
+			"title": "Lens Workshop Notice Sculpted Normal"
 		},
 		{
 			"uid": "b5b79e8e-2cd8-492c-ab1a-543f973360b4.material.mask",
@@ -171801,6 +173001,11 @@
 			"title": "Homeward Bridge Stone Span Albedo"
 		},
 		{
+			"uid": "bec75764-3ff7-49d4-bcb4-e7a5e1b69b77",
+			"type": "artwork",
+			"title": "Western Observatory Glow"
+		},
+		{
 			"uid": "bedbbb81-c7ce-4273-90c3-2f0c082ba7cd",
 			"type": "artwork",
 			"title": "Burning Round Hedge — Glow (shrine Ydiae)"
@@ -171884,6 +173089,11 @@
 			"uid": "bf84155d-ecee-4248-aad1-7e065aba4279",
 			"type": "artwork",
 			"title": "Plum Urn With Three Socks — Specular (underworld Tf19n)"
+		},
+		{
+			"uid": "bf998e2f-c1a9-425a-a8a2-18b64128c3d0",
+			"type": "artwork",
+			"title": "Gallery Completed Emission"
 		},
 		{
 			"uid": "bfa3d714-ef90-43e5-8b4e-02d94fe9b722",
@@ -172381,6 +173591,11 @@
 			"title": "Homeward Bridge Stone Metallic"
 		},
 		{
+			"uid": "c2ab3731-3bc3-42a5-bb6b-adb2f54b54ba",
+			"type": "artwork",
+			"title": "Ancient Architect Restoration I Albedo"
+		},
+		{
 			"uid": "c2accc5e-298c-4e40-babd-bd437e921aed",
 			"type": "artwork",
 			"title": "Gallery Colour Swatch Folio Roughness"
@@ -172836,6 +174051,11 @@
 			"title": "Leather Bound Journal Copied Record — Albedo (library Bu2b3)"
 		},
 		{
+			"uid": "c58f419a-0319-49af-85f1-1bc70d795ed5",
+			"type": "artwork",
+			"title": "Celestial Tapestry Roughness"
+		},
+		{
 			"uid": "c5940d2d-e490-43b7-a906-5f97ee333b2d",
 			"type": "artwork",
 			"title": "Eclipse Lantern Emission"
@@ -172884,6 +174104,11 @@
 			"uid": "c5a88fe4-b510-41dd-94a1-c128899682f4",
 			"type": "artwork",
 			"title": "Magpie With Key Albedo"
+		},
+		{
+			"uid": "c5b225fc-8110-4076-b4ea-61c0cce68b88",
+			"type": "artwork",
+			"title": "Celestial Tapestry Metallic"
 		},
 		{
 			"uid": "c5b5d4e3-6578-4f6d-b752-7dc140cdeb8f",
@@ -173376,6 +174601,11 @@
 			"title": "Pebble Cap Sprout With A Magpie — Thickness (shrine Ditpi)"
 		},
 		{
+			"uid": "c8dc8357-f90b-44c2-bb27-be7c0d66ae2d",
+			"type": "artwork",
+			"title": "Western Observatory Thickness"
+		},
+		{
 			"uid": "c8f91c65-2997-41cc-92b1-0ca695ba6ae8",
 			"type": "artwork",
 			"title": "Underworld Pumpkin Lantern Thickness"
@@ -173389,6 +174619,11 @@
 			"uid": "c9073bf3-66d5-458e-9cb1-b68c09240191",
 			"type": "artwork",
 			"title": "Cistern Lamp Inlet Roughness"
+		},
+		{
+			"uid": "c91d49b8-277e-4b13-b5e4-489c28301bba",
+			"type": "artwork",
+			"title": "Incomplete Brass Telescope Sculpted Normal"
 		},
 		{
 			"uid": "c91ddcc9-3b6a-408b-91c8-1030c57571ec",
@@ -173709,6 +174944,11 @@
 			"uid": "cb919724-f761-4750-9c93-de6e789a461c",
 			"type": "artwork",
 			"title": "Green Pedestal Normal"
+		},
+		{
+			"uid": "cb93cc12-4c56-4207-9b5d-e5cc7b296dec",
+			"type": "artwork",
+			"title": "Ancient Architect Restoration I Roughness"
 		},
 		{
 			"uid": "cb95c1d7-c1ef-4bd9-b627-d9f333d46754",
@@ -174231,6 +175471,11 @@
 			"title": "Brass Telescope With Blue Lens — Roughness (observatory Ws3sr)"
 		},
 		{
+			"uid": "cfd26c28-ff31-447b-adc1-8386ee413e26",
+			"type": "artwork",
+			"title": "Crescent Filled Glow"
+		},
+		{
 			"uid": "cfd6d21b-6c18-4d94-a328-6154e8271c3e",
 			"type": "artwork",
 			"title": "Paint Barrel Volume Normal"
@@ -174544,6 +175789,11 @@
 			"uid": "d1249a15-36b2-4278-8998-89c39c4be6ba",
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Construction Normal"
+		},
+		{
+			"uid": "d12c5601-2e10-47d6-8f06-5e16f354adf1",
+			"type": "artwork",
+			"title": "Celestial Tapestry Normal"
 		},
 		{
 			"uid": "d138ab1c-0a64-4f7e-842b-0e03be9cabf3",
@@ -174889,6 +176139,11 @@
 			"uid": "d3f90c78-c7b2-4148-be41-a49e98b1a0dd",
 			"type": "artwork",
 			"title": "Flowering Root Bench — Transmission (shrine C33oa)"
+		},
+		{
+			"uid": "d401c500-1c57-4d14-a1be-b866047a5912",
+			"type": "artwork",
+			"title": "Crescent Filled Thickness"
 		},
 		{
 			"uid": "d4123b13-f0b9-496f-beb0-98b0b38a6a4b",
@@ -175334,6 +176589,11 @@
 			"uid": "d6f113ac-cd38-4c70-bec1-b321beca24c8",
 			"type": "artwork",
 			"title": "Cooking Yellow Paint Metallic"
+		},
+		{
+			"uid": "d6f2da49-9c8c-4d34-b76f-65c16b94f6a4",
+			"type": "artwork",
+			"title": "Western Observatory Emission"
 		},
 		{
 			"uid": "d6f3253c-c8e5-4bf4-a43f-8942a03fdc71",
@@ -176606,6 +177866,11 @@
 			"title": "Feather Duster Normal"
 		},
 		{
+			"uid": "e0b92b0b-cc24-423a-9d33-c5e81e47f886",
+			"type": "artwork",
+			"title": "Crescent Filled Albedo"
+		},
+		{
 			"uid": "e0b9f06e-3309-4d92-a80f-991bf29716f9",
 			"type": "artwork",
 			"title": "Pigment Crust — Normal (gallery T21t1)"
@@ -177006,9 +178271,19 @@
 			"title": "Empty Eclipse Lantern Stand"
 		},
 		{
+			"uid": "e4340f34-4e90-4157-9ea8-2f1ceb71f034.material.surface",
+			"type": "material",
+			"title": "Empty Eclipse Lantern Stand"
+		},
+		{
 			"uid": "e451f8bf-7ecd-44dd-b903-ad84ae76f932",
 			"type": "artwork",
 			"title": "Castle 961d014e Normal Rubble Foot"
+		},
+		{
+			"uid": "e45a2996-0119-4877-a2c9-5ed5e84d6964",
+			"type": "artwork",
+			"title": "Crescent Empty Normal"
 		},
 		{
 			"uid": "e45e7906-6db2-45ec-9148-790193a28408",
@@ -177054,6 +178329,11 @@
 			"uid": "e4d26e06-99f1-4602-a521-a9cf5f79fa6f.material.mask",
 			"type": "material",
 			"title": "Ghost Seal Floor Tiles"
+		},
+		{
+			"uid": "e4da2427-55f3-46a9-bc28-05909a055b81",
+			"type": "artwork",
+			"title": "Crescent Filled Emission"
 		},
 		{
 			"uid": "e4db5f5e-1d68-49a3-9751-98e86e7d8ee1",
@@ -177756,6 +179036,11 @@
 			"title": "Magpie With Key Feather Thickness"
 		},
 		{
+			"uid": "e9f99357-776d-4c55-be39-0b064676a079",
+			"type": "artwork",
+			"title": "Western Observatory Albedo"
+		},
+		{
 			"uid": "ea1386fb-316c-4e76-9d83-1cdc24ac882e",
 			"type": "artwork",
 			"title": "Ghost Volume Normal"
@@ -178286,6 +179571,11 @@
 			"title": "Refined Open Waygate Emission"
 		},
 		{
+			"uid": "ee5cade3-9081-433d-afb4-51148c5fbbcf",
+			"type": "artwork",
+			"title": "Archaeologist Transmission"
+		},
+		{
 			"uid": "ee6250e3-2f98-4643-82cd-4f2263706edd",
 			"type": "artwork",
 			"title": "Celestial Stone Door Normal"
@@ -178479,6 +179769,11 @@
 			"uid": "ef9a32ab-4ff7-4588-bc95-526ee993f4ca",
 			"type": "artwork",
 			"title": "Purple Pigment Jar Thickness"
+		},
+		{
+			"uid": "efa60338-3dde-46a8-82cf-66f114bf5b20",
+			"type": "artwork",
+			"title": "Optical Lens Rack Sculpted Normal"
 		},
 		{
 			"uid": "efb009a9-c26b-4ad7-8806-db696253b2e3",
@@ -178749,6 +180044,11 @@
 			"uid": "f1143a09-4e63-4760-b832-91b13bf28b23",
 			"type": "artwork",
 			"title": "Narrow Roughness"
+		},
+		{
+			"uid": "f1177d9a-522f-4438-8e5b-e63e13add941",
+			"type": "artwork",
+			"title": "Empty Glass Jar Sculpted Normal"
 		},
 		{
 			"uid": "f1182328-4c19-453e-992a-3b9b35732ba0",
@@ -179574,6 +180874,11 @@
 			"uid": "f6ea329a-557e-4a14-851b-35903eae0b09",
 			"type": "artwork",
 			"title": "Candelabrum — Unlit — Glow (castle Xw50r)"
+		},
+		{
+			"uid": "f6ee6a1b-33a7-49d6-9ce7-dc391b5dfddf",
+			"type": "artwork",
+			"title": "Star-Inlaid Slate Wall – Low Ruin Sculpted Normal"
 		},
 		{
 			"uid": "f6fcbb78-ec47-40a4-a30b-4f888d098c5a",
@@ -180609,6 +181914,11 @@
 			"uid": "fef66d3c-c468-4ee7-bccc-5ff91d397399",
 			"type": "artwork",
 			"title": "Apple Skewer Normal"
+		},
+		{
+			"uid": "fefd5897-ea13-4f29-b516-6818a40fed58",
+			"type": "artwork",
+			"title": "Celestial Dust Catcher Sculpted Normal"
 		},
 		{
 			"uid": "ff1ce3e8-9f0a-47a1-8cf5-3403cb6ee2a6.material.mask",

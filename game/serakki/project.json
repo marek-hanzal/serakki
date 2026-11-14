@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794678099940,
+	"revision": 1794693425550,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -88259,6 +88259,11 @@
 			"title": "Arched Stair Door — Closed Specular"
 		},
 		{
+			"uid": "00e240ec-63d3-46f8-9f50-a6f663128d5c",
+			"type": "artwork",
+			"title": "Archaeologist Transmission"
+		},
+		{
 			"uid": "0105e190-ae1a-4825-a673-ac0fe59a158e",
 			"type": "artwork",
 			"title": "Dirty Blue Lens Roughness"
@@ -88484,6 +88489,11 @@
 			"title": "Mouse Right"
 		},
 		{
+			"uid": "066f4f3c-c2a5-4239-a9a1-2da0ac633910",
+			"type": "artwork",
+			"title": "R04 Sculpted Normal"
+		},
+		{
 			"uid": "0684d350-b1ed-4a8a-8f81-bd4345ef49b7",
 			"type": "artwork",
 			"title": "Twisted Brass Candelabrum With Purple Candles Glow"
@@ -88522,6 +88532,11 @@
 			"uid": "07885667-ea8f-40d4-a4a8-0aa81b6013e0.material.mask",
 			"type": "material",
 			"title": "Bathhouse"
+		},
+		{
+			"uid": "07d161e7-4208-4a4b-bf32-f81039047c3c",
+			"type": "artwork",
+			"title": "R18 Sculpted Normal"
 		},
 		{
 			"uid": "0838ae6d-2328-487d-b2b0-11312e8b0cbc",
@@ -88704,6 +88719,11 @@
 			"title": "Spoiled Grape Seed"
 		},
 		{
+			"uid": "0bcb4065-477f-4348-a1a1-c308cba8a161",
+			"type": "artwork",
+			"title": "Archaeologist Roughness"
+		},
+		{
 			"uid": "0bd677dd-657a-472b-aa74-5e92ac4f193e.material.mask",
 			"type": "material",
 			"title": "Cauldron With Coffee"
@@ -88807,6 +88827,11 @@
 			"uid": "0e1a3d7e-ec68-408c-b235-6592af48a0b5",
 			"type": "artwork",
 			"title": "Carpenters Workbench Metallic"
+		},
+		{
+			"uid": "0e48100e-7c80-4432-b0c5-230063ab59fa",
+			"type": "artwork",
+			"title": "Crescent Empty Roughness"
 		},
 		{
 			"uid": "0e5d6465-a152-43ed-a992-f21d4a4c0cda",
@@ -88964,9 +88989,24 @@
 			"title": "Prepared Green Pigment Mixture Roughness"
 		},
 		{
+			"uid": "1218110a-6342-41a3-aa3e-5b68629c14c9",
+			"type": "artwork",
+			"title": "Crescent Empty Metallic"
+		},
+		{
 			"uid": "1221ce0a-e00a-4c89-ba71-5b206374ce92",
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Foundation Roughness"
+		},
+		{
+			"uid": "1273b19d-3a28-41af-b586-ebb3a2b215b6",
+			"type": "artwork",
+			"title": "Archaeologist Normal"
+		},
+		{
+			"uid": "129dfe59-44da-4b87-aa08-1ca578c57407",
+			"type": "artwork",
+			"title": "R17 Sculpted Normal"
 		},
 		{
 			"uid": "12a61a10-aadc-4aad-8618-e9b11a22d8a3.material.mask",
@@ -89262,6 +89302,11 @@
 			"uid": "1868e423-cd8c-40f9-b42f-a92478df8622.material.mask",
 			"type": "material",
 			"title": "Labor T2"
+		},
+		{
+			"uid": "187045fc-c991-4062-bf28-b7b8858aae68",
+			"type": "artwork",
+			"title": "Crescent Filled Emission"
 		},
 		{
 			"uid": "1887711b-9381-4746-ac02-f38a7e9c6fde.material.mask",
@@ -89594,9 +89639,19 @@
 			"title": "Rose Transmission"
 		},
 		{
+			"uid": "21bb5624-62ae-488c-a05c-3ffc2edbce75",
+			"type": "artwork",
+			"title": "R16 Sculpted Normal"
+		},
+		{
 			"uid": "21bd75c3-c2d2-41aa-998a-f9fac5b338e8",
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Active Glow"
+		},
+		{
+			"uid": "21ebfdc3-16bf-4840-ac23-3fbb210d37c5",
+			"type": "artwork",
+			"title": "Western Observatory Normal"
 		},
 		{
 			"uid": "2228126f-bc87-4318-9ab6-f24e7fc4264e.material.mask",
@@ -89787,6 +89842,11 @@
 			"uid": "260b1c2c-16dc-4786-85fa-b863d70a6771.material.mask",
 			"type": "material",
 			"title": "Wishing Well"
+		},
+		{
+			"uid": "260fd1a8-c4e0-4341-b5d5-551c1f0828bb",
+			"type": "artwork",
+			"title": "R00 Sculpted Normal"
 		},
 		{
 			"uid": "2640c484-8b75-4f28-bde6-d317b95d2f8f.material.mask",
@@ -90209,6 +90269,11 @@
 			"title": "Beagle With Battle Axe And Shield"
 		},
 		{
+			"uid": "3101dec1-d26e-45d1-ab7e-6a0c6eab5ec6",
+			"type": "artwork",
+			"title": "R13 Sculpted Normal"
+		},
+		{
 			"uid": "3117d7c9-3484-473c-9a68-a6d474cabcd4.material.mask",
 			"type": "material",
 			"title": "Explorer"
@@ -90237,6 +90302,11 @@
 			"uid": "3157d526-4ba1-4a8f-a4c1-0c5d9ac4280c.material.mask",
 			"type": "material",
 			"title": "Marek Smelly"
+		},
+		{
+			"uid": "3179c211-5de5-486f-b9ac-8e427f02e756",
+			"type": "artwork",
+			"title": "R12 Sculpted Normal"
 		},
 		{
 			"uid": "3187c418-63fc-4dd2-ba72-c43409b7106f.material.mask",
@@ -91044,6 +91114,11 @@
 			"title": "Spoiled Cauldron"
 		},
 		{
+			"uid": "44c33ebe-7637-4b31-9bd0-773d4bbb3820",
+			"type": "artwork",
+			"title": "Western Observatory Emission"
+		},
+		{
 			"uid": "450f8c01-e109-4c6d-a53d-a4c77af116fc",
 			"type": "artwork",
 			"title": "Pearl Lantern Metallic"
@@ -91107,6 +91182,11 @@
 			"uid": "45f3295e-bab7-4b2e-a25d-ac7ade4201f5",
 			"type": "artwork",
 			"title": "Dwarf With Lantern Thickness"
+		},
+		{
+			"uid": "462acce3-3217-4b41-b1d6-d27778e7f24d",
+			"type": "artwork",
+			"title": "Western Observatory Albedo"
 		},
 		{
 			"uid": "46369d78-659b-45c0-9069-7a58e9c89a81.material.mask",
@@ -91402,6 +91482,11 @@
 			"uid": "4d9072d1-31f4-4eef-a93a-b48f45d6fca1",
 			"type": "artwork",
 			"title": "Dwarf Cottage Evening Spill Glow"
+		},
+		{
+			"uid": "4dac884c-f807-4d5f-b9cb-af4c6f96fff8",
+			"type": "artwork",
+			"title": "Ancient Architect Restoration I Roughness"
 		},
 		{
 			"uid": "4ddeeda2-384e-4e30-9549-1bf7156f6736.material.mask",
@@ -91719,6 +91804,11 @@
 			"title": "Empty Cow Pen"
 		},
 		{
+			"uid": "5599000d-1614-4e11-891b-309c8f80da2d",
+			"type": "artwork",
+			"title": "Archaeologist Metallic"
+		},
+		{
 			"uid": "55acac2c-9302-44ca-ac46-c858f59ee586",
 			"type": "artwork",
 			"title": "Ornamented Partly Unboarded Waygate Metallic"
@@ -91864,6 +91954,11 @@
 			"title": "Fractured Stone Wall Volumetric Normal"
 		},
 		{
+			"uid": "58941823-d77c-4f10-9dfe-e120ac3ab35e",
+			"type": "artwork",
+			"title": "Gallery Completed Emission"
+		},
+		{
 			"uid": "59199792-9b62-4ab0-8ae2-8baf4c79ff5b.material.mask",
 			"type": "material",
 			"title": "Clay Bowl With Wine"
@@ -91872,6 +91967,11 @@
 			"uid": "591b6c99-b266-4c97-822c-1e0ef04e51ba",
 			"type": "artwork",
 			"title": "Bent Armillary Sphere Roughness"
+		},
+		{
+			"uid": "592df045-1471-4bd7-8910-4f272a1605f1",
+			"type": "artwork",
+			"title": "Empty Crescent Polished Brass Roughness"
 		},
 		{
 			"uid": "59663e37-389b-4470-9896-fe81210fe60c",
@@ -91889,6 +91989,11 @@
 			"title": "Twisted Brass Candelabrum With Purple Candles Normal"
 		},
 		{
+			"uid": "59de484b-9b40-477d-9142-7b20570ecd2a",
+			"type": "artwork",
+			"title": "Archaeologist Thickness"
+		},
+		{
 			"uid": "59df90e5-d80c-40fe-9075-85b2a677d222",
 			"type": "artwork",
 			"title": "Gilded Suit Of Armour Normal"
@@ -91897,6 +92002,11 @@
 			"uid": "5a1240cc-4266-463c-bf73-259be4e23ca4",
 			"type": "artwork",
 			"title": "Oven With Ash Roughness"
+		},
+		{
+			"uid": "5a4034c4-2132-4b42-879f-dcc232ee973f",
+			"type": "artwork",
+			"title": "Crescent Filled Glow"
 		},
 		{
 			"uid": "5a680571-e41e-4cbc-a09c-a12684177511",
@@ -91964,9 +92074,19 @@
 			"title": "Teddy Bear Normal"
 		},
 		{
+			"uid": "5b81d7dc-389b-4f3c-a2a0-a1103b586097",
+			"type": "artwork",
+			"title": "Ancient Architect Restoration I Normal"
+		},
+		{
 			"uid": "5b8b8782-cec8-42f7-8330-eb962e5ccd46",
 			"type": "artwork",
 			"title": "Narrow Thickness"
+		},
+		{
+			"uid": "5b992634-fd28-4111-ba97-ea75908afd18",
+			"type": "artwork",
+			"title": "R10 Sculpted Normal"
 		},
 		{
 			"uid": "5bb3033a-0e3e-4817-a30d-af97ad6e7908",
@@ -92087,6 +92207,11 @@
 			"uid": "5f17715a-9eec-4895-a0d6-04b4b72ea71a",
 			"type": "artwork",
 			"title": "Magpie Stick Roughness"
+		},
+		{
+			"uid": "5f17ace2-0597-4ae6-b003-0195886f17b6",
+			"type": "artwork",
+			"title": "Crescent Filled Transmission"
 		},
 		{
 			"uid": "5f188c66-63dd-4db8-8f23-850a6891dd39",
@@ -92344,6 +92469,11 @@
 			"title": "Empty Bottle"
 		},
 		{
+			"uid": "65e8e56e-0578-4e95-b3cb-ccd5e20ecd45",
+			"type": "artwork",
+			"title": "Celestial Tapestry Albedo"
+		},
+		{
 			"uid": "66129786-2fad-4aea-abb6-30035577990b",
 			"type": "artwork",
 			"title": "Green Dry Pigment Cauldron Roughness"
@@ -92584,6 +92714,16 @@
 			"title": "Flint And Steel Roughness"
 		},
 		{
+			"uid": "6c5897ff-ea71-4b24-bf5f-de8c91545880",
+			"type": "artwork",
+			"title": "Observatory Completed Emission"
+		},
+		{
+			"uid": "6c8189dc-d9b5-495e-b77c-d117962552e8",
+			"type": "artwork",
+			"title": "Crescent Filled Thickness"
+		},
+		{
 			"uid": "6c8a3b25-238b-4475-8ea4-2a9bad7d4e76.material.mask",
 			"type": "material",
 			"title": "Corrupted Beagle Puppy With Fawn"
@@ -92602,6 +92742,11 @@
 			"uid": "6ccf66ff-7dec-48aa-9420-183f4dea3753",
 			"type": "artwork",
 			"title": "Arched Stair Door — Closed Metallic"
+		},
+		{
+			"uid": "6d365f82-8b89-4079-a095-31356aa95b6b",
+			"type": "artwork",
+			"title": "Western Observatory Roughness"
 		},
 		{
 			"uid": "6d47cc80-608d-4b1b-8cc0-402d09fb9f5f",
@@ -92689,6 +92834,11 @@
 			"title": "Cracked Gallery Wall Neutral Albedo"
 		},
 		{
+			"uid": "6f9ea68d-badd-414b-b29d-9ad0102d936b",
+			"type": "artwork",
+			"title": "Filled Crescent Polished Brass Roughness"
+		},
+		{
 			"uid": "6fa33388-de3a-4a86-af56-6ffe792cdf29",
 			"type": "artwork",
 			"title": "Magpie Wellfed Fire"
@@ -92704,6 +92854,11 @@
 			"title": "Walnut Rocking Horse Volumetric Normal"
 		},
 		{
+			"uid": "6fc1dd6e-3cb7-4706-bdcc-b0d7cb396a77",
+			"type": "artwork",
+			"title": "Crescent Filled Normal"
+		},
+		{
 			"uid": "6fd636aa-db9e-4599-8200-51a8b77225da",
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Foundation Metallic"
@@ -92717,6 +92872,11 @@
 			"uid": "6fdfbf6e-6a0c-489e-b5b4-81f0e2590375.material.surface",
 			"type": "material",
 			"title": "Sawmill Construction Kit"
+		},
+		{
+			"uid": "6fe29abf-6faa-4406-b625-e1b58b5dcaaf",
+			"type": "artwork",
+			"title": "Crescent Filled Albedo"
 		},
 		{
 			"uid": "6fea3b05-4aad-491d-94f5-34711e195fa8.material.mask",
@@ -92917,6 +93077,11 @@
 			"uid": "74b38a77-d222-4b4c-8213-6d766af87e66.material.mask",
 			"type": "material",
 			"title": "Spoiled Cutting Board With Raw Steak"
+		},
+		{
+			"uid": "74bb9de6-46b9-4248-85b8-23931e2fc1b3",
+			"type": "artwork",
+			"title": "R08 Sculpted Normal"
 		},
 		{
 			"uid": "74bc3d3f-2240-4265-849b-449e475b564d",
@@ -93139,6 +93304,11 @@
 			"title": "Dwarf Carrying Log"
 		},
 		{
+			"uid": "7956f34e-6270-4d36-9b83-801cc22cb49e",
+			"type": "artwork",
+			"title": "Western Observatory Transmission"
+		},
+		{
 			"uid": "795b3b9c-9863-4bf8-99fa-abf92523e53f.material.mask",
 			"type": "material",
 			"title": "Arrowheads"
@@ -93357,6 +93527,11 @@
 			"uid": "7e5a7116-b917-4353-892f-f9432f3eeed4.material.mask",
 			"type": "material",
 			"title": "Hungry British Shorthair"
+		},
+		{
+			"uid": "7ed6c9c3-2127-4ab1-9ac5-0fca2c86ed98",
+			"type": "artwork",
+			"title": "Celestial Tapestry Metallic"
 		},
 		{
 			"uid": "7ef12e4c-a59f-40be-90b4-9789bfa93036.material.mask",
@@ -93602,6 +93777,11 @@
 			"uid": "83e44b38-e159-4b58-8625-9f881507143c.material.mask",
 			"type": "material",
 			"title": "Sack With Cocoa Powder"
+		},
+		{
+			"uid": "84382599-4344-46b7-baf4-70bd155c5926",
+			"type": "artwork",
+			"title": "Ancient Architect Restoration I Transmission"
 		},
 		{
 			"uid": "8439b762-ed5e-42a9-b345-8b8fd0b0924f.material.mask",
@@ -93999,6 +94179,11 @@
 			"title": "Colour Gallery Entrance Metallic"
 		},
 		{
+			"uid": "8cdd09ac-9259-4c71-adf2-bd86732b27fe",
+			"type": "artwork",
+			"title": "Western Observatory Emission Aligned"
+		},
+		{
 			"uid": "8d0092a4-0e0d-49f5-b86a-5cdfbc8918ee.material.mask",
 			"type": "material",
 			"title": "Glass Goblet With Beer"
@@ -94109,6 +94294,11 @@
 			"title": "Magpie Dodge Thickness"
 		},
 		{
+			"uid": "8ee17a60-eabd-4bd8-a1dc-68fecc1753ad",
+			"type": "artwork",
+			"title": "Archaeologist Albedo"
+		},
+		{
 			"uid": "8ef5c180-317d-47a3-bd72-e5fa5dc34b7a",
 			"type": "artwork",
 			"title": "Pickaxe Normal"
@@ -94147,6 +94337,11 @@
 			"uid": "8f90fd68-550a-4d3d-8569-2eb9acbfdcaa",
 			"type": "artwork",
 			"title": "Sleeping Magpie Registered Normal"
+		},
+		{
+			"uid": "8fb19182-65a7-4649-9f10-eab12aa5bdaf",
+			"type": "artwork",
+			"title": "Western Observatory Metallic"
 		},
 		{
 			"uid": "8fd43327-49d5-4b60-9ccf-0497157d69cb",
@@ -94192,6 +94387,11 @@
 			"uid": "905c3005-4f84-4593-ba43-0448190b0f07",
 			"type": "artwork",
 			"title": "Blue Pigment Jar Metallic"
+		},
+		{
+			"uid": "9087d77b-2699-4340-85e1-fe6ca140590b",
+			"type": "artwork",
+			"title": "R14 Sculpted Normal"
 		},
 		{
 			"uid": "90a167e6-05d6-42aa-adcb-486d8942989c",
@@ -94524,6 +94724,11 @@
 			"title": "Comet Mobile Albedo"
 		},
 		{
+			"uid": "993f9c52-5a46-4a18-9cfe-7eb96d8ef4bc",
+			"type": "artwork",
+			"title": "Celestial Tapestry Emissive"
+		},
+		{
 			"uid": "9943101a-11e3-420a-b788-4de4fcae565f.material.mask",
 			"type": "material",
 			"title": "Bedding"
@@ -94627,6 +94832,16 @@
 			"uid": "9c84752e-d7e5-4a9a-ac2b-8a87083648a4.material.mask",
 			"type": "material",
 			"title": "Raw Diamond"
+		},
+		{
+			"uid": "9d068855-5609-4ad7-aa63-abfbc6a549b8",
+			"type": "artwork",
+			"title": "R05 Sculpted Normal"
+		},
+		{
+			"uid": "9d0f1642-3dfc-42ef-ab44-ba62381a8957",
+			"type": "artwork",
+			"title": "R07 Sculpted Normal"
 		},
 		{
 			"uid": "9d471a30-4541-4dce-aff4-3fbbc5077ba5",
@@ -94787,6 +95002,11 @@
 			"uid": "a1f0b041-8559-4425-9979-f25145782938",
 			"type": "artwork",
 			"title": "Prepared Green Pigment Mixture Specular"
+		},
+		{
+			"uid": "a1fdcb86-95f6-4dc4-9dc6-206cb36a020b",
+			"type": "artwork",
+			"title": "Celestial Tapestry Glow"
 		},
 		{
 			"uid": "a1hsyntiy6ytccr3ow96qa0o",
@@ -94999,6 +95219,11 @@
 			"title": "Mossy Root Bench Normal"
 		},
 		{
+			"uid": "a78aad19-fc11-4076-af24-ecedebe4104b",
+			"type": "artwork",
+			"title": "R15 Sculpted Normal"
+		},
+		{
 			"uid": "a79ece9b-d25b-4cc6-a955-e8272677acc1",
 			"type": "artwork",
 			"title": "Burning Oven Embers Emission"
@@ -95087,6 +95312,11 @@
 			"uid": "a899cd9c-238b-4d61-ad49-3e6c1dbe1124.material.mask",
 			"type": "material",
 			"title": "Sewn Pillow With Coins"
+		},
+		{
+			"uid": "a8ac6b36-7abe-4b92-932b-074b24cb2471",
+			"type": "artwork",
+			"title": "Western Observatory Glow"
 		},
 		{
 			"uid": "a8bf9b60-ff72-45af-bf23-3d18eaf66e60",
@@ -95979,6 +96209,11 @@
 			"title": "Blue Dry Pigment Cauldron Specular"
 		},
 		{
+			"uid": "b7c05dea-b7f2-4dd2-a707-36581096b7ae",
+			"type": "artwork",
+			"title": "R06 Sculpted Normal"
+		},
+		{
 			"uid": "b7e086e0-2ac6-470b-840e-dc757f55ccdd",
 			"type": "artwork",
 			"title": "Firewood Specular"
@@ -95992,6 +96227,11 @@
 			"uid": "b816bd2b-84af-44a1-b3e4-a66b4cb1bc33.material.mask",
 			"type": "material",
 			"title": "Copper Bathtub With Soapy Water"
+		},
+		{
+			"uid": "b8529924-5ed1-430e-b3ab-e3769356af84",
+			"type": "artwork",
+			"title": "R01 Sculpted Normal"
 		},
 		{
 			"uid": "b85yg26lbxrcshdpi9c0cda3",
@@ -96104,6 +96344,11 @@
 			"title": "Burning Root Bench Emission"
 		},
 		{
+			"uid": "ba01485d-a4b9-46e4-a36e-5f118e2b5a6e",
+			"type": "artwork",
+			"title": "Ancient Architect Restoration I Albedo"
+		},
+		{
 			"uid": "ba06127f-cc4d-4344-b659-afb64a335cc9",
 			"type": "artwork",
 			"title": "Dwarf Having A Feast Roughness"
@@ -96187,6 +96432,11 @@
 			"uid": "bb7c3818-040f-4c6e-849a-06402ddefd84.material.mask",
 			"type": "material",
 			"title": "Wooden Sticks"
+		},
+		{
+			"uid": "bbc2b4e9-eec7-46a3-8d33-3c1ea049dbdf",
+			"type": "artwork",
+			"title": "R03 Sculpted Normal"
 		},
 		{
 			"uid": "bbf1ccd8-5680-44ca-875b-20ecebfdbe2c.material.mask",
@@ -97669,6 +97919,11 @@
 			"title": "Gallery Colour Swatch Folio Albedo"
 		},
 		{
+			"uid": "d4247176-0962-4eeb-9e87-52aa129de7e9",
+			"type": "artwork",
+			"title": "Celestial Tapestry Normal"
+		},
+		{
 			"uid": "d43f1a4b-b58a-42c9-afec-8c4abea95119",
 			"type": "artwork",
 			"title": "Dwarf Chopping Wood Transmission"
@@ -98224,6 +98479,11 @@
 			"title": "Colourful Mosaic Fragments Roughness"
 		},
 		{
+			"uid": "dfa090c7-ae08-4935-af63-482d69041a90",
+			"type": "artwork",
+			"title": "Crescent Filled Roughness"
+		},
+		{
 			"uid": "dfce7c7a-cabe-45bc-9d02-d00395c46184",
 			"type": "artwork",
 			"title": "Painter Easel Volume Normal"
@@ -98589,6 +98849,11 @@
 			"title": "Ornate Empty Picture Frame Normal"
 		},
 		{
+			"uid": "e48338f0-180e-4de8-b8a9-609c806e9e2a",
+			"type": "artwork",
+			"title": "Crescent Empty Normal"
+		},
+		{
 			"uid": "e4a16a0d-c06b-4c64-8ffe-5e7a941ae280",
 			"type": "artwork",
 			"title": "Ornamented Broken Waygate Normal"
@@ -98869,6 +99134,11 @@
 			"title": "Crop Market"
 		},
 		{
+			"uid": "eb77e10e-a0cf-4060-a453-467a4570f550",
+			"type": "artwork",
+			"title": "Crescent Empty Albedo"
+		},
+		{
 			"uid": "eb78ced2-1fe1-4779-95ee-db62b4e437d6",
 			"type": "artwork",
 			"title": "Spoiled Raw Game Meat Roughness"
@@ -99017,6 +99287,11 @@
 			"uid": "ed58db9c-ab96-43ab-9f81-517a7a72dbde.material.mask",
 			"type": "material",
 			"title": "Well Fed Pig"
+		},
+		{
+			"uid": "ed5b54d1-7f9e-4560-94b0-a63a601973ee",
+			"type": "artwork",
+			"title": "R02 Sculpted Normal"
 		},
 		{
 			"uid": "ed8iezw0x2dsev8yt15au9i3",
@@ -99324,6 +99599,11 @@
 			"title": "Arched Stair Door — Open Specular"
 		},
 		{
+			"uid": "f0bd192b-74d7-48b3-aa6e-01e97d8c5994",
+			"type": "artwork",
+			"title": "Western Observatory Thickness"
+		},
+		{
 			"uid": "f0beb0c2-6774-4849-bbc8-6859b360f41f",
 			"type": "artwork",
 			"title": "Sleeping Ghost Normal"
@@ -99579,6 +99859,11 @@
 			"title": "Cooking Blue Paint Normal"
 		},
 		{
+			"uid": "f581e5f5-c5a0-4a53-8e74-55b17f6bd4fa",
+			"type": "artwork",
+			"title": "Celestial Tapestry Roughness"
+		},
+		{
 			"uid": "f5946468-c30d-45da-9270-fabea92807b9",
 			"type": "artwork",
 			"title": "Cooking Red Paint Emission"
@@ -99607,6 +99892,11 @@
 			"uid": "f5ef4475-b6de-4945-929a-ec6ed7300818.material.mask",
 			"type": "material",
 			"title": "Grape Seed"
+		},
+		{
+			"uid": "f5f52739-24fb-4f5c-8a1a-db74cb4dbe9e",
+			"type": "artwork",
+			"title": "Crescent Filled Metallic"
 		},
 		{
 			"uid": "f5fa9bd4-724c-4d63-a8ea-a829383d3cdf",
@@ -99732,6 +100022,11 @@
 			"uid": "f83bef2e-71d2-45a1-924c-f115ad790814",
 			"type": "artwork",
 			"title": "Rose Albedo"
+		},
+		{
+			"uid": "f8849c26-a59b-4a9d-bc9e-6be8e237a161",
+			"type": "artwork",
+			"title": "Ancient Architect Restoration I Metallic"
 		},
 		{
 			"uid": "f88e60cb-f00f-44f4-b2e5-083fa57acaef.material.mask",
@@ -99864,6 +100159,11 @@
 			"title": "Vegetable Farm"
 		},
 		{
+			"uid": "fade814b-901e-44d1-b8a2-f57102a25387",
+			"type": "artwork",
+			"title": "R11 Sculpted Normal"
+		},
+		{
 			"uid": "fae5ef78-bc9a-4eae-a777-4e43fb80432c.material.mask",
 			"type": "material",
 			"title": "Sugar Beet Seed"
@@ -99882,6 +100182,11 @@
 			"uid": "fb0e1015-79e8-455c-ab9b-98bd212cbc8c",
 			"type": "artwork",
 			"title": "Magpie Dodge Albedo"
+		},
+		{
+			"uid": "fb103486-c5ff-429a-b82b-66c9f24954c7",
+			"type": "artwork",
+			"title": "R09 Sculpted Normal"
 		},
 		{
 			"uid": "fb1e4jt1jb1gdoxfs3bgdwey",
