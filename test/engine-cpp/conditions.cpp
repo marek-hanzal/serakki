@@ -61,8 +61,7 @@ RuntimeState state_from(const Json &source, const std::shared_ptr<RuntimeMemory>
                 ++item.counters.count;
             }
         }
-        state.item_order.push_back({static_cast<std::uint32_t>(state.item_slots.size()), 0});
-        state.item_slots.push_back(item);
+        static_cast<void>(state.append_item(item));
     }
     return state;
 }
@@ -181,31 +180,29 @@ void compiled_preflight_and_context() {
     facts.time = clock_time(1320.2501);
     auto owner = facts.item(0);
     owner.y = 2;
-    facts.item_slots.set(0, owner);
+    facts.write_item(facts.item_handle(0), owner);
     auto peer = facts.item(1);
     peer.space = owner.space;
     peer.x = 3;
     peer.y = 2;
     peer.hold_id = IdentityText{"held-peer", memory};
-    facts.item_slots.set(1, peer);
+    facts.write_item(facts.item_handle(1), peer);
     auto interior = peer;
     interior.id = IdentityText{"interior", memory};
     interior.space = IdentityText{"inventory", memory};
-    facts.item_slots.push_back(interior);
-    facts.item_order.push_back({2, 0});
     facts.spaces.push_back({interior.space, symbols->intern("home")});
     auto context = facts;
     context.spaces.set(0, {owner.space, symbols->intern("reset")});
-    context.item_order.pop_back();
+    static_cast<void>(facts.append_item(interior));
     auto context_blocker = peer;
     context_blocker.item_uid = symbols->intern("wall");
     context_blocker.y = 3;
-    context.item_slots.set(1, context_blocker);
+    context.write_item(context.item_handle(1), context_blocker);
     auto captured = facts;
     captured.counters.push_back({marks, {number(2.31), number(0), number(100)}});
     auto subject = captured.item(0);
     subject.counters = {2, 1};
-    captured.item_slots.set(0, subject);
+    captured.write_item(captured.item_handle(0), subject);
     ConditionEvaluator evaluator{config, memory};
     auto input = context_for(facts, captured, captured.item(0), context, observer);
     const auto check = [&](std::string_view uid, bool explain = false) {
@@ -296,8 +293,7 @@ void compiled_preflight_and_context() {
     blocked.id = IdentityText{"late-empty-blocker", memory};
     blocked.item_uid = symbols->intern("wall");
     blocked.y = 3;
-    facts.item_slots.push_back(blocked);
-    facts.item_order.push_back({3, 0});
+    static_cast<void>(facts.append_item(blocked));
     require(!check("layout").value().active,
             "Empty must remain a guard after a prior positive Pattern cell matched");
 }

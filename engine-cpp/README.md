@@ -97,6 +97,13 @@ silently change iteration, tie-breaking or first-occurrence semantics. Narrow
 storage is permitted only after range admission; large authored demands and
 geometry must remain bounded by concrete work rather than blind allocation.
 
+`RuntimeState` owns private Item slots, canonical handle order and the free list.
+By-value append/write and ordinal retirement are the sole Item storage writes,
+including hydration and unpublished native callbacks. Gameplay draft operations
+also mark changes and own facts/publication; direct storage calls do not publish.
+A failed multi-container mutation discards its enclosing draft. The Item boundary
+does not own the separately mutable Space registry or its authored definitions.
+
 ## Profiling and evidence
 
 Optimized native artifacts retain source symbols. Optional preallocated profiling

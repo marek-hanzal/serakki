@@ -34,7 +34,7 @@ class OwnerSlots {
         // Reference hints address canonical ordinals. A still-valid physical
         // handle could bypass a newborn alias now occupying this exact ordinal.
         if (*hint < state.item_count() && state.item(*hint).id == id) {
-            return state.item_order.at(*hint);
+            return state.item_handle(*hint);
         }
         if (first_mode_) {
             hint.reset();
@@ -47,7 +47,7 @@ class OwnerSlots {
         } else
             refresh(state);
         const auto chosen = by_id_.at(id.text());
-        return chosen ? std::optional{state.item_order.at(*chosen)} : std::nullopt;
+        return chosen ? std::optional{state.item_handle(*chosen)} : std::nullopt;
     }
 
   private:

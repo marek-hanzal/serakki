@@ -21,7 +21,7 @@
 namespace serakki {
 
 // One version of canonical values. A copy pins every population; a caller's draft
-// writes through set/push only. Canonical order is independent of physical slots.
+// writes through this owner's Item operations. Canonical order is independent of physical slots.
 // This owner does not admit or repair externally supplied data.
 struct RuntimeState {
   private:
@@ -37,8 +37,8 @@ struct RuntimeState {
 
   public:
     RuntimeState(const std::shared_ptr<RuntimeMemory> &memory, std::shared_ptr<SymbolTable> symbols)
-        : memory_(memory), symbols_(checked_symbols(std::move(symbols))), item_slots(memory),
-          item_order(memory), free_item_slots(memory), counters(memory), inventories(memory),
+        : memory_(memory), symbols_(checked_symbols(std::move(symbols))), item_slots_(memory),
+          item_order_(memory), free_item_slots_(memory), counters(memory), inventories(memory),
           schedules(memory), jobs(memory), spaces(memory), atmospheres(memory) {}
 
     GameTime time;
@@ -50,9 +50,12 @@ struct RuntimeState {
     bool speed_up_gameplay = false;
     bool has_atmosphere_overrides = false;
 
-    PagedArray<RuntimeItem> item_slots;
-    PagedArray<ItemHandle> item_order;
-    PagedArray<std::uint32_t> free_item_slots;
+  private:
+    PagedArray<RuntimeItem> item_slots_;
+    PagedArray<ItemHandle> item_order_;
+    PagedArray<std::uint32_t> free_item_slots_;
+
+  public:
     ReceiptStore<CounterReceipt> counters;
     ReceiptStore<InventoryBinding> inventories;
     ReceiptStore<ScheduleReceipt> schedules;
@@ -63,15 +66,26 @@ struct RuntimeState {
     [[nodiscard]] SymbolTable &symbols() const noexcept { return *symbols_; }
     [[nodiscard]] const std::shared_ptr<RuntimeMemory> &memory() const noexcept { return memory_; }
 
-    [[nodiscard]] std::size_t item_count() const noexcept { return item_order.size(); }
+    [[nodiscard]] std::size_t item_count() const noexcept { return item_order_.size(); }
+    [[nodiscard]] std::size_t item_slot_count() const noexcept { return item_slots_.size(); }
+    [[nodiscard]] ItemHandle item_handle(std::size_t ordinal) const {
+        return item_order_.at(ordinal);
+    }
+
+    // Hydration and unpublished callbacks share gameplay's storage owner. Draft
+    // helpers additionally mark changes and own facts/publication. A mutation
+    // exception discards its enclosing draft; these are not separate transactions.
+    [[nodiscard]] ItemHandle append_item(RuntimeItem value);
+    void write_item(ItemHandle handle, RuntimeItem value);
+    void retire_item(std::size_t ordinal);
 
     [[nodiscard]] const RuntimeItem &item(std::size_t ordinal) const {
-        const auto handle = item_order.at(ordinal);
+        const auto handle = item_handle(ordinal);
         return item(handle);
     }
 
     [[nodiscard]] const RuntimeItem &item(ItemHandle handle) const {
-        const auto &value = item_slots.at(handle.slot);
+        const auto &value = item_slots_.at(handle.slot);
         if (!value.id.present() || value.generation != handle.generation) {
             throw std::logic_error("Runtime order addresses a retired Item generation");
         }
@@ -85,7 +99,7 @@ struct RuntimeState {
         for (std::size_t ordinal = 0; ordinal < item_count(); ++ordinal) {
             const auto &candidate = item(ordinal);
             if (candidate.id == id && (!uid.present() || candidate.item_uid == uid)) {
-                return item_order.at(ordinal);
+                return item_handle(ordinal);
             }
         }
         return std::nullopt;

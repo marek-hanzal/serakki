@@ -637,7 +637,7 @@ Json Engine::diagnostics() const {
               {"job", sizeof(RuntimeJob)}}},
             {"storage",
              {{"items", state.item_count()},
-              {"slots", state.item_slots.size()},
+              {"slots", state.item_slot_count()},
               {"counterRows", state.counters.size()},
               {"liveCounterRows", state.counters.live_size()},
               {"scheduleRows", state.schedules.size()},

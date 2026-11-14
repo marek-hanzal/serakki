@@ -88,7 +88,7 @@ void atomic_publication_and_retirement() {
             "An event-only operation still owns one canonical transition");
 
     const auto pinned = runtime.state();
-    const auto retired = pinned.item_order.at(pinned.item_count() - 1);
+    const auto retired = pinned.item_handle(pinned.item_count() - 1);
     const auto retired_id = pinned.item(retired).id;
     const auto replacement =
         runtime.transact(config, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {

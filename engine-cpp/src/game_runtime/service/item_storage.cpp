@@ -1,36 +1,14 @@
 #include "game_runtime/service/item_storage.hpp"
 
-#include <limits>
-
 namespace serakki {
 ItemHandle append_item(RuntimeDraft &draft, RuntimeItem item) {
-    auto &state = draft.state;
-    ItemHandle handle;
-    if (state.free_item_slots.size() != 0) {
-        handle.slot = state.free_item_slots.at(state.free_item_slots.size() - 1);
-        handle.generation = state.item_slots.at(handle.slot).generation;
-        state.free_item_slots.pop_back();
-        item.generation = handle.generation;
-        state.item_slots.set(handle.slot, std::move(item));
-    } else {
-        if (state.item_slots.size() == std::numeric_limits<std::uint32_t>::max()) {
-            throw std::length_error("Runtime Item slot capacity exhausted");
-        }
-        handle.slot = static_cast<std::uint32_t>(state.item_slots.size());
-        item.generation = handle.generation;
-        state.item_slots.push_back(std::move(item));
-    }
-    state.item_order.push_back(handle);
+    const auto handle = draft.state.append_item(std::move(item));
     draft.touch();
     return handle;
 }
 
 void write_item(RuntimeDraft &draft, ItemHandle handle, RuntimeItem item) {
-    static_cast<void>(draft.state.item(handle));
-    if (item.generation != handle.generation) {
-        throw std::logic_error("Item value writes cannot change physical generation");
-    }
-    draft.state.item_slots.set(handle.slot, std::move(item));
+    draft.state.write_item(handle, std::move(item));
     draft.touch();
 }
 
@@ -40,7 +18,7 @@ void write_item_aliases(RuntimeDraft &draft, RuntimeItem item) {
         return;
     bool aliases = false;
     for (std::size_t ordinal = 0; ordinal < draft.state.item_count(); ++ordinal) {
-        const auto handle = draft.state.item_order.at(ordinal);
+        const auto handle = draft.state.item_handle(ordinal);
         if (handle != *first && draft.state.item(handle).id == item.id) {
             aliases = true;
             break;
@@ -71,7 +49,7 @@ void write_item_aliases(RuntimeDraft &draft, RuntimeItem item) {
         schedules.push_back(
             draft.state.schedules.at(static_cast<std::size_t>(item.schedule.begin) + offset));
     for (std::size_t ordinal = 0; ordinal < draft.state.item_count(); ++ordinal) {
-        const auto handle = draft.state.item_order.at(ordinal);
+        const auto handle = draft.state.item_handle(ordinal);
         const auto old = draft.state.item(handle);
         if (old.id != item.id)
             continue;
@@ -91,27 +69,7 @@ void write_item_aliases(RuntimeDraft &draft, RuntimeItem item) {
 }
 
 void retire_item(RuntimeDraft &draft, std::size_t ordinal) {
-    auto &state = draft.state;
-    const auto handle = state.item_order.at(ordinal);
-    const auto item = state.item(handle);
-    state.counters.release(item.counters);
-    state.inventories.release(item.inventories);
-    state.schedules.release(item.schedule);
-    RuntimeItem tombstone;
-    // Exhausted generations retire permanently instead of allowing an old handle
-    // to address a new identity after integer wraparound.
-    tombstone.generation = handle.generation;
-    if (handle.generation != std::numeric_limits<std::uint32_t>::max()) {
-        ++tombstone.generation;
-    }
-    state.item_slots.set(handle.slot, std::move(tombstone));
-    for (std::size_t index = ordinal + 1; index < state.item_order.size(); ++index) {
-        state.item_order.set(index - 1, state.item_order.at(index));
-    }
-    state.item_order.pop_back();
-    if (handle.generation != std::numeric_limits<std::uint32_t>::max()) {
-        state.free_item_slots.push_back(handle.slot);
-    }
+    draft.state.retire_item(ordinal);
     draft.touch();
 }
 } // namespace serakki

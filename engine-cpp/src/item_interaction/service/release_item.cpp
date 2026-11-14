@@ -13,7 +13,7 @@ ReleaseResult release_item(RuntimeDraft &draft, const ItemHold &hold) {
     if (item.hold_id != hold.hold_id)
         return ReleaseNoop{ReleaseNoopReason::successor_owns_hold, item.hold_id};
     for (std::size_t ordinal = 0; ordinal < draft.state.item_count(); ++ordinal) {
-        const auto alias = draft.state.item_order.at(ordinal);
+        const auto alias = draft.state.item_handle(ordinal);
         auto live = draft.state.item(alias);
         if (live.id != item.id)
             continue;

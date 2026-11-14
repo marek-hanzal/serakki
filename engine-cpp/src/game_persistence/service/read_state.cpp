@@ -310,11 +310,9 @@ RuntimeState compact(const DecodedState &source, const GameConfig &config,
             item.flags |= RuntimeItem::interaction_sequence_present;
             item.interaction_sequence = *interaction_sequence;
         }
-        if (result.item_slots.size() >= std::numeric_limits<std::uint32_t>::max())
+        if (result.item_slot_count() >= std::numeric_limits<std::uint32_t>::max())
             throw std::length_error("Runtime Item capacity exhausted");
-        const auto slot = static_cast<std::uint32_t>(result.item_slots.size());
-        result.item_slots.push_back(item);
-        result.item_order.push_back({slot, item.generation});
+        static_cast<void>(result.append_item(std::move(item)));
     }
     for (const auto &job : source.jobs)
         result.jobs.push_back({text(job.id), text(job.owner_item_id),

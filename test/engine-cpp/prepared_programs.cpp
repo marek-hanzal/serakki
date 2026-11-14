@@ -115,8 +115,7 @@ void defer_authored_operand_failures() {
     facts.counters.push_back({*charge, {CounterNumber::from_number(4).value(), {}, {}}});
     actor.flags = RuntimeItem::counters_present;
     actor.counters = {0, 1};
-    facts.item_slots.push_back(actor);
-    facts.item_order.push_back({0, 0});
+    static_cast<void>(facts.append_item(actor));
     ConditionEvaluator conditions{config, memory};
     TableContext context{*source_uid, facts, facts.item(0), actor.location(), actor.location(),
                          facts,       {}};

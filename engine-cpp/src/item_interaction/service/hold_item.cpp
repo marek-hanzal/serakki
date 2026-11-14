@@ -19,7 +19,7 @@ HoldResult hold_item(RuntimeDraft &draft, const BoardItemReference &reference,
     ItemHold hold{item.id,
                   IdentityText::prefixed("item-hold:", issue_identity(identity), draft.memory())};
     for (std::size_t ordinal = 0; ordinal < draft.state.item_count(); ++ordinal) {
-        const auto alias = draft.state.item_order.at(ordinal);
+        const auto alias = draft.state.item_handle(ordinal);
         auto live = draft.state.item(alias);
         if (live.id != item.id)
             continue;
