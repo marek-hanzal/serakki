@@ -20,13 +20,13 @@ InventoryDestruction destroy_inventories(RuntimeDraft &draft,
             if (row.owner_id && owners.contains(row.owner_id))
                 rooms.insert(row.id);
         }
+        if (rooms.size() == count)
+            break;
         for (std::size_t index = 0; index < draft.state.item_count(); ++index) {
             const auto &item = draft.state.item(index);
             if (rooms.contains(item.space))
                 owners.insert(item.id);
         }
-        if (rooms.size() == count)
-            break;
     }
     if (rooms.empty())
         return result;

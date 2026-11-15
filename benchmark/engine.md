@@ -6,12 +6,110 @@ The numeric comparison epoch uses numeric authored UIDs, separate safe53 runtime
 identities, one four-word world RNG and a sequential 100 ms step across all
 initialized step-start Spaces. The latest accepted C++ baseline includes the Board
 index, reusable full-validation scratch, program-specific index preparation,
-ThinLTO and direct pure-Counter Interval Sequences, image `5266e95eadd37ee1…`.
+ThinLTO, direct pure-Counter Interval Sequences and Inventory closure termination,
+image `ce001b9d4dea3e5b…`.
 Current reports prioritize **P50, P95, P99 and MAX**, with **AVG** as
 supplementary information. Counts or percentages above the 100 ms challenge
 remain visible. Percentiles belong to each run; ranges below do not pool samples
 or average percentiles. MAX is an observed sample, not a worst-case guarantee.
-Historical tables retain their original reporting format.
+Historical tables retain their original reporting format. Targeted gains may be
+accepted with explicit regressions elsewhere; every baseline retains the complete
+latency distribution and chosen tradeoff. Future improvements are evaluated from
+that measured state.
+
+### Accepted C++ optimization: Inventory closure termination — 2026-11-15
+
+The one candidate moves the existing room-count stability check from after the
+full Item scan to immediately after the Space scan. A first empty room set cannot
+add Item owners; after a growing iteration, all Items in the existing rooms have
+already been scanned. With unchanged canonical State inside the closure, a stable
+room set makes its final Item scan redundant. Downstream retirement, terminal
+capture, Jobs, navigation, Atmosphere and fact order stay unchanged. The native
+diff is one file, +2/-2 lines, net zero; no index or cleanup framework was added.
+
+Standalone source/safety review approved the exact diff. Actual native, release,
+sanitizer and lint gates passed; release and sanitizer ran all 11 owning phases.
+The 328-operation corpus passed 89 traces and 22 admission cases. Existing native
+Inventory recursion/evacuation, output, interaction and Runtime scenarios, plus
+the shared lifecycle corpus, cover empty/nested cleanup, Jobs, Atmosphere,
+retained snapshots and rollback; no new permanent or temporary test was needed.
+Both frozen images separately match every one of the 4,200 original oracle frames.
+
+Fresh Thin control A `e3ba084d…` has the accepted v6 source `83d4f111…`;
+B `ce001b9d…` has source `7b0ae3de…`. Ratios use this matched control, not
+the preceding accepted image's separate timing window. The frozen primary rule targeted fixed steps
+400/600/800/1000, selected from the previous immutable baseline before new timings:
+strong wins on at least three of four steps, both B samples below both A, at least
+5% reduction beyond A/B repeat spans, and the same strong target-set MAX win.
+Core must corroborate the direction; ordinary/legacy steps guard material repeated
+regressions. AVG has no minimum gain. Step association is not a measured CPU-share
+attribution to Replace.
+
+The one gameplay30 screen passed, with target-set MAX 10.323–10.428 ms →
+9.057–9.893 ms (8.68% mean reduction), and legacy passed its guard. The one planned
+four-world A/B/B/A then ran 350 warmup and 700 measured steps per process.
+Whole-command milliseconds, per-run ranges without pooled percentiles:
+
+| World | Variant | P50 | P95 | P99 | MAX | >100 ms / 700 | AVG |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Legacy 64 | A: control | 4.244–4.354 | 7.627–7.678 | 8.467–8.591 | 8.983–9.306 | 0 | 4.534–4.578 |
+| Legacy 64 | B: accepted | 4.061–4.088 | 6.906–7.002 | 7.830–7.858 | 8.443–8.542 | 0 | 4.295–4.310 |
+| Gameplay 30 | A: control | 0.422–0.425 | 2.329–2.390 | 2.873–3.060 | 9.995–11.263 | 0 | 0.579–0.581 |
+| Gameplay 30 | B: accepted | 0.423–0.425 | 2.176–2.207 | 2.978–3.156 | 9.395–9.416 | 0 | 0.575 |
+| Gameplay 100 | A: control | 1.658–1.992 | 9.690–9.920 | 13.814–14.229 | 92.865–93.836 | 0 | 3.048–3.063 |
+| Gameplay 100 | B: accepted | 1.764–2.486 | 9.470–10.010 | 12.852–12.935 | 79.000–79.942 | 0 | 2.962–2.971 |
+| Stress 192 | A: control | 6.396–10.359 | 52.041–52.252 | 76.741–78.950 | 918.815–934.401 | 5 | 17.199–17.362 |
+| Stress 192 | B: accepted | 6.619–7.072 | 53.284–53.383 | 71.501–72.301 | 774.590–781.884 | 5 | 16.610–16.633 |
+
+The full gameplay30 observation did not confirm the primary rule: only two of
+four target steps were strong wins. Its target-set MAX mean fell 11.51%, but the
+1.224 ms A–B difference did not exceed A's 1.268 ms repeat span. At 100 and 192,
+all four target steps were strong wins and target-set MAX fell 14.87% and 16.01%.
+At 192 both B P95 values are about 2.28% higher by the run-average ratio (both B values exceed both A values), and both still have
+five steps above 100 ms. There is no uniform percentile improvement or deadline
+claim. All 24 timing results retain exact work, final checkpoints and 14 block
+workloads. No additional timing window or second variant was run.
+
+**Accepted targeted tradeoff:** after seeing these observations, Marek explicitly
+changed the adoption policy to allow improvements of expensive spikes with modest
+regressions elsewhere, judged across the optimization sequence. The original
+full30 strict result remains INCONCLUSIVE; it is not relabeled PASS. The measured
+14.87%/16.01% MAX gains at 100/192 Spaces justify this two-line change under that
+new policy, with the higher 192 P95 retained in the next baseline. Medians at
+100/192 and P99 at 30 are mixed. Future recovery of these costs remains open work,
+not an assumed result. No new timing run or relaxed statistical calculation was
+used to produce a different measurement.
+
+Four separate aggregate-profile processes covered 1,050 steps each. A/B have
+identical final checkpoints, all 15 operation call/work-unit pairs, PMR request
+counts/byte traffic, upstream allocations/byte traffic and endpoint live bytes.
+At 30 Spaces both request 673,683 allocations / 385,516,888 bytes; legacy both
+request 15,899,832 / 6,402,660,436. This trial removed scans, not measured pool
+traffic. RSS and hardware cache-hit rates were not measured. Startup envelopes
+include addon loading, encoding, native Config preparation/restore and the first
+snapshot equality check; they do not isolate this cleanup or constructor cost:
+
+| World | A startup ms | B startup ms |
+| --- | ---: | ---: |
+| Legacy 64 | 53.033–55.347 | 53.141–54.703 |
+| Gameplay 30 | 36.950–37.902 | 36.122–36.576 |
+| Gameplay 100 | 107.686–109.460 | 107.337–108.687 |
+| Stress 192 | 347.256–363.902 | 355.751–359.002 |
+
+The source-equivalent primary default relink `d50d168d1ffef4ef…` passed fresh
+native/release (11 phases), debug-pair and 328-operation checks. All 196 source
+rows and 5,048 build rows/effective flags match measured B. Its sanitizer, lint
+and 4,200-frame proofs are explicitly reused; C is not retimed. Receipt:
+`.out/cpp-quest/remove-closure-integrated-default/receipt.json`.
+
+Raw proof: `.out/cpp-quest/remove-closure-20261115/`, including all five gate
+receipts, both complete trace proofs, 24 timing results, four separate allocation
+profiles, the exact two-line diff and the frozen 196-row source/native/dSYM/LTO
+bundles. The separate read-only Replace capture map confirms a source snapshot
+for later CounterTransfer and a second terminal snapshot for ItemRemoved; its
+admission timing and ownership were not changed in this trial. The registry keeps
+all eight previous events byte-for-byte; measured B `ce001b9d…` becomes the
+next baseline after separate primary default-relink validation.
 
 ### Accepted C++ optimization: pure Counter Sequences — 2026-11-15
 
