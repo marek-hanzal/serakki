@@ -19,6 +19,184 @@ accepted with explicit regressions elsewhere; every baseline retains the complet
 latency distribution and chosen tradeoff. Future improvements are evaluated from
 that measured state.
 
+### Rejected C++ trial: placement membership through Item ID lookup — 2026-11-15
+
+**Rejected; v10 remains current.** The candidate removes a redundant temporary
+placement hash set, but does not provide a convincing overall raw-CPU/tail gain.
+Whole-call 30-Space P95/P99 and 192-Space P99/MAX improve, as do Conditions Ultra
+P99/MAX. Those gains are acknowledged; this is not an all-metrics-must-improve
+rule. Original Ultra does not improve, 100-Space P99/MAX worsen, and legacy MAX
+worsens. For this bounded change, fewer pool requests do not outweigh that mixed
+latency result. No future optimization is credited against present regressions.
+
+Control A is the exact previously accepted **v10** native `3351345229df46eb…`,
+source `5d361237…`, reused without rebuilding. Rejected B is native `d4b4eab51e433918…`,
+source `4bb001b2…`, full input digest `88e72197…`. Compiler/SDK/header metadata and
+effective ThinLTO flags agree. Ratios use newly measured A/B in this experiment,
+not the earlier v10 wall-time window. The source and default native/release pair
+were restored to exact A after all measurements; the baseline registry retains
+its same 12 events and hash `c057ed23…`. Only this performance report is committed.
+
+**One bounded design.** The former first Spawn/Placed fact built a
+`(id, Space, UID, position)` set from all final Items. B calls the existing final
+snapshot's `find_item(id)`, then compares live UID, Space and cell. It takes that
+shortcut only when the already-built table's distinct-ID count equals Item count:
+its complete lookup preflight and maintained metadata establish uniqueness.
+Raw native duplicate IDs instead keep an any-occurrence full scan. That scan
+loads every row even after a match, preserving late malformed-row failure.
+No new index, payload mirror, public capability, whole-world validation, threading
+or inlining option was added. All other projection sets, reverse processing,
+repeated matching placement facts, terminal/lifecycle rules and unfiltered
+Move/interaction receipts stay unchanged.
+
+**Method.** Fixed sequential A1/B1/B2/A2 per case: **24 off processes**, no reruns
+or discarded outliers. Normal/legacy cases use unchanged kernel `a10f5038…`,
+Node v26.13.1 `a56388d5…`, 350 warmup + 700 measured 100 ms steps. Original and
+Conditions Ultra each retain their independent frozen input/kernel epochs,
+Node v26.13.0, 20 warmup + 100 measured steps. Every A/B within a case uses the
+same input/kernel/map/Node bytes. Different cases/cadences/Nodes are never pooled.
+Power/thermal/process context is retained; exclusive machine idleness is not
+claimed.
+
+The primary boundary is **whole command + UTF-8/JSON decode**, including index
+preparation/maintenance, canonical settlement, validation, fact projection and
+wire work. Core stops before wire output. Assertions, hashes and observer work
+are outside both timers. Ranges below are min–max of two per-run nearest-rank
+statistics. Delta compares arithmetic means of those two statistics, including
+two observed MAX values; this is not a pooled percentile or worst-case bound.
+
+**Uninstrumented whole-call distributions:**
+
+| Case / role | P50 ms | P95 ms | P99 ms | MAX ms | AVG ms | >100 ms / run |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ultra-64 / A | 244.249–251.444 | 1,064.106–1,098.271 | 2,593.223–2,708.878 | 2,650.425–2,761.877 | 370.116–381.800 | 74/100 |
+| ultra-64 / B | 248.068–249.117 | 1,070.581–1,103.843 | 2,668.521–2,716.604 | 2,697.117–2,721.322 | 374.360–381.747 | 74/100 |
+| ultra-64-conditions / A | 321.844–325.176 | 1,130.852–1,131.732 | 2,788.079–2,812.200 | 2,815.710–2,848.889 | 448.292–449.048 | 100/100 |
+| ultra-64-conditions / B | 323.167–325.229 | 1,131.300–1,148.727 | 2,731.893–2,739.677 | 2,734.812–2,760.385 | 442.069–444.447 | 100/100 |
+| gameplay-30 / A | 0.406–0.410 | 2.146–2.175 | 2.715–2.721 | 8.803–9.315 | 0.539–0.551 | 0/700 |
+| gameplay-30 / B | 0.407–0.409 | 2.097–2.099 | 2.569–2.621 | 9.005–9.019 | 0.532–0.538 | 0/700 |
+| gameplay-100 / A | 1.697–2.375 | 8.243–8.304 | 11.376–11.400 | 73.154–74.885 | 2.762–2.778 | 0/700 |
+| gameplay-100 / B | 1.709–2.372 | 8.122–8.159 | 11.776–11.887 | 76.445–89.959 | 2.769–2.792 | 0/700 |
+| gameplay-192 / A | 6.673–7.953 | 37.804–38.158 | 61.103–63.285 | 720.757–725.688 | 14.487–14.553 | 4–5/700 |
+| gameplay-192 / B | 7.493–7.594 | 37.650–37.942 | 59.747–60.170 | 708.983–713.938 | 14.376–14.459 | 4/700 |
+| small-world / A | 3.915–3.916 | 6.897–6.933 | 7.691–7.857 | 9.004–9.194 | 4.222–4.264 | 0/700 |
+| small-world / B | 3.843–3.863 | 6.848–6.852 | 7.493–7.736 | 8.210–12.986 | 4.158–4.168 | 0/700 |
+
+**Whole-call changes** (negative is faster):
+
+| Case, whole call | P50 | P95 | P99 | MAX | AVG |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ultra-64 | +0.30% | +0.56% | +1.57% | +0.11% | +0.56% |
+| ultra-64-conditions | +0.21% | +0.77% | -2.30% | -2.99% | -1.21% |
+| gameplay-30 | +0.01% | -2.90% | -4.53% | -0.52% | -1.85% |
+| gameplay-100 | +0.23% | -1.61% | +3.90% | +12.41% | +0.38% |
+| gameplay-192 | +3.16% | -0.49% | -3.59% | -1.63% | -0.70% |
+| small-world | -1.59% | -0.94% | -2.05% | +16.47% | -1.88% |
+
+The 100-Space whole P99 increases **3.90%**, 11.387604 → 11.831688 ms; MAX increases
+**12.41%**, 74.019271 → 83.201542 ms in the mean-of-two-MAX comparison. Both B P99
+and both B MAX values exceed both A repeats. B2's actual maximum **89.958500 ms**
+remains in the data. Legacy B2's actual **12.985541 ms** MAX also remains, versus
+A 9.003625–9.193667 ms, giving **+16.47%** in the same MAX-statistic comparison.
+No cause is inferred, and overlapping repeat ranges are not declared statistical
+noise. Original Ultra has no repeat-separated P95/P99/MAX benefit. Conditions
+P99/MAX improvements do separate from A, while its P95 increases 0.77%.
+
+**Uninstrumented core distributions:**
+
+| Case / role | P50 ms | P95 ms | P99 ms | MAX ms | AVG ms | >100 ms / run |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ultra-64 / A | 144.620–152.723 | 883.217–908.641 | 2,531.838–2,647.587 | 2,585.858–2,700.237 | 283.531–293.093 | 65/100 |
+| ultra-64 / B | 144.809–155.295 | 879.821–911.091 | 2,613.055–2,657.462 | 2,633.333–2,660.841 | 286.032–292.832 | 65/100 |
+| ultra-64-conditions / A | 226.063–226.800 | 939.449–941.536 | 2,719.909–2,730.157 | 2,734.477–2,783.563 | 359.908–360.152 | 90/100 |
+| ultra-64-conditions / B | 222.614–229.379 | 937.837–955.072 | 2,661.385–2,664.376 | 2,666.255–2,694.577 | 353.865–355.452 | 90/100 |
+| gameplay-30 / A | 0.273–0.281 | 0.874–0.882 | 1.149–1.160 | 7.083–7.592 | 0.361–0.371 | 0/700 |
+| gameplay-30 / B | 0.271–0.273 | 0.800–0.808 | 1.100–1.367 | 7.270–7.287 | 0.357–0.358 | 0/700 |
+| gameplay-100 / A | 1.325–1.333 | 3.453–3.503 | 8.414–8.604 | 66.453–68.483 | 1.850–1.862 | 0/700 |
+| gameplay-100 / B | 1.327–1.331 | 3.138–3.187 | 8.655–8.796 | 69.689–82.653 | 1.853–1.877 | 0/700 |
+| gameplay-192 / A | 5.839–5.849 | 17.985–18.416 | 50.058–51.778 | 694.080–699.129 | 10.425–10.494 | 4/700 |
+| gameplay-192 / B | 5.728–5.785 | 17.243–18.065 | 48.848–48.985 | 683.241–688.508 | 10.289–10.366 | 4/700 |
+| small-world / A | 3.045–3.045 | 5.721–5.839 | 6.367–6.466 | 8.101–8.183 | 3.385–3.416 | 0/700 |
+| small-world / B | 2.967–2.972 | 5.687–5.709 | 6.254–6.305 | 6.889–10.001 | 3.318–3.332 | 0/700 |
+
+**Separate allocation/operation observers.** Each normal case has A/B aggregate
+continuations with 350/700 steps and identical measured ordered-event digests,
+full final checkpoints and event counts; final checkpoints also match the normal
+oracle. Inputs contain Move and Replace programs. Actual counts include, for
+30/100/192 Spaces respectively, 4,200/14,000/80,640 Moves,
+1,230/4,004/12,556 spawned and the same counts of removed Items, plus
+2,160/7,200/41,472 Placed facts. These are facts, not a per-outcome attempt census.
+
+| Normal case | A logical requests | B logical requests | B−A requested bytes | B−A upstream calls |
+| --- | ---: | ---: | ---: | ---: |
+| small-world | 11,523,982 | 10,016,882 | -96,415,200 | -700 |
+| gameplay-30 | 493,272 | 436,424 | -3,638,272 | -22 |
+| gameplay-100 | 1,920,204 | 1,719,234 | -12,861,200 | -22 |
+| gameplay-192 | 8,116,126 | 7,432,850 | -43,729,312 | -22 |
+
+These are Runtime-pool cumulative counter deltas, including ending snapshot and
+diagnostic observation, not projection-only allocations, copied bytes or live
+RAM. `upstream` counts allocator calls, not OS page commitments. The stored
+`peakBytes` delta is a change of session high-water mark, not an absolute local
+operation peak; no native/process memory-peak or hardware cache-hit gain is claimed.
+
+| Normal case | A projection ms | B projection ms | A explicit scan visits | B explicit scan visits | Added lookup queries |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| small-world | 132.281 | 80.786 | 3,550,800 | 2,044,400 | +103,400 |
+| gameplay-30 | 15.960 | 14.506 | 873,770 | 816,944 | +3,396 |
+| gameplay-100 | 95.560 | 84.956 | 3,125,934 | 2,924,986 | +11,224 |
+| gameplay-192 | 429.988 | 401.562 | 10,721,122 | 10,037,868 | +54,058 |
+
+Projection still has 700 aggregate calls per case. Its explicit population scan
+visits decrease, and ID lookup queries increase. These inclusive clocks overlap
+other operation clocks and perturb execution; they are not substituted for the
+off latency table. Normal Tick lookup builds are zero in both roles. A cold
+projection can still build the existing index, so lower projection scan counters
+do not prove eliminated cold work or a proportional total speedup.
+
+A separate one-command placement observer covers cold lookup metadata after
+restore and metadata warmed by one same-cell relocation. The measured operation
+is another real same-cell `studio.relocateItem`, with exactly one Placed fact and
+unchanged Item population. Cold index build occurs in its body before projection;
+the whole command includes it. Warm setup changes revision/sequence/cursor, so
+cold↔warm is not an isolated index-build comparison. A/B equality is checked
+within each variant. There is one observation per variant, not a latency
+distribution or a cold CPU-cache claim. Before/ending snapshots and diagnostics
+are outside its timer but prewarm payload/output storage. An initial cheat-Spawn
+observer was rejected because that operation emits no Spawn fact; no off timing
+had started, and the failed diagnostic remains archived.
+
+**Proof and closure.** Candidate native/release and ASan+UBSan each pass all 11
+owning phases; C++ lint passes. The 328-operation/89-trace corpus and 22 independent
+admissions match TS. Candidate B separately matches all 4,200 original full oracle
+frames, including ordered replies, snapshots and negative zero; exact v10 control
+reuses its already-bound full-frame proof. Timed normal work/final checkpoints and
+all 120 Ultra step sequences/event counts plus final checkpoints/event digests
+match within each epoch. All source/artifact fences remain exact throughout.
+
+The temporary owning output extension proves cold/warm endpoint tuples, later
+same-ID occurrences with different UID/Space/cell, repeated final facts, Move
+eligibility, transient suppression, retained state/metadata and a matching prefix
+followed by an incomplete native row. A separate ASan+UBSan Runtime budget probe
+records **12 bad_alloc failures inside projection and one successful event-only
+commit**, with unchanged payload/RNG and no failed sequence/event publication.
+Retained metadata survives; logical and upstream allocations balance at retirement.
+It does not locate every failing allocation or prove exhaustive injection.
+
+Standalone source/necessity, harness, raw arithmetic and observer reviews retain
+their exact scope. Initial WIP build/probe/observer setup failures are archived;
+final gates completed before all 24 off timing processes. No new Windows,
+packaged application, renderer/IPC, TS/Rust performance or hardware-counter run
+is claimed. After rejection, all 196 compiled local source rows and the default
+native/release outputs match frozen v10 exactly; no candidate production or test
+code remains in the tracked tree.
+
+Evidence lives under `.out/cpp-quest/placement-lookup-20261115/`: `analysis.json`,
+`normal-timing/receipt.json`, `ultra-timing/receipt.json`, `observers/receipt.json`,
+`candidate/proof.json`, source/safety/harness/result reviews and `decision.json`.
+The rejected source, diff and native/debug pairs remain frozen for inspection.
+Existing initial, numeric and v10 baseline anchors are unchanged.
+
 ### Accepted C++ optimization: bounded COW ownership directories — 2026-11-15
 
 **Accepted v10:** native `3351345229df46eb…`, source `5d36123797cfd280…`.
