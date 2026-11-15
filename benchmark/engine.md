@@ -129,6 +129,62 @@ upstream destruction. The 5,225 evidence inputs remained unchanged. Final build
 receipt: `.out/cpp-quest/cpp-default-thin-current/gates/final-receipt.json`,
 `aa994735e8e98dbc…`. Local integration closure is recorded below.
 
+### Rejected C++ optimization: compact Job cohort — 2026-11-15
+
+The bounded candidate replaces the frozen full-Job vector and runnable-ID hash
+set with one sorted cohort containing ID, original slot, readiness and runnable
+flags. Original slots expire before completion; live-ID lookup and numeric sort
+remain. The only production diff is `advance_runtime.cpp`, +32/-20 lines. Fresh
+Thin control A `ac15a896…` uses the unchanged `f19aa6bf` source; B is `a5f50daf…`.
+These are experimental roles, not replacements for the registered `478edd7c…`.
+
+Both images matched the original oracle over all 4,200 steps separately. The
+candidate passed fresh native/release/sanitizer/lint gates, all 11 owning phases
+in each native check, and 328 differential operations across 89 traces plus 22
+admission cases. Independent source review found no P1/P2 for admitted Engine
+sessions. No new permanent scenario was needed.
+
+The predeclared screen uses completion-heavy legacy small-world as its primary
+and gameplay30 as its ordinary-world check. Each ran A/B/B/A with the unchanged
+kernel, inputs, Node 26.13.1 and whole-command boundary: 350 warmup plus 700
+measured steps per process. Ranges below are the two individual runs per role,
+including individual-run percentiles, in milliseconds:
+
+| World / role | Mean | P95 | P99 | Maximum |
+| --- | ---: | ---: | ---: | ---: |
+| Legacy 64, A | 4.252–4.350 | 7.188–7.198 | 8.159–8.197 | 8.788–9.168 |
+| Legacy 64, B | 4.268–4.567 | 7.165–7.613 | 8.156–8.462 | 8.660–9.953 |
+| Gameplay30, A | 0.661–0.673 | 2.589–2.654 | 3.534–4.012 | 10.569–10.697 |
+| Gameplay30, B | 0.656–0.674 | 2.639–2.688 | 3.529–3.698 | 10.597–10.825 |
+
+All eight runs matched final checkpoints, work and all 14 block workloads;
+none exceeded 100 ms. Legacy starts with 220 Jobs and completes 70,120 during
+700 measured steps; gameplay30 starts with 30 and completes 48. The primary's
+mean-of-run-means is 2.71% worse; both B means do not fall below both A means,
+so the acceptance rule fails. Gameplay30's 0.32% lower mean lies inside A's
+1.79% repeat spread. This does not establish a causal algorithmic slowdown.
+
+Four separate aggregate profiles cover 1,050 steps each, including warmup, and
+retain matching checkpoints and completion counts: 105,000 per legacy process,
+72 per gameplay30 process. Their allocation deltas are:
+
+| World | Logical requests A → B | Logical byte traffic A → B | Upstream allocations A → B |
+| --- | ---: | ---: | ---: |
+| Legacy 64 | 18,093,172 → 17,853,772 | 7,959,417,396 → 7,938,744,996 | 5,737 → 5,736 |
+| Gameplay30 | 2,298,688 → 2,261,938 | 1,487,399,408 → 1,484,845,808 | 1,423 → 1,423 |
+
+Logical requests fall 1.32%/1.60%; upstream byte traffic is
+402,618,880 → 402,536,936 and 74,095,504 → 74,095,504 respectively. These are
+instrumented pool counters and cumulative traffic, not resident RAM or a latency
+gain. The saved requests do not establish useful whole-command improvement.
+
+The candidate is **rejected**. The finite experiment stops after one variant;
+there is no second variant or broad 100/192 timing run, and no TS/Rust performance
+rerun. Production source and all six baseline registry events stay unchanged.
+Raw gates, frozen sources/artifacts, traces, screen results, allocation profiles
+and the decision are under `.out/cpp-quest/job-cohort-20261115/`. Hardware cache
+hit/miss rates were not measured.
+
 ### Final C++ profiling and allocation attribution — 2026-11-15
 
 The fresh default image `438ec6d5…` completed two separate gameplay30 profiles,
