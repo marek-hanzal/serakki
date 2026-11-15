@@ -21,6 +21,7 @@
 #include <string_view>
 #include <type_traits>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace serakki {
@@ -186,6 +187,7 @@ struct RuntimeState {
     [[nodiscard]] BoardOccupancyIndex &writable_board_occupancy() const;
     void update_board_occupancy(std::optional<BoardLocation> before,
                                 std::optional<BoardLocation> after) noexcept;
+    void retire_item_slot(ItemHandle handle);
 
   public:
     ReceiptStore<CounterReceipt> counters;
@@ -212,6 +214,8 @@ struct RuntimeState {
     [[nodiscard]] ItemHandle append_item(RuntimeItem value);
     void write_item(ItemHandle handle, RuntimeItem value);
     void retire_item(std::size_t ordinal);
+    // Retire all occurrences of these IDs, preserving survivor and free-slot order.
+    [[nodiscard]] std::size_t retire_items(const std::pmr::unordered_set<RuntimeId> &ids);
 
     [[nodiscard]] const RuntimeItem &item(std::size_t ordinal) const {
         const auto handle = item_handle(ordinal);

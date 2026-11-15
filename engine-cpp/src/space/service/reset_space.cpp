@@ -31,12 +31,7 @@ reset_space(RuntimeDraft &draft, RuntimeId space, Symbol space_uid, RuntimeId,
             discarded.insert(removed.back()->item.id);
         }
     }
-    for (std::size_t ordinal = 0; ordinal < draft.state.item_count();) {
-        if (discarded.contains(draft.state.item(ordinal).id))
-            retire_item(draft, ordinal);
-        else
-            ++ordinal;
-    }
+    retire_items(draft, discarded);
     RuntimeId canonical_space = space;
     for (std::size_t index = 0; index < draft.state.spaces.size(); ++index) {
         if (draft.state.spaces.at(index).id == space)

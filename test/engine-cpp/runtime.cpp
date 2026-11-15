@@ -253,7 +253,10 @@ void outer_publication() {
             "Rejected child changed published membership metadata or diagnostic work");
 }
 void numeric_slot_retirement() {
-    auto engine = numeric_fixture::started();
+    auto source = numeric_fixture::config();
+    source["items"]["1"]["interval"] = numeric_fixture::Json::parse(
+        R"([{"uid":700,"intervalMs":10000,"type":"sequence","outcome":[]}])");
+    auto engine = numeric_fixture::started(source);
     auto state = engine->snapshot().state;
     const auto handle = state.find_item(2);
     if (!handle)
@@ -279,6 +282,63 @@ void numeric_slot_retirement() {
                 std::ranges::equal(*distant, expected_remote),
             "Board directory lost canonical aliases or sized sparse safe53 IDs as addresses");
     const auto retained = state;
+    {
+        // Stable bulk compaction must agree with the existing single-retirement
+        // path even for aliases across Boards and interleaved surviving handles.
+        require(state.board_occupancy(1, state.config()).has_value() &&
+                    state.board_occupancy(remote, state.config()).has_value(),
+                "Bulk retirement setup did not prepare occupancy");
+        auto bulk = state, serial = state;
+        std::pmr::unordered_set<RuntimeId> discarded(state.memory().get());
+        discarded.insert({2, 4});
+        const std::array removed{state.item_handle(0), state.item_handle(1), state.item_handle(4),
+                                 state.item_handle(5)};
+        for (std::size_t ordinal = 0; ordinal < serial.item_count();) {
+            if (discarded.contains(serial.item(ordinal).id))
+                serial.retire_item(ordinal);
+            else
+                ++ordinal;
+        }
+        require(bulk.retire_items(discarded) == removed.size() && bulk.item_count() == 3 &&
+                    !bulk.board_population_diagnostics().built,
+                "Bulk retirement lost aliases or retained shifted membership");
+        const std::array<RuntimeId, 3> survivors{6, 8, 101};
+        for (std::size_t ordinal = 0; ordinal < survivors.size(); ++ordinal)
+            require(bulk.item(ordinal).id == survivors[ordinal] &&
+                        bulk.item_handle(ordinal) == serial.item_handle(ordinal) &&
+                        bulk.find_item(survivors[ordinal]) == serial.find_item(survivors[ordinal]),
+                    "Bulk compaction changed survivor order or physical lookup");
+        require(bulk.counters.live_size() == serial.counters.live_size() &&
+                    bulk.schedules.live_size() == serial.schedules.live_size() &&
+                    bulk.schedules.live_size() == 0 && state.item_count() == 7 &&
+                    state.counter(state.item(0), {10}) && state.item(0).schedule.count == 1,
+                "Bulk release changed retained receipts or leaked schedule ranges");
+        const auto local_mask = bulk.board_occupancy(1, bulk.config());
+        const auto remote_mask = bulk.board_occupancy(remote, bulk.config());
+        require(local_mask && remote_mask && (local_mask->rows[0] & 1U) == 0 &&
+                    (remote_mask->rows[0] & 1U) != 0 && state.find_item(2) == handle,
+                "Bulk retirement left stale occupancy or mutated the predecessor");
+        for (std::size_t index = 0; index < removed.size(); ++index) {
+            bool stale = false;
+            try {
+                static_cast<void>(bulk.item(removed[index]));
+            } catch (const std::logic_error &) {
+                stale = true;
+            }
+            RuntimeItem fresh;
+            fresh.id = 300 + index;
+            fresh.revision = 500 + index;
+            fresh.item_uid = {2};
+            fresh.space = 1;
+            fresh.x = static_cast<std::uint8_t>(index);
+            fresh.y = 4;
+            const auto actual = bulk.append_item(fresh), expected = serial.append_item(fresh);
+            const auto old = removed[removed.size() - index - 1];
+            require(stale && actual == expected && actual.slot == old.slot &&
+                        actual.generation != old.generation && bulk.find_item(fresh.id) == actual,
+                    "Bulk retirement changed free-slot order or admitted a stale generation");
+        }
+    }
     const auto built = state.board_population_diagnostics();
     auto live = state.item(local_alias);
     live.item_uid = {2};

@@ -226,11 +226,15 @@ storage is permitted only after range admission; large authored demands and
 geometry must remain bounded by concrete work rather than blind allocation.
 
 `RuntimeState` owns private Item slots, canonical handle order and the free list.
-By-value append/write and ordinal retirement are the sole Item storage writes,
+By-value append/write, ordinal and stable ID-set retirement own Item storage writes,
 including hydration and unpublished native callbacks. Gameplay draft operations
 also mark changes and own facts/publication; direct storage calls do not publish.
 A failed multi-container mutation discards its enclosing draft. The Item boundary
 does not own the separately mutable Space registry or its authored definitions.
+
+Reset captures terminal receipts first, then retires the selected IDs in canonical
+order through the same slot/release owner as individual removal. One stable
+handle-order compaction preserves survivors and subsequent LIFO physical reuse.
 
 Item ID lookup derives a private snapshot-local COW table. An 8-byte bucket holds
 only a fingerprint and the first canonical physical slot; 4-byte per-slot links

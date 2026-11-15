@@ -6,8 +6,9 @@ The numeric comparison epoch uses numeric authored UIDs, separate safe53 runtime
 identities, one four-word world RNG and a sequential 100 ms step across all
 initialized step-start Spaces. The latest accepted C++ baseline includes the Board
 index, reusable full-validation scratch, program-specific index preparation,
-ThinLTO, direct pure-Counter Interval Sequences, Inventory closure termination
-and incremental Any/empty Pattern occupancy masks, image `f3bb618bff36c90c…`.
+ThinLTO, direct pure-Counter Interval Sequences, Inventory closure termination,
+incremental Any/empty Pattern occupancy masks and stable bulk reset retirement,
+image `3c92ee4c297fa453…`.
 Current reports prioritize **P50, P95, P99 and MAX**, with **AVG** as
 supplementary information. Counts or percentages above the 100 ms challenge
 remain visible. Percentiles belong to each run; ranges below do not pool samples
@@ -16,6 +17,150 @@ Historical tables retain their original reporting format. Targeted gains may be
 accepted with explicit regressions elsewhere; every baseline retains the complete
 latency distribution and chosen tradeoff. Future improvements are evaluated from
 that measured state.
+
+### Accepted C++ optimization: Stable bulk retirement for one Space reset — 2026-11-15
+
+The bounded change replaces only reset_space's repeated Item retirement loop.
+It reuses the existing discarded-ID set, preserving raw/native alias semantics;
+one storage operation retires selected physical slots in canonical order and
+stably compacts surviving 8-byte handles with one read/write pass and tail trim.
+The common private slot helper retains counter/schedule release, lookup removal,
+occupancy maintenance, generation saturation and LIFO free-slot policy. Individual
+removal retains its canonical suffix erase. Terminal snapshots are captured first.
+No Job/Space array erasure, Inventory destruction algorithm, canonical iteration
+order, population framework, Range index, threading or inlining option changes.
+
+The five production files change +38/-7 lines;
+one existing native retirement scenario adds +61/-1 lines.
+That proof closes the specific batch gap: interleaved survivors and cross-Space
+raw aliases, warmed lookup/membership/occupancy, retained Counter/schedule ranges,
+stale generations and exact subsequent physical reuse agree with serial removal.
+Other reset, changed active geometry, paid Jobs, owned-room destruction,
+evacuation, retained results and late rollback proofs remain in their owners.
+No new permanent fixture framework or native test file was introduced.
+
+Standalone source and independent harness reviews passed. Actual release and
+sanitizer ran all 11 owning phases; native/lint and the 328-operation corpus
+(89 traces, 22 admission cases) passed. Each frozen A/B image separately matches
+all 4,200 original oracle frames. Setup/output-lock failures were archived; final
+source-bound gates passed before timing, without changing source to bypass them.
+
+Fresh same-root Thin A `8891caa2…` has accepted v8 source `ce6bdd0e…`;
+B `3c92ee4c…` has source `b02dab32…`, full input digest `19e22946…`.
+External compiler/SDK/Node-header rows and effective flags agree. Timing Node is
+v26.13.1 `a56388d5…`; original normal kernel `a10f5038…` is unchanged.
+Ratios use this matched A, not the older v8 image's separate timing window.
+Percentage changes compare means of the two per-run statistics, including MAX;
+the actual extrema stay visible separately and samples are never pooled.
+
+Six synthetic reset cases cover 30/192 Spaces, 9/289 target Items at the beginning
+of canonical order, plus 289-Item tail controls. Other Boards contain 196 Items
+on 17x17 cells. N=5,693/5,973 or 37,445/37,725; M=9/289 includes one scheduled
+marker per Board. All Items have a Counter; only markers have a 100 ms Interval
+with a center Any Pattern and empty outcome. One untimed advance prepares lookup,
+membership and every occupancy plane. These are isolated Item-heavy resets with
+no Jobs or owned Inventories; the semantic corpus covers those lifecycle edges.
+
+Every observation constructs from the **same restore bytes** before priming.
+Reusing a reset world would append its fresh Items at the end and silently turn
+the next prefix sample into a tail case. Exact prefix/tail position is checked
+from actual checkpoint order. Constructor, prime, pre-reset snapshots/diagnostics,
+all assertions and full checkpoint/reply hashing stay outside the reset timer;
+their costs remain in raw output. Snapshot/diagnostic calls prewarm the output
+buffer identically. This is a prepared reset, not cold startup or a full Game frame.
+
+One A/B/B/A per case runs 20 warmup and **100 measured reset observations** in each
+fresh process. The timer covers native studio.resetSpace plus UTF-8/JSON reply
+decode, including COW, ranges/index/free-list work, recreation, validation,
+publication and output. Every observation checks the frozen A oracle, all removed
+snapshots/events, complete survivor/newborn order and payloads, +2*M issued IDs,
+sequence, RNG and final checkpoint. These percentiles have only 100 observations
+per run; P99/MAX are sample statistics, not deadline guarantees. Ranges never pool
+percentiles:
+
+| Case / role | P50 ms | P95 ms | P99 ms | MAX ms | >100 ms /run | AVG ms (secondary) |
+|---|---:|---:|---:|---:|---:|---:|
+| reset-30-9-prefix / A | 0.673–0.686 | 0.748–0.783 | 0.781–0.881 | 0.826–0.883 | 0 | 0.680–0.697 |
+| reset-30-9-prefix / B | 0.559–0.618 | 0.630–0.684 | 0.662–0.739 | 0.667–0.794 | 0 | 0.567–0.621 |
+| reset-30-289-prefix / A | 3.511–3.518 | 3.692–3.702 | 3.744–3.763 | 3.895–6.034 | 0 | 3.546–3.558 |
+| reset-30-289-prefix / B | 0.962–0.986 | 1.044–1.057 | 1.120–1.704 | 1.721–3.375 | 0 | 0.983–1.010 |
+| reset-30-289-suffix / A | 1.032–1.095 | 1.154–1.265 | 1.677–2.911 | 1.765–3.178 | 0 | 1.055–1.148 |
+| reset-30-289-suffix / B | 0.966–0.973 | 1.095–1.099 | 1.226–1.250 | 1.700–1.733 | 0 | 0.983–0.987 |
+| reset-192-9-prefix / A | 4.120–4.165 | 4.502–4.590 | 4.790–4.892 | 4.799–5.480 | 0 | 4.193–4.244 |
+| reset-192-9-prefix / B | 3.807–4.015 | 4.583–4.647 | 4.781–4.957 | 4.828–5.487 | 0 | 3.905–4.075 |
+| reset-192-289-prefix / A | 21.244–21.480 | 21.826–22.829 | 22.047–25.001 | 22.287–31.495 | 0 | 21.276–21.769 |
+| reset-192-289-prefix / B | 3.980–3.994 | 4.295–4.672 | 4.514–5.126 | 4.828–5.353 | 0 | 4.040–4.091 |
+| reset-192-289-suffix / A | 4.141–4.151 | 4.898–4.957 | 5.097–5.190 | 5.253–5.380 | 0 | 4.244–4.263 |
+| reset-192-289-suffix / B | 4.172–4.175 | 4.648–4.898 | 5.068–5.125 | 5.795–17.329 | 0 | 4.231–4.371 |
+
+The frozen primary rule passes at 192/289 prefix, with >=10% repeat-separated
+P50/P95 improvement beyond both repeat spans; the 30/289 prefix also improves.
+For 30/289 prefix, P95 improves **71.58%**;
+for 192/289 prefix, P95 improves **79.92%**,
+P99 **79.51%**, MAX **81.07%**.
+At N=37,725/M=289, the old prefix loop performs 10,860,620 logical handle
+assignments; stable compaction moves 37,436 survivors, plus the existing tail
+retirement. This is an algorithmic operation count, not measured DRAM traffic or
+hardware cache-hit attribution. Tail/small-room outcomes remain visible above. In particular, 192/9 prefix P95
+regresses **1.53%**. The 192/289 suffix median/AVG regress **0.65%/1.12%**;
+its P95/P99 improve, but its MAX statistic worsens **117.47%**. B1 measured
+sample 16 is **17.328750 ms whole / 17.005916 ms core**, versus A maxima
+5.252791–5.380334 ms and B2 5.794959 ms. This observation remains in the data;
+no cause or ordinary-case cost is inferred from it, and no repeat was run to
+replace it. The targeted prefix gain is accepted with that larger relative
+suffix MAX loss explicitly, rather than presenting every reset as improved.
+
+The one planned original no-reset four-world control uses its usual **350 warmup /
+700 measured ticks** per process and exact original work/checkpoints. Do not pool
+or compare the absolute reset and normal distributions:
+
+| Case / role | P50 ms | P95 ms | P99 ms | MAX ms | >100 ms /run | AVG ms (secondary) |
+|---|---:|---:|---:|---:|---:|---:|
+| small-world / A | 3.856–3.893 | 6.544–6.552 | 7.247–7.376 | 7.905–8.018 | 0 | 3.995–4.021 |
+| small-world / B | 3.887–3.897 | 6.569–6.593 | 7.281–7.486 | 7.564–8.901 | 0 | 4.023–4.038 |
+| gameplay-30 / A | 0.401–0.404 | 1.999–2.166 | 2.435–2.618 | 8.739–8.821 | 0 | 0.511–0.526 |
+| gameplay-30 / B | 0.403–0.405 | 1.991–2.218 | 2.507–2.593 | 9.082–9.334 | 0 | 0.515–0.520 |
+| gameplay-100 / A | 1.480–1.579 | 8.831–8.910 | 11.727–12.350 | 75.292–75.324 | 0 | 2.632–2.657 |
+| gameplay-100 / B | 1.464–1.488 | 8.854–8.869 | 11.692–12.119 | 75.948–78.263 | 0 | 2.620–2.651 |
+| gameplay-192 / A | 5.285–5.432 | 47.460–47.502 | 63.933–65.084 | 738.903–741.783 | 5 | 14.633–14.780 |
+| gameplay-192 / B | 5.374–5.444 | 47.911–47.934 | 64.657–65.611 | 746.565–747.668 | 5 | 14.688–14.749 |
+
+No ordinary Tick speedup is inferred from the reset gain. Matched no-reset
+30-Space P95/MAX change +1.05% /
++4.87%; 192-Space P95/MAX
++0.93% /
++0.91%.
+Those observed regressions are accepted explicitly for the bounded reset burst
+gain and small storage API; no future optimization offsets them. All normal hard
+guards stay below their frozen thresholds. 192 still has five of 700 whole-command
+ticks above 100 ms in every run. There is no blanket improvement claim.
+
+Twelve separate aggregate observations (A/B for every reset case) match full A
+oracles and have identical request/upstream traffic, peaks, layout, occupancy
+work and operation calls/units. No persistent state/cache/scratch field was added;
+RuntimeState remains 936 bytes. For 192/289 prefix both roles make 41,483 pool
+requests / 2,259,480 requested bytes during reset; for the suffix 40,921 /
+1,977,696. These costs are included rather than attributed as free metadata work.
+The improvement removes repeated logical handle writes; it is not an allocation
+reduction. Logical resource counters and snapshot-local cache counts are not RSS
+or hardware cache measurements. Recursive owned-room retirement remains unchanged
+and has no measured speedup from this isolated case.
+
+Resets are uncommon in the intended games. The user reiterated that they should
+not consume further tuning time: this closes the one completed small change,
+with no further reset iteration or Inventory extension. Ordinary Tick and tail
+performance remain the priority; the reset gain is not a whole-game throughput
+claim.
+
+Default relink `79d1cdf9cae6…` passes new native/release/debug/corpus
+checks with all 196 source rows, all 5,048 native input rows and effective flags
+equal to B. B sanitizer/lint/oracle evidence is reused explicitly for identical
+inputs. Default C is not retimed; B is the v9 performance identity. All ten prior
+registry events and the initial comparison anchors remain byte-exact. Raw data,
+prepared cases, setup costs, exact proofs, reviews and decision live under
+`.out/cpp-quest/reset-bulk-20261115/`; default validation under
+`.out/cpp-quest/reset-bulk-integrated-default/`. No exclusive-idle, hardware-cache,
+RSS, IPC/render/save, packaged-app or Windows performance claim is made.
 
 ### Accepted C++ optimization: Incremental Board occupancy masks — 2026-11-15
 

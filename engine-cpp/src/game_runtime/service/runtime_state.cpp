@@ -609,6 +609,33 @@ void RuntimeState::write_item(ItemHandle handle, RuntimeItem value) {
 
 void RuntimeState::retire_item(std::size_t ordinal) {
     const auto handle = item_handle(ordinal);
+    retire_item_slot(handle);
+    item_order_.erase_at(ordinal);
+}
+
+std::size_t RuntimeState::retire_items(const std::pmr::unordered_set<RuntimeId> &ids) {
+    if (ids.empty())
+        return 0;
+    const auto count = item_count();
+    std::size_t kept = 0;
+    for (std::size_t ordinal = 0; ordinal < count; ++ordinal) {
+        const auto handle = item_handle(ordinal);
+        if (ids.contains(item(handle).id))
+            retire_item_slot(handle);
+        else {
+            if (kept != ordinal)
+                item_order_.set(kept, handle);
+            ++kept;
+        }
+    }
+    while (item_order_.size() > kept)
+        item_order_.pop_back();
+    return count - kept;
+}
+
+void RuntimeState::retire_item_slot(ItemHandle handle) {
+    // Bulk compaction retains dead tail handles until its final trim. Slot/receipt
+    // retirement and its derived metadata must never consult canonical ordinals.
     const auto value = item(handle);
     update_board_occupancy(value.location(), std::nullopt);
     board_population_.reset();
@@ -623,7 +650,6 @@ void RuntimeState::retire_item(std::size_t ordinal) {
     if (handle.generation != std::numeric_limits<std::uint32_t>::max())
         ++tombstone.generation;
     item_slots_.set(handle.slot, tombstone);
-    item_order_.erase_at(ordinal);
     if (handle.generation != std::numeric_limits<std::uint32_t>::max())
         free_item_slots_.push_back(handle.slot);
     item_lookup_ = std::move(lookup);

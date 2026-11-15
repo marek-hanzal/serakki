@@ -29,4 +29,9 @@ void retire_item(RuntimeDraft &draft, std::size_t ordinal) {
     draft.state.retire_item(ordinal);
     draft.touch();
 }
+
+void retire_items(RuntimeDraft &draft, const std::pmr::unordered_set<RuntimeId> &ids) {
+    if (draft.state.retire_items(ids) != 0)
+        draft.touch();
+}
 } // namespace serakki
