@@ -80,6 +80,15 @@ Rare Time/Atmosphere rolls are authored too; renderer, navigation, resets and
 owned Inventory growth are intentionally outside this bounded stress world.
 Full-Board Range counts and synchronized timers exaggerate pressure deliberately.
 
+`ultra-64-conditions` keeps that workload and adds four independent 100 ms
+Available gates per Item, each leading to an empty Sequence. Full and
+short-circuit AND/OR groups combine Counter, nested groups, Range and Pattern
+Rules. A false gate skips only its own empty plan. This exercises Condition work
+while retaining the ordinary movement, interaction, Job and lifecycle load.
+Use `argc cpp-profile-prepare --scenario ultra-64-conditions [addon]`; plain
+preparation still selects the original Ultra. Both freezes remain separate and
+native A/B comparisons use identical input/kernel bytes within each variant.
+
 `argc cpp-profile-prepare [addon]` freezes this input, the existing C++ image,
 matching dSYM/LTO files and the minified `engine-rust/benchmark-kernel.ts` runner.
 It does not build or time Rust/TypeScript. `argc cpp-profile <run> --mode

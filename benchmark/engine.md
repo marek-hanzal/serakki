@@ -7,16 +7,232 @@ identities, one four-word world RNG and a sequential 100 ms step across all
 initialized step-start Spaces. The latest accepted C++ baseline includes the Board
 index, reusable full-validation scratch, program-specific index preparation,
 ThinLTO, direct pure-Counter Interval Sequences, Inventory closure termination,
-incremental Any/empty Pattern occupancy masks and stable bulk reset retirement,
-image `3c92ee4c297fa453…`.
+incremental Any/empty Pattern occupancy masks, stable bulk reset retirement and
+bounded COW ownership directories with direct page reads, image `3351345229df46eb…`.
 Current reports prioritize **P50, P95, P99 and MAX**, with **AVG** as
 supplementary information. Counts or percentages above the 100 ms challenge
-remain visible. Percentiles belong to each run; ranges below do not pool samples
-or average percentiles. MAX is an observed sample, not a worst-case guarantee.
+remain visible. Percentiles belong to each run; ranges never pool samples. Any
+comparison of per-run statistics states its method. MAX is an observed sample,
+not a worst-case guarantee.
 Historical tables retain their original reporting format. Targeted gains may be
 accepted with explicit regressions elsewhere; every baseline retains the complete
 latency distribution and chosen tradeoff. Future improvements are evaluated from
 that measured state.
+
+### Accepted C++ optimization: bounded COW ownership directories — 2026-11-15
+
+**Accepted v10:** native `3351345229df46eb…`, source `5d36123797cfd280…`.
+This targets the sampled snapshot/root/page cost. The original direct page-pointer
+read path remains intact. Roots up to 32 pages own their pages directly; after
+promotion, roots retain 32-page ownership branches and borrow the same direct
+read index. A large-root fork still copies that index, but retains/releases
+branches instead of touching every value-page reference. Only a written branch
+and value page detach. Small arrays retain the original ownership path.
+
+The first branch pointer is inline in root metadata. Promotion transfers ownership
+edges rather than incrementing them again. A shared branch must detach before a
+page's reference count is inspected, including `prepare_write` for owning handles.
+Both internal indexes are updated together after allocation succeeds. Failed
+append can leave a valid promoted 32-page representation with unchanged logical
+size and values. Last-page retirement restores empty direct ownership. The owning
+README records these invariants; canonical order, RNG, IDs, rollback, validation,
+value-page size and public contracts stay unchanged.
+
+**Rejected first design.** An always-branched directory removed root scans but
+added a pointer hop to every read and branch allocation to small arrays. Its own
+24-process comparison improved Ultra but regressed realistic core medians by
+8.8–12.7%, with P99/MAX regressions. That measured design was rejected, not promoted.
+Its source, binaries and raw observations remain under `candidate/`,
+`normal-timing/`, `ultra-timing/` and `analysis-candidate1.json` in
+`.out/cpp-quest/cow-20261115/`. The tables here use only candidate2.
+
+**Condition stress sibling.** `ultra-64-conditions` adds four independent 100 ms
+Available gates per Item, each with an empty Sequence. Full and short-circuit
+AND/OR groups use Counter Rules, nested groups, full-Board Range and adjacent Any
+Pattern. True and false gates do not gate the original movement, interaction,
+production or lifecycle programs. The 60-step witness retains the same event
+census as original Ultra and `Items + active material Jobs = 15,744` throughout.
+This exercises those Condition paths, not every possible Condition feature.
+
+The original Ultra input `7a3fc8dd…` remains byte-identical to the historical
+profiler preparation below. Its frozen kernel is `9eb55ed6…`. The new sibling has
+input `261282bb…` / kernel `c1e9d37b…`; it is a separate comparison epoch. The kernel
+source did not change; schema admission of the optional flag changes the new
+bundle. Default preparation still selects original Ultra. Select the sibling with
+`mise exec -- argc cpp-profile-prepare --scenario ultra-64-conditions [addon]`.
+
+**Method and identity.** Fresh same-root ThinLTO control A `8281ab468038d46c…`
+has pre-COW source `539d2ec2…`; measured B is the accepted image above. Effective
+flags, compiler, SDK and external header rows agree. The historical v9 image
+`3c92ee4c…` and its one-run profile are preserved; gains below use the fresh matched
+A/B window, not subtraction of historical wall times. No compiler default changes.
+
+Each of six cases runs a fixed sequential **A1/B1/B2/A2**, 24 fresh processes total,
+without discarded outliers. Each Ultra process uses 20 warmup + 100 measured
+100 ms simulation steps, Node v26.13.0; original and sibling keep identical
+input/kernel/map bytes between their own A/B roles. Normal and legacy controls
+use their unchanged kernel `a10f5038…`, Node v26.13.1 `a56388d5…`, 350 warmup +
+700 measured steps per process. Different cases, Nodes and cadences are never
+pooled. The existing normal workload remains as documented in earlier sections.
+
+`core` measures `Engine::command`, including settlement, validation and fact
+projection, before wire output. `whole` includes native command, wire output and
+Node UTF-8/JSON decode. Assertions, hashes and event census are outside both.
+Tables give min–max of **two per-run statistics**, with nearest-rank percentiles.
+Delta compares the arithmetic means of those two statistics, including two MAX
+observations; it is not a pooled percentile or guaranteed worst-case bound.
+
+**Uninstrumented core distributions:**
+
+| Case / role | P50 ms | P95 ms | P99 ms | MAX ms | AVG ms | >100 ms / run |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ultra-64 / A | 216.382–228.364 | 1,281.237–1,347.549 | 3,072.719–3,253.697 | 3,177.297–3,288.514 | 413.737–432.281 | 74/100 |
+| ultra-64 / B | 138.806–140.328 | 844.622–849.399 | 2,412.486–2,412.797 | 2,423.811–2,436.095 | 270.120–270.955 | 65/100 |
+| ultra-64-conditions / A | 288.391–309.406 | 1,316.010–1,412.862 | 3,332.562–3,583.328 | 3,336.471–3,614.415 | 480.595–513.114 | 90/100 |
+| ultra-64-conditions / B | 225.565–229.607 | 935.212–940.532 | 2,658.559–2,669.737 | 2,667.388–2,671.114 | 355.197–356.167 | 90/100 |
+| gameplay-30 / A | 0.275–0.285 | 0.888–0.902 | 1.190–1.306 | 7.561–7.817 | 0.364–0.370 | 0/700 |
+| gameplay-30 / B | 0.283–0.284 | 0.885–0.899 | 1.174–1.213 | 7.535–7.537 | 0.369–0.370 | 0/700 |
+| gameplay-100 / A | 1.306–1.324 | 4.054–4.097 | 8.850–9.436 | 71.329–71.921 | 1.849–1.879 | 0/700 |
+| gameplay-100 / B | 1.303–1.303 | 3.502–3.536 | 8.848–8.952 | 68.469–68.826 | 1.789–1.798 | 0/700 |
+| gameplay-192 / A | 5.758–5.768 | 28.967–29.445 | 54.435–55.966 | 737.838–744.758 | 11.225–11.281 | 4/700 |
+| gameplay-192 / B | 5.676–5.871 | 18.281–18.610 | 49.850–51.294 | 666.031–673.064 | 10.151–10.326 | 4/700 |
+| small-world / A | 3.133–3.167 | 5.790–5.828 | 6.254–6.413 | 6.828–7.274 | 3.462–3.465 | 0/700 |
+| small-world / B | 3.103–3.112 | 5.811–5.876 | 6.439–6.509 | 6.679–6.806 | 3.438–3.442 | 0/700 |
+
+**Uninstrumented complete call distributions:**
+
+| Case / role | P50 ms | P95 ms | P99 ms | MAX ms | AVG ms | >100 ms / run |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ultra-64 / A | 314.607–323.908 | 1,458.767–1,531.142 | 3,135.431–3,307.593 | 3,230.176–3,351.388 | 498.408–519.594 | 74/100 |
+| ultra-64 / B | 232.919–233.142 | 1,029.957–1,030.649 | 2,464.810–2,465.668 | 2,485.166–2,500.167 | 354.939–355.524 | 74/100 |
+| ultra-64-conditions / A | 388.055–404.661 | 1,495.439–1,602.431 | 3,398.303–3,650.786 | 3,403.630–3,679.682 | 564.565–601.347 | 100/100 |
+| ultra-64-conditions / B | 325.351–331.603 | 1,132.422–1,135.895 | 2,733.046–2,737.346 | 2,735.220–2,745.456 | 444.515–444.847 | 100/100 |
+| gameplay-30 / A | 0.410–0.413 | 2.175–2.195 | 2.677–2.737 | 9.401–9.805 | 0.541–0.556 | 0/700 |
+| gameplay-30 / B | 0.406–0.413 | 2.194–2.212 | 2.736–3.112 | 9.299–9.393 | 0.552–0.556 | 0/700 |
+| gameplay-100 / A | 1.617–1.617 | 8.987–9.057 | 12.034–12.629 | 77.769–78.407 | 2.764–2.797 | 0/700 |
+| gameplay-100 / B | 1.633–2.201 | 8.283–8.555 | 11.836–12.116 | 74.787–75.106 | 2.683–2.698 | 0/700 |
+| gameplay-192 / A | 5.987–7.026 | 48.952–49.056 | 66.254–67.517 | 763.810–770.804 | 15.268–15.336 | 5/700 |
+| gameplay-192 / B | 6.102–6.634 | 38.466–38.640 | 61.073–62.703 | 689.223–698.647 | 14.207–14.355 | 4–5/700 |
+| small-world / A | 4.089–4.095 | 6.874–7.025 | 7.736–7.767 | 8.875–9.269 | 4.326–4.332 | 0/700 |
+| small-world / B | 4.026–4.072 | 6.907–6.943 | 7.630–7.851 | 8.244–8.298 | 4.300–4.306 | 0/700 |
+
+**Changes against the matched control** (negative is faster):
+
+| Case / boundary | P50 | P95 | P99 | MAX | AVG |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ultra-64 / core | -37.24% | -35.56% | -23.73% | -24.84% | -36.04% |
+| ultra-64 / whole | -27.01% | -31.08% | -23.48% | -24.25% | -30.21% |
+| ultra-64-conditions / core | -23.86% | -31.26% | -22.96% | -23.20% | -28.41% |
+| ultra-64-conditions / whole | -17.13% | -26.78% | -22.40% | -22.63% | -23.72% |
+| gameplay-30 / core | +1.30% | -0.36% | -4.34% | -2.00% | +0.74% |
+| gameplay-30 / whole | -0.45% | +0.81% | +8.03% | -2.68% | +0.95% |
+| gameplay-100 / core | -0.92% | -13.65% | -2.66% | -4.16% | -3.79% |
+| gameplay-100 / whole | +18.57% | -6.68% | -2.89% | -4.02% | -3.25% |
+| gameplay-192 / core | +0.18% | -36.84% | -8.38% | -9.68% | -9.02% |
+| gameplay-192 / whole | -2.13% | -21.33% | -7.47% | -9.56% | -6.67% |
+| small-world / core | -1.35% | +0.60% | +2.22% | -4.37% | -0.68% |
+| small-world / whole | -1.05% | -0.36% | -0.15% | -8.82% | -0.60% |
+
+Both Ultra cases improve P95/P99/MAX on both boundaries; every B observation of
+those per-run statistics is below both A repeats. Original Ultra core P95 is now
+844.622–849.399 ms, with MAX 2,423.811–2,436.095 ms: still far above the 100 ms
+challenge. Conditions does not reduce its count of >100 ms calls. Realistic
+192-Space core P95 improves 36.84%, while four measured core ticks per run still
+exceed 100 ms. Neither result is a deadline guarantee.
+
+**Accepted regressions remain visible.** Whole-call P99 at 30 Spaces increases
+8.03%, **2.706646 → 2.923958 ms** (+0.217312 ms); whole-call P50 at 100 Spaces
+increases 18.57%, **1.616667 → 1.916813 ms** (+0.300146 ms). Both exceed the control
+repeat span. No cause is inferred from these distributions. Core medians at
+30/192 Spaces increase 1.30%/0.18%; legacy core P95/P99 increase 0.60%/2.22%.
+The targeted tail gains are accepted with these costs; future work starts here,
+without credit for an assumed future fix. Whole-call P95/P99/MAX at 192 Spaces
+improve, and MAX improves for every normal/legacy control in this window.
+
+**Condition activity and allocator traffic.** Separate aggregate continuations
+match their off run's complete final checkpoint, ordered-event digest and all
+120 step sequences/event counts. Original Ultra records **2,130,857 Condition
+calls**, the sibling **8,173,345**: **6,042,488 additional calls**. Inclusive Condition
+clocks are 4,648/9,781 ms; query calls are 2,854,273/7,386,139. These operation
+clocks perturb execution and overlap. They prove live Condition pressure, not a
+standalone evaluator speedup; this change does not optimize Condition evaluation.
+
+Off-run PMR counters, measured interval only, A1/B1:
+
+| Case / role | Logical requests | Cumulative requested bytes | Upstream calls | Upstream allocated bytes | Session upstream peak bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ultra / A | 112,048,470 | 105,503,214,664 | 4,891 | 3,812,640,480 | 158,863,352 |
+| Ultra / B | 120,588,585 | 107,530,544,472 | 4,889 | 3,812,511,408 | 158,952,976 |
+| Conditions / A | 85,949,880 | 105,145,111,504 | 131,225 | 6,539,298,008 | 166,841,136 |
+| Conditions / B | 94,493,092 | 107,199,167,680 | 131,223 | 6,539,218,600 | 166,972,232 |
+
+Original Ultra logical requests increase 7.62% and requested bytes 1.92%; the
+speedup comes with extra branch/index management rather than fewer logical
+allocations. Avoided page-reference scans follow directly from ownership, but no
+hardware cache-hit or measured memory-bandwidth gain is claimed. Runtime pool
+upstream peaks remain about 159/167 MB. Whole Node RSS endpoints are 1.125/1.174 GB
+for original A/B and 1.258/1.099 GB for sibling A/B; these include the JS harness
+and JSON work, are not peaks, and do not measure native-engine-only memory.
+
+**Current residual bottlenecks.** A separate candidate2 Time Profiler continuation,
+with operation clocks off, matches the original Ultra off run's final checkpoint,
+ordered-event digest and all step event counts/sequences. Its 29,769 measured
+native-command samples attribute **30.42%** inclusively to COW/root/page/branch
+management, **29.48%** to Item lifecycle, **21.59%** to Job start/completion,
+**14.77%** to Condition/Range/Pattern, **14.47%** to movement/path/query,
+**5.72%** to wire output and **0.94%** to full validation. Shares overlap. They
+describe this image; comparison with the historical v9 sample shares is not a
+matched performance experiment.
+
+The four lifecycle peaks remain measured indexes 9/39/69/99 (steps30/60/90/120),
+with Item lifecycle on **83.31–85.38%** of their command stacks. COW management is
+43.50–46.01% inside those overlapping peaks. Repeated individual Item/Job scans
+and stable suffix movement remain the next measured targets, not an implemented
+change here. Their source paths are described in the preserved profiler section.
+
+Matched LLVM/dSYM resolution submits 3,208 offsets; 14 first functions remain
+unresolved, and 200/29,769 native leaf samples (**0.672%**) are unresolved. Filtering
+uses target PID, native UUID `91967773-3AE7-3677-9229-31CE60D2B2F4`, measured wall
+windows and native command stack; zero command samples fall outside those windows.
+Grouping matches function names, not parameter type names. The updated analyzer
+adds branch ownership functions; old evidence is unchanged. No new hardware
+counter recording or cache-hit percentage is claimed.
+
+**Correctness and evidence.** Actual native/release and ASan+UBSan each pass all
+11 owning phases; C++ lint passes. The TS/C++ corpus passes 328 operations,
+89 traces and 22 independent admissions. Both fresh A and B separately match
+all 4,200 original oracle frames, including ordered replies, full snapshots and
+negative zero. Every timed normal run matches the stored final checkpoint/work
+oracle; all Ultra A/B runs match within their own epoch on final checkpoint,
+ordered events and 120 per-step sequences/counts. Original Ultra also matches
+its historical final checkpoint and event digest. These are separate evidence
+boundaries, not a new TS/Rust performance comparison.
+
+The owning memory scenario now covers branch boundaries, retained small/large
+parents, `prepare_write` aliases, shrink/regrow, empty reuse and complete release.
+A temporary ASan+UBSan budget probe observes **27 upstream allocation failures**
+across shared write, 32→33 promotion and 64→65 branch append, plus hidden-tail
+pointee release. Logical sizes/values and parents survive, and memory retires.
+A warmed pool may satisfy logical allocations without going upstream: this is
+not exhaustive failure injection at every logical allocation site.
+
+Typecheck, dependency check (4,233 modules / 25,163 edges), scoped TypeScript lint,
+formatting and shell syntax pass; the one cohesive preset guard warning was
+reviewed and retained. Standalone source/safety, Conditions-source, harness and
+all-raw arithmetic reviews have no open P1/P2. The arithmetic review independently
+checks **12,000 core/whole pairs** and all 24 distributions. No Windows, packaged
+application, renderer/IPC or TS/Rust performance run is claimed.
+
+Raw timings, frozen source/native/release/debug pairs, rejected candidate, failure
+probes and review receipts live under `.out/cpp-quest/cow-20261115/`; key owners are
+`analysis-candidate2.json`, `actual-results-review.json`, `candidate2/proof.json`,
+`normal-timing-candidate2/receipt.json`, `ultra-timing-candidate2/receipt.json` and
+`observer-proof.json`. Aggregate runs are
+`.out/engine-cpp/profile/2026-11-15T20-55-31Z-ultra-64-aggregate/` and
+`2026-11-15T20-56-29Z-ultra-64-conditions-aggregate/`; sampling and attribution are
+`2026-11-15T21-00-46Z-ultra-64-time/`. The v10 registry event retains the previous
+11 events and original comparison anchors. The default native output is the
+measured B image, not a separately relinked unmeasured image.
 
 ### Ultra64 profiler: measured bottlenecks — 2026-11-15
 

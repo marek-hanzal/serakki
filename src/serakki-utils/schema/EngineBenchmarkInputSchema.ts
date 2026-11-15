@@ -17,6 +17,7 @@ export const EngineBenchmarkInputSchema = z
 		description: z.string(),
 		current: z.number().int().nonnegative(),
 		ultra: z.literal(true).optional(),
+		conditionStress: z.literal(true).optional(),
 		hubUids: z.array(IdSchema),
 		config: GameConfigSchema,
 		gameplay: gameplay.optional(),

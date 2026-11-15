@@ -11,6 +11,7 @@ import { StandaloneNodeViteConfig } from "~/application-build/config/StandaloneN
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { EngineBenchmarkScenarios } from "~/serakki-utils/constant/EngineBenchmarkScenarios";
 import { UltraEngineBenchmarkScenario } from "~/serakki-utils/constant/UltraEngineBenchmarkScenario";
+import { UltraConditionEngineBenchmarkScenario } from "~/serakki-utils/constant/UltraConditionEngineBenchmarkScenario";
 import { createEngineBenchmarkConfigFn } from "~/serakki-utils/fn/createEngineBenchmarkConfigFn";
 import { EngineBenchmarkResultSchema } from "~/serakki-utils/schema/EngineBenchmarkResultSchema";
 import type { EngineBenchmarkScenario } from "~/serakki-utils/type/EngineBenchmarkScenario";
@@ -184,6 +185,7 @@ const cases: readonly EngineBenchmarkScenario[] =
 		: [
 				...EngineBenchmarkScenarios,
 				UltraEngineBenchmarkScenario,
+				UltraConditionEngineBenchmarkScenario,
 			].filter(({ name }) => selected.includes(name));
 assert.equal(
 	cases.length,
@@ -394,6 +396,11 @@ for (const scenario of cases) {
 			name: scenario.name,
 			description: scenario.description,
 			current: scenario.current,
+			...(scenario.conditionStress
+				? {
+						conditionStress: true,
+					}
+				: {}),
 			...(scenario.ultra
 				? {
 						ultra: true,

@@ -837,12 +837,13 @@ cpp-benchmark() {
 }
 
 # @cmd Freeze Ultra input and an existing C++ image with its verified native symbols
+# @option --scenario[ultra-64|ultra-64-conditions] Stress scenario (default ultra-64)
 # @arg addon Path to a prebuilt native addon (default current C++ build)
 cpp-profile-prepare() {
 	local addon="${argc_addon:-.out/engine-cpp/native/serakki-engine.node}"
 	argc cpp-debug-check "$addon.debug.json" || return $?
 	tsc -p engine-rust/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
-	SERAKKI_BENCHMARK_CPP_ADDON="$addon" tsx engine-rust/benchmark-runner.ts --cpp-only --prepare-only ultra-64
+	SERAKKI_BENCHMARK_CPP_ADDON="$addon" tsx engine-rust/benchmark-runner.ts --cpp-only --prepare-only "${argc_scenario:-ultra-64}"
 }
 
 # @cmd Run finite C++ Ultra timing, liveness witness, operation clocks or native CPU sampling
@@ -852,8 +853,7 @@ cpp-profile-prepare() {
 cpp-profile() {
 	local run_dir profile_mode="${argc_mode:-timing}" steps="${argc_steps:-100}"
 	run_dir=$(cd "$argc_run" && pwd) || return $?
-	local output="$PWD/.out/engine-cpp/profile/$(date -u +%Y-%m-%dT%H-%M-%SZ)-ultra-64-$profile_mode"
-	local addon="$run_dir/native/serakki-engine.node" input="$run_dir/ultra-64.input.json"
+	local addon="$run_dir/native/serakki-engine.node" scenario
 	local runner="$run_dir/build/benchmark-kernel.mjs" level=off observation=sampled
 	case "$profile_mode" in
 		timing|time|counters) ;;
@@ -861,20 +861,27 @@ cpp-profile() {
 		aggregate) level=aggregate ;;
 		*) echo 'Expected timing, witness, aggregate, time or counters.' >&2; return 2 ;;
 	esac
-	node --input-type=module - "$run_dir" <<'JS' || return $?
+	scenario=$(node --input-type=module - "$run_dir" <<'JS'
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 const run = process.argv[2], manifest = JSON.parse(await readFile(resolve(run, "prepared.json"), "utf8"));
 const hashFn = async path => createHash("sha256").update(await readFile(resolve(run, path))).digest("hex");
-assert.equal(await hashFn("ultra-64.input.json"), manifest.cases.find(value => value.name === "ultra-64")?.hash, "Frozen input drift");
+assert.equal(manifest.cases.length, 1, "Expected one prepared Ultra scenario");
+const scenario = manifest.cases[0].name;
+assert.ok(["ultra-64", "ultra-64-conditions"].includes(scenario), "Unknown Ultra scenario");
+assert.equal(await hashFn(`${scenario}.input.json`), manifest.cases[0].hash, "Frozen input drift");
 assert.equal(await hashFn("build/benchmark-kernel.mjs"), manifest.bundleHash, "Frozen kernel drift");
 assert.equal(await hashFn("build/benchmark-kernel.mjs.map"), manifest.sourceMapHash, "Frozen source map drift");
 assert.equal(manifest.native?.path, "native/serakki-engine.node", "Expected C++ profiling preparation");
 assert.equal(await hashFn(manifest.native.path), manifest.native.sha256, "Frozen native image drift");
 assert.equal(await hashFn(`${manifest.native.path}.debug.json`), manifest.native.debugSha256, "Frozen native manifest drift");
+process.stdout.write(scenario);
 JS
+	) || return $?
+	local output="$PWD/.out/engine-cpp/profile/$(date -u +%Y-%m-%dT%H-%M-%SZ)-$scenario-$profile_mode"
+	local input="$run_dir/$scenario.input.json"
 	argc cpp-debug-check "$addon.debug.json" || return $?
 	mkdir -p "$output" || return $?
 	local -a artifacts=("$input" "$runner" "$runner.map" "$addon" "$addon.debug.json" "$run_dir/prepared.json" "$PWD/Argcfile.sh" "$(command -v node)")

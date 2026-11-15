@@ -22,9 +22,9 @@ struct PageCopyCounters {
 };
 
 // Canonical slot storage, not canonical iteration order. Copies pin immutable roots;
-// every write detaches the root and addressed page. Mutable references never escape,
-// so a later snapshot copy cannot be bypassed through an older mutable borrow.
-// Const references are borrowed only until a mutating call on that same array.
+// every write detaches its shared directory path and addressed page. Mutable references never
+// escape, so a later snapshot copy cannot be bypassed through an older mutable borrow. Const
+// references are borrowed only until a mutating call on that same array.
 template <typename T, std::size_t PageSize = 64> class PagedArray {
     static_assert(PageSize > 0);
     static_assert(std::is_nothrow_copy_constructible_v<T>);
@@ -38,17 +38,42 @@ template <typename T, std::size_t PageSize = 64> class PagedArray {
         std::array<T, PageSize> values{};
     };
 
+    // Small roots own pages directly. Large roots own branches and keep a flat
+    // borrowed read index; only the addressed branch exposes its page aliases.
+    static constexpr std::size_t branch_size = 32;
+    struct Branch {
+        Branch() = default;
+        Branch(const Branch &other) noexcept : count(other.count), pages(other.pages) {
+            for (std::size_t index = 0; index < count; ++index) {
+                ++pages[index]->references;
+            }
+        }
+        std::size_t references = 1;
+        std::size_t count = 0;
+        std::array<Page *, branch_size> pages{};
+    };
+
     struct Root {
-        explicit Root(std::pmr::memory_resource *memory) : pages(memory) {}
+        explicit Root(std::pmr::memory_resource *memory) : pages(memory), extra_branches(memory) {}
         Root(const Root &other, std::pmr::memory_resource *memory)
-            : size(other.size), pages(other.pages, memory) {
-            for (Page *page : pages) {
-                ++page->references;
+            : size(other.size), pages(other.pages, memory), first_branch(other.first_branch),
+              extra_branches(other.extra_branches, memory) {
+            if (first_branch != nullptr) {
+                ++first_branch->references;
+                for (auto *branch : extra_branches)
+                    ++branch->references;
+            } else {
+                for (auto *page : pages)
+                    ++page->references;
             }
         }
         std::size_t references = 1;
         std::size_t size = 0;
+        // Direct reads keep the original flat address path. In branched mode this
+        // vector borrows Page pointers; only branches own their reference edges.
         std::pmr::vector<Page *> pages;
+        Branch *first_branch = nullptr;
+        std::pmr::vector<Branch *> extra_branches;
     };
 
   public:
@@ -126,13 +151,7 @@ template <typename T, std::size_t PageSize = 64> class PagedArray {
         detach_root();
         const std::size_t offset = root_->size % PageSize;
         if (offset == 0) {
-            Page *page = create<Page>();
-            try {
-                root_->pages.push_back(page);
-            } catch (...) {
-                destroy(page);
-                throw;
-            }
+            append_page();
         }
         writable_page(root_->size / PageSize)->values[offset] = std::move(value);
         ++root_->size;
@@ -145,7 +164,20 @@ template <typename T, std::size_t PageSize = 64> class PagedArray {
         detach_root();
         const std::size_t next_size = root_->size - 1;
         if (next_size % PageSize == 0) {
-            release_page(root_->pages.back());
+            const auto page_index = next_size / PageSize;
+            if (root_->first_branch == nullptr) {
+                release_page(root_->pages.back());
+            } else if (page_index % branch_size == 0) {
+                release_branch(branch_at(page_index / branch_size));
+                if (page_index == 0)
+                    root_->first_branch = nullptr;
+                else
+                    root_->extra_branches.pop_back();
+            } else {
+                auto *branch = writable_branch(page_index / branch_size);
+                release_page(branch->pages[--branch->count]);
+                branch->pages[branch->count] = nullptr;
+            }
             root_->pages.pop_back();
         } else {
             // Hidden tail values must not retain retired identity payloads. Older
@@ -194,8 +226,13 @@ template <typename T, std::size_t PageSize = 64> class PagedArray {
 
     void release_root(Root *root) noexcept {
         if (root != nullptr && --root->references == 0) {
-            for (Page *page : root->pages) {
-                release_page(page);
+            if (root->first_branch != nullptr) {
+                release_branch(root->first_branch);
+                for (auto *branch : root->extra_branches)
+                    release_branch(branch);
+            } else {
+                for (auto *page : root->pages)
+                    release_page(page);
             }
             destroy(root);
         }
@@ -212,17 +249,94 @@ template <typename T, std::size_t PageSize = 64> class PagedArray {
         --root_->references;
         root_ = next;
         ++copies_.root_detachments;
-        copies_.copied_bytes += root_->pages.size() * sizeof(Page *);
+        copies_.copied_bytes += root_->pages.size() * sizeof(Page *) +
+                                root_->extra_branches.size() * sizeof(Branch *) +
+                                (root_->first_branch != nullptr ? sizeof(Branch *) : 0);
+    }
+
+    void release_branch(Branch *branch) noexcept {
+        assert(branch->references != 0);
+        if (--branch->references == 0) {
+            for (std::size_t index = 0; index < branch->count; ++index) {
+                release_page(branch->pages[index]);
+            }
+            destroy(branch);
+        }
+    }
+
+    Branch *&branch_at(std::size_t index) noexcept {
+        return index == 0 ? root_->first_branch : root_->extra_branches[index - 1];
+    }
+
+    Branch *writable_branch(std::size_t index) {
+        auto *branch = branch_at(index);
+        if (branch->references == 1) {
+            return branch;
+        }
+        auto *next = create<Branch>(*branch);
+        --branch->references;
+        branch_at(index) = next;
+        // copied_bytes includes both directory tiers; pages still count value pages only.
+        copies_.copied_bytes += sizeof(next->pages);
+        return next;
+    }
+
+    void append_page() {
+        if (root_->first_branch == nullptr && root_->pages.size() == branch_size) {
+            auto *branch = create<Branch>();
+            branch->count = branch_size;
+            for (std::size_t index = 0; index < branch_size; ++index)
+                branch->pages[index] = root_->pages[index];
+            // Transfer this root's edges; retained flat roots keep theirs. A later
+            // append failure may leave this valid large root with the same 32 pages.
+            root_->first_branch = branch;
+            copies_.copied_bytes += sizeof(branch->pages);
+        }
+        auto *page = create<Page>();
+        try {
+            root_->pages.push_back(page);
+            try {
+                if (root_->first_branch != nullptr) {
+                    const auto page_index = root_->size / PageSize;
+                    if (page_index % branch_size == 0) {
+                        auto *branch = create<Branch>();
+                        try {
+                            root_->extra_branches.push_back(branch);
+                        } catch (...) {
+                            destroy(branch);
+                            throw;
+                        }
+                        branch->pages[0] = page;
+                        branch->count = 1;
+                    } else {
+                        auto *branch = writable_branch(page_index / branch_size);
+                        branch->pages[branch->count++] = page;
+                    }
+                }
+            } catch (...) {
+                root_->pages.pop_back();
+                throw;
+            }
+        } catch (...) {
+            destroy(page);
+            throw;
+        }
     }
 
     Page *writable_page(std::size_t index) {
-        Page *page = root_->pages[index];
+        // A shared Branch can hide a second page owner even when Page.references is one.
+        Page *&entry = root_->first_branch != nullptr
+                           ? writable_branch(index / branch_size)->pages[index % branch_size]
+                           : root_->pages[index];
+        Page *page = entry;
+        assert(page == root_->pages[index]);
         if (page->references == 1) {
             return page;
         }
         Page *next = create<Page>(*page);
         next->references = 1;
         --page->references;
+        entry = next;
         root_->pages[index] = next;
         ++copies_.page_detachments;
         copies_.copied_bytes += sizeof(next->values);

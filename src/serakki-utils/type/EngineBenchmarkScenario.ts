@@ -3,6 +3,7 @@ export interface EngineBenchmarkScenario {
 	readonly description: string;
 	readonly current: number;
 	readonly ultra?: true;
+	readonly conditionStress?: true;
 	readonly gameplay?: {
 		readonly fill: number;
 		readonly activity: number;

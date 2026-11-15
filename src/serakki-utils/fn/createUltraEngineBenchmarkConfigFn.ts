@@ -1,4 +1,5 @@
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { EngineBenchmarkUids } from "~/serakki-utils/constant/EngineBenchmarkUids";
 import type { EngineBenchmarkScenario } from "~/serakki-utils/type/EngineBenchmarkScenario";
@@ -104,18 +105,20 @@ export const createUltraEngineBenchmarkConfigFn = (
 			counterFn(U.counters.energy, 1),
 		],
 	});
-	const boardRangeFn = () => ({
-		type: "range",
-		query: {
-			selector: {
-				type: "group",
-				groupUid: U.groups.active,
+	const boardRangeFn = () =>
+		({
+			type: "range",
+			query: {
+				selector: {
+					type: "group",
+					groupUid: U.groups.active,
+				},
+				distance: "any",
 			},
-			distance: "any",
-		},
-		min: 200,
-		max: 270,
-	});
+			min: 200,
+			max: 270,
+			not: false,
+		}) satisfies ConditionSchema.Node;
 	const items: Record<number, ItemSchema.Type> = {};
 	for (const role of [
 		{
@@ -206,6 +209,97 @@ export const createUltraEngineBenchmarkConfigFn = (
 		];
 		const freeLine = uidFn(),
 			materialLine = uidFn();
+		const groupFn = (
+			operator: "and" | "or",
+			children: ConditionSchema.Node[],
+		): ConditionSchema.Group => ({
+			type: "group",
+			uid: uidFn(),
+			title: "Condition stress",
+			operator,
+			children,
+		});
+		const pass = {
+			type: "counter",
+			counterUid: U.counters.gate,
+			min: 1,
+			minInclusive: true,
+			maxInclusive: true,
+			not: false,
+		} satisfies ConditionSchema.Node;
+		const fail = {
+			type: "counter",
+			counterUid: U.counters.gate,
+			max: 0,
+			minInclusive: true,
+			maxInclusive: true,
+			not: false,
+		} satisfies ConditionSchema.Node;
+		const absentRange = {
+			...boardRangeFn(),
+			min: 300,
+			max: 400,
+		};
+		const neighbor = {
+			type: "pattern",
+			not: false,
+			cells: [
+				{
+					dx: 1,
+					dy: 0,
+					expect: {
+						type: "any",
+					},
+				},
+			],
+		} satisfies ConditionSchema.Node;
+		// Independent empty plans evaluate gates without disabling the ordinary workload.
+		const stressConditions = scenario.conditionStress
+			? [
+					{
+						title: "Full AND",
+						root: groupFn("and", [
+							groupFn("or", [
+								fail,
+								pass,
+							]),
+							boardRangeFn(),
+							neighbor,
+						]),
+					},
+					{
+						title: "Short AND",
+						root: groupFn("and", [
+							fail,
+							boardRangeFn(),
+							neighbor,
+						]),
+					},
+					{
+						title: "Full OR",
+						root: groupFn("or", [
+							fail,
+							groupFn("and", [
+								pass,
+								fail,
+							]),
+							absentRange,
+							pass,
+						]),
+					},
+					{
+						title: "Short OR",
+						root: groupFn("or", [
+							pass,
+							boardRangeFn(),
+							neighbor,
+						]),
+					},
+				].map((condition) => ({
+					uid: uidFn(),
+					...condition,
+				}))
+			: [];
 		const parsed = ItemSchema.safeParse({
 			uid: role.uid,
 			title: `ultra:${role.name}`,
@@ -247,7 +341,10 @@ export const createUltraEngineBenchmarkConfigFn = (
 					min: 0,
 				},
 			],
-			conditions,
+			conditions: [
+				...conditions,
+				...stressConditions,
+			],
 			interval: [
 				// A due lifecycle retires this exact owner before its later Order can start work.
 				{
@@ -406,6 +503,13 @@ export const createUltraEngineBenchmarkConfigFn = (
 						},
 					],
 				},
+				...stressConditions.map((condition) => ({
+					uid: uidFn(),
+					intervalMs: 100,
+					available: condition.uid,
+					type: "sequence",
+					outcome: [],
+				})),
 			],
 			interactions: [
 				...(role.uid === a

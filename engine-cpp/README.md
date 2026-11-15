@@ -241,6 +241,24 @@ detaches affected storage, and a rejected nested draft cannot change its parent.
 Memory resources outlive every container and borrowed span using them. No arena
 reset or slot reuse can invalidate a live snapshot, native operation or output.
 
+`PagedArray` keeps the original flat pointer index for direct reads. Small roots
+own those value pages directly. Growing past 32 pages transfers their ownership
+to directory branches, with 32 pointers per branch; the flat index then borrows
+those addresses. Large-root copies retain branches instead of every value page.
+A write detaches its addressed branch before checking the page's owners, then
+updates both internal pointers without a fallible step. That order also exposes
+aliases inside owning handles to `prepare_write`. The first branch pointer lives directly in
+the root's metadata; further pointers use a vector.
+
+The owning mode follows `first_branch`, independently of shrinking size. A failed
+append after promotion may retain a valid large root over the same 32 pages; its
+logical values and size remain unchanged. Removing the final page resets the
+empty root to direct ownership. Complete branch retirement releases its root
+edge; partial retirement detaches that branch before editing it. Value-page size,
+canonical values/order and the root-identity witness stay unchanged. Copy counters
+retain root and value-page detachments; copied bytes include both directory tiers
+and the direct read index, not only payload bytes.
+
 Physical slots and canonical Item order are separate concerns. Removal cannot
 silently change iteration, tie-breaking or first-occurrence semantics. Narrow
 storage is permitted only after range admission; large authored demands and

@@ -26,8 +26,9 @@ void run_memory_tests() {
     {
         auto memory = std::make_shared<serakki::RuntimeMemory>(&upstream);
         {
+            constexpr std::uint32_t population = 600;
             serakki::PagedArray<Item, 8> world(memory);
-            for (std::uint32_t index = 0; index < 100; ++index) {
+            for (std::uint32_t index = 0; index < population; ++index) {
                 world.push_back({index, 1});
             }
             const auto original = world;
@@ -36,8 +37,8 @@ void run_memory_tests() {
                 outer.set(0, {0, 5});
                 auto rejected = outer;
                 rejected.set(0, {0, 99});
-                rejected.push_back({100, 99});
-                require(outer.at(0).counter == 5 && outer.size() == 100,
+                rejected.push_back({population, 99});
+                require(outer.at(0).counter == 5 && outer.size() == population,
                         "Rejected nested writes escaped to their parent");
                 world = outer;
                 outer.set(0, {0, 6});
@@ -47,18 +48,20 @@ void run_memory_tests() {
             require(original.at(0).counter == 1 && world.at(0).counter == 5,
                     "Published write mutated a retained predecessor");
             world.push_back(world.at(0));
-            require(world.at(100).counter == 5, "Aliased append lost its captured value");
+            require(world.at(population).counter == 5, "Aliased append lost its captured value");
             world.pop_back();
 
-            // Rejected drafts repeatedly touch two pages while the original stays alive.
+            // Rejected drafts touch distant directory branches while the original stays alive.
             // A leak or failure to recycle would keep increasing upstream allocations.
             const auto churn = [&world](std::uint32_t attempts) {
                 for (std::uint32_t index = 0; index < attempts; ++index) {
                     auto rejected = world;
                     rejected.set(0, {0, static_cast<std::int32_t>(index)});
-                    rejected.set(99, {99, static_cast<std::int32_t>(index)});
+                    rejected.set(population - 1,
+                                 {population - 1, static_cast<std::int32_t>(index)});
                     rejected.push_back({index, 0});
-                    require(world.size() == 100 && world.at(0).counter == 5,
+                    require(world.size() == population && world.at(0).counter == 5 &&
+                                world.at(population - 1).counter == 1,
                             "Repeated rollback changed canonical values");
                 }
             };
@@ -73,6 +76,49 @@ void run_memory_tests() {
         require(memory->requests().live_bytes == 0, "Retired snapshots retain logical allocations");
     }
     require(upstream.counters().live_bytes == 0, "Retired session retains pooled heap memory");
+
+    {
+        auto memory = std::make_shared<serakki::RuntimeMemory>();
+        {
+            serakki::PagedArray<std::shared_ptr<std::uint32_t>, 1> handles(memory);
+            for (std::uint32_t index = 0; index < 32; ++index)
+                handles.push_back(std::make_shared<std::uint32_t>(index));
+            const auto small = handles;
+            for (std::uint32_t index = 32; index < 65; ++index)
+                handles.push_back(std::make_shared<std::uint32_t>(index));
+            handles.prepare_write(31);
+            handles.set(31, std::make_shared<std::uint32_t>(310));
+            require(small.size() == 32 && *small.at(31) == 31 && *handles.at(31) == 310,
+                    "Directory promotion corrupted a retained small predecessor");
+            const auto retained = handles;
+            // A shared directory can hide a pointee owner until the addressed path detaches.
+            handles.prepare_write(32);
+            require(handles.at(32).use_count() > 1,
+                    "Write preparation hid a retained pointee owner");
+            auto replacement = std::make_shared<std::uint32_t>(*handles.at(32));
+            handles.set(32, replacement);
+            *replacement = 999;
+            require(*retained.at(32) == 32 && *handles.at(32) == 999,
+                    "Detached owning handle mutated a retained predecessor");
+            const auto before_tail = handles;
+            while (handles.size() > 31)
+                handles.pop_back();
+            handles.push_back(handles.at(0));
+            handles.push_back(std::make_shared<std::uint32_t>(700));
+            require(handles.size() == 33 && *handles.at(31) == 0 && *handles.at(32) == 700 &&
+                        before_tail.size() == 65 && *before_tail.at(32) == 999 &&
+                        *retained.at(32) == 32,
+                    "Directory retirement/regrowth corrupted a retained owning value");
+            while (handles.size() != 0)
+                handles.pop_back();
+            handles.push_back(std::make_shared<std::uint32_t>(901));
+            require(handles.size() == 1 && *handles.at(0) == 901 && before_tail.size() == 65 &&
+                        *before_tail.at(32) == 999 && *small.at(31) == 31,
+                    "Large-to-empty reuse corrupted a retained directory");
+        }
+        require(memory->requests().live_bytes == 0,
+                "Retired directory branches retained owning payload storage");
+    }
 
     {
         auto memory = std::make_shared<serakki::RuntimeMemory>();
