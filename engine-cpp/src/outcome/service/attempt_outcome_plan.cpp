@@ -23,29 +23,38 @@ void attempt_outcome_plan(RuntimeDraft &draft, ItemHandle handle, const OutcomeP
         if (!evaluate_runtime_condition(conditions, available, context, config).active)
             return;
     }
-    if (program.single_counter_pulse) {
-        // One leaf has no sibling writes or draws. Refusal precedes its write;
-        // later failures propagate to the enclosing command's rollback boundary.
-        ResolvedCounter counter{};
+    if (program.counter_sequence) {
+        // A later bad operand must not consume an earlier Counter's revision.
         {
             ProfileScope scope(profile, ProfileOperation::outcome, tick);
-            counter = prepare_counter_outcome(
-                owner, std::get<CounterOutcome>(program.outcomes.front().value), config);
-            scope.work_units(1);
+            for (const auto &leaf : program.outcomes)
+                static_cast<void>(
+                    prepare_counter_outcome(owner, std::get<CounterOutcome>(leaf.value), config));
+            scope.work_units(program.outcomes.size());
         }
         ProfileScope scope(profile, ProfileOperation::outcome, tick);
-        if (draft.state.space_definition(owner.space).present()) {
-            const auto live = draft.state.find_item(counter.item_id, counter.item_uid);
-            if (live) {
-                const auto applied = apply_counter_change(draft, *live, counter.counter_uid,
-                                                          counter.delta, config, identity);
-                if (!applied) {
-                    scope.work_units(1);
-                    return;
-                }
-            }
-            scope.work_units(1);
+        if (!draft.state.space_definition(owner.space).present())
+            return;
+        const auto live = draft.state.find_item(owner.id, owner.item_uid);
+        if (!live) {
+            scope.work_units(program.outcomes.size());
+            return;
         }
+        // Counter writes keep id/uid, hold, Space and slot stable. A refusal can
+        // only precede the first write; later exceptions reject the outer command.
+        std::uint64_t applied = 0;
+        for (const auto &leaf : program.outcomes) {
+            // This immutable program's operands were all admitted above.
+            const auto &counter = std::get<CounterOutcome>(leaf.value);
+            ++applied;
+            const auto result = apply_counter_change(draft, *live, *counter.counter_uid,
+                                                     *counter.delta, config, identity);
+            if (!result) {
+                scope.work_units(applied);
+                return;
+            }
+        }
+        scope.work_units(applied);
         return;
     }
     // Prime the producer before copies: body-only queries in sibling attempts

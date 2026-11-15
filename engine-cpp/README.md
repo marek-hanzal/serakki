@@ -25,15 +25,16 @@ State, ordered facts, results/errors, gameplay draws and externally issued
 identities must match the reference. Identity issuance stays outside rollback;
 gameplay entropy stays inside it. Canonical assignment follows settled validation.
 
-Outcome compilation records the immutable shape of a single unconditional Counter
-Sequence. After the existing held and timer-Available guards, that Interval pulse
-uses shared operand admission and the authoritative Counter writer directly.
-Self, UID, catalog and delta admission still precede the live-origin check. A
-single leaf has no sibling writes or draws to pin; expected refusal precedes its
-write, while other exceptions reach the enclosing command's rollback boundary.
-Both preparation/application profiling scopes remain. Other program shapes keep
-their ordinary table and savepoint. Shape classification never evaluates a gate
-or admits deferred Counter operands during Config preparation.
+Outcome compilation marks a nonempty pure Counter Sequence without leaf gates.
+After the held and timer-Available guards, every leaf completes shared Self, UID,
+catalog and delta admission before any write or revision is issued. Only then
+come the live-origin/owner checks and author-ordered Counter writes; deltas and
+facts remain separate. The Counter writer leaves id/uid, hold, Space and slot
+stable, so expected refusal can only precede the first write. Later exceptions
+reach the enclosing command's rollback boundary. Both preparation/application
+profiling scopes count the same leaves as the ordinary table. Other program
+shapes keep their table and savepoint. Shape classification evaluates no dynamic
+gate and admits no deferred Counter operands during Config preparation.
 
 macOS arm64 is the initial implementation, profiling and optimization platform.
 Windows remains a later portability target. Linux builds and tuning are outside

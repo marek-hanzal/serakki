@@ -592,11 +592,13 @@ const report = [
 	"",
 	"Core is TS advanceRuntimeElapsedFx versus native-reported command coreMs. Whole-call samples include the encoded byte request, request decode, canonical transaction, reply projection/encoding and reply decode. Command runs do not capture a full checkpoint per step; snapshot runs additionally capture, encode and decode the complete checkpoint. Hot runs observe population outside timing every 50 steps. Schema checks and differential comparisons are outside the timed interval. These are explicit instrumentation boundaries, not identical internal functions. This is a headless continuation benchmark; it excludes Worker/client queries, rendering and host saves.",
 	"",
-	"| Scenario | Engine | Boundary | Repeat | Items | Core mean ms | Core P95 ms | Core P99 ms | Core max ms | Core >100 ms % | Whole mean ms | Whole P95 ms | Whole P99 ms | Total s |",
-	"| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+	"P50, P95, P99 and MAX are the primary latency metrics; AVG is supplementary. Each row retains its own run's percentiles and percentage of steps above 100 ms. MAX is an observed sample, not a worst-case execution guarantee.",
+	"",
+	"| Scenario | Engine | Boundary | Repeat | Items | Core P50 ms | Core P95 ms | Core P99 ms | Core MAX ms | Core >100 ms % | Core AVG ms | Whole P50 ms | Whole P95 ms | Whole P99 ms | Whole MAX ms | Whole >100 ms % | Whole AVG ms | Total s |",
+	"| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
 	...results.map(
 		({ repeat, totalMs, result: r }) =>
-			`| ${r.core.name} | ${r.backend} | ${r.boundary} | ${repeat} | ${r.core.items} | ${numberFn(r.core.mean)} | ${numberFn(r.core.p95)} | ${numberFn(r.core.p99)} | ${numberFn(r.core.max)} | ${numberFn(r.core.overBudget)} | ${numberFn(r.adapter.mean)} | ${numberFn(r.adapter.p95)} | ${numberFn(r.adapter.p99)} | ${numberFn(totalMs / 1000)} |`,
+			`| ${r.core.name} | ${r.backend} | ${r.boundary} | ${repeat} | ${r.core.items} | ${numberFn(r.core.p50)} | ${numberFn(r.core.p95)} | ${numberFn(r.core.p99)} | ${numberFn(r.core.max)} | ${numberFn(r.core.overBudget)} | ${numberFn(r.core.mean)} | ${numberFn(r.adapter.p50)} | ${numberFn(r.adapter.p95)} | ${numberFn(r.adapter.p99)} | ${numberFn(r.adapter.max)} | ${numberFn(r.adapter.overBudget)} | ${numberFn(r.adapter.mean)} | ${numberFn(totalMs / 1000)} |`,
 	),
 	"",
 	`Source: ${head}; input hash: ${sourceHash}; raw results and frozen bundle: \`.out/engine-${includeCpp ? "cpp" : "rust"}/benchmark/\`.`,

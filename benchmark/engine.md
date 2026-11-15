@@ -6,9 +6,108 @@ The numeric comparison epoch uses numeric authored UIDs, separate safe53 runtime
 identities, one four-word world RNG and a sequential 100 ms step across all
 initialized step-start Spaces. The latest accepted C++ baseline includes the Board
 index, reusable full-validation scratch, program-specific index preparation,
-ThinLTO and direct single-Counter Interval pulses, image `98d5be3a38cef3bc…`.
-Its C++-only A/B results follow below. The original
-three-engine index reference remains:
+ThinLTO and direct pure-Counter Interval Sequences, image `5266e95eadd37ee1…`.
+Current reports prioritize **P50, P95, P99 and MAX**, with **AVG** as
+supplementary information. Counts or percentages above the 100 ms challenge
+remain visible. Percentiles belong to each run; ranges below do not pool samples
+or average percentiles. MAX is an observed sample, not a worst-case guarantee.
+Historical tables retain their original reporting format.
+
+### Accepted C++ optimization: pure Counter Sequences — 2026-11-15
+
+The direct Interval path now handles any nonempty Sequence consisting only of
+Counter leaves without leaf Available gates. Immutable Config preparation records
+its shape; held/header admission still happens once. Every leaf completes Self,
+UID, catalog and delta preparation before any write or identity issuance. The
+existing writer then applies separate deltas in authored order, including repeated
+Counters, saturation, no-ops, revisions and facts. It leaves identity, hold, Space
+and Item slot stable, so expected refusal can only precede the first write; later
+exceptions reach the outer transaction rollback. Both Outcome profile scopes and
+work units remain. Other shapes retain the general table/savepoint path. The
+three-file native change is +34/-23 lines, net +11; no new runtime framework.
+
+All four actual native/release/sanitizer/lint gates passed, including 11 owning
+phases in release and sanitizer. The 328-operation corpus passed 89 traces and
+22 admission cases. Six temporary native A/B cases additionally cover late catalog
+and delta failure before earlier writes/IDs, false-header suppression, repeated
+Counter saturation and separate ordered facts, and off/aggregate/trace profiles.
+Their complete results match. Two initial probe-harness mistakes (the expected
+error text and omitted trace capacity) are preserved; neither changed production
+source. Both frozen images independently match all 4,200 original oracle frames.
+
+Fresh Thin control A `fc4d6f7e…` has the previous accepted single-Counter source;
+measured B is `5266e95e…`. These ratios use that matched control, not the previous
+report's timing window or the old general path. Under the predeclared mean-based trial gate, the gameplay30 screen improved
+12.32% beyond its 0.46% A-repeat spread; legacy improved 2.16%. The single planned
+full four-world A/B/B/A then used 350 warmup and 700 measured steps per process.
+Whole-command milliseconds, with individual-run ranges rather than pooled
+percentiles. P50/P95/P99/MAX are primary; AVG is supplementary:
+
+| World | Variant | P50 | P95 | P99 | MAX | >100 ms / 700 | AVG |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Legacy 64 | A: previous | 3.919–3.973 | 7.037–7.155 | 7.965–8.218 | 8.758–9.059 | 0 | 4.149–4.205 |
+| Legacy 64 | B: accepted | 3.934–3.967 | 6.954–6.979 | 7.822–7.931 | 8.240–8.276 | 0 | 4.090–4.116 |
+| Gameplay 30 | A: previous | 0.437–0.443 | 2.376–2.428 | 3.165 | 10.107–10.192 | 0 | 0.597–0.601 |
+| Gameplay 30 | B: accepted | 0.413 | 2.062–2.084 | 2.644–2.772 | 9.596–9.785 | 0 | 0.528–0.532 |
+| Gameplay 100 | A: previous | 1.648–1.665 | 15.639–15.923 | 17.961–18.129 | 99.795–140.918 | 0–1 | 4.201–4.337 |
+| Gameplay 100 | B: accepted | 1.509–1.711 | 8.976–9.078 | 13.128–13.561 | 86.152–86.415 | 0 | 2.691–2.876 |
+| Stress 192 | A: previous | 6.277–8.761 | 127.891–129.638 | 147.837–156.409 | 928.664–968.960 | 38 | 33.713–35.193 |
+| Stress 192 | B: accepted | 5.363–6.126 | 48.621–48.698 | 71.505–72.431 | 849.132–867.375 | 5 | 15.729–15.738 |
+
+Both B P95, P99 and MAX values are below both A values in all four worlds.
+P50 improves in both runs at 30 and 192 Spaces; legacy ranges overlap and 100 is
+mixed (B1 1.711 ms versus A 1.648–1.665 ms, B2 1.509 ms). This is not a uniform
+median improvement. Supplementary AVG reductions are 1.78% / 11.47% / 34.80% /
+54.33% for legacy / 30 / 100 / 192. Both B averages are below both A averages at
+core and whole boundaries; the predeclared gameplay30 mean gain exceeds its
+0.58% A-repeat spread. At 100 Spaces B observed zero overruns, with maxima
+86.415/86.152 ms. At 192 both B runs reduced overruns from 38 to 5 of 700 steps
+(5.43% → 0.71%), but maxima remain 867.375/849.132 ms. A fixed 100 ms per-step
+deadline remains unproven. All 24 timing results retain identical work, final
+checkpoints and 14 block workloads. The harness and headless timer boundaries
+are unchanged; no TS/Rust performance rerun was needed.
+
+The runtime dispatch is inside the command timer. Cold classification is inside
+the separately recorded startup envelope, including addon loading, encoding,
+native Config preparation/restore and initial snapshot equality. These full
+startup ranges do not isolate the classifier's cost; larger B1 observations at
+100/192 Spaces are retained rather than claimed as a startup improvement:
+
+| World | A startup ms | B startup ms |
+| --- | ---: | ---: |
+| Legacy 64 | 50.077–50.111 | 49.610–49.970 |
+| Gameplay30 | 33.319–33.377 | 33.734–34.051 |
+| Gameplay100 | 99.579–99.853 | 100.608–106.026 |
+| Gameplay192 | 326.236–330.893 | 330.419–349.631 |
+
+Four separate aggregate-profile processes cover 1,050 steps each, including
+warmup, with equal final checkpoints and all 15 operation call/work-unit pairs.
+Whole-engine PMR request counts at 30 Spaces fall from 1,621,800 to 673,683;
+requested-byte traffic falls from 1,014,795,752 to 385,516,888. Upstream allocations
+fall from 1,423 to 1,007, with byte traffic 74,095,504 → 73,145,488. Legacy request
+counts fall 17,172,668 → 15,899,832 and requested bytes
+7,231,047,220 → 6,402,660,436; its 5,737 upstream allocations are unchanged.
+Endpoint live bytes are unchanged in both worlds. These counters measure traffic
+through the reusable pool, not retained gigabytes, RSS or hardware cache hits;
+instrumented elapsed time is not a latency result.
+
+Independent read-only reviews recomputed all 24 raw timing results (16,800
+core/whole sample pairs and 336 blocks), both complete 4,200-frame traces and the
+allocation arithmetic. Initial scheduled roots eligible by shape have length-1 /
+length-3 counts 220/220 in legacy, 704/704 at 30 Spaces, 2,624/2,624 at 100 and
+9,991/9,991 at 192. Length-1 already qualified in A. These are initial immutable
+shape counts, not executed attempts or hits; held/header guards can suppress work.
+
+Raw evidence is under `.out/cpp-quest/counter-sequence-20261115/`; measured source
+`83d4f111fc305d49…`, input digest `1434663ed969c993…`, paired native/dSYM/LTO and
+196 source rows are preserved. The source-equivalent primary default relink `b74aef225190d006…` passed fresh
+native/release (11 phases), debug-pair, 328-operation and six-case probe checks.
+All 196 source rows and 5,048 build rows/flags match B; its sanitizer/lint/4,200-frame
+proofs are explicitly reused. C is not retimed. Receipt:
+`.out/cpp-quest/counter-sequence-integrated-default/receipt.json`. Future comparisons use immutable
+measured B `5266e95e…`; previous anchors remain unchanged.
+
+### Original numeric three-engine index reference
 
 The reference matrix completed 20 processes: TS once and native Rust/C++ twice
 in reversed orders for each world. Every process ran 350 warmup and 700 measured

@@ -138,7 +138,7 @@ struct OutcomeProgram {
     // A producer-sharing hint; Board consumers retain their lazy fallback.
     bool prime_board_facts = false;
     // Shape only: Counter operands remain deferred until operation admission.
-    bool single_counter_pulse = false;
+    bool counter_sequence = false;
     std::expected<OutcomeRange, ProgramDiagnostic> alternatives;
     std::pmr::vector<OutcomeBlock> blocks;
     std::pmr::vector<OutcomeRoll> rolls;

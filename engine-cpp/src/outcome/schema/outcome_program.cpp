@@ -332,13 +332,15 @@ OutcomeProgram compile_outcome(const Json &source, std::pmr::memory_resource *me
         });
     if (*program.form == OutcomeForm::sequence && program.alternatives &&
         program.alternatives->begin == 0 && program.alternatives->count == 1 &&
-        program.blocks.size() == 1 && program.outcomes.size() == 1) {
+        program.blocks.size() == 1 && !program.outcomes.empty()) {
         const auto &block = program.blocks.front();
-        const auto &leaf = program.outcomes.front();
-        program.single_counter_pulse =
+        program.counter_sequence =
             block.form && *block.form == OutcomeForm::sequence && block.entries &&
-            block.entries->begin == 0 && block.entries->count == 1 && leaf.available &&
-            !leaf.available->present() && std::holds_alternative<CounterOutcome>(leaf.value);
+            block.entries->begin == 0 && block.entries->count == program.outcomes.size() &&
+            std::ranges::all_of(program.outcomes, [](const OutcomeLeaf &leaf) {
+                return leaf.available && !leaf.available->present() &&
+                       std::holds_alternative<CounterOutcome>(leaf.value);
+            });
     }
     return program;
 }
