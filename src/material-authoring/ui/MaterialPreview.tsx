@@ -22,6 +22,13 @@ const lightingOptions = [
 		description: "Preview the Material with ambient light and an adjustable test light.",
 	},
 	{
+		value: "self",
+		label: "Own light",
+		icon: Lightbulb,
+		description:
+			"Preview the Item’s own white light in darkness. Its position and strength follow Self light.",
+	},
+	{
 		value: "dark",
 		label: "Darkness",
 		icon: Moon,
@@ -64,7 +71,7 @@ export const MaterialPreview = ({
 	readonly enabled: boolean;
 	readonly fullWidth?: boolean;
 }>) => {
-	const [mode, setModeFn] = useState<"light" | "dark">("light");
+	const [mode, setModeFn] = useState<"light" | "self" | "dark">("light");
 	const [direction, setDirectionFn] = useState(225);
 	const [intensity, setIntensityFn] = useState(3);
 	const definition = useMemo(
@@ -99,11 +106,11 @@ export const MaterialPreview = ({
 							saturation: 1,
 							board: {
 								color: "#FFFFFF",
-								intensity: mode === "dark" ? 0 : 0.12,
+								intensity: mode === "light" ? 0.12 : 0,
 							},
 							items: {
 								color: "#FFFFFF",
-								intensity: mode === "dark" ? 0 : 0.12,
+								intensity: mode === "light" ? 0.12 : 0,
 							},
 						},
 					},
@@ -122,7 +129,7 @@ export const MaterialPreview = ({
 		intensity <= 64;
 	const lights = useMemo<readonly PointLight[]>(
 		() =>
-			mode === "dark" || !validLighting
+			mode !== "light" || !validLighting
 				? []
 				: [
 						{
@@ -190,6 +197,29 @@ export const MaterialPreview = ({
 											material={resolved}
 											scale={1}
 											atmosphere={atmosphere}
+											lighting={
+												mode === "self"
+													? {
+															shadow: false,
+															shadowOffset: {
+																x: 0,
+																y: 0,
+															},
+															occlusionColor: "#FFFFFF",
+															source: {
+																color: "#FFFFFF",
+																intensity,
+																radius: 5,
+																falloff: "soft",
+																saturation: 1,
+																itemTint: {
+																	color: "#FFFFFF",
+																	strength: 1,
+																},
+															},
+														}
+													: undefined
+											}
 											lights={lights}
 										/>
 									) : (

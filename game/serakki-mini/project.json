@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794693957107,
+	"revision": 1794703585749,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -500,29 +500,236 @@
 					"phases": [
 						{
 							"blend": {
-								"duration": 0
+								"duration": 180
 							},
 							"frame": {
+								"background": {
+									"bloom": 0.5,
+									"color": "#20263D",
+									"illumination": {
+										"color": "#A4ACD3",
+										"intensity": 0.09
+									},
+									"materialUid": "8e781758-862e-49b3-87b5-b7adeb8f7328",
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.8,
+									"scale": 1.7,
+									"visible": true
+								},
 								"bloom": 0.015,
 								"board": {
-									"color": "#A8B9D9",
-									"intensity": 0.27
+									"color": "#A4ACD3",
+									"intensity": 0.12
+								},
+								"body": {
+									"strength": 0.35
 								},
 								"items": {
-									"color": "#D3DCEF",
-									"intensity": 0.48
+									"color": "#A4ACD3",
+									"intensity": 0.19
 								},
-								"maxBrightness": 0.88,
-								"saturation": 0.93
+								"maxBrightness": 0.74,
+								"saturation": 0.8
 							},
 							"time": 0,
-							"title": "Soft starlight",
+							"title": "Moonlit Slate",
 							"uid": "29922b94-ccf4-4594-b0a3-e34d89d6fe79"
+						},
+						{
+							"blend": {
+								"duration": 150
+							},
+							"frame": {
+								"background": {
+									"bloom": 0.5,
+									"color": "#41495D",
+									"illumination": {
+										"color": "#D2CAD8",
+										"intensity": 0.15
+									},
+									"materialUid": "8e781758-862e-49b3-87b5-b7adeb8f7328",
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.8,
+									"scale": 1.7,
+									"visible": true
+								},
+								"bloom": 0.015,
+								"board": {
+									"color": "#D2CAD8",
+									"intensity": 0.23
+								},
+								"body": {
+									"strength": 0.5
+								},
+								"items": {
+									"color": "#D2CAD8",
+									"intensity": 0.3
+								},
+								"maxBrightness": 0.85,
+								"saturation": 0.87
+							},
+							"time": 300,
+							"title": "First Light",
+							"uid": "95f961af-266d-47a2-85c2-7fe112390733"
+						},
+						{
+							"blend": {
+								"duration": 180
+							},
+							"frame": {
+								"background": {
+									"bloom": 0.5,
+									"color": "#68717F",
+									"illumination": {
+										"color": "#EFE1CE",
+										"intensity": 0.25
+									},
+									"materialUid": "8e781758-862e-49b3-87b5-b7adeb8f7328",
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.8,
+									"scale": 1.7,
+									"visible": true
+								},
+								"bloom": 0.015,
+								"board": {
+									"color": "#EFE1CE",
+									"intensity": 0.36
+								},
+								"body": {
+									"strength": 0.7
+								},
+								"items": {
+									"color": "#EFE1CE",
+									"intensity": 0.45
+								},
+								"maxBrightness": 0.95,
+								"saturation": 0.94
+							},
+							"time": 480,
+							"title": "Morning",
+							"uid": "be153fa0-de33-4c76-a0b0-91f9a0d44bbd"
+						},
+						{
+							"blend": {
+								"duration": 180
+							},
+							"frame": {
+								"background": {
+									"bloom": 0.5,
+									"color": "#737D89",
+									"illumination": {
+										"color": "#EAE3D8",
+										"intensity": 0.28
+									},
+									"materialUid": "8e781758-862e-49b3-87b5-b7adeb8f7328",
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.8,
+									"scale": 1.7,
+									"visible": true
+								},
+								"bloom": 0.015,
+								"board": {
+									"color": "#EAE3D8",
+									"intensity": 0.4
+								},
+								"body": {
+									"strength": 0.7
+								},
+								"items": {
+									"color": "#EAE3D8",
+									"intensity": 0.48
+								},
+								"maxBrightness": 0.96,
+								"saturation": 0.94
+							},
+							"time": 720,
+							"title": "Daylight",
+							"uid": "bd430b13-da47-4fb4-b99f-a8f13da0b110"
+						},
+						{
+							"blend": {
+								"duration": 150
+							},
+							"frame": {
+								"background": {
+									"bloom": 0.5,
+									"color": "#43475F",
+									"illumination": {
+										"color": "#BCB3D0",
+										"intensity": 0.15
+									},
+									"materialUid": "8e781758-862e-49b3-87b5-b7adeb8f7328",
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.8,
+									"scale": 1.7,
+									"visible": true
+								},
+								"bloom": 0.015,
+								"board": {
+									"color": "#BCB3D0",
+									"intensity": 0.23
+								},
+								"body": {
+									"strength": 0.55
+								},
+								"items": {
+									"color": "#BCB3D0",
+									"intensity": 0.3
+								},
+								"maxBrightness": 0.84,
+								"saturation": 0.86
+							},
+							"time": 1020,
+							"title": "Violet Dusk",
+							"uid": "37be3dce-e970-4802-a3c1-18fbcf2252f1"
+						},
+						{
+							"blend": {
+								"duration": 180
+							},
+							"frame": {
+								"background": {
+									"bloom": 0.5,
+									"color": "#272C46",
+									"illumination": {
+										"color": "#A9B1D3",
+										"intensity": 0.1
+									},
+									"materialUid": "8e781758-862e-49b3-87b5-b7adeb8f7328",
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.8,
+									"scale": 1.7,
+									"visible": true
+								},
+								"bloom": 0.015,
+								"board": {
+									"color": "#A9B1D3",
+									"intensity": 0.14
+								},
+								"body": {
+									"strength": 0.4
+								},
+								"items": {
+									"color": "#A9B1D3",
+									"intensity": 0.21
+								},
+								"maxBrightness": 0.77,
+								"saturation": 0.8
+							},
+							"time": 1200,
+							"title": "Evening",
+							"uid": "d1629d3a-cbc8-44ac-a639-02366c369359"
 						}
 					],
 					"shadowCapacity": 1
 				},
-				"title": "Observatory • Slate Dusk",
+				"title": "Observatory • Starlit Day",
 				"uid": "dd2f9864-5ecb-44d9-a982-1b826f43ad3c"
 			},
 			{
@@ -6961,6 +7168,25 @@
 					}
 				],
 				"keywords": "observatory astronomy celestial stardust",
+				"lighting": {
+					"occlusionColor": "#655237",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFE1A0",
+						"falloff": "soft",
+						"intensity": 0.45,
+						"itemTint": {
+							"color": "#FFE5B1",
+							"strength": 0.3
+						},
+						"radius": 2,
+						"saturation": 1
+					}
+				},
 				"title": "Loose Stardust",
 				"trigger": "open",
 				"ui": "detail",
@@ -36617,6 +36843,34 @@
 				},
 				"conditions": [],
 				"description": "A low star-shaped gate seals the staircase. Use a jar of stardust to open it; the empty jar will be returned.",
+				"interactions": [
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "receive",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "dqtrtx2cbjqub56fwnxwx4uw",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "oml105suncv0qkcveiddu6fb",
+							"type": "item"
+						},
+						"uid": "c2c39745-f391-44b6-8c49-14447694c1b5"
+					}
+				],
 				"title": "Sealed Mirror Archive Stairs",
 				"trigger": "open",
 				"ui": "detail",
@@ -47746,6 +48000,25 @@
 					}
 				],
 				"keywords": "observatory astronomy celestial stardust",
+				"lighting": {
+					"occlusionColor": "#655237",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFE1A0",
+						"falloff": "soft",
+						"intensity": 0.35,
+						"itemTint": {
+							"color": "#FFE5B1",
+							"strength": 0.3
+						},
+						"radius": 1.75,
+						"saturation": 1
+					}
+				},
 				"title": "Jar of Stardust",
 				"trigger": "open",
 				"ui": "detail",
@@ -54708,6 +54981,25 @@
 				"conditions": [],
 				"description": "A deep blue chair with broad wooden arms and a worn moon blanket. Someone made long nights of watching comfortable.",
 				"keywords": "observatory astronomy celestial decoration",
+				"lighting": {
+					"occlusionColor": "#655237",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFE1A0",
+						"falloff": "soft",
+						"intensity": 0.3,
+						"itemTint": {
+							"color": "#FFE5B1",
+							"strength": 0.25
+						},
+						"radius": 1.5,
+						"saturation": 1
+					}
+				},
 				"title": "Stargazer Chair",
 				"trigger": "open",
 				"ui": "detail",
@@ -71185,6 +71477,25 @@
 						"uid": "6dd6e8eafb99b94cf23adce0"
 					}
 				],
+				"lighting": {
+					"occlusionColor": "#63543B",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFD581",
+						"falloff": "soft",
+						"intensity": 0.65,
+						"itemTint": {
+							"color": "#FFDDA0",
+							"strength": 0.35
+						},
+						"radius": 2.5,
+						"saturation": 1
+					}
+				},
 				"title": "Golden Star",
 				"trigger": "open",
 				"ui": "detail",
@@ -87759,11 +88070,11 @@
 				"uid": "2eff9689-2637-4655-8b09-2cdb93dba760"
 			},
 			{
-				"artworkUid": "ws3srcwoy8b8serp5wpng6fo",
+				"artworkUid": "5b49670f-8619-46f6-9386-4ee9f161147b",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.9375,
-						"left": 0.197265625,
+						"left": 0.19921875,
 						"right": 0.884765625,
 						"top": 0.05859375
 					},
@@ -87772,6 +88083,23 @@
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "a2f48c8b-8923-442c-9773-4c3176db5b9c",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "231d731d-3464-4ae8-81e1-75083bcf4fdd",
+					"influence": 1,
+					"strength": 1.25
+				},
+				"roughness": {
+					"artworkUid": "cfc2012f-eef1-4ba9-804c-52a81310f048",
+					"factor": 0.85
+				},
+				"specular": {
+					"artworkUid": "b7d33090-aa11-47b4-81d6-1b6689e3c9b9",
+					"factor": 1
 				},
 				"title": "Brass Telescope With Blue Lens",
 				"uid": "2f2e02c0-c752-477f-845f-9ac263804d71"
@@ -87880,6 +88208,11 @@
 					"artworkUid": "a342901f-e7ac-40a9-a79d-8f98eaa9237c",
 					"factor": 1
 				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.575,
+					"y": 0.255
+				},
 				"specular": {
 					"artworkUid": "95a9524f-b813-41a5-adc8-9842fb41cfb8",
 					"factor": 1
@@ -87889,10 +88222,6 @@
 					"artworkUid": "20d30097-420e-4bd5-894c-b0551f36269d",
 					"density": 2.55,
 					"radius": 0.008,
-					"selfLight": {
-						"x": 0.575,
-						"y": 0.255
-					},
 					"strength": 0.67,
 					"thicknessArtworkUid": "b9d26bf7-f711-4ac2-a959-344b859e91c2"
 				},
@@ -88789,6 +89118,11 @@
 					"artworkUid": "88256ed5-6bbb-4ac9-883d-8ba30020af8f",
 					"factor": 1
 				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.55,
+					"y": 0.344
+				},
 				"specular": {
 					"factor": 0.22
 				},
@@ -88797,10 +89131,6 @@
 					"artworkUid": "805a373b-acab-416a-a2d8-9b450bc5299c",
 					"density": 2.2,
 					"radius": 0.01,
-					"selfLight": {
-						"x": 0.55,
-						"y": 0.344
-					},
 					"strength": 0.52,
 					"thicknessArtworkUid": "82ed9731-d5be-4cf8-a969-f887325ca9bd"
 				},
@@ -89116,15 +89446,16 @@
 					"influence": 0.875,
 					"strength": 1.12
 				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.505,
+					"y": 0.391
+				},
 				"title": "Lit Purple Candle",
 				"translucency": {
 					"artworkUid": "eaabb78a-2067-4361-8a64-2d9748fd6e40",
 					"density": 2,
 					"radius": 0.012759170653907496,
-					"selfLight": {
-						"x": 0.505,
-						"y": 0.391
-					},
 					"strength": 1.1,
 					"thicknessArtworkUid": "c86f5364-458b-4c14-9511-37ba437bee3c"
 				},
@@ -89626,13 +89957,13 @@
 				"uid": "411ba6f5-1a19-40b1-ac16-87b2485d6d96"
 			},
 			{
-				"artworkUid": "sp2h3sh17dc888lc83sp2kj8",
+				"artworkUid": "fd1dde58-a3d4-44b4-94bb-5a191c236160",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.8203125,
-						"left": 0.126953125,
-						"right": 0.900390625,
-						"top": 0.18359375
+						"bottom": 0.818359375,
+						"left": 0.12890625,
+						"right": 0.90234375,
+						"top": 0.185546875
 					},
 					"mask": {
 						"height": 512,
@@ -89640,16 +89971,21 @@
 						"width": 512
 					}
 				},
+				"metallic": {
+					"artworkUid": "2e69b009-1b68-4349-b6b9-137d05ad676f",
+					"factor": 0.85
+				},
 				"normal": {
-					"artworkUid": "000375ed-d2dd-4ce0-8fc9-29a23adfec7d",
+					"artworkUid": "492ecccd-d9f5-4da7-b3dd-bcfa744ba678",
 					"influence": 1,
-					"strength": 1.25
+					"strength": 1.1
 				},
 				"roughness": {
-					"factor": 0.82
+					"artworkUid": "c242603d-9d8f-4cf1-9552-c0b9a4fb8932",
+					"factor": 1
 				},
 				"specular": {
-					"factor": 0.35
+					"factor": 0.65
 				},
 				"title": "Blank Star Chart",
 				"uid": "414c0b0b-7607-4a76-bd19-a734a39694ac"
@@ -91686,6 +92022,11 @@
 					"artworkUid": "0288f835-9e30-4dce-abeb-68e066fdd332",
 					"factor": 1
 				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.5172,
+					"y": 0.2524
+				},
 				"specular": {
 					"artworkUid": "a67d757c-7bd6-48ac-99ae-181dc38302bd",
 					"factor": 1
@@ -91695,10 +92036,6 @@
 					"artworkUid": "616457d7-e66d-474a-b4d9-ce4451f31c35",
 					"density": 4.3,
 					"radius": 0.015,
-					"selfLight": {
-						"x": 0.5172,
-						"y": 0.2524
-					},
 					"strength": 1.4,
 					"thicknessArtworkUid": "0e638e0c-d342-4eea-9904-9b656b0406b6"
 				},
@@ -91841,13 +92178,13 @@
 				"uid": "5dfad6d4-95b7-4fc2-85fb-5b402d169c00"
 			},
 			{
-				"artworkUid": "nxnexa3mkhkp5zkqxglcwb2f",
+				"artworkUid": "36e3d645-0198-4a2e-9372-5361ed4ee63a",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.826171875,
 						"left": 0.02734375,
 						"right": 0.98046875,
-						"top": 0.203125
+						"top": 0.201171875
 					},
 					"mask": {
 						"height": 512,
@@ -91855,16 +92192,21 @@
 						"width": 512
 					}
 				},
+				"metallic": {
+					"artworkUid": "e62714d0-675f-43ab-abd5-300e0104ea62",
+					"factor": 0.85
+				},
 				"normal": {
-					"artworkUid": "708cbd03-73b8-4158-8a69-ba1bfa1b159d",
+					"artworkUid": "6818dbc3-c536-4bdf-b580-dfd93496f2d7",
 					"influence": 1,
-					"strength": 1.3
+					"strength": 1.1
 				},
 				"roughness": {
-					"factor": 0.82
+					"artworkUid": "1fa8b8c9-f33b-4c32-9a1a-28d17d2978ac",
+					"factor": 1
 				},
 				"specular": {
-					"factor": 0.35
+					"factor": 0.65
 				},
 				"title": "Tess Observing Book",
 				"uid": "5e4c4151-5632-43ee-88d4-cb818592a3a0"
@@ -92153,6 +92495,11 @@
 					"artworkUid": "781a281b-091b-4289-96ad-59da4fa4df38",
 					"factor": 1
 				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.5084,
+					"y": 0.4462
+				},
 				"specular": {
 					"artworkUid": "dae25db1-516c-4c7e-a337-894d9dce166c",
 					"factor": 1
@@ -92162,10 +92509,6 @@
 					"artworkUid": "3c02b9b8-6ad6-48b3-b301-e0732bb97d6a",
 					"density": 3.1,
 					"radius": 0.012,
-					"selfLight": {
-						"x": 0.5084,
-						"y": 0.4462
-					},
 					"strength": 0.9,
 					"thicknessArtworkUid": "00f78ba8-86f6-4b52-9f49-31aff3029c34"
 				},
@@ -92327,6 +92670,10 @@
 						"height": 346,
 						"width": 346
 					},
+					"glowBloom": {
+						"height": 176,
+						"width": 176
+					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
@@ -92341,6 +92688,20 @@
 					},
 					"color": "#FFE6A8",
 					"intensity": 0.55
+				},
+				"glow": {
+					"artworkUid": "163fa996-8409-4bf3-8814-1365604eaed4",
+					"bloom": {
+						"intensity": 0.45,
+						"radius": 0.18
+					},
+					"color": "#FFD780",
+					"intensity": 1.1,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
 				},
 				"title": "Loose Stardust",
 				"uid": "6632b452-3b6d-4593-b1f6-2304a0523071"
@@ -93584,6 +93945,11 @@
 					"artworkUid": "af323a19-57b1-40ed-a411-f96a0b22056e",
 					"factor": 1
 				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.5057,
+					"y": 0.7006
+				},
 				"specular": {
 					"artworkUid": "135cb7ce-72a9-4046-af63-ad6ad4e2dfcb",
 					"factor": 1
@@ -93593,10 +93959,6 @@
 					"artworkUid": "8fa969ed-82b2-4b43-a8ee-2d2cad506c25",
 					"density": 3.1,
 					"radius": 0.012,
-					"selfLight": {
-						"x": 0.5057,
-						"y": 0.7006
-					},
 					"strength": 0.9,
 					"thicknessArtworkUid": "8049a4e2-b1cb-4e34-be9b-004e834cedd0"
 				},
@@ -94729,6 +95091,11 @@
 				"roughness": {
 					"factor": 0.98
 				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.51,
+					"y": 0.56
+				},
 				"specular": {
 					"factor": 0.16
 				},
@@ -94737,10 +95104,6 @@
 					"artworkUid": "a0e2788d-7be4-434b-8043-76e504859bb7",
 					"density": 2,
 					"radius": 0.015,
-					"selfLight": {
-						"x": 0.51,
-						"y": 0.56
-					},
 					"strength": 0.8,
 					"thicknessArtworkUid": "2bf1381c-c73d-427d-9ac6-36da716b8a6f"
 				},
@@ -95652,6 +96015,11 @@
 					"artworkUid": "cb52a696-c8b2-4e03-af8d-8791dd68ea31",
 					"factor": 1
 				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.5,
+					"y": 0.515
+				},
 				"specular": {
 					"artworkUid": "ae330234-75cd-4a78-9378-992131f4981e",
 					"factor": 1
@@ -95661,10 +96029,6 @@
 					"artworkUid": "0a82b48e-6676-4b7f-b187-debeeae47dbb",
 					"density": 2,
 					"radius": 0.009,
-					"selfLight": {
-						"x": 0.5,
-						"y": 0.515
-					},
 					"strength": 0.76,
 					"thicknessArtworkUid": "72a8d631-77d7-479a-958c-3574e2fbdb31"
 				},
@@ -96102,6 +96466,11 @@
 					"artworkUid": "0099a02c-4f88-44fc-baed-529d7de766fa",
 					"factor": 1
 				},
+				"selfLight": {
+					"strength": 1.8,
+					"x": 0.51,
+					"y": 0.43
+				},
 				"specular": {
 					"artworkUid": "caca5c61-fa4d-458a-be61-c2e0b852e8a7",
 					"factor": 1
@@ -96258,6 +96627,11 @@
 					"artworkUid": "7f6be497-679b-4ddb-8d10-922c573faa96",
 					"factor": 1
 				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.482,
+					"y": 0.666
+				},
 				"specular": {
 					"artworkUid": "bc452b54-a1e6-4265-8af2-fbccbd101c20",
 					"factor": 1
@@ -96267,23 +96641,19 @@
 					"artworkUid": "a8813f30-e572-4269-9e92-82b5752dd323",
 					"density": 2,
 					"radius": 0.016,
-					"selfLight": {
-						"x": 0.482,
-						"y": 0.666
-					},
 					"strength": 0.81,
 					"thicknessArtworkUid": "d6de60df-2dca-4764-b79d-04999837449f"
 				},
 				"uid": "8dea17e1-facd-5306-8533-d31c613d86ea"
 			},
 			{
-				"artworkUid": "601ba072-52f5-46cd-913b-a8468510ae78",
+				"artworkUid": "20458ecb-80c7-4235-9fc4-18b7a9d2977f",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.86328125,
-						"left": 0.021484375,
-						"right": 0.978515625,
-						"top": 0.111328125
+						"left": 0.01953125,
+						"right": 0.98046875,
+						"top": 0.109375
 					},
 					"mask": {
 						"height": 512,
@@ -96292,9 +96662,9 @@
 					}
 				},
 				"normal": {
-					"artworkUid": "941b1e9e-30c4-4ee7-a698-b6a39436548b",
+					"artworkUid": "44500220-6136-42a6-bed7-74d524660aa9",
 					"influence": 1,
-					"strength": 1.5
+					"strength": 1.15
 				},
 				"roughness": {
 					"artworkUid": "4bd1b09a-1c23-45ef-a105-d883437b01b4",
@@ -96416,19 +96786,35 @@
 				"uid": "90f612fc-3c3c-4f9f-ad72-d16000ce33d3"
 			},
 			{
-				"artworkUid": "tp7rzo2kgjgt27tlqlv5x4zr",
+				"artworkUid": "a4555b48-34bc-4e2f-955d-06afae9005c8",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.9609375,
 						"left": 0.193359375,
 						"right": 0.859375,
-						"top": 0.017578125
+						"top": 0.015625
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "b52b5759-3f8e-4349-9126-fd7351b20ade",
+					"factor": 0.85
+				},
+				"normal": {
+					"artworkUid": "d104c14e-ea83-48d7-8c79-d349fe6166d6",
+					"influence": 1,
+					"strength": 1.1
+				},
+				"roughness": {
+					"artworkUid": "f60eea41-2191-414a-8b5f-f4bb97539cff",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.65
 				},
 				"title": "Celestial Staircase",
 				"uid": "91a04e46-ec53-4fa4-b35e-cd06c6f01190"
@@ -96942,13 +97328,13 @@
 				"uid": "9809fede-7ba0-4ffc-8828-0e6d583a6bb4"
 			},
 			{
-				"artworkUid": "2dad2acf-fc9c-4de7-bbe9-de5fb80ae76c",
+				"artworkUid": "dfd9b432-f5f0-4cf5-8dd7-254911e5781d",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.75,
-						"left": 0.056640625,
-						"right": 0.9453125,
-						"top": 0.255859375
+						"left": 0.0546875,
+						"right": 0.94921875,
+						"top": 0.251953125
 					},
 					"mask": {
 						"height": 512,
@@ -96957,9 +97343,9 @@
 					}
 				},
 				"normal": {
-					"artworkUid": "f6ee6a1b-33a7-49d6-9ce7-dc391b5dfddf",
+					"artworkUid": "6209fdc4-9405-46cc-b234-82def1a4272a",
 					"influence": 1,
-					"strength": 1.5
+					"strength": 1.15
 				},
 				"roughness": {
 					"artworkUid": "d2e1c0e9-7b65-42f6-989b-708664ede73a",
@@ -98658,6 +99044,11 @@
 					"artworkUid": "a68131fe-2d00-4509-946d-2386dbf49951",
 					"factor": 1
 				},
+				"selfLight": {
+					"strength": 1.3,
+					"x": 0.615,
+					"y": 0.405
+				},
 				"specular": {
 					"factor": 0.9
 				},
@@ -98666,10 +99057,6 @@
 					"artworkUid": "af9bd6c9-7098-415a-b1e1-57d4c6383699",
 					"density": 2,
 					"radius": 0.012,
-					"selfLight": {
-						"x": 0.615,
-						"y": 0.405
-					},
 					"strength": 0.65,
 					"thicknessArtworkUid": "d401c500-1c57-4d14-a1be-b866047a5912"
 				},
@@ -98792,17 +99179,21 @@
 				"uid": "a9ee15dd-5276-47dd-93ba-a6089bc6ad02"
 			},
 			{
-				"artworkUid": "tnoltctnq66vywlxoc30bvc0",
+				"artworkUid": "1d929dc2-cfd4-4ac0-b848-a10e15194941",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.935546875,
+						"bottom": 0.931640625,
 						"left": 0.14453125,
-						"right": 0.857421875,
-						"top": 0.068359375
+						"right": 0.853515625,
+						"top": 0.072265625
 					},
 					"bloom": {
-						"height": 346,
-						"width": 346
+						"height": 162,
+						"width": 162
+					},
+					"glowBloom": {
+						"height": 176,
+						"width": 176
 					},
 					"mask": {
 						"height": 512,
@@ -98811,15 +99202,58 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "tnoltctnq66vywlxoc30bvc0",
+					"artworkUid": "90ca23e4-c312-4610-b026-9aa54dff02b4",
 					"bloom": {
-						"intensity": 0.55,
-						"radius": 0.85
+						"intensity": 0.35,
+						"radius": 0.13
 					},
 					"color": "#FFE6A8",
-					"intensity": 0.55
+					"intensity": 1.1
+				},
+				"glow": {
+					"artworkUid": "90ca23e4-c312-4610-b026-9aa54dff02b4",
+					"bloom": {
+						"intensity": 0.45,
+						"radius": 0.18
+					},
+					"color": "#FFD780",
+					"intensity": 1.1,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
+				},
+				"metallic": {
+					"artworkUid": "3b655389-b644-4f0a-a4dd-9258f62ea0d7",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "52896734-c634-4497-a1cf-29d7fac09148",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "45d75800-cafe-4259-a4bb-c9c7c96780a4",
+					"factor": 0.85
+				},
+				"selfLight": {
+					"strength": 1.2,
+					"x": 0.5,
+					"y": 0.66
+				},
+				"specular": {
+					"artworkUid": "735a0eca-77d4-4fbb-88ca-79fa5bfec605",
+					"factor": 1
 				},
 				"title": "Jar Of Stardust",
+				"translucency": {
+					"artworkUid": "a2e76e9d-1fc7-4eb9-b6fd-8822fcd59c3b",
+					"density": 2,
+					"radius": 0.012,
+					"strength": 0.65,
+					"thicknessArtworkUid": "7a3c81ca-dc0d-45a8-aebc-ce3478802893"
+				},
 				"uid": "ab7c311a-ab34-41fc-9316-a928337110d0"
 			},
 			{
@@ -100486,6 +100920,11 @@
 					"artworkUid": "5ed8720c-6b62-4956-a4d7-2cffa5df78c8",
 					"factor": 1
 				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.482,
+					"y": 0.617
+				},
 				"specular": {
 					"artworkUid": "3b4e0999-4070-4b91-994b-1f7b89c81bad",
 					"factor": 1
@@ -100495,10 +100934,6 @@
 					"artworkUid": "233a82a9-d476-466b-85bb-1a1f81ce5ae1",
 					"density": 2,
 					"radius": 0.016,
-					"selfLight": {
-						"x": 0.482,
-						"y": 0.617
-					},
 					"strength": 0.81,
 					"thicknessArtworkUid": "19de413e-0ccf-47e8-b3cb-2271170c1087"
 				},
@@ -101444,6 +101879,11 @@
 					"artworkUid": "17f6631b-0e62-40cb-9bec-df912bb3c748",
 					"factor": 1
 				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.5762,
+					"y": 0.4329
+				},
 				"specular": {
 					"artworkUid": "da7369ad-f7e5-4aab-af15-4cb30e8e2ae8",
 					"factor": 1
@@ -101453,10 +101893,6 @@
 					"artworkUid": "e1ba3721-b24c-458c-ba56-e8924985f3a6",
 					"density": 2.9,
 					"radius": 0.015,
-					"selfLight": {
-						"x": 0.5762,
-						"y": 0.4329
-					},
 					"strength": 1.12,
 					"thicknessArtworkUid": "a146f037-b61c-470f-9dd2-c0d7aaaae59c"
 				},
@@ -101642,17 +102078,13 @@
 				"uid": "cc53bf66-b677-49a2-a2c2-031f01cf530c"
 			},
 			{
-				"artworkUid": "qyr8sjx81v396nk44kjkwqvu",
+				"artworkUid": "409d71ae-853b-426a-8ea7-e4013e709600",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.9375,
+						"bottom": 0.935546875,
 						"left": 0.193359375,
 						"right": 0.888671875,
-						"top": 0.056640625
-					},
-					"bloom": {
-						"height": 142,
-						"width": 142
+						"top": 0.05859375
 					},
 					"mask": {
 						"height": 512,
@@ -101660,16 +102092,24 @@
 						"width": 512
 					}
 				},
-				"emissive": {
-					"artworkUid": "qyr8sjx81v396nk44kjkwqvu",
-					"bloom": {
-						"intensity": 0.6,
-						"radius": 0.05
-					},
-					"color": "#A9CCFF",
-					"intensity": 0.6
+				"metallic": {
+					"artworkUid": "d6262f15-c89f-4c92-bf3d-50c56b4a1cde",
+					"factor": 1
 				},
-				"title": "Brass Telescope With Dirty Lens (Emissive A9CCFF)",
+				"normal": {
+					"artworkUid": "70cf2f73-cd56-49a1-94bd-ab2be2560f2a",
+					"influence": 1,
+					"strength": 1.25
+				},
+				"roughness": {
+					"artworkUid": "2857ea6f-a604-4e12-8357-eec58a939647",
+					"factor": 0.85
+				},
+				"specular": {
+					"artworkUid": "665680b6-5316-4f38-a2cc-38ae01c80282",
+					"factor": 1
+				},
+				"title": "Brass Telescope With Dirty Lens",
 				"uid": "ccf8052a-8287-5e1b-8df2-f48ac59ab3f2"
 			},
 			{
@@ -101788,6 +102228,11 @@
 				"roughness": {
 					"artworkUid": "88640fc1-fdcc-4e20-be72-c984339127aa",
 					"factor": 1
+				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.51,
+					"y": 0.43
 				},
 				"specular": {
 					"artworkUid": "f013ee63-fb50-427a-9f82-a2f60ea73015",
@@ -102449,11 +102894,42 @@
 						"right": 0.95703125,
 						"top": 0.099609375
 					},
+					"bloom": {
+						"height": 160,
+						"width": 160
+					},
+					"glowBloom": {
+						"height": 186,
+						"width": 186
+					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"emissive": {
+					"artworkUid": "b954e868-923d-48ff-8ebc-c0a7a28032fc",
+					"bloom": {
+						"intensity": 0.4,
+						"radius": 0.12
+					},
+					"color": "#FFE2A0",
+					"intensity": 1.6
+				},
+				"glow": {
+					"artworkUid": "b954e868-923d-48ff-8ebc-c0a7a28032fc",
+					"bloom": {
+						"intensity": 0.65,
+						"radius": 0.22
+					},
+					"color": "#FFD992",
+					"intensity": 1.3,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
 				},
 				"metallic": {
 					"artworkUid": "061a7156-c9f9-4383-8245-0aa602a35816",
@@ -102467,6 +102943,11 @@
 				"roughness": {
 					"artworkUid": "5738fb28-f500-497c-9b2d-08cde770f536",
 					"factor": 1
+				},
+				"selfLight": {
+					"strength": 1.1,
+					"x": 0.62,
+					"y": 0.65
 				},
 				"specular": {
 					"artworkUid": "26103edd-e372-454a-ac5f-658dcfb6dbcb",
@@ -103390,17 +103871,13 @@
 				"uid": "e58cedc2-6f2a-4e55-8947-91d73e55f93a"
 			},
 			{
-				"artworkUid": "ws3srcwoy8b8serp5wpng6fo",
+				"artworkUid": "5b49670f-8619-46f6-9386-4ee9f161147b",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.9375,
-						"left": 0.197265625,
+						"left": 0.19921875,
 						"right": 0.884765625,
 						"top": 0.05859375
-					},
-					"bloom": {
-						"height": 142,
-						"width": 142
 					},
 					"mask": {
 						"height": 512,
@@ -103408,16 +103885,24 @@
 						"width": 512
 					}
 				},
-				"emissive": {
-					"artworkUid": "ws3srcwoy8b8serp5wpng6fo",
-					"bloom": {
-						"intensity": 0.6,
-						"radius": 0.05
-					},
-					"color": "#A9CCFF",
-					"intensity": 0.6
+				"metallic": {
+					"artworkUid": "a2f48c8b-8923-442c-9773-4c3176db5b9c",
+					"factor": 1
 				},
-				"title": "Brass Telescope With Blue Lens (Emissive A9CCFF)",
+				"normal": {
+					"artworkUid": "231d731d-3464-4ae8-81e1-75083bcf4fdd",
+					"influence": 1,
+					"strength": 1.25
+				},
+				"roughness": {
+					"artworkUid": "cfc2012f-eef1-4ba9-804c-52a81310f048",
+					"factor": 0.85
+				},
+				"specular": {
+					"artworkUid": "b7d33090-aa11-47b4-81d6-1b6689e3c9b9",
+					"factor": 1
+				},
+				"title": "Brass Telescope With Blue Lens",
 				"uid": "e5b7db80-9e66-5c3b-8bae-adaa915a4301"
 			},
 			{
@@ -103649,19 +104134,36 @@
 				"uid": "e8acac82-b2b0-4f6b-a0f5-011499c1f2a9"
 			},
 			{
-				"artworkUid": "qyr8sjx81v396nk44kjkwqvu",
+				"artworkUid": "409d71ae-853b-426a-8ea7-e4013e709600",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.9375,
+						"bottom": 0.935546875,
 						"left": 0.193359375,
 						"right": 0.888671875,
-						"top": 0.056640625
+						"top": 0.05859375
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "d6262f15-c89f-4c92-bf3d-50c56b4a1cde",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "70cf2f73-cd56-49a1-94bd-ab2be2560f2a",
+					"influence": 1,
+					"strength": 1.25
+				},
+				"roughness": {
+					"artworkUid": "2857ea6f-a604-4e12-8357-eec58a939647",
+					"factor": 0.85
+				},
+				"specular": {
+					"artworkUid": "665680b6-5316-4f38-a2cc-38ae01c80282",
+					"factor": 1
 				},
 				"title": "Brass Telescope With Dirty Lens",
 				"uid": "e909e8cf-009b-4c21-8a03-922f140a3896"
@@ -104555,6 +105057,11 @@
 					"artworkUid": "443a7e4f-1223-4096-9887-7aba6ec452f3",
 					"factor": 1
 				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.50186,
+					"y": 0.60586
+				},
 				"specular": {
 					"artworkUid": "db07187a-ce1b-4a58-a733-a2940a299cc3",
 					"factor": 1
@@ -104564,10 +105071,6 @@
 					"artworkUid": "559d4a48-9d17-40a6-8be1-3ac90cd2f7e7",
 					"density": 1.55,
 					"radius": 0.013,
-					"selfLight": {
-						"x": 0.50186,
-						"y": 0.60586
-					},
 					"strength": 0.65,
 					"thicknessArtworkUid": "c8f91c65-2997-41cc-92b1-0ca695ba6ae8"
 				},
@@ -104828,6 +105331,11 @@
 					"artworkUid": "7fd115f7-a93d-45c4-850b-ed795b07ba1f",
 					"factor": 1
 				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.50576,
+					"y": 0.51849
+				},
 				"specular": {
 					"artworkUid": "54bd1676-2766-4474-9ddb-66c565dbcfad",
 					"factor": 1
@@ -104837,10 +105345,6 @@
 					"artworkUid": "e7031c2c-23dc-4911-b7bf-9ec488ddd584",
 					"density": 1.55,
 					"radius": 0.013,
-					"selfLight": {
-						"x": 0.50576,
-						"y": 0.51849
-					},
 					"strength": 0.65,
 					"thicknessArtworkUid": "3c30ead6-4d5c-440a-8f25-05fc9044d666"
 				},
@@ -105171,17 +105675,13 @@
 				"uid": "fca987fa-10db-5c0c-abef-ddbecc77114d"
 			},
 			{
-				"artworkUid": "ipm6fle9rt8d417ogc53m4yq",
+				"artworkUid": "e0266652-6e0d-408b-bec1-9b1ae532fb12",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.9609375,
+						"bottom": 0.958984375,
 						"left": 0.193359375,
 						"right": 0.857421875,
-						"top": 0.017578125
-					},
-					"bloom": {
-						"height": 270,
-						"width": 270
+						"top": 0.013671875
 					},
 					"mask": {
 						"height": 512,
@@ -105189,25 +105689,21 @@
 						"width": 512
 					}
 				},
-				"emissive": {
-					"artworkUid": "ipm6fle9rt8d417ogc53m4yq",
-					"bloom": {
-						"intensity": 0.22,
-						"radius": 0.55
-					},
-					"color": "#A9C6FF",
-					"intensity": 0.22
+				"metallic": {
+					"artworkUid": "e52bd1a6-6e1e-4e98-8e9e-bf6811ef733f",
+					"factor": 0.85
 				},
 				"normal": {
-					"artworkUid": "2b761f08-a124-48e2-bd97-5b404189a904",
+					"artworkUid": "d32d571a-3269-42d9-a524-9282cc927355",
 					"influence": 1,
-					"strength": 1.45
+					"strength": 1.1
 				},
 				"roughness": {
-					"factor": 0.82
+					"artworkUid": "6ef5fd03-3200-4890-8fd9-b3a1ac0af331",
+					"factor": 1
 				},
 				"specular": {
-					"factor": 0.35
+					"factor": 0.65
 				},
 				"title": "Gated Celestial Staircase",
 				"uid": "fd003e45-043c-4a32-a857-f62f652ba742"
@@ -105519,6 +106015,11 @@
 					"artworkUid": "8d575f9f-753f-46c1-9561-bbe5a56ebea4",
 					"factor": 1
 				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.479,
+					"y": 0.701
+				},
 				"specular": {
 					"artworkUid": "2ce8cabc-4568-41d8-853e-98080e10447e",
 					"factor": 0.72
@@ -105528,10 +106029,6 @@
 					"artworkUid": "6a3822c8-335f-494c-ace1-3829a5da3303",
 					"density": 2.2,
 					"radius": 0.013,
-					"selfLight": {
-						"x": 0.479,
-						"y": 0.701
-					},
 					"strength": 1.15,
 					"thicknessArtworkUid": "9b7fdb60-459a-424e-8270-6ade15e88f24"
 				},
@@ -105853,6 +106350,11 @@
 				"roughness": {
 					"factor": 0.72
 				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.4583,
+					"y": 0.2617
+				},
 				"specular": {
 					"factor": 0.48
 				},
@@ -105861,10 +106363,6 @@
 					"artworkUid": "1b034868-581d-49dc-9786-da7d3e52eb4d",
 					"density": 2.1,
 					"radius": 0.012,
-					"selfLight": {
-						"x": 0.4583,
-						"y": 0.2617
-					},
 					"strength": 0.72,
 					"thicknessArtworkUid": "9033f2b1-68e1-4bec-95b7-0f201885f935"
 				},
@@ -106034,6 +106532,11 @@
 					"artworkUid": "c9e90bee-b649-4538-98d4-32031c80d481",
 					"factor": 1
 				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.5,
+					"y": 0.55
+				},
 				"specular": {
 					"artworkUid": "47e6d159-9e39-4376-a1ef-17dd566e77b4",
 					"factor": 1
@@ -106043,10 +106546,6 @@
 					"artworkUid": "2cdf6c5c-4e92-4f7d-ad26-6b67722b86f2",
 					"density": 0.35,
 					"radius": 0.02,
-					"selfLight": {
-						"x": 0.5,
-						"y": 0.55
-					},
 					"strength": 4,
 					"thicknessArtworkUid": "b355bad5-7597-449b-9721-d8b32da8018a"
 				},
@@ -106772,6 +107271,11 @@
 					"artworkUid": "ca70f1df-1185-4efd-8418-f1992a6540c9",
 					"factor": 1
 				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.8,
+					"y": 0.708
+				},
 				"specular": {
 					"artworkUid": "d71a5063-99db-4c36-8c1c-d8184e97817e",
 					"factor": 0.85
@@ -106781,10 +107285,6 @@
 					"artworkUid": "3fec413b-39e3-49ad-a8d8-988fe4b7540c",
 					"density": 1.8,
 					"radius": 0.012,
-					"selfLight": {
-						"x": 0.8,
-						"y": 0.708
-					},
 					"strength": 0.65,
 					"thicknessArtworkUid": "34ce3a65-8d3a-46b2-920e-0c74d55e5473"
 				},
@@ -109409,6 +109909,11 @@
 					"artworkUid": "d0a6f266-e539-491f-a635-731aecd49d76",
 					"factor": 1
 				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.5,
+					"y": 0.29
+				},
 				"specular": {
 					"factor": 0.8
 				},
@@ -109417,10 +109922,6 @@
 					"artworkUid": "5487b370-c2b5-4930-a126-88703cd2b0ba",
 					"density": 1.3,
 					"radius": 0.012,
-					"selfLight": {
-						"x": 0.5,
-						"y": 0.29
-					},
 					"strength": 0.75,
 					"thicknessArtworkUid": "b796e32a-616e-4306-9a56-166ada335f55"
 				},
@@ -151611,6 +152112,11 @@
 			"title": "Cistern 5bc56f6e Albedo Rubble Foot"
 		},
 		{
+			"uid": "1fa8b8c9-f33b-4c32-9a1a-28d17d2978ac",
+			"type": "artwork",
+			"title": "Observing Book Corrected Roughness"
+		},
+		{
 			"uid": "1facb854-58bd-4286-9f4d-2a4080b100fd",
 			"type": "artwork",
 			"title": "Plum Urn With Mustard And Cream Socks — Specular (underworld Fnxdh)"
@@ -151669,6 +152175,11 @@
 			"uid": "201a4f3e-0d7a-4860-b434-4a2da96cc620",
 			"type": "artwork",
 			"title": "Dwarf With Lantern Volumetric Normal"
+		},
+		{
+			"uid": "20458ecb-80c7-4235-9fc4-18b7a9d2977f",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Corrected Albedo"
 		},
 		{
 			"uid": "20791bfd-a1ca-474b-ac0b-fe949915851b",
@@ -153581,6 +154092,11 @@
 			"title": "Cistern Lamp Sump Glow"
 		},
 		{
+			"uid": "2e69b009-1b68-4349-b6b9-137d05ad676f",
+			"type": "artwork",
+			"title": "Blank Star Chart Corrected Metallic"
+		},
+		{
 			"uid": "2e706137-585b-4d37-ae0a-8f72c7f1b6c9",
 			"type": "artwork",
 			"title": "Terracotta Flowerpot With Fresh Flowers — Thickness (shrine D5dun)"
@@ -153717,6 +154233,11 @@
 		},
 		{
 			"uid": "2f2e02c0-c752-477f-845f-9ac263804d71.material.mask",
+			"type": "material",
+			"title": "Brass Telescope With Blue Lens"
+		},
+		{
+			"uid": "2f2e02c0-c752-477f-845f-9ac263804d71.material.surface",
 			"type": "material",
 			"title": "Brass Telescope With Blue Lens"
 		},
@@ -154849,6 +155370,11 @@
 			"uid": "36e02c7f-9e96-4d6f-86c6-f1896e3db6d6",
 			"type": "artwork",
 			"title": "Ornamented Broken Waygate Normal"
+		},
+		{
+			"uid": "36e3d645-0198-4a2e-9372-5361ed4ee63a",
+			"type": "artwork",
+			"title": "Observing Book Corrected Albedo"
 		},
 		{
 			"uid": "36fb2251-568b-4ddf-a15c-f43dda66bca9",
@@ -156261,6 +156787,11 @@
 			"title": "Blank Star Chart"
 		},
 		{
+			"uid": "414c0b0b-7607-4a76-bd19-a734a39694ac.material.surface",
+			"type": "material",
+			"title": "Blank Star Chart"
+		},
+		{
 			"uid": "4170edef-c2c0-42d7-87b4-699de29ca9ba",
 			"type": "artwork",
 			"title": "Inkwell — Specular (library Orht8)"
@@ -156589,6 +157120,11 @@
 			"uid": "444d7cd0-5397-4d6a-a19f-7aaf4dc1ebbe",
 			"type": "artwork",
 			"title": "Ember Imp — Albedo (shrine Tnvwo)"
+		},
+		{
+			"uid": "44500220-6136-42a6-bed7-74d524660aa9",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Corrected Normal"
 		},
 		{
 			"uid": "4457c609-ac33-42b4-adbe-66da0fda914b",
@@ -157164,6 +157700,11 @@
 			"uid": "49174d55-9293-4a6e-89dc-7931fe3d8c63",
 			"type": "artwork",
 			"title": "Flint And Steel Albedo"
+		},
+		{
+			"uid": "492ecccd-d9f5-4da7-b3dd-bcfa744ba678",
+			"type": "artwork",
+			"title": "Blank Star Chart Corrected Normal"
 		},
 		{
 			"uid": "493fb9b4-3e27-4489-9df2-f567283a456a",
@@ -159906,6 +160447,11 @@
 			"title": "Tess Observing Book"
 		},
 		{
+			"uid": "5e4c4151-5632-43ee-88d4-cb818592a3a0.material.surface",
+			"type": "material",
+			"title": "Tess Observing Book"
+		},
+		{
 			"uid": "5e5c8536-2029-4604-8cd3-637101c900dc",
 			"type": "artwork",
 			"title": "Shrine Moss Wall Y Normal"
@@ -160384,6 +160930,11 @@
 			"uid": "62071940-d3e2-4640-87dc-0e781a79c66e",
 			"type": "artwork",
 			"title": "Cistern Lamp Inlet Normal"
+		},
+		{
+			"uid": "6209fdc4-9405-46cc-b234-82def1a4272a",
+			"type": "artwork",
+			"title": "Low Slate Ruin Corrected Normal"
 		},
 		{
 			"uid": "620b637b-bda1-48c7-b697-deb214154f7c",
@@ -160921,6 +161472,11 @@
 			"title": "Loose Stardust"
 		},
 		{
+			"uid": "6632b452-3b6d-4593-b1f6-2304a0523071.material.glowBloom",
+			"type": "material",
+			"title": "Loose Stardust"
+		},
+		{
 			"uid": "6632b452-3b6d-4593-b1f6-2304a0523071.material.mask",
 			"type": "material",
 			"title": "Loose Stardust"
@@ -161214,6 +161770,11 @@
 			"uid": "680adbf8-e08f-4a6a-a8a8-eb4408d822b3",
 			"type": "artwork",
 			"title": "Burning Fern Border — Glow (shrine Zltxd)"
+		},
+		{
+			"uid": "6818dbc3-c536-4bdf-b580-dfd93496f2d7",
+			"type": "artwork",
+			"title": "Observing Book Corrected Normal"
 		},
 		{
 			"uid": "681f4628-af69-45a4-8f03-f15fa84ac601",
@@ -162089,6 +162650,11 @@
 			"uid": "6ef2b554-0cd3-4427-bd0d-fcd0b2e8f696",
 			"type": "artwork",
 			"title": "Well — Roughness (shrine Svh5z)"
+		},
+		{
+			"uid": "6ef5fd03-3200-4890-8fd9-b3a1ac0af331",
+			"type": "artwork",
+			"title": "Sealed Mirror Archive Stairs Corrected Roughness"
 		},
 		{
 			"uid": "6eff06fb-0af8-4c92-99cc-6588446174e6",
@@ -166901,6 +167467,11 @@
 			"title": "Celestial Staircase"
 		},
 		{
+			"uid": "91a04e46-ec53-4fa4-b35e-cd06c6f01190.material.surface",
+			"type": "material",
+			"title": "Celestial Staircase"
+		},
+		{
 			"uid": "91b4d7e5-0024-4676-8050-fa55adbed63f",
 			"type": "artwork",
 			"title": "Reconciled Grim — Normal (gallery F5apk)"
@@ -169331,6 +169902,11 @@
 			"title": "Mine Siding Dark Empty"
 		},
 		{
+			"uid": "a4555b48-34bc-4e2f-955d-06afae9005c8",
+			"type": "artwork",
+			"title": "Open Celestial Stairs Corrected Albedo"
+		},
+		{
 			"uid": "a47da5d7-e5a2-450e-a300-d8e54a301fb0.material.mask",
 			"type": "material",
 			"title": "Tall Clockwork Clock Repaired"
@@ -170371,7 +170947,22 @@
 			"title": "Jar Of Stardust"
 		},
 		{
+			"uid": "ab7c311a-ab34-41fc-9316-a928337110d0.material.glowBloom",
+			"type": "material",
+			"title": "Jar Of Stardust"
+		},
+		{
 			"uid": "ab7c311a-ab34-41fc-9316-a928337110d0.material.mask",
+			"type": "material",
+			"title": "Jar Of Stardust"
+		},
+		{
+			"uid": "ab7c311a-ab34-41fc-9316-a928337110d0.material.surface",
+			"type": "material",
+			"title": "Jar Of Stardust"
+		},
+		{
+			"uid": "ab7c311a-ab34-41fc-9316-a928337110d0.material.transmission",
 			"type": "material",
 			"title": "Jar Of Stardust"
 		},
@@ -171691,6 +172282,11 @@
 			"title": "Unlit Astral Lantern — Normal (observatory Yd1a4)"
 		},
 		{
+			"uid": "b52b5759-3f8e-4349-9126-fd7351b20ade",
+			"type": "artwork",
+			"title": "Open Celestial Stairs Corrected Metallic"
+		},
+		{
 			"uid": "b532cb69-e776-425e-a831-5ee7a35def58",
 			"type": "artwork",
 			"title": "Round Iron Vent — Glow (mine D4aq5)"
@@ -172234,6 +172830,11 @@
 			"uid": "b951954b-0ae4-4e42-ab3e-7ccd86c1c74c",
 			"type": "artwork",
 			"title": "Shrine Rubble Standalone Albedo"
+		},
+		{
+			"uid": "b954e868-923d-48ff-8ebc-c0a7a28032fc",
+			"type": "artwork",
+			"title": "Stargazer Chair Lantern Emission"
 		},
 		{
 			"uid": "b95c804b-36d3-47b8-ad82-3414deb8a0ae.material.mask",
@@ -173529,6 +174130,11 @@
 			"uid": "c224b5fb-87e0-418d-aa91-be94d3f80e23.material.mask",
 			"type": "material",
 			"title": "Burning Willow Sapling"
+		},
+		{
+			"uid": "c242603d-9d8f-4cf1-9552-c0b9a4fb8932",
+			"type": "artwork",
+			"title": "Blank Star Chart Corrected Roughness"
 		},
 		{
 			"uid": "c2473a2c-9a6a-4891-8da2-91dfb6f7f2ca",
@@ -175096,14 +175702,14 @@
 			"title": "Letter Folder With Blue Stain — Albedo (library Gy5pg)"
 		},
 		{
-			"uid": "ccf8052a-8287-5e1b-8df2-f48ac59ab3f2.material.bloom",
-			"type": "material",
-			"title": "Brass Telescope With Dirty Lens (Emissive A9CCFF)"
-		},
-		{
 			"uid": "ccf8052a-8287-5e1b-8df2-f48ac59ab3f2.material.mask",
 			"type": "material",
-			"title": "Brass Telescope With Dirty Lens (Emissive A9CCFF)"
+			"title": "Brass Telescope With Dirty Lens"
+		},
+		{
+			"uid": "ccf8052a-8287-5e1b-8df2-f48ac59ab3f2.material.surface",
+			"type": "material",
+			"title": "Brass Telescope With Dirty Lens"
 		},
 		{
 			"uid": "cd0bc31a-aa65-44c2-8399-c9d3a4f8a4bf",
@@ -175776,6 +176382,11 @@
 			"title": "Overgrown Shrine — Transmission (shrine Yaucs)"
 		},
 		{
+			"uid": "d104c14e-ea83-48d7-8c79-d349fe6166d6",
+			"type": "artwork",
+			"title": "Open Celestial Stairs Corrected Normal"
+		},
+		{
 			"uid": "d104c636-58e2-432e-9f95-eed41df088fb",
 			"type": "artwork",
 			"title": "Blue Pigment Jar — Thickness (gallery Gwglb)"
@@ -176039,6 +176650,11 @@
 			"uid": "d32bc902-ff6b-4cc0-a6ff-61a3fd5de66c",
 			"type": "artwork",
 			"title": "Pebble Cap Sprout — Transmission (shrine W1fx5)"
+		},
+		{
+			"uid": "d32d571a-3269-42d9-a524-9282cc927355",
+			"type": "artwork",
+			"title": "Sealed Mirror Archive Stairs Corrected Normal"
 		},
 		{
 			"uid": "d334bdce-3629-4214-bb82-d70c7848bb99",
@@ -176916,6 +177532,16 @@
 			"title": "Silt Coated Survey Tablet — Albedo (cistern Qgy99)"
 		},
 		{
+			"uid": "d95503ce-6d3d-45e2-b7d7-6d5df20dd842.material.bloom",
+			"type": "material",
+			"title": "Stargazer Chair"
+		},
+		{
+			"uid": "d95503ce-6d3d-45e2-b7d7-6d5df20dd842.material.glowBloom",
+			"type": "material",
+			"title": "Stargazer Chair"
+		},
+		{
 			"uid": "d95503ce-6d3d-45e2-b7d7-6d5df20dd842.material.mask",
 			"type": "material",
 			"title": "Stargazer Chair"
@@ -177691,6 +178317,11 @@
 			"title": "Arched Stained Glass Windows Albedo"
 		},
 		{
+			"uid": "dfd9b432-f5f0-4cf5-8dd7-254911e5781d",
+			"type": "artwork",
+			"title": "Low Slate Ruin Corrected Albedo"
+		},
+		{
 			"uid": "dfea4157-97e2-477f-9270-a45e7cfac19f",
 			"type": "artwork",
 			"title": "Softened Silt Sluice — Albedo (cistern Vbvq5)"
@@ -177789,6 +178420,11 @@
 			"uid": "e01c1419-7c95-45b9-9a75-d1341b295beb",
 			"type": "artwork",
 			"title": "Purple Dry Pigment Cauldron — Roughness (gallery Vf9p2)"
+		},
+		{
+			"uid": "e0266652-6e0d-408b-bec1-9b1ae532fb12",
+			"type": "artwork",
+			"title": "Sealed Mirror Archive Stairs Corrected Albedo"
 		},
 		{
 			"uid": "e029a10c-ca11-4aec-9293-675d6e051a35",
@@ -178361,6 +178997,11 @@
 			"title": "Weathered Oak Sign Normal"
 		},
 		{
+			"uid": "e52bd1a6-6e1e-4e98-8e9e-bf6811ef733f",
+			"type": "artwork",
+			"title": "Sealed Mirror Archive Stairs Corrected Metallic"
+		},
+		{
 			"uid": "e5493064-1570-4d08-8540-7c614319bb0a",
 			"type": "artwork",
 			"title": "Scroll With Ghost Seal — Roughness (underworld Enm7s)"
@@ -178421,14 +179062,14 @@
 			"title": "Prepared Blue Pigment Mixture — Albedo (gallery Rml4p)"
 		},
 		{
-			"uid": "e5b7db80-9e66-5c3b-8bae-adaa915a4301.material.bloom",
-			"type": "material",
-			"title": "Brass Telescope With Blue Lens (Emissive A9CCFF)"
-		},
-		{
 			"uid": "e5b7db80-9e66-5c3b-8bae-adaa915a4301.material.mask",
 			"type": "material",
-			"title": "Brass Telescope With Blue Lens (Emissive A9CCFF)"
+			"title": "Brass Telescope With Blue Lens"
+		},
+		{
+			"uid": "e5b7db80-9e66-5c3b-8bae-adaa915a4301.material.surface",
+			"type": "material",
+			"title": "Brass Telescope With Blue Lens"
 		},
 		{
 			"uid": "e5cc8ac5-c600-48d5-8c7e-d37257b4744a",
@@ -178474,6 +179115,11 @@
 			"uid": "e625797a-613e-4ad5-aac5-2d327ee428a2",
 			"type": "artwork",
 			"title": "Brass Telescope Without Lens Normal"
+		},
+		{
+			"uid": "e62714d0-675f-43ab-abd5-300e0104ea62",
+			"type": "artwork",
+			"title": "Observing Book Corrected Metallic"
 		},
 		{
 			"uid": "e62ff957-7d41-461a-9eca-093765c4571a",
@@ -178897,6 +179543,11 @@
 		},
 		{
 			"uid": "e909e8cf-009b-4c21-8a03-922f140a3896.material.mask",
+			"type": "material",
+			"title": "Brass Telescope With Dirty Lens"
+		},
+		{
+			"uid": "e909e8cf-009b-4c21-8a03-922f140a3896.material.surface",
 			"type": "material",
 			"title": "Brass Telescope With Dirty Lens"
 		},
@@ -180766,6 +181417,11 @@
 			"title": "Closed Secret Bookcase"
 		},
 		{
+			"uid": "f60eea41-2191-414a-8b5f-f4bb97539cff",
+			"type": "artwork",
+			"title": "Open Celestial Stairs Corrected Roughness"
+		},
+		{
 			"uid": "f614a2f5-4c80-4f09-9750-0aeff849a0cb",
 			"type": "artwork",
 			"title": "Blue Pigment Jar Roughness"
@@ -181656,12 +182312,12 @@
 			"title": "Royal Ghost Awake In Cradle"
 		},
 		{
-			"uid": "fd003e45-043c-4a32-a857-f62f652ba742.material.bloom",
+			"uid": "fd003e45-043c-4a32-a857-f62f652ba742.material.mask",
 			"type": "material",
 			"title": "Gated Celestial Staircase"
 		},
 		{
-			"uid": "fd003e45-043c-4a32-a857-f62f652ba742.material.mask",
+			"uid": "fd003e45-043c-4a32-a857-f62f652ba742.material.surface",
 			"type": "material",
 			"title": "Gated Celestial Staircase"
 		},
@@ -181669,6 +182325,11 @@
 			"uid": "fd06ec91-6182-455f-ad1c-c51f45c012f0",
 			"type": "artwork",
 			"title": "Sleeping Dwarf In Crate Volumetric Normal"
+		},
+		{
+			"uid": "fd1dde58-a3d4-44b4-94bb-5a191c236160",
+			"type": "artwork",
+			"title": "Blank Star Chart Corrected Albedo"
 		},
 		{
 			"uid": "fd2fafdb-3d27-40f0-a8fb-87071894eb45",

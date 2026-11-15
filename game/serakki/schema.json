@@ -614,27 +614,6 @@
 							"minimum": 0,
 							"maximum": 0.1,
 							"description": "Scatter radius as a fraction of the original Artwork width."
-						},
-						"selfLight": {
-							"description": "Optional source location on the Artwork, measured from top left. Uses the Item's own existing light.",
-							"type": "object",
-							"properties": {
-								"x": {
-									"type": "number",
-									"minimum": 0,
-									"maximum": 1
-								},
-								"y": {
-									"type": "number",
-									"minimum": 0,
-									"maximum": 1
-								}
-							},
-							"required": [
-								"x",
-								"y"
-							],
-							"additionalProperties": false
 						}
 					},
 					"required": [
@@ -643,6 +622,33 @@
 						"strength",
 						"density",
 						"radius"
+					],
+					"additionalProperties": false
+				},
+				"selfLight": {
+					"description": "Reflect the Item's own light on its surface. Position uses the original Artwork canvas from top left; strength also weights own-light transmission. Requires Item Lighting, adds no light source or texture.",
+					"type": "object",
+					"properties": {
+						"x": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 1
+						},
+						"y": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 1
+						},
+						"strength": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 4
+						}
+					},
+					"required": [
+						"x",
+						"y",
+						"strength"
 					],
 					"additionalProperties": false
 				},

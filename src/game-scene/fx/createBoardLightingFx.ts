@@ -91,6 +91,11 @@ const usesMaterialSurfaceFn = (
 							{
 								specular: P.not(undefined),
 							},
+							{
+								selfLight: {
+									strength: P.when((strength) => strength > 0),
+								},
+							},
 						),
 						() => true,
 					)

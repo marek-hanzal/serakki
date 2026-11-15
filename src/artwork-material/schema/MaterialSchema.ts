@@ -60,19 +60,20 @@ export const MaterialSchema = z
 					.min(0)
 					.max(0.1)
 					.describe("Scatter radius as a fraction of the original Artwork width."),
-				selfLight: z
-					.strictObject({
-						x: z.number().min(0).max(1),
-						y: z.number().min(0).max(1),
-					})
-					.optional()
-					.describe(
-						"Optional source location on the Artwork, measured from top left. Uses the Item's own existing light.",
-					),
 			})
 			.optional()
 			.describe(
 				"Incident light transmitted and scattered by thin regions. Does not emit light.",
+			),
+		selfLight: z
+			.strictObject({
+				x: z.number().min(0).max(1),
+				y: z.number().min(0).max(1),
+				strength: z.number().min(0).max(4),
+			})
+			.optional()
+			.describe(
+				"Reflect the Item's own light on its surface. Position uses the original Artwork canvas from top left; strength also weights own-light transmission. Requires Item Lighting, adds no light source or texture.",
 			),
 		emissive: z
 			.object({

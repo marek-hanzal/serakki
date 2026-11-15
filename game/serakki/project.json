@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794693425550,
+	"revision": 1794703475620,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -88629,6 +88629,11 @@
 			"title": "Yellow Paint Barrel Normal"
 		},
 		{
+			"uid": "09ec2559-6f5b-4f80-acb2-f7a33ef8c0c6",
+			"type": "artwork",
+			"title": "Observing Book Corrected Normal"
+		},
+		{
 			"uid": "09f76406-f32b-4339-83d4-eab554eb7ca6.material.mask",
 			"type": "material",
 			"title": "Pot"
@@ -88747,6 +88752,11 @@
 			"uid": "0c19f8b6-4037-4b7a-af4e-8d668e71ca55.material.mask",
 			"type": "material",
 			"title": "Molasses Jar"
+		},
+		{
+			"uid": "0c2c95d1-6f13-4a20-a573-ece610afadfa",
+			"type": "artwork",
+			"title": "Blank Star Chart Corrected Normal"
 		},
 		{
 			"uid": "0c36af5e-486c-411c-9f22-25e9beb26003.material.mask",
@@ -88997,6 +89007,11 @@
 			"uid": "1221ce0a-e00a-4c89-ba71-5b206374ce92",
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Foundation Roughness"
+		},
+		{
+			"uid": "124baa76-6ae2-418b-b381-cdd4e07c7ba6",
+			"type": "artwork",
+			"title": "Open Celestial Stairs Corrected Metallic"
 		},
 		{
 			"uid": "1273b19d-3a28-41af-b586-ebb3a2b215b6",
@@ -89587,6 +89602,11 @@
 			"uid": "1f632275-b349-444c-8361-8ac841e9dfac",
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Roughness"
+		},
+		{
+			"uid": "1fb41ba2-ce69-4e3d-8328-701657cac137",
+			"type": "artwork",
+			"title": "Sealed Mirror Archive Stairs Corrected Normal"
 		},
 		{
 			"uid": "1fcaca82-0d09-4c8e-8a33-14130b10b043",
@@ -90214,6 +90234,11 @@
 			"title": "Brass Telescope Without Lens Normal"
 		},
 		{
+			"uid": "2e11e945-932c-4b39-baa7-fc82cc8bdd97",
+			"type": "artwork",
+			"title": "Open Celestial Stairs Corrected Roughness"
+		},
+		{
 			"uid": "2e2574f8-1de6-4981-ba45-d33168076351",
 			"type": "artwork",
 			"title": "Rolled Paintings Rack Volume Normal"
@@ -90434,6 +90459,11 @@
 			"title": "Fruit Garden"
 		},
 		{
+			"uid": "35406c5d-9cdb-4d46-bbfb-bd4ad4fd2bd7",
+			"type": "artwork",
+			"title": "Sealed Mirror Archive Stairs Corrected Metallic"
+		},
+		{
 			"uid": "357becc0-59b7-4f79-87c6-20fcc735ef9a.material.mask",
 			"type": "material",
 			"title": "Clay Jug With Beer"
@@ -90572,6 +90602,11 @@
 			"uid": "380e2ebd-05da-440b-8bf9-87721264f07f.material.mask",
 			"type": "material",
 			"title": "Empty Hop Field"
+		},
+		{
+			"uid": "381b8219-31d1-460f-b848-a3f3e6b8e226",
+			"type": "artwork",
+			"title": "Sealed Mirror Archive Stairs Corrected Albedo"
 		},
 		{
 			"uid": "38226b3d-f820-4b9c-a463-b06dce3893d4",
@@ -90917,6 +90952,11 @@
 			"uid": "3f3c1e77-76b8-44af-879d-9b95a588e579",
 			"type": "artwork",
 			"title": "Arched Stair Door — Closed Roughness"
+		},
+		{
+			"uid": "3f508064-299d-4bfe-80d7-34d16d0d514a",
+			"type": "artwork",
+			"title": "Observing Book Corrected Metallic"
 		},
 		{
 			"uid": "3f603580-92b7-48a6-9658-a1ac9cb8c153",
@@ -93154,6 +93194,11 @@
 			"title": "Mouse Full Belly"
 		},
 		{
+			"uid": "762f2737-279a-42ef-ad59-d6ca46b22bbf",
+			"type": "artwork",
+			"title": "Moon Selflight Thickness"
+		},
+		{
 			"uid": "76319829-ebf2-4600-8657-a628b76c222d",
 			"type": "artwork",
 			"title": "Colour Folio Neutral Albedo"
@@ -93549,6 +93594,11 @@
 			"title": "Yellow Pigment Jar Roughness"
 		},
 		{
+			"uid": "7f143822-fbfe-4132-823e-a7dee7d18cb3",
+			"type": "artwork",
+			"title": "Blank Star Chart Corrected Roughness"
+		},
+		{
 			"uid": "7f1a0561-cc39-45af-9798-7d5d3e30ac5c",
 			"type": "artwork",
 			"title": "Narrow Normal"
@@ -93632,6 +93682,11 @@
 			"uid": "80f17a3e-0a82-483d-8382-a4f44fb0f0f1",
 			"type": "artwork",
 			"title": "Low Bookshelf Empty Book Slot Volumetric Normal"
+		},
+		{
+			"uid": "8116fa35-1dbf-4605-bf2a-64aa98fe9311",
+			"type": "artwork",
+			"title": "Blank Star Chart Corrected Metallic"
 		},
 		{
 			"uid": "8124f83e-a2ab-467d-941a-fea2592bf690",
@@ -94519,6 +94574,11 @@
 			"title": "Green Painter Brush Neutral Albedo"
 		},
 		{
+			"uid": "9374707d-e246-4e33-b9e8-b24e528da5ac",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Corrected Albedo"
+		},
+		{
 			"uid": "9386a286-91c0-4fa0-bcb6-7f7a116fdd6f",
 			"type": "artwork",
 			"title": "Light Obelisk Normal"
@@ -95019,6 +95079,11 @@
 			"title": "Brazier Ash Normal"
 		},
 		{
+			"uid": "a26c8a20-9052-4286-b2b7-5dc95202dd4a",
+			"type": "artwork",
+			"title": "Oculus Selflight Mask"
+		},
+		{
 			"uid": "a29e0be1-8772-4c49-9808-173a83278d43.material.mask",
 			"type": "material",
 			"title": "Arrows T3"
@@ -95042,6 +95107,11 @@
 			"uid": "a333bd86-946a-431b-9ae9-885b3b4ac542",
 			"type": "artwork",
 			"title": "Exec 91b4e2e0 Fec1 49c8 8f16 Eea25ae33ed1"
+		},
+		{
+			"uid": "a3472e8c-81be-43f4-9491-e951625f81d2",
+			"type": "artwork",
+			"title": "Open Celestial Stairs Corrected Albedo"
 		},
 		{
 			"uid": "a382ef6b-a6b3-43a7-864a-2f972644d135.material.mask",
@@ -95869,6 +95939,11 @@
 			"title": "Toxic Waste Purifier"
 		},
 		{
+			"uid": "b11cde78-b8d4-444e-a0f1-ce8bf2e94bd0",
+			"type": "artwork",
+			"title": "Low Slate Ruin Corrected Albedo"
+		},
+		{
 			"uid": "b1418717-efb5-40a8-a1fc-de0efc857cc9.material.mask",
 			"type": "material",
 			"title": "Dirty Laboratory Glassware"
@@ -96149,6 +96224,11 @@
 			"title": "switch21"
 		},
 		{
+			"uid": "b6870818-e477-48a0-938a-76bbb57d844a",
+			"type": "artwork",
+			"title": "Sealed Mirror Archive Stairs Corrected Roughness"
+		},
+		{
 			"uid": "b6977f6f-cd76-471b-83de-cd73c2ab6adf.material.mask",
 			"type": "material",
 			"title": "Copper Pan With Raw Steak"
@@ -96357,6 +96437,11 @@
 			"uid": "ba10963b-c092-4428-912b-6916b5772959",
 			"type": "artwork",
 			"title": "Green Pedestal Specular"
+		},
+		{
+			"uid": "ba5444a9-868f-4e76-aef7-0be1d60ec1c4",
+			"type": "artwork",
+			"title": "Low Slate Ruin Corrected Normal"
 		},
 		{
 			"uid": "ba565590-32e8-4ccd-b3b0-e06f4f3123a8",
@@ -96612,6 +96697,11 @@
 			"uid": "bedff771-66b3-4973-a8c8-56aad8794dce.material.mask",
 			"type": "material",
 			"title": "Empty Jar"
+		},
+		{
+			"uid": "befa9801-6de9-4873-8b2e-f3973f356b24",
+			"type": "artwork",
+			"title": "Exec Ac8e15ef E70b 4517 B20a A4e7ef45bbd0"
 		},
 		{
 			"uid": "betxtz885dw8edbj36zct9ca",
@@ -97007,6 +97097,11 @@
 			"uid": "c46da5c4-e7d1-42ca-8179-2252df531da4.material.mask",
 			"type": "material",
 			"title": "Wine Bath"
+		},
+		{
+			"uid": "c47e9e83-b1d5-4297-8dbd-bdbda2cb5e98",
+			"type": "artwork",
+			"title": "Open Celestial Stairs Corrected Normal"
 		},
 		{
 			"uid": "c48fb647-e957-4dfa-b4f1-b3e02cdfc0b3",
@@ -97719,6 +97814,11 @@
 			"title": "Sick Beagle"
 		},
 		{
+			"uid": "d0018fba-b3a5-4002-9d96-46b69d438069",
+			"type": "artwork",
+			"title": "Moon Selflight Mask"
+		},
+		{
 			"uid": "d009c1b2-8bdb-454b-9532-0d2d88bfb008",
 			"type": "artwork",
 			"title": "Dwarf Carrying Axe Normal"
@@ -97769,9 +97869,19 @@
 			"title": "British Shorthair Kitten With Sack On Head"
 		},
 		{
+			"uid": "d134ea10-d504-4064-a8a0-874a09a44b57",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Corrected Normal"
+		},
+		{
 			"uid": "d14de4ef-4667-49f3-b914-83c351fac6be.material.mask",
 			"type": "material",
 			"title": "Broken Toilet"
+		},
+		{
+			"uid": "d16993db-722b-4e8d-9ae7-afc9497408d1",
+			"type": "artwork",
+			"title": "Oculus Selflight Thickness"
 		},
 		{
 			"uid": "d17c32f0-1ce8-40cd-a2d1-b4b47bc173ed",
@@ -98707,6 +98817,11 @@
 			"uid": "e151bff7-a513-4375-98cc-d7067d8131e8.material.mask",
 			"type": "material",
 			"title": "Recovering British Shorthair Kitten"
+		},
+		{
+			"uid": "e1544975-5a0c-459e-8848-4cdc3b8f4ac1",
+			"type": "artwork",
+			"title": "Observing Book Corrected Roughness"
 		},
 		{
 			"uid": "e158da3b-b25c-4f64-a9b2-b6a4236eb585",
@@ -99719,6 +99834,11 @@
 			"title": "Blank Star Chart"
 		},
 		{
+			"uid": "f239c39f-1639-40a3-b27d-2f232558271e",
+			"type": "artwork",
+			"title": "Observing Book Corrected Albedo"
+		},
+		{
 			"uid": "f243da50-607d-4023-8608-9dd1a51d934c",
 			"type": "artwork",
 			"title": "Painter Brush Neutral Albedo"
@@ -100402,6 +100522,11 @@
 			"uid": "fe7fe8ps1jqq8ndrathdujo0",
 			"type": "artwork",
 			"title": "Faith Bubble Maker"
+		},
+		{
+			"uid": "fe9326e8-6ef5-4918-8a5f-cecedb315c5c",
+			"type": "artwork",
+			"title": "Blank Star Chart Corrected Albedo"
 		},
 		{
 			"uid": "fe989f45-11dd-4ba0-bf84-99a01eb6b98f",
