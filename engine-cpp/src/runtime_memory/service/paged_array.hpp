@@ -93,10 +93,22 @@ template <typename T, std::size_t PageSize = 64> class PagedArray {
 
     [[nodiscard]] std::size_t size() const noexcept { return root_ == nullptr ? 0 : root_->size; }
     [[nodiscard]] const PageCopyCounters &copies() const noexcept { return copies_; }
+    // A retained copy pins this root; every subsequent write detaches from it.
+    [[nodiscard]] bool shares_root(const PagedArray &other) const noexcept {
+        return root_ == other.root_;
+    }
 
     [[nodiscard]] const T &at(std::size_t index) const {
         check_index(index);
         return root_->pages[index / PageSize]->values[index % PageSize];
+    }
+
+    // A stored owning handle can hide aliases while its Page is shared. Detach
+    // that entry before testing the pointee's owners; no mutable borrow escapes.
+    void prepare_write(std::size_t index) {
+        check_index(index);
+        detach_root();
+        static_cast<void>(writable_page(index / PageSize));
     }
 
     void set(std::size_t index, T value) {

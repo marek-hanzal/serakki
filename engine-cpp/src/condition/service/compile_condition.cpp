@@ -108,6 +108,8 @@ ConditionRule read_rule(const Json &node, std::string_view type, const GameConfi
         if (!cells.is_array())
             throw InvalidCondition{"Pattern cells are missing"};
         const auto begin = index_of(program.patterns.size());
+        PatternMask mask;
+        std::uint16_t typed = 0;
         for (const auto &cell : cells) {
             const auto &x = cell.at("dx");
             const auto &y = cell.at("dy");
@@ -123,9 +125,25 @@ ConditionRule read_rule(const Json &node, std::string_view type, const GameConfi
             prepared.empty = expected.is_string() && expected == "empty";
             if (!prepared.empty)
                 prepared.selector = selector(expected, config);
+            const auto key = static_cast<unsigned>((prepared.dy + 1) * 3 + prepared.dx + 1);
+            const auto bit = static_cast<std::uint16_t>(1U << key);
+            // Raw repeated offsets keep their last value, including its selector kind.
+            const auto clear = static_cast<std::uint16_t>(~bit);
+            mask.required &= clear;
+            mask.empty &= clear;
+            typed &= clear;
+            if (prepared.empty)
+                mask.empty |= bit;
+            else if (prepared.selector.kind == SelectorKind::any)
+                mask.required |= bit;
+            else
+                typed |= bit;
             program.patterns.push_back(prepared);
         }
-        return PatternRule{begin, index_of(cells.size())};
+        PatternRule rule{begin, index_of(cells.size())};
+        if (typed == 0)
+            rule.mask = mask;
+        return rule;
     }
     if (type == "in-space")
         return InSpaceRule{symbol(node.at("spaceUid"), config)};

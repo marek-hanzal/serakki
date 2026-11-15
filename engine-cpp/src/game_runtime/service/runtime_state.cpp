@@ -1,6 +1,7 @@
 #include "game_runtime/service/runtime_state.hpp"
 
 #include "game_config/schema/game_config.hpp"
+#include "runtime_memory/service/pooled_allocator.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -366,7 +367,202 @@ RuntimeState::board_population_diagnostics() const noexcept {
     return result;
 }
 
+RuntimeState::BoardOccupancyIndex &RuntimeState::writable_board_occupancy() const {
+    if (board_occupancy_.use_count() != 1) {
+        board_occupancy_ = std::allocate_shared<BoardOccupancyIndex>(
+            PooledAllocator<BoardOccupancyIndex>{memory_}, *board_occupancy_);
+        ++board_occupancy_counters_.directory_copies;
+    }
+    return *board_occupancy_;
+}
+
+std::optional<RuntimeState::BoardOccupancyView>
+RuntimeState::board_occupancy(RuntimeId space_id, const GameConfig &consumer_config) const {
+    auto &counts = board_occupancy_counters_;
+    ++counts.queries;
+    if (&consumer_config != config_.get()) {
+        ++counts.fallbacks;
+        return std::nullopt;
+    }
+    if (board_occupancy_ && !board_occupancy_->directory->registry.shares_root(spaces)) {
+        board_occupancy_.reset();
+        ++counts.invalidations;
+    }
+    if (!board_occupancy_ && !prepare_board_population(consumer_config)) {
+        ++counts.fallbacks;
+        return std::nullopt;
+    }
+    const auto view = [](const BoardOccupancyMask &mask) {
+        return BoardOccupancyView{mask.geometry,
+                                  std::span<const std::uint64_t>{mask.rows}.first(
+                                      static_cast<std::size_t>(mask.geometry.height))};
+    };
+    if (board_occupancy_) {
+        const auto found = board_occupancy_->directory->slots.find(space_id);
+        if (found != board_occupancy_->directory->slots.end()) {
+            const auto &mask = board_occupancy_->masks.at(found->second);
+            if (mask) {
+                ++counts.hits;
+                return view(*mask);
+            }
+        }
+    }
+    const auto *definition = config_->space(space_definition(space_id));
+    if (!definition) {
+        ++counts.fallbacks;
+        return std::nullopt;
+    }
+    const auto before = memory_->requests();
+    const auto record_pool_work = [&] {
+        const auto after = memory_->requests();
+        counts.pool_allocations += after.allocations - before.allocations;
+        counts.pool_allocated_bytes += after.allocated_bytes - before.allocated_bytes;
+    };
+    try {
+        if (!board_occupancy_) {
+            auto directory = std::allocate_shared<BoardOccupancyDirectory>(
+                PooledAllocator<BoardOccupancyDirectory>{memory_}, memory_, spaces);
+            board_occupancy_ = std::allocate_shared<BoardOccupancyIndex>(
+                PooledAllocator<BoardOccupancyIndex>{memory_}, memory_, std::move(directory));
+        }
+        auto mask = std::allocate_shared<BoardOccupancyMask>(
+            PooledAllocator<BoardOccupancyMask>{memory_}, definition->geometry());
+        const auto inspect = [&](std::size_t ordinal) {
+            ++counts.build_rows;
+            const auto &value = item(ordinal);
+            if (value.space != space_id)
+                return true;
+            if (!mask->geometry.is_cell(value.position()))
+                return false;
+            const auto bit = std::uint64_t{1} << value.x;
+            auto &row = mask->rows[value.y];
+            mask->unique = mask->unique && (row & bit) == 0;
+            row |= bit;
+            return true;
+        };
+        bool valid = true;
+        // The index's global handle/definition proof survives locally checked
+        // Item writes; unlike ordinal membership it contains no Item references.
+        const auto board =
+            board_population_ ? board_ordinals(space_id, consumer_config) : std::nullopt;
+        if (board) {
+            for (const auto ordinal : *board)
+                if (!inspect(ordinal)) {
+                    valid = false;
+                    break;
+                }
+        } else {
+            for (std::size_t ordinal = 0; ordinal < item_count(); ++ordinal)
+                if (!inspect(ordinal)) {
+                    valid = false;
+                    break;
+                }
+        }
+        if (!valid) {
+            ++counts.fallbacks;
+            record_pool_work();
+            return std::nullopt;
+        }
+        auto &index = writable_board_occupancy();
+        const auto slot = index.directory->slots.at(space_id);
+        index.masks.set(slot, std::move(mask));
+        ++counts.builds;
+        record_pool_work();
+        return view(*index.masks.at(slot));
+    } catch (const std::bad_alloc &) {
+        ++counts.allocation_failures;
+        ++counts.fallbacks;
+        record_pool_work();
+        return std::nullopt;
+    }
+}
+
+void RuntimeState::update_board_occupancy(std::optional<BoardLocation> before,
+                                          std::optional<BoardLocation> after) noexcept {
+    if (!board_occupancy_)
+        return;
+    auto &counts = board_occupancy_counters_;
+    if (!board_occupancy_->directory->registry.shares_root(spaces)) {
+        board_occupancy_.reset();
+        ++counts.invalidations;
+        return;
+    }
+    const auto pool_before = memory_->requests();
+    try {
+        const auto change = [&](BoardLocation location, bool occupied) {
+            const auto found = board_occupancy_->directory->slots.find(location.space);
+            if (found == board_occupancy_->directory->slots.end() ||
+                !board_occupancy_->masks.at(found->second))
+                return;
+            auto &index = writable_board_occupancy();
+            const auto slot = found->second;
+            const auto &mask = index.masks.at(slot);
+            // Presence permits raw duplicates; incremental clearing does not.
+            if (!mask->unique || !mask->geometry.is_cell(location.position)) {
+                index.masks.set(slot, {});
+                ++counts.invalidations;
+                return;
+            }
+            const auto bit = std::uint64_t{1} << location.position.x;
+            if (occupied && (mask->rows[location.position.y] & bit) != 0) {
+                index.masks.set(slot, {});
+                ++counts.invalidations;
+                return;
+            }
+            index.masks.prepare_write(slot);
+            const auto &owned = index.masks.at(slot);
+            if (owned.use_count() != 1) {
+                auto next = std::allocate_shared<BoardOccupancyMask>(
+                    PooledAllocator<BoardOccupancyMask>{memory_}, *owned);
+                index.masks.set(slot, std::move(next));
+                ++counts.mask_copies;
+            }
+            auto &row = index.masks.at(slot)->rows[location.position.y];
+            row = occupied ? row | bit : row & ~bit;
+            ++counts.bit_updates;
+        };
+        if (before)
+            change(*before, false);
+        if (after)
+            change(*after, true);
+    } catch (const std::bad_alloc &) {
+        board_occupancy_.reset();
+        ++counts.invalidations;
+        ++counts.allocation_failures;
+    } catch (...) {
+        // Derived metadata cannot introduce a storage rejection. Canonical Item
+        // mutation stays outside this optional-cache boundary and owns admission.
+        board_occupancy_.reset();
+        ++counts.invalidations;
+        ++counts.fallbacks;
+    }
+    const auto pool_after = memory_->requests();
+    counts.pool_allocations += pool_after.allocations - pool_before.allocations;
+    counts.pool_allocated_bytes += pool_after.allocated_bytes - pool_before.allocated_bytes;
+}
+
+RuntimeState::BoardOccupancyDiagnostics RuntimeState::board_occupancy_diagnostics() const {
+    BoardOccupancyDiagnostics result;
+    static_cast<BoardOccupancyCounters &>(result) = board_occupancy_counters_;
+    if (board_occupancy_) {
+        result.built = board_occupancy_->directory->registry.shares_root(spaces);
+        for (std::size_t slot = 0; slot < board_occupancy_->masks.size(); ++slot)
+            if (board_occupancy_->masks.at(slot))
+                ++result.boards;
+        result.mask_bytes = result.boards * sizeof(BoardOccupancyMask);
+        result.row_bytes = result.boards * sizeof(BoardOccupancyMask::rows);
+        result.directory_bytes = sizeof(BoardOccupancyIndex) + sizeof(BoardOccupancyDirectory);
+    }
+    return result;
+}
+
 ItemHandle RuntimeState::append_item(RuntimeItem value) {
+    if (board_occupancy_) {
+        if (value.id == 0 || !config_->item(value.item_uid))
+            board_occupancy_.reset();
+        else
+            update_board_occupancy(std::nullopt, value.location());
+    }
     board_population_.reset();
     auto lookup = std::exchange(item_lookup_, std::nullopt);
     ItemHandle handle;
@@ -397,6 +593,13 @@ void RuntimeState::write_item(ItemHandle handle, RuntimeItem value) {
         throw std::logic_error("Item value writes cannot change physical generation");
     if (previous.id != value.id)
         item_lookup_.reset();
+    if (board_occupancy_) {
+        if (value.id == 0 ||
+            (previous.item_uid != value.item_uid && !config_->item(value.item_uid)))
+            board_occupancy_.reset();
+        else if (previous.location() != value.location())
+            update_board_occupancy(previous.location(), value.location());
+    }
     if (board_population_ &&
         (previous.space != value.space || value.id == 0 ||
          (previous.item_uid != value.item_uid && !config_->item(value.item_uid))))
@@ -407,6 +610,7 @@ void RuntimeState::write_item(ItemHandle handle, RuntimeItem value) {
 void RuntimeState::retire_item(std::size_t ordinal) {
     const auto handle = item_handle(ordinal);
     const auto value = item(handle);
+    update_board_occupancy(value.location(), std::nullopt);
     board_population_.reset();
     auto lookup = std::exchange(item_lookup_, std::nullopt);
     if (lookup)

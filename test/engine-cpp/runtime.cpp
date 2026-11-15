@@ -12,6 +12,82 @@ void require(bool value, const char *message) {
     if (!value)
         throw std::runtime_error(message);
 }
+void occupancy_snapshot_lineage() {
+    auto engine = numeric_fixture::started();
+    auto state = engine->snapshot().state;
+    const auto &config = state.config();
+    const auto occupied = [&](const RuntimeState &read, RuntimeId space, Position position) {
+        const auto board = read.board_occupancy(space, config);
+        require(board.has_value(), "Expected an available occupancy view");
+        return (board->rows[static_cast<std::size_t>(position.y)] &
+                (std::uint64_t{1} << position.x)) != 0;
+    };
+    require(occupied(state, 1, {1, 0}) && !occupied(state, 10, {2, 2}),
+            "Initial occupancy did not cover exact initialized Boards");
+    const auto parent = state;
+    const auto parent_world = write_state(parent, config);
+    auto peer = state.item(1);
+    peer.x = 2;
+    peer.y = 1;
+    state.write_item(state.item_handle(1), peer);
+    require(!occupied(state, 1, {1, 0}) && occupied(state, 1, {2, 1}) &&
+                occupied(parent, 1, {1, 0}) && !occupied(parent, 1, {2, 1}) &&
+                write_state(parent, config) == parent_world,
+            "Moving a child rewrote occupancy or canonical values in its pinned parent");
+    auto actor = state.item(0);
+    actor.revision = 100;
+    actor.hold_id = 200;
+    actor.item_uid = {3};
+    const auto payload_work = state.board_occupancy_diagnostics().bit_updates;
+    state.write_item(state.item_handle(0), actor);
+    const auto receipt_index = state.item(0).counters.begin;
+    auto receipt = state.counters.at(receipt_index);
+    receipt.state.value = *CounterNumber::from_number(4);
+    state.counters.set(receipt_index, receipt);
+    require(occupied(state, 1, {0, 0}) &&
+                state.board_occupancy_diagnostics().bit_updates == payload_work,
+            "Known UID, hold, revision or Counter payload rewrote occupancy");
+    RuntimeItem born;
+    born.id = 1000;
+    born.revision = 1001;
+    born.item_uid = {2};
+    born.space = 1;
+    born.x = born.y = 4;
+    static_cast<void>(state.append_item(born));
+    require(occupied(state, 1, {4, 4}), "Spawn did not set its occupancy bit");
+    state.retire_item(state.item_count() - 1);
+    require(!occupied(state, 1, {4, 4}), "Retirement left an occupied cell");
+    peer.space = 10;
+    peer.x = peer.y = 2;
+    state.write_item(state.item_handle(1), peer);
+    require(!occupied(state, 1, {2, 1}) && occupied(state, 10, {2, 2}) &&
+                !occupied(parent, 10, {2, 2}) && state.board_occupancy_diagnostics().builds == 2,
+            "Cross-Space movement rebuilt masks or altered a retained destination");
+    auto moved_back = peer;
+    moved_back.space = 1;
+    moved_back.x = 1;
+    moved_back.y = 0;
+    auto discarded = state;
+    discarded.write_item(discarded.item_handle(1), moved_back);
+    require(occupied(discarded, 1, {1, 0}) && occupied(state, 10, {2, 2}) &&
+                !occupied(state, 1, {1, 0}),
+            "A discarded occupancy branch changed the parent's placement");
+
+    std::weak_ptr<RuntimeMemory> lease;
+    std::optional<RuntimeState> retained;
+    {
+        auto temporary = numeric_fixture::started();
+        auto snapshot = temporary->snapshot();
+        require(snapshot.state.board_occupancy(1, snapshot.state.config()).has_value(),
+                "Lease scenario could not build occupancy");
+        lease = snapshot.state.memory();
+        retained.emplace(std::move(snapshot.state));
+    }
+    require(!lease.expired() && retained->board_occupancy(1, retained->config()).has_value(),
+            "Occupancy lost its allocator or Config after session retirement");
+    retained.reset();
+    require(lease.expired(), "Retired occupancy retained its memory owner");
+}
 void outer_publication() {
     auto memory = std::make_shared<RuntimeMemory>();
     auto config = std::make_shared<GameConfig>(numeric_fixture::config(), memory);
@@ -37,6 +113,9 @@ void outer_publication() {
     require(runtime.state().prepare_board_population(*config),
             "Published population did not prepare");
     const auto parent_population = runtime.state().board_population_diagnostics();
+    require(runtime.state().board_occupancy(1, *config).has_value(),
+            "Published occupancy did not prepare");
+    const auto parent_occupancy = runtime.state().board_occupancy_diagnostics();
     const auto before = write_state(runtime.state(), *config);
     const auto random_before = runtime.random_words();
     bool failed = false;
@@ -64,6 +143,10 @@ void outer_publication() {
     require(failed && runtime.sequence() == 2 && runtime.random_words() == random_before &&
                 write_state(runtime.state(), *config) == before && identity.cursor() == 11,
             "Failed outer write must roll world/RNG/sequence back while preserving issued cursor");
+    require(runtime.state().board_occupancy_diagnostics().builds == parent_occupancy.builds &&
+                runtime.state().board_occupancy_diagnostics().invalidations ==
+                    parent_occupancy.invalidations,
+            "Rejected outer work leaked occupancy metadata into its canonical parent");
     require(original.item(0).revision == 3, "Published successor mutated retained snapshot");
     // Reused execution storage cannot become a proof about unchanged Item
     // payload: receipt stores are independent canonical writers.
@@ -357,6 +440,7 @@ void grouped_newborns_and_blocked_draws() {
 }
 } // namespace
 void run_runtime_tests() {
+    occupancy_snapshot_lineage();
     outer_publication();
     numeric_slot_retirement();
     grouped_newborns_and_blocked_draws();

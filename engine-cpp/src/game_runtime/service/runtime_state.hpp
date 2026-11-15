@@ -11,6 +11,7 @@
 #include "runtime_memory/service/receipt_store.hpp"
 #include "space/schema/space_instance.hpp"
 
+#include <array>
 #include <cstddef>
 #include <limits>
 #include <memory>
@@ -19,6 +20,7 @@
 #include <stdexcept>
 #include <string_view>
 #include <type_traits>
+#include <unordered_map>
 #include <vector>
 
 namespace serakki {
@@ -54,6 +56,20 @@ struct RuntimeState {
         std::uint64_t queries = 0, fallbacks = 0, build_attempts = 0, builds = 0;
         std::uint64_t preflight_rows = 0, build_rows = 0, allocation_failures = 0;
         std::uint64_t cold_shared_builds = 0, pool_allocations = 0, pool_allocated_bytes = 0;
+    };
+    struct BoardOccupancyView {
+        BoardGeometry geometry;
+        std::span<const std::uint64_t> rows;
+    };
+    struct BoardOccupancyCounters {
+        std::uint64_t queries = 0, hits = 0, builds = 0, build_rows = 0;
+        std::uint64_t bit_updates = 0, invalidations = 0, directory_copies = 0, mask_copies = 0;
+        std::uint64_t fallbacks = 0, allocation_failures = 0;
+        std::uint64_t pool_allocations = 0, pool_allocated_bytes = 0;
+    };
+    struct BoardOccupancyDiagnostics : BoardOccupancyCounters {
+        bool built = false;
+        std::size_t boards = 0, mask_bytes = 0, row_bytes = 0, directory_bytes = 0;
     };
 
     RuntimeState(const std::shared_ptr<RuntimeMemory> &memory,
@@ -136,6 +152,41 @@ struct RuntimeState {
     };
     mutable BoardPopulationCounters board_population_counters_;
 
+    struct BoardOccupancyMask {
+        explicit BoardOccupancyMask(BoardGeometry source_geometry) : geometry(source_geometry) {}
+        BoardGeometry geometry;
+        bool unique = true;
+        std::array<std::uint64_t, 64> rows{};
+    };
+    struct BoardOccupancyDirectory {
+        BoardOccupancyDirectory(const std::shared_ptr<RuntimeMemory> &memory,
+                                const PagedArray<SpaceInstance> &registry_source)
+            : memory_owner(memory), registry(registry_source), slots(memory.get()) {
+            for (std::size_t index = 0; index < registry.size(); ++index)
+                slots.try_emplace(registry.at(index).id, index);
+        }
+        std::shared_ptr<RuntimeMemory> memory_owner;
+        // Public Space writes detach this pinned root, including empty-Board resets.
+        PagedArray<SpaceInstance> registry;
+        std::pmr::unordered_map<RuntimeId, std::size_t> slots;
+    };
+    struct BoardOccupancyIndex {
+        BoardOccupancyIndex(const std::shared_ptr<RuntimeMemory> &memory,
+                            std::shared_ptr<const BoardOccupancyDirectory> source)
+            : directory(std::move(source)), masks(memory) {
+            for (std::size_t index = 0; index < directory->registry.size(); ++index)
+                masks.push_back({});
+        }
+        std::shared_ptr<const BoardOccupancyDirectory> directory;
+        PagedArray<std::shared_ptr<BoardOccupancyMask>> masks;
+    };
+    // Detach both the header and the entry Page before testing a mask's owners.
+    mutable std::shared_ptr<BoardOccupancyIndex> board_occupancy_;
+    mutable BoardOccupancyCounters board_occupancy_counters_;
+    [[nodiscard]] BoardOccupancyIndex &writable_board_occupancy() const;
+    void update_board_occupancy(std::optional<BoardLocation> before,
+                                std::optional<BoardLocation> after) noexcept;
+
   public:
     ReceiptStore<CounterReceipt> counters;
     ReceiptStore<ScheduleReceipt> schedules;
@@ -188,6 +239,11 @@ struct RuntimeState {
     [[nodiscard]] std::optional<std::span<const std::uint32_t>>
     board_ordinals(RuntimeId space, const GameConfig &consumer_config) const;
     [[nodiscard]] BoardPopulationDiagnostics board_population_diagnostics() const noexcept;
+    // Optional occupancy only. Item/Group matching continues to read canonical payloads.
+    // The view is borrowed until a mutation of this exact State wrapper.
+    [[nodiscard]] std::optional<BoardOccupancyView>
+    board_occupancy(RuntimeId space, const GameConfig &consumer_config) const;
+    [[nodiscard]] BoardOccupancyDiagnostics board_occupancy_diagnostics() const;
 
     [[nodiscard]] const CounterState *counter(const RuntimeItem &owner, Symbol uid) const {
         if (!owner.has_counters()) {

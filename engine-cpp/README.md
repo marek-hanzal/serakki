@@ -252,6 +252,19 @@ failure keeps the original scan and its failure order. Membership diagnostics
 follow the same snapshot lineage; they exclude later work in temporary or rejected
 copies. Whole-command timing and Runtime pool counters include that work.
 
+Any/empty Patterns also have cold-compiled required/empty neighborhood masks.
+`RuntimeState` can supply one optional occupancy bitboard per queried Board;
+Item/Group Patterns retain canonical payload scans. The first cache admission
+uses the complete safe-row preflight, then locally checked Item writers preserve
+that proof independently of ordinal membership. Known payload-only writes retain
+occupancy; spawn/retirement change one bit and Move changes two. Invalid geometry
+or clearing a raw duplicate drops the affected mask for lazy reconstruction.
+A pinned Space-registry root witnesses exact facts geometry, including public
+native writes. The private COW header, entry Page and mask detach in that order;
+neither a hidden Page alias nor a rejected child can mutate a parent. Optional
+allocation failure keeps the former scan. Occupancy diagnostics follow the same
+lineage rule as membership; pool counters include discarded preparation too.
+
 ## Profiling and evidence
 
 Optimized native artifacts retain source symbols. Optional preallocated profiling

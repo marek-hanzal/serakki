@@ -6,8 +6,8 @@ The numeric comparison epoch uses numeric authored UIDs, separate safe53 runtime
 identities, one four-word world RNG and a sequential 100 ms step across all
 initialized step-start Spaces. The latest accepted C++ baseline includes the Board
 index, reusable full-validation scratch, program-specific index preparation,
-ThinLTO, direct pure-Counter Interval Sequences and Inventory closure termination,
-image `ce001b9d4dea3e5b…`.
+ThinLTO, direct pure-Counter Interval Sequences, Inventory closure termination
+and incremental Any/empty Pattern occupancy masks, image `f3bb618bff36c90c…`.
 Current reports prioritize **P50, P95, P99 and MAX**, with **AVG** as
 supplementary information. Counts or percentages above the 100 ms challenge
 remain visible. Percentiles belong to each run; ranges below do not pool samples
@@ -16,6 +16,142 @@ Historical tables retain their original reporting format. Targeted gains may be
 accepted with explicit regressions elsewhere; every baseline retains the complete
 latency distribution and chosen tradeoff. Future improvements are evaluated from
 that measured state.
+
+### Accepted C++ optimization: Incremental Board occupancy masks — 2026-11-15
+
+The single candidate follows the requested bitboard design. Static Any/empty
+Patterns compile once to required/empty nine-bit masks. RuntimeState lazily owns
+64-bit occupancy rows per queried Board; a query reads at most three rows and
+tests the local mask. Item/Group Patterns retain the canonical scan. Ordinary
+Move changes two bits, spawn/retirement one, and payload-only writes preserve the
+plane. Geometry/Space registry changes invalidate derived metadata. A shared
+snapshot detaches the index header, entry page and affected plane in that order;
+old facts and discarded branches keep their own rows. Valid worlds still allow
+one Item per cell. Raw test overlaps and the intermediate writes of a swap do
+not introduce a gameplay stacking feature.
+
+Before editing, a fresh v7 Time Profiler run attributed 36/394 million inclusive
+command sample weights (9.1%) to matches_pattern. This short overlapping sample
+motivated the experiment; it is not an exclusive CPU share or expected speedup.
+The change adds 337 production lines, removes three, adds 289 focused test lines
+and 13 README lines; no new source owner, result cache, threads or inlining flags.
+
+Standalone source/COW/error review and the separate harness review passed. Actual
+native, release, sanitizer and lint gates passed; release/sanitizer ran all 11
+owning phases, including shared-mask update OOM, raw duplicate-cell/offset,
+geometry/config provenance, retained snapshots and rollback scenarios. The corpus
+passed 328 operations, 89 traces and 22 admissions. Frozen A and B each separately
+match all 4,200 original oracle frames. Quiet and churn A/B each also match TS for
+all 1,050 commands, ordered replies and full checkpoints. No TS/Rust performance
+run was repeated. An initial lint failure was fixed and archived before any
+candidate timing; only the corrected source below was measured.
+
+Fresh same-root Thin A `e7bbb8ac…` has accepted v7 source `7b0ae3de…`;
+B `f3bb618b…` has source `ce6bdd0e…`, full input digest `09ae0da1…`.
+Both have identical external compiler/SDK/Node-header inputs. The unchanged
+normal kernel is `a10f5038…`, timing Node v26.13.1 `a56388d5…`.
+Each planned window runs A/B/B/A, 350 warmup and 700 measured commands per fresh
+process; quantiles use nearest rank and ranges retain the two per-run values.
+Ratios compare means of per-run statistics, never pooled percentiles or different
+historical timing windows. Whole command includes native processing and reply
+decode, all index construction/COW/update costs, and actual output production.
+
+The 30-Space screen passed the frozen repeat-separated >=3% P50 rule:
+0.418–0.422 ms → 0.401–0.404 ms (4.13% mean reduction), while P95 worsened
+6.94%. The legacy screen had P50 +0.73%, P95 +1.66% and MAX +5.51%.
+One planned full four-world confirmation followed; no second candidate or
+repeated timing window was used:
+
+| World / role | P50 ms | P95 ms | P99 ms | MAX ms | >100 ms /700 | AVG ms (secondary) |
+|---|---:|---:|---:|---:|---:|---:|
+| small-world / A | 3.939–3.970 | 6.686–6.855 | 7.345–7.537 | 7.592–8.226 | 0 | 4.116–4.187 |
+| small-world / B | 3.960–3.991 | 6.694–6.920 | 7.518–7.635 | 8.262–10.156 | 0 | 4.176–4.203 |
+| gameplay-30 / A | 0.414–0.414 | 1.902–1.904 | 2.551–2.572 | 8.572–9.006 | 0 | 0.517–0.521 |
+| gameplay-30 / B | 0.403–0.409 | 1.843–2.157 | 2.388–2.666 | 8.730–8.957 | 0 | 0.500–0.530 |
+| gameplay-100 / A | 1.445–2.510 | 8.813–9.622 | 11.375–13.116 | 71.168–77.050 | 0 | 2.587–2.927 |
+| gameplay-100 / B | 1.626–2.410 | 8.694–8.884 | 12.059–12.163 | 77.233–78.296 | 0 | 2.703–2.778 |
+| gameplay-192 / A | 6.873–9.402 | 51.188–51.466 | 70.593–70.674 | 765.858–766.793 | 5 | 15.980–16.260 |
+| gameplay-192 / B | 6.202–8.079 | 47.432–48.666 | 65.873–67.843 | 737.056–737.426 | 5 | 14.922–15.042 |
+
+Adoption targets the full 192-Space P95 gain: **6.39%**, repeat-separated and
+beyond the within-role spans; P99 improves **5.35%**, MAX **3.80%**, AVG **7.06%**.
+Native core P95 corroborates it (31.831–31.839 → 28.036–28.139 ms).
+Whole P50 has a broad range and is not claimed as a strong repeat-separated win.
+The five whole-command ticks above 100 ms remain five; the ~737 ms maximum still
+misses the 100 ms challenge substantially.
+
+The full 30-Space confirmation does **not** reproduce the strong screen rule:
+P50 improves only 1.95%, P95 is mixed/+5.09%, and MAX +0.63%.
+At 100 Spaces, medians are mixed, P95 -4.65%, MAX **+4.93%**.
+Legacy P50/P95 change +0.53%/+0.54%, P99 +1.82%, and MAX **+16.44%**;
+the B2 10.155958 ms observation is retained, with no cause inferred from timing
+alone. It is not a repeated >=15% regression in both B samples, so the frozen
+hard guard does not trigger. The user-authorized targeted-tail tradeoff accepts
+these observed debts for the 192 P95/P99 improvement. They are not offset by a
+promised later optimization or relabeled as a universal win.
+
+Two derived gameplay30 cases change only seven spatial Interval periods and
+their initial schedule receipts: quiet postpones Move/Replace to 1,000,000 ms;
+churn uses Move 100 ms / Replace 1,000 ms. Existing Counter, Pattern and Job
+programs remain. Quiet has zero moves/interactions, churn 126,000/63,000 over
+the **1,050-step correctness run**; those are not 700-sample work totals.
+The unchanged normal kernel deliberately rejects zero-renewal workloads, so a
+separate reviewed auxiliary driver uses the same native-command/reply-decode
+timer, checkpoints every 50 outside the timer and exact A/B ordered-reply,
+checkpoint, full work and 14 measured-block comparisons. Absolute normal/aux
+times are not interchangeable; each auxiliary case has only one ABBA:
+
+| World / role | P50 ms | P95 ms | P99 ms | MAX ms | >100 ms /700 | AVG ms (secondary) |
+|---|---:|---:|---:|---:|---:|---:|
+| quiet / A | 0.398–0.412 | 1.272–1.313 | 1.828–1.918 | 2.758–2.807 | 0 | 0.440–0.466 |
+| quiet / B | 0.377–0.394 | 1.143–1.573 | 1.761–1.793 | 2.156–4.135 | 0 | 0.425–0.437 |
+| churn / A | 0.895–0.903 | 7.686–7.782 | 8.223–8.379 | 8.629–8.788 | 0 | 1.591–1.602 |
+| churn / B | 0.901–0.941 | 7.890–7.980 | 8.165–8.715 | 8.480–9.059 | 0 | 1.592–1.667 |
+
+Quiet P50 improves 4.86% on the mean of per-run values, with mixed P95/MAX;
+it is not a strong separated result. Churn P50/P95 regress **2.48%/2.60%**,
+AVG +2.07%, explicitly exposing incremental/COW maintenance cost.
+Cold auxiliary native constructors span A 21.971–24.012 / B 21.950–23.668 ms;
+first command whole spans A 0.551–1.329 / B 0.619–1.290 ms across the two cases.
+These descriptive constructor/first-command samples are not the normal
+kernel's complete startup envelope or a cold-start guarantee. A separate single
+cold A/B first-50 probe locates actual first use at command 2: B builds all 30
+planes there, taking 0.428 ms core / 0.683 ms whole, with 70 pooled requests /
+20,776 requested bytes. Every probe snapshot matches the existing reference.
+This closes first-use accounting; it is not another warm timing window or
+statistical cold-start speedup claim.
+
+Four separate aggregate profiles ran after all timings (original30 and legacy,
+A/B, 1,050 steps). All 15 operation IDs and call counts agree, as do non-query
+work units and final checkpoints; query work units fall 6,103,863 → 113,901 with
+the same 227,802 query calls. This records eliminated scan work, not elapsed CPU
+time. The 30-Space B wrapper reports 30 plane builds, 113,901 queries, 113,871
+reuses, 9,378 bit updates, 4,698 header copies and 4,698 plane copies, zero invalidations,
+fallbacks or allocation failures. These counters follow the retained snapshot
+lineage; they do not sum work abandoned in other wrappers or measure hardware
+cache hits. Header/page/plane COW is real work, not a free two-bit write.
+
+30-Space PMR traffic over those steps changes 673,683 → 697,243 requests
+(**+23,560**), 385,516,888 → 393,918,896 requested bytes (**+8,402,008**).
+Final pool live bytes increase **20,448**; resource peak rises
+2,334,316 → 2,373,716 bytes. Upstream traffic adds one allocation / 24,088 bytes.
+Snapshot header grows **824 → 936 bytes**. Thirty current planes occupy 16,560
+bytes including 15,360 row-capacity bytes; map/control-block overhead is excluded
+from that capacity figure but included in PMR traffic. Legacy builds no planes
+and has identical PMR traffic; it still pays the larger wrapper/header cost.
+Requested traffic and allocator peaks are not RSS measurements.
+
+The integrated default relink `0be39fbbb3f2…` has all 196 source rows,
+all 5,048 native build-input rows and effective flags equal to measured B. Fresh
+default native/release/debug/corpus checks pass; B sanitizer/lint/oracle evidence
+is reused explicitly for identical inputs. Default C is **not retimed**; B remains
+the v8 performance identity. The previous nine registry events and initial
+anchors remain byte-exact. Raw files are under
+`.out/cpp-quest/pattern-cell-20261115/` (proofs, reviews, 24 normal and eight
+auxiliary timing files, allocation profiles, decision and full candidate source);
+default validation is `.out/cpp-quest/pattern-integrated-default/`.
+There is no exclusive-idle, hardware-cache-counter, RSS, IPC/render/save,
+packaged-app or Windows performance claim.
 
 ### Accepted C++ optimization: Inventory closure termination — 2026-11-15
 

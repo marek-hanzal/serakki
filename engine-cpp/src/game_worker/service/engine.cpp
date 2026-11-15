@@ -497,6 +497,7 @@ Json Engine::diagnostics() const {
     const auto &state = runtime_.state();
     const auto lookup = state.item_lookup_diagnostics();
     const auto board = state.board_population_diagnostics();
+    const auto occupancy = state.board_occupancy_diagnostics();
     const auto page_copies = [](const PageCopyCounters &value) {
         return Json{{"roots", value.root_detachments},
                     {"pages", value.page_detachments},
@@ -552,6 +553,27 @@ Json Engine::diagnostics() const {
            "successful make_shared calls, excludes implementation/control-block bytes"},
           {"buildPoolAllocations", board.pool_allocations},
           {"buildPoolAllocatedBytes", board.pool_allocated_bytes}}},
+        {"boardOccupancy",
+         {{"built", occupancy.built},
+          {"boards", occupancy.boards},
+          {"maskCapacityBytes", occupancy.mask_bytes},
+          {"rowCapacityBytes", occupancy.row_bytes},
+          {"directoryHeaderBytes", occupancy.directory_bytes},
+          {"capacityScope",
+           "current masks; row bytes are included, map/control-block overhead excluded"},
+          {"counterScope", "snapshot-local; copies inherit, later work in other wrappers excluded"},
+          {"queries", occupancy.queries},
+          {"hits", occupancy.hits},
+          {"builds", occupancy.builds},
+          {"buildRows", occupancy.build_rows},
+          {"bitUpdates", occupancy.bit_updates},
+          {"invalidations", occupancy.invalidations},
+          {"directoryCopies", occupancy.directory_copies},
+          {"maskCopies", occupancy.mask_copies},
+          {"fallbacks", occupancy.fallbacks},
+          {"allocationFailures", occupancy.allocation_failures},
+          {"poolAllocations", occupancy.pool_allocations},
+          {"poolAllocatedBytes", occupancy.pool_allocated_bytes}}},
         {"storage",
          {{"items", state.item_count()},
           {"slots", state.item_slot_count()},

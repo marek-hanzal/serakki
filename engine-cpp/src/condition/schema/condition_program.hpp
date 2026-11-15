@@ -66,8 +66,12 @@ struct RangeRule {
     ItemQuery query;
     std::optional<std::uint64_t> min, max;
 };
+struct PatternMask {
+    std::uint16_t required{}, empty{};
+};
 struct PatternRule {
     std::uint32_t offset{}, count{};
+    std::optional<PatternMask> mask = std::nullopt;
 };
 struct InSpaceRule {
     Symbol uid;

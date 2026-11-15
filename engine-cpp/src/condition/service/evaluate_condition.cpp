@@ -103,6 +103,26 @@ bool matches_pattern(const PatternRule &rule, const ConditionProgram &program,
     ProfileScope profile{evaluation.profile, ProfileOperation::query, evaluation.tick};
     if (rule.count == 0)
         return false;
+    const auto &context = evaluation.context;
+    const auto &origin = admitted_origin(context);
+    if (rule.mask) {
+        if (const auto board = context.facts.board_occupancy(origin.space, evaluation.config)) {
+            std::uint16_t window = 0;
+            for (int dy = -1; dy <= 1; ++dy) {
+                const auto y = static_cast<std::int64_t>(origin.position.y) + dy;
+                if (y < 0 || static_cast<std::uint64_t>(y) >= board->geometry.height)
+                    continue;
+                const auto row = board->rows[static_cast<std::size_t>(y)];
+                const auto x = origin.position.x;
+                // Admitted x is 0..63; neither edge can shift a word by 64.
+                const auto nearby = x == 0 ? row << 1U : row >> (x - 1U);
+                const auto shift = static_cast<unsigned>((dy + 1) * 3);
+                window |= static_cast<std::uint16_t>((nearby & 7U) << shift);
+            }
+            return (window & rule.mask->required) == rule.mask->required &&
+                   (window & rule.mask->empty) == 0;
+        }
+    }
     std::array<const PatternCell *, 9> remaining{};
     std::uint32_t count = 0;
     for (std::size_t offset = 0; offset < rule.count; ++offset) {
@@ -112,8 +132,6 @@ bool matches_pattern(const PatternRule &rule, const ConditionProgram &program,
             ++count;
         remaining[key] = &cell;
     }
-    const auto &context = evaluation.context;
-    const auto &origin = admitted_origin(context);
     std::uint64_t visited = 0;
     const auto inspect = [&](std::size_t ordinal) -> std::optional<bool> {
         ++visited;
