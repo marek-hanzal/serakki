@@ -129,6 +129,48 @@ upstream destruction. The 5,225 evidence inputs remained unchanged. Final build
 receipt: `.out/cpp-quest/cpp-default-thin-current/gates/final-receipt.json`,
 `aa994735e8e98dbc…`. Local integration closure is recorded below.
 
+### Rejected C++ optimization: duplicate Space lookup — 2026-11-15
+
+The candidate skips the second Space-existence lookup within an Outcome iteration
+when origin and placement IDs are equal and the first lookup succeeded. Each
+iteration still reads the live world, preserving origin-missing `break` before
+placement-missing `continue`, including after Reset or Inventory destruction.
+The entire prototype is +2/-1 lines in `execute_table.cpp`.
+
+Fresh Thin control A `fab8c042…` uses `6184be86`'s unchanged f19 compiled source;
+candidate B is `6105d85d…`. Both were built in the same isolated root with the
+same flags and tools. Each matched the original oracle over all 4,200 steps.
+The candidate passed fresh native/release/sanitizer/lint gates, all 11 owning
+phases in each native check, and 328 operations / 89 traces / 22 admission cases.
+Independent source review required no new permanent scenario.
+
+Gameplay30 was the predeclared primary, legacy small-world the additional check.
+Each ran A/B/B/A, 350 warmup plus 700 measured steps per process, with the same
+kernel, inputs, Node 26.13.1 and whole-command boundary. These are individual-run
+ranges from two processes per role, in milliseconds:
+
+| World / role | Mean | P95 | P99 | Maximum |
+| --- | ---: | ---: | ---: | ---: |
+| Gameplay30, A | 0.646–0.659 | 2.612–2.613 | 3.495–3.636 | 10.556–10.568 |
+| Gameplay30, B | 0.647–0.658 | 2.626–2.655 | 3.486–3.593 | 10.556–10.666 |
+| Legacy 64, A | 4.187–4.250 | 6.946–7.264 | 8.034–8.201 | 8.326–8.763 |
+| Legacy 64, B | 4.199–4.227 | 7.108–7.114 | 8.057–8.207 | 8.428–11.663 |
+
+All eight runs matched final checkpoints, work and all 14 block workloads; none
+exceeded 100 ms. The primary's mean-of-run-means falls only 0.014%, inside A's
+1.97% repeat spread; both B means do not beat both A means. Both B primary P95s
+are above both A observations. Legacy's 0.13% lower mean is inside its 1.50% A
+spread, and B2's whole maximum exceeds both A maxima. These observations do not
+establish a causal speedup or slowdown.
+
+The single candidate is **rejected** and discarded. The finite screen stops here,
+with no broad 100/192 or TS/Rust timing rerun. Production source and all six
+baseline registry events remain unchanged, retaining `numeric-v4-thinlto` and
+`478edd7c…`. Source/safety and actual-result/report reviews independently cover
+this closure. Raw gates, frozen sources/artifacts, traces, screens and reviews
+are under `.out/cpp-quest/outcome-space-20261115/`. Hardware cache-hit rates were
+not measured, and no allocation improvement is claimed for this trial.
+
 ### Rejected C++ optimization: compact Job cohort — 2026-11-15
 
 The bounded candidate replaces the frozen full-Job vector and runnable-ID hash
