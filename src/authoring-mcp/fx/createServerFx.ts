@@ -1,3 +1,4 @@
+import { ProjectDataResourcesSchema } from "~/project-authoring/schema/ProjectDataResourcesSchema";
 import { formatBoardCommandResponseFn } from "~/authoring-mcp/fn/formatBoardCommandResponseFn";
 import { RuntimeInspectionInputSchema } from "~/studio-board/schema/RuntimeInspectionInputSchema";
 import { formatRuntimeInspectionFn } from "~/studio-board/fn/formatRuntimeInspectionFn";
@@ -112,6 +113,21 @@ const DeleteResourceInputSchema = z
 		$id: "urn:serakki:schema:mcp:delete-resource-input",
 		title: "Delete resource input",
 		description: "Delete one discovered resource at the exact authoring publication.",
+	});
+
+const DeleteResourcesInputSchema = z
+	.object({
+		resourceUids: ProjectDataResourcesSchema.shape.resourceUids.describe(
+			"1–4096 distinct exact resource UIDs; discover unused Artwork with artwork_collection({filter: 'unused'}).",
+		),
+		token: IdSchema.describe("Copy the token from the preceding authoring read or receipt."),
+	})
+	.strict()
+	.meta({
+		$id: "urn:serakki:schema:mcp:delete-resources-input",
+		title: "Delete resources input",
+		description:
+			"Delete a resource batch in one publication; any missing or referenced resource rejects the entire batch.",
 	});
 
 const RefreshProjectInputSchema = z.object({}).strict().meta({
@@ -563,6 +579,37 @@ const readCurrentProjectIdFx = (readProjectContextFn: () => string | undefined) 
 		},
 		catch: (cause) => cause,
 	});
+
+const rejectResourceInUseFx = (cause: unknown) => {
+	if (!(cause instanceof ProjectRepositoryError) || cause.resourceUsagePaths === undefined)
+		return Effect.fail(cause);
+	const paths = cause.resourceUsagePaths.slice(0, 20);
+	const preview = paths.slice(0, 3);
+	const hidden = cause.resourceUsagePaths.length - preview.length;
+	const text = [
+		`Studio operation failed: ${cause.message}`,
+		...preview.map((path) => `- ${formatDiagnosticPathFn(path)}`),
+		...(hidden > 0
+			? [
+					`${hidden} more reference path(s).`,
+				]
+			: []),
+	].join("\n");
+	return Effect.succeed({
+		isError: true,
+		structuredContent: {
+			code: "RESOURCE_IN_USE",
+			paths,
+			omittedPaths: cause.resourceUsagePaths.length - paths.length,
+		},
+		content: [
+			{
+				type: "text" as const,
+				text,
+			},
+		],
+	});
+};
 
 /** Creates the per-request server acquisition consumed by the MCP HTTP handler. */
 export const createServerFx = Effect.fn("createServerFx")(
@@ -1804,48 +1851,45 @@ export const createServerFx = Effect.fn("createServerFx")(
 													`Type: ${resource.type}`,
 												].join("\n");
 											}),
-										).pipe(
-											Effect.catch((cause) => {
-												if (
-													!(cause instanceof ProjectRepositoryError) ||
-													cause.resourceUsagePaths === undefined
-												)
-													return Effect.fail(cause);
-												const paths = cause.resourceUsagePaths.slice(0, 20);
-												const preview = paths.slice(0, 3);
-												const hidden =
-													cause.resourceUsagePaths.length -
-													preview.length;
-												const text = [
-													`Studio operation failed: ${cause.message}`,
-													...preview.map(
-														(path) =>
-															`- ${formatDiagnosticPathFn(path)}`,
-													),
-													...(hidden > 0
-														? [
-																`${hidden} more reference path(s).`,
-															]
-														: []),
-												].join("\n");
-												return Effect.succeed({
-													isError: true,
-													structuredContent: {
-														code: "RESOURCE_IN_USE",
-														paths,
-														omittedPaths:
-															cause.resourceUsagePaths.length -
-															paths.length,
-													},
+										).pipe(Effect.catch(rejectResourceInUseFx)),
+									),
+							);
+							server.registerTool(
+								"delete_resources",
+								{
+									annotations: StudioToolAnnotations.guardedReplace,
+									description:
+										'Delete 1–4096 resources and visual sidecars in one authoring publication. Discover unused Artwork with artwork_collection({filter: "unused"}). Any missing or referenced resource rejects the whole batch. RESOURCE_IN_USE returns exact paths. Cleans audio assignments and Note links; requires current token.',
+									inputSchema: yield* createCatalogInputSchemaFx(
+										DeleteResourcesInputSchema,
+									),
+								},
+								async ({ resourceUids, token }) =>
+									runToolFn(
+										writeProjectFx(token, (project, repository) =>
+											Effect.gen(function* () {
+												yield* repository.deleteResourcesFx({
+													projectId: project.projectId,
+													expectedRevision: project.revision,
+													resourceUids,
+												});
+												yield* notifyProjectChangedFx(
+													notifyProjectChangedFn,
+													project.projectId,
+												);
+												return {
 													content: [
 														{
 															type: "text" as const,
-															text,
+															text: `Deleted ${resourceUids.length} resources.`,
 														},
 													],
-												});
+													structuredContent: {
+														resourceUids,
+													},
+												};
 											}),
-										),
+										).pipe(Effect.catch(rejectResourceInUseFx)),
 									),
 							);
 							server.registerTool(

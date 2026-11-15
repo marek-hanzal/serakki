@@ -105,6 +105,7 @@ export const createStudioProjectIpcRepository = (): OwnedStudioProjectRepository
 	deleteItemFx: vi.fn(() => Effect.succeed(studioProjectIpcCommit)),
 	saveResourceMetadataFx: vi.fn(() => Effect.succeed(studioProjectIpcProject)),
 	deleteResourceFx: vi.fn(() => Effect.succeed(studioProjectIpcProject)),
+	deleteResourcesFx: vi.fn(() => Effect.succeed(studioProjectIpcProject)),
 	listProjectsFx: Effect.succeed([
 		{
 			type: "valid" as const,

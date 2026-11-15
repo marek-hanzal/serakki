@@ -7,48 +7,68 @@ import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 
-const removeMusicResourceFn = (music: MusicSchema.Type, resourceUid: string): MusicSchema.Type => ({
+const removeMusicResourceFn = (
+	music: MusicSchema.Type,
+	resourceUids: ReadonlySet<string>,
+): MusicSchema.Type => ({
 	...music,
 	playlists: Object.fromEntries(
 		Object.entries(music.playlists).map(([uid, playlist]) => [
 			uid,
 			{
 				...playlist,
-				tracks: playlist.tracks.filter((uid) => uid !== resourceUid),
+				tracks: playlist.tracks.filter((uid) => !resourceUids.has(uid)),
 			},
 		]),
 	),
 });
 
 /** Remove supported audio assignments, then reject remaining resource references before publication. */
-export const prepareProjectResourceDeletionFx = Effect.fn("prepareProjectResourceDeletionFx")(
-	function* (project: ProjectPayloadSchema.Type, resourceUid: string) {
-		const resource = project.resources.find(({ uid }) => uid === resourceUid);
-		if (resource === undefined)
+export const prepareProjectResourcesDeletionFx = Effect.fn("prepareProjectResourcesDeletionFx")(
+	function* (project: ProjectPayloadSchema.Type, resourceUids: ReadonlySet<string>) {
+		if (resourceUids.size === 0)
 			return yield* Effect.fail(
 				new ProjectRepositoryError({
 					operation: "delete-resource",
-					message: `Resource ${resourceUid} does not exist.`,
+					message: "Select at least one resource.",
 				}),
 			);
-		if (resource.type === "material")
-			return yield* Effect.fail(
-				new ProjectRepositoryError({
-					operation: "delete-resource",
-					message: "Prepared resources are deleted with their Material.",
-				}),
-			);
+		const byUid = new Map(
+			project.resources.map((resource) => [
+				resource.uid,
+				resource,
+			]),
+		);
+		const types = new Set<string>();
+		for (const resourceUid of resourceUids) {
+			const resource = byUid.get(resourceUid);
+			if (resource === undefined)
+				return yield* Effect.fail(
+					new ProjectRepositoryError({
+						operation: "delete-resource",
+						message: `Resource ${resourceUid} does not exist.`,
+					}),
+				);
+			if (resource.type === "material")
+				return yield* Effect.fail(
+					new ProjectRepositoryError({
+						operation: "delete-resource",
+						message: "Prepared resources are deleted with their Material.",
+					}),
+				);
+			types.add(resource.type);
+		}
 		const withoutMusicReference =
-			resource.type === "music" && project.config.music !== undefined
+			types.has("music") && project.config.music !== undefined
 				? prepareGameConfigFn(
 						GameConfigSchema.parse({
 							...serializeGameConfigFn(project.config),
-							music: removeMusicResourceFn(project.config.music, resourceUid),
+							music: removeMusicResourceFn(project.config.music, resourceUids),
 						}),
 					)
 				: project.config;
 		const config =
-			resource.type === "sfx" && withoutMusicReference.sfx !== undefined
+			types.has("sfx") && withoutMusicReference.sfx !== undefined
 				? prepareGameConfigFn(
 						GameConfigSchema.parse({
 							...serializeGameConfigFn(withoutMusicReference),
@@ -56,28 +76,28 @@ export const prepareProjectResourceDeletionFx = Effect.fn("prepareProjectResourc
 								...withoutMusicReference.sfx,
 								events: Object.fromEntries(
 									Object.entries(withoutMusicReference.sfx.events).filter(
-										([, uid]) => uid !== resourceUid,
+										([, uid]) => !resourceUids.has(uid),
 									),
 								),
 							},
 						}),
 					)
 				: withoutMusicReference;
-		const blockers = readGameResourceUsagesFn(config).filter(
-			(usage) => usage.resourceUid === resourceUid,
+		const blockers = readGameResourceUsagesFn(config).filter((usage) =>
+			resourceUids.has(usage.resourceUid),
 		);
 		if (blockers.length > 0)
 			return yield* Effect.fail(
 				new ProjectRepositoryError({
 					operation: "delete-resource",
-					message: `Resource ${resourceUid} is still referenced in ${blockers.length} ${blockers.length === 1 ? "place" : "places"}.`,
+					message: `Selected resource is still referenced in ${blockers.length} ${blockers.length === 1 ? "place" : "places"}.`,
 					resourceUsagePaths: blockers.map(({ path }) => path),
 				}),
 			);
 		return {
 			config,
-			resources: project.resources.filter(({ uid }) => uid !== resourceUid),
-			resourceDelete: resourceUid,
+			resources: project.resources.filter(({ uid }) => !resourceUids.has(uid)),
+			resourceDeletes: resourceUids,
 		};
 	},
 );

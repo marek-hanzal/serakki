@@ -9,20 +9,20 @@ export const reconcileProjectNotesFn = ({
 	config,
 	notes,
 	nowMs,
-	resourceDelete,
+	resourceDeletes,
 }: {
 	readonly config: GameConfig;
 	readonly notes: readonly NoteSchema.Type[];
 	readonly nowMs: number;
-	readonly resourceDelete?: string;
+	readonly resourceDeletes?: ReadonlySet<string>;
 }): Result.Result<readonly NoteSchema.Type[], string> => {
 	const remainingItemUids = new Set(Array.from(config.itemById.values()).map((item) => item.uid));
 	const reconciled = notes.map((note) => {
 		const itemUids = note.itemUids.filter((uid) => remainingItemUids.has(uid));
 		const reconciledResourceUids =
-			resourceDelete === undefined
+			resourceDeletes === undefined
 				? note.resourceUids
-				: note.resourceUids.filter((uid) => uid !== resourceDelete);
+				: note.resourceUids.filter((uid) => !resourceDeletes.has(uid));
 		const resourceUids = [
 			...new Set(reconciledResourceUids),
 		];
