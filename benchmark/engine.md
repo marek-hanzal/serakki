@@ -8,7 +8,8 @@ initialized step-start Spaces. The latest accepted C++ baseline includes the Boa
 index, reusable full-validation scratch, program-specific index preparation,
 ThinLTO, direct pure-Counter Interval Sequences, Inventory closure termination,
 incremental Any/empty Pattern occupancy masks, stable bulk reset retirement and
-bounded COW ownership directories with direct page reads, image `3351345229df46eb…`.
+bounded COW ownership directories with direct page reads and reuse of prepared
+endpoint ID membership, image `8dbd4f9ac650e361…`.
 Current reports prioritize **P50, P95, P99 and MAX**, with **AVG** as
 supplementary information. Counts or percentages above the 100 ms challenge
 remain visible. Percentiles belong to each run; ranges never pool samples. Any
@@ -18,6 +19,177 @@ Historical tables retain their original reporting format. Targeted gains may be
 accepted with explicit regressions elsewhere; every baseline retains the complete
 latency distribution and chosen tradeoff. Future improvements are evaluated from
 that measured state.
+
+### Accepted C++ optimization: prepared endpoint ID membership — 2026-11-16
+
+**Accepted v11**, with explicit tail regressions. Reuse of the existing endpoint
+lookup improves core P50/P95/P99 in the 30/100/192-Space cases and whole-call P99
+by 11.32/4.46/2.43%, respectively. Both B core P50/P95/P99 observations are below
+both A repeats in each of these three worlds. Whole-call AVG improves 3.94/3.03/2.16%,
+but is supplementary. This is a bounded runtime gain for the intended game workload;
+original Ultra tails improve less than 1%, and this is not an Ultra tail win overall.
+
+The accepted costs are Conditions whole P99 **+0.78% (+20.732 ms)** and MAX
+**+1.34% (+35.943 ms)**, legacy whole MAX **+11.96% (+0.922 ms)**, 192-Space whole
+P50 **+16.88% (+1.055 ms)** and MAX **+0.43% (+2.968 ms)**, and 30-Space whole P95
+**+1.94% (+0.039 ms)**. The 192 median is mixed between repeats; legacy and Conditions
+tail regressions occur in both B runs above both A runs. They are not dismissed as
+noise. The gain and small production change justify these measured costs; no future
+optimization is credited. The rejected placement trial remains rejected.
+
+The candidate uses an already prepared Item lookup for membership at the exact before/final endpoint. Its owning readiness getter does not prepare a lookup. Cold endpoints retain their explicit scan behavior and failure order. Prepared
+metadata proves complete maintained ID coverage, not semantic world admission.
+Counter receipts require before OR final membership; terminal removal still requires
+before AND NOT final membership with the existing reverse/captured deduplication.
+Lifecycle visibility/successor rules and every other projection set are unchanged. The composite placement set is unchanged; this is separate from the rejected placement experiment recorded in commit `4efb8572`.
+
+Frozen control A: `3351345229df46eb2f9cd81178dec4600cfc6efbb6003a726d49473b11d288f5`, source `5d36123797cfd28009624cf889f47a1f049a3f732d6d13bfd0a85c4ff5515301`. Final candidate B: `8dbd4f9ac650e361363caa795d4803098045b274534e668b446f8fef6d4c4f01`, source `a40c4edeab0c8810ca0618a0dfe58300e86b1cd761defd1d69bb23c95cdf7e42`, archive `candidate-final`.
+
+#### Measurement boundary and method
+
+- Normal worlds: one A1/B1/B2/A2 sequence each, 350 warmup + 700 measured one-step commands per process; unchanged a10 kernel and Node 26.13.1.
+- Ultra original and Conditions: separate workload epochs, each one A1/B1/B2/A2 sequence, 20 warmup + 100 measured commands, Node 26.13.0; profiling off and witness disabled.
+- Core brackets `Engine::command` after request JSON decoding and before wire output. Whole includes the native byte call and UTF8/JSON reply decode. Observer accounting, schema/hash/checkpoint checks are outside command timers.
+- Every percentile is nearest-rank within one run. AVG is supplementary. Delta is `(mean(B1,B2 statistic)/mean(A1,A2 statistic)-1)*100`, including the mean of two MAX values; it is not a pooled percentile or the highest observed MAX.
+- All 24 raw runs are retained: 11,200 normal + 800 Ultra paired core/whole samples. The >100 ms column is a strict per-run count with its own denominator. No trimming, pooling or replacement run.
+
+#### Core latency (ms; individual runs)
+
+| Case | Run | P50 | P95 | P99 | MAX | >100 ms | AVG |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ultra-64 | A1 | 142.508209 | 869.086792 | 2514.705916 | 2522.967792 | 65/100 | 279.393188 |
+| ultra-64 | B1 | 148.979250 | 870.698541 | 2511.658416 | 2516.595709 | 65/100 | 279.101073 |
+| ultra-64 | B2 | 143.804291 | 875.194292 | 2514.903000 | 2530.717792 | 65/100 | 279.016693 |
+| ultra-64 | A2 | 147.754500 | 881.618375 | 2528.336000 | 2545.289667 | 65/100 | 282.058233 |
+| ultra-64-conditions | A1 | 228.261916 | 933.944041 | 2585.360209 | 2598.777541 | 90/100 | 351.375871 |
+| ultra-64-conditions | B1 | 218.561250 | 931.147083 | 2633.192875 | 2643.361833 | 90/100 | 351.676168 |
+| ultra-64-conditions | B2 | 222.712042 | 926.690541 | 2603.612167 | 2635.463083 | 90/100 | 348.791739 |
+| ultra-64-conditions | A2 | 226.901500 | 937.226792 | 2589.602000 | 2606.275209 | 90/100 | 352.327873 |
+| gameplay-30 | A1 | 0.270292 | 0.908125 | 1.260708 | 7.661167 | 0/700 | 0.358299 |
+| gameplay-30 | B1 | 0.260208 | 0.822917 | 1.099917 | 7.160084 | 0/700 | 0.337307 |
+| gameplay-30 | B2 | 0.261667 | 0.828375 | 1.087791 | 7.391917 | 0/700 | 0.337765 |
+| gameplay-30 | A2 | 0.271292 | 0.879041 | 1.150667 | 7.100334 | 0/700 | 0.349897 |
+| gameplay-100 | A1 | 1.284250 | 3.456291 | 9.042750 | 67.235292 | 0/700 | 1.772340 |
+| gameplay-100 | B1 | 1.229792 | 3.209084 | 8.549000 | 67.204167 | 0/700 | 1.707674 |
+| gameplay-100 | B2 | 1.220750 | 3.287041 | 8.189709 | 65.454042 | 0/700 | 1.683775 |
+| gameplay-100 | A2 | 1.289541 | 3.483750 | 8.765000 | 65.987125 | 0/700 | 1.772360 |
+| gameplay-192 | A1 | 5.697333 | 18.297375 | 49.792125 | 661.421500 | 4/700 | 10.030778 |
+| gameplay-192 | B1 | 5.284584 | 17.316208 | 48.497417 | 662.532958 | 4/700 | 9.659473 |
+| gameplay-192 | B2 | 5.316625 | 17.116333 | 47.486583 | 661.494125 | 4/700 | 9.653741 |
+| gameplay-192 | A2 | 5.477750 | 17.989834 | 49.528666 | 657.050292 | 4/700 | 9.956301 |
+| small-world | A1 | 2.989459 | 5.545958 | 6.077625 | 6.242666 | 0/700 | 3.275469 |
+| small-world | B1 | 2.945958 | 5.466416 | 6.096792 | 6.181042 | 0/700 | 3.210529 |
+| small-world | B2 | 2.959708 | 5.503625 | 5.969209 | 8.118792 | 0/700 | 3.228622 |
+| small-world | A2 | 2.992458 | 5.575958 | 6.090000 | 6.405625 | 0/700 | 3.273647 |
+
+#### Whole-command latency (ms; individual runs)
+
+| Case | Run | P50 | P95 | P99 | MAX | >100 ms | AVG |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ultra-64 | A1 | 243.486042 | 1056.240458 | 2586.356375 | 2589.927292 | 74/100 | 366.271489 |
+| ultra-64 | B1 | 238.900750 | 1052.449416 | 2567.122834 | 2581.271709 | 74/100 | 365.451113 |
+| ultra-64 | B2 | 239.971166 | 1062.156333 | 2574.184417 | 2593.898541 | 74/100 | 366.999778 |
+| ultra-64 | A2 | 246.875250 | 1070.848541 | 2592.407209 | 2616.507459 | 74/100 | 368.674019 |
+| ultra-64-conditions | A1 | 323.894291 | 1126.762500 | 2665.342292 | 2671.618334 | 100/100 | 439.697270 |
+| ultra-64-conditions | B1 | 323.561000 | 1121.438208 | 2699.359375 | 2717.853833 | 100/100 | 440.439537 |
+| ultra-64-conditions | B2 | 322.932541 | 1115.417458 | 2674.069834 | 2707.477709 | 100/100 | 437.220312 |
+| ultra-64-conditions | A2 | 327.206917 | 1126.033292 | 2666.622416 | 2681.827042 | 100/100 | 440.864283 |
+| gameplay-30 | A1 | 0.404833 | 2.185667 | 3.120708 | 9.467959 | 0/700 | 0.542925 |
+| gameplay-30 | B1 | 0.397375 | 2.098125 | 2.491333 | 9.025416 | 0/700 | 0.511108 |
+| gameplay-30 | B2 | 0.396125 | 2.044042 | 2.560917 | 9.170333 | 0/700 | 0.513441 |
+| gameplay-30 | A2 | 0.404375 | 1.877791 | 2.576708 | 9.105375 | 0/700 | 0.523657 |
+| gameplay-100 | A1 | 1.588792 | 8.525792 | 12.104334 | 73.528542 | 0/700 | 2.670114 |
+| gameplay-100 | B1 | 1.651916 | 8.197666 | 11.501375 | 73.670125 | 0/700 | 2.598537 |
+| gameplay-100 | B2 | 1.549667 | 8.287334 | 11.048416 | 71.906209 | 0/700 | 2.582447 |
+| gameplay-100 | A2 | 1.648708 | 8.469417 | 11.497875 | 72.726250 | 0/700 | 2.672688 |
+| gameplay-192 | A1 | 6.294667 | 38.401250 | 60.979041 | 686.781666 | 4/700 | 14.038108 |
+| gameplay-192 | B1 | 6.149292 | 36.963208 | 60.044166 | 687.850375 | 4/700 | 13.682317 |
+| gameplay-192 | B2 | 8.458167 | 36.649917 | 58.712833 | 687.174417 | 4/700 | 13.696109 |
+| gameplay-192 | A2 | 6.203333 | 38.270083 | 60.741208 | 682.308000 | 4/700 | 13.943725 |
+| small-world | A1 | 3.890125 | 6.692375 | 7.342334 | 7.596958 | 0/700 | 4.083971 |
+| small-world | B1 | 3.845625 | 6.599583 | 7.429584 | 8.164625 | 0/700 | 4.021828 |
+| small-world | B2 | 3.843042 | 6.638959 | 7.437625 | 9.103959 | 0/700 | 4.045287 |
+| small-world | A2 | 3.897458 | 6.693750 | 7.604250 | 7.826958 | 0/700 | 4.088332 |
+
+#### Relative changes between the two per-run statistics
+
+Negative means a lower observed statistic; positive means a higher one. These summaries supplement the individual runs above.
+
+| Case | Boundary | Δ P50 | Δ P95 | Δ P99 | Δ MAX | Δ AVG |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| ultra-64 | core | +0.87% | -0.27% | -0.33% | -0.41% | -0.59% |
+| ultra-64 | whole | -2.34% | -0.59% | -0.72% | -0.60% | -0.34% |
+| ultra-64-conditions | core | -3.05% | -0.71% | +1.20% | +1.42% | -0.46% |
+| ultra-64-conditions | whole | -0.71% | -0.71% | +0.78% | +1.34% | -0.33% |
+| gameplay-30 | core | -3.64% | -7.60% | -9.28% | -1.42% | -4.68% |
+| gameplay-30 | whole | -1.94% | +1.94% | -11.32% | -2.03% | -3.94% |
+| gameplay-100 | core | -4.79% | -6.40% | -6.00% | -0.42% | -4.32% |
+| gameplay-100 | whole | -1.11% | -3.00% | -4.46% | -0.46% | -3.03% |
+| gameplay-192 | core | -5.14% | -5.11% | -3.36% | +0.42% | -3.37% |
+| gameplay-192 | whole | +16.88% | -3.99% | -2.43% | +0.43% | -2.16% |
+| small-world | core | -1.27% | -1.37% | -0.84% | +13.06% | -1.68% |
+| small-world | whole | -1.27% | -1.10% | -0.53% | +11.96% | -1.29% |
+
+#### Observed gains and retained debts
+
+- Original Ultra whole P50 is −2.34%; P95/P99/MAX are −0.59/−0.72/−0.60%, with AVG −0.34%. Core P50 is +0.87% while its other summary statistics are lower. These are the original epoch’s observations, not a result for Conditions.
+- Conditions core P50 is −3.05% and whole P50/P95 are −0.71/−0.71%. Whole P99/MAX increase +0.78/+1.34%; both B runs are above both A runs for each. Core P99/MAX also increase +1.20/+1.42%, with both B above both A. None of these runs is removed.
+- Normal 30/100/192 core P50/P95/P99 are lower in their two-run summaries. Normal whole AVG is lower in all four worlds, but AVG does not replace the primary percentile/MAX tuple.
+- Gameplay-30 whole P95 increases +1.94%: A1/A2 2.185667/1.877791 ms versus B1/B2 2.098125/2.044042 ms. Both B lie within the A range. Whole P99/MAX summaries are lower, as shown separately.
+- Gameplay-192 whole P50 increases +16.88%: A1/A2 6.294667/6.203333 ms versus B1/B2 6.149292/8.458167 ms. This summary is mainly driven by B2; both B are not above both A. Whole P95/P99 decrease −3.99/−2.43%, while MAX increases +0.43%.
+- Small-world whole MAX increases +11.96%: A1/A2 7.596958/7.826958 ms versus B1/B2 8.164625/9.103959 ms. Both B are above both A. Core MAX increases +13.06%, with B2 8.118792 ms retained. Other small-world summary statistics are lower.
+- The whole >100 ms counts remain 4/700 in every normal192 run, 74/100 in every original Ultra run and 100/100 in every Conditions run; all other normal runs remain 0/700. These separate workloads are not pooled into a budget percentage.
+- No cause is assigned to the differences above. One ABBA per workload supplies the recorded repeat values; no confidence interval, uninstrumented CPU attribution or future performance guarantee is claimed.
+
+#### Correctness, observer and probe scope
+
+- Normal receipt records PASS for all 16 runs, unchanged measured work/final checkpoints and no source drift. Ultra receipt records PASS for all eight runs, exact ordered event digests, final checkpoints, per-step event counts and initial/final populations within each epoch; the epochs remain separate.
+- Recorded final validation is native/release 11 phases, ASan 11 phases, C++ lint, 328-operation/89-trace/22-admission corpus and the original 4,200-frame final oracle comparison. Standalone source/safety, harness, normal/observer and actual Ultra audits are separate evidence and report no unresolved P1/P2 finding.
+- The corrected ordinary observer batch records 16 PASS processes and exact checkpoints/ordered events. Its cold/warm counter observation is one real grouped `simulation.advance(20)` command (2 seconds) in one outer transaction, not 20 independently published one-step commands. Ordinary Tick observation remains 350+700 one-step commands.
+- Counter summaries count emitted `counter:changed` receipts. Owner visits sum distinct Item IDs per command; they are not globally unique owners, internal draft facts or all attempts. Warm priming is a real same-cell relocation that changes revision/sequence/cursor; cold body work can itself prepare a lookup.
+- Published `after-before` lookup-counter differences follow the exact published wrapper lineage. Before-endpoint reads can be absent from the published child’s counters. A zero or reduced published delta is not proof of zero before reads, total command work or rollback failure.
+- The native supplementary probe contains 18 calls per image: sparse prefix/suffix, 128 facts for one repeated owner, the dense 8,862-fact case and after-only cold/warm variants. It captures query/build differences on both exact endpoint wrappers and verifies Counter payload/count/order. These finite calls are not a latency distribution.
+- Native projection-probe facts, endpoint construction and explicit index priming precede its timer and allocation snapshots. Off runs include fact construction and index preparation/maintenance only when they occur inside the measured command. Restore/Config construction and the 350/20 warmup commands are outside measured samples; explicit probe priming is not a measured cold-start cost. Observer request/upstream differences include ending snapshots/diagnostics; a peakBytes difference is a change of session high-water, not an isolated operation peak or RSS. There is no allocation-only, hardware-cache or causal speedup claim.
+- The retained fault probe records eight budgets: one observed `bad_alloc` after projection entry and seven successes; the exact allocation site was not identified. This is neither seven OOM reproductions nor exhaustive allocation injection. Placement behavior, source-safety scope and the cold/warm alias cases remain separately reviewed.
+
+The existing native output scenario also compares a mixed fact batch across four
+independent before/final readiness combinations, explicit ordered expectations,
+retained snapshots, a successful cold-before prefix projection and a cold-final late-row
+failure. The two owning-copy lint suppressions are local and explain mutable
+metadata isolation. Final native/release, ASan+UBSan, lint, corpus and oracle runs
+all use the measured final source; the earlier test-only cut remains distinct.
+
+**Supplementary projection work, not an end-to-end speed claim.** Warm endpoint
+rows below observe exact wrapper counters. Population is 9,134 Items; facts and
+metadata preparation are outside this finite probe. No lookup is built inside
+any of its 18 calls per role. Cold paths retain the original capped/full scans.
+
+| Case | Facts | Explicit scan A → B | B before/final queries | Logical pool requests A → B | Upstream allocations A → B |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| sparse prefix | 1 | 1 → 0 | 1 / 0 | 114 → 110 | 0 → 0 |
+| sparse suffix | 1 | 9,113 → 0 | 1 / 0 | 114 → 110 | 0 → 0 |
+| repeated owner | 128 | 9,113 → 0 | 128 / 0 | 116 → 112 | 0 → 0 |
+| dense Counters | 8,862 | 9,113 → 0 | 8,862 / 0 | 6,534 → 264 | 2 → 0 |
+| after-only, prepared final | 1 | 9,134 → 0 | 0 / 1 | 9,247 → 112 | 1 → 0 |
+
+The ordinary one-step observers include structural churn, index maintenance and
+emitted Counter facts: 491,760 legacy, 176,307 at 30 Spaces, 959,250 at 100 and
+4,217,571 at 192, with at most three emitted Counter receipts per owner per command.
+These receipt counts cover the 700 observed commands after 350 warmup commands. The dense probe
+covers a different synthetic receipt shape and does not replace real body costs.
+No maintained replacement cache or additional admission pass was introduced.
+
+#### Evidence bindings
+
+- Offline analysis: `analysis.json` SHA `e119333b083b6e89b9dc182fe6ff35c2fa74c4275c8438fe2dc64e639bb8e156`; `analyze.py` SHA `d379e3223c75d2a0cc3cc950933b42b3581111beaf8dbca1bbae58eb40104551` is byte-identical to the preceding placement analyzer with its own-directory path binding.
+- Normal receipt: `normal-timing/receipt.json` SHA `961cb51dd1d01051fc34ef605748e6d2cc056a93df91075ac630c0d39a173b23`; actual normal spec SHA `4454fc1da500bfc48bf7cbbcc157a60a6277fa7ec81bdff4b7eb31dc73d9a931`.
+- Ultra receipt: `ultra-timing/receipt.json` SHA `334443ee4c00b0b12a60ff3d87a3ec9d377e39b702fbc8d825ebcef26abb2a32`; completed rows 8, fixed separate epochs.
+- Harness source review: `harness-review.json` SHA `93d3ff8bbe8262f7b89d5913f71cd4ed09e88fdbedcd5d5472186265f12c0323`; corrected grouped-observer delta review SHA `c411eb5e0f5cf04bf745c7b56337728c495f1acd1629914bc8a6849ff9572c85`.
+- Observer receipt: `observers/receipt.json` SHA `6763046445134f5acadde44399ef772ca49d3a250ba1d3637b9fb7c3bd52d4d4`; final native probe data remain `probe-final/control.jsonl` and `probe-final/candidate.jsonl`.
+- Paths above are relative to `.out/cpp-quest/endpoint-lookup-20261115/`. Terminal receipts and final frozen-role proofs own the completed run status.
+- Independent final raw audits: `actual-normal-observer-review.json` SHA `2b2335972a83e76b93aa62165a63bc9839dd17e224ae02bfe201b7ed6466895e`; `actual-ultra-review.json` SHA `060e0d33a238deab867f5da72c773ec051c1af7e2e772badfe29201d00aa18a6`.
+- Frozen source/native/debug/release pairs and all prior baseline anchors remain retained; promotion appends v11 after the exact selective commit, preserving the previous 12 registry events. Future trials compare against measured native `8dbd4f9a…` / source `a40c4ede…`.
+- Limits: elapsed samples and observed MAX are not deadline bounds. No hardware cache-hit/counter, Windows, packaged Game, renderer/IPC or fresh TS/Rust performance result is claimed. The 192 and both Ultra cases still exceed the 100 ms challenge.
 
 ### Rejected C++ trial: placement membership through Item ID lookup — 2026-11-15
 

@@ -67,13 +67,17 @@ PagedArray<GameEvent> project_committed_facts(const RuntimeState &before, const 
     if (facts.empty() && before.current_space == after.current_space) {
         return events;
     }
+    const bool indexed_before = before.item_lookup_prepared();
+    const bool indexed_after = after.item_lookup_prepared();
     IdentitySet requested(memory.get()), previous(memory.get()), final(memory.get()),
         captured(memory.get());
     IdentitySet live_jobs(memory.get()), settled_jobs(memory.get());
     for (const auto &fact : facts) {
-        const auto id = participant(fact);
-        if (id != 0) {
-            requested.insert(id);
+        if (!indexed_before) {
+            const auto id = participant(fact);
+            if (id != 0) {
+                requested.insert(id);
+            }
         }
         if (const auto *event = std::get_if<GameEvent>(&fact)) {
             if (const auto *completed = std::get_if<JobCompleted>(event)) {
@@ -84,19 +88,27 @@ PagedArray<GameEvent> project_committed_facts(const RuntimeState &before, const 
         }
     }
     std::uint64_t work = 0;
-    for (std::size_t ordinal = 0;
-         ordinal < before.item_count() && previous.size() < requested.size(); ++ordinal) {
-        const auto id = before.item(ordinal).id;
-        if (requested.contains(id)) {
-            previous.insert(id);
+    if (!indexed_before) {
+        for (std::size_t ordinal = 0;
+             ordinal < before.item_count() && previous.size() < requested.size(); ++ordinal) {
+            const auto id = before.item(ordinal).id;
+            if (requested.contains(id)) {
+                previous.insert(id);
+            }
+            ++work;
         }
-        ++work;
     }
+    const auto previous_member = [&](RuntimeId id) {
+        return indexed_before ? before.find_item(id).has_value() : previous.contains(id);
+    };
     for (std::size_t ordinal = 0; ordinal < after.jobs.size(); ++ordinal) {
         live_jobs.insert(after.jobs.at(ordinal).id);
     }
     bool final_ready = false;
     const auto final_member = [&](RuntimeId id) {
+        if (indexed_after) {
+            return after.find_item(id).has_value();
+        }
         if (!final_ready) {
             final.reserve(after.item_count());
             for (std::size_t ordinal = 0; ordinal < after.item_count(); ++ordinal) {
@@ -139,7 +151,7 @@ PagedArray<GameEvent> project_committed_facts(const RuntimeState &before, const 
     }
     for (auto cursor = facts.rbegin(); cursor != facts.rend(); ++cursor) {
         if (const auto *lifecycle = std::get_if<LifecycleSettled>(&*cursor)) {
-            if (previous.contains(lifecycle->item_id) && lifecycle->visible &&
+            if (previous_member(lifecycle->item_id) && lifecycle->visible &&
                 !final_member(lifecycle->item_id) &&
                 (!(lifecycle->successor_id != 0) || !final_member(lifecycle->successor_id))) {
                 events.push_back(ItemDisappeared{lifecycle->location.space, lifecycle->item_id,
@@ -157,10 +169,10 @@ PagedArray<GameEvent> project_committed_facts(const RuntimeState &before, const 
                     return live_jobs.contains(value.job.job_id) ||
                            settled_jobs.contains(value.job.job_id);
                 } else if constexpr (std::is_same_v<Event, CounterChanged>) {
-                    return previous.contains(value.item_id) || final_member(value.item_id);
+                    return previous_member(value.item_id) || final_member(value.item_id);
                 } else if constexpr (std::is_same_v<Event, ItemRemoved>) {
                     const auto &id = value.snapshot->item.id;
-                    return previous.contains(id) && !final_member(id) && captured.insert(id).second;
+                    return previous_member(id) && !final_member(id) && captured.insert(id).second;
                 } else if constexpr (std::is_same_v<Event, ItemSpawned> ||
                                      std::is_same_v<Event, ItemPlaced>) {
                     return final_placement(value);

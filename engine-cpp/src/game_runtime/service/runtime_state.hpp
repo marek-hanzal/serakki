@@ -233,6 +233,9 @@ struct RuntimeState {
     // Counter writes select the first exact ID+UID pair. Reference/Move/Order
     // admission instead reads the first ID alone, then checks its definition.
     [[nodiscard]] std::optional<ItemHandle> find_item(RuntimeId id, Symbol uid = {}) const;
+    // Complete maintained ID metadata, not semantic world admission. This read
+    // neither prepares storage nor changes diagnostics; cold consumers retain their scan.
+    [[nodiscard]] bool item_lookup_prepared() const noexcept { return item_lookup_.has_value(); }
     [[nodiscard]] LookupDiagnostics item_lookup_diagnostics() const noexcept;
 
     // Optional acceleration, never admission. A mismatched Config, incomplete

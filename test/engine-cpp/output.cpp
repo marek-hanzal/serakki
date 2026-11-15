@@ -1,6 +1,9 @@
+#include "game_event/service/write_event.hpp"
 #include "game_json/service/json_output.hpp"
 #include "game_persistence/service/write_state.hpp"
+#include "game_runtime/service/create_runtime_item.hpp"
 #include "numeric_fixture.hpp"
+#include <array>
 #include <cmath>
 #include <memory>
 #include <stdexcept>
@@ -100,5 +103,118 @@ void run_output_tests() {
                 "Retired Engine and native receipts retained logical allocations");
         observer.reset();
         require(retired_engine.expired(), "Retired Engine retained its final memory owner");
+    }
+    {
+        using namespace serakki;
+        const auto initial_world = numeric_fixture::started()->snapshot();
+        auto before_world = initial_world.state;
+        const auto memory = before_world.memory();
+        const auto &config = before_world.config();
+        const auto removed_owner = before_world.item(0), disappeared_owner = before_world.item(1);
+        RuntimeDraft edited(before_world, memory);
+        edited.state.retire_item(0);
+        edited.state.retire_item(0);
+        RuntimeIdAllocator issuer(initial_world.identity_cursor);
+        const auto born =
+            create_runtime_item(edited, {1}, removed_owner.location(), config, issuer);
+        static_cast<void>(edited.state.append_item(born));
+        auto after_world = std::move(edited.state);
+        // A real ID rewrite discards prepared metadata without changing the final payload.
+        for (auto *world : {&before_world, &after_world}) {
+            const auto handle = world->item_handle(0);
+            const auto saved = world->item(handle);
+            auto rewritten = saved;
+            rewritten.id = 9'000'000;
+            world->write_item(handle, rewritten);
+            world->write_item(handle, saved);
+        }
+        const auto first_terminal = capture_item(removed_owner, before_world, memory);
+        auto last_version = removed_owner;
+        last_version.revision = issuer.issue();
+        const auto last_terminal = capture_item(last_version, before_world, memory);
+        const auto transient = issuer.issue();
+        const auto change = [](RuntimeId id, int old_value, int new_value) {
+            CounterState old_counter, new_counter;
+            old_counter.value = *CounterNumber::from_number(old_value);
+            new_counter.value = *CounterNumber::from_number(new_value);
+            return EngineFact{GameEvent{CounterChanged{id, {1}, {10}, old_counter, new_counter}}};
+        };
+        const std::array<EngineFact, 9> facts{
+            change(removed_owner.id, 5, 4),
+            change(removed_owner.id, 4, 3),
+            change(born.id, 5, 4),
+            change(transient, 5, 4),
+            GameEvent{ItemRemoved{first_terminal}},
+            LifecycleSettled{removed_owner.id, removed_owner.item_uid, removed_owner.location(),
+                             true, born.id},
+            GameEvent{ItemRemoved{last_terminal}},
+            LifecycleSettled{disappeared_owner.id, disappeared_owner.item_uid,
+                             disappeared_owner.location(), true, 0},
+            change(removed_owner.id, 3, 2)};
+        const auto serialize = [&](const PagedArray<GameEvent> &events) {
+            auto result = numeric_fixture::Json::array();
+            for (std::size_t index = 0; index < events.size(); ++index)
+                result.push_back(write_game_event(events.at(index), config));
+            return result;
+        };
+        const auto cold = project_committed_facts(before_world, after_world, facts, memory);
+        require(cold.size() == 6 &&
+                    std::get<CounterChanged>(cold.at(0)).state.value.number() == 4 &&
+                    std::get<CounterChanged>(cold.at(1)).state.value.number() == 3 &&
+                    std::get<CounterChanged>(cold.at(2)).item_id == born.id &&
+                    std::get<ItemRemoved>(cold.at(3)).snapshot->item.revision ==
+                        last_version.revision &&
+                    std::get<ItemDisappeared>(cold.at(4)).item_id == disappeared_owner.id &&
+                    std::get<CounterChanged>(cold.at(5)).state.value.number() == 2,
+                "Endpoint projection changed Counter order, transient membership, terminal dedup "
+                "or successor visibility");
+        const auto expected = serialize(cold);
+        const auto frozen_before = write_state(before_world, config);
+        const auto frozen_after = write_state(after_world, config);
+        for (const bool warm_before : {false, true})
+            for (const bool warm_after : {false, true}) {
+                // Const lookup reads mutate each wrapper's own metadata, so these are separate
+                // owners. NOLINTNEXTLINE(performance-unnecessary-copy-initialization)
+                auto before = before_world, after = after_world;
+                if (warm_before)
+                    require(before.find_item(removed_owner.id).has_value(),
+                            "Before priming failed");
+                if (warm_after)
+                    require(after.find_item(born.id).has_value(), "After priming failed");
+                // Pin separately owned metadata after preparation, before projection reads it.
+                // NOLINTNEXTLINE(performance-unnecessary-copy-initialization)
+                const auto saved_before = before, saved_after = after;
+                const auto saved_before_queries = saved_before.item_lookup_diagnostics().queries;
+                const auto saved_after_queries = saved_after.item_lookup_diagnostics().queries;
+                const auto events = project_committed_facts(before, after, facts, memory);
+                require(
+                    serialize(events) == expected && write_state(before, config) == frozen_before &&
+                        write_state(after, config) == frozen_after &&
+                        write_state(saved_before, config) == frozen_before &&
+                        write_state(saved_after, config) == frozen_after &&
+                        saved_before.item_lookup_diagnostics().queries == saved_before_queries &&
+                        saved_after.item_lookup_diagnostics().queries == saved_after_queries,
+                    "Independent endpoint readiness changed events, payloads or retained metadata");
+            }
+        const std::array<EngineFact, 1> before_fact{change(removed_owner.id, 5, 4)};
+        auto incomplete_before = before_world;
+        static_cast<void>(incomplete_before.append_item({}));
+        require(
+            project_committed_facts(incomplete_before, after_world, before_fact, memory).size() ==
+                1,
+            "Cold before membership read beyond its satisfied requested prefix");
+        const RuntimeState empty_before(memory, before_world.config_owner());
+        auto incomplete_after = after_world;
+        static_cast<void>(incomplete_after.append_item({}));
+        const std::array<EngineFact, 1> after_fact{change(born.id, 5, 4)};
+        bool failed = false;
+        try {
+            static_cast<void>(
+                project_committed_facts(empty_before, incomplete_after, after_fact, memory));
+        } catch (const std::logic_error &) {
+            failed = true;
+        }
+        require(failed,
+                "Cold final membership hid an incomplete later row after a matching prefix");
     }
 }

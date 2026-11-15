@@ -285,6 +285,15 @@ No index owns another Item payload or retained string dictionary. Diagnostic
 capacity bytes exclude page/pool overhead and retained COW versions; lookup work
 counters follow one snapshot lineage, excluding discarded or unrelated branches.
 
+Committed endpoint ID membership reuses that lookup only when its owner reports
+prepared metadata. The readiness accessor neither prepares storage nor reads
+diagnostic counters and proves no semantic world validity. Cold predecessors keep
+the requested-ID capped scan; cold final worlds keep their complete lazy scan.
+Prepared endpoint flags are stable during projection. Before reads update that
+exact wrapper's diagnostic lineage: a failed transaction may retain those reads,
+while a published child need not inherit reads made after its fork. These counters
+are not transaction-wide totals and never determine gameplay eligibility.
+
 Board membership is a separate optional snapshot index: sorted runtime Space keys
 address contiguous ranges of canonical Item ordinals. Copies share immutable
 membership; every query still reads that snapshot's live Item payload. Append,
