@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794703585749,
+	"revision": 1794765001780,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -2023,13 +2023,13 @@
 					},
 					"source": {
 						"color": "#8DA9DE",
-						"falloff": "physical",
-						"intensity": 0.46,
+						"falloff": "soft",
+						"intensity": 0.7,
 						"itemTint": {
 							"color": "#8DA9DE",
 							"strength": 0.42
 						},
-						"radius": 3.65,
+						"radius": 3.5,
 						"saturation": 0.74
 					}
 				},
@@ -10642,9 +10642,40 @@
 				},
 				"conditions": [],
 				"description": "The night sky has been recorded. The telescope remains assembled. Remove its lens if you need it in the mirror archive; the observation cannot be repeated.",
+				"production": {
+					"lines": [
+						{
+							"description": "Lift the lens out of the telescope. The chart has already been recorded, so the empty frame cannot observe again.",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "jglcdxntz9iu5arjrbhbvd5d",
+										"type": "replace"
+									},
+									{
+										"itemUid": "z7zxei0oj4bfh3tpyynav04g",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Remove The Lens",
+							"ui": "simple",
+							"uid": "arhjmx6ftvzxrb0ql8l7smdp"
+						}
+					]
+				},
 				"title": "Surveyed Brass Telescope",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "action",
 				"uid": "dww7h9jvdwn95z95zdqo8kqa"
 			},
 			"e0eym9rijh5cdmmpmx4ww0ib": {
@@ -29363,9 +29394,62 @@
 				},
 				"conditions": [],
 				"description": "The lens is seated. Give the telescope one blank star chart, then observe the night sky once to uncover a star and record the chart. Afterwards the telescope remains assembled; its lens can be removed for the mirror archive.",
+				"production": {
+					"lines": [
+						{
+							"description": "Use one blank chart to record the stars. The telescope stays assembled; afterwards you can remove its lens for the mirror archive.",
+							"input": [
+								{
+									"quantity": 1,
+									"query": {
+										"distance": "far",
+										"selector": {
+											"itemUid": "mpzmqpy6i3qvt9jnx1af2vry",
+											"type": "item"
+										}
+									},
+									"type": "materials"
+								}
+							],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "dww7h9jvdwn95z95zdqo8kqa",
+										"type": "replace"
+									},
+									{
+										"itemUid": "vkosa1yhqugr324q1q7fprqp",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									},
+									{
+										"itemUid": "ztf8mcs314qd9ovmuhfraobc",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 3000,
+							"title": "Observe The Night Sky",
+							"ui": "default",
+							"uid": "xd29v1srnwwyzyd06j17cbjs"
+						}
+					]
+				},
 				"title": "Focused Brass Telescope",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "action",
 				"uid": "h9nkjztr1jotyzllejlmv60i"
 			},
 			"h9uwyzu7qrlpwg0wr63dl0gh": {
@@ -38161,9 +38245,40 @@
 				},
 				"conditions": [],
 				"description": "The night sky has been recorded through dirty glass. Both the lens and the resulting star are still dirty. Polish the telescope with cotton fabric, or remove the dirty lens and clean it separately. This telescope cannot observe the sky again.",
+				"production": {
+					"lines": [
+						{
+							"description": "Lift the lens out of the telescope. The chart has already been recorded, so the empty frame cannot observe again.",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "jglcdxntz9iu5arjrbhbvd5d",
+										"type": "replace"
+									},
+									{
+										"itemUid": "ix1h0ckjzdkkxl7zzltm9mdw",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Remove The Lens",
+							"ui": "simple",
+							"uid": "dunef55kmzvrmwvu5rnipw0s"
+						}
+					]
+				},
 				"title": "Surveyed Dirty Brass Telescope",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "action",
 				"uid": "kv9lbk9asv5p8hiy9fsl99f5"
 			},
 			"kwng6su7wna5ey3ku8ucil1m": {
@@ -50102,6 +50217,25 @@
 						"uid": "e1b1db301ea55b1b1131bde9"
 					}
 				],
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#A7C8FF",
+						"falloff": "physical",
+						"intensity": 0.07,
+						"itemTint": {
+							"color": "#A7C8FF",
+							"strength": 0.6
+						},
+						"radius": 1.8,
+						"saturation": 1
+					}
+				},
 				"title": "Observatory Insight Token",
 				"trigger": "open",
 				"ui": "detail",
@@ -58866,6 +59000,25 @@
 				"conditions": [],
 				"description": "A silver crescent rests behind midnight-blue glass. The stone window remembers a quiet night.",
 				"keywords": "observatory astronomy celestial decoration",
+				"lighting": {
+					"occlusionColor": "#4C455C",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#A6ADE5",
+						"falloff": "soft",
+						"intensity": 0.65,
+						"itemTint": {
+							"color": "#A6ADE5",
+							"strength": 0.3
+						},
+						"radius": 3.4,
+						"saturation": 0.74
+					}
+				},
 				"title": "Crescent Lancet Window",
 				"trigger": "open",
 				"ui": "detail",
@@ -60915,6 +61068,25 @@
 				"conditions": [],
 				"description": "Stars cross three blue panes beneath a low stone arch. A comet's golden path joins the old constellation.",
 				"keywords": "observatory astronomy celestial decoration",
+				"lighting": {
+					"occlusionColor": "#4C455C",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#8DA9DE",
+						"falloff": "soft",
+						"intensity": 0.8,
+						"itemTint": {
+							"color": "#8DA9DE",
+							"strength": 0.3
+						},
+						"radius": 3.8,
+						"saturation": 0.74
+					}
+				},
 				"title": "Constellation Bow Window",
 				"trigger": "open",
 				"ui": "detail",
@@ -62687,6 +62859,34 @@
 				},
 				"conditions": [],
 				"description": "The telescope has copied a constellation backwards. Read it with the silver mirror aligned by the blue lens. The lens will then sit on the correctly read chart.\n\nOn the back: 'Three pies. One spoon. No more mapping before lunch.' Apparently astronomy is hungry work.",
+				"interactions": [
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"itemUid": "pfndyvwhrd8aedrrbhxinnld",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "ixzipokxe5f7oab2rzn7w718",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"itemUid": "ahvh9qd5bldz0netn2qsdtd6",
+							"type": "item"
+						},
+						"uid": "34c60f7d-f8a0-4ff1-93ee-6e4d33e73b9e"
+					}
+				],
 				"title": "Reversed Star Chart",
 				"trigger": "open",
 				"ui": "detail",
@@ -70377,9 +70577,62 @@
 				},
 				"conditions": [],
 				"description": "The dirty lens is fitted, fingerprints and all. Polish the telescope with cotton fabric for a clean observation, or use one blank star chart and observe for a dirty surprise. Observing it will not clean the lens.",
+				"production": {
+					"lines": [
+						{
+							"description": "Use one blank chart to record the stars. The telescope stays assembled; afterwards you can remove its lens for the mirror archive.",
+							"input": [
+								{
+									"quantity": 1,
+									"query": {
+										"distance": "far",
+										"selector": {
+											"itemUid": "mpzmqpy6i3qvt9jnx1af2vry",
+											"type": "item"
+										}
+									},
+									"type": "materials"
+								}
+							],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "kv9lbk9asv5p8hiy9fsl99f5",
+										"type": "replace"
+									},
+									{
+										"itemUid": "vkosa1yhqugr324q1q7fprqp",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									},
+									{
+										"itemUid": "z6pv27yj74dut467qlp1b81q",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 3000,
+							"title": "Observe The Night Sky",
+							"ui": "default",
+							"uid": "wc3whztfnnzck9pr4njdttu7"
+						}
+					]
+				},
 				"title": "Dirty Brass Telescope",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "action",
 				"uid": "zha0cnqeh5pdjiug7bccmzw7"
 			},
 			"zhg9sl74arw89bpnhnr4rr52": {
@@ -84478,6 +84731,222 @@
 				"trigger": "open",
 				"ui": "action",
 				"uid": "1a0c5800-491b-4053-aab3-3c15f8c59b4c"
+			},
+			"15a04c1b-c5c9-46b2-8247-fe3c8f11cdb1": {
+				"artwork": {
+					"materialUid": "cb7c38d3-baf9-4b9e-b613-e9488d84b5d1",
+					"scale": 1
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#565D6C",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Star-Inlaid Slate Wall — Right Slope",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "15a04c1b-c5c9-46b2-8247-fe3c8f11cdb1"
+			},
+			"ae34297e-675c-481c-9f76-90e78dcda7d7": {
+				"artwork": {
+					"materialUid": "12cc5e4d-d014-4107-963a-b110ff774452",
+					"scale": 1
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#565D6C",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Star-Inlaid Slate Wall — Left Slope",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "ae34297e-675c-481c-9f76-90e78dcda7d7"
+			},
+			"379866f9-5676-4743-b45a-4daca9d8520f": {
+				"artwork": {
+					"materialUid": "4e7f8037-516b-4bad-b6f6-c20c9457059a",
+					"scale": 1
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#565D6C",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Star-Inlaid Slate Corner",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "379866f9-5676-4743-b45a-4daca9d8520f"
+			},
+			"b9cd70a3-4950-4ea0-b5fd-b67258544f8e": {
+				"artwork": {
+					"materialUid": "2712b7e7-b968-44f8-b124-a94ee2cba814",
+					"scale": 1
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#565D6C",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Star-Inlaid Slate Front Corner",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "b9cd70a3-4950-4ea0-b5fd-b67258544f8e"
+			},
+			"258cfa03-750f-47fa-b255-e58665fa49c8": {
+				"artwork": {
+					"materialUid": "e8e2088d-b6b9-483b-83ef-f2ed5036ecc8",
+					"scale": 1
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#565D6C",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Star-Inlaid Slate Corner Left",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "258cfa03-750f-47fa-b255-e58665fa49c8"
+			},
+			"afcbebe9-d8ac-4248-b5dc-d342a2e53175": {
+				"artwork": {
+					"materialUid": "751df37b-5515-4bb4-8d4c-8b0e9c7cff32",
+					"scale": 1
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#565D6C",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Star-Inlaid Slate Corner Right",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "afcbebe9-d8ac-4248-b5dc-d342a2e53175"
+			},
+			"a02c781a-b23e-4f50-8dc9-b376ec206861": {
+				"artwork": {
+					"materialUid": "8e7c8f9a-8ddc-4b8c-9aed-02bb202ad7a7",
+					"scale": 1
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#565D6C",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Star-Inlaid Slate Broken Span Right",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "a02c781a-b23e-4f50-8dc9-b376ec206861"
+			},
+			"367bf29b-d284-4da2-8dfe-270c183c61be": {
+				"artwork": {
+					"materialUid": "f0bfdb17-8d8c-4fb6-9fb1-c94ec8a793c8",
+					"scale": 1
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#565D6C",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Star-Inlaid Slate Broken Span Left",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "367bf29b-d284-4da2-8dfe-270c183c61be"
+			},
+			"53cd1af1-edcc-49a4-a79b-7bb2adae64a9": {
+				"artwork": {
+					"materialUid": "e4e356cf-2573-4e6e-b8b1-416be14e289d",
+					"scale": 0.75
+				},
+				"conditions": [],
+				"description": "An opal lamp hangs inside a carved brass crescent, spreading a warm pool of light across the observatory.",
+				"keywords": "observatory astronomy lamp light decoration",
+				"lighting": {
+					"occlusionColor": "#4C455C",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFE1A6",
+						"falloff": "physical",
+						"intensity": 0.65,
+						"itemTint": {
+							"color": "#FFE1A6",
+							"strength": 0.3
+						},
+						"radius": 3,
+						"saturation": 1
+					}
+				},
+				"title": "Crescent Nightlight",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "53cd1af1-edcc-49a4-a79b-7bb2adae64a9"
+			},
+			"a049032d-76d1-401e-8c66-ae336c1f0ff6": {
+				"artwork": {
+					"materialUid": "3441f43d-641e-4a41-bdf3-d23f16ba60b3",
+					"scale": 1
+				},
+				"conditions": [],
+				"description": "A luminous opal star rests within engraved brass rings above a carved stone base. Its cool light reaches across the observatory.",
+				"keywords": "observatory astronomy lamp light decoration",
+				"lighting": {
+					"occlusionColor": "#4C455C",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#D5E5FF",
+						"falloff": "physical",
+						"intensity": 0.9,
+						"itemTint": {
+							"color": "#D5E5FF",
+							"strength": 0.3
+						},
+						"radius": 4.5,
+						"saturation": 1
+					}
+				},
+				"title": "Armillary Beacon",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "a049032d-76d1-401e-8c66-ae336c1f0ff6"
 			}
 		},
 		"materials": [
@@ -87363,19 +87832,36 @@
 				"uid": "263fac61-72af-5182-bdf2-0c09cc620d0d"
 			},
 			{
-				"artworkUid": "orarky417d4du92iysna6mda",
+				"artworkUid": "b7da402f-c94d-4db8-9fa6-d281a1be48f3",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.9296875,
+						"bottom": 0.931640625,
 						"left": 0.162109375,
 						"right": 0.84375,
-						"top": 0.02734375
+						"top": 0.025390625
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "85f361ad-39ec-4d7a-b54c-737567bf19ea",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "5b2d0eac-d450-48f5-a6d8-d55ef0168707",
+					"influence": 1,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "ad39b62b-f7e1-4ee2-b11c-79c602f0ff90",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "882407ca-9a60-4be5-8033-94e104f929ac",
+					"factor": 1
 				},
 				"title": "Ancient Drawing Compass",
 				"uid": "26faa99b-e749-49ea-9543-6280d33a3f98"
@@ -88105,17 +88591,17 @@
 				"uid": "2f2e02c0-c752-477f-845f-9ac263804d71"
 			},
 			{
-				"artworkUid": "yd1a40o5wqz4k8vtqp2cyx9b",
+				"artworkUid": "d035e3d6-60f9-4b5b-bf4e-e6970b084318",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.91796875,
-						"left": 0.1953125,
-						"right": 0.8046875,
+						"bottom": 0.9140625,
+						"left": 0.19921875,
+						"right": 0.802734375,
 						"top": 0.044921875
 					},
 					"bloom": {
-						"height": 160,
-						"width": 160
+						"height": 150,
+						"width": 150
 					},
 					"glowBloom": {
 						"height": 154,
@@ -88128,13 +88614,13 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "hd4v2vmpuocxxc4z2yxpdkal",
+					"artworkUid": "489b28b3-25eb-4065-92ba-cf1fe9149556",
 					"bloom": {
-						"intensity": 0.45,
-						"radius": 0.12
+						"intensity": 0.2,
+						"radius": 0.08
 					},
-					"color": "#FFFFFF",
-					"intensity": 1.4
+					"color": "#FFD592",
+					"intensity": 0.35
 				},
 				"glow": {
 					"artworkUid": "dzw2g5e16c1t0azcmanmt9p9",
@@ -88150,7 +88636,36 @@
 					},
 					"scale": 1
 				},
+				"metallic": {
+					"artworkUid": "f89df730-4227-4289-aecf-973fc3dd1e67",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "b5293a9b-a3ac-4d69-b8c6-0efea5bb0808",
+					"influence": 1,
+					"strength": 1.45
+				},
+				"roughness": {
+					"artworkUid": "3a0bbdb9-df37-4842-a55a-9d237a67157c",
+					"factor": 1
+				},
+				"selfLight": {
+					"strength": 0.65,
+					"x": 0.5,
+					"y": 0.5
+				},
+				"specular": {
+					"artworkUid": "48a743c8-408f-4100-8045-ae16bad03ab4",
+					"factor": 1
+				},
 				"title": "Glowing Astral Lantern",
+				"translucency": {
+					"artworkUid": "586154c7-e254-4fc9-9145-90ab2374e96a",
+					"density": 2,
+					"radius": 0.012,
+					"strength": 0.65,
+					"thicknessArtworkUid": "5cd4bd47-bf15-483d-9959-03f2e5576f57"
+				},
 				"uid": "2f3cecd2-a130-4687-a7d1-1768f5329ce6"
 			},
 			{
@@ -88610,17 +89125,21 @@
 				"uid": "3454a854-8232-4594-bbc3-34fca7a879e1"
 			},
 			{
-				"artworkUid": "sp2fq2ooq35wb18c0hxwppzl",
+				"artworkUid": "83ccad72-9b9a-430f-ac7e-c1b7e4358770",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.8828125,
+						"bottom": 0.87890625,
 						"left": 0.015625,
-						"right": 0.986328125,
+						"right": 0.98828125,
 						"top": 0.119140625
 					},
 					"bloom": {
-						"height": 282,
-						"width": 282
+						"height": 150,
+						"width": 150
+					},
+					"glowBloom": {
+						"height": 152,
+						"width": 152
 					},
 					"mask": {
 						"height": 512,
@@ -88629,15 +89148,51 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "sp2fq2ooq35wb18c0hxwppzl",
+					"artworkUid": "7c861a1d-31d3-4c3b-a25a-5331464a6537",
 					"bloom": {
-						"intensity": 0.3,
-						"radius": 0.6
+						"intensity": 0.22,
+						"radius": 0.085
 					},
-					"color": "#A9C6FF",
-					"intensity": 0.3
+					"color": "#B6C9FF",
+					"intensity": 1.35
 				},
-				"title": "Constellation Bow Window (Emissive A9C6FF)",
+				"glow": {
+					"artworkUid": "7d968652-0631-43bc-9eab-6671fc4f66ca",
+					"bloom": {
+						"intensity": 0.16,
+						"radius": 0.09
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.65,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
+				},
+				"metallic": {
+					"artworkUid": "9c64a7c2-d5cf-4227-a9fc-fbac09d76e37",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "5f25d9ba-bb3b-4820-ac77-066da59f633d",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "5c8b4f48-83de-400c-a3ff-aa6adb8a2a90",
+					"factor": 0.9
+				},
+				"selfLight": {
+					"strength": 1.15,
+					"x": 0.5,
+					"y": 0.45
+				},
+				"specular": {
+					"artworkUid": "64704e00-355c-4c0b-87ab-5206d7dc418b",
+					"factor": 1
+				},
+				"title": "Constellation Bow Window",
 				"uid": "34a3ee5b-1d70-5977-b4c8-32975f3f205a"
 			},
 			{
@@ -91832,17 +92387,21 @@
 				"uid": "5b175b3f-bbcc-4a14-b61e-97f38cd068f9"
 			},
 			{
-				"artworkUid": "khsen1w1ah31pe59snagw23f",
+				"artworkUid": "6e71efde-9e7b-4a03-859e-daaf3f855031",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.9765625,
+						"bottom": 0.97265625,
 						"left": 0.16015625,
-						"right": 0.83203125,
-						"top": 0.001953125
+						"right": 0.828125,
+						"top": 0.005859375
 					},
 					"bloom": {
-						"height": 218,
-						"width": 218
+						"height": 150,
+						"width": 150
+					},
+					"glowBloom": {
+						"height": 152,
+						"width": 152
 					},
 					"mask": {
 						"height": 512,
@@ -91851,13 +92410,49 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "khsen1w1ah31pe59snagw23f",
+					"artworkUid": "d33b9b14-15b1-4824-86d5-05e54349fac0",
 					"bloom": {
-						"intensity": 0.18,
-						"radius": 0.35
+						"intensity": 0.22,
+						"radius": 0.085
 					},
-					"color": "#8FABE8",
-					"intensity": 0.18
+					"color": "#FFFFFF",
+					"intensity": 1.4
+				},
+				"glow": {
+					"artworkUid": "aae5f194-d0ad-4925-9258-76f07a29c148",
+					"bloom": {
+						"intensity": 0.16,
+						"radius": 0.09
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.6,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
+				},
+				"metallic": {
+					"artworkUid": "bd3bbac7-77b7-44d1-b07a-f426d0dd7531",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "75ce20cb-5a05-4350-9903-6a5875e33bf1",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "7f68971d-b263-4987-a5a2-5b6dee292c96",
+					"factor": 0.9
+				},
+				"selfLight": {
+					"strength": 1.15,
+					"x": 0.5,
+					"y": 0.45
+				},
+				"specular": {
+					"artworkUid": "7c0ce52f-b6d0-4906-9a4f-4153bfe3d85c",
+					"factor": 1
 				},
 				"title": "Crescent Lancet Window",
 				"uid": "5bd2ff49-7579-4068-991e-98a13b4b28f9"
@@ -92450,8 +93045,8 @@
 						"width": 150
 					},
 					"glowBloom": {
-						"height": 148,
-						"width": 148
+						"height": 152,
+						"width": 152
 					},
 					"mask": {
 						"height": 512,
@@ -92462,20 +93057,20 @@
 				"emissive": {
 					"artworkUid": "a22c5d94-8790-4931-ba6b-f7506fe50c8b",
 					"bloom": {
-						"intensity": 0.18,
+						"intensity": 0.22,
 						"radius": 0.085
 					},
 					"color": "#B0C6F0",
-					"intensity": 0.48
+					"intensity": 1.35
 				},
 				"glow": {
-					"artworkUid": "93688e9d-5f33-4b41-b9d5-5da9b32acda8",
+					"artworkUid": "9301e344-c9ac-493e-9398-316bbbb86984",
 					"bloom": {
-						"intensity": 0.12,
-						"radius": 0.078
+						"intensity": 0.16,
+						"radius": 0.09
 					},
-					"color": "#8FA9E1",
-					"intensity": 0.1,
+					"color": "#FFFFFF",
+					"intensity": 0.65,
 					"offset": {
 						"x": 0,
 						"y": 0
@@ -92496,7 +93091,7 @@
 					"factor": 1
 				},
 				"selfLight": {
-					"strength": 1,
+					"strength": 1.15,
 					"x": 0.5084,
 					"y": 0.4462
 				},
@@ -92707,13 +93302,13 @@
 				"uid": "6632b452-3b6d-4593-b1f6-2304a0523071"
 			},
 			{
-				"artworkUid": "erfk68rlcuzqfuskenskokxy",
+				"artworkUid": "2caf7ee4-c6f6-4493-88b7-47bf9df9a73a",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.869140625,
 						"left": 0.05078125,
-						"right": 0.947265625,
-						"top": 0.103515625
+						"right": 0.951171875,
+						"top": 0.107421875
 					},
 					"mask": {
 						"height": 512,
@@ -92725,15 +93320,17 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "cvxhbdj1hrva3fopoyih7075",
-					"influence": 0.875,
+					"artworkUid": "9a72eaa2-04ad-49a1-b32a-085cdca61446",
+					"influence": 1,
 					"strength": 1
 				},
 				"roughness": {
-					"factor": 0.86
+					"artworkUid": "ffe12b07-0345-4e32-8b88-b6cf43b79a33",
+					"factor": 1
 				},
 				"specular": {
-					"factor": 0.25
+					"artworkUid": "4fa31ff0-36dc-426d-a079-49f55a4b7006",
+					"factor": 1
 				},
 				"title": "Paper",
 				"uid": "6697f468-323d-44ed-a711-192f3185a708"
@@ -92806,19 +93403,36 @@
 				"uid": "66ee92a9-6cd5-49ab-b103-7e8ef98637ad"
 			},
 			{
-				"artworkUid": "bzbvejwvbepcplel6ei8vp1t",
+				"artworkUid": "e8800ef4-d2da-48a2-a58d-bb5429aa39d3",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.94921875,
-						"left": 0.234375,
-						"right": 0.7734375,
-						"top": 0.04296875
+						"bottom": 0.951171875,
+						"left": 0.23828125,
+						"right": 0.771484375,
+						"top": 0.046875
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "7d1c86d9-d897-4994-940c-765020839314",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "921da100-9344-4c9d-9470-9a44869fc54f",
+					"influence": 1,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "60d95859-03ad-4f4f-93a4-2f341f78a7b7",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "485d34f1-f66c-41b4-bc68-5b216db59298",
+					"factor": 1
 				},
 				"title": "Silver Mirror",
 				"uid": "67563ecb-d2de-463e-a9b6-49fefcc3cb97"
@@ -93274,12 +93888,12 @@
 				"uid": "6b2da447-4670-4e94-b5b8-29c579e6114c"
 			},
 			{
-				"artworkUid": "yd1a40o5wqz4k8vtqp2cyx9b",
+				"artworkUid": "d035e3d6-60f9-4b5b-bf4e-e6970b084318",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.91796875,
-						"left": 0.1953125,
-						"right": 0.8046875,
+						"bottom": 0.9140625,
+						"left": 0.19921875,
+						"right": 0.802734375,
 						"top": 0.044921875
 					},
 					"mask": {
@@ -93288,7 +93902,31 @@
 						"width": 512
 					}
 				},
+				"metallic": {
+					"artworkUid": "f89df730-4227-4289-aecf-973fc3dd1e67",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "b5293a9b-a3ac-4d69-b8c6-0efea5bb0808",
+					"influence": 1,
+					"strength": 1.45
+				},
+				"roughness": {
+					"artworkUid": "3a0bbdb9-df37-4842-a55a-9d237a67157c",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "48a743c8-408f-4100-8045-ae16bad03ab4",
+					"factor": 1
+				},
 				"title": "Unlit Astral Lantern",
+				"translucency": {
+					"artworkUid": "586154c7-e254-4fc9-9145-90ab2374e96a",
+					"density": 2,
+					"radius": 0.012,
+					"strength": 0.65,
+					"thicknessArtworkUid": "5cd4bd47-bf15-483d-9959-03f2e5576f57"
+				},
 				"uid": "6bb81f6f-f87a-4a1c-8f6c-b6d6eec46571"
 			},
 			{
@@ -96993,12 +97631,12 @@
 				"uid": "9482e7ff-8947-4510-b9c2-b32057f4c858"
 			},
 			{
-				"artworkUid": "oo8zb8y6m3s6o9nvdc70281u",
+				"artworkUid": "05a5ec23-0436-402a-a324-608e25fb456e",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.96875,
-						"left": 0.205078125,
-						"right": 0.822265625,
+						"bottom": 0.966796875,
+						"left": 0.20703125,
+						"right": 0.818359375,
 						"top": 0.025390625
 					},
 					"mask": {
@@ -97006,6 +97644,23 @@
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "4a7a3e2b-8743-44a8-b0b8-2dc33b1533ac",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "c6b571c4-c2ba-43d2-9ca0-6e32a9730457",
+					"influence": 1,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "e0b09b52-9dc7-48b0-9fe0-adceae88c8a5",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "ad3ae9bd-4edb-401b-9554-5e5d0e4a778f",
+					"factor": 1
 				},
 				"title": "Aligned Silver Mirror",
 				"uid": "9485c195-d7e1-4778-9e3b-a32608ff608f"
@@ -99997,12 +100652,12 @@
 				"uid": "b60b6019-807b-4c17-b9d8-48f0f60a26ce"
 			},
 			{
-				"artworkUid": "zmo6uh19w0t1l9y24m5nldx5",
+				"artworkUid": "46b99a9b-85ac-4708-aeb3-323bdc435997",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.9140625,
 						"left": 0.056640625,
-						"right": 0.958984375,
+						"right": 0.95703125,
 						"top": 0.083984375
 					},
 					"mask": {
@@ -100010,6 +100665,23 @@
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "d2ce09b9-866c-42b3-8772-284684a72009",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "5dc9319d-a1ff-470d-b7de-e1321fa1ac93",
+					"influence": 1,
+					"strength": 1.3
+				},
+				"roughness": {
+					"artworkUid": "3876a0e4-4259-45c9-b072-08a7990d6271",
+					"factor": 0.9
+				},
+				"specular": {
+					"artworkUid": "cd2555fc-e9a0-438f-83df-e05567462aec",
+					"factor": 1
 				},
 				"title": "Star Chart Rolls",
 				"uid": "b6681bc0-5b90-4935-93e5-63798660e716"
@@ -100318,19 +100990,36 @@
 				"uid": "b8fd6f4c-4b15-40dd-9ceb-e4fdaddf4346"
 			},
 			{
-				"artworkUid": "ftjyf8s4gtthrln3tizl22fj",
+				"artworkUid": "820cd557-3c31-469a-8cc6-22d48c47873e",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.89453125,
 						"left": 0.01953125,
-						"right": 0.998046875,
-						"top": 0.068359375
+						"right": 1,
+						"top": 0.06640625
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "aa9b2bf4-fc3c-4efe-835f-bf48ab3b6f3a",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "085448c9-98a7-43e4-9b33-82c9cde08da0",
+					"influence": 1,
+					"strength": 1.6
+				},
+				"roughness": {
+					"artworkUid": "7fd1a542-61c8-435c-aa45-131d45feb266",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "4ce00979-e543-4b35-b4e4-7b3aa942916d",
+					"factor": 1
 				},
 				"title": "Star Chart",
 				"uid": "b95c804b-36d3-47b8-ad82-3414deb8a0ae"
@@ -100958,13 +101647,13 @@
 				"uid": "bf35dcfc-d91f-4387-aa78-4f50a0f2ec4f"
 			},
 			{
-				"artworkUid": "17b07997-fbe3-4d80-bffe-e1ce83677bcc",
+				"artworkUid": "1712fc2d-44a7-4d4a-88f8-e84968797fdc",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.908203125,
-						"left": 0.115234375,
-						"right": 0.900390625,
-						"top": 0.080078125
+						"bottom": 0.91015625,
+						"left": 0.12109375,
+						"right": 0.90234375,
+						"top": 0.083984375
 					},
 					"mask": {
 						"height": 512,
@@ -100973,29 +101662,29 @@
 					}
 				},
 				"metallic": {
-					"artworkUid": "db587be4-38e1-4376-a989-2f59bc40c285",
+					"artworkUid": "c11f2972-dfc3-4bf6-9cb2-da4e562f2448",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "36d3dd01-4ff3-4e60-8add-5c79eb3ac2d7",
+					"artworkUid": "75e146fb-709e-4637-9ffc-aff65dda3505",
 					"influence": 1,
-					"strength": 1.3
+					"strength": 1.35
 				},
 				"roughness": {
-					"artworkUid": "179d9700-de8a-4de8-b68e-009d9a8bc3e7",
-					"factor": 1
+					"artworkUid": "be647735-5e40-473b-9194-ce20a6bf2690",
+					"factor": 0.9
 				},
 				"specular": {
-					"artworkUid": "1ba68525-4695-456a-843f-d704d7d9f4f2",
+					"artworkUid": "c533931f-e359-4839-a0fe-0e41ce322247",
 					"factor": 1
 				},
 				"title": "Dirty Blue Lens",
 				"translucency": {
-					"artworkUid": "a0f626d0-8c32-45ca-ad01-6721fe13885b",
+					"artworkUid": "e73fb9bc-9b70-4c58-bc96-f5f87bdda631",
 					"density": 1.8,
 					"radius": 0.008,
 					"strength": 0.35,
-					"thicknessArtworkUid": "b0987f82-efaf-4ac2-9e42-e560898198f9"
+					"thicknessArtworkUid": "e6b1e81e-1c3d-45e8-b063-b0d7c5a6ca56"
 				},
 				"uid": "bf64d4ef-7d81-40c8-8073-d491e8e86664"
 			},
@@ -101380,10 +102069,10 @@
 				"uid": "c44f3b94-af25-4dbc-bf21-ebf6cb58f7b6"
 			},
 			{
-				"artworkUid": "rnl81of6h7a5hsjk7usn0msz",
+				"artworkUid": "676e7848-9d0b-40a9-8410-38c059f57b6c",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.94140625,
+						"bottom": 0.9375,
 						"left": 0.109375,
 						"right": 0.90234375,
 						"top": 0.052734375
@@ -101393,6 +102082,23 @@
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "62ef1ab8-4f55-4ae5-9a06-a9e416777f8a",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "b39f106f-beac-471a-8078-b817ccc5b76f",
+					"influence": 1,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "49870ab6-c58f-45c7-9bed-babfe5634287",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "392a4878-669c-4f9e-8d45-1eca4c021e56",
+					"factor": 1
 				},
 				"title": "Celestial Cabinet",
 				"uid": "c55a1789-e876-4490-87a9-2b48ae60f0f5"
@@ -101447,17 +102153,21 @@
 				"uid": "c5734897-495b-4b16-9e86-a7a3f0f0a349"
 			},
 			{
-				"artworkUid": "mpwzl11un0ct0i53ekql3dxz",
+				"artworkUid": "cd304384-39f8-446f-a6c7-11692bc871a1",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.8828125,
-						"left": 0.130859375,
-						"right": 0.869140625,
-						"top": 0.1015625
+						"left": 0.12890625,
+						"right": 0.87109375,
+						"top": 0.099609375
 					},
 					"bloom": {
-						"height": 346,
-						"width": 346
+						"height": 152,
+						"width": 152
+					},
+					"glowBloom": {
+						"height": 160,
+						"width": 160
 					},
 					"mask": {
 						"height": 512,
@@ -101466,15 +102176,46 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "mpwzl11un0ct0i53ekql3dxz",
+					"artworkUid": "6eb162e2-3aec-4783-8d62-60dc71c3ba3a",
 					"bloom": {
-						"intensity": 0.65,
-						"radius": 0.85
+						"intensity": 0.18,
+						"radius": 0.09
 					},
-					"color": "#97B9FF",
-					"intensity": 0.65
+					"color": "#FFFFFF",
+					"intensity": 0.4
 				},
-				"title": "Observatory Insight Token (Emissive 97B9FF)",
+				"glow": {
+					"artworkUid": "bd84eed5-7045-4f86-9f3b-d7df7685dd3e",
+					"bloom": {
+						"intensity": 0.35,
+						"radius": 0.12
+					},
+					"color": "#C5DFFF",
+					"intensity": 0.18,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
+				},
+				"metallic": {
+					"artworkUid": "721993cb-0963-4ed5-8568-9799d0d05494",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "507e62c0-13c3-45c1-8312-41e97eac4242",
+					"influence": 1,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "df15e83f-ecee-4b27-8615-713a79bf0aa1",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "7a13801f-fc80-46c5-85a3-23f99aff6bba",
+					"factor": 1
+				},
+				"title": "Observatory Insight Token",
 				"uid": "c59b4d8a-759a-5c30-a193-a4bf3c22dc59"
 			},
 			{
@@ -102060,19 +102801,36 @@
 				"uid": "cb88a981-ceb7-43ec-afb2-6bbb503f6ad1"
 			},
 			{
-				"artworkUid": "ikv2wwr668vxz8l4wcifqdl0",
+				"artworkUid": "b46201e6-89e9-4fe6-924f-90217097801b",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.943359375,
-						"left": 0.107421875,
-						"right": 0.904296875,
-						"top": 0.05078125
+						"bottom": 0.94140625,
+						"left": 0.111328125,
+						"right": 0.900390625,
+						"top": 0.052734375
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "09af1e50-4c32-4699-9b4a-a19b18e95b37",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "258b56ce-d465-4357-8e3e-89caafc225a5",
+					"influence": 1,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "e841805c-84de-4a54-9b38-cb483da1f60c",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "f4aa0242-39ba-472e-ae10-b9aca07a18d6",
+					"factor": 1
 				},
 				"title": "Ajar Celestial Cabinet",
 				"uid": "cc53bf66-b677-49a2-a2c2-031f01cf530c"
@@ -103249,17 +104007,13 @@
 				"uid": "dea30fa9-ae11-4ccc-9c8d-987d9b2aa67e"
 			},
 			{
-				"artworkUid": "el5yw2og1b35uls9dt1whodp",
+				"artworkUid": "0f7b3e52-7b8f-4725-91ab-eb6de9fc8d85",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.908203125,
-						"left": 0.1171875,
+						"bottom": 0.90625,
+						"left": 0.12109375,
 						"right": 0.900390625,
-						"top": 0.08203125
-					},
-					"bloom": {
-						"height": 366,
-						"width": 366
+						"top": 0.0859375
 					},
 					"mask": {
 						"height": 512,
@@ -103267,16 +104021,24 @@
 						"width": 512
 					}
 				},
-				"emissive": {
-					"artworkUid": "el5yw2og1b35uls9dt1whodp",
-					"bloom": {
-						"intensity": 0.55,
-						"radius": 0.925
-					},
-					"color": "#6FAAFF",
-					"intensity": 0.55
+				"metallic": {
+					"artworkUid": "24223954-6c46-462b-afe4-abbf810d354b",
+					"factor": 1
 				},
-				"title": "Blue Lens (Emissive 6FAAFF)",
+				"normal": {
+					"artworkUid": "c6b6b6b0-91e8-4aa2-a79a-27fef041b35a",
+					"influence": 1,
+					"strength": 1.35
+				},
+				"roughness": {
+					"artworkUid": "7bf880f3-85ba-4948-8cf9-dcf283b25c73",
+					"factor": 0.8
+				},
+				"specular": {
+					"artworkUid": "f19b1bea-e372-444a-83f1-ac14e31cbbd2",
+					"factor": 1
+				},
+				"title": "Blue Lens",
 				"uid": "df3535e8-b5cd-5b67-87cb-60b6b3d77415"
 			},
 			{
@@ -104288,19 +105050,36 @@
 				"uid": "ea8c587e-7ed2-4cf7-be22-f575722db7a2"
 			},
 			{
-				"artworkUid": "gwgsvjj6zxhwwfz1v1kn7xzk",
+				"artworkUid": "b68d7a5d-a0df-4fc9-803b-3fe9628599f7",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.837890625,
-						"left": 0.033203125,
-						"right": 0.966796875,
-						"top": 0.244140625
+						"left": 0.037109375,
+						"right": 0.962890625,
+						"top": 0.24609375
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "93f82b8b-0158-40dc-b72e-43b5b5401f1d",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "3bdc313a-6df8-4d2a-a3b5-0fa934aa9445",
+					"influence": 1,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "c2b11114-9c21-4007-89b1-49ae03f5be8d",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "048ee531-102d-462b-a6b2-787fa1c45444",
+					"factor": 1
 				},
 				"title": "Chipped Stone Bench",
 				"uid": "eab66e7d-09b9-46dc-b7b0-9754ca2f9d61"
@@ -105387,12 +106166,12 @@
 				"uid": "f7e27b5e-7597-5ac4-a1ab-a04f235114aa"
 			},
 			{
-				"artworkUid": "xwv7gwijh3wfzt9o1hti7ot2",
+				"artworkUid": "7e24a9d0-0eb0-483d-80d0-a1c1bd15ec3b",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.751953125,
-						"left": 0.1328125,
-						"right": 0.8828125,
+						"bottom": 0.75,
+						"left": 0.130859375,
+						"right": 0.880859375,
 						"top": 0.224609375
 					},
 					"mask": {
@@ -105400,6 +106179,23 @@
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "5012926c-8d46-4e13-9905-f94151b9f1ae",
+					"factor": 0.9
+				},
+				"normal": {
+					"artworkUid": "15d2deed-a444-4761-a56a-7ab7a3ec5af4",
+					"influence": 1,
+					"strength": 1.25
+				},
+				"roughness": {
+					"artworkUid": "db5fb263-844d-4681-a939-6903ec579d50",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "f4c4539e-5c1f-4e0e-89a1-a5e6ab2e510e",
+					"factor": 1
 				},
 				"title": "Moon Specimen Tray",
 				"uid": "f8238023-1421-47fb-860e-41561ebbd5ba"
@@ -110539,6 +111335,396 @@
 				},
 				"title": "Miniature Orrery — Daylight",
 				"uid": "198904e0-acc1-4ed7-8acd-183b04262422"
+			},
+			{
+				"artworkUid": "4cc21104-d0ff-4ef4-be08-fa2ed59524db",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.833984375,
+						"left": 0.03515625,
+						"right": 0.953125,
+						"top": 0.166015625
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "04a6a0c2-f0f5-409a-b1fa-38a22f1df7e7",
+					"factor": 0.9
+				},
+				"normal": {
+					"artworkUid": "a6020ccc-0a1b-4bd4-83e7-61223fa42f1e",
+					"influence": 1,
+					"strength": 1.15
+				},
+				"roughness": {
+					"artworkUid": "09ab0380-9d46-4487-931f-0c8f4a208454",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.26
+				},
+				"title": "Star-Inlaid Slate Wall — Right Slope",
+				"uid": "cb7c38d3-baf9-4b9e-b613-e9488d84b5d1"
+			},
+			{
+				"artworkUid": "0b379d5a-c7d2-4ac0-ad15-56b68a4704c9",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.841796875,
+						"left": 0.08203125,
+						"right": 0.916015625,
+						"top": 0.1328125
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "09490915-7e45-4a8e-b9cd-356f61d77530",
+					"factor": 0.9
+				},
+				"normal": {
+					"artworkUid": "07b34500-7fe0-4aa1-9ef3-a4a43e0b9c58",
+					"influence": 1,
+					"strength": 1.15
+				},
+				"roughness": {
+					"artworkUid": "405b2045-8346-48a8-9eb0-a2935d310e2b",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.26
+				},
+				"title": "Star-Inlaid Slate Wall — Left Slope",
+				"uid": "12cc5e4d-d014-4107-963a-b110ff774452"
+			},
+			{
+				"artworkUid": "ee60a87a-976b-4678-91bc-d3caa6870938",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.837890625,
+						"left": 0.02734375,
+						"right": 0.97265625,
+						"top": 0.1640625
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "8f3833d9-40f8-4478-88f2-9cae326c7712",
+					"factor": 0.9
+				},
+				"normal": {
+					"artworkUid": "d1a99b98-9b9e-4bdf-b073-68643fd97994",
+					"influence": 1,
+					"strength": 1.15
+				},
+				"roughness": {
+					"artworkUid": "e9d5c459-92dc-4b3c-a1cc-bda469c6caec",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.26
+				},
+				"title": "Star-Inlaid Slate Corner",
+				"uid": "4e7f8037-516b-4bad-b6f6-c20c9457059a"
+			},
+			{
+				"artworkUid": "940d41be-43b4-4cd4-a700-d8af84755d6f",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.8046875,
+						"left": 0.0390625,
+						"right": 0.9609375,
+						"top": 0.310546875
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "fe887f81-3960-47f6-88a7-3d2c07fd7ba8",
+					"factor": 0.9
+				},
+				"normal": {
+					"artworkUid": "a2be4bf0-2ac8-4a36-98f7-ec38a89b1ccd",
+					"influence": 1,
+					"strength": 1.15
+				},
+				"roughness": {
+					"artworkUid": "b18fc8d1-f546-4f58-93a5-048a3d79ea2b",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.26
+				},
+				"title": "Star-Inlaid Slate Front Corner",
+				"uid": "2712b7e7-b968-44f8-b124-a94ee2cba814"
+			},
+			{
+				"artworkUid": "ac715dcf-9610-4686-b52b-9aa3eca76bed",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.876953125,
+						"left": 0.095703125,
+						"right": 0.87109375,
+						"top": 0.109375
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "94c6979f-adf6-4857-9070-e8db192aa2a4",
+					"factor": 0.9
+				},
+				"normal": {
+					"artworkUid": "9460bdcb-7e1c-4c60-9be2-96c1ef19d661",
+					"influence": 1,
+					"strength": 1.15
+				},
+				"roughness": {
+					"artworkUid": "a2da658d-b691-4c0a-b4bb-760d927a30a7",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.26
+				},
+				"title": "Star-Inlaid Slate Corner Left",
+				"uid": "e8e2088d-b6b9-483b-83ef-f2ed5036ecc8"
+			},
+			{
+				"artworkUid": "9bbcd561-54b2-412c-9377-839ca9fbe6d9",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.8984375,
+						"left": 0.052734375,
+						"right": 0.9453125,
+						"top": 0.064453125
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "0fa7f2b5-7453-41ef-9b53-be931c8ed3f7",
+					"factor": 0.9
+				},
+				"normal": {
+					"artworkUid": "f464816f-d307-4761-8ce7-a9b9bbc1b37d",
+					"influence": 1,
+					"strength": 1.15
+				},
+				"roughness": {
+					"artworkUid": "3cd90c03-180e-42f2-9b60-3b36bd70bd7d",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.26
+				},
+				"title": "Star-Inlaid Slate Corner Right",
+				"uid": "751df37b-5515-4bb4-8d4c-8b0e9c7cff32"
+			},
+			{
+				"artworkUid": "7c53080d-629e-43e4-b363-9a35fd57342a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.798828125,
+						"left": 0.009765625,
+						"right": 0.984375,
+						"top": 0.173828125
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "d76d16cf-e3ca-4e06-b431-fe38c62445e5",
+					"factor": 0.9
+				},
+				"normal": {
+					"artworkUid": "404d9966-9541-43c2-ad16-adc33a88eb24",
+					"influence": 1,
+					"strength": 1.15
+				},
+				"roughness": {
+					"artworkUid": "57a484a2-b1e8-47c6-afb3-dce54c740574",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.26
+				},
+				"title": "Star-Inlaid Slate Broken Span Right",
+				"uid": "8e7c8f9a-8ddc-4b8c-9aed-02bb202ad7a7"
+			},
+			{
+				"artworkUid": "1618a034-124e-4679-941b-e44308d37116",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.75390625,
+						"left": 0.015625,
+						"right": 0.978515625,
+						"top": 0.279296875
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "b70062e4-7042-4cdf-819e-4db5173900ec",
+					"factor": 0.9
+				},
+				"normal": {
+					"artworkUid": "245d6f4f-fbb7-4b9b-8b4e-b3af540e0b21",
+					"influence": 1,
+					"strength": 1.15
+				},
+				"roughness": {
+					"artworkUid": "9db3bcda-f21c-41ea-9e38-2f6829461cd2",
+					"factor": 1
+				},
+				"specular": {
+					"factor": 0.26
+				},
+				"title": "Star-Inlaid Slate Broken Span Left",
+				"uid": "f0bfdb17-8d8c-4fb6-9fb1-c94ec8a793c8"
+			},
+			{
+				"artworkUid": "f4180ddd-75fc-43c2-add1-3f966f992e92",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.947265625,
+						"left": 0.19921875,
+						"right": 0.77734375,
+						"top": 0.095703125
+					},
+					"bloom": {
+						"height": 148,
+						"width": 148
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "6eedddb1-5477-4355-91a2-e3cf23979967",
+					"bloom": {
+						"intensity": 0.22,
+						"radius": 0.075
+					},
+					"color": "#FFE1A6",
+					"intensity": 0.85
+				},
+				"metallic": {
+					"artworkUid": "c4754158-5935-4082-8e1d-3c90023a2200",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "0601b22e-e3d6-4cd4-9fe8-45130258c917",
+					"influence": 1,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "2adca303-14cd-4523-9ad5-4678fdc36670",
+					"factor": 1
+				},
+				"selfLight": {
+					"strength": 0.7,
+					"x": 0.6,
+					"y": 0.46
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Crescent Nightlight",
+				"translucency": {
+					"artworkUid": "6eedddb1-5477-4355-91a2-e3cf23979967",
+					"density": 1.5,
+					"radius": 0.012,
+					"strength": 0.65,
+					"thicknessArtworkUid": "15314aa9-1b79-49fb-bc89-d3c84173a8b8"
+				},
+				"uid": "e4e356cf-2573-4e6e-b8b1-416be14e289d"
+			},
+			{
+				"artworkUid": "840e35b5-f913-47e0-95cc-689fd1461887",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.984375,
+						"left": 0.111328125,
+						"right": 0.87109375,
+						"top": 0.017578125
+					},
+					"bloom": {
+						"height": 148,
+						"width": 148
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "bf940b11-cebb-406e-bae2-8d7a6b65e287",
+					"bloom": {
+						"intensity": 0.22,
+						"radius": 0.075
+					},
+					"color": "#D5E5FF",
+					"intensity": 0.75
+				},
+				"metallic": {
+					"artworkUid": "1e25ae33-908e-45f3-ab5d-ea886777ad02",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "3921ad53-10c4-465d-a976-7502121c3227",
+					"influence": 1,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "0521449c-b869-42f0-bd72-e35064dade93",
+					"factor": 1
+				},
+				"selfLight": {
+					"strength": 0.7,
+					"x": 0.5,
+					"y": 0.4
+				},
+				"specular": {
+					"factor": 0.8
+				},
+				"title": "Armillary Beacon",
+				"translucency": {
+					"artworkUid": "bf940b11-cebb-406e-bae2-8d7a6b65e287",
+					"density": 1.5,
+					"radius": 0.012,
+					"strength": 0.65,
+					"thicknessArtworkUid": "31fc2685-6e3a-4150-a505-f5a5e3ee3806"
+				},
+				"uid": "3441f43d-641e-4a41-bdf3-d23f16ba60b3"
 			}
 		],
 		"meta": {
@@ -112803,69 +113989,134 @@
 				"atmosphereUid": "dd2f9864-5ecb-44d9-a982-1b826f43ad3c",
 				"board": [
 					{
+						"itemUid": "379866f9-5676-4743-b45a-4daca9d8520f",
+						"x": 3,
+						"y": 0
+					},
+					{
+						"itemUid": "a02c781a-b23e-4f50-8dc9-b376ec206861",
+						"x": 6,
+						"y": 0
+					},
+					{
+						"itemUid": "uurlpe15tbpnz9so8x7sa04q",
+						"x": 5,
+						"y": 0
+					},
+					{
+						"itemUid": "iiacv1huyst9ru4tf9k81p1p",
+						"x": 2,
+						"y": 1
+					},
+					{
+						"itemUid": "z32zc06591i25knzz2yz0he0",
+						"x": 4,
+						"y": 0
+					},
+					{
+						"itemUid": "15a04c1b-c5c9-46b2-8247-fe3c8f11cdb1",
+						"x": 8,
+						"y": 1
+					},
+					{
+						"itemUid": "ae34297e-675c-481c-9f76-90e78dcda7d7",
+						"x": 0,
+						"y": 3
+					},
+					{
+						"itemUid": "cbb1d109-8778-5b77-a5af-4162b7370d49",
+						"x": 10,
+						"y": 4
+					},
+					{
+						"itemUid": "kwypsvio9l16ziz45pt77qn6",
+						"x": 5,
+						"y": 2
+					},
+					{
+						"itemUid": "tvksx6seqqev1u2sg2se551a",
+						"x": 9,
+						"y": 2
+					},
+					{
 						"itemUid": "x275aan79uwga3rdknvyo044",
 						"x": 0,
 						"y": 5
 					},
 					{
+						"itemUid": "im1d496nd0ckfh7audexats8",
+						"x": 1,
+						"y": 4
+					},
+					{
+						"itemUid": "nqcwf0nybbzyemk6tntv9khe",
+						"x": 3,
+						"y": 2
+					},
+					{
 						"itemUid": "qhqx6g47v3ctwrusxtcwbd2f",
 						"x": 5,
-						"y": 5
+						"y": 4
 					},
 					{
 						"itemUid": "ix1h0ckjzdkkxl7zzltm9mdw",
 						"x": 6,
-						"y": 6
-					},
-					{
-						"itemUid": "kwypsvio9l16ziz45pt77qn6",
-						"x": 7,
-						"y": 2
+						"y": 4
 					},
 					{
 						"itemUid": "fgk9001fppg3nsytd57l48ak",
 						"x": 8,
+						"y": 2
+					},
+					{
+						"itemUid": "afcbebe9-d8ac-4248-b5dc-d342a2e53175",
+						"x": 10,
 						"y": 3
-					},
-					{
-						"itemUid": "b88woxvg58br51516vpv29mr",
-						"x": 6,
-						"y": 5
-					},
-					{
-						"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha",
-						"x": 7,
-						"y": 5
-					},
-					{
-						"itemUid": "iiacv1huyst9ru4tf9k81p1p",
-						"x": 1,
-						"y": 3
-					},
-					{
-						"itemUid": "sgcvul5yf3bvz8hm92qjnao5",
-						"x": 2,
-						"y": 8
-					},
-					{
-						"itemUid": "go9y6hm6q609p16726fayw3s",
-						"x": 1,
-						"y": 7
-					},
-					{
-						"itemUid": "z2l5q951tyv2b1gu442mgfnk",
-						"x": 8,
-						"y": 8
 					},
 					{
 						"itemUid": "b0kpun4d0dan9tps8la2rxlk",
 						"x": 2,
+						"y": 4
+					},
+					{
+						"itemUid": "d4cba9b5-d4b8-49ca-a60f-f001cf9e9b6a",
+						"x": 2,
+						"y": 5
+					},
+					{
+						"itemUid": "mpzmqpy6i3qvt9jnx1af2vry",
+						"x": 5,
 						"y": 5
 					},
 					{
 						"itemUid": "iqow57rja8fvdzlemz8zueas",
+						"x": 6,
+						"y": 5
+					},
+					{
+						"itemUid": "b88woxvg58br51516vpv29mr",
+						"x": 7,
+						"y": 5
+					},
+					{
+						"itemUid": "258cfa03-750f-47fa-b255-e58665fa49c8",
+						"x": 0,
+						"y": 7
+					},
+					{
+						"itemUid": "ecn6b6o0oce8silbdw8gy5qg",
+						"x": 2,
+						"y": 6
+					},
+					{
+						"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha",
 						"x": 7,
 						"y": 6
+					},
+					{
+						"itemUid": "z2l5q951tyv2b1gu442mgfnk",
+						"x": 10,
+						"y": 7
 					},
 					{
 						"itemUid": "k4pfrsd53n7ahm70ksyeyjrk",
@@ -112873,44 +114124,79 @@
 						"y": 5
 					},
 					{
-						"itemUid": "mpzmqpy6i3qvt9jnx1af2vry",
-						"x": 5,
-						"y": 4
+						"itemUid": "0da3ff33-a569-594a-84d6-4caae947f5ba",
+						"x": 1,
+						"y": 8
 					},
 					{
-						"itemUid": "z32zc06591i25knzz2yz0he0",
-						"x": 6,
-						"y": 1
+						"itemUid": "go9y6hm6q609p16726fayw3s",
+						"x": 7,
+						"y": 0
 					},
 					{
-						"itemUid": "ecn6b6o0oce8silbdw8gy5qg",
+						"itemUid": "ae34297e-675c-481c-9f76-90e78dcda7d7",
+						"x": 10,
+						"y": 6
+					},
+					{
+						"itemUid": "b9cd70a3-4950-4ea0-b5fd-b67258544f8e",
+						"x": 2,
+						"y": 9
+					},
+					{
+						"itemUid": "sgcvul5yf3bvz8hm92qjnao5",
+						"x": 3,
+						"y": 8
+					},
+					{
+						"itemUid": "d4cba9b5-d4b8-49ca-a60f-f001cf9e9b6a",
 						"x": 4,
-						"y": 2
+						"y": 8
+					},
+					{
+						"itemUid": "0da3ff33-a569-594a-84d6-4caae947f5ba",
+						"x": 5,
+						"y": 10
 					},
 					{
 						"itemUid": "cbb1d109-8778-5b77-a5af-4162b7370d49",
 						"x": 8,
-						"y": 2
+						"y": 9
 					},
 					{
-						"itemUid": "7224a99d-180f-5827-845a-27cff86d8970",
-						"x": 2,
-						"y": 2
+						"itemUid": "a02c781a-b23e-4f50-8dc9-b376ec206861",
+						"x": 4,
+						"y": 10
 					},
 					{
-						"itemUid": "694cbab3-1c01-4dfa-9825-f2f157f612b6",
-						"x": 6,
-						"y": 0
-					},
-					{
-						"itemUid": "7224a99d-180f-5827-845a-27cff86d8970",
+						"itemUid": "r0azf66fs8hihvqh40zwsyh1",
 						"x": 3,
 						"y": 10
 					},
 					{
-						"itemUid": "694cbab3-1c01-4dfa-9825-f2f157f612b6",
+						"itemUid": "b9cd70a3-4950-4ea0-b5fd-b67258544f8e",
 						"x": 7,
 						"y": 10
+					},
+					{
+						"itemUid": "367bf29b-d284-4da2-8dfe-270c183c61be",
+						"x": 1,
+						"y": 2
+					},
+					{
+						"itemUid": "367bf29b-d284-4da2-8dfe-270c183c61be",
+						"x": 9,
+						"y": 8
+					},
+					{
+						"itemUid": "53cd1af1-edcc-49a4-a79b-7bb2adae64a9",
+						"x": 3,
+						"y": 5
+					},
+					{
+						"itemUid": "a049032d-76d1-401e-8c66-ae336c1f0ff6",
+						"x": 8,
+						"y": 6
 					}
 				],
 				"height": 11,
@@ -112928,10 +114214,6 @@
 						"y": 0
 					},
 					{
-						"x": 3,
-						"y": 0
-					},
-					{
 						"x": 8,
 						"y": 0
 					},
@@ -112952,10 +114234,6 @@
 						"y": 1
 					},
 					{
-						"x": 2,
-						"y": 1
-					},
-					{
 						"x": 9,
 						"y": 1
 					},
@@ -112968,63 +114246,11 @@
 						"y": 2
 					},
 					{
-						"x": 1,
-						"y": 2
-					},
-					{
 						"x": 10,
 						"y": 2
 					},
 					{
 						"x": 0,
-						"y": 3
-					},
-					{
-						"x": 10,
-						"y": 3
-					},
-					{
-						"x": 0,
-						"y": 4
-					},
-					{
-						"x": 10,
-						"y": 4
-					},
-					{
-						"x": 0,
-						"y": 6
-					},
-					{
-						"x": 3,
-						"y": 6
-					},
-					{
-						"x": 10,
-						"y": 6
-					},
-					{
-						"x": 0,
-						"y": 7
-					},
-					{
-						"x": 3,
-						"y": 7
-					},
-					{
-						"x": 10,
-						"y": 7
-					},
-					{
-						"x": 0,
-						"y": 8
-					},
-					{
-						"x": 1,
-						"y": 8
-					},
-					{
-						"x": 9,
 						"y": 8
 					},
 					{
@@ -113158,6 +114384,66 @@
 						"itemUid": "694cbab3-1c01-4dfa-9825-f2f157f612b6",
 						"x": 1,
 						"y": 6
+					},
+					{
+						"itemUid": "a049032d-76d1-401e-8c66-ae336c1f0ff6",
+						"x": 3,
+						"y": 0
+					},
+					{
+						"itemUid": "53cd1af1-edcc-49a4-a79b-7bb2adae64a9",
+						"x": 5,
+						"y": 5
+					},
+					{
+						"itemUid": "ae34297e-675c-481c-9f76-90e78dcda7d7",
+						"x": 0,
+						"y": 3
+					},
+					{
+						"itemUid": "afcbebe9-d8ac-4248-b5dc-d342a2e53175",
+						"x": 8,
+						"y": 3
+					},
+					{
+						"itemUid": "b9cd70a3-4950-4ea0-b5fd-b67258544f8e",
+						"x": 3,
+						"y": 8
+					},
+					{
+						"itemUid": "0da3ff33-a569-594a-84d6-4caae947f5ba",
+						"x": 4,
+						"y": 8
+					},
+					{
+						"itemUid": "a02c781a-b23e-4f50-8dc9-b376ec206861",
+						"x": 5,
+						"y": 8
+					},
+					{
+						"itemUid": "sgcvul5yf3bvz8hm92qjnao5",
+						"x": 1,
+						"y": 5
+					},
+					{
+						"itemUid": "d4cba9b5-d4b8-49ca-a60f-f001cf9e9b6a",
+						"x": 2,
+						"y": 5
+					},
+					{
+						"itemUid": "z2l5q951tyv2b1gu442mgfnk",
+						"x": 8,
+						"y": 5
+					},
+					{
+						"itemUid": "r0azf66fs8hihvqh40zwsyh1",
+						"x": 6,
+						"y": 1
+					},
+					{
+						"itemUid": "kwypsvio9l16ziz45pt77qn6",
+						"x": 2,
+						"y": 2
 					}
 				],
 				"height": 9,
@@ -148262,16 +149548,6 @@
 			"title": "Workshop Tool Rack Roughness"
 		},
 		{
-			"uid": "003e215d-41b0-444c-a218-5acf88b6c63f",
-			"type": "artwork",
-			"title": "Green Pigment Jar — Thickness (gallery Wvnef)"
-		},
-		{
-			"uid": "003f80ba-8a37-475e-be76-5aa61a20f961",
-			"type": "artwork",
-			"title": "Yellow Paint Barrel — Roughness (gallery Mm2am)"
-		},
-		{
 			"uid": "0056ff35-4505-4cb5-96e9-532c0599e94f",
 			"type": "artwork",
 			"title": "Burning Low Hedge — Specular (shrine Pbvag)"
@@ -148337,11 +149613,6 @@
 			"title": "Pumpkin With Curled Stem — Transmission (underworld Qdztz)"
 		},
 		{
-			"uid": "00ba9fa8-13e6-4036-a059-4ad04d6a9a8d",
-			"type": "artwork",
-			"title": "Flower Vase Normal"
-		},
-		{
 			"uid": "00d15a02-4ed2-4a37-af07-fbff143824f0",
 			"type": "artwork",
 			"title": "Chunky Portal Return — Specular (gallery Rb46z)"
@@ -148375,11 +149646,6 @@
 			"uid": "00f78ba8-86f6-4b52-9f49-31aff3029c34",
 			"type": "artwork",
 			"title": "Observatory Nightglass Window Thickness"
-		},
-		{
-			"uid": "01010635-5416-422d-baad-a3f1f88c08ca",
-			"type": "artwork",
-			"title": "Celestial Dust Catcher Normal"
 		},
 		{
 			"uid": "011f850a-7653-485c-9974-570f4e141fca",
@@ -148457,11 +149723,6 @@
 			"title": "Workshop Hearth With Ash Specular"
 		},
 		{
-			"uid": "01f80a19-d901-40c3-8323-b8695a27a06d",
-			"type": "artwork",
-			"title": "The Colour Galleries — Transmission (gallery Vwoy5)"
-		},
-		{
 			"uid": "01ffce09-a929-4bff-94dc-09c5348bcf03",
 			"type": "artwork",
 			"title": "Garden Preparation Slate — Normal (shrine Klul1)"
@@ -148490,16 +149751,6 @@
 			"uid": "02336b2e-095e-4c40-b17b-1a711b16a3a6",
 			"type": "artwork",
 			"title": "Green Glass Reading Lamp — Pristine Unlit — Metallic (library Wo560)"
-		},
-		{
-			"uid": "0234ae9e-8224-4af1-b2e4-915cc3d88f49",
-			"type": "artwork",
-			"title": "Constellation Flagstones — Albedo (observatory Zwog2)"
-		},
-		{
-			"uid": "02364bc6-0ef2-47f1-a389-5298b174a9ef",
-			"type": "artwork",
-			"title": "Cyan Pigment Jar — Albedo (gallery Atc69)"
 		},
 		{
 			"uid": "023ee13f-d6f3-4924-8e46-3f67ee129b26",
@@ -148547,11 +149798,6 @@
 			"title": "Celestial Staircase — Specular (observatory Tp7rz)"
 		},
 		{
-			"uid": "0277070b-7f4d-4c1c-86cd-f9df7e13bd62",
-			"type": "artwork",
-			"title": "The Colour Galleries — Albedo (gallery Vwoy5)"
-		},
-		{
 			"uid": "0284144d-9711-432c-9dba-9bdf0b005f64",
 			"type": "artwork",
 			"title": "Cooking Yellow Paint — Normal (gallery Zv0rz)"
@@ -148575,11 +149821,6 @@
 			"uid": "02912a0e-7cfd-4a0c-af77-bc71d08d1bab",
 			"type": "artwork",
 			"title": "Western Observatory Normal"
-		},
-		{
-			"uid": "02963e3b-9425-4f9e-9b52-ea18664a5370",
-			"type": "artwork",
-			"title": "Gallery D50e74c4 Roughness Rubble Foot"
 		},
 		{
 			"uid": "02af1ef3-dfce-4b15-9eae-e89f05b4f2d9",
@@ -148707,6 +149948,11 @@
 			"title": "Blooming Blossom Sapling"
 		},
 		{
+			"uid": "048ee531-102d-462b-a6b2-787fa1c45444",
+			"type": "artwork",
+			"title": "Chipped Stone Bench Specular"
+		},
+		{
 			"uid": "04913ade-a21a-469e-aa40-6d6159d73d2c",
 			"type": "artwork",
 			"title": "Mustard Striped Sock — Specular (underworld Nva97)"
@@ -148735,6 +149981,11 @@
 			"uid": "04a1d32e-0c8a-45f4-acc2-b877d2d9f82a",
 			"type": "artwork",
 			"title": "Sleeping King Portrait Roughness"
+		},
+		{
+			"uid": "04a6a0c2-f0f5-409a-b1fa-38a22f1df7e7",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall X Metallic"
 		},
 		{
 			"uid": "04ad0246-cc17-4a92-85c5-553b989623c9.material.mask",
@@ -148772,19 +150023,24 @@
 			"title": "Wooden Suspended Hourglass — Pristine — Specular (library Z1xoz)"
 		},
 		{
+			"uid": "050d0238-a71b-4727-b2c3-136aa3280de3",
+			"type": "artwork",
+			"title": "Star Chart — Metallic"
+		},
+		{
 			"uid": "051ad702-efe6-4389-9101-610bcdc78de4",
 			"type": "artwork",
 			"title": "Open Ticket Booth With Ghost Receptionist — Roughness (underworld Kf8us)"
 		},
 		{
+			"uid": "0521449c-b869-42f0-bd72-e35064dade93",
+			"type": "artwork",
+			"title": "Armillary Beacon Roughness Ready"
+		},
+		{
 			"uid": "05238028-6e47-472e-9a9d-1e9b57a585c0",
 			"type": "artwork",
 			"title": "Empty Royal Rocking Cradle Albedo"
-		},
-		{
-			"uid": "05257055-7299-42e9-bfac-01062560f600",
-			"type": "artwork",
-			"title": "Stone — Albedo (gallery M3s2v)"
 		},
 		{
 			"uid": "0530bbf4-aa07-4e92-8966-2ea9ddf23ad7.material.mask",
@@ -148867,6 +150123,11 @@
 			"title": "Isometric Homeward Bridge Roughness"
 		},
 		{
+			"uid": "05a5ec23-0436-402a-a324-608e25fb456e",
+			"type": "artwork",
+			"title": "Aligned Silver Mirror Albedo"
+		},
+		{
 			"uid": "05a86d93-f779-4626-9cb0-faf2a3f56013",
 			"type": "artwork",
 			"title": "Suits Of Armour Fencing With Flowers — Specular (castle Mpgan)"
@@ -148905,6 +150166,11 @@
 			"uid": "05fc3fbc-c7a7-4212-8fdd-6f60e5d82cbe",
 			"type": "artwork",
 			"title": "Workshop Firewood Basket Specular"
+		},
+		{
+			"uid": "0601b22e-e3d6-4cd4-9fe8-45130258c917",
+			"type": "artwork",
+			"title": "Crescent Nightlight Normal Ready"
 		},
 		{
 			"uid": "060aafde-61b1-4ac5-b49a-eddeff0d8036",
@@ -149047,11 +150313,6 @@
 			"title": "Homeward Bridge Stories Normal"
 		},
 		{
-			"uid": "074ef1dc-0919-4360-9b12-2636eb9f218c",
-			"type": "artwork",
-			"title": "Eclipse Lantern — Albedo (observatory Q4q4g)"
-		},
-		{
 			"uid": "07570c87-f272-43fc-9873-073625188ae5.material.bloom",
 			"type": "material",
 			"title": "Sky · Dusk Veils"
@@ -149110,6 +150371,11 @@
 			"uid": "07b0a5ec-4602-40ce-af23-52422895469b",
 			"type": "artwork",
 			"title": "Low Bookshelf Journal Inserted — Specular (library Icrqs)"
+		},
+		{
+			"uid": "07b34500-7fe0-4aa1-9ef3-a4a43e0b9c58",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Y Normal"
 		},
 		{
 			"uid": "07b9ff4d-72c9-4386-b32d-14a3215d0832",
@@ -149205,6 +150471,11 @@
 			"uid": "0851a62b-be8e-483c-8ca5-237b84760a23.material.surface",
 			"type": "material",
 			"title": "Empty Bucket"
+		},
+		{
+			"uid": "085448c9-98a7-43e4-9b33-82c9cde08da0",
+			"type": "artwork",
+			"title": "Star Chart Strong Normal"
 		},
 		{
 			"uid": "088c4a6a-ed32-4aaf-8595-080d0678aa34",
@@ -149307,6 +150578,11 @@
 			"title": "Cooking Green Paint Roughness"
 		},
 		{
+			"uid": "09490915-7e45-4a8e-b9cd-356f61d77530",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Y Metallic"
+		},
+		{
 			"uid": "09585ba3-fc88-41f8-b637-3b27aff301d3",
 			"type": "artwork",
 			"title": "Clay Quarry Roughness"
@@ -149375,6 +150651,11 @@
 			"uid": "09aa6df8-9538-4674-bf37-8a6401f03242.material.mask",
 			"type": "material",
 			"title": "Fire"
+		},
+		{
+			"uid": "09ab0380-9d46-4487-931f-0c8f4a208454",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall X Roughness"
 		},
 		{
 			"uid": "09acdde8-fcd7-4dc7-81be-35388982a003",
@@ -149577,6 +150858,11 @@
 			"title": "Tall Clockwork Clock Missing Pendulum — Roughness (library A3q42)"
 		},
 		{
+			"uid": "0b379d5a-c7d2-4ac0-ad15-56b68a4704c9",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Y Albedo"
+		},
+		{
 			"uid": "0b5c5e71-b024-4884-abe1-48ff5c2f0d85",
 			"type": "artwork",
 			"title": "Cistern Wall End Y Roughness"
@@ -149735,11 +151021,6 @@
 			"uid": "0cd226f5-b57b-46fb-a988-aa582154a32d",
 			"type": "artwork",
 			"title": "Wayfarers Watch Specular"
-		},
-		{
-			"uid": "0d00aaf0-3f97-45b3-b798-1bfb3ddcf4f8",
-			"type": "artwork",
-			"title": "Gallery Ac989099 Albedo Rubble Foot"
 		},
 		{
 			"uid": "0d00d57b-f11f-4338-b7ee-826cd6c658ae",
@@ -150077,6 +151358,11 @@
 			"title": "Prepared Purple Pigment Mixture Albedo"
 		},
 		{
+			"uid": "0fa7f2b5-7453-41ef-9b53-be931c8ed3f7",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Right Metallic"
+		},
+		{
 			"uid": "0fb2177b-bd16-44cb-aed8-5e23b26c482a",
 			"type": "artwork",
 			"title": "Charred Blossom Sapling — Specular (shrine Hfrq1)"
@@ -150210,11 +151496,6 @@
 			"uid": "1079e701-63c1-4491-b34d-e3611610a183",
 			"type": "artwork",
 			"title": "Chromatic Scriptorium — Normal (gallery G581x)"
-		},
-		{
-			"uid": "1094645e-75b1-4dc6-a97f-5e2c5d0134de",
-			"type": "artwork",
-			"title": "Empty Used Paint Barrel — Albedo (gallery Haee9)"
 		},
 		{
 			"uid": "10c6546f-6508-4feb-b6c7-64f93cebd853.material.mask",
@@ -150527,6 +151808,16 @@
 			"title": "Rolled Paintings Rack Normal"
 		},
 		{
+			"uid": "12cc5e4d-d014-4107-963a-b110ff774452.material.mask",
+			"type": "material",
+			"title": "Star-Inlaid Slate Wall — Left Slope"
+		},
+		{
+			"uid": "12cc5e4d-d014-4107-963a-b110ff774452.material.surface",
+			"type": "material",
+			"title": "Star-Inlaid Slate Wall — Left Slope"
+		},
+		{
 			"uid": "12d19695-c5f4-43b6-a55a-d03519c2c113",
 			"type": "artwork",
 			"title": "Unlit Astral Lantern — Glow (observatory Yd1a4)"
@@ -150575,11 +151866,6 @@
 			"uid": "130d0acc-65dc-4655-867d-eda356105acb",
 			"type": "artwork",
 			"title": "Mustard Striped Sock — Normal (underworld Nva97)"
-		},
-		{
-			"uid": "13216746-c452-48be-9cac-9417e0402c76",
-			"type": "artwork",
-			"title": "Blue Pigment Jar — Specular (gallery Gwglb)"
 		},
 		{
 			"uid": "1322c20c-1d3f-4961-b7a5-5c183aecb5ee",
@@ -150647,11 +151933,6 @@
 			"title": "Observatory Star Lantern Specular"
 		},
 		{
-			"uid": "135cc20f-560d-4f86-8ec8-3c480f66b311",
-			"type": "artwork",
-			"title": "Observatory 8e977ac3 Roughness Rubble Foot"
-		},
-		{
 			"uid": "135e3d44-6d24-4f11-8763-bd2556e27e69",
 			"type": "artwork",
 			"title": "Painted Bowl With Fresh Flowers — Transmission (shrine Rgqfn)"
@@ -150705,11 +151986,6 @@
 			"uid": "13cd8566-c4be-4cf1-b9ec-145aa1a0d6ad",
 			"type": "artwork",
 			"title": "Cooking Cyan Paint — Emission (gallery Gkd1n)"
-		},
-		{
-			"uid": "13dcb531-a43b-4f5d-a098-54c52910e231",
-			"type": "artwork",
-			"title": "Cyan Pigment Jar — Roughness (gallery Atc69)"
 		},
 		{
 			"uid": "13e197d9-13b8-44f5-bb57-5b3173ab6d9d.material.mask",
@@ -150802,11 +152078,6 @@
 			"title": "Pumpkin Field — Specular (underworld D90d2)"
 		},
 		{
-			"uid": "14905020-fc27-4c53-8a62-8945e23d987f",
-			"type": "artwork",
-			"title": "Observatory Slate Wall Along X Specular"
-		},
-		{
 			"uid": "1494328a-16d1-46c8-9b6b-0c34a484328e",
 			"type": "artwork",
 			"title": "Wood Propped Reading Armchair — Roughness (library Lmwtn)"
@@ -150887,6 +152158,11 @@
 			"title": "Stone Inspection Grate — Metallic (mine Mwyt8)"
 		},
 		{
+			"uid": "15314aa9-1b79-49fb-bc89-d3c84173a8b8",
+			"type": "artwork",
+			"title": "Crescent Nightlight Thickness Ready"
+		},
+		{
 			"uid": "1533489e-4562-4965-8e75-1368c0147f82",
 			"type": "artwork",
 			"title": "Castle Lantern X Emission"
@@ -150942,9 +152218,9 @@
 			"title": "Brass Propped Reading Armchair"
 		},
 		{
-			"uid": "15de923f-c03d-4e60-b426-a28e054fba55",
+			"uid": "15d2deed-a444-4761-a56a-7ab7a3ec5af4",
 			"type": "artwork",
-			"title": "Observatory Slate End At +X Specular"
+			"title": "Moon Specimen Tray Normal"
 		},
 		{
 			"uid": "15dfbd81-2fa9-4a01-b492-4faa217ec378",
@@ -150972,9 +152248,9 @@
 			"title": "Laughing Ghost With Flowers — Specular (castle L8mwf)"
 		},
 		{
-			"uid": "161c1b34-52ce-4b0d-96b6-ac804ed90d9a",
+			"uid": "1618a034-124e-4679-941b-e44308d37116",
 			"type": "artwork",
-			"title": "Observatory Slate Parapet Along Y Specular"
+			"title": "Star Inlaid Slate Broken Span Left Albedo"
 		},
 		{
 			"uid": "1621eec4-e4f1-4d5a-815e-48c2216025ed",
@@ -151262,11 +152538,6 @@
 			"title": "Oven With Wood Roughness"
 		},
 		{
-			"uid": "18371367-be5d-4f70-b0c8-3393c42b6458",
-			"type": "artwork",
-			"title": "Observatory Ce602147 Albedo Rubble Foot"
-		},
-		{
 			"uid": "1852559a-769e-4a1d-9093-d277f1c9e9b8",
 			"type": "artwork",
 			"title": "Green Paint Barrel Neutral Albedo"
@@ -151445,11 +152716,6 @@
 			"uid": "19ce5488-50ed-406e-a325-5d75f51517d3",
 			"type": "artwork",
 			"title": "Brass Telescope With Blue Lens — Emission (observatory Ws3sr)"
-		},
-		{
-			"uid": "19cf80a2-a2e5-4dd2-ab0c-69d278b97150",
-			"type": "artwork",
-			"title": "Cistern Wall Corner Xy Specular"
 		},
 		{
 			"uid": "19de413e-0ccf-47e8-b3cb-2271170c1087",
@@ -151712,6 +152978,11 @@
 			"title": "Gallery Colour Swatch Folio Metallic"
 		},
 		{
+			"uid": "1c8ce34d-a779-47f7-a9a1-5146a1315ee5",
+			"type": "artwork",
+			"title": "Star Chart — Specular"
+		},
+		{
 			"uid": "1c8ef30f-35d3-4f3b-a88d-fe10580d31ac",
 			"type": "artwork",
 			"title": "Sandstone Cap Sprout With Bird Droppings — Roughness (shrine Is50c)"
@@ -151897,11 +153168,6 @@
 			"title": "Saved Seed Envelope — Specular (shrine Btfdl)"
 		},
 		{
-			"uid": "1df0fb27-dfc1-4355-8e7f-9580de6a757f",
-			"type": "artwork",
-			"title": "Cyan Pigment Jar — Specular (gallery Atc69)"
-		},
-		{
 			"uid": "1dfe6d4c-72c1-4372-88cf-099e15ee2f9b",
 			"type": "artwork",
 			"title": "Mossy Root Bench — Thickness (shrine Sbtb7)"
@@ -151930,6 +153196,11 @@
 			"uid": "1e131554-9dc0-45bb-ab4b-c1f15d7bd756",
 			"type": "artwork",
 			"title": "Charred Garden Arch — Specular (shrine Gy31l)"
+		},
+		{
+			"uid": "1e25ae33-908e-45f3-ab5d-ea886777ad02",
+			"type": "artwork",
+			"title": "Armillary Beacon Metallic Ready"
 		},
 		{
 			"uid": "1e31b647-68d5-48a6-b207-92d04b8a0cde",
@@ -152045,11 +153316,6 @@
 			"uid": "1ee81a83-e910-4926-b1ee-9174d56ff8dd",
 			"type": "artwork",
 			"title": "Floating Glass Jar Sump — Roughness (cistern Vrja6)"
-		},
-		{
-			"uid": "1eeeed34-f29f-4780-b63f-88697c757f87",
-			"type": "artwork",
-			"title": "Cracked Blue Grey Flagstones — Normal (observatory Yki4y)"
 		},
 		{
 			"uid": "1f11fd74-3b8b-47b8-b40a-5d1bb423bc0a",
@@ -152207,11 +153473,6 @@
 			"title": "Dwarf Chopping Wood Volumetric Normal"
 		},
 		{
-			"uid": "20b2ba17-b893-427c-b641-8d7cce416406",
-			"type": "artwork",
-			"title": "Observatory 88d8fd6a Roughness Rubble Foot"
-		},
-		{
 			"uid": "20d30097-420e-4bd5-894c-b0551f36269d",
 			"type": "artwork",
 			"title": "Shrine Dew Bloom Transmission"
@@ -152310,11 +153571,6 @@
 			"uid": "21ad860e-dbe4-429a-a1b4-a9d45db77546",
 			"type": "artwork",
 			"title": "Fireside Imp Albedo"
-		},
-		{
-			"uid": "21b21af2-af96-423f-8df2-faa6dc8a6895",
-			"type": "artwork",
-			"title": "Cyan Pigment Jar — Transmission (gallery Atc69)"
 		},
 		{
 			"uid": "21b744a4-8536-4d49-bcad-7f20dae2b488",
@@ -152742,6 +153998,11 @@
 			"title": "Filled Stone Sump"
 		},
 		{
+			"uid": "245d6f4f-fbb7-4b9b-8b4e-b3af540e0b21",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Left Normal"
+		},
+		{
 			"uid": "24609d0e-20be-4da2-add5-88a1382a5d25",
 			"type": "artwork",
 			"title": "Empty Mine Siding — Albedo (mine Qfprr)"
@@ -152942,6 +154203,11 @@
 			"title": "Castle Insight Token — Albedo (castle Nkymp)"
 		},
 		{
+			"uid": "258b56ce-d465-4357-8e3e-89caafc225a5",
+			"type": "artwork",
+			"title": "Ajar Celestial Cabinet Strong Normal"
+		},
+		{
 			"uid": "259a1843-3df1-4605-ae93-6f807818d9a7",
 			"type": "artwork",
 			"title": "Castle 35c00fe6 Roughness Rubble Foot"
@@ -153122,6 +154388,11 @@
 			"title": "Ancient Drawing Compass"
 		},
 		{
+			"uid": "26faa99b-e749-49ea-9543-6280d33a3f98.material.surface",
+			"type": "material",
+			"title": "Ancient Drawing Compass"
+		},
+		{
 			"uid": "27053930-1b02-4d63-a8e6-d566b819e767.material.mask",
 			"type": "material",
 			"title": "Workshop Chopping Block"
@@ -153130,6 +154401,16 @@
 			"uid": "27053930-1b02-4d63-a8e6-d566b819e767.material.surface",
 			"type": "material",
 			"title": "Workshop Chopping Block"
+		},
+		{
+			"uid": "2712b7e7-b968-44f8-b124-a94ee2cba814.material.mask",
+			"type": "material",
+			"title": "Star-Inlaid Slate Front Corner"
+		},
+		{
+			"uid": "2712b7e7-b968-44f8-b124-a94ee2cba814.material.surface",
+			"type": "material",
+			"title": "Star-Inlaid Slate Front Corner"
 		},
 		{
 			"uid": "27148bd2-abdb-4d88-9442-dfaa9401fd45",
@@ -153517,11 +154798,6 @@
 			"title": "Prepared Cyan Pigment Mixture Roughness"
 		},
 		{
-			"uid": "2a5d7649-519d-4c1b-b1b7-a4f175011543",
-			"type": "artwork",
-			"title": "Blue Grey Flagstones — Albedo (observatory S6g02)"
-		},
-		{
 			"uid": "2a6dd1ad-4edb-4770-9a02-20e2ef1ee2bf",
 			"type": "artwork",
 			"title": "Yellow Painters Brush — Metallic (gallery Tau6u)"
@@ -153580,6 +154856,11 @@
 			"uid": "2ad28105-11c6-4046-b5c3-45a81351fb81",
 			"type": "artwork",
 			"title": "Ancient Architect Restoration III — Roughness (gallery Hpgu3)"
+		},
+		{
+			"uid": "2adca303-14cd-4523-9ad5-4678fdc36670",
+			"type": "artwork",
+			"title": "Crescent Nightlight Roughness Ready"
 		},
 		{
 			"uid": "2adcb1c9-ec81-45c2-bd43-26f745848a90",
@@ -153792,11 +155073,6 @@
 			"title": "Prepared Blue Pigment Mixture"
 		},
 		{
-			"uid": "2c34f1d1-4162-43d4-9aeb-daa135c449a8",
-			"type": "artwork",
-			"title": "Observatory Slate End At −X Roughness"
-		},
-		{
 			"uid": "2c3d719c-08cf-4b85-afab-f83ae47d5370",
 			"type": "artwork",
 			"title": "Sleeping King Portrait Albedo"
@@ -153870,6 +155146,11 @@
 			"uid": "2caaa76a-2563-4498-a108-094d7a64a6ff",
 			"type": "artwork",
 			"title": "Shrine Moss Wall Corner Specular"
+		},
+		{
+			"uid": "2caf7ee4-c6f6-4493-88b7-47bf9df9a73a",
+			"type": "artwork",
+			"title": "Paper Unlit Albedo"
 		},
 		{
 			"uid": "2cb06c54-519e-4fba-8c18-892423cf1f76",
@@ -154262,9 +155543,14 @@
 			"title": "Glowing Astral Lantern"
 		},
 		{
-			"uid": "2f442da4-25bf-4f47-9f15-baa36ce3192c",
-			"type": "artwork",
-			"title": "Cracked Blue Grey Flagstones — Albedo (observatory Yki4y)"
+			"uid": "2f3cecd2-a130-4687-a7d1-1768f5329ce6.material.surface",
+			"type": "material",
+			"title": "Glowing Astral Lantern"
+		},
+		{
+			"uid": "2f3cecd2-a130-4687-a7d1-1768f5329ce6.material.transmission",
+			"type": "material",
+			"title": "Glowing Astral Lantern"
 		},
 		{
 			"uid": "2f471c70-fb27-4838-9bbb-0f168292789b",
@@ -154662,6 +155948,11 @@
 			"title": "Arched Stained Glass Windows Thickness"
 		},
 		{
+			"uid": "31fc2685-6e3a-4150-a505-f5a5e3ee3806",
+			"type": "artwork",
+			"title": "Armillary Beacon Thickness Ready"
+		},
+		{
 			"uid": "3206482e-07f4-40e7-af44-5459b912adb6",
 			"type": "artwork",
 			"title": "Raw Game Cuts Transmission"
@@ -155012,6 +156303,26 @@
 			"title": "Homeward Bridge Shared Base Albedo"
 		},
 		{
+			"uid": "3441f43d-641e-4a41-bdf3-d23f16ba60b3.material.bloom",
+			"type": "material",
+			"title": "Armillary Beacon"
+		},
+		{
+			"uid": "3441f43d-641e-4a41-bdf3-d23f16ba60b3.material.mask",
+			"type": "material",
+			"title": "Armillary Beacon"
+		},
+		{
+			"uid": "3441f43d-641e-4a41-bdf3-d23f16ba60b3.material.surface",
+			"type": "material",
+			"title": "Armillary Beacon"
+		},
+		{
+			"uid": "3441f43d-641e-4a41-bdf3-d23f16ba60b3.material.transmission",
+			"type": "material",
+			"title": "Armillary Beacon"
+		},
+		{
 			"uid": "344c552f-0f20-4d45-8020-02666b490566",
 			"type": "artwork",
 			"title": "Ancient Trilobite Seal — Specular (mine Kf7h3)"
@@ -155044,12 +156355,22 @@
 		{
 			"uid": "34a3ee5b-1d70-5977-b4c8-32975f3f205a.material.bloom",
 			"type": "material",
-			"title": "Constellation Bow Window (Emissive A9C6FF)"
+			"title": "Constellation Bow Window"
+		},
+		{
+			"uid": "34a3ee5b-1d70-5977-b4c8-32975f3f205a.material.glowBloom",
+			"type": "material",
+			"title": "Constellation Bow Window"
 		},
 		{
 			"uid": "34a3ee5b-1d70-5977-b4c8-32975f3f205a.material.mask",
 			"type": "material",
-			"title": "Constellation Bow Window (Emissive A9C6FF)"
+			"title": "Constellation Bow Window"
+		},
+		{
+			"uid": "34a3ee5b-1d70-5977-b4c8-32975f3f205a.material.surface",
+			"type": "material",
+			"title": "Constellation Bow Window"
 		},
 		{
 			"uid": "34a92316-e58d-4778-a16c-9ddda15b3af1",
@@ -155070,11 +156391,6 @@
 			"uid": "34ce3a65-8d3a-46b2-920e-0c74d55e5473",
 			"type": "artwork",
 			"title": "Dwarf With Lantern Thickness"
-		},
-		{
-			"uid": "34d829b2-a741-48a5-99eb-371bfcfc1ad3",
-			"type": "artwork",
-			"title": "Observatory Slate Corner Opening Into +X And +Y Normal"
 		},
 		{
 			"uid": "34d9caa9-a849-4f1e-becd-1122cf31b3f3",
@@ -155462,11 +156778,6 @@
 			"title": "Architect Restoration II Roughness"
 		},
 		{
-			"uid": "37ee9e80-ce23-459e-bdd8-5ae01115cfff",
-			"type": "artwork",
-			"title": "Blue Grey Flagstones — Normal (observatory S6g02)"
-		},
-		{
 			"uid": "37f2c2e9-7c8b-4453-9a1b-18e7eb20a51c",
 			"type": "artwork",
 			"title": "Suit Of Armour With Flowers — Thickness (castle Szkgn)"
@@ -155515,11 +156826,6 @@
 			"uid": "384404fb-5ff4-4e41-816c-6aa6db3bf1bf",
 			"type": "artwork",
 			"title": "Magpie Roasted Normal"
-		},
-		{
-			"uid": "3845067c-b72f-4671-a472-ec0160b51d3d",
-			"type": "artwork",
-			"title": "Observatory Slate End At +X Albedo"
 		},
 		{
 			"uid": "3845a583-e913-4ea3-9f81-e64775127ee6.material.mask",
@@ -155627,14 +156933,14 @@
 			"title": "Cooking Purple Paint — Metallic (gallery Ci538)"
 		},
 		{
+			"uid": "3921ad53-10c4-465d-a976-7502121c3227",
+			"type": "artwork",
+			"title": "Armillary Beacon Normal Ready"
+		},
+		{
 			"uid": "392a4878-669c-4f9e-8d45-1eca4c021e56",
 			"type": "artwork",
 			"title": "Celestial Cabinet — Specular (observatory Rnl81)"
-		},
-		{
-			"uid": "393d8c7d-2a94-4007-afb8-164ddb062876",
-			"type": "artwork",
-			"title": "Castle Low X Albedo"
 		},
 		{
 			"uid": "393d92e1-c913-4352-b1c9-280d0b137029",
@@ -155937,6 +157243,11 @@
 			"title": "Gilded Suit Of Armour Roughness"
 		},
 		{
+			"uid": "3bdc313a-6df8-4d2a-a3b5-0fa934aa9445",
+			"type": "artwork",
+			"title": "Chipped Stone Bench Normal"
+		},
+		{
 			"uid": "3bebddba-62d7-4552-a86f-05a9a02ef9c0",
 			"type": "artwork",
 			"title": "Braced Blocked Mine Passage — Metallic (mine L8lmx)"
@@ -156135,6 +157446,11 @@
 			"uid": "3cd8bd07-5973-4152-a129-148e0e771289",
 			"type": "artwork",
 			"title": "Carpenters Workbench Roughness"
+		},
+		{
+			"uid": "3cd90c03-180e-42f2-9b60-3b36bd70bd7d",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Right Roughness"
 		},
 		{
 			"uid": "3cd99cc5-aed4-4171-8b9d-dc94de8072ec",
@@ -156652,6 +157968,16 @@
 			"title": "Leafy Forest Cluster Thickness"
 		},
 		{
+			"uid": "404d9966-9541-43c2-ad16-adc33a88eb24",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Right Normal"
+		},
+		{
+			"uid": "405b2045-8346-48a8-9eb0-a2935d310e2b",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Y Roughness"
+		},
+		{
 			"uid": "406089c8-6f69-4428-8d80-ba6b5982a491",
 			"type": "artwork",
 			"title": "Mica Flakes — Thickness (mine A0xox)"
@@ -157127,11 +158453,6 @@
 			"title": "Star Inlaid Slate Wall Corrected Normal"
 		},
 		{
-			"uid": "4457c609-ac33-42b4-adbe-66da0fda914b",
-			"type": "artwork",
-			"title": "The Colour Galleries — Roughness (gallery Vwoy5)"
-		},
-		{
 			"uid": "445af5ed-f665-4326-9069-9e4f8600365a",
 			"type": "artwork",
 			"title": "Narrow Albedo"
@@ -157357,11 +158678,6 @@
 			"title": "Carpenters Workbench — Metallic (mine Zuz39)"
 		},
 		{
-			"uid": "4679362a-36f9-4a8e-beca-2533a4253629",
-			"type": "artwork",
-			"title": "Observatory 88d8fd6a Normal Rubble Foot"
-		},
-		{
 			"uid": "4679c9e9-ab28-43f7-addb-7e68d3952216",
 			"type": "artwork",
 			"title": "Shutter Lantern Narrow — Glow (mine Qoysv)"
@@ -157580,6 +158896,11 @@
 			"uid": "484f38e3-7380-4eeb-905b-1a8fb501d0b7",
 			"type": "artwork",
 			"title": "Gallery Breach Standalone Roughness"
+		},
+		{
+			"uid": "485d34f1-f66c-41b4-bc68-5b216db59298",
+			"type": "artwork",
+			"title": "Silver Mirror Specular"
 		},
 		{
 			"uid": "485e38fd-aa3e-48b4-a520-a74d8464e180",
@@ -157885,6 +159206,11 @@
 			"uid": "4a682afc-ebe5-46ac-9e45-4359f13cc1df.material.surface",
 			"type": "material",
 			"title": "Yellow Paint Barrel"
+		},
+		{
+			"uid": "4a7a3e2b-8743-44a8-b0b8-2dc33b1533ac",
+			"type": "artwork",
+			"title": "Aligned Silver Mirror Metallic"
 		},
 		{
 			"uid": "4a841fdd-a660-4554-a312-38a8ccd4da31.material.mask",
@@ -158217,6 +159543,16 @@
 			"title": "Pumpkin With Curled Stem"
 		},
 		{
+			"uid": "4cc21104-d0ff-4ef4-be08-fa2ed59524db",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall X Albedo"
+		},
+		{
+			"uid": "4ce00979-e543-4b35-b4e4-7b3aa942916d",
+			"type": "artwork",
+			"title": "Star Chart Specular Ready"
+		},
+		{
 			"uid": "4ce49447-291d-48c9-94a9-ed0a37e4ec89",
 			"type": "artwork",
 			"title": "Broken Orb Pedestal Normal"
@@ -158447,6 +159783,16 @@
 			"title": "Burning Willow Sapling — Roughness (shrine X7xa3)"
 		},
 		{
+			"uid": "4e7f8037-516b-4bad-b6f6-c20c9457059a.material.mask",
+			"type": "material",
+			"title": "Star-Inlaid Slate Corner"
+		},
+		{
+			"uid": "4e7f8037-516b-4bad-b6f6-c20c9457059a.material.surface",
+			"type": "material",
+			"title": "Star-Inlaid Slate Corner"
+		},
+		{
 			"uid": "4e82c56e-bab2-4629-b33b-d55e1ce75b8a",
 			"type": "artwork",
 			"title": "Library Low X Albedo"
@@ -158647,11 +159993,6 @@
 			"title": "Cotton Fabric — Specular (observatory J8jie)"
 		},
 		{
-			"uid": "4f9a75a6-e610-4627-8c34-b3e6b99eef57",
-			"type": "artwork",
-			"title": "Observatory 981adf2b Albedo Rubble Foot"
-		},
-		{
 			"uid": "4fa31ff0-36dc-426d-a079-49f55a4b7006",
 			"type": "artwork",
 			"title": "Paper — Specular (mine Erfk6)"
@@ -158712,6 +160053,11 @@
 			"title": "Underworld Moon Wisp Lamp Albedo"
 		},
 		{
+			"uid": "5012926c-8d46-4e13-9905-f94151b9f1ae",
+			"type": "artwork",
+			"title": "Moon Specimen Tray Metallic"
+		},
+		{
 			"uid": "501bdb52-22ac-4e61-a30f-4469380f8cca",
 			"type": "artwork",
 			"title": "Pigment Workbench — Albedo (gallery Ln3pa)"
@@ -158757,14 +160103,14 @@
 			"title": "Miniature Orrery — Specular (observatory Zctss)"
 		},
 		{
+			"uid": "507e62c0-13c3-45c1-8312-41e97eac4242",
+			"type": "artwork",
+			"title": "Token Strong Normal"
+		},
+		{
 			"uid": "50862812-1173-40d3-bb5d-e2608e6ddf52",
 			"type": "artwork",
 			"title": "Workshop Chopping Block"
-		},
-		{
-			"uid": "5086e7eb-9415-4543-8282-a6590f8978e5",
-			"type": "artwork",
-			"title": "Observatory Ce602147 Normal Rubble Foot"
 		},
 		{
 			"uid": "50911197-2cfc-4042-8756-78a454dff301",
@@ -158820,11 +160166,6 @@
 			"uid": "50fc9e57-9940-45b5-a688-c89c3a0bafdf.material.mask",
 			"type": "material",
 			"title": "Blooming Low Hedge"
-		},
-		{
-			"uid": "510ce9d2-501e-4738-a464-3bc006d6be0c",
-			"type": "artwork",
-			"title": "Observatory Slate Parapet Along Y Roughness"
 		},
 		{
 			"uid": "510ddd7b-a0b5-4f48-80ee-f5ff608d6028",
@@ -159357,11 +160698,6 @@
 			"title": "Supply Cart Timber And Fossil"
 		},
 		{
-			"uid": "55c1f701-3194-4a36-8b0b-46f626fa2c64",
-			"type": "artwork",
-			"title": "Stone — Specular (gallery M3s2v)"
-		},
-		{
 			"uid": "55d715fb-6cb1-48b5-be00-86f30db3425f.material.mask",
 			"type": "material",
 			"title": "Stone Chisel"
@@ -159597,6 +160933,11 @@
 			"title": "Empty Jar — Transmission (gallery Fw73c)"
 		},
 		{
+			"uid": "57a484a2-b1e8-47c6-afb3-dce54c740574",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Right Roughness"
+		},
+		{
 			"uid": "57aa6158-cb6b-4250-91ba-9a7e91052696",
 			"type": "artwork",
 			"title": "Rounded Oak Crate Magpie Feather Transmission"
@@ -159675,11 +161016,6 @@
 			"uid": "586154c7-e254-4fc9-9145-90ab2374e96a",
 			"type": "artwork",
 			"title": "Unlit Astral Lantern — Transmission (observatory Yd1a4)"
-		},
-		{
-			"uid": "586b4cd9-f8d0-4991-8c02-d94119c29ce4",
-			"type": "artwork",
-			"title": "Crescent Flagstones — Normal (observatory Gw65m)"
 		},
 		{
 			"uid": "58725501-425a-4812-8ac3-d14721897a31.material.bloom",
@@ -160032,6 +161368,11 @@
 			"title": "Wrinkled Apple Thickness"
 		},
 		{
+			"uid": "5b2d0eac-d450-48f5-a6d8-d55ef0168707",
+			"type": "artwork",
+			"title": "Compass Strong Normal"
+		},
+		{
 			"uid": "5b2f2131-de71-4168-894a-65290a0b364d",
 			"type": "artwork",
 			"title": "Dwarf Metallic"
@@ -160097,7 +161438,17 @@
 			"title": "Crescent Lancet Window"
 		},
 		{
+			"uid": "5bd2ff49-7579-4068-991e-98a13b4b28f9.material.glowBloom",
+			"type": "material",
+			"title": "Crescent Lancet Window"
+		},
+		{
 			"uid": "5bd2ff49-7579-4068-991e-98a13b4b28f9.material.mask",
+			"type": "material",
+			"title": "Crescent Lancet Window"
+		},
+		{
+			"uid": "5bd2ff49-7579-4068-991e-98a13b4b28f9.material.surface",
 			"type": "material",
 			"title": "Crescent Lancet Window"
 		},
@@ -160167,11 +161518,6 @@
 			"title": "Inkwell — Thickness (library Orht8)"
 		},
 		{
-			"uid": "5c63c04e-0c77-494c-bc07-cb6a359f1aa6",
-			"type": "artwork",
-			"title": "Observatory Slate Corner Opening Into +X And +Y Roughness"
-		},
-		{
 			"uid": "5c7d5a92-c350-4df3-a953-8c674ebc9b15.material.mask",
 			"type": "material",
 			"title": "Blooming Fern Border"
@@ -160215,11 +161561,6 @@
 			"uid": "5cbc5037-c8d2-42b9-b0e8-4357727879d0",
 			"type": "artwork",
 			"title": "Workshop Floating Window Glow"
-		},
-		{
-			"uid": "5cc3e20a-9c37-4a84-8c8f-06283c1c335a",
-			"type": "artwork",
-			"title": "Observatory 56036a56 Specular Rubble Foot"
 		},
 		{
 			"uid": "5cd4bd47-bf15-483d-9959-03f2e5576f57",
@@ -160395,11 +161736,6 @@
 			"uid": "5dfeb63d-82d2-4229-89cb-c67208a5057a",
 			"type": "artwork",
 			"title": "Painter S Easel — Albedo (gallery Ys90n)"
-		},
-		{
-			"uid": "5e168e81-259a-489c-b6d0-1bed8708233c",
-			"type": "artwork",
-			"title": "Observatory E2a2b5ca Albedo Rubble Foot"
 		},
 		{
 			"uid": "5e1e47e8-27e9-4f64-b5ac-58f0886c3fb5",
@@ -160592,11 +161928,6 @@
 			"title": "Mine Lantern Rounded Emissive"
 		},
 		{
-			"uid": "5f795dc1-6a40-47eb-ae99-87de1f94772d",
-			"type": "artwork",
-			"title": "Observatory Slate Corner Opening Into +X And +Y Albedo"
-		},
-		{
 			"uid": "5f7b22da-e0a1-49f0-ab68-6726b708ab27",
 			"type": "artwork",
 			"title": "Finale Footbridge Construction 1 — Albedo (gallery I8fxf)"
@@ -160775,6 +162106,11 @@
 			"uid": "60d5b967-e05e-40af-a3ea-c8a243ebd08e",
 			"type": "artwork",
 			"title": "Feather Duster Albedo"
+		},
+		{
+			"uid": "60d95859-03ad-4f4f-93a4-2f341f78a7b7",
+			"type": "artwork",
+			"title": "Silver Mirror Roughness"
 		},
 		{
 			"uid": "60dfeaa9-dc8e-449d-909a-65175cfe9f8a",
@@ -161075,11 +162411,6 @@
 			"uid": "63a099d5-d76f-438b-9170-771040dd4f19",
 			"type": "artwork",
 			"title": "Sunless Miniature Orrery — Normal (observatory Edvnh)"
-		},
-		{
-			"uid": "63b99b3c-5f7d-4a67-980f-ad6254738eb5",
-			"type": "artwork",
-			"title": "Observatory Ce602147 Roughness Rubble Foot"
 		},
 		{
 			"uid": "63bd7861-ea2e-41c4-90c7-722b1eff3e63",
@@ -161512,11 +162843,6 @@
 			"title": "Burning Leafstone Cap Sprout — Albedo (shrine Lyeua)"
 		},
 		{
-			"uid": "665d7fb6-7dfc-4d6e-8939-54ec37e28fd9",
-			"type": "artwork",
-			"title": "Observatory 88d8fd6a Albedo Rubble Foot"
-		},
-		{
 			"uid": "667f5c73-3a5d-4f2a-b424-6b63eebb9de9",
 			"type": "artwork",
 			"title": "Royal Ghost Awake In Cradle — Normal (castle Fcr8c)"
@@ -161538,6 +162864,11 @@
 		},
 		{
 			"uid": "6697f468-323d-44ed-a711-192f3185a708.material.mask",
+			"type": "material",
+			"title": "Paper"
+		},
+		{
+			"uid": "6697f468-323d-44ed-a711-192f3185a708.material.surface",
 			"type": "material",
 			"title": "Paper"
 		},
@@ -161657,9 +162988,19 @@
 			"title": "Silver Mirror"
 		},
 		{
+			"uid": "67563ecb-d2de-463e-a9b6-49fefcc3cb97.material.surface",
+			"type": "material",
+			"title": "Silver Mirror"
+		},
+		{
 			"uid": "675a81a4-4253-44c5-b13d-ed7d72110d34.material.mask",
 			"type": "material",
 			"title": "Scroll With Ghost Seal"
+		},
+		{
+			"uid": "676e7848-9d0b-40a9-8410-38c059f57b6c",
+			"type": "artwork",
+			"title": "Celestial Cabinet Unlit Albedo"
 		},
 		{
 			"uid": "677f220e-7b09-4f12-a9c6-933db9480b8b",
@@ -161992,11 +163333,6 @@
 			"title": "Garden Smoke Clouds"
 		},
 		{
-			"uid": "69d7d0ea-e5d7-45d1-9b76-aca3e6aeac69",
-			"type": "artwork",
-			"title": "Blooming Fern Border — Transmission (shrine Irkfw)"
-		},
-		{
 			"uid": "69dbed5c-0f91-4e53-a55e-4ed71c9827f6.material.bloom",
 			"type": "material",
 			"title": "Finale Footbridge Activation 6"
@@ -162272,6 +163608,16 @@
 			"title": "Unlit Astral Lantern"
 		},
 		{
+			"uid": "6bb81f6f-f87a-4a1c-8f6c-b6d6eec46571.material.surface",
+			"type": "material",
+			"title": "Unlit Astral Lantern"
+		},
+		{
+			"uid": "6bb81f6f-f87a-4a1c-8f6c-b6d6eec46571.material.transmission",
+			"type": "material",
+			"title": "Unlit Astral Lantern"
+		},
+		{
 			"uid": "6bb9e814-ed72-4b2b-a9bd-58004b421344",
 			"type": "artwork",
 			"title": "Stoneworkers Workbench With Stone Slab — Normal (mine Csmpn)"
@@ -162527,11 +163873,6 @@
 			"title": "Gallery Folded Paint Notice Thickness"
 		},
 		{
-			"uid": "6de067ac-7c91-43e5-bdab-b740a41bff78",
-			"type": "artwork",
-			"title": "Observatory E2a2b5ca Roughness Rubble Foot"
-		},
-		{
 			"uid": "6df25341-e905-44bc-a7b5-8b65fad22e65",
 			"type": "artwork",
 			"title": "Twisted Brass Candelabrum With Purple Candles — Albedo (underworld Ajgfj)"
@@ -162637,9 +163978,19 @@
 			"title": "Empty Royal Rocking Cradle Metallic"
 		},
 		{
+			"uid": "6eb162e2-3aec-4783-8d62-60dc71c3ba3a",
+			"type": "artwork",
+			"title": "Token Emissive Ready"
+		},
+		{
 			"uid": "6eebe0f7-9a02-4058-b8f2-d23da5f5fd07",
 			"type": "artwork",
 			"title": "Workshop Tool Chest Volumetric Normal"
+		},
+		{
+			"uid": "6eedddb1-5477-4355-91a2-e3cf23979967",
+			"type": "artwork",
+			"title": "Crescent Nightlight Emissive Ready"
 		},
 		{
 			"uid": "6eeed8e8-6ae2-4ac0-a853-3104445cbc79",
@@ -163017,11 +164368,6 @@
 			"title": "Prepared Blue Pigment Mixture Roughness"
 		},
 		{
-			"uid": "71897b20-f671-4124-8632-7f9e71d0f7b3",
-			"type": "artwork",
-			"title": "Stone — Roughness (gallery M3s2v)"
-		},
-		{
 			"uid": "719b2419-a5c7-4554-b62c-3c9d4fc4692f",
 			"type": "artwork",
 			"title": "Green Dry Pigment Cauldron Metallic"
@@ -163117,6 +164463,11 @@
 			"title": "Architect Ruins Albedo"
 		},
 		{
+			"uid": "721993cb-0963-4ed5-8568-9799d0d05494",
+			"type": "artwork",
+			"title": "Token Metallic Ready"
+		},
+		{
 			"uid": "7219de30-d667-42d4-8d42-dfdb342b4e5f",
 			"type": "artwork",
 			"title": "Dirty Jar Roughness"
@@ -163130,11 +164481,6 @@
 			"uid": "72390c02-dc15-4055-9620-cea4cf527623",
 			"type": "artwork",
 			"title": "Cuckoo Nest Normal"
-		},
-		{
-			"uid": "7262f9cf-9e62-4119-91a9-4f7979677875",
-			"type": "artwork",
-			"title": "Observatory Slate Parapet Along X Normal"
 		},
 		{
 			"uid": "726b7c46-7fd9-492b-a81c-5acc0ac9f051",
@@ -163497,14 +164843,19 @@
 			"title": "Yellow Paint Barrel — Specular (gallery Mm2am)"
 		},
 		{
+			"uid": "751df37b-5515-4bb4-8d4c-8b0e9c7cff32.material.mask",
+			"type": "material",
+			"title": "Star-Inlaid Slate Corner Right"
+		},
+		{
+			"uid": "751df37b-5515-4bb4-8d4c-8b0e9c7cff32.material.surface",
+			"type": "material",
+			"title": "Star-Inlaid Slate Corner Right"
+		},
+		{
 			"uid": "752820b5-ebb3-49da-a249-1c80784e8f6c",
 			"type": "artwork",
 			"title": "Burning Oven — Emission (gallery F32at)"
-		},
-		{
-			"uid": "752b07c8-9fa5-4e06-a815-564ce0b98d39",
-			"type": "artwork",
-			"title": "Observatory 8e977ac3 Specular Rubble Foot"
 		},
 		{
 			"uid": "75371271-d772-40bb-b2fa-6d24919afb63",
@@ -164302,6 +165653,11 @@
 			"title": "Plum Urn With Cream And Purple Socks"
 		},
 		{
+			"uid": "7a13801f-fc80-46c5-85a3-23f99aff6bba",
+			"type": "artwork",
+			"title": "Token Specular Ready"
+		},
+		{
 			"uid": "7a1948ca-1636-4c00-ad8b-cae9db804530",
 			"type": "artwork",
 			"title": "Gallery Insight Token — Albedo (gallery Khv2o)"
@@ -164602,6 +165958,11 @@
 			"title": "Cooking Blue Paint — Normal (gallery Aqai1)"
 		},
 		{
+			"uid": "7c53080d-629e-43e4-b363-9a35fd57342a",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Right Albedo"
+		},
+		{
 			"uid": "7c54bdbd-5668-45bd-8c8e-38683a12b32e",
 			"type": "artwork",
 			"title": "Shrine Moss Wall End X Specular"
@@ -164752,6 +166113,11 @@
 			"title": "Apple Family Skewer Roughness"
 		},
 		{
+			"uid": "7d1c86d9-d897-4994-940c-765020839314",
+			"type": "artwork",
+			"title": "Silver Mirror Metallic"
+		},
+		{
 			"uid": "7d2c0a10-6a53-4482-8488-a01f970c6a63",
 			"type": "artwork",
 			"title": "Sun Oculus — Roughness (observatory K4aia)"
@@ -164787,6 +166153,11 @@
 			"title": "Stargazer Chair — Specular (observatory Llacm)"
 		},
 		{
+			"uid": "7d968652-0631-43bc-9eab-6671fc4f66ca",
+			"type": "artwork",
+			"title": "Constellation Window Rays"
+		},
+		{
 			"uid": "7da4576c-3a21-4e92-b439-bfcc4774bd7b",
 			"type": "artwork",
 			"title": "Open Secret Bookcase — Normal (library Wn2as)"
@@ -164800,11 +166171,6 @@
 			"uid": "7dab4a73-3a35-4caa-b46a-f721d5e74df9",
 			"type": "artwork",
 			"title": "Portal Dormant Base — Roughness (gallery Iiisl)"
-		},
-		{
-			"uid": "7dc20d8f-0b11-4648-a0fd-a25cd1996b84",
-			"type": "artwork",
-			"title": "Observatory Slate Wall Along Y Normal"
 		},
 		{
 			"uid": "7dcaac38-a84a-40e1-be12-a19d681967aa",
@@ -164835,6 +166201,11 @@
 			"uid": "7e11c178-37d8-40ef-baba-7887963c28d4",
 			"type": "artwork",
 			"title": "Twisted Brass Candelabrum With Purple Candles Metallic"
+		},
+		{
+			"uid": "7e24a9d0-0eb0-483d-80d0-a1c1bd15ec3b",
+			"type": "artwork",
+			"title": "Moon Specimen Tray Albedo"
 		},
 		{
 			"uid": "7e251332-180a-465d-8345-6df3571f0e73",
@@ -165055,6 +166426,11 @@
 			"uid": "7fd115f7-a93d-45c4-850b-ed795b07ba1f",
 			"type": "artwork",
 			"title": "Underworld Moon Wisp Lamp Roughness"
+		},
+		{
+			"uid": "7fd1a542-61c8-435c-aa45-131d45feb266",
+			"type": "artwork",
+			"title": "Star Chart Roughness Ready"
 		},
 		{
 			"uid": "7fd2a26b-61d7-401f-8cf4-26d857e203a5",
@@ -165345,6 +166721,11 @@
 			"uid": "82073f65-8070-4822-a8d6-352278495f76",
 			"type": "artwork",
 			"title": "Pearl Lantern Glow"
+		},
+		{
+			"uid": "820cd557-3c31-469a-8cc6-22d48c47873e",
+			"type": "artwork",
+			"title": "Star Chart Unlit Albedo"
 		},
 		{
 			"uid": "8241d715-b387-4097-b1a6-2d0f29955f5f",
@@ -165672,6 +167053,11 @@
 			"title": "Meadow Crystal Cluster Transmission"
 		},
 		{
+			"uid": "840e35b5-f913-47e0-95cc-689fd1461887",
+			"type": "artwork",
+			"title": "Armillary Beacon Albedo"
+		},
+		{
 			"uid": "84165c1f-26f6-46fd-bf10-d794e0cd73db",
 			"type": "artwork",
 			"title": "Sunless Oculus — Normal (observatory Zecu7)"
@@ -165690,11 +167076,6 @@
 			"uid": "842ee8a4-814d-4821-a213-9ec1fa7f6a86",
 			"type": "artwork",
 			"title": "Gold Ore Deposit — Specular (mine Qwxnf)"
-		},
-		{
-			"uid": "8435560a-8dc9-4d04-8aa4-639ab5c09a02",
-			"type": "artwork",
-			"title": "Observatory Slate Wall Along Y Roughness"
 		},
 		{
 			"uid": "845289f1-fa86-4939-9a91-9212a617e4ea",
@@ -165915,6 +167296,11 @@
 			"uid": "85f2f508-bf5a-442f-a4b1-7c4bff16fa22",
 			"type": "artwork",
 			"title": "Majestic Magpie Statue Albedo"
+		},
+		{
+			"uid": "85f361ad-39ec-4d7a-b54c-737567bf19ea",
+			"type": "artwork",
+			"title": "Compass Metallic Ready"
 		},
 		{
 			"uid": "860e0ee2-6269-44db-a06d-774842b1e3ca",
@@ -166167,11 +167553,6 @@
 			"title": "Arched Stair Door — Open"
 		},
 		{
-			"uid": "8818c315-b048-4508-bcb5-bea1c6915280",
-			"type": "artwork",
-			"title": "Ghost Blanket Indignant Base — Transmission (castle Azlm1)"
-		},
-		{
 			"uid": "88199300-22f5-4282-92f4-bcd7f8ebe711",
 			"type": "artwork",
 			"title": "Cotton Fabric — Albedo (observatory J8jie)"
@@ -166180,6 +167561,11 @@
 			"uid": "8821aae9-4f50-402d-bf75-3bab4ec8000f",
 			"type": "artwork",
 			"title": "Ornamented Burning Waygate Albedo"
+		},
+		{
+			"uid": "882407ca-9a60-4be5-8033-94e104f929ac",
+			"type": "artwork",
+			"title": "Compass Specular Ready"
 		},
 		{
 			"uid": "88256ed5-6bbb-4ac9-883d-8ba30020af8f",
@@ -166747,11 +168133,6 @@
 			"title": "Prepared Green Pigment Mixture Normal"
 		},
 		{
-			"uid": "8bea0454-3220-4a8c-a164-0f339576216c",
-			"type": "artwork",
-			"title": "Observatory Ce602147 Specular Rubble Foot"
-		},
-		{
 			"uid": "8bed73a8-502c-4451-aea4-ef119cc928ba.material.mask",
 			"type": "material",
 			"title": "Purple Document Folder"
@@ -166942,19 +168323,9 @@
 			"title": "Cushioned Waiting Bench — Roughness (underworld Li11l)"
 		},
 		{
-			"uid": "8d60b09e-5843-4cfa-b208-305c348adcb5",
-			"type": "artwork",
-			"title": "Observatory 56036a56 Albedo Rubble Foot"
-		},
-		{
 			"uid": "8d7ef814-d5af-4e8b-b4f5-bfffaf4f4ccf",
 			"type": "artwork",
 			"title": "Castle Wall Standalone Roughness"
-		},
-		{
-			"uid": "8d9ef634-1a6c-4e2f-a218-252fa95d2767",
-			"type": "artwork",
-			"title": "Cyan Pigment Jar — Thickness (gallery Atc69)"
 		},
 		{
 			"uid": "8dad824f-8ae0-4fc7-8d2a-7ce387f715f7",
@@ -167072,6 +168443,16 @@
 			"title": "Gallery D50e74c4 Albedo Rubble Foot"
 		},
 		{
+			"uid": "8e7c8f9a-8ddc-4b8c-9aed-02bb202ad7a7.material.mask",
+			"type": "material",
+			"title": "Star-Inlaid Slate Broken Span Right"
+		},
+		{
+			"uid": "8e7c8f9a-8ddc-4b8c-9aed-02bb202ad7a7.material.surface",
+			"type": "material",
+			"title": "Star-Inlaid Slate Broken Span Right"
+		},
+		{
 			"uid": "8e92b3d8-6e20-455e-b8ff-6b72b5ab1c9c",
 			"type": "artwork",
 			"title": "Letter Folder With Blue Stain — Metallic (library Gy5pg)"
@@ -167175,6 +168556,11 @@
 			"uid": "8f22697f-ecdc-4275-a8e3-4a336ca557e2",
 			"type": "artwork",
 			"title": "Pigment Crust — Specular (gallery T21t1)"
+		},
+		{
+			"uid": "8f3833d9-40f8-4478-88f2-9cae326c7712",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Corner Metallic"
 		},
 		{
 			"uid": "8f52079c-10d0-4330-85a7-c652c62f57a8.material.bloom",
@@ -167532,6 +168918,11 @@
 			"title": "Castle 7009d6d8 Albedo Rubble Foot"
 		},
 		{
+			"uid": "921da100-9344-4c9d-9470-9a44869fc54f",
+			"type": "artwork",
+			"title": "Silver Mirror Normal"
+		},
+		{
 			"uid": "92222edd-1e9a-4a06-8147-30d695d94e88",
 			"type": "artwork",
 			"title": "Feather Duster — Thickness (gallery Hyz9s)"
@@ -167602,11 +168993,6 @@
 			"title": "Scythe Rack — Normal (underworld Qqb1a)"
 		},
 		{
-			"uid": "92dc0be0-732c-4358-97e3-2eeab51f72f1",
-			"type": "artwork",
-			"title": "The Colour Galleries — Thickness (gallery Vwoy5)"
-		},
-		{
 			"uid": "92e50b3a-dd48-440a-9d38-94de5074883f",
 			"type": "artwork",
 			"title": "Stone Maintenance Stair — Albedo (cistern V4jfk)"
@@ -167632,9 +169018,9 @@
 			"title": "Yellow Pigment Jar Roughness"
 		},
 		{
-			"uid": "92fc3a1e-ee94-41c9-82b0-6e7325872044",
+			"uid": "9301e344-c9ac-493e-9398-316bbbb86984",
 			"type": "artwork",
-			"title": "The Colour Galleries — Normal (gallery Vwoy5)"
+			"title": "Nightglass Window Rays"
 		},
 		{
 			"uid": "930561d3-3c9c-4fda-a46b-8594559ba317",
@@ -167722,9 +169108,9 @@
 			"title": "Burning Oven Metallic"
 		},
 		{
-			"uid": "93dec1f5-0463-47a9-8b10-b04d60e25488",
+			"uid": "93f82b8b-0158-40dc-b72e-43b5b5401f1d",
 			"type": "artwork",
-			"title": "Cyan Pigment Jar — Normal (gallery Atc69)"
+			"title": "Chipped Stone Bench Metallic"
 		},
 		{
 			"uid": "93fa4600-d78d-4ac8-abce-5b022d5adec9",
@@ -167735,6 +169121,11 @@
 			"uid": "94051430-b8ba-485f-9cbc-aaa9e0d7360a",
 			"type": "artwork",
 			"title": "Shutter Lantern Narrow — Roughness (mine Qoysv)"
+		},
+		{
+			"uid": "940d41be-43b4-4cd4-a700-d8af84755d6f",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Front Corner Albedo"
 		},
 		{
 			"uid": "941b1e9e-30c4-4ee7-a698-b6a39436548b",
@@ -167762,6 +169153,11 @@
 			"title": "Loose Wood Ash Roughness"
 		},
 		{
+			"uid": "9460bdcb-7e1c-4c60-9be2-96c1ef19d661",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Left Normal"
+		},
+		{
 			"uid": "9465fc28-c98c-4d0a-9d70-04cbcaa1cad0",
 			"type": "artwork",
 			"title": "Underworld Pumpkin Lantern Emission"
@@ -167778,6 +169174,11 @@
 		},
 		{
 			"uid": "9485c195-d7e1-4778-9e3b-a32608ff608f.material.mask",
+			"type": "material",
+			"title": "Aligned Silver Mirror"
+		},
+		{
+			"uid": "9485c195-d7e1-4778-9e3b-a32608ff608f.material.surface",
 			"type": "material",
 			"title": "Aligned Silver Mirror"
 		},
@@ -167815,6 +169216,11 @@
 			"uid": "94bdebe0-eac8-47ec-88f5-07987f7d775f",
 			"type": "artwork",
 			"title": "Paintling Portrait Volume Normal"
+		},
+		{
+			"uid": "94c6979f-adf6-4857-9070-e8db192aa2a4",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Left Metallic"
 		},
 		{
 			"uid": "94fa73ee-b7db-496b-ac31-4c480bf5eb30",
@@ -168542,6 +169948,11 @@
 			"title": "Candelabrum — Unlit"
 		},
 		{
+			"uid": "9a72eaa2-04ad-49a1-b32a-085cdca61446",
+			"type": "artwork",
+			"title": "Paper Strong Normal"
+		},
+		{
 			"uid": "9a75040c-ecff-4300-aa94-7454bc74f9ec",
 			"type": "artwork",
 			"title": "Inkwell — Transmission (library Orht8)"
@@ -168692,11 +170103,6 @@
 			"title": "Workshop Oak Bench Volumetric Normal"
 		},
 		{
-			"uid": "9b4753aa-f824-44a2-997d-eea575eedeeb",
-			"type": "artwork",
-			"title": "Observatory 88d8fd6a Specular Rubble Foot"
-		},
-		{
 			"uid": "9b562547-6f5b-401b-a9f1-e0ca06ad4eb2",
 			"type": "artwork",
 			"title": "Castle Low X End Albedo"
@@ -168782,6 +170188,11 @@
 			"title": "Compost Scraps Albedo"
 		},
 		{
+			"uid": "9bbcd561-54b2-412c-9377-839ca9fbe6d9",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Right Albedo"
+		},
+		{
 			"uid": "9bbd571c-c156-4b9b-a77a-a16c9ea994c6",
 			"type": "artwork",
 			"title": "Arched Stained Glass Windows Normal"
@@ -168825,6 +170236,11 @@
 			"uid": "9be0eec8-b800-4d38-a057-3f962868f3a5",
 			"type": "artwork",
 			"title": "Scowling Carved Pumpkin — Normal (underworld K0egl)"
+		},
+		{
+			"uid": "9bf9dc14-96f4-4aa7-b459-0033c9c64423",
+			"type": "artwork",
+			"title": "Star Chart — Normal"
 		},
 		{
 			"uid": "9bfdc507-b789-48b4-bc40-aa2a396cee1e",
@@ -169020,6 +170436,11 @@
 			"uid": "9d942efe-ef4d-4aed-bc94-e2f9b32b7c0e",
 			"type": "artwork",
 			"title": "Showering Pebble Cap Sprout — Normal (shrine Clcg6)"
+		},
+		{
+			"uid": "9db3bcda-f21c-41ea-9e38-2f6829461cd2",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Left Roughness"
 		},
 		{
 			"uid": "9db760d4-7b62-466f-9555-7736844b5b44",
@@ -169537,11 +170958,6 @@
 			"title": "Round Iron Vent — Emission (mine D4aq5)"
 		},
 		{
-			"uid": "a18fe91f-6e26-4d9a-8959-d4d4c47412be",
-			"type": "artwork",
-			"title": "Crescent Flagstones — Albedo (observatory Gw65m)"
-		},
-		{
 			"uid": "a1a2972a-479f-4c4c-8a88-1c66a3f2d8ee.material.bloom",
 			"type": "material",
 			"title": "Finale Footbridge Active"
@@ -169652,6 +171068,11 @@
 			"title": "Lotus Candelabrum — Metallic (shrine Zcjoi)"
 		},
 		{
+			"uid": "a2be4bf0-2ac8-4a36-98f7-ec38a89b1ccd",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Front Corner Normal"
+		},
+		{
 			"uid": "a2c0f72d-3a70-5e93-9f62-787018712f41.material.bloom",
 			"type": "material",
 			"title": "Constellation Bow Window (Emissive 91F0D5)"
@@ -169665,6 +171086,11 @@
 			"uid": "a2c86872-3534-4adc-a8bb-f0e305076f76",
 			"type": "artwork",
 			"title": "Homeward Bridge Stone Normal"
+		},
+		{
+			"uid": "a2da658d-b691-4c0a-b4bb-760d927a30a7",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Left Roughness"
 		},
 		{
 			"uid": "a2ddd717-a904-47a7-9148-2a55b2bbb6e5",
@@ -169775,11 +171201,6 @@
 			"uid": "a36d35fc-171a-41b7-99fd-b03a0721bfa6",
 			"type": "artwork",
 			"title": "Observatory Wall Standalone Normal"
-		},
-		{
-			"uid": "a37360b1-a659-4a87-91b5-fa7bc6c42573",
-			"type": "artwork",
-			"title": "Blue Grey Flagstones — Roughness (observatory S6g02)"
 		},
 		{
 			"uid": "a3743313-e69d-43b3-a861-6d57f3d18e22",
@@ -170137,6 +171558,11 @@
 			"title": "Castle Chamberstick Decor Glow"
 		},
 		{
+			"uid": "a6020ccc-0a1b-4bd4-83e7-61223fa42f1e",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall X Normal"
+		},
+		{
 			"uid": "a61d9350-536a-43f1-be09-4a5c6e1a5ad5",
 			"type": "artwork",
 			"title": "Open Water Valve — Specular (cistern P7y3s)"
@@ -170405,11 +171831,6 @@
 			"uid": "a7c080d0-ec4c-4cde-9ddd-07274d2b4d4b",
 			"type": "artwork",
 			"title": "Fresh Cut Flowers — Thickness (shrine Xj8xf)"
-		},
-		{
-			"uid": "a7c69dac-5f66-47e6-9a22-483bc730551a",
-			"type": "artwork",
-			"title": "Castle Lantern X Specular"
 		},
 		{
 			"uid": "a7c7f7fd-e1c0-4368-b473-22c6aceaad87",
@@ -170857,6 +172278,11 @@
 			"title": "Fireside Magpie Specular"
 		},
 		{
+			"uid": "aa9b2bf4-fc3c-4efe-835f-bf48ab3b6f3a",
+			"type": "artwork",
+			"title": "Star Chart Metallic Ready"
+		},
+		{
 			"uid": "aaaa683e-109a-4f6d-ba84-6414218f55e1",
 			"type": "artwork",
 			"title": "Crossed Key Banner Metallic"
@@ -170880,6 +172306,11 @@
 			"uid": "aad93ab4-a993-415e-97d3-dbb797cf3662",
 			"type": "artwork",
 			"title": "Clean Wooden Sign — Roughness (mine Xf42i)"
+		},
+		{
+			"uid": "aae5f194-d0ad-4925-9258-76f07a29c148",
+			"type": "artwork",
+			"title": "Crescent Window Rays"
 		},
 		{
 			"uid": "aafd2928-b586-4b14-9f1e-599f02a157b7",
@@ -171062,6 +172493,11 @@
 			"title": "Gallery 9bf03ed1 Roughness Rubble Foot"
 		},
 		{
+			"uid": "ac715dcf-9610-4686-b52b-9aa3eca76bed",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Left Albedo"
+		},
+		{
 			"uid": "ac746529-4de8-4560-bdc9-c06b8ac6f4b0",
 			"type": "artwork",
 			"title": "Blooming Garden Token — Roughness (shrine Pi1hi)"
@@ -171150,6 +172586,16 @@
 			"uid": "ad30cc56-c787-4d90-85b7-3e0e487b8517",
 			"type": "artwork",
 			"title": "Gold Ore — Albedo (mine Rm3qx)"
+		},
+		{
+			"uid": "ad39b62b-f7e1-4ee2-b11c-79c602f0ff90",
+			"type": "artwork",
+			"title": "Compass Roughness Ready"
+		},
+		{
+			"uid": "ad3ae9bd-4edb-401b-9554-5e5d0e4a778f",
+			"type": "artwork",
+			"title": "Aligned Silver Mirror Specular"
 		},
 		{
 			"uid": "ad422b6b-c585-445b-bf78-a7d9dec26291",
@@ -171602,11 +173048,6 @@
 			"title": "Mossy Root Altar"
 		},
 		{
-			"uid": "atc69ams58v4ejh30i9qn11i",
-			"type": "artwork",
-			"title": "Cyan Pigment Jar"
-		},
-		{
 			"uid": "av8hx7dcvmmdzn7l4p4glhhr",
 			"type": "artwork",
 			"title": "Portal Broken Base"
@@ -171792,11 +173233,6 @@
 			"title": "Cistern Wall End Y Specular"
 		},
 		{
-			"uid": "b0e0d641-ea1d-4d7d-ba60-963ab55da217",
-			"type": "artwork",
-			"title": "Observatory Slate Corner Opening Into +X And +Y Specular"
-		},
-		{
 			"uid": "b0ee4213-2f45-4352-9edc-b7ac55bd3cc9",
 			"type": "artwork",
 			"title": "Rolled Paintings Rack — Normal (gallery Ouvjv)"
@@ -171855,6 +173291,11 @@
 			"uid": "b189bfaa-cd16-4f3c-8f68-773dc6e3e5a0",
 			"type": "artwork",
 			"title": "Ghost Carrying Mustard Sock — Albedo (underworld Sb2m7)"
+		},
+		{
+			"uid": "b18fc8d1-f546-4f58-93a5-048a3d79ea2b",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Front Corner Roughness"
 		},
 		{
 			"uid": "b19b379d-47a2-4667-a4cc-d6042202744f",
@@ -171955,11 +173396,6 @@
 			"uid": "b2c78099-1542-470e-845c-dab60065cb16",
 			"type": "artwork",
 			"title": "Cyan Painter S Brush — Metallic (gallery Zxozd)"
-		},
-		{
-			"uid": "b2d46a12-f4c2-467a-a48b-45f74fccc3e9",
-			"type": "artwork",
-			"title": "Observatory Ba93cd3c Albedo Rubble Foot"
 		},
 		{
 			"uid": "b2da9d14-5ec7-42d8-8b68-e55300dd726b",
@@ -172102,6 +173538,11 @@
 			"title": "Prepared Purple Pigment Mixture — Albedo (gallery Rsc0w)"
 		},
 		{
+			"uid": "b39f106f-beac-471a-8078-b817ccc5b76f",
+			"type": "artwork",
+			"title": "Celestial Cabinet Strong Normal"
+		},
+		{
 			"uid": "b3aecdfe-b90d-405a-a4ba-e6fe0055e2ba",
 			"type": "artwork",
 			"title": "Yellow Dry Pigment Cauldron Metallic"
@@ -172200,6 +173641,11 @@
 			"uid": "b442b0f2-6064-42ad-8943-e350606d8dbe",
 			"type": "artwork",
 			"title": "Mine 9897059c Roughness Rubble Foot"
+		},
+		{
+			"uid": "b46201e6-89e9-4fe6-924f-90217097801b",
+			"type": "artwork",
+			"title": "Ajar Celestial Cabinet Unlit Albedo"
 		},
 		{
 			"uid": "b466bd58-42f1-4ba5-b9ca-03e261899263",
@@ -172452,6 +173898,11 @@
 			"title": "Star Chart Rolls"
 		},
 		{
+			"uid": "b6681bc0-5b90-4935-93e5-63798660e716.material.surface",
+			"type": "material",
+			"title": "Star Chart Rolls"
+		},
+		{
 			"uid": "b681gtair0i22okcvoweaviz",
 			"type": "sfx",
 			"title": "switch21"
@@ -172460,6 +173911,11 @@
 			"uid": "b68390d1-7b63-4e59-bd90-39d2879c2b6c",
 			"type": "artwork",
 			"title": "Green Glass Sconce — Metallic (cistern L97it)"
+		},
+		{
+			"uid": "b68d7a5d-a0df-4fc9-803b-3fe9628599f7",
+			"type": "artwork",
+			"title": "Chipped Stone Bench Albedo"
 		},
 		{
 			"uid": "b694dffa-5489-42a4-a713-6f34bdccf247",
@@ -172517,14 +173973,14 @@
 			"title": "Suit Of Armour Offering Flowers — Specular (castle Giabv)"
 		},
 		{
+			"uid": "b70062e4-7042-4cdf-819e-4db5173900ec",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Left Metallic"
+		},
+		{
 			"uid": "b7025207-dcf2-470a-8e77-334356fc11a7",
 			"type": "artwork",
 			"title": "Green Reading Armchair — Roughness (castle Zru8o)"
-		},
-		{
-			"uid": "b712b2d1-df83-4838-b60f-71128c762d11",
-			"type": "artwork",
-			"title": "Observatory Ba93cd3c Specular Rubble Foot"
 		},
 		{
 			"uid": "b714e0f2-a066-4600-bdd0-a32cc2a7778e",
@@ -172657,6 +174113,11 @@
 			"title": "Hand Winch"
 		},
 		{
+			"uid": "b7da402f-c94d-4db8-9fa6-d281a1be48f3",
+			"type": "artwork",
+			"title": "Compass Unlit Albedo"
+		},
+		{
 			"uid": "b7e31a9f-1895-4317-b7fe-4d00b62dab42",
 			"type": "artwork",
 			"title": "Chromatic Scriptorium — Transmission (gallery G581x)"
@@ -172710,11 +174171,6 @@
 			"uid": "b8470fe0-c379-4aa2-b516-6a37e61295d6",
 			"type": "artwork",
 			"title": "Brass Pendulum — Specular (library Ck50t)"
-		},
-		{
-			"uid": "b847f651-52c7-4651-9e39-ac100fc928e1",
-			"type": "artwork",
-			"title": "Observatory Slate Wall Along X Albedo"
 		},
 		{
 			"uid": "b862eb64-50e8-4e11-915d-15497d6ef775.material.mask",
@@ -172838,6 +174294,11 @@
 		},
 		{
 			"uid": "b95c804b-36d3-47b8-ad82-3414deb8a0ae.material.mask",
+			"type": "material",
+			"title": "Star Chart"
+		},
+		{
+			"uid": "b95c804b-36d3-47b8-ad82-3414deb8a0ae.material.surface",
 			"type": "material",
 			"title": "Star Chart"
 		},
@@ -173007,11 +174468,6 @@
 			"title": "Walnut Parquet Tile — Normal (library Qqi68)"
 		},
 		{
-			"uid": "ba6e9282-2d90-443b-be12-31bb525843d3",
-			"type": "artwork",
-			"title": "Observatory 981adf2b Roughness Rubble Foot"
-		},
-		{
 			"uid": "ba736d21-78f8-4cad-ae28-9722fb21452a",
 			"type": "artwork",
 			"title": "Comet Mobile Roughness"
@@ -173160,11 +174616,6 @@
 			"uid": "bbe50aab-71d7-47a1-9b53-f645a5a9f18f",
 			"type": "artwork",
 			"title": "Celestial Cabinet — Normal (observatory Rnl81)"
-		},
-		{
-			"uid": "bbe68f20-1a1a-437f-a085-2cf2a15dfc1f",
-			"type": "artwork",
-			"title": "Observatory 981adf2b Normal Rubble Foot"
 		},
 		{
 			"uid": "bbe81b8f-eafa-4cc0-bd5b-65b69c90d7a0",
@@ -173400,6 +174851,11 @@
 			"uid": "bd70874e-e985-4c52-bfcf-7f34a61aa907",
 			"type": "artwork",
 			"title": "Yellow Pigment Jar — Transmission (gallery Cxd0v)"
+		},
+		{
+			"uid": "bd84eed5-7045-4f86-9f3b-d7df7685dd3e",
+			"type": "artwork",
+			"title": "Token Glow Ready"
 		},
 		{
 			"uid": "bd99a405-60d1-468b-8c92-045c09a8f851",
@@ -173692,6 +175148,11 @@
 			"title": "Plum Urn With Three Socks — Specular (underworld Tf19n)"
 		},
 		{
+			"uid": "bf940b11-cebb-406e-bae2-8d7a6b65e287",
+			"type": "artwork",
+			"title": "Armillary Beacon Emissive Ready"
+		},
+		{
 			"uid": "bf998e2f-c1a9-425a-a8a2-18b64128c3d0",
 			"type": "artwork",
 			"title": "Gallery Completed Emission"
@@ -173865,11 +175326,6 @@
 			"uid": "bzgmouisg8f44k4tlyull6u3",
 			"type": "artwork",
 			"title": "Prepared Red Pigment Mixture"
-		},
-		{
-			"uid": "c00213ea-aa43-4ec9-8ec1-f8efd94fdbcc",
-			"type": "artwork",
-			"title": "Observatory Ba93cd3c Normal Rubble Foot"
 		},
 		{
 			"uid": "c006b38d-5097-410f-8c38-514240ebf18b",
@@ -174207,6 +175663,11 @@
 			"title": "Gallery Colour Swatch Folio Roughness"
 		},
 		{
+			"uid": "c2b11114-9c21-4007-89b1-49ae03f5be8d",
+			"type": "artwork",
+			"title": "Chipped Stone Bench Roughness"
+		},
+		{
 			"uid": "c2c5bd1e-73f0-4e83-bc61-385c765cba5e",
 			"type": "artwork",
 			"title": "Empty Jar Specular"
@@ -174452,6 +175913,11 @@
 			"title": "Refined Boarded Waygate Glow"
 		},
 		{
+			"uid": "c4754158-5935-4082-8e1d-3c90023a2200",
+			"type": "artwork",
+			"title": "Crescent Nightlight Metallic Ready"
+		},
+		{
 			"uid": "c4788f51-f520-47b6-b4a6-4aaaf0cf3d92",
 			"type": "artwork",
 			"title": "Pigment Workbench — Normal (gallery Ln3pa)"
@@ -174607,6 +176073,11 @@
 			"title": "Celestial Cabinet"
 		},
 		{
+			"uid": "c55a1789-e876-4490-87a9-2b48ae60f0f5.material.surface",
+			"type": "material",
+			"title": "Celestial Cabinet"
+		},
+		{
 			"uid": "c55aa408-7a13-4659-9175-b5d52ab886ca",
 			"type": "artwork",
 			"title": "Empty Linen Coffer Metallic"
@@ -174669,12 +176140,22 @@
 		{
 			"uid": "c59b4d8a-759a-5c30-a193-a4bf3c22dc59.material.bloom",
 			"type": "material",
-			"title": "Observatory Insight Token (Emissive 97B9FF)"
+			"title": "Observatory Insight Token"
+		},
+		{
+			"uid": "c59b4d8a-759a-5c30-a193-a4bf3c22dc59.material.glowBloom",
+			"type": "material",
+			"title": "Observatory Insight Token"
 		},
 		{
 			"uid": "c59b4d8a-759a-5c30-a193-a4bf3c22dc59.material.mask",
 			"type": "material",
-			"title": "Observatory Insight Token (Emissive 97B9FF)"
+			"title": "Observatory Insight Token"
+		},
+		{
+			"uid": "c59b4d8a-759a-5c30-a193-a4bf3c22dc59.material.surface",
+			"type": "material",
+			"title": "Observatory Insight Token"
 		},
 		{
 			"uid": "c5a0bcbe-0fd0-4f2d-b81b-671875c680dc.material.bloom",
@@ -174782,11 +176263,6 @@
 			"title": "Haunted Castle — Thickness (castle Tgbgs)"
 		},
 		{
-			"uid": "c658a05e-a8e5-4d8f-afa3-c94e7df6f7b2",
-			"type": "artwork",
-			"title": "The Colour Galleries — Specular (gallery Vwoy5)"
-		},
-		{
 			"uid": "c65c345b-6f1c-413c-9248-ae0845def018",
 			"type": "artwork",
 			"title": "Waterworks Insight Token — Albedo (cistern H69m8)"
@@ -174830,6 +176306,11 @@
 			"uid": "c6aa5d65-0d2f-45b1-9f2d-69ffa5cbda92.material.surface",
 			"type": "material",
 			"title": "Green Glass Reading Lamp Unlit"
+		},
+		{
+			"uid": "c6b571c4-c2ba-43d2-9ca0-6e32a9730457",
+			"type": "artwork",
+			"title": "Aligned Silver Mirror Normal"
 		},
 		{
 			"uid": "c6b6b6b0-91e8-4aa2-a79a-27fef041b35a",
@@ -175532,6 +177013,16 @@
 			"title": "Charred Round Hedge — Roughness (shrine B2h9w)"
 		},
 		{
+			"uid": "cb7c38d3-baf9-4b9e-b613-e9488d84b5d1.material.mask",
+			"type": "material",
+			"title": "Star-Inlaid Slate Wall — Right Slope"
+		},
+		{
+			"uid": "cb7c38d3-baf9-4b9e-b613-e9488d84b5d1.material.surface",
+			"type": "material",
+			"title": "Star-Inlaid Slate Wall — Right Slope"
+		},
+		{
 			"uid": "cb88a981-ceb7-43ec-afb2-6bbb503f6ad1.material.mask",
 			"type": "material",
 			"title": "Brass Telescope Without Lens"
@@ -175597,11 +177088,6 @@
 			"title": "Sandstone Cap Sprout — Normal (shrine Lt0ma)"
 		},
 		{
-			"uid": "cbc4f070-283d-44d0-bd05-e5b117a4628d",
-			"type": "artwork",
-			"title": "Observatory Slate End At +Y Albedo"
-		},
-		{
 			"uid": "cbc7f1b6-09e2-410e-9009-eae7cd290250",
 			"type": "artwork",
 			"title": "Gallery Cracked Standalone Roughness"
@@ -175638,6 +177124,11 @@
 		},
 		{
 			"uid": "cc53bf66-b677-49a2-a2c2-031f01cf530c.material.mask",
+			"type": "material",
+			"title": "Ajar Celestial Cabinet"
+		},
+		{
+			"uid": "cc53bf66-b677-49a2-a2c2-031f01cf530c.material.surface",
 			"type": "material",
 			"title": "Ajar Celestial Cabinet"
 		},
@@ -175745,6 +177236,11 @@
 			"uid": "cd2555fc-e9a0-438f-83df-e05567462aec",
 			"type": "artwork",
 			"title": "Star Chart Rolls — Specular (observatory Zmo6u)"
+		},
+		{
+			"uid": "cd304384-39f8-446f-a6c7-11692bc871a1",
+			"type": "artwork",
+			"title": "Token Unlit Albedo"
 		},
 		{
 			"uid": "cd31d22c-03ce-40e0-b373-c7a067bf79d0",
@@ -176462,6 +177958,11 @@
 			"title": "Hand Winch — Specular (mine Geedq)"
 		},
 		{
+			"uid": "d1a99b98-9b9e-4bdf-b073-68643fd97994",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Corner Normal"
+		},
+		{
 			"uid": "d1c2b4fa-49d6-4d97-84c0-de2089b65ef4",
 			"type": "artwork",
 			"title": "Well Fed Magpie Roughness"
@@ -176662,6 +178163,11 @@
 			"title": "Chipped Stone Bench — Roughness (observatory Gwgsv)"
 		},
 		{
+			"uid": "d33b9b14-15b1-4824-86d5-05e54349fac0",
+			"type": "artwork",
+			"title": "Crescent Window Emission"
+		},
+		{
 			"uid": "d33ccc5a-2fc0-47bf-a94d-6c0495a1e82e",
 			"type": "artwork",
 			"title": "Bent Armillary Sphere Normal"
@@ -176855,11 +178361,6 @@
 			"uid": "d4d372c8-c7de-4722-83c4-671bba382270",
 			"type": "artwork",
 			"title": "Occupied Canary Cage — Roughness (mine Xr4z1)"
-		},
-		{
-			"uid": "d4d552f1-b316-43fb-b0ea-9ccbfe657f3a",
-			"type": "artwork",
-			"title": "Observatory 56036a56 Roughness Rubble Foot"
 		},
 		{
 			"uid": "d4e6f8d1-197d-4f80-b4ec-0e573afa518a",
@@ -177317,6 +178818,11 @@
 			"title": "Red Paint Cauldron"
 		},
 		{
+			"uid": "d76d16cf-e3ca-4e06-b431-fe38c62445e5",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Right Metallic"
+		},
+		{
 			"uid": "d797d098-2e3e-48f1-a4bb-1aecb5698195",
 			"type": "artwork",
 			"title": "Copper Framed Water Level Gauge — Normal (cistern An70o)"
@@ -177355,11 +178861,6 @@
 			"uid": "d7e1573f-e6fc-4149-adec-0f61f3787c63",
 			"type": "artwork",
 			"title": "Cyan Paint Cauldron — Metallic (gallery Xafxm)"
-		},
-		{
-			"uid": "d7ea4383-50aa-48d6-b3f8-503a6ce62987",
-			"type": "artwork",
-			"title": "Observatory Slate End At −X Normal"
 		},
 		{
 			"uid": "d7ecb3b2-d01a-4586-91e1-62934616c56a",
@@ -177747,11 +179248,6 @@
 			"title": "Underworld Pumpkin Lantern Specular"
 		},
 		{
-			"uid": "db168e3d-788a-4493-8c8b-98251277505b",
-			"type": "artwork",
-			"title": "Observatory Slate Wall Along Y Specular"
-		},
-		{
 			"uid": "db170b92-d4a0-4fd2-9989-9bee972b17fb",
 			"type": "artwork",
 			"title": "Survey Desk With Trilobite — Specular (mine Ihxem)"
@@ -177785,6 +179281,11 @@
 			"uid": "db5ea93f-a5f0-42a5-b016-f3fdf172b8f7",
 			"type": "artwork",
 			"title": "Workshop Dwarf With Pickaxe Metallic"
+		},
+		{
+			"uid": "db5fb263-844d-4681-a939-6903ec579d50",
+			"type": "artwork",
+			"title": "Moon Specimen Tray Roughness"
 		},
 		{
 			"uid": "db61dc55-4c2e-4e56-bb18-1a70545a6e46",
@@ -177845,6 +179346,11 @@
 			"uid": "dbd9f72a-ee1d-4d0e-ab32-4bfead6097b1",
 			"type": "artwork",
 			"title": "Burning Fern Planter — Glow (shrine Gdqzm)"
+		},
+		{
+			"uid": "dbda3962-fd41-4776-bd6f-27a7a378873b",
+			"type": "artwork",
+			"title": "Star Chart — Roughness"
 		},
 		{
 			"uid": "dbed44db-3876-450e-8816-040ff3f4be63",
@@ -178222,6 +179728,11 @@
 			"title": "Homeward Bridge Water Albedo"
 		},
 		{
+			"uid": "df15e83f-ecee-4b27-8615-713a79bf0aa1",
+			"type": "artwork",
+			"title": "Token Roughness Ready"
+		},
+		{
 			"uid": "df2bb60c-8746-472c-a78a-67d3a2abe6fe",
 			"type": "artwork",
 			"title": "Ghost Carrying Mustard Sock — Transmission (underworld Sb2m7)"
@@ -178232,14 +179743,14 @@
 			"title": "Meadow Crystal Cluster Emission"
 		},
 		{
-			"uid": "df3535e8-b5cd-5b67-87cb-60b6b3d77415.material.bloom",
-			"type": "material",
-			"title": "Blue Lens (Emissive 6FAAFF)"
-		},
-		{
 			"uid": "df3535e8-b5cd-5b67-87cb-60b6b3d77415.material.mask",
 			"type": "material",
-			"title": "Blue Lens (Emissive 6FAAFF)"
+			"title": "Blue Lens"
+		},
+		{
+			"uid": "df3535e8-b5cd-5b67-87cb-60b6b3d77415.material.surface",
+			"type": "material",
+			"title": "Blue Lens"
 		},
 		{
 			"uid": "df652458-094b-4040-ba00-da07f95a71a4",
@@ -178490,6 +180001,11 @@
 			"uid": "e0a66144-a574-4bed-b3e5-483e9db2a97a",
 			"type": "artwork",
 			"title": "Prepared Green Pigment Mixture — Roughness (gallery Ce36z)"
+		},
+		{
+			"uid": "e0b09b52-9dc7-48b0-9fe0-adceae88c8a5",
+			"type": "artwork",
+			"title": "Aligned Silver Mirror Roughness"
 		},
 		{
 			"uid": "e0b71c3b-f88c-4071-99f0-e190af239316",
@@ -178977,6 +180493,26 @@
 			"title": "Ghost Possessed Suit Of Armour — Albedo (castle E6469)"
 		},
 		{
+			"uid": "e4e356cf-2573-4e6e-b8b1-416be14e289d.material.bloom",
+			"type": "material",
+			"title": "Crescent Nightlight"
+		},
+		{
+			"uid": "e4e356cf-2573-4e6e-b8b1-416be14e289d.material.mask",
+			"type": "material",
+			"title": "Crescent Nightlight"
+		},
+		{
+			"uid": "e4e356cf-2573-4e6e-b8b1-416be14e289d.material.surface",
+			"type": "material",
+			"title": "Crescent Nightlight"
+		},
+		{
+			"uid": "e4e356cf-2573-4e6e-b8b1-416be14e289d.material.transmission",
+			"type": "material",
+			"title": "Crescent Nightlight"
+		},
+		{
 			"uid": "e5070af2-6ea4-4d07-b555-21cea2395e61",
 			"type": "artwork",
 			"title": "Blue Pigment Jar — Normal (gallery Gwglb)"
@@ -179055,6 +180591,11 @@
 			"uid": "e5a061ed-f864-4f71-9c93-e8206bd133b9",
 			"type": "artwork",
 			"title": "Sooty Survey Desk — Metallic (mine Bs8wd)"
+		},
+		{
+			"uid": "e5ae878e-3bda-431c-8065-cd2a3119be7c",
+			"type": "artwork",
+			"title": "Star Chart — Albedo"
 		},
 		{
 			"uid": "e5b6e227-4c92-41cc-904c-2c7ec791b633",
@@ -179457,6 +180998,11 @@
 			"title": "Blue Pigment Jar — Roughness (gallery Gwglb)"
 		},
 		{
+			"uid": "e8800ef4-d2da-48a2-a58d-bb5429aa39d3",
+			"type": "artwork",
+			"title": "Silver Mirror Albedo"
+		},
+		{
 			"uid": "e88664ef-079b-4cf8-b2d6-413912be5564",
 			"type": "artwork",
 			"title": "Oven With Wood — Specular (gallery Lmcmu)"
@@ -179505,6 +181051,16 @@
 			"uid": "e8da5457-8714-400d-806a-6337ec301e66",
 			"type": "artwork",
 			"title": "Rolling Ladder — Metallic (library Ucplz)"
+		},
+		{
+			"uid": "e8e2088d-b6b9-483b-83ef-f2ed5036ecc8.material.mask",
+			"type": "material",
+			"title": "Star-Inlaid Slate Corner Left"
+		},
+		{
+			"uid": "e8e2088d-b6b9-483b-83ef-f2ed5036ecc8.material.surface",
+			"type": "material",
+			"title": "Star-Inlaid Slate Corner Left"
 		},
 		{
 			"uid": "e8e42841-ccf6-45c8-8290-7ab9399cd9d2",
@@ -179672,6 +181228,11 @@
 			"title": "Magpie With Key Roughness"
 		},
 		{
+			"uid": "e9d5c459-92dc-4b3c-a1cc-bda469c6caec",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Corner Roughness"
+		},
+		{
 			"uid": "e9d95362-d709-4823-b600-f1e5076218bc",
 			"type": "artwork",
 			"title": "Plum Urn With Cream Sock — Roughness (underworld Npane)"
@@ -179773,6 +181334,11 @@
 		},
 		{
 			"uid": "eab66e7d-09b9-46dc-b7b0-9754ca2f9d61.material.mask",
+			"type": "material",
+			"title": "Chipped Stone Bench"
+		},
+		{
+			"uid": "eab66e7d-09b9-46dc-b7b0-9754ca2f9d61.material.surface",
 			"type": "material",
 			"title": "Chipped Stone Bench"
 		},
@@ -180187,11 +181753,6 @@
 			"title": "Survey Desk With Cracked Trilobite — Metallic (mine Dlhfc)"
 		},
 		{
-			"uid": "edd22f8c-bc1d-4cd4-801b-ad2f41c9ae67",
-			"type": "artwork",
-			"title": "Observatory 8e977ac3 Normal Rubble Foot"
-		},
-		{
 			"uid": "ede0d960-596a-4953-9fe5-99369e315d80",
 			"type": "artwork",
 			"title": "Mine Rubble Standalone Roughness"
@@ -180225,6 +181786,11 @@
 			"uid": "ee5cade3-9081-433d-afb4-51148c5fbbcf",
 			"type": "artwork",
 			"title": "Archaeologist Transmission"
+		},
+		{
+			"uid": "ee60a87a-976b-4678-91bc-d3caa6870938",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Corner Albedo"
 		},
 		{
 			"uid": "ee6250e3-2f98-4643-82cd-4f2263706edd",
@@ -180412,11 +181978,6 @@
 			"title": "Suspended Hourglass — Roughness (library Wxtla)"
 		},
 		{
-			"uid": "ef93dd36-6abe-4c0f-b41d-9c8b7a6f5eca",
-			"type": "artwork",
-			"title": "Stone — Normal (gallery M3s2v)"
-		},
-		{
 			"uid": "ef9a32ab-4ff7-4588-bc95-526ee993f4ca",
 			"type": "artwork",
 			"title": "Purple Pigment Jar Thickness"
@@ -180455,11 +182016,6 @@
 			"uid": "efce0d7b-ea43-40c1-881e-08feb2fda296",
 			"type": "artwork",
 			"title": "Floating Glass Jar Sump — Metallic (cistern Vrja6)"
-		},
-		{
-			"uid": "efd4dea3-5e66-462c-8081-8d313463a6ca",
-			"type": "artwork",
-			"title": "Observatory E2a2b5ca Specular Rubble Foot"
 		},
 		{
 			"uid": "efde2ef7-5186-4a66-8033-c1474840274d",
@@ -180655,6 +182211,16 @@
 			"uid": "f0a8ffb6-7e86-49c8-a3a5-aa1865292784",
 			"type": "artwork",
 			"title": "Cistern Wall Low X Normal"
+		},
+		{
+			"uid": "f0bfdb17-8d8c-4fb6-9fb1-c94ec8a793c8.material.mask",
+			"type": "material",
+			"title": "Star-Inlaid Slate Broken Span Left"
+		},
+		{
+			"uid": "f0bfdb17-8d8c-4fb6-9fb1-c94ec8a793c8.material.surface",
+			"type": "material",
+			"title": "Star-Inlaid Slate Broken Span Left"
 		},
 		{
 			"uid": "f0c2078b-2aca-4646-9cdb-3e2dc2575149",
@@ -181172,6 +182738,11 @@
 			"title": "Suit Of Armour Offering Flowers — Albedo (castle Giabv)"
 		},
 		{
+			"uid": "f4180ddd-75fc-43c2-add1-3f966f992e92",
+			"type": "artwork",
+			"title": "Crescent Nightlight Albedo"
+		},
+		{
 			"uid": "f43c301d-d69d-4ba6-8559-20a70d734a25.material.mask",
 			"type": "material",
 			"title": "Closed Water Valve"
@@ -181185,6 +182756,11 @@
 			"uid": "f45342bc-b534-4099-b26f-f28185e39a68.material.mask",
 			"type": "material",
 			"title": "Golden Pumpkin Medal"
+		},
+		{
+			"uid": "f464816f-d307-4761-8ce7-a9b9bbc1b37d",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Right Normal"
 		},
 		{
 			"uid": "f468dc82-f90e-475b-af4f-3c105e2fd602",
@@ -181252,6 +182828,11 @@
 			"title": "Apple Family Spoiled Albedo"
 		},
 		{
+			"uid": "f4c4539e-5c1f-4e0e-89a1-a5e6ab2e510e",
+			"type": "artwork",
+			"title": "Moon Specimen Tray Specular"
+		},
+		{
 			"uid": "f4c89fd3-2d00-4345-bdab-6950ac4012f8",
 			"type": "artwork",
 			"title": "Stoneworkers Workbench — Metallic (mine E0j7h)"
@@ -181275,11 +182856,6 @@
 			"uid": "f506fd1e-0e68-4763-a625-ab95d7e3a093",
 			"type": "artwork",
 			"title": "Scythe Rack — Albedo (underworld Qqb1a)"
-		},
-		{
-			"uid": "f50fa185-cdf0-4cac-bbbc-681a62bd3613",
-			"type": "artwork",
-			"title": "Observatory Slate End At −X Albedo"
 		},
 		{
 			"uid": "f51fd9cb-94b4-429e-bac1-70492c904e7e",
@@ -181350,11 +182926,6 @@
 			"uid": "f561e9ba-9f7c-4d76-98a5-7dd9c30e4d0b",
 			"type": "artwork",
 			"title": "Burning Leafstone Cap Sprout — Glow (shrine Lyeua)"
-		},
-		{
-			"uid": "f5631537-d0bb-479b-b063-c83e782b6645",
-			"type": "artwork",
-			"title": "Observatory 56036a56 Normal Rubble Foot"
 		},
 		{
 			"uid": "f57abbcf-fa49-4f5b-bf32-ad0e82f646e6",
@@ -181470,11 +183041,6 @@
 			"uid": "f660cbdf-5d60-4180-b5d5-03a186986383",
 			"type": "artwork",
 			"title": "Burning Magpie Base — Roughness (gallery Ihgj8)"
-		},
-		{
-			"uid": "f6628fa0-b18f-4da9-a48b-b8f3c83815e6",
-			"type": "artwork",
-			"title": "Observatory Ba93cd3c Roughness Rubble Foot"
 		},
 		{
 			"uid": "f66eb22c-f6fb-427c-82d1-27389eae014e",
@@ -181622,11 +183188,6 @@
 			"title": "Well Transmission"
 		},
 		{
-			"uid": "f7bf117a-763d-4d87-94b8-47e41f7e4b8b",
-			"type": "artwork",
-			"title": "Observatory E2a2b5ca Normal Rubble Foot"
-		},
-		{
 			"uid": "f7d75974-bf69-4461-9d5f-f1b84d5dd0f8",
 			"type": "artwork",
 			"title": "Sunken Glass Jar Sump — Specular (cistern Y8daa)"
@@ -181688,6 +183249,11 @@
 		},
 		{
 			"uid": "f8238023-1421-47fb-860e-41561ebbd5ba.material.mask",
+			"type": "material",
+			"title": "Moon Specimen Tray"
+		},
+		{
+			"uid": "f8238023-1421-47fb-860e-41561ebbd5ba.material.surface",
 			"type": "material",
 			"title": "Moon Specimen Tray"
 		},
@@ -181930,11 +183496,6 @@
 			"uid": "fa277d97-1091-4ef8-9b2f-45eb5b26543b",
 			"type": "artwork",
 			"title": "Sleeping Dwarf In Crate Thickness"
-		},
-		{
-			"uid": "fa2e3514-ee45-498f-bbd9-f88bc36ec12e",
-			"type": "artwork",
-			"title": "Observatory 8e977ac3 Albedo Rubble Foot"
 		},
 		{
 			"uid": "fa3a530c-d081-41a0-8862-c74955d4958d",
@@ -182232,11 +183793,6 @@
 			"title": "Painter Easel Roughness"
 		},
 		{
-			"uid": "fc5904b8-7979-4c78-8c1e-fc52365e2c70",
-			"type": "artwork",
-			"title": "Observatory Slate Parapet Along Y Normal"
-		},
-		{
 			"uid": "fc5ff84a-bc94-4595-9ede-c39065dd2ff7",
 			"type": "artwork",
 			"title": "Prepared Red Pigment Mixture Specular"
@@ -182520,6 +184076,11 @@
 			"uid": "fe85ae2c-8621-4480-846e-ee127ec658a7",
 			"type": "artwork",
 			"title": "Gallery Rubble Standalone Albedo"
+		},
+		{
+			"uid": "fe887f81-3960-47f6-88a7-3d2c07fd7ba8",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Front Corner Metallic"
 		},
 		{
 			"uid": "fe8bc797-a8a6-449c-b37e-68e6050b47aa",
@@ -183880,11 +185441,6 @@
 			"uid": "m2unx4sqsqxcbn33h8dehbev",
 			"type": "artwork",
 			"title": "Gilded Suit Of Armour"
-		},
-		{
-			"uid": "m3s2vp8j3wbq4ax6pyat9qtv",
-			"type": "artwork",
-			"title": "Stone"
 		},
 		{
 			"uid": "m3xj4sualpv4rufvdbcq6894",
@@ -185437,11 +186993,6 @@
 			"title": "Regular Inlaid Flagstones"
 		},
 		{
-			"uid": "vwoy5ujggcsxpartu9s53zl0",
-			"type": "artwork",
-			"title": "The Colour Galleries"
-		},
-		{
 			"uid": "vyg2kve857sjajaxl3s8p59j",
 			"type": "artwork",
 			"title": "Empty Eclipse Lantern Stand"
@@ -186228,6 +187779,258 @@
 		}
 	],
 	"notes": {
+		"53cdf305-351e-4b98-aad4-093a1f92ab6f": {
+			"content": "# Pigment Workshop — záměr a řešení\n\nTřetí komnata má navázat na štětec/mytí z druhé a naučit vlastní výrobu barvy. Je self-contained pro první řešení, ne závislá na tom, zda si hráč odjinud přinesl poslední nástroj. Začíná s prázdnou troubou a prázdnými sklenicemi, hotové pigmenty/barva nejsou zdarma.\n\n## Stručná cesta\nNaplnit dvě sklenice červeným a modrým práškem u workbenche. Nasypat do kotlíku, přidat vodu (prášky lze spojit před i po vodě). Z polena nasekat palivo, naložit troubu a zapálit. Uvařit fialovou barvu, nabrat čistým štětcem a obarvit bezbarvou kouli. Vložit ji na stojan a otevřít finální návrat. Odměny si hráč musí odnést, samotné otevření nepřenáší.\n\nSklenice, kýbl i kotlík fyzicky zůstávají. Umývání a studna umožní nový pokus včetně opláchnutí chybně obarvené koule. Smetátko je místní pomoc s nepořádkem; duchovi lze odebrat ukradenou kouli čistým štětcem.\n\nPalivo je konečné: workbench dřevo nevyrábí, aby nevznikla nekonečná ekonomická díra. Dvě sklenice a rezervní polena odstranily otravnou manipulaci, nikoli zajímavou výzvu. Po vaření nebo dohoření zůstává popel; čistá trouba bez úklidu by popírala následky.\n\nMezistavy pigmentu zobrazují sklenici prášku jako overlay na kotlíku, ne hotovou kouli. Barevné směsi se poznají ze správného média. Scriptorium je pozdější hubová dílna od architekta, ne podmínka tohoto puzzle.",
+			"itemUids": [
+				"szxjdogefbgi4hv6ittycdq8",
+				"semtzk6j8s5rb8w8tczu85xe",
+				"fdrkk4mp7gvdh2zvj3f5v2ha",
+				"sp4rvp83k4sv1pdb7tpcg40q",
+				"r4e1d02fe6oyjyizu1gwuvjp",
+				"idud93r77vipv3p9azr5j7kw",
+				"z99ljy9t6gnc1s58hpw83gff",
+				"thlgqh7no0kpt0g1bhlzsqy1",
+				"iq490bhoz6oerrffx9cdlmot",
+				"za8pe50rod8obcax4oco3q2v",
+				"gkblgoz7p443n3tocm8j8fl9",
+				"kddoim5y7kk40kqiyjjnmb6q",
+				"g3uab16p1vf8fuutq1xgbo3k",
+				"fw28k52h7m3bgkl2zg011yej",
+				"f5w2n7a8dtdui2vbl4otj4gi",
+				"fa31d4zg0w334lq0o3utsdi6",
+				"y04hfzfal292fmp1bmx2qg0m",
+				"kgmj3qfs8rcfkdm7tom1z5fk",
+				"yv76khb1n9w1ypsz7dca8gqo",
+				"r5h0ehg85fgwwd2luc1988ka",
+				"h9g2bxck1gotxxckh4c0dwmw",
+				"phgmg7ky6z3aiar1nyeo49sl",
+				"b727s08iawlxyf4jkak0gg1w",
+				"tspbgtxixv4e9v6xmafgkifw",
+				"dfmjvl9jxalun69niugexabk",
+				"z08fso8q9z1bcipm8yrsib57",
+				"xeieoo73rw6oqih0fokxg7bu",
+				"f8bln0pp0x2so9c2hc8f3v3w",
+				"f5vcdwjgfirmw0kwrbh7rjey",
+				"a1hu51cjmu8yl8nokvuwcl18",
+				"qcdt1cun8ln2cee96kykeuz3",
+				"iugg6f8yxl3cya5mrya5f34a",
+				"s1zo99pb3l4ebzwqi3v3jh47",
+				"jnjauk72j5il64i7xq9njn8a",
+				"ni2oyc2a72i18nhhd29py24j",
+				"wbuoo7yq4bqr54aep287hq6i",
+				"bjfesdy9uvuv30y0bheer0l4",
+				"e939tnwywclatzu3vxykwynp",
+				"dh19igxb9pdywskbn8zel9nz",
+				"cqnuwgyk9atslkm34h107es7",
+				"q5qdsrauryuf65vb38boyzzr",
+				"ity0a4fafchmc7i0b7gyzq51",
+				"gz4obmew60a01b7jtrndqvme",
+				"fecaf8wip9r6lgv9m5djy4a1",
+				"ppdk80jjpel06jq0crfwxtrz",
+				"erouwd1yj3bmwr8kvj40rxdb",
+				"lmqhjqasfkennt7lk2kgb1og",
+				"e243idyaayy6jdkzgbvj848i",
+				"woce6nyexj9cbwtnlyk78sfi",
+				"mm5kiirlkuc01639fd69ihy1",
+				"k3zy1xw72gr9koj03wuurait",
+				"tn84hjsqq8n0ed5nohdhbq2g",
+				"za8pcgp6nzizyb2dkdgxcvxb",
+				"g3cwpstoirgyjm2rp8nxldsw",
+				"uzqahduourocjtce4y1r7151",
+				"v7itehpyrxop89t4hhpyz2z7",
+				"ny4pcki0ul2d2jy2gr6icue8",
+				"p3g5kh9rzoo7bdr826gcb54c",
+				"oevbu0b1hnmrvvosuvi84zjb",
+				"llqh0vrlcjio1kd80lqcyy13",
+				"p6q15wrnq6xhioq021b0sy9t",
+				"ekz3t89fqtln86ib1q6rwxxr"
+			],
+			"resourceUids": [
+				"obuq8hz3v6h0svlo2rnh94gi",
+				"q6y472hnquii7x5i9h79175c",
+				"hjh15eovvp79v2x7ez26n4sb",
+				"fw73ct28benof5iuthb9grnb",
+				"j9ujzjh5suxw51526s5gi4mn",
+				"f32atwe8n2y0zt1nddwuvcb4",
+				"rskxuiyt0zr22h42ibgr1k5l",
+				"ku8kd399s3oqm28gqpw1pj4x",
+				"cdo4j2u3ed5cbq0iofsdqib9",
+				"uzsyycrnvbx94cs5n14fvnud",
+				"chomc021ag0iyg6q7l3kuag5",
+				"wvnef23gz4hle2st2osh7cts",
+				"gwglbzpzzswa3yvkbqw5fkuo",
+				"d76afpmll6z3b7xsehqildqy",
+				"jk7424mhrij4u755jnoqzya8",
+				"wmkr3xigjrmpy7ih2dcm8dxz",
+				"ke3gwvejqxjt0sjc6g4sqea4",
+				"xafxm4njat80w3q9b8v4lksh",
+				"migy39fnpmyhjxpe7umg19gg",
+				"zopy03yw8x5bax9s8pkzhaij",
+				"zxozd02u8rz4an6t07hz7t2a",
+				"ln3pan57f35m7589vsydrabc",
+				"tlrffce3sww7gy0jgy2u74xl",
+				"lmcmu3uwadm9smngguaxtw6q",
+				"yx8rktzcomsys9bumpgac6ju",
+				"cxd0v15mtd6oedtc4xvgogje",
+				"lula4qfkfa4l9ipapdewuk9h"
+			],
+			"createdAtMs": 1791489318560,
+			"updatedAtMs": 1794764513935
+		},
+		"6fecfcc2-dcf8-4a15-be33-00f84f07a75b": {
+			"content": "# Otevřené návrhy\n\n- **Revizi názvů dungeonů necháváme až na finální polish hry.** Teď další přejmenování neřešit, aby nenarušovala rozpracovaný obsah a koordinaci autorů; již schválené názvy ponechat.\n- Smysluplná obnova stromů/ložisek. Nesmí vyžadovat poslední surovinu, kterou hráč mohl spotřebovat. Přesná ekonomika není cíl; objevené zkratky vítané.\n- Další účel oprav architekta a blueprintů domluvit společně. Budovy pomáhají, vybrané ruční alternativy zůstávají; žádný tvrdý townhall gating.\n- Market/náhradní zásoby po destruktivním řešení: zničená věc + poplatek, dostupnost podle odkrytého dungeonu. Přenesení není zničení; nesmí vytvořit nekonečný loot.\n- Rozhodnutí dungeonů mohou měnit výrobu či obnovu na hubu, např. corrupted porost. Následky fyzicky interpretovat, vedlejší produkty využít nebo nabídnout rozumný úklid.\n- Ledové puzzle potřebuje obnovitelný zdroj. Roztomilý hloupý pavouk a pavučiny mohou dělat bordel; louč je spálí. Zatím nápady.\n- Svět méně sterilní, různorodé půdorysy a tematická výzdoba. Dekorace mohou zůstat bez funkce a mají být přenositelné; návrhy konkrétních dungeonů u autorů.\n- Očista Corruption, špinavého smetátka a využití kostí/zuhelnatělého masa zatím k dohodě. Připravené fantasy switche mohou později podpořit logické puzzle; neimplementovat jen proto, že existuje artwork.\n\n## Finální lávka\n\nSchválená široká kamenná lávka s nesouměrnými křídly propojuje návraty do dungeonů s hřejivým společným závěrem. Po hradu si archeolog půjčí rodinnou pečeť, vrátí ji a založí lávku spolu s dopisem, který vede hlavní stavební cestou. Menší žerty a vedlejší interakce si hráč objevuje sám.\n\nZaložení odhalí přehlédnutá důlní ložiska i nové příběhové lístky. Mosazný klínek lze najít už při prvním průchodu knihovnou jako zdánlivě nepotřebnou podložku; později dostane smysl ve stavbě lávky. Mramor a zlato patří stranou do odlišných místností; ruční těžba má konečnou zásobu s rezervou nad cenu lávky. Při návratech se uplatní také krusta z použitého kotlíku a slída z hlušiny. Slévárnu lze postavit u architekta. Nic z toho nerestartuje původní puzzle ani nálezy.\n\nStavba spotřebuje skutečné suroviny, ne tokeny. Stavba má tři výrazné vizuální stavy a dva krátké stavební kroky. Tempo závěru už směřuje ke společnému ohni; nálezy z dungeonů připomínají cestu a opakovaná výroba ji zbytečně neprodlužuje. Sedm hlavních tokenů patří až do hotových slotů; zahradní a důlní varianta zanechá odpovídající upomínku u závěrečného ohně. Podsvětí zůstává volitelné. Hotovou lávku zapálí sklenice hvězdného prachu, prázdná sklenice se vrátí. Hvězda pro výrobu prachu se spotřebuje: hledání další existující hvězdy je záměrná výzva, nikoli obnovitelný zdroj.\n\nHlavní cesta je zapojená až ke společné mýtině a umožňuje návrat na nádvoří. Menší závěrečný úkol a finální polish ještě domluvíme.",
+			"itemUids": [
+				"vcivubq9aqitet35qge1dje4",
+				"mfdfdpexfx7pfgxs7erclzuc",
+				"zojl8egm3z7vx5k01ufugjft",
+				"la7ai7nm3j7rq98as7tsc73p",
+				"vwdxddcg2jguxo972y5sacft",
+				"vk3npczykm7kes9ixza7ddbc",
+				"i9r8e3ithirhn2zcraipnopz",
+				"ac8vdqdycvqrh429oez74bbh",
+				"w991x2bd6yo20vbgmndlsl80",
+				"n0e8pyna7d5t6weve4gd8ces",
+				"kyp9usamqq2rmwqboium41je",
+				"yiajypo51akghh2ju6f3cjqf"
+			],
+			"resourceUids": [
+				"xeo8vju5c1nmq18ckw8ub796"
+			],
+			"createdAtMs": 1791223830705,
+			"updatedAtMs": 1794764469852
+		},
+		"0404a3b6-fbbe-4385-b6d9-d04684e05084": {
+			"content": "# Hub, galerie a architekt — koncept\n\nHub propojuje výpravy s postupnou opravou Ancient Architect. Dílky z různých dungeonů dávají smysluplnější odměnu než „townhall 1“. Archeolog otevírá další expedice podle nálezů, jeho společná posloupnost a autoři jsou v koordinační poznámce.\n\nOd první opravy architekta získáš archeologa i plán Scriptorium. Plán dílny už není kreslicí stůl jako loot galerie; galerie dává vlastní token vyřešené záhady a dílek architekta. Pila z nabídky odstraněná, dokud nedostane zajímavý gameplay účel.\n\n## Učení v galerii\n1. Připravená červená koule: jemně opravit stojan, spojit a aktivovat průchod. Jednoduché seznámení.\n2. Obě bezbarvé koule obarvit štětcem ze dvou sudů, mezi barvami jej umýt, smíchat modrou a žlutou na zelenou. Plátno jen výzdoba.\n3. Vyrobit si barvu z pigmentů, vody a připraveného paliva; získat fialovou a dokončit galerii. Samostatná workshop poznámka drží stručný návod.\n\nPuzzle rekvizity dávat do pracovního středu, dekorace na okraje, aby hráč nemusel testovat každou ozdobu. Půdorys naznačovat přenositelnou dlažbou; modulární zdi byly zamítnuté kvůli vzhledu. Galerie má vlastní dekorace, bez lidských obličejů: krajiny či karikatury/potvory ano. Svět má vypadat plnější, ne repetetivně z jednoho assetu.\n\nDuch krade koule a hráč jej může přimět je vrátit. Je překážka a příležitost ke zkratce, ne nevratná ztráta řešení. Zkratka zdí mezi první a poslední komnatou nejprve pustí jen předměty/ducha, po rozšíření i hráče. Všechno se dál dá nosit.\n\nRozebírání osazených stojanů pomáhá při omylu. Rozbití aktivního rámu ztratí aktivaci; oprava vrátí vypnutý, potřebuje nový zdroj aktivace. Úplné zničení má následky, univerzální Market zatím není. Nová aktivace finále může znovu vydat odměny; globální zákaz není implementovaný.\n\nKonkrétní umístění, chování Items, linky a artworky vlastní Studio, ne tato poznámka.",
+			"itemUids": [
+				"p579j88mkmg0an0nij1qhlsn",
+				"skwpehi4k7jod4ep3yykq2fz",
+				"fkdaw9q5dmyr9abgskvdzj65",
+				"sv209d1me08bmyr0011q81s9",
+				"qu5pt2aqgx8aulbk4yrkagqx",
+				"ewl616nthgp0wdhtlh05wan2",
+				"r9609jsyw8j43flki9s6tig1",
+				"y6anuyp5oc383dbhea1jw4rj",
+				"n0e8pyna7d5t6weve4gd8ces",
+				"h2ah3zogepoazd3snjagmprf",
+				"w6vq9yw5xx4jtckgszv6g4yg",
+				"g5xr7si72tau7ne19ybe1npc",
+				"ou6ad00ngc8fb2s7xvp98zxk",
+				"dsv7h2jmas38me5mod3w1mu9",
+				"zo3lsvdn9wam6cbk49x77h86",
+				"saa0hmaif7v8sptzi3tarn4c",
+				"zul81uz6tmkp4rhajb389zdn",
+				"bsic4vwrfzhab97bthhsq13m",
+				"a5pemll0gcik11sixcqtegs2",
+				"trvw5lpizj3ohjpqy8w3acwo",
+				"r7iubq0y4knwac5bjln17kh1",
+				"h4po6mra8eairpng5bqj2wan",
+				"xt0kdq8l14ychslboxgxwtvf",
+				"nlghiey9a334j7of20ygiu0d",
+				"rx4x9yzqe5tnzjj2wfuqsz8z",
+				"tn84hjsqq8n0ed5nohdhbq2g",
+				"exf9niinqvdb9gox8v48orx4",
+				"u4gcqmxkqlzteew40jyq1xcr",
+				"e9h68shsjlncc2veti2p63z7",
+				"tx35xndd2lzxk5f1p3l4a5r6",
+				"fnlr8b78q85rtg38z9uh89wb",
+				"am94qd89s6t40uvvbafeqq5a",
+				"u68za6p176hgc0ltu03jdksl",
+				"je6nlz69j9i0l0zqlqnjyc3q",
+				"v1zbov0a9j5nyaslk3o7tkb4",
+				"zsl5kqodrvb2k04zkg2w3zy9",
+				"kflup7b54l081rc4q4ibolls",
+				"vjqeyewbljsxrjutdia90lor",
+				"futmqfyc3283m9u0bxmg4zx3",
+				"erouwd1yj3bmwr8kvj40rxdb",
+				"nswcli4s6zkosqnel2pb842e",
+				"lnlmfg4l71xyu09fksbmd6mq",
+				"lk88j58zk31n8pyty3k9rpv8",
+				"za8pcgp6nzizyb2dkdgxcvxb",
+				"zhg9sl74arw89bpnhnr4rr52",
+				"qumkdyy8xizwhvs28mdouy8v",
+				"e243idyaayy6jdkzgbvj848i",
+				"woce6nyexj9cbwtnlyk78sfi",
+				"glpewnsqqy0osxts2j75quvu",
+				"wl5s2jkr5jf009rl3rglra5d",
+				"lmqhjqasfkennt7lk2kgb1og",
+				"osv82tutlknkkx1xa3hcs840",
+				"h4l5smwktzfwqo5kkytlx7d3",
+				"mm5kiirlkuc01639fd69ihy1",
+				"iszn1fip4o7hp3555zedw80g",
+				"pz24h2xjelsaayvwauha3bsq",
+				"fztvv9nkizetj4yp0kfukusz",
+				"voy4jjx8yl1hvnmkcz84u2qc",
+				"yrjcug8wcnk4xqwrk8e1h9jb",
+				"ng0hb9mpfq6xc25htos47fri",
+				"xdsuk2mnaddflbvksl59i2y3",
+				"cnubhhuil3xc427yhkozdhvs",
+				"e43u38eh7xolz8izm4u0uge9",
+				"qd5ha5zxl5twv94yaphc27sp",
+				"xcjqxgxq5tx57pm1odhpwgm5",
+				"ppdk80jjpel06jq0crfwxtrz",
+				"pzr1voxp05y0e9d1bx7510kg",
+				"dkqai7iy3zdb31ewa3m9654y",
+				"q8q1loaix575fodrjdsy6jhu",
+				"l7f2h5j7paaq5e2fv1wp1hu6",
+				"gz4obmew60a01b7jtrndqvme",
+				"ekz3t89fqtln86ib1q6rwxxr",
+				"fecaf8wip9r6lgv9m5djy4a1",
+				"q5qdsrauryuf65vb38boyzzr",
+				"s885duao5h4wqjppwb6jkcns",
+				"b897c0suzje4oamtcvpefx1b",
+				"o4h1xf61d1h3f6e5j5yhnl5r",
+				"dt7kko1tqq73z1iow2jiur61",
+				"tms8z8o8v1zqae3jxjf0ybfc",
+				"eec8h1a1xdzxoqwlsa0yw2yi",
+				"ng5orsarpsxvgla02ms1r94i",
+				"z99ljy9t6gnc1s58hpw83gff",
+				"zvw7q6ohwlqbcp9j4uwuusb2",
+				"zl72r4e42l6ksj4ii10lo5eh",
+				"adn0xqd6xibh0xnk6h10opvk"
+			],
+			"resourceUids": [
+				"mgxqgi053cl1b805qyjcfgkn",
+				"xbci0rm01we19m5utl85d7yw",
+				"qv7ymqkh041lnwc2sugn6fqo",
+				"ovlxyb6t4osaalr0i6ym4ekg",
+				"eln5b7aqborv1dpz477b2zoh",
+				"ieddzrdnpupjb3ulgkz3svjf",
+				"wzum61m8yenicqlp3bzyt6y8",
+				"gymd7251icuk7b7ujg80tavl",
+				"xcqkrrl1eda6ctbp296pvmkw",
+				"rb46zbk8exjw2r5jr2kcq2a2",
+				"hcrrrq8dh7gmtfcya6z35j00",
+				"rjgplvzca67sm4i1bl9r3ayq",
+				"ys90nd5v0ex4xp5onie9lav6",
+				"xvzwg7hmgvu0ukx5isdvy0bh",
+				"wbs00cnxozbq4qkjanx4k6zo",
+				"a7o0jxoqpr3k9ebdfy6wc2ax",
+				"eqm82n7z3pyuufkr105x41zk",
+				"b8cpmye8okw92t3rokj5831u",
+				"ouvjv81wxfaye1tj0e0o4unp",
+				"liwm6cqyw6kv81w8ymnjtkc4",
+				"g3q09xr927weo5oogpc223fr",
+				"haee9s45ytujk10v28ucwzzw",
+				"pakhdhqqwnl310bw40f0obgi",
+				"mm2amyxcafnqwa6v9w9zibqj",
+				"tau6u94yzeat9rkqfwzddezg",
+				"qajgoa9rspb09uk1dixq9j55",
+				"eq1dm89nphkstj3g4cqxvual",
+				"z5p01n7ijuszxld082x183wb",
+				"vhlemyof9jq01qwpnoshvlla",
+				"ozfyfik0xi2xwx3widmm7ges",
+				"vtkv5cej9mut7gefmj94zt2s",
+				"fhjx8tv2psz4pdp8vgp25fja",
+				"wurq6z4fqtz6k1h6yrune7tl",
+				"jmn0ghslzserkxuia136z51t",
+				"t3aefr3v5e117rkvlpoxg5r8",
+				"tteve43jeib1mryo5o9v6tlu",
+				"uzsyycrnvbx94cs5n14fvnud",
+				"g77kxiijkwcfw6f3fskdyf91"
+			],
+			"createdAtMs": 1791282124084,
+			"updatedAtMs": 1794764469852
+		},
 		"86d1afa3-7121-48ad-a355-12f17e517441": {
 			"content": "# Oheň, potraviny a úklid — rozhodnutí\n\nOheň má podporovat zkoušení: hráč si složí louč a ohniště, může opékat, spalovat i hasit překvapivými věcmi. Fire je sekundární artwork overlay; nevytvářet samostatný přenositelný „ohen Item“.\n\nPředměty a zbytky mají fyzický význam. Jídlo se kazí i na tyčce, takže nasazení není konzervant. Použitelná tyčka se vrací, ohořelá už ne. Maso hozené přímo do plamenů zuhelnatí; nevydává se hotový pokrm bez přípravy.\n\nMalý papír nebo látka nespotřebuje celou hořící louč; závažnější podpálení ji může nechat dohořet. Peří může shořet beze zbytku, těžší odpad zanechá popel. Přesné kombinace a časy vlastní Studio.\n\nSmetátko pomáhá udržovat Board, ale není univerzální mazátko: lehký bordel uklidí, pokus o těžkou špínu ho zašpiní a Corruption nepřemůže. Očištění špinavého smetátka zatím není navržené.\n\nOhniště má být živá rekvizita s palivem a zbytky. Straky a násilí mají vlastní konceptovou poznámku; samovolné šíření požáru jsme nezavedli.\n\nHvězdný prach ve sklenici je záměrně magická, čistá alternativa běžného zapalování a paliva. Působí pouze na místa určená k ohni; neslouží k podpálení libovolných předmětů nebo bytostí. Při rozhoření uklidí starý popel bez rozházení dalších zbytků. Magické zapalování spotřebovává zásobu prachu; sklenice se vrací prázdná.",
 			"itemUids": [
@@ -186687,139 +188490,6 @@
 			"createdAtMs": 1791239673508,
 			"updatedAtMs": 1793194675807
 		},
-		"0404a3b6-fbbe-4385-b6d9-d04684e05084": {
-			"content": "# Hub, galerie a architekt — koncept\n\nHub propojuje výpravy s postupnou opravou Ancient Architect. Dílky z různých dungeonů dávají smysluplnější odměnu než „townhall 1“. Archeolog otevírá další expedice podle nálezů, jeho společná posloupnost a autoři jsou v koordinační poznámce.\n\nOd první opravy architekta získáš archeologa i plán Scriptorium. Plán dílny už není kreslicí stůl jako loot galerie; galerie dává vlastní token vyřešené záhady a dílek architekta. Pila z nabídky odstraněná, dokud nedostane zajímavý gameplay účel.\n\n## Učení v galerii\n1. Připravená červená koule: jemně opravit stojan, spojit a aktivovat průchod. Jednoduché seznámení.\n2. Obě bezbarvé koule obarvit štětcem ze dvou sudů, mezi barvami jej umýt, smíchat modrou a žlutou na zelenou. Plátno jen výzdoba.\n3. Vyrobit si barvu z pigmentů, vody a připraveného paliva; získat fialovou a dokončit galerii. Samostatná workshop poznámka drží stručný návod.\n\nPuzzle rekvizity dávat do pracovního středu, dekorace na okraje, aby hráč nemusel testovat každou ozdobu. Půdorys naznačovat přenositelnou dlažbou; modulární zdi byly zamítnuté kvůli vzhledu. Galerie má vlastní dekorace, bez lidských obličejů: krajiny či karikatury/potvory ano. Svět má vypadat plnější, ne repetetivně z jednoho assetu.\n\nDuch krade koule a hráč jej může přimět je vrátit. Je překážka a příležitost ke zkratce, ne nevratná ztráta řešení. Zkratka zdí mezi první a poslední komnatou nejprve pustí jen předměty/ducha, po rozšíření i hráče. Všechno se dál dá nosit.\n\nRozebírání osazených stojanů pomáhá při omylu. Rozbití aktivního rámu ztratí aktivaci; oprava vrátí vypnutý, potřebuje nový zdroj aktivace. Úplné zničení má následky, univerzální Market zatím není. Nová aktivace finále může znovu vydat odměny; globální zákaz není implementovaný.\n\nKonkrétní umístění, chování Items, linky a artworky vlastní Studio, ne tato poznámka.",
-			"itemUids": [
-				"p579j88mkmg0an0nij1qhlsn",
-				"skwpehi4k7jod4ep3yykq2fz",
-				"fkdaw9q5dmyr9abgskvdzj65",
-				"sv209d1me08bmyr0011q81s9",
-				"qu5pt2aqgx8aulbk4yrkagqx",
-				"ewl616nthgp0wdhtlh05wan2",
-				"r9609jsyw8j43flki9s6tig1",
-				"y6anuyp5oc383dbhea1jw4rj",
-				"n0e8pyna7d5t6weve4gd8ces",
-				"h2ah3zogepoazd3snjagmprf",
-				"w6vq9yw5xx4jtckgszv6g4yg",
-				"g5xr7si72tau7ne19ybe1npc",
-				"ou6ad00ngc8fb2s7xvp98zxk",
-				"dsv7h2jmas38me5mod3w1mu9",
-				"zo3lsvdn9wam6cbk49x77h86",
-				"saa0hmaif7v8sptzi3tarn4c",
-				"zul81uz6tmkp4rhajb389zdn",
-				"bsic4vwrfzhab97bthhsq13m",
-				"a5pemll0gcik11sixcqtegs2",
-				"trvw5lpizj3ohjpqy8w3acwo",
-				"r7iubq0y4knwac5bjln17kh1",
-				"h4po6mra8eairpng5bqj2wan",
-				"xt0kdq8l14ychslboxgxwtvf",
-				"nlghiey9a334j7of20ygiu0d",
-				"rx4x9yzqe5tnzjj2wfuqsz8z",
-				"tn84hjsqq8n0ed5nohdhbq2g",
-				"exf9niinqvdb9gox8v48orx4",
-				"u4gcqmxkqlzteew40jyq1xcr",
-				"e9h68shsjlncc2veti2p63z7",
-				"tx35xndd2lzxk5f1p3l4a5r6",
-				"fnlr8b78q85rtg38z9uh89wb",
-				"am94qd89s6t40uvvbafeqq5a",
-				"u68za6p176hgc0ltu03jdksl",
-				"je6nlz69j9i0l0zqlqnjyc3q",
-				"v1zbov0a9j5nyaslk3o7tkb4",
-				"zsl5kqodrvb2k04zkg2w3zy9",
-				"kflup7b54l081rc4q4ibolls",
-				"vjqeyewbljsxrjutdia90lor",
-				"futmqfyc3283m9u0bxmg4zx3",
-				"erouwd1yj3bmwr8kvj40rxdb",
-				"nswcli4s6zkosqnel2pb842e",
-				"lnlmfg4l71xyu09fksbmd6mq",
-				"lk88j58zk31n8pyty3k9rpv8",
-				"za8pcgp6nzizyb2dkdgxcvxb",
-				"zhg9sl74arw89bpnhnr4rr52",
-				"qumkdyy8xizwhvs28mdouy8v",
-				"e243idyaayy6jdkzgbvj848i",
-				"woce6nyexj9cbwtnlyk78sfi",
-				"glpewnsqqy0osxts2j75quvu",
-				"wl5s2jkr5jf009rl3rglra5d",
-				"lmqhjqasfkennt7lk2kgb1og",
-				"osv82tutlknkkx1xa3hcs840",
-				"h4l5smwktzfwqo5kkytlx7d3",
-				"mm5kiirlkuc01639fd69ihy1",
-				"iszn1fip4o7hp3555zedw80g",
-				"pz24h2xjelsaayvwauha3bsq",
-				"fztvv9nkizetj4yp0kfukusz",
-				"voy4jjx8yl1hvnmkcz84u2qc",
-				"yrjcug8wcnk4xqwrk8e1h9jb",
-				"ng0hb9mpfq6xc25htos47fri",
-				"xdsuk2mnaddflbvksl59i2y3",
-				"cnubhhuil3xc427yhkozdhvs",
-				"e43u38eh7xolz8izm4u0uge9",
-				"qd5ha5zxl5twv94yaphc27sp",
-				"xcjqxgxq5tx57pm1odhpwgm5",
-				"ppdk80jjpel06jq0crfwxtrz",
-				"pzr1voxp05y0e9d1bx7510kg",
-				"dkqai7iy3zdb31ewa3m9654y",
-				"q8q1loaix575fodrjdsy6jhu",
-				"l7f2h5j7paaq5e2fv1wp1hu6",
-				"gz4obmew60a01b7jtrndqvme",
-				"ekz3t89fqtln86ib1q6rwxxr",
-				"fecaf8wip9r6lgv9m5djy4a1",
-				"q5qdsrauryuf65vb38boyzzr",
-				"s885duao5h4wqjppwb6jkcns",
-				"b897c0suzje4oamtcvpefx1b",
-				"o4h1xf61d1h3f6e5j5yhnl5r",
-				"dt7kko1tqq73z1iow2jiur61",
-				"tms8z8o8v1zqae3jxjf0ybfc",
-				"eec8h1a1xdzxoqwlsa0yw2yi",
-				"ng5orsarpsxvgla02ms1r94i",
-				"z99ljy9t6gnc1s58hpw83gff",
-				"zvw7q6ohwlqbcp9j4uwuusb2",
-				"zl72r4e42l6ksj4ii10lo5eh",
-				"adn0xqd6xibh0xnk6h10opvk"
-			],
-			"resourceUids": [
-				"mgxqgi053cl1b805qyjcfgkn",
-				"xbci0rm01we19m5utl85d7yw",
-				"qv7ymqkh041lnwc2sugn6fqo",
-				"ovlxyb6t4osaalr0i6ym4ekg",
-				"eln5b7aqborv1dpz477b2zoh",
-				"ieddzrdnpupjb3ulgkz3svjf",
-				"wzum61m8yenicqlp3bzyt6y8",
-				"gymd7251icuk7b7ujg80tavl",
-				"xcqkrrl1eda6ctbp296pvmkw",
-				"vwoy5ujggcsxpartu9s53zl0",
-				"rb46zbk8exjw2r5jr2kcq2a2",
-				"hcrrrq8dh7gmtfcya6z35j00",
-				"rjgplvzca67sm4i1bl9r3ayq",
-				"ys90nd5v0ex4xp5onie9lav6",
-				"xvzwg7hmgvu0ukx5isdvy0bh",
-				"wbs00cnxozbq4qkjanx4k6zo",
-				"a7o0jxoqpr3k9ebdfy6wc2ax",
-				"eqm82n7z3pyuufkr105x41zk",
-				"b8cpmye8okw92t3rokj5831u",
-				"ouvjv81wxfaye1tj0e0o4unp",
-				"liwm6cqyw6kv81w8ymnjtkc4",
-				"g3q09xr927weo5oogpc223fr",
-				"haee9s45ytujk10v28ucwzzw",
-				"pakhdhqqwnl310bw40f0obgi",
-				"mm2amyxcafnqwa6v9w9zibqj",
-				"tau6u94yzeat9rkqfwzddezg",
-				"qajgoa9rspb09uk1dixq9j55",
-				"eq1dm89nphkstj3g4cqxvual",
-				"z5p01n7ijuszxld082x183wb",
-				"vhlemyof9jq01qwpnoshvlla",
-				"ozfyfik0xi2xwx3widmm7ges",
-				"vtkv5cej9mut7gefmj94zt2s",
-				"fhjx8tv2psz4pdp8vgp25fja",
-				"wurq6z4fqtz6k1h6yrune7tl",
-				"jmn0ghslzserkxuia136z51t",
-				"t3aefr3v5e117rkvlpoxg5r8",
-				"tteve43jeib1mryo5o9v6tlu",
-				"uzsyycrnvbx94cs5n14fvnud",
-				"g77kxiijkwcfw6f3fskdyf91"
-			],
-			"createdAtMs": 1791282124084,
-			"updatedAtMs": 1793194675807
-		},
 		"ce631253-ed8b-4fe9-b908-ab416692f595": {
 			"content": "# The Slightly Inconvenient Underworld\n\nVolitelná skrytá odbočka mimo archeologovu posloupnost: drobná absurdní administrativa, nikoli povinný gate postupu. Grim je unavený úředník; dokončení má fyzický význam ve světě.\n\n## Krátký návod\n\nPřetáhni galerijního ducha na živou straku a vstup vzniklým vírem do čekárny. Nesený klíč ani červená koule se tím nemají ztratit.\n\nU otevřené recepce si z bedýnky vezmi semínka, lžíci a svíčku. Semínka přetáhni na prázdné dýňové políčko; za 3 sekundy vyrostou dýně. Sklizní získáš jednu dýni a políčko bude znovu prázdné. Dýni vydlabej lžící a rozsvěť svíčkou. Vydlabaná semínka můžeš znovu zasadit nebo vrátit do bedýnky jako kompost. Bedýnka nabízí náhradní semínka, takže další pokus nevyžaduje Market ani opuštění odbočky.\n\nRozsvícená dýně otevře salonek. Nabídni ospalé příšerce papuče za medaili; ona se spokojeně obuje a do hubu dorazí také Grimovo oznámení o propuštění. Cestou lze přenášet i vlastní předměty.\n\n## Smysl rozhodnutí\n\nVstup je hráčova volba; náhodné setkání ducha a straky nemá hráče samo vytrhnout z rozehrané činnosti. Odbočka nesmí blokovat hlavní postup.\n\nOdměna je jednorázový suvenýr za malé pohodlí pro unaveného místního; papuče mají fyzický význam v jeho spokojeném stavu. Návraty mají zachovat vyřešené místo a jeho obsah, nikoli sloužit jako opakovaná farma. Nástroje zůstávají k dalšímu použití a zbytky mají jednoduchý úklid.\n\nPři zaplnění má pomoci uvolnění prostoru a opakování, nikdy částečná výplata nebo ztracený jednorázový nárok.\n\nČekárna působí jako veřejný úřad: přepážka, lavice a ztracené ponožky oddělují čekání od výdeje zásob. Salonek je soukromé zázemí směny s odloženými kosami, pantoflemi a ospalou lampou. Výměna za papuče patří k soukromému pohodlí salonku; výdej zásob a návraty zůstávají dostupné.\n\nDuch bez čepičky při toulání sebere jednu volnou ponožku a nosí ji po Boardu. Nejdřív ji musí odložit do vázy; ta zachová přesnou barvu i ostatní obsah. Do práce jde až po setkání s volnou recepční čepičkou: nasadí si ji, hopká po Boardu a při nárazu do zavřené budky nastoupí. S čepičkou ponožky ignoruje. Po náhodném konci směny vypadnou ven zvlášť duch a čepička; budka ducha sama nepřivolává. Ponožky dál samy pobíhají a mohou se do vázy uklidit i bez pomoci ducha.",
 			"itemUids": [
@@ -187050,29 +188720,6 @@
 			"createdAtMs": 1791303549800,
 			"updatedAtMs": 1791912576055
 		},
-		"6fecfcc2-dcf8-4a15-be33-00f84f07a75b": {
-			"content": "# Otevřené návrhy\n\n- **Revizi názvů dungeonů necháváme až na finální polish hry.** Teď další přejmenování neřešit, aby nenarušovala rozpracovaný obsah a koordinaci autorů; již schválené názvy ponechat.\n- Smysluplná obnova stromů/ložisek. Nesmí vyžadovat poslední surovinu, kterou hráč mohl spotřebovat. Přesná ekonomika není cíl; objevené zkratky vítané.\n- Další účel oprav architekta a blueprintů domluvit společně. Budovy pomáhají, vybrané ruční alternativy zůstávají; žádný tvrdý townhall gating.\n- Market/náhradní zásoby po destruktivním řešení: zničená věc + poplatek, dostupnost podle odkrytého dungeonu. Přenesení není zničení; nesmí vytvořit nekonečný loot.\n- Rozhodnutí dungeonů mohou měnit výrobu či obnovu na hubu, např. corrupted porost. Následky fyzicky interpretovat, vedlejší produkty využít nebo nabídnout rozumný úklid.\n- Ledové puzzle potřebuje obnovitelný zdroj. Roztomilý hloupý pavouk a pavučiny mohou dělat bordel; louč je spálí. Zatím nápady.\n- Svět méně sterilní, různorodé půdorysy a tematická výzdoba. Dekorace mohou zůstat bez funkce a mají být přenositelné; návrhy konkrétních dungeonů u autorů.\n- Očista Corruption, špinavého smetátka a využití kostí/zuhelnatělého masa zatím k dohodě. Připravené fantasy switche mohou později podpořit logické puzzle; neimplementovat jen proto, že existuje artwork.\n\n## Finální lávka\n\nSchválená široká kamenná lávka s nesouměrnými křídly propojuje návraty do dungeonů s hřejivým společným závěrem. Po hradu si archeolog půjčí rodinnou pečeť, vrátí ji a založí lávku spolu s dopisem, který vede hlavní stavební cestou. Menší žerty a vedlejší interakce si hráč objevuje sám.\n\nZaložení odhalí přehlédnutá důlní ložiska i nové příběhové lístky. Mosazný klínek lze najít už při prvním průchodu knihovnou jako zdánlivě nepotřebnou podložku; později dostane smysl ve stavbě lávky. Mramor a zlato patří stranou do odlišných místností; ruční těžba má konečnou zásobu s rezervou nad cenu lávky. Při návratech se uplatní také krusta z použitého kotlíku a slída z hlušiny. Slévárnu lze postavit u architekta. Nic z toho nerestartuje původní puzzle ani nálezy.\n\nStavba spotřebuje skutečné suroviny, ne tokeny. Stavba má tři výrazné vizuální stavy a dva krátké stavební kroky. Tempo závěru už směřuje ke společnému ohni; nálezy z dungeonů připomínají cestu a opakovaná výroba ji zbytečně neprodlužuje. Sedm hlavních tokenů patří až do hotových slotů; zahradní a důlní varianta zanechá odpovídající upomínku u závěrečného ohně. Podsvětí zůstává volitelné. Hotovou lávku zapálí sklenice hvězdného prachu, prázdná sklenice se vrátí. Hvězda pro výrobu prachu se spotřebuje: hledání další existující hvězdy je záměrná výzva, nikoli obnovitelný zdroj.\n\nHlavní cesta je zapojená až ke společné mýtině a umožňuje návrat na nádvoří. Menší závěrečný úkol a finální polish ještě domluvíme.",
-			"itemUids": [
-				"vcivubq9aqitet35qge1dje4",
-				"mfdfdpexfx7pfgxs7erclzuc",
-				"zojl8egm3z7vx5k01ufugjft",
-				"la7ai7nm3j7rq98as7tsc73p",
-				"vwdxddcg2jguxo972y5sacft",
-				"vk3npczykm7kes9ixza7ddbc",
-				"i9r8e3ithirhn2zcraipnopz",
-				"ac8vdqdycvqrh429oez74bbh",
-				"w991x2bd6yo20vbgmndlsl80",
-				"n0e8pyna7d5t6weve4gd8ces",
-				"kyp9usamqq2rmwqboium41je",
-				"yiajypo51akghh2ju6f3cjqf"
-			],
-			"resourceUids": [
-				"xeo8vju5c1nmq18ckw8ub796",
-				"vwoy5ujggcsxpartu9s53zl0"
-			],
-			"createdAtMs": 1791223830705,
-			"updatedAtMs": 1791906935385
-		},
 		"581bf362-4e59-468d-8851-7da05fa8052e": {
 			"content": "# Forgotten Library\n\nTři místnosti propojují drobnou opravu, skutečnou knihařskou práci a vratné přepínání času. Hlavní puzzle leží uprostřed, průchody a místní rekvizity na okrajích. Třetí místnost má napravo přímý Library Courtyard Portal do nádvoří (Homeland), pro hráče i přenášené předměty. Návrat knihovnou přes druhou a první místnost zůstává volitelnou cestou; nálezy se tudy tahat nemusí.\n\nListy se popisují u stolu v první místnosti. Papír i první kalamář leží přímo u něj; do pracovny se přenášejí až popsané listy. Brk se vrací. Každé psaní spotřebuje celý kalamář a vrátí prázdnou lahvičku; druhý kalamář zůstává v pracovně pro opis starého ledgeru. Vedle něj leží volně přiznaný druhý brk; první brk zůstává jednorázovým nálezem z dlaždice v hale. Prázdný lis přijme složené listy; naplněný lis spotřebuje připravenou useň a vydá nejprve prázdný lis, potom knihu. Useň leží přímo v knihovně.\n\nKniha odhalí skrytý mechanismus police a vrátí se hráči. Obě knihovní páky mění pouze vlastní stav on/off. Příslušná skříň sleduje páku v téže místnosti podmíněným lifetime 100 ms a přes skrytý termination přechod sama vymění svůj stav na vlastním místě. Páka skříň nekonzumuje ani ji nevyrábí na pevných souřadnicích; oba předměty lze přemístit. Odnesená skříň reaguje po návratu do místnosti s příslušnou pákou. Malé hodiny s vyjímatelným kyvadlem stojí až v druhé místnosti, přímo u průchodu do archivu. Kyvadlo i kolečko z police se přenášejí už jen z pracovny do sousedního archivu. Oprava jsou dvě okamžité interakce Apply/Receive: nejdřív mosazné kolečko do neúplných hodin, potom kyvadlo do hodin s kolečkem. Každý díl se spotřebuje; teprve kyvadlo dokončí hodiny a vydá přepínač přítomnosti. Hodiny ani mezistav nemají opravnou výrobní linku.\n\nČas mění starý ledger, kapradinu a vybavení archivu: vzkaz, přesýpací hodiny, křeslo, hromadu knih a lampu. Každé přepnutí vyžaduje všech sedm předmětů ve správném aktuálním stáří a opravené hodiny; odnesené věci je třeba vrátit. Minulost je zachovalá, přítomnost používaná a budoucnost zašlá. V minulosti a přítomnosti lampa může svítit i nesvítit. V budoucnosti je světlo rozbité a nesvítí při žádné poloze vypínače; přepínač stále cvaká a jeho poloha zůstává při cestování časem zachovaná. Viditelné jsou vždy jen dvě cílové časové volby podle přítomné varianty lampy. Tato mechanika patří pouze místnosti Clock Archive. Polohové kotvy určují běžný drop origin, obsazené místo neblokuje přepnutí. Každý čas dovoluje obě další volby. Každé přepnutí trvá 3 sekundy; lidé ani příběhová minulost se nemění.\n\nHráčův opis si drží vlastní čas. V budoucnosti lze ze hřbetu původního ledgeru jednou vyloupnout Archive Chest Key. Kniha zůstane jako stav s prázdným hřbetem. Tři navazující časové stavy přepínače si odebrání klíče nesou dál: v minulosti i přítomnosti používají původní ledger, v budoucnosti vracejí prázdný hřbet. Návraty do budoucnosti další klíč nevytvoří, ani když hráč první klíč odnese. Přepis lze vytvořit před vyjmutím klíče i po něm. Truhla spotřebuje klíč, rezervuje a vrátí přepsaný deník a vydá Library Insight Token i Surveyor's Lost Journal právě jednou. Nalezený deník má pouze obrázek knihy, bez překryvu plánu. Archeolog deník spotřebuje při odhalení Haunted Castle; knihovní token hráči zůstává pro Homeward Bridge. Jejich společné návaznosti spravuje Root.\n\nOba historické útržky Rain Supper zůstávají beze změn. Artworky zobrazují konkrétní fyzické stavy a jsou sdílené s velkou Serakki.\n\nMosazná podložka pod čtenářským křeslem je drobný nález dostupný už při prvním průchodu. Hráč ji vymění za dřevěné podložení; věc nezmizí a oprava po sobě zachová viditelnou stopu. Její pozdější využití pro lávku propojuje obyčejnou údržbu s návratem ke společnému ohni. Neriin lístek patří ke křeslu, ne k odměně hlavního puzzle.",
 			"itemUids": [
@@ -187288,105 +188935,6 @@
 			],
 			"createdAtMs": 1791407161714,
 			"updatedAtMs": 1791530853707
-		},
-		"53cdf305-351e-4b98-aad4-093a1f92ab6f": {
-			"content": "# Pigment Workshop — záměr a řešení\n\nTřetí komnata má navázat na štětec/mytí z druhé a naučit vlastní výrobu barvy. Je self-contained pro první řešení, ne závislá na tom, zda si hráč odjinud přinesl poslední nástroj. Začíná s prázdnou troubou a prázdnými sklenicemi, hotové pigmenty/barva nejsou zdarma.\n\n## Stručná cesta\nNaplnit dvě sklenice červeným a modrým práškem u workbenche. Nasypat do kotlíku, přidat vodu (prášky lze spojit před i po vodě). Z polena nasekat palivo, naložit troubu a zapálit. Uvařit fialovou barvu, nabrat čistým štětcem a obarvit bezbarvou kouli. Vložit ji na stojan a otevřít finální návrat. Odměny si hráč musí odnést, samotné otevření nepřenáší.\n\nSklenice, kýbl i kotlík fyzicky zůstávají. Umývání a studna umožní nový pokus včetně opláchnutí chybně obarvené koule. Smetátko je místní pomoc s nepořádkem; duchovi lze odebrat ukradenou kouli čistým štětcem.\n\nPalivo je konečné: workbench dřevo nevyrábí, aby nevznikla nekonečná ekonomická díra. Dvě sklenice a rezervní polena odstranily otravnou manipulaci, nikoli zajímavou výzvu. Po vaření nebo dohoření zůstává popel; čistá trouba bez úklidu by popírala následky.\n\nMezistavy pigmentu zobrazují sklenici prášku jako overlay na kotlíku, ne hotovou kouli. Barevné směsi se poznají ze správného média. Scriptorium je pozdější hubová dílna od architekta, ne podmínka tohoto puzzle.",
-			"itemUids": [
-				"szxjdogefbgi4hv6ittycdq8",
-				"semtzk6j8s5rb8w8tczu85xe",
-				"fdrkk4mp7gvdh2zvj3f5v2ha",
-				"sp4rvp83k4sv1pdb7tpcg40q",
-				"r4e1d02fe6oyjyizu1gwuvjp",
-				"idud93r77vipv3p9azr5j7kw",
-				"z99ljy9t6gnc1s58hpw83gff",
-				"thlgqh7no0kpt0g1bhlzsqy1",
-				"iq490bhoz6oerrffx9cdlmot",
-				"za8pe50rod8obcax4oco3q2v",
-				"gkblgoz7p443n3tocm8j8fl9",
-				"kddoim5y7kk40kqiyjjnmb6q",
-				"g3uab16p1vf8fuutq1xgbo3k",
-				"fw28k52h7m3bgkl2zg011yej",
-				"f5w2n7a8dtdui2vbl4otj4gi",
-				"fa31d4zg0w334lq0o3utsdi6",
-				"y04hfzfal292fmp1bmx2qg0m",
-				"kgmj3qfs8rcfkdm7tom1z5fk",
-				"yv76khb1n9w1ypsz7dca8gqo",
-				"r5h0ehg85fgwwd2luc1988ka",
-				"h9g2bxck1gotxxckh4c0dwmw",
-				"phgmg7ky6z3aiar1nyeo49sl",
-				"b727s08iawlxyf4jkak0gg1w",
-				"tspbgtxixv4e9v6xmafgkifw",
-				"dfmjvl9jxalun69niugexabk",
-				"z08fso8q9z1bcipm8yrsib57",
-				"xeieoo73rw6oqih0fokxg7bu",
-				"f8bln0pp0x2so9c2hc8f3v3w",
-				"f5vcdwjgfirmw0kwrbh7rjey",
-				"a1hu51cjmu8yl8nokvuwcl18",
-				"qcdt1cun8ln2cee96kykeuz3",
-				"iugg6f8yxl3cya5mrya5f34a",
-				"s1zo99pb3l4ebzwqi3v3jh47",
-				"jnjauk72j5il64i7xq9njn8a",
-				"ni2oyc2a72i18nhhd29py24j",
-				"wbuoo7yq4bqr54aep287hq6i",
-				"bjfesdy9uvuv30y0bheer0l4",
-				"e939tnwywclatzu3vxykwynp",
-				"dh19igxb9pdywskbn8zel9nz",
-				"cqnuwgyk9atslkm34h107es7",
-				"q5qdsrauryuf65vb38boyzzr",
-				"ity0a4fafchmc7i0b7gyzq51",
-				"gz4obmew60a01b7jtrndqvme",
-				"fecaf8wip9r6lgv9m5djy4a1",
-				"ppdk80jjpel06jq0crfwxtrz",
-				"erouwd1yj3bmwr8kvj40rxdb",
-				"lmqhjqasfkennt7lk2kgb1og",
-				"e243idyaayy6jdkzgbvj848i",
-				"woce6nyexj9cbwtnlyk78sfi",
-				"mm5kiirlkuc01639fd69ihy1",
-				"k3zy1xw72gr9koj03wuurait",
-				"tn84hjsqq8n0ed5nohdhbq2g",
-				"za8pcgp6nzizyb2dkdgxcvxb",
-				"g3cwpstoirgyjm2rp8nxldsw",
-				"uzqahduourocjtce4y1r7151",
-				"v7itehpyrxop89t4hhpyz2z7",
-				"ny4pcki0ul2d2jy2gr6icue8",
-				"p3g5kh9rzoo7bdr826gcb54c",
-				"oevbu0b1hnmrvvosuvi84zjb",
-				"llqh0vrlcjio1kd80lqcyy13",
-				"p6q15wrnq6xhioq021b0sy9t",
-				"ekz3t89fqtln86ib1q6rwxxr"
-			],
-			"resourceUids": [
-				"obuq8hz3v6h0svlo2rnh94gi",
-				"q6y472hnquii7x5i9h79175c",
-				"hjh15eovvp79v2x7ez26n4sb",
-				"fw73ct28benof5iuthb9grnb",
-				"j9ujzjh5suxw51526s5gi4mn",
-				"f32atwe8n2y0zt1nddwuvcb4",
-				"rskxuiyt0zr22h42ibgr1k5l",
-				"ku8kd399s3oqm28gqpw1pj4x",
-				"cdo4j2u3ed5cbq0iofsdqib9",
-				"uzsyycrnvbx94cs5n14fvnud",
-				"chomc021ag0iyg6q7l3kuag5",
-				"wvnef23gz4hle2st2osh7cts",
-				"gwglbzpzzswa3yvkbqw5fkuo",
-				"d76afpmll6z3b7xsehqildqy",
-				"jk7424mhrij4u755jnoqzya8",
-				"wmkr3xigjrmpy7ih2dcm8dxz",
-				"ke3gwvejqxjt0sjc6g4sqea4",
-				"xafxm4njat80w3q9b8v4lksh",
-				"migy39fnpmyhjxpe7umg19gg",
-				"zopy03yw8x5bax9s8pkzhaij",
-				"zxozd02u8rz4an6t07hz7t2a",
-				"ln3pan57f35m7589vsydrabc",
-				"tlrffce3sww7gy0jgy2u74xl",
-				"lmcmu3uwadm9smngguaxtw6q",
-				"yx8rktzcomsys9bumpgac6ju",
-				"cxd0v15mtd6oedtc4xvgogje",
-				"atc69ams58v4ejh30i9qn11i",
-				"lula4qfkfa4l9ipapdewuk9h"
-			],
-			"createdAtMs": 1791489318560,
-			"updatedAtMs": 1791530853677
 		},
 		"e821e243-07ec-41e3-a3e6-aea682613100": {
 			"content": "# Portály a cestování — dohoda\n\nOtevření portálu je akce ve světě, nikoli okamžitý transport hráče. Hráč sám rozhodne, kdy projde. Zátaras lze řešit postupně, rychle hrubou silou, šetrně pilou nebo ohněm; rozdíly zanechají materiál či bordel.\n\nTutorial zůstává dostupný i po odchodu do hubu. Cestování zachovává stav místností a zásoby, nevytváří novou sadu vybavení. Batoh je prostředek, jak si věci brát s sebou; jeho okno dovolí poslat náklad zpět.\n\nPředměty lze posílat samostatně portálem, entity mohou cestu použít samy. Proto jsou dungeonové návraty navázané na skutečnou předchozí komnatu, ne hráčovu historii „previous“; ta má smysl pro Inventory okno.\n\nJantarová rodina portálu má být totožná v Big i Mini. Oválné portály pro svět, galerijní a tematické průchody pro vnitřní příběh. Artwork a přesné destinace najdeš ve Studiu.",

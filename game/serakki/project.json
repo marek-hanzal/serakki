@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794703475620,
+	"revision": 1794755655222,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -88414,6 +88414,11 @@
 			"title": "Spoiled Cutting Board With Fruit"
 		},
 		{
+			"uid": "04fa035f-3d81-4b5e-930c-af05fb1f1d63",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Front Corner Metallic"
+		},
+		{
 			"uid": "051d4b5a-ab88-4ccb-97b4-22649b92cc74",
 			"type": "artwork",
 			"title": "Painter Easel Roughness"
@@ -88517,6 +88522,11 @@
 			"uid": "07267533-ba97-43d1-bbee-d28cbf31aa7c",
 			"type": "artwork",
 			"title": "Dwarf Carrying Firewood"
+		},
+		{
+			"uid": "073f2377-f75a-4204-ad75-e714c560713e",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall X Normal"
 		},
 		{
 			"uid": "0759cc0e-e1bb-4592-906a-979153571030.material.mask",
@@ -88822,6 +88832,11 @@
 			"uid": "0db36c41-77ac-489b-b9a6-81bfb2238820",
 			"type": "artwork",
 			"title": "Empty Linen Coffer Transmission"
+		},
+		{
+			"uid": "0dddf9a7-265d-4e23-abfa-adc8cb610efc",
+			"type": "artwork",
+			"title": "Nightglass Window Rays"
 		},
 		{
 			"uid": "0e0c5e97-14f5-43df-a84a-e88390c414b6",
@@ -89464,6 +89479,11 @@
 			"title": "Dwarf Carrying Log Normal"
 		},
 		{
+			"uid": "1c75932f-6279-4f51-841b-b62cd5b91849",
+			"type": "artwork",
+			"title": "Moon Specimen Tray Albedo"
+		},
+		{
 			"uid": "1c8823ca-2e69-47c8-b5e6-33cf8179e675",
 			"type": "artwork",
 			"title": "Ornate Empty Picture Frame Specular"
@@ -89477,6 +89497,11 @@
 			"uid": "1cb4f2b8-cd69-412c-8622-fd28e05afed9",
 			"type": "artwork",
 			"title": "Ornate Empty Picture Frame Metallic"
+		},
+		{
+			"uid": "1cb7dfea-0f29-4d7f-af0f-59a64de96e76",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Left Roughness"
 		},
 		{
 			"uid": "1cba0576-6c22-4ca3-b70c-40cac90ae677",
@@ -89614,6 +89639,11 @@
 			"title": "Time Midnight"
 		},
 		{
+			"uid": "2006a048-baf5-4f59-b76e-73fc3fcb9065",
+			"type": "artwork",
+			"title": "Constellation Window Rays"
+		},
+		{
 			"uid": "20186e29-a2f8-47a9-91b5-3647e9a4bf61",
 			"type": "artwork",
 			"title": "Dwarf Carrying Axe Thickness"
@@ -89647,6 +89677,11 @@
 			"uid": "21877403-c9f6-4897-af13-4d1947202fe2",
 			"type": "artwork",
 			"title": "Gallery Colour Swatch Folio Normal"
+		},
+		{
+			"uid": "218c7073-b8ef-490d-8838-73414a61adf3",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Right Normal"
 		},
 		{
 			"uid": "21a654b7-e8c0-4d1e-8b41-15f19ad1ec13",
@@ -89747,6 +89782,11 @@
 			"uid": "235719ba-2f28-4377-8ade-e443a2ac4a04",
 			"type": "artwork",
 			"title": "Bent Armillary Sphere Albedo"
+		},
+		{
+			"uid": "2372dfe9-bcda-4710-8578-ef65f5992a8c",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Y Metallic"
 		},
 		{
 			"uid": "238302c7-bf7f-4b85-a8a6-b01d55463445",
@@ -90444,6 +90484,11 @@
 			"title": "School T2"
 		},
 		{
+			"uid": "348a3084-63f6-4f5e-b60b-e7c994d3f76b",
+			"type": "artwork",
+			"title": "Crescent Window Emission"
+		},
+		{
 			"uid": "3491b727-6006-4db8-ae9a-f093c1be4b63.material.mask",
 			"type": "material",
 			"title": "Arrows T1"
@@ -90802,6 +90847,11 @@
 			"uid": "3d61ab6e-bf66-40de-a0bf-87167bd80232",
 			"type": "artwork",
 			"title": "Empty Oven Specular"
+		},
+		{
+			"uid": "3d62ded2-900d-443e-bd7f-6c6841c6dcdd",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Right Metallic"
 		},
 		{
 			"uid": "3d7dad03-6694-4671-a65d-bc3530fac09c.material.mask",
@@ -91389,6 +91439,11 @@
 			"title": "Empty Grass Field"
 		},
 		{
+			"uid": "4a3fafc9-f6ef-46bc-bb2a-ab81b30c0f13",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Right Roughness"
+		},
+		{
 			"uid": "4a5b0513-9379-496f-a08d-ba62337a1716.material.mask",
 			"type": "material",
 			"title": "Clay Plate"
@@ -91397,6 +91452,11 @@
 			"uid": "4a89881b-d175-4c17-88d3-db4690bbe681.material.mask",
 			"type": "material",
 			"title": "Dye Workshop"
+		},
+		{
+			"uid": "4aa0382d-1b26-4f29-96df-08ead65e4836",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Right Albedo"
 		},
 		{
 			"uid": "4aa24cdd-5447-421c-a99f-f6999d5000c3.material.mask",
@@ -91472,6 +91532,11 @@
 			"uid": "4c299722-c161-4afa-9079-03eecbb83fde.material.mask",
 			"type": "material",
 			"title": "Fertilized Sugar Cane Field"
+		},
+		{
+			"uid": "4c5fcdf4-ec0e-4e9c-adb6-10185eecf363",
+			"type": "artwork",
+			"title": "Moon Specimen Tray Roughness"
 		},
 		{
 			"uid": "4c9a2171-73e7-45b6-9ca2-bb427cb1bf3f",
@@ -91999,6 +92064,11 @@
 			"title": "Gallery Completed Emission"
 		},
 		{
+			"uid": "58f62e89-da3a-47fe-ab0c-c7b8647656c5",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Corner Roughness"
+		},
+		{
 			"uid": "59199792-9b62-4ab0-8ae2-8baf4c79ff5b.material.mask",
 			"type": "material",
 			"title": "Clay Bowl With Wine"
@@ -92037,6 +92107,11 @@
 			"uid": "59df90e5-d80c-40fe-9075-85b2a677d222",
 			"type": "artwork",
 			"title": "Gilded Suit Of Armour Normal"
+		},
+		{
+			"uid": "59e9a6a6-14f0-4df2-a59b-b9b6c6e289ee",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Left Albedo"
 		},
 		{
 			"uid": "5a1240cc-4266-463c-bf73-259be4e23ca4",
@@ -92819,6 +92894,11 @@
 			"title": "Sleeping Dwarf In Crate Metallic"
 		},
 		{
+			"uid": "6df7e6d7-e2af-456f-ab7c-a3502e8f7c5b",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Corner Normal"
+		},
+		{
 			"uid": "6e5a5508-ff5e-4c90-98b1-bbfa1fd7176b",
 			"type": "artwork",
 			"title": "Sleeping King Portrait Roughness"
@@ -93014,6 +93094,11 @@
 			"title": "Dwarf Living Statue Metallic"
 		},
 		{
+			"uid": "724744dd-c143-43a5-991d-e1ac27d56b18",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Right Normal"
+		},
+		{
 			"uid": "72732b66-de99-4f57-821e-302b706aa3d6.material.mask",
 			"type": "material",
 			"title": "Construction Material Box T3"
@@ -93194,6 +93279,11 @@
 			"title": "Mouse Full Belly"
 		},
 		{
+			"uid": "760ec0fd-a589-4d3e-8875-31dc2730b282",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Corner Albedo"
+		},
+		{
 			"uid": "762f2737-279a-42ef-ad59-d6ca46b22bbf",
 			"type": "artwork",
 			"title": "Moon Selflight Thickness"
@@ -93362,6 +93452,11 @@
 			"uid": "7978c7ea-ebf2-465a-8567-66887370c205",
 			"type": "artwork",
 			"title": "Empty Wicker Basket Volumetric Normal"
+		},
+		{
+			"uid": "798cc678-7241-436f-ad09-5767ba1f983a",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Front Corner Roughness"
 		},
 		{
 			"uid": "79c9ddd3-40bc-4427-b9bb-4194452ed411.material.mask",
@@ -93699,6 +93794,11 @@
 			"title": "Dwarf Carrying Axe Volumetric Normal"
 		},
 		{
+			"uid": "8176463c-1fd5-4390-9518-bad2e870ad4b",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Front Corner Albedo"
+		},
+		{
 			"uid": "8180cf1b-4d06-41af-9e24-6968ae14596d",
 			"type": "artwork",
 			"title": "Ornamented Boarded Waygate Normal"
@@ -93707,6 +93807,11 @@
 			"uid": "81a4eb0d-1dce-46e5-b337-e77ecc8b597a",
 			"type": "artwork",
 			"title": "Dirty Blue Lens Transmission"
+		},
+		{
+			"uid": "81b1a2d1-da60-452b-9f56-d137f4821bae",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Left Albedo"
 		},
 		{
 			"uid": "81b47d7f-00ee-4e5a-bb38-1bcae66e9095",
@@ -93752,6 +93857,11 @@
 			"uid": "821a084a-1a22-4c9f-8921-4ccccdb342f6",
 			"type": "artwork",
 			"title": "Carved Wooden Chair Albedo"
+		},
+		{
+			"uid": "822be30e-400d-41ca-bfa3-92c7a7f36acb",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Left Roughness"
 		},
 		{
 			"uid": "82385674-c411-4b07-a7d4-33e8aab76ec3.material.mask",
@@ -93834,6 +93944,11 @@
 			"title": "Sack With Cocoa Powder"
 		},
 		{
+			"uid": "83eb1f97-5bd5-4b45-8bc0-59911882e8a7",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall X Albedo"
+		},
+		{
 			"uid": "84382599-4344-46b7-baf4-70bd155c5926",
 			"type": "artwork",
 			"title": "Ancient Architect Restoration I Transmission"
@@ -93902,6 +94017,11 @@
 			"uid": "85c0c505-0881-4d8a-9ff3-15672de1a791",
 			"type": "artwork",
 			"title": "Red Pigment Jar Metallic"
+		},
+		{
+			"uid": "860aad99-15be-427e-b331-3d616568fe92",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Left Normal"
 		},
 		{
 			"uid": "8633c281-1087-4848-b7db-1d46ee54380b",
@@ -93989,9 +94109,19 @@
 			"title": "Chunky Portal Return Roughness"
 		},
 		{
+			"uid": "875cf354-250f-4cab-9776-b3deca47c7bf",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Corner Metallic"
+		},
+		{
 			"uid": "8771f282-7bd7-4b88-b799-0e8d89ed8ccb.material.mask",
 			"type": "material",
 			"title": "Carved Pumpkin"
+		},
+		{
+			"uid": "87c8f36c-d568-4a59-ba8c-3ed69575dc47",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Left Normal"
 		},
 		{
 			"uid": "87ef5393-41f0-4284-979c-07e6a28c463a",
@@ -94654,6 +94784,11 @@
 			"title": "Grim Reaper"
 		},
 		{
+			"uid": "960d52e8-b915-4676-82a2-d1fc913d335d",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Y Roughness"
+		},
+		{
 			"uid": "960fc7a3-046c-478a-b55e-1bd6bebded75",
 			"type": "artwork",
 			"title": "Seated Orb Pedestal Roughness"
@@ -94727,6 +94862,11 @@
 			"uid": "97ff80ec-c9cb-4586-b825-3e651ff6ebff.material.mask",
 			"type": "material",
 			"title": "Beagle Puppy With Fawn"
+		},
+		{
+			"uid": "982cfc66-57bd-4432-971a-d4a3855376a3",
+			"type": "artwork",
+			"title": "Moon Specimen Tray Specular"
 		},
 		{
 			"uid": "9851b1f4-44ec-4164-ac98-7c0e0b25afa8.material.mask",
@@ -94884,6 +95024,11 @@
 			"title": "Cyan Paint Cauldron Albedo"
 		},
 		{
+			"uid": "9c695b2a-ff64-4116-ace2-8a09d045907d",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Y Normal"
+		},
+		{
 			"uid": "9c77953f-e1ea-42c1-9a10-d8e579be56ea",
 			"type": "artwork",
 			"title": "Dwarf Having A Feast Specular"
@@ -94907,6 +95052,11 @@
 			"uid": "9d471a30-4541-4dce-aff4-3fbbc5077ba5",
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Stars Glow"
+		},
+		{
+			"uid": "9d5f106d-1032-4ee6-9c6b-51d1189bb1e9",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Right Metallic"
 		},
 		{
 			"uid": "9d71fe25-5faa-4668-a9ba-488b77d4d4d0.material.mask",
@@ -95379,6 +95529,11 @@
 			"title": "Gallery Colour Swatch Folio Roughness"
 		},
 		{
+			"uid": "a8379c20-ddbf-4e00-981f-e3f1cd832aa6",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Right Albedo"
+		},
+		{
 			"uid": "a899cd9c-238b-4d61-ad49-3e6c1dbe1124.material.mask",
 			"type": "material",
 			"title": "Sewn Pillow With Coins"
@@ -95552,6 +95707,11 @@
 			"uid": "ad365287-d8ae-425f-bed4-3b506cb68d50.material.mask",
 			"type": "material",
 			"title": "Pig"
+		},
+		{
+			"uid": "ad426444-c9f7-426e-8300-f532cb7289ca",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Left Metallic"
 		},
 		{
 			"uid": "ad5316f6-5660-4fe7-8128-57c55c935af3",
@@ -95857,6 +96017,11 @@
 			"uid": "azfdoyubnb0wxtdmxflhhkt1",
 			"type": "artwork",
 			"title": "Mana Reservoir"
+		},
+		{
+			"uid": "b005f94d-2435-4814-b5e8-ab9d8c6a4a10",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall X Metallic"
 		},
 		{
 			"uid": "b01297a3-f6ac-4cbf-981e-75ef09813434",
@@ -96474,6 +96639,11 @@
 			"title": "Refined Partly Unboarded Waygate Glow"
 		},
 		{
+			"uid": "bac01939-3526-4fb8-9056-65c85cf5dcc7",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Left Metallic"
+		},
+		{
 			"uid": "bae46099-a222-4881-8298-f79730a8113c",
 			"type": "artwork",
 			"title": "Gallery Sewn Workshop Notebook Metallic"
@@ -96522,6 +96692,11 @@
 			"uid": "bbc2b4e9-eec7-46a3-8d33-3c1ea049dbdf",
 			"type": "artwork",
 			"title": "R03 Sculpted Normal"
+		},
+		{
+			"uid": "bbd0a1b4-1399-40f5-93ef-11dfd0195458",
+			"type": "artwork",
+			"title": "Moon Specimen Tray Normal"
 		},
 		{
 			"uid": "bbf1ccd8-5680-44ca-875b-20ecebfdbe2c.material.mask",
@@ -97182,6 +97357,11 @@
 			"uid": "c5e03ce7-3c2e-4c61-8a36-cbaab7b017ab.material.mask",
 			"type": "material",
 			"title": "Dirty Pig"
+		},
+		{
+			"uid": "c5f3c8f0-3cf9-4388-82b4-94084178d1d6",
+			"type": "artwork",
+			"title": "Crescent Window Rays"
 		},
 		{
 			"uid": "c5hlulrx1shub7mmuzb0vhlf",
@@ -98469,6 +98649,11 @@
 			"title": "Blue Dry Pigment Cauldron Roughness"
 		},
 		{
+			"uid": "dc20d348-35e3-4825-8d39-dbebaf9f2571",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall X Roughness"
+		},
+		{
 			"uid": "dc40a968-3195-4885-bc35-60788a69b0fc",
 			"type": "artwork",
 			"title": "Empty Bucket Volume Normal"
@@ -98839,6 +99024,11 @@
 			"title": "Coffee Seed"
 		},
 		{
+			"uid": "e165cfe6-3a4c-48f7-8066-9ab633e5f068",
+			"type": "artwork",
+			"title": "Moon Specimen Tray Metallic"
+		},
+		{
 			"uid": "e18cf0a5-c730-40da-a3c5-ea0685aa9d5d.material.mask",
 			"type": "material",
 			"title": "Construction Material Box T2"
@@ -99052,6 +99242,11 @@
 			"uid": "e61c3yhqmcw656fbs880cqu1",
 			"type": "artwork",
 			"title": "Gold Ore"
+		},
+		{
+			"uid": "e63bbbbb-620a-413a-ace7-475327de1e54",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Y Albedo"
 		},
 		{
 			"uid": "e641a0e9-c524-4f3f-8442-dfa837092d53",
@@ -99332,6 +99527,11 @@
 			"uid": "ecazf1vzt5cv7nh87ggim9ho",
 			"type": "artwork",
 			"title": "Laboratory Glassware With Beer"
+		},
+		{
+			"uid": "ecbded63-abdd-457a-86e9-fe9f89ff9550",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Right Roughness"
 		},
 		{
 			"uid": "ecd9h52614atfopdxdtmtfvo",
@@ -100432,6 +100632,11 @@
 			"uid": "fd51osv8g5tj6x7y0damgnuv",
 			"type": "artwork",
 			"title": "Beagle Puppy Tearing Pillow With Coins"
+		},
+		{
+			"uid": "fd66b87d-8c51-4170-b2cc-1ba34d4b7360",
+			"type": "artwork",
+			"title": "Star Inlaid Slate Front Corner Normal"
 		},
 		{
 			"uid": "fd7b31f8-cb83-4673-86af-e380982845c4.material.mask",
