@@ -1,3 +1,5 @@
+import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
+import type { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogFilterSchema";
 import { resolvePath, useRouter, useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo, type RefObject } from "react";
 
@@ -13,7 +15,7 @@ import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 
 export namespace useStudioVisualDetailController {
 	export interface Props {
-		readonly filter: "all" | "unused" | "with-note";
+		readonly filter: ArtworkCatalogFilterSchema.Type | ImageCatalogFilterSchema.Type;
 		readonly query: string;
 		readonly resourceUid: string;
 		readonly type: "artwork" | "image";

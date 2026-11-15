@@ -4,7 +4,7 @@ import { useMemo } from "react";
 
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useStudioProjectSearch } from "~/authoring-session/ui/useStudioProjectSearch";
-import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
+import { createArtworkUsageFilterFn } from "~/artwork-authoring/fn/createArtworkUsageFilterFn";
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
 
 interface UseStudioArtworkLibraryProps {
@@ -34,15 +34,8 @@ export const useStudioArtworkLibrary = ({
 			notes.notes,
 		],
 	);
-	const usedResourceUids = useMemo(
-		() =>
-			filter === "unused"
-				? new Set(
-						readGameResourceUsagesFn(project.config).map(
-							({ resourceUid }) => resourceUid,
-						),
-					)
-				: undefined,
+	const matchesUsageFn = useMemo(
+		() => createArtworkUsageFilterFn(project.config, filter === "with-note" ? "all" : filter),
 		[
 			project.config,
 			filter,
@@ -57,16 +50,13 @@ export const useStudioArtworkLibrary = ({
 	);
 	const resources = useMemo(
 		() =>
-			rankedResources.filter(
-				({ uid }) =>
-					filter === "all" ||
-					(filter === "unused" && !usedResourceUids?.has(uid)) ||
-					(filter === "with-note" && notedResourceUids.has(uid)),
+			rankedResources.filter(({ uid }) =>
+				filter === "with-note" ? notedResourceUids.has(uid) : matchesUsageFn(uid),
 			),
 		[
 			rankedResources,
 			filter,
-			usedResourceUids,
+			matchesUsageFn,
 			notedResourceUids,
 		],
 	);

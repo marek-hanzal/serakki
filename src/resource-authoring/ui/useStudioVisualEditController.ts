@@ -1,3 +1,5 @@
+import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
+import type { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogFilterSchema";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { resolvePath } from "@tanstack/react-router";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
@@ -82,7 +84,7 @@ const editStudioVisualCommandAtom = Atom.family((projectId: string) => {
 
 export namespace useStudioVisualEditController {
 	export interface Props {
-		readonly filter: "all" | "unused" | "with-note";
+		readonly filter: ArtworkCatalogFilterSchema.Type | ImageCatalogFilterSchema.Type;
 		readonly query: string;
 		readonly resourceUid: string;
 		readonly type: "artwork" | "image";

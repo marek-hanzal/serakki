@@ -1,10 +1,19 @@
 import { z } from "zod";
 
-/** Selects all artwork or only artwork without a canonical project reference. */
+/** Selects Artwork by canonical usage, including exact Material map assignments. */
 export const ArtworkCollectionFilterSchema = z
 	.enum({
 		All: "all",
 		Unused: "unused",
+		Albedo: "albedo",
+		Normal: "normal",
+		Roughness: "roughness",
+		Metallic: "metallic",
+		Specular: "specular",
+		Translucency: "translucency",
+		Thickness: "thickness",
+		Emissive: "emissive",
+		Glow: "glow",
 	})
 	.meta({
 		id: "ArtworkCollectionFilterSchema",

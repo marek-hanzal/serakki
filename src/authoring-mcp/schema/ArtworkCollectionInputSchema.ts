@@ -7,7 +7,7 @@ export const ArtworkCollectionInputSchema = z
 	.object({
 		token: CollectionPageTokenSchema,
 		filter: ArtworkCollectionFilterSchema.default("all").describe(
-			"The Studio Artwork library usage filter; defaults to all artwork.",
+			"Studio usage filter: all, unused, or an exact Material map channel. Albedo selects base Artwork; thickness selects the Translucency thickness map. Assignments count even at zero strength or on Materials not used by Items.",
 		),
 		page: z.number().int().min(1).default(1).describe("One-based page number."),
 		limit: z
