@@ -5,8 +5,9 @@
 The numeric comparison epoch uses numeric authored UIDs, separate safe53 runtime
 identities, one four-word world RNG and a sequential 100 ms step across all
 initialized step-start Spaces. The latest accepted C++ baseline includes the Board
-index, reusable full-validation scratch, program-specific index preparation and
-ThinLTO, image `478edd7c7dd6f97f…`. Its C++-only A/B results follow below. The original
+index, reusable full-validation scratch, program-specific index preparation,
+ThinLTO and direct single-Counter Interval pulses, image `98d5be3a38cef3bc…`.
+Its C++-only A/B results follow below. The original
 three-engine index reference remains:
 
 The reference matrix completed 20 processes: TS once and native Rust/C++ twice
@@ -68,6 +69,99 @@ Their contracts and snapshot/command timer boundaries remain explicit; values fr
 different epochs are not combined into one speedup ratio. The append-only
 registry and preserved source/artifact maps are under
 `.out/cpp-quest/cpp-baselines/`.
+
+### Accepted C++ optimization: single-Counter Interval pulse — 2026-11-15
+
+Only an unconditional Sequence containing exactly one Counter leaf uses the new
+direct attempt. Its shape is classified once during immutable Config preparation;
+UID/delta admission remains deferred until after held and timer-Available guards.
+Shared preparation preserves Self → UID → catalog → delta error precedence before
+the live-origin check and fresh ID/UID lookup. The existing Counter writer owns
+saturation, absent/no-op behavior, revisions and facts. This one leaf has no
+sibling writes or draws requiring an inner savepoint; later exceptions still
+reject the outer write. Both Outcome profiling scopes and their work units remain.
+Other programs keep the general table/savepoint path.
+
+The five-file implementation is +66/-18 lines. First lint rejected a discarded
+OutcomeStatus; explicit refusal handling fixed it without suppression. All four
+native/release/sanitizer/lint gates and the 328-operation corpus were then rerun
+on the corrected source: exit zero, all 11 owning phases in release and sanitizer,
+89 traces and 22 admission cases. Temporary A/B native probes additionally verify
+false-header suppression of malformed Counter bodies, catalog-before-delta
+errors, a positive pulse, retained predecessor bytes and exact profiler counts.
+Both frozen images independently match all 4,200 original oracle steps.
+
+Fresh Thin control A `a0e308c4…` has the unchanged f19 compiled source; measured
+candidate B is `98d5be3a…`. The same-root builds retain their matching dSYM/LTO,
+196 source rows and equal compiler/header inputs. The gameplay30 primary screen
+improved 10.83% beyond a 0.13% A-repeat spread; legacy improved 2.04%. The one
+planned full four-world A/B/B/A then ran 350 warmup and 700 measured steps per
+process with the same Node 26.13.1, kernel and inputs. Whole-command milliseconds,
+with individual-run mean/P95 ranges rather than pooled percentiles:
+
+| World | Previous mean | Accepted mean | Mean reduction | Accepted P95 |
+| --- | ---: | ---: | ---: | ---: |
+| Legacy small-world, 64 Spaces | 4.232–4.251 | 4.141–4.159 | 2.15% | 6.979–7.066 |
+| Gameplay, 30 Spaces | 0.653–0.662 | 0.590–0.592 | 10.14% | 2.279–2.418 |
+| Gameplay, 100 Spaces | 4.949–5.025 | 3.889–3.901 | 21.89% | 15.036–15.055 |
+| Stress, 192 Spaces | 48.684–50.509 | 33.486–33.608 | 32.36% | 126.672–127.990 |
+
+Both B means fall below both A means at core and whole boundaries in all worlds;
+the primary gain clears its 1.35% A-repeat spread. Legacy/30/100 have no repeated
+mean/P95 regression. Legacy B1 whole P95 lies within A's range, and its whole/core
+maxima of 11.461/10.617 ms exceed A's 8.319–8.510/7.000–7.138 ms; this is not a
+uniform tail win. At 100 Spaces B observed zero steps above 100 ms, with maxima
+91.899/91.814 ms. At 192 both B runs reduce overruns from 70 to 38 of 700 steps
+(10% → 5.43%), but maxima remain 937.597/934.777 ms. These are workload results,
+not deadline guarantees. All final checkpoints, work and 14 block workloads match.
+
+The hot bool dispatch is inside the command timer. One-time classification is
+inside the separately recorded native startup envelope: addon loading, request
+encoding, Config preparation/restore and initial snapshot equality check. Full
+envelope ranges are below; they do not isolate the classifier's own cost:
+
+| World | A startup ms | B startup ms |
+| --- | ---: | ---: |
+| Legacy 64 | 49.537–49.915 | 48.628–49.120 |
+| Gameplay30 | 32.815–33.421 | 33.142–33.158 |
+| Gameplay100 | 98.473–99.204 | 98.965–99.558 |
+| Gameplay192 | 323.210–323.611 | 322.982–324.514 |
+
+Initial qualifying timer receipts are 220/784 in legacy, 704/1,828 in gameplay30,
+2,624/6,624 in gameplay100 and 9,991/25,377 in gameplay192. These are static shape
+counts, not executed pulse/hit counts; held state and timer gates still apply.
+
+Four separate aggregate processes then replayed 1,050 steps including warmup,
+with identical final checkpoints and all 15 operation calls/work-unit rows.
+Logical PMR request deltas fell as follows:
+
+| World | Requests A → B | Requested bytes A → B |
+| --- | ---: | ---: |
+| Gameplay30 | 2,298,688 → 1,621,800 (−29.45%) | 1,487,399,408 → 1,014,795,752 (−31.77%) |
+| Legacy 64 | 18,093,172 → 17,172,668 (−5.09%) | 7,959,417,396 → 7,231,047,220 (−9.15%) |
+
+Upstream deltas remain exactly 1,423 allocations / 74,095,504 bytes in gameplay30
+and 5,737 / 402,618,880 in legacy for both roles; final live-byte deltas also
+match. These whole-engine resource counters include surrounding snapshot and
+diagnostic observations, omit allocations outside those resources and exclude
+cold Config preparation. Byte traffic is cumulative, not resident RAM. No fewer
+upstream allocations, allocation-free Tick or hardware cache-hit gain is claimed.
+
+Independent source/safety/allocation and actual-result reviews cover the fixed
+source, failed-lint history, probes, complete traces, 24 timing runs and four
+profiles. Raw evidence is under `.out/cpp-quest/counter-pulse-20261115/`.
+The append-only registry advances to `numeric-v5-counter-pulse`, retaining all six
+prior events and original anchors. The measured B image remains the timing
+identity; a default-path relink receives its own validation and artifact identity.
+
+The integrated default image `c2dc0386…` passed fresh native and release builds,
+all 11 release phases, the 328-operation corpus and the three native operand/
+profiler cases with complete results matching B. Its paired archived debug check
+passed. All 196 local inputs and all 5,048 as-built rows/digest match measured B,
+with unchanged effective flags; B's sanitizer, lint and 4,200-frame proof are
+explicitly reused, not rerun on C. C was not retimed. No full repository, Electron,
+packaged, GPU or Windows rerun accompanies this C++-only integration. Receipt:
+`.out/cpp-quest/counter-pulse-integrated-default/receipt.json`.
 
 ### Accepted C++ optimization: ThinLTO — 2026-11-15
 

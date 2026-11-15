@@ -31,8 +31,8 @@ std::uint32_t index_of(std::size_t value) {
     return static_cast<std::uint32_t>(value);
 }
 
-void require_self(const TableContext &context) {
-    if (!(context.subject.id != 0))
+void require_self(const RuntimeItem &subject) {
+    if (!(subject.id != 0))
         throw EngineError::domain(DomainTag::outcome_context_missing, {{"reason", "missing-self"}},
                                   "Outcome Self context is missing.");
 }
@@ -101,7 +101,7 @@ resolve_destination(const std::optional<DropDestination> &destination,
                 const bool self = value.owner == DropInventoryOwner::self;
                 const auto &context = preparation.context;
                 if (self)
-                    require_self(context);
+                    require_self(context.subject);
                 else if (!(context.interaction_target_id != 0))
                     throw EngineError::domain(DomainTag::outcome_context_missing,
                                               {{"reason", "missing-interaction-target"}},
@@ -126,7 +126,7 @@ ResolvedOrder resolve_order(const OrderOutcome &outcome, PreparedTable &table,
     Symbol item_uid;
     std::pmr::vector<std::size_t> ordinals{preparation.memory.get()};
     if (std::holds_alternative<OrderSelf>(target)) {
-        require_self(context);
+        require_self(context.subject);
         resolved.self_item_id = context.subject.id;
         resolved.subject_state = &context.subject_state;
         resolved.condition_context_state = &context.context_state;
@@ -180,16 +180,7 @@ std::optional<ResolvedOutcome> resolve_leaf(const OutcomeValue &outcome, Prepare
         [&](const auto &value) -> std::optional<ResolvedOutcome> {
             using Outcome = std::decay_t<decltype(value)>;
             if constexpr (std::is_same_v<Outcome, CounterOutcome>) {
-                require_self(context);
-                const auto uid = read_prepared(value.counter_uid, config);
-                if (!config.has_counter(uid))
-                    throw EngineError::domain(DomainTag::counter_missing,
-                                              {{"itemId", context.subject.id},
-                                               {"counterUid", (uid).value},
-                                               {"reason", "missing-counter"}},
-                                              "Counter is missing from the project catalog.");
-                return ResolvedCounter{context.subject.id, context.subject.item_uid, uid,
-                                       read_prepared(value.delta, config)};
+                return prepare_counter_outcome(context.subject, value, config);
             } else if constexpr (std::is_same_v<Outcome, CounterTransferOutcome>) {
                 const auto uid = read_prepared(value.counter_uid, config);
                 if (!config.has_counter(uid))
@@ -214,7 +205,7 @@ std::optional<ResolvedOutcome> resolve_leaf(const OutcomeValue &outcome, Prepare
                 if ((context.interaction_target_id != 0))
                     throw EngineError{ErrorCode::invalid_runtime,
                                       "Move is unavailable in Apply/Receive branches."};
-                require_self(context);
+                require_self(context.subject);
                 return ResolvedMove{context.subject.id, context.subject.item_uid,
                                     read_prepared(value.target, config)};
             } else if constexpr (std::is_same_v<Outcome, OrderOutcome>) {
@@ -225,7 +216,7 @@ std::optional<ResolvedOutcome> resolve_leaf(const OutcomeValue &outcome, Prepare
                     resolve_destination(read_prepared(value.destination, config), preparation);
                 const auto &subject = read_prepared(value.subject, config);
                 if (std::holds_alternative<DropSelf>(subject)) {
-                    require_self(context);
+                    require_self(context.subject);
                     return ResolvedSelfDrop{context.subject.id, placement, destination};
                 }
                 const auto &drop = std::get<DropItem>(subject);
@@ -243,7 +234,7 @@ std::optional<ResolvedOutcome> resolve_leaf(const OutcomeValue &outcome, Prepare
                 }
                 if (const auto *global = std::get_if<GlobalSpace>(&space))
                     return ResolvedSpaceOutcome{{}, global->space_uid};
-                require_self(context);
+                require_self(context.subject);
                 return ResolvedInventory{context.subject.id,
                                          std::get<InventorySpace>(space).space_uid};
             } else if constexpr (std::is_same_v<Outcome, SpaceResetOutcome>) {
@@ -267,7 +258,7 @@ void resolve_group(std::span<const OutcomeLeaf> leaves, PreparedTable &table,
         if (std::holds_alternative<RemoveOutcome>(leaf.value) ||
             std::holds_alternative<ReplaceOutcome>(leaf.value) ||
             std::holds_alternative<CounterTransferOutcome>(leaf.value))
-            require_self(preparation.context);
+            require_self(preparation.context.subject);
         if (!gate(leaf.available, preparation))
             continue;
         auto resolved = resolve_leaf(leaf.value, table, preparation);
@@ -277,6 +268,18 @@ void resolve_group(std::span<const OutcomeLeaf> leaves, PreparedTable &table,
 }
 
 } // namespace
+
+ResolvedCounter prepare_counter_outcome(const RuntimeItem &subject, const CounterOutcome &outcome,
+                                        const GameConfig &config) {
+    require_self(subject);
+    const auto uid = read_prepared(outcome.counter_uid, config);
+    if (!config.has_counter(uid))
+        throw EngineError::domain(
+            DomainTag::counter_missing,
+            {{"itemId", subject.id}, {"counterUid", (uid).value}, {"reason", "missing-counter"}},
+            "Counter is missing from the project catalog.");
+    return {subject.id, subject.item_uid, uid, read_prepared(outcome.delta, config)};
+}
 
 PreparedTable prepare_table(const RuntimeState &facts, const TableContext &context,
                             const OutcomeProgram &program, const GameConfig &config,

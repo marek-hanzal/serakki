@@ -8,6 +8,11 @@ namespace serakki {
 class EngineProfile;
 class GameConfig;
 
+// Tables and direct Interval pulses share Self/catalog/operand error precedence.
+[[nodiscard]] ResolvedCounter prepare_counter_outcome(const RuntimeItem &subject,
+                                                      const CounterOutcome &outcome,
+                                                      const GameConfig &config);
+
 // Resolve every selected leaf and gameplay draw before any sibling mutation.
 [[nodiscard]] PreparedTable prepare_table(const RuntimeState &facts, const TableContext &context,
                                           const OutcomeProgram &program, const GameConfig &config,
