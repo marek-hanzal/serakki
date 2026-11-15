@@ -121,7 +121,7 @@ it("keeps the original save precondition when an external update leaves the same
 		...state.notes[0]!,
 		content: "External work",
 		itemUids: [
-			"wood",
+			102,
 		],
 		updatedAtMs: 2,
 	};
@@ -164,7 +164,7 @@ it("closes a successfully saved edit that removes its own scope link", async () 
 		content: "Saved elsewhere",
 		resourceUids: [],
 		itemUids: [
-			"water",
+			101,
 		],
 	});
 	expect(fixture.host.querySelector('[data-ui="StudioNote"]')).toBeNull();

@@ -11,7 +11,7 @@ export const SpaceDetailReference = ({
 	spaceUid,
 }: {
 	readonly children: ReactNode;
-	readonly spaceUid: string;
+	readonly spaceUid: number;
 }) => {
 	const studioEntry = useStudioEntry();
 

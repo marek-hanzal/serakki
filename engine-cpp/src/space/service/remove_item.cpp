@@ -10,7 +10,7 @@
 
 namespace serakki {
 std::expected<std::pmr::vector<EngineFact>, OutcomeFailure>
-remove_item(RuntimeDraft &draft, const IdentityText &item_id, const GameConfig &config) {
+remove_item(RuntimeDraft &draft, RuntimeId item_id, const GameConfig &config) {
     for (std::size_t index = 0; index < draft.state.jobs.size(); ++index) {
         if (draft.state.jobs.at(index).owner_item_id == item_id) {
             return std::unexpected{OutcomeFailure{JobOwnerBusyFailure{item_id, draft.state.jobs},

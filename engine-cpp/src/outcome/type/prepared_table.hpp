@@ -16,21 +16,21 @@ struct TableContext {
     const RuntimeItem &subject;
     BoardLocation origin, placement_origin;
     const RuntimeState &context_state;
-    // Omitted IdentityText is the optional captured interaction target.
-    IdentityText interaction_target_id;
+    // Omitted RuntimeId is the optional captured interaction target.
+    RuntimeId interaction_target_id{};
 };
 
 struct ResolvedDropPrevious {
-    IdentityText space;
+    RuntimeId space{};
 };
 struct ResolvedDropParent {
-    IdentityText origin_space;
+    RuntimeId origin_space{};
 };
 struct ResolvedDropSpace {
     Symbol space_uid;
 };
 struct ResolvedDropInventory {
-    IdentityText owner_item_id;
+    RuntimeId owner_item_id{};
     Symbol space_uid;
     bool owner_is_self;
 };
@@ -44,24 +44,24 @@ struct ResolvedItemDrop {
     std::optional<DropTarget> target;
 };
 struct ResolvedSelfDrop {
-    IdentityText owner_item_id;
+    RuntimeId owner_item_id{};
     Placement placement;
     std::optional<ResolvedDropDestination> destination;
 };
 struct ResolvedCounter {
-    IdentityText item_id;
+    RuntimeId item_id{};
     Symbol item_uid, counter_uid;
     CounterNumber delta;
 };
 struct ResolvedCounterTransfer {
-    IdentityText owner_item_id;
+    RuntimeId owner_item_id{};
     Symbol counter_uid;
 };
 struct ResolvedTime {
     GameTime time;
 };
 struct ResolvedAtmosphere {
-    IdentityText space;
+    RuntimeId space{};
     Symbol atmosphere_uid;
     double duration;
 };
@@ -69,14 +69,14 @@ struct ResolvedPlaylist {
     Symbol playlist_uid;
 };
 struct ResolvedRemove {
-    IdentityText owner_item_id;
+    RuntimeId owner_item_id{};
 };
 struct ResolvedReplace {
-    IdentityText owner_item_id;
+    RuntimeId owner_item_id{};
     Symbol item_uid;
 };
 struct ResolvedMove {
-    IdentityText owner_item_id;
+    RuntimeId owner_item_id{};
     Symbol owner_item_uid;
     std::optional<Selector> target;
 };
@@ -84,7 +84,7 @@ struct OrderCandidateRange {
     std::uint32_t begin{}, count{};
 };
 struct ResolvedOrder {
-    IdentityText self_item_id;
+    RuntimeId self_item_id{};
     Symbol production_uid;
     const RuntimeState *subject_state;
     const RuntimeState *condition_context_state;
@@ -92,15 +92,15 @@ struct ResolvedOrder {
 };
 struct ResolvedSpaceOutcome {
     // Global UID is resolved during application. Previous pins its exact instance.
-    IdentityText space;
+    RuntimeId space{};
     Symbol space_uid;
 };
 struct ResolvedInventory {
-    IdentityText owner_item_id;
+    RuntimeId owner_item_id{};
     Symbol space_uid;
 };
 struct ResolvedSpaceReset {
-    IdentityText space;
+    RuntimeId space{};
     Symbol space_uid, target_space_uid;
 };
 using ResolvedOutcome =
@@ -131,7 +131,7 @@ class PreparedTable {
 
     const RuntimeState &condition_snapshot;
     BoardLocation origin, placement_origin;
-    IdentityText origin_item_id;
+    RuntimeId origin_item_id{};
     std::pmr::vector<ResolvedOutcome> outcomes;
     std::pmr::vector<RuntimeItem> candidates;
 

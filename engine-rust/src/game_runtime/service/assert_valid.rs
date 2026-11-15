@@ -1,14 +1,11 @@
 use std::collections::{BTreeMap, HashMap, HashSet, hash_map::Entry};
 use std::rc::Rc;
 
-use serde::Deserialize;
-
 use crate::atmosphere_validation;
-use crate::board_geometry::BoardGeometry;
 use crate::counter_validation;
 use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
-use crate::game_persistence::CheckpointState;
+use crate::game_persistence::{Checkpoint, CheckpointState};
 use crate::game_runtime::ItemPopulation;
 use crate::inventory_validation;
 use crate::job::Job;
@@ -17,21 +14,15 @@ use crate::runtime_check_result::{RuntimeCheckIssue, RuntimeCheckResult};
 use crate::runtime_item::RuntimeItem;
 use crate::schedule_validation;
 
-fn invalid_definition(error: impl std::fmt::Display) -> EngineError {
-    EngineError::new(ErrorKind::InvalidRuntime, error.to_string())
-}
-
 fn check_item_ids(state: &CheckpointState, issues: &mut Vec<RuntimeCheckIssue>) {
     let mut counts = HashMap::with_capacity(state.items.len());
     for item in state.items.iter() {
-        *counts.entry(item.id.as_str()).or_insert(0_usize) += 1;
+        *counts.entry(&item.id).or_insert(0_usize) += 1;
     }
     let mut seen = HashSet::new();
     for item in state.items.iter() {
-        if counts[item.id.as_str()] > 1 && seen.insert(item.id.as_str()) {
-            issues.push(RuntimeCheckIssue::DuplicateItemId {
-                item_id: item.id.clone(),
-            });
+        if counts[&item.id] > 1 && seen.insert(&item.id) {
+            issues.push(RuntimeCheckIssue::DuplicateItemId { item_id: item.id });
         }
     }
 }
@@ -44,10 +35,10 @@ fn check_locations(
     let mut by_location: HashMap<_, usize> = HashMap::with_capacity(state.items.len());
     // Valid cells retain just their first ordinal. Allocate occupant lists only for actual
     // conflicts; sorting by first ordinal preserves diagnostic order without N singleton Vecs.
-    let mut conflicts: BTreeMap<usize, Vec<String>> = BTreeMap::new();
+    let mut conflicts: BTreeMap<usize, Vec<u64>> = BTreeMap::new();
     for (index, item) in state.items.iter().enumerate() {
         let key = (
-            item.location.space.as_str(),
+            &item.location.space,
             item.location.position.x,
             item.location.position.y,
         );
@@ -56,8 +47,8 @@ fn check_locations(
                 let first = *entry.get();
                 conflicts
                     .entry(first)
-                    .or_insert_with(|| vec![state.items[first].id.clone()])
-                    .push(item.id.clone());
+                    .or_insert_with(|| vec![state.items[first].id])
+                    .push(item.id);
             }
             Entry::Vacant(entry) => {
                 entry.insert(index);
@@ -70,18 +61,16 @@ fn check_locations(
             location: state.items[first].location.clone(),
         });
     }
-    let mut geometry_by_space: HashMap<_, Option<BoardGeometry>> =
-        HashMap::with_capacity(state.space_uid_by_instance.len());
+    let mut geometry_by_space: HashMap<_, Option<&crate::board_geometry::BoardGeometry>> =
+        HashMap::with_capacity(state.spaces.len());
     for item in state.items.iter() {
-        let geometry = match geometry_by_space.entry(item.location.space.as_str()) {
+        let geometry = match geometry_by_space.entry(&item.location.space) {
             Entry::Occupied(entry) => entry.into_mut(),
             Entry::Vacant(entry) => entry.insert(
                 state
-                    .space_uid_by_instance
-                    .get(&item.location.space)
+                    .space_definition(&item.location.space)
                     .and_then(|uid| config.spaces.get(uid))
-                    .map(|source| BoardGeometry::deserialize(source).map_err(invalid_definition))
-                    .transpose()?,
+                    .map(|definition| &definition.geometry),
             ),
         };
         if geometry
@@ -89,7 +78,7 @@ fn check_locations(
             .is_some_and(|geometry| !geometry.is_cell(&item.location.position))
         {
             issues.push(RuntimeCheckIssue::LocationUnavailable {
-                item_id: item.id.clone(),
+                item_id: item.id,
                 location: item.location.clone(),
             });
         }
@@ -124,7 +113,7 @@ impl<'a> CheckScope<'a> {
         // Shared strong identity proves the paid population; live owner definitions
         // remain its other inputs under this Engine's unchanged Config.
         scope.previous_jobs = Rc::ptr_eq(&before.jobs, &state.jobs).then_some(&before.jobs);
-        scope.same_locations = before.space_uid_by_instance == state.space_uid_by_instance;
+        scope.same_locations = before.spaces == state.spaces;
         scope.same_inventories = scope.same_locations
             && before.current_space == state.current_space
             && before.previous_space == state.previous_space;
@@ -147,9 +136,7 @@ impl<'a> CheckScope<'a> {
             if before.location != item.location {
                 scope.same_locations = false;
             }
-            if before.inventories != item.inventories
-                || before.location.space != item.location.space
-            {
+            if before.location.space != item.location.space {
                 scope.same_inventories = false;
             }
         }
@@ -166,7 +153,7 @@ impl<'a> CheckScope<'a> {
         // Both live handles pin the complete admitted map, including f64 transition fields.
         // Presence is part of the proof: None never aliases a present empty map.
         self.previous.is_none_or(|before| {
-            !Rc::ptr_eq(&before.space_uid_by_instance, &state.space_uid_by_instance)
+            !Rc::ptr_eq(&before.spaces, &state.spaces)
                 || match (&before.atmosphere_by_space, &state.atmosphere_by_space) {
                     (None, None) => false,
                     (Some(before), Some(current)) => !Rc::ptr_eq(before, current),
@@ -190,6 +177,16 @@ pub(crate) fn assert_successor_valid(
     previous: Option<&CheckpointState>,
     population: Option<&ItemPopulation>,
 ) -> Result<(), EngineError> {
+    if state.current_space != 0
+        && state
+            .find_space(0, config.start.current_space_uid)
+            .is_none()
+    {
+        return Err(EngineError::new(
+            ErrorKind::InvalidRuntime,
+            "Started world requires its canonical global home Space.",
+        ));
+    }
     let scope = CheckScope::new(state, previous);
     // Missing definitions precede every issue category. Borrow directly instead of retaining
     // an N-entry definition vector; only changed payloads need a later schedule lookup.
@@ -216,9 +213,7 @@ pub(crate) fn assert_successor_valid(
     {
         result
             .issues
-            .push(RuntimeCheckIssue::CurrentPlaylistMissing {
-                playlist_uid: uid.clone(),
-            });
+            .push(RuntimeCheckIssue::CurrentPlaylistMissing { playlist_uid: *uid });
     }
     if !scope.same_inventories {
         result
@@ -261,9 +256,55 @@ fn definition<'a>(
         EngineError::domain(
             DomainError::ItemNotFound {
                 item_id: None,
-                item_uid: Some(item.item_uid.clone()),
+                item_uid: Some(item.item_uid),
             },
             format!("Item {} is missing.", item.item_uid),
         )
     })
+}
+
+/// Restore and public native mutation admit the one identity namespace. References
+/// are checked by their semantic owners; only independently issued values enter here.
+pub(crate) fn assert_identity_values(
+    state: &CheckpointState,
+    cursor: u64,
+) -> Result<(), EngineError> {
+    const MAX: u64 = crate::runtime_identity::MAX_RUNTIME_ID;
+    if cursor > MAX {
+        return Err(EngineError::new(
+            ErrorKind::InvalidRuntime,
+            "Runtime identity cursor is invalid.",
+        ));
+    }
+    let mut issued = HashSet::new();
+    let mut admit = |id: u64| {
+        if id == 0 || id > cursor || !issued.insert(id) {
+            Err(EngineError::new(
+                ErrorKind::InvalidRuntime,
+                "Runtime identities must be unique across roles and within the cursor.",
+            ))
+        } else {
+            Ok(())
+        }
+    };
+    for item in state.items.iter() {
+        admit(item.id)?;
+        admit(item.revision)?;
+        if let Some(hold) = item.item_hold_id {
+            admit(hold)?;
+        }
+    }
+    for job in state.jobs.iter() {
+        admit(job.id)?;
+    }
+    for space in state.spaces.iter() {
+        admit(space.id)?;
+    }
+    Ok(())
+}
+
+pub fn assert_checkpoint(checkpoint: &Checkpoint, config: &GameConfig) -> Result<(), EngineError> {
+    assert_identity_values(&checkpoint.state, checkpoint.identity_cursor)?;
+    crate::game_random::WorldRandom::new(checkpoint.random)?;
+    assert_valid(&checkpoint.state, config)
 }

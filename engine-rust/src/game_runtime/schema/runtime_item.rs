@@ -2,7 +2,6 @@ use std::ops::{Deref, DerefMut};
 use std::rc::Rc;
 
 use serde::{Deserialize, Deserializer, Serialize};
-use serde_json::Value;
 
 use crate::counter::CounterState;
 use crate::engine_error::{EngineError, ErrorKind};
@@ -25,12 +24,12 @@ where
 #[serde(transparent)]
 pub struct RuntimeItem(Rc<RuntimeItemFields>);
 
-/// Canonical live fields with a portable codec; the session revision is never saved.
+/// Revisions are persistent identities; only holds are removed by the save projection.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RuntimeItemFields {
-    pub id: String,
-    pub item_uid: String,
+    pub id: u64,
+    pub item_uid: u32,
     pub location: BoardLocation,
     #[serde(
         default,
@@ -43,27 +42,14 @@ pub struct RuntimeItemFields {
         deserialize_with = "deserialize_optional",
         skip_serializing_if = "Option::is_none"
     )]
-    pub inventories: Option<RuntimeRecord<String>>,
-    #[serde(
-        default,
-        deserialize_with = "deserialize_optional",
-        skip_serializing_if = "Option::is_none"
-    )]
     pub schedule: Option<ScheduleState>,
     #[serde(
         default,
         deserialize_with = "deserialize_optional",
         skip_serializing_if = "Option::is_none"
     )]
-    pub interaction_sequence: Option<u64>,
-    #[serde(
-        default,
-        deserialize_with = "deserialize_optional",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub item_hold_id: Option<String>,
-    #[serde(skip)]
-    pub revision: String,
+    pub item_hold_id: Option<u64>,
+    pub revision: u64,
 }
 
 impl Deref for RuntimeItem {
@@ -96,27 +82,24 @@ impl RuntimeItem {
             return Ok(());
         }
         Err(EngineError::blocked(
-            crate::outcome_result::OutcomeBlockReason::ItemHeld {
-                item_id: self.id.clone(),
-            },
+            crate::outcome_result::OutcomeBlockReason::ItemHeld { item_id: self.id },
             "The Item is held by an interaction.",
         ))
     }
 
-    pub fn terminal_snapshot(&self, config: &GameConfig) -> Result<Value, EngineError> {
-        let definition = config.items.get(&self.item_uid).ok_or_else(|| {
-            EngineError::new(
+    pub fn terminal_snapshot(&self, config: &GameConfig) -> Result<Self, EngineError> {
+        if !config.items.contains_key(&self.item_uid) {
+            return Err(EngineError::new(
                 ErrorKind::InvalidRuntime,
                 "Removed Item definition is missing.",
-            )
-        })?;
-        let mut snapshot = serde_json::to_value(self).expect("Admitted Item fields serialize");
-        let object = snapshot
-            .as_object_mut()
-            .expect("RuntimeItem serializes as an object");
-        object.remove("itemUid");
-        object.insert("item".into(), definition.source.clone());
-        object.insert("revision".into(), Value::String(self.revision.clone()));
-        Ok(snapshot)
+            ));
+        }
+        Ok(self.clone())
+    }
+}
+
+impl From<RuntimeItemFields> for RuntimeItem {
+    fn from(fields: RuntimeItemFields) -> Self {
+        Self(Rc::new(fields))
     }
 }

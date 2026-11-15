@@ -43,7 +43,7 @@ export namespace createAtmosphereBackgroundFx {
 	export interface Owner {
 		readonly prepareFx: (
 			definitions: readonly AtmosphereLightingSchema.Type[],
-			resolveMaterialFx: (uid: string) => Effect.Effect<ArtworkMaterial, unknown>,
+			resolveMaterialFx: (uid: number) => Effect.Effect<ArtworkMaterial, unknown>,
 			/** A preview keeps the staged palette here until its whole frame is ready to publish. */
 			publishFx?: (publishPaletteFx: Effect.Effect<void>) => Effect.Effect<void, unknown>,
 		) => Effect.Effect<void, unknown>;
@@ -519,7 +519,7 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 								.with(
 									{
 										visible: true,
-										materialUid: P.select(P.string),
+										materialUid: P.select(P.number),
 									},
 									(uid) => resolveMaterialFx(uid),
 								)

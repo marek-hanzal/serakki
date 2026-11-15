@@ -15,13 +15,10 @@ export const readScheduleStateIssueFn = ({
 	for (const timer of interval) {
 		const receipt = state[timer.uid];
 		if (
-			// biome-ignore lint/plugin/review-long-condition: These checks jointly validate one saved receipt against its authored period and random ordinal.
 			receipt === undefined ||
 			!Number.isSafeInteger(receipt.remainingMs) ||
 			receipt.remainingMs <= 0 ||
-			receipt.remainingMs > timer.intervalMs ||
-			!Number.isSafeInteger(receipt.pulseSequence) ||
-			receipt.pulseSequence < 0
+			receipt.remainingMs > timer.intervalMs
 		)
 			return "invalid-phase";
 	}

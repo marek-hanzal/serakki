@@ -1,4 +1,3 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Exit, Layer, Scope } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { isMatching, P } from "ts-pattern";
@@ -10,7 +9,10 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids as U,
+	studioTestConfig,
+} from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -55,20 +57,20 @@ it("admits optional Board data through HTTP and returns only selected live item 
 		start: {
 			...studioTestConfig.start,
 			initialSpaceUids: [
-				"initial",
-				"second",
+				U.initial,
+				U.second,
 			],
 		},
 		items: {
 			...studioTestConfig.items,
-			water: {
-				...studioTestConfig.items.water,
+			[U.water]: {
+				...studioTestConfig.items[U.water],
 				interval: Array.from(
 					{
 						length: 40,
 					},
 					(_, index) => ({
-						uid: `pulse:${index}`,
+						uid: 6001 + index,
 						intervalMs: 1000,
 						type: "sequence",
 						outcome: [],
@@ -87,7 +89,7 @@ it("admits optional Board data through HTTP and returns only selected live item 
 								length: 56,
 							},
 							(_, cell) => ({
-								itemUid: "water",
+								itemUid: U.water,
 								x: cell % 13,
 								y: Math.floor(cell / 13),
 							}),
@@ -243,17 +245,33 @@ it("admits optional Board data through HTTP and returns only selected live item 
 						type: "instances",
 						result: {
 							instances: P.array({
-								itemId: P.string,
+								itemId: P.number,
 							}),
 						},
 					},
-					P._,
+					{
+						type: "runtime",
+						result: {
+							spaces: P.array({
+								id: P.number,
+								ownerId: P.number,
+								creatingDef: P.number,
+							}),
+						},
+					},
 				],
 			},
 			identities.structuredContent,
 		)
 	)
 		throw new Error("Expected live identities");
+	const spaces = identities.structuredContent.steps[1].result.spaces;
+	const home = spaces.find((space) => space.ownerId === 0 && space.creatingDef === U.initial)?.id;
+	const second = spaces.find(
+		(space) => space.ownerId === 0 && space.creatingDef === U.second,
+	)?.id;
+	if (home === undefined || second === undefined)
+		throw new Error("Missing initialized Board rooms.");
 	const itemId = identities.structuredContent.steps[0].result.instances[0]?.itemId;
 	if (itemId === undefined) throw new Error("No item");
 	const focusedFull = await client.callTool({
@@ -270,7 +288,7 @@ it("admits optional Board data through HTTP and returns only selected live item 
 			],
 		},
 	});
-	expect(JSON.stringify(focusedFull)).toContain("pulseSequence");
+	expect(JSON.stringify(focusedFull)).toContain("remainingMs");
 	const selected = await client.callTool({
 		name: "board_command",
 		arguments: {
@@ -297,7 +315,7 @@ it("admits optional Board data through HTTP and returns only selected live item 
 	expect(selectedText).toContain("Counters: none.");
 	expect(selectedText).toContain("Jobs owned by this item: none.");
 	expect(selectedText).toContain("Position:");
-	expect(selectedText).not.toMatch(/schedule|pulseSequence|inventor/iu);
+	expect(selectedText).not.toMatch(/schedule|remainingMs|inventor/iu);
 	const countersOnly = await client.callTool({
 		name: "runtime_snapshot",
 		arguments: {
@@ -318,7 +336,7 @@ it("admits optional Board data through HTTP and returns only selected live item 
 					id: "missing",
 					type: "runtime",
 					data: {
-						itemId: "absent",
+						itemId: 999991,
 						sections: [
 							"jobs",
 						],
@@ -375,9 +393,7 @@ it("admits optional Board data through HTTP and returns only selected live item 
 					type: "relocate_item",
 					data: {
 						itemId,
-						targetSpace: readSpaceInstanceIdFn({
-							spaceUid: "second",
-						}),
+						targetSpace: second,
 						x: 1,
 						y: 1,
 					},
@@ -390,12 +406,10 @@ it("admits optional Board data through HTTP and returns only selected live item 
 							itemId,
 						],
 						itemUids: [
-							"water",
-							"absent-definition",
+							U.water,
+							999992,
 						],
-						space: readSpaceInstanceIdFn({
-							spaceUid: "second",
-						}),
+						space: second,
 					},
 				},
 			],
@@ -410,16 +424,12 @@ it("admits optional Board data through HTTP and returns only selected live item 
 				status: "success",
 				result: {
 					itemId,
-					itemUid: "water",
+					itemUid: U.water,
 					previousLocation: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "initial",
-						}),
+						space: home,
 					},
 					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "second",
-						}),
+						space: second,
 						position: {
 							x: 1,
 							y: 1,
@@ -434,11 +444,9 @@ it("admits optional Board data through HTTP and returns only selected live item 
 					instances: [
 						{
 							itemId,
-							itemUid: "water",
+							itemUid: U.water,
 							location: {
-								space: readSpaceInstanceIdFn({
-									spaceUid: "second",
-								}),
+								space: second,
 								position: {
 									x: 1,
 									y: 1,

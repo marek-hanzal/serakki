@@ -12,12 +12,12 @@ import { readItemSearchTermsFn } from "~/item-definition/fn/readItemSearchTermsF
 export namespace useConnectionsSectionController {
 	export interface Props {
 		readonly filter: ItemConnectionFilterSchema.Type;
-		readonly itemUid: string;
+		readonly itemUid: number;
 	}
 	export interface Output {
 		readonly counterpart: string;
 		readonly countLabel: string;
-		readonly searchOptions: readonly StudioSearchOption[];
+		readonly searchOptions: readonly StudioSearchOption<string>[];
 		readonly filterOptions: readonly useStudioSelectController.Option<ItemConnectionFilterSchema.Type>[];
 		readonly state: StudioGraphQueryState;
 		readonly chooseCounterpartFn: (nodeId: string) => void;
@@ -122,7 +122,7 @@ export const useConnectionsSectionController = ({
 		return countState.status === "loading" ? "…" : "—";
 	};
 	const searchOptions = useMemo(() => {
-		const options = new Map<string, StudioSearchOption>();
+		const options = new Map<string, StudioSearchOption<string>>();
 		for (const item of project.config.itemById.values())
 			options.set(`item:${item.uid}`, {
 				id: `item:${item.uid}`,

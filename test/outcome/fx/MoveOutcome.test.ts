@@ -1,6 +1,8 @@
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
-import { timeConditions } from "~test/condition/support/timeConditions";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
+import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -17,10 +19,20 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
 import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
 
-const locationFn = (x: number, y: number) => ({
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
+const L = {
+	noContact: 601,
+	eligible: 602,
+	explicitSource: 603,
+	shadowedPortal: 604,
+	unmatchedSource: 605,
+	missingPrevious: 606,
+	replaceTarget: 607,
+	replacementPortal: 608,
+	fullOutput: 609,
+	surrounded: 610,
+} as const;
+const locationFn = (x: number, y: number, space: number) => ({
+	space,
 	position: {
 		x,
 		y,
@@ -50,19 +62,25 @@ const tableFn = (
 		],
 	});
 const runMoveFx = (
+	ownerItemId: number,
 	outcomes: readonly OutcomeSchema.Type[] = [
 		move,
 	],
 ) =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
+			const source = yield* readRuntimeItemByIdFx({
+				runtime,
+				itemId: ownerItemId,
+			});
+			const config = yield* GameConfigFx;
+			const definitions = config.itemById.get(source.item.uid);
+			if (definitions === undefined)
+				return yield* Effect.die(new Error("Expected immutable Move definition."));
 			const resolved = yield* resolveOutcomeTableFx({
-				definitions: {
-					uid: "moving",
-					...timeConditions,
-				},
-				ownerItemId: "moving",
-				origin: locationFn(1, 1),
+				definitions,
+				ownerItemId: source.id,
+				origin: source.location,
 				outcome: tableFn(outcomes),
 			});
 			const applied = yield* applyOutcomeTableFx({
@@ -77,7 +95,7 @@ const runMoveFx = (
 				[
 					{
 						type: "outcome:applied" as const,
-						originItemId: "moving",
+						originItemId: source.id,
 						effects: applied.effects,
 					},
 				],
@@ -124,9 +142,12 @@ const surroundFx = (free: readonly string[]) =>
 			free.includes(`${x},${y}`)
 				? Effect.succeed(undefined)
 				: spawnItemFx({
-						id: `blocker:${x}:${y}`,
-						itemUid: "blocker",
-						location: locationFn(x, y),
+						itemUid: U.blocker,
+						spaceUid: U.home,
+						position: {
+							x: x,
+							y: y,
+						},
 					}),
 	);
 
@@ -135,20 +156,28 @@ describe("Move outcome", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({
-					id: "moving",
-					itemUid: "source",
-					location: locationFn(1, 1),
+					itemUid: U.source,
+					spaceUid: U.home,
+					position: {
+						x: 1,
+						y: 1,
+					},
 				});
 				yield* surroundFx([
 					"2,1",
 				]);
 				yield* spawnItemFx({
-					id: "distant-blocker",
-					itemUid: "blocker",
-					location: locationFn(4, 4),
+					itemUid: U.blocker,
+					spaceUid: U.home,
+					position: {
+						x: 4,
+						y: 4,
+					},
 				});
 				const candidates = yield* createItemQueryCandidatesFx(yield* readRuntimeFx());
-				yield* runMoveFx().pipe(Effect.provideService(ItemQueryCandidatesFx, candidates));
+				yield* runMoveFx(source.id).pipe(
+					Effect.provideService(ItemQueryCandidatesFx, candidates),
+				);
 				return {
 					source,
 					transition: yield* (yield* CommittedTransitionsFx).read,
@@ -161,11 +190,11 @@ describe("Move outcome", () => {
 							height: 5,
 						},
 						rule: {
-							uid: "interaction:ff0dd005b78f3c92d0812611",
+							uid: L.noContact,
 							on: "apply" as const,
 							selector: {
 								type: "item",
-								itemUid: "target",
+								itemUid: U.target,
 							},
 							dragged: {
 								type: "roll-set",
@@ -198,7 +227,7 @@ describe("Move outcome", () => {
 												outcome: [
 													{
 														type: "replace",
-														itemUid: "result",
+														itemUid: U.result,
 													},
 												],
 											},
@@ -211,22 +240,22 @@ describe("Move outcome", () => {
 				}),
 			),
 		);
-		const moved = result.transition.runtime.items.find((item) => item.id === "moving")!;
-		expect(moved.location).toEqual(locationFn(2, 1));
+		const moved = result.transition.runtime.items.find((item) => item.id === result.source.id)!;
+		expect(moved.location).toEqual(locationFn(2, 1, result.source.location.space));
 		expect(result.transition.events).toContainEqual(
 			expect.objectContaining({
 				type: "item:moved",
-				itemId: "moving",
-				previousLocation: locationFn(1, 1),
-				location: locationFn(2, 1),
+				itemId: result.source.id,
+				previousLocation: locationFn(1, 1, result.source.location.space),
+				location: locationFn(2, 1, result.source.location.space),
 			}),
 		);
 		expect(result.transition.events).toContainEqual(
 			expect.objectContaining({
 				type: "item:placed",
-				itemId: "moving",
-				previousLocation: locationFn(1, 1),
-				location: locationFn(2, 1),
+				itemId: result.source.id,
+				previousLocation: locationFn(1, 1, result.source.location.space),
+				location: locationFn(2, 1, result.source.location.space),
 			}),
 		);
 	});
@@ -234,21 +263,31 @@ describe("Move outcome", () => {
 	it("interactions with an eligible occupied cell through the standard directional interaction", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: "moving",
-					itemUid: "source",
-					location: locationFn(1, 1),
+				const source = yield* spawnItemFx({
+					itemUid: U.source,
+					spaceUid: U.home,
+					position: {
+						x: 1,
+						y: 1,
+					},
 				});
 				yield* surroundFx([
 					"2,1",
 				]);
-				yield* spawnItemFx({
-					id: "prey",
-					itemUid: "target",
-					location: locationFn(2, 1),
+				const target = yield* spawnItemFx({
+					itemUid: U.target,
+					spaceUid: U.home,
+					position: {
+						x: 2,
+						y: 1,
+					},
 				});
-				yield* runMoveFx();
-				return yield* (yield* CommittedTransitionsFx).read;
+				yield* runMoveFx(source.id);
+				return {
+					...(yield* (yield* CommittedTransitionsFx).read),
+					source,
+					target,
+				};
 			}).pipe(
 				useGameFx({
 					config: createInteractionTestConfig({
@@ -257,11 +296,11 @@ describe("Move outcome", () => {
 							height: 3,
 						},
 						rule: {
-							uid: "interaction:771412ce39e58419fcf6ad0a",
+							uid: L.eligible,
 							on: "apply" as const,
 							selector: {
 								type: "item",
-								itemUid: "target",
+								itemUid: U.target,
 							},
 							dragged: {
 								type: "roll-set",
@@ -294,7 +333,7 @@ describe("Move outcome", () => {
 												outcome: [
 													{
 														type: "replace",
-														itemUid: "result",
+														itemUid: U.result,
 													},
 												],
 											},
@@ -307,24 +346,24 @@ describe("Move outcome", () => {
 				}),
 			),
 		);
-		expect(result.runtime.items.some((item) => item.id === "moving")).toBe(false);
-		expect(result.runtime.items.some((item) => item.id === "prey")).toBe(false);
-		expect(result.runtime.items.find((item) => item.item.uid === "result")?.location).toEqual(
-			locationFn(2, 1),
+		expect(result.runtime.items.some((item) => item.id === result.source.id)).toBe(false);
+		expect(result.runtime.items.some((item) => item.id === result.target.id)).toBe(false);
+		expect(result.runtime.items.find((item) => item.item.uid === U.result)?.location).toEqual(
+			locationFn(2, 1, result.source.location.space),
 		);
 		expect(result.events).toContainEqual(
 			expect.objectContaining({
 				type: "item:moved",
-				itemId: "moving",
-				previousLocation: locationFn(1, 1),
-				location: locationFn(2, 1),
+				itemId: result.source.id,
+				previousLocation: locationFn(1, 1, result.source.location.space),
+				location: locationFn(2, 1, result.source.location.space),
 			}),
 		);
 		expect(result.events).toContainEqual(
 			expect.objectContaining({
 				type: "item:interacted",
-				sourceItemId: "moving",
-				targetItemId: "prey",
+				sourceItemId: result.source.id,
+				targetItemId: result.target.id,
 				via: "move",
 			}),
 		);
@@ -337,11 +376,11 @@ describe("Move outcome", () => {
 				height: 3,
 			},
 			rule: {
-				uid: "interaction:de3fb8add23d88cff104fa32",
+				uid: L.explicitSource,
 				on: "apply" as const,
 				selector: {
 					type: "item",
-					itemUid: "target",
+					itemUid: U.target,
 				},
 				dragged: {
 					type: "roll-set",
@@ -364,9 +403,9 @@ describe("Move outcome", () => {
 				},
 			},
 		});
-		config.items.target.interactions = [
+		config.items[U.target].interactions = [
 			{
-				uid: "interaction:defcdce9298144b18cd91ec3",
+				uid: L.shadowedPortal,
 				on: "receive" as const,
 				selector: {
 					type: "any",
@@ -387,7 +426,7 @@ describe("Move outcome", () => {
 											placement: "drop",
 											destination: {
 												type: "space",
-												spaceUid: "room-7",
+												spaceUid: U.room7,
 											},
 										},
 									],
@@ -400,32 +439,42 @@ describe("Move outcome", () => {
 		];
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: "moving",
-					itemUid: "source",
-					location: locationFn(1, 1),
+				const source = yield* spawnItemFx({
+					itemUid: U.source,
+					spaceUid: U.home,
+					position: {
+						x: 1,
+						y: 1,
+					},
 				});
 				yield* surroundFx([
 					"2,1",
 				]);
-				yield* spawnItemFx({
-					id: "portal",
-					itemUid: "target",
-					location: locationFn(2, 1),
+				const target = yield* spawnItemFx({
+					itemUid: U.target,
+					spaceUid: U.home,
+					position: {
+						x: 2,
+						y: 1,
+					},
 				});
-				yield* runMoveFx();
-				return yield* (yield* CommittedTransitionsFx).read;
+				yield* runMoveFx(source.id);
+				return {
+					...(yield* (yield* CommittedTransitionsFx).read),
+					source,
+					target,
+				};
 			}).pipe(
 				useGameFx({
 					config,
 				}),
 			),
 		);
-		expect(result.runtime.items.some((item) => item.id === "moving")).toBe(false);
-		expect(result.runtime.items.find((item) => item.id === "portal")?.location).toMatchObject({
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
+		expect(result.runtime.items.some((item) => item.id === result.source.id)).toBe(false);
+		expect(
+			result.runtime.items.find((item) => item.id === result.target.id)?.location,
+		).toMatchObject({
+			space: result.source.location.space,
 		});
 		expect(result.events).toContainEqual(
 			expect.objectContaining({
@@ -443,11 +492,11 @@ describe("Move outcome", () => {
 				height: 3,
 			},
 			rule: {
-				uid: "interaction:7c6f06e3bf99e2602fbf50fa",
+				uid: L.unmatchedSource,
 				on: "apply" as const,
 				selector: {
 					type: "item",
-					itemUid: "result",
+					itemUid: U.result,
 				},
 				dragged: {
 					type: "roll-set",
@@ -470,9 +519,9 @@ describe("Move outcome", () => {
 				},
 			},
 		});
-		config.items.target.interactions = [
+		config.items[U.target].interactions = [
 			{
-				uid: "interaction:c2f29fe0e388e213c7502662",
+				uid: L.missingPrevious,
 				on: "receive" as const,
 				selector: {
 					type: "any",
@@ -504,19 +553,25 @@ describe("Move outcome", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({
-					id: "moving",
-					itemUid: "source",
-					location: locationFn(1, 1),
+					itemUid: U.source,
+					spaceUid: U.home,
+					position: {
+						x: 1,
+						y: 1,
+					},
 				});
 				yield* surroundFx([
 					"2,1",
 				]);
 				yield* spawnItemFx({
-					id: "portal",
-					itemUid: "target",
-					location: locationFn(2, 1),
+					itemUid: U.target,
+					spaceUid: U.home,
+					position: {
+						x: 2,
+						y: 1,
+					},
 				});
-				const attempt = yield* Effect.result(runMoveFx());
+				const attempt = yield* Effect.result(runMoveFx(source.id));
 				expect(attempt).toMatchObject({
 					_tag: "Failure",
 					failure: {
@@ -534,7 +589,7 @@ describe("Move outcome", () => {
 				}),
 			),
 		);
-		expect(result.transition.runtime.items.find((item) => item.id === "moving")).toBe(
+		expect(result.transition.runtime.items.find((item) => item.id === result.source.id)).toBe(
 			result.source,
 		);
 		expect(result.transition.events).toEqual([]);
@@ -547,11 +602,11 @@ describe("Move outcome", () => {
 				height: 3,
 			},
 			rule: {
-				uid: "interaction:dab0fe8e7bf15bc96abf85dd",
+				uid: L.replaceTarget,
 				on: "receive" as const,
 				selector: {
 					type: "item",
-					itemUid: "source",
+					itemUid: U.source,
 				},
 				receiver: {
 					type: "roll-set",
@@ -565,7 +620,7 @@ describe("Move outcome", () => {
 									outcome: [
 										{
 											type: "replace",
-											itemUid: "result",
+											itemUid: U.result,
 										},
 									],
 								},
@@ -575,12 +630,12 @@ describe("Move outcome", () => {
 				},
 			},
 		});
-		config.items.target.interactions = config.items.source.interactions;
-		delete config.items.source.interactions;
+		config.items[U.target].interactions = config.items[U.source].interactions;
+		delete config.items[U.source].interactions;
 
-		config.items.result.interactions = [
+		config.items[U.result].interactions = [
 			{
-				uid: "interaction:f0d742404f098741c987776b",
+				uid: L.replacementPortal,
 				on: "receive" as const,
 				selector: {
 					type: "any",
@@ -601,7 +656,7 @@ describe("Move outcome", () => {
 											placement: "drop",
 											destination: {
 												type: "space",
-												spaceUid: "room-7",
+												spaceUid: U.room7,
 											},
 										},
 									],
@@ -614,24 +669,34 @@ describe("Move outcome", () => {
 		];
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: "moving",
-					itemUid: "source",
-					location: locationFn(1, 1),
+				const source = yield* spawnItemFx({
+					itemUid: U.source,
+					spaceUid: U.home,
+					position: {
+						x: 1,
+						y: 1,
+					},
 				});
 				yield* surroundFx([
 					"2,1",
 				]);
-				yield* spawnItemFx({
-					id: "portal",
-					itemUid: "target",
-					location: locationFn(2, 1),
+				const target = yield* spawnItemFx({
+					itemUid: U.target,
+					spaceUid: U.home,
+					position: {
+						x: 2,
+						y: 1,
+					},
 				});
-				yield* runMoveFx([
+				yield* runMoveFx(source.id, [
 					move,
 					move,
 				]);
-				return yield* (yield* CommittedTransitionsFx).read;
+				return {
+					...(yield* (yield* CommittedTransitionsFx).read),
+					source,
+					target,
+				};
 			}).pipe(
 				useGameFx({
 					config,
@@ -639,30 +704,39 @@ describe("Move outcome", () => {
 			),
 		);
 		expect(result.events.filter((event) => event.type === "item:interacted")).toHaveLength(2);
-		expect(result.runtime.items.find((item) => item.id === "moving")?.location).toEqual({
-			...locationFn(1, 1),
-			space: readSpaceInstanceIdFn({
-				spaceUid: "room-7",
-			}),
-		});
+		expect(result.runtime.items.find((item) => item.id === result.source.id)?.location).toEqual(
+			{
+				...locationFn(1, 1, result.source.location.space),
+				space: readSpaceInstanceIdFn({
+					spaces: result.runtime.spaces,
+					spaceUid: U.room7,
+				}),
+			},
+		);
 	});
 
 	it("keeps a selected interaction's authored placement failure transactional", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: "moving",
-					itemUid: "source",
-					location: locationFn(0, 0),
+				const source = yield* spawnItemFx({
+					itemUid: U.source,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				});
 				yield* spawnItemFx({
-					id: "prey",
-					itemUid: "target",
-					location: locationFn(1, 0),
+					itemUid: U.target,
+					spaceUid: U.home,
+					position: {
+						x: 1,
+						y: 0,
+					},
 				});
 				const transitions = yield* CommittedTransitionsFx;
 				const before = yield* transitions.read;
-				const attempt = yield* Effect.result(runMoveFx());
+				const attempt = yield* Effect.result(runMoveFx(source.id));
 				return {
 					attempt,
 					before,
@@ -676,11 +750,11 @@ describe("Move outcome", () => {
 							height: 1,
 						},
 						rule: {
-							uid: "interaction:d411c50ad94ff03290516df8",
+							uid: L.fullOutput,
 							on: "apply" as const,
 							selector: {
 								type: "item",
-								itemUid: "target",
+								itemUid: U.target,
 							},
 							dragged: {
 								type: "roll-set",
@@ -706,7 +780,7 @@ describe("Move outcome", () => {
 									{
 										subject: "item" as const,
 										type: "item",
-										itemUid: "output",
+										itemUid: U.output,
 										quantity: {
 											min: 2,
 											max: 2,
@@ -733,12 +807,15 @@ describe("Move outcome", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({
-					id: "moving",
-					itemUid: "source",
-					location: locationFn(1, 1),
+					itemUid: U.source,
+					spaceUid: U.home,
+					position: {
+						x: 1,
+						y: 1,
+					},
 				});
 				yield* surroundFx([]);
-				const applied = yield* Effect.result(runMoveFx());
+				const applied = yield* Effect.result(runMoveFx(source.id));
 				expect(applied).toMatchObject({
 					_tag: "Failure",
 					failure: {
@@ -758,11 +835,11 @@ describe("Move outcome", () => {
 							height: 3,
 						},
 						rule: {
-							uid: "interaction:3e5259138379966f51bca538",
+							uid: L.surrounded,
 							on: "apply" as const,
 							selector: {
 								type: "item",
-								itemUid: "target",
+								itemUid: U.target,
 							},
 							dragged: {
 								type: "roll-set",
@@ -788,7 +865,7 @@ describe("Move outcome", () => {
 				}),
 			),
 		);
-		expect(result.transition.runtime.items.find((item) => item.id === "moving")).toBe(
+		expect(result.transition.runtime.items.find((item) => item.id === result.source.id)).toBe(
 			result.source,
 		);
 		expect(result.transition.events).toEqual([]);

@@ -9,19 +9,19 @@
 			}
 		},
 		"resources": {
-			"hero": "image:fixture"
+			"hero": 17
 		},
 		"cursors": {},
 		"materials": [
 			{
-				"uid": "material:fixture",
+				"uid": 3,
 				"title": "Fixture",
-				"artworkUid": "artwork:fixture"
+				"artworkUid": 18
 			}
 		],
 		"atmospheres": [
 			{
-				"uid": "clear",
+				"uid": 4,
 				"title": "Clear",
 				"lighting": {
 					"shadowCapacity": 1,
@@ -29,7 +29,7 @@
 				}
 			},
 			{
-				"uid": "warm",
+				"uid": 5,
 				"title": "Warm",
 				"lighting": {
 					"shadowCapacity": 1,
@@ -37,7 +37,7 @@
 				}
 			},
 			{
-				"uid": "cold",
+				"uid": 6,
 				"title": "Cold",
 				"lighting": {
 					"shadowCapacity": 1,
@@ -47,53 +47,53 @@
 		],
 		"spaces": [
 			{
-				"uid": "home",
+				"uid": 7,
 				"title": "Home",
-				"atmosphereUid": "clear",
+				"atmosphereUid": 4,
 				"width": 3,
 				"height": 1,
 				"mask": [],
 				"board": []
 			},
 			{
-				"uid": "remote",
+				"uid": 8,
 				"title": "Remote",
-				"atmosphereUid": "clear",
+				"atmosphereUid": 4,
 				"width": 2,
 				"height": 1,
 				"mask": [],
 				"board": []
 			},
 			{
-				"uid": "room",
+				"uid": 9,
 				"title": "Room",
-				"atmosphereUid": "clear",
+				"atmosphereUid": 4,
 				"width": 2,
 				"height": 1,
 				"mask": [],
 				"board": [
 					{
-						"itemUid": "token",
+						"itemUid": 16,
 						"x": 1,
 						"y": 0
 					},
 					{
-						"itemUid": "seed",
+						"itemUid": 13,
 						"x": 0,
 						"y": 0
 					}
 				]
 			},
 			{
-				"uid": "replacement",
+				"uid": 10,
 				"title": "Replacement",
-				"atmosphereUid": "cold",
+				"atmosphereUid": 6,
 				"width": 1,
 				"height": 1,
 				"mask": [],
 				"board": [
 					{
-						"itemUid": "seed",
+						"itemUid": 13,
 						"x": 0,
 						"y": 0
 					}
@@ -102,26 +102,26 @@
 		],
 		"start": {
 			"time": 720,
-			"currentSpaceUid": "home",
+			"currentSpaceUid": 7,
 			"initialSpaceUids": [
-				"home",
-				"remote"
+				7,
+				8
 			]
 		},
 		"items": {
-			"carrier": {
-				"uid": "carrier",
+			"11": {
+				"uid": 11,
 				"title": "Carrier",
 				"ui": "detail",
 				"trigger": "open",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "material:fixture"
+					"materialUid": 3
 				},
 				"conditions": [],
 				"counters": [
 					{
-						"uid": "charge",
+						"uid": 1,
 						"initial": 5,
 						"min": 0,
 						"max": 10
@@ -130,7 +130,7 @@
 				"production": {
 					"lines": [
 						{
-							"uid": "carrier-idle",
+							"uid": 12,
 							"title": "Idle",
 							"runtimeMs": 1000,
 							"ui": "default",
@@ -143,19 +143,19 @@
 					]
 				}
 			},
-			"seed": {
-				"uid": "seed",
+			"13": {
+				"uid": 13,
 				"title": "Seed",
 				"ui": "detail",
 				"trigger": "open",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "material:fixture"
+					"materialUid": 3
 				},
 				"conditions": [],
 				"counters": [
 					{
-						"uid": "quality",
+						"uid": 2,
 						"initial": 0.25,
 						"min": 0,
 						"max": 1
@@ -163,7 +163,7 @@
 				],
 				"interval": [
 					{
-						"uid": "phase",
+						"uid": 14,
 						"intervalMs": 1000,
 						"type": "sequence",
 						"outcome": []
@@ -172,7 +172,7 @@
 				"production": {
 					"lines": [
 						{
-							"uid": "seed-idle",
+							"uid": 15,
 							"title": "Idle",
 							"runtimeMs": 1000,
 							"ui": "default",
@@ -185,89 +185,111 @@
 					]
 				}
 			},
-			"token": {
-				"uid": "token",
+			"16": {
+				"uid": 16,
 				"title": "Token",
 				"ui": "detail",
 				"trigger": "open",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "material:fixture"
+					"materialUid": 3
 				},
 				"conditions": []
 			}
 		},
 		"counters": [
 			{
-				"uid": "charge",
+				"uid": 1,
 				"title": "Charge"
 			},
 			{
-				"uid": "quality",
+				"uid": 2,
 				"title": "Quality"
 			}
 		],
 		"groups": []
 	},
-	"state": {
-		"time": 720,
-		"entrySeen": false,
-		"cheats": {
-			"everEnabled": false,
-			"speedUpGameplay": false
-		},
-		"currentSpace": "[\"global\",\"home\"]",
-		"previousSpace": "[\"global\",\"remote\"]",
-		"spaceUidByInstance": {
-			"[\"global\",\"home\"]": "home",
-			"[\"global\",\"remote\"]": "remote"
-		},
-		"items": [
-			{
-				"id": "owner",
-				"itemUid": "carrier",
-				"counters": {
-					"charge": {
-						"value": 5,
-						"min": 0,
-						"max": 10
-					}
-				},
-				"location": {
-					"space": "[\"global\",\"home\"]",
-					"position": {
-						"x": 0,
-						"y": 0
-					}
-				}
-			},
-			{
-				"id": "peer",
-				"itemUid": "carrier",
-				"counters": {
-					"charge": {
-						"value": 5,
-						"min": 0,
-						"max": 10
-					}
-				},
-				"location": {
-					"space": "[\"global\",\"remote\"]",
-					"position": {
-						"x": 0,
-						"y": 0
-					}
-				}
-			}
+	"checkpoint": {
+		"sequence": 0,
+		"identityCursor": 7,
+		"random": [
+			1,
+			2,
+			3,
+			4
 		],
-		"jobs": [
-			{
-				"id": "peer-job",
-				"ownerItemId": "peer",
-				"productionUid": "carrier-idle",
-				"durationMs": 1000,
-				"remainingMs": 600
-			}
-		]
+		"state": {
+			"time": 720,
+			"entrySeen": false,
+			"cheats": {
+				"everEnabled": false,
+				"speedUpGameplay": false
+			},
+			"currentSpace": 1,
+			"previousSpace": 2,
+			"items": [
+				{
+					"id": 3,
+					"itemUid": 11,
+					"counters": {
+						"1": {
+							"value": 5,
+							"min": 0,
+							"max": 10
+						}
+					},
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 0,
+							"y": 0
+						}
+					},
+					"revision": 4
+				},
+				{
+					"id": 5,
+					"itemUid": 11,
+					"counters": {
+						"1": {
+							"value": 5,
+							"min": 0,
+							"max": 10
+						}
+					},
+					"location": {
+						"space": 2,
+						"position": {
+							"x": 0,
+							"y": 0
+						}
+					},
+					"revision": 6
+				}
+			],
+			"jobs": [
+				{
+					"id": 7,
+					"ownerItemId": 5,
+					"productionUid": 12,
+					"durationMs": 1000,
+					"remainingMs": 600
+				}
+			],
+			"spaces": [
+				{
+					"id": 1,
+					"ownerId": 0,
+					"creatingDef": 7,
+					"activeDef": 7
+				},
+				{
+					"id": 2,
+					"ownerId": 0,
+					"creatingDef": 8,
+					"activeDef": 8
+				}
+			]
+		}
 	}
 }

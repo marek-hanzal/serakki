@@ -1,4 +1,4 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { TickLayerFx } from "~/game-tick/layer/TickLayerFx";
 import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
@@ -18,7 +18,10 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { TickFx } from "~/game-tick/service/TickFx";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
-import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
+import {
+	TickFailureTestUids as T,
+	createTickFailureTestConfig,
+} from "~test/game-tick/support/createTickFailureTestConfig";
 
 describe("GameLoopLayerFx", () => {
 	it("yields a real host turn between automatic wakes even when Tick requests no delay", async () => {
@@ -59,21 +62,16 @@ describe("GameLoopLayerFx", () => {
 	it.effect("manual pause discards elapsed wall time before resuming automatic Tick", () =>
 		Effect.gen(function* () {
 			const owner = yield* spawnItemFx({
-				id: "runtime:paused-forge",
-				itemUid: "forge",
-				location: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					position: {
-						x: 0,
-						y: 0,
-					},
+				itemUid: U.forge,
+				spaceUid: U.home,
+				position: {
+					x: 0,
+					y: 0,
 				},
 			});
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				productionUid: "line:forge:run",
+				productionUid: U.line,
 			});
 			yield* Effect.gen(function* () {
 				const loop = yield* GameLoopFx;
@@ -138,18 +136,13 @@ describe("GameLoopLayerFx", () => {
 	it.effect("schedules individual accelerated steps at five-millisecond wall boundaries", () => {
 		let cheatsEnabled = false;
 		return Effect.gen(function* () {
-			yield* spawnItemFx({
-				id: "runtime:loop-forge",
-				itemUid: "forge",
+			const owner = yield* spawnItemFx({
+				itemUid: U.forge,
 
-				location: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					position: {
-						x: 0,
-						y: 0,
-					},
+				spaceUid: U.home,
+				position: {
+					x: 0,
+					y: 0,
 				},
 			});
 			yield* Effect.sync(() => {
@@ -159,8 +152,8 @@ describe("GameLoopLayerFx", () => {
 				enabled: true,
 			});
 			yield* startLineFx({
-				ownerItemId: "runtime:loop-forge",
-				productionUid: "line:forge:run",
+				ownerItemId: owner.id,
+				productionUid: U.line,
 			});
 			yield* Effect.gen(function* () {
 				yield* TestClock.adjust(9);
@@ -171,7 +164,7 @@ describe("GameLoopLayerFx", () => {
 				expect(before.time).toBe(720.0375);
 				expect(after.time).toBe(720.075);
 				expect(after.jobs).toEqual([]);
-				expect(after.items.some((item) => item.item.uid === "completionOutput")).toBe(true);
+				expect(after.items.some((item) => item.item.uid === T.completionOutput)).toBe(true);
 			}).pipe(
 				Effect.provide(GameLoopLayerFx()),
 				Effect.provide(
@@ -193,21 +186,16 @@ describe("GameLoopLayerFx", () => {
 	it.effect("commits one producer outcome on the exact fixed-step completion boundary", () =>
 		Effect.gen(function* () {
 			const owner = yield* spawnItemFx({
-				id: "runtime:loop-forge",
-				itemUid: "forge",
-				location: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					position: {
-						x: 0,
-						y: 0,
-					},
+				itemUid: U.forge,
+				spaceUid: U.home,
+				position: {
+					x: 0,
+					y: 0,
 				},
 			});
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				productionUid: "line:forge:run",
+				productionUid: U.line,
 			});
 			yield* Effect.yieldNow;
 
@@ -219,11 +207,11 @@ describe("GameLoopLayerFx", () => {
 			const transitionAtBoundary = yield* (yield* CommittedTransitionsFx).read;
 
 			expect(beforeBoundary.jobs[0]?.remainingMs).toBe(SimulationStepMs);
-			expect(beforeBoundary.items.some((item) => item.item.uid === "completionOutput")).toBe(
+			expect(beforeBoundary.items.some((item) => item.item.uid === T.completionOutput)).toBe(
 				false,
 			);
 			expect(atBoundary.jobs).toEqual([]);
-			expect(atBoundary.items.some((item) => item.item.uid === "completionOutput")).toBe(
+			expect(atBoundary.items.some((item) => item.item.uid === T.completionOutput)).toBe(
 				true,
 			);
 			expect(transitionAtBoundary.sequence).toBe(transitionBeforeBoundary.sequence + 1);

@@ -9,19 +9,19 @@
 			}
 		},
 		"resources": {
-			"hero": "image:fixture"
+			"hero": 15
 		},
 		"cursors": {},
 		"materials": [
 			{
-				"uid": "material:fixture",
+				"uid": 2,
 				"title": "Fixture",
-				"artworkUid": "artwork:fixture"
+				"artworkUid": 16
 			}
 		],
 		"atmospheres": [
 			{
-				"uid": "atmosphere:fixture",
+				"uid": 3,
 				"title": "Fixture",
 				"lighting": {
 					"shadowCapacity": 1,
@@ -31,18 +31,18 @@
 		],
 		"spaces": [
 			{
-				"uid": "home",
+				"uid": 4,
 				"title": "home",
-				"atmosphereUid": "atmosphere:fixture",
+				"atmosphereUid": 3,
 				"width": 3,
 				"height": 1,
 				"mask": [],
 				"board": []
 			},
 			{
-				"uid": "remote",
+				"uid": 5,
 				"title": "remote",
-				"atmosphereUid": "atmosphere:fixture",
+				"atmosphereUid": 3,
 				"width": 1,
 				"height": 1,
 				"mask": [],
@@ -51,25 +51,25 @@
 		],
 		"start": {
 			"time": 720,
-			"currentSpaceUid": "home",
+			"currentSpaceUid": 4,
 			"initialSpaceUids": [
-				"home",
-				"remote"
+				4,
+				5
 			]
 		},
 		"items": {
-			"clock": {
-				"uid": "clock",
+			"6": {
+				"uid": 6,
 				"title": "Clock",
 				"ui": "detail",
 				"trigger": "open",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "material:fixture"
+					"materialUid": 2
 				},
 				"counters": [
 					{
-						"uid": "pulses",
+						"uid": 1,
 						"initial": 0,
 						"min": 0,
 						"max": 100
@@ -77,11 +77,11 @@
 				],
 				"conditions": [
 					{
-						"uid": "allow",
+						"uid": 7,
 						"title": "Allowed",
 						"root": {
 							"type": "counter",
-							"counterUid": "pulses",
+							"counterUid": 1,
 							"min": 1
 						}
 					}
@@ -89,7 +89,7 @@
 				"production": {
 					"lines": [
 						{
-							"uid": "clear",
+							"uid": 11,
 							"title": "Consume blocker",
 							"runtimeMs": 100,
 							"ui": "default",
@@ -100,7 +100,7 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "blocker"
+											"itemUid": 12
 										},
 										"distance": "any"
 									}
@@ -115,13 +115,13 @@
 				},
 				"interval": [
 					{
-						"uid": "z-block",
+						"uid": 8,
 						"intervalMs": 250,
 						"type": "sequence",
 						"outcome": [
 							{
 								"type": "counter",
-								"counterUid": "pulses",
+								"counterUid": 1,
 								"delta": 1
 							},
 							{
@@ -132,7 +132,7 @@
 								"type": "item",
 								"subject": "item",
 								"placement": "drop",
-								"itemUid": "result",
+								"itemUid": 13,
 								"quantity": {
 									"min": 2,
 									"max": 2
@@ -141,50 +141,50 @@
 						]
 					},
 					{
-						"uid": "a-gated",
+						"uid": 9,
 						"intervalMs": 100,
-						"available": "allow",
+						"available": 7,
 						"type": "sequence",
 						"outcome": [
 							{
 								"type": "counter",
-								"counterUid": "pulses",
+								"counterUid": 1,
 								"delta": 2
 							}
 						]
 					},
 					{
-						"uid": "phase",
+						"uid": 10,
 						"intervalMs": 1000,
 						"type": "sequence",
 						"outcome": []
 					}
 				]
 			},
-			"blocker": {
-				"uid": "blocker",
+			"12": {
+				"uid": 12,
 				"title": "Blocker",
 				"ui": "detail",
 				"trigger": "open",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "material:fixture"
+					"materialUid": 2
 				},
 				"conditions": []
 			},
-			"result": {
-				"uid": "result",
+			"13": {
+				"uid": 13,
 				"title": "Result",
 				"ui": "detail",
 				"trigger": "open",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "material:fixture"
+					"materialUid": 2
 				},
 				"conditions": [],
 				"interval": [
 					{
-						"uid": "fresh",
+						"uid": 14,
 						"intervalMs": 100,
 						"type": "sequence",
 						"outcome": []
@@ -194,101 +194,118 @@
 		},
 		"counters": [
 			{
-				"uid": "pulses",
+				"uid": 1,
 				"title": "Pulses"
 			}
 		],
 		"groups": []
 	},
-	"state": {
-		"time": 720,
-		"entrySeen": false,
-		"cheats": {
-			"everEnabled": false,
-			"speedUpGameplay": false
-		},
-		"currentSpace": "[\"global\",\"home\"]",
-		"spaceUidByInstance": {
-			"[\"global\",\"home\"]": "home",
-			"[\"global\",\"remote\"]": "remote"
-		},
-		"items": [
-			{
-				"id": "z-sleeping",
-				"itemUid": "clock",
-				"counters": {
-					"pulses": {
-						"value": 0,
-						"min": 0,
-						"max": 100
-					}
-				},
-				"location": {
-					"space": "[\"global\",\"remote\"]",
-					"position": {
-						"x": 0,
-						"y": 0
-					}
-				},
-				"schedule": {
-					"z-block": {
-						"remainingMs": 50,
-						"pulseSequence": 0
-					},
-					"a-gated": {
-						"remainingMs": 100,
-						"pulseSequence": 0
-					},
-					"phase": {
-						"remainingMs": 1000,
-						"pulseSequence": 0
-					}
-				}
-			},
-			{
-				"id": "a-clock",
-				"itemUid": "clock",
-				"counters": {
-					"pulses": {
-						"value": 0,
-						"min": 0,
-						"max": 100
-					}
-				},
-				"location": {
-					"space": "[\"global\",\"home\"]",
-					"position": {
-						"x": 0,
-						"y": 0
-					}
-				},
-				"schedule": {
-					"z-block": {
-						"remainingMs": 50,
-						"pulseSequence": 0
-					},
-					"a-gated": {
-						"remainingMs": 100,
-						"pulseSequence": 0
-					},
-					"phase": {
-						"remainingMs": 1000,
-						"pulseSequence": 0
-					}
-				}
-			},
-			{
-				"id": "blocker",
-				"itemUid": "blocker",
-				"location": {
-					"space": "[\"global\",\"home\"]",
-					"position": {
-						"x": 1,
-						"y": 0
-					}
-				}
-			}
+	"checkpoint": {
+		"sequence": 0,
+		"identityCursor": 8,
+		"random": [
+			1,
+			2,
+			3,
+			4
 		],
-		"jobs": []
+		"state": {
+			"time": 720,
+			"entrySeen": false,
+			"cheats": {
+				"everEnabled": false,
+				"speedUpGameplay": false
+			},
+			"currentSpace": 1,
+			"items": [
+				{
+					"id": 7,
+					"itemUid": 6,
+					"counters": {
+						"1": {
+							"value": 0,
+							"min": 0,
+							"max": 100
+						}
+					},
+					"location": {
+						"space": 2,
+						"position": {
+							"x": 0,
+							"y": 0
+						}
+					},
+					"schedule": {
+						"8": {
+							"remainingMs": 50
+						},
+						"9": {
+							"remainingMs": 100
+						},
+						"10": {
+							"remainingMs": 1000
+						}
+					},
+					"revision": 8
+				},
+				{
+					"id": 3,
+					"itemUid": 6,
+					"counters": {
+						"1": {
+							"value": 0,
+							"min": 0,
+							"max": 100
+						}
+					},
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 0,
+							"y": 0
+						}
+					},
+					"schedule": {
+						"8": {
+							"remainingMs": 50
+						},
+						"9": {
+							"remainingMs": 100
+						},
+						"10": {
+							"remainingMs": 1000
+						}
+					},
+					"revision": 4
+				},
+				{
+					"id": 5,
+					"itemUid": 12,
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 1,
+							"y": 0
+						}
+					},
+					"revision": 6
+				}
+			],
+			"jobs": [],
+			"spaces": [
+				{
+					"id": 1,
+					"ownerId": 0,
+					"creatingDef": 4,
+					"activeDef": 4
+				},
+				{
+					"id": 2,
+					"ownerId": 0,
+					"creatingDef": 5,
+					"activeDef": 5
+				}
+			]
+		}
 	}
 }

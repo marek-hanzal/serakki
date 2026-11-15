@@ -18,7 +18,7 @@ export namespace useAtmospherePreviewController {
 		readonly items?: readonly ItemSchema.Type[];
 		readonly space?: Pick<SpaceSchema.Type, "width" | "height" | "mask" | "board">;
 		readonly config: GameConfig;
-		readonly resources: ReadonlyMap<string, MediaUrl>;
+		readonly resources: ReadonlyMap<number, MediaUrl>;
 		readonly zoom?: number;
 		readonly atmosphereOnly?: boolean;
 	}
@@ -88,7 +88,7 @@ export const useAtmospherePreviewController = ({
 	useEffect(() => {
 		if (runtime === undefined) return;
 		const controller = new AbortController();
-		const getResourceUrlFn = (uid: string) => {
+		const getResourceUrlFn = (uid: number) => {
 			const url = resources.get(uid);
 			if (url === undefined) throw new Error(`Preview resource ${uid} is not ready.`);
 			return url;

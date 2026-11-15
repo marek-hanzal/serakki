@@ -1,11 +1,12 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 export namespace canSubmitItemDetailLineFn {
 	export interface Props {
 		readonly detail: GameViewSchema.Detail;
 		readonly productionUid: IdSchema.Type;
-		readonly jobId?: IdSchema.Type;
+		readonly jobId?: RuntimeIdSchema.Type;
 	}
 }
 

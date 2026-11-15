@@ -8,7 +8,7 @@ import { createPackTranslationIndexFn } from "~/pack-translation/fn/createPackTr
 import { readPackTitleTranslationsFn } from "~/pack-translation/fn/readPackTitleTranslationsFn";
 import type { PackTranslationExchangeSchema } from "~/pack-translation/schema/PackTranslationExchangeSchema";
 
-import { createConfigFn } from "./PackTranslationExchange.test/createConfigFn";
+import { createConfigFn, TranslationTestUids } from "./PackTranslationExchange.test/createConfigFn";
 
 describe("Serapack translation exchange", () => {
 	it("exports live source only and replaces one complete language while pruning empty, stale and dead entries", () => {
@@ -34,7 +34,7 @@ describe("Serapack translation exchange", () => {
 				{
 					target: {
 						type: "item",
-						itemUid: "first",
+						itemUid: TranslationTestUids.first,
 						field: "title",
 					},
 					value: "Old title",
@@ -43,7 +43,7 @@ describe("Serapack translation exchange", () => {
 				{
 					target: {
 						type: "item",
-						itemUid: "removed",
+						itemUid: TranslationTestUids.removed,
 						field: "title",
 					},
 					value: "Gone",
@@ -52,7 +52,7 @@ describe("Serapack translation exchange", () => {
 				{
 					target: {
 						type: "item",
-						itemUid: "second",
+						itemUid: TranslationTestUids.second,
 						field: "description",
 					},
 					value: "second",
@@ -75,14 +75,15 @@ describe("Serapack translation exchange", () => {
 		const exported = exportPackTranslationsFn(config, "cs");
 		expect(
 			exported.entries.some(
-				({ target }) => target.type === "item" && target.itemUid === "removed",
+				({ target }) =>
+					target.type === "item" && target.itemUid === TranslationTestUids.removed,
 			),
 		).toBe(false);
 		expect(
 			exported.entries.find(
 				({ target }) =>
 					target.type === "item" &&
-					target.itemUid === "first" &&
+					target.itemUid === TranslationTestUids.first &&
 					target.field === "title",
 			)?.translation,
 		).toBe("");
@@ -97,7 +98,7 @@ describe("Serapack translation exchange", () => {
 					({ target }) =>
 						!(
 							target.type === "item" &&
-							target.itemUid === "second" &&
+							target.itemUid === TranslationTestUids.second &&
 							target.field === "description"
 						),
 				)
@@ -124,8 +125,12 @@ describe("Serapack translation exchange", () => {
 		expect(index.cs.translateGameFn("introduction", canonical.meta.introduction ?? "")).toBe(
 			"# Vítej\n\nPřesný **Markdown**.\n",
 		);
-		expect(index.cs.translateItemFn("first", "title", "Shared")).toBe("Shared");
-		expect(index.cs.translateItemFn("second", "description", "second")).toBe("second");
+		expect(index.cs.translateItemFn(TranslationTestUids.first, "title", "Shared")).toBe(
+			"Shared",
+		);
+		expect(index.cs.translateItemFn(TranslationTestUids.second, "description", "second")).toBe(
+			"second",
+		);
 		expect(index["zh-Hans"].translateGameFn("title", "Shared")).toBe("游戏");
 		expect(
 			readPackTitleTranslationsFn({
@@ -143,28 +148,28 @@ describe("Serapack translation exchange", () => {
 		const canonical = createConfigFn();
 		canonical.counters = [
 			{
-				uid: "energy:first",
+				uid: TranslationTestUids.firstEnergy,
 				title: "Energy",
 			},
 			{
-				uid: "energy:second",
+				uid: TranslationTestUids.secondEnergy,
 				title: "Energy",
 			},
 		];
-		const first = canonical.items.first;
-		const second = canonical.items.second;
+		const first = canonical.items[TranslationTestUids.first];
+		const second = canonical.items[TranslationTestUids.second];
 		if (first === undefined || second === undefined)
 			throw new Error("Missing synthetic Counter owners.");
 		first.counters = [
 			{
-				uid: "energy:first",
+				uid: TranslationTestUids.firstEnergy,
 				initial: 2,
 				min: 0,
 			},
 		];
 		second.counters = [
 			{
-				uid: "energy:second",
+				uid: TranslationTestUids.secondEnergy,
 				initial: -1,
 				max: 10,
 			},
@@ -174,16 +179,16 @@ describe("Serapack translation exchange", () => {
 			exported.entries.filter(
 				({ target }) =>
 					target.type === "condition" &&
-					target.ownerItemUid === "first" &&
-					target.conditionUid === "condition:first",
+					target.ownerItemUid === TranslationTestUids.first &&
+					target.conditionUid === TranslationTestUids.firstCondition,
 			),
 		).toHaveLength(2);
 		expect(exported.entries).toContainEqual(
 			expect.objectContaining({
 				target: {
-					ownerItemUid: "first",
+					ownerItemUid: TranslationTestUids.first,
 					type: "condition",
-					conditionUid: "condition:ruleset:second",
+					conditionUid: TranslationTestUids.unusedCondition,
 					field: "hint",
 				},
 				value: "Find water",
@@ -205,7 +210,9 @@ describe("Serapack translation exchange", () => {
 							{
 								...entry,
 								translation:
-									entry.target.counterUid === "energy:first" ? "Energie" : "Síla",
+									entry.target.counterUid === TranslationTestUids.firstEnergy
+										? "Energie"
+										: "Síla",
 							},
 						],
 					)
@@ -219,7 +226,10 @@ describe("Serapack translation exchange", () => {
 						(entry) => [
 							{
 								...entry,
-								translation: entry.target.itemUid === "first" ? "První" : "Druhý",
+								translation:
+									entry.target.itemUid === TranslationTestUids.first
+										? "První"
+										: "Druhý",
 							},
 						],
 					)
@@ -227,7 +237,7 @@ describe("Serapack translation exchange", () => {
 						{
 							target: {
 								type: "line",
-								lineUid: "line:first",
+								lineUid: TranslationTestUids.firstLine,
 								field: "title",
 							},
 						},
@@ -241,9 +251,9 @@ describe("Serapack translation exchange", () => {
 					.with(
 						{
 							target: {
-								ownerItemUid: "first",
+								ownerItemUid: TranslationTestUids.first,
 								type: "condition",
-								conditionUid: "condition:first",
+								conditionUid: TranslationTestUids.firstCondition,
 							},
 						},
 						(entry) => [
@@ -258,8 +268,8 @@ describe("Serapack translation exchange", () => {
 						{
 							target: {
 								type: "condition",
-								ownerItemUid: "second",
-								conditionUid: "condition:first",
+								ownerItemUid: TranslationTestUids.second,
+								conditionUid: TranslationTestUids.secondCondition,
 							},
 						},
 						(entry) => [
@@ -279,7 +289,7 @@ describe("Serapack translation exchange", () => {
 
 			items: {
 				...canonical.items,
-				first: {
+				[TranslationTestUids.first]: {
 					...first,
 					production:
 						first.production === undefined
@@ -294,7 +304,7 @@ describe("Serapack translation exchange", () => {
 							condition.root.type === "group"
 								? {
 										...condition.root,
-										uid: condition.root.uid + ":reparented",
+										uid: condition.root.uid + 10000,
 										children: condition.root.children.toReversed(),
 									}
 								: condition.root,
@@ -303,36 +313,62 @@ describe("Serapack translation exchange", () => {
 			},
 		});
 		const index = createPackTranslationIndexFn(reordered);
-		expect(index.cs.translateCounterFn("energy:first", "Energy")).toBe("Energie");
-		expect(index.cs.translateCounterFn("energy:second", "Energy")).toBe("Síla");
-		expect(index.cs.translateItemFn("first", "title", "Shared")).toBe("První");
-		expect(index.cs.translateItemFn("second", "title", "Shared")).toBe("Druhý");
-		expect(index.cs.translateLineFn("line:first", "title", "Shared")).toBe("První recept");
-		expect(index.cs.translateHintFn("first", "condition:first", "Find water")).toBe(
-			"Najdi vodu",
+		expect(index.cs.translateCounterFn(TranslationTestUids.firstEnergy, "Energy")).toBe(
+			"Energie",
 		);
-		expect(index.cs.translateHintFn("first", "condition:first", "Find a tool")).toBe(
-			"Najdi nástroj",
+		expect(index.cs.translateCounterFn(TranslationTestUids.secondEnergy, "Energy")).toBe(
+			"Síla",
 		);
-		expect(index.cs.translateHintFn("second", "condition:first", "Find water")).toBe(
-			"Druhá voda",
+		expect(index.cs.translateItemFn(TranslationTestUids.first, "title", "Shared")).toBe(
+			"První",
 		);
-		expect(index.cs.translateHintFn("first", "condition:ruleset:second", "Find water")).toBe(
-			"Find water",
+		expect(index.cs.translateItemFn(TranslationTestUids.second, "title", "Shared")).toBe(
+			"Druhý",
 		);
+		expect(index.cs.translateLineFn(TranslationTestUids.firstLine, "title", "Shared")).toBe(
+			"První recept",
+		);
+		expect(
+			index.cs.translateHintFn(
+				TranslationTestUids.first,
+				TranslationTestUids.firstCondition,
+				"Find water",
+			),
+		).toBe("Najdi vodu");
+		expect(
+			index.cs.translateHintFn(
+				TranslationTestUids.first,
+				TranslationTestUids.firstCondition,
+				"Find a tool",
+			),
+		).toBe("Najdi nástroj");
+		expect(
+			index.cs.translateHintFn(
+				TranslationTestUids.second,
+				TranslationTestUids.secondCondition,
+				"Find water",
+			),
+		).toBe("Druhá voda");
+		expect(
+			index.cs.translateHintFn(
+				TranslationTestUids.first,
+				TranslationTestUids.unusedCondition,
+				"Find water",
+			),
+		).toBe("Find water");
 		const reexported = exportPackTranslationsFn(reordered, "cs");
 		expect(
 			reexported.entries.find(
 				({ target, value }) =>
 					target.type === "condition" &&
-					target.conditionUid === "condition:first" &&
+					target.conditionUid === TranslationTestUids.firstCondition &&
 					value === "Find water",
 			)?.translation,
 		).toBe("Najdi vodu");
 		const changed = prepareGameConfigFn({
 			...serializeGameConfigFn(reordered),
 			counters: canonical.counters.map((counter) =>
-				counter.uid === "energy:first"
+				counter.uid === TranslationTestUids.firstEnergy
 					? {
 							...counter,
 							title: "Stamina",
@@ -342,7 +378,7 @@ describe("Serapack translation exchange", () => {
 
 			items: {
 				...canonical.items,
-				first: {
+				[TranslationTestUids.first]: {
 					...first,
 					title: "Changed",
 
@@ -351,7 +387,7 @@ describe("Serapack translation exchange", () => {
 						root:
 							condition.root.type === "group"
 								? ((ruleSet: typeof condition.root) =>
-										condition.uid === "condition:first"
+										condition.uid === TranslationTestUids.firstCondition
 											? {
 													...ruleSet,
 													children: ruleSet.children.map((rule) => ({
@@ -366,18 +402,36 @@ describe("Serapack translation exchange", () => {
 			},
 		});
 		const changedIndex = createPackTranslationIndexFn(changed);
-		expect(changedIndex.cs.translateCounterFn("energy:first", "Stamina")).toBe("Stamina");
-		expect(changedIndex.cs.translateCounterFn("energy:second", "Energy")).toBe("Síla");
-		expect(changedIndex.cs.translateItemFn("first", "title", "Changed")).toBe("Changed");
-		expect(changedIndex.cs.translateHintFn("first", "condition:first", "Changed hint")).toBe(
-			"Changed hint",
+		expect(changedIndex.cs.translateCounterFn(TranslationTestUids.firstEnergy, "Stamina")).toBe(
+			"Stamina",
 		);
-		expect(changedIndex.cs.translateHintFn("first", "condition:first", "Find water")).toBe(
-			"Find water",
+		expect(changedIndex.cs.translateCounterFn(TranslationTestUids.secondEnergy, "Energy")).toBe(
+			"Síla",
 		);
-		expect(changedIndex.cs.translateHintFn("second", "condition:first", "Find water")).toBe(
-			"Druhá voda",
+		expect(changedIndex.cs.translateItemFn(TranslationTestUids.first, "title", "Changed")).toBe(
+			"Changed",
 		);
+		expect(
+			changedIndex.cs.translateHintFn(
+				TranslationTestUids.first,
+				TranslationTestUids.firstCondition,
+				"Changed hint",
+			),
+		).toBe("Changed hint");
+		expect(
+			changedIndex.cs.translateHintFn(
+				TranslationTestUids.first,
+				TranslationTestUids.firstCondition,
+				"Find water",
+			),
+		).toBe("Find water");
+		expect(
+			changedIndex.cs.translateHintFn(
+				TranslationTestUids.second,
+				TranslationTestUids.secondCondition,
+				"Find water",
+			),
+		).toBe("Druhá voda");
 	});
 
 	it("rejects wrong-project, removed-target, stale-source and duplicate-slot files atomically", () => {
@@ -395,7 +449,7 @@ describe("Serapack translation exchange", () => {
 		const hint = exported.entries.find(
 			({ target, value }) =>
 				target.type === "condition" &&
-				target.conditionUid === "condition:first" &&
+				target.conditionUid === TranslationTestUids.firstCondition &&
 				value === "Find water",
 		);
 		if (!hint) throw new Error("Missing RuleSet hint slot.");
@@ -418,9 +472,9 @@ describe("Serapack translation exchange", () => {
 					{
 						...acceptedHint,
 						target: {
-							ownerItemUid: "first",
+							ownerItemUid: TranslationTestUids.first,
 							type: "condition",
-							conditionUid: "removed",
+							conditionUid: TranslationTestUids.removed,
 							field: "hint",
 						},
 					},

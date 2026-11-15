@@ -1,24 +1,31 @@
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
+import type { SpaceInstanceSchema } from "~/space/schema/SpaceInstanceSchema";
 
-/** Follow exact Inventory owners through canonical Board cells. */
+/** Follow owner rows through canonical Board locations, including one proposed placement. */
 export const readInventoryCycleItemsFn = ({
 	items,
+	spaces,
 	placement,
 }: {
 	readonly items: readonly RuntimeItemSchema.Type[];
+	readonly spaces: readonly SpaceInstanceSchema.Type[];
 	readonly placement?: {
 		readonly item: RuntimeItemSchema.Type;
-		readonly space: IdSchema.Type;
+		readonly space: RuntimeIdSchema.Type;
 	};
 }): ReadonlySet<RuntimeItemSchema.Type> => {
-	const ownersBySpace = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
-	for (const item of items) {
-		if (item.inventories === undefined) continue;
-		for (const space of Object.values(item.inventories ?? {}))
-			if (!ownersBySpace.has(space)) ownersBySpace.set(space, item);
+	const byId = new Map(
+		items.map((item) => [
+			item.id,
+			item,
+		]),
+	);
+	const ownersBySpace = new Map<number, RuntimeItemSchema.Type>();
+	for (const row of spaces) {
+		const owner = byId.get(row.ownerId);
+		if (owner !== undefined && !ownersBySpace.has(row.id)) ownersBySpace.set(row.id, owner);
 	}
-
 	const cycleItems = new Set<RuntimeItemSchema.Type>();
 	const settled = new Set<RuntimeItemSchema.Type>();
 	const roots =
@@ -40,7 +47,7 @@ export const readInventoryCycleItemsFn = ({
 			}
 			positions.set(owner, path.length);
 			path.push(owner);
-			const space: IdSchema.Type =
+			const space: number =
 				placement?.item === owner ? placement.space : owner.location.space;
 			owner = ownersBySpace.get(space);
 		}

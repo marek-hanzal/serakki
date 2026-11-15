@@ -9,25 +9,25 @@
 			}
 		},
 		"resources": {
-			"hero": "image:fixture"
+			"hero": 16
 		},
 		"cursors": {},
 		"materials": [
 			{
-				"uid": "material:fixture",
+				"uid": 2,
 				"title": "Fixture",
-				"artworkUid": "artwork:fixture"
+				"artworkUid": 17
 			}
 		],
 		"atmospheres": [
 			{
-				"uid": "dark",
+				"uid": 3,
 				"title": "Dark",
 				"lighting": {
 					"shadowCapacity": 1,
 					"phases": [
 						{
-							"uid": "night",
+							"uid": 4,
 							"title": "night",
 							"time": 0,
 							"blend": {
@@ -51,13 +51,13 @@
 				}
 			},
 			{
-				"uid": "blue",
+				"uid": 5,
 				"title": "Blue",
 				"lighting": {
 					"shadowCapacity": 1,
 					"phases": [
 						{
-							"uid": "all-blue",
+							"uid": 6,
 							"title": "all-blue",
 							"time": 0,
 							"blend": {
@@ -81,13 +81,13 @@
 				}
 			},
 			{
-				"uid": "cycle",
+				"uid": 7,
 				"title": "Cycle",
 				"lighting": {
 					"shadowCapacity": 1,
 					"phases": [
 						{
-							"uid": "night",
+							"uid": 8,
 							"title": "night",
 							"time": 0.1,
 							"blend": {
@@ -108,7 +108,7 @@
 							}
 						},
 						{
-							"uid": "noon",
+							"uid": 9,
 							"title": "noon",
 							"time": 720,
 							"blend": {
@@ -129,7 +129,7 @@
 							}
 						},
 						{
-							"uid": "evening",
+							"uid": 10,
 							"title": "evening",
 							"time": 1080,
 							"blend": {
@@ -155,11 +155,11 @@
 		],
 		"spaces": [
 			{
-				"uid": "home",
+				"uid": 11,
 				"title": "home",
 				"width": 5,
 				"height": 1,
-				"atmosphereUid": "dark",
+				"atmosphereUid": 3,
 				"mask": [
 					{
 						"x": 3,
@@ -169,59 +169,59 @@
 				"board": []
 			},
 			{
-				"uid": "remote",
+				"uid": 12,
 				"title": "remote",
 				"width": 5,
 				"height": 1,
-				"atmosphereUid": "blue",
+				"atmosphereUid": 5,
 				"mask": [],
 				"board": []
 			},
 			{
-				"uid": "cycle-room",
+				"uid": 13,
 				"title": "cycle-room",
 				"width": 5,
 				"height": 1,
-				"atmosphereUid": "cycle",
+				"atmosphereUid": 7,
 				"mask": [],
 				"board": []
 			}
 		],
 		"start": {
 			"time": 720,
-			"currentSpaceUid": "home",
+			"currentSpaceUid": 11,
 			"initialSpaceUids": [
-				"home",
-				"remote"
+				11,
+				12
 			]
 		},
 		"items": {
-			"observer": {
-				"uid": "observer",
+			"14": {
+				"uid": 14,
 				"title": "observer",
 				"ui": "detail",
 				"trigger": "open",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "material:fixture"
+					"materialUid": 2
 				},
 				"conditions": [
 					{
-						"uid": "cycle-noon",
+						"uid": 15,
 						"title": "Cycle noon",
 						"root": {
 							"type": "atmosphere-phase",
 							"space": {
 								"type": "origin"
 							},
-							"atmosphereUid": "cycle",
-							"phaseUid": "noon"
+							"atmosphereUid": 7,
+							"phaseUid": 9
 						}
 					}
 				],
 				"counters": [
 					{
-						"uid": "marks",
+						"uid": 1,
 						"initial": 0,
 						"min": 0,
 						"max": 100
@@ -231,63 +231,85 @@
 		},
 		"counters": [
 			{
-				"uid": "marks",
+				"uid": 1,
 				"title": "Marks"
 			}
 		],
 		"groups": []
 	},
-	"state": {
-		"time": 720,
-		"entrySeen": false,
-		"cheats": {
-			"everEnabled": false,
-			"speedUpGameplay": false
-		},
-		"currentSpace": "[\"global\",\"home\"]",
-		"previousSpace": "[\"global\",\"remote\"]",
-		"spaceUidByInstance": {
-			"[\"global\",\"home\"]": "home",
-			"[\"global\",\"remote\"]": "remote"
-		},
-		"items": [
-			{
-				"id": "observer",
-				"itemUid": "observer",
-				"location": {
-					"space": "[\"global\",\"home\"]",
-					"position": {
-						"x": 2,
-						"y": 0
-					}
-				},
-				"counters": {
-					"marks": {
-						"value": 0,
-						"min": 0,
-						"max": 100
-					}
-				}
-			},
-			{
-				"id": "peer",
-				"itemUid": "observer",
-				"location": {
-					"space": "[\"global\",\"remote\"]",
-					"position": {
-						"x": 0,
-						"y": 0
-					}
-				},
-				"counters": {
-					"marks": {
-						"value": 0,
-						"min": 0,
-						"max": 100
-					}
-				}
-			}
+	"checkpoint": {
+		"sequence": 0,
+		"identityCursor": 6,
+		"random": [
+			1,
+			2,
+			3,
+			4
 		],
-		"jobs": []
+		"state": {
+			"time": 720,
+			"entrySeen": false,
+			"cheats": {
+				"everEnabled": false,
+				"speedUpGameplay": false
+			},
+			"currentSpace": 1,
+			"previousSpace": 2,
+			"items": [
+				{
+					"id": 3,
+					"itemUid": 14,
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 2,
+							"y": 0
+						}
+					},
+					"counters": {
+						"1": {
+							"value": 0,
+							"min": 0,
+							"max": 100
+						}
+					},
+					"revision": 4
+				},
+				{
+					"id": 5,
+					"itemUid": 14,
+					"location": {
+						"space": 2,
+						"position": {
+							"x": 0,
+							"y": 0
+						}
+					},
+					"counters": {
+						"1": {
+							"value": 0,
+							"min": 0,
+							"max": 100
+						}
+					},
+					"revision": 6
+				}
+			],
+			"jobs": [],
+			"spaces": [
+				{
+					"id": 1,
+					"ownerId": 0,
+					"creatingDef": 11,
+					"activeDef": 11
+				},
+				{
+					"id": 2,
+					"ownerId": 0,
+					"creatingDef": 12,
+					"activeDef": 12
+				}
+			]
+		}
 	}
 }

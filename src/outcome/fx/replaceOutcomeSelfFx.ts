@@ -13,8 +13,8 @@ export const replaceOutcomeSelfFx = Effect.fnUntraced(function* ({
 	itemUid,
 	runtime,
 }: {
-	readonly ownerItemId: string;
-	readonly itemUid: string;
+	readonly ownerItemId: number;
+	readonly itemUid: number;
 	readonly runtime: RuntimeSchema.Type;
 }) {
 	const owner = runtime.items.find(({ id }) => id === ownerItemId);

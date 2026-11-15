@@ -1,12 +1,12 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
 
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 
 /** Multiple active jobs share one stable identity. */
 export const DuplicateJobIdIssueSchema = z
 	.object({
-		jobId: IdSchema,
+		jobId: RuntimeIdSchema,
 		type: RuntimeCheckIssueEnumSchema.extract([
 			"DuplicateJobId",
 		]),

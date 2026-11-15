@@ -15,7 +15,7 @@ export const deleteItemFx = Effect.fn("deleteItemFx")(function* ({
 	repository,
 }: {
 	readonly force: boolean;
-	readonly itemUid: string;
+	readonly itemUid: number;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 	readonly project: ProjectPayloadSchema.Type;
 	readonly repository: ProjectRepository.Service;

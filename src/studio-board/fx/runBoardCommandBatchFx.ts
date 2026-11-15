@@ -58,7 +58,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 			game: session,
 			request,
 		});
-	const readInstanceFx = (itemId: string) =>
+	const readInstanceFx = (itemId: number) =>
 		requestFx({
 			op: "studio.instances",
 			payload: {

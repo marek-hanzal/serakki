@@ -10,7 +10,6 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import {
 	boardFn,
@@ -18,17 +17,57 @@ import {
 	ownerDefinition,
 	runtimeFn,
 	water,
+	QueryTestUids,
+	QueryRuntimeIds,
 } from "~test/item-query/fx/queryFx.snapshot.test/fixture";
 
+export const ConditionTestUids = {
+	charge: 601,
+	dark: 301,
+	point: 1301,
+	hero: 403,
+	pass: 1001,
+	fail: 1002,
+	silent: 1003,
+	world: 1004,
+	night: 1005,
+	exact: 1006,
+	orSuccess: 1007,
+	orFailure: 1008,
+	noFallback: 1009,
+	preflight: 1010,
+	passGroup: 1101,
+	failGroup: 1102,
+	silentGroup: 1103,
+	worldGroup: 1104,
+	nightGroup: 1105,
+	exactGroup: 1106,
+	orSuccessGroup: 1111,
+	orFailureGroup: 1112,
+	noFallbackGroup: 1113,
+	preflightGroup: 1114,
+	orSuccessPass: 1121,
+	orSuccessFail: 1122,
+	orSuccessSilent: 1123,
+	orFailurePass: 1131,
+	orFailureFail: 1132,
+	noFallbackSilent: 1141,
+	noFallbackPass: 1142,
+	preflightSilent: 1151,
+	preflightWorld: 1152,
+} as const;
+export const ConditionRuntimeIds = {
+	visible: 2001,
+	top: 2002,
+} as const;
+
 export const origin = boardFn();
-const away = readSpaceInstanceIdFn({
-	spaceUid: "away",
-});
+const away = QueryRuntimeIds.away;
 const equippedWater = ItemSchema.parse({
 	...water,
 	counters: [
 		{
-			uid: "charge",
+			uid: ConditionTestUids.charge,
 			min: 0,
 			initial: 1,
 		},
@@ -38,7 +77,7 @@ const config = GameConfigSchema.parse({
 	groups: [],
 	counters: [
 		{
-			uid: "charge",
+			uid: ConditionTestUids.charge,
 			title: "Charge",
 		},
 	],
@@ -51,22 +90,21 @@ const config = GameConfigSchema.parse({
 		},
 	},
 	resources: {
-		hero: "hero",
+		hero: ConditionTestUids.hero,
 	},
 	cursors: {},
 	materials: [
-		createTestMaterial("artwork:water", "water"),
-		createTestMaterial("artwork:owner", "owner"),
+		createTestMaterial(QueryTestUids.material, QueryTestUids.artwork),
 	],
 	atmospheres: [
 		{
-			uid: "dark",
+			uid: ConditionTestUids.dark,
 			title: "Dark",
 			lighting: {
 				shadowCapacity: 1,
 				phases: [
 					{
-						uid: "point-0",
+						uid: ConditionTestUids.point,
 						title: "All day",
 						time: 0,
 						blend: {
@@ -92,17 +130,17 @@ const config = GameConfigSchema.parse({
 	],
 	spaces: [
 		{
-			uid: "home",
+			uid: QueryTestUids.home,
 			title: "Home",
-			atmosphereUid: "dark",
+			atmosphereUid: ConditionTestUids.dark,
 			width: 3,
 			height: 1,
 			board: [],
 		},
 		{
-			uid: "away",
+			uid: QueryTestUids.away,
 			title: "Away",
-			atmosphereUid: "dark",
+			atmosphereUid: ConditionTestUids.dark,
 			width: 3,
 			height: 1,
 			board: [],
@@ -110,15 +148,15 @@ const config = GameConfigSchema.parse({
 	],
 	start: {
 		time: 0,
-		currentSpaceUid: "home",
+		currentSpaceUid: QueryTestUids.home,
 		initialSpaceUids: [
-			"home",
-			"away",
+			QueryTestUids.home,
+			QueryTestUids.away,
 		],
 	},
 	items: {
-		water: equippedWater,
-		owner: ownerDefinition,
+		[QueryTestUids.water]: equippedWater,
+		[QueryTestUids.owner]: ownerDefinition,
 	},
 });
 
@@ -126,28 +164,38 @@ const config = GameConfigSchema.parse({
 export const snapshot = {
 	...runtimeFn([
 		{
-			...itemFn("visible", origin, equippedWater),
+			...itemFn(ConditionRuntimeIds.visible, origin, equippedWater),
 			counters: {
-				charge: {
+				[ConditionTestUids.charge]: {
 					min: 0,
 					value: 1,
 				},
 			},
 		},
-		itemFn("top", boardFn(1), ownerDefinition),
+		itemFn(ConditionRuntimeIds.top, boardFn(1), ownerDefinition),
 	]),
 	time: 0,
 	currentSpace: away,
-	spaceUidByInstance: {
-		[origin.space]: "home",
-		[away]: "away",
-	},
+	spaces: [
+		{
+			id: origin.space,
+			ownerId: 0,
+			creatingDef: QueryTestUids.home,
+			activeDef: QueryTestUids.home,
+		},
+		{
+			id: away,
+			ownerId: 0,
+			creatingDef: QueryTestUids.away,
+			activeDef: QueryTestUids.away,
+		},
+	],
 };
 
 const query = {
 	selector: {
 		type: "item",
-		itemUid: "water",
+		itemUid: QueryTestUids.water,
 	},
 	distance: "self",
 };
@@ -155,7 +203,7 @@ const ruleSets = ConditionSchema.shape.root.array().parse([
 	{
 		type: "group" as const,
 		operator: "and" as const,
-		uid: "pass",
+		uid: ConditionTestUids.passGroup,
 		title: "Pass",
 		children: [
 			{
@@ -176,7 +224,7 @@ const ruleSets = ConditionSchema.shape.root.array().parse([
 	{
 		type: "group" as const,
 		operator: "and" as const,
-		uid: "fail",
+		uid: ConditionTestUids.failGroup,
 		title: "Fail",
 		children: [
 			{
@@ -203,7 +251,7 @@ const ruleSets = ConditionSchema.shape.root.array().parse([
 	{
 		type: "group" as const,
 		operator: "and" as const,
-		uid: "silent",
+		uid: ConditionTestUids.silentGroup,
 		title: "Silent",
 		children: [
 			{
@@ -216,7 +264,7 @@ const ruleSets = ConditionSchema.shape.root.array().parse([
 	{
 		type: "group" as const,
 		operator: "and" as const,
-		uid: "world",
+		uid: ConditionTestUids.worldGroup,
 		title: "Frozen facts",
 		children: [
 			{
@@ -244,7 +292,7 @@ const ruleSets = ConditionSchema.shape.root.array().parse([
 			},
 			{
 				type: "in-space",
-				spaceUid: "home",
+				spaceUid: QueryTestUids.home,
 			},
 			{
 				type: "time",
@@ -253,7 +301,7 @@ const ruleSets = ConditionSchema.shape.root.array().parse([
 			},
 			{
 				type: "counter",
-				counterUid: "charge",
+				counterUid: ConditionTestUids.charge,
 				min: 1,
 			},
 		],
@@ -261,7 +309,7 @@ const ruleSets = ConditionSchema.shape.root.array().parse([
 	{
 		type: "group" as const,
 		operator: "and" as const,
-		uid: "night",
+		uid: ConditionTestUids.nightGroup,
 		title: "Night",
 		children: [
 			{
@@ -274,7 +322,7 @@ const ruleSets = ConditionSchema.shape.root.array().parse([
 	{
 		type: "group" as const,
 		operator: "and" as const,
-		uid: "exact",
+		uid: ConditionTestUids.exactGroup,
 		title: "Exact",
 		children: [
 			{
@@ -286,94 +334,127 @@ const ruleSets = ConditionSchema.shape.root.array().parse([
 	},
 ]);
 export const logicDefinitions = {
-	uid: "owner",
+	uid: QueryTestUids.owner,
 	conditions: ConditionSchema.array().parse([
-		...ruleSets
-			.filter((node) => node.type === "group")
-			.map((group) => ({
-				uid: group.uid,
-				title: group.title,
-				root: group,
-			})),
 		{
-			uid: "or-success",
+			uid: ConditionTestUids.pass,
+			title: "Pass",
+			root: ruleSets[0]!,
+		},
+		{
+			uid: ConditionTestUids.fail,
+			title: "Fail",
+			root: ruleSets[1]!,
+		},
+		{
+			uid: ConditionTestUids.silent,
+			title: "Silent",
+			root: ruleSets[2]!,
+		},
+		{
+			uid: ConditionTestUids.world,
+			title: "World",
+			root: ruleSets[3]!,
+		},
+		{
+			uid: ConditionTestUids.night,
+			title: "Night",
+			root: ruleSets[4]!,
+		},
+		{
+			uid: ConditionTestUids.exact,
+			title: "Exact",
+			root: ruleSets[5]!,
+		},
+
+		{
+			uid: ConditionTestUids.orSuccess,
 			title: "OR success",
 			root: {
 				type: "group",
-				uid: "or-success" + ":alternatives",
+				uid: ConditionTestUids.orSuccessGroup,
 				title: "",
 				operator: "or",
 				children: [
 					{
 						...ruleSets[0],
+						uid: ConditionTestUids.orSuccessPass,
 						not: true,
 					},
 					{
 						...ruleSets[1],
+						uid: ConditionTestUids.orSuccessFail,
 						not: true,
 					},
 					{
 						...ruleSets[2],
+						uid: ConditionTestUids.orSuccessSilent,
 						not: false,
 					},
 				],
 			},
 		},
 		{
-			uid: "or-failure",
+			uid: ConditionTestUids.orFailure,
 			title: "OR failure",
 			root: {
 				type: "group",
-				uid: "or-failure" + ":alternatives",
+				uid: ConditionTestUids.orFailureGroup,
 				title: "",
 				operator: "or",
 				children: [
 					{
 						...ruleSets[0],
+						uid: ConditionTestUids.orFailurePass,
 						not: true,
 					},
 					{
 						...ruleSets[1],
+						uid: ConditionTestUids.orFailureFail,
 						not: false,
 					},
 				],
 			},
 		},
 		{
-			uid: "no-fallback",
+			uid: ConditionTestUids.noFallback,
 			title: "No fallback",
 			root: {
 				type: "group",
-				uid: "no-fallback" + ":alternatives",
+				uid: ConditionTestUids.noFallbackGroup,
 				title: "",
 				operator: "or",
 				children: [
 					{
 						...ruleSets[2],
+						uid: ConditionTestUids.noFallbackSilent,
 						not: false,
 					},
 					{
 						...ruleSets[0],
+						uid: ConditionTestUids.noFallbackPass,
 						not: false,
 					},
 				],
 			},
 		},
 		{
-			uid: "preflight",
+			uid: ConditionTestUids.preflight,
 			title: "Preflight",
 			root: {
 				type: "group",
-				uid: "preflight" + ":alternatives",
+				uid: ConditionTestUids.preflightGroup,
 				title: "",
 				operator: "or",
 				children: [
 					{
 						...ruleSets[2],
+						uid: ConditionTestUids.preflightSilent,
 						not: false,
 					},
 					{
 						...ruleSets[3],
+						uid: ConditionTestUids.preflightWorld,
 						not: false,
 					},
 				],

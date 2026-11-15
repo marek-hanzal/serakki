@@ -1,17 +1,18 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import {
 	enterInventoryFx,
 	inventoryStateFn,
+	inventoryCheckpointFn,
 	inventoryTestConfigFn,
+	InventoryTestUids as U,
 } from "~test/space/support/inventoryTestConfig";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import {
 	referenceNames,
@@ -34,29 +35,28 @@ it.each([
 ] as const)("rejects corrupted saved Inventory bindings: %s", (reason) => {
 	const config = inventoryTestConfigFn();
 	const state = inventoryStateFn();
-	const room = readSpaceInstanceIdFn({
-		spaceUid: "room",
-		ownerItemId: "first",
-	});
-	state.items[0]!.inventories = {
-		room,
+	const owner = state.items[0]!;
+	const room: StateSchema.Type["spaces"][number] = {
+		id: 8,
+		ownerId: owner.id,
+		creatingDef: U.room,
+		activeDef: U.room,
 	};
-	state.spaceUidByInstance[room] = "room";
+	state.spaces.push(room);
 	if (reason === "duplicate-owner")
-		state.items[1]!.inventories = {
-			room,
-		};
+		state.spaces.push({
+			...room,
+			id: 9,
+		});
 	if (reason === "invalid-instance")
-		state.items[0]!.inventories = {
-			room: readSpaceInstanceIdFn({
-				spaceUid: "room",
-				ownerItemId: "other",
-			}),
-		};
-	if (reason === "missing-space") state.spaceUidByInstance[room] = "absent";
+		state.spaces.push({
+			...room,
+			creatingDef: U.room7,
+		});
+	if (reason === "missing-space") room.activeDef = 28;
 	if (reason === "self-contained")
-		state.items[0]!.location = {
-			space: room,
+		owner.location = {
+			space: room.id,
 			position: {
 				x: 0,
 				y: 0,
@@ -81,10 +81,7 @@ it.each([
 it.each(referenceNames)(
 	"rejects a dangling Inventory reference at %s with its exact path",
 	(reference) => {
-		const space = readSpaceInstanceIdFn({
-			spaceUid: "room",
-			ownerItemId: "absent-owner",
-		});
+		const space = 8;
 		const { state, config, path, itemId } = referenceStateFn(reference, space);
 		const result = hydrateFn(state, config);
 		expect(Result.isFailure(result)).toBe(true);
@@ -103,9 +100,7 @@ it.each(referenceNames)(
 										itemId,
 									}),
 							reason:
-								reference === "spaceUidByInstance"
-									? "missing-owner"
-									: "uninitialized-instance",
+								reference === "spaces" ? "missing-owner" : "uninitialized-instance",
 						},
 					],
 				},
@@ -114,9 +109,7 @@ it.each(referenceNames)(
 );
 
 it("rejects uninitialized named global references across navigation and physical origins", () => {
-	const space = readSpaceInstanceIdFn({
-		spaceUid: "uninitialized",
-	});
+	const space = 8;
 	const { state, config } = reservedStateFn(space);
 	const result = hydrateFn(state, config);
 	expect(Result.isFailure(result)).toBe(true);
@@ -149,39 +142,43 @@ it("rejects uninitialized named global references across navigation and physical
 it("accepts an initialized global room containing no Items", () => {
 	const config = inventoryTestConfigFn();
 	const state = inventoryStateFn();
-	state.currentSpace = readSpaceInstanceIdFn({
-		spaceUid: "empty",
+	state.previousSpace = state.currentSpace;
+	state.currentSpace = 8;
+	state.spaces.push({
+		id: state.currentSpace,
+		ownerId: 0,
+		creatingDef: U.empty,
+		activeDef: U.empty,
 	});
-	state.previousSpace = readSpaceInstanceIdFn({
-		spaceUid: "home",
-	});
-	state.spaceUidByInstance[state.currentSpace] = "empty";
 	expect(Result.isSuccess(hydrateFn(state, config))).toBe(true);
 });
 
 it("rejects loading from inside an Inventory when its configured global home is absent", () => {
 	const config = inventoryTestConfigFn();
-	const inside = Effect.runSync(
-		enterInventoryFx("first").pipe(
+	const checkpoint = inventoryCheckpointFn();
+	const owner = checkpoint.state.items[0]!;
+	const saved = Effect.runSync(
+		Effect.gen(function* () {
+			yield* enterInventoryFx(owner.id);
+			return yield* (yield* RuntimeStoreFx).readCheckpoint;
+		}).pipe(
 			useGameFx({
 				config,
-				state: inventoryStateFn(),
+				checkpoint,
 			}),
 		),
 	);
-	const state = fromRuntimeFn({
-		runtime: inside,
-	});
+	const state = saved.state;
 	// The new home definition already exists in this save as an Inventory, not as a global.
-	expect(state.spaceUidByInstance[state.currentSpace]).toBe("room");
-	config.start.currentSpaceUid = "room";
-	config.start.initialSpaceUids = [
-		"room",
-	];
-	const home = readSpaceInstanceIdFn({
-		spaceUid: "room",
+	expect(state.spaces.find(({ id }) => id === state.currentSpace)).toMatchObject({
+		ownerId: owner.id,
+		creatingDef: U.room,
+		activeDef: U.room,
 	});
-
+	config.start.currentSpaceUid = U.room;
+	config.start.initialSpaceUids = [
+		U.room,
+	];
 	expect(hydrateFn(state, config)).toMatchObject({
 		_tag: "Failure",
 		failure: {
@@ -190,10 +187,9 @@ it("rejects loading from inside an Inventory when its configured global home is 
 				issues: [
 					{
 						type: "space:inventory",
-						space: home,
+						space: state.currentSpace,
 						path: [
-							"spaceUidByInstance",
-							home,
+							"spaces",
 						],
 						reason: "uninitialized-instance",
 					},

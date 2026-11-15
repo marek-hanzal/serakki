@@ -3,6 +3,7 @@ import { Effect, FileSystem, Path } from "effect";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 
@@ -20,14 +21,15 @@ export const writeTestGameDirectoryFx = Effect.fn("writeTestGameDirectoryFx")(fu
 		recursive: true,
 	});
 	const body = "opaque media";
-	const usages = readGameResourceUsagesFn(prepareGameConfigFn(config));
+	const compiled = compileGameConfigFn(config);
+	const usages = readGameResourceUsagesFn(prepareGameConfigFn(compiled, "compiled"));
 	const resources = new Map(
 		usages.map(({ resourceUid: uid, resourceType: type }) => [
 			uid,
 			{
 				uid,
 				type,
-				title: uid,
+				title: String(uid),
 				size: Buffer.byteLength(body),
 				version: createHash("sha256").update(body).digest("hex"),
 			},
@@ -43,9 +45,9 @@ export const writeTestGameDirectoryFx = Effect.fn("writeTestGameDirectoryFx")(fu
 			serakki,
 			projectRevision: 0,
 			config: {
-				...config,
+				...compiled,
 				meta: {
-					...config.meta,
+					...compiled.meta,
 					id: packageId,
 				},
 			},

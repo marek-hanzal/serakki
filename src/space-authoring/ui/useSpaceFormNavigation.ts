@@ -14,7 +14,7 @@ export namespace useSpaceFormNavigation {
 	}
 
 	export interface Output {
-		readonly onSavedFn: (spaceUid: string) => Promise<void>;
+		readonly onSavedFn: (spaceUid: number) => Promise<void>;
 		readonly discardFn: (missing: boolean) => Promise<void>;
 	}
 }
@@ -32,7 +32,7 @@ export const useSpaceFormNavigation = ({
 		identity: `space:${space?.uid ?? "new"}:${section}`,
 	});
 	const onSavedFn = useCallback(
-		(spaceUid: string) =>
+		(spaceUid: number) =>
 			navigation.navigateFn(
 				router.buildLocation({
 					from: studioEntry,

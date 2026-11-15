@@ -7,11 +7,11 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { Button } from "~/ui/ui/Button";
 
 interface NoteItemLinksProps {
-	readonly itemUids: ReadonlyArray<string>;
-	readonly requiredItemUid?: string;
+	readonly itemUids: ReadonlyArray<number>;
+	readonly requiredItemUid?: number;
 	readonly disabled: boolean;
-	readonly onChangeFn?: (itemUids: ReadonlyArray<string>) => void;
-	readonly onUnlinkFn?: (itemUid: string) => void;
+	readonly onChangeFn?: (itemUids: ReadonlyArray<number>) => void;
+	readonly onUnlinkFn?: (itemUid: number) => void;
 }
 
 /** Resolves stable note relationships through the current project item presentation. */

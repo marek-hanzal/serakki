@@ -16,7 +16,7 @@ export namespace useSpaceSectionBarController {
 		  }
 		| {
 				readonly destination: "detail" | "form";
-				readonly spaceUid: string;
+				readonly spaceUid: number;
 		  }
 	);
 
@@ -39,7 +39,7 @@ export namespace useSpaceSectionBarController {
 						| "./spaces/$spaceUid/form/$sectionId";
 					readonly params: {
 						readonly projectId: string;
-						readonly spaceUid: string;
+						readonly spaceUid: number;
 					};
 			  };
 	}

@@ -1,3 +1,4 @@
+import { ClockTestUids as U } from "~test/item-schedule/fx/clockSchedule.test/fixture";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -9,9 +10,16 @@ import { createClockConfig } from "./clockSchedule.test/fixture";
 it("keeps ordered Self Counter pulse facts and pinned snapshots intact through saturation", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
-			yield* spawnFx("z-clock", "clock", 0);
-			yield* spawnFx("a-clock", "clock", 1);
-			const initial = yield* readRuntimeFx();
+			const firstOwner = yield* spawnFx(U.clock, 0);
+			const secondOwner = yield* spawnFx(U.clock, 1);
+			const current = yield* readRuntimeFx();
+			const initial = {
+				...current,
+				items: [
+					secondOwner,
+					firstOwner,
+				],
+			};
 			const original = structuredClone(initial);
 			Object.freeze(initial.items);
 			const first = yield* advanceItemSchedulesFx({
@@ -20,8 +28,8 @@ it("keeps ordered Self Counter pulse facts and pinned snapshots intact through s
 			});
 			expect(first.facts).toEqual(
 				[
-					"a-clock",
-					"z-clock",
+					firstOwner.id,
+					secondOwner.id,
 				].map((itemId) => ({
 					type: "outcome:applied",
 					originItemId: itemId,
@@ -32,8 +40,8 @@ it("keeps ordered Self Counter pulse facts and pinned snapshots intact through s
 								{
 									type: "counter:changed",
 									itemId,
-									itemUid: "clock",
-									counterUid: "hits",
+									itemUid: U.clock,
+									counterUid: U.hits,
 									previous: {
 										min: 0,
 										max: 1,
@@ -58,10 +66,9 @@ it("keeps ordered Self Counter pulse facts and pinned snapshots intact through s
 			});
 			expect(saturated.facts).toEqual([]);
 			for (const [index, item] of saturated.runtime.items.entries()) {
-				expect(item.counters?.hits.value).toBe(1);
-				expect(item.schedule?.pulse).toEqual({
+				expect(item.counters?.[U.hits].value).toBe(1);
+				expect(item.schedule?.[U.pulse]).toEqual({
 					remainingMs: 100,
-					pulseSequence: 2,
 				});
 				expect(item.revision).toBe(first.runtime.items[index].revision);
 				expect(first.runtime.items[index].revision).not.toBe(initial.items[index].revision);
@@ -77,7 +84,7 @@ it("keeps ordered Self Counter pulse facts and pinned snapshots intact through s
 						trigger: "open",
 						counters: [
 							{
-								uid: "hits",
+								uid: U.hits,
 								min: 0,
 								max: 1,
 								initial: 0,
@@ -85,13 +92,13 @@ it("keeps ordered Self Counter pulse facts and pinned snapshots intact through s
 						],
 						interval: [
 							{
-								uid: "pulse",
+								uid: U.pulse,
 								intervalMs: 100,
 								type: "sequence",
 								outcome: [
 									{
 										type: "counter",
-										counterUid: "hits",
+										counterUid: U.hits,
 										delta: 2,
 									},
 								],
@@ -100,7 +107,7 @@ it("keeps ordered Self Counter pulse facts and pinned snapshots intact through s
 					},
 					[
 						{
-							uid: "hits",
+							uid: U.hits,
 							title: "Hits",
 						},
 					],

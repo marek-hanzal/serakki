@@ -9,7 +9,8 @@ import { readSpaceAtmosphereFn } from "~/atmosphere/fn/readSpaceAtmosphereFn";
 import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
 import { attemptOutcomePlanFx } from "~/outcome/fx/attemptOutcomePlanFx";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
@@ -17,34 +18,29 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import {
 	createTimeOutcomeConfigFn,
+	TimeOutcomeUids as T,
 	tableFn,
 	timeFn,
 } from "~test/game-tick/fx/timeOutcome.test/fixture";
-import { selectionFn, settleFx as settleAtmosphereFx } from "./AtmosphereOutcome.test/fixture";
+import {
+	selectionFn,
+	spaceIdFn,
+	settleFx as settleAtmosphereFx,
+} from "./AtmosphereOutcome.test/fixture";
 
 // Ordinary settlement must roll back clock changes and keep every unrelated simulation owner intact.
 it("orders world assignments atomically, retains unchanged identity, and exposes one committed clock to global and owned Spaces", () => {
 	const config = createTimeOutcomeConfigFn("job");
-	const location = {
-		space: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
-		position: {
-			x: 0,
-			y: 0,
-		},
-	};
-	const settleFx = (outcome: readonly OutcomeSchema.Type[]) =>
+	const settleFx = (subject: RuntimeItemSchema.Type, outcome: readonly OutcomeSchema.Type[]) =>
 		modifyRuntimeFx((runtime) =>
 			Effect.gen(function* () {
-				const item = runtime.items.find(({ id }) => id === "clock");
+				const item = runtime.items.find(({ id }) => id === subject.id);
 				if (item === undefined) throw new Error("Missing clock owner.");
 				const result = yield* attemptOutcomePlanFx({
 					definitions: item.item,
 					subject: item,
 					runtime,
-					origin: location,
-					randomSeed: "time-outcome",
+					origin: item.location,
 					outcome: tableFn(outcome),
 				});
 				return [
@@ -57,50 +53,47 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* startFx();
-			for (const [index, [id, itemUid]] of [
-				[
-					"clock",
-					"forge",
-				],
-				[
-					"worker",
-					"tool",
-				],
-				[
-					"traveller",
-					"water",
-				],
-			].entries()) {
-				yield* spawnItemFx({
-					id,
-					itemUid,
-					location: {
-						...location,
-						position: {
-							x: index * 2,
-							y: 0,
-						},
-					},
-				});
-			}
+			const clock = yield* spawnItemFx({
+				itemUid: U.forge,
+				spaceUid: U.home,
+				position: {
+					x: 0,
+					y: 0,
+				},
+			});
+			const worker = yield* spawnItemFx({
+				itemUid: U.tool,
+				spaceUid: U.home,
+				position: {
+					x: 2,
+					y: 0,
+				},
+			});
+			const traveller = yield* spawnItemFx({
+				itemUid: U.water,
+				spaceUid: U.home,
+				position: {
+					x: 4,
+					y: 0,
+				},
+			});
+			const location = clock.location;
 			yield* startLineFx({
-				ownerItemId: "worker",
-				productionUid: "work",
+				ownerItemId: worker.id,
+				productionUid: T.work,
 			});
-			const remote = readSpaceInstanceIdFn({
-				spaceUid: "remote",
-			});
+			const remote = spaceIdFn(yield* readRuntimeFx(), U.remote);
 			yield* settleAtmosphereFx(
 				[
-					selectionFn("storm", 1),
+					selectionFn(T.storm, 1),
 				],
 				remote,
 			);
 			const inventory = yield* modifyRuntimeFx((runtime) =>
 				Effect.gen(function* () {
 					const initialized = yield* resolveSpaceInstanceFx({
-						ownerItemId: "clock",
-						spaceUid: "home",
+						ownerItemId: clock.id,
+						spaceUid: U.home,
 						runtime,
 					});
 					if (initialized === undefined) throw new Error("Missing Inventory owner.");
@@ -109,7 +102,7 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 						{
 							...initialized.runtime,
 							items: initialized.runtime.items.map((item) =>
-								item.id !== "traveller"
+								item.id !== traveller.id
 									? item
 									: {
 											...item,
@@ -125,7 +118,7 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 			);
 			const before = yield* readRuntimeFx();
 			expect(before.atmosphereBySpace?.[remote]).toMatchObject({
-				atmosphereUid: "storm",
+				atmosphereUid: T.storm,
 				transition: {
 					elapsed: 0,
 					duration: 1,
@@ -141,13 +134,13 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 				}),
 				before.time,
 			);
-			const blocked = yield* settleFx([
+			const blocked = yield* settleFx(clock, [
 				timeFn(360),
 				timeFn(0),
 				{
 					type: "item",
 					subject: "item" as const,
-					itemUid: "tool",
+					itemUid: U.tool,
 					quantity: {
 						min: 99,
 						max: 99,
@@ -158,7 +151,7 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 			expect(blocked.facts).toEqual([]);
 			expect(yield* readRuntimeFx()).toBe(before);
 			expect(yield* (yield* CommittedTransitionsFx).read).toBe(beforeTransition);
-			const assigned = yield* settleFx([
+			const assigned = yield* settleFx(clock, [
 				timeFn(360),
 				timeFn(720),
 				timeFn(0),
@@ -179,7 +172,7 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 				speedUpGameplay: false,
 			});
 			const transition = yield* (yield* CommittedTransitionsFx).read;
-			const repeated = yield* settleFx([
+			const repeated = yield* settleFx(clock, [
 				timeFn(0),
 			]);
 			expect(repeated.runtime).toBe(after);

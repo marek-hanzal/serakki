@@ -1,5 +1,5 @@
+import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { createGameWorkerDiagnosticsFx } from "~/game-incident/fx/createGameWorkerDiagnosticsFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { type CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Exit, Scope } from "effect";
@@ -8,20 +8,18 @@ import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/Diagnos
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { formatGameDiagnosticHistoryTextFn } from "~/game-incident/fn/formatGameDiagnosticHistoryTextFn";
 import { readGameDiagnosticHistoryEntryFn } from "~/game-incident/fn/readGameDiagnosticHistoryEntryFn";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 it("logs every committed Job abort beyond the history cap with owner and reason", () => {
 	const scope = Effect.runSync(Scope.make());
 	const config = createJobTestConfig();
 	const events: GameEventSchema.Type[] = [
 		{
 			type: "job:aborted",
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			itemUid: "forge",
-			jobId: "job:work",
-			ownerItemId: "runtime:forge",
-			productionUid: "line:work",
+			space: 1,
+			itemUid: U.forge,
+			jobId: 3,
+			ownerItemId: 2,
+			productionUid: U.line,
 			reason: "owner-removed",
 		},
 		...Array.from(
@@ -30,13 +28,11 @@ it("logs every committed Job abort beyond the history cap with owner and reason"
 			},
 			(_, index): GameEventSchema.Type => ({
 				type: "job:aborted",
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				ownerItemId: "runtime:forge",
-				itemUid: "forge",
-				jobId: `job:${index}`,
-				productionUid: "line:work",
+				space: 1,
+				ownerItemId: 2,
+				itemUid: U.forge,
+				jobId: 100 + index,
+				productionUid: U.line,
 				reason: "player-cancelled",
 			}),
 		),
@@ -44,6 +40,12 @@ it("logs every committed Job abort beyond the history cap with owner and reason"
 	const transition = {
 		sequence: 7,
 		previousRuntime: null,
+		random: [
+			1,
+			2,
+			3,
+			4,
+		],
 		events,
 		runtime: {
 			cheats: {
@@ -51,14 +53,15 @@ it("logs every committed Job abort beyond the history cap with owner and reason"
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			spaceUidByInstance: {
-				[readSpaceInstanceIdFn({
-					spaceUid: "home",
-				})]: "home",
-			},
+			currentSpace: 1,
+			spaces: [
+				{
+					id: 1,
+					ownerId: 0,
+					creatingDef: U.home,
+					activeDef: U.home,
+				},
+			],
 			items: [],
 			jobs: [],
 		},
@@ -77,6 +80,14 @@ it("logs every committed Job abort beyond the history cap with owner and reason"
 				readFn: () => Exit.die("No Tick in this diagnostics fixture"),
 				getFatalErrorFn: () => null,
 				getTransitionSnapshotFn: () => transition,
+				readCheckpointFx: Effect.sync(() => ({
+					sequence: transition.sequence,
+					identityCursor: 200,
+					random: transition.random,
+					state: fromRuntimeFn({
+						runtime: transition.runtime,
+					}),
+				})),
 				subscribeTransitionsFn: (nextFn) => {
 					listenerFn = nextFn;
 					return () => {
@@ -88,11 +99,12 @@ it("logs every committed Job abort beyond the history cap with owner and reason"
 	);
 
 	expect(
-		diagnostics.captureFn().records.filter((record) => record.category[1] === "removal"),
+		Effect.runSync(diagnostics.captureFx).records.filter(
+			(record) => record.category[1] === "removal",
+		),
 	).toHaveLength(0);
 	listenerFn?.(transition);
-	const audit = diagnostics
-		.captureFn()
+	const audit = Effect.runSync(diagnostics.captureFx)
 		.records.map((record) => DiagnosticRecordSchema.parse(record))
 		.filter((record) => record.category[1] === "removal");
 	expect(audit).toHaveLength(102);
@@ -101,9 +113,9 @@ it("logs every committed Job abort beyond the history cap with owner and reason"
 		sessionId: "removal:test",
 		data: {
 			sequence: 7,
-			jobId: "job:work",
-			ownerItemId: "runtime:forge",
-			productionUid: "line:work",
+			jobId: 3,
+			ownerItemId: 2,
+			productionUid: U.line,
 			reason: "owner-removed",
 		},
 	});
@@ -111,10 +123,10 @@ it("logs every committed Job abort beyond the history cap with owner and reason"
 		event: "job:aborted",
 		data: {
 			sequence: 7,
-			ownerItemId: "runtime:forge",
-			itemUid: "forge",
-			jobId: "job:100",
-			productionUid: "line:work",
+			ownerItemId: 2,
+			itemUid: U.forge,
+			jobId: 200,
+			productionUid: U.line,
 			reason: "player-cancelled",
 		},
 	});

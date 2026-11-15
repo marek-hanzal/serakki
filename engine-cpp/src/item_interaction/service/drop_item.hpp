@@ -5,13 +5,15 @@
 #include "outcome/type/outcome_result.hpp"
 
 namespace serakki {
+class SeededRandom;
 class RuntimeDraft;
-class RuntimeIdentity;
+class RuntimeIdAllocator;
 class MaterialAllocationScratch;
 class MovePathScratch;
 [[nodiscard]] DropResult drop_item(RuntimeDraft &draft, const DropCommand &command,
-                                   const GameConfig &config, RuntimeIdentity &identity,
+                                   const GameConfig &config, RuntimeIdAllocator &identity,
                                    ConditionEvaluator &conditions,
                                    MaterialAllocationScratch &materials, MovePathScratch &moves,
-                                   EngineProfile *profile = nullptr, std::uint64_t tick = 0);
+                                   SeededRandom &random, EngineProfile *profile = nullptr,
+                                   std::uint64_t tick = 0);
 } // namespace serakki

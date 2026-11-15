@@ -18,8 +18,7 @@ owns the unshipped boundary.
 - `schema/EngineBenchmarkInputSchema.ts` and `schema/EngineBenchmarkResultSchema.ts`: exact process value boundaries.
 - `fn/renderEngineBenchmarkReportFn.ts`: one numeric results table; no commentary, history registry or application-facing API.
 
-`benchmark/engine-template.json` owns the authored building blocks. The original
-seven stress scenarios retain their Config output and template unchanged. Movements
+`benchmark/engine-template.json` owns numeric authored building blocks. Project UIDs are explicit positive u32 values; each detached Item clone gets fresh nested definition UIDs. The forward conversion preserves the stress and gameplay populations, authored board order, quantities, periods and rules. Numeric identity ordering and the shared world RNG define a new simulation baseline. Movements
 retain a vacant lane cell and couriers an exact fuel/output cell at every board
 size. Sparse rooms may be passive; hubs retain all mechanics. Each active room
 has a phase-marker Item whose 400 ms direct Intervals replace it and switch the
@@ -59,6 +58,8 @@ The synthetic workload uses conditional periodic attempts with no observation-wa
 closure. Existing `benchmark/engine.md` timings remain historical and are not a
 measurement of this current workload. Run the benchmark explicitly before making
 new performance claims.
+
+The paired native benchmark freezes one complete post-paid-setup `{ sequence, identityCursor, random, state }` checkpoint. Every backend restores it exactly; no separate revision map, identity tape, namespace or seed reset exists. Native calls use owned `Uint8Array` JSON bytes and the shared functional Config projection. A separate preflight compares every complete checkpoint and ordered reply before timing. Command and explicit-snapshot runs report their whole-call costs separately from TS advance/native `coreMs`; they do not claim identical internal timer boundaries.
 
 Use `argc benchmark` with no arguments. Only `benchmark/engine.md` is generated
 and tracked by explicit user request; raw JSON, timings and logs stay in `.out/`.

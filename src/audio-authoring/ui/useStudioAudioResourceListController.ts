@@ -5,17 +5,17 @@ export namespace useStudioAudioResourceListController {
 	export interface Props {
 		readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
 		readonly revealedResource?: {
-			readonly id: string;
+			readonly id: number;
 		};
 		readonly onResourceDragStartFn?: (
 			event: DragEvent<HTMLLIElement>,
-			resourceUid: string,
+			resourceUid: number,
 		) => void;
 		readonly onResourceDragEndFn?: () => void;
 	}
 	export interface Output {
 		readonly selectedRowRef: RefObject<HTMLLIElement | null>;
-		readonly dragStartFn: (event: DragEvent<HTMLLIElement>, resourceUid: string) => void;
+		readonly dragStartFn: (event: DragEvent<HTMLLIElement>, resourceUid: number) => void;
 		readonly dragEndFn: (event: DragEvent<HTMLLIElement>) => void;
 	}
 }

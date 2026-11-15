@@ -1,11 +1,11 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 
 export const ProjectRefreshPublicationSchema = z
 	.object({
 		project: ProjectPayloadSchema,
-		token: IdSchema,
+		token: OpaqueIdSchema,
 	})
 	.strict();
 

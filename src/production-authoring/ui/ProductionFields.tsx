@@ -10,7 +10,7 @@ import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 
 const defaultProduction: ProductionDraft.Production = {
-	uid: "",
+	uid: 0,
 	title: "",
 	description: "",
 	input: [],
@@ -60,7 +60,7 @@ export const ProductionFields = StudioForm.withFieldGroup({
 								emptyLabel="No artwork matches this search."
 								resourceType="artwork"
 								optional
-								value={field.state.value ?? ""}
+								value={field.state.value ?? 0}
 								error={readStudioFieldErrorFn(field.state.meta.errors)}
 								onBlurFn={field.handleBlur}
 								onChangeFn={(value) => field.handleChange(value || undefined)}

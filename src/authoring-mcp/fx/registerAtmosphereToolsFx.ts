@@ -1,3 +1,4 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { readAuthoringTextResultFn } from "~/authoring-mcp/fn/readAuthoringTextResultFn";
 import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
 import { ProjectDetailTokenSchema } from "~/authoring-mcp/schema/ProjectDetailTokenSchema";
@@ -8,7 +9,6 @@ import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
 import { readAtmosphereRuleReferencesFn } from "~/atmosphere/fn/readAtmosphereRuleReferencesFn";
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
-import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { Effect } from "effect";
 import { z } from "zod";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
@@ -27,7 +27,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { StudioMcpConfigTools } from "~/authoring-mcp/type/StudioMcpConfigTools";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { createAtmosphereDraftFx } from "~/atmosphere-authoring/fx/createAtmosphereDraftFx";
 
 const AtmosphereCollectionInputSchema = z
 	.object({
@@ -61,7 +61,7 @@ const AtmosphereReadInputSchema = z
 	});
 const CreateAtmosphereInputSchema = z
 	.object({
-		token: IdSchema,
+		token: OpaqueIdSchema,
 		title: AtmosphereSchema.shape.title,
 		lighting: AtmosphereLightingSchema.optional(),
 	})
@@ -71,7 +71,7 @@ const CreateAtmosphereInputSchema = z
 	});
 const EditAtmosphereInputSchema = z
 	.object({
-		token: IdSchema,
+		token: OpaqueIdSchema,
 		atmosphereUid: IdSchema,
 		title: AtmosphereSchema.shape.title.optional(),
 		lighting: AtmosphereLightingSchema.optional(),
@@ -86,7 +86,7 @@ const EditAtmosphereInputSchema = z
 	});
 const DeleteAtmosphereInputSchema = z
 	.object({
-		token: IdSchema,
+		token: OpaqueIdSchema,
 		atmosphereUid: IdSchema,
 	})
 	.strict()
@@ -96,7 +96,7 @@ const DeleteAtmosphereInputSchema = z
 
 const readAtmosphereFx = Effect.fn("readMcpAtmosphereFx")(function* (
 	project: ProjectPayloadSchema.Type,
-	uid: string,
+	uid: number,
 ) {
 	const atmosphere = project.config.atmospheres.find((entry) => entry.uid === uid);
 	if (atmosphere === undefined)
@@ -120,7 +120,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		project: ProjectPayloadSchema.Type,
 		repository: ProjectRepository.Service,
 		atmospheres: AtmosphereSchema.Type[],
-		uid: string,
+		uid: number,
 	) {
 		yield* commitProjectConfigFx({
 			config: {
@@ -296,7 +296,11 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 					Effect.flatMap(({ token, title, lighting }) =>
 						writeProjectFx(token, (project, repository) =>
 							Effect.gen(function* () {
-								const uid = yield* yield* RuntimeIdentityFx;
+								const draft = yield* createAtmosphereDraftFx({
+									project,
+									lighting,
+								});
+								const uid = draft.uid;
 								const text = yield* writeFx(
 									project,
 									repository,
@@ -305,9 +309,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 										{
 											uid,
 											title,
-											lighting:
-												lighting ??
-												structuredClone(DefaultAtmosphereLighting),
+											lighting: draft.lighting,
 										},
 									],
 									uid,

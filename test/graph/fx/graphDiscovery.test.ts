@@ -10,17 +10,20 @@ it("discovers indexed operations without a root, including owners with no relati
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = projectFn([
 		[
-			"A",
-			"B",
+			101,
+			102,
 		],
 		[
-			"C",
-			"B",
+			103,
+			102,
 		],
 	]);
-	requireConfigItem(project.config, "A").interval = [
+	requireConfigItem(project.config, 101).title = "A";
+	requireConfigItem(project.config, 102).title = "B";
+	requireConfigItem(project.config, 103).title = "C";
+	requireConfigItem(project.config, 101).interval = [
 		IntervalSchema.parse({
-			uid: "interval",
+			uid: 801,
 			intervalMs: 1000,
 			...(ProductionLineSchema.parse({
 				outcome: {
@@ -28,7 +31,7 @@ it("discovers indexed operations without a root, including owners with no relati
 					outcome: [],
 				},
 				runtimeMs: 0,
-				uid: "idle",
+				uid: 803,
 				title: "Idle",
 				description: "Idle operation",
 				input: [],
@@ -43,7 +46,7 @@ it("discovers indexed operations without a root, including owners with no relati
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.discoveryFx({
 					kind: "operations",
-					owner: "item:A",
+					owner: "item:101",
 				}),
 			),
 		),
@@ -60,22 +63,22 @@ it("discovers indexed operations without a root, including owners with no relati
 					operationKinds: [
 						"interaction",
 					],
-					participant: "item:B",
+					participant: "item:102",
 					role: "target",
 				}),
 			),
 		),
 	);
 	expect(targets.operations.map((operation) => operation.owner).sort()).toEqual([
-		"item:A",
-		"item:C",
+		"item:101",
+		"item:103",
 	]);
 	const owners = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.discoveryFx({
 					kind: "operations",
-					participant: "item:B",
+					participant: "item:102",
 					role: "owner",
 				}),
 			),
@@ -89,18 +92,22 @@ it("continues operation listings without duplicates and binds cursors to filters
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = projectFn([
 		[
-			"A",
-			"B",
+			101,
+			102,
 		],
 		[
-			"A",
-			"C",
+			101,
+			103,
 		],
 		[
-			"D",
-			"B",
+			104,
+			102,
 		],
 	]);
+	requireConfigItem(project.config, 101).title = "A";
+	requireConfigItem(project.config, 102).title = "B";
+	requireConfigItem(project.config, 103).title = "C";
+	requireConfigItem(project.config, 104).title = "D";
 	const query = {
 		kind: "operations",
 		operationKinds: [
@@ -142,7 +149,7 @@ it("continues operation listings without duplicates and binds cursors to filters
 				Effect.flatMap((publishedGraph) =>
 					publishedGraph.discoveryFx({
 						...query,
-						owner: "item:A",
+						owner: "item:101",
 						cursor: first.nextCursor,
 					}),
 				),
@@ -165,7 +172,7 @@ it("continues operation listings without duplicates and binds cursors to filters
 	);
 	expect(malformed.reason).toBe("invalid-query");
 	const refreshed = structuredClone(project);
-	requireConfigItem(refreshed.config, "A").title = "Fresh";
+	requireConfigItem(refreshed.config, 101).title = "Fresh";
 	const stale = await Effect.runPromise(
 		graph
 			.publishFx(refreshed)
@@ -186,14 +193,17 @@ it("hydrates only selected canonical operations, deduplicates requests and rejec
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = projectFn([
 		[
-			"A",
-			"B",
+			101,
+			102,
 		],
 		[
-			"A",
-			"C",
+			101,
+			103,
 		],
 	]);
+	requireConfigItem(project.config, 101).title = "A";
+	requireConfigItem(project.config, 102).title = "B";
+	requireConfigItem(project.config, 103).title = "C";
 	const discovery = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>
@@ -224,7 +234,7 @@ it("hydrates only selected canonical operations, deduplicates requests and rejec
 		first.id,
 	]);
 	expect(hydrated.operations[0].data).toEqual(
-		requireConfigItem(project.config, "A").interactions![1],
+		requireConfigItem(project.config, 101).interactions![1],
 	);
 	expect(hydrated.issues).toEqual([
 		{
@@ -235,7 +245,7 @@ it("hydrates only selected canonical operations, deduplicates requests and rejec
 	const original = structuredClone(hydrated.operations[0]);
 	const selected = hydrated.operations[0];
 	if (selected.kind !== "interaction") throw new Error("Expected a hydrated interaction.");
-	selected.data.uid = "mutated-return-value";
+	selected.data.uid = 999991;
 	const reread = await Effect.runPromise(
 		graph
 			.publishFx(structuredClone(project))
@@ -247,7 +257,7 @@ it("hydrates only selected canonical operations, deduplicates requests and rejec
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.discoveryFx({
 					kind: "connections",
-					from: "item:A",
+					from: "item:101",
 				}),
 			),
 		),
@@ -270,7 +280,7 @@ it("hydrates only selected canonical operations, deduplicates requests and rejec
 		).reason,
 	).toBe("stale-revision");
 	const changed = structuredClone(project);
-	requireConfigItem(changed.config, "A").interactions!.reverse();
+	requireConfigItem(changed.config, 101).interactions!.reverse();
 	expect(
 		(
 			await Effect.runPromise(
@@ -289,24 +299,27 @@ it("keeps every batch query on one captured snapshot during interleaved revision
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = projectFn([
 		[
-			"A",
-			"B",
+			101,
+			102,
 		],
 		[
-			"B",
-			"C",
+			102,
+			103,
 		],
 	]);
+	requireConfigItem(project.config, 101).title = "A";
+	requireConfigItem(project.config, 102).title = "B";
+	requireConfigItem(project.config, 103).title = "C";
 	const next = {
 		...structuredClone(project),
 		revision: 2,
 	};
-	requireConfigItem(next.config, "A").interactions![0] = {
-		uid: "interaction:97ea18da8ce40e440a15acab",
+	requireConfigItem(next.config, 101).interactions![0] = {
+		uid: 9001,
 		on: "apply" as const,
 		selector: {
 			type: "item",
-			itemUid: "C",
+			itemUid: 103,
 		},
 		dragged: {
 			type: "roll-set",
@@ -340,28 +353,28 @@ it("keeps every batch query on one captured snapshot during interleaved revision
 								id: "first",
 								query: {
 									kind: "connections",
-									from: "item:A",
+									from: "item:101",
 								},
 							},
 							{
 								id: "repeat",
 								query: {
 									kind: "connections",
-									from: "item:A",
+									from: "item:101",
 								},
 							},
 							{
 								id: "missing",
 								query: {
 									kind: "connections",
-									from: "item:absent",
+									from: "item:132",
 								},
 							},
 							{
 								id: "invalid",
 								query: {
 									kind: "path",
-									from: "item:A",
+									from: "item:101",
 								},
 							},
 						],
@@ -374,7 +387,7 @@ it("keeps every batch query on one captured snapshot during interleaved revision
 				Effect.flatMap((publishedGraph) =>
 					publishedGraph.discoveryFx({
 						kind: "connections",
-						from: "item:A",
+						from: "item:101",
 					}),
 				),
 			),
@@ -384,7 +397,7 @@ it("keeps every batch query on one captured snapshot during interleaved revision
 	expect(latest.revision).toBe(2);
 	expect(batch.snapshotId).not.toBe(latest.snapshotId);
 	expect(batch.edges).toHaveLength(1);
-	expect(batch.edges[0].to).toBe("item:B");
+	expect(batch.edges[0].to).toBe("item:102");
 	expect(batch.queries[0].edgeIds).toEqual(batch.queries[1].edgeIds);
 	expect(batch.queries[0].operationIds).toEqual(batch.queries[1].operationIds);
 	expect(batch.operations).toHaveLength(1);
@@ -424,11 +437,14 @@ it("interrupts a batch without publishing partial results or poisoning the captu
 					},
 					(_, index) =>
 						[
-							"A",
-							`target-${index}`,
+							101,
+							1000 + index,
 						] as const,
 				),
 			);
+			requireConfigItem(project.config, 101).title = "A";
+			for (let index = 0; index < 130; index++)
+				requireConfigItem(project.config, 1000 + index).title = `target-${index}`;
 			const batch = yield* graph
 				.publishFx(project)
 				.pipe(
@@ -470,10 +486,12 @@ it("marks an operation timeout before any result as unknown and allows continuat
 			const graph = yield* createProjectGraphFx();
 			const project = projectFn([
 				[
-					"A",
-					"B",
+					101,
+					102,
 				],
 			]);
+			requireConfigItem(project.config, 101).title = "A";
+			requireConfigItem(project.config, 102).title = "B";
 			const clock = yield* Clock.Clock;
 			let reads = 0;
 			const timed = yield* graph

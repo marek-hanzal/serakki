@@ -3,28 +3,30 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { readVisibleGameAudioCuesFn } from "~/game-audio/fn/readVisibleGameAudioCuesFn";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 export namespace captureGamePresentationFactsFn {
 	interface ItemLocation {
-		readonly itemId: string;
-		readonly itemUid: string;
+		readonly itemId: RuntimeIdSchema.Type;
+		readonly itemUid: IdSchema.Type;
 		readonly location: BoardLocationSchema.Type;
 	}
 	export type Fact =
 		| {
 				readonly kind: "move-contact";
 				readonly sequence: number;
-				readonly space: string;
+				readonly space: RuntimeIdSchema.Type;
 				readonly source: ItemLocation;
 				readonly target: ItemLocation;
 		  }
 		| {
 				readonly kind: "placement-origin";
 				readonly sequence: number;
-				readonly space: string;
+				readonly space: RuntimeIdSchema.Type;
 				readonly item: ItemLocation;
 				readonly origin?: {
-					readonly itemId: string;
+					readonly itemId: RuntimeIdSchema.Type;
 					readonly location: BoardLocationSchema.Type;
 				};
 		  }
@@ -40,7 +42,7 @@ export namespace captureGamePresentationFactsFn {
 					kind: "material-consumed";
 				}
 		  > & {
-				readonly sourceItemUid: string;
+				readonly sourceItemUid: IdSchema.Type;
 		  });
 	export interface Result {
 		readonly facts: readonly Fact[];
@@ -56,7 +58,7 @@ export const captureGamePresentationFactsFn = ({
 }: {
 	readonly transition: CommittedTransitionSchema.Type;
 	readonly previous?: readonly captureGamePresentationFactsFn.Fact[];
-	readonly detailOwnerItemId?: string;
+	readonly detailOwnerItemId?: RuntimeIdSchema.Type;
 }): captureGamePresentationFactsFn.Result => {
 	if (previous.length > 128)
 		return {
@@ -66,8 +68,8 @@ export const captureGamePresentationFactsFn = ({
 	const facts = [
 		...previous,
 	];
-	let previousLocations: Map<string, BoardLocationSchema.Type> | undefined;
-	const readPreviousLocationFn = (itemId: string) => {
+	let previousLocations: Map<RuntimeIdSchema.Type, BoardLocationSchema.Type> | undefined;
+	const readPreviousLocationFn = (itemId: RuntimeIdSchema.Type) => {
 		// Ordinary idle commits allocate no world index; one event batch shares this scratch pass.
 		if (previousLocations === undefined) {
 			previousLocations = new Map();

@@ -1,7 +1,10 @@
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 
+import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
+import { AllowanceTestUids as L } from "./MoveOutcome.allowance.test/fixture";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { Deferred, Effect, Fiber, Random } from "effect";
+import { Deferred, Effect, Fiber } from "effect";
 import { expect, it } from "vitest";
 import { createMoveConfig, setupFx, applyFx, moves } from "./MoveOutcome.allowance.test/fixture";
 import { useGameFx } from "~test/support/useGameFx";
@@ -15,11 +18,11 @@ it("caps sibling Production Moves in one plan, finishes non-Move outcomes and ad
 	const config = createMoveConfig();
 	const result = await Effect.runPromise(
 		Effect.gen(function* () {
-			yield* setupFx;
+			const { source } = yield* setupFx;
 			const store = yield* CommittedTransitionsFx;
 			yield* startLineFx({
-				ownerItemId: "moving",
-				productionUid: "wander",
+				ownerItemId: source.id,
+				productionUid: L.wander,
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -29,8 +32,8 @@ it("caps sibling Production Moves in one plan, finishes non-Move outcomes and ad
 				runtime: first.runtime,
 			});
 			yield* startLineFx({
-				ownerItemId: "moving",
-				productionUid: "wander",
+				ownerItemId: source.id,
+				productionUid: L.wander,
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: SimulationStepMs,
@@ -47,7 +50,6 @@ it("caps sibling Production Moves in one plan, finishes non-Move outcomes and ad
 			useGameFx({
 				config,
 			}),
-			Random.withSeed("bounded-moves"),
 			Effect.timeout(5000),
 		),
 	);
@@ -58,7 +60,8 @@ it("caps sibling Production Moves in one plan, finishes non-Move outcomes and ad
 	expect(result.first.runtime.items).toHaveLength(2);
 	expect(result.first.runtime.currentSpace).toBe(
 		readSpaceInstanceIdFn({
-			spaceUid: "room-7",
+			spaces: result.first.runtime.spaces,
+			spaceUid: U.room7,
 		}),
 	);
 	expect(result.second.events.filter(({ type }) => type === "item:interacted")).toHaveLength(128);
@@ -68,15 +71,17 @@ it("caps sibling Production Moves in one plan, finishes non-Move outcomes and ad
 it("rolls back a rejected Move plan and restores its invocation-local allowance for retry", async () => {
 	const result = await Effect.runPromise(
 		Effect.gen(function* () {
-			yield* setupFx;
+			const { source } = yield* setupFx;
 			const store = yield* CommittedTransitionsFx;
 			const before = yield* store.read;
-			const rejection = yield* applyFx([
+			const checkpointStore = yield* RuntimeStoreFx;
+			const beforeCheckpoint = yield* checkpointStore.readCheckpoint;
+			const rejection = yield* applyFx(source.id, [
 				...moves,
 				{
 					subject: "item" as const,
 					type: "item",
-					itemUid: "output",
+					itemUid: U.output,
 					quantity: {
 						min: 2,
 						max: 2,
@@ -85,7 +90,8 @@ it("rolls back a rejected Move plan and restores its invocation-local allowance 
 				},
 			]).pipe(Effect.result);
 			expect(yield* store.read).toBe(before);
-			yield* applyFx();
+			expect((yield* checkpointStore.readCheckpoint).random).toEqual(beforeCheckpoint.random);
+			yield* applyFx(source.id);
 			return {
 				rejection,
 				after: yield* store.read,
@@ -94,7 +100,6 @@ it("rolls back a rejected Move plan and restores its invocation-local allowance 
 			useGameFx({
 				config: createMoveConfig(),
 			}),
-			Random.withSeed("retry-moves"),
 			Effect.timeout(5000),
 		),
 	);
@@ -110,14 +115,16 @@ it("rolls back a rejected Move plan and restores its invocation-local allowance 
 it("discards a cancelled draft and its partially consumed allowance without leaking either to the next command", async () => {
 	const result = await Effect.runPromise(
 		Effect.gen(function* () {
-			yield* setupFx;
+			const { source } = yield* setupFx;
 			const store = yield* CommittedTransitionsFx;
 			const before = yield* store.read;
+			const checkpointStore = yield* RuntimeStoreFx;
+			const beforeCheckpoint = yield* checkpointStore.readCheckpoint;
 			const interaction = yield* OutcomeRuntimeFx;
 			const entered = yield* Deferred.make<void>();
 			const resume = yield* Deferred.make<void>();
 			let attempts = 0;
-			const blocked = yield* applyFx().pipe(
+			const blocked = yield* applyFx(source.id).pipe(
 				Effect.provideService(OutcomeRuntimeFx, {
 					...interaction,
 					applyInteractionFx: (props) =>
@@ -136,13 +143,13 @@ it("discards a cancelled draft and its partially consumed allowance without leak
 			expect(yield* store.read).toBe(before);
 			yield* Fiber.interrupt(blocked);
 			expect(yield* store.read).toBe(before);
-			yield* applyFx();
+			expect((yield* checkpointStore.readCheckpoint).random).toEqual(beforeCheckpoint.random);
+			yield* applyFx(source.id);
 			return yield* store.read;
 		}).pipe(
 			useGameFx({
 				config: createMoveConfig(),
 			}),
-			Random.withSeed("cancel-moves"),
 			Effect.timeout(5000),
 		),
 	);

@@ -69,85 +69,48 @@ void canonical_numeric_admission() {
     require(clock == time(720), "a full fixed-step day must not accumulate clock drift");
 }
 
-// These actual Effect vectors also cover UTF-8 seed words and the 256-word refill.
-void seeded_stream_and_retained_predecessor() {
-    const std::array<std::string_view, 2> seeds{"example", "Žluťoučký🌕"};
-    const std::array<std::array<std::uint64_t, 5>, 2> expected{{
-        {0x3fc4e9a4f2e28868ULL, 0x3fe619cff67068a3ULL, 0x3feafa1125811102ULL, 0x3fef7e1052f7322eULL,
-         0x3fe73a1b961b268aULL},
-        {0x3fdfc31596ea0ceeULL, 0x3fd0cdb7a2b05260ULL, 0x3fc47e75bce17880ULL, 0x3fad1baee8ece8e0ULL,
-         0x3fecb4ae1e826d61ULL},
-    }};
-    const std::array<std::size_t, 5> observations{0, 1, 127, 128, 129};
-    CountingMemoryResource upstream;
-    {
-        auto memory = std::make_shared<RuntimeMemory>(&upstream);
-        for (std::size_t seed = 0; seed < seeds.size(); ++seed) {
-            SeededRandom stream{seeds[seed], memory};
-            auto candidate = stream;
-            std::size_t observation = 0;
-            for (std::size_t ordinal = 0; ordinal < 130; ++ordinal) {
-                const auto draw = candidate.next_f64();
-                if (observation < observations.size() && ordinal == observations[observation]) {
-                    require(std::bit_cast<std::uint64_t>(draw) == expected[seed][observation],
-                            "C++ ISAAC must match Effect's exact double bits");
-                    ++observation;
-                }
-            }
-            require(std::bit_cast<std::uint64_t>(stream.next_f64()) == expected[seed][0],
-                    "candidate draws must not consume retained predecessor entropy");
-            const auto allocations = memory->requests().allocations;
-            for (int draw = 0; draw < 2000; ++draw)
-                static_cast<void>(candidate.next_f64());
-            require(memory->requests().allocations == allocations,
-                    "a uniquely owned stream must refill without allocating or copying state");
-        }
-
-        for (double upper : std::array{1.0, -1.0, 0.0}) {
-            const double lower = std::nextafter(upper, -std::numeric_limits<double>::infinity());
-            SeededRandom range{"example", memory};
-            static_cast<void>(range.next_f64());
-            require(range.next_between(lower, upper) == lower,
-                    "rounded range draw must retain the excluded endpoint's predecessor");
-        }
-
-        auto previous_memory = std::make_shared<RuntimeMemory>(&upstream);
-        std::weak_ptr<RuntimeMemory> old_lease = previous_memory;
-        SeededRandom assigned{"old", previous_memory};
-        previous_memory.reset();
-        SeededRandom replacement{"new", memory};
-        auto mirror = replacement;
-        assigned = replacement;
-        require(old_lease.expired(), "assignment must retire the old allocator after its state");
-        require(assigned.next_u64() == mirror.next_u64(),
-                "cross-resource assignment must adopt exact entropy");
+// Published rand_xoshiro reference vectors for official xoshiro128** 1.1 [1,2,3,4].
+// https://github.com/rust-random/rngs/blob/master/rand_xoshiro/src/xoshiro128starstar.rs
+void world_stream() {
+    constexpr std::array<std::uint32_t, 10> expected{11520,      0,          5927040,    70819200,
+                                                     2031721883, 1637235492, 1287239034, 3734860849,
+                                                     3729100597, 4258142804};
+    SeededRandom stream({1, 2, 3, 4});
+    const auto retained = stream;
+    for (const auto word : expected)
+        require(stream.next_u32() == word, "Published xoshiro stream mismatch");
+    auto candidate = retained;
+    require(candidate.next_f64() == 11520.0 / 4294967296.0,
+            "Float draw must consume exactly one u32");
+    require(candidate.next_u32() == 0, "Float draw consumed more than one word");
+    candidate = retained;
+    require(candidate.next_integer(7, 7) == 7 && candidate.next_integer(7, 8, true) == 7 &&
+                candidate == retained,
+            "Singleton integer ranges must not consume entropy");
+    bool rejected = false;
+    try {
+        static_cast<void>(candidate.next_integer(0, 9007199254740991ULL));
+    } catch (const std::invalid_argument &) {
+        rejected = true;
     }
-    require(upstream.counters().live_bytes == 0,
-            "all RNG state and pool storage must retire after the final lease");
+    require(rejected && candidate == retained, "Invalid integer span consumed entropy");
+    for (const auto upper : std::array{1.0, -1.0, 0.0}) {
+        const auto lower = std::nextafter(upper, -std::numeric_limits<double>::infinity());
+        auto bounded = retained;
+        require(bounded.next_between(lower, upper) == lower,
+                "Float range escaped its half-open endpoint");
+    }
+    rejected = false;
+    try {
+        static_cast<void>(SeededRandom({0, 0, 0, 0}));
+    } catch (const std::invalid_argument &) {
+        rejected = true;
+    }
+    require(rejected, "All-zero random state must be rejected");
+    require(sizeof(SeededRandom) == 16, "Random candidate must be four inline u32 words");
 }
-
-void nested_seed_spelling() {
-    const double ticket = 65'537.0 / 131'072.0;
-    const auto label = seed_ticket(ticket);
-    require(label.view() == "0.5000076293945312",
-            "nested Move seed must use ECMAScript's decimal tie spelling");
-    auto memory = std::make_shared<RuntimeMemory>();
-    SeededRandom step{"serakki:move-step:v1:" + std::string{label.view()}, memory};
-    require(std::floor(step.next_f64() * 8.0) == 1.0,
-            "decimal formatting must preserve the actual Wander choice");
-    require(seed_ticket(-0.0).view() == "0" && seed_ticket(1e-6).view() == "0.000001" &&
-                seed_ticket(1e-7).view() == "1e-7" &&
-                seed_ticket(1e20).view() == "100000000000000000000" &&
-                seed_ticket(1e21).view() == "1e+21" &&
-                seed_ticket(std::numeric_limits<double>::denorm_min()).view() == "5e-324" &&
-                seed_ticket(std::numeric_limits<double>::max()).view() == "1.7976931348623157e+308",
-            "seed ticket formatting must retain ECMAScript decimal/exponent boundaries");
-}
-
 } // namespace
-
 void run_numeric_random_tests() {
     canonical_numeric_admission();
-    seeded_stream_and_retained_predecessor();
-    nested_seed_spelling();
+    world_stream();
 }

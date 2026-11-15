@@ -30,7 +30,7 @@ interface AdmittedCommand extends Command {
  */
 export const TileItemActivationAtom = Effect.runSync(
 	makeExactGameAtomFamilyFx((game) => {
-		const activeOwners = AtomRef.make<ReadonlySet<string>>(new Set<string>());
+		const activeOwners = AtomRef.make<ReadonlySet<number>>(new Set<number>());
 		let commandGeneration = 0;
 		const fatalCauseAtom = Atom.make<Cause.Cause<unknown> | undefined>(undefined).pipe(
 			Atom.setIdleTTL(0),

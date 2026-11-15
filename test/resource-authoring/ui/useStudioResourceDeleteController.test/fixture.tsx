@@ -17,7 +17,7 @@ const state = vi.hoisted(() => {
 				) => Effect.Effect<void, unknown>
 			>(),
 		project,
-		resourceUid: "",
+		resourceUid: 0,
 		departedFn: async (): Promise<void> => undefined,
 	};
 });
@@ -84,7 +84,7 @@ export namespace useFixtureDelete {
 	export interface Props {
 		readonly projectId: string;
 		readonly expectedRevision: number;
-		readonly resourceUid: string;
+		readonly resourceUid: number;
 		readonly canDelete: boolean;
 		readonly onDeletedFn: () => Promise<void>;
 	}
@@ -113,7 +113,7 @@ export const useFixtureDelete = ({
 				{
 					uid: resourceUid,
 					type: "image" as const,
-					title: resourceUid,
+					title: "first",
 					size: 1,
 					version: "1",
 				},

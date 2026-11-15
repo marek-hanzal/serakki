@@ -5,39 +5,41 @@
 #include "game_runtime/error/engine_error.hpp"
 #include "game_runtime/service/runtime_draft.hpp"
 #include "item_apply_receive/service/apply_interaction.hpp"
+#include "runtime_id/service/read_runtime_id.hpp"
 
 #include <algorithm>
 
 namespace serakki {
-ApplyReceiveCommand read_apply_receive_command(const nlohmann::ordered_json &source,
-                                               std::shared_ptr<RuntimeMemory> memory) {
+ApplyReceiveCommand read_apply_receive_command(const nlohmann::ordered_json &source) {
     constexpr std::array<std::string_view, 4> fields{"sourceItemId", "sourceRevision",
                                                      "targetItemId", "targetRevision"};
     if (!source.is_object() || source.size() != fields.size())
+        throw EngineError(ErrorCode::invalid_message, "Apply/Receive requires exact references.");
+    for (const auto &[key, value] : source.items()) {
+        static_cast<void>(value);
+        if (std::ranges::find(fields, key) == fields.end())
+            throw EngineError(ErrorCode::invalid_message, "Apply/Receive contains unknown field.");
+    }
+    try {
+        return {read_runtime_id(source.at(fields[0])), read_runtime_id(source.at(fields[1])),
+                read_runtime_id(source.at(fields[2])), read_runtime_id(source.at(fields[3]))};
+    } catch (const std::invalid_argument &) {
         throw EngineError(ErrorCode::invalid_message,
-                          "Apply/Receive command requires exact participants and revisions.");
-    for (const auto &[key, value] : source.items())
-        if (std::ranges::find(fields, key) == fields.end() || !value.is_string() ||
-            value.get_ref<const std::string &>().empty())
-            throw EngineError(ErrorCode::invalid_message,
-                              "Apply/Receive command identities must be nonempty strings.");
-    auto text = [&](std::string_view field) {
-        return IdentityText(source.at(field).get_ref<const std::string &>(), memory);
-    };
-    return {text(fields[0]), text(fields[1]), text(fields[2]), text(fields[3])};
+                          "Apply/Receive requires positive safe integer references.");
+    }
 }
 
 ApplyReceiveResult apply_receive(RuntimeDraft &draft, const RuntimeState &facts,
                                  const ApplyReceiveCommand &command, const GameConfig &config,
-                                 RuntimeIdentity &identity, ConditionEvaluator &conditions,
+                                 RuntimeIdAllocator &identity, ConditionEvaluator &conditions,
                                  MaterialAllocationScratch &materials, MovePathScratch &moves,
-                                 EngineProfile *profile, std::uint64_t tick) {
+                                 SeededRandom &random, EngineProfile *profile, std::uint64_t tick) {
     if (command.source_item_id == command.target_item_id)
         throw EngineError::domain(DomainTag::interaction_same_item,
                                   nlohmann::ordered_json::object(),
                                   "Interaction requires distinct Items.");
     const auto snapshot = draft.state;
-    auto participant = [&](const IdentityText &id) -> RuntimeItem {
+    auto participant = [&](RuntimeId id) -> RuntimeItem {
         const auto handle = snapshot.find_item(id);
         if (!handle)
             throw EngineError::missing_item(id, "Interaction participant is missing.");
@@ -48,7 +50,7 @@ ApplyReceiveResult apply_receive(RuntimeDraft &draft, const RuntimeState &facts,
     for (const auto &[item, revision] : {std::pair{&source, &command.source_revision},
                                          std::pair{&target, &command.target_revision}}) {
         if (item->revision != *revision)
-            throw EngineError::domain(DomainTag::revision_conflict, {{"entityId", item->id.text()}},
+            throw EngineError::domain(DomainTag::revision_conflict, {{"entityId", item->id}},
                                       "Interaction participant revision is stale.");
     }
     for (const auto *item : {&source, &target}) {
@@ -66,7 +68,7 @@ ApplyReceiveResult apply_receive(RuntimeDraft &draft, const RuntimeState &facts,
     result.target_before = capture_item(target, snapshot, draft.memory());
     const auto first_fact = draft.facts.size();
     auto status = apply_interaction(draft, {facts, snapshot, source, target, *selected}, config,
-                                    identity, conditions, materials, moves, profile, tick);
+                                    identity, conditions, materials, moves, random, profile, tick);
     if (!status)
         throw outcome_error(status.error(), config, draft.memory());
     result.event = {source.space,

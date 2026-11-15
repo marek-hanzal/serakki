@@ -1,95 +1,67 @@
-use serde::Deserialize;
-use serde_json::json;
-
 use crate::counter::CounterState;
-use crate::engine_error::{DomainError, EngineError, ErrorKind};
+use crate::engine_error::{DomainError, EngineError};
 use crate::game_config::GameConfig;
 use crate::item_location::BoardLocation;
-use crate::runtime_identity::RuntimeIdentity;
-use crate::runtime_item::RuntimeItem;
-use crate::runtime_record::RuntimeRecord;
+use crate::runtime_identity::RuntimeIdAllocator;
+use crate::runtime_item::{RuntimeItem, RuntimeItemFields};
 use crate::schedule_state::IntervalState;
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct InitialInterval {
-    uid: String,
-    interval_ms: u64,
-}
-
-#[derive(Deserialize)]
-struct InitialDefinitions {
-    #[serde(default)]
-    interval: Vec<InitialInterval>,
-}
-
-fn invalid_initial(error: impl std::fmt::Display) -> EngineError {
-    EngineError::new(
-        ErrorKind::InvalidRuntime,
-        format!("Item initial state is invalid: {error}."),
-    )
-}
-
-/// Every fresh identity starts from authored values; creation does not initialize Inventory
-/// rooms or dispatch clocks. Identity allocation remains outside draft rollback.
+/// Identity allocation is Item then revision immediately; every fresh schedule
+/// owns a new receipt-map reference even if its phases equal an older object.
 pub fn create(
-    item_uid: &str,
+    item_uid: &u32,
     location: BoardLocation,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator<'_>,
 ) -> Result<RuntimeItem, EngineError> {
-    let id = format!("runtime:item:{}", identity.issue()?);
+    let id = identity.issue()?;
     let definition = config.items.get(item_uid).ok_or_else(|| {
         EngineError::domain(
             DomainError::ItemNotFound {
                 item_id: None,
-                item_uid: Some(item_uid.to_owned()),
+                item_uid: Some(*item_uid),
             },
-            format!("Item {item_uid} is missing."),
+            "Item definition is missing.",
         )
     })?;
-    let revision = format!("revision:{}", identity.issue()?);
-    let mut item: RuntimeItem = serde_json::from_value(json!({
-        "id": id, "itemUid": item_uid, "location": location,
-    }))
-    .map_err(invalid_initial)?;
-    let mut counters = RuntimeRecord::default();
-    for counter in &definition.counters {
-        let value = definition.source["counters"]
-            .as_array()
-            .and_then(|entries| {
-                entries
-                    .iter()
-                    .find(|entry| entry["uid"].as_str() == Some(&counter.uid))
-            })
-            .ok_or_else(|| invalid_initial("Counter initial is missing"))?;
-        counters.insert(
-            counter.uid.clone(),
-            CounterState {
-                value: serde_json::from_value(value["initial"].clone()).map_err(invalid_initial)?,
-                min: counter.min,
-                max: counter.max,
-            },
-        );
-    }
-    item.counters = (!counters.is_empty()).then_some(counters);
-    let initial: InitialDefinitions =
-        serde_json::from_value(definition.source.clone()).map_err(invalid_initial)?;
-    item.schedule = (!initial.interval.is_empty()).then(|| {
-        initial
-            .interval
-            .into_iter()
-            .map(|timer| {
+    let revision = identity.issue()?;
+    let counters = (!definition.counters.is_empty()).then(|| {
+        definition
+            .counters
+            .iter()
+            .map(|counter| {
                 (
-                    timer.uid,
-                    IntervalState {
-                        remaining_ms: timer.interval_ms,
-                        pulse_sequence: 0,
+                    counter.uid,
+                    CounterState {
+                        value: counter.initial,
+                        min: counter.min,
+                        max: counter.max,
                     },
                 )
             })
             .collect()
     });
-    item.revision = revision;
-    Ok(item)
+    let schedule = (!definition.intervals.is_empty()).then(|| {
+        definition
+            .intervals
+            .iter()
+            .map(|timer| {
+                (
+                    timer.uid,
+                    IntervalState {
+                        remaining_ms: timer.interval_ms,
+                    },
+                )
+            })
+            .collect()
+    });
+    Ok(RuntimeItem::from(RuntimeItemFields {
+        id,
+        item_uid: *item_uid,
+        location,
+        counters,
+        schedule,
+        item_hold_id: None,
+        revision,
+    }))
 }

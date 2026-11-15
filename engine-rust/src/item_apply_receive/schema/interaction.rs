@@ -1,5 +1,5 @@
+use crate::outcome_program::OutputTable;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 
 use crate::item_query::Selector;
 
@@ -22,9 +22,16 @@ impl InteractionOn {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct InteractionRule {
-    pub uid: String,
+    pub uid: u32,
     pub on: InteractionOn,
     pub selector: Selector,
-    pub dragged: Option<Value>,
-    pub receiver: Option<Value>,
+    pub dragged: Option<InteractionBranch>,
+    pub receiver: Option<InteractionBranch>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct InteractionBranch {
+    pub available: Option<u32>,
+    #[serde(flatten)]
+    pub outcome: OutputTable,
 }

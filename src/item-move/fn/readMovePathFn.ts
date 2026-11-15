@@ -1,7 +1,6 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { PositionSchema } from "~/item-location/schema/PositionSchema";
 import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
-import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { NonExhaustiveError } from "ts-pattern";
 
 export namespace readMovePathFn {
@@ -15,7 +14,7 @@ export namespace readMovePathFn {
 		readonly contactItemId?: IdSchema.Type;
 	}
 	export interface Props {
-		readonly geometry: SpaceGeometry;
+		readonly geometry: SpaceGeometry.Prepared;
 		readonly origin: PositionSchema.Type;
 		/** Canonical occupants in this exact Space, excluding Self. */
 		readonly claims: readonly PositionSchema.Type[];
@@ -59,6 +58,7 @@ export const readMovePathFn = ({
 	const { width } = geometry;
 	const indexFn = ({ x, y }: PositionSchema.Type) => y * width + x;
 	const claimed = new Set(claims.map(indexFn));
+	const { playable, offsets, edges } = geometry.topology;
 	const isInBoundsFn = (position: PositionSchema.Type) =>
 		Number.isInteger(position.x) &&
 		Number.isInteger(position.y) &&
@@ -66,60 +66,10 @@ export const readMovePathFn = ({
 		position.y >= 0 &&
 		position.x < width &&
 		position.y < geometry.height;
-	// Search needs only blocked-cell membership; enumerating enabled cells repeats the whole Board.
-	const disabled = (() => {
-		switch (goal.type) {
-			case "nearest": {
-				const cells = new Set<number>();
-				for (const position of geometry.mask)
-					if (isInBoundsFn(position)) cells.add(indexFn(position));
-				return cells;
-			}
-			case "wander": {
-				return undefined;
-			}
-			default:
-				throw new NonExhaustiveError(goal satisfies never);
-		}
-	})();
 	const isCellFn = (position: PositionSchema.Type) =>
-		disabled === undefined
-			? isSpaceCellFn({
-					geometry,
-					position,
-				})
-			: isInBoundsFn(position) && !disabled.has(indexFn(position));
-	const isFreeFn = (position: PositionSchema.Type) =>
-		isCellFn(position) && !claimed.has(indexFn(position));
-	const readNeighborsFn = (position: PositionSchema.Type) => {
-		const neighbors: number[] = [];
-		// Row-major adjacency also fixes which shortest first step reaches a tied endpoint.
-		for (let dy = -1; dy <= 1; dy += 1)
-			for (let dx = -1; dx <= 1; dx += 1) {
-				if (dx === 0 && dy === 0) continue;
-				const next = {
-					x: position.x + dx,
-					y: position.y + dy,
-				};
-				if (!isCellFn(next)) continue;
-				if (
-					// biome-ignore lint/plugin/review-long-condition: A diagonal step is legal only when both adjacent orthogonal cells are traversable. Cardinal steps need no corner check.
-					dx !== 0 &&
-					dy !== 0 &&
-					(!isFreeFn({
-						x: position.x + dx,
-						y: position.y,
-					}) ||
-						!isFreeFn({
-							x: position.x,
-							y: position.y + dy,
-						}))
-				)
-					continue;
-				neighbors.push(indexFn(next));
-			}
-		return neighbors;
-	};
+		isInBoundsFn(position) && playable[indexFn(position)];
+	const isEdgeOpenFn = (firstCorner: number, secondCorner: number) =>
+		firstCorner === 65535 || (!claimed.has(firstCorner) && !claimed.has(secondCorner));
 	if (!isCellFn(origin))
 		return {
 			type: "blocked",
@@ -144,17 +94,21 @@ export const readMovePathFn = ({
 		endpoints.set(indexFn(target.position), target.itemId);
 	}
 	if (goal.type === "wander") {
-		const steps = readNeighborsFn(origin).flatMap((index): readMovePathFn.Step[] => {
+		const steps: readMovePathFn.Step[] = [];
+		const start = indexFn(origin);
+		for (let edgeIndex = offsets[start]; edgeIndex < offsets[start + 1]; edgeIndex += 1) {
+			const base = edgeIndex * 3;
+			const index = edges[base];
+			const firstCorner = edges[base + 1];
+			const secondCorner = edges[base + 2];
+			if (!isEdgeOpenFn(firstCorner, secondCorner)) continue;
 			const contactItemId = endpoints.get(index);
-			return claimed.has(index) && contactItemId === undefined
-				? []
-				: [
-						{
-							position: readPositionFn(index, width),
-							contactItemId,
-						},
-					];
-		});
+			if (claimed.has(index) && contactItemId === undefined) continue;
+			steps.push({
+				position: readPositionFn(index, width),
+				contactItemId,
+			});
+		}
 		return {
 			type: "wander",
 			steps,
@@ -184,7 +138,16 @@ export const readMovePathFn = ({
 			| undefined;
 		for (; cursor < end; cursor += 1) {
 			const current = queue[cursor];
-			for (const next of readNeighborsFn(readPositionFn(current, width))) {
+			for (
+				let edgeIndex = offsets[current];
+				edgeIndex < offsets[current + 1];
+				edgeIndex += 1
+			) {
+				const base = edgeIndex * 3;
+				const next = edges[base];
+				const firstCorner = edges[base + 1];
+				const secondCorner = edges[base + 2];
+				if (!isEdgeOpenFn(firstCorner, secondCorner)) continue;
 				if (seen.has(next)) continue;
 				const first = firstStep.get(current) ?? next;
 				const itemId = endpoints.get(next);

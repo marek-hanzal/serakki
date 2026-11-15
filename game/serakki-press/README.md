@@ -13,7 +13,7 @@ Trace The Western Observatory and Turn To The Past.
 
 The Library capture has its own Present, Past and Future selector Items, with fresh
 Line UIDs and exact self/transition references. Their positioned outputs
-target only the `press-archive-time-travel` global instance; the canonical Clock
+target only the global Space created from definition `2126152985`; the canonical Clock
 Archive and its original selectors remain unchanged. The Library timeline anchors
 the capture-specific Present selector.
 
@@ -23,26 +23,29 @@ outcomes retain their ordinary gameplay behavior.
 
 ## Scenes
 
-| Play name | Scene | Space UID | Global instance |
-| --- | --- | --- | --- |
-| `garden` | PR 01 — Garden — an unwelcome gift | `press-garden-magpie-shower` | `press-garden-magpie-shower` |
-| `mine` | PR 02 — Mine — bring a brighter idea | `press-mine-light-reveal` | `press-mine-light-reveal` |
-| `gargoyle` | PR 03 — Castle — tickled gargoyle | `press-gargoyle-tickle` | `press-gargoyle-tickle` |
-| `gallery` | PR 04 — Galleries — try another colour | `press-gallery-colours` | `press-gallery-colours` |
-| `observatory` | PR 05 — Observatory — a slightly dirty star | `press-observatory-star` | `press-observatory-star` |
-| `library` | PR 06 — Library — even through time | `press-archive-time-travel` | `press-archive-time-travel` |
-| `possession` | PR 07 — Castle — borrow some armour | `press-castle-possession` | `press-castle-possession` |
-| `castle` | PR 08 — Castle — a room with company | `press-castle-overview` | `press-castle-overview` |
-| `nightlight` | PR 09 — Castle — a rather bright nightlight | `press-castle-nightlight` | `press-castle-nightlight` |
-| `discovery` | PR 10 — Homeland — open a new path | `press-hub-discovery` | `press-hub-discovery` |
-| `homeward` | PR 11 — Homeland — a way home | `press-homeward-portal` | `press-homeward-portal` |
-| `hedge` | PR 12 — Garden — lunch over the hedge | `press-garden-hedge-lunch` | `press-garden-hedge-lunch` |
-| `socks` | PR 13 — Underworld — lost property | `press-underworld-socks` | `press-underworld-socks` |
-| `reception` | PR 14 — Underworld — reception is open | `press-underworld-reception` | `press-underworld-reception` |
-| `slippers` | PR 15 — Underworld — a little comfort | `press-underworld-slippers` | `press-underworld-slippers` |
-| `grim` | PR 16 — Forest — an unexpected visitor | `press-forest-grim` | `press-forest-grim` |
-| `feather` | PR 17 — Garden — ask for a feather | `press-magpie-feather` | `press-magpie-feather` |
-| `duel` | PR 18 — Castle — a very civil duel | `press-bouquet-duel` | `press-bouquet-duel` |
+| Play name | Scene | Space definition UID |
+| --- | --- | --- |
+| `garden` | PR 01 — Garden — an unwelcome gift | `3184766948` |
+| `mine` | PR 02 — Mine — bring a brighter idea | `447902259` |
+| `gargoyle` | PR 03 — Castle — tickled gargoyle | `728338017` |
+| `gallery` | PR 04 — Galleries — try another colour | `3273541581` |
+| `observatory` | PR 05 — Observatory — a slightly dirty star | `353510396` |
+| `library` | PR 06 — Library — even through time | `2126152985` |
+| `possession` | PR 07 — Castle — borrow some armour | `3078830225` |
+| `castle` | PR 08 — Castle — a room with company | `816186721` |
+| `nightlight` | PR 09 — Castle — a rather bright nightlight | `3177623574` |
+| `discovery` | PR 10 — Homeland — open a new path | `1837755685` |
+| `homeward` | PR 11 — Homeland — a way home | `884330054` |
+| `hedge` | PR 12 — Garden — lunch over the hedge | `3230510927` |
+| `socks` | PR 13 — Underworld — lost property | `3762490450` |
+| `reception` | PR 14 — Underworld — reception is open | `1376615013` |
+| `slippers` | PR 15 — Underworld — a little comfort | `3570044624` |
+| `grim` | PR 16 — Forest — an unexpected visitor | `150036157` |
+| `feather` | PR 17 — Garden — ask for a feather | `2514208812` |
+| `duel` | PR 18 — Castle — a very civil duel | `2779834211` |
+
+Runtime Space IDs are issued per prepared session. Playback captures the exact
+prepared Board instance; the definition UIDs in these tables do not identify it.
 
 Each scene has a timeline under [`production/scenes/`](production/scenes) and
 a Studio Note explaining its action → result, staging and ordinary random risks.
@@ -66,11 +69,11 @@ the actual result rather than reusing its old timeout assumptions.
 The three existing magpie loops now have their own resettable Spaces and
 directing Notes. They use normal Item rules; old recorder overrides are gone.
 
-| Play name | Space definition | Space | Action and result |
-| --- | --- | --- | --- |
-| `about-stick` | `press-about-01-stick` | `press-about-01-stick` | Stick → Magpie → Magpie On Stick |
-| `about-fire` | `press-about-02-fire` | `press-about-02-fire` | Magpie On Stick → Fire → roasted bird and Corruption |
-| `about-apple` | `press-about-03-apple` | `press-about-03-apple` | Stone interaction, then Apple → ordinary Magpie |
+| Play name | Space definition UID | Action and result |
+| --- | --- | --- |
+| `about-stick` | `2595935927` | Stick → Magpie → Magpie On Stick |
+| `about-fire` | `2262542561` | Magpie On Stick → Fire → roasted bird and Corruption |
+| `about-apple` | `1477190130` | Stone interaction, then Apple → ordinary Magpie |
 
 ## Screenshot sets
 
@@ -78,16 +81,16 @@ Eight additional Spaces match the subjects and order of the selected Steam
 gallery. They are editable starting layouts, not pixel-exact recreations of old
 screenshots. Each has a dedicated Studio Note with framing and UI instructions.
 
-| Space definition | Space | Subject |
-| --- | --- | --- |
-| `screenshot-colour-galleries` | `screenshot-colour-galleries` | Colour Galleries |
-| `screenshot-haunted-castle` | `screenshot-haunted-castle` | Haunted Castle |
-| `screenshot-backpack-ui` | `screenshot-backpack-ui` | Inventory Door detail and Return Outside |
-| `screenshot-royal-nursery` | `screenshot-royal-nursery` | Royal Nursery |
-| `screenshot-shrine-garden` | `screenshot-shrine-garden` | Shrine Garden |
-| `screenshot-observatory` | `screenshot-observatory` | Observatory |
-| `screenshot-mirror-archive` | `screenshot-mirror-archive` | Mirror Archive |
-| `screenshot-clearing` | `screenshot-clearing` | Clearing |
+| Space definition UID | Subject |
+| --- | --- |
+| `3144426898` | Colour Galleries |
+| `1127499987` | Haunted Castle |
+| `2767984307` | Inventory Door detail and Return Outside |
+| `2560364470` | Royal Nursery |
+| `3471448300` | Shrine Garden |
+| `1146368494` | Observatory |
+| `880665844` | Mirror Archive |
+| `3422894659` | Clearing |
 
 The backpack set starts with the actual Inventory Item in the clearing. Activate
 Open Backpack, then open the Inventory Door's detail in the actual Game/Board.
@@ -113,9 +116,9 @@ composition recipes:
 
 | Image | Resource UID |
 | --- | --- |
-| Press World Landscape | `zhipt16sqcilq3wdvc08m7e0` |
-| Press World Portrait | `hs9qavz1gmg27nndtj5e41cq` |
-| Press World Library Hero | `fv1f1izsg47ko3f3weh1gaof` |
+| Press World Landscape | `1243880164` |
+| Press World Portrait | `1237384944` |
+| Press World Library Hero | `2813569994` |
 
 These generated illustrations are not gameplay screenshots. Their original PNGs
 were imported once through the supported CLI; decoded RGBA pixels match exactly.
@@ -124,8 +127,8 @@ Artwork too;
 [`production/steam-mini.json`](production/steam-mini.json) owns their composition.
 
 The two complete About illustration sources are also portable Images:
-`e4bl6b6l0f6p0nxs7hisaohb` (Magpie What If) and
-`xtshszugujftrbq9zpdh9p0o` (Your Next What If). Their PNGs under Steam assets
+`1930882653` (Magpie What If) and
+`3889790747` (Your Next What If). Their PNGs under Steam assets
 remain channel exports. Both imports preserve decoded RGBA pixels exactly.
 
 ## Static channel exports
@@ -161,8 +164,8 @@ argc press play garden
 ```
 
 `play` launches the prepared application with `--studio <project directory>`,
-`--space <Space UID>`, `--paused` and `--control <port>`. It waits for the exact
-new session, expands the Board with F, sets the opening camera/cursor, counts
+`--space <numeric Space definition UID>`, `--paused` and `--control <port>`.
+It waits for the exact new session, expands the Board with F, sets the opening camera/cursor, counts
 down three seconds and starts ordinary gameplay with directing. Completion or
 interruption pauses the owned session. Interruption cancels a held drag before
 releasing the native mouse button. Record the application externally.

@@ -1,3 +1,5 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 // @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 
@@ -37,6 +39,10 @@ import {
 	studioTestConfig,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
+const Uids = {
+	itemWaterNVoda: 6021,
+	artworkWaterBlue: 6022,
+};
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -101,8 +107,18 @@ it.each([
 	const leafRoute = createRoute({
 		getParentRoute: () => studioRoute,
 		path: "items/$itemUid/form/$sectionId",
+		params: {
+			parse: ({ itemUid, sectionId }) => ({
+				itemUid: IdKeySchema.parse(itemUid),
+				sectionId,
+			}),
+			stringify: ({ itemUid, sectionId }) => ({
+				itemUid: String(itemUid),
+				sectionId,
+			}),
+		},
 		validateSearch: z.object({
-			resourceUid: z.string().optional(),
+			resourceUid: IdSchema.optional(),
 			interactions: z.number().optional(),
 		}),
 		component: () => <span>{leafRoute.useParams().itemUid}</span>,
@@ -117,11 +133,11 @@ it.each([
 	});
 	const params = {
 		projectId: project.projectId,
-		itemUid: "item:water/říční voda",
+		itemUid: Uids.itemWaterNVoda,
 		sectionId: "artwork",
 	};
 	const search = {
-		resourceUid: "artwork:water/blue ?#",
+		resourceUid: Uids.artworkWaterBlue,
 		interactions: 2,
 	};
 	await router.navigate({
@@ -164,7 +180,7 @@ it.each([
 		expect(router.state.location.search).toEqual(search);
 		expect(router.state.location.hash).toBe(initialHash);
 		expect(router.history.length).toBe(initialHistoryLength);
-		expect(host.textContent).toContain(params.itemUid);
+		expect(host.textContent).toContain(String(params.itemUid));
 	} finally {
 		await act(async () => root.unmount());
 		releaseFn();

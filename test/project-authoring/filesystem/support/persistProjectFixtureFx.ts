@@ -33,7 +33,7 @@ export const persistProjectFixtureFx = Effect.fn("persistProjectFixtureFx")(func
 	const paths = yield* createProjectPathsFx(root);
 	const filesystemWrite = yield* createFilesystemWriteFx();
 	const projectId = next.config.meta.id;
-	const versionFn = (revision: number, uid: string) => `fixture-${revision}-${uid}`;
+	const versionFn = (revision: number, uid: number) => `fixture-${revision}-${uid}`;
 	const project = {
 		projectId,
 		title: next.config.meta.title,
@@ -45,7 +45,7 @@ export const persistProjectFixtureFx = Effect.fn("persistProjectFixtureFx")(func
 		resources: next.resources.map(({ uid, type, bytes }) => ({
 			uid,
 			type,
-			title: uid,
+			title: String(uid),
 			size: bytes.byteLength,
 			version: versionFn(next.revision, uid),
 			pack:

@@ -16,13 +16,14 @@ export namespace prepareProjectMaterialsFx {
 		readonly previous?: Pick<ProjectPayloadSchema.Type, "config" | "resources">;
 		readonly materials: readonly MaterialSchema.Type[];
 		readonly resources: readonly ProjectResourceSchema.Type[];
-		readonly sources: ReadonlyMap<string, Pick<MemoryProjectResource, "source" | "pack">>;
+		readonly sources: ReadonlyMap<number, Pick<MemoryProjectResource, "source" | "pack">>;
 		readonly versionFx: Effect.Effect<string>;
+		readonly uidFx: Effect.Effect<number>;
 	}
 	export interface Output {
 		readonly materials: readonly MaterialSchema.Type[];
 		readonly resources: readonly ProjectResourceSchema.Type[];
-		readonly sources: ReadonlyMap<string, Pick<MemoryProjectResource, "source" | "pack">>;
+		readonly sources: ReadonlyMap<number, Pick<MemoryProjectResource, "source" | "pack">>;
 	}
 }
 
@@ -54,9 +55,14 @@ export const prepareProjectMaterialsFx = Effect.fn("prepareProjectMaterialsFx")(
 ) {
 	const expected = new Set(
 		props.materials.flatMap((material) =>
-			readMaterialTextureChannelsFn(material).map((channel) =>
-				readMaterialBakeResourceUidFn(material.uid, channel),
-			),
+			readMaterialTextureChannelsFn(material).flatMap((channel) => {
+				const uid = readMaterialBakeResourceUidFn(material, channel);
+				return uid === undefined
+					? []
+					: [
+							uid,
+						];
+			}),
 		),
 	);
 	const resources = new Map(
@@ -84,8 +90,8 @@ export const prepareProjectMaterialsFx = Effect.fn("prepareProjectMaterialsFx")(
 			resource.pack?.version,
 		]),
 	);
-	const loads = new Map<string, Effect.Effect<Uint8Array, unknown>>();
-	const readInputFx = Effect.fnUntraced(function* (uid: string) {
+	const loads = new Map<number, Effect.Effect<Uint8Array, unknown>>();
+	const readInputFx = Effect.fnUntraced(function* (uid: number) {
 		let load = loads.get(uid);
 		if (load === undefined) {
 			const source = sources.get(uid)?.pack;
@@ -101,21 +107,29 @@ export const prepareProjectMaterialsFx = Effect.fn("prepareProjectMaterialsFx")(
 		(material) =>
 			Effect.gen(function* () {
 				const old = previous.get(material.uid);
+				const retained = old?.baked ?? (old === undefined ? material.baked : undefined);
 				const recipe = readMaterialBakeRecipeFn(material);
 				const channels = readMaterialTextureChannelsFn(material);
+				const channelUids: Partial<
+					Record<
+						import("~/artwork-material/type/MaterialBake").MaterialBake.Channel,
+						number
+					>
+				> = {};
 				for (const channel of channels) {
-					const uid = readMaterialBakeResourceUidFn(material.uid, channel);
+					const uid = retained?.resources[channel];
+					if (uid === undefined) continue;
 					const existing = resources.get(uid);
 					if (existing !== undefined && existing.type !== "material")
 						return yield* Effect.fail(
-							new Error(
-								`Prepared Material filename ${uid} is already used by an authored resource.`,
-							),
+							new Error(`Material resource ${uid} belongs to an authored resource.`),
 						);
+					channelUids[channel] = uid;
 				}
-				const complete = channels.every((channel) =>
-					sources.has(readMaterialBakeResourceUidFn(material.uid, channel)),
-				);
+				const complete = channels.every((channel) => {
+					const uid = channelUids[channel];
+					return uid !== undefined && sources.has(uid);
+				});
 				const changed =
 					old !== undefined &&
 					(!equalProjectValueFn(recipe, readMaterialBakeRecipeFn(old)) ||
@@ -129,15 +143,13 @@ export const prepareProjectMaterialsFx = Effect.fn("prepareProjectMaterialsFx")(
 						(uid) => uid !== undefined && sources.get(uid)?.pack === undefined,
 					)
 				) {
-					for (const channel of channels) {
-						const uid = readMaterialBakeResourceUidFn(material.uid, channel);
+					for (const uid of Object.values(channelUids)) {
 						resources.delete(uid);
 						sources.delete(uid);
 					}
 					const { baked: _baked, ...unprepared } = material;
 					return unprepared;
 				}
-				const retained = old?.baked ?? (old === undefined ? material.baked : undefined);
 				if (
 					old !== undefined &&
 					!changed &&
@@ -160,7 +172,10 @@ export const prepareProjectMaterialsFx = Effect.fn("prepareProjectMaterialsFx")(
 				if (complete && !changed && retained !== undefined)
 					return {
 						...material,
-						baked: retained,
+						baked: {
+							...retained,
+							resources: channelUids,
+						},
 					};
 				const baked = yield* bakeArtworkMaterialFx({
 					material,
@@ -169,7 +184,8 @@ export const prepareProjectMaterialsFx = Effect.fn("prepareProjectMaterialsFx")(
 				for (const channel of channels) {
 					const bytes = baked.textures[channel];
 					if (bytes === undefined) continue;
-					const uid = readMaterialBakeResourceUidFn(material.uid, channel);
+					const uid = channelUids[channel] ?? (yield* props.uidFx);
+					channelUids[channel] = uid;
 					resources.set(uid, {
 						uid,
 						type: "material",
@@ -189,7 +205,10 @@ export const prepareProjectMaterialsFx = Effect.fn("prepareProjectMaterialsFx")(
 				}
 				return {
 					...material,
-					baked: baked.data,
+					baked: {
+						...baked.data,
+						resources: channelUids,
+					},
 				};
 			}),
 		{
@@ -200,7 +219,7 @@ export const prepareProjectMaterialsFx = Effect.fn("prepareProjectMaterialsFx")(
 		materials,
 		resources: [
 			...resources.values(),
-		].sort((a, b) => a.uid.localeCompare(b.uid)),
+		].sort((a, b) => a.uid - b.uid),
 		sources,
 	} satisfies prepareProjectMaterialsFx.Output;
 });

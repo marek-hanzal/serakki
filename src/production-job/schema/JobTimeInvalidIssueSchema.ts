@@ -1,7 +1,7 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
 
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 // Invalid Runtime scalars remain exact diagnostic values without emitting non-JSON numbers.
 const DiagnosticTimeSchema = z.union([
 	z.number(),
@@ -17,7 +17,7 @@ export const JobTimeInvalidIssueSchema = z
 		type: RuntimeCheckIssueEnumSchema.extract([
 			"JobTimeInvalid",
 		]),
-		jobId: IdSchema,
+		jobId: RuntimeIdSchema,
 		durationMs: DiagnosticTimeSchema,
 		remainingMs: DiagnosticTimeSchema,
 		reason: z.enum([

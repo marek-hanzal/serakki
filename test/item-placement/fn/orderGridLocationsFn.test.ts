@@ -1,12 +1,9 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { describe, expect, it } from "vitest";
 
 import { orderGridLocationsFn } from "~/item-placement/fn/orderGridLocationsFn";
 
 const location = (x: number, y: number) => ({
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
+	space: 1,
 	position: {
 		x,
 		y,

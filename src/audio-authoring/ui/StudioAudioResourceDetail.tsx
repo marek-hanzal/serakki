@@ -69,7 +69,7 @@ const StudioAudioPreview = ({
 	);
 };
 
-const StudioAudioResourceUsageFact = ({ resourceUid }: { readonly resourceUid: string }) => {
+const StudioAudioResourceUsageFact = ({ resourceUid }: { readonly resourceUid: number }) => {
 	const project = useStudioProject();
 	const labels = readGameResourceUsagesFn(project.config)
 		.filter((usage) => usage.resourceUid === resourceUid)

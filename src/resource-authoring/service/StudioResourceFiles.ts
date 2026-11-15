@@ -11,7 +11,7 @@ export namespace StudioResourceFiles {
 
 	export interface ImportResult {
 		readonly project: ProjectPayloadSchema.Type;
-		readonly resourceUids: ReadonlyArray<string>;
+		readonly resourceUids: ReadonlyArray<number>;
 	}
 }
 
@@ -21,7 +21,7 @@ export namespace StudioResourceFiles {
 		readonly replaceResourceFx: (props: {
 			readonly expectedRevision: number;
 			readonly projectId: string;
-			readonly resourceUid: string;
+			readonly resourceUid: number;
 			readonly title: string;
 			readonly type: "artwork" | "image";
 			readonly file: File;

@@ -11,6 +11,7 @@ import type { GameLoopFx } from "~/game-tick/service/GameLoopFx";
 import type { TickFx } from "~/game-tick/service/TickFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 
 export namespace GameSession {
 	export type Services =
@@ -33,6 +34,8 @@ export interface GameSession {
 	/** Destructive disposal for hard reset or an unpublished bootstrap. */
 	readonly disposeWithoutSaveFx: Effect.Effect<void, unknown, never>;
 	readonly flushSaveFx: Effect.Effect<void, unknown, never>;
+	/** Reads outside a canonical write, under its lock; remains available after fatal quiescence until disposal claims the session. */
+	readonly readCheckpointFx: Effect.Effect<CheckpointSchema.Type, GameSessionNotRunningError>;
 	readonly getSnapshotFn: () => RuntimeSchema.Type;
 	/** Latest exact runtime plus the ordered facts and bounded outgoing snapshot for that commit. */
 	readonly getTransitionSnapshotFn: () => CommittedTransitionSchema.Type;

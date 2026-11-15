@@ -5,11 +5,36 @@ import type { Group, RenderTarget, Scene, Texture } from "three/webgpu";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import { boardCellSize } from "~/game-scene/constant/boardCellSize";
 import { createTestTexture } from "~test/tile-rendering/support/createTestTexture";
-const whiteTexture = createTestTexture();
 import { expect, it, vi } from "vitest";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
+import { createAtmospherePreviewFx } from "~/atmosphere-authoring/fx/createAtmospherePreviewFx";
+import { createArtworkPreviewFx } from "~/tile-rendering/fx/createArtworkPreviewFx";
+const Uids = {
+	old: 1001,
+	newest: 1002,
+	stale: 1003,
+	current: 1004,
+	itemNormal: 1005,
+	itemRoughness: 1006,
+	itemEmissive: 1007,
+	itemGlow: 1008,
+	item: 1009,
+};
+
+const MaterialUids = {
+	artworkRetirementMaterial: 301,
+	artworkRetirementArtwork: 302,
+	artworkStaleMaterial: 303,
+	artworkStaleArtwork: 304,
+	artworkCurrentMaterial: 305,
+	artworkCurrentArtwork: 306,
+	artworkItemMaterial: 307,
+	artworkItemArtwork: 308,
+};
+
+const whiteTexture = createTestTexture();
 
 const state = vi.hoisted<{
 	events: string[];
@@ -268,10 +293,6 @@ vi.mock("~/game-scene/fx/createBoardLightingFx", async (importOriginal) => {
 	};
 });
 
-import { createAtmospherePreviewFx } from "~/atmosphere-authoring/fx/createAtmospherePreviewFx";
-
-import { createArtworkPreviewFx } from "~/tile-rendering/fx/createArtworkPreviewFx";
-
 it("keeps the newest Space when synchronous retirement yields while an aborted publication is replaced", async () => {
 	state.events = [];
 	state.acquired = 0;
@@ -292,7 +313,11 @@ it("keeps the newest Space when synchronous retirement yields while an aborted p
 			reportFailureFn: () => {},
 		}),
 	);
-	const material = createTestArtworkMaterial("artwork:retirement");
+	const material = createTestArtworkMaterial({
+		materialUid: MaterialUids.artworkRetirementMaterial,
+		artworkUid: MaterialUids.artworkRetirementArtwork,
+		albedo: "artwork:retirement",
+	});
 	const controller = new AbortController();
 	let newest: Promise<Exit.Exit<void, unknown>> | undefined;
 	let releasedAtReplacement = 0;
@@ -311,7 +336,6 @@ it("keeps the newest Space when synchronous retirement yields while an aborted p
 						length: 256,
 					},
 					(_, index) => ({
-						itemUid: "old",
 						artworkScale: 1,
 						material,
 						position: {
@@ -338,7 +362,6 @@ it("keeps the newest Space when synchronous retirement yields while an aborted p
 						},
 						items: [
 							{
-								itemUid: "newest",
 								artworkScale: 1,
 								material,
 								position: {
@@ -362,7 +385,6 @@ it("keeps the newest Space when synchronous retirement yields while an aborted p
 				},
 				items: [
 					{
-						itemUid: "stale",
 						artworkScale: 1,
 						material,
 						position: {
@@ -389,7 +411,7 @@ it("keeps the newest Space when synchronous retirement yields while an aborted p
 			actors: [
 				...(state.store?.actors.values() ?? []),
 			].map((actor) => ({
-				uid: actor.item.itemUid,
+				position: actor.item.location.position,
 				closed: actor.closed,
 			})),
 			faces: state.stage?.children[0]?.children[1]?.children.length,
@@ -399,7 +421,10 @@ it("keeps the newest Space when synchronous retirement yields while an aborted p
 			time: 721,
 			actors: [
 				{
-					uid: "newest",
+					position: {
+						x: 2,
+						y: 0,
+					},
 					closed: false,
 				},
 			],
@@ -438,7 +463,7 @@ it("retains the cursor's accepted Background until the newest authored Space is 
 	const lightingFn = (midnight: string, noon: string): AtmosphereLightingSchema.Type => ({
 		shadowCapacity: 1,
 		phases: DefaultAtmosphereLighting.phases
-			.filter(({ uid }) => uid === "midnight" || uid === "noon")
+			.filter(({ uid }) => uid === 1 || uid === 5)
 			.map((phase) => ({
 				...phase,
 				blend: {
@@ -449,7 +474,7 @@ it("retains the cursor's accepted Background until the newest authored Space is 
 					background: {
 						visible: true,
 						mode: "repeat",
-						color: phase.uid === "midnight" ? midnight : noon,
+						color: phase.uid === 1 ? midnight : noon,
 						scale: 2,
 						bloom: 0,
 						illumination: phase.frame.board,
@@ -486,9 +511,12 @@ it("retains the cursor's accepted Background until the newest authored Space is 
 			},
 			items: [
 				{
-					itemUid: "stale",
 					artworkScale: 1,
-					material: createTestArtworkMaterial("artwork:stale"),
+					material: createTestArtworkMaterial({
+						materialUid: MaterialUids.artworkStaleMaterial,
+						artworkUid: MaterialUids.artworkStaleArtwork,
+						albedo: "artwork:stale",
+					}),
 					position: {
 						x: 10,
 						y: 6,
@@ -528,9 +556,12 @@ it("retains the cursor's accepted Background until the newest authored Space is 
 				},
 				items: [
 					{
-						itemUid: "current",
 						artworkScale: 1,
-						material: createTestArtworkMaterial("artwork:current"),
+						material: createTestArtworkMaterial({
+							materialUid: MaterialUids.artworkCurrentMaterial,
+							artworkUid: MaterialUids.artworkCurrentArtwork,
+							albedo: "artwork:current",
+						}),
 						position: {
 							x: 2,
 							y: 0,
@@ -607,22 +638,26 @@ it("retires Board, Item and queued thumbnail previews before pending material ma
 		state.glow = glow;
 		const glowBloom = Effect.runSync(Deferred.make<Texture>());
 		state.glowBloom = glowBloom;
-		const base = createTestArtworkMaterial("artwork:item");
+		const base = createTestArtworkMaterial({
+			materialUid: MaterialUids.artworkItemMaterial,
+			artworkUid: MaterialUids.artworkItemArtwork,
+			albedo: "artwork:item",
+		});
 		const material = {
 			...base,
 			definition: {
 				...base.definition,
 				normal: {
-					artworkUid: "item-normal",
+					artworkUid: Uids.itemNormal,
 					strength: 1,
 					influence: 0.6,
 				},
 				roughness: {
-					artworkUid: "item-roughness",
+					artworkUid: Uids.itemRoughness,
 					factor: 1,
 				},
 				emissive: {
-					artworkUid: "item-emissive",
+					artworkUid: Uids.itemEmissive,
 					color: "#FFFFFF",
 					intensity: 1,
 					bloom: {
@@ -632,7 +667,7 @@ it("retires Board, Item and queued thumbnail previews before pending material ma
 				},
 				glow: {
 					scale: 1,
-					artworkUid: "item-glow",
+					artworkUid: Uids.itemGlow,
 					color: "#FFFFFF",
 					intensity: 1,
 					offset: {
@@ -664,7 +699,6 @@ it("retires Board, Item and queued thumbnail previews before pending material ma
 				time: 720,
 				items: [
 					{
-						itemUid: "item",
 						artworkScale: 1,
 						material,
 					},
@@ -771,7 +805,31 @@ it("copies settled thumbnails after fresh frames and retires paused frame waits 
 		document.createElement("canvas"),
 		document.createElement("canvas"),
 	];
+	const appearances = [
+		{
+			materialUid: 401,
+			artworkUid: 402,
+			albedo: "artwork:0",
+		},
+		{
+			materialUid: 403,
+			artworkUid: 404,
+			albedo: "artwork:1",
+		},
+		{
+			materialUid: 405,
+			artworkUid: 406,
+			albedo: "artwork:2",
+		},
+		{
+			materialUid: 407,
+			artworkUid: 408,
+			albedo: "artwork:3",
+		},
+	];
 	const requestFx = (index: number) => {
+		const appearance = appearances[index];
+		if (appearance === undefined) throw new Error("Missing thumbnail appearance");
 		const target = targets[index];
 		if (target === undefined) throw new Error("Missing thumbnail target.");
 		Object.defineProperty(target, "getContext", {
@@ -787,9 +845,8 @@ it("copies settled thumbnails after fresh frames and retires paused frame waits 
 				time: 720 + index,
 				items: [
 					{
-						itemUid: `item:${index}`,
 						artworkScale: 1,
-						material: createTestArtworkMaterial(`artwork:${index}`),
+						material: createTestArtworkMaterial(appearance),
 					},
 				],
 			},

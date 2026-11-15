@@ -6,6 +6,8 @@ import { useGameFx } from "~test/support/useGameFx";
 import {
 	inventoryTestConfigFn,
 	inventoryStateFn,
+	inventoryCheckpointFn,
+	InventoryTestUids as U,
 	enterInventoryFx,
 	removeInventoryItemFx,
 } from "~test/space/support/inventoryTestConfig";
@@ -16,13 +18,12 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 describe("Inventory settlement", () => {
 	it("discards active interior work without settling its output on later ticks", () => {
 		const config = inventoryTestConfigFn();
-
-		config.items.token!.production = {
+		config.items[U.token]!.production = {
 			lines: [
 				{
 					...ProductionLineSchema.parse({
-						...config.items.warehouse!.production!.lines[0]!,
-						uid: "work",
+						...config.items[U.warehouse]!.production!.lines[0]!,
+						uid: 301,
 						title: "Work",
 						description: "Work",
 						input: [],
@@ -36,9 +37,9 @@ describe("Inventory settlement", () => {
 											chance: 1,
 											outcome: [
 												{
-													subject: "item" as const,
+													subject: "item",
 													type: "item",
-													itemUid: "token",
+													itemUid: U.token,
 													placement: "drop",
 													quantity: {
 														min: 1,
@@ -52,15 +53,17 @@ describe("Inventory settlement", () => {
 							],
 						},
 					}),
-					uid: "work",
+					uid: 301,
 					runtimeMs: 1000,
 					ui: "default",
 				},
 			],
 		};
+		const checkpoint = inventoryCheckpointFn();
+		const owner = checkpoint.state.items[0]!;
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				const entered = yield* enterInventoryFx("first");
+				const entered = yield* enterInventoryFx(owner.id);
 				const worker = entered.items.find(
 					(item) => item.location.space === entered.currentSpace,
 				)!;
@@ -71,7 +74,7 @@ describe("Inventory settlement", () => {
 					elapsedMs: 200,
 				});
 				const working = yield* readRuntimeFx();
-				const removed = yield* removeInventoryItemFx("first");
+				const removed = yield* removeInventoryItemFx(owner.id);
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 2000,
 				});
@@ -84,72 +87,65 @@ describe("Inventory settlement", () => {
 			}).pipe(
 				useGameFx({
 					config,
-					state: inventoryStateFn(),
+					checkpoint,
 				}),
 			),
 		);
 		expect(result.working.jobs.some((job) => job.ownerItemId === result.worker.id)).toBe(true);
 		expect(result.removed.jobs).toEqual([]);
-
-		expect(result.later.items.map((item) => item.id)).toEqual([
-			"second",
-			"cargo",
-		]);
-		expect(result.later.spaceUidByInstance).toEqual({
-			[readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})]: "home",
-		});
+		expect(result.later.items.map((item) => item.id)).toEqual(
+			checkpoint.state.items.slice(1).map(({ id }) => id),
+		);
+		expect(result.later.spaces).toEqual(checkpoint.state.spaces);
 	});
 
 	it("a Lifetime Line cannot create an Inventory after explicitly removing its owner", () => {
 		const config = inventoryTestConfigFn();
-		config.items.warehouse!.interval = [
-			...(config.items.warehouse!.interval ?? []).filter((timer) => timer.uid !== "phase"),
+		config.items[U.warehouse]!.interval = [
+			...(config.items[U.warehouse]!.interval ?? []).filter((timer) => timer.uid !== 301),
 			{
-				uid: "phase",
+				uid: 301,
 				intervalMs: 100,
-				...{
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							weight: 1,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "remove",
+				type: "roll-set",
+				sets: [
+					{
+						type: "roll",
+						weight: 1,
+						roll: [
+							{
+								chance: 1,
+								outcome: [
+									{
+										type: "remove",
+									},
+									{
+										type: "space",
+										space: {
+											type: "inventory",
+											spaceUid: U.room,
 										},
-										{
-											type: "space",
-											space: {
-												type: "inventory",
-												spaceUid: "room",
-											},
-										},
-									],
-								},
-							],
-						},
-					],
-				},
+									},
+								],
+							},
+						],
+					},
+				],
 			},
 		];
 		const state = inventoryStateFn([
 			{
-				id: "first",
-				itemUid: "warehouse",
+				id: 2,
+				revision: 3,
+				itemUid: U.warehouse,
 				x: 0,
 			},
 		]);
 		state.items[0]!.schedule = {
-			phase: {
+			[301]: {
 				remainingMs: 100,
-				pulseSequence: 0,
 			},
 		};
+		const checkpoint = inventoryCheckpointFn(state);
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* advanceRuntimeElapsedFx({
@@ -159,19 +155,16 @@ describe("Inventory settlement", () => {
 			}).pipe(
 				useGameFx({
 					config,
-					state,
+					checkpoint,
 				}),
 			),
 		);
 		expect(result.items).toEqual([]);
-		expect(result.spaceUidByInstance).toEqual({
-			[readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})]: "home",
-		});
+		expect(result.spaces).toEqual(checkpoint.state.spaces);
 		expect(result.currentSpace).toBe(
 			readSpaceInstanceIdFn({
-				spaceUid: "home",
+				spaces: result.spaces,
+				spaceUid: U.home,
 			}),
 		);
 		expect(result.previousSpace).toBeUndefined();

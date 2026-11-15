@@ -1,4 +1,5 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { RuntimeIdAllocatorFx } from "~/runtime-identity/context/RuntimeIdAllocatorFx";
+import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
 import { Effect, Result } from "effect";
 import { isMatching, P } from "ts-pattern";
 
@@ -28,6 +29,7 @@ export const validateStartStateFx = Effect.fn("validateStartStateFx")(function* 
 	config,
 	provenance,
 }: validateStartStateFx.Props) {
+	const allocator = yield* makeRuntimeIdAllocatorFx();
 	const result = yield* Effect.result(
 		planStartFx({
 			runtime: {
@@ -36,15 +38,16 @@ export const validateStartStateFx = Effect.fn("validateStartStateFx")(function* 
 					speedUpGameplay: false,
 				},
 				time: config.start.time,
-				currentSpace: readSpaceInstanceIdFn({
-					spaceUid: config.start.currentSpaceUid,
-				}),
-				spaceUidByInstance: {},
+				currentSpace: 0,
+				spaces: [],
 				items: [],
 				jobs: [],
 			},
 			start: config.start,
-		}).pipe(Effect.provideService(GameConfigFx, config)),
+		}).pipe(
+			Effect.provideService(GameConfigFx, config),
+			Effect.provideService(RuntimeIdAllocatorFx, allocator),
+		),
 	);
 
 	if (Result.isSuccess(result)) {

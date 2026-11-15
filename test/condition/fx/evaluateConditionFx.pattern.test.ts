@@ -12,6 +12,8 @@ import {
 	origin,
 	readPatternFx,
 	world,
+	PatternTestUids,
+	PatternRuntimeIds,
 } from "./evaluateConditionFx.pattern.test/fixture";
 
 // Directional puzzles must observe exact Board cells, never a nearby physical/held identity or a later context draft.
@@ -25,7 +27,7 @@ it("requires every configured cell in the pinned Board and keeps empty guards af
 			const duplicateCell = {
 				...world,
 				items: [
-					itemFn("wrong-first", boardAtFn(3, 2), ownerDefinition),
+					itemFn(PatternRuntimeIds.wrongFirst, boardAtFn(3, 2), ownerDefinition),
 					...world.items,
 				],
 			};
@@ -36,7 +38,7 @@ it("requires every configured cell in the pinned Board and keeps empty guards af
 			expect(duplicateResult.active).toBe(true);
 			const withoutRight = {
 				...world,
-				items: world.items.filter(({ id }) => id !== "right"),
+				items: world.items.filter(({ id }) => id !== PatternRuntimeIds.right),
 			};
 			expect(
 				(yield* readPatternFx({
@@ -63,7 +65,7 @@ it("requires every configured cell in the pinned Board and keeps empty guards af
 					runtime: withoutRight,
 				})).active,
 			).toBe(false);
-			const right = world.items.find(({ id }) => id === "right");
+			const right = world.items.find(({ id }) => id === PatternRuntimeIds.right);
 			if (right === undefined) throw new Error("Missing Pattern witness");
 			const movedToOtherSpace = {
 				...withoutRight,
@@ -99,7 +101,7 @@ it("requires every configured cell in the pinned Board and keeps empty guards af
 				...world,
 				items: [
 					...world.items,
-					itemFn("late-blocker", boardAtFn(3, 3)),
+					itemFn(PatternRuntimeIds.lateBlocker, boardAtFn(3, 3)),
 				],
 			};
 			for (const preparation of [
@@ -144,7 +146,7 @@ it("requires every configured cell in the pinned Board and keeps empty guards af
 				...world,
 				items: [
 					...world.items,
-					itemFn("remote-empty-cell", boardAtFn(3, 3, away)),
+					itemFn(PatternRuntimeIds.remoteEmpty, boardAtFn(3, 3, away)),
 				],
 			};
 			for (const preparation of [
@@ -158,11 +160,15 @@ it("requires every configured cell in the pinned Board and keeps empty guards af
 			}
 			const context = {
 				...filledLast,
-				items: filledLast.items.filter(({ id }) => id !== "right"),
-				spaceUidByInstance: {
-					...world.spaceUidByInstance,
-					[home]: "masked",
-				},
+				items: filledLast.items.filter(({ id }) => id !== PatternRuntimeIds.right),
+				spaces: world.spaces.map((row) =>
+					row.id === home
+						? {
+								...row,
+								activeDef: PatternTestUids.masked,
+							}
+						: row,
+				),
 			};
 			expect(
 				(yield* readPatternFx({
@@ -219,7 +225,7 @@ it("requires every configured cell in the pinned Board and keeps empty guards af
 				(yield* readPatternFx({
 					runtime: {
 						...solitary,
-						spaceUidByInstance: context.spaceUidByInstance,
+						spaces: context.spaces,
 					},
 					expected: anyNeighbor,
 				})).active,
@@ -234,7 +240,7 @@ it("requires every configured cell in the pinned Board and keeps empty guards af
 				(yield* readPatternFx({
 					runtime: {
 						...solitary,
-						spaceUidByInstance: context.spaceUidByInstance,
+						spaces: context.spaces,
 					},
 					expected: allEmpty,
 				})).active,
@@ -244,7 +250,7 @@ it("requires every configured cell in the pinned Board and keeps empty guards af
 					runtime: {
 						...solitary,
 						items: [
-							itemFn("corner", boardAtFn(0, 0)),
+							itemFn(PatternRuntimeIds.corner, boardAtFn(0, 0)),
 						],
 					},
 					at: boardAtFn(0, 0),

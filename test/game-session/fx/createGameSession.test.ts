@@ -1,11 +1,13 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "@effect/vitest";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { Deferred, Effect } from "effect";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
+import {
+	createTickFailureTestConfig,
+	TickFailureTestUids as T,
+} from "~test/game-tick/support/createTickFailureTestConfig";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { TestClock } from "effect/testing";
@@ -42,19 +44,14 @@ describe("createGameSessionFx / fail-stop", () => {
 		});
 
 		try {
-			await Effect.runPromise(
+			const owner = await Effect.runPromise(
 				session.runFx(
 					spawnItemFx({
-						id: "runtime:water:listener",
-						itemUid: "water",
-						location: {
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
-							position: {
-								x: 0,
-								y: 0,
-							},
+						itemUid: U.forge,
+						spaceUid: U.home,
+						position: {
+							x: 0,
+							y: 0,
 						},
 					}),
 				),
@@ -67,7 +64,7 @@ describe("createGameSessionFx / fail-stop", () => {
 			expect(notifications).toBe(1);
 			expect(session.getFatalErrorFn()?.source).toBe("subscription");
 			await expect(
-				Effect.runPromise(session.runFx(emitCompletedEventFx("job:listener:rejected"))),
+				Effect.runPromise(session.runFx(emitCompletedEventFx(owner.id))),
 			).rejects.toMatchObject({
 				_tag: "GameSessionNotRunningError",
 				state: "frozen",
@@ -84,6 +81,18 @@ describe("createGameSessionFx / fail-stop", () => {
 			config: prepareGameConfigFn(createJobTestConfig()),
 			startPaused: true,
 		});
+		const owner = await Effect.runPromise(
+			session.runFx(
+				spawnItemFx({
+					itemUid: U.forge,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
+				}),
+			),
+		);
 		let markFatalDelivered: (() => void) | undefined;
 		const fatalDelivered = new Promise<void>((resolve) => {
 			markFatalDelivered = resolve;
@@ -98,7 +107,7 @@ describe("createGameSessionFx / fail-stop", () => {
 		});
 
 		try {
-			await Effect.runPromise(session.runFx(emitCompletedEventFx("job:listener:rejected")));
+			await Effect.runPromise(session.runFx(emitCompletedEventFx(owner.id)));
 			await fatalDelivered;
 			expect(session.getFatalErrorFn()?.source).toBe("subscription");
 		} finally {
@@ -129,26 +138,21 @@ describe("createGameSessionFx / fail-stop", () => {
 			try {
 				const owner = yield* session.runFx(
 					spawnItemFx({
-						id: "runtime:tick-reporter-forge",
-						itemUid: "forge",
-						location: {
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
-							position: {
-								x: 0,
-								y: 0,
-							},
+						itemUid: U.forge,
+						spaceUid: U.home,
+						position: {
+							x: 0,
+							y: 0,
 						},
 					}),
 				);
 				yield* session.runFx(
 					startLineFx({
 						ownerItemId: owner.id,
-						productionUid: "line:forge:run",
+						productionUid: U.line,
 					}),
 				);
-				catalog.delete("completionOutput");
+				catalog.delete(T.completionOutput);
 
 				yield* TestClock.adjust(200);
 				yield* Deferred.await(fatalDelivered);

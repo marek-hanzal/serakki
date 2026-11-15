@@ -26,6 +26,22 @@ import {
 	createItemFn,
 } from "~test/tile-rendering/fx/TileActorUpdates.test/fixture";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
+const ActorIds = {
+	receiverFlat: 10001,
+	receiverAdvanced: 10002,
+	lamp: 10003,
+};
+
+const Uids = {
+	glow: 1012,
+	advancedNormal: 1013,
+	translucency: 1014,
+};
+
+const MaterialUids = {
+	advancedMaterial: 301,
+	advancedArtwork: 302,
+};
 
 const field = vi.hoisted(() => ({
 	frames: Array<createLightFieldFx.Frame>(),
@@ -50,17 +66,21 @@ vi.mock("~/tile-rendering/fx/createAtmosphereBloomFx", () => ({
 
 it("keeps flat Items illuminated beside advanced Items and while transmission is unavailable", async () => {
 	const base = createItemFn(1);
-	const advancedMaterial = createTestArtworkMaterial("advanced");
+	const advancedMaterial = createTestArtworkMaterial({
+		materialUid: MaterialUids.advancedMaterial,
+		artworkUid: MaterialUids.advancedArtwork,
+		albedo: "advanced",
+	});
 	const receiverItem = {
 		...base,
-		id: "receiver:flat",
+		id: ActorIds.receiverFlat,
 		material: {
 			...base.material,
 			definition: {
 				...base.material.definition,
 				glow: {
 					scale: 2.5,
-					artworkUid: "glow",
+					artworkUid: Uids.glow,
 					color: "#FFFFFF",
 					intensity: 1,
 					offset: {
@@ -77,14 +97,14 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 	};
 	const advancedItem = {
 		...base,
-		id: "receiver:advanced",
+		id: ActorIds.receiverAdvanced,
 		material: {
 			...advancedMaterial,
 			normal: "advanced-normal",
 			definition: {
 				...advancedMaterial.definition,
 				normal: {
-					artworkUid: "advanced-normal",
+					artworkUid: Uids.advancedNormal,
 					strength: 1,
 					influence: 1,
 				},
@@ -98,7 +118,7 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 	const advanced = createHarnessFn(advancedItem);
 	const lamp = createHarnessFn({
 		...base,
-		id: "lamp",
+		id: ActorIds.lamp,
 		lighting: {
 			...DefaultItemLighting,
 			shadow: false,
@@ -274,8 +294,8 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 				definition: {
 					...advancedMaterial.definition,
 					translucency: {
-						artworkUid: "translucency",
-						thicknessArtworkUid: "thickness",
+						artworkUid: Uids.translucency,
+						thicknessArtworkUid: 701,
 						strength: 1,
 						density: 1,
 						radius: 0,

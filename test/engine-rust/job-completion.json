@@ -9,19 +9,19 @@
 			}
 		},
 		"resources": {
-			"hero": "image:fixture"
+			"hero": 18
 		},
 		"cursors": {},
 		"materials": [
 			{
-				"uid": "material:fixture",
+				"uid": 3,
 				"title": "Fixture",
-				"artworkUid": "artwork:fixture"
+				"artworkUid": 19
 			}
 		],
 		"atmospheres": [
 			{
-				"uid": "atmosphere:fixture",
+				"uid": 4,
 				"title": "Fixture",
 				"lighting": {
 					"shadowCapacity": 1,
@@ -31,9 +31,9 @@
 		],
 		"spaces": [
 			{
-				"uid": "home",
+				"uid": 5,
 				"title": "home",
-				"atmosphereUid": "atmosphere:fixture",
+				"atmosphereUid": 4,
 				"width": 5,
 				"height": 1,
 				"mask": [
@@ -47,24 +47,24 @@
 		],
 		"start": {
 			"time": 720,
-			"currentSpaceUid": "home",
+			"currentSpaceUid": 5,
 			"initialSpaceUids": [
-				"home"
+				5
 			]
 		},
 		"items": {
-			"forge": {
-				"uid": "forge",
+			"6": {
+				"uid": 6,
 				"title": "Forge",
 				"ui": "detail",
 				"trigger": "open",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "material:fixture"
+					"materialUid": 3
 				},
 				"counters": [
 					{
-						"uid": "charge",
+						"uid": 1,
 						"initial": 5,
 						"min": 0,
 						"max": 10
@@ -72,26 +72,26 @@
 				],
 				"conditions": [
 					{
-						"uid": "paid",
+						"uid": 7,
 						"title": "Captured Counter",
 						"root": {
 							"type": "counter",
-							"counterUid": "charge",
+							"counterUid": 1,
 							"min": 5,
 							"max": 5
 						}
 					},
 					{
-						"uid": "never",
+						"uid": 8,
 						"title": "Unavailable set",
 						"root": {
 							"type": "counter",
-							"counterUid": "charge",
+							"counterUid": 1,
 							"min": 99
 						}
 					},
 					{
-						"uid": "morning",
+						"uid": 9,
 						"title": "Captured time",
 						"root": {
 							"type": "time",
@@ -103,7 +103,7 @@
 				"production": {
 					"lines": [
 						{
-							"uid": "blocked",
+							"uid": 10,
 							"title": "Blocked Drop",
 							"runtimeMs": 0,
 							"ui": "default",
@@ -113,24 +113,24 @@
 								"sets": [
 									{
 										"type": "sequence",
-										"available": "never",
+										"available": 8,
 										"weight": 100,
 										"outcome": [
 											{
 												"type": "counter",
-												"counterUid": "charge",
+												"counterUid": 1,
 												"delta": -10
 											}
 										]
 									},
 									{
 										"type": "sequence",
-										"available": "paid",
+										"available": 7,
 										"weight": 1,
 										"outcome": [
 											{
 												"type": "counter",
-												"counterUid": "charge",
+												"counterUid": 1,
 												"delta": 8
 											},
 											{
@@ -141,7 +141,7 @@
 												"type": "item",
 												"subject": "item",
 												"placement": "drop",
-												"itemUid": "bar",
+												"itemUid": 16,
 												"quantity": {
 													"min": 1,
 													"max": 1
@@ -151,7 +151,7 @@
 												"type": "item",
 												"subject": "item",
 												"placement": "drop",
-												"itemUid": "gear",
+												"itemUid": 17,
 												"quantity": {
 													"min": 1,
 													"max": 1
@@ -163,7 +163,7 @@
 							}
 						},
 						{
-							"uid": "instant",
+							"uid": 11,
 							"title": "Instant pinned gates",
 							"runtimeMs": 0,
 							"ui": "default",
@@ -173,14 +173,14 @@
 								"outcome": [
 									{
 										"type": "counter",
-										"counterUid": "charge",
+										"counterUid": 1,
 										"delta": 1
 									},
 									{
 										"type": "counter",
-										"counterUid": "charge",
+										"counterUid": 1,
 										"delta": 2,
-										"available": "paid"
+										"available": 7
 									},
 									{
 										"type": "time",
@@ -188,15 +188,15 @@
 									},
 									{
 										"type": "counter",
-										"counterUid": "charge",
+										"counterUid": 1,
 										"delta": 1,
-										"available": "morning"
+										"available": 9
 									}
 								]
 							}
 						},
 						{
-							"uid": "none",
+							"uid": 12,
 							"title": "No output",
 							"runtimeMs": 100,
 							"ui": "default",
@@ -209,20 +209,20 @@
 					]
 				}
 			},
-			"sweeper": {
-				"uid": "sweeper",
+			"13": {
+				"uid": 13,
 				"title": "Sweeper",
 				"ui": "detail",
 				"trigger": "open",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "material:fixture"
+					"materialUid": 3
 				},
 				"conditions": [],
 				"production": {
 					"lines": [
 						{
-							"uid": "clear",
+							"uid": 14,
 							"title": "Consume stock",
 							"runtimeMs": 100,
 							"ui": "default",
@@ -233,7 +233,7 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "stock"
+											"itemUid": 15
 										},
 										"distance": "any"
 									}
@@ -247,113 +247,131 @@
 					]
 				}
 			},
-			"stock": {
-				"uid": "stock",
+			"15": {
+				"uid": 15,
 				"title": "Stock",
 				"ui": "detail",
 				"trigger": "open",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "material:fixture"
+					"materialUid": 3
 				},
 				"conditions": []
 			},
-			"bar": {
-				"uid": "bar",
+			"16": {
+				"uid": 16,
 				"title": "Bar",
 				"ui": "detail",
 				"trigger": "open",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "material:fixture"
+					"materialUid": 3
 				},
 				"conditions": [],
 				"counters": [
 					{
-						"uid": "quality",
+						"uid": 2,
 						"initial": 0.25,
 						"min": 0,
 						"max": 1
 					}
 				]
 			},
-			"gear": {
-				"uid": "gear",
+			"17": {
+				"uid": 17,
 				"title": "Gear",
 				"ui": "detail",
 				"trigger": "open",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "material:fixture"
+					"materialUid": 3
 				},
 				"conditions": []
 			}
 		},
 		"counters": [
 			{
-				"uid": "charge",
+				"uid": 1,
 				"title": "Charge"
 			},
 			{
-				"uid": "quality",
+				"uid": 2,
 				"title": "Quality"
 			}
 		],
 		"groups": []
 	},
-	"state": {
-		"time": 720,
-		"entrySeen": false,
-		"cheats": {
-			"everEnabled": false,
-			"speedUpGameplay": false
-		},
-		"currentSpace": "[\"global\",\"home\"]",
-		"spaceUidByInstance": {
-			"[\"global\",\"home\"]": "home"
-		},
-		"items": [
-			{
-				"id": "owner",
-				"itemUid": "forge",
-				"counters": {
-					"charge": {
-						"value": 5,
-						"min": 0,
-						"max": 10
-					}
-				},
-				"location": {
-					"space": "[\"global\",\"home\"]",
-					"position": {
-						"x": 0,
-						"y": 0
-					}
-				}
-			},
-			{
-				"id": "sweeper",
-				"itemUid": "sweeper",
-				"location": {
-					"space": "[\"global\",\"home\"]",
-					"position": {
-						"x": 1,
-						"y": 0
-					}
-				}
-			},
-			{
-				"id": "stock",
-				"itemUid": "stock",
-				"location": {
-					"space": "[\"global\",\"home\"]",
-					"position": {
-						"x": 2,
-						"y": 0
-					}
-				}
-			}
+	"checkpoint": {
+		"sequence": 0,
+		"identityCursor": 7,
+		"random": [
+			1,
+			2,
+			3,
+			4
 		],
-		"jobs": []
+		"state": {
+			"time": 720,
+			"entrySeen": false,
+			"cheats": {
+				"everEnabled": false,
+				"speedUpGameplay": false
+			},
+			"currentSpace": 1,
+			"items": [
+				{
+					"id": 2,
+					"itemUid": 6,
+					"counters": {
+						"1": {
+							"value": 5,
+							"min": 0,
+							"max": 10
+						}
+					},
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 0,
+							"y": 0
+						}
+					},
+					"revision": 3
+				},
+				{
+					"id": 6,
+					"itemUid": 13,
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 1,
+							"y": 0
+						}
+					},
+					"revision": 7
+				},
+				{
+					"id": 4,
+					"itemUid": 15,
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 2,
+							"y": 0
+						}
+					},
+					"revision": 5
+				}
+			],
+			"jobs": [],
+			"spaces": [
+				{
+					"id": 1,
+					"ownerId": 0,
+					"creatingDef": 5,
+					"activeDef": 5
+				}
+			]
+		}
 	}
 }

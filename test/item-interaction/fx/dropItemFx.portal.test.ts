@@ -1,5 +1,6 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -8,16 +9,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { configInput, run } from "../support/dropItemFixture";
-
-const board = (x: number, y: number, space: string) =>
-	({
-		space,
-		position: {
-			x,
-			y,
-		},
-	}) as const;
+import { DropItemTestUids as U, configInput, run } from "../support/dropItemFixture";
 
 const portalConfig = GameConfigSchema.parse({
 	...configInput,
@@ -28,16 +20,15 @@ const portalConfig = GameConfigSchema.parse({
 	},
 	items: {
 		...configInput.items,
-		water: {
-			...timeConditions,
-			...configInput.items.water,
+		[U.water]: {
+			...configInput.items[U.water],
 			interactions: [
 				{
-					uid: "interaction:0f21604a7703c7654e8dd9fd",
+					uid: 301,
 					on: "apply" as const,
 					selector: {
 						type: "item",
-						itemUid: "portal",
+						itemUid: U.portal,
 					},
 					dragged: {
 						type: "roll-set",
@@ -61,19 +52,24 @@ const portalConfig = GameConfigSchema.parse({
 				},
 			],
 		},
-		portal: {
-			...timeConditions,
-			...configInput.items.stone,
-			uid: "portal",
+		[U.portal]: {
+			...configInput.items[U.stone],
+			...timeConditions({
+				daytime: 1021,
+				daytimeRuleSet: 1022,
+				nighttime: 1023,
+				nighttimeRuleSet: 1024,
+			}),
+			uid: U.portal,
 			title: "Portal",
 			description: "Portal",
 			interactions: [
 				{
-					uid: "interaction:0e75e83eaf3629c34ae65138",
+					uid: 302,
 					on: "apply" as const,
 					selector: {
 						type: "item",
-						itemUid: "stone",
+						itemUid: U.stone,
 					},
 					dragged: {
 						type: "roll-set",
@@ -100,7 +96,7 @@ const portalConfig = GameConfigSchema.parse({
 			production: {
 				lines: [
 					{
-						uid: "travel",
+						uid: 303,
 						title: "Travel",
 						description: "Travel",
 						input: [],
@@ -118,7 +114,7 @@ const portalConfig = GameConfigSchema.parse({
 													type: "space",
 													space: {
 														type: "space",
-														spaceUid: "room-7",
+														spaceUid: U.missingRoom,
 													},
 												},
 											],
@@ -141,8 +137,8 @@ const dropOntoFx = Effect.fn("dropOntoFx")(function* ({
 	sourceId,
 	targetId,
 }: {
-	readonly sourceId: string;
-	readonly targetId: string;
+	readonly sourceId: RuntimeIdSchema.Type;
+	readonly targetId: RuntimeIdSchema.Type;
 }) {
 	const runtime = yield* readRuntimeFx();
 	const source = runtime.items.find((item) => item.id === sourceId);
@@ -176,39 +172,35 @@ const dropOntoFx = Effect.fn("dropOntoFx")(function* ({
 // A destination outcome must not hijack the occupied target's ordinary drop semantics.
 it.each([
 	{
-		itemId: "water",
+		itemUid: U.water,
+		title: "water",
 		kind: DropItemResultKind.Interaction,
 	},
 	{
-		itemId: "stone",
+		itemUid: U.stone,
+		title: "stone",
 		kind: DropItemResultKind.Swap,
 	},
 ])(
-	"uses ordinary $kind when dropping $itemId onto a Space-producing owner",
-	async ({ itemId, kind }) => {
+	"uses ordinary $kind when dropping $title onto a Space-producing owner",
+	async ({ itemUid, kind }) => {
 		const result = await run(
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({
-					id: "source",
-					itemUid: itemId,
-					location: board(
-						0,
-						0,
-						readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-					),
+					itemUid,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				});
 				const target = yield* spawnItemFx({
-					id: "destination",
-					itemUid: "portal",
-					location: board(
-						1,
-						0,
-						readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-					),
+					itemUid: U.portal,
+					spaceUid: U.home,
+					position: {
+						x: 1,
+						y: 0,
+					},
 				});
 				const outcome = yield* dropOntoFx({
 					sourceId: source.id,
@@ -224,7 +216,8 @@ it.each([
 		expect(result.outcome.kind).toBe(kind);
 		expect(result.runtime.currentSpace).toBe(
 			readSpaceInstanceIdFn({
-				spaceUid: "home",
+				spaceUid: U.home,
+				spaces: result.runtime.spaces,
 			}),
 		);
 		expect(
@@ -232,7 +225,8 @@ it.each([
 				(item) =>
 					item.location.space ===
 					readSpaceInstanceIdFn({
-						spaceUid: "home",
+						spaceUid: U.home,
+						spaces: result.runtime.spaces,
 					}),
 			),
 		).toBe(true);

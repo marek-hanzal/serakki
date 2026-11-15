@@ -1,4 +1,3 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { acknowledgeGameEntryFx } from "~/game-runtime/fx/acknowledgeGameEntryFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
@@ -7,7 +6,10 @@ import { createTestGameSession } from "~test/support/createTestGameSession";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { startFx } from "~/game-start/fx/startFx";
-import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
+import {
+	testGameDirectoryConfig,
+	GameDirectoryTestUids as U,
+} from "~test/game-directory-support/fx/testGameDirectoryConfig";
 
 it("creates a detached complete state that constructs one fresh session", async () => {
 	const first = await createTestGameSession({
@@ -25,28 +27,25 @@ it("creates a detached complete state that constructs one fresh session", async 
 			runtime: first.getSnapshotFn(),
 		});
 		expect(state.entrySeen).toBe(true);
-		await Effect.runPromise(
+		const checkpoint = await Effect.runPromise(first.readCheckpointFx);
+		expect(checkpoint.state).toEqual(state);
+		const later = await Effect.runPromise(
 			first.runFx(
 				spawnItemFx({
-					id: "runtime:later",
-					itemUid: "water",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "initial",
-						}),
-						position: {
-							x: 0,
-							y: 0,
-						},
+					itemUid: U.water,
+					spaceUid: U.initial,
+					position: {
+						x: 0,
+						y: 0,
 					},
 				}),
 			),
 		);
-		expect(state.items.some(({ id }) => id === "runtime:later")).toBe(false);
+		expect(state.items.some(({ id }) => id === later.id)).toBe(false);
 
 		const restored = await createTestGameSession({
 			config: prepareGameConfigFn(testGameDirectoryConfig),
-			state,
+			checkpoint,
 			startPaused: true,
 		});
 		try {
@@ -55,7 +54,7 @@ it("creates a detached complete state that constructs one fresh session", async 
 			expect(restored.getSnapshotFn().items.map(({ id }) => id)).toEqual(
 				first
 					.getSnapshotFn()
-					.items.filter(({ id }) => id !== "runtime:later")
+					.items.filter(({ id }) => id !== later.id)
 					.map(({ id }) => id),
 			);
 		} finally {

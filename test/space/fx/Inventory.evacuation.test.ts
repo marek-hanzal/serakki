@@ -1,8 +1,9 @@
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import {
-	inventoryStateFn,
+	inventoryCheckpointFn,
 	inventoryTestConfigFn,
+	InventoryTestUids as U,
 	enterInventoryFx,
 } from "~test/space/support/inventoryTestConfig";
 import { useGameFx } from "~test/support/useGameFx";
@@ -12,25 +13,18 @@ import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 
-const home = readSpaceInstanceIdFn({
-	spaceUid: "home",
-});
-const remote = readSpaceInstanceIdFn({
-	spaceUid: "initial",
-});
 const navigate = {
 	type: "space",
-	space: remote,
-	spaceUid: "initial",
+	spaceUid: U.initial,
 } as const;
-const remove = {
-	type: "remove",
-	ownerItemId: "first",
-} as const;
-
-const applyFx = (outcome: readonly ResolvedOutcome[]) =>
+const applyFx = (ownerItemId: number, outcome: readonly ResolvedOutcome[]) =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
+			const home = readSpaceInstanceIdFn({
+				spaces: runtime.spaces,
+				spaceUid: U.home,
+			});
+			if (home === undefined) throw new Error("Expected initialized Home");
 			const origin = {
 				space: home,
 				position: {
@@ -53,7 +47,7 @@ const applyFx = (outcome: readonly ResolvedOutcome[]) =>
 				[
 					{
 						type: "outcome:applied",
-						originItemId: "first",
+						originItemId: ownerItemId,
 						effects: applied.effects,
 					},
 				],
@@ -62,15 +56,21 @@ const applyFx = (outcome: readonly ResolvedOutcome[]) =>
 	);
 
 it("coalesces simultaneous owner destruction and lets a later explicit destination win over evacuation", () => {
+	const checkpoint = inventoryCheckpointFn();
+	const first = checkpoint.state.items[0]!;
+	const second = checkpoint.state.items[1]!;
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			yield* enterInventoryFx("second");
-			const viewed = yield* enterInventoryFx("first");
-			yield* applyFx([
-				remove,
+			yield* enterInventoryFx(second.id);
+			const viewed = yield* enterInventoryFx(first.id);
+			yield* applyFx(first.id, [
 				{
 					type: "remove",
-					ownerItemId: "second",
+					ownerItemId: first.id,
+				},
+				{
+					type: "remove",
+					ownerItemId: second.id,
 				},
 				navigate,
 			]);
@@ -81,15 +81,25 @@ it("coalesces simultaneous owner destruction and lets a later explicit destinati
 		}).pipe(
 			useGameFx({
 				config: inventoryTestConfigFn(),
-				state: inventoryStateFn(),
+				checkpoint,
 			}),
 		),
 	);
-	expect(result.transition.runtime.currentSpace).toBe(remote);
-	expect(result.transition.runtime.spaceUidByInstance).toEqual({
-		[home]: "home",
-		[remote]: "initial",
+	const remote = readSpaceInstanceIdFn({
+		spaces: result.transition.runtime.spaces,
+		spaceUid: U.initial,
 	});
+	expect(remote).toBeDefined();
+	expect(result.transition.runtime.currentSpace).toBe(remote);
+	expect(result.transition.runtime.spaces).toEqual([
+		checkpoint.state.spaces[0],
+		{
+			id: remote,
+			ownerId: 0,
+			creatingDef: U.initial,
+			activeDef: U.initial,
+		},
+	]);
 	expect(
 		result.transition.events.filter((event) => event.type === "current-space:changed"),
 	).toEqual([
@@ -97,18 +107,23 @@ it("coalesces simultaneous owner destruction and lets a later explicit destinati
 			type: "current-space:changed",
 			previousSpace: result.viewed.currentSpace,
 			currentSpace: remote,
-			destroyedSpaceUid: "room",
+			destroyedSpaceUid: U.room,
 		},
 	]);
 });
 
 it("does not call an explicit departure followed by offscreen destruction an evacuation", () => {
+	const checkpoint = inventoryCheckpointFn();
+	const first = checkpoint.state.items[0]!;
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			const viewed = yield* enterInventoryFx("first");
-			yield* applyFx([
+			const viewed = yield* enterInventoryFx(first.id);
+			yield* applyFx(first.id, [
 				navigate,
-				remove,
+				{
+					type: "remove",
+					ownerItemId: first.id,
+				},
 			]);
 			return {
 				viewed,
@@ -117,13 +132,18 @@ it("does not call an explicit departure followed by offscreen destruction an eva
 		}).pipe(
 			useGameFx({
 				config: inventoryTestConfigFn(),
-				state: inventoryStateFn(),
+				checkpoint,
 			}),
 		),
 	);
+	const remote = readSpaceInstanceIdFn({
+		spaces: result.transition.runtime.spaces,
+		spaceUid: U.initial,
+	});
+	expect(remote).toBeDefined();
 	expect(result.transition.runtime.currentSpace).toBe(remote);
 	expect(
-		result.transition.runtime.spaceUidByInstance[result.viewed.currentSpace],
+		result.transition.runtime.spaces.find(({ id }) => id === result.viewed.currentSpace),
 	).toBeUndefined();
 	expect(
 		result.transition.events.filter((event) => event.type === "current-space:changed"),
@@ -137,16 +157,21 @@ it("does not call an explicit departure followed by offscreen destruction an eva
 });
 
 it("rolls back evacuation, destroyed rooms and their facts when a later output cannot fit", () => {
+	const checkpoint = inventoryCheckpointFn();
+	const first = checkpoint.state.items[0]!;
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			yield* enterInventoryFx("first");
+			yield* enterInventoryFx(first.id);
 			const transitions = yield* CommittedTransitionsFx;
 			const before = yield* transitions.read;
-			const rejected = yield* applyFx([
-				remove,
+			const rejected = yield* applyFx(first.id, [
+				{
+					type: "remove",
+					ownerItemId: first.id,
+				},
 				{
 					type: "item",
-					itemUid: "token",
+					itemUid: U.token,
 					quantity: 99,
 					placement: "drop",
 				},
@@ -159,7 +184,7 @@ it("rolls back evacuation, destroyed rooms and their facts when a later output c
 		}).pipe(
 			useGameFx({
 				config: inventoryTestConfigFn(),
-				state: inventoryStateFn(),
+				checkpoint,
 			}),
 		),
 	);
@@ -168,14 +193,17 @@ it("rolls back evacuation, destroyed rooms and their facts when a later output c
 });
 
 it("propagates evacuation from a reset that destroys the viewed nested room, while retaining the reset identity", () => {
+	const checkpoint = inventoryCheckpointFn();
+	const first = checkpoint.state.items[0]!;
+	const home = checkpoint.state.currentSpace;
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			const viewed = yield* enterInventoryFx("first");
-			yield* applyFx([
+			const viewed = yield* enterInventoryFx(first.id);
+			yield* applyFx(first.id, [
 				{
 					type: "space-reset",
 					space: home,
-					spaceUid: "room-7",
+					spaceUid: U.room7,
 				},
 			]);
 			return {
@@ -185,14 +213,19 @@ it("propagates evacuation from a reset that destroys the viewed nested room, whi
 		}).pipe(
 			useGameFx({
 				config: inventoryTestConfigFn(),
-				state: inventoryStateFn(),
+				checkpoint,
 			}),
 		),
 	);
 	expect(result.transition.runtime.currentSpace).toBe(home);
-	expect(result.transition.runtime.spaceUidByInstance).toEqual({
-		[home]: "room-7",
-	});
+	expect(result.transition.runtime.spaces).toEqual([
+		{
+			id: home,
+			ownerId: 0,
+			creatingDef: U.home,
+			activeDef: U.room7,
+		},
+	]);
 	expect(
 		result.transition.events.filter((event) => event.type === "current-space:changed"),
 	).toEqual([
@@ -200,7 +233,7 @@ it("propagates evacuation from a reset that destroys the viewed nested room, whi
 			type: "current-space:changed",
 			previousSpace: result.viewed.currentSpace,
 			currentSpace: home,
-			destroyedSpaceUid: "room",
+			destroyedSpaceUid: U.room,
 		},
 	]);
 });

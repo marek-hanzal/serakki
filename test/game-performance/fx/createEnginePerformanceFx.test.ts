@@ -1,3 +1,4 @@
+import { RuntimeIdAllocatorFx } from "~/runtime-identity/context/RuntimeIdAllocatorFx";
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { createEnginePerformanceFx } from "~/game-performance/fx/createEnginePerformanceFx";
@@ -7,12 +8,17 @@ import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 it.effect("pairs only the exact commit across polls and keeps TS samples without Rust", () =>
 	Effect.gen(function* () {
 		const store = yield* RuntimeStoreFx;
 		const initial = store.readUnsafeFn();
+		const identities = yield* RuntimeIdAllocatorFx;
+		// These allocated handles label a synthetic observation; no gameplay completion is executed.
+		const space = yield* identities.issue;
+		const jobId = yield* identities.issue;
+		const ownerItemId = yield* identities.issue;
 		const next: CommittedTransitionSchema.Type = {
 			...initial,
 			sequence: 1,
@@ -21,11 +27,11 @@ it.effect("pairs only the exact commit across polls and keeps TS samples without
 			events: [
 				{
 					type: "job:completed",
-					space: "board",
-					jobId: "job",
-					ownerItemId: "owner",
-					itemUid: "actor",
-					productionUid: "line",
+					space,
+					jobId,
+					ownerItemId,
+					itemUid: U.forge,
+					productionUid: U.line,
 				},
 			],
 		};

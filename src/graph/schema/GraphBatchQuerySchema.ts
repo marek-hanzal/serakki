@@ -1,16 +1,16 @@
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 
 /** Queries are admitted separately so one malformed query does not discard its siblings. */
 export const GraphBatchQuerySchema = z
 	.object({
 		revision: z.number().int().nonnegative().optional(),
-		snapshotId: IdSchema.optional(),
+		snapshotId: OpaqueIdSchema.optional(),
 		queries: z
 			.array(
 				z
 					.object({
-						id: IdSchema,
+						id: OpaqueIdSchema,
 						query: z.looseObject({}).meta({
 							// Spell the open object explicitly for MCP clients instead of Zod's empty schema.
 							additionalProperties: true,

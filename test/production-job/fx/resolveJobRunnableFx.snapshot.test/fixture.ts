@@ -1,4 +1,3 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -13,31 +12,52 @@ import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { createJobRunnableSnapshotFx } from "~/production-job/fx/createJobRunnableSnapshotFx";
 import { readJobRunBlockersFx } from "~/production-job/fx/readJobRunBlockersFx";
 import { resolveJobsStepRunnableFx } from "~/production-job/fx/resolveJobsStepRunnableFx";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids } from "~test/production-job/support/jobTestConfig";
+
+export const RunnableUids = {
+	ready: 1101,
+	readyGroup: 1102,
+	water: 1103,
+	waterGroup: 1104,
+	tool: 1105,
+	toolGroup: 1106,
+} as const;
+export const RunnableIds = {
+	space: 1,
+	owner: 1001,
+	blocked: 1002,
+	water: 1003,
+	tool: 1004,
+	revision: 5001,
+	jobZ: 2002,
+	jobA: 2001,
+	later: 2003,
+	missingLater: 9001,
+} as const;
 
 const baseConfig = createJobTestConfig();
 export const config = GameConfigSchema.parse({
 	...baseConfig,
 	items: {
 		...baseConfig.items,
-		forge: {
-			...baseConfig.items.forge,
+		[JobTestUids.forge]: {
+			...baseConfig.items[JobTestUids.forge],
 			production: {
-				...baseConfig.items.forge.production!,
-				lines: baseConfig.items.forge.production!.lines.map((line) => ({
+				...baseConfig.items[JobTestUids.forge].production!,
+				lines: baseConfig.items[JobTestUids.forge].production!.lines.map((line) => ({
 					...line,
 					runWhile: undefined,
 				})),
 			},
 			conditions: [
-				...baseConfig.items.forge.conditions,
+				...baseConfig.items[JobTestUids.forge].conditions,
 				{
-					uid: "condition:runnable:ready",
+					uid: RunnableUids.ready,
 					title: "Water without tool",
 					root: {
 						type: "group" as const,
 						operator: "and" as const,
-						uid: "ruleset:runnable:ready",
+						uid: RunnableUids.readyGroup,
 						title: "Water without tool",
 						not: false,
 						children: [
@@ -48,7 +68,7 @@ export const config = GameConfigSchema.parse({
 								query: {
 									selector: {
 										type: "item",
-										itemUid: "water",
+										itemUid: JobTestUids.water,
 									},
 									distance: "close",
 								},
@@ -60,7 +80,7 @@ export const config = GameConfigSchema.parse({
 								query: {
 									selector: {
 										type: "item",
-										itemUid: "tool",
+										itemUid: JobTestUids.tool,
 									},
 									distance: "any",
 								},
@@ -69,12 +89,12 @@ export const config = GameConfigSchema.parse({
 					},
 				},
 				{
-					uid: "condition:runnable:water",
+					uid: RunnableUids.water,
 					title: "Nearby water",
 					root: {
 						type: "group" as const,
 						operator: "and" as const,
-						uid: "ruleset:runnable:water",
+						uid: RunnableUids.waterGroup,
 						title: "Nearby water",
 						children: [
 							{
@@ -84,7 +104,7 @@ export const config = GameConfigSchema.parse({
 								query: {
 									selector: {
 										type: "item",
-										itemUid: "water",
+										itemUid: JobTestUids.water,
 									},
 									distance: "close",
 								},
@@ -94,12 +114,12 @@ export const config = GameConfigSchema.parse({
 					},
 				},
 				{
-					uid: "condition:runnable:tool",
+					uid: RunnableUids.tool,
 					title: "Tool exists",
 					root: {
 						type: "group" as const,
 						operator: "and" as const,
-						uid: "ruleset:runnable:tool",
+						uid: RunnableUids.toolGroup,
 						title: "Tool exists",
 						children: [
 							{
@@ -109,7 +129,7 @@ export const config = GameConfigSchema.parse({
 								query: {
 									selector: {
 										type: "item",
-										itemUid: "tool",
+										itemUid: JobTestUids.tool,
 									},
 									distance: "any",
 								},
@@ -123,19 +143,17 @@ export const config = GameConfigSchema.parse({
 	},
 });
 export const preparedConfig = prepareGameConfigFn(config);
-export const line = config.items.forge.production!.lines[0];
+export const line = config.items[JobTestUids.forge].production!.lines[0];
 export const board = {
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
+	space: RunnableIds.space,
 	position: {
 		x: 0,
 		y: 0,
 	},
 } as const;
 export const job: JobSchema.Type = {
-	id: "job:z",
-	ownerItemId: "owner",
+	id: RunnableIds.jobZ,
+	ownerItemId: RunnableIds.owner,
 	productionUid: line.uid,
 	durationMs: 1_000,
 	remainingMs: 500,
@@ -143,14 +161,14 @@ export const job: JobSchema.Type = {
 
 // Malformed duplicate identities are deliberate resolver precedence fixtures, not engine-valid states.
 export const itemFn = (
-	id = "owner",
-	item: ItemSchema.Type = config.items.forge,
+	id: number = RunnableIds.owner,
+	item: ItemSchema.Type = config.items[JobTestUids.forge],
 	location: BoardLocationSchema.Type = board,
 ): RuntimeItemSchema.Type => ({
 	id,
 	item,
 	location,
-	revision: "unchanged",
+	revision: RunnableIds.revision,
 });
 
 export const runtimeFn = (
@@ -164,14 +182,15 @@ export const runtimeFn = (
 		speedUpGameplay: false,
 	},
 	time: 720,
-	currentSpace: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
-	spaceUidByInstance: {
-		[readSpaceInstanceIdFn({
-			spaceUid: "home",
-		})]: "home",
-	},
+	currentSpace: RunnableIds.space,
+	spaces: [
+		{
+			id: RunnableIds.space,
+			ownerId: 0,
+			creatingDef: JobTestUids.home,
+			activeDef: JobTestUids.home,
+		},
+	],
 	items,
 	jobs,
 });
@@ -212,13 +231,13 @@ export const runRunnablePathsFn = (
 	);
 
 export const liveOwnerFn = () =>
-	itemFn("owner", {
-		...config.items.forge,
+	itemFn(RunnableIds.owner, {
+		...config.items[JobTestUids.forge],
 		production: {
-			...config.items.forge.production!,
-			lines: config.items.forge.production!.lines.map((production) => ({
+			...config.items[JobTestUids.forge].production!,
+			lines: config.items[JobTestUids.forge].production!.lines.map((production) => ({
 				...production,
-				runWhile: "condition:runnable:ready",
+				runWhile: RunnableUids.ready,
 			})),
 		},
 	});

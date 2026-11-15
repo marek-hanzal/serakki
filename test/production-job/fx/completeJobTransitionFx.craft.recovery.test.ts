@@ -1,4 +1,5 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { CraftTestUids as U } from "./completeJobTransitionFx.craft.test/config";
 import { Effect } from "effect";
 
 import { expect, it } from "vitest";
@@ -24,23 +25,18 @@ it("keeps the owner and its job when completion output cannot fit", () => {
 	const result = runCraft(
 		Effect.gen(function* () {
 			const owner = yield* spawnCraftFx({
-				itemUid: "craft:random",
+				itemUid: U.random,
 			});
 			let blockerIndex = 0;
 			for (let y = 0; y < 2; y += 1) {
 				for (let x = 0; x < 3; x += 1) {
 					if (x === 0 && y === 0) continue;
 					yield* spawnItemFx({
-						id: `runtime:blocker:${blockerIndex}`,
-						itemUid: "item:blocker",
-						location: {
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
-							position: {
-								x,
-								y,
-							},
+						itemUid: U.blocker,
+						spaceUid: U.home,
+						position: {
+							x,
+							y,
 						},
 					});
 					blockerIndex += 1;
@@ -48,14 +44,13 @@ it("keeps the owner and its job when completion output cannot fit", () => {
 			}
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				productionUid: "line:craft:random",
+				productionUid: U.randomLine,
 			});
 			const running = yield* readRuntimeFx();
 			const liveJob = running.jobs[0];
 			if (liveJob === undefined) throw new Error("Expected craft completion job.");
 			const job = {
 				...liveJob,
-				id: "job:craft:deterministic",
 				remainingMs: 0,
 			} satisfies JobSchema.Type;
 			const fullRuntime = {
@@ -64,10 +59,21 @@ it("keeps the owner and its job when completion output cannot fit", () => {
 					job,
 				],
 			} satisfies RuntimeSchema.Type;
-			const blocked = yield* attemptJobCompletionFx({
-				jobId: job.id,
-				runtime: fullRuntime,
-			});
+			const blocked = yield* modifyRuntimeFx((runtime) =>
+				attemptJobCompletionFx({
+					jobId: job.id,
+					runtime: fullRuntime,
+				}).pipe(
+					Effect.map(
+						(result) =>
+							[
+								result,
+								runtime,
+								[],
+							] as const,
+					),
+				),
+			);
 			return {
 				blocked,
 				fullRuntime,
@@ -80,9 +86,7 @@ it("keeps the owner and its job when completion output cannot fit", () => {
 	});
 	if (result.blocked.type === "blocked") {
 		expect(result.blocked.runtime).toBe(result.fullRuntime);
-		expect(result.blocked.runtime.items.some((item) => item.item.uid === "craft:random")).toBe(
-			true,
-		);
+		expect(result.blocked.runtime.items.some((item) => item.item.uid === U.random)).toBe(true);
 		expect(result.blocked.runtime.jobs).toHaveLength(1);
 	}
 });

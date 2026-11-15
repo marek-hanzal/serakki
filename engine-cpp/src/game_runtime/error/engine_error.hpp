@@ -1,6 +1,7 @@
 #pragma once
 
-#include "runtime_identity/schema/identity_text.hpp"
+#include "engine_symbol/schema/symbol.hpp"
+#include "runtime_id/schema/runtime_id.hpp"
 
 #include <cstdint>
 #include <exception>
@@ -14,6 +15,7 @@ namespace serakki {
 
 struct OutcomeFailure;
 class GameConfig;
+class RuntimeMemory;
 
 enum class ErrorCode : std::uint8_t {
     invalid_message,
@@ -34,7 +36,6 @@ enum class DomainTag : std::uint8_t {
     exact_placement_unavailable,
     board_item_reference_conflict,
     revision_conflict,
-    identity_replay,
     item_not_found,
     production_line_not_found,
     counter_missing,
@@ -66,14 +67,13 @@ class EngineError final : public std::exception {
     EngineError(ErrorCode code, std::string message);
     [[nodiscard]] static EngineError domain(DomainTag tag, nlohmann::ordered_json data,
                                             std::string message);
-    [[nodiscard]] static EngineError
-    missing_item(IdentityText item_id, std::string message,
-                 std::optional<std::string_view> item_uid = std::nullopt);
+    [[nodiscard]] static EngineError missing_item(RuntimeId item_id, std::string message,
+                                                  Symbol item_uid = {});
     [[nodiscard]] const char *what() const noexcept override { return message_.c_str(); }
     [[nodiscard]] ErrorCode code() const noexcept { return code_; }
     [[nodiscard]] std::optional<DomainTag> tag() const noexcept { return tag_; }
     [[nodiscard]] const nlohmann::ordered_json &data() const noexcept { return data_; }
-    [[nodiscard]] const IdentityText &item_id() const noexcept { return item_id_; }
+    [[nodiscard]] RuntimeId item_id() const noexcept { return item_id_; }
     [[nodiscard]] const OutcomeFailure *block() const noexcept { return block_.get(); }
     [[nodiscard]] nlohmann::ordered_json wire() const;
 
@@ -82,7 +82,7 @@ class EngineError final : public std::exception {
     std::optional<DomainTag> tag_;
     std::string message_;
     nlohmann::ordered_json data_;
-    IdentityText item_id_;
+    RuntimeId item_id_{};
     std::shared_ptr<const OutcomeFailure> block_;
     friend EngineError outcome_error(OutcomeFailure failure, const GameConfig &config,
                                      const std::shared_ptr<RuntimeMemory> &memory);

@@ -1,42 +1,88 @@
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
-
 import { useGameFx } from "~test/support/useGameFx";
-import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
+import { startLineFx } from "~/production-job/fx/startLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
-const simpleItem = (id: string) => ({
-	...timeConditions,
-	uid: id,
-	title: id,
-	description: id,
+export const ChainTestUids = {
+	producerA: 11,
+	producerB: 12,
+	producerC: 13,
+	raw: 14,
+	intermediate: 15,
+	final: 16,
+	home: 21,
+	remote: 22,
+	atmosphere: 31,
+	hero: 41,
+	lineA: 101,
+	lineB: 102,
+	lineC: 103,
+	autoB: 111,
+	autoC: 112,
+} as const;
+const U = ChainTestUids;
+const definitions = [
+	{
+		uid: U.producerA,
+		title: "producerA",
+	},
+	{
+		uid: U.producerB,
+		title: "producerB",
+	},
+	{
+		uid: U.producerC,
+		title: "producerC",
+	},
+	{
+		uid: U.raw,
+		title: "raw",
+	},
+	{
+		uid: U.intermediate,
+		title: "intermediate",
+	},
+	{
+		uid: U.final,
+		title: "final",
+	},
+];
+const simpleItem = ({ uid, title }: { uid: number; title: string }) => ({
+	...timeConditions({
+		daytime: 1000 + uid * 10,
+		daytimeRuleSet: 1001 + uid * 10,
+		nighttime: 1002 + uid * 10,
+		nighttimeRuleSet: 1003 + uid * 10,
+	}),
+	uid,
+	title,
+	description: title,
 	ui: "detail" as const,
 	trigger: "open",
 	artwork: {
 		scale: 0.8,
-		materialUid: `artwork:${id}`,
+		materialUid: uid + 40,
 	},
 });
-
-const outcome = (itemId: string) => ({
+const outcome = (itemUid: number) => ({
 	type: "roll-set",
 	sets: [
 		{
 			type: "roll",
 			roll: [
 				{
-					chance: 1 as const,
+					chance: 1,
 					outcome: [
 						{
 							subject: "item" as const,
 							type: "item" as const,
-							itemUid: itemId,
+							itemUid,
 							quantity: {
 								min: 1,
 								max: 1,
@@ -49,45 +95,43 @@ const outcome = (itemId: string) => ({
 		},
 	],
 });
-
-const materialInput = (itemId: string) => ({
+const materialInput = (itemUid: number) => ({
 	type: "materials" as const,
 	query: {
 		distance: "far",
 		selector: {
 			type: "item" as const,
-			itemUid: itemId,
+			itemUid,
 		},
 	},
 	quantity: 1,
 });
-
 const producer = ({
-	id,
+	uid,
+	title,
+	lineUid,
+	intervalUid,
 	input,
-	outputItemId,
+	outputItemUid,
 }: {
-	id: string;
+	uid: number;
+	title: string;
+	lineUid: number;
+	intervalUid?: number;
 	input: ReturnType<typeof materialInput> | null;
-	outputItemId: string;
+	outputItemUid: number;
 }) => ({
-	...timeConditions,
-	uid: id,
-	title: id,
-	description: id,
+	...simpleItem({
+		uid,
+		title,
+	}),
 	ui: "production" as const,
-	trigger: "open",
-	artwork: {
-		scale: 0.8,
-		materialUid: `artwork:${id}`,
-	},
-
 	...(input === null
 		? {}
 		: {
 				interval: [
 					{
-						uid: "auto",
+						uid: intervalUid,
 						intervalMs: 100,
 						type: "sequence",
 						outcome: [
@@ -96,7 +140,7 @@ const producer = ({
 								target: {
 									type: "self",
 								},
-								productionUid: `line:${id}:run`,
+								productionUid: lineUid,
 							},
 						],
 					},
@@ -105,7 +149,7 @@ const producer = ({
 	production: {
 		lines: [
 			{
-				uid: `line:${id}:run`,
+				uid: lineUid,
 				title: "Run",
 				description: "Run",
 				input:
@@ -114,38 +158,32 @@ const producer = ({
 						: [
 								input,
 							],
-				outcome: outcome(outputItemId),
+				outcome: outcome(outputItemUid),
 				runtimeMs: 100,
 				ui: "default",
 			},
 		],
 	},
 });
-
 const config = GameConfigSchema.parse({
 	groups: [],
 	counters: [],
-	materials: [
-		"producerA",
-		"producerB",
-		"producerC",
-		"raw",
-		"intermediate",
-		"final",
-	].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
+	materials: definitions.map(({ uid, title }) =>
+		createTestMaterial(uid + 40, uid + 60, `artwork:${title}`),
+	),
 	atmospheres: [
 		{
+			uid: U.atmosphere,
+			title: "Default",
 			lighting: {
 				shadowCapacity: 1,
 				phases: [],
 			},
-			uid: "atmosphere:default",
-			title: "Default",
 		},
 	],
 	cursors: {},
 	resources: {
-		hero: "hero",
+		hero: U.hero,
 	},
 	meta: {
 		id: "game:interval-producer-chain",
@@ -157,108 +195,101 @@ const config = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpaceUid: "home",
+		currentSpaceUid: U.home,
 		initialSpaceUids: [
-			"home",
+			U.home,
 		],
 	},
 	items: {
-		producerA: producer({
-			id: "producerA",
+		[U.producerA]: producer({
+			uid: U.producerA,
+			title: "producerA",
+			lineUid: U.lineA,
 			input: null,
-			outputItemId: "raw",
+			outputItemUid: U.raw,
 		}),
-		producerB: producer({
-			id: "producerB",
-			input: materialInput("raw"),
-			outputItemId: "intermediate",
+		[U.producerB]: producer({
+			uid: U.producerB,
+			title: "producerB",
+			lineUid: U.lineB,
+			intervalUid: U.autoB,
+			input: materialInput(U.raw),
+			outputItemUid: U.intermediate,
 		}),
-		producerC: producer({
-			id: "producerC",
-			input: materialInput("intermediate"),
-			outputItemId: "final",
+		[U.producerC]: producer({
+			uid: U.producerC,
+			title: "producerC",
+			lineUid: U.lineC,
+			intervalUid: U.autoC,
+			input: materialInput(U.intermediate),
+			outputItemUid: U.final,
 		}),
-		raw: simpleItem("raw"),
-		intermediate: simpleItem("intermediate"),
-		final: simpleItem("final"),
+		[U.raw]: simpleItem({
+			uid: U.raw,
+			title: "raw",
+		}),
+		[U.intermediate]: simpleItem({
+			uid: U.intermediate,
+			title: "intermediate",
+		}),
+		[U.final]: simpleItem({
+			uid: U.final,
+			title: "final",
+		}),
 	},
 	spaces: [
 		{
-			uid: "home",
+			uid: U.home,
 			title: "home",
-			width: 8,
-			height: 3,
-			atmosphereUid: "atmosphere:default",
-			board: [],
 		},
 		{
-			uid: "remote",
+			uid: U.remote,
 			title: "remote",
-			width: 8,
-			height: 3,
-			atmosphereUid: "atmosphere:default",
-			board: [],
 		},
-	],
+	].map(({ uid, title }) => ({
+		uid,
+		title,
+		width: 8,
+		height: 3,
+		atmosphereUid: U.atmosphere,
+		board: [],
+	})),
 });
-
-export const owners = {
-	A: {
-		ownerItemId: "runtime:producer:A",
-		productionUid: "line:producerA:run",
-	},
-	B: {
-		ownerItemId: "runtime:producer:B",
-		productionUid: "line:producerB:run",
-	},
-	C: {
-		ownerItemId: "runtime:producer:C",
-		productionUid: "line:producerC:run",
-	},
-} as const;
-
-export const runChain = (
-	space = readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
-) =>
+export const runChain = (spaceUid: number = U.home) =>
 	Effect.runSync(
 		Effect.gen(function* () {
-			for (const [index, key] of (
+			const owners = yield* Effect.forEach(
 				[
-					"A",
-					"B",
-					"C",
-				] as const
-			).entries()) {
-				yield* spawnItemFx({
-					id: owners[key].ownerItemId,
-					itemUid: `producer${key}`,
-					location: {
-						space,
+					U.producerA,
+					U.producerB,
+					U.producerC,
+				],
+				(itemUid, index) =>
+					spawnItemFx({
+						itemUid,
+						spaceUid,
 						position: {
 							x: index * 2,
 							y: 0,
 						},
-					},
-				});
-			}
-
-			yield* startProductionLineFx(owners.A);
-
+					}),
+			);
+			yield* startLineFx({
+				ownerItemId: owners[0].id,
+				productionUid: U.lineA,
+			});
 			const initial = yield* readRuntimeFx();
 			let settledSteps = 0;
-			for (; settledSteps < 100; settledSteps += 1) {
+			for (; settledSteps < 100; settledSteps++) {
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: SimulationStepMs,
 				});
 				const settled = yield* readRuntimeFx();
 				if (
 					settled.jobs.length === 0 &&
-					settled.items.some(({ item }) => item.uid === "final")
-				) {
+					settled.items.some(({ item }) => item.uid === U.final)
+				)
 					break;
-				}
 			}
 			return {
 				initial,

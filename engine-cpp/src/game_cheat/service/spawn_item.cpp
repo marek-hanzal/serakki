@@ -11,12 +11,12 @@
 #include <tuple>
 
 namespace serakki {
-RuntimeItem spawn_cheat_item(RuntimeDraft &draft, std::string_view item_uid,
+RuntimeItem spawn_cheat_item(RuntimeDraft &draft, Symbol item_uid,
                              const std::optional<BoardLocation> &origin, bool enabled,
-                             const GameConfig &config, RuntimeIdentity &identity) {
-    const auto uid = config.symbols().find(item_uid);
-    if (!uid || !config.item(*uid))
-        throw EngineError::domain(DomainTag::item_not_found, {{"itemUid", item_uid}},
+                             const GameConfig &config, RuntimeIdAllocator &identity) {
+    const auto uid = item_uid;
+    if (!config.item(uid))
+        throw EngineError::domain(DomainTag::item_not_found, {{"itemUid", item_uid.value}},
                                   "Cheat Item definition is missing.");
     if (!enabled)
         throw EngineError::domain(DomainTag::cheat_mode_disabled, nlohmann::ordered_json::object(),
@@ -51,7 +51,7 @@ RuntimeItem spawn_cheat_item(RuntimeDraft &draft, std::string_view item_uid,
         }
     if (!chosen)
         throw outcome_error(
-            OutcomeFailure{PlacementUnavailableFailure{*uid, space, Placement::drop, 1, 1},
+            OutcomeFailure{PlacementUnavailableFailure{uid, space, Placement::drop, 1, 1},
                            "board:full"},
             config, draft.memory());
     for (std::size_t index = 0; index < draft.state.spaces.size(); ++index) {
@@ -60,7 +60,7 @@ RuntimeItem spawn_cheat_item(RuntimeDraft &draft, std::string_view item_uid,
             break;
         }
     }
-    auto item = create_runtime_item(draft, *uid, {space, *chosen}, config, identity);
+    auto item = create_runtime_item(draft, uid, {space, *chosen}, config, identity);
     static_cast<void>(append_item(draft, item));
     return item;
 }

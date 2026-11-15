@@ -17,17 +17,17 @@ enum class DropRejectedReason : std::uint8_t {
     invalid_target
 };
 struct MovedActor {
-    IdentityText item_id, revision;
+    RuntimeId item_id{}, revision{};
     BoardLocation previous_location, location;
 };
 struct CurrentActor {
-    IdentityText item_id;
+    RuntimeId item_id{};
     Symbol item_uid;
-    IdentityText revision;
+    RuntimeId revision{};
     BoardLocation location;
 };
 struct InteractedActor {
-    IdentityText item_id, previous_revision;
+    RuntimeId item_id{}, previous_revision{};
     BoardLocation previous_location;
     std::optional<CurrentActor> current;
 };
@@ -48,12 +48,12 @@ struct DropInteracted {
     InteractedTarget target;
 };
 struct DropIgnored {
-    IdentityText item_id;
+    RuntimeId item_id{};
     BoardLocation location;
 };
 struct DropRejected {
     DropRejectedReason reason;
-    IdentityText item_id, target_item_id;
+    RuntimeId item_id{}, target_item_id{};
 };
 using DropResult = std::variant<DropMoved, DropSwapped, DropInteracted, DropIgnored, DropRejected>;
 [[nodiscard]] nlohmann::ordered_json write_drop_result(const DropResult &result,

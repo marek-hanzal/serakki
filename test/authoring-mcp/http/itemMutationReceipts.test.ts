@@ -2,7 +2,11 @@ import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { ItemMutationReceiptSchema } from "~/authoring-mcp/schema/ItemMutationReceiptSchema";
-import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
+import {
+	JobTestUids as U,
+	createJobTestConfig,
+	jobTestResources,
+} from "~test/production-job/support/jobTestConfig";
 import { readLineAuthoringFn } from "./support/readLineAuthoringFn";
 import {
 	cleanupMcpHarnesses,
@@ -32,7 +36,7 @@ it("chains Item writes using only committed receipts and canonical generated ide
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const line = {
-		...readLineAuthoringFn(config.items.forge.production!.lines[0]),
+		...readLineAuthoringFn(config.items[U.forge].production!.lines[0]),
 	};
 	const callFn = async (name: string, input: Record<string, unknown>, serialized = true) => {
 		const response = await client.callTool({
@@ -44,10 +48,24 @@ it("chains Item writes using only committed receipts and canonical generated ide
 		expect(receipt.token, name).not.toBe(input.token);
 		return receipt;
 	};
+	const toolCondition = config.items[U.forge].conditions.find(
+		({ uid }) => uid === U.toolCondition,
+	);
+	if (toolCondition === undefined) throw new Error("Missing Tool Condition fixture.");
 	let receipt = await callFn("create_item", {
 		token: await readMcpProjectTokenFn(client),
-		...timeConditions,
-		conditions: config.items.forge.conditions,
+		conditions: [
+			...timeConditions({
+				daytime: 6001,
+				daytimeRuleSet: 6002,
+				nighttime: 6003,
+				nighttimeRuleSet: 6004,
+			}).conditions,
+			{
+				...toolCondition,
+				uid: 6005,
+			},
+		],
 		title: "Receipt fixture",
 		ui: "action",
 		trigger: "action",
@@ -55,7 +73,8 @@ it("chains Item writes using only committed receipts and canonical generated ide
 			lines: [
 				{
 					...line,
-					uid: "receipt:production",
+					uid: 6101,
+					runWhile: 6005,
 					runtimeMs: 0,
 					ui: "simple",
 				},
@@ -64,7 +83,7 @@ it("chains Item writes using only committed receipts and canonical generated ide
 	});
 	const itemUid = receipt.itemUids[0]!;
 	const firstLineUid = receipt.lineUids?.[0];
-	expect(firstLineUid).toBe("receipt:production");
+	expect(firstLineUid).toBe(6101);
 	if (firstLineUid === undefined) throw new Error("Missing generated Line UID.");
 	const created = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	const createdProduction = created?.config.itemById.get(itemUid)?.production;
@@ -105,7 +124,7 @@ it("chains Item writes using only committed receipts and canonical generated ide
 				},
 			},
 			{
-				itemUid: "water",
+				itemUid: U.water,
 				patch: {
 					description: "Other batch change",
 				},
@@ -114,7 +133,7 @@ it("chains Item writes using only committed receipts and canonical generated ide
 	});
 	expect(receipt.itemUids).toEqual([
 		itemUid,
-		"water",
+		U.water,
 	]);
 
 	receipt = await callFn(
@@ -154,7 +173,7 @@ it("chains Item writes using only committed receipts and canonical generated ide
 		name: "edit_item",
 		arguments: jsonToolInputFn({
 			token: beforeDelete.token,
-			itemUid: "water",
+			itemUid: U.water,
 			patch: {
 				title: "Must not save",
 			},

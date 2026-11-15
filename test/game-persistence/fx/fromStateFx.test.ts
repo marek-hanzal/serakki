@@ -1,5 +1,4 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -16,30 +15,43 @@ import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 
+const U = {
+	tree: 11,
+	start: 21,
+	room9: 22,
+	active: 23,
+	atmosphere: 31,
+	hero: 41,
+	artwork: 51,
+	material: 61,
+	focus: 71,
+	ambient: 81,
+	missing: 99,
+} as const;
 const config = GameConfigSchema.parse({
 	groups: [],
 	counters: [
 		{
-			uid: "focus",
+			uid: U.focus,
 			title: "Focus",
 		},
 	],
 	materials: [
-		"artwork:tree",
-	].map((uid) => createTestMaterial(uid, uid)),
+		createTestMaterial(U.material, U.artwork, "artwork:tree"),
+	],
 	atmospheres: [
 		{
 			lighting: {
 				shadowCapacity: 1,
 				phases: [],
 			},
-			uid: "atmosphere:default",
+			uid: U.atmosphere,
 			title: "Default",
 		},
 	],
 	cursors: {},
 	resources: {
-		hero: "hero",
+		hero: U.hero,
 	},
 	meta: {
 		id: "game:test",
@@ -51,50 +63,55 @@ const config = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpaceUid: "start",
+		currentSpaceUid: U.start,
 		initialSpaceUids: [
-			"start",
+			U.start,
 		],
 	},
 	music: {
-		defaultPlaylistUid: "ambient",
+		defaultPlaylistUid: U.ambient,
 
 		playlists: {
-			ambient: {
+			[U.ambient]: {
 				title: "Ambient",
 				tracks: [],
 			},
 		},
 	},
 	items: {
-		tree: {
+		[U.tree]: {
 			ui: "detail",
 			trigger: "open",
-			...timeConditions,
-			uid: "tree",
+			...timeConditions({
+				daytime: 1001,
+				daytimeRuleSet: 1002,
+				nighttime: 1003,
+				nighttimeRuleSet: 1004,
+			}),
+			uid: U.tree,
 			title: "Tree",
 			description: "A living tree.",
 			artwork: {
 				scale: 0.8,
-				materialUid: "artwork:tree",
+				materialUid: U.material,
 			},
 		},
 	},
 	spaces: [
 		{
-			uid: "start",
+			uid: U.start,
 			title: "start",
 			width: 3,
 			height: 3,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: U.atmosphere,
 			board: [],
 		},
 		{
-			uid: "room-9",
+			uid: U.room9,
 			title: "room-9",
 			width: 3,
 			height: 3,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: U.atmosphere,
 			board: [],
 		},
 	],
@@ -106,23 +123,23 @@ const state = StateSchema.parse({
 		everEnabled: false,
 		speedUpGameplay: false,
 	},
-	currentSpace: readSpaceInstanceIdFn({
-		spaceUid: "start",
-	}),
-	currentPlaylistUid: "ambient",
-	spaceUidByInstance: {
-		[readSpaceInstanceIdFn({
-			spaceUid: "start",
-		})]: "start",
-	},
+	currentSpace: 1,
+	currentPlaylistUid: U.ambient,
+	spaces: [
+		{
+			id: 1,
+			ownerId: 0,
+			creatingDef: U.start,
+			activeDef: U.start,
+		},
+	],
 	items: [
 		{
-			id: "runtime:board:tree",
-			itemUid: "tree",
+			id: 2,
+			revision: 3,
+			itemUid: U.tree,
 			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "start",
-				}),
+				space: 1,
 				position: {
 					x: 1,
 					y: 2,
@@ -130,12 +147,11 @@ const state = StateSchema.parse({
 			},
 		},
 		{
-			id: "runtime:second-tree",
-			itemUid: "tree",
+			id: 4,
+			revision: 5,
+			itemUid: U.tree,
 			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "start",
-				}),
+				space: 1,
 				position: {
 					x: 0,
 					y: 0,
@@ -153,16 +169,16 @@ describe("fromStateFx", () => {
 			...config,
 			counters: [
 				{
-					uid: "focus",
+					uid: U.focus,
 					title: "Focus",
 				},
 			],
 			items: {
-				tree: {
-					...config.items.tree,
+				[U.tree]: {
+					...config.items[U.tree],
 					counters: [
 						{
-							uid: "focus",
+							uid: U.focus,
 							initial: -1.125,
 							min: -2,
 							max: 2,
@@ -177,7 +193,7 @@ describe("fromStateFx", () => {
 			items: state.items.map((item, index) => ({
 				...item,
 				counters: {
-					focus: {
+					[U.focus]: {
 						min: -2,
 						max: 2,
 						value: index === 0 ? -1.125 : -0.005,
@@ -197,7 +213,7 @@ describe("fromStateFx", () => {
 					items: runtime.items.map((item) => ({
 						...item,
 						counters: {
-							focus: {
+							[U.focus]: {
 								min: -2,
 								max: 2,
 								value: -1.125,
@@ -214,13 +230,13 @@ describe("fromStateFx", () => {
 				};
 			}).pipe(Effect.provideService(GameConfigFx, prepareGameConfigFn(loaded))),
 		);
-		expect(loaded.items.tree?.counters?.[0]?.initial).toBe(-1.12);
+		expect(loaded.items[U.tree]?.counters?.[0]?.initial).toBe(-1.12);
 		expect(result.runtime.time).toBe(0);
-		expect(result.runtime.items.map((item) => item.counters?.focus?.value)).toEqual([
+		expect(result.runtime.items.map((item) => item.counters?.[U.focus]?.value)).toEqual([
 			-1.12,
 			0,
 		]);
-		expect(Object.is(result.runtime.items[1]?.counters?.focus?.value, -0)).toBe(false);
+		expect(Object.is(result.runtime.items[1]?.counters?.[U.focus]?.value, -0)).toBe(false);
 		expect(
 			fromRuntimeFn({
 				runtime: result.runtime,
@@ -233,7 +249,7 @@ describe("fromStateFx", () => {
 			...input.items.map((item) => ({
 				type: "item:counter",
 				itemId: item.id,
-				counterUid: "focus",
+				counterUid: U.focus,
 				reason: "invalid",
 			})),
 		]);
@@ -241,7 +257,7 @@ describe("fromStateFx", () => {
 		expect(input).toEqual(before);
 	});
 
-	it("round-trips gameplay state without persisting runtime revisions", () => {
+	it("round-trips gameplay state while preserving persisted runtime revisions", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const fresh = yield* fromConfigFx();
@@ -280,7 +296,7 @@ describe("fromStateFx", () => {
 			),
 		);
 
-		expect(result.fresh.currentPlaylistUid).toBe("ambient");
+		expect(result.fresh.currentPlaylistUid).toBe(U.ambient);
 		expect(result.silent).not.toHaveProperty("currentPlaylistUid");
 		expect(result.silentRoundTrip).not.toHaveProperty("currentPlaylistUid");
 		expect(result.firstRuntime.entrySeen).toBe(false);
@@ -290,7 +306,7 @@ describe("fromStateFx", () => {
 			...state,
 			entrySeen: false,
 		});
-		expect(result.firstRuntime.items.map((item) => item.revision)).not.toEqual(
+		expect(result.firstRuntime.items.map((item) => item.revision)).toEqual(
 			result.secondRuntime.items.map((item) => item.revision),
 		);
 	});
@@ -302,22 +318,23 @@ describe("fromStateFx", () => {
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: readSpaceInstanceIdFn({
-				spaceUid: "start",
-			}),
-			spaceUidByInstance: {
-				[readSpaceInstanceIdFn({
-					spaceUid: "start",
-				})]: "start",
-			},
+			currentSpace: 1,
+			spaces: [
+				{
+					id: 1,
+					ownerId: 0,
+					creatingDef: U.start,
+					activeDef: U.start,
+				},
+			],
 			items: state.items.map((item) => {
-				if (item.id !== "runtime:board:tree") {
+				if (item.id !== 2) {
 					return item;
 				}
 
 				return {
 					...item,
-					itemUid: "missing",
+					itemUid: U.missing,
 				};
 			}),
 			jobs: [],
@@ -338,14 +355,14 @@ describe("fromStateFx", () => {
 		if (Result.isFailure(result)) {
 			expect(result.failure).toMatchObject({
 				_tag: "ItemNotFoundError",
-				itemUid: "missing",
+				itemUid: U.missing,
 			});
 		}
 		const missingPlaylist = Effect.runSync(
 			fromStateFx({
 				state: {
 					...state,
-					currentPlaylistUid: "missing",
+					currentPlaylistUid: U.missing,
 				},
 			}).pipe(
 				useGameFx({
@@ -362,7 +379,7 @@ describe("fromStateFx", () => {
 					issues: [
 						{
 							type: "music:playlist-missing",
-							playlistUid: "missing",
+							playlistUid: U.missing,
 						},
 					],
 				},
@@ -371,9 +388,7 @@ describe("fromStateFx", () => {
 	});
 
 	it("rejects saved occupants excluded by loaded geometry without rewriting the save", () => {
-		const home = readSpaceInstanceIdFn({
-			spaceUid: "start",
-		});
+		const home = 1;
 		const invalidState = StateSchema.parse({
 			...state,
 			items: [
@@ -399,7 +414,8 @@ describe("fromStateFx", () => {
 				},
 				{
 					...state.items[1],
-					id: "masked-board",
+					id: 6,
+					revision: 7,
 					location: {
 						space: home,
 						position: {
@@ -460,10 +476,10 @@ it("hydrates every runtime item with its session catalog definition", () => {
 			state,
 		}).pipe(Effect.provideService(GameConfigFx, prepared)),
 	);
-	const canonicalTree = prepared.itemById.get("tree");
-	expect(canonicalTree).not.toBe(config.items.tree);
-	const boardTree = runtime.items.find((item) => item.id === "runtime:board:tree");
-	const secondTree = runtime.items.find((item) => item.id === "runtime:second-tree");
+	const canonicalTree = prepared.itemById.get(U.tree);
+	expect(canonicalTree).not.toBe(config.items[U.tree]);
+	const boardTree = runtime.items.find((item) => item.id === 2);
+	const secondTree = runtime.items.find((item) => item.id === 4);
 
 	expect(boardTree?.item).toBe(canonicalTree);
 	expect(secondTree?.item).toBe(canonicalTree);
@@ -474,16 +490,16 @@ it("round-trips the active Space definition independently of startup and does no
 		...config,
 		spaces: [
 			{
-				atmosphereUid: "atmosphere:default",
-				uid: "start",
+				atmosphereUid: U.atmosphere,
+				uid: U.start,
 				title: "Start",
 				width: 1,
 				height: 1,
 				board: [],
 			},
 			{
-				atmosphereUid: "atmosphere:default",
-				uid: "active",
+				atmosphereUid: U.atmosphere,
+				uid: U.active,
 				title: "Active",
 				width: 4,
 				height: 5,
@@ -492,19 +508,22 @@ it("round-trips the active Space definition independently of startup and does no
 		],
 		start: {
 			time: 720,
-			currentSpaceUid: "start",
+			currentSpaceUid: U.start,
 			initialSpaceUids: [
-				"start",
+				U.start,
 			],
 		},
 	});
 	const saved = {
 		...state,
-		spaceUidByInstance: {
-			[readSpaceInstanceIdFn({
-				spaceUid: "start",
-			})]: "active",
-		},
+		spaces: [
+			{
+				id: 1,
+				ownerId: 0,
+				creatingDef: U.start,
+				activeDef: U.active,
+			},
+		],
 	};
 	const runtime = Effect.runSync(
 		fromStateFx({
@@ -527,9 +546,7 @@ it("round-trips the active Space definition independently of startup and does no
 		readBoardGeometryFn({
 			config: prepareGameConfigFn(loadedConfig),
 			runtime,
-			space: readSpaceInstanceIdFn({
-				spaceUid: "start",
-			}),
+			space: 1,
 		}),
 	).toMatchObject({
 		width: 4,
@@ -540,9 +557,7 @@ it("round-trips the active Space definition independently of startup and does no
 		readBoardGeometryFn({
 			config: prepareGameConfigFn(loadedConfig),
 			runtime,
-			space: readSpaceInstanceIdFn({
-				spaceUid: "room-9",
-			}),
+			space: Number.MAX_SAFE_INTEGER,
 		}),
 	).toBeUndefined();
 	expect(
@@ -563,7 +578,7 @@ it("rejects a saved duplicate identity across distinct board cells during hydrat
 		...state,
 		items: state.items.map((item) => ({
 			...item,
-			id: "runtime:duplicate",
+			id: 6,
 		})),
 	});
 	const before = structuredClone(invalid);
@@ -581,7 +596,7 @@ it("rejects a saved duplicate identity across distinct board cells during hydrat
 				issues: [
 					{
 						type: "item:id:duplicate",
-						itemId: "runtime:duplicate",
+						itemId: 6,
 					},
 				],
 			},

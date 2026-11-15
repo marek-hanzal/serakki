@@ -1,4 +1,7 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import {
+	InteractionTestUids as U,
+	interactionCheckpointFn,
+} from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -14,6 +17,10 @@ import {
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 
+const L = {
+	removeReplace: 601,
+	output: 602,
+} as const;
 const captureNextPublication = (session: GameSession) => {
 	const initialSequence = session.getTransitionSnapshotFn().sequence;
 	let publish: ((transition: CommittedTransitionSchema.Type) => void) | undefined;
@@ -34,11 +41,11 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 		config: prepareGameConfigFn(
 			createInteractionTestConfig({
 				rule: {
-					uid: "interaction:3e4a732d11cff60b2a95b366",
+					uid: L.removeReplace,
 					on: "apply" as const,
 					selector: {
 						type: "item",
-						itemUid: "target",
+						itemUid: U.target,
 					},
 					dragged: {
 						type: "roll-set",
@@ -71,7 +78,7 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 										outcome: [
 											{
 												type: "replace",
-												itemUid: "result",
+												itemUid: U.result,
 											},
 										],
 									},
@@ -82,28 +89,28 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 				},
 			}),
 		),
-		state: {
+		checkpoint: interactionCheckpointFn({
 			cheats: {
 				everEnabled: false,
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			spaceUidByInstance: {
-				[readSpaceInstanceIdFn({
-					spaceUid: "home",
-				})]: "home",
-			},
+			currentSpace: 1,
+			spaces: [
+				{
+					id: 1,
+					ownerId: 0,
+					creatingDef: U.home,
+					activeDef: U.home,
+				},
+			],
 			items: [
 				{
-					id: "runtime:source",
-					itemUid: "source",
+					id: 1001,
+					revision: 2001,
+					itemUid: U.source,
 					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
+						space: 1,
 						position: {
 							x: 0,
 							y: 0,
@@ -111,12 +118,11 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 					},
 				},
 				{
-					id: "runtime:target",
-					itemUid: "target",
+					id: 1002,
+					revision: 2002,
+					itemUid: U.target,
 					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
+						space: 1,
 						position: {
 							x: 1,
 							y: 0,
@@ -125,15 +131,15 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 				},
 			],
 			jobs: [],
-		},
+		}),
 		startPaused: true,
 	});
 	const publication = captureNextPublication(session);
 
 	try {
 		const before = session.getSnapshotFn();
-		const source = before.items.find((item) => item.id === "runtime:source");
-		const target = before.items.find((item) => item.id === "runtime:target");
+		const source = before.items.find((item) => item.id === 1001);
+		const target = before.items.find((item) => item.id === 1002);
 		if (source === undefined || target === undefined) {
 			throw new Error("Expected interaction participants.");
 		}
@@ -147,22 +153,19 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 		expect(published.events).toEqual([
 			{
 				type: GameEventEnumSchema.enum.ItemInteracted,
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				sourceItemId: "runtime:source",
-				sourceItemUid: "source",
-				targetItemId: "runtime:target",
-				targetItemUid: "target",
+				space: 1,
+				sourceItemId: 1001,
+				sourceItemUid: U.source,
+				targetItemId: 1002,
+				targetItemUid: U.target,
 				on: "apply",
-				interactionUid: "interaction:3e4a732d11cff60b2a95b366",
+				interactionUid: L.removeReplace,
 			},
 			{
 				type: GameEventEnumSchema.enum.ItemRemoved,
 				snapshot: {
 					...source,
-					interactionSequence: 1,
-					revision: expect.any(String),
+					revision: expect.any(Number),
 				},
 			},
 			{
@@ -170,9 +173,7 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 				itemId: source.id,
 				itemUid: source.item.uid,
 				location: source.location,
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
+				space: 1,
 			},
 			{
 				type: GameEventEnumSchema.enum.ItemRemoved,
@@ -180,13 +181,13 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 			},
 			expect.objectContaining({
 				type: GameEventEnumSchema.enum.ItemSpawned,
-				itemUid: "result",
+				itemUid: U.result,
 				originItemId: target.id,
 				location: target.location,
 			}),
 		]);
 		expect(published.runtime.items.some((item) => item.id === target.id)).toBe(false);
-		expect(published.runtime.items.find((item) => item.item.uid === "result")?.id).not.toBe(
+		expect(published.runtime.items.find((item) => item.item.uid === U.result)?.id).not.toBe(
 			target.id,
 		);
 	} finally {
@@ -200,11 +201,11 @@ it("publishes exact interaction output placement facts after the interaction out
 		config: prepareGameConfigFn(
 			createInteractionTestConfig({
 				rule: {
-					uid: "interaction:6c051d41a3a46353fd13bc15",
+					uid: L.output,
 					on: "apply" as const,
 					selector: {
 						type: "item",
-						itemUid: "target",
+						itemUid: U.target,
 					},
 					dragged: {
 						type: "roll-set",
@@ -229,28 +230,28 @@ it("publishes exact interaction output placement facts after the interaction out
 				},
 			}),
 		),
-		state: {
+		checkpoint: interactionCheckpointFn({
 			cheats: {
 				everEnabled: false,
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			spaceUidByInstance: {
-				[readSpaceInstanceIdFn({
-					spaceUid: "home",
-				})]: "home",
-			},
+			currentSpace: 1,
+			spaces: [
+				{
+					id: 1,
+					ownerId: 0,
+					creatingDef: U.home,
+					activeDef: U.home,
+				},
+			],
 			items: [
 				{
-					id: "runtime:source",
-					itemUid: "source",
+					id: 1001,
+					revision: 2001,
+					itemUid: U.source,
 					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
+						space: 1,
 						position: {
 							x: 0,
 							y: 0,
@@ -258,12 +259,11 @@ it("publishes exact interaction output placement facts after the interaction out
 					},
 				},
 				{
-					id: "runtime:target",
-					itemUid: "target",
+					id: 1002,
+					revision: 2002,
+					itemUid: U.target,
 					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
+						space: 1,
 						position: {
 							x: 1,
 							y: 0,
@@ -272,15 +272,15 @@ it("publishes exact interaction output placement facts after the interaction out
 				},
 			],
 			jobs: [],
-		},
+		}),
 		startPaused: true,
 	});
 	const publication = captureNextPublication(session);
 
 	try {
 		const before = session.getSnapshotFn();
-		const source = before.items.find((item) => item.id === "runtime:source");
-		const target = before.items.find((item) => item.id === "runtime:target");
+		const source = before.items.find((item) => item.id === 1001);
+		const target = before.items.find((item) => item.id === 1002);
 		if (source === undefined || target === undefined) {
 			throw new Error("Expected interaction participants.");
 		}
@@ -290,7 +290,7 @@ it("publishes exact interaction output placement facts after the interaction out
 		);
 		expect(result.kind).toBe("interaction");
 		const published = await publication.published;
-		const output = published.runtime.items.find((item) => item.item.uid === "output");
+		const output = published.runtime.items.find((item) => item.item.uid === U.output);
 		if (output === undefined) throw new Error("Expected interaction output.");
 
 		expect(published.events).toEqual([
@@ -302,14 +302,13 @@ it("publishes exact interaction output placement facts after the interaction out
 				targetItemId: target.id,
 				targetItemUid: target.item.uid,
 				on: "apply",
-				interactionUid: "interaction:6c051d41a3a46353fd13bc15",
+				interactionUid: L.output,
 			},
 			{
 				type: GameEventEnumSchema.enum.ItemRemoved,
 				snapshot: {
 					...source,
-					interactionSequence: 1,
-					revision: expect.any(String),
+					revision: expect.any(Number),
 				},
 			},
 			{
@@ -317,15 +316,13 @@ it("publishes exact interaction output placement facts after the interaction out
 				itemId: source.id,
 				itemUid: source.item.uid,
 				location: source.location,
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
+				space: 1,
 			},
 			{
 				type: GameEventEnumSchema.enum.ItemSpawned,
 				itemId: output.id,
-				itemUid: "output",
-				originItemId: "runtime:target",
+				itemUid: U.output,
+				originItemId: 1002,
 				location: output.location,
 			},
 		]);

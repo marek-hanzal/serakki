@@ -15,7 +15,7 @@ export namespace useStudioVisualDetailController {
 	export interface Props {
 		readonly filter: "all" | "unused" | "with-note";
 		readonly query: string;
-		readonly resourceUid: string;
+		readonly resourceUid: number;
 		readonly type: "artwork" | "image";
 	}
 

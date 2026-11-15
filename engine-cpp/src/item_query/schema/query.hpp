@@ -2,7 +2,7 @@
 
 #include "engine_symbol/schema/symbol.hpp"
 #include "item_location/schema/board_location.hpp"
-#include "runtime_identity/schema/identity_text.hpp"
+#include "runtime_id/schema/runtime_id.hpp"
 
 #include <cstdint>
 
@@ -20,8 +20,8 @@ struct ItemQuery {
     QueryDistance distance = QueryDistance::any;
 };
 
-[[nodiscard]] inline bool matches_distance(QueryDistance reach, const IdentityText &origin_space,
-                                           Position origin, const IdentityText &candidate_space,
+[[nodiscard]] inline bool matches_distance(QueryDistance reach, RuntimeId origin_space,
+                                           Position origin, RuntimeId candidate_space,
                                            Position candidate) noexcept {
     if (reach == QueryDistance::spaces)
         return true;

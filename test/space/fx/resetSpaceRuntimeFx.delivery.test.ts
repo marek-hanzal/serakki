@@ -5,21 +5,27 @@ import { expect, it } from "vitest";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { exactDropCommandFn } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
+import {
+	inputRuntimeTestConfig,
+	InputTestUids as U,
+} from "~test/production-input/support/inputRuntimeTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 
 it("preserves independent local Board materials after a transported producer is erased in another Space", () => {
+	const portalUid = 104;
+	const emptyUid = 206;
 	const config = GameConfigSchema.parse({
 		...inputRuntimeTestConfig,
 		spaces: [
 			...inputRuntimeTestConfig.spaces,
 			{
-				atmosphereUid: "atmosphere:default",
-				uid: "empty",
+				atmosphereUid: U.atmosphere,
+				uid: emptyUid,
 				title: "Empty",
 				width: 2,
 				height: 1,
@@ -28,14 +34,19 @@ it("preserves independent local Board materials after a transported producer is 
 		],
 		items: {
 			...inputRuntimeTestConfig.items,
-			portal: {
-				...timeConditions,
-				...inputRuntimeTestConfig.items.stone,
-				uid: "portal",
+			[portalUid]: {
+				...inputRuntimeTestConfig.items[U.stone],
+				...timeConditions({
+					daytime: 1301,
+					daytimeRuleSet: 1302,
+					nighttime: 1303,
+					nighttimeRuleSet: 1304,
+				}),
+				uid: portalUid,
 				interactions: [
 					{
-						uid: "interaction:291e95d2f39943773e5c5664",
-						on: "receive" as const,
+						uid: 602,
+						on: "receive",
 						selector: {
 							type: "any",
 						},
@@ -55,7 +66,7 @@ it("preserves independent local Board materials after a transported producer is 
 													placement: "drop",
 													destination: {
 														type: "space",
-														spaceUid: "room-7",
+														spaceUid: U.room7,
 													},
 												},
 											],
@@ -71,77 +82,79 @@ it("preserves independent local Board materials after a transported producer is 
 	});
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			for (const [id, itemId, x, space] of [
-				[
-					"owner",
-					"workshop",
-					0,
-					"home",
-				],
-				[
-					"water1",
-					"water",
-					1,
-					"home",
-				],
-				[
-					"water2",
-					"water",
-					2,
-					"home",
-				],
-				[
-					"water3",
-					"water",
-					3,
-					"home",
-				],
-				[
-					"portal",
-					"portal",
-					4,
-					"home",
-				],
-				[
-					"unrelated",
-					"stone",
-					0,
-					"remote",
-				],
-			] as const)
+			const owner = yield* spawnItemFx({
+				itemUid: U.workshop,
+				spaceUid: U.home,
+				position: {
+					x: 0,
+					y: 0,
+				},
+			});
+			for (let x = 1; x <= 3; x++)
 				yield* spawnItemFx({
-					id,
-					itemUid: itemId,
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: space,
-						}),
-						position: {
-							x,
-							y: 0,
-						},
+					itemUid: U.water,
+					spaceUid: U.home,
+					position: {
+						x,
+						y: 0,
 					},
 				});
+			const portal = yield* spawnItemFx({
+				itemUid: portalUid,
+				spaceUid: U.home,
+				position: {
+					x: 4,
+					y: 0,
+				},
+			});
+			const unrelated = yield* spawnItemFx({
+				itemUid: U.stone,
+				spaceUid: U.remote,
+				position: {
+					x: 0,
+					y: 0,
+				},
+			});
 			const admitted = yield* readRuntimeFx();
-			const owner = admitted.items.find(({ id }) => id === "owner")!;
-			const portal = admitted.items.find(({ id }) => id === "portal")!;
-			const drop = yield* dropItemFx(exactDropCommandFn(owner, portal));
+			const drop = yield* dropItemFx(
+				exactDropCommandFn(
+					admitted.items.find(({ id }) => id === owner.id)!,
+					admitted.items.find(({ id }) => id === portal.id)!,
+				),
+			);
 			expect(drop.kind).toBe("interaction");
 			const transported = yield* readRuntimeFx();
 			yield* assertRuntimeFx({
 				runtime: transported,
 			});
-			const transition = yield* resetSpaceRuntimeFx({
-				runtime: transported,
-				space: readSpaceInstanceIdFn({
-					spaceUid: "room-7",
-				}),
-				spaceUid: "empty",
+			const room = readSpaceInstanceIdFn({
+				spaces: transported.spaces,
+				spaceUid: U.room7,
 			});
+			if (room === undefined)
+				throw new Error("Expected the transported producer's initialized room");
+			const transition = yield* modifyRuntimeFx((canonical) =>
+				Effect.gen(function* () {
+					const transition = yield* resetSpaceRuntimeFx({
+						runtime: transported,
+						space: room,
+						spaceUid: emptyUid,
+					});
+					return [
+						transition,
+						canonical,
+						[],
+					] as const;
+				}),
+			);
 			yield* assertRuntimeFx({
 				runtime: transition.runtime,
 			});
 			return {
+				owner,
+				portal,
+				unrelated,
+				room,
 				admitted,
 				transported,
 				after: transition.runtime,
@@ -152,25 +165,23 @@ it("preserves independent local Board materials after a transported producer is 
 			}),
 		),
 	);
-	const admitted = result.admitted.items.filter((item) => item.item.uid === "water");
+	const admitted = result.admitted.items.filter((item) => item.item.uid === U.water);
 	expect(admitted).toHaveLength(3);
-	expect(result.transported.items.find(({ id }) => id === "owner")).toMatchObject({
+	expect(result.transported.items.find(({ id }) => id === result.owner.id)).toMatchObject({
 		location: {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "room-7",
-			}),
+			space: result.room,
 		},
 	});
 	for (const material of admitted) {
 		expect(result.transported.items.find(({ id }) => id === material.id)).toBe(material);
 		expect(result.after.items.find(({ id }) => id === material.id)).toBe(material);
 	}
-	expect(result.after.items.some(({ id }) => id === "owner")).toBe(false);
-	for (const id of [
-		"portal",
-		"unrelated",
+	expect(result.after.items.some(({ id }) => id === result.owner.id)).toBe(false);
+	for (const item of [
+		result.portal,
+		result.unrelated,
 	])
-		expect(result.after.items.find((item) => item.id === id)).toEqual(
-			result.transported.items.find((item) => item.id === id),
+		expect(result.after.items.find(({ id }) => id === item.id)).toEqual(
+			result.transported.items.find(({ id }) => id === item.id),
 		);
 });

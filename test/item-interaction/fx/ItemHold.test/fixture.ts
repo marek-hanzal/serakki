@@ -1,22 +1,32 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { Effect } from "effect";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { holdItemFx } from "~/item-interaction/fx/holdItemFx";
-import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
+import {
+	InteractionTestUids as U,
+	createInteractionTestConfig,
+} from "~test/item-apply-receive/support/createInteractionTestConfig";
 
-export const locationFn = (x: number) => ({
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
+export const HoldTestUids = {
+	interaction: 501,
+	charge: 502,
+	pulse: 503,
+	work: 504,
+	presence: 505,
+	both: 506,
+	consume: 507,
+} as const;
+export const locationFn = (x: number, space: RuntimeIdSchema.Type) => ({
+	space,
 	position: {
 		x,
 		y: 0,
 	},
 });
-export const moveFx = (itemId: string) =>
+export const moveFx = (itemId: RuntimeIdSchema.Type) =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			const subject = yield* readRuntimeItemByIdFx({
@@ -60,11 +70,11 @@ export const configFn = () =>
 			height: 1,
 		},
 		rule: {
-			uid: "interaction:64cfe5d0e36554fe9044258f",
+			uid: HoldTestUids.interaction,
 			on: "apply" as const,
 			selector: {
 				type: "item",
-				itemUid: "target",
+				itemUid: U.target,
 			},
 			dragged: {
 				type: "roll-set",
@@ -97,7 +107,7 @@ export const configFn = () =>
 								outcome: [
 									{
 										type: "replace",
-										itemUid: "result",
+										itemUid: U.result,
 									},
 								],
 							},
@@ -108,7 +118,7 @@ export const configFn = () =>
 		},
 	});
 
-export const acquireFx = (itemId: string, x: number) =>
+export const acquireFx = (itemId: RuntimeIdSchema.Type, x: number) =>
 	Effect.gen(function* () {
 		const item = yield* readRuntimeItemByIdFx({
 			itemId,
@@ -117,7 +127,7 @@ export const acquireFx = (itemId: string, x: number) =>
 		const hold = yield* holdItemFx({
 			itemId,
 			itemUid: item.item.uid,
-			location: locationFn(x),
+			location: locationFn(x, item.location.space),
 		});
 		if (hold === null) throw new Error("Expected an admitted hold.");
 		return hold;

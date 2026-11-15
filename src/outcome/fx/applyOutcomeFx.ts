@@ -5,6 +5,8 @@ import { setRuntimeGameTimeFn } from "~/game-time/fn/setRuntimeGameTimeFn";
 import { replaceOutcomeSelfFx } from "./replaceOutcomeSelfFx";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { transitionAtmosphereRuntimeFx } from "~/atmosphere/fx/transitionAtmosphereRuntimeFx";
 import { Effect } from "effect";
 import { NonExhaustiveError } from "ts-pattern";
@@ -53,7 +55,7 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 		let replaced: ReplacementCounterSource | undefined;
 		const effects: EngineFact.AppliedOutcome[] = [];
 
-		if (!Object.hasOwn(runtime.spaceUidByInstance, origin.space))
+		if (!runtime.spaces.some((row) => row.id === origin.space))
 			return {
 				type: "success",
 				runtime,
@@ -84,7 +86,7 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 			}
 			case "atmosphere": {
 				yield* Effect.gen(function* () {
-					if (!Object.hasOwn(draft.spaceUidByInstance, outcome.space)) return;
+					if (!draft.spaces.some((row) => row.id === outcome.space)) return;
 					draft = yield* transitionAtmosphereRuntimeFx({
 						runtime: draft,
 						command: {
@@ -217,6 +219,7 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 			}
 			case "space": {
 				yield* Effect.gen(function* () {
+					let space = outcome.space;
 					if (outcome.spaceUid !== undefined) {
 						const resolved = yield* resolveSpaceInstanceFx({
 							spaceUid: outcome.spaceUid,
@@ -224,15 +227,17 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 						});
 						if (resolved === undefined) return;
 						draft = resolved.runtime;
+						space = resolved.space;
 						if (resolved.initialization !== undefined)
 							effects.push(resolved.initialization);
 					}
-					if (!Object.hasOwn(draft.spaceUidByInstance, outcome.space)) return;
+					if (space === undefined || !draft.spaces.some((row) => row.id === space))
+						return;
 					// Navigation stays in the draft; publication reads only the final space.
-					if (draft.currentSpace !== outcome.space)
+					if (draft.currentSpace !== space)
 						draft = {
 							...draft,
-							currentSpace: outcome.space,
+							currentSpace: space,
 						};
 				});
 				break;
@@ -259,15 +264,26 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 			}
 			case "space-reset": {
 				yield* Effect.gen(function* () {
+					const space =
+						outcome.targetSpaceUid === undefined
+							? outcome.space
+							: readSpaceInstanceIdFn({
+									spaceUid: outcome.targetSpaceUid,
+									spaces: draft.spaces,
+								});
+					if (space === undefined)
+						return yield* new SpaceNotFoundError({
+							spaceUid: outcome.targetSpaceUid,
+						});
 					const applied = yield* resetSpaceRuntimeFx({
 						runtime: draft,
-						space: outcome.space,
+						space,
 						spaceUid: outcome.spaceUid,
 					});
 					draft = applied.runtime;
 					effects.push({
 						type: "space-reset",
-						space: outcome.space,
+						space,
 						spaceUid: outcome.spaceUid,
 						removed: applied.removed,
 						evacuation: applied.evacuation,

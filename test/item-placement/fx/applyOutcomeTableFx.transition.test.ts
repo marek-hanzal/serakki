@@ -5,6 +5,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import {
+	PlacementTestUids as U,
 	boardLocation,
 	configuredDrop,
 	configuredOutput,
@@ -16,22 +17,25 @@ describe("output placement transition", () => {
 	it("places every output identity in its own cell across successive drops", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: "runtime:origin",
-					itemUid: "origin",
-					location: boardLocation(0),
+				const origin = yield* spawnItemFx({
+					itemUid: U.origin,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				});
 
 				const placement = yield* placeOutputForTestFx({
-					originItemId: "runtime:origin",
+					originItemId: origin.id,
 					output: configuredOutput([
 						configuredDrop({
-							itemId: "log",
+							itemUid: U.log,
 							placement: "drop",
 							quantity: 2,
 						}),
 						configuredDrop({
-							itemId: "log",
+							itemUid: U.log,
 							placement: "drop",
 							quantity: 1,
 						}),
@@ -41,6 +45,7 @@ describe("output placement transition", () => {
 
 				return {
 					placement,
+					space: origin.location.space,
 					runtime,
 				};
 			}).pipe(
@@ -53,11 +58,11 @@ describe("output placement transition", () => {
 		const itemEffects = result.placement.effects.filter((effect) => effect.type === "item");
 		expect(itemEffects[0]?.placement.spawn).toHaveLength(2);
 		expect(itemEffects[1]?.placement.spawn).toHaveLength(1);
-		const logs = result.runtime.items.filter((item) => item.item.uid === "log");
+		const logs = result.runtime.items.filter((item) => item.item.uid === U.log);
 		expect(logs.map((item) => item.location)).toEqual([
-			boardLocation(1),
-			boardLocation(2),
-			boardLocation(3),
+			boardLocation(1, result.space),
+			boardLocation(2, result.space),
+			boardLocation(3, result.space),
 		]);
 		expect(new Set(logs.map((item) => item.id)).size).toBe(3);
 	});

@@ -1,4 +1,3 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
@@ -18,10 +17,8 @@ import {
 	type Object3D,
 } from "three/webgpu";
 import { describe, expect, it, vi } from "vitest";
-
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
@@ -31,6 +28,29 @@ import { createMainSurfaceFx } from "~/game-scene/fx/createMainSurfaceFx";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
 import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
 import { prepareTileActorFrameFx } from "~/tile-rendering/fx/prepareTileActorFrameFx";
+const ActorIds = {
+	back: 12001,
+	front: 12002,
+	boardFirst: 10053,
+	boardSecond: 10054,
+	boardFar: 10055,
+	nextSpace: 10056,
+};
+
+const Uids = {
+	atmosphereDefault: 1027,
+	home: 1026,
+	wide: 1028,
+	cutout: 1029,
+	small: 1030,
+	remote: 1031,
+	transformed: 1032,
+};
+
+const SurfaceIds = {
+	home: 9001,
+	remote: 9002,
+};
 
 const palette = {
 	accent: 0x00ff00,
@@ -48,13 +68,13 @@ const config = GameConfigSchema.parse({
 				shadowCapacity: 1,
 				phases: [],
 			},
-			uid: "atmosphere:default",
+			uid: Uids.atmosphereDefault,
 			title: "Default",
 		},
 	],
 	cursors: {},
 	resources: {
-		hero: "tile",
+		hero: 502,
 	},
 	meta: {
 		id: "main-surface",
@@ -66,24 +86,25 @@ const config = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpaceUid: "home",
+		currentSpaceUid: Uids.home,
 		initialSpaceUids: [
-			"small",
+			Uids.small,
+			Uids.home,
 		],
 	},
 	items: {},
 	spaces: [
 		{
-			atmosphereUid: "atmosphere:default",
-			uid: "wide",
+			atmosphereUid: Uids.atmosphereDefault,
+			uid: Uids.wide,
 			title: "Wide",
 			width: 4,
 			height: 3,
 			board: [],
 		},
 		{
-			atmosphereUid: "atmosphere:default",
-			uid: "cutout",
+			atmosphereUid: Uids.atmosphereDefault,
+			uid: Uids.cutout,
 			title: "Cutout",
 			width: 4,
 			height: 3,
@@ -100,50 +121,46 @@ const config = GameConfigSchema.parse({
 			board: [],
 		},
 		{
-			atmosphereUid: "atmosphere:default",
-			uid: "small",
+			atmosphereUid: Uids.atmosphereDefault,
+			uid: Uids.small,
 			title: "Small",
 			width: 2,
 			height: 1,
 			board: [],
 		},
 		{
-			uid: "home",
+			uid: Uids.home,
 			title: "home",
 			width: 11,
 			height: 7,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: Uids.atmosphereDefault,
 			board: [],
 		},
 		{
-			uid: "remote",
+			uid: Uids.remote,
 			title: "remote",
 			width: 11,
 			height: 7,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: Uids.atmosphereDefault,
 			board: [],
 		},
 	],
 });
 
 const transition = (
-	space: string,
-	spaceUidByInstance: Record<string, string> = {},
+	space: number,
+	spaceUidByInstance: Record<number, number> = {},
 ): GameViewSchema.Board => ({
 	boardEpoch: 0,
 	navigationNotice: null,
 	space,
-	spaceUid: spaceUidByInstance[space] ?? "home",
+	spaceUid: spaceUidByInstance[space] ?? Uids.home,
 	actors: [],
 	environment: {
 		atmosphereUid: null,
 	},
 });
-const initialBoard = transition(
-	readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
-);
+const initialBoard = transition(SurfaceIds.home);
 
 const game = {
 	config: prepareGameConfigFn(config),
@@ -182,16 +199,20 @@ const createApplication = () => {
 	} as unknown as SceneApplication;
 };
 
-const item = (id: string, location: TileActorItem["location"]): TileActorItem => ({
+const item = (
+	id: number,
+	location: TileActorItem["location"],
+	material: TileActorItem["material"],
+): TileActorItem => ({
 	id,
-	itemUid: id,
+	itemUid: 501,
 
 	location,
 
 	shortcutAvailable: false,
 	running: false,
 	artworkScale: 0.8,
-	material: createTestArtworkMaterial(`resource:${id}`),
+	material,
 });
 
 describe("main surface", () => {
@@ -265,24 +286,38 @@ describe("main surface", () => {
 		};
 		try {
 			const actors: TileActor[] = [];
-			for (const [id, x] of [
+			for (const [id, x, material] of [
 				[
-					"back",
+					ActorIds.back,
 					0,
+					createTestArtworkMaterial({
+						materialUid: 309,
+						artworkUid: 310,
+						albedo: "resource:back",
+					}),
 				],
 				[
-					"front",
+					ActorIds.front,
 					1,
+					createTestArtworkMaterial({
+						materialUid: 311,
+						artworkUid: 312,
+						albedo: "resource:front",
+					}),
 				],
 			] as const) {
 				const projected = {
-					...item(id, {
-						space: initialBoard.space,
-						position: {
-							x,
-							y: 0,
+					...item(
+						id,
+						{
+							space: initialBoard.space,
+							position: {
+								x,
+								y: 0,
+							},
 						},
-					}),
+						material,
+					),
 					artworkScale: 1,
 				};
 				const actor = Effect.runSync(
@@ -352,7 +387,7 @@ describe("main surface", () => {
 
 			expect(facts.commandTarget).toMatchObject({
 				occupant: {
-					itemId: "back",
+					itemId: ActorIds.back,
 				},
 				location: back.item.location,
 			});
@@ -417,33 +452,51 @@ describe("main surface", () => {
 
 	it("reads coherent target facts from canonical occupancy across metadata, identity and layout changes", () => {
 		const actorStore = Effect.runSync(createMainActorStoreFx());
-		const boardFirst = item("runtime:board-first", {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			position: {
-				x: 1,
-				y: 0,
+		const boardFirst = item(
+			ActorIds.boardFirst,
+			{
+				space: SurfaceIds.home,
+				position: {
+					x: 1,
+					y: 0,
+				},
 			},
-		});
-		const boardSecond = item("runtime:board-second", {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
+			createTestArtworkMaterial({
+				materialUid: 301,
+				artworkUid: 302,
+				albedo: "resource:runtime:board-first",
 			}),
-			position: {
-				x: 2,
-				y: 0,
+		);
+		const boardSecond = item(
+			ActorIds.boardSecond,
+			{
+				space: SurfaceIds.home,
+				position: {
+					x: 2,
+					y: 0,
+				},
 			},
-		});
-		const boardFar = item("runtime:board-far", {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
+			createTestArtworkMaterial({
+				materialUid: 303,
+				artworkUid: 304,
+				albedo: "resource:runtime:board-second",
 			}),
-			position: {
-				x: 8,
-				y: 4,
+		);
+		const boardFar = item(
+			ActorIds.boardFar,
+			{
+				space: SurfaceIds.home,
+				position: {
+					x: 8,
+					y: 4,
+				},
 			},
-		});
+			createTestArtworkMaterial({
+				materialUid: 305,
+				artworkUid: 306,
+				albedo: "resource:runtime:board-far",
+			}),
+		);
 		Effect.runSync(
 			actorStore.replaceCanonicalItemsFx([
 				boardSecond,
@@ -522,7 +575,7 @@ describe("main surface", () => {
 		expect(revisedFacts.commandTarget).toEqual(firstFacts.commandTarget);
 		const transformedFirst = {
 			...revisedFirst,
-			itemUid: "transformed",
+			itemUid: Uids.transformed,
 		};
 		Effect.runSync(
 			actorStore.replaceCanonicalItemsFx([
@@ -541,7 +594,7 @@ describe("main surface", () => {
 		expect(transformedFacts.commandTarget).toMatchObject({
 			occupant: {
 				itemId: boardFirst.id,
-				itemUid: "transformed",
+				itemUid: Uids.transformed,
 			},
 		});
 
@@ -559,27 +612,26 @@ describe("main surface", () => {
 		expect(resizedFacts.occupant).toBe(transformedFirst);
 		expect(resizedFacts.stableKey).not.toBe(transformedFacts.stableKey);
 
-		const nextSpaceItem = item("runtime:next-space", {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "remote",
-			}),
-			position: {
-				x: 1,
-				y: 0,
+		const nextSpaceItem = item(
+			ActorIds.nextSpace,
+			{
+				space: SurfaceIds.remote,
+				position: {
+					x: 1,
+					y: 0,
+				},
 			},
-		});
+			createTestArtworkMaterial({
+				materialUid: 307,
+				artworkUid: 308,
+				albedo: "resource:runtime:next-space",
+			}),
+		);
 		Effect.runSync(
 			surface.setBoardFx(
-				transition(
-					readSpaceInstanceIdFn({
-						spaceUid: "remote",
-					}),
-					{
-						[readSpaceInstanceIdFn({
-							spaceUid: "remote",
-						})]: "small",
-					},
-				),
+				transition(SurfaceIds.remote, {
+					[SurfaceIds.remote]: Uids.small,
+				}),
 			),
 		);
 		Effect.runSync(surface.redrawFx);
@@ -602,16 +654,9 @@ describe("main surface", () => {
 		).toBe(nextSpaceItem);
 		Effect.runSync(
 			surface.setBoardFx(
-				transition(
-					readSpaceInstanceIdFn({
-						spaceUid: "remote",
-					}),
-					{
-						[readSpaceInstanceIdFn({
-							spaceUid: "remote",
-						})]: "wide",
-					},
-				),
+				transition(SurfaceIds.remote, {
+					[SurfaceIds.remote]: Uids.wide,
+				}),
 			),
 		);
 		Effect.runSync(surface.redrawFx);
@@ -621,16 +666,9 @@ describe("main surface", () => {
 		).not.toBeNull();
 		Effect.runSync(
 			surface.setBoardFx(
-				transition(
-					readSpaceInstanceIdFn({
-						spaceUid: "remote",
-					}),
-					{
-						[readSpaceInstanceIdFn({
-							spaceUid: "remote",
-						})]: "cutout",
-					},
-				),
+				transition(SurfaceIds.remote, {
+					[SurfaceIds.remote]: Uids.cutout,
+				}),
 			),
 		);
 		Effect.runSync(surface.redrawFx);
@@ -646,9 +684,7 @@ describe("main surface", () => {
 		expect(
 			Effect.runSync(
 				surface.readBoardPoseFx({
-					space: readSpaceInstanceIdFn({
-						spaceUid: "remote",
-					}),
+					space: SurfaceIds.remote,
 					position: {
 						x: 2,
 						y: 1,

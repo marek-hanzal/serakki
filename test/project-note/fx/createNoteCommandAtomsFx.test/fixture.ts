@@ -11,7 +11,7 @@ import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 
 export const note: NoteSchema.Type = {
 	projectId: "project-one",
-	noteId: "note-one",
+	noteId: 20001,
 	content: "Original",
 	itemUids: [],
 	resourceUids: [],
@@ -33,7 +33,7 @@ export const createFixtureFn = async (hostOverride?: StudioProjectHost.Service) 
 		Effect.sync(() => {
 			const created = {
 				...note,
-				noteId: "created",
+				noteId: 20003,
 				content: "Accepted",
 				updatedAtMs: 2,
 			};

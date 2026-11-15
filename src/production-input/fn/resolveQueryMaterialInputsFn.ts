@@ -16,7 +16,7 @@ export const resolveQueryMaterialInputsFn = ({
 	runtime,
 }: {
 	readonly inputs: readonly InputSchema.Type[];
-	readonly ownerItemId?: string;
+	readonly ownerItemId?: number;
 	readonly origin: BoardLocationSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 }): readonly InputRun.Resolution[] => {

@@ -1,3 +1,4 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
@@ -8,7 +9,7 @@ export const RuntimeInstancesSchema = z
 		instances: z.array(
 			z
 				.object({
-					itemId: IdSchema,
+					itemId: RuntimeIdSchema,
 					revision: RevisionSchema,
 					itemUid: IdSchema,
 					title: z.string(),
@@ -18,7 +19,7 @@ export const RuntimeInstancesSchema = z
 				.strict(),
 		),
 		missingItemIds: z
-			.array(IdSchema)
+			.array(RuntimeIdSchema)
 			.describe(
 				"Requested identities absent from this runtime, independent of other filters. Existing identities excluded by filters are not missing.",
 			),

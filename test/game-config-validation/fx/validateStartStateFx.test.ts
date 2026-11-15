@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { validateStartStateFx } from "~/game-config-validation/fx/validateStartStateFx";
-import { startTestConfig } from "~test/game-start/support/startTestConfig";
+import { StartTestUids, startTestConfig } from "~test/game-start/support/startTestConfig";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 
 const provenance = {
@@ -18,20 +18,20 @@ describe("validateStartStateFx", () => {
 			...startTestConfig,
 			spaces: [
 				{
-					atmosphereUid: "atmosphere:default",
+					atmosphereUid: StartTestUids.atmosphere,
 					mask: [],
-					uid: "invalid",
+					uid: 999999,
 					title: "Invalid",
 					width: 2,
 					height: 2,
 					board: [
 						{
-							itemUid: "tree",
+							itemUid: StartTestUids.tree,
 							x: 0,
 							y: 0,
 						},
 						{
-							itemUid: "tree",
+							itemUid: StartTestUids.tree,
 							x: 0,
 							y: 0,
 						},
@@ -40,9 +40,9 @@ describe("validateStartStateFx", () => {
 			],
 			start: {
 				time: 720,
-				currentSpaceUid: "invalid",
+				currentSpaceUid: 999999,
 				initialSpaceUids: [
-					"invalid",
+					999999,
 				],
 			},
 		};

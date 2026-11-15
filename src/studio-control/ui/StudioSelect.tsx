@@ -8,7 +8,8 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 import { useStudioSelectController } from "./useStudioSelectController";
 
-interface StudioSelectProps<Value extends string> extends useStudioSelectController.Props<Value> {
+interface StudioSelectProps<Value extends string | number>
+	extends useStudioSelectController.Props<Value> {
 	readonly label: string;
 	readonly actionLabel?: string;
 	readonly fill?: boolean;
@@ -17,7 +18,7 @@ interface StudioSelectProps<Value extends string> extends useStudioSelectControl
 }
 
 /** Replaces visually inconsistent native selects with the Studio's Floating UI menu. */
-export const StudioSelect = <Value extends string>({
+export const StudioSelect = <Value extends string | number>({
 	label,
 	actionLabel = label,
 	disabled = false,

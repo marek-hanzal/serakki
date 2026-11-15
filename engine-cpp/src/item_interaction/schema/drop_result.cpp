@@ -9,22 +9,22 @@ namespace serakki {
 namespace {
 using Json = nlohmann::ordered_json;
 Json moved(const MovedActor &value) {
-    return {{"itemId", value.item_id.text()},
-            {"revision", value.revision.text()},
+    return {{"itemId", value.item_id},
+            {"revision", value.revision},
             {"previousLocation", write_location(value.previous_location)},
             {"location", write_location(value.location)}};
 }
-Json interacted(const InteractedActor &value, const GameConfig &config) {
+Json interacted(const InteractedActor &value, const GameConfig &) {
     Json current = nullptr;
     if (value.current) {
         const auto &actor = *value.current;
-        current = {{"itemId", actor.item_id.text()},
-                   {"itemUid", config.symbols().text(actor.item_uid)},
-                   {"revision", actor.revision.text()},
+        current = {{"itemId", actor.item_id},
+                   {"itemUid", (actor.item_uid).value},
+                   {"revision", actor.revision},
                    {"location", write_location(actor.location)}};
     }
-    return {{"itemId", value.item_id.text()},
-            {"previousRevision", value.previous_revision.text()},
+    return {{"itemId", value.item_id},
+            {"previousRevision", value.previous_revision},
             {"previousLocation", write_location(value.previous_location)},
             {"current", std::move(current)}};
 }
@@ -58,24 +58,24 @@ Json write_drop_result(const DropResult &result, const GameConfig &config) {
                         {"target", moved(value.target)}};
             else if constexpr (std::is_same_v<Result, DropInteracted>) {
                 auto target = interacted(value.target.actor, config);
-                target["itemUid"] = config.symbols().text(value.target.item_uid);
+                target["itemUid"] = (value.target.item_uid).value;
                 return {{"kind", "interaction"},
-                        {"interactionUid", config.symbols().text(value.interaction_uid)},
+                        {"interactionUid", (value.interaction_uid).value},
                         {"on", value.on == InteractionOn::apply ? "apply" : "receive"},
                         {"source", interacted(value.source, config)},
                         {"target", std::move(target)}};
             } else if constexpr (std::is_same_v<Result, DropIgnored>)
                 return {{"kind", "ignored"},
                         {"reason", "same-location"},
-                        {"itemId", value.item_id.text()},
+                        {"itemId", value.item_id},
                         {"location", write_location(value.location)}};
             else {
                 static_assert(std::is_same_v<Result, DropRejected>);
                 Json output{{"kind", "reject"},
                             {"reason", reason(value.reason)},
-                            {"itemId", value.item_id.text()}};
-                if (value.target_item_id.present())
-                    output["targetItemId"] = value.target_item_id.text();
+                            {"itemId", value.item_id}};
+                if ((value.target_item_id != 0))
+                    output["targetItemId"] = value.target_item_id;
                 return output;
             }
         },

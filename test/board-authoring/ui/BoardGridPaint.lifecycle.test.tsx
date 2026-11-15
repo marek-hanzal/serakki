@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 
 import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -19,10 +20,10 @@ vi.mock("~/authoring-form/ui/useStudioItemSearchOptions", () => ({
 	}),
 }));
 vi.mock("~/studio-control/ui/StudioSearchCombobox", () => ({
-	StudioSearchCombobox: ({ onChangeFn }: { readonly onChangeFn: (uid: string) => void }) => (
+	StudioSearchCombobox: ({ onChangeFn }: { readonly onChangeFn: (uid: number) => void }) => (
 		<button
 			data-action="choose water brush"
-			onClick={() => onChangeFn("water")}
+			onClick={() => onChangeFn(U.water)}
 		>
 			Water
 		</button>
@@ -71,7 +72,7 @@ const mountFn = async () => {
 		}>({
 			cells: [
 				{
-					itemUid: "water",
+					itemUid: U.water,
 					x: 0,
 					y: 0,
 				},
@@ -177,7 +178,7 @@ it("paints skipped mask cells once per stroke while retaining occupied Items and
 	);
 	expect(f.readFn().cells).toEqual([
 		{
-			itemUid: "water",
+			itemUid: U.water,
 			x: 0,
 			y: 0,
 		},
@@ -238,7 +239,7 @@ it("retains the selected Item brush across strokes and stops painting after rele
 	await act(async () => pointerFn(window, "pointermove", 2, 1));
 	expect(f.readFn().cells).toHaveLength(5);
 	expect(f.readFn().cells.at(-1)).toEqual({
-		itemUid: "water",
+		itemUid: U.water,
 		x: 1,
 		y: 1,
 	});
@@ -247,7 +248,7 @@ it("retains the selected Item brush across strokes and stops painting after rele
 	await act(async () => pointerFn(window, "pointermove", 3, 1));
 	expect(f.readFn().cells).toHaveLength(6);
 	expect(f.readFn().cells.at(-1)).toEqual({
-		itemUid: "water",
+		itemUid: U.water,
 		x: 2,
 		y: 1,
 	});

@@ -16,7 +16,7 @@ it("renders mixed focused batches over one snapshot with query-local flows, erro
 					id: "links",
 					query: {
 						kind: "connections",
-						from: "item:puppy",
+						from: "item:101",
 						limit: 1,
 					},
 				},
@@ -24,16 +24,16 @@ it("renders mixed focused batches over one snapshot with query-local flows, erro
 					id: "flow",
 					query: {
 						kind: "flow",
-						from: "item:fawn",
-						to: "item:paired",
+						from: "item:102",
+						to: "item:103",
 					},
 				},
 				{
 					id: "path",
 					query: {
 						kind: "path",
-						from: "item:fawn",
-						to: "item:puppy",
+						from: "item:102",
+						to: "item:101",
 						kinds: [
 							"line-material",
 						],
@@ -43,8 +43,8 @@ it("renders mixed focused batches over one snapshot with query-local flows, erro
 					id: "invalid",
 					query: {
 						kind: "flow",
-						from: "item:fawn",
-						to: "item:paired",
+						from: "item:102",
+						to: "item:103",
 						["unexpected/~key\u2028"]: true,
 					},
 				},
@@ -59,8 +59,8 @@ it("renders mixed focused batches over one snapshot with query-local flows, erro
 					id: "same-node",
 					query: {
 						kind: "path",
-						from: "item:puppy",
-						to: "item:puppy",
+						from: "item:101",
+						to: "item:101",
 					},
 				},
 			],
@@ -135,7 +135,7 @@ it("renders mixed focused batches over one snapshot with query-local flows, erro
 	const linksNext = batchCalls.queries.find(({ id }) => id === "links")?.continue;
 	if (linksNext === undefined) throw new Error("Missing batch Connections continuation.");
 	expect(linksNext.arguments).toMatchObject({
-		from: "item:puppy",
+		from: "item:101",
 		limit: 1,
 		cursor: batch.nextCursor,
 		revision: batch.revision,
@@ -146,7 +146,7 @@ it("renders mixed focused batches over one snapshot with query-local flows, erro
 	expect(next.text).toMatch(/Status: yes/);
 
 	const filters = {
-		from: "item:puppy",
+		from: "item:101",
 		direction: "both",
 		kinds: [
 			"line-material",
@@ -227,13 +227,13 @@ it("renders mixed focused batches over one snapshot with query-local flows, erro
 	expect(searchNavigation).toMatchObject({
 		matches: [
 			{
-				id: "item:puppy",
+				id: "item:101",
 				title: expect.any(String),
 				kind: "item",
 				missing: false,
 			},
 			{
-				id: "item:paired",
+				id: "item:103",
 				title: expect.any(String),
 				kind: "item",
 				missing: false,
@@ -244,8 +244,8 @@ it("renders mixed focused batches over one snapshot with query-local flows, erro
 		.split("\n")
 		.flatMap((line) => line.match(/^- .*?\[(item:[^\]]+)\]; kind=item$/)?.[1] ?? []);
 	expect(visibleIds).toEqual([
-		"item:puppy",
-		"item:paired",
+		"item:101",
+		"item:103",
 	]);
 	expect(reads).toEqual(
 		visibleIds.map((from) => ({
@@ -264,7 +264,7 @@ it("renders mixed focused batches over one snapshot with query-local flows, erro
 	assert.isDefined(secondRead);
 	const searched = graphTextFn(await client.callTool(secondRead));
 	expect(searched.snapshotId).toBe(searchPage.snapshotId);
-	expect(searched.text).toContain("[item:paired]");
+	expect(searched.text).toContain("[item:103]");
 });
 
 it("replays the second displayed batch search match on the shared snapshot", async () => {
@@ -299,7 +299,7 @@ it("replays the second displayed batch search match on the shared snapshot", asy
 	});
 	const page = graphTextFn(result);
 	const [, matches] = page.text.split(/^Query: /m);
-	expect(matches).toMatch(/\[item:puppy\][^\n]*\n[^\n]*\[item:paired\]/);
+	expect(matches).toMatch(/\[item:101\][^\n]*\n[^\n]*\[item:103\]/);
 	const navigation = result.structuredContent;
 	assert(
 		isMatching(
@@ -325,13 +325,13 @@ it("replays the second displayed batch search match on the shared snapshot", asy
 	assert.isDefined(puppies);
 	expect(puppies.id).toBe("puppies");
 	expect(puppies.matches.map(({ id }) => id)).toEqual([
-		"item:puppy",
-		"item:paired",
+		"item:101",
+		"item:103",
 	]);
 	expect(puppies.reads).toEqual(
 		[
-			"item:puppy",
-			"item:paired",
+			"item:101",
+			"item:103",
 		].map((from) => ({
 			name: "graph_connections",
 			arguments: {
@@ -353,9 +353,9 @@ it("replays the second displayed batch search match on the shared snapshot", asy
 		reads: [],
 	});
 
-	const second = puppies.reads[puppies.matches.findIndex(({ id }) => id === "item:paired")];
+	const second = puppies.reads[puppies.matches.findIndex(({ id }) => id === "item:103")];
 	assert.isDefined(second);
 	const followed = graphTextFn(await client.callTool(second));
 	expect(followed.snapshotId).toBe(page.snapshotId);
-	expect(followed.text).toContain("[item:paired]");
+	expect(followed.text).toContain("[item:103]");
 });

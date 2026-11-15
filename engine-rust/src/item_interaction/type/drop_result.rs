@@ -23,8 +23,8 @@ pub enum DropIgnoredReason {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MovedActor {
-    pub item_id: String,
-    pub revision: String,
+    pub item_id: u64,
+    pub revision: u64,
     pub previous_location: BoardLocation,
     pub location: BoardLocation,
 }
@@ -32,18 +32,18 @@ pub struct MovedActor {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CurrentActor {
-    pub item_id: String,
-    pub item_uid: String,
-    pub revision: String,
+    pub item_id: u64,
+    pub item_uid: u32,
+    pub revision: u64,
     pub location: BoardLocation,
 }
 
 impl From<&RuntimeItem> for CurrentActor {
     fn from(item: &RuntimeItem) -> Self {
         Self {
-            item_id: item.id.clone(),
-            item_uid: item.item_uid.clone(),
-            revision: item.revision.clone(),
+            item_id: item.id,
+            item_uid: item.item_uid,
+            revision: item.revision,
             location: item.location.clone(),
         }
     }
@@ -52,8 +52,8 @@ impl From<&RuntimeItem> for CurrentActor {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct InteractedActor {
-    pub item_id: String,
-    pub previous_revision: String,
+    pub item_id: u64,
+    pub previous_revision: u64,
     pub previous_location: BoardLocation,
     pub current: Option<CurrentActor>,
 }
@@ -63,7 +63,7 @@ pub struct InteractedActor {
 pub struct InteractedTarget {
     #[serde(flatten)]
     pub actor: InteractedActor,
-    pub item_uid: String,
+    pub item_uid: u32,
 }
 
 /// Exact operation values are independent of coalesced state and gameplay events.
@@ -83,20 +83,20 @@ pub enum DropResult {
         target: MovedActor,
     },
     Interaction {
-        interaction_uid: String,
+        interaction_uid: u32,
         on: InteractionOn,
         source: InteractedActor,
         target: InteractedTarget,
     },
     Ignored {
         reason: DropIgnoredReason,
-        item_id: String,
+        item_id: u64,
         location: BoardLocation,
     },
     Reject {
         reason: DropRejectedReason,
-        item_id: String,
+        item_id: u64,
         #[serde(skip_serializing_if = "Option::is_none")]
-        target_item_id: Option<String>,
+        target_item_id: Option<u64>,
     },
 }

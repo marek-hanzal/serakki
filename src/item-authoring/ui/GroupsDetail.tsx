@@ -1,3 +1,4 @@
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { useState } from "react";
 import { Tags } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -9,7 +10,7 @@ import { Status } from "~/ui/ui/Status";
 /** Explores the saved definition memberships without inventing runtime identities. */
 export const GroupsDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 	const project = useStudioProject();
-	const [selectedGroup, setSelectedGroupFn] = useState<string>();
+	const [selectedGroup, setSelectedGroupFn] = useState<IdSchema.Type>();
 	const groups = item.groups ?? [];
 	const group =
 		selectedGroup !== undefined && groups.includes(selectedGroup) ? selectedGroup : groups[0];

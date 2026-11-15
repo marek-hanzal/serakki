@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { CompiledGameConfigSchema } from "~/game-config/schema/CompiledGameConfigSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
 import { VersionSchema } from "~/game-version/schema/VersionSchema";
@@ -8,11 +8,11 @@ import { VersionSchema } from "~/game-version/schema/VersionSchema";
 /** Compiled game configuration shared by native readers and public demos; delivery owns locations. */
 export const GamePackSchema = z
 	.strictObject({
-		projectId: IdSchema,
+		projectId: OpaqueIdSchema,
 		version: VersionSchema,
 		serakki: SerakkiVersionSchema,
 		projectRevision: z.number().int().nonnegative(),
-		config: GameConfigSchema,
+		config: CompiledGameConfigSchema,
 		resources: z
 			.array(
 				ProjectResourceSchema.extend({

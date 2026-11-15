@@ -20,12 +20,16 @@ enum Operator {
 }
 
 #[derive(Clone, Copy, Default)]
-struct Provenance<'a> {
-    rule_set_uid: Option<&'a str>,
+struct Provenance {
+    rule_set_uid: Option<u32>,
     rule_index: Option<usize>,
 }
 
-enum Step<'a> {
+enum Step {
+    Failure {
+        reason: ConditionFailure,
+        provenance: Provenance,
+    },
     Group {
         operator: Operator,
         end: usize,
@@ -34,8 +38,8 @@ enum Step<'a> {
     Rule {
         rule: Rule,
         inverted: bool,
-        provenance: Provenance<'a>,
-        hint: Option<&'a str>,
+        provenance: Provenance,
+        has_hint: bool,
     },
 }
 
@@ -47,10 +51,10 @@ enum Step<'a> {
 )]
 enum Rule {
     HasCounter {
-        counter_uid: String,
+        counter_uid: u32,
     },
     Counter {
-        counter_uid: String,
+        counter_uid: u32,
         #[serde(default, deserialize_with = "CounterNumber::deserialize_optional")]
         min: Option<CounterNumber>,
         #[serde(default, deserialize_with = "CounterNumber::deserialize_optional")]
@@ -73,12 +77,12 @@ enum Rule {
         cells: Vec<PatternCell>,
     },
     InSpace {
-        space_uid: String,
+        space_uid: u32,
     },
     AtmospherePhase {
         space: PhaseSpace,
-        atmosphere_uid: String,
-        phase_uid: Option<String>,
+        atmosphere_uid: u32,
+        phase_uid: Option<u32>,
     },
 }
 
@@ -120,15 +124,15 @@ enum CellExpectation {
 )]
 enum PhaseSpace {
     Origin,
-    Space { space_uid: String },
+    Space { space_uid: u32 },
 }
 
 struct Evaluation<'a> {
     config: &'a GameConfig,
     facts: &'a CheckpointState,
-    definition_uid: &'a str,
+    definition_uid: &'a u32,
     subject: &'a RuntimeItem,
-    condition_uid: &'a str,
+    condition_uid: &'a u32,
     context_runtime: &'a CheckpointState,
     origin: &'a BoardLocation,
 }
@@ -139,7 +143,7 @@ fn inclusive() -> bool {
 
 fn condition_error(
     context: &Evaluation<'_>,
-    provenance: Provenance<'_>,
+    provenance: Provenance,
     reason: ConditionFailure,
 ) -> EngineError {
     let diagnostic = match &reason {
@@ -164,9 +168,9 @@ fn condition_error(
     EngineError::domain(
         DomainError::ConditionEvaluation {
             definitions_uid: context.definition_uid.to_owned(),
-            subject_item_id: context.subject.id.clone(),
+            subject_item_id: context.subject.id,
             condition_uid: context.condition_uid.to_owned(),
-            rule_set_uid: provenance.rule_set_uid.map(str::to_owned),
+            rule_set_uid: provenance.rule_set_uid,
             rule_index: provenance.rule_index,
             reason,
         },
@@ -187,7 +191,7 @@ fn invalid_condition(error: impl std::fmt::Display) -> EngineError {
 fn admit_selector(
     selector: &Selector,
     context: &Evaluation<'_>,
-    provenance: Provenance<'_>,
+    provenance: Provenance,
 ) -> Result<(), EngineError> {
     match selector {
         Selector::Any => Ok(()),
@@ -198,7 +202,7 @@ fn admit_selector(
                 Err(EngineError::domain(
                     DomainError::ItemNotFound {
                         item_id: None,
-                        item_uid: Some(item_uid.clone()),
+                        item_uid: Some(*item_uid),
                     },
                     format!("Condition selects missing Item {item_uid}."),
                 ))
@@ -212,7 +216,7 @@ fn admit_selector(
                     context,
                     provenance,
                     ConditionFailure::MissingGroup {
-                        group_uid: group_uid.clone(),
+                        group_uid: *group_uid,
                     },
                 ))
             }
@@ -222,14 +226,14 @@ fn admit_selector(
 
 fn admit_phase(
     space: &PhaseSpace,
-    atmosphere_uid: &str,
-    phase_uid: Option<&str>,
+    atmosphere_uid: &u32,
+    phase_uid: Option<&u32>,
     context: &Evaluation<'_>,
-    provenance: Provenance<'_>,
+    provenance: Provenance,
 ) -> Result<(), EngineError> {
     let space_uid = match space {
         PhaseSpace::Origin => None,
-        PhaseSpace::Space { space_uid } => Some(space_uid.as_str()),
+        PhaseSpace::Space { space_uid } => Some(space_uid),
     };
     if let Some(space_uid) = space_uid
         && !context.config.spaces.contains_key(space_uid)
@@ -240,7 +244,7 @@ fn admit_phase(
             ConditionFailure::MissingSpace {
                 space_uid: space_uid.to_owned(),
                 atmosphere_uid: Some(atmosphere_uid.to_owned()),
-                phase_uid: phase_uid.map(str::to_owned),
+                phase_uid: phase_uid.copied(),
             },
         ));
     }
@@ -253,27 +257,25 @@ fn admit_phase(
                 context,
                 provenance,
                 ConditionFailure::MissingAtmosphere {
-                    space_uid: space_uid.map(str::to_owned),
+                    space_uid: space_uid.copied(),
                     atmosphere_uid: atmosphere_uid.to_owned(),
-                    phase_uid: phase_uid.map(str::to_owned),
+                    phase_uid: phase_uid.copied(),
                 },
             )
         })?;
     let Some(phase_uid) = phase_uid else {
         return Ok(());
     };
-    let phases = atmosphere["lighting"]["phases"]
-        .as_array()
-        .ok_or_else(|| invalid_condition("Atmosphere lighting phases are missing"))?;
-    if !phases
+    if !atmosphere
+        .phases
         .iter()
-        .any(|phase| phase["uid"].as_str() == Some(phase_uid))
+        .any(|phase| phase.uid == *phase_uid)
     {
         return Err(condition_error(
             context,
             provenance,
             ConditionFailure::MissingAtmospherePhase {
-                space_uid: space_uid.map(str::to_owned),
+                space_uid: space_uid.copied(),
                 atmosphere_uid: atmosphere_uid.to_owned(),
                 phase_uid: phase_uid.to_owned(),
             },
@@ -287,7 +289,7 @@ fn admit_phase(
 fn admit_rule(
     rule: &Rule,
     context: &Evaluation<'_>,
-    provenance: Provenance<'_>,
+    provenance: Provenance,
     origin_prepared: &mut bool,
 ) -> Result<(), EngineError> {
     let spatial = match rule {
@@ -315,7 +317,7 @@ fn admit_rule(
                     context,
                     provenance,
                     ConditionFailure::MissingSpace {
-                        space_uid: space_uid.clone(),
+                        space_uid: *space_uid,
                         atmosphere_uid: None,
                         phase_uid: None,
                     },
@@ -331,7 +333,7 @@ fn admit_rule(
             admit_phase(
                 space,
                 atmosphere_uid,
-                phase_uid.as_deref(),
+                phase_uid.as_ref(),
                 context,
                 provenance,
             )?;
@@ -360,7 +362,7 @@ fn admit_rule(
             context,
             provenance,
             ConditionFailure::MissingCounter {
-                counter_uid: counter_uid.clone(),
+                counter_uid: *counter_uid,
             },
         ));
     }
@@ -372,7 +374,7 @@ pub fn evaluate_condition(
     config: &GameConfig,
     state: &CheckpointState,
     owner: &RuntimeItem,
-    condition_uid: &str,
+    condition_uid: &u32,
 ) -> Result<bool, EngineError> {
     evaluate_condition_context(
         config,
@@ -390,9 +392,9 @@ pub fn evaluate_condition(
 pub fn evaluate_condition_context(
     config: &GameConfig,
     facts: &CheckpointState,
-    definition_uid: &str,
+    definition_uid: &u32,
     subject: &RuntimeItem,
-    condition_uid: &str,
+    condition_uid: &u32,
     context_runtime: &CheckpointState,
     origin: &BoardLocation,
 ) -> Result<bool, EngineError> {
@@ -413,9 +415,9 @@ pub fn evaluate_condition_context(
 pub fn explain_condition_context(
     config: &GameConfig,
     facts: &CheckpointState,
-    definition_uid: &str,
+    definition_uid: &u32,
     subject: &RuntimeItem,
-    condition_uid: &str,
+    condition_uid: &u32,
     context_runtime: &CheckpointState,
     origin: &BoardLocation,
 ) -> Result<ConditionResult, EngineError> {
@@ -432,21 +434,17 @@ pub fn explain_condition_context(
     Ok(ConditionResult {
         active: result.active,
         condition_uid: condition_uid.to_owned(),
-        rule_set_uid: result.witness.provenance.rule_set_uid.map(str::to_owned),
+        rule_set_uid: result.witness.provenance.rule_set_uid,
         rule_index: result
             .witness
             .provenance
             .rule_index
             .expect("Only a primitive decides an admitted Condition"),
-        hint: if result.active {
-            None
-        } else {
-            result.witness.hint.map(str::to_owned)
-        },
+        has_hint: !result.active && result.witness.has_hint,
     })
 }
 
-fn evaluate<'a>(context: &Evaluation<'a>, explain: bool) -> Result<Observation<'a>, EngineError> {
+fn evaluate(context: &Evaluation<'_>, explain: bool) -> Result<Observation, EngineError> {
     let definition = context
         .config
         .items
@@ -460,13 +458,9 @@ fn evaluate<'a>(context: &Evaluation<'a>, explain: bool) -> Result<Observation<'
                 "Condition owner definition is missing.",
             )
         })?;
-    let condition = definition.source["conditions"]
-        .as_array()
-        .and_then(|conditions| {
-            conditions
-                .iter()
-                .find(|condition| condition["uid"].as_str() == Some(context.condition_uid))
-        })
+    let condition = definition
+        .conditions
+        .get(context.condition_uid)
         .ok_or_else(|| {
             condition_error(
                 context,
@@ -474,15 +468,27 @@ fn evaluate<'a>(context: &Evaluation<'a>, explain: bool) -> Result<Observation<'
                 ConditionFailure::MissingCondition,
             )
         })?;
-    let steps = admit_condition(&condition["root"], context)?;
+    let steps = &condition.steps;
+    let mut origin_prepared = false;
+    for step in steps {
+        match step {
+            Step::Group { .. } => (),
+            Step::Failure { reason, provenance } => {
+                return Err(condition_error(context, *provenance, reason.clone()));
+            }
+            Step::Rule {
+                rule, provenance, ..
+            } => admit_rule(rule, context, *provenance, &mut origin_prepared)?,
+        }
+    }
     // Numeric availability belongs to the complete Condition, before every AND/OR/NOT.
     // Presence tests remain ordinary booleans and never require the Counter to exist.
     let mut missing_counter = None;
-    for step in &steps {
+    for step in steps {
         if let Step::Rule {
             rule: Rule::Counter { counter_uid, .. },
             provenance,
-            hint,
+            has_hint,
             ..
         } = step
             && context
@@ -493,12 +499,12 @@ fn evaluate<'a>(context: &Evaluation<'a>, explain: bool) -> Result<Observation<'
         {
             let witness = Witness {
                 provenance: *provenance,
-                hint: *hint,
+                has_hint: *has_hint,
             };
             missing_counter.get_or_insert(witness);
             // Explanation may prefer a later missing input with an authored hint;
             // boolean-only admission stops at the first missing numeric input.
-            if !explain || hint.is_some() {
+            if !explain || *has_hint {
                 missing_counter = Some(witness);
                 break;
             }
@@ -510,18 +516,21 @@ fn evaluate<'a>(context: &Evaluation<'a>, explain: bool) -> Result<Observation<'
             witness,
         });
     }
-    evaluate_steps(&steps, context, explain)
+    evaluate_steps(steps, context, explain)
 }
 
-fn admit_condition<'a>(
-    root: &'a Value,
-    context: &Evaluation<'_>,
-) -> Result<Vec<Step<'a>>, EngineError> {
+pub struct ConditionProgram {
+    steps: Vec<Step>,
+}
+
+/// Decode and flatten authored syntax once. Reference/origin admission remains
+/// ordered at invocation, against its captured facts and context snapshots.
+pub fn compile_condition(root: &Value) -> Result<ConditionProgram, EngineError> {
     enum Pending<'a> {
         Visit {
             node: &'a Value,
             inverted: bool,
-            provenance: Provenance<'a>,
+            provenance: Provenance,
         },
         Close(usize),
     }
@@ -535,7 +544,6 @@ fn admit_condition<'a>(
     }];
     let mut steps = Vec::new();
     let mut last_hint = None;
-    let mut origin_prepared = false;
     while let Some(entry) = pending.pop() {
         let (node, inherited_not, provenance) = match entry {
             Pending::Close(index) => {
@@ -569,20 +577,22 @@ fn admit_condition<'a>(
         let inverted = inherited_not ^ local_not;
         if rule_type == "group" {
             let uid = node["uid"]
-                .as_str()
+                .as_u64()
+                .and_then(|uid| u32::try_from(uid).ok())
+                .filter(|uid| *uid != 0)
                 .ok_or_else(|| invalid_condition("Group UID is missing"))?;
             let children = node["children"]
                 .as_array()
                 .ok_or_else(|| invalid_condition("Group children are missing"))?;
             if children.is_empty() {
-                return Err(condition_error(
-                    context,
-                    Provenance {
+                steps.push(Step::Failure {
+                    provenance: Provenance {
                         rule_set_uid: Some(uid),
                         rule_index: None,
                     },
-                    ConditionFailure::EmptyRuleset,
-                ));
+                    reason: ConditionFailure::EmptyRuleset,
+                });
+                continue;
             }
             let and = match node["operator"].as_str() {
                 Some("and") => true,
@@ -612,24 +622,23 @@ fn admit_condition<'a>(
             }));
         } else {
             let rule: Rule = serde_json::from_value(node.clone()).map_err(invalid_condition)?;
-            admit_rule(&rule, context, provenance, &mut origin_prepared)?;
-            let hint = match node.get("hint") {
-                None => None,
-                Some(Value::String(hint)) => {
-                    last_hint = Some(steps.len());
-                    Some(hint.as_str())
-                }
-                _ => return Err(invalid_condition("Rule hint is invalid")),
+            let has_hint = match node.get("hasHint") {
+                None => false,
+                Some(Value::Bool(value)) => *value,
+                _ => return Err(invalid_condition("Rule hasHint is invalid")),
             };
+            if has_hint {
+                last_hint = Some(steps.len());
+            }
             steps.push(Step::Rule {
                 rule,
                 inverted,
                 provenance,
-                hint,
+                has_hint,
             });
         }
     }
-    Ok(steps)
+    Ok(ConditionProgram { steps })
 }
 
 fn matches_selector(selector: &Selector, item: &RuntimeItem, config: &GameConfig) -> bool {
@@ -770,8 +779,7 @@ fn evaluate_rule(rule: &Rule, context: &Evaluation<'_>) -> Result<bool, EngineEr
         Rule::InSpace { space_uid } => {
             context
                 .context_runtime
-                .space_uid_by_instance
-                .get(&context.origin.space)
+                .space_definition(&context.origin.space)
                 == Some(space_uid)
         }
         Rule::AtmospherePhase {
@@ -780,10 +788,11 @@ fn evaluate_rule(rule: &Rule, context: &Evaluation<'_>) -> Result<bool, EngineEr
             phase_uid,
         } => {
             let space = match space {
-                PhaseSpace::Origin => context.origin.space.clone(),
-                PhaseSpace::Space { space_uid } => {
-                    crate::resolve_space_instance::instance_id(space_uid, None)
-                }
+                PhaseSpace::Origin => context.origin.space,
+                PhaseSpace::Space { space_uid } => context
+                    .context_runtime
+                    .find_space(0, *space_uid)
+                    .map_or(0, |space| space.id),
             };
             crate::atmosphere_observation::matches_phase(
                 context.config,
@@ -791,43 +800,46 @@ fn evaluate_rule(rule: &Rule, context: &Evaluation<'_>) -> Result<bool, EngineEr
                 context.context_runtime,
                 &space,
                 atmosphere_uid,
-                phase_uid.as_deref(),
+                phase_uid.as_ref(),
             )?
         }
     })
 }
 
 #[derive(Clone, Copy)]
-struct Witness<'a> {
-    provenance: Provenance<'a>,
-    hint: Option<&'a str>,
+struct Witness {
+    provenance: Provenance,
+    has_hint: bool,
 }
 
-struct Observation<'a> {
+struct Observation {
     active: bool,
-    witness: Witness<'a>,
+    witness: Witness,
 }
 
-struct Frame<'a> {
+struct Frame {
     operator: Operator,
     end: usize,
     last_hint: Option<usize>,
-    first: Option<Witness<'a>>,
-    failure: Option<Witness<'a>>,
+    first: Option<Witness>,
+    failure: Option<Witness>,
 }
 
 /// One cursor owns boolean short-circuiting and the authored witness through nested NOT.
 /// Explanation may cross a silent AND blocker, but never a decided passing OR branch.
-fn evaluate_steps<'a>(
-    steps: &[Step<'a>],
+fn evaluate_steps(
+    steps: &[Step],
     context: &Evaluation<'_>,
     explain: bool,
-) -> Result<Observation<'a>, EngineError> {
+) -> Result<Observation, EngineError> {
     let mut groups = Vec::new();
     let mut cursor = 0;
     while let Some(step) = steps.get(cursor) {
         cursor += 1;
         let (mut active, mut witness) = match step {
+            Step::Failure { reason, provenance } => {
+                return Err(condition_error(context, *provenance, reason.clone()));
+            }
             Step::Group {
                 operator,
                 end,
@@ -846,12 +858,12 @@ fn evaluate_steps<'a>(
                 rule,
                 inverted,
                 provenance,
-                hint,
+                has_hint,
             } => (
                 evaluate_rule(rule, context)? != *inverted,
                 Witness {
                     provenance: *provenance,
-                    hint: *hint,
+                    has_hint: *has_hint,
                 },
             ),
         };
@@ -860,15 +872,13 @@ fn evaluate_steps<'a>(
             if !active
                 && frame
                     .failure
-                    .is_none_or(|failure| failure.hint.is_none() && witness.hint.is_some())
+                    .is_none_or(|failure| !failure.has_hint && witness.has_hint)
             {
                 frame.failure = Some(witness);
             }
             let decided = match frame.operator {
                 Operator::And => frame.failure.is_some_and(|failure| {
-                    !explain
-                        || failure.hint.is_some()
-                        || frame.last_hint.is_none_or(|last| cursor > last)
+                    !explain || failure.has_hint || frame.last_hint.is_none_or(|last| cursor > last)
                 }),
                 Operator::Or => active,
             };

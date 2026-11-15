@@ -1,12 +1,15 @@
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { createRuntimeValidationFx } from "~/game-runtime/fx/createRuntimeValidationFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import {
+	createJobTestConfig,
+	prepareJobLineFx,
+	JobTestUids,
+} from "~test/production-job/support/jobTestConfig";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { useGameFx } from "~test/support/useGameFx";
@@ -15,7 +18,14 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 
-import { space, loaded, createRuntimeFn } from "./createRuntimeValidationFx.test/fixture";
+import { StartTestUids } from "~test/game-start/support/startTestConfig";
+import {
+	space,
+	loaded,
+	createRuntimeFn,
+	ValidationUids,
+	ValidationIds,
+} from "./createRuntimeValidationFx.test/fixture";
 
 const replaceFirstFn = (
 	runtime: RuntimeSchema.Type,
@@ -83,10 +93,7 @@ it("rechecks Inventory self-containment when a Board owner changes Space", () =>
 	Effect.runSync(
 		Effect.gen(function* () {
 			const validation = yield* createRuntimeValidationFx();
-			const owned = readSpaceInstanceIdFn({
-				spaceUid: "remote",
-				ownerItemId: "a",
-			});
+			const owned = ValidationIds.ownedSpace;
 			const origin = {
 				space,
 				position: {
@@ -96,15 +103,17 @@ it("rechecks Inventory self-containment when a Board owner changes Space", () =>
 			} as const;
 			const initial = {
 				...replaceFirstFn(createRuntimeFn(), {
-					inventories: {
-						remote: owned,
-					},
 					location: origin,
 				}),
-				spaceUidByInstance: {
-					[space]: "start",
-					[owned]: "remote",
-				},
+				spaces: [
+					...createRuntimeFn().spaces,
+					{
+						id: owned,
+						ownerId: ValidationIds.first,
+						creatingDef: StartTestUids.remote,
+						activeDef: StartTestUids.remote,
+					},
+				],
 			};
 			expect(
 				(yield* validation.checkFx({
@@ -130,7 +139,7 @@ it("rechecks Inventory self-containment when a Board owner changes Space", () =>
 					"space",
 				],
 				reason: "self-contained",
-				itemId: "a",
+				itemId: ValidationIds.first,
 			});
 			expect(
 				yield* validation.checkFx({
@@ -150,7 +159,7 @@ const invalidLocalStates: readonly [
 		"Counter",
 		{
 			counters: {
-				energy: {
+				[ValidationUids.energy]: {
 					min: 0,
 					max: 10,
 					value: 11,
@@ -162,9 +171,8 @@ const invalidLocalStates: readonly [
 		"Schedule",
 		{
 			schedule: {
-				interval: {
+				[ValidationUids.interval]: {
 					remainingMs: Infinity,
-					pulseSequence: 0,
 				},
 			},
 		},
@@ -296,7 +304,7 @@ it("does not trust an unknown baseline or carry admission across Config changes"
 			expect(full.issues).toContainEqual(
 				expect.objectContaining({
 					type: "location:unavailable",
-					itemId: "b",
+					itemId: ValidationIds.second,
 				}),
 			);
 			expect(
@@ -332,7 +340,7 @@ it("rechecks cross-Item geometry, ownership, registry, navigation and Space stat
 			const candidates: RuntimeSchema.Type[] = [
 				replaceFirstFn(initial, {
 					location: {
-						space: "missing",
+						space: ValidationIds.missing,
 						position: {
 							x: 0,
 							y: 0,
@@ -344,19 +352,20 @@ it("rechecks cross-Item geometry, ownership, registry, navigation and Space stat
 				}),
 				{
 					...initial,
-					spaceUidByInstance: {
-						[space]: "missing",
-					},
+					spaces: initial.spaces.map((row) => ({
+						...row,
+						activeDef: StartTestUids.missingSpace,
+					})),
 				},
 				{
 					...initial,
-					spaceUidByInstance: {},
+					spaces: [],
 				},
 				{
 					...initial,
 					atmosphereBySpace: {
 						[space]: {
-							atmosphereUid: "missing",
+							atmosphereUid: 9998,
 						},
 					},
 				},
@@ -375,11 +384,11 @@ it("rechecks cross-Item geometry, ownership, registry, navigation and Space stat
 				},
 				{
 					...initial,
-					currentSpace: "missing",
+					currentSpace: ValidationIds.missing,
 				},
 				{
 					...initial,
-					previousSpace: "missing",
+					previousSpace: ValidationIds.missing,
 				},
 				{
 					...initial,
@@ -389,11 +398,18 @@ it("rechecks cross-Item geometry, ownership, registry, navigation and Space stat
 						second,
 					],
 				},
-				replaceFirstFn(initial, {
-					inventories: {
-						remote: "missing",
-					},
-				}),
+				{
+					...initial,
+					spaces: [
+						...initial.spaces,
+						{
+							id: ValidationIds.ownedSpace,
+							ownerId: ValidationIds.missing,
+							creatingDef: StartTestUids.remote,
+							activeDef: StartTestUids.remote,
+						},
+					],
+				},
 			];
 			for (const candidate of candidates) {
 				const full = yield* checkRuntimeFx({
@@ -439,10 +455,10 @@ it("rechecks cross-Item geometry, ownership, registry, navigation and Space stat
 it("reuses proven Job inputs while rechecking changed Jobs, identities and recipes", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
-			yield* prepareJobLineFx();
+			const owner = yield* prepareJobLineFx();
 			yield* startLineFx({
-				ownerItemId: "runtime:forge",
-				productionUid: "line:forge:run",
+				ownerItemId: owner.id,
+				productionUid: JobTestUids.line,
 			});
 			const initial = yield* readRuntimeFx();
 			const validation = yield* createRuntimeValidationFx();
@@ -457,7 +473,7 @@ it("reuses proven Job inputs while rechecking changed Jobs, identities and recip
 						...initial,
 						items: initial.items.map((item) => ({
 							...item,
-							revision: `${item.revision}:next`,
+							revision: item.revision + 1_000_000,
 						})),
 					},
 					previousRuntime: initial,
@@ -468,16 +484,18 @@ it("reuses proven Job inputs while rechecking changed Jobs, identities and recip
 					...initial,
 					jobs: initial.jobs.map((job) => ({
 						...job,
-						ownerItemId: "runtime:tool",
+						ownerItemId: initial.items.find(
+							(item) => item.item.uid === JobTestUids.tool,
+						)!.id,
 					})),
 				},
 				{
 					...initial,
 					items: initial.items.map((item) =>
-						item.id === "runtime:forge"
+						item.id === owner.id
 							? {
 									...item,
-									id: "runtime:forge:renamed",
+									id: 1_000_000,
 								}
 							: item,
 					),
@@ -485,7 +503,7 @@ it("reuses proven Job inputs while rechecking changed Jobs, identities and recip
 				{
 					...initial,
 					items: initial.items.map((item) =>
-						item.id === "runtime:forge"
+						item.id === owner.id
 							? {
 									...item,
 									item: {
@@ -560,8 +578,8 @@ it("rejects a changed local state without publication or save changes", () => {
 						issues: [
 							{
 								type: "item:counter",
-								itemId: "a",
-								counterUid: "energy",
+								itemId: ValidationIds.first,
+								counterUid: ValidationUids.energy,
 								reason: "invalid",
 							},
 						],
@@ -577,7 +595,19 @@ it("rejects a changed local state without publication or save changes", () => {
 			Effect.provide(
 				GameRuntimeLayerFx({
 					config: loaded,
-					initialRuntime: createRuntimeFn(),
+					checkpoint: {
+						sequence: 0,
+						identityCursor: 3000,
+						random: [
+							1,
+							2,
+							3,
+							4,
+						],
+						state: fromRuntimeFn({
+							runtime: createRuntimeFn(),
+						}),
+					},
 				}),
 			),
 		),

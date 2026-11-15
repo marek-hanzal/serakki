@@ -25,14 +25,14 @@ const ConditionFact = ({
 	nodes,
 }: {
 	readonly field: "available" | "runWhile" | "visible" | "trigger";
-	readonly conditionUid?: string;
+	readonly conditionUid?: number;
 	readonly owner: string;
 	readonly nodes: readonly GraphNode[];
 }) => {
 	if (conditionUid === undefined) return null;
 	const id = readGraphLogicIdFn({
 		kind: "condition",
-		ownerItemUid: owner.slice("item:".length),
+		ownerItemUid: Number(owner.slice("item:".length)),
 		uid: conditionUid,
 	});
 	return (
@@ -204,7 +204,7 @@ export const GraphEdgeRow = ({
 	const setConditionUid = match(set)
 		.with(
 			{
-				available: P.string,
+				available: P.number,
 			},
 			({ available }) => available,
 		)

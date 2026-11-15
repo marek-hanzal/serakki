@@ -19,7 +19,7 @@ export const patchItemsFx = Effect.fn("patchItemsFx")(function* ({
 	readonly project: ProjectPayloadSchema.Type;
 	readonly revision: number;
 	readonly items: ReadonlyArray<{
-		readonly itemUid: string;
+		readonly itemUid: number;
 		readonly patch: ItemPatchSchema.Type;
 	}>;
 }) {
@@ -41,7 +41,7 @@ export const patchItemsFx = Effect.fn("patchItemsFx")(function* ({
 			}),
 		);
 	const items = new Map(project.config.itemById);
-	const targets = new Set<string>();
+	const targets = new Set<number>();
 	for (const [index, { itemUid, patch }] of patches.entries()) {
 		const label = `Patch ${index + 1} (item ${itemUid})`;
 		if (targets.has(itemUid))

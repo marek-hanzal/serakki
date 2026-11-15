@@ -1,15 +1,14 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
 
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
-
-import { IdSchema } from "~/game-value/schema/IdSchema";
 
 /**
  * Multiple live items share one stable runtime identity.
  */
 export const DuplicateItemIdIssueSchema = z
 	.object({
-		itemId: IdSchema.describe("The duplicated live item identity."),
+		itemId: RuntimeIdSchema.describe("The duplicated live item identity."),
 		type: RuntimeCheckIssueEnumSchema.extract([
 			"DuplicateItemId",
 		]),

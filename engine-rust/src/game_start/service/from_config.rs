@@ -1,26 +1,26 @@
-use serde_json::json;
-
-use crate::engine_error::{EngineError, ErrorKind};
+use crate::engine_error::EngineError;
+use crate::game_cheat::CheatState;
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
-use crate::resolve_space_instance::instance_id;
 use crate::start_spec::StartSpec;
+use std::rc::Rc;
 
-/// The initial sequence-zero world has no initialized rooms, Items or identity draws.
-/// Its current instance becomes valid only when the separate start transaction succeeds.
+/// The fresh unstarted world owns no spaces or issued IDs. Startup is a separate
+/// canonical write; only its successful result has a live current Space.
 pub fn from_config(start: &StartSpec, config: &GameConfig) -> Result<CheckpointState, EngineError> {
-    let mut source = json!({
-        "time": start.time,
-        "entrySeen": false,
-        "cheats": { "everEnabled": false, "speedUpGameplay": false },
-        "currentSpace": instance_id(&start.current_space_uid, None),
-        "spaceUidByInstance": {},
-        "items": [],
-        "jobs": [],
-    });
-    if let Some(playlist_uid) = &config.default_playlist_uid {
-        source["currentPlaylistUid"] = json!(playlist_uid);
-    }
-    serde_json::from_value(source)
-        .map_err(|error| EngineError::new(ErrorKind::InvalidRuntime, error.to_string()))
+    Ok(CheckpointState {
+        time: start.time,
+        entry_seen: false,
+        current_playlist_uid: config.default_playlist_uid,
+        cheats: CheatState {
+            ever_enabled: false,
+            speed_up_gameplay: false,
+        },
+        current_space: 0,
+        previous_space: None,
+        spaces: Rc::new(Vec::new()),
+        items: Rc::new(Vec::new()),
+        jobs: Rc::new(Vec::new()),
+        atmosphere_by_space: None,
+    })
 }

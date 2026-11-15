@@ -22,7 +22,7 @@ const DeleteBlockerLink = ({
 
 	const owner =
 		blocker.path[0] === "items" && typeof blocker.path[1] === "string"
-			? project.config.itemById.get(blocker.path[1])
+			? project.config.itemById.get(Number(blocker.path[1]))
 			: undefined;
 	if (owner !== undefined)
 		return (

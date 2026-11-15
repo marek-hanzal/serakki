@@ -2,7 +2,10 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestPayload,
+	StudioTestUids as U,
+} from "~test/project-authoring/support/studioTestPayload";
 
 const creation = {
 	version: {
@@ -25,10 +28,10 @@ it("keeps Notes independently fresh and detached, rejects stale update/delete an
 			projectId: project.projectId,
 			content: "Working note",
 			itemUids: [
-				"water",
+				U.water,
 			],
 			resourceUids: [
-				"hero",
+				U.hero,
 			],
 		}),
 	);
@@ -67,7 +70,7 @@ it("keeps Notes independently fresh and detached, rejects stale update/delete an
 				projectId: project.projectId,
 				content: "Bad item",
 				itemUids: [
-					"missing",
+					999991,
 				],
 				resourceUids: [],
 			}),
@@ -79,7 +82,7 @@ it("keeps Notes independently fresh and detached, rejects stale update/delete an
 				...saved,
 				expectedUpdatedAtMs: saved.updatedAtMs,
 				resourceUids: [
-					"missing",
+					999991,
 				],
 			}),
 		),
@@ -89,7 +92,7 @@ it("keeps Notes independently fresh and detached, rejects stale update/delete an
 		{
 			...saved,
 			resourceUids: [
-				"hero",
+				U.hero,
 			],
 		},
 	]);

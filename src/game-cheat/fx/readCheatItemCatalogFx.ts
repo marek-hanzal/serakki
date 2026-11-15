@@ -34,6 +34,6 @@ export const readCheatItemCatalogFx = Effect.fn("readCheatItemCatalogFx")(functi
 	}
 	return entries.sort(
 		(first, second) =>
-			first.title.localeCompare(second.title) || first.itemUid.localeCompare(second.itemUid),
+			first.title.localeCompare(second.title) || first.itemUid - second.itemUid,
 	);
 });

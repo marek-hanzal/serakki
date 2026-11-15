@@ -33,7 +33,7 @@ import { OutcomeFields } from "~/production-authoring/ui/OutcomeFields";
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("authors a positioned Drop in Target and restores the chosen Space for ordinary placement", async () => {
-	const spaceUid = "room-4";
+	const spaceUid = 201;
 	const initial: Extract<
 		OutcomeSchema.Type,
 		{
@@ -42,7 +42,7 @@ it("authors a positioned Drop in Target and restores the chosen Space for ordina
 	> = {
 		subject: "item" as const,
 		type: "item",
-		itemUid: "ore",
+		itemUid: 101,
 		placement: "drop",
 		destination: {
 			type: "space",
@@ -63,8 +63,13 @@ it("authors a positioned Drop in Target and restores the chosen Space for ordina
 				<LineAuthoringContext
 					value={{
 						definitions: {
-							uid: "author",
-							conditions: timeConditions.conditions,
+							uid: 102,
+							conditions: timeConditions({
+								daytime: 1001,
+								daytimeRuleSet: 1002,
+								nighttime: 1003,
+								nighttimeRuleSet: 1004,
+							}).conditions,
 						},
 						values: current,
 						validationIssues: [],

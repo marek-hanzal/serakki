@@ -10,7 +10,10 @@ import { createHttpProjectRepositoryFx } from "~/project-authoring/fx/createHttp
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestPayload,
+	StudioTestUids as U,
+} from "~test/project-authoring/support/studioTestPayload";
 import { createProjectApiFixtureFn } from "./ProjectApi.test/fixture";
 
 it("persists the supplied project and exact binary identities through Start transport without creating a second fresh project", async () => {
@@ -31,7 +34,7 @@ it("persists the supplied project and exact binary identities through Start tran
 			),
 		),
 	);
-	const heroUid = "hero-日本";
+	const heroUid = 0xffff_fffe;
 	const creation = {
 		version: {
 			major: 3,
@@ -68,7 +71,7 @@ it("persists the supplied project and exact binary identities through Start tran
 				]).subarray(1, 6),
 			},
 			{
-				uid: "item-water",
+				uid: U.waterArtwork,
 				type: "artwork",
 				bytes: Uint8Array.from([
 					13,
@@ -90,11 +93,13 @@ it("persists the supplied project and exact binary identities through Start tran
 			size,
 		})),
 	).toEqual(
-		creation.resources.map(({ uid, type, bytes }) => ({
-			uid,
-			type,
-			size: bytes.byteLength,
-		})),
+		creation.resources
+			.toSorted((a, b) => a.uid - b.uid)
+			.map(({ uid, type, bytes }) => ({
+				uid,
+				type,
+				size: bytes.byteLength,
+			})),
 	);
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
 	await Effect.runPromise(repository.awaitProjectIdleFx(project.projectId));
@@ -113,12 +118,14 @@ it("persists the supplied project and exact binary identities through Start tran
 			source,
 		})),
 	).toEqual(
-		creation.resources.map((resource) => ({
-			projectId: project.projectId,
-			source: {
-				resource,
-			},
-		})),
+		creation.resources
+			.toSorted((a, b) => a.uid - b.uid)
+			.map((resource) => ({
+				projectId: project.projectId,
+				source: {
+					resource,
+				},
+			})),
 	);
 	expect(await Effect.runPromise(stored.listProjectsFx)).toHaveLength(1);
 	expect(fixture.backend.notifyProjectChangedFn).toHaveBeenCalledExactlyOnceWith(

@@ -1,4 +1,4 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { TemporaryTestUids as U } from "~test/item-schedule/fx/temporaryLifetime.test/createTemporaryLifetimeTestConfig";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -21,36 +21,32 @@ const run = (path: OutputPath, steps: readonly number[], markerDuration = 400) =
 				},
 			});
 			expect(diagnostics.filter(({ severity }) => severity === "error")).toEqual([]);
-			const itemIds = [
-				"temporaryPlain",
-				path === "expiry" ? "temporaryOutput" : "producer",
+			const itemUids = [
+				U.temporaryPlain,
+				path === "expiry" ? U.temporaryOutput : U.producer,
 			];
-			for (const [x, itemId] of itemIds.entries()) {
-				yield* spawnItemFx({
-					id: `runtime:${x}`,
-					itemUid: itemId,
-
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x,
-							y: 0,
-						},
+			const owners = yield* Effect.forEach(itemUids, (itemUid, x) =>
+				spawnItemFx({
+					itemUid,
+					spaceUid: U.home,
+					position: {
+						x,
+						y: 0,
 					},
-				});
-			}
+				}),
+			);
 			if (path !== "expiry")
 				yield* startLineFx({
-					ownerItemId: "runtime:1",
-					productionUid: "line:producer:temporary",
+					ownerItemId: owners[1].id,
+					productionUid: U.line,
 				});
 			for (const elapsedMs of steps)
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs,
 				});
-			return (yield* readRuntimeFx()).items.map((item) => item.item.uid).sort();
+			return (yield* readRuntimeFx()).items
+				.map((item) => item.item.uid)
+				.sort((a, b) => a - b);
 		}).pipe(
 			useGameFx({
 				config,
@@ -70,7 +66,7 @@ it.each<OutputPath>([
 			200,
 		],
 	);
-	expect(split).toContain("result");
+	expect(split).toContain(U.result);
 	expect(
 		run(
 			path,
@@ -91,7 +87,7 @@ it("a later one-shot Lifetime attempt sees an earlier Lifetime output", () => {
 			500,
 		),
 	).toEqual([
-		"blocker",
-		"result",
+		U.blocker,
+		U.result,
 	]);
 });

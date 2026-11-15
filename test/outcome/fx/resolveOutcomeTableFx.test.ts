@@ -2,7 +2,6 @@ import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
 import { match } from "ts-pattern";
@@ -20,6 +19,31 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 
+const U = {
+	source: 11,
+	permit: 12,
+	home: 21,
+	atmosphere: 31,
+	hero: 41,
+	sourceMaterial: 51,
+	sourceArtwork: 52,
+	ignored: 101,
+	log: 102,
+	stone: 103,
+	skipped: 104,
+	ore: 105,
+	accepted: 106,
+	rejected: 107,
+	normal: 108,
+	blocked: 109,
+	unselected: 110,
+	selected: 111,
+	permitCondition: 2001,
+	permitGroup: 2002,
+	missingCondition: 2003,
+	blockedPlaylist: 3001,
+} as const;
+
 const missingPermitWhen = {
 	type: "range" as const,
 	min: 1,
@@ -27,22 +51,27 @@ const missingPermitWhen = {
 		distance: "far" as const,
 		selector: {
 			type: "item" as const,
-			itemUid: "permit",
+			itemUid: U.permit,
 		},
 	},
 };
 
 const definitions = {
-	uid: "source",
+	uid: U.source,
 	conditions: [
-		...timeConditions.conditions,
+		...timeConditions({
+			daytime: 1001,
+			daytimeRuleSet: 1002,
+			nighttime: 1003,
+			nighttimeRuleSet: 1004,
+		}).conditions,
 		{
-			uid: "condition:permit",
+			uid: U.permitCondition,
 			title: "Permit nearby",
 			root: {
 				type: "group" as const,
 				operator: "and" as const,
-				uid: "ruleset:permit",
+				uid: U.permitGroup,
 				title: "Permit nearby",
 				children: [
 					{
@@ -60,21 +89,21 @@ const config = GameConfigSchema.parse({
 	groups: [],
 	counters: [],
 	materials: [
-		"artwork:source",
-	].map((uid) => createTestMaterial(uid, uid)),
+		createTestMaterial(U.sourceMaterial, U.sourceArtwork, "artwork:source"),
+	],
 	atmospheres: [
 		{
 			lighting: {
 				shadowCapacity: 1,
 				phases: [],
 			},
-			uid: "atmosphere:default",
+			uid: U.atmosphere,
 			title: "Default",
 		},
 	],
 	cursors: {},
 	resources: {
-		hero: "hero",
+		hero: U.hero,
 	},
 	meta: {
 		id: "game:table-test",
@@ -86,63 +115,61 @@ const config = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpaceUid: "home",
+		currentSpaceUid: U.home,
 		initialSpaceUids: [
-			"home",
+			U.home,
 		],
 	},
 	items: {
-		permit: {
+		[U.permit]: {
 			ui: "detail",
 			trigger: "open",
-			...timeConditions,
-			uid: "permit",
+			...timeConditions({
+				daytime: 1101,
+				daytimeRuleSet: 1102,
+				nighttime: 1103,
+				nighttimeRuleSet: 1104,
+			}),
+			uid: U.permit,
 			title: "Permit",
 			artwork: {
 				scale: 0.8,
-				materialUid: "artwork:source",
+				materialUid: U.sourceMaterial,
 			},
 		},
-		source: {
+		[U.source]: {
 			ui: "detail",
 			trigger: "open",
-			...timeConditions,
-			uid: "source",
+			...definitions,
 			title: "Source",
 			description: "An table origin.",
 			artwork: {
 				scale: 0.8,
-				materialUid: "artwork:source",
+				materialUid: U.sourceMaterial,
 			},
 		},
 	},
 	spaces: [
 		{
-			uid: "home",
+			uid: U.home,
 			title: "home",
 			width: 10,
 			height: 10,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: U.atmosphere,
 			board: [],
 		},
 	],
 });
 
-const createOriginFx = () => {
-	return spawnItemFx({
-		id: "origin",
-		itemUid: "source",
-		location: {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			position: {
-				x: 5,
-				y: 5,
-			},
+const createOriginFx = () =>
+	spawnItemFx({
+		itemUid: U.source,
+		spaceUid: U.home,
+		position: {
+			x: 5,
+			y: 5,
 		},
 	});
-};
 
 const createDrop = ({
 	itemId,
@@ -153,10 +180,10 @@ const createDrop = ({
 	},
 	available,
 }: {
-	itemId: string;
+	itemId: number;
 	placement?: OutcomeSchema.Type["placement"];
 	quantity?: QuantitySchema.Type;
-	available?: string;
+	available?: number;
 }): Extract<
 	AnyOutcomeSchema.Type,
 	{
@@ -208,7 +235,7 @@ const createRollSet = ({
 }: {
 	roll: OutcomeRollSchema.Type;
 	weight?: number;
-	available?: string;
+	available?: number;
 }): Extract<
 	WeightedOutcomeSchema.Type,
 	{
@@ -231,20 +258,20 @@ describe("resolveOutcomeTableFx", () => {
 		const operations = [
 			{
 				type: "remove",
-				available: "condition:missing",
+				available: U.missingCondition,
 			},
 			{
 				type: "replace",
-				itemUid: "source",
-				available: "condition:missing",
+				itemUid: U.source,
+				available: U.missingCondition,
 			},
 			{
 				type: "move",
-				available: "condition:missing",
+				available: U.missingCondition,
 			},
 			{
 				type: "move",
-				available: "condition:permit",
+				available: U.permitCondition,
 			},
 		] satisfies AnyOutcomeSchema.Type[];
 		const results = Effect.runSync(
@@ -306,13 +333,8 @@ describe("resolveOutcomeTableFx", () => {
 
 				const resolved = yield* resolveOutcomeTableFx({
 					definitions: definitions,
-					ownerItemId: "test-outcome-owner",
-					origin: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: origin.location.position,
-					},
+					ownerItemId: origin.id,
+					origin: origin.location,
 					outcome: {
 						type: "roll-set",
 						sets: [
@@ -320,7 +342,7 @@ describe("resolveOutcomeTableFx", () => {
 								weight: 1,
 								roll: guaranteedRoll(
 									createDrop({
-										itemId: "item:ignored",
+										itemId: U.ignored,
 									}),
 								),
 							}),
@@ -332,14 +354,14 @@ describe("resolveOutcomeTableFx", () => {
 										chance: 0.5,
 										outcome: [
 											createDrop({
-												itemId: "item:log",
+												itemId: U.log,
 												quantity: {
 													min: 2,
 													max: 4,
 												},
 											}),
 											createDrop({
-												itemId: "item:stone",
+												itemId: U.stone,
 												placement: "random",
 											}),
 										],
@@ -347,7 +369,7 @@ describe("resolveOutcomeTableFx", () => {
 									chanceRoll({
 										chance: 0.5,
 										outcome: createDrop({
-											itemId: "item:skipped",
+											itemId: U.skipped,
 											quantity: {
 												min: 2,
 												max: 4,
@@ -357,7 +379,7 @@ describe("resolveOutcomeTableFx", () => {
 									chanceRoll({
 										chance: 0.5,
 										outcome: createDrop({
-											itemId: "item:ore",
+											itemId: U.ore,
 											quantity: {
 												min: 2,
 												max: 4,
@@ -400,19 +422,19 @@ describe("resolveOutcomeTableFx", () => {
 			outcome: [
 				{
 					type: "item",
-					itemUid: "item:log",
+					itemUid: U.log,
 					placement: "drop",
 					quantity: 4,
 				},
 				{
 					type: "item",
-					itemUid: "item:stone",
+					itemUid: U.stone,
 					placement: "random",
 					quantity: 1,
 				},
 				{
 					type: "item",
-					itemUid: "item:ore",
+					itemUid: U.ore,
 					placement: "drop",
 					quantity: 2,
 				},
@@ -431,7 +453,7 @@ describe("resolveOutcomeTableFx", () => {
 
 			...accepted
 		} = createDrop({
-			itemId: "item:accepted",
+			itemId: U.accepted,
 			placement: "random",
 			quantity: {
 				min: 2,
@@ -441,18 +463,18 @@ describe("resolveOutcomeTableFx", () => {
 		const set = createRollSet({
 			roll: guaranteedRoll(
 				createDrop({
-					itemId: "item:rejected",
+					itemId: U.rejected,
 					quantity: {
 						min: 2,
 						max: 4,
 					},
-					available: "condition:permit",
+					available: U.permitCondition,
 				}),
 				accepted,
 				{
 					type: "playlist",
-					playlistUid: "blocked",
-					available: "condition:permit",
+					playlistUid: U.blockedPlaylist,
+					available: U.permitCondition,
 				},
 			),
 		});
@@ -462,13 +484,8 @@ describe("resolveOutcomeTableFx", () => {
 
 				const resolved = yield* resolveOutcomeTableFx({
 					definitions: definitions,
-					ownerItemId: "test-outcome-owner",
-					origin: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: origin.location.position,
-					},
+					ownerItemId: origin.id,
+					origin: origin.location,
 					outcome: match(form)
 						.returnType<OutcomePlanSchema.Type>()
 						.with("sequence", () => ({
@@ -525,7 +542,7 @@ describe("resolveOutcomeTableFx", () => {
 			outcome: [
 				{
 					type: "item",
-					itemUid: "item:accepted",
+					itemUid: U.accepted,
 					placement: "random",
 					quantity: 4,
 				},
@@ -558,13 +575,8 @@ describe("resolveOutcomeTableFx", () => {
 					const origin = yield* createOriginFx();
 					const table = yield* resolveOutcomeTableFx({
 						definitions: definitions,
-						ownerItemId: "test-outcome-owner",
-						origin: {
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
-							position: origin.location.position,
-						},
+						ownerItemId: origin.id,
+						origin: origin.location,
 						outcome: optimizedSingleton
 							? OutcomePlanSchema.parse(
 									optimizeOutcomeTableFn({
@@ -572,13 +584,11 @@ describe("resolveOutcomeTableFx", () => {
 										sets: [
 											{
 												type: "sequence",
-												available: allBlocked
-													? "condition:permit"
-													: "condition:daytime",
+												available: allBlocked ? U.permitCondition : 1001,
 												weight: 5,
 												outcome: [
 													createDrop({
-														itemId: "item:normal",
+														itemId: U.normal,
 													}),
 												],
 											},
@@ -590,22 +600,20 @@ describe("resolveOutcomeTableFx", () => {
 									sets: [
 										createRollSet({
 											weight: 1,
-											available: allBlocked
-												? "condition:permit"
-												: "condition:daytime",
+											available: allBlocked ? U.permitCondition : 1001,
 											roll: guaranteedRoll(
 												createDrop({
-													itemId: "item:normal",
+													itemId: U.normal,
 												}),
 											),
 										}),
 										createRollSet({
 											weight: 99,
-											available: "condition:permit",
+											available: U.permitCondition,
 											roll: chanceRoll({
 												chance: 0.5,
 												outcome: createDrop({
-													itemId: "item:blocked",
+													itemId: U.blocked,
 													quantity: {
 														min: 1,
 														max: 4,
@@ -645,7 +653,7 @@ describe("resolveOutcomeTableFx", () => {
 						: [
 								{
 									type: "item",
-									itemUid: "item:normal",
+									itemUid: U.normal,
 									placement: "drop",
 									quantity: 1,
 								},
@@ -662,13 +670,8 @@ describe("resolveOutcomeTableFx", () => {
 				const origin = yield* createOriginFx();
 				const table = yield* resolveOutcomeTableFx({
 					definitions: definitions,
-					ownerItemId: "test-outcome-owner",
-					origin: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: origin.location.position,
-					},
+					ownerItemId: origin.id,
+					origin: origin.location,
 					outcome: {
 						type: "roll-set",
 						sets: [
@@ -676,14 +679,14 @@ describe("resolveOutcomeTableFx", () => {
 								roll: chanceRoll({
 									chance: 0.5,
 									outcome: createDrop({
-										itemId: "item:unselected",
+										itemId: U.unselected,
 									}),
 								}),
 							}),
 							createRollSet({
 								roll: guaranteedRoll(
 									createDrop({
-										itemId: "item:selected",
+										itemId: U.selected,
 									}),
 								),
 							}),
@@ -721,7 +724,7 @@ describe("resolveOutcomeTableFx", () => {
 				outcome: [
 					{
 						type: "item",
-						itemUid: "item:selected",
+						itemUid: U.selected,
 						placement: "drop",
 						quantity: 1,
 					},

@@ -24,8 +24,9 @@ import { RuntimeSaveLayerFx } from "~/game-persistence/layer/RuntimeSaveLayerFx"
 import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
 import { GameSessionLayerFx } from "~/game-session/layer/GameSessionLayerFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import { RuntimeStoreObservationFx } from "~/game-runtime/context/RuntimeStoreObservationFx";
@@ -33,7 +34,7 @@ import { RuntimeStoreObservationFx } from "~/game-runtime/context/RuntimeStoreOb
 export namespace createGameSessionFx {
 	export interface Props<SaveError = unknown> {
 		config: GameConfig;
-		state?: StateSchema.Type;
+		checkpoint?: CheckpointSchema.Type;
 		startPaused?: boolean;
 		speedUpMultiplier?: number;
 		cheatsEnabledFx?: Effect.Effect<boolean>;
@@ -41,7 +42,7 @@ export namespace createGameSessionFx {
 			intervalMs?: number;
 			isEnabledFn?: () => boolean;
 			writeFx: (
-				state: StateSchema.Type,
+				checkpoint: CheckpointSchema.Type,
 				metadata: RuntimeSaveFx.Metadata,
 			) => Effect.Effect<void, SaveError, never>;
 		};
@@ -144,7 +145,7 @@ const createGameSessionFatalSignalFx = Effect.fnUntraced(
 export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 	<SaveError>({
 		config,
-		state,
+		checkpoint,
 		startPaused,
 		speedUpMultiplier,
 		cheatsEnabledFx,
@@ -185,7 +186,7 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 				};
 				const sessionLayer = GameSessionLayerFx({
 					config,
-					state,
+					checkpoint,
 					startPaused,
 					speedUpMultiplier,
 					cheatsEnabledFx,
@@ -240,12 +241,27 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 						).pipe(Scope.provide(sessionScope)),
 					);
 					const committedTransitions = yield* runManagedFx(CommittedTransitionsFx);
+					const runtimeStore = yield* runManagedFx(RuntimeStoreFx);
 					const runCommandFn = yield* runManagedFx(
 						FiberSet.makeRuntime<GameSession.Services>().pipe(
 							Scope.provide(commandScope),
 						),
 					);
 					const lifecycleLock = yield* Semaphore.make(1);
+					// The disposal claim waits for a read already admitted against this owned runtime.
+					const readCheckpointFx = lifecycleLock.withPermits(1)(
+						Effect.suspend(() => {
+							const current = MutableRef.get(lifecycle);
+							if (current.type === "disposing" || current.type === "disposed")
+								return Effect.fail(
+									new GameSessionNotRunningError({
+										message: "Game session is shutting down.",
+										state: current.type,
+									}),
+								);
+							return runtimeStore.readCheckpoint;
+						}),
+					);
 
 					const flushSaveFx = runManagedFx(
 						RuntimeSaveFx.pipe(Effect.flatMap((service) => service.flush)),
@@ -474,6 +490,7 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 						disposeFx: disposeWithSaveModeFx("flush"),
 						disposeWithoutSaveFx: disposeWithSaveModeFx("discard"),
 						flushSaveFx,
+						readCheckpointFx,
 						failStopFn,
 						getFatalErrorFn: fatalSignal.getSnapshotFn,
 						awaitFatalQuiescenceFx: Effect.suspend(() =>

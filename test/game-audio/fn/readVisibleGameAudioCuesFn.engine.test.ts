@@ -1,6 +1,6 @@
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
-import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { SettlementTestUids as S } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -13,30 +13,36 @@ import {
 	createConfigFn,
 	readFx,
 	spawnFx,
+	TransportTestUids as T,
 } from "~test/outcome/fx/MoveOutcome.transport.test/fixture";
 import { useGameFx } from "~test/support/useGameFx";
+
+const workProductionUid = 701;
 
 it("keeps each completion at its event-time Space after portal transport and owner removal", () => {
 	const base = createConfigFn(
 		{
 			type: "space",
-			spaceUid: "remote",
+			spaceUid: S.remote,
 		},
 		2,
 	);
-	const movementProduction = base.items.owner.production?.lines[0];
+	const movementProduction = base.items[S.owner].production?.lines[0];
 	if (movementProduction === undefined) throw new Error("Missing movement Production fixture.");
 	const config = GameConfigSchema.parse({
 		...base,
 		start: {
 			...base.start,
-			currentSpaceUid: "remote",
+			currentSpaceUid: S.remote,
+			initialSpaceUids: [
+				S.initial,
+				S.remote,
+			],
 		},
 		items: {
 			...base.items,
-			owner: {
-				...timeConditions,
-				...base.items.owner,
+			[S.owner]: {
+				...base.items[S.owner],
 				ui: "production",
 
 				production: {
@@ -48,7 +54,7 @@ it("keeps each completion at its event-time Space after portal transport and own
 							ui: "default",
 						},
 						{
-							uid: "work",
+							uid: workProductionUid,
 							title: "Work",
 							outcome: {
 								type: "roll-set",
@@ -79,15 +85,25 @@ it("keeps each completion at its event-time Space after portal transport and own
 	});
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			yield* spawnFx("moving", "owner", 0);
-			yield* spawnFx("receiver", "portal", 1);
+			const moving = yield* spawnFx(S.owner, 0);
+			yield* spawnFx(T.portal, 1);
 			const before = yield* readFx;
+			const initialSpace = readSpaceInstanceIdFn({
+				spaces: before.runtime.spaces,
+				spaceUid: S.initial,
+			});
+			const remoteSpace = readSpaceInstanceIdFn({
+				spaces: before.runtime.spaces,
+				spaceUid: S.remote,
+			});
+			if (initialSpace === undefined || remoteSpace === undefined)
+				throw new Error("Expected both explicit startup Spaces.");
 			// One explicit engine transaction retains event-time origins across both deferred completions.
 			yield* modifyRuntimeFx((runtime) =>
 				Effect.gen(function* () {
 					const transported = yield* startLineRuntimeFx({
-						ownerItemId: "moving",
-						productionUid: "run",
+						ownerItemId: moving.id,
+						productionUid: S.run,
 						runtime,
 					});
 					const arrived = yield* replayRuntimeStepsFx({
@@ -95,8 +111,8 @@ it("keeps each completion at its event-time Space after portal transport and own
 						elapsedMs: SimulationStepMs,
 					});
 					const working = yield* startLineRuntimeFx({
-						ownerItemId: "moving",
-						productionUid: "work",
+						ownerItemId: moving.id,
+						productionUid: workProductionUid,
 						runtime: arrived.runtime,
 					});
 					const completed = yield* replayRuntimeStepsFx({
@@ -117,6 +133,9 @@ it("keeps each completion at its event-time Space after portal transport and own
 			);
 			return {
 				before,
+				moving,
+				initialSpace,
+				remoteSpace,
 				after: yield* readFx,
 			};
 		}).pipe(
@@ -126,12 +145,8 @@ it("keeps each completion at its event-time Space after portal transport and own
 		),
 	);
 	expect(result.after.sequence).toBe(result.before.sequence + 1);
-	expect(result.after.runtime.currentSpace).toBe(
-		readSpaceInstanceIdFn({
-			spaceUid: "remote",
-		}),
-	);
-	expect(result.after.runtime.items.some((item) => item.id === "moving")).toBe(false);
+	expect(result.after.runtime.currentSpace).toBe(result.remoteSpace);
+	expect(result.after.runtime.items.some((item) => item.id === result.moving.id)).toBe(false);
 	const completions = result.after.events.filter((event) => event.type === "job:completed");
 	expect(
 		completions.map(({ productionUid, space }) => ({
@@ -140,16 +155,12 @@ it("keeps each completion at its event-time Space after portal transport and own
 		})),
 	).toEqual([
 		{
-			productionUid: "run",
-			space: readSpaceInstanceIdFn({
-				spaceUid: "initial",
-			}),
+			productionUid: S.run,
+			space: result.initialSpace,
 		},
 		{
-			productionUid: "work",
-			space: readSpaceInstanceIdFn({
-				spaceUid: "remote",
-			}),
+			productionUid: workProductionUid,
+			space: result.remoteSpace,
 		},
 	]);
 	// Reversing endpoint lookup order would incorrectly bring the earlier completion into Space 1.
@@ -158,9 +169,7 @@ it("keeps each completion at its event-time Space after portal transport and own
 			...result.after,
 			runtime: {
 				...result.after.runtime,
-				currentSpace: readSpaceInstanceIdFn({
-					spaceUid: "initial",
-				}),
+				currentSpace: result.initialSpace,
 			},
 		}).filter((cue) => cue.event === "job:completed"),
 	).toEqual([

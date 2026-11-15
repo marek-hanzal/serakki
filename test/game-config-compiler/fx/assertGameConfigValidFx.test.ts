@@ -11,10 +11,17 @@ import {
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 
+const Uids = {
+	plain: 101,
+	unusedResource: 403,
+} as const;
+
 describe("assertGameConfigValidFx", () => {
 	it("returns a completed config when diagnostics contain only warnings", async () => {
 		const item = ItemSchema.parse({
-			...createSimpleItem("item:plain"),
+			...createSimpleItem({
+				uid: Uids.plain,
+			}),
 		});
 		const compilation = await Effect.runPromise(
 			compileGameSourceFx(
@@ -33,7 +40,7 @@ describe("assertGameConfigValidFx", () => {
 					severity: DiagnosticSeverityEnumSchema.enum.Warning,
 					path: [],
 					message: "Unused resource",
-					resourceUid: "unused",
+					resourceUid: Uids.unusedResource,
 				},
 			],
 		};

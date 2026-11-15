@@ -1,12 +1,12 @@
 import { z } from "zod";
 
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 
 /** Stable repository-backed identity used by Studio discovery and navigation. */
 export const ProjectDescriptorSchema = z
 	.object({
-		projectId: IdSchema,
+		projectId: OpaqueIdSchema,
 		title: z.string(),
 		version: VersionPartsSchema,
 		createdAtMs: z.number().int().nonnegative(),

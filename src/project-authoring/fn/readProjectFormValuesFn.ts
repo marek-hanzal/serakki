@@ -6,13 +6,13 @@ export const readProjectFormValuesFn = (
 	project: Pick<ProjectPayloadSchema.Type, "config">,
 ): ProjectFormSchema.Type => ({
 	title: project.config.meta.title,
-	icon: project.config.resources.icon ?? "",
+	icon: project.config.resources.icon ?? 0,
 	introduction: project.config.meta.introduction ?? "",
 	hero: project.config.resources.hero,
 	defaultSpaceSize: {
 		...project.config.meta.defaultSpaceSize,
 	},
-	spaces: project.config.spaces.map((space) => ({
+	spaces: project.config.spaces.map(({ topology: _topology, ...space }) => ({
 		...space,
 		mask: space.mask.map((position) => ({
 			...position,

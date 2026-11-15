@@ -1,3 +1,4 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
@@ -62,7 +63,7 @@ export const EditItemSectionsInputSchema = z
 		itemUid: IdSchema.describe(
 			"Exact owning Item; all definition UIDs resolve inside this scope.",
 		),
-		token: IdSchema.describe(
+		token: OpaqueIdSchema.describe(
 			"The token from a current project read or successful authoring receipt.",
 		),
 		operations: z.array(operation).min(1).max(20),

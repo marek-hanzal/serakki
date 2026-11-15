@@ -5,7 +5,7 @@
 #include "space/service/remove_item.hpp"
 
 namespace serakki {
-OutcomeStatus force_remove_item(RuntimeDraft &draft, const IdentityText &owner_id,
+OutcomeStatus force_remove_item(RuntimeDraft &draft, RuntimeId owner_id,
                                 std::optional<RuntimeItem> replacement, const GameConfig &config) {
     const auto handle = draft.state.find_item(owner_id);
     if (!handle)
@@ -44,7 +44,7 @@ OutcomeStatus force_remove_item(RuntimeDraft &draft, const IdentityText &owner_i
         }
         candidate.facts.emplace_back(GameEvent{ItemSpawned{replacement->id, replacement->item_uid,
                                                            owner.id, replacement->location()}});
-        static_cast<void>(append_item(candidate, std::move(*replacement)));
+        static_cast<void>(append_item(candidate, *replacement));
     }
     draft.adopt(std::move(candidate));
     return {};

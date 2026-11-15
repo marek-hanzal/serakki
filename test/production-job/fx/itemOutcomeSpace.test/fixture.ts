@@ -1,18 +1,28 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { inventoryTestConfigFn, inventoryStateFn } from "~test/space/support/inventoryTestConfig";
+import {
+	inventoryTestConfigFn,
+	inventoryStateFn,
+	inventoryCheckpointFn,
+	InventoryTestUids as U,
+} from "~test/space/support/inventoryTestConfig";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 
+export const ItemOutcomeSpaceUids = {
+	produce: 301,
+	atOrigin: 302,
+	atOriginGroup: 303,
+} as const;
+const S = ItemOutcomeSpaceUids;
 export const fixtureFn = () => {
 	const config = inventoryTestConfigFn();
-
-	config.items.warehouse.conditions.push({
-		uid: "condition:warehouse-at-origin",
+	config.items[U.warehouse].conditions.push({
+		uid: S.atOrigin,
 		title: "Warehouse at the physical source",
 		root: {
-			type: "group" as const,
-			operator: "and" as const,
-			uid: "ruleset:warehouse-at-origin",
+			type: "group",
+			operator: "and",
+			uid: S.atOriginGroup,
 			title: "Warehouse at the physical source",
+			not: false,
 			children: [
 				{
 					type: "range",
@@ -21,22 +31,21 @@ export const fixtureFn = () => {
 						distance: "self",
 						selector: {
 							type: "item",
-							itemUid: "warehouse",
+							itemUid: U.warehouse,
 						},
 					},
 					not: false,
 				},
 			],
-			not: false,
 		},
 	});
-	config.spaces![0]!.width = 3;
-	config.items.warehouse!.production = {
+	config.spaces[0]!.width = 3;
+	config.items[U.warehouse].production = {
 		lines: [
 			{
 				...ProductionLineSchema.parse({
 					runtimeMs: 0,
-					uid: "produce",
+					uid: S.produce,
 					title: "Produce",
 					description: "Produce",
 					input: [],
@@ -50,21 +59,21 @@ export const fixtureFn = () => {
 										chance: 1,
 										outcome: [
 											{
-												subject: "item" as const,
+												subject: "item",
 												type: "item",
-												itemUid: "upgrade",
+												itemUid: U.upgrade,
 												quantity: {
 													min: 1,
 													max: 1,
 												},
 											},
 											{
-												subject: "item" as const,
+												subject: "item",
 												type: "item",
-												itemUid: "token",
+												itemUid: U.token,
 												destination: {
 													type: "space",
-													spaceUid: "room",
+													spaceUid: U.room,
 												},
 												quantity: {
 													min: 2,
@@ -78,45 +87,54 @@ export const fixtureFn = () => {
 						],
 					},
 				}),
-				uid: "produce",
+				uid: S.produce,
 				runtimeMs: 0,
 				ui: "default",
 			},
 		],
 	};
-
 	const state = inventoryStateFn([
 		{
-			id: "first",
-			itemUid: "warehouse",
+			id: 2,
+			revision: 3,
+			itemUid: U.warehouse,
 			x: 0,
 		},
 	]);
-	state.spaceUidByInstance = {
-		...state.spaceUidByInstance,
-		[readSpaceInstanceIdFn({
-			spaceUid: "room",
-		})]: "room",
-	};
-	for (const x of [
-		0,
-		2,
-	])
-		state.items.push({
-			id: `blocker:${x}`,
-			itemUid: "upgrade",
+	state.spaces.push({
+		id: 4,
+		ownerId: 0,
+		creatingDef: U.room,
+		activeDef: U.room,
+	});
+	state.items.push(
+		{
+			id: 5,
+			revision: 6,
+			itemUid: U.upgrade,
 			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "room",
-				}),
+				space: 4,
 				position: {
-					x,
+					x: 0,
 					y: 0,
 				},
 			},
-		});
+		},
+		{
+			id: 7,
+			revision: 8,
+			itemUid: U.upgrade,
+			location: {
+				space: 4,
+				position: {
+					x: 2,
+					y: 0,
+				},
+			},
+		},
+	);
 	return {
 		config,
-		state,
+		checkpoint: inventoryCheckpointFn(state),
 	};
 };

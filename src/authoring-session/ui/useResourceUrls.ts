@@ -2,10 +2,10 @@ import { ResourceUrlContext } from "~/authoring-session/ui/ResourceUrlContext";
 import { useCallback, useContext, useMemo, useSyncExternalStore } from "react";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
-const emptyResourceUrls: ReadonlyMap<string, MediaUrl> = new Map();
+const emptyResourceUrls: ReadonlyMap<number, MediaUrl> = new Map();
 
 /** Resolves only the project-scoped resource URLs requested by one mounted consumer. */
-export const useResourceUrls = (resourceUids: ReadonlyArray<string>, body?: "pack") => {
+export const useResourceUrls = (resourceUids: ReadonlyArray<number>, body?: "pack") => {
 	const store = useContext(ResourceUrlContext);
 	const requestedIds = useMemo(
 		() => [
@@ -33,7 +33,7 @@ export const useResourceUrls = (resourceUids: ReadonlyArray<string>, body?: "pac
 	const readSnapshotFn = useMemo(() => {
 		let snapshot = emptyResourceUrls;
 		return () => {
-			const urls = new Map<string, MediaUrl>();
+			const urls = new Map<number, MediaUrl>();
 			for (const resourceUid of requestedIds) {
 				const url = store?.readFn(resourceUid, body);
 				if (url !== undefined) urls.set(resourceUid, url);

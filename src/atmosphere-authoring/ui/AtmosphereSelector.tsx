@@ -15,11 +15,12 @@ export const AtmosphereSelector = ({
 }: {
 	readonly atmospheres: readonly AtmosphereSchema.Type[];
 	readonly description?: ReactNode;
-	readonly value: string;
-	readonly onChangeFn: (uid: string) => void;
+	readonly value: number;
+	readonly onChangeFn: (uid: number) => void;
 	readonly error?: string;
 }) => (
 	<StudioSearchCombobox
+		onClearFn={() => onChangeFn(0)}
 		label="Atmosphere"
 		description={description}
 		required

@@ -10,7 +10,7 @@ export const ProjectPayloadSchema = ProjectTransportSchema.safeExtend({
 		.map((resource) => ({
 			...resource,
 		}))
-		.sort((left, right) => left.uid.localeCompare(right.uid));
+		.sort((left, right) => left.uid - right.uid);
 	return {
 		...materializeProjectRecordFn(project),
 		resources,

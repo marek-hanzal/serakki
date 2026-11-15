@@ -1,56 +1,31 @@
-use std::rc::Rc;
-
-use serde::Deserialize;
-use serde_json::Value;
-
 use crate::condition::evaluate_condition_context;
 use crate::counter::CounterNumber;
 use crate::counter_change::{apply_prepared, prepare_change};
 use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
-use crate::game_random::SeededRandom;
+use crate::game_random::WorldRandom;
 use crate::game_runtime::RuntimeDraft;
+use crate::outcome_program::{
+    ChanceRoll, Destination, DropSubject, InventoryOwner, NamedDestination, NamedSpace, Outcome,
+    OutcomeEntry, OutputGroup, OutputTable, SpaceTarget,
+};
+use crate::outcome_result::{OutcomeBlockReason, OutcomeContextFailure, OutcomeStatus};
 use crate::prepared_outcome::{
     DropDestination, DropTarget, Placement, PreparedTable, ResolvedItemDrop, ResolvedMove,
     ResolvedOutcome, ResolvedSelfDrop, TableContext,
 };
-use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_identity::RuntimeIdAllocator;
 use crate::runtime_item::RuntimeItem;
+use std::rc::Rc;
 
-use crate::outcome_result::{OutcomeContextFailure, OutcomeStatus};
-
-#[derive(Deserialize)]
-struct Quantity {
-    min: u64,
-    max: u64,
-}
-
-fn invalid(error: impl std::fmt::Display) -> EngineError {
-    EngineError::new(
-        ErrorKind::InvalidRuntime,
-        format!("TS-admitted Outcome data is invalid: {error}."),
-    )
-}
-fn text<'a>(value: &'a Value, key: &str) -> Result<&'a str, EngineError> {
-    value[key]
-        .as_str()
-        .ok_or_else(|| invalid(format!("{key} is missing")))
-}
-fn optional_text<'a>(value: &'a Value, key: &str) -> Result<Option<&'a str>, EngineError> {
-    match value.get(key) {
-        None => Ok(None),
-        Some(Value::String(value)) => Ok(Some(value)),
-        _ => Err(invalid(format!("{key} is not a UID"))),
-    }
-}
 fn gate(
-    entry: &Value,
+    uid: Option<&u32>,
     snapshot: &CheckpointState,
     context: &TableContext<'_>,
     config: &GameConfig,
 ) -> Result<bool, EngineError> {
-    match optional_text(entry, "available")? {
+    match uid {
         None => Ok(true),
         Some(uid) => evaluate_condition_context(
             config,
@@ -63,355 +38,283 @@ fn gate(
         ),
     }
 }
-fn select_group<'a>(
-    plan: &'a Value,
-    snapshot: &CheckpointState,
-    context: &TableContext<'_>,
-    config: &GameConfig,
-    random: &mut SeededRandom,
-) -> Result<Option<&'a Value>, EngineError> {
-    match text(plan, "type")? {
-        "sequence" | "roll" => Ok(Some(plan)),
-        "roll-set" => {
-            let sets = plan["sets"]
-                .as_array()
-                .ok_or_else(|| invalid("Weighted sets are missing"))?;
-            let mut eligible = Vec::new();
-            for set in sets {
-                if gate(set, snapshot, context, config)? {
-                    eligible.push(set);
-                }
-            }
-            if eligible.len() <= 1 {
-                return Ok(eligible.first().copied());
-            }
-            let mut total = 0.0;
-            let mut weighted = Vec::new();
-            for set in &eligible {
-                let weight = set["weight"]
-                    .as_f64()
-                    .filter(|w| w.is_finite() && *w >= 1.0 && w.fract() == 0.0)
-                    .ok_or_else(|| invalid("Set weight is invalid"))?;
-                total += weight;
-                weighted.push((*set, total));
-            }
-            if !total.is_finite() {
-                return Err(invalid("Total weight is not finite"));
-            }
-            let ticket = random.next_between(0.0, total);
-            Ok(weighted
-                .into_iter()
-                .find_map(|(set, max)| (ticket < max).then_some(set))
-                .or_else(|| eligible.last().copied()))
-        }
-        kind => Err(invalid(format!("Unknown plan {kind}"))),
-    }
-}
-fn placement(value: &Value) -> Result<Placement, EngineError> {
-    match value.get("placement").and_then(Value::as_str) {
-        None | Some("drop") => Ok(Placement::Drop),
-        Some("random") => Ok(Placement::Random),
-        _ => Err(invalid("Placement is invalid")),
-    }
-}
+
 fn destination(
-    value: &Value,
+    value: Option<&Destination>,
     snapshot: &CheckpointState,
     context: &TableContext<'_>,
 ) -> Result<Option<DropDestination>, EngineError> {
-    let Some(value) = value.get("destination") else {
-        return Ok(None);
-    };
-    if value.as_str() == Some("previous") {
-        return Ok(Some(DropDestination::Previous {
-            space: snapshot.previous_space.clone(),
-        }));
-    }
-    Ok(Some(match text(value, "type")? {
-        "parent" => DropDestination::Parent {
-            origin_space: context.origin.space.clone(),
-        },
-        "space" => DropDestination::Space {
-            space_uid: text(value, "spaceUid")?.to_owned(),
-        },
-        "inventory" => {
-            let owner_is_self = match text(value, "owner")? {
-                "self" => true,
-                "interaction-target" => false,
-                _ => return Err(invalid("Inventory owner is invalid")),
-            };
+    Ok(match value {
+        None => None,
+        Some(Destination::Previous) => Some(DropDestination::Previous {
+            space: snapshot.previous_space,
+        }),
+        Some(Destination::Named(NamedDestination::Parent)) => Some(DropDestination::Parent {
+            origin_space: context.origin.space,
+        }),
+        Some(Destination::Named(NamedDestination::Space { space_uid })) => {
+            Some(DropDestination::Space {
+                space_uid: *space_uid,
+            })
+        }
+        Some(Destination::Named(NamedDestination::Inventory { space_uid, owner })) => {
+            let owner_is_self = matches!(owner, InventoryOwner::SelfOnly);
             let owner_item_id = if owner_is_self {
-                context.subject.id.as_str()
+                context.subject.id
             } else {
-                context.interaction_target_id.ok_or_else(|| {
+                *context.interaction_target_id.ok_or_else(|| {
                     EngineError::domain(
                         DomainError::OutcomeContextMissing {
-                            item_id: context.subject.id.clone(),
+                            item_id: context.subject.id,
                             reason: OutcomeContextFailure::MissingInteractionTarget,
                         },
                         "Interaction target context is missing.",
                     )
                 })?
             };
-            DropDestination::Inventory {
-                owner_item_id: owner_item_id.to_owned(),
-                space_uid: text(value, "spaceUid")?.to_owned(),
+            Some(DropDestination::Inventory {
+                owner_item_id,
+                space_uid: *space_uid,
                 owner_is_self,
-            }
+            })
         }
-        _ => return Err(invalid("Drop destination is invalid")),
-    }))
+    })
 }
-fn quantity(value: &Value, random: &mut SeededRandom) -> Result<u64, EngineError> {
-    let value: Quantity = serde_json::from_value(value.clone()).map_err(invalid)?;
-    if value.min == 0 || value.min > value.max || value.max > 9_007_199_254_740_991 {
-        return Err(invalid("Drop quantity is invalid"));
-    }
-    if value.min == value.max {
-        return Ok(value.min);
-    }
-    let width = value
-        .max
-        .checked_sub(value.min)
-        .and_then(|v| v.checked_add(1))
-        .ok_or_else(|| invalid("Quantity range overflow"))?;
-    #[expect(
-        clippy::cast_precision_loss,
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "Positive safe-integer bounds prove width <= 2^53 - 1, exactly representable in f64; a nonnegative bounded draw is intentionally floored and clamped."
-    )]
-    let offset = (random.next_f64() * width as f64).floor() as u64;
-    Ok(value.min + offset.min(width - 1))
-}
-fn read_counter_change<'a>(
-    value: &'a Value,
-    subject: &RuntimeItem,
+
+fn admit_counter(
+    counter_uid: &u32,
+    item_id: Option<u64>,
     config: &GameConfig,
-) -> Result<(&'a str, CounterNumber), EngineError> {
-    let counter_uid = text(value, "counterUid")?;
-    if !config.counter_uids.contains(counter_uid) {
-        return Err(EngineError::domain(
-            DomainError::CounterMissing {
-                item_id: Some(subject.id.clone()),
-                counter_uid: counter_uid.to_owned(),
-            },
-            format!("Counter {counter_uid} is missing from the project catalog."),
-        ));
+) -> Result<(), EngineError> {
+    if config.counter_uids.contains(counter_uid) {
+        return Ok(());
     }
-    let delta = serde_json::from_value(value["delta"].clone()).map_err(invalid)?;
-    Ok((counter_uid, delta))
+    Err(EngineError::domain(
+        DomainError::CounterMissing {
+            item_id,
+            counter_uid: *counter_uid,
+        },
+        "Counter is missing from the project catalog.",
+    ))
 }
 
 fn resolve_group(
-    values: &Value,
+    values: &[OutcomeEntry],
     resolved: &mut Vec<ResolvedOutcome>,
     snapshot: &CheckpointState,
     context: &TableContext<'_>,
     config: &GameConfig,
-    random: &mut SeededRandom,
+    random: &mut WorldRandom,
 ) -> Result<(), EngineError> {
-    for value in values
-        .as_array()
-        .ok_or_else(|| invalid("Ordered leaves are missing"))?
-    {
-        if !gate(value, snapshot, context, config)? {
+    for value in values {
+        if !gate(value.available.as_ref(), snapshot, context, config)? {
             continue;
         }
         let subject = context.subject;
-        let outcome = match text(value, "type")? {
-            "counter-transfer" => {
-                let counter_uid = text(value, "counterUid")?;
-                if !config.counter_uids.contains(counter_uid) {
-                    return Err(EngineError::domain(
-                        DomainError::CounterMissing {
-                            item_id: None,
-                            counter_uid: counter_uid.to_owned(),
-                        },
-                        format!("Counter {counter_uid} is missing from the project catalog."),
+        let outcome = match &value.outcome {
+            Outcome::CounterTransfer { counter_uid } => {
+                admit_counter(counter_uid, None, config)?;
+                ResolvedOutcome::CounterTransfer {
+                    owner_item_id: subject.id,
+                    counter_uid: *counter_uid,
+                }
+            }
+            Outcome::Counter { counter_uid, delta } => {
+                admit_counter(counter_uid, Some(subject.id), config)?;
+                ResolvedOutcome::Counter {
+                    item_id: subject.id,
+                    item_uid: subject.item_uid,
+                    counter_uid: *counter_uid,
+                    delta: *delta,
+                }
+            }
+            Outcome::Time { time } => ResolvedOutcome::Time(*time),
+            Outcome::Atmosphere {
+                atmosphere_uid,
+                duration,
+            } => ResolvedOutcome::Atmosphere {
+                space: context.origin.space,
+                atmosphere_uid: *atmosphere_uid,
+                duration: *duration,
+            },
+            Outcome::Playlist { playlist_uid } => ResolvedOutcome::Playlist {
+                playlist_uid: *playlist_uid,
+            },
+            Outcome::Remove => ResolvedOutcome::Remove {
+                owner_item_id: subject.id,
+            },
+            Outcome::Replace { item_uid } => ResolvedOutcome::Replace {
+                owner_item_id: subject.id,
+                item_uid: *item_uid,
+            },
+            Outcome::Move { target } => {
+                if context.interaction_target_id.is_some() {
+                    return Err(EngineError::new(
+                        ErrorKind::InvalidRuntime,
+                        "Move is unavailable in Apply/Receive branches.",
                     ));
                 }
-                ResolvedOutcome::CounterTransfer {
-                    owner_item_id: subject.id.clone(),
-                    counter_uid: counter_uid.to_owned(),
-                }
-            }
-            "counter" => {
-                let (counter_uid, delta) = read_counter_change(value, subject, config)?;
-                ResolvedOutcome::Counter {
-                    item_id: subject.id.clone(),
-                    item_uid: subject.item_uid.clone(),
-                    counter_uid: counter_uid.to_owned(),
-                    delta,
-                }
-            }
-            "time" => ResolvedOutcome::Time(
-                serde_json::from_value(value["time"].clone()).map_err(invalid)?,
-            ),
-            "atmosphere" => ResolvedOutcome::Atmosphere {
-                space: context.origin.space.clone(),
-                atmosphere_uid: text(value, "atmosphereUid")?.to_owned(),
-                duration: value["duration"]
-                    .as_f64()
-                    .ok_or_else(|| invalid("Atmosphere duration is missing"))?,
-            },
-            "playlist" => ResolvedOutcome::Playlist {
-                playlist_uid: text(value, "playlistUid")?.to_owned(),
-            },
-            "remove" => ResolvedOutcome::Remove {
-                owner_item_id: subject.id.clone(),
-            },
-            "replace" => ResolvedOutcome::Replace {
-                owner_item_id: subject.id.clone(),
-                item_uid: text(value, "itemUid")?.to_owned(),
-            },
-            "move" => {
-                if context.interaction_target_id.is_some() {
-                    return Err(invalid("Move is unavailable in Apply/Receive branches"));
-                }
                 ResolvedOutcome::Move(ResolvedMove {
-                    owner_item_id: subject.id.clone(),
-                    owner_item_uid: subject.item_uid.clone(),
-                    target: value
-                        .get("target")
-                        .map(|v| serde_json::from_value(v.clone()).map_err(invalid))
-                        .transpose()?,
+                    owner_item_id: subject.id,
+                    owner_item_uid: subject.item_uid,
+                    target: target.clone(),
                 })
             }
-            "order" => ResolvedOutcome::Order(crate::order_outcome::resolve(
-                snapshot, context, value, config,
+            Outcome::Order {
+                production_uid,
+                target,
+            } => ResolvedOutcome::Order(crate::order_outcome::resolve(
+                snapshot,
+                context,
+                production_uid,
+                target,
+                config,
             )?),
-            "item" => {
-                let placement = placement(value)?;
-                let destination = destination(value, snapshot, context)?;
-                match text(value, "subject")? {
-                    "self" => ResolvedOutcome::SelfDrop(ResolvedSelfDrop {
-                        owner_item_id: subject.id.clone(),
+            Outcome::Item {
+                subject: drop_subject,
+                placement,
+                destination: authored_destination,
+            } => {
+                let destination = destination(authored_destination.as_ref(), snapshot, context)?;
+                let placement = match placement {
+                    crate::outcome_program::Placement::Drop => Placement::Drop,
+                    crate::outcome_program::Placement::Random => Placement::Random,
+                };
+                match drop_subject {
+                    DropSubject::SelfOnly => ResolvedOutcome::SelfDrop(ResolvedSelfDrop {
+                        owner_item_id: subject.id,
                         placement,
                         destination,
                     }),
-                    "item" => {
-                        let target = value
-                            .get("target")
-                            .map(|target| {
-                                Ok::<_, EngineError>(DropTarget {
-                                    space_uid: text(target, "spaceUid")?.to_owned(),
-                                    position: serde_json::from_value(
-                                        serde_json::json!({"x":target["x"],"y":target["y"]}),
-                                    )
-                                    .map_err(invalid)?,
-                                })
-                            })
-                            .transpose()?;
-                        ResolvedOutcome::Item(ResolvedItemDrop {
-                            item_uid: text(value, "itemUid")?.to_owned(),
-                            quantity: quantity(&value["quantity"], random)?,
-                            placement,
-                            destination,
-                            target,
-                        })
-                    }
-                    _ => return Err(invalid("Drop Self namespace is invalid")),
+                    DropSubject::Item {
+                        item_uid,
+                        quantity,
+                        target,
+                    } => ResolvedOutcome::Item(ResolvedItemDrop {
+                        item_uid: *item_uid,
+                        quantity: random.inclusive(quantity.min, quantity.max)?,
+                        placement,
+                        destination,
+                        target: target.as_ref().map(|target| DropTarget {
+                            space_uid: target.space_uid,
+                            position: target.position.clone(),
+                        }),
+                    }),
                 }
             }
-            "space" => {
-                let space = &value["space"];
-                if space.as_str() == Some("previous") {
-                    let Some(space) = snapshot.previous_space.clone() else {
+            Outcome::Space { space } => match space {
+                SpaceTarget::Previous => {
+                    let Some(space) = snapshot.previous_space else {
                         continue;
                     };
                     ResolvedOutcome::Space {
                         space,
                         space_uid: None,
                     }
-                } else {
-                    let space_uid = text(space, "spaceUid")?.to_owned();
-                    match text(space, "type")? {
-                        "space" => ResolvedOutcome::Space {
-                            space: crate::resolve_space_instance::instance_id(&space_uid, None),
-                            space_uid: Some(space_uid),
-                        },
-                        "inventory" => ResolvedOutcome::Inventory {
-                            owner_item_id: subject.id.clone(),
-                            space_uid,
-                        },
-                        _ => return Err(invalid("Space destination is invalid")),
+                }
+                SpaceTarget::Named(NamedSpace::Space { space_uid }) => ResolvedOutcome::Space {
+                    space: 0,
+                    space_uid: Some(*space_uid),
+                },
+                SpaceTarget::Named(NamedSpace::Inventory { space_uid }) => {
+                    ResolvedOutcome::Inventory {
+                        owner_item_id: subject.id,
+                        space_uid: *space_uid,
                     }
                 }
-            }
-            "space-reset" => ResolvedOutcome::SpaceReset {
-                space: optional_text(value, "targetSpaceUid")?.map_or_else(
-                    || context.origin.space.clone(),
-                    |uid| crate::resolve_space_instance::instance_id(uid, None),
-                ),
-                space_uid: text(value, "spaceUid")?.to_owned(),
             },
-            kind => return Err(invalid(format!("Unknown Outcome {kind}"))),
+            Outcome::SpaceReset {
+                target_space_uid,
+                space_uid,
+            } => ResolvedOutcome::SpaceReset {
+                space: context.origin.space,
+                space_uid: *space_uid,
+                target_space_uid: *target_space_uid,
+            },
         };
         resolved.push(outcome);
     }
     Ok(())
 }
-/// Capture the complete selected table before applying a single sibling. Condition facts,
-/// author namespace, exact Self and placement anchor have separate ownership.
+
+fn resolve_rolls(
+    rolls: &[ChanceRoll],
+    resolved: &mut Vec<ResolvedOutcome>,
+    snapshot: &CheckpointState,
+    context: &TableContext<'_>,
+    config: &GameConfig,
+    random: &mut WorldRandom,
+) -> Result<(), EngineError> {
+    for roll in rolls {
+        if roll.chance == 1.0 || (roll.chance != 0.0 && random.next_f64() < roll.chance) {
+            resolve_group(&roll.outcome, resolved, snapshot, context, config, random)?;
+        }
+    }
+    Ok(())
+}
+
 pub fn prepare_table<'snapshot>(
     snapshot: &'snapshot CheckpointState,
     context: &TableContext<'_>,
-    plan: &Value,
+    plan: &OutputTable,
     config: &GameConfig,
-    random: &mut SeededRandom,
+    random: &mut WorldRandom,
 ) -> Result<PreparedTable<'snapshot>, EngineError> {
     let mut outcomes = Vec::new();
-    if let Some(selected) = select_group(plan, snapshot, context, config, random)? {
-        match text(selected, "type")? {
-            "sequence" => resolve_group(
-                &selected["outcome"],
-                &mut outcomes,
-                snapshot,
-                context,
-                config,
-                random,
-            )?,
-            "roll" => {
-                for roll in selected["roll"]
-                    .as_array()
-                    .ok_or_else(|| invalid("Rolls are missing"))?
-                {
-                    let chance = roll["chance"]
-                        .as_f64()
-                        .filter(|v| v.is_finite() && (0.0..=1.0).contains(v))
-                        .ok_or_else(|| invalid("Chance is invalid"))?;
-                    if chance == 1.0 || random.next_f64() < chance {
-                        resolve_group(
-                            &roll["outcome"],
-                            &mut outcomes,
-                            snapshot,
-                            context,
-                            config,
-                            random,
-                        )?;
+    match plan {
+        OutputTable::Sequence { outcome } => {
+            resolve_group(outcome, &mut outcomes, snapshot, context, config, random)?
+        }
+        OutputTable::Roll { roll } => {
+            resolve_rolls(roll, &mut outcomes, snapshot, context, config, random)?
+        }
+        OutputTable::RollSet { sets } => {
+            let mut eligible = Vec::new();
+            let mut total = 0.0;
+            for set in sets {
+                if gate(set.available.as_ref(), snapshot, context, config)? {
+                    total += set.weight;
+                    eligible.push((set, total));
+                }
+            }
+            let selected = match eligible.as_slice() {
+                [] => None,
+                [(set, _)] => Some(*set),
+                _ => {
+                    let ticket = random.next_between(0.0, total);
+                    eligible
+                        .iter()
+                        .find_map(|(set, max)| (*max > ticket).then_some(*set))
+                }
+            };
+            if let Some(selected) = selected {
+                match &selected.group {
+                    OutputGroup::Sequence { outcome } => {
+                        resolve_group(outcome, &mut outcomes, snapshot, context, config, random)?
+                    }
+                    OutputGroup::Roll { roll } => {
+                        resolve_rolls(roll, &mut outcomes, snapshot, context, config, random)?
                     }
                 }
             }
-            _ => return Err(invalid("Selected group is invalid")),
         }
     }
     Ok(PreparedTable {
         condition_snapshot: snapshot,
         origin: context.origin.clone(),
         placement_origin: context.placement_origin.clone(),
-        origin_item_id: context.subject.id.clone(),
+        origin_item_id: context.subject.id,
         outcomes,
     })
 }
 fn apply_counter(
     draft: &mut RuntimeDraft,
-    item_id: &str,
-    item_uid: &str,
-    counter_uid: &str,
+    item_id: &u64,
+    item_uid: &u32,
+    counter_uid: &u32,
     delta: CounterNumber,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
 ) -> Result<OutcomeStatus, EngineError> {
     let Some(index) = draft.find_item_slot(item_id, Some(item_uid)) else {
         return Ok(OutcomeStatus::Accepted);
@@ -434,30 +337,27 @@ fn apply_counter(
 pub(crate) fn try_apply_counter_pulse(
     draft: &mut RuntimeDraft,
     owner_index: usize,
-    plan: &Value,
+    plan: &OutputTable,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
 ) -> Result<bool, EngineError> {
-    if plan["type"].as_str() != Some("sequence") || plan.get("available").is_some() {
-        return Ok(false);
-    }
-    let Some(outcomes) = plan["outcome"].as_array() else {
+    let OutputTable::Sequence { outcome: outcomes } = plan else {
         return Ok(false);
     };
-    let [outcome] = outcomes.as_slice() else {
+    let [
+        OutcomeEntry {
+            available: None,
+            outcome: Outcome::Counter { counter_uid, delta },
+        },
+    ] = outcomes.as_slice()
+    else {
         return Ok(false);
     };
-    if outcome["type"].as_str() != Some("counter") || outcome.get("available").is_some() {
-        return Ok(false);
-    }
     let owner = &draft.state.items[owner_index];
     // Table preparation admits the captured Self Counter before checking the live origin.
-    let (counter_uid, delta) = read_counter_change(outcome, owner, config)?;
-    if draft
-        .state
-        .space_uid_by_instance
-        .contains_key(&owner.location.space)
-        && let Some(change) = prepare_change(owner, counter_uid, delta, config, identity)?
+    admit_counter(counter_uid, Some(owner.id), config)?;
+    if draft.state.contains_space(&owner.location.space)
+        && let Some(change) = prepare_change(owner, counter_uid, *delta, config, identity)?
     {
         let fact = apply_prepared(
             &mut Rc::make_mut(&mut draft.state.items)[owner_index],
@@ -472,24 +372,16 @@ pub fn execute_table(
     draft: &mut RuntimeDraft,
     table: &PreparedTable<'_>,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
-    random: &mut SeededRandom,
+    identity: &mut RuntimeIdAllocator,
+    random: &mut WorldRandom,
 ) -> Result<OutcomeStatus, EngineError> {
     let mut remaining_moves = 128;
     let mut replacement: Option<crate::lifecycle_outcome::Replacement> = None;
     for outcome in &table.outcomes {
-        if !draft
-            .state
-            .space_uid_by_instance
-            .contains_key(&table.origin.space)
-        {
+        if !draft.state.contains_space(&table.origin.space) {
             break;
         }
-        if !draft
-            .state
-            .space_uid_by_instance
-            .contains_key(&table.placement_origin.space)
-        {
+        if !draft.state.contains_space(&table.placement_origin.space) {
             continue;
         }
         let applied: Result<OutcomeStatus, EngineError> = (|| {
@@ -526,7 +418,7 @@ pub fn execute_table(
                         Rc::make_mut(&mut draft.state.items)[index]
                             .counters
                             .get_or_insert_default()
-                            .insert(counter_uid.clone(), counter.clone());
+                            .insert(*counter_uid, counter.clone());
                     }
                 }
                 ResolvedOutcome::Counter {
@@ -547,14 +439,14 @@ pub fn execute_table(
                 }
                 ResolvedOutcome::Time(time) => draft.state.time = *time,
                 ResolvedOutcome::Playlist { playlist_uid } => {
-                    draft.state.current_playlist_uid = Some(playlist_uid.clone())
+                    draft.state.current_playlist_uid = Some(*playlist_uid)
                 }
                 ResolvedOutcome::Atmosphere {
                     space,
                     atmosphere_uid,
                     duration,
                 } => {
-                    if draft.state.space_uid_by_instance.contains_key(space) {
+                    if draft.state.contains_space(space) {
                         crate::atmosphere::transition(
                             &mut draft.state,
                             space,
@@ -638,10 +530,10 @@ pub fn execute_table(
                                 ..
                             } => unreachable!("A global Space has no Item owner"),
                         };
+                        draft.state.current_space = resolved.space;
                         draft.facts.extend(resolved.facts);
-                    }
-                    if draft.state.space_uid_by_instance.contains_key(space) {
-                        draft.state.current_space = space.clone();
+                    } else if draft.state.contains_space(space) {
+                        draft.state.current_space = *space;
                     }
                 }
                 ResolvedOutcome::Inventory {
@@ -664,9 +556,27 @@ pub fn execute_table(
                         }
                     }
                 }
-                ResolvedOutcome::SpaceReset { space, space_uid } => {
+                ResolvedOutcome::SpaceReset {
+                    space,
+                    space_uid,
+                    target_space_uid,
+                } => {
+                    let target = match target_space_uid {
+                        Some(uid) => draft.state.find_space(0, *uid),
+                        None => draft.state.space(space),
+                    }
+                    .map(|row| row.id)
+                    .ok_or_else(|| {
+                        EngineError::blocked(
+                            OutcomeBlockReason::SpaceNotFound {
+                                space: target_space_uid.is_none().then_some(*space),
+                                space_uid: *target_space_uid,
+                            },
+                            "Reset target Space is missing.",
+                        )
+                    })?;
                     let facts =
-                        crate::space_reset::reset(draft, space, space_uid, None, config, identity)?;
+                        crate::space_reset::reset(draft, &target, space_uid, config, identity)?;
                     draft.facts.extend(facts);
                 }
             }
@@ -686,10 +596,10 @@ pub fn apply_outcome_plan(
     draft: &mut RuntimeDraft,
     snapshot: &CheckpointState,
     owner: &RuntimeItem,
-    plan: &Value,
+    plan: &OutputTable,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
-    random: &mut SeededRandom,
+    identity: &mut RuntimeIdAllocator,
+    random: &mut WorldRandom,
 ) -> Result<OutcomeStatus, EngineError> {
     let context = TableContext {
         definition_uid: &owner.item_uid,

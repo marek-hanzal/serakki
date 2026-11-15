@@ -12,8 +12,8 @@ pub fn read_action<'a>(
     let definition = config.items.get(&owner.item_uid).ok_or_else(|| {
         EngineError::domain(
             DomainError::ItemNotFound {
-                item_id: Some(owner.id.clone()),
-                item_uid: Some(owner.item_uid.clone()),
+                item_id: Some(owner.id),
+                item_uid: Some(owner.item_uid),
             },
             "Production owner definition is missing.",
         )
@@ -29,7 +29,7 @@ pub fn read_action<'a>(
     };
     Err(EngineError::domain(
         DomainError::ActionLineUnavailable {
-            owner_item_id: owner.id.clone(),
+            owner_item_id: owner.id,
             reason,
         },
         "Action requires exactly one Production recipe.",

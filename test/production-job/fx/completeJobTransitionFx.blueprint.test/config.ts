@@ -7,50 +7,72 @@ import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
-const simpleItem = ({ id }: { id: string }) =>
+export const BlueprintTestUids = {
+	blueprint: 11,
+	target: 12,
+	byproduct: 13,
+	tool: 14,
+	blocker: 15,
+	home: 21,
+	atmosphere: 31,
+	hero: 41,
+	line: 101,
+} as const;
+const U = BlueprintTestUids;
+const timeConditionsFn = (uid: number) =>
+	timeConditions({
+		daytime: 1000 + uid * 10,
+		daytimeRuleSet: 1001 + uid * 10,
+		nighttime: 1002 + uid * 10,
+		nighttimeRuleSet: 1003 + uid * 10,
+	});
+
+const simpleItem = ({ id, title }: { id: number; title: string }) =>
 	ItemSchema.parse({
-		...timeConditions,
+		...timeConditionsFn(id),
 		uid: id,
-		title: id,
-		description: id,
+		title,
+		description: title,
 		ui: "detail",
 		trigger: "open",
 		artwork: {
 			scale: 0.8,
-			materialUid: `artwork:${id}`,
+			materialUid: id + 40,
 		},
 	});
 
 const blueprintItem = ({
 	id,
+	title,
 	lineUid,
 	outcome = {
 		type: "sequence",
 		outcome: [],
 	},
 }: {
-	id: string;
-	lineUid: string;
+	id: number;
+	title: string;
+	lineUid: number;
 	outcome?: z.input<typeof OutcomePlanSchema>;
 }) =>
 	ItemSchema.parse({
-		...timeConditions,
+		...timeConditionsFn(id),
 		uid: id,
-		title: id,
-		description: id,
+		title,
+		description: title,
 		ui: "production",
 		trigger: "open",
 		artwork: {
 			scale: 0.8,
-			materialUid: `artwork:${id}`,
+			materialUid: id + 40,
 		},
 
 		production: {
 			lines: [
 				{
 					uid: lineUid,
-					title: lineUid,
-					description: lineUid,
+					title: "line:blueprint:outcome",
+					description: "line:blueprint:outcome",
 					input: [],
 					outcome,
 					runtimeMs: 200,
@@ -62,7 +84,7 @@ const blueprintItem = ({
 
 const guaranteedOutput = (
 	drops: ReadonlyArray<{
-		itemId: string;
+		itemId: number;
 		quantity: z.input<typeof QuantitySchema>;
 		placement?: "drop";
 	}>,
@@ -89,9 +111,9 @@ const guaranteedOutput = (
 	});
 
 const blueprintOutput = (
-	primaryItemId: string,
+	primaryItemId: number,
 	byproducts: ReadonlyArray<{
-		itemId: string;
+		itemId: number;
 		quantity: z.input<typeof QuantitySchema>;
 	}> = [],
 ) =>
@@ -111,25 +133,40 @@ export const blueprintConfig = GameConfigSchema.parse({
 	groups: [],
 	counters: [],
 	materials: [
-		"blueprint:outcome",
-		"item:target-unlimited",
-		"item:byproduct",
-		"item:tool",
-		"item:blocker",
-	].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
+		{
+			uid: U.blueprint,
+			title: "blueprint:outcome",
+		},
+		{
+			uid: U.target,
+			title: "item:target-unlimited",
+		},
+		{
+			uid: U.byproduct,
+			title: "item:byproduct",
+		},
+		{
+			uid: U.tool,
+			title: "item:tool",
+		},
+		{
+			uid: U.blocker,
+			title: "item:blocker",
+		},
+	].map(({ uid, title }) => createTestMaterial(uid + 40, uid + 50, `artwork:${title}`)),
 	atmospheres: [
 		{
 			lighting: {
 				shadowCapacity: 1,
 				phases: [],
 			},
-			uid: "atmosphere:default",
+			uid: U.atmosphere,
 			title: "Default",
 		},
 	],
 	cursors: {},
 	resources: {
-		hero: "hero",
+		hero: U.hero,
 	},
 	meta: {
 		id: "game:blueprint-completion",
@@ -141,18 +178,19 @@ export const blueprintConfig = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpaceUid: "home",
+		currentSpaceUid: U.home,
 		initialSpaceUids: [
-			"home",
+			U.home,
 		],
 	},
 	items: {
-		"blueprint:outcome": blueprintItem({
-			id: "blueprint:outcome",
-			lineUid: "line:blueprint:outcome",
-			outcome: blueprintOutput("item:target-unlimited", [
+		[U.blueprint]: blueprintItem({
+			id: U.blueprint,
+			title: "blueprint:outcome",
+			lineUid: U.line,
+			outcome: blueprintOutput(U.target, [
 				{
-					itemId: "item:byproduct",
+					itemId: U.byproduct,
 					quantity: {
 						min: 1,
 						max: 1,
@@ -160,26 +198,30 @@ export const blueprintConfig = GameConfigSchema.parse({
 				},
 			]),
 		}),
-		"item:target-unlimited": simpleItem({
-			id: "item:target-unlimited",
+		[U.target]: simpleItem({
+			id: U.target,
+			title: "item:target-unlimited",
 		}),
-		"item:byproduct": simpleItem({
-			id: "item:byproduct",
+		[U.byproduct]: simpleItem({
+			id: U.byproduct,
+			title: "item:byproduct",
 		}),
-		"item:tool": simpleItem({
-			id: "item:tool",
+		[U.tool]: simpleItem({
+			id: U.tool,
+			title: "item:tool",
 		}),
-		"item:blocker": simpleItem({
-			id: "item:blocker",
+		[U.blocker]: simpleItem({
+			id: U.blocker,
+			title: "item:blocker",
 		}),
 	},
 	spaces: [
 		{
-			uid: "home",
+			uid: U.home,
 			title: "home",
 			width: 3,
 			height: 2,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: U.atmosphere,
 			board: [],
 		},
 	],

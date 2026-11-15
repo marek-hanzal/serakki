@@ -14,7 +14,7 @@ export const readGameDiagnosticRuntimeFn = ({
 	const runtimeItemsById = readGameDiagnosticItemIndexFn([
 		runtime,
 	]);
-	const readOwnerFn = (runtimeItemId: string) =>
+	const readOwnerFn = (runtimeItemId: number) =>
 		readGameDiagnosticItemReferenceFn({
 			config,
 			runtimeItemId,

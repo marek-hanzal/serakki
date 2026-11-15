@@ -1,3 +1,4 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
@@ -25,13 +26,13 @@ const AdmissionSchema = z.strictObject({
 /** One pinned owner projection; new starts and committed Jobs remain distinct. */
 export const BoardLineStatusSchema = z
 	.strictObject({
-		ownerItemId: IdSchema,
+		ownerItemId: RuntimeIdSchema,
 		itemUid: IdSchema,
 		title: z.string(),
 		location: BoardLocationSchema,
 		jobs: z.array(
 			z.strictObject({
-				jobId: IdSchema,
+				jobId: RuntimeIdSchema,
 				productionUid: IdSchema,
 				lineTitle: z.string().nullable(),
 				durationMs: TimeSchema,

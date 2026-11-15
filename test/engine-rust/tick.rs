@@ -4,107 +4,76 @@ use serakki_engine::engine_error::{DomainError, ErrorKind};
 use serakki_engine::game_config::GameConfig;
 use serakki_engine::game_event::{EngineFact, GameEvent};
 use serakki_engine::game_persistence::Checkpoint;
-use serakki_engine::game_random::SeededRandom;
 use serakki_engine::game_runtime::Runtime;
 use serakki_engine::game_tick::replay;
-use serakki_engine::identity_order::compare;
 use serakki_engine::runtime_check_result::RuntimeCheckIssue;
-use serakki_engine::runtime_identity::RuntimeIdentity;
 use serde_json::{Value, json};
+#[path = "fixture.rs"]
+mod fixture;
 
-const HOME: &str = r#"["global","home"]"#;
-const REMOTE: &str = r#"["global","remote"]"#;
-const UNICODE: &str = r#"["global","🧪"]"#;
-
+const HOME: u64 = 1;
+const REMOTE: u64 = 2;
+const THIRD: u64 = 3;
 fn config_source() -> Value {
     let fixture: Value = serde_json::from_str(include_str!("production-start.json"))
-        .expect("Synthetic Tick fixture is JSON");
+        .expect("Synthetic Tick Config owns the authored Space array");
     let mut config = fixture["config"].clone();
     let mut space = config["spaces"][1].clone();
-    space["uid"] = json!("🧪");
-    space["title"] = json!("Unicode room");
+    space["uid"] = json!(100);
     config["spaces"]
         .as_array_mut()
-        .expect("Synthetic Config owns Spaces")
+        .expect("Synthetic Tick Config owns the authored Space array")
         .push(space);
     config
 }
-
-fn item(id: &str, item_uid: &str, space: &str, x: u64) -> Value {
-    json!({ "id": id, "itemUid": item_uid,
-        "location": { "space": space, "position": { "x": x, "y": 0 } } })
+fn item(id: u64, item_uid: u32, space: u64, x: u64) -> Value {
+    json!({"id":id,"revision":id+1,"itemUid":item_uid,"location":{"space":space,"position":{"x":x,"y":0}}})
 }
-
-fn job(id: &str, owner: &str, line: &str, duration_ms: u64) -> Value {
-    json!({ "id": id, "ownerItemId": owner, "productionUid": line,
-        "durationMs": duration_ms, "remainingMs": duration_ms })
+fn job(id: u64, owner: u64, line: u32, duration_ms: u64) -> Value {
+    json!({"id":id,"ownerItemId":owner,"productionUid":line,"durationMs":duration_ms,"remainingMs":duration_ms})
 }
-
 fn checkpoint(items: Vec<Value>, jobs: Vec<Value>) -> Checkpoint {
-    let mut checkpoint: Checkpoint = serde_json::from_value(json!({
-        "sequence": 12,
-        "state": {
-            "time": 1439.9625, "entrySeen": false,
-            "cheats": { "everEnabled": false, "speedUpGameplay": false },
-            "currentSpace": HOME, "previousSpace": "[\"global\",\"old\"]",
-            "spaceUidByInstance": { (HOME): "home", (REMOTE): "remote",
-                (UNICODE): "🧪", "[\"global\",\"old\"]": "old" },
-            "items": items, "jobs": jobs
-        }
-    }))
-    .expect("Synthetic Tick checkpoint is admitted");
-    restore_revisions(&mut checkpoint);
-    checkpoint
+    serde_json::from_value(json!({"sequence":12,"identityCursor":2_000_000,"random":[1,2,3,4],"state":{
+        "time":1439.9625,"entrySeen":false,"cheats":{"everEnabled":false,"speedUpGameplay":false},
+        "currentSpace":HOME,"previousSpace":4,"spaces":[
+            {"id":HOME,"ownerId":0,"creatingDef":7,"activeDef":7},
+            {"id":REMOTE,"ownerId":0,"creatingDef":8,"activeDef":8},
+            {"id":THIRD,"ownerId":0,"creatingDef":100,"activeDef":100},
+            {"id":4,"ownerId":0,"creatingDef":10,"activeDef":10}
+        ],"items":items,"jobs":jobs
+    }})).expect("Current numeric Tick checkpoint decodes")
 }
-
-fn restore_revisions(checkpoint: &mut Checkpoint) {
-    for item in Rc::make_mut(&mut checkpoint.state.items) {
-        item.revision = format!("revision:{}", item.id);
-    }
-}
-
-fn advance(
-    runtime: &mut Runtime,
-    elapsed_ms: u64,
-    config: &GameConfig,
-    identity: &mut RuntimeIdentity,
-) {
+fn advance(runtime: &mut Runtime, elapsed_ms: u64, config: &GameConfig) {
     runtime
-        .transact_settled(config, |_, draft, _| {
-            replay(draft, elapsed_ms, config, identity)
+        .transact_settled(config, |_, draft, random, identity| {
+            replay(draft, elapsed_ms, config, identity, random)
         })
-        .expect("Synthetic Tick budget has no unexpected error");
+        .expect("Synthetic fixed-step budget settles");
 }
 
-// TS proofs cannot establish native all-room credit, retained snapshots or replay grouping.
+// Retained native receipts and replay grouping must preserve all initialized-room credit.
 #[test]
 fn every_room_earns_one_quantum_across_hydration_grouping_and_navigation() {
     let mut source = config_source();
-    source["items"]["tool"]["production"]["lines"][0]["runtimeMs"] = json!(100_000);
-    let config = GameConfig::from_value(source).unwrap();
+    source["items"]["21"]["production"]["lines"][0]["runtimeMs"] = json!(100_000);
+    let config = GameConfig::from_value(fixture::core(source)).unwrap();
     let initial = checkpoint(
         vec![
-            item("home", "tool", HOME, 0),
-            item("remote", "tool", REMOTE, 0),
-            item("unicode", "tool", UNICODE, 0),
+            item(10, 21, HOME, 0),
+            item(20, 21, REMOTE, 0),
+            item(30, 21, THIRD, 0),
         ],
         vec![
-            job("job:home", "home", "tool-idle", 100_000),
-            job("job:remote", "remote", "tool-idle", 100_000),
-            job("job:unicode", "unicode", "tool-idle", 100_000),
+            job(101, 10, 22, 100_000),
+            job(102, 20, 22, 100_000),
+            job(103, 30, 22, 100_000),
         ],
     );
-    let mut identity = RuntimeIdentity::new("tick");
-    // A retained typed receipt must stay immutable after live work credit. Serialize the
-    // expectation first so shared mutation cannot also change an aliased expected Job.
     let receipt = initial.state.jobs[0].clone();
-    let receipt_before = serde_json::to_value(&receipt).expect("Paid Job serializes");
-    let mut partial = Runtime::new(initial.clone(), "tick-seed").unwrap();
-    advance(&mut partial, 100, &config, &mut identity);
-    assert_eq!(
-        serde_json::to_value(&receipt).expect("Retained Job serializes"),
-        receipt_before
-    );
+    let receipt_before = serde_json::to_value(&receipt).unwrap();
+    let mut partial = Runtime::new(initial.clone()).unwrap();
+    advance(&mut partial, 100, &config);
+    assert_eq!(serde_json::to_value(&receipt).unwrap(), receipt_before);
     assert_eq!(f64::from(partial.checkpoint().state.time), 0.0);
     assert_eq!(
         partial
@@ -114,16 +83,20 @@ fn every_room_earns_one_quantum_across_hydration_grouping_and_navigation() {
             .iter()
             .map(|job| job.remaining_ms)
             .collect::<Vec<_>>(),
-        [99_900, 99_900, 99_900]
+        [99_900; 3]
     );
-    let saved = serde_json::to_vec(partial.checkpoint()).unwrap();
-    let mut hydrated: Checkpoint = serde_json::from_slice(&saved).unwrap();
-    restore_revisions(&mut hydrated);
-    let mut resumed = Runtime::new(hydrated, "tick-seed").unwrap();
-    advance(&mut resumed, 4900, &config, &mut identity);
-    let mut grouped = Runtime::new(initial, "tick-seed").unwrap();
-    advance(&mut grouped, 5000, &config, &mut identity);
+    let hydrated: Checkpoint =
+        serde_json::from_slice(&serde_json::to_vec(partial.checkpoint()).unwrap()).unwrap();
+    let mut resumed = Runtime::new(hydrated).unwrap();
+    advance(&mut resumed, 4900, &config);
+    let mut grouped = Runtime::new(initial).unwrap();
+    advance(&mut grouped, 5000, &config);
     assert_eq!(resumed.checkpoint().state, grouped.checkpoint().state);
+    assert_eq!(resumed.checkpoint().random, grouped.checkpoint().random);
+    assert_eq!(
+        resumed.checkpoint().identity_cursor,
+        grouped.checkpoint().identity_cursor
+    );
     assert_eq!(f64::from(grouped.checkpoint().state.time), 1.8375);
     assert_eq!(
         grouped
@@ -133,47 +106,35 @@ fn every_room_earns_one_quantum_across_hydration_grouping_and_navigation() {
             .iter()
             .map(|job| job.remaining_ms)
             .collect::<Vec<_>>(),
-        [95_000, 95_000, 95_000]
+        [95_000; 3]
     );
     let mut entered = grouped.checkpoint().clone();
-    entered.state.current_space = UNICODE.into();
-    let mut entered = Runtime::new(entered, "tick-seed").unwrap();
-    // Navigation cannot change the common cadence or credit a room twice.
-    advance(&mut entered, 100, &config, &mut identity);
+    entered.state.current_space = THIRD;
+    let mut entered = Runtime::new(entered).unwrap();
+    advance(&mut entered, 100, &config);
     assert_eq!(entered.checkpoint().state.jobs[2].remaining_ms, 94_900);
 }
 
-// TS jobs-boundary proves its own freeze; Rust must not re-read Available after another output.
+// Every continuation gate reads the post-clock snapshot before an earlier completion mutates it.
 #[test]
 fn completions_keep_the_post_clock_run_while_snapshot_and_stable_order() {
     let mut source = config_source();
-    for (uid, time) in [("first", 720), ("second", 900)] {
-        let mut definition = source["items"]["tool"].clone();
+    for (uid, line, time) in [(101, 103, 720), (102, 104, 900)] {
+        let mut definition = source["items"]["21"].clone();
         definition["uid"] = json!(uid);
-        definition["production"] = json!({ "lines": [{
-            "uid": format!("{uid}-work"), "title": uid, "input": [], "runtimeMs": 100,
-            "ui": "default", "outcome": { "type": "sequence", "outcome": [{ "type": "time", "time": time }] }
-        }] });
-        source["items"][uid] = definition;
+        definition["production"] = json!({"lines":[{"uid":line,"input":[],"runtimeMs":100,"ui":"default","outcome":{"type":"sequence","outcome":[{"type":"time","time":time}]}}]});
+        source["items"][uid.to_string()] = definition;
     }
-    source["items"]["second"]["conditions"] = json!([{
-        "uid": "at-midnight", "title": "At midnight", "root": { "type": "time", "min": 0, "max": 0 }
-    }]);
-    source["items"]["second"]["production"]["lines"][0]["runWhile"] = json!("at-midnight");
-    let config = GameConfig::from_value(source).unwrap();
+    source["items"]["102"]["conditions"] =
+        json!([{"uid":105,"root":{"type":"time","min":0,"max":0}}]);
+    source["items"]["102"]["production"]["lines"][0]["runWhile"] = json!(105);
+    let config = GameConfig::from_value(fixture::core(source)).unwrap();
     let initial = checkpoint(
-        vec![
-            item("first", "first", HOME, 0),
-            item("second", "second", HOME, 1),
-        ],
-        vec![
-            job("job:b", "second", "second-work", 100),
-            job("job:a", "first", "first-work", 100),
-        ],
+        vec![item(10, 101, HOME, 0), item(20, 102, HOME, 1)],
+        vec![job(102, 20, 104, 100), job(101, 10, 103, 100)],
     );
-    let mut runtime = Runtime::new(initial, "tick-seed").unwrap();
-    let mut identity = RuntimeIdentity::new("tick");
-    advance(&mut runtime, 100, &config, &mut identity);
+    let mut runtime = Runtime::new(initial).unwrap();
+    advance(&mut runtime, 100, &config);
     assert!(runtime.checkpoint().state.jobs.is_empty());
     assert_eq!(f64::from(runtime.checkpoint().state.time), 900.0);
     let completed: Vec<_> = runtime
@@ -181,42 +142,34 @@ fn completions_keep_the_post_clock_run_while_snapshot_and_stable_order() {
         .iter()
         .filter_map(|event| {
             if let GameEvent::JobCompleted(job) = event {
-                Some(job.job_id.as_str())
+                Some(job.job_id)
             } else {
                 None
             }
         })
         .collect();
-    assert_eq!(completed, ["job:a", "job:b"]);
-    advance(&mut runtime, 100, &config, &mut identity);
+    assert_eq!(completed, [101, 102]);
+    advance(&mut runtime, 100, &config);
     assert_eq!(f64::from(runtime.checkpoint().state.time), 900.0375);
-    assert!(runtime.checkpoint().state.jobs.is_empty());
     assert!(runtime.events().is_empty());
 
-    // TS readiness reads the first live duplicate, while continuation uses the last result.
-    // At midnight both are runnable: first200 credits to100, and the ready tail cannot settle it.
-    // At time100 the tail's false disables the shared ID: first100 must not earn credit.
+    // Duplicate-ID temporal policy is exercised only in an unpublished direct draft.
+    // The numeric checkpoint admission rejects such aliases before they can become a session.
     for (duration_ms, initial_time, post_clock_time) in
         [(200, 1439.9625, 0.0), (100, 100.0, 100.0375)]
     {
-        let mut duplicate = checkpoint(
-            vec![
-                item("first", "first", HOME, 0),
-                item("second", "second", HOME, 1),
-            ],
-            vec![
-                job("job:duplicate", "first", "first-work", duration_ms),
-                job("job:duplicate", "second", "second-work", 0),
-            ],
+        let mut original = checkpoint(
+            vec![item(10, 101, HOME, 0), item(20, 102, HOME, 1)],
+            vec![job(101, 10, 103, duration_ms), job(102, 20, 104, 100)],
         );
-        duplicate.state.time =
-            serde_json::from_value(json!(initial_time)).expect("Synthetic Tick time is canonical");
-        let before = serde_json::to_value(&duplicate).expect("Malformed predecessor serializes");
-        let mut duplicate_runtime = Runtime::new(duplicate, "first-live")
-            .expect("Standalone Runtime preserves input for canonical admission");
-        let error = duplicate_runtime
-            .transact_settled(&config, |_, draft, random| {
-                replay(draft, 100, &config, &mut identity)?;
+        original.state.time = serde_json::from_value(json!(initial_time)).unwrap();
+        let mut runtime = Runtime::new(original.clone()).unwrap();
+        let error = runtime
+            .transact_settled(&config, |_, draft, random, identity| {
+                let jobs = Rc::make_mut(&mut draft.state.jobs);
+                jobs[1].id = 101;
+                jobs[1].remaining_ms = 0;
+                replay(draft, 100, &config, identity, random)?;
                 assert_eq!(f64::from(draft.state.time), post_clock_time);
                 assert_eq!(
                     draft
@@ -228,90 +181,74 @@ fn completions_keep_the_post_clock_run_while_snapshot_and_stable_order() {
                     [100, 0]
                 );
                 assert!(draft.facts.is_empty());
-                Ok(random.next_u64())
+                Ok(random.next_u32())
             })
-            .expect_err("Final admission rejects duplicate paid identities");
-        assert!(matches!(&error.kind, ErrorKind::Domain(domain)
-            if matches!(domain.as_ref(), DomainError::RuntimeInvalid { result }
-                if result.issues == [RuntimeCheckIssue::DuplicateJobId { job_id: "job:duplicate".into() }])));
-        assert_eq!(
-            serde_json::to_value(duplicate_runtime.checkpoint())
-                .expect("Rejected Runtime serializes"),
-            before
-        );
-        assert!(duplicate_runtime.events().is_empty());
-        let draw = duplicate_runtime
-            .transact(&config, |_, draft, random| {
-                std::rc::Rc::make_mut(&mut draft.state.jobs).clear();
-                Ok(random.next_u64())
+            .unwrap_err();
+        assert!(matches!(error.kind, ErrorKind::InvalidRuntime));
+        assert_eq!(runtime.checkpoint(), &original);
+        assert!(runtime.events().is_empty());
+        let draw = runtime
+            .transact(&config, |_, draft, random, _| {
+                Rc::make_mut(&mut draft.state.jobs).clear();
+                Ok(random.next_u32())
             })
-            .expect("Removing malformed work permits an ordinary follow-up");
-        assert_eq!(draw, SeededRandom::new("first-live").next_u64());
+            .unwrap();
+        assert_eq!(draw, 11_520);
     }
 }
 
-// The same native comparator must order both paid Job identities and Interval owners.
-// Astral-before-BMP distinguishes UTF-16 order from Rust UTF-8 order; input is reversed.
+// Numeric order must not regress to textual/locale sorting in either autonomous cohort.
 #[test]
-fn jobs_and_intervals_use_exact_utf16_identity_order_without_locale_admission() {
-    let ids = [
-        "A", "a", "a0", "a10", "a2", "chair", "desk", "e\u{301}", "é", "𐀀", "🧪", "\u{e000}",
-    ];
-    assert_eq!(compare("é", "é"), std::cmp::Ordering::Equal);
+fn jobs_and_intervals_use_ascending_numeric_identity_order() {
+    let ids = [10, 20, 100, 1000];
+    let job_ids = [2000, 10_000, 3000, 4000];
     let mut source = config_source();
     source["spaces"][0]["width"] = json!(ids.len());
-    source["items"]["tool"]["production"]["lines"][0]["runtimeMs"] = json!(100);
+    source["items"]["21"]["production"]["lines"][0]["runtimeMs"] = json!(100);
     source["counters"]
         .as_array_mut()
         .unwrap()
-        .push(json!({"uid":"marker","title":"Marker"}));
-    source["items"]["tool"]["counters"] = json!([{
-        "uid": "marker", "initial": 0, "min": 0, "max": 1
-    }]);
-    source["items"]["tool"]["interval"] = json!([{
-        "uid": "pulse", "intervalMs": 100, "type": "sequence", "outcome": [
-            { "type": "counter", "counterUid": "marker", "delta": 1 }
-        ]
-    }]);
-    let config = GameConfig::from_value(source).expect("Unicode ordering Config decodes");
+        .push(json!({"uid":101}));
+    source["items"]["21"]["counters"] = json!([{"uid":101,"initial":0,"min":0,"max":1}]);
+    source["items"]["21"]["interval"] = json!([{"uid":102,"intervalMs":100,"type":"sequence","outcome":[{"type":"counter","counterUid":101,"delta":1}]}]);
+    let config = GameConfig::from_value(fixture::core(source)).unwrap();
     let items = ids
         .iter()
         .rev()
         .zip(0_u64..)
         .map(|(id, x)| {
-            let mut current = item(id, "tool", HOME, x);
-            current["counters"] = json!({ "marker": { "value": 0, "min": 0, "max": 1 } });
-            current["schedule"] = json!({ "pulse": { "remainingMs": 100, "pulseSequence": 0 } });
+            let mut current = item(*id, 21, HOME, x);
+            current["counters"] = json!({"101":{"value":0,"min":0,"max":1}});
+            current["schedule"] = json!({"102":{"remainingMs":100}});
             current
         })
         .collect();
     let jobs = ids
         .iter()
+        .zip(job_ids)
         .rev()
-        .map(|id| job(&format!("job:{id}"), id, "tool-idle", 100))
+        .map(|(id, job_id)| job(job_id, *id, 22, 100))
         .collect();
-    let mut runtime = Runtime::new(checkpoint(items, jobs), "unicode-order")
-        .expect("Unicode ordering Runtime initializes");
-    let mut identity = RuntimeIdentity::new("unicode-order");
-    advance(&mut runtime, 100, &config, &mut identity);
+    let mut runtime = Runtime::new(checkpoint(items, jobs)).unwrap();
+    advance(&mut runtime, 100, &config);
     let completed: Vec<_> = runtime
         .events()
         .iter()
         .filter_map(|event| {
             if let GameEvent::JobCompleted(job) = event {
-                Some(job.job_id.clone())
+                Some(job.job_id)
             } else {
                 None
             }
         })
         .collect();
-    assert_eq!(completed, ids.map(|id| format!("job:{id}")));
+    assert_eq!(completed, [2000, 3000, 4000, 10_000]);
     let pulses: Vec<_> = runtime
         .events()
         .iter()
         .filter_map(|event| {
             if let GameEvent::CounterChanged { item_id, .. } = event {
-                Some(item_id.as_str())
+                Some(*item_id)
             } else {
                 None
             }
@@ -321,63 +258,56 @@ fn jobs_and_intervals_use_exact_utf16_identity_order_without_locale_admission() 
     assert!(runtime.checkpoint().state.jobs.is_empty());
 }
 
-// A later offscreen output may invalidate only the complete final candidate. Its refusal
-// must discard earlier completions, clocks and facts from the same replay budget.
+// A later offscreen failure discards the whole multi-step write, including earlier facts.
 #[test]
 fn a_later_invalid_offscreen_outcome_rejects_the_whole_replay_budget() {
     let mut source = config_source();
     source["spaces"][1]["width"] = json!(2);
-    source["items"]["tool"]["production"]["lines"][0]["runtimeMs"] = json!(100);
-    let mut invalid = source["items"]["tool"].clone();
-    invalid["uid"] = json!("invalid");
-    invalid["production"]["lines"][0]["uid"] = json!("invalid-work");
-    invalid["production"]["lines"][0]["outcome"] = json!({ "type": "sequence", "outcome": [
-        { "type": "playlist", "playlistUid": "missing" }
-    ] });
-    source["items"]["invalid"] = invalid;
-    let config = GameConfig::from_value(source).unwrap();
+    source["items"]["21"]["production"]["lines"][0]["runtimeMs"] = json!(100);
+    let mut invalid = source["items"]["21"].clone();
+    invalid["uid"] = json!(101);
+    invalid["production"]["lines"][0]["uid"] = json!(102);
+    invalid["production"]["lines"][0]["outcome"] =
+        json!({"type":"sequence","outcome":[{"type":"playlist","playlistUid":999}]});
+    source["items"]["101"] = invalid;
+    let config = GameConfig::from_value(fixture::core(source)).unwrap();
     let initial = checkpoint(
         vec![
-            item("home", "tool", HOME, 0),
-            item("remote", "tool", REMOTE, 0),
-            item("peer", "invalid", REMOTE, 1),
+            item(10, 21, HOME, 0),
+            item(20, 21, REMOTE, 0),
+            item(30, 101, REMOTE, 1),
         ],
         vec![
-            job("job:home", "home", "tool-idle", 100),
-            job("job:chair", "remote", "tool-idle", 100),
-            job("job:desk", "peer", "invalid-work", 100),
+            job(103, 10, 22, 100),
+            job(101, 20, 22, 100),
+            job(102, 30, 102, 100),
         ],
     );
-    let before = serde_json::to_value(&initial).expect("The detached predecessor serializes");
-    let mut runtime = Runtime::new(initial.clone(), "tick-seed").unwrap();
-    let mut identity = RuntimeIdentity::new("tick");
+    let mut runtime = Runtime::new(initial.clone()).unwrap();
     let error = runtime
-        .transact_settled(&config, |_, draft, _| {
-            replay(draft, 200, &config, &mut identity)?;
+        .transact_settled(&config, |_, draft, random, identity| {
+            replay(draft, 200, &config, identity, random)?;
             assert_eq!(f64::from(draft.state.time), 0.0375);
             assert!(draft.state.jobs.is_empty());
-            assert_eq!(draft.state.current_playlist_uid.as_deref(), Some("missing"));
+            assert_eq!(draft.state.current_playlist_uid, Some(999));
             let completed: Vec<_> = draft
                 .facts
                 .iter()
                 .filter_map(|fact| {
                     if let EngineFact::Event(GameEvent::JobCompleted(job)) = fact {
-                        Some(job.job_id.as_str())
+                        Some(job.job_id)
                     } else {
                         None
                     }
                 })
                 .collect();
-            assert_eq!(completed, ["job:chair", "job:desk", "job:home"]);
+            assert_eq!(completed, [101, 102, 103]);
             Ok(())
         })
         .unwrap_err();
-    assert!(matches!(&error.kind, ErrorKind::Domain(domain)
-        if matches!(domain.as_ref(), DomainError::RuntimeInvalid { result }
-            if result.issues == [RuntimeCheckIssue::CurrentPlaylistMissing { playlist_uid: "missing".into() }])));
-    assert_eq!(
-        serde_json::to_value(runtime.checkpoint()).expect("Rejected Runtime serializes"),
-        before
+    assert!(
+        matches!(&error.kind,ErrorKind::Domain(domain)if matches!(domain.as_ref(),DomainError::RuntimeInvalid{result}if result.issues==[RuntimeCheckIssue::CurrentPlaylistMissing{playlist_uid:999}]))
     );
+    assert_eq!(runtime.checkpoint(), &initial);
     assert!(runtime.events().is_empty());
 }

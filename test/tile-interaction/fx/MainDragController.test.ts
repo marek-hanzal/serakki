@@ -1,6 +1,5 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-
 import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import {
 	item,
@@ -8,7 +7,6 @@ import {
 	gestureTestState,
 	pointer,
 } from "~test/tile-interaction/fx/MainDragController.test/fixture";
-
 describe("main drag controller: pointer", () => {
 	it.each([
 		{

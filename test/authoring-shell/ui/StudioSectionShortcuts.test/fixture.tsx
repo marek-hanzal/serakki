@@ -1,3 +1,5 @@
+import { IdSchema } from "~/game-value/schema/IdSchema";
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { RegistryContext } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -38,7 +40,7 @@ const EditActionProbe = ({
 	sectionId,
 }: {
 	readonly projectId: string;
-	readonly itemUid?: string;
+	readonly itemUid?: IdSchema.Type;
 	readonly sectionId: string;
 }) => {
 	const editRef = useStudioEditShortcut();
@@ -205,12 +207,22 @@ export const createFixtureFn = async ({
 		validateSearch: (search) => ({
 			defaultTitle: typeof search.defaultTitle === "string" ? search.defaultTitle : undefined,
 			create: search.create === true ? true : undefined,
-			resourceUid: typeof search.resourceUid === "string" ? search.resourceUid : undefined,
+			resourceUid: IdSchema.safeParse(search.resourceUid).data,
 		}),
 	});
 	const itemRoute = createRoute({
 		getParentRoute: () => studioRoute,
 		path: "items/$itemUid",
+		params: {
+			parse: (params) => ({
+				...params,
+				itemUid: IdKeySchema.parse(params.itemUid),
+			}),
+			stringify: (params) => ({
+				...params,
+				itemUid: String(params.itemUid),
+			}),
+		},
 		component: Outlet,
 	});
 	const itemDetail = createRoute({

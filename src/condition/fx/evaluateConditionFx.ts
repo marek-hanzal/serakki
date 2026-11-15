@@ -76,7 +76,10 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 						reason: "missing-origin",
 					});
 				// Context owns the admitted instance's active definition, even after a reset.
-				return (contextRuntime ?? runtime).spaceUidByInstance[origin.space] === spaceUid;
+				return (
+					(contextRuntime ?? runtime).spaces.find((row) => row.id === origin.space)
+						?.activeDef === spaceUid
+				);
 			});
 		}
 		case "counter": {
@@ -98,13 +101,16 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 			);
 		}
 		case "atmosphere-phase": {
+			const spaceRuntime = contextRuntime ?? runtime;
 			const space =
 				rule.space.type === "origin"
 					? origin?.space
 					: readSpaceInstanceIdFn({
 							spaceUid: rule.space.spaceUid,
+							spaces: spaceRuntime.spaces,
 						});
-			if (space === undefined)
+			if (space === undefined) {
+				if (rule.space.type !== "origin") return false;
 				return yield* new ConditionEvaluationError({
 					definitionsUid: definitions.uid,
 					conditionUid,
@@ -112,8 +118,9 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 					ruleIndex,
 					reason: "missing-origin",
 				});
-			const spaceRuntime = contextRuntime ?? runtime;
-			if (spaceRuntime.spaceUidByInstance[space] === undefined) return false;
+			}
+			if (spaceRuntime.spaces.find((row) => row.id === space)?.activeDef === undefined)
+				return false;
 			const config = yield* GameConfigFx;
 			const environment = readSpaceAtmosphereFn({
 				config,

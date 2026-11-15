@@ -7,6 +7,7 @@ import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResour
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { optimizeGameConfigFn } from "~/game-config/fn/optimizeGameConfigFn";
 import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
@@ -50,7 +51,7 @@ export const saveStudioBuildFx = Effect.fn("saveStudioBuildFx")(function* ({
 			serializeGameConfigFn(current.config),
 		);
 		if (
-			JSON.stringify(normalizeGameConfigFn(config)) !==
+			JSON.stringify(normalizeGameConfigFn(compileGameConfigFn(config))) !==
 			JSON.stringify(normalizeGameConfigFn(artifact.pack.config))
 		)
 			return yield* Effect.fail(new Error("The project changed. Build again before saving."));

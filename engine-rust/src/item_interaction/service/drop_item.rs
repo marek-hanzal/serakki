@@ -10,13 +10,14 @@ use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, GameEvent};
 use crate::game_persistence::CheckpointState;
+use crate::game_random::WorldRandom;
 use crate::game_runtime::RuntimeDraft;
 use crate::interaction::{InteractionApply, apply as apply_interaction};
 use crate::item_hold::ItemHold;
 use crate::outcome_result::OutcomeStatus;
 use crate::read_interaction::{InteractionSelection, SelectedInteraction, select};
 use crate::release_item::{ReleaseResult, release};
-use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_identity::RuntimeIdAllocator;
 use crate::runtime_item::RuntimeItem;
 
 enum DropPlan {
@@ -30,7 +31,7 @@ enum DropPlan {
     Interaction {
         source_index: usize,
         target_index: usize,
-        selected: Box<SelectedInteraction>,
+        selected: SelectedInteraction,
     },
     Ignored,
     Rejected(DropRejectedReason),
@@ -49,7 +50,7 @@ fn read_plan(
     let Some(source_index) = state
         .items
         .iter()
-        .position(|item| item.id == command.source_id())
+        .position(|item| item.id == *command.source_id())
     else {
         return Ok(DropPlan::Rejected(DropRejectedReason::StaleSource));
     };
@@ -91,7 +92,7 @@ fn read_plan(
         }
         return Ok(DropPlan::Move { source_index });
     };
-    let Some(target_index) = state.items.iter().position(|item| item.id == target_id) else {
+    let Some(target_index) = state.items.iter().position(|item| item.id == *target_id) else {
         return Ok(DropPlan::Rejected(DropRejectedReason::StaleTarget));
     };
     let target = &state.items[target_index];
@@ -121,7 +122,7 @@ fn read_plan(
         InteractionSelection::Selected(selected) => DropPlan::Interaction {
             source_index,
             target_index,
-            selected: Box::new(selected),
+            selected,
         },
         InteractionSelection::NoMatchingRule => DropPlan::Swap {
             source_index,
@@ -134,14 +135,14 @@ fn rejected(command: &DropCommand, reason: DropRejectedReason) -> DropResult {
     DropResult::Reject {
         reason,
         item_id: command.source_id().to_owned(),
-        target_item_id: command.target_id().map(str::to_owned),
+        target_item_id: command.target_id().copied(),
     }
 }
 
 fn moved(before: &RuntimeItem, after: &RuntimeItem) -> MovedActor {
     MovedActor {
-        item_id: after.id.clone(),
-        revision: after.revision.clone(),
+        item_id: after.id,
+        revision: after.revision,
         previous_location: before.location.clone(),
         location: after.location.clone(),
     }
@@ -149,8 +150,8 @@ fn moved(before: &RuntimeItem, after: &RuntimeItem) -> MovedActor {
 
 fn interacted(before: &RuntimeItem, state: &CheckpointState) -> InteractedActor {
     InteractedActor {
-        item_id: before.id.clone(),
-        previous_revision: before.revision.clone(),
+        item_id: before.id,
+        previous_revision: before.revision,
         previous_location: before.location.clone(),
         current: state
             .items
@@ -166,7 +167,8 @@ fn apply_plan(
     plan: DropPlan,
     condition_snapshot: &CheckpointState,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
+    random: &mut WorldRandom,
 ) -> Result<DropResult, EngineError> {
     Ok(match plan {
         DropPlan::Rejected(reason) => rejected(command, reason),
@@ -177,7 +179,7 @@ fn apply_plan(
         },
         DropPlan::Move { source_index } => {
             let source = candidate.state.items[source_index].clone();
-            let revision = format!("revision:{}", identity.issue()?);
+            let revision = identity.issue()?;
             let item = &mut Rc::make_mut(&mut candidate.state.items)[source_index];
             item.revision = revision;
             item.location = command.target_location().clone();
@@ -185,9 +187,9 @@ fn apply_plan(
             candidate
                 .facts
                 .push(EngineFact::Event(GameEvent::ItemPlaced {
-                    item_id: item.id.clone(),
-                    item_uid: item.item_uid.clone(),
-                    origin_item_id: item.id.clone(),
+                    item_id: item.id,
+                    item_uid: item.item_uid,
+                    origin_item_id: item.id,
                     previous_location: source.location.clone(),
                     location: item.location.clone(),
                 }));
@@ -199,8 +201,8 @@ fn apply_plan(
         } => {
             let source = candidate.state.items[source_index].clone();
             let target = candidate.state.items[target_index].clone();
-            let source_revision = format!("revision:{}", identity.issue()?);
-            let target_revision = format!("revision:{}", identity.issue()?);
+            let source_revision = identity.issue()?;
+            let target_revision = identity.issue()?;
             let items = Rc::make_mut(&mut candidate.state.items);
             items[source_index].location = target.location.clone();
             items[source_index].revision = source_revision;
@@ -213,10 +215,10 @@ fn apply_plan(
             candidate
                 .facts
                 .push(EngineFact::Event(GameEvent::ItemSwapped {
-                    source_item_id: source.id.clone(),
-                    source_item_uid: source.item_uid.clone(),
-                    target_item_id: target.id.clone(),
-                    target_item_uid: target.item_uid.clone(),
+                    source_item_id: source.id,
+                    source_item_uid: source.item_uid,
+                    target_item_id: target.id,
+                    target_item_uid: target.item_uid,
                     source_location: source.location.clone(),
                     target_location: target.location.clone(),
                 }));
@@ -240,18 +242,19 @@ fn apply_plan(
                 },
                 config,
                 identity,
+                random,
             )? {
                 OutcomeStatus::Blocked(_) => rejected(command, DropRejectedReason::Blocked),
                 OutcomeStatus::Accepted => {
                     candidate.facts.insert(
                         fact_start,
                         EngineFact::Event(GameEvent::ItemInteracted {
-                            space: source.location.space.clone(),
-                            source_item_id: source.id.clone(),
-                            source_item_uid: source.item_uid.clone(),
-                            target_item_id: target.id.clone(),
-                            target_item_uid: target.item_uid.clone(),
-                            interaction_uid: selected.rule.uid.clone(),
+                            space: source.location.space,
+                            source_item_id: source.id,
+                            source_item_uid: source.item_uid,
+                            target_item_id: target.id,
+                            target_item_uid: target.item_uid,
+                            interaction_uid: selected.rule.uid,
                             on: selected.rule.on.as_str().to_owned(),
                             via: None,
                             target_location: None,
@@ -263,7 +266,7 @@ fn apply_plan(
                         source: interacted(&source, &candidate.state),
                         target: InteractedTarget {
                             actor: interacted(&target, &candidate.state),
-                            item_uid: target.item_uid.clone(),
+                            item_uid: target.item_uid,
                         },
                     }
                 }
@@ -281,7 +284,7 @@ fn catch_rejection(error: EngineError, command: &DropCommand) -> Result<DropResu
             {
                 return Ok(rejected(
                     command,
-                    if item_id.as_deref() == command.target_id() {
+                    if item_id.as_ref() == command.target_id() {
                         DropRejectedReason::StaleTarget
                     } else {
                         DropRejectedReason::StaleSource
@@ -299,7 +302,8 @@ pub fn drop(
     draft: &mut RuntimeDraft,
     command: &DropCommand,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
+    random: &mut WorldRandom,
 ) -> Result<DropResult, EngineError> {
     let mut candidate = draft.fork();
     if let Some(hold_id) = command.item_hold_id()
@@ -322,6 +326,7 @@ pub fn drop(
             &draft.state,
             config,
             identity,
+            random,
         )
     });
     let result = match attempted {

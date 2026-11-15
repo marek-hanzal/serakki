@@ -7,7 +7,8 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readSpaceAtmosphereFn } from "~/atmosphere/fn/readSpaceAtmosphereFn";
@@ -19,7 +20,13 @@ import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { home, room, configFn, selectionFn, settleFx } from "./AtmosphereOutcome.test/fixture";
+import {
+	spaceIdFn,
+	AtmosphereTestUids as A,
+	configFn,
+	selectionFn,
+	settleFx,
+} from "./AtmosphereOutcome.test/fixture";
 
 // Authored Production binds the physical room, independent of the viewed room and shared definition.
 it("changes three independent room instances through an ordinary Item Line and retains selection after departure, source removal and save/load", () => {
@@ -28,8 +35,10 @@ it("changes three independent room instances through an ordinary Item Line and r
 	Effect.runSync(
 		Effect.gen(function* () {
 			const initial = yield* startFx();
-			const owners = initial.items.filter(({ item }) => item.uid === "forge");
-			const inventories: string[] = [];
+			const home = spaceIdFn(initial, U.home);
+			const room = spaceIdFn(initial);
+			const owners = initial.items.filter(({ item }) => item.uid === U.forge);
+			const inventories: RuntimeIdSchema.Type[] = [];
 			for (const owner of owners)
 				inventories.push(
 					yield* modifyRuntimeFx((runtime) =>
@@ -37,7 +46,7 @@ it("changes three independent room instances through an ordinary Item Line and r
 							const created = yield* resolveSpaceInstanceFx({
 								runtime,
 								ownerItemId: owner.id,
-								spaceUid: "room",
+								spaceUid: A.room,
 							});
 							if (created === undefined) throw new Error("Missing Inventory owner");
 							return [
@@ -53,7 +62,7 @@ it("changes three independent room instances through an ordinary Item Line and r
 			]) {
 				const runtime = yield* readRuntimeFx();
 				const actor = runtime.items.find(
-					({ item, location }) => item.uid === "tool" && location.space === space,
+					({ item, location }) => item.uid === U.tool && location.space === space,
 				)!;
 				yield* startActionLineFx({
 					ownerItemId: actor.id,
@@ -66,16 +75,16 @@ it("changes three independent room instances through an ordinary Item Line and r
 			expect(assigned.currentSpace).toBe(home);
 			expect(assigned.cheats.everEnabled).toBe(false);
 			expect(assigned.atmosphereBySpace?.[room]).toMatchObject({
-				atmosphereUid: "warm",
+				atmosphereUid: A.warm,
 				transition: {
 					duration: 2,
 				},
 			});
-			expect(assigned.atmosphereBySpace?.[inventories[0]!]?.atmosphereUid).toBe("warm");
+			expect(assigned.atmosphereBySpace?.[inventories[0]!]?.atmosphereUid).toBe(A.warm);
 			expect(assigned.atmosphereBySpace?.[inventories[1]!]).toBeUndefined();
 			yield* settleFx(
 				[
-					selectionFn("cold"),
+					selectionFn(A.cold),
 				],
 				inventories[1]!,
 			);
@@ -96,7 +105,7 @@ it("changes three independent room instances through an ordinary Item Line and r
 						type: "space",
 						space: {
 							type: "space",
-							spaceUid: "room",
+							spaceUid: A.room,
 						},
 					},
 				],
@@ -108,7 +117,7 @@ it("changes three independent room instances through an ordinary Item Line and r
 						type: "space",
 						space: {
 							type: "space",
-							spaceUid: "home",
+							spaceUid: U.home,
 						},
 					},
 				],
@@ -117,14 +126,12 @@ it("changes three independent room instances through an ordinary Item Line and r
 			const saved = yield* readRuntimeFx();
 			expect(saved.items.some(({ id }) => id === originActor.id)).toBe(false);
 			const encoded = encodeSerakkiSaveFn({
-				state: fromRuntimeFn({
-					runtime: saved,
-				}),
+				checkpoint: yield* (yield* RuntimeStoreFx).readCheckpoint,
 				version: "1.0",
 			});
 			const decoded = yield* decodeSerakkiSaveFx(encoded);
 			const restored = yield* fromStateFx({
-				state: decoded.state,
+				state: decoded.checkpoint.state,
 			});
 			expect(restored.atmosphereBySpace).toEqual(saved.atmosphereBySpace);
 			for (const space of [
@@ -137,11 +144,11 @@ it("changes three independent room instances through an ordinary Item Line and r
 						runtime: restored,
 						space,
 					}).atmosphereUid,
-				).toBe(space === inventories[1] ? "cold" : "warm");
-			expect(
-				source.spaces.every(({ atmosphereUid }) => atmosphereUid === "atmosphere:default"),
-			).toBe(true);
-			expect(saved.spaceUidByInstance).toEqual(assigned.spaceUidByInstance);
+				).toBe(space === inventories[1] ? A.cold : A.warm);
+			expect(source.spaces.every(({ atmosphereUid }) => atmosphereUid === U.atmosphere)).toBe(
+				true,
+			);
+			expect(saved.spaces).toEqual(assigned.spaces);
 		}).pipe(
 			useGameFx({
 				config: source,
@@ -158,10 +165,12 @@ it("orders choices, replaces the running front from its prior target, preserves 
 		Effect.gen(function* () {
 			yield* startFx();
 			const before = yield* readRuntimeFx();
+			const home = spaceIdFn(before, U.home);
+			const room = spaceIdFn(before);
 			const first = yield* settleFx(
 				[
-					selectionFn("warm"),
-					selectionFn("cold", 2),
+					selectionFn(A.warm),
+					selectionFn(A.cold, 2),
 				],
 				room,
 				home,
@@ -173,9 +182,9 @@ it("orders choices, replaces the running front from its prior target, preserves 
 			expect(selected.jobs).toBe(before.jobs);
 			expect(selected.atmosphereBySpace?.[home]).toBeUndefined();
 			expect(selected.atmosphereBySpace?.[room]).toMatchObject({
-				atmosphereUid: "cold",
+				atmosphereUid: A.cold,
 				transition: {
-					fromAtmosphereUid: "warm",
+					fromAtmosphereUid: A.warm,
 					duration: 2,
 					elapsed: 0,
 				},
@@ -188,7 +197,7 @@ it("orders choices, replaces the running front from its prior target, preserves 
 			const committed = yield* store.read;
 			expect(
 				(yield* settleFx([
-					selectionFn("cold", 0),
+					selectionFn(A.cold, 0),
 				])).type,
 			).toBe("success");
 			expect(yield* store.read).toBe(committed);
@@ -205,13 +214,13 @@ it("orders choices, replaces the running front from its prior target, preserves 
 					},
 				);
 			yield* settleFx([
-				selectionFn("warm", 4),
+				selectionFn(A.warm, 4),
 			]);
 			const retargeted = yield* readRuntimeFx();
 			expect(retargeted.atmosphereBySpace?.[room]).toEqual({
-				atmosphereUid: "warm",
+				atmosphereUid: A.warm,
 				transition: {
-					fromAtmosphereUid: "cold",
+					fromAtmosphereUid: A.cold,
 					duration: 4,
 					elapsed: 0,
 				},
@@ -221,7 +230,7 @@ it("orders choices, replaces the running front from its prior target, preserves 
 				atmosphereBySpace: {
 					...midway.atmosphereBySpace,
 					[room]: {
-						atmosphereUid: "cold",
+						atmosphereUid: A.cold,
 					},
 				},
 			};
@@ -236,19 +245,17 @@ it("orders choices, replaces the running front from its prior target, preserves 
 			});
 			const persisted = yield* readRuntimeFx();
 			expect(persisted.atmosphereBySpace?.[room]?.transition).toEqual({
-				fromAtmosphereUid: "cold",
+				fromAtmosphereUid: A.cold,
 				duration: 4,
 				elapsed: 0.375,
 			});
 			const restored = yield* fromStateFx({
 				state: (yield* decodeSerakkiSaveFx(
 					encodeSerakkiSaveFn({
-						state: fromRuntimeFn({
-							runtime: persisted,
-						}),
+						checkpoint: yield* store.readCheckpoint,
 						version: "1.0",
 					}),
-				)).state,
+				)).checkpoint.state,
 			});
 			expect(sampleFn(restored, 0.5)).toEqual(sampleFn(persisted, 0.5));
 			const missingSource = structuredClone(
@@ -256,8 +263,7 @@ it("orders choices, replaces the running front from its prior target, preserves 
 					runtime: persisted,
 				}),
 			);
-			missingSource.atmosphereBySpace![room]!.transition!.fromAtmosphereUid =
-				"missing-source";
+			missingSource.atmosphereBySpace![room]!.transition!.fromAtmosphereUid = 999_001;
 			expect(
 				(yield* fromStateFx({
 					state: missingSource,
@@ -265,11 +271,11 @@ it("orders choices, replaces the running front from its prior target, preserves 
 			).toBe("Failure");
 			const stable = yield* store.read;
 			const blocked = yield* settleFx([
-				selectionFn("cold"),
+				selectionFn(A.cold),
 				{
 					type: "item",
 					subject: "item",
-					itemUid: "tool",
+					itemUid: U.tool,
 					quantity: {
 						min: 99,
 						max: 99,
@@ -280,7 +286,7 @@ it("orders choices, replaces the running front from its prior target, preserves 
 			expect(blocked.type).toBe("block");
 			expect(yield* store.read).toBe(stable);
 			const invalid = yield* settleFx([
-				selectionFn("missing"),
+				selectionFn(999_002),
 			]).pipe(Effect.result);
 			expect(invalid._tag).toBe("Failure");
 			expect(yield* store.read).toBe(stable);
@@ -300,46 +306,44 @@ it("keeps Item reset order and removes exact Inventory atmosphere state on destr
 			yield* startFx();
 			const reset = {
 				type: "space-reset" as const,
-				spaceUid: "room",
+				spaceUid: A.room,
 			};
 			const initial = yield* readRuntimeFx();
+			const room = spaceIdFn(initial);
 			yield* settleFx(
 				[
-					selectionFn("cold"),
+					selectionFn(A.cold),
 					reset,
-					selectionFn("warm"),
+					selectionFn(A.warm),
 				],
 				room,
 				room,
 			);
 			const stopped = yield* readRuntimeFx();
-			expect(stopped.atmosphereBySpace?.[room]?.atmosphereUid).toBe("warm");
+			expect(stopped.atmosphereBySpace?.[room]?.atmosphereUid).toBe(A.warm);
 			yield* settleFx([
 				reset,
-				selectionFn("warm"),
+				selectionFn(A.warm),
 			]);
-			expect((yield* readRuntimeFx()).atmosphereBySpace?.[room]?.atmosphereUid).toBe("warm");
-			const owner = initial.items.find(({ item }) => item.uid === "forge")!;
-			const inventory = readSpaceInstanceIdFn({
-				ownerItemId: owner.id,
-				spaceUid: "room",
-			});
-			yield* modifyRuntimeFx((runtime) =>
+			expect((yield* readRuntimeFx()).atmosphereBySpace?.[room]?.atmosphereUid).toBe(A.warm);
+			const owner = initial.items.find(({ item }) => item.uid === U.forge)!;
+			const inventory = yield* modifyRuntimeFx((runtime) =>
 				Effect.gen(function* () {
 					const created = yield* resolveSpaceInstanceFx({
 						runtime,
 						ownerItemId: owner.id,
-						spaceUid: "room",
+						spaceUid: A.room,
 					});
+					if (created === undefined) throw new Error("Missing Inventory owner");
 					return [
-						undefined,
-						created?.runtime ?? runtime,
+						created.space,
+						created.runtime,
 					] as const;
 				}),
 			);
 			yield* settleFx(
 				[
-					selectionFn("cold"),
+					selectionFn(A.cold),
 				],
 				inventory,
 			);
@@ -358,11 +362,11 @@ it("keeps Item reset order and removes exact Inventory atmosphere state on destr
 			);
 			const destroyed = yield* readRuntimeFx();
 			expect(destroyed.atmosphereBySpace?.[inventory]).toBeUndefined();
-			expect(destroyed.spaceUidByInstance[inventory]).toBeUndefined();
+			expect(destroyed.spaces.find(({ id }) => id === inventory)).toBeUndefined();
 			expect(
 				(yield* settleFx(
 					[
-						selectionFn("warm"),
+						selectionFn(A.warm),
 					],
 					inventory,
 				)).type,
@@ -371,18 +375,20 @@ it("keeps Item reset order and removes exact Inventory atmosphere state on destr
 			const resetGlobal = yield* resetSpaceRuntimeFx({
 				runtime: destroyed,
 				space: room,
-				spaceUid: "home",
+				spaceUid: U.home,
 			});
 			expect(resetGlobal.runtime.atmosphereBySpace?.[room]).toBeUndefined();
-			expect(resetGlobal.runtime.spaceUidByInstance[room]).toBe("home");
+			expect(resetGlobal.runtime.spaces.find(({ id }) => id === room)?.activeDef).toBe(
+				U.home,
+			);
 			const successor = resetGlobal.runtime.items.find(
-				({ item, location }) => item.uid === "forge" && location.space === room,
+				({ item, location }) => item.uid === U.forge && location.space === room,
 			)!;
 			expect(successor.id).not.toBe(owner.id);
 			const recreated = yield* resolveSpaceInstanceFx({
 				runtime: resetGlobal.runtime,
 				ownerItemId: successor.id,
-				spaceUid: "room",
+				spaceUid: A.room,
 			});
 			expect(recreated?.space).not.toBe(inventory);
 			expect(recreated?.runtime.atmosphereBySpace?.[recreated.space]).toBeUndefined();

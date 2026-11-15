@@ -15,11 +15,11 @@ export const MaterialSelector = ({
 }: {
 	readonly label: string;
 	readonly description?: string;
-	readonly value: string;
+	readonly value: number;
 	readonly error?: string;
 	readonly optional?: boolean;
 	readonly onBlurFn?: () => void;
-	readonly onChangeFn: (materialUid: string) => void;
+	readonly onChangeFn: (materialUid: number) => void;
 }) => {
 	const { config } = useStudioProject();
 	const materialsById = useMemo(
@@ -50,6 +50,7 @@ export const MaterialSelector = ({
 	);
 	return (
 		<StudioSearchCombobox
+			onClearFn={() => onChangeFn(0)}
 			label={label}
 			clearLabel="Clear"
 			description={description}

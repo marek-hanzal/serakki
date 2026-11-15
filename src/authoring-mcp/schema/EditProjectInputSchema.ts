@@ -1,5 +1,5 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { z } from "zod";
 
 import { MetaSchema } from "~/game-config/schema/MetaSchema";
@@ -10,7 +10,9 @@ const editProjectInputSchemaId = "urn:serakki:schema:mcp:edit-project-input";
 
 export const EditProjectInputSchema = z
 	.object({
-		token: IdSchema.describe("Copy the token from the preceding authoring read or receipt."),
+		token: OpaqueIdSchema.describe(
+			"Copy the token from the preceding authoring read or receipt.",
+		),
 		patch: z
 			.object({
 				meta: MetaSchema.omit({

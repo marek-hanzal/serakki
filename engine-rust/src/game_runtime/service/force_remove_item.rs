@@ -1,39 +1,30 @@
 use std::rc::Rc;
 
 use crate::outcome_result::{OutcomeBlock, OutcomeBlockReason};
-use serde::Deserialize;
 
-use crate::engine_error::{EngineError, ErrorKind};
+use crate::engine_error::EngineError;
 use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, GameEvent, JobEvent};
 use crate::game_persistence::CheckpointState;
 use crate::game_runtime::RuntimeDraft;
-use crate::item_location::{BoardLocation, Position};
+use crate::item_location::BoardLocation;
 use crate::outcome_result::OutcomeStatus;
 use crate::prepared_outcome::Placement;
 use crate::runtime_item::RuntimeItem;
-
-#[derive(Deserialize)]
-struct Geometry {
-    width: u64,
-    height: u64,
-    #[serde(default)]
-    mask: Vec<Position>,
-}
 
 fn occupies_cell(item: &RuntimeItem, location: &BoardLocation) -> bool {
     item.location.position == location.position && item.location.space == location.space
 }
 
 fn replacement_site(
-    items: &[RuntimeItem],
-    owner_id: &str,
+    state: &CheckpointState,
+    owner_id: &u64,
     location: &BoardLocation,
 ) -> Option<(usize, Option<bool>)> {
-    let mut items = items.iter().enumerate();
+    let mut items = state.items.iter().enumerate();
     let mut occupied_before = false;
     let (index, owner) = items.find(|(_, item)| {
-        if item.id == owner_id {
+        if item.id == *owner_id {
             return true;
         }
         occupied_before = occupied_before || occupies_cell(item, location);
@@ -41,18 +32,14 @@ fn replacement_site(
     })?;
     // Every occurrence of this ID retires. Inventory destruction can also
     // remove another claimant, so those replacements read occupancy after cleanup.
-    let occupied = owner
-        .inventories
-        .as_ref()
-        .is_none_or(|rooms| rooms.is_empty())
-        .then(|| {
-            occupied_before
-                || items.any(|(_, item)| item.id != owner_id && occupies_cell(item, location))
-        });
+    let occupied = (!state.spaces.iter().any(|row| row.owner_id == owner.id)).then(|| {
+        occupied_before
+            || items.any(|(_, item)| item.id != *owner_id && occupies_cell(item, location))
+    });
     Some((index, occupied))
 }
 
-fn has_alias(draft: &RuntimeDraft, index: usize, owner_id: &str) -> bool {
+fn has_alias(draft: &RuntimeDraft, index: usize, owner_id: &u64) -> bool {
     if draft
         .prepared_item_population()
         .is_some_and(|population| population.has_unique_ids(draft.state.items.len()))
@@ -64,7 +51,7 @@ fn has_alias(draft: &RuntimeDraft, index: usize, owner_id: &str) -> bool {
         .items
         .iter()
         .skip(index + 1)
-        .any(|item| item.id == owner_id)
+        .any(|item| item.id == *owner_id)
 }
 
 fn abort_owned_jobs(draft: &mut RuntimeDraft, owner: &RuntimeItem) {
@@ -74,11 +61,11 @@ fn abort_owned_jobs(draft: &mut RuntimeDraft, owner: &RuntimeItem) {
             aborts_work = true;
             draft.facts.push(EngineFact::Event(GameEvent::JobAborted {
                 job: JobEvent {
-                    space: owner.location.space.clone(),
-                    job_id: job.id.clone(),
-                    owner_item_id: owner.id.clone(),
-                    item_uid: owner.item_uid.clone(),
-                    production_uid: job.production_uid.clone(),
+                    space: owner.location.space,
+                    job_id: job.id,
+                    owner_item_id: owner.id,
+                    item_uid: owner.item_uid,
+                    production_uid: job.production_uid,
                 },
                 reason: "owner-removed".to_owned(),
             }));
@@ -97,12 +84,11 @@ fn replacement_block(
     occupied: impl FnOnce() -> bool,
 ) -> Result<Option<OutcomeBlock>, EngineError> {
     let definition_uid = state
-        .space_uid_by_instance
-        .get(&owner.location.space)
+        .space_definition(&owner.location.space)
         .ok_or_else(|| {
             EngineError::blocked(
                 OutcomeBlockReason::SpaceNotFound {
-                    space: Some(owner.location.space.clone()),
+                    space: Some(owner.location.space),
                     space_uid: None,
                 },
                 "Replacement origin Space is missing.",
@@ -111,14 +97,13 @@ fn replacement_block(
     let source = config.spaces.get(definition_uid).ok_or_else(|| {
         EngineError::blocked(
             OutcomeBlockReason::SpaceNotFound {
-                space: Some(owner.location.space.clone()),
-                space_uid: Some(definition_uid.clone()),
+                space: Some(owner.location.space),
+                space_uid: Some(*definition_uid),
             },
             "Replacement origin definition is missing.",
         )
     })?;
-    let geometry = Geometry::deserialize(source)
-        .map_err(|error| EngineError::new(ErrorKind::InvalidRuntime, error.to_string()))?;
+    let geometry = &source.geometry;
     let position = &owner.location.position;
     Ok((replacement.location != owner.location
         || position.x >= geometry.width
@@ -128,8 +113,8 @@ fn replacement_block(
     .then(|| {
         OutcomeBlock::new(
             OutcomeBlockReason::PlacementUnavailable {
-                item_uid: replacement.item_uid.clone(),
-                space: owner.location.space.clone(),
+                item_uid: replacement.item_uid,
+                space: owner.location.space,
                 placement: Placement::Drop,
                 quantity: 1,
                 remaining_quantity: 1,
@@ -141,9 +126,9 @@ fn replacement_block(
 
 fn spawn_replacement(draft: &mut RuntimeDraft, owner: &RuntimeItem, replacement: RuntimeItem) {
     draft.facts.push(EngineFact::Event(GameEvent::ItemSpawned {
-        item_id: replacement.id.clone(),
-        item_uid: replacement.item_uid.clone(),
-        origin_item_id: owner.id.clone(),
+        item_id: replacement.id,
+        item_uid: replacement.item_uid,
+        origin_item_id: owner.id,
         location: replacement.location.clone(),
     }));
     Rc::make_mut(&mut draft.state.items).push(replacement);
@@ -195,17 +180,17 @@ pub(crate) fn replace_leaf(
 /// discarded silently by Space lifetime; a replacement must claim only the released cell.
 pub fn remove(
     draft: &mut RuntimeDraft,
-    owner_id: &str,
+    owner_id: &u64,
     replacement: Option<RuntimeItem>,
     config: &GameConfig,
 ) -> Result<OutcomeStatus, EngineError> {
     let target = match &replacement {
-        Some(item) => replacement_site(&draft.state.items, owner_id, &item.location),
+        Some(item) => replacement_site(&draft.state, owner_id, &item.location),
         None => draft
             .state
             .items
             .iter()
-            .position(|item| item.id == owner_id)
+            .position(|item| item.id == *owner_id)
             .map(|index| (index, None)),
     };
     let Some((index, occupied)) = target else {

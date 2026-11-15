@@ -11,23 +11,26 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 		prepareGameConfigFn(
 			configFn(
 				{
-					wolf: itemFn("wolf", {
+					129: itemFn(129, {
+						title: "wolf",
 						counters: [
 							{
-								uid: "energy",
+								uid: 5002,
 								initial: 2,
 								max: 10,
 							},
 						],
 						production: {
 							lines: [
-								lineFn("act", {
+								lineFn(511, {
+									title: "act",
+									description: "act",
 									outcome: {
 										type: "roll-set",
 										sets: [
 											{
 												type: "roll",
-												available: "guard",
+												available: 2009,
 												roll: [
 													{
 														chance: 1,
@@ -37,7 +40,7 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 															},
 															{
 																type: "counter",
-																counterUid: "energy",
+																counterUid: 5002,
 																delta: -0.5,
 															},
 														],
@@ -59,7 +62,7 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 				{
 					counters: [
 						{
-							uid: "energy",
+							uid: 5002,
 							title: "Energy",
 						},
 					],
@@ -70,20 +73,20 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 	const index = compileGraphOperationIndexFn(facts);
 	const line = index.operations.find(({ operation }) => operation.kind === "line");
 	if (line === undefined) throw new Error("Missing Line operation.");
-	const counterNode = `counter:${"energy"}`;
+	const counterNode = "counter:5002";
 	expect(line.sources).toEqual([
 		{
-			node: "item:wolf",
+			node: "item:129",
 			role: "owner",
 		},
 	]);
 	expect(facts.edges.some(({ kind }) => kind === "line-material")).toBe(false);
 	expect(facts.edges.find(({ kind }) => kind === "counter-outcome")).toMatchObject({
-		from: "item:wolf",
+		from: "item:129",
 		to: counterNode,
 		source: [
 			"items",
-			"wolf",
+			129,
 			"production",
 			"lines",
 			0,
@@ -103,11 +106,11 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 		},
 	});
 	expect(facts.edges.find(({ kind }) => kind === "remove-outcome")).toMatchObject({
-		from: "item:wolf",
-		to: "item:wolf",
+		from: "item:129",
+		to: "item:129",
 		source: [
 			"items",
-			"wolf",
+			129,
 			"production",
 			"lines",
 			0,
@@ -129,12 +132,12 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 	).toMatchObject({
 		to: readGraphLogicIdFn({
 			kind: "condition",
-			ownerItemUid: "wolf",
-			uid: "guard",
+			ownerItemUid: 129,
+			uid: 2009,
 		}),
 		source: [
 			"items",
-			"wolf",
+			129,
 			"production",
 			"lines",
 			0,

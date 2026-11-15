@@ -1,5 +1,7 @@
+import { readProjectOwnedUidsFn } from "~/game-config-source/fn/readProjectOwnedUidsFn";
+import { allocateProjectUidFx } from "~/project-authoring/fx/allocateProjectUidFx";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { CreateMaterialsInputSchema } from "~/authoring-mcp/schema/CreateMaterialsInputSchema";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { readAuthoringTextResultFn } from "~/authoring-mcp/fn/readAuthoringTextResultFn";
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
@@ -60,7 +62,7 @@ const MaterialReadInputSchema = z
 
 const readMaterialFx = Effect.fn("readMcpMaterialFx")(function* (
 	project: ProjectPayloadSchema.Type,
-	materialUid: string,
+	materialUid: number,
 ) {
 	const material = project.config.materials.find(({ uid }) => uid === materialUid);
 	if (material === undefined)
@@ -104,7 +106,7 @@ const RenameItemInputSchema = z
 	.object({
 		itemUid: IdSchema.describe("The current exact item UID."),
 		title: TitleSchema,
-		token: IdSchema,
+		token: OpaqueIdSchema,
 	})
 	.strict()
 	.meta({
@@ -127,7 +129,7 @@ const ItemDeleteImpactInputSchema = z
 const DeleteItemInputSchema = z
 	.object({
 		itemUid: IdSchema.describe("The exact item UID inspected by item_delete_impact."),
-		token: IdSchema,
+		token: OpaqueIdSchema,
 		force: z
 			.boolean()
 			.default(false)
@@ -142,7 +144,7 @@ const DeleteItemInputSchema = z
 
 const EditProjectLayoutInputSchema = z
 	.object({
-		token: IdSchema,
+		token: OpaqueIdSchema,
 		defaultSpaceSize: SizeSchema.describe("Default dimensions for newly created Spaces."),
 	})
 	.strict()
@@ -155,7 +157,7 @@ const EditProjectLayoutInputSchema = z
 
 const SetStartSpaceInputSchema = z
 	.object({
-		token: IdSchema,
+		token: OpaqueIdSchema,
 		spaceUid: IdSchema,
 	})
 	.strict()
@@ -167,7 +169,7 @@ const SetStartSpaceInputSchema = z
 	});
 const RemoveStartSpaceInputSchema = z
 	.object({
-		token: IdSchema,
+		token: OpaqueIdSchema,
 		spaceUid: IdSchema,
 	})
 	.strict()
@@ -210,7 +212,7 @@ const readItemDeleteImpactResultFx = Effect.fn("readItemDeleteImpactResultFx")(f
 	project: ProjectPayloadSchema.Type & {
 		readonly token: string;
 	},
-	itemUid: string,
+	itemUid: number,
 ) {
 	const { blockers, impact, item, forceDeleteError } = yield* readItemDeleteImpactFx(
 		project,
@@ -368,12 +370,21 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 					Effect.flatMap(({ token, materials }) =>
 						writeProjectFx(token, (project, repository) =>
 							Effect.gen(function* () {
-								const identityFx = yield* RuntimeIdentityFx;
+								const occupied = new Set(
+									readProjectOwnedUidsFn(
+										project.config,
+										project.resources.map(({ uid }) => uid),
+									),
+								);
 								const created = yield* Effect.forEach(materials, (material) =>
-									Effect.map(identityFx, (uid) => ({
-										...material,
-										uid,
-									})),
+									Effect.gen(function* () {
+										const uid = yield* allocateProjectUidFx(occupied);
+										occupied.add(uid);
+										return {
+											...material,
+											uid,
+										};
+									}),
 								);
 								yield* commitProjectConfigFx({
 									config: {

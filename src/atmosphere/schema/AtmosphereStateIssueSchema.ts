@@ -1,4 +1,4 @@
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 
@@ -7,7 +7,7 @@ export const AtmosphereStateIssueSchema = z
 		type: RuntimeCheckIssueEnumSchema.extract([
 			"AtmosphereState",
 		]),
-		space: IdSchema,
+		space: RuntimeIdSchema,
 	})
 	.strict()
 	.meta({

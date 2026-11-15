@@ -1,21 +1,19 @@
 import { resolvePath, useRouter } from "@tanstack/react-router";
-import { Effect } from "effect";
 import { useCallback, useMemo, useState } from "react";
 import { isMatching } from "ts-pattern";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { useStudioCatalogEntryDraft } from "~/authoring-session/ui/useStudioCatalogEntryDraft";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { BlockerLocation } from "~/tss/type/BlockerLocation";
 
 export namespace useStudioMaterialFormController {
 	export interface Props {
-		readonly materialUid?: string;
+		readonly newUid?: number;
+		readonly materialUid?: number;
 		readonly material?: MaterialSchema.Type;
 	}
 	export interface Output extends useStudioCatalogEntryDraft.State {
@@ -28,7 +26,7 @@ export namespace useStudioMaterialFormController {
 
 const omitUndefinedMapArtworkFn = <
 	Map extends {
-		readonly artworkUid?: string | undefined;
+		readonly artworkUid?: number | undefined;
 	},
 >(
 	map: Map,
@@ -66,22 +64,22 @@ const normalizeMaterialDraftFn = (material: MaterialSchema.Type): MaterialSchema
 /** Material identity, map fields and exact catalogue/route binding; draft settlement stays shared. */
 export const useStudioMaterialFormController = ({
 	materialUid,
+	newUid,
 	material,
 }: useStudioMaterialFormController.Props): useStudioMaterialFormController.Output => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const [identity] = useState(() => {
-		const uid =
-			materialUid ??
-			RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx));
+		const uid = materialUid ?? newUid;
+		if (uid === undefined) throw new Error("New authoring routes require a reserved UID.");
 		return {
 			uid,
 			isNew: materialUid === undefined,
 			seed: material ?? {
 				uid,
 				title: "",
-				artworkUid: "",
+				artworkUid: 0,
 			},
 		};
 	});

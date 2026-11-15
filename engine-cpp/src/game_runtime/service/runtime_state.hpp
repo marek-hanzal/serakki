@@ -2,25 +2,27 @@
 
 #include "atmosphere/schema/atmosphere_state.hpp"
 #include "counter/schema/counter_receipt.hpp"
-#include "engine_symbol/service/symbol_table.hpp"
+#include "engine_symbol/schema/symbol.hpp"
 #include "game_runtime/schema/runtime_item.hpp"
 #include "game_time/schema/game_time.hpp"
 #include "item_schedule/schema/schedule_state.hpp"
 #include "production_job/schema/job.hpp"
 #include "runtime_memory/service/paged_array.hpp"
 #include "runtime_memory/service/receipt_store.hpp"
-#include "space/schema/inventory_binding.hpp"
 #include "space/schema/space_instance.hpp"
 
 #include <cstddef>
 #include <limits>
 #include <memory>
 #include <optional>
+#include <span>
 #include <stdexcept>
 #include <string_view>
 #include <type_traits>
+#include <vector>
 
 namespace serakki {
+class GameConfig;
 
 // One version of canonical values. A copy pins every population; a caller's draft
 // writes through this owner's Item operations. Canonical order is independent of physical slots.
@@ -28,13 +30,12 @@ namespace serakki {
 struct RuntimeState {
   private:
     std::shared_ptr<RuntimeMemory> memory_;
-    std::shared_ptr<SymbolTable> symbols_;
-
-    static std::shared_ptr<SymbolTable> checked_symbols(std::shared_ptr<SymbolTable> symbols) {
-        if (!symbols) {
-            throw std::invalid_argument("Runtime snapshots require their definition symbols");
-        }
-        return symbols;
+    std::shared_ptr<const GameConfig> config_;
+    static std::shared_ptr<const GameConfig>
+    checked_config(std::shared_ptr<const GameConfig> config) {
+        if (!config)
+            throw std::invalid_argument("Runtime snapshots require immutable Config.");
+        return config;
     }
 
   public:
@@ -47,14 +48,23 @@ struct RuntimeState {
         PageCopyCounters bucket_copies, link_copies;
     };
 
-    RuntimeState(const std::shared_ptr<RuntimeMemory> &memory, std::shared_ptr<SymbolTable> symbols)
-        : memory_(memory), symbols_(checked_symbols(std::move(symbols))), item_slots_(memory),
-          item_order_(memory), free_item_slots_(memory), counters(memory), inventories(memory),
-          schedules(memory), jobs(memory), spaces(memory), atmospheres(memory) {}
+    struct BoardPopulationDiagnostics {
+        bool built = false;
+        std::size_t boards = 0, ordinals = 0, range_bytes = 0, ordinal_bytes = 0;
+        std::uint64_t queries = 0, fallbacks = 0, build_attempts = 0, builds = 0;
+        std::uint64_t preflight_rows = 0, build_rows = 0, allocation_failures = 0;
+        std::uint64_t cold_shared_builds = 0, pool_allocations = 0, pool_allocated_bytes = 0;
+    };
+
+    RuntimeState(const std::shared_ptr<RuntimeMemory> &memory,
+                 std::shared_ptr<const GameConfig> config)
+        : memory_(memory), config_(checked_config(std::move(config))), item_slots_(memory),
+          item_order_(memory), free_item_slots_(memory), counters(memory), schedules(memory),
+          jobs(memory), spaces(memory), atmospheres(memory) {}
 
     GameTime time;
-    IdentityText current_space;
-    IdentityText previous_space;
+    RuntimeId current_space{};
+    RuntimeId previous_space{};
     Symbol current_playlist_uid;
     bool entry_seen = false;
     bool cheats_ever_enabled = false;
@@ -81,16 +91,15 @@ struct RuntimeState {
         explicit Lookup(const std::shared_ptr<RuntimeMemory> &memory)
             : buckets(memory), next_same_id(memory) {}
         void initialize(const RuntimeState &state, LookupCounters &counts);
-        [[nodiscard]] std::size_t bucket_for(const RuntimeState &state, const IdentityText &id,
+        [[nodiscard]] std::size_t bucket_for(const RuntimeState &state, RuntimeId id,
                                              LookupCounters &counts) const;
-        [[nodiscard]] std::optional<ItemHandle> find(const RuntimeState &state,
-                                                     const IdentityText &id, Symbol uid,
-                                                     LookupCounters &counts) const;
+        [[nodiscard]] std::optional<ItemHandle> find(const RuntimeState &state, RuntimeId id,
+                                                     Symbol uid, LookupCounters &counts) const;
         void append(const RuntimeState &state, std::uint32_t slot, LookupCounters &counts);
         void remove(const RuntimeState &state, std::uint32_t slot, LookupCounters &counts);
         void grow(const RuntimeState &state, LookupCounters &counts);
         void erase_bucket(std::size_t position, LookupCounters &counts);
-        [[nodiscard]] static std::uint32_t hash_key(const IdentityText &id) noexcept;
+        [[nodiscard]] static std::uint32_t hash_key(RuntimeId id) noexcept;
 
         PagedArray<Bucket> buckets;
         PagedArray<std::uint32_t> next_same_id;
@@ -105,15 +114,39 @@ struct RuntimeState {
     mutable LookupCounters lookup_counters_;
     void ensure_item_lookup() const;
 
+    struct BoardPopulation {
+        struct Range {
+            RuntimeId space{};
+            std::uint32_t begin{}, count{};
+        };
+        static_assert(sizeof(Range) == 16);
+        explicit BoardPopulation(const std::shared_ptr<RuntimeMemory> &memory)
+            : memory_owner(memory), ranges(memory.get()), ordinals(memory.get()) {}
+        // This lease must outlive both PMR vectors, including the final shared owner.
+        std::shared_ptr<RuntimeMemory> memory_owner;
+        std::pmr::vector<Range> ranges;
+        std::pmr::vector<std::uint32_t> ordinals;
+    };
+    // A copied version shares immutable membership only; payload is always read live.
+    mutable std::shared_ptr<const BoardPopulation> board_population_;
+    struct BoardPopulationCounters {
+        std::uint64_t queries = 0, fallbacks = 0, build_attempts = 0, builds = 0;
+        std::uint64_t preflight_rows = 0, build_rows = 0, allocation_failures = 0;
+        std::uint64_t cold_shared_builds = 0, pool_allocations = 0, pool_allocated_bytes = 0;
+    };
+    mutable BoardPopulationCounters board_population_counters_;
+
   public:
     ReceiptStore<CounterReceipt> counters;
-    ReceiptStore<InventoryBinding> inventories;
     ReceiptStore<ScheduleReceipt> schedules;
     PagedArray<RuntimeJob> jobs;
     PagedArray<SpaceInstance> spaces;
     PagedArray<RuntimeAtmosphere> atmospheres;
 
-    [[nodiscard]] SymbolTable &symbols() const noexcept { return *symbols_; }
+    [[nodiscard]] const GameConfig &config() const noexcept { return *config_; }
+    [[nodiscard]] const std::shared_ptr<const GameConfig> &config_owner() const noexcept {
+        return config_;
+    }
     [[nodiscard]] const std::shared_ptr<RuntimeMemory> &memory() const noexcept { return memory_; }
 
     [[nodiscard]] std::size_t item_count() const noexcept { return item_order_.size(); }
@@ -136,7 +169,7 @@ struct RuntimeState {
 
     [[nodiscard]] const RuntimeItem &item(ItemHandle handle) const {
         const auto &value = item_slots_.at(handle.slot);
-        if (!value.id.present() || value.generation != handle.generation) {
+        if (!(value.id != 0) || value.generation != handle.generation) {
             throw std::logic_error("Runtime order addresses a retired Item generation");
         }
         return value;
@@ -144,9 +177,17 @@ struct RuntimeState {
 
     // Counter writes select the first exact ID+UID pair. Reference/Move/Order
     // admission instead reads the first ID alone, then checks its definition.
-    [[nodiscard]] std::optional<ItemHandle> find_item(const IdentityText &id,
-                                                      Symbol uid = {}) const;
+    [[nodiscard]] std::optional<ItemHandle> find_item(RuntimeId id, Symbol uid = {}) const;
     [[nodiscard]] LookupDiagnostics item_lookup_diagnostics() const noexcept;
+
+    // Optional acceleration, never admission. A mismatched Config, incomplete
+    // native candidate or allocation failure retains the caller's former scan.
+    [[nodiscard]] bool prepare_board_population(const GameConfig &consumer_config) const;
+    // Borrow valid until a membership mutation of this exact wrapper. Pin a State
+    // before retaining ordinals across gameplay writes (Move already does this).
+    [[nodiscard]] std::optional<std::span<const std::uint32_t>>
+    board_ordinals(RuntimeId space, const GameConfig &consumer_config) const;
+    [[nodiscard]] BoardPopulationDiagnostics board_population_diagnostics() const noexcept;
 
     [[nodiscard]] const CounterState *counter(const RuntimeItem &owner, Symbol uid) const {
         if (!owner.has_counters()) {
@@ -162,33 +203,31 @@ struct RuntimeState {
         return nullptr;
     }
 
-    [[nodiscard]] Symbol space_definition(std::string_view instance) const {
+    [[nodiscard]] const SpaceInstance *space(RuntimeId instance) const {
+        for (std::size_t ordinal = 0; ordinal < spaces.size(); ++ordinal)
+            if (spaces.at(ordinal).id == instance)
+                return &spaces.at(ordinal);
+        return nullptr;
+    }
+    [[nodiscard]] const SpaceInstance *find_space(RuntimeId owner, Symbol creating_def) const {
         for (std::size_t ordinal = 0; ordinal < spaces.size(); ++ordinal) {
-            const auto &value = spaces.at(ordinal);
-            if (value.id.present() && value.id.text() == instance) {
-                return value.space_uid;
-            }
-        }
-        return {};
-    }
-
-    [[nodiscard]] Symbol space_definition(const IdentityText &instance) const {
-        return instance.present() ? space_definition(instance.text()) : Symbol{};
-    }
-
-    [[nodiscard]] const RuntimeAtmosphere *atmosphere(std::string_view instance) const {
-        for (std::size_t ordinal = 0; ordinal < atmospheres.size(); ++ordinal) {
-            const auto &value = atmospheres.at(ordinal);
-            if (value.space.present() && value.space.text() == instance) {
-                return &value;
-            }
+            const auto &row = spaces.at(ordinal);
+            if (row.owner_id == owner && row.creating_def == creating_def)
+                return &row;
         }
         return nullptr;
     }
-
-    [[nodiscard]] const RuntimeAtmosphere *atmosphere(const IdentityText &instance) const {
-        return instance.present() ? atmosphere(instance.text()) : nullptr;
+    [[nodiscard]] Symbol space_definition(RuntimeId instance) const {
+        const auto *row = space(instance);
+        return row ? row->active_def : Symbol{};
+    }
+    [[nodiscard]] const RuntimeAtmosphere *atmosphere(RuntimeId instance) const {
+        for (std::size_t ordinal = 0; ordinal < atmospheres.size(); ++ordinal) {
+            const auto &value = atmospheres.at(ordinal);
+            if (value.space == instance)
+                return &value;
+        }
+        return nullptr;
     }
 };
-
 } // namespace serakki

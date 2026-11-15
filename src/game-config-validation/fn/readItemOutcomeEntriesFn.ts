@@ -34,7 +34,7 @@ export const readItemOutcomeEntriesFn = ({
 			outcome,
 			path: [
 				"items",
-				itemUid,
+				String(itemUid),
 				...path,
 			],
 		})),
@@ -43,7 +43,7 @@ export const readItemOutcomeEntriesFn = ({
 		outcome,
 		path: [
 			"items",
-			itemUid,
+			String(itemUid),
 			...path,
 		],
 		interaction: {

@@ -8,7 +8,6 @@ import { queryFx } from "~/item-query/fx/queryFx";
 import { matchesItemQueryRangeFx } from "~/item-query/fx/matchesItemQueryRangeFx";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
 import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
 	boardFn,
 	itemFn,
@@ -16,21 +15,19 @@ import {
 	query,
 	runQueryFn,
 	runtimeFn,
+	QueryRuntimeIds,
+	QueryTestUids,
 } from "./queryFx.snapshot.test/fixture";
 
 it("preserves every matching Board occurrence and its order across repeated snapshot reads", () => {
-	const noise = Array.from(
-		{
-			length: 2,
-		},
-		(_, index) => itemFn(`noise:${index}`, boardFn(), ownerDefinition),
-	);
-	const expected = Array.from(
-		{
-			length: 2,
-		},
-		(_, index) => itemFn(`child:${index}`, boardFn(1)),
-	);
+	const noise = [
+		itemFn(1001, boardFn(), ownerDefinition),
+		itemFn(1002, boardFn(), ownerDefinition),
+	];
+	const expected = [
+		itemFn(1003, boardFn(1)),
+		itemFn(1004, boardFn(1)),
+	];
 	expected.splice(1, 0, itemFn(expected[0].id, boardFn(1)));
 	const runtime = runtimeFn([
 		...noise,
@@ -78,8 +75,8 @@ it("preserves every matching Board occurrence and its order across repeated snap
 });
 
 it("refreshes Space candidates on each exact snapshot despite unchanged revisions and preserves old snapshots", () => {
-	const child = itemFn("child", boardFn(1));
-	const direct = itemFn("direct", boardFn(1));
+	const child = itemFn(1003, boardFn(1));
+	const direct = itemFn(1004, boardFn(1));
 	const near = runtimeFn([
 		child,
 		direct,
@@ -93,12 +90,16 @@ it("refreshes Space candidates on each exact snapshot despite unchanged revision
 			...direct,
 			location: {
 				...boardFn(1),
-				space: readSpaceInstanceIdFn({
-					spaceUid: "other",
-				}),
+				space: QueryRuntimeIds.other,
 			},
 		},
 	]);
+	far.spaces.push({
+		id: QueryRuntimeIds.other,
+		ownerId: 0,
+		creatingDef: QueryTestUids.other,
+		activeDef: QueryTestUids.other,
+	});
 	Effect.runSync(
 		Effect.gen(function* () {
 			const index = yield* createRuntimeItemIndexFx();
@@ -123,7 +124,7 @@ it("refreshes Space candidates on each exact snapshot despite unchanged revision
 				]);
 				const revisedDirect = {
 					...direct,
-					interactionSequence: 5,
+					itemHoldId: 1005,
 				};
 				const revised = runtimeFn([
 					child,

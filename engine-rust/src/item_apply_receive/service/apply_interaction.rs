@@ -1,9 +1,9 @@
 use std::rc::Rc;
 
-use crate::engine_error::{EngineError, ErrorKind};
+use crate::engine_error::EngineError;
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
-use crate::game_random::SeededRandom;
+use crate::game_random::WorldRandom;
 use crate::game_runtime::RuntimeDraft;
 use crate::interaction_failure::{InteractionBranch, InteractionFailure};
 use crate::interaction_schema::InteractionOn;
@@ -12,10 +12,8 @@ use crate::outcome_result::OutcomeStatus;
 use crate::outcome_result::{OutcomeBlock, OutcomeBlockReason};
 use crate::prepared_outcome::{PreparedTable, TableContext};
 use crate::read_interaction::SelectedInteraction;
-use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_identity::RuntimeIdAllocator;
 use crate::runtime_item::RuntimeItem;
-
-const MAX_SEQUENCE: u64 = 9_007_199_254_740_991;
 
 pub struct InteractionApply<'a> {
     pub condition_snapshot: &'a CheckpointState,
@@ -31,12 +29,13 @@ struct PreparedBranch<'snapshot> {
 }
 
 /// Both participant plans resolve before mutation. A rejected selected interaction exposes
-/// neither branch, cursor nor facts; its caller decides only whether that whole attempt blocks.
+/// neither branch world writes nor facts; issued IDs and the outer RNG remain consumed.
 pub fn apply(
     draft: &mut RuntimeDraft,
     props: InteractionApply<'_>,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
+    random: &mut WorldRandom,
 ) -> Result<OutcomeStatus, EngineError> {
     let InteractionApply {
         condition_snapshot,
@@ -58,9 +57,9 @@ pub fn apply(
     let reject = |reason| {
         OutcomeStatus::Blocked(OutcomeBlock::new(
             OutcomeBlockReason::InteractionUnavailable {
-                interaction_uid: rule.uid.clone(),
-                source_item_id: source.id.clone(),
-                target_item_id: target.id.clone(),
+                interaction_uid: rule.uid,
+                source_item_id: source.id,
+                target_item_id: target.id,
                 rule_index: selected.index,
                 reason,
             },
@@ -85,33 +84,12 @@ pub fn apply(
     };
     // Preparation only borrows this context; application mutates a separate candidate.
     let interaction_snapshot = &draft.state;
-    let seed = format!(
-        "serakki:apply-receive:v9:{}:{}:{}:{}:{}:{}:{}:{}",
-        source.id,
-        owner.interaction_sequence.unwrap_or(0),
-        source.item_uid,
-        target.id,
-        target.item_uid,
-        selected.index,
-        rule.uid,
-        rule.on.as_str()
-    );
-    let mut random = SeededRandom::new(&seed);
     let mut prepared = Vec::new();
     for (branch, subject, branch_id) in branches {
         let Some(plan) = branch else {
             continue;
         };
-        let condition_uid = match plan.get("available") {
-            None => None,
-            Some(serde_json::Value::String(uid)) => Some(uid.as_str()),
-            _ => {
-                return Err(EngineError::new(
-                    ErrorKind::InvalidRuntime,
-                    "Interaction branch Available is invalid.",
-                ));
-            }
-        };
+        let condition_uid = plan.available.as_ref();
         if let Some(condition_uid) = condition_uid {
             let condition = crate::condition::explain_condition_context(
                 config,
@@ -140,26 +118,14 @@ pub fn apply(
         prepared.push(PreparedBranch {
             branch: branch_id,
             subject: subject.clone(),
-            table: prepare_table(condition_snapshot, &context, plan, config, &mut random)?,
+            table: prepare_table(condition_snapshot, &context, &plan.outcome, config, random)?,
         });
     }
     let mut candidate = draft.fork();
     if let Some(index) = candidate.find_item_slot(&owner.id, None) {
-        let sequence = candidate.state.items[index]
-            .interaction_sequence
-            .unwrap_or(0)
-            .checked_add(1)
-            .filter(|value| *value <= MAX_SEQUENCE)
-            .ok_or_else(|| {
-                EngineError::new(
-                    ErrorKind::InvalidRuntime,
-                    "Interaction sequence exceeds the client number range.",
-                )
-            })?;
         let live = &mut Rc::make_mut(&mut candidate.state.items)[index];
-        live.interaction_sequence = Some(sequence);
         // The binding owner's acknowledgement precedes branch effects and their terminal snapshots.
-        live.revision = format!("revision:{}", identity.issue()?);
+        live.revision = identity.issue()?;
     }
     for branch in prepared {
         if candidate
@@ -168,10 +134,10 @@ pub fn apply(
         {
             return Ok(reject(InteractionFailure::SubjectChanged {
                 branch: branch.branch,
-                item_id: branch.subject.id.clone(),
+                item_id: branch.subject.id,
             }));
         }
-        match execute_table(&mut candidate, &branch.table, config, identity, &mut random)? {
+        match execute_table(&mut candidate, &branch.table, config, identity, random)? {
             OutcomeStatus::Blocked(cause) => return Ok(OutcomeStatus::Blocked(cause)),
             OutcomeStatus::Accepted => (),
         }

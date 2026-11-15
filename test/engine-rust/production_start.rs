@@ -1,247 +1,106 @@
-use std::rc::Rc;
-
 use serakki_engine::engine_error::{DomainError, EngineError, ErrorKind};
 use serakki_engine::game_config::GameConfig;
 use serakki_engine::game_event::{EngineFact, GameEvent};
 use serakki_engine::game_persistence::{Checkpoint, CheckpointState};
 use serakki_engine::game_runtime::{Runtime, RuntimeDraft};
-use serakki_engine::game_worker::{Engine, Outcome};
+use serakki_engine::game_worker::Engine;
 use serakki_engine::input_plan_failure::InputPlanFailure;
 use serakki_engine::job::{Job, JobFields};
 use serakki_engine::line_inputs::{InputPlan, apply_inputs};
 use serakki_engine::line_run_failure::LineRunFailure;
 use serakki_engine::outcome_result::OutcomeBlockReason;
 use serakki_engine::production_job::start_line;
-use serakki_engine::runtime_identity::{IdentityReplayStatus, RuntimeIdentity};
 use serde_json::{Value, json};
-
-const HOME: &str = r#"["global","home"]"#;
-const ROOM: &str = r#"["inventory","material:a","room"]"#;
-const NESTED: &str = r#"["inventory","interior-owner","room"]"#;
-const REMOVED: [&str; 5] = [
-    "material:b",
-    "material:c",
-    "material:a",
-    "interior-owner",
-    "nested-item",
-];
-
-fn fixture() -> (GameConfig, Checkpoint) {
-    let source: Value = serde_json::from_str(include_str!("production-start.json"))
-        .expect("Synthetic paid-start fixture must be valid JSON");
-    let config = GameConfig::from_value(source["config"].clone())
-        .expect("Synthetic paid-start Config must decode");
-    let mut state: CheckpointState = serde_json::from_value(source["state"].clone())
-        .expect("Synthetic paid-start State must decode");
-    for item in Rc::make_mut(&mut state.items) {
-        item.revision = format!("revision:{}", item.id);
-    }
+use std::rc::Rc;
+#[path = "fixture.rs"]
+mod fixture;
+const HOME: u64 = 1;
+const ROOM: u64 = 4;
+const NESTED: u64 = 5;
+const REMOVED: [u64; 5] = [13, 15, 11, 9, 19];
+fn source() -> (GameConfig, Checkpoint) {
+    let value: Value = serde_json::from_str(include_str!("production-start.json"))
+        .expect("Production fixture Config and checkpoint decode");
     (
-        config,
-        Checkpoint {
-            sequence: 12,
-            state,
-        },
+        GameConfig::from_value(fixture::core(value["config"].clone()))
+            .expect("Production fixture Config and checkpoint decode"),
+        serde_json::from_value(value["checkpoint"].clone())
+            .expect("Production fixture Config and checkpoint decode"),
     )
 }
-
-// TS tests cannot prove this WASM boundary: issued opaque tokens must bind exact Jobs/revisions,
-// while a short or surplus tape must roll back the independent Rust call and stop coverage.
-#[test]
-fn recorded_identity_tape_is_exact_and_mismatches_abandon_the_whole_call() {
-    let operation = r#"{"op":"production.start","payload":{"origin":{"kind":"detail","watchId":7},"ownerItemId":"producer","productionUid":"paid"}}"#;
-    let (config, mut initial) = fixture();
-    Rc::make_mut(&mut initial.state.items)
-        .iter_mut()
-        .find(|item| item.id == "peer")
-        .unwrap()
-        .item_hold_id = Some("existing-lease".into());
-    let mut engine = Engine::new(
-        initial,
-        config,
-        "recorded",
-        RuntimeIdentity::new("independent"),
-        false,
+fn call(engine: &mut Engine, value: Value) -> Value {
+    serde_json::to_value(
+        engine
+            .command(
+                &serde_json::to_vec(&value)
+                    .expect("Numeric start command returns a serializable Applied result"),
+            )
+            .expect("Numeric start command returns a serializable Applied result"),
     )
-    .unwrap();
-    let reply = engine.apply_recorded(operation, vec!["opaque-job".into()]);
-    assert_eq!(
-        (
-            reply.identity_replay.status,
-            reply.identity_replay.consumed,
-            reply.identity_replay.provided
-        ),
-        (IdentityReplayStatus::Matched, 1, 1)
-    );
-    assert!(matches!(reply.applied.outcome, Outcome::Ok { .. }));
-    assert!(
-        reply
-            .applied
-            .checkpoint
-            .state
-            .jobs
-            .iter()
-            .any(|job| job.id == "job:opaque-job" && job.owner_item_id == "producer")
-    );
-    assert_eq!(
-        reply.runtime_identity.revisions["producer"],
-        "revision:producer"
-    );
-    assert_eq!(reply.runtime_identity.item_holds["peer"], "existing-lease");
-
-    for (tokens, expected_status, consumed, reason) in [
-        (vec![], IdentityReplayStatus::Exhausted, 0, "exhausted"),
-        (
-            vec!["job".into(), "surplus".into()],
-            IdentityReplayStatus::Unused,
-            1,
-            "unused",
-        ),
-    ] {
-        let (config, initial) = fixture();
-        let provided = tokens.len();
-        let mut engine = Engine::new(
-            initial.clone(),
-            config,
-            "recorded",
-            RuntimeIdentity::new("independent"),
-            false,
-        )
-        .unwrap();
-        let reply = engine.apply_recorded(operation, tokens);
-        assert_eq!(
-            (
-                reply.identity_replay.status,
-                reply.identity_replay.consumed,
-                reply.identity_replay.provided
-            ),
-            (expected_status, consumed, provided)
-        );
-        assert!(
-            matches!(&reply.applied.outcome, Outcome::Error { error } if matches!(&error.kind,
-                ErrorKind::Domain(domain) if matches!(domain.as_ref(), DomainError::IdentityReplay { .. })
-            ))
-        );
-        let wire = serde_json::to_value(&reply.applied.outcome).unwrap();
-        assert_eq!(
-            wire["error"]["domainData"],
-            json!({
-                "reason": reason, "consumed": consumed, "provided": provided,
-            })
-        );
-        assert_eq!(reply.applied.checkpoint, &initial);
-        assert!(reply.applied.events.is_empty());
-        let later = engine.apply(r#"{"op":"game.acknowledgeEntry","payload":{}}"#);
-        assert!(
-            matches!(later.outcome, Outcome::Error { error } if error.kind == ErrorKind::UnsupportedOperation)
-        );
-        assert_eq!(engine.checkpoint(), &initial);
-    }
+    .expect("Numeric start command returns a serializable Applied result")
 }
-
 fn assert_paid_state(before: &CheckpointState, after: &CheckpointState, job: &Job) {
-    assert_eq!(job.owner_item_id, "producer");
-    assert_eq!(job.production_uid, "paid");
+    assert_eq!(job.owner_item_id, 25);
+    assert_eq!(job.production_uid, 12);
     assert_eq!((job.duration_ms, job.remaining_ms), (100, 100));
     let mut expected = before.clone();
-    Rc::make_mut(&mut expected.items).retain(|item| !REMOVED.contains(&item.id.as_str()));
-    Rc::make_mut(&mut expected.jobs)
-        .retain(|job| job.id != "interior-job" && job.id != "material-job");
+    Rc::make_mut(&mut expected.items).retain(|item| !REMOVED.contains(&item.id));
+    Rc::make_mut(&mut expected.jobs).retain(|job| job.id != 30 && job.id != 31);
     Rc::make_mut(&mut expected.jobs).push(job.clone());
-    for space in [ROOM, NESTED] {
-        Rc::make_mut(&mut expected.space_uid_by_instance).remove(space);
-        Rc::make_mut(
-            expected
-                .atmosphere_by_space
-                .as_mut()
-                .expect("Synthetic paid-start State must have Atmosphere bindings"),
-        )
-        .remove(space);
-    }
-    expected.current_space = HOME.into();
+    Rc::make_mut(&mut expected.spaces).retain(|row| row.id != ROOM && row.id != NESTED);
+    let atmospheres = Rc::make_mut(
+        expected
+            .atmosphere_by_space
+            .as_mut()
+            .expect("Paid fixture retains its sparse Atmosphere map"),
+    );
+    atmospheres.remove(&ROOM);
+    atmospheres.remove(&NESTED);
+    expected.current_space = HOME;
     assert_eq!(after, &expected);
 }
 
-// The recorded ABI must bind Action to the sole authored recipe, with the same paid
-// State, exact issued identities and event order as an explicit start of that recipe.
+// Two independent numeric allocators replace identity tapes: both public starts
+// must still choose the same sole Action recipe and emit the same paid receipts.
 #[test]
 fn action_activation_starts_its_single_recipe_through_the_same_paid_boundary() {
-    let (config, mut initial) = fixture();
-    initial.state.current_space = HOME.into();
+    let (config, mut initial) = source();
+    initial.state.current_space = HOME;
     let owner = initial
         .state
         .items
         .iter()
-        .find(|item| item.id == "minimum-owner")
+        .find(|item| item.id == 17)
         .unwrap();
-    let activation = json!({"op":"item.activate","payload":{
-        "origin":{"kind":"board"},
-        "item":{"itemId":owner.id,"itemUid":owner.item_uid,"location":owner.location}
-    }})
-    .to_string();
-    let mut action = Engine::new(
-        initial.clone(),
-        config,
-        "action",
-        RuntimeIdentity::new("paid"),
-        false,
-    )
-    .unwrap();
-    let (config, _) = fixture();
-    let mut explicit = Engine::new(
-        initial,
-        config,
-        "action",
-        RuntimeIdentity::new("paid"),
-        false,
-    )
-    .unwrap();
-    let identities = vec!["job".into()];
-    let action_reply = action.apply_recorded(&activation, identities.clone());
-    let explicit_reply = explicit.apply_recorded(
-        &json!({"op":"production.start","payload":{
-            "origin":{"kind":"detail","watchId":7},
-            "ownerItemId":"minimum-owner","productionUid":"open"
-        }})
-        .to_string(),
-        identities,
+    let activation = json!({"op":"item.activate","payload":{"origin":{"kind":"board"},"item":{"itemId":owner.id,"itemUid":owner.item_uid,"location":owner.location}}});
+    let mut action = Engine::new(initial.clone(), config, false).unwrap();
+    let (config, _) = source();
+    let mut explicit = Engine::new(initial, config, false).unwrap();
+    let action_reply = call(&mut action, activation);
+    let explicit_reply = call(
+        &mut explicit,
+        json!({"op":"production.start","payload":{"origin":{"kind":"tool"},"ownerItemId":17,"productionUid":16}}),
     );
-    assert!(matches!(action_reply.applied.outcome, Outcome::Ok { .. }));
-    assert!(matches!(explicit_reply.applied.outcome, Outcome::Ok { .. }));
-    assert_eq!(
-        action_reply.identity_replay.status,
-        IdentityReplayStatus::Matched
-    );
-    assert_eq!(
-        action_reply.applied.checkpoint,
-        explicit_reply.applied.checkpoint
-    );
-    assert_eq!(action_reply.applied.events, explicit_reply.applied.events);
-    assert_eq!(
-        action_reply.runtime_identity.revisions,
-        explicit_reply.runtime_identity.revisions
-    );
-
-    // The richer native refusal retains owner/reason internally; TS's Action
-    // error is payloadless even when the real owner has ambiguous recipes.
-    let (config, initial) = fixture();
+    assert_eq!(action_reply, explicit_reply);
+    assert_eq!(action_reply["outcome"]["kind"], "ok");
+    assert_eq!(action_reply["outcome"]["result"]["id"], 33);
+    assert_eq!(action.checkpoint(), explicit.checkpoint());
+    let (config, initial) = source();
     let owner = initial
         .state
         .items
         .iter()
-        .find(|item| item.id == "producer")
+        .find(|item| item.id == 25)
         .unwrap();
-    let error = serakki_engine::action_line::read_action(&config, owner)
-        .expect_err("Multiple recipes cannot expose Action");
+    let error = serakki_engine::action_line::read_action(&config, owner).unwrap_err();
     let wire = serde_json::to_value(error).unwrap();
     assert_eq!(wire["domainTag"], "ActionLineUnavailableError");
     assert_eq!(wire["domainData"], json!({}));
 }
-
 fn assert_start_events(events: &[GameEvent], job: &Job) {
-    assert!(matches!(events.first(), Some(GameEvent::JobStarted(event))
-        if event.job_id == job.id && event.owner_item_id == "producer"
-            && event.production_uid == "paid" && event.space == HOME));
+    assert!(
+        matches!(events.first(),Some(GameEvent::JobStarted(event))if event.job_id==job.id&&event.owner_item_id==25&&event.production_uid==12&&event.space==HOME)
+    );
     let consumed: Vec<_> = events
         .iter()
         .filter_map(|event| {
@@ -252,25 +111,22 @@ fn assert_start_events(events: &[GameEvent], job: &Job) {
                 ..
             } = event
             {
-                assert_eq!(space, HOME);
-                assert_eq!(owner_item_id, &job.owner_item_id);
-                Some(source_item_id.as_str())
+                assert_eq!(*space, HOME);
+                assert_eq!(*owner_item_id, job.owner_item_id);
+                Some(*source_item_id)
             } else {
                 None
             }
         })
         .collect();
-    assert_eq!(consumed, ["material:b", "material:c", "material:a"]);
+    assert_eq!(consumed, [13, 15, 11]);
     let removed: Vec<_> = events
         .iter()
         .filter_map(|event| {
             if let GameEvent::ItemRemoved { snapshot } = event {
-                let id = snapshot["id"]
-                    .as_str()
-                    .expect("Removed synthetic Item snapshot must retain its exact ID");
-                assert_eq!(snapshot["revision"], format!("revision:{id}"));
-                assert!(snapshot["item"]["uid"].is_string());
-                Some(id)
+                assert!(snapshot.revision > 0);
+                assert!(snapshot.item_uid > 0);
+                Some(snapshot.id)
             } else {
                 None
             }
@@ -282,185 +138,152 @@ fn assert_start_events(events: &[GameEvent], job: &Job) {
         .filter_map(|event| {
             if let GameEvent::JobAborted { job, reason } = event {
                 assert_eq!(reason, "owner-removed");
-                Some((job.job_id.as_str(), job.owner_item_id.as_str()))
+                Some((job.job_id, job.owner_item_id))
             } else {
                 None
             }
         })
         .collect();
-    assert_eq!(aborted, [("material-job", "material:a")]);
+    assert_eq!(aborted, [(31, 11)]);
     assert!(
-        matches!(events.last(), Some(GameEvent::CurrentSpaceChanged {
-        previous_space, current_space, destroyed_space_uid,
-    }) if previous_space == NESTED && current_space == HOME
-        && destroyed_space_uid.as_deref() == Some("room"))
+        matches!(events.last(),Some(GameEvent::CurrentSpaceChanged{previous_space,current_space,destroyed_space_uid})if *previous_space==NESTED&&*current_space==HOME&&*destroyed_space_uid==Some(9))
     );
 }
 
-// TS payment/allocation/Inventory tests cannot prove Rust's unpublished candidate,
-// committed receipts or independent identity entropy survive a rejected paid start.
 #[test]
 fn rejected_paid_start_restores_the_world_and_receipts_without_recycling_job_identity() {
-    let (config, initial) = fixture();
-    let mut runtime = Runtime::new(initial.clone(), "production-seed").unwrap();
-    let mut identity = RuntimeIdentity::new("production");
+    let (config, initial) = source();
+    let mut runtime = Runtime::new(initial).unwrap();
     let open = runtime
-        .transact(&config, |_, draft, _| {
-            start_line(draft, "minimum-owner", "open", &config, &mut identity)
+        .transact(&config, |_, draft, _, identity| {
+            start_line(draft, &17, &16, &config, identity)
         })
         .unwrap();
+    assert_eq!(open.id, 33);
     assert_eq!((open.duration_ms, open.remaining_ms), (50, 50));
-    let mut expected = initial;
-    expected.sequence += 1;
-    Rc::make_mut(&mut expected.state.jobs).push(open);
-    assert_eq!(runtime.checkpoint(), &expected);
     assert!(matches!(runtime.events(), [GameEvent::JobStarted(_)]));
-
-    // Preserve a nonempty committed receipt, so clearing events on rejection also fails.
     let before = runtime.checkpoint().clone();
     let receipt = runtime.events().to_vec();
     let mut rejected_job = None;
     let rejection = EngineError::new(ErrorKind::UnsupportedOperation, "Rejected parent tail");
-    let failed: Result<(), EngineError> = runtime.transact(&config, |pinned, draft, _| {
-        let job = start_line(draft, "producer", "paid", &config, &mut identity)?;
-        assert_paid_state(pinned, &draft.state, &job);
-        assert!(
-            matches!(draft.facts.first(), Some(EngineFact::JobAdmitted(event))
-            if event.job_id == job.id)
-        );
-        let consumed: Vec<_> = draft
-            .facts
-            .iter()
-            .filter_map(|fact| {
-                if let EngineFact::Event(GameEvent::ItemConsumed { source_item_id, .. }) = fact {
-                    Some(source_item_id.as_str())
-                } else {
-                    None
-                }
-            })
-            .collect();
-        assert_eq!(consumed, ["material:b", "material:c", "material:a"]);
-        assert_eq!(pinned, &before.state);
-        rejected_job = Some(job);
-        Err(rejection.clone())
+    let failed:Result<(),EngineError>=runtime.transact(&config,|pinned,draft,_,identity|{
+        let job=start_line(draft,&25,&12,&config,identity)?;assert_paid_state(pinned,&draft.state,&job);
+        assert!(matches!(draft.facts.first(),Some(EngineFact::JobAdmitted(event))if event.job_id==job.id));
+        let consumed:Vec<_>=draft.facts.iter().filter_map(|fact|if let EngineFact::Event(GameEvent::ItemConsumed{source_item_id,..})=fact{Some(*source_item_id)}else{None}).collect();assert_eq!(consumed,[13,15,11]);
+        assert_eq!(pinned,&before.state);rejected_job=Some(job);Err(rejection.clone())
     });
     assert_eq!(failed, Err(rejection));
-    assert_eq!(runtime.checkpoint(), &before);
+    assert_eq!(runtime.checkpoint().state, before.state);
+    assert_eq!(runtime.checkpoint().random, before.random);
+    assert_eq!(runtime.checkpoint().sequence, before.sequence);
+    assert_eq!(runtime.checkpoint().identity_cursor, 34);
     assert_eq!(runtime.events(), receipt);
-
     let retry = runtime
-        .transact(&config, |_, draft, _| {
-            start_line(draft, "producer", "paid", &config, &mut identity)
+        .transact(&config, |_, draft, _, identity| {
+            start_line(draft, &25, &12, &config, identity)
         })
         .unwrap();
+    assert_eq!(retry.id, 35);
     assert_ne!(retry.id, rejected_job.unwrap().id);
     assert_eq!(runtime.checkpoint().sequence, before.sequence + 1);
     assert_paid_state(&before.state, &runtime.checkpoint().state, &retry);
     assert_start_events(runtime.events(), &retry);
-
-    // A later free alias cannot make a held first occurrence payable. This must
-    // be InputRunPlanInvalid, not a recoverable ItemHeld refusal from destruction.
-    let (_, checkpoint) = fixture();
+    // A captured material plan cannot pay a participant that became held. Admission
+    // must finish before destructive cleanup, even for the direct prepared-plan owner.
+    let (_, checkpoint) = source();
     let mut draft = RuntimeDraft::new(checkpoint.state);
     let index = draft
         .state
         .items
         .iter()
-        .position(|item| item.id == "material:b")
+        .position(|item| item.id == 13)
         .unwrap();
-    let free_alias = draft.state.items[index].clone();
-    Rc::make_mut(&mut draft.state.items)[index].item_hold_id = Some("held-first".into());
-    Rc::make_mut(&mut draft.state.items).push(free_alias);
+    Rc::make_mut(&mut draft.state.items)[index].item_hold_id = Some(33);
     let before = draft.state.clone();
     let error = apply_inputs(
         &mut draft,
         &[InputPlan {
-            owner_item_id: "producer".into(),
-            production_uid: "paid".into(),
+            owner_item_id: 25,
+            production_uid: 12,
             input_index: 0,
-            item_ids: vec!["material:b".into()],
+            item_ids: vec![13],
         }],
         &config,
     )
     .unwrap_err();
     assert!(
-        matches!(error.kind, ErrorKind::Domain(domain) if matches!(domain.as_ref(),
-        DomainError::Blocked(OutcomeBlockReason::InputRunPlanInvalid {
-            reason:InputPlanFailure::MaterialStaleOrDuplicated, ..
-        })))
+        matches!(error.kind,ErrorKind::Domain(domain)if matches!(domain.as_ref(),DomainError::Blocked(OutcomeBlockReason::InputRunPlanInvalid{reason:InputPlanFailure::MaterialStaleOrDuplicated,..})))
     );
     assert_eq!(draft.state, before);
     assert!(draft.facts.is_empty());
 }
-
 fn assert_refused(
     config: &GameConfig,
     initial: Checkpoint,
-    line: &str,
+    line: u32,
     expected: DomainError,
     expected_data: Value,
 ) {
-    let mut runtime = Runtime::new(initial.clone(), "production-seed")
-        .expect("Synthetic refused-start Runtime must initialize");
-    let mut identity = RuntimeIdentity::new("production");
+    let mut runtime = Runtime::new(initial.clone())
+        .expect("Unavailable start retains a valid predecessor and typed domain refusal");
     let error = runtime
-        .transact(config, |_, draft, _| {
-            start_line(draft, "producer", line, config, &mut identity)
+        .transact(config, |_, draft, _, identity| {
+            start_line(draft, &25, &line, config, identity)
         })
-        .expect_err("Synthetic unavailable start must be refused");
+        .expect_err("Unavailable start retains a valid predecessor and typed domain refusal");
     assert_eq!(error.kind, ErrorKind::Domain(Box::new(expected)));
-    let wire =
-        serde_json::to_value(&error).expect("A native refusal must retain its domain payload");
-    assert_eq!(wire["domainData"], expected_data);
+    assert_eq!(
+        serde_json::to_value(error)
+            .expect("Unavailable start retains a valid predecessor and typed domain refusal")["domainData"],
+        expected_data
+    );
     assert_eq!(runtime.checkpoint(), &initial);
     assert!(runtime.events().is_empty());
 }
-
-// A remote matching Item must not conceal a missing disjoint cohort;
-// refusing admission must never consume a partial cohort or create another Job.
 #[test]
 fn unavailable_starts_preserve_materials_and_work() {
-    let (config, initial) = fixture();
+    let (config, initial) = source();
     assert_refused(
         &config,
         initial.clone(),
-        "poor",
+        13,
         DomainError::LineRunUnavailable {
-            owner_item_id: "producer".into(),
-            production_uid: "poor".into(),
+            owner_item_id: 25,
+            production_uid: 13,
             reason: LineRunFailure::InputUnavailable { input_index: 0 },
         },
-        json!({ "ownerItemId": "producer", "productionUid": "poor", "reason": "input-unavailable", "inputIndex": 0 }),
+        json!({"ownerItemId":25,"productionUid":13,"reason":"input-unavailable","inputIndex":0}),
     );
     let mut busy = initial.clone();
+    busy.identity_cursor = 33;
     Rc::make_mut(&mut busy.state.jobs).push(Job::from(JobFields {
-        id: "owner-job".into(),
-        owner_item_id: "producer".into(),
-        production_uid: "paid".into(),
+        id: 33,
+        owner_item_id: 25,
+        production_uid: 12,
         duration_ms: 100,
         remaining_ms: 100,
     }));
     assert_refused(
         &config,
         busy,
-        "paid",
+        12,
         DomainError::Blocked(OutcomeBlockReason::JobOwnerBusy {
-            owner_item_id: "producer".into(),
-            job_ids: vec!["owner-job".into()],
+            owner_item_id: 25,
+            job_ids: vec![33],
         }),
-        json!({ "ownerItemId": "producer", "jobIds": ["owner-job"] }),
+        json!({"ownerItemId":25,"jobIds":[33]}),
     );
     let mut short = initial;
-    Rc::make_mut(&mut short.state.items).retain(|item| item.id != "material:b");
+    Rc::make_mut(&mut short.state.items).retain(|item| item.id != 13);
     assert_refused(
         &config,
         short,
-        "paid",
+        12,
         DomainError::LineRunUnavailable {
-            owner_item_id: "producer".into(),
-            production_uid: "paid".into(),
+            owner_item_id: 25,
+            production_uid: 12,
             reason: LineRunFailure::InputUnavailable { input_index: 2 },
         },
-        json!({ "ownerItemId": "producer", "productionUid": "paid", "reason": "input-unavailable", "inputIndex": 2 }),
+        json!({"ownerItemId":25,"productionUid":12,"reason":"input-unavailable","inputIndex":2}),
     );
 }

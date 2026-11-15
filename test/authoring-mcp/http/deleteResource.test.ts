@@ -1,7 +1,10 @@
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids as U,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -13,7 +16,7 @@ afterEach(cleanupMcpHarnesses);
 
 it("reports the Material paths blocking resource deletion without changing the authoring token", async () => {
 	const { ownership, port, repository } = await createMcpHarness();
-	const resourceUid = "item-water";
+	const resourceUid = U.waterArtwork;
 	const config = {
 		...studioTestPayload.config,
 		materials: [
@@ -22,7 +25,7 @@ it("reports the Material paths blocking resource deletion without changing the a
 				{
 					length: 20,
 				},
-				(_, index) => createTestMaterial(`surface-${index}`, resourceUid),
+				(_, index) => createTestMaterial(6001 + index, resourceUid, `surface-${index}`),
 			),
 		],
 	};

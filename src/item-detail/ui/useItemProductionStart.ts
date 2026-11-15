@@ -9,6 +9,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 type StartPayload = Extract<
 	GameWorkerProtocolSchema.Operation,
@@ -26,7 +27,7 @@ type DetailOrigin = Extract<
 
 export namespace useItemProductionStart {
 	export interface Props {
-		readonly ownerItemId: IdSchema.Type;
+		readonly ownerItemId: RuntimeIdSchema.Type;
 		readonly productionUid: IdSchema.Type;
 	}
 

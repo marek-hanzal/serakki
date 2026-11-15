@@ -1,8 +1,10 @@
 #include "item_interaction/service/read_command_reference.hpp"
 
+#include "engine_symbol/service/read_symbol.hpp"
 #include "game_config/schema/game_config.hpp"
 #include "game_runtime/error/engine_error.hpp"
 #include "item_interaction/schema/drop_command.hpp"
+#include "runtime_id/service/read_runtime_id.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -46,11 +48,19 @@ std::uint64_t coordinate(const Json &source) {
         invalid_command("Item command coordinate must be a safe nonnegative integer.");
     return static_cast<std::uint64_t>(value);
 }
-IdentityText id(const Json &source, const std::shared_ptr<RuntimeMemory> &memory) {
-    return IdentityText(string(source), memory);
+RuntimeId id(const Json &source, const std::shared_ptr<RuntimeMemory> &) {
+    try {
+        return read_runtime_id(source);
+    } catch (const std::invalid_argument &) {
+        invalid_command("Item command identity must be a positive safe integer.");
+    }
 }
-Symbol uid(const Json &source, const GameConfig &config) {
-    return config.symbols().find(string(source)).value_or(Symbol{});
+Symbol uid(const Json &source, const GameConfig &) {
+    try {
+        return read_author_uid(source);
+    } catch (const std::invalid_argument &) {
+        invalid_command("Item command UID must be a positive u32 number.");
+    }
 }
 BoardLocation location(const Json &source, const std::shared_ptr<RuntimeMemory> &memory) {
     command_object(source, {"space", "position"});
@@ -86,7 +96,7 @@ DropCommand read_drop_command(const nlohmann::ordered_json &source, const GameCo
     if (string(field(target, "kind")) != "slot")
         invalid_command("Item drop target kind must be slot.");
     const auto &occupant = field(target, "occupant");
-    IdentityText hold;
+    RuntimeId hold{};
     if (const auto found = source.find("itemHoldId"); found != source.end())
         hold = id(*found, memory);
     if (kind == "semantic") {
@@ -97,7 +107,7 @@ DropCommand read_drop_command(const nlohmann::ordered_json &source, const GameCo
             slot.occupant = SemanticOccupant{id(field(occupant, "itemId"), memory),
                                              uid(field(occupant, "itemUid"), config)};
         }
-        return SemanticDropCommand{std::move(hold), std::move(reference), std::move(slot)};
+        return SemanticDropCommand{hold, reference, slot};
     }
     if (kind == "exact") {
         const auto &value = field(source, "source");
@@ -111,7 +121,7 @@ DropCommand read_drop_command(const nlohmann::ordered_json &source, const GameCo
             slot.occupant = ExactOccupant{id(field(occupant, "itemId"), memory),
                                           id(field(occupant, "revision"), memory)};
         }
-        return ExactDropCommand{std::move(hold), std::move(reference), std::move(slot)};
+        return ExactDropCommand{hold, reference, slot};
     }
     invalid_command("Item drop command kind is invalid.");
 }
@@ -129,7 +139,7 @@ const RuntimeItem &read_command_reference(const RuntimeState &state,
                         return item;
                 }
                 throw EngineError::domain(
-                    DomainTag::board_item_reference_conflict, {{"itemId", value.item_id.text()}},
+                    DomainTag::board_item_reference_conflict, {{"itemId", value.item_id}},
                     "The Item no longer has the selected identity and location.");
             } else {
                 static_assert(std::is_same_v<Reference, ExactItemReference>);
@@ -137,8 +147,7 @@ const RuntimeItem &read_command_reference(const RuntimeState &state,
                     throw EngineError::missing_item(value.item_id, "The command Item is missing.");
                 const auto &item = state.item(*handle);
                 if (item.revision != value.revision)
-                    throw EngineError::domain(DomainTag::revision_conflict,
-                                              {{"entityId", item.id.text()}},
+                    throw EngineError::domain(DomainTag::revision_conflict, {{"entityId", item.id}},
                                               "The Item reference is stale.");
                 return item;
             }

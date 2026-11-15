@@ -1,4 +1,4 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
+import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
@@ -89,9 +89,8 @@ describe("StudioProjectAtom", () => {
 					...serializeGameConfigFn(commit.config),
 					items: {
 						...Object.fromEntries(commit.config.itemById),
-						water: {
-							...timeConditions,
-							...requireConfigItem(commit.config, "water"),
+						[StudioTestUids.water]: {
+							...requireConfigItem(commit.config, StudioTestUids.water),
 							title: "Committed after asset",
 						},
 					},
@@ -106,7 +105,9 @@ describe("StudioProjectAtom", () => {
 
 		const projected = registry.get(atom);
 		expect(projected?.revision).toBe(900);
-		expect(projected?.config.itemById.get("water")?.title).toBe("Committed after asset");
+		expect(projected?.config.itemById.get(StudioTestUids.water)?.title).toBe(
+			"Committed after asset",
+		);
 		expect(projected?.resources).toBe(changedResources);
 	});
 

@@ -26,7 +26,9 @@ const nativeBackends = includeCpp
 const nativeArtifacts = Object.fromEntries(
 	nativeBackends.map((backend) => [
 		backend,
-		`.out/engine-${backend}/native/serakki-engine.node`,
+		process.env[
+			backend === "rust" ? "SERAKKI_BENCHMARK_RUST_ADDON" : "SERAKKI_BENCHMARK_CPP_ADDON"
+		] ?? `.out/engine-${backend}/native/serakki-engine.node`,
 	]),
 );
 const output = resolve(
@@ -54,8 +56,9 @@ const fingerprintFn = async () => {
 						"test/engine-cpp",
 					]
 				: []),
-			"src/serakki-utils/constant/EngineBenchmarkScenarios.ts",
-			"src/serakki-utils/fn/createEngineBenchmarkConfigFn.ts",
+			"src/serakki-utils/constant",
+			"src/serakki-utils/fn",
+			"src/serakki-utils/schema",
 			"src/serakki-utils/type/EngineBenchmarkScenario.ts",
 			"src/application-build/config/StandaloneNodeViteConfig.ts",
 			"Argcfile.sh",
@@ -122,6 +125,7 @@ const dirty = execFileSync(
 	{
 		cwd: root,
 		encoding: "utf8",
+		maxBuffer: 16 * 1024 * 1024,
 	},
 );
 const prepareOnly = process.argv.includes("--prepare-only");
@@ -237,6 +241,7 @@ const runFn = async (
 	input: string,
 	target: string,
 	nativeBackend: "rust" | "cpp" = "rust",
+	boundary: "command" | "snapshot" = "command",
 ) => {
 	const log = `${target}.log`;
 	const started = performance.now();
@@ -249,6 +254,7 @@ const runFn = async (
 				input,
 				target,
 				modulePaths[nativeBackend],
+				boundary,
 			],
 			{
 				cwd: root,
@@ -423,6 +429,10 @@ const resultSchema = z.strictObject({
 		"cpp",
 		"parity",
 	]),
+	boundary: z.enum([
+		"command",
+		"snapshot",
+	]),
 	core: EngineBenchmarkResultSchema,
 	adapter: z.strictObject({
 		mean: z.number(),
@@ -481,52 +491,63 @@ const orders = includeCpp
 				"ts",
 			],
 		];
-for (const [repeat, order] of orders.entries()) {
-	for (const input of inputs) {
-		for (const backend of order) {
-			console.error(`Timing ${input.name}/${backend}, repeat ${repeat + 1}/${orders.length}`);
-			const target = resolve(output, `${input.name}.${backend}.${repeat + 1}.json`);
-			const totalMs = await runFn(
-				backend,
-				input.path,
-				target,
-				backend === "cpp" ? "cpp" : "rust",
-			);
-			const result = resultSchema.parse(JSON.parse(await readFile(target, "utf8")));
-			const expected = parity.get(`${input.name}:${backend === "cpp" ? "cpp" : "rust"}`);
-			assert.ok(expected);
-			assert.equal(
-				result.core.finalStateHash,
-				expected.core.finalStateHash,
-				"Measured continuation differs from preflight parity",
-			);
-			assert.deepEqual(
-				result.core.work,
-				expected.core.work,
-				"Measured work differs from preflight parity",
-			);
-			assert.deepEqual(
-				result.core.blocks.map(({ work, items, jobs, batchSizes, hubBatches }) => ({
-					work,
-					items,
-					jobs,
-					batchSizes,
-					hubBatches,
-				})),
-				expected.core.blocks.map(({ work, items, jobs, batchSizes, hubBatches }) => ({
-					work,
-					items,
-					jobs,
-					batchSizes,
-					hubBatches,
-				})),
-				"Measured work/cadence cohorts differ from preflight parity",
-			);
-			results.push({
-				repeat: repeat + 1,
-				totalMs,
-				result,
-			});
+for (const boundary of [
+	"command",
+	"snapshot",
+] as const) {
+	for (const [repeat, order] of orders.entries()) {
+		for (const input of inputs) {
+			for (const backend of order) {
+				console.error(
+					`Timing ${input.name}/${backend}, repeat ${repeat + 1}/${orders.length}`,
+				);
+				const target = resolve(
+					output,
+					`${input.name}.${backend}.${boundary}.${repeat + 1}.json`,
+				);
+				const totalMs = await runFn(
+					backend,
+					input.path,
+					target,
+					backend === "cpp" ? "cpp" : "rust",
+					boundary,
+				);
+				const result = resultSchema.parse(JSON.parse(await readFile(target, "utf8")));
+				const expected = parity.get(`${input.name}:${backend === "cpp" ? "cpp" : "rust"}`);
+				assert.ok(expected);
+				assert.equal(
+					result.core.finalCheckpointHash,
+					expected.core.finalCheckpointHash,
+					"Measured continuation differs from preflight parity",
+				);
+				assert.deepEqual(
+					result.core.work,
+					expected.core.work,
+					"Measured work differs from preflight parity",
+				);
+				assert.deepEqual(
+					result.core.blocks.map(({ work, items, jobs, batchSizes, hubBatches }) => ({
+						work,
+						items,
+						jobs,
+						batchSizes,
+						hubBatches,
+					})),
+					expected.core.blocks.map(({ work, items, jobs, batchSizes, hubBatches }) => ({
+						work,
+						items,
+						jobs,
+						batchSizes,
+						hubBatches,
+					})),
+					"Measured work/cadence cohorts differ from preflight parity",
+				);
+				results.push({
+					repeat: repeat + 1,
+					totalMs,
+					result,
+				});
+			}
 		}
 	}
 }
@@ -567,15 +588,15 @@ const report = [
 	"",
 	`TS ↔ native Rust${includeCpp ? " ↔ native C++" : ""} release; Node ${process.version}; ${manifest.locale}. ${includeCpp ? "Three fresh-process repeats rotate TS/Rust/C++, Rust/C++/TS, C++/TS/Rust." : "Two fresh-process repeats in TS/Rust then Rust/TS order."}`,
 	"",
-	"Both kernels resume the same post-setup checkpoint with identical revisions, a fresh common identity namespace and a reset common gameplay seed. Each run uses 350 warmup and 700 measured fixed steps. A separate 1,050-step preflight per scenario compares every complete State, commit sequence and ordered event before timing. Measured final hashes and two renewal cycles of Moves, interactions, Jobs and hits must match.",
+	"Every backend resumes the same complete post-setup checkpoint: revisions, outside-rollback identity cursor and the four-word world RNG state continue unchanged. Each run uses 350 warmup and 700 measured fixed steps. A separate 1,050-step preflight per scenario compares every complete State, commit sequence and ordered event before timing. Measured final hashes and two renewal cycles of Moves, interactions, Jobs and hits must match.",
 	"",
-	"Core is TS advanceRuntimeElapsedFx versus native Engine.apply (including its request decode and candidate validation). Snapshot adapter additionally includes complete State projection/serialization and JSON.parse on each side. Timings share that snapshot-processing loop: later serialization can affect the next core sample. Snapshot-reader schema checks and differential comparisons are outside the timed interval. This is a headless continuation benchmark; it excludes Worker/client queries, rendering and host saves.",
+	"Core is TS advanceRuntimeElapsedFx versus native-reported command coreMs. Whole-call samples include the encoded byte request, request decode, canonical transaction, reply projection/encoding and reply decode. Command runs do not capture a full checkpoint per step; snapshot runs additionally capture, encode and decode the complete checkpoint. Hot runs observe population outside timing every 50 steps. Schema checks and differential comparisons are outside the timed interval. These are explicit instrumentation boundaries, not identical internal functions. This is a headless continuation benchmark; it excludes Worker/client queries, rendering and host saves.",
 	"",
-	"| Scenario | Engine | Repeat | Items | Core mean ms | Core P95 ms | Core P99 ms | Core max ms | Core >100 ms % | Snapshot mean ms | Snapshot P95 ms | Snapshot P99 ms | Total s |",
-	"| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+	"| Scenario | Engine | Boundary | Repeat | Items | Core mean ms | Core P95 ms | Core P99 ms | Core max ms | Core >100 ms % | Whole mean ms | Whole P95 ms | Whole P99 ms | Total s |",
+	"| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
 	...results.map(
 		({ repeat, totalMs, result: r }) =>
-			`| ${r.core.name} | ${r.backend} | ${repeat} | ${r.core.items} | ${numberFn(r.core.mean)} | ${numberFn(r.core.p95)} | ${numberFn(r.core.p99)} | ${numberFn(r.core.max)} | ${numberFn(r.core.overBudget)} | ${numberFn(r.adapter.mean)} | ${numberFn(r.adapter.p95)} | ${numberFn(r.adapter.p99)} | ${numberFn(totalMs / 1000)} |`,
+			`| ${r.core.name} | ${r.backend} | ${r.boundary} | ${repeat} | ${r.core.items} | ${numberFn(r.core.mean)} | ${numberFn(r.core.p95)} | ${numberFn(r.core.p99)} | ${numberFn(r.core.max)} | ${numberFn(r.core.overBudget)} | ${numberFn(r.adapter.mean)} | ${numberFn(r.adapter.p95)} | ${numberFn(r.adapter.p99)} | ${numberFn(totalMs / 1000)} |`,
 	),
 	"",
 	`Source: ${head}; input hash: ${sourceHash}; raw results and frozen bundle: \`.out/engine-${includeCpp ? "cpp" : "rust"}/benchmark/\`.`,

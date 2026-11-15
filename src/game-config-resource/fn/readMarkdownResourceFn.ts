@@ -1,7 +1,7 @@
 export namespace readMarkdownResourceFn {
 	export interface Reference {
 		readonly resourceType: "artwork" | "image";
-		readonly resourceUid: string;
+		readonly resourceUid: number;
 	}
 }
 
@@ -12,15 +12,18 @@ export const readMarkdownResourceFn = (
 	const resourceType = url.slice(0, url.indexOf(":"));
 	if (resourceType !== "artwork" && resourceType !== "image") return undefined;
 	const identity = url.slice(resourceType.length + 1);
+	let decoded: string;
 	try {
-		return {
-			resourceType,
-			resourceUid: decodeURIComponent(identity),
-		};
+		decoded = decodeURIComponent(identity);
 	} catch {
-		return {
-			resourceType,
-			resourceUid: identity,
-		};
+		return undefined;
 	}
+	const parsed = IdKeySchema.safeParse(decoded);
+	return parsed.success
+		? {
+				resourceType,
+				resourceUid: parsed.data,
+			}
+		: undefined;
 };
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";

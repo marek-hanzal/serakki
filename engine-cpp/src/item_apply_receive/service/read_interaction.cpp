@@ -10,7 +10,7 @@ const ItemDefinition &participant(const RuntimeItem &item, const GameConfig &con
                                   const char *message) {
     const auto *definition = config.item(item.item_uid);
     if (!definition)
-        throw EngineError::missing_item(item.id, message, config.symbols().text(item.item_uid));
+        throw EngineError::missing_item(item.id, message, item.item_uid);
     return *definition;
 }
 bool matches(const ItemDefinition &definition, const Selector &selector) {

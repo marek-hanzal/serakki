@@ -6,14 +6,17 @@ import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestPayload,
+	StudioTestUids as U,
+} from "~test/project-authoring/support/studioTestPayload";
 
 // An Item Interval must not smuggle a dangling saved assignment past core admission.
 it("guards Atmosphere Outcome references in Item Intervals without clearing the explicit choice", async () => {
 	const source = structuredClone(studioTestPayload.config);
 	source.atmospheres.push({
 		...source.atmospheres[0]!,
-		uid: "choice",
+		uid: 2001,
 		title: "Choice",
 	});
 	const plan = OutcomePlanSchema.parse({
@@ -29,7 +32,7 @@ it("guards Atmosphere Outcome references in Item Intervals without clearing the 
 							{
 								type: "atmosphere",
 								duration: 1,
-								atmosphereUid: "choice",
+								atmosphereUid: 2001,
 							},
 						],
 					},
@@ -37,9 +40,9 @@ it("guards Atmosphere Outcome references in Item Intervals without clearing the 
 			},
 		],
 	});
-	source.items.water.interval = [
+	source.items[U.water].interval = [
 		{
-			uid: "pulse",
+			uid: 2002,
 			intervalMs: 1000,
 			...plan,
 		},
@@ -62,15 +65,27 @@ it("guards Atmosphere Outcome references in Item Intervals without clearing the 
 	);
 	const candidate = {
 		...serializeGameConfigFn(saved.config),
-		atmospheres: config.atmospheres.filter(({ uid }) => uid !== "choice"),
+		atmospheres: config.atmospheres.filter(({ uid }) => uid !== 2001),
 	};
-	const path = "items.water.interval.0.sets.0.roll.0.outcome.0.atmosphereUid";
+	const path = [
+		"items",
+		String(U.water),
+		"interval",
+		0,
+		"sets",
+		0,
+		"roll",
+		0,
+		"outcome",
+		0,
+		"atmosphereUid",
+	];
 	const diagnostics = validateConfigReferencesFn({
 		config: prepareGameConfigFn(GameConfigSchema.parse(candidate)),
 		provenance: {
 			itemSourceById: new Map([
 				[
-					"water",
+					U.water,
 					"project.json",
 				],
 			]),
@@ -80,8 +95,8 @@ it("guards Atmosphere Outcome references in Item Intervals without clearing the 
 	expect(diagnostics).toContainEqual(
 		expect.objectContaining({
 			reference: "atmosphere",
-			referenceId: "choice",
-			path: path.split(".").map((part) => (/^\d+$/.test(part) ? Number(part) : part)),
+			referenceId: 2001,
+			path,
 			source: "project.json",
 		}),
 	);

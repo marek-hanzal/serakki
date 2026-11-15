@@ -5,6 +5,7 @@ import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { readGameBoardActorsFx } from "~/game-view/fx/readGameBoardActorsFx";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 /** One pinned semantic Board read serves both the subscribed scene and explicit diagnostics. */
 export const readGameBoardViewFx = Effect.fnUntraced(function* ({
@@ -14,19 +15,19 @@ export const readGameBoardViewFx = Effect.fnUntraced(function* ({
 	navigationNotice = null,
 }: {
 	readonly runtime: RuntimeSchema.Type;
-	readonly space?: string;
+	readonly space?: RuntimeIdSchema.Type;
 	readonly boardEpoch: number;
 	readonly navigationNotice?: GameViewSchema.NavigationNotice | null;
 }) {
 	return yield* Effect.gen(function* () {
 		const config = yield* GameConfigFx;
 		const definition = config.spaces.find(
-			({ uid }) => uid === runtime.spaceUidByInstance[space],
+			({ uid }) => uid === runtime.spaces.find((row) => row.id === space)?.activeDef,
 		);
 		if (definition === undefined)
 			return yield* new SpaceNotFoundError({
 				space,
-				spaceUid: runtime.spaceUidByInstance[space],
+				spaceUid: runtime.spaces.find((row) => row.id === space)?.activeDef,
 			});
 		const state = runtime.atmosphereBySpace?.[space];
 		const transition = state?.transition;

@@ -1,4 +1,3 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import { describe, expect, it } from "@effect/vitest";
 import { Clock, Deferred, Effect, Exit, Scheduler } from "effect";
@@ -6,42 +5,56 @@ import { TestClock } from "effect/testing";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { spawnCheatItemFx } from "~/game-cheat/fx/spawnCheatItemFx";
-import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { startLineFx } from "~/production-job/fx/startLineFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
+import {
+	createTickFailureTestConfig,
+	TickFailureTestUids,
+} from "~test/game-tick/support/createTickFailureTestConfig";
 
-const savedState = StateSchema.parse({
-	cheats: {
-		everEnabled: true,
-		speedUpGameplay: false,
-	},
-	time: 720,
-	currentSpace: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
-	spaceUidByInstance: {
-		[readSpaceInstanceIdFn({
-			spaceUid: "home",
-		})]: "home",
-	},
-	items: [
-		{
-			id: "saved-forge",
-			itemUid: "forge",
-			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				position: {
-					x: 0,
-					y: 0,
+const savedCheckpoint = CheckpointSchema.parse({
+	sequence: 0,
+	identityCursor: 3,
+	random: [
+		1,
+		2,
+		3,
+		4,
+	],
+	state: {
+		cheats: {
+			everEnabled: true,
+			speedUpGameplay: false,
+		},
+		time: 720,
+		currentSpace: 1,
+		spaces: [
+			{
+				id: 1,
+				ownerId: 0,
+				creatingDef: U.home,
+				activeDef: U.home,
+			},
+		],
+		items: [
+			{
+				id: 2,
+				revision: 3,
+				itemUid: U.forge,
+				location: {
+					space: 1,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				},
 			},
-		},
-	],
-	jobs: [],
+		],
+		jobs: [],
+	},
 });
 
 describe("Game session host capabilities", () => {
@@ -57,7 +70,7 @@ describe("Game session host capabilities", () => {
 				const session = yield* createGameSessionFx({
 					cheatsEnabledFx: Effect.succeed(true),
 					config: prepareGameConfigFn(createTickFailureTestConfig()),
-					state: savedState,
+					checkpoint: savedCheckpoint,
 					startPaused: true,
 				}).pipe(
 					Effect.provideService(Scheduler.Scheduler, scheduler),
@@ -67,8 +80,8 @@ describe("Game session host capabilities", () => {
 				yield* Effect.gen(function* () {
 					expect(yield* session.runFx(Scheduler.Scheduler)).toBe(scheduler);
 					expect(session.getSnapshotFn().items[0]).toMatchObject({
-						id: "saved-forge",
-						revision: "revision:host-1",
+						id: 2,
+						revision: 3,
 					});
 					const selectedTickClock = session.readFn(TickClockFx);
 					if (Exit.isFailure(selectedTickClock)) throw new Error("Tick clock is missing");
@@ -82,55 +95,65 @@ describe("Game session host capabilities", () => {
 						expect(selectedIdentity.value).toBe(identityFx);
 					yield* session.runFx(
 						spawnCheatItemFx({
-							itemUid: "water",
+							itemUid: U.water,
 						}),
 					);
 					expect(
-						session.getSnapshotFn().items.find((item) => item.item.uid === "water"),
+						session.getSnapshotFn().items.find((item) => item.item.uid === U.water),
 					).toMatchObject({
-						id: "runtime:item:host-2",
-						revision: "revision:host-3",
+						id: 4,
+						revision: 5,
 					});
 					const request = yield* session.runFx(
 						startLineFx({
-							ownerItemId: "saved-forge",
-							productionUid: "line:forge:run",
+							ownerItemId: 2,
+							productionUid: U.line,
 						}),
 					);
-					expect(request.id).toBe("job:host-4");
+					expect(request.id).toBe(6);
+					expect((yield* session.readCheckpointFx).identityCursor).toBe(6);
+					expect(sequence).toBe(0);
 				}).pipe(Effect.ensuring(session.disposeWithoutSaveFx.pipe(Effect.orDie)));
 			}),
 	);
 
 	it.effect("drives the child Tick and autosave with host time and stops both at disposal", () =>
 		Effect.gen(function* () {
-			const saves: StateSchema.Type[] = [];
+			const saves: CheckpointSchema.Type[] = [];
 			const running = yield* Deferred.make<void>();
 			const completed = yield* Deferred.make<void>();
 			const savedOutput = yield* Deferred.make<void>();
 			const session = yield* createGameSessionFx({
 				config: prepareGameConfigFn(createTickFailureTestConfig()),
-				state: savedState,
+				checkpoint: savedCheckpoint,
 				save: {
 					intervalMs: 100,
-					writeFx: (state) =>
+					writeFx: (checkpoint) =>
 						Effect.gen(function* () {
-							saves.push(state);
-							if (state.items.some((item) => item.itemUid === "completionOutput"))
+							saves.push(checkpoint);
+							if (
+								checkpoint.state.items.some(
+									(item) => item.itemUid === TickFailureTestUids.completionOutput,
+								)
+							)
 								yield* Deferred.succeed(savedOutput, undefined);
 						}),
 				},
 			});
 			const unsubscribeFn = session.subscribeTransitionsFn(({ runtime }) => {
 				if (runtime.jobs.length === 1) Effect.runSync(Deferred.succeed(running, undefined));
-				if (runtime.items.some((item) => item.item.uid === "completionOutput"))
+				if (
+					runtime.items.some(
+						(item) => item.item.uid === TickFailureTestUids.completionOutput,
+					)
+				)
 					Effect.runSync(Deferred.succeed(completed, undefined));
 			});
 			yield* Effect.gen(function* () {
 				yield* session.runFx(
 					startLineFx({
-						ownerItemId: "saved-forge",
-						productionUid: "line:forge:run",
+						ownerItemId: 2,
+						productionUid: U.line,
 					}),
 				);
 				yield* TestClock.adjust(100);
@@ -144,17 +167,21 @@ describe("Game session host capabilities", () => {
 				expect(
 					session
 						.getSnapshotFn()
-						.items.some((item) => item.item.uid === "completionOutput"),
+						.items.some(
+							(item) => item.item.uid === TickFailureTestUids.completionOutput,
+						),
 				).toBe(true);
 				expect(
-					saves.some((state) =>
-						state.items.some((item) => item.itemUid === "completionOutput"),
+					saves.some((checkpoint) =>
+						checkpoint.state.items.some(
+							(item) => item.itemUid === TickFailureTestUids.completionOutput,
+						),
 					),
 				).toBe(true);
 				yield* session.runFx(
 					startLineFx({
-						ownerItemId: "saved-forge",
-						productionUid: "line:forge:run",
+						ownerItemId: 2,
+						productionUid: U.line,
 					}),
 				);
 				yield* session.disposeWithoutSaveFx;

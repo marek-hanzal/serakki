@@ -3,30 +3,26 @@ import { Effect, type Layer } from "effect";
 import { useGameFx } from "~test/support/useGameFx";
 import type { GameLayerFx } from "~test/support/GameLayerFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { blueprintConfig } from "~test/production-job/fx/completeJobTransitionFx.blueprint.test/config";
+import {
+	BlueprintTestUids as U,
+	blueprintConfig,
+} from "~test/production-job/fx/completeJobTransitionFx.blueprint.test/config";
 
 export const spawnBlueprintFx = Effect.fn("spawnBlueprintFx")(function* ({
-	id,
 	itemUid,
-	space,
 	x,
 	y,
 }: {
-	id: string;
-	itemUid: "blueprint:outcome" | "blueprint:plain";
-	space: string;
+	itemUid: typeof U.blueprint;
 	x: number;
 	y: number;
 }) {
 	return yield* spawnItemFx({
-		id,
 		itemUid,
-		location: {
-			space,
-			position: {
-				x,
-				y,
-			},
+		spaceUid: U.home,
+		position: {
+			x,
+			y,
 		},
 	});
 });

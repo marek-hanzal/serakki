@@ -10,7 +10,10 @@ import { readItemDeleteImpactFx } from "~/authoring-mcp/fx/readItemDeleteImpactF
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestPayload,
+	StudioTestUids as U,
+} from "~test/project-authoring/support/studioTestPayload";
 
 it("preserves Item-local catalogs and rejects dangling writes and Item deletion without publishing a revision", async () => {
 	const config = GameConfigSchema.parse({
@@ -22,52 +25,53 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 
 		items: {
 			...studioTestPayload.config.items,
-			water: {
-				...studioTestPayload.config.items.water,
+			[U.water]: {
+				...studioTestPayload.config.items[U.water],
 				artwork: {
-					...studioTestPayload.config.items.water.artwork,
+					...studioTestPayload.config.items[U.water].artwork,
 					alternatives: [
 						{
-							conditionUid: "appearance-only",
-							materialUid: studioTestPayload.config.items.water.artwork.materialUid,
+							conditionUid: 2008,
+							materialUid:
+								studioTestPayload.config.items[U.water].artwork.materialUid,
 						},
 					],
 				},
 				groups: [
-					"Water",
+					2001,
 				],
 				production: {
 					lines: [
 						{
 							...createLine({
-								uid: "line:water-production",
+								uid: 2011,
 							}),
 							outcome: {
 								type: "sequence",
 								outcome: [
 									{
 										type: "remove",
-										available: "has-water",
+										available: 2002,
 									},
 								],
 							},
-							uid: "production:water",
+							uid: 2010,
 							runtimeMs: 0,
 							ui: "default",
-							visible: "has-water",
-							runWhile: "has-water",
+							visible: 2002,
+							runWhile: 2002,
 						},
 					],
 				},
 				interval: [
 					{
-						uid: "interval",
+						uid: 2012,
 						intervalMs: 100,
 						type: "roll-set",
 						sets: [
 							{
 								type: "roll",
-								available: "outcome-only",
+								available: 2004,
 								weight: 1,
 								roll: [
 									{
@@ -75,7 +79,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 										outcome: [
 											{
 												type: "remove",
-												available: "has-water",
+												available: 2002,
 											},
 										],
 									},
@@ -86,11 +90,11 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 				],
 				interactions: [
 					{
-						uid: "interaction:4551bc04345cdc344e262198",
+						uid: 2013,
 						on: "apply" as const,
 						selector: {
 							type: "item",
-							itemUid: "water",
+							itemUid: U.water,
 						},
 						dragged: {
 							...OutcomePlanSchema.parse({
@@ -100,7 +104,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 									sets: [
 										{
 											type: "roll",
-											available: "interaction-only",
+											available: 2006,
 											weight: 1,
 											roll: [
 												{
@@ -108,7 +112,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 													outcome: [
 														{
 															type: "remove",
-															available: "has-water",
+															available: 2002,
 														},
 													],
 												},
@@ -126,25 +130,25 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 													type: "item",
 													subject: "self",
 													placement: "drop",
-													available: "has-water",
+													available: 2002,
 												},
 											],
 										},
 									],
 								})),
 							}),
-							available: "has-water",
+							available: 2002,
 						},
 					},
 				],
 				conditions: [
 					{
-						uid: "has-water",
+						uid: 2002,
 						title: "Has water",
 						root: {
 							type: "group" as const,
 							operator: "and" as const,
-							uid: "water-present",
+							uid: 2003,
 							title: "Water present",
 							children: [
 								{
@@ -153,7 +157,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 									query: {
 										selector: {
 											type: "item",
-											itemUid: "water",
+											itemUid: U.water,
 										},
 										distance: "any",
 									},
@@ -168,16 +172,28 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 						},
 					},
 					...[
-						"outcome-only",
-						"interaction-only",
-						"appearance-only",
-					].map((uid) => ({
+						{
+							uid: 2004,
+							title: "outcome-only",
+							rootUid: 2005,
+						},
+						{
+							uid: 2006,
+							title: "interaction-only",
+							rootUid: 2007,
+						},
+						{
+							uid: 2008,
+							title: "appearance-only",
+							rootUid: 2009,
+						},
+					].map(({ uid, title, rootUid }) => ({
 						uid,
-						title: uid,
+						title,
 						root: {
 							type: "group" as const,
 							operator: "and" as const,
-							uid: `water-present:${uid}`,
+							uid: rootUid,
 							title: "Water present",
 							children: [
 								{
@@ -186,7 +202,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 									query: {
 										selector: {
 											type: "item",
-											itemUid: "water",
+											itemUid: U.water,
 										},
 										distance: "any",
 									},
@@ -205,32 +221,37 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		},
 		groups: [
 			{
-				uid: "Water",
+				uid: 2001,
 				title: "Water",
 			},
 		],
 	});
-	config.items.observer = {
-		...structuredClone(config.items.water),
-		uid: "observer",
+	config.items[2014] = {
+		...structuredClone(config.items[U.water]),
+		uid: 2014,
 		title: "Observer",
 		interval: undefined,
 		artwork: {
-			...config.items.water.artwork,
-			alternatives: config.items.water.artwork.alternatives?.map((alternative) => ({
+			...config.items[U.water].artwork,
+			alternatives: config.items[U.water].artwork.alternatives?.map((alternative) => ({
 				...alternative,
-				conditionUid: "condition:water-present",
+				conditionUid: 2019,
 			})),
 		},
 		conditions: [
-			...timeConditions.conditions,
+			...timeConditions({
+				daytime: 2015,
+				daytimeRuleSet: 2016,
+				nighttime: 2017,
+				nighttimeRuleSet: 2018,
+			}).conditions,
 			{
-				uid: "condition:" + "water-present",
+				uid: 2019,
 				title: "Water arrangement",
 				root: {
 					type: "group" as const,
 					operator: "and" as const,
-					uid: "water-present",
+					uid: 2020,
 					title: "Water arrangement",
 					children: [
 						{
@@ -242,7 +263,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 									dy: 0,
 									expect: {
 										type: "item",
-										itemUid: "water",
+										itemUid: U.water,
 									},
 								},
 								{
@@ -250,7 +271,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 									dy: 0,
 									expect: {
 										type: "item",
-										itemUid: "water",
+										itemUid: U.water,
 									},
 								},
 								{
@@ -258,7 +279,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 									dy: -1,
 									expect: {
 										type: "group",
-										groupUid: "Water",
+										groupUid: 2001,
 									},
 								},
 								{
@@ -305,11 +326,11 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 				config: {
 					...config,
 					items: {
-						observer: config.items.observer,
+						[2014]: config.items[2014],
 					},
 					groups: [
 						{
-							uid: "Water",
+							uid: 2001,
 							title: "Water",
 						},
 					],
@@ -319,7 +340,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 	).rejects.toThrow(
 		JSON.stringify([
 			"items",
-			"observer",
+			"2014",
 			"conditions",
 			2,
 			"root",
@@ -334,9 +355,9 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 	expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([]);
 	const created = await Effect.runPromise(repository.createProjectFx(creation));
 	const saved = serializeGameConfigFn(created.config);
-	expect(saved.items.water.conditions).toEqual(config.items.water.conditions);
-	expect(saved.items.water.production?.lines[0].runtimeMs).toEqual(
-		config.items.water.production?.lines[0].runtimeMs,
+	expect(saved.items[U.water].conditions).toEqual(config.items[U.water].conditions);
+	expect(saved.items[U.water].production?.lines[0].runtimeMs).toEqual(
+		config.items[U.water].production?.lines[0].runtimeMs,
 	);
 
 	for (const patch of [
@@ -344,11 +365,11 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 			conditions: [],
 		},
 		...[
-			"outcome-only",
-			"interaction-only",
-			"appearance-only",
+			2004,
+			2006,
+			2008,
 		].map((conditionUid) => ({
-			conditions: config.items.water.conditions.filter(({ uid }) => uid !== conditionUid),
+			conditions: config.items[U.water].conditions.filter(({ uid }) => uid !== conditionUid),
 		})),
 	]) {
 		await expect(
@@ -360,14 +381,14 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 						...saved,
 						items: {
 							...saved.items,
-							water: {
-								...saved.items.water,
+							[U.water]: {
+								...saved.items[U.water],
 								...patch,
 							},
 						},
 						groups: [
 							{
-								uid: "Water",
+								uid: 2001,
 								title: "Water",
 							},
 						],
@@ -387,11 +408,11 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 				config: {
 					...saved,
 					items: {
-						observer: saved.items.observer,
+						[2014]: saved.items[2014],
 					},
 					groups: [
 						{
-							uid: "Water",
+							uid: 2001,
 							title: "Water",
 						},
 					],
@@ -400,7 +421,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		),
 	).rejects.toThrow("references missing");
 	expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(created);
-	const interval = config.items.water.interval?.[0];
+	const interval = config.items[U.water].interval?.[0];
 	if (interval === undefined) throw new Error("Missing timer pool");
 	const line = interval;
 	for (const { linePatch, path } of [
@@ -409,7 +430,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 				type: "roll-set",
 				sets: readOutcomeSetsFn(line).map((set) => ({
 					...set,
-					available: "missing-condition",
+					available: 999991,
 				})),
 			}),
 			path: [
@@ -427,7 +448,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 						...roll,
 						outcome: roll.outcome.map((outcome) => ({
 							...outcome,
-							available: "missing-condition",
+							available: 999991,
 						})),
 					})),
 				})),
@@ -449,7 +470,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					projectId: created.projectId,
 					expectedRevision: created.revision,
 					item: {
-						...config.items.water,
+						...config.items[U.water],
 						interval: [
 							{
 								...interval,
@@ -462,7 +483,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		).rejects.toThrow(
 			JSON.stringify([
 				"items",
-				"water",
+				String(U.water),
 				"interval",
 				0,
 				...path,
@@ -475,7 +496,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 	for (const { productionPatch, path } of [
 		{
 			productionPatch: {
-				available: "missing-condition",
+				available: 999991,
 			},
 			path: [
 				"available",
@@ -483,7 +504,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		},
 		{
 			productionPatch: {
-				visible: "missing-condition",
+				visible: 999991,
 			},
 			path: [
 				"visible",
@@ -496,12 +517,12 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					projectId: created.projectId,
 					expectedRevision: created.revision,
 					item: {
-						...config.items.water,
+						...config.items[U.water],
 						production: {
-							...config.items.water.production!,
+							...config.items[U.water].production!,
 							lines: [
 								{
-									...config.items.water.production!.lines[0],
+									...config.items[U.water].production!.lines[0],
 									...productionPatch,
 								},
 							],
@@ -512,7 +533,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		).rejects.toThrow(
 			JSON.stringify([
 				"items",
-				"water",
+				String(U.water),
 				"production",
 				"lines",
 				0,
@@ -524,22 +545,22 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		);
 	}
 
-	const preview = await Effect.runPromise(readItemDeleteImpactFx(created, "water"));
+	const preview = await Effect.runPromise(readItemDeleteImpactFx(created, U.water));
 	expect(preview.impact).toBeNull();
 	expect(
 		preview.blockers
-			.filter(({ path }) => path[1] === "observer")
+			.filter(({ path }) => path[1] === String(2014))
 			.map(({ path, forceDeletable }) => ({
 				path: path.join("."),
 				forceDeletable,
 			})),
 	).toEqual([
 		{
-			path: "items.observer.conditions.2.root.children.0.cells.0.expect.itemUid",
+			path: "items.2014.conditions.2.root.children.0.cells.0.expect.itemUid",
 			forceDeletable: false,
 		},
 		{
-			path: "items.observer.conditions.2.root.children.0.cells.1.expect.itemUid",
+			path: "items.2014.conditions.2.root.children.0.cells.1.expect.itemUid",
 			forceDeletable: false,
 		},
 	]);
@@ -552,7 +573,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 				repository.deleteItemFx({
 					projectId: created.projectId,
 					expectedRevision: created.revision,
-					itemUid: "water",
+					itemUid: U.water,
 					force,
 				}),
 			),
@@ -564,19 +585,19 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		repository.deleteItemFx({
 			projectId: created.projectId,
 			expectedRevision: created.revision,
-			itemUid: "observer",
+			itemUid: 2014,
 			force: false,
 		}),
 	);
 	const workspace = await Effect.runPromise(repository.readProjectFx(created.projectId));
 	if (workspace === null) throw new Error("Project disappeared after Item deletion.");
-	const ownPreview = await Effect.runPromise(readItemDeleteImpactFx(workspace, "water"));
+	const ownPreview = await Effect.runPromise(readItemDeleteImpactFx(workspace, U.water));
 	expect(ownPreview.blockers).toEqual([]);
 	const removed = await Effect.runPromise(
 		repository.deleteItemFx({
 			projectId: created.projectId,
 			expectedRevision: observerRemoved.revision,
-			itemUid: "water",
+			itemUid: U.water,
 			force: false,
 		}),
 	);

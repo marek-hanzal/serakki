@@ -79,12 +79,12 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 	readonly renderItemDetailFn?: (item: Item) => ReactNode;
 	readonly renderNonItemDetailFn?: (outcome: NonItemOutcome) => ReactNode;
 	readonly renderItemFn: (item: Item, eyebrow?: ReactNode) => ReactNode;
-	readonly renderSpaceReferenceFn?: (spaceUid: string, label: ReactNode) => ReactNode;
+	readonly renderSpaceReferenceFn?: (spaceUid: number, label: ReactNode) => ReactNode;
 }) => {
 	const { translate } = useGameTranslation();
 	const { translateCounterFn, translateItemFn, translateLineFn } = useGamePackTranslation();
 
-	const renderSpaceFn = (spaceUid: string, label: ReactNode) =>
+	const renderSpaceFn = (spaceUid: number, label: ReactNode) =>
 		renderSpaceReferenceFn?.(spaceUid, label) ?? label;
 	const renderNonItemFn = (item: NonItemOutcome): ReactNode =>
 		match(item)
@@ -112,7 +112,7 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 											{translateItemFn(
 												itemUid,
 												"title",
-												order.targetItemTitle ?? itemUid,
+												order.targetItemTitle ?? String(itemUid),
 											)}
 											{" · "}
 											{translate(BoardDistancePresentation[distance].label)}
@@ -124,7 +124,7 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 							{match(order)
 								.with(
 									{
-										lineUid: P.string,
+										lineUid: P.number,
 										title: P.string,
 									},
 									({ lineUid, title }) =>
@@ -195,7 +195,8 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 				},
 				({ counterUid, title }) => (
 					<span>
-						Transfer Counter · {translateCounterFn(counterUid, title ?? counterUid)}
+						Transfer Counter ·{" "}
+						{translateCounterFn(counterUid, title ?? String(counterUid))}
 					</span>
 				),
 			)
@@ -347,7 +348,7 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 	readonly renderNonItemDetailFn?: (outcome: NonItemOutcome) => ReactNode;
 	readonly renderItemFn: (item: Item, eyebrow?: ReactNode) => ReactNode;
 	readonly renderSetDetailFn?: (set: OutcomeProjection.Set<Item>) => ReactNode;
-	readonly renderSpaceReferenceFn?: (spaceUid: string, label: ReactNode) => ReactNode;
+	readonly renderSpaceReferenceFn?: (spaceUid: number, label: ReactNode) => ReactNode;
 }) => {
 	const { translate } = useGameTranslation();
 

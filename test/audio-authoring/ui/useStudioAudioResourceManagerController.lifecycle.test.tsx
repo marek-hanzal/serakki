@@ -21,6 +21,9 @@ import {
 	importedFn,
 	mountFn,
 } from "./useStudioAudioResourceManagerController.lifecycle.test/fixture";
+const Uids = {
+	bell: 6014,
+};
 
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
@@ -49,14 +52,14 @@ it("keeps a retired Music import failure out of the successor SFX library and ac
 			value: {
 				project: serializeProjectFn(importedFn(project)),
 				resourceUids: [
-					"bell",
+					Uids.bell,
 				],
 			},
 		});
 		expect(fixture.readFn().importPending).toBe(false);
 		expect(fixture.readFn().importError).toBeUndefined();
 		expect(fixture.readFn().resources.map(({ uid }) => uid)).toEqual([
-			"bell",
+			Uids.bell,
 		]);
 	} finally {
 		await fixture.cleanupFn();

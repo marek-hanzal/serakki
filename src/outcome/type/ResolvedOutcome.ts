@@ -1,3 +1,4 @@
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import type { AtmosphereOutcomeSchema } from "~/outcome/schema/AtmosphereOutcomeSchema";
 import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -29,20 +30,20 @@ export type ResolvedOutcome =
 export namespace ResolvedOutcome {
 	export interface CounterTransfer {
 		readonly type: "counter-transfer";
-		readonly ownerItemId: IdSchema.Type;
+		readonly ownerItemId: RuntimeIdSchema.Type;
 		readonly counterUid: IdSchema.Type;
 	}
 	export interface Order {
 		readonly type: "order";
 		/** Only authored Self may no-op after retirement; Query candidates remain exact targets. */
-		readonly selfItemId?: IdSchema.Type;
+		readonly selfItemId?: RuntimeIdSchema.Type;
 		readonly productionUid: OrderOutcomeSchema.Type["productionUid"];
 		/** Conditions retain the outer facts and the exact pre-effect Space context. */
 		readonly conditionRuntime: RuntimeSchema.Type;
 		readonly conditionContextRuntime?: RuntimeSchema.Type;
 		/** Query population and namespaces are pinned; application rechecks live admission. */
 		readonly candidates: readonly {
-			readonly itemId: IdSchema.Type;
+			readonly itemId: RuntimeIdSchema.Type;
 			readonly itemUid: IdSchema.Type;
 			readonly subject: RuntimeItemSchema.Type;
 			readonly origin: BoardLocationSchema.Type;
@@ -50,7 +51,7 @@ export namespace ResolvedOutcome {
 	}
 	export interface Atmosphere {
 		readonly type: "atmosphere";
-		readonly space: IdSchema.Type;
+		readonly space: RuntimeIdSchema.Type;
 		readonly atmosphereUid: IdSchema.Type;
 		readonly duration: AtmosphereOutcomeSchema.Type["duration"];
 	}
@@ -60,13 +61,13 @@ export namespace ResolvedOutcome {
 	}
 	export interface Replace {
 		readonly type: "replace";
-		readonly ownerItemId: IdSchema.Type;
+		readonly ownerItemId: RuntimeIdSchema.Type;
 		readonly itemUid: IdSchema.Type;
 	}
 	export type DropDestination =
 		| {
 				readonly type: "parent";
-				readonly originSpace: IdSchema.Type;
+				readonly originSpace: RuntimeIdSchema.Type;
 		  }
 		| {
 				readonly type: "space";
@@ -76,15 +77,15 @@ export namespace ResolvedOutcome {
 				readonly type: "inventory";
 				readonly owner: "self" | "interaction-target";
 				readonly spaceUid: IdSchema.Type;
-				readonly ownerItemId: IdSchema.Type;
+				readonly ownerItemId: RuntimeIdSchema.Type;
 		  }
 		| {
 				readonly type: "previous";
-				readonly space?: string;
+				readonly space?: RuntimeIdSchema.Type;
 		  };
 	export interface SelfDrop {
 		readonly type: "self-drop";
-		readonly ownerItemId: IdSchema.Type;
+		readonly ownerItemId: RuntimeIdSchema.Type;
 		readonly placement: PlacementSchema.Type;
 		readonly destination?: DropDestination;
 	}
@@ -93,12 +94,12 @@ export namespace ResolvedOutcome {
 		readonly type: "counter";
 		readonly counterUid: IdSchema.Type;
 		readonly delta: number;
-		readonly itemId: IdSchema.Type;
+		readonly itemId: RuntimeIdSchema.Type;
 		readonly itemUid: IdSchema.Type;
 	}
 	export interface Remove {
 		readonly type: "remove";
-		readonly ownerItemId: IdSchema.Type;
+		readonly ownerItemId: RuntimeIdSchema.Type;
 	}
 	export interface Playlist {
 		readonly type: "playlist";
@@ -106,21 +107,29 @@ export namespace ResolvedOutcome {
 	}
 	export interface Move {
 		readonly type: "move";
-		readonly ownerItemId: IdSchema.Type;
+		readonly ownerItemId: RuntimeIdSchema.Type;
 		readonly ownerItemUid: IdSchema.Type;
 		readonly target?: MoveOutcomeSchema.Type["target"];
 	}
 
 	export interface Inventory {
 		readonly type: "inventory";
-		readonly ownerItemId: IdSchema.Type;
+		readonly ownerItemId: RuntimeIdSchema.Type;
 		readonly spaceUid: IdSchema.Type;
 	}
-	export interface SpaceReset {
+	export type SpaceReset = {
 		readonly type: "space-reset";
-		readonly space: string;
 		readonly spaceUid: IdSchema.Type;
-	}
+	} & (
+		| {
+				readonly space: RuntimeIdSchema.Type;
+				readonly targetSpaceUid?: never;
+		  }
+		| {
+				readonly targetSpaceUid: IdSchema.Type;
+				readonly space?: never;
+		  }
+	);
 	export interface Item {
 		readonly type: "item";
 		readonly itemUid: IdSchema.Type;
@@ -130,9 +139,16 @@ export namespace ResolvedOutcome {
 		/** The addressed cell anchors ordinary nearest-empty placement. */
 		readonly target?: DropTargetSchema.Type;
 	}
-	export interface Space {
+	export type Space = {
 		readonly type: "space";
-		readonly space: string;
-		readonly spaceUid?: IdSchema.Type;
-	}
+	} & (
+		| {
+				readonly space: RuntimeIdSchema.Type;
+				readonly spaceUid?: never;
+		  }
+		| {
+				readonly spaceUid: IdSchema.Type;
+				readonly space?: never;
+		  }
+	);
 }

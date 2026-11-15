@@ -1,7 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids as U,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -34,7 +37,7 @@ it("admits only Artwork title writes and rejects stale replays without changing 
 		});
 	ownership.setProjectContextFn(project.projectId);
 	const input = {
-		artworkId: "item-water",
+		artworkId: U.waterArtwork,
 		title: "Water drop",
 		token: await readMcpProjectTokenFn(client),
 	};
@@ -68,7 +71,7 @@ it("admits only Artwork title writes and rejects stale replays without changing 
 		input,
 		{
 			...input,
-			artworkId: "hero",
+			artworkId: U.hero,
 			token: readMcpReceiptTokenFn(response),
 		},
 	]) {

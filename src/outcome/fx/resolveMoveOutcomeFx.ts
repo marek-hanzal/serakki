@@ -19,7 +19,7 @@ export const resolveMoveOutcomeFx = Effect.fnUntraced(function* ({
 			type: "move";
 		}
 	>;
-	readonly subjectItemId?: string;
+	readonly subjectItemId?: number;
 	readonly subject?: RuntimeItemSchema.Type;
 	readonly contextRuntime?: RuntimeSchema.Type;
 }) {

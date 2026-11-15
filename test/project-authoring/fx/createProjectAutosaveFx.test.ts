@@ -3,7 +3,10 @@ import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { TestClock } from "effect/testing";
 import { createProjectAutosaveFx } from "~/project-authoring/fx/createProjectAutosaveFx";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestPayload,
+	StudioTestUids as U,
+} from "~test/project-authoring/support/studioTestPayload";
 
 const snapshotFx = Effect.gen(function* () {
 	const repository = yield* createMemoryProjectRepositoryFx({
@@ -56,7 +59,7 @@ it.effect(
 				config: studioTestPayload.config,
 				resources: studioTestPayload.resources,
 			});
-			const item = project.config.itemById.get("water");
+			const item = project.config.itemById.get(U.water);
 			if (item === undefined) return yield* Effect.die(new Error("Missing Item fixture."));
 			armed = true;
 			const writing = yield* Effect.forkChild(

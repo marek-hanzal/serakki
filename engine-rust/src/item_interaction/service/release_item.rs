@@ -7,7 +7,7 @@ use crate::item_hold::ItemHold;
 pub enum ReleaseNoop {
     SourceRetired,
     AlreadyReleased,
-    SuccessorOwnsHold { hold_id: String },
+    SuccessorOwnsHold { hold_id: u64 },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -30,9 +30,7 @@ pub fn release(draft: &mut RuntimeDraft, hold: &ItemHold) -> ReleaseResult {
     match &item.item_hold_id {
         None => ReleaseResult::Noop(ReleaseNoop::AlreadyReleased),
         Some(hold_id) if *hold_id != hold.hold_id => {
-            ReleaseResult::Noop(ReleaseNoop::SuccessorOwnsHold {
-                hold_id: hold_id.clone(),
-            })
+            ReleaseResult::Noop(ReleaseNoop::SuccessorOwnsHold { hold_id: *hold_id })
         }
         Some(_) => {
             Rc::make_mut(&mut draft.state.items)[index].item_hold_id = None;

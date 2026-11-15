@@ -3,7 +3,7 @@ pub enum ActionLineFailure {
     NoProduction,
     AmbiguousProduction,
     Hidden {
-        production_uid: String,
-        condition_uid: String,
+        production_uid: u32,
+        condition_uid: u32,
     },
 }

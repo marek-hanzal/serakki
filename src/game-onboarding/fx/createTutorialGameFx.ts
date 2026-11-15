@@ -3,10 +3,12 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 import { Effect } from "effect";
 import { TutorialConfig } from "~/game-onboarding/constant/TutorialConfig";
 import { TutorialMedia } from "~/game-onboarding/constant/TutorialMedia";
+import { TutorialUid } from "~/game-onboarding/constant/TutorialUid";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { TutorialSpaceUid } from "~/game-onboarding/type/TutorialSpaceUid";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeCompiledGameConfigFn } from "~/game-config/fn/serializeCompiledGameConfigFn";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import type { StartSchema } from "~/game-start/schema/StartSchema";
@@ -19,10 +21,10 @@ export const createTutorialGameFx = Effect.fn("createTutorialGameFx")(function* 
 		time: 720,
 		currentSpaceUid: spaceUid,
 		initialSpaceUids:
-			spaceUid === "portal-camp-example"
+			spaceUid === TutorialUid.space.portalCamp
 				? [
 						spaceUid,
-						"portal-woodland-example",
+						TutorialUid.space.portalWoodland,
 					]
 				: [
 						spaceUid,
@@ -35,7 +37,7 @@ export const createTutorialGameFx = Effect.fn("createTutorialGameFx")(function* 
 	const session = yield* createGameWorkerClientFx({
 		sessionId: yield* yield* RuntimeIdentityFx,
 		open: {
-			config: serializeGameConfigFn(config),
+			config: serializeCompiledGameConfigFn(config),
 			initial: {
 				kind: "new",
 			},
@@ -56,7 +58,7 @@ export const createTutorialGameFx = Effect.fn("createTutorialGameFx")(function* 
 	const disposeFx = retireHostFx.pipe(
 		Effect.andThen(Effect.tryPromise(() => session.closeFn("discard"))),
 	);
-	const media = new Map(
+	const media = new Map<IdSchema.Type, string>(
 		TutorialMedia.map(({ uid, url }) => [
 			uid,
 			url,
@@ -71,7 +73,7 @@ export const createTutorialGameFx = Effect.fn("createTutorialGameFx")(function* 
 			uid,
 			type,
 		})),
-		getResourceUrlFn: (uid: string) => {
+		getResourceUrlFn: (uid: IdSchema.Type) => {
 			const url = media.get(uid);
 			if (url === undefined) throw new Error(`Tutorial resource ${uid} is unavailable.`);
 			return url;

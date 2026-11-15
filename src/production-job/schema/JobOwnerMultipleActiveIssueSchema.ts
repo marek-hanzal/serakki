@@ -1,14 +1,13 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
 
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 
-import { IdSchema } from "~/game-value/schema/IdSchema";
-
 /** One owner has more than one active runtime job. */
 export const JobOwnerMultipleActiveIssueSchema = z
 	.object({
-		ownerItemId: IdSchema,
-		jobIds: z.array(IdSchema).min(2),
+		ownerItemId: RuntimeIdSchema,
+		jobIds: z.array(RuntimeIdSchema).min(2),
 		type: RuntimeCheckIssueEnumSchema.extract([
 			"JobOwnerMultipleActive",
 		]),

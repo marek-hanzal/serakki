@@ -1,7 +1,10 @@
-import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
-/** Orders opaque gameplay identities by UTF-16 code units, independently of host locale. */
-export const compareRuntimeIdentityFn = (first: IdSchema.Type, second: IdSchema.Type) => {
+/** Canonical numeric order, shared by every engine and independent of host locale. */
+export const compareRuntimeIdentityFn = (
+	first: RuntimeIdSchema.Type,
+	second: RuntimeIdSchema.Type,
+) => {
 	if (first < second) return -1;
 	if (first > second) return 1;
 	return 0;

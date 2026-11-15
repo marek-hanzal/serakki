@@ -1,4 +1,7 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import {
+	InteractionTestUids as U,
+	interactionCheckpointFn,
+} from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -10,13 +13,35 @@ import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 
-const boardItem = (id: "source" | "target", itemId: "source" | "target", x: number) => ({
-	id: `runtime:${id}`,
-	itemUid: itemId,
+const L = {
+	ownerFirst: 601,
+	lateBlock: 602,
+	life: 701,
+	lifeAvailable: 702,
+	paid: 801,
+} as const;
+const R = {
+	source: {
+		id: 1001,
+		revision: 2001,
+	},
+	target: {
+		id: 1002,
+		revision: 2002,
+	},
+} as const;
+const boardItem = (
+	reference: {
+		readonly id: number;
+		readonly revision: number;
+	},
+	itemUid: number,
+	x: number,
+) => ({
+	...reference,
+	itemUid,
 	location: {
-		space: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
+		space: 1,
 		position: {
 			x,
 			y: 0,
@@ -27,9 +52,7 @@ const boardItem = (id: "source" | "target", itemId: "source" | "target", x: numb
 const interactionAttemptFx = () =>
 	Effect.gen(function* () {
 		const before = yield* readRuntimeFx();
-		const attempt = yield* Effect.result(
-			commitInteractionFx("runtime:source", "runtime:target"),
-		);
+		const attempt = yield* Effect.result(commitInteractionFx(1001, 1002));
 		return {
 			after: yield* readRuntimeFx(),
 			attempt,
@@ -44,24 +67,24 @@ const blockedOutputState = () =>
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
-		spaceUidByInstance: {
-			[readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})]: "home",
-		},
-		items: [
-			boardItem("source", "source", 0),
-			boardItem("target", "target", 1),
+		currentSpace: 1,
+		spaces: [
 			{
-				id: "runtime:blocker",
-				itemUid: "blocker",
+				id: 1,
+				ownerId: 0,
+				creatingDef: U.home,
+				activeDef: U.home,
+			},
+		],
+		items: [
+			boardItem(R.source, U.source, 0),
+			boardItem(R.target, U.target, 1),
+			{
+				id: 1003,
+				revision: 2003,
+				itemUid: U.blocker,
 				location: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
+					space: 1,
 					position: {
 						x: 2,
 						y: 0,
@@ -79,11 +102,11 @@ describe("Apply/Receive atomicity", () => {
 	] as const)("applies the %s owner's Outcomes before the counterparty", (on) => {
 		const config = createInteractionTestConfig({
 			rule: {
-				uid: "owner-first",
+				uid: L.ownerFirst,
 				on,
 				selector: {
 					type: "item",
-					itemUid: on === "apply" ? "target" : "source",
+					itemUid: on === "apply" ? U.target : U.source,
 				},
 				dragged: {
 					type: "sequence",
@@ -111,19 +134,19 @@ describe("Apply/Receive atomicity", () => {
 		});
 		config.counters = [
 			{
-				uid: "life",
+				uid: L.life,
 				title: "Life",
 			},
 		];
 		if (on === "receive") {
-			config.items.target.interactions = config.items.source.interactions;
-			delete config.items.source.interactions;
+			config.items[U.target].interactions = config.items[U.source].interactions;
+			delete config.items[U.source].interactions;
 		}
 		const result = Effect.runSync(
 			interactionAttemptFx().pipe(
 				useGameFx({
 					config,
-					state: blockedOutputState(),
+					checkpoint: interactionCheckpointFn(blockedOutputState()),
 				}),
 			),
 		);
@@ -138,11 +161,11 @@ describe("Apply/Receive atomicity", () => {
 				height: 1,
 			},
 			rule: {
-				uid: "interaction:924cd225c5f8cd3174be6799",
+				uid: L.lateBlock,
 				on: "apply" as const,
 				selector: {
 					type: "item",
-					itemUid: "target",
+					itemUid: U.target,
 				},
 				dragged: {
 					type: "sequence",
@@ -154,17 +177,17 @@ describe("Apply/Receive atomicity", () => {
 				},
 				receiver: {
 					type: "sequence",
-					available: "life-available",
+					available: L.lifeAvailable,
 					outcome: [
 						{
 							type: "counter",
-							counterUid: "life",
+							counterUid: L.life,
 							delta: -1,
 						},
 						{
 							type: "item",
 							subject: "item",
-							itemUid: "output",
+							itemUid: U.output,
 							placement: "drop",
 							quantity: {
 								min: 3,
@@ -177,32 +200,32 @@ describe("Apply/Receive atomicity", () => {
 		});
 		config.counters = [
 			{
-				uid: "life",
+				uid: L.life,
 				title: "Life",
 			},
 		];
-		config.items.target.counters = [
+		config.items[U.target].counters = [
 			{
-				uid: "life",
+				uid: L.life,
 				initial: 1,
 				min: 0,
 			},
 		];
-		config.items.source.conditions.push(
+		config.items[U.source].conditions.push(
 			ConditionSchema.parse({
-				uid: "life-available",
+				uid: L.lifeAvailable,
 				title: "Life available",
 				root: {
 					type: "counter",
-					counterUid: "life",
+					counterUid: L.life,
 					min: 1,
 				},
 			}),
 		);
-		config.items.source.production = {
+		config.items[U.source].production = {
 			lines: [
 				{
-					uid: "paid",
+					uid: L.paid,
 					title: "Paid",
 					ui: "default",
 					runtimeMs: 1000,
@@ -215,15 +238,15 @@ describe("Apply/Receive atomicity", () => {
 			],
 		};
 		const state = blockedOutputState();
-		const target = state.items.find(({ id }) => id === "runtime:target");
+		const target = state.items.find(({ id }) => id === 1002);
 		if (target === undefined) throw new Error("Missing target");
 		const withLife: StateSchema.Type = {
 			...state,
 			jobs: [
 				{
-					id: "job:source",
-					ownerItemId: "runtime:source",
-					productionUid: "paid",
+					id: 3001,
+					ownerItemId: 1001,
+					productionUid: L.paid,
 					durationMs: 1000,
 					remainingMs: 600,
 				},
@@ -233,7 +256,7 @@ describe("Apply/Receive atomicity", () => {
 					? {
 							...item,
 							counters: {
-								life: {
+								[L.life]: {
 									min: 0,
 									value: 1,
 								},
@@ -247,7 +270,7 @@ describe("Apply/Receive atomicity", () => {
 			interactionAttemptFx().pipe(
 				useGameFx({
 					config,
-					state: withLife,
+					checkpoint: interactionCheckpointFn(withLife),
 				}),
 			),
 		);

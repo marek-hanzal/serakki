@@ -8,6 +8,13 @@ import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import type { useStudioSfxManagerController } from "~/sfx-authoring/ui/useStudioSfxManagerController";
 import { createFixtureFn } from "~test/resource-authoring/ui/StudioVisualCatalog.shortcuts.test/fixture";
+const Uids = {
+	unusedSfx: 6047,
+
+	oldStart: 6045,
+
+	sharedSfx: 6046,
+};
 
 let current: useStudioSfxManagerController.Output | undefined;
 export const observeFn = (value: useStudioSfxManagerController.Output) => {
@@ -43,20 +50,29 @@ export const mountFn = async (
 						...before.config,
 						sfx: {
 							events: {
-								"job:started": "old-start",
-								"item:spawned": "shared-sfx",
+								"job:started": Uids.oldStart,
+								"item:spawned": Uids.sharedSfx,
 							},
 						},
 					},
 					resources: [
 						...before.resources.filter(({ type }) => type !== "sfx"),
 						...[
-							"old-start",
-							"shared-sfx",
-							"unused-sfx",
-						].map((uid) => ({
+							{
+								uid: Uids.oldStart,
+								title: "old-start",
+							},
+							{
+								uid: Uids.sharedSfx,
+								title: "shared-sfx",
+							},
+							{
+								uid: Uids.unusedSfx,
+								title: "unused-sfx",
+							},
+						].map(({ uid, title }) => ({
 							uid,
-							title: uid,
+							title,
 							type: "sfx" as const,
 							size: 1,
 							version: "1",

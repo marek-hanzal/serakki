@@ -8,8 +8,18 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { createPackageAudioFx } from "~/game-audio/fx/createPackageAudioFx";
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { createGameAudioHarnessFn } from "./createGameAudioRuntimeFx.test/fixture";
+
+const AudioTestUids = {
+	start: 7101,
+	storyPlaylist: 7102,
+	theme: 7201,
+	storyTrack: 7202,
+	cue: 7203,
+} as const;
+const U = AudioTestUids;
 
 const fileFn = (packageId: string, empty = false): GameDirectoryStorage.InstalledFile => ({
 	packageId,
@@ -20,7 +30,7 @@ const fileFn = (packageId: string, empty = false): GameDirectoryStorage.Installe
 	resourceSessionId: `${packageId}:resources`,
 	source: "bundled",
 	overridesBundled: false,
-	config: {
+	config: compileGameConfigFn({
 		...testGameDirectoryConfig,
 		meta: {
 			...testGameDirectoryConfig.meta,
@@ -30,44 +40,44 @@ const fileFn = (packageId: string, empty = false): GameDirectoryStorage.Installe
 			...(empty
 				? {}
 				: {
-						defaultPlaylistUid: "start",
+						defaultPlaylistUid: U.start,
 					}),
 
 			playlists: {
-				start: {
+				[U.start]: {
 					title: "Start",
 					tracks: [
-						"theme",
+						U.theme,
 					],
 				},
 
-				story: {
+				[U.storyPlaylist]: {
 					title: "Story",
 					tracks: [
-						"story",
+						U.storyTrack,
 					],
 				},
 			},
 		},
 		sfx: {
 			events: {
-				"job:started": "cue",
+				"job:started": U.cue,
 			},
 		},
-	},
+	}),
 	resources: [
 		{
-			uid: "theme",
+			uid: U.theme,
 			type: "music",
 			url: `https://audio.test/${packageId}/theme`,
 		},
 		{
-			uid: "story",
+			uid: U.storyTrack,
 			type: "music",
 			url: `https://audio.test/${packageId}/story`,
 		},
 		{
-			uid: "cue",
+			uid: U.cue,
 			type: "sfx",
 			url: `https://audio.test/${packageId}/cue`,
 		},
@@ -113,7 +123,7 @@ it("retains menu playback through same-package Game leases and rejects retired s
 			contentHash: "a".repeat(64),
 		};
 		const first = await Effect.runPromise(playback.acquireFx(identity));
-		await Effect.runPromise(first.setPlaylistFx("start"));
+		await Effect.runPromise(first.setPlaylistFx(U.start));
 		await Effect.runPromise(first.unlockFx);
 		await Effect.runPromise(
 			first.playFx([
@@ -136,7 +146,7 @@ it("retains menu playback through same-package Game leases and rejects retired s
 		expect(music.paused).toBe(false);
 		expect(music.load).toHaveBeenCalledTimes(loaded);
 		expect(releaseFx).not.toHaveBeenCalled();
-		await Effect.runPromise(first.setPlaylistFx("story"));
+		await Effect.runPromise(first.setPlaylistFx(U.storyPlaylist));
 		await Effect.runPromise(
 			second.playFx([
 				{
@@ -154,11 +164,11 @@ it("retains menu playback through same-package Game leases and rejects retired s
 		expect(native.audios.some((audio) => audio.src.endsWith("/cue") && !audio.paused)).toBe(
 			true,
 		);
-		await Effect.runPromise(second.setPlaylistFx("start"));
+		await Effect.runPromise(second.setPlaylistFx(U.start));
 		expect(native.createContext).toHaveBeenCalledOnce();
 		expect(readFx).toHaveBeenCalledOnce();
 		expect(native.audios.some((audio) => audio.src.endsWith("/story"))).toBe(false);
-		await Effect.runPromise(second.setPlaylistFx("story"));
+		await Effect.runPromise(second.setPlaylistFx(U.storyPlaylist));
 		await vi.waitFor(() =>
 			expect(
 				native.audios.some((audio) => audio.src.endsWith("/story") && !audio.paused),
@@ -218,7 +228,7 @@ it("keeps silent selections harmless and applies live menu volume before retirin
 				contentHash: "a".repeat(64),
 			}),
 		);
-		await Effect.runPromise(requested.setPlaylistFx("story"));
+		await Effect.runPromise(requested.setPlaylistFx(U.storyPlaylist));
 		await Effect.runPromise(requested.unlockFx);
 		await vi.waitFor(() =>
 			expect(

@@ -37,6 +37,8 @@ Atmosphere Rules retain the serialized `atmosphere-phase` type and contribute on
 
 Time Outcomes retain their exact `time` value, set/roll/leaf position and Condition references on the complete Line operation. `outcomeType: "time"` discovers every authored occurrence, including zero-chance or disabled branches. A scalar assignment creates no clock node, entity edge, Item producer or acquisition-flow output; it counts as configured behavior.
 
+Authored definition/resource UIDs in graph data are positive u32 numbers. Graph node, edge, operation, query, snapshot and continuation identities remain opaque strings. A catalogue node such as `item:101` encodes the numeric UID; local logic IDs encode numeric owner/local tuples such as `condition:[101,203]`. Consumers retain those opaque identities and use numeric UID fields or validated numeric components for authored lookups.
+
 Nodes use `item:<exact UID>`, `space:<exact UID>`, `atmosphere:<exact UID>` and `start`. A Space node is the single authored definition. Dynamic recipes use the separate `destination` kind: `destination:parent`, `destination:previous` and `destination:inventory:<exact Space UID>`. These namespaces cannot collide with arbitrary Space UIDs. Inventory nodes carry `spaceUid`; they describe an owner-specific destination recipe, never a shared runtime instance. The exact authored owner and occurrence stay on the operation and source path. A missing selected definition marks its node and Inventory recipe missing. Playlist targets use `playlist:<exact UID>` for every authored playlist; there is no implicit playlist node. Graph never resolves player history or creates runtime rooms.
 
 Item-local logic adds RuleSet and Condition nodes, including unused definitions. Their IDs use `kind:` followed by the JSON tuple `[ownerItemUid, localUid]`, encoded by [`readGraphLogicIdFn`](fn/readGraphLogicIdFn.ts). Nested source paths follow list positions while node and relationship identity survive reordering. Conditions contain their complete tree at `conditions[index].root`. Each group has its own UID and exact path through `children`. `condition-ruleset` connects the owning Condition to every authored group. Rule references start from the immediate group, or from the Condition itself for a primitive root. NOT stays on the corresponding group or Rule occurrence. Studio links open the owning Condition and exact nested group. These references neither evaluate runtime state nor create standalone operations.
@@ -134,7 +136,7 @@ Examples (focused tools omit the batch dispatch `kind`):
 ```text
 graph_search({query: "Candle", nodeKinds: ["item"]})
 graph_search({query: "item author alias", nodeKinds: ["item"]})
-graph_connections({from: "item:puppy", direction: "both"})
+graph_connections({from: "item:101", direction: "both"})
 graph_connections({from: "start", direction: "out", kinds: ["start-space"]})
 graph_operations({operationKinds: ["interaction"], filter: {on: "apply"}})
 graph_operations({filter: {outcomeType: "move"}})
@@ -142,8 +144,8 @@ graph_operations({operationKinds: ["interaction"], aggregate: {mode: "count"}})
 graph_operations({operationKinds: ["interaction"], aggregate: {mode: "group", by: "owner"}, limit: 10})
 graph_operations({operationKinds: ["line"], aggregate: {mode: "group", by: "lineTitle"}})
 graph_operations({operationKinds: ["line"], search: {text: "Digest", scope: "title"}, filter: {runtimeSeconds: {gt: 15}}})
-graph_path({from: "item:A", to: "item:B", direction: "both"})
-graph_flow({from: "item:A", to: "item:B", maxDepth: 5})
+graph_path({from: "item:101", to: "item:102", direction: "both"})
+graph_flow({from: "item:101", to: "item:102", maxDepth: 5})
 ```
 
 MCP defaults/maxima: depth 1/12 for traverse and 5/12 for path/flow, flow result limit 5/200 and other discovery result limits 50/200 (also inside batches), expansions 10,000/100,000 and cooperative timeout 1,000/5,000 ms. Studio Chain defaults to depth 5. Internal Studio queries retain their separate 3/12 depth and 100/1000 result defaults/maxima. Limits count unique returned edges for connection/traversal, paths for path queries, operations for operation listing, groups for grouping (count ignores result limit), nodes for search, and flows for operation-path search. Flow depth counts operations; structural depth counts relationships. Path responses can include up to depth × path-limit edges. Depth-limited frontiers remain partial. Ordering is deterministic by canonical identity except for node and operation search, which use stable relevance order; paths use breadth-first traversal and stable branch order.
@@ -189,7 +191,7 @@ An audit freezes one bounded scan, then pages matches in stable node-ID order; c
 graph_audit({audit: "dangling"})
 graph_audit({audit: "dangling", mode: "count"})
 graph_audit({audit: "source-only"})
-graph_flow({from: "item:A", to: "item:C"})
+graph_flow({from: "item:101", to: "item:103"})
 ```
 
 ## Studio, MCP and compatibility

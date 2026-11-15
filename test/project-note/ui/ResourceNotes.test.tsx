@@ -88,7 +88,7 @@ vi.mock("@tanstack/react-router", async (importOriginalFn) => ({
 	getRouteApi: () => ({
 		useParams: () => ({
 			projectId: "project-one",
-			resourceUid: "asset-water",
+			resourceUid: 402,
 		}),
 		useSearch: () => ({
 			filter: "unused",
@@ -228,11 +228,11 @@ describe("resource Notes", () => {
 		const created = state.notes[0];
 		expect(created).toMatchObject({
 			itemUids: [
-				"water",
+				101,
 			],
 			resourceUids: [
-				"asset-water",
-				"asset-wood",
+				402,
+				403,
 			],
 			content: "Art direction",
 		});
@@ -246,10 +246,10 @@ describe("resource Notes", () => {
 			createdAtMs: created.createdAtMs,
 			content: created.content,
 			itemUids: [
-				"water",
+				101,
 			],
 			resourceUids: [
-				"asset-wood",
+				403,
 			],
 		});
 	});
@@ -257,12 +257,12 @@ describe("resource Notes", () => {
 	it("keeps missing resource relationships visible and removable without a dangling navigation target", async () => {
 		state.notes = [
 			{
-				noteId: "missing",
+				noteId: 999991,
 				projectId: "project-one",
 				content: "Retained idea",
 				itemUids: [],
 				resourceUids: [
-					"missing-asset",
+					999994,
 				],
 				createdAtMs: 1,
 				updatedAtMs: 1,
@@ -271,7 +271,7 @@ describe("resource Notes", () => {
 		const container = await renderNotes(true);
 		expect(
 			container.querySelector('[data-ui="StudioNoteMissingResource"]')?.textContent,
-		).toContain("missing-asset");
+		).toContain("999994");
 		expect(
 			container.querySelector('[data-ui="StudioNote"] [data-ui="StudioNoteResourceLinks"] a'),
 		).toBeNull();
@@ -279,7 +279,7 @@ describe("resource Notes", () => {
 			container.querySelector('[data-ui="StudioNote"] [data-ui="StudioNoteUnlinkResource"]'),
 		);
 		expect(state.notes[0]).toMatchObject({
-			noteId: "missing",
+			noteId: 999991,
 			resourceUids: [],
 			content: "Retained idea",
 		});

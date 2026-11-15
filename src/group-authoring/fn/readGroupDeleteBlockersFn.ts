@@ -3,7 +3,7 @@ import { validateConfigReferencesFn } from "~/game-config-validation/fn/validate
 import type { GameConfig } from "~/game-config/type/GameConfig";
 
 /** Membership is removed with the Group; selectors remain authored references that must be changed first. */
-export const readGroupDeleteBlockersFn = (config: GameConfig, groupUid: string) =>
+export const readGroupDeleteBlockersFn = (config: GameConfig, groupUid: number) =>
 	validateConfigReferencesFn({
 		config: {
 			...config,

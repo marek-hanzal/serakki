@@ -1,41 +1,60 @@
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids } from "~test/production-job/support/jobTestConfig";
 import { existsWhen } from "~test/production-job/support/lineTestRuntime";
+
+export const BlockedUids = {
+	permit: 14,
+	result: 15,
+	blocked: 201,
+	ready: 202,
+	enable: 2001,
+	enableGroup: 2002,
+	daytime: 1001,
+} as const;
+export const BlockedIds = {
+	space: 1,
+	owner: 1001,
+	result: 1002,
+	buffer: 1003,
+	supply: 1004,
+	ownerRevision: 3001,
+	resultRevision: 3002,
+	bufferRevision: 3003,
+	supplyRevision: 3004,
+} as const;
 
 export type Blocker = "missing-input" | "rule";
 
 export const createBlockedStartFixture = (blocker: Blocker) => {
 	const base = createJobTestConfig();
-	const forge = base.items.forge;
+	const forge = base.items[JobTestUids.forge];
 	const material = {
 		type: "materials",
 		query: {
 			distance: "far" as const,
 			selector: {
 				type: "item",
-				itemUid: "water",
+				itemUid: JobTestUids.water,
 			},
 		},
 		quantity: 2,
 	};
 	const localLogic = {
 		conditions: [
-			...timeConditions.conditions,
+			...forge.conditions,
 			{
-				uid: "condition:fixture:fixture:0:enable",
+				uid: BlockedUids.enable,
 				title: "enable gate",
 				root: {
 					type: "group" as const,
 					operator: "and" as const,
-					uid: "ruleset:fixture:fixture:0:enable",
+					uid: BlockedUids.enableGroup,
 					title: "enable gate",
 					children: [
 						{
-							...existsWhen("permit"),
+							...existsWhen(BlockedUids.permit),
 							not: false,
 						},
 					],
@@ -57,35 +76,29 @@ export const createBlockedStartFixture = (blocker: Blocker) => {
 		},
 		items: {
 			...base.items,
-			permit: {
-				...timeConditions,
-				...base.items.tool,
-				uid: "permit",
-				...localLogic,
+			[BlockedUids.permit]: {
+				...base.items[JobTestUids.tool],
+				uid: BlockedUids.permit,
+				conditions: [],
 			},
-			result: {
-				...timeConditions,
-				...base.items.tool,
-				uid: "result",
-				...localLogic,
+			[BlockedUids.result]: {
+				...base.items[JobTestUids.tool],
+				uid: BlockedUids.result,
+				conditions: [],
 			},
-			forge: {
-				...timeConditions,
+			[JobTestUids.forge]: {
 				...forge,
 
 				production: {
 					lines: [
 						{
-							uid: "blocked",
+							uid: BlockedUids.blocked,
 							title: "Blocked",
 							description: "Blocked work",
 							input: [
 								material,
 							],
-							runWhile:
-								blocker === "rule"
-									? "condition:fixture:fixture:0:enable"
-									: "condition:daytime",
+							runWhile: blocker === "rule" ? BlockedUids.enable : BlockedUids.daytime,
 							outcome: {
 								type: "sequence",
 								outcome: [],
@@ -94,7 +107,7 @@ export const createBlockedStartFixture = (blocker: Blocker) => {
 							ui: "default",
 						},
 						{
-							uid: "ready",
+							uid: BlockedUids.ready,
 							title: "Ready",
 							description: "Ready work",
 							input: [],
@@ -114,9 +127,7 @@ export const createBlockedStartFixture = (blocker: Blocker) => {
 		groups: [],
 	});
 	const board = (x: number) => ({
-		space: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
+		space: BlockedIds.space,
 		position: {
 			x,
 			y: 0,
@@ -129,34 +140,35 @@ export const createBlockedStartFixture = (blocker: Blocker) => {
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
-		spaceUidByInstance: {
-			[readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})]: "home",
-		},
+		currentSpace: BlockedIds.space,
+		spaces: [
+			{
+				id: BlockedIds.space,
+				ownerId: 0,
+				creatingDef: JobTestUids.home,
+				activeDef: JobTestUids.home,
+			},
+		],
 		jobs: [],
 		items: [
 			{
-				id: "owner",
-				revision: "revision:owner",
-				item: config.items.forge,
+				id: BlockedIds.owner,
+				revision: BlockedIds.ownerRevision,
+				item: config.items[JobTestUids.forge],
 
 				location: board(0),
 			},
 			{
-				id: "result",
-				revision: "revision:result",
-				item: config.items.result,
+				id: BlockedIds.result,
+				revision: BlockedIds.resultRevision,
+				item: config.items[BlockedUids.result],
 
 				location: board(2),
 			},
 			{
-				id: "buffer",
-				revision: "revision:buffer",
-				item: config.items.water,
+				id: BlockedIds.buffer,
+				revision: BlockedIds.bufferRevision,
+				item: config.items[JobTestUids.water],
 
 				location: board(1),
 			},
@@ -164,14 +176,12 @@ export const createBlockedStartFixture = (blocker: Blocker) => {
 	};
 	if (blocker !== "missing-input") {
 		runtime.items.push({
-			id: "supply",
-			revision: "revision:supply",
-			item: config.items.water,
+			id: BlockedIds.supply,
+			revision: BlockedIds.supplyRevision,
+			item: config.items[JobTestUids.water],
 
 			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
+				space: BlockedIds.space,
 				position: {
 					x: 3,
 					y: 0,

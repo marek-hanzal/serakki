@@ -12,6 +12,11 @@ import {
 	rowFn,
 	slotFn,
 } from "./StudioSfxAssignment.lifecycle.test/fixture";
+const Uids = {
+	unusedSfx: 6047,
+
+	sharedSfx: 6046,
+};
 
 vi.mock("~/sfx-authoring/ui/useStudioSfxManagerController", async (original) => {
 	const actual =
@@ -52,8 +57,8 @@ it("routes an admitted library drag to the exact slot without changing unrelated
 				config: expect.objectContaining({
 					sfx: {
 						events: {
-							"job:started": "unused-sfx",
-							"item:spawned": "shared-sfx",
+							"job:started": Uids.unusedSfx,
+							"item:spawned": Uids.sharedSfx,
 						},
 					},
 				}),

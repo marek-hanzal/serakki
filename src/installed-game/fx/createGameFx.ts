@@ -48,11 +48,11 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 		const saveKey = {
 			packageId: loaded.descriptor.packageId,
 		};
-		const state = yield* readGameSaveStateFx({
+		const checkpoint = yield* readGameSaveStateFx({
 			saveKey,
 			version: loaded.payload.version,
 		});
-		const config = prepareGameConfigFn(loaded.payload.config);
+		const config = prepareGameConfigFn(loaded.payload.config, "compiled");
 		// These provisional reads seed this Worker; renderer bootstrap and accepted Settings writes own the global projections.
 		const playerPreferences = {
 			simpleMode: yield* (yield* SimpleModePreferences).readFx,
@@ -66,7 +66,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 			incidentStorage,
 			directory: loaded.descriptor,
 			config,
-			restored: state !== undefined,
+			restored: checkpoint !== undefined,
 			runRendererEffectFn,
 			sessionId,
 		});
@@ -76,13 +76,13 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 			open: {
 				config: loaded.payload.config,
 				initial:
-					state === undefined
+					checkpoint === undefined
 						? {
 								kind: "new",
 							}
 						: {
 								kind: "restore",
-								state,
+								checkpoint,
 							},
 				preferences: playerPreferences,
 				simulation: {
@@ -107,7 +107,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 							saveKey,
 							encodeSerakkiSaveFn({
 								version: loaded.payload.version,
-								state: request.state,
+								checkpoint: request.checkpoint,
 							}),
 							request.slot,
 						)
@@ -125,7 +125,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 				),
 		}).pipe(
 			Effect.mapError((cause) =>
-				state !== undefined && cause.code === "saved-state-rejected"
+				checkpoint !== undefined && cause.code === "saved-state-rejected"
 					? new GameSaveBootstrapError({
 							cause,
 							saveKey,
@@ -206,7 +206,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 						request: {
 							op: "save.validate",
 							payload: {
-								state: saved.state,
+								checkpoint: saved.checkpoint,
 							},
 						},
 					});

@@ -11,40 +11,40 @@
 
 namespace serakki {
 namespace {
-using TextSet = std::pmr::unordered_set<std::string_view>;
+using IdentitySet = std::pmr::unordered_set<RuntimeId>;
 struct PlacementKey {
-    std::string_view id, space;
+    RuntimeId id, space;
     Symbol uid;
     Position position;
     friend bool operator==(const PlacementKey &, const PlacementKey &) = default;
 };
 struct PlacementHash {
     std::size_t operator()(const PlacementKey &key) const noexcept {
-        auto hash = std::hash<std::string_view>{}(key.id);
+        auto hash = std::hash<RuntimeId>{}(key.id);
         const auto combine = [&hash](std::size_t value) {
             hash ^= value + static_cast<std::size_t>(0x9e3779b9U) + (hash << 6U) + (hash >> 2U);
         };
-        combine(std::hash<std::string_view>{}(key.space));
-        combine(key.uid.index);
+        combine(std::hash<RuntimeId>{}(key.space));
+        combine(key.uid.value);
         combine(static_cast<std::size_t>(key.position.x));
         combine(static_cast<std::size_t>(key.position.y));
         return hash;
     }
 };
-std::string_view participant(const EngineFact &fact) {
+RuntimeId participant(const EngineFact &fact) {
     return std::visit(
-        [](const auto &value) -> std::string_view {
+        [](const auto &value) -> RuntimeId {
             using Fact = std::decay_t<decltype(value)>;
             if constexpr (std::is_same_v<Fact, LifecycleSettled>) {
-                return value.item_id.text();
+                return value.item_id;
             } else if constexpr (std::is_same_v<Fact, GameEvent>) {
                 return std::visit(
-                    [](const auto &event) -> std::string_view {
+                    [](const auto &event) -> RuntimeId {
                         using Event = std::decay_t<decltype(event)>;
                         if constexpr (std::is_same_v<Event, CounterChanged>) {
-                            return event.item_id.text();
+                            return event.item_id;
                         } else if constexpr (std::is_same_v<Event, ItemRemoved>) {
-                            return event.snapshot->item.id.text();
+                            return event.snapshot->item.id;
                         } else {
                             return {};
                         }
@@ -67,47 +67,45 @@ PagedArray<GameEvent> project_committed_facts(const RuntimeState &before, const 
     if (facts.empty() && before.current_space == after.current_space) {
         return events;
     }
-    TextSet requested(memory.get()), previous(memory.get()), final(memory.get()),
+    IdentitySet requested(memory.get()), previous(memory.get()), final(memory.get()),
         captured(memory.get());
-    TextSet live_jobs(memory.get()), settled_jobs(memory.get());
+    IdentitySet live_jobs(memory.get()), settled_jobs(memory.get());
     for (const auto &fact : facts) {
         const auto id = participant(fact);
-        // An explicit empty identity is a valid replay value, so presence cannot
-        // be inferred from string length. Only default string_view is the sentinel.
-        if (id.data() != nullptr) {
+        if (id != 0) {
             requested.insert(id);
         }
         if (const auto *event = std::get_if<GameEvent>(&fact)) {
             if (const auto *completed = std::get_if<JobCompleted>(event)) {
-                settled_jobs.insert(completed->job.job_id.text());
+                settled_jobs.insert(completed->job.job_id);
             } else if (const auto *aborted = std::get_if<JobAborted>(event)) {
-                settled_jobs.insert(aborted->job.job_id.text());
+                settled_jobs.insert(aborted->job.job_id);
             }
         }
     }
     std::uint64_t work = 0;
     for (std::size_t ordinal = 0;
          ordinal < before.item_count() && previous.size() < requested.size(); ++ordinal) {
-        const auto id = before.item(ordinal).id.text();
+        const auto id = before.item(ordinal).id;
         if (requested.contains(id)) {
             previous.insert(id);
         }
         ++work;
     }
     for (std::size_t ordinal = 0; ordinal < after.jobs.size(); ++ordinal) {
-        live_jobs.insert(after.jobs.at(ordinal).id.text());
+        live_jobs.insert(after.jobs.at(ordinal).id);
     }
     bool final_ready = false;
-    const auto final_member = [&](const IdentityText &id) {
+    const auto final_member = [&](RuntimeId id) {
         if (!final_ready) {
             final.reserve(after.item_count());
             for (std::size_t ordinal = 0; ordinal < after.item_count(); ++ordinal) {
-                final.insert(after.item(ordinal).id.text());
+                final.insert(after.item(ordinal).id);
                 ++work;
             }
             final_ready = true;
         }
-        return final.contains(id.text());
+        return final.contains(id);
     };
     std::pmr::unordered_set<PlacementKey, PlacementHash> placements(memory.get());
     bool placements_ready = false;
@@ -116,14 +114,13 @@ PagedArray<GameEvent> project_committed_facts(const RuntimeState &before, const 
             placements.reserve(after.item_count());
             for (std::size_t ordinal = 0; ordinal < after.item_count(); ++ordinal) {
                 const auto &item = after.item(ordinal);
-                placements.insert(
-                    {item.id.text(), item.space.text(), item.item_uid, item.position()});
+                placements.insert({item.id, item.space, item.item_uid, item.position()});
                 ++work;
             }
             placements_ready = true;
         }
-        return placements.contains({event.item_id.text(), event.location.space.text(),
-                                    event.item_uid, event.location.position});
+        return placements.contains(
+            {event.item_id, event.location.space, event.item_uid, event.location.position});
     };
     Symbol destroyed;
     if (before.current_space != after.current_space &&
@@ -142,9 +139,9 @@ PagedArray<GameEvent> project_committed_facts(const RuntimeState &before, const 
     }
     for (auto cursor = facts.rbegin(); cursor != facts.rend(); ++cursor) {
         if (const auto *lifecycle = std::get_if<LifecycleSettled>(&*cursor)) {
-            if (previous.contains(lifecycle->item_id.text()) && lifecycle->visible &&
+            if (previous.contains(lifecycle->item_id) && lifecycle->visible &&
                 !final_member(lifecycle->item_id) &&
-                (!lifecycle->successor_id.present() || !final_member(lifecycle->successor_id))) {
+                (!(lifecycle->successor_id != 0) || !final_member(lifecycle->successor_id))) {
                 events.push_back(ItemDisappeared{lifecycle->location.space, lifecycle->item_id,
                                                  lifecycle->item_uid, lifecycle->location});
             }
@@ -157,14 +154,13 @@ PagedArray<GameEvent> project_committed_facts(const RuntimeState &before, const 
             [&](const auto &value) {
                 using Event = std::decay_t<decltype(value)>;
                 if constexpr (std::is_same_v<Event, JobStarted>) {
-                    return live_jobs.contains(value.job.job_id.text()) ||
-                           settled_jobs.contains(value.job.job_id.text());
+                    return live_jobs.contains(value.job.job_id) ||
+                           settled_jobs.contains(value.job.job_id);
                 } else if constexpr (std::is_same_v<Event, CounterChanged>) {
-                    return previous.contains(value.item_id.text()) || final_member(value.item_id);
+                    return previous.contains(value.item_id) || final_member(value.item_id);
                 } else if constexpr (std::is_same_v<Event, ItemRemoved>) {
                     const auto &id = value.snapshot->item.id;
-                    return previous.contains(id.text()) && !final_member(id) &&
-                           captured.insert(id.text()).second;
+                    return previous.contains(id) && !final_member(id) && captured.insert(id).second;
                 } else if constexpr (std::is_same_v<Event, ItemSpawned> ||
                                      std::is_same_v<Event, ItemPlaced>) {
                     return final_placement(value);

@@ -33,7 +33,7 @@ it("retires an old result cursor through catalog shrink and return to an earlier
 		}),
 	);
 	await keyFn(picker.input, "Enter");
-	expect(picker.onChangeFn).toHaveBeenCalledExactlyOnceWith("beta");
+	expect(picker.onChangeFn).toHaveBeenCalledExactlyOnceWith(12);
 	await act(async () =>
 		picker.renderFn({
 			options,
@@ -56,10 +56,10 @@ it("retires an old result cursor through catalog shrink and return to an earlier
 	await keyFn(picker.input, "Enter");
 	expect(picker.onChangeFn.mock.calls).toEqual([
 		[
-			"beta",
+			12,
 		],
 		[
-			"alpha",
+			11,
 		],
 	]);
 });
@@ -118,15 +118,15 @@ it("rejects queued option clicks after catalog replacement or clearing the selec
 	if (queuedBeta === undefined || queuedBeta === null)
 		throw new Error("Missing nested Beta consumer after search.");
 	await act(async () => queuedBeta.click());
-	expect(picker.onChangeFn).toHaveBeenCalledExactlyOnceWith("");
+	expect(picker.onChangeFn).toHaveBeenCalledExactlyOnceWith(0);
 	expect(optionButtonsFn()).toHaveLength(0);
 	await act(async () =>
 		picker.renderFn({
-			value: "",
+			value: 0,
 		}),
 	);
 	await act(async () => vi.advanceTimersByTime(300));
 	await keyFn(picker.input, "Enter");
 	expect(picker.input.value).toBe("");
-	expect(picker.onChangeFn).toHaveBeenCalledExactlyOnceWith("");
+	expect(picker.onChangeFn).toHaveBeenCalledExactlyOnceWith(0);
 });

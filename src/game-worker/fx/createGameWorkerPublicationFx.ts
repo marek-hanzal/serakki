@@ -1,6 +1,6 @@
 import { Clock, Deferred, Effect } from "effect";
 import { isMatching, match, P } from "ts-pattern";
-import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { ConditionPlansFx } from "~/condition/context/ConditionPlansFx";
@@ -50,7 +50,7 @@ export namespace createGameWorkerPublicationFx {
 		readonly readBoardEpochFn: () => number;
 		readonly readDetailFn: () => {
 			readonly watchId: number | null;
-			readonly ownerItemId: IdSchema.Type | null;
+			readonly ownerItemId: RuntimeIdSchema.Type | null;
 		};
 	}
 }
@@ -128,8 +128,8 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 		}
 		const retired =
 			runtime.currentSpace !== old.currentSpace ||
-			runtime.spaceUidByInstance[runtime.currentSpace] !==
-				old.spaceUidByInstance[old.currentSpace] ||
+			runtime.spaces.find((row) => row.id === runtime.currentSpace)?.activeDef !==
+				old.spaces.find((row) => row.id === old.currentSpace)?.activeDef ||
 			transition.events.some(
 				isMatching({
 					type: "space:reset",

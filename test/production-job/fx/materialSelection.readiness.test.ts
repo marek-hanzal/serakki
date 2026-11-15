@@ -10,7 +10,7 @@ import { readGameDetailViewFx } from "~/game-view/fx/readGameDetailViewFx";
 import { readBoardLineStatusFx } from "~/studio-board/fx/readBoardLineStatusFx";
 import {
 	createConfigFn,
-	target,
+	MaterialSelectionUids,
 	spawnOwnerFx,
 	spawnWaterFx,
 } from "./materialSelection.test/fixture";
@@ -18,14 +18,19 @@ import {
 it("projects paid Production work while Interval-only owners expose no work", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
-			yield* spawnOwnerFx();
+			const owner = yield* spawnOwnerFx();
+			const target = {
+				ownerItemId: owner.id,
+				productionUid: MaterialSelectionUids.work,
+				inputIndex: 0,
+			};
 			const initial = yield* readRuntimeFx();
-			const line = initial.items.find(({ id }) => id === "owner")?.item.production?.lines[0];
+			const line = initial.items.find(({ id }) => id === owner.id)?.item.production?.lines[0];
 			if (line === undefined) throw new Error("Expected the owner's authored Line.");
 			const intervalOnly: RuntimeSchema.Type = {
 				...initial,
 				items: initial.items.map((item) =>
-					item.id === "owner"
+					item.id === owner.id
 						? {
 								...item,
 								item: {
@@ -33,7 +38,7 @@ it("projects paid Production work while Interval-only owners expose no work", ()
 									production: undefined,
 									interval: [
 										{
-											uid: "observe",
+											uid: MaterialSelectionUids.observe,
 											intervalMs: 100,
 											type: "sequence",
 											outcome: [],
@@ -49,7 +54,7 @@ it("projects paid Production work while Interval-only owners expose no work", ()
 					watchId: 1,
 					subject: {
 						kind: "instance",
-						itemId: "owner",
+						itemId: owner.id,
 					},
 					runtime: intervalOnly,
 				}),
@@ -59,14 +64,14 @@ it("projects paid Production work while Interval-only owners expose no work", ()
 			});
 			expect(
 				yield* readBoardLineStatusFx({
-					ownerItemId: "owner",
+					ownerItemId: owner.id,
 					runtime: intervalOnly,
 				}),
 			).toMatchObject({
 				jobs: [],
 				lines: [],
 			});
-			yield* spawnWaterFx("selected");
+			const selected = yield* spawnWaterFx();
 			yield* startProductionLineFx(target);
 			yield* modifyRuntimeFx((runtime) =>
 				Effect.succeed([
@@ -74,7 +79,7 @@ it("projects paid Production work while Interval-only owners expose no work", ()
 					{
 						...runtime,
 						items: runtime.items.map((item) =>
-							item.id === "owner"
+							item.id === owner.id
 								? {
 										...item,
 										item: {
@@ -84,7 +89,7 @@ it("projects paid Production work while Interval-only owners expose no work", ()
 												lines: item.item.production!.lines.map(
 													(production) => ({
 														...production,
-														runWhile: "condition:nighttime",
+														runWhile: MaterialSelectionUids.nighttime,
 													}),
 												),
 											},
@@ -96,7 +101,7 @@ it("projects paid Production work while Interval-only owners expose no work", ()
 				] as const),
 			);
 			const paused = yield* readBoardLineStatusFx({
-				ownerItemId: "owner",
+				ownerItemId: owner.id,
 				runtime: yield* readRuntimeFx(),
 			});
 			expect(paused.jobs[0]).toMatchObject({
@@ -105,7 +110,7 @@ it("projects paid Production work while Interval-only owners expose no work", ()
 				blockers: [
 					{
 						type: "availability-unmet",
-						conditionUid: "condition:nighttime",
+						conditionUid: MaterialSelectionUids.nighttime,
 					},
 				],
 			});
@@ -118,7 +123,7 @@ it("projects paid Production work while Interval-only owners expose no work", ()
 					{
 						...runtime,
 						items: runtime.items.map((item) =>
-							item.id === "owner"
+							item.id === owner.id
 								? {
 										...item,
 										item: {
@@ -143,7 +148,7 @@ it("projects paid Production work while Interval-only owners expose no work", ()
 				watchId: 2,
 				subject: {
 					kind: "instance",
-					itemId: "owner",
+					itemId: owner.id,
 				},
 				runtime: yield* readRuntimeFx(),
 			});
@@ -156,9 +161,9 @@ it("projects paid Production work while Interval-only owners expose no work", ()
 				elapsedMs: 100,
 			});
 			const paid = yield* readRuntimeFx();
-			expect(paid.items.find((item) => item.id === "selected")).toBeUndefined();
+			expect(paid.items.find((item) => item.id === selected.id)).toBeUndefined();
 			const status = yield* readBoardLineStatusFx({
-				ownerItemId: "owner",
+				ownerItemId: owner.id,
 				runtime: paid,
 			});
 			expect(status.jobs).toHaveLength(1);

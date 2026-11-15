@@ -77,7 +77,7 @@ function MobileHomeContent() {
 					<MobileBear />
 					<ArtworkImage
 						className="drop-shadow-[0_10px_15px_color-mix(in_srgb,var(--color-media)_43.922%,transparent)] absolute w-[38%] h-[38%] left-[-3%] bottom-0 rotate-[-7deg]"
-						src={readWebsiteResourceUrlFn("healing-kit")}
+						src={readWebsiteImageSourceFn("Healing Kit")}
 						width="512"
 						height="512"
 						loading="lazy"
@@ -275,7 +275,7 @@ function MobileCuriosity() {
 			<div className="mobile-curiosity-scene relative w-[min(100%,_300px)] mt-[20px] mb-0 isolate aspect-square mx-auto">
 				<ArtworkImage
 					className="w-[30%] h-[30%] left-[-7%] top-0 rotate-[-16deg] absolute object-contain drop-shadow-[0_10px_12px_color-mix(in_srgb,var(--color-ink)_12.549%,transparent)]"
-					src={readWebsiteResourceUrlFn("flint-and-steel")}
+					src={readWebsiteImageSourceFn("Flint And Steel")}
 					width="512"
 					height="512"
 					loading="lazy"
@@ -288,7 +288,7 @@ function MobileCuriosity() {
 				/>
 				<ArtworkImage
 					className="w-[32%] h-[32%] bottom-[2%] left-[-4%] rotate-[-8deg] absolute object-contain drop-shadow-[0_10px_12px_color-mix(in_srgb,var(--color-ink)_12.549%,transparent)]"
-					src={readWebsiteResourceUrlFn("firewood")}
+					src={readWebsiteImageSourceFn("Firewood")}
 					width="512"
 					height="512"
 					loading="lazy"
@@ -296,7 +296,7 @@ function MobileCuriosity() {
 				/>
 				<ArtworkImage
 					className="w-[45%] h-[45%] bottom-[-2%] left-[26%] absolute object-contain drop-shadow-[0_10px_12px_color-mix(in_srgb,var(--color-ink)_12.549%,transparent)]"
-					src={readWebsiteResourceUrlFn("burning-campfire")}
+					src={readWebsiteImageSourceFn("Burning Campfire")}
 					width="512"
 					height="512"
 					loading="lazy"

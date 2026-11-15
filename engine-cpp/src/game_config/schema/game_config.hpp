@@ -1,7 +1,6 @@
 #pragma once
 
 #include "condition/schema/condition_program.hpp"
-#include "engine_symbol/service/symbol_table.hpp"
 #include "game_start/schema/start_spec.hpp"
 #include "item_apply_receive/schema/interaction.hpp"
 #include "item_location/schema/board_location.hpp"
@@ -12,10 +11,12 @@
 #include <memory_resource>
 #include <nlohmann/json.hpp>
 #include <span>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace serakki {
-
+class RuntimeMemory;
 struct InitialCounter {
     Symbol uid;
     CounterState state;
@@ -25,7 +26,6 @@ struct ItemDefinition {
         : groups(memory), counters(memory), conditions(memory), intervals(std::in_place, memory),
           interactions(std::in_place, memory) {}
     Symbol uid;
-    const nlohmann::ordered_json *source{};
     std::pmr::vector<Symbol> groups;
     std::pmr::vector<InitialCounter> counters;
     std::pmr::vector<ConditionProgram> conditions;
@@ -43,7 +43,7 @@ struct SpaceOccupant {
 struct SpaceDefinition {
     explicit SpaceDefinition(std::pmr::memory_resource *memory)
         : mask(memory), board(std::in_place, memory) {}
-    Symbol uid, atmosphere_uid, global_instance;
+    Symbol uid, atmosphere_uid;
     std::uint64_t width{}, height{};
     std::pmr::vector<Position> mask;
     std::expected<std::pmr::vector<SpaceOccupant>, ProgramDiagnostic> board;
@@ -59,19 +59,15 @@ struct AtmosphereDefinition {
     std::pmr::vector<AtmospherePhase> phases;
 };
 
-// Definitions and programs become immutable after construction. Symbols retain
-// Config vocabulary only; dynamic runtime identities use pooled IdentityText values.
+// Only functional prepared data survives construction. Numeric AuthorUIDs are
+// exact supplied words; sparse large UIDs never size a dense allocation.
 class GameConfig {
   public:
-    GameConfig(nlohmann::ordered_json source, std::shared_ptr<SymbolTable> symbols,
-               std::shared_ptr<RuntimeMemory> memory);
+    GameConfig(nlohmann::ordered_json source, std::shared_ptr<RuntimeMemory> memory);
     GameConfig(const GameConfig &) = delete;
     GameConfig &operator=(const GameConfig &) = delete;
     GameConfig(GameConfig &&) = delete;
     GameConfig &operator=(GameConfig &&) = delete;
-
-    [[nodiscard]] SymbolTable &symbols() const noexcept { return *symbols_; }
-    [[nodiscard]] const nlohmann::ordered_json &source() const noexcept { return source_; }
     [[nodiscard]] const ItemDefinition *item(Symbol uid) const noexcept;
     [[nodiscard]] const SpaceDefinition *space(Symbol uid) const noexcept;
     [[nodiscard]] const AtmosphereDefinition *atmosphere(Symbol uid) const noexcept;
@@ -79,7 +75,7 @@ class GameConfig {
     [[nodiscard]] bool has_group(Symbol uid) const noexcept;
     [[nodiscard]] bool has_playlist(Symbol uid) const noexcept;
     [[nodiscard]] Symbol default_playlist_uid() const noexcept { return default_playlist_uid_; }
-    [[nodiscard]] Symbol home_instance() const noexcept { return start_.current_space_instance; }
+    [[nodiscard]] const std::shared_ptr<RuntimeMemory> &memory() const noexcept { return memory_; }
     [[nodiscard]] const StartSpec &start() const noexcept { return start_; }
     [[nodiscard]] std::span<const SpaceDefinition> spaces() const noexcept { return spaces_; }
     [[nodiscard]] std::uint32_t max_condition_depth() const noexcept {
@@ -88,16 +84,14 @@ class GameConfig {
 
   private:
     std::shared_ptr<RuntimeMemory> memory_;
-    std::shared_ptr<SymbolTable> symbols_;
-    nlohmann::ordered_json source_;
     std::pmr::vector<ItemDefinition> items_;
     std::pmr::vector<SpaceDefinition> spaces_;
     std::pmr::vector<AtmosphereDefinition> atmospheres_;
-    std::pmr::vector<std::uint32_t> item_slots_, space_slots_, atmosphere_slots_;
-    std::pmr::vector<bool> counter_members_, group_members_, playlist_members_;
+    std::pmr::unordered_map<std::uint32_t, std::uint32_t> item_slots_, space_slots_,
+        atmosphere_slots_;
+    std::pmr::unordered_set<std::uint32_t> counter_members_, group_members_, playlist_members_;
     Symbol default_playlist_uid_;
     StartSpec start_;
     std::uint32_t max_condition_depth_{};
 };
-
 } // namespace serakki

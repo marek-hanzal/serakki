@@ -10,7 +10,7 @@ export const readBoardAtmosphereFn = ({
 	readonly config: GameConfig;
 	readonly environment: GameViewSchema.Environment;
 }): AtmosphereEnvironment => {
-	const readLightingFn = (uid: string | null) =>
+	const readLightingFn = (uid: number | null) =>
 		config.atmospheres.find((definition) => definition.uid === uid)?.lighting;
 	const transition = environment.transition;
 	return {

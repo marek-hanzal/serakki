@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { BoardCommandStepSchema } from "~/studio-board/schema/BoardCommandStepSchema";
 import { BoardCommandRequestFailureSchema } from "~/studio-board/schema/BoardCommandRequestFailureSchema";
 const SettledBatchSchema = z
@@ -14,7 +14,7 @@ const SettledBatchSchema = z
 			.array(
 				z
 					.object({
-						id: IdSchema,
+						id: OpaqueIdSchema,
 						dataUrl: z.string().max(24 * 1024 * 1024),
 					})
 					.strict(),
@@ -34,7 +34,7 @@ export const BoardCommandBatchResultSchema = z
 					.array(
 						z
 							.object({
-								id: IdSchema,
+								id: OpaqueIdSchema,
 								dataUrl: z.string(),
 							})
 							.strict(),

@@ -5,12 +5,17 @@ import { describe, expect, it } from "vitest";
 import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import { lineRunRuntime, lineRunTestConfig } from "~test/production-job/support/lineRunTestRuntime";
+import {
+	lineRunRuntime,
+	lineRunTestConfig,
+	LineRunTestUids,
+	LineRunRuntimeIds,
+} from "~test/production-job/support/lineRunTestRuntime";
 
 const resolveFx = (runtime: ReturnType<typeof lineRunRuntime>) => {
 	return resolveLineRunFx({
-		ownerItemId: "runtime:workshop",
-		productionUid: "line:workshop:build",
+		ownerItemId: LineRunRuntimeIds.workshop,
+		productionUid: LineRunTestUids.build,
 		runtime,
 	}).pipe(Effect.provideService(GameConfigFx, prepareGameConfigFn(lineRunTestConfig)));
 };
@@ -43,9 +48,11 @@ describe("resolveLineRunFx", () => {
 		expect(blocked.runWhile).toMatchObject({
 			active: false,
 			hint: "Remove the blocker.",
-			ruleSetUid: "ruleset:ready",
+			ruleSetUid: LineRunTestUids.workshopLogic.readyGroup,
 		});
-		expect(blockedRuntime.items.filter(({ item }) => item.uid === "water")).toHaveLength(3);
+		expect(
+			blockedRuntime.items.filter(({ item }) => item.uid === LineRunTestUids.water),
+		).toHaveLength(3);
 	});
 
 	it("forces nested rule queries to use the explicit snapshot", () => {

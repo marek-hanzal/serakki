@@ -22,7 +22,6 @@ InputPlans resolve_inputs(const RuntimeState &state, const RuntimeItem &owner,
     if (state.item_count() > std::numeric_limits<std::uint32_t>::max()) {
         throw std::length_error("Material population exceeds runtime ordinal storage");
     }
-    std::pmr::unordered_map<std::string_view, std::uint32_t> identities(memory.get());
     std::pmr::vector<std::pmr::vector<std::uint32_t>> candidates(memory.get());
     candidates.reserve(line.input.size());
     for (const auto &input : line.input) {
@@ -30,13 +29,13 @@ InputPlans resolve_inputs(const RuntimeState &state, const RuntimeItem &owner,
             throw EngineError(ErrorCode::invalid_runtime, "Material quantity must be positive.");
         }
         auto &selected = candidates.emplace_back();
-        for (std::size_t ordinal = 0; ordinal < state.item_count(); ++ordinal) {
+        const auto collect = [&](std::size_t ordinal) {
             ++plans.candidate_visits;
             const auto &item = state.item(ordinal);
             if (item.id == owner.id || !item.is_available() ||
                 !matches_distance(input.query.distance, owner.space, owner.position(), item.space,
                                   item.position()))
-                continue;
+                return;
             const auto *definition = config.item(item.item_uid);
             if (!definition)
                 throw EngineError(ErrorCode::invalid_runtime, "Material definition is missing.");
@@ -55,6 +54,16 @@ InputPlans resolve_inputs(const RuntimeState &state, const RuntimeItem &owner,
             }
             if (matches)
                 selected.push_back(static_cast<std::uint32_t>(ordinal));
+        };
+        const auto board = input.query.distance != QueryDistance::spaces
+                               ? state.board_ordinals(owner.space, config)
+                               : std::nullopt;
+        if (board) {
+            for (const auto ordinal : *board)
+                collect(ordinal);
+        } else {
+            for (std::size_t ordinal = 0; ordinal < state.item_count(); ++ordinal)
+                collect(ordinal);
         }
         const auto rank = [&](const RuntimeItem &item) {
             const auto dx = owner.x > item.x ? owner.x - item.x : item.x - owner.x;
@@ -68,10 +77,6 @@ InputPlans resolve_inputs(const RuntimeState &state, const RuntimeItem &owner,
             const auto order = left.id <=> right.id;
             return order != 0 ? order < 0 : first < second;
         });
-        // Labels express exact external-ID equality, not physical ownership. Only
-        // candidates need a representative; payment still reads the first live ID.
-        for (auto &ordinal : selected)
-            ordinal = identities.try_emplace(state.item(ordinal).id.text(), ordinal).first->second;
     }
     std::pmr::vector<MaterialSlot> slots(memory.get());
     slots.reserve(line.input.size());
@@ -99,9 +104,8 @@ InputPlans resolve_inputs(const RuntimeState &state, const RuntimeItem &owner,
 }
 
 OutcomeStatus apply_inputs(RuntimeDraft &draft, const InputPlans &plans, const GameConfig &config) {
-    std::pmr::unordered_set<std::string_view> claimed(draft.memory().get());
-    const auto failure = [](const InputPlan &plan, const IdentityText &id,
-                            InputPlanFailure reason) {
+    std::pmr::unordered_set<RuntimeId> claimed(draft.memory().get());
+    const auto failure = [](const InputPlan &plan, RuntimeId id, InputPlanFailure reason) {
         return std::unexpected{
             OutcomeFailure{InputRunPlanFailure{plan.owner_item_id, plan.production_uid,
                                                plan.input_index, id, reason},
@@ -112,7 +116,7 @@ OutcomeStatus apply_inputs(RuntimeDraft &draft, const InputPlans &plans, const G
             const auto &id = plans.item_ids[static_cast<std::size_t>(plan.items.begin) + offset];
             const auto first = draft.state.find_item(id);
             const bool available = first && draft.state.item(*first).is_available();
-            if (!claimed.insert(id.text()).second || !available)
+            if (!claimed.insert(id).second || !available)
                 return failure(plan, id, InputPlanFailure::stale_or_duplicated);
         }
     }

@@ -9,19 +9,24 @@ it("bounds node-owned operation results", async () => {
 		...projectFn(
 			[],
 			[
-				"A",
+				101,
 			],
 		),
 		config: prepareGameConfigFn(
 			configFn({
-				A: itemFn("A", {
+				101: itemFn(101, {
+					title: "A",
 					production: {
 						lines: [
-							lineFn("first-line", {
-								outcome: outputFn("B"),
+							lineFn(517, {
+								title: "first-line",
+								description: "first-line",
+								outcome: outputFn(102),
 							}),
-							lineFn("second-line", {
-								outcome: outputFn("C"),
+							lineFn(527, {
+								title: "second-line",
+								description: "second-line",
+								outcome: outputFn(103),
 							}),
 						].map((line) => ({
 							...line,
@@ -31,8 +36,12 @@ it("bounds node-owned operation results", async () => {
 						})),
 					},
 				}),
-				B: itemFn("B"),
-				C: itemFn("C"),
+				102: itemFn(102, {
+					title: "B",
+				}),
+				103: itemFn(103, {
+					title: "C",
+				}),
 			}),
 		),
 	};
@@ -42,7 +51,7 @@ it("bounds node-owned operation results", async () => {
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.queryFx({
 					kind: "node",
-					from: "item:A",
+					from: "item:101",
 					limit: 1,
 				}),
 			),
@@ -54,23 +63,23 @@ it("bounds node-owned operation results", async () => {
 it("explains distinct directed occurrences and reverse traversal without inventing reverse edges", async () => {
 	const project = projectFn([
 		[
-			"A",
-			"B",
+			101,
+			102,
 		],
 		[
-			"A",
-			"B",
+			101,
+			102,
 		],
 		[
-			"B",
-			"C",
+			102,
+			103,
 		],
 	]);
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const query = {
 		kind: "connections",
-		from: "item:A",
-		to: "item:B",
+		from: "item:101",
+		to: "item:102",
 	};
 	const direct = await Effect.runPromise(
 		graph
@@ -81,13 +90,13 @@ it("explains distinct directed occurrences and reverse traversal without inventi
 	expect(direct.operations.map((op) => op.source)).toEqual([
 		[
 			"items",
-			"A",
+			101,
 			"interactions",
 			0,
 		],
 		[
 			"items",
-			"A",
+			101,
 			"interactions",
 			1,
 		],
@@ -95,7 +104,7 @@ it("explains distinct directed occurrences and reverse traversal without inventi
 	expect(direct.edges.map((edge) => edge.source)).toEqual([
 		[
 			"items",
-			"A",
+			101,
 			"interactions",
 			0,
 			"selector",
@@ -103,7 +112,7 @@ it("explains distinct directed occurrences and reverse traversal without inventi
 		],
 		[
 			"items",
-			"A",
+			101,
 			"interactions",
 			1,
 			"selector",
@@ -115,8 +124,8 @@ it("explains distinct directed occurrences and reverse traversal without inventi
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.queryFx({
 					...query,
-					from: "item:B",
-					to: "item:A",
+					from: "item:102",
+					to: "item:101",
 				}),
 			),
 		),
@@ -127,8 +136,8 @@ it("explains distinct directed occurrences and reverse traversal without inventi
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.queryFx({
 					...query,
-					from: "item:B",
-					to: "item:A",
+					from: "item:102",
+					to: "item:101",
 					direction: "in",
 				}),
 			),

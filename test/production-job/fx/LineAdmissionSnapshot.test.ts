@@ -1,15 +1,20 @@
 import { Cause, Effect, Exit } from "effect";
 import { expect, it } from "vitest";
 import { createLineAdmissionSnapshotFx } from "~/production-job/fx/createLineAdmissionSnapshotFx";
-import { itemFn, line, runtimeFn } from "./LineAdmissionSnapshot.test/fixture";
+import {
+	LineSnapshotRuntimeIds as R,
+	itemFn,
+	line,
+	runtimeFn,
+} from "./LineAdmissionSnapshot.test/fixture";
 
 it("rejects a different Runtime identity after structural reads are cached", () => {
 	const runtime = runtimeFn([
-		itemFn("owner"),
+		itemFn(R.owner),
 	]);
 	const snapshot = Effect.runSync(createLineAdmissionSnapshotFx(runtime));
 	const valid = {
-		ownerItemId: "owner",
+		ownerItemId: R.owner,
 		productionUid: line.uid,
 		runtime,
 	};

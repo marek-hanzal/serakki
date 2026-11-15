@@ -4,7 +4,7 @@
 #include "engine_symbol/schema/symbol.hpp"
 #include "game_time/schema/game_time.hpp"
 #include "item_query/schema/query.hpp"
-#include "runtime_identity/schema/identity_text.hpp"
+#include "runtime_id/schema/runtime_id.hpp"
 
 #include <cstdint>
 #include <limits>
@@ -42,12 +42,12 @@ struct ConditionProvenance {
 struct ConditionError {
     ConditionFailure reason = ConditionFailure::invalid_data;
     Symbol definitions_uid;
-    IdentityText subject_item_id;
+    RuntimeId subject_item_id{};
     Symbol condition_uid;
     ConditionProvenance provenance;
     Symbol item_uid, counter_uid, group_uid, space_uid, atmosphere_uid, phase_uid;
-    IdentityText space;
-    Symbol diagnostic;
+    RuntimeId space{};
+    const char *diagnostic = nullptr;
 };
 
 struct HasCounterRule {
@@ -75,7 +75,6 @@ struct InSpaceRule {
 struct AtmospherePhaseRule {
     Symbol atmosphere_uid, phase_uid;
     Symbol named_space_uid;
-    Symbol global_instance;
 };
 using ConditionRule = std::variant<HasCounterRule, CounterRule, TimeRule, RangeRule, PatternRule,
                                    InSpaceRule, AtmospherePhaseRule>;
@@ -94,7 +93,7 @@ struct ConditionStep {
     std::uint32_t index{};
     std::uint32_t last_hint = absent;
     ConditionProvenance provenance;
-    Symbol hint;
+    bool has_hint = false;
 };
 
 enum class ConditionAdmissionKind : std::uint8_t { origin, counter, error };

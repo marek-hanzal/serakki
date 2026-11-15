@@ -1,9 +1,9 @@
 import { Cause, Effect, Fiber, Layer, Ref, Schedule, Semaphore, Sink, Stream } from "effect";
 
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import { readSavableCheckpointFn } from "~/game-persistence/fn/readSavableCheckpointFn";
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { RuntimeSaveFx } from "~/game-persistence/service/RuntimeSaveFx";
 
 interface Props<Error = unknown> {
@@ -11,7 +11,7 @@ interface Props<Error = unknown> {
 	isEnabledFn?: () => boolean;
 	onFatalErrorFn?: (cause: Cause.Cause<Error>) => void;
 	saveFx: (
-		state: StateSchema.Type,
+		checkpoint: CheckpointSchema.Type,
 		metadata: RuntimeSaveFx.Metadata,
 	) => Effect.Effect<void, Error, never>;
 }
@@ -20,8 +20,8 @@ interface Props<Error = unknown> {
  * Owns autosave for one GameSession.
  *
  * Coalesced commits, explicit flush and scope finalization share one mutex, so
- * durable writes cannot overtake each other. Gameplay owns the runtime; this
- * layer only converts the latest committed snapshot into persisted state.
+ * durable writes cannot overtake each other. The Runtime store captures world,
+ * RNG and issuance history; this layer prepares that checkpoint for durable storage.
  */
 export const RuntimeSaveLayerFx = <Error>({
 	intervalMs = 300_000,
@@ -33,7 +33,10 @@ export const RuntimeSaveLayerFx = <Error>({
 		RuntimeSaveFx,
 		Effect.gen(function* () {
 			const committedTransitions = yield* CommittedTransitionsFx;
-			const lastSaved = yield* Ref.make<RuntimeSchema.Type | undefined>(undefined);
+			const store = yield* RuntimeStoreFx;
+			const lastSaved = yield* Ref.make<
+				Pick<CheckpointSchema.Type, "sequence" | "identityCursor"> | undefined
+			>(undefined);
 			const discarded = yield* Ref.make(false);
 			const saveMutex = yield* Semaphore.make(1);
 
@@ -43,20 +46,23 @@ export const RuntimeSaveLayerFx = <Error>({
 						// Skipped admission must never acknowledge an unwritten snapshot.
 						if (!isEnabledFn()) return Effect.void;
 						return Effect.all([
-							committedTransitions.read,
+							store.readCheckpoint,
 							Ref.get(lastSaved),
 						]).pipe(
-							Effect.flatMap(([{ runtime, sequence }, saved]) =>
-								runtime === saved
+							Effect.flatMap(([checkpoint, saved]) =>
+								checkpoint.sequence === saved?.sequence &&
+								checkpoint.identityCursor === saved.identityCursor
 									? Effect.void
-									: saveFx(
-											fromRuntimeFn({
-												runtime,
-											}),
-											{
-												sequence,
-											},
-										).pipe(Effect.andThen(Ref.set(lastSaved, runtime))),
+									: saveFx(readSavableCheckpointFn(checkpoint), {
+											sequence: checkpoint.sequence,
+										}).pipe(
+											Effect.andThen(
+												Ref.set(lastSaved, {
+													sequence: checkpoint.sequence,
+													identityCursor: checkpoint.identityCursor,
+												}),
+											),
+										),
 							),
 						);
 					}),
@@ -65,7 +71,7 @@ export const RuntimeSaveLayerFx = <Error>({
 
 			const saveSnapshotFx = (
 				writeFx: (
-					state: StateSchema.Type,
+					checkpoint: CheckpointSchema.Type,
 					metadata: RuntimeSaveFx.Metadata,
 				) => Effect.Effect<void, unknown>,
 			) =>
@@ -73,21 +79,16 @@ export const RuntimeSaveLayerFx = <Error>({
 					Effect.uninterruptible(
 						Effect.gen(function* () {
 							if (!isEnabledFn() || (yield* Ref.get(discarded))) return;
-							const { runtime, sequence } = yield* committedTransitions.read;
-							yield* writeFx(
-								fromRuntimeFn({
-									runtime,
-								}),
-								{
-									sequence,
-								},
-							);
+							const checkpoint = yield* store.readCheckpoint;
+							yield* writeFx(readSavableCheckpointFn(checkpoint), {
+								sequence: checkpoint.sequence,
+							});
 						}),
 					),
 				);
 
 			const stream = committedTransitions.changes.pipe(
-				Stream.map((transition) => transition.runtime),
+				Stream.map((transition) => transition.sequence),
 				Stream.changesWith(Object.is),
 				Stream.map((): void => undefined),
 				// Tick can change Runtime forever. A bounded window coalesces save signals

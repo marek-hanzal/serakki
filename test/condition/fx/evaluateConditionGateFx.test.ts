@@ -1,4 +1,3 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 
@@ -6,13 +5,23 @@ import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
-import { lineRunRuntime, lineRunTestConfig } from "~test/production-job/support/lineRunTestRuntime";
-import { logicConfig, logicDefinitions, snapshot } from "./evaluateConditionFx.test/fixture";
+import {
+	lineRunRuntime,
+	lineRunTestConfig,
+	LineRunTestUids,
+	LineRunRuntimeIds,
+} from "~test/production-job/support/lineRunTestRuntime";
+import {
+	logicConfig,
+	logicDefinitions,
+	snapshot,
+	ConditionTestUids,
+} from "./evaluateConditionFx.test/fixture";
+
+import { QueryTestUids } from "~test/item-query/fx/queryFx.snapshot.test/fixture";
 
 const origin = {
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
+	space: LineRunRuntimeIds.home,
 	position: {
 		x: 0,
 		y: 0,
@@ -25,9 +34,9 @@ it("pins the optional availability Condition to the explicit runtime instead of 
 	});
 	const gate = Effect.runSync(
 		evaluateConditionGateFx({
-			definitions: lineRunTestConfig.items.workshop,
+			definitions: lineRunTestConfig.items[LineRunTestUids.workshop],
 			origin,
-			conditionUid: "condition:blocker",
+			conditionUid: LineRunTestUids.workshopLogic.blocker,
 			runtime,
 		}).pipe(
 			Effect.provideService(GameConfigFx, prepareGameConfigFn(lineRunTestConfig)),
@@ -44,7 +53,7 @@ it("pins the optional availability Condition to the explicit runtime instead of 
 it("permits omitted availability without invented facts and retains real Condition admission failures", () => {
 	const gate = {
 		definitions: logicDefinitions,
-		conditionUid: "fail",
+		conditionUid: ConditionTestUids.fail,
 		runtime: snapshot,
 	};
 	expect(
@@ -63,8 +72,8 @@ it("permits omitted availability without invented facts and retains real Conditi
 		),
 	).toEqual({
 		active: false,
-		conditionUid: "fail",
-		ruleSetUid: "fail",
+		conditionUid: ConditionTestUids.fail,
+		ruleSetUid: ConditionTestUids.failGroup,
 		ruleIndex: 1,
 		hint: "Observed true",
 	});
@@ -73,17 +82,17 @@ it("permits omitted availability without invented facts and retains real Conditi
 	const errors = [
 		{
 			...gate,
-			conditionUid: "pass",
+			conditionUid: ConditionTestUids.pass,
 			subject,
-			subjectItemId: "different-subject",
+			subjectItemId: 9001,
 		},
 		{
 			...gate,
-			conditionUid: "preflight",
+			conditionUid: ConditionTestUids.preflight,
 		},
 		{
 			...gate,
-			conditionUid: "missing",
+			conditionUid: 9002,
 		},
 	].map((props) => {
 		const result = Effect.runSync(
@@ -98,20 +107,20 @@ it("permits omitted availability without invented facts and retains real Conditi
 	expect(errors).toMatchObject([
 		{
 			_tag: "ConditionEvaluationError",
-			definitionsUid: "owner",
-			conditionUid: "pass",
+			definitionsUid: QueryTestUids.owner,
+			conditionUid: ConditionTestUids.pass,
 			reason: "invalid-subject",
 		},
 		{
 			_tag: "ConditionEvaluationError",
-			definitionsUid: "owner",
-			conditionUid: "preflight",
+			definitionsUid: QueryTestUids.owner,
+			conditionUid: ConditionTestUids.preflight,
 			reason: "missing-origin",
 		},
 		{
 			_tag: "ConditionEvaluationError",
-			definitionsUid: "owner",
-			conditionUid: "missing",
+			definitionsUid: QueryTestUids.owner,
+			conditionUid: 9002,
 			reason: "missing-condition",
 		},
 	]);

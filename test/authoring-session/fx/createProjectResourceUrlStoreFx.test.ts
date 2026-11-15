@@ -1,3 +1,4 @@
+import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 import { Cause, Context, Effect, Exit, Option, Scope } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, expect, it, vi } from "vitest";
@@ -9,6 +10,10 @@ import { projectCommitFn } from "~/project-authoring/fn/projectCommitFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+const Uids = {
+	overlay: 6015,
+	missing: 6016,
+};
 
 const projectFn = (version: string): ProjectPayloadSchema.Type => ({
 	projectId: "project",
@@ -22,11 +27,17 @@ const projectFn = (version: string): ProjectPayloadSchema.Type => ({
 	},
 	config: prepareGameConfigFn(studioTestConfig),
 	resources: [
-		"hero",
-		"overlay",
-	].map((uid) => ({
+		{
+			uid: StudioTestUids.hero,
+			title: "hero",
+		},
+		{
+			uid: Uids.overlay,
+			title: "overlay",
+		},
+	].map(({ uid, title }) => ({
 		uid,
-		title: uid,
+		title,
 		version,
 		type: "image",
 		size: 1,
@@ -86,14 +97,14 @@ it("publishes synchronously in each mount's Context and ignores retired unsubscr
 			initialProject,
 		}),
 	);
-	const oldReleaseFn = store.subscribeFn("hero", () => {});
+	const oldReleaseFn = store.subscribeFn(StudioTestUids.hero, () => {});
 	const firstScope = mountFn(store, resourceUrls, firstHost);
-	expect(store.readFn("hero")).toBe("hero:1");
+	expect(store.readFn(StudioTestUids.hero)).toBe(`${StudioTestUids.hero}:1`);
 	expect(observedHosts[0]).toBe(firstHost);
 	await Effect.runPromise(Scope.close(firstScope, Exit.void));
 	const notifyFn = vi.fn();
-	const releaseHeroFn = store.subscribeFn("hero", notifyFn);
-	const releaseOverlayFn = store.subscribeFn("overlay", notifyFn);
+	const releaseHeroFn = store.subscribeFn(StudioTestUids.hero, notifyFn);
+	const releaseOverlayFn = store.subscribeFn(Uids.overlay, notifyFn);
 	mountFn(store, resourceUrls, currentHost);
 	oldReleaseFn();
 	notifyFn.mockClear();
@@ -107,14 +118,14 @@ it("publishes synchronously in each mount's Context and ignores retired unsubscr
 			1,
 		),
 	});
-	expect(store.readFn("hero")).toBe("hero:2");
-	expect(store.readFn("overlay")).toBe("overlay:2");
+	expect(store.readFn(StudioTestUids.hero)).toBe(`${StudioTestUids.hero}:2`);
+	expect(store.readFn(Uids.overlay)).toBe(`${Uids.overlay}:2`);
 	expect(notifyFn).toHaveBeenCalledTimes(1);
 	expect(observedHosts).toHaveLength(3);
 	expect(observedHosts[1]).toBe(currentHost);
 	expect(observedHosts[2]).toBe(currentHost);
 	releaseHeroFn();
-	expect(store.readFn("overlay")).toBe("overlay:2");
+	expect(store.readFn(Uids.overlay)).toBe(`${Uids.overlay}:2`);
 	releaseOverlayFn();
 });
 
@@ -132,14 +143,14 @@ it("retains the original fatal Cause for consumer reads instead of throwing from
 	);
 	mountFn(store, resourceUrls);
 	const notifyFn = vi.fn();
-	const releaseFn = store.subscribeFn("missing", notifyFn);
+	const releaseFn = store.subscribeFn(Uids.missing, notifyFn);
 	expect(() =>
 		registry.set(StudioProjectAtom("project"), {
 			project: {
 				...initialProject,
 				resources: [
 					{
-						uid: "missing",
+						uid: Uids.missing,
 						title: "Missing",
 						version: "2",
 						type: "image",
@@ -152,7 +163,7 @@ it("retains the original fatal Cause for consumer reads instead of throwing from
 	expect(notifyFn).toHaveBeenCalledTimes(1);
 	let observed: unknown;
 	try {
-		store.readFn("missing");
+		store.readFn(Uids.missing);
 	} catch (failure) {
 		observed = failure;
 	}

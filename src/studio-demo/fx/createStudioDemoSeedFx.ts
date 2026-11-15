@@ -1,5 +1,7 @@
 import { readWebsitePackResourceUrlFn } from "~/site-playground/fn/readWebsitePackResourceUrlFn";
 import { Effect } from "effect";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
@@ -15,7 +17,7 @@ export const createStudioDemoSeedFx = Effect.fn("createStudioDemoSeedFx")(functi
 		expectedHash: websitePlayground.packHash,
 		expectedProjectId: websitePlayground.projectId,
 	});
-	const config = pack.config;
+	const config = serializeGameConfigFn(prepareGameConfigFn(pack.config, "compiled"));
 	// The compiled demo has one visual body; both temporary authoring roles use those exact bytes.
 	const resources = pack.resources.map((resource) =>
 		resource.type === "artwork" || resource.type === "image"

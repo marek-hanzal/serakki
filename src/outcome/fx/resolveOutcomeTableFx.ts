@@ -6,8 +6,7 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { resolveCounterOutcomeFx } from "./resolveCounterOutcomeFx";
 import { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { Effect } from "effect";
@@ -26,10 +25,10 @@ import { resolveSpaceOutcomeFx } from "./resolveSpaceOutcomeFx";
 export namespace resolveOutcomeTableFx {
 	export type Props = {
 		readonly definitions: evaluateConditionFx.Props["definitions"];
-		readonly ownerItemId?: IdSchema.Type;
+		readonly ownerItemId?: RuntimeIdSchema.Type;
 		readonly origin: BoardLocationSchema.Type;
 		readonly placementOrigin?: BoardLocationSchema.Type;
-		readonly interactionTargetItemId?: IdSchema.Type;
+		readonly interactionTargetItemId?: RuntimeIdSchema.Type;
 		readonly contextRuntime?: RuntimeSchema.Type;
 		readonly subject?: RuntimeItemSchema.Type;
 		readonly outcome: OutcomePlanSchema.Type;
@@ -206,12 +205,13 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 					case "space-reset": {
 						result = {
 							type: "space-reset",
-							space:
-								operation.targetSpaceUid === undefined
-									? origin.space
-									: readSpaceInstanceIdFn({
-											spaceUid: operation.targetSpaceUid,
-										}),
+							...(operation.targetSpaceUid === undefined
+								? {
+										space: origin.space,
+									}
+								: {
+										targetSpaceUid: operation.targetSpaceUid,
+									}),
 							spaceUid: operation.spaceUid,
 						};
 						break;

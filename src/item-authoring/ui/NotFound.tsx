@@ -8,7 +8,7 @@ import { StudioSectionNavigation } from "~/authoring-shell/ui/StudioSectionNavig
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 
 /** Presents one missing canonical item route without duplicating navigation chrome. */
-export const NotFound = ({ uid }: { readonly uid: string }) => {
+export const NotFound = ({ uid }: { readonly uid: number }) => {
 	const studioEntry = useStudioEntry();
 
 	const project = useStudioProject();

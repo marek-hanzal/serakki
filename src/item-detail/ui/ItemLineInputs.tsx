@@ -15,9 +15,10 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 /** Lists accepted definitions, independently of current Board availability. */
-const GroupInputMembers = ({ groupUid }: { readonly groupUid: string }) => {
+const GroupInputMembers = ({ groupUid }: { readonly groupUid: IdSchema.Type }) => {
 	const game = useGameEngine();
 	const { translate } = useGameTranslation();
 	const { translateItemFn } = useGamePackTranslation();
@@ -76,7 +77,7 @@ const ItemLineInputStrip = ({
 	alignment,
 	children,
 }: {
-	readonly ownerItemId: IdSchema.Type;
+	readonly ownerItemId: RuntimeIdSchema.Type;
 	readonly productionUid: IdSchema.Type;
 	readonly ruleDisabled: boolean;
 	readonly alignment: "start" | "center";

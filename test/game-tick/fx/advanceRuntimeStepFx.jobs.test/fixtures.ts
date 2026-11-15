@@ -1,11 +1,15 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
+import { Effect } from "effect";
+import {
+	InputTestUids as U,
+	inputRuntimeTestConfig,
+} from "~test/production-input/support/inputRuntimeTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { JobSchema } from "~/production-job/schema/JobSchema";
+import { spawnItemFx } from "~test/support/spawnItemFx";
+import { startLineFx } from "~/production-job/fx/startLineFx";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 
-const workshop = inputRuntimeTestConfig.items.workshop!;
+export { InputTestUids as JobsTestUids } from "~test/production-input/support/inputRuntimeTestConfig";
+const workshop = inputRuntimeTestConfig.items[U.workshop]!;
 export const config = GameConfigSchema.parse({
 	...inputRuntimeTestConfig,
 	counters: [],
@@ -22,8 +26,7 @@ export const config = GameConfigSchema.parse({
 		},
 	},
 	items: {
-		workshop: {
-			...timeConditions,
+		[U.workshop]: {
 			...workshop,
 			production: {
 				lines: [
@@ -41,51 +44,21 @@ export const config = GameConfigSchema.parse({
 	groups: [],
 });
 
-export const jobFn = (index: number, remainingMs = 500000): JobSchema.Type => ({
-	id: `job:${index}`,
-	ownerItemId: `owner:${index}`,
-	productionUid: "line:workshop:build",
-	durationMs: 500000,
-	remainingMs,
-});
-
-export const runtimeFn = (count: number): RuntimeSchema.Type => ({
-	cheats: {
-		everEnabled: false,
-		speedUpGameplay: false,
-	},
-	time: 720,
-	currentSpace: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
-	spaceUidByInstance: {
-		[readSpaceInstanceIdFn({
-			spaceUid: "home",
-		})]: "home",
-	},
-	items: Array.from(
-		{
-			length: count,
-		},
-		(_, index) => ({
-			id: `owner:${index}`,
-			revision: `revision:${index}`,
-			item: config.items.workshop!,
-			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
+export const prepareJobsFx = (count: number) =>
+	Effect.gen(function* () {
+		for (let index = 0; index < count; index++) {
+			const owner = yield* spawnItemFx({
+				itemUid: U.workshop,
+				spaceUid: U.home,
 				position: {
 					x: index % 15,
-					y: Math.floor((index % 150) / 15),
+					y: Math.floor(index / 15),
 				},
-			},
-		}),
-	),
-	jobs: Array.from(
-		{
-			length: count,
-		},
-		(_, index) => jobFn(index),
-	),
-});
+			});
+			yield* startLineFx({
+				ownerItemId: owner.id,
+				productionUid: U.build,
+			});
+		}
+		return yield* readRuntimeFx();
+	});

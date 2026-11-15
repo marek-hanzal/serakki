@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 
 const dimensions = z.strictObject({
 	width: z.number().int().positive(),
@@ -7,6 +8,16 @@ const dimensions = z.strictObject({
 
 /** Generated placement and texture sizes live with the Material, never in another file. */
 export const MaterialBakeSchema = z.strictObject({
+	resources: z.partialRecord(
+		z.enum([
+			"surface",
+			"transmission",
+			"mask",
+			"bloom",
+			"glowBloom",
+		]),
+		IdSchema,
+	),
 	alphaBounds: z.strictObject({
 		left: z.number(),
 		top: z.number(),

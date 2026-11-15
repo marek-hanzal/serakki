@@ -6,23 +6,29 @@ use crate::item_reference::BoardItemReference;
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ExactDropSource {
-    pub item_id: String,
-    pub revision: String,
+    #[serde(deserialize_with = "crate::runtime_identity::deserialize_runtime_id")]
+    pub item_id: u64,
+    #[serde(deserialize_with = "crate::runtime_identity::deserialize_runtime_id")]
+    pub revision: u64,
     pub location: BoardLocation,
 }
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SemanticOccupant {
-    pub item_id: String,
-    pub item_uid: String,
+    #[serde(deserialize_with = "crate::runtime_identity::deserialize_runtime_id")]
+    pub item_id: u64,
+    #[serde(deserialize_with = "crate::game_config::deserialize_author_uid")]
+    pub item_uid: u32,
 }
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ExactOccupant {
-    pub item_id: String,
-    pub revision: String,
+    #[serde(deserialize_with = "crate::runtime_identity::deserialize_runtime_id")]
+    pub item_id: u64,
+    #[serde(deserialize_with = "crate::runtime_identity::deserialize_runtime_id")]
+    pub revision: u64,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -50,19 +56,27 @@ pub struct DropTarget<T> {
 )]
 pub enum DropCommand {
     Semantic {
-        item_hold_id: Option<String>,
+        #[serde(
+            default,
+            deserialize_with = "crate::runtime_identity::deserialize_optional_runtime_id"
+        )]
+        item_hold_id: Option<u64>,
         source: BoardItemReference,
         target: DropTarget<SemanticOccupant>,
     },
     Exact {
-        item_hold_id: Option<String>,
+        #[serde(
+            default,
+            deserialize_with = "crate::runtime_identity::deserialize_optional_runtime_id"
+        )]
+        item_hold_id: Option<u64>,
         source: ExactDropSource,
         target: DropTarget<ExactOccupant>,
     },
 }
 
 impl DropCommand {
-    pub fn source_id(&self) -> &str {
+    pub fn source_id(&self) -> &u64 {
         match self {
             Self::Semantic { source, .. } => &source.item_id,
             Self::Exact { source, .. } => &source.item_id,
@@ -76,14 +90,10 @@ impl DropCommand {
         }
     }
 
-    pub fn target_id(&self) -> Option<&str> {
+    pub fn target_id(&self) -> Option<&u64> {
         match self {
-            Self::Semantic { target, .. } => {
-                target.occupant.as_ref().map(|item| item.item_id.as_str())
-            }
-            Self::Exact { target, .. } => {
-                target.occupant.as_ref().map(|item| item.item_id.as_str())
-            }
+            Self::Semantic { target, .. } => target.occupant.as_ref().map(|item| &item.item_id),
+            Self::Exact { target, .. } => target.occupant.as_ref().map(|item| &item.item_id),
         }
     }
 
@@ -94,10 +104,10 @@ impl DropCommand {
         }
     }
 
-    pub fn item_hold_id(&self) -> Option<&str> {
+    pub fn item_hold_id(&self) -> Option<&u64> {
         match self {
             Self::Semantic { item_hold_id, .. } | Self::Exact { item_hold_id, .. } => {
-                item_hold_id.as_deref()
+                item_hold_id.as_ref()
             }
         }
     }

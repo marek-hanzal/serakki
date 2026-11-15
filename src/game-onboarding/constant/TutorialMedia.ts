@@ -1,3 +1,4 @@
+import { TutorialUid } from "~/game-onboarding/constant/TutorialUid";
 import axeUrl from "../assets/jvm4risnnw7toddpw3tx98ah.avif?url";
 import logUrl from "../assets/wood.avif?url";
 import woodUrl from "../assets/firewood.avif?url";
@@ -32,152 +33,157 @@ import fawnMaskUrl from "../assets/fawn-art.material.mask.avif?url";
 /** Ordinary bundled Artwork and flat prepared textures use the normal resource resolver. */
 export const TutorialMedia = [
 	{
-		uid: "axe-art",
+		uid: TutorialUid.heroImage,
+		type: "image" as const,
+		url: campUrl,
+	},
+	{
+		uid: TutorialUid.item.axe.artwork,
 		type: "artwork" as const,
 		url: axeUrl,
 	},
 	{
-		uid: "log-art",
+		uid: TutorialUid.item.log.artwork,
 		type: "artwork" as const,
 		url: logUrl,
 	},
 	{
-		uid: "wood-art",
+		uid: TutorialUid.item.wood.artwork,
 		type: "artwork" as const,
 		url: woodUrl,
 	},
 	{
-		uid: "flint-art",
+		uid: TutorialUid.item.flint.artwork,
 		type: "artwork" as const,
 		url: flintUrl,
 	},
 	{
-		uid: "camp-art",
+		uid: TutorialUid.item.camp.artwork,
 		type: "artwork" as const,
 		url: campUrl,
 	},
 	{
-		uid: "fire-art",
+		uid: TutorialUid.item.fire.artwork,
 		type: "artwork" as const,
 		url: fireUrl,
 	},
 	{
-		uid: "puppy-art",
+		uid: TutorialUid.item.puppy.artwork,
 		type: "artwork" as const,
 		url: puppyUrl,
 	},
 	{
-		uid: "pillow-art",
+		uid: TutorialUid.item.pillow.artwork,
 		type: "artwork" as const,
 		url: pillowUrl,
 	},
 	{
-		uid: "playful-puppy-art",
+		uid: TutorialUid.item.playfulPuppy.artwork,
 		type: "artwork" as const,
 		url: playfulPuppyUrl,
 	},
 	{
-		uid: "fluff-art",
+		uid: TutorialUid.item.fluff.artwork,
 		type: "artwork" as const,
 		url: fluffUrl,
 	},
 	{
-		uid: "workshop-art",
+		uid: TutorialUid.item.workshop.artwork,
 		type: "artwork" as const,
 		url: workshopUrl,
 	},
 	{
-		uid: "stone-art",
+		uid: TutorialUid.item.stone.artwork,
 		type: "artwork" as const,
 		url: stoneUrl,
 	},
 	{
-		uid: "woodland-portal-art",
+		uid: TutorialUid.item.woodlandPortal.artwork,
 		type: "artwork" as const,
 		url: woodlandPortalUrl,
 	},
 	{
-		uid: "return-portal-art",
+		uid: TutorialUid.item.returnPortal.artwork,
 		type: "artwork" as const,
 		url: returnPortalUrl,
 	},
 	{
-		uid: "fawn-art",
+		uid: TutorialUid.item.fawn.artwork,
 		type: "artwork" as const,
 		url: fawnUrl,
 	},
 	{
-		uid: "axe-art.material.mask",
+		uid: TutorialUid.item.axe.mask,
 		type: "material" as const,
 		url: axeMaskUrl,
 	},
 	{
-		uid: "log-art.material.mask",
+		uid: TutorialUid.item.log.mask,
 		type: "material" as const,
 		url: logMaskUrl,
 	},
 	{
-		uid: "wood-art.material.mask",
+		uid: TutorialUid.item.wood.mask,
 		type: "material" as const,
 		url: woodMaskUrl,
 	},
 	{
-		uid: "flint-art.material.mask",
+		uid: TutorialUid.item.flint.mask,
 		type: "material" as const,
 		url: flintMaskUrl,
 	},
 	{
-		uid: "camp-art.material.mask",
+		uid: TutorialUid.item.camp.mask,
 		type: "material" as const,
 		url: campMaskUrl,
 	},
 	{
-		uid: "fire-art.material.mask",
+		uid: TutorialUid.item.fire.mask,
 		type: "material" as const,
 		url: fireMaskUrl,
 	},
 	{
-		uid: "puppy-art.material.mask",
+		uid: TutorialUid.item.puppy.mask,
 		type: "material" as const,
 		url: puppyMaskUrl,
 	},
 	{
-		uid: "pillow-art.material.mask",
+		uid: TutorialUid.item.pillow.mask,
 		type: "material" as const,
 		url: pillowMaskUrl,
 	},
 	{
-		uid: "playful-puppy-art.material.mask",
+		uid: TutorialUid.item.playfulPuppy.mask,
 		type: "material" as const,
 		url: playfulPuppyMaskUrl,
 	},
 	{
-		uid: "fluff-art.material.mask",
+		uid: TutorialUid.item.fluff.mask,
 		type: "material" as const,
 		url: fluffMaskUrl,
 	},
 	{
-		uid: "workshop-art.material.mask",
+		uid: TutorialUid.item.workshop.mask,
 		type: "material" as const,
 		url: workshopMaskUrl,
 	},
 	{
-		uid: "stone-art.material.mask",
+		uid: TutorialUid.item.stone.mask,
 		type: "material" as const,
 		url: stoneMaskUrl,
 	},
 	{
-		uid: "woodland-portal-art.material.mask",
+		uid: TutorialUid.item.woodlandPortal.mask,
 		type: "material" as const,
 		url: woodlandPortalMaskUrl,
 	},
 	{
-		uid: "return-portal-art.material.mask",
+		uid: TutorialUid.item.returnPortal.mask,
 		type: "material" as const,
 		url: returnPortalMaskUrl,
 	},
 	{
-		uid: "fawn-art.material.mask",
+		uid: TutorialUid.item.fawn.mask,
 		type: "material" as const,
 		url: fawnMaskUrl,
 	},

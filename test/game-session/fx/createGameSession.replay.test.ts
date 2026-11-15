@@ -1,8 +1,7 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { Effect } from "effect";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 
@@ -18,7 +17,7 @@ describe("createGameSessionFx / transition replay", () => {
 			readonly sequence: number;
 			readonly previousItems: number | null;
 			readonly currentItems: number;
-			readonly eventJobIds: ReadonlyArray<string>;
+			readonly eventJobIds: ReadonlyArray<number>;
 		};
 		const transitions: ObservedTransition[] = [];
 		let publishReplay: ((transitions: ReadonlyArray<ObservedTransition>) => void) | undefined;
@@ -62,25 +61,20 @@ describe("createGameSessionFx / transition replay", () => {
 				},
 			]);
 
-			await Effect.runPromise(
+			const owner = await Effect.runPromise(
 				session.runFx(
 					spawnItemFx({
-						id: "runtime:transition:ordered",
-						itemUid: "water",
-						location: {
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
-							position: {
-								x: 0,
-								y: 0,
-							},
+						itemUid: U.forge,
+						spaceUid: U.home,
+						position: {
+							x: 0,
+							y: 0,
 						},
 					}),
 				),
 			);
 			const beforeEvent = session.getSnapshotFn();
-			await Effect.runPromise(session.runFx(emitCompletedEventFx("job:transition:ordered")));
+			const jobId = await Effect.runPromise(session.runFx(emitCompletedEventFx(owner.id)));
 			expect(session.getSnapshotFn()).toBe(beforeEvent);
 
 			expect(await allDelivered).toEqual([
@@ -101,7 +95,7 @@ describe("createGameSessionFx / transition replay", () => {
 					previousItems: 1,
 					currentItems: 1,
 					eventJobIds: [
-						"job:transition:ordered",
+						jobId,
 					],
 				},
 			]);

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "runtime_identity/schema/identity_text.hpp"
+#include "runtime_id/schema/runtime_id.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -16,7 +16,7 @@ struct Position {
 };
 
 struct BoardLocation {
-    IdentityText space;
+    RuntimeId space{};
     Position position;
 
     friend bool operator==(const BoardLocation &, const BoardLocation &) = default;

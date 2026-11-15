@@ -1,7 +1,7 @@
 use crate::outcome_result::OutcomeBlockReason;
 use serde::Deserialize;
 
-use crate::engine_error::{EngineError, ErrorKind};
+use crate::engine_error::EngineError;
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
 use crate::item_location::Position;
@@ -34,28 +34,22 @@ impl BoardGeometry {
 }
 
 /// Geometry belongs to an initialized instance's active definition, including after reset.
-pub fn read_geometry(
+pub fn read_geometry<'config>(
     state: &CheckpointState,
-    space: &str,
-    config: &GameConfig,
-) -> Result<BoardGeometry, EngineError> {
-    let source = state
-        .space_uid_by_instance
-        .get(space)
+    space: &u64,
+    config: &'config GameConfig,
+) -> Result<&'config BoardGeometry, EngineError> {
+    state
+        .space_definition(space)
         .and_then(|uid| config.spaces.get(uid))
+        .map(|definition| &definition.geometry)
         .ok_or_else(|| {
             EngineError::blocked(
                 OutcomeBlockReason::SpaceNotFound {
-                    space: Some(space.to_owned()),
-                    space_uid: state.space_uid_by_instance.get(space).cloned(),
+                    space: Some(*space),
+                    space_uid: state.space_definition(space).copied(),
                 },
-                format!("Space {space} has no active Board geometry."),
+                "Space has no active Board geometry.",
             )
-        })?;
-    BoardGeometry::deserialize(source).map_err(|error| {
-        EngineError::new(
-            ErrorKind::InvalidRuntime,
-            format!("TS-admitted Board geometry is invalid: {error}."),
-        )
-    })
+        })
 }

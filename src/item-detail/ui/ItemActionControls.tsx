@@ -1,7 +1,7 @@
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { LoaderCircle, Play } from "lucide-react";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
-import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { useItemActionController } from "~/item-detail/ui/useItemActionController";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import type { useItemDetailPresentation } from "~/item-detail/ui/useItemDetailPresentation";
@@ -22,7 +22,7 @@ const ActionButton = ({
 }: {
 	readonly detail: useItemDetailSceneController.Detail;
 	readonly line: ProductionLineSchema.Type;
-	readonly ownerItemId: IdSchema.Type;
+	readonly ownerItemId: RuntimeIdSchema.Type;
 	readonly disabled: boolean;
 }) => {
 	const { translateLineFn } = useGamePackTranslation();

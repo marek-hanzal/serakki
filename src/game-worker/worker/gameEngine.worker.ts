@@ -3,7 +3,7 @@ import { GameWorkerPerformancePortMessage } from "~/game-performance/constant/Ga
 import { createGameWorkerSchedulerFx } from "~/game-worker/fx/createGameWorkerSchedulerFx";
 import { createGameWorkerServerFx } from "~/game-worker/fx/createGameWorkerServerFx";
 import { RustShadowPortMessage } from "~/game-worker-shadow/constant/RustShadowPortMessage";
-import { createNativeRustShadowTransportFn } from "~/game-worker-shadow/fn/createNativeRustShadowTransportFn";
+import { createNativeRustShadowTransportFx } from "~/game-worker-shadow/fx/createNativeRustShadowTransportFx";
 import type { RustShadowTransport } from "~/game-worker-shadow/type/RustShadowTransport";
 
 /** The canonical TS server always runs in this Worker. Desktop can attach private ports. */
@@ -14,6 +14,7 @@ Effect.runFork(
 			// the channel closes, and its own release can use the enclosing scheduler.
 			const scheduler = yield* createGameWorkerSchedulerFx();
 			yield* Effect.gen(function* () {
+				const runSyncFn = Effect.runSyncWith(yield* Effect.context<never>());
 				let shadow: RustShadowTransport | undefined;
 				let performancePort: MessagePort | undefined;
 				let started = false;
@@ -33,7 +34,7 @@ Effect.runFork(
 					if (event.data === RustShadowPortMessage) {
 						const [port, lifetime] = event.ports;
 						if (!started && shadow === undefined && event.ports.length === 2) {
-							shadow = createNativeRustShadowTransportFn(port, lifetime);
+							shadow = runSyncFn(createNativeRustShadowTransportFx(port, lifetime));
 						} else {
 							for (const port of event.ports) port.close();
 						}

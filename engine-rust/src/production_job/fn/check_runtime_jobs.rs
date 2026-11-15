@@ -10,9 +10,9 @@ use crate::runtime_check_result::RuntimeCheckIssue;
 const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
 
 struct OwnerJobs<'a> {
-    owner_item_id: &'a str,
-    first_job_id: &'a str,
-    additional_job_ids: Option<Vec<&'a str>>,
+    owner_item_id: &'a u64,
+    first_job_id: &'a u64,
+    additional_job_ids: Option<Vec<&'a u64>>,
 }
 
 /// Paid work retains one live recipe owner. Duplicate IDs deliberately resolve the first
@@ -38,21 +38,21 @@ pub(crate) fn check_with_population(
     let mut owners = HashMap::new();
     if population.is_none() {
         for item in state.items.iter() {
-            owners.entry(item.id.as_str()).or_insert(item);
+            owners.entry(item.id).or_insert(item);
         }
     }
     let mut first_jobs = HashMap::new();
     let mut jobs_by_owner: Vec<OwnerJobs<'_>> = Vec::new();
-    let mut owner_groups: HashMap<&str, usize> = HashMap::new();
+    let mut owner_groups: HashMap<u64, usize> = HashMap::new();
     for job in state.jobs.iter() {
-        first_jobs.entry(job.id.as_str()).or_insert(job);
-        if let Some(index) = owner_groups.get(job.owner_item_id.as_str()) {
+        first_jobs.entry(job.id).or_insert(job);
+        if let Some(index) = owner_groups.get(&job.owner_item_id) {
             jobs_by_owner[*index]
                 .additional_job_ids
                 .get_or_insert_default()
-                .push(job.id.as_str());
+                .push(&job.id);
         } else {
-            owner_groups.insert(job.owner_item_id.as_str(), jobs_by_owner.len());
+            owner_groups.insert(job.owner_item_id, jobs_by_owner.len());
             jobs_by_owner.push(OwnerJobs {
                 owner_item_id: &job.owner_item_id,
                 first_job_id: &job.id,
@@ -65,12 +65,10 @@ pub(crate) fn check_with_population(
     let mut line_issues = Vec::new();
     let mut time_issues = Vec::new();
     for entry in state.jobs.iter() {
-        if !seen.insert(entry.id.as_str()) {
-            issues.push(RuntimeCheckIssue::DuplicateJobId {
-                job_id: entry.id.clone(),
-            });
+        if !seen.insert(entry.id) {
+            issues.push(RuntimeCheckIssue::DuplicateJobId { job_id: entry.id });
         }
-        let job = first_jobs[entry.id.as_str()];
+        let job = first_jobs[&entry.id];
         let reason = if job.duration_ms > MAX_SAFE_INTEGER {
             Some(JobTimeIssueReason::InvalidDuration)
         } else if job.remaining_ms > MAX_SAFE_INTEGER {
@@ -82,7 +80,7 @@ pub(crate) fn check_with_population(
         };
         if let Some(reason) = reason {
             time_issues.push(RuntimeCheckIssue::JobTimeInvalid {
-                job_id: job.id.clone(),
+                job_id: job.id,
                 duration_ms: job.duration_ms,
                 remaining_ms: job.remaining_ms,
                 reason,
@@ -92,12 +90,12 @@ pub(crate) fn check_with_population(
             Some(population) => population
                 .find_slot(&state.items, &entry.owner_item_id, None)
                 .map(|ordinal| &state.items[ordinal]),
-            None => owners.get(entry.owner_item_id.as_str()).copied(),
+            None => owners.get(&entry.owner_item_id).copied(),
         };
         let Some(owner) = owner else {
             owner_issues.push(RuntimeCheckIssue::JobOwnerMissing {
-                job_id: entry.id.clone(),
-                owner_item_id: entry.owner_item_id.clone(),
+                job_id: entry.id,
+                owner_item_id: entry.owner_item_id,
             });
             continue;
         };
@@ -105,7 +103,7 @@ pub(crate) fn check_with_population(
             EngineError::domain(
                 DomainError::ItemNotFound {
                     item_id: None,
-                    item_uid: Some(owner.item_uid.clone()),
+                    item_uid: Some(owner.item_uid),
                 },
                 format!("Item {} is missing.", owner.item_uid),
             )
@@ -117,9 +115,9 @@ pub(crate) fn check_with_population(
                 .any(|line| line.uid == entry.production_uid)
         }) {
             line_issues.push(RuntimeCheckIssue::JobLineMissing {
-                job_id: entry.id.clone(),
-                owner_item_id: entry.owner_item_id.clone(),
-                production_uid: entry.production_uid.clone(),
+                job_id: entry.id,
+                owner_item_id: entry.owner_item_id,
+                production_uid: entry.production_uid,
             });
         }
     }
@@ -130,7 +128,7 @@ pub(crate) fn check_with_population(
                 owner_item_id: group.owner_item_id.to_owned(),
                 job_ids: std::iter::once(group.first_job_id)
                     .chain(additional_job_ids)
-                    .map(str::to_owned)
+                    .copied()
                     .collect(),
             });
         }

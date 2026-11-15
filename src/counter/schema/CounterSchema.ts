@@ -5,9 +5,7 @@ import { TitleSchema } from "~/game-value/schema/TitleSchema";
 /** Project-wide meaning only; each live Counter owns its numbers. */
 export const CounterSchema = z
 	.strictObject({
-		uid: IdSchema.regex(/^(?!__proto__$)/u, "Counter UID cannot be __proto__.").describe(
-			"Stable project-wide Counter identity.",
-		),
+		uid: IdSchema.describe("Stable project-wide Counter identity."),
 		title: TitleSchema.describe("The English Counter name; references use UID."),
 	})
 	.meta({

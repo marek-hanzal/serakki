@@ -1,3 +1,4 @@
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { Cause, Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
@@ -97,17 +98,17 @@ it.each([
 		expect(released).toEqual([
 			1,
 		]);
-		const media = game.getResourceUrlFn("item-water");
-		expect(readMediaUrlKeyFn(media)).toBe(`test:${project.projectId}/item-water/1-pack`);
+		const media = game.getResourceUrlFn(U.waterArtwork);
+		expect(readMediaUrlKeyFn(media)).toBe(`test:${project.projectId}/${U.waterArtwork}/1-pack`);
 		expect(readFn).toHaveBeenCalledExactlyOnceWith({
 			projectId: project.projectId,
-			resourceUid: "item-water",
+			resourceUid: U.waterArtwork,
 			version: "1-pack",
 			body: "pack",
 		});
 		expect(consumedFn).not.toHaveBeenCalled();
 		expect(await Effect.runPromise(useMediaUrlFx(media, (url) => Effect.succeed(url)))).toBe(
-			`test:${project.projectId}/item-water/1-pack`,
+			`test:${project.projectId}/${U.waterArtwork}/1-pack`,
 		);
 		expect(consumedFn).toHaveBeenCalledTimes(mode === "renewable" ? 1 : 0);
 		await Effect.runPromise(game.disposeWithoutSaveFx);
@@ -115,7 +116,7 @@ it.each([
 			1,
 			2,
 		]);
-		expect(() => game.getResourceUrlFn("item-water")).toThrow("unavailable");
+		expect(() => game.getResourceUrlFn(U.waterArtwork)).toThrow("unavailable");
 	},
 );
 
@@ -232,5 +233,5 @@ it("releases Board media even if writing the session end diagnostic defects", as
 	expect(Cause.squash(exit.cause)).toBe(failure);
 	expect(transport.workers[0]?.terminated).toBe(true);
 	expect(releaseFn).toHaveBeenCalledOnce();
-	expect(() => game.getResourceUrlFn("item-water")).toThrow("unavailable");
+	expect(() => game.getResourceUrlFn(U.waterArtwork)).toThrow("unavailable");
 });

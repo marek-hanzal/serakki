@@ -7,7 +7,10 @@ import { afterEach, expect, it } from "vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { readProjectFilesFx } from "~/project-authoring/fx/readProjectFilesFx";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestPayload,
+	StudioTestUids,
+} from "~test/project-authoring/support/studioTestPayload";
 import { createProjectFilesHarness } from "./ProjectFiles.test/harness";
 
 const harnesses: Array<Awaited<ReturnType<typeof createProjectFilesHarness>>> = [];
@@ -68,7 +71,7 @@ it("round-trips one complete authored snapshot, typed media and exact IDs while 
 		initial.resources.map(({ uid, type, bytes }) => ({
 			uid,
 			type,
-			title: uid,
+			title: String(uid),
 			size: bytes.byteLength,
 			version: expect.any(String),
 			pack: {
@@ -81,79 +84,33 @@ it("round-trips one complete authored snapshot, typed media and exact IDs while 
 	await writeFile(join(harness.root, ".git", "config"), "keep-git");
 	await writeFile(join(harness.root, "unrelated.txt"), "keep-unrelated");
 	await writeFile(target, "partial");
-	await rm(join(harness.root, "artwork", "item-water.avif"));
-	const water = initial.config.items.water;
+	await rm(join(harness.root, "artwork", `${StudioTestUids.waterArtwork}.avif`));
+	const water = initial.config.items[StudioTestUids.water];
+	const nextUid = 0xffff_ff00;
 	const next = {
 		...initial,
 		revision: 2,
 		config: {
 			...initial.config,
 			items: {
-				["water.\ud800"]: {
+				[nextUid]: {
 					...water,
-					uid: "water.\ud800",
+					uid: nextUid,
 					title: "Fresh water",
 				},
 			},
 		},
 	};
 	await harness.write(next, initial);
-	expect((await harness.read()).config.items["water.\ud800"]).toEqual(
-		next.config.items["water.\ud800"],
-	);
+	expect((await harness.read()).config.items[nextUid]).toEqual(next.config.items[nextUid]);
 	const saved = JSON.parse(await readFile(target, "utf8"));
 	expect(saved).toMatchObject({
 		serakki: SerakkiAppVersion,
 		revision: next.revision,
 	});
-	expect(saved.config.items).not.toHaveProperty("water");
+	expect(saved.config.items).not.toHaveProperty(String(StudioTestUids.water));
 	await expect(readFile(join(harness.root, ".git", "config"), "utf8")).resolves.toBe("keep-git");
 	await expect(readFile(join(harness.root, "unrelated.txt"), "utf8")).resolves.toBe(
 		"keep-unrelated",
 	);
-});
-
-it("rejects coalesced media deletion and addition with canonically equivalent names before writing", async () => {
-	const beforeUid = "café";
-	const afterUid = "cafe\u0301";
-	const harness = await createProjectFilesHarness();
-	harnesses.push(harness);
-	const media = {
-		uid: beforeUid,
-		type: "artwork" as const,
-		bytes: new Uint8Array([
-			1,
-			2,
-			3,
-		]),
-	};
-	const before = {
-		...initial,
-		resources: [
-			...initial.resources,
-			media,
-		],
-	};
-	await harness.write(before);
-	const target = join(harness.root, "project.json");
-	const bytes = await readFile(target);
-	const next = {
-		...before,
-		revision: 2,
-		resources: [
-			...initial.resources,
-			{
-				...media,
-				uid: afterUid,
-				bytes: new Uint8Array([
-					9,
-				]),
-			},
-		],
-	};
-	await expect(harness.write(next, before)).rejects.toThrow("collide on this filesystem");
-	expect(await readFile(target)).toEqual(bytes);
-	expect(
-		new Uint8Array(await readFile(join(harness.root, "artwork", `${beforeUid}.avif`))),
-	).toEqual(media.bytes);
 });

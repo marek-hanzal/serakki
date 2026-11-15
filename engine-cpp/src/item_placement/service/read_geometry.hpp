@@ -5,7 +5,7 @@
 
 namespace serakki {
 [[nodiscard]] std::expected<BoardGeometry, OutcomeFailure>
-read_geometry(const RuntimeState &state, const IdentityText &space, const GameConfig &config);
-[[nodiscard]] bool is_free_cell(const RuntimeState &state, const IdentityText &space,
-                                Position position, const IdentityText &except_item_id = {});
+read_geometry(const RuntimeState &state, RuntimeId space, const GameConfig &config);
+[[nodiscard]] bool is_free_cell(const RuntimeState &state, RuntimeId space, Position position,
+                                RuntimeId except_item_id = {});
 } // namespace serakki

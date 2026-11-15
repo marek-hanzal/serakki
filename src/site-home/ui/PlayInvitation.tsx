@@ -1,7 +1,6 @@
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { BoardDemo } from "~/board-demo/ui/BoardDemo";
 import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
-import { readWebsiteResourceUrlFn } from "~/site-playground/fn/readWebsiteResourceUrlFn";
 import { ScrollArtwork } from "~/scroll-artwork/ui/ScrollArtwork";
 import { buildingVariants } from "~/site-home/constant/buildingVariants";
 import { companionVariants } from "~/site-home/constant/companionVariants";
@@ -140,7 +139,7 @@ export function PlayInvitation() {
 				<div className="curiosity-camp absolute z-[3] left-[130px] top-[642px] w-[280px] h-[135px] pointer-events-none">
 					<ArtworkImage
 						className="left-0 bottom-[5px] w-[114px] h-[114px] rotate-[-12deg] absolute object-contain drop-shadow-[0_12px_8px_color-mix(in_srgb,var(--color-ink)_12.549%,transparent)]"
-						src={readWebsiteResourceUrlFn("firewood")}
+						src={readWebsiteImageSourceFn("Firewood")}
 						width="512"
 						height="512"
 						loading="lazy"
@@ -148,7 +147,7 @@ export function PlayInvitation() {
 					/>
 					<ArtworkImage
 						className="left-[100px] bottom-[-4px] w-[168px] h-[168px] absolute object-contain drop-shadow-[0_12px_8px_color-mix(in_srgb,var(--color-ink)_12.549%,transparent)]"
-						src={readWebsiteResourceUrlFn("burning-campfire")}
+						src={readWebsiteImageSourceFn("Burning Campfire")}
 						width="512"
 						height="512"
 						loading="lazy"

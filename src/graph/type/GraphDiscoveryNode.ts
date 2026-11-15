@@ -5,5 +5,5 @@ export interface GraphDiscoveryNode {
 	readonly kind: GraphNode["kind"];
 	readonly title: string;
 	readonly missing?: boolean;
-	readonly spaceUid?: string;
+	readonly spaceUid?: number;
 }

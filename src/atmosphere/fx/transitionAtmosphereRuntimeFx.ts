@@ -24,7 +24,7 @@ export const transitionAtmosphereRuntimeFx = Effect.fnUntraced(function* ({
 		);
 	if (!config.atmospheres.some(({ uid }) => uid === command.atmosphereUid))
 		return yield* failFx("missing-atmosphere");
-	if (!Object.hasOwn(runtime.spaceUidByInstance, command.space))
+	if (!runtime.spaces.some((row) => row.id === command.space))
 		return yield* failFx("missing-space");
 	const previous = readSpaceAtmosphereFn({
 		config,

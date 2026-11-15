@@ -14,8 +14,8 @@ export const SpaceSelector = ({
 	label = "Space",
 }: {
 	readonly spaces: readonly SpaceSchema.Type[];
-	readonly value: string;
-	readonly onChangeFn: (uid: string) => void;
+	readonly value: number;
+	readonly onChangeFn: (uid: number) => void;
 	readonly error?: string;
 	readonly description?: string;
 	readonly density?: "default" | "compact";
@@ -34,6 +34,7 @@ export const SpaceSelector = ({
 
 	return (
 		<StudioSearchCombobox
+			onClearFn={() => onChangeFn(0)}
 			density={density}
 			disabled={disabled}
 			label={label}

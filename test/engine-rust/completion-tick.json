@@ -9,19 +9,19 @@
 			}
 		},
 		"resources": {
-			"hero": "image:fixture"
+			"hero": 18
 		},
 		"cursors": {},
 		"materials": [
 			{
-				"uid": "material:fixture",
+				"uid": 2,
 				"title": "Fixture",
-				"artworkUid": "artwork:fixture"
+				"artworkUid": 19
 			}
 		],
 		"atmospheres": [
 			{
-				"uid": "atmosphere:fixture",
+				"uid": 3,
 				"title": "Fixture",
 				"lighting": {
 					"shadowCapacity": 1,
@@ -31,18 +31,18 @@
 		],
 		"spaces": [
 			{
-				"uid": "home",
+				"uid": 4,
 				"title": "home",
-				"atmosphereUid": "atmosphere:fixture",
+				"atmosphereUid": 3,
 				"width": 7,
 				"height": 1,
 				"mask": [],
 				"board": []
 			},
 			{
-				"uid": "remote",
+				"uid": 5,
 				"title": "remote",
-				"atmosphereUid": "atmosphere:fixture",
+				"atmosphereUid": 3,
 				"width": 1,
 				"height": 1,
 				"mask": [],
@@ -51,34 +51,34 @@
 		],
 		"start": {
 			"time": 720,
-			"currentSpaceUid": "home",
+			"currentSpaceUid": 4,
 			"initialSpaceUids": [
-				"home",
-				"remote"
+				4,
+				5
 			]
 		},
 		"items": {
-			"forge": {
-				"uid": "forge",
+			"6": {
+				"uid": 6,
 				"title": "forge",
 				"ui": "detail",
 				"trigger": "open",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "material:fixture"
+					"materialUid": 2
 				},
 				"conditions": [
 					{
-						"uid": "before-payment",
+						"uid": 7,
 						"title": "before-payment",
 						"root": {
 							"type": "counter",
-							"counterUid": "charge",
+							"counterUid": 1,
 							"min": 5.3
 						}
 					},
 					{
-						"uid": "clock-window",
+						"uid": 8,
 						"title": "clock-window",
 						"root": {
 							"type": "time",
@@ -87,7 +87,7 @@
 						}
 					},
 					{
-						"uid": "jumped",
+						"uid": 9,
 						"title": "jumped",
 						"root": {
 							"type": "time",
@@ -96,7 +96,7 @@
 						}
 					},
 					{
-						"uid": "active-hour",
+						"uid": 10,
 						"title": "active-hour",
 						"root": {
 							"type": "time",
@@ -107,7 +107,7 @@
 				],
 				"counters": [
 					{
-						"uid": "charge",
+						"uid": 1,
 						"initial": 5.4,
 						"min": 5.2,
 						"max": 10
@@ -116,7 +116,7 @@
 				"production": {
 					"lines": [
 						{
-							"uid": "empty",
+							"uid": 11,
 							"title": "empty",
 							"ui": "default",
 							"runtimeMs": 0,
@@ -127,25 +127,25 @@
 							}
 						},
 						{
-							"uid": "instant-counter",
+							"uid": 12,
 							"title": "instant-counter",
 							"ui": "default",
 							"runtimeMs": 0,
 							"input": [],
-							"available": "before-payment",
+							"available": 7,
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
 									{
 										"type": "counter",
-										"counterUid": "charge",
+										"counterUid": 1,
 										"delta": 0.3
 									}
 								]
 							}
 						},
 						{
-							"uid": "timed-counter",
+							"uid": 13,
 							"title": "timed-counter",
 							"ui": "default",
 							"runtimeMs": 200,
@@ -155,19 +155,19 @@
 								"outcome": [
 									{
 										"type": "counter",
-										"counterUid": "charge",
+										"counterUid": 1,
 										"delta": 0.4
 									}
 								]
 							}
 						},
 						{
-							"uid": "early",
+							"uid": 14,
 							"title": "early",
 							"ui": "default",
 							"runtimeMs": 100,
 							"input": [],
-							"available": "clock-window",
+							"available": 8,
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -177,49 +177,49 @@
 									}
 								]
 							},
-							"runWhile": "clock-window"
+							"runWhile": 8
 						},
 						{
-							"uid": "late",
+							"uid": 15,
 							"title": "late",
 							"ui": "default",
 							"runtimeMs": 100,
 							"input": [],
-							"available": "clock-window",
+							"available": 8,
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
 									{
 										"type": "counter",
-										"counterUid": "charge",
+										"counterUid": 1,
 										"delta": 0.2,
-										"available": "jumped"
+										"available": 9
 									}
 								]
 							},
-							"runWhile": "clock-window"
+							"runWhile": 8
 						},
 						{
-							"uid": "pause",
+							"uid": 16,
 							"title": "pause",
 							"ui": "default",
 							"runtimeMs": 200,
 							"input": [],
-							"available": "active-hour",
+							"available": 10,
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
 									{
 										"type": "counter",
-										"counterUid": "charge",
+										"counterUid": 1,
 										"delta": 0.1
 									}
 								]
 							},
-							"runWhile": "active-hour"
+							"runWhile": 10
 						},
 						{
-							"uid": "remote",
+							"uid": 17,
 							"title": "remote",
 							"ui": "default",
 							"runtimeMs": 200,
@@ -229,7 +229,7 @@
 								"outcome": [
 									{
 										"type": "counter",
-										"counterUid": "charge",
+										"counterUid": 1,
 										"delta": 0.1
 									}
 								]
@@ -241,80 +241,103 @@
 		},
 		"counters": [
 			{
-				"uid": "charge",
+				"uid": 1,
 				"title": "Charge"
 			}
 		],
 		"groups": []
 	},
-	"state": {
-		"time": 720,
-		"entrySeen": false,
-		"cheats": {
-			"everEnabled": false,
-			"speedUpGameplay": false
-		},
-		"currentSpace": "[\"global\",\"home\"]",
-		"spaceUidByInstance": {
-			"[\"global\",\"home\"]": "home",
-			"[\"global\",\"remote\"]": "remote"
-		},
-		"items": [
-			{
-				"id": "producer",
-				"itemUid": "forge",
-				"location": {
-					"space": "[\"global\",\"home\"]",
-					"position": {
-						"x": 0,
-						"y": 0
-					}
-				},
-				"counters": {
-					"charge": {
-						"value": 5.4,
-						"min": 5.2,
-						"max": 10
-					}
-				}
-			},
-			{
-				"id": "mate",
-				"itemUid": "forge",
-				"location": {
-					"space": "[\"global\",\"home\"]",
-					"position": {
-						"x": 1,
-						"y": 0
-					}
-				},
-				"counters": {
-					"charge": {
-						"value": 5.4,
-						"min": 5.2,
-						"max": 10
-					}
-				}
-			},
-			{
-				"id": "remote-owner",
-				"itemUid": "forge",
-				"location": {
-					"space": "[\"global\",\"remote\"]",
-					"position": {
-						"x": 0,
-						"y": 0
-					}
-				},
-				"counters": {
-					"charge": {
-						"value": 5.4,
-						"min": 5.2,
-						"max": 10
-					}
-				}
-			}
+	"checkpoint": {
+		"sequence": 0,
+		"identityCursor": 8,
+		"random": [
+			1,
+			2,
+			3,
+			4
 		],
-		"jobs": []
+		"state": {
+			"time": 720,
+			"entrySeen": false,
+			"cheats": {
+				"everEnabled": false,
+				"speedUpGameplay": false
+			},
+			"currentSpace": 1,
+			"items": [
+				{
+					"id": 5,
+					"itemUid": 6,
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 0,
+							"y": 0
+						}
+					},
+					"counters": {
+						"1": {
+							"value": 5.4,
+							"min": 5.2,
+							"max": 10
+						}
+					},
+					"revision": 6
+				},
+				{
+					"id": 3,
+					"itemUid": 6,
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 1,
+							"y": 0
+						}
+					},
+					"counters": {
+						"1": {
+							"value": 5.4,
+							"min": 5.2,
+							"max": 10
+						}
+					},
+					"revision": 4
+				},
+				{
+					"id": 7,
+					"itemUid": 6,
+					"location": {
+						"space": 2,
+						"position": {
+							"x": 0,
+							"y": 0
+						}
+					},
+					"counters": {
+						"1": {
+							"value": 5.4,
+							"min": 5.2,
+							"max": 10
+						}
+					},
+					"revision": 8
+				}
+			],
+			"jobs": [],
+			"spaces": [
+				{
+					"id": 1,
+					"ownerId": 0,
+					"creatingDef": 4,
+					"activeDef": 4
+				},
+				{
+					"id": 2,
+					"ownerId": 0,
+					"creatingDef": 5,
+					"activeDef": 5
+				}
+			]
+		}
 	}
 }

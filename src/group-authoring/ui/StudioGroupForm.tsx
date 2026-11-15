@@ -91,7 +91,7 @@ export const StudioGroupForm = createClientOnlyFn((props: useStudioGroupFormCont
 					)}
 					<StudioItemReferenceControl
 						label="Add member"
-						value=""
+						value={0}
 						showSelectedPreview={false}
 						includeItemFn={controller.includeItemFn}
 						onChangeFn={controller.addMemberFn}

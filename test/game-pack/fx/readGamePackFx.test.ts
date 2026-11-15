@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { Effect } from "effect";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { readGamePackFx } from "~/game-pack/fx/readGamePackFx";
 
 const pack = {
@@ -10,54 +11,56 @@ const pack = {
 	version: "1.0",
 	serakki: SerakkiAppVersion,
 	projectRevision: 0,
-	config: GameConfigSchema.parse({
-		groups: [],
-		counters: [],
-		materials: [],
-		atmospheres: [
-			{
-				lighting: {
-					shadowCapacity: 1,
-					phases: [],
+	config: compileGameConfigFn(
+		GameConfigSchema.parse({
+			groups: [],
+			counters: [],
+			materials: [],
+			atmospheres: [
+				{
+					lighting: {
+						shadowCapacity: 1,
+						phases: [],
+					},
+					uid: 31,
+					title: "Default",
 				},
-				uid: "atmosphere:default",
-				title: "Default",
-			},
-		],
-		cursors: {},
-		meta: {
-			id: "fixture",
-			title: "Fixture",
-			defaultSpaceSize: {
-				width: 1,
-				height: 1,
-			},
-		},
-		items: {},
-		resources: {
-			hero: "hero",
-		},
-		spaces: [
-			{
-				atmosphereUid: "atmosphere:default",
-				uid: "initial",
-				title: "Initial",
-				width: 1,
-				height: 1,
-				board: [],
-			},
-		],
-		start: {
-			time: 720,
-			currentSpaceUid: "initial",
-			initialSpaceUids: [
-				"initial",
 			],
-		},
-	}),
+			cursors: {},
+			meta: {
+				id: "fixture",
+				title: "Fixture",
+				defaultSpaceSize: {
+					width: 1,
+					height: 1,
+				},
+			},
+			items: {},
+			resources: {
+				hero: 41,
+			},
+			spaces: [
+				{
+					atmosphereUid: 31,
+					uid: 21,
+					title: "Initial",
+					width: 1,
+					height: 1,
+					board: [],
+				},
+			],
+			start: {
+				time: 720,
+				currentSpaceUid: 21,
+				initialSpaceUids: [
+					21,
+				],
+			},
+		}),
+	),
 	resources: [
 		{
-			uid: "hero",
+			uid: 41,
 			type: "image",
 			title: "Hero",
 			size: 1,

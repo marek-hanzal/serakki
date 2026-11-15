@@ -41,7 +41,7 @@ export const Detail = ({
 	uid,
 }: PropsWithChildren<{
 	readonly sectionId: SectionId;
-	readonly uid: string;
+	readonly uid: number;
 }>) => {
 	const studioEntry = useStudioEntry();
 	const search = useSearch({

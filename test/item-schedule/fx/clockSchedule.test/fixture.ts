@@ -1,5 +1,4 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -14,86 +13,133 @@ import {
 	createSimpleItem,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
-const localLogic = {
-	conditions: [
-		{
-			uid: "condition:clock:not-self",
-			title: "No Self",
-			root: {
-				type: "group" as const,
-				operator: "and" as const,
-				uid: "ruleset:clock:not-self",
+export const ClockTestUids = {
+	clock: 11,
+	permit: 12,
+	result: 13,
+	expired: 14,
+	initial: 21,
+	home: 22,
+	remote: 23,
+	atmosphere: 41,
+	hero: 42,
+	line: 101,
+	a: 102,
+	manual: 103,
+	automatic: 104,
+	work: 105,
+	interval: 111,
+	phase: 112,
+	pulse: 113,
+	permitPhase: 121,
+	resultPhase: 131,
+	fast: 141,
+	slow: 142,
+	hits: 201,
+	ready: 202,
+	pulses: 203,
+	fastCounter: 204,
+	fastChance: 205,
+	slowCounter: 206,
+	slowChance: 207,
+	first: 211,
+	read: 212,
+	last: 213,
+	daytime: 1001,
+	nighttime: 1003,
+	notSelf: 1005,
+	permitCondition: 1007,
+	self: 1009,
+} as const;
+const U = ClockTestUids;
+
+// Each synthetic Item owns a disjoint immutable Condition namespace.
+const localLogicFn = (firstUid: number) =>
+	({
+		conditions: [
+			{
+				uid: firstUid + 4,
 				title: "No Self",
-				not: false,
-				children: [
-					{
-						type: "range",
-						min: 1,
-						not: true,
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "clock",
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: firstUid + 5,
+					title: "No Self",
+					not: false,
+					children: [
+						{
+							type: "range",
+							min: 1,
+							not: true,
+							query: {
+								selector: {
+									type: "item",
+									itemUid: U.clock,
+								},
+								distance: "self",
 							},
-							distance: "self",
 						},
-					},
-				],
+					],
+				},
 			},
-		},
-		...timeConditions.conditions,
-		{
-			uid: "condition:clock:permit",
-			title: "Permit exists",
-			root: {
-				type: "group" as const,
-				operator: "and" as const,
-				uid: "ruleset:clock:permit",
+			...timeConditions({
+				daytime: firstUid,
+				daytimeRuleSet: firstUid + 1,
+				nighttime: firstUid + 2,
+				nighttimeRuleSet: firstUid + 3,
+			}).conditions,
+			{
+				uid: firstUid + 6,
 				title: "Permit exists",
-				children: [
-					{
-						type: "range",
-						min: 1,
-						not: false,
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "permit",
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: firstUid + 7,
+					title: "Permit exists",
+					children: [
+						{
+							type: "range",
+							min: 1,
+							not: false,
+							query: {
+								selector: {
+									type: "item",
+									itemUid: U.permit,
+								},
+								distance: "far",
 							},
-							distance: "far",
 						},
-					},
-				],
-				not: false,
+					],
+					not: false,
+				},
 			},
-		},
-		{
-			uid: "condition:clock:self",
-			title: "Clock is present",
-			root: {
-				type: "group" as const,
-				operator: "and" as const,
-				uid: "ruleset:clock:self",
+			{
+				uid: firstUid + 8,
 				title: "Clock is present",
-				children: [
-					{
-						type: "range",
-						min: 1,
-						not: false,
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "clock",
+				root: {
+					type: "group" as const,
+					operator: "and" as const,
+					uid: firstUid + 9,
+					title: "Clock is present",
+					children: [
+						{
+							type: "range",
+							min: 1,
+							not: false,
+							query: {
+								selector: {
+									type: "item",
+									itemUid: U.clock,
+								},
+								distance: "self",
 							},
-							distance: "self",
 						},
-					},
-				],
-				not: false,
+					],
+					not: false,
+				},
 			},
-		},
-	],
-} satisfies Pick<ItemSchema.Type, "conditions">;
+		],
+	}) satisfies Pick<ItemSchema.Type, "conditions">;
 
 export const createClockConfig = (
 	overrides: Omit<Partial<ItemSchema.Type>, "interval"> & {
@@ -105,24 +151,24 @@ export const createClockConfig = (
 		groups: [],
 		counters,
 		materials: [
-			"clock",
-			"permit",
-			"result",
-			"expired",
-		].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
+			createTestMaterial(51, 61, "artwork:clock"),
+			createTestMaterial(52, 62, "artwork:permit"),
+			createTestMaterial(53, 63, "artwork:result"),
+			createTestMaterial(54, 64, "artwork:expired"),
+		],
 		atmospheres: [
 			{
 				lighting: {
 					shadowCapacity: 1,
 					phases: [],
 				},
-				uid: "atmosphere:default",
+				uid: U.atmosphere,
 				title: "Default",
 			},
 		],
 		cursors: {},
 		resources: {
-			hero: "hero",
+			hero: U.hero,
 		},
 		meta: {
 			id: "game:clock",
@@ -134,29 +180,32 @@ export const createClockConfig = (
 		},
 		start: {
 			time: 720,
-			currentSpaceUid: "initial",
+			currentSpaceUid: U.initial,
 			initialSpaceUids: [
-				"initial",
+				U.initial,
 			],
 		},
 		items: {
-			clock: {
-				...timeConditions,
-				...createSimpleItem("clock"),
+			[U.clock]: {
+				...createSimpleItem({
+					uid: U.clock,
+					title: "clock",
+					materialUid: 51,
+				}),
 				ui: "production",
 
 				production: {
 					lines: [
 						{
 							...createLine({
-								uid: "b",
+								uid: U.line,
 								outcome: createOutput([
 									{
-										itemUid: "result",
+										itemUid: U.result,
 									},
 								]),
 							}),
-							uid: "b",
+							uid: U.line,
 							runtimeMs: 100,
 							ui: "default",
 						},
@@ -172,82 +221,85 @@ export const createClockConfig = (
 					timer.type !== undefined
 						? {
 								...timer,
-								uid: timer.uid ?? "interval",
+								uid: timer.uid ?? U.interval,
 								intervalMs: timer.intervalMs ?? 250,
 							}
 						: {
-								uid: "interval",
+								uid: U.interval,
 								intervalMs: 250,
 								...timer,
 								...createOutput([
 									{
-										itemUid: "result",
+										itemUid: U.result,
 									},
 								]),
 							},
 				),
 
-				...localLogic,
+				...localLogicFn(1001),
 			},
-			permit: {
-				...timeConditions,
-				...createSimpleItem("permit"),
+			[U.permit]: {
+				...createSimpleItem({
+					uid: U.permit,
+					title: "permit",
+					materialUid: 52,
+				}),
 
-				...localLogic,
+				...localLogicFn(1101),
 			},
-			result: {
-				...timeConditions,
-				...createSimpleItem("result"),
+			[U.result]: {
+				...createSimpleItem({
+					uid: U.result,
+					title: "result",
+					materialUid: 53,
+				}),
 
-				...localLogic,
+				...localLogicFn(1201),
 			},
-			expired: {
-				...timeConditions,
-				...createSimpleItem("expired"),
+			[U.expired]: {
+				...createSimpleItem({
+					uid: U.expired,
+					title: "expired",
+					materialUid: 54,
+				}),
 
-				...localLogic,
+				...localLogicFn(1301),
 			},
 		},
 		spaces: [
 			{
-				uid: "initial",
+				uid: U.initial,
 				title: "initial",
 				width: 6,
 				height: 2,
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: U.atmosphere,
 				board: [],
 			},
 			{
-				uid: "home",
+				uid: U.home,
 				title: "home",
 				width: 6,
 				height: 2,
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: U.atmosphere,
 				board: [],
 			},
 			{
-				uid: "remote",
+				uid: U.remote,
 				title: "remote",
 				width: 6,
 				height: 2,
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: U.atmosphere,
 				board: [],
 			},
 		],
 	});
-export const spawnClockItemFx = (itemId = "clock", x = 0, y = 0) =>
+export const spawnClockItemFx = (itemUid: number = U.clock, x = 0, y = 0) =>
 	spawnItemFx({
-		id: `runtime:${itemId}`,
-		itemUid: itemId,
-
-		location: {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "initial",
-			}),
-			position: {
-				x,
-				y,
-			},
+		itemUid,
+		spaceUid: U.initial,
+		position: {
+			x,
+			y,
 		},
 	});
 export const tickClockFx = Effect.fn("tickClockFx")(function* (elapsedMs: number) {

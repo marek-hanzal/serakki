@@ -7,7 +7,7 @@ it("bounds candidate reads for a large conflict-free material batch", () => {
 		{
 			length: quantity,
 		},
-		(_, index) => `material:${index}`,
+		(_, index) => index + 1,
 	);
 	let reads = 0;
 	const itemIds = new Proxy(Object.freeze(candidates), {
@@ -31,24 +31,24 @@ it("bounds candidate reads for a large conflict-free material batch", () => {
 it("reroutes through occupied slots while preserving multi-item candidate order", () => {
 	const inputs = [
 		[
-			"a",
-			"b",
-			"c",
+			1,
+			2,
+			3,
 		],
 		[
-			"a",
-			"d",
-			"e",
+			1,
+			4,
+			5,
 		],
 		[
-			"d",
-			"e",
-			"f",
+			4,
+			5,
+			6,
 		],
 		[
-			"d",
-			"e",
-			"f",
+			4,
+			5,
+			6,
 		],
 	].map((itemIds, inputIndex) =>
 		Object.freeze({
@@ -57,33 +57,33 @@ it("reroutes through occupied slots while preserving multi-item candidate order"
 			quantity: inputIndex < 2 ? 2 : 1,
 		}),
 	);
-	// The last slot takes d; its old owner takes a, whose old owner takes the free c.
+	// The last slot takes4; its old owner takes1, whose old owner takes the free3.
 	expect(allocateMaterialSourcesFn(Object.freeze(inputs))).toEqual(
 		new Map([
 			[
 				0,
 				[
-					"b",
-					"c",
+					2,
+					3,
 				],
 			],
 			[
 				1,
 				[
-					"a",
-					"e",
+					1,
+					5,
 				],
 			],
 			[
 				2,
 				[
-					"f",
+					6,
 				],
 			],
 			[
 				3,
 				[
-					"d",
+					4,
 				],
 			],
 		]),

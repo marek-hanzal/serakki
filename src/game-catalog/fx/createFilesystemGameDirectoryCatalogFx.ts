@@ -52,7 +52,7 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 		string,
 		{
 			readonly consumerId: string;
-			readonly resources: ReadonlyMap<string, FilesystemGameResourceLocation>;
+			readonly resources: ReadonlyMap<number, FilesystemGameResourceLocation>;
 		}
 	>();
 	const provideFx = <A, E>(effect: Effect.Effect<A, E, FileSystem.FileSystem | Path.Path>) =>

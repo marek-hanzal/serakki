@@ -474,7 +474,7 @@ for (const path of [resolve(sdk, "SDKSettings.json"), resolve(llvm, "bin/clang++
 const combined = createHash("sha256");
 combined.update(JSON.stringify({
   node: process.versions, platform: process.platform, architecture: process.arch,
-  cppLto: process.env.SERAKKI_CPP_LTO ?? "off",
+  cppLto: process.env.SERAKKI_CPP_LTO || "thin",
   compilerEnvironment: Object.fromEntries(["CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "SDKROOT", "DEVELOPER_DIR", "MACOSX_DEPLOYMENT_TARGET", "CCC_OVERRIDE_OPTIONS"]
     .map(key => [key, process.env[key] ?? ""]))
 }));
@@ -536,7 +536,7 @@ const collect = async (directory, prefix = "") => {
   }
   return files;
 };
-const lto = process.env.SERAKKI_CPP_LTO ?? "off";
+const lto = process.env.SERAKKI_CPP_LTO || "thin";
 const ltoObjects = lto === "thin" ? await collect(join(dirname(binary), "lto"), "lto") : [];
 assert.ok(lto !== "thin" || ltoObjects.length > 0, "ThinLTO backend objects were not retained");
 await writeFile(`${binary}.debug.json`, JSON.stringify({
@@ -605,7 +605,7 @@ build_cpp_core() (
 		-Woverloaded-virtual -Wnull-dereference -isysroot "$sdk" -nostdinc++
 		-isystem "$sdk/usr/include/c++/v1" -I "$root/engine-cpp/src"
 		-isystem "$root/engine-cpp/vendor")
-	case "${SERAKKI_CPP_LTO:-off}" in
+	case "${SERAKKI_CPP_LTO:-thin}" in
 		off) ;;
 		thin) flags+=(-flto=thin) ;;
 		*) echo 'SERAKKI_CPP_LTO must be off or thin.' >&2; return 2 ;;
@@ -639,7 +639,7 @@ build_cpp_core() (
 		run_engine_cpp clang++ "${flags[@]}" -c "$root/$source" -o "$object" || return $?
 		tests+=("$object")
 	done < <(rg --files test/engine-cpp -g '*.cpp' | sort)
-	if [[ "${SERAKKI_CPP_LTO:-off}" == thin ]]; then flags+=(-Wl,-object_path_lto,"$output/.link/lto"); fi
+	if [[ "${SERAKKI_CPP_LTO:-thin}" == thin ]]; then flags+=(-Wl,-object_path_lto,"$output/.link/lto"); fi
 	# SDK headers and the macOS runtime form one ABI pair, including PMR exception unwinding.
 	run_engine_cpp clang++ "${flags[@]}" "${tests[@]}" "$output/libserakki-engine.tmp.a" -o "$output/.link/engine-tests" || return $?
 	cpp_debug_artifact "$output/.link/engine-tests" "$llvm" "$node_root" "$before" || return $?
@@ -704,14 +704,14 @@ cpp-native-build() (
 		-isysroot "$sdk" -nostdinc++ -isystem "$sdk/usr/include/c++/v1"
 		-I "$root/engine-cpp/src" -isystem "$root/engine-cpp/vendor"
 		-isystem "$node_root/include/node")
-	case "${SERAKKI_CPP_LTO:-off}" in
+	case "${SERAKKI_CPP_LTO:-thin}" in
 		off) ;;
 		thin) flags+=(-flto=thin) ;;
 		*) echo 'SERAKKI_CPP_LTO must be off or thin.' >&2; return 2 ;;
 	esac
 	run_engine_cpp clang++ "${flags[@]}" -c "$root/engine-cpp/native-addon/addon.cpp" -o "$output/.link/addon.o" || return $?
 	if [[ "${argc_adapter_only:-0}" != 1 ]]; then
-		if [[ "${SERAKKI_CPP_LTO:-off}" == thin ]]; then flags+=(-Wl,-object_path_lto,"$output/.link/lto"); fi
+		if [[ "${SERAKKI_CPP_LTO:-thin}" == thin ]]; then flags+=(-Wl,-object_path_lto,"$output/.link/lto"); fi
 		run_engine_cpp clang++ "${flags[@]}" -bundle -undefined dynamic_lookup "$output/.link/addon.o" \
 			"$root/.out/engine-cpp/release/libserakki-engine.a" -o "$output/.link/serakki-engine.node" || return $?
 		cpp_debug_artifact "$output/.link/serakki-engine.node" "$llvm" "$node_root" "$before" || return $?
@@ -747,6 +747,45 @@ cpp-debug-check() {
 	[[ ! -d "$output/.build-lock" ]] || { echo 'A build still owns this debug artifact.' >&2; return 2; }
 	check_cpp_debug_artifact "$manifest" || return $?
 	[[ ! -d "$output/.build-lock" ]] || { echo 'A build started during debug validation.' >&2; return 2; }
+}
+
+# @cmd Resolve native-addon module-relative addresses using a verified frozen dSYM
+# @arg manifest! Generated C++ native-addon debug manifest path
+# @arg addresses+ Module-relative hexadecimal addresses, for example 0x95ce3
+cpp-symbolize() {
+	local manifest="${argc_manifest:?}" llvm node_root
+	llvm=$(cd engine-cpp && mise where github:llvm/llvm-project) || return $?
+	node_root=$(mise where node) || return $?
+	"$node_root/bin/node" --input-type=module - "$manifest" "$llvm/bin/llvm-symbolizer" "${argc_addresses[@]}" <<'JS'
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { basename, dirname, join, resolve } from "node:path";
+
+const [sourceManifest, symbolizer, ...addresses] = process.argv.slice(2);
+assert.ok(addresses.length > 0 && addresses.every(value => /^0x[0-9a-fA-F]{1,16}$/.test(value)),
+  "Expected module-relative hexadecimal addresses; subtract the recorded image load address from runtime PCs");
+const manifest = resolve(sourceManifest), output = dirname(manifest), lock = join(output, ".build-lock");
+const raw = await readFile(manifest);
+const manifestHashFn = bytes => createHash("sha256").update(bytes).digest("hex");
+const original = manifestHashFn(raw);
+assert.ok(!existsSync(lock), "A build still owns this debug artifact");
+execFileSync("mise", ["exec", "--", "argc", "cpp-debug-check", manifest], { stdio: ["ignore", 2, 2] });
+assert.ok(!existsSync(lock), "A build started during debug validation");
+assert.equal(manifestHashFn(await readFile(manifest)), original, "Debug manifest changed before lookup");
+const debug = JSON.parse(raw.toString("utf8"));
+assert.equal(debug.artifact.path, "serakki-engine.node",
+  "cpp-symbolize only supports generated native-addon manifests; core executable manifests are unsupported");
+const relative = join("Contents", "Resources", "DWARF", basename(debug.artifact.path));
+assert.ok(debug.dsym.files.some(file => file.path === relative), "Verified dSYM has no matching DWARF image");
+const dwarf = join(output, debug.dsym.path, relative);
+execFileSync(symbolizer, ["--obj=" + dwarf, "--relative-address", "--default-arch=arm64", "--no-debuginfod",
+  "--inlines", "--demangle", "--addresses", "--pretty-print", ...addresses], { stdio: "inherit" });
+assert.ok(!existsSync(lock), "A build started during symbol lookup");
+assert.equal(manifestHashFn(await readFile(manifest)), original, "Debug manifest changed during lookup");
+JS
 }
 
 # @cmd Verify the pinned ThinLTO plugin with the selected Apple linker and SDK libc++
@@ -798,9 +837,9 @@ cpp-benchmark() {
 }
 
 # @cmd Measure one frozen prebuilt LTO experiment variant on the common small-world case
-# @arg variant[off|thin] Prebuilt C++ variant (default off)
+# @arg variant[off|thin] Prebuilt C++ variant (default thin)
 cpp-lto-benchmark() (
-	local mode="${argc_variant:-off}" root="$PWD" sdk llvm node_root resource linker expected actual artifact_hash
+	local mode="${argc_variant:-thin}" root="$PWD" sdk llvm node_root resource linker expected actual artifact_hash
 	case "$mode" in off|thin) ;; *) echo 'Expected off or thin.' >&2; return 2 ;; esac
 	local staged="$root/.out/cpp-quest/lto/$mode" output="$root/.out/engine-cpp/native"
 	[[ -f "$staged/serakki-engine.node" && -f "$root/.out/engine-rust/native/serakki-engine.node" ]] || {
@@ -873,9 +912,27 @@ rust-check() {
 }
 
 # @cmd Format only the Rust engine, native addon and comparison entrypoints
+# @flag --native-only Format Rust source without touching TypeScript comparison entrypoints
 rust-format() {
-	run_engine_rust cargo fmt --all
+	run_engine_rust cargo fmt --all || return $?
+	if [[ "${argc_native_only:-0}" == 1 ]]; then return 0; fi
 	biome format --write engine-rust/*.ts engine-rust/tsconfig.json
+}
+
+# @cmd Run native Rust owning suites, optionally selected by Cargo test target name
+# @arg suites~ Exact owning test target names, for example transactions bootstrap
+rust-test() {
+	local suite
+	local -a arguments=(test --locked)
+	if [[ -n "${argc_suites+x}" ]]; then
+		for suite in "${argc_suites[@]}"; do arguments+=(--test "$suite"); done
+	fi
+	run_engine_rust cargo "${arguments[@]}"
+}
+
+# @cmd Refresh the Rust workspace lock offline, retaining locked dependency versions
+rust-lock() {
+	run_engine_rust cargo update --offline --workspace
 }
 
 build_rust_addon() (

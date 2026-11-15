@@ -4,40 +4,40 @@ import { projectFn } from "../createProjectGraphFx.test/fixtures";
 export const facts = compileGraphFactsFn(
 	projectFn([
 		[
-			"A",
-			"B",
+			101,
+			102,
 		],
 		[
-			"A",
-			"B",
+			101,
+			102,
 		],
 		[
-			"A",
-			"C",
+			101,
+			103,
 		],
 		[
-			"A",
-			"T",
+			101,
+			105,
 		],
 		[
-			"B",
-			"D",
+			102,
+			104,
 		],
 		[
-			"B",
-			"T",
+			102,
+			105,
 		],
 		[
-			"C",
-			"D",
+			103,
+			104,
 		],
 		[
-			"D",
-			"B",
+			104,
+			102,
 		],
 		[
-			"D",
-			"T",
+			104,
+			105,
 		],
 	]).config,
 );

@@ -17,50 +17,56 @@ import { projectFn } from "./createProjectGraphFx.test/fixtures";
 it("publishes RuleSet query scope separately from Line gates while inputs stay Board-local", async () => {
 	const config = configFn(
 		{
-			owner: itemFn("owner", {
+			116: itemFn(116, {
+				title: "owner",
 				conditions: [
-					...timeConditions.conditions,
+					...timeConditions({
+						daytime: 100464,
+						daytimeRuleSet: 100465,
+						nighttime: 100466,
+						nighttimeRuleSet: 100467,
+					}).conditions,
 					{
-						uid: "global",
+						uid: 2008,
 						title: "Global marker",
 						root: {
 							type: "group" as const,
 							operator: "and" as const,
-							uid: "scope",
+							uid: 3107,
 							title: "Marker scopes",
 							children: [
 								{
 									type: "range",
 									min: 1,
-									query: queryFn("marker", "spaces"),
+									query: queryFn(112, "spaces"),
 								},
 								{
 									type: "range",
 									min: 1,
-									query: queryFn("marker", "any"),
+									query: queryFn(112, "any"),
 								},
 							],
 							not: false,
 						},
 					},
 					{
-						uid: "local",
+						uid: 2013,
 						title: "Local marker",
 						root: {
 							type: "group" as const,
 							operator: "and" as const,
-							uid: "scope:2:0",
+							uid: 3108,
 							title: "Marker scopes",
 							children: [
 								{
 									type: "range",
 									min: 1,
-									query: queryFn("marker", "spaces"),
+									query: queryFn(112, "spaces"),
 								},
 								{
 									type: "range",
 									min: 1,
-									query: queryFn("marker", "any"),
+									query: queryFn(112, "any"),
 								},
 							],
 							not: false,
@@ -71,11 +77,13 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 				production: {
 					lines: [
 						{
-							...lineFn("produce", {
+							...lineFn(522, {
+								title: "produce",
+								description: "produce",
 								input: [
 									{
 										type: "materials",
-										query: queryFn("marker", "any"),
+										query: queryFn(112, "any"),
 										quantity: 1,
 									},
 								],
@@ -83,16 +91,16 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 									type: "roll-set",
 									sets: [
 										{
-											...outputFn("result").sets[0],
-											available: "global",
+											...outputFn(123).sets[0],
+											available: 2008,
 											roll: [
 												{
 													chance: 1,
 													outcome: [
 														{
-															...outputFn("result").sets[0].roll[0]
+															...outputFn(123).sets[0].roll[0]
 																.outcome[0],
-															available: "global",
+															available: 2008,
 														},
 													],
 												},
@@ -101,16 +109,20 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 									],
 								},
 							}),
-							uid: "production:produce",
-							runWhile: "global",
+							uid: 523,
+							runWhile: 2008,
 							runtimeMs: 30000,
-							visible: "local",
+							visible: 2013,
 						},
 					],
 				},
 			}),
-			marker: itemFn("marker"),
-			result: itemFn("result"),
+			112: itemFn(112, {
+				title: "marker",
+			}),
+			123: itemFn(123, {
+				title: "result",
+			}),
 		},
 		{},
 	);
@@ -124,8 +136,8 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 	const discovery = await Effect.runPromise(
 		published.discoveryFx({
 			kind: "connections",
-			from: "item:owner",
-			to: "item:marker",
+			from: "item:116",
+			to: "item:112",
 		}),
 	);
 	expect(
@@ -146,10 +158,10 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 			kind: "connections",
 			from: readGraphLogicIdFn({
 				kind: "ruleset",
-				ownerItemUid: "owner",
-				uid: "scope",
+				ownerItemUid: 116,
+				uid: 3107,
 			}),
-			to: "item:marker",
+			to: "item:112",
 		}),
 	);
 	expect(
@@ -173,7 +185,7 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 	const gates = await Effect.runPromise(
 		published.discoveryFx({
 			kind: "connections",
-			from: "item:owner",
+			from: "item:116",
 			kinds: [
 				"line-condition",
 			],
@@ -188,16 +200,16 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 		[
 			readGraphLogicIdFn({
 				kind: "condition",
-				ownerItemUid: "owner",
-				uid: "global",
+				ownerItemUid: 116,
+				uid: 2008,
 			}),
 			"runWhile",
 		],
 		[
 			readGraphLogicIdFn({
 				kind: "condition",
-				ownerItemUid: "owner",
-				uid: "local",
+				ownerItemUid: 116,
+				uid: 2013,
 			}),
 			"visible",
 		],
@@ -205,8 +217,8 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 	const flow = await Effect.runPromise(
 		published.discoveryFx({
 			kind: "flow",
-			from: "item:owner",
-			to: "item:result",
+			from: "item:116",
+			to: "item:123",
 		}),
 	);
 	expect(flow.flows?.[0]?.steps[0]?.evidence.facts).toContain(
@@ -214,8 +226,8 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 			JSON.stringify(
 				readGraphLogicIdFn({
 					kind: "condition",
-					ownerItemUid: "owner",
-					uid: "global",
+					ownerItemUid: 116,
+					uid: 2008,
 				}),
 			) +
 			"]" +
@@ -231,8 +243,8 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 			kind: "operations",
 			participant: readGraphLogicIdFn({
 				kind: "condition",
-				ownerItemUid: "owner",
-				uid: "global",
+				ownerItemUid: 116,
+				uid: 2008,
 			}),
 			role: "reference",
 		}),
@@ -264,10 +276,10 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 				kind: "flow",
 				from: readGraphLogicIdFn({
 					kind: "condition",
-					ownerItemUid: "owner",
-					uid: "global",
+					ownerItemUid: 116,
+					uid: 2008,
 				}),
-				to: "item:result",
+				to: "item:123",
 			}),
 		),
 	).toMatchObject({

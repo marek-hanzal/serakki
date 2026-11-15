@@ -2,7 +2,7 @@ export namespace allocateMaterialSourcesFn {
 	export interface Slot {
 		readonly inputIndex: number;
 		/** Eligible runtime identities in the caller's deterministic source order. */
-		readonly itemIds: readonly string[];
+		readonly itemIds: readonly number[];
 		/** Exact number of distinct identities required by this input. */
 		readonly quantity: number;
 	}
@@ -11,15 +11,15 @@ export namespace allocateMaterialSourcesFn {
 /** Allocates disjoint material identities; overlapping groups may require an alternating path. */
 export const allocateMaterialSourcesFn = (
 	inputs: readonly allocateMaterialSourcesFn.Slot[],
-): ReadonlyMap<number, readonly string[]> => {
+): ReadonlyMap<number, readonly number[]> => {
 	const slots = inputs.map((input) => ({
 		...input,
 		nextCandidateIndex: 0,
-		selected: new Set<string>(),
+		selected: new Set<number>(),
 	}));
 	type Slot = (typeof slots)[number];
-	const ownerByItemId = new Map<string, Slot>();
-	const findReassignmentPathFn = (start: Slot, owners: ReadonlyMap<string, Slot>) => {
+	const ownerByItemId = new Map<number, Slot>();
+	const findReassignmentPathFn = (start: Slot, owners: ReadonlyMap<number, Slot>) => {
 		const pending = [
 			start,
 		];
@@ -27,7 +27,7 @@ export const allocateMaterialSourcesFn = (
 			Slot,
 			{
 				readonly slot: Slot;
-				readonly itemId: string;
+				readonly itemId: number;
 			}
 		>();
 		const visited = new Set([

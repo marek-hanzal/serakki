@@ -1,11 +1,15 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
+
+export const TickFailureTestUids = {
+	completionOutput: 14,
+} as const;
 
 /** Creates one line whose outcome item can be removed after start to force a Tick failure. */
 export const createTickFailureTestConfig = () => {
 	const base = createJobTestConfig();
-	const forge = base.items.forge;
+	const forge = base.items[U.forge]!;
 	const line = forge.production!.lines[0];
 	if (line === undefined) throw new Error("Expected producer line fixture.");
 
@@ -13,15 +17,19 @@ export const createTickFailureTestConfig = () => {
 		...base,
 		items: {
 			...base.items,
-			completionOutput: {
-				...timeConditions,
-				...base.items.tool,
-				uid: "completionOutput",
+			[TickFailureTestUids.completionOutput]: {
+				...base.items[U.tool]!,
+				...timeConditions({
+					daytime: 1031,
+					daytimeRuleSet: 1032,
+					nighttime: 1033,
+					nighttimeRuleSet: 1034,
+				}),
+				uid: TickFailureTestUids.completionOutput,
 				title: "Tick failure outcome",
 				description: "Removed after start by the test.",
 			},
-			forge: {
-				...timeConditions,
+			[U.forge]: {
 				...forge,
 				production: {
 					lines: [
@@ -41,7 +49,8 @@ export const createTickFailureTestConfig = () => {
 													{
 														subject: "item" as const,
 														type: "item" as const,
-														itemUid: "completionOutput",
+														itemUid:
+															TickFailureTestUids.completionOutput,
 														quantity: {
 															min: 1,
 															max: 1,

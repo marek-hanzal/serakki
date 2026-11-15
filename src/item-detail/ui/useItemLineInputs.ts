@@ -1,4 +1,4 @@
-import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { useContext } from "react";
 import { isMatching } from "ts-pattern";
@@ -8,7 +8,7 @@ import type { projectItemLineInputsFn } from "~/item-detail-read/fn/projectItemL
 
 export namespace useItemLineInputs {
 	export interface Props {
-		readonly ownerItemId: IdSchema.Type;
+		readonly ownerItemId: RuntimeIdSchema.Type;
 		readonly line: Pick<ProductionLineSchema.Type, "uid" | "input">;
 	}
 }

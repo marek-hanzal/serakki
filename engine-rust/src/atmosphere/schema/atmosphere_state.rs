@@ -1,11 +1,11 @@
-use crate::runtime_record::RuntimeRecord;
 use serde::{Deserialize, Deserializer, Serialize};
+use std::collections::BTreeMap;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AtmosphereTransition {
     #[serde(deserialize_with = "deserialize_uid")]
-    pub from_atmosphere_uid: String,
+    pub from_atmosphere_uid: u32,
     pub duration: f64,
     pub elapsed: f64,
 }
@@ -21,12 +21,12 @@ impl AtmosphereTransition {
     }
 }
 
-fn deserialize_uid<'de, D>(deserializer: D) -> Result<String, D::Error>
+fn deserialize_uid<'de, D>(deserializer: D) -> Result<u32, D::Error>
 where
     D: Deserializer<'de>,
 {
-    let uid = String::deserialize(deserializer)?;
-    if uid.is_empty() {
+    let uid = u32::deserialize(deserializer)?;
+    if uid == 0 {
         return Err(serde::de::Error::custom("Atmosphere UID must not be empty"));
     }
     Ok(uid)
@@ -51,7 +51,7 @@ where
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AtmosphereState {
     #[serde(deserialize_with = "deserialize_uid")]
-    pub atmosphere_uid: String,
+    pub atmosphere_uid: u32,
     #[serde(
         default,
         deserialize_with = "deserialize_transition",
@@ -60,7 +60,7 @@ pub struct AtmosphereState {
     pub transition: Option<AtmosphereTransition>,
 }
 
-pub type AtmosphereStateBySpace = RuntimeRecord<AtmosphereState>;
+pub type AtmosphereStateBySpace = BTreeMap<u64, AtmosphereState>;
 
 pub(crate) fn deserialize_states<'de, D>(
     deserializer: D,
@@ -69,7 +69,7 @@ where
     D: Deserializer<'de>,
 {
     let states = AtmosphereStateBySpace::deserialize(deserializer)?;
-    if states.contains_key("") {
+    if states.contains_key(&0) {
         return Err(serde::de::Error::custom(
             "Atmosphere instance identity must not be empty",
         ));

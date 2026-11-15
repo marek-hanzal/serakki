@@ -21,7 +21,7 @@ export const createItemAuthoringValidatorFn = (
 	referenceBaseline: GameConfig = config,
 ) => {
 	const provenance = {
-		itemSourceById: new Map<string, string>(),
+		itemSourceById: new Map<IdSchema.Type, string>(),
 	};
 	const priorReferenceIssues = new Set(
 		validateConfigReferencesFn({
@@ -41,12 +41,7 @@ export const createItemAuthoringValidatorFn = (
 			item: owner,
 		})) {
 			const owners = lineOwners.get(line.uid) ?? new Set<IdSchema.Type>();
-			owners.add(
-				JSON.stringify([
-					"item",
-					owner.uid,
-				]),
-			);
+			owners.add(owner.uid);
 			lineOwners.set(line.uid, owners);
 		}
 
@@ -72,16 +67,7 @@ export const createItemAuthoringValidatorFn = (
 			);
 		for (const { line, path } of entries) {
 			const owners = lineOwners.get(line.uid);
-			if (
-				owners !== undefined &&
-				(owners.size > 1 ||
-					!owners.has(
-						JSON.stringify([
-							"item",
-							item.uid,
-						]),
-					))
-			)
+			if (owners !== undefined && (owners.size > 1 || !owners.has(item.uid)))
 				issues.push({
 					path: [
 						...path,
@@ -130,7 +116,7 @@ export const createItemAuthoringValidatorFn = (
 			if (
 				isMatching({
 					0: "items",
-					1: item.uid,
+					1: String(item.uid),
 				})(issue.path)
 			) {
 				issues.push({

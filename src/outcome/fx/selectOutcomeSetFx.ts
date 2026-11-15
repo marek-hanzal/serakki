@@ -72,7 +72,7 @@ export const selectOutcomeSetFx = Effect.fnUntraced(function* ({
 			] as const;
 		},
 	);
-	const selectedWeight = yield* Random.nextBetween(0, totalWeight);
+	const selectedWeight = (yield* Random.next) * totalWeight;
 
 	return pipe(
 		weightedSet,

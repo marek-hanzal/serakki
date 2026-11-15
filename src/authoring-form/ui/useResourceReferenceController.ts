@@ -7,13 +7,13 @@ import { useStudioProjectSearch } from "~/authoring-session/ui/useStudioProjectS
 
 export namespace useResourceReferenceController {
 	export interface Props {
-		readonly value: string;
+		readonly value: number;
 		readonly resourceType?: ResourceTypeSchema.Type;
 		readonly includeResourceFn?: (resource: ProjectResourceSchema.Type) => boolean;
 	}
 	export interface Output {
-		readonly options: ReadonlyArray<StudioSearchOption>;
-		readonly searchFn: ((query: string) => ReadonlyArray<string>) | undefined;
+		readonly options: ReadonlyArray<StudioSearchOption<number>>;
+		readonly searchFn: ((query: string) => ReadonlyArray<number>) | undefined;
 		readonly displaySelectedLabel: boolean;
 	}
 }
@@ -49,7 +49,7 @@ export const useResourceReferenceController = ({
 					return {
 						id: resource.uid,
 						label,
-						meta: resource.uid,
+						meta: String(resource.uid),
 						terms: [
 							resource.uid,
 							label,

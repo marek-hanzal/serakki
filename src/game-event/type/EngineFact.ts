@@ -53,7 +53,7 @@ export namespace EngineFact {
 		}
 		export interface SpaceReset {
 			readonly type: "space-reset";
-			readonly space: string;
+			readonly space: number;
 			readonly spaceUid: IdSchema.Type;
 			readonly removed: readonly RuntimeItemSchema.Type[];
 			readonly evacuation?: GameEventSchema.CurrentSpaceChanged;
@@ -75,7 +75,7 @@ export type EngineFact =
 	  }
 	| {
 			readonly type: "job:admitted";
-			readonly space: string;
+			readonly space: number;
 			readonly jobId: IdSchema.Type;
 			readonly ownerItemId: IdSchema.Type;
 			readonly itemUid: IdSchema.Type;

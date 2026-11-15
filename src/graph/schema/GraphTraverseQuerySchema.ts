@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { GraphDiscoveryBoundsSchema } from "~/graph/schema/GraphDiscoveryBoundsSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { GraphEdgeKindSchema } from "~/graph/schema/GraphEdgeKindSchema";
 
 export const GraphTraverseQuerySchema = GraphDiscoveryBoundsSchema.extend({
-	from: IdSchema,
+	from: OpaqueIdSchema,
 	direction: z
 		.enum([
 			"out",

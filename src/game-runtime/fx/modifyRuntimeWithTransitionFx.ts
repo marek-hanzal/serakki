@@ -9,6 +9,7 @@ import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import { GameRandomFx } from "~/game-random/context/GameRandomFx";
 
 type RuntimeUpdateResult<Result> =
 	| readonly [
@@ -81,12 +82,15 @@ export const modifyRuntimeWithTransitionFx = Effect.fn("modifyRuntimeWithTransit
 				previousSlots: index?.readPreparedSlotsFn(transition.runtime.items),
 				finalSlots: index?.readPreparedSlotsFn(nextRuntime.items),
 			});
-			const changed = nextRuntime !== transition.runtime || events.length > 0;
+			const random = yield* GameRandomFx;
+			const hasDrawn = yield* random.hasDrawn;
+			const changed = nextRuntime !== transition.runtime || events.length > 0 || hasDrawn;
 			const nextTransition = changed
 				? {
 						sequence: transition.sequence + 1,
 						previousRuntime: transition.runtime,
 						runtime: nextRuntime,
+						random: hasDrawn ? yield* random.readState : transition.random,
 						events,
 						...(simulationElapsedMs === undefined
 							? {}

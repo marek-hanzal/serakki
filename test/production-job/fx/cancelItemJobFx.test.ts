@@ -1,7 +1,11 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import {
+	createJobTestConfig,
+	prepareJobLineFx,
+	JobTestUids,
+} from "~test/production-job/support/jobTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
 import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
@@ -9,38 +13,44 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 
+const Uids = {
+	energy: 701,
+	staleJob: 9001,
+	otherOwner: 9002,
+} as const;
+
 it("cancels exact paid work without refunding consumed material or applying completion effects", () => {
 	const base = createJobTestConfig();
 	const config = GameConfigSchema.parse({
 		...base,
 		counters: [
 			{
-				uid: "energy",
+				uid: Uids.energy,
 				title: "Energy",
 			},
 		],
 		items: {
 			...base.items,
-			forge: {
-				...base.items.forge,
+			[JobTestUids.forge]: {
+				...base.items[JobTestUids.forge],
 				counters: [
 					{
-						uid: "energy",
+						uid: Uids.energy,
 						initial: 2,
 						min: 0,
 						max: 2,
 					},
 				],
 				production: {
-					...base.items.forge.production!,
-					lines: base.items.forge.production!.lines.map((line) => ({
+					...base.items[JobTestUids.forge].production!,
+					lines: base.items[JobTestUids.forge].production!.lines.map((line) => ({
 						...line,
 						outcome: {
 							type: "sequence",
 							outcome: [
 								{
 									type: "counter",
-									counterUid: "energy",
+									counterUid: Uids.energy,
 									delta: -1,
 								},
 							],
@@ -55,7 +65,7 @@ it("cancels exact paid work without refunding consumed material or applying comp
 			const owner = yield* prepareJobLineFx();
 			const input = {
 				ownerItemId: owner.id,
-				productionUid: "line:forge:run",
+				productionUid: JobTestUids.line,
 			};
 			yield* startProductionLineFx(input);
 			yield* advanceRuntimeElapsedFx({
@@ -64,8 +74,12 @@ it("cancels exact paid work without refunding consumed material or applying comp
 
 			const before = yield* readRuntimeFx();
 			const job = before.jobs[0];
-			expect(before.items.find(({ id }) => id === owner.id)?.counters?.energy.value).toBe(2);
-			expect(before.items.filter(({ item }) => item.uid === "water")).toHaveLength(3);
+			expect(
+				before.items.find(({ id }) => id === owner.id)?.counters?.[Uids.energy].value,
+			).toBe(2);
+			expect(before.items.filter(({ item }) => item.uid === JobTestUids.water)).toHaveLength(
+				3,
+			);
 			expect(
 				yield* cancelItemJobFx({
 					ownerItemId: owner.id,
@@ -107,18 +121,18 @@ it("ignores stale or foreign job identities instead of cancelling another active
 			const owner = yield* prepareJobLineFx();
 			const job = yield* startProductionLineFx({
 				ownerItemId: owner.id,
-				productionUid: "line:forge:run",
+				productionUid: JobTestUids.line,
 			});
 			const before = yield* readRuntimeFx();
 			expect(
 				yield* cancelItemJobFx({
 					ownerItemId: owner.id,
-					jobId: "already-completed",
+					jobId: Uids.staleJob,
 				}),
 			).toBe(false);
 			expect(
 				yield* cancelItemJobFx({
-					ownerItemId: "other",
+					ownerItemId: Uids.otherOwner,
 					jobId: job.id,
 				}),
 			).toBe(false);

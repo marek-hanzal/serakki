@@ -1,3 +1,4 @@
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
@@ -76,8 +77,8 @@ it("keeps authored collection and section links on their original publication", 
 			name: "note_collection",
 			arguments: {
 				query: "Audit first",
-				itemUid: "water",
-				resourceUid: "artwork:water",
+				itemUid: U.water,
+				resourceUid: U.waterArtwork,
 				limit: 1,
 			},
 		},
@@ -103,7 +104,7 @@ it("keeps authored collection and section links on their original publication", 
 		}),
 	);
 	const section = await readFirst("item_read", {
-		itemUid: "forge",
+		itemUid: U.forge,
 		format: "text",
 		token,
 	});
@@ -120,7 +121,7 @@ it("keeps authored collection and section links on their original publication", 
 			restart: {
 				name: "item_collection",
 				arguments: {
-					query: "forge",
+					query: String(U.forge),
 				},
 			},
 		},
@@ -129,7 +130,7 @@ it("keeps authored collection and section links on their original publication", 
 			restart: {
 				name: "item_collection",
 				arguments: {
-					query: "forge",
+					query: String(U.forge),
 				},
 			},
 		},

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "engine_symbol/schema/symbol.hpp"
 #include "item_location/schema/board_location.hpp"
 
 #include <cstddef>
@@ -29,56 +30,58 @@ enum class JobTimeIssueReason : std::uint8_t {
 };
 using RuntimeIssuePathPart = std::variant<std::string, std::size_t>;
 struct RuntimeIssueLocation {
-    std::string space;
+    RuntimeId space = 0;
     Position position;
 };
 struct CounterStateIssue {
-    std::string item_id, counter_uid;
+    RuntimeId item_id{};
+    std::uint32_t counter_uid;
     CounterStateIssueReason reason;
 };
 struct AtmosphereStateIssue {
-    std::string space;
+    RuntimeId space = 0;
 };
 struct CurrentPlaylistMissingIssue {
-    std::string playlist_uid;
+    std::uint32_t playlist_uid;
 };
 struct InventoryIssue {
-    std::optional<std::string> item_id;
-    std::string space;
+    std::optional<RuntimeId> item_id;
+    RuntimeId space = 0;
     std::vector<RuntimeIssuePathPart> path;
     InventoryIssueReason reason;
 };
 struct DuplicateItemIdIssue {
-    std::string item_id;
+    RuntimeId item_id{};
 };
 struct ItemScheduleIssue {
-    std::string item_id;
+    RuntimeId item_id{};
     ScheduleIssueReason reason;
 };
 struct DuplicateJobIdIssue {
-    std::string job_id;
+    RuntimeId job_id{};
 };
 struct JobOwnerMissingIssue {
-    std::string job_id, owner_item_id;
+    RuntimeId job_id{}, owner_item_id{};
 };
 struct JobOwnerMultipleActiveIssue {
-    std::string owner_item_id;
-    std::vector<std::string> job_ids;
+    RuntimeId owner_item_id{};
+    std::vector<RuntimeId> job_ids;
 };
 struct JobLineMissingIssue {
-    std::string job_id, owner_item_id, production_uid;
+    RuntimeId job_id{}, owner_item_id{};
+    std::uint32_t production_uid;
 };
 struct JobTimeInvalidIssue {
-    std::string job_id;
+    RuntimeId job_id{};
     std::uint64_t duration_ms, remaining_ms;
     JobTimeIssueReason reason;
 };
 struct LocationOccupiedIssue {
-    std::vector<std::string> item_ids;
+    std::vector<RuntimeId> item_ids;
     RuntimeIssueLocation location;
 };
 struct LocationUnavailableIssue {
-    std::string item_id;
+    RuntimeId item_id{};
     RuntimeIssueLocation location;
 };
 using RuntimeCheckIssue =

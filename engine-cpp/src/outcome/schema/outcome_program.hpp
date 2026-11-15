@@ -16,8 +16,6 @@
 
 namespace serakki {
 
-class SymbolTable;
-
 enum class Placement : std::uint8_t { drop, random };
 enum class DropInventoryOwner : std::uint8_t { self, interaction_target };
 struct DropPrevious {};
@@ -137,6 +135,8 @@ struct OutcomeProgram {
     std::expected<OutcomeForm, ProgramDiagnostic> form;
     // Header Available belongs to Interval/interaction admission, never set choice.
     std::expected<Symbol, ProgramDiagnostic> available;
+    // A producer-sharing hint; Board consumers retain their lazy fallback.
+    bool prime_board_facts = false;
     std::expected<OutcomeRange, ProgramDiagnostic> alternatives;
     std::pmr::vector<OutcomeBlock> blocks;
     std::pmr::vector<OutcomeRoll> rolls;
@@ -150,7 +150,6 @@ struct OutcomeProgram {
 // Only cold decoding. Definition references remain unresolved until ordinary
 // operation admission; malformed unselected branches remain deferred data too.
 [[nodiscard]] OutcomeProgram compile_outcome(const nlohmann::ordered_json &source,
-                                             SymbolTable &symbols,
                                              std::pmr::memory_resource *memory);
 
 } // namespace serakki

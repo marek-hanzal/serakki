@@ -1,3 +1,4 @@
+import { ClockTestUids as U } from "~test/item-schedule/fx/clockSchedule.test/fixture";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -18,14 +19,14 @@ it("does not age a Clock created by a job completion until the next simulation b
 			lines: [
 				{
 					...createLine({
-						uid: "a",
+						uid: U.a,
 						outcome: createOutput([
 							{
-								itemUid: "clock",
+								itemUid: U.clock,
 							},
 						]),
 					}),
-					uid: "a",
+					uid: U.a,
 					runtimeMs: 100,
 					ui: "default",
 				},
@@ -33,7 +34,7 @@ it("does not age a Clock created by a job completion until the next simulation b
 		},
 		interval: [
 			{
-				uid: "interval",
+				uid: U.interval,
 				intervalMs: 1000,
 				type: "sequence",
 				outcome: [],
@@ -46,19 +47,24 @@ it("does not age a Clock created by a job completion until the next simulation b
 			yield* startActionLineFx({
 				ownerItemId: original.id,
 			});
-			return yield* tickClockFx(100);
+			return {
+				owner: original,
+				runtime: yield* tickClockFx(100),
+			};
 		}).pipe(
 			useGameFx({
 				config,
 			}),
 		),
 	);
-	expect(result.items).toHaveLength(2);
+	expect(result.runtime.items).toHaveLength(2);
 	expect(
-		result.items.find((item) => item.id === "runtime:clock")?.schedule?.interval.remainingMs,
+		result.runtime.items.find((item) => item.id === result.owner.id)?.schedule?.[U.interval]
+			.remainingMs,
 	).toBe(900);
 	expect(
-		result.items.find((item) => item.id !== "runtime:clock")?.schedule?.interval.remainingMs,
+		result.runtime.items.find((item) => item.id !== result.owner.id)?.schedule?.[U.interval]
+			.remainingMs,
 	).toBe(1000);
 });
 
@@ -68,9 +74,9 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 			lines: [
 				{
 					...createLine({
-						uid: "manual",
+						uid: U.manual,
 					}),
-					uid: "manual",
+					uid: U.manual,
 					runtimeMs: 700,
 					ui: "default",
 				},
@@ -78,17 +84,17 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 		},
 		interval: [
 			{
-				uid: "interval",
+				uid: U.interval,
 				intervalMs: 500,
 				...(createLine({
-					uid: "automatic",
+					uid: U.automatic,
 				}).outcome ?? {
 					type: "sequence",
 					outcome: [],
 				}),
 			},
 			{
-				uid: "phase",
+				uid: U.phase,
 				intervalMs: 2000,
 				type: "sequence",
 				outcome: [],
@@ -101,14 +107,14 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 			const before = yield* tickClockFx(100);
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				productionUid: "manual",
+				productionUid: U.manual,
 			});
 			const admitted = yield* readRuntimeFx();
 			const pulse = yield* tickClockFx(400);
 			const drained = yield* tickClockFx(400);
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				productionUid: "manual",
+				productionUid: U.manual,
 			});
 			const manualWhilePaused = yield* tickClockFx(100);
 			return {
@@ -126,45 +132,45 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 	);
 	expect(result.admitted.items[0].schedule).toEqual(result.before.items[0].schedule);
 	expect(result.admitted.jobs.map((job) => job.productionUid)).toEqual([
-		"manual",
+		U.manual,
 	]);
 	expect(result.pulse.jobs).toMatchObject([
 		{
-			productionUid: "manual",
+			productionUid: U.manual,
 			remainingMs: 300,
 		},
 	]);
 
-	expect(result.pulse.items[0].schedule?.interval.pulseSequence).toBe(1);
+	expect(result.pulse.time).toBe(720.1875);
 	expect(result.pulse.items[0].schedule).toMatchObject({
-		interval: {
+		[U.interval]: {
 			remainingMs: 500,
 		},
-		phase: {
+		[U.phase]: {
 			remainingMs: 1500,
 		},
 	});
 	expect(result.drained.jobs).toHaveLength(0);
 
 	expect(result.drained.items[0].schedule).toMatchObject({
-		interval: {
+		[U.interval]: {
 			remainingMs: 100,
 		},
-		phase: {
+		[U.phase]: {
 			remainingMs: 1100,
 		},
 	});
 	expect(result.manualWhilePaused.jobs).toMatchObject([
 		{
-			productionUid: "manual",
+			productionUid: U.manual,
 			remainingMs: 600,
 		},
 	]);
 	expect(result.manualWhilePaused.items[0].schedule).toMatchObject({
-		interval: {
+		[U.interval]: {
 			remainingMs: 500,
 		},
-		phase: {
+		[U.phase]: {
 			remainingMs: 1000,
 		},
 	});

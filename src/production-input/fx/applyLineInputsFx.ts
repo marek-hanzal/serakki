@@ -27,7 +27,7 @@ export const applyLineInputsFx = Effect.fnUntraced(function* ({
 			facts,
 		};
 	// Validate the complete disjoint cohort before any Inventory tree is destroyed.
-	const claimed = new Set<string>();
+	const claimed = new Set<number>();
 	let firstMaterial: RuntimeItemSchema.Type | undefined;
 	for (const [inputIndex, plan] of input.entries()) {
 		for (const { itemId } of plan.item) {

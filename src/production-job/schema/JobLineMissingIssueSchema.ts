@@ -1,11 +1,12 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
 
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 export const JobLineMissingIssueSchema = z
 	.object({
-		jobId: IdSchema,
-		ownerItemId: IdSchema,
+		jobId: RuntimeIdSchema,
+		ownerItemId: RuntimeIdSchema,
 		productionUid: IdSchema,
 		type: RuntimeCheckIssueEnumSchema.extract([
 			"JobLineMissing",

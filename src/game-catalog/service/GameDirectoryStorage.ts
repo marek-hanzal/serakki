@@ -7,7 +7,7 @@ export namespace GameDirectoryStorage {
 		readonly resourceSessionId: string;
 		readonly config: unknown;
 		readonly resources: ReadonlyArray<{
-			readonly uid: string;
+			readonly uid: number;
 			readonly type: ResourceTypeSchema.Type;
 			readonly url: string;
 		}>;

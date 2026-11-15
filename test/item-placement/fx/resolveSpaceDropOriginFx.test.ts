@@ -1,6 +1,9 @@
 import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
-import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
+import {
+	InteractionTestUids as U,
+	createInteractionTestConfig,
+} from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
@@ -11,7 +14,7 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 it("uses actual destination center without inspecting receiving Lines or drawing portal randomness", () => {
 	const config = createInteractionTestConfig({
 		rule: {
-			uid: "receive",
+			uid: 701,
 			on: "receive",
 			selector: {
 				type: "any",
@@ -41,7 +44,7 @@ it("uses actual destination center without inspecting receiving Lines or drawing
 		},
 	});
 	config.spaces = config.spaces.map((space) =>
-		space.uid === "room-7"
+		space.uid === U.room7
 			? {
 					...space,
 					width: 7,
@@ -51,31 +54,24 @@ it("uses actual destination center without inspecting receiving Lines or drawing
 	);
 	Effect.runSync(
 		Effect.gen(function* () {
-			const space = readSpaceInstanceIdFn({
-				spaceUid: "room-7",
-			});
-			for (const [id, x] of [
-				[
-					"first",
-					0,
-				],
-				[
-					"second",
-					6,
-				],
-			] as const)
+			for (const x of [
+				0,
+				6,
+			])
 				yield* spawnItemFx({
-					id,
-					itemUid: "source",
-					location: {
-						space,
-						position: {
-							x,
-							y: 0,
-						},
+					itemUid: U.source,
+					spaceUid: U.room7,
+					position: {
+						x,
+						y: 0,
 					},
 				});
 			const runtime = yield* readRuntimeFx();
+			const space = readSpaceInstanceIdFn({
+				spaces: runtime.spaces,
+				spaceUid: U.room7,
+			});
+			if (space === undefined) throw new Error("Expected initialized destination Space.");
 			const expected = {
 				space,
 				position: {

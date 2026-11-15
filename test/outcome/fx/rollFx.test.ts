@@ -8,7 +8,7 @@ import { rollFx } from "~/outcome/fx/rollFx";
 const logDrop: OutcomeSchema.Type = {
 	subject: "item" as const,
 	type: "item",
-	itemUid: "item:log",
+	itemUid: 101,
 	quantity: {
 		min: 1,
 		max: 1,
@@ -68,7 +68,7 @@ describe("rollFx", () => {
 						logDrop,
 						{
 							...logDrop,
-							itemUid: "item:stone",
+							itemUid: 102,
 						},
 					],
 				},
@@ -89,7 +89,7 @@ describe("rollFx", () => {
 						logDrop,
 						{
 							...logDrop,
-							itemUid: "item:stone",
+							itemUid: 102,
 						},
 					]
 				: [],

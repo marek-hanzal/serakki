@@ -6,7 +6,6 @@ import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { RuntimeStoreObservationFx } from "~/game-runtime/context/RuntimeStoreObservationFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { protectGameWorkerCommitFx } from "~/game-worker/fx/protectGameWorkerCommitFx";
@@ -26,10 +25,8 @@ describe("Worker protected commit admission", () => {
 						return {
 							kind: "inactive",
 						} as const;
-					const identityFx = yield* RuntimeIdentityFx;
 					return {
 						kind: "active",
-						identityFx,
 						committedFn: (next) => {
 							committedCalls += 1;
 							observedNext = next;
@@ -99,11 +96,9 @@ describe("Worker protected commit admission", () => {
 			const observation: RuntimeStoreObservationFx.Service = {
 				beginFx: (before) =>
 					Effect.gen(function* () {
-						const identityFx = yield* RuntimeIdentityFx;
 						began.push(before);
 						return {
 							kind: "active",
-							identityFx,
 							committedFn: () => {
 								committedCalls += 1;
 							},
@@ -188,10 +183,8 @@ describe("Worker protected commit admission", () => {
 		const observation: RuntimeStoreObservationFx.Service = {
 			beginFx: () =>
 				Effect.gen(function* () {
-					const identityFx = yield* RuntimeIdentityFx;
 					return {
 						kind: "active",
-						identityFx,
 						committedFn: () => {
 							committedCalls += 1;
 						},

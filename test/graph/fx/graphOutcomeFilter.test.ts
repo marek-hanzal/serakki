@@ -14,20 +14,22 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 	};
 	project.config.music = {
 		playlists: {
-			quiet: {
+			6501: {
 				title: "Quiet playlist",
 				tracks: [],
 			},
-			global: {
+			6502: {
 				title: "Forest",
 				tracks: [],
 			},
 		},
 	};
-	const initialOwner = project.config.itemById.get("A")!;
+	const initialOwner = project.config.itemById.get(101)!;
 	initialOwner.production!.lines.push({
 		...ProductionLineSchema.parse(
-			lineFn("A-move", {
+			lineFn(661, {
+				title: "A-move",
+				description: "A-move",
 				outcome: {
 					type: "roll-set",
 					sets: [
@@ -43,11 +45,11 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 										},
 										{
 											type: "playlist",
-											playlistUid: "global",
+											playlistUid: 6502,
 										},
 										{
 											type: "playlist",
-											playlistUid: "quiet",
+											playlistUid: 6501,
 										},
 									],
 								},
@@ -57,7 +59,7 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 				},
 			}),
 		),
-		uid: "A-move",
+		uid: 661,
 	});
 	const listFn = async (outcomeType: "item" | "move" | "space" | "space-reset" | "playlist") =>
 		Effect.runPromise(
@@ -106,22 +108,22 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 			],
 		}),
 	);
-	expect(playlistNodes.nodes.some(({ id }) => id === "playlist:quiet")).toBe(true);
+	expect(playlistNodes.nodes.some(({ id }) => id === "playlist:6501")).toBe(true);
 	const named = await Effect.runPromise(
 		snapshot.discoveryFx({
 			kind: "connections",
-			from: "playlist:global",
+			from: "playlist:6502",
 			direction: "in",
 		}),
 	);
-	expect(named.nodes.find(({ id }) => id === "playlist:global")?.title).toBe("Forest");
+	expect(named.nodes.find(({ id }) => id === "playlist:6502")?.title).toBe("Forest");
 	expect(named.edges).toHaveLength(1);
 	expect(named.edges[0]?.kind).toBe("playlist-outcome");
 	const flow = await Effect.runPromise(
 		snapshot.discoveryFx({
 			kind: "flow",
-			from: "item:A",
-			to: "playlist:global",
+			from: "item:101",
+			to: "playlist:6502",
 		}),
 	);
 	expect(flow.status).toBe("no");
@@ -131,20 +133,20 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 	expect((await listFn("space-reset")).operations.map((operation) => operation.title)).toEqual([
 		"A-L",
 	]);
-	const owner = project.config.itemById.get("A")!;
-	const line = owner.production!.lines.find((line) => line.uid === "A-L")!;
+	const owner = project.config.itemById.get(101)!;
+	const line = owner.production!.lines.find((line) => line.uid === 501)!;
 	owner.production!.lines = owner.production!.lines.filter(
 		(production) => production.uid !== line.uid,
 	);
 	owner.interval = [
 		{
-			uid: "interval",
+			uid: 801,
 			intervalMs: 100,
 			...(line.outcome ?? {
 				type: "sequence",
 				outcome: [],
 			}),
-			available: "available",
+			available: 2001,
 		},
 	];
 	const filtered = await Effect.runPromise(
@@ -152,7 +154,7 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.discoveryFx({
 					kind: "operations",
-					owner: "item:A",
+					owner: "item:101",
 					operationKinds: [
 						"interval",
 					],
@@ -161,7 +163,7 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 						intervalSeconds: {
 							gte: 0,
 						},
-						availableConditionUid: "available",
+						availableConditionUid: 2001,
 					},
 				}),
 			),

@@ -11,7 +11,7 @@ export const bakeArtworkMaterialFx = Effect.fn("bakeArtworkMaterialFx")(function
 	readSourceFx,
 }: {
 	readonly material: MaterialSchema.Type;
-	readonly readSourceFx: (uid: string) => Effect.Effect<Uint8Array, unknown>;
+	readonly readSourceFx: (uid: number) => Effect.Effect<Uint8Array, unknown>;
 }): Effect.fn.Return<MaterialBake, unknown, ImageProcessing> {
 	const recipe = readMaterialBakeRecipeFn(material);
 	const inputs = yield* Effect.forEach(
@@ -57,7 +57,9 @@ export const bakeArtworkMaterialFx = Effect.fn("bakeArtworkMaterialFx")(function
 				}),
 	});
 	return {
-		data: MaterialBakeSchema.parse(result.data),
+		data: MaterialBakeSchema.omit({
+			resources: true,
+		}).parse(result.data),
 		textures: result.textures,
 	};
 });

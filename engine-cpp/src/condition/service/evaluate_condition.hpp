@@ -18,7 +18,7 @@ struct ConditionContext {
     Symbol definitions_uid;
     const RuntimeState &subject_state;
     const RuntimeItem *subject;
-    IdentityText subject_item_id;
+    RuntimeId subject_item_id{};
     const RuntimeState &context_state;
     std::optional<BoardLocation> origin;
 };
@@ -27,7 +27,7 @@ struct ConditionResult {
     bool active;
     Symbol condition_uid;
     ConditionProvenance provenance;
-    Symbol hint;
+    bool has_hint = false;
 };
 
 // One sequential operation scratch. Construction reserves the prepared program's

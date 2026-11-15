@@ -13,9 +13,9 @@ export namespace useItemSectionShortcuts {
 		readonly search?: {
 			readonly defaultTitle?: string;
 			readonly create?: boolean;
-			readonly resourceUid?: string;
+			readonly resourceUid?: number;
 		};
-		readonly itemUid: string;
+		readonly itemUid: number;
 		readonly projectId: string;
 		readonly sections: ReadonlyArray<SectionDescriptor>;
 	}

@@ -2,19 +2,18 @@
 
 #include "engine_profile/service/engine_profile.hpp"
 #include "game_config/schema/game_config.hpp"
-#include "game_random/service/seed_encoding.hpp"
 #include "game_runtime/error/engine_error.hpp"
 #include "outcome/service/prepare_table.hpp"
 
 namespace serakki {
 OutcomeStatus complete_job(RuntimeDraft &draft, RuntimeJob job, const GameConfig &config,
-                           RuntimeIdentity &identity, ConditionEvaluator &conditions,
+                           RuntimeIdAllocator &identity, ConditionEvaluator &conditions,
                            MaterialAllocationScratch &materials, MovePathScratch &moves,
-                           EngineProfile *profile, std::uint64_t tick) {
-    ProfileScope scope(profile, ProfileOperation::job_completion, tick, job.production_uid.index);
+                           SeededRandom &random, EngineProfile *profile, std::uint64_t tick) {
+    ProfileScope scope(profile, ProfileOperation::job_completion, tick, job.production_uid.value);
     if (job.remaining_ms != 0)
         throw EngineError::domain(DomainTag::job_not_ready,
-                                  {{"jobId", job.id.text()}, {"remainingMs", job.remaining_ms}},
+                                  {{"jobId", job.id}, {"remainingMs", job.remaining_ms}},
                                   "Job still has work.");
     const auto owner_handle = draft.state.find_item(job.owner_item_id);
     if (!owner_handle)
@@ -36,10 +35,6 @@ OutcomeStatus complete_job(RuntimeDraft &draft, RuntimeJob job, const GameConfig
         } else
             ++index;
     }
-    std::pmr::string seed(draft.memory().get());
-    encode_job_seed(seed, job.id.text(), job.owner_item_id.text(),
-                    config.symbols().text(job.production_uid));
-    SeededRandom random(seed, draft.memory());
     const TableContext context{owner.item_uid,   draft.state, owner, owner.location(),
                                owner.location(), draft.state, {}};
     try {

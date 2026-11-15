@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { BlueprintTestUids as U } from "./completeJobTransitionFx.blueprint.test/config";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
@@ -10,17 +10,12 @@ import { runBlueprint, spawnBlueprintFx } from "./completeJobTransitionFx.bluepr
 it("rolls back the target when a by-product cannot be placed", () => {
 	const runtime = runBlueprint(
 		Effect.gen(function* () {
-			const space = readSpaceInstanceIdFn({
-				spaceUid: "home",
-			});
 			const owner = yield* spawnBlueprintFx({
-				id: "runtime:blueprint",
-				space,
-				itemUid: "blueprint:outcome",
+				itemUid: U.blueprint,
 				x: 0,
 				y: 0,
 			});
-			for (const [index, position] of [
+			for (const position of [
 				{
 					x: 1,
 					y: 0,
@@ -37,18 +32,15 @@ it("rolls back the target when a by-product cannot be placed", () => {
 					x: 1,
 					y: 1,
 				},
-			].entries())
+			])
 				yield* spawnItemFx({
-					id: `blocker:${index}`,
-					itemUid: "item:blocker",
-					location: {
-						space,
-						position,
-					},
+					itemUid: U.blocker,
+					spaceUid: U.home,
+					position,
 				});
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				productionUid: "line:blueprint:outcome",
+				productionUid: U.line,
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 200,
@@ -56,11 +48,9 @@ it("rolls back the target when a by-product cannot be placed", () => {
 			return yield* readRuntimeFx();
 		}),
 	);
-	expect(runtime.items.some(({ item }) => item.uid === "blueprint:outcome")).toBe(true);
+	expect(runtime.items.some(({ item }) => item.uid === U.blueprint)).toBe(true);
 	expect(
-		runtime.items.some(
-			({ item }) => item.uid === "item:target-unlimited" || item.uid === "item:byproduct",
-		),
+		runtime.items.some(({ item }) => item.uid === U.target || item.uid === U.byproduct),
 	).toBe(false);
 	expect(runtime.jobs).toMatchObject([
 		{

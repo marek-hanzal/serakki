@@ -7,6 +7,13 @@ import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
+const MaterialUids = {
+	baseMaterial: 301,
+	baseArtwork: 302,
+
+	sourceMaterial: 305,
+	sourceArtwork: 306,
+};
 
 const decode = vi.fn<() => Promise<ImageBitmap>>();
 const bitmapFn = () =>
@@ -32,10 +39,22 @@ const storeFn = () => {
 	return store;
 };
 const litFn = (): ArtworkMaterial => ({
-	...createTestArtworkMaterial("base"),
+	...createTestArtworkMaterial({
+		materialUid: MaterialUids.baseMaterial,
+		artworkUid: MaterialUids.baseArtwork,
+		albedo: "base",
+	}),
 	definition: {
-		...createTestArtworkMaterial("base").definition,
+		...createTestArtworkMaterial({
+			materialUid: MaterialUids.baseMaterial,
+			artworkUid: MaterialUids.baseArtwork,
+			albedo: "base",
+		}).definition,
 		baked: {
+			resources: {
+				mask: 701,
+				bloom: 702,
+			},
 			alphaBounds: {
 				left: 0.2,
 				top: 0.1,
@@ -81,15 +100,46 @@ it("bounds fetch and decode across stores and retires a queued fetch without ope
 		second = storeFn();
 	const decodeGate = Deferred.makeUnsafe<void>();
 	decode.mockImplementation(() => Effect.runPromise(Deferred.await(decodeGate)).then(bitmapFn));
-	const materialFn = (index: number) => createTestArtworkMaterial(`queued:${index}`);
+	const queued = {
+		first: createTestArtworkMaterial({
+			materialUid: 301,
+			artworkUid: 302,
+			albedo: "queued:1",
+		}),
+		second: createTestArtworkMaterial({
+			materialUid: 303,
+			artworkUid: 304,
+			albedo: "queued:2",
+		}),
+		third: createTestArtworkMaterial({
+			materialUid: 305,
+			artworkUid: 306,
+			albedo: "queued:3",
+		}),
+		fourth: createTestArtworkMaterial({
+			materialUid: 307,
+			artworkUid: 308,
+			albedo: "queued:4",
+		}),
+		canceled: createTestArtworkMaterial({
+			materialUid: 309,
+			artworkUid: 310,
+			albedo: "queued:5",
+		}),
+		waiting: createTestArtworkMaterial({
+			materialUid: 311,
+			artworkUid: 312,
+			albedo: "queued:6",
+		}),
+	};
 	const admitted = [
-		first.acquireMaterialFn(materialFn(1)),
-		second.acquireMaterialFn(materialFn(2)),
-		first.acquireMaterialFn(materialFn(3)),
-		second.acquireMaterialFn(materialFn(4)),
+		first.acquireMaterialFn(queued.first),
+		second.acquireMaterialFn(queued.second),
+		first.acquireMaterialFn(queued.third),
+		second.acquireMaterialFn(queued.fourth),
 	];
-	const canceled = first.acquireMaterialFn(materialFn(5));
-	const waiting = second.acquireMaterialFn(materialFn(6));
+	const canceled = first.acquireMaterialFn(queued.canceled);
+	const waiting = second.acquireMaterialFn(queued.waiting);
 	try {
 		await vi.waitFor(() => expect(decode).toHaveBeenCalledTimes(4));
 		expect(download).toHaveBeenCalledTimes(4);
@@ -222,7 +272,13 @@ it("preserves a media retirement defect without decoding an unadmitted image", a
 		useFx: (consumeFx) => consumeFx("image").pipe(Effect.ensuring(Effect.die(defect))),
 	};
 	const store = storeFn(),
-		lease = store.acquireMaterialFn(createTestArtworkMaterial(source));
+		lease = store.acquireMaterialFn(
+			createTestArtworkMaterial({
+				materialUid: MaterialUids.sourceMaterial,
+				artworkUid: MaterialUids.sourceArtwork,
+				albedo: source,
+			}),
+		);
 	const result = await Effect.runPromiseExit(lease.textureFx);
 	expect(Exit.isFailure(result)).toBe(true);
 	const closed = await Effect.runPromiseExit(store.closeFx);

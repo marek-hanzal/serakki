@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { GraphEdgeKindSchema } from "~/graph/schema/GraphEdgeKindSchema";
 
 export const GraphQuerySchema = z
@@ -10,10 +10,10 @@ export const GraphQuerySchema = z
 			"traverse",
 			"path",
 		]),
-		from: IdSchema.describe(
+		from: OpaqueIdSchema.describe(
 			"Node ID: item:<UID>, space:<UID>, playlist:<UID>, destination:parent, destination:previous, destination:inventory:<Space UID>, or start.",
 		),
-		to: IdSchema.optional().describe(
+		to: OpaqueIdSchema.optional().describe(
 			"For path: exact destination. For connections: optional direct counterpart.",
 		),
 		direction: z

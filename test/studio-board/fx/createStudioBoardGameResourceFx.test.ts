@@ -1,4 +1,5 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
+import type { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
@@ -22,6 +23,7 @@ import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/cr
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import {
+	StudioTestUids as U,
 	studioTestResources,
 	studioTestPayload,
 } from "~test/project-authoring/support/studioTestPayload";
@@ -39,6 +41,110 @@ const createProject = (revision: number): ProjectPayloadSchema.Type => ({
 	config: prepareGameConfigFn(studioTestPayload.config),
 	resources: studioTestResources,
 });
+
+const createRemoteProject = (revision: number): ProjectPayloadSchema.Type => ({
+	...createProject(revision),
+	config: prepareGameConfigFn({
+		...studioTestPayload.config,
+		items: {
+			...studioTestPayload.config.items,
+			[U.water]: {
+				...studioTestPayload.config.items[U.water],
+				ui: "production",
+				production: {
+					lines: [
+						createLine({
+							uid: 2001,
+							outcome: {
+								type: "sequence",
+								outcome: [
+									{
+										type: "space",
+										space: {
+											type: "space",
+											spaceUid: U.remote,
+										},
+									},
+									{
+										type: "space",
+										space: {
+											type: "space",
+											spaceUid: U.initial,
+										},
+									},
+								],
+							},
+						}),
+					],
+				},
+			},
+		},
+	}),
+});
+
+// Admit the off-view room through one real paid Line before reset/relocation assertions.
+const initializeRemoteFx = (owner: StudioBoardGameResource, game: StudioBoardGame) =>
+	Effect.gen(function* () {
+		yield* owner.setModeFx("manual", game);
+		yield* requestGameWorkerFx({
+			game,
+			request: {
+				op: "session.activate",
+				payload: {},
+			},
+		});
+		const {
+			value: { instances },
+		} = yield* requestGameWorkerFx({
+			game,
+			request: {
+				op: "studio.instances",
+				payload: {},
+			},
+		});
+		const actor = instances.find(({ itemUid }) => itemUid === U.water);
+		if (actor === undefined) throw new Error("Missing actual navigation producer.");
+		yield* requestGameWorkerFx({
+			game,
+			request: {
+				op: "production.start",
+				payload: {
+					origin: {
+						kind: "tool",
+					},
+					ownerItemId: actor.itemId,
+					productionUid: 2001,
+				},
+			},
+		});
+		yield* requestGameWorkerFx({
+			game,
+			request: {
+				op: "simulation.advance",
+				payload: {
+					steps: 1,
+				},
+			},
+		});
+		const { value } = yield* requestGameWorkerFx({
+			game,
+			request: {
+				op: "studio.inspectState",
+				payload: {
+					focus: {
+						kind: "world",
+					},
+				},
+			},
+		});
+		if (value.kind !== "world") throw new Error("Missing canonical world snapshot.");
+		const remote = value.value.spaces.find(
+			({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.remote,
+		);
+		if (remote === undefined) throw new Error("Navigation did not issue the remote room.");
+		expect(game.getStatusFn().currentSpace).not.toBe(remote.id);
+		return remote.id;
+	});
 
 let transportScope: Scope.Closeable;
 let transport: Effect.Success<ReturnType<typeof createGameWorkerTransportFixtureFx>>;
@@ -121,11 +227,11 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 		expect(state.resource.game.sessionId).toBe("selected-board-1");
 		expect(state.resource.game.getStatusFn().lifecycle).toBe("prepared");
 		expect(identities).toEqual([]);
-		expect(state.resource.game.getResourceUrlFn("item-water")).toBe("test:selected-host");
+		expect(state.resource.game.getResourceUrlFn(U.waterArtwork)).toBe("test:selected-host");
 		expect(identities).toEqual([
 			{
 				projectId: "studio-board",
-				resourceUid: "item-water",
+				resourceUid: U.waterArtwork,
 				version: "1-pack",
 				body: "pack",
 			},
@@ -140,7 +246,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 		});
 		expect(reset.resource.game.sessionId).toBe("selected-board-2");
 		expect(subscribeSimulationPauseFx).toHaveBeenCalledTimes(2);
-		expect(reset.resource.game.getResourceUrlFn("item-water")).toBe("test:selected-host");
+		expect(reset.resource.game.getResourceUrlFn(U.waterArtwork)).toBe("test:selected-host");
 		await runFn(owner.shutdownFx);
 		expect(records.filter((record) => record.event === "session-started")).toHaveLength(2);
 		expect(records.filter((record) => record.event === "session-ended")).toHaveLength(2);
@@ -386,8 +492,11 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					),
 				),
 			);
-			const project = createProject(1);
+			const project = createRemoteProject(1);
 			yield* owner.syncFx(project);
+			const ready = yield* SubscriptionRef.get(owner.state);
+			if (ready.type !== "ready") throw new Error("Missing ready Board.");
+			const remoteSpace = yield* initializeRemoteFx(owner, ready.resource.game);
 			const result = yield* owner.runCommandsFx(project, [
 				{
 					id: "mode-6",
@@ -400,20 +509,16 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					id: "reset_space-7",
 					type: "reset_space",
 					data: {
-						spaceUid: "initial",
-						space: readSpaceInstanceIdFn({
-							spaceUid: "remote",
-						}),
+						spaceUid: U.initial,
+						space: remoteSpace,
 					},
 				},
 				{
 					id: "reset_space-8",
 					type: "reset_space",
 					data: {
-						spaceUid: "missing",
-						space: readSpaceInstanceIdFn({
-							spaceUid: "remote",
-						}),
+						spaceUid: 999991,
+						space: remoteSpace,
 					},
 				},
 				{
@@ -453,16 +558,14 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 				request: {
 					op: "board.read",
 					payload: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "remote",
-						}),
+						space: remoteSpace,
 					},
 				},
 			});
 			expect(remote.value).toMatchObject({
 				kind: "ready",
 				board: {
-					spaceUid: "initial",
+					spaceUid: U.initial,
 				},
 			});
 			const instances = yield* requestGameWorkerFx({
@@ -480,9 +583,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					type: "relocate_item",
 					data: {
 						itemId: water.itemId,
-						targetSpace: readSpaceInstanceIdFn({
-							spaceUid: "remote",
-						}),
+						targetSpace: remoteSpace,
 						x: 1,
 						y: 0,
 					},
@@ -504,9 +605,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					itemId: water.itemId,
 					previousLocation: water.location,
 					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "remote",
-						}),
+						space: remoteSpace,
 						position: {
 							x: 1,
 							y: 0,
@@ -522,9 +621,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 						{
 							itemId: water.itemId,
 							location: {
-								space: readSpaceInstanceIdFn({
-									spaceUid: "remote",
-								}),
+								space: remoteSpace,
 								position: {
 									x: 1,
 									y: 0,
@@ -561,10 +658,11 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					),
 				),
 			);
-			const project = createProject(1);
+			const project = createRemoteProject(1);
 			yield* owner.syncFx(project);
 			const before = yield* SubscriptionRef.get(owner.state);
 			if (before.type !== "ready") throw new Error("Initial Board is missing.");
+			const remoteSpace = yield* initializeRemoteFx(owner, before.resource.game);
 			const result = yield* owner.runCommandsFx(project, [
 				{
 					id: "mode-10",
@@ -577,10 +675,8 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					id: "reset_space-11",
 					type: "reset_space",
 					data: {
-						spaceUid: "initial",
-						space: readSpaceInstanceIdFn({
-							spaceUid: "remote",
-						}),
+						spaceUid: U.initial,
+						space: remoteSpace,
 					},
 				},
 				{
@@ -640,13 +736,30 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 				request: {
 					op: "board.read",
 					payload: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "remote",
-						}),
+						space: remoteSpace,
 					},
 				},
 			});
-			expect(remote.value.kind).toBe("not-initialized");
+			expect(remote.value).toEqual({
+				kind: "not-found",
+			});
+			const { value: resetWorld } = yield* requestGameWorkerFx({
+				game: after.resource.game,
+				request: {
+					op: "studio.inspectState",
+					payload: {
+						focus: {
+							kind: "world",
+						},
+					},
+				},
+			});
+			if (resetWorld.kind !== "world") throw new Error("Missing reset world.");
+			expect(
+				resetWorld.value.spaces.some(
+					({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.remote,
+				),
+			).toBe(false);
 			expect(yield* SubscriptionRef.get(owner.manualMode)).toBe(true);
 			yield* owner.releaseCurrentFx;
 		}),
@@ -702,7 +815,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 				request: {
 					op: "cheat.spawnItem",
 					payload: {
-						itemUid: "water",
+						itemUid: U.water,
 						origin: {
 							space: oldGame.getStatusFn().currentSpace,
 							position: {

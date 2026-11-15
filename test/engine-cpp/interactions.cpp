@@ -1,189 +1,166 @@
-#include "game_config/schema/game_config.hpp"
-#include "game_persistence/service/read_state.hpp"
 #include "game_persistence/service/write_state.hpp"
-#include "game_runtime/service/item_storage.hpp"
-#include "item_apply_receive/service/apply_receive.hpp"
-#include "item_interaction/service/drop_item.hpp"
-#include "item_interaction/service/hold_item.hpp"
-#include "item_interaction/service/release_item.hpp"
-#include "item_move/fn/read_move_path.hpp"
-#include "item_move/service/apply_move.hpp"
-#include "production_input/fn/allocate_materials.hpp"
-#include "runtime_identity/service/issue_identity.hpp"
-
-#include <fstream>
+#include "numeric_fixture.hpp"
 #include <stdexcept>
-
 namespace {
-using namespace serakki;
-using Json = nlohmann::ordered_json;
-void require(bool condition, const char *message) {
-    if (!condition)
+void require(bool value, const char *message) {
+    if (!value)
         throw std::runtime_error(message);
 }
-Json fixture() {
-    std::ifstream source{"test/engine-rust/move-drop.json"};
-    require(source.is_open(), "Shared synthetic movement fixture must be readable");
-    return Json::parse(source);
-}
-Checkpoint checkpoint(const Json &source, const GameConfig &config,
-                      const std::shared_ptr<RuntimeMemory> &memory,
-                      const std::shared_ptr<SymbolTable> &symbols) {
-    auto revisions = Json::object();
-    for (const auto &item : source.at("state").at("items")) {
-        const auto &id = item.at("id").get_ref<const std::string &>();
-        revisions[id] = "revision:" + id;
-    }
-    return read_checkpoint({{"sequence", 12}, {"state", source.at("state")}}, revisions, config,
-                           memory, symbols);
-}
-const RuntimeItem &item(const RuntimeState &state, std::string_view id,
-                        const std::shared_ptr<RuntimeMemory> &memory) {
-    const auto handle = state.find_item(IdentityText{id, memory});
+
+void late_branch_rollback_with_owned_release() {
+    using namespace serakki;
+    auto source = numeric_fixture::config();
+    source["items"]["1"]["interactions"] = numeric_fixture::Json::parse(
+        R"([{"uid":500,"on":"apply","selector":{"type":"item","itemUid":2},
+      "dragged":{"type":"roll","available":311,"roll":[{"chance":0.5,"outcome":[{"type":"counter","counterUid":10,"delta":-1}]}]},
+      "receiver":{"type":"sequence","outcome":[{"type":"item","subject":"item","itemUid":3,"quantity":{"min":4294967296,"max":4294967296}}]}}])");
+    source["items"]["1"]["conditions"].push_back(numeric_fixture::Json::parse(
+        R"({"uid":311,"root":{"type":"range","min":1,"query":{"selector":{"type":"item","itemUid":2},"distance":"close"}}})"));
+    auto engine = numeric_fixture::started(source);
+    const numeric_fixture::Json reference = {
+        {"itemId", 2},
+        {"itemUid", 1},
+        {"location", {{"space", 1}, {"position", {{"x", 0}, {"y", 0}}}}}};
+    const auto acquired = numeric_fixture::apply(*engine, "interaction.hold", reference);
+    require(acquired.at("outcome").at("result").at("holdId") == 11,
+            "Owned release fixture hold failed");
+    const auto before = engine->snapshot();
+    const auto dropped =
+        numeric_fixture::apply(*engine, "interaction.drop",
+                               {{"kind", "semantic"},
+                                {"itemHoldId", 11},
+                                {"source", reference},
+                                {"target",
+                                 {{"kind", "slot"},
+                                  {"location", {{"space", 1}, {"position", {{"x", 1}, {"y", 0}}}}},
+                                  {"occupant", {{"itemId", 4}, {"itemUid", 2}}}}}});
+    const auto after = engine->snapshot();
+    const auto handle = after.state.find_item(2);
     if (!handle)
-        throw std::logic_error("Synthetic interaction participant must remain live");
-    return state.item(*handle);
-}
-Symbol uid(SymbolTable &symbols, std::string_view text) {
-    const auto value = symbols.find(text);
-    if (!value)
-        throw std::logic_error("Synthetic interaction Config identity is missing");
-    return *value;
-}
-std::int32_t counter(const RuntimeState &state, const RuntimeItem &owner, Symbol identity) {
-    const auto *value = state.counter(owner, identity);
-    if (!value)
-        throw std::logic_error("Synthetic interaction Counter must remain present");
-    return value->value.hundredths();
-}
-
-// The native path primitive cannot prove that actual contact selects one rule,
-// keeps actor position, and acknowledges its owner before applying branch effects.
-void routed_selected_contact() {
-    const auto source = fixture();
-    auto memory = std::make_shared<RuntimeMemory>();
-    auto symbols = std::make_shared<SymbolTable>(memory);
-    GameConfig config{source.at("config"), symbols, memory};
-    auto initial = checkpoint(source, config, memory, symbols);
-    RuntimeDraft draft{initial.state, memory};
-    RuntimeIdentity identity{"contact", memory};
-    ConditionEvaluator conditions{config, memory};
-    MaterialAllocationScratch materials{memory.get()};
-    MovePathScratch moves{memory.get()};
-    SeededRandom random{"move-seed", memory};
-    const ResolvedMove movement{item(draft.state, "mover", memory).id, uid(*symbols, "mover"),
-                                Selector{SelectorKind::item, uid(*symbols, "contact")}};
-    std::uint16_t allowance = 128;
-    auto status = apply_move(draft, movement, initial.state, config, identity, conditions,
-                             materials, moves, random, allowance);
-    require(status.has_value() && item(draft.state, "mover", memory).position() == Position{1, 0} &&
-                allowance == 127,
-            "Move must route one actual step toward the nearest reachable local target");
-    auto actor = item(draft.state, "mover", memory);
-    actor.x = 3;
-    actor.y = 1;
-    const auto actor_handle = draft.state.find_item(actor.id);
-    if (!actor_handle)
-        throw std::logic_error("Synthetic movement actor must remain live");
-    write_item(draft, *actor_handle, actor);
-    const auto gate = uid(*symbols, "gate");
-    for (std::size_t offset = 0; offset < actor.counters.count; ++offset) {
-        const auto index = static_cast<std::size_t>(actor.counters.begin) + offset;
-        auto receipt = draft.state.counters.at(index);
-        if (receipt.uid != gate)
-            continue;
-        const auto one = CounterNumber::from_hundredths(100);
-        if (!one)
-            throw std::logic_error("Synthetic gate scalar must be valid");
-        receipt.state.value = *one;
-        draft.state.counters.set(index, receipt);
-    }
-    draft.facts.clear();
-    const auto facts = draft.state;
-    status = apply_move(draft, movement, facts, config, identity, conditions, materials, moves,
-                        random, allowance);
-    const auto &after = item(draft.state, "mover", memory);
-    require(status.has_value() && after.position() == Position{3, 1} &&
-                after.interaction_sequence == 1 && after.has_interaction_sequence() &&
-                counter(draft.state, after, uid(*symbols, "hits")) == 200,
-            "Selected contact must keep position and apply exactly the first Apply branch");
-    require(draft.facts.size() >= 2 &&
-                std::holds_alternative<ItemMoved>(std::get<GameEvent>(draft.facts[0])) &&
-                std::holds_alternative<ItemInteracted>(std::get<GameEvent>(draft.facts[1])),
-            "Movement and contact facts must precede interaction branch facts");
-    const auto &event = std::get<ItemInteracted>(std::get<GameEvent>(draft.facts[1]));
-    require(event.via == InteractionVia::move && event.target_item_id.text() == "goal",
-            "Contact must retain its exact original Board endpoint and movement receipt");
-}
-
-// An accepted first branch must disappear when a later branch blocks. The owned
-// hold release alone survives, while external acknowledgements remain consumed.
-void owned_release_and_blocked_branch() {
-    auto source = fixture();
-    source["state"]["items"][0]["counters"]["gate"]["value"] = 1;
-    source["config"]["items"]["mover"]["interactions"][0]["receiver"] = {
-        {"type", "sequence"},
-        {"outcome",
-         Json::array({{{"type", "item"},
-                       {"subject", "item"},
-                       {"placement", "drop"},
-                       {"itemUid", "parcel"},
-                       {"quantity", {{"min", 4'294'967'296ULL}, {"max", 4'294'967'296ULL}}}}})}};
-    auto memory = std::make_shared<RuntimeMemory>();
-    auto symbols = std::make_shared<SymbolTable>(memory);
-    GameConfig config{source.at("config"), symbols, memory};
-    const auto initial = checkpoint(source, config, memory, symbols);
-    RuntimeDraft draft{initial.state, memory};
-    RuntimeIdentity identity{"blocked", memory};
-    ConditionEvaluator conditions{config, memory};
-    MaterialAllocationScratch materials{memory.get()};
-    MovePathScratch moves{memory.get()};
-    const auto before = item(draft.state, "mover", memory);
-    const auto target = item(draft.state, "goal", memory);
-    const BoardItemReference reference{before.id, before.item_uid, before.location()};
-    const auto acquired = hold_item(draft, reference, identity);
-    const auto *hold = std::get_if<ItemHold>(&acquired);
-    require(hold != nullptr, "Synthetic player source must acquire its exact hold");
-    if (!hold)
-        throw std::logic_error("Synthetic hold precondition failed");
-    const DropCommand command =
-        SemanticDropCommand{hold->hold_id,
-                            reference,
-                            {target.location(), SemanticOccupant{target.id, target.item_uid}}};
-    const auto result = drop_item(draft, command, config, identity, conditions, materials, moves);
-    const auto *rejection = std::get_if<DropRejected>(&result);
-    const auto &after = item(draft.state, "mover", memory);
-    require(rejection && rejection->reason == DropRejectedReason::blocked && after.is_available() &&
-                after.revision == before.revision && after.position() == before.position() &&
-                !after.has_interaction_sequence() &&
-                counter(draft.state, after, uid(*symbols, "hits")) == 0 && draft.facts.empty(),
-            "Rejected contact must retain only release and discard first branch, cursor, revision "
-            "and facts");
-    require(issue_identity(identity).text() == "blocked:5",
-            "Rolled-back binding and branch revisions must stay consumed");
-    const auto successor = hold_item(draft, reference, identity);
-    const auto *second = std::get_if<ItemHold>(&successor);
-    if (!second)
-        throw std::logic_error("Synthetic successor hold must be acquired");
-    require(std::holds_alternative<ReleaseNoop>(release_item(draft, *hold)) &&
-                item(draft.state, "mover", memory).hold_id == second->hold_id,
-            "Late cleanup must preserve the successor hold");
-    static_cast<void>(release_item(draft, *second));
-    const BoardLocation cell{before.space, {256, 0}};
-    const DropCommand exact = ExactDropCommand{
-        {}, {IdentityText{"retired", memory}, IdentityText{"stale", memory}, cell}, {cell, {}}};
-    require(std::holds_alternative<DropIgnored>(
-                drop_item(draft, exact, config, identity, conditions, materials, moves)),
-            "Exact same-cell tools must retain their established pre-admission no-op");
-    const DropCommand semantic = SemanticDropCommand{
-        {}, {IdentityText{"retired", memory}, before.item_uid, cell}, {cell, {}}};
-    const auto stale = drop_item(draft, semantic, config, identity, conditions, materials, moves);
-    const auto *stale_source = std::get_if<DropRejected>(&stale);
-    require(stale_source && stale_source->reason == DropRejectedReason::stale_source,
-            "Semantic same-cell intent must still admit its current source");
+        throw std::runtime_error("Blocked source was retired");
+    const auto &actor = after.state.item(*handle);
+    const auto *counter = after.state.counter(actor, {10});
+    auto expected = SeededRandom(before.random);
+    static_cast<void>(expected.next_f64());
+    require(dropped.at("outcome").at("result").at("kind") == "reject" &&
+                dropped.at("outcome").at("result").at("reason") == "blocked" &&
+                dropped.at("events").empty() && !actor.hold_id && actor.revision == 3 && counter &&
+                counter->value.number() == 5 && after.state.find_item(4) &&
+                after.identity_cursor == 13 && after.sequence == before.sequence + 1 &&
+                after.random == expected.words(),
+            "Late branch rejection must retain only owned release/shared draw and consumed IDs");
+    const auto next = numeric_fixture::apply(*engine, "interaction.hold", reference);
+    require(next.at("outcome").at("result").at("holdId") == 14,
+            "Rejected acknowledgements must remain consumed");
+    static_cast<void>(
+        numeric_fixture::apply(*engine, "interaction.release", {{"itemId", 2}, {"holdId", 11}}));
+    require(engine->snapshot().state.item(0).hold_id == 14,
+            "Late old cleanup released successor hold");
+    auto direct = numeric_fixture::started(source);
+    const auto original = direct->snapshot();
+    const auto rejected = numeric_fixture::apply(
+        *direct, "internal.applyReceive",
+        {{"sourceItemId", 2}, {"sourceRevision", 3}, {"targetItemId", 4}, {"targetRevision", 5}});
+    const auto rolled_back = direct->snapshot();
+    require(rejected.at("outcome").at("kind") == "error" && rejected.at("events").empty() &&
+                rolled_back.sequence == original.sequence &&
+                rolled_back.random == original.random && rolled_back.identity_cursor == 12 &&
+                write_state(rolled_back.state, rolled_back.state.config()) ==
+                    write_state(original.state, original.state.config()),
+            "Fatal outer Apply/Receive must roll first branch and RNG back while preserving "
+            "consumed IDs");
 }
 } // namespace
 void run_interaction_tests() {
-    routed_selected_contact();
-    owned_release_and_blocked_branch();
+    late_branch_rollback_with_owned_release();
+    auto walking_source = numeric_fixture::config();
+    walking_source["items"]["1"]["interval"] = numeric_fixture::Json::parse(
+        R"([{"uid":411,"intervalMs":100,"type":"sequence","outcome":[{"type":"move"}]}])");
+    auto walking = numeric_fixture::started(walking_source);
+    const auto walk_before = walking->snapshot();
+    const auto walked = numeric_fixture::apply(*walking, "simulation.advance", {{"steps", 2}});
+    const auto walk_after = walking->snapshot();
+    require(walked.at("outcome").at("kind") == "ok" &&
+                walk_after.identity_cursor == walk_before.identity_cursor + 2 &&
+                walk_after.state.board_population_diagnostics().builds == 1 &&
+                walk_after.state.item_count() == walk_before.state.item_count(),
+            "Two live Moves must reuse producer membership across coordinate/revision writes");
+    auto held_walker = numeric_fixture::started(walking_source);
+    static_cast<void>(
+        numeric_fixture::apply(*held_walker, "interaction.hold",
+                               {{"itemId", 2},
+                                {"itemUid", 1},
+                                {"location", {{"space", 1}, {"position", {{"x", 0}, {"y", 0}}}}}}));
+    static_cast<void>(numeric_fixture::apply(*held_walker, "simulation.advance", {{"steps", 2}}));
+    require(held_walker->snapshot().state.board_population_diagnostics().build_attempts == 0,
+            "Unavailable Move owner prepared population before its existing guard");
+    auto source = numeric_fixture::config();
+    source["items"]["1"]["interactions"] = numeric_fixture::Json::parse(
+        R"([{"uid":500,"on":"apply","selector":{"type":"item","itemUid":2},
+      "dragged":{"type":"sequence","outcome":[{"type":"counter","counterUid":10,"delta":-1}]},
+      "receiver":{"type":"sequence","outcome":[{"type":"replace","itemUid":3}]}}])");
+    auto engine = numeric_fixture::started(source);
+    auto checkpoint = engine->snapshot();
+    const auto before = serakki::write_checkpoint(checkpoint, checkpoint.state.config());
+    const auto held =
+        numeric_fixture::apply(*engine, "interaction.hold",
+                               {{"itemId", 2},
+                                {"itemUid", 1},
+                                {"location", {{"space", 1}, {"position", {{"x", 0}, {"y", 0}}}}}});
+    require(held.at("outcome").at("result").at("holdId") == 11,
+            "Hold must use common numeric allocator");
+    checkpoint = engine->snapshot();
+    auto restore_input = numeric_fixture::input(source);
+    restore_input["initial"] = {
+        {"kind", "restore"},
+        {"checkpoint", serakki::write_checkpoint(checkpoint, checkpoint.state.config())}};
+    auto restored = serakki::Engine::create(restore_input);
+    require(restored->snapshot().state.item(0).hold_id == 11,
+            "Resume checkpoint lost optional live hold");
+    static_cast<void>(
+        numeric_fixture::apply(*engine, "interaction.release", {{"itemId", 2}, {"holdId", 11}}));
+    const auto applied = numeric_fixture::apply(
+        *engine, "internal.applyReceive",
+        {{"sourceItemId", 2}, {"sourceRevision", 3}, {"targetItemId", 4}, {"targetRevision", 5}});
+    require(applied.at("outcome").at("kind") == "ok", "Direct numeric Apply/Receive failed");
+    checkpoint = engine->snapshot();
+    const auto source_handle = checkpoint.state.find_item(2);
+    require(
+        source_handle &&
+            checkpoint.state.counter(checkpoint.state.item(*source_handle), {10})->value.number() ==
+                4 &&
+            !checkpoint.state.find_item(4) && checkpoint.state.item_count() == 4,
+        "Interaction effects did not atomically replace target/change Counter");
+    require(before.at("state").at("items")[0].at("revision") == 3, "Retained predecessor changed");
+    const auto same = numeric_fixture::apply(*engine, "internal.applyReceive",
+                                             {{"sourceItemId", 999},
+                                              {"sourceRevision", 1},
+                                              {"targetItemId", 999},
+                                              {"targetRevision", 1}});
+    require(same.at("outcome").at("error").at("domainTag") == "InteractionSameItemError",
+            "Same-ID guard must precede lookup and revision checks");
+    const auto stale = numeric_fixture::apply(
+        *engine, "internal.applyReceive",
+        {{"sourceItemId", 2}, {"sourceRevision", 3}, {"targetItemId", 6}, {"targetRevision", 7}});
+    require(stale.at("outcome").at("kind") == "error" && stale.at("events").empty(),
+            "Rejected reference reused previous event batch");
+    for (const auto has_hint : {false, true}) {
+        auto gated = source;
+        gated["items"]["1"]["conditions"][0]["root"]["min"] = 6;
+        gated["items"]["1"]["conditions"][0]["root"]["hasHint"] = has_hint;
+        gated["items"]["1"]["interactions"][0]["dragged"]["available"] = 300;
+        auto refused_engine = numeric_fixture::started(std::move(gated));
+        const auto refused = numeric_fixture::apply(*refused_engine, "internal.applyReceive",
+                                                    {{"sourceItemId", 2},
+                                                     {"sourceRevision", 3},
+                                                     {"targetItemId", 4},
+                                                     {"targetRevision", 5}});
+        const auto &condition =
+            refused.at("outcome").at("error").at("domainData").at("detail").at("condition");
+        require(condition == numeric_fixture::Json({{"active", false},
+                                                    {"hasHint", has_hint},
+                                                    {"conditionUid", 300},
+                                                    {"ruleIndex", 0}}),
+                "Interaction rejection must retain explicit hint presence and exact witness");
+    }
 }

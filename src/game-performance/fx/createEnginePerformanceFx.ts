@@ -12,7 +12,7 @@ interface Peak {
 	readonly simulationSteps: number;
 	readonly itemsBefore: number;
 	readonly jobsBefore: number;
-	readonly spaces: Transition["runtime"]["spaceUidByInstance"];
+	readonly spaces: Transition["runtime"]["spaces"];
 	readonly events: Transition["events"];
 }
 
@@ -36,7 +36,7 @@ const capturePeakFn = (transition: Transition, simulationSteps: number): Peak =>
 		simulationSteps,
 		itemsBefore: before.items.length,
 		jobsBefore: before.jobs.length,
-		spaces: before.spaceUidByInstance,
+		spaces: before.spaces,
 		events: transition.events,
 	};
 };
@@ -51,7 +51,7 @@ const describePeakFn = ({ spaces, events, ...peak }: Peak, durationMs: number) =
 	return {
 		...peak,
 		durationMs,
-		initializedSpacesBefore: Object.keys(spaces).length,
+		initializedSpacesBefore: spaces.length,
 		committedEvents: events.length,
 		eventsCounted,
 		itemMoves: counts["item:moved"] ?? 0,

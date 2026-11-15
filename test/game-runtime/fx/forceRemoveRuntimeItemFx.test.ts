@@ -1,3 +1,5 @@
+import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { JobTestUids } from "~test/production-job/support/jobTestConfig";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
@@ -6,12 +8,12 @@ import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { boardFn, fixtureFn } from "./forceRemoveRuntimeItemFx.test/fixture";
 
-it("removes the exact owner and its paid work/intent without disturbing surviving stateful Board identities", () => {
+it("removes the exact owner and its paid work without disturbing surviving stateful Board identities", () => {
 	const { config, runtime, owner, survivor, peer } = fixtureFn();
 	const before = structuredClone(runtime);
 	const terminal = {
 		...owner,
-		interactionSequence: 8,
+		revision: owner.revision + 100,
 	};
 	Effect.runSync(
 		Effect.gen(function* () {
@@ -36,10 +38,10 @@ it("removes the exact owner and its paid work/intent without disturbing survivin
 				{
 					type: "job:aborted",
 					space: owner.location.space,
-					jobId: "job",
+					jobId: runtime.jobs[0].id,
 					ownerItemId: owner.id,
 					itemUid: owner.item.uid,
-					productionUid: "line:forge:run",
+					productionUid: JobTestUids.line,
 					reason: "owner-removed",
 				},
 				{
@@ -60,7 +62,19 @@ it("removes the exact owner and its paid work/intent without disturbing survivin
 			Effect.provide(
 				GameRuntimeLayerFx({
 					config: prepareGameConfigFn(config),
-					initialRuntime: runtime,
+					checkpoint: {
+						sequence: 0,
+						identityCursor: 2000,
+						random: [
+							1,
+							2,
+							3,
+							4,
+						],
+						state: fromRuntimeFn({
+							runtime,
+						}),
+					},
 				}),
 			),
 		),

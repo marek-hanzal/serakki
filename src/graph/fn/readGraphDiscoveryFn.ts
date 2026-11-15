@@ -265,8 +265,8 @@ const readOperationReferenceNodeIdsFn = (operation: GraphDiscoveryOperation) => 
 	const refs = match(operation)
 		.returnType<
 			| {
-					readonly conditions: readonly (string | undefined)[];
-					readonly selfItemUids?: readonly string[];
+					readonly conditions: readonly (number | undefined)[];
+					readonly selfItemUids?: readonly number[];
 					readonly target?: string;
 			  }
 			| undefined
@@ -307,7 +307,7 @@ const readOperationReferenceNodeIdsFn = (operation: GraphDiscoveryOperation) => 
 		.otherwise(() => undefined);
 	if (refs === undefined) return ids;
 	const logicOwner = {
-		ownerItemUid: operation.owner.slice("item:".length),
+		ownerItemUid: Number(operation.owner.slice("item:".length)),
 	};
 	if (refs.target !== undefined) ids.push(refs.target);
 	for (const uid of refs.selfItemUids ?? []) ids.push(`item:${uid}`);

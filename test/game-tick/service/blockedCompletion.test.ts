@@ -1,4 +1,5 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { TickTestClockLayer } from "~test/game-tick/support/wakeTickAfterFx";
 import { TickLayerFx } from "~/game-tick/layer/TickLayerFx";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
@@ -18,15 +19,17 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { wakeTickAfterFx } from "~test/game-tick/support/wakeTickAfterFx";
 import {
-	blockedCompletionOwnerId,
+	BlockedCompletionTestUids as B,
 	createBlockedCompletionTestConfig,
-	freeCompletionOwnerId,
 	prepareBlockedCompletionRuntimeFx,
 } from "~test/game-tick/support/blockedCompletionTestRuntime";
-import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
+import {
+	TickFailureTestUids as T,
+	createTickFailureTestConfig,
+} from "~test/game-tick/support/createTickFailureTestConfig";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 
 describe("blocked job completion", () => {
@@ -36,25 +39,27 @@ describe("blocked job completion", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const transitions = yield* CommittedTransitionsFx;
-				yield* prepareBlockedCompletionRuntimeFx();
+				const owners = yield* prepareBlockedCompletionRuntimeFx();
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 1_000,
 				});
 				const blocked = yield* readRuntimeFx();
-				const saved = StateSchema.parse(
-					JSON.parse(
-						JSON.stringify(
-							fromRuntimeFn({
-								runtime: blocked,
-							}),
-						),
-					),
+				const store = yield* RuntimeStoreFx;
+				const saved = CheckpointSchema.parse(
+					JSON.parse(JSON.stringify(yield* store.readCheckpoint)),
 				);
 				const hydrated = yield* fromStateFx({
-					state: saved,
+					state: saved.state,
 				});
+				expect({
+					...saved,
+					state: fromRuntimeFn({
+						runtime: hydrated,
+					}),
+				}).toEqual(saved);
+				expect(yield* store.readCheckpoint).toEqual(saved);
 				expect(hydrated.jobs).toEqual(blocked.jobs);
-				expect(hydrated.items.some((item) => item.item.uid === "water")).toBe(false);
+				expect(hydrated.items.some((item) => item.item.uid === U.water)).toBe(false);
 				yield* modifyRuntimeFx(() =>
 					Effect.succeed([
 						undefined,
@@ -66,7 +71,7 @@ describe("blocked job completion", () => {
 				}).pipe(Effect.andThen(markCheatsEnabledFx()));
 				yield* setGameTimeFx(0);
 				const blockers = hydrated.items
-					.filter((item) => item.item.uid === "blocker")
+					.filter((item) => item.item.uid === B.blocker)
 					.slice(0, 2);
 				for (const blocker of blockers) {
 					yield* removeRuntimeItemForTestFx({
@@ -87,6 +92,7 @@ describe("blocked job completion", () => {
 				const recovered = yield* transitions.read;
 				return {
 					blocked,
+					owners,
 					cleared,
 					paused,
 					recovered,
@@ -101,18 +107,18 @@ describe("blocked job completion", () => {
 
 		expect(result.blocked.jobs).toEqual([
 			expect.objectContaining({
-				ownerItemId: blockedCompletionOwnerId,
+				ownerItemId: result.owners.blockedOwner.id,
 				remainingMs: 0,
 			}),
 		]);
-		expect(result.blocked.jobs.some((job) => job.ownerItemId === freeCompletionOwnerId)).toBe(
-			false,
-		);
 		expect(
-			result.blocked.items.find((item) => item.id === "runtime:blocked-tool"),
+			result.blocked.jobs.some((job) => job.ownerItemId === result.owners.freeOwner.id),
+		).toBe(false);
+		expect(
+			result.blocked.items.find((item) => item.id === result.owners.tool.id),
 		).toBeDefined();
-		expect(result.blocked.items.some((item) => item.item.uid === "water")).toBe(false);
-		expect(result.blocked.items.filter((item) => item.item.uid === "ingot")).toEqual([]);
+		expect(result.blocked.items.some((item) => item.item.uid === U.water)).toBe(false);
+		expect(result.blocked.items.filter((item) => item.item.uid === B.ingot)).toEqual([]);
 
 		expect(result.paused.runtime.jobs).toEqual(result.blocked.jobs);
 		expect(result.paused.runtime.items).toEqual(result.cleared.items);
@@ -131,15 +137,15 @@ describe("blocked job completion", () => {
 			}),
 		]);
 		expect(result.recovered.runtime.jobs).toEqual([]);
-		expect(result.recovered.runtime.items.some((item) => item.item.uid === "water")).toBe(
+		expect(result.recovered.runtime.items.some((item) => item.item.uid === U.water)).toBe(
 			false,
 		);
 		expect(result.recovered.events.some((event) => event.type === "item:consumed")).toBe(false);
 		expect(
-			result.recovered.runtime.items.filter((item) => item.item.uid === "tool").length,
+			result.recovered.runtime.items.filter((item) => item.item.uid === U.tool).length,
 		).toBe(1);
 		expect(
-			result.recovered.runtime.items.filter((item) => item.item.uid === "ingot").length,
+			result.recovered.runtime.items.filter((item) => item.item.uid === B.ingot).length,
 		).toBe(1);
 	});
 	it("consumes the attempted budget when outcome completion fatally fails", () => {
@@ -159,29 +165,24 @@ describe("blocked job completion", () => {
 		const tick = TickLayerFx({}).pipe(Layer.provide(core));
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				const outcome = catalog.get("completionOutput");
+				const outcome = catalog.get(T.completionOutput);
 				if (outcome === undefined) throw new Error("Expected failure outcome fixture.");
 				const owner = yield* spawnItemFx({
-					id: "runtime:invalid-outcome-forge",
-					itemUid: "forge",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 0,
-							y: 0,
-						},
+					itemUid: U.forge,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
 					},
 				});
 				yield* startLineFx({
 					ownerItemId: owner.id,
-					productionUid: "line:forge:run",
+					productionUid: U.line,
 				});
 				yield* wakeTickAfterFx({
 					elapsedMs: 100,
 				});
-				catalog.delete("completionOutput");
+				catalog.delete(T.completionOutput);
 				const before = yield* readRuntimeFx();
 				const attempt = yield* Effect.result(
 					wakeTickAfterFx({
@@ -189,7 +190,7 @@ describe("blocked job completion", () => {
 					}),
 				);
 				const afterFailure = yield* readRuntimeFx();
-				catalog.set("completionOutput", outcome);
+				catalog.set(T.completionOutput, outcome);
 				yield* wakeTickAfterFx({
 					elapsedMs: 0,
 				});
@@ -211,12 +212,12 @@ describe("blocked job completion", () => {
 		if (Result.isSuccess(result.attempt)) throw new Error("Expected Tick failure.");
 		expect(result.attempt.failure).toMatchObject({
 			_tag: "ItemNotFoundError",
-			itemUid: "completionOutput",
+			itemUid: T.completionOutput,
 		});
 		expect(result.afterFailure).toEqual(result.before);
 		expect(result.afterNoRetry).toEqual(result.before);
 		expect(result.recovered.jobs).toEqual([]);
-		expect(result.recovered.items.some((item) => item.item.uid === "completionOutput")).toBe(
+		expect(result.recovered.items.some((item) => item.item.uid === T.completionOutput)).toBe(
 			true,
 		);
 	});

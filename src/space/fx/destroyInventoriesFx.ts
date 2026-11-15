@@ -18,46 +18,49 @@ export namespace destroyInventoriesFx {
 	}
 }
 
-/** Permanently destroys exact owned rooms, their Board contents and nested rooms/work.
- * Destruction dispatches no interior lifecycle or refund effects. */
+/** Removal follows row ownership transitively; no refund or interior lifecycle is dispatched. */
 export const destroyInventoriesFx = Effect.fnUntraced(function* ({
 	removedItems,
 	runtime,
 }: destroyInventoriesFx.Props) {
-	const spaces = new Set(removedItems.flatMap((item) => Object.values(item.inventories ?? {})));
+	const owners = new Set(removedItems.map((item) => item.id));
+	const spaces = new Set<number>();
+	let added: boolean;
+	do {
+		const previous = spaces.size;
+		for (const row of runtime.spaces)
+			if (row.ownerId !== 0 && owners.has(row.ownerId)) spaces.add(row.id);
+		for (const item of runtime.items) if (spaces.has(item.location.space)) owners.add(item.id);
+		added = spaces.size > previous;
+	} while (added);
 	if (spaces.size === 0)
 		return {
 			runtime,
 			removed: [],
 		} satisfies destroyInventoriesFx.Result;
 	const config = yield* GameConfigFx;
-	let addedSpace: boolean;
-	do {
-		const previousSpaceCount = spaces.size;
-		for (const item of runtime.items) {
-			if (!spaces.has(item.location.space)) continue;
-			for (const space of Object.values(item.inventories ?? {})) spaces.add(space);
-		}
-		addedSpace = spaces.size > previousSpaceCount;
-	} while (addedSpace);
 	const removed = runtime.items.filter((item) => spaces.has(item.location.space));
 	const discardedIds = new Set(removed.map((item) => item.id));
 	const previousSpace =
 		runtime.previousSpace !== undefined && !spaces.has(runtime.previousSpace)
 			? runtime.previousSpace
 			: undefined;
-	const evacuation: GameEventSchema.CurrentSpaceChanged | undefined = spaces.has(
-		runtime.currentSpace,
-	)
-		? {
-				type: "current-space:changed",
-				previousSpace: runtime.currentSpace,
-				currentSpace: readSpaceInstanceIdFn({
-					spaceUid: config.start.currentSpaceUid,
-				}),
-				destroyedSpaceUid: runtime.spaceUidByInstance[runtime.currentSpace],
-			}
-		: undefined;
+	let evacuation: GameEventSchema.CurrentSpaceChanged | undefined;
+	if (spaces.has(runtime.currentSpace)) {
+		const home = readSpaceInstanceIdFn({
+			spaceUid: config.start.currentSpaceUid,
+			spaces: runtime.spaces,
+		});
+		if (home === undefined)
+			return yield* Effect.die(new Error("Initialized home Space is missing."));
+		evacuation = {
+			type: "current-space:changed",
+			previousSpace: runtime.currentSpace,
+			currentSpace: home,
+			destroyedSpaceUid: runtime.spaces.find((row) => row.id === runtime.currentSpace)
+				?.activeDef,
+		};
+	}
 	return {
 		runtime: {
 			...discardItemProductionFn({
@@ -69,16 +72,14 @@ export const destroyInventoriesFx = Effect.fnUntraced(function* ({
 				: {
 						atmosphereBySpace: Object.fromEntries(
 							Object.entries(runtime.atmosphereBySpace).filter(
-								([space]) => !spaces.has(space),
+								([space]) => !spaces.has(Number(space)),
 							),
 						),
 					}),
 			currentSpace: evacuation?.currentSpace ?? runtime.currentSpace,
 			previousSpace,
 			items: runtime.items.filter((item) => !discardedIds.has(item.id)),
-			spaceUidByInstance: Object.fromEntries(
-				Object.entries(runtime.spaceUidByInstance).filter(([space]) => !spaces.has(space)),
-			),
+			spaces: runtime.spaces.filter((row) => !spaces.has(row.id)),
 		},
 		removed,
 		evacuation,

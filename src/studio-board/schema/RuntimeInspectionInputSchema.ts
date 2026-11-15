@@ -1,9 +1,9 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const RuntimeInspectionInputSchema = z
 	.object({
-		itemId: IdSchema.optional(),
+		itemId: RuntimeIdSchema.optional(),
 		sections: z
 			.array(
 				z.enum([

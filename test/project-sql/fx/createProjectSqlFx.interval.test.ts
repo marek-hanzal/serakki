@@ -10,10 +10,11 @@ import { configFn, itemFn } from "~test/graph/fn/compileGraphFactsFn.test/fixtur
 
 it("projects a direct Item pulse through its actual Interval operation and local gate", async () => {
 	const source = configFn({
-		T: itemFn("T", {
+		105: itemFn(105, {
+			title: "T",
 			conditions: [
 				{
-					uid: "gate",
+					uid: 7301,
 					title: "Item gate",
 					root: {
 						type: "time",
@@ -23,19 +24,21 @@ it("projects a direct Item pulse through its actual Interval operation and local
 				},
 			],
 		}),
-		B: itemFn("B"),
+		102: itemFn(102, {
+			title: "B",
+		}),
 	});
-	source.items.T.interval = [
+	source.items[105].interval = [
 		{
-			uid: "interval",
+			uid: 801,
 			type: "sequence",
 			intervalMs: 500,
-			available: "gate",
+			available: 7301,
 			outcome: [
 				{
 					type: "item",
 					subject: "item",
-					itemUid: "B",
+					itemUid: 102,
 					placement: "drop",
 					quantity: {
 						min: 1,
@@ -50,7 +53,7 @@ it("projects a direct Item pulse through its actual Interval operation and local
 	const edge = facts.edges.find(({ kind }) => kind === "interval-item-outcome");
 	expect(edge?.source).toEqual([
 		"items",
-		"T",
+		105,
 		"interval",
 		0,
 		"outcome",
@@ -61,8 +64,8 @@ it("projects a direct Item pulse through its actual Interval operation and local
 		queryGraphFlowFx(
 			compileGraphOperationIndexFn(facts),
 			GraphFlowQuerySchema.parse({
-				from: "item:T",
-				to: "item:B",
+				from: "item:105",
+				to: "item:102",
 				operationKinds: [
 					"interval",
 				],
@@ -107,12 +110,12 @@ it("projects a direct Item pulse through its actual Interval operation and local
 			}),
 		);
 		expect(JSON.parse(text)).toEqual({
-			owner_id: "item:T",
+			owner_id: "item:105",
 			outcome_index: 0,
 			set_index: null,
 			roll_index: null,
-			item_uid: "B",
-			gate: "gate",
+			item_uid: 102,
+			gate: 7301,
 		});
 	} finally {
 		await Effect.runPromise(sql.closeFx);

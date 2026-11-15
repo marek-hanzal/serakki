@@ -6,7 +6,7 @@ import { createPackTranslationIndexFn } from "~/pack-translation/fn/createPackTr
 import { exportPackTranslationsFn } from "~/pack-translation/fn/exportPackTranslationsFn";
 import { importPackTranslationsFn } from "~/pack-translation/fn/importPackTranslationsFn";
 import type { PackTranslationExchangeSchema } from "~/pack-translation/schema/PackTranslationExchangeSchema";
-import { createConfigFn } from "./PackTranslationExchange.test/createConfigFn";
+import { createConfigFn, TranslationTestUids } from "./PackTranslationExchange.test/createConfigFn";
 
 it("patches exact slots without discarding peer hints, old source records or another language", () => {
 	const canonical = createConfigFn();
@@ -23,7 +23,7 @@ it("patches exact slots without discarding peer hints, old source records or ano
 			{
 				target: {
 					type: "item",
-					itemUid: "first",
+					itemUid: TranslationTestUids.first,
 					field: "title",
 				},
 				value: "Previous",
@@ -31,9 +31,9 @@ it("patches exact slots without discarding peer hints, old source records or ano
 			},
 			{
 				target: {
-					ownerItemUid: "first",
+					ownerItemUid: TranslationTestUids.first,
 					type: "condition",
-					conditionUid: "condition:first",
+					conditionUid: TranslationTestUids.firstCondition,
 					field: "hint",
 				},
 				value: "Find water",
@@ -41,9 +41,9 @@ it("patches exact slots without discarding peer hints, old source records or ano
 			},
 			{
 				target: {
-					ownerItemUid: "first",
+					ownerItemUid: TranslationTestUids.first,
 					type: "condition",
-					conditionUid: "condition:first",
+					conditionUid: TranslationTestUids.firstCondition,
 					field: "hint",
 				},
 				value: "Find a tool",
@@ -52,7 +52,7 @@ it("patches exact slots without discarding peer hints, old source records or ano
 			{
 				target: {
 					type: "item",
-					itemUid: "deleted",
+					itemUid: TranslationTestUids.deleted,
 					field: "title",
 				},
 				value: "Gone",
@@ -80,7 +80,7 @@ it("patches exact slots without discarding peer hints, old source records or ano
 					{
 						target: {
 							type: "item",
-							itemUid: "first",
+							itemUid: TranslationTestUids.first,
 							field: "title",
 						},
 					},
@@ -94,9 +94,9 @@ it("patches exact slots without discarding peer hints, old source records or ano
 				.with(
 					{
 						target: {
-							ownerItemUid: "first",
+							ownerItemUid: TranslationTestUids.first,
 							type: "condition",
-							conditionUid: "condition:first",
+							conditionUid: TranslationTestUids.firstCondition,
 						},
 						value: "Find water",
 					},
@@ -130,11 +130,21 @@ it("patches exact slots without discarding peer hints, old source records or ano
 		}),
 	);
 	expect(index.cs.translateGameFn("title", "Shared")).toBe("Hra");
-	expect(index.cs.translateItemFn("first", "title", "Shared")).toBe("První");
-	expect(index.cs.translateHintFn("first", "condition:first", "Find water")).toBe("Najdi vodu");
-	expect(index.cs.translateHintFn("first", "condition:first", "Find a tool")).toBe(
-		"Najdi nástroj",
-	);
+	expect(index.cs.translateItemFn(TranslationTestUids.first, "title", "Shared")).toBe("První");
+	expect(
+		index.cs.translateHintFn(
+			TranslationTestUids.first,
+			TranslationTestUids.firstCondition,
+			"Find water",
+		),
+	).toBe("Najdi vodu");
+	expect(
+		index.cs.translateHintFn(
+			TranslationTestUids.first,
+			TranslationTestUids.firstCondition,
+			"Find a tool",
+		),
+	).toBe("Najdi nástroj");
 	expect(serializeGameConfigFn(config)).toEqual(before);
 	const title = exported.entries[0];
 	if (!title) throw new Error("Missing title slot.");

@@ -14,7 +14,7 @@ export const reconcileProjectNotesFn = ({
 	readonly config: GameConfig;
 	readonly notes: readonly NoteSchema.Type[];
 	readonly nowMs: number;
-	readonly resourceDelete?: string;
+	readonly resourceDelete?: number;
 }): Result.Result<readonly NoteSchema.Type[], string> => {
 	const remainingItemUids = new Set(Array.from(config.itemById.values()).map((item) => item.uid));
 	const reconciled = notes.map((note) => {

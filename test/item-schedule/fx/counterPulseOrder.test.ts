@@ -1,3 +1,4 @@
+import { ClockTestUids as U } from "~test/item-schedule/fx/clockSchedule.test/fixture";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -17,7 +18,7 @@ it("keeps a general pulse's snapshot intact across ordered Self Counter writes",
 			trigger: "open",
 			counters: [
 				{
-					uid: "hits",
+					uid: U.hits,
 					initial: 0,
 					min: 0,
 					max: 3,
@@ -25,43 +26,43 @@ it("keeps a general pulse's snapshot intact across ordered Self Counter writes",
 			],
 			interval: [
 				{
-					uid: "z-first",
+					uid: U.first,
 					intervalMs: 100,
 					type: "sequence",
 					outcome: [
 						{
 							type: "counter",
-							counterUid: "hits",
+							counterUid: U.hits,
 							delta: 1,
 						},
 					],
 				},
 				{
-					uid: "read",
+					uid: U.read,
 					intervalMs: 100,
 					type: "sequence",
 					outcome: [
 						{
 							type: "time",
 							time: 900,
-							available: "ready",
+							available: U.ready,
 						},
 					],
 				},
 				{
-					uid: "a-last",
+					uid: U.last,
 					intervalMs: 100,
 					type: "sequence",
-					available: "ready",
+					available: U.ready,
 					outcome: [
 						{
 							type: "counter",
-							counterUid: "hits",
+							counterUid: U.hits,
 							delta: 3,
 						},
 						{
 							type: "counter",
-							counterUid: "hits",
+							counterUid: U.hits,
 							delta: -1,
 						},
 					],
@@ -70,7 +71,7 @@ it("keeps a general pulse's snapshot intact across ordered Self Counter writes",
 		},
 		[
 			{
-				uid: "hits",
+				uid: U.hits,
 				title: "Hits",
 			},
 		],
@@ -79,15 +80,15 @@ it("keeps a general pulse's snapshot intact across ordered Self Counter writes",
 		...base,
 		items: {
 			...base.items,
-			clock: {
-				...base.items.clock,
+			[U.clock]: {
+				...base.items[U.clock],
 				conditions: [
 					{
-						uid: "ready",
+						uid: U.ready,
 						title: "Ready",
 						root: {
 							type: "counter",
-							counterUid: "hits",
+							counterUid: U.hits,
 							min: 1,
 							minInclusive: true,
 						},
@@ -108,7 +109,7 @@ it("keeps a general pulse's snapshot intact across ordered Self Counter writes",
 	try {
 		Effect.runSync(
 			Effect.gen(function* () {
-				yield* spawnFx("clock", "clock", 0);
+				yield* spawnFx(U.clock, 0);
 				const initial = yield* readRuntimeFx();
 				Object.freeze(initial.items);
 				const result = yield* advanceItemSchedulesFx({
@@ -116,9 +117,9 @@ it("keeps a general pulse's snapshot intact across ordered Self Counter writes",
 					runtime: initial,
 				});
 				expect(result.runtime.time).toBe(900);
-				expect(result.runtime.items[0].counters?.hits.value).toBe(2);
-				expect(initial.items[0].counters?.hits.value).toBe(0);
-				expect(pinned?.items[0].counters?.hits.value).toBe(1);
+				expect(result.runtime.items[0].counters?.[U.hits].value).toBe(2);
+				expect(initial.items[0].counters?.[U.hits].value).toBe(0);
+				expect(pinned?.items[0].counters?.[U.hits].value).toBe(1);
 				expect(result.facts).toMatchObject([
 					{
 						effects: [

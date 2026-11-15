@@ -35,9 +35,9 @@ export const relocateBoardItemFx = Effect.fnUntraced(function* ({
 	});
 	yield* assertItemAvailableFx(item);
 	if (
-		item.inventories !== undefined &&
 		readInventoryCycleItemsFn({
 			items: runtime.items,
+			spaces: runtime.spaces,
 			placement: {
 				item,
 				space: origin.space,

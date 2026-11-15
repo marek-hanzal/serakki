@@ -12,7 +12,7 @@ import { assertConditionReferencesFx } from "~/project-authoring/fx/assertCondit
 export namespace prepareProjectItemDeletionFx {
 	export interface Props {
 		readonly config: GameConfig;
-		readonly itemUid: string;
+		readonly itemUid: number;
 		readonly force: boolean;
 	}
 }

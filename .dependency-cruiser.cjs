@@ -230,7 +230,7 @@ module.exports = {
 		{
 			name: "item-revision-stays-upstream",
 			comment:
-				"Item Revision owns opaque optimistic-concurrency tokens and stale-write rejection without importing its Runtime or command consumers.",
+				"Item Revision uses the upstream session identity schema and issuer without importing Runtime or command consumers.",
 			severity: "error",
 			from: {
 				path: itemRevisionPattern,
@@ -239,23 +239,8 @@ module.exports = {
 				path: activeCodePattern,
 				pathNot: [
 					itemRevisionPattern,
-					"^src/runtime-identity/context/RuntimeIdentityFx[.]ts$",
-					"^src/game-value/schema/IdSchema[.]ts$",
-				],
-			},
-		},
-		{
-			name: "item-revision-uses-id-schema-as-type-only",
-			comment:
-				"Revision conflict payloads share exact entity identity as a type contract without a runtime dependency on Game Value.",
-			severity: "error",
-			from: {
-				path: itemRevisionPattern,
-			},
-			to: {
-				path: "^src/game-value/schema/IdSchema[.]ts$",
-				dependencyTypesNot: [
-					"type-only",
+					"^src/runtime-identity/schema/RuntimeIdSchema[.]ts$",
+					"^src/runtime-identity/context/RuntimeIdAllocatorFx[.]ts$",
 				],
 			},
 		},

@@ -20,7 +20,7 @@ export const replaceGroupConfigFn = ({
 	replacement,
 }: {
 	readonly config: GameConfigSchema.Type;
-	readonly groupUid: string;
+	readonly groupUid: number;
 	readonly replacement: GroupDraftSchema.Type | undefined;
 }): replaceGroupConfigFn.Output => {
 	if (replacement !== undefined && replacement.uid !== groupUid)
@@ -48,7 +48,7 @@ export const replaceGroupConfigFn = ({
 	const items = Object.fromEntries(
 		Object.entries(config.items).map(([itemUid, item]) => {
 			const belongs = item.groups?.includes(groupUid) ?? false;
-			const selected = members.has(itemUid);
+			const selected = members.has(Number(itemUid));
 			if (belongs === selected)
 				return [
 					itemUid,

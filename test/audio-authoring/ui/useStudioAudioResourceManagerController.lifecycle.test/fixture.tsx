@@ -32,6 +32,9 @@ import {
 	studioTestConfig,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
+const Uids = {
+	bell: 6014,
+};
 
 export const failure = {
 	type: "failure",
@@ -66,7 +69,7 @@ export const importedFn = (project: ProjectPayloadSchema.Type): ProjectPayloadSc
 	resources: [
 		...project.resources,
 		{
-			uid: "bell",
+			uid: Uids.bell,
 			title: "Bell",
 			type: "sfx",
 			size: 10,

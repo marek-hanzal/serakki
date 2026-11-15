@@ -2,19 +2,19 @@
 export interface PackTranslationLookup {
 	readonly translateGameFn: (field: "title" | "introduction", source: string) => string;
 	readonly translateItemFn: (
-		itemUid: string,
+		itemUid: number,
 		field: "title" | "description",
 		source: string,
 	) => string;
 	readonly translateLineFn: (
-		lineUid: string,
+		lineUid: number,
 		field: "title" | "description",
 		source: string,
 	) => string;
 	readonly translateHintFn: (
-		ownerItemUid: string,
-		conditionUid: string,
+		ownerItemUid: number,
+		conditionUid: number,
 		source: string,
 	) => string;
-	readonly translateCounterFn: (counterUid: string, source: string) => string;
+	readonly translateCounterFn: (counterUid: number, source: string) => string;
 }

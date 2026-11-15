@@ -1,14 +1,14 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
 
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 
 /** A completed renderer Refresh, including its accepted publication token and inventory counts. */
 export const ProjectRefreshResultSchema = z
 	.object({
 		status: z.literal("refreshed"),
-		projectId: IdSchema,
-		token: IdSchema,
+		projectId: OpaqueIdSchema,
+		token: OpaqueIdSchema,
 		revision: NonNegativeIntegerSchema,
 		itemCount: NonNegativeIntegerSchema,
 		resourceCount: NonNegativeIntegerSchema,

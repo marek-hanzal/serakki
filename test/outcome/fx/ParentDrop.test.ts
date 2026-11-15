@@ -1,19 +1,31 @@
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 import { expect, it } from "vitest";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { relocateBoardItemFx } from "~/item-placement/fx/relocateBoardItemFx";
 import { startLineFx } from "~/production-job/fx/startLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { configFn, tableFn, origin, itemOutcome } from "./OutcomeSettlement.test/fixture";
+import {
+	configFn,
+	tableFn,
+	originFn,
+	itemOutcome,
+	SettlementTestUids as U,
+} from "./OutcomeSettlement.test/fixture";
 
 const exit = {
 	type: "item",
@@ -30,7 +42,7 @@ const config = configFn(
 	3,
 	[
 		{
-			uid: "charge",
+			uid: U.charge,
 			initial: 7,
 			min: 0,
 		},
@@ -39,12 +51,12 @@ const config = configFn(
 const advanceFx = advanceRuntimeElapsedFx({
 	elapsedMs: SimulationStepMs,
 });
-const roomFx = (ownerItemId: string) =>
+const roomFx = (ownerItemId: RuntimeIdSchema.Type) =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			const resolved = yield* resolveSpaceInstanceFx({
 				runtime,
-				spaceUid: "room-2",
+				spaceUid: U.room2,
 				ownerItemId,
 			});
 			if (resolved === undefined) return yield* Effect.die("Expected an Inventory owner");
@@ -55,7 +67,7 @@ const roomFx = (ownerItemId: string) =>
 			] as const;
 		}),
 	);
-const moveFx = (itemId: string, space: string, x = 0) =>
+const moveFx = (itemId: RuntimeIdSchema.Type, space: RuntimeIdSchema.Type, x = 0) =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			const moved = yield* relocateBoardItemFx({
@@ -77,29 +89,27 @@ const moveFx = (itemId: string, space: string, x = 0) =>
 			] as const;
 		}),
 	);
-const spawnFx = (id: string, space: string, x = 0) =>
+const spawnFx = (spaceUid: IdSchema.Type, ownerItemId?: RuntimeIdSchema.Type, x = 0) =>
 	spawnItemFx({
-		id,
-		itemUid: "owner",
-		location: {
-			space,
-			position: {
-				x,
-				y: 0,
-			},
+		itemUid: U.owner,
+		spaceUid,
+		ownerItemId,
+		position: {
+			x,
+			y: 0,
 		},
 	});
 
 it("returns exact Self from its saved Inventory beside its moved owner, one nested level at a time, without navigation", async () => {
-	const state = await Effect.runPromise(
+	const setup = await Effect.runPromise(
 		Effect.gen(function* () {
-			yield* spawnFx("bag-a", origin.space);
-			yield* spawnFx("bag-b", origin.space, 1);
-			const roomA = yield* roomFx("bag-a");
-			const roomB = yield* roomFx("bag-b");
-			yield* spawnFx("dwarf", roomA);
-			yield* moveFx("bag-a", roomB, 1);
-			// Player history points elsewhere; neither that history nor the displayed Board owns the exit.
+			const bagA = yield* spawnFx(U.home);
+			const bagB = yield* spawnFx(U.home, undefined, 1);
+			const roomA = yield* roomFx(bagA.id);
+			const roomB = yield* roomFx(bagB.id);
+			const dwarf = yield* spawnFx(U.room2, bagA.id);
+			yield* moveFx(bagA.id, roomB, 1);
+			// History and presentation do not own the physical parent destination.
 			yield* modifyRuntimeFx((runtime) =>
 				Effect.succeed([
 					undefined,
@@ -110,15 +120,13 @@ it("returns exact Self from its saved Inventory beside its moved owner, one nest
 					[],
 				] as const),
 			);
-			return StateSchema.parse(
-				JSON.parse(
-					JSON.stringify(
-						fromRuntimeFn({
-							runtime: yield* readRuntimeFx(),
-						}),
-					),
-				),
-			);
+			const checkpoint = yield* (yield* RuntimeStoreFx).readCheckpoint;
+			return {
+				checkpoint: CheckpointSchema.parse(JSON.parse(JSON.stringify(checkpoint))),
+				bagAId: bagA.id,
+				bagBId: bagB.id,
+				dwarfId: dwarf.id,
+			};
 		}).pipe(
 			useGameFx({
 				config,
@@ -128,17 +136,21 @@ it("returns exact Self from its saved Inventory beside its moved owner, one nest
 	await Effect.runPromise(
 		Effect.gen(function* () {
 			const before = yield* readRuntimeFx();
-			const dwarf = before.items.find(({ id }) => id === "dwarf");
-			const bagB = before.items.find(({ id }) => id === "bag-b");
-			const roomB = bagB?.inventories?.["room-2"];
+			expect(yield* (yield* RuntimeStoreFx).readCheckpoint).toEqual(setup.checkpoint);
+			const dwarf = before.items.find(({ id }) => id === setup.dwarfId);
+			const roomB = readSpaceInstanceIdFn({
+				spaces: before.spaces,
+				spaceUid: U.room2,
+				ownerItemId: setup.bagBId,
+			});
 			expect(roomB).toBeDefined();
 			yield* startLineFx({
-				ownerItemId: "dwarf",
-				productionUid: "run",
+				ownerItemId: setup.dwarfId,
+				productionUid: U.run,
 			});
 			yield* advanceFx;
 			const first = yield* readRuntimeFx();
-			expect(first.items.find(({ id }) => id === "dwarf")).toMatchObject({
+			expect(first.items.find(({ id }) => id === setup.dwarfId)).toMatchObject({
 				id: dwarf?.id,
 				counters: dwarf?.counters,
 				location: {
@@ -149,17 +161,17 @@ it("returns exact Self from its saved Inventory beside its moved owner, one nest
 					},
 				},
 			});
-			expect(first.items.find(({ id }) => id === "bag-a")?.location.space).toBe(roomB);
+			expect(first.items.find(({ id }) => id === setup.bagAId)?.location.space).toBe(roomB);
 			yield* startLineFx({
-				ownerItemId: "dwarf",
-				productionUid: "run",
+				ownerItemId: setup.dwarfId,
+				productionUid: U.run,
 			});
 			yield* advanceFx;
 			const second = yield* readRuntimeFx();
-			expect(second.items.find(({ id }) => id === "dwarf")).toMatchObject({
+			expect(second.items.find(({ id }) => id === setup.dwarfId)).toMatchObject({
 				counters: dwarf?.counters,
 				location: {
-					space: origin.space,
+					space: originFn(before).space,
 					position: {
 						x: 0,
 						y: 0,
@@ -168,15 +180,17 @@ it("returns exact Self from its saved Inventory beside its moved owner, one nest
 			});
 			expect(second.currentSpace).toBe(before.currentSpace);
 			expect(second.previousSpace).toBe(before.previousSpace);
-			expect(second.items.map(({ id }) => id).sort()).toEqual([
-				"bag-a",
-				"bag-b",
-				"dwarf",
-			]);
+			expect(second.items.map(({ id }) => id).sort((left, right) => left - right)).toEqual(
+				[
+					setup.bagAId,
+					setup.bagBId,
+					setup.dwarfId,
+				].sort((left, right) => left - right),
+			);
 		}).pipe(
 			useGameFx({
 				config,
-				state,
+				checkpoint: setup.checkpoint,
 			}),
 		),
 	);
@@ -185,14 +199,15 @@ it("returns exact Self from its saved Inventory beside its moved owner, one nest
 it("blocks a full parent atomically, keeps ready work, then retries using the owner's current global Board", async () => {
 	await Effect.runPromise(
 		Effect.gen(function* () {
-			yield* spawnFx("bag", origin.space);
-			const room = yield* roomFx("bag");
-			yield* spawnFx("dwarf", room);
+			const bag = yield* spawnFx(U.home);
+			const home = originFn(yield* readRuntimeFx());
+			yield* roomFx(bag.id);
+			const dwarf = yield* spawnFx(U.room2, bag.id);
 			const remote = yield* modifyRuntimeFx((runtime) =>
 				Effect.gen(function* () {
 					const resolved = yield* resolveSpaceInstanceFx({
 						runtime,
-						spaceUid: "remote",
+						spaceUid: U.remote,
 					});
 					if (resolved === undefined) return yield* Effect.die("Expected global room");
 					return [
@@ -202,29 +217,28 @@ it("blocks a full parent atomically, keeps ready work, then retries using the ow
 					] as const;
 				}),
 			);
-			yield* moveFx("bag", remote, 1);
-			yield* spawnFx("block-a", remote);
-			yield* spawnFx("block-b", remote, 2);
-			const dwarf = (yield* readRuntimeFx()).items.find(({ id }) => id === "dwarf");
+			yield* moveFx(bag.id, remote, 1);
+			const blocker = yield* spawnFx(U.remote);
+			yield* spawnFx(U.remote, undefined, 2);
 			yield* startLineFx({
-				ownerItemId: "dwarf",
-				productionUid: "run",
+				ownerItemId: dwarf.id,
+				productionUid: U.run,
 			});
 			yield* advanceFx;
 			const blocked = yield* readRuntimeFx();
-			expect(blocked.items.find(({ id }) => id === "dwarf")).toEqual(dwarf);
+			expect(blocked.items.find(({ id }) => id === dwarf.id)).toEqual(dwarf);
 			expect(blocked.jobs).toMatchObject([
 				{
-					ownerItemId: "dwarf",
+					ownerItemId: dwarf.id,
 					remainingMs: 0,
 				},
 			]);
-			yield* moveFx("block-a", origin.space, 1);
+			yield* moveFx(blocker.id, home.space, 1);
 			yield* advanceFx;
 			const retried = yield* readRuntimeFx();
 			expect(retried.jobs).toEqual([]);
-			expect(retried.items.find(({ id }) => id === "dwarf")).toMatchObject({
-				counters: dwarf?.counters,
+			expect(retried.items.find(({ id }) => id === dwarf.id)).toMatchObject({
+				counters: dwarf.counters,
 				location: {
 					space: remote,
 					position: {
@@ -234,7 +248,7 @@ it("blocks a full parent atomically, keeps ready work, then retries using the ow
 				},
 			});
 			expect(retried.items).toHaveLength(4);
-			expect(retried.currentSpace).toBe(origin.space);
+			expect(retried.currentSpace).toBe(home.space);
 		}).pipe(
 			useGameFx({
 				config,
@@ -246,62 +260,88 @@ it("blocks a full parent atomically, keeps ready work, then retries using the ow
 it("uses the physical Inventory origin for spawned output and rejects a global origin without committing earlier siblings", async () => {
 	await Effect.runPromise(
 		Effect.gen(function* () {
-			yield* spawnFx("bag", origin.space);
-			const room = yield* roomFx("bag");
+			const bag = yield* spawnFx(U.home);
+			const room = yield* roomFx(bag.id);
 			const runtime = yield* readRuntimeFx();
-			const spawn = tableFn([
-				{
-					...itemOutcome,
-					destination: {
-						type: "parent",
-					} as const,
-				},
-			]);
-			const resolved = yield* resolveOutcomeTableFx({
-				definitions: config.items.owner,
-				origin: {
-					...origin,
-					space: room,
-				},
-				placementOrigin: origin,
-				outcome: spawn,
-			});
-			const applied = yield* applyOutcomeTableFx({
-				outcome: resolved,
-				runtime,
-			});
-			expect(applied.type).toBe("success");
-			if (applied.type === "success")
-				expect(
-					applied.runtime.items.find(({ item }) => item.uid === "reward")?.location,
-				).toEqual({
-					...origin,
-					position: {
-						x: 1,
-						y: 0,
-					},
-				});
-			const invalid = yield* resolveOutcomeTableFx({
-				definitions: config.items.owner,
-				origin,
-				outcome: tableFn([
-					itemOutcome,
-					...spawn.outcome,
-				]),
-			});
-			expect(
-				yield* applyOutcomeTableFx({
-					outcome: invalid,
-					runtime,
+			const origin = originFn(runtime);
+			const transitions = yield* CommittedTransitionsFx;
+			const committed = yield* transitions.read;
+			const definitions = (yield* GameConfigFx).itemById.get(U.owner);
+			if (definitions === undefined) return yield* Effect.die("Expected owner definitions.");
+			// The write owner supplies the one candidate RNG; neither successful
+			// inspection nor blocked siblings are adopted into this publication.
+			yield* modifyRuntimeFx((current) =>
+				Effect.gen(function* () {
+					const spawn = tableFn([
+						{
+							...itemOutcome,
+							destination: {
+								type: "parent",
+							} as const,
+						},
+					]);
+					const resolved = yield* resolveOutcomeTableFx({
+						definitions,
+						ownerItemId: bag.id,
+						origin: {
+							...origin,
+							space: room,
+						},
+						placementOrigin: origin,
+						outcome: spawn,
+					});
+					const applied = yield* applyOutcomeTableFx({
+						outcome: resolved,
+						runtime: current,
+					});
+					expect(applied.type).toBe("success");
+					const candidate = yield* match(applied)
+						.with(
+							{
+								type: "success",
+							},
+							({ runtime }) => Effect.succeed(runtime),
+						)
+						.otherwise(() => Effect.die("Expected the parent placement candidate."));
+					expect(
+						candidate.items.find(({ item }) => item.uid === U.reward)?.location,
+					).toEqual({
+						...origin,
+						position: {
+							x: 1,
+							y: 0,
+						},
+					});
+					const invalid = yield* resolveOutcomeTableFx({
+						definitions,
+						ownerItemId: bag.id,
+						origin,
+						outcome: tableFn([
+							itemOutcome,
+							...spawn.outcome,
+						]),
+					});
+					expect(
+						yield* applyOutcomeTableFx({
+							outcome: invalid,
+							runtime: current,
+						}),
+					).toMatchObject({
+						type: "block",
+						error: {
+							_tag: "DropDestinationUnavailableError",
+							reason: "missing-owner",
+						},
+					});
+					return [
+						undefined,
+						current,
+						[],
+					] as const;
 				}),
-			).toMatchObject({
-				type: "block",
-				error: {
-					_tag: "DropDestinationUnavailableError",
-					reason: "missing-owner",
-				},
-			});
+			);
 			expect(yield* readRuntimeFx()).toBe(runtime);
+			expect(yield* transitions.read).toBe(committed);
 		}).pipe(
 			useGameFx({
 				config,

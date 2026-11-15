@@ -4,7 +4,7 @@
 #include "engine_symbol/schema/symbol.hpp"
 #include "item_apply_receive/schema/interaction.hpp"
 #include "item_location/schema/board_location.hpp"
-#include "runtime_identity/schema/identity_text.hpp"
+#include "runtime_id/schema/runtime_id.hpp"
 
 #include <memory>
 #include <type_traits>
@@ -15,7 +15,7 @@ namespace serakki {
 struct CapturedItem;
 
 struct JobEvent {
-    IdentityText space, job_id, owner_item_id;
+    RuntimeId space{}, job_id{}, owner_item_id{};
     Symbol item_uid, production_uid;
 };
 struct JobStarted {
@@ -30,28 +30,28 @@ struct JobAborted {
     JobAbortReason reason = JobAbortReason::owner_removed;
 };
 struct SpaceReset {
-    IdentityText space;
+    RuntimeId space{};
     Symbol space_uid;
 };
 struct ItemMoved {
-    IdentityText item_id;
+    RuntimeId item_id{};
     Symbol item_uid;
     BoardLocation previous_location, location;
 };
 struct ItemPlaced {
-    IdentityText item_id;
+    RuntimeId item_id{};
     Symbol item_uid;
-    IdentityText origin_item_id;
+    RuntimeId origin_item_id{};
     BoardLocation previous_location, location;
 };
 struct ItemSwapped {
-    IdentityText source_item_id, target_item_id;
+    RuntimeId source_item_id{}, target_item_id{};
     Symbol source_item_uid, target_item_uid;
     BoardLocation source_location, target_location;
 };
 enum class InteractionVia : std::uint8_t { move };
 struct ItemInteracted {
-    IdentityText space, source_item_id, target_item_id;
+    RuntimeId space{}, source_item_id{}, target_item_id{};
     Symbol source_item_uid, target_item_uid, interaction_uid;
     InteractionOn on = InteractionOn::apply;
     std::optional<InteractionVia> via;
@@ -59,12 +59,12 @@ struct ItemInteracted {
     BoardLocation target_location;
 };
 struct ItemDisappeared {
-    IdentityText space, item_id;
+    RuntimeId space{}, item_id{};
     Symbol item_uid;
     BoardLocation location;
 };
 struct CounterChanged {
-    IdentityText item_id;
+    RuntimeId item_id{};
     Symbol item_uid, counter_uid;
     CounterState previous, state;
 };
@@ -72,18 +72,18 @@ struct ItemRemoved {
     std::shared_ptr<const CapturedItem> snapshot;
 };
 struct ItemSpawned {
-    IdentityText item_id;
+    RuntimeId item_id{};
     Symbol item_uid;
-    IdentityText origin_item_id;
+    RuntimeId origin_item_id{};
     BoardLocation location;
 };
 struct ItemConsumed {
-    IdentityText space, source_item_id, owner_item_id;
+    RuntimeId space{}, source_item_id{}, owner_item_id{};
     Symbol item_uid;
     BoardLocation source_location;
 };
 struct CurrentSpaceChanged {
-    IdentityText previous_space, current_space;
+    RuntimeId previous_space{}, current_space{};
     Symbol destroyed_space_uid;
 };
 
@@ -127,13 +127,13 @@ struct JobAdmitted {
     JobEvent job;
 };
 struct LifecycleSettled {
-    IdentityText item_id;
+    RuntimeId item_id{};
     Symbol item_uid;
     BoardLocation location;
     bool visible = true;
     // Current lifecycle leaves produce zero or one successor. This exact receipt
     // belongs to its table and never follows later replacement chains implicitly.
-    IdentityText successor_id;
+    RuntimeId successor_id{};
 };
 using EngineFactStorage = std::variant<GameEvent, JobAdmitted, LifecycleSettled>;
 static_assert([]<std::size_t... Index>(std::index_sequence<Index...>) {

@@ -7,9 +7,21 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestConfig,
+	StudioTestUids as U,
+} from "~test/project-authoring/support/studioTestPayload";
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
 import { createDirectoryHarnessFn } from "~test/browser/fx/saveDirectoryFx.test/createDirectoryHarnessFn";
+
+export const ExportTestUids = {
+	missingHero: 7001,
+	hero: 7002,
+	music: 7003,
+	sfx: 7004,
+	note: 7005,
+	changedSpace: 7006,
+} as const;
 
 export const createExportHarnessFn = () => {
 	const bodies = new Map([
@@ -51,12 +63,12 @@ export const createExportHarnessFn = () => {
 		config: prepareGameConfigFn({
 			...studioTestConfig,
 			resources: {
-				hero: "missing-hero",
+				hero: ExportTestUids.missingHero,
 			},
 		}),
 		resources: [
 			{
-				uid: "Hero Portrait",
+				uid: ExportTestUids.hero,
 				title: "Hero",
 				type: "image",
 				size: 2,
@@ -67,7 +79,7 @@ export const createExportHarnessFn = () => {
 				},
 			},
 			{
-				uid: "item-water",
+				uid: U.waterArtwork,
 				title: "Water",
 				type: "artwork",
 				size: 2,
@@ -78,14 +90,14 @@ export const createExportHarnessFn = () => {
 				},
 			},
 			{
-				uid: "unused-music",
+				uid: ExportTestUids.music,
 				title: "Unused Music",
 				type: "music",
 				size: 2,
 				version: "music-original",
 			},
 			{
-				uid: "click",
+				uid: ExportTestUids.sfx,
 				title: "Click",
 				type: "sfx",
 				size: 1,
@@ -95,14 +107,14 @@ export const createExportHarnessFn = () => {
 	};
 	const notes: readonly NoteSchema.Type[] = [
 		{
-			noteId: "private-note",
+			noteId: ExportTestUids.note,
 			projectId: project.projectId,
 			content: "Authoring plans",
 			itemUids: [
-				"water",
+				U.water,
 			],
 			resourceUids: [
-				"Hero Portrait",
+				ExportTestUids.hero,
 			],
 			createdAtMs: 1,
 			updatedAtMs: 1,
@@ -137,7 +149,7 @@ export const createExportHarnessFn = () => {
 					readUrlFn: (identity: ProjectResourceUrls.Identity) => {
 						identities.push(identity);
 						return {
-							key: identity.resourceUid,
+							key: String(identity.resourceUid),
 							useFx: <A, E, R>(consumeFx: (url: string) => Effect.Effect<A, E, R>) =>
 								consumeFx(
 									`https://private.invalid/${identity.version}?token=signed-token`,

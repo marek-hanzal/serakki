@@ -1,7 +1,11 @@
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
-import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
+import {
+	JobTestUids as U,
+	createJobTestConfig,
+	jobTestResources,
+} from "~test/production-job/support/jobTestConfig";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -98,7 +102,7 @@ it("returns reusable Item page calls only for existing result pages", async () =
 	expect(last.structured).toMatchObject({
 		matches: [
 			{
-				uid: "water",
+				uid: U.water,
 			},
 		],
 	});
@@ -127,7 +131,7 @@ it("returns reusable Item page calls only for existing result pages", async () =
 	expect((await readPage(next)).structured).toMatchObject({
 		matches: [
 			{
-				uid: "tool",
+				uid: U.tool,
 			},
 		],
 	});

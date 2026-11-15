@@ -50,7 +50,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			let palette = initialPalette;
 			let board = initialBoard;
 			let layoutRevision = 0;
-			const readGeometryFn = (): SpaceGeometry => {
+			const readGeometryFn = (): SpaceGeometry.Prepared => {
 				const definition = game.config.spaces.find((space) => space.uid === board.spaceUid);
 				if (definition === undefined)
 					throw new Error(`Missing Board definition ${board.spaceUid}.`);
@@ -61,7 +61,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				boardHeight: geometry.height,
 				boardWidth: geometry.width,
 			});
-			let drawnGeometry: SpaceGeometry | undefined;
+			let drawnGeometry: SpaceGeometry.Prepared | undefined;
 
 			const boardPresentationLayer = new Group();
 			boardPresentationLayer.name = "BoardPresentation";

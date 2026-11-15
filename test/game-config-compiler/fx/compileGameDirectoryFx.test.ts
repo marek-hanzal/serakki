@@ -7,7 +7,10 @@ import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameCon
 import { compileGameDirectoryFx } from "~/game-config-compiler/fx/compileGameDirectoryFx";
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
 import type { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids,
+	studioTestConfig,
+} from "~test/project-authoring/support/studioTestPayload";
 
 const compileProjectFx = Effect.fn("compileProjectFx")(function* (
 	resources: ProjectSchema.Type["resources"],
@@ -26,12 +29,12 @@ const compileProjectFx = Effect.fn("compileProjectFx")(function* (
 		config: studioTestConfig,
 		resources: [
 			{
-				uid: "hero",
+				uid: StudioTestUids.hero,
 				type: "image",
 				title: "Hero",
 			},
 			{
-				uid: "item-water",
+				uid: StudioTestUids.waterArtwork,
 				type: "artwork",
 				title: "Water",
 			},
@@ -100,42 +103,40 @@ const compileProjectFx = Effect.fn("compileProjectFx")(function* (
 });
 
 describe("compileGameDirectoryFx portable resource admission", () => {
-	for (const [first, second, firstBody] of [
+	for (const [uid, issueCode, bound] of [
 		[
-			"Foo",
-			"FOO",
-			"Foo.avif",
+			0,
+			"too_small",
+			">=1",
 		],
 		[
-			"caf\u00e9",
-			"cafe\u0301",
-			"caf\u00e9.avif",
+			-1,
+			"too_small",
+			">=1",
 		],
 		[
-			"foo",
-			"foo.pack",
-			"foo.pack.avif",
+			0x1_0000_0000,
+			"too_big",
+			"<=4294967295",
 		],
-	]) {
-		it.effect(`blocks declared Image filename aliases: ${first} / ${second}`, () =>
+	] as const) {
+		it.effect(`blocks invalid numeric resource UID ${uid} before opening bodies`, () =>
 			Effect.gen(function* () {
 				const resources = [
-					first,
-					second,
-				].map((uid) => ({
-					uid,
-					type: "image" as const,
-					title: uid,
-				}));
+					{
+						uid,
+						type: "image" as const,
+						title: "Invalid resource",
+					},
+				];
 				for (const skipValidation of [
 					false,
 					true,
 				]) {
-					const { compilation, projectPath, input } = yield* compileProjectFx(
+					const { compilation, projectPath } = yield* compileProjectFx(
 						resources,
 						skipValidation,
 					);
-					const path = yield* Path.Path;
 					const errors = compilation.diagnostics.filter(
 						({ severity }) => severity === "error",
 					);
@@ -145,19 +146,23 @@ describe("compileGameDirectoryFx portable resource admission", () => {
 							severity: "error",
 							path: [
 								"resources",
-								3,
+								2,
 								"uid",
 							],
 							source: projectPath,
-							issueCode: "resource-path-collision",
-							message: expect.stringContaining(
-								JSON.stringify(path.join(input, "image", firstBody)),
-							),
+							issueCode,
+							message: expect.stringContaining(bound),
+						},
+						{
+							code: "config:schema",
+							severity: "error",
+							path: [],
+							source: undefined,
+							issueCode: "invalid_type",
+							message: "Invalid input: expected object, received undefined",
 						},
 					]);
-					expect(errors[0]?.message).toContain(
-						JSON.stringify(path.join(input, "image", `${second}.avif`)),
-					);
+					expect(compilation.resources).toEqual([]);
 					const error = yield* assertGameConfigValidFx(compilation).pipe(Effect.flip);
 					expect(error).toBeInstanceOf(GameValidationError);
 					expect(error.diagnostics).toEqual(errors);
@@ -170,22 +175,22 @@ describe("compileGameDirectoryFx portable resource admission", () => {
 		Effect.gen(function* () {
 			const resources = [
 				{
-					uid: "Foo",
+					uid: 6001,
 					type: "artwork",
 					title: "Artwork",
 				},
 				{
-					uid: "FOO",
+					uid: 6002,
 					type: "image",
 					title: "Image",
 				},
 				{
-					uid: "foo",
+					uid: 6003,
 					type: "music",
 					title: "Music",
 				},
 				{
-					uid: "fOO",
+					uid: 6004,
 					type: "sfx",
 					title: "SFX",
 				},

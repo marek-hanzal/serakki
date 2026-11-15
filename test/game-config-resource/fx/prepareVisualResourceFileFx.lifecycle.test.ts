@@ -58,7 +58,7 @@ it("joins an open upload read before cancellation removes its source and never s
 			prepareVisualResourceFileFx({
 				source,
 				target: join(root, "result.avif"),
-				uid: "image",
+				uid: 401,
 				type: "image",
 			}),
 		() =>

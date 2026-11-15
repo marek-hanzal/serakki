@@ -1,6 +1,6 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 
 /** A physical Item or retained origin refers to a disabled or out-of-bounds cell. */
@@ -9,7 +9,7 @@ export const LocationUnavailableIssueSchema = z
 		type: RuntimeCheckIssueEnumSchema.extract([
 			"LocationUnavailable",
 		]),
-		itemId: IdSchema,
+		itemId: RuntimeIdSchema,
 		location: BoardLocationSchema,
 	})
 	.strict()

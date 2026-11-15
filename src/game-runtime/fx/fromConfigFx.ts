@@ -1,4 +1,3 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -36,10 +35,8 @@ export const fromConfigFx = Effect.fn("fromConfigFx")(function* () {
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
-		currentSpace: readSpaceInstanceIdFn({
-			spaceUid: config.start.currentSpaceUid,
-		}),
-		spaceUidByInstance: {},
+		currentSpace: 0,
+		spaces: [],
 		items: [],
 		jobs: [],
 	};

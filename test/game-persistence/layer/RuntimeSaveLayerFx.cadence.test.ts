@@ -4,17 +4,21 @@ import { TestClock } from "effect/testing";
 import { expect, it } from "@effect/vitest";
 import { RuntimeSaveLayerFx } from "~/game-persistence/layer/RuntimeSaveLayerFx";
 import { RuntimeSaveFx } from "~/game-persistence/service/RuntimeSaveFx";
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { GameSessionLayerFx } from "~/game-session/layer/GameSessionLayerFx";
 import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import {
+	createJobTestConfig,
+	JobTestUids as U,
+	prepareJobLineFx,
+} from "~test/production-job/support/jobTestConfig";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 
 it.effect(
 	"waits five minutes before autosaving ongoing gameplay and saves the latest snapshot",
 	() => {
-		const saves: StateSchema.Type[] = [];
+		const saves: CheckpointSchema.Type[] = [];
 		const core = GameSessionLayerFx({
 			config: prepareGameConfigFn(createJobTestConfig(600_000)),
 		});
@@ -28,7 +32,7 @@ it.effect(
 			const owner = yield* prepareJobLineFx();
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				productionUid: "line:forge:run",
+				productionUid: U.line,
 			});
 			yield* TestClock.adjust(299_000);
 			expect((yield* readRuntimeFx()).jobs[0]?.remainingMs).toBe(301_000);
@@ -38,7 +42,7 @@ it.effect(
 			const writesWhileRunning = saves.length;
 			yield* (yield* RuntimeSaveFx).discard;
 			expect(writesWhileRunning).toBe(1);
-			expect(saves.at(-1)?.jobs[0]?.remainingMs).toBeLessThanOrEqual(300_100);
+			expect(saves.at(-1)?.state.jobs[0]?.remainingMs).toBeLessThanOrEqual(300_100);
 		}).pipe(Effect.provide(Layer.merge(core, save)));
 	},
 );
@@ -59,14 +63,14 @@ it.effect(
 					Effect.gen(function* () {
 						writes += 1;
 						if (writes === 1) yield* Deferred.await(releaseFirstWrite);
-						savedRemainingMs.push(state.jobs[0]?.remainingMs ?? -1);
+						savedRemainingMs.push(state.state.jobs[0]?.remainingMs ?? -1);
 					}),
 			}).pipe(Layer.provide(core));
 			yield* Effect.gen(function* () {
 				const owner = yield* prepareJobLineFx();
 				yield* startLineFx({
 					ownerItemId: owner.id,
-					productionUid: "line:forge:run",
+					productionUid: U.line,
 				});
 				yield* TestClock.adjust(250);
 				expect(writes).toBe(1);

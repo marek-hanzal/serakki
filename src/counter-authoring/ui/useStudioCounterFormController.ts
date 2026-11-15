@@ -1,26 +1,24 @@
 import { resolvePath, useRouter } from "@tanstack/react-router";
-import { Effect } from "effect";
 import { useCallback, useMemo, useState } from "react";
 import { isMatching } from "ts-pattern";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useStudioCatalogEntryDraft } from "~/authoring-session/ui/useStudioCatalogEntryDraft";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { BlockerLocation } from "~/tss/type/BlockerLocation";
 
 export namespace useStudioCounterFormController {
 	export interface Props {
-		readonly counterUid?: string;
+		readonly newUid?: number;
+		readonly counterUid?: number;
 		readonly counter?: CounterSchema.Type;
 		readonly deleting?: boolean;
 	}
 	export interface Output extends useStudioCatalogEntryDraft.State {
-		readonly counterUid: string;
+		readonly counterUid: number;
 		readonly title: string;
 		readonly titleError?: string;
 		readonly setTitleFn: (title: string) => void;
@@ -30,6 +28,7 @@ export namespace useStudioCounterFormController {
 /** One Counter draft replaces only its identity in the latest confirmed catalogue. */
 export const useStudioCounterFormController = ({
 	counterUid,
+	newUid,
 	counter,
 	deleting = false,
 }: useStudioCounterFormController.Props): useStudioCounterFormController.Output => {
@@ -37,9 +36,8 @@ export const useStudioCounterFormController = ({
 	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const [identity] = useState(() => {
-		const uid =
-			counterUid ??
-			RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx));
+		const uid = counterUid ?? newUid;
+		if (uid === undefined) throw new Error("New authoring routes require a reserved UID.");
 		return {
 			uid,
 			isNew: counterUid === undefined,

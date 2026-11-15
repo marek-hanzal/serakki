@@ -1,7 +1,7 @@
 #pragma once
 
 #include "game_runtime/service/runtime_draft.hpp"
-#include "runtime_identity/service/runtime_identity.hpp"
+#include "runtime_id/service/runtime_id_allocator.hpp"
 
 namespace serakki {
 class GameConfig;
@@ -10,5 +10,5 @@ class GameConfig;
 // or initializing owned rooms. ID precedes definition admission, then revision.
 [[nodiscard]] RuntimeItem create_runtime_item(RuntimeDraft &draft, Symbol item_uid,
                                               BoardLocation location, const GameConfig &config,
-                                              RuntimeIdentity &identity);
+                                              RuntimeIdAllocator &identity);
 } // namespace serakki

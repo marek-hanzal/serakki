@@ -6,8 +6,8 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 /** Note links must resolve against the exact project being written. */
 export const assertProjectNoteLinksFx = (
 	project: Pick<ProjectPayloadSchema.Type, "config" | "resources">,
-	itemUids: ReadonlyArray<string>,
-	resourceUids: ReadonlyArray<string>,
+	itemUids: ReadonlyArray<number>,
+	resourceUids: ReadonlyArray<number>,
 	operation: "create-note" | "update-note",
 ) => {
 	const existingItemUids = new Set(

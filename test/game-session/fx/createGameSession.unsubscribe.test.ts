@@ -1,8 +1,7 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { Deferred, Effect } from "effect";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 
@@ -14,6 +13,18 @@ describe("createGameSessionFx / unsubscribe and async delivery", () => {
 			config: prepareGameConfigFn(createJobTestConfig()),
 			startPaused: true,
 		});
+		const owner = await Effect.runPromise(
+			session.runFx(
+				spawnItemFx({
+					itemUid: U.forge,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
+				}),
+			),
+		);
 		const initialSequence = session.getTransitionSnapshotFn().sequence;
 		const observedSequences: number[] = [];
 		const unsubscribe = session.subscribeTransitionsFn(({ sequence }) => {
@@ -27,7 +38,7 @@ describe("createGameSessionFx / unsubscribe and async delivery", () => {
 
 		try {
 			unsubscribe();
-			await Effect.runPromise(session.runFx(emitCompletedEventFx("job:after-unsubscribe")));
+			await Effect.runPromise(session.runFx(emitCompletedEventFx(owner.id)));
 			await Effect.runPromise(Deferred.await(healthyDelivered));
 			expect(observedSequences).toEqual([
 				initialSequence,
@@ -63,16 +74,11 @@ describe("createGameSessionFx / unsubscribe and async delivery", () => {
 			const item = await Effect.runPromise(
 				session.runFx(
 					spawnItemFx({
-						id: "runtime:water:pending-listener",
-						itemUid: "water",
-						location: {
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
-							position: {
-								x: 0,
-								y: 0,
-							},
+						itemUid: U.water,
+						spaceUid: U.home,
+						position: {
+							x: 0,
+							y: 0,
 						},
 					}),
 				),

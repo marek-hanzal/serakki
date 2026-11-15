@@ -7,7 +7,7 @@ import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 
-const removeMusicResourceFn = (music: MusicSchema.Type, resourceUid: string): MusicSchema.Type => ({
+const removeMusicResourceFn = (music: MusicSchema.Type, resourceUid: number): MusicSchema.Type => ({
 	...music,
 	playlists: Object.fromEntries(
 		Object.entries(music.playlists).map(([uid, playlist]) => [
@@ -22,7 +22,7 @@ const removeMusicResourceFn = (music: MusicSchema.Type, resourceUid: string): Mu
 
 /** Remove supported audio assignments, then reject remaining resource references before publication. */
 export const prepareProjectResourceDeletionFx = Effect.fn("prepareProjectResourceDeletionFx")(
-	function* (project: ProjectPayloadSchema.Type, resourceUid: string) {
+	function* (project: ProjectPayloadSchema.Type, resourceUid: number) {
 		const resource = project.resources.find(({ uid }) => uid === resourceUid);
 		if (resource === undefined)
 			return yield* Effect.fail(

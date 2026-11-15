@@ -143,7 +143,7 @@ export const ItemSchema = z
 				],
 				message: "Action requires exactly one Production recipe.",
 			});
-		const groups = new Set<string>();
+		const groups = new Set<number>();
 		for (const [conditionIndex, condition] of item.conditions.entries())
 			for (const { node: group, path } of readConditionNodesFn(condition.root)) {
 				if (group.type !== "group") continue;

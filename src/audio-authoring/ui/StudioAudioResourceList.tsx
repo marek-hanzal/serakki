@@ -14,7 +14,7 @@ import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 export namespace StudioAudioResourceList {
 	export interface Selection {
 		readonly disabled: boolean;
-		readonly toggleFn: (resourceUid: string) => void;
+		readonly toggleFn: (resourceUid: number) => void;
 	}
 }
 

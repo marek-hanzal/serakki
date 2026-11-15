@@ -30,7 +30,7 @@ const openFn = async () => {
 it("rejects missing declared media before admitting the authored snapshot", async () => {
 	const { harness, target, project } = await openFn();
 	project.resources.push({
-		uid: "missing",
+		uid: 0xffff_fe01,
 		type: "music",
 		title: "Missing media",
 	});

@@ -15,6 +15,9 @@ import {
 	studioTestConfig,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
+const Uids = {
+	peer: 6020,
+};
 
 let current: ProjectPayloadSchema.Type;
 const writes: saveProjectConfigFx.Props[] = [];
@@ -61,7 +64,7 @@ it("rejects invalid Save attempts and rebases a confirmed catalogue edit without
 	};
 	const original = current.config.materials[0];
 	if (original === undefined) throw new Error("Missing initial Material.");
-	const peer = createTestMaterial("peer", original.artworkUid);
+	const peer = createTestMaterial(Uids.peer, original.artworkUid);
 	const location = createRouter({
 		routeTree: createRootRoute(),
 		history: createMemoryHistory(),

@@ -1,8 +1,9 @@
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 import { Deferred, Effect, FileSystem } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { readFile, rm, stat, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
+import { join, dirname } from "node:path";
 import { expect, it } from "vitest";
 import { createProjectTestHarness } from "./support/createProjectTestHarness";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -14,7 +15,7 @@ it("filesystem Studio copies prepared visuals without reusing a stale Build proj
 	const publishPack = Effect.runSync(Deferred.make<void>());
 	try {
 		const root = await harness.createExternalProject("studio-prepared-visual");
-		const prepared = join(root, "artwork", "item-water.pack.avif");
+		const prepared = join(root, "artwork", "402.pack.avif");
 		const preparedBytes = Buffer.from("prepared artwork");
 		await writeFile(prepared, preparedBytes);
 		const nativeFiles = Effect.runSync(
@@ -35,12 +36,12 @@ it("filesystem Studio copies prepared visuals without reusing a stale Build proj
 		const packLocation = await Effect.runPromise(
 			repository.readResourceLocationFx({
 				projectId: project.projectId,
-				resourceUid: "item-water",
+				resourceUid: U.waterArtwork,
 				body: "pack",
 			}),
 		);
 		expect(packLocation?.version).toBe(
-			project.resources.find(({ uid }) => uid === "item-water")?.pack?.version,
+			project.resources.find(({ uid }) => uid === U.waterArtwork)?.pack?.version,
 		);
 		if (packLocation === null) throw new Error("Prepared preview has no native location.");
 		expect(await readFile(packLocation.path)).toEqual(preparedBytes);
@@ -49,7 +50,7 @@ it("filesystem Studio copies prepared visuals without reusing a stale Build proj
 				projectId: project.projectId,
 			}),
 		);
-		expect(await readFile(join(root, "build", "item-water.avif"))).toEqual(preparedBytes);
+		expect(await readFile(join(root, "build", "402.avif"))).toEqual(preparedBytes);
 		const preparedAt = (await stat(prepared)).mtime;
 		await rm(join(root, "build"), {
 			recursive: true,
@@ -74,7 +75,7 @@ it("filesystem Studio copies prepared visuals without reusing a stale Build proj
 		);
 		expect(await readFile(prepared)).toEqual(preparedBytes);
 		expect((await stat(prepared)).mtime).toEqual(preparedAt);
-		expect(await readFile(join(root, "build", "item-water.avif"))).toEqual(preparedBytes);
+		expect(await readFile(join(root, "build", "402.avif"))).toEqual(preparedBytes);
 		expect(current.revision).toBe(commit.revision);
 		expect(current.contentHash).not.toBe(initial.contentHash);
 		const directory = await Effect.runPromise(
@@ -84,7 +85,7 @@ it("filesystem Studio copies prepared visuals without reusing a stale Build proj
 		);
 		expect(directory.projectRevision).toBe(commit.revision);
 		expect(directory.config.meta.title).toBe("Fresh Studio config");
-		const resource = project.resources.find(({ uid }) => uid === "item-water");
+		const resource = project.resources.find(({ uid }) => uid === U.waterArtwork);
 		const optimizeFx = repository.optimizeResourceFx;
 		if (resource === undefined || optimizeFx === undefined)
 			throw new Error("Native optimization unavailable.");
@@ -112,7 +113,7 @@ it("filesystem Studio copies prepared visuals without reusing a stale Build proj
 		);
 		expect(response.status).toBe(200);
 		expect(Buffer.from(await response.arrayBuffer())).toEqual(
-			await readFile(join(root, "artwork", "item-water.avif")),
+			await readFile(join(root, "artwork", "402.avif")),
 		);
 		// Persistence is deliberately blocked: the preview must already show accepted bytes.
 		expect(await readFile(prepared)).toEqual(preparedBytes);
@@ -125,18 +126,26 @@ it("filesystem Studio copies prepared visuals without reusing a stale Build proj
 it("serves a newly saved Material bake from native staging while autosave is blocked", async () => {
 	const harness = await createProjectTestHarness("serakki-studio-baked-material-");
 	const publish = Effect.runSync(Deferred.make<void>()),
-		writing = Effect.runSync(Deferred.make<void>());
+		writing = Effect.runSync(Deferred.make<void>()),
+		selected = Effect.runSync(Deferred.make<void>());
+	let bloomPath: string | undefined;
 	try {
-		const root = await harness.createExternalProject("studio-baked-material");
+		const root = await realpath(await harness.createExternalProject("studio-baked-material"));
 		const nativeFiles = Effect.runSync(
 			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
 		);
 		const repository = await harness.openRepository({
 			...nativeFiles,
 			rename: (source, target) =>
-				(target.endsWith(".material.bloom.f16")
-					? Deferred.succeed(writing, undefined).pipe(
-							Effect.andThen(Deferred.await(publish)),
+				(dirname(target) === join(root, "material") && target.endsWith(".bin")
+					? Deferred.await(selected).pipe(
+							Effect.andThen(() =>
+								target === bloomPath
+									? Deferred.succeed(writing, undefined).pipe(
+											Effect.andThen(Deferred.await(publish)),
+										)
+									: Effect.void,
+							),
 						)
 					: Effect.void
 				).pipe(Effect.andThen(nativeFiles.rename(source, target))),
@@ -146,10 +155,6 @@ it("serves a newly saved Material bake from native staging while autosave is blo
 				root,
 			}),
 		);
-		const material = project.config.materials[0]!;
-		const uid = readMaterialBakeResourceUidFn(material.uid, "bloom");
-		const onDisk = join(root, "material", `${uid}.f16`),
-			before = await readFile(onDisk).catch(() => undefined);
 		const config = {
 			...serializeGameConfigFn(project.config),
 			materials: project.config.materials.map((value) => ({
@@ -171,6 +176,12 @@ it("serves a newly saved Material bake from native staging while autosave is blo
 				config,
 			}),
 		);
+		const uid = readMaterialBakeResourceUidFn(saved.config.materials[0]!, "bloom");
+		if (uid === undefined) throw new Error("Saved Material has no bloom binding");
+		const onDisk = join(root, "material", `${uid}.bin`);
+		const before = await readFile(onDisk).catch(() => undefined);
+		bloomPath = onDisk;
+		Effect.runSync(Deferred.succeed(selected, undefined));
 		await Effect.runPromise(Deferred.await(writing));
 		expect(
 			(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.revision,
@@ -200,6 +211,7 @@ it("serves a newly saved Material bake from native staging while autosave is blo
 		await Effect.runPromise(repository.awaitIdleFx);
 		expect(await readFile(onDisk)).toEqual(Buffer.from(bytes));
 	} finally {
+		Effect.runSync(Deferred.succeed(selected, undefined));
 		Effect.runSync(Deferred.succeed(publish, undefined));
 		await harness.close();
 	}

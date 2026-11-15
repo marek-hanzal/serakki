@@ -1,3 +1,4 @@
+import { TutorialUid } from "~/game-onboarding/constant/TutorialUid";
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { match } from "ts-pattern";
 import { ArrowLeft, ArrowRight, Sparkles, House, LoaderCircle } from "lucide-react";
@@ -256,13 +257,13 @@ const TutorialPage = ({
 								key="axe"
 								title="From log to firewood"
 								copy="Drag the axe onto the log. The axe stays; the log changes."
-								spaceUid="axe-example"
+								spaceUid={TutorialUid.space.axe}
 							/>
 							<TutorialExample
 								key="fire"
 								title="Just one spark"
 								copy="Drag the fire starter onto the firepit. Now that's cozy."
-								spaceUid="fire-example"
+								spaceUid={TutorialUid.space.fire}
 							/>
 						</div>
 					</>
@@ -283,13 +284,13 @@ const TutorialPage = ({
 								key="puppy"
 								title="Plans of its own"
 								copy="Grab the puppy and move it somewhere else. Soon it will be off again."
-								spaceUid="puppy-example"
+								spaceUid={TutorialUid.space.puppy}
 							/>
 							<TutorialExample
 								key="puppy-play"
 								title="The pillow has no chance"
 								copy="Drag the pillow onto the puppy. It can take it from there."
-								spaceUid="puppy-play-example"
+								spaceUid={TutorialUid.space.puppyPlay}
 							/>
 						</div>
 					</>
@@ -301,7 +302,7 @@ const TutorialPage = ({
 								"Click the camp and start making a campfire in its detail panel. The wood and stone are waiting in the play area.",
 							)}
 						</p>
-						<TutorialExample spaceUid="production-example" />
+						<TutorialExample spaceUid={TutorialUid.space.production} />
 					</>
 				))
 				.with(3, () => (
@@ -311,7 +312,7 @@ const TutorialPage = ({
 							<br />
 							{translate("Click this one, then use the other to come back.")}
 						</p>
-						<TutorialExample spaceUid="portal-camp-example" />
+						<TutorialExample spaceUid={TutorialUid.space.portalCamp} />
 					</>
 				))
 				.with(4, () => <SpaceCadencePage />)

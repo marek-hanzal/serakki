@@ -4,7 +4,7 @@ pub mod engine_error;
 pub mod game_cheat;
 #[path = "game_persistence/schema/checkpoint.rs"]
 pub mod game_persistence;
-#[path = "game_random/service/seeded_random.rs"]
+#[path = "game_random/service/world_random.rs"]
 pub mod game_random;
 #[path = "game_runtime/service/runtime.rs"]
 pub mod game_runtime;
@@ -65,10 +65,6 @@ pub mod force_remove;
 pub mod game_config;
 #[path = "game_event/schema/game_event.rs"]
 pub mod game_event;
-#[path = "runtime_identity/service/identity_order.rs"]
-pub mod identity_order;
-#[path = "runtime_identity/error/identity_replay_failure.rs"]
-pub mod identity_replay_failure;
 #[path = "production_input/error/input_plan_failure.rs"]
 pub mod input_plan_failure;
 #[path = "item_apply_receive/service/apply_interaction.rs"]
@@ -121,7 +117,7 @@ pub mod production_job;
 pub mod read_interaction;
 #[path = "space/service/resolve_space_instance.rs"]
 pub mod resolve_space_instance;
-#[path = "runtime_identity/service/runtime_identity.rs"]
+#[path = "runtime_identity/service/runtime_id_allocator.rs"]
 pub mod runtime_identity;
 #[path = "game_runtime/schema/runtime_item.rs"]
 pub mod runtime_item;
@@ -166,8 +162,6 @@ pub mod job_validation;
 pub mod new_game_runtime;
 #[path = "item_interaction/service/release_item.rs"]
 pub mod release_item;
-#[path = "game_persistence/service/from_state.rs"]
-pub mod restore_state;
 #[path = "game_runtime/service/assert_valid.rs"]
 pub mod runtime_admission;
 #[path = "game_runtime/schema/runtime_check_result.rs"]
@@ -178,3 +172,9 @@ pub mod schedule_issue;
 pub mod schedule_validation;
 #[path = "game_start/schema/start_spec.rs"]
 pub mod start_spec;
+
+#[path = "space/schema/space_instance.rs"]
+pub mod space_instance;
+
+#[path = "outcome/schema/outcome_program.rs"]
+pub mod outcome_program;

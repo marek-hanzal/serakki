@@ -20,7 +20,7 @@ import type { SpaceMaskSchema } from "~/space/schema/SpaceMaskSchema";
 export namespace useBoardGridEditController {
 	export type Tool = "move" | "items" | "erase" | "disable" | "enable";
 	export interface Props {
-		readonly items: ReadonlyMap<string, ItemSchema.Type>;
+		readonly items: ReadonlyMap<number, ItemSchema.Type>;
 		readonly cells: ReadonlyArray<BoardGridCell>;
 		readonly height: number;
 		readonly width: number;
@@ -33,9 +33,9 @@ export namespace useBoardGridEditController {
 		readonly gridRef: RefObject<HTMLDivElement | null>;
 		readonly dragVisual: useBoardGridDrag.Output["dragVisual"];
 		readonly tool: Tool;
-		readonly itemUid: string | undefined;
+		readonly itemUid: number | undefined;
 		readonly setToolFn: (tool: Tool) => void;
-		readonly selectItemFn: (itemUid: string) => void;
+		readonly selectItemFn: (itemUid: number) => void;
 		readonly contextCellFn: (
 			event: MouseEvent<HTMLButtonElement>,
 			cell: BoardGridCell | undefined,
@@ -61,7 +61,7 @@ export const useBoardGridEditController = ({
 }: useBoardGridEditController.Props): useBoardGridEditController.Output => {
 	const gridRef = useRef<HTMLDivElement>(null);
 	const [tool, setToolFn] = useState<useBoardGridEditController.Tool>("move");
-	const [itemUid, setItemUidFn] = useState<string>();
+	const [itemUid, setItemUidFn] = useState<number>();
 	const geometry = {
 		width,
 		height,
@@ -140,8 +140,8 @@ export const useBoardGridEditController = ({
 			});
 		},
 	});
-	const selectItemFn = (uid: string) => {
-		setItemUidFn(uid);
+	const selectItemFn = (uid: number) => {
+		setItemUidFn(uid === 0 ? undefined : uid);
 		setToolFn("items");
 	};
 	const contextCellFn = useCallback(

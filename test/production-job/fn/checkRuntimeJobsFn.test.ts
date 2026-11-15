@@ -1,29 +1,39 @@
 import { describe, expect, it } from "vitest";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { createJobTestConfig, JobTestUids } from "~test/production-job/support/jobTestConfig";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 import { checkRuntimeJobsFn } from "~/production-job/fn/checkRuntimeJobsFn";
 
+const Ids = {
+	space: 1,
+	owner: 1001,
+	revision: 1002,
+	job: 2001,
+	third: 2002,
+	missingOwnerJob: 2003,
+	missingLineJob: 2004,
+	invalidTimeJob: 2005,
+	missingOwner: 9001,
+	missingLine: 999,
+} as const;
+
 const config = createJobTestConfig();
 const owner = {
-	id: "runtime:forge",
-	item: config.items.forge,
+	id: Ids.owner,
+	item: config.items[JobTestUids.forge],
 	location: {
-		space: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
+		space: Ids.space,
 		position: {
 			x: 0,
 			y: 0,
 		},
 	},
-	revision: "owner",
+	revision: Ids.revision,
 };
-const jobFn = (id: string, overrides: Partial<RuntimeSchema.Type["jobs"][number]> = {}) => ({
+const jobFn = (id: number, overrides: Partial<RuntimeSchema.Type["jobs"][number]> = {}) => ({
 	id,
 	ownerItemId: owner.id,
-	productionUid: "line:forge:run",
+	productionUid: JobTestUids.line,
 	durationMs: 1000,
 	remainingMs: 1000,
 	...overrides,
@@ -35,9 +45,14 @@ const runtimeFn = (patch: Partial<RuntimeSchema.Type> = {}): RuntimeSchema.Type 
 		speedUpGameplay: false,
 	},
 	currentSpace: owner.location.space,
-	spaceUidByInstance: {
-		[owner.location.space]: "home",
-	},
+	spaces: [
+		{
+			id: Ids.space,
+			ownerId: 0,
+			creatingDef: JobTestUids.home,
+			activeDef: JobTestUids.home,
+		},
+	],
 	items: [
 		owner,
 	],
@@ -49,16 +64,16 @@ describe("checkRuntimeJobsFn", () => {
 	it("reports invalid paid Jobs without requiring already consumed material to remain alive", () => {
 		const runtime = runtimeFn({
 			jobs: [
-				jobFn("valid"),
-				jobFn("valid"),
-				jobFn("third"),
-				jobFn("missing-owner", {
-					ownerItemId: "missing",
+				jobFn(Ids.job),
+				jobFn(Ids.job),
+				jobFn(Ids.third),
+				jobFn(Ids.missingOwnerJob, {
+					ownerItemId: Ids.missingOwner,
 				}),
-				jobFn("missing-line", {
-					productionUid: "missing",
+				jobFn(Ids.missingLineJob, {
+					productionUid: Ids.missingLine,
 				}),
-				jobFn("invalid-time", {
+				jobFn(Ids.invalidTimeJob, {
 					remainingMs: 2000,
 				}),
 			],

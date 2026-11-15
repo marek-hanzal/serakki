@@ -30,31 +30,31 @@
 			"atMs": 320,
 			"x": 3.5,
 			"y": 3.5,
-			"itemUid": "yuqtle8xoe0a6vy11th5943w"
+			"itemUid": 2046205664
 		},
 		{
 			"atMs": 500,
 			"x": 3.5,
 			"y": 3.5,
-			"itemUid": "yuqtle8xoe0a6vy11th5943w"
+			"itemUid": 2046205664
 		},
 		{
 			"atMs": 620,
 			"x": 3.5,
 			"y": 3.5,
-			"itemUid": "yuqtle8xoe0a6vy11th5943w"
+			"itemUid": 2046205664
 		},
 		{
 			"atMs": 1100,
 			"x": 6.5,
 			"y": 3.5,
-			"itemUid": "tp2czz8817ofrev1taxyho6f"
+			"itemUid": 825593277
 		},
 		{
 			"atMs": 1200,
 			"x": 6.5,
 			"y": 3.5,
-			"itemUid": "tp2czz8817ofrev1taxyho6f"
+			"itemUid": 825593277
 		},
 		{
 			"atMs": 1350,
@@ -77,5 +77,5 @@
 			"down": false
 		}
 	],
-	"spaceUid": "press-about-02-fire"
+	"spaceUid": 2262542561
 }

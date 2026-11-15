@@ -1,6 +1,8 @@
-import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
+import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { MaterialBake } from "~/artwork-material/type/MaterialBake";
 
-/** Encode the authored identity once; generated roles remain readable in source and built filenames. */
-export const readMaterialBakeResourceUidFn = (materialUid: string, channel: MaterialBake.Channel) =>
-	`${encodeGameProjectFileStemFn(materialUid)}.material.${channel}`;
+/** The Material references ordinary reserved resources; filenames do not encode channel semantics. */
+export const readMaterialBakeResourceUidFn = (
+	material: Pick<MaterialSchema.Type, "baked">,
+	channel: MaterialBake.Channel,
+) => material.baked?.resources[channel];

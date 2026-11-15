@@ -1,3 +1,4 @@
+import { DropItemTestUids as U } from "../support/dropItemFixture";
 import { describe, expect, it } from "vitest";
 import { Effect } from "effect";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -7,27 +8,30 @@ import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKi
 import { DropItemIgnoredReason } from "~/item-interaction/constant/DropItemIgnoredReason";
 import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
 
-import { emptyLocation, occupiedLocation, run, sourceLocation } from "../support/dropItemFixture";
+import { emptyLocation, occupiedLocation, run } from "../support/dropItemFixture";
 
 describe("dropItemFx / stale and ignored identity", () => {
 	it("ignores the same location without revising the item", () => {
 		const result = run(
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({
-					id: "runtime:water",
-					itemUid: "water",
-					location: sourceLocation,
+					itemUid: U.water,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				});
 				const outcome = yield* dropItemFx({
 					kind: "exact",
 					source: {
 						itemId: source.id,
 						revision: source.revision,
-						location: sourceLocation,
+						location: source.location,
 					},
 					target: {
 						kind: "slot",
-						location: sourceLocation,
+						location: source.location,
 						occupant: {
 							itemId: source.id,
 							revision: source.revision,
@@ -46,8 +50,8 @@ describe("dropItemFx / stale and ignored identity", () => {
 		expect(result.outcome).toEqual({
 			kind: DropItemResultKind.Ignored,
 			reason: DropItemIgnoredReason.SameLocation,
-			itemId: "runtime:water",
-			location: sourceLocation,
+			itemId: result.source.id,
+			location: result.source.location,
 		});
 		expect(result.runtime.items).toEqual([
 			result.source,
@@ -57,20 +61,23 @@ describe("dropItemFx / stale and ignored identity", () => {
 		const result = run(
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({
-					id: "runtime:water",
-					itemUid: "water",
-					location: sourceLocation,
+					itemUid: U.water,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				});
 				const outcome = yield* dropItemFx({
 					kind: "exact",
 					source: {
 						itemId: source.id,
 						revision: source.revision,
-						location: occupiedLocation,
+						location: occupiedLocation(source.location.space),
 					},
 					target: {
 						kind: "slot",
-						location: emptyLocation,
+						location: emptyLocation(source.location.space),
 						occupant: null,
 					},
 				});
@@ -86,7 +93,7 @@ describe("dropItemFx / stale and ignored identity", () => {
 		expect(result.outcome).toEqual({
 			kind: DropItemResultKind.Reject,
 			reason: DropItemRejectedReason.StaleSource,
-			itemId: "runtime:water",
+			itemId: result.source.id,
 		});
 		expect(result.runtime.items).toEqual([
 			result.source,
@@ -96,28 +103,34 @@ describe("dropItemFx / stale and ignored identity", () => {
 		const result = run(
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({
-					id: "runtime:water",
-					itemUid: "water",
-					location: sourceLocation,
+					itemUid: U.water,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				});
 				const target = yield* spawnItemFx({
-					id: "runtime:stone",
-					itemUid: "stone",
-					location: occupiedLocation,
+					itemUid: U.stone,
+					spaceUid: U.home,
+					position: {
+						x: 1,
+						y: 0,
+					},
 				});
 				const outcome = yield* dropItemFx({
 					kind: "exact",
 					source: {
 						itemId: source.id,
 						revision: source.revision,
-						location: sourceLocation,
+						location: source.location,
 					},
 					target: {
 						kind: "slot",
-						location: occupiedLocation,
+						location: occupiedLocation(source.location.space),
 						occupant: {
 							itemId: target.id,
-							revision: "revision:stale",
+							revision: target.revision + 1,
 						},
 					},
 				});
@@ -133,8 +146,8 @@ describe("dropItemFx / stale and ignored identity", () => {
 		expect(result.outcome).toEqual({
 			kind: DropItemResultKind.Reject,
 			reason: DropItemRejectedReason.StaleTarget,
-			itemId: "runtime:water",
-			targetItemId: "runtime:stone",
+			itemId: result.source.id,
+			targetItemId: result.target.id,
 		});
 		expect(result.runtime.items).toEqual([
 			result.source,

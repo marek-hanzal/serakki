@@ -1,48 +1,40 @@
-use serde_json::Value;
+use crate::outcome_program::OrderTarget;
 
 use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
 use crate::game_runtime::RuntimeDraft;
-use crate::identity_order::compare;
-use crate::item_location::Distance;
 use crate::outcome_result::OutcomeStatus;
 use crate::outcome_result::{OutcomeBlock, OutcomeBlockReason};
 use crate::prepared_outcome::{ResolvedOrder, TableContext};
 use crate::production_job::{LineConditionContext, start_line_in};
-use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_identity::RuntimeIdAllocator;
 
 /// Query candidates are exact captured identities. Later mutation cannot add a successor.
 pub fn resolve(
     snapshot: &CheckpointState,
     context: &TableContext<'_>,
-    value: &Value,
+    production_uid: &u32,
+    target: &OrderTarget,
     config: &GameConfig,
 ) -> Result<ResolvedOrder, EngineError> {
-    let invalid = || EngineError::new(ErrorKind::InvalidRuntime, "Order definition is invalid.");
-    let production_uid = value["productionUid"].as_str().ok_or_else(invalid)?;
-    let target = &value["target"];
-    let (self_item_id, item_uid, mut candidates) = match target["type"].as_str() {
-        Some("self") => (
-            Some(context.subject.id.clone()),
-            context.subject.item_uid.as_str(),
+    let (self_item_id, item_uid, mut candidates) = match target {
+        OrderTarget::SelfOnly => (
+            Some(context.subject.id),
+            &context.subject.item_uid,
             vec![context.subject.clone()],
         ),
-        Some("query") => {
-            let uid = target["itemUid"].as_str().ok_or_else(invalid)?;
-            let distance: Distance =
-                serde_json::from_value(target["distance"].clone()).map_err(|_| invalid())?;
+        OrderTarget::Query { item_uid, distance } => {
             let candidates = snapshot
                 .items
                 .iter()
                 .filter(|item| {
-                    item.item_uid == uid && distance.matches(context.origin, &item.location)
+                    item.item_uid == *item_uid && distance.matches(context.origin, &item.location)
                 })
                 .cloned()
                 .collect();
-            (None, uid, candidates)
+            (None, item_uid, candidates)
         }
-        _ => return Err(invalid()),
     };
     if config
         .items
@@ -52,7 +44,7 @@ pub fn resolve(
             !production
                 .lines
                 .iter()
-                .any(|line| line.uid == production_uid)
+                .any(|line| line.uid == *production_uid)
         })
     {
         return Err(EngineError::domain(
@@ -75,7 +67,7 @@ pub fn resolve(
             .cmp(&distance(right))
             .then_with(|| left.location.position.y.cmp(&right.location.position.y))
             .then_with(|| left.location.position.x.cmp(&right.location.position.x))
-            .then_with(|| compare(&left.id, &right.id))
+            .then_with(|| left.id.cmp(&right.id))
     });
     let condition_context_runtime = self_item_id
         .as_ref()
@@ -94,7 +86,7 @@ pub fn apply(
     outcome: &ResolvedOrder,
     condition_snapshot: &CheckpointState,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
 ) -> Result<OutcomeStatus, EngineError> {
     if outcome
         .self_item_id
@@ -138,7 +130,7 @@ pub fn apply(
     }
     Ok(OutcomeStatus::Blocked(OutcomeBlock::new(
         OutcomeBlockReason::OrderUnavailable {
-            production_uid: outcome.production_uid.clone(),
+            production_uid: outcome.production_uid,
         },
         "No captured Production candidate can start.",
     )))

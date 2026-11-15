@@ -2,15 +2,15 @@ use crate::counter::{CounterNumber, CounterState};
 use crate::engine_error::{DomainError, EngineError};
 use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, GameEvent};
-use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_identity::RuntimeIdAllocator;
 use crate::runtime_item::RuntimeItem;
 
 /// Apply immediately to the same unchanged Item. The borrowed UID belongs to the caller's
 /// authored operation, so detaching the Item population cannot invalidate it.
 pub(crate) struct PreparedCounterChange<'a> {
-    counter_uid: &'a str,
+    counter_uid: &'a u32,
     state: CounterState,
-    revision: String,
+    revision: u64,
     fact: EngineFact,
 }
 
@@ -18,16 +18,16 @@ pub(crate) struct PreparedCounterChange<'a> {
 /// detach their population only for an actual change, then apply it without another failure.
 pub(crate) fn prepare_change<'a>(
     item: &RuntimeItem,
-    counter_uid: &'a str,
+    counter_uid: &'a u32,
     delta: CounterNumber,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
 ) -> Result<Option<PreparedCounterChange<'a>>, EngineError> {
     item.assert_available()?;
     if !config.counter_uids.contains(counter_uid) {
         return Err(EngineError::domain(
             DomainError::CounterMissing {
-                item_id: Some(item.id.clone()),
+                item_id: Some(item.id),
                 counter_uid: counter_uid.to_owned(),
             },
             "Counter identity is missing from the project catalog.",
@@ -53,10 +53,10 @@ pub(crate) fn prepare_change<'a>(
         min: previous.min,
         max: previous.max,
     };
-    let revision = format!("revision:{}", identity.issue()?);
+    let revision = identity.issue()?;
     let fact = EngineFact::Event(GameEvent::CounterChanged {
-        item_id: item.id.clone(),
-        item_uid: item.item_uid.clone(),
+        item_id: item.id,
+        item_uid: item.item_uid,
         counter_uid: counter_uid.to_owned(),
         previous,
         state: state.clone(),

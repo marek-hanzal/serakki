@@ -2,7 +2,7 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
 
 /** One hypothetical removal uses the same exact reference traversal as canonical admission. */
-export const readPlaylistDeleteBlockersFn = (config: GameConfig, playlistUid: string) =>
+export const readPlaylistDeleteBlockersFn = (config: GameConfig, playlistUid: number) =>
 	validateConfigReferencesFn({
 		config: {
 			...config,
@@ -10,7 +10,7 @@ export const readPlaylistDeleteBlockersFn = (config: GameConfig, playlistUid: st
 				...config.music,
 				playlists: Object.fromEntries(
 					Object.entries(config.music?.playlists ?? {}).filter(
-						([uid]) => uid !== playlistUid,
+						([uid]) => Number(uid) !== playlistUid,
 					),
 				),
 			},

@@ -1,7 +1,6 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
 
-import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
@@ -9,7 +8,7 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 
 interface PlaceOutputForTestProps {
-	readonly originItemId: IdSchema.Type;
+	readonly originItemId: RuntimeIdSchema.Type;
 	readonly output: OutcomePlanSchema.Type;
 }
 
@@ -27,11 +26,10 @@ export const placeOutputForTestFx = Effect.fn("placeOutputForTestFx")(function* 
 				runtime,
 			});
 			const resolved = yield* resolveOutcomeTableFx({
-				definitions: {
-					uid: "test-outcome-owner",
-					...timeConditions,
-				},
-				ownerItemId: "test-outcome-owner",
+				definitions: origin.item,
+				ownerItemId: origin.id,
+				subject: origin,
+				contextRuntime: runtime,
 				origin: origin.location,
 				outcome: output,
 			});

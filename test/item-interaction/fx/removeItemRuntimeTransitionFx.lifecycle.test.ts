@@ -1,4 +1,3 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -10,54 +9,38 @@ import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
-
-const startProps = {
-	ownerItemId: "runtime:forge",
-	productionUid: "line:forge:run",
-} as const;
+import {
+	JobTestUids as U,
+	createJobTestConfig,
+	prepareJobLineFx,
+} from "~test/production-job/support/jobTestConfig";
 
 const prepareIdleOwnerInputsFx = Effect.fn("prepareIdleOwnerInputsFx")(function* () {
 	const owner = yield* spawnItemFx({
-		id: "runtime:forge",
-		itemUid: "forge",
-		location: {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			position: {
-				x: 0,
-				y: 0,
-			},
+		itemUid: U.forge,
+		spaceUid: U.home,
+		position: {
+			x: 0,
+			y: 0,
 		},
 	});
 	for (let index = 0; index < 3; index++) {
 		yield* spawnItemFx({
-			id: `runtime:water:${index}`,
-			itemUid: "water",
-			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				position: {
-					x: index + 1,
-					y: 0,
-				},
+			itemUid: U.water,
+			spaceUid: U.home,
+			position: {
+				x: index + 1,
+				y: 0,
 			},
 		});
 	}
 
 	yield* spawnItemFx({
-		id: "runtime:tool",
-		itemUid: "tool",
-		location: {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			position: {
-				x: 4,
-				y: 0,
-			},
+		itemUid: U.tool,
+		spaceUid: U.home,
+		position: {
+			x: 4,
+			y: 0,
 		},
 	});
 	return owner;
@@ -71,13 +54,13 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 		] as const) {
 			let cheatsEnabled = false;
 			const config = createJobTestConfig();
-			config.items.forge.production!.lines[0].outcome = {
+			config.items[U.forge].production!.lines[0].outcome = {
 				type: "sequence",
 				outcome: [
 					{
 						type: "item",
 						subject: "item",
-						itemUid: "water",
+						itemUid: U.water,
 						placement: "drop",
 						quantity: {
 							min: 1,
@@ -90,7 +73,10 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 			const result = Effect.runSync(
 				Effect.gen(function* () {
 					const owner = yield* prepareJobLineFx();
-					const started = yield* startLineFx(startProps);
+					const started = yield* startLineFx({
+						ownerItemId: owner.id,
+						productionUid: U.line,
+					});
 					yield* Effect.sync(() => {
 						cheatsEnabled = true;
 					}).pipe(Effect.andThen(markCheatsEnabledFx()));
@@ -115,6 +101,7 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 					);
 					const after = yield* readRuntimeFx();
 					return {
+						owner,
 						after,
 						removed,
 						before,
@@ -131,19 +118,19 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 
 			expect(result.started.type).toBe("started");
 			expect(result.before.jobs).toHaveLength(1);
-			expect(result.before.items.filter(({ item }) => item.uid === "water")).toHaveLength(3);
-			expect(result.removed.id).toBe(startProps.ownerItemId);
+			expect(result.before.items.filter(({ item }) => item.uid === U.water)).toHaveLength(3);
+			expect(result.removed.id).toBe(result.owner.id);
 			expect(result.after.jobs).toEqual([]);
-			expect(result.after.items.some(({ id }) => id === startProps.ownerItemId)).toBe(false);
-			expect(result.after.items.filter(({ item }) => item.uid === "water")).toEqual(
-				result.before.items.filter(({ item }) => item.uid === "water"),
+			expect(result.after.items.some(({ id }) => id === result.owner.id)).toBe(false);
+			expect(result.after.items.filter(({ item }) => item.uid === U.water)).toEqual(
+				result.before.items.filter(({ item }) => item.uid === U.water),
 			);
-			expect(result.after.items.filter(({ item }) => item.uid === "tool")).toEqual(
-				result.before.items.filter(({ item }) => item.uid === "tool"),
+			expect(result.after.items.filter(({ item }) => item.uid === U.tool)).toEqual(
+				result.before.items.filter(({ item }) => item.uid === U.tool),
 			);
 			expect(result.events.filter(({ type }) => type === "job:aborted")).toEqual([
 				expect.objectContaining({
-					ownerItemId: startProps.ownerItemId,
+					ownerItemId: result.owner.id,
 					reason: "owner-removed",
 				}),
 			]);
@@ -170,6 +157,7 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 				const transition = yield* (yield* CommittedTransitionsFx).read;
 				const runtime = yield* readRuntimeFx();
 				return {
+					owner,
 					removed,
 					runtime,
 					transition,
@@ -182,18 +170,14 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 			),
 		);
 
-		expect(result.removed.id).toBe(startProps.ownerItemId);
+		expect(result.removed.id).toBe(result.owner.id);
 		expect(result.transition.events[0]).toEqual({
 			type: GameEventEnumSchema.enum.ItemDisappeared,
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			itemId: startProps.ownerItemId,
-			itemUid: "forge",
+			space: result.owner.location.space,
+			itemId: result.owner.id,
+			itemUid: U.forge,
 			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
+				space: result.owner.location.space,
 				position: {
 					x: 0,
 					y: 0,
@@ -206,12 +190,12 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 				.slice(1)
 				.some((event) => event.type === GameEventEnumSchema.enum.ItemDisappeared),
 		).toBe(false);
-		expect(result.runtime.items.some((item) => item.id === startProps.ownerItemId)).toBe(false);
-		expect(result.runtime.items.filter((item) => item.item.uid === "water").length).toBe(3);
-		expect(result.runtime.items.filter((item) => item.item.uid === "tool").length).toBe(1);
+		expect(result.runtime.items.some((item) => item.id === result.owner.id)).toBe(false);
+		expect(result.runtime.items.filter((item) => item.item.uid === U.water).length).toBe(3);
+		expect(result.runtime.items.filter((item) => item.item.uid === U.tool).length).toBe(1);
 		expect(
 			result.runtime.items
-				.filter((item) => item.item.uid === "water" || item.item.uid === "tool")
+				.filter((item) => item.item.uid === U.water || item.item.uid === U.tool)
 				.every((item) => item.location.space === result.runtime.currentSpace),
 		).toBe(true);
 	});
@@ -222,16 +206,11 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 		const result = await Effect.runPromise(
 			Effect.gen(function* () {
 				const item = yield* spawnItemFx({
-					id: "runtime:water",
-					itemUid: "water",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 0,
-							y: 0,
-						},
+					itemUid: U.water,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
 					},
 				});
 				yield* Effect.sync(() => {
@@ -263,6 +242,7 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 					},
 				);
 				return {
+					item,
 					attempts,
 					runtime: yield* readRuntimeFx(),
 				};
@@ -276,6 +256,6 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 
 		expect(result.attempts.filter(Result.isSuccess)).toHaveLength(1);
 		expect(result.attempts.filter(Result.isFailure)).toHaveLength(1);
-		expect(result.runtime.items.some((item) => item.id === "runtime:water")).toBe(false);
+		expect(result.runtime.items.some((item) => item.id === result.item.id)).toBe(false);
 	});
 });

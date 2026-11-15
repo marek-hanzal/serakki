@@ -1,4 +1,4 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -7,11 +7,10 @@ import { useGameFx } from "~test/support/useGameFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { startTestConfig } from "~test/game-start/support/startTestConfig";
+import { startTestConfig, StartTestUids } from "~test/game-start/support/startTestConfig";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { modifyRuntimeWithTransitionFx } from "~/game-runtime/fx/modifyRuntimeWithTransitionFx";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 
@@ -47,7 +46,7 @@ describe("modifyRuntimeFx", () => {
 });
 
 it("rejects a duplicate identity without publishing facts or changing the save", async () => {
-	const writes: StateSchema.Type[] = [];
+	const writes: CheckpointSchema.Type[] = [];
 	const session = await Effect.runPromise(
 		createGameSessionFx({
 			config: prepareGameConfigFn(startTestConfig),
@@ -63,14 +62,29 @@ it("rejects a duplicate identity without publishing facts or changing the save",
 	);
 	try {
 		await Effect.runPromise(session.runFx(startFx()));
+		const remote = await Effect.runPromise(
+			session.runFx(
+				modifyRuntimeFx((runtime) =>
+					Effect.gen(function* () {
+						const admitted = yield* resolveSpaceInstanceFx({
+							spaceUid: StartTestUids.remote,
+							runtime,
+						});
+						if (admitted === undefined) return yield* Effect.die("Missing test Space");
+						return [
+							admitted.space,
+							admitted.runtime,
+						] as const;
+					}),
+				),
+			),
+		);
 		await Effect.runPromise(session.flushSaveFx);
 		const before = session.getTransitionSnapshotFn();
 		const saved = structuredClone(writes);
 		const item = before.runtime.items[0];
 		const destination = {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "remote",
-			}),
+			space: remote,
 			position: {
 				x: 0,
 				y: 0,
@@ -99,10 +113,6 @@ it("rejects a duplicate identity without publishing facts or changing the save",
 							undefined,
 							{
 								...runtime,
-								spaceUidByInstance: {
-									...runtime.spaceUidByInstance,
-									[destination.space]: "remote",
-								},
 								items: [
 									...runtime.items,
 									{
@@ -134,11 +144,7 @@ it("rejects a duplicate identity without publishing facts or changing the save",
 			});
 		}
 		expect(session.getTransitionSnapshotFn()).toBe(before);
-		expect(
-			fromRuntimeFn({
-				runtime: session.getSnapshotFn(),
-			}),
-		).toEqual(saved.at(-1));
+		expect(await Effect.runPromise(session.readCheckpointFx)).toEqual(saved.at(-1));
 		await Effect.runPromise(session.flushSaveFx);
 		expect(writes).toEqual(saved);
 
@@ -165,13 +171,7 @@ it("rejects a duplicate identity without publishing facts or changing the save",
 						"accepted",
 						{
 							...runtime,
-							spaceUidByInstance: {
-								...runtime.spaceUidByInstance,
-								[destination.space]: "remote",
-							},
-							currentSpace: readSpaceInstanceIdFn({
-								spaceUid: "remote",
-							}),
+							currentSpace: remote,
 						},
 					] as const),
 				),
@@ -186,21 +186,13 @@ it("rejects a duplicate identity without publishing facts or changing the save",
 		expect(accepted.transition?.events).toEqual([
 			{
 				type: "current-space:changed",
-				previousSpace: readSpaceInstanceIdFn({
-					spaceUid: "start",
-				}),
-				currentSpace: readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				}),
+				previousSpace: before.runtime.currentSpace,
+				currentSpace: remote,
 			},
 		]);
 		await Effect.runPromise(session.flushSaveFx);
 		expect(writes).toHaveLength(saved.length + 1);
-		expect(writes.at(-1)).toEqual(
-			fromRuntimeFn({
-				runtime: session.getSnapshotFn(),
-			}),
-		);
+		expect(writes.at(-1)).toEqual(await Effect.runPromise(session.readCheckpointFx));
 		expect(session.getFatalErrorFn()).toBeNull();
 	} finally {
 		await Effect.runPromise(session.disposeWithoutSaveFx);

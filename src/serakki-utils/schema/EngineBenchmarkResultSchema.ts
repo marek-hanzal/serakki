@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { EngineBenchmarkInputSchema } from "~/serakki-utils/schema/EngineBenchmarkInputSchema";
 
@@ -26,7 +27,7 @@ const gameplay = z.strictObject({
 		jobsByMs: z.record(z.string(), z.number().int().nonnegative()),
 		boards: z.array(
 			z.strictObject({
-				instanceId: IdSchema,
+				instanceId: RuntimeIdSchema,
 				spaceUid: IdSchema,
 				width: z.number().int().positive(),
 				height: z.number().int().positive(),
@@ -75,7 +76,7 @@ export const EngineBenchmarkResultSchema = z
 		backgroundHubs: z.number(),
 		hubSlots: z.array(z.number()),
 		worldHash: z.string(),
-		finalStateHash: z.string(),
+		finalCheckpointHash: z.string(),
 		geometry: z.record(z.string(), z.number()),
 		work,
 		blocks: z.array(

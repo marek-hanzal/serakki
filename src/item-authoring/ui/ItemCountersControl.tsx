@@ -15,7 +15,7 @@ export const ItemCountersControl = ({
 	counterUid,
 	initialOpen = false,
 }: {
-	readonly counterUid?: string;
+	readonly counterUid?: number;
 	readonly initialOpen?: boolean;
 }) => {
 	const { form, project } = useFormSession();
@@ -70,7 +70,7 @@ export const ItemCountersControl = ({
 			addOptions={project.config.counters
 				.filter(({ uid }) => !values.some((counter) => counter.uid === uid))
 				.map(({ uid, title }) => ({
-					id: uid,
+					id: String(uid),
 					label: title,
 					description: "Set this Counter’s initial value and bounds for fresh instances.",
 					icon: <Gauge className="size-5" />,

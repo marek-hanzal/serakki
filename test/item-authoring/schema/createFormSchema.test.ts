@@ -1,5 +1,9 @@
+import {
+	StudioTestUids as U,
+	studioTestConfig,
+} from "~test/project-authoring/support/studioTestPayload";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+
 import { describe, expect, it } from "vitest";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { FormValues } from "~/item-authoring/type/FormValues";
@@ -8,6 +12,7 @@ import { createItemAuthoringValidatorFn } from "~/item-authoring/fn/createItemAu
 import { createFormSchema } from "~/item-authoring/schema/createFormSchema";
 import {
 	createProducerItem,
+	createLine,
 	createSimpleItem,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
@@ -20,21 +25,29 @@ const readFormValues = (item: ItemSchema.Type): FormValues => ({
 
 describe("createFormSchema", () => {
 	it("admits Production materials alongside direct Interval Outcomes at Save", () => {
-		const material = createSimpleItem("timber");
+		const material = createSimpleItem({
+			uid: 102,
+			title: "timber",
+		});
 		const producer = createProducerItem({
-			id: "sawmill",
-			input: [
-				{
-					type: "materials",
-					query: {
-						distance: "far",
-						selector: {
-							type: "item",
-							itemUid: material.uid,
+			uid: 103,
+			lines: [
+				createLine({
+					uid: 6001,
+					input: [
+						{
+							type: "materials",
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: material.uid,
+								},
+							},
+							quantity: 1,
 						},
-					},
-					quantity: 1,
-				},
+					],
+				}),
 			],
 		});
 		const project = {
@@ -55,7 +68,7 @@ describe("createFormSchema", () => {
 			...values,
 			interval: [
 				{
-					uid: "interval",
+					uid: 6002,
 					intervalMs: 1000,
 					...(outcome ?? {
 						type: "sequence",
@@ -68,10 +81,10 @@ describe("createFormSchema", () => {
 	});
 	it("permits removing initial equipment while catalogue interaction references remain valid", () => {
 		const water = {
-			...studioTestConfig.items.water,
+			...studioTestConfig.items[U.water],
 			counters: [
 				{
-					uid: "stock",
+					uid: 701,
 					initial: 1,
 					min: 0,
 					max: 1,
@@ -82,19 +95,20 @@ describe("createFormSchema", () => {
 			...studioTestConfig,
 			counters: [
 				{
-					uid: "stock",
+					uid: 701,
 					title: "Stock",
 				},
 			],
 			items: {
 				...studioTestConfig.items,
-				water,
-				actor: {
-					...studioTestConfig.items.water,
-					uid: "actor",
+				[U.water]: water,
+				[104]: {
+					...studioTestConfig.items[U.water],
+					uid: 104,
+					conditions: [],
 					interactions: [
 						{
-							uid: "contact",
+							uid: 6003,
 							on: "apply",
 							selector: {
 								type: "item",
@@ -105,7 +119,7 @@ describe("createFormSchema", () => {
 								outcome: [
 									{
 										type: "counter",
-										counterUid: "stock",
+										counterUid: 701,
 										delta: 1,
 									},
 								],
@@ -117,7 +131,7 @@ describe("createFormSchema", () => {
 		});
 		config.counters = [
 			{
-				uid: "stock",
+				uid: 701,
 				title: "Stock",
 			},
 		];

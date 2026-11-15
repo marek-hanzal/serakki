@@ -6,7 +6,7 @@
 #include "game_runtime/service/item_storage.hpp"
 #include "outcome/service/execute_table.hpp"
 #include "outcome/service/prepare_table.hpp"
-#include "runtime_identity/service/issue_identity.hpp"
+#include "runtime_id/service/runtime_id_allocator.hpp"
 
 #include <array>
 #include <charconv>
@@ -14,13 +14,6 @@
 
 namespace serakki {
 namespace {
-void append_integer(std::pmr::string &seed, std::uint64_t value) {
-    std::array<char, 20> digits;
-    const auto converted = std::to_chars(digits.data(), digits.data() + digits.size(), value);
-    if (converted.ec != std::errc{})
-        throw std::logic_error("Interaction ordinal formatting failed");
-    seed.append(digits.data(), static_cast<std::size_t>(converted.ptr - digits.data()));
-}
 struct PreparedBranch {
     InteractionBranch branch;
     RuntimeItem subject;
@@ -29,10 +22,10 @@ struct PreparedBranch {
 } // namespace
 
 OutcomeStatus apply_interaction(RuntimeDraft &draft, const InteractionApply &props,
-                                const GameConfig &config, RuntimeIdentity &identity,
+                                const GameConfig &config, RuntimeIdAllocator &identity,
                                 ConditionEvaluator &conditions,
                                 MaterialAllocationScratch &materials, MovePathScratch &moves,
-                                EngineProfile *profile, std::uint64_t tick) {
+                                SeededRandom &random, EngineProfile *profile, std::uint64_t tick) {
     ProfileScope scope{profile, ProfileOperation::interaction, tick};
     const auto &source = props.source;
     const auto &target = props.target;
@@ -48,18 +41,6 @@ OutcomeStatus apply_interaction(RuntimeDraft &draft, const InteractionApply &pro
     const auto &header = selected.header;
     const auto &owner = header.on == InteractionOn::apply ? source : target;
     const auto interaction_snapshot = draft.state;
-    std::pmr::string seed{"serakki:apply-receive:v9:", draft.memory().get()};
-    seed.append(source.id.text()).push_back(':');
-    append_integer(seed, owner.has_interaction_sequence() ? owner.interaction_sequence : 0);
-    seed.push_back(':');
-    seed.append(config.symbols().text(source.item_uid)).push_back(':');
-    seed.append(target.id.text()).push_back(':');
-    seed.append(config.symbols().text(target.item_uid)).push_back(':');
-    append_integer(seed, selected.index);
-    seed.push_back(':');
-    seed.append(config.symbols().text(header.uid)).push_back(':');
-    seed.append(header.on == InteractionOn::apply ? "apply" : "receive");
-    SeededRandom random{seed, draft.memory()};
     std::array<std::optional<PreparedBranch>, 2> prepared;
     const std::array order =
         header.on == InteractionOn::apply
@@ -96,16 +77,8 @@ OutcomeStatus apply_interaction(RuntimeDraft &draft, const InteractionApply &pro
     auto candidate = draft.fork();
     if (const auto handle = candidate.state.find_item(owner.id)) {
         auto live = candidate.state.item(*handle);
-        constexpr std::uint64_t max_sequence = 9'007'199'254'740'991;
-        const auto previous = live.has_interaction_sequence() ? live.interaction_sequence : 0;
-        if (previous >= max_sequence)
-            throw EngineError(ErrorCode::invalid_runtime,
-                              "Interaction sequence exceeds the client number range.");
-        live.interaction_sequence = previous + 1;
-        live.flags |= RuntimeItem::interaction_sequence_present;
-        live.revision =
-            IdentityText::prefixed("revision:", issue_identity(identity), draft.memory());
-        write_item(candidate, *handle, std::move(live));
+        live.revision = identity.issue();
+        write_item(candidate, *handle, live);
     }
     for (std::size_t index = 0; index < count; ++index) {
         const auto &entry = prepared[index];

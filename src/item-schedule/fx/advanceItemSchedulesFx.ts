@@ -1,6 +1,6 @@
 import { isItemAvailableFn } from "~/game-runtime/fn/isItemAvailableFn";
 import { compareRuntimeIdentityFn } from "~/runtime-identity/fn/compareRuntimeIdentityFn";
-import { Effect, Option, Random } from "effect";
+import { Effect, Option } from "effect";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -99,7 +99,7 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 		const counter = readUnconditionalCounterFn(singleTimer);
 		if (
 			counter !== undefined &&
-			Object.hasOwn(draft.spaceUidByInstance, item.location.space) &&
+			draft.spaces.some((row) => row.id === item.location.space) &&
 			// Resolve against the pinned layout, never index mutable clock scratch.
 			// A duplicate cohort slot must agree with ordinary Counter application.
 			runtimeItemIndex?.findSlotFn(draft.items, item.id, item.item.uid) === itemIndex
@@ -123,7 +123,7 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 			// This pulse only reads its own Item, so scratch stays private until a Runtime reader.
 			continue;
 		}
-		for (const { uid, pulseSequence } of due) {
+		for (const { uid } of due) {
 			const currentIndex = yield* readSlotFx(item.id);
 			if (currentIndex === undefined) break;
 			const current = items[currentIndex];
@@ -131,27 +131,16 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 			const timer = current.item.interval?.find((entry) => entry.uid === uid);
 			if (timer === undefined) continue;
 			const origin = current.location;
-			const randomSeed = JSON.stringify([
-				"timer-outcome",
-				JSON.stringify([
-					"item-interval",
-					item.id,
-					item.item.uid,
-					uid,
-					pulseSequence,
-				]),
-			]);
 			if (
 				timer.type === "sequence" &&
 				isItemAvailableFn(current) &&
-				Object.hasOwn(draft.spaceUidByInstance, origin.space) &&
+				draft.spaces.some((row) => row.id === origin.space) &&
 				indexed?.findSlotFn(draft.items, current.id, current.item.uid) === currentIndex
 			) {
 				const prepared = yield* preparePrivateCounterPulseFx({
 					item: current,
 					runtime: draft,
 					timer,
-					randomSeed,
 				});
 				if (prepared !== undefined) {
 					if (prepared.item !== current) {
@@ -176,7 +165,6 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 				outcome: timer,
 				available: timer.available,
 				runtime: draft,
-				randomSeed,
 			});
 			items = attempted.runtime.items;
 			draft = attempted.runtime;
@@ -195,7 +183,6 @@ const preparePrivateCounterPulseFx = Effect.fnUntraced(function* ({
 	item,
 	runtime,
 	timer,
-	randomSeed,
 }: {
 	readonly item: RuntimeItemSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
@@ -205,7 +192,6 @@ const preparePrivateCounterPulseFx = Effect.fnUntraced(function* ({
 			type: "sequence";
 		}
 	>;
-	readonly randomSeed: string;
 }) {
 	const leaves: CounterOutcomeSchema.Type[] = [];
 	for (const leaf of timer.outcome) {
@@ -266,7 +252,6 @@ const preparePrivateCounterPulseFx = Effect.fnUntraced(function* ({
 		Effect.provideService(RuntimeFx, {
 			read: Effect.succeed(runtime),
 		}),
-		Random.withSeed(randomSeed),
 	);
 });
 

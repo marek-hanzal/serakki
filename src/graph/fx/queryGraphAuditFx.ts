@@ -67,11 +67,12 @@ export const queryGraphAuditFx = Effect.fn("queryGraphAuditFx")(function* (
 	query: GraphAuditQuerySchema.Type,
 ): Effect.fn.Return<queryGraphAuditFx.Result> {
 	const started = yield* Clock.currentTimeMillis;
-	const scope = query.itemUids === undefined ? undefined : new Set(query.itemUids);
+	const scope =
+		query.itemUids === undefined
+			? undefined
+			: new Set(query.itemUids.map((uid) => `item:${uid}`));
 	const candidates =
-		scope === undefined
-			? index.items
-			: index.items.filter((item) => scope.has(item.nodeId.slice("item:".length)));
+		scope === undefined ? index.items : index.items.filter((item) => scope.has(item.nodeId));
 	const reasons = new Set<GraphDiscoveryResult["reasons"][number]>();
 	let expansions = 0;
 	const matches: GraphAuditMatch[] = [];

@@ -4,7 +4,7 @@ import { ConditionControl } from "~/condition/ui/ConditionControl";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 
 /** UID-targeted repair links remain available without exposing a global Condition catalogue. */
-const ConditionTarget = ({ uid }: { readonly uid: string }) => {
+const ConditionTarget = ({ uid }: { readonly uid: number }) => {
 	const [selectedUid, setSelectedUidFn] = useState(uid);
 	return (
 		<ConditionControl
@@ -19,7 +19,7 @@ const ConditionTarget = ({ uid }: { readonly uid: string }) => {
 export const ConditionsSection = () => {
 	const { form, conditionUid } = useFormSession();
 	const conditions = useStore(form.store, (state) => state.values.conditions);
-	const uid = conditionUid ?? conditions[0]?.uid ?? "";
+	const uid = conditionUid ?? conditions[0]?.uid ?? 0;
 	return (
 		<ConditionTarget
 			key={uid}

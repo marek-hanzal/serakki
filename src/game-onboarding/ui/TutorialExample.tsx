@@ -1,4 +1,5 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { TutorialUid } from "~/game-onboarding/constant/TutorialUid";
+import { match } from "ts-pattern";
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
 import { useEffect, useState, type ReactNode } from "react";
@@ -174,7 +175,8 @@ function Example({
 			<div
 				style={{
 					height:
-						spaceUid === "puppy-example" || spaceUid === "puppy-play-example"
+						spaceUid === TutorialUid.space.puppy ||
+						spaceUid === TutorialUid.space.puppyPlay
 							? 310
 							: 208,
 				}}
@@ -203,7 +205,7 @@ function ProductionExample() {
 			>
 				<Practice
 					key={version}
-					spaceUid="production-example"
+					spaceUid={TutorialUid.space.production}
 				/>
 			</div>
 			<LinkButton
@@ -218,7 +220,7 @@ function ProductionExample() {
 	);
 }
 
-const readCurrentSpaceFn = (status: GameWorkerProtocolSchema.Session) => status.currentSpace;
+const readCurrentSpaceUidFn = (status: GameWorkerProtocolSchema.Session) => status.currentSpaceUid;
 
 function PortalBoard({
 	game,
@@ -227,12 +229,8 @@ function PortalBoard({
 	readonly game: GameEngine;
 	readonly resetFn: () => void;
 }) {
-	const currentSpace = useGameStatusSelector(game, readCurrentSpaceFn);
-	const inCamp =
-		currentSpace ===
-		readSpaceInstanceIdFn({
-			spaceUid: "portal-camp-example",
-		});
+	const currentSpaceUid = useGameStatusSelector(game, readCurrentSpaceUidFn);
+	const inCamp = currentSpaceUid === TutorialUid.space.portalCamp;
 	return (
 		<div
 			className="mx-auto mt-6 w-[560px]"
@@ -252,7 +250,7 @@ function PortalBoard({
 					className="h-80"
 					data-example={"portal-camp-example"}
 				>
-					<PracticeBoard spaceUid={"portal-camp-example"} />
+					<PracticeBoard spaceUid={TutorialUid.space.portalCamp} />
 				</div>
 			</Preview>
 		</div>
@@ -260,7 +258,7 @@ function PortalBoard({
 }
 
 function PortalPractice({ resetFn }: { readonly resetFn: () => void }) {
-	const resource = usePracticeGame("portal-camp-example");
+	const resource = usePracticeGame(TutorialUid.space.portalCamp);
 	const game = resource?.game;
 	const { translate } = useGameTranslation();
 	if (game === undefined || resource === undefined)
@@ -300,27 +298,37 @@ function PortalExample() {
 export const TutorialExample = (
 	props:
 		| {
-				readonly spaceUid: "production-example";
+				readonly spaceUid: typeof TutorialUid.space.production;
 		  }
 		| {
-				readonly spaceUid: "portal-camp-example";
+				readonly spaceUid: typeof TutorialUid.space.portalCamp;
 		  }
 		| {
 				readonly spaceUid: Exclude<
 					TutorialSpaceUid,
-					"production-example" | "portal-camp-example"
+					typeof TutorialUid.space.production | typeof TutorialUid.space.portalCamp
 				>;
 				readonly title: string;
 				readonly copy: string;
 		  },
-) => {
-	if (props.spaceUid === "production-example") return <ProductionExample />;
-	if (props.spaceUid === "portal-camp-example") return <PortalExample />;
-	return (
-		<Example
-			spaceUid={props.spaceUid}
-			title={props.title}
-			copy={props.copy}
-		/>
-	);
-};
+) =>
+	match(props)
+		.with(
+			{
+				spaceUid: TutorialUid.space.production,
+			},
+			() => <ProductionExample />,
+		)
+		.with(
+			{
+				spaceUid: TutorialUid.space.portalCamp,
+			},
+			() => <PortalExample />,
+		)
+		.otherwise(({ spaceUid, title, copy }) => (
+			<Example
+				spaceUid={spaceUid}
+				title={title}
+				copy={copy}
+			/>
+		));

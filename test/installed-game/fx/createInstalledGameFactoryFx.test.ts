@@ -1,3 +1,4 @@
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
@@ -19,7 +20,10 @@ import { createInstalledGameFactoryFx } from "~/installed-game/fx/createInstalle
 import { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
-import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
+import {
+	GameDirectoryTestUids as U,
+	testGameDirectoryConfig,
+} from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { installTestPngDecoder } from "~test/game-directory-support/fn/createTestPngBytes";
 import { createHarness } from "~test/installed-game/service/GameEngineResourceFx.test/fixture";
@@ -57,7 +61,7 @@ const createFixture = () => {
 		serakki: SerakkiAppVersion,
 		source: "user",
 		overridesBundled: false,
-		config: testGameDirectoryConfig,
+		config: compileGameConfigFn(testGameDirectoryConfig),
 		resources: [],
 	};
 	const calls: string[] = [];
@@ -213,7 +217,7 @@ it("creates fresh isolated sessions and pins host storage, preferences and diagn
 		await first.requestFn({
 			op: "cheat.spawnItem",
 			payload: {
-				itemUid: "water",
+				itemUid: U.water,
 			},
 		});
 		const firstBoard = await first.requestFn({

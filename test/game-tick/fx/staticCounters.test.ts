@@ -4,107 +4,150 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { createStaticCounterConfigFn } from "./staticCounters.test/fixture";
+import {
+	StaticCounterTestUids as C,
+	createStaticCounterConfigFn,
+} from "./staticCounters.test/fixture";
 
 it("keeps definition-bounded Counter values across ordered Outcomes, save and replay", () => {
-	Effect.runSync(
+	const config = createStaticCounterConfigFn();
+	const initial = Effect.runSync(
 		Effect.gen(function* () {
-			for (const [index, itemUid] of [
-				"source",
-				"target",
-			].entries())
-				yield* spawnItemFx({
-					id: itemUid,
-					itemUid,
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
+			const owners = yield* Effect.forEach(
+				[
+					U.source,
+					U.target,
+				],
+				(itemUid, index) =>
+					spawnItemFx({
+						itemUid,
+						spaceUid: U.home,
 						position: {
 							x: index,
 							y: 0,
 						},
-					},
-				});
-			yield* startActionLineFx({
-				ownerItemId: "source",
-			});
-			const seed = yield* readRuntimeFx();
-			const first = yield* replayRuntimeStepsFx({
-				runtime: seed,
-				elapsedMs: 100,
-			});
-			const reversed = yield* replayRuntimeStepsFx({
-				runtime: {
-					...seed,
-					items: [
-						...seed.items,
-					].reverse(),
-				},
-				elapsedMs: 100,
-			});
-			const expected = {
-				source: {
-					energy: {
-						min: 0,
-						max: 10,
-						value: 7,
-					},
-				},
-				target: {
-					energy: {
-						min: -5,
-						max: 4,
-						value: 0,
-					},
-				},
-			};
-			for (const result of [
-				first,
-				reversed,
-			])
-				expect(
-					Object.fromEntries(
-						result.runtime.items.map((item) => [
-							item.id,
-							item.counters,
-						]),
-					),
-				).toEqual(expected);
-			expect(first.runtime.time).toBe(720.0375);
-			expect(first.runtime.jobs).toEqual([]);
-			const saved = (yield* decodeSerakkiSaveFx(
-				encodeSerakkiSaveFn({
-					version: "1.0",
-					state: fromRuntimeFn({
-						runtime: first.runtime,
 					}),
+			);
+			yield* startActionLineFx({
+				ownerItemId: owners[0]!.id,
+			});
+			return {
+				owners,
+				checkpoint: yield* (yield* RuntimeStoreFx).readCheckpoint,
+			};
+		}).pipe(
+			useGameFx({
+				config,
+			}),
+		),
+	);
+	const expected = {
+		[initial.owners[0]!.id]: {
+			[C.energy]: {
+				min: 0,
+				max: 10,
+				value: 7,
+			},
+		},
+		[initial.owners[1]!.id]: {
+			[C.energy]: {
+				min: -5,
+				max: 4,
+				value: 0,
+			},
+		},
+	};
+	// Each alternative starts from the same complete checkpoint, including the revision issuer.
+	const replayFn = (checkpoint: CheckpointSchema.Type, elapsedMs: number, reversed = false) =>
+		Effect.runSync(
+			Effect.gen(function* () {
+				yield* modifyRuntimeFx((runtime) =>
+					replayRuntimeStepsFx({
+						runtime: reversed
+							? {
+									...runtime,
+									items: [
+										...runtime.items,
+									].reverse(),
+								}
+							: runtime,
+						elapsedMs,
+					}).pipe(
+						Effect.map(
+							(result) =>
+								[
+									undefined,
+									result.runtime,
+									result.facts,
+								] as const,
+						),
+					),
+				);
+				return yield* (yield* RuntimeStoreFx).readCheckpoint;
+			}).pipe(
+				useGameFx({
+					config,
+					checkpoint,
 				}),
-			)).state;
-			const hydrated = yield* fromStateFx({
-				state: saved,
+			),
+		);
+	const first = replayFn(initial.checkpoint, 100);
+	const reversed = replayFn(initial.checkpoint, 100, true);
+	for (const result of [
+		first,
+		reversed,
+	])
+		expect(
+			Object.fromEntries(
+				result.state.items.map((item) => [
+					item.id,
+					item.counters,
+				]),
+			),
+		).toEqual(expected);
+	expect(first.state.time).toBe(720.0375);
+	expect(first.state.jobs).toEqual([]);
+	const saved = Effect.runSync(
+		decodeSerakkiSaveFx(
+			encodeSerakkiSaveFn({
+				version: "1.0",
+				checkpoint: first,
+			}),
+		),
+	).checkpoint;
+	expect(saved).toEqual(first);
+	Effect.runSync(
+		Effect.gen(function* () {
+			const store = yield* RuntimeStoreFx;
+			const restored = yield* fromStateFx({
+				state: saved.state,
 			});
 			expect(
 				fromRuntimeFn({
-					runtime: hydrated,
+					runtime: restored,
 				}),
-			).toEqual(saved);
+			).toEqual(saved.state);
+			expect(yield* store.readCheckpoint).toEqual(saved);
 			expect(
 				Object.fromEntries(
-					saved.items.map((item) => [
+					restored.items.map((item) => [
 						item.id,
 						item.counters,
 					]),
 				),
 			).toEqual(expected);
-			const corrupt = structuredClone(saved);
-			const energy = corrupt.items.find(({ id }) => id === "source")?.counters?.energy;
+			const corrupt = structuredClone(saved.state);
+			const energy = corrupt.items.find(({ id }) => id === initial.owners[0]!.id)?.counters?.[
+				C.energy
+			];
 			if (energy === undefined) throw new Error("Missing source Counter");
 			energy.value = 10.01;
 			expect(
@@ -112,43 +155,30 @@ it("keeps definition-bounded Counter values across ordered Outcomes, save and re
 					state: corrupt,
 				}).pipe(Effect.result))._tag,
 			).toBe("Failure");
-			const next = yield* replayRuntimeStepsFx({
-				runtime: first.runtime,
-				elapsedMs: 100,
-			});
-			const resumed = yield* replayRuntimeStepsFx({
-				runtime: hydrated,
-				elapsedMs: 100,
-			});
-			const grouped = yield* replayRuntimeStepsFx({
-				runtime: seed,
-				elapsedMs: 200,
-			});
-			expect(
-				Object.fromEntries(
-					next.runtime.items.map((item) => [
-						item.id,
-						item.counters,
-					]),
-				),
-			).toEqual(expected);
-			for (const result of [
-				resumed,
-				grouped,
-			])
-				expect(
-					fromRuntimeFn({
-						runtime: result.runtime,
-					}),
-				).toEqual(
-					fromRuntimeFn({
-						runtime: next.runtime,
-					}),
-				);
 		}).pipe(
 			useGameFx({
-				config: createStaticCounterConfigFn(),
+				config,
+				checkpoint: saved,
 			}),
 		),
 	);
+	const next = replayFn(first, 100);
+	const resumed = replayFn(saved, 100);
+	const grouped = replayFn(initial.checkpoint, 200);
+	expect(
+		Object.fromEntries(
+			next.state.items.map((item) => [
+				item.id,
+				item.counters,
+			]),
+		),
+	).toEqual(expected);
+	for (const result of [
+		resumed,
+		grouped,
+	]) {
+		expect(result.state).toEqual(next.state);
+		expect(result.identityCursor).toBe(next.identityCursor);
+		expect(result.random).toEqual(next.random);
+	}
 });

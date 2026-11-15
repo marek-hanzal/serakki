@@ -12,7 +12,7 @@ export const prepareVisualResourceFx = Effect.fn("prepareVisualResourceFx")(func
 	readonly bytes: Uint8Array;
 	readonly name: string;
 	readonly type: "artwork" | "image";
-	readonly uid: string;
+	readonly uid: number;
 }) {
 	const format = name.split(".").at(-1)?.toLowerCase();
 	if (format !== "png" && format !== "webp" && format !== "avif")

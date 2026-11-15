@@ -11,16 +11,16 @@ use crate::job::{Job, JobFields};
 use crate::line_inputs::{InputResolution, apply_inputs, resolve_inputs};
 use crate::line_run_failure::LineRunFailure;
 use crate::outcome_result::OutcomeBlockReason;
-use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_identity::RuntimeIdAllocator;
 use crate::runtime_item::RuntimeItem;
 
 /// One immediate paid start inside its caller's unpublished transaction.
 pub fn start_line(
     draft: &mut RuntimeDraft,
-    owner_id: &str,
-    production_uid: &str,
+    owner_id: &u64,
+    production_uid: &u32,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
 ) -> Result<Job, EngineError> {
     start_line_in(draft, owner_id, production_uid, config, identity, None)
 }
@@ -35,10 +35,10 @@ pub struct LineConditionContext<'a> {
 /// Nested Order keeps captured Condition facts while paying from the live candidate.
 pub fn start_line_in(
     draft: &mut RuntimeDraft,
-    owner_id: &str,
-    production_uid: &str,
+    owner_id: &u64,
+    production_uid: &u32,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
     conditions: Option<&LineConditionContext<'_>>,
 ) -> Result<Job, EngineError> {
     let owner = draft
@@ -61,18 +61,18 @@ pub fn start_line_in(
             production
                 .lines
                 .iter()
-                .find(|line| line.uid == production_uid)
+                .find(|line| line.uid == *production_uid)
         })
         .ok_or_else(|| {
             EngineError::domain(
                 DomainError::ProductionLineNotFound {
-                    item_id: owner.id.clone(),
+                    item_id: owner.id,
                     production_uid: production_uid.to_owned(),
                 },
                 "Production recipe is missing.",
             )
         })?;
-    let evaluate_gate = |condition_uid: Option<&str>| match condition_uid {
+    let evaluate_gate = |condition_uid: Option<&u32>| match condition_uid {
         Some(uid) => match conditions {
             None => evaluate_condition(config, &draft.state, &owner, uid),
             Some(context) => crate::condition::evaluate_condition_context(
@@ -87,15 +87,15 @@ pub fn start_line_in(
         },
         None => Ok(true),
     };
-    let available = evaluate_gate(line.available.as_deref())?;
-    let run_while = evaluate_gate(line.run_while.as_deref())?;
+    let available = evaluate_gate(line.available.as_ref())?;
+    let run_while = evaluate_gate(line.run_while.as_ref())?;
     let plans = resolve_inputs(&draft.state, &owner, line, config)?;
     owner.assert_available()?;
     if draft
         .state
         .jobs
         .iter()
-        .any(|job| job.owner_item_id == owner_id)
+        .any(|job| job.owner_item_id == *owner_id)
     {
         return Err(EngineError::blocked(
             OutcomeBlockReason::JobOwnerBusy {
@@ -104,8 +104,8 @@ pub fn start_line_in(
                     .state
                     .jobs
                     .iter()
-                    .filter(|job| job.owner_item_id == owner_id)
-                    .map(|job| job.id.clone())
+                    .filter(|job| job.owner_item_id == *owner_id)
+                    .map(|job| job.id)
                     .collect(),
             },
             "Production owner already has paid work.",
@@ -154,7 +154,7 @@ pub fn start_line_in(
         })
         .collect();
     let job = Job::from(JobFields {
-        id: format!("job:{}", identity.issue()?),
+        id: identity.issue()?,
         owner_item_id: owner_id.to_owned(),
         production_uid: production_uid.to_owned(),
         duration_ms: line.runtime_ms,
@@ -167,10 +167,10 @@ pub fn start_line_in(
         draft.facts.insert(
             first_payment_fact,
             EngineFact::JobAdmitted(JobEvent {
-                space: owner.location.space.clone(),
-                job_id: job.id.clone(),
-                owner_item_id: owner.id.clone(),
-                item_uid: owner.item_uid.clone(),
+                space: owner.location.space,
+                job_id: job.id,
+                owner_item_id: owner.id,
+                item_uid: owner.item_uid,
                 production_uid: production_uid.to_owned(),
             }),
         );

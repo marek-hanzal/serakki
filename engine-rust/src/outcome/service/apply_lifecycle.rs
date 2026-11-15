@@ -3,26 +3,26 @@ use crate::game_config::GameConfig;
 use crate::game_event::EngineFact;
 use crate::game_runtime::RuntimeDraft;
 use crate::outcome_result::OutcomeStatus;
-use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_identity::RuntimeIdAllocator;
 use crate::runtime_item::RuntimeItem;
 
 /// A successful Replace receipt belongs only to its caller's exact Outcome table.
 pub struct Replacement {
     pub source: RuntimeItem,
-    pub successor_id: String,
+    pub successor_id: u64,
 }
 
 /// Explicit Self removal records visible lifecycle separately from material cleanup.
 pub fn remove_self(
     draft: &mut RuntimeDraft,
-    owner_id: &str,
+    owner_id: &u64,
     config: &GameConfig,
 ) -> Result<OutcomeStatus, EngineError> {
     let Some(owner) = draft
         .state
         .items
         .iter()
-        .find(|item| item.id == owner_id)
+        .find(|item| item.id == *owner_id)
         .cloned()
     else {
         return Ok(OutcomeStatus::Accepted);
@@ -30,8 +30,8 @@ pub fn remove_self(
     let status = crate::force_remove::remove(draft, owner_id, None, config)?;
     if matches!(status, OutcomeStatus::Accepted) {
         draft.facts.push(EngineFact::LifecycleSettled {
-            item_id: owner.id.clone(),
-            item_uid: owner.item_uid.clone(),
+            item_id: owner.id,
+            item_uid: owner.item_uid,
             location: owner.location.clone(),
             visible: true,
             replacement_item_ids: Vec::new(),
@@ -44,16 +44,16 @@ pub fn remove_self(
 /// the retired original ID and cannot mutate or remove this replacement implicitly.
 pub fn replace_self(
     draft: &mut RuntimeDraft,
-    owner_id: &str,
-    item_uid: &str,
+    owner_id: &u64,
+    item_uid: &u32,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
 ) -> Result<(OutcomeStatus, Option<Replacement>), EngineError> {
     let Some(owner) = draft
         .state
         .items
         .iter()
-        .find(|item| item.id == owner_id)
+        .find(|item| item.id == *owner_id)
         .cloned()
     else {
         return Ok((OutcomeStatus::Accepted, None));
@@ -64,9 +64,9 @@ pub fn replace_self(
 pub(crate) fn replace_single_pulse(
     draft: &mut RuntimeDraft,
     owner_index: usize,
-    item_uid: &str,
+    item_uid: &u32,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
 ) -> Result<(), EngineError> {
     let owner = draft.state.items[owner_index].clone();
     replace_live(draft, owner, item_uid, config, identity, Some(owner_index)).map(|_| ())
@@ -75,15 +75,15 @@ pub(crate) fn replace_single_pulse(
 fn replace_live(
     draft: &mut RuntimeDraft,
     owner: RuntimeItem,
-    item_uid: &str,
+    item_uid: &u32,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
     leaf_slot: Option<usize>,
 ) -> Result<(OutcomeStatus, Option<Replacement>), EngineError> {
     owner.assert_available()?;
     let replacement =
         crate::create_runtime_item::create(item_uid, owner.location.clone(), config, identity)?;
-    let replacement_id = replacement.id.clone();
+    let replacement_id = replacement.id;
     let status = if let Some(index) = leaf_slot {
         crate::force_remove::replace_leaf(draft, index, &owner, replacement, config)?
     } else {
@@ -91,11 +91,11 @@ fn replace_live(
     };
     if matches!(status, OutcomeStatus::Accepted) {
         draft.facts.push(EngineFact::LifecycleSettled {
-            item_id: owner.id.clone(),
-            item_uid: owner.item_uid.clone(),
+            item_id: owner.id,
+            item_uid: owner.item_uid,
             location: owner.location.clone(),
             visible: true,
-            replacement_item_ids: vec![replacement_id.clone()],
+            replacement_item_ids: vec![replacement_id],
         });
         return Ok((
             status,

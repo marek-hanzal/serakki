@@ -22,7 +22,7 @@ export namespace readSpaceDeleteBlockerLocationFn {
 	export type Output =
 		| {
 				readonly kind: "board";
-				readonly space: string;
+				readonly space: number;
 		  }
 		| {
 				readonly kind: "item";
@@ -31,10 +31,10 @@ export namespace readSpaceDeleteBlockerLocationFn {
 				readonly sectionLabel: string;
 				readonly location: string;
 				readonly search: {
-					readonly ruleSetUid?: string;
-					readonly conditionUid?: string;
-					readonly productionUid?: string;
-					readonly intervalUid?: string;
+					readonly ruleSetUid?: number;
+					readonly conditionUid?: number;
+					readonly productionUid?: number;
+					readonly intervalUid?: number;
 					readonly interaction?: number;
 					readonly interactionBranch?: InteractionSchema.Participant;
 					readonly outcomeSet?: number;
@@ -87,10 +87,10 @@ export const readSpaceDeleteBlockerLocationFn = ({
 		.with(
 			{
 				0: "items",
-				1: P.select("itemUid", P.string),
+				1: P.select("itemUid", P.union(P.number, P.string)),
 			},
 			({ itemUid }) => {
-				const item = config.itemById.get(itemUid);
+				const item = config.itemById.get(Number(itemUid));
 				if (item === undefined) return undefined;
 				// Exact Item UIDs may equal schema tokens; only the Item-relative suffix describes ownership.
 				const itemPath = path.slice(2);

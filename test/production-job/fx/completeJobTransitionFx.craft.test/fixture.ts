@@ -1,12 +1,14 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, type Layer } from "effect";
 
 import { useGameFx } from "~test/support/useGameFx";
 import type { GameLayerFx } from "~test/support/GameLayerFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { craftCompletionConfig } from "~test/production-job/fx/completeJobTransitionFx.craft.test/config";
+import {
+	CraftTestUids as U,
+	craftCompletionConfig,
+} from "~test/production-job/fx/completeJobTransitionFx.craft.test/config";
 
-type CraftItemId = "craft:ordered-outcome" | "craft:random" | "craft:tool" | "craft:sink";
+type CraftItemId = typeof U.ordered | typeof U.random | typeof U.toolCraft | typeof U.sink;
 
 export const runCraft = <A, E>(
 	effect: Effect.Effect<A, E, Layer.Success<ReturnType<typeof GameLayerFx>>>,
@@ -26,16 +28,11 @@ export const spawnCraftFx = Effect.fn("spawnCraftFx")(function* ({
 	readonly quantity?: number;
 }) {
 	return yield* spawnItemFx({
-		id: `runtime:${itemUid}`,
 		itemUid,
-		location: {
-			position: {
-				x: 0,
-				y: 0,
-			},
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
+		spaceUid: U.home,
+		position: {
+			x: 0,
+			y: 0,
 		},
 	});
 });

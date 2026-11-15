@@ -1,7 +1,5 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { createFileRoute } from "@tanstack/react-router";
-import { Result } from "effect";
-import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
-import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 
 /** The native route owns exact Counter identity encoding for all of its detail descendants. */
 export const createStudioProjectIdCountersCounterUidRouteFn = (
@@ -12,13 +10,10 @@ export const createStudioProjectIdCountersCounterUidRouteFn = (
 	createFileRoute(routeId)({
 		params: {
 			parse: ({ counterUid }) => ({
-				counterUid: Result.getOrThrowWith(
-					decodeRouteIdFn(counterUid),
-					(message) => new Error(message),
-				),
+				counterUid: IdKeySchema.parse(counterUid),
 			}),
 			stringify: ({ counterUid }) => ({
-				counterUid: encodeRouteIdFn(counterUid),
+				counterUid: String(counterUid),
 			}),
 		},
 	});

@@ -4,8 +4,8 @@ import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackg
 export namespace readMaterialUsagesFn {
 	export interface Usage {
 		readonly kind: "item" | "atmosphere";
-		readonly materialUid: string;
-		readonly ownerUid: string;
+		readonly materialUid: number;
+		readonly ownerUid: number;
 		readonly title: string;
 		readonly path: (string | number)[];
 	}
@@ -23,7 +23,7 @@ export const readMaterialUsagesFn = (
 			title: item.title,
 			path: [
 				"items",
-				item.uid,
+				String(item.uid),
 				"artwork",
 				"materialUid",
 			],
@@ -35,7 +35,7 @@ export const readMaterialUsagesFn = (
 			title: `${item.title} · appearance ${index + 1}`,
 			path: [
 				"items",
-				item.uid,
+				String(item.uid),
 				"artwork",
 				"alternatives",
 				index,

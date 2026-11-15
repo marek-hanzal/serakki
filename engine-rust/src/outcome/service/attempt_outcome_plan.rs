@@ -1,37 +1,39 @@
-use serde_json::Value;
-
 use crate::condition::evaluate_condition;
 use crate::engine_error::EngineError;
 use crate::game_config::GameConfig;
-use crate::game_random::SeededRandom;
+use crate::game_random::WorldRandom;
 use crate::game_runtime::RuntimeDraft;
 use crate::outcome::{apply_outcome_plan, try_apply_counter_pulse};
+use crate::outcome_program::{Outcome, OutcomeEntry, OutputTable};
 use crate::outcome_result::OutcomeStatus;
-use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_identity::RuntimeIdAllocator;
 
-fn single_replace_uid(plan: &Value) -> Option<&str> {
-    if plan["type"].as_str() != Some("sequence") || plan.get("available").is_some() {
-        return None;
-    }
-    let [outcome] = plan["outcome"].as_array()?.as_slice() else {
+fn single_replace_uid(plan: &OutputTable) -> Option<u32> {
+    let OutputTable::Sequence { outcome } = plan else {
         return None;
     };
-    if outcome["type"].as_str() != Some("replace") || outcome.get("available").is_some() {
+    let [
+        OutcomeEntry {
+            available: None,
+            outcome: Outcome::Replace { item_uid },
+        },
+    ] = outcome.as_slice()
+    else {
         return None;
-    }
-    outcome["itemUid"].as_str()
+    };
+    Some(*item_uid)
 }
 
-/// One direct action observes a pinned predecessor. A blocked tail discards every sibling
-/// output, while its Interval caller retains the consumed pulse.
+/// World savepoints discard blocked effects while borrowing the one outer RNG.
+/// An Interval retains its already-consumed phase regardless of expected refusal.
 pub fn attempt(
     draft: &mut RuntimeDraft,
     owner_index: usize,
-    plan: &Value,
-    available: Option<&str>,
-    seed: &str,
+    plan: &OutputTable,
+    available: Option<&u32>,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator<'_>,
+    random: &mut WorldRandom,
 ) -> Result<(), EngineError> {
     if !draft.state.items[owner_index].is_available() {
         return Ok(());
@@ -47,21 +49,18 @@ pub fn attempt(
     let owner = &draft.state.items[owner_index];
     if available.is_none()
         && let Some(item_uid) = single_replace_uid(plan)
-        && owner
-            .inventories
-            .as_ref()
-            .is_none_or(|rooms| rooms.is_empty())
-        // The schedule hint alone cannot prove the first occurrence of an aliased ID.
+        && !draft
+            .state
+            .spaces
+            .iter()
+            .any(|row| row.owner_id == owner.id)
         && draft.find_item_slot(&owner.id, None) == Some(owner_index)
     {
-        if draft
-            .state
-            .space_uid_by_instance
-            .contains_key(&owner.location.space)
+        if draft.state.contains_space(&owner.location.space)
             && let Err(error) = crate::lifecycle_outcome::replace_single_pulse(
                 draft,
                 owner_index,
-                item_uid,
+                &item_uid,
                 config,
                 identity,
             )
@@ -72,7 +71,6 @@ pub fn attempt(
     }
     let owner = owner.clone();
     let mut candidate = draft.fork();
-    let mut random = SeededRandom::new(seed);
     match apply_outcome_plan(
         &mut candidate,
         &draft.state,
@@ -80,7 +78,7 @@ pub fn attempt(
         plan,
         config,
         identity,
-        &mut random,
+        random,
     )? {
         OutcomeStatus::Blocked(_) => return Ok(()),
         OutcomeStatus::Accepted => (),

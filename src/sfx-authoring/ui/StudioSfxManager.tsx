@@ -61,7 +61,7 @@ export const StudioSfxManager = createClientOnlyFn(() => {
 					? undefined
 					: (event, resourceUid) => {
 							event.dataTransfer.effectAllowed = "copy";
-							event.dataTransfer.setData("text/plain", resourceUid);
+							event.dataTransfer.setData("text/plain", String(resourceUid));
 							controller.setDraggedResourceUidFn(resourceUid);
 						}
 			}

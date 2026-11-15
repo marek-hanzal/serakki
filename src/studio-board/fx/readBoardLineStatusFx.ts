@@ -1,6 +1,6 @@
 import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import { Effect } from "effect";
-import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
@@ -15,7 +15,7 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	runtime,
 }: {
-	readonly ownerItemId: IdSchema.Type;
+	readonly ownerItemId: RuntimeIdSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 }) {
 	const owner = yield* readRuntimeItemByIdFx({

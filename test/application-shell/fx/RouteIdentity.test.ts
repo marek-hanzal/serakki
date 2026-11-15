@@ -17,15 +17,15 @@ describe("exact identity route transport", () => {
 	it.each([
 		{
 			projectId: "\ud800",
-			itemUid: "\udc00",
+			itemUid: 1,
 		},
 		{
 			projectId: "..",
-			itemUid: "~percent%\\and/slash",
+			itemUid: 0xffff_ffff,
 		},
 		{
 			projectId: "~literal",
-			itemUid: "\ufffd",
+			itemUid: 101,
 		},
 	])("keeps nested identities %j intact through a real URL and route matching", (params) => {
 		const router = routerFn();
@@ -37,8 +37,7 @@ describe("exact identity route transport", () => {
 			},
 		});
 		const pathname = new URL(location.href, "https://serakki.test").pathname;
-		if (params.projectId.includes(".") || params.itemUid.includes("."))
-			expect(pathname).not.toContain(".");
+		if (params.projectId.includes(".")) expect(pathname).not.toContain(".");
 		const matches = router.matchRoutes(
 			pathname,
 			{},
@@ -59,7 +58,7 @@ describe("exact identity route transport", () => {
 		] as const) {
 			const params = {
 				projectId: "~project",
-				resourceUid: "\udc00",
+				resourceUid: 51,
 				sectionId: "edit",
 			};
 			const location = router.buildLocation({
@@ -80,7 +79,7 @@ describe("exact identity route transport", () => {
 		}
 		const params = {
 			projectId: "~project",
-			spaceUid: "\ud800",
+			spaceUid: 21,
 			sectionId: "board",
 		};
 		const location = router.buildLocation({
@@ -100,11 +99,11 @@ describe("exact identity route transport", () => {
 		).toMatchObject(params);
 	});
 
-	it("keeps creation distinct from editing a saved Space whose identity is new", () => {
+	it("keeps creation distinct from editing a saved Space with a numeric identity", () => {
 		const router = routerFn();
 		const params = {
 			projectId: "project",
-			spaceUid: "new",
+			spaceUid: 22,
 			sectionId: "general",
 		};
 		const edit = router.buildLocation({

@@ -1,13 +1,13 @@
 import { z } from "zod";
 
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 
 /** Canonical project value without duplicated display metadata. */
 export const ProjectRecordSchema = z
 	.object({
-		projectId: IdSchema,
+		projectId: OpaqueIdSchema,
 		config: GameConfigSchema,
 		version: VersionPartsSchema,
 		revision: z.number().int().nonnegative(),

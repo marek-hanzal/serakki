@@ -1,12 +1,10 @@
 import { Effect } from "effect";
 
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-
-import type { IdSchema } from "~/game-value/schema/IdSchema";
+import { RuntimeIdAllocatorFx } from "~/runtime-identity/context/RuntimeIdAllocatorFx";
 
 /**
  * Creates one stable identity for a newly spawned runtime item.
  */
 export const createRuntimeItemIdFx = Effect.fnUntraced(function* () {
-	return `runtime:item:${yield* (yield* RuntimeIdentityFx)}` satisfies IdSchema.Type;
+	return yield* (yield* RuntimeIdAllocatorFx).issue;
 });

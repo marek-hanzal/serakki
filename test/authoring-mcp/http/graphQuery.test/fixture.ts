@@ -1,7 +1,12 @@
 import { Effect } from "effect";
 import { expect } from "vitest";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
+import {
+	createJobTestConfig,
+	JobTestUids,
+	jobTestResources,
+} from "~test/production-job/support/jobTestConfig";
 import { connectMcpClient, createMcpHarness } from "../support/createMcpHarness";
 
 export const toolJsonFn = <T>(result: { content?: unknown; isError?: unknown }): T => {
@@ -12,9 +17,9 @@ export const createGraphDiscoveryFixtureFn = async () => {
 	const harness = await createMcpHarness();
 	const base = createJobTestConfig();
 	const feedLine = {
-		...base.items.forge!.production!.lines[0],
+		...base.items[JobTestUids.forge]!.production!.lines[0],
 		runWhile: undefined,
-		uid: "line:puppy:feed",
+		uid: 501,
 		title: "Feed Puppy",
 		description: "PRIVATE_LINE_DOCUMENT",
 		input: [
@@ -25,7 +30,7 @@ export const createGraphDiscoveryFixtureFn = async () => {
 					distance: "far",
 					selector: {
 						type: "item",
-						itemUid: "fawn",
+						itemUid: 102,
 					},
 				},
 			},
@@ -39,19 +44,24 @@ export const createGraphDiscoveryFixtureFn = async () => {
 			id: "graph-discovery",
 		},
 		items: {
-			puppy: {
-				...base.items.forge,
-				conditions: base.items.water.conditions,
-				uid: "puppy",
+			101: {
+				...base.items[JobTestUids.forge],
+				conditions: timeConditions({
+					daytime: 2001,
+					daytimeRuleSet: 2002,
+					nighttime: 2003,
+					nighttimeRuleSet: 2004,
+				}).conditions,
+				uid: 101,
 				title: "Beagle Puppy",
 				description: "PRIVATE_ITEM_DOCUMENT",
 				interactions: [
 					{
-						uid: "interaction:e8896fdb1d309f0310c18d43",
+						uid: 9001,
 						on: "apply" as const,
 						selector: {
 							type: "item",
-							itemUid: "fawn",
+							itemUid: 102,
 						},
 						dragged: {
 							type: "roll-set",
@@ -84,7 +94,7 @@ export const createGraphDiscoveryFixtureFn = async () => {
 											outcome: [
 												{
 													type: "replace",
-													itemUid: "paired",
+													itemUid: 103,
 												},
 											],
 										},
@@ -94,11 +104,11 @@ export const createGraphDiscoveryFixtureFn = async () => {
 						},
 					},
 					{
-						uid: "interaction:c6f9e7c6530937203d10bac3",
+						uid: 9002,
 						on: "apply" as const,
 						selector: {
 							type: "item",
-							itemUid: "paired",
+							itemUid: 103,
 						},
 						dragged: {
 							type: "roll-set",
@@ -128,24 +138,24 @@ export const createGraphDiscoveryFixtureFn = async () => {
 					lines: [
 						{
 							...feedLine,
-							uid: "line:puppy:feed",
+							uid: 501,
 							runtimeMs: 0,
 							ui: "default",
 						},
 					],
 				},
 			},
-			fawn: {
-				...base.items.water,
-				uid: "fawn",
+			102: {
+				...base.items[JobTestUids.water],
+				uid: 102,
 				title: "Fawn",
 				interactions: [
 					{
-						uid: "interaction:205d72f83b98f9f5ba712be4",
+						uid: 9003,
 						on: "apply" as const,
 						selector: {
 							type: "item",
-							itemUid: "puppy",
+							itemUid: 101,
 						},
 						dragged: {
 							type: "roll-set",
@@ -180,7 +190,7 @@ export const createGraphDiscoveryFixtureFn = async () => {
 											outcome: [
 												{
 													type: "replace",
-													itemUid: "paired",
+													itemUid: 103,
 												},
 											],
 										},
@@ -191,9 +201,9 @@ export const createGraphDiscoveryFixtureFn = async () => {
 					},
 				],
 			},
-			paired: {
-				...base.items.tool,
-				uid: "paired",
+			103: {
+				...base.items[JobTestUids.tool],
+				uid: 103,
 				title: "Beagle Puppy With Fawn",
 			},
 		},

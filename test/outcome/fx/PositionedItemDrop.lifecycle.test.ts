@@ -1,6 +1,6 @@
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -20,7 +20,7 @@ it("preserves a working target while positioned output and independent work fini
 	const base = configFn();
 	const send = ProductionLineSchema.parse({
 		runtimeMs: 100,
-		uid: "send",
+		uid: 601,
 		title: "Send",
 		input: [],
 		outcome: tableFn([
@@ -33,17 +33,17 @@ it("preserves a working target while positioned output and independent work fini
 			outcome: [],
 		},
 		runtimeMs: 100,
-		uid: "work",
+		uid: 602,
 		title: "Work",
 		input: [],
 	});
 	const independent = ProductionLineSchema.parse({
 		...send,
-		uid: "independent",
+		uid: 603,
 		outcome: tableFn([
 			{
-				...untargetedDropFn(1, "home"),
-				itemUid: "output",
+				...untargetedDropFn(1, U.home),
+				itemUid: U.output,
 			},
 		]),
 	});
@@ -51,44 +51,57 @@ it("preserves a working target while positioned output and independent work fini
 		...base,
 		items: {
 			...base.items,
-			source: {
-				...timeConditions,
-				...base.items.source,
+			[U.source]: {
+				...base.items[U.source],
+				...timeConditions({
+					daytime: 1101,
+					daytimeRuleSet: 1102,
+					nighttime: 1103,
+					nighttimeRuleSet: 1104,
+				}),
 				production: {
 					lines: [
 						{
 							...send,
-							uid: "send",
+							uid: 601,
 							runtimeMs: 100,
 							ui: "default",
 						},
 					],
 				},
 			},
-			target: {
-				...timeConditions,
-				...base.items.target,
-
+			[U.target]: {
+				...base.items[U.target],
+				...timeConditions({
+					daytime: 1111,
+					daytimeRuleSet: 1112,
+					nighttime: 1113,
+					nighttimeRuleSet: 1114,
+				}),
 				production: {
 					lines: [
 						{
 							...work,
-							uid: "work",
+							uid: 602,
 							runtimeMs: 1000,
 							ui: "default",
 						},
 					],
 				},
 			},
-			blocker: {
-				...timeConditions,
-				...base.items.blocker,
-
+			[U.blocker]: {
+				...base.items[U.blocker],
+				...timeConditions({
+					daytime: 1121,
+					daytimeRuleSet: 1122,
+					nighttime: 1123,
+					nighttimeRuleSet: 1124,
+				}),
 				production: {
 					lines: [
 						{
 							...independent,
-							uid: "independent",
+							uid: 603,
 							runtimeMs: 100,
 							ui: "default",
 						},
@@ -99,37 +112,23 @@ it("preserves a working target while positioned output and independent work fini
 	});
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			yield* spawnFx(
-				"sender",
-				"source",
-				0,
-				readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-			);
-			yield* spawnFx(
-				"independent",
-				"blocker",
-				2,
-				readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-			);
-			yield* spawnFx("target", "target", 1);
+			const sender = yield* spawnFx(U.source, 0, U.home);
+			const independentOwner = yield* spawnFx(U.blocker, 2, U.home);
+			const target = yield* spawnFx(U.target, 1);
 			yield* startLineFx({
-				ownerItemId: "target",
-				productionUid: "work",
+				ownerItemId: target.id,
+				productionUid: 602,
 			});
 			for (const [ownerItemId, lineUid] of [
 				[
-					"sender",
-					"send",
+					sender.id,
+					601,
 				],
 				[
-					"independent",
-					"independent",
+					independentOwner.id,
+					603,
 				],
-			])
+			] as const)
 				yield* startLineFx({
 					ownerItemId,
 					productionUid: lineUid,
@@ -137,25 +136,35 @@ it("preserves a working target while positioned output and independent work fini
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
-			const store = yield* CommittedTransitionsFx;
-			return yield* store.read;
+			return {
+				target,
+				transition: yield* (yield* CommittedTransitionsFx).read,
+			};
 		}).pipe(
 			useGameFx({
 				config,
 			}),
 		),
 	);
-	expect(result.runtime.jobs).toMatchObject([
+	expect(result.transition.runtime.jobs).toMatchObject([
 		{
-			ownerItemId: "target",
-			productionUid: "work",
+			ownerItemId: result.target.id,
+			productionUid: 602,
 		},
 	]);
-	expect(result.runtime.items.find(({ id }) => id === "target")?.item.uid).toBe("target");
-	expect(result.runtime.items.filter(({ item }) => item.uid === "source")).toHaveLength(2);
-	expect(result.runtime.items.find(({ item }) => item.uid === "result")).toBeUndefined();
-	expect(result.runtime.items.find(({ item }) => item.uid === "output")).toBeDefined();
 	expect(
-		result.events.filter(({ type }) => type === "job:aborted" || type === "item:interacted"),
+		result.transition.runtime.items.find(({ id }) => id === result.target.id)?.item.uid,
+	).toBe(U.target);
+	expect(
+		result.transition.runtime.items.filter(({ item }) => item.uid === U.source),
+	).toHaveLength(2);
+	expect(
+		result.transition.runtime.items.find(({ item }) => item.uid === U.result),
+	).toBeUndefined();
+	expect(result.transition.runtime.items.find(({ item }) => item.uid === U.output)).toBeDefined();
+	expect(
+		result.transition.events.filter(
+			({ type }) => type === "job:aborted" || type === "item:interacted",
+		),
 	).toEqual([]);
 });

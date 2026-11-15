@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { expect, it } from "vitest";
-import { Effect, Random } from "effect";
-import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
+import { Effect } from "effect";
+import {
+	InteractionTestUids as U,
+	createInteractionTestConfig,
+} from "~test/item-apply-receive/support/createInteractionTestConfig";
 
 import { useGameFx } from "~test/support/useGameFx";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
@@ -12,7 +15,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 
 it("keeps paid work through blocked retries and hydration, then completes one step without charging again", async () => {
@@ -23,22 +26,22 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 			height: 1,
 		},
 		rule: {
-			uid: "unused",
+			uid: 601,
 			on: "apply",
 			selector: {
 				type: "item",
-				itemUid: "target",
+				itemUid: U.target,
 			},
 		},
 	});
-	delete config.items.source.interactions;
+	delete config.items[U.source].interactions;
 
-	config.items.source.production = {
+	config.items[U.source].production = {
 		lines: [
 			ProductionLineSchema.parse({
 				...ProductionLineSchema.parse({
 					runtimeMs: 0,
-					uid: "burn",
+					uid: 602,
 					title: "Paid step",
 					input: [
 						{
@@ -47,7 +50,7 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 							query: {
 								selector: {
 									type: "item",
-									itemUid: "output",
+									itemUid: U.output,
 								},
 								distance: "far",
 							},
@@ -73,24 +76,24 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 						],
 					},
 				}),
-				uid: "burn-use",
+				uid: 603,
 				runtimeMs: 100,
 			}),
 		],
 	};
 	config.spaces[0].board = [
 		{
-			itemUid: "source",
+			itemUid: U.source,
 			x: 0,
 			y: 0,
 		},
 		{
-			itemUid: "blocker",
+			itemUid: U.blocker,
 			x: 1,
 			y: 0,
 		},
 		{
-			itemUid: "output",
+			itemUid: U.output,
 			x: 2,
 			y: 0,
 		},
@@ -99,11 +102,11 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 		Effect.gen(function* () {
 			yield* startFx();
 			const original = yield* readRuntimeFx();
-			const mover = original.items.find(({ item }) => item.uid === "source");
+			const mover = original.items.find(({ item }) => item.uid === U.source);
 			assert.ok(mover);
 			yield* startLineFx({
 				ownerItemId: mover.id,
-				productionUid: "burn-use",
+				productionUid: 603,
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 3000,
@@ -116,7 +119,7 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 				0,
 			);
 			assert.equal(
-				first.items.find(({ item }) => item.uid === "output"),
+				first.items.find(({ item }) => item.uid === U.output),
 				undefined,
 			);
 			assert.deepEqual(firstMover.location, mover.location);
@@ -133,32 +136,28 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 			);
 			return {
 				moverId: mover.id,
-				state: StateSchema.parse(
-					fromRuntimeFn({
-						runtime: retried,
-					}),
-				),
+				checkpoint: yield* (yield* RuntimeStoreFx).readCheckpoint,
 			};
 		}).pipe(
 			useGameFx({
 				config,
 			}),
-			Random.withSeed("paid-blocked-move"),
 		),
 	);
 
 	await Effect.runPromise(
 		Effect.gen(function* () {
 			const restored = yield* readRuntimeFx();
+			expect(yield* (yield* RuntimeStoreFx).readCheckpoint).toEqual(blocked.checkpoint);
 			expect(
 				fromRuntimeFn({
 					runtime: restored,
 				}),
-			).toEqual(blocked.state);
+			).toEqual(blocked.checkpoint.state);
 
 			yield* modifyRuntimeFx((runtime) =>
 				Effect.gen(function* () {
-					const wall = runtime.items.find(({ item }) => item.uid === "blocker");
+					const wall = runtime.items.find(({ item }) => item.uid === U.blocker);
 					assert.ok(wall);
 					const removed = yield* forceRemoveRuntimeItemFx({
 						item: wall,
@@ -178,7 +177,7 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 			const completed = yield* readRuntimeFx();
 			assert.equal(completed.jobs.length, 0);
 			assert.equal(
-				completed.items.some(({ item }) => item.uid === "output"),
+				completed.items.some(({ item }) => item.uid === U.output),
 				false,
 			);
 
@@ -193,7 +192,7 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 		}).pipe(
 			useGameFx({
 				config,
-				state: blocked.state,
+				checkpoint: blocked.checkpoint,
 			}),
 		),
 	);

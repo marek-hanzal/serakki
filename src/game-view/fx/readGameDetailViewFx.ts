@@ -326,7 +326,7 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 							},
 			}),
 			counters: Object.entries(retained.counters ?? {}).map(([uid, counter]) => ({
-				uid,
+				uid: Number(uid),
 				value: counter.value,
 				min: counter.min,
 				max: counter.max,

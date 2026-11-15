@@ -48,7 +48,7 @@ const useVisualPreview = ({
 	version,
 	url,
 }: {
-	readonly uid: string;
+	readonly uid: number;
 	readonly version?: string;
 	readonly url?: MediaUrl;
 }): Preview => {

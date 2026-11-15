@@ -5,7 +5,7 @@ import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerPr
 
 import { createGameWorkerPublicationFx } from "~/game-worker/fx/createGameWorkerPublicationFx";
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { startFx } from "~/game-start/fx/startFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
@@ -31,11 +31,11 @@ describe("Worker publication credit", () => {
 				...authored.atmospheres,
 				{
 					...base,
-					uid: "atmosphere:a",
+					uid: 32,
 				},
 				{
 					...base,
-					uid: "atmosphere:b",
+					uid: 33,
 				},
 			],
 		});
@@ -75,7 +75,7 @@ describe("Worker publication credit", () => {
 								...runtime,
 								atmosphereBySpace: {
 									[space]: {
-										atmosphereUid: "atmosphere:a",
+										atmosphereUid: 32,
 										transition: {
 											fromAtmosphereUid: base.uid,
 											elapsed: 0.5,
@@ -92,32 +92,37 @@ describe("Worker publication credit", () => {
 				createGameWorkerPublicationFx({
 					session,
 					config,
-					readSessionFn: (runtime) => ({
-						statusRevision: 0,
-						lifecycle: "active",
-						playback: {
-							revision: 0,
-							mode: "manual",
-							paused: true,
-							running: false,
-							speedMultiplier: 1,
-						},
-						persistence: {
-							enabled: false,
-							dirty: false,
-							writePending: false,
-							durableThroughSequence: null,
-						},
-						worldTime: runtime.time,
-						currentSpace: runtime.currentSpace,
-						currentSpaceUid: runtime.spaceUidByInstance[runtime.currentSpace],
-						currentPlaylistUid: null,
-						entrySeen: false,
-						cheats: {
-							...runtime.cheats,
-							enabled: false,
-						},
-					}),
+					readSessionFn: (runtime) => {
+						const row = runtime.spaces.find(({ id }) => id === runtime.currentSpace);
+						if (row === undefined)
+							throw new Error("Expected initialized publication room");
+						return {
+							statusRevision: 0,
+							lifecycle: "active",
+							playback: {
+								revision: 0,
+								mode: "manual",
+								paused: true,
+								running: false,
+								speedMultiplier: 1,
+							},
+							persistence: {
+								enabled: false,
+								dirty: false,
+								writePending: false,
+								durableThroughSequence: null,
+							},
+							worldTime: runtime.time,
+							currentSpace: runtime.currentSpace,
+							currentSpaceUid: row.activeDef,
+							currentPlaylistUid: null,
+							entrySeen: false,
+							cheats: {
+								...runtime.cheats,
+								enabled: false,
+							},
+						};
+					},
 					readInteractionFn: () => ({
 						captureViewFn: () => null,
 						readViewFx: (runtime) =>
@@ -163,8 +168,8 @@ describe("Worker publication credit", () => {
 						Effect.gen(function* () {
 							let draft = runtime;
 							for (const atmosphereUid of [
-								"atmosphere:b",
-								"atmosphere:a",
+								33,
+								32,
 							])
 								draft = yield* transitionAtmosphereRuntimeFx({
 									runtime: draft,
@@ -188,7 +193,7 @@ describe("Worker publication credit", () => {
 			});
 			const retargeted = environmentFn(frames[1]);
 			expect(retargeted.atmosphereUid).toBe(initial.atmosphereUid);
-			expect(retargeted.transition?.fromAtmosphereUid).toBe("atmosphere:b");
+			expect(retargeted.transition?.fromAtmosphereUid).toBe(33);
 			publication.acknowledgeFn(frames[1].publicationId);
 			await Effect.runPromise(
 				session.runFx(
@@ -227,7 +232,8 @@ describe("Worker publication credit", () => {
 								{
 									type: "space:reset",
 									space,
-									spaceUid: runtime.spaceUidByInstance[space],
+									spaceUid: runtime.spaces.find(({ id }) => id === space)!
+										.activeDef,
 								},
 							],
 						] as const),
@@ -283,7 +289,7 @@ describe("Worker publication credit", () => {
 			const spawned = await fixture.requestFn({
 				op: "cheat.spawnItem",
 				payload: {
-					itemUid: "water",
+					itemUid: U.water,
 				},
 			});
 			if (spawned.op !== "cheat.spawnItem") throw new Error("Unexpected spawn reply.");

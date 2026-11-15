@@ -4,7 +4,6 @@ import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
-import { createRevisionFx } from "~/item-revision/fx/createRevisionFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -24,20 +23,21 @@ const fromStateItemFx = Effect.fnUntraced(function* (state: StateItemSchema.Type
 		id: state.id,
 		item,
 		location: state.location,
-		interactionSequence: state.interactionSequence,
-		inventories: state.inventories,
+		...(state.itemHoldId === undefined
+			? {}
+			: {
+					itemHoldId: state.itemHoldId,
+				}),
 		schedule: state.schedule,
 		counters: state.counters,
-		revision: yield* createRevisionFx(),
+		revision: state.revision,
 	} satisfies RuntimeItemSchema.Type;
 });
 
 /**
  * Hydrates serializable state into one validated runtime.
  *
- * Canonical item definitions are rebound from the loaded config and every item
- * receives a fresh session revision. Persisted identities and job ownership stay
- * stable, but stale command tokens cannot survive a save/load boundary.
+ * Canonical definitions are rebound from immutable Config. Restore issues no IDs.
  */
 export const fromStateFx = Effect.fn("fromStateFx")(function* ({ state: source }: FromStateProps) {
 	const state = yield* match(StateSchema.safeParse(source))
@@ -78,7 +78,7 @@ export const fromStateFx = Effect.fn("fromStateFx")(function* ({ state: source }
 				: {
 						previousSpace: state.previousSpace,
 					}),
-			spaceUidByInstance: state.spaceUidByInstance,
+			spaces: state.spaces,
 			items,
 			jobs: state.jobs,
 		} satisfies RuntimeSchema.Type,
@@ -86,18 +86,18 @@ export const fromStateFx = Effect.fn("fromStateFx")(function* ({ state: source }
 	const config = yield* GameConfigFx;
 	const home = readSpaceInstanceIdFn({
 		spaceUid: config.start.currentSpaceUid,
+		spaces: runtime.spaces,
 	});
 	// Destroying a viewed Inventory must be able to return to this exact initialized instance.
-	if (!Object.hasOwn(runtime.spaceUidByInstance, home))
+	if (home === undefined && runtime.currentSpace !== 0)
 		return yield* new RuntimeInvalidError({
 			result: {
 				issues: [
 					{
 						type: "space:inventory",
-						space: home,
+						space: runtime.currentSpace,
 						path: [
-							"spaceUidByInstance",
-							home,
+							"spaces",
 						],
 						reason: "uninitialized-instance",
 					},

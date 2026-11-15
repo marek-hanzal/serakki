@@ -30,31 +30,31 @@
 			"atMs": 420,
 			"x": 5.5,
 			"y": 3.5,
-			"itemUid": "oevbu0b1hnmrvvosuvi84zjb"
+			"itemUid": 270386249
 		},
 		{
 			"atMs": 600,
 			"x": 5.5,
 			"y": 3.5,
-			"itemUid": "oevbu0b1hnmrvvosuvi84zjb"
+			"itemUid": 270386249
 		},
 		{
 			"atMs": 720,
 			"x": 5.5,
 			"y": 3.5,
-			"itemUid": "oevbu0b1hnmrvvosuvi84zjb"
+			"itemUid": 270386249
 		},
 		{
 			"atMs": 1200,
 			"x": 5.5,
 			"y": 4.5,
-			"itemUid": "yyslxpmdcwfd7y9kx36tqets"
+			"itemUid": 721050122
 		},
 		{
 			"atMs": 1300,
 			"x": 5.5,
 			"y": 4.5,
-			"itemUid": "yyslxpmdcwfd7y9kx36tqets"
+			"itemUid": 721050122
 		},
 		{
 			"atMs": 1450,
@@ -77,5 +77,5 @@
 			"down": false
 		}
 	],
-	"spaceUid": "press-mine-light-reveal"
+	"spaceUid": 447902259
 }

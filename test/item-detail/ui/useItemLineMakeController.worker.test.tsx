@@ -1,3 +1,5 @@
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
+import { JobTestUids } from "~test/production-job/support/jobTestConfig";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -48,7 +50,7 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 			createGameWorkerClientFx({
 				sessionId: crypto.randomUUID(),
 				open: {
-					config: createTickFailureTestConfig(),
+					config: compileGameConfigFn(createTickFailureTestConfig()),
 					initial: {
 						kind: "new",
 					},
@@ -84,7 +86,7 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 		const owner = await client.requestFn({
 			op: "cheat.spawnItem",
 			payload: {
-				itemUid: "forge",
+				itemUid: JobTestUids.forge,
 			},
 		});
 		watch = client.observeDetailFn({

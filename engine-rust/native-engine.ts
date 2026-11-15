@@ -1,12 +1,21 @@
 import { fileURLToPath } from "node:url";
-import { loadNativeRustEngineFn } from "~/game-worker-shadow/fn/loadNativeRustEngineFn";
+import { resolve } from "node:path";
 import { match } from "ts-pattern";
+import { loadNativeGameEngineFx } from "~/game-worker-shadow/fx/loadNativeGameEngineFx";
 
-const artifact = match(process.env.SERAKKI_NATIVE_ENGINE_BINDING)
-	.with(undefined, "rust", () => "../.out/engine-rust/native/serakki-engine.node")
-	.with("cpp", () => "../.out/engine-cpp/native/serakki-engine.node")
+export const nativeBackend = match(process.env.SERAKKI_NATIVE_ENGINE_BINDING)
+	.with(undefined, "rust", () => "rust" as const)
+	.with("cpp", () => "cpp" as const)
 	.otherwise(() => {
 		throw new Error("SERAKKI_NATIVE_ENGINE_BINDING must be rust or cpp");
 	});
-
-export const RustEngine = loadNativeRustEngineFn(fileURLToPath(new URL(artifact, import.meta.url)));
+export const nativeArtifact =
+	process.env.SERAKKI_NATIVE_ENGINE_PATH === undefined
+		? fileURLToPath(
+				new URL(
+					`../.out/engine-${nativeBackend}/native/serakki-engine.node`,
+					import.meta.url,
+				),
+			)
+		: resolve(process.env.SERAKKI_NATIVE_ENGINE_PATH);
+export const nativeEngineFx = loadNativeGameEngineFx(nativeArtifact);

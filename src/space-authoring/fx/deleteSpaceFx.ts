@@ -8,7 +8,7 @@ import { readSpaceDeleteBlockersFn } from "~/space-authoring/fn/readSpaceDeleteB
 /** Rejects referenced spaces before the canonical revision-pinned replacement. */
 export const deleteSpaceFx = Effect.fn("deleteSpaceFx")(function* (
 	project: ProjectPayloadSchema.Type,
-	spaceUid: string,
+	spaceUid: number,
 ) {
 	if (readSpaceDeleteBlockersFn(project.config, spaceUid).length > 0)
 		return yield* Effect.fail(
@@ -17,12 +17,13 @@ export const deleteSpaceFx = Effect.fn("deleteSpaceFx")(function* (
 				message: "This space is still in use.",
 			}),
 		);
+	const config = serializeGameConfigFn(project.config);
 	yield* saveProjectConfigFx({
 		projectId: project.projectId,
 		expectedRevision: project.revision,
 		config: {
-			...serializeGameConfigFn(project.config),
-			spaces: (project.config.spaces ?? []).filter((entry) => entry.uid !== spaceUid),
+			...config,
+			spaces: config.spaces.filter((entry) => entry.uid !== spaceUid),
 		},
 	});
 });

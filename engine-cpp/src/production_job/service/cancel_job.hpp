@@ -4,6 +4,6 @@
 #include "outcome/type/outcome_result.hpp"
 
 namespace serakki {
-[[nodiscard]] std::expected<bool, OutcomeFailure>
-cancel_job(RuntimeDraft &draft, const IdentityText &owner_id, const IdentityText &job_id);
+[[nodiscard]] std::expected<bool, OutcomeFailure> cancel_job(RuntimeDraft &draft,
+                                                             RuntimeId owner_id, RuntimeId job_id);
 } // namespace serakki

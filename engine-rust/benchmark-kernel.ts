@@ -1,68 +1,60 @@
-import { loadNativeRustEngineFn } from "~/game-worker-shadow/fn/loadNativeRustEngineFn";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
-import { Effect, Random, Scheduler } from "effect";
+import { Context, Effect, Layer, Scheduler } from "effect";
 import { z } from "zod";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { createGameWorkerSchedulerFx } from "~/game-worker/fx/createGameWorkerSchedulerFx";
-import { RustAppliedSchema } from "~/game-worker-shadow/schema/RustAppliedSchema";
+import { projectNativeGameEventsFn } from "~/game-worker-shadow/fn/projectNativeGameEventsFn";
+import { loadNativeGameEngineFx } from "~/game-worker-shadow/fx/loadNativeGameEngineFx";
+import type { NativeGameEngine } from "~/game-worker-shadow/type/NativeGameEngine";
+import { NativeCommandReplySchema } from "~/game-worker-shadow/schema/NativeCommandReplySchema";
 import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { summarizeEngineBenchmarkFn } from "~/serakki-utils/fn/summarizeEngineBenchmarkFn";
+import { RuntimeIdAllocatorFx } from "~/runtime-identity/context/RuntimeIdAllocatorFx";
+import { EngineBenchmarkUids } from "~/serakki-utils/constant/EngineBenchmarkUids";
 import { readEngineBenchmarkGameplayFn } from "~/serakki-utils/fn/readEngineBenchmarkGameplayFn";
+import { summarizeEngineBenchmarkFn } from "~/serakki-utils/fn/summarizeEngineBenchmarkFn";
 import { EngineBenchmarkInputSchema } from "~/serakki-utils/schema/EngineBenchmarkInputSchema";
 import { EngineBenchmarkResultSchema } from "~/serakki-utils/schema/EngineBenchmarkResultSchema";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 
 const stepsPerBlock = 50;
 const warmupSteps = 7 * stepsPerBlock;
 const measuredSteps = 14 * stepsPerBlock;
-const seed = "engine-benchmark:998:paired";
-const namespace = "benchmark:measure";
 const preferences = {
 	simpleMode: false,
 	cheats: false,
 } as const;
-const operation = JSON.stringify({
-	op: "simulation.advance",
-	payload: {
-		steps: 1,
-	},
+const encoder = new TextEncoder();
+const decoder = new TextDecoder("utf8", {
+	fatal: true,
 });
+const operation = encoder.encode(
+	JSON.stringify({
+		op: "simulation.advance",
+		payload: {
+			steps: 1,
+		},
+		measure: true,
+	}),
+);
 const outcome = {
 	kind: "ok",
-	result: {
-		op: "simulation.advance",
-		value: {
-			steps: 1,
-			simulatedMs: SimulationStepMs,
-		},
-	},
+	result: null,
 } as const;
-const measuredSchema = z.strictObject({
-	coreMs: z.number().nonnegative(),
-	applied: RustAppliedSchema,
-});
 const preparedSchema = EngineBenchmarkInputSchema.extend({
-	checkpoint: z.strictObject({
-		sequence: z.number().int().nonnegative(),
-		state: StateSchema,
-	}),
-	revisions: z.record(z.string(), z.string()),
+	checkpoint: CheckpointSchema,
 	metadata: EngineBenchmarkResultSchema.pick({
 		spaces: true,
 		items: true,
@@ -75,32 +67,38 @@ const preparedSchema = EngineBenchmarkInputSchema.extend({
 		worldHash: true,
 		gameplay: true,
 	}),
-	slots: z.array(
-		z.strictObject({
-			size: z.number().int(),
-			hubs: z.number().int(),
-		}),
-	),
+	cohort: z.strictObject({
+		size: z.number().int().nonnegative(),
+		hubs: z.number().int().nonnegative(),
+	}),
 });
 type Prepared = z.infer<typeof preparedSchema>;
-const hashFn = (value: string) => createHash("sha256").update(value).digest("hex");
-const stateHashFn = (state: StateSchema.Type) => {
-	// JSON key order is transport spelling, not an engine value. Use one key dictionary
-	// for all object levels; array/identity order remains exact.
+const hashFn = (value: unknown) => {
+	// Object key spelling is transport detail; array, identity and event order remain exact.
 	const keys = new Set<string>();
-	JSON.stringify(state, (_key, value: unknown) => {
-		if (value !== null && typeof value === "object" && !Array.isArray(value))
-			for (const key of Object.keys(value)) keys.add(key);
-		return value;
+	JSON.stringify(value, (_key, entry: unknown) => {
+		if (entry !== null && typeof entry === "object" && !Array.isArray(entry))
+			for (const key of Object.keys(entry)) keys.add(key);
+		return entry;
 	});
-	return hashFn(
-		JSON.stringify(
-			state,
-			[
-				...keys,
-			].sort(),
-		),
-	);
+	return createHash("sha256")
+		.update(
+			JSON.stringify(
+				value,
+				[
+					...keys,
+				].sort(),
+			),
+		)
+		.digest("hex");
+};
+const decodeFn = (bytes: Uint8Array): unknown => JSON.parse(decoder.decode(bytes));
+const readReplyFn = (raw: unknown) => {
+	const parsed = NativeCommandReplySchema.parse(raw);
+	assert.deepEqual(parsed, raw, "Benchmark reader repaired an observed reply");
+	assert.deepEqual(parsed.outcome, outcome);
+	assert.notEqual(parsed.coreMs, undefined, "Measured native command omitted coreMs");
+	return parsed;
 };
 const emptyWorkFn = () => ({
 	moves: 0,
@@ -108,42 +106,37 @@ const emptyWorkFn = () => ({
 	jobs: 0,
 	hits: 0,
 });
-const readWorkFn = (events: RustAppliedSchema.Type["events"]) => {
+const workEventSchema = z
+	.object({
+		type: z.string(),
+	})
+	.loose();
+const workCounterSchema = z.object({
+	counterUid: z.number(),
+	state: z.object({
+		value: z.number(),
+	}),
+	previous: z.object({
+		value: z.number(),
+	}),
+});
+const readWorkFn = (events: readonly unknown[]) => {
 	const work = emptyWorkFn();
 	for (const event of events) {
-		work.moves += Number(event.type === "item:moved");
-		work.interactions += Number(event.type === "item:interacted");
-		work.jobs += Number(event.type === "job:completed");
-		if (event.type === "counter:changed" && event.counterUid === "hits")
-			work.hits += Math.max(0, event.state.value - event.previous.value);
+		const parsed = workEventSchema.parse(event);
+		work.moves += Number(parsed.type === "item:moved");
+		work.interactions += Number(parsed.type === "item:interacted");
+		work.jobs += Number(parsed.type === "job:completed");
+		if (parsed.type === "counter:changed") {
+			const counter = workCounterSchema.parse(event);
+			if (counter.counterUid === EngineBenchmarkUids.counters.hits)
+				work.hits += Math.max(0, counter.state.value - counter.previous.value);
+		}
 	}
 	return work;
 };
-const readMeasuredFn = (source: string) => {
-	const raw: unknown = JSON.parse(source);
-	const parsed = measuredSchema.parse(raw);
-	assert.deepEqual(parsed, raw, "Benchmark reader repaired an observed engine value");
-	assert.equal(parsed.applied.outcome.kind, "ok", JSON.stringify(parsed.applied.outcome));
-	return parsed;
-};
-const nativeFx = (input: Prepared) =>
-	Effect.acquireRelease(
-		Effect.sync(() => {
-			return loadNativeRustEngineFn(process.argv[5]).fromBootstrapFn(
-				JSON.stringify({
-					checkpoint: input.checkpoint,
-					config: input.config,
-					preferences,
-					revisions: input.revisions,
-					seed,
-					identityNamespace: namespace,
-				}),
-			);
-		}),
-		(engine) => Effect.sync(() => engine.free()),
-	);
 
-/** The existing benchmark's one batched paid setup becomes a frozen common input. */
+/** The existing single batched paid setup publishes one exact continuation checkpoint. */
 const prepareFx = (input: EngineBenchmarkInputSchema.Type) =>
 	Effect.gen(function* () {
 		const config = prepareGameConfigFn(input.config);
@@ -159,7 +152,6 @@ const prepareFx = (input: EngineBenchmarkInputSchema.Type) =>
 			JSON.stringify(diagnostics),
 		);
 		const scheduler = yield* createGameWorkerSchedulerFx();
-		let identity = 0;
 		return yield* Effect.gen(function* () {
 			yield* startFx();
 			yield* modifyRuntimeFx((runtime) =>
@@ -185,25 +177,22 @@ const prepareFx = (input: EngineBenchmarkInputSchema.Type) =>
 				}),
 			);
 			const runtime = yield* readRuntimeFx();
-			const store = yield* CommittedTransitionsFx;
-			const transition = yield* store.read;
+			const store = yield* RuntimeStoreFx;
+			const checkpoint = yield* store.readCheckpoint;
 			const hubs = new Set(
-				input.hubUids.map((spaceUid) =>
-					readSpaceInstanceIdFn({
-						spaceUid,
-					}),
-				),
+				runtime.spaces
+					.filter(
+						({ ownerId, creatingDef, id }) =>
+							ownerId === 0 &&
+							input.hubUids.includes(creatingDef) &&
+							id !== runtime.currentSpace,
+					)
+					.map(({ id }) => id),
 			);
-			hubs.delete(runtime.currentSpace);
-			const slots = [
-				{
-					size: Object.keys(runtime.spaceUidByInstance).length,
-					hubs: hubs.size,
-				},
-			];
 			if (input.gameplay === undefined)
 				assert.equal(
-					input.config.items["stress:lifetime:0"].interval?.[0].intervalMs,
+					input.config.items[EngineBenchmarkUids.items.lifetime_0].interval?.[0]
+						.intervalMs,
 					7 * SimulationStepMs,
 				);
 			const population =
@@ -222,23 +211,16 @@ const prepareFx = (input: EngineBenchmarkInputSchema.Type) =>
 			}
 			const current = config.spaces[input.current];
 			assert.ok(current);
+			const { currentSpaceUid: _viewpoint, ...start } = input.config.start;
 			return preparedSchema.parse({
 				...input,
-				checkpoint: {
-					sequence: transition.sequence,
-					state: fromRuntimeFn({
-						runtime,
-					}),
+				checkpoint,
+				cohort: {
+					size: runtime.spaces.length,
+					hubs: hubs.size,
 				},
-				revisions: Object.fromEntries(
-					runtime.items.map(({ id, revision }) => [
-						id,
-						revision,
-					]),
-				),
-				slots,
 				metadata: {
-					spaces: config.spaces.length,
+					spaces: runtime.spaces.length,
 					items: runtime.items.length,
 					activeOwners: runtime.items.filter(
 						({ item }) => item.interval !== undefined || item.production !== undefined,
@@ -248,17 +230,14 @@ const prepareFx = (input: EngineBenchmarkInputSchema.Type) =>
 					).length,
 					currentGeometry: `${current.width}×${current.height}`,
 					backgroundHubs: hubs.size,
-					hubSlots: slots.map(({ hubs }) => hubs),
+					hubSlots: [
+						hubs.size,
+					],
 					geometry,
-					worldHash: hashFn(
-						JSON.stringify({
-							...input.config,
-							start: {
-								...input.config.start,
-								currentSpaceUid: "ignored-for-paired-world-hash",
-							},
-						}),
-					),
+					worldHash: hashFn({
+						...input.config,
+						start,
+					}),
 					...(population === undefined
 						? {}
 						: {
@@ -270,143 +249,227 @@ const prepareFx = (input: EngineBenchmarkInputSchema.Type) =>
 			Effect.provide(
 				GameRuntimeLayerFx({
 					config,
+					random: [
+						1,
+						2,
+						3,
+						4,
+					],
 					cheatsEnabledFx: Effect.succeed(preferences.cheats),
 				}),
 			),
-			Effect.provideService(
-				RuntimeIdentityFx,
-				Effect.sync(() => `benchmark:998:${++identity}`),
-			),
 			Effect.provideService(Scheduler.Scheduler, scheduler),
-			Random.withSeed("engine-benchmark:998"),
 		);
 	});
 
-/** Every backend resumes the same receipt once; no measured step is rebased. */
-const runCycleFx = (input: Prepared, mode: "ts" | "rust" | "cpp" | "parity") =>
-	Effect.gen(function* () {
-		const acquiredAt = performance.now();
-		const config = prepareGameConfigFn(input.config);
-		let hydrated = 0;
-		const initialRuntime = yield* fromStateFx({
-			state: input.checkpoint.state,
-		}).pipe(
-			Effect.provideService(GameConfigFx, config),
-			Effect.provideService(
-				RuntimeIdentityFx,
-				Effect.sync(() => {
-					const saved = input.checkpoint.state.items[hydrated++];
-					assert.ok(saved);
-					const revision = input.revisions[saved.id];
-					assert.ok(revision);
-					assert.ok(revision.startsWith("revision:"));
-					return revision.slice("revision:".length);
-				}),
-			),
-		);
-		assert.equal(hydrated, input.checkpoint.state.items.length);
-		assert.deepEqual(
-			Object.fromEntries(
-				initialRuntime.items.map(({ id, revision }) => [
-					id,
-					revision,
-				]),
-			),
-			input.revisions,
-			"Both kernels must resume the exact same revision map",
-		);
-		assert.deepEqual(
-			fromRuntimeFn({
-				runtime: initialRuntime,
-			}),
-			input.checkpoint.state,
-		);
-		const tsRestoreMs = performance.now() - acquiredAt;
-		const nativeAt = performance.now();
-		const native = mode === "ts" ? undefined : yield* nativeFx(input);
-		if (native !== undefined) {
-			const checkpoint: unknown = JSON.parse(native.checkpoint_json());
-			assert.deepEqual(checkpoint, input.checkpoint);
+interface StepSample {
+	readonly measured: NativeCommandReplySchema.Type;
+	readonly adapterMs: number;
+	readonly outputBytes: number;
+	readonly checkpoint?: CheckpointSchema.Type;
+}
+
+/** The actual native byte call and optional snapshot are timed before schema inspection. */
+const measureNativeFx = (native: NativeGameEngine, boundary: "command" | "snapshot") =>
+	Effect.sync((): StepSample => {
+		const at = performance.now();
+		const reply = native.command(operation),
+			raw = decodeFn(reply);
+		let outputBytes = reply.byteLength,
+			snapshot: unknown;
+		if (boundary === "snapshot") {
+			const state = native.snapshot();
+			snapshot = decodeFn(state);
+			outputBytes += state.byteLength;
 		}
-		const startupMs =
-			mode === "rust" || mode === "cpp" ? performance.now() - nativeAt : tsRestoreMs;
+		const adapterMs = performance.now() - at;
+		return {
+			measured: readReplyFn(raw),
+			adapterMs,
+			outputBytes,
+			checkpoint: snapshot === undefined ? undefined : CheckpointSchema.parse(snapshot),
+		};
+	});
+
+/** TS keeps its canonical transaction timer separate from the explicit byte/value projection. */
+const measureTsFx = (
+	boundary: "command" | "snapshot",
+	store: RuntimeStoreFx.Service,
+	transitions: CommittedTransitionsFx.Service,
+	allocator: RuntimeIdAllocatorFx.Service,
+) =>
+	Effect.gen(function* () {
+		const at = performance.now();
+		decodeFn(operation);
+		const coreAt = performance.now();
+		yield* advanceRuntimeElapsedFx({
+			elapsedMs: SimulationStepMs,
+		});
+		const coreMs = performance.now() - coreAt;
+		const transition = yield* transitions.read;
+		const reply = encoder.encode(
+			JSON.stringify({
+				sequence: transition.sequence,
+				identityCursor: yield* allocator.readCursor,
+				events: projectNativeGameEventsFn(transition.events),
+				outcome,
+				coreMs,
+			}),
+		);
+		const raw = decodeFn(reply);
+		let outputBytes = reply.byteLength,
+			snapshot: unknown;
+		if (boundary === "snapshot") {
+			const state = encoder.encode(JSON.stringify(yield* store.readCheckpoint));
+			snapshot = decodeFn(state);
+			outputBytes += state.byteLength;
+		}
+		const adapterMs = performance.now() - at;
+		return {
+			measured: readReplyFn(raw),
+			adapterMs,
+			outputBytes,
+			checkpoint: snapshot === undefined ? undefined : CheckpointSchema.parse(snapshot),
+		} satisfies StepSample;
+	});
+
+/** Each fresh backend resumes all four checkpoint owners; no ID/RNG reset occurs after setup. */
+const runCycleFx = (
+	input: Prepared,
+	mode: "ts" | "rust" | "cpp" | "parity" | "verify",
+	boundary: "command" | "snapshot",
+	verificationSteps: number,
+) =>
+	Effect.gen(function* () {
+		const config = prepareGameConfigFn(input.config);
+		const nativeAt = performance.now();
+		const native =
+			mode === "ts"
+				? undefined
+				: yield* Effect.acquireRelease(
+						loadNativeGameEngineFx(process.argv[5]).pipe(
+							Effect.map(({ createFn }) =>
+								createFn(
+									encoder.encode(
+										JSON.stringify({
+											config: readCoreGameConfigFn(config),
+											preferences,
+											initial: {
+												kind: "restore",
+												checkpoint: input.checkpoint,
+											},
+										}),
+									),
+								),
+							),
+						),
+						(engine) => Effect.sync(() => engine.free()),
+					);
+		if (native)
+			assert.deepEqual(
+				decodeFn(native.snapshot()),
+				input.checkpoint,
+				"Native restore changed the common checkpoint",
+			);
+		const nativeStartupMs = performance.now() - nativeAt;
+		const acquiredAt = performance.now();
 		const scheduler = yield* createGameWorkerSchedulerFx();
-		let identity = 0;
+		const sampler = yield* Effect.gen(function* () {
+			if (mode === "rust" || mode === "cpp") {
+				assert.ok(native);
+				const engine = native;
+				return {
+					sampleFx: measureNativeFx(engine, boundary),
+					readCheckpointFx: Effect.sync(() =>
+						CheckpointSchema.parse(decodeFn(engine.snapshot())),
+					),
+					startupMs: nativeStartupMs,
+				};
+			}
+			// Build TS services only for the TS reference. The current Scope pins their lifetime through the loop.
+			const services = yield* Layer.build(
+				GameRuntimeLayerFx({
+					config,
+					checkpoint: input.checkpoint,
+					cheatsEnabledFx: Effect.succeed(preferences.cheats),
+				}),
+			).pipe(Effect.provideService(Scheduler.Scheduler, scheduler));
+			const store = Context.get(services, RuntimeStoreFx),
+				transitions = Context.get(services, CommittedTransitionsFx),
+				allocator = Context.get(services, RuntimeIdAllocatorFx);
+			assert.deepEqual(
+				yield* store.readCheckpoint,
+				input.checkpoint,
+				"TS restore changed the common checkpoint",
+			);
+			return {
+				sampleFx: measureTsFx(boundary, store, transitions, allocator).pipe(
+					Effect.provide(services),
+					Effect.provideService(Scheduler.Scheduler, scheduler),
+				),
+				readCheckpointFx: store.readCheckpoint,
+				startupMs: performance.now() - acquiredAt,
+			};
+		});
 		return yield* Effect.gen(function* () {
-			const store = yield* CommittedTransitionsFx;
-			const coreSamples: number[] = [];
-			const adapterSamples: number[] = [];
+			const startupMs = sampler.startupMs;
+			const coreSamples: number[] = [],
+				adapterSamples: number[] = [],
+				batchSizes: number[] = [],
+				hubBatches: number[] = [];
 			const blocks: EngineBenchmarkResultSchema.Type["blocks"] = [];
-			const batchSizes: number[] = [];
-			const hubBatches: number[] = [];
 			let blockWork = emptyWorkFn();
 			const work = emptyWorkFn();
-			let state = input.checkpoint.state;
-			let bytes = 0;
-			for (let step = 0; step < warmupSteps + measuredSteps; step++) {
-				const slot = input.slots[0];
-				assert.ok(slot);
-				let measured: z.infer<typeof measuredSchema>;
-				let adapterMs: number;
-				let outputBytes: number;
-				if (mode === "rust" || mode === "cpp") {
+			let checkpoint = input.checkpoint,
+				bytes = 0;
+			const verifying = mode === "parity" || mode === "verify";
+			const totalSteps = mode === "verify" ? verificationSteps : warmupSteps + measuredSteps;
+			for (let step = 0; step < totalSteps; step++) {
+				const sample = yield* sampler.sampleFx;
+				const { measured, adapterMs, outputBytes } = sample;
+				if (sample.checkpoint !== undefined) checkpoint = sample.checkpoint;
+				if (verifying) {
 					assert.ok(native);
-					const at = performance.now();
-					const source = native.apply_measured_json(operation);
-					const raw: unknown = JSON.parse(source);
-					adapterMs = performance.now() - at;
-					outputBytes = Buffer.byteLength(source);
-					measured = measuredSchema.parse(raw);
-				} else {
-					const at = performance.now();
-					yield* advanceRuntimeElapsedFx({
-						elapsedMs: SimulationStepMs,
-					});
-					const coreMs = performance.now() - at;
-					const transition = yield* store.read;
-					const source = JSON.stringify({
-						coreMs,
-						applied: {
-							sequence: input.checkpoint.sequence + transition.sequence,
-							state: fromRuntimeFn({
-								runtime: transition.runtime,
-							}),
-							events: transition.events,
-							outcome,
-						},
-					});
-					const raw: unknown = JSON.parse(source);
-					adapterMs = performance.now() - at;
-					outputBytes = Buffer.byteLength(source);
-					measured = measuredSchema.parse(raw);
-					if (mode === "parity") {
-						assert.deepEqual(measured, raw, "Benchmark reader repaired the TS output");
-						assert.ok(native);
-						const observed = readMeasuredFn(native.apply_measured_json(operation));
-						assert.deepEqual(
-							observed.applied,
-							measured.applied,
-							`${input.name}: full step ${step + 1}`,
-						);
-					}
+					const observedSample = yield* measureNativeFx(native, boundary);
+					const observed = observedSample.measured;
+					const { coreMs: _nativeTime, ...nativeValue } = observed,
+						{ coreMs: _tsTime, ...tsValue } = measured;
+					assert.deepEqual(
+						nativeValue,
+						tsValue,
+						`${input.name}: complete ordered reply at step ${step + 1}`,
+					);
+					checkpoint = yield* sampler.readCheckpointFx;
+					assert.deepEqual(
+						observedSample.checkpoint ?? decodeFn(native.snapshot()),
+						checkpoint,
+						`${input.name}: complete checkpoint at step ${step + 1}`,
+					);
 				}
-				assert.equal(
-					measured.applied.outcome.kind,
-					"ok",
-					JSON.stringify(measured.applied.outcome),
-				);
-				state = measured.applied.state;
-				if (step < warmupSteps) {
-					if ((step + 1) % stepsPerBlock === 0)
-						console.error(`${input.name}/${mode}: warmup ${step + 1}/${warmupSteps}`);
+				const activity = readWorkFn(measured.events);
+				if (mode === "verify") {
+					for (const key of [
+						"moves",
+						"interactions",
+						"jobs",
+						"hits",
+					] as const)
+						work[key] += activity[key];
 					continue;
 				}
+				if (step < warmupSteps) {
+					if ((step + 1) % stepsPerBlock === 0)
+						console.error(
+							`${input.name}/${mode}/${boundary}: warmup ${step + 1}/${warmupSteps}`,
+						);
+					continue;
+				}
+				assert.ok(measured.coreMs !== undefined);
 				coreSamples.push(measured.coreMs);
 				adapterSamples.push(adapterMs);
-				batchSizes.push(slot.size);
-				hubBatches.push(slot.hubs);
+				batchSizes.push(input.cohort.size);
+				hubBatches.push(input.cohort.hubs);
 				bytes += outputBytes;
-				const activity = readWorkFn(measured.applied.events);
 				for (const key of [
 					"moves",
 					"interactions",
@@ -417,8 +480,10 @@ const runCycleFx = (input: Prepared, mode: "ts" | "rust" | "cpp" | "parity") =>
 					blockWork[key] += activity[key];
 				}
 				if (coreSamples.length % stepsPerBlock !== 0) continue;
+				// Hot runs capture population only outside the timed interval at block boundaries.
+				if (boundary === "command") checkpoint = yield* sampler.readCheckpointFx;
 				assert.equal(
-					state.items.length,
+					checkpoint.state.items.length,
 					input.metadata.items,
 					"Fixture population changed",
 				);
@@ -428,15 +493,22 @@ const runCycleFx = (input: Prepared, mode: "ts" | "rust" | "cpp" | "parity") =>
 					samples,
 					batchSizes: batchSizes.slice(-stepsPerBlock),
 					hubBatches: hubBatches.slice(-stepsPerBlock),
-					items: state.items.length,
-					jobs: state.jobs.length,
+					items: checkpoint.state.items.length,
+					jobs: checkpoint.state.jobs.length,
 					work: blockWork,
 				});
 				blockWork = emptyWorkFn();
-				console.error(
-					`${input.name}/${mode}: block ${blocks.length}/14; core ${blocks.at(-1)?.mean.toFixed(2)} ms`,
-				);
+				console.error(`${input.name}/${mode}/${boundary}: block ${blocks.length}/14`);
 			}
+			checkpoint = yield* sampler.readCheckpointFx;
+			if (mode === "verify")
+				return {
+					backend: mode,
+					status: "PASS",
+					steps: totalSteps,
+					checkpoint,
+					work,
+				};
 			for (const cycle of [
 				blocks.slice(0, 7),
 				blocks.slice(7),
@@ -453,6 +525,7 @@ const runCycleFx = (input: Prepared, mode: "ts" | "rust" | "cpp" | "parity") =>
 					);
 			return {
 				backend: mode,
+				boundary,
 				core: EngineBenchmarkResultSchema.parse({
 					...input.metadata,
 					name: input.name,
@@ -463,7 +536,7 @@ const runCycleFx = (input: Prepared, mode: "ts" | "rust" | "cpp" | "parity") =>
 					startupMs,
 					warmupSteps,
 					measuredSteps,
-					finalStateHash: stateHashFn(state),
+					finalCheckpointHash: hashFn(checkpoint),
 					work,
 					blocks,
 					...summarizeEngineBenchmarkFn(coreSamples, SimulationStepMs),
@@ -474,21 +547,7 @@ const runCycleFx = (input: Prepared, mode: "ts" | "rust" | "cpp" | "parity") =>
 					bytes,
 				},
 			};
-		}).pipe(
-			Effect.provide(
-				GameRuntimeLayerFx({
-					config,
-					initialRuntime,
-					cheatsEnabledFx: Effect.succeed(preferences.cheats),
-				}),
-			),
-			Effect.provideService(
-				RuntimeIdentityFx,
-				Effect.sync(() => `${namespace}:${++identity}`),
-			),
-			Effect.provideService(Scheduler.Scheduler, scheduler),
-			Random.withSeed(seed),
-		);
+		});
 	});
 
 const mode = z
@@ -498,14 +557,27 @@ const mode = z
 		"rust",
 		"cpp",
 		"parity",
+		"verify",
 	])
 	.parse(process.argv[2]);
+const boundary = z
+	.enum([
+		"command",
+		"snapshot",
+	])
+	.parse(process.argv[6] ?? "command");
+const verificationSteps = z.coerce
+	.number()
+	.int()
+	.positive()
+	.max(warmupSteps + measuredSteps)
+	.parse(process.argv[7] ?? 30);
 const raw: unknown = JSON.parse(await readFile(process.argv[3], "utf8"));
 const result = await Effect.runPromise(
 	Effect.scoped(
 		Effect.gen(function* () {
 			if (mode === "prepare") return yield* prepareFx(EngineBenchmarkInputSchema.parse(raw));
-			return yield* runCycleFx(preparedSchema.parse(raw), mode);
+			return yield* runCycleFx(preparedSchema.parse(raw), mode, boundary, verificationSteps);
 		}),
 	),
 );

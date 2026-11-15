@@ -10,7 +10,7 @@ export const readBoardGeometryFx = Effect.fnUntraced(function* ({
 	space,
 }: {
 	readonly runtime: RuntimeSchema.Type;
-	readonly space: string;
+	readonly space: number;
 }) {
 	const geometry = readBoardGeometryFn({
 		config: yield* GameConfigFx,
@@ -20,7 +20,7 @@ export const readBoardGeometryFx = Effect.fnUntraced(function* ({
 	if (geometry === undefined)
 		return yield* new SpaceNotFoundError({
 			space,
-			spaceUid: runtime.spaceUidByInstance[space],
+			spaceUid: runtime.spaces.find(({ id }) => id === space)?.activeDef,
 		});
 	return geometry;
 });

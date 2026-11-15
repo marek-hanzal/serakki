@@ -10,7 +10,8 @@ pub struct Position {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BoardLocation {
-    pub space: String,
+    #[serde(deserialize_with = "crate::runtime_identity::deserialize_runtime_id")]
+    pub space: u64,
     pub position: Position,
 }
 

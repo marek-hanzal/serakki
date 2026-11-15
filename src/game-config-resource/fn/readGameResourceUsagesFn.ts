@@ -1,7 +1,6 @@
 import { readMaterialTextureChannelsFn } from "~/artwork-material/fn/readMaterialTextureChannelsFn";
 import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
 import { CursorSlotLabels } from "~/game-config/constant/CursorSlotLabels";
-import { Order } from "effect";
 import { match, P } from "ts-pattern";
 
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -13,7 +12,7 @@ import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMateria
 export namespace readGameResourceUsagesFn {
 	export type Usage =
 		| {
-				readonly resourceUid: string;
+				readonly resourceUid: number;
 				readonly resourceType: "artwork" | "image" | "music" | "sfx" | "material";
 				readonly owner: "project";
 				readonly ownerLabel: "Project";
@@ -23,11 +22,11 @@ export namespace readGameResourceUsagesFn {
 				readonly optional?: true;
 		  }
 		| {
-				readonly resourceUid: string;
+				readonly resourceUid: number;
 				readonly resourceType: "artwork" | "image";
 				readonly owner: "item";
-				readonly ownerId: string;
-				readonly ownerUid: string;
+				readonly ownerId: number;
+				readonly ownerUid: number;
 				readonly ownerLabel: string;
 				readonly roleLabel: string;
 				readonly path: DiagnosticPathSchema.Type;
@@ -43,7 +42,7 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 		text: string,
 		path: DiagnosticPathSchema.Type,
 		label: string,
-		itemUid?: string,
+		itemUid?: number,
 	) => {
 		const item = itemUid === undefined ? undefined : config.itemById.get(itemUid);
 		if (itemUid !== undefined && item === undefined) return;
@@ -125,7 +124,7 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 		],
 	});
 	for (const [playlistUid, playlist] of Object.entries(config.music?.playlists ?? {}).sort(
-		([left], [right]) => Order.String(left, right),
+		([left], [right]) => Number(left) - Number(right),
 	)) {
 		playlist.tracks.forEach((resourceUid, index) => {
 			usages.push({
@@ -162,9 +161,11 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 	}
 	config.materials.forEach((material, index) => {
 		if (material.baked !== undefined)
-			for (const channel of readMaterialTextureChannelsFn(material))
+			for (const channel of readMaterialTextureChannelsFn(material)) {
+				const resourceUid = readMaterialBakeResourceUidFn(material, channel);
+				if (resourceUid === undefined) continue;
 				usages.push({
-					resourceUid: readMaterialBakeResourceUidFn(material.uid, channel),
+					resourceUid,
 					resourceType: "material",
 					owner: "project",
 					ownerLabel: "Project",
@@ -175,6 +176,7 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 					],
 					optional: channel === "transmission" ? undefined : true,
 				});
+			}
 		usages.push({
 			resourceUid: material.artworkUid,
 			resourceType: "artwork",
@@ -227,15 +229,15 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 				],
 			});
 	});
-	for (const [itemUid, item] of Array.from(config.itemById.entries()).sort(([left], [right]) =>
-		Order.String(left, right),
+	for (const [itemUid, item] of Array.from(config.itemById.entries()).sort(
+		([left], [right]) => left - right,
 	)) {
 		if (item.description?.trim())
 			addMarkdownFn(
 				item.description,
 				[
 					"items",
-					itemUid,
+					String(itemUid),
 					"description",
 				],
 				"Item description",
@@ -253,7 +255,7 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 				roleLabel: `Production artwork: ${production.title}`,
 				path: [
 					"items",
-					itemUid,
+					String(itemUid),
 					"production",
 					"lines",
 					index,

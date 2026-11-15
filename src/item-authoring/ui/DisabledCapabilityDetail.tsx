@@ -18,7 +18,7 @@ export const DisabledCapabilityDetail = ({
 	readonly actionLabel: string;
 	readonly capability: OptionalCapability;
 	readonly icon: LucideIcon;
-	readonly itemUid: string;
+	readonly itemUid: number;
 	readonly size?: "normal" | "large";
 	readonly summary?: string;
 	readonly title: string;

@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { createStudioProjectRoute } from "~/studio-entry/route/createStudioProjectRoute";
+import { createStudioProjectIdItemsItemUidRouteFn } from "~/studio-entry/ui/createStudioProjectIdItemsItemUidRouteFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
@@ -133,10 +135,30 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 		return createElement(Outlet);
 	};
 	const rootRoute = createRootRoute();
+	const projectParams = createStudioProjectRoute("/desktop/studio/$projectId").options.params;
+	const itemParams = createStudioProjectIdItemsItemUidRouteFn(
+		"/desktop/studio/$projectId/items/$itemUid",
+	).options.params;
+	const parseProjectFn = projectParams?.parse;
+	const stringifyProjectFn = projectParams?.stringify;
+	const parseItemFn = itemParams?.parse;
+	const stringifyItemFn = itemParams?.stringify;
+	if (
+		parseProjectFn === undefined ||
+		stringifyProjectFn === undefined ||
+		parseItemFn === undefined ||
+		stringifyItemFn === undefined
+	)
+		throw new Error("Missing native Studio route parameter handlers.");
+
 	const studio = createRoute({
 		getParentRoute: () => rootRoute,
 		path: "/desktop/studio/$projectId",
 		component: Shell,
+		params: {
+			parse: (raw) => parseProjectFn(raw),
+			stringify: (params) => stringifyProjectFn(params),
+		},
 		loader: ({ params }) =>
 			params.projectId === "project-two" ? navigationLoader?.() : undefined,
 	});
@@ -146,11 +168,29 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 			path,
 			component: () => createElement("p", null, path),
 		});
+	const item = createRoute({
+		getParentRoute: () => studio,
+		path: "items/$itemUid",
+		params: {
+			parse: (raw) => parseItemFn(raw),
+			stringify: (params) => stringifyItemFn(params),
+		},
+		component: () => createElement(Outlet),
+	});
+	const itemSection = createRoute({
+		getParentRoute: () => item,
+		path: "detail/$sectionId",
+		component: () => createElement("p", null, "Item section"),
+	});
+
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			studio.addChildren([
 				leaf("draft"),
 				leaf("board"),
+				item.addChildren([
+					itemSection,
+				]),
 			]),
 		]),
 		history: createMemoryHistory({

@@ -1,3 +1,4 @@
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
@@ -31,7 +32,7 @@ const errorMessageFn = (error: unknown) =>
 
 export namespace useCheatItemSpotlightController {
 	export interface Item {
-		readonly itemUid: string;
+		readonly itemUid: IdSchema.Type;
 		readonly sourceUrl: MediaUrl;
 		readonly title: string;
 	}
@@ -49,7 +50,7 @@ export namespace useCheatItemSpotlightController {
 		readonly items: ReadonlyArray<Item>;
 		readonly open: boolean;
 		readonly resetSpawnStatusFn: () => void;
-		readonly selectItemFn: (itemUid: string) => void;
+		readonly selectItemFn: (itemUid: IdSchema.Type) => void;
 		readonly spawnStatus: "error" | "idle" | "pending" | "success";
 		readonly spawnStatusMessage: string;
 	}
@@ -180,7 +181,7 @@ export const useCheatItemSpotlightController = ({
 		owner.phase.set("open");
 	};
 	const selectItemFn = useCallback(
-		(itemUid: string) => {
+		(itemUid: IdSchema.Type) => {
 			if (owner.phase.value !== "open" || !canOpenFn()) return;
 			const origin = readSpawnOriginFn?.();
 			if (origin === null) return;

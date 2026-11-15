@@ -1,5 +1,5 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, type Layer } from "effect";
 
@@ -8,26 +8,55 @@ import type { GameLayerFx } from "~test/support/GameLayerFx";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
+export const DropItemTestUids = {
+	water: 11,
+	stone: 12,
+	portal: 13,
+	home: 21,
+	remote: 22,
+	missingRoom: 23,
+	atmosphere: 31,
+	hero: 41,
+	waterArtwork: 51,
+	stoneArtwork: 52,
+	waterMaterial: 61,
+	stoneMaterial: 62,
+	apply: 201,
+	waterTime: {
+		daytime: 1001,
+		daytimeRuleSet: 1002,
+		nighttime: 1003,
+		nighttimeRuleSet: 1004,
+	},
+	stoneTime: {
+		daytime: 1011,
+		daytimeRuleSet: 1012,
+		nighttime: 1013,
+		nighttimeRuleSet: 1014,
+	},
+} as const;
+const U = DropItemTestUids;
+
 export const configInput = {
 	groups: [],
 	counters: [],
 	materials: [
-		"artwork:water",
-		"artwork:stone",
-	].map((uid) => createTestMaterial(uid, uid)),
+		createTestMaterial(U.waterMaterial, U.waterArtwork, "artwork:water"),
+		createTestMaterial(U.stoneMaterial, U.stoneArtwork, "artwork:stone"),
+	],
 	atmospheres: [
 		{
 			lighting: {
 				shadowCapacity: 1,
 				phases: [],
 			},
-			uid: "atmosphere:default",
+			uid: U.atmosphere,
 			title: "Default",
 		},
 	],
 	cursors: {},
 	resources: {
-		hero: "hero",
+		hero: U.hero,
 	},
 	meta: {
 		id: "game:drop-item",
@@ -39,52 +68,52 @@ export const configInput = {
 	},
 	start: {
 		time: 720,
-		currentSpaceUid: "home",
+		currentSpaceUid: U.home,
 		initialSpaceUids: [
-			"home",
+			U.home,
 		],
 	},
 	items: {
-		water: {
+		[U.water]: {
 			ui: "detail",
 			trigger: "open",
-			...timeConditions,
-			uid: "water",
+			...timeConditions(U.waterTime),
+			uid: U.water,
 			title: "Water",
 			description: "Water",
 			artwork: {
 				scale: 0.8,
-				materialUid: "artwork:water",
+				materialUid: U.waterMaterial,
 			},
 		},
-		stone: {
+		[U.stone]: {
 			ui: "detail",
 			trigger: "open",
-			...timeConditions,
-			uid: "stone",
+			...timeConditions(U.stoneTime),
+			uid: U.stone,
 			title: "Stone",
 			description: "Stone",
 			artwork: {
 				scale: 0.8,
-				materialUid: "artwork:stone",
+				materialUid: U.stoneMaterial,
 			},
 		},
 	},
 	spaces: [
 		{
-			uid: "home",
+			uid: U.home,
 			title: "home",
 			width: 3,
 			height: 2,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: U.atmosphere,
 			board: [],
 		},
 		{
-			uid: "remote",
+			uid: U.remote,
 			title: "remote",
 			width: 3,
 			height: 2,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: U.atmosphere,
 			board: [],
 		},
 	],
@@ -101,16 +130,15 @@ export const interactionConfig = GameConfigSchema.parse({
 	},
 	items: {
 		...configInput.items,
-		water: {
-			...timeConditions,
-			...configInput.items.water,
+		[U.water]: {
+			...configInput.items[U.water],
 			interactions: [
 				{
-					uid: "interaction:4950228fe57ef3e319710f09",
+					uid: U.apply,
 					on: "apply" as const,
 					selector: {
 						type: "item",
-						itemUid: "stone",
+						itemUid: U.stone,
 					},
 					dragged: {
 						type: "roll-set",
@@ -138,35 +166,27 @@ export const interactionConfig = GameConfigSchema.parse({
 	groups: [],
 });
 
-export const sourceLocation = {
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
+export const sourceLocation = (space: RuntimeIdSchema.Type) => ({
+	space,
 	position: {
 		x: 0,
 		y: 0,
 	},
-};
-
-export const emptyLocation = {
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
+});
+export const emptyLocation = (space: RuntimeIdSchema.Type) => ({
+	space,
 	position: {
 		x: 2,
 		y: 1,
 	},
-};
-
-export const occupiedLocation = {
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
+});
+export const occupiedLocation = (space: RuntimeIdSchema.Type) => ({
+	space,
 	position: {
 		x: 1,
 		y: 0,
 	},
-};
+});
 
 export const run = <A, E>(
 	effect: Effect.Effect<A, E, Layer.Success<ReturnType<typeof GameLayerFx>>>,

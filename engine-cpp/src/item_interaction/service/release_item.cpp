@@ -8,18 +8,12 @@ ReleaseResult release_item(RuntimeDraft &draft, const ItemHold &hold) {
     if (!handle)
         return ReleaseNoop{ReleaseNoopReason::source_retired, {}};
     auto item = draft.state.item(*handle);
-    if (!item.hold_id.present())
+    if (!(item.hold_id != 0))
         return ReleaseNoop{ReleaseNoopReason::already_released, {}};
     if (item.hold_id != hold.hold_id)
         return ReleaseNoop{ReleaseNoopReason::successor_owns_hold, item.hold_id};
-    for (std::size_t ordinal = 0; ordinal < draft.state.item_count(); ++ordinal) {
-        const auto alias = draft.state.item_handle(ordinal);
-        auto live = draft.state.item(alias);
-        if (live.id != item.id)
-            continue;
-        live.hold_id = {};
-        write_item(draft, alias, std::move(live));
-    }
+    item.hold_id = 0;
+    write_item(draft, *handle, item);
     return Released{};
 }
 } // namespace serakki

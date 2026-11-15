@@ -13,11 +13,11 @@
 
 namespace serakki {
 void replay_steps(RuntimeDraft &draft, std::uint64_t steps, const GameConfig &config,
-                  RuntimeIdentity &identity, ConditionEvaluator &conditions,
+                  RuntimeIdAllocator &identity, ConditionEvaluator &conditions,
                   MaterialAllocationScratch &materials, MovePathScratch &moves,
-                  EngineProfile *profile, std::uint64_t *tick_counter) {
+                  SeededRandom &random, EngineProfile *profile, std::uint64_t *tick_counter) {
     std::pmr::vector<RuntimeJob> jobs(draft.memory().get());
-    std::pmr::unordered_set<std::string_view> runnable(draft.memory().get());
+    std::pmr::unordered_set<RuntimeId> runnable(draft.memory().get());
     for (std::uint64_t step = 0; step < steps; ++step) {
         const auto tick = tick_counter ? ++*tick_counter : step;
         ProfileScope tick_scope(profile, ProfileOperation::tick, tick);
@@ -29,9 +29,8 @@ void replay_steps(RuntimeDraft &draft, std::uint64_t steps, const GameConfig &co
         runnable.clear();
         for (std::size_t index = 0; index < draft.state.jobs.size(); ++index)
             jobs.push_back(draft.state.jobs.at(index));
-        std::stable_sort(jobs.begin(), jobs.end(), [](const auto &first, const auto &second) {
-            return first.id < second.id;
-        });
+        std::sort(jobs.begin(), jobs.end(),
+                  [](const auto &first, const auto &second) { return first.id < second.id; });
         {
             ProfileScope scope(profile, ProfileOperation::runnable_jobs, tick);
             for (const auto &job : jobs) {
@@ -49,9 +48,9 @@ void replay_steps(RuntimeDraft &draft, std::uint64_t steps, const GameConfig &co
                                                owner.id,    draft.state,    owner.location()};
                 if (!line->run_while.present() ||
                     evaluate_runtime_condition(conditions, line->run_while, context, config).active)
-                    runnable.insert(job.id.text());
+                    runnable.insert(job.id);
                 else
-                    runnable.erase(job.id.text());
+                    runnable.erase(job.id);
             }
             scope.work_units(jobs.size());
         }
@@ -60,17 +59,17 @@ void replay_steps(RuntimeDraft &draft, std::uint64_t steps, const GameConfig &co
             std::uint64_t credited = 0;
             for (std::size_t index = 0; index < draft.state.jobs.size(); ++index) {
                 auto job = draft.state.jobs.at(index);
-                if (!runnable.contains(job.id.text()) || job.remaining_ms == 0)
+                if (!runnable.contains(job.id) || job.remaining_ms == 0)
                     continue;
                 job.remaining_ms = job.remaining_ms <= 100 ? 0 : job.remaining_ms - 100;
-                draft.state.jobs.set(index, std::move(job));
+                draft.state.jobs.set(index, job);
                 draft.touch();
                 ++credited;
             }
             scope.work_units(credited);
         }
         for (const auto &job : jobs) {
-            if (!runnable.contains(job.id.text()) || job.remaining_ms > 100)
+            if (!runnable.contains(job.id) || job.remaining_ms > 100)
                 continue;
             std::optional<RuntimeJob> live;
             for (std::size_t index = 0; index < draft.state.jobs.size(); ++index) {
@@ -82,10 +81,10 @@ void replay_steps(RuntimeDraft &draft, std::uint64_t steps, const GameConfig &co
             if (!live || live->remaining_ms != 0)
                 continue;
             [[maybe_unused]] const auto completion =
-                complete_job(draft, std::move(*live), config, identity, conditions, materials,
-                             moves, profile, tick);
+                complete_job(draft, *live, config, identity, conditions, materials, moves, random,
+                             profile, tick);
         }
-        advance_schedules(draft, step_start, config, identity, conditions, materials, moves,
+        advance_schedules(draft, step_start, config, identity, conditions, materials, moves, random,
                           profile, tick);
         {
             ProfileScope scope(profile, ProfileOperation::atmosphere, tick);

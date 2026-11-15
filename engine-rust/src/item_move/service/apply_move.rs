@@ -5,7 +5,7 @@ use crate::engine_error::{DomainError, EngineError};
 use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, GameEvent};
 use crate::game_persistence::CheckpointState;
-use crate::game_random::{SeededRandom, seed_ticket};
+use crate::game_random::WorldRandom;
 use crate::game_runtime::RuntimeDraft;
 use crate::interaction::{InteractionApply, apply as apply_interaction};
 use crate::item_location::BoardLocation;
@@ -16,14 +16,14 @@ use crate::outcome_result::OutcomeBlockReason;
 use crate::outcome_result::OutcomeStatus;
 use crate::prepared_outcome::ResolvedMove;
 use crate::read_interaction::{InteractionSelection, select};
-use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_identity::RuntimeIdAllocator;
 use crate::runtime_item::RuntimeItem;
 
 fn blocked(source: &RuntimeItem, reason: MoveFailure) -> EngineError {
     EngineError::blocked(
         OutcomeBlockReason::MoveBlocked {
-            item_id: source.id.clone(),
-            item_uid: source.item_uid.clone(),
+            item_id: source.id,
+            item_uid: source.item_uid,
             reason,
         },
         reason.as_str(),
@@ -36,8 +36,8 @@ pub fn apply(
     movement: &ResolvedMove,
     condition_snapshot: &CheckpointState,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
-    random: &mut SeededRandom,
+    identity: &mut RuntimeIdAllocator,
+    random: &mut WorldRandom,
     remaining_moves: &mut u16,
 ) -> Result<OutcomeStatus, EngineError> {
     let population = draft.item_population();
@@ -55,7 +55,6 @@ pub fn apply(
         return Ok(OutcomeStatus::Accepted);
     }
     *remaining_moves -= 1;
-    let ticket = random.next_f64();
     let geometry = read_geometry(&draft.state, &source.location.space, config)?;
     let origin = &source.location.position;
     // Wander retains neighboring claims, including held orthogonals that block diagonals.
@@ -79,8 +78,8 @@ pub fn apply(
             let definition = config.items.get(&target.item_uid).ok_or_else(|| {
                 EngineError::domain(
                     DomainError::ItemNotFound {
-                        item_id: Some(target.id.clone()),
-                        item_uid: Some(target.item_uid.clone()),
+                        item_id: Some(target.id),
+                        item_uid: Some(target.item_uid),
                     },
                     "Move target definition is missing.",
                 )
@@ -98,7 +97,7 @@ pub fn apply(
         };
         if selected {
             endpoints.push(MoveTarget {
-                item_id: target.id.clone(),
+                item_id: target.id,
                 position: target.location.position.clone(),
             });
         }
@@ -116,24 +115,13 @@ pub fn apply(
             contacts: &endpoints,
         }
     };
-    let step = match read_move_path(&geometry, &source.location.position, &claims, goal) {
+    let step = match read_move_path(geometry, &source.location.position, &claims, goal) {
         MovePlan::Target { step, .. } => step,
         MovePlan::Wander { steps, .. } => {
             if steps.is_empty() {
                 return Err(blocked(&source, MoveFailure::NoRoute));
             }
-            let mut step_random =
-                SeededRandom::new(&format!("serakki:move-step:v1:{}", seed_ticket(ticket)));
-            let choices = f64::from(
-                u8::try_from(steps.len()).expect("One Move step has at most eight neighbors"),
-            );
-            #[expect(
-                clippy::cast_possible_truncation,
-                clippy::cast_sign_loss,
-                reason = "A draw in [0, 1) times at most eight neighbors is nonnegative and usize-representable; floor is intentional."
-            )]
-            let index = (step_random.next_f64() * choices).floor() as usize;
-            let index = index.min(steps.len() - 1);
+            let index = random.index(steps.len())?;
             steps[index].clone()
         }
         MovePlan::Blocked { .. } => return Err(blocked(&source, MoveFailure::NoRoute)),
@@ -142,24 +130,24 @@ pub fn apply(
         return Err(blocked(&source, MoveFailure::NoRoute));
     }
     let location = BoardLocation {
-        space: source.location.space.clone(),
+        space: source.location.space,
         position: step.position,
     };
     let moved = EngineFact::Event(GameEvent::ItemMoved {
-        item_id: source.id.clone(),
-        item_uid: source.item_uid.clone(),
+        item_id: source.id,
+        item_uid: source.item_uid,
         previous_location: source.location.clone(),
         location: location.clone(),
     });
     let Some(contact_id) = step.contact_item_id else {
         let live = &mut Rc::make_mut(&mut draft.state.items)[owner_index];
         live.location = location.clone();
-        live.revision = format!("revision:{}", identity.issue()?);
+        live.revision = identity.issue()?;
         draft.facts.push(moved);
         draft.facts.push(EngineFact::Event(GameEvent::ItemPlaced {
-            item_id: source.id.clone(),
-            item_uid: source.item_uid.clone(),
-            origin_item_id: source.id.clone(),
+            item_id: source.id,
+            item_uid: source.item_uid,
+            origin_item_id: source.id,
             previous_location: source.location.clone(),
             location,
         }));
@@ -191,6 +179,7 @@ pub fn apply(
         },
         config,
         identity,
+        random,
     )? {
         OutcomeStatus::Blocked(cause) => Err(EngineError::blocked(
             cause.reason,
@@ -201,11 +190,11 @@ pub fn apply(
             draft.facts.insert(
                 fact_start + 1,
                 EngineFact::Event(GameEvent::ItemInteracted {
-                    space: source.location.space.clone(),
-                    source_item_id: source.id.clone(),
-                    source_item_uid: source.item_uid.clone(),
-                    target_item_id: target.id.clone(),
-                    target_item_uid: target.item_uid.clone(),
+                    space: source.location.space,
+                    source_item_id: source.id,
+                    source_item_uid: source.item_uid,
+                    target_item_id: target.id,
+                    target_item_uid: target.item_uid,
                     interaction_uid: selected.rule.uid,
                     on: selected.rule.on.as_str().to_owned(),
                     target_location: Some(target.location.clone()),

@@ -1,283 +1,286 @@
-#include "game_config/schema/game_config.hpp"
+#include "game_persistence/schema/decoded_state.hpp"
 #include "game_persistence/service/read_state.hpp"
 #include "game_persistence/service/write_state.hpp"
-#include "game_runtime/error/engine_error.hpp"
-#include "game_runtime/service/create_runtime_item.hpp"
-#include "game_runtime/service/item_storage.hpp"
+#include "game_runtime/service/assert_valid.hpp"
+#include "game_runtime/service/force_remove_item.hpp"
 #include "game_start/service/start.hpp"
-#include "outcome/service/execute_table.hpp"
-#include "runtime_identity/service/issue_identity.hpp"
+#include "numeric_fixture.hpp"
+#include "outcome/service/apply_drop.hpp"
+#include "space/service/reset_space.hpp"
 #include "space/service/resolve_space_instance.hpp"
-
-#include <array>
-#include <memory>
-#include <nlohmann/json.hpp>
+#include <cstdio>
 #include <stdexcept>
-#include <string_view>
-
 namespace {
-
 using namespace serakki;
-using Json = nlohmann::ordered_json;
-constexpr std::string_view home = R"(["global","home"])";
-constexpr std::string_view bag = R"(["inventory","a","bag"])";
-
-void require(bool condition, const char *message) {
-    if (!condition)
+void require(bool value, const char *message) {
+    if (!value)
         throw std::runtime_error(message);
 }
-bool same_json(const Json &first, const Json &second) {
-    // JS deep equality ignores object key order; issue arrays remain ordered.
-    return nlohmann::json(first) == nlohmann::json(second);
-}
-Json config_source() {
-    return Json::parse(R"({
-      "items":{"machine":{"uid":"machine","title":"Machine","ui":"detail","trigger":"open",
-        "artwork":{"scale":1,"materialUid":"fixture","condition":"lit"},"conditions":[],
-        "counters":[{"uid":"charge","initial":3,"min":0,"max":10}],
-        "interval":[{"uid":"pulse","intervalMs":1000,"outcome":[]}],
-        "production":{"lines":[{"uid":"make","runtimeMs":1000,"input":[],"outcome":[]}]}}},
-      "spaces":[{"uid":"home","width":3,"height":3,"mask":[{"x":1,"y":1}],"board":[]},
-                {"uid":"bag","width":2,"height":2,"mask":[],"board":[]}],
-      "start":{"time":720,"currentSpaceUid":"home","initialSpaceUids":["home"]},
-      "atmospheres":[{"uid":"day","lighting":{"phases":[]}}],
-      "counters":[{"uid":"charge"}],"groups":[],"music":{"playlists":{"quiet":[]}}
-    })");
-}
-Json saved_source() {
-    return {
-        {"time", 719.99995},
-        {"cheats", {{"everEnabled", true}, {"speedUpGameplay", false}}},
-        {"currentSpace", home},
-        {"previousSpace", bag},
-        {"currentPlaylistUid", "quiet"},
-        {"spaceUidByInstance", {{std::string(home), "home"}, {std::string(bag), "bag"}}},
-        {"items",
-         Json::array({{{"id", "a"},
-                       {"itemUid", "machine"},
-                       {"location", {{"space", home}, {"position", {{"x", 0}, {"y", 0}}}}},
-                       {"counters", {{"charge", {{"value", 3.456}, {"min", 0}, {"max", 10}}}}},
-                       {"inventories", {{"bag", bag}}},
-                       {"schedule", {{"pulse", {{"remainingMs", 750}, {"pulseSequence", 4}}}}},
-                       {"interactionSequence", 0}}})},
-        {"jobs", Json::array({{{"id", "paid"},
-                               {"ownerItemId", "a"},
-                               {"productionUid", "make"},
-                               {"durationMs", 1000},
-                               {"remainingMs", 500}}})},
-        {"atmosphereBySpace",
-         {{std::string(home),
-           {{"atmosphereUid", "day"},
-            {"transition", {{"fromAtmosphereUid", "day"}, {"duration", 1}, {"elapsed", 0.5}}}}}}}};
-}
-template <typename Operation> EngineError rejected(Operation operation) {
-    try {
-        operation();
-    } catch (const EngineError &error) {
-        return error;
-    }
-    throw std::runtime_error("Invalid original save must reject admission");
-}
-
-// A narrowed external coordinate can silently teleport a saved Item. Rejection
-// must retain the wide address and consume only the revisions reached by restore.
-void original_restore_admission() {
+void restore_admission() {
+    auto engine = numeric_fixture::started();
+    const auto before = engine->snapshot();
+    auto checkpoint = write_checkpoint(before, before.state.config());
+    auto input = numeric_fixture::input();
+    input["initial"] = {{"kind", "restore"}, {"checkpoint", checkpoint}};
+    auto restored = Engine::create(input);
+    const auto after = restored->snapshot();
+    require(write_checkpoint(after, after.state.config()) == checkpoint,
+            "Restore must preserve all numeric checkpoint values");
+    auto reject = [&](numeric_fixture::Json candidate) {
+        auto invalid_input = input;
+        invalid_input["initial"]["checkpoint"] = std::move(candidate);
+        try {
+            static_cast<void>(Engine::create(invalid_input));
+            return false;
+        } catch (const EngineError &) {
+            return true;
+        }
+    };
+    auto invalid = checkpoint;
+    invalid["state"]["items"][0]["location"]["position"]["x"] = 256;
+    require(reject(invalid), "Wide saved coordinate was narrowed before admission");
+    invalid = checkpoint;
+    invalid["state"]["items"][0]["revision"] = 1;
+    require(reject(invalid), "Issued runtime values must be unique across roles");
+    invalid = checkpoint;
+    invalid["identityCursor"] = 9;
+    require(reject(invalid), "Cursor below a live issued value was admitted");
+    invalid = checkpoint;
+    invalid["identityCursor"] = 15;
+    invalid["state"]["spaces"] = numeric_fixture::Json::array(
+        {{{"id", 10}, {"ownerId", 0}, {"creatingDef", 102}, {"activeDef", 102}},
+         {{"id", 13}, {"ownerId", 11}, {"creatingDef", 101}, {"activeDef", 101}}});
+    auto parent = checkpoint["state"]["items"][0];
+    parent["id"] = 11;
+    parent["revision"] = 12;
+    parent["location"]["space"] = 10;
+    auto child = checkpoint["state"]["items"][3];
+    child["id"] = 14;
+    child["revision"] = 15;
+    child["location"] = {{"space", 13}, {"position", {{"x", 0}, {"y", 0}}}};
+    invalid["state"]["items"] = numeric_fixture::Json::array({parent, child});
+    invalid["state"]["currentSpace"] = 13;
+    invalid["state"]["jobs"] = numeric_fixture::Json::array();
+    require(reject(invalid),
+            "Started restore without its global home must reject before later evacuation");
+    invalid = checkpoint;
+    invalid["random"] = numeric_fixture::Json::array({0, 0, 0, 0});
+    require(reject(invalid), "All-zero restored RNG was admitted");
+    invalid = checkpoint;
+    invalid["state"]["spaces"][1]["creatingDef"] = 100;
+    require(reject(invalid), "Repeated (owner,creatingDef) Space address was admitted");
+    // Exercise the complete wide ingress owner with reused execution storage.
+    // Raw coordinates and unknown references still reach the original admission
+    // sites; compact byte positions are never used as the scratch key domain.
+    auto wide_source = numeric_fixture::config();
+    wide_source["spaces"][0]["width"] = 64;
+    wide_source["spaces"][0]["height"] = 64;
     auto memory = std::make_shared<RuntimeMemory>();
-    auto symbols = std::make_shared<SymbolTable>(memory);
-    GameConfig config{config_source(), symbols, memory};
-    const auto vocabulary = symbols->size();
-    auto source = saved_source();
-    source["items"][0]["location"]["position"]["x"] = 256;
-    RuntimeIdentity wide{"wide", memory};
-    const auto error =
-        rejected([&] { static_cast<void>(read_state(source, config, wide, memory, symbols)); });
-    require(error.tag() == DomainTag::runtime_invalid &&
-                same_json(
-                    error.data().at("result").at("issues"),
-                    Json::array(
-                        {{{"type", "location:unavailable"},
-                          {"itemId", "a"},
-                          {"location", {{"space", home}, {"position", {{"x", 256}, {"y", 0}}}}}}})),
-            "Ingress must report the original wide coordinate before compaction");
-    require(issue_identity(wide).text() == "wide:2",
-            "Semantic restore failure must retain revision consumption");
+    auto config = std::make_shared<GameConfig>(wide_source, memory);
+    RuntimeValidationScratch scratch(memory);
+    DecodedState decoded;
+    decoded.current_space = 1;
+    decoded.spaces.push_back({1, 0, {100}, {100}});
+    for (std::size_t i = 0; i < 96; ++i) {
+        DecodedItem item;
+        item.value.id = 2 + i * 2;
+        item.value.revision = item.value.id + 1;
+        item.value.item_uid = {4};
+        item.value.space = 1;
+        item.position = {i % 64, i / 64};
+        decoded.items.push_back(item);
+    }
+    for (std::size_t i = 0; i < decoded.items.size(); ++i)
+        decoded.jobs.push_back({6000 + i, decoded.items[i].value.id, {600}, 100, 100});
+    assert_valid(decoded, *config, scratch);
+    const auto capacity = scratch.capacity_bytes();
+    const auto requests = memory->requests();
+    assert_valid(decoded, *config, scratch);
+    require(capacity > 0 && memory->requests().allocations == requests.allocations,
+            "Warm wide admission allocated per-identity validation nodes");
+    const auto rejection = [&](const DecodedState &candidate, bool reuse) {
+        try {
+            if (reuse)
+                assert_valid(candidate, *config, scratch);
+            else
+                assert_valid(candidate, *config);
+        } catch (const EngineError &error) {
+            return error.wire();
+        }
+        throw std::runtime_error("Malformed wide validation fixture was accepted");
+    };
+    auto malformed = decoded;
+    malformed.items[1].value.item_uid = {999999};
+    malformed.items[1].value.id = malformed.items[0].value.id;
+    auto error = rejection(malformed, true);
+    require(error == rejection(malformed, false) && error.at("domainTag") == "ItemNotFoundError",
+            "Identity prepass exposed a duplicate before its earlier missing definition");
+    malformed = decoded;
+    malformed.spaces.push_back({500, malformed.items[0].value.revision, {101}, {101}});
+    error = rejection(malformed, true);
+    require(error == rejection(malformed, false) &&
+                error.at("message") == "Inventory Space owner is missing.",
+            "Revision role was accepted as an inventory Item owner");
+    malformed = decoded;
+    malformed.current_space = malformed.items[0].value.id;
+    error = rejection(malformed, true);
+    require(error == rejection(malformed, false) &&
+                error.at("message") == "Current Space is not initialized.",
+            "Item role was accepted as the current Space");
+    malformed = decoded;
+    malformed.jobs.push_back({500, 0, {600}, 100, 100});
+    malformed.jobs.push_back({501, 0, {600}, 100, 100});
+    const auto before_owner_capacity = scratch.capacity_bytes();
+    const auto before_owner_growth = memory->requests();
+    error = rejection(malformed, true);
+    const auto warmed_capacity = scratch.capacity_bytes();
+    const auto after_owner_growth = memory->requests();
+    // The first absent owner is the 97th distinct key: rejected work can
+    // legitimately grow retained scratch beyond the original 96-owner warmup.
+    require(warmed_capacity > before_owner_capacity &&
+                after_owner_growth.allocations == before_owner_growth.allocations + 1,
+            "The 97th Job owner did not grow exactly one reusable validation table");
+    require(error == rejection(malformed, false) &&
+                error.at("message") == "Job owner has multiple active Jobs.",
+            "Missing zero Job owners bypassed duplicate ownership admission");
 
-    source = saved_source();
-    source["items"][0]["counters"]["charge"]["min"] = nullptr;
-    RuntimeIdentity intrinsic{"intrinsic", memory};
-    static_cast<void>(rejected(
-        [&] { static_cast<void>(read_state(source, config, intrinsic, memory, symbols)); }));
-    require(issue_identity(intrinsic).text() == "intrinsic:1",
-            "Explicit null must reject before all hydration draws");
-    source = saved_source();
-    auto absent = source["items"][0];
-    absent["id"] = "b";
-    absent["itemUid"] = "missing_from_save";
-    source["items"].push_back(absent);
-    RuntimeIdentity definitions{"definitions", memory};
-    const auto missing = rejected(
-        [&] { static_cast<void>(read_state(source, config, definitions, memory, symbols)); });
-    require(missing.tag() == DomainTag::item_not_found &&
-                issue_identity(definitions).text() == "definitions:2",
-            "Restore must resolve each exact definition immediately before its draw");
-    require(symbols->size() == vocabulary,
-            "Rejected save names must not expand immutable Config vocabulary");
+    malformed = decoded;
+    malformed.items.resize(5);
+    malformed.jobs.resize(5);
+    malformed.items[0].position = {256, 0};
+    malformed.items[1].position = {9007199254740991ULL, 0};
+    malformed.items[2].position = malformed.items[1].position;
+    malformed.items[3].position = malformed.items[0].position;
+    malformed.items[4].position = {255, 0};
+    error = rejection(malformed, true);
+    const auto &issues = error.at("domainData").at("result").at("issues");
+    require(error == rejection(malformed, false) && issues.size() == 7 &&
+                issues[4].at("type") == "location:unavailable" &&
+                issues[5].at("itemIds") == numeric_fixture::Json::array({2, 8}) &&
+                issues[5].at("location").at("position").at("x") == 256 &&
+                issues[6].at("itemIds") == numeric_fixture::Json::array({4, 6}) &&
+                issues[6].at("location").at("position").at("x") == 9007199254740991ULL,
+            "Wide cell keys narrowed or conflict groups lost first-ordinal diagnostic order");
+    malformed.items[0].value.space = 0;
+    error = rejection(malformed, true);
+    require(error == rejection(malformed, false) &&
+                error.at("message") == "Item Space is not initialized.",
+            "Zero Space failed inside the cell table before original Space admission");
+    const auto before_reuse = memory->requests();
+    assert_valid(decoded, *config, scratch);
+    auto smaller = decoded;
+    smaller.items.resize(1);
+    smaller.jobs.resize(1);
+    assert_valid(smaller, *config, scratch);
+    const auto before_again = memory->requests();
+    assert_valid(decoded, *config, scratch);
+    require(scratch.capacity_bytes() == warmed_capacity &&
+                memory->requests().allocations == before_again.allocations &&
+                memory->requests().allocations == before_reuse.allocations &&
+                memory->requests().allocated_bytes == before_reuse.allocated_bytes,
+            "Invalid/small validation left stale keys or discarded reusable capacity");
+    auto sparse = smaller;
+    sparse.jobs.clear();
+    sparse.spaces.push_back({9007199254740990ULL, 0, {102}, {102}});
+    sparse.current_space = 9007199254740990ULL;
+    sparse.items[0].value.id = 9007199254740988ULL;
+    sparse.items[0].value.revision = 9007199254740989ULL;
+    sparse.items[0].value.space = sparse.current_space;
+    const auto before_sparse = memory->requests();
+    assert_valid(sparse, *config, scratch);
+    require(scratch.capacity_bytes() == warmed_capacity &&
+                memory->requests().allocations == before_sparse.allocations &&
+                memory->requests().allocated_bytes == before_sparse.allocated_bytes,
+            "Sparse safe53 identities were treated as dense memory addresses");
+    static_cast<void>(std::fprintf(
+        stderr,
+        "[C++] validation scratch: initial=%zu grown=%zu growthRequests=%zu growthBytes=%zu "
+        "validSmallValidRequests=%zu sparseRequests=%zu\n",
+        capacity, warmed_capacity, after_owner_growth.allocations - before_owner_growth.allocations,
+        after_owner_growth.allocated_bytes - before_owner_growth.allocated_bytes,
+        memory->requests().allocations - before_reuse.allocations,
+        memory->requests().allocations - before_sparse.allocations));
 
-    source = saved_source();
-    source["currentSpace"] = R"(["global","bag"])";
-    source.erase("previousSpace");
-    source["items"] = Json::array();
-    source["jobs"] = Json::array();
-    source["spaceUidByInstance"] = {{R"(["global","bag"])", "bag"}};
-    source.erase("atmosphereBySpace");
-    RuntimeIdentity homeless{"homeless", memory};
-    const auto missing_home =
-        rejected([&] { static_cast<void>(read_state(source, config, homeless, memory, symbols)); });
-    require(
-        same_json(missing_home.data().at("result").at("issues"),
-                  Json::array({{{"type", "space:inventory"},
-                                {"space", home},
-                                {"path", Json::array({"spaceUidByInstance", home})},
-                                {"reason", "uninitialized-instance"}}})),
-        "Restore must retain the exact initialized home required by later Inventory navigation");
-}
-
-// Removing one Item must preserve a complete terminal receipt without pinning
-// unrelated world pages, and its final shared control block must retain the pool.
-void portable_and_retained_terminal() {
-    CountingMemoryResource upstream;
-    std::weak_ptr<RuntimeMemory> lease;
-    std::shared_ptr<const CapturedItem> terminal;
+    std::weak_ptr<RuntimeMemory> last_memory;
+    std::unique_ptr<RuntimeValidationScratch> last_scratch;
     {
-        auto memory = std::make_shared<RuntimeMemory>(&upstream);
-        lease = memory;
-        auto symbols = std::make_shared<SymbolTable>(memory);
-        GameConfig config{config_source(), symbols, memory};
-        auto source = saved_source();
-        source["entrySeen"] = true;
-        source["items"][0]["itemHoldId"] = "held";
-        auto checkpoint = read_checkpoint({{"sequence", 7}, {"state", source}},
-                                          {{"a", "revision:initial"}}, config, memory, symbols);
-        const auto &item = checkpoint.state.item(0);
-        terminal = capture_item(item, checkpoint.state, memory);
-        auto portable = write_state(checkpoint.state, config);
-        require(!portable.at("items")[0].contains("itemHoldId") &&
-                    !portable.at("items")[0].contains("revision"),
-                "Portable state must omit transient holds and session revisions");
-        require(portable.at("time") == 720 &&
-                    portable.at("items")[0].at("counters").at("charge").at("value") == 3.46,
-                "Original numeric receipts must canonicalize before hydration");
-        auto expected = portable.at("items")[0];
-        expected.erase("itemUid");
-        expected["item"] = config.source().at("items").at("machine");
-        expected["revision"] = "revision:initial";
-        expected["itemHoldId"] = "held";
-        require(
-            same_json(write_terminal_item(*terminal, config), expected) &&
-                same_json(write_runtime_item(item, checkpoint.state, config), expected),
-            "Terminal snapshots must retain exact authored source, receipts, revision and hold");
-        RuntimeIdentity restore{"restore", memory};
-        auto restored = read_state(portable, config, restore, memory, symbols);
-        require(same_json(write_state(restored, config), portable) &&
-                    restored.item(0).revision.text() == "revision:restore:1" &&
-                    restored.item(0).is_available(),
-                "Save/load must retain paid work and receipts while replacing session revisions");
-        require(same_json(write_checkpoint(checkpoint, config),
-                          Json{{"sequence", 7}, {"state", portable}}),
-                "Checkpoint output must use the same portable state projection");
+        auto private_memory = std::make_shared<RuntimeMemory>();
+        last_memory = private_memory;
+        auto private_config = std::make_shared<GameConfig>(wide_source, private_memory);
+        last_scratch = std::make_unique<RuntimeValidationScratch>(private_memory);
+        assert_valid(decoded, *private_config, *last_scratch);
     }
-    require(!lease.expired() && terminal->item.id.text() == "a" && terminal->counters.size() == 1 &&
-                terminal->inventories.at(0).instance.text() == bag &&
-                terminal->schedules.at(0).remaining_ms == 750,
-            "Terminal receipt must survive retirement of its creator and world");
-    terminal.reset();
-    require(lease.expired() && upstream.counters().live_bytes == 0,
-            "Final terminal payload and shared control block must release their last pool lease "
-            "safely");
+    require(!last_memory.expired() && last_scratch->capacity_bytes() > 0,
+            "Validation vectors lost their last RuntimeMemory owner");
+    last_scratch.reset();
+    require(last_memory.expired(), "Retired validation scratch retained its memory owner");
 }
-
-// Restore already retains incoming property order. Fresh receipt producers must
-// preserve that same portable contract, including a later transferred numeric key.
-void produced_record_order() {
-    constexpr std::array<std::string_view, 7> authored{"z",  "a",          "10",        "2",
-                                                       "01", "4294967295", "4294967294"};
-    const auto expected = Json::array({"2", "10", "4294967294", "z", "a", "01", "4294967295"});
-    const auto keys = [](const Json &record) {
-        auto result = Json::array();
-        for (auto entry = record.begin(); entry != record.end(); ++entry)
-            result.push_back(entry.key());
-        return result;
-    };
-    auto source = config_source();
-    source["counters"] = Json::array();
-    source["items"]["machine"]["counters"] = Json::array();
-    for (const auto key : authored) {
-        source["counters"].push_back({{"uid", key}});
-        source["items"]["machine"]["counters"].push_back(
-            {{"uid", key}, {"initial", 3}, {"min", 0}});
-        source["spaces"].push_back({{"uid", key},
-                                    {"width", 2},
-                                    {"height", 2},
-                                    {"mask", Json::array()},
-                                    {"board", Json::array()}});
-    }
-    source["items"]["machine"]["counters"].push_back({{"uid", "z"}, {"initial", 5}, {"min", 0}});
-    source["items"]["successor"] = source["items"]["machine"];
-    source["items"]["successor"]["uid"] = "successor";
-    auto &successor = source["items"]["successor"]["counters"];
-    successor.erase(successor.begin() + 3);
+void canonical_inventory_rows() {
     auto memory = std::make_shared<RuntimeMemory>();
-    auto symbols = std::make_shared<SymbolTable>(memory);
-    GameConfig config{std::move(source), symbols, memory};
-    const auto symbol = [&](std::string_view text) {
-        const auto found = symbols->find(text);
-        if (!found)
-            throw std::logic_error("Synthetic record identity must be compiled");
-        return *found;
-    };
-    RuntimeIdentity identity{"records", memory};
-    RuntimeDraft draft{from_config(config, memory, symbols), memory};
-    start_game(draft, config, identity);
-    const auto handle = append_item(draft, create_runtime_item(draft, symbol("machine"),
-                                                               {IdentityText{home, memory}, {0, 0}},
-                                                               config, identity));
-    const auto owner = draft.state.item(handle).id;
-    auto portable = write_state(draft.state, config);
-    require(keys(portable.at("items")[0].at("counters")) == expected &&
-                portable.at("items")[0].at("counters").at("z").at("value") == 5,
-            "Fresh Counter keys must keep integer prefix and first insertion on overwrite");
-    for (const auto key : authored) {
-        const auto opened = resolve_space_instance(draft, symbol(key), owner, config, identity);
-        require(opened.has_value() && opened->has_value(),
-                "Synthetic owned Inventory must initialize through its actual producer");
+    auto config = std::make_shared<GameConfig>(numeric_fixture::config(), memory);
+    RuntimeIdAllocator identity;
+    Runtime runtime(from_config(config, memory), 0, {1, 2, 3, 4}, memory);
+    runtime.transact(*config, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
+        start_game(draft, *config, identity);
+    });
+    RuntimeId room = 0, nested = 0;
+    runtime.transact(*config, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
+        auto resolved = resolve_space_instance(draft, {101}, 2, *config, identity);
+        if (!resolved || !*resolved)
+            throw std::runtime_error("Owned room creation failed");
+        room = (*resolved)->space;
+    });
+    require(room == 11 && identity.cursor() == 14 && runtime.state().item(0).revision == 14 &&
+                runtime.state().space(room)->owner_id == 2,
+            "Inventory row/contents/owner revision allocation order differs");
+    runtime.transact(*config, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
+        auto existing = resolve_space_instance(draft, {101}, 2, *config, identity);
+        if (!existing || !*existing || (*existing)->space != room)
+            throw std::runtime_error("Owned pair lookup failed");
+        auto resolved = resolve_space_instance(draft, {101}, 12, *config, identity);
+        if (!resolved || !*resolved)
+            throw std::runtime_error("Nested room creation failed");
+        nested = (*resolved)->space;
+    });
+    require(nested == 15 && identity.cursor() == 18,
+            "Existing pair consumed identity or nested issuance differs");
+    const auto retained = runtime.state();
+    bool rejected = false;
+    try {
+        runtime.transact(*config, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
+            static_cast<void>(relocate_exact(draft, 2, {nested, {1, 1}}, *config, identity));
+        });
+    } catch (const EngineError &) {
+        rejected = true;
     }
-    portable = write_state(draft.state, config);
-    require(keys(portable.at("items")[0].at("inventories")) == expected,
-            "Initialized Inventory keys must retain numeric prefix and ordinary insertion order");
-    const auto facts = draft.state;
-    const auto &subject = facts.item(0);
-    const TableContext context{subject.item_uid,   facts, subject, subject.location(),
-                               subject.location(), facts, {}};
-    PreparedTable table{facts, context, memory};
-    table.outcomes.push_back(ResolvedReplace{owner, symbol("successor")});
-    table.outcomes.push_back(ResolvedCounterTransfer{owner, symbol("2")});
-    ConditionEvaluator conditions{config, memory};
-    MaterialAllocationScratch materials{memory.get()};
-    MovePathScratch moves{memory.get()};
-    SeededRandom random{"record-transfer", memory};
-    const auto result =
-        execute_table(draft, table, config, identity, conditions, materials, moves, random);
-    portable = write_state(draft.state, config);
-    require(result.has_value() && draft.state.item_count() == 1 &&
-                portable.at("items")[0].at("itemUid") == "successor" &&
-                keys(portable.at("items")[0].at("counters")) == expected,
-            "Replace followed by CounterTransfer must insert a new numeric key in its prefix");
+    require(rejected && runtime.state().item(0).space == 1,
+            "Inventory cycle relocation was published");
+    runtime.transact(*config, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
+        draft.state.current_space = nested;
+        draft.state.previous_space = room;
+        draft.touch();
+        const auto status = force_remove_item(draft, 2, std::nullopt, *config);
+        if (!status)
+            throw outcome_error(status.error(), *config, memory);
+    });
+    require(runtime.state().spaces.size() == 2 && !runtime.state().find_item(12) &&
+                !runtime.state().find_item(16) && runtime.state().current_space == 1 &&
+                !runtime.state().previous_space,
+            "Owner retirement must remove recursive rows/contents and evacuate destroyed view");
+    require(retained.space(room) && retained.find_item(12),
+            "Retirement mutated retained inventory snapshot");
+    runtime.transact(*config, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
+        const auto status = reset_space(draft, 1, {102}, 0, *config, identity);
+        if (!status)
+            throw outcome_error(status.error(), *config, memory);
+    });
+    const auto *row = runtime.state().space(1);
+    require(row && row->id == 1 && row->owner_id == 0 && row->creating_def.value == 100 &&
+                row->active_def.value == 102,
+            "Reset must retain row identity/address while changing active definition");
 }
-
 } // namespace
-
 void run_persistence_tests() {
-    original_restore_admission();
-    portable_and_retained_terminal();
-    produced_record_order();
+    restore_admission();
+    canonical_inventory_rows();
 }

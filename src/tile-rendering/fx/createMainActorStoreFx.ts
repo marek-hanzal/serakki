@@ -8,8 +8,8 @@ import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 /** Owns canonical item projections and retained actor identity for the main Three.js scene. */
 export const createMainActorStoreFx = Effect.fn("createMainActorStoreFx")(() =>
 	Effect.sync((): MainActorStore => {
-		const actors = new Map<string, TileActor>();
-		const canonicalItems = new Map<string, TileActor["item"]>();
+		const actors = new Map<number, TileActor>();
+		const canonicalItems = new Map<number, TileActor["item"]>();
 		const canonicalOccupants = new Map<string, TileActor["item"]>();
 		const exitingActors = new Set<TileActor>();
 		let closed = false;
@@ -34,7 +34,7 @@ export const createMainActorStoreFx = Effect.fn("createMainActorStoreFx")(() =>
 			replaceCanonicalItemsFx: Effect.fn("MainActorStore.replaceCanonicalItemsFx")((items) =>
 				Effect.sync(() => {
 					if (closed) return;
-					const nextCanonicalItems = new Map<string, TileActor["item"]>();
+					const nextCanonicalItems = new Map<number, TileActor["item"]>();
 					const nextCanonicalOccupants = new Map<string, TileActor["item"]>();
 					for (const item of items) {
 						if (nextCanonicalItems.has(item.id)) {

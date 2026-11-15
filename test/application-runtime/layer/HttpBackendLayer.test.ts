@@ -64,7 +64,7 @@ it("shares one HTTP connection and write authority while resolving media against
 					const session = yield* host.openSessionFx("project-\ud800");
 					return session.readUrlFn({
 						projectId: "project-\ud800",
-						resourceUid: "music-\udc00",
+						resourceUid: 7001,
 						version: "v1",
 					});
 				}),
@@ -74,6 +74,7 @@ it("shares one HTTP connection and write authority while resolving media against
 		expect(url.startsWith("http://127.0.0.1:33440/api/")).toBe(true);
 		const parsed = new URL(url);
 		expect(JSON.parse(parsed.searchParams.get("projectId")!)).toBe("project-\ud800");
+		expect(JSON.parse(parsed.searchParams.get("resourceUid")!)).toBe(7001);
 	} finally {
 		await runtime.dispose();
 		registry.dispose();

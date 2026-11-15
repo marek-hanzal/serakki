@@ -42,8 +42,8 @@ const PlaylistReferenceLink = ({
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
 	const item =
-		path[0] === "items" && typeof path[1] === "string"
-			? project.config.itemById.get(path[1])
+		path[0] === "items" && (typeof path[1] === "string" || typeof path[1] === "number")
+			? project.config.itemById.get(Number(path[1]))
 			: undefined;
 	if (item === undefined)
 		return (
@@ -187,7 +187,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 					? selected.has(uid)
 					: !selected.has(uid) && !usedElsewhere.has(uid)),
 		);
-		const toggleTrackFn = (resourceUid: string) =>
+		const toggleTrackFn = (resourceUid: number) =>
 			controller.setValueFn((current) => ({
 				...current,
 				tracks: current.tracks.includes(resourceUid)
@@ -399,7 +399,8 @@ export const StudioPlaylistForm = createClientOnlyFn(
 											: undefined
 									}
 									confirmation={{
-										name: props.playlist?.title || controller.playlistUid,
+										name:
+											props.playlist?.title || String(controller.playlistUid),
 										disabled,
 										pending: controller.pending,
 										onConfirmFn: () => void controller.deleteFn(),

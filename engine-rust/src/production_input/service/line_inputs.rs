@@ -8,16 +8,15 @@ use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, GameEvent};
 use crate::game_persistence::CheckpointState;
 use crate::game_runtime::RuntimeDraft;
-use crate::identity_order::compare;
 use crate::item_query::Selector;
 use crate::production::{Input, ProductionLine};
 use crate::runtime_item::RuntimeItem;
 
 pub struct InputPlan {
-    pub owner_item_id: String,
-    pub production_uid: String,
+    pub owner_item_id: u64,
+    pub production_uid: u32,
     pub input_index: usize,
-    pub item_ids: Vec<String>,
+    pub item_ids: Vec<u64>,
 }
 
 pub enum InputResolution {
@@ -26,11 +25,11 @@ pub enum InputResolution {
 }
 
 impl InputPlan {
-    fn invalid(&self, item_id: &str, reason: InputPlanFailure, message: &str) -> EngineError {
+    fn invalid(&self, item_id: &u64, reason: InputPlanFailure, message: &str) -> EngineError {
         EngineError::blocked(
             OutcomeBlockReason::InputRunPlanInvalid {
-                owner_item_id: Some(self.owner_item_id.clone()),
-                production_uid: self.production_uid.clone(),
+                owner_item_id: Some(self.owner_item_id),
+                production_uid: self.production_uid,
                 input_index: self.input_index,
                 item_id: item_id.to_owned(),
                 reason,
@@ -90,10 +89,10 @@ pub fn resolve_inputs(
             };
             position_rank(left)
                 .cmp(&position_rank(right))
-                .then_with(|| compare(&left.id, &right.id))
+                .then_with(|| left.id.cmp(&right.id))
         });
         material_slots.push(MaterialSlot {
-            candidates: candidates.iter().map(|item| item.id.clone()).collect(),
+            candidates: candidates.iter().map(|item| item.id).collect(),
             quantity: *quantity,
         });
     }
@@ -109,8 +108,8 @@ pub fn resolve_inputs(
                 == *quantity
             {
                 InputResolution::Payable(InputPlan {
-                    owner_item_id: owner.id.clone(),
-                    production_uid: line.uid.clone(),
+                    owner_item_id: owner.id,
+                    production_uid: line.uid,
                     input_index,
                     item_ids,
                 })
@@ -164,10 +163,10 @@ pub fn apply_inputs(
                 })?;
             crate::force_remove::remove(draft, id, None, config)?;
             draft.facts.push(EngineFact::Event(GameEvent::ItemConsumed {
-                space: item.location.space.clone(),
-                source_item_id: item.id.clone(),
-                owner_item_id: plan.owner_item_id.clone(),
-                item_uid: item.item_uid.clone(),
+                space: item.location.space,
+                source_item_id: item.id,
+                owner_item_id: plan.owner_item_id,
+                item_uid: item.item_uid,
                 source_location: item.location.clone(),
             }));
         }

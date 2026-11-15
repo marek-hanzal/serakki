@@ -1,10 +1,10 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { SpaceLayoutSchema } from "~/space/schema/SpaceLayoutSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const CreateSpaceInputSchema = SpaceLayoutSchema.safeExtend({
-	token: IdSchema.describe("Project token from space_collection or project."),
+	token: OpaqueIdSchema.describe("Project token from space_collection or project."),
 	title: SpaceSchema.shape.title,
 	atmosphereUid: SpaceSchema.shape.atmosphereUid,
 	width: SpaceSchema.shape.width

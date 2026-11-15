@@ -105,7 +105,7 @@ it.each([
 				Effect.map((project) => ({
 					project,
 					resourceUids: [
-						"imported",
+						7001,
 					],
 				})),
 			);
@@ -123,7 +123,7 @@ it.each([
 					}
 				: {
 						projectId: studioProjectIpcProject.projectId,
-						resourceUid: "resource-one",
+						resourceUid: 401,
 						expectedRevision: 1,
 						title: "Updated",
 						type: "image",

@@ -1,7 +1,9 @@
+import { ClockTestUids as U } from "~test/item-schedule/fx/clockSchedule.test/fixture";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { startLineFx } from "~/production-job/fx/startLineFx";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
@@ -15,11 +17,11 @@ import { createClockConfig, spawnClockItemFx, tickClockFx } from "./clockSchedul
 
 it.each([
 	{
-		available: "condition:clock:self",
+		available: U.self,
 		expectedExpiries: 1,
 	},
 	{
-		available: "condition:clock:not-self",
+		available: U.notSelf,
 		expectedExpiries: 0,
 	},
 ])("repeats a direct interval under $available", ({ available, expectedExpiries }) => {
@@ -28,9 +30,9 @@ it.each([
 			lines: [
 				{
 					...createLine({
-						uid: "work",
+						uid: U.work,
 					}),
-					uid: "work",
+					uid: U.work,
 					runtimeMs: 300,
 					ui: "default",
 				},
@@ -38,17 +40,17 @@ it.each([
 		},
 		interval: [
 			{
-				uid: "interval",
+				uid: U.interval,
 				intervalMs: 100,
 				...(createLine({
-					uid: "pulse",
+					uid: U.pulse,
 				}).outcome ?? {
 					type: "sequence",
 					outcome: [],
 				}),
 			},
 			{
-				uid: "phase",
+				uid: U.phase,
 				type: "sequence",
 				intervalMs: 100,
 				available,
@@ -56,7 +58,7 @@ it.each([
 					{
 						type: "item",
 						subject: "item",
-						itemUid: "expired",
+						itemUid: U.expired,
 						quantity: {
 							min: 1,
 							max: 1,
@@ -69,28 +71,32 @@ it.each([
 	});
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			yield* spawnClockItemFx();
+			const owner = yield* spawnClockItemFx();
 			yield* startLineFx({
-				ownerItemId: "runtime:clock",
-				productionUid: "work",
+				ownerItemId: owner.id,
+				productionUid: U.work,
 			});
 			const fired = yield* tickClockFx(100);
 			const finished = yield* tickClockFx(300);
 			yield* startLineFx({
-				ownerItemId: "runtime:clock",
-				productionUid: "work",
+				ownerItemId: owner.id,
+				productionUid: U.work,
 			});
 			const restarted = yield* tickClockFx(100);
+			const store = yield* RuntimeStoreFx;
+			const checkpoint = CheckpointSchema.parse(
+				JSON.parse(JSON.stringify(yield* store.readCheckpoint)),
+			);
 			const restored = yield* fromStateFx({
-				state: fromRuntimeFn({
-					runtime: restarted,
-				}),
+				state: checkpoint.state,
 			});
+			expect(yield* store.readCheckpoint).toEqual(checkpoint);
 			const resumed = yield* replayRuntimeStepsFx({
 				runtime: restored,
 				elapsedMs: 300,
 			});
 			return {
+				owner,
 				fired,
 				finished,
 				restarted,
@@ -104,14 +110,14 @@ it.each([
 	);
 	expect(result.fired.jobs).toMatchObject([
 		{
-			productionUid: "work",
+			productionUid: U.work,
 			remainingMs: 200,
 		},
 	]);
 	expect(result.finished.jobs).toEqual([]);
 	expect(result.restarted.jobs).toMatchObject([
 		{
-			productionUid: "work",
+			productionUid: U.work,
 			remainingMs: 200,
 		},
 	]);
@@ -134,16 +140,14 @@ it.each([
 		],
 	] as const) {
 		expect(
-			runtime.items.find((item) => item.id === "runtime:clock")?.schedule?.phase.remainingMs,
+			runtime.items.find((item) => item.id === result.owner.id)?.schedule?.[U.phase]
+				.remainingMs,
 		).toBe(100);
-		expect(runtime.items.filter((item) => item.item.uid === "expired")).toHaveLength(
+		expect(runtime.items.filter((item) => item.item.uid === U.expired)).toHaveLength(
 			expectedExpiries * pulses,
 		);
 	}
-	expect(
-		result.resumed.items.find((item) => item.id === "runtime:clock")?.schedule?.interval
-			.pulseSequence,
-	).toBe(8);
+	expect(result.resumed.time).toBe(720.3);
 	expect(result.resumed.jobs).toEqual([]);
 });
 
@@ -152,17 +156,17 @@ it("retries blocked intervals at the next period without queuing work", () => {
 		production: undefined,
 		interval: [
 			{
-				uid: "interval",
+				uid: U.interval,
 				intervalMs: 100,
 				...createOutput([
 					{
-						itemUid: "result",
+						itemUid: U.result,
 					},
 				]),
-				available: "condition:clock:not-self",
+				available: U.notSelf,
 			},
 			{
-				uid: "phase",
+				uid: U.phase,
 				type: "sequence",
 				intervalMs: 100,
 				outcome: [
@@ -173,7 +177,7 @@ it("retries blocked intervals at the next period without queuing work", () => {
 					{
 						type: "item",
 						subject: "item",
-						itemUid: "result",
+						itemUid: U.result,
 						quantity: {
 							min: 1,
 							max: 1,
@@ -191,19 +195,16 @@ it("retries blocked intervals at the next period without queuing work", () => {
 				for (let x = 0; x < 6; x++) {
 					if (x === 0 && y === 0) continue;
 					yield* spawnItemFx({
-						id: `blocker:${x}:${y}`,
-						itemUid: "permit",
-						location: {
-							space: clock.location.space,
-							position: {
-								x,
-								y,
-							},
+						itemUid: U.permit,
+						spaceUid: U.initial,
+						position: {
+							x,
+							y,
 						},
 					});
 				}
 			const blocked = yield* tickClockFx(100);
-			const blocker = blocked.items.find((item) => item.item.uid === "permit")!;
+			const blocker = blocked.items.find((item) => item.item.uid === U.permit)!;
 			yield* removeRuntimeItemForTestFx({
 				itemId: blocker.id,
 				revision: blocker.revision,
@@ -211,6 +212,7 @@ it("retries blocked intervals at the next period without queuing work", () => {
 			const succeeded = yield* tickClockFx(100);
 			const later = yield* tickClockFx(200);
 			return {
+				clock,
 				blocked,
 				succeeded,
 				later,
@@ -221,30 +223,30 @@ it("retries blocked intervals at the next period without queuing work", () => {
 			}),
 		),
 	);
-	const owner = result.blocked.items.find((item) => item.id === "runtime:clock")!;
+	const owner = result.blocked.items.find((item) => item.id === result.clock.id)!;
 	expect(owner.schedule).toMatchObject({
-		phase: {
+		[U.phase]: {
 			remainingMs: 100,
-			pulseSequence: 1,
 		},
-		interval: {
+		[U.interval]: {
 			remainingMs: 100,
-			pulseSequence: 1,
 		},
 	});
-	expect(result.blocked.items.some((item) => item.item.uid === "result")).toBe(false);
+	expect(result.blocked.items.some((item) => item.item.uid === U.result)).toBe(false);
 	expect(result.blocked.time).toBeCloseTo(720.0375);
 	expect(result.succeeded.time).toBeLessThan(1);
-	expect(
-		result.later.items.find(({ id }) => id === "runtime:clock")?.schedule?.phase.pulseSequence,
-	).toBe(4);
+	expect(result.later.time).toBeCloseTo(0.075);
 	for (const runtime of [
 		result.succeeded,
 		result.later,
 	]) {
-		expect(runtime.items.filter((item) => item.item.uid === "result")).toHaveLength(1);
+		expect(runtime.items.filter((item) => item.item.uid === U.result)).toHaveLength(1);
 	}
-	for (const runtime of Object.values(result)) {
+	for (const runtime of [
+		result.blocked,
+		result.succeeded,
+		result.later,
+	]) {
 		expect(runtime.jobs).toEqual([]);
 	}
 });

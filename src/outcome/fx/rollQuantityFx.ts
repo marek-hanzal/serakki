@@ -12,5 +12,9 @@ interface Props {
 export const rollQuantityFx = Effect.fnUntraced(function* ({ quantity }: Props) {
 	if (quantity.min === quantity.max) return quantity.min;
 
-	return yield* Random.nextIntBetween(quantity.min, quantity.max);
+	const draw = yield* Random.next;
+	return Math.min(
+		quantity.max,
+		quantity.min + Math.floor(draw * (quantity.max - quantity.min + 1)),
+	);
 });

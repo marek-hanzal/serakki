@@ -1,8 +1,4 @@
-import { Result } from "effect";
-
-import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
-
-import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 
 import { createFileRoute } from "@tanstack/react-router";
 
@@ -17,13 +13,10 @@ export const createStudioResourceRoute = (
 	const Route = createFileRoute(routeId)({
 		params: {
 			parse: ({ resourceUid }) => ({
-				resourceUid: Result.getOrThrowWith(
-					decodeRouteIdFn(resourceUid),
-					(message) => new Error(message),
-				),
+				resourceUid: IdKeySchema.parse(resourceUid),
 			}),
 			stringify: ({ resourceUid }) => ({
-				resourceUid: encodeRouteIdFn(resourceUid),
+				resourceUid: String(resourceUid),
 			}),
 		},
 	});

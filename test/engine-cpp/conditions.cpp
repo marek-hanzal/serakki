@@ -1,306 +1,316 @@
-#include "condition/service/evaluate_condition.hpp"
-#include "engine_profile/service/engine_profile.hpp"
-#include "game_config/schema/game_config.hpp"
-
-#include <fstream>
+#include "game_config/service/read_prepared.hpp"
+#include "numeric_fixture.hpp"
+#include <array>
+#include <new>
 #include <stdexcept>
-#include <string_view>
-
 namespace {
-
 using namespace serakki;
-using Json = nlohmann::ordered_json;
-
-void require(bool condition, const char *message) {
-    if (!condition)
+void require(bool value, const char *message) {
+    if (!value)
         throw std::runtime_error(message);
 }
 
-Json atmosphere_fixture() {
-    std::ifstream source{"test/engine-rust/atmosphere-conditions.json"};
-    require(source.is_open(), "Shared native Atmosphere fixture must be readable");
-    return Json::parse(source);
-}
+// Exercise a failed optional metadata allocation with the existing runtime pool.
+// The switch is armed only after Config, canonical storage and evaluator exist.
+class RejectingUpstream final : public std::pmr::memory_resource {
+  public:
+    bool reject = false;
 
-Symbol configured(SymbolTable &symbols, std::string_view uid) {
-    const auto value = symbols.find(uid);
-    if (!value)
-        throw std::logic_error("Synthetic Condition fixture is missing its configured UID");
-    return *value;
-}
-
-CounterNumber number(double value) { return CounterNumber::from_number(value).value(); }
-GameTime clock_time(double value) { return GameTime::from_minutes(value).value(); }
-
-// Minimal test input projection only. Runtime admission remains the host's owner.
-RuntimeState state_from(const Json &source, const std::shared_ptr<RuntimeMemory> &memory,
-                        const std::shared_ptr<SymbolTable> &symbols) {
-    RuntimeState state{memory, symbols};
-    const auto identity = [&](std::string_view text) { return IdentityText{text, memory}; };
-    state.time = clock_time(source.at("time").get<double>());
-    state.current_space = identity(source.at("currentSpace").get_ref<const std::string &>());
-    for (const auto &[id, uid] : source.at("spaceUidByInstance").items())
-        state.spaces.push_back({identity(id), symbols->intern(uid.get_ref<const std::string &>())});
-    for (const auto &value : source.at("items")) {
-        RuntimeItem item;
-        item.id = identity(value.at("id").get_ref<const std::string &>());
-        item.item_uid = symbols->intern(value.at("itemUid").get_ref<const std::string &>());
-        item.space = identity(value.at("location").at("space").get_ref<const std::string &>());
-        item.x = value.at("location").at("position").at("x").get<std::uint8_t>();
-        item.y = value.at("location").at("position").at("y").get<std::uint8_t>();
-        if (const auto counters = value.find("counters"); counters != value.end()) {
-            item.flags |= RuntimeItem::counters_present;
-            item.counters.begin = static_cast<std::uint32_t>(state.counters.size());
-            for (const auto &[uid, counter] : counters->items()) {
-                CounterState receipt{number(counter.at("value").get<double>()), {}, {}};
-                if (const auto min = counter.find("min"); min != counter.end())
-                    receipt.min = number(min->get<double>());
-                if (const auto max = counter.find("max"); max != counter.end())
-                    receipt.max = number(max->get<double>());
-                state.counters.push_back({symbols->intern(uid), receipt});
-                ++item.counters.count;
-            }
-        }
-        static_cast<void>(state.append_item(item));
+  private:
+    void *do_allocate(std::size_t bytes, std::size_t alignment) override {
+        if (reject)
+            throw std::bad_alloc{};
+        return std::pmr::new_delete_resource()->allocate(bytes, alignment);
     }
-    return state;
-}
+    void do_deallocate(void *value, std::size_t bytes, std::size_t alignment) override {
+        std::pmr::new_delete_resource()->deallocate(value, bytes, alignment);
+    }
+    bool do_is_equal(const std::pmr::memory_resource &other) const noexcept override {
+        return this == &other;
+    }
+};
 
-ConditionContext context_for(const RuntimeState &facts, const RuntimeState &subject_state,
-                             const RuntimeItem &subject, const RuntimeState &context,
-                             Symbol definition) {
-    return {facts,
-            definition,
-            subject_state,
-            &subject,
-            subject.id,
-            context,
-            BoardLocation{subject.space, subject.position()}};
-}
-
-// A second interpreter can observe the wrong target/clock even while TS/Rust pass.
-void raw_atmosphere_contract() {
-    const auto fixture = atmosphere_fixture();
-    auto memory = std::make_shared<RuntimeMemory>();
-    auto symbols = std::make_shared<SymbolTable>(memory);
-    GameConfig config{fixture.at("config"), symbols, memory};
-    auto facts = state_from(fixture.at("state"), memory, symbols);
-    auto context = facts;
-    const auto observer = symbols->intern("observer");
-    const auto condition = symbols->intern("cycle-noon");
-    const auto cycle = symbols->intern("cycle");
-    const auto dark = symbols->intern("dark");
-    EngineProfile profile{memory, ProfileLevel::aggregate, 0};
-    ConditionEvaluator evaluator{config, memory, &profile};
-    const auto check = [&] {
-        return evaluator.evaluate(condition,
-                                  context_for(facts, facts, facts.item(0), context, observer));
-    };
-    require(!check().value().active, "Shared fixture begins in its dark origin atmosphere");
-    context.atmospheres.push_back({facts.item(0).space, cycle, dark, 20, 0});
-    context.has_atmosphere_overrides = true;
-    context.time = clock_time(0);
-    require(check().value().active,
-            "Target identity must apply immediately while phase uses the pinned facts clock");
-    facts.time = clock_time(719.9999);
-    require(!check().value().active, "Noon must not begin before its canonical endpoint");
-    facts.time = clock_time(720);
-    require(check().value().active, "Noon must include its opening endpoint");
-    facts.time = clock_time(1080);
-    require(!check().value().active, "The next phase must exclude the previous endpoint");
-    facts.time = clock_time(0);
-    require(!check().value().active, "The last daily phase must wrap across midnight");
-    facts.time = clock_time(720);
-    const auto allocations = memory->requests().allocations;
-    const auto upstream = memory->upstream().allocations;
-    for (int repetition = 0; repetition < 1000; ++repetition)
-        require(check().value().active, "Repeated target observation changed");
-    require(memory->requests().allocations == allocations &&
-                memory->upstream().allocations == upstream,
-            "Prepared Condition evaluation must perform no resource allocations");
-    require(profile.operation(ProfileOperation::condition).calls >= 1000,
-            "Native Condition calls must remain visible to optional profiling");
-}
-
-// Incorrect admission order or captured-Self ownership can unlock paid gameplay.
-void compiled_preflight_and_context() {
-    auto fixture = atmosphere_fixture();
-    auto source = fixture.at("config");
-    source["groups"].push_back({{"uid", "tools"}, {"title", "Tools"}});
-    source["items"]["observer"]["groups"] = Json::array({"tools"});
-    source["items"]["wall"] = {{"uid", "wall"}};
-    source["spaces"][0]["height"] = 5;
-    source["spaces"][0]["mask"] = Json::array({{{"x", 2}, {"y", 3}}});
-    source["spaces"].push_back({{"uid", "reset"},
-                                {"width", 5},
-                                {"height", 5},
-                                {"mask", Json::array({{{"x", 3}, {"y", 2}}})}});
-    source["items"]["observer"]["conditions"] = Json::parse(R"([
-      {"uid":"scalar","root":{"type":"group","uid":"all","operator":"and","children":[
-        {"type":"group","uid":"neither","operator":"or","not":true,"children":[
-          {"type":"counter","counterUid":"marks","min":2.31,"minInclusive":false},
-          {"type":"counter","counterUid":"marks","max":2.30}]},
+// Facts own population/clock, captured Self owns receipt ranges, and context owns
+// active geometry/environment. A same-State setup cannot detect swapped roots.
+void distinct_condition_roots() {
+    auto source = numeric_fixture::config();
+    source["spaces"][0]["mask"] = numeric_fixture::Json::array({{{"x", 2}, {"y", 3}}});
+    source["spaces"][0]["atmosphereUid"] = 210;
+    source["spaces"][2]["mask"] = numeric_fixture::Json::array({{{"x", 3}, {"y", 2}}});
+    source["atmospheres"][0]["lighting"]["phases"].push_back({{"uid", 203}, {"time", 1080}});
+    source["atmospheres"].push_back(
+        {{"uid", 210},
+         {"lighting", {{"phases", numeric_fixture::Json::array({{{"uid", 211}, {"time", 0}}})}}}});
+    source["items"]["1"]["conditions"] = numeric_fixture::Json::parse(R"([
+      {"uid":7000,"root":{"type":"group","uid":7001,"operator":"and","children":[
+        {"type":"group","uid":7002,"operator":"or","not":true,"children":[
+          {"type":"counter","counterUid":10,"min":2.31,"minInclusive":false},
+          {"type":"counter","counterUid":10,"max":2.30}]},
         {"type":"time","min":1320,"max":360},
         {"type":"time","min":1320.2501,"max":1320.2501}]}},
-      {"uid":"missing","root":{"type":"group","uid":"inputs","operator":"or","not":true,"children":[
-        {"type":"counter","counterUid":"marks","min":1},
-        {"type":"counter","counterUid":"marks","min":2,"hint":"Need some marks"}]}},
-      {"uid":"blocking","root":{"type":"group","uid":"blockers","operator":"and","children":[
+      {"uid":7010,"root":{"type":"group","uid":7011,"operator":"and","children":[
         {"type":"time","min":0,"max":0},
-        {"type":"group","uid":"inverted","operator":"or","not":true,"children":[
-          {"type":"time","min":1320,"max":1321,"hint":"First blocker"},
-          {"type":"time","min":0,"max":0,"hint":"Second blocker"}]}]}},
-      {"uid":"absent","root":{"type":"has-counter","counterUid":"marks","not":true}},
-      {"uid":"layout","root":{"type":"group","uid":"physical","operator":"and","children":[
-        {"type":"range","min":1,"max":1,"query":{"selector":{"type":"group","groupUid":"tools"},"distance":"close"}},
+        {"type":"group","uid":7012,"operator":"or","not":true,"children":[
+          {"type":"time","min":1320,"max":1321,"hasHint":true},
+          {"type":"time","min":0,"max":0,"hasHint":true}]}]}},
+      {"uid":7020,"root":{"type":"group","uid":7021,"operator":"and","children":[
+        {"type":"range","min":1,"max":1,"query":{"selector":{"type":"group","groupUid":20},"distance":"close"}},
         {"type":"range","min":1,"max":1,"query":{"selector":{"type":"any"},"distance":"self"}},
-        {"type":"range","min":3,"max":3,"query":{"selector":{"type":"group","groupUid":"tools"},"distance":"spaces"}},
-        {"type":"pattern","cells":[{"dx":1,"dy":0,"expect":{"type":"group","groupUid":"tools"}},{"dx":1,"dy":1,"expect":"empty"}]},
-        {"type":"pattern","not":true,"cells":[{"dx":0,"dy":1,"expect":{"type":"any"}}]},
-        {"type":"in-space","spaceUid":"reset"}]}},
-      {"uid":"origin-first","root":{"type":"group","uid":"outer","operator":"or","children":[
-        {"type":"time","min":0,"max":1439},
-        {"type":"range","min":0,"query":{"selector":{"type":"any"},"distance":"spaces"}},
-        {"type":"range","min":1,"query":{"selector":{"type":"group","groupUid":"absent"},"distance":"any"}}]}},
-      {"uid":"reference-first","root":{"type":"group","uid":"refs","operator":"or","children":[
-        {"type":"time","min":0,"max":1439},
-        {"type":"range","min":0,"query":{"selector":{"type":"item","itemUid":"absent"},"distance":"any"}}]}},
-      {"uid":"unknown-counter","root":{"type":"counter","counterUid":"unknown","min":1}},
-      {"uid":"invalid-bound","root":{"type":"counter","counterUid":"marks","min":null}},
-      {"uid":"empty","root":{"type":"group","uid":"empty-group","operator":"and","children":[]}},
-      {"uid":"remote-blue","root":{"type":"atmosphere-phase","space":{"type":"space","spaceUid":"remote"},"atmosphereUid":"blue"}},
-      {"uid":"huge","root":{"type":"range","min":9007199254740991,"query":{"selector":{"type":"any"},"distance":"spaces"}}}
+        {"type":"range","min":3,"max":3,"query":{"selector":{"type":"group","groupUid":20},"distance":"spaces"}},
+        {"type":"pattern","cells":[{"dx":1,"dy":0,"expect":{"type":"group","groupUid":20}},{"dx":1,"dy":1,"expect":"empty"}]},
+        {"type":"in-space","spaceUid":102}]}},
+      {"uid":7030,"root":{"type":"atmosphere-phase","space":{"type":"origin"},"atmosphereUid":200,"phaseUid":202}},
+      {"uid":7040,"root":{"type":"range","min":2,"max":2,"query":{"selector":{"type":"group","groupUid":20},"distance":"any"}}},
+      {"uid":7041,"root":{"type":"range","min":1,"max":1,"query":{"selector":{"type":"group","groupUid":20},"distance":"self"}}},
+      {"uid":7042,"root":{"type":"range","min":1,"max":1,"query":{"selector":{"type":"group","groupUid":20},"distance":"close"}}},
+      {"uid":7043,"root":{"type":"range","min":1,"max":1,"query":{"selector":{"type":"group","groupUid":20},"distance":"near-close"}}},
+      {"uid":7044,"root":{"type":"range","min":0,"max":0,"query":{"selector":{"type":"group","groupUid":20},"distance":"near"}}},
+      {"uid":7045,"root":{"type":"range","min":1,"max":1,"query":{"selector":{"type":"group","groupUid":20},"distance":"far"}}},
+      {"uid":7046,"root":{"type":"range","min":3,"max":3,"query":{"selector":{"type":"group","groupUid":20},"distance":"spaces"}}},
+      {"uid":7050,"root":{"type":"range","min":1,"query":{"selector":{"type":"group","groupUid":20},"distance":"any"}}},
+      {"uid":7051,"root":{"type":"range","min":0,"query":{"selector":{"type":"group","groupUid":20},"distance":"any"}}},
+      {"uid":7052,"root":{"type":"pattern","cells":[{"dx":1,"dy":0,"expect":{"type":"item","itemUid":1}}]}},
+      {"uid":7053,"root":{"type":"range","max":0,"query":{"selector":{"type":"any"},"distance":"close"}}}
     ])");
     auto memory = std::make_shared<RuntimeMemory>();
-    auto symbols = std::make_shared<SymbolTable>(memory);
-    GameConfig config{std::move(source), symbols, memory};
-    auto facts = state_from(fixture.at("state"), memory, symbols);
-    const auto observer = symbols->intern("observer");
-    const auto marks = symbols->intern("marks");
-    facts.time = clock_time(1320.2501);
-    auto owner = facts.item(0);
-    owner.y = 2;
-    facts.write_item(facts.item_handle(0), owner);
-    auto peer = facts.item(1);
-    peer.space = owner.space;
+    auto config = std::make_shared<GameConfig>(source, memory);
+    RuntimeState facts(memory, config);
+    const auto time = GameTime::from_minutes(1320.2501);
+    const auto five = CounterNumber::from_number(5), zero = CounterNumber::from_number(0),
+               ten = CounterNumber::from_number(10),
+               captured_value = CounterNumber::from_number(2.31);
+    if (!time || !five || !zero || !ten || !captured_value)
+        throw std::runtime_error("Condition numeric precondition failed");
+    facts.time = *time;
+    facts.current_space = 1;
+    facts.spaces.push_back({1, 0, {100}, {100}});
+    facts.spaces.push_back({10, 0, {102}, {102}});
+    RuntimeItem actor;
+    actor.id = 2;
+    actor.revision = 3;
+    actor.item_uid = {1};
+    actor.space = 1;
+    actor.x = 2;
+    actor.y = 2;
+    actor.flags = RuntimeItem::counters_present;
+    const std::array<CounterReceipt, 1> receipts{{{{10}, {*five, *zero, *ten}}}};
+    actor.counters = facts.counters.allocate(receipts);
+    static_cast<void>(facts.append_item(actor));
+    auto peer = actor;
+    peer.id = 4;
+    peer.revision = 5;
     peer.x = 3;
-    peer.y = 2;
-    peer.hold_id = IdentityText{"held-peer", memory};
-    facts.write_item(facts.item_handle(1), peer);
-    auto interior = peer;
-    interior.id = IdentityText{"interior", memory};
-    interior.space = IdentityText{"inventory", memory};
-    facts.spaces.push_back({interior.space, symbols->intern("home")});
+    peer.hold_id = 8;
+    peer.flags = 0;
+    peer.counters = {};
+    static_cast<void>(facts.append_item(peer));
     auto context = facts;
-    context.spaces.set(0, {owner.space, symbols->intern("reset")});
+    auto row = context.spaces.at(0);
+    row.active_def = {102};
+    context.spaces.set(0, row);
+    auto context_peer = context.item(1);
+    context_peer.item_uid = {2};
+    context_peer.y = 3;
+    context.write_item(context.item_handle(1), context_peer);
+    auto interior = peer;
+    interior.id = 6;
+    interior.revision = 7;
+    interior.hold_id = 0;
+    interior.space = 10;
     static_cast<void>(facts.append_item(interior));
-    auto context_blocker = peer;
-    context_blocker.item_uid = symbols->intern("wall");
-    context_blocker.y = 3;
-    context.write_item(context.item_handle(1), context_blocker);
     auto captured = facts;
-    captured.counters.push_back({marks, {number(2.31), number(0), number(100)}});
-    auto subject = captured.item(0);
-    subject.counters = {2, 1};
-    captured.write_item(captured.item_handle(0), subject);
-    ConditionEvaluator evaluator{config, memory};
-    auto input = context_for(facts, captured, captured.item(0), context, observer);
-    const auto check = [&](std::string_view uid, bool explain = false) {
-        return evaluator.evaluate(configured(*symbols, uid), input, explain);
-    };
-    require(check("scalar").value().active,
-            "Numeric units, nested NOT and captured version-local Counter receipts must agree");
-    const auto blocker = check("blocking", true).value();
-    const auto silent = check("blocking").value();
-    require(!blocker.active && symbols->text(blocker.hint) == "First blocker" &&
-                symbols->text(blocker.provenance.rule_set_uid) == "inverted" &&
-                blocker.provenance.rule_index == 0 && !silent.active &&
-                symbols->text(silent.provenance.rule_set_uid) == "blockers" &&
-                silent.provenance.rule_index == 0 && !silent.hint.present(),
-            "Nested NOT explanation must cross silent blockers while boolean evaluation stops");
+    auto self = captured.item(0);
+    const std::array<CounterReceipt, 1> alternate{{{{10}, {*captured_value, *zero, *ten}}}};
+    self.counters = captured.counters.allocate(alternate);
+    captured.write_item(captured.item_handle(0), self);
+    ConditionEvaluator evaluator(*config, memory);
+    const ConditionContext input{facts, {1},     captured,        &captured.item(0),
+                                 2,     context, actor.location()};
+    const auto scalar = evaluator.evaluate({7000}, input);
+    const auto layout = evaluator.evaluate({7020}, input);
     require(
-        check("layout").value().active,
-        "Queries must pin busy/held Self and Inventory witnesses through context geometry reset");
-    require(check("remote-blue").value().active,
-            "Named global atmosphere must observe its exact initialized instance");
-    require(!check("huge").value().active, "Huge counts must stay bounded by actual Items");
-    auto no_counter = subject;
-    no_counter.flags &= static_cast<std::uint8_t>(~RuntimeItem::counters_present);
-    input.subject = &no_counter;
-    const auto boolean_missing = check("missing").value();
-    const auto explanation = check("missing", true).value();
-    require(!boolean_missing.active && boolean_missing.provenance.rule_index == 0 &&
-                !boolean_missing.hint.present() && !explanation.active &&
-                explanation.provenance.rule_index == 1 &&
-                symbols->text(explanation.hint) == "Need some marks",
-            "Whole-Condition absence must precede OR/NOT and prefer a later hinted input");
-    require(check("absent").value().active, "HasCounter absence must stay an ordinary boolean");
-    auto origin_missing = input;
-    origin_missing.origin.reset();
-    auto error = evaluator.evaluate(configured(*symbols, "origin-first"), origin_missing);
-    require(!error && error.error().reason == ConditionFailure::missing_origin &&
-                error.error().provenance.rule_index == 1,
-            "Earlier live origin admission must precede later static reference errors");
-    auto invalid_origin = input;
-    invalid_origin.origin = BoardLocation{owner.space, {3, 2}};
-    error = evaluator.evaluate(configured(*symbols, "origin-first"), invalid_origin);
-    require(!error && error.error().reason == ConditionFailure::invalid_origin,
-            "An enabled origin must use the context active definition mask");
-    invalid_origin.origin = BoardLocation{IdentityText{"uninitialized", memory}, {3, 2}};
-    error = evaluator.evaluate(configured(*symbols, "origin-first"), invalid_origin);
-    require(!error && error.error().reason == ConditionFailure::space_not_found &&
-                error.error().space.text() == "uninitialized",
-            "Missing active geometry must retain the distinct Space-not-found error");
-    error = evaluator.evaluate(configured(*symbols, "reference-first"), origin_missing);
-    require(!error && error.error().reason == ConditionFailure::item_not_found &&
-                symbols->text(error.error().item_uid) == "absent",
-            "A Rule's missing selector definition must precede its origin admission");
-    error = check("origin-first");
-    require(!error && error.error().reason == ConditionFailure::missing_group &&
-                error.error().provenance.rule_index == 2,
-            "All references must be admitted before boolean short-circuiting");
-    error = check("invalid-bound");
-    require(!error && error.error().reason == ConditionFailure::invalid_data,
-            "Explicit null numeric bounds must remain invalid data");
-    error = check("empty");
-    require(!error && error.error().reason == ConditionFailure::empty_ruleset &&
-                symbols->text(error.error().provenance.rule_set_uid) == "empty-group" &&
-                !error.error().provenance.rule_index,
-            "An empty group must preserve group provenance without a primitive index");
-    auto absent_subject = input;
-    absent_subject.subject = nullptr;
-    absent_subject.subject_item_id = IdentityText{"missing-subject", memory};
-    error = evaluator.evaluate(configured(*symbols, "unknown-counter"), absent_subject);
-    require(!error && error.error().reason == ConditionFailure::missing_subject,
-            "Missing subject must precede the same Rule's missing Counter definition");
-    error = check("unknown-counter");
-    require(!error && error.error().reason == ConditionFailure::missing_counter,
-            "Counter catalog admission must still follow a resolved subject");
-    auto invalid_subject = input;
-    invalid_subject.subject_item_id = IdentityText{"wrong-id", memory};
-    error = evaluator.evaluate(symbols->intern("missing-condition"), invalid_subject);
-    require(!error && error.error().reason == ConditionFailure::invalid_subject,
-            "A mismatched captured subject must precede missing Condition lookup");
-    input.subject = &captured.item(0);
+        scalar && scalar->active && layout && layout->active,
+        "Captured receipt roots and facts witnesses must remain distinct from context geometry");
+    for (const Symbol uid : {Symbol{7040}, Symbol{7041}, Symbol{7042}, Symbol{7043}, Symbol{7044},
+                             Symbol{7045}, Symbol{7046}}) {
+        const auto range = evaluator.evaluate(uid, input);
+        require(range && range->active, "Indexed Range changed an exact distance/count bound");
+    }
+    require(facts.board_population_diagnostics().builds == 1 &&
+                !context.board_population_diagnostics().built &&
+                !captured.board_population_diagnostics().built,
+            "Condition prepared context/Self population instead of the distinct facts root");
+    auto foreign_source = source;
+    auto foreign_config = std::make_shared<GameConfig>(foreign_source, memory);
+    ConditionEvaluator foreign(*foreign_config, memory);
+    const auto mismatched = foreign.evaluate({7040}, input);
+    require(mismatched && mismatched->active && facts.board_population_diagnostics().fallbacks == 1,
+            "Foreign Config must run the literal old Condition loop");
+    auto incomplete = facts;
+    RuntimeItem bad;
+    bad.id = 100;
+    bad.revision = 101;
+    bad.item_uid = {99999};
+    bad.space = 10;
+    static_cast<void>(incomplete.append_item(bad));
+    const ConditionContext prefix{incomplete, {1},     captured,        &captured.item(0),
+                                  2,          context, actor.location()};
+    const auto early = evaluator.evaluate({7050}, prefix);
+    require(early && early->active && !incomplete.board_population_diagnostics().built,
+            "Optional metadata exposed a later malformed definition before a capped prefix");
+    const auto zero_work = incomplete.board_population_diagnostics();
+    const auto zero_range = evaluator.evaluate({7051}, prefix);
+    require(zero_range && zero_range->active &&
+                incomplete.board_population_diagnostics().build_attempts ==
+                    zero_work.build_attempts,
+            "Zero-demand Range performed population preparation");
+    auto retired_prefix = facts;
+    auto retired_row = retired_prefix.item(2);
+    retired_row.id = 0;
+    retired_prefix.write_item(retired_prefix.item_handle(2), retired_row);
+    const ConditionContext retired_input{
+        retired_prefix, {1}, captured, &captured.item(0), 2, context, actor.location()};
+    const auto early_retired = evaluator.evaluate({7050}, retired_input);
+    require(early_retired && early_retired->active &&
+                !retired_prefix.board_population_diagnostics().built,
+            "Incomplete later retired row was admitted eagerly before a valid capped prefix");
+    RuntimeState bad_first(memory, config);
+    static_cast<void>(bad_first.append_item(bad));
+    auto bare_actor = actor;
+    bare_actor.flags = 0;
+    bare_actor.counters = {};
+    static_cast<void>(bad_first.append_item(bare_actor));
+    const ConditionContext bad_prefix{bad_first, {1},     captured,        &captured.item(0),
+                                      2,         context, actor.location()};
+    bool old_error = false;
+    try {
+        require(!evaluator.evaluate({7050}, bad_prefix),
+                "Malformed prefix returned a Condition result instead of throwing");
+    } catch (const std::logic_error &) {
+        old_error = true;
+    }
+    require(old_error && !bad_first.board_population_diagnostics().built,
+            "Board filtering skipped the original off-Board selector admission error");
+    RuntimeState aliases(memory, config);
+    static_cast<void>(aliases.append_item(bare_actor));
+    auto wrong = peer;
+    wrong.item_uid = {2};
+    wrong.flags = 0;
+    wrong.counters = {};
+    static_cast<void>(aliases.append_item(wrong));
+    auto matching = wrong;
+    matching.item_uid = {1}; // Same external ID and cell; later matching occurrence matters.
+    static_cast<void>(aliases.append_item(matching));
+    const ConditionContext duplicate_cells{aliases, {1},     captured,        &captured.item(0),
+                                           2,       context, actor.location()};
+    const auto pattern = evaluator.evaluate({7052}, duplicate_cells);
+    const auto upper_bound = evaluator.evaluate({7053}, duplicate_cells);
+    require(pattern && pattern->active && upper_bound && !upper_bound->active,
+            "Pattern deduplicated a wrong-first alias or Range lost its max+1 cutoff");
+    const auto silent = evaluator.evaluate({7010}, input);
+    const auto explained = evaluator.evaluate({7010}, input, true);
+    require(silent && !silent->active && silent->provenance.rule_set_uid.value == 7011 &&
+                silent->provenance.rule_index == 0 && !silent->has_hint && explained &&
+                !explained->active && explained->provenance.rule_set_uid.value == 7012 &&
+                explained->provenance.rule_index == 0 && explained->has_hint,
+            "Nested NOT explanation must select numeric hinted provenance beyond a silent blocker");
+    auto invalid = input;
+    invalid.origin = BoardLocation{1, {3, 2}};
+    const auto masked = evaluator.evaluate({7020}, invalid);
+    require(!masked && masked.error().reason == ConditionFailure::invalid_origin,
+            "Origin admission must read the context active definition mask");
+    context.atmospheres.push_back({1, {200}, {210}, 20, 0});
+    context.has_atmosphere_overrides = true;
+    const auto midnight = GameTime::from_minutes(0), noon = GameTime::from_minutes(720),
+               before_noon = GameTime::from_minutes(719.9999),
+               evening = GameTime::from_minutes(1080);
+    if (!midnight || !noon || !before_noon || !evening)
+        throw std::runtime_error("Clock precondition failed");
+    context.time = *midnight;
+    facts.time = *noon;
+    auto phase = evaluator.evaluate({7030}, input);
+    require(phase && phase->active,
+            "Atmosphere target must come from context and phase clock from facts");
+    facts.time = *before_noon;
+    phase = evaluator.evaluate({7030}, input);
+    require(phase && !phase->active, "Phase opened before endpoint");
+    facts.time = *evening;
+    phase = evaluator.evaluate({7030}, input);
+    require(phase && !phase->active, "Phase retained excluded next endpoint");
+    facts.time = *noon;
     const auto allocations = memory->requests().allocations;
-    for (int repetition = 0; repetition < 1000; ++repetition) {
-        require(check("scalar").value().active && check("layout").value().active,
-                "Warmed compiled Conditions changed their observations");
+    for (int repeat = 0; repeat < 1000; ++repeat) {
+        const auto active = evaluator.evaluate({7030}, input);
+        require(active && active->active, "Pinned phase changed");
     }
     require(memory->requests().allocations == allocations,
-            "Warmed tree and query evaluation must allocate no PMR scratch");
-    auto blocked = facts.item(1);
-    blocked.id = IdentityText{"late-empty-blocker", memory};
-    blocked.item_uid = symbols->intern("wall");
-    blocked.y = 3;
-    static_cast<void>(facts.append_item(blocked));
-    require(!check("layout").value().active,
-            "Empty must remain a guard after a prior positive Pattern cell matched");
+            "Prepared Condition observation allocated per evaluation");
+    RejectingUpstream upstream;
+    auto limited_memory = std::make_shared<RuntimeMemory>(&upstream);
+    auto limited_config = std::make_shared<GameConfig>(source, limited_memory);
+    RuntimeState limited(limited_memory, limited_config);
+    limited.spaces.push_back({1, 0, {100}, {100}});
+    for (std::uint32_t ordinal = 0; ordinal < 4097; ++ordinal) {
+        auto value = bare_actor;
+        value.id = 1000 + ordinal;
+        value.revision = 10000 + ordinal;
+        value.space = 1 + ordinal;
+        static_cast<void>(limited.append_item(value));
+    }
+    ConditionEvaluator limited_evaluator(*limited_config, limited_memory);
+    const auto &limited_subject = limited.item(0);
+    const ConditionContext allocation_failure{limited,
+                                              {1},
+                                              limited,
+                                              &limited_subject,
+                                              limited_subject.id,
+                                              limited,
+                                              limited_subject.location()};
+    // Distinct membership needs 4097 temporary count nodes and a >64KiB range
+    // vector, beyond Config's warmed small classes in the pinned native pool.
+    upstream.reject = true;
+    const auto fallback = limited_evaluator.evaluate({7050}, allocation_failure);
+    upstream.reject = false;
+    require(fallback && fallback->active && limited.item_count() == 4097 &&
+                !limited.board_population_diagnostics().built &&
+                limited.board_population_diagnostics().allocation_failures == 1 &&
+                limited.board_population_diagnostics().fallbacks == 1,
+            "Optional metadata OOM replaced a formerly allocation-free capped query failure");
 }
-
 } // namespace
-
 void run_condition_tests() {
-    raw_atmosphere_contract();
-    compiled_preflight_and_context();
+    distinct_condition_roots();
+    auto source = numeric_fixture::config();
+    source["items"]["1"]["conditions"].push_back(numeric_fixture::Json::parse(
+        R"({"uid":302,"root":{"uid":303,"type":"group","operator":"and","children":[
+      {"type":"range","min":1,"max":1,"query":{"selector":{"type":"item","itemUid":2},"distance":"any"}},
+      {"type":"pattern","cells":[{"dx":1,"dy":0,"expect":{"type":"item","itemUid":2}}]},
+      {"type":"time","min":800,"max":1000,"hasHint":true}]}})"));
+    auto engine = numeric_fixture::started(source);
+    auto checkpoint = engine->snapshot();
+    const auto &state = checkpoint.state;
+    const auto &subject = state.item(0);
+    ConditionEvaluator evaluator(state.config(), state.memory());
+    const ConditionContext context{state, subject.item_uid,  state, &subject, subject.id,
+                                   state, subject.location()};
+    auto result = evaluator.evaluate({302}, context, true);
+    require(result && result->active,
+            "Prepared Range/Pattern/Time must read one local numeric Board");
+    result = evaluator.evaluate({300}, context, true);
+    require(result && result->active, "Prepared Counter condition must read canonical receipts");
+    auto missing = state;
+    auto actor = missing.item(0);
+    actor.flags = 0;
+    actor.counters = {};
+    missing.write_item(missing.item_handle(0), actor);
+    const ConditionContext no_counter{missing,  actor.item_uid, missing,         &missing.item(0),
+                                      actor.id, missing,        actor.location()};
+    result = evaluator.evaluate({300}, no_counter, true);
+    require(result && !result->active && result->has_hint && result->condition_uid.value == 300,
+            "Missing Counter must explain through numeric provenance without retained hint text");
+    auto invalid = context;
+    invalid.origin = BoardLocation{subject.space, {99, 0}};
+    result = evaluator.evaluate({302}, invalid);
+    require(!result && result.error().reason == ConditionFailure::invalid_origin,
+            "Wide invalid origin escaped geometry admission");
 }

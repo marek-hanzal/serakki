@@ -11,10 +11,10 @@ export const StudioArtworkDetailLink = ({
 	className,
 	resourceUid,
 	filter = "all",
-	query = resourceUid,
+	query = String(resourceUid),
 }: PropsWithChildren<{
 	readonly className?: string;
-	readonly resourceUid: string;
+	readonly resourceUid: number;
 	readonly filter?: ArtworkCatalogFilterSchema.Type;
 	readonly query?: string;
 }>) => {

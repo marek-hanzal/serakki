@@ -3,7 +3,7 @@ import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
 import { useStudioGraphQuery } from "~/graph/ui/useStudioGraphQuery";
 
 /** Reuses the revision-pinned authored graph, including dormant predicates and transfer leaves. */
-export const useStudioCounterReferences = (counterUid: string) => {
+export const useStudioCounterReferences = (counterUid: number) => {
 	const query = useMemo<GraphQuerySchema.Type>(
 		() => ({
 			kind: "connections",

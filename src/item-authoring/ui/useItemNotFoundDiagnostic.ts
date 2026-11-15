@@ -8,7 +8,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 export namespace useItemNotFoundDiagnostic {
 	export interface Props {
 		readonly project: ProjectPayloadSchema.Type;
-		readonly uid: string;
+		readonly uid: number;
 	}
 }
 

@@ -5,13 +5,14 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readActionLineFn } from "~/production/fn/readActionLineFn";
 import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 export namespace readItemLinePresentationFx {
 	export interface Props {
-		readonly ownerItemId: IdSchema.Type;
+		readonly ownerItemId: RuntimeIdSchema.Type;
 		readonly productionUid: IdSchema.Type;
 		/** Stop addresses the exact active Job of this Production. */
-		readonly jobId?: IdSchema.Type;
+		readonly jobId?: RuntimeIdSchema.Type;
 	}
 }
 

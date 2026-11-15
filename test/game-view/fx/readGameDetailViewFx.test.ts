@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { QueueTestUids as U } from "./readGameBoardActorsFx.queue.test/fixture";
 import { expect, it } from "vitest";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -14,6 +15,7 @@ import {
 	owner,
 	runtime,
 	createPaidDetailFixtureFn,
+	DetailViewTestUids as D,
 } from "./readGameDetailViewFx.test/fixture";
 
 it("projects fixed duration and accepted Stop and Clear independently of new input readiness", () => {
@@ -39,7 +41,7 @@ it("projects fixed duration and accepted Stop and Clear independently of new inp
 			canCancel: true,
 		},
 		work: {
-			jobId: "accepted-job",
+			jobId: runtime.jobs[0]!.id,
 			durationMs: 2000,
 			remainingMs: 1200,
 		},
@@ -60,15 +62,14 @@ it("projects fixed duration and accepted Stop and Clear independently of new inp
 				ui: "action" as const,
 				production: {
 					lines:
-						item.item.production?.lines.filter(
-							(line) => line.uid === "hidden-action",
-						) ?? [],
+						item.item.production?.lines.filter((line) => line.uid === D.hiddenAction) ??
+						[],
 				},
 			},
 		})),
 		jobs: fixture.accepted.jobs.map((job) => ({
 			...job,
-			productionUid: "hidden-action",
+			productionUid: D.hiddenAction,
 		})),
 	});
 	expect(hiddenPaid.actionLine?.inputs).toMatchObject([
@@ -87,7 +88,7 @@ it("projects fixed duration and accepted Stop and Clear independently of new inp
 	});
 	expect(hiddenPaid.actionLine?.controls.canCancel).toBe(false);
 	expect(hiddenPaid.actionLine?.materialVisualAvailable).toBe(false);
-	expect(hiddenPaid.activeJob?.jobId).toBe("accepted-job");
+	expect(hiddenPaid.activeJob?.jobId).toBe(runtime.jobs[0]!.id);
 	expect(hiddenPaid.canMake).toBe(false);
 	expect(GameViewSchema.shape.detail.parse(structuredClone(detail))).toEqual(detail);
 	const startClosed = {
@@ -100,16 +101,14 @@ it("projects fixed duration and accepted Stop and Clear independently of new inp
 					...item.item.production!,
 					lines: item.item.production!.lines.map((line) => ({
 						...line,
-						available: "condition:nighttime",
-						runWhile: "condition:daytime",
+						available: U.nighttime,
+						runWhile: U.daytime,
 					})),
 				},
 			},
 		})),
 	};
-	const paidLine = projectFn(startClosed).lines.find(
-		(line) => line.productionUid === "first-use",
-	);
+	const paidLine = projectFn(startClosed).lines.find((line) => line.productionUid === D.firstUse);
 	expect(paidLine).toMatchObject({
 		enabled: true,
 		playReady: false,
@@ -129,13 +128,13 @@ it("projects fixed duration and accepted Stop and Clear independently of new inp
 		})),
 	};
 	expect(
-		projectFn(ready).lines.find((line) => line.productionUid === "first-use")?.work.status,
+		projectFn(ready).lines.find((line) => line.productionUid === D.firstUse)?.work.status,
 	).toBe("awaiting-outcome");
 	expect(
 		projectFn({
 			...ready,
 			time: 0,
-		}).lines.find((line) => line.productionUid === "first-use"),
+		}).lines.find((line) => line.productionUid === D.firstUse),
 	).toMatchObject({
 		enabled: false,
 		controls: {
@@ -143,7 +142,7 @@ it("projects fixed duration and accepted Stop and Clear independently of new inp
 		},
 		work: {
 			status: "paused",
-			jobId: "accepted-job",
+			jobId: runtime.jobs[0]!.id,
 			remainingMs: 0,
 		},
 	});
@@ -157,8 +156,8 @@ it("projects fixed duration and accepted Stop and Clear independently of new inp
 		Effect.runSync(
 			readItemLineControlEnabledFx({
 				ownerItemId: owner.id,
-				productionUid: "first-use",
-				jobId: "accepted-job",
+				productionUid: D.firstUse,
+				jobId: runtime.jobs[0]!.id,
 			}).pipe(
 				Effect.provideService(RuntimeFx, {
 					read: Effect.succeed(startClosed),
@@ -172,12 +171,18 @@ it("projects fixed duration and accepted Stop and Clear independently of new inp
 it("keeps the watch on a same-identity transformation and projects its new definition", () => {
 	const transformed = RuntimeItemSchema.parse({
 		...owner,
-		revision: "transformed",
-		item: config.itemById.get("supply"),
+		revision: 12,
+		item: config.itemById.get(U.supply),
 		counters: undefined,
 		schedule: undefined,
 	});
 	const transition = CommittedTransitionSchema.parse({
+		random: [
+			1,
+			2,
+			3,
+			4,
+		],
 		sequence: 4,
 		previousRuntime: runtime,
 		runtime: {
@@ -209,7 +214,7 @@ it("keeps the watch on a same-identity transformation and projects its new defin
 	expect(detail.target).toEqual({
 		kind: "live",
 		itemId: owner.id,
-		itemUid: "supply",
+		itemUid: U.supply,
 		location: owner.location,
 	});
 	expect(detail.lines).toEqual([]);
@@ -234,18 +239,18 @@ it("projects independently owned recipes and paid material from one snapshot", (
 		]),
 	).toEqual([
 		[
-			"first-use",
+			D.firstUse,
 			2000,
 		],
 		[
-			"second-use",
+			D.secondUse,
 			3000,
 		],
 	]);
 	expect(detail.lines[0]?.productionUid).not.toBe(detail.lines[1]?.productionUid);
 	expect(detail.actionLine).toBeNull();
 	expect(detail.lines[0]?.work).toMatchObject({
-		jobId: "accepted-job",
+		jobId: runtime.jobs[0]!.id,
 		remainingMs: 1200,
 		durationMs: 2000,
 	});
@@ -258,7 +263,7 @@ it("projects independently owned recipes and paid material from one snapshot", (
 	]);
 	expect(detail.counters).toEqual([
 		{
-			uid: "energy",
+			uid: D.energy,
 			value: 3.25,
 			min: 0,
 			max: 10,
@@ -269,7 +274,7 @@ it("projects independently owned recipes and paid material from one snapshot", (
 });
 
 it("keeps hidden Production gate admission in availability then Run while order", () => {
-	const projectFn = (available?: string) =>
+	const projectFn = (available?: number) =>
 		Effect.runSync(
 			readGameDetailViewFx({
 				runtime: {
@@ -282,11 +287,11 @@ it("keeps hidden Production gate admission in availability then Run while order"
 								production: {
 									lines:
 										producer.production?.lines
-											.filter((line) => line.uid === "hidden-action")
+											.filter((line) => line.uid === D.hiddenAction)
 											.map((line) => ({
 												...line,
 												available,
-												runWhile: "condition:missing-run-while",
+												runWhile: D.missingRunWhile,
 											})) ?? [],
 								},
 							},
@@ -300,17 +305,17 @@ it("keeps hidden Production gate admission in availability then Run while order"
 				},
 			}).pipe(Effect.provideService(GameConfigFx, config), Effect.result),
 		);
-	expect(projectFn("condition:missing-available")).toMatchObject({
+	expect(projectFn(D.missingAvailable)).toMatchObject({
 		failure: {
 			_tag: "ConditionEvaluationError",
-			conditionUid: "condition:missing-available",
+			conditionUid: D.missingAvailable,
 			reason: "missing-condition",
 		},
 	});
 	expect(projectFn()).toMatchObject({
 		failure: {
 			_tag: "ConditionEvaluationError",
-			conditionUid: "condition:missing-run-while",
+			conditionUid: D.missingRunWhile,
 			reason: "missing-condition",
 		},
 	});
@@ -319,8 +324,8 @@ it("keeps hidden Production gate admission in availability then Run while order"
 it("follows replacements between publications and keeps the exact terminal subject without live controls", () => {
 	const replacement = RuntimeItemSchema.parse({
 		...owner,
-		id: "replacement",
-		revision: "replacement-revision",
+		id: 10,
+		revision: 11,
 	});
 	const nextRuntime = {
 		...runtime,
@@ -330,6 +335,12 @@ it("follows replacements between publications and keeps the exact terminal subje
 		jobs: [],
 	};
 	const replaced = CommittedTransitionSchema.parse({
+		random: [
+			1,
+			2,
+			3,
+			4,
+		],
 		sequence: 11,
 		previousRuntime: runtime,
 		runtime: nextRuntime,
@@ -354,13 +365,12 @@ it("follows replacements between publications and keeps the exact terminal subje
 	const terminal = RuntimeItemSchema.parse({
 		...replacement,
 		schedule: {
-			phase: {
+			[D.phase]: {
 				remainingMs: 100,
-				pulseSequence: 1,
 			},
 		},
 		counters: {
-			energy: {
+			[D.energy]: {
 				min: 0,
 				max: 10,
 				value: 1.5,
@@ -372,6 +382,12 @@ it("follows replacements between publications and keeps the exact terminal subje
 		items: [],
 	};
 	const removed = CommittedTransitionSchema.parse({
+		random: [
+			1,
+			2,
+			3,
+			4,
+		],
 		sequence: 12,
 		previousRuntime: nextRuntime,
 		runtime: emptyRuntime,
@@ -405,7 +421,7 @@ it("follows replacements between publications and keeps the exact terminal subje
 	});
 	expect(detail.counters).toEqual([
 		{
-			uid: "energy",
+			uid: D.energy,
 			value: 1.5,
 			min: 0,
 			max: 10,

@@ -16,7 +16,7 @@ export const StudioCounterSections = ({
 	editing = false,
 	isNew = false,
 }: {
-	readonly counterUid: string;
+	readonly counterUid: number;
 	readonly disabled?: boolean;
 	readonly editing?: boolean;
 	readonly isNew?: boolean;

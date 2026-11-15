@@ -122,7 +122,8 @@ impl TryFrom<CounterStateInput> for CounterState {
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct CounterDefinition {
-    pub uid: String,
+    pub uid: u32,
+    pub initial: CounterNumber,
     #[serde(default, deserialize_with = "CounterNumber::deserialize_optional")]
     pub min: Option<CounterNumber>,
     #[serde(default, deserialize_with = "CounterNumber::deserialize_optional")]

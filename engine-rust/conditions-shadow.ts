@@ -1,117 +1,130 @@
 import assert from "node:assert/strict";
 import { Effect } from "effect";
-import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { z } from "zod";
-import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import {
 	OutcomeFixtureSchema,
 	addOutcomeLineFn,
 	advanceFn,
 	runOutcomeTracesFx,
 	startFn,
-	type OutcomeFixture,
+	stepFn,
 	type OutcomeTrace,
 } from "./outcomes-shadow";
-
-const home = '["global","home"]';
-const inventory = '["inventory","controller","room"]';
-const mark = {
-	type: "counter",
-	counterUid: "marks",
-	delta: 1,
-} as const satisfies OutcomeSchema.Type;
-
-const addGateFn = (
-	fixture: OutcomeFixture,
-	itemUid: string,
-	uid: string,
-	root: z.input<ConditionSchema>["root"],
-	outcomes: readonly OutcomeSchema.Type[],
-) => {
-	const item = fixture.config.items[itemUid];
-	assert.ok(item);
-	const conditionUid = `gate:${uid}`;
-	item.conditions.push(
-		ConditionSchema.parse({
-			uid: conditionUid,
-			title: uid,
-			root,
-		}),
-	);
-	addOutcomeLineFn(fixture, itemUid, uid, outcomes);
-	const line = item.production?.lines.at(-1);
-	assert.ok(line);
-	line.available = conditionUid;
-	return line;
-};
 
 export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function* (
 	orderInput: unknown,
 	atmosphereInput: unknown,
 ) {
-	const spatial = OutcomeFixtureSchema.parse(orderInput);
-	const controller = spatial.config.items.controller;
-	const machine = spatial.config.items.machine;
-	const template = spatial.config.spaces[0];
-	const owner = spatial.state.items.find((item) => item.id === "controller");
-	assert.ok(controller && machine && template && owner);
-	template.mask = [
-		{
-			x: 0,
-			y: 1,
-		},
-	];
-	spatial.config.groups.push({
-		uid: "ore",
-		title: "Ore",
-	});
-	machine.groups = [
-		"ore",
-	];
-	spatial.config.spaces.push({
-		...structuredClone(template),
-		uid: "room",
-		title: "Room",
-		width: 2,
-		height: 1,
-		mask: [],
-		board: [],
-	});
-	owner.inventories = {
-		room: inventory,
+	const traces: OutcomeTrace[] = [];
+	const add = (name: string, root: z.input<ConditionSchema>["root"], unavailable = false) => {
+		const fixture = OutcomeFixtureSchema.parse(orderInput);
+		const item = fixture.config.items[6];
+		assert.ok(item);
+		item.conditions.push(
+			ConditionSchema.parse({
+				uid: 1000,
+				title: name,
+				root,
+			}),
+		);
+		addOutcomeLineFn(fixture, 6, 1002, [
+			{
+				type: "time",
+				time: 900,
+			},
+			{
+				type: "counter",
+				counterUid: 1,
+				delta: -1,
+				available: 1000,
+			},
+		]);
+		const line = item.production?.lines.at(-1);
+		assert.ok(line);
+		if (unavailable) line.available = 1000;
+		traces.push({
+			name,
+			fixture,
+			steps: [
+				stepFn(startFn(8, 1002), unavailable ? "LineRunUnavailableError" : undefined),
+				stepFn(advanceFn(1)),
+				stepFn(advanceFn(1)),
+			],
+		});
+		return fixture;
 	};
-	spatial.state.spaceUidByInstance[inventory] = "room";
-	spatial.state.currentSpace = inventory;
-	spatial.state.previousSpace = home;
-	spatial.state.items.push({
-		id: "inside",
-		itemUid: "machine",
-		location: {
-			space: inventory,
-			position: {
-				x: 0,
-				y: 0,
+	add("range-pinned-population-including-busy-self", {
+		type: "range",
+		query: {
+			selector: {
+				type: "any",
 			},
+			distance: "self",
 		},
-		counters: {
-			charge: {
-				value: 2,
-				min: 0,
-				max: 10,
-			},
-			marks: {
-				value: 0,
-				min: 0,
-				max: 10,
-			},
-		},
+		min: 1,
+		max: 1,
 	});
-	const crowd = {
+	add("range-group-distance-and-edge-pattern", {
 		type: "group",
-		uid: "crowd",
-		title: "Pinned population",
+		uid: 1001,
+		title: "Spatial",
 		operator: "and",
 		children: [
+			{
+				type: "range",
+				query: {
+					selector: {
+						type: "item",
+						itemUid: 7,
+					},
+					distance: "near",
+				},
+				min: 1,
+				max: 3,
+			},
+			{
+				type: "pattern",
+				cells: [
+					{
+						dx: -1,
+						dy: 0,
+						expect: "empty",
+					},
+					{
+						dx: 1,
+						dy: 0,
+						expect: {
+							type: "item",
+							itemUid: 7,
+						},
+					},
+				],
+			},
+		],
+	});
+	add("pinned-time-before-live-output-clock", {
+		type: "time",
+		min: 720,
+		max: 720.2,
+	});
+	const pinnedTrace = traces[traces.length - 1];
+	assert.ok(pinnedTrace);
+	traces[traces.length - 1] = {
+		...pinnedTrace,
+		assertFinal: ({ state }) =>
+			assert.equal(state.items.find(({ id }) => id === 8)?.counters?.[1]?.value, 2),
+	};
+	const interior = add("owned-room-origin-busy-self-and-edge-pattern", {
+		type: "group",
+		uid: 1001,
+		title: "Interior",
+		operator: "and",
+		children: [
+			{
+				type: "in-space",
+				spaceUid: 1003,
+			},
 			{
 				type: "range",
 				query: {
@@ -124,770 +137,208 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 				max: 1,
 			},
 			{
-				type: "range",
-				query: {
-					selector: {
-						type: "item",
-						itemUid: "machine",
-					},
-					distance: "close",
-				},
-				min: 1,
-				max: 1,
-			},
-			{
-				type: "range",
-				query: {
-					selector: {
-						type: "item",
-						itemUid: "machine",
-					},
-					distance: "far",
-				},
-				min: 3,
-				max: 3,
-			},
-			{
-				type: "range",
-				query: {
-					selector: {
-						type: "group",
-						groupUid: "ore",
-					},
-					distance: "spaces",
-				},
-				min: 4,
-				max: 4,
-			},
-			{
-				type: "range",
-				query: {
-					selector: {
-						type: "any",
-					},
-					distance: "spaces",
-				},
-				max: 4_294_967_296,
-			},
-			{
 				type: "pattern",
 				cells: [
-					{
-						dx: 1,
-						dy: 0,
-						expect: {
-							type: "any",
-						},
-					},
 					{
 						dx: -1,
 						dy: 0,
 						expect: "empty",
 					},
-					{
-						dx: 1,
-						dy: 1,
-						expect: "empty",
-					},
 				],
-			},
-			// Any still needs a physical occupant at an empty cell, edge or mask hole.
-			...[
-				{
-					dx: 1,
-					dy: 1,
-				},
-				{
-					dx: -1,
-					dy: 0,
-				},
-				{
-					dx: 0,
-					dy: 1,
-				},
-			].map((offset) => ({
-				type: "pattern" as const,
-				cells: [
-					{
-						...offset,
-						expect: {
-							type: "any" as const,
-						},
-					},
-				],
-				not: true,
-			})),
-			{
-				type: "in-space",
-				spaceUid: "home",
-			},
-		],
-	} satisfies z.input<ConditionSchema>["root"];
-	addGateFn(spatial, "controller", "observe", structuredClone(crowd), [
-		{
-			type: "counter",
-			counterUid: "charge",
-			delta: 0.2,
-		},
-	]);
-
-	addGateFn(
-		spatial,
-		"controller",
-		"denied",
-		{
-			...structuredClone(crowd),
-			uid: "denied",
-			not: true,
-		},
-		[],
-	);
-
-	const captured = structuredClone(spatial);
-	captured.state.currentSpace = home;
-	const capturedMachine = captured.config.items.machine;
-	assert.ok(capturedMachine);
-	const capturedLine = addGateFn(
-		captured,
-		"machine",
-		"captured-payment",
-		{
-			type: "group",
-			uid: "captured",
-			title: "Captured facts",
-			operator: "and",
-			children: [
-				{
-					type: "range",
-					query: {
-						selector: {
-							type: "item",
-							itemUid: "stock",
-						},
-						distance: "spaces",
-					},
-					max: 0,
-				},
-				{
-					type: "time",
-					min: 720,
-					max: 720.1,
-				},
-			],
-		},
-		[
-			{
-				type: "counter",
-				counterUid: "charge",
-				delta: -1,
-			},
-			mark,
-		],
-	);
-	capturedLine.input = [
-		{
-			type: "materials",
-			query: {
-				selector: {
-					type: "item",
-					itemUid: "stock",
-				},
-				distance: "any",
-			},
-			quantity: 1,
-		},
-	];
-	addOutcomeLineFn(captured, "controller", "dispatch", [
-		{
-			type: "item",
-			subject: "item",
-			itemUid: "stock",
-			quantity: {
-				min: 1,
-				max: 1,
-			},
-			placement: "drop",
-			target: {
-				type: "position",
-				spaceUid: "home",
-				x: 1,
-				y: 1,
-			},
-		},
-		{
-			type: "time",
-			time: 900,
-		},
-		{
-			type: "order",
-			target: {
-				type: "query",
-				itemUid: "machine",
-				distance: "any",
-			},
-			productionUid: "captured-payment",
-		},
-	]);
-
-	const born = structuredClone(spatial);
-	born.config.spaces.push({
-		...structuredClone(template),
-		uid: "new-room",
-		title: "New room",
-		width: 3,
-		height: 1,
-		mask: [],
-		board: [
-			{
-				itemUid: "machine",
-				x: 1,
-				y: 0,
 			},
 		],
 	});
-	const stock = born.config.items.stock;
-	assert.ok(stock);
-	stock.counters = [
-		{
-			uid: "marks",
-			initial: 0,
-			min: 0,
-			max: 100,
+	const template = interior.config.spaces[0];
+	assert.ok(template);
+	interior.config.spaces.push({
+		...structuredClone(template),
+		uid: 1003,
+		title: "Owned",
+		width: 2,
+		height: 1,
+		mask: [],
+		board: [],
+	});
+	interior.checkpoint.state.spaces.push({
+		id: 11,
+		ownerId: 2,
+		creatingDef: 1003,
+		activeDef: 1003,
+	});
+	const interiorOwner = interior.checkpoint.state.items.find(({ id }) => id === 8);
+	assert.ok(interiorOwner);
+	interiorOwner.location = {
+		space: 11,
+		position: {
+			x: 0,
+			y: 0,
 		},
-	];
-	stock.interactions = [
-		{
-			uid: "newborn",
-			on: "apply",
-			selector: {
-				type: "item",
-				itemUid: "machine",
-			},
-			dragged: {
-				type: "sequence",
-				outcome: [
-					mark,
-				],
-			},
-		},
-	];
-	addOutcomeLineFn(born, "controller", "birth", [
-		{
-			type: "item",
-			subject: "item",
-			itemUid: "stock",
-			quantity: {
-				min: 1,
-				max: 1,
-			},
-			placement: "drop",
-			target: {
-				type: "position",
-				spaceUid: "new-room",
-				x: 1,
-				y: 0,
-			},
-		},
-	]);
-
-	const invalid = structuredClone(spatial);
-	const invalidLine = addGateFn(
-		invalid,
-		"controller",
-		"invalid-later-reference",
+	};
+	interior.checkpoint.state.currentSpace = 11;
+	interior.checkpoint.identityCursor = 11;
+	add("in-space-origin-is-independent-of-viewed-space", {
+		type: "in-space",
+		spaceUid: 5,
+	});
+	add(
+		"nested-not-first-hinted-deciding-witness",
 		{
 			type: "group",
-			uid: "invalid",
-			title: "Admission before short circuit",
+			uid: 1001,
+			title: "And",
+			operator: "and",
+			not: true,
+			children: [
+				{
+					type: "time",
+					min: 0,
+					max: 1439.9999,
+					hint: "Negated ancestor",
+				},
+				{
+					type: "counter",
+					counterUid: 1,
+					min: 2,
+					hint: "Second",
+				},
+			],
+		},
+		true,
+	);
+	const missing = add(
+		"missing-counter-before-boolean-short-circuit",
+		{
+			type: "group",
+			uid: 1001,
+			title: "Or",
 			operator: "or",
 			children: [
 				{
 					type: "time",
 					min: 0,
-					max: 1439,
+					max: 1439.9999,
 				},
 				{
-					type: "range",
-					query: {
-						selector: {
-							type: "item",
-							itemUid: "missing",
-						},
-						distance: "any",
-					},
+					type: "counter",
+					counterUid: 2000,
 					min: 1,
+					hint: "Missing",
 				},
 			],
 		},
-		[],
+		true,
 	);
-	const invalidOwner = invalid.config.items.controller;
-	assert.ok(invalidOwner && invalidLine.available);
-	invalidOwner.conditions.push(
-		ConditionSchema.parse({
-			uid: "start-false",
-			title: "Start false",
-			root: {
-				type: "counter",
-				counterUid: "charge",
-				min: 10,
-			},
-		}),
-	);
-	invalidLine.runWhile = invalidLine.available;
-	invalidLine.available = "start-false";
-
-	const work = structuredClone(spatial);
-	work.state.currentSpace = home;
-	const workOwner = work.config.items.controller;
-	assert.ok(workOwner);
-	workOwner.conditions.push(
-		ConditionSchema.parse({
-			uid: "work-hours",
-			title: "Work hours",
-			root: {
-				type: "time",
-				min: 720,
-				max: 721,
-			},
-		}),
-	);
-	const workLine = addGateFn(
-		work,
-		"controller",
-		"work",
-		{
-			type: "counter",
-			counterUid: "charge",
-			min: 3,
-			max: 3,
-		},
-		[
-			{
-				type: "counter",
-				counterUid: "charge",
-				delta: -1,
-			},
-			{
-				type: "counter",
-				counterUid: "charge",
-				delta: 2,
-			},
-		],
-	);
-	workLine.runWhile = "work-hours";
-	// Clock changes are Jobs too; retain work across the Tick that closes Run while.
-	workLine.runtimeMs = 300;
-
-	addOutcomeLineFn(work, "machine", "night-clock", [
+	missing.config.counters.push({
+		uid: 2000,
+		title: "Absent",
+	});
+	const invalid = add(
+		"run-while-reference-preflight-before-start-gate",
 		{
 			type: "time",
-			time: 900,
+			min: 0,
+			max: 0,
 		},
-	]);
-	addOutcomeLineFn(work, "machine", "day-clock", [
-		{
-			type: "time",
-			time: 720,
-		},
-	]);
-
-	const phases = OutcomeFixtureSchema.parse(atmosphereInput);
-	for (const [uid, atmosphereUid, phaseUid] of [
+		true,
+	);
+	const line = invalid.config.items[6]?.production?.lines.at(-1);
+	assert.ok(line);
+	line.runWhile = 4000000000;
+	traces[traces.length - 1] = {
+		...traces[traces.length - 1]!,
+		steps: [
+			stepFn(startFn(8, 1002), "ConditionEvaluationError"),
+		],
+	};
+	for (const [name, atmosphereUid, phaseUid] of [
 		[
-			"noon",
-			"cycle",
-			"noon",
+			"atmosphere-only-no-timeline",
+			3,
+			undefined,
 		],
 		[
-			"night",
-			"cycle",
-			"night",
+			"daily-phase-midnight-origin",
+			7,
+			9,
 		],
 		[
-			"evening",
-			"cycle",
-			"evening",
+			"uninitialized-global-atmosphere-is-false",
+			3,
+			undefined,
 		],
-		[
-			"blue-phase",
-			"blue",
-			"all-blue",
-		],
-	] as const)
-		addGateFn(
-			phases,
-			"observer",
-			uid,
-			{
-				type: "atmosphere-phase",
-				space: {
-					type: "origin",
+	] as const) {
+		const fixture = OutcomeFixtureSchema.parse(atmosphereInput);
+		const item = fixture.config.items[14];
+		assert.ok(item);
+		if (name === "atmosphere-only-no-timeline")
+			fixture.config.atmospheres[0]!.lighting.phases = [];
+		item.conditions.push(
+			ConditionSchema.parse({
+				uid: 1000,
+				title: name,
+				root: {
+					type: "atmosphere-phase",
+					space: name.startsWith("uninitialized")
+						? {
+								type: "space",
+								spaceUid: 13,
+							}
+						: {
+								type: "origin",
+							},
+					atmosphereUid,
+					...(phaseUid === undefined
+						? {}
+						: {
+								phaseUid,
+							}),
 				},
-				atmosphereUid,
-				phaseUid,
-			},
-			[
-				mark,
-			],
+			}),
 		);
-	addGateFn(
-		phases,
-		"observer",
-		"global-night",
-		{
-			type: "atmosphere-phase",
-			space: {
-				type: "space",
-				spaceUid: "cycle-room",
-			},
-			atmosphereUid: "cycle",
-			phaseUid: "night",
-		},
-		[
-			mark,
-		],
-	);
-	addOutcomeLineFn(phases, "observer", "cycle", [
-		{
-			type: "atmosphere",
-			atmosphereUid: "cycle",
-			duration: 0,
-		},
-		{
-			type: "time",
-			time: 720,
-		},
-	]);
-	for (const time of [
-		690,
-		720,
-		1080,
-		1409.9,
-		0.1,
-	])
-		addOutcomeLineFn(phases, "observer", `clock:${time}`, [
+		addOutcomeLineFn(fixture, 14, 1001, [
 			{
-				type: "time",
-				time,
+				type: "counter",
+				counterUid: 1,
+				delta: 1,
+				available: 1000,
+			},
+			{
+				type: "atmosphere",
+				atmosphereUid: 7,
+				duration: 0.5,
 			},
 		]);
-	addOutcomeLineFn(phases, "observer", "blue-handoff", [
-		{
-			type: "atmosphere",
-			atmosphereUid: "blue",
-			duration: 0.07501,
-		},
-		// This leaf stays gated by the pre-Outcome source; only the next operation sees blue.
-		{
-			...mark,
-			available: "gate:blue-phase",
-		},
-	]);
-	addOutcomeLineFn(phases, "observer", "initialize-global", [
-		{
-			type: "space",
-			space: {
-				type: "space",
-				spaceUid: "cycle-room",
-			},
-		},
-	]);
-
-	const only = OutcomeFixtureSchema.parse(atmosphereInput);
-	only.config.atmospheres.push({
-		uid: "empty",
-		title: "Empty",
-		lighting: {
-			shadowCapacity: 1,
-			phases: [],
-		},
-	});
-	for (const [uid, atmosphereUid, phaseUid, not] of [
-		[
-			"only-cycle",
-			"cycle",
-			undefined,
-			false,
-		],
-		[
-			"only-empty",
-			"empty",
-			undefined,
-			false,
-		],
-		[
-			"not-cycle",
-			"cycle",
-			undefined,
-			true,
-		],
-		[
-			"invalid-phase",
-			"cycle",
-			"missing",
-			false,
-		],
-		[
-			"invalid-atmosphere",
-			"missing",
-			undefined,
-			false,
-		],
-	] as const)
-		addGateFn(
-			only,
-			"observer",
-			uid,
-			{
-				type: "atmosphere-phase",
-				space: {
-					type: "origin",
-				},
-				atmosphereUid,
-				phaseUid,
-				not,
-			},
-			[
-				mark,
+		traces.push({
+			name,
+			fixture,
+			steps: [
+				stepFn(startFn(3, 1001)),
+				stepFn(advanceFn(1)),
+				stepFn(advanceFn(2)),
+				stepFn(startFn(5, 1001)),
+				stepFn(advanceFn(1)),
+				...(phaseUid === undefined
+					? []
+					: [
+							stepFn({
+								op: "session.preferences",
+								payload: {
+									simpleMode: false,
+									cheats: true,
+								},
+							}),
+							stepFn({
+								op: "cheat.setWorldTime",
+								payload: {
+									time: 1439.99,
+								},
+							}),
+							stepFn(advanceFn(2)),
+							stepFn(startFn(3, 1001)),
+							stepFn(advanceFn(1)),
+						]),
 			],
-		);
-	addGateFn(
-		only,
-		"observer",
-		"only-global",
-		{
-			type: "atmosphere-phase",
-			space: {
-				type: "space",
-				spaceUid: "cycle-room",
-			},
-			atmosphereUid: "cycle",
-		},
-		[
-			mark,
-		],
-	);
-	addGateFn(
-		only,
-		"observer",
-		"invalid-space",
-		{
-			type: "atmosphere-phase",
-			space: {
-				type: "space",
-				spaceUid: "missing",
-			},
-			atmosphereUid: "cycle",
-		},
-		[
-			mark,
-		],
-	);
-	addOutcomeLineFn(only, "observer", "set-cycle", [
-		{
-			type: "atmosphere",
-			atmosphereUid: "cycle",
-			duration: 0,
-		},
-		{
-			type: "time",
-			time: 690,
-		},
-	]);
-	addOutcomeLineFn(only, "observer", "set-empty", [
-		{
-			type: "atmosphere",
-			atmosphereUid: "empty",
-			duration: 0.1,
-		},
-	]);
-	const traces: OutcomeTrace[] = [
-		{
-			name: "atmosphere-only-empty-timeline-blend-handoff-and-invalid-references",
-			fixture: only,
-			operations: [
-				startFn("observer", "set-cycle"),
-				advanceFn(1),
-				startFn("observer", "only-cycle"),
-				advanceFn(1),
-				startFn("observer", "only-empty"),
-				startFn("observer", "only-global"),
-				startFn("observer", "invalid-phase"),
-				startFn("observer", "invalid-atmosphere"),
-				startFn("observer", "invalid-space"),
-				startFn("observer", "set-empty"),
-				advanceFn(1),
-				startFn("observer", "only-empty"),
-				advanceFn(4),
-				startFn("observer", "only-empty"),
-				advanceFn(1),
-				startFn("observer", "not-cycle"),
-				advanceFn(1),
-			],
-			assertFinal: (state) => {
-				assert.equal(
-					state.items.find((item) => item.id === "observer")?.counters?.marks?.value,
-					4,
-				);
-				assert.equal(state.spaceUidByInstance['["global","cycle-room"]'], undefined);
-			},
-		},
-		{
-			name: "spatial-busy-self-global-inventory-and-edge-pattern",
-			fixture: spatial,
-			operations: [
-				startFn("controller", "denied"),
-				advanceFn(1),
-				startFn("controller", "observe"),
-				advanceFn(50),
-				startFn("controller", "denied"),
-				advanceFn(1),
-			],
-			assertFinal: (state) => {
-				assert.equal(
-					state.items.find((item) => item.id === "controller")?.counters?.charge?.value,
-					3.2,
-				);
-				assert.equal(state.currentSpace, inventory);
-			},
-		},
-		{
-			name: "spatial-pinned-population-and-clock-with-live-material-payment",
-			fixture: captured,
-			operations: [
-				startFn("controller", "dispatch"),
-				advanceFn(2),
-			],
-			assertFinal: (state) => {
-				assert.equal(
-					state.items.find((item) => item.id === "a")?.counters?.marks?.value,
-					1,
-				);
-				assert.equal(
-					state.items.find((item) => item.id === "a")?.counters?.charge?.value,
-					1,
-				);
-				assert.ok(state.items.every((item) => item.itemUid !== "stock"));
-				assert.equal(state.time, 900.0375);
-			},
-		},
-		{
-			name: "positioned-newborn-retains-initial-state-and-initializes-board",
-			fixture: born,
-			operations: [
-				startFn("controller", "birth"),
-				advanceFn(50),
-			],
-			assertFinal: (state) => {
-				const newborn = state.items.find((item) => item.itemUid === "stock");
-				assert.equal(newborn?.counters?.marks?.value, 0);
-				assert.equal(newborn?.interactionSequence, undefined);
-				assert.equal(state.spaceUidByInstance['["global","new-room"]'], "new-room");
-			},
-		},
-		{
-			name: "run-while-preflight-before-start-refusal-and-boolean-short-circuit",
-			fixture: invalid,
-			operations: [
-				startFn("controller", "invalid-later-reference"),
-				advanceFn(1),
-				{
-					op: "session.preferences",
-					payload: {
-						simpleMode: false,
-						cheats: true,
-					},
-				},
-			],
-			assertFinal: (state) => {
-				assert.deepEqual(state.items, invalid.state.items);
-				assert.equal(state.cheats.everEnabled, true);
-			},
-		},
-		{
-			name: "start-only-available-and-live-run-while-pause-resume",
-			fixture: work,
-			operations: [
-				startFn("a", "night-clock"),
-				advanceFn(1),
-				startFn("controller", "work"),
-				advanceFn(1),
-				startFn("a", "day-clock"),
-				advanceFn(1),
-				startFn("controller", "work"),
-				advanceFn(1),
-				startFn("a", "night-clock"),
-				advanceFn(1),
-				startFn("a", "day-clock"),
-				advanceFn(1),
-				startFn("controller", "work"),
-				advanceFn(1),
-			],
-			assertFinal: (state) => {
-				assert.equal(
-					state.items.find((item) => item.id === "controller")?.counters?.charge?.value,
-					4,
-				);
-				assert.equal(state.jobs.length, 0);
-			},
-		},
-		{
-			name: "atmosphere-phase-through-blends-midnight-cut-handoff-and-global-lifetime",
-			fixture: phases,
-			operations: [
-				startFn("observer", "cycle"),
-				advanceFn(1),
-				startFn("observer", "noon"),
-				advanceFn(1),
-				startFn("observer", "clock:690"),
-				advanceFn(1),
-				startFn("observer", "night"),
-				advanceFn(1),
-				startFn("observer", "noon"),
-				advanceFn(1),
-				startFn("observer", "clock:720"),
-				advanceFn(1),
-				startFn("observer", "noon"),
-				advanceFn(1),
-				startFn("observer", "clock:1080"),
-				advanceFn(1),
-				startFn("observer", "evening"),
-				advanceFn(1),
-				startFn("observer", "clock:1409.9"),
-				advanceFn(1),
-				startFn("observer", "evening"),
-				advanceFn(1),
-				startFn("observer", "night"),
-				advanceFn(1),
-				startFn("observer", "clock:0.1"),
-				advanceFn(1),
-				startFn("observer", "night"),
-				advanceFn(1),
-				startFn("observer", "blue-handoff"),
-				advanceFn(1),
-				startFn("observer", "blue-phase"),
-				advanceFn(2),
-				startFn("observer", "blue-phase"),
-				advanceFn(1),
-				startFn("observer", "blue-phase"),
-				advanceFn(1),
-				startFn("observer", "global-night"),
-				advanceFn(1),
-				startFn("observer", "initialize-global"),
-				advanceFn(1),
-				startFn("observer", "global-night"),
-				advanceFn(50),
-			],
-			assertFinal: (state) => {
-				assert.equal(
-					state.items.find((item) => item.id === "observer")?.counters?.marks?.value,
-					10,
-				);
-				assert.equal(state.currentSpace, '["global","cycle-room"]');
-				assert.equal(state.atmosphereBySpace?.[home]?.transition, undefined);
-			},
-		},
-	];
+		});
+	}
 	return yield* runOutcomeTracesFx(traces);
 });

@@ -1,15 +1,15 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 
 pub struct MaterialSlot {
-    pub candidates: Vec<String>,
+    pub candidates: Vec<u64>,
     pub quantity: u64,
 }
 
 /// Stable narrow-first matching with alternating paths; one identity pays at most one slot.
-pub fn allocate_materials(slots: &[MaterialSlot]) -> Vec<Vec<String>> {
-    let mut selected: Vec<HashSet<String>> = slots.iter().map(|_| HashSet::new()).collect();
+pub fn allocate_materials(slots: &[MaterialSlot]) -> Vec<Vec<u64>> {
+    let mut selected: Vec<HashSet<u64>> = slots.iter().map(|_| HashSet::new()).collect();
     let mut next = vec![0; slots.len()];
-    let mut owner_by_id: HashMap<String, usize> = HashMap::new();
+    let mut owner_by_id: HashMap<u64, usize> = HashMap::new();
     let mut order: Vec<_> = (0..slots.len()).collect();
     order.sort_by_key(|index| slots[*index].candidates.len());
     for start in order {
@@ -25,8 +25,8 @@ pub fn allocate_materials(slots: &[MaterialSlot]) -> Vec<Vec<String>> {
                 if owner_by_id.contains_key(id) {
                     continue;
                 }
-                selected[start].insert(id.clone());
-                owner_by_id.insert(id.clone(), start);
+                selected[start].insert(*id);
+                owner_by_id.insert(*id, start);
                 found = true;
                 break;
             }
@@ -35,27 +35,27 @@ pub fn allocate_materials(slots: &[MaterialSlot]) -> Vec<Vec<String>> {
             }
             let mut pending = VecDeque::from([start]);
             let mut visited = HashSet::from([start]);
-            let mut paths: HashMap<usize, (usize, String)> = HashMap::new();
+            let mut paths: HashMap<usize, (usize, u64)> = HashMap::new();
             'search: while let Some(slot) = pending.pop_front() {
                 for id in &slots[slot].candidates {
                     let Some(owner) = owner_by_id.get(id).copied() else {
                         let mut destination = slot;
-                        let mut available = id.clone();
+                        let mut available = *id;
                         loop {
-                            selected[destination].insert(available.clone());
+                            selected[destination].insert(available);
                             owner_by_id.insert(available, destination);
                             let Some((previous, claimed)) = paths.get(&destination) else {
                                 break;
                             };
                             selected[destination].remove(claimed);
-                            available = claimed.clone();
+                            available = *claimed;
                             destination = *previous;
                         }
                         found = true;
                         break 'search;
                     };
                     if visited.insert(owner) {
-                        paths.insert(owner, (slot, id.clone()));
+                        paths.insert(owner, (slot, *id));
                         pending.push_back(owner);
                     }
                 }

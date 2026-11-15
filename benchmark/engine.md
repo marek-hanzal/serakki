@@ -1,9 +1,426 @@
 # Engine benchmark
 
-## C++ whole-world experiments — 2026-11-14
+## Numeric C++ reference and rolling baseline — 2026-11-15
 
-The latest measured C++ combines Material preparation, the Item identity index
-and streaming output: **12.58 ms whole-call mean versus current Rust 13.85 ms**,
+The numeric comparison epoch uses numeric authored UIDs, separate safe53 runtime
+identities, one four-word world RNG and a sequential 100 ms step across all
+initialized step-start Spaces. The latest accepted C++ baseline includes the Board
+index, reusable full-validation scratch, program-specific index preparation and
+ThinLTO, image `478edd7c7dd6f97f…`. Its C++-only A/B results follow below. The original
+three-engine index reference remains:
+
+The reference matrix completed 20 processes: TS once and native Rust/C++ twice
+in reversed orders for each world. Every process ran 350 warmup and 700 measured
+steps from the same complete checkpoint. The table gives whole-command mean and
+P95 ranges across the two native processes; TS has one observation per world.
+Values are milliseconds, **mean / P95**:
+
+| World | C++ index V1 | Native Rust | TS |
+| --- | ---: | ---: | ---: |
+| Legacy small-world, 64 Spaces | 5.976–6.041 / 12.465–12.657 | 5.757–5.772 / 8.396–8.422 | 25.855 / 41.357 |
+| Gameplay, 30 Spaces | 1.103–1.104 / 3.858–3.922 | 1.352–1.422 / 5.562–6.192 | 7.959 / 26.086 |
+| Gameplay, 100 Spaces | 7.067–7.173 / 22.564–22.704 | 17.609–17.792 / 61.546–61.645 | 54.243 / 170.842 |
+| Stress, 192 Spaces | 63.770–65.817 / 213.502–214.487 | 257.996–261.271 / 771.990–777.426 | 633.928 / 1622.373 |
+
+In the three-engine reference, at 192 Spaces C++ exceeds 100 ms on 10% of
+measured steps in both processes;
+Rust does so on 50%, TS on 100%. C++ maxima are 2,259 and 2,211 ms, versus Rust
+1,592 and 1,582 ms. Large C++ peaks recur at logical steps 400, 600, 800 and
+1000. The mean meets the informal challenge; a 100 ms per-step deadline does
+not. On 100 Spaces C++ also has the larger maximum, despite its lower mean/P95.
+
+The index has a real legacy regression. The numeric pre-index C++ processes
+measured whole means 4.764/4.756 ms and P95 7.769/7.940 ms; V1 measured
+5.976/6.041 and 12.465/12.657 ms. These are separate measurement windows,
+not an interleaved causal A/B. The program-specific preparation trial below
+measures the effect of narrowing config-wide forced index preparation. It does
+not remeasure the pre-index image under the new harness.
+
+All measured final checkpoints, work totals and 14 block workloads match the
+full 1,050-step TS/native correctness oracles. The V1 C++ image separately
+matched TS at every step on all four worlds; the unchanged Rust image reuses
+its byte-identical prior proof. Independent review recomputed all 28,000
+core/whole samples and verified all 20 raw result hashes and 1,009 source,
+artifact and oracle inputs without drift. These remain bounded trace proofs;
+the complete local migration gate is recorded in the closure section below.
+
+Whole-command timing includes byte request admission, native transaction,
+reply projection/encoding and JS decoding. Core timing is recorded separately.
+Schema inspection and workload counting are outside the timer. A complete
+checkpoint is captured outside timing every 50 steps, not on every timed step.
+The headless test excludes IPC, renderer work and host saves. Normal desktop
+processes remained active; there is no exclusive-machine-idle claim. Runs use
+Apple M3 Max arm64, 16 CPUs, 48 GiB, Darwin 27.0.0 and actual Homebrew Node
+26.13.1. Compiler/SDK flags retain the per-artifact build manifests.
+
+The V1 C++ reference image is `ca1488a94dee6d80…`, the common executable kernel
+`03c54fe3ac873371…`. Source epoch `adbf4273490e3d0f…` differs from the full
+correctness epoch only by a runtime-role type alias; kernel, addons and all four
+input bodies are identical. Raw evidence is under
+`.out/cpp-quest/cpp-query-candidate/measure-v1/`, final receipt
+`d3283b63e427f915…`, independent review `c9ac7aa5334c1069…`.
+
+Further timing compares **C++ candidate against the last accepted C++ baseline**
+in balanced orders. Each accepted change advances that baseline. Immutable
+anchors retain the initial implementation at `44ae21547`, the numeric pre-index
+image `1a6715abce3b6409…`, the index reference and subsequent accepted variants.
+Their contracts and snapshot/command timer boundaries remain explicit; values from
+different epochs are not combined into one speedup ratio. The append-only
+registry and preserved source/artifact maps are under
+`.out/cpp-quest/cpp-baselines/`.
+
+### Accepted C++ optimization: ThinLTO — 2026-11-15
+
+The source is byte-identical to accepted `f238db07…`; only the supported build
+mode changes from Off to Thin. Candidate `478edd7c…` retains its matching dSYM,
+67 native LTO objects and all 196 local as-built source inputs. Release and
+ASan/UBSan executed all 11 native phases each. Full clang-tidy is reused for the
+identical source, explicitly **three fresh gates plus prior lint**, not four new
+runs. The 328-operation corpus and all 4,200 checkpoint/reply comparisons passed.
+
+Both C++ images were freshly measured with common `a10f5038…`, Node 26.13.1,
+original inputs and the same command boundary: A/B/B/A per world, 350 warmup plus
+700 measured steps per process. No TS or Rust timing was repeated. Whole-command
+milliseconds; P95 is the range of individual-run percentiles:
+
+| World | Previous mean | Accepted mean | Mean reduction | Accepted P95 |
+| --- | ---: | ---: | ---: | ---: |
+| Legacy small-world, 64 Spaces | 4.214–4.329 | 4.078–4.113 | 4.12% | 6.916–7.012 |
+| Gameplay, 30 Spaces | 0.663–0.664 | 0.629–0.630 | 5.08% | 2.452–2.530 |
+| Gameplay, 100 Spaces | 4.975–4.998 | 4.812–4.826 | 3.36% | 19.790–19.837 |
+| Stress, 192 Spaces | 48.697–48.772 | 48.173–48.333 | 0.99% | 173.080–173.220 |
+
+Core-mean reductions were respectively 3.08%, 3.25%, 1.80% and 0.31%. Both B means
+fell below both A means at both boundaries in every world; the target gain clears
+the A-repeat spread. No repeated mean/P95 regression appears in legacy/30/100.
+Legacy B2 whole P95 and 100 B1 core P95 sit inside their A ranges; this is not a
+uniform P95 win. Legacy B1's whole maximum is 8.458 ms versus A 8.191–8.439 ms.
+
+At 100 Spaces both B runs observed 0/700 steps above 100 ms, with maxima 97.086
+and 97.366 ms. This is not a deadline guarantee. At 192 Spaces both still have
+70/700 steps above 100 ms (10%); maxima are 1,008.001 and 995.875 ms. The small
+mean improvement does not resolve the stress-case bursts or establish hardware
+cache-hit rates.
+
+Independent review recomputed all 16 raw runs: 11,200 samples at each boundary,
+224 work blocks and all 6,525 source/artifact/proof pins matched before promotion.
+Raw results: `.out/cpp-quest/cpp-rolling-timing/broad4-thinlto-20261115/`, receipt
+`79291520f2640204…`, review `ff7ab232f99dc244…`. The registry appends
+`numeric-v4-thinlto`; the previous five events remain byte-exact. The measured
+baseline was built with explicit `SERAKKI_CPP_LTO=thin`. Thin is now the default
+compiler mode; explicit `off` remains available. The fresh default-path image
+`438ec6d5…` has its own paired dSYM and 67 retained native LTO objects. Native and
+release builds, all 11 release phases and two archived debug-pair checks passed.
+At that frozen build cut all 5,048 input rows matched before/after/current;
+against the measured Thin build only the noncompiled `Argcfile.sh` row changes. Same compiled inputs and
+effective flags explicitly reuse the prior Thin sanitizer and clang-tidy proof;
+these are not new sanitizer/lint runs. The new link image does not inherit the
+old image's timing hashes or advance the measured baseline.
+
+The unchanged finite Node lifetime probe also passed on `438ec6d5…`: 80 Engines
+explicitly freed, 40 rejected restore constructors and eight returned byte views
+(1,361,675 bytes) remained intact across calls and frees. All eight omitted-free
+wrappers were observed collected during the finite GC rounds. For this gameplay30
+churn, observed process RSS ranged from 23.1 to 111.9 MiB; final JS heap was about
+6.7 MiB. These are process observations, not proof that every allocation is
+reclaimed or RSS must return to its start. The actual release and reused sanitizer
+owning tests separately verify retained results, logical allocation balance and
+upstream destruction. The 5,225 evidence inputs remained unchanged. Final build
+receipt: `.out/cpp-quest/cpp-default-thin-current/gates/final-receipt.json`,
+`aa994735e8e98dbc…`. Local integration closure is recorded below.
+
+### Final C++ profiling and allocation attribution — 2026-11-15
+
+The fresh default image `438ec6d5…` completed two separate gameplay30 profiles,
+each with 1,050 steps and the exact expected checkpoint. These profiles diagnose
+the accepted source; their instrumented times are not new benchmark results or
+an advance of the measured `478edd7c…` baseline.
+
+Aggregate instrumentation recorded the following inclusive totals. Parents and
+children overlap, so the rows must not be added:
+
+| Operation | Calls | Total milliseconds |
+| --- | ---: | ---: |
+| Tick | 1,050 | 321.086 |
+| Item intervals | 1,050 | 318.907 |
+| Validation | 1,050 | 148.552 |
+| Outcomes | 412,250 | 114.993 |
+| Conditions | 184,758 | 45.465 |
+| Query | 227,802 | 34.225 |
+| Event projection | 1,050 | 19.914 |
+| Move | 6,240 | 8.700 |
+
+The pool received 2,298,688 logical allocation requests and 2,298,477
+deallocations. Its upstream resource made 1,423 allocations and 1,361
+deallocations. Their live-byte deltas were 483,520 and 2,269,776 bytes
+respectively. The 1,487,399,408 logical allocated bytes are cumulative traffic,
+not resident memory. These counters omit allocations outside the instrumented
+resources. Pooling reduces upstream traffic; it does not establish an
+allocation-free tick. Item/handle/Counter/schedule/Job sizes were
+64/8/24/24/40 bytes. The rejected pool variants did not improve latency.
+Aggregate receipt: `.out/cpp-quest/final-numeric-profile/aggregate-20261115-final/`,
+`0da35f992a919036…`.
+
+Time Profiler captured 850 weighted sample rows. Of these, 503 rows with weight
+503 million lie below the native Node-API command callback, including its input
+decode and output encoding. Schedule advancement accounts for 59.6% of that
+weight inclusively, Outcome plans for 46.1% and validation for 24.1%; these
+overlap. The sampled leaf `_platform_memmove` accounts for 8.5%, not all copying
+cost. No hardware cache-hit/miss rate was measured.
+
+Apple `atos` reported DWARF bounds errors and failed the required source-line
+check. The original pipeline receipt remains **FAIL**, even though all eight
+child commands and the 1,050-step runtime completed successfully. Offline LLVM
+analysis of the retained trace resolved functions for 486 of 487 unique native
+PC offsets and source lines for 472, retaining 1,742 inline frames. Three actual
+sample PCs were checked against Outcome, Condition and Runtime source lines.
+LLVM DWARF verification reported zero errors and 138 name-index coverage
+warnings. This establishes usable offline attribution; source lines in the
+Instruments GUI remain unverified. The independently recomputed offline receipt
+is `.out/cpp-quest/final-numeric-profile/offline-final/receipt.json`,
+`e85df8eb959fd46a…`; review `3395dffcbf59a79f…`.
+
+`argc cpp-symbolize` provides the same offline lookup for paired native addons:
+it checks the archived manifest/binary/dSYM, rejects an active build lock and
+verifies the manifest again after one ordered LLVM batch. Its seven actual CLI
+checks passed, including tampered bytes, invalid input and unsupported core
+executables. This command supports the generated `serakki-engine.node` image;
+it does not promise relative-address lookup for arbitrary Mach-O executables.
+Proof: `.out/cpp-quest/cpp-symbolize-current/proof4/receipt.json`,
+`6123d75123c382eb…`, independently reviewed with the offline analysis above.
+
+The final image also passed the actual Electron 45.2.3 utility host. Two fresh
+utility processes executed five commands across new/start and restore scenarios,
+with exact TS checkpoint, reply and ordered-event comparison. Restore IDs exceed
+32 bits. Invalid UTF-8 was caught across the real transferred MessagePort, and
+the same child subsequently initialized successfully. Both children exited once
+with code zero after port closure, without a forced kill. All 675 recorded inputs
+matched before/after and at independent review. This is an integration smoke,
+not a new timing run, renderer/IPC-broker/GPU test, packaged-application proof or
+Windows verification. Native `free()` ownership follows the unchanged production
+close handler; the test does not instrument its call count. Evidence:
+`.out/cpp-quest/final-numeric-electron-host/receipt.json`, `1e0616bca02f2481…`;
+independent bounded runner/artifact review `2789260e77d641d4…` reuses the
+byte-identical previously approved driver.
+
+### Local integration closure — 2026-11-15
+
+The complete `mise exec -- argc check --project game/serakki --project
+game/serakki-mini` passed with no skip flags: **830 test files and 2,477 tests**,
+all four TypeScript programs, public web and Game desktop builds, compiled
+Serakki/Mini content preparation, dependency checks and zero code clones.
+All 4,489 recorded source/SDK/patch inputs and 21,103 authored files matched
+before and after. This local gate used macOS arm64 and mise Node 26.13.0;
+the latency measurements above retain their actual Homebrew Node 26.13.1 epoch.
+
+Closing fixes restored numeric UID premises in raw URL/JSON fixtures and the
+compiled-config producer boundary. External overlay provider names remain opaque
+text. Shared project admission and creation-search policies now serve both Studio
+hosts. The native inventory-cancellation test selects the actual numeric media
+path. Existing Router patches were missing from this isolated dependency install;
+the ordinary pinned `argc install` restored all three declared patches without
+changing the installer, package manifest, lockfile or patch definitions. The
+unchanged rejected-navigation/accepted-neighbor regression then passed. The
+28 affected closing cases passed separately and in the full suite. Earlier failed
+receipts remain preserved, including the pack fixture's two initially uncollected
+cases; no new timing or baseline promotion follows from these integration checks.
+
+Evidence: `.out/cpp-quest/final-repository-check6/`, receipt `9fd499dc73eda7c2…`.
+Independent reviews cover the final source changes, native/profiling proofs and
+closing fixture boundaries. This is local source/build and native-filesystem
+validation. Packaged gameplay, a full Mini/Serakki playthrough, GPU/renderer
+behavior, Windows execution and release/deployment remain outside this gate.
+
+### Accepted C++ optimization: program-specific index preparation — 2026-11-15
+
+Each immutable compiled Outcome program now records whether its body may benefit
+from shared Board membership. Only that program requests preparation before
+copies; unrelated definitions no longer force it. Consumers retain their lazy
+fallback. The baseline is scratch `9590baa6…`; the accepted candidate is
+`f238db07…`. The added owning Output test also verifies retained results after
+Engine destruction, balanced logical allocations and final resource release.
+
+Before this series, two workload-reader schemas were moved outside the event
+loop. Validation, counting and timing boundaries remain the same, but this is a
+new harness epoch: **both C++ images were freshly measured with `a10f5038…`**.
+Differences from the earlier `03c54fe3…` tables are not credited to C++ changes.
+No TS or Rust timing was repeated. Each world again ran A/B/B/A, 350 warmup and
+700 measured steps per process, on the same Node 26.13.1 and input bodies.
+
+Whole-command milliseconds, with mean reduction calculated from the two run
+means and P95 kept as individual-run ranges:
+
+| World | Previous mean | Accepted mean | Mean reduction | Accepted P95 |
+| --- | ---: | ---: | ---: | ---: |
+| Legacy small-world, 64 Spaces | 5.039–5.162 | 4.281–4.346 | 15.43% | 7.083–7.305 |
+| Gameplay, 30 Spaces | 0.723–0.730 | 0.667–0.678 | 7.41% | 2.610–2.867 |
+| Gameplay, 100 Spaces | 5.575–5.631 | 4.998–5.008 | 10.70% | 20.449–20.547 |
+| Stress, 192 Spaces | 55.113–55.953 | 48.769–48.842 | 12.11% | 173.508–174.229 |
+
+Core-mean reductions were respectively 18.40%, 9.65%, 13.09% and 13.12%. Both B
+means fell below both A observations in every world, beyond the A-repeat mean
+spreads of 2.44%, 1.09%, 1.00% and 1.52%. There is no repeated mean/P95 regression
+in legacy/30/100 under the predefined rule. Individual core P95s in 30/100 varied
+in opposite directions: one B exceeded the A maximum by 0.0158/0.0569 ms while
+the other B fell below both A observations. Whole P95 in 100 overlaps A. These
+are not uniform P95 wins.
+
+At 100 Spaces both candidate runs observed **0/700 steps above 100 ms**, with
+maxima 98.560 and 99.372 ms; A had 4/700 in each run and maxima about 203 ms.
+This is an observed workload result, not a deadline guarantee. At 192 Spaces
+70/700 steps still exceed 100 ms (10%), while maxima fall from about 2,113 ms to
+1,009/1,011 ms. Legacy B2 has one worse whole maximum, 14.724 ms versus A
+13.425–13.680 ms, at logical step 718; its core sample is 8.079 ms. The cause
+of that remaining non-core delay has not been profiled.
+
+All 16 processes passed their exact final checkpoint and total/14-block work
+checks. Independent review recomputed 11,200 samples at each timing boundary,
+224 blocks and all raw hashes, then matched 6,221 current source/artifact/proof
+pins without drift. Release, ASan/UBSan and full native lint passed, including
+the new lifetime assertion. The 328-operation numeric corpus passed; a separate
+single-image comparison matched all 4,200 complete checkpoint/reply hashes
+against immutable V1. None of these claims includes IPC, rendering, host saves,
+measured cache-hit rates or a complete repository test-migration result.
+
+Raw results: `.out/cpp-quest/cpp-rolling-timing/broad4-priming-20261115/`, receipt
+`a139865fd290be74…`, independent review `9963f48d483452fa…`. The registry now selects
+`numeric-v3-program-priming`; all 196 local native as-built inputs and the paired
+image/dSYM remain preserved.
+
+### Rejected C++ trial: pooled Board shared owner — 2026-11-15
+
+Only Board membership's shared control block moved to the existing pooled
+allocator. Release, ASan/UBSan, full native lint, the 328-operation corpus and
+all 4,200 checkpoint/reply comparisons passed. Its 30-Space A/B/B/A screen used
+accepted `f238db07…` against `93f77ee9…`, both with the same `a10f5038…` kernel.
+Whole-command means were A 0.651/0.664 ms and B 0.648/0.659 ms: a 0.60%
+reduction, inside the A-repeat spread of 1.98% relative to the A-pair mean.
+Core means similarly differed by 0.76% against a 2.31% A-repeat spread.
+This is **flat under the predefined rule**, not evidence of a throughput win.
+No broad timing matrix ran; the exact two source changes were reverted and
+`f238db07…` remains the baseline. Independent review recomputed all four runs,
+2,800 samples per boundary and 56 workload blocks, and verified 6,215 pins at
+the pre-revert closure. Raw results: `.out/cpp-quest/cpp-rolling-timing/screen30-pooled-owner-20261115/`,
+receipt `cb464353c5a6ee82…`, review `3c6ce56514d503cd…`.
+
+### Rejected C++ trial: larger standard-pool limit — 2026-11-15
+
+The pool's `largest_required_pool_block` changed from 64 KiB to 2 MiB;
+`max_blocks_per_chunk` remained 256. This is a limit on requested allocation
+sizes served by the pool, not a fixed 2 MiB chunk. Only that constructor changed,
+on accepted `f238db07…`, without the rejected shared-owner change above.
+Release, ASan/UBSan, full native lint, the 328-operation corpus and all 4,200
+checkpoint/reply comparisons passed. A/B/B/A again used common `a10f5038…`,
+Node 26.13.1 and the same 30-Space input, 350 warmup plus 700 measured steps.
+Whole-command means were A 0.652/0.661 ms and B 0.662/0.667 ms: B's pair mean
+increased by 1.24%; core increased by 1.71%. Both B means exceeded both A means
+at each boundary. **No target-workload win: rejected**, with the single source
+change reverted and `f238db07…` retained. No broad matrix or current RSS benefit
+was measured. Historical allocation observations are not substituted for speed.
+Independent review checked 2,800 samples per boundary, 56 work blocks and all
+6,231 pins before the revert. Raw results: `.out/cpp-quest/cpp-rolling-timing/screen30-pool-threshold-20261115/`,
+receipt `008cbc196a504318…`, review `104aea0cbf6b1b4c…`.
+
+These two consecutive nonwinning screens canceled the optional further layout
+variant under the finite plan. ThinLTO and the final profile/lifetime checks are
+reported above. No further pool variants are planned.
+
+### Accepted C++ optimization: reusable full validation — 2026-11-15
+
+Three flat PMR tables reuse validation capacity across commands. All validation
+phases, error priority and diagnostics remain enabled. This variant passed native
+release, ASan/UBSan, full clang-tidy and the numeric 328-operation corpus. In
+separate native processes, all 4,200 complete checkpoint-byte and ordered-reply
+value hashes matched immutable V1, including signed-zero witnesses. This reuses
+the original TS oracle transitively; no new TS or Rust timing was run.
+
+The same frozen `03c54fe3…` executable kernel, four input bodies and Node 26.13.1
+compared V1 `ca1488a9…` (A) with scratch `9590baa6…` (B), A/B/B/A per world.
+Every run used 350 warmup and 700 measured steps. Values below are **whole-command
+milliseconds**; reductions compare the arithmetic means of the two run means,
+while P95 remains a range of individual-run percentiles.
+
+| World | Previous mean | Accepted mean | Mean reduction | Accepted P95 |
+| --- | ---: | ---: | ---: | ---: |
+| Legacy small-world, 64 Spaces | 5.546–5.634 | 5.414–5.451 | 2.81% | 11.304–11.502 |
+| Gameplay, 30 Spaces | 1.012–1.031 | 0.813–0.826 | 19.81% | 3.572–3.632 |
+| Gameplay, 100 Spaces | 6.890–6.936 | 5.985–6.009 | 13.25% | 21.638–21.753 |
+| Stress, 192 Spaces | 60.588–61.836 | 56.421–56.851 | 7.48% | 203.801–203.914 |
+
+Core-mean reductions were respectively 3.56%, 24.36%, 15.48% and 8.06%. Both B
+means and P95s fell below both A observations in every world. The 30-Space target
+improved beyond its 1.87% A-mean spread; legacy/30/100 showed no repeated
+mean/P95 regression, satisfying the predefined acceptance rule. The 192-Space
+P95 difference is smaller than its A-repeat span, so it is not a robust tail-gain
+claim. At 100 Spaces 4/700 measured steps still exceed 100 ms; at 192 it remains
+70/700 (10%). Accepted 192 maxima are 2,109 and 2,094 ms. The large spikes remain.
+
+The broad matrix completed 16/16 processes. Independent review recomputed
+11,200 core and 11,200 whole samples, checked 224 workload blocks, all raw hashes
+and 5,333 source/artifact/proof pins with no drift. Every final checkpoint and
+per-block/total workload matches the original oracle. These are headless command
+measurements with the same exclusions and desktop/platform limits above.
+
+Raw results: `.out/cpp-quest/cpp-rolling-timing/broad4-scratch6-20261115/`, receipt
+`bcf370fadba483a3…`, independent review `dce3aa3e93c299a2…`. The append-only registry
+now selects `numeric-v2-validation-scratch`; all 196 local native as-built inputs
+are preserved, alongside the paired image/dSYM and separately corrected nonlinked
+owning test. Original and numeric-epoch anchors remain intact. This is the
+predecessor of the program-specific variant reported above.
+
+## Numeric variant: immutable Board topology — 2026-11-14
+
+The numeric UID/RNG/Space variant is integrated. Its results must not be
+compared with the legacy string-contract continuation below as a language
+speedup. The bounded numeric parity, baseline matrix and local integration
+closure are reported above.
+
+The first measured static-data change prepares each Space's playable cells and
+ordered neighbors once. Compiled packs carry dense playable membership, borrowed
+cell positions, CSR edge offsets and one flat numeric array of destination/corner
+triples. TS Move reads those spans and checks live occupancy; there is no runtime
+result cache or invalidation mechanism in this experiment.
+
+On the same Apple M3 Max arm64 host, actual Node 26.13.1, one bounded pure-TS Move
+microbenchmark compared the exact `8052055b4` planner with the prepared planner:
+
+| Scope | Previous geometry work | Prepared flat topology |
+| --- | ---: | ---: |
+| Mean per call across timed batches | 20.618 µs | 11.096 µs |
+| Median batch mean per call | 19.988 µs | 11.184 µs |
+| Timed batches | 32 | 32 |
+
+The mean decreased by 46.18% in this workload. Each of 16 ABBA blocks used eight
+passes over the same 64 queries: nearest-target and wander on open/masked 17×17
+and 21×21 geometry, including crowded claims. Each backend first received 1,024
+warmup calls. Both timed roles include the same result-checksum driver; topology
+preparation is excluded. One A batch was slower than its peers; the median still
+shows the scoped improvement. These are batch means, not individual-call tail
+latencies, a full Tick result, native performance or measured cache-hit rates.
+
+Separately observed one-time preparation took 0.077–0.301 ms per sampled geometry;
+the corresponding serialized topology bodies were 23,291–55,533 bytes. These are
+startup samples and JSON byte counts, not a retained-heap or RSS measurement.
+All 64 complete results, frozen inputs and source hashes matched before/after.
+Independent review checked the source, driver, raw rows and arithmetic. Existing
+Move regressions plus compiled-table admission passed three focused tests;
+5,318 complete differential results matched across 2,659 geometries. A narrow
+14-root TypeScript program subsequently reported zero total diagnostics.
+
+Evidence is under `.out/cpp-quest/static-project/`: `source-receipt.json`
+(`5de9c65c…`), `integration-receipt.json` (`d6cd89bb…`), `ab-preparation.json`,
+`ab-result.json` (`46fc68f9…`), `differential.log` and `typecheck-repair.log`.
+The precomputed topology is integrated in TS. Rust and C++ still derive their
+Move neighborhoods and mask membership at runtime; no native CSR gain is claimed.
+The later native whole-engine measurements and complete local gate are reported
+above. This original TS Move microbenchmark does not establish native performance,
+runtime position packing or other flattening gains.
+
+## Legacy string-contract C++ whole-world experiments — 2026-11-14
+
+The last measured C++ in this epoch combines Material preparation, the Item
+identity index and streaming output: **12.58 ms whole-call mean versus the
+matched Rust 13.85 ms**,
 a **9.18% lower mean** in the legacy 64-Space case. Rust still has the better
 whole-call P95, **18.19 versus 18.77 ms**. This is one synthetic case and one
 Rust/A/B/B/A/Rust block, not a general language or 192-Space budget result.

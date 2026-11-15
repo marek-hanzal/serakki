@@ -1,3 +1,4 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { readArtworkDownloadPinFn } from "~/authoring-mcp/fn/readArtworkDownloadPinFn";
 import type { StudioMcpProjectExecution } from "~/authoring-mcp/type/StudioMcpProjectExecution";
 import type { StudioMcpRunPromiseFn } from "~/authoring-mcp/type/StudioMcpRunPromiseFn";
@@ -441,11 +442,17 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 										encodedId: P.select(),
 									},
 									(encodedId) =>
-										readArtworkPreviewFx({
-											repository: studio.repository,
-											projectId,
-											artworkId: decodeURIComponent(encodedId),
-										}),
+										Effect.try(() =>
+											IdKeySchema.parse(decodeURIComponent(encodedId)),
+										).pipe(
+											Effect.flatMap((artworkId) =>
+												readArtworkPreviewFx({
+													repository: studio.repository,
+													projectId,
+													artworkId,
+												}),
+											),
+										),
 								)
 								.with(
 									{

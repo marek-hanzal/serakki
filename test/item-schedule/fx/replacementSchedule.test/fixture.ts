@@ -1,5 +1,4 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { expect } from "vitest";
@@ -13,27 +12,55 @@ import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
-const itemFn = (uid: string, fields: Partial<ItemSchema.Type>) =>
+export const ReplacementTestUids = {
+	mover: 11,
+	old: 12,
+	new: 13,
+	initial: 21,
+	room7: 22,
+	atmosphere: 31,
+	hero: 41,
+	move: 101,
+	remove: 102,
+	pulse: 103,
+	interval: 111,
+	phase: 112,
+	oldInterval: 211,
+	oldPhase: 212,
+	moverInterval: 311,
+	moverPhase: 312,
+	apply: 401,
+	receive: 402,
+	pulses: 501,
+} as const;
+const U = ReplacementTestUids;
+const itemFn = (uid: number, title: string, fields: Partial<ItemSchema.Type>) =>
 	ItemSchema.parse({
 		ui: "detail",
 		trigger: "open",
-		...timeConditions,
+		...timeConditions({
+			daytime: 1000 + uid * 10,
+			daytimeRuleSet: 1001 + uid * 10,
+			nighttime: 1002 + uid * 10,
+			nighttimeRuleSet: 1003 + uid * 10,
+		}),
 		uid,
-		title: uid,
+		title,
 		artwork: {
 			scale: 0.8,
-			materialUid: `art:${uid}`,
+			materialUid: uid + 40,
 		},
 		...fields,
 	});
 
 export const removeLine = ProductionLineSchema.parse({
 	runtimeMs: 0,
-	uid: "remove",
+	uid: U.remove,
 	title: "Remove",
 	input: [],
 	outcome: {
@@ -58,10 +85,16 @@ export const removeLine = ProductionLineSchema.parse({
 export const pulseLine = ProductionLineSchema.parse({
 	outcome: {
 		type: "sequence",
-		outcome: [],
+		outcome: [
+			{
+				type: "counter",
+				counterUid: U.pulses,
+				delta: 1,
+			},
+		],
 	},
 	runtimeMs: 0,
-	uid: "pulse",
+	uid: U.pulse,
 	title: "Pulse",
 	input: [],
 });
@@ -70,34 +103,56 @@ export const createConfigFn = (
 	timer: Pick<ItemSchema.Type, "interval">,
 	sameDefinition = false,
 ) => {
-	const replacement = itemFn(sameDefinition ? "old" : "new", {
+	const replacement = itemFn(sameDefinition ? U.old : U.new, sameDefinition ? "old" : "new", {
+		counters: [
+			{
+				uid: U.pulses,
+				min: 0,
+				max: 100,
+				initial: 0,
+			},
+		],
 		...timer,
 	});
 	return GameConfigSchema.parse({
 		groups: [],
-		counters: [],
+		counters: [
+			{
+				uid: U.pulses,
+				title: "Completed pulses",
+			},
+		],
 		materials: [
-			"mover",
-			"old",
+			{
+				uid: U.mover,
+				title: "mover",
+			},
+			{
+				uid: U.old,
+				title: "old",
+			},
 			...(sameDefinition
 				? []
 				: [
-						"new",
+						{
+							uid: U.new,
+							title: "new",
+						},
 					]),
-		].map((uid) => createTestMaterial(`art:${uid}`, `art:${uid}`)),
+		].map(({ uid, title }) => createTestMaterial(uid + 40, uid + 50, `art:${title}`)),
 		atmospheres: [
 			{
 				lighting: {
 					shadowCapacity: 1,
 					phases: [],
 				},
-				uid: "atmosphere:default",
+				uid: U.atmosphere,
 				title: "Default",
 			},
 		],
 		cursors: {},
 		resources: {
-			hero: "hero",
+			hero: U.hero,
 		},
 		meta: {
 			id: "replacement-schedule",
@@ -109,38 +164,46 @@ export const createConfigFn = (
 		},
 		spaces: [
 			{
-				atmosphereUid: "atmosphere:default",
-				uid: "initial",
+				atmosphereUid: U.atmosphere,
+				uid: U.initial,
 				title: "Initial",
 				width: 2,
 				height: 1,
 				board: [],
 			},
 			{
-				uid: "room-7",
+				uid: U.room7,
 				title: "room-7",
 				width: 2,
 				height: 1,
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: U.atmosphere,
 				board: [],
 			},
 		],
 		start: {
 			time: 720,
-			currentSpaceUid: "initial",
+			currentSpaceUid: U.initial,
 			initialSpaceUids: [
-				"initial",
+				U.initial,
 			],
 		},
 		items: {
-			mover: itemFn("mover", {
+			[U.mover]: itemFn(U.mover, "mover", {
+				counters: [
+					{
+						uid: U.pulses,
+						min: 0,
+						max: 100,
+						initial: 0,
+					},
+				],
 				interactions: [
 					{
-						uid: "interaction:26f92694327e9efd3d6b81cd",
+						uid: U.apply,
 						on: "apply" as const,
 						selector: {
 							type: "item",
-							itemUid: "old",
+							itemUid: U.old,
 						},
 						dragged: {
 							type: "roll-set",
@@ -189,7 +252,7 @@ export const createConfigFn = (
 						{
 							...ProductionLineSchema.parse({
 								runtimeMs: 0,
-								uid: "move",
+								uid: U.move,
 								title: "Move",
 								input: [],
 								outcome: OutcomePlanSchema.parse({
@@ -212,25 +275,25 @@ export const createConfigFn = (
 									],
 								}),
 							}),
-							uid: "move",
+							uid: U.move,
 							runtimeMs: 100,
 							ui: "default",
 						},
 					],
 				},
 			}),
-			old: sameDefinition
+			[U.old]: sameDefinition
 				? replacement
-				: itemFn("old", {
+				: itemFn(U.old, "old", {
 						interval: [
 							{
-								uid: "interval",
+								uid: U.oldInterval,
 								intervalMs: 10000,
 								type: "sequence",
 								outcome: [],
 							},
 							{
-								uid: "phase",
+								uid: U.oldPhase,
 								intervalMs: 10000,
 								type: "sequence",
 								outcome: [],
@@ -240,7 +303,7 @@ export const createConfigFn = (
 			...(sameDefinition
 				? {}
 				: {
-						new: replacement,
+						[U.new]: replacement,
 					}),
 		},
 	});
@@ -251,23 +314,20 @@ export const readCheckedFx = Effect.gen(function* () {
 	yield* assertRuntimeFx({
 		runtime: transition.runtime,
 	});
-	const state = StateSchema.parse(
-		JSON.parse(
-			JSON.stringify(
-				fromRuntimeFn({
-					runtime: transition.runtime,
-				}),
-			),
-		),
+	const store = yield* RuntimeStoreFx;
+	const checkpoint = CheckpointSchema.parse(
+		JSON.parse(JSON.stringify(yield* store.readCheckpoint)),
 	);
 	const restored = yield* fromStateFx({
-		state,
+		state: checkpoint.state,
 	});
-	expect(
-		fromRuntimeFn({
+	expect({
+		...checkpoint,
+		state: fromRuntimeFn({
 			runtime: restored,
 		}),
-	).toEqual(state);
+	}).toEqual(checkpoint);
+	expect(yield* store.readCheckpoint).toEqual(checkpoint);
 	return transition;
 });
 
@@ -281,29 +341,19 @@ export const setupFx = Effect.gen(function* () {
 	});
 	expect(diagnostics.filter((entry) => entry.severity === "error")).toEqual([]);
 	yield* spawnItemFx({
-		id: "mover",
-		itemUid: "mover",
-		location: {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "initial",
-			}),
-			position: {
-				x: 0,
-				y: 0,
-			},
+		itemUid: U.mover,
+		spaceUid: U.initial,
+		position: {
+			x: 0,
+			y: 0,
 		},
 	});
 	yield* spawnItemFx({
-		id: "target",
-		itemUid: "old",
-		location: {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "initial",
-			}),
-			position: {
-				x: 1,
-				y: 0,
-			},
+		itemUid: U.old,
+		spaceUid: U.initial,
+		position: {
+			x: 1,
+			y: 0,
 		},
 	});
 	return yield* readCheckedFx;

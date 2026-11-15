@@ -1,10 +1,12 @@
+import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import type { Effect } from "effect";
 import type * as Atom from "effect/reactivity/Atom";
 
 export namespace ItemDetailControl {
 	export interface Target {
-		readonly itemId: string;
-		readonly itemUid: string;
+		readonly itemId: RuntimeIdSchema.Type;
+		readonly itemUid: IdSchema.Type;
 		readonly watchId: number;
 		readonly origin: HTMLElement | null;
 		/** Automatic following keeps the open Detail's scroll instead of realigning to Lines. */
@@ -41,7 +43,7 @@ export namespace ItemDetailControl {
 	}
 
 	export interface OpenProps {
-		readonly itemId: string;
+		readonly itemId: RuntimeIdSchema.Type;
 		readonly origin?: HTMLElement | null;
 	}
 }

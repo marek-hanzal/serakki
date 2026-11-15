@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { flushMicrotasks, item, mountController, pointer } from "./MainDragController.test/fixture";
-
 describe("main drag Worker gesture", () => {
 	it("admits interactive Items only, begins after threshold and cancels exactly that gesture on retirement", async () => {
 		const mounted = mountController();

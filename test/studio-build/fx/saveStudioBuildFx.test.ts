@@ -1,3 +1,5 @@
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { createHash } from "node:crypto";
 import { optimizeGameConfigFn } from "~/game-config/fn/optimizeGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -17,10 +19,10 @@ import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProject
 
 it("writes the exact native build and selected media in one pass", async () => {
 	const source = structuredClone(studioTestConfig);
-	source.items.water.production = {
+	source.items[U.water].production = {
 		lines: [
 			{
-				uid: "set-time",
+				uid: 9002,
 				title: "Set time",
 				input: [],
 				runtimeMs: 0,
@@ -61,7 +63,7 @@ it("writes the exact native build and selected media in one pass", async () => {
 		config: prepareGameConfigFn(source),
 		resources: [
 			{
-				uid: "hero",
+				uid: U.hero,
 				type: "image",
 				title: "Hero",
 				size: 9,
@@ -72,7 +74,7 @@ it("writes the exact native build and selected media in one pass", async () => {
 				},
 			},
 			{
-				uid: "item-water",
+				uid: U.waterArtwork,
 				type: "artwork",
 				title: "Water",
 				size: 9,
@@ -83,7 +85,7 @@ it("writes the exact native build and selected media in one pass", async () => {
 				},
 			},
 			{
-				uid: "click",
+				uid: 9001,
 				type: "sfx",
 				title: "Click",
 				size: 2,
@@ -144,15 +146,15 @@ it("writes the exact native build and selected media in one pass", async () => {
 
 	const expectedBodies = new Map([
 		[
-			"hero.avif",
+			`${U.hero}.avif`,
 			"hero-pack",
 		],
 		[
-			"item-water.avif",
+			`${U.waterArtwork}.avif`,
 			"water-pack",
 		],
 		[
-			"click.ogg",
+			"9001.ogg",
 			"sfx-source",
 		],
 	]);
@@ -164,7 +166,7 @@ it("writes the exact native build and selected media in one pass", async () => {
 		version: "2.1",
 		serakki: SerakkiAppVersion,
 		projectRevision: project.revision,
-		config: normalizeGameConfigFn(config),
+		config: normalizeGameConfigFn(compileGameConfigFn(config)),
 	};
 	const resources = project.resources.map(({ uid, title, type, version, size, pack }) => {
 		const selected = pack ?? {
@@ -235,7 +237,7 @@ it("writes the exact native build and selected media in one pass", async () => {
 		},
 	);
 	const changedSource = structuredClone(source);
-	changedSource.items.water.title = "Changed after Build";
+	changedSource.items[U.water].title = "Changed after Build";
 	current = {
 		...project,
 		config: prepareGameConfigFn(changedSource),

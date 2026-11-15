@@ -11,7 +11,7 @@ const readItemFn = ({ item, ...value }: RuntimeItemSchema.Type) => ({
 /** Projects canonical runtime data without truncation; an item focus follows its live ownership tree. */
 export const readRuntimeSnapshotFn = (
 	runtime: RuntimeSchema.Type,
-	itemId?: string,
+	itemId?: RuntimeItemSchema.Type["id"],
 ): RuntimeSnapshotSchema.Type | undefined => {
 	if (itemId === undefined)
 		return {
@@ -27,9 +27,7 @@ export const readRuntimeSnapshotFn = (
 	]);
 	while (true) {
 		const inventorySpaces = new Set(
-			runtime.items
-				.filter((entry) => rootItemIds.has(entry.id))
-				.flatMap((entry) => Object.values(entry.inventories ?? {})),
+			runtime.spaces.filter((row) => rootItemIds.has(row.ownerId)).map((row) => row.id),
 		);
 		let added = false;
 		for (const entry of runtime.items) {
@@ -47,16 +45,14 @@ export const readRuntimeSnapshotFn = (
 			(entry) => entry.id !== itemId && rootItemIds.has(entry.id),
 		),
 		jobs: runtime.jobs.filter((job) => rootItemIds.has(job.ownerItemId)),
-		ownedInventorySpaces: runtime.items
-			.filter((entry) => rootItemIds.has(entry.id))
-			.flatMap((entry) =>
-				Object.entries(entry.inventories ?? {}).map(([spaceUid, space]) => ({
-					ownerItemId: entry.id,
-					spaceUid,
-					space,
-					activeSpaceUid: runtime.spaceUidByInstance[space] ?? null,
-				})),
-			),
+		ownedInventorySpaces: runtime.spaces
+			.filter((row) => rootItemIds.has(row.ownerId))
+			.map((row) => ({
+				ownerItemId: row.ownerId,
+				spaceUid: row.creatingDef,
+				space: row.id,
+				activeSpaceUid: row.activeDef,
+			})),
 	};
 	return {
 		...snapshot,

@@ -3,11 +3,11 @@ import type { FuseResult, IFuseOptions } from "fuse.js";
 
 export namespace createFuzzySearchFn {
 	export interface Candidate<Value> {
-		readonly terms: readonly string[];
-		readonly identityTerms?: readonly string[];
-		readonly descriptionTerms?: readonly string[];
-		readonly keywordTerms?: readonly string[];
-		readonly relatedTerms?: readonly string[];
+		readonly terms: readonly (string | number)[];
+		readonly identityTerms?: readonly (string | number)[];
+		readonly descriptionTerms?: readonly (string | number)[];
+		readonly keywordTerms?: readonly (string | number)[];
+		readonly relatedTerms?: readonly (string | number)[];
 		readonly value: Value;
 	}
 
@@ -18,7 +18,7 @@ interface IndexedFuzzySearchCandidate<Value> extends createFuzzySearchFn.Candida
 	readonly order: number;
 }
 
-const normalizeExactTermFn = (value: string) => value.trim().toLowerCase();
+const normalizeExactTermFn = (value: string | number) => String(value).trim().toLowerCase();
 
 const compareSearchResultFn = <
 	Value extends {
@@ -40,6 +40,11 @@ export const createFuzzySearchFn = <Value>({
 	const documents: readonly IndexedFuzzySearchCandidate<Value>[] = candidates.map(
 		(candidate, order) => ({
 			...candidate,
+			terms: candidate.terms.map(String),
+			identityTerms: candidate.identityTerms?.map(String),
+			descriptionTerms: candidate.descriptionTerms?.map(String),
+			keywordTerms: candidate.keywordTerms?.map(String),
+			relatedTerms: candidate.relatedTerms?.map(String),
 			order,
 		}),
 	);

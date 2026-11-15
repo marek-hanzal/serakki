@@ -1,19 +1,17 @@
 use std::rc::Rc;
 
-use serde_json::Value;
-
 use crate::engine_error::EngineError;
 use crate::game_runtime::RuntimeDraft;
 use crate::item_hold::ItemHold;
 use crate::item_reference::BoardItemReference;
-use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_identity::RuntimeIdAllocator;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum HoldUnavailable {
     SourceMissing,
     DefinitionChanged,
     SourceMoved,
-    AlreadyHeld { hold_id: String },
+    AlreadyHeld { hold_id: u64 },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -22,24 +20,11 @@ pub enum HoldResult {
     Unavailable(HoldUnavailable),
 }
 
-impl HoldResult {
-    /// The TS operation deliberately exposes an unavailable acquisition as null.
-    pub fn into_wire_value(self) -> Value {
-        match self {
-            Self::Held(hold) => serde_json::json!({
-                "itemId": hold.item_id,
-                "holdId": hold.hold_id,
-            }),
-            Self::Unavailable(_) => Value::Null,
-        }
-    }
-}
-
 /// Acquiring control preserves the canonical location, revision and active work.
 pub fn hold(
     draft: &mut RuntimeDraft,
     reference: &BoardItemReference,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
 ) -> Result<HoldResult, EngineError> {
     let Some(index) = draft
         .state
@@ -62,13 +47,13 @@ pub fn hold(
             .as_ref()
             .expect("Unavailable Item owns a hold");
         return Ok(HoldResult::Unavailable(HoldUnavailable::AlreadyHeld {
-            hold_id: hold_id.clone(),
+            hold_id: *hold_id,
         }));
     }
     let hold = ItemHold {
-        item_id: item.id.clone(),
-        hold_id: format!("item-hold:{}", identity.issue()?),
+        item_id: item.id,
+        hold_id: identity.issue()?,
     };
-    Rc::make_mut(&mut draft.state.items)[index].item_hold_id = Some(hold.hold_id.clone());
+    Rc::make_mut(&mut draft.state.items)[index].item_hold_id = Some(hold.hold_id);
     Ok(HoldResult::Held(hold))
 }

@@ -8,7 +8,7 @@ export namespace prepareVisualResourceFileFx {
 	export interface Props {
 		readonly source: string;
 		readonly target: string;
-		readonly uid: string;
+		readonly uid: number;
 		readonly type: "artwork" | "image";
 	}
 }

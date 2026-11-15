@@ -1,7 +1,9 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInstancesInputSchema";
 import { z } from "zod";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { CompiledGameConfigSchema } from "~/game-config/schema/CompiledGameConfigSchema";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { RuntimeSnapshotSchema } from "~/studio-board/schema/RuntimeSnapshotSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
@@ -21,7 +23,7 @@ const counterSchema = NonNegativeIntegerSchema;
 const emptySchema = z.object({}).strict();
 const itemRefSchema = z
 	.object({
-		itemId: IdSchema,
+		itemId: RuntimeIdSchema,
 		revision: RevisionSchema,
 	})
 	.strict();
@@ -30,7 +32,7 @@ const strictSourceSchema = itemRefSchema.extend({
 });
 const boardItemSchema = z
 	.object({
-		itemId: IdSchema,
+		itemId: RuntimeIdSchema,
 		itemUid: IdSchema,
 		location: BoardLocationSchema,
 	})
@@ -70,7 +72,7 @@ const targetSchema = z
 		location: BoardLocationSchema,
 		occupant: z
 			.object({
-				itemId: IdSchema,
+				itemId: RuntimeIdSchema,
 				itemUid: IdSchema,
 			})
 			.strict()
@@ -111,7 +113,7 @@ const interactionExecutionSchema = z.discriminatedUnion("kind", [
 const detailSelectionSchema = z
 	.object({
 		kind: z.literal("instance"),
-		itemId: IdSchema,
+		itemId: RuntimeIdSchema,
 	})
 	.strict();
 const viewSelectionSchema = z
@@ -170,7 +172,7 @@ const controlSchema = z
 	.strict();
 const sessionSchema = controlSchema.extend({
 	worldTime: GameTimeSchema,
-	currentSpace: IdSchema,
+	currentSpace: RuntimeIdSchema,
 	currentSpaceUid: IdSchema,
 	currentPlaylistUid: IdSchema.nullable(),
 	entrySeen: z.boolean(),
@@ -186,7 +188,7 @@ const limitsSchema = z
 	.strict();
 const openSchema = z
 	.object({
-		config: GameConfigSchema,
+		config: CompiledGameConfigSchema,
 		initial: z.discriminatedUnion("kind", [
 			z
 				.object({
@@ -196,7 +198,7 @@ const openSchema = z
 			z
 				.object({
 					kind: z.literal("restore"),
-					state: StateSchema,
+					checkpoint: CheckpointSchema,
 				})
 				.strict(),
 		]),
@@ -219,7 +221,7 @@ const openSchema = z
 			.union([
 				z
 					.object({
-						packageId: IdSchema,
+						packageId: OpaqueIdSchema,
 						contentHash: z.string().min(1),
 						gameVersion: z.string().min(1),
 						serakkiVersion: z.string().min(1),
@@ -227,7 +229,7 @@ const openSchema = z
 					.strict(),
 				z
 					.object({
-						projectId: IdSchema,
+						projectId: OpaqueIdSchema,
 						projectRevision: counterSchema,
 					})
 					.strict(),
@@ -250,14 +252,14 @@ const openSchema = z
 	.strict();
 const toolOwnerFields = {
 	origin: toolOriginSchema,
-	ownerItemId: IdSchema,
+	ownerItemId: RuntimeIdSchema,
 };
 const playerOwnerFields = {
 	origin: z.discriminatedUnion("kind", [
 		boardOriginSchema,
 		detailOriginSchema,
 	]),
-	ownerItemId: IdSchema,
+	ownerItemId: RuntimeIdSchema,
 	ownerIdentity: boardItemSchema.omit({
 		itemId: true,
 	}),
@@ -380,11 +382,11 @@ const operationSchema = z.discriminatedUnion("op", [
 			payload: z.union([
 				z.strictObject({
 					...toolOwnerFields,
-					jobId: IdSchema,
+					jobId: RuntimeIdSchema,
 				}),
 				z.strictObject({
 					...playerOwnerFields,
-					jobId: IdSchema,
+					jobId: RuntimeIdSchema,
 				}),
 			]),
 		})
@@ -450,7 +452,7 @@ const operationSchema = z.discriminatedUnion("op", [
 	z.strictObject({
 		op: z.literal("studio.relocateItem"),
 		payload: z.strictObject({
-			itemId: IdSchema,
+			itemId: RuntimeIdSchema,
 			location: BoardLocationSchema,
 		}),
 	}),
@@ -460,7 +462,7 @@ const operationSchema = z.discriminatedUnion("op", [
 			op: z.literal("studio.resetSpace"),
 			payload: z
 				.object({
-					space: IdSchema,
+					space: RuntimeIdSchema,
 					spaceUid: IdSchema,
 				})
 				.strict(),
@@ -493,7 +495,7 @@ const operationSchema = z.discriminatedUnion("op", [
 			op: z.literal("studio.boardText"),
 			payload: z
 				.object({
-					space: IdSchema.optional(),
+					space: RuntimeIdSchema.optional(),
 				})
 				.strict(),
 		})
@@ -503,7 +505,7 @@ const operationSchema = z.discriminatedUnion("op", [
 			op: z.literal("board.read"),
 			payload: z
 				.object({
-					space: IdSchema.optional(),
+					space: RuntimeIdSchema.optional(),
 				})
 				.strict(),
 		})
@@ -519,7 +521,7 @@ const operationSchema = z.discriminatedUnion("op", [
 			op: z.literal("studio.productionStatus"),
 			payload: z
 				.object({
-					ownerItemId: IdSchema,
+					ownerItemId: RuntimeIdSchema,
 				})
 				.strict(),
 		})
@@ -538,7 +540,7 @@ const operationSchema = z.discriminatedUnion("op", [
 						z
 							.object({
 								kind: z.literal("item"),
-								itemId: IdSchema,
+								itemId: RuntimeIdSchema,
 							})
 							.strict(),
 					]),
@@ -563,7 +565,7 @@ const operationSchema = z.discriminatedUnion("op", [
 			op: z.literal("save.validate"),
 			payload: z
 				.object({
-					state: StateSchema,
+					checkpoint: CheckpointSchema,
 				})
 				.strict(),
 		})
@@ -572,7 +574,7 @@ const operationSchema = z.discriminatedUnion("op", [
 
 const diagnosticCaptureSchema = z
 	.object({
-		state: StateSchema,
+		checkpoint: CheckpointSchema,
 		text: GameIncidentWriteSchema.shape.text,
 		records: z.array(DiagnosticRecordSchema).max(128),
 	})
@@ -580,7 +582,7 @@ const diagnosticCaptureSchema = z
 
 const hostSaveReceiptSchema = z
 	.object({
-		writeId: IdSchema,
+		writeId: OpaqueIdSchema,
 		slot: z.enum([
 			"current",
 			"manual",
@@ -627,7 +629,6 @@ const boardReadSchema = z.discriminatedUnion("kind", [
 	z
 		.object({
 			kind: z.enum([
-				"not-initialized",
 				"not-found",
 				"invalid-definition",
 			]),
@@ -721,8 +722,8 @@ const resultSchema = z.discriminatedUnion("op", [
 			op: z.literal("production.start"),
 			value: z
 				.object({
-					jobId: IdSchema,
-					ownerItemId: IdSchema,
+					jobId: RuntimeIdSchema,
+					ownerItemId: RuntimeIdSchema,
 					productionUid: IdSchema,
 				})
 				.strict(),
@@ -791,7 +792,7 @@ const resultSchema = z.discriminatedUnion("op", [
 	z.strictObject({
 		op: z.literal("studio.relocateItem"),
 		value: z.strictObject({
-			itemId: IdSchema,
+			itemId: RuntimeIdSchema,
 			itemUid: IdSchema,
 			previousLocation: BoardLocationSchema,
 			location: BoardLocationSchema,
@@ -802,7 +803,7 @@ const resultSchema = z.discriminatedUnion("op", [
 			op: z.literal("studio.resetSpace"),
 			value: z
 				.object({
-					space: IdSchema,
+					space: RuntimeIdSchema,
 					spaceUid: IdSchema,
 				})
 				.strict(),
@@ -836,7 +837,7 @@ const resultSchema = z.discriminatedUnion("op", [
 			value: z
 				.object({
 					readSequence: counterSchema,
-					space: IdSchema,
+					space: RuntimeIdSchema,
 					text: z.string(),
 				})
 				.strict(),
@@ -907,7 +908,7 @@ const resultSchema = z.discriminatedUnion("op", [
 ]);
 const headerFields = {
 	protocol: z.literal(1),
-	sessionId: IdSchema,
+	sessionId: OpaqueIdSchema,
 };
 const boardPatchSchema = z.discriminatedUnion("kind", [
 	z
@@ -923,7 +924,7 @@ const boardPatchSchema = z.discriminatedUnion("kind", [
 			actors: z
 				.object({
 					upsert: GameViewSchema.shape.board.unwrap().shape.actors,
-					remove: z.array(IdSchema),
+					remove: z.array(RuntimeIdSchema),
 				})
 				.strict()
 				.optional(),
@@ -985,7 +986,7 @@ const hostSaveSchema = z
 			"manual",
 		]),
 		capturedAtSequence: counterSchema,
-		state: StateSchema,
+		checkpoint: CheckpointSchema,
 	})
 	.strict();
 

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { SpaceUidByInstanceSchema } from "~/game-runtime/schema/SpaceUidByInstanceSchema";
+import { RuntimeIdKeySchema } from "~/runtime-identity/schema/RuntimeIdKeySchema";
 
 const transitionSchema = z
 	.object({
@@ -15,7 +15,7 @@ const transitionSchema = z
 
 /** Sparse per-instance selection. Every active front retains exactly one valid source, with save-backed simulation progress. */
 export const AtmosphereStateBySpaceSchema = z.record(
-	SpaceUidByInstanceSchema.keyType,
+	RuntimeIdKeySchema,
 	z
 		.object({
 			atmosphereUid: IdSchema,

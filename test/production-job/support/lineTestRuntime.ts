@@ -1,4 +1,4 @@
-export const existsWhen = (itemUid: string) => {
+export const existsWhen = (itemUid: number) => {
 	return {
 		query: {
 			distance: "far" as const,

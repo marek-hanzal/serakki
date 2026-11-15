@@ -12,13 +12,13 @@ import { NoteContentMaxLength } from "~/project-note/constant/NoteContentMaxLeng
 import { type NoteSchema } from "~/project-note/schema/NoteSchema";
 import type { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 
-const sameUidsFn = (left: ReadonlyArray<string>, right: ReadonlyArray<string>) =>
+const sameUidsFn = (left: ReadonlyArray<number>, right: ReadonlyArray<number>) =>
 	left.length === right.length && left.every((uid, index) => uid === right[index]);
 
 interface NoteDraft {
 	readonly content: string;
-	readonly itemUids: ReadonlyArray<string>;
-	readonly resourceUids: ReadonlyArray<string>;
+	readonly itemUids: ReadonlyArray<number>;
+	readonly resourceUids: ReadonlyArray<number>;
 	readonly source: NoteSchema.Type;
 }
 
@@ -31,10 +31,10 @@ export namespace useNotesController {
 	export interface Props {
 		readonly collection: useProjectNotes.Output;
 		readonly notes: ReadonlyArray<NoteSchema.Type>;
-		readonly requiredCurrentItemUid?: string;
-		readonly defaultItemUids: ReadonlyArray<string>;
-		readonly requiredCurrentResourceUid?: string;
-		readonly defaultResourceUids: ReadonlyArray<string>;
+		readonly requiredCurrentItemUid?: number;
+		readonly defaultItemUids: ReadonlyArray<number>;
+		readonly requiredCurrentResourceUid?: number;
+		readonly defaultResourceUids: ReadonlyArray<number>;
 		readonly resourceType?: "artwork" | "image";
 	}
 	export interface Output {
@@ -44,28 +44,28 @@ export namespace useNotesController {
 		readonly canSaveEdit: boolean;
 		readonly createFn: () => void;
 		readonly editContent: string;
-		readonly editItemUids: ReadonlyArray<string>;
-		readonly editResourceUids: ReadonlyArray<string>;
-		readonly editingNoteId?: string;
+		readonly editItemUids: ReadonlyArray<number>;
+		readonly editResourceUids: ReadonlyArray<number>;
+		readonly editingNoteId?: number;
 		readonly editingNoteUnavailable: boolean;
 		readonly error?: unknown;
 		readonly loaded: boolean;
 		readonly loading: boolean;
 		readonly newContent: string;
-		readonly newItemUids: ReadonlyArray<string>;
-		readonly newResourceUids: ReadonlyArray<string>;
+		readonly newItemUids: ReadonlyArray<number>;
+		readonly newResourceUids: ReadonlyArray<number>;
 		readonly notes: ReadonlyArray<NoteSchema.Type>;
 		readonly pending: boolean;
 		readonly scopeUnavailable: boolean;
 		readonly removeFn: (note: NoteSchema.Type) => void;
 		readonly retryFn: () => void;
 		readonly saveEditFn: () => void;
-		readonly setEditResourceUidsFn: (resourceUids: ReadonlyArray<string>) => void;
-		readonly setNewResourceUidsFn: (resourceUids: ReadonlyArray<string>) => void;
-		readonly unlinkResourceFn: (note: NoteSchema.Type, resourceUid: string) => void;
-		readonly setEditItemUidsFn: (itemUids: ReadonlyArray<string>) => void;
-		readonly setNewItemUidsFn: (itemUids: ReadonlyArray<string>) => void;
-		readonly unlinkFn: (note: NoteSchema.Type, itemUid: string) => void;
+		readonly setEditResourceUidsFn: (resourceUids: ReadonlyArray<number>) => void;
+		readonly setNewResourceUidsFn: (resourceUids: ReadonlyArray<number>) => void;
+		readonly unlinkResourceFn: (note: NoteSchema.Type, resourceUid: number) => void;
+		readonly setEditItemUidsFn: (itemUids: ReadonlyArray<number>) => void;
+		readonly setNewItemUidsFn: (itemUids: ReadonlyArray<number>) => void;
+		readonly unlinkFn: (note: NoteSchema.Type, itemUid: number) => void;
 		readonly setEditContentFn: (content: string) => void;
 		readonly setNewContentFn: (content: string) => void;
 		readonly startEditFn: (note: NoteSchema.Type) => void;
@@ -88,7 +88,7 @@ export const useNotesController = ({
 	const error = collection.error;
 	const [newResourceUids, setNewResourceUidsFn] = useState(defaultResourceUids);
 	const [newItemUids, setNewItemUidsFn] = useState(defaultItemUids);
-	const [selectedNoteId, setSelectedNoteIdFn] = useState<string>();
+	const [selectedNoteId, setSelectedNoteIdFn] = useState<number>();
 	const [editDraft, setEditDraftFn] = useState<NoteDraft>();
 	const [newContent, setNewContentFn] = useState("");
 
@@ -109,8 +109,8 @@ export const useNotesController = ({
 		(requiredCurrentResourceUid !== undefined &&
 			!project.resources.some((resource) => resource.uid === requiredCurrentResourceUid));
 	const linksAvailableFn = (
-		itemUids: ReadonlyArray<string>,
-		resourceUids: ReadonlyArray<string>,
+		itemUids: ReadonlyArray<number>,
+		resourceUids: ReadonlyArray<number>,
 	) =>
 		itemUids.every((uid) => project.config.itemById.has(uid)) &&
 		resourceUids.every((uid) => project.resources.some((resource) => resource.uid === uid));
@@ -397,7 +397,7 @@ export const useNotesController = ({
 			expectedUpdatedAtMs: note.updatedAtMs,
 		}).catch(() => undefined);
 	};
-	const unlinkFn = (note: NoteSchema.Type, itemUid: string) => {
+	const unlinkFn = (note: NoteSchema.Type, itemUid: number) => {
 		if (!canActFn() || pending || editingNote !== undefined) return;
 		void runFn({
 			action: "update",
@@ -408,7 +408,7 @@ export const useNotesController = ({
 			expectedUpdatedAtMs: note.updatedAtMs,
 		}).catch(() => undefined);
 	};
-	const unlinkResourceFn = (note: NoteSchema.Type, resourceUid: string) => {
+	const unlinkResourceFn = (note: NoteSchema.Type, resourceUid: number) => {
 		if (!canActFn() || pending || editingNote !== undefined) return;
 		void runFn({
 			action: "update",

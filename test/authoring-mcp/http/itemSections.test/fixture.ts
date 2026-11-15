@@ -1,6 +1,10 @@
 import { Effect } from "effect";
 import { vi } from "vitest";
-import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
+import {
+	JobTestUids,
+	createJobTestConfig,
+	jobTestResources,
+} from "~test/production-job/support/jobTestConfig";
 import {
 	createMcpHarness,
 	connectMcpClient,
@@ -12,8 +16,22 @@ import { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 
+export const ItemSectionTestUids = {
+	...JobTestUids,
+	energy: 6001,
+	newCounter: 6002,
+	peer: 6003,
+	ready: 6004,
+	readyRoot: 6005,
+	waterReady: 6006,
+	waterReadyRoot: 6007,
+	interval: 6008,
+	phase: 6009,
+} as const;
+const U = ItemSectionTestUids;
+
 export const counter = InitialCounterSchema.parse({
-	uid: "energy",
+	uid: U.energy,
 	initial: 5,
 	min: 0,
 	max: 10,
@@ -21,7 +39,7 @@ export const counter = InitialCounterSchema.parse({
 export const ruleSet = ConditionSchema.shape.root.parse({
 	type: "group" as const,
 	operator: "and" as const,
-	uid: "ready",
+	uid: U.readyRoot,
 	title: "Ready",
 	children: [
 		{
@@ -33,12 +51,12 @@ export const ruleSet = ConditionSchema.shape.root.parse({
 	],
 });
 export const condition = ConditionSchema.parse({
-	uid: "ready",
+	uid: U.ready,
 	title: "Ready",
 	root: {
 		type: "group" as const,
 		operator: "and" as const,
-		uid: "ready",
+		uid: U.readyRoot,
 		title: "Ready",
 		children: [
 			{
@@ -63,43 +81,51 @@ export const receiptFn = (result: { structuredContent?: unknown }) =>
 	ItemSectionMutationReceiptSchema.parse(result.structuredContent);
 
 export const setupFn = async (interval?: IntervalSchema.Type) => {
+	if (ruleSet.type !== "group") throw new Error("Expected the Condition group fixture.");
 	const notifyFn = vi.fn();
 	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notifyFn);
 	const config = createJobTestConfig();
 	config.counters = [
 		{
-			uid: "new",
+			uid: U.newCounter,
 			title: "Additional energy",
 		},
 		{
-			uid: "energy",
+			uid: U.energy,
 			title: "Energy",
 		},
 		{
-			uid: "peer",
+			uid: U.peer,
 			title: "Peer",
 		},
 	];
-	config.items.forge.counters = [
+	config.items[U.forge].counters = [
 		counter,
 		{
 			...counter,
-			uid: "peer",
+			uid: U.peer,
 		},
 	];
-	config.items.water.counters = [
+	config.items[U.water].counters = [
 		{
 			...counter,
 		},
 	];
 
-	config.items.water.conditions = [
-		...config.items.water.conditions,
-		condition,
+	config.items[U.water].conditions = [
+		...config.items[U.water].conditions,
+		{
+			...condition,
+			uid: U.waterReady,
+			root: {
+				...ruleSet,
+				uid: U.waterReadyRoot,
+			},
+		},
 	];
-	config.items.forge.interval = [
+	config.items[U.forge].interval = [
 		interval ?? {
-			uid: "interval",
+			uid: U.interval,
 			intervalMs: 1000,
 			type: "sequence",
 			outcome: [],
@@ -119,7 +145,11 @@ export const setupFn = async (interval?: IntervalSchema.Type) => {
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const beforeToken = await readMcpProjectTokenFn(client);
-	const callFn = (operations: readonly unknown[], token = beforeToken, itemUid = "forge") =>
+	const callFn = (
+		operations: readonly unknown[],
+		token = beforeToken,
+		itemUid: number = U.forge,
+	) =>
 		client.callTool({
 			name: "edit_item_sections",
 			arguments: jsonToolInputFn({

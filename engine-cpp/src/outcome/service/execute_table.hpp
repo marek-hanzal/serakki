@@ -7,11 +7,11 @@
 #include "outcome/type/outcome_result.hpp"
 #include "outcome/type/prepared_table.hpp"
 #include "production_input/fn/allocate_materials.hpp"
-#include "runtime_identity/service/runtime_identity.hpp"
+#include "runtime_id/service/runtime_id_allocator.hpp"
 
 namespace serakki {
 [[nodiscard]] OutcomeStatus execute_table(RuntimeDraft &draft, const PreparedTable &table,
-                                          const GameConfig &config, RuntimeIdentity &identity,
+                                          const GameConfig &config, RuntimeIdAllocator &identity,
                                           ConditionEvaluator &conditions,
                                           MaterialAllocationScratch &materials,
                                           MovePathScratch &moves, SeededRandom &random,

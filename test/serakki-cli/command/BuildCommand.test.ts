@@ -1,3 +1,4 @@
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { execFile } from "node:child_process";
 import { readFile, rm, writeFile } from "node:fs/promises";
@@ -70,7 +71,7 @@ const editSnapshotFn = async (root: string, changeFn: (project: ProjectSchema.Ty
 describe("game build CLI", () => {
 	it("copies prepared Artwork after deleting build while compiling a fresh config, resource titles and revision", async () => {
 		const root = await harness.createExternalProject("cli-prepared-visual");
-		const prepared = join(root, "artwork", "item-water.pack.avif");
+		const prepared = join(root, "artwork", `${U.waterArtwork}.pack.avif`);
 		const preparedBytes = Buffer.from("prepared artwork");
 		await writeFile(prepared, preparedBytes);
 		await runBuild(root);
@@ -82,12 +83,14 @@ describe("game build CLI", () => {
 			project.config.meta.title = "Fresh config";
 			project.revision += 1;
 			revision = project.revision;
-			const artwork = project.resources.find(({ uid }) => uid === "item-water");
+			const artwork = project.resources.find(({ uid }) => uid === U.waterArtwork);
 			if (artwork === undefined) throw new Error("Artwork is missing.");
 			artwork.title = "Fresh Artwork";
 		});
 		await runBuild(root);
-		expect(await readFile(join(root, "build", "item-water.avif"))).toEqual(preparedBytes);
+		expect(await readFile(join(root, "build", `${U.waterArtwork}.avif`))).toEqual(
+			preparedBytes,
+		);
 		const output = await Effect.runPromise(
 			readGameDirectoryFx({
 				input: join(root, "build"),
@@ -95,7 +98,7 @@ describe("game build CLI", () => {
 		);
 		expect(output.projectRevision).toBe(revision);
 		expect(output.config.meta.title).toBe("Fresh config");
-		expect(output.resources.find(({ uid }) => uid === "item-water")?.metadata.title).toBe(
+		expect(output.resources.find(({ uid }) => uid === U.waterArtwork)?.metadata.title).toBe(
 			"Fresh Artwork",
 		);
 	}, 30_000);
@@ -103,7 +106,7 @@ describe("game build CLI", () => {
 	it("skips semantic checks only when build is explicitly trusted", async () => {
 		const root = await harness.createExternalProject("cli-semantic-admission");
 		await editSnapshotFn(root, (project) => {
-			project.config.start.initialSpaceUids = [];
+			project.config.items[U.water].artwork.materialUid = 999991;
 		});
 
 		await expect(runValidate(root)).rejects.toBeDefined();

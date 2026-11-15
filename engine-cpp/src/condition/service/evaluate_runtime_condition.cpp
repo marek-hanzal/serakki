@@ -6,10 +6,10 @@
 namespace serakki {
 EngineError condition_error(const ConditionError &error, const GameConfig &config,
                             const std::shared_ptr<RuntimeMemory> &memory) {
-    const auto text = [&](Symbol symbol) { return config.symbols().text(symbol); };
+    const auto text = [](Symbol symbol) { return (symbol).value; };
     if (error.reason == ConditionFailure::invalid_data) {
-        return EngineError(ErrorCode::invalid_runtime, error.diagnostic.present()
-                                                           ? std::string(text(error.diagnostic))
+        return EngineError(ErrorCode::invalid_runtime, error.diagnostic != nullptr
+                                                           ? std::string(error.diagnostic)
                                                            : "Condition context is invalid.");
     }
     if (error.reason == ConditionFailure::item_not_found) {

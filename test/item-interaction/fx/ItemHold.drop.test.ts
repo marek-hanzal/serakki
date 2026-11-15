@@ -1,3 +1,4 @@
+import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -18,17 +19,23 @@ describe("held item drop", () => {
 		Effect.runSync(
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({
-					id: "held",
-					itemUid: "source",
-					location: locationFn(0),
+					itemUid: U.source,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				});
 				const target =
 					kind === "move"
 						? null
 						: yield* spawnItemFx({
-								id: "receiver",
-								itemUid: kind === "interaction" ? "target" : "blocker",
-								location: locationFn(3),
+								itemUid: kind === "interaction" ? U.target : U.blocker,
+								spaceUid: U.home,
+								position: {
+									x: 3,
+									y: 0,
+								},
 							});
 				const hold = yield* acquireFx(source.id, 0);
 				expect(
@@ -41,7 +48,7 @@ describe("held item drop", () => {
 						},
 						target: {
 							kind: "slot",
-							location: locationFn(2),
+							location: locationFn(2, source.location.space),
 							occupant: null,
 						},
 					}),
@@ -59,7 +66,7 @@ describe("held item drop", () => {
 					itemHoldId: hold.holdId,
 					target: {
 						kind: "slot",
-						location: locationFn(3),
+						location: locationFn(3, source.location.space),
 						occupant:
 							target === null
 								? null
@@ -90,9 +97,12 @@ describe("held item drop", () => {
 		Effect.runSync(
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({
-					id: "held",
-					itemUid: "source",
-					location: locationFn(0),
+					itemUid: U.source,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				});
 				const first = yield* acquireFx(source.id, 0);
 				yield* releaseItemHoldFx(first);
@@ -108,7 +118,7 @@ describe("held item drop", () => {
 						},
 						target: {
 							kind: "slot",
-							location: locationFn(2),
+							location: locationFn(2, source.location.space),
 							occupant: null,
 						},
 					}),
@@ -126,7 +136,7 @@ describe("held item drop", () => {
 					itemHoldId: first.holdId,
 					target: {
 						kind: "slot",
-						location: locationFn(1),
+						location: locationFn(1, source.location.space),
 						occupant: null,
 					},
 				});
@@ -145,7 +155,7 @@ describe("held item drop", () => {
 						itemHoldId: first.holdId,
 						target: {
 							kind: "slot",
-							location: locationFn(1),
+							location: locationFn(1, source.location.space),
 							occupant: null,
 						},
 					}),

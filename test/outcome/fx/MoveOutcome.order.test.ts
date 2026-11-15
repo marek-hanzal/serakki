@@ -5,40 +5,48 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { startLineFx } from "~/production-job/fx/startLineFx";
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { useGameFx } from "~test/support/useGameFx";
 
+const L = {
+	orderedLine: 201,
+	warm: 202,
+	orderTool: 203,
+	defaultAtmosphere: 204,
+} as const;
+
 it("orders an independent Query producer against the outer Atmosphere during Move contact", () => {
 	const source = createJobTestConfig(0);
-	const [forgeLine] = source.items.forge.production!.lines;
-	const orderedRecipe = "line:tool:work";
+	const [forgeLine] = source.items[U.forge].production!.lines;
+	const orderedRecipe = L.orderedLine;
 	const config = GameConfigSchema.parse({
 		...source,
 		atmospheres: [
 			...source.atmospheres,
 			{
 				...source.atmospheres[0],
-				uid: "warm",
+				uid: L.warm,
 				title: "Warm",
 			},
 		],
 		spaces: source.spaces.map((space) =>
-			space.uid === "home"
+			space.uid === U.home
 				? {
 						...space,
 						board: [
 							{
-								itemUid: "forge",
+								itemUid: U.forge,
 								x: 0,
 								y: 0,
 							},
 							{
-								itemUid: "water",
+								itemUid: U.water,
 								x: 1,
 								y: 0,
 							},
 							{
-								itemUid: "tool",
+								itemUid: U.tool,
 								x: 2,
 								y: 0,
 							},
@@ -48,8 +56,8 @@ it("orders an independent Query producer against the outer Atmosphere during Mov
 		),
 		items: {
 			...source.items,
-			forge: {
-				...source.items.forge,
+			[U.forge]: {
+				...source.items[U.forge],
 				production: {
 					lines: [
 						{
@@ -60,14 +68,14 @@ it("orders an independent Query producer against the outer Atmosphere during Mov
 								outcome: [
 									{
 										type: "atmosphere",
-										atmosphereUid: "warm",
+										atmosphereUid: L.warm,
 										duration: 0,
 									},
 									{
 										type: "move",
 										target: {
 											type: "item",
-											itemUid: "water",
+											itemUid: U.water,
 										},
 									},
 								],
@@ -76,15 +84,15 @@ it("orders an independent Query producer against the outer Atmosphere during Mov
 					],
 				},
 			},
-			water: {
-				...source.items.water,
+			[U.water]: {
+				...source.items[U.water],
 				interactions: [
 					{
-						uid: "interaction:order-tool",
+						uid: L.orderTool,
 						on: "receive",
 						selector: {
 							type: "item",
-							itemUid: "forge",
+							itemUid: U.forge,
 						},
 						receiver: {
 							type: "sequence",
@@ -93,7 +101,7 @@ it("orders an independent Query producer against the outer Atmosphere during Mov
 									type: "order",
 									target: {
 										type: "query",
-										itemUid: "tool",
+										itemUid: U.tool,
 										distance: "close",
 									},
 									productionUid: orderedRecipe,
@@ -103,18 +111,18 @@ it("orders an independent Query producer against the outer Atmosphere during Mov
 					},
 				],
 			},
-			tool: {
-				...source.items.tool,
+			[U.tool]: {
+				...source.items[U.tool],
 				conditions: [
 					{
-						uid: "condition:default",
+						uid: L.defaultAtmosphere,
 						title: "Default Atmosphere",
 						root: {
 							type: "atmosphere-phase",
 							space: {
 								type: "origin",
 							},
-							atmosphereUid: "atmosphere:default",
+							atmosphereUid: U.atmosphere,
 						},
 					},
 				],
@@ -124,7 +132,7 @@ it("orders an independent Query producer against the outer Atmosphere during Mov
 							...forgeLine,
 							uid: orderedRecipe,
 							input: [],
-							available: "condition:default",
+							available: L.defaultAtmosphere,
 							runWhile: undefined,
 						},
 					],
@@ -136,7 +144,7 @@ it("orders an independent Query producer against the outer Atmosphere during Mov
 		Effect.gen(function* () {
 			yield* startFx();
 			const initial = yield* readRuntimeFx();
-			const owner = initial.items.find(({ item }) => item.uid === "forge");
+			const owner = initial.items.find(({ item }) => item.uid === U.forge);
 			if (owner === undefined) throw new Error("Expected the starting forge.");
 			yield* startLineFx({
 				ownerItemId: owner.id,
@@ -152,12 +160,12 @@ it("orders an independent Query producer against the outer Atmosphere during Mov
 			}),
 		),
 	);
-	const tool = runtime.items.find(({ item }) => item.uid === "tool");
+	const tool = runtime.items.find(({ item }) => item.uid === U.tool);
 	expect(runtime.jobs).toEqual([
 		expect.objectContaining({
 			ownerItemId: tool?.id,
 			productionUid: orderedRecipe,
 		}),
 	]);
-	expect(runtime.atmosphereBySpace?.[runtime.currentSpace]?.atmosphereUid).toBe("warm");
+	expect(runtime.atmosphereBySpace?.[runtime.currentSpace]?.atmosphereUid).toBe(L.warm);
 });

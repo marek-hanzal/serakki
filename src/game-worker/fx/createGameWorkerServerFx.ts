@@ -1,3 +1,4 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { createEnginePerformanceFx } from "~/game-performance/fx/createEnginePerformanceFx";
 import { ObserveSimulationAdvance } from "~/game-tick/context/ObserveSimulationAdvance";
 import { protectGameWorkerCommitFx } from "~/game-worker/fx/protectGameWorkerCommitFx";
@@ -26,13 +27,11 @@ import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { RuntimeSaveFx } from "~/game-persistence/service/RuntimeSaveFx";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { RuntimeStoreObservationFx } from "~/game-runtime/context/RuntimeStoreObservationFx";
 import { createGameWorkerShadowFx } from "~/game-worker-shadow/fx/createGameWorkerShadowFx";
 import type { RustShadowTransport } from "~/game-worker-shadow/type/RustShadowTransport";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { GameWorkerShadowIntentFx } from "~/game-worker-shadow/context/GameWorkerShadowIntentFx";
 
 type Request = Extract<
@@ -63,7 +62,7 @@ interface PendingRequest {
 const requestHeaderSchema = z.object({
 	kind: z.literal("request"),
 	protocol: z.unknown(),
-	sessionId: IdSchema,
+	sessionId: OpaqueIdSchema,
 	requestId: NonNegativeIntegerSchema,
 });
 const controlFn = (op: GameWorkerProtocolSchema.Operation["op"]) =>
@@ -235,7 +234,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 	let playbackRevision = 0;
 	let mode: "automatic" | "manual" = "automatic";
 	let paused = true;
-	let lastStateChangeSequence = 0;
+	let lastCheckpointChangeSequence = 0;
 	let lastCurrentReceipt: GameWorkerProtocolSchema.SaveReceipt | null = null;
 	let hostRequestId = 0;
 	let lastCurrentWrite = 0;
@@ -277,7 +276,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				dirty:
 					opened?.persistence.kind === "host" &&
 					(lastCurrentReceipt === null ||
-						lastStateChangeSequence > lastCurrentReceipt.coveredSequence),
+						lastCheckpointChangeSequence > lastCurrentReceipt.coveredSequence),
 				writePending: hostWrite !== null,
 				durableThroughSequence: lastCurrentReceipt?.coveredSequence ?? null,
 			},
@@ -288,7 +287,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 		worldTime: runtime.time,
 		currentSpace: runtime.currentSpace,
 		currentSpaceUid:
-			runtime.spaceUidByInstance[runtime.currentSpace] ??
+			runtime.spaces.find((row) => row.id === runtime.currentSpace)?.activeDef ??
 			config?.start.currentSpaceUid ??
 			runtime.currentSpace,
 		currentPlaylistUid: runtime.currentPlaylistUid ?? null,
@@ -412,16 +411,22 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				if (settlingRequest?.fiber !== null && settlingRequest?.fiber !== undefined)
 					yield* Fiber.await(settlingRequest.fiber);
 				// Capture only after the last admitted canonical assignment; evidence cannot replace its failure.
-				try {
-					if (sessionId !== null && diagnostics !== null)
-						postFn({
-							protocol: 1,
-							sessionId,
-							kind: "diagnostics",
-							capture: diagnostics.captureFn(),
-						});
-				} catch {
-					/* The first fatal status remains authoritative. */
+				if (sessionId !== null && diagnostics !== null) {
+					const capturedSessionId = sessionId;
+					yield* diagnostics.captureFx.pipe(
+						Effect.flatMap((capture) =>
+							Effect.sync(() =>
+								postFn({
+									protocol: 1,
+									sessionId: capturedSessionId,
+									kind: "diagnostics",
+									capture,
+								}),
+							),
+						),
+						// Evidence cannot replace the exact first fatal status.
+						Effect.catchCause(() => Effect.void),
+					);
 				}
 			}).pipe(Effect.ensuring(Deferred.succeed(captureDone, undefined))),
 		);
@@ -434,7 +439,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 	};
 	const writeHostFx = (
 		slot: "current" | "manual",
-		state: StateSchema.Type,
+		checkpoint: CheckpointSchema.Type,
 		metadata: RuntimeSaveFx.Metadata,
 	) =>
 		Effect.gen(function* () {
@@ -463,7 +468,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				op: "save.write",
 				payload: {
 					slot,
-					state,
+					checkpoint,
 					capturedAtSequence: metadata.sequence,
 				},
 			});
@@ -603,7 +608,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				simulation: payload.simulation,
 				persistence: payload.persistence,
 			};
-			config = prepareGameConfigFn(payload.config);
+			config = prepareGameConfigFn(payload.config, "compiled");
 			mode = payload.simulation.mode;
 			const performancePort = readPerformancePortFn?.();
 			const performance =
@@ -617,7 +622,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 			if (rustShadowTransport !== undefined && sessionId !== null) {
 				shadow = yield* createGameWorkerShadowFx({
 					transport: rustShadowTransport,
-					config: payload.config,
+					config,
 					initial: payload.initial,
 					preferences: payload.preferences,
 					sessionId,
@@ -635,10 +640,10 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 					.with(
 						{
 							kind: "restore",
-							state: P.select(),
+							checkpoint: P.select(),
 						},
-						(state) => ({
-							state,
+						(checkpoint) => ({
+							checkpoint,
 						}),
 					)
 					.otherwise(() => ({})),
@@ -653,9 +658,12 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 								intervalMs,
 								isEnabledFn: () => activated,
 								writeFx: (
-									state: StateSchema.Type,
+									checkpoint: CheckpointSchema.Type,
 									metadata: RuntimeSaveFx.Metadata,
-								) => writeHostFx("current", state, metadata).pipe(Effect.asVoid),
+								) =>
+									writeHostFx("current", checkpoint, metadata).pipe(
+										Effect.asVoid,
+									),
 							},
 						}),
 					)
@@ -664,13 +672,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				Effect.provideService(RuntimeStoreObservationFx, shadow?.observation),
 				Effect.provideService(ObserveSimulationAdvance, performance?.recordTsFn),
 			);
-			const created = yield* (
-				shadow === null
-					? createFx
-					: createFx.pipe(
-							Effect.provideService(RuntimeIdentityFx, shadow.bootstrapIdentityFx),
-						)
-			).pipe(
+			const created = yield* createFx.pipe(
 				Effect.onExit((exit) =>
 					Effect.sync(() => {
 						if (Exit.isFailure(exit)) shadow?.bootstrapFailedFn(exit.cause);
@@ -678,7 +680,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				),
 			);
 			session = created;
-			shadow?.initializeFn(created.getTransitionSnapshotFn());
+			shadow?.initializeFn(yield* created.readCheckpointFx);
 			const unsubscribeFatalFn = created.subscribeFatalErrorFn(() => {
 				const error = created.getFatalErrorFn();
 				if (error !== null)
@@ -698,13 +700,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				readInteractionFn: () => interaction,
 				followFn: (transition) => {
 					const before = readControlFn().persistence.dirty;
-					if (transition.runtime !== transition.previousRuntime)
-						lastStateChangeSequence = transition.sequence;
-					else if (lastCurrentReceipt !== null && !before)
-						lastCurrentReceipt = {
-							...lastCurrentReceipt,
-							coveredSequence: transition.sequence,
-						};
+					lastCheckpointChangeSequence = transition.sequence;
 					interaction?.followFn(transition.runtime);
 					if (
 						before !== readControlFn().persistence.dirty ||
@@ -995,7 +991,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 									message: "The session is not open.",
 								} satisfies GameWorkerErrorSchema.Type);
 							yield* fromStateFx({
-								state: payload.state,
+								state: payload.checkpoint.state,
 							}).pipe(
 								Effect.provideService(GameConfigFx, config),
 								Effect.catch((cause) =>
@@ -1060,8 +1056,8 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 							yield* session.runFx(
 								RuntimeSaveFx.pipe(
 									Effect.flatMap((save) =>
-										save.saveSnapshotFx((state, metadata) =>
-											writeHostFx("manual", state, metadata).pipe(
+										save.saveSnapshotFx((checkpoint, metadata) =>
+											writeHostFx("manual", checkpoint, metadata).pipe(
 												Effect.tap((value) =>
 													Effect.sync(() => {
 														receipt.value = value;

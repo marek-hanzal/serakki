@@ -1,5 +1,7 @@
+import { DropItemTestUids as U } from "../support/dropItemFixture";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 import { readGameAudioCuesFn } from "~/game-audio/fn/readGameAudioCuesFn";
 import { describe, expect, it } from "vitest";
@@ -26,25 +28,29 @@ describe("dropItemFx / move storage and swap", () => {
 		const result = run(
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({
-					id: "runtime:water",
-					itemUid: "water",
-					location: sourceLocation,
+					itemUid: U.water,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				});
 				const outcome = yield* dropItemFx({
 					kind: "exact",
 					source: {
 						itemId: source.id,
 						revision: source.revision,
-						location: sourceLocation,
+						location: source.location,
 					},
 					target: {
 						kind: "slot",
-						location: emptyLocation,
+						location: emptyLocation(source.location.space),
 						occupant: null,
 					},
 				});
 				const runtime = yield* readRuntimeFx();
 				return {
+					source,
 					outcome,
 					runtime,
 					transition: yield* (yield* CommittedTransitionsFx).read,
@@ -54,19 +60,21 @@ describe("dropItemFx / move storage and swap", () => {
 
 		expect(result.outcome).toMatchObject({
 			kind: DropItemResultKind.Move,
-			itemId: "runtime:water",
-			previousLocation: sourceLocation,
-			location: emptyLocation,
+			itemId: result.source.id,
+			previousLocation: result.source.location,
+			location: emptyLocation(result.source.location.space),
 		});
-		expect(result.runtime.items[0]?.location).toEqual(emptyLocation);
+		expect(result.runtime.items[0]?.location).toEqual(
+			emptyLocation(result.source.location.space),
+		);
 		expect(result.transition.events).toEqual([
 			{
 				type: GameEventEnumSchema.enum.ItemPlaced,
-				itemId: "runtime:water",
-				itemUid: "water",
-				originItemId: "runtime:water",
-				previousLocation: sourceLocation,
-				location: emptyLocation,
+				itemId: result.source.id,
+				itemUid: U.water,
+				originItemId: result.source.id,
+				previousLocation: result.source.location,
+				location: emptyLocation(result.source.location.space),
 			},
 		]);
 	});
@@ -75,27 +83,28 @@ describe("dropItemFx / move storage and swap", () => {
 		const result = await Effect.runPromise(
 			Effect.gen(function* () {
 				const first = yield* spawnItemFx({
-					id: "runtime:water",
-					itemUid: "water",
-					location: sourceLocation,
+					itemUid: U.water,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				});
 				const secondLocation = {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
+					space: first.location.space,
 					position: {
 						x: 1,
 						y: 1,
 					},
 				};
 				const second = yield* spawnItemFx({
-					id: "runtime:stone",
-					itemUid: "stone",
-					location: secondLocation,
+					itemUid: U.stone,
+					spaceUid: U.home,
+					position: secondLocation.position,
 				});
 				const target = {
 					kind: "slot" as const,
-					location: emptyLocation,
+					location: emptyLocation(first.location.space),
 					occupant: null,
 				};
 				const attempts = yield* Effect.all(
@@ -124,6 +133,9 @@ describe("dropItemFx / move storage and swap", () => {
 					},
 				);
 				return {
+					first,
+					second,
+					target,
 					attempts,
 					runtime: yield* readRuntimeFx(),
 				};
@@ -137,16 +149,18 @@ describe("dropItemFx / move storage and swap", () => {
 		expect(result.attempts.filter(({ kind }) => kind === DropItemResultKind.Move)).toHaveLength(
 			1,
 		);
+		const moved = result.attempts.find(({ kind }) => kind === DropItemResultKind.Move);
+		if (moved?.kind !== DropItemResultKind.Move) throw new Error("Expected one accepted move.");
 		expect(result.attempts).toContainEqual({
 			kind: DropItemResultKind.Reject,
 			reason: DropItemRejectedReason.Occupied,
-			itemId: expect.stringMatching(/^runtime:(?:water|stone)$/),
+			itemId: moved.itemId === result.first.id ? result.second.id : result.first.id,
 		});
 		expect(
 			result.runtime.items.filter(
 				(item) =>
-					item.location.position.x === emptyLocation.position.x &&
-					item.location.position.y === emptyLocation.position.y,
+					item.location.position.x === result.target.location.position.x &&
+					item.location.position.y === result.target.location.position.y,
 			),
 		).toHaveLength(1);
 	});
@@ -154,25 +168,31 @@ describe("dropItemFx / move storage and swap", () => {
 		const result = run(
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({
-					id: "runtime:water",
-					itemUid: "water",
-					location: sourceLocation,
+					itemUid: U.water,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				});
 				const target = yield* spawnItemFx({
-					id: "runtime:stone",
-					itemUid: "stone",
-					location: occupiedLocation,
+					itemUid: U.stone,
+					spaceUid: U.home,
+					position: {
+						x: 1,
+						y: 0,
+					},
 				});
 				const outcome = yield* dropItemFx({
 					kind: "exact",
 					source: {
 						itemId: source.id,
 						revision: source.revision,
-						location: sourceLocation,
+						location: source.location,
 					},
 					target: {
 						kind: "slot",
-						location: occupiedLocation,
+						location: occupiedLocation(source.location.space),
 						occupant: {
 							itemId: target.id,
 							revision: target.revision,
@@ -180,6 +200,8 @@ describe("dropItemFx / move storage and swap", () => {
 					},
 				});
 				return {
+					source,
+					target,
 					outcome,
 					runtime: yield* readRuntimeFx(),
 					transition: yield* (yield* CommittedTransitionsFx).read,
@@ -190,12 +212,12 @@ describe("dropItemFx / move storage and swap", () => {
 		expect(result.transition.events).toEqual([
 			{
 				type: GameEventEnumSchema.enum.ItemSwapped,
-				sourceItemId: "runtime:water",
-				sourceItemUid: "water",
-				targetItemId: "runtime:stone",
-				targetItemUid: "stone",
-				sourceLocation,
-				targetLocation: occupiedLocation,
+				sourceItemId: result.source.id,
+				sourceItemUid: U.water,
+				targetItemId: result.target.id,
+				targetItemUid: U.stone,
+				sourceLocation: sourceLocation(result.source.location.space),
+				targetLocation: occupiedLocation(result.source.location.space),
 			},
 		]);
 		expect(readGameAudioCuesFn(result.transition)).toEqual([
@@ -207,21 +229,21 @@ describe("dropItemFx / move storage and swap", () => {
 		expect(result.outcome).toMatchObject({
 			kind: DropItemResultKind.Swap,
 			source: {
-				itemId: "runtime:water",
-				previousLocation: sourceLocation,
-				location: occupiedLocation,
+				itemId: result.source.id,
+				previousLocation: result.source.location,
+				location: occupiedLocation(result.source.location.space),
 			},
 			target: {
-				itemId: "runtime:stone",
-				previousLocation: occupiedLocation,
-				location: sourceLocation,
+				itemId: result.target.id,
+				previousLocation: result.target.location,
+				location: result.source.location,
 			},
 		});
-		expect(result.runtime.items.find((item) => item.id === "runtime:water")?.location).toEqual(
-			occupiedLocation,
+		expect(result.runtime.items.find((item) => item.id === result.source.id)?.location).toEqual(
+			occupiedLocation(result.source.location.space),
 		);
-		expect(result.runtime.items.find((item) => item.id === "runtime:stone")?.location).toEqual(
-			sourceLocation,
+		expect(result.runtime.items.find((item) => item.id === result.target.id)?.location).toEqual(
+			sourceLocation(result.source.location.space),
 		);
 	});
 });
@@ -230,21 +252,24 @@ it("rejects outside and masked destinations in preview and commit without changi
 	const result = run(
 		Effect.gen(function* () {
 			const source = yield* spawnItemFx({
-				id: "runtime:water",
-				itemUid: "water",
-				location: sourceLocation,
+				itemUid: U.water,
+				spaceUid: U.home,
+				position: {
+					x: 0,
+					y: 0,
+				},
 			});
 			const before = yield* readRuntimeFx();
 			const outcomes = yield* Effect.forEach(
 				[
 					{
-						...emptyLocation,
+						...emptyLocation(source.location.space),
 						position: {
 							x: config.meta.defaultSpaceSize.width,
 							y: 0,
 						},
 					},
-					emptyLocation,
+					emptyLocation(source.location.space),
 				],
 				(targetLocation) =>
 					Effect.gen(function* () {
@@ -253,7 +278,7 @@ it("rejects outside and masked destinations in preview and commit without changi
 							source: {
 								itemId: source.id,
 								revision: source.revision,
-								location: sourceLocation,
+								location: source.location,
 							},
 							target: {
 								kind: "slot",
@@ -266,7 +291,7 @@ it("rejects outside and masked destinations in preview and commit without changi
 							source: {
 								itemId: source.id,
 								revision: source.revision,
-								location: sourceLocation,
+								location: source.location,
 							},
 							target: {
 								kind: "slot",
@@ -291,7 +316,10 @@ it("rejects outside and masked destinations in preview and commit without changi
 			spaces: config.spaces.map((space) => ({
 				...space,
 				mask: [
-					emptyLocation.position,
+					{
+						x: 2,
+						y: 1,
+					},
 				],
 			})),
 		}),
@@ -309,26 +337,36 @@ it("rejects outside and masked destinations in preview and commit without changi
 });
 
 it("rejects an empty target in another space in both preview and commit", () => {
-	const targetLocation = {
-		...emptyLocation,
-		space: readSpaceInstanceIdFn({
-			spaceUid: "remote",
-		}),
-	};
 	const result = run(
 		Effect.gen(function* () {
 			const source = yield* spawnItemFx({
-				id: "runtime:water",
-				itemUid: "water",
-				location: sourceLocation,
+				itemUid: U.water,
+				spaceUid: U.home,
+				position: {
+					x: 0,
+					y: 0,
+				},
 			});
+			const targetLocation = yield* modifyRuntimeFx((runtime) =>
+				Effect.gen(function* () {
+					const remote = yield* resolveSpaceInstanceFx({
+						runtime,
+						spaceUid: U.remote,
+					});
+					if (remote === undefined) throw new Error("Expected initialized remote Space.");
+					return [
+						emptyLocation(remote.space),
+						remote.runtime,
+					] as const;
+				}),
+			);
 			const before = yield* readRuntimeFx();
 			const preview = yield* readDropItemPreviewFx({
 				kind: "exact",
 				source: {
 					itemId: source.id,
 					revision: source.revision,
-					location: sourceLocation,
+					location: source.location,
 				},
 				target: {
 					kind: "slot",
@@ -341,7 +379,7 @@ it("rejects an empty target in another space in both preview and commit", () => 
 				source: {
 					itemId: source.id,
 					revision: source.revision,
-					location: sourceLocation,
+					location: source.location,
 				},
 				target: {
 					kind: "slot",

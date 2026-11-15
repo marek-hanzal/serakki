@@ -5,7 +5,10 @@ import { createProjectTestHarness } from "~test/project-authoring/filesystem/sup
 import { EditItemInputSchema } from "~/authoring-mcp/schema/EditItemInputSchema";
 import { editItemFx } from "~/authoring-mcp/fx/editItemFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids as U,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 
 let closeFn: (() => Promise<void>) | undefined;
 afterEach(async () => {
@@ -32,10 +35,10 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 			projectId: initial.projectId,
 			expectedRevision: initial.revision,
 			item: {
-				...initial.config.itemById.get("water")!,
+				...initial.config.itemById.get(U.water)!,
 				interval: [
 					{
-						uid: "phase",
+						uid: 6001,
 						intervalMs: 1000,
 						type: "sequence",
 						outcome: [],
@@ -54,7 +57,7 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 	const input = await Effect.runPromise(
 		parseToolInputJsonFx(
 			JSON.stringify({
-				itemUid: "water",
+				itemUid: U.water,
 				token: "accepted-snapshot",
 				patch: {
 					interval: null,
@@ -73,12 +76,12 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 	);
 	const saved = await Effect.runPromise(repository.readProjectFx(initial.projectId));
 	if (saved === null) throw new Error("Expected edited project.");
-	const { interval: _interval, ...expected } = project.config.itemById.get("water")!;
-	expect(saved.config.itemById.get("water")).toEqual({
+	const { interval: _interval, ...expected } = project.config.itemById.get(U.water)!;
+	expect(saved.config.itemById.get(U.water)).toEqual({
 		...expected,
 		title: "Renamed",
 	});
-	expect(Object.hasOwn(saved.config.itemById.get("water")!, "interval")).toBe(false);
+	expect(Object.hasOwn(saved.config.itemById.get(U.water)!, "interval")).toBe(false);
 	expect(notifyProjectChangedFn).toHaveBeenCalledExactlyOnceWith(project.projectId);
 	await expect(
 		Effect.runPromise(

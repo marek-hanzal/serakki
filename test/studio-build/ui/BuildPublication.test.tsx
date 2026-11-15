@@ -213,9 +213,9 @@ it("resets settled output and failure across remount, allowing identical builds 
 			severity: "warning",
 			path: [
 				"resources",
-				"unused",
+				"9901",
 			],
-			resourceUid: "unused",
+			resourceUid: 9901,
 			message: "Unused asset",
 		},
 	];

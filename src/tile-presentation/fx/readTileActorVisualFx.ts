@@ -19,7 +19,6 @@ export const readTileActorVisualFx = Effect.fnUntraced(function* ({
 		getResourceUrlFn: game.getResourceUrlFn,
 	});
 	return {
-		itemUid: item.uid,
 		...(item.lighting === undefined
 			? {}
 			: {

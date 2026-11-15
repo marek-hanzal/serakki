@@ -1,8 +1,8 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
 import { withStudioResourceUploadsFx } from "~/resource-authoring/fx/withStudioResourceUploadsFx";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { executeStudioProjectRepositoryFx } from "~/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
@@ -25,7 +25,7 @@ const importResourcesSchema = z
 	.pipe(
 		z
 			.object({
-				projectId: IdSchema,
+				projectId: OpaqueIdSchema,
 				type: ResourceTypeSchema.exclude([
 					"material",
 				]),

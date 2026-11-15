@@ -1,4 +1,4 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -14,26 +14,40 @@ import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { z } from "zod";
 
+const Uids = {
+	source: 101,
+	tree: 102,
+	home: 201,
+	atmosphere: 301,
+	sourceArtwork: 401,
+	treeArtwork: 402,
+	hero: 403,
+	sourceMaterial: 501,
+	treeMaterial: 502,
+	query: 1001,
+	queryGroup: 1002,
+} as const;
+
 const config = GameConfigSchema.parse({
 	groups: [],
 	counters: [],
 	materials: [
-		"artwork:source",
-		"artwork:tree",
-	].map((uid) => createTestMaterial(uid, uid)),
+		createTestMaterial(Uids.sourceMaterial, Uids.sourceArtwork),
+		createTestMaterial(Uids.treeMaterial, Uids.treeArtwork),
+	],
 	atmospheres: [
 		{
 			lighting: {
 				shadowCapacity: 1,
 				phases: [],
 			},
-			uid: "atmosphere:default",
+			uid: Uids.atmosphere,
 			title: "Default",
 		},
 	],
 	cursors: {},
 	resources: {
-		hero: "hero",
+		hero: Uids.hero,
 	},
 	meta: {
 		id: "game:condition-query-test",
@@ -45,64 +59,48 @@ const config = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpaceUid: "home",
+		currentSpaceUid: Uids.home,
 		initialSpaceUids: [
-			"home",
+			Uids.home,
 		],
 	},
 	items: {
-		source: {
+		[Uids.source]: {
 			ui: "detail",
 			trigger: "open",
 
-			uid: "source",
+			uid: Uids.source,
 			title: "Source",
 			description: "A query origin.",
 			artwork: {
 				scale: 0.8,
-				materialUid: "artwork:source",
+				materialUid: Uids.sourceMaterial,
 			},
 		},
-		tree: {
+		[Uids.tree]: {
 			ui: "detail",
 			trigger: "open",
 
-			uid: "tree",
+			uid: Uids.tree,
 			title: "Tree",
 			description: "A living tree.",
 			artwork: {
 				scale: 0.8,
-				materialUid: "artwork:tree",
+				materialUid: Uids.treeMaterial,
 			},
 		},
 	},
 	spaces: [
 		{
-			uid: "home",
-			title: "home",
+			uid: Uids.home,
+			title: "Home",
 			width: 10,
 			height: 10,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: Uids.atmosphere,
 			board: [],
 		},
 	],
 });
-
-const placeItemFx = ({
-	id,
-	itemUid,
-	location,
-}: {
-	id: string;
-	itemUid: "source" | "tree";
-	location: BoardLocationSchema.Type;
-}) => {
-	return spawnItemFx({
-		id,
-		itemUid,
-		location,
-	});
-};
 
 const evaluateQueryFx = ({
 	origin,
@@ -113,17 +111,17 @@ const evaluateQueryFx = ({
 }) =>
 	evaluateConditionFx({
 		origin,
-		conditionUid: "query",
+		conditionUid: Uids.query,
 		definitions: {
-			uid: "source",
+			uid: Uids.source,
 			conditions: [
 				{
-					uid: "query",
+					uid: Uids.query,
 					title: "Query",
 					root: ConditionSchema.shape.root.parse({
 						type: "group" as const,
 						operator: "and" as const,
-						uid: "query",
+						uid: Uids.queryGroup,
 						title: "Query",
 						children: [
 							rule,
@@ -139,74 +137,49 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* startFx();
-			const origin = yield* placeItemFx({
-				id: "origin",
-				itemUid: "source",
-
-				location: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					position: {
-						x: 5,
-						y: 5,
-					},
+			const space = (yield* readRuntimeFx()).currentSpace;
+			const origin = yield* spawnItemFx({
+				itemUid: Uids.source,
+				spaceUid: Uids.home,
+				position: {
+					x: 5,
+					y: 5,
 				},
 			});
-			yield* placeItemFx({
-				id: "board-close",
-				itemUid: "tree",
-
-				location: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					position: {
-						x: 6,
-						y: 5,
-					},
+			yield* spawnItemFx({
+				itemUid: Uids.tree,
+				spaceUid: Uids.home,
+				position: {
+					x: 6,
+					y: 5,
 				},
 			});
-			yield* placeItemFx({
-				id: "board-near",
-				itemUid: "tree",
-
-				location: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					position: {
-						x: 7,
-						y: 5,
-					},
+			yield* spawnItemFx({
+				itemUid: Uids.tree,
+				spaceUid: Uids.home,
+				position: {
+					x: 7,
+					y: 5,
 				},
 			});
-			yield* placeItemFx({
-				id: "board-far",
-				itemUid: "tree",
-
-				location: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					position: {
-						x: 0,
-						y: 0,
-					},
+			yield* spawnItemFx({
+				itemUid: Uids.tree,
+				spaceUid: Uids.home,
+				position: {
+					x: 0,
+					y: 0,
 				},
 			});
 			const exists = yield* evaluateQueryFx({
 				origin: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
+					space: space,
 					position: origin.location.position,
 				},
 				rule: {
 					query: {
 						distance: "far" as const,
 						selector: {
-							itemUid: "tree",
+							itemUid: Uids.tree,
 							type: "item",
 						},
 					},
@@ -216,9 +189,7 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 			});
 			const count = yield* evaluateQueryFx({
 				origin: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
+					space: space,
 					position: origin.location.position,
 				},
 				rule: {
@@ -227,7 +198,7 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 					query: {
 						distance: "far" as const,
 						selector: {
-							itemUid: "tree",
+							itemUid: Uids.tree,
 							type: "item",
 						},
 					},
@@ -236,9 +207,7 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 			});
 			const range = yield* evaluateQueryFx({
 				origin: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
+					space: space,
 					position: origin.location.position,
 				},
 				rule: {
@@ -247,7 +216,7 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 					query: {
 						distance: "close",
 						selector: {
-							itemUid: "tree",
+							itemUid: Uids.tree,
 							type: "item",
 						},
 					},
@@ -256,9 +225,7 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 			});
 			const rejected = yield* evaluateQueryFx({
 				origin: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
+					space: space,
 					position: origin.location.position,
 				},
 				rule: {
@@ -267,7 +234,7 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 					query: {
 						distance: "far" as const,
 						selector: {
-							itemUid: "tree",
+							itemUid: Uids.tree,
 							type: "item",
 						},
 					},
@@ -355,7 +322,7 @@ it.each([
 				distance: "far",
 				selector: {
 					type: "item",
-					itemUid: "tree",
+					itemUid: Uids.tree,
 				},
 			},
 			...bounds,
@@ -363,26 +330,20 @@ it.each([
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* startFx();
+				const space = (yield* readRuntimeFx()).currentSpace;
 				for (let index = 0; index < quantity; index++) {
-					yield* placeItemFx({
-						id: `tree-${index}`,
-						itemUid: "tree",
-						location: {
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
-							position: {
-								x: index,
-								y: 0,
-							},
+					yield* spawnItemFx({
+						itemUid: Uids.tree,
+						spaceUid: Uids.home,
+						position: {
+							x: index,
+							y: 0,
 						},
 					});
 				}
 				return yield* evaluateQueryFx({
 					origin: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
+						space: space,
 						position: {
 							x: 5,
 							y: 5,

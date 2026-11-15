@@ -36,7 +36,6 @@ export const createRuntimeItemFx = Effect.fnUntraced(function* ({
 							timer.uid,
 							{
 								remainingMs: timer.intervalMs,
-								pulseSequence: 0,
 							},
 						]),
 					),

@@ -32,7 +32,7 @@ std::uint32_t index_of(std::size_t value) {
 }
 
 void require_self(const TableContext &context) {
-    if (!context.subject.id.present())
+    if (!(context.subject.id != 0))
         throw EngineError::domain(DomainTag::outcome_context_missing, {{"reason", "missing-self"}},
                                   "Outcome Self context is missing.");
 }
@@ -69,7 +69,7 @@ const OutcomeBlock *select_block(const OutcomeProgram &program, const Preparatio
         total += read_prepared(block->weight, preparation.config);
     if (!std::isfinite(total))
         throw EngineError{ErrorCode::invalid_runtime, "Total weight is not finite."};
-    const auto ticket = preparation.random.next_between(0, total);
+    const auto ticket = preparation.random.next_f64() * total;
     double maximum = 0;
     for (const auto *block : eligible) {
         maximum += read_prepared(block->weight, preparation.config);
@@ -80,12 +80,7 @@ const OutcomeBlock *select_block(const OutcomeProgram &program, const Preparatio
 }
 
 std::uint64_t quantity(QuantityBounds bounds, SeededRandom &random) {
-    if (bounds.min == bounds.max)
-        return bounds.min;
-    const auto width = bounds.max - bounds.min + 1;
-    const auto draw = std::floor(random.next_f64() * static_cast<double>(width));
-    const auto offset = static_cast<std::uint64_t>(draw);
-    return bounds.min + std::min(offset, width - 1);
+    return random.next_integer(bounds.min, bounds.max);
 }
 
 std::optional<ResolvedDropDestination>
@@ -107,7 +102,7 @@ resolve_destination(const std::optional<DropDestination> &destination,
                 const auto &context = preparation.context;
                 if (self)
                     require_self(context);
-                else if (!context.interaction_target_id.present())
+                else if (!(context.interaction_target_id != 0))
                     throw EngineError::domain(DomainTag::outcome_context_missing,
                                               {{"reason", "missing-interaction-target"}},
                                               "Interaction target context is missing.");
@@ -153,8 +148,7 @@ ResolvedOrder resolve_order(const OrderOutcome &outcome, PreparedTable &table,
     const auto *definition = preparation.config.item(item_uid);
     if (!definition || !definition->production || !definition->production->line(uid))
         throw EngineError::domain(DomainTag::order_reference,
-                                  {{"itemUid", preparation.config.symbols().text(item_uid)},
-                                   {"productionUid", preparation.config.symbols().text(uid)}},
+                                  {{"itemUid", (item_uid).value}, {"productionUid", (uid).value}},
                                   "The selected Item has no referenced Production.");
     const auto rank = [&](const RuntimeItem &item) {
         const auto origin = context.origin.position;
@@ -167,7 +161,7 @@ ResolvedOrder resolve_order(const OrderOutcome &outcome, PreparedTable &table,
         const auto &b = preparation.facts.item(right);
         if (rank(a) != rank(b))
             return rank(a) < rank(b);
-        const auto identity = a.id.compare(b.id);
+        const auto identity = a.id <=> b.id;
         // Rust's stable sort preserves occurrence order even in invalid candidates
         // containing duplicate IDs. An ordinal tie keeps that without heap sorting.
         return identity == 0 ? left < right : identity < 0;
@@ -190,8 +184,8 @@ std::optional<ResolvedOutcome> resolve_leaf(const OutcomeValue &outcome, Prepare
                 const auto uid = read_prepared(value.counter_uid, config);
                 if (!config.has_counter(uid))
                     throw EngineError::domain(DomainTag::counter_missing,
-                                              {{"itemId", context.subject.id.text()},
-                                               {"counterUid", config.symbols().text(uid)},
+                                              {{"itemId", context.subject.id},
+                                               {"counterUid", (uid).value},
                                                {"reason", "missing-counter"}},
                                               "Counter is missing from the project catalog.");
                 return ResolvedCounter{context.subject.id, context.subject.item_uid, uid,
@@ -201,7 +195,7 @@ std::optional<ResolvedOutcome> resolve_leaf(const OutcomeValue &outcome, Prepare
                 if (!config.has_counter(uid))
                     throw EngineError::domain(
                         DomainTag::counter_missing,
-                        {{"counterUid", config.symbols().text(uid)}, {"reason", "missing-counter"}},
+                        {{"counterUid", (uid).value}, {"reason", "missing-counter"}},
                         "Transferred Counter is missing from the project catalog.");
                 return ResolvedCounterTransfer{context.subject.id, uid};
             } else if constexpr (std::is_same_v<Outcome, TimeOutcome>) {
@@ -217,7 +211,7 @@ std::optional<ResolvedOutcome> resolve_leaf(const OutcomeValue &outcome, Prepare
             } else if constexpr (std::is_same_v<Outcome, ReplaceOutcome>) {
                 return ResolvedReplace{context.subject.id, read_prepared(value.item_uid, config)};
             } else if constexpr (std::is_same_v<Outcome, MoveOutcome>) {
-                if (context.interaction_target_id.present())
+                if ((context.interaction_target_id != 0))
                     throw EngineError{ErrorCode::invalid_runtime,
                                       "Move is unavailable in Apply/Receive branches."};
                 require_self(context);
@@ -243,7 +237,7 @@ std::optional<ResolvedOutcome> resolve_leaf(const OutcomeValue &outcome, Prepare
             } else if constexpr (std::is_same_v<Outcome, SpaceOutcome>) {
                 const auto &space = read_prepared(value.space, config);
                 if (std::holds_alternative<PreviousSpace>(space)) {
-                    if (!preparation.facts.previous_space.present())
+                    if (!(preparation.facts.previous_space != 0))
                         return std::nullopt;
                     return ResolvedSpaceOutcome{preparation.facts.previous_space, {}};
                 }
@@ -255,11 +249,11 @@ std::optional<ResolvedOutcome> resolve_leaf(const OutcomeValue &outcome, Prepare
             } else if constexpr (std::is_same_v<Outcome, SpaceResetOutcome>) {
                 const auto target = read_prepared(value.target_space_uid, config);
                 const auto uid = read_prepared(value.space_uid, config);
-                return ResolvedSpaceReset{target.present() ? IdentityText{} : context.origin.space,
+                return ResolvedSpaceReset{target.present() ? RuntimeId{} : context.origin.space,
                                           uid, target};
             } else if constexpr (std::is_same_v<Outcome, InvalidOutcome>) {
                 throw EngineError{ErrorCode::invalid_runtime,
-                                  std::string(config.symbols().text(value.diagnostic.message))};
+                                  std::string(value.diagnostic.message)};
             } else {
                 static_assert(std::is_same_v<Outcome, void>, "Unhandled resolved Outcome");
             }
@@ -278,7 +272,7 @@ void resolve_group(std::span<const OutcomeLeaf> leaves, PreparedTable &table,
             continue;
         auto resolved = resolve_leaf(leaf.value, table, preparation);
         if (resolved)
-            table.outcomes.push_back(std::move(*resolved));
+            table.outcomes.push_back(*resolved);
     }
 }
 
@@ -305,7 +299,7 @@ PreparedTable prepare_table(const RuntimeState &facts, const TableContext &conte
     } else if (form == OutcomeForm::roll) {
         for (const auto &roll : program.roll_range(entries)) {
             const auto chance = read_prepared(roll.chance, config);
-            if (chance == 1 || random.next_f64() < chance)
+            if (chance == 1 || (chance != 0 && random.next_f64() < chance))
                 resolve_group(program.outcome_range(read_prepared(roll.outcomes, config)), table,
                               preparation);
         }

@@ -28,7 +28,7 @@ pub fn remove(
             if reference.location.space != draft.state.current_space {
                 return Err(EngineError::domain(
                     DomainError::BoardItemReferenceConflict {
-                        item_id: reference.item_id.clone(),
+                        item_id: reference.item_id,
                     },
                     "The Item is no longer in the active Space.",
                 ));
@@ -41,9 +41,9 @@ pub fn remove(
     draft
         .facts
         .push(EngineFact::Event(GameEvent::ItemDisappeared {
-            space: owner.location.space.clone(),
-            item_id: owner.id.clone(),
-            item_uid: owner.item_uid.clone(),
+            space: owner.location.space,
+            item_id: owner.id,
+            item_uid: owner.item_uid,
             location: owner.location.clone(),
         }));
     crate::force_remove::remove(draft, &owner.id, None, config)?;

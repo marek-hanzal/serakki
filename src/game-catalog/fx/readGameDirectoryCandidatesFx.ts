@@ -2,7 +2,7 @@ import { compareGameDirectorySourcesFn } from "~/game-catalog/fn/compareGameDire
 import { Effect } from "effect";
 import { readGameDirectoryDescriptorFn } from "~/game-catalog/fn/readGameDirectoryDescriptorFn";
 import { type GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { CompiledGameConfigSchema } from "~/game-config/schema/CompiledGameConfigSchema";
 import { type LoadedGameDirectory } from "~/game-catalog/type/LoadedGameDirectory";
 /** Selects the first valid user-first installed candidate. */
 export const readGameDirectoryCandidatesFx = Effect.fn("readGameDirectoryCandidatesFx")(function* (
@@ -15,7 +15,7 @@ export const readGameDirectoryCandidatesFx = Effect.fn("readGameDirectoryCandida
 		const result = yield* Effect.result(
 			Effect.try({
 				try: (): LoadedGameDirectory => {
-					const config = GameConfigSchema.parse(file.config);
+					const config = CompiledGameConfigSchema.parse(file.config);
 					if (config.meta.id !== file.packageId)
 						throw new Error(
 							`GameDirectory was addressed as package ${file.packageId}, but its config declares ${config.meta.id}.`,

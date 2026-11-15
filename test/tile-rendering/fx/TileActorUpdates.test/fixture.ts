@@ -1,4 +1,3 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
@@ -9,13 +8,29 @@ import {
 	createTestTexture,
 	createTestShadowMask,
 } from "~test/tile-rendering/support/createTestTexture";
-const whiteTexture = createTestTexture();
 import { vi } from "vitest";
-
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
 import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
 import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
+const ActorIds = {
+	tile: 10070,
+};
+
+const Uids = {
+	tile: 1036,
+};
+
+const SurfaceIds = {
+	home: 9001,
+};
+
+const MaterialUids = {
+	resourceTileMaterial: 301,
+	resourceTileArtwork: 302,
+};
+
+const whiteTexture = createTestTexture();
 
 export const palette: ScenePalette = {
 	accent: 0xff00ff,
@@ -24,13 +39,11 @@ export const palette: ScenePalette = {
 };
 export const createItemFn = (artworkScale: number): TileActorItem => ({
 	artworkScale,
-	id: "runtime:tile",
-	itemUid: "tile",
+	id: ActorIds.tile,
+	itemUid: Uids.tile,
 
 	location: {
-		space: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
+		space: SurfaceIds.home,
 		position: {
 			x: 0,
 			y: 0,
@@ -40,7 +53,11 @@ export const createItemFn = (artworkScale: number): TileActorItem => ({
 	shortcutAvailable: false,
 	running: false,
 
-	material: createTestArtworkMaterial("resource:tile"),
+	material: createTestArtworkMaterial({
+		materialUid: MaterialUids.resourceTileMaterial,
+		artworkUid: MaterialUids.resourceTileArtwork,
+		albedo: "resource:tile",
+	}),
 });
 export const createHarnessFn = (
 	item: TileActorItem,

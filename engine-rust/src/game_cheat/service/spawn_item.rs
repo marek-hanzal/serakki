@@ -10,17 +10,17 @@ use crate::item_location::{BoardLocation, Position};
 use crate::outcome_result::OutcomeBlockReason;
 use crate::placement_order::compare_position;
 use crate::prepared_outcome::Placement;
-use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_identity::RuntimeIdAllocator;
 use crate::runtime_item::RuntimeItem;
 
 /// Cheat placement uses ordinary fresh Item construction but publishes no spawn animation fact.
 pub fn spawn(
     draft: &mut RuntimeDraft,
-    item_uid: &str,
+    item_uid: &u32,
     origin_location: Option<&BoardLocation>,
     cheats_enabled: bool,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
 ) -> Result<RuntimeItem, EngineError> {
     if !config.items.contains_key(item_uid) {
         return Err(EngineError::domain(
@@ -39,10 +39,8 @@ pub fn spawn(
             "Cheats are disabled.",
         ));
     }
-    let space = origin_location.map_or(draft.state.current_space.as_str(), |location| {
-        location.space.as_str()
-    });
-    let geometry = read_geometry(&draft.state, space, config)?;
+    let space = origin_location.map_or(draft.state.current_space, |location| location.space);
+    let geometry = read_geometry(&draft.state, &space, config)?;
     let origin = origin_location.map_or(
         Position {
             x: geometry.width / 2,

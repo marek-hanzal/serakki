@@ -9,7 +9,7 @@ export const readSurfaceMaskShapesFn = ({
 	geometry,
 }: {
 	readonly surface: SurfaceLayout | null;
-	readonly geometry: SpaceGeometry;
+	readonly geometry: SpaceGeometry.Prepared;
 }) => {
 	if (surface === null) return [];
 	if (geometry.mask.length === 0)

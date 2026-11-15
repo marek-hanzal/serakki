@@ -1,5 +1,5 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { StudioMcpOverviewSchema } from "~/authoring-mcp/schema/StudioMcpOverviewSchema";
 import { StudioMcpRequestSchema } from "~/authoring-mcp/schema/StudioMcpRequestSchema";
 
@@ -19,7 +19,7 @@ export const BackendEventSchema = z.discriminatedUnion("type", [
 	z
 		.object({
 			type: z.literal("project-changed"),
-			projectId: IdSchema,
+			projectId: OpaqueIdSchema,
 		})
 		.strict(),
 	z
@@ -37,7 +37,7 @@ export const BackendEventSchema = z.discriminatedUnion("type", [
 	z
 		.object({
 			type: z.literal("mcp-cancel"),
-			id: IdSchema,
+			id: OpaqueIdSchema,
 		})
 		.strict(),
 	z

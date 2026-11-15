@@ -15,17 +15,18 @@ import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { holdItemFx } from "~/item-interaction/fx/holdItemFx";
 import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 import type { BoardItemReference } from "~/item-interaction/type/BoardItemReference";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 
+const chargeUid = 201;
 const base = createJobTestConfig();
 const config = GameConfigSchema.parse({
 	...base,
 	counters: [
 		{
-			uid: "charge",
+			uid: chargeUid,
 			title: "Charge",
 		},
 	],
@@ -34,10 +35,10 @@ const config = GameConfigSchema.parse({
 			uid,
 			{
 				...item,
-				trigger: uid === "forge" ? "action" : item.trigger,
+				trigger: item.uid === U.forge ? "action" : item.trigger,
 				counters: [
 					{
-						uid: "charge",
+						uid: chargeUid,
 						initial: 0,
 						min: 0,
 						max: 10,
@@ -59,10 +60,8 @@ const config = GameConfigSchema.parse({
 		]),
 	),
 });
-const locationFn = (x: number) => ({
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
+const locationFn = (x: number, space: RuntimeIdSchema.Type) => ({
+	space,
 	position: {
 		x,
 		y: 0,
@@ -93,7 +92,7 @@ const holdCounterWriteFx = (items: readonly BoardItemReference[]) =>
 						outcome: [
 							{
 								type: "counter",
-								counterUid: "charge",
+								counterUid: chargeUid,
 								delta: 1,
 								itemId: item.itemId,
 								itemUid: item.itemUid,
@@ -117,7 +116,7 @@ const holdCounterWriteFx = (items: readonly BoardItemReference[]) =>
 		};
 	});
 
-const holdRelocationFx = (itemId: string) =>
+const holdRelocationFx = (itemId: RuntimeIdSchema.Type) =>
 	Effect.gen(function* () {
 		const entered = yield* Deferred.make<void>();
 		const release = yield* Deferred.make<void>();
@@ -130,7 +129,7 @@ const holdRelocationFx = (itemId: string) =>
 				const moved = yield* reviseRuntimeItemFx({
 					item: {
 						...item,
-						location: locationFn(4),
+						location: locationFn(4, item.location.space),
 					},
 				});
 				return [
@@ -158,9 +157,12 @@ describe("Board Item semantic identity", () => {
 			() =>
 				Effect.gen(function* () {
 					const owner = yield* spawnItemFx({
-						id: "owner",
-						itemUid: "forge",
-						location: locationFn(0),
+						itemUid: U.forge,
+						spaceUid: U.home,
+						position: {
+							x: 0,
+							y: 0,
+						},
 					});
 					const item = referenceFn(owner);
 					const counter = yield* holdCounterWriteFx([
@@ -180,9 +182,12 @@ describe("Board Item semantic identity", () => {
 					expect(queued.jobs).toHaveLength(1);
 
 					const second = yield* spawnItemFx({
-						id: "second-owner",
-						itemUid: "forge",
-						location: locationFn(1),
+						itemUid: U.forge,
+						spaceUid: U.home,
+						position: {
+							x: 1,
+							y: 0,
+						},
 					});
 					const relocation = yield* holdRelocationFx(second.id);
 					const stale = yield* activateRuntimeItemFx({
@@ -210,14 +215,20 @@ describe("Board Item semantic identity", () => {
 		() =>
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({
-					id: "source",
-					itemUid: "water",
-					location: locationFn(0),
+					itemUid: U.water,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				});
 				const target = yield* spawnItemFx({
-					id: "target",
-					itemUid: "tool",
-					location: locationFn(1),
+					itemUid: U.tool,
+					spaceUid: U.home,
+					position: {
+						x: 1,
+						y: 0,
+					},
 				});
 				const sourceReference = referenceFn(source);
 				const targetReference = referenceFn(target);
@@ -267,7 +278,7 @@ describe("Board Item semantic identity", () => {
 					location: targetReference.location,
 					itemHoldId: undefined,
 					counters: {
-						charge: {
+						[chargeUid]: {
 							min: 0,
 							max: 10,
 							value: 1,
@@ -277,7 +288,7 @@ describe("Board Item semantic identity", () => {
 				expect(after.runtime.items.find((item) => item.id === target.id)).toMatchObject({
 					location: sourceReference.location,
 					counters: {
-						charge: {
+						[chargeUid]: {
 							min: 0,
 							max: 10,
 							value: 1,
@@ -300,14 +311,20 @@ describe("Board Item semantic identity", () => {
 			let cheatsEnabled = false;
 			return Effect.gen(function* () {
 				const semantic = yield* spawnItemFx({
-					id: "semantic",
-					itemUid: "water",
-					location: locationFn(0),
+					itemUid: U.water,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				});
 				const exact = yield* spawnItemFx({
-					id: "exact",
-					itemUid: "water",
-					location: locationFn(1),
+					itemUid: U.water,
+					spaceUid: U.home,
+					position: {
+						x: 1,
+						y: 0,
+					},
 				});
 				yield* Effect.sync(() => {
 					cheatsEnabled = true;
@@ -338,7 +355,8 @@ describe("Board Item semantic identity", () => {
 				const runtime = yield* readRuntimeFx();
 				expect(runtime.items.some((item) => item.id === semantic.id)).toBe(false);
 				expect(
-					runtime.items.find((item) => item.id === exact.id)?.counters?.charge.value,
+					runtime.items.find((item) => item.id === exact.id)?.counters?.[chargeUid]
+						?.value,
 				).toBe(1);
 			}).pipe(
 				useGameFx({
@@ -355,14 +373,20 @@ describe("Board Item semantic identity", () => {
 			let cheatsEnabled = false;
 			return Effect.gen(function* () {
 				const source = yield* spawnItemFx({
-					id: "source",
-					itemUid: "water",
-					location: locationFn(0),
+					itemUid: U.water,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				});
 				const target = yield* spawnItemFx({
-					id: "target",
-					itemUid: "tool",
-					location: locationFn(1),
+					itemUid: U.tool,
+					spaceUid: U.home,
+					position: {
+						x: 1,
+						y: 0,
+					},
 				});
 				yield* Effect.sync(() => {
 					cheatsEnabled = true;
@@ -372,15 +396,15 @@ describe("Board Item semantic identity", () => {
 				for (const stale of [
 					{
 						...reference,
-						itemId: "retired-source",
+						itemId: 99999,
 					},
 					{
 						...reference,
-						itemUid: "tool",
+						itemUid: U.tool,
 					},
 					{
 						...reference,
-						location: locationFn(3),
+						location: locationFn(3, source.location.space),
 					},
 				]) {
 					expect(yield* holdItemFx(stale)).toBeNull();

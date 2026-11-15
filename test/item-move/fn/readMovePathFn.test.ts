@@ -1,24 +1,31 @@
 import { expect, it } from "vitest";
 import { readMovePathFn } from "~/item-move/fn/readMovePathFn";
+import { compileSpaceTopologyFn } from "~/space/fn/compileSpaceTopologyFn";
+import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
+
+const prepareGeometryFn = (geometry: SpaceGeometry): SpaceGeometry.Prepared => ({
+	...geometry,
+	topology: compileSpaceTopologyFn(geometry),
+});
 
 it("routes around a maze to the nearest reachable target with stable equal-distance ties", () => {
 	const targets = [
 		{
-			itemId: "lower",
+			itemId: 1,
 			position: {
 				x: 6,
 				y: 6,
 			},
 		},
 		{
-			itemId: "sealed",
+			itemId: 2,
 			position: {
 				x: 2,
 				y: 4,
 			},
 		},
 		{
-			itemId: "upper",
+			itemId: 3,
 			position: {
 				x: 6,
 				y: 2,
@@ -26,7 +33,7 @@ it("routes around a maze to the nearest reachable target with stable equal-dista
 		},
 	];
 	const result = readMovePathFn({
-		geometry: {
+		geometry: prepareGeometryFn({
 			width: 7,
 			height: 9,
 			mask: [
@@ -63,7 +70,7 @@ it("routes around a maze to the nearest reachable target with stable equal-dista
 					y: 5,
 				},
 			],
-		},
+		}),
 		origin: {
 			x: 0,
 			y: 4,
@@ -89,14 +96,14 @@ it("routes around a maze to the nearest reachable target with stable equal-dista
 
 it("cannot cut a corner through claims or a mask hole, and takes the open orthogonal route", () => {
 	const target = {
-		itemId: "target",
+		itemId: 1,
 		position: {
 			x: 1,
 			y: 1,
 		},
 	};
 	const props = {
-		geometry: {
+		geometry: prepareGeometryFn({
 			width: 2,
 			height: 2,
 			mask: [
@@ -105,7 +112,7 @@ it("cannot cut a corner through claims or a mask hole, and takes the open orthog
 					y: 1,
 				},
 			],
-		},
+		}),
 		origin: {
 			x: 0,
 			y: 0,

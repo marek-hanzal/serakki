@@ -1,3 +1,4 @@
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
@@ -71,7 +72,7 @@ const StudioImageGrid = memo(
 		readonly filter: ImageCatalogFilterSchema.Type;
 		readonly query: string;
 		readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
-		readonly usedResourceUids: ReadonlySet<string>;
+		readonly usedResourceUids: ReadonlySet<IdSchema.Type>;
 	}) => {
 		const renderImageFn = useCallback(
 			(resource: ProjectResourceSchema.Type) => (

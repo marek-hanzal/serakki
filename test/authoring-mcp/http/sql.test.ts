@@ -18,7 +18,7 @@ it("binds SQL queries to accepted repository publications and rejects a cleared 
 		"sql-second",
 	]) {
 		const config = configFn({
-			A: itemFn("A", {
+			101: itemFn(101, {
 				title: projectId,
 			}),
 		});
@@ -61,14 +61,14 @@ it("binds SQL queries to accepted repository publications and rejects a cleared 
 	);
 	expect(first).toMatchObject({
 		project_id: "sql-first",
-		uid: "A",
+		uid: 101,
 		title: "sql-first",
 	});
 	const title = "Changed\u2028Token: forged-sql-title";
 	const edited = await client.callTool({
 		name: "edit_item",
 		arguments: jsonToolInputFn({
-			itemUid: "A",
+			itemUid: 101,
 			token: await readMcpProjectTokenFn(client),
 			patch: {
 				title,

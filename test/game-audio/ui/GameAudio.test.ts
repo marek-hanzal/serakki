@@ -17,6 +17,11 @@ import type { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRu
 import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 
+const AudioPlaylistUids = {
+	forest: 101,
+	cave: 102,
+} as const;
+
 const eventState = (() => {
 	const fixture = createGameWorkerClientFixture();
 	const listeners = new Set<() => void>();
@@ -69,7 +74,7 @@ const eventState = (() => {
 		setBoardObservationRevisionFn: (revision: number | null) => {
 			boardObservationRevision = revision;
 		},
-		publishFn: (playlistUid: string) => {
+		publishFn: (playlistUid: number) => {
 			status = {
 				...status,
 				currentPlaylistUid: playlistUid,
@@ -168,7 +173,7 @@ const jobStartedBatch: GameViewSchema.Hint[] = [
 	{
 		kind: "audio",
 		sequence: 1,
-		space: "home",
+		space: eventState.game.getStatusFn().currentSpace,
 		event: "job:started",
 		strength: 1,
 	},
@@ -177,7 +182,7 @@ const jobCompletedBatch: GameViewSchema.Hint[] = [
 	{
 		kind: "audio",
 		sequence: 2,
-		space: "home",
+		space: eventState.game.getStatusFn().currentSpace,
 		event: "job:completed",
 		strength: 1,
 	},
@@ -316,18 +321,18 @@ describe("GameAudio", () => {
 	});
 
 	it("selects live playlists and plays live navigation once across visual resets without replaying history", async () => {
-		eventState.publishFn("forest");
+		eventState.publishFn(AudioPlaylistUids.forest);
 		const harness = createAudioHarness();
 		createGameAudioRuntimeFxMock.mockImplementation(() => Effect.succeed(harness.audio));
 		await renderAudio();
 		await vi.waitFor(() => expect(harness.unlock).toHaveBeenCalledOnce());
-		expect(harness.setPlaylist).toHaveBeenCalledWith("forest");
+		expect(harness.setPlaylist).toHaveBeenCalledWith(AudioPlaylistUids.forest);
 		expect(harness.setPlaylist.mock.invocationCallOrder[0]!).toBeLessThan(
 			harness.unlock.mock.invocationCallOrder[0]!,
 		);
 		expect(harness.play).not.toHaveBeenCalled();
-		eventState.publishFn("cave");
-		expect(harness.setPlaylist).toHaveBeenLastCalledWith("cave");
+		eventState.publishFn(AudioPlaylistUids.cave);
+		expect(harness.setPlaylist).toHaveBeenLastCalledWith(AudioPlaylistUids.cave);
 		window.dispatchEvent(new Event("pointerdown"));
 		await vi.waitFor(() => expect(harness.unlock).toHaveBeenCalledTimes(2));
 		const listener = eventState.listener;

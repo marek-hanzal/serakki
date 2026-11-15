@@ -5,16 +5,16 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
-import { timeConditions } from "~test/condition/support/timeConditions";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { tickClockFx } from "./clockSchedule.test/fixture";
-import { createTemporaryMaterialLifecycleTestConfig } from "./temporaryMaterialLifecycle.test/createTemporaryMaterialLifecycleTestConfig";
+import {
+	TemporaryMaterialTestUids as U,
+	createTemporaryMaterialLifecycleTestConfig,
+} from "./temporaryMaterialLifecycle.test/createTemporaryMaterialLifecycleTestConfig";
 
-const board = (x: number) => ({
-	space: readSpaceInstanceIdFn({
-		spaceUid: "initial",
-	}),
+const board = (x: number, space: number) => ({
+	space,
 	position: {
 		x,
 		y: 0,
@@ -26,24 +26,48 @@ describe("Clock lifetime boundaries", () => {
 		const base = createTemporaryMaterialLifecycleTestConfig();
 		const config = GameConfigSchema.parse({
 			...base,
+			counters: [
+				...base.counters,
+				{
+					uid: 501,
+					title: "Completed pulses",
+				},
+			],
 			start: {
 				...base.start,
-				currentSpaceUid: "initial",
+				currentSpaceUid: U.initial,
+				initialSpaceUids: [
+					...base.start.initialSpaceUids,
+					U.initial,
+				],
 			},
 			items: {
 				...base.items,
-				temporary: {
-					...timeConditions,
-					...base.items.temporary,
+				[U.temporary]: {
+					...base.items[U.temporary],
+					counters: [
+						{
+							uid: 501,
+							min: 0,
+							max: 100,
+							initial: 0,
+						},
+					],
 					interval: [
 						{
-							uid: "interval",
+							uid: U.interval,
 							intervalMs: 100,
 							type: "sequence",
-							outcome: [],
+							outcome: [
+								{
+									type: "counter",
+									counterUid: 501,
+									delta: 1,
+								},
+							],
 						},
 						{
-							uid: "phase",
+							uid: U.phase,
 							intervalMs: 600,
 							type: "sequence",
 							outcome: [],
@@ -55,16 +79,22 @@ describe("Clock lifetime boundaries", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnItemFx({
-					id: "owner",
-					itemUid: "owner",
+					itemUid: U.owner,
 
-					location: board(0),
+					spaceUid: U.initial,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				});
 				const material = yield* spawnItemFx({
-					id: "material",
-					itemUid: "temporary",
+					itemUid: U.temporary,
 
-					location: board(1),
+					spaceUid: U.initial,
+					position: {
+						x: 1,
+						y: 0,
+					},
 				});
 				const stored = yield* readRuntimeFx();
 				const aging = yield* advanceItemSchedulesFx({
@@ -77,7 +107,7 @@ describe("Clock lifetime boundaries", () => {
 						item.id === material.id
 							? {
 									...item,
-									location: board(2),
+									location: board(2, material.location.space),
 								}
 							: item,
 					),
@@ -87,6 +117,7 @@ describe("Clock lifetime boundaries", () => {
 					runtime: returned,
 				});
 				return {
+					material,
 					aging,
 					returnStep,
 				};
@@ -101,17 +132,19 @@ describe("Clock lifetime boundaries", () => {
 			result.returnStep,
 		]) {
 			expect(
-				resultStep.runtime.items.find((item) => item.id === "material")?.schedule,
+				resultStep.runtime.items.find((item) => item.id === result.material.id)?.schedule,
 			).toEqual({
-				interval: {
+				[U.interval]: {
 					remainingMs: 100,
-					pulseSequence: 1,
 				},
-				phase: {
+				[U.phase]: {
 					remainingMs: 500,
-					pulseSequence: 0,
 				},
 			});
+			expect(
+				resultStep.runtime.items.find((item) => item.id === result.material.id)
+					?.counters?.[501]?.value,
+			).toBe(1);
 		}
 	});
 	it("explicitly removes a Board Clock owner without relocating its independent peers", () => {
@@ -120,18 +153,21 @@ describe("Clock lifetime boundaries", () => {
 			...base,
 			start: {
 				...base.start,
-				currentSpaceUid: "initial",
+				currentSpaceUid: U.initial,
+				initialSpaceUids: [
+					...base.start.initialSpaceUids,
+					U.initial,
+				],
 			},
 			items: {
 				...base.items,
-				temporary: {
-					...timeConditions,
-					...base.items.temporary,
+				[U.temporary]: {
+					...base.items[U.temporary],
 					production: {
 						lines: [
 							{
 								...createLine({
-									uid: "buffer",
+									uid: U.buffer,
 									input: [
 										{
 											type: "materials",
@@ -139,14 +175,14 @@ describe("Clock lifetime boundaries", () => {
 												distance: "far",
 												selector: {
 													type: "item",
-													itemUid: "residue",
+													itemUid: U.residue,
 												},
 											},
 											quantity: 1,
 										},
 									],
 								}),
-								uid: "buffer",
+								uid: U.buffer,
 								runtimeMs: 0,
 								ui: "default",
 							},
@@ -154,7 +190,7 @@ describe("Clock lifetime boundaries", () => {
 					},
 					interval: [
 						{
-							uid: "phase",
+							uid: U.phase,
 							intervalMs: 100,
 							...{
 								type: "roll-set",
@@ -183,35 +219,48 @@ describe("Clock lifetime boundaries", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnItemFx({
-					id: "owner",
-					itemUid: "owner",
+					itemUid: U.owner,
 
-					location: board(0),
+					spaceUid: U.initial,
+					position: {
+						x: 0,
+						y: 0,
+					},
+				});
+				const material = yield* spawnItemFx({
+					itemUid: U.temporary,
+
+					spaceUid: U.initial,
+					position: {
+						x: 1,
+						y: 0,
+					},
 				});
 				yield* spawnItemFx({
-					id: "material",
-					itemUid: "temporary",
+					itemUid: U.residue,
 
-					location: board(1),
+					spaceUid: U.initial,
+					position: {
+						x: 2,
+						y: 0,
+					},
 				});
-				yield* spawnItemFx({
-					id: "child",
-					itemUid: "residue",
-
-					location: board(2),
-				});
-				return yield* tickClockFx(100);
+				return {
+					material,
+					runtime: yield* tickClockFx(100),
+				};
 			}).pipe(
 				useGameFx({
 					config,
 				}),
 			),
 		);
-		expect(result.items.some((item) => item.id === "material")).toBe(false);
-		expect(result.items.find((item) => item.item.uid === "residue")).toMatchObject({
+		expect(result.runtime.items.some((item) => item.id === result.material.id)).toBe(false);
+		expect(result.runtime.items.find((item) => item.item.uid === U.residue)).toMatchObject({
 			location: {
 				space: readSpaceInstanceIdFn({
-					spaceUid: "initial",
+					spaceUid: U.initial,
+					spaces: result.runtime.spaces,
 				}),
 			},
 		});

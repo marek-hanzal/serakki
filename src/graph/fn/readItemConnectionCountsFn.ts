@@ -4,7 +4,7 @@ import type { GraphEdge } from "~/graph/type/GraphEdge";
 
 /** Counts occurrences from an all-directions connection result using the query presets. */
 export const readItemConnectionCountsFn = (
-	itemUid: string,
+	itemUid: number,
 	edges: readonly GraphEdge[],
 ): Readonly<Record<ItemConnectionFilterSchema.Type, number>> => {
 	const counts: Record<ItemConnectionFilterSchema.Type, number> = {

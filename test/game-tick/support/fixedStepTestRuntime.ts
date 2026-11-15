@@ -1,6 +1,5 @@
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
@@ -9,59 +8,72 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { existsWhen } from "~test/production-job/support/lineTestRuntime";
 
+export const FixedStepTestUids = {
+	permit: 201,
+	enabler: 202,
+	dependent: 203,
+	enablerLine: 301,
+	dependentLine: 302,
+	dependentEnabled: 5305,
+} as const;
+const F = FixedStepTestUids;
 export const createFixedStepTestConfig = () => {
 	const base = createJobTestConfig();
-	const forge = base.items.forge;
-	const localLogic = {
-		conditions: [
-			...timeConditions.conditions,
-			{
-				uid: "condition:fixture:fixedStepTestRuntime:0:enable",
-				title: "enable gate",
-				root: {
-					type: "group" as const,
-					operator: "and" as const,
-					uid: "ruleset:fixture:fixedStepTestRuntime:0:enable",
+	const forge = base.items[U.forge];
+	const localLogicFn = (firstUid: number) =>
+		({
+			conditions: [
+				...timeConditions({
+					daytime: firstUid,
+					daytimeRuleSet: firstUid + 1,
+					nighttime: firstUid + 2,
+					nighttimeRuleSet: firstUid + 3,
+				}).conditions,
+				{
+					uid: firstUid + 4,
 					title: "enable gate",
-					children: [
-						{
-							...existsWhen("permit"),
-							not: false,
-						},
-					],
-					not: false,
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: firstUid + 5,
+						title: "enable gate",
+						children: [
+							{
+								...existsWhen(F.permit),
+								not: false,
+							},
+						],
+						not: false,
+					},
 				},
-			},
-		],
-	} satisfies Pick<ItemSchema.Type, "conditions">;
+			],
+		}) satisfies Pick<ItemSchema.Type, "conditions">;
 
 	return GameConfigSchema.parse({
 		...base,
 		items: {
 			...base.items,
-			permit: {
-				...timeConditions,
-				...base.items.tool,
-				uid: "permit",
+			[F.permit]: {
+				...base.items[U.tool],
+				uid: F.permit,
 				title: "Permit",
 				description: "Enables the dependent producer.",
 
-				...localLogic,
+				...localLogicFn(5101),
 			},
-			enabler: {
-				...timeConditions,
+			[F.enabler]: {
 				...forge,
-				uid: "enabler",
+				uid: F.enabler,
 				title: "Enabler",
 				description: "Produces the permit at the end of one step.",
 
 				production: {
 					lines: [
 						{
-							uid: "line:enabler:run",
+							uid: F.enablerLine,
 							title: "Enable",
 							description: "Produce one permit.",
 							input: [],
@@ -77,7 +89,7 @@ export const createFixedStepTestConfig = () => {
 													{
 														subject: "item" as const,
 														type: "item" as const,
-														itemUid: "permit",
+														itemUid: F.permit,
 														quantity: {
 															min: 1,
 															max: 1,
@@ -96,23 +108,22 @@ export const createFixedStepTestConfig = () => {
 					],
 				},
 
-				...localLogic,
+				...localLogicFn(5201),
 			},
-			dependent: {
-				...timeConditions,
+			[F.dependent]: {
 				...forge,
-				uid: "dependent",
+				uid: F.dependent,
 				title: "Dependent",
 				description: "Runs only while the permit exists.",
 
 				production: {
 					lines: [
 						{
-							uid: "line:dependent:run",
+							uid: F.dependentLine,
 							title: "Depend",
 							description: "Wait for the permit.",
 							input: [],
-							runWhile: "condition:fixture:fixedStepTestRuntime:0:enable",
+							runWhile: F.dependentEnabled,
 							outcome: {
 								type: "sequence",
 								outcome: [],
@@ -123,7 +134,7 @@ export const createFixedStepTestConfig = () => {
 					],
 				},
 
-				...localLogic,
+				...localLogicFn(5301),
 			},
 		},
 	});
@@ -131,51 +142,36 @@ export const createFixedStepTestConfig = () => {
 
 export const prepareFixedStepRuntimeFx = Effect.fn("prepareFixedStepRuntimeFx")(function* () {
 	const enabler = yield* spawnItemFx({
-		id: "runtime:enabler",
-		itemUid: "enabler",
-		location: {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			position: {
-				x: 0,
-				y: 0,
-			},
+		itemUid: F.enabler,
+		spaceUid: U.home,
+		position: {
+			x: 0,
+			y: 0,
 		},
 	});
 	const dependent = yield* spawnItemFx({
-		id: "runtime:dependent",
-		itemUid: "dependent",
-		location: {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			position: {
-				x: 1,
-				y: 0,
-			},
+		itemUid: F.dependent,
+		spaceUid: U.home,
+		position: {
+			x: 1,
+			y: 0,
 		},
 	});
 	const permit = yield* spawnItemFx({
-		id: "runtime:permit:initial",
-		itemUid: "permit",
-		location: {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			position: {
-				x: 2,
-				y: 0,
-			},
+		itemUid: F.permit,
+		spaceUid: U.home,
+		position: {
+			x: 2,
+			y: 0,
 		},
 	});
 	yield* startLineFx({
 		ownerItemId: dependent.id,
-		productionUid: "line:dependent:run",
+		productionUid: F.dependentLine,
 	});
 	yield* startLineFx({
 		ownerItemId: enabler.id,
-		productionUid: "line:enabler:run",
+		productionUid: F.enablerLine,
 	});
 	yield* removeRuntimeItemForTestFx({
 		itemId: permit.id,
@@ -185,8 +181,12 @@ export const prepareFixedStepRuntimeFx = Effect.fn("prepareFixedStepRuntimeFx")(
 });
 
 export const summarizeFixedStepRuntimeFn = (runtime: RuntimeSchema.Type) => ({
-	dependentRemainingMs: runtime.jobs.find((job) => job.ownerItemId === "runtime:dependent")
-		?.remainingMs,
-	enablerActive: runtime.jobs.some((job) => job.ownerItemId === "runtime:enabler"),
-	permitQuantity: runtime.items.filter((item) => item.item.uid === "permit").length,
+	dependentRemainingMs: runtime.jobs.find(
+		(job) =>
+			job.ownerItemId === runtime.items.find((item) => item.item.uid === F.dependent)?.id,
+	)?.remainingMs,
+	enablerActive: runtime.jobs.some(
+		(job) => job.ownerItemId === runtime.items.find((item) => item.item.uid === F.enabler)?.id,
+	),
+	permitQuantity: runtime.items.filter((item) => item.item.uid === F.permit).length,
 });

@@ -3,7 +3,28 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
+
+export const TimeOutcomeUids = {
+	window: 601,
+	due: 603,
+	noon: 605,
+	midnight: 607,
+	waterWindow: 611,
+	waterDue: 613,
+	waterNoon: 615,
+	waterMidnight: 617,
+	seen: 621,
+	setTime: 622,
+	clock: 623,
+	onNoon: 624,
+	work: 625,
+	interval: 626,
+	phase: 627,
+	storm: 628,
+	stormPhase: 629,
+} as const;
+const T = TimeOutcomeUids;
 
 export type TimeOutcomePath = "job" | "interval";
 
@@ -32,38 +53,42 @@ export const timeFn = (time: number): OutcomeSchema.Type => ({
 /** One assignment competes with the fixed quantum and pinned gates; unrelated work stays live. */
 export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 	const base = createJobTestConfig();
-	const logic = {
+	const logicFn = (water: boolean) => ({
 		conditions: [
-			...base.items.forge.conditions,
+			...base.items[water ? U.water : U.forge].conditions,
 			...[
 				{
-					uid: "window",
+					uid: water ? T.waterWindow : T.window,
+					title: "window",
 					min: 720,
 					max: 721,
 				},
 				{
-					uid: "due",
+					uid: water ? T.waterDue : T.due,
+					title: "due",
 					min: 720.075,
 					max: 721,
 				},
 				{
-					uid: "noon",
+					uid: water ? T.waterNoon : T.noon,
+					title: "noon",
 					min: 720,
 					max: 720,
 				},
 				{
-					uid: "midnight",
+					uid: water ? T.waterMidnight : T.midnight,
+					title: "midnight",
 					min: 0,
 					max: 0,
 				},
-			].map(({ uid, min, max }) => ({
+			].map(({ uid, title, min, max }) => ({
 				uid,
-				title: uid,
+				title,
 				root: {
 					type: "group" as const,
 					operator: "and" as const,
-					uid,
-					title: uid,
+					uid: uid + 1,
+					title,
 					not: false,
 					children: [
 						{
@@ -76,20 +101,20 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 				},
 			})),
 		],
-	};
+	});
 	const clockLine = {
-		uid: "set-time",
+		uid: T.setTime,
 		title: "Set world time",
 		input: [],
 		outcome: tableFn([
 			timeFn(0),
 			{
 				...timeFn(720),
-				available: "window",
+				available: T.window,
 			},
 			{
 				...timeFn(360),
-				available: "midnight",
+				available: T.midnight,
 			},
 		]),
 	};
@@ -97,31 +122,31 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 		...base,
 		counters: [
 			{
-				uid: "seen",
+				uid: T.seen,
 				title: "Seen",
 			},
 		],
 		start: {
 			...base.start,
 			initialSpaceUids: [
-				"home",
-				"remote",
+				U.home,
+				U.remote,
 			],
 		},
 		atmospheres: [
 			{
-				uid: "atmosphere:default",
+				uid: U.atmosphere,
 				title: "Cycle",
 				lighting: DefaultAtmosphereLighting,
 			},
 			{
-				uid: "storm",
+				uid: T.storm,
 				title: "Storm",
 				lighting: {
 					shadowCapacity: 1,
 					phases: [
 						{
-							uid: "point-0",
+							uid: T.stormPhase,
 							title: "All day",
 							time: 0,
 							blend: {
@@ -149,16 +174,16 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 			},
 		],
 		items: {
-			forge: {
-				...base.items.forge,
-				...logic,
+			[U.forge]: {
+				...base.items[U.forge],
+				...logicFn(false),
 				production:
 					path === "job"
 						? {
 								lines: [
 									{
 										...clockLine,
-										uid: "set-time",
+										uid: T.setTime,
 										runtimeMs: 200,
 										ui: "default",
 									},
@@ -169,29 +194,29 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 					path === "interval"
 						? [
 								{
-									uid: "clock",
+									uid: T.clock,
 									intervalMs: 200,
 									...tableFn([
 										timeFn(0),
 										{
 											...timeFn(720),
-											available: "window",
+											available: T.window,
 										},
 										{
 											...timeFn(360),
-											available: "midnight",
+											available: T.midnight,
 										},
 									]),
 								},
 							]
 						: undefined,
 			},
-			water: {
-				...base.items.water,
-				...logic,
+			[U.water]: {
+				...base.items[U.water],
+				...logicFn(true),
 				counters: [
 					{
-						uid: "seen",
+						uid: T.seen,
 						initial: 0,
 						min: 0,
 						max: 10,
@@ -200,25 +225,25 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 
 				interval: [
 					{
-						uid: "on-noon",
+						uid: T.onNoon,
 						intervalMs: 100,
-						available: "noon",
+						available: T.waterNoon,
 						...tableFn([
 							{
 								type: "counter",
-								counterUid: "seen",
+								counterUid: T.seen,
 								delta: 1,
 							},
 						]),
 					},
 				],
 			},
-			tool: {
-				...base.items.tool,
+			[U.tool]: {
+				...base.items[U.tool],
 				production: {
 					lines: [
 						{
-							uid: "work",
+							uid: T.work,
 							title: "Work",
 							input: [],
 							outcome: {
@@ -232,13 +257,13 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 				},
 				interval: [
 					{
-						uid: "interval",
+						uid: T.interval,
 						intervalMs: 10000,
 						type: "sequence",
 						outcome: [],
 					},
 					{
-						uid: "phase",
+						uid: T.phase,
 						intervalMs: 10000,
 						type: "sequence",
 						outcome: [],

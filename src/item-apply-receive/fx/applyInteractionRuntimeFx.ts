@@ -28,8 +28,8 @@ const assertInteractionAvailabilityFx = Effect.fnUntraced(function* ({
 	conditionRuntime,
 	contextRuntime,
 }: {
-	readonly conditionUid: string;
-	readonly interactionUid: string;
+	readonly conditionUid: number;
+	readonly interactionUid: number;
 	readonly branch: InteractionUnavailableError.Branch;
 	readonly owner: RuntimeItemSchema.Type;
 	readonly subject: RuntimeItemSchema.Type;
@@ -130,8 +130,7 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(function* ({
 	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
 
 	const facts: EngineFact[] = [];
-	// Rejection discards this cursor along with the complete draft.
-	// A profiled contact updates one cursor without allocating an Effect for every untouched Item.
+	// A successful binding invalidates stale interaction targets even when its outcomes are empty.
 	const interactionItems = draft.items.slice();
 	const interactionIndex =
 		runtimeItemIndex?.findSlotFn(draft.items, owner.id) ??
@@ -139,10 +138,7 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(function* ({
 	if (interactionIndex !== -1) {
 		const item = interactionItems[interactionIndex];
 		interactionItems[interactionIndex] = yield* reviseRuntimeItemFx({
-			item: {
-				...item,
-				interactionSequence: (item.interactionSequence ?? 0) + 1,
-			},
+			item,
 		});
 	}
 	runtimeItemIndex?.shareTopologyFn(draft.items, interactionItems);

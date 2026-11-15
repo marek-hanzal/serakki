@@ -11,7 +11,7 @@ export const InteractionOption = ({
 }: {
 	readonly label: string;
 	readonly interaction: ProductionDraft.Interaction;
-	readonly items: ReadonlyMap<string, ItemSchema.Type>;
+	readonly items: ReadonlyMap<number, ItemSchema.Type>;
 }) => (
 	<StudioCollectionOption
 		label={label}

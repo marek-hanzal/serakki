@@ -9,7 +9,7 @@ import { SizeSchema } from "~/item-location/schema/SizeSchema";
 export const ProjectFormSchema = z
 	.object({
 		title: TitleSchema,
-		icon: z.string(),
+		icon: IdSchema.or(z.literal(0)),
 		introduction: z.string(),
 		hero: IdSchema,
 		defaultSpaceSize: SizeSchema,

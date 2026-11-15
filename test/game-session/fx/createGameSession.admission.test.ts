@@ -1,9 +1,9 @@
 import { startFx } from "~/game-start/fx/startFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
+import { RuntimeIdAllocatorFx } from "~/runtime-identity/context/RuntimeIdAllocatorFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { Deferred, Effect } from "effect";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
@@ -44,6 +44,18 @@ describe("createGameSessionFx / synchronous admission", () => {
 			startPaused: true,
 		});
 		await Effect.runPromise(session.runFx(startFx()));
+		const owner = await Effect.runPromise(
+			session.runFx(
+				spawnItemFx({
+					itemUid: U.forge,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
+				}),
+			),
+		);
 		const before = session.getTransitionSnapshotFn();
 		const planningEntered = Effect.runSync(Deferred.make<void>());
 		const planningGate = Effect.runSync(Deferred.make<void>());
@@ -54,27 +66,27 @@ describe("createGameSessionFx / synchronous admission", () => {
 		const pending = Effect.runPromise(
 			session.runFx(
 				modifyRuntimeFx((runtime) =>
-					Deferred.succeed(planningEntered, undefined).pipe(
-						Effect.andThen(Deferred.await(planningGate)),
-						Effect.as([
-							undefined,
+					Effect.gen(function* () {
+						const jobId = yield* (yield* RuntimeIdAllocatorFx).issue;
+						yield* Deferred.succeed(planningEntered, undefined);
+						yield* Deferred.await(planningGate);
+						return [
+							jobId,
 							{
 								...runtime,
 							},
 							[
 								{
 									type: GameEventEnumSchema.enum.JobCompleted,
-									space: readSpaceInstanceIdFn({
-										spaceUid: "home",
-									}),
-									itemUid: "owner",
-									jobId: "job:event:planned",
-									ownerItemId: "owner:event:planned",
-									productionUid: "line:event:planned",
+									space: owner.location.space,
+									itemUid: owner.item.uid,
+									jobId,
+									ownerItemId: owner.id,
+									productionUid: U.line,
 								},
 							],
-						] as const),
-					),
+						] as const;
+					}),
 				),
 			),
 		);
@@ -91,7 +103,7 @@ describe("createGameSessionFx / synchronous admission", () => {
 			expect(transitions[0]).toBe(before);
 
 			await Effect.runPromise(Deferred.succeed(planningGate, undefined));
-			await pending;
+			const jobId = await pending;
 			await Effect.runPromise(Deferred.await(delivered));
 			const committed = session.getTransitionSnapshotFn();
 			expect(transitions).toHaveLength(2);
@@ -100,7 +112,7 @@ describe("createGameSessionFx / synchronous admission", () => {
 			expect(committed.events).toEqual([
 				expect.objectContaining({
 					type: GameEventEnumSchema.enum.JobCompleted,
-					jobId: "job:event:planned",
+					jobId,
 				}),
 			]);
 		} finally {
@@ -126,16 +138,11 @@ describe("createGameSessionFx / synchronous admission", () => {
 			const item = await Effect.runPromise(
 				session.runFx(
 					spawnItemFx({
-						id: "runtime:water:ui",
-						itemUid: "water",
-						location: {
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
-							position: {
-								x: 0,
-								y: 0,
-							},
+						itemUid: U.water,
+						spaceUid: U.home,
+						position: {
+							x: 0,
+							y: 0,
 						},
 					}),
 				),

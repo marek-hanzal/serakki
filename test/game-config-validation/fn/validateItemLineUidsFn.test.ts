@@ -8,8 +8,25 @@ import {
 	createRootSource,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
+import { timeConditions } from "~test/condition/support/timeConditions";
 
-const lineDiagnostics = async (items: Record<string, unknown>) =>
+const Uids = {
+	sawmill: 101,
+	owner: 102,
+	missing: 103,
+	ambiguous: 104,
+	explicit: 105,
+	plankLine: 601,
+	ownerLine: 602,
+	secondLine: 603,
+	thirdLine: 604,
+	daytime: 1001,
+	daytimeRuleSet: 1002,
+	nighttime: 1003,
+	nighttimeRuleSet: 1004,
+} as const;
+
+const lineDiagnostics = async (items: Record<number, unknown>) =>
 	(
 		await Effect.runPromise(
 			compileGameSourceFx(
@@ -23,27 +40,15 @@ const lineDiagnostics = async (items: Record<string, unknown>) =>
 describe("validateItemLineUidsFn", () => {
 	it("rejects duplicate line UIDs within one owner", async () => {
 		const owner = createProducerItem({
-			id: "producer:sawmill",
-			production: {
-				lines: [
-					{
-						...createLine({
-							uid: "embedded-line:1",
-						}),
-						uid: "line:plank",
-						runtimeMs: 0,
-						ui: "default",
-					},
-					{
-						...createLine({
-							uid: "embedded-line:2",
-						}),
-						uid: "line:plank",
-						runtimeMs: 0,
-						ui: "default",
-					},
-				],
-			},
+			uid: Uids.sawmill,
+			lines: [
+				createLine({
+					uid: Uids.plankLine,
+				}),
+				createLine({
+					uid: Uids.plankLine,
+				}),
+			],
 		});
 
 		expect(
@@ -53,11 +58,11 @@ describe("validateItemLineUidsFn", () => {
 		).toEqual([
 			expect.objectContaining({
 				ownerItemUid: owner.uid,
-				lineUid: "line:plank",
+				lineUid: Uids.plankLine,
 				paths: [
 					[
 						"items",
-						owner.uid,
+						String(owner.uid),
 						"production",
 						"lines",
 						0,
@@ -65,7 +70,7 @@ describe("validateItemLineUidsFn", () => {
 					],
 					[
 						"items",
-						owner.uid,
+						String(owner.uid),
 						"production",
 						"lines",
 						1,
@@ -79,14 +84,19 @@ describe("validateItemLineUidsFn", () => {
 
 it("blocks ambiguous or missing Action recipes at compiler admission while retaining explicit Production choice", async () => {
 	const owner = createProducerItem({
-		id: "owner",
+		uid: Uids.owner,
+		lines: [
+			createLine({
+				uid: Uids.ownerLine,
+			}),
+		],
 	});
 	const secondLine = createLine({
-		uid: "line:second",
+		uid: Uids.secondLine,
 	});
 	const source = createRootSource({
 		items: {
-			owner,
+			[owner.uid]: owner,
 		},
 	});
 	const invalid = await Effect.runPromise(
@@ -95,15 +105,15 @@ it("blocks ambiguous or missing Action recipes at compiler admission while retai
 			value: {
 				...source.value,
 				items: {
-					missing: {
+					[Uids.missing]: {
 						...owner,
-						uid: "missing",
+						uid: Uids.missing,
 						ui: "action",
 						production: undefined,
 					},
-					ambiguous: {
+					[Uids.ambiguous]: {
 						...owner,
-						uid: "ambiguous",
+						uid: Uids.ambiguous,
 						trigger: "action",
 						production: {
 							lines: [
@@ -123,7 +133,7 @@ it("blocks ambiguous or missing Action recipes at compiler admission while retai
 			severity: "error",
 			path: [
 				"items",
-				"missing",
+				String(Uids.missing),
 				"production",
 				"lines",
 			],
@@ -133,7 +143,7 @@ it("blocks ambiguous or missing Action recipes at compiler admission while retai
 			severity: "error",
 			path: [
 				"items",
-				"ambiguous",
+				String(Uids.ambiguous),
 				"production",
 				"lines",
 			],
@@ -143,26 +153,27 @@ it("blocks ambiguous or missing Action recipes at compiler admission while retai
 		compileGameSourceFx(
 			createRootSource({
 				items: {
-					owner: {
+					[owner.uid]: {
 						...owner,
+						...timeConditions(Uids),
 						ui: "action",
 						trigger: "action",
 						production: {
 							lines: owner.production!.lines.map((line) => ({
 								...line,
-								available: "condition:nighttime",
-								visible: "condition:nighttime",
+								available: Uids.nighttime,
+								visible: Uids.nighttime,
 							})),
 						},
 					},
-					explicit: {
+					[Uids.explicit]: {
 						...owner,
-						uid: "explicit",
+						uid: Uids.explicit,
 						production: {
 							lines: [
 								secondLine,
 								createLine({
-									uid: "line:third",
+									uid: Uids.thirdLine,
 								}),
 							],
 						},
@@ -172,6 +183,6 @@ it("blocks ambiguous or missing Action recipes at compiler admission while retai
 		),
 	);
 	expect(admitted.diagnostics.filter(({ severity }) => severity === "error")).toEqual([]);
-	expect(admitted.config?.items.owner?.production?.lines).toHaveLength(1);
-	expect(admitted.config?.items.explicit?.production?.lines).toHaveLength(2);
+	expect(admitted.config?.items[Uids.owner]?.production?.lines).toHaveLength(1);
+	expect(admitted.config?.items[Uids.explicit]?.production?.lines).toHaveLength(2);
 });

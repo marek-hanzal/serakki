@@ -5,68 +5,63 @@ use serakki_engine::engine_error::{EngineError, ErrorKind};
 use serakki_engine::game_config::GameConfig;
 use serakki_engine::game_event::{EngineFact, GameEvent};
 use serakki_engine::game_persistence::{Checkpoint, CheckpointState};
+use serakki_engine::game_random::WorldRandom;
 use serakki_engine::game_runtime::{Runtime, RuntimeDraft};
 use serakki_engine::interaction::{InteractionApply, apply};
 use serakki_engine::interaction_failure::{InteractionBranch, InteractionFailure};
 use serakki_engine::lifecycle_outcome::{remove_self, replace_self};
-use serakki_engine::outcome_result::OutcomeStatus;
-use serakki_engine::outcome_result::{OutcomeBlock, OutcomeBlockReason};
+use serakki_engine::outcome_program::OutputTable;
+use serakki_engine::outcome_result::{OutcomeBlock, OutcomeBlockReason, OutcomeStatus};
 use serakki_engine::read_interaction::{InteractionSelection, select};
-use serakki_engine::runtime_identity::RuntimeIdentity;
+use serakki_engine::runtime_identity::RuntimeIdAllocator;
 use serakki_engine::runtime_item::RuntimeItem;
 use serde_json::{Value, json};
-
+#[path = "fixture.rs"]
+mod fixture;
 fn source() -> Value {
     serde_json::from_str(include_str!("lifecycle-interaction.json"))
-        .expect("Synthetic interaction fixture is JSON")
+        .expect("Synthetic lifecycle fixture is valid JSON")
 }
-
 fn fixture(source: Value) -> (GameConfig, Checkpoint) {
-    let config =
-        GameConfig::from_value(source["config"].clone()).expect("Synthetic Config is admitted");
-    let mut state: CheckpointState =
-        serde_json::from_value(source["state"].clone()).expect("Synthetic State is admitted");
-    revisions(&mut state);
-    (config, Checkpoint { sequence: 7, state })
+    (
+        GameConfig::from_value(fixture::core(source["config"].clone()))
+            .expect("Lifecycle Config and numeric checkpoint decode"),
+        serde_json::from_value(source["checkpoint"].clone())
+            .expect("Lifecycle Config and numeric checkpoint decode"),
+    )
 }
-
-fn revisions(state: &mut CheckpointState) {
-    for item in Rc::make_mut(&mut state.items) {
-        item.revision = format!("revision:{}", item.id);
-    }
-}
-
-fn owner<'a>(state: &'a CheckpointState, id: &str) -> &'a RuntimeItem {
+fn owner(state: &CheckpointState, id: u64) -> &RuntimeItem {
     state
         .items
         .iter()
         .find(|item| item.id == id)
-        .expect("Synthetic participant remains live")
+        .expect("Expected interaction participant remains live")
 }
-
-fn charge(state: &CheckpointState, id: &str) -> i64 {
+fn charge(state: &CheckpointState, id: u64) -> i64 {
     owner(state, id)
         .counters
         .as_ref()
-        .expect("Synthetic participant owns charge")["charge"]
+        .expect("Interaction participant owns its charge Counter")[&1]
         .value
         .hundredths()
 }
-
+fn plan(value: Value) -> OutputTable {
+    serde_json::from_value(value).expect("Current lifecycle output plan decodes")
+}
 fn interact(
     draft: &mut RuntimeDraft,
     facts: &CheckpointState,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
+    random: &mut WorldRandom,
 ) -> OutcomeStatus {
-    let source = owner(&draft.state, "source").clone();
-    let target = owner(&draft.state, "target").clone();
-    let InteractionSelection::Selected(selected) =
-        select(&source, &target, config).expect("Synthetic rules are admitted")
+    let source = owner(&draft.state, 7).clone();
+    let target = owner(&draft.state, 11).clone();
+    let InteractionSelection::Selected(selected) = select(&source, &target, config)
+        .expect("Selected interaction admits both prepared branches")
     else {
-        panic!("Synthetic participants must select an interaction");
+        panic!("Expected selected interaction")
     };
-    assert_eq!(selected.rule.uid, "selected");
     apply(
         draft,
         InteractionApply {
@@ -77,66 +72,61 @@ fn interact(
         },
         config,
         identity,
+        random,
     )
-    .expect("Synthetic interaction execution has no unexpected error")
+    .expect("Selected interaction admits both prepared branches")
 }
 
-// Replacing a phase must preserve only explicitly transferred live receipts, with atomic
-// rollback and no successor binding leaking into a separate table or ordinary Self leaf.
+// Transfer belongs to one replacement table and copies live bounds, without rebinding Self.
 #[test]
 fn explicit_transfer_copies_live_bounds_to_the_exact_newborn_without_rebinding_self() {
     let mut source = source();
     source["config"]["counters"]
         .as_array_mut()
         .unwrap()
-        .push(json!({"uid":"absent","title":"Absent"}));
-    source["config"]["items"]["target"]["counters"] = json!([
-        {"uid":"charge","initial":100,"min":0,"max":100},
-        {"uid":"absent","initial":7,"min":0,"max":9}
-    ]);
-    source["state"]["items"][0]["counters"]["charge"] = json!({"value":10,"min":0,"max":80});
+        .push(json!({"uid":100}));
+    source["config"]["items"]["14"]["counters"] =
+        json!([{"uid":1,"initial":100,"min":0,"max":100},{"uid":100,"initial":7,"min":0,"max":9}]);
+    source["checkpoint"]["state"]["items"][0]["counters"]["1"] =
+        json!({"value":10,"min":0,"max":80});
     let (config, initial) = fixture(source.clone());
-    let old_self = owner(&initial.state, "source").clone();
-    let plan = json!({"type":"sequence","outcome":[
-        {"type":"counter-transfer","counterUid":"charge"},
-        {"type":"counter","counterUid":"charge","delta":-5},
-        {"type":"replace","itemUid":"target"},
-        {"type":"replace","itemUid":"source"},
-        {"type":"counter-transfer","counterUid":"charge"},
-        {"type":"counter-transfer","counterUid":"absent"},
-        {"type":"counter","counterUid":"charge","delta":99}
+    let old_self = owner(&initial.state, 7).clone();
+    let plan_value = json!({"type":"sequence","outcome":[
+        {"type":"counter-transfer","counterUid":1},{"type":"counter","counterUid":1,"delta":-5},
+        {"type":"replace","itemUid":14},{"type":"replace","itemUid":6},
+        {"type":"counter-transfer","counterUid":1},{"type":"counter-transfer","counterUid":100},
+        {"type":"counter","counterUid":1,"delta":99}
     ]});
-    let mut blocked = plan.clone();
-    blocked["outcome"].as_array_mut().unwrap().push(json!({
-        "type":"item","subject":"item","itemUid":"stock","quantity":{"min":100,"max":100},"placement":"drop"
-    }));
-    let mut identity = RuntimeIdentity::new("transfer");
-    let mut runtime = Runtime::new(initial.clone(), "transfer").unwrap();
+    let mut blocked = plan_value.clone();
+    blocked["outcome"].as_array_mut().unwrap().push(json!({"type":"item","subject":"item","itemUid":18,"quantity":{"min":100,"max":100},"placement":"drop"}));
+    let mut runtime = Runtime::new(initial.clone()).unwrap();
     runtime
-        .transact(&config, |_, draft, _| {
+        .transact(&config, |_, draft, random, identity| {
             serakki_engine::outcome_attempt::attempt(
                 draft,
                 0,
-                &blocked,
+                &plan(blocked),
                 None,
-                "transfer",
                 &config,
-                &mut identity,
+                identity,
+                random,
             )
         })
         .unwrap();
-    assert_eq!(runtime.checkpoint(), &initial);
+    assert_eq!(runtime.checkpoint().state, initial.state);
+    assert_eq!(runtime.checkpoint().random, initial.random);
+    assert_eq!(runtime.checkpoint().sequence, initial.sequence);
     assert!(runtime.events().is_empty());
     runtime
-        .transact(&config, |_, draft, _| {
+        .transact(&config, |_, draft, random, identity| {
             serakki_engine::outcome_attempt::attempt(
                 draft,
                 0,
-                &plan,
+                &plan(plan_value),
                 None,
-                "transfer",
                 &config,
-                &mut identity,
+                identity,
+                random,
             )
         })
         .unwrap();
@@ -145,140 +135,97 @@ fn explicit_transfer_copies_live_bounds_to_the_exact_newborn_without_rebinding_s
         .state
         .items
         .iter()
-        .find(|item| item.item_uid == "target" && item.id != "target")
+        .find(|item| item.item_uid == 14 && item.id != 11)
         .unwrap();
-    let transferred = &successor.counters.as_ref().unwrap()["charge"];
+    let transferred = &successor.counters.as_ref().unwrap()[&1];
     assert_eq!(transferred.value.hundredths(), 500);
     assert_eq!(transferred.max.unwrap().hundredths(), 8000);
     assert_eq!(
-        successor.counters.as_ref().unwrap()["absent"]
+        successor.counters.as_ref().unwrap()[&100]
             .value
             .hundredths(),
         700
     );
-    assert!(successor.inventories.is_none());
-    assert!(successor.interaction_sequence.is_none());
+    assert!(after.state.spaces.iter().all(|row| row.owner_id != 7));
     assert!(
         after
             .state
             .items
             .iter()
-            .all(|item| item.id != "source" && item.id != "interior")
+            .all(|item| item.id != 7 && item.id != 3)
     );
-    let restored = serakki_engine::restore_state::from_state(
-        serde_json::to_value(&after.state).unwrap(),
-        &config,
-        &mut identity,
-    )
-    .unwrap();
-    assert_eq!(
-        restored
-            .items
-            .iter()
-            .find(|item| item.id == successor.id)
-            .unwrap()
-            .counters,
-        successor.counters
-    );
-    runtime.transact(&config, |_, draft, random| {
-        serakki_engine::outcome::apply_outcome_plan(
-            draft, &after.state, &old_self,
-            &json!({"type":"sequence","outcome":[{"type":"counter-transfer","counterUid":"charge"}]}),
-            &config, &mut identity, random
-        )
-    }).unwrap();
+    let restored: Checkpoint =
+        serde_json::from_slice(&serde_json::to_vec(&after).unwrap()).unwrap();
+    assert_eq!(restored, after);
+    runtime.transact(&config,|_,draft,random,identity|serakki_engine::outcome::apply_outcome_plan(draft,&after.state,&old_self,&plan(json!({"type":"sequence","outcome":[{"type":"counter-transfer","counterUid":1}]})),&config,identity,random)).unwrap();
     assert_eq!(runtime.checkpoint(), &after);
-    let error = runtime.transact(&config, |_, draft, random| {
-        serakki_engine::outcome::apply_outcome_plan(
-            draft, &after.state, &old_self,
-            &json!({"type":"sequence","outcome":[{"type":"counter-transfer","counterUid":"not-catalogued"}]}),
-            &config, &mut identity, random
-        )
-    }).unwrap_err();
+    let error=runtime.transact(&config,|_,draft,random,identity|serakki_engine::outcome::apply_outcome_plan(draft,&after.state,&old_self,&plan(json!({"type":"sequence","outcome":[{"type":"counter-transfer","counterUid":999}]})),&config,identity,random)).unwrap_err();
     let wire = serde_json::to_value(error).unwrap();
     assert_eq!(wire["domainTag"], "CounterEvaluationError");
     assert_eq!(
         wire["domainData"],
-        json!({"counterUid":"not-catalogued","reason":"missing-counter"})
+        json!({"counterUid":999,"reason":"missing-counter"})
     );
     assert_eq!(runtime.checkpoint(), &after);
-
-    // CounterTransfer inserts into fresh equipment through the canonical record
-    // owner: integer UIDs precede the authored string equipment without revising it.
-    for uid in ["z", "10", "2"] {
+    // Numeric record insertion has one canonical order and cannot mutate the captured source.
+    for uid in [103, 102, 101] {
         source["config"]["counters"]
             .as_array_mut()
             .unwrap()
-            .push(json!({"uid":uid,"title":uid}));
-        source["state"]["items"][0]["counters"][uid] = json!({"value":1,"min":0});
+            .push(json!({"uid":uid}));
+        source["checkpoint"]["state"]["items"][0]["counters"][uid.to_string()] =
+            json!({"value":1,"min":0});
     }
     let (records, original) = fixture(source);
-    let mut record_runtime = Runtime::new(original.clone(), "record-transfer").unwrap();
-    identity.begin_replay(vec!["record-successor".into(), "record-revision".into()]);
-    record_runtime
-        .transact(&records, |_, draft, _| {
-            serakki_engine::outcome_attempt::attempt(
-                draft,
-                0,
-                &json!({"type":"sequence","outcome":[
-                    {"type":"replace","itemUid":"target"},
-                    {"type":"counter-transfer","counterUid":"z"},
-                    {"type":"counter-transfer","counterUid":"10"},
-                    {"type":"counter-transfer","counterUid":"2"}
-                ]}),
-                None,
-                "record-transfer",
-                &records,
-                &mut identity,
-            )
-        })
+    let mut runtime = Runtime::new(original.clone()).unwrap();
+    runtime.transact(&records,|_,draft,random,identity|serakki_engine::outcome_attempt::attempt(draft,0,&plan(json!({"type":"sequence","outcome":[{"type":"replace","itemUid":14},{"type":"counter-transfer","counterUid":103},{"type":"counter-transfer","counterUid":102},{"type":"counter-transfer","counterUid":101}]})),None,&records,identity,random)).unwrap();
+    let successor = runtime
+        .checkpoint()
+        .state
+        .items
+        .iter()
+        .find(|item| item.item_uid == 14 && item.id != 11)
         .unwrap();
-    assert_eq!(identity.finish_replay().consumed, 2);
-    let successor = owner(
-        &record_runtime.checkpoint().state,
-        "runtime:item:record-successor",
-    );
     assert_eq!(
         successor
             .counters
             .as_ref()
             .unwrap()
             .keys()
-            .map(String::as_str)
+            .copied()
             .collect::<Vec<_>>(),
-        ["2", "10", "charge", "absent", "z"]
+        [1, 100, 101, 102, 103]
     );
     assert_eq!(
-        owner(&original.state, "source")
+        owner(&original.state, 7)
             .counters
             .as_ref()
             .unwrap()
             .keys()
-            .map(String::as_str)
+            .copied()
             .collect::<Vec<_>>(),
-        ["2", "10", "charge", "z"]
+        [1, 101, 102, 103]
     );
 }
 
-// A draft can still contain a claimant that would survive retirement of the first exact ID.
-// Blocking at that cell keeps the original owner, its paid Job and the enclosing draft intact.
+// Direct unpublished cleanup must distinguish surviving claimants from exact retired aliases.
 #[test]
 fn leaf_replacement_distinguishes_surviving_claimants_from_retired_id_aliases() {
     let (config, initial) = fixture(source());
-    let mut identity = RuntimeIdentity::new("leaf-replacement");
-    for claimant_before_owner in [true, false] {
+    let mut cursor = 14;
+    let mut identity = RuntimeIdAllocator::new(&mut cursor).unwrap();
+    for before_owner in [true, false] {
         let mut draft = RuntimeDraft::new(initial.state.clone());
-        let mut claimant = owner(&draft.state, "target").clone();
-        claimant.id = "other-claimant".to_owned();
+        let mut claimant = owner(&draft.state, 11).clone();
+        claimant.id = 999;
         let items = Rc::make_mut(&mut draft.state.items);
-        if claimant_before_owner {
-            items.insert(0, claimant);
+        if before_owner {
+            items.insert(0, claimant)
         } else {
-            items.push(claimant);
+            items.push(claimant)
         }
         let before = draft.state.clone();
-        let (status, receipt) =
-            replace_self(&mut draft, "target", "target", &config, &mut identity).unwrap();
+        let (status, receipt) = replace_self(&mut draft, &11, &14, &config, &mut identity).unwrap();
         assert!(matches!(
             status,
             OutcomeStatus::Blocked(OutcomeBlock {
@@ -291,13 +238,12 @@ fn leaf_replacement_distinguishes_surviving_claimants_from_retired_id_aliases() 
         assert!(draft.facts.is_empty());
     }
     let mut draft = RuntimeDraft::new(initial.state.clone());
-    let alias = owner(&draft.state, "target").clone();
+    let alias = owner(&draft.state, 11).clone();
     Rc::make_mut(&mut draft.state.items).push(alias);
-    let (status, receipt) =
-        replace_self(&mut draft, "target", "target", &config, &mut identity).unwrap();
+    let (status, receipt) = replace_self(&mut draft, &11, &14, &config, &mut identity).unwrap();
     assert!(matches!(status, OutcomeStatus::Accepted));
     assert!(receipt.is_some());
-    assert!(draft.state.items.iter().all(|item| item.id != "target"));
+    assert!(draft.state.items.iter().all(|item| item.id != 11));
     assert_eq!(
         draft
             .facts
@@ -306,38 +252,34 @@ fn leaf_replacement_distinguishes_surviving_claimants_from_retired_id_aliases() 
             .count(),
         1
     );
-
-    let mut removal = RuntimeDraft::new(initial.state.clone());
-    let alias = owner(&removal.state, "source").clone();
-    Rc::make_mut(&mut removal.state.items).push(alias);
-    assert!(matches!(
-        remove_self(&mut removal, "source", &config).unwrap(),
-        OutcomeStatus::Accepted
-    ));
-    assert!(removal.state.items.iter().all(|item| item.id != "source"));
+    let mut draft = RuntimeDraft::new(initial.state);
+    let alias = owner(&draft.state, 7).clone();
+    Rc::make_mut(&mut draft.state.items).push(alias);
+    remove_self(&mut draft, &7, &config).unwrap();
+    assert!(draft.state.items.iter().all(|item| item.id != 7));
 }
 
-// TS ReplaceOutcome proves its own identity retirement. Rust must initialize a fresh same-cell
-// successor on a full Board, abort root work, silently discard interiors and preserve its peer.
+// A same-cell successor is fresh on a full Board; root work aborts and interiors retire.
 #[test]
 fn full_board_replacement_retires_old_self_without_transferring_lifetime_state() {
     let mut source = source();
     source["config"]["spaces"][0]["width"] = json!(2);
-    source["state"]["items"]
+    source["checkpoint"]["state"]["items"]
         .as_array_mut()
         .unwrap()
-        .retain(|item| item["id"] != "peer" && item["id"] != "stock");
-    source["state"]["jobs"].as_array_mut().unwrap().push(json!({
-        "id":"source-job","ownerItemId":"source","productionUid":"source-idle","durationMs":1000,"remainingMs":600
-    }));
+        .retain(|item| item["id"] != 5 && item["id"] != 9);
+    source["checkpoint"]["state"]["jobs"]
+        .as_array_mut()
+        .unwrap()
+        .push(
+            json!({"id":15,"ownerItemId":7,"productionUid":12,"durationMs":1000,"remainingMs":600}),
+        );
+    source["checkpoint"]["identityCursor"] = json!(15);
     let (config, initial) = fixture(source);
-    let portable = serde_json::to_value(&initial).unwrap();
-    assert!(portable["state"]["items"][0].get("itemHoldId").is_none());
-    let mut runtime = Runtime::new(initial.clone(), "replacement").unwrap();
-    let mut identity = RuntimeIdentity::new("replacement");
-    let rejected = runtime.transact(&config, |_, draft, _| {
+    let mut runtime = Runtime::new(initial.clone()).unwrap();
+    let rejected = runtime.transact(&config, |_, draft, _, identity| {
         assert!(matches!(
-            replace_self(draft, "source", "source", &config, &mut identity)?.0,
+            replace_self(draft, &7, &6, &config, identity)?.0,
             OutcomeStatus::Accepted
         ));
         Err::<(), _>(EngineError::new(
@@ -346,78 +288,51 @@ fn full_board_replacement_retires_old_self_without_transferring_lifetime_state()
         ))
     });
     assert!(rejected.is_err());
-    assert_eq!(runtime.checkpoint(), &initial);
+    assert_eq!(runtime.checkpoint().state, initial.state);
+    assert_eq!(runtime.checkpoint().identity_cursor, 17);
     assert!(runtime.events().is_empty());
     runtime
-        .transact(&config, |_, draft, _| {
-            replace_self(draft, "source", "source", &config, &mut identity)
-                .map(|(status, _)| status)
+        .transact(&config, |_, draft, _, identity| {
+            replace_self(draft, &7, &6, &config, identity).map(|(status, _)| status)
         })
         .unwrap();
     let after = &runtime.checkpoint().state;
-    assert!(
-        after
-            .items
-            .iter()
-            .all(|item| item.id != "source" && item.id != "interior")
-    );
-    let successor = after
-        .items
-        .iter()
-        .find(|item| item.item_uid == "source")
-        .unwrap();
-    assert_eq!(successor.id, "runtime:item:replacement:3");
-    assert_eq!(successor.location, owner(&initial.state, "source").location);
+    assert!(after.items.iter().all(|item| item.id != 7 && item.id != 3));
+    let successor = after.items.iter().find(|item| item.item_uid == 6).unwrap();
+    assert_eq!(successor.id, 18);
+    assert_eq!(successor.location, owner(&initial.state, 7).location);
     assert_eq!(
-        successor.counters.as_ref().unwrap()["charge"]
-            .value
-            .hundredths(),
+        successor.counters.as_ref().unwrap()[&1].value.hundredths(),
         400
     );
+    assert_eq!(successor.schedule.as_ref().unwrap()[&10].remaining_ms, 1000);
+    assert!(successor.item_hold_id.is_none());
     assert_eq!(
-        successor.schedule.as_ref().unwrap()["phase"].remaining_ms,
-        1000
-    );
-    assert_eq!(
-        successor.schedule.as_ref().unwrap()["phase"].pulse_sequence,
-        0
-    );
-    assert!(
-        successor.inventories.is_none()
-            && successor.interaction_sequence.is_none()
-            && successor.item_hold_id.is_none()
-    );
-    assert_eq!(
-        after.items.iter().find(|item| item.id == "target"),
-        initial.state.items.iter().find(|item| item.id == "target")
+        after.items.iter().find(|item| item.id == 11),
+        initial.state.items.iter().find(|item| item.id == 11)
     );
     assert_eq!(after.jobs.len(), 1);
-    assert_eq!(after.jobs[0].id, "target-job");
-    assert_eq!(after.current_space, r#"["global","home"]"#);
-    assert!(
-        after
-            .space_uid_by_instance
-            .keys()
-            .all(|space| !space.contains("inventory"))
-    );
+    assert_eq!(after.jobs[0].id, 14);
+    assert_eq!(after.current_space, 1);
+    assert!(after.spaces.iter().all(|row| row.owner_id == 0));
     let aborts: Vec<_> = runtime
         .events()
         .iter()
         .filter_map(|event| {
             if let GameEvent::JobAborted { job, .. } = event {
-                Some(job.job_id.as_str())
+                Some(job.job_id)
             } else {
                 None
             }
         })
         .collect();
-    assert_eq!(aborts, ["source-job"]);
+    assert_eq!(aborts, [15]);
     let removed = runtime
         .events()
         .iter()
         .find_map(|event| {
             if let GameEvent::ItemRemoved { snapshot } = event
-                && snapshot["id"] == "source"
+                && snapshot.id == 7
             {
                 Some(snapshot)
             } else {
@@ -425,102 +340,84 @@ fn full_board_replacement_retires_old_self_without_transferring_lifetime_state()
             }
         })
         .unwrap();
-    assert!(removed.get("itemHoldId").is_none());
-    assert!(!runtime.events().iter().any(
-        |event| matches!(event,GameEvent::ItemDisappeared { item_id,.. } if item_id=="source")
-    ));
+    assert!(removed.item_hold_id.is_none());
+    assert!(
+        !runtime
+            .events()
+            .iter()
+            .any(|event| matches!(event, GameEvent::ItemDisappeared { item_id: 7, .. }))
+    );
     let predecessor = runtime.checkpoint().clone();
     runtime
-        .transact(&config, |_, draft, _| remove_self(draft, "source", &config))
+        .transact(&config, |_, draft, _, _| remove_self(draft, &7, &config))
         .unwrap();
-    assert_eq!(
-        runtime.checkpoint(),
-        &predecessor,
-        "Later old Self rebound to the successor"
-    );
+    assert_eq!(runtime.checkpoint(), &predecessor);
 }
 
-// TS interaction origin/availability tests cannot establish Rust's separate author namespace,
-// participant Self or two-branch preparation. Cursor acknowledgement must enter terminal facts.
+// Author gates, facts and participant Self remain pinned before the first branch mutation.
 #[test]
 fn branches_pin_author_gates_and_exact_subjects_before_the_first_time_mutation() {
     let mut source = source();
-    source["state"]["jobs"].as_array_mut().unwrap().push(json!({
-        "id":"source-job","ownerItemId":"source","productionUid":"source-idle","durationMs":1000,"remainingMs":600
-    }));
+    source["checkpoint"]["state"]["jobs"]
+        .as_array_mut()
+        .unwrap()
+        .push(
+            json!({"id":15,"ownerItemId":7,"productionUid":12,"durationMs":1000,"remainingMs":600}),
+        );
+    source["checkpoint"]["identityCursor"] = json!(15);
     let (config, initial) = fixture(source);
     let mut draft = RuntimeDraft::new(initial.state.clone());
     draft.state.time = serde_json::from_value(json!(800)).unwrap();
-    let mut identity = RuntimeIdentity::new("interaction");
+    let mut cursor = 15;
+    let mut identity = RuntimeIdAllocator::new(&mut cursor).unwrap();
+    let mut random = WorldRandom::new(initial.random).unwrap();
     assert!(matches!(
-        interact(&mut draft, &initial.state, &config, &mut identity),
+        interact(
+            &mut draft,
+            &initial.state,
+            &config,
+            &mut identity,
+            &mut random
+        ),
         OutcomeStatus::Accepted
     ));
     assert_eq!(f64::from(draft.state.time), 900.0);
     assert_eq!(
-        (
-            charge(&draft.state, "source"),
-            charge(&draft.state, "target")
-        ),
+        (charge(&draft.state, 7), charge(&draft.state, 11)),
         (300, 500)
     );
-    assert_eq!(owner(&draft.state, "source").interaction_sequence, Some(10));
-    assert_eq!(owner(&draft.state, "target").interaction_sequence, Some(7));
-    assert_eq!(
-        draft.state.jobs, initial.state.jobs,
-        "Busy Apply preserves both participants' paid work"
-    );
-    assert!(
-        draft.state.jobs.iter().any(|job| job.id == "target-job"),
-        "Apply incorrectly required the busy Target to be idle"
-    );
+    assert_eq!(draft.state.jobs, initial.state.jobs);
     let before = draft.state.clone();
     let facts = draft.facts.len();
-    let OutcomeStatus::Blocked(block) =
-        interact(&mut draft, &initial.state, &config, &mut identity)
-    else {
-        panic!("The selected owner branch gate must reject");
+    let OutcomeStatus::Blocked(block) = interact(
+        &mut draft,
+        &initial.state,
+        &config,
+        &mut identity,
+        &mut random,
+    ) else {
+        panic!("Selected gate must reject")
     };
-    assert!(matches!(&block.reason,
-        OutcomeBlockReason::InteractionUnavailable { interaction_uid, reason: InteractionFailure::AvailabilityUnmet { branch: InteractionBranch::Dragged, condition }, .. }
-        if interaction_uid == "selected" && condition.condition_uid == "ready" && condition.rule_index == 0
-    ));
-    let error = serde_json::to_value(EngineError::from(block)).expect("Typed refusal serializes");
-    assert_eq!(error["domainTag"], "InteractionUnavailableError");
+    assert!(
+        matches!(&block.reason,OutcomeBlockReason::InteractionUnavailable{interaction_uid:11,reason:InteractionFailure::AvailabilityUnmet{branch:InteractionBranch::Dragged,condition},..}if condition.condition_uid==7&&condition.rule_index==0)
+    );
+    let wire = serde_json::to_value(EngineError::from(block)).unwrap();
+    assert_eq!(wire["domainTag"], "InteractionUnavailableError");
     assert_eq!(
-        error["domainData"],
-        json!({
-            "interactionUid": "selected", "branch": "dragged", "detail": {
-                "reason": "availability-unmet", "condition": {
-                    "active": false, "conditionUid": "ready", "ruleIndex": 0
-                }
-            }
-        })
+        wire["domainData"],
+        json!({"interactionUid":11,"branch":"dragged","detail":{"reason":"availability-unmet","condition":{"active":false,"conditionUid":7,"ruleIndex":0,"hasHint":false}}})
     );
     assert_eq!(draft.state, before);
-    assert_eq!(
-        draft.facts.len(),
-        facts,
-        "A rejected Apply fell through to Receive"
-    );
-    remove_self(&mut draft, "source", &config).unwrap();
-    assert!(
-        !draft
-            .state
-            .jobs
-            .iter()
-            .any(|job| job.owner_item_id == "source")
-    );
-    assert!(draft.facts.iter().any(|fact| matches!(fact,
-        EngineFact::Event(GameEvent::JobAborted { job, reason })
-        if job.job_id == "source-job" && reason == "owner-removed"
-    )));
+    assert_eq!(draft.facts.len(), facts);
+    remove_self(&mut draft, &7, &config).unwrap();
+    assert!(!draft.state.jobs.iter().any(|job| job.owner_item_id == 7));
+    assert!(draft.facts.iter().any(|fact|matches!(fact,EngineFact::Event(GameEvent::JobAborted{job,reason})if job.job_id==15&&reason=="owner-removed")));
     let terminal = draft
         .facts
         .iter()
         .find_map(|fact| {
             if let EngineFact::Event(GameEvent::ItemRemoved { snapshot }) = fact
-                && snapshot["id"] == "source"
+                && snapshot.id == 7
             {
                 Some(snapshot)
             } else {
@@ -528,91 +425,71 @@ fn branches_pin_author_gates_and_exact_subjects_before_the_first_time_mutation()
             }
         })
         .unwrap();
-    assert_eq!(terminal["interactionSequence"], json!(10));
-    assert_eq!(terminal["counters"]["charge"]["value"].as_f64(), Some(3.0));
-    assert_eq!(terminal["revision"], json!("revision:interaction:2"));
+    assert_eq!(
+        terminal.counters.as_ref().unwrap()[&1].value.hundredths(),
+        300
+    );
+    assert_eq!(terminal.revision, 17);
 }
 
-// A generic block tag cannot prove which authored Rule explains an interaction refusal.
-// Both participant gates must preserve the deciding hint/provenance and reject
-// before either prepared branch or the interaction acknowledgement reaches the draft.
+// A typed refusal retains the deciding nested/negated witness without authored text.
 #[test]
 fn unavailable_interactions_retain_nested_negated_and_silent_rule_witnesses() {
-    for (on, gate, root, expected) in [
+    for (on, gate, root, set, index, has_hint) in [
         (
             "apply",
             "dragged",
-            json!({
-                "type": "group", "uid": "outer", "title": "Outer", "operator": "and", "children": [
-                    { "type": "time", "min": 0, "max": 0 },
-                    { "type": "group", "uid": "alternatives", "title": "Alternatives", "operator": "or", "children": [
-                        { "type": "time", "min": 1, "max": 1 },
-                        { "type": "time", "min": 2, "max": 2, "hint": "First relevant alternative." },
-                        { "type": "time", "min": 3, "max": 3, "hint": "Later alternative." }
-                    ] }
-                ]
-            }),
-            json!({
-                "interactionUid": "selected", "reason": "availability-unmet", "branch": "dragged", "conditionUid": "explanation",
-                "ruleSetUid": "alternatives", "ruleIndex": 1, "hint": "First relevant alternative."
-            }),
+            json!({"type":"group","uid":101,"operator":"and","children":[{"type":"time","min":0,"max":0},{"type":"group","uid":102,"operator":"or","children":[{"type":"time","min":1,"max":1},{"type":"time","min":2,"max":2,"hint":"Deciding explanation"},{"type":"time","min":3,"max":3,"hint":"Deciding explanation"}]}]}),
+            Some(102),
+            1,
+            true,
         ),
         (
             "apply",
             "target",
-            json!({
-                "type": "group", "uid": "negated", "title": "Negated", "operator": "or", "not": true, "children": [
-                    { "type": "time", "min": 720, "max": 720 },
-                    { "type": "time", "min": 0, "max": 0, "hint": "Passing negated Rule is irrelevant." },
-                    { "type": "time", "min": 720, "max": 720, "hint": "Negated target blocks." }
-                ]
-            }),
-            json!({
-                "interactionUid": "selected", "reason": "availability-unmet", "branch": "target", "conditionUid": "explanation",
-                "ruleSetUid": "negated", "ruleIndex": 2, "hint": "Negated target blocks."
-            }),
+            json!({"type":"group","uid":101,"operator":"or","not":true,"children":[{"type":"time","min":720,"max":720},{"type":"time","min":0,"max":0,"hint":"Deciding explanation"},{"type":"time","min":720,"max":720,"hint":"Deciding explanation"}]}),
+            Some(101),
+            2,
+            true,
         ),
         (
             "receive",
             "dragged",
-            json!({ "type": "time", "min": 0, "max": 0 }),
-            json!({
-                "interactionUid": "selected", "reason": "availability-unmet", "branch": "dragged", "conditionUid": "explanation", "ruleIndex": 0
-            }),
+            json!({"type":"time","min":0,"max":0}),
+            None,
+            0,
+            false,
         ),
     ] {
         let mut source = source();
-        let owner_uid = if on == "apply" { "source" } else { "target" };
-        source["config"]["items"]["source"]
+        let owner_uid = if on == "apply" { "6" } else { "14" };
+        source["config"]["items"]["6"]
             .as_object_mut()
-            .expect("Source definition exists")
-            .remove("interactions")
-            .expect("Source previously owns Apply rules");
+            .unwrap()
+            .remove("interactions");
         source["config"]["items"][owner_uid]["conditions"]
             .as_array_mut()
-            .expect("Owner Conditions exist")
-            .push(json!({
-            "uid": "explanation", "title": "Explanation", "root": root
-            }));
-        let mut rule = json!({
-            "uid": "selected", "on": on, "selector": { "type": "any" },
-            "dragged": { "type": "sequence", "outcome": [{ "type": "time", "time": 900 }] },
-            "receiver": { "type": "sequence", "outcome": [{ "type": "time", "time": 1000 }] }
-        });
-        match gate {
-            "dragged" => rule["dragged"]["available"] = json!("explanation"),
-            "target" => rule["receiver"]["available"] = json!("explanation"),
-            _ => unreachable!("Scenario declares one exact gate"),
-        }
+            .unwrap()
+            .push(json!({"uid":100,"root":root}));
+        let mut rule = json!({"uid":103,"on":on,"selector":{"type":"any"},"dragged":{"type":"sequence","outcome":[{"type":"time","time":900}]},"receiver":{"type":"sequence","outcome":[{"type":"time","time":1000}]}});
+        rule[if gate == "dragged" {
+            "dragged"
+        } else {
+            "receiver"
+        }]["available"] = json!(100);
         source["config"]["items"][owner_uid]["interactions"] = json!([rule]);
         let (config, initial) = fixture(source);
         let mut draft = RuntimeDraft::new(initial.state.clone());
-        let mut identity = RuntimeIdentity::new("unavailable");
-        identity.begin_replay(Vec::new());
-        let OutcomeStatus::Blocked(block) =
-            interact(&mut draft, &initial.state, &config, &mut identity)
-        else {
-            panic!("Authored unavailable interaction must reject");
+        let mut cursor = 14;
+        let mut random = WorldRandom::new(initial.random).unwrap();
+        let OutcomeStatus::Blocked(block) = interact(
+            &mut draft,
+            &initial.state,
+            &config,
+            &mut RuntimeIdAllocator::new(&mut cursor).unwrap(),
+            &mut random,
+        ) else {
+            panic!("Unavailable interaction must reject")
         };
         let OutcomeBlockReason::InteractionUnavailable {
             interaction_uid,
@@ -620,9 +497,9 @@ fn unavailable_interactions_retain_nested_negated_and_silent_rule_witnesses() {
             ..
         } = &block.reason
         else {
-            panic!("The native refusal must retain its deciding Condition");
+            panic!("Missing deciding Condition")
         };
-        assert_eq!(json!(interaction_uid), expected["interactionUid"]);
+        assert_eq!(*interaction_uid, 103);
         assert_eq!(
             *branch,
             if gate == "dragged" {
@@ -631,144 +508,139 @@ fn unavailable_interactions_retain_nested_negated_and_silent_rule_witnesses() {
                 InteractionBranch::Target
             }
         );
-        assert_eq!(json!(condition.condition_uid), expected["conditionUid"]);
-        assert_eq!(json!(condition.rule_set_uid), expected["ruleSetUid"]);
-        assert_eq!(json!(condition.rule_index), expected["ruleIndex"]);
-        assert_eq!(json!(condition.hint), expected["hint"]);
-        let error =
-            serde_json::to_value(EngineError::from(block)).expect("Typed refusal serializes");
-        let mut condition = expected.as_object().unwrap().clone();
-        condition.remove("interactionUid");
-        condition.remove("reason");
-        condition.remove("branch");
-        condition.insert("active".into(), json!(false));
+        assert_eq!(condition.condition_uid, 100);
+        assert_eq!(condition.rule_set_uid, set);
+        assert_eq!(condition.rule_index, index);
+        assert_eq!(condition.has_hint, has_hint);
+        let wire = serde_json::to_value(EngineError::from(block)).unwrap();
+        let mut condition =
+            json!({"active":false,"conditionUid":100,"ruleIndex":index,"hasHint":has_hint});
+        if let Some(set) = set {
+            condition["ruleSetUid"] = json!(set)
+        }
         assert_eq!(
-            error["domainData"],
-            json!({
-                "interactionUid": "selected", "branch": expected["branch"],
-                "detail": { "reason": "availability-unmet", "condition": condition }
-            })
+            wire["domainData"],
+            json!({"interactionUid":103,"branch":gate,"detail":{"reason":"availability-unmet","condition":condition}})
         );
         assert_eq!(draft.state, initial.state);
         assert!(draft.facts.is_empty());
-        let replay = identity.finish_replay();
-        assert_eq!(
-            replay.status,
-            serakki_engine::runtime_identity::IdentityReplayStatus::Matched
-        );
-        assert_eq!(replay.consumed, 0);
+        assert_eq!(cursor, 14);
+        assert_eq!(random.state(), initial.random);
     }
 }
 
-// Receive owns the opposite branch order and cursor, and deliberately admits a busy source.
-// The Apply proof cannot establish this separate lifecycle admission policy in the new backend.
+// Receive executes target first, permits busy source work and preserves direct error precedence.
 #[test]
 fn receive_runs_target_first_and_preserves_busy_source_work() {
     let mut source = source();
-    source["config"]["items"]["source"]["interactions"] = json!([]);
-    source["config"]["items"]["target"]["interactions"][0] = json!({
-        "uid":"selected","on":"receive","selector":{"type":"any"},
-        "receiver":{"type":"sequence","outcome":[{"type":"counter","counterUid":"charge","delta":1},{"type":"time","time":111}]},
-        "dragged":{"type":"sequence","outcome":[{"type":"counter","counterUid":"charge","delta":2},{"type":"time","time":222}]}
-    });
-    source["state"]["jobs"].as_array_mut().unwrap().push(json!({
-        "id":"source-job","ownerItemId":"source","productionUid":"source-idle","durationMs":1000,"remainingMs":100
-    }));
+    source["config"]["items"]["6"]["interactions"] = json!([]);
+    source["config"]["items"]["14"]["interactions"][0] = json!({"uid":16,"on":"receive","selector":{"type":"any"},"receiver":{"type":"sequence","outcome":[{"type":"counter","counterUid":1,"delta":1},{"type":"time","time":111}]},"dragged":{"type":"sequence","outcome":[{"type":"counter","counterUid":1,"delta":2},{"type":"time","time":222}]}});
+    source["checkpoint"]["state"]["jobs"]
+        .as_array_mut()
+        .unwrap()
+        .push(
+            json!({"id":15,"ownerItemId":7,"productionUid":12,"durationMs":1000,"remainingMs":100}),
+        );
+    source["checkpoint"]["identityCursor"] = json!(15);
     let (config, initial) = fixture(source);
     let mut draft = RuntimeDraft::new(initial.state.clone());
-    let mut identity = RuntimeIdentity::new("receive");
+    let mut cursor = 15;
+    let mut random = WorldRandom::new(initial.random).unwrap();
     assert!(matches!(
-        interact(&mut draft, &initial.state, &config, &mut identity),
+        interact(
+            &mut draft,
+            &initial.state,
+            &config,
+            &mut RuntimeIdAllocator::new(&mut cursor).unwrap(),
+            &mut random
+        ),
         OutcomeStatus::Accepted
     ));
     assert_eq!(f64::from(draft.state.time), 222.0);
-    assert_eq!(owner(&draft.state, "source").interaction_sequence, Some(9));
-    assert_eq!(owner(&draft.state, "target").interaction_sequence, Some(8));
     assert_eq!(draft.state.jobs, initial.state.jobs);
     let changed: Vec<_> = draft
         .facts
         .iter()
         .filter_map(|fact| {
             if let EngineFact::Event(GameEvent::CounterChanged { item_id, .. }) = fact {
-                Some(item_id.as_str())
+                Some(*item_id)
             } else {
                 None
             }
         })
         .collect();
-    assert_eq!(changed, ["target", "source"]);
-
-    // Direct core admission has typed empty-payload errors, before any causal draw.
+    assert_eq!(changed, [11, 7]);
     let mut failures = Vec::new();
     for (source_id, target_id, source_revision, target_revision) in [
-        ("missing", "missing", "stale", "stale"),
-        ("source", "peer", "revision:source", "revision:peer"),
-        ("source", "target", "stale", "revision:target"),
-        ("source", "target", "revision:source", "stale"),
+        (999, 999, 999, 999),
+        (7, 5, 8, 6),
+        (7, 11, 999, 12),
+        (7, 11, 8, 999),
     ] {
         let mut direct = RuntimeDraft::new(initial.state.clone());
-        let command: ApplyReceiveCommand = serde_json::from_value(json!({
-            "sourceItemId":source_id,"sourceRevision":source_revision,
-            "targetItemId":target_id,"targetRevision":target_revision
-        }))
-        .unwrap();
-        identity.begin_replay(Vec::new());
+        let command:ApplyReceiveCommand=serde_json::from_value(json!({"sourceItemId":source_id,"sourceRevision":source_revision,"targetItemId":target_id,"targetRevision":target_revision})).unwrap();
+        let before_cursor = cursor;
         let error = apply_receive(
             &mut direct,
             &initial.state,
             &command,
             &config,
-            &mut identity,
+            &mut RuntimeIdAllocator::new(&mut cursor).unwrap(),
+            &mut random,
         )
         .err()
-        .expect("The direct interaction must reject");
-        let error = serde_json::to_value(error).unwrap();
-        failures.push(json!({"tag":error["domainTag"],"data":error["domainData"]}));
+        .unwrap();
+        let wire = serde_json::to_value(error).unwrap();
+        failures.push(json!({"tag":wire["domainTag"],"data":wire["domainData"]}));
         assert_eq!(direct.state, initial.state);
         assert!(direct.facts.is_empty());
-        assert_eq!(identity.finish_replay().consumed, 0);
+        assert_eq!(cursor, before_cursor);
     }
     assert_eq!(
         failures,
         [
             json!({"tag":"InteractionSameItemError","data":{}}),
             json!({"tag":"InteractionRuleNotFoundError","data":{}}),
-            json!({"tag":"RevisionConflictError","data":{"entityId":"source"}}),
-            json!({"tag":"RevisionConflictError","data":{"entityId":"target"}}),
+            json!({"tag":"RevisionConflictError","data":{"entityId":7}}),
+            json!({"tag":"RevisionConflictError","data":{"entityId":11}})
         ]
     );
-
-    // The direct operation accepts distinct Spaces; each branch keeps its own origin.
     let mut direct = RuntimeDraft::new(initial.state.clone());
-    let remote = r#"["global","room"]"#;
-    Rc::make_mut(&mut direct.state.space_uid_by_instance).insert(remote.into(), "room".into());
+    Rc::make_mut(&mut direct.state.spaces).push(
+        serde_json::from_value(json!({"id":16,"ownerId":0,"creatingDef":5,"activeDef":5})).unwrap(),
+    );
     Rc::make_mut(&mut direct.state.items)
         .iter_mut()
-        .find(|item| item.id == "target")
+        .find(|item| item.id == 11)
         .unwrap()
-        .location = serakki_engine::item_location::BoardLocation {
-        space: remote.into(),
-        position: serakki_engine::item_location::Position { x: 0, y: 0 },
-    };
+        .location
+        .space = 16;
+    Rc::make_mut(&mut direct.state.items)
+        .iter_mut()
+        .find(|item| item.id == 11)
+        .unwrap()
+        .location
+        .position
+        .x = 0;
     let snapshot = direct.state.clone();
     serakki_engine::runtime_admission::assert_valid(&snapshot, &config).unwrap();
-    let command: ApplyReceiveCommand = serde_json::from_value(json!({
-        "sourceItemId":"source","sourceRevision":"revision:source",
-        "targetItemId":"target","targetRevision":"revision:target"
-    }))
+    let command: ApplyReceiveCommand = serde_json::from_value(
+        json!({"sourceItemId":7,"sourceRevision":8,"targetItemId":11,"targetRevision":12}),
+    )
     .unwrap();
-    identity.begin_replay(
-        ["cursor", "target-change", "source-change"]
-            .map(str::to_owned)
-            .to_vec(),
-    );
-    let result = apply_receive(&mut direct, &snapshot, &command, &config, &mut identity).unwrap();
-    assert_eq!(result.target_before.location.space, remote);
+    cursor = 16;
+    let result = apply_receive(
+        &mut direct,
+        &snapshot,
+        &command,
+        &config,
+        &mut RuntimeIdAllocator::new(&mut cursor).unwrap(),
+        &mut random,
+    )
+    .unwrap();
+    assert_eq!(result.target_before.location.space, 16);
     assert_eq!(
-        (
-            charge(&direct.state, "source"),
-            charge(&direct.state, "target")
-        ),
+        (charge(&direct.state, 7), charge(&direct.state, 11)),
         (600, 300)
     );
     assert_eq!(direct.state.jobs, snapshot.jobs);
@@ -776,27 +648,25 @@ fn receive_runs_target_first_and_preserves_busy_source_work() {
         direct.facts.first(),
         Some(EngineFact::Event(GameEvent::ItemInteracted { .. }))
     ));
-    assert_eq!(identity.finish_replay().consumed, 3);
+    assert_eq!(cursor, 19);
     serakki_engine::runtime_admission::assert_valid(&direct.state, &config).unwrap();
 }
 
-// A later output block must roll back the first branch and binding cursor. Its unchanged
-// retry/restore must keep the selected gameplay result while fresh identity entropy advances.
+// A blocked branch consumes the outer RNG. Checkpoint restore preserves that stream and IDs.
 #[test]
-fn blocked_counter_branch_retries_the_same_stream_after_capacity_release_and_restore() {
+fn blocked_counter_branch_retries_consistently_after_capacity_release_and_restore() {
     let mut source = source();
-    source["config"]["items"]["source"]["interactions"][0]["dragged"] = json!({
-        "type":"roll-set","sets":[{"type":"sequence","weight":1,"outcome":[{"type":"counter","counterUid":"charge","delta":1}]},
-            {"type":"sequence","weight":1,"outcome":[{"type":"counter","counterUid":"charge","delta":3}]}]
-    });
-    source["config"]["items"]["source"]["interactions"][0]["receiver"] = json!({
-        "type":"sequence","outcome":[{"type":"item","subject":"item","placement":"drop","itemUid":"bar","quantity":{"min":1,"max":1}}]
-    });
+    source["config"]["items"]["6"]["interactions"][0]["dragged"] = json!({"type":"roll-set","sets":[{"type":"sequence","weight":1,"outcome":[{"type":"counter","counterUid":1,"delta":1}]},{"type":"sequence","weight":1,"outcome":[{"type":"counter","counterUid":1,"delta":3}]}]});
+    source["config"]["items"]["6"]["interactions"][0]["receiver"] = json!({"type":"sequence","outcome":[{"type":"item","subject":"item","placement":"drop","itemUid":20,"quantity":{"min":1,"max":1}}]});
     let (config, initial) = fixture(source);
-    let mut draft = RuntimeDraft::new(initial.state.clone());
-    let mut identity = RuntimeIdentity::new("blocked");
+    let mut original = Runtime::new(initial.clone()).unwrap();
+    let status = original
+        .transact(&config, |facts, draft, random, identity| {
+            Ok(interact(draft, facts, &config, identity, random))
+        })
+        .unwrap();
     assert!(matches!(
-        interact(&mut draft, &initial.state, &config, &mut identity),
+        status,
         OutcomeStatus::Blocked(OutcomeBlock {
             reason: OutcomeBlockReason::PlacementUnavailable {
                 quantity: 1,
@@ -806,137 +676,63 @@ fn blocked_counter_branch_retries_the_same_stream_after_capacity_release_and_res
             ..
         })
     ));
-    assert_eq!(draft.state, initial.state);
-    assert!(draft.facts.is_empty());
-    let mut restored: CheckpointState =
-        serde_json::from_value(serde_json::to_value(&draft.state).unwrap()).unwrap();
-    revisions(&mut restored);
-    let mut restored = RuntimeDraft::new(restored);
-    let mut restored_identity = RuntimeIdentity::new("restored");
-    for (candidate, entropy) in [
-        (&mut draft, &mut identity),
-        (&mut restored, &mut restored_identity),
-    ] {
-        remove_self(candidate, "peer", &config).unwrap();
-        let facts = candidate.state.clone();
-        assert!(matches!(
-            interact(candidate, &facts, &config, entropy),
-            OutcomeStatus::Accepted
-        ));
-        assert_eq!(
-            owner(&candidate.state, "source").interaction_sequence,
-            Some(10)
-        );
-        assert_eq!(
-            candidate
-                .state
-                .items
-                .iter()
-                .filter(|item| item.item_uid == "bar")
-                .count(),
-            1
-        );
+    assert_eq!(original.checkpoint().state, initial.state);
+    assert_ne!(original.checkpoint().random, initial.random);
+    assert_eq!(original.checkpoint().sequence, initial.sequence + 1);
+    assert!(original.events().is_empty());
+    let checkpoint: Checkpoint =
+        serde_json::from_slice(&serde_json::to_vec(original.checkpoint()).unwrap()).unwrap();
+    let mut restored = Runtime::new(checkpoint).unwrap();
+    for candidate in [&mut original, &mut restored] {
+        candidate
+            .transact(&config, |_, draft, random, identity| {
+                remove_self(draft, &5, &config)?;
+                let facts = draft.state.clone();
+                assert!(matches!(
+                    interact(draft, &facts, &config, identity, random),
+                    OutcomeStatus::Accepted
+                ));
+                assert_eq!(
+                    draft
+                        .state
+                        .items
+                        .iter()
+                        .filter(|item| item.item_uid == 20)
+                        .count(),
+                    1
+                );
+                Ok(())
+            })
+            .unwrap();
     }
-    assert_eq!(
-        charge(&draft.state, "source"),
-        charge(&restored.state, "source")
-    );
-    assert!(matches!(charge(&draft.state, "source"), 500 | 700));
-    assert_ne!(
-        draft
-            .state
-            .items
-            .iter()
-            .find(|item| item.item_uid == "bar")
-            .unwrap()
-            .id,
-        restored
-            .state
-            .items
-            .iter()
-            .find(|item| item.item_uid == "bar")
-            .unwrap()
-            .id
-    );
+    assert_eq!(restored.checkpoint(), original.checkpoint());
+    assert_eq!(restored.events(), original.events());
+    assert!(matches!(charge(&original.checkpoint().state, 7), 500 | 700));
 }
 
-// First-branch paid work can consume the later participant. That configured branch must
-// reject the interaction, never silently skip its now-retired captured subject.
+// A configured later branch must reject when the first branch pays away its subject.
 #[test]
 fn a_consumed_later_subject_rolls_back_the_accepted_first_branch() {
     let mut source = source();
-    source["state"]["jobs"]
+    source["checkpoint"]["state"]["jobs"]
         .as_array_mut()
         .unwrap()
-        .retain(|job| job["ownerItemId"] != "target");
-    source["config"]["items"]["source"]["interactions"][0]["dragged"] = json!({
-        "type":"sequence","outcome":[{"type":"order","target":{"type":"self"},"productionUid":"eat-target"}]
-    });
-    source["config"]["items"]["source"]["interactions"][0]["receiver"] =
+        .retain(|job| job["ownerItemId"] != 11);
+    source["config"]["items"]["6"]["interactions"][0]["dragged"] = json!({"type":"sequence","outcome":[{"type":"order","target":{"type":"self"},"productionUid":13}]});
+    source["config"]["items"]["6"]["interactions"][0]["receiver"] =
         json!({"type":"sequence","outcome":[]});
-    let (config, initial) = fixture(source.clone());
-    let mut draft = RuntimeDraft::new(initial.state.clone());
-    let mut identity = RuntimeIdentity::new("consumed-subject");
-    assert!(matches!(
-        interact(&mut draft, &initial.state, &config, &mut identity),
-        OutcomeStatus::Blocked(OutcomeBlock {
-            reason: OutcomeBlockReason::InteractionUnavailable {
-                reason: InteractionFailure::SubjectChanged {
-                    branch: InteractionBranch::Target,
-                    ..
-                },
-                ..
-            },
-            ..
-        })
-    ));
-    assert_eq!(draft.state, initial.state);
-    assert!(draft.facts.is_empty());
-
-    // A later matching alias cannot bypass the first live ID's changed definition.
-    source["state"]["items"][1]["id"] = json!("runtime:item:target");
-    source["state"]["items"]
-        .as_array_mut()
-        .unwrap()
-        .retain(|item| item["id"] != "peer");
-    source["config"]["items"]["source"]["interactions"][0]["dragged"]["outcome"].as_array_mut().unwrap().extend([
-        json!({"type":"item","subject":"item","itemUid":"stock","placement":"drop","quantity":{"min":1,"max":1}}),
-        json!({"type":"item","subject":"item","itemUid":"target","placement":"drop","quantity":{"min":1,"max":1}}),
-    ]);
     let (config, initial) = fixture(source);
-    serakki_engine::runtime_admission::assert_valid(&initial.state, &config).unwrap();
-    let actor = owner(&initial.state, "source");
-    let target = owner(&initial.state, "runtime:item:target");
-    let InteractionSelection::Selected(selected) = select(actor, target, &config).unwrap() else {
-        panic!("Expected the selected Apply rule")
-    };
     let mut draft = RuntimeDraft::new(initial.state.clone());
-    identity.begin_replay(
-        [
-            "cursor",
-            "paid",
-            "target",
-            "stock-revision",
-            "target",
-            "target-revision",
-        ]
-        .map(str::to_owned)
-        .to_vec(),
-    );
-    let result = apply(
-        &mut draft,
-        InteractionApply {
-            condition_snapshot: &initial.state,
-            source: actor,
-            target,
-            selected: &selected,
-        },
-        &config,
-        &mut identity,
-    )
-    .unwrap();
+    let mut cursor = 14;
+    let mut random = WorldRandom::new(initial.random).unwrap();
     assert!(matches!(
-        result,
+        interact(
+            &mut draft,
+            &initial.state,
+            &config,
+            &mut RuntimeIdAllocator::new(&mut cursor).unwrap(),
+            &mut random
+        ),
         OutcomeStatus::Blocked(OutcomeBlock {
             reason: OutcomeBlockReason::InteractionUnavailable {
                 reason: InteractionFailure::SubjectChanged {
@@ -950,5 +746,5 @@ fn a_consumed_later_subject_rolls_back_the_accepted_first_branch() {
     ));
     assert_eq!(draft.state, initial.state);
     assert!(draft.facts.is_empty());
-    assert_eq!(identity.finish_replay().consumed, 6);
+    assert_eq!(cursor, 16);
 }

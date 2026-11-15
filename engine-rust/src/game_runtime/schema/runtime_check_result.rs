@@ -20,62 +20,59 @@ pub enum RuntimeIssuePathPart {
 pub enum RuntimeCheckIssue {
     #[serde(rename = "item:counter")]
     CounterState {
-        item_id: String,
-        counter_uid: String,
+        item_id: u64,
+        counter_uid: u32,
         reason: CounterStateIssueReason,
     },
     #[serde(rename = "atmosphere:state")]
-    AtmosphereState { space: String },
+    AtmosphereState { space: u64 },
     #[serde(rename = "music:playlist-missing")]
-    CurrentPlaylistMissing { playlist_uid: String },
+    CurrentPlaylistMissing { playlist_uid: u32 },
     #[serde(rename = "space:inventory")]
     Inventory {
         #[serde(skip_serializing_if = "Option::is_none")]
-        item_id: Option<String>,
-        space: String,
+        item_id: Option<u64>,
+        space: u64,
         path: Vec<RuntimeIssuePathPart>,
         reason: InventoryIssueReason,
     },
     #[serde(rename = "item:id:duplicate")]
-    DuplicateItemId { item_id: String },
+    DuplicateItemId { item_id: u64 },
     #[serde(rename = "item:schedule")]
     ItemSchedule {
-        item_id: String,
+        item_id: u64,
         reason: ScheduleIssueReason,
     },
     #[serde(rename = "job:id:duplicate")]
-    DuplicateJobId { job_id: String },
+    DuplicateJobId { job_id: u64 },
     #[serde(rename = "job:owner-missing")]
-    JobOwnerMissing {
-        job_id: String,
-        owner_item_id: String,
-    },
+    JobOwnerMissing { job_id: u64, owner_item_id: u64 },
     #[serde(rename = "job:owner:multiple-active")]
     JobOwnerMultipleActive {
-        owner_item_id: String,
-        job_ids: Vec<String>,
+        owner_item_id: u64,
+        job_ids: Vec<u64>,
     },
     #[serde(rename = "job:line-missing")]
     JobLineMissing {
-        job_id: String,
-        owner_item_id: String,
-        production_uid: String,
+        job_id: u64,
+        owner_item_id: u64,
+        production_uid: u32,
     },
     #[serde(rename = "job:time-invalid")]
     JobTimeInvalid {
-        job_id: String,
+        job_id: u64,
         duration_ms: u64,
         remaining_ms: u64,
         reason: JobTimeIssueReason,
     },
     #[serde(rename = "location:occupied")]
     LocationOccupied {
-        item_ids: Vec<String>,
+        item_ids: Vec<u64>,
         location: BoardLocation,
     },
     #[serde(rename = "location:unavailable")]
     LocationUnavailable {
-        item_id: String,
+        item_id: u64,
         location: BoardLocation,
     },
 }

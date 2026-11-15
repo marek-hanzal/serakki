@@ -4,7 +4,7 @@
 
 namespace serakki {
 std::expected<BoardGeometry, OutcomeFailure>
-read_geometry(const RuntimeState &state, const IdentityText &space, const GameConfig &config) {
+read_geometry(const RuntimeState &state, RuntimeId space, const GameConfig &config) {
     const auto uid = state.space_definition(space);
     const auto *definition = config.space(uid);
     if (!definition) {
@@ -14,12 +14,12 @@ read_geometry(const RuntimeState &state, const IdentityText &space, const GameCo
     return definition->geometry();
 }
 
-bool is_free_cell(const RuntimeState &state, const IdentityText &space, Position position,
-                  const IdentityText &except_item_id) {
+bool is_free_cell(const RuntimeState &state, RuntimeId space, Position position,
+                  RuntimeId except_item_id) {
     for (std::size_t ordinal = 0; ordinal < state.item_count(); ++ordinal) {
         const auto &item = state.item(ordinal);
         if (item.space == space && item.position() == position &&
-            (!except_item_id.present() || item.id != except_item_id))
+            (!(except_item_id != 0) || item.id != except_item_id))
             return false;
     }
     return true;

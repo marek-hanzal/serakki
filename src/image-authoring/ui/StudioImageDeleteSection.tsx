@@ -14,7 +14,7 @@ export const StudioImageDeleteSection = ({
 }: {
 	readonly filter: ImageCatalogFilterSchema.Type;
 	readonly query: string;
-	readonly resourceUid: string;
+	readonly resourceUid: number;
 }) => {
 	const controller = useStudioImageDeleteController({
 		filter,
@@ -64,7 +64,7 @@ export const StudioImageDeleteSection = ({
 					confirmDataUi="StudioImageDeleteConfirm"
 					dataUi="StudioImageDeleteDialog"
 					error={controller.error}
-					name={title}
+					name={String(title)}
 					onCancelFn={controller.cancelFn}
 					onConfirmFn={() => void controller.confirmFn()}
 					pending={controller.deleting}

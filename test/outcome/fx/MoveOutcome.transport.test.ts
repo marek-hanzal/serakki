@@ -1,8 +1,10 @@
+import { interactionCheckpointFn } from "~test/item-apply-receive/support/createInteractionTestConfig";
+import { SettlementTestUids as S } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
+import { TransportTestUids as T } from "./MoveOutcome.transport.test/fixture";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { Effect, Random } from "effect";
+import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
-import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { startLineFx } from "~/production-job/fx/startLineFx";
 import {
@@ -14,17 +16,21 @@ import {
 	applyFx,
 } from "./MoveOutcome.transport.test/fixture";
 
+const L = {
+	returnPortal: 602,
+} as const;
+
 it("autonomous transport uses the actual destination center independently of the viewed Space", () => {
 	const config = createConfigFn(
 		{
 			type: "space",
-			spaceUid: "remote",
+			spaceUid: S.remote,
 		},
 		9,
 	);
-	config.items.reward.interactions = [
+	config.items[S.reward].interactions = [
 		{
-			uid: "interaction:d4fb1bfd81219f79ece313a8",
+			uid: L.returnPortal,
 			on: "receive" as const,
 			selector: {
 				type: "any",
@@ -45,7 +51,7 @@ it("autonomous transport uses the actual destination center independently of the
 										placement: "drop",
 										destination: {
 											type: "space",
-											spaceUid: "initial",
+											spaceUid: S.initial,
 										},
 									},
 								],
@@ -58,47 +64,49 @@ it("autonomous transport uses the actual destination center independently of the
 	];
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			yield* spawnFx("moving", "owner", 0);
-			yield* spawnFx("receiver", "portal", 1);
-			yield* spawnFx(
-				"return",
-				"reward",
-				0,
-				readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				}),
-			);
-			yield* applyFx;
-			return yield* readFx;
+			const source = yield* spawnFx(S.owner, 0);
+			const receiver = yield* spawnFx(T.portal, 1);
+			yield* spawnFx(S.reward, 0, S.remote);
+			yield* applyFx(source.id);
+			return {
+				...(yield* readFx),
+				source,
+				receiver,
+			};
 		}).pipe(
 			useGameFx({
 				config,
-				state: {
+				checkpoint: interactionCheckpointFn({
 					cheats: {
 						everEnabled: false,
 						speedUpGameplay: false,
 					},
 					time: 720,
-					currentSpace: readSpaceInstanceIdFn({
-						spaceUid: "room-9",
-					}),
-					spaceUidByInstance: {
-						[readSpaceInstanceIdFn({
-							spaceUid: "initial",
-						})]: "initial",
-						[readSpaceInstanceIdFn({
-							spaceUid: "room-9",
-						})]: "room-9",
-					},
+					currentSpace: 2,
+					spaces: [
+						{
+							id: 1,
+							ownerId: 0,
+							creatingDef: S.initial,
+							activeDef: S.initial,
+						},
+						{
+							id: 2,
+							ownerId: 0,
+							creatingDef: S.room9,
+							activeDef: S.room9,
+						},
+					],
 					items: [],
 					jobs: [],
-				},
+				}),
 			}),
 		),
 	);
-	expect(result.runtime.items.find(({ id }) => id === "moving")?.location).toEqual({
+	expect(result.runtime.items.find(({ id }) => id === result.source.id)?.location).toEqual({
 		space: readSpaceInstanceIdFn({
-			spaceUid: "remote",
+			spaces: result.runtime.spaces,
+			spaceUid: S.remote,
 		}),
 		position: {
 			x: 4,
@@ -107,7 +115,8 @@ it("autonomous transport uses the actual destination center independently of the
 	});
 	expect(result.runtime.currentSpace).toBe(
 		readSpaceInstanceIdFn({
-			spaceUid: "room-9",
+			spaces: result.runtime.spaces,
+			spaceUid: S.room9,
 		}),
 	);
 	expect(result.runtime.previousSpace).toBeUndefined();
@@ -117,29 +126,24 @@ it("keeps a ready Job waiting when its only receiver destination is full", () =>
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* validateFx;
-			yield* spawnFx("moving", "owner", 0);
-			yield* spawnFx("receiver", "portal", 1);
+			const source = yield* spawnFx(S.owner, 0);
+			const receiver = yield* spawnFx(T.portal, 1);
 			for (const x of [
 				0,
 				1,
 			])
-				yield* spawnFx(
-					`blocker-${x}`,
-					"reward",
-					x,
-					readSpaceInstanceIdFn({
-						spaceUid: "remote",
-					}),
-				);
+				yield* spawnFx(S.reward, x, S.remote);
 			yield* startLineFx({
-				ownerItemId: "moving",
-				productionUid: "run",
+				ownerItemId: source.id,
+				productionUid: S.run,
 			});
 			const before = yield* readFx;
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 200,
 			});
 			return {
+				source,
+				receiver,
 				before,
 				after: yield* readFx,
 				saved: yield* saveFx,
@@ -149,27 +153,26 @@ it("keeps a ready Job waiting when its only receiver destination is full", () =>
 				config: createConfigFn(
 					{
 						type: "space",
-						spaceUid: "remote",
+						spaceUid: S.remote,
 					},
 					2,
 				),
 			}),
-			Random.withSeed("only-full-portal"),
 		),
 	);
 	expect(result.before.runtime.jobs).toHaveLength(1);
 	expect(result.after.runtime.jobs).toMatchObject([
 		{
-			ownerItemId: "moving",
+			ownerItemId: result.source.id,
 			remainingMs: 0,
 		},
 	]);
 
 	expect(result.after.runtime.items).toEqual(result.before.runtime.items);
-	expect(result.saved.items.find((item) => item.id === "moving")?.location).toMatchObject({
-		space: readSpaceInstanceIdFn({
-			spaceUid: "initial",
-		}),
+	expect(
+		result.saved.state.items.find((item) => item.id === result.source.id)?.location,
+	).toMatchObject({
+		space: result.source.location.space,
 		position: {
 			x: 0,
 			y: 0,
@@ -186,23 +189,16 @@ it("rejects the chosen full receiver without trying the neighboring empty cell",
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* validateFx;
-			yield* spawnFx("moving", "owner", 1);
-			yield* spawnFx("receiver", "portal", 0);
+			const source = yield* spawnFx(S.owner, 1);
+			const receiver = yield* spawnFx(T.portal, 0);
 			for (const x of [
 				0,
 				1,
 				2,
 			])
-				yield* spawnFx(
-					`blocker-${x}`,
-					"reward",
-					x,
-					readSpaceInstanceIdFn({
-						spaceUid: "remote",
-					}),
-				);
+				yield* spawnFx(S.reward, x, S.remote);
 			const before = yield* readFx;
-			const attempt = yield* Effect.result(applyFx);
+			const attempt = yield* Effect.result(applyFx(source.id));
 			expect(attempt).toMatchObject({
 				_tag: "Failure",
 				failure: {
@@ -210,6 +206,8 @@ it("rejects the chosen full receiver without trying the neighboring empty cell",
 				},
 			});
 			return {
+				source,
+				receiver,
 				before,
 				after: yield* readFx,
 				saved: yield* saveFx,
@@ -218,41 +216,35 @@ it("rejects the chosen full receiver without trying the neighboring empty cell",
 			useGameFx({
 				config: createConfigFn(),
 			}),
-			Effect.provideServiceEffect(
-				Random.Random,
-				makeFixedRandomFx([
-					0,
-				]),
-			),
 		),
 	);
-	expect(result.saved.items.find((item) => item.id === "moving")?.location).toMatchObject({
-		space: readSpaceInstanceIdFn({
-			spaceUid: "initial",
-		}),
+	expect(
+		result.saved.state.items.find((item) => item.id === result.source.id)?.location,
+	).toMatchObject({
+		space: result.source.location.space,
 		position: {
 			x: 1,
 			y: 0,
 		},
 	});
-	expect(result.after.runtime.items.find((item) => item.id === "receiver")).toBe(
-		result.before.runtime.items.find((item) => item.id === "receiver"),
+	expect(result.after.runtime.items.find((item) => item.id === result.receiver.id)).toBe(
+		result.before.runtime.items.find((item) => item.id === result.receiver.id),
 	);
 	expect(result.after.events).toEqual([]);
 });
 it("abandons provisional Inventory initialization when its template leaves no transport cell", () => {
 	const config = createConfigFn({
 		type: "inventory",
-		spaceUid: "room",
+		spaceUid: T.room,
 	});
-	config.spaces.find(({ uid }) => uid === "room")!.board = [
+	config.spaces.find(({ uid }) => uid === T.room)!.board = [
 		{
-			itemUid: "reward",
+			itemUid: S.reward,
 			x: 0,
 			y: 0,
 		},
 		{
-			itemUid: "reward",
+			itemUid: S.reward,
 			x: 1,
 			y: 0,
 		},
@@ -260,10 +252,10 @@ it("abandons provisional Inventory initialization when its template leaves no tr
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* validateFx;
-			yield* spawnFx("moving", "owner", 1);
-			yield* spawnFx("receiver", "portal", 0);
+			const source = yield* spawnFx(S.owner, 1);
+			const receiver = yield* spawnFx(T.portal, 0);
 			const before = yield* readFx;
-			const attempt = yield* Effect.result(applyFx);
+			const attempt = yield* Effect.result(applyFx(source.id));
 			expect(attempt).toMatchObject({
 				_tag: "Failure",
 				failure: {
@@ -271,6 +263,8 @@ it("abandons provisional Inventory initialization when its template leaves no tr
 				},
 			});
 			return {
+				source,
+				receiver,
 				before,
 				after: yield* readFx,
 				saved: yield* saveFx,
@@ -279,27 +273,17 @@ it("abandons provisional Inventory initialization when its template leaves no tr
 			useGameFx({
 				config,
 			}),
-			Effect.provideServiceEffect(
-				Random.Random,
-				makeFixedRandomFx([
-					0,
-				]),
-			),
 		),
 	);
-	expect(result.saved.items).toHaveLength(2);
-	expect(result.saved.spaceUidByInstance).toEqual({
-		[readSpaceInstanceIdFn({
-			spaceUid: "initial",
-		})]: "initial",
-	});
-	expect(result.after.runtime.items.find((item) => item.id === "receiver")).toBe(
-		result.before.runtime.items.find((item) => item.id === "receiver"),
+	expect(result.saved.state.items).toHaveLength(2);
+	expect(result.saved.state.spaces).toEqual(result.before.runtime.spaces);
+	expect(result.after.runtime.items.find((item) => item.id === result.receiver.id)).toBe(
+		result.before.runtime.items.find((item) => item.id === result.receiver.id),
 	);
-	expect(result.saved.items.find((item) => item.id === "moving")?.location).toMatchObject({
-		space: readSpaceInstanceIdFn({
-			spaceUid: "initial",
-		}),
+	expect(
+		result.saved.state.items.find((item) => item.id === result.source.id)?.location,
+	).toMatchObject({
+		space: result.source.location.space,
 		position: {
 			x: 1,
 			y: 0,

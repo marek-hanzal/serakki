@@ -1,12 +1,12 @@
 import { z } from "zod";
 import { GraphDiscoveryBoundsSchema } from "~/graph/schema/GraphDiscoveryBoundsSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { GraphEdgeKindSchema } from "~/graph/schema/GraphEdgeKindSchema";
 
 export const GraphConnectionsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 	cursor: z.string().min(1).max(128).optional(),
-	from: IdSchema.describe("Exact root graph node ID."),
-	to: IdSchema.optional().describe("Optional exact direct counterpart node."),
+	from: OpaqueIdSchema.describe("Exact root graph node ID."),
+	to: OpaqueIdSchema.optional().describe("Optional exact direct counterpart node."),
 	direction: z
 		.enum([
 			"out",

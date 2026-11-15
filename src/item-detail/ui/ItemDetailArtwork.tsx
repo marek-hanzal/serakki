@@ -10,6 +10,7 @@ import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import { readArtworkMaterialKeyFn } from "~/artwork-material/fn/readArtworkMaterialKeyFn";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 const ArtworkStatus = ({
 	className,
@@ -38,7 +39,7 @@ export const ItemDetailArtwork = ({
 	material,
 	className,
 }: {
-	readonly itemUid: string;
+	readonly itemUid: IdSchema.Type;
 	readonly material?: ArtworkMaterial;
 	readonly className: string;
 }) => {
@@ -46,7 +47,7 @@ export const ItemDetailArtwork = ({
 	const materialKey = material === undefined ? undefined : readArtworkMaterialKeyFn(material);
 	const [result, setResultFn] = useState<{
 		readonly owner: createItemDetailArtworkFx.Owner;
-		readonly itemUid: string;
+		readonly itemUid: IdSchema.Type;
 		readonly materialKey?: string;
 		readonly exit: Exit.Exit<MediaUrl, unknown>;
 	}>();

@@ -11,7 +11,7 @@ export const readGameNavigationNoticeFn = ({
 }: {
 	readonly transition: CommittedTransitionSchema.Type;
 	readonly previous: GameViewSchema.NavigationNotice | null;
-	readonly homeSpaceUid: string;
+	readonly homeSpaceUid: number;
 }): GameViewSchema.NavigationNotice | null => {
 	const { runtime, previousRuntime, events } = transition;
 	const navigation = events.find(
@@ -21,7 +21,7 @@ export const readGameNavigationNoticeFn = ({
 	);
 	const rebuilt =
 		previousRuntime?.currentSpace === runtime.currentSpace &&
-		Object.hasOwn(previousRuntime.spaceUidByInstance, runtime.currentSpace) &&
+		previousRuntime.spaces.some((row) => row.id === runtime.currentSpace) &&
 		events.some(
 			isMatching({
 				type: "space:reset",
@@ -29,13 +29,15 @@ export const readGameNavigationNoticeFn = ({
 			}),
 		);
 	if (navigation === undefined && !rebuilt) return previous;
-	const destinationSpaceUid = runtime.spaceUidByInstance[runtime.currentSpace];
+	const destinationSpaceUid = runtime.spaces.find(
+		(row) => row.id === runtime.currentSpace,
+	)?.activeDef;
 	if (destinationSpaceUid === undefined) return null;
 	return match(navigation)
 		.returnType<GameViewSchema.NavigationNotice | null>()
 		.with(
 			{
-				destroyedSpaceUid: P.select(P.string),
+				destroyedSpaceUid: P.select(P.number),
 			},
 			(destroyedSpaceUid) => ({
 				sequence: transition.sequence,
@@ -46,6 +48,7 @@ export const readGameNavigationNoticeFn = ({
 					runtime.currentSpace ===
 					readSpaceInstanceIdFn({
 						spaceUid: homeSpaceUid,
+						spaces: runtime.spaces,
 					}),
 			}),
 		)

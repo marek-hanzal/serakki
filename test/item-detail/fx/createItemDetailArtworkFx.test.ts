@@ -7,7 +7,40 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createItemDetailArtworkFx } from "~/item-detail/fx/createItemDetailArtworkFx";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids,
+	studioTestConfig,
+} from "~test/project-authoring/support/studioTestPayload";
+
+const U = {
+	plain: 601,
+	hero: 602,
+	input: 603,
+	plainMaterial: 701,
+	plainArtwork: 702,
+	lit: 703,
+	base: 704,
+	emission: 705,
+	glow: 706,
+} as const;
+const sourceByUid = new Map<number, string>([
+	[
+		U.plainArtwork,
+		"plain-base",
+	],
+	[
+		U.base,
+		"base",
+	],
+	[
+		U.emission,
+		"emission",
+	],
+	[
+		U.glow,
+		"glow",
+	],
+]);
 
 const state = vi.hoisted(() => ({
 	acquireFn: vi.fn(),
@@ -35,9 +68,9 @@ vi.mock("~/atmosphere-authoring/fx/createAtmospherePreviewFx", async () => {
 });
 
 const material: MaterialSchema.Type = {
-	...createTestMaterial("lit", "base"),
+	...createTestMaterial(U.lit, U.base),
 	emissive: {
-		artworkUid: "emission",
+		artworkUid: U.emission,
 		color: "#20FF30",
 		intensity: 1,
 		bloom: {
@@ -47,7 +80,7 @@ const material: MaterialSchema.Type = {
 	},
 	glow: {
 		scale: 1,
-		artworkUid: "glow",
+		artworkUid: U.glow,
 		color: "#20FF30",
 		intensity: 1,
 		offset: {
@@ -61,27 +94,28 @@ const material: MaterialSchema.Type = {
 	},
 };
 const createGameFn = () => {
-	const item = studioTestConfig.items.water;
+	const item = studioTestConfig.items[StudioTestUids.water];
 	if (item === undefined) throw new Error("Missing synthetic Item.");
 	const prepareFn = (lit: MaterialSchema.Type) =>
 		prepareGameConfigFn({
 			...studioTestConfig,
 			materials: [
-				createTestMaterial("plain", "plain-base"),
+				createTestMaterial(U.plainMaterial, U.plainArtwork),
 				lit,
 			],
 			items: Object.fromEntries(
 				[
-					"plain",
-					"hero",
-					"input",
+					U.plain,
+					U.hero,
+					U.input,
 				].map((uid) => [
 					uid,
 					{
 						...item,
 						uid,
+						conditions: [],
 						artwork: {
-							materialUid: uid === "plain" ? "plain" : "lit",
+							materialUid: uid === U.plain ? U.plainMaterial : U.lit,
 							scale: 1,
 						},
 					},
@@ -94,7 +128,11 @@ const createGameFn = () => {
 		get config() {
 			return config;
 		},
-		getResourceUrlFn: (uid: string) => `${uid}@${version}`,
+		getResourceUrlFn: (uid: number) => {
+			const source = sourceByUid.get(uid);
+			if (source === undefined) throw new Error(`Missing media ${uid}.`);
+			return `${source}@${version}`;
+		},
 	} satisfies Pick<GameEngine, "config" | "getResourceUrlFn">;
 	return {
 		game,
@@ -102,7 +140,7 @@ const createGameFn = () => {
 			config = prepareFn({
 				...material,
 				emissive: {
-					artworkUid: "emission",
+					artworkUid: U.emission,
 					color: "#20FF30",
 					bloom: {
 						intensity: 0.5,
@@ -143,13 +181,13 @@ it("shares hero and input pixels while retaining full Material and media revisio
 		}),
 	);
 	try {
-		expect(await Effect.runPromise(owner.readFx("plain"))).toBe("plain-base@1");
+		expect(await Effect.runPromise(owner.readFx(U.plain))).toBe("plain-base@1");
 		expect(state.acquireFn).not.toHaveBeenCalled();
 		const [hero, input] = await Effect.runPromise(
 			Effect.all(
 				[
-					owner.readFx("hero"),
-					owner.readFx("input"),
+					owner.readFx(U.hero),
+					owner.readFx(U.input),
 				],
 				{
 					concurrency: "unbounded",
@@ -157,7 +195,7 @@ it("shares hero and input pixels while retaining full Material and media revisio
 			),
 		);
 		expect(hero).toBe(input);
-		expect(await Effect.runPromise(owner.readFx("hero"))).toBe(hero);
+		expect(await Effect.runPromise(owner.readFx(U.hero))).toBe(hero);
 		expect(state.acquireFn).toHaveBeenCalledExactlyOnceWith(
 			expect.objectContaining({
 				layout: "item",
@@ -173,10 +211,10 @@ it("shares hero and input pixels while retaining full Material and media revisio
 			glow: "glow@1",
 		});
 		fixture.reviseFn();
-		const revised = await Effect.runPromise(owner.readFx("hero"));
+		const revised = await Effect.runPromise(owner.readFx(U.hero));
 		expect(revised).not.toBe(hero);
 		fixture.replaceSourcesFn();
-		expect(await Effect.runPromise(owner.readFx("hero"))).not.toBe(revised);
+		expect(await Effect.runPromise(owner.readFx(U.hero))).not.toBe(revised);
 		expect(state.renderFx).toHaveBeenCalledTimes(3);
 		expect(state.acquireFn).toHaveBeenCalledTimes(1);
 	} finally {
@@ -196,8 +234,8 @@ it("keeps a shared capture alive for another reader and joins late native comple
 			host: document.createElement("div"),
 		}),
 	);
-	const hero = Effect.runFork(owner.readFx("hero"));
-	const input = Effect.runFork(owner.readFx("input"));
+	const hero = Effect.runFork(owner.readFx(U.hero));
+	const input = Effect.runFork(owner.readFx(U.input));
 	await vi.waitFor(() => expect(state.renderFx).toHaveBeenCalledTimes(1));
 	await Effect.runPromise(Fiber.interrupt(hero));
 	const heroExit = await Effect.runPromise(Fiber.await(hero));
@@ -223,6 +261,6 @@ it("keeps a shared capture alive for another reader and joins late native comple
 	const inputExit = await Effect.runPromise(Fiber.await(input));
 	expect(Exit.isFailure(inputExit) && Cause.hasInterruptsOnly(inputExit.cause)).toBe(true);
 	expect(state.closeFx).toHaveBeenCalledTimes(1);
-	const retiredRead = await Effect.runPromiseExit(owner.readFx("hero"));
+	const retiredRead = await Effect.runPromiseExit(owner.readFx(U.hero));
 	expect(Exit.isFailure(retiredRead) && Cause.hasInterruptsOnly(retiredRead.cause)).toBe(true);
 });

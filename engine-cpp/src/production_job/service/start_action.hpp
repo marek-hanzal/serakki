@@ -6,6 +6,6 @@
 namespace serakki {
 [[nodiscard]] std::expected<RuntimeJob, LineStartFailure>
 start_action(RuntimeDraft &draft, const BoardItemReference &reference, const GameConfig &config,
-             RuntimeIdentity &identity, ConditionEvaluator &conditions,
+             RuntimeIdAllocator &identity, ConditionEvaluator &conditions,
              MaterialAllocationScratch &materials, EngineProfile *profile = nullptr);
 } // namespace serakki

@@ -134,7 +134,8 @@ it("settles Detail close when publication replaces the Board and retires the nex
 			Effect.provideService(ProjectResourceUrls, {
 				openSessionFx: () =>
 					Effect.succeed({
-						readUrlFn: ({ resourceUid }: ProjectResourceUrls.Identity) => resourceUid,
+						readUrlFn: ({ resourceUid }: ProjectResourceUrls.Identity) =>
+							String(resourceUid),
 					}),
 			}),
 			Effect.provideService(ApplicationDiagnostics, {
@@ -275,7 +276,13 @@ it("settles Detail close when publication replaces the Board and retires the nex
 		});
 		const nextItem = published.resource.game.getViewFn().view.board?.actors[0];
 		if (nextItem === undefined) throw new Error("Published Board item is missing.");
-		expect(nextItem.id).not.toBe(firstItem.id);
+		expect([
+			published.resource.game.diagnosticSessionId,
+			nextItem.id,
+		]).not.toEqual([
+			first.resource.game.diagnosticSessionId,
+			firstItem.id,
+		]);
 		await act(async () => {
 			await Effect.runPromise(
 				readControlFn().openItemDetailFx({

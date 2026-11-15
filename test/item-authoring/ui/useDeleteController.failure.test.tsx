@@ -1,3 +1,4 @@
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 // @vitest-environment jsdom
 import { Cause, Effect } from "effect";
 import { act } from "react";
@@ -31,7 +32,7 @@ const composite = Cause.combine(Cause.fail(failure), Cause.die(new Error("Public
 it("keeps a local Rule-blocked preview mounted without admitting Safe or Force deletion", async () => {
 	fixture = await mountFn();
 	const project = projectFn();
-	const stone = project.config.itemById.get("stone");
+	const stone = project.config.itemById.get(6101);
 	if (stone === undefined) throw new Error("Missing rule owner.");
 	await act(async () => {
 		RendererAtomRegistry.set(StudioProjectAtom(project.projectId), {
@@ -44,7 +45,7 @@ it("keeps a local Rule-blocked preview mounted without admitting Safe or Force d
 						conditions: [
 							...stone.conditions,
 							{
-								uid: "condition:water-present",
+								uid: 6301,
 								title: "Water present",
 								root: RuleSchema.parse({
 									type: "range",
@@ -52,7 +53,7 @@ it("keeps a local Rule-blocked preview mounted without admitting Safe or Force d
 									query: {
 										selector: {
 											type: "item",
-											itemUid: "water",
+											itemUid: U.water,
 										},
 										distance: "any",
 									},
@@ -68,7 +69,7 @@ it("keeps a local Rule-blocked preview mounted without admitting Safe or Force d
 	expect(
 		readFn().blockers.some(
 			({ path, forceDeletable }) =>
-				path[0] === "items" && path[1] === stone.uid && !forceDeletable,
+				path[0] === "items" && path[1] === String(stone.uid) && !forceDeletable,
 		),
 	).toBe(true);
 	await act(async () => readFn().openFn(false));

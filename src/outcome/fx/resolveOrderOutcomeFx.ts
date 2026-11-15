@@ -30,7 +30,7 @@ export const resolveOrderOutcomeFx = Effect.fnUntraced(function* ({
 	readonly origin: BoardLocationSchema.Type;
 	readonly contextRuntime?: RuntimeSchema.Type;
 	readonly subject?: RuntimeItemSchema.Type;
-	readonly subjectItemId?: string;
+	readonly subjectItemId?: number;
 }) {
 	const runtime = yield* readRuntimeFx();
 

@@ -38,7 +38,7 @@ it("preserves the original canonical fatal with an unreadable relation in the er
 			},
 		});
 		session.failStopFn("tick", failure);
-		const capture = diagnostics.captureFn();
+		const capture = Effect.runSync(diagnostics.captureFx);
 		expect(session.getFatalErrorFn()?.cause).toBe(failure);
 		for (const record of capture.records) DiagnosticRecordSchema.parse(record);
 		expect(capture.records.at(-1)).toMatchObject({
@@ -54,7 +54,7 @@ it("preserves the original canonical fatal with an unreadable relation in the er
 			},
 		});
 		expect(capture.text.failure).toContain("Original product failure");
-		expect(capture.state.items).toHaveLength(session.getSnapshotFn().items.length);
+		expect(capture.checkpoint.state.items).toHaveLength(session.getSnapshotFn().items.length);
 	} finally {
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 		await Effect.runPromise(session.disposeWithoutSaveFx);

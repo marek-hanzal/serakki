@@ -14,7 +14,7 @@ export type GraphOperation = {
 			readonly data: ProductionLineSchema.Type;
 
 			/** Possible authored Self namespaces selected by the concrete use, independently of the author. */
-			readonly selfItemUids?: readonly string[];
+			readonly selfItemUids?: readonly number[];
 	  }
 	| {
 			readonly kind: "interaction";
@@ -25,7 +25,7 @@ export type GraphOperation = {
 			readonly data: InteractionBranchSchema.Type;
 			readonly interaction: Pick<InteractionSchema.Type, "uid" | "on" | "selector">;
 			readonly branch: InteractionSchema.Participant;
-			readonly selfItemUids: readonly string[];
+			readonly selfItemUids: readonly number[];
 	  }
 	| {
 			readonly kind: "interval";

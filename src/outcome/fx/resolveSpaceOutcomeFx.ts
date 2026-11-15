@@ -1,17 +1,16 @@
-import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { Effect } from "effect";
 import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import { match } from "ts-pattern";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 
 export const resolveSpaceOutcomeFx = Effect.fnUntraced(function* ({
 	outcome,
 	ownerItemId,
 }: {
-	readonly ownerItemId?: IdSchema.Type;
+	readonly ownerItemId?: RuntimeIdSchema.Type;
 	readonly outcome: Extract<
 		OutcomeSchema.Type,
 		{
@@ -57,9 +56,6 @@ export const resolveSpaceOutcomeFx = Effect.fnUntraced(function* ({
 			({ spaceUid }) =>
 				Effect.succeed({
 					type: "space",
-					space: readSpaceInstanceIdFn({
-						spaceUid,
-					}),
 					spaceUid,
 				} satisfies ResolvedOutcome.Space),
 		)

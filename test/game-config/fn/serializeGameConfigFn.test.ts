@@ -5,16 +5,18 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { encodeGameConfigJsonFn } from "~/game-config/fn/encodeGameConfigJsonFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids,
+	studioTestConfig,
+} from "~test/project-authoring/support/studioTestPayload";
 
 it("roundtrips a prepared catalog through canonical JSON without leaking mutable definitions", () => {
 	const source = GameConfigSchema.parse({
 		...studioTestConfig,
 		items: {
-			constructor: {
-				...timeConditions,
-				...studioTestConfig.items.water,
-				uid: "constructor",
+			999999: {
+				...studioTestConfig.items[StudioTestUids.water],
+				uid: 999999,
 			},
 		},
 	});
@@ -24,41 +26,39 @@ it("roundtrips a prepared catalog through canonical JSON without leaking mutable
 	expect(serialized).toEqual(source);
 	const decoded = GameConfigSchema.parse(JSON.parse(JSON.stringify(serialized)));
 	const restored = prepareGameConfigFn(decoded);
-	expect(restored.itemById.get("constructor")).toEqual(config.itemById.get("constructor"));
-	const item = Object.values(serialized.items).find(({ uid }) => uid === "constructor");
+	expect(restored.itemById.get(999999)).toEqual(config.itemById.get(999999));
+	const item = Object.values(serialized.items).find(({ uid }) => uid === 999999);
 	if (item === undefined) throw new Error("Missing own serialized definition.");
 	item.title = "Modified transport consumer";
-	item.artwork.materialUid = "another-material";
+	item.artwork.materialUid = 9000;
 	const placement = serialized.spaces?.[0]?.board[0];
 	if (placement === undefined) throw new Error("Missing nested template placement.");
 	placement.x = 1;
-	expect(config.itemById.get("constructor")?.title).toBe("Water");
+	expect(config.itemById.get(999999)?.title).toBe("Water");
 	expect(serializeGameConfigFn(config)).toEqual(source);
-	expect(Object.values(source.items).find(({ uid }) => uid === "constructor")?.title).toBe(
-		"Water",
-	);
+	expect(Object.values(source.items).find(({ uid }) => uid === 999999)?.title).toBe("Water");
 });
 
-it("encodes exact DTO JSON bytes with numeric catalog ordering, own prototype-looking UIDs and optional undefined", () => {
+it("encodes exact DTO JSON bytes with numeric catalog ordering, numeric UIDs and optional undefined", () => {
 	for (const optional of [
 		{
 			$schema: "https://serakki.test/schema.json",
 			music: {
-				defaultPlaylistUid: "start",
+				defaultPlaylistUid: 30001,
 
 				playlists: {
-					start: {
+					30001: {
 						title: "Start",
 						tracks: [
-							"theme",
+							30004,
 						],
 					},
 
-					late: {
+					30003: {
 						title: "Late",
 						tracks: [],
 					},
-					early: {
+					30002: {
 						title: "Early",
 						tracks: [],
 					},
@@ -85,15 +85,21 @@ it("encodes exact DTO JSON bytes with numeric catalog ordering, own prototype-lo
 			},
 			items: Object.fromEntries(
 				[
-					"water",
-					"10",
-					"constructor",
-					"2",
-					"toString",
-				].map((uid) => [
+					StudioTestUids.water,
+					10,
+					999999,
+					2,
+					99,
+				].map((uid, index) => [
 					uid,
 					{
-						...studioTestConfig.items.water,
+						...studioTestConfig.items[StudioTestUids.water],
+						...timeConditions({
+							daytime: 40000 + index * 4,
+							daytimeRuleSet: 40001 + index * 4,
+							nighttime: 40002 + index * 4,
+							nighttimeRuleSet: 40003 + index * 4,
+						}),
 						uid,
 						keywords: optional.keywords,
 					},
@@ -122,16 +128,16 @@ it("encodes exact DTO JSON bytes with numeric catalog ordering, own prototype-lo
 		const order = [
 			"2",
 			"10",
-			"water",
-			"constructor",
-			"toString",
+			"99",
+			String(StudioTestUids.water),
+			"999999",
 		];
 		expect(Object.keys(serialized.items)).toEqual(order);
 		if (serialized.music?.playlists !== undefined)
 			expect(Object.keys(serialized.music.playlists)).toEqual([
-				"start",
-				"late",
-				"early",
+				"30001",
+				"30002",
+				"30003",
 			]);
 		const objects: object[] = [
 			serialized,
@@ -160,7 +166,7 @@ it("encodes exact DTO JSON bytes with numeric catalog ordering, own prototype-lo
 			...materialFields,
 			uid,
 		};
-		const changed = reordered.itemById.get("constructor");
+		const changed = reordered.itemById.get(999999);
 		if (changed === undefined) throw new Error("Missing own Item.");
 		const { materialUid, ...artwork } = changed.artwork;
 		changed.artwork = {
@@ -170,7 +176,7 @@ it("encodes exact DTO JSON bytes with numeric catalog ordering, own prototype-lo
 		expect(encodeGameConfigJsonFn(reordered)).toBe(encoded);
 		const decoded = GameConfigSchema.parse(JSON.parse(encoded));
 		expect(Object.keys(decoded.items)).toEqual(order);
-		expect(prepareGameConfigFn(decoded).itemById.get("constructor")?.uid).toBe("constructor");
+		expect(prepareGameConfigFn(decoded).itemById.get(999999)?.uid).toBe(999999);
 		expect(config).toEqual(before);
 	}
 });

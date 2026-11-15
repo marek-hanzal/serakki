@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { MusicPlaylistSchema } from "~/game-config/schema/MusicPlaylistSchema";
 
 /** Authored project Music behavior independent of the Music resource library. */
@@ -10,7 +11,7 @@ export const MusicSchema = z
 			"Playlist selected for a new game and initial package playback. Omit it to start in silence.",
 		),
 		playlists: z
-			.record(IdSchema, MusicPlaylistSchema)
+			.record(IdKeySchema, MusicPlaylistSchema)
 			.describe(
 				"Playlists keyed by immutable UID. Every playlist can be selected by a Playlist outcome, including without a default.",
 			),

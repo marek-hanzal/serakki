@@ -41,7 +41,7 @@ export const StudioItemSearchThumbnail = ({
 			() => (
 				<StudioItemSelectedThumbnail
 					className={className}
-					materialUid={item?.artwork.materialUid ?? ""}
+					materialUid={item?.artwork.materialUid ?? 0}
 				/>
 			),
 		)
@@ -52,7 +52,7 @@ export const StudioItemSearchThumbnail = ({
 			() => (
 				<StudioItemThumbnail
 					className={className}
-					materialUid=""
+					materialUid={0}
 				/>
 			),
 		)

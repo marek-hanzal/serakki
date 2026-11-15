@@ -1,3 +1,4 @@
+import { JobTestUids } from "~test/production-job/support/jobTestConfig";
 import { Cause, Effect, Exit } from "effect";
 import { describe, expect, it } from "vitest";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -15,6 +16,7 @@ import {
 	liveOwnerFn,
 	runRunnablePathsFn,
 	runtimeFn,
+	RunnableIds,
 } from "./resolveJobRunnableFx.snapshot.test/fixture";
 
 describe("active-job pinned snapshot resolution", () => {
@@ -24,20 +26,20 @@ describe("active-job pinned snapshot resolution", () => {
 			items: [],
 			error: {
 				_tag: "ItemNotFoundError",
-				itemId: "owner",
+				itemId: RunnableIds.owner,
 			},
 		},
 		{
 			name: "missing Production",
 			items: [
-				itemFn("owner", {
-					...config.items.forge,
+				itemFn(RunnableIds.owner, {
+					...config.items[JobTestUids.forge],
 					production: undefined,
 				}),
 			],
 			error: {
 				_tag: "ProductionLineNotFoundError",
-				itemId: "owner",
+				itemId: RunnableIds.owner,
 				productionUid: job.productionUid,
 			},
 		},
@@ -60,8 +62,8 @@ describe("active-job pinned snapshot resolution", () => {
 					job,
 					{
 						...job,
-						id: "later",
-						ownerItemId: "missing-later",
+						id: RunnableIds.later,
+						ownerItemId: RunnableIds.missingLater,
 					},
 				],
 				runtime,
@@ -87,19 +89,19 @@ describe("active-job pinned snapshot resolution", () => {
 	it("returns batch entries in input order with distinct owner availability", () => {
 		const later = {
 			...job,
-			id: "job:a",
-			ownerItemId: "blocked",
+			id: RunnableIds.jobA,
+			ownerItemId: RunnableIds.blocked,
 		};
 		const runtime = runtimeFn(
 			[
 				itemFn(),
-				itemFn("blocked", {
-					...config.items.forge,
+				itemFn(RunnableIds.blocked, {
+					...config.items[JobTestUids.forge],
 					production: {
-						...config.items.forge.production!,
-						lines: config.items.forge.production!.lines.map((line) => ({
+						...config.items[JobTestUids.forge].production!,
+						lines: config.items[JobTestUids.forge].production!.lines.map((line) => ({
 							...line,
-							runWhile: "condition:nighttime",
+							runWhile: 1003,
 						})),
 					},
 				}),
@@ -127,11 +129,11 @@ describe("active-job pinned snapshot resolution", () => {
 			...result,
 		]).toEqual([
 			[
-				"job:z",
+				RunnableIds.jobZ,
 				true,
 			],
 			[
-				"job:a",
+				RunnableIds.jobA,
 				false,
 			],
 		]);
@@ -148,14 +150,16 @@ describe("active-job pinned snapshot resolution", () => {
 			};
 			const runtime = runtimeFn(
 				[
-					itemFn("owner", {
-						...config.items.forge,
+					itemFn(RunnableIds.owner, {
+						...config.items[JobTestUids.forge],
 						production: {
-							...config.items.forge.production!,
-							lines: config.items.forge.production!.lines.map((line) => ({
-								...line,
-								runWhile: enable ? "condition:daytime" : "condition:nighttime",
-							})),
+							...config.items[JobTestUids.forge].production!,
+							lines: config.items[JobTestUids.forge].production!.lines.map(
+								(line) => ({
+									...line,
+									runWhile: enable ? 1001 : 1003,
+								}),
+							),
 						},
 					}),
 				],
@@ -201,7 +205,7 @@ describe("active-job pinned snapshot resolution", () => {
 
 	it("rebuilds each batch from its exact Runtime while unchanged owners see nearby Board changes", () => {
 		const owner = liveOwnerFn();
-		const near = itemFn("water", config.items.water, {
+		const near = itemFn(RunnableIds.water, config.items[JobTestUids.water], {
 			...board,
 			position: {
 				x: 1,
@@ -228,7 +232,7 @@ describe("active-job pinned snapshot resolution", () => {
 		const disabled = runtimeFn([
 			owner,
 			near,
-			itemFn("tool", config.items.tool, {
+			itemFn(RunnableIds.tool, config.items[JobTestUids.tool], {
 				...board,
 				position: {
 					x: 2,

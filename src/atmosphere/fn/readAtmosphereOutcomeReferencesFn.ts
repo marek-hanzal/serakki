@@ -1,3 +1,4 @@
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -5,7 +6,10 @@ import { isMatching } from "ts-pattern";
 import { readItemOutcomeEntriesFn } from "~/game-config-validation/fn/readItemOutcomeEntriesFn";
 
 /** Exact Item Outcome leaves with guarded Atmosphere references. */
-export const readAtmosphereOutcomeReferencesFn = (config: GameConfig, atmosphereUid: string) => {
+export const readAtmosphereOutcomeReferencesFn = (
+	config: GameConfig,
+	atmosphereUid: IdSchema.Type,
+) => {
 	const owners = [
 		...[
 			...config.itemById.values(),

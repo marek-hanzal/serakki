@@ -25,5 +25,5 @@ export const readRuntimeStateFieldsFn = (runtime: RuntimeSchema.Type) =>
 			: {
 					previousSpace: runtime.previousSpace,
 				}),
-		spaceUidByInstance: runtime.spaceUidByInstance,
+		spaces: runtime.spaces,
 	}) satisfies Omit<StateSchema.Type, "items" | "jobs">;

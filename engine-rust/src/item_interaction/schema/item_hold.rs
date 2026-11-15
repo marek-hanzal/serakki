@@ -4,6 +4,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ItemHold {
-    pub item_id: String,
-    pub hold_id: String,
+    #[serde(deserialize_with = "crate::runtime_identity::deserialize_runtime_id")]
+    pub item_id: u64,
+    #[serde(deserialize_with = "crate::runtime_identity::deserialize_runtime_id")]
+    pub hold_id: u64,
 }

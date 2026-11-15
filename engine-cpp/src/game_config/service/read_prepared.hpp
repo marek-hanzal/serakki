@@ -11,10 +11,9 @@ namespace serakki {
 // by its owning operation; skipped alternatives never pass through this boundary.
 template <typename T>
 [[nodiscard]] const T &read_prepared(const std::expected<T, ProgramDiagnostic> &value,
-                                     const GameConfig &config) {
+                                     const GameConfig &) {
     if (!value) {
-        throw EngineError(ErrorCode::invalid_runtime,
-                          std::string(config.symbols().text(value.error().message)));
+        throw EngineError(ErrorCode::invalid_runtime, value.error().message);
     }
     return *value;
 }

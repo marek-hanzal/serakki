@@ -9,7 +9,7 @@ export const ItemLogicDetail = ({
 	selectedUid,
 }: {
 	readonly item: ItemSchema.Type;
-	readonly selectedUid?: string;
+	readonly selectedUid?: number;
 }) => {
 	const condition = item.conditions.find(({ uid }) => uid === selectedUid);
 	return condition === undefined ? (

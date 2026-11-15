@@ -1,3 +1,4 @@
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
@@ -36,7 +37,7 @@ it("reuses authoring tokens from empty collections and focused reads without par
 	const space = await client.callTool({
 		name: "space_read",
 		arguments: {
-			spaceUid: "initial",
+			spaceUid: U.initial,
 			format: "json",
 		},
 	});
@@ -54,13 +55,13 @@ it("reuses authoring tokens from empty collections and focused reads without par
 		name: "edit_space_cells",
 		arguments: jsonToolInputFn({
 			token: spaceReceipt.token,
-			spaceUid: "initial",
+			spaceUid: U.initial,
 			changes: [
 				{
 					type: "place",
 					x: 0,
 					y: 0,
-					itemUid: "water",
+					itemUid: U.water,
 				},
 			],
 		}),
@@ -71,11 +72,11 @@ it("reuses authoring tokens from empty collections and focused reads without par
 	});
 	expect(readMcpReceiptTokenFn(edit)).not.toBe(token);
 	const project = await Effect.runPromise(repository.readProjectFx(projectId));
-	expect(project?.config.spaces.find(({ uid }) => uid === "initial")?.board).toEqual([
+	expect(project?.config.spaces.find(({ uid }) => uid === U.initial)?.board).toEqual([
 		{
 			x: 0,
 			y: 0,
-			itemUid: "water",
+			itemUid: U.water,
 		},
 	]);
 });

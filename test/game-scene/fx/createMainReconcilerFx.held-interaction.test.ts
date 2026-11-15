@@ -1,7 +1,5 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-
 import {
 	boardLocation,
 	createActor,
@@ -11,6 +9,19 @@ import {
 	projectionProbeState,
 	transition,
 } from "./createMainReconcilerFx.test/fixture";
+const ActorIds = {
+	incoming: 10008,
+	held: 10009,
+};
+
+const Uids = {
+	result: 1017,
+	interactionTest: 1018,
+};
+
+const SurfaceIds = {
+	home: 9001,
+};
 
 describe("held Move interaction target", () => {
 	it.each([
@@ -19,8 +30,8 @@ describe("held Move interaction target", () => {
 	] as const)(
 		"projects %s into the held gesture while incoming travel targets the original cell",
 		(effect) => {
-			const source = createItem("incoming", boardLocation);
-			const target = createItem("held", {
+			const source = createItem(ActorIds.incoming, boardLocation);
+			const target = createItem(ActorIds.held, {
 				...boardLocation,
 				position: {
 					x: 1,
@@ -36,7 +47,7 @@ describe("held Move interaction target", () => {
 			});
 			Effect.runSync(harness.store.setActorFx(targetActor));
 			const replacement = createItem(target.id, target.location, {
-				itemUid: "result",
+				itemUid: Uids.result,
 			});
 			projectionProbeState.main =
 				effect === "replace"
@@ -51,16 +62,14 @@ describe("held Move interaction target", () => {
 						[
 							{
 								type: "item:interacted",
-								space: readSpaceInstanceIdFn({
-									spaceUid: "home",
-								}),
+								space: SurfaceIds.home,
 								sourceItemId: source.id,
 								sourceItemUid: source.itemUid,
 								targetItemId: target.id,
 								targetItemUid: target.itemUid,
 								via: "move",
 								on: "apply" as const,
-								interactionUid: "interaction:test",
+								interactionUid: Uids.interactionTest,
 							},
 						],
 						{

@@ -166,7 +166,10 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 														? Effect.void
 														: removeStagingFx(directory),
 											);
-											const target = path.join(directory, resource.uid);
+											const target = path.join(
+												directory,
+												String(resource.uid),
+											);
 											yield* fileSystem
 												.writeFile(target, generated.resource.bytes)
 												.pipe(Effect.uninterruptible);

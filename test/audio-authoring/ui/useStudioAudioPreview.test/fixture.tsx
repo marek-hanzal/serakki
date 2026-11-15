@@ -24,6 +24,10 @@ import { StudioProjectProvider } from "~/authoring-session/ui/StudioProjectProvi
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { readProjectResourceUrlFn } from "~/project-resource/fn/readProjectResourceUrlFn";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
+const Uids = {
+	track: 6011,
+	other: 6013,
+};
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -32,26 +36,26 @@ export let registry: AtomRegistry.AtomRegistry;
 export let loaded: ProjectPayloadSchema.Type;
 export let preview: useStudioAudioPreview.Output;
 const mediaUrls = new Map<string, MediaUrl>();
-const mediaKeyFn = (resourceUid: string, version: string) =>
+const mediaKeyFn = (resourceUid: number, version: string) =>
 	JSON.stringify([
 		resourceUid,
 		version,
 	]);
-export const setMediaUrlFn = (resourceUid: string, url: MediaUrl, version = "1") => {
+export const setMediaUrlFn = (resourceUid: number, url: MediaUrl, version = "1") => {
 	mediaUrls.set(mediaKeyFn(resourceUid, version), url);
 };
 export const resourceFn = (
-	uid: string,
+	entry: Pick<ProjectResourceSchema.Type, "uid" | "title">,
 	version = "1",
 	type: "music" | "sfx" = "music",
 ): ProjectResourceSchema.Type => ({
-	uid,
+	uid: entry.uid,
 	version,
 	type,
-	title: uid,
+	title: entry.title,
 	size: 100,
 });
-export const urlFn = (resourceUid: string, version = "1") =>
+export const urlFn = (resourceUid: number, version = "1") =>
 	readProjectResourceUrlFn({
 		apiBaseUrl: "http://localhost/api",
 		projectId: "preview-project",
@@ -95,7 +99,7 @@ export const publishResourcesFn = (resources: ProjectPayloadSchema.Type["resourc
 			},
 		}),
 	);
-export const playFn = async (uid = "track") => {
+export const playFn = async (uid = Uids.track) => {
 	await act(async () => preview.togglePlaybackFn(uid));
 	return AudioStub.instances.at(-1)!;
 };
@@ -147,8 +151,14 @@ beforeEach(() => {
 		},
 		config: prepareGameConfigFn(studioTestConfig),
 		resources: [
-			resourceFn("track"),
-			resourceFn("other"),
+			resourceFn({
+				uid: Uids.track,
+				title: "track",
+			}),
+			resourceFn({
+				uid: Uids.other,
+				title: "other",
+			}),
 		],
 	};
 	AudioStub.instances = [];

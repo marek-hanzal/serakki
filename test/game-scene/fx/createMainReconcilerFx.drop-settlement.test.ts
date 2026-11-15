@@ -3,7 +3,6 @@ import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
-
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import { createBoardTransitionPresenterFx } from "~/game-scene/fx/createBoardTransitionPresenterFx";
@@ -17,6 +16,25 @@ import {
 	projectionProbeState,
 	transition,
 } from "./createMainReconcilerFx.test/fixture";
+const ActorIds = {
+	swapSource: 10004,
+	swapTarget: 10005,
+	interactionResult: 10006,
+	expiredSource: 10007,
+};
+
+const Uids = {
+	interactionMoveContact: 1015,
+	interactionReplace: 1016,
+};
+
+const Revisions = {
+	swappedSource: 20001,
+	swappedTarget: 20002,
+	sourceBefore: 20003,
+	targetBefore: 20004,
+	committed: 20005,
+};
 
 describe("main reconciliation / drop settlement", () => {
 	it.each([
@@ -32,7 +50,7 @@ describe("main reconciliation / drop settlement", () => {
 		const contact = kind === "swap taken over by Move contact";
 		const consumed = kind === "consumed swap target";
 		const lifted = kind === "lifted swap" || superseded || consumed || contact;
-		const source = createItem("runtime:swap-source", boardLocation);
+		const source = createItem(ActorIds.swapSource, boardLocation);
 		const destination = {
 			...boardLocation,
 			position: {
@@ -40,7 +58,7 @@ describe("main reconciliation / drop settlement", () => {
 				y: 0,
 			},
 		};
-		const target = createItem("runtime:swap-target", destination);
+		const target = createItem(ActorIds.swapTarget, destination);
 		const actor = createActor(source);
 		const targetActor = createActor(target);
 		const harness = createReconcilerHarness({
@@ -119,7 +137,7 @@ describe("main reconciliation / drop settlement", () => {
 				swapTarget: lifted ? targetActor : undefined,
 			}),
 		);
-		const replacement = createItem("runtime:interaction-result", destination);
+		const replacement = createItem(ActorIds.interactionResult, destination);
 		projectionProbeState.main = swap
 			? [
 					createItem(source.id, destination),
@@ -183,7 +201,7 @@ describe("main reconciliation / drop settlement", () => {
 						targetItemUid: source.itemUid,
 						via: "move",
 						on: "apply",
-						interactionUid: "interaction:move-contact",
+						interactionUid: Uids.interactionMoveContact,
 					},
 				],
 				{
@@ -202,31 +220,31 @@ describe("main reconciliation / drop settlement", () => {
 						kind: "swap",
 						source: {
 							itemId: source.id,
-							revision: "swapped-source",
+							revision: Revisions.swappedSource,
 							previousLocation: boardLocation,
 							location: destination,
 						},
 						target: {
 							itemId: target.id,
-							revision: "swapped-target",
+							revision: Revisions.swappedTarget,
 							previousLocation: destination,
 							location: boardLocation,
 						},
 					}
 				: {
 						kind: "interaction",
-						interactionUid: "interaction:replace",
+						interactionUid: Uids.interactionReplace,
 						on: "apply",
 						source: {
 							itemId: source.id,
-							previousRevision: "source:before",
+							previousRevision: Revisions.sourceBefore,
 							previousLocation: boardLocation,
 							current: null,
 						},
 						target: {
 							itemId: target.id,
 							itemUid: target.itemUid,
-							previousRevision: "target:before",
+							previousRevision: Revisions.targetBefore,
 							previousLocation: destination,
 							current: null,
 						},
@@ -278,7 +296,7 @@ describe("main reconciliation / drop settlement", () => {
 	] as const)(
 		"does not reclaim a %s source after late %s settlement",
 		async (retirement, resultKind) => {
-			const source = createItem("runtime:expired-source", boardLocation);
+			const source = createItem(ActorIds.expiredSource, boardLocation);
 			const actor = createActor(source);
 			const harness = createReconcilerHarness({
 				actor,
@@ -373,7 +391,7 @@ describe("main reconciliation / drop settlement", () => {
 					: {
 							kind: "move",
 							itemId: source.id,
-							revision: "committed",
+							revision: Revisions.committed,
 							previousLocation: boardLocation,
 							location: destination,
 						},

@@ -41,8 +41,8 @@ export const checkRuntimeJobsFn = ({
 	if (runtime.jobs.length === 0) return [];
 	const owners =
 		preparedOwners?.runtime === runtime ? preparedOwners.byId : readJobOwnersFn(runtime);
-	const firstJobs = new Map<string, JobSchema.Type>();
-	const jobsByOwner = new Map<string, string[]>();
+	const firstJobs = new Map<number, JobSchema.Type>();
+	const jobsByOwner = new Map<number, number[]>();
 	for (const job of runtime.jobs) {
 		if (!firstJobs.has(job.id)) firstJobs.set(job.id, job);
 		const ids = jobsByOwner.get(job.ownerItemId);
@@ -57,7 +57,7 @@ export const checkRuntimeJobsFn = ({
 	const multipleIssues: JobOwnerMultipleActiveIssueSchema.Type[] = [];
 	const lineIssues: JobLineMissingIssueSchema.Type[] = [];
 	const timeIssues: JobTimeInvalidIssueSchema.Type[] = [];
-	const seen = new Set<string>();
+	const seen = new Set<number>();
 	for (const entry of runtime.jobs) {
 		if (seen.has(entry.id))
 			duplicateIssues.push({

@@ -1,35 +1,92 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import {
+	InteractionTestUids as U,
+	interactionCheckpointFn,
+	exactDropCommandFn,
+} from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
-import { exactDropCommandFn } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
-
-const home = readSpaceInstanceIdFn({
-	spaceUid: "home",
-});
-const baseItem = (uid: string) => ({
-	...timeConditions,
+const L = {
+	child: 18,
+	material: 19,
+	childMaterial: 308,
+	stockMaterial: 309,
+	childArtwork: 409,
+	stockArtwork: 410,
+	interaction: 601,
+	charge: 701,
+	oldEnergy: 702,
+	coincidental: 703,
+	removed: 704,
+	newEnergy: 705,
+	newCounter: 706,
+	sourceLine: 801,
+	targetLine: 802,
+	childLine: 803,
+	sourcePhase: 901,
+	targetPhase: 902,
+	resultPhase: 903,
+	sourceInterval: 904,
+} as const;
+const R = {
+	source: {
+		id: 1001,
+		revision: 2001,
+	},
+	target: {
+		id: 1002,
+		revision: 2002,
+	},
+	child: {
+		id: 1003,
+		revision: 2003,
+	},
+	unrelated: {
+		id: 1004,
+		revision: 2004,
+	},
+	stock: {
+		id: 1005,
+		revision: 2005,
+	},
+	sourceStock: {
+		id: 1006,
+		revision: 2006,
+	},
+	targetStock: {
+		id: 1007,
+		revision: 2007,
+	},
+	sourceJob: 3001,
+	targetJob: 3002,
+	unrelatedJob: 3003,
+	childJob: 3004,
+	sourceInventory: 2,
+	targetInventory: 3,
+} as const;
+const home = 1;
+const baseItem = (uid: number, title: string, materialUid: number) => ({
 	ui: "detail" as const,
 	trigger: "open" as const,
+	conditions: [],
 	uid,
-	title: uid,
+	title,
 	artwork: {
 		scale: 0.8,
-		materialUid: `artwork:${uid}`,
+		materialUid,
 	},
 });
-const production = (uid: string) => ({
+const production = (uid: number, title: string) => ({
 	lines: [
 		{
-			uid: `line:${uid}`,
-			title: uid,
+			uid,
+			title,
 			input: [
 				{
 					type: "materials" as const,
@@ -37,7 +94,7 @@ const production = (uid: string) => ({
 						distance: "far" as const,
 						selector: {
 							type: "item" as const,
-							itemUid: "material",
+							itemUid: L.material,
 						},
 					},
 					quantity: 1,
@@ -47,7 +104,7 @@ const production = (uid: string) => ({
 				type: "sequence",
 				outcome: [],
 			},
-			runtimeMs: 1_000,
+			runtimeMs: 1000,
 			ui: "default" as const,
 		},
 	],
@@ -71,40 +128,40 @@ const createLifecycleConfig = ({
 		groups: [],
 		counters: [
 			{
-				uid: "charge",
+				uid: L.charge,
 				title: "Charge",
 			},
 			{
-				uid: "old-energy",
+				uid: L.oldEnergy,
 				title: "Energy",
 			},
 			{
-				uid: "coincidental",
+				uid: L.coincidental,
 				title: "Shared charge",
 			},
 			{
-				uid: "removed",
+				uid: L.removed,
 				title: "Removed",
 			},
 			{
-				uid: "new-energy",
+				uid: L.newEnergy,
 				title: "Renamed player label",
 			},
 			{
-				uid: "new",
+				uid: L.newCounter,
 				title: "New",
 			},
 		],
 		materials: [
-			"source",
-			"target",
-			"child",
-			"result",
-			"material",
-		].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
+			createTestMaterial(U.sourceMaterial, U.sourceArtwork),
+			createTestMaterial(U.targetMaterial, U.targetArtwork),
+			createTestMaterial(U.resultMaterial, U.resultArtwork),
+			createTestMaterial(L.childMaterial, L.childArtwork),
+			createTestMaterial(L.stockMaterial, L.stockArtwork),
+		],
 		atmospheres: [
 			{
-				uid: "atmosphere:default",
+				uid: U.atmosphere,
 				title: "Default",
 				lighting: {
 					shadowCapacity: 1,
@@ -114,7 +171,7 @@ const createLifecycleConfig = ({
 		],
 		cursors: {},
 		resources: {
-			hero: "hero",
+			hero: U.hero,
 		},
 		meta: {
 			id: "game:interactions-lifecycle",
@@ -126,26 +183,26 @@ const createLifecycleConfig = ({
 		},
 		start: {
 			time: 720,
-			currentSpaceUid: "home",
+			currentSpaceUid: U.home,
 			initialSpaceUids: [
-				"home",
+				U.home,
 			],
 		},
 		items: {
-			source: {
-				...baseItem("source"),
+			[U.source]: {
+				...baseItem(U.source, "Source", U.sourceMaterial),
 				...(sourceProducer
 					? {
-							production: production("source"),
+							production: production(L.sourceLine, "Source"),
 						}
 					: {}),
 				interactions: [
 					{
-						uid: "lifecycle-interactions",
+						uid: L.interaction,
 						on: "apply",
 						selector: {
 							type: "item",
-							itemUid: "target",
+							itemUid: U.target,
 						},
 						dragged: {
 							type: "sequence",
@@ -170,7 +227,7 @@ const createLifecycleConfig = ({
 											effect === "replace"
 												? {
 														type: "replace",
-														itemUid: "result",
+														itemUid: U.result,
 													}
 												: {
 														type: "remove",
@@ -181,11 +238,11 @@ const createLifecycleConfig = ({
 					},
 				],
 			},
-			target: {
-				...baseItem("target"),
+			[U.target]: {
+				...baseItem(U.target, "Target", U.targetMaterial),
 				...(targetProducer
 					? {
-							production: production("target"),
+							production: production(L.targetLine, "Target"),
 						}
 					: {}),
 				...(targetDurationMs === undefined
@@ -193,7 +250,7 @@ const createLifecycleConfig = ({
 					: {
 							interval: [
 								{
-									uid: "phase",
+									uid: L.targetPhase,
 									intervalMs: targetDurationMs,
 									type: "sequence",
 									outcome: [],
@@ -201,19 +258,19 @@ const createLifecycleConfig = ({
 							],
 						}),
 			},
-			child: {
-				...baseItem("child"),
-				production: production("child"),
+			[L.child]: {
+				...baseItem(L.child, "Child", L.childMaterial),
+				production: production(L.childLine, "Child"),
 			},
-			material: baseItem("material"),
-			result: {
-				...baseItem("result"),
+			[L.material]: baseItem(L.material, "Material", L.stockMaterial),
+			[U.result]: {
+				...baseItem(U.result, "Result", U.resultMaterial),
 				...(resultDurationMs === undefined
 					? {}
 					: {
 							interval: [
 								{
-									uid: "phase",
+									uid: L.resultPhase,
 									intervalMs: resultDurationMs,
 									type: "sequence",
 									outcome: [],
@@ -224,22 +281,25 @@ const createLifecycleConfig = ({
 		},
 		spaces: [
 			{
-				uid: "home",
+				uid: U.home,
 				title: "home",
 				width: 6,
 				height: 2,
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: U.atmosphere,
 				board: [],
 			},
 		],
 	});
 const boardItem = (
-	id: string,
-	itemUid: string,
+	reference: {
+		readonly id: number;
+		readonly revision: number;
+	},
+	itemUid: number,
 	x: number,
 	space = home,
 ): StateSchema.Type["items"][number] => ({
-	id,
+	...reference,
 	itemUid,
 	location: {
 		space,
@@ -256,25 +316,30 @@ const stateFn = (items: StateSchema.Type["items"]): StateSchema.Type => ({
 	},
 	time: 720,
 	currentSpace: home,
-	spaceUidByInstance: {
-		[home]: "home",
-	},
+	spaces: [
+		{
+			id: home,
+			ownerId: 0,
+			creatingDef: U.home,
+			activeDef: U.home,
+		},
+	],
 	items,
 	jobs: [],
 });
-const jobFn = (ownerItemId: string, uid: string) => ({
-	id: `job:${ownerItemId}`,
+const jobFn = (id: number, ownerItemId: number, productionUid: number) => ({
+	id,
 	ownerItemId,
-	productionUid: `line:${uid}`,
-	durationMs: 1_000,
-	remainingMs: 1_000,
+	productionUid,
+	durationMs: 1000,
+	remainingMs: 1000,
 });
 const attemptInteractionFx = () =>
 	Effect.gen(function* () {
 		const before = yield* readRuntimeFx();
-		const source = before.items.find((item) => item.id === "runtime:source");
-		const target = before.items.find((item) => item.id === "runtime:target");
-		if (source === undefined || target === undefined)
+		const source = before.items.find((item) => item.id === R.source.id);
+		const target = before.items.find((item) => item.id === R.target.id);
+		if (!source || !target)
 			return yield* Effect.die(new Error("Expected interaction participants."));
 		const attempt = yield* dropItemFx(exactDropCommandFn(source, target));
 		return {
@@ -284,7 +349,6 @@ const attemptInteractionFx = () =>
 			events: (yield* (yield* CommittedTransitionsFx).read).events,
 		};
 	});
-
 it("allows a busy Apply source to change Counters and relocate or retire without settling paid work", () => {
 	for (const action of [
 		"consume",
@@ -295,22 +359,22 @@ it("allows a busy Apply source to change Counters and relocate or retire without
 			sourceProducer: true,
 		});
 
-		config.items.source.counters = [
+		config.items[U.source].counters = [
 			{
-				uid: "charge",
+				uid: L.charge,
 				initial: 5,
 				min: 0,
 				max: 10,
 			},
 		];
-		const branch = config.items.source.interactions?.[0]?.dragged;
+		const branch = config.items[U.source].interactions?.[0]?.dragged;
 		if (branch?.type !== "sequence") throw new Error("Expected source Sequence.");
 		branch.outcome.unshift({
 			type: "counter",
-			counterUid: "charge",
+			counterUid: L.charge,
 			delta: -1,
 		});
-		const recipe = config.items.source.production?.lines[0];
+		const recipe = config.items[U.source].production?.lines[0];
 		if (recipe === undefined) throw new Error("Expected source Production.");
 		recipe.outcome = {
 			type: "sequence",
@@ -318,7 +382,7 @@ it("allows a busy Apply source to change Counters and relocate or retire without
 				{
 					type: "item",
 					subject: "item",
-					itemUid: "result",
+					itemUid: U.result,
 					placement: "drop",
 					quantity: {
 						min: 1,
@@ -329,32 +393,32 @@ it("allows a busy Apply source to change Counters and relocate or retire without
 		};
 		const state = stateFn([
 			{
-				...boardItem("runtime:source", "source", 0),
+				...boardItem(R.source, U.source, 0),
 				counters: {
-					charge: {
+					[L.charge]: {
 						min: 0,
 						max: 10,
 						value: 5,
 					},
 				},
 			},
-			boardItem("runtime:target", "target", 3),
+			boardItem(R.target, U.target, 3),
 		]);
 		state.jobs = [
-			jobFn("runtime:source", "source"),
+			jobFn(R.sourceJob, R.source.id, L.sourceLine),
 		];
 		const result = Effect.runSync(
 			attemptInteractionFx().pipe(
 				useGameFx({
 					config,
-					state,
+					checkpoint: interactionCheckpointFn(state),
 				}),
 			),
 		);
 		expect(result.attempt.kind).toBe("interaction");
-		const source = result.after.items.find(({ id }) => id === "runtime:source");
+		const source = result.after.items.find(({ id }) => id === R.source.id);
 		if (action === "use") {
-			expect(source?.counters?.charge?.value).toBe(4);
+			expect(source?.counters?.[L.charge]?.value).toBe(4);
 			expect(source?.location).not.toEqual(result.before.items[0].location);
 			expect(result.after.jobs).toEqual(result.before.jobs);
 		} else {
@@ -363,7 +427,7 @@ it("allows a busy Apply source to change Counters and relocate or retire without
 			expect(result.events).toContainEqual(
 				expect.objectContaining({
 					type: "job:aborted",
-					jobId: "job:runtime:source",
+					jobId: R.sourceJob,
 					reason: "owner-removed",
 				}),
 			);
@@ -372,7 +436,7 @@ it("allows a busy Apply source to change Counters and relocate or retire without
 					type: "item:removed",
 					snapshot: expect.objectContaining({
 						counters: {
-							charge: {
+							[L.charge]: {
 								min: 0,
 								max: 10,
 								value: 4,
@@ -384,33 +448,32 @@ it("allows a busy Apply source to change Counters and relocate or retire without
 		}
 		expect(result.events.some(({ type }) => type === "job:completed")).toBe(false);
 		expect(
-			result.after.items.some(({ item }) => item.uid === "material" || item.uid === "result"),
+			result.after.items.some(({ item }) => item.uid === L.material || item.uid === U.result),
 		).toBe(false);
 	}
 });
 
 it("destroys a removed source's Inventory work while preserving unrelated paid work", () => {
-	const inventory = readSpaceInstanceIdFn({
-		spaceUid: "home",
-		ownerItemId: "runtime:source",
-	});
+	const inventory = R.sourceInventory;
 	const state = stateFn([
 		{
-			...boardItem("runtime:source", "source", 0),
-			inventories: {
-				home: inventory,
-			},
+			...boardItem(R.source, U.source, 0),
 		},
-		boardItem("runtime:target", "target", 1),
-		boardItem("runtime:unrelated", "child", 2),
-		boardItem("runtime:child", "child", 0, inventory),
+		boardItem(R.target, U.target, 1),
+		boardItem(R.unrelated, L.child, 2),
+		boardItem(R.child, L.child, 0, inventory),
 	]);
-	state.spaceUidByInstance[inventory] = "home";
+	state.spaces.push({
+		id: inventory,
+		ownerId: R.source.id,
+		creatingDef: U.home,
+		activeDef: U.home,
+	});
 	state.currentSpace = inventory;
 	state.jobs = [
-		jobFn("runtime:unrelated", "child"),
-		jobFn("runtime:child", "child"),
-		jobFn("runtime:source", "source"),
+		jobFn(R.unrelatedJob, R.unrelated.id, L.childLine),
+		jobFn(R.childJob, R.child.id, L.childLine),
+		jobFn(R.sourceJob, R.source.id, L.sourceLine),
 	];
 	const result = Effect.runSync(
 		attemptInteractionFx().pipe(
@@ -418,21 +481,26 @@ it("destroys a removed source's Inventory work while preserving unrelated paid w
 				config: createLifecycleConfig({
 					sourceProducer: true,
 				}),
-				state,
+				checkpoint: interactionCheckpointFn(state),
 			}),
 		),
 	);
 	expect(result.attempt.kind).toBe("interaction");
 	expect(result.after.items.map(({ id }) => id)).toEqual([
-		"runtime:target",
-		"runtime:unrelated",
+		R.target.id,
+		R.unrelated.id,
 	]);
 	expect(result.after.jobs).toEqual([
 		state.jobs[0],
 	]);
-	expect(result.after.spaceUidByInstance).toEqual({
-		[home]: "home",
-	});
+	expect(result.after.spaces).toEqual([
+		{
+			id: home,
+			ownerId: 0,
+			creatingDef: U.home,
+			activeDef: U.home,
+		},
+	]);
 	expect(result.after.currentSpace).toBe(home);
 });
 
@@ -443,12 +511,12 @@ it("keeps a busy target or retires it through ordinary Remove and Replace cleanu
 		"replace",
 	] as const) {
 		const state = stateFn([
-			boardItem("runtime:source", "source", 0),
-			boardItem("runtime:target", "target", 1),
-			boardItem("runtime:material", "material", 2),
+			boardItem(R.source, U.source, 0),
+			boardItem(R.target, U.target, 1),
+			boardItem(R.stock, L.material, 2),
 		]);
 		state.jobs = [
-			jobFn("runtime:target", "target"),
+			jobFn(R.targetJob, R.target.id, L.targetLine),
 		];
 		const result = Effect.runSync(
 			attemptInteractionFx().pipe(
@@ -457,22 +525,22 @@ it("keeps a busy target or retires it through ordinary Remove and Replace cleanu
 						effect,
 						targetProducer: true,
 					}),
-					state,
+					checkpoint: interactionCheckpointFn(state),
 				}),
 			),
 		);
 		expect(result.attempt.kind).toBe("interaction");
 		if (effect === "keep") {
 			expect(result.after.jobs).toEqual(result.before.jobs);
-			expect(result.after.items.find(({ id }) => id === "runtime:target")?.item.uid).toBe(
-				"target",
+			expect(result.after.items.find(({ id }) => id === R.target.id)?.item.uid).toBe(
+				U.target,
 			);
 		} else {
 			expect(result.after.jobs).toEqual([]);
-			expect(result.after.items.some(({ id }) => id === "runtime:target")).toBe(false);
+			expect(result.after.items.some(({ id }) => id === R.target.id)).toBe(false);
 		}
-		expect(result.after.items.find(({ id }) => id === "runtime:material")).toBe(
-			result.before.items.find(({ id }) => id === "runtime:material"),
+		expect(result.after.items.find(({ id }) => id === R.stock.id)).toBe(
+			result.before.items.find(({ id }) => id === R.stock.id),
 		);
 	}
 });
@@ -487,59 +555,58 @@ it("preserves a moved source's schedule and Inventory and destroys them on expli
 			sourceProducer: true,
 		});
 
-		config.items.source.interval = [
+		config.items[U.source].interval = [
 			{
-				uid: "interval",
+				uid: L.sourceInterval,
 				intervalMs: 5000,
 				type: "sequence",
 				outcome: [],
 			},
 		];
-		config.items.source.interval = [
-			...(config.items.source.interval ?? []).filter((timer) => timer.uid !== "phase"),
+		config.items[U.source].interval = [
+			...(config.items[U.source].interval ?? []).filter(
+				(timer) => timer.uid !== L.sourcePhase,
+			),
 			{
-				uid: "phase",
+				uid: L.sourcePhase,
 				intervalMs: 10000,
 				type: "sequence",
 				outcome: [],
 			},
 		];
-		const inventory = readSpaceInstanceIdFn({
-			spaceUid: "home",
-			ownerItemId: "runtime:source",
-		});
+		const inventory = R.sourceInventory;
 		const state = stateFn([
 			{
-				...boardItem("runtime:source", "source", 0),
-				inventories: {
-					home: inventory,
-				},
+				...boardItem(R.source, U.source, 0),
 				schedule: {
-					interval: {
+					[L.sourceInterval]: {
 						remainingMs: 3_000,
-						pulseSequence: 2,
 					},
-					phase: {
+					[L.sourcePhase]: {
 						remainingMs: 8_000,
-						pulseSequence: 2,
 					},
 				},
 			},
-			boardItem("runtime:target", "target", 3),
-			boardItem("runtime:source:material", "material", 0, inventory),
+			boardItem(R.target, U.target, 3),
+			boardItem(R.sourceStock, L.material, 0, inventory),
 		]);
-		state.spaceUidByInstance[inventory] = "home";
+		state.spaces.push({
+			id: inventory,
+			ownerId: R.source.id,
+			creatingDef: U.home,
+			activeDef: U.home,
+		});
 		const result = Effect.runSync(
 			attemptInteractionFx().pipe(
 				useGameFx({
 					config,
-					state,
+					checkpoint: interactionCheckpointFn(state),
 				}),
 			),
 		);
 		expect(result.attempt.kind).toBe("interaction");
 		if (action === "use") {
-			expect(result.after.items.find(({ id }) => id === "runtime:source")).toMatchObject({
+			expect(result.after.items.find(({ id }) => id === R.source.id)).toMatchObject({
 				location: {
 					space: home,
 					position: {
@@ -547,19 +614,23 @@ it("preserves a moved source's schedule and Inventory and destroys them on expli
 						y: 0,
 					},
 				},
-				inventories: {
-					home: inventory,
-				},
 				schedule: result.before.items[0].schedule,
 			});
-			expect(result.after.items.find(({ id }) => id === "runtime:source:material")).toBe(
+			expect(
+				result.after.spaces.find(
+					(row) => row.ownerId === R.source.id && row.creatingDef === U.home,
+				),
+			).toBe(
+				result.before.spaces.find(
+					(row) => row.ownerId === R.source.id && row.creatingDef === U.home,
+				),
+			);
+			expect(result.after.items.find(({ id }) => id === R.sourceStock.id)).toBe(
 				result.before.items[2],
 			);
 		} else {
 			expect(
-				result.after.items.some(
-					({ id }) => id === "runtime:source" || id === "runtime:source:material",
-				),
+				result.after.items.some(({ id }) => id === R.source.id || id === R.sourceStock.id),
 			).toBe(false);
 		}
 	}
@@ -570,47 +641,47 @@ it("initializes replacement state through the canonical runtime-item constructor
 		effect: "replace",
 	});
 
-	config.items.target.counters = [
+	config.items[U.target].counters = [
 		{
-			uid: "old-energy",
+			uid: L.oldEnergy,
 			initial: 2,
 			min: 0,
 			max: 10,
 		},
 		{
-			uid: "coincidental",
+			uid: L.coincidental,
 			initial: 1,
 			min: 0,
 			max: 10,
 		},
 		{
-			uid: "removed",
+			uid: L.removed,
 			initial: 4,
 			min: 0,
 			max: 10,
 		},
 	];
-	config.items.result.counters = [
+	config.items[U.result].counters = [
 		{
-			uid: "new-energy",
+			uid: L.newEnergy,
 			initial: 2,
 			min: 0,
 			max: 5,
 		},
 		{
-			uid: "coincidental",
+			uid: L.coincidental,
 			initial: 3,
 			min: 0,
 			max: 10,
 		},
 		{
-			uid: "new",
+			uid: L.newCounter,
 			initial: 7,
 			min: 0,
 			max: 10,
 		},
 	];
-	const interaction = config.items.source.interactions?.[0];
+	const interaction = config.items[U.source].interactions?.[0];
 	if (interaction === undefined) throw new Error("Expected replacement interaction.");
 	const replacement = interaction.receiver;
 	if (replacement?.type !== "sequence") throw new Error("Expected replacement sequence.");
@@ -619,28 +690,28 @@ it("initializes replacement state through the canonical runtime-item constructor
 		outcome: [
 			{
 				type: "counter",
-				counterUid: "coincidental",
+				counterUid: L.coincidental,
 				delta: 5,
 			},
 			...replacement.outcome,
 		],
 	};
 	const state = stateFn([
-		boardItem("runtime:source", "source", 0),
+		boardItem(R.source, U.source, 0),
 		{
-			...boardItem("runtime:target", "target", 1),
+			...boardItem(R.target, U.target, 1),
 			counters: {
-				"old-energy": {
+				[L.oldEnergy]: {
 					min: 0,
 					max: 10,
 					value: 9,
 				},
-				coincidental: {
+				[L.coincidental]: {
 					min: 0,
 					max: 10,
 					value: 1,
 				},
-				removed: {
+				[L.removed]: {
 					min: 0,
 					max: 10,
 					value: 4,
@@ -652,28 +723,28 @@ it("initializes replacement state through the canonical runtime-item constructor
 		attemptInteractionFx().pipe(
 			useGameFx({
 				config,
-				state,
+				checkpoint: interactionCheckpointFn(state),
 			}),
 		),
 	);
 	expect(result.attempt.kind).toBe("interaction");
-	const replaced = result.after.items.find((item) => item.item.uid === "result");
-	expect(result.after.items.some(({ id }) => id === "runtime:target")).toBe(false);
+	const replaced = result.after.items.find((item) => item.item.uid === U.result);
+	expect(result.after.items.some(({ id }) => id === R.target.id)).toBe(false);
 	expect(replaced?.id).not.toBe(result.before.items[1].id);
 	expect(replaced?.revision).not.toBe(result.before.items[1].revision);
 	expect(replaced?.location).toEqual(result.before.items[1].location);
 	expect(replaced?.counters).toEqual({
-		"new-energy": {
+		[L.newEnergy]: {
 			min: 0,
 			max: 5,
 			value: 2,
 		},
-		coincidental: {
+		[L.coincidental]: {
 			min: 0,
 			max: 10,
 			value: 3,
 		},
-		new: {
+		[L.newCounter]: {
 			min: 0,
 			max: 10,
 			value: 7,
@@ -683,13 +754,12 @@ it("initializes replacement state through the canonical runtime-item constructor
 
 it("replaces a temporary target and initializes the result's own lifetime", () => {
 	const state = stateFn([
-		boardItem("runtime:source", "source", 0),
+		boardItem(R.source, U.source, 0),
 		{
-			...boardItem("runtime:target", "target", 1),
+			...boardItem(R.target, U.target, 1),
 			schedule: {
-				phase: {
+				[L.targetPhase]: {
 					remainingMs: 123_000,
-					pulseSequence: 0,
 				},
 			},
 		},
@@ -702,16 +772,15 @@ it("replaces a temporary target and initializes the result's own lifetime", () =
 					resultDurationMs: 10_000,
 					targetDurationMs: 300_000,
 				}),
-				state,
+				checkpoint: interactionCheckpointFn(state),
 			}),
 		),
 	);
 	expect(result.attempt.kind).toBe("interaction");
-	expect(result.after.items.find((item) => item.item.uid === "result")).toMatchObject({
+	expect(result.after.items.find((item) => item.item.uid === U.result)).toMatchObject({
 		schedule: {
-			phase: {
+			[L.resultPhase]: {
 				remainingMs: 10_000,
-				pulseSequence: 0,
 			},
 		},
 	});
@@ -722,21 +791,20 @@ it("destroys the target's real Inventory contents through both Remove and Replac
 		"replace",
 		"remove",
 	] as const) {
-		const inventory = readSpaceInstanceIdFn({
-			spaceUid: "home",
-			ownerItemId: "runtime:target",
-		});
+		const inventory = R.targetInventory;
 		const state = stateFn([
-			boardItem("runtime:source", "source", 0),
+			boardItem(R.source, U.source, 0),
 			{
-				...boardItem("runtime:target", "target", 1),
-				inventories: {
-					home: inventory,
-				},
+				...boardItem(R.target, U.target, 1),
 			},
-			boardItem("runtime:target:material", "material", 0, inventory),
+			boardItem(R.targetStock, L.material, 0, inventory),
 		]);
-		state.spaceUidByInstance[inventory] = "home";
+		state.spaces.push({
+			id: inventory,
+			ownerId: R.target.id,
+			creatingDef: U.home,
+			activeDef: U.home,
+		});
 		const result = Effect.runSync(
 			attemptInteractionFx().pipe(
 				useGameFx({
@@ -744,18 +812,21 @@ it("destroys the target's real Inventory contents through both Remove and Replac
 						effect,
 						targetProducer: true,
 					}),
-					state,
+					checkpoint: interactionCheckpointFn(state),
 				}),
 			),
 		);
 		expect(result.attempt.kind).toBe("interaction");
 		expect(
-			result.after.items.some(
-				({ id }) => id === "runtime:target" || id === "runtime:target:material",
-			),
+			result.after.items.some(({ id }) => id === R.target.id || id === R.targetStock.id),
 		).toBe(false);
-		expect(result.after.spaceUidByInstance).toEqual({
-			[home]: "home",
-		});
+		expect(result.after.spaces).toEqual([
+			{
+				id: home,
+				ownerId: 0,
+				creatingDef: U.home,
+				activeDef: U.home,
+			},
+		]);
 	}
 });

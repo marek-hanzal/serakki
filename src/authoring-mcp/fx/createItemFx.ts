@@ -1,7 +1,8 @@
+import { readProjectOwnedUidsFn } from "~/game-config-source/fn/readProjectOwnedUidsFn";
 import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutationResultFn";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { allocateProjectUidFx } from "~/project-authoring/fx/allocateProjectUidFx";
 import { Effect } from "effect";
 
 import { createDraftFn } from "~/item-authoring/fn/createDraftFn";
@@ -21,10 +22,18 @@ export const createItemFx = Effect.fn("createItemFx")(function* ({
 }) {
 	const draft = createDraftFn({
 		materialUid: project.config.materials[0]?.uid,
-		uid: yield* yield* RuntimeIdentityFx,
+		uid: yield* allocateProjectUidFx(
+			new Set(
+				readProjectOwnedUidsFn(
+					project.config,
+					project.resources.map(({ uid }) => uid),
+				),
+			),
+		),
 	});
 	const { token: _token, ...fields } = input;
 	const { item } = yield* saveWithRepositoryFx({
+		createOnly: true,
 		config: project.config,
 		expectedRevision: project.revision,
 		item: {

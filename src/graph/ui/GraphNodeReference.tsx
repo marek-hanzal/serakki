@@ -7,6 +7,14 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import type { GraphNode } from "~/graph/type/GraphNode";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
+
+/** Composite graph identities stay opaque; links admit only their canonical numeric UID component. */
+const readUidFn = (id: string, prefix: string): number | undefined => {
+	if (!id.startsWith(prefix)) return undefined;
+	const parsed = IdKeySchema.safeParse(id.slice(prefix.length));
+	return parsed.success ? parsed.data : undefined;
+};
 
 const groupsFn = ({ root }: ConditionSchema.Type) =>
 	readConditionNodesFn(root).flatMap(({ node }) =>
@@ -28,29 +36,27 @@ export const GraphNodeReference = ({
 	const studioEntry = useStudioEntry();
 
 	const project = useStudioProject();
-	const item = id.startsWith("item:") ? project.config.itemById.get(id.slice(5)) : undefined;
-	const inventorySpaceUid = id.startsWith("destination:inventory:")
-		? id.slice("destination:inventory:".length)
-		: undefined;
-	const spaceUid =
-		inventorySpaceUid ?? (id.startsWith("space:") ? id.slice("space:".length) : undefined);
+	const itemUid = readUidFn(id, "item:");
+	const item = itemUid === undefined ? undefined : project.config.itemById.get(itemUid);
+	const inventorySpaceUid = readUidFn(id, "destination:inventory:");
+	const spaceUid = inventorySpaceUid ?? readUidFn(id, "space:");
 	const space =
 		spaceUid === undefined
 			? undefined
 			: project.config.spaces?.find((entry) => entry.uid === spaceUid);
-	if (id.startsWith("material:"))
-		return <MaterialDetailReference materialUid={id.slice("material:".length)} />;
+	const materialUid = readUidFn(id, "material:");
+	if (materialUid !== undefined) return <MaterialDetailReference materialUid={materialUid} />;
 	const className =
 		"min-h-0 min-w-0 justify-start gap-2 border-0 bg-transparent p-0 text-left text-sm shadow-none hover:bg-transparent hover:text-accent";
-	const playlistUid = id.startsWith("playlist:") ? id.slice("playlist:".length) : undefined;
-	const atmosphereUid = id.startsWith("atmosphere:") ? id.slice("atmosphere:".length) : undefined;
+	const playlistUid = readUidFn(id, "playlist:");
+	const atmosphereUid = readUidFn(id, "atmosphere:");
 	const atmosphere = project.config.atmospheres.find((entry) => entry.uid === atmosphereUid);
 
 	if (id.startsWith("counter:")) {
-		const uid = id.slice("counter:".length);
+		const uid = readUidFn(id, "counter:");
 		const counter = project.config.counters.find((entry) => entry.uid === uid);
 		return counter === undefined ? (
-			<span className="break-words text-sm">{node?.title ?? uid} · Missing reference</span>
+			<span className="break-words text-sm">{node?.title ?? id} · Missing reference</span>
 		) : (
 			<ButtonLink
 				data-action={`open counter ${uid}`}
@@ -59,7 +65,7 @@ export const GraphNodeReference = ({
 				to="./counters/$counterUid/detail"
 				params={{
 					projectId: project.projectId,
-					counterUid: uid,
+					counterUid: counter.uid,
 				}}
 			>
 				{counter.title}
@@ -70,8 +76,8 @@ export const GraphNodeReference = ({
 		.with(
 			{
 				kind: P.union("ruleset", "condition"),
-				ownerItemUid: P.string,
-				localUid: P.string,
+				ownerItemUid: P.number,
+				localUid: P.number,
 			},
 			(node) => {
 				const owner = project.config.itemById.get(node.ownerItemUid);
@@ -152,7 +158,7 @@ export const GraphNodeReference = ({
 		)
 		.with(
 			{
-				playlistUid: P.string,
+				playlistUid: P.number,
 			},
 			({ playlistUid }) => {
 				const playlists = project.config.music?.playlists;
@@ -227,7 +233,7 @@ export const GraphNodeReference = ({
 		)
 		.with(
 			{
-				inventorySpaceUid: P.string,
+				inventorySpaceUid: P.number,
 			},
 			({ inventorySpaceUid }) => (
 				<span className="break-words text-sm">

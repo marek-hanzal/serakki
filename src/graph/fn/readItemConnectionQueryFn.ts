@@ -4,7 +4,7 @@ import type { ItemConnectionFilterSchema } from "~/graph/schema/ItemConnectionFi
 
 /** UI presets select typed roles; rule mentions never become consumed inputs. */
 export const readItemConnectionQueryFn = (
-	itemUid: string,
+	itemUid: number,
 	filter: ItemConnectionFilterSchema.Type,
 	to?: string,
 ): GraphQuerySchema.Type => ({

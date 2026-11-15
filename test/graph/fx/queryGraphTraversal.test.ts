@@ -1,4 +1,6 @@
-import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
@@ -7,24 +9,24 @@ import { projectFn } from "./createProjectGraphFx.test/fixtures";
 it("bounds chains across shallow and deeper frontiers while retaining cycles", async () => {
 	const project = projectFn([
 		[
-			"A",
-			"B",
+			101,
+			102,
 		],
 		[
-			"B",
-			"C",
+			102,
+			103,
 		],
 		[
-			"C",
-			"A",
+			103,
+			101,
 		],
 		[
-			"C",
-			"D",
+			103,
+			104,
 		],
 		[
-			"D",
-			"D",
+			104,
+			104,
 		],
 	]);
 	const graph = await Effect.runPromise(createProjectGraphFx());
@@ -32,23 +34,23 @@ it("bounds chains across shallow and deeper frontiers while retaining cycles", a
 		[
 			1,
 			[
-				"item:A",
-				"item:B",
+				"item:101",
+				"item:102",
 			],
 		],
 		[
 			3,
 			[
-				"item:A",
-				"item:B",
-				"item:C",
-				"item:D",
+				"item:101",
+				"item:102",
+				"item:103",
+				"item:104",
 			],
 		],
 	] as const) {
 		const query = {
 			kind: "traverse",
-			from: "item:A",
+			from: "item:101",
 			maxDepth,
 		};
 		const result = await Effect.runPromise(
@@ -63,7 +65,7 @@ it("bounds chains across shallow and deeper frontiers while retaining cycles", a
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.queryFx({
 					kind: "traverse",
-					from: "item:A",
+					from: "item:101",
 					maxDepth: 12,
 				}),
 			),
@@ -76,35 +78,35 @@ it("keeps positive limited and summary path answers", async () => {
 	const project = projectFn(
 		[
 			[
-				"A",
-				"B",
+				101,
+				102,
 			],
 			[
-				"A",
-				"C",
+				101,
+				103,
 			],
 			[
-				"B",
-				"D",
+				102,
+				104,
 			],
 			[
-				"C",
-				"D",
+				103,
+				104,
 			],
 			[
-				"D",
-				"A",
+				104,
+				101,
 			],
 		],
 		[
-			"Z",
+			106,
 		],
 	);
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const query = {
 		kind: "path",
-		from: "item:A",
-		to: "item:D",
+		from: "item:101",
+		to: "item:104",
 	};
 	const limited = await Effect.runPromise(
 		graph.publishFx(project).pipe(
@@ -136,20 +138,20 @@ it("never reports absence after a depth/expansion budget cut and distinguishes a
 	const project = projectFn(
 		[
 			[
-				"A",
-				"B",
+				101,
+				102,
 			],
 			[
-				"B",
-				"C",
+				102,
+				103,
 			],
 			[
-				"C",
-				"D",
+				103,
+				104,
 			],
 		],
 		[
-			"Z",
+			106,
 		],
 	);
 	const graph = await Effect.runPromise(createProjectGraphFx());
@@ -166,8 +168,8 @@ it("never reports absence after a depth/expansion budget cut and distinguishes a
 				Effect.flatMap((publishedGraph) =>
 					publishedGraph.queryFx({
 						kind: "path",
-						from: "item:A",
-						to: "item:D",
+						from: "item:101",
+						to: "item:104",
 						...limits,
 					}),
 				),
@@ -183,8 +185,8 @@ it("never reports absence after a depth/expansion budget cut and distinguishes a
 					Effect.flatMap((publishedGraph) =>
 						publishedGraph.queryFx({
 							kind: "path",
-							from: "item:A",
-							to: "item:Z",
+							from: "item:101",
+							to: "item:106",
 							maxDepth: 3,
 						}),
 					),
@@ -194,19 +196,20 @@ it("never reports absence after a depth/expansion budget cut and distinguishes a
 	).toBe("no");
 });
 it("keeps shared spaces, receiver transport and disconnected spaces distinct", async () => {
-	const project = projectFn(
+	const initialProject = projectFn(
 		[],
 		[
-			"portal",
-			"B",
-			"C",
+			118,
+			102,
+			103,
 		],
 	);
-	project.config.spaces = [
+	const config = GameConfigSchema.parse(serializeGameConfigFn(initialProject.config));
+	config.spaces = [
 		{
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: 2,
 			mask: [],
-			uid: "first",
+			uid: 202,
 			title: "First",
 			width: 2,
 			height: 1,
@@ -214,14 +217,14 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 				{
 					x: 0,
 					y: 0,
-					itemUid: "portal",
+					itemUid: 118,
 				},
 			],
 		},
 		{
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: 2,
 			mask: [],
-			uid: "second",
+			uid: 213,
 			title: "Second",
 			width: 2,
 			height: 1,
@@ -229,14 +232,14 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 				{
 					x: 0,
 					y: 0,
-					itemUid: "B",
+					itemUid: 102,
 				},
 			],
 		},
 		{
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: 2,
 			mask: [],
-			uid: "isolated",
+			uid: 204,
 			title: "Isolated",
 			width: 2,
 			height: 1,
@@ -244,20 +247,20 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 				{
 					x: 0,
 					y: 0,
-					itemUid: "C",
+					itemUid: 103,
 				},
 			],
 		},
 	];
-	project.config.start.currentSpaceUid = "first";
-	project.config.start.initialSpaceUids = [
-		"first",
-		"second",
-		"isolated",
+	config.start.currentSpaceUid = 202;
+	config.start.initialSpaceUids = [
+		202,
+		213,
+		204,
 	];
-	requireConfigItem(project.config, "portal").interactions = [
+	config.items[118]!.interactions = [
 		{
-			uid: "interaction:fe9ecfb61b77412944702800",
+			uid: 4015,
 			on: "receive" as const,
 			selector: {
 				type: "any",
@@ -278,7 +281,7 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 										placement: "drop",
 										destination: {
 											type: "space",
-											spaceUid: "second",
+											spaceUid: 213,
 										},
 									},
 								],
@@ -289,31 +292,35 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 			},
 		},
 	];
+	const project = {
+		...initialProject,
+		config: prepareGameConfigFn(config),
+	};
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const connected = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.queryFx({
 					kind: "path",
-					from: "space:first",
-					to: "item:B",
+					from: "space:202",
+					to: "item:102",
 					maxDepth: 6,
 				}),
 			),
 		),
 	);
 	expect(connected.paths[0].nodes).toEqual([
-		"space:first",
-		"item:portal",
-		"item:B",
+		"space:202",
+		"item:118",
+		"item:102",
 	]);
 	const movedSubject = connected.edges.find(
 		({ kind, from, to }) =>
-			kind === "self-drop-outcome" && from === "item:portal" && to === "item:B",
+			kind === "self-drop-outcome" && from === "item:118" && to === "item:102",
 	);
 	expect(movedSubject?.source).toEqual([
 		"items",
-		"portal",
+		118,
 		"interactions",
 		0,
 		"dragged",
@@ -327,7 +334,7 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 	]);
 	expect(connected.operations.find(({ id }) => id === movedSubject?.operationId)).toMatchObject({
 		kind: "interaction-branch",
-		owner: "item:portal",
+		owner: "item:118",
 		interaction: {
 			on: "receive",
 		},
@@ -338,8 +345,8 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.queryFx({
 					kind: "path",
-					from: "space:first",
-					to: "item:B",
+					from: "space:202",
+					to: "item:102",
 					kinds: [
 						"space-item",
 						"item-space",
@@ -350,10 +357,10 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 		),
 	);
 	expect(spatial.paths[0].nodes).toEqual([
-		"space:first",
-		"item:portal",
-		"space:second",
-		"item:B",
+		"space:202",
+		"item:118",
+		"space:213",
+		"item:102",
 	]);
 	expect(
 		(
@@ -362,8 +369,8 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 					Effect.flatMap((publishedGraph) =>
 						publishedGraph.queryFx({
 							kind: "path",
-							from: "space:first",
-							to: "item:C",
+							from: "space:202",
+							to: "item:103",
 							kinds: [
 								"space-item",
 								"item-space",
@@ -383,7 +390,7 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 						publishedGraph.queryFx({
 							kind: "path",
 							from: "start",
-							to: "item:C",
+							to: "item:103",
 							maxDepth: 12,
 						}),
 					),
@@ -397,12 +404,12 @@ it("completes a structural identity without enumerating self edges or reversed r
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = projectFn([
 		[
-			"A",
-			"B",
+			101,
+			102,
 		],
 		[
-			"A",
-			"A",
+			101,
+			101,
 		],
 	]);
 	const result = await Effect.runPromise(
@@ -410,8 +417,8 @@ it("completes a structural identity without enumerating self edges or reversed r
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.discoveryFx({
 					kind: "path",
-					from: "item:A",
-					to: "item:A",
+					from: "item:101",
+					to: "item:101",
 					direction: "both",
 					limit: 1,
 					maxExpansions: 1,
@@ -427,7 +434,7 @@ it("completes a structural identity without enumerating self edges or reversed r
 		paths: [
 			{
 				nodes: [
-					"item:A",
+					"item:101",
 				],
 				edges: [],
 			},

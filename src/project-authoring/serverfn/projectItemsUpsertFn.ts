@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { ProjectDataIdSchema } from "~/project-authoring/schema/ProjectDataIdSchema";
 import { ProjectDataRevisionSchema } from "~/project-authoring/schema/ProjectDataRevisionSchema";
 import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
@@ -12,6 +13,7 @@ import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackend
 
 const itemSchema = ProjectDataIdSchema.extend({
 	expectedRevision: ProjectDataRevisionSchema.optional(),
+	createOnly: z.boolean().optional(),
 	item: ItemSchema,
 });
 

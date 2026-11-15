@@ -10,14 +10,15 @@ export const CounterPicker = ({
 	error,
 	onChangeFn,
 }: {
-	readonly value: string;
+	readonly value: number;
 	readonly description: ReactNode;
 	readonly error?: string;
-	readonly onChangeFn: (uid: string) => void;
+	readonly onChangeFn: (uid: number) => void;
 }) => {
 	const { config } = useStudioProject();
 	return (
 		<StudioSearchCombobox
+			onClearFn={() => onChangeFn(0)}
 			label="Counter"
 			description={description}
 			placeholder="Choose a Counter"

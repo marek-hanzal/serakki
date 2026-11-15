@@ -7,7 +7,7 @@ import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 export const AtmosphereDetailReference = ({
 	atmosphereUid,
 }: {
-	readonly atmosphereUid: string;
+	readonly atmosphereUid: number;
 }) => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();

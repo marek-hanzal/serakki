@@ -1,15 +1,16 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { InputTestUids as U } from "~test/production-input/support/inputRuntimeTestConfig";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { applyLineInputsFx } from "~/production-input/fx/applyLineInputsFx";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { createConsumeFixtureFn } from "./applyLineInputsFx.test/fixture";
+import { RuntimeIdAllocatorFx } from "~/runtime-identity/context/RuntimeIdAllocatorFx";
+import { createConsumeFixtureFx } from "./applyLineInputsFx.test/fixture";
 
 it("retires leaves in allocation order with exact terminal facts, Default cleanup and immutable input", () => {
-	const fixture = createConsumeFixtureFn();
+	const fixture = Effect.runSync(createConsumeFixtureFx());
+	const beforeCursor = Effect.runSync(fixture.allocator.readCursor);
 	RuntimeSchema.parse(fixture.inputRuntime);
 	expect(
 		Effect.runSync(
@@ -30,7 +31,7 @@ it("retires leaves in allocation order with exact terminal facts, Default cleanu
 			runtime: fixture.runtime,
 		}).pipe(
 			Effect.provideService(GameConfigFx, fixture.config),
-			Effect.provideService(RuntimeIdentityFx, Effect.succeed("consume:identity")),
+			Effect.provideService(RuntimeIdAllocatorFx, fixture.allocator),
 		),
 	);
 	expect(result).toEqual({
@@ -48,12 +49,10 @@ it("retires leaves in allocation order with exact terminal facts, Default cleanu
 			},
 			{
 				type: "item:consumed",
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
+				space: fixture.inputRuntime.currentSpace,
 				sourceItemId: itemId,
 				ownerItemId: fixture.owner.id,
-				itemUid: "water",
+				itemUid: U.water,
 				sourceLocation: fixture.materials.find((item) => item.id === itemId)?.location,
 			},
 		]),
@@ -62,8 +61,9 @@ it("retires leaves in allocation order with exact terminal facts, Default cleanu
 	expect(result.runtime.items[1]).toBe(fixture.unrelated);
 	expect(result.runtime.items).not.toBe(fixture.runtime.items);
 	expect(result.runtime.jobs).toBe(fixture.runtime.jobs);
-	expect(result.runtime.spaceUidByInstance).toBe(fixture.runtime.spaceUidByInstance);
+	expect(result.runtime.spaces).toBe(fixture.runtime.spaces);
 	expect(fixture.runtime).toEqual(before);
+	expect(Effect.runSync(fixture.allocator.readCursor)).toBe(beforeCursor);
 	RuntimeSchema.parse(result.runtime);
 	expect(
 		Effect.runSync(

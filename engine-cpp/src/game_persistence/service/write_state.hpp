@@ -26,7 +26,6 @@ struct CapturedItem {
 
     RuntimeItem item;
     std::pmr::vector<CounterReceipt> counters;
-    std::pmr::vector<InventoryBinding> inventories;
     std::pmr::vector<ScheduleReceipt> schedules;
 };
 

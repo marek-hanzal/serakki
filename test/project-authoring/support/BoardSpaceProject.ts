@@ -2,6 +2,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
 import {
+	StudioTestUids as U,
 	studioTestResources,
 	studioTestPayload,
 } from "~test/project-authoring/support/studioTestPayload";
@@ -20,30 +21,30 @@ export const boardSpaceProject = {
 		...studioTestPayload.config,
 		spaces: [
 			{
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: U.atmosphere,
 				mask: [],
-				uid: "first",
+				uid: U.initial,
 				title: "First",
 				width: 3,
 				height: 3,
 				board: [
 					{
-						itemUid: "water",
+						itemUid: U.water,
 						x: 0,
 						y: 0,
 					},
 				],
 			},
 			{
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: U.atmosphere,
 				mask: [],
-				uid: "second",
+				uid: U.second,
 				title: "Second",
 				width: 4,
 				height: 2,
 				board: [
 					{
-						itemUid: "water",
+						itemUid: U.water,
 						x: 1,
 						y: 1,
 					},
@@ -52,10 +53,10 @@ export const boardSpaceProject = {
 		],
 		start: {
 			time: 720,
-			currentSpaceUid: "first",
+			currentSpaceUid: U.initial,
 			initialSpaceUids: [
-				"first",
-				"second",
+				U.initial,
+				U.second,
 			],
 		},
 	}),

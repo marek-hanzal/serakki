@@ -5,7 +5,7 @@ use crate::runtime_check_result::RuntimeCheckIssue;
 use crate::runtime_item::RuntimeItem;
 
 /// Instances own their complete receipts; admission neither seeds defaults nor clamps saves.
-pub fn check(item: &RuntimeItem, catalog: &BTreeSet<String>) -> Vec<RuntimeCheckIssue> {
+pub fn check(item: &RuntimeItem, catalog: &BTreeSet<u32>) -> Vec<RuntimeCheckIssue> {
     let mut issues = Vec::new();
     for (uid, counter) in item.counters.iter().flat_map(|states| states.iter()) {
         let reason = if !catalog.contains(uid) {
@@ -17,8 +17,8 @@ pub fn check(item: &RuntimeItem, catalog: &BTreeSet<String>) -> Vec<RuntimeCheck
         };
         if let Some(reason) = reason {
             issues.push(RuntimeCheckIssue::CounterState {
-                item_id: item.id.clone(),
-                counter_uid: uid.clone(),
+                item_id: item.id,
+                counter_uid: *uid,
                 reason,
             });
         }

@@ -1,39 +1,41 @@
+import { ClockTestUids as U } from "~test/item-schedule/fx/clockSchedule.test/fixture";
 import { optimizeGameConfigFn } from "~/game-config/fn/optimizeGameConfigFn";
-import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { createClockConfig, spawnClockItemFx } from "./clockSchedule.test/fixture";
 
 describe("weighted Clock admission", () => {
-	it("keeps ordered weighted rolls on the same pulse seeds when optimized and hydrated", () => {
+	it("keeps ordered weighted rolls on the same restored world random stream when optimized and hydrated", () => {
 		const incrementFn = (delta: number) => ({
 			type: "counter" as const,
-			counterUid: "pulses",
+			counterUid: U.pulses,
 			delta,
 		});
 		const config = createClockConfig({
 			production: undefined,
 			counters: [
 				{
-					uid: "pulses",
+					uid: U.pulses,
 					initial: 0,
 					min: 0,
 				},
 			],
 			interval: [
 				{
-					uid: "interval",
+					uid: U.interval,
 					intervalMs: 100,
 					type: "roll-set",
 					sets: [
 						{
 							type: "roll",
 							weight: 2,
-							available: "condition:clock:self",
+							available: U.self,
 							roll: [
 								{
 									chance: 0,
@@ -82,42 +84,35 @@ describe("weighted Clock admission", () => {
 						{
 							type: "sequence",
 							weight: 99,
-							available: "condition:clock:not-self",
+							available: U.notSelf,
 							outcome: [
 								incrementFn(1000),
 							],
 						},
 					],
-					available: "condition:clock:self",
+					available: U.self,
 				},
 			],
 		});
 		config.counters = [
 			{
-				uid: "pulses",
+				uid: U.pulses,
 				title: "Pulses",
 			},
 		];
 		const optimized = optimizeGameConfigFn(config);
-		expect(optimized.items.clock.interval?.[0]).toMatchObject({
+		expect(optimized.items[U.clock].interval?.[0]).toMatchObject({
 			type: "roll-set",
-			available: "condition:clock:self",
+			available: U.self,
 		});
-		const state = Effect.runSync(
+		const checkpoint = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnClockItemFx();
-				const first = yield* replayRuntimeStepsFx({
-					runtime: yield* readRuntimeFx(),
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 300,
 				});
-				return StateSchema.parse(
-					JSON.parse(
-						JSON.stringify(
-							fromRuntimeFn({
-								runtime: first.runtime,
-							}),
-						),
-					),
+				return CheckpointSchema.parse(
+					JSON.parse(JSON.stringify(yield* (yield* RuntimeStoreFx).readCheckpoint)),
 				);
 			}).pipe(
 				useGameFx({
@@ -125,25 +120,36 @@ describe("weighted Clock admission", () => {
 				}),
 			),
 		);
-		expect(state.items[0]?.schedule?.interval.pulseSequence).toBe(3);
-
+		expect(checkpoint.state.items[0]?.schedule?.[U.interval]).toEqual({
+			remainingMs: 100,
+		});
+		expect(checkpoint.state.time).toBe(720.1125);
 		const replay = Effect.gen(function* () {
-			const { facts, runtime } = yield* replayRuntimeStepsFx({
-				runtime: yield* readRuntimeFx(),
-				elapsedMs: 3000,
-			});
-			return {
-				facts,
-				state: fromRuntimeFn({
+			const stepped = yield* modifyRuntimeFx((runtime) =>
+				replayRuntimeStepsFx({
 					runtime,
-				}),
+					elapsedMs: 3000,
+				}).pipe(
+					Effect.map(
+						(result) =>
+							[
+								result,
+								result.runtime,
+								result.facts,
+							] as const,
+					),
+				),
+			);
+			return {
+				facts: stepped.facts,
+				checkpoint: yield* (yield* RuntimeStoreFx).readCheckpoint,
 			};
 		});
 		const weighted = Effect.runSync(
 			replay.pipe(
 				useGameFx({
 					config,
-					state,
+					checkpoint,
 				}),
 			),
 		);
@@ -151,12 +157,16 @@ describe("weighted Clock admission", () => {
 			replay.pipe(
 				useGameFx({
 					config: optimized,
-					state,
+					checkpoint,
 				}),
 			),
 		);
 		expect(weighted.facts.length).toBeGreaterThanOrEqual(30);
 		expect(direct).toEqual(weighted);
-		expect(direct.state.items[0]?.schedule?.interval.pulseSequence).toBe(33);
+		expect(direct.checkpoint.state.items[0]?.schedule?.[U.interval]).toEqual({
+			remainingMs: 100,
+		});
+		expect(direct.checkpoint.state.time).toBe(721.2375);
+		expect(direct.checkpoint.random).not.toEqual(checkpoint.random);
 	});
 });

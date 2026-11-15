@@ -8,6 +8,7 @@ import { exactDropCommandFn } from "~test/item-apply-receive/support/createInter
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { useGameFx } from "~test/support/useGameFx";
 import {
+	ReplacementTestUids as U,
 	createConfigFn,
 	pulseLine,
 	readCheckedFx,
@@ -18,10 +19,11 @@ import {
 it("does not retroactively age a fresh Lifetime or implicitly remove its surviving owner", () => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			yield* setupFx;
+			const before = yield* setupFx;
+			const owner = before.runtime.items.find((item) => item.item.uid === U.mover)!;
 			yield* startLineFx({
-				ownerItemId: "mover",
-				productionUid: "move",
+				ownerItemId: owner.id,
+				productionUid: U.move,
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -31,38 +33,45 @@ it("does not retroactively age a fresh Lifetime or implicitly remove its survivi
 				elapsedMs: 300,
 			});
 			return [
-				first,
-				yield* readCheckedFx,
+				{
+					before,
+					transition: first,
+				},
+				{
+					before,
+					transition: yield* readCheckedFx,
+				},
 			];
 		}).pipe(
 			useGameFx({
 				config: createConfigFn({
 					interval: [
 						{
-							uid: "phase",
+							uid: U.phase,
 							intervalMs: 100,
-							type: "sequence",
-							outcome: [],
+							...pulseLine.outcome,
 						},
 					],
 				}),
 			}),
 		),
 	);
-	for (const [index, transition] of result.entries()) {
+	for (const [index, { before, transition }] of result.entries()) {
 		expect(transition.runtime.items).toHaveLength(1);
-		expect(transition.runtime.items[0]?.id).not.toBe("target");
+		expect(transition.runtime.items[0]?.id).not.toBe(
+			before.runtime.items.find((item) => item.item.uid === U.old)?.id,
+		);
 		expect(transition.runtime.items[0]).toMatchObject({
 			item: {
-				uid: "new",
+				uid: U.new,
 			},
 			schedule: {
-				phase: {
+				[U.phase]: {
 					remainingMs: 100,
-					pulseSequence: index === 0 ? 0 : 3,
 				},
 			},
 		});
+		expect(transition.runtime.items[0]?.counters?.[U.pulses]?.value).toBe(index === 0 ? 0 : 3);
 	}
 });
 
@@ -75,9 +84,10 @@ it.each([
 		Effect.runSync(
 			Effect.gen(function* () {
 				const before = yield* setupFx;
+				const owner = before.runtime.items.find((item) => item.item.uid === U.mover)!;
 				yield* startLineFx({
-					ownerItemId: "mover",
-					productionUid: "move",
+					ownerItemId: owner.id,
+					productionUid: U.move,
 				});
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
@@ -85,10 +95,12 @@ it.each([
 				const first = yield* readCheckedFx;
 				expect(first.runtime.items).toHaveLength(1);
 				const target = first.runtime.items[0]!;
-				expect(target.id).not.toBe("target");
-				expect(target.schedule?.phase.remainingMs).toBe(100);
+				expect(target.id).not.toBe(
+					before.runtime.items.find((item) => item.item.uid === U.old)?.id,
+				);
+				expect(target.schedule?.[U.phase].remainingMs).toBe(100);
 				expect(target.schedule).not.toBe(
-					before.runtime.items.find((item) => item.id === "target")?.schedule,
+					before.runtime.items.find((item) => item.item.uid === U.old)?.schedule,
 				);
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
@@ -104,7 +116,7 @@ it.each([
 						{
 							interval: [
 								{
-									uid: "phase",
+									uid: U.phase,
 									intervalMs: 100,
 									...(removeLine.outcome ?? {
 										type: "sequence",
@@ -124,35 +136,36 @@ it.each([
 it("does not admit an Interval pulse retroactively in its replacement step", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
-			yield* setupFx;
+			const before = yield* setupFx;
+			const owner = before.runtime.items.find((item) => item.item.uid === U.mover)!;
 			yield* startLineFx({
-				ownerItemId: "mover",
-				productionUid: "move",
+				ownerItemId: owner.id,
+				productionUid: U.move,
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const first = yield* readCheckedFx;
 			expect(first.runtime.items[0]?.schedule).toMatchObject({
-				interval: {
+				[U.interval]: {
 					remainingMs: 100,
 				},
 			});
-			expect(first.runtime.items[0]?.schedule?.interval.pulseSequence ?? 0).toBe(0);
+			expect(first.runtime.items[0]?.counters?.[U.pulses]?.value).toBe(0);
 			expect(first.runtime.jobs).toEqual([]);
 
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const second = yield* readCheckedFx;
-			expect(second.runtime.items[0]?.schedule?.interval.pulseSequence).toBe(1);
+			expect(second.runtime.items[0]?.counters?.[U.pulses]?.value).toBe(1);
 			expect(second.runtime.jobs).toEqual([]);
 		}).pipe(
 			useGameFx({
 				config: createConfigFn({
 					interval: [
 						{
-							uid: "interval",
+							uid: U.interval,
 							intervalMs: 100,
 							...(pulseLine.outcome ?? {
 								type: "sequence",
@@ -170,11 +183,13 @@ it("ages a replacement normally when it already existed before the step", () => 
 	Effect.runSync(
 		Effect.gen(function* () {
 			const before = yield* setupFx;
-			const source = before.runtime.items.find((item) => item.id === "mover")!;
-			const target = before.runtime.items.find((item) => item.id === "target")!;
+			const source = before.runtime.items.find((item) => item.item.uid === U.mover)!;
+			const target = before.runtime.items.find((item) => item.item.uid === U.old)!;
 			const drop = yield* dropItemFx(exactDropCommandFn(source, target));
 			expect(drop.kind).toBe("interaction");
-			expect((yield* readCheckedFx).runtime.items[0]?.schedule?.phase.remainingMs).toBe(100);
+			expect((yield* readCheckedFx).runtime.items[0]?.schedule?.[U.phase].remainingMs).toBe(
+				100,
+			);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
@@ -188,7 +203,7 @@ it("ages a replacement normally when it already existed before the step", () => 
 				config: createConfigFn({
 					interval: [
 						{
-							uid: "phase",
+							uid: U.phase,
 							intervalMs: 100,
 							...(removeLine.outcome ?? {
 								type: "sequence",
@@ -204,28 +219,27 @@ it("ages a replacement normally when it already existed before the step", () => 
 
 it("transport still ages the preserved schedule using its step-start physical rule context", () => {
 	const config = createConfigFn({});
-	delete config.items.mover!.interactions;
-	config.items.mover!.interval = [
-		...(config.items.mover!.interval ?? []).filter((timer) => timer.uid !== "phase"),
+	delete config.items[U.mover]!.interactions;
+	config.items[U.mover]!.interval = [
+		...(config.items[U.mover]!.interval ?? []).filter((timer) => timer.uid !== U.moverPhase),
 		{
-			uid: "phase",
+			uid: U.moverPhase,
 			intervalMs: 500,
 			type: "sequence",
 			outcome: [],
 		},
 	];
-	config.items.mover!.interval = [
+	config.items[U.mover]!.interval = [
 		{
-			uid: "interval",
+			uid: U.moverInterval,
 			intervalMs: 200,
-			type: "sequence",
-			outcome: [],
+			...pulseLine.outcome,
 		},
-		...config.items.mover!.interval!,
+		...config.items[U.mover]!.interval!,
 	];
-	config.items.old!.interactions = [
+	config.items[U.old]!.interactions = [
 		{
-			uid: "interaction:179e7a6c0425e27175ab3ee7",
+			uid: U.receive,
 			on: "receive" as const,
 			selector: {
 				type: "any",
@@ -246,7 +260,7 @@ it("transport still ages the preserved schedule using its step-start physical ru
 										placement: "drop",
 										destination: {
 											type: "space",
-											spaceUid: "room-7",
+											spaceUid: U.room7,
 										},
 									},
 								],
@@ -260,28 +274,30 @@ it("transport still ages the preserved schedule using its step-start physical ru
 	Effect.runSync(
 		Effect.gen(function* () {
 			const before = yield* setupFx;
+			const owner = before.runtime.items.find((item) => item.item.uid === U.mover)!;
 			yield* startLineFx({
-				ownerItemId: "mover",
-				productionUid: "move",
+				ownerItemId: owner.id,
+				productionUid: U.move,
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const first = yield* readCheckedFx;
-			const mover = first.runtime.items.find((item) => item.id === "mover")!;
+			const mover = first.runtime.items.find((item) => item.item.uid === U.mover)!;
 			expect(mover.location).toMatchObject({
 				space: readSpaceInstanceIdFn({
-					spaceUid: "room-7",
+					spaces: first.runtime.spaces,
+					spaceUid: U.room7,
 				}),
 			});
 			expect(mover.revision).not.toBe(
-				before.runtime.items.find((item) => item.id === "mover")?.revision,
+				before.runtime.items.find((item) => item.item.uid === U.mover)?.revision,
 			);
 			expect(mover.schedule).toMatchObject({
-				phase: {
+				[U.moverPhase]: {
 					remainingMs: 400,
 				},
-				interval: {
+				[U.moverInterval]: {
 					remainingMs: 100,
 				},
 			});
@@ -290,17 +306,19 @@ it("transport still ages the preserved schedule using its step-start physical ru
 			});
 			const second = yield* readCheckedFx;
 			expect(
-				second.runtime.items.find((item) => item.id === "mover")?.schedule,
+				second.runtime.items.find((item) => item.item.uid === U.mover)?.schedule,
 			).toMatchObject({
-				phase: {
+				[U.moverPhase]: {
 					remainingMs: 300,
-					pulseSequence: 0,
 				},
-				interval: {
+				[U.moverInterval]: {
 					remainingMs: 200,
-					pulseSequence: 1,
 				},
 			});
+			expect(
+				second.runtime.items.find((item) => item.id === mover.id)?.counters?.[U.pulses]
+					?.value,
+			).toBe(1);
 		}).pipe(
 			useGameFx({
 				config,

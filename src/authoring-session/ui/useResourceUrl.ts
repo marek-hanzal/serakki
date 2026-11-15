@@ -2,7 +2,7 @@ import { ResourceUrlContext } from "~/authoring-session/ui/ResourceUrlContext";
 import { useCallback, useContext, useSyncExternalStore } from "react";
 
 /** Resolves one lazily acquired project-scoped resource URL. */
-export const useResourceUrl = (resourceUid: string | undefined, body?: "pack") => {
+export const useResourceUrl = (resourceUid: number | undefined, body?: "pack") => {
 	const store = useContext(ResourceUrlContext);
 	const subscribeFn = useCallback(
 		(listenerFn: () => void) =>

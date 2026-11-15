@@ -94,7 +94,7 @@ export const DefaultAtmosphereLighting = {
 	shadowCapacity: 1,
 	phases: [
 		{
-			uid: "midnight",
+			uid: 1,
 			title: "Midnight",
 			time: 0,
 			blend: {
@@ -108,7 +108,7 @@ export const DefaultAtmosphereLighting = {
 			},
 		},
 		{
-			uid: "late-night",
+			uid: 2,
 			title: "Late night",
 			time: 90,
 			blend: {
@@ -122,7 +122,7 @@ export const DefaultAtmosphereLighting = {
 			},
 		},
 		{
-			uid: "dawn",
+			uid: 3,
 			title: "Dawn",
 			time: 360,
 			blend: {
@@ -136,7 +136,7 @@ export const DefaultAtmosphereLighting = {
 			},
 		},
 		{
-			uid: "morning",
+			uid: 4,
 			title: "Morning",
 			time: 450,
 			blend: {
@@ -150,7 +150,7 @@ export const DefaultAtmosphereLighting = {
 			},
 		},
 		{
-			uid: "noon",
+			uid: 5,
 			title: "Noon",
 			time: 720,
 			blend: {
@@ -164,7 +164,7 @@ export const DefaultAtmosphereLighting = {
 			},
 		},
 		{
-			uid: "afternoon",
+			uid: 6,
 			title: "Afternoon",
 			time: 810,
 			blend: {
@@ -178,7 +178,7 @@ export const DefaultAtmosphereLighting = {
 			},
 		},
 		{
-			uid: "dusk",
+			uid: 7,
 			title: "Dusk",
 			time: 1080,
 			blend: {
@@ -192,7 +192,7 @@ export const DefaultAtmosphereLighting = {
 			},
 		},
 		{
-			uid: "night",
+			uid: 8,
 			title: "Night",
 			time: 1170,
 			blend: {

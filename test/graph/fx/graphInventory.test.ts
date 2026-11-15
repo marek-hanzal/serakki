@@ -10,14 +10,17 @@ import { projectFn } from "./createProjectGraphFx.test/fixtures";
 it("preserves template-qualified Inventory recipes and distinct owner provenance through graph discovery", async () => {
 	const space = {
 		type: "inventory",
-		spaceUid: "T",
+		spaceUid: 201,
 	};
 	const config = configFn(
 		{
-			A: itemFn("A", {
+			101: itemFn(101, {
+				title: "A",
 				production: {
 					lines: [
-						lineFn("entry", {
+						lineFn(621, {
+							title: "entry",
+							description: "entry",
 							outcome: {
 								type: "roll-set",
 								sets: [
@@ -46,10 +49,11 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 					})),
 				},
 			}),
-			B: itemFn("B", {
+			102: itemFn(102, {
+				title: "B",
 				interactions: [
 					{
-						uid: "interaction:077e12363eeabad3e1ebab2f",
+						uid: 9001,
 						on: "receive" as const,
 						selector: {
 							type: "any",
@@ -82,10 +86,11 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 					},
 				],
 			}),
-			C: itemFn("C", {
+			103: itemFn(103, {
+				title: "C",
 				interactions: [
 					{
-						uid: "interaction:b98c46884837e6d111a44184",
+						uid: 9002,
 						on: "receive" as const,
 						selector: {
 							type: "any",
@@ -107,7 +112,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 													destination: {
 														...{
 															type: "inventory",
-															spaceUid: "missing",
+															spaceUid: 299,
 														},
 														owner: "interaction-target",
 													},
@@ -121,25 +126,27 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 					},
 				],
 			}),
-			Source: itemFn("Source"),
+			131: itemFn(131, {
+				title: "Source",
+			}),
 		},
 		{
 			spaces: [
 				{
-					atmosphereUid: "atmosphere:default",
+					atmosphereUid: 701,
 					mask: [],
-					uid: "T",
+					uid: 201,
 					title: "T",
 					width: 3,
 					height: 3,
 					board: [
 						{
-							itemUid: "Source",
+							itemUid: 131,
 							x: 0,
 							y: 0,
 						},
 						{
-							itemUid: "Source",
+							itemUid: 131,
 							x: 2,
 							y: 2,
 						},
@@ -149,24 +156,24 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 		},
 	);
 	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
-	const recipeId = "destination:inventory:T";
+	const recipeId = "destination:inventory:201";
 	expect(facts.nodes.find(({ id }) => id === recipeId)).toMatchObject({
 		kind: "destination",
-		spaceUid: "T",
+		spaceUid: 201,
 		missing: false,
 	});
-	expect(facts.nodes.find(({ id }) => id === "destination:inventory:missing")).toMatchObject({
-		spaceUid: "missing",
+	expect(facts.nodes.find(({ id }) => id === "destination:inventory:299")).toMatchObject({
+		spaceUid: 299,
 		missing: true,
 	});
 	expect(facts.edges.filter(({ to }) => to === recipeId)).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
-				from: "item:A",
+				from: "item:101",
 				kind: "space-outcome",
 				source: [
 					"items",
-					"A",
+					101,
 					"production",
 					"lines",
 					0,
@@ -182,11 +189,11 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 				],
 			}),
 			expect.objectContaining({
-				from: "item:B",
+				from: "item:102",
 				kind: "item-space",
 				source: [
 					"items",
-					"B",
+					102,
 					"interactions",
 					0,
 					"dragged",
@@ -207,17 +214,17 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 	);
 	expect(recipeEdges).toHaveLength(2);
 	expect(recipeEdges.map(({ to }) => to)).toEqual([
-		"space:T",
-		"space:T",
+		"space:201",
+		"space:201",
 	]);
 	expect(recipeEdges.map(({ source }) => source[1]).sort()).toEqual([
-		"A",
-		"B",
+		101,
+		102,
 	]);
 	expect(new Set(recipeEdges.map(({ operationId }) => operationId)).size).toBe(2);
 	expect(
 		facts.edges
-			.filter(({ kind, from }) => kind === "space-item" && from === "space:T")
+			.filter(({ kind, from }) => kind === "space-item" && from === "space:201")
 			.map(({ annotations }) => annotations.position),
 	).toEqual([
 		{
@@ -231,13 +238,12 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 	]);
 	expect(
 		facts.edges.find(
-			({ kind, from }) =>
-				kind === "inventory-space" && from === "destination:inventory:missing",
+			({ kind, from }) => kind === "inventory-space" && from === "destination:inventory:299",
 		),
 	).toMatchObject({
-		to: "space:missing",
+		to: "space:299",
 	});
-	expect(facts.nodes.find(({ id }) => id === "space:missing")?.missing).toBe(true);
+	expect(facts.nodes.find(({ id }) => id === "space:299")?.missing).toBe(true);
 	expect(
 		compileGraphOperationIndexFn(facts)
 			.operations.flatMap(({ outputs }) => outputs)
@@ -259,24 +265,24 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 		),
 	);
 	expect(operations.operations.map(({ owner }) => owner).sort()).toEqual([
-		"item:A",
-		"item:B",
+		"item:101",
+		"item:102",
 	]);
-	expect(operations.operations.find(({ owner }) => owner === "item:B")).toMatchObject({
-		owner: "item:B",
+	expect(operations.operations.find(({ owner }) => owner === "item:102")).toMatchObject({
+		owner: "item:102",
 		kind: "interaction-branch",
 		interactionBranch: "dragged",
 	});
 	expect(operations.nodes.find(({ id }) => id === recipeId)).toMatchObject({
-		spaceUid: "T",
+		spaceUid: 201,
 	});
 	const path = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.discoveryFx({
 					kind: "path",
-					from: "item:A",
-					to: "item:Source",
+					from: "item:101",
+					to: "item:131",
 					direction: "out",
 					kinds: [
 						"space-outcome",
@@ -296,10 +302,10 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 			({ nodes }) =>
 				JSON.stringify(nodes) ===
 				JSON.stringify([
-					"item:A",
+					"item:101",
 					recipeId,
-					"space:T",
-					"item:Source",
+					"space:201",
+					"item:131",
 				]),
 		),
 	).toBe(true);
@@ -323,8 +329,8 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 		),
 	).toEqual(
 		new Set([
-			"item:A",
-			"item:B",
+			"item:101",
+			"item:102",
 		]),
 	);
 	expect(
@@ -345,8 +351,8 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.discoveryFx({
 					kind: "flow",
-					from: "item:A",
-					to: "space:T",
+					from: "item:101",
+					to: "space:201",
 				}),
 			),
 		),
@@ -362,22 +368,22 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 			),
 		),
 	);
-	expect(audit.audit?.matches.map(({ nodeId }) => nodeId)).toContain("item:Source");
+	expect(audit.audit?.matches.map(({ nodeId }) => nodeId)).toContain("item:131");
 	const participations = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.discoveryFx({
 					kind: "operations",
-					participant: "item:Source",
+					participant: "item:131",
 					role: "source",
 				}),
 			),
 		),
 	);
 	expect(participations.operations.map(({ owner, kind }) => `${owner}:${kind}`).sort()).toEqual([
-		"item:B:interaction",
-		"item:B:interaction-branch",
-		"item:C:interaction",
-		"item:C:interaction-branch",
+		"item:102:interaction",
+		"item:102:interaction-branch",
+		"item:103:interaction",
+		"item:103:interaction-branch",
 	]);
 });

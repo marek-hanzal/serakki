@@ -18,6 +18,12 @@ export const StartSchema = z
 			}),
 	})
 	.strict()
+	.refine((start) => start.initialSpaceUids.includes(start.currentSpaceUid), {
+		message: "The current Space must be explicitly initialized.",
+		path: [
+			"currentSpaceUid",
+		],
+	})
 	.meta({
 		id: "StartSchema",
 		description:

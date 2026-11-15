@@ -75,7 +75,7 @@ it("archives the exact terminal capture and settles its write before the host re
 		);
 		await Effect.runPromise(session.runFx(startFx()));
 		session.failStopFn("tick", new Error("Original engine failure"));
-		const capture = canonical.captureFn();
+		const capture = await Effect.runPromise(canonical.captureFx);
 		let accepted = false;
 		const accepting = host.acceptFn(structuredClone(capture)).then(() => {
 			accepted = true;
@@ -89,8 +89,8 @@ it("archives the exact terminal capture and settles its write before the host re
 			version: "1.0",
 			serakki: SerakkiAppVersion,
 		});
-		expect(Effect.runSync(decodeSerakkiSaveFx(incident.saveBytes)).state).toEqual(
-			capture.state,
+		expect(Effect.runSync(decodeSerakkiSaveFx(incident.saveBytes)).checkpoint).toEqual(
+			capture.checkpoint,
 		);
 		expect(incident.text).toEqual(capture.text);
 		expect(incident.text.failure).toContain("Original engine failure");
@@ -172,7 +172,7 @@ it("keeps an archive defect ancillary to the original captured failure", async (
 		);
 		const failure = new Error("Original engine failure");
 		session.failStopFn("tick", failure);
-		await host.acceptFn(canonical.captureFn());
+		await host.acceptFn(await Effect.runPromise(canonical.captureFx));
 		expect(session.getFatalErrorFn()?.cause).toBe(failure);
 		expect(records.at(-1)).toMatchObject({
 			event: "fatal-capture-failed",

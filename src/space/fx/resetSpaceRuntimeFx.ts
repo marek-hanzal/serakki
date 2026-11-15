@@ -1,6 +1,5 @@
 import { discardItemProductionFn } from "~/production-job/fn/discardItemProductionFn";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { destroyInventoriesFx } from "~/space/fx/destroyInventoriesFx";
 import { Effect } from "effect";
 import { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
@@ -10,14 +9,14 @@ import { createRuntimeItemIdFx } from "~/game-runtime/fx/createRuntimeItemIdFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 
 export namespace resetSpaceRuntimeFx {
 	export interface Props {
 		readonly runtime: RuntimeSchema.Type;
-		readonly space: string;
+		readonly space: RuntimeIdSchema.Type;
 		readonly spaceUid: IdSchema.Type;
-		readonly creatingOwnerItemId?: IdSchema.Type;
 	}
 	export interface Result {
 		readonly runtime: RuntimeSchema.Type;
@@ -26,39 +25,22 @@ export namespace resetSpaceRuntimeFx {
 	}
 }
 
-/** Rebuilds exactly one Board instance; discarded contents/work produce no lifecycle effects. */
+/** Rebuilds one admitted row; reset retains identity, owner and original creating definition. */
 export const resetSpaceRuntimeFx = Effect.fnUntraced(function* ({
 	runtime,
 	space,
 	spaceUid,
-	creatingOwnerItemId,
 }: resetSpaceRuntimeFx.Props) {
 	const config = yield* GameConfigFx;
-	const definition = config.spaces?.find((entry) => entry.uid === spaceUid);
+	const definition = config.spaces.find((entry) => entry.uid === spaceUid);
 	if (definition === undefined)
 		return yield* new SpaceNotFoundError({
 			spaceUid,
 		});
-	if (!Object.hasOwn(runtime.spaceUidByInstance, space)) {
-		const global = config.spaces?.some(
-			({ uid }) =>
-				readSpaceInstanceIdFn({
-					spaceUid: uid,
-				}) === space,
-		);
-		const owned =
-			creatingOwnerItemId !== undefined &&
-			runtime.items.some(({ id }) => id === creatingOwnerItemId) &&
-			space ===
-				readSpaceInstanceIdFn({
-					spaceUid,
-					ownerItemId: creatingOwnerItemId,
-				});
-		if (!global && !owned)
-			return yield* new SpaceNotFoundError({
-				space,
-			});
-	}
+	if (!runtime.spaces.some((row) => row.id === space))
+		return yield* new SpaceNotFoundError({
+			space,
+		});
 	const removed = runtime.items.filter((item) => item.location.space === space);
 	const discardedIds = new Set(removed.map((item) => item.id));
 	const items = runtime.items.filter((item) => !discardedIds.has(item.id));
@@ -91,14 +73,18 @@ export const resetSpaceRuntimeFx = Effect.fnUntraced(function* ({
 				: {
 						atmosphereBySpace: Object.fromEntries(
 							Object.entries(runtime.atmosphereBySpace).filter(
-								([key]) => key !== space,
+								([key]) => Number(key) !== space,
 							),
 						),
 					}),
-			spaceUidByInstance: {
-				...runtime.spaceUidByInstance,
-				[space]: spaceUid,
-			},
+			spaces: runtime.spaces.map((row) =>
+				row.id === space
+					? {
+							...row,
+							activeDef: spaceUid,
+						}
+					: row,
+			),
 		},
 	});
 	return {

@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
 
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { RegistryContext, scheduleTask, useAtomValue } from "@effect/atom-react";
 import { Effect, Exit, Layer, Scope, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -71,20 +74,20 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 it("edits the live template and time without changing the saved project or gameplay mode", async () => {
 	const project = {
 		...failedCreationProject,
-		config: {
-			...failedCreationProject.config,
+		config: prepareGameConfigFn({
+			...serializeGameConfigFn(failedCreationProject.config),
 			spaces: [
 				...failedCreationProject.config.spaces!,
 				{
-					atmosphereUid: "atmosphere:default",
+					atmosphereUid: U.atmosphere,
 					mask: [],
-					uid: "partial",
+					uid: 2001,
 					title: "Partial layout",
 					width: 3,
 					height: 1,
 					board: [
 						{
-							itemUid: "water",
+							itemUid: U.water,
 							x: 2,
 							y: 0,
 						},
@@ -93,12 +96,12 @@ it("edits the live template and time without changing the saved project or gamep
 			],
 			start: {
 				time: 720,
-				currentSpaceUid: "initial",
+				currentSpaceUid: U.initial,
 				initialSpaceUids: [
-					"initial",
+					U.initial,
 				],
 			},
-		},
+		}),
 	};
 	Effect.runSync(RendererRuntime.installFx(Layer.empty));
 	const owner = await Effect.runPromise(
@@ -107,7 +110,8 @@ it("edits the live template and time without changing the saved project or gamep
 			Effect.provideService(ProjectResourceUrls, {
 				openSessionFx: () =>
 					Effect.succeed({
-						readUrlFn: ({ resourceUid }: ProjectResourceUrls.Identity) => resourceUid,
+						readUrlFn: ({ resourceUid }: ProjectResourceUrls.Identity) =>
+							String(resourceUid),
 					}),
 			}),
 			Effect.provideService(ApplicationDiagnostics, {
@@ -178,7 +182,7 @@ it("edits the live template and time without changing the saved project or gamep
 		);
 		await selectPartialFn();
 		await act(async () =>
-			vi.waitFor(() => expect(first.getStatusFn().currentSpaceUid).toBe("partial")),
+			vi.waitFor(() => expect(first.getStatusFn().currentSpaceUid).toBe(2001)),
 		);
 		const input = container.querySelector<HTMLInputElement>('[data-ui="StudioBoardTimeInput"]');
 		if (input === null) throw new Error("Board time input is missing.");

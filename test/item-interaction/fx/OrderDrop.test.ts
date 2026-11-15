@@ -8,21 +8,21 @@ import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemReje
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { configFn, locationFn } from "~test/outcome/fx/OrderOutcome.test/fixture";
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
+import { configFn } from "~test/outcome/fx/OrderOutcome.test/fixture";
 
 it("returns a blocked public Apply/Receive drop when no Order target accepts, without publishing the attempt", () => {
 	const config = configFn();
-	const { uid, intervalMs, available, ...plan } = config.items.water.interval![0];
+	const { uid, intervalMs, available, ...plan } = config.items[U.water].interval![0];
 	const orderPlan = InteractionBranchSchema.parse(plan);
-	config.items.water.interval = undefined;
-
-	config.items.water.interactions = [
+	config.items[U.water].interval = undefined;
+	config.items[U.water].interactions = [
 		{
-			uid: "interaction:order-drop",
+			uid: 206,
 			on: "apply",
 			selector: {
 				type: "item",
-				itemUid: "tool",
+				itemUid: U.tool,
 			},
 			dragged: orderPlan,
 		},
@@ -30,14 +30,20 @@ it("returns a blocked public Apply/Receive drop when no Order target accepts, wi
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			const source = yield* spawnItemFx({
-				id: "source",
-				itemUid: "water",
-				location: locationFn(0),
+				itemUid: U.water,
+				spaceUid: U.home,
+				position: {
+					x: 0,
+					y: 0,
+				},
 			});
 			const target = yield* spawnItemFx({
-				id: "target",
-				itemUid: "tool",
-				location: locationFn(1),
+				itemUid: U.tool,
+				spaceUid: U.home,
+				position: {
+					x: 1,
+					y: 0,
+				},
 			});
 			const before = yield* readRuntimeFx();
 			const command = {
@@ -45,11 +51,11 @@ it("returns a blocked public Apply/Receive drop when no Order target accepts, wi
 				source: {
 					itemId: source.id,
 					revision: source.revision,
-					location: locationFn(0),
+					location: source.location,
 				},
 				target: {
 					kind: "slot",
-					location: locationFn(1),
+					location: target.location,
 					occupant: {
 						itemId: target.id,
 						revision: target.revision,

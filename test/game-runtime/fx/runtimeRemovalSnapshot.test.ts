@@ -1,3 +1,4 @@
+import { ClockTestUids as U } from "~test/item-schedule/fx/clockSchedule.test/fixture";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -13,16 +14,24 @@ import {
 import { useGameFx } from "~test/support/useGameFx";
 
 const configFn = () =>
-	createClockConfig({
-		interval: [
+	createClockConfig(
+		{
+			interval: [
+				{
+					uid: U.phase,
+					intervalMs: 100,
+					type: "sequence",
+					outcome: [],
+				},
+			],
+		},
+		[
 			{
-				uid: "phase",
-				intervalMs: 100,
-				type: "sequence",
-				outcome: [],
+				uid: U.hits,
+				title: "Hits",
 			},
 		],
-	});
+	);
 
 describe("committed runtime removal snapshots", () => {
 	it("publishes the complete removed Item, including changes made inside the removal transaction", () => {
@@ -35,11 +44,16 @@ describe("committed runtime removal snapshots", () => {
 							item: {
 								...initial,
 
-								interactionSequence: 7,
+								counters: {
+									[U.hits]: {
+										min: 0,
+										max: 10,
+										value: 7,
+									},
+								},
 								schedule: {
-									phase: {
-										remainingMs: 0,
-										pulseSequence: 0,
+									[U.phase]: {
+										remainingMs: 100,
 									},
 								},
 							},
@@ -91,11 +105,16 @@ describe("committed runtime removal snapshots", () => {
 			item: result.initial.item,
 			location: result.initial.location,
 
-			interactionSequence: 7,
+			counters: {
+				[U.hits]: {
+					min: 0,
+					max: 10,
+					value: 7,
+				},
+			},
 			schedule: {
-				phase: {
-					remainingMs: 0,
-					pulseSequence: 0,
+				[U.phase]: {
+					remainingMs: 100,
 				},
 			},
 		});
@@ -120,7 +139,13 @@ describe("committed runtime removal snapshots", () => {
 							const item = yield* reviseRuntimeItemFx({
 								item: {
 									...initial,
-									interactionSequence: 7,
+									counters: {
+										[U.hits]: {
+											min: 0,
+											max: 10,
+											value: 7,
+										},
+									},
 								},
 							});
 							const second = yield* forceRemoveRuntimeItemFx({

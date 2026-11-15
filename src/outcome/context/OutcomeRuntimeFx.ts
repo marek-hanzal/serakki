@@ -1,3 +1,5 @@
+import type { RuntimeIdAllocatorFx } from "~/runtime-identity/context/RuntimeIdAllocatorFx";
+import type { RuntimeIdentityExhaustedError } from "~/runtime-identity/error/RuntimeIdentityExhaustedError";
 import type { ItemHeldError } from "~/game-runtime/error/ItemHeldError";
 import type { MoveBlockedError } from "~/item-move/error/MoveBlockedError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
@@ -36,6 +38,7 @@ interface InteractionRuntimeResult {
 }
 
 export type OutcomeRuntimeError =
+	| RuntimeIdentityExhaustedError
 	| ItemHeldError
 	| MoveBlockedError
 	| InteractionUnavailableError
@@ -60,7 +63,7 @@ interface OutcomeRuntimeFxService {
 	) => Effect.Effect<
 		InteractionRuntimeResult,
 		OutcomeRuntimeError,
-		GameConfigFx | RuntimeFx | OutcomeRuntimeFx
+		GameConfigFx | RuntimeFx | OutcomeRuntimeFx | RuntimeIdAllocatorFx
 	>;
 }
 

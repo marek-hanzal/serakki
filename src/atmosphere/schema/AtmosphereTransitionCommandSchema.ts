@@ -1,9 +1,10 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const AtmosphereTransitionCommandSchema = z
 	.object({
-		space: IdSchema,
+		space: RuntimeIdSchema,
 		atmosphereUid: IdSchema,
 		duration: z
 			.number()

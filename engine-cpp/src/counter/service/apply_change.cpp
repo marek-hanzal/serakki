@@ -3,21 +3,21 @@
 #include "game_config/schema/game_config.hpp"
 #include "game_runtime/error/engine_error.hpp"
 #include "game_runtime/service/item_storage.hpp"
-#include "runtime_identity/service/issue_identity.hpp"
+#include "runtime_id/service/runtime_id_allocator.hpp"
 
 #include <algorithm>
 
 namespace serakki {
 OutcomeStatus apply_counter_change(RuntimeDraft &draft, ItemHandle handle, Symbol counter_uid,
                                    CounterNumber delta, const GameConfig &config,
-                                   RuntimeIdentity &identity) {
+                                   RuntimeIdAllocator &identity) {
     auto item = draft.state.item(handle);
     if (auto available = check_available(item); !available)
         return available;
     if (!config.has_counter(counter_uid)) {
         throw EngineError::domain(DomainTag::counter_missing,
-                                  {{"itemId", item.id.text()},
-                                   {"counterUid", config.symbols().text(counter_uid)},
+                                  {{"itemId", item.id},
+                                   {"counterUid", (counter_uid).value},
                                    {"reason", "missing-counter"}},
                                   "Counter identity is missing from the project catalog.");
     }
@@ -41,8 +41,7 @@ OutcomeStatus apply_counter_change(RuntimeDraft &draft, ItemHandle handle, Symbo
         if (!admitted)
             throw std::logic_error("Clamped Counter change exceeded canonical bounds");
         receipt.state.value = *admitted;
-        item.revision =
-            IdentityText::prefixed("revision:", issue_identity(identity), draft.memory());
+        item.revision = identity.issue();
         draft.state.counters.set(index, receipt);
         write_item(draft, handle, item);
         draft.facts.emplace_back(GameEvent{

@@ -5,8 +5,8 @@
 
 namespace serakki {
 class RuntimeDraft;
-class RuntimeIdentity;
+class RuntimeIdAllocator;
 [[nodiscard]] HoldResult hold_item(RuntimeDraft &draft, const BoardItemReference &reference,
-                                   RuntimeIdentity &identity);
+                                   RuntimeIdAllocator &identity);
 [[nodiscard]] nlohmann::ordered_json write_hold_result(const HoldResult &result);
 } // namespace serakki

@@ -1,6 +1,11 @@
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { Deferred, Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import {
+	createJobTestConfig,
+	JobTestUids as U,
+	prepareJobLineFx,
+} from "~test/production-job/support/jobTestConfig";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -17,23 +22,25 @@ import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtoco
 import { runGameWorkerOperationFx } from "~/game-worker/fx/runGameWorkerOperationFx";
 import { readGameWorkerOriginErrorFn } from "~/game-worker/fn/readGameWorkerOriginErrorFn";
 
-const ownerItemId = "runtime:forge";
-const space = readSpaceInstanceIdFn({
-	spaceUid: "home",
-});
-const first = "line:forge:run";
-const hidden = "production:hidden";
-const disabled = "production:disabled";
+const first = U.line;
+const hidden = 104;
+const disabled = 105;
 type RequestContext = runGameWorkerOperationFx.Context & readGameWorkerOriginErrorFn.Context;
-const context: RequestContext = {
-	boardEpoch: 7,
-	currentSpace: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
-	detailWatchId: 9,
-	detailOwnerItemId: ownerItemId,
-	manual: true,
-};
+const ownerContextFn = (owner: RuntimeItemSchema.Type) => ({
+	ownerItemId: owner.id,
+	space: owner.location.space,
+	ownerIdentity: {
+		itemUid: owner.item.uid,
+		location: owner.location,
+	},
+	context: {
+		boardEpoch: 7,
+		currentSpace: owner.location.space,
+		detailWatchId: 9,
+		detailOwnerItemId: owner.id,
+		manual: true,
+	} satisfies RequestContext,
+});
 const tool = {
 	kind: "tool",
 } as const;
@@ -42,14 +49,14 @@ const detail = {
 	watchId: 9,
 } as const;
 const base = createJobTestConfig();
-const originalLine = base.items.forge.production!.lines[0];
+const originalLine = base.items[U.forge].production!.lines[0];
 if (originalLine === undefined) throw new Error("Missing fixture Line.");
 const config = GameConfigSchema.parse({
 	...base,
 	items: {
 		...base.items,
-		forge: {
-			...base.items.forge,
+		[U.forge]: {
+			...base.items[U.forge],
 			trigger: "open",
 			production: {
 				lines: [
@@ -57,7 +64,7 @@ const config = GameConfigSchema.parse({
 						...originalLine,
 						input: [],
 						runWhile: undefined,
-						uid: "line:forge:run",
+						uid: U.line,
 						runtimeMs: 1000,
 						ui: "default",
 					},
@@ -66,7 +73,7 @@ const config = GameConfigSchema.parse({
 							...originalLine,
 							input: [],
 						},
-						uid: "production:second",
+						uid: 103,
 						runWhile: undefined,
 						runtimeMs: 1000,
 						ui: "default",
@@ -76,17 +83,17 @@ const config = GameConfigSchema.parse({
 							...originalLine,
 							input: [],
 						},
-						uid: "production:hidden",
+						uid: hidden,
 						runWhile: undefined,
 						runtimeMs: 1000,
 						ui: "default",
-						visible: "condition:nighttime",
+						visible: 1003,
 					},
 					{
 						...originalLine,
 						input: [],
-						uid: "production:disabled",
-						runWhile: "condition:nighttime",
+						uid: disabled,
+						runWhile: 1003,
 						runtimeMs: 1000,
 						ui: "default",
 					},
@@ -112,7 +119,21 @@ const withSessionFn = async (
 		startPaused: true,
 		cheatsEnabledFx: Effect.succeed(cheats),
 	});
-	const requestFn: OperationCaller = (operation, selectedContext = context, mutationRequested) =>
+	const requestFn: OperationCaller = (
+		operation,
+		selectedContext = {
+			boardEpoch: 7,
+			currentSpace: session
+				.getSnapshotFn()
+				.spaces.find(({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.home)!
+				.id,
+			detailWatchId: 9,
+			detailOwnerItemId:
+				session.getSnapshotFn().items.find(({ item }) => item.uid === U.forge)?.id ?? null,
+			manual: true,
+		},
+		mutationRequested,
+	) =>
 		Effect.runPromise(
 			Effect.gen(function* () {
 				const originError = readGameWorkerOriginErrorFn({
@@ -198,24 +219,19 @@ const behindHeldWriteFn = async (
 	await request;
 };
 
-const ownerIdentity = {
-	itemUid: "forge",
-	location: {
-		space,
-		position: {
-			x: 0,
-			y: 0,
-		},
-	},
-};
 const spawnOwnerFx = spawnItemFx({
-	id: ownerItemId,
-	...ownerIdentity,
+	itemUid: U.forge,
+	spaceUid: U.home,
+	position: {
+		x: 0,
+		y: 0,
+	},
 });
 describe("runGameWorkerOperationFx", () => {
 	it("rejects retired UI intent, enforces visible controls, and retains tool domain admission", async () => {
 		await withSessionFn(async (session, requestFn) => {
-			await Effect.runPromise(session.runFx(spawnOwnerFx));
+			const owner = await Effect.runPromise(session.runFx(spawnOwnerFx));
+			const { ownerItemId, ownerIdentity } = ownerContextFn(owner);
 			const before = session.getTransitionSnapshotFn();
 			await expect(
 				requestFn({
@@ -237,7 +253,7 @@ describe("runGameWorkerOperationFx", () => {
 				requestFn({
 					op: "production.start",
 					payload: {
-						ownerItemId: "another-owner",
+						ownerItemId: Number.MAX_SAFE_INTEGER,
 						ownerIdentity,
 						origin: detail,
 						productionUid: first,
@@ -295,12 +311,9 @@ describe("runGameWorkerOperationFx", () => {
 	});
 	it("rechecks the exact queued producer and Line without revoking an admitted Board origin", async () => {
 		const source = createJobTestConfig();
-		const line = source.items.forge.production!.lines[0];
-		line.visible = "condition:daytime";
-		source.start.initialSpaceUids.push("remote");
-		const remote = readSpaceInstanceIdFn({
-			spaceUid: "remote",
-		});
+		const line = source.items[U.forge].production!.lines[0];
+		line.visible = 1001;
+		source.start.initialSpaceUids.push(U.remote);
 		for (const change of [
 			"relocation",
 			"visibility",
@@ -308,6 +321,12 @@ describe("runGameWorkerOperationFx", () => {
 		] as const) {
 			await withSessionFn(async (session, requestFn) => {
 				const owner = await Effect.runPromise(session.runFx(prepareJobLineFx()));
+				const { ownerItemId, space, context } = ownerContextFn(owner);
+				const remote = readSpaceInstanceIdFn({
+					spaces: session.getSnapshotFn().spaces,
+					spaceUid: U.remote,
+				});
+				if (remote === undefined) throw new Error("Expected initialized remote room");
 				const entered = Deferred.makeUnsafe<void>();
 				const release = Deferred.makeUnsafe<void>();
 				const precedingWrite = Effect.runPromise(
@@ -396,7 +415,7 @@ describe("runGameWorkerOperationFx", () => {
 							productionUid: first,
 						},
 					]);
-					expect(runtime.items.filter(({ item }) => item.uid === "water")).toHaveLength(
+					expect(runtime.items.filter(({ item }) => item.uid === U.water)).toHaveLength(
 						3,
 					);
 					return;
@@ -418,9 +437,10 @@ describe("runGameWorkerOperationFx", () => {
 	});
 	it("rechecks Run while inside the queued Stop mutation and retains exact tool cancellation", async () => {
 		const source = createJobTestConfig();
-		source.items.forge.production!.lines[0].runWhile = "condition:daytime";
+		source.items[U.forge].production!.lines[0].runWhile = 1001;
 		await withSessionFn(async (session, requestFn) => {
-			await Effect.runPromise(session.runFx(prepareJobLineFx()));
+			const owner = await Effect.runPromise(session.runFx(prepareJobLineFx()));
+			const { ownerItemId, ownerIdentity, context } = ownerContextFn(owner);
 			const { job } = await Effect.runPromise(
 				session.runFx(
 					startLineFx({
@@ -486,14 +506,17 @@ describe("runGameWorkerOperationFx", () => {
 		"cheat.removeItem",
 	] as const)("settles an admitted %s against its original Item after navigation", async (op) => {
 		const source = createJobTestConfig();
-		source.items.forge.trigger = "action";
-		source.start.initialSpaceUids.push("remote");
-		const remote = readSpaceInstanceIdFn({
-			spaceUid: "remote",
-		});
+		source.items[U.forge].trigger = "action";
+		source.start.initialSpaceUids.push(U.remote);
 		await withSessionFn(
 			async (session, requestFn) => {
-				await Effect.runPromise(session.runFx(prepareJobLineFx()));
+				const owner = await Effect.runPromise(session.runFx(prepareJobLineFx()));
+				const { ownerItemId, ownerIdentity, context } = ownerContextFn(owner);
+				const remote = readSpaceInstanceIdFn({
+					spaces: session.getSnapshotFn().spaces,
+					spaceUid: U.remote,
+				});
+				if (remote === undefined) throw new Error("Expected initialized remote room");
 				const operation = {
 					op,
 					payload: {
@@ -538,7 +561,7 @@ describe("runGameWorkerOperationFx", () => {
 							productionUid: first,
 						},
 					]);
-					expect(runtime.items.filter(({ item }) => item.uid === "water")).toHaveLength(
+					expect(runtime.items.filter(({ item }) => item.uid === U.water)).toHaveLength(
 						3,
 					);
 				} else {
@@ -561,7 +584,8 @@ describe("runGameWorkerOperationFx", () => {
 	});
 	it("never substitutes a newer active Job for a retired identity", async () => {
 		await withSessionFn(async (session, requestFn) => {
-			await Effect.runPromise(session.runFx(spawnOwnerFx));
+			const owner = await Effect.runPromise(session.runFx(spawnOwnerFx));
+			const { ownerItemId, ownerIdentity } = ownerContextFn(owner);
 			const started = await requestFn({
 				op: "production.start",
 				payload: {
@@ -588,7 +612,7 @@ describe("runGameWorkerOperationFx", () => {
 			const retained = session.getTransitionSnapshotFn();
 			const staleOwnerIdentity = {
 				...ownerIdentity,
-				itemUid: "water",
+				itemUid: U.water,
 			};
 			await expect(
 				requestFn({
@@ -597,7 +621,7 @@ describe("runGameWorkerOperationFx", () => {
 						origin: detail,
 						ownerItemId,
 						ownerIdentity: staleOwnerIdentity,
-						jobId: "retired-job",
+						jobId: Number.MAX_SAFE_INTEGER,
 					},
 				}),
 			).resolves.toMatchObject({
@@ -640,7 +664,8 @@ describe("runGameWorkerOperationFx", () => {
 
 	it("keeps opt-in diagnostics serializable and pinned without exporting hydrated Items", async () => {
 		await withSessionFn(async (session, requestFn) => {
-			await Effect.runPromise(session.runFx(prepareJobLineFx()));
+			const owner = await Effect.runPromise(session.runFx(prepareJobLineFx()));
+			const { ownerItemId, space, context } = ownerContextFn(owner);
 			const snapshot = session.getTransitionSnapshotFn();
 			const result = await requestFn({
 				op: "studio.inspectState",
@@ -659,7 +684,7 @@ describe("runGameWorkerOperationFx", () => {
 						value: {
 							selectedItem: {
 								id: ownerItemId,
-								itemUid: "forge",
+								itemUid: U.forge,
 							},
 							inventoryRootItems: [],
 						},
@@ -669,7 +694,7 @@ describe("runGameWorkerOperationFx", () => {
 			if (result.op !== "studio.inspectState" || result.value.value.kind !== "item")
 				throw new Error("Expected Item diagnostic.");
 			expect(result.value.value.value.selectedItem).not.toHaveProperty("item");
-			expect(result.value.value.value.selectedItem.revision).toEqual(expect.any(String));
+			expect(result.value.value.value.selectedItem.revision).toEqual(expect.any(Number));
 			const frame = {
 				protocol: 1,
 				sessionId: "test",
@@ -710,7 +735,7 @@ describe("runGameWorkerOperationFx", () => {
 								},
 							],
 							selectedItem: {
-								itemUid: "forge",
+								itemUid: U.forge,
 							},
 						},
 					},
@@ -720,15 +745,13 @@ describe("runGameWorkerOperationFx", () => {
 				requestFn({
 					op: "board.read",
 					payload: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "remote",
-						}),
+						space: Number.MAX_SAFE_INTEGER - 1,
 					},
 				}),
 			).resolves.toMatchObject({
 				value: {
 					value: {
-						kind: "not-initialized",
+						kind: "not-found",
 					},
 				},
 			});
@@ -736,7 +759,7 @@ describe("runGameWorkerOperationFx", () => {
 				requestFn({
 					op: "board.read",
 					payload: {
-						space: "missing",
+						space: Number.MAX_SAFE_INTEGER,
 					},
 				}),
 			).resolves.toMatchObject({
@@ -783,7 +806,8 @@ describe("runGameWorkerOperationFx", () => {
 	});
 	it("keeps frozen diagnostics readable without reopening mutation admission", async () => {
 		await withSessionFn(async (session, requestFn) => {
-			await Effect.runPromise(session.runFx(spawnOwnerFx));
+			const owner = await Effect.runPromise(session.runFx(spawnOwnerFx));
+			const { ownerItemId } = ownerContextFn(owner);
 			const committed = session.getTransitionSnapshotFn();
 			session.failStopFn("presentation", new Error("Frozen diagnostic fixture."));
 			await expect(
@@ -866,6 +890,13 @@ describe("runGameWorkerOperationFx", () => {
 	});
 	it("admits explicit simulation only in Manual mode and preserves one atomic commit", async () => {
 		await withSessionFn(async (session, requestFn) => {
+			const context: RequestContext = {
+				boardEpoch: 7,
+				currentSpace: session.getSnapshotFn().currentSpace,
+				detailWatchId: null,
+				detailOwnerItemId: null,
+				manual: true,
+			};
 			const before = session.getTransitionSnapshotFn();
 			await expect(
 				requestFn(

@@ -1,3 +1,3 @@
-import type { TutorialConfig } from "~/game-onboarding/constant/TutorialConfig";
+import type { TutorialUid } from "~/game-onboarding/constant/TutorialUid";
 
-export type TutorialSpaceUid = (typeof TutorialConfig.spaces)[number]["uid"];
+export type TutorialSpaceUid = (typeof TutorialUid.space)[keyof typeof TutorialUid.space];

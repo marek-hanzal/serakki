@@ -14,6 +14,6 @@ pub enum InteractionFailure {
     },
     SubjectChanged {
         branch: InteractionBranch,
-        item_id: String,
+        item_id: u64,
     },
 }

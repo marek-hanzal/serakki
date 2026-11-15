@@ -4,6 +4,10 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 /** Exact Artwork or Image titles select visual page roles; UIDs remain resource identities. */
 export const WebsiteImagesSchema = z.record(
 	z.enum([
+		"Healing Kit",
+		"Flint And Steel",
+		"Firewood",
+		"Burning Campfire",
 		"agent-gear",
 		"mobile-gameplay-preview",
 		"mobile-studio-preview",

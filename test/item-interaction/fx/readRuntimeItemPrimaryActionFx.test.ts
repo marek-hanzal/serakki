@@ -10,26 +10,39 @@ import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 
+const U = {
+	producer: 11,
+	resource: 12,
+	start: 21,
+	atmosphere: 31,
+	hero: 41,
+	producerArtwork: 51,
+	resourceArtwork: 52,
+	producerMaterial: 61,
+	resourceMaterial: 62,
+	line: 101,
+} as const;
+
 const config = GameConfigSchema.parse({
 	groups: [],
 	counters: [],
 	materials: [
-		"artwork:producer",
-		"artwork:resource",
-	].map((uid) => createTestMaterial(uid, uid)),
+		createTestMaterial(U.producerMaterial, U.producerArtwork, "artwork:producer"),
+		createTestMaterial(U.resourceMaterial, U.resourceArtwork, "artwork:resource"),
+	],
 	atmospheres: [
 		{
 			lighting: {
 				shadowCapacity: 1,
 				phases: [],
 			},
-			uid: "atmosphere:default",
+			uid: U.atmosphere,
 			title: "Default",
 		},
 	],
 	cursors: {},
 	resources: {
-		hero: "hero",
+		hero: U.hero,
 	},
 	meta: {
 		id: "game:item-primary-action",
@@ -41,19 +54,19 @@ const config = GameConfigSchema.parse({
 	},
 	spaces: [
 		{
-			atmosphereUid: "atmosphere:default",
-			uid: "start",
+			atmosphereUid: U.atmosphere,
+			uid: U.start,
 			title: "Start",
 			width: 3,
 			height: 1,
 			board: [
 				{
-					itemUid: "producer",
+					itemUid: U.producer,
 					x: 0,
 					y: 0,
 				},
 				{
-					itemUid: "resource",
+					itemUid: U.resource,
 					x: 1,
 					y: 0,
 				},
@@ -62,28 +75,33 @@ const config = GameConfigSchema.parse({
 	],
 	start: {
 		time: 720,
-		currentSpaceUid: "start",
+		currentSpaceUid: U.start,
 		initialSpaceUids: [
-			"start",
+			U.start,
 		],
 	},
 	items: {
-		producer: {
-			...timeConditions,
-			uid: "producer",
+		[U.producer]: {
+			...timeConditions({
+				daytime: 1001,
+				daytimeRuleSet: 1002,
+				nighttime: 1003,
+				nighttimeRuleSet: 1004,
+			}),
+			uid: U.producer,
 			title: "Producer",
 			ui: "action",
 			trigger: "action",
 			description: "Produces resources.",
 			artwork: {
 				scale: 0.8,
-				materialUid: "artwork:producer",
+				materialUid: U.producerMaterial,
 			},
 
 			production: {
 				lines: [
 					{
-						uid: "line:produce",
+						uid: U.line,
 						title: "Produce",
 						description: "Produce one resource.",
 						input: [],
@@ -97,16 +115,21 @@ const config = GameConfigSchema.parse({
 				],
 			},
 		},
-		resource: {
+		[U.resource]: {
 			ui: "detail",
 			trigger: "open",
-			...timeConditions,
-			uid: "resource",
+			...timeConditions({
+				daytime: 1011,
+				daytimeRuleSet: 1012,
+				nighttime: 1013,
+				nighttimeRuleSet: 1014,
+			}),
+			uid: U.resource,
 			title: "Resource",
 			description: "One resource.",
 			artwork: {
 				scale: 0.8,
-				materialUid: "artwork:resource",
+				materialUid: U.resourceMaterial,
 			},
 		},
 	},
@@ -114,7 +137,7 @@ const config = GameConfigSchema.parse({
 
 describe("readRuntimeItemPrimaryActionFx", () => {
 	it("admits the sole Action recipe and leaves a non-producing Item unchanged", () => {
-		const item = config.items.producer;
+		const item = config.items[U.producer];
 		if (item === undefined) throw new Error("Expected Common fixture.");
 		for (const active of [
 			false,
@@ -123,7 +146,7 @@ describe("readRuntimeItemPrimaryActionFx", () => {
 			const result = Effect.runSync(
 				Effect.gen(function* () {
 					const started = yield* startFx();
-					const owner = started.items.find(({ item }) => item.uid === "producer");
+					const owner = started.items.find(({ item }) => item.uid === U.producer);
 					if (owner === undefined) throw new Error("Missing Common owner.");
 					const action = yield* readRuntimeItemPrimaryActionFx({
 						item: owner,
@@ -146,8 +169,7 @@ describe("readRuntimeItemPrimaryActionFx", () => {
 							...config,
 							items: {
 								...config.items,
-								producer: {
-									...timeConditions,
+								[U.producer]: {
 									...item,
 									trigger: active ? "action" : "open",
 									ui: active ? "action" : "detail",
@@ -165,7 +187,7 @@ describe("readRuntimeItemPrimaryActionFx", () => {
 				});
 				expect(Result.isSuccess(result.admission)).toBe(true);
 				expect(result.after.jobs).toHaveLength(1);
-				expect(result.after.jobs[0]?.productionUid).toBe("line:produce");
+				expect(result.after.jobs[0]?.productionUid).toBe(U.line);
 			} else {
 				expect(result.action).toEqual({
 					kind: "none",

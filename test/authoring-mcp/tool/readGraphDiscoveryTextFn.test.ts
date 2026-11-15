@@ -188,7 +188,7 @@ it("keeps reverse paths in traversal order while displaying authored edge direct
 it("keeps the exact Atmosphere phase UID in connection text", () => {
 	const condition = 'condition:["puppy","weather"]';
 	const atmosphere = "atmosphere:outdoors";
-	const phaseUid = "noon; not=false\n\u2028";
+	const phaseUid = 6001;
 	const text = readGraphDiscoveryTextFn({
 		type: "single",
 		result: {
@@ -225,13 +225,13 @@ it("keeps the exact Atmosphere phase UID in connection text", () => {
 		},
 	});
 
-	expect(readTokenFn(text, "phaseUid")).toBe(phaseUid);
-	expect(text).toContain('"; not=true');
+	expect(readTokenFn(text, "phaseUid")).toBe(String(phaseUid));
+	expect(text).toContain(`phaseUid=${phaseUid}; not=true`);
 });
 
 it("retains line hydration identity without replaying operation details for every edge", () => {
 	const result = resultFn();
-	const lineUid = 'line"\n]';
+	const lineUid = 6002;
 	const lineId = JSON.stringify([
 		"line",
 		lineUid,
@@ -249,9 +249,9 @@ it("retains line hydration identity without replaying operation details for ever
 					lineUid,
 					outcomeForm: "roll",
 					runtimeSeconds: 0.005,
-					visibleConditionUid: "always",
-					availableConditionUid: "always",
-					runWhileConditionUid: "ongoing",
+					visibleConditionUid: 6003,
+					availableConditionUid: 6003,
+					runWhileConditionUid: 6004,
 					hasOutcomes: true,
 				},
 			],
@@ -275,13 +275,13 @@ it("retains line hydration identity without replaying operation details for ever
 			from: owner,
 		},
 	});
-	expect(readTokenFn(text, "lineUid")).toBe(lineUid);
+	expect(readTokenFn(text, "lineUid")).toBe(String(lineUid));
 	expect(text.match(/lineUid=/g)).toHaveLength(1);
 	expect(text.match(/operationId=/g)).toHaveLength(1);
 	expect(text.match(/--line-material-->/g)).toHaveLength(2);
 	expect(text).toContain("distance=far; quantity=2");
 	expect(text).toContain("runWhile Condition=");
-	expect(text).toContain("ongoing");
+	expect(text).toContain("6004");
 });
 
 it("keeps participant evidence local to each batch query sharing the same operation", () => {

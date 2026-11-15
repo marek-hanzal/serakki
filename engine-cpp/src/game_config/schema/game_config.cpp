@@ -1,7 +1,10 @@
 #include "game_config/schema/game_config.hpp"
 
 #include "condition/service/compile_condition.hpp"
+#include "engine_symbol/service/read_symbol.hpp"
 #include "game_runtime/error/engine_error.hpp"
+#include "runtime_id/service/read_runtime_id.hpp"
+#include "runtime_memory/service/runtime_memory.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -21,15 +24,7 @@ std::shared_ptr<RuntimeMemory> require_memory(std::shared_ptr<RuntimeMemory> mem
     return memory;
 }
 
-std::shared_ptr<SymbolTable> require_symbols(std::shared_ptr<SymbolTable> symbols) {
-    if (!symbols)
-        throw std::invalid_argument("GameConfig requires a symbol owner");
-    return symbols;
-}
-
-Symbol identity(SymbolTable &symbols, const Json &value) {
-    return symbols.intern(value.get_ref<const std::string &>());
-}
+Symbol identity(const Json &value) { return read_author_uid(value); }
 
 std::uint32_t index_of(std::size_t index) {
     if (index >= absent_slot)
@@ -59,17 +54,20 @@ GameTime game_time(const Json &value) {
 const Json &array_or_empty(const Json &source, const char *key) {
     static const Json empty = Json::array();
     const auto value = source.find(key);
-    return value == source.end() ? empty : *value;
+    if (value == source.end())
+        return empty;
+    if (!value->is_array())
+        throw std::invalid_argument("Functional collection must be an array.");
+    return *value;
 }
 
-template <typename T, typename Read>
-std::expected<T, ProgramDiagnostic> deferred(SymbolTable &symbols, Read read) {
+template <typename T, typename Read> std::expected<T, ProgramDiagnostic> deferred(Read read) {
     try {
         return read();
     } catch (const nlohmann::ordered_json::exception &error) {
-        return std::unexpected{ProgramDiagnostic{symbols.intern(error.what())}};
+        return std::unexpected{ProgramDiagnostic{"Invalid functional Config operand."}};
     } catch (const std::invalid_argument &error) {
-        return std::unexpected{ProgramDiagnostic{symbols.intern(error.what())}};
+        return std::unexpected{ProgramDiagnostic{"Invalid functional Config operand."}};
     }
 }
 
@@ -79,27 +77,21 @@ const Json &field_or_null(const Json &source, const char *key) {
     return value == source.end() ? missing : *value;
 }
 
-std::uint64_t integer(const Json &value) {
-    if (value.is_number_unsigned())
-        return value.get<std::uint64_t>();
-    if (value.is_number_integer() && value.get<std::int64_t>() >= 0)
-        return static_cast<std::uint64_t>(value.get<std::int64_t>());
-    throw std::invalid_argument("Expected a nonnegative integer");
-}
+std::uint64_t integer(const Json &value) { return read_runtime_id(value, true); }
 
-Symbol optional_uid(const Json &source, const char *key, SymbolTable &symbols) {
+Symbol optional_uid(const Json &source, const char *key) {
     const auto value = source.find(key);
-    return value == source.end() || value->is_null() ? Symbol{} : identity(symbols, *value);
+    return value == source.end() || value->is_null() ? Symbol{} : identity(*value);
 }
 
-Selector read_selector(const Json &source, SymbolTable &symbols) {
+Selector read_selector(const Json &source) {
     const auto &type = source.at("type").get_ref<const std::string &>();
     if (type == "any")
         return {};
     if (type == "item")
-        return {SelectorKind::item, identity(symbols, source.at("itemUid"))};
+        return {SelectorKind::item, identity(source.at("itemUid"))};
     if (type == "group")
-        return {SelectorKind::group, identity(symbols, source.at("groupUid"))};
+        return {SelectorKind::group, identity(source.at("groupUid"))};
     throw std::invalid_argument("Selector type is invalid");
 }
 
@@ -120,8 +112,7 @@ QueryDistance read_distance(const Json &value) {
     throw std::invalid_argument("Material input requires a Board distance");
 }
 
-Production read_production(const Json &source, SymbolTable &symbols,
-                           std::pmr::memory_resource *memory) {
+Production read_production(const Json &source, std::pmr::memory_resource *memory) {
     Production production{memory};
     const auto &lines = source.at("lines");
     if (!lines.is_array())
@@ -129,11 +120,11 @@ Production read_production(const Json &source, SymbolTable &symbols,
     production.lines.reserve(lines.size());
     for (const auto &value : lines) {
         auto &line = production.lines.emplace_back(memory);
-        line.uid = identity(symbols, value.at("uid"));
+        line.uid = identity(value.at("uid"));
         line.runtime_ms = integer(value.at("runtimeMs"));
-        line.available = optional_uid(value, "available", symbols);
-        line.run_while = optional_uid(value, "runWhile", symbols);
-        line.visible = optional_uid(value, "visible", symbols);
+        line.available = optional_uid(value, "available");
+        line.run_while = optional_uid(value, "runWhile");
+        line.visible = optional_uid(value, "visible");
         const auto &input = value.at("input");
         if (!input.is_array())
             throw std::invalid_argument("Production inputs must be an array");
@@ -142,16 +133,16 @@ Production read_production(const Json &source, SymbolTable &symbols,
             if (entry.at("type") != "materials")
                 throw std::invalid_argument("Production input type is invalid");
             const auto &query = entry.at("query");
-            line.input.push_back({{read_selector(query.at("selector"), symbols),
-                                   read_distance(query.at("distance"))},
-                                  integer(entry.at("quantity"))});
+            line.input.push_back(
+                {{read_selector(query.at("selector")), read_distance(query.at("distance"))},
+                 integer(entry.at("quantity"))});
         }
-        line.outcome = compile_outcome(field_or_null(value, "outcome"), symbols, memory);
+        line.outcome = compile_outcome(field_or_null(value, "outcome"), memory);
     }
     return production;
 }
 
-std::pmr::vector<IntervalDefinition> read_intervals(const Json &source, SymbolTable &symbols,
+std::pmr::vector<IntervalDefinition> read_intervals(const Json &source,
                                                     std::pmr::memory_resource *memory) {
     std::pmr::vector<IntervalDefinition> intervals{memory};
     const auto value = source.find("interval");
@@ -162,16 +153,15 @@ std::pmr::vector<IntervalDefinition> read_intervals(const Json &source, SymbolTa
     intervals.reserve(value->size());
     for (const auto &entry : *value) {
         auto &interval = intervals.emplace_back(memory);
-        interval.uid =
-            deferred<Symbol>(symbols, [&] { return identity(symbols, entry.at("uid")); });
+        interval.uid = deferred<Symbol>([&] { return identity(entry.at("uid")); });
         interval.interval_ms =
-            deferred<std::uint64_t>(symbols, [&] { return integer(entry.at("intervalMs")); });
-        interval.outcome = compile_outcome(entry, symbols, memory);
+            deferred<std::uint64_t>([&] { return integer(entry.at("intervalMs")); });
+        interval.outcome = compile_outcome(entry, memory);
     }
     return intervals;
 }
 
-std::pmr::vector<InteractionRule> read_interactions(const Json &source, SymbolTable &symbols,
+std::pmr::vector<InteractionRule> read_interactions(const Json &source,
                                                     std::pmr::memory_resource *memory) {
     std::pmr::vector<InteractionRule> interactions{memory};
     const auto value = source.find("interactions");
@@ -182,34 +172,33 @@ std::pmr::vector<InteractionRule> read_interactions(const Json &source, SymbolTa
     interactions.reserve(value->size());
     for (const auto &entry : *value) {
         InteractionRule rule;
-        rule.header = deferred<InteractionHeader>(symbols, [&] {
-            const auto uid = identity(symbols, entry.at("uid"));
+        rule.header = deferred<InteractionHeader>([&] {
+            const auto uid = identity(entry.at("uid"));
             const auto &on = entry.at("on").get_ref<const std::string &>();
             if (on != "apply" && on != "receive")
                 throw std::invalid_argument("Interaction direction is invalid");
             return InteractionHeader{uid,
                                      on == "apply" ? InteractionOn::apply : InteractionOn::receive,
-                                     read_selector(entry.at("selector"), symbols)};
+                                     read_selector(entry.at("selector"))};
         });
         if (const auto branch = entry.find("dragged"); branch != entry.end() && !branch->is_null())
-            rule.dragged = compile_outcome(*branch, symbols, memory);
+            rule.dragged = compile_outcome(*branch, memory);
         if (const auto branch = entry.find("receiver"); branch != entry.end() && !branch->is_null())
-            rule.receiver = compile_outcome(*branch, symbols, memory);
+            rule.receiver = compile_outcome(*branch, memory);
         interactions.push_back(std::move(rule));
     }
     return interactions;
 }
 
-std::pmr::vector<SpaceOccupant> read_board(const Json &source, SymbolTable &symbols,
-                                           std::pmr::memory_resource *memory) {
+std::pmr::vector<SpaceOccupant> read_board(const Json &source, std::pmr::memory_resource *memory) {
     std::pmr::vector<SpaceOccupant> board{memory};
     const auto &entries = source.at("board");
     if (!entries.is_array())
         throw std::invalid_argument("Space initial Board must be an array");
     board.reserve(entries.size());
     for (const auto &cell : entries)
-        board.push_back({{integer(cell.at("x")), integer(cell.at("y"))},
-                         identity(symbols, cell.at("itemUid"))});
+        board.push_back(
+            {{integer(cell.at("x")), integer(cell.at("y"))}, identity(cell.at("itemUid"))});
     return board;
 }
 
@@ -233,14 +222,6 @@ ItemTrigger read_trigger(const Json &source) {
     throw std::invalid_argument("Item trigger is invalid");
 }
 
-bool member(const std::pmr::vector<bool> &members, Symbol uid) noexcept {
-    return uid.present() && uid.index < members.size() && members[uid.index];
-}
-
-std::uint32_t slot(const std::pmr::vector<std::uint32_t> &slots, Symbol uid) noexcept {
-    return uid.present() && uid.index < slots.size() ? slots[uid.index] : absent_slot;
-}
-
 } // namespace
 
 const ConditionProgram *ItemDefinition::condition(Symbol condition_uid) const noexcept {
@@ -248,160 +229,176 @@ const ConditionProgram *ItemDefinition::condition(Symbol condition_uid) const no
     return found == conditions.end() ? nullptr : &*found;
 }
 
-GameConfig::GameConfig(Json source, std::shared_ptr<SymbolTable> symbols,
-                       std::shared_ptr<RuntimeMemory> memory) try
-    : memory_(require_memory(std::move(memory))), symbols_(require_symbols(std::move(symbols))),
-      source_(std::move(source)), items_(memory_.get()), spaces_(memory_.get()),
+GameConfig::GameConfig(Json source, std::shared_ptr<RuntimeMemory> memory) try
+    : memory_(require_memory(std::move(memory))), items_(memory_.get()), spaces_(memory_.get()),
       atmospheres_(memory_.get()), item_slots_(memory_.get()), space_slots_(memory_.get()),
       atmosphere_slots_(memory_.get()), counter_members_(memory_.get()),
       group_members_(memory_.get()), playlist_members_(memory_.get()), start_(memory_.get()) {
-    const auto &items = source_.at("items");
+    std::pmr::unordered_set<std::uint32_t> owned{memory_.get()};
+    const auto admit_owned = [&](Symbol uid) {
+        if (!owned.insert(uid.value).second)
+            throw std::invalid_argument("Owned AuthorUID definitions must be globally unique.");
+    };
+    const auto &items = source.at("items");
     if (!items.is_object())
-        throw std::invalid_argument("Config Item catalog must be an object");
+        throw std::invalid_argument("Functional Item catalog must be an object.");
+    std::pmr::vector<const Json *> authored_items{memory_.get()};
     items_.reserve(items.size());
+    authored_items.reserve(items.size());
     for (auto value = items.begin(); value != items.end(); ++value) {
         auto &definition = items_.emplace_back(memory_.get());
-        definition.uid = symbols_->intern(value.key());
-        definition.source = &value.value();
+        definition.uid = read_author_key(value.key());
+        admit_owned(definition.uid);
+        if (const auto uid = value->find("uid");
+            uid != value->end() && identity(*uid) != definition.uid)
+            throw std::invalid_argument("Item record key and UID differ.");
+        item_slots_.emplace(definition.uid.value, index_of(items_.size() - 1));
+        authored_items.push_back(&value.value());
         for (const auto &group : array_or_empty(value.value(), "groups"))
-            definition.groups.push_back(identity(*symbols_, group));
+            definition.groups.push_back(identity(group));
         for (const auto &counter : array_or_empty(value.value(), "counters")) {
             const CounterState state{counter_number(counter.at("initial")),
                                      optional_counter(counter, "min"),
                                      optional_counter(counter, "max")};
             if (!state.is_valid())
-                throw std::invalid_argument("Initial Counter violates its bounds");
-            definition.counters.push_back({identity(*symbols_, counter.at("uid")), state});
+                throw std::invalid_argument("Initial Counter violates its bounds.");
+            definition.counters.push_back({identity(counter.at("uid")), state});
         }
     }
-    const auto &spaces = source_.at("spaces");
+    const auto &spaces = source.at("spaces");
     if (!spaces.is_array())
-        throw std::invalid_argument("Config Space catalog must be an array");
+        throw std::invalid_argument("Functional Spaces must be an array.");
     spaces_.reserve(spaces.size());
     for (const auto &value : spaces) {
         auto &definition = spaces_.emplace_back(memory_.get());
-        definition.uid = identity(*symbols_, value.at("uid"));
-        definition.global_instance =
-            symbols_->intern(Json::array({"global", value.at("uid")}).dump());
-        definition.board = deferred<std::pmr::vector<SpaceOccupant>>(
-            *symbols_, [&] { return read_board(value, *symbols_, memory_.get()); });
-        definition.width = value.at("width").get<std::uint64_t>();
-        definition.height = value.at("height").get<std::uint64_t>();
+        definition.uid = identity(value.at("uid"));
+        admit_owned(definition.uid);
+        space_slots_.emplace(definition.uid.value, index_of(spaces_.size() - 1));
+        definition.width = integer(value.at("width"));
+        definition.height = integer(value.at("height"));
         if (definition.width == 0 || definition.width > BoardGeometry::max_side ||
             definition.height == 0 || definition.height > BoardGeometry::max_side)
-            throw std::invalid_argument("Space dimensions must be between 1 and 64");
-        if (const auto atmosphere = value.find("atmosphereUid"); atmosphere != value.end())
-            definition.atmosphere_uid = identity(*symbols_, *atmosphere);
+            throw std::invalid_argument("Space dimensions must be between 1 and 64.");
+        definition.atmosphere_uid = optional_uid(value, "atmosphereUid");
         for (const auto &cell : array_or_empty(value, "mask")) {
-            const Position position{cell.at("x").get<std::uint64_t>(),
-                                    cell.at("y").get<std::uint64_t>()};
+            const Position position{integer(cell.at("x")), integer(cell.at("y"))};
             if (!definition.geometry().is_cell(position))
-                throw std::invalid_argument("Space mask contains an invalid or repeated cell");
+                throw std::invalid_argument("Space mask is invalid.");
             definition.mask.push_back(position);
         }
         if (definition.mask.size() == definition.width * definition.height)
-            throw std::invalid_argument("Space must retain an enabled cell");
+            throw std::invalid_argument("Space must retain an enabled cell.");
+        definition.board = deferred<std::pmr::vector<SpaceOccupant>>(
+            [&] { return read_board(value, memory_.get()); });
     }
-    const auto &atmospheres = array_or_empty(source_, "atmospheres");
-    atmospheres_.reserve(atmospheres.size());
-    for (const auto &value : atmospheres) {
+    for (const auto &value : array_or_empty(source, "atmospheres")) {
         auto &definition = atmospheres_.emplace_back(memory_.get());
-        definition.uid = identity(*symbols_, value.at("uid"));
-        for (const auto &phase : value.at("lighting").at("phases"))
-            definition.phases.push_back(
-                {identity(*symbols_, phase.at("uid")), game_time(phase.at("time"))});
-    }
-    for (const auto &counter : source_.at("counters"))
-        identity(*symbols_, counter.at("uid"));
-    for (const auto &group : source_.at("groups"))
-        identity(*symbols_, group.at("uid"));
-    if (const auto music = source_.find("music"); music != source_.end() && !music->is_null()) {
-        for (const auto &[uid, unused] : music->at("playlists").items()) {
-            (void)unused;
-            symbols_->intern(uid);
-        }
-        if (const auto uid = music->find("defaultPlaylistUid");
-            uid != music->end() && !uid->is_null())
-            default_playlist_uid_ = identity(*symbols_, *uid);
-    }
-    const auto &startup = source_.at("start");
-    start_.current_space_uid = identity(*symbols_, startup.at("currentSpaceUid"));
-    start_.current_space_instance =
-        symbols_->intern(Json::array({"global", startup.at("currentSpaceUid")}).dump());
-    start_.time = deferred<GameTime>(*symbols_, [&] { return game_time(startup.at("time")); });
-    start_.initial_space_uids = deferred<std::pmr::vector<Symbol>>(*symbols_, [&] {
-        std::pmr::vector<Symbol> uids{memory_.get()};
-        const auto &initial = startup.at("initialSpaceUids");
-        if (!initial.is_array())
-            throw std::invalid_argument("Initial Space UIDs must be an array");
-        uids.reserve(initial.size());
-        for (const auto &uid : initial)
-            uids.push_back(identity(*symbols_, uid));
-        return uids;
-    });
-    // All catalogs exist before programs resolve references. Programs may intern
-    // absent authored references; catalog bounds keep those Symbols absent from indexes.
-    const auto count = symbols_->size();
-    item_slots_.resize(count, absent_slot);
-    space_slots_.resize(count, absent_slot);
-    atmosphere_slots_.resize(count, absent_slot);
-    counter_members_.resize(count);
-    group_members_.resize(count);
-    playlist_members_.resize(count);
-    for (std::size_t index = 0; index < items_.size(); ++index)
-        item_slots_[items_[index].uid.index] = index_of(index);
-    for (std::size_t index = 0; index < spaces_.size(); ++index)
-        space_slots_[spaces_[index].uid.index] = index_of(index);
-    for (std::size_t index = 0; index < atmospheres_.size(); ++index)
-        atmosphere_slots_[atmospheres_[index].uid.index] = index_of(index);
-    for (const auto &counter : source_.at("counters"))
-        counter_members_[identity(*symbols_, counter.at("uid")).index] = true;
-    for (const auto &group : source_.at("groups"))
-        group_members_[identity(*symbols_, group.at("uid")).index] = true;
-    if (const auto music = source_.find("music"); music != source_.end() && !music->is_null()) {
-        for (const auto &[uid, unused] : music->at("playlists").items()) {
-            (void)unused;
-            playlist_members_[symbols_->intern(uid).index] = true;
+        definition.uid = identity(value.at("uid"));
+        admit_owned(definition.uid);
+        atmosphere_slots_.emplace(definition.uid.value, index_of(atmospheres_.size() - 1));
+        for (const auto &phase : value.at("lighting").at("phases")) {
+            const auto uid = identity(phase.at("uid"));
+            admit_owned(uid);
+            definition.phases.push_back({uid, game_time(phase.at("time"))});
         }
     }
-    for (auto &definition : items_) {
-        const auto &authored = *definition.source;
+    for (const auto &counter : array_or_empty(source, "counters")) {
+        const auto uid = identity(counter.at("uid"));
+        admit_owned(uid);
+        counter_members_.insert(uid.value);
+    }
+    for (const auto &group : array_or_empty(source, "groups")) {
+        const auto uid = identity(group.at("uid"));
+        admit_owned(uid);
+        group_members_.insert(uid.value);
+    }
+    if (const auto music = source.find("music"); music != source.end() && !music->is_null()) {
+        for (const auto &[key, ignored] : music->at("playlists").items()) {
+            static_cast<void>(ignored);
+            const auto uid = read_author_key(key);
+            admit_owned(uid);
+            playlist_members_.insert(uid.value);
+        }
+        default_playlist_uid_ = optional_uid(*music, "defaultPlaylistUid");
+    }
+    const auto &startup = source.at("start");
+    start_.current_space_uid = identity(startup.at("currentSpaceUid"));
+    start_.time = deferred<GameTime>([&] { return game_time(startup.at("time")); });
+    std::pmr::vector<Symbol> initial{memory_.get()};
+    std::pmr::unordered_set<std::uint32_t> seen{memory_.get()};
+    for (const auto &value : array_or_empty(startup, "initialSpaceUids")) {
+        const auto uid = identity(value);
+        if (!space(uid) || !seen.insert(uid.value).second)
+            throw std::invalid_argument("Initial Space UIDs are invalid or repeated.");
+        initial.push_back(uid);
+    }
+    if (!seen.contains(start_.current_space_uid.value))
+        throw std::invalid_argument("Current Space UID must be among initial Spaces.");
+    start_.initial_space_uids = std::move(initial);
+    for (std::size_t index = 0; index < items_.size(); ++index) {
+        auto &definition = items_[index];
+        const auto &authored = *authored_items[index];
         if (const auto production = authored.find("production");
-            production != authored.end() && !production->is_null())
-            definition.production = read_production(*production, *symbols_, memory_.get());
+            production != authored.end() && !production->is_null()) {
+            definition.production = read_production(*production, memory_.get());
+            for (const auto &line : definition.production->lines)
+                admit_owned(line.uid);
+        }
         definition.intervals = deferred<std::pmr::vector<IntervalDefinition>>(
-            *symbols_, [&] { return read_intervals(authored, *symbols_, memory_.get()); });
+            [&] { return read_intervals(authored, memory_.get()); });
+        if (definition.intervals)
+            for (const auto &entry : *definition.intervals)
+                if (entry.uid)
+                    admit_owned(*entry.uid);
         definition.interactions = deferred<std::pmr::vector<InteractionRule>>(
-            *symbols_, [&] { return read_interactions(authored, *symbols_, memory_.get()); });
-        definition.ui = deferred<ItemUi>(*symbols_, [&] { return read_ui(authored); });
-        definition.trigger =
-            deferred<ItemTrigger>(*symbols_, [&] { return read_trigger(authored); });
+            [&] { return read_interactions(authored, memory_.get()); });
+        if (definition.interactions)
+            for (const auto &entry : *definition.interactions)
+                if (entry.header)
+                    admit_owned(entry.header->uid);
+        definition.ui = deferred<ItemUi>([&] { return read_ui(authored); });
+        definition.trigger = deferred<ItemTrigger>([&] { return read_trigger(authored); });
         for (const auto &condition : array_or_empty(authored, "conditions")) {
+            admit_owned(identity(condition.at("uid")));
+            std::pmr::vector<const Json *> pending{memory_.get()};
+            pending.push_back(&condition.at("root"));
+            while (!pending.empty()) {
+                const auto &node = *pending.back();
+                pending.pop_back();
+                if (node.at("type") == "group") {
+                    admit_owned(identity(node.at("uid")));
+                    for (const auto &child : node.at("children"))
+                        pending.push_back(&child);
+                }
+            }
             auto program = compile_condition(condition, *this, memory_.get());
             max_condition_depth_ = std::max(max_condition_depth_, program.max_depth);
             definition.conditions.push_back(std::move(program));
         }
     }
-} catch (const Json::exception &error) {
-    throw EngineError{ErrorCode::invalid_runtime, error.what()};
+} catch (const Json::exception &) {
+    throw EngineError{ErrorCode::invalid_runtime, "Invalid functional Config shape."};
 } catch (const std::invalid_argument &error) {
     throw EngineError{ErrorCode::invalid_runtime, error.what()};
 }
 
 const ItemDefinition *GameConfig::item(Symbol uid) const noexcept {
-    const auto index = slot(item_slots_, uid);
-    return index == absent_slot ? nullptr : &items_[index];
+    const auto found = item_slots_.find(uid.value);
+    return found == item_slots_.end() ? nullptr : &items_[found->second];
 }
 const SpaceDefinition *GameConfig::space(Symbol uid) const noexcept {
-    const auto index = slot(space_slots_, uid);
-    return index == absent_slot ? nullptr : &spaces_[index];
+    const auto found = space_slots_.find(uid.value);
+    return found == space_slots_.end() ? nullptr : &spaces_[found->second];
 }
 const AtmosphereDefinition *GameConfig::atmosphere(Symbol uid) const noexcept {
-    const auto index = slot(atmosphere_slots_, uid);
-    return index == absent_slot ? nullptr : &atmospheres_[index];
+    const auto found = atmosphere_slots_.find(uid.value);
+    return found == atmosphere_slots_.end() ? nullptr : &atmospheres_[found->second];
 }
-bool GameConfig::has_counter(Symbol uid) const noexcept { return member(counter_members_, uid); }
-bool GameConfig::has_group(Symbol uid) const noexcept { return member(group_members_, uid); }
-bool GameConfig::has_playlist(Symbol uid) const noexcept { return member(playlist_members_, uid); }
-
+bool GameConfig::has_counter(Symbol uid) const noexcept {
+    return counter_members_.contains(uid.value);
+}
+bool GameConfig::has_group(Symbol uid) const noexcept { return group_members_.contains(uid.value); }
+bool GameConfig::has_playlist(Symbol uid) const noexcept {
+    return playlist_members_.contains(uid.value);
+}
 } // namespace serakki

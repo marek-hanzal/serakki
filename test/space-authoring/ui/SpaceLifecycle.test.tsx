@@ -74,15 +74,15 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 }));
 
 const space: SpaceSchema.Type = {
-	atmosphereUid: "atmosphere:default",
+	atmosphereUid: 301,
 	mask: [],
-	uid: "space",
+	uid: 12001,
 	title: "Space",
 	width: 3,
 	height: 2,
 	board: [
 		{
-			itemUid: "water",
+			itemUid: 101,
 			x: 0,
 			y: 0,
 		},
@@ -108,6 +108,7 @@ const savedFn = vi.fn();
 const Form = ({ value }: { value?: SpaceSchema.Type }) => {
 	controller = useSpaceFormController({
 		space: value,
+		newUid: 12009,
 		onSavedFn: savedFn,
 	});
 	return null;
@@ -136,7 +137,7 @@ describe("space draft settlement", () => {
 			...space,
 			board: [
 				{
-					itemUid: "water",
+					itemUid: 101,
 					x: 2,
 					y: 1,
 				},
@@ -175,11 +176,11 @@ describe("space draft settlement", () => {
 			controller.setValueFn((current) => ({
 				...current,
 				title: " New board ",
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: 301,
 				mask: [],
 				board: [
 					{
-						itemUid: "water",
+						itemUid: 101,
 						x: 0,
 						y: 0,
 					},
@@ -202,13 +203,13 @@ describe("space draft settlement", () => {
 		await act(async () => {
 			saving = controller.saveFn();
 		});
-		expect(savedFn).toHaveBeenCalledWith("space:new");
+		expect(savedFn).toHaveBeenCalledWith(12009);
 		expect(controller.value).toEqual({
-			...state.project.current?.config.spaces?.[0],
+			...state.project.current?.config.spaces[0],
 			title: "New board",
 			board: [
 				{
-					itemUid: "water",
+					itemUid: 101,
 					x: 0,
 					y: 0,
 				},
@@ -223,6 +224,7 @@ describe("space draft settlement", () => {
 
 	it("keeps a same-turn first edit pinned to its source when a newer space is published", async () => {
 		await act(async () => root.render(<Form value={space} />));
+		const initial = controller.value;
 		const changed = {
 			...space,
 			title: "Remote title",
@@ -243,7 +245,7 @@ describe("space draft settlement", () => {
 			root.render(<Form value={changed} />);
 		});
 		expect(controller.value).toEqual({
-			...space,
+			...initial,
 			title: "Local title",
 			width: 4,
 		});

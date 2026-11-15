@@ -1,4 +1,3 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -7,106 +6,93 @@ import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
 import type { StartSchema } from "~/game-start/schema/StartSchema";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
-export const createItemBase = (id: string) => ({
+export const ValidationTestUids = {
+	initialSpace: 201,
+	defaultAtmosphere: 301,
+	hero: 401,
+	sharedArtwork: 402,
+	sharedMaterial: 501,
+} as const;
+
+interface ItemProps {
+	readonly uid: IdSchema.Type;
+	readonly title?: string;
+	readonly materialUid?: IdSchema.Type;
+	readonly conditions?: ItemSchema.Type["conditions"];
+}
+
+export const createItemBase = ({
+	uid,
+	title = "Test Item",
+	materialUid = ValidationTestUids.sharedMaterial,
+	conditions = [],
+}: ItemProps) => ({
 	ui: "detail",
 	trigger: "open",
-	...timeConditions,
-	uid: id,
-	title: id,
-	description: id,
+	conditions,
+	uid,
+	title,
+	description: title,
 	artwork: {
 		scale: 0.8,
-		materialUid: `artwork:${id}`,
+		materialUid,
 	},
 });
 
-export const createSimpleItem = (id: string) =>
-	ItemSchema.parse({
-		...createItemBase(id),
-		ui: "detail",
-		trigger: "open",
-	});
+export const createSimpleItem = (props: ItemProps) => ItemSchema.parse(createItemBase(props));
 
 export const createLine = ({
-	uid = "line:test",
+	uid,
 	input = [],
 	outcome = {
 		type: "sequence",
 		outcome: [],
 	},
+	title = "Test line",
 }: {
-	uid?: string;
-	input?: ReadonlyArray<InputSchema.Type>;
-	outcome?: OutcomePlanSchema.Type;
+	readonly uid: IdSchema.Type;
+	readonly input?: ReadonlyArray<InputSchema.Type>;
+	readonly outcome?: OutcomePlanSchema.Type;
+	readonly title?: string;
 }) =>
 	ProductionLineSchema.parse({
 		runtimeMs: 0,
 		uid,
-		title: uid,
-		description: uid,
+		title,
+		description: title,
 		input,
 		outcome,
 	});
 
-export const createExpiryLine = (outcome: OutcomePlanSchema.Type, uid = "line:expiry") =>
+export const createExpiryLine = (outcome: OutcomePlanSchema.Type, uid: IdSchema.Type) =>
 	createLine({
 		uid,
-		input: [],
 		outcome,
 	});
 
 export const createProducerItem = ({
-	id,
-	input,
-	outcome,
 	lines,
-	production,
 	interval,
-}: {
-	id: string;
-	input?: ReadonlyArray<InputSchema.Type>;
-	outcome?: OutcomePlanSchema.Type;
-	lines?: ReadonlyArray<ProductionLineSchema.Type>;
-	production?: ItemSchema.Type["production"];
-	interval?: ItemSchema.Type["interval"];
+	...item
+}: ItemProps & {
+	readonly lines: ReadonlyArray<ProductionLineSchema.Type>;
+	readonly interval?: ItemSchema.Type["interval"];
 }) =>
 	ItemSchema.parse({
-		...createSimpleItem(id),
+		...createItemBase(item),
 		ui: "production",
-		trigger: "open",
 		interval,
-		production:
-			lines === undefined
-				? (production ?? {
-						lines: [
-							{
-								...createLine({
-									input,
-									outcome,
-								}),
-								uid: "line:test",
-								runtimeMs: 0,
-								ui: "default",
-							},
-						],
-					})
-				: {
-						lines: [
-							...(production?.lines ?? []),
-							...lines.map((line) => ({
-								...line,
-								runtimeMs: 0,
-								ui: "default",
-							})),
-						],
-					},
+		production: {
+			lines,
+		},
 	});
 
 export const createOutput = (
 	drops: ReadonlyArray<{
-		itemUid: string;
+		itemUid: IdSchema.Type;
 		placement?: "drop" | "random";
 	}>,
 ) =>
@@ -139,14 +125,14 @@ export const createRootSource = ({
 	counters = [],
 	path = "/game/project.json",
 	items = {},
-	materials = Object.keys(items).map((uid) =>
-		createTestMaterial(`artwork:${uid}`, `artwork:${uid}`),
-	),
+	materials = [
+		createTestMaterial(ValidationTestUids.sharedMaterial, ValidationTestUids.sharedArtwork),
+	],
 	spaces = [
 		{
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: ValidationTestUids.defaultAtmosphere,
 			mask: [],
-			uid: "initial",
+			uid: ValidationTestUids.initialSpace,
 			title: "Initial",
 			width: 3,
 			height: 3,
@@ -155,16 +141,16 @@ export const createRootSource = ({
 	],
 	start = {
 		time: 720,
-		currentSpaceUid: "initial",
+		currentSpaceUid: ValidationTestUids.initialSpace,
 		initialSpaceUids: [
-			"initial",
+			ValidationTestUids.initialSpace,
 		],
 	},
 }: {
 	path?: string;
 	groups?: GameConfigSchema.Type["groups"];
 	counters?: GameConfigSchema.Type["counters"];
-	items?: Record<string, unknown>;
+	items?: Record<number, unknown>;
 	materials?: MaterialSchema.Type[];
 	start?: StartSchema.Type;
 	spaces?: SpaceSchema.Type[];
@@ -180,14 +166,14 @@ export const createRootSource = ({
 					shadowCapacity: 1,
 					phases: [],
 				},
-				uid: "atmosphere:default",
+				uid: ValidationTestUids.defaultAtmosphere,
 				title: "Default",
 			},
 		],
 		cursors: {},
 		$schema: "schema.json",
 		resources: {
-			hero: "hero",
+			hero: ValidationTestUids.hero,
 		},
 		meta: {
 			id: "game:test",

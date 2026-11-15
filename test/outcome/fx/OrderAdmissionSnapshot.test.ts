@@ -1,7 +1,9 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { createRuntimeItemFx } from "~/game-runtime/fx/createRuntimeItemFx";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -10,7 +12,7 @@ import { attemptOutcomePlanFx } from "~/outcome/fx/attemptOutcomePlanFx";
 import { applyOrderOutcomeFx } from "~/outcome/fx/applyOrderOutcomeFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import {
 	attemptFx,
 	configFn,
@@ -18,23 +20,23 @@ import {
 	order,
 	productionUid,
 	locationFn,
+	OrderTestUids as O,
 } from "./OrderOutcome.test/fixture";
 
 it("pins target Conditions while material admission reads siblings, and keeps nested Self's actual namespace and physical origin", () => {
 	const config = configFn(true);
-
-	config.items.forge.conditions.push({
-		uid: "condition:coins",
+	config.items[U.forge].conditions.push({
+		uid: 211,
 		title: "Can receive",
 		root: {
-			type: "group" as const,
-			operator: "and" as const,
-			uid: "gate:coins",
+			type: "group",
+			operator: "and",
+			uid: 212,
 			title: "Start balance",
 			children: [
 				{
 					type: "counter",
-					counterUid: "coins",
+					counterUid: O.coins,
 					min: 5,
 					minInclusive: true,
 					maxInclusive: true,
@@ -44,51 +46,60 @@ it("pins target Conditions while material admission reads siblings, and keeps ne
 			not: false,
 		},
 	});
-	for (const line of config.items.forge.production!.lines) line.available = "condition:coins";
+	for (const line of config.items[U.forge].production!.lines) line.available = 211;
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			yield* prepareFx();
+			const roles = yield* prepareFx();
 			const before = yield* readRuntimeFx();
-			const subject = before.items.find(({ id }) => id === "near");
+			const subject = before.items.find(({ id }) => id === roles.near.id);
 			if (subject === undefined) throw new Error("Missing Self producer.");
 			const attemptSelfFx = (quantity: number) =>
-				attemptOutcomePlanFx({
-					definitions: config.items.forge,
-					subject,
-					origin: subject.location,
-					runtime: before,
-					randomSeed: "order-self-proof",
-					outcome: {
-						type: "sequence",
-						outcome: [
-							{
-								type: "counter",
-								counterUid: "coins",
-								delta: -2,
+				modifyRuntimeFx((canonical) =>
+					Effect.gen(function* () {
+						const attempted = yield* attemptOutcomePlanFx({
+							definitions: config.items[U.forge],
+							subject,
+							origin: subject.location,
+							runtime: before,
+							outcome: {
+								type: "sequence",
+								outcome: [
+									{
+										type: "counter",
+										counterUid: O.coins,
+										delta: -2,
+									},
+									{
+										type: "item",
+										subject: "item",
+										itemUid: U.water,
+										placement: "drop",
+										quantity: {
+											min: quantity,
+											max: quantity,
+										},
+									},
+									{
+										type: "order",
+										target: {
+											type: "self",
+										},
+										productionUid,
+									},
+								],
 							},
-							{
-								type: "item",
-								subject: "item",
-								itemUid: "water",
-								placement: "drop",
-								quantity: {
-									min: quantity,
-									max: quantity,
-								},
-							},
-							{
-								type: "order",
-								target: {
-									type: "self",
-								},
-								productionUid,
-							},
-						],
-					},
-				});
+						});
+						return [
+							attempted,
+							canonical,
+							[],
+						] as const;
+					}),
+				);
 			const accepted = yield* attemptSelfFx(2);
 			const refused = yield* attemptSelfFx(1);
 			return {
+				roles,
 				before,
 				accepted,
 				refused,
@@ -102,14 +113,18 @@ it("pins target Conditions while material admission reads siblings, and keeps ne
 	);
 	expect(result.accepted.runtime.jobs).toEqual([
 		expect.objectContaining({
-			ownerItemId: "near",
+			ownerItemId: result.roles.near.id,
 			productionUid,
 		}),
 	]);
 	expect(
-		result.accepted.runtime.items.find(({ id }) => id === "near")?.counters?.coins?.value,
+		result.accepted.runtime.items.find(({ id }) => id === result.roles.near.id)?.counters?.[
+			O.coins
+		]?.value,
 	).toBe(3);
-	expect(result.accepted.runtime.items.some(({ id }) => id === "ticket")).toBe(true);
+	expect(result.accepted.runtime.items.some(({ id }) => id === result.roles.ticket.id)).toBe(
+		true,
+	);
 	expect(result.refused).toMatchObject({
 		runtime: result.before,
 		facts: [],
@@ -118,82 +133,106 @@ it("pins target Conditions while material admission reads siblings, and keeps ne
 	expect(result.canonical).toBe(result.before);
 
 	const nestedConfig = structuredClone(config);
-	for (const line of nestedConfig.items.forge.production!.lines) line.input = [];
-	const balance = nestedConfig.items.forge.conditions.find(
-		({ uid }) => uid === "condition:coins",
-	)?.root;
+	for (const line of nestedConfig.items[U.forge].production!.lines) line.input = [];
+	const balance = nestedConfig.items[U.forge].conditions.find(({ uid }) => uid === 211)?.root;
 	if (balance?.type !== "group") throw new Error("Expected balance group.");
 	balance.children.push({
 		type: "in-space",
-		spaceUid: "remote",
+		spaceUid: U.remote,
 		not: false,
 	});
 	const nested = Effect.runSync(
 		Effect.gen(function* () {
-			yield* spawnItemFx({
-				id: "nested",
-				itemUid: "forge",
-				location: locationFn(1),
-			});
-			const pinned = yield* readRuntimeFx();
-			const outer = {
-				...pinned,
-				items: pinned.items.map((item) =>
-					item.id === "nested"
-						? {
-								...item,
-								counters: {
-									...item.counters,
-									coins: {
-										min: 0,
-										...item.counters!.coins!,
-										value: 0,
-									},
-								},
-							}
-						: item,
-				),
-			};
-			const initialized = yield* resolveSpaceInstanceFx({
-				spaceUid: "remote",
-				runtime: outer,
-			});
-			const subject = yield* createRuntimeItemFx({
-				id: "nested",
-				item: nestedConfig.items.forge,
-				location: {
-					...locationFn(3, 1),
-					space: readSpaceInstanceIdFn({
-						spaceUid: "remote",
-					}),
+			const actor = yield* spawnItemFx({
+				itemUid: U.forge,
+				spaceUid: U.home,
+				position: {
+					x: 1,
+					y: 0,
 				},
 			});
-			const context = {
-				...initialized!.runtime,
-				items: initialized!.runtime.items.map((item) =>
-					item.id === subject.id ? subject : item,
-				),
-			};
-			return yield* Effect.gen(function* () {
-				const resolved = yield* resolveOrderOutcomeFx({
-					outcome: {
-						...order,
-						target: {
-							type: "self",
+			const pinned = yield* readRuntimeFx();
+			return yield* modifyRuntimeFx((canonical) =>
+				Effect.gen(function* () {
+					const outer = {
+						...pinned,
+						items: pinned.items.map((item) =>
+							item.id === actor.id
+								? {
+										...item,
+										counters: {
+											...item.counters,
+											[O.coins]: {
+												min: 0,
+												...item.counters![O.coins]!,
+												value: 0,
+											},
+										},
+									}
+								: item,
+						),
+					};
+					const initialized = yield* resolveSpaceInstanceFx({
+						spaceUid: U.remote,
+						runtime: outer,
+					});
+					if (initialized === undefined) throw new Error("Missing nested global room");
+					const remote = readSpaceInstanceIdFn({
+						spaces: initialized.runtime.spaces,
+						spaceUid: U.remote,
+					});
+					if (remote === undefined) throw new Error("Missing initialized nested room");
+					const definition = (yield* GameConfigFx).itemById.get(U.forge);
+					if (definition === undefined)
+						throw new Error("Missing nested producer definition");
+					const subject = yield* createRuntimeItemFx({
+						id: actor.id,
+						item: definition,
+						location: {
+							space: remote,
+							position: {
+								x: 3,
+								y: 1,
+							},
 						},
-					},
-					subjectItemId: subject.id,
-					subject,
-					contextRuntime: context,
-					origin: locationFn(0),
-				});
-				return yield* applyOrderOutcomeFx({
-					outcome: resolved!,
-					runtime: context,
-				});
-			}).pipe(
-				Effect.provideService(RuntimeFx, {
-					read: Effect.succeed(outer),
+					});
+					const context = {
+						...initialized.runtime,
+						items: initialized.runtime.items.map((item) =>
+							item.id === subject.id ? subject : item,
+						),
+					};
+					// Facts, captured Self and contact context deliberately describe different immutable versions.
+					const applied = yield* Effect.gen(function* () {
+						const resolved = yield* resolveOrderOutcomeFx({
+							outcome: {
+								...order,
+								target: {
+									type: "self",
+								},
+							},
+							subjectItemId: subject.id,
+							subject,
+							contextRuntime: context,
+							origin: locationFn(pinned, 0),
+						});
+						return yield* applyOrderOutcomeFx({
+							outcome: resolved,
+							runtime: context,
+						});
+					}).pipe(
+						Effect.provideService(RuntimeFx, {
+							read: Effect.succeed(outer),
+						}),
+					);
+					return [
+						{
+							actor,
+							applied,
+						},
+						canonical,
+						[],
+					] as const;
 				}),
 			);
 		}).pipe(
@@ -202,24 +241,27 @@ it("pins target Conditions while material admission reads siblings, and keeps ne
 			}),
 		),
 	);
-	expect(nested.runtime.jobs).toEqual([
+	expect(nested.applied.runtime.jobs).toEqual([
 		expect.objectContaining({
-			ownerItemId: "nested",
+			ownerItemId: nested.actor.id,
 			productionUid,
 		}),
 	]);
-	expect(nested.runtime.items.find(({ id }) => id === "nested")?.counters?.coins?.value).toBe(5);
+	expect(
+		nested.applied.runtime.items.find(({ id }) => id === nested.actor.id)?.counters?.[O.coins]
+			?.value,
+	).toBe(5);
 });
 
 it.each([
 	{
 		gate: "available",
-		atmosphereUid: "atmosphere:default",
+		atmosphereUid: U.atmosphere,
 		starts: true,
 	},
 	{
 		gate: "runWhile",
-		atmosphereUid: "warm",
+		atmosphereUid: 213,
 		starts: false,
 	},
 ] as const)(
@@ -227,15 +269,15 @@ it.each([
 	({ gate, atmosphereUid, starts }) => {
 		const config = configFn();
 		config.atmospheres.push({
-			uid: "warm",
+			uid: 213,
 			title: "Warm",
 			lighting: {
 				shadowCapacity: 1,
 				phases: [],
 			},
 		});
-		config.items.forge.conditions.push({
-			uid: "condition:atmosphere",
+		config.items[U.forge].conditions.push({
+			uid: 214,
 			title: "Start Atmosphere",
 			root: {
 				type: "atmosphere-phase",
@@ -246,23 +288,25 @@ it.each([
 				not: false,
 			},
 		});
-		const line = config.items.forge.production?.lines.find(({ uid }) => uid === productionUid);
+		const line = config.items[U.forge].production?.lines.find(
+			({ uid }) => uid === productionUid,
+		);
 		if (line === undefined) throw new Error("Missing Order recipe.");
-		line[gate] = "condition:atmosphere";
-
-		const { before, attempted } = Effect.runSync(
+		line[gate] = 214;
+		const { roles, before, attempted } = Effect.runSync(
 			Effect.gen(function* () {
-				yield* prepareFx();
+				const roles = yield* prepareFx();
 				const before = yield* readRuntimeFx();
 				const attempted = yield* attemptFx(config, before, [
 					{
 						type: "atmosphere",
-						atmosphereUid: "warm",
+						atmosphereUid: 213,
 						duration: 0,
 					},
 					order,
 				]);
 				return {
+					roles,
 					before,
 					attempted,
 				};
@@ -275,12 +319,12 @@ it.each([
 		if (starts) {
 			expect(attempted.runtime.jobs).toEqual([
 				expect.objectContaining({
-					ownerItemId: "near",
+					ownerItemId: roles.near.id,
 					productionUid,
 				}),
 			]);
 			expect(attempted.runtime.atmosphereBySpace?.[before.currentSpace]?.atmosphereUid).toBe(
-				"warm",
+				213,
 			);
 		} else {
 			expect(attempted.runtime).toBe(before);

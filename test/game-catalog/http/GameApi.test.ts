@@ -10,7 +10,10 @@ import { createHttpGameDirectoryStorageFx } from "~/game-catalog/fx/createHttpGa
 import { type FilesystemGameDirectoryCatalog } from "~/game-catalog/service/FilesystemGameDirectoryCatalog";
 import { type BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
-import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
+import {
+	GameDirectoryTestUids as U,
+	testGameDirectoryConfig,
+} from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 
 let root = "";
@@ -47,11 +50,11 @@ it("wires the same exact non-UUID resource session through media lookup and owne
 	const media = await app.request(
 		`/api/media/game?${new URLSearchParams({
 			sessionId,
-			resourceUid: JSON.stringify("cover"),
+			resourceUid: JSON.stringify(6101),
 		})}`,
 	);
 	expect(media.status).toBe(404);
-	expect(readResourceFn).toHaveBeenCalledExactlyOnceWith(sessionId, "cover");
+	expect(readResourceFn).toHaveBeenCalledExactlyOnceWith(sessionId, 6101);
 	const releaseFn = (sessionIds: readonly string[]) =>
 		app.request("/api/games/release", {
 			method: "POST",
@@ -136,7 +139,7 @@ it("captures exact game identity and resources for the requesting HTTP client an
 	const [game] = await Effect.runPromise(owner.readFx(packageId));
 	if (game?.resourceSessionId === undefined) throw new Error("Missing game URL session");
 	expect(game.packageId).toBe(packageId);
-	const resource = game.resources.find(({ uid }) => uid === "asset-water");
+	const resource = game.resources.find(({ uid }) => uid === U.waterArtwork);
 	if (resource === undefined) throw new Error("Missing source resource");
 	expect((await app.request(resource.url)).status).toBe(200);
 	await Effect.runPromise(
@@ -212,13 +215,13 @@ it("retires a stale acquisition without releasing a successor from the same HTTP
 	});
 	await acquired;
 	if (sessionId === undefined) throw new Error("Missing acquired URL session");
-	expect(games.readResourceFn(sessionId, "asset-water")).toBeDefined();
+	expect(games.readResourceFn(sessionId, U.waterArtwork)).toBeDefined();
 	active = false;
 	const [successor] = await Effect.runPromise(games.readFx("game", "owner"));
 	if (successor?.resourceSessionId === undefined)
 		throw new Error("Missing successor URL session");
 	finishFn();
 	expect((await pending).status).toBe(500);
-	expect(games.readResourceFn(sessionId, "asset-water")).toBeUndefined();
-	expect(games.readResourceFn(successor.resourceSessionId, "asset-water")).toBeDefined();
+	expect(games.readResourceFn(sessionId, U.waterArtwork)).toBeUndefined();
+	expect(games.readResourceFn(successor.resourceSessionId, U.waterArtwork)).toBeDefined();
 });

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { Deferred, Effect, SubscriptionRef } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -21,10 +22,10 @@ describe("Studio project route lifecycle", () => {
 		await router.load();
 		const params = {
 			projectId: "project-a",
-			itemUid: "water",
+			itemUid: U.water,
 			sectionId: "conditions",
 		};
-		const conditionUid = "condition:daytime";
+		const conditionUid = U.daytime;
 		for (const [mode, to] of [
 			[
 				"detail",
@@ -43,7 +44,7 @@ describe("Studio project route lifecycle", () => {
 				},
 			});
 			expect(router.state.location.pathname).toBe(
-				`/desktop/studio/project-a/items/water/${mode}/conditions`,
+				`/desktop/studio/project-a/items/${U.water}/${mode}/conditions`,
 			);
 			expect(router.state.matches.at(-1)?.search).toMatchObject({
 				conditionUid,
@@ -54,7 +55,7 @@ describe("Studio project route lifecycle", () => {
 				search: {},
 			});
 			expect(router.state.location.pathname).toBe(
-				`/desktop/studio/project-a/items/water/${mode}/identity`,
+				`/desktop/studio/project-a/items/${U.water}/${mode}/identity`,
 			);
 		}
 	});

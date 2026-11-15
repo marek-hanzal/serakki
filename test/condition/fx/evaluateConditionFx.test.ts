@@ -2,6 +2,7 @@ import { Effect, Result } from "effect";
 import { expect, it, vi } from "vitest";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemIndexFx";
+import { QueryTestUids } from "~test/item-query/fx/queryFx.snapshot.test/fixture";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import {
 	evaluateFx,
@@ -9,15 +10,36 @@ import {
 	logicDefinitions,
 	origin,
 	snapshot,
+	ConditionTestUids,
+	ConditionRuntimeIds,
 } from "./evaluateConditionFx.test/fixture";
+
+const Uids = {
+	nested: 2001,
+	all: 2101,
+	neither: 2102,
+	pair: 2103,
+	missingCondition: 2002,
+	missingSpace: 9001,
+	optionalOr: 2003,
+	optionalNot: 2004,
+	optionalPresence: 2005,
+	optionalMixed: 2006,
+	availabilityOr: 2104,
+	availabilityNot: 2105,
+	availabilityMixed: 2106,
+	fuel: 602,
+	requiresEquipment: 2007,
+	equipment: 2107,
+} as const;
 
 it("selects ordered AND/OR explanations before primitive and RuleSet negation without filling an absent hint", () => {
 	const results = [
-		"pass",
-		"fail",
-		"or-success",
-		"or-failure",
-		"no-fallback",
+		ConditionTestUids.pass,
+		ConditionTestUids.fail,
+		ConditionTestUids.orSuccess,
+		ConditionTestUids.orFailure,
+		ConditionTestUids.noFallback,
 	].map((conditionUid) =>
 		Effect.runSync(
 			evaluateFx(
@@ -32,39 +54,39 @@ it("selects ordered AND/OR explanations before primitive and RuleSet negation wi
 	expect(results).toEqual([
 		{
 			active: true,
-			conditionUid: "pass",
-			ruleSetUid: "pass",
+			conditionUid: ConditionTestUids.pass,
+			ruleSetUid: ConditionTestUids.passGroup,
 			ruleIndex: 0,
 		},
 		{
 			active: false,
-			conditionUid: "fail",
+			conditionUid: ConditionTestUids.fail,
 			hint: "Observed true",
-			ruleSetUid: "fail",
+			ruleSetUid: ConditionTestUids.failGroup,
 			ruleIndex: 1,
 		},
 		{
 			active: true,
-			conditionUid: "or-success",
-			ruleSetUid: "fail",
+			conditionUid: ConditionTestUids.orSuccess,
+			ruleSetUid: ConditionTestUids.orSuccessFail,
 			ruleIndex: 1,
 		},
 		{
 			active: false,
-			conditionUid: "or-failure",
+			conditionUid: ConditionTestUids.orFailure,
 			hint: "Observed false",
-			ruleSetUid: "pass",
+			ruleSetUid: ConditionTestUids.orFailurePass,
 			ruleIndex: 0,
 		},
 		{
 			active: true,
-			conditionUid: "no-fallback",
-			ruleSetUid: "silent",
+			conditionUid: ConditionTestUids.noFallback,
+			ruleSetUid: ConditionTestUids.noFallbackSilent,
 			ruleIndex: 0,
 		},
 	]);
-	const owner = logicConfig.itemById.get("owner");
-	const water = logicConfig.itemById.get("water");
+	const owner = logicConfig.itemById.get(QueryTestUids.owner);
+	const water = logicConfig.itemById.get(QueryTestUids.water);
 	if (owner === undefined || water === undefined) throw new Error("Missing fixture owners.");
 	const owners = [
 		{
@@ -74,13 +96,13 @@ it("selects ordered AND/OR explanations before primitive and RuleSet negation wi
 		{
 			...water,
 			...logicDefinitions,
-			uid: "water",
+			uid: QueryTestUids.water,
 			conditions: logicDefinitions.conditions.map((condition) => ({
 				...condition,
 				root:
 					condition.root.type === "group"
 						? ((ruleSet: typeof condition.root) =>
-								ruleSet.uid === "pass"
+								ruleSet.uid === ConditionTestUids.passGroup
 									? ConditionSchema.shape.root.parse({
 											...ruleSet,
 											children: [
@@ -112,7 +134,7 @@ it("selects ordered AND/OR explanations before primitive and RuleSet negation wi
 				Effect.runSync(
 					evaluateFx(
 						{
-							conditionUid: "pass",
+							conditionUid: ConditionTestUids.pass,
 							definitions,
 						},
 						scoped,
@@ -140,17 +162,17 @@ it("combines query, counter, Space and time facts against one captured Runtime a
 		evaluateFx(
 			{
 				definitions: logicDefinitions,
-				conditionUid: "world",
+				conditionUid: ConditionTestUids.world,
 				origin,
-				subjectItemId: "visible",
+				subjectItemId: ConditionRuntimeIds.visible,
 				contextRuntime: {
 					...snapshot,
 					items: snapshot.items.map((item) =>
-						item.id === "visible"
+						item.id === ConditionRuntimeIds.visible
 							? {
 									...item,
 									counters: {
-										charge: {
+										[ConditionTestUids.charge]: {
 											min: 0,
 											value: 0,
 										},
@@ -166,8 +188,8 @@ it("combines query, counter, Space and time facts against one captured Runtime a
 	);
 	expect(result).toEqual({
 		active: true,
-		conditionUid: "world",
-		ruleSetUid: "world",
+		conditionUid: ConditionTestUids.world,
+		ruleSetUid: ConditionTestUids.worldGroup,
 		ruleIndex: 0,
 	});
 	expect(readFn).toHaveBeenCalledTimes(1);
@@ -182,7 +204,7 @@ it("combines query, counter, Space and time facts against one captured Runtime a
 					evaluateFx(
 						{
 							definitions: logicDefinitions,
-							conditionUid: "night",
+							conditionUid: ConditionTestUids.night,
 						},
 						logicConfig,
 						Effect.succeed({
@@ -207,7 +229,7 @@ it("combines query, counter, Space and time facts against one captured Runtime a
 					evaluateFx(
 						{
 							definitions: logicDefinitions,
-							conditionUid: "exact",
+							conditionUid: ConditionTestUids.exact,
 						},
 						logicConfig,
 						Effect.succeed({
@@ -226,11 +248,11 @@ it("combines query, counter, Space and time facts against one captured Runtime a
 it("selects an ordered blocking hint through nested NOT while boolean consumers stop at the silent blocker", () => {
 	const at = snapshot.time;
 	const condition = ConditionSchema.parse({
-		uid: "nested",
+		uid: Uids.nested,
 		title: "Nested availability",
 		root: {
 			type: "group",
-			uid: "all",
+			uid: Uids.all,
 			title: "",
 			operator: "and",
 			children: [
@@ -242,7 +264,7 @@ it("selects an ordered blocking hint through nested NOT while boolean consumers 
 				},
 				{
 					type: "group",
-					uid: "neither",
+					uid: Uids.neither,
 					title: "",
 					operator: "or",
 					not: true,
@@ -254,7 +276,7 @@ it("selects an ordered blocking hint through nested NOT while boolean consumers 
 						},
 						{
 							type: "group",
-							uid: "pair",
+							uid: Uids.pair,
 							title: "",
 							operator: "and",
 							children: [
@@ -283,7 +305,7 @@ it("selects an ordered blocking hint through nested NOT while boolean consumers 
 				{
 					conditionUid: condition.uid,
 					definitions: {
-						uid: "owner",
+						uid: QueryTestUids.owner,
 						conditions: [
 							condition,
 						],
@@ -295,15 +317,15 @@ it("selects an ordered blocking hint through nested NOT while boolean consumers 
 		);
 	expect(checkFn(true)).toEqual({
 		active: false,
-		conditionUid: "nested",
-		ruleSetUid: "pair",
+		conditionUid: Uids.nested,
+		ruleSetUid: Uids.pair,
 		ruleIndex: 0,
 		hint: "First blocker",
 	});
 	expect(checkFn(false)).toEqual({
 		active: false,
-		conditionUid: "nested",
-		ruleSetUid: "all",
+		conditionUid: Uids.nested,
+		ruleSetUid: Uids.all,
 		ruleIndex: 0,
 	});
 });
@@ -313,14 +335,14 @@ it("rejects missing context and references in later alternatives even when the f
 		{
 			props: {
 				definitions: logicDefinitions,
-				conditionUid: "preflight",
+				conditionUid: ConditionTestUids.preflight,
 			},
 			config: logicConfig,
 		},
 		{
 			props: {
 				definitions: logicDefinitions,
-				conditionUid: "preflight",
+				conditionUid: ConditionTestUids.preflight,
 				origin,
 			},
 			config: {
@@ -328,21 +350,21 @@ it("rejects missing context and references in later alternatives even when the f
 				itemById: new Map(
 					[
 						...logicConfig.itemById,
-					].filter(([uid]) => uid !== "water"),
+					].filter(([uid]) => uid !== QueryTestUids.water),
 				),
 			},
 		},
 		{
 			props: {
 				definitions: logicDefinitions,
-				conditionUid: "missing-condition",
+				conditionUid: Uids.missingCondition,
 			},
 			config: logicConfig,
 		},
 		{
 			props: {
 				definitions: logicDefinitions,
-				conditionUid: "preflight",
+				conditionUid: ConditionTestUids.preflight,
 				origin: {
 					...origin,
 					position: {
@@ -356,10 +378,10 @@ it("rejects missing context and references in later alternatives even when the f
 		{
 			props: {
 				definitions: logicDefinitions,
-				conditionUid: "preflight",
+				conditionUid: ConditionTestUids.preflight,
 				origin: {
 					...origin,
-					space: "missing-space",
+					space: Uids.missingSpace,
 				},
 			},
 			config: logicConfig,
@@ -374,12 +396,12 @@ it("rejects missing context and references in later alternatives even when the f
 		{
 			_tag: "ConditionEvaluationError",
 			reason: "missing-origin",
-			ruleSetUid: "world",
+			ruleSetUid: ConditionTestUids.preflightWorld,
 			ruleIndex: 1,
 		},
 		{
 			_tag: "ItemNotFoundError",
-			itemUid: "water",
+			itemUid: QueryTestUids.water,
 		},
 		{
 			_tag: "ConditionEvaluationError",
@@ -391,7 +413,7 @@ it("rejects missing context and references in later alternatives even when the f
 		},
 		{
 			_tag: "SpaceNotFoundError",
-			space: "missing-space",
+			space: Uids.missingSpace,
 		},
 	]);
 });
@@ -408,13 +430,13 @@ it("keeps whole-Condition numeric availability outside boolean logic while prese
 	};
 	const numeric = {
 		type: "counter",
-		counterUid: "charge",
+		counterUid: ConditionTestUids.charge,
 		min: 0,
 	};
 	const roots = [
 		{
 			type: "group",
-			uid: "availability:or",
+			uid: Uids.availabilityOr,
 			title: "",
 			operator: "or",
 			children: [
@@ -428,7 +450,7 @@ it("keeps whole-Condition numeric availability outside boolean logic while prese
 		},
 		{
 			type: "group",
-			uid: "availability:not",
+			uid: Uids.availabilityNot,
 			title: "",
 			operator: "and",
 			not: true,
@@ -438,27 +460,33 @@ it("keeps whole-Condition numeric availability outside boolean logic while prese
 		},
 		{
 			type: "has-counter",
-			counterUid: "charge",
+			counterUid: ConditionTestUids.charge,
 			not: true,
 		},
 		{
 			type: "group",
-			uid: "availability:mixed",
+			uid: Uids.availabilityMixed,
 			title: "",
 			operator: "or",
 			children: [
 				{
 					type: "has-counter",
-					counterUid: "charge",
+					counterUid: ConditionTestUids.charge,
 					not: true,
 				},
 				numeric,
 			],
 		},
 	];
+	const conditionUids = [
+		Uids.optionalOr,
+		Uids.optionalNot,
+		Uids.optionalPresence,
+		Uids.optionalMixed,
+	];
 	const actual = roots.map((root, index) => {
 		const condition = ConditionSchema.parse({
-			uid: `optional:${index}`,
+			uid: conditionUids[index],
 			title: "Optional inherited Counter",
 			root,
 		});
@@ -501,34 +529,34 @@ it("explains the first missing numeric Counter with a hint after a silent missin
 		counters: [
 			...logicConfig.counters,
 			{
-				uid: "fuel",
+				uid: Uids.fuel,
 				title: "Fuel",
 			},
 		],
 	};
 	const condition = ConditionSchema.parse({
-		uid: "requires-equipment",
+		uid: Uids.requiresEquipment,
 		title: "Requires equipment",
 		root: {
 			type: "group",
-			uid: "equipment",
+			uid: Uids.equipment,
 			title: "",
 			operator: "or",
 			children: [
 				{
 					type: "counter",
-					counterUid: "charge",
+					counterUid: ConditionTestUids.charge,
 					min: 1,
 				},
 				{
 					type: "counter",
-					counterUid: "fuel",
+					counterUid: Uids.fuel,
 					min: 1,
 					hint: "Equip a fuel counter",
 				},
 				{
 					type: "counter",
-					counterUid: "charge",
+					counterUid: ConditionTestUids.charge,
 					min: 1,
 					hint: "Equip a charge counter",
 				},
@@ -556,14 +584,14 @@ it("explains the first missing numeric Counter with a hint after a silent missin
 	expect(evaluate(true)).toEqual({
 		active: false,
 		conditionUid: condition.uid,
-		ruleSetUid: "equipment",
+		ruleSetUid: Uids.equipment,
 		ruleIndex: 1,
 		hint: "Equip a fuel counter",
 	});
 	expect(evaluate(false)).toEqual({
 		active: false,
 		conditionUid: condition.uid,
-		ruleSetUid: "equipment",
+		ruleSetUid: Uids.equipment,
 		ruleIndex: 0,
 	});
 });

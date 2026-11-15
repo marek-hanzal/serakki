@@ -8,7 +8,7 @@ import { expect, it, vi } from "vitest";
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
 
 const state = vi.hoisted(() => ({
-	useResourceUrlFn: vi.fn((_resourceUid?: string) => undefined),
+	useResourceUrlFn: vi.fn((_resourceUid?: number) => undefined),
 }));
 vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: state.useResourceUrlFn,
@@ -21,14 +21,14 @@ vi.mock("~/authoring-session/ui/useStudioProject", () => {
 					config: prepareGameConfigFn(studioTestConfig),
 					resources: [
 						{
-							uid: "track-one",
+							uid: 7001,
 							type: "music",
 							title: "Evening",
 							size: 12,
 							version: "v1",
 						},
 						{
-							uid: "track-two",
+							uid: 7002,
 							type: "music",
 							title: "Evening",
 							size: 12,
@@ -50,14 +50,14 @@ vi.mock("~/authoring-session/ui/useStudioProjectSearch", () => {
 					config: prepareGameConfigFn(studioTestConfig),
 					resources: [
 						{
-							uid: "track-one",
+							uid: 7001,
 							type: "music",
 							title: "Evening",
 							size: 12,
 							version: "v1",
 						},
 						{
-							uid: "track-two",
+							uid: 7002,
 							type: "music",
 							title: "Evening",
 							size: 12,
@@ -78,9 +78,9 @@ it("selects the exact audio identity among duplicate names without requesting au
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
-	let selected = "";
+	let selected = 0;
 	const Form = () => {
-		const [value, setValueFn] = useState("");
+		const [value, setValueFn] = useState(0);
 		selected = value;
 		return (
 			<ResourceReferenceControl
@@ -105,10 +105,10 @@ it("selects the exact audio identity among duplicate names without requesting au
 			),
 		];
 		await vi.waitFor(() => expect(optionsFn()).toHaveLength(2));
-		const target = optionsFn().find((option) => option.textContent?.includes("track-two"));
+		const target = optionsFn().find((option) => option.textContent?.includes("7002"));
 		if (target === undefined) throw new Error("Second audio identity missing.");
 		await act(async () => target.click());
-		expect(selected).toBe("track-two");
+		expect(selected).toBe(7002);
 		expect(state.useResourceUrlFn.mock.calls.every(([id]) => id === undefined)).toBe(true);
 	} finally {
 		await act(async () => root.unmount());

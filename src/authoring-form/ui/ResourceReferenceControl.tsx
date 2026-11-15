@@ -14,7 +14,7 @@ interface ResourceReferenceControlProps extends useResourceReferenceController.P
 	readonly showSelectedPreview?: boolean;
 	readonly error?: string;
 	readonly onBlurFn?: () => void;
-	readonly onChangeFn: (resourceUid: string) => void;
+	readonly onChangeFn: (resourceUid: number) => void;
 }
 
 /** Reuses the canonical typed Resource autocomplete outside direct form field bindings. */
@@ -39,6 +39,7 @@ export const ResourceReferenceControl = ({
 	});
 	return (
 		<StudioSearchCombobox
+			onClearFn={() => onChangeFn(0)}
 			clearLabel={clearLabel}
 			displaySelectedLabel={displaySelectedLabel}
 			label={label}

@@ -1,26 +1,39 @@
+import { RuntimeIdAllocatorFx } from "~/runtime-identity/context/RuntimeIdAllocatorFx";
+import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { evaluateFx, logicConfig, origin, snapshot } from "./evaluateConditionFx.test/fixture";
 
+import { QueryTestUids } from "~test/item-query/fx/queryFx.snapshot.test/fixture";
+
+const Uids = {
+	consumer: 104,
+	check: 2001,
+	pass: 2002,
+	roomGroup: 2101,
+	passGroup: 2102,
+	alternatives: 2103,
+	absentSpace: 9001,
+} as const;
+
 const definitions = {
-	uid: "space-consumer",
+	uid: Uids.consumer,
 	conditions: [
 		{
-			uid: "check",
+			uid: Uids.check,
 			title: "Check",
 			root: ConditionSchema.shape.root.parse({
 				type: "group" as const,
 				operator: "and" as const,
-				uid: "room",
+				uid: Uids.roomGroup,
 				title: "Room",
 				children: [
 					{
 						type: "in-space",
-						spaceUid: "home",
+						spaceUid: QueryTestUids.home,
 						hint: "Away from home",
 					},
 				],
@@ -28,12 +41,12 @@ const definitions = {
 			}),
 		},
 		{
-			uid: "condition:" + "pass",
+			uid: Uids.pass,
 			title: "Pass",
 			root: ConditionSchema.shape.root.parse({
 				type: "group" as const,
 				operator: "and" as const,
-				uid: "pass",
+				uid: Uids.passGroup,
 				title: "Pass",
 				children: [
 					{
@@ -51,27 +64,28 @@ const definitions = {
 it("matches global and independent Item-bound instances without Self, and uses the admitted active definition after reset", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
-			const rooms = [
-				"owner-a",
-				"owner-b",
-			].map((ownerItemId) =>
-				readSpaceInstanceIdFn({
-					spaceUid: "home",
-					ownerItemId,
-				}),
-			);
+			const ownedRows = [
+				{
+					id: 3001,
+					ownerId: 4001,
+					creatingDef: QueryTestUids.home,
+					activeDef: QueryTestUids.home,
+				},
+				{
+					id: 3002,
+					ownerId: 4002,
+					creatingDef: QueryTestUids.home,
+					activeDef: QueryTestUids.home,
+				},
+			];
+			const rooms = ownedRows.map(({ id }) => id);
 			const world = {
 				...snapshot,
 				items: [],
-				spaceUidByInstance: {
-					...snapshot.spaceUidByInstance,
-					...Object.fromEntries(
-						rooms.map((id) => [
-							id,
-							"home",
-						]),
-					),
-				},
+				spaces: [
+					...snapshot.spaces,
+					...ownedRows,
+				],
 			};
 			for (const space of [
 				origin.space,
@@ -81,7 +95,7 @@ it("matches global and independent Item-bound instances without Self, and uses t
 					yield* evaluateFx(
 						{
 							definitions,
-							conditionUid: "check",
+							conditionUid: Uids.check,
 							origin: {
 								...origin,
 								space,
@@ -98,7 +112,7 @@ it("matches global and independent Item-bound instances without Self, and uses t
 				(yield* evaluateFx(
 					{
 						definitions,
-						conditionUid: "check",
+						conditionUid: Uids.check,
 						origin: {
 							...origin,
 							space: world.currentSpace,
@@ -111,9 +125,14 @@ it("matches global and independent Item-bound instances without Self, and uses t
 			const reset = yield* resetSpaceRuntimeFx({
 				runtime: world,
 				space: origin.space,
-				spaceUid: "away",
-			}).pipe(Effect.provideService(GameConfigFx, logicConfig));
-			expect(reset.runtime.spaceUidByInstance[origin.space]).toBe("away");
+				spaceUid: QueryTestUids.away,
+			}).pipe(
+				Effect.provideService(GameConfigFx, logicConfig),
+				Effect.provideService(RuntimeIdAllocatorFx, yield* makeRuntimeIdAllocatorFx(4002)),
+			);
+			expect(reset.runtime.spaces.find(({ id }) => id === origin.space)?.activeDef).toBe(
+				QueryTestUids.away,
+			);
 			const negated = {
 				...definitions,
 				conditions: definitions.conditions.map((condition) => ({
@@ -134,7 +153,7 @@ it("matches global and independent Item-bound instances without Self, and uses t
 				yield* evaluateFx(
 					{
 						definitions: negated,
-						conditionUid: "check",
+						conditionUid: Uids.check,
 						origin,
 						contextRuntime: reset.runtime,
 					},
@@ -149,7 +168,7 @@ it("matches global and independent Item-bound instances without Self, and uses t
 				(yield* evaluateFx(
 					{
 						definitions,
-						conditionUid: "check",
+						conditionUid: Uids.check,
 						origin: {
 							...origin,
 							space: rooms[0],
@@ -168,18 +187,18 @@ it("rejects missing origin, initialized instance or selected definition before a
 		...definitions,
 		conditions: [
 			{
-				uid: "check",
+				uid: Uids.check,
 				title: "Check",
 				root: {
 					type: "group" as const,
-					uid: "check:alternatives",
+					uid: Uids.alternatives,
 					title: "",
 					operator: "or" as const,
 					children: [
 						ConditionSchema.shape.root.parse({
 							type: "group" as const,
 							operator: "and" as const,
-							uid: "pass",
+							uid: Uids.passGroup,
 							title: "Pass",
 							children: [
 								{
@@ -193,12 +212,12 @@ it("rejects missing origin, initialized instance or selected definition before a
 						ConditionSchema.shape.root.parse({
 							type: "group" as const,
 							operator: "and" as const,
-							uid: "room",
+							uid: Uids.roomGroup,
 							title: "Room",
 							children: [
 								{
 									type: "in-space",
-									spaceUid: "home",
+									spaceUid: QueryTestUids.home,
 									hint: "Away from home",
 								},
 							],
@@ -213,7 +232,7 @@ it("rejects missing origin, initialized instance or selected definition before a
 		[
 			{
 				definitions: preflight,
-				conditionUid: "check",
+				conditionUid: Uids.check,
 			},
 			logicConfig,
 			{
@@ -224,32 +243,32 @@ it("rejects missing origin, initialized instance or selected definition before a
 		[
 			{
 				definitions: preflight,
-				conditionUid: "check",
+				conditionUid: Uids.check,
 				origin: {
 					...origin,
-					space: "absent",
+					space: Uids.absentSpace,
 				},
 			},
 			logicConfig,
 			{
 				_tag: "SpaceNotFoundError",
-				space: "absent",
+				space: Uids.absentSpace,
 			},
 		],
 		[
 			{
 				definitions: preflight,
-				conditionUid: "check",
+				conditionUid: Uids.check,
 				origin,
 			},
 			{
 				...logicConfig,
-				spaces: logicConfig.spaces.filter(({ uid }) => uid !== "home"),
+				spaces: logicConfig.spaces.filter(({ uid }) => uid !== QueryTestUids.home),
 			},
 			{
 				_tag: "ConditionEvaluationError",
 				reason: "missing-space",
-				spaceUid: "home",
+				spaceUid: QueryTestUids.home,
 			},
 		],
 	] as const) {

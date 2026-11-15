@@ -6,8 +6,10 @@ import { Effect, FileSystem, Path } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
+import { GameDirectoryTestUids as U } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 
 const config = GameConfigSchema.parse({
 	groups: [],
@@ -19,7 +21,7 @@ const config = GameConfigSchema.parse({
 				shadowCapacity: 1,
 				phases: [],
 			},
-			uid: "atmosphere:default",
+			uid: U.atmosphere,
 			title: "Default",
 		},
 	],
@@ -33,12 +35,12 @@ const config = GameConfigSchema.parse({
 		},
 	},
 	resources: {
-		hero: "hero",
+		hero: U.hero,
 	},
 	spaces: [
 		{
-			atmosphereUid: "atmosphere:default",
-			uid: "initial",
+			atmosphereUid: U.atmosphere,
+			uid: U.initial,
 			title: "Initial",
 			width: 64,
 			height: 64,
@@ -47,9 +49,9 @@ const config = GameConfigSchema.parse({
 	],
 	start: {
 		time: 720,
-		currentSpaceUid: "initial",
+		currentSpaceUid: U.initial,
 		initialSpaceUids: [
-			"initial",
+			U.initial,
 		],
 	},
 	items: {},
@@ -67,7 +69,7 @@ describe("compiled game admission", () => {
 				input: root,
 			});
 			expect(loaded.config.meta.defaultSpaceSize).toEqual(config.meta.defaultSpaceSize);
-			expect(loaded.config.spaces).toEqual(config.spaces);
+			expect(loaded.config.spaces).toEqual(compileGameConfigFn(config).spaces);
 			const packPath = path.join(root, "pack.json");
 			const source = yield* fs.readFileString(packPath);
 			for (const target of [
@@ -127,7 +129,7 @@ describe("compiled game admission", () => {
 				).toBe("Failure");
 				yield* writeTestGameDirectoryFx(root, config);
 				yield* fs.writeFileString(path.join(root, "project.json"), "invalid Studio source");
-				yield* fs.remove(path.join(root, "hero.avif"));
+				yield* fs.remove(path.join(root, `${U.hero}.avif`));
 				const readFn = vi.fn(fs.readFile);
 				const discoverFn = vi.fn(fs.readDirectory);
 				const loaded = yield* readGameDirectoryFx({
@@ -186,7 +188,7 @@ describe("compiled game admission", () => {
 						],
 					},
 				});
-				pack.config.spaces[0].atmosphereUid = "absent";
+				pack.config.spaces[0].atmosphereUid = 999_001;
 				pack.resources[0].type = "artwork";
 				yield* fs.writeFileString(packPath, JSON.stringify(pack));
 				expect(
@@ -207,7 +209,7 @@ describe("compiled game admission", () => {
 									0,
 									"atmosphereUid",
 								],
-								referenceId: "absent",
+								referenceId: 999_001,
 							},
 							{
 								code: "resource:type-mismatch",
@@ -243,7 +245,7 @@ describe("compiled game admission", () => {
 			}).pipe(Effect.provide(NodeServices.layer)),
 	);
 
-	it.effect("rejects compiled resources that resolve to the same portable media filename", () =>
+	it.effect("rejects compiled resource identities reused across types", () =>
 		Effect.gen(function* () {
 			const fs = yield* FileSystem.FileSystem;
 			const path = yield* Path.Path;
@@ -251,11 +253,9 @@ describe("compiled game admission", () => {
 			yield* writeTestGameDirectoryFx(root, config);
 			const packPath = path.join(root, "pack.json");
 			const collidingPack = JSON.parse(yield* fs.readFileString(packPath));
-			collidingPack.config.resources.hero = "A";
-			collidingPack.resources[0].uid = "A";
 			collidingPack.resources.push({
 				...collidingPack.resources[0],
-				uid: "%41",
+				uid: U.hero,
 				type: "material",
 				title: "Material bake",
 			});
@@ -269,14 +269,13 @@ describe("compiled game admission", () => {
 			).toMatchObject({
 				_tag: "Failure",
 				failure: {
-					_tag: "GameValidationError",
-					diagnostics: [
+					name: "ZodError",
+					issues: [
 						{
-							issueCode: "resource-path-collision",
+							code: "custom",
+							message: "Pack resource identities must be unique.",
 							path: [
 								"resources",
-								1,
-								"uid",
 							],
 						},
 					],
@@ -296,7 +295,7 @@ describe("compiled game admission", () => {
 				const before = yield* hashGameDirectoryFx(root);
 				yield* fs.writeFileString(path.join(root, "unrelated.json"), "ignored");
 				expect(yield* hashGameDirectoryFx(root)).toBe(before);
-				yield* fs.writeFileString(path.join(root, "hero.avif"), "edited media");
+				yield* fs.writeFileString(path.join(root, `${U.hero}.avif`), "edited media");
 				expect(
 					(yield* readGameDirectoryFx({
 						input: root,

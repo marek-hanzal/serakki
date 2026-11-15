@@ -7,7 +7,7 @@
 #include "item_apply_receive/service/apply_interaction.hpp"
 #include "item_move/fn/read_move_path.hpp"
 #include "item_placement/service/read_geometry.hpp"
-#include "runtime_identity/service/issue_identity.hpp"
+#include "runtime_id/service/runtime_id_allocator.hpp"
 
 #include <algorithm>
 #include <array>
@@ -26,7 +26,7 @@ bool selected_target(const RuntimeItem &item, const Selector &selector, const Ga
     const auto *definition = config.item(item.item_uid);
     if (!definition)
         throw EngineError::missing_item(item.id, "Move target definition is missing.",
-                                        config.symbols().text(item.item_uid));
+                                        item.item_uid);
     switch (selector.kind) {
     case SelectorKind::any:
         return true;
@@ -41,7 +41,7 @@ bool selected_target(const RuntimeItem &item, const Selector &selector, const Ga
 
 OutcomeStatus apply_move(RuntimeDraft &draft, const ResolvedMove &movement,
                          const RuntimeState &facts, const GameConfig &config,
-                         RuntimeIdentity &identity, ConditionEvaluator &conditions,
+                         RuntimeIdAllocator &identity, ConditionEvaluator &conditions,
                          MaterialAllocationScratch &materials, MovePathScratch &moves,
                          SeededRandom &random, std::uint16_t &remaining_moves,
                          EngineProfile *profile, std::uint64_t tick) {
@@ -56,35 +56,43 @@ OutcomeStatus apply_move(RuntimeDraft &draft, const ResolvedMove &movement,
     if (remaining_moves == 0)
         return {};
     --remaining_moves;
-    const auto ticket = random.next_f64();
     const auto geometry = read_geometry(draft.state, source.space, config);
     if (!geometry)
         return std::unexpected{geometry.error()};
+    static_cast<void>(draft.state.prepare_board_population(config));
     // Only this pinned pre-contact population may interpret path endpoint ordinals.
     const auto population = draft.state;
     std::pmr::vector<Position> claims{draft.memory().get()};
     std::pmr::vector<MoveTarget> endpoints{draft.memory().get()};
-    for (std::size_t ordinal = 0; ordinal < population.item_count(); ++ordinal) {
+    const auto collect = [&](std::size_t ordinal) {
         const auto &item = population.item(ordinal);
         if (item.space != source.space || item.id == source.id)
-            continue;
+            return;
         const auto origin = source.position();
         const auto position = item.position();
         const auto dx = origin.x > position.x ? origin.x - position.x : position.x - origin.x;
         const auto dy = origin.y > position.y ? origin.y - position.y : position.y - origin.y;
         if (!movement.target && (dx > 1 || dy > 1))
-            continue;
+            return;
         claims.push_back(position);
         if (!item.is_available())
-            continue;
+            return;
         const bool selected = movement.target
                                   ? selected_target(item, *movement.target, config)
                                   : select_interaction(source, item, config).has_value();
         if (!selected)
-            continue;
+            return;
         if (ordinal > std::numeric_limits<std::uint32_t>::max())
             throw std::length_error("Move endpoint ordinal exceeds pinned population capacity");
         endpoints.push_back({static_cast<std::uint32_t>(ordinal), position});
+    };
+    const auto board = population.board_ordinals(source.space, config);
+    if (board) {
+        for (const auto ordinal : *board)
+            collect(ordinal);
+    } else {
+        for (std::size_t ordinal = 0; ordinal < population.item_count(); ++ordinal)
+            collect(ordinal);
     }
     const auto plan = read_move_path(
         *geometry, source.position(), claims,
@@ -97,14 +105,7 @@ OutcomeStatus apply_move(RuntimeDraft &draft, const ResolvedMove &movement,
         scope.work_units(wander->visited_cells);
         if (wander->count == 0)
             return blocked(source, MoveFailure::no_route);
-        const auto suffix = seed_ticket(ticket);
-        constexpr std::string_view prefix = "serakki:move-step:v1:";
-        std::array<char, prefix.size() + 64> seed;
-        std::copy(prefix.begin(), prefix.end(), seed.begin());
-        std::copy(suffix.view().begin(), suffix.view().end(), seed.begin() + prefix.size());
-        SeededRandom selection{{seed.data(), prefix.size() + suffix.size}, draft.memory()};
-        const auto choice =
-            static_cast<std::size_t>(std::floor(selection.next_f64() * wander->count));
+        const auto choice = static_cast<std::size_t>(random.next_integer(0, wander->count, true));
         step = wander->steps[std::min(choice, static_cast<std::size_t>(wander->count - 1))];
     } else {
         scope.work_units(std::get<BlockedMove>(plan).visited_cells);
@@ -118,33 +119,20 @@ OutcomeStatus apply_move(RuntimeDraft &draft, const ResolvedMove &movement,
         auto live = source;
         live.x = static_cast<std::uint8_t>(step.position.x);
         live.y = static_cast<std::uint8_t>(step.position.y);
-        live.revision =
-            IdentityText::prefixed("revision:", issue_identity(identity), draft.memory());
-        write_item(draft, *handle, std::move(live));
+        live.revision = identity.issue();
+        write_item(draft, *handle, live);
         draft.facts.emplace_back(moved);
         draft.facts.emplace_back(GameEvent{
             ItemPlaced{source.id, source.item_uid, source.id, source.location(), location}});
         return {};
     }
-    const auto &contact_id = population.item(*step.contact_item_ordinal).id;
-    const RuntimeItem *target = nullptr;
-    // A neighboring occurrence may alias an earlier distant occurrence on this
-    // Board; a global ID lookup would incorrectly prefer an alias on another Board.
-    for (std::size_t ordinal = 0; ordinal < population.item_count(); ++ordinal) {
-        const auto &item = population.item(ordinal);
-        if (item.space == source.space && item.id == contact_id) {
-            target = &item;
-            break;
-        }
-    }
-    if (!target)
-        return blocked(source, MoveFailure::no_route);
+    const auto *target = &population.item(*step.contact_item_ordinal);
     const auto selected = select_interaction(source, *target, config);
     if (!selected)
         return blocked(source, MoveFailure::no_interaction);
     const auto fact_start = draft.facts.size();
     auto status = apply_interaction(draft, {facts, population, source, *target, *selected}, config,
-                                    identity, conditions, materials, moves, profile, tick);
+                                    identity, conditions, materials, moves, random, profile, tick);
     if (!status)
         return status;
     draft.facts.insert(draft.facts.begin() + static_cast<std::ptrdiff_t>(fact_start),

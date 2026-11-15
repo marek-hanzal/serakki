@@ -11,12 +11,14 @@ import { applyItemOutcomeFx } from "~/outcome/fx/applyItemOutcomeFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { RuntimeIdAllocatorFx } from "~/runtime-identity/context/RuntimeIdAllocatorFx";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 
 import {
 	configFn,
 	itemOutcome,
-	origin,
+	originFn,
+	SettlementTestUids as uids,
 	spawnOwnerFx,
 	tableFn,
 } from "./OutcomeSettlement.test/fixture";
@@ -37,9 +39,9 @@ describe("random Item outcome capacity", () => {
 	it("keeps an oversized ordinary completion ready through repeated Tick retries", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* spawnOwnerFx();
+				const owner = yield* spawnOwnerFx();
 				yield* startActionLineFx({
-					ownerItemId: "owner-live",
+					ownerItemId: owner.id,
 				});
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
@@ -66,35 +68,32 @@ describe("random Item outcome capacity", () => {
 			time: expect.closeTo(result.ready.time + 0.075, 4),
 		});
 		expect(result.retried.items.map(({ item }) => item.uid)).toEqual([
-			"owner",
+			uids.owner,
 		]);
 	});
 
 	it("rejects oversized placement before drawing randomness or allocating identities", () => {
-		let identities = 0;
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
 				const runtime = yield* readRuntimeFx();
+				const allocator = yield* RuntimeIdAllocatorFx;
+				const beforeCursor = yield* allocator.readCursor;
 				const attempt = yield* applyItemOutcomeFx({
 					drop: {
 						type: "item",
-						itemUid: "reward",
+						itemUid: uids.reward,
 						placement: "random",
 						quantity: hugeQuantity,
 					},
-					origin,
+					origin: originFn(runtime),
 					runtime,
-				}).pipe(
-					Effect.provideService(
-						RuntimeIdentityFx,
-						Effect.sync(() => `capacity:${++identities}`),
-					),
-					Effect.result,
-				);
+				}).pipe(Effect.result);
 				return {
 					attempt,
 					nextRandom: yield* Random.next,
+					beforeCursor,
+					afterCursor: yield* allocator.readCursor,
 				};
 			}).pipe(
 				Effect.provideServiceEffect(
@@ -118,11 +117,10 @@ describe("random Item outcome capacity", () => {
 			},
 		});
 		expect(result.nextRandom).toBe(0.9);
-		expect(identities).toBe(0);
+		expect(result.afterCursor).toBe(result.beforeCursor);
 	});
 
 	it("blocks an oversized Drop after Remove without allocating or publishing partial removal", () => {
-		let identities = 0;
 		const removalOutcome = tableFn([
 			{
 				type: "remove",
@@ -141,12 +139,14 @@ describe("random Item outcome capacity", () => {
 				const owner = yield* spawnOwnerFx();
 				const transitions = yield* CommittedTransitionsFx;
 				const before = yield* transitions.read;
+				const store = yield* RuntimeStoreFx;
+				const beforeCheckpoint = yield* store.readCheckpoint;
 				const attempt = yield* modifyRuntimeFx((runtime) =>
 					Effect.gen(function* () {
 						const resolved = yield* resolveOutcomeTableFx({
 							definitions: owner.item,
 							ownerItemId: owner.id,
-							origin,
+							origin: originFn(runtime),
 							outcome: removalOutcome,
 						});
 						const applied = yield* applyOutcomeTableFx({
@@ -166,18 +166,14 @@ describe("random Item outcome capacity", () => {
 							],
 						] as const;
 					}),
-				).pipe(
-					Effect.provideService(
-						RuntimeIdentityFx,
-						Effect.sync(() => `capacity:${++identities}`),
-					),
-					Random.withSeed("huge-remove-outcome"),
-					Effect.result,
-				);
+				).pipe(Effect.result);
 				return {
 					attempt,
 					before,
 					after: yield* transitions.read,
+					beforeCheckpoint,
+					afterCheckpoint: yield* store.readCheckpoint,
+					ownerId: owner.id,
 				};
 			}).pipe(
 				useGameFx({
@@ -192,10 +188,11 @@ describe("random Item outcome capacity", () => {
 				reason: "board:full",
 			},
 		});
-		expect(identities).toBe(0);
+		expect(result.afterCheckpoint.identityCursor).toBe(result.beforeCheckpoint.identityCursor);
+		expect(result.afterCheckpoint.random).toEqual(result.beforeCheckpoint.random);
 		expect(result.after).toBe(result.before);
 		expect(result.after.runtime.items.map(({ id }) => id)).toEqual([
-			"owner-live",
+			result.ownerId,
 		]);
 	});
 });

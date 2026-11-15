@@ -1,4 +1,3 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Deferred, Effect, Fiber, Layer } from "effect";
 import { TestClock } from "effect/testing";
@@ -8,32 +7,12 @@ import { createTestGameSession } from "~test/support/createTestGameSession";
 import { RuntimeSaveFx } from "~/game-persistence/service/RuntimeSaveFx";
 import { RuntimeSaveLayerFx } from "~/game-persistence/layer/RuntimeSaveLayerFx";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
-
-const emitCompletedEventFx = (jobId: string) =>
-	modifyRuntimeFx((runtime) =>
-		Effect.succeed([
-			undefined,
-			runtime,
-			[
-				{
-					type: GameEventEnumSchema.enum.JobCompleted,
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					itemUid: "owner",
-					jobId,
-					ownerItemId: "owner:save",
-					productionUid: "line:save",
-				},
-			],
-		] as const),
-	);
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { emitCompletedEventFx } from "~test/game-session/fx/createGameSession.test/fixture";
 
 describe("RuntimeSaveLayerFx", () => {
 	it.effect(
@@ -217,7 +196,7 @@ describe("RuntimeSaveLayerFx", () => {
 
 it.effect("does not deduplicate a snapshot skipped while saving is disabled", () => {
 	let enabled = false;
-	const saves: StateSchema.Type[] = [];
+	const saves: CheckpointSchema.Type[] = [];
 	const core = GameRuntimeLayerFx({
 		config: prepareGameConfigFn(createJobTestConfig()),
 	});
@@ -233,16 +212,11 @@ it.effect("does not deduplicate a snapshot skipped while saving is disabled", ()
 	return Effect.gen(function* () {
 		const runtimeSave = yield* RuntimeSaveFx;
 		yield* spawnItemFx({
-			id: "runtime:save:admission",
-			itemUid: "water",
-			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				position: {
-					x: 0,
-					y: 0,
-				},
+			itemUid: U.water,
+			spaceUid: U.home,
+			position: {
+				x: 0,
+				y: 0,
 			},
 		});
 		yield* TestClock.adjust(15);
@@ -252,14 +226,14 @@ it.effect("does not deduplicate a snapshot skipped while saving is disabled", ()
 		enabled = true;
 		yield* runtimeSave.flush;
 		expect(saves).toHaveLength(1);
-		expect(saves[0]?.items).toHaveLength(1);
+		expect(saves[0]?.state.items).toHaveLength(1);
 		yield* runtimeSave.flush;
 		expect(saves).toHaveLength(1);
 		yield* runtimeSave.discard;
 	}).pipe(Effect.provide(Layer.merge(core, save)));
 });
 it.effect("coalesces committed snapshots and ignores failed mutations", () => {
-	const saves: StateSchema.Type[] = [];
+	const saves: CheckpointSchema.Type[] = [];
 	const core = GameRuntimeLayerFx({
 		config: prepareGameConfigFn(createJobTestConfig()),
 	});
@@ -274,42 +248,33 @@ it.effect("coalesces committed snapshots and ignores failed mutations", () => {
 	return Effect.gen(function* () {
 		const runtimeSave = yield* RuntimeSaveFx;
 		const first = yield* spawnItemFx({
-			id: "runtime:save:first",
-			itemUid: "water",
-			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				position: {
-					x: 0,
-					y: 0,
-				},
+			itemUid: U.water,
+			spaceUid: U.home,
+			position: {
+				x: 0,
+				y: 0,
 			},
 		});
 		yield* spawnItemFx({
-			id: "runtime:save:second",
-			itemUid: "water",
-			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				position: {
-					x: 1,
-					y: 0,
-				},
+			itemUid: U.water,
+			spaceUid: U.home,
+			position: {
+				x: 1,
+				y: 0,
 			},
 		});
 
 		yield* TestClock.adjust(15);
 		expect(saves).toHaveLength(1);
-		expect(saves[0]?.items).toHaveLength(2);
-		for (const item of saves[0]?.items ?? []) {
-			expect(item).not.toHaveProperty("revision");
+		expect(saves[0]?.state.items).toHaveLength(2);
+		const runtime = yield* readRuntimeFx();
+		for (const item of saves[0]?.state.items ?? []) {
+			expect(item.revision).toBe(runtime.items.find(({ id }) => id === item.id)?.revision);
 		}
 
 		const failure = yield* removeRuntimeItemForTestFx({
 			itemId: first.id,
-			revision: "revision:stale",
+			revision: Number.MAX_SAFE_INTEGER,
 		}).pipe(Effect.flip);
 		expect(failure).toBeDefined();
 		yield* runtimeSave.flush;
@@ -317,65 +282,64 @@ it.effect("coalesces committed snapshots and ignores failed mutations", () => {
 		yield* runtimeSave.discard;
 	}).pipe(Effect.provide(Layer.merge(core, save)));
 });
-it.effect("does not let event-only traffic wake or postpone runtime autosave", () => {
-	const savedItemCounts: number[] = [];
-	const core = GameRuntimeLayerFx({
-		config: prepareGameConfigFn(createJobTestConfig()),
-	});
-	const save = RuntimeSaveLayerFx({
-		intervalMs: 40,
-		saveFx: (state) =>
-			Effect.sync(() => {
-				savedItemCounts.push(state.items.length);
-			}),
-	}).pipe(Layer.provide(core));
-
-	return Effect.gen(function* () {
-		const runtimeSave = yield* RuntimeSaveFx;
-		yield* TestClock.adjust(40);
-		expect(savedItemCounts).toEqual([
-			0,
-		]);
-
-		yield* spawnItemFx({
-			id: "runtime:save:event-isolation",
-			itemUid: "water",
-			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
+it.effect(
+	"coalesces event-only checkpoint traffic without postponing the bounded autosave window",
+	() => {
+		const savedItemCounts: number[] = [];
+		const core = GameRuntimeLayerFx({
+			config: prepareGameConfigFn(createJobTestConfig()),
+		});
+		const save = RuntimeSaveLayerFx({
+			intervalMs: 40,
+			saveFx: (state) =>
+				Effect.sync(() => {
+					savedItemCounts.push(state.state.items.length);
 				}),
+		}).pipe(Layer.provide(core));
+
+		return Effect.gen(function* () {
+			const runtimeSave = yield* RuntimeSaveFx;
+			yield* TestClock.adjust(40);
+			expect(savedItemCounts).toEqual([
+				0,
+			]);
+
+			const owner = yield* spawnItemFx({
+				itemUid: U.forge,
+				spaceUid: U.home,
 				position: {
 					x: 0,
 					y: 0,
 				},
-			},
-		});
+			});
 
-		yield* TestClock.adjust(15);
-		yield* emitCompletedEventFx("job:save:event:0");
-		yield* TestClock.adjust(15);
-		yield* emitCompletedEventFx("job:save:event:1");
-		yield* TestClock.adjust(9);
-		yield* emitCompletedEventFx("job:save:event:2");
-		expect(savedItemCounts).toEqual([
-			0,
-		]);
+			yield* TestClock.adjust(15);
+			yield* emitCompletedEventFx(owner.id);
+			yield* TestClock.adjust(15);
+			yield* emitCompletedEventFx(owner.id);
+			yield* TestClock.adjust(9);
+			yield* emitCompletedEventFx(owner.id);
+			expect(savedItemCounts).toEqual([
+				0,
+			]);
 
-		yield* TestClock.adjust(1);
-		expect(savedItemCounts).toEqual([
-			0,
-			1,
-		]);
+			yield* TestClock.adjust(1);
+			expect(savedItemCounts).toEqual([
+				0,
+				1,
+			]);
 
-		yield* emitCompletedEventFx("job:save:event:after-save");
-		yield* TestClock.adjust(60);
-		expect(savedItemCounts).toEqual([
-			0,
-			1,
-		]);
-		yield* runtimeSave.discard;
-	}).pipe(Effect.provide(Layer.merge(core, save)));
-});
+			yield* emitCompletedEventFx(owner.id);
+			yield* TestClock.adjust(60);
+			expect(savedItemCounts).toEqual([
+				0,
+				1,
+				1,
+			]);
+			yield* runtimeSave.discard;
+		}).pipe(Effect.provide(Layer.merge(core, save)));
+	},
+);
 it("serializes autosave and explicit flush so an older write cannot win", async () => {
 	const savedItemCounts: number[] = [];
 	let releaseFirstSave: (() => void) | undefined;
@@ -393,11 +357,11 @@ it("serializes autosave and explicit flush so an older write cannot win", async 
 			intervalMs: 0,
 			writeFx: (state) =>
 				Effect.promise(async () => {
-					if (state.items.length === 1) {
+					if (state.state.items.length === 1) {
 						markFirstSaveStarted?.();
 						await firstSaveGate;
 					}
-					savedItemCounts.push(state.items.length);
+					savedItemCounts.push(state.state.items.length);
 				}),
 		},
 	});
@@ -406,16 +370,11 @@ it("serializes autosave and explicit flush so an older write cannot win", async 
 		await Effect.runPromise(
 			session.runFx(
 				spawnItemFx({
-					id: "runtime:save:race:first",
-					itemUid: "water",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 0,
-							y: 0,
-						},
+					itemUid: U.water,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
 					},
 				}),
 			),
@@ -424,16 +383,11 @@ it("serializes autosave and explicit flush so an older write cannot win", async 
 		await Effect.runPromise(
 			session.runFx(
 				spawnItemFx({
-					id: "runtime:save:race:second",
-					itemUid: "water",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 1,
-							y: 0,
-						},
+					itemUid: U.water,
+					spaceUid: U.home,
+					position: {
+						x: 1,
+						y: 0,
 					},
 				}),
 			),
@@ -454,7 +408,7 @@ it("serializes autosave and explicit flush so an older write cannot win", async 
 	}
 });
 it("closes command admission before starting a slow final save", async () => {
-	const saves: StateSchema.Type[] = [];
+	const saves: CheckpointSchema.Type[] = [];
 	const commandStarted = Effect.runSync(Deferred.make<void>());
 	const releaseCommand = Effect.runSync(Deferred.make<void>());
 	let markSaveStarted: (() => void) | undefined;
@@ -484,16 +438,11 @@ it("closes command admission before starting a slow final save", async () => {
 				Effect.andThen(Deferred.await(releaseCommand)),
 				Effect.andThen(
 					spawnItemFx({
-						id: "runtime:save:command-during-flush",
-						itemUid: "water",
-						location: {
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
-							position: {
-								x: 0,
-								y: 0,
-							},
+						itemUid: U.water,
+						spaceUid: U.home,
+						position: {
+							x: 0,
+							y: 0,
 						},
 					}),
 				),
@@ -516,5 +465,5 @@ it("closes command admission before starting a slow final save", async () => {
 	}
 
 	expect(saves).toHaveLength(1);
-	expect(saves[0]?.items).toHaveLength(0);
+	expect(saves[0]?.state.items).toHaveLength(0);
 });

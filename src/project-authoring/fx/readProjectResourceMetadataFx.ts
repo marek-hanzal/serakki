@@ -6,7 +6,7 @@ import { readProjectResourceVersionFn } from "~/project-authoring/fn/readProject
 
 /** Reads resource presentation and cache identity without opening or decoding media bodies. */
 export const readProjectResourceMetadataFx = Effect.fn("readProjectResourceMetadataFx")(function* (
-	resourceUid: string,
+	resourceUid: number,
 	type: ResourceTypeSchema.Type,
 	target: string,
 	title: string,

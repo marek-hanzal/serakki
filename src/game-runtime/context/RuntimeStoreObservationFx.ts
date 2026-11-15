@@ -15,14 +15,17 @@ export namespace RuntimeStoreObservationFx {
 		  }
 		| {
 				readonly kind: "active";
-				readonly identityFx: Effect.Effect<string>;
 				readonly committedFn: (
 					next: CommittedTransitionSchema.Type,
 					result: unknown,
+					identityCursor: number,
 				) => void;
-				readonly failedFn: (cause: Cause.Cause<unknown>) => void;
+				readonly failedFn: (cause: Cause.Cause<unknown>, identityCursor: number) => void;
 		  };
 	export interface Service {
-		readonly beginFx: (before: CommittedTransitionSchema.Type) => Effect.Effect<Attempt>;
+		readonly beginFx: (
+			before: CommittedTransitionSchema.Type,
+			identityCursor: number,
+		) => Effect.Effect<Attempt>;
 	}
 }

@@ -95,7 +95,7 @@ export const SelectorControl = ({
 								() =>
 									({
 										type: "item",
-										itemUid: "",
+										itemUid: 0,
 									}) as const,
 							)
 							.with(
@@ -103,7 +103,7 @@ export const SelectorControl = ({
 								() =>
 									({
 										type: "group",
-										groupUid: "",
+										groupUid: 0,
 									}) as const,
 							)
 							.with(
@@ -160,6 +160,12 @@ export const SelectorControl = ({
 							placeholder="Search group…"
 							options={groupOptions}
 							value={groupUid}
+							onClearFn={() =>
+								onChangeFn({
+									type: "group",
+									groupUid: 0,
+								})
+							}
 							renderPreviewFn={() => <Tags className="size-4 shrink-0 text-accent" />}
 							onChangeFn={(selectedGroup) =>
 								onChangeFn({

@@ -7,7 +7,7 @@ export const StudioVisualTitle = ({
 	section,
 	title,
 }: {
-	readonly resourceUid: string;
+	readonly resourceUid: number;
 	readonly section: "Artwork" | "Image";
 	readonly title: string;
 }) => (

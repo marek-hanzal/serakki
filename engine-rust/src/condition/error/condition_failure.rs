@@ -5,24 +5,24 @@ pub enum ConditionFailure {
     EmptyRuleset,
     InvalidOrigin,
     MissingCounter {
-        counter_uid: String,
+        counter_uid: u32,
     },
     MissingGroup {
-        group_uid: String,
+        group_uid: u32,
     },
     MissingSpace {
-        space_uid: String,
-        atmosphere_uid: Option<String>,
-        phase_uid: Option<String>,
+        space_uid: u32,
+        atmosphere_uid: Option<u32>,
+        phase_uid: Option<u32>,
     },
     MissingAtmosphere {
-        space_uid: Option<String>,
-        atmosphere_uid: String,
-        phase_uid: Option<String>,
+        space_uid: Option<u32>,
+        atmosphere_uid: u32,
+        phase_uid: Option<u32>,
     },
     MissingAtmospherePhase {
-        space_uid: Option<String>,
-        atmosphere_uid: String,
-        phase_uid: String,
+        space_uid: Option<u32>,
+        atmosphere_uid: u32,
+        phase_uid: u32,
     },
 }

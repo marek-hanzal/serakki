@@ -19,7 +19,7 @@ export const createBoardOcclusionFx = Effect.fn("createBoardOcclusionFx")(functi
 }: {
 	readonly application: SceneApplication;
 	readonly readLayoutFn: () => SurfaceLayout;
-	readonly readGeometryFn: () => SpaceGeometry;
+	readonly readGeometryFn: () => SpaceGeometry.Prepared;
 	readonly readColorFn: () => number;
 	readonly readEnabledFn?: () => boolean;
 	readonly enabled?: boolean;
@@ -38,7 +38,7 @@ export const createBoardOcclusionFx = Effect.fn("createBoardOcclusionFx")(functi
 	mesh.visible = false;
 	application.backgroundScene.add(mesh);
 	let mask: ArtworkShadowMask | undefined;
-	let previous: SpaceGeometry | undefined;
+	let previous: SpaceGeometry.Prepared | undefined;
 	let previousLayout: SurfaceLayout | undefined;
 	let closed = false;
 	const prepareFx = Effect.gen(function* () {

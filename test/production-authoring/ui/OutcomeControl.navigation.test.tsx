@@ -28,8 +28,8 @@ vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 			itemById: new Map(),
 			spaces: [
 				{
-					atmosphereUid: "atmosphere:default",
-					uid: "default-space",
+					atmosphereUid: 301,
+					uid: 201,
 					title: "Default Space",
 					width: 2,
 					height: 2,
@@ -40,7 +40,8 @@ vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 	}),
 }));
 vi.mock("~/authoring-form/ui/useStudioItemOptionLabel", () => ({
-	useStudioItemOptionLabel: () => (id: string, fallback: string) => id || fallback,
+	useStudioItemOptionLabel: () => (id: number, fallback: string) =>
+		id === 0 ? fallback : String(id),
 }));
 vi.mock("~/authoring-form/ui/useStudioItemSearchOptions", () => ({
 	useStudioItemSearchOptions: () => ({
@@ -66,14 +67,14 @@ vi.mock("~/condition/ui/ConditionControl", () => ({
 		onChangeFn,
 	}: {
 		label: string;
-		value: string;
-		onChangeFn: (uid: string) => void;
+		value: number;
+		onChangeFn: (uid: number) => void;
 	}) =>
 		createElement(
 			"button",
 			{
 				"data-label": label,
-				onClick: () => onChangeFn("condition:updated"),
+				onClick: () => onChangeFn(1005),
 			},
 			value,
 		),
@@ -93,21 +94,21 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 			{
 				type: "roll",
 				weight: 1,
-				available: "condition:set-enable",
+				available: 1001,
 				roll: [
 					{
 						chance: 1,
 						outcome: [
 							{
 								subject: "item" as const,
-								itemUid: "ore",
+								itemUid: 102,
 								type: "item",
 								quantity: {
 									min: 1,
 									max: 1,
 								},
 								placement: "drop",
-								available: "condition:leaf-enable",
+								available: 1003,
 							},
 						],
 					},
@@ -149,8 +150,13 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 				<LineAuthoringContext
 					value={{
 						definitions: {
-							uid: "author",
-							conditions: timeConditions.conditions,
+							uid: 101,
+							conditions: timeConditions({
+								daytime: 1001,
+								daytimeRuleSet: 1002,
+								nighttime: 1003,
+								nighttimeRuleSet: 1004,
+							}).conditions,
 						},
 						values: table ?? {},
 						validationIssues:
@@ -214,11 +220,11 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 		const available = container.querySelector<HTMLButtonElement>(
 			'[data-ui="StudioOutcomeSetFields"] [data-label="Available"]',
 		);
-		expect(available?.textContent).toBe("condition:set-enable");
+		expect(available?.textContent).toBe("1001");
 		if (available === null) throw new Error("Missing set Available Condition.");
 		await act(async () => available.click());
 		const next = onChangeFn.mock.lastCall?.[0].sets[1];
-		expect(next.available).toBe("condition:updated");
+		expect(next.available).toBe(1005);
 		expect(next.roll).toBe(value.roll);
 		const selectedRowFn = (depth: number) =>
 			container.querySelector<HTMLElement>(
@@ -252,9 +258,7 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 		expect(selectedFn(3)).toBe("1");
 		expect(selectedFn(5)).toBe("1");
 		await act(async () => leafAvailable.click());
-		expect(onChangeFn.mock.lastCall?.[0].sets[0].roll[1].outcome[1].available).toBe(
-			"condition:updated",
-		);
+		expect(onChangeFn.mock.lastCall?.[0].sets[0].roll[1].outcome[1].available).toBe(1005);
 		expect(onChangeFn.mock.lastCall?.[0].sets[0].roll[1].outcome[0]).toBe(
 			next.roll[2].outcome[0],
 		);

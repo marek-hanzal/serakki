@@ -1,11 +1,11 @@
 #include "item_interaction/service/hold_item.hpp"
 
 #include "game_runtime/service/item_storage.hpp"
-#include "runtime_identity/service/issue_identity.hpp"
+#include "runtime_id/service/runtime_id_allocator.hpp"
 
 namespace serakki {
 HoldResult hold_item(RuntimeDraft &draft, const BoardItemReference &reference,
-                     RuntimeIdentity &identity) {
+                     RuntimeIdAllocator &identity) {
     const auto handle = draft.state.find_item(reference.item_id);
     if (!handle)
         return HoldUnavailable{HoldUnavailableReason::source_missing, {}};
@@ -16,21 +16,14 @@ HoldResult hold_item(RuntimeDraft &draft, const BoardItemReference &reference,
         return HoldUnavailable{HoldUnavailableReason::source_moved, {}};
     if (!item.is_available())
         return HoldUnavailable{HoldUnavailableReason::already_held, item.hold_id};
-    ItemHold hold{item.id,
-                  IdentityText::prefixed("item-hold:", issue_identity(identity), draft.memory())};
-    for (std::size_t ordinal = 0; ordinal < draft.state.item_count(); ++ordinal) {
-        const auto alias = draft.state.item_handle(ordinal);
-        auto live = draft.state.item(alias);
-        if (live.id != item.id)
-            continue;
-        live.hold_id = hold.hold_id;
-        write_item(draft, alias, std::move(live));
-    }
+    ItemHold hold{item.id, identity.issue()};
+    item.hold_id = hold.hold_id;
+    write_item(draft, *handle, item);
     return hold;
 }
 nlohmann::ordered_json write_hold_result(const HoldResult &result) {
     if (const auto *held = std::get_if<ItemHold>(&result))
-        return {{"itemId", held->item_id.text()}, {"holdId", held->hold_id.text()}};
+        return {{"itemId", held->item_id}, {"holdId", held->hold_id}};
     return nullptr;
 }
 } // namespace serakki

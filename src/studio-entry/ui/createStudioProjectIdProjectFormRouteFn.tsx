@@ -1,3 +1,4 @@
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const createStudioProjectIdProjectFormRouteFn = (
@@ -6,13 +7,13 @@ export const createStudioProjectIdProjectFormRouteFn = (
 		| "/studio-demo/studio/$projectId/project/form",
 ) => {
 	interface StudioProjectFormSearch {
-		readonly space?: string;
+		readonly space?: number;
 	}
 	return createFileRoute(routeId)({
 		validateSearch: (search): StudioProjectFormSearch => {
-			const space = typeof search.space === "string" ? search.space : undefined;
+			const space = IdSchema.safeParse(search.space).data;
 			return {
-				...(space !== undefined && space.length > 0
+				...(space !== undefined
 					? {
 							space,
 						}

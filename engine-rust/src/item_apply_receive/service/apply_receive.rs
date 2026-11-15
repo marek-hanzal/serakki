@@ -1,53 +1,42 @@
-use serde::Deserialize;
-use serde_json::{Value, json};
+use serde::{Deserialize, Serialize};
 
 use crate::engine_error::{DomainError, EngineError};
 use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, GameEvent};
 use crate::game_persistence::CheckpointState;
+use crate::game_random::WorldRandom;
 use crate::game_runtime::RuntimeDraft;
 use crate::interaction::{InteractionApply, apply};
 use crate::outcome_result::OutcomeStatus;
 use crate::read_interaction::{InteractionSelection, select};
-use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_identity::RuntimeIdAllocator;
 use crate::runtime_item::RuntimeItem;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ApplyReceiveCommand {
-    source_item_id: String,
-    source_revision: String,
-    target_item_id: String,
-    target_revision: String,
+    #[serde(deserialize_with = "crate::runtime_identity::deserialize_runtime_id")]
+    source_item_id: u64,
+    #[serde(deserialize_with = "crate::runtime_identity::deserialize_runtime_id")]
+    source_revision: u64,
+    #[serde(deserialize_with = "crate::runtime_identity::deserialize_runtime_id")]
+    target_item_id: u64,
+    #[serde(deserialize_with = "crate::runtime_identity::deserialize_runtime_id")]
+    target_revision: u64,
 }
 
 /// The operation's own before/after participants precede outer navigation settlement.
 /// Absent after participants mean exact identity retirement, never a lookup fallback.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ApplyReceiveResult {
     pub event: GameEvent,
     pub source_before: RuntimeItem,
     pub target_before: RuntimeItem,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub source_after: Option<RuntimeItem>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub target_after: Option<RuntimeItem>,
-}
-
-impl ApplyReceiveResult {
-    pub fn into_wire_value(self, config: &GameConfig) -> Result<Value, EngineError> {
-        let mut result = json!({
-            "event": self.event,
-            "sourceBefore": self.source_before.terminal_snapshot(config)?,
-            "targetBefore": self.target_before.terminal_snapshot(config)?,
-        });
-        for (key, item) in [
-            ("sourceAfter", self.source_after),
-            ("targetAfter", self.target_after),
-        ] {
-            if let Some(item) = item {
-                result[key] = item.terminal_snapshot(config)?;
-            }
-        }
-        Ok(result)
-    }
 }
 
 /// Exact direct interaction admission, causal invocation, fact ordering and participant
@@ -57,7 +46,8 @@ pub fn apply_receive(
     condition_snapshot: &CheckpointState,
     command: &ApplyReceiveCommand,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
+    random: &mut WorldRandom,
 ) -> Result<ApplyReceiveResult, EngineError> {
     if command.source_item_id == command.target_item_id {
         return Err(EngineError::domain(
@@ -65,7 +55,7 @@ pub fn apply_receive(
             "An interaction requires distinct Items.",
         ));
     }
-    let participant = |id: &str| {
+    let participant = |id: &u64| {
         draft
             .find_item_slot(id, None)
             .map(|index| draft.state.items[index].clone())
@@ -88,9 +78,9 @@ pub fn apply_receive(
         if item.revision != *expected {
             return Err(EngineError::domain(
                 DomainError::RevisionConflict {
-                    item_id: item.id.clone(),
-                    expected_revision: expected.clone(),
-                    actual_revision: item.revision.clone(),
+                    item_id: item.id,
+                    expected_revision: *expected,
+                    actual_revision: item.revision,
                 },
                 "Interaction participant revision is stale.",
             ));
@@ -115,17 +105,18 @@ pub fn apply_receive(
         },
         config,
         identity,
+        random,
     )? {
         OutcomeStatus::Blocked(block) => return Err(block.into()),
         OutcomeStatus::Accepted => (),
     }
     let event = GameEvent::ItemInteracted {
-        space: source.location.space.clone(),
-        source_item_id: source.id.clone(),
-        source_item_uid: source.item_uid.clone(),
-        target_item_id: target.id.clone(),
-        target_item_uid: target.item_uid.clone(),
-        interaction_uid: selected.rule.uid.clone(),
+        space: source.location.space,
+        source_item_id: source.id,
+        source_item_uid: source.item_uid,
+        target_item_id: target.id,
+        target_item_uid: target.item_uid,
+        interaction_uid: selected.rule.uid,
         on: selected.rule.on.as_str().to_owned(),
         via: None,
         target_location: None,

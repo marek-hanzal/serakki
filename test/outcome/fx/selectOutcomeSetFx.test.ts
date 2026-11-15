@@ -1,6 +1,3 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
-
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
 import { Effect, Random } from "effect";
 import { describe, expect, it } from "vitest";
@@ -11,9 +8,7 @@ import type { WeightedOutcomeSchema } from "~/outcome/schema/WeightedOutcomeSche
 import { selectOutcomeSetFx } from "~/outcome/fx/selectOutcomeSetFx";
 
 const origin = {
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
+	space: 101,
 	position: {
 		x: 0,
 		y: 0,
@@ -29,13 +24,13 @@ const config = GameConfigSchema.parse({
 				shadowCapacity: 1,
 				phases: [],
 			},
-			uid: "atmosphere:default",
+			uid: 31,
 			title: "Default",
 		},
 	],
 	cursors: {},
 	resources: {
-		hero: "hero",
+		hero: 41,
 	},
 	meta: {
 		id: "game:set-test",
@@ -47,25 +42,25 @@ const config = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpaceUid: "home",
+		currentSpaceUid: 21,
 		initialSpaceUids: [
-			"home",
+			21,
 		],
 	},
 	items: {},
 	spaces: [
 		{
-			uid: "home",
+			uid: 21,
 			title: "home",
 			width: 1,
 			height: 1,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: 31,
 			board: [],
 		},
 	],
 });
 
-const createSet = (itemId: string, weight = 1): WeightedOutcomeSchema.Type => {
+const createSet = (itemId: number, weight = 1): WeightedOutcomeSchema.Type => {
 	return {
 		type: "roll",
 		weight,
@@ -91,14 +86,14 @@ const createSet = (itemId: string, weight = 1): WeightedOutcomeSchema.Type => {
 
 describe("selectOutcomeSetFx", () => {
 	it("selects a candidate from the middle cumulative weight range", () => {
-		const first = createSet("item:first", 1);
-		const middle = createSet("item:middle", 2);
-		const last = createSet("item:last", 1);
+		const first = createSet(111, 1);
+		const middle = createSet(112, 2);
+		const last = createSet(113, 1);
 		const result = Effect.runSync(
 			selectOutcomeSetFx({
 				definitions: {
-					uid: "source",
-					...timeConditions,
+					uid: 11,
+					conditions: [],
 				},
 				origin,
 				set: [

@@ -1,3 +1,7 @@
+import {
+	GameDirectoryTestUids as U,
+	testGameDirectoryConfig,
+} from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Effect, Layer } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -16,7 +20,6 @@ import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
 import { createDetailProjectionFn } from "~test/game-presentation/support/createGameWorkerClientFixture";
-import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const cleanups: Array<() => Promise<void>> = [];
@@ -38,7 +41,7 @@ afterEach(async () => {
 });
 
 export const mainLine: GameViewSchema.DetailLine = {
-	productionUid: "production:main",
+	productionUid: 201,
 	enabled: true,
 	runtimeMs: 1000,
 	materialVisualAvailable: true,
@@ -61,8 +64,8 @@ export const mainLine: GameViewSchema.DetailLine = {
 export const board = (boardEpoch: number): GameViewSchema.Board => ({
 	boardEpoch,
 	navigationNotice: null,
-	space: "space",
-	spaceUid: "initial",
+	space: 9001,
+	spaceUid: U.initial,
 	actors: [],
 	environment: {
 		atmosphereUid: null,
@@ -84,21 +87,22 @@ export const setup = async ({
 			...testGameDirectoryConfig,
 			counters: [
 				{
-					uid: "charge",
+					uid: 701,
 					title: "Charge",
 				},
 			],
 			items: {
 				...testGameDirectoryConfig.items,
-				owner: {
-					...testGameDirectoryConfig.items.water,
-					uid: "owner",
+				[101]: {
+					...testGameDirectoryConfig.items[U.water],
+					uid: 101,
 					title: "Owner",
+					conditions: [],
 					ui,
 					trigger: ui === "action" ? "action" : "open",
 					counters: [
 						{
-							uid: "charge",
+							uid: 701,
 							initial: 20,
 							min: 0,
 						},
@@ -106,7 +110,7 @@ export const setup = async ({
 					production: {
 						lines: [
 							{
-								uid: "production:main",
+								uid: 201,
 								title: "Main",
 								input: [
 									{
@@ -114,7 +118,7 @@ export const setup = async ({
 										query: {
 											selector: {
 												type: "item",
-												itemUid: "water",
+												itemUid: U.water,
 											},
 											distance: "any",
 										},
@@ -136,15 +140,15 @@ export const setup = async ({
 	);
 	config.counters = [
 		{
-			uid: "charge",
+			uid: 701,
 			title: "Charge",
 		},
 	];
 	const fixture = createGameEngineFixture(config);
 	const { game } = fixture;
 	const base: GameViewSchema.Detail = initialDetail ?? {
-		...createDetailProjectionFn("owner", "owner:1"),
-		materialUid: "asset-water",
+		...createDetailProjectionFn(101, 9002),
+		materialUid: U.waterMaterial,
 		canMake: true,
 		actionLine: ui === "action" ? mainLine : null,
 		lines: [
@@ -164,9 +168,9 @@ export const setup = async ({
 			target: {
 				kind: "live" as const,
 				itemId: selection.itemId,
-				itemUid: "owner",
+				itemUid: 101,
 				location: {
-					space: "space",
+					space: 9001,
 					position: {
 						x: 0,
 						y: 0,
@@ -231,7 +235,7 @@ export const setup = async ({
 		await act(async () =>
 			Effect.runPromise(
 				readControlFn().openItemDetailFx({
-					itemId: "owner:1",
+					itemId: 9002,
 				}),
 			),
 		);

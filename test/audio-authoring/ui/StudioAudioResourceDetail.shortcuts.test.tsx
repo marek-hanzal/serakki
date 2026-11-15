@@ -1,3 +1,4 @@
+import { AudioDetailUids } from "./StudioAudioResourceDetail.shortcuts.test/fixture";
 // @vitest-environment jsdom
 
 import { useAtomValue } from "@effect/atom-react";
@@ -5,7 +6,6 @@ import { useParams } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { act } from "react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
-import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
@@ -66,8 +66,11 @@ const types = [
 	"music",
 	"sfx",
 ] as const;
-const pathFn = (type: (typeof types)[number], uid = `${type}-resource-a`, section = "view") =>
-	`/desktop/studio/audio-a/${type}/${encodeURIComponent(encodeRouteIdFn(uid))}/${section}`;
+const pathFn = (
+	type: (typeof types)[number],
+	uid = type === "music" ? AudioDetailUids.musicA : AudioDetailUids.sfxA,
+	section = "view",
+) => `/desktop/studio/audio-a/${type}/${uid}/${section}`;
 const shortcutFn = (key = "d") => {
 	const callbackFn = shortcuts.sections.get(key);
 	if (callbackFn === undefined) throw new Error(`Missing ${key}.`);
@@ -91,7 +94,7 @@ it.each([
 		});
 		const f = fixture;
 		for (const replacement of [
-			pathFn(type, `${type}.resource-b`),
+			pathFn(type, type === "music" ? AudioDetailUids.musicB : AudioDetailUids.sfxB),
 			pathFn(type === "music" ? "sfx" : "music"),
 			path.replace("audio-a", "audio-b"),
 			path.replace("/view", "/edit"),
@@ -113,7 +116,7 @@ it.each([
 	{
 		type: "music",
 		change: "UID",
-		replacement: pathFn("music", "music.resource-b", "delete"),
+		replacement: pathFn("music", AudioDetailUids.musicB, "delete"),
 	},
 	{
 		type: "music",
@@ -184,7 +187,9 @@ it.each([
 		});
 		const f = fixture;
 		const retainedFn = shortcutFn();
-		await f.navigateFn(pathFn(type, `${type}-resource-a`, "edit"));
+		await f.navigateFn(
+			pathFn(type, type === "music" ? AudioDetailUids.musicA : AudioDetailUids.sfxA, "edit"),
+		);
 		const draft = f.host.querySelector<HTMLInputElement>('[data-ui="StudioTextControlInput"]');
 		if (draft === null) throw new Error("Missing title draft.");
 		await act(async () => {
@@ -198,7 +203,7 @@ it.each([
 				}),
 			);
 		});
-		await f.removeResourceFn(`${type}-resource-a`);
+		await f.removeResourceFn(type === "music" ? AudioDetailUids.musicA : AudioDetailUids.sfxA);
 		expect(f.host.querySelector('[data-ui="StudioTextControlInput"]')).toBe(draft);
 		expect(draft.value).toBe("Unsaved recording name");
 		expect(f.host.querySelector('[data-ui="StudioDraftUnavailable"]')).not.toBeNull();
@@ -212,6 +217,8 @@ it.each([
 			save.click();
 		});
 		expect(navigate).not.toHaveBeenCalled();
-		expect(f.router.state.location.pathname).toBe(pathFn(type, `${type}-resource-a`, "edit"));
+		expect(f.router.state.location.pathname).toBe(
+			pathFn(type, type === "music" ? AudioDetailUids.musicA : AudioDetailUids.sfxA, "edit"),
+		);
 	},
 );

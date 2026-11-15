@@ -5,9 +5,9 @@ import { useItemLineWorkController } from "~/item-detail/ui/useItemLineWorkContr
 import { detail, line, renderItemControlFixture } from "../support/renderItemControlFixture";
 
 const base: useItemLineWorkController.Props = {
-	ownerItemId: "owner:a",
+	ownerItemId: 9001,
 	productionUid: line.productionUid,
-	jobId: "first",
+	jobId: 9002,
 	disabled: false,
 };
 const renderController = () => renderItemControlFixture(useItemLineWorkController, base);
@@ -44,7 +44,7 @@ it("refuses to cancel a replacement or missing Job before React renders", async 
 					...line,
 					work: {
 						...line.work,
-						jobId: "replacement",
+						jobId: 9003,
 					},
 				},
 			],
@@ -78,7 +78,7 @@ it("retains an accepted Stop across metadata changes and allows a rejected comma
 					...line,
 					work: {
 						...line.work,
-						jobId: "next",
+						jobId: 9004,
 					},
 				},
 			],
@@ -87,19 +87,19 @@ it("retains an accepted Stop across metadata changes and allows a rejected comma
 	fixture.wrapMetadataFn();
 	await fixture.renderFn({
 		...base,
-		jobId: "next",
+		jobId: 9004,
 		disabled: true,
 	});
 	await fixture.renderFn({
 		...base,
-		jobId: "next",
+		jobId: 9004,
 	});
 	await act(async () => fixture.readFn().cancelJobFn());
 	expect(fixture.fixture.requestFn).toHaveBeenCalledTimes(1);
 	expect(fixture.fixture.requestFn.mock.calls[0]?.[0]).toMatchObject({
 		op: "production.cancelJob",
 		payload: {
-			jobId: "first",
+			jobId: 9002,
 		},
 	});
 	await act(async () =>
@@ -117,15 +117,15 @@ it("retires stored callbacks on owner, line, job, disabled, session changes and 
 	for (const props of [
 		{
 			...base,
-			ownerItemId: "other",
+			ownerItemId: 9005,
 		},
 		{
 			...base,
-			productionUid: "other",
+			productionUid: 202,
 		},
 		{
 			...base,
-			jobId: "next",
+			jobId: 9004,
 		},
 		{
 			...base,

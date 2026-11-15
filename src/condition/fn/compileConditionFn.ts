@@ -76,7 +76,7 @@ const compileStepsFn = (root: ConditionSchema.Node): compileConditionFn.Step[] =
 				readonly kind: "visit";
 				readonly node: ConditionSchema.Node;
 				readonly inverted: boolean;
-				readonly groupUid?: string;
+				readonly groupUid?: number;
 				readonly index: number;
 		  }
 		| {

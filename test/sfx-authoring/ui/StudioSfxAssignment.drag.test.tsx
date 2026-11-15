@@ -12,6 +12,10 @@ import {
 	projectFn,
 } from "./StudioSfxAssignment.lifecycle.test/fixture";
 
+const Uids = {
+	unusedSfx: 6047,
+};
+
 vi.mock("~/sfx-authoring/ui/useStudioSfxManagerController", async (original) => {
 	const actual =
 		await original<typeof import("~/sfx-authoring/ui/useStudioSfxManagerController")>();
@@ -81,9 +85,9 @@ it("retires the drag during Refresh and ignores old dragend after a fresh drag s
 	expect(f.replaceConfigFn).not.toHaveBeenCalled();
 	await dragFn(rowFn(f.host), "dragstart");
 	await act(async () => old.setDraggedResourceUidFn(undefined));
-	expect(readFn().draggedResourceUid).toBe("unused-sfx");
+	expect(readFn().draggedResourceUid).toBe(Uids.unusedSfx);
 	await dragFn(slotFn(f.host), "drop");
 	await vi.waitFor(() => expect(f.replaceConfigFn).toHaveBeenCalledOnce());
 	await act(async () => f.drainFn());
-	expect(projectFn().config.sfx?.events["job:started"]).toBe("unused-sfx");
+	expect(projectFn().config.sfx?.events["job:started"]).toBe(Uids.unusedSfx);
 });

@@ -6,8 +6,12 @@ import { TestClock } from "effect/testing";
 
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import {
+	createJobTestConfig,
+	JobTestUids as U,
+	prepareJobLineFx,
+} from "~test/production-job/support/jobTestConfig";
 
 const bootstrap = vi.hoisted(
 	(): {
@@ -122,15 +126,15 @@ describe("createGameSessionFx bootstrap lifecycle", () => {
 		() =>
 			Effect.gen(function* () {
 				const config = createJobTestConfig(60_000);
-				let preparedState: StateSchema.Type | undefined;
+				let preparedCheckpoint: CheckpointSchema.Type | undefined;
 				const preparation = yield* createGameSessionFx({
 					config: prepareGameConfigFn(config),
 					startPaused: true,
 					save: {
 						intervalMs: 60_000,
-						writeFx: (state) =>
+						writeFx: (checkpoint) =>
 							Effect.sync(() => {
-								preparedState = state;
+								preparedCheckpoint = checkpoint;
 							}),
 					},
 				});
@@ -138,13 +142,13 @@ describe("createGameSessionFx bootstrap lifecycle", () => {
 				yield* preparation.runFx(
 					startLineFx({
 						ownerItemId: owner.id,
-						productionUid: "line:forge:run",
+						productionUid: U.line,
 					}),
 				);
 				yield* preparation.flushSaveFx;
 				yield* preparation.disposeWithoutSaveFx;
-				if (preparedState === undefined)
-					throw new Error("Expected one prepared saved state.");
+				if (preparedCheckpoint === undefined)
+					throw new Error("Expected one prepared checkpoint.");
 
 				let writes = 0;
 				const bootstrapEntered = yield* Deferred.make<void>();
@@ -156,7 +160,7 @@ describe("createGameSessionFx bootstrap lifecycle", () => {
 				bootstrap.probeRuntime = true;
 				const creating = yield* createGameSessionFx({
 					config: prepareGameConfigFn(config),
-					state: preparedState,
+					checkpoint: preparedCheckpoint,
 					save: {
 						intervalMs: 0,
 						writeFx: () =>

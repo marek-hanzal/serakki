@@ -1,10 +1,8 @@
 // @vitest-environment jsdom
-
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import { Cause, Effect, Exit, SubscriptionRef } from "effect";
 import { act } from "react";
 import { expect, it, vi } from "vitest";
-
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { createStudioBoardGameFx } from "~/studio-board/fx/createStudioBoardGameFx";
@@ -19,6 +17,16 @@ import {
 	readOwnerFn,
 	resources,
 } from "./GameSceneRuntime.test/fixture";
+const MaterialUids = {
+	dataApplicationOctetStreamFirstMaterial: 301,
+	dataApplicationOctetStreamFirstArtwork: 302,
+	dataApplicationOctetStreamRemountMaterial: 303,
+	dataApplicationOctetStreamRemountArtwork: 304,
+	dataApplicationOctetStreamLateFailureMaterial: 305,
+	dataApplicationOctetStreamLateFailureArtwork: 306,
+	dataApplicationOctetStreamSiblingMaterial: 307,
+	dataApplicationOctetStreamSiblingArtwork: 308,
+};
 
 // This proof exercises native media retirement and real host ownership; gameplay is a finite client port.
 vi.mock("~/game-worker/fx/createGameWorkerClientFx", () => ({
@@ -39,7 +47,11 @@ it("keeps exact capability ownership through StrictMode, late unmount failure an
 		const initial = surface.readCapabilitiesFn(resource.game);
 		const firstTexture = await Effect.runPromise(
 			initial.textures.acquireMaterialFn(
-				createTestArtworkMaterial("data:application/octet-stream,first"),
+				createTestArtworkMaterial({
+					materialUid: MaterialUids.dataApplicationOctetStreamFirstMaterial,
+					artworkUid: MaterialUids.dataApplicationOctetStreamFirstArtwork,
+					albedo: "data:application/octet-stream,first",
+				}),
 			).textureFx,
 		);
 		expect(isTextureReleasedFn(firstTexture)).toBe(false);
@@ -60,7 +72,11 @@ it("keeps exact capability ownership through StrictMode, late unmount failure an
 		expect(remounted).not.toBe(initial);
 		const secondTexture = await Effect.runPromise(
 			remounted.textures.acquireMaterialFn(
-				createTestArtworkMaterial("data:application/octet-stream,remount"),
+				createTestArtworkMaterial({
+					materialUid: MaterialUids.dataApplicationOctetStreamRemountMaterial,
+					artworkUid: MaterialUids.dataApplicationOctetStreamRemountArtwork,
+					albedo: "data:application/octet-stream,remount",
+				}),
 			).textureFx,
 		);
 		await act(async () => {
@@ -98,12 +114,20 @@ it("keeps exact capability ownership through StrictMode, late unmount failure an
 	const siblingCapabilities = surface.readCapabilitiesFn(sibling.game);
 	const texture = await Effect.runPromise(
 		capabilities.textures.acquireMaterialFn(
-			createTestArtworkMaterial("data:application/octet-stream,late-failure"),
+			createTestArtworkMaterial({
+				materialUid: MaterialUids.dataApplicationOctetStreamLateFailureMaterial,
+				artworkUid: MaterialUids.dataApplicationOctetStreamLateFailureArtwork,
+				albedo: "data:application/octet-stream,late-failure",
+			}),
 		).textureFx,
 	);
 	const siblingTexture = await Effect.runPromise(
 		siblingCapabilities.textures.acquireMaterialFn(
-			createTestArtworkMaterial("data:application/octet-stream,sibling"),
+			createTestArtworkMaterial({
+				materialUid: MaterialUids.dataApplicationOctetStreamSiblingMaterial,
+				artworkUid: MaterialUids.dataApplicationOctetStreamSiblingArtwork,
+				albedo: "data:application/octet-stream,sibling",
+			}),
 		).textureFx,
 	);
 	const defect = new Error("Texture unload failed after Board unmount");

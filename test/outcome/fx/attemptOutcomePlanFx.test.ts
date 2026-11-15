@@ -1,3 +1,4 @@
+import { ClockTestUids as U } from "~test/item-schedule/fx/clockSchedule.test/fixture";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -22,9 +23,9 @@ it("admits against the supplied snapshot and rejects the outer gate before an in
 			const subject = day.items[0];
 			const attemptFx = (
 				runtime: RuntimeSchema.Type,
-				available: string,
-				counterUid = "hits",
-				leafAvailable?: string,
+				available: number,
+				counterUid: number = U.hits,
+				leafAvailable?: number,
 			) =>
 				attemptOutcomePlanFx({
 					definitions: subject.item,
@@ -32,7 +33,6 @@ it("admits against the supplied snapshot and rejects the outer gate before an in
 					origin: subject.location,
 					runtime,
 					available,
-					randomSeed: "outer-admission",
 					outcome: {
 						type: "sequence",
 						outcome: [
@@ -45,30 +45,25 @@ it("admits against the supplied snapshot and rejects the outer gate before an in
 						],
 					},
 				});
-			const refused = yield* attemptFx(night, "condition:daytime", "missing");
+			const refused = yield* attemptFx(night, U.daytime, 99999);
 			expect(refused).toEqual({
 				runtime: night,
 				facts: [],
 			});
 			expect(refused.runtime).toBe(night);
-			const error = yield* attemptFx(day, "missing", "missing").pipe(Effect.flip);
+			const error = yield* attemptFx(day, 99999, 99999).pipe(Effect.flip);
 			expect(error).toMatchObject({
 				_tag: "ConditionEvaluationError",
-				conditionUid: "missing",
+				conditionUid: 99999,
 				reason: "missing-condition",
 			});
-			const accepted = yield* attemptFx(
-				day,
-				"condition:daytime",
-				"hits",
-				"condition:daytime",
-			).pipe(
+			const accepted = yield* attemptFx(day, U.daytime, U.hits, U.daytime).pipe(
 				Effect.provideService(RuntimeFx, {
 					read: Effect.succeed(night),
 				}),
 			);
-			expect(accepted.runtime.items[0].counters?.hits.value).toBe(1);
-			expect(day.items[0].counters?.hits.value).toBe(0);
+			expect(accepted.runtime.items[0].counters?.[U.hits].value).toBe(1);
+			expect(day.items[0].counters?.[U.hits].value).toBe(0);
 			expect(yield* readRuntimeFx()).toBe(day);
 		}).pipe(
 			useGameFx({
@@ -80,7 +75,7 @@ it("admits against the supplied snapshot and rejects the outer gate before an in
 						interval: undefined,
 						counters: [
 							{
-								uid: "hits",
+								uid: U.hits,
 								initial: 0,
 								min: 0,
 								max: 10,
@@ -89,7 +84,7 @@ it("admits against the supplied snapshot and rejects the outer gate before an in
 					},
 					[
 						{
-							uid: "hits",
+							uid: U.hits,
 							title: "Hits",
 						},
 					],

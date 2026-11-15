@@ -23,7 +23,7 @@ afterEach(async () => {
 	fixture = undefined;
 });
 
-const projectWithCellFn = (revision: number, itemUid: string) => {
+const projectWithCellFn = (revision: number, itemUid: number) => {
 	const project = projectFn(revision, [
 		{
 			...space,
@@ -34,7 +34,7 @@ const projectWithCellFn = (revision: number, itemUid: string) => {
 					y: 0,
 				},
 				{
-					itemUid: "water",
+					itemUid: 101,
 					x: 2,
 					y: 0,
 				},
@@ -48,9 +48,10 @@ const projectWithCellFn = (revision: number, itemUid: string) => {
 			...raw,
 			items: {
 				...raw.items,
-				wood: {
-					...raw.items.water!,
-					uid: "wood",
+				102: {
+					...raw.items[101]!,
+					uid: 102,
+					conditions: [],
 					title: "Remote Wood",
 				},
 			},
@@ -76,7 +77,7 @@ const pointerFn = (target: EventTarget, type: string, clientX: number) => {
 
 it("preserves MCP-published Space cells when an older drag finishes before Save", async () => {
 	fixture = await mountFormFn({
-		project: projectWithCellFn(1, "water"),
+		project: projectWithCellFn(1, 101),
 	});
 	const mounted = fixture;
 	await mounted.sectionFn("board");
@@ -92,7 +93,7 @@ it("preserves MCP-published Space cells when an older drag finishes before Save"
 		pointerFn(cellFn(1), "pointermove", 20);
 	});
 	expect(document.querySelector('[data-ui="StudioBoardGridDragPreview"]')).not.toBeNull();
-	await mounted.publishFn(projectWithCellFn(2, "wood"));
+	await mounted.publishFn(projectWithCellFn(2, 102));
 	expect(cellFn(0).title).toBe("Remote Wood");
 	await act(async () => {
 		pointerFn(cellFn(1), "pointermove", 30);
@@ -120,12 +121,12 @@ it("preserves MCP-published Space cells when an older drag finishes before Save"
 	expect(saved?.config.spaces?.[0]).toMatchObject({
 		board: [
 			{
-				itemUid: "wood",
+				itemUid: 102,
 				x: 0,
 				y: 0,
 			},
 			{
-				itemUid: "water",
+				itemUid: 101,
 				x: 1,
 				y: 0,
 			},

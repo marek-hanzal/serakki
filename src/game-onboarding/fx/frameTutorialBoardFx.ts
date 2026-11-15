@@ -2,6 +2,7 @@ import { tileArtworkGroundAnchor } from "~/tile-rendering/constant/tileArtworkGr
 import { tileArtworkScale } from "~/tile-rendering/constant/tileArtworkScale";
 import { Effect } from "effect";
 import { TutorialConfig } from "~/game-onboarding/constant/TutorialConfig";
+import { TutorialUid } from "~/game-onboarding/constant/TutorialUid";
 import type { TutorialSpaceUid } from "~/game-onboarding/type/TutorialSpaceUid";
 import { CameraEvent } from "~/game-scene/constant/CameraEvent";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
@@ -27,7 +28,8 @@ export const frameTutorialBoardFx = Effect.fn("frameTutorialBoardFx")(
 						boardHeight: space.height,
 					});
 					const zoom =
-						spaceUid === "puppy-example" || spaceUid === "puppy-play-example"
+						spaceUid === TutorialUid.space.puppy ||
+						spaceUid === TutorialUid.space.puppyPlay
 							? Math.max(
 									runtime.canvas.clientWidth / layout.width,
 									runtime.canvas.clientHeight / layout.height,

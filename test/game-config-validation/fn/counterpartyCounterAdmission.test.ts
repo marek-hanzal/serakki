@@ -12,29 +12,41 @@ import {
 	createSimpleItem,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
+const Uids = {
+	charge: 601,
+	charged: 1001,
+	chargeGroup: 1002,
+	dormant: 1003,
+	unbound: 602,
+	contact: 801,
+	owner: 101,
+	target: 102,
+	targets: 701,
+} as const;
+
 it("admits catalogue Counters for broad interaction participants and rejects unknown identities before publication", async () => {
 	const counter = {
-		uid: "charge",
+		uid: Uids.charge,
 		initial: 1,
 		min: 0,
 	};
 	const plan = InteractionBranchSchema.parse({
 		type: "roll-set",
-		available: "charged",
+		available: Uids.charged,
 		sets: [
 			{
 				type: "roll",
 				weight: 1,
-				available: "charged",
+				available: Uids.charged,
 				roll: [
 					{
 						chance: 0,
 						outcome: [
 							{
 								type: "counter",
-								counterUid: "charge",
+								counterUid: Uids.charge,
 								delta: -1,
-								available: "charged",
+								available: Uids.charged,
 							},
 						],
 					},
@@ -49,45 +61,47 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 		const own = on === "apply" ? "dragged" : "receiver";
 		const other = on === "apply" ? "receiver" : "dragged";
 		const owner = ItemSchema.parse({
-			...createSimpleItem("owner"),
+			...createSimpleItem({
+				uid: Uids.owner,
+			}),
 			counters: [
 				counter,
 			],
 			conditions: [
 				{
-					uid: "charged",
+					uid: Uids.charged,
 					title: "Charged",
 					root: {
 						type: "group",
-						uid: "charge-group",
+						uid: Uids.chargeGroup,
 						title: "Charge",
 						operator: "or",
 						children: [
 							{
 								type: "counter",
-								counterUid: "charge",
+								counterUid: Uids.charge,
 								min: 1,
 							},
 						],
 					},
 				},
 				{
-					uid: "dormant",
+					uid: Uids.dormant,
 					title: "Dormant",
 					root: {
 						type: "counter",
-						counterUid: "unbound",
+						counterUid: Uids.unbound,
 						min: 1,
 					},
 				},
 			],
 			interactions: [
 				{
-					uid: "contact",
+					uid: Uids.contact,
 					on,
 					selector: {
 						type: "item",
-						itemUid: "target",
+						itemUid: Uids.target,
 					},
 					[own]: plan,
 					[other]: plan,
@@ -95,9 +109,11 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 			],
 		});
 		const target = ItemSchema.parse({
-			...createSimpleItem("target"),
+			...createSimpleItem({
+				uid: Uids.target,
+			}),
 			groups: [
-				"targets",
+				Uids.targets,
 			],
 			counters: [
 				counter,
@@ -106,23 +122,23 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 		const source = createRootSource({
 			groups: [
 				{
-					uid: "targets",
-					title: "targets",
+					uid: Uids.targets,
+					title: "Targets",
 				},
 			],
 			counters: [
 				{
-					uid: "charge",
+					uid: Uids.charge,
 					title: "Charge",
 				},
 				{
-					uid: "unbound",
+					uid: Uids.unbound,
 					title: "Unbound",
 				},
 			],
 			items: {
-				owner,
-				target,
+				[Uids.owner]: owner,
+				[Uids.target]: target,
 			},
 		});
 		const explicit = await Effect.runPromise(compileGameSourceFx(source));
@@ -134,7 +150,7 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 					...source.value,
 					counters: [
 						{
-							uid: "unbound",
+							uid: Uids.unbound,
 							title: "Unbound",
 						},
 					],
@@ -145,13 +161,13 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 			unknown.diagnostics.some(
 				(diagnostic) =>
 					diagnostic.code === "config:missing-reference" &&
-					diagnostic.referenceId === "charge",
+					diagnostic.referenceId === Uids.charge,
 			),
 		).toBe(true);
 		for (const selector of [
 			{
 				type: "group",
-				groupUid: "targets",
+				groupUid: Uids.targets,
 			},
 			{
 				type: "any",
@@ -164,18 +180,18 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 			const value = {
 				...source.value,
 				items: {
-					owner: {
+					[Uids.owner]: {
 						...owner,
 						interactions: [
 							interaction,
 						],
 					},
-					target,
+					[Uids.target]: target,
 				},
 				groups: [
 					{
-						uid: "targets",
-						title: "targets",
+						uid: Uids.targets,
+						title: "Targets",
 					},
 				],
 			} satisfies GameConfigSchema.Type;
@@ -197,7 +213,7 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 				...value,
 				items: {
 					...value.items,
-					owner: {
+					[Uids.owner]: {
 						...owner,
 						interactions: [
 							{
@@ -212,8 +228,8 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 				},
 				groups: [
 					{
-						uid: "targets",
-						title: "targets",
+						uid: Uids.targets,
+						title: "Targets",
 					},
 				],
 			} satisfies GameConfigSchema.Type;

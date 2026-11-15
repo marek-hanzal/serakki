@@ -1,5 +1,6 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
@@ -14,51 +15,40 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
-import { createTemporaryLifetimeTestConfig } from "~test/item-schedule/fx/temporaryLifetime.test/createTemporaryLifetimeTestConfig";
+import {
+	TemporaryTestUids as U,
+	createTemporaryLifetimeTestConfig,
+} from "~test/item-schedule/fx/temporaryLifetime.test/createTemporaryLifetimeTestConfig";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 
 const config = createTemporaryLifetimeTestConfig();
 
 const spawnTemporaryFx = Effect.fn("spawnTemporaryFx")(function* ({
-	id = "runtime:temporary",
-	itemId = "temporaryPlain",
+	itemUid = U.temporaryPlain,
 	x = 0,
 }: {
-	id?: string;
-	itemId?: string;
+	itemUid?: number;
 	x?: number;
 }) {
 	return yield* spawnItemFx({
-		id,
-		itemUid: itemId,
-		location: {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			position: {
-				x,
-				y: 0,
-			},
+		itemUid,
+		spaceUid: U.home,
+		position: {
+			x,
+			y: 0,
 		},
 	});
 });
-
-const spawnBlockerFx = Effect.fn("spawnBlockerFx")(function* (id: string, x: number) {
-	return yield* spawnItemFx({
-		id,
-		itemUid: "blocker",
-		location: {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			position: {
-				x,
-				y: 0,
-			},
+const spawnBlockerFx = (x: number) =>
+	spawnItemFx({
+		itemUid: U.blocker,
+		spaceUid: U.home,
+		position: {
+			x,
+			y: 0,
 		},
 	});
-});
 
 describe("temporary item lifetime", () => {
 	it("restarts an empty periodic interval without implicit removal", () => {
@@ -93,21 +83,20 @@ describe("temporary item lifetime", () => {
 			),
 		);
 
-		expect(result.spawned.schedule?.phase.remainingMs).toBe(600);
-		expect(result.first.runtime.items[0]?.schedule?.phase.remainingMs).toBe(500);
+		expect(result.spawned.schedule?.[U.plainPhase].remainingMs).toBe(600);
+		expect(result.first.runtime.items[0]?.schedule?.[U.plainPhase].remainingMs).toBe(500);
 		expect(result.first.runtime.items[0]?.revision).toBe(result.spawned.revision);
-		expect(result.second.runtime.items[0]?.schedule?.phase.remainingMs).toBe(400);
-		expect(result.third.runtime.items[0]?.schedule?.phase.remainingMs).toBe(300);
-		expect(result.fourth.runtime.items[0]?.schedule?.phase.remainingMs).toBe(200);
-		expect(result.fifth.runtime.items[0]?.schedule?.phase.remainingMs).toBe(100);
+		expect(result.second.runtime.items[0]?.schedule?.[U.plainPhase].remainingMs).toBe(400);
+		expect(result.third.runtime.items[0]?.schedule?.[U.plainPhase].remainingMs).toBe(300);
+		expect(result.fourth.runtime.items[0]?.schedule?.[U.plainPhase].remainingMs).toBe(200);
+		expect(result.fifth.runtime.items[0]?.schedule?.[U.plainPhase].remainingMs).toBe(100);
 		expect(result.sixth.runtime.items).toHaveLength(1);
 		expect(result.sixth.runtime.items[0]).toMatchObject({
 			id: result.spawned.id,
 			revision: result.spawned.revision,
 			schedule: {
-				phase: {
+				[U.plainPhase]: {
 					remainingMs: 600,
-					pulseSequence: 1,
 				},
 			},
 		});
@@ -131,9 +120,7 @@ describe("temporary item lifetime", () => {
 					target: {
 						kind: "slot",
 						location: {
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
+							space: spawned.location.space,
 							position: {
 								x: 1,
 								y: 0,
@@ -156,32 +143,38 @@ describe("temporary item lifetime", () => {
 		expect(result.outcome).toMatchObject({
 			kind: "move",
 			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
+				space: result.runtime.currentSpace,
 				position: {
 					x: 1,
 					y: 0,
 				},
 			},
 		});
-		expect(result.runtime.items[0]?.schedule?.phase.remainingMs).toBe(500);
+		expect(result.runtime.items[0]?.schedule?.[U.plainPhase].remainingMs).toBe(500);
 	});
 
-	it("persists and restores the remaining duration with a fresh revision", () => {
+	it("persists and restores the remaining duration with its exact revision", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const spawned = yield* spawnTemporaryFx({});
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
 				});
-				const runtime = yield* readRuntimeFx();
-				const state = fromRuntimeFn({
-					runtime,
-				});
+				const store = yield* RuntimeStoreFx;
+				const checkpoint = CheckpointSchema.parse(
+					JSON.parse(JSON.stringify(yield* store.readCheckpoint)),
+				);
+				const state = checkpoint.state;
 				const restored = yield* fromStateFx({
 					state,
 				});
+				expect({
+					...checkpoint,
+					state: fromRuntimeFn({
+						runtime: restored,
+					}),
+				}).toEqual(checkpoint);
+				expect(yield* store.readCheckpoint).toEqual(checkpoint);
 				return {
 					restored: restored.items[0],
 					spawned,
@@ -194,16 +187,16 @@ describe("temporary item lifetime", () => {
 			),
 		);
 
-		expect(result.state?.schedule?.phase.remainingMs).toBe(400);
-		expect(result.restored?.schedule?.phase.remainingMs).toBe(400);
-		expect(result.restored?.revision).not.toBe(result.spawned.revision);
+		expect(result.state?.schedule?.[U.plainPhase].remainingMs).toBe(400);
+		expect(result.restored?.schedule?.[U.plainPhase].remainingMs).toBe(400);
+		expect(result.restored?.revision).toBe(result.spawned.revision);
 	});
 
 	it("publishes an interval output without implicit removal or a Production Job", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const temporary = yield* spawnTemporaryFx({
-					itemId: "temporaryOutput",
+					itemUid: U.temporaryOutput,
 					x: 2,
 				});
 				const initial = yield* readRuntimeFx();
@@ -214,7 +207,7 @@ describe("temporary item lifetime", () => {
 				const fifth = yield* advanceRuntimeStepFx(fourth.runtime);
 				const sixth = yield* advanceRuntimeStepFx(fifth.runtime);
 				const seventh = yield* advanceRuntimeStepFx(sixth.runtime);
-				const outcome = seventh.runtime.items.find((item) => item.item.uid === "result");
+				const outcome = seventh.runtime.items.find((item) => item.item.uid === U.result);
 				if (outcome === undefined) throw new Error("Expected expiry outcome.");
 				return {
 					outcome,
@@ -238,7 +231,7 @@ describe("temporary item lifetime", () => {
 			{
 				type: GameEventEnumSchema.enum.ItemSpawned,
 				itemId: result.outcome.id,
-				itemUid: "result",
+				itemUid: U.result,
 				originItemId: result.temporary.id,
 				location: result.outcome.location,
 			},
@@ -257,21 +250,16 @@ describe("temporary item lifetime", () => {
 		const runtime = Effect.runSync(
 			Effect.gen(function* () {
 				const producer = yield* spawnItemFx({
-					id: "runtime:producer",
-					itemUid: "producer",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 0,
-							y: 0,
-						},
+					itemUid: U.producer,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
 					},
 				});
 				yield* startLineFx({
 					ownerItemId: producer.id,
-					productionUid: "line:producer:temporary",
+					productionUid: U.line,
 				});
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
@@ -287,12 +275,11 @@ describe("temporary item lifetime", () => {
 		expect(runtime.items).toContainEqual(
 			expect.objectContaining({
 				item: expect.objectContaining({
-					uid: "temporaryPlain",
+					uid: U.temporaryPlain,
 				}),
 				schedule: {
-					phase: {
+					[U.plainPhase]: {
 						remainingMs: 600,
-						pulseSequence: 0,
 					},
 				},
 			}),
@@ -302,9 +289,9 @@ describe("temporary item lifetime", () => {
 	it("reports temporary duration state attached to a non-temporary item", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				const blocker = yield* spawnBlockerFx("runtime:blocker", 0);
+				const blocker = yield* spawnBlockerFx(0);
 				const runtime = yield* readRuntimeFx();
-				return yield* checkRuntimeFx({
+				const check = yield* checkRuntimeFx({
 					runtime: {
 						...runtime,
 						items: runtime.items.map((item) =>
@@ -312,9 +299,8 @@ describe("temporary item lifetime", () => {
 								? {
 										...item,
 										schedule: {
-											phase: {
+											[U.plainPhase]: {
 												remainingMs: 400,
-												pulseSequence: 0,
 											},
 										},
 									}
@@ -322,6 +308,10 @@ describe("temporary item lifetime", () => {
 						),
 					},
 				});
+				return {
+					check,
+					blocker,
+				};
 			}).pipe(
 				useGameFx({
 					config,
@@ -329,10 +319,10 @@ describe("temporary item lifetime", () => {
 			),
 		);
 
-		expect(result.issues).toEqual([
+		expect(result.check.issues).toEqual([
 			{
 				type: RuntimeCheckIssueEnumSchema.enum.ItemSchedule,
-				itemId: "runtime:blocker",
+				itemId: result.blocker.id,
 				reason: "unexpected-state",
 			},
 		]);

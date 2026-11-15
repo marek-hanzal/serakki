@@ -7,17 +7,16 @@
 namespace serakki {
 std::expected<RuntimeJob, LineStartFailure>
 start_action(RuntimeDraft &draft, const BoardItemReference &reference, const GameConfig &config,
-             RuntimeIdentity &identity, ConditionEvaluator &conditions,
+             RuntimeIdAllocator &identity, ConditionEvaluator &conditions,
              MaterialAllocationScratch &materials, EngineProfile *profile) {
     const auto owner = read_command_reference(draft.state, ItemCommandReference{reference});
     if (reference.location.space != draft.state.current_space)
-        throw EngineError::domain(DomainTag::board_item_reference_conflict,
-                                  {{"itemId", owner.id.text()}},
+        throw EngineError::domain(DomainTag::board_item_reference_conflict, {{"itemId", owner.id}},
                                   "The Item is no longer in the active Space.");
     const auto *definition = config.item(owner.item_uid);
     if (!definition)
         throw EngineError::missing_item(owner.id, "Production owner definition is missing.",
-                                        config.symbols().text(owner.item_uid));
+                                        owner.item_uid);
     if (!definition->production || definition->production->lines.size() != 1)
         throw EngineError::domain(DomainTag::action_line_unavailable,
                                   nlohmann::ordered_json::object(),
@@ -31,7 +30,7 @@ start_action(RuntimeDraft &draft, const BoardItemReference &reference, const Gam
                                       nlohmann::ordered_json::object(),
                                       "The Action recipe is hidden.");
     }
-    return start_line(draft, owner.id, config.symbols().text(line.uid), config, identity,
-                      conditions, materials, nullptr, profile);
+    return start_line(draft, owner.id, line.uid, config, identity, conditions, materials, nullptr,
+                      profile);
 }
 } // namespace serakki

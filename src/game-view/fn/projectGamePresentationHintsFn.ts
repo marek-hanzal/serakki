@@ -1,6 +1,8 @@
 import { match } from "ts-pattern";
 import type { captureGamePresentationFactsFn } from "~/game-view/fn/captureGamePresentationFactsFn";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 /** Resolves cosmetic appearance only from delivered views; unseen transient identities need no actors. */
 export const projectGamePresentationHintsFn = ({
@@ -14,7 +16,7 @@ export const projectGamePresentationHintsFn = ({
 }): GameViewSchema.Hint[] => {
 	if (previous === null || previous.boardEpoch !== current.boardEpoch || facts.length > 128)
 		return [];
-	const readAppearanceFn = (itemId: string, itemUid: string) => {
+	const readAppearanceFn = (itemId: RuntimeIdSchema.Type, itemUid: IdSchema.Type) => {
 		const actor =
 			previous.actors.find((actor) => actor.id === itemId && actor.itemUid === itemUid) ??
 			current.actors.find((actor) => actor.id === itemId && actor.itemUid === itemUid);

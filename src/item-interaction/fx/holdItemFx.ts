@@ -2,7 +2,7 @@ import { isItemAvailableFn } from "~/game-runtime/fn/isItemAvailableFn";
 import { Effect } from "effect";
 
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { RuntimeIdAllocatorFx } from "~/runtime-identity/context/RuntimeIdAllocatorFx";
 import type { ItemHold } from "~/item-interaction/type/ItemHold";
 import { readBoardItemReferenceFx } from "~/item-interaction/fx/readBoardItemReferenceFx";
 import type { BoardItemReference } from "~/item-interaction/type/BoardItemReference";
@@ -37,7 +37,7 @@ export const holdItemFx = Effect.fnUntraced(function* ({
 				] as const;
 			const hold = {
 				itemId,
-				holdId: `item-hold:${yield* (yield* RuntimeIdentityFx)}`,
+				holdId: yield* (yield* RuntimeIdAllocatorFx).issue,
 			} satisfies ItemHold;
 			return [
 				hold,

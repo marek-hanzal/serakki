@@ -6,9 +6,9 @@
 namespace serakki {
 OutcomeStatus apply_order(RuntimeDraft &draft, const ResolvedOrder &order,
                           const PreparedTable &table, const GameConfig &config,
-                          RuntimeIdentity &identity, ConditionEvaluator &conditions,
+                          RuntimeIdAllocator &identity, ConditionEvaluator &conditions,
                           MaterialAllocationScratch &materials, EngineProfile *profile) {
-    if (order.self_item_id.present() && !draft.state.find_item(order.self_item_id))
+    if ((order.self_item_id != 0) && !draft.state.find_item(order.self_item_id))
         return {};
     for (const auto &candidate : table.order_candidates(order.candidates)) {
         const auto live = draft.state.find_item(candidate.id);
@@ -19,8 +19,8 @@ OutcomeStatus apply_order(RuntimeDraft &draft, const ResolvedOrder &order,
         const LineConditionContext context{table.condition_snapshot, *order.subject_state,
                                            candidate, candidate.location(),
                                            *order.condition_context_state};
-        auto started = start_line(draft, candidate.id, config.symbols().text(order.production_uid),
-                                  config, identity, conditions, materials, &context, profile);
+        auto started = start_line(draft, candidate.id, order.production_uid, config, identity,
+                                  conditions, materials, &context, profile);
         if (started)
             return {};
         if (std::holds_alternative<LineRunUnavailable>(started.error()))

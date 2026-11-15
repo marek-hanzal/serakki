@@ -10,13 +10,15 @@ export const readSpaceAtmosphereFn = ({
 }: {
 	readonly config: GameConfig;
 	readonly runtime: RuntimeSchema.Type;
-	readonly space: string;
+	readonly space: number;
 }): AtmosphereEnvironment => {
 	const state = runtime.atmosphereBySpace?.[space];
 	const atmosphereUid =
 		state?.atmosphereUid ??
-		config.spaces?.find((t) => t.uid === runtime.spaceUidByInstance[space])?.atmosphereUid;
-	const readLightingFn = (uid: string | undefined) =>
+		config.spaces?.find(
+			(t) => t.uid === runtime.spaces.find((row) => row.id === space)?.activeDef,
+		)?.atmosphereUid;
+	const readLightingFn = (uid: number | undefined) =>
 		config.atmospheres.find((definition) => definition.uid === uid)?.lighting;
 	const lighting = readLightingFn(atmosphereUid);
 	const transition = state?.transition;

@@ -1,3 +1,4 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NoteTimestampSchema } from "~/project-note/schema/NoteTimestampSchema";
@@ -6,7 +7,7 @@ import { NoteContentSchema } from "~/project-note/schema/NoteContentSchema";
 export const NoteSchema = z
 	.object({
 		noteId: IdSchema,
-		projectId: IdSchema,
+		projectId: OpaqueIdSchema,
 		content: NoteContentSchema,
 		itemUids: IdSchema.array().refine((uids) => new Set(uids).size === uids.length, {
 			message: "Each linked item UID must be unique.",

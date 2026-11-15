@@ -2,7 +2,7 @@ import { localApplicationMiddleware } from "~/application-backend/middleware/loc
 import { GameBackend } from "~/game-catalog/service/GameBackend";
 import { Effect } from "effect";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { createServerFn } from "@tanstack/react-start";
 import { BackendRequest } from "~/application-backend/service/BackendRequest";
 import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
@@ -12,7 +12,7 @@ export const gamesReleaseFn = createServerFn({
 	.validator(
 		z
 			.object({
-				sessionIds: IdSchema.array().max(256),
+				sessionIds: OpaqueIdSchema.array().max(256),
 			})
 			.strict(),
 	)

@@ -1,6 +1,9 @@
 #include "condition/service/compile_condition.hpp"
 
+#include "engine_symbol/service/read_symbol.hpp"
 #include "game_config/schema/game_config.hpp"
+#include "runtime_id/service/read_runtime_id.hpp"
+#include <cmath>
 
 #include <algorithm>
 #include <exception>
@@ -23,9 +26,7 @@ std::uint32_t index_of(std::size_t index) {
     return static_cast<std::uint32_t>(index);
 }
 
-Symbol symbol(const Json &value, const GameConfig &config) {
-    return config.symbols().intern(value.get_ref<const std::string &>());
-}
+Symbol symbol(const Json &value, const GameConfig &) { return read_author_uid(value); }
 
 Symbol optional_symbol(const Json &source, const char *key, const GameConfig &config) {
     const auto value = source.find(key);
@@ -53,10 +54,7 @@ std::optional<std::uint64_t> count_bound(const Json &source, const char *key) {
     const auto value = source.find(key);
     if (value == source.end())
         return std::nullopt;
-    if (!value->is_number_integer() || value->get<double>() < 0 ||
-        value->get<double>() > 9007199254740991.0)
-        throw InvalidCondition{"Range bound is not a safe nonnegative integer"};
-    return value->get<std::uint64_t>();
+    return read_runtime_id(*value, true);
 }
 
 Selector selector(const Json &source, const GameConfig &config) {
@@ -113,7 +111,9 @@ ConditionRule read_rule(const Json &node, std::string_view type, const GameConfi
         for (const auto &cell : cells) {
             const auto &x = cell.at("dx");
             const auto &y = cell.at("dy");
-            if (!x.is_number_integer() || !y.is_number_integer() || x.get<double>() < -1 ||
+            if (!x.is_number() || !y.is_number() ||
+                std::floor(x.get<double>()) != x.get<double>() ||
+                std::floor(y.get<double>()) != y.get<double>() || x.get<double>() < -1 ||
                 x.get<double>() > 1 || y.get<double>() < -1 || y.get<double>() > 1)
                 throw InvalidCondition{"Pattern offset is outside its neighborhood"};
             PatternCell prepared;
@@ -132,14 +132,11 @@ ConditionRule read_rule(const Json &node, std::string_view type, const GameConfi
     if (type == "atmosphere-phase") {
         AtmospherePhaseRule result{symbol(node.at("atmosphereUid"), config),
                                    optional_symbol(node, "phaseUid", config),
-                                   {},
                                    {}};
         const auto &space = node.at("space");
         const auto &scope = space.at("type").get_ref<const std::string &>();
         if (scope == "space") {
             result.named_space_uid = symbol(space.at("spaceUid"), config);
-            result.global_instance =
-                config.symbols().intern(Json::array({"global", space.at("spaceUid")}).dump());
         } else if (scope != "origin") {
             throw InvalidCondition{"Atmosphere Space type is invalid"};
         }
@@ -313,12 +310,12 @@ ConditionProgram compile_condition(const Json &source, const GameConfig &config,
             }
             if (const auto *counter = std::get_if<CounterRule>(&prepared))
                 program.admission.push_back(
-                    {ConditionAdmissionKind::counter, index, counter->uid.index});
+                    {ConditionAdmissionKind::counter, index, counter->uid.value});
             else if (const auto *presence = std::get_if<HasCounterRule>(&prepared))
                 program.admission.push_back(
-                    {ConditionAdmissionKind::counter, index, presence->uid.index});
-            if (const auto hint = node.find("hint"); hint != node.end()) {
-                program.steps.back().hint = symbol(*hint, config);
+                    {ConditionAdmissionKind::counter, index, presence->uid.value});
+            if (node.value("hasHint", false)) {
+                program.steps.back().has_hint = true;
                 last_hint = index;
             }
         }
@@ -326,13 +323,13 @@ ConditionProgram compile_condition(const Json &source, const GameConfig &config,
         ConditionError error;
         error.reason = ConditionFailure::invalid_data;
         error.provenance = current;
-        error.diagnostic = config.symbols().intern(failure.diagnostic);
+        error.diagnostic = failure.diagnostic;
         append_error(program, error, index_of(program.steps.size()));
     } catch (const Json::exception &failure) {
         ConditionError error;
         error.reason = ConditionFailure::invalid_data;
         error.provenance = current;
-        error.diagnostic = config.symbols().intern(failure.what());
+        error.diagnostic = "Invalid functional Condition shape.";
         append_error(program, error, index_of(program.steps.size()));
     }
     return program;

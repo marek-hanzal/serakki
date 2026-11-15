@@ -1,22 +1,28 @@
-import { Cause, Effect, Result } from "effect";
+import { Cause, Effect, Option, Result } from "effect";
 import { isMatching, match, P } from "ts-pattern";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { CheatModeDisabledError } from "~/game-cheat/error/CheatModeDisabledError";
+import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 import { RuntimeStoreObservationFx } from "~/game-runtime/context/RuntimeStoreObservationFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { GameWorkerShadowIntentFx } from "~/game-worker-shadow/context/GameWorkerShadowIntentFx";
-import { RustRecordedAppliedSchema } from "~/game-worker-shadow/schema/RustRecordedAppliedSchema";
-import type { RustMutationResultSchema } from "~/game-worker-shadow/schema/RustMutationResultSchema";
+import { NativeCommandReplySchema } from "~/game-worker-shadow/schema/NativeCommandReplySchema";
+import { projectNativeGameEventsFn } from "~/game-worker-shadow/fn/projectNativeGameEventsFn";
+import { readNativeMutationResultFn } from "~/game-worker-shadow/fn/readNativeMutationResultFn";
+import { projectNativeInteractionFailureFn } from "~/game-worker-shadow/fn/projectNativeInteractionFailureFn";
+import { InteractionUnavailableError } from "~/item-apply-receive/error/InteractionUnavailableError";
 import type { GameWorkerShadowIntent } from "~/game-worker-shadow/type/GameWorkerShadowIntent";
 import type { RustShadowTransport } from "~/game-worker-shadow/type/RustShadowTransport";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 
 export namespace createGameWorkerShadowFx {
 	export interface Report {
-		readonly kind: "ready" | "bootstrap-rejected" | "progress" | "stopped" | "closed";
+		readonly kind: "ready" | "progress" | "stopped" | "closed";
 		readonly sessionId: string;
 		readonly attempts: number;
 		readonly throughSequence: number;
@@ -36,7 +42,7 @@ export namespace createGameWorkerShadowFx {
 	}
 	export interface Props {
 		readonly transport: RustShadowTransport;
-		readonly config: GameWorkerProtocolSchema.Open["config"];
+		readonly config: GameConfig;
 		readonly initial: GameWorkerProtocolSchema.Open["initial"];
 		readonly preferences: GameWorkerProtocolSchema.Open["preferences"];
 		readonly sessionId: string;
@@ -48,48 +54,17 @@ export namespace createGameWorkerShadowFx {
 	}
 	export interface Output {
 		readonly observation: RuntimeStoreObservationFx.Service;
-		readonly bootstrapIdentityFx: Effect.Effect<string>;
-		readonly initializeFn: (initial: CommittedTransitionSchema.Type) => void;
+		readonly initializeFn: (initial: CheckpointSchema.Type) => void;
 		readonly bootstrapFailedFn: (cause: Cause.Cause<unknown>) => void;
 		readonly closeFn: () => void;
 	}
 }
 
-const readIdentityFn = (transition: CommittedTransitionSchema.Type) => ({
-	revisions: Object.fromEntries(
-		transition.runtime.items.map((item) => [
-			item.id,
-			item.revision,
-		]),
-	),
-	itemHolds: Object.fromEntries(
-		transition.runtime.items.flatMap((item) =>
-			item.itemHoldId === undefined
-				? []
-				: [
-						[
-							item.id,
-							item.itemHoldId,
-						],
-					],
-		),
-	),
-});
-
-// Only wire data enters comparison; object insertion order has no gameplay meaning.
-const encodeComparableFn = (value: unknown) =>
-	JSON.stringify(value, (_key, entry: unknown) =>
-		entry !== null && typeof entry === "object" && !Array.isArray(entry)
-			? Object.fromEntries(
-					Object.entries(entry).sort(([left], [right]) => {
-						if (left < right) return -1;
-						return left > right ? 1 : 0;
-					}),
-				)
-			: entry,
-	);
-
-// The native diagnostic replays the domain command; the TS Worker admits the player's control.
+interface FailureIdentity {
+	readonly kind: "tag" | "code";
+	readonly value: string;
+	readonly data?: unknown;
+}
 const playerJobControlPattern = {
 	op: P.union("production.start", "production.cancelJob"),
 	payload: {
@@ -97,112 +72,7 @@ const playerJobControlPattern = {
 	},
 } as const;
 
-interface FailureIdentity {
-	readonly kind: "tag" | "code";
-	readonly value: string;
-}
-
-/** The store callback carries the exact modification receipt, including results absent from State. */
-const readMutationResultFn = (receipt: unknown): RustMutationResultSchema.Type | null =>
-	match(receipt)
-		.with(
-			{
-				result: P.select(),
-				transition: P.union(null, {
-					sequence: P.number,
-				}),
-			},
-			(value) =>
-				value === undefined
-					? ({
-							kind: "void",
-						} as const)
-					: ({
-							kind: "value",
-							value,
-						} as const),
-		)
-		.otherwise(() => null);
-
-/** Compares only parsed wire data and canonical projections, never the public command receipt. */
-const readMismatchFn = (
-	before: CommittedTransitionSchema.Type,
-	next: CommittedTransitionSchema.Type,
-	observed: RustRecordedAppliedSchema.Type,
-	failure: FailureIdentity | undefined,
-	result: unknown,
-) => {
-	const expected = {
-		sequence: next.sequence,
-		state: fromRuntimeFn({
-			runtime: next.runtime,
-		}),
-		events: next === before ? [] : next.events,
-		runtimeIdentity: readIdentityFn(next),
-	};
-	for (const field of [
-		"sequence",
-		"state",
-		"events",
-		"runtimeIdentity",
-	] as const) {
-		if (encodeComparableFn(expected[field]) !== encodeComparableFn(observed[field]))
-			return field;
-	}
-	return match({
-		failure,
-		outcome: observed.outcome,
-	})
-		.with(
-			{
-				failure: undefined,
-				outcome: {
-					kind: "ok",
-					result: P.select(),
-				},
-			},
-			(actual) => {
-				const expected = readMutationResultFn(result);
-				return expected !== null &&
-					encodeComparableFn(expected) === encodeComparableFn(actual)
-					? null
-					: "result";
-			},
-		)
-		.with(
-			{
-				failure: {
-					kind: "tag",
-					value: P.select("expected"),
-				},
-				outcome: {
-					kind: "error",
-					error: {
-						domainTag: P.select("actual"),
-					},
-				},
-			},
-			({ expected, actual }) => (expected === actual ? null : "outcome"),
-		)
-		.with(
-			{
-				failure: {
-					kind: "code",
-					value: P.select("expected"),
-				},
-				outcome: {
-					kind: "error",
-					error: {
-						code: P.select("actual"),
-					},
-				},
-			},
-			({ expected, actual }) => (expected === actual ? null : "outcome"),
-		)
-		.otherwise(() => "outcome");
-};
-
-/** One bootstrap, independent Rust progression, terminal coverage loss; never rebase from TS. */
+/** One independent byte bootstrap, ordered diagnostic replay, and terminal coverage loss. */
 export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(function* ({
 	transport,
 	config,
@@ -219,35 +89,11 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 	let attempts = 0;
 	let throughSequence = 0;
 	let initialThroughSequence = 0;
-	const identityFx = yield* RuntimeIdentityFx;
-	let bootstrapIdentities: string[] | null = [];
-	const session = {
-		preferences,
-		config,
-		initial: match(initial)
-			.with(
-				{
-					kind: "new",
-				},
-				() =>
-					({
-						kind: "new",
-					}) as const,
-			)
-			.with(
-				{
-					kind: "restore",
-				},
-				({ state }) =>
-					({
-						kind: "restore",
-						state,
-					}) as const,
-			)
-			.exhaustive(),
-		seed: "serakki-worker-shadow",
-		identityNamespace: sessionId,
-	};
+	const encoder = new TextEncoder(),
+		decoder = new TextDecoder("utf-8", {
+			fatal: true,
+		});
+	const coreConfig = readCoreGameConfigFn(config);
 	const reportSafeFn = (
 		report: Omit<
 			createGameWorkerShadowFx.Report,
@@ -263,17 +109,16 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 				initialThroughSequence,
 			});
 		} catch {
-			// Diagnostics have no authority over either engine's lifecycle.
+			/* Diagnostics cannot revoke canonical work. */
 		}
 	};
 	const releaseFn = () => {
 		if (released) return;
 		released = true;
-		bootstrapIdentities = null;
 		try {
 			transport.closeFn();
 		} catch {
-			// A detached shadow has no authority over TS retirement.
+			/* Retirement has no authority over TS. */
 		}
 	};
 	const stopFn = (
@@ -294,11 +139,7 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 	const isActiveFn = () => phase === "pending" || phase === "running";
 	const enqueueFn = (runFn: () => Promise<void>) => {
 		if (!isActiveFn()) return;
-		// A slow process cannot retain unbounded immutable TS transitions.
-		if (queued >= 16) {
-			stopFn("queue-full");
-			return;
-		}
+		if (queued >= 16) return stopFn("queue-full");
 		queued += 1;
 		replayTail = replayTail
 			.then(() => {
@@ -312,10 +153,10 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 	const replayFn = async (
 		before: CommittedTransitionSchema.Type,
 		next: CommittedTransitionSchema.Type,
+		identityCursor: number,
 		intent: GameWorkerShadowIntent | undefined,
-		identities: readonly string[],
 		failure?: FailureIdentity,
-		result?: unknown,
+		receipt?: unknown,
 	) => {
 		if (phase !== "running") return;
 		const operation =
@@ -328,14 +169,12 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 						},
 					} as const)
 				: undefined);
-		if (operation === undefined) {
-			stopFn(
+		if (operation === undefined)
+			return stopFn(
 				"unlabelled-mutation",
 				undefined,
 				"The store attempt has no exact replay intent.",
 			);
-			return;
-		}
 		const measure =
 			recordAdvanceFn !== undefined &&
 			operation.op === "simulation.advance" &&
@@ -344,7 +183,7 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 		const wireOperation = match(operation)
 			.with(
 				playerJobControlPattern,
-				({ op, payload: { ownerIdentity: _ownerIdentity, ...payload } }) => ({
+				({ op, payload: { ownerIdentity: _identity, ...payload } }) => ({
 					op,
 					payload: {
 						...payload,
@@ -356,54 +195,81 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 			)
 			.otherwise((intent) => intent);
 		try {
-			const { source, recordedApplyMs } = await transport.applyRecordedFn(
-				JSON.stringify(wireOperation),
-				JSON.stringify(identities),
-				measure,
+			const applied = await transport.commandFn(
+				encoder.encode(
+					JSON.stringify({
+						...wireOperation,
+						...(measure
+							? {
+									measure: true,
+								}
+							: {}),
+					}),
+				),
 			);
 			if (!isActiveFn()) return;
-			const reply: unknown = JSON.parse(source);
-			const observed = RustRecordedAppliedSchema.parse(reply);
+			const raw: unknown = JSON.parse(decoder.decode(applied.reply));
+			const observed = NativeCommandReplySchema.parse(raw);
+			const rawCheckpoint: unknown = JSON.parse(decoder.decode(applied.checkpoint));
+			const checkpoint = CheckpointSchema.parse(rawCheckpoint);
 			if (
-				observed.identityReplay.status !== "matched" ||
-				observed.identityReplay.provided !== identities.length ||
-				observed.identityReplay.consumed !== identities.length
-			) {
-				stopFn("mismatch", operation.op, "identityReplay");
-				return;
-			}
+				!equalProjectValueFn(raw, observed) ||
+				!equalProjectValueFn(rawCheckpoint, checkpoint)
+			)
+				return stopFn("mismatch", operation.op, "Native admission changed raw wire data.");
 			if (
-				isMatching(
-					{
-						outcome: {
-							kind: "error",
-							error: {
-								code: "unsupported-operation",
-							},
-						},
-					},
-					observed,
+				observed.outcome.kind === "error" &&
+				observed.outcome.error.code === "unsupported-operation"
+			)
+				return stopFn("unsupported-operation", operation.op);
+			const expected = {
+				sequence: next.sequence,
+				identityCursor,
+				random: next.random,
+				state: fromRuntimeFn({
+					runtime: next.runtime,
+				}),
+			};
+			const expectedWire: unknown = JSON.parse(JSON.stringify(expected));
+			if (!equalProjectValueFn(checkpoint, expectedWire))
+				return stopFn("mismatch", operation.op, "checkpoint");
+			if (observed.sequence !== next.sequence || observed.identityCursor !== identityCursor)
+				return stopFn("mismatch", operation.op, "command endpoint");
+			const eventsWire: unknown = JSON.parse(
+				JSON.stringify(projectNativeGameEventsFn(next === before ? [] : next.events)),
+			);
+			if (!equalProjectValueFn(observed.events, eventsWire))
+				return stopFn("mismatch", operation.op, "events");
+			if (failure === undefined) {
+				const result = readNativeMutationResultFn(operation.op, receipt);
+				if (Result.isFailure(result))
+					return stopFn("mismatch", operation.op, result.failure);
+				const resultWire: unknown = JSON.parse(JSON.stringify(result.success));
+				if (
+					observed.outcome.kind !== "ok" ||
+					!equalProjectValueFn(observed.outcome.result, resultWire)
 				)
-			) {
-				stopFn("unsupported-operation", operation.op);
-				return;
-			}
-			const mismatch = readMismatchFn(before, next, observed, failure, result);
-			if (mismatch !== null) {
-				stopFn("mismatch", operation.op, mismatch);
-				return;
-			}
-			if (!equalProjectValueFn(reply, observed)) {
-				stopFn("mismatch", operation.op, "Reply admission changed raw values.");
-				return;
+					return stopFn("mismatch", operation.op, "result");
+			} else {
+				const matched =
+					observed.outcome.kind === "error" &&
+					(failure.kind === "tag"
+						? observed.outcome.error.domainTag === failure.value
+						: observed.outcome.error.code === failure.value);
+				if (!matched) return stopFn("mismatch", operation.op, "outcome");
+				if (failure.data !== undefined && observed.outcome.kind === "error") {
+					const data: unknown = JSON.parse(JSON.stringify(failure.data));
+					if (!equalProjectValueFn(data, observed.outcome.error.domainData))
+						return stopFn("mismatch", operation.op, "error witness");
+				}
 			}
 			attempts += 1;
 			throughSequence = next.sequence;
-			if (measure && recordedApplyMs !== undefined) {
+			if (measure && observed.coreMs !== undefined) {
 				try {
-					recordAdvanceFn(next, recordedApplyMs);
+					recordAdvanceFn?.(next, observed.coreMs);
 				} catch {
-					// Metrics cannot retire otherwise matched Rust coverage.
+					/* Metrics cannot end otherwise matched coverage. */
 				}
 			}
 			if (attempts === 1 || attempts % 64 === 0)
@@ -416,49 +282,32 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 				"kernel-failed",
 				operation.op,
 				match(cause)
-					.with(P.instanceOf(Error), (error) => error.message.slice(0, 512))
-					.otherwise(() => "Rust replay failed."),
+					.with(P.instanceOf(Error), ({ message }) => message.slice(0, 512))
+					.otherwise(() => "Native replay failed."),
 			);
 		}
 	};
 	return {
-		bootstrapIdentityFx: identityFx.pipe(
-			Effect.tap((identity) =>
-				Effect.sync(() => {
-					bootstrapIdentities?.push(identity);
-				}),
-			),
-		),
 		observation: {
-			beginFx: (before) =>
+			beginFx: (before, beforeCursor) =>
 				Effect.gen(function* () {
 					if (phase !== "running")
 						return {
 							kind: "inactive",
 						} as const;
-					const identityFx = yield* RuntimeIdentityFx;
 					const intent = yield* GameWorkerShadowIntentFx;
-					const identities: string[] = [];
 					return {
 						kind: "active",
-						identityFx: identityFx.pipe(
-							Effect.tap((identity) =>
-								Effect.sync(() => {
-									identities.push(identity);
-								}),
-							),
-						),
-						committedFn: (next, result) =>
+						committedFn: (next, receipt, identityCursor) =>
 							enqueueFn(() =>
-								replayFn(before, next, intent, identities, undefined, result),
+								replayFn(before, next, identityCursor, intent, undefined, receipt),
 							),
-						failedFn: (cause) => {
+						failedFn: (cause, identityCursor) => {
 							if (Cause.hasInterrupts(cause))
 								return stopFn("interrupted", intent?.op);
 							if (intent === undefined) return stopFn("unlabelled-failure");
-							const error = Cause.findError(cause);
-							if (Result.isFailure(error)) return stopFn("primary-defect", intent.op);
-							// A refused player control never reaches the domain command or mutates Runtime.
+							const error = readExactCauseFailureFn(cause);
+							if (Option.isNone(error)) return stopFn("primary-defect", intent.op);
 							if (
 								isMatching(playerJobControlPattern, intent) &&
 								isMatching(
@@ -470,170 +319,110 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 											code: "control-unavailable",
 										},
 									),
-									error.success,
+									error.value,
 								)
-							)
+							) {
+								if (identityCursor !== beforeCursor)
+									stopFn(
+										"mismatch",
+										intent.op,
+										"Refused UI control consumed identities.",
+									);
 								return;
-							const failure = match(error.success)
-								.with(
-									P.instanceOf(CheatModeDisabledError),
-									() =>
-										({
-											kind: "code",
-											value: "cheats-disabled",
-										}) as const,
-								)
+							}
+							const failure = match(error.value)
+								.returnType<FailureIdentity | undefined>()
+								.with(P.instanceOf(InteractionUnavailableError), (error) => ({
+									kind: "tag",
+									value: error._tag,
+									data: projectNativeInteractionFailureFn(error),
+								}))
+								.with(P.instanceOf(CheatModeDisabledError), () => ({
+									kind: "code",
+									value: "cheats-disabled",
+								}))
 								.with(
 									{
 										_tag: P.string,
 									},
-									({ _tag }) =>
-										({
-											kind: "tag",
-											value: _tag,
-										}) as const,
+									({ _tag }) => ({
+										kind: "tag",
+										value: _tag,
+									}),
 								)
 								.with(
 									{
 										code: P.string,
 									},
-									({ code }) =>
-										({
-											kind: "code",
-											value: code,
-										}) as const,
+									({ code }) => ({
+										kind: "code",
+										value: code,
+									}),
 								)
 								.otherwise(() => undefined);
 							if (failure === undefined) return stopFn("primary-defect", intent.op);
-							enqueueFn(() => replayFn(before, before, intent, identities, failure));
+							enqueueFn(() =>
+								replayFn(before, before, identityCursor, intent, failure),
+							);
 						},
 					} satisfies RuntimeStoreObservationFx.Attempt;
 				}),
 		},
-		initializeFn: (initial) => {
+		initializeFn: (checkpoint) => {
 			if (phase !== "pending") return;
-			const identities = bootstrapIdentities ?? [];
-			bootstrapIdentities = null;
-			initialThroughSequence = initial.sequence;
-			throughSequence = initial.sequence;
+			initialThroughSequence = checkpoint.sequence;
+			throughSequence = checkpoint.sequence;
 			phase = "running";
 			enqueueFn(async () => {
 				try {
-					if (initial.sequence !== 0 || initial.previousRuntime !== null) {
-						stopFn(
-							"bootstrap-failed",
-							undefined,
-							"TS initialization published before comparison began.",
-						);
-						return;
-					}
-					const source = await transport.initializeFn(
-						JSON.stringify(session),
-						JSON.stringify(identities),
+					const bootstrap = {
+						config: coreConfig,
+						preferences,
+						initial:
+							initial.kind === "new"
+								? {
+										kind: "new",
+										random: checkpoint.random,
+									}
+								: initial,
+					};
+					const bytes = await transport.initializeFn(
+						encoder.encode(JSON.stringify(bootstrap)),
 					);
 					if (!isActiveFn()) return;
-					const reply: unknown = JSON.parse(source);
-					const observed = RustRecordedAppliedSchema.parse(reply);
+					const raw: unknown = JSON.parse(decoder.decode(bytes));
+					const observed = CheckpointSchema.parse(raw);
+					const expected: unknown = JSON.parse(JSON.stringify(checkpoint));
 					if (
-						observed.identityReplay.status !== "matched" ||
-						observed.identityReplay.consumed !== identities.length ||
-						observed.identityReplay.provided !== identities.length
-					) {
-						stopFn(
+						!equalProjectValueFn(raw, observed) ||
+						!equalProjectValueFn(observed, expected)
+					)
+						return stopFn(
 							"bootstrap-failed",
 							undefined,
-							"Hydration identity consumption differs.",
+							"Independent initial checkpoint differs.",
 						);
-						return;
-					}
-					const mismatch = readMismatchFn(initial, initial, observed, undefined, {
-						result: undefined,
-						transition: null,
-					});
-					if (mismatch !== null) {
-						stopFn(
-							"bootstrap-failed",
-							undefined,
-							`Independent initial ${mismatch} differs.`,
-						);
-						return;
-					}
-					if (!equalProjectValueFn(reply, observed)) {
-						stopFn(
-							"bootstrap-failed",
-							undefined,
-							"Reply admission changed raw values.",
-						);
-						return;
-					}
 					reportSafeFn({
 						kind: "ready",
-						detail: "Independent initialization matched; start and settings replay from sequence zero.",
+						detail: "Independent numeric checkpoint matched; later commands replay without rebasing.",
 					});
 				} catch (cause) {
 					stopFn(
 						"bootstrap-failed",
 						undefined,
 						match(cause)
-							.with(P.instanceOf(Error), (error) => error.message.slice(0, 512))
-							.otherwise(() => "Rust bootstrap failed."),
+							.with(P.instanceOf(Error), ({ message }) => message.slice(0, 512))
+							.otherwise(() => "Native bootstrap failed."),
 					);
 				}
 			});
 		},
-		bootstrapFailedFn: (cause) => {
-			if (phase !== "pending") return;
-			const identities = bootstrapIdentities ?? [];
-			bootstrapIdentities = null;
-			enqueueFn(async () => {
-				try {
-					await transport.initializeFn(
-						JSON.stringify(session),
-						JSON.stringify(identities),
-					);
-					stopFn(
-						"bootstrap-failed",
-						undefined,
-						"TS rejected initialization but Rust accepted it.",
-					);
-				} catch (rustError) {
-					if (!isActiveFn()) return;
-					const primary = Cause.findError(cause);
-					const expectedTag = match(primary)
-						.with(
-							{
-								_tag: "Success",
-								success: {
-									_tag: P.select(P.string),
-								},
-							},
-							(tag) => tag,
-						)
-						.otherwise(() => null);
-					const actualTag = match(rustError)
-						.with(
-							{
-								domainTag: P.string,
-							},
-							({ domainTag }) => domainTag,
-						)
-						.otherwise(() => null);
-					if (
-						expectedTag !== null &&
-						expectedTag === actualTag &&
-						!Cause.hasInterrupts(cause)
-					) {
-						phase = "stopped";
-						releaseFn();
-						reportSafeFn({
-							kind: "bootstrap-rejected",
-							detail: expectedTag,
-						});
-					} else
-						stopFn("bootstrap-failed", undefined, "Initialization rejection differs.");
-				}
-			});
-		},
+		bootstrapFailedFn: () =>
+			stopFn(
+				"bootstrap-failed",
+				undefined,
+				"Primary initialization rejected; no matched replay was established.",
+			),
 		closeFn: () => {
 			if (phase === "closed") return;
 			phase = "closed";

@@ -1,3 +1,4 @@
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
@@ -179,7 +180,7 @@ describe("game route lifecycle", () => {
 				const client = yield* createGameWorkerClientFx({
 					sessionId: "route-worker",
 					open: {
-						config,
+						config: compileGameConfigFn(config),
 						initial: {
 							kind: "new",
 						},

@@ -87,7 +87,7 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 	let assistanceTargets:
 		| {
 				readonly definition: ItemSchema.Type;
-				readonly itemUids: ReadonlySet<string>;
+				readonly itemUids: ReadonlySet<number>;
 		  }
 		| undefined;
 
@@ -279,9 +279,9 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 	const readAssistanceCandidateIdsFn = (
 		runtime: RuntimeSchema.Type,
 		source: RuntimeSchema.Type["items"][number],
-		targets: ReadonlySet<string>,
+		targets: ReadonlySet<number>,
 	) => {
-		const candidateItemIds: string[] = [];
+		const candidateItemIds: number[] = [];
 		for (const item of runtime.items) {
 			if (
 				item.id === source.id ||
@@ -339,11 +339,11 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 							Effect.provideService(GameConfigFx, config),
 						);
 			const enabled = readSimpleModeFn();
-			let candidateItemIds: string[];
+			let candidateItemIds: number[];
 			if (enabled) {
 				let targets = assistanceTargets;
 				if (targets?.definition !== source.item) {
-					const itemUids = new Set<string>();
+					const itemUids = new Set<number>();
 					for (const item of config.itemById.values()) {
 						if (
 							source.item.interactions?.some(

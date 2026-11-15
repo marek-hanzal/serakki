@@ -1,4 +1,5 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -6,36 +7,43 @@ import {
 	queueConfig,
 	queueRuntimeFn,
 	runtimeItemFn,
+	QueueTestUids as U,
 } from "~test/game-view/fx/readGameBoardActorsFx.queue.test/fixture";
 
+export const DetailViewTestUids = {
+	hiddenAction: 201,
+	firstUse: 202,
+	secondUse: 203,
+	energy: 204,
+	phase: 205,
+	missingAvailable: 206,
+	missingRunWhile: 207,
+} as const;
+const D = DetailViewTestUids;
 const material = queueConfig.itemById
-	.get("producer")!
-	.production!.lines.find(({ uid }) => uid === "material")!;
-const materialLineFn = (uid: string) => ({
-	...material,
-	uid,
-});
+	.get(U.producer)!
+	.production!.lines.find(({ uid }) => uid === U.materialLine)!;
 export const producer = ItemSchema.parse({
-	...queueConfig.itemById.get("producer"),
+	...queueConfig.itemById.get(U.producer),
 	ui: "production",
 	production: {
 		lines: [
 			{
-				...materialLineFn("material:hidden-action"),
-				uid: "hidden-action",
+				...material,
+				uid: D.hiddenAction,
 				runtimeMs: 1000,
 				ui: "simple",
-				visible: "condition:nighttime",
+				visible: U.nighttime,
 			},
 			{
-				...materialLineFn("material:first-use"),
-				uid: "first-use",
+				...material,
+				uid: D.firstUse,
 				runtimeMs: 2000,
 				ui: "default",
 			},
 			{
-				...materialLineFn("material:second-use"),
-				uid: "second-use",
+				...material,
+				uid: D.secondUse,
 				runtimeMs: 3000,
 				ui: "simple",
 			},
@@ -43,7 +51,7 @@ export const producer = ItemSchema.parse({
 	},
 	counters: [
 		{
-			uid: "energy",
+			uid: D.energy,
 			initial: 10,
 			min: 0,
 			max: 10,
@@ -51,45 +59,44 @@ export const producer = ItemSchema.parse({
 	],
 	interval: [
 		{
-			uid: "phase",
+			uid: D.phase,
 			intervalMs: 8000,
 			type: "sequence",
 			outcome: [],
 		},
 	],
 });
-const { itemById, ...configFields } = queueConfig;
+const source = serializeGameConfigFn(queueConfig);
 export const config = prepareGameConfigFn({
-	...configFields,
+	...source,
 	counters: [
 		{
-			uid: "energy",
+			uid: D.energy,
 			title: "Energy",
 		},
 	],
 	items: {
-		...Object.fromEntries(itemById),
-		producer,
+		...source.items,
+		[U.producer]: producer,
 	},
 });
 export const owner = RuntimeItemSchema.parse({
-	...runtimeItemFn("owner"),
+	...runtimeItemFn(3, 4),
 	item: producer,
 	counters: {
-		energy: {
+		[D.energy]: {
 			min: 0,
 			max: 10,
 			value: 3.25,
 		},
 	},
 	schedule: {
-		phase: {
+		[D.phase]: {
 			remainingMs: 900,
-			pulseSequence: 0,
 		},
 	},
 });
-export const activeProductionUid = "first-use";
+export const activeProductionUid = D.firstUse;
 export const runtime = RuntimeSchema.parse({
 	...queueRuntimeFn(),
 	items: [
@@ -97,7 +104,7 @@ export const runtime = RuntimeSchema.parse({
 	],
 	jobs: [
 		{
-			id: "accepted-job",
+			id: 9,
 			ownerItemId: owner.id,
 			productionUid: activeProductionUid,
 			durationMs: 2000,
@@ -105,14 +112,12 @@ export const runtime = RuntimeSchema.parse({
 		},
 	],
 });
-
 export const createPaidDetailFixtureFn = () => {
-	const productionUid = "first-use";
 	const accepted = RuntimeSchema.parse({
 		...runtime,
 		jobs: runtime.jobs.map((job) => ({
 			...job,
-			productionUid,
+			productionUid: D.firstUse,
 		})),
 	});
 	return {

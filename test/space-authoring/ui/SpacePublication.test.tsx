@@ -96,14 +96,14 @@ const editDraftFn = async () => {
 	await act(async () => controls.numbers.get("Width")?.onChangeFn(4));
 	await act(async () => controls.numbers.get("Height")?.onChangeFn(3));
 	await fixture.sectionFn("atmosphere");
-	await act(async () => controls.atmosphere?.onChangeFn("atmosphere:default"));
+	await act(async () => controls.atmosphere?.onChangeFn(301));
 	await fixture.sectionFn("board");
 	const board = controls.board;
 	if (board?.mode !== "edit") throw new Error("Missing editable Board.");
 	await act(async () =>
 		board.onCellsChangeFn([
 			{
-				itemUid: "water",
+				itemUid: 101,
 				x: 3,
 				y: 2,
 			},
@@ -116,7 +116,7 @@ const expectDraftFn = () => {
 	expect(controls.numbers.get("Height")?.value).toBe(3);
 	expect(controls.board?.cells).toEqual([
 		{
-			itemUid: "water",
+			itemUid: 101,
 			x: 3,
 			y: 2,
 		},
@@ -129,7 +129,7 @@ it("marks the invalid saved placement after an earlier masked draft guide", asyn
 	const board = controls.board;
 	if (board?.mode !== "edit") throw new Error("Missing editable Board.");
 	const invalid = {
-		itemUid: "missing",
+		itemUid: 999993,
 		x: 1,
 		y: 0,
 	};
@@ -177,7 +177,7 @@ it("confirms a space write against fresh config while preserving an externally a
 			space,
 			{
 				...space,
-				uid: "peer",
+				uid: 12004,
 				title: "Agent peer",
 			},
 		]),
@@ -201,11 +201,11 @@ it("confirms a space write against fresh config while preserving an externally a
 			config: expect.objectContaining({
 				spaces: [
 					expect.objectContaining({
-						uid: "space",
+						uid: 12001,
 						title: "Local title",
 					}),
 					expect.objectContaining({
-						uid: "peer",
+						uid: 12004,
 						title: "Agent peer",
 					}),
 				],
@@ -230,7 +230,7 @@ it("edits and saves an accepted 64-column board through its existing space form"
 	await act(async () =>
 		board.onCellsChangeFn([
 			{
-				itemUid: "water",
+				itemUid: 101,
 				x: 63,
 				y: 1,
 			},
@@ -246,7 +246,7 @@ it("edits and saves an accepted 64-column board through its existing space form"
 						width: 64,
 						board: [
 							{
-								itemUid: "water",
+								itemUid: 101,
 								x: 63,
 								y: 1,
 							},
@@ -257,18 +257,18 @@ it("edits and saves an accepted 64-column board through its existing space form"
 		}),
 	);
 	expect(fixture.router.state.location.pathname).toBe(
-		"/desktop/studio/space-publication/spaces/space/detail/board",
+		"/desktop/studio/space-publication/spaces/12001/detail/board",
 	);
 });
 
-it("edits UID new separately from creation and retains a fresh draft across its section routes", async () => {
+it("edits a numeric UID separately from creation and retains a fresh draft across its section routes", async () => {
 	const existing = {
 		...space,
-		uid: "new",
+		uid: 12003,
 		title: "Existing new",
 	};
 	fixture = await mountFormFn({
-		spaceUid: "new",
+		spaceUid: 12003,
 		project: projectFn(1, [
 			existing,
 		]),
@@ -284,7 +284,7 @@ it("edits UID new separately from creation and retains a fresh draft across its 
 		edited,
 	]);
 	expect(fixture.router.state.location.pathname).toBe(
-		"/desktop/studio/space-publication/spaces/new/detail/general",
+		"/desktop/studio/space-publication/spaces/12003/detail/general",
 	);
 	await act(async () =>
 		fixture?.router.navigate({
@@ -321,7 +321,7 @@ it("edits UID new separately from creation and retains a fresh draft across its 
 		height: 3,
 		board: controls.board?.cells,
 	});
-	expect(created.uid).not.toBe("new");
+	expect(created.uid).toBe(12009);
 	expect(fixture.router.state.location.pathname).toBe(
 		`/desktop/studio/space-publication/spaces/${created.uid}/detail/general`,
 	);

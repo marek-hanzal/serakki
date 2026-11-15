@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
+import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
 import { act, createElement } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
@@ -17,7 +18,7 @@ import {
 } from "./CheatItemSpotlight.test/harness";
 
 const retained = vi.hoisted<{
-	selectFn?: (itemUid: string) => void;
+	selectFn?: (itemUid: number) => void;
 	closeFn?: () => void;
 	queryFn?: (query: string) => void;
 }>(() => ({}));
@@ -50,6 +51,9 @@ it.each([
 		const { game, container, readMenu, readDetail } = await renderSpotlight({
 			alwaysAvailable: higher === "retirement",
 		});
+		const itemId = Effect.runSync(
+			Effect.flatMap(makeRuntimeIdAllocatorFx(), (allocator) => allocator.issue),
+		);
 		const origin = document.createElement("button");
 		const higherFocus = document.createElement("button");
 		document.body.append(origin, higherFocus);
@@ -65,13 +69,13 @@ it.each([
 				expect(
 					await Effect.runPromise(
 						readDetail().openItemDetailFx({
-							itemId: "runtime:first",
+							itemId,
 						}),
 					),
 				).toBe(true);
 			}
 			higherFocus.focus();
-			selectFn("item:alpha");
+			selectFn(201);
 		});
 		expect(spotlightState.spawn).not.toHaveBeenCalled();
 		expect(container.querySelector('[data-ui="CheatItemSpotlight"]')).toBeNull();
@@ -93,13 +97,13 @@ it.each([
 			if (higher === "menu") {
 				readMenu().completeEnterFn();
 				readMenu().closeFn();
-				selectFn("item:alpha");
+				selectFn(201);
 			} else if (higher === "detail") {
 				const state = readDetail().state;
 				if (state.phase !== "exiting") throw new Error("Expected Escape to close Detail.");
 				Effect.runSync(readDetail().completeExitFx(state.generation));
 			}
-			selectFn("item:alpha");
+			selectFn(201);
 		});
 		if (higher === "menu") await act(async () => readMenu().completeExitFn());
 		expect(spotlightState.spawn).not.toHaveBeenCalled();
@@ -130,14 +134,14 @@ it("preserves localized search and exact selection across language and metadata 
 	expect(readSearchInput(container).value).toBe("Hruška");
 	expect(
 		container.querySelector('[data-ui="ItemSpotlightOption"]')?.getAttribute("data-item-uid"),
-	).toBe("item:beta");
+	).toBe("202");
 	await render(true, game, "zh-Hans");
 	await changeSearchQuery(readSearchInput(container), "梨");
 	await act(async () => vi.advanceTimersByTime(250));
 	const selected = container.querySelector<HTMLButtonElement>('[data-ui="ItemSpotlightOption"]');
 	if (selected === null) throw new Error("Missing localized result.");
 	await act(async () => selected.click());
-	expect(spotlightState.spawn).toHaveBeenCalledExactlyOnceWith("item:beta");
+	expect(spotlightState.spawn).toHaveBeenCalledExactlyOnceWith(202);
 	spotlightState.spawn.mockClear();
 	const oldSelectFn = retained.selectFn;
 	const oldCloseFn = retained.closeFn;
@@ -151,7 +155,7 @@ it("preserves localized search and exact selection across language and metadata 
 	await toggleSpotlight();
 	expect(readSearchInput(container).value).toBe("");
 	await act(async () => {
-		oldSelectFn("item:beta");
+		oldSelectFn(202);
 		oldQueryFn("stale");
 		oldCloseFn();
 	});
@@ -159,7 +163,7 @@ it("preserves localized search and exact selection across language and metadata 
 	expect(readSearchInput(container).value).toBe("");
 	await render(true, game);
 	expect(container.querySelector('[data-ui="CheatItemSpotlight"]')).toBeNull();
-	await act(async () => oldSelectFn("item:alpha"));
+	await act(async () => oldSelectFn(201));
 	expect(spotlightState.spawn).not.toHaveBeenCalled();
 });
 
@@ -170,7 +174,7 @@ it("checks the canonical preference before a retained selection and never reopen
 	if (selectFn === undefined) throw new Error("Missing selection callback.");
 	await act(async () => {
 		setCheatAvailability(false);
-		selectFn("item:alpha");
+		selectFn(201);
 	});
 	expect(spotlightState.spawn).not.toHaveBeenCalled();
 	expect(container.querySelector('[data-ui="CheatItemSpotlight"]')).toBeNull();

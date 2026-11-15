@@ -4,7 +4,7 @@ import { useCallback, useLayoutEffect, useState } from "react";
 export namespace useStudioVirtualCollectionController {
 	export interface Props<T> {
 		readonly items: ReadonlyArray<T>;
-		readonly itemKeyFn: (item: T) => string;
+		readonly itemKeyFn: (item: T) => string | number;
 		readonly estimatedRowHeight: number;
 		readonly gapRem: number;
 		readonly minColumnWidthRem?: number;

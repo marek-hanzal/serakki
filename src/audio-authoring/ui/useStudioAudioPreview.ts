@@ -19,7 +19,7 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
 interface ActiveAudio {
 	readonly audio: HTMLAudioElement;
-	readonly resourceUid: string;
+	readonly resourceUid: number;
 	readonly url: MediaUrl;
 	readonly playFn: () => Promise<void>;
 	readonly pauseFn: () => void;
@@ -53,7 +53,7 @@ const createActiveAudioFx = Effect.fn("createStudioPreviewAudioFx")(function* ({
 	initialProgress,
 	onFailureFn,
 }: {
-	readonly resourceUid: string;
+	readonly resourceUid: number;
 	readonly url: MediaUrl;
 	readonly volume: number;
 	readonly initialProgress?: number;
@@ -158,17 +158,17 @@ const createActiveAudioFx = Effect.fn("createStudioPreviewAudioFx")(function* ({
 
 export namespace useStudioAudioPreview {
 	export interface Props {
-		readonly resourceUids: ReadonlyArray<string>;
+		readonly resourceUids: ReadonlyArray<number>;
 		readonly type: "music" | "sfx";
 	}
 	export interface Output {
-		readonly activeResourceUid?: string;
+		readonly activeResourceUid?: number;
 		readonly playbackError?: string;
 		readonly playbackProgress: number;
 		readonly playing: boolean;
 		readonly setVolumeFn: (volume: number) => void;
-		readonly seekPlaybackFn: (resourceUid: string, progress: number) => void;
-		readonly togglePlaybackFn: (resourceUid: string) => void;
+		readonly seekPlaybackFn: (resourceUid: number, progress: number) => void;
+		readonly togglePlaybackFn: (resourceUid: number) => void;
 		readonly volume: number;
 	}
 }
@@ -307,7 +307,7 @@ export const useStudioAudioPreview = ({
 			});
 		});
 	};
-	const startPlaybackFn = (resourceUid: string, initialProgress?: number) => {
+	const startPlaybackFn = (resourceUid: number, initialProgress?: number) => {
 		const url = committedInputsRef.current?.urls.get(resourceUid);
 		if (url === undefined) {
 			owner.set({
@@ -340,7 +340,7 @@ export const useStudioAudioPreview = ({
 		});
 		playAudioFn(active);
 	};
-	const togglePlaybackFn = (resourceUid: string) => {
+	const togglePlaybackFn = (resourceUid: number) => {
 		const current = committedInputsRef.current;
 		if (current === undefined || current.type !== type) return;
 		owner.set({
@@ -358,7 +358,7 @@ export const useStudioAudioPreview = ({
 			active.pauseFn();
 		}
 	};
-	const seekPlaybackFn = (resourceUid: string, nextProgress: number) => {
+	const seekPlaybackFn = (resourceUid: number, nextProgress: number) => {
 		const current = committedInputsRef.current;
 		if (current === undefined || current.type !== type) return;
 		const progress = Math.min(1, Math.max(0, nextProgress));

@@ -9,7 +9,7 @@ export const settleRuntimeNavigationFn = ({
 	readonly runtime: RuntimeSchema.Type;
 }): RuntimeSchema.Type =>
 	runtime.currentSpace === previousRuntime.currentSpace ||
-	!Object.hasOwn(runtime.spaceUidByInstance, previousRuntime.currentSpace)
+	!runtime.spaces.some(({ id }) => id === previousRuntime.currentSpace)
 		? runtime
 		: {
 				...runtime,

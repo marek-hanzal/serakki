@@ -1,7 +1,7 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { startFx } from "~/game-start/fx/startFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+
 import { Clock, Deferred, Effect, Fiber } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -17,7 +17,11 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { wakeTickAfterFx } from "~test/game-tick/support/wakeTickAfterFx";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import { TickFx } from "~/game-tick/service/TickFx";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import {
+	JobTestUids as U,
+	createJobTestConfig,
+	prepareJobLineFx,
+} from "~test/production-job/support/jobTestConfig";
 import { existsWhen } from "~test/production-job/support/lineTestRuntime";
 import {
 	createFixedStepTestConfig,
@@ -25,28 +29,30 @@ import {
 	summarizeFixedStepRuntimeFn,
 } from "~test/game-tick/support/fixedStepTestRuntime";
 
-const props = {
-	ownerItemId: "runtime:forge",
-	productionUid: "line:forge:run",
-};
-
-const createLiveRuleConfig = () => {
-	const base = createJobTestConfig();
-	const forge = base.items.forge;
-	const localLogic = {
+const L = {
+	permit: 201,
+	enabled: 5105,
+} as const;
+const localLogicFn = (firstUid: number) =>
+	({
 		conditions: [
-			...timeConditions.conditions,
+			...timeConditions({
+				daytime: firstUid,
+				daytimeRuleSet: firstUid + 1,
+				nighttime: firstUid + 2,
+				nighttimeRuleSet: firstUid + 3,
+			}).conditions,
 			{
-				uid: "condition:fixture:runTickRuntimeFx:0:enable",
+				uid: firstUid + 4,
 				title: "enable gate",
 				root: {
 					type: "group" as const,
 					operator: "and" as const,
-					uid: "ruleset:fixture:runTickRuntimeFx:0:enable",
+					uid: firstUid + 5,
 					title: "enable gate",
 					children: [
 						{
-							...existsWhen("permit"),
+							...existsWhen(L.permit),
 							not: false,
 						},
 					],
@@ -54,33 +60,31 @@ const createLiveRuleConfig = () => {
 				},
 			},
 		],
-	} satisfies Pick<ItemSchema.Type, "conditions">;
-
+	}) satisfies Pick<ItemSchema.Type, "conditions">;
+const createLiveRuleConfig = () => {
+	const base = createJobTestConfig();
+	const forge = base.items[U.forge];
 	return GameConfigSchema.parse({
 		...base,
 		items: {
 			...base.items,
-			permit: {
-				...timeConditions,
-				...base.items.tool,
-				uid: "permit",
+			[L.permit]: {
+				...base.items[U.tool],
+				...localLogicFn(5201),
+				uid: L.permit,
 				title: "Permit",
 				description: "Keeps the forge enabled.",
-
-				...localLogic,
 			},
-			forge: {
-				...timeConditions,
+			[U.forge]: {
 				...forge,
+				...localLogicFn(5101),
 				production: {
 					...forge.production!,
 					lines: forge.production!.lines.map((production) => ({
 						...production,
-						runWhile: "condition:fixture:runTickRuntimeFx:0:enable",
+						runWhile: L.enabled,
 					})),
 				},
-
-				...localLogic,
 			},
 		},
 	});
@@ -90,8 +94,11 @@ describe("TickFx automatic pacing", () => {
 	it("advances one step after a missing host interval without retaining fractional debt", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* prepareJobLineFx();
-				yield* startLineFx(props);
+				const owner = yield* prepareJobLineFx();
+				yield* startLineFx({
+					ownerItemId: owner.id,
+					productionUid: U.line,
+				});
 				yield* wakeTickAfterFx({
 					elapsedMs: 6 * 60 * 60 * 1000 + 99,
 				});
@@ -127,8 +134,11 @@ describe("TickFx automatic pacing", () => {
 	it("accumulates wall time until the exact fixed-step boundary", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* prepareJobLineFx();
-				yield* startLineFx(props);
+				const owner = yield* prepareJobLineFx();
+				yield* startLineFx({
+					ownerItemId: owner.id,
+					productionUid: U.line,
+				});
 				yield* wakeTickAfterFx({
 					elapsedMs: 99,
 				});
@@ -153,8 +163,11 @@ describe("TickFx automatic pacing", () => {
 	it("paces from the local monotonic clock even when the wall clock moves backwards", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* prepareJobLineFx();
-				yield* startLineFx(props);
+				const owner = yield* prepareJobLineFx();
+				yield* startLineFx({
+					ownerItemId: owner.id,
+					productionUid: U.line,
+				});
 				const clock = yield* Clock.Clock;
 				return yield* Effect.gen(function* () {
 					yield* wakeTickAfterFx({
@@ -198,8 +211,11 @@ describe("TickFx automatic pacing", () => {
 				});
 				const afterIdle = yield* (yield* CommittedTransitionsFx).read;
 
-				yield* prepareJobLineFx();
-				yield* startLineFx(props);
+				const owner = yield* prepareJobLineFx();
+				yield* startLineFx({
+					ownerItemId: owner.id,
+					productionUid: U.line,
+				});
 				const afterCommand = yield* (yield* CommittedTransitionsFx).read;
 				yield* wakeTickAfterFx({
 					elapsedMs: 200,
@@ -242,8 +258,11 @@ describe("TickFx automatic pacing", () => {
 						: Effect.succeed(observed);
 				});
 				return yield* Effect.gen(function* () {
-					yield* prepareJobLineFx();
-					yield* startLineFx(props);
+					const owner = yield* prepareJobLineFx();
+					yield* startLineFx({
+						ownerItemId: owner.id,
+						productionUid: U.line,
+					});
 					const tick = yield* TickFx;
 					nowMs = 200;
 					const first = yield* tick.advanceRuntime.pipe(Effect.forkChild);
@@ -282,8 +301,11 @@ describe("explicit runtime advancement", () => {
 	it("retains a ten-minute manual simulation budget in one atomic commit", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* prepareJobLineFx();
-				yield* startLineFx(props);
+				const owner = yield* prepareJobLineFx();
+				yield* startLineFx({
+					ownerItemId: owner.id,
+					productionUid: U.line,
+				});
 				const transitions = yield* CommittedTransitionsFx;
 				const before = yield* transitions.read;
 				yield* advanceRuntimeElapsedFx({
@@ -309,20 +331,18 @@ describe("explicit runtime advancement", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const permit = yield* spawnItemFx({
-					id: "runtime:permit",
-					itemUid: "permit",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 4,
-							y: 0,
-						},
+					itemUid: L.permit,
+					spaceUid: U.home,
+					position: {
+						x: 4,
+						y: 0,
 					},
 				});
-				yield* prepareJobLineFx();
-				yield* startLineFx(props);
+				const owner = yield* prepareJobLineFx();
+				yield* startLineFx({
+					ownerItemId: owner.id,
+					productionUid: U.line,
+				});
 				yield* removeRuntimeItemForTestFx({
 					itemId: permit.id,
 					revision: permit.revision,
@@ -332,16 +352,11 @@ describe("explicit runtime advancement", () => {
 				});
 				const paused = yield* readRuntimeFx();
 				yield* spawnItemFx({
-					id: "runtime:permit:return",
-					itemUid: "permit",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 4,
-							y: 0,
-						},
+					itemUid: L.permit,
+					spaceUid: U.home,
+					position: {
+						x: 4,
+						y: 0,
 					},
 				});
 				yield* advanceRuntimeElapsedFx({

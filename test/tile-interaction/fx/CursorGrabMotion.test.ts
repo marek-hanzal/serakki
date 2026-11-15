@@ -1,11 +1,9 @@
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
-
 import { createCursorGrabMotionFx } from "~/tile-interaction/fx/createCursorGrabMotionFx";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { createDragActor, item } from "~test/tile-interaction/fx/MainDragController.test/actors";
-
 type SpringProps = Parameters<AnimationDriver["createSpringFx"]>[0];
 
 const createFixture = (failSpringAt: number | null = null) => {

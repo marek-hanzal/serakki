@@ -5,9 +5,9 @@ import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerPr
 export namespace readGameWorkerOriginErrorFn {
 	export interface Context {
 		readonly boardEpoch: number;
-		readonly currentSpace: string;
+		readonly currentSpace: number;
 		readonly detailWatchId: number | null;
-		readonly detailOwnerItemId: string | null;
+		readonly detailOwnerItemId: number | null;
 	}
 	export interface Props {
 		readonly operation: GameWorkerProtocolSchema.Operation;

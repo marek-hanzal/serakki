@@ -14,7 +14,7 @@ type Edit =
 	| {
 			readonly type: "append";
 			readonly rule: RuleSchema.Type;
-			readonly uid: string;
+			readonly uid: number;
 	  }
 	| {
 			readonly type: "replace";
@@ -23,11 +23,11 @@ type Edit =
 	| {
 			readonly type: "duplicate";
 			readonly node: Node;
-			readonly uid: string;
+			readonly uid: number;
 	  }
 	| {
 			readonly type: "remove";
-			readonly uid: string;
+			readonly uid: number;
 	  }
 	| {
 			readonly type: "move";
@@ -35,16 +35,16 @@ type Edit =
 	  }
 	| {
 			readonly type: "indent";
-			readonly uid: string;
-			readonly rootUid: string;
+			readonly uid: number;
+			readonly rootUid: number;
 	  }
 	| {
 			readonly type: "outdent";
-			readonly uid: string;
+			readonly uid: number;
 			readonly node: Node;
 	  };
 
-const groupFn = (uid: string, children: Node[], operator: Group["operator"] = "and"): Group => ({
+const groupFn = (uid: number, children: Node[], operator: Group["operator"] = "and"): Group => ({
 	type: "group",
 	uid,
 	title: "",

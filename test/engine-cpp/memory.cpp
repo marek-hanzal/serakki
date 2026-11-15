@@ -1,5 +1,4 @@
 #include "engine_profile/service/engine_profile.hpp"
-#include "engine_symbol/service/symbol_table.hpp"
 #include "game_runtime/service/runtime_state.hpp"
 #include "runtime_memory/service/paged_array.hpp"
 #include "runtime_memory/service/receipt_store.hpp"
@@ -41,6 +40,9 @@ void run_memory_tests() {
                 require(outer.at(0).counter == 5 && outer.size() == 100,
                         "Rejected nested writes escaped to their parent");
                 world = outer;
+                outer.set(0, {0, 6});
+                require(world.at(0).counter == 5,
+                        "Copy assignment shared subsequent mutable writes");
             }
             require(original.at(0).counter == 1 && world.at(0).counter == 5,
                     "Published write mutated a retained predecessor");
@@ -112,30 +114,9 @@ void run_memory_tests() {
     }();
     require(surviving.at(0).counter == 7, "Snapshot lost its retired session's memory owner");
 
-    auto symbol_memory = std::make_shared<serakki::RuntimeMemory>();
-    serakki::SymbolTable symbols(symbol_memory);
-    const auto prefix = symbols.intern("room");
-    const auto longer = symbols.intern("room:2");
-    const auto non_bmp = symbols.intern("\xF0\x9F\x98\x80");
-    const auto private_use = symbols.intern("\xEE\x80\x80");
-    require(symbols.intern("room") == prefix && symbols.size() == 4,
-            "Interning duplicated an exact identity");
-    require(symbols.compare(prefix, longer) < 0 && symbols.compare(non_bmp, private_use) < 0,
-            "Interned identity order differs from ordinal UTF-16");
-    const auto retained_text = symbols.text(prefix);
-    for (std::uint32_t index = 0; index < 2000; ++index) {
-        symbols.intern(std::to_string(index));
-    }
-    require(retained_text == "room", "Symbol growth invalidated a borrowed identity");
-    const auto warmed = symbol_memory->upstream().allocations;
-    for (int repeat = 0; repeat < 1000; ++repeat) {
-        require(symbols.intern("room") == prefix, "Repeated symbol changed identity");
-    }
-    require(symbol_memory->upstream().allocations == warmed,
-            "Existing identity lookup continued allocating upstream storage");
-
-    serakki::EngineProfile profile(symbol_memory, serakki::ProfileLevel::trace, 2);
-    const auto trace_allocations = symbol_memory->upstream().allocations;
+    auto profile_memory = std::make_shared<serakki::RuntimeMemory>();
+    serakki::EngineProfile profile(profile_memory, serakki::ProfileLevel::trace, 2);
+    const auto trace_allocations = profile_memory->upstream().allocations;
     profile.record(serakki::ProfileOperation::move, 1, 5, 10, 100);
     profile.record(serakki::ProfileOperation::move, 2, 6, 20, 200);
     profile.record(serakki::ProfileOperation::move, 3, 7, 30, 300);
@@ -145,6 +126,6 @@ void run_memory_tests() {
             "Bounded profile lost chronological order or hid dropped records");
     const auto &movement = profile.operation(serakki::ProfileOperation::move);
     require(movement.calls == 3 && movement.elapsed_ns == 60 && movement.work_units == 600 &&
-                symbol_memory->upstream().allocations == trace_allocations,
+                profile_memory->upstream().allocations == trace_allocations,
             "Profile attribution or preallocated recording is incorrect");
 }

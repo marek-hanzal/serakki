@@ -1,11 +1,11 @@
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { Effect } from "effect";
 import { applyCounterChangesFx } from "~/counter/fx/applyCounterChangesFx";
 import { expect, it } from "vitest";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids } from "~test/production-job/support/jobTestConfig";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -14,22 +14,30 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 
+const Uids = {
+	energy: 701,
+	startEnergy: 1101,
+	toolCondition: 1102,
+	work: 201,
+	timed: 202,
+} as const;
+
 const base = createJobTestConfig();
 const config = GameConfigSchema.parse({
 	...base,
 	counters: [
 		{
-			uid: "energy",
+			uid: Uids.energy,
 			title: "Energy",
 		},
 	],
 	items: {
 		...base.items,
-		forge: {
-			...base.items.forge,
+		[JobTestUids.forge]: {
+			...base.items[JobTestUids.forge],
 			counters: [
 				{
-					uid: "energy",
+					uid: Uids.energy,
 					min: 0,
 					max: 2,
 					initial: 2,
@@ -37,16 +45,16 @@ const config = GameConfigSchema.parse({
 			],
 			conditions: [
 				{
-					uid: "start-energy",
+					uid: Uids.startEnergy,
 					title: "Enough energy to begin",
 					root: {
 						type: "counter",
-						counterUid: "energy",
+						counterUid: Uids.energy,
 						min: 2,
 					},
 				},
 				{
-					uid: "tool",
+					uid: Uids.toolCondition,
 					title: "Nearby tool",
 					root: {
 						type: "range",
@@ -55,7 +63,7 @@ const config = GameConfigSchema.parse({
 							distance: "close",
 							selector: {
 								type: "item",
-								itemUid: "tool",
+								itemUid: JobTestUids.tool,
 							},
 						},
 					},
@@ -64,10 +72,10 @@ const config = GameConfigSchema.parse({
 			production: {
 				lines: [
 					{
-						uid: "work",
+						uid: Uids.work,
 						title: "Work",
-						available: "start-energy",
-						runWhile: "tool",
+						available: Uids.startEnergy,
+						runWhile: Uids.toolCondition,
 						outcome: {
 							type: "sequence",
 							outcome: [],
@@ -81,7 +89,7 @@ const config = GameConfigSchema.parse({
 									distance: "far",
 									selector: {
 										type: "item",
-										itemUid: "water",
+										itemUid: JobTestUids.water,
 									},
 								},
 							},
@@ -92,32 +100,30 @@ const config = GameConfigSchema.parse({
 		},
 	},
 });
-const zeroLine = config.items.forge.production!.lines[0];
-config.items.forge.production!.lines.push({
+const zeroLine = config.items[JobTestUids.forge].production!.lines[0];
+config.items[JobTestUids.forge].production!.lines.push({
 	...zeroLine,
-	uid: "work-timed",
+	uid: Uids.timed,
 	runtimeMs: 2000,
 });
-const boardFn = (x: number, y = 0) => ({
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
+const boardFn = (space: number, x: number, y = 0) => ({
+	space,
 	position: {
 		x,
 		y,
 	},
 });
-const moveToolFx = (x: number, y = 0) =>
+const moveToolFx = (toolId: number, x: number, y = 0) =>
 	modifyRuntimeFx((runtime) =>
 		Effect.succeed([
 			undefined,
 			{
 				...runtime,
 				items: runtime.items.map((item) =>
-					item.id === "shared-tool"
+					item.id === toolId
 						? {
 								...item,
-								location: boardFn(x, y),
+								location: boardFn(item.location.space, x, y),
 							}
 						: item,
 				),
@@ -128,53 +134,62 @@ const moveToolFx = (x: number, y = 0) =>
 it("shares a live Condition tool across paid Jobs and resumes after hydration with the same or a replacement witness", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
-			for (const [id, x] of [
-				[
-					"owner:a",
-					0,
-				],
-				[
-					"owner:b",
-					2,
-				],
-			] as const) {
+			const owners: RuntimeItemSchema.Type[] = [];
+			for (const x of [
+				0,
+				2,
+			]) {
+				owners.push(
+					yield* spawnItemFx({
+						itemUid: JobTestUids.forge,
+						spaceUid: JobTestUids.home,
+						position: {
+							x,
+							y: 0,
+						},
+					}),
+				);
 				yield* spawnItemFx({
-					id,
-					itemUid: "forge",
-					location: boardFn(x),
-				});
-				yield* spawnItemFx({
-					id: `water:${id}`,
-					itemUid: "water",
-					location: boardFn(x, 1),
+					itemUid: JobTestUids.water,
+					spaceUid: JobTestUids.home,
+					position: {
+						x,
+						y: 1,
+					},
 				});
 			}
-			yield* spawnItemFx({
-				id: "shared-tool",
-				itemUid: "tool",
-				location: boardFn(1),
+			const [ownerA, ownerB] = owners;
+			if (ownerA === undefined || ownerB === undefined)
+				throw new Error("Expected both admitted owners.");
+			const tool = yield* spawnItemFx({
+				itemUid: JobTestUids.tool,
+				spaceUid: JobTestUids.home,
+				position: {
+					x: 1,
+					y: 0,
+				},
 			});
-			yield* moveToolFx(4, 1);
+			yield* moveToolFx(tool.id, 4, 1);
 			const beforeRefusal = yield* readRuntimeFx();
 			expect(
 				yield* startProductionLineFx({
-					ownerItemId: "owner:a",
-					productionUid: "work",
+					ownerItemId: ownerA.id,
+					productionUid: Uids.work,
 				}).pipe(Effect.flip),
 			).toMatchObject({
 				_tag: "LineRunUnavailableError",
 				reason: "disabled",
 			});
 			expect(yield* readRuntimeFx()).toEqual(beforeRefusal);
-			yield* moveToolFx(1);
+			yield* moveToolFx(tool.id, 1);
 			for (const [ownerItemId, productionUid] of [
 				[
-					"owner:a",
-					"work",
+					ownerA.id,
+					Uids.work,
 				],
 				[
-					"owner:b",
-					"work-timed",
+					ownerB.id,
+					Uids.timed,
 				],
 			] as const)
 				yield* startProductionLineFx({
@@ -182,8 +197,8 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 					productionUid,
 				});
 			for (const itemId of [
-				"owner:a",
-				"owner:b",
+				ownerA.id,
+				ownerB.id,
 			])
 				yield* modifyRuntimeFx((runtime) =>
 					applyCounterChangesFx({
@@ -192,8 +207,8 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 							{
 								type: "counter",
 								itemId,
-								itemUid: "forge",
-								counterUid: "energy",
+								itemUid: JobTestUids.forge,
+								counterUid: Uids.energy,
 								delta: -1,
 							},
 						],
@@ -218,11 +233,11 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 				0,
 				2000,
 			]);
-			expect(started.items.some(({ item }) => item.uid === "water")).toBe(false);
-			expect(started.items.find(({ id }) => id === "shared-tool")?.location).toEqual(
-				boardFn(1),
+			expect(started.items.some(({ item }) => item.uid === JobTestUids.water)).toBe(false);
+			expect(started.items.find(({ id }) => id === tool.id)?.location).toEqual(
+				boardFn(tool.location.space, 1),
 			);
-			yield* moveToolFx(4, 1);
+			yield* moveToolFx(tool.id, 4, 1);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 300,
 			});
@@ -250,14 +265,14 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 				elapsedMs: 100,
 			});
 			expect((yield* readRuntimeFx()).jobs).toEqual(started.jobs);
-			yield* moveToolFx(1);
+			yield* moveToolFx(tool.id, 1);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			expect((yield* readRuntimeFx()).jobs.map(({ remainingMs }) => remainingMs)).toEqual([
 				1900,
 			]);
-			yield* moveToolFx(4, 1);
+			yield* moveToolFx(tool.id, 4, 1);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
@@ -265,9 +280,12 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 				1900,
 			]);
 			yield* spawnItemFx({
-				id: "replacement-tool",
-				itemUid: "tool",
-				location: boardFn(1),
+				itemUid: JobTestUids.tool,
+				spaceUid: JobTestUids.home,
+				position: {
+					x: 1,
+					y: 0,
+				},
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -275,7 +293,7 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 			const resumed = yield* readRuntimeFx();
 			expect(resumed.jobs.map(({ id }) => id)).toEqual(
 				started.jobs
-					.filter(({ ownerItemId }) => ownerItemId === "owner:b")
+					.filter(({ ownerItemId }) => ownerItemId === ownerB.id)
 					.map(({ id }) => id),
 			);
 			expect(resumed.jobs.map(({ remainingMs }) => remainingMs)).toEqual([
@@ -283,8 +301,8 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 			]);
 			expect(
 				resumed.items
-					.filter(({ item }) => item.uid === "forge")
-					.map(({ counters }) => counters?.energy.value),
+					.filter(({ item }) => item.uid === JobTestUids.forge)
+					.map(({ counters }) => counters?.[Uids.energy].value),
 			).toEqual([
 				1,
 				1,
@@ -294,17 +312,22 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 			});
 			const completed = yield* readRuntimeFx();
 			expect(completed.jobs).toEqual([]);
-			expect(completed.items.filter(({ item }) => item.uid === "tool")).toHaveLength(2);
+			expect(
+				completed.items.filter(({ item }) => item.uid === JobTestUids.tool),
+			).toHaveLength(2);
 			yield* spawnItemFx({
-				id: "next-water",
-				itemUid: "water",
-				location: boardFn(0, 1),
+				itemUid: JobTestUids.water,
+				spaceUid: JobTestUids.home,
+				position: {
+					x: 0,
+					y: 1,
+				},
 			});
 			const beforeRestart = yield* readRuntimeFx();
 			expect(
 				yield* startProductionLineFx({
-					ownerItemId: "owner:a",
-					productionUid: "work",
+					ownerItemId: ownerA.id,
+					productionUid: Uids.work,
 				}).pipe(Effect.flip),
 			).toMatchObject({
 				_tag: "LineRunUnavailableError",
@@ -313,8 +336,8 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 			expect(yield* readRuntimeFx()).toEqual(beforeRestart);
 			expect(
 				completed.items
-					.filter(({ item }) => item.uid === "forge")
-					.map(({ counters }) => counters?.energy.value),
+					.filter(({ item }) => item.uid === JobTestUids.forge)
+					.map(({ counters }) => counters?.[Uids.energy].value),
 			).toEqual([
 				1,
 				1,

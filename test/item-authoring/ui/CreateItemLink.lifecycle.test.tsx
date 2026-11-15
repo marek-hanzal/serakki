@@ -2,7 +2,7 @@
 
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { createFixtureFn } from "./CreateItemLink.test/fixture";
+import { createFixtureFn, CreateItemTestUids as U } from "./CreateItemLink.test/fixture";
 
 const shortcuts = vi.hoisted(() => new Map<string, (event: KeyboardEvent) => void>());
 vi.mock("@tanstack/react-hotkeys", async (importOriginal) => ({
@@ -29,7 +29,7 @@ afterEach(async () => {
 	shortcuts.clear();
 });
 const pathFn = (key: string) =>
-	`/desktop/studio/create-a/${key === "n" ? "items/list" : "artwork/art-a/detail/overview"}`;
+	`/desktop/studio/create-a/${key === "n" ? "items/list" : `artwork/${U.artA}/detail/overview`}`;
 const shortcutFn = (key: string) => {
 	const callbackFn = shortcuts.get(key);
 	if (callbackFn === undefined) throw new Error(`Missing ${key}.`);
@@ -49,7 +49,7 @@ it("retires C after Artwork identity or title replacement without redirecting th
 	});
 	const f = fixture;
 	const oldResourceFn = shortcutFn("c");
-	await f.navigateFn(path.replace("art-a", "art-b"));
+	await f.navigateFn(path.replace(String(U.artA), String(U.artB)));
 	await f.navigateFn(path);
 	const oldTitleFn = shortcutFn("c");
 	await f.renameArtworkFn();
@@ -63,7 +63,7 @@ it("retires C after Artwork identity or title replacement without redirecting th
 	expect(f.router.state.location.search).toEqual({
 		create: true,
 		defaultTitle: "Renamed art",
-		resourceUid: "art-a",
+		resourceUid: U.artA,
 	});
 });
 
@@ -84,7 +84,7 @@ it.each([
 		const target =
 			replacement === "project"
 				? path.replace("create-a", "create-b")
-				: path.replace("art-a", "art-b");
+				: path.replace(String(U.artA), String(U.artB));
 		let waiting = false;
 		const loaderFn = vi.fn(() => (waiting ? gate.promise : undefined));
 		fixture = await createFixtureFn({
@@ -120,7 +120,7 @@ it.each([
 		if (replacement === "resource")
 			expect(f.router.state.location.search).toMatchObject({
 				defaultTitle: "art-b",
-				resourceUid: "art-b",
+				resourceUid: U.artB,
 			});
 	},
 );
@@ -150,6 +150,6 @@ it("settles one accepted C creation without replaying its waiting form navigatio
 	expect(f.router.state.location.search).toEqual({
 		create: true,
 		defaultTitle: "art-a",
-		resourceUid: "art-a",
+		resourceUid: U.artA,
 	});
 });

@@ -1,6 +1,7 @@
 import { match } from "ts-pattern";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 export namespace readItemDetailRemovalFn {
 	export interface Snapshot {
@@ -11,7 +12,7 @@ export namespace readItemDetailRemovalFn {
 /** Reads the exact removed instance carried by a successful commit; never reconstructs its state. */
 export const readItemDetailRemovalFn = (
 	transition: CommittedTransitionSchema.Type,
-	itemId: string,
+	itemId: RuntimeIdSchema.Type,
 ): readItemDetailRemovalFn.Snapshot | undefined => {
 	if (transition.runtime.items.some((item) => item.id === itemId)) return undefined;
 	let snapshot: RuntimeItemSchema.Type | undefined;

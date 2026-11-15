@@ -27,7 +27,7 @@ const omitResolvedItemIdsFn = (
 const readJobsFn = (
 	config: GameConfig,
 	jobs: RuntimeSchema.Type["jobs"],
-	runtimeItemsById: ReadonlyMap<string, RuntimeItemSchema.Type>,
+	runtimeItemsById: ReadonlyMap<number, RuntimeItemSchema.Type>,
 ) =>
 	jobs.slice(0, GameDiagnosticCollectionLimit).map((job) => ({
 		jobId: job.id,

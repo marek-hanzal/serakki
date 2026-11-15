@@ -1,3 +1,4 @@
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { RuleSchema } from "~/rule/schema/RuleSchema";
 // @vitest-environment jsdom
 
@@ -31,7 +32,7 @@ it("clears nested errors on unregistered collection edits and validates again on
 	const readFn = fixture.readControllerFn;
 	await act(async () =>
 		readFn().form.setFieldValue("interval[0]", {
-			uid: "watch",
+			uid: 2001,
 			intervalMs: 1000,
 			type: "roll-set",
 			sets: [
@@ -49,13 +50,13 @@ it("clears nested errors on unregistered collection edits and validates again on
 	expect(fixture.writeFn).not.toHaveBeenCalled();
 	await act(async () =>
 		readFn().form.setFieldValue("interval[0]", {
-			uid: "watch",
+			uid: 2001,
 			intervalMs: 1000,
 			type: "sequence",
 			outcome: [
 				{
 					type: "move",
-					available: "",
+					available: 0,
 				},
 			],
 		}),
@@ -81,7 +82,7 @@ it("clears nested errors on unregistered collection edits and validates again on
 		readFn().form.setFieldValue("production", {
 			lines: [
 				{
-					uid: "own-production",
+					uid: 6001,
 					title: "",
 					input: [],
 					outcome: {
@@ -109,7 +110,7 @@ it("clears nested errors on unregistered collection edits and validates again on
 	await act(async () => readFn().form.setFieldValue("production.lines[0].title", "Owned recipe"));
 	expect(readFn().validationIssues).toEqual([]);
 	const appearanceCondition = {
-		uid: "condition:appearance-only",
+		uid: 6002,
 		title: "Appearance only",
 		root: RuleSchema.parse({
 			type: "time",
@@ -162,18 +163,18 @@ it("clears nested errors on unregistered collection edits and validates again on
 	await act(async () =>
 		readFn().form.setFieldValue("interactions", [
 			{
-				uid: "apply",
+				uid: 6004,
 				on: "apply",
 				selector: {
 					type: "any",
 				},
 			},
 			{
-				uid: "receive",
+				uid: 6005,
 				on: "receive",
 				selector: {
 					type: "item",
-					itemUid: "",
+					itemUid: 0,
 				},
 			},
 		]),
@@ -201,14 +202,14 @@ it("clears nested errors on unregistered collection edits and validates again on
 	expect(saved.interval).toEqual(fixture.item.interval);
 	expect(saved.interactions).toEqual([
 		{
-			uid: "apply",
+			uid: 6004,
 			on: "apply",
 			selector: {
 				type: "any",
 			},
 		},
 		{
-			uid: "receive",
+			uid: 6005,
 			on: "receive",
 			selector: {
 				type: "any",
@@ -216,7 +217,7 @@ it("clears nested errors on unregistered collection edits and validates again on
 		},
 	]);
 	expect(saved.production?.lines[0]).toMatchObject({
-		uid: "own-production",
+		uid: 6001,
 		title: "Owned recipe",
 	});
 	expect(saved.artwork.alternatives).toEqual([
@@ -240,7 +241,7 @@ it("checks published Line ownership on Save without losing the draft or its save
 		readFn().form.setFieldValue("production", {
 			lines: [
 				{
-					uid: "local-line",
+					uid: 6003,
 					title: "Local recipe",
 					input: [],
 					outcome: {
@@ -256,11 +257,13 @@ it("checks published Line ownership on Save without losing the draft or its save
 	expect(readFn().validationIssues).toEqual([]);
 	const other = ItemSchema.parse({
 		...fixture.item,
-		uid: "other",
+		uid: 102,
+		conditions: [],
+		interval: undefined,
 		production: {
 			lines: [
 				{
-					uid: "local-line",
+					uid: 6003,
 					title: "Other recipe",
 					input: [],
 					outcome: {
@@ -278,8 +281,8 @@ it("checks published Line ownership on Save without losing the draft or its save
 		config: prepareGameConfigFn({
 			...serializeGameConfigFn(fixture.project.config),
 			items: {
-				water: fixture.item,
-				other,
+				[U.water]: fixture.item,
+				[other.uid]: other,
 			},
 		}),
 	};

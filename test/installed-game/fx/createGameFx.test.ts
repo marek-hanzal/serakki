@@ -32,9 +32,13 @@ import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrap
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
+import * as RuntimeIds from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
+import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
+import {
+	GameDirectoryTestUids as U,
+	testGameDirectoryConfig,
+} from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { installTestPngDecoder } from "~test/game-directory-support/fn/createTestPngBytes";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
@@ -127,7 +131,7 @@ const spawnWaterFn = async (game: Effect.Success<ReturnType<typeof createGameFx>
 	return game.requestFn({
 		op: "cheat.spawnItem",
 		payload: {
-			itemUid: "water",
+			itemUid: U.water,
 		},
 	});
 };
@@ -141,21 +145,21 @@ const createStorages = async (version = "1.0", introduction?: string) => {
 		title: testGameDirectoryConfig.meta.title,
 		version,
 		serakki: SerakkiAppVersion,
-		config: {
+		config: compileGameConfigFn({
 			...testGameDirectoryConfig,
 			meta: {
 				...testGameDirectoryConfig.meta,
 				introduction,
 			},
-		},
+		}),
 		resources: [
 			{
-				uid: "hero",
+				uid: U.hero,
 				type: "image",
 				url: "serakki://test/hero",
 			},
 			{
-				uid: "artwork:water",
+				uid: U.waterArtwork,
 				type: "artwork",
 				url: "serakki://test/asset-water",
 			},
@@ -298,7 +302,9 @@ describe("createGameFx", () => {
 			expect(Effect.runSync(preferences.readFx)).toBe(false);
 			const saved = storages.readSaved();
 			if (saved === null) throw new Error("Expected durable Entry acknowledgement.");
-			expect(Effect.runSync(decodeSerakkiSaveFx(saved)).state.entrySeen).toBe(true);
+			expect(Effect.runSync(decodeSerakkiSaveFx(saved)).checkpoint.state.entrySeen).toBe(
+				true,
+			);
 			expect(game.getStatusFn().lifecycle).toBe("closed");
 			expect(worker.terminated).toBe(true);
 			expect(game.getViewFn()).toBe(beforeEntry);
@@ -391,12 +397,15 @@ describe("createGameFx", () => {
 			expect(storages.readSaved()).toEqual(bytes);
 			const missingItemBytes = encodeJsonFn({
 				...saved,
-				state: {
-					...saved.state,
-					items: saved.state.items.map((item) => ({
-						...item,
-						itemUid: "missing",
-					})),
+				checkpoint: {
+					...saved.checkpoint,
+					state: {
+						...saved.checkpoint.state,
+						items: saved.checkpoint.state.items.map((item) => ({
+							...item,
+							itemUid: 999991,
+						})),
+					},
 				},
 			});
 			for (const rejected of [
@@ -526,7 +535,7 @@ describe("createGameFx", () => {
 				first.requestFn({
 					op: "cheat.spawnItem",
 					payload: {
-						itemUid: "water",
+						itemUid: U.water,
 					},
 				}),
 			).rejects.toMatchObject({
@@ -544,7 +553,7 @@ describe("createGameFx", () => {
 			const spawned = await first.requestFn({
 				op: "cheat.spawnItem",
 				payload: {
-					itemUid: "water",
+					itemUid: U.water,
 				},
 			});
 			await first.requestFn({
@@ -560,8 +569,8 @@ describe("createGameFx", () => {
 			const bytes = storages.readSaved();
 			if (bytes === null) throw new Error("Expected saved world.");
 			const saved = await Effect.runPromise(decodeSerakkiSaveFx(bytes));
-			expect(saved.state).not.toHaveProperty("simpleMode");
-			expect(saved.state.cheats).toEqual({
+			expect(saved.checkpoint.state).not.toHaveProperty("simpleMode");
+			expect(saved.checkpoint.state.cheats).toEqual({
 				everEnabled: true,
 				speedUpGameplay: true,
 			});
@@ -816,7 +825,7 @@ describe("createGameFx", () => {
 				saveStorage,
 			}),
 		);
-		const resourceUrl = game.getResourceUrlFn("artwork:water");
+		const resourceUrl = game.getResourceUrlFn(U.waterArtwork);
 		const spawned = await spawnWaterFn(game);
 
 		await expect(Effect.runPromise(game.disposeFx)).rejects.toMatchObject({
@@ -827,13 +836,13 @@ describe("createGameFx", () => {
 		expect(writes).toBe(1);
 		expect(storages.releaseResourcesFx).not.toHaveBeenCalled();
 		expect(diagnosticWrites.some(({ event }) => event === "session-ended")).toBe(false);
-		expect(game.getResourceUrlFn("artwork:water")).toBe(resourceUrl);
+		expect(game.getResourceUrlFn(U.waterArtwork)).toBe(resourceUrl);
 		expect(revokeObjectUrl).not.toHaveBeenCalled();
 		await expect(
 			game.requestFn({
 				op: "cheat.spawnItem",
 				payload: {
-					itemUid: "water",
+					itemUid: U.water,
 				},
 			}),
 		).rejects.toMatchObject({
@@ -853,14 +862,14 @@ describe("createGameFx", () => {
 			}),
 		]);
 		expect(revokeObjectUrl).not.toHaveBeenCalled();
-		expect(() => game.getResourceUrlFn("artwork:water")).toThrow(
-			"Game resource artwork:water is unavailable.",
+		expect(() => game.getResourceUrlFn(U.waterArtwork)).toThrow(
+			`Game resource ${U.waterArtwork} is unavailable.`,
 		);
 		const saved = storages.readSaved();
 		expect(saved).not.toBeNull();
 		if (saved === null) throw new Error("Expected the retried save bytes.");
 		const decoded = await Effect.runPromise(decodeSerakkiSaveFx(saved));
-		expect(decoded.state.items.map(({ id }) => id)).toContain(spawned.itemId);
+		expect(decoded.checkpoint.state.items.map(({ id }) => id)).toContain(spawned.itemId);
 	});
 
 	it("releases public game resources after explicit discard of a failed save", async () => {
@@ -899,8 +908,8 @@ describe("createGameFx", () => {
 			"installation:test",
 		]);
 		expect(revokeObjectUrl).not.toHaveBeenCalled();
-		expect(() => game.getResourceUrlFn("artwork:water")).toThrow(
-			"Game resource artwork:water is unavailable.",
+		expect(() => game.getResourceUrlFn(U.waterArtwork)).toThrow(
+			`Game resource ${U.waterArtwork} is unavailable.`,
 		);
 	});
 
@@ -910,7 +919,7 @@ describe("createGameFx", () => {
 			encodeJsonFn({
 				version: "not-a-version",
 				serakki: SerakkiAppVersion,
-				state: {},
+				checkpoint: {},
 			}),
 		);
 		const createObjectUrl = vi.spyOn(URL, "createObjectURL");
@@ -981,23 +990,37 @@ describe("createGameFx", () => {
 
 	it("identifies Current as the cause when its configured home is missing from State", async () => {
 		const storages = await createStorages();
-		const currentSpace = readSpaceInstanceIdFn({
-			spaceUid: "room-7",
-		});
+		const allocator = Effect.runSync(makeRuntimeIdAllocatorFx());
+		const currentSpace = Effect.runSync(allocator.issue);
 		const bytes = encodeSerakkiSaveFn({
 			version: storages.descriptor.version,
-			state: {
-				time: testGameDirectoryConfig.start.time,
-				cheats: {
-					everEnabled: false,
-					speedUpGameplay: false,
+			checkpoint: {
+				sequence: 0,
+				identityCursor: Effect.runSync(allocator.readCursor),
+				random: [
+					1,
+					2,
+					3,
+					4,
+				],
+				state: {
+					time: testGameDirectoryConfig.start.time,
+					cheats: {
+						everEnabled: false,
+						speedUpGameplay: false,
+					},
+					currentSpace,
+					spaces: [
+						{
+							id: currentSpace,
+							ownerId: 0,
+							creatingDef: U.room7,
+							activeDef: U.room7,
+						},
+					],
+					items: [],
+					jobs: [],
 				},
-				currentSpace,
-				spaceUidByInstance: {
-					[currentSpace]: "room-7",
-				},
-				items: [],
-				jobs: [],
 			},
 		});
 		storages.setSaved(bytes);
@@ -1050,7 +1073,6 @@ describe("createGameFx", () => {
 		() =>
 			Effect.gen(function* () {
 				const storages = yield* Effect.promise(() => createStorages());
-				const identityFx = yield* RuntimeIdentityFx;
 				const startEntered = yield* Deferred.make<void>();
 				const releaseStart = yield* Deferred.make<void>();
 				const writeFx = vi.fn(storages.saveStorage.writeFx);
@@ -1062,15 +1084,16 @@ describe("createGameFx", () => {
 						writeFx,
 					},
 				});
-				const transport = yield* createGameWorkerTransportFixtureFx().pipe(
-					Effect.provideService(
-						RuntimeIdentityFx,
+				const makeAllocatorFx = RuntimeIds.makeRuntimeIdAllocatorFx;
+				const allocation = vi
+					.spyOn(RuntimeIds, "makeRuntimeIdAllocatorFx")
+					.mockImplementationOnce((cursor) =>
 						Deferred.succeed(startEntered, undefined).pipe(
 							Effect.andThen(Deferred.await(releaseStart)),
-							Effect.andThen(identityFx),
+							Effect.andThen(makeAllocatorFx(cursor)),
 						),
-					),
-				);
+					);
+				const transport = yield* createGameWorkerTransportFixtureFx();
 				vi.stubGlobal("Worker", transport.Worker);
 				const fiber = yield* Effect.forkChild(loadFx);
 				yield* Effect.gen(function* () {
@@ -1080,7 +1103,9 @@ describe("createGameFx", () => {
 					expect(writeFx).not.toHaveBeenCalled();
 					expect(storages.readSaved()).toBeNull();
 				});
-				yield* Fiber.interrupt(fiber);
+				yield* Fiber.interrupt(fiber).pipe(
+					Effect.ensuring(Effect.sync(() => allocation.mockRestore())),
+				);
 				const exit = yield* Fiber.await(fiber);
 				expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
 				expect(storages.releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
@@ -1112,7 +1137,9 @@ describe("createGameFx", () => {
 					const bytes = storages.readSaved();
 					expect(bytes).not.toBeNull();
 					if (bytes === null) throw new Error("Expected initialized autosave bytes.");
-					expect((yield* decodeSerakkiSaveFx(bytes)).state.items).toHaveLength(1);
+					expect((yield* decodeSerakkiSaveFx(bytes)).checkpoint.state.items).toHaveLength(
+						1,
+					);
 				}).pipe(Effect.ensuring(reopened.disposeWithoutSaveFx.pipe(Effect.orDie)));
 			}),
 	);
@@ -1125,13 +1152,13 @@ describe("createGameFx", () => {
 				Effect.succeed([
 					{
 						...storages.descriptor,
-						config: {
+						config: compileGameConfigFn({
 							...testGameDirectoryConfig,
 							meta: {
 								...testGameDirectoryConfig.meta,
 								id: "wrong-package",
 							},
-						},
+						}),
 						resources: [],
 					},
 				]),

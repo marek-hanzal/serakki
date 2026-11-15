@@ -2,7 +2,11 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
-import { createExportHarnessFn } from "./exportStudioProjectFx.test/createExportHarnessFn";
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
+import {
+	createExportHarnessFn,
+	ExportTestUids as E,
+} from "./exportStudioProjectFx.test/createExportHarnessFn";
 
 describe("portable Studio source export", () => {
 	it("preserves originals, prepared siblings, unused audio and Notes even when the authored game cannot compile", async () => {
@@ -21,36 +25,36 @@ describe("portable Studio source export", () => {
 		);
 		expect(project.revision).toBe(fixture.project.revision);
 		expect(project.version).toEqual(fixture.project.version);
-		expect(project.config.resources.hero).toBe("missing-hero");
-		expect(project.notes["private-note"]).toMatchObject({
+		expect(project.config.resources.hero).toBe(E.missingHero);
+		expect(project.notes[E.note]).toMatchObject({
 			content: "Authoring plans",
 			resourceUids: [
-				"Hero Portrait",
+				E.hero,
 			],
 		});
 		const expectedBodies = new Map([
 			[
-				"image/Hero Portrait.avif",
+				`image/${E.hero}.avif`,
 				"hero-original",
 			],
 			[
-				"image/Hero Portrait.pack.avif",
+				`image/${E.hero}.pack.avif`,
 				"hero-prepared",
 			],
 			[
-				"artwork/item-water.avif",
+				`artwork/${U.waterArtwork}.avif`,
 				"water-original",
 			],
 			[
-				"artwork/item-water.pack.avif",
+				`artwork/${U.waterArtwork}.pack.avif`,
 				"water-prepared",
 			],
 			[
-				"music/unused-music.ogg",
+				`music/${E.music}.ogg`,
 				"music-original",
 			],
 			[
-				"sfx/click.ogg",
+				`sfx/${E.sfx}.ogg`,
 				"sfx-original",
 			],
 		]);
@@ -121,7 +125,7 @@ describe("portable Studio source export", () => {
 						...fixture.project.config,
 						start: {
 							...fixture.project.config.start,
-							currentSpaceUid: "another-room",
+							currentSpaceUid: E.changedSpace,
 						},
 					},
 				};

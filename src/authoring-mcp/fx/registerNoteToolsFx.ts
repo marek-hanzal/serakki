@@ -1,3 +1,5 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { readAuthoringTextResultFn } from "~/authoring-mcp/fn/readAuthoringTextResultFn";
 import {
 	type CallToolResult,
@@ -83,7 +85,7 @@ const NoteDetailInputSchema = z
 
 const CreateNoteInputSchema = z
 	.object({
-		token: IdSchema.describe(
+		token: OpaqueIdSchema.describe(
 			"The token from a current project read or successful authoring receipt.",
 		),
 		content: NoteContentSchema.describe("The complete Markdown note content."),
@@ -104,7 +106,7 @@ const CreateNoteInputSchema = z
 const noteMutationSchema = z
 	.object({
 		noteId: IdSchema.describe("The exact note ID returned by note_collection."),
-		token: IdSchema.describe(
+		token: OpaqueIdSchema.describe(
 			"The token from note_detail, note_collection, or a successful authoring receipt.",
 		),
 	})
@@ -146,10 +148,10 @@ const itemResourceMimeType = "application/json";
 // Preserve exact IDs, including JSON-escaped characters, in non-normalizing path segments.
 const encodeProjectResourceIdFn = (id: string) =>
 	encodeURIComponent(JSON.stringify(id).slice(1, -1));
-const readNoteResourceUriFn = (projectId: string, noteId: string) =>
-	`${noteResourceRoot}/p-${encodeProjectResourceIdFn(projectId)}/n-${encodeProjectResourceIdFn(noteId)}`;
-const readItemResourceUriFn = (projectId: string, itemUid: string) =>
-	`${itemResourceRoot}/p-${encodeProjectResourceIdFn(projectId)}/i-${encodeProjectResourceIdFn(itemUid)}`;
+const readNoteResourceUriFn = (projectId: string, noteId: number) =>
+	`${noteResourceRoot}/p-${encodeProjectResourceIdFn(projectId)}/n-${noteId}`;
+const readItemResourceUriFn = (projectId: string, itemUid: number) =>
+	`${itemResourceRoot}/p-${encodeProjectResourceIdFn(projectId)}/i-${itemUid}`;
 
 const readNoteResourceTextFn = (note: NoteSchema.Type) =>
 	note.itemUids.length === 0
@@ -295,7 +297,7 @@ const readNoteCollectionResultFn = (
 
 const readNoteFx = Effect.fn("readMcpNoteFx")(function* (
 	notes: ReadonlyArray<NoteSchema.Type>,
-	noteId: string,
+	noteId: number,
 ) {
 	const note = notes.find((candidate) => candidate.noteId === noteId);
 	if (note === undefined)
@@ -366,7 +368,7 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 					};
 				return {
 					resources: snapshot.notes.map(({ noteId }) => ({
-						name: noteId,
+						name: String(noteId),
 						uri: readNoteResourceUriFn(snapshot.projectId, noteId),
 					})),
 				};
@@ -416,14 +418,13 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 				typeof itemUid !== "string"
 			)
 				throw new ResourceNotFoundError(uri.href);
-			let uid: unknown;
-			try {
-				uid = JSON.parse(`"${decodeURIComponent(itemUid)}"`);
-			} catch {
+			const parsedUid = IdKeySchema.safeParse(itemUid);
+			if (
+				!parsedUid.success ||
+				uri.href !== readItemResourceUriFn(activeProjectId, parsedUid.data)
+			)
 				throw new ResourceNotFoundError(uri.href);
-			}
-			if (typeof uid !== "string" || uri.href !== readItemResourceUriFn(activeProjectId, uid))
-				throw new ResourceNotFoundError(uri.href);
+			const uid = parsedUid.data;
 
 			const epoch = readProjectContextEpochFn();
 			const snapshot = await runPromiseFn(

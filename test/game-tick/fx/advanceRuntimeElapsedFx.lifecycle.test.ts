@@ -1,3 +1,4 @@
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { Effect } from "effect";
 import { isMatching } from "ts-pattern";
 import { expect, it } from "vitest";
@@ -7,10 +8,10 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { timeConditions } from "~test/condition/support/timeConditions";
-import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
+import {
+	TickFailureTestUids as T,
+	createTickFailureTestConfig,
+} from "~test/game-tick/support/createTickFailureTestConfig";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -18,21 +19,20 @@ import { useGameFx } from "~test/support/useGameFx";
 
 it("publishes a temporary item's lifecycle only across boundaries exposing its identity", () => {
 	const base = createTickFailureTestConfig();
-	const production = base.items.forge.production;
+	const production = base.items[U.forge].production;
 	if (production === undefined) throw new Error("Expected producer fixture.");
 	const config = GameConfigSchema.parse({
 		...base,
 		counters: [
 			{
-				uid: "energy",
+				uid: 201,
 				title: "Energy",
 			},
 		],
 		items: {
 			...base.items,
-			forge: {
-				...timeConditions,
-				...base.items.forge,
+			[U.forge]: {
+				...base.items[U.forge],
 				production: {
 					...production,
 					lines: production.lines.map((line) => ({
@@ -41,12 +41,11 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 					})),
 				},
 			},
-			completionOutput: {
-				...timeConditions,
-				...base.items.completionOutput,
+			[T.completionOutput]: {
+				...base.items[T.completionOutput],
 				counters: [
 					{
-						uid: "energy",
+						uid: 201,
 						initial: 5,
 						min: 0,
 						max: 10,
@@ -54,7 +53,7 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 				],
 				interval: [
 					{
-						uid: "phase",
+						uid: 211,
 						intervalMs: 100,
 						type: "roll-set",
 						sets: [
@@ -66,7 +65,7 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 										outcome: [
 											{
 												type: "counter",
-												counterUid: "energy",
+												counterUid: 201,
 												delta: -1,
 											},
 											{
@@ -83,29 +82,23 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 		},
 	});
 	const run = (steps: readonly number[]) => {
-		let identity = 0;
 		return Effect.runSync(
 			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: "owner",
-					itemUid: "forge",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 0,
-							y: 0,
-						},
+				const owner = yield* spawnItemFx({
+					itemUid: U.forge,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
 					},
 				});
 				yield* startLineFx({
-					ownerItemId: "owner",
-					productionUid: "line:forge:run",
+					ownerItemId: owner.id,
+					productionUid: U.line,
 				});
 				expect((yield* readRuntimeFx()).jobs).toEqual([
 					expect.objectContaining({
-						ownerItemId: "owner",
+						ownerItemId: owner.id,
 						remainingMs: 100,
 					}),
 				]);
@@ -122,6 +115,7 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 					commits.push(transition);
 				}
 				return {
+					owner,
 					state: fromRuntimeFn({
 						runtime: yield* readRuntimeFx(),
 					}),
@@ -131,10 +125,6 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 				useGameFx({
 					config,
 				}),
-				Effect.provideService(
-					RuntimeIdentityFx,
-					Effect.sync(() => `lifecycle:${identity++}`),
-				),
 			),
 		);
 	};
@@ -148,8 +138,8 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 	expect(grouped.state).toEqual(split.state);
 	expect(split.state.items).toMatchObject([
 		{
-			id: "owner",
-			itemUid: "forge",
+			id: split.owner.id,
+			itemUid: U.forge,
 		},
 	]);
 	expect(split.state.jobs).toEqual([]);
@@ -159,7 +149,7 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 		isMatching(
 			{
 				type: "item:spawned",
-				itemUid: "completionOutput",
+				itemUid: T.completionOutput,
 			},
 			event,
 		),
@@ -169,8 +159,8 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 		{
 			type: "counter:changed",
 			itemId: spawned.itemId,
-			itemUid: "completionOutput",
-			counterUid: "energy",
+			itemUid: T.completionOutput,
+			counterUid: 201,
 			previous: {
 				min: 0,
 				max: 10,
@@ -189,7 +179,7 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 				type: "item:removed",
 				snapshot: expect.objectContaining({
 					item: expect.objectContaining({
-						uid: "completionOutput",
+						uid: T.completionOutput,
 					}),
 				}),
 			}),

@@ -1,8 +1,7 @@
+import { useStudioUidCreation } from "~/authoring-session/ui/useStudioUidCreation";
 import { useContext, useLayoutEffect, useRef, useState } from "react";
-import { Effect } from "effect";
 import { match } from "ts-pattern";
 import { GitBranch } from "lucide-react";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { editConditionTreeFn } from "~/condition/fn/editConditionTreeFn";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
@@ -15,7 +14,6 @@ import {
 	readRuleLabelFn,
 	readRuleQueryModeFn,
 } from "~/rule/ui/RuleFields";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { readStudioFormValidationIssuesFn } from "~/studio-control/fn/readStudioFormValidationIssuesFn";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
@@ -26,21 +24,19 @@ import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 
-const freshUidFn = () =>
-	RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx));
-
 const selectionFn = (node: ConditionSchema.Node, keys: WeakMap<RuleSchema.Type, object>) =>
 	node.type === "group" ? node.uid : (keys.get(node) ?? node);
 
 const copyNodeFn = (
 	node: ConditionSchema.Node,
 	queryModes: WeakMap<RuleSchema.Type, RuleFields.QueryMode>,
+	freshUidFn: () => number,
 ): ConditionSchema.Node => {
 	if (node.type === "group")
 		return {
 			...node,
 			uid: freshUidFn(),
-			children: node.children.map((child) => copyNodeFn(child, queryModes)),
+			children: node.children.map((child) => copyNodeFn(child, queryModes, freshUidFn)),
 		};
 	const copy = structuredClone(node);
 	const mode = queryModes.get(node);
@@ -64,15 +60,18 @@ export const ConditionFields = ({
 	readonly openLabel?: string;
 	readonly openAction?: string;
 	readonly ownerItem?: ConditionTree.OwnerItem;
-	readonly ruleSetUid?: string;
+	readonly ruleSetUid?: number;
 	readonly validationIssues: readonly StudioFormValidationIssue[];
 	readonly onChangeFn: (value: ConditionSchema.Type) => void;
 }) => {
+	const creation = useStudioUidCreation();
+	const currentValue = useRef(value);
+	currentValue.current = value;
 	const panels = useContext(StudioFormPanelsContext);
 	const { submissionAttempts, conditionRuleKeys } = useLineAuthoring();
 	const localKeys = useRef(new WeakMap<RuleSchema.Type, object>());
 	const keys = conditionRuleKeys ?? localKeys.current;
-	const [selected, setSelectedFn] = useState<string | object | undefined>(ruleSetUid);
+	const [selected, setSelectedFn] = useState<number | object | undefined>(ruleSetUid);
 	const [visit, setVisitFn] = useState(0);
 	const queryModes = useRef(new WeakMap<RuleSchema.Type, RuleFields.QueryMode>());
 	const handledAttempt = useRef<number | undefined>(undefined);
@@ -138,7 +137,11 @@ export const ConditionFields = ({
 			node,
 		});
 	};
-	const onActionFn = (index: number, action: ConditionTree.Action) => {
+	const applyActionFn = (
+		index: number,
+		action: ConditionTree.Action,
+		freshUidFn: () => number,
+	) => {
 		const entry = rows[index];
 		const { node, path } = entry;
 		match(action)
@@ -178,7 +181,7 @@ export const ConditionFields = ({
 				changeAtFn(path, {
 					type: "duplicate",
 					uid: freshUidFn(),
-					node: copyNodeFn(node, queryModes.current),
+					node: copyNodeFn(node, queryModes.current, freshUidFn),
 				}),
 			)
 			.with("remove", () =>
@@ -196,22 +199,54 @@ export const ConditionFields = ({
 			.exhaustive();
 	};
 
+	const onActionFn = (index: number, action: ConditionTree.Action) => {
+		const count = match(action)
+			.with("indent", () => 2)
+			.with(
+				"duplicate",
+				() =>
+					1 +
+					readConditionNodesFn(rows[index].node).filter(
+						({ node }) => node.type === "group",
+					).length,
+			)
+			.with("outdent", "remove", () => 1)
+			.with("negate", "up", "down", () => 0)
+			.exhaustive();
+		if (count === 0)
+			return applyActionFn(index, action, () => {
+				throw new Error("This Condition edit does not create an identity.");
+			});
+		void creation.createManyFn(count, (uids) => {
+			if (currentValue.current !== value) return;
+			const pending = uids.values();
+			applyActionFn(index, action, () => {
+				const uid = pending.next().value;
+				if (uid === undefined)
+					throw new Error("Condition edit exhausted its UID reservation.");
+				return uid;
+			});
+		});
+	};
+
 	const addOptions = readRuleAddOptionsFn((rule, mode) => {
-		if (mode !== undefined) queryModes.current.set(rule, mode);
-		if (value === undefined) {
-			onChangeFn({
-				uid: freshUidFn(),
-				title: readRuleLabelFn(rule, mode),
-				root: rule,
-			});
-		} else {
-			changeAtFn([], {
-				type: "append",
-				rule,
-				uid: freshUidFn(),
-			});
-		}
-		selectFn(rule);
+		return creation.createFn((uid) => {
+			if (currentValue.current !== value) return false;
+			if (mode !== undefined) queryModes.current.set(rule, mode);
+			if (value === undefined)
+				onChangeFn({
+					uid,
+					title: readRuleLabelFn(rule, mode),
+					root: rule,
+				});
+			else
+				changeAtFn([], {
+					type: "append",
+					rule,
+					uid,
+				});
+			selectFn(rule);
+		});
 	});
 	const treeFn = (onEditFn: (index: number) => void, canNavigateFn?: () => boolean) => (
 		<ConditionTree
@@ -243,10 +278,11 @@ export const ConditionFields = ({
 			{empty ? (
 				<StudioAddChoiceOptions
 					options={addOptions}
-					onChooseFn={(option) => {
+					onChooseFn={async (option) => {
 						if (!canNavigateFn()) return;
+						const accepted = await option.onSelectFn();
+						if (accepted === false || !canNavigateFn()) return;
 						onEditFn(0);
-						option.onSelectFn();
 					}}
 				/>
 			) : (
@@ -329,7 +365,9 @@ export const ConditionFields = ({
 					appendOptions={addOptions}
 					addChoiceTitle="Add a Rule"
 					focusRequest={focusRequest}
-					error={readStudioFormValidationErrorFn(validationIssues, "root")}
+					error={
+						creation.error ?? readStudioFormValidationErrorFn(validationIssues, "root")
+					}
 					onSelectFn={(index) => {
 						if (rows[index] !== undefined) selectFn(rows[index].node);
 					}}

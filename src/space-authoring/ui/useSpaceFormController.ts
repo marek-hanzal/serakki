@@ -4,7 +4,7 @@ import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavig
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProjectSourceFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { Cause, Effect, Exit, Option } from "effect";
+import { Cause, Exit, Option } from "effect";
 import { readProjectCommandFailureFn } from "~/project-authoring/fn/readProjectCommandFailureFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
@@ -19,7 +19,6 @@ import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useStudioUnsavedChangesRegistration } from "~/authoring-session/ui/useStudioUnsavedChangesRegistration";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
@@ -44,17 +43,21 @@ export namespace useSpaceFormController {
 		readonly issues: ReadonlyArray<StudioFormValidationIssue>;
 	}
 	export interface Props {
+		readonly newUid?: number;
 		readonly space?: SpaceSchema.Type;
-		readonly onSavedFn: (uid: string) => void | Promise<void>;
+		readonly onSavedFn: (uid: number) => void | Promise<void>;
 	}
 }
 
-const readSpaceSaveValueFn = (value: SpaceSchema.Type) => {
-	return {
-		...value,
-		board: readSpaceSaveBoardFn(value),
-	};
-};
+const readSpaceSaveValueFn = (value: SpaceSchema.Type): SpaceSchema.Type => ({
+	uid: value.uid,
+	title: value.title,
+	atmosphereUid: value.atmosphereUid,
+	width: value.width,
+	height: value.height,
+	mask: value.mask,
+	board: readSpaceSaveBoardFn(value),
+});
 
 const readSpaceSchemaIssuesFn = (error: z.ZodError, candidate: unknown) =>
 	readOutcomeSchemaIssuesFn(error.issues, candidate);
@@ -62,24 +65,27 @@ const readSpaceSchemaIssuesFn = (error: z.ZodError, candidate: unknown) =>
 /** One revision-pinned space draft; admitted persistence outlives its mounted form. */
 export const useSpaceFormController = ({
 	space,
+	newUid,
 	onSavedFn,
 }: useSpaceFormController.Props): useSpaceFormController.Output => {
 	const studioEntry = useStudioEntry();
 
 	const project = useStudioProject();
-	const [initial] = useState(() => ({
-		isNew: space === undefined,
-		value: space ?? {
-			uid: RendererRuntime.runSync(
-				Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
-			),
-			title: "",
-			atmosphereUid: "",
-			...project.config.meta.defaultSpaceSize,
-			board: [],
-			mask: [],
-		},
-	}));
+	const [initial] = useState(() => {
+		const uid = space?.uid ?? newUid;
+		if (uid === undefined) throw new Error("New Space routes require a reserved UID.");
+		return {
+			isNew: space === undefined,
+			value: space ?? {
+				uid,
+				title: "",
+				atmosphereUid: project.config.atmospheres[0]?.uid ?? 0,
+				...project.config.meta.defaultSpaceSize,
+				board: [],
+				mask: [],
+			},
+		};
+	});
 	const { canActFn } = useStudioFormNavigation({
 		projectId: project.projectId,
 		identity: `space:${initial.value.uid}:${initial.isNew}`,
@@ -246,18 +252,19 @@ export const useSpaceFormController = ({
 								reason: "invalid-config",
 								message: issues[0]?.message ?? "Space references are invalid.",
 							});
+						const authored = serializeGameConfigFn(fresh.config);
 						const exit = await RendererRuntime.runPromiseExit(
 							saveProjectConfigFx({
 								projectId: project.projectId,
 								expectedRevision: token,
 								config: {
-									...serializeGameConfigFn(fresh.config),
+									...authored,
 									spaces: initial.isNew
 										? [
-												...(fresh.config.spaces ?? []),
+												...authored.spaces,
 												parsed.data,
 											]
-										: (fresh.config.spaces ?? []).map((entry) =>
+										: authored.spaces.map((entry) =>
 												entry.uid === value.uid ? parsed.data : entry,
 											),
 								},

@@ -9,19 +9,19 @@
 			}
 		},
 		"resources": {
-			"hero": "image:fixture"
+			"hero": 23
 		},
 		"cursors": {},
 		"materials": [
 			{
-				"uid": "material:fixture",
+				"uid": 5,
 				"title": "Fixture",
-				"artworkUid": "artwork:fixture"
+				"artworkUid": 24
 			}
 		],
 		"atmospheres": [
 			{
-				"uid": "atmosphere:fixture",
+				"uid": 6,
 				"title": "Fixture",
 				"lighting": {
 					"shadowCapacity": 1,
@@ -31,36 +31,36 @@
 		],
 		"spaces": [
 			{
-				"uid": "home",
+				"uid": 7,
 				"title": "home",
-				"atmosphereUid": "atmosphere:fixture",
+				"atmosphereUid": 6,
 				"width": 7,
 				"height": 1,
 				"mask": [],
 				"board": []
 			},
 			{
-				"uid": "remote",
+				"uid": 8,
 				"title": "remote",
-				"atmosphereUid": "atmosphere:fixture",
+				"atmosphereUid": 6,
 				"width": 1,
 				"height": 1,
 				"mask": [],
 				"board": []
 			},
 			{
-				"uid": "room",
+				"uid": 9,
 				"title": "room",
-				"atmosphereUid": "atmosphere:fixture",
+				"atmosphereUid": 6,
 				"width": 1,
 				"height": 1,
 				"mask": [],
 				"board": []
 			},
 			{
-				"uid": "old",
+				"uid": 10,
 				"title": "old",
-				"atmosphereUid": "atmosphere:fixture",
+				"atmosphereUid": 6,
 				"width": 1,
 				"height": 1,
 				"mask": [],
@@ -69,27 +69,27 @@
 		],
 		"start": {
 			"time": 720,
-			"currentSpaceUid": "home",
+			"currentSpaceUid": 7,
 			"initialSpaceUids": [
-				"home",
-				"remote",
-				"old"
+				7,
+				8,
+				10
 			]
 		},
 		"items": {
-			"forge": {
-				"uid": "forge",
+			"11": {
+				"uid": 11,
 				"title": "forge",
 				"ui": "detail",
 				"trigger": "open",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "material:fixture"
+					"materialUid": 5
 				},
 				"conditions": [],
 				"counters": [
 					{
-						"uid": "charge",
+						"uid": 1,
 						"initial": 5.4,
 						"min": 5.2,
 						"max": 10
@@ -98,7 +98,7 @@
 				"production": {
 					"lines": [
 						{
-							"uid": "paid",
+							"uid": 12,
 							"title": "paid",
 							"input": [
 								{
@@ -108,7 +108,7 @@
 										"distance": "any",
 										"selector": {
 											"type": "group",
-											"groupUid": "A"
+											"groupUid": 2
 										}
 									}
 								},
@@ -119,7 +119,7 @@
 										"distance": "any",
 										"selector": {
 											"type": "group",
-											"groupUid": "B"
+											"groupUid": 3
 										}
 									}
 								},
@@ -130,7 +130,7 @@
 										"distance": "any",
 										"selector": {
 											"type": "group",
-											"groupUid": "C"
+											"groupUid": 4
 										}
 									}
 								}
@@ -143,7 +143,7 @@
 							}
 						},
 						{
-							"uid": "poor",
+							"uid": 13,
 							"title": "poor",
 							"input": [
 								{
@@ -151,7 +151,7 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "a"
+											"itemUid": 17
 										},
 										"distance": "any"
 									},
@@ -166,7 +166,7 @@
 							}
 						},
 						{
-							"uid": "instant",
+							"uid": 14,
 							"title": "instant",
 							"input": [],
 							"runtimeMs": 0,
@@ -179,19 +179,19 @@
 					]
 				}
 			},
-			"unbounded-forge": {
-				"uid": "unbounded-forge",
+			"15": {
+				"uid": 15,
 				"title": "unbounded-forge",
 				"ui": "action",
 				"trigger": "action",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "material:fixture"
+					"materialUid": 5
 				},
 				"conditions": [],
 				"counters": [
 					{
-						"uid": "charge",
+						"uid": 1,
 						"initial": -999999.9,
 						"max": 0
 					}
@@ -199,7 +199,7 @@
 				"production": {
 					"lines": [
 						{
-							"uid": "open",
+							"uid": 16,
 							"title": "open",
 							"input": [],
 							"runtimeMs": 50,
@@ -212,25 +212,25 @@
 					]
 				}
 			},
-			"a": {
-				"uid": "a",
+			"17": {
+				"uid": 17,
 				"title": "a",
 				"ui": "detail",
 				"trigger": "open",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "material:fixture"
+					"materialUid": 5
 				},
 				"conditions": [],
 				"groups": [
-					"A",
-					"B",
-					"C"
+					2,
+					3,
+					4
 				],
 				"production": {
 					"lines": [
 						{
-							"uid": "a-idle",
+							"uid": 18,
 							"title": "a-idle",
 							"input": [],
 							"runtimeMs": 1000,
@@ -243,55 +243,55 @@
 					]
 				}
 			},
-			"b": {
-				"uid": "b",
+			"19": {
+				"uid": 19,
 				"title": "b",
 				"ui": "detail",
 				"trigger": "open",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "material:fixture"
+					"materialUid": 5
 				},
 				"conditions": [],
 				"groups": [
-					"A"
+					2
 				],
 				"production": {
 					"lines": []
 				}
 			},
-			"c": {
-				"uid": "c",
+			"20": {
+				"uid": 20,
 				"title": "c",
 				"ui": "detail",
 				"trigger": "open",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "material:fixture"
+					"materialUid": 5
 				},
 				"conditions": [],
 				"groups": [
-					"B",
-					"C"
+					3,
+					4
 				],
 				"production": {
 					"lines": []
 				}
 			},
-			"tool": {
-				"uid": "tool",
+			"21": {
+				"uid": 21,
 				"title": "tool",
 				"ui": "detail",
 				"trigger": "open",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "material:fixture"
+					"materialUid": 5
 				},
 				"conditions": [],
 				"production": {
 					"lines": [
 						{
-							"uid": "tool-idle",
+							"uid": 22,
 							"title": "tool-idle",
 							"input": [],
 							"runtimeMs": 1000,
@@ -307,236 +307,278 @@
 		},
 		"counters": [
 			{
-				"uid": "charge",
+				"uid": 1,
 				"title": "Charge"
 			}
 		],
 		"groups": [
 			{
-				"uid": "A",
+				"uid": 2,
 				"title": "A"
 			},
 			{
-				"uid": "B",
+				"uid": 3,
 				"title": "B"
 			},
 			{
-				"uid": "C",
+				"uid": 4,
 				"title": "C"
 			}
 		]
 	},
-	"state": {
-		"time": 720,
-		"entrySeen": false,
-		"cheats": {
-			"everEnabled": false,
-			"speedUpGameplay": false
-		},
-		"currentSpace": "[\"inventory\",\"interior-owner\",\"room\"]",
-		"previousSpace": "[\"global\",\"old\"]",
-		"spaceUidByInstance": {
-			"[\"global\",\"home\"]": "home",
-			"[\"global\",\"remote\"]": "remote",
-			"[\"global\",\"old\"]": "old",
-			"[\"inventory\",\"material:a\",\"room\"]": "room",
-			"[\"inventory\",\"interior-owner\",\"room\"]": "room",
-			"[\"inventory\",\"peer\",\"room\"]": "room"
-		},
-		"atmosphereBySpace": {
-			"[\"global\",\"home\"]": {
-				"atmosphereUid": "atmosphere:fixture"
-			},
-			"[\"global\",\"remote\"]": {
-				"atmosphereUid": "atmosphere:fixture"
-			},
-			"[\"global\",\"old\"]": {
-				"atmosphereUid": "atmosphere:fixture"
-			},
-			"[\"inventory\",\"material:a\",\"room\"]": {
-				"atmosphereUid": "atmosphere:fixture"
-			},
-			"[\"inventory\",\"interior-owner\",\"room\"]": {
-				"atmosphereUid": "atmosphere:fixture"
-			},
-			"[\"inventory\",\"peer\",\"room\"]": {
-				"atmosphereUid": "atmosphere:fixture"
-			}
-		},
-		"items": [
-			{
-				"id": "producer",
-				"itemUid": "forge",
-				"location": {
-					"space": "[\"global\",\"home\"]",
-					"position": {
-						"x": 0,
-						"y": 0
-					}
-				},
-				"counters": {
-					"charge": {
-						"value": 5.4,
-						"min": 5.2,
-						"max": 10
-					}
-				}
-			},
-			{
-				"id": "material:a",
-				"itemUid": "a",
-				"location": {
-					"space": "[\"global\",\"home\"]",
-					"position": {
-						"x": 1,
-						"y": 0
-					}
-				},
-				"inventories": {
-					"room": "[\"inventory\",\"material:a\",\"room\"]"
-				}
-			},
-			{
-				"id": "material:b",
-				"itemUid": "b",
-				"location": {
-					"space": "[\"global\",\"home\"]",
-					"position": {
-						"x": 2,
-						"y": 0
-					}
-				}
-			},
-			{
-				"id": "material:c",
-				"itemUid": "c",
-				"location": {
-					"space": "[\"global\",\"home\"]",
-					"position": {
-						"x": 3,
-						"y": 0
-					}
-				}
-			},
-			{
-				"id": "peer",
-				"itemUid": "tool",
-				"location": {
-					"space": "[\"global\",\"home\"]",
-					"position": {
-						"x": 4,
-						"y": 0
-					}
-				},
-				"inventories": {
-					"room": "[\"inventory\",\"peer\",\"room\"]"
-				}
-			},
-			{
-				"id": "busy-material",
-				"itemUid": "a",
-				"location": {
-					"space": "[\"global\",\"old\"]",
-					"position": {
-						"x": 0,
-						"y": 0
-					}
-				}
-			},
-			{
-				"id": "minimum-owner",
-				"itemUid": "unbounded-forge",
-				"location": {
-					"space": "[\"global\",\"home\"]",
-					"position": {
-						"x": 6,
-						"y": 0
-					}
-				},
-				"counters": {
-					"charge": {
-						"value": -999999.9,
-						"max": 0
-					}
-				}
-			},
-			{
-				"id": "remote-material",
-				"itemUid": "a",
-				"location": {
-					"space": "[\"global\",\"remote\"]",
-					"position": {
-						"x": 0,
-						"y": 0
-					}
-				}
-			},
-			{
-				"id": "interior-owner",
-				"itemUid": "tool",
-				"location": {
-					"space": "[\"inventory\",\"material:a\",\"room\"]",
-					"position": {
-						"x": 0,
-						"y": 0
-					}
-				},
-				"inventories": {
-					"room": "[\"inventory\",\"interior-owner\",\"room\"]"
-				}
-			},
-			{
-				"id": "nested-item",
-				"itemUid": "tool",
-				"location": {
-					"space": "[\"inventory\",\"interior-owner\",\"room\"]",
-					"position": {
-						"x": 0,
-						"y": 0
-					}
-				}
-			},
-			{
-				"id": "peer-interior",
-				"itemUid": "tool",
-				"location": {
-					"space": "[\"inventory\",\"peer\",\"room\"]",
-					"position": {
-						"x": 0,
-						"y": 0
-					}
-				}
-			}
+	"checkpoint": {
+		"sequence": 0,
+		"identityCursor": 32,
+		"random": [
+			1,
+			2,
+			3,
+			4
 		],
-		"jobs": [
-			{
-				"id": "material-job",
-				"ownerItemId": "material:a",
-				"productionUid": "a-idle",
-				"durationMs": 1000,
-				"remainingMs": 700
+		"state": {
+			"time": 720,
+			"entrySeen": false,
+			"cheats": {
+				"everEnabled": false,
+				"speedUpGameplay": false
 			},
-			{
-				"id": "interior-job",
-				"ownerItemId": "interior-owner",
-				"productionUid": "tool-idle",
-				"durationMs": 1000,
-				"remainingMs": 400
+			"currentSpace": 5,
+			"previousSpace": 3,
+			"atmosphereBySpace": {
+				"1": {
+					"atmosphereUid": 6
+				},
+				"2": {
+					"atmosphereUid": 6
+				},
+				"3": {
+					"atmosphereUid": 6
+				},
+				"4": {
+					"atmosphereUid": 6
+				},
+				"5": {
+					"atmosphereUid": 6
+				},
+				"6": {
+					"atmosphereUid": 6
+				}
 			},
-			{
-				"id": "busy-job",
-				"ownerItemId": "busy-material",
-				"productionUid": "a-idle",
-				"durationMs": 1000,
-				"remainingMs": 700
-			},
-			{
-				"id": "peer-job",
-				"ownerItemId": "peer-interior",
-				"productionUid": "tool-idle",
-				"durationMs": 1000,
-				"remainingMs": 300
-			}
-		]
+			"items": [
+				{
+					"id": 25,
+					"itemUid": 11,
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 0,
+							"y": 0
+						}
+					},
+					"counters": {
+						"1": {
+							"value": 5.4,
+							"min": 5.2,
+							"max": 10
+						}
+					},
+					"revision": 26
+				},
+				{
+					"id": 11,
+					"itemUid": 17,
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 1,
+							"y": 0
+						}
+					},
+					"revision": 12
+				},
+				{
+					"id": 13,
+					"itemUid": 19,
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 2,
+							"y": 0
+						}
+					},
+					"revision": 14
+				},
+				{
+					"id": 15,
+					"itemUid": 20,
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 3,
+							"y": 0
+						}
+					},
+					"revision": 16
+				},
+				{
+					"id": 21,
+					"itemUid": 21,
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 4,
+							"y": 0
+						}
+					},
+					"revision": 22
+				},
+				{
+					"id": 7,
+					"itemUid": 17,
+					"location": {
+						"space": 3,
+						"position": {
+							"x": 0,
+							"y": 0
+						}
+					},
+					"revision": 8
+				},
+				{
+					"id": 17,
+					"itemUid": 15,
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 6,
+							"y": 0
+						}
+					},
+					"counters": {
+						"1": {
+							"value": -999999.9,
+							"max": 0
+						}
+					},
+					"revision": 18
+				},
+				{
+					"id": 27,
+					"itemUid": 17,
+					"location": {
+						"space": 2,
+						"position": {
+							"x": 0,
+							"y": 0
+						}
+					},
+					"revision": 28
+				},
+				{
+					"id": 9,
+					"itemUid": 21,
+					"location": {
+						"space": 4,
+						"position": {
+							"x": 0,
+							"y": 0
+						}
+					},
+					"revision": 10
+				},
+				{
+					"id": 19,
+					"itemUid": 21,
+					"location": {
+						"space": 5,
+						"position": {
+							"x": 0,
+							"y": 0
+						}
+					},
+					"revision": 20
+				},
+				{
+					"id": 23,
+					"itemUid": 21,
+					"location": {
+						"space": 6,
+						"position": {
+							"x": 0,
+							"y": 0
+						}
+					},
+					"revision": 24
+				}
+			],
+			"jobs": [
+				{
+					"id": 31,
+					"ownerItemId": 11,
+					"productionUid": 18,
+					"durationMs": 1000,
+					"remainingMs": 700
+				},
+				{
+					"id": 30,
+					"ownerItemId": 9,
+					"productionUid": 22,
+					"durationMs": 1000,
+					"remainingMs": 400
+				},
+				{
+					"id": 29,
+					"ownerItemId": 7,
+					"productionUid": 18,
+					"durationMs": 1000,
+					"remainingMs": 700
+				},
+				{
+					"id": 32,
+					"ownerItemId": 23,
+					"productionUid": 22,
+					"durationMs": 1000,
+					"remainingMs": 300
+				}
+			],
+			"spaces": [
+				{
+					"id": 1,
+					"ownerId": 0,
+					"creatingDef": 7,
+					"activeDef": 7
+				},
+				{
+					"id": 2,
+					"ownerId": 0,
+					"creatingDef": 8,
+					"activeDef": 8
+				},
+				{
+					"id": 3,
+					"ownerId": 0,
+					"creatingDef": 10,
+					"activeDef": 10
+				},
+				{
+					"id": 4,
+					"ownerId": 11,
+					"creatingDef": 9,
+					"activeDef": 9
+				},
+				{
+					"id": 5,
+					"ownerId": 9,
+					"creatingDef": 9,
+					"activeDef": 9
+				},
+				{
+					"id": 6,
+					"ownerId": 21,
+					"creatingDef": 9,
+					"activeDef": 9
+				}
+			]
+		}
 	}
 }

@@ -112,9 +112,10 @@ it("terminates obsolete compilation before a replacement publication runs, using
 		const project = projectFn(
 			[],
 			[
-				"A",
+				101,
 			],
 		);
+		requireConfigItem(project.config, 101).title = "A";
 		const old = Effect.runPromise(owner.publishFx(project), {
 			signal: controller.signal,
 		}).then(
@@ -127,7 +128,7 @@ it("terminates obsolete compilation before a replacement publication runs, using
 		controller.abort();
 		expect(await old).toBe("cancelled");
 		const replacement = structuredClone(project);
-		requireConfigItem(replacement.config, "A").title = "After";
+		requireConfigItem(replacement.config, 101).title = "After";
 		const current = Effect.runPromise(owner.publishFx(replacement).pipe(Effect.exit));
 		await vi.waitFor(() =>
 			expect(
@@ -142,9 +143,9 @@ it("terminates obsolete compilation before a replacement publication runs, using
 		expect(obsolete.received).toEqual([]);
 		const published = await current;
 		if (!Exit.isSuccess(published)) throw new Error("Replacement publication failed.");
-		const query = readItemConnectionQueryFn("A", "all");
+		const query = readItemConnectionQueryFn(101, "all");
 		const first = await Effect.runPromise(published.value.queryFx(query));
-		expect(first.nodes.find((node) => node.id === "item:A")?.title).toBe("After");
+		expect(first.nodes.find((node) => node.id === "item:101")?.title).toBe("After");
 		expect(await Effect.runPromise(published.value.queryFx(query))).toEqual(first);
 		expect(workers).toHaveLength(2);
 		expect(workers[1]?.sent.filter((request) => request.kind === "publish")).toHaveLength(1);

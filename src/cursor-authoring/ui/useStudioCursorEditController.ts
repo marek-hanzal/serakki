@@ -1,3 +1,4 @@
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Cause } from "effect";
 import { useCallback, useState } from "react";
@@ -33,7 +34,7 @@ export namespace useStudioCursorEditController {
 		readonly canSave: boolean;
 		readonly error?: unknown;
 		readonly confirmation?: useStudioDraftSession.Confirmation;
-		readonly setArtworkFn: (artwork: string) => void;
+		readonly setArtworkFn: (artwork: IdSchema.Type) => void;
 		readonly setHotspotFn: (hotspotX: number, hotspotY: number) => void;
 		readonly saveFn: () => Promise<boolean>;
 		readonly discardFn: () => Promise<void>;
@@ -239,7 +240,7 @@ export const useStudioCursorEditController = ({
 		confirmation: session.confirmation,
 		setArtworkFn: (artwork) =>
 			changeFn(
-				artwork === ""
+				artwork === 0
 					? undefined
 					: {
 							artwork,

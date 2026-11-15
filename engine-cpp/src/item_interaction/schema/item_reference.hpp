@@ -8,12 +8,12 @@
 namespace serakki {
 class GameConfig;
 struct BoardItemReference {
-    IdentityText item_id;
+    RuntimeId item_id{};
     Symbol item_uid;
     BoardLocation location;
 };
 struct ExactItemReference {
-    IdentityText item_id, revision;
+    RuntimeId item_id{}, revision{};
 };
 using ItemCommandReference = std::variant<BoardItemReference, ExactItemReference>;
 [[nodiscard]] ItemCommandReference

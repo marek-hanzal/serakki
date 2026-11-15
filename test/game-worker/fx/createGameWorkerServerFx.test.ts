@@ -1,9 +1,47 @@
 import { Deferred, Effect } from "effect";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import type { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
+
+// Runtime IDs are synchronous. Pause the real store's admitted callback, retaining its lock and assignment.
+const writeGate = vi.hoisted(
+	(): {
+		beforeUpdateFx: Effect.Effect<void> | undefined;
+	} => ({
+		beforeUpdateFx: undefined,
+	}),
+);
+vi.mock("~/game-runtime/fx/makeRuntimeStoreFx", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("~/game-runtime/fx/makeRuntimeStoreFx")>();
+	return {
+		...actual,
+		makeRuntimeStoreFx: (...args: Parameters<typeof actual.makeRuntimeStoreFx>) =>
+			actual.makeRuntimeStoreFx(...args).pipe(
+				Effect.map(
+					(store) =>
+						({
+							...store,
+							modifyEffectFx: (updateFx, onCommitFn) =>
+								store.modifyEffectFx(
+									(before) =>
+										Effect.gen(function* () {
+											yield* writeGate.beforeUpdateFx ?? Effect.void;
+											return yield* updateFx(before);
+										}),
+									onCommitFn,
+								),
+						}) satisfies RuntimeStoreFx.Service,
+				),
+			),
+	};
+});
+beforeEach(() => {
+	writeGate.beforeUpdateFx = undefined;
+});
 
 type Message = GameWorkerProtocolSchema.Type;
 type View = Extract<
@@ -77,21 +115,13 @@ describe("createGameWorkerServerFx", () => {
 		const entered = Deferred.makeUnsafe<void>();
 		const release = Deferred.makeUnsafe<void>();
 		let blocked = false;
-		let identity = 0;
-		const fixture = await Effect.runPromise(
-			createGameWorkerServerFixtureFx().pipe(
-				Effect.provideService(
-					RuntimeIdentityFx,
-					Effect.gen(function* () {
-						if (blocked) {
-							yield* Deferred.succeed(entered, undefined);
-							yield* Deferred.await(release);
-						}
-						return `identity:${++identity}`;
-					}),
-				),
-			),
-		);
+		writeGate.beforeUpdateFx = Effect.gen(function* () {
+			if (blocked) {
+				yield* Deferred.succeed(entered, undefined);
+				yield* Deferred.await(release);
+			}
+		});
+		const fixture = await Effect.runPromise(createGameWorkerServerFixtureFx());
 		try {
 			await fixture.openFn();
 			await fixture.requestFn({
@@ -101,7 +131,7 @@ describe("createGameWorkerServerFx", () => {
 			const spawn = await fixture.requestFn({
 				op: "cheat.spawnItem",
 				payload: {
-					itemUid: "water",
+					itemUid: U.water,
 				},
 			});
 			const board = await fixture.requestFn({
@@ -187,22 +217,16 @@ describe("createGameWorkerServerFx", () => {
 		const entered = Deferred.makeUnsafe<void>();
 		const release = Deferred.makeUnsafe<void>();
 		let blocked = false;
-		let identity = 0;
+		writeGate.beforeUpdateFx = Effect.gen(function* () {
+			if (blocked) {
+				yield* Deferred.succeed(entered, undefined);
+				yield* Deferred.await(release);
+			}
+		});
 		const fixture = await Effect.runPromise(
 			createGameWorkerServerFixtureFx({
 				autoAck: false,
-			}).pipe(
-				Effect.provideService(
-					RuntimeIdentityFx,
-					Effect.gen(function* () {
-						if (blocked) {
-							yield* Deferred.succeed(entered, undefined);
-							yield* Deferred.await(release);
-						}
-						return `identity:${++identity}`;
-					}),
-				),
-			),
+			}),
 		);
 		try {
 			await fixture.openFn({
@@ -219,7 +243,7 @@ describe("createGameWorkerServerFx", () => {
 			const spawnId = fixture.sendFn({
 				op: "cheat.spawnItem",
 				payload: {
-					itemUid: "water",
+					itemUid: U.water,
 				},
 			});
 			await Effect.runPromise(Deferred.await(entered));
@@ -258,9 +282,9 @@ describe("createGameWorkerServerFx", () => {
 			);
 			const capture = fixture.messages.find((message) => message.kind === "diagnostics");
 			if (capture?.kind !== "diagnostics") throw new Error("Missing terminal evidence.");
-			expect(capture.capture.state.items).toContainEqual(
+			expect(capture.capture.checkpoint.state.items).toContainEqual(
 				expect.objectContaining({
-					itemUid: "water",
+					itemUid: U.water,
 				}),
 			);
 			expect(
@@ -293,26 +317,20 @@ describe("createGameWorkerServerFx", () => {
 		const release = Deferred.makeUnsafe<void>();
 		let blocked = false;
 		let entered = false;
-		let identity = 0;
+		writeGate.beforeUpdateFx = Effect.gen(function* () {
+			if (blocked) {
+				entered = true;
+				yield* Deferred.await(release);
+			}
+		});
 		const fixture = await Effect.runPromise(
 			createGameWorkerServerFixtureFx({
 				autoAck: false,
-			}).pipe(
-				Effect.provideService(
-					RuntimeIdentityFx,
-					Effect.gen(function* () {
-						if (blocked) {
-							entered = true;
-							yield* Deferred.await(release);
-						}
-						return `identity:${++identity}`;
-					}),
-				),
-			),
+			}),
 		);
 		try {
 			await fixture.openFn({
-				config: createTickFailureTestConfig(),
+				config: compileGameConfigFn(createTickFailureTestConfig()),
 				preferences: {
 					simpleMode: false,
 					cheats: true,
@@ -337,7 +355,7 @@ describe("createGameWorkerServerFx", () => {
 			const owner = await fixture.requestFn({
 				op: "cheat.spawnItem",
 				payload: {
-					itemUid: "forge",
+					itemUid: U.forge,
 				},
 			});
 			if (owner.op !== "cheat.spawnItem") throw new Error("Missing producer.");
@@ -348,7 +366,7 @@ describe("createGameWorkerServerFx", () => {
 						kind: "tool",
 					},
 					ownerItemId: owner.value.itemId,
-					productionUid: "line:forge:run",
+					productionUid: U.line,
 				},
 			});
 			blocked = true;
@@ -406,8 +424,10 @@ describe("createGameWorkerServerFx", () => {
 						fixture.messages.find((message) => message.kind === "diagnostics"),
 					).toMatchObject({
 						capture: {
-							state: {
-								entrySeen: false,
+							checkpoint: {
+								state: {
+									entrySeen: false,
+								},
 							},
 						},
 					}),
@@ -428,8 +448,10 @@ describe("createGameWorkerServerFx", () => {
 					fixture.messages.find((message) => message.kind === "host-request"),
 				).toMatchObject({
 					payload: {
-						state: {
-							entrySeen: false,
+						checkpoint: {
+							state: {
+								entrySeen: false,
+							},
 						},
 					},
 				});
@@ -505,7 +527,7 @@ describe("createGameWorkerServerFx", () => {
 				await fixture.requestFn({
 					op: "save.validate",
 					payload: {
-						state: write.payload.state,
+						checkpoint: write.payload.checkpoint,
 					},
 				}),
 			).toEqual({

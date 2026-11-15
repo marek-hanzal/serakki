@@ -1,36 +1,47 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
+import { InventoryTestUids as U } from "~test/space/support/inventoryTestConfig";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-
-import { fixtureFn } from "./itemOutcomeSpace.test/fixture";
+import { fixtureFn, ItemOutcomeSpaceUids as S } from "./itemOutcomeSpace.test/fixture";
 
 it.each([
-	"home",
-	"room",
+	{
+		spaceUid: U.home,
+		title: "home",
+	},
+	{
+		spaceUid: U.room,
+		title: "room",
+	},
 ])(
-	"uses an occupied authored origin in Space %s while rules retain the physical source",
-	(spaceUid) => {
+	"uses an occupied authored origin in Space $title while rules retain the physical source",
+	({ spaceUid }) => {
+		const { config, checkpoint } = fixtureFn();
+		const state = checkpoint.state;
+		const owner = state.items[0]!;
+		const receiver = state.items[1]!;
+		const blocker = state.items[2]!;
 		const space = readSpaceInstanceIdFn({
+			spaces: state.spaces,
 			spaceUid,
 		});
-		const { config, state } = fixtureFn();
+		if (space === undefined) throw new Error("Missing initial addressed room");
 		config.meta.defaultSpaceSize = {
 			width: 9,
 			height: 5,
 		};
 		for (const space of config.spaces) Object.assign(space, config.meta.defaultSpaceSize);
-		Object.assign(config.spaces![0]!, config.meta.defaultSpaceSize);
-		config.items.warehouse!.interactions = [
+		Object.assign(config.spaces[0]!, config.meta.defaultSpaceSize);
+		config.items[U.warehouse]!.interactions = [
 			{
-				uid: "interaction:7633afc1a10d59d458ec1123",
-				on: "receive" as const,
+				uid: 304,
+				on: "receive",
 				selector: {
 					type: "any",
 				},
@@ -50,7 +61,7 @@ it.each([
 											placement: "drop",
 											destination: {
 												type: "space",
-												spaceUid: "home",
+												spaceUid: U.home,
 											},
 										},
 									],
@@ -62,12 +73,12 @@ it.each([
 			},
 		];
 		for (const item of state.items) {
-			if (item.id === "first") continue;
-			item.itemUid = item.id === "blocker:0" ? "warehouse" : "upgrade";
+			if (item.id === owner.id) continue;
+			item.itemUid = item.id === receiver.id ? U.warehouse : U.upgrade;
 			item.location = {
 				space,
 				position:
-					item.id === "blocker:0"
+					item.id === receiver.id
 						? {
 								x: 1,
 								y: 0,
@@ -79,7 +90,7 @@ it.each([
 			};
 		}
 		const output = readOutcomeRollsFn(
-			readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.outcome!)[0]!,
+			readOutcomeSetsFn(config.items[U.warehouse]!.production!.lines[0]!.outcome!)[0]!,
 		)[0]!.outcome;
 		output.shift();
 		const positioned = output[0]!;
@@ -95,20 +106,19 @@ it.each([
 				x: 8,
 				y: 4,
 			},
-			available: "condition:warehouse-at-origin",
+			available: S.atOrigin,
 		};
-
 		output.unshift({
 			type: "space",
 			space: {
 				type: "space",
-				spaceUid: "room-9",
+				spaceUid: U.room9,
 			},
 		});
 		const runtime = Effect.runSync(
 			Effect.gen(function* () {
 				yield* startActionLineFx({
-					ownerItemId: "first",
+					ownerItemId: owner.id,
 				});
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
@@ -117,17 +127,18 @@ it.each([
 			}).pipe(
 				useGameFx({
 					config,
-					state,
+					checkpoint,
 				}),
 			),
 		);
 		expect(runtime.currentSpace).toBe(
 			readSpaceInstanceIdFn({
-				spaceUid: "room-9",
+				spaces: runtime.spaces,
+				spaceUid: U.room9,
 			}),
 		);
 		expect(runtime.jobs).toEqual([]);
-		expect(runtime.items.find(({ id }) => id === "blocker:2")?.location).toEqual({
+		expect(runtime.items.find(({ id }) => id === blocker.id)?.location).toEqual({
 			space,
 			position: {
 				x: 8,
@@ -136,7 +147,7 @@ it.each([
 		});
 		expect(
 			runtime.items
-				.filter(({ item }) => item.uid === "token")
+				.filter(({ item }) => item.uid === U.token)
 				.map(({ location }) => location),
 		).toEqual([
 			{
@@ -158,26 +169,27 @@ it.each([
 );
 
 it("uses ordinary placement when an earlier Space outcome shrinks the target past the authored origin", () => {
-	const { config, state } = fixtureFn();
-	const room = config.spaces![0]!;
+	const { config, checkpoint } = fixtureFn();
+	const owner = checkpoint.state.items[0]!;
+	const room = config.spaces[0]!;
 	room.width = 9;
 	room.height = 5;
 	config.start.initialSpaceUids = [
-		"home",
-		"room",
+		U.home,
+		U.room,
 	];
-	config.spaces!.push({
-		atmosphereUid: "atmosphere:default",
-		uid: "small",
+	config.spaces.push({
+		atmosphereUid: U.atmosphere,
+		uid: 28,
 		mask: [],
 		title: "Small",
 		width: 3,
 		height: 1,
 		board: [],
 	});
-	state.items = state.items.filter(({ id }) => id === "first");
+	checkpoint.state.items = checkpoint.state.items.filter(({ id }) => id === owner.id);
 	const output = readOutcomeRollsFn(
-		readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.outcome!)[0]!,
+		readOutcomeSetsFn(config.items[U.warehouse]!.production!.lines[0]!.outcome!)[0]!,
 	)[0]!.outcome;
 	output.shift();
 	const positioned = output[0]!;
@@ -189,7 +201,7 @@ it("uses ordinary placement when an earlier Space outcome shrinks the target pas
 		placement: "drop",
 		target: {
 			type: "position",
-			spaceUid: "room",
+			spaceUid: U.room,
 			x: 8,
 			y: 4,
 		},
@@ -200,13 +212,13 @@ it("uses ordinary placement when an earlier Space outcome shrinks the target pas
 	};
 	output.unshift({
 		type: "space-reset",
-		spaceUid: "small",
-		targetSpaceUid: "room",
+		spaceUid: 28,
+		targetSpaceUid: U.room,
 	});
 	const runtime = Effect.runSync(
 		Effect.gen(function* () {
 			yield* startActionLineFx({
-				ownerItemId: "first",
+				ownerItemId: owner.id,
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -215,24 +227,25 @@ it("uses ordinary placement when an earlier Space outcome shrinks the target pas
 		}).pipe(
 			useGameFx({
 				config,
-				state,
+				checkpoint,
 			}),
 		),
 	);
 	expect(runtime.jobs).toEqual([]);
-	expect(
-		runtime.spaceUidByInstance[
-			readSpaceInstanceIdFn({
-				spaceUid: "room",
-			})
-		],
-	).toBe("small");
-	expect(runtime.items.filter(({ item }) => item.uid === "token")).toMatchObject([
+	const instance = readSpaceInstanceIdFn({
+		spaces: runtime.spaces,
+		spaceUid: U.room,
+	});
+	expect(runtime.spaces.find(({ id }) => id === instance)).toEqual({
+		id: instance,
+		ownerId: 0,
+		creatingDef: U.room,
+		activeDef: 28,
+	});
+	expect(runtime.items.filter(({ item }) => item.uid === U.token)).toMatchObject([
 		{
 			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "room",
-				}),
+				space: instance,
 				position: {
 					x: 2,
 					y: 0,

@@ -1,3 +1,4 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import { stat } from "node:fs/promises";
 import { Effect } from "effect";
@@ -27,7 +28,7 @@ const replaceResourceFileSchema = z
 	.pipe(
 		z
 			.object({
-				projectId: IdSchema,
+				projectId: OpaqueIdSchema,
 				resourceUid: IdSchema,
 				expectedRevision: z.coerce.number().int().nonnegative(),
 				title: ResourceMetadataSchema.shape.title,

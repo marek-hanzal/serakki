@@ -211,7 +211,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* ({
 		...resource,
 		title: resource.metadata.title,
 	}));
-	const imageBindings: Record<string, string> = {};
+	const imageBindings: Record<string, number> = {};
 	for (const role of WebsiteImagesSchema.keyType.options) {
 		const matches = sourceResources.filter((resource) =>
 			isMatching(

@@ -1,3 +1,10 @@
+const U = {
+	group: 6001,
+	other: 6002,
+	first: 6101,
+	second: 6102,
+	deleted: 6199,
+} as const;
 import { expect, it } from "vitest";
 import { replaceGroupConfigFn } from "~/group-authoring/fn/replaceGroupConfigFn";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
@@ -8,80 +15,82 @@ it("replaces only the Group's membership over fresh Items and keeps an empty Gro
 		...studioTestConfig,
 		groups: [
 			{
-				uid: "group",
+				uid: U.group,
 				title: "Before",
 			},
 			{
-				uid: "other",
+				uid: U.other,
 				title: "Other",
 			},
 		],
 		items: {
-			first: {
+			[U.first]: {
 				...seed,
-				uid: "first",
+				conditions: [],
+				uid: U.first,
 				title: "Fresh name",
 				groups: [
-					"group",
-					"other",
+					U.group,
+					U.other,
 				],
 			},
-			second: {
+			[U.second]: {
 				...seed,
-				uid: "second",
+				conditions: [],
+				uid: U.second,
 				groups: [
-					"other",
+					U.other,
 				],
 			},
 		},
 	};
 	const result = replaceGroupConfigFn({
 		config,
-		groupUid: "group",
+		groupUid: U.group,
 		replacement: {
-			uid: "group",
+			uid: U.group,
 			title: "After",
 			memberUids: [
-				"second",
+				U.second,
 			],
 		},
 	});
 	if (!result.success) throw new Error(result.message);
 	expect(result.config.groups).toEqual([
 		{
-			uid: "group",
+			uid: U.group,
 			title: "After",
 		},
 		{
-			uid: "other",
+			uid: U.other,
 			title: "Other",
 		},
 	]);
-	expect(result.config.items.first.title).toBe("Fresh name");
-	expect(result.config.items.first.groups).toEqual([
-		"other",
+	expect(result.config.items[U.first].title).toBe("Fresh name");
+	expect(result.config.items[U.first].groups).toEqual([
+		U.other,
 	]);
-	expect(result.config.items.second.groups).toEqual([
-		"other",
-		"group",
+	expect(result.config.items[U.second].groups).toEqual([
+		U.other,
+		U.group,
 	]);
-	expect(config.items.first.groups).toEqual([
-		"group",
-		"other",
+	expect(config.items[U.first].groups).toEqual([
+		U.group,
+		U.other,
 	]);
 	const empty = replaceGroupConfigFn({
 		config: result.config,
-		groupUid: "group",
+		groupUid: U.group,
 		replacement: {
-			uid: "group",
+			uid: U.group,
 			title: "After",
 			memberUids: [],
 		},
 	});
 	if (!empty.success) throw new Error(empty.message);
 	expect(empty.config.groups).toEqual(result.config.groups);
-	expect(empty.config.items.second.groups).toEqual([
-		"other",
+	expect(empty.config.items[U.second].groups).toEqual([
+		U.other,
 	]);
 });
 
@@ -91,44 +100,45 @@ it("rejects deleted selected members instead of silently dropping edits and remo
 		...studioTestConfig,
 		groups: [
 			{
-				uid: "group",
+				uid: U.group,
 				title: "Group",
 			},
 		],
 		items: {
-			first: {
+			[U.first]: {
 				...seed,
-				uid: "first",
+				conditions: [],
+				uid: U.first,
 				groups: [
-					"group",
+					U.group,
 				],
 			},
 		},
 	};
 	const missing = replaceGroupConfigFn({
 		config,
-		groupUid: "group",
+		groupUid: U.group,
 		replacement: {
-			uid: "group",
+			uid: U.group,
 			title: "Group",
 			memberUids: [
-				"deleted",
+				U.deleted,
 			],
 		},
 	});
 	expect(missing).toEqual({
 		success: false,
-		message: "Item deleted no longer exists. Group membership changes were not saved.",
+		message: `Item ${U.deleted} no longer exists. Group membership changes were not saved.`,
 	});
-	expect(config.items.first.groups).toEqual([
-		"group",
+	expect(config.items[U.first].groups).toEqual([
+		U.group,
 	]);
 	const removed = replaceGroupConfigFn({
 		config,
-		groupUid: "group",
+		groupUid: U.group,
 		replacement: undefined,
 	});
 	if (!removed.success) throw new Error(removed.message);
 	expect(removed.config.groups).toEqual([]);
-	expect(removed.config.items.first.groups).toBeUndefined();
+	expect(removed.config.items[U.first].groups).toBeUndefined();
 });

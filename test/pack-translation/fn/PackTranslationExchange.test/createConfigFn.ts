@@ -1,5 +1,6 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import {
 	createRootSource,
@@ -7,7 +8,24 @@ import {
 	createLine,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
-const createQueryFn = (itemUid: string): ConditionQuerySchema.Type => ({
+export const TranslationTestUids = {
+	first: 61001,
+	second: 61002,
+	firstLine: 61101,
+	secondLine: 61102,
+	firstCondition: 61201,
+	unusedCondition: 61202,
+	secondCondition: 61203,
+	firstRuleSet: 61301,
+	unusedRuleSet: 61302,
+	secondRuleSet: 61303,
+	firstEnergy: 61401,
+	secondEnergy: 61402,
+	removed: 61998,
+	deleted: 61999,
+} as const;
+
+const createQueryFn = (itemUid: IdSchema.Type): ConditionQuerySchema.Type => ({
 	distance: "far",
 	selector: {
 		type: "item",
@@ -31,61 +49,69 @@ export const createConfigFn = () => {
 		},
 
 		items: {
-			first: {
-				...createSimpleItem("first"),
+			[TranslationTestUids.first]: {
+				...createSimpleItem({
+					uid: TranslationTestUids.first,
+					title: "first",
+				}),
 				title: "Shared",
 
 				production: {
 					lines: [
 						{
 							...createLine({
-								uid: "line:first",
+								uid: TranslationTestUids.firstLine,
 							}),
 							title: "Shared",
-							uid: "line:first",
-							runWhile: "condition:first",
+							uid: TranslationTestUids.firstLine,
+							runWhile: TranslationTestUids.firstCondition,
 							runtimeMs: 0,
 							ui: "default",
 						},
 						{
 							...createLine({
-								uid: "line:second",
+								uid: TranslationTestUids.secondLine,
 							}),
-							uid: "line:second",
+							uid: TranslationTestUids.secondLine,
 							runtimeMs: 0,
 							ui: "default",
 						},
 					],
 				},
 				conditions: [
-					...timeConditions.conditions,
+					...timeConditions({
+						daytime: 61501,
+						daytimeRuleSet: 61502,
+						nighttime: 61503,
+						nighttimeRuleSet: 61504,
+					}).conditions,
 					{
-						uid: "condition:first",
+						uid: TranslationTestUids.firstCondition,
 						title: "First requirement",
 						root: {
 							type: "group" as const,
 							operator: "and" as const,
-							uid: "ruleset:first",
+							uid: TranslationTestUids.firstRuleSet,
 							title: "First requirements",
 							children: [
 								{
 									type: "range",
 									min: 1,
-									query: createQueryFn("first"),
+									query: createQueryFn(TranslationTestUids.first),
 									not: false,
 									hint: "Find water",
 								},
 								{
 									type: "range",
 									min: 1,
-									query: createQueryFn("second"),
+									query: createQueryFn(TranslationTestUids.second),
 									not: true,
 									hint: "Find water",
 								},
 								{
 									type: "range",
 									min: 1,
-									query: createQueryFn("second"),
+									query: createQueryFn(TranslationTestUids.second),
 									not: false,
 									hint: "Find a tool",
 								},
@@ -94,12 +120,12 @@ export const createConfigFn = () => {
 						},
 					},
 					{
-						uid: "condition:ruleset:second",
+						uid: TranslationTestUids.unusedCondition,
 						title: "Unused requirements",
 						root: {
 							type: "group" as const,
 							operator: "and" as const,
-							uid: "ruleset:second",
+							uid: TranslationTestUids.unusedRuleSet,
 							title: "Unused requirements",
 							children: [
 								{
@@ -115,18 +141,26 @@ export const createConfigFn = () => {
 					},
 				],
 			},
-			second: {
-				...createSimpleItem("second"),
+			[TranslationTestUids.second]: {
+				...createSimpleItem({
+					uid: TranslationTestUids.second,
+					title: "second",
+				}),
 				title: "Shared",
 				conditions: [
-					...timeConditions.conditions,
+					...timeConditions({
+						daytime: 61601,
+						daytimeRuleSet: 61602,
+						nighttime: 61603,
+						nighttimeRuleSet: 61604,
+					}).conditions,
 					{
-						uid: "condition:first",
+						uid: TranslationTestUids.secondCondition,
 						title: "Second local requirements",
 						root: {
 							type: "group" as const,
 							operator: "and" as const,
-							uid: "ruleset:first",
+							uid: TranslationTestUids.secondRuleSet,
 							title: "Second local requirements",
 							children: [
 								{

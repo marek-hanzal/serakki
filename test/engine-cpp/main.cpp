@@ -21,7 +21,7 @@ int main() {
         run_spatial_tests();
         std::cerr << "[C++] numeric admission and random streams\n";
         run_numeric_random_tests();
-        std::cerr << "[C++] identity retirement and replay\n";
+        std::cerr << "[C++] numeric identities and exhaustion\n";
         run_identity_tests();
         std::cerr << "[C++] prepared Conditions\n";
         run_condition_tests();
@@ -33,12 +33,11 @@ int main() {
         run_runtime_tests();
         std::cerr << "[C++] movement and interaction control\n";
         run_interaction_tests();
-        std::cerr << "[C++] host admission and continuous coverage\n";
+        std::cerr << "[C++] numeric host admission\n";
         run_host_tests();
         std::cerr << "[C++] canonical output and native value boundaries\n";
         run_output_tests();
-        std::cout
-            << "C++ memory, spatial, numeric/random, identity and Condition scenarios passed\n";
+        std::cout << "C++ numeric runtime scenarios passed\n";
         return 0;
     } catch (const std::exception &error) {
         std::cerr << error.what() << '\n';

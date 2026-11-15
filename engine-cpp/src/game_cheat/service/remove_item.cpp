@@ -15,8 +15,7 @@ std::shared_ptr<const CapturedItem> remove_cheat_item(RuntimeDraft &draft,
     const auto owner = read_command_reference(draft.state, reference);
     if (const auto *semantic = std::get_if<BoardItemReference>(&reference);
         semantic && semantic->location.space != draft.state.current_space) {
-        throw EngineError::domain(DomainTag::board_item_reference_conflict,
-                                  {{"itemId", owner.id.text()}},
+        throw EngineError::domain(DomainTag::board_item_reference_conflict, {{"itemId", owner.id}},
                                   "The Item is no longer in the active Space.");
     }
     auto captured = capture_terminal_item(owner, draft.state, config, draft.memory());

@@ -6,7 +6,7 @@ import { useStudioResourceDeleteController } from "~/resource-authoring/ui/useSt
 
 export namespace useStudioAudioResourceDeleteController {
 	export interface Props {
-		readonly resourceUid: string;
+		readonly resourceUid: number;
 		readonly type: "music" | "sfx";
 	}
 }

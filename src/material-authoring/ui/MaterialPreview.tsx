@@ -29,7 +29,7 @@ const lightingOptions = [
 	},
 ] as const;
 
-const MaterialMapPreview = ({ artworkUid }: { readonly artworkUid: string | undefined }) => {
+const MaterialMapPreview = ({ artworkUid }: { readonly artworkUid: number | undefined }) => {
 	const url = useResourceUrl(artworkUid, "pack");
 	return url === undefined ? (
 		<div
@@ -59,7 +59,7 @@ export const MaterialPreview = ({
 	readonly material: MaterialSchema.Type;
 	readonly maps: readonly {
 		readonly label: string;
-		readonly artworkUid: string | undefined;
+		readonly artworkUid: number | undefined;
 	}[];
 	readonly enabled: boolean;
 	readonly fullWidth?: boolean;
@@ -87,7 +87,7 @@ export const MaterialPreview = ({
 				shadowCapacity: 1,
 				phases: [
 					{
-						uid: "phase-0",
+						uid: 1,
 						title: "All day",
 						time: 0,
 						blend: {
@@ -126,7 +126,7 @@ export const MaterialPreview = ({
 				? []
 				: [
 						{
-							ownerId: "material-preview-light",
+							ownerId: "material-preview:test-light",
 							x: 1.5 + Math.cos((direction * Math.PI) / 180) * 0.75,
 							y: 1.5 + Math.sin((direction * Math.PI) / 180) * 0.75,
 							color: 0xffffff,

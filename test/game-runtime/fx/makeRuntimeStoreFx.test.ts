@@ -17,6 +17,7 @@ const advanceTransitionFx = Effect.fn("advanceTransitionFx")(function* (
 	return {
 		sequence: transition.sequence + 1,
 		previousRuntime: transition.runtime,
+		random: transition.random,
 		runtime: {
 			...transition.runtime,
 		},

@@ -71,7 +71,7 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 		height: 1,
 	});
 	await writeFile(source, artwork);
-	const artworkId = "tree & crystal";
+	const artworkId = 6001;
 	await Effect.runPromise(
 		repository.upsertResourceFilesFx({
 			projectId: project.projectId,

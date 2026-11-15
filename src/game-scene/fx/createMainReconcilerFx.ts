@@ -49,7 +49,7 @@ interface MainReconciler {
 }
 
 interface ContactTarget {
-	readonly targetId: string;
+	readonly targetId: number;
 	readonly impactActor: TileActor | undefined;
 	readonly impactSlotKey: string | null;
 }
@@ -142,8 +142,8 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	let latestItems: readonly TileActorItem[] = [];
 	let latestTransition: GameSceneFrame | undefined;
 	// Engine commits can arrive during a flight; keep its visual impact pending across reconciles.
-	const pendingMoveContactsBySource = new Map<string, PendingMoveSource>();
-	const pendingMoveIncomingByTarget = new Map<string, Map<number, MoveContact>>();
+	const pendingMoveContactsBySource = new Map<number, PendingMoveSource>();
+	const pendingMoveIncomingByTarget = new Map<number, Map<number, MoveContact>>();
 	let nextMoveContactOrder = 0;
 	const pendingTravel = new WeakMap<TileActor, TileActor | null>();
 	const readSlotKeyFn = (item: TileActorItem) =>
@@ -656,22 +656,22 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			yield* destroyReleasedActorFx(actor);
 		}
 		const moveInteractionTargetsBySource = new Map<
-			string,
+			number,
 			{
 				readonly order: number;
-				readonly targetId: string;
+				readonly targetId: number;
 				readonly targetLocation?: BoardLocationSchema.Type;
 			}[]
 		>();
 		const spawnOriginByItem = new Map<
-			string,
+			number,
 			{
 				readonly actor: TileActor;
 				readonly pose: PresentationRuntime.Target;
 			}
 		>();
-		const materialOwnerBySource = new Map<string, string>();
-		const popAtDestination = new Set<string>();
+		const materialOwnerBySource = new Map<number, number>();
+		const popAtDestination = new Set<number>();
 		if (present) {
 			for (const hint of transition.hints) {
 				if (
@@ -821,8 +821,8 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				Number(moveInteractionTargetsBySource.has(right.item.id)) -
 				Number(moveInteractionTargetsBySource.has(left.item.id)),
 		);
-		const contactsBySource = new Map<string, MoveContact[]>();
-		const freshMoveSources = new Set<string>();
+		const contactsBySource = new Map<number, MoveContact[]>();
+		const freshMoveSources = new Set<number>();
 		const supersededContacts: MoveContact[] = [];
 		if (present) {
 			for (const [sourceId, targets] of moveInteractionTargetsBySource) {
@@ -873,10 +873,10 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				}
 			}
 		}
-		const startedMoveSources = new Set<string>();
+		const startedMoveSources = new Set<number>();
 		const departureActors = new Set(departures);
 		const startPendingSourceFx = Effect.fn("MainReconciler.startPendingSourceFx")(function* (
-			sourceId: string,
+			sourceId: number,
 		) {
 			const sourceOrder = pendingMoveContactsBySource.get(sourceId)?.order ?? Infinity;
 			const actor = actorStore.actors.get(sourceId);

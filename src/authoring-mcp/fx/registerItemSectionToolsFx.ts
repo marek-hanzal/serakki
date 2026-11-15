@@ -32,7 +32,7 @@ const readAddressFn = (operation: unknown): string =>
 			{
 				section: P.string,
 				value: {
-					uid: P.string,
+					uid: P.number,
 				},
 			},
 			(op) => `${op.section} ${op.value.uid}`,
@@ -40,7 +40,7 @@ const readAddressFn = (operation: unknown): string =>
 		.with(
 			{
 				section: P.string,
-				uid: P.string,
+				uid: P.number,
 			},
 			(op) => `${op.section} ${op.uid}`,
 		)
@@ -95,7 +95,7 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 					const stale = readStaleProjectReadResultFn(input.token, project.token, {
 						name: "item_collection",
 						arguments: {
-							query: input.itemUid,
+							query: String(input.itemUid),
 						},
 					});
 					if (stale !== undefined) return stale;
@@ -113,7 +113,7 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 						const index = match(value)
 							.with(
 								P.array({
-									uid: P.string,
+									uid: P.number,
 									intervalMs: P.number,
 								}),
 								(entries) =>
@@ -124,7 +124,7 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 							)
 							.with(
 								P.array({
-									uid: P.string,
+									uid: P.number,
 									title: P.string,
 								}),
 								(entries) =>
@@ -135,7 +135,7 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 							)
 							.with(
 								P.array({
-									uid: P.string,
+									uid: P.number,
 								}),
 								(entries) =>
 									entries.map(({ uid }) => ({
@@ -143,7 +143,7 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 										title:
 											project.config.counters.find(
 												(counter) => counter.uid === uid,
-											)?.title ?? uid,
+											)?.title ?? String(uid),
 									})),
 							)
 							.otherwise(() => []);

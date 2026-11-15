@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::rc::Rc;
 
 use crate::board_geometry::{BoardGeometry, read_geometry};
@@ -7,7 +7,7 @@ use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, GameEvent};
 use crate::game_persistence::CheckpointState;
-use crate::game_random::SeededRandom;
+use crate::game_random::WorldRandom;
 use crate::game_runtime::RuntimeDraft;
 use crate::item_location::{BoardLocation, Position};
 use crate::outcome_result::OutcomeStatus;
@@ -17,17 +17,17 @@ use crate::prepared_outcome::{
     DropDestination, DropTarget, Placement, ResolvedItemDrop, ResolvedSelfDrop,
 };
 use crate::resolve_space_instance::SpaceResolution;
-use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_identity::RuntimeIdAllocator;
 use crate::runtime_item::RuntimeItem;
 
 fn destination_unavailable(
-    owner_id: Option<&str>,
+    owner_id: Option<&u64>,
     reason: DropDestinationFailure,
     message: &str,
 ) -> EngineError {
     EngineError::blocked(
         OutcomeBlockReason::DropDestinationUnavailable {
-            owner_item_id: owner_id.map(str::to_owned),
+            owner_item_id: owner_id.copied(),
             reason,
         },
         message,
@@ -35,22 +35,14 @@ fn destination_unavailable(
 }
 
 struct PlacementRequest<'a> {
-    item_uid: &'a str,
+    item_uid: &'a u32,
     origin: &'a BoardLocation,
     quantity: u64,
     placement: &'a Placement,
 }
 
-fn random_index(random: &mut SeededRandom, length: usize) -> usize {
-    let choices =
-        f64::from(u32::try_from(length).expect("An admitted Board has at most 4096 cells"));
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "A draw in [0, 1) times the admitted Board's at most 4096 cells is nonnegative and usize-representable; floor is intentional."
-    )]
-    let index = (random.next_f64() * choices).floor() as usize;
-    index.min(length - 1)
+fn random_index(random: &mut WorldRandom, length: usize) -> Result<usize, EngineError> {
+    random.index(length)
 }
 
 /// Capacity is admitted before random origins or identities. Every random origin includes
@@ -59,7 +51,7 @@ fn locations(
     geometry: &BoardGeometry,
     request: PlacementRequest<'_>,
     occupied: &HashSet<(u64, u64)>,
-    random: &mut SeededRandom,
+    random: &mut WorldRandom,
 ) -> Result<Vec<Position>, EngineError> {
     let PlacementRequest {
         item_uid,
@@ -77,7 +69,7 @@ fn locations(
         return Err(EngineError::blocked(
             OutcomeBlockReason::PlacementUnavailable {
                 item_uid: item_uid.to_owned(),
-                space: origin.space.clone(),
+                space: origin.space,
                 placement: placement.clone(),
                 quantity,
                 remaining_quantity: quantity - free.len() as u64,
@@ -96,7 +88,7 @@ fn locations(
         Placement::Random => {
             let mut placed = Vec::new();
             for _ in 0..quantity {
-                let origin = &board[random_index(random, board.len())];
+                let origin = &board[random_index(random, board.len())?];
                 let nearest = free
                     .iter()
                     .enumerate()
@@ -117,7 +109,7 @@ fn destination(
     origin: &BoardLocation,
     placement: &Placement,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
 ) -> Result<(BoardLocation, Vec<EngineFact>), EngineError> {
     let (space, facts) = if let Some(target) = target {
         let resolved = match crate::resolve_space_instance::resolve(
@@ -139,12 +131,13 @@ fn destination(
             Some(DropDestination::Parent { origin_space }) => {
                 let owner = draft
                     .state
-                    .items
-                    .iter()
-                    .find(|item| {
-                        item.inventories.as_ref().is_some_and(|bindings| {
-                            bindings.values().any(|space| space == origin_space)
-                        })
+                    .space(origin_space)
+                    .and_then(|row| {
+                        draft
+                            .state
+                            .items
+                            .iter()
+                            .find(|item| item.id == row.owner_id && row.owner_id != 0)
                     })
                     .ok_or_else(|| {
                         destination_unavailable(
@@ -156,7 +149,7 @@ fn destination(
                 return Ok((owner.location.clone(), Vec::new()));
             }
             Some(DropDestination::Previous { space }) => (
-                space.clone().ok_or_else(|| {
+                (*space).ok_or_else(|| {
                     destination_unavailable(
                         None,
                         DropDestinationFailure::MissingPrevious,
@@ -227,39 +220,31 @@ fn destination(
     Ok((BoardLocation { space, position }, facts))
 }
 
-fn owns_destination(state: &CheckpointState, owner: &RuntimeItem, space: &str) -> bool {
-    if owner.inventories.is_none() {
-        return false;
-    }
-    let mut owners = HashMap::new();
-    for (index, item) in state.items.iter().enumerate() {
-        if let Some(bindings) = &item.inventories {
-            for space in bindings.values() {
-                owners.entry(space.as_str()).or_insert(index);
-            }
-        }
-    }
-    let mut current_space = space;
+fn owns_destination(state: &CheckpointState, owner: &RuntimeItem, space: &u64) -> bool {
+    let mut current = *space;
     let mut seen = HashSet::new();
-    while let Some(&index) = owners.get(current_space) {
-        let candidate = &state.items[index];
-        // Distinct same-ID occurrences can coexist in an unpublished candidate.
-        // Only this exact immutable Item object receives the hypothetical move.
-        if candidate.shares_fields(owner) {
-            return true;
-        }
-        if !seen.insert(index) {
+    while seen.insert(current) {
+        let Some(row) = state.space(&current) else {
+            return false;
+        };
+        if row.owner_id == 0 {
             return false;
         }
-        current_space = &candidate.location.space;
+        if row.owner_id == owner.id {
+            return true;
+        }
+        let Some(parent) = state.items.iter().find(|item| item.id == row.owner_id) else {
+            return false;
+        };
+        current = parent.location.space;
     }
     false
 }
 
-fn spawned_event(item: &RuntimeItem, origin_item_id: &str) -> EngineFact {
+fn spawned_event(item: &RuntimeItem, origin_item_id: &u64) -> EngineFact {
     EngineFact::Event(GameEvent::ItemSpawned {
-        item_id: item.id.clone(),
-        item_uid: item.item_uid.clone(),
+        item_id: item.id,
+        item_uid: item.item_uid,
         origin_item_id: origin_item_id.to_owned(),
         location: item.location.clone(),
     })
@@ -269,15 +254,15 @@ fn spawned_event(item: &RuntimeItem, origin_item_id: &str) -> EngineFact {
 pub struct ItemDropApply<'a> {
     pub outcome: &'a ResolvedItemDrop,
     pub origin: &'a BoardLocation,
-    pub origin_item_id: &'a str,
+    pub origin_item_id: &'a u64,
 }
 
 pub fn apply_item(
     draft: &mut RuntimeDraft,
     props: ItemDropApply<'_>,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
-    random: &mut SeededRandom,
+    identity: &mut RuntimeIdAllocator,
+    random: &mut WorldRandom,
 ) -> Result<OutcomeStatus, EngineError> {
     let ItemDropApply {
         outcome: drop,
@@ -308,7 +293,7 @@ pub fn apply_item(
         return Err(EngineError::domain(
             DomainError::ItemNotFound {
                 item_id: None,
-                item_uid: Some(drop.item_uid.clone()),
+                item_uid: Some(drop.item_uid),
             },
             "Drop Item definition is missing.",
         ));
@@ -322,7 +307,7 @@ pub fn apply_item(
         .map(|item| (item.location.position.x, item.location.position.y))
         .collect();
     let positions = locations(
-        &geometry,
+        geometry,
         PlacementRequest {
             item_uid: &drop.item_uid,
             origin: &origin,
@@ -337,7 +322,7 @@ pub fn apply_item(
         let item = create(
             &drop.item_uid,
             BoardLocation {
-                space: origin.space.clone(),
+                space: origin.space,
                 position,
             },
             config,
@@ -357,8 +342,8 @@ pub fn apply_self(
     drop: &ResolvedSelfDrop,
     origin: &BoardLocation,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
-    random: &mut SeededRandom,
+    identity: &mut RuntimeIdAllocator,
+    random: &mut WorldRandom,
 ) -> Result<OutcomeStatus, EngineError> {
     if !draft
         .state
@@ -388,7 +373,7 @@ pub fn apply_self(
         .ok_or_else(|| {
             EngineError::domain(
                 DomainError::ItemNotFound {
-                    item_id: Some(drop.owner_item_id.clone()),
+                    item_id: Some(drop.owner_item_id),
                     item_uid: None,
                 },
                 "The relocation Item does not exist.",
@@ -399,7 +384,7 @@ pub fn apply_self(
         return Err(destination_unavailable(
             Some(&owner.id),
             DropDestinationFailure::SelfInventory {
-                item_uid: owner.item_uid.clone(),
+                item_uid: owner.item_uid,
                 placement: drop.placement.clone(),
             },
             "self-inventory",
@@ -414,7 +399,7 @@ pub fn apply_self(
         .map(|item| (item.location.position.x, item.location.position.y))
         .collect();
     let position = locations(
-        &geometry,
+        geometry,
         PlacementRequest {
             item_uid: &owner.item_uid,
             origin: &origin,
@@ -456,7 +441,7 @@ fn commit_relocation(
     draft: &mut RuntimeDraft,
     owner: &RuntimeItem,
     location: BoardLocation,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
 ) -> Result<(), EngineError> {
     let index = draft
         .find_item_slot(&owner.id, None)
@@ -466,7 +451,7 @@ fn commit_relocation(
         .is_some_and(|population| population.has_unique_ids(draft.state.items.len()));
     let mut moved = owner.clone();
     moved.location = location.clone();
-    moved.revision = format!("revision:{}", identity.issue()?);
+    moved.revision = identity.issue()?;
     let mut topology_changed = owner.location.space != location.space;
     let items = Rc::make_mut(&mut draft.state.items);
     // TS maps every exact ID to the first owner's complete payload. Prepared
@@ -484,9 +469,9 @@ fn commit_relocation(
         draft.invalidate_item_population();
     }
     draft.facts.push(EngineFact::Event(GameEvent::ItemPlaced {
-        item_id: owner.id.clone(),
-        item_uid: owner.item_uid.clone(),
-        origin_item_id: owner.id.clone(),
+        item_id: owner.id,
+        item_uid: owner.item_uid,
+        origin_item_id: owner.id,
         previous_location: owner.location.clone(),
         location,
     }));
@@ -496,16 +481,16 @@ fn commit_relocation(
 /// Recorded Studio fixture transfer never initializes Spaces or invokes gameplay contact.
 pub fn relocate_exact(
     draft: &mut RuntimeDraft,
-    item_id: &str,
+    item_id: &u64,
     location: &BoardLocation,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
 ) -> Result<RuntimeItem, EngineError> {
     let owner = draft
         .state
         .items
         .iter()
-        .find(|item| item.id == item_id)
+        .find(|item| item.id == *item_id)
         .cloned()
         .ok_or_else(|| {
             EngineError::domain(
@@ -531,7 +516,7 @@ pub fn relocate_exact(
             .state
             .items
             .iter()
-            .any(|item| item.id != item_id && item.location == *location)
+            .any(|item| item.id != *item_id && item.location == *location)
     {
         return Err(EngineError::domain(
             DomainError::ExactPlacementUnavailable {

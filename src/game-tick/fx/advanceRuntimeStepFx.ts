@@ -161,7 +161,7 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 					atmosphereBySpace: advanceAtmosphereTransitionsFn(
 						draft.atmosphereBySpace,
 						advanceGameTimeFn(0),
-						stepStart.spaceUidByInstance,
+						stepStart.spaces,
 					),
 				}),
 	};

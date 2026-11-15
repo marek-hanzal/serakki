@@ -1,13 +1,12 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids } from "~test/production-job/support/jobTestConfig";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { RuntimeCheckResultSchema } from "~/game-runtime/schema/RuntimeCheckResultSchema";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 
@@ -38,26 +37,20 @@ it.each([
 	({ durationMs, remainingMs, reason, durationDiagnostic, remainingDiagnostic }) => {
 		Effect.runSync(
 			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: "owner",
-					itemUid: "forge",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 0,
-							y: 0,
-						},
+				const owner = yield* spawnItemFx({
+					itemUid: JobTestUids.forge,
+					spaceUid: JobTestUids.home,
+					position: {
+						x: 0,
+						y: 0,
 					},
 				});
 				const transitions = yield* CommittedTransitionsFx;
+				const store = yield* RuntimeStoreFx;
 				const before = yield* transitions.read;
 				const beforeBytes = encodeSerakkiSaveFn({
 					version: "1.0",
-					state: fromRuntimeFn({
-						runtime: before.runtime,
-					}),
+					checkpoint: yield* store.readCheckpoint,
 				});
 				const attempted = yield* Effect.result(
 					modifyRuntimeFx((runtime) =>
@@ -67,9 +60,9 @@ it.each([
 								...runtime,
 								jobs: [
 									{
-										id: "job:invalid",
-										ownerItemId: "owner",
-										productionUid: "line:forge:run",
+										id: 900_000,
+										ownerItemId: owner.id,
+										productionUid: JobTestUids.line,
 										durationMs,
 										remainingMs,
 									},
@@ -83,7 +76,7 @@ it.each([
 					expect(attempted.failure._tag).toBe("RuntimeInvalidError");
 					expect(attempted.failure.result.issues).toContainEqual({
 						type: "job:time-invalid",
-						jobId: "job:invalid",
+						jobId: 900_000,
 						reason,
 						durationMs: durationDiagnostic,
 						remainingMs: remainingDiagnostic,
@@ -99,9 +92,7 @@ it.each([
 				expect(after).toBe(before);
 				const afterBytes = encodeSerakkiSaveFn({
 					version: "1.0",
-					state: fromRuntimeFn({
-						runtime: after.runtime,
-					}),
+					checkpoint: yield* store.readCheckpoint,
 				});
 				expect(afterBytes).toEqual(beforeBytes);
 				yield* decodeSerakkiSaveFx(afterBytes);

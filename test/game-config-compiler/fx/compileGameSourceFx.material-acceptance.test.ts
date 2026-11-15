@@ -9,8 +9,17 @@ import {
 	createRootSource,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
+const Uids = {
+	self: 101,
+	left: 102,
+	right: 103,
+	selfLine: 601,
+	leftLine: 602,
+	rightLine: 603,
+} as const;
+
 it("compiles recipes accepting distinct instances of the same or reciprocal definitions", async () => {
-	const materialsFn = (itemUid: string): InputSchema.Type[] => [
+	const materialsFn = (itemUid: number): InputSchema.Type[] => [
 		{
 			type: "materials",
 			query: {
@@ -23,41 +32,35 @@ it("compiles recipes accepting distinct instances of the same or reciprocal defi
 			quantity: 1,
 		},
 	];
-	const items = Object.fromEntries(
-		[
-			[
-				"self",
-				"self",
+	const items = {
+		[Uids.self]: createProducerItem({
+			uid: Uids.self,
+			lines: [
+				createLine({
+					uid: Uids.selfLine,
+					input: materialsFn(Uids.self),
+				}),
 			],
-			[
-				"left",
-				"right",
+		}),
+		[Uids.left]: createProducerItem({
+			uid: Uids.left,
+			lines: [
+				createLine({
+					uid: Uids.leftLine,
+					input: materialsFn(Uids.right),
+				}),
 			],
-			[
-				"right",
-				"left",
+		}),
+		[Uids.right]: createProducerItem({
+			uid: Uids.right,
+			lines: [
+				createLine({
+					uid: Uids.rightLine,
+					input: materialsFn(Uids.left),
+				}),
 			],
-		].map(([id, acceptedUid]) => [
-			id,
-			createProducerItem({
-				id,
-
-				production: {
-					lines: [
-						{
-							...createLine({
-								uid: `line:${id}`,
-								input: materialsFn(acceptedUid),
-							}),
-							uid: `line:${id}`,
-							runtimeMs: 0,
-							ui: "default",
-						},
-					],
-				},
-			}),
-		]),
-	);
+		}),
+	};
 	const result = await Effect.runPromise(
 		compileGameSourceFx(
 			createRootSource({
@@ -68,9 +71,9 @@ it("compiles recipes accepting distinct instances of the same or reciprocal defi
 
 	expect(result.diagnostics.filter(({ severity }) => severity === "error")).toEqual([]);
 	expect(result.config).toBeDefined();
-	expect(Object.keys(result.config?.items ?? {}).sort()).toEqual([
-		"left",
-		"right",
-		"self",
+	expect(Object.keys(result.config?.items ?? {})).toEqual([
+		String(Uids.self),
+		String(Uids.left),
+		String(Uids.right),
 	]);
 });

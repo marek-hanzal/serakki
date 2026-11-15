@@ -1,37 +1,19 @@
 use std::rc::Rc;
 
 use crate::atmosphere_failure::AtmosphereFailure;
+use crate::atmosphere_observation::effective_uid;
 use crate::atmosphere_state::{AtmosphereState, AtmosphereTransition};
 use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
-use crate::runtime_record::RuntimeRecord;
-
-fn effective_uid<'a>(
-    state: &'a CheckpointState,
-    space: &str,
-    config: &'a GameConfig,
-) -> Option<&'a str> {
-    state
-        .atmosphere_by_space
-        .as_ref()
-        .and_then(|states| states.get(space))
-        .map(|state| state.atmosphere_uid.as_str())
-        .or_else(|| {
-            state
-                .space_uid_by_instance
-                .get(space)
-                .and_then(|uid| config.spaces.get(uid))
-                .and_then(|definition| definition["atmosphereUid"].as_str())
-        })
-}
+use crate::space_instance::SpaceInstance;
 
 /// Select an Atmosphere on one live instance without initializing it. Reapplication preserves
 /// progress; interruption starts from the previous target, never an interpolated appearance.
 pub fn transition(
     state: &mut CheckpointState,
-    space: &str,
-    atmosphere_uid: &str,
+    space: &u64,
+    atmosphere_uid: &u32,
     duration: f64,
     config: &GameConfig,
 ) -> Result<(), EngineError> {
@@ -51,12 +33,12 @@ pub fn transition(
     if !config.atmospheres.contains_key(atmosphere_uid) {
         return Err(failure(AtmosphereFailure::MissingAtmosphere));
     }
-    if !state.space_uid_by_instance.contains_key(space) {
+    if !state.contains_space(space) {
         return Err(failure(AtmosphereFailure::MissingSpace));
     }
-    let previous = effective_uid(state, space, config)
+    let previous = effective_uid(config, state, space)
         .ok_or_else(|| failure(AtmosphereFailure::MissingAtmosphere))?;
-    if previous == atmosphere_uid {
+    if previous == *atmosphere_uid {
         return Ok(());
     }
     if !duration.is_finite() || !(0.0..=1440.0).contains(&duration) {
@@ -83,19 +65,19 @@ pub fn transition(
 /// One quantum for every step-start instance, independent of navigation or clock assignments.
 pub fn advance(
     state: &mut CheckpointState,
-    initialized_instances: &RuntimeRecord<String>,
+    initialized_instances: &[SpaceInstance],
 ) -> Result<(), EngineError> {
     let Some(states) = &mut state.atmosphere_by_space else {
         return Ok(());
     };
     // Settled fronts and instances born in this step retain their pinned predecessor pages.
     if !states.iter().any(|(space, atmosphere)| {
-        initialized_instances.contains_key(space) && atmosphere.transition.is_some()
+        initialized_instances.iter().any(|row| row.id == *space) && atmosphere.transition.is_some()
     }) {
         return Ok(());
     }
     for (space, state) in Rc::make_mut(states) {
-        if !initialized_instances.contains_key(space) {
+        if !initialized_instances.iter().any(|row| row.id == *space) {
             continue;
         }
         let Some(transition) = &mut state.transition else {

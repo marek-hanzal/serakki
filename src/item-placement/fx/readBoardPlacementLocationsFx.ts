@@ -32,14 +32,16 @@ export const readBoardPlacementLocationsFx = Effect.fnUntraced(function* ({
 		}),
 		space: origin.space,
 	});
-	const position =
-		placement === "random"
-			? board[
-					yield* Random.nextIntBetween(0, board.length, {
+	let position = origin.position;
+	if (placement === "random") {
+		const index =
+			board.length === 1
+				? 0
+				: yield* Random.nextIntBetween(0, board.length, {
 						halfOpen: true,
-					})
-				].position
-			: origin.position;
+					});
+		position = board[index].position;
+	}
 	const available = readEmptyLocationsFn({
 		locations:
 			quantity === 1

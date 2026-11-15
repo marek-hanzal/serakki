@@ -1,8 +1,8 @@
 #include "production_job/service/cancel_job.hpp"
 
 namespace serakki {
-std::expected<bool, OutcomeFailure> cancel_job(RuntimeDraft &draft, const IdentityText &owner_id,
-                                               const IdentityText &job_id) {
+std::expected<bool, OutcomeFailure> cancel_job(RuntimeDraft &draft, RuntimeId owner_id,
+                                               RuntimeId job_id) {
     for (std::size_t index = 0; index < draft.state.jobs.size(); ++index) {
         const auto job = draft.state.jobs.at(index);
         if (job.id != job_id || job.owner_item_id != owner_id)

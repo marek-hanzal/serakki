@@ -2,6 +2,7 @@ import type { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereB
 import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
 import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
 import { Effect } from "effect";
+import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
 import { Group, Mesh, BufferGeometry, MeshBasicNodeMaterial, Quaternion } from "three/webgpu";
 import { expect, it, vi } from "vitest";
 import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
@@ -47,7 +48,7 @@ const fixedLightingFn = (
 	shadowCapacity: 1,
 	phases: [
 		{
-			uid: "point-0",
+			uid: 1001,
 			title: "All day",
 			time: 0,
 			blend: {
@@ -58,6 +59,10 @@ const fixedLightingFn = (
 	],
 });
 
+const spaceId = Effect.runSync(
+	Effect.flatMap(makeRuntimeIdAllocatorFx(), (allocator) => allocator.issue),
+);
+
 const createLightingFrameFn = (worldTime: GameSceneFrame["worldTime"]): GameSceneFrame => ({
 	publicationId: 0,
 	throughSequence: 0,
@@ -67,12 +72,12 @@ const createLightingFrameFn = (worldTime: GameSceneFrame["worldTime"]): GameScen
 	hints: [],
 	board: {
 		boardEpoch: 0,
-		space: "home",
-		spaceUid: "home",
+		space: spaceId,
+		spaceUid: 101,
 		navigationNotice: null,
 		actors: [],
 		environment: {
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: 201,
 		},
 	},
 });
@@ -214,7 +219,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		shadowCapacity: 1,
 		phases: [
 			{
-				uid: "point-450",
+				uid: 1002,
 				title: "Phase 450",
 				time: 450,
 				blend: {
@@ -223,7 +228,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 				frame: day,
 			},
 			{
-				uid: "point-720",
+				uid: 1003,
 				title: "Phase 720",
 				time: 720,
 				blend: {
@@ -642,7 +647,7 @@ it("keeps shared-period drift through accepted midnight/catch-up and bounds tiny
 			visible: true,
 			mode: "repeat",
 			bloom: 1,
-			materialUid: "clouds",
+			materialUid: 501,
 			scale: 2,
 			illumination: {
 				color: "#FFFFFF",

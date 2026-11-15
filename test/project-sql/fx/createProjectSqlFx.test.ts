@@ -12,7 +12,7 @@ import { timeConditions } from "~test/condition/support/timeConditions";
 it("preserves shared Line use and leaf Outcome multiplicity without counting relationship edges as outputs", async () => {
 	const counterRule = {
 		type: "counter",
-		counterUid: "energy",
+		counterUid: 7401,
 		min: 1,
 		minInclusive: false,
 		maxInclusive: true,
@@ -20,14 +20,15 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 	} as const;
 	const config = prepareGameConfigFn(
 		configFn({
-			A: itemFn("A", {
+			101: itemFn(101, {
+				title: "A",
 				interactions: [
 					{
-						uid: "direct",
+						uid: 7421,
 						on: "apply",
 						selector: {
 							type: "item",
-							itemUid: "B",
+							itemUid: 102,
 						},
 						dragged: {
 							type: "sequence",
@@ -40,11 +41,11 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						},
 						receiver: {
 							type: "sequence",
-							available: "counterparty-charge",
+							available: 7411,
 							outcome: [
 								{
 									type: "counter",
-									counterUid: "energy",
+									counterUid: 7401,
 									delta: 1,
 								},
 							],
@@ -53,7 +54,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				],
 				interval: [
 					{
-						uid: "edge",
+						uid: 7422,
 						intervalMs: 100,
 						type: "roll-set",
 						sets: [
@@ -66,58 +67,63 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 											{
 												type: "item",
 												subject: "item",
-												itemUid: "B",
+												itemUid: 102,
 												quantity: {
 													min: 1,
 													max: 1,
 												},
 												target: {
 													type: "position",
-													spaceUid: "T",
+													spaceUid: 201,
 													x: 2,
 													y: 0,
 												},
 											},
 											{
 												type: "counter",
-												counterUid: "energy",
+												counterUid: 7401,
 												delta: -0.25,
 											},
 										],
 									},
 								],
 								weight: 3,
-								available: "condition:daytime",
+								available: 4101,
 							},
 							{
-								...outputFn("B").sets[0],
+								...outputFn(102).sets[0],
 								weight: 5,
-								available: "condition:daytime",
+								available: 4101,
 							},
 						],
 					},
 				],
 				counters: [
 					{
-						uid: "energy",
+						uid: 7401,
 						initial: 2,
 						min: 0,
 						max: 10,
 					},
 				],
 				conditions: [
-					...timeConditions.conditions,
+					...timeConditions({
+						daytime: 4101,
+						daytimeRuleSet: 4102,
+						nighttime: 4103,
+						nighttimeRuleSet: 4104,
+					}).conditions,
 					{
-						uid: "counterparty-charge",
+						uid: 7411,
 						title: "Counterparty charge",
 						root: counterRule,
 					},
 					{
-						uid: "detached-charge",
+						uid: 7412,
 						title: "Detached charge",
 						root: {
 							type: "has-counter",
-							counterUid: "energy",
+							counterUid: 7401,
 							not: false,
 						},
 					},
@@ -125,39 +131,49 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				production: {
 					lines: [
 						{
-							...lineFn("shared:production:energy", {
-								outcome: outputFn("B"),
+							...lineFn(7501, {
+								title: "shared:production:energy",
+								description: "shared:production:energy",
+								outcome: outputFn(102),
 							}),
-							uid: "energy",
-							available: "condition:daytime",
-							runWhile: "condition:nighttime",
+							uid: 7501,
+							available: 4101,
+							runWhile: 4103,
 							runtimeMs: 100,
 						},
 						{
-							...lineFn("shared:production:second", {
-								outcome: outputFn("B"),
+							...lineFn(7502, {
+								title: "shared:production:second",
+								description: "shared:production:second",
+								outcome: outputFn(102),
 							}),
-							uid: "second",
-							available: "condition:daytime",
+							uid: 7502,
+							available: 4101,
 							runtimeMs: 200,
 						},
 					],
 				},
 			}),
-			B: itemFn("B", {
+			102: itemFn(102, {
+				title: "B",
 				counters: [
 					{
-						uid: "energy",
+						uid: 7401,
 						initial: -1,
 						max: 5,
 					},
 				],
-				conditions: timeConditions.conditions.map((condition) => ({
+				conditions: timeConditions({
+					daytime: 4201,
+					daytimeRuleSet: 4202,
+					nighttime: 4203,
+					nighttimeRuleSet: 4204,
+				}).conditions.map((condition) => ({
 					...condition,
 					root:
 						condition.root.type === "group"
 							? ((set: typeof condition.root) =>
-									set.uid === "ruleset:daytime"
+									set.uid === 4202
 										? {
 												...set,
 												children: [
@@ -177,7 +193,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 	);
 	config.counters = [
 		{
-			uid: "energy",
+			uid: 7401,
 			title: "Energy A",
 		},
 	];
@@ -200,7 +216,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				kind: "query",
 				format: "jsonl",
 				params: [
-					"A",
+					101,
 				],
 				query: `SELECT i.uid,(SELECT count(*) FROM lines WHERE item_uid=i.uid) AS definitions,
 			(SELECT count(*) FROM line_uses u JOIN lines l ON l.uid=u.line_uid WHERE l.item_uid=i.uid) AS uses,
@@ -212,23 +228,23 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			(SELECT count(DISTINCT uid) FROM conditions) AS condition_uids,
 			(SELECT count(*) FROM line_uses u JOIN conditions c ON c.owner_id=u.owner_id AND c.uid=u.available_condition_uid) AS qualified_gates,
 			(SELECT count(*) FROM line_uses u JOIN conditions c ON c.owner_id=u.owner_id AND c.uid=u.run_while_condition_uid) AS qualified_run_gates,
-			(SELECT run_while_condition_uid FROM line_uses WHERE owner_item_uid=i.uid AND line_uid='energy') AS run_gate,
+			(SELECT run_while_condition_uid FROM line_uses WHERE owner_item_uid=i.uid AND line_uid=7501) AS run_gate,
 			(SELECT count(*) FROM graph_edges) AS edges FROM items i WHERE i.uid=?`,
 			}),
 		);
 		expect(JSON.parse(rows)).toMatchObject({
-			uid: "A",
+			uid: 101,
 			definitions: 2,
 			uses: 2,
 			leaves: 7,
 			minimum: 4,
-			drop_position: "T:2,0",
+			drop_position: "201:2,0",
 			delta: -0.25,
 			conditions: 6,
-			condition_uids: 4,
+			condition_uids: 6,
 			qualified_gates: 2,
 			qualified_run_gates: 1,
-			run_gate: "condition:nighttime",
+			run_gate: 4103,
 		});
 		expect(JSON.parse(rows).edges).toBeGreaterThan(3);
 		const direct = await Effect.runPromise(
@@ -245,8 +261,8 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 		);
 		expect(direct.split("\n").map((row) => JSON.parse(row))).toEqual([
 			{
-				source_json: '["items","A","interactions",0,"dragged"]',
-				self: "A",
+				source_json: '["items",101,"interactions",0,"dragged"]',
+				self: 101,
 				line_uid: null,
 				set_index: null,
 				roll_index: null,
@@ -255,14 +271,14 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				counter_node: null,
 			},
 			{
-				source_json: '["items","A","interactions",0,"receiver"]',
-				self: "B",
+				source_json: '["items",101,"interactions",0,"receiver"]',
+				self: 102,
 				line_uid: null,
 				set_index: null,
 				roll_index: null,
 				outcome_index: 0,
 				type: "counter",
-				counter_node: "counter:energy",
+				counter_node: "counter:7401",
 			},
 		]);
 		const raw = await Effect.runPromise(
@@ -272,22 +288,22 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				format: "jsonl",
 				query: "SELECT * FROM lines WHERE uid IN (?,?) ORDER BY uid",
 				params: [
-					"energy",
-					"shared",
+					7501,
+					7599,
 				],
 			}),
 		);
 		expect(raw.split("\n").map((row) => JSON.parse(row))).toEqual([
 			{
-				item_uid: "A",
-				owner_id: "item:A",
+				item_uid: 101,
+				owner_id: "item:101",
 				line_index: 0,
-				production_uid: "energy",
-				source_json: '["items","A","production","lines",0]',
-				uid: "energy",
+				production_uid: 7501,
+				source_json: '["items",101,"production","lines",0]',
+				uid: 7501,
 				title: "shared:production:energy",
 				outcome_form: "roll-set",
-				json: JSON.stringify(config.itemById.get("A")?.production?.lines[0]),
+				json: JSON.stringify(config.itemById.get(101)?.production?.lines[0]),
 			},
 		]);
 		const scoped = await Effect.runPromise(
@@ -296,27 +312,27 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: "SELECT owner_item_uid,json_extract(json,'$.children[0].not') AS negated,source_json FROM rule_sets WHERE uid='ruleset:daytime' ORDER BY owner_item_uid",
+				query: "SELECT owner_item_uid,json_extract(json,'$.children[0].not') AS negated,source_json FROM rule_sets WHERE uid IN (4102,4202) ORDER BY owner_item_uid",
 			}),
 		);
 		expect(scoped.split("\n").map((row) => JSON.parse(row))).toEqual([
 			{
-				owner_item_uid: "A",
+				owner_item_uid: 101,
 				negated: 0,
 				source_json: JSON.stringify([
 					"items",
-					"A",
+					101,
 					"conditions",
 					0,
 					"root",
 				]),
 			},
 			{
-				owner_item_uid: "B",
+				owner_item_uid: 102,
 				negated: 1,
 				source_json: JSON.stringify([
 					"items",
-					"B",
+					102,
 					"conditions",
 					0,
 					"root",
@@ -330,19 +346,19 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				format: "jsonl",
 				params: [],
 				query: `SELECT r.owner_item_uid,c.uid AS counter_uid,c.title,b.initial_value,b.minimum,b.maximum,r.minimum_inclusive,
-			(SELECT minimum FROM initial_counters WHERE owner_item_uid='A' AND counter_uid='energy') AS owner_minimum,
-			(SELECT maximum FROM initial_counters WHERE owner_item_uid='A' AND counter_uid='energy') AS owner_maximum,
+			(SELECT minimum FROM initial_counters WHERE owner_item_uid=101 AND counter_uid=7401) AS owner_minimum,
+			(SELECT maximum FROM initial_counters WHERE owner_item_uid=101 AND counter_uid=7401) AS owner_maximum,
 			(SELECT count(*) FROM counter_rules d JOIN graph_edges de
 			 ON de.kind='rule-counter' AND de.source_json=json_insert(d.source_json,'$[#]','counterUid')
-			 WHERE d.condition_uid='detached-charge' AND d.type='has-counter') AS detached_rules
+			 WHERE d.condition_uid=7412 AND d.type='has-counter') AS detached_rules
 			FROM counter_rules r JOIN counters c ON c.uid=r.counter_uid
-			JOIN initial_counters b ON b.counter_uid=c.uid AND b.owner_item_uid='B'
-			WHERE r.condition_uid='counterparty-charge' AND r.type='counter' `,
+			JOIN initial_counters b ON b.counter_uid=c.uid AND b.owner_item_uid=102
+			WHERE r.condition_uid=7411 AND r.type='counter' `,
 			}),
 		);
 		expect(JSON.parse(counter)).toEqual({
-			owner_item_uid: "A",
-			counter_uid: "energy",
+			owner_item_uid: 101,
+			counter_uid: 7401,
 			title: "Energy A",
 			initial_value: -1,
 			minimum: null,
@@ -379,7 +395,9 @@ it("keeps arbitrary agent SQL read-only, bounded and lossless across rejection a
 					revision: 1,
 					config: prepareGameConfigFn(
 						configFn({
-							A: itemFn("A"),
+							101: itemFn(101, {
+								title: "A",
+							}),
 						}),
 					),
 				},

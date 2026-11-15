@@ -1,6 +1,4 @@
-import { Effect } from "effect";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { useStudioUidCreation } from "~/authoring-session/ui/useStudioUidCreation";
 import { useStore } from "@tanstack/react-form";
 import { useContext } from "react";
 import { Factory } from "lucide-react";
@@ -18,16 +16,16 @@ import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsCon
 /** Each Production Line owns its recipe and immutable identity. */
 export const ProductionBindingsControl = () => {
 	const { form, project, productionUid } = useFormSession();
+	const creation = useStudioUidCreation();
 	const panels = useContext(StudioFormPanelsContext);
 	const ownerItem = useStore(form.store, ({ values }) => values);
 	const productions = useStore(form.store, ({ values }) => values.production?.lines ?? []);
 	const focusRequest = useFormValidationFocus(productions);
-	const addProductionFn = (appendFn: (production: ProductionDraft.Production) => void) => {
-		const uid = RendererRuntime.runSync(
-			Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
-		);
-		appendFn(createProductionFn(uid));
-	};
+	const addProductionFn = (appendFn: (production: ProductionDraft.Production) => void) =>
+		creation.createFn((uid) => {
+			if (form.state.values !== ownerItem) return false;
+			appendFn(createProductionFn(uid));
+		});
 	return (
 		<form.AppField
 			name="production.lines"
@@ -51,7 +49,7 @@ export const ProductionBindingsControl = () => {
 								}
 					}
 					count={productions.length}
-					error={readStudioFieldErrorFn(field.state.meta.errors)}
+					error={creation.error ?? readStudioFieldErrorFn(field.state.meta.errors)}
 					focusRequest={focusRequest}
 					initialSelectedIndex={Math.max(
 						0,
@@ -73,15 +71,10 @@ export const ProductionBindingsControl = () => {
 					)}
 					onAddFn={() => addProductionFn(field.pushValue)}
 					onDuplicateFn={(index) =>
-						field.insertValue(
-							index + 1,
-							duplicateLineFn(
-								productions[index],
-								RendererRuntime.runSync(
-									Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
-								),
-							),
-						)
+						creation.createFn((uid) => {
+							if (form.state.values !== ownerItem) return false;
+							field.insertValue(index + 1, duplicateLineFn(productions[index], uid));
+						})
 					}
 					onMoveFn={(from, to) => field.moveValue(from, to)}
 					onRemoveFn={field.removeValue}

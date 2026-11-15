@@ -1,3 +1,4 @@
+import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { match } from "ts-pattern";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -5,13 +6,21 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
 	createInteractionTestConfig,
 	exactDropCommandFn,
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
+
+const L = {
+	selected: 601,
+	fallback: 602,
+	targets: 701,
+	charge: 702,
+	available: 703,
+	availableGroup: 704,
+} as const;
 
 it.each([
 	"owner",
@@ -33,7 +42,7 @@ it.each([
 				const config = createInteractionTestConfig({
 					rule: [
 						{
-							uid: "selected",
+							uid: L.selected,
 							on,
 							selector: match({
 								gate,
@@ -45,7 +54,7 @@ it.each([
 									},
 									() => ({
 										type: "item" as const,
-										itemUid: "target",
+										itemUid: U.target,
 									}),
 								)
 								.with(
@@ -54,7 +63,7 @@ it.each([
 									},
 									() => ({
 										type: "group" as const,
-										groupUid: "targets",
+										groupUid: L.targets,
 									}),
 								)
 								.otherwise(() => ({
@@ -62,11 +71,11 @@ it.each([
 								})),
 							[branch]: {
 								type: "sequence",
-								available: "author",
+								available: L.available,
 								outcome: [
 									{
 										type: "counter",
-										counterUid: "charge",
+										counterUid: L.charge,
 										delta: -1,
 									},
 									...(gate === "owner"
@@ -81,55 +90,61 @@ it.each([
 							},
 						},
 						{
-							uid: "fallback",
+							uid: L.fallback,
 							on,
 							selector: {
 								type: "item",
-								itemUid: "target",
+								itemUid: U.target,
 							},
 						},
 					],
 				});
+				config.groups = [
+					{
+						uid: L.targets,
+						title: "Targets",
+					},
+				];
 				config.counters = [
 					{
-						uid: "charge",
+						uid: L.charge,
 						title: "Charge",
 					},
 				];
-				config.items.target.groups = [
-					"targets",
+				config.items[U.target].groups = [
+					L.targets,
 				];
 				const authorHasCharge = (gate === "owner") !== blocked;
 				for (const [item, initial] of [
 					[
-						config.items.source,
+						config.items[U.source],
 						Number(authorHasCharge),
 					],
 					[
-						config.items.target,
+						config.items[U.target],
 						Number(!authorHasCharge),
 					],
 				] as const)
 					item.counters = [
 						{
-							uid: "charge",
+							uid: L.charge,
 							initial,
 							min: 0,
 						},
 					];
-				config.items.source.conditions.push(
+				config.items[U.source].conditions.push(
 					ConditionSchema.parse({
-						uid: "author",
+						uid: L.available,
 						title: "Author",
 						root: {
 							type: "group" as const,
 							operator: "and" as const,
-							uid: "author-group",
+							uid: L.availableGroup,
 							title: "Author",
 							children: [
 								{
 									type: "counter",
-									counterUid: "charge",
+									counterUid: L.charge,
 									min: 1,
 									hint: "Author gate blocks.",
 								},
@@ -141,29 +156,19 @@ it.each([
 				const observed = Effect.runSync(
 					Effect.gen(function* () {
 						const author = yield* spawnItemFx({
-							id: "author",
-							itemUid: "source",
-							location: {
-								space: readSpaceInstanceIdFn({
-									spaceUid: "home",
-								}),
-								position: {
-									x: 0,
-									y: 0,
-								},
+							itemUid: U.source,
+							spaceUid: U.home,
+							position: {
+								x: 0,
+								y: 0,
 							},
 						});
 						const other = yield* spawnItemFx({
-							id: "other",
-							itemUid: "target",
-							location: {
-								space: readSpaceInstanceIdFn({
-									spaceUid: "home",
-								}),
-								position: {
-									x: 1,
-									y: 0,
-								},
+							itemUid: U.target,
+							spaceUid: U.home,
+							position: {
+								x: 1,
+								y: 0,
 							},
 						});
 						const source = on === "apply" ? author : other;
@@ -172,6 +177,8 @@ it.each([
 						const result = yield* dropItemFx(exactDropCommandFn(source, target));
 						return {
 							before,
+							author,
+							other,
 							result,
 							after: yield* readRuntimeFx(),
 						};
@@ -190,20 +197,21 @@ it.each([
 				} else {
 					expect(observed.result).toMatchObject({
 						kind: "interaction",
-						interactionUid: "selected",
+						interactionUid: L.selected,
 						on,
 					});
 					expect(
 						observed.after.items.find(
-							({ id }) => id === (gate === "owner" ? "author" : "other"),
-						)?.counters?.charge.value,
+							({ id }) =>
+								id === (gate === "owner" ? observed.author.id : observed.other.id),
+						)?.counters?.[L.charge].value,
 					).toBe(0);
 					expect(observed.after.time).toBe(
 						gate === "counterparty" ? 180 : observed.before.time,
 					);
 					expect(
-						observed.after.items.find(({ id }) => id === "author")?.interactionSequence,
-					).toBe(1);
+						observed.after.items.find(({ id }) => id === observed.author.id)?.revision,
+					).toBeGreaterThan(observed.author.revision);
 				}
 			}
 		}

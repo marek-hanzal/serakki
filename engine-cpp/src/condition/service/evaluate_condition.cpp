@@ -40,7 +40,7 @@ ConditionError failure(ConditionFailure reason, Symbol condition_uid,
     ConditionError error;
     error.reason = reason;
     error.provenance = provenance;
-    return error_context(std::move(error), condition_uid, context);
+    return error_context(error, condition_uid, context);
 }
 
 const BoardLocation &admitted_origin(const ConditionContext &context) {
@@ -74,14 +74,25 @@ bool matches_range(const RangeRule &rule, const Evaluation &evaluation) {
     const auto limit = rule.max ? *rule.max + 1 : rule.min.value_or(0);
     std::uint64_t count = 0;
     std::uint64_t visited = 0;
-    for (std::size_t ordinal = 0; ordinal < context.facts.item_count() && count < limit;
-         ++ordinal) {
+    const auto inspect = [&](std::size_t ordinal) {
         ++visited;
         const auto &item = context.facts.item(ordinal);
         if (matches_selector(rule.query.selector, item, evaluation.config) &&
             matches_distance(rule.query.distance, origin.space, origin.position, item.space,
                              item.position()))
             ++count;
+    };
+    // Zero demand and cross-Space queries keep their original zero/full work.
+    const auto board = limit != 0 && rule.query.distance != QueryDistance::spaces
+                           ? context.facts.board_ordinals(origin.space, evaluation.config)
+                           : std::nullopt;
+    if (board) {
+        for (std::size_t index = 0; index < board->size() && count < limit; ++index)
+            inspect((*board)[index]);
+    } else {
+        for (std::size_t ordinal = 0; ordinal < context.facts.item_count() && count < limit;
+             ++ordinal)
+            inspect(ordinal);
     }
     profile.work_units(visited);
     return (!rule.min || count >= *rule.min) && (!rule.max || count <= *rule.max);
@@ -104,22 +115,22 @@ bool matches_pattern(const PatternRule &rule, const ConditionProgram &program,
     const auto &context = evaluation.context;
     const auto &origin = admitted_origin(context);
     std::uint64_t visited = 0;
-    for (std::size_t ordinal = 0; ordinal < context.facts.item_count(); ++ordinal) {
+    const auto inspect = [&](std::size_t ordinal) -> std::optional<bool> {
         ++visited;
         const auto &item = context.facts.item(ordinal);
         if (item.space != origin.space)
-            continue;
+            return std::nullopt;
         // Origin was admitted against a 1..64 Board; signed differences cannot wrap.
         const auto dx =
             static_cast<std::int64_t>(item.x) - static_cast<std::int64_t>(origin.position.x);
         const auto dy =
             static_cast<std::int64_t>(item.y) - static_cast<std::int64_t>(origin.position.y);
         if (dx < -1 || dx > 1 || dy < -1 || dy > 1)
-            continue;
+            return std::nullopt;
         const auto key = static_cast<std::size_t>((dy + 1) * 3 + dx + 1);
         const auto *cell = remaining[key];
         if (!cell)
-            continue;
+            return std::nullopt;
         if (cell->empty) {
             profile.work_units(visited);
             return false;
@@ -132,6 +143,17 @@ bool matches_pattern(const PatternRule &rule, const ConditionProgram &program,
                 return true;
             }
         }
+        return std::nullopt;
+    };
+    const auto board = context.facts.board_ordinals(origin.space, evaluation.config);
+    if (board) {
+        for (const auto ordinal : *board)
+            if (const auto result = inspect(ordinal))
+                return *result;
+    } else {
+        for (std::size_t ordinal = 0; ordinal < context.facts.item_count(); ++ordinal)
+            if (const auto result = inspect(ordinal))
+                return *result;
     }
     profile.work_units(visited);
     return std::ranges::all_of(remaining, [](const auto *cell) { return !cell || cell->empty; });
@@ -139,9 +161,11 @@ bool matches_pattern(const PatternRule &rule, const ConditionProgram &program,
 
 bool matches_phase(const AtmospherePhaseRule &rule, const Evaluation &evaluation) {
     const auto &context = evaluation.context;
-    const auto instance = rule.named_space_uid.present()
-                              ? evaluation.config.symbols().text(rule.global_instance)
-                              : admitted_origin(context).space.text();
+    const auto *named = rule.named_space_uid.present()
+                            ? context.context_state.find_space(0, rule.named_space_uid)
+                            : nullptr;
+    const auto instance =
+        rule.named_space_uid.present() ? (named ? named->id : 0) : admitted_origin(context).space;
     const auto uid = context.context_state.space_definition(instance);
     if (!uid.present())
         return false;
@@ -208,7 +232,7 @@ bool evaluate_rule(const ConditionRule &rule, const ConditionProgram &program,
 ConditionResult result(bool active, Symbol condition_uid, const ConditionStep &witness,
                        bool explain) {
     return {active, condition_uid, witness.provenance,
-            !active && explain ? witness.hint : Symbol{}};
+            !active && explain ? witness.has_hint : false};
 }
 
 } // namespace
@@ -224,14 +248,14 @@ ConditionEvaluator::ConditionEvaluator(const GameConfig &config,
 std::expected<ConditionResult, ConditionError>
 ConditionEvaluator::evaluate(Symbol condition_uid, const ConditionContext &context, bool explain,
                              std::uint64_t tick) {
-    ProfileScope profile{profile_, ProfileOperation::condition, tick, condition_uid.index};
+    ProfileScope profile{profile_, ProfileOperation::condition, tick, condition_uid.value};
     if (context.subject && context.subject->id != context.subject_item_id)
         return std::unexpected{failure(ConditionFailure::invalid_subject, condition_uid, context)};
     const auto *definition = config_.item(context.definitions_uid);
     if (!definition) {
         auto error = failure(ConditionFailure::item_not_found, condition_uid, context);
         error.item_uid = context.definitions_uid;
-        return std::unexpected{std::move(error)};
+        return std::unexpected{error};
     }
     const auto *program = definition->condition(condition_uid);
     if (!program)
@@ -254,14 +278,14 @@ ConditionEvaluator::evaluate(Symbol condition_uid, const ConditionContext &conte
                 auto error = failure(ConditionFailure::space_not_found, condition_uid, context);
                 error.space = context.origin->space;
                 error.space_uid = uid;
-                return std::unexpected{std::move(error)};
+                return std::unexpected{error};
             }
             if (!space->geometry().is_cell(context.origin->position))
                 return std::unexpected{
                     failure(ConditionFailure::invalid_origin, condition_uid, context, provenance)};
             continue;
         }
-        if (!evaluation.subject && context.subject_item_id.present()) {
+        if (!evaluation.subject && (context.subject_item_id != 0)) {
             auto handle = context.facts.find_item(context.subject_item_id);
             evaluation.subject_state = &context.facts;
             if (!handle) {
@@ -276,13 +300,13 @@ ConditionEvaluator::evaluate(Symbol condition_uid, const ConditionContext &conte
             auto error =
                 failure(ConditionFailure::missing_subject, condition_uid, context, provenance);
             error.counter_uid = counter_uid;
-            return std::unexpected{std::move(error)};
+            return std::unexpected{error};
         }
         if (!config_.has_counter(counter_uid)) {
             auto error =
                 failure(ConditionFailure::missing_counter, condition_uid, context, provenance);
             error.counter_uid = counter_uid;
-            return std::unexpected{std::move(error)};
+            return std::unexpected{error};
         }
     }
     const ConditionStep *missing = nullptr;
@@ -294,7 +318,7 @@ ConditionEvaluator::evaluate(Symbol condition_uid, const ConditionContext &conte
             continue;
         if (!missing)
             missing = &step;
-        if (!explain || step.hint.present()) {
+        if (!explain || step.has_hint) {
             missing = &step;
             break;
         }
@@ -318,14 +342,14 @@ ConditionEvaluator::evaluate(Symbol condition_uid, const ConditionContext &conte
             auto &frame = frames_.back();
             if (frame.first == ConditionStep::absent)
                 frame.first = witness;
-            if (!active && (frame.failure == ConditionStep::absent ||
-                            (!program->steps[frame.failure].hint.present() &&
-                             program->steps[witness].hint.present())))
+            if (!active &&
+                (frame.failure == ConditionStep::absent ||
+                 (!program->steps[frame.failure].has_hint && program->steps[witness].has_hint)))
                 frame.failure = witness;
             const bool decided =
                 frame.kind == ConditionStepKind::all
                     ? frame.failure != ConditionStep::absent &&
-                          (!explain || program->steps[frame.failure].hint.present() ||
+                          (!explain || program->steps[frame.failure].has_hint ||
                            frame.last_hint == ConditionStep::absent || cursor > frame.last_hint)
                     : active;
             if (!decided && cursor < frame.end)

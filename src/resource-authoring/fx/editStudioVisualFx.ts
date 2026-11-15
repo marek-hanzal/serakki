@@ -13,7 +13,7 @@ export namespace editStudioVisualFx {
 		readonly expectedRevision: number;
 		readonly file?: File;
 		readonly projectId: string;
-		readonly resourceUid: string;
+		readonly resourceUid: number;
 		readonly title: string;
 		readonly type: "artwork" | "image";
 	}

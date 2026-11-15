@@ -26,14 +26,14 @@ export namespace useStudioCollectionPanelController {
 		readonly selectionKey: number | string;
 		readonly listTitle: string;
 		readonly entryTitle: string;
-		readonly onDuplicateFn?: (index: number) => void;
+		readonly onDuplicateFn?: (index: number) => void | boolean | Promise<boolean>;
 		readonly onRemoveFn?: (index: number) => void;
 		readonly onMoveFn?: (from: number, to: number) => void;
 		readonly root?: boolean;
 		readonly inline?: boolean;
 		readonly initialOpen?: boolean;
 		readonly initialOpenToList?: boolean;
-		readonly onAddFn?: () => void;
+		readonly onAddFn?: () => void | boolean | Promise<boolean>;
 		readonly options: readonly StudioSearchOption[];
 		readonly appendOptions: readonly ActionMenuOption[] | undefined;
 		readonly focusRequest?: useStudioCollectionSelectorController.FocusRequest;
@@ -162,7 +162,7 @@ export const useStudioCollectionPanelController = ({
 	const [creating, setCreatingFn] = useState(false);
 	const [query, setQueryFn] = useState("");
 	const childRef = useRef<HTMLElement | null>(null);
-	const chooseRef = useRef<((id: string) => void) | undefined>(undefined);
+	const chooseRef = useRef<((id: string) => void | Promise<void>) | undefined>(undefined);
 	const lastFocusAttempt = useRef<number | undefined>(undefined);
 	const open =
 		inline ||
@@ -229,7 +229,7 @@ export const useStudioCollectionPanelController = ({
 	]);
 	useLayoutEffect(() => {
 		if (!childOpen || !creating) return;
-		chooseRef.current = (id) => {
+		const acceptChoiceFn = (id: string): void | Promise<void> => {
 			const option = appendOptions?.find((option) => option.id === id);
 			if (option === undefined || option.disabled) return;
 			if (
@@ -238,11 +238,25 @@ export const useStudioCollectionPanelController = ({
 				!isCurrentFn(child)
 			)
 				return;
-			// Consume the committed visit before invoking a synchronous draft mutation.
+			// One visit admits one reservation; failure leaves its choice available for retry.
 			chooseRef.current = undefined;
-			option.onSelectFn();
-			setCreatingFn(false);
+			const completeFn = (accepted: boolean | void) => {
+				if (
+					router.state.location !== source ||
+					!navigation.canNavigateFn() ||
+					!isCurrentFn(child)
+				)
+					return;
+				if (accepted === false) {
+					chooseRef.current = acceptChoiceFn;
+					return;
+				}
+				setCreatingFn(false);
+			};
+			const result = option.onSelectFn();
+			return result instanceof Promise ? result.then(completeFn) : completeFn(result);
 		};
+		chooseRef.current = acceptChoiceFn;
 		return () => {
 			chooseRef.current = undefined;
 		};
@@ -348,11 +362,14 @@ export const useStudioCollectionPanelController = ({
 		createFn: () => {
 			if (!canNavigateFn()) return;
 			chooseRef.current = undefined;
-			if (!navigateToFn("entry")) return;
 			if (onAddFn !== undefined) {
-				onAddFn();
-				setCreatingFn(false);
-			} else setCreatingFn(true);
+				const completeFn = (accepted: boolean | void) => {
+					if (accepted === false || !canNavigateFn() || !navigateToFn("entry")) return;
+					setCreatingFn(false);
+				};
+				const result = onAddFn();
+				return result instanceof Promise ? result.then(completeFn) : completeFn(result);
+			} else if (navigateToFn("entry")) setCreatingFn(true);
 		},
 		editFn: (index) => {
 			if (!canNavigateFn()) return;
@@ -362,9 +379,12 @@ export const useStudioCollectionPanelController = ({
 		},
 		duplicateFn: (index) => {
 			if (!canNavigateFn() || onDuplicateFn === undefined) return;
-			if (!navigateToFn("entry")) return;
-			setCreatingFn(false);
-			onDuplicateFn(index);
+			const completeFn = (accepted: boolean | void) => {
+				if (accepted === false || !canNavigateFn() || !navigateToFn("entry")) return;
+				setCreatingFn(false);
+			};
+			const result = onDuplicateFn(index);
+			return result instanceof Promise ? result.then(completeFn) : completeFn(result);
 		},
 		removeFn: (index) => {
 			if (!canNavigateFn() || onRemoveFn === undefined) return;

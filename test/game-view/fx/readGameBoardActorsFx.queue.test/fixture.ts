@@ -1,5 +1,4 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -10,12 +9,35 @@ import { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { readGameBoardActorsFx } from "~/game-view/fx/readGameBoardActorsFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 
+export const QueueTestUids = {
+	producer: 11,
+	supply: 12,
+	blocker: 13,
+	home: 21,
+	remote: 22,
+	atmosphere: 31,
+	material: 41,
+	artwork: 42,
+	hero: 43,
+	timed: 101,
+	instant: 102,
+	materialLine: 103,
+	blockerPresent: 111,
+	blockerPresentRules: 112,
+	timedAvailable: 113,
+	timedAvailableRules: 114,
+	daytime: 1001,
+	daytimeRules: 1002,
+	nighttime: 1003,
+	nighttimeRules: 1004,
+} as const;
+const U = QueueTestUids;
 export const queueConfig = prepareGameConfigFn(
 	GameConfigSchema.parse({
 		groups: [],
 		counters: [],
 		materials: [
-			createTestMaterial("art", "artwork:art"),
+			createTestMaterial(U.material, U.artwork, "art"),
 		],
 		atmospheres: [
 			{
@@ -23,7 +45,7 @@ export const queueConfig = prepareGameConfigFn(
 					shadowCapacity: 1,
 					phases: [],
 				},
-				uid: "atmosphere:default",
+				uid: U.atmosphere,
 				title: "Default",
 			},
 		],
@@ -37,33 +59,32 @@ export const queueConfig = prepareGameConfigFn(
 			},
 		},
 		resources: {
-			hero: "hero",
+			hero: U.hero,
 		},
 		start: {
 			time: 720,
-			currentSpaceUid: "home",
+			currentSpaceUid: U.home,
 			initialSpaceUids: [
-				"home",
+				U.home,
 			],
 		},
 		items: {
-			producer: {
+			[U.producer]: {
 				ui: "detail",
 				trigger: "open",
-				uid: "producer",
+				uid: U.producer,
 				title: "Producer",
 				artwork: {
-					materialUid: "art",
+					materialUid: U.material,
 					scale: 1,
 				},
-
 				production: {
 					lines: [
 						{
-							uid: "timed",
+							uid: U.timed,
 							title: "Timed",
 							input: [],
-							runWhile: "condition:timed-available",
+							runWhile: U.timedAvailable,
 							outcome: {
 								type: "sequence",
 								outcome: [],
@@ -72,7 +93,7 @@ export const queueConfig = prepareGameConfigFn(
 							ui: "default",
 						},
 						{
-							uid: "instant",
+							uid: U.instant,
 							title: "Instant",
 							input: [],
 							outcome: {
@@ -83,7 +104,7 @@ export const queueConfig = prepareGameConfigFn(
 							ui: "default",
 						},
 						{
-							uid: "material",
+							uid: U.materialLine,
 							title: "Material",
 							input: [
 								{
@@ -93,7 +114,7 @@ export const queueConfig = prepareGameConfigFn(
 										distance: "far",
 										selector: {
 											type: "item",
-											itemUid: "supply",
+											itemUid: U.supply,
 										},
 									},
 								},
@@ -107,27 +128,33 @@ export const queueConfig = prepareGameConfigFn(
 						},
 					],
 				},
-				...timeConditions,
 				conditions: [
-					...timeConditions.conditions,
+					...timeConditions({
+						daytime: U.daytime,
+						daytimeRuleSet: U.daytimeRules,
+						nighttime: U.nighttime,
+						nighttimeRuleSet: U.nighttimeRules,
+					}).conditions,
 					...[
 						{
-							uid: "condition:fixture:fixture:0:disable",
+							uid: U.blockerPresent,
+							rulesUid: U.blockerPresentRules,
 							title: "Blocker present",
 							not: false,
 						},
 						{
-							uid: "condition:timed-available",
+							uid: U.timedAvailable,
+							rulesUid: U.timedAvailableRules,
 							title: "No blocker",
 							not: true,
 						},
-					].map(({ uid, title, not }) => ({
+					].map(({ uid, rulesUid, title, not }) => ({
 						uid,
 						title,
 						root: {
 							type: "group" as const,
 							operator: "and" as const,
-							uid: `ruleset:${uid}`,
+							uid: rulesUid,
 							title,
 							not,
 							children: [
@@ -138,7 +165,7 @@ export const queueConfig = prepareGameConfigFn(
 										distance: "far",
 										selector: {
 											type: "item",
-											itemUid: "blocker",
+											itemUid: U.blocker,
 										},
 									},
 									not: false,
@@ -148,61 +175,71 @@ export const queueConfig = prepareGameConfigFn(
 					})),
 				],
 			},
-			supply: {
+			[U.supply]: {
 				ui: "detail",
 				trigger: "open",
-				...timeConditions,
-				uid: "supply",
+				...timeConditions({
+					daytime: 1011,
+					daytimeRuleSet: 1012,
+					nighttime: 1013,
+					nighttimeRuleSet: 1014,
+				}),
+				uid: U.supply,
 				title: "Supply",
 				artwork: {
-					materialUid: "art",
+					materialUid: U.material,
 					scale: 1,
 				},
 			},
-			blocker: {
+			[U.blocker]: {
 				ui: "detail",
 				trigger: "open",
-				...timeConditions,
-				uid: "blocker",
+				...timeConditions({
+					daytime: 1021,
+					daytimeRuleSet: 1022,
+					nighttime: 1023,
+					nighttimeRuleSet: 1024,
+				}),
+				uid: U.blocker,
 				title: "Blocker",
 				artwork: {
-					materialUid: "art",
+					materialUid: U.material,
 					scale: 1,
 				},
 			},
 		},
 		spaces: [
 			{
-				uid: "home",
+				uid: U.home,
 				title: "home",
 				width: 6,
 				height: 2,
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: U.atmosphere,
 				board: [],
 			},
 			{
-				uid: "remote",
+				uid: U.remote,
 				title: "remote",
 				width: 6,
 				height: 2,
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: U.atmosphere,
 				board: [],
 			},
 		],
 	}),
 );
 
+/** Projection-only input declares issued identities explicitly; none is derived from its definition UID. */
 export const runtimeItemFn = (
-	id: string,
-	uid = "producer",
-	space = readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
+	id: number,
+	revision: number,
+	uid: number = U.producer,
+	space = 1,
 	x = 0,
 ) =>
 	RuntimeItemSchema.parse({
 		id,
-		revision: `revision:${id}`,
+		revision,
 		item: queueConfig.itemById.get(uid),
 		location: {
 			space,
@@ -212,7 +249,6 @@ export const runtimeItemFn = (
 			},
 		},
 	});
-
 export const queueRuntimeFn = () =>
 	RuntimeSchema.parse({
 		cheats: {
@@ -220,38 +256,28 @@ export const queueRuntimeFn = () =>
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
-		spaceUidByInstance: {
-			[readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})]: "home",
-			[readSpaceInstanceIdFn({
-				spaceUid: "remote",
-			})]: "remote",
-		},
+		currentSpace: 1,
+		spaces: [
+			{
+				id: 1,
+				ownerId: 0,
+				creatingDef: U.home,
+				activeDef: U.home,
+			},
+			{
+				id: 2,
+				ownerId: 0,
+				creatingDef: U.remote,
+				activeDef: U.remote,
+			},
+		],
 		items: [
-			runtimeItemFn("a"),
-			runtimeItemFn(
-				"b",
-				"producer",
-				readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				}),
-			),
-			runtimeItemFn(
-				"c",
-				"producer",
-				readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				2,
-			),
+			runtimeItemFn(3, 4),
+			runtimeItemFn(5, 6, U.producer, 2),
+			runtimeItemFn(7, 8, U.producer, 1, 2),
 		],
 		jobs: [],
 	});
-
 export const readActorsFx = (runtime: RuntimeSchema.Type) =>
 	readGameBoardActorsFx({
 		runtime,
@@ -261,9 +287,8 @@ export const readActorsFx = (runtime: RuntimeSchema.Type) =>
 			read: Effect.succeed(runtime),
 		}),
 	);
-
-export const readActorFn = (runtime: RuntimeSchema.Type, id = "a") => {
-	const actor = Effect.runSync(readActorsFx(runtime)).find((a) => a.id === id);
+export const readActorFn = (runtime: RuntimeSchema.Type, id = runtime.items[0]!.id) => {
+	const actor = Effect.runSync(readActorsFx(runtime)).find((actor) => actor.id === id);
 	if (actor === undefined) throw new Error(`Missing actor ${id}`);
 	return actor;
 };

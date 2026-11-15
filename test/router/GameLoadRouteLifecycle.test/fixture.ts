@@ -1,3 +1,4 @@
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import type { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
@@ -21,7 +22,7 @@ import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGam
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeCompiledGameConfigFn } from "~/game-config/fn/serializeCompiledGameConfigFn";
 
 export const packageId = "package-route-load";
 
@@ -72,7 +73,7 @@ export const createLiveGameFn = async (): Promise<Game> => {
 			const client = yield* createGameWorkerClientFx({
 				sessionId: crypto.randomUUID(),
 				open: {
-					config: serializeGameConfigFn(game.config),
+					config: serializeCompiledGameConfigFn(game.config),
 					initial: {
 						kind: "new",
 					},
@@ -131,13 +132,13 @@ export const createHarness = (
 						title: testGameDirectoryConfig.meta.title,
 						version: "1.0",
 						serakki: SerakkiAppVersion,
-						config: {
+						config: compileGameConfigFn({
 							...testGameDirectoryConfig,
 							meta: {
 								...testGameDirectoryConfig.meta,
 								id: selectedPackageId,
 							},
-						},
+						}),
 						resources: [],
 						source: "user",
 						overridesBundled: false,

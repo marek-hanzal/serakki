@@ -7,8 +7,12 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Cause, Effect, Exit, Fiber, FileSystem } from "effect";
 import { expect, it, vi } from "vitest";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
+import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import { writeTestGameProjectFx } from "~test/game-directory-support/fx/writeTestGameProjectFx";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids,
+	studioTestConfig,
+} from "~test/project-authoring/support/studioTestPayload";
 
 const io = vi.hoisted(() => ({
 	readPath: "",
@@ -105,7 +109,14 @@ const createFixtureFn = async (holdInventory: boolean) => {
 	await Effect.runPromise(
 		writeTestGameProjectFx(root, studioTestConfig).pipe(Effect.provide(NodeServices.layer)),
 	);
-	const target = join(root, "build", "hero.avif");
+	const target = join(
+		root,
+		"build",
+		readGameResourcePathFn({
+			uid: StudioTestUids.hero,
+			type: "image",
+		}),
+	);
 	const native = await Effect.runPromise(
 		FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
 	);

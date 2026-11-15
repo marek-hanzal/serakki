@@ -8,7 +8,7 @@ export namespace resolveCounterSelfFx {
 		readonly runtime: RuntimeSchema.Type;
 		readonly contextRuntime?: RuntimeSchema.Type;
 		readonly subject?: RuntimeItemSchema.Type;
-		readonly subjectItemId?: string;
+		readonly subjectItemId?: number;
 	}
 }
 

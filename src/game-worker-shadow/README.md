@@ -1,69 +1,77 @@
 # Rust Worker shadow
 
-Desktop packages run a native Rust shadow beside the canonical TypeScript session.
-TS stays in the same Web Worker on both desktop and browser. The optional Electron
-utility process alone loads the Node-API addon. The renderer transfers a replay
-MessagePort to the Worker and main brokers its other endpoint to Rust once. The
-[client protocol](../game-worker/schema/GameWorkerProtocolSchema.ts), publication,
-admission, cancellation and host-save ownership stay with TS.
+The optional desktop shadow compares the canonical TS Worker with an independent
+native engine in an Electron utility process. Main brokers its private MessagePort
+once. Native failure, timeout or lost coverage never rejects or rebases TS work.
+The renderer, client protocol, admission, persistence and presentation remain TS-owned.
 
 | Concern | Owner |
 | --- | --- |
-| Bootstrap, ordered comparison and terminal coverage | [createGameWorkerShadowFx](fx/createGameWorkerShadowFx.ts) |
+| Independent initialization, ordered comparison and terminal coverage | [createGameWorkerShadowFx](fx/createGameWorkerShadowFx.ts) |
 | Exact accepted child intent | [GameWorkerShadowIntentFx](context/GameWorkerShadowIntentFx.ts) |
-| Parsed core reply and recorded identity receipt | [RustRecordedAppliedSchema](schema/RustRecordedAppliedSchema.ts) |
-| Trusted port admission and child retirement | [registerRustShadowIpcFx](../../electron/main/registerRustShadowIpcFx.ts) |
-| Native addon lifetime | [rust-shadow utility entry](../../electron/utility/rust-shadow.ts) |
-| Authoritative write lock and optional observer boundary | [makeRuntimeStoreFx](../game-runtime/fx/makeRuntimeStoreFx.ts) |
+| Numeric functional Config without authored text or resources | [readCoreGameConfigFn](../game-config/fn/readCoreGameConfigFn.ts) |
+| Strict hot reply envelope | [NativeCommandReplySchema](schema/NativeCommandReplySchema.ts) |
+| Captured terminal Item and command receipt projections | [fromRuntimeItemFn](../game-persistence/fn/fromRuntimeItemFn.ts), [readNativeMutationResultFn](fn/readNativeMutationResultFn.ts) |
+| Ordered byte exchange and timeout | [createNativeRustShadowTransportFx](fx/createNativeRustShadowTransportFx.ts) |
+| Exact staged Node-API capability | [loadNativeGameEngineFx](fx/loadNativeGameEngineFx.ts) |
+| Native process and addon lifetime | [rust-shadow utility](../../electron/utility/rust-shadow.ts), [registerRustShadowIpcFx](../../electron/main/registerRustShadowIpcFx.ts) |
+| Original write lock and optional observer | [makeRuntimeStoreFx](../game-runtime/fx/makeRuntimeStoreFx.ts) |
 
-The TS Worker owns a separate lifetime port to main so retiring the shadow kills
-the utility process even during a stuck call. Navigation or renderer loss also
-retires it.
-Rust exit, addon loading failure and replay timeout close shadow coverage. TS open,
-commands, durable writes and close proceed independently of the utility process.
+Both native modules expose only `NativeEngine(Uint8Array)`, `command(bytes)`,
+`snapshot()`, `diagnostics()` and `free()`. Payloads are UTF-8 JSON with numeric
+project UIDs and session identities. The native callback borrows its input during
+the synchronous call; every returned byte view owns an independent JS copy.
+The diagnostic MessagePort exchange uses structured cloning; it makes no
+zero-copy claim. Its command receipt and explicit checkpoint remain separate
+native calls. Normal core commands never serialize full State.
 
-Rust initializes independently from the same admitted Config and original requested
-State, before any start or setting mutation. Fresh initialization builds an empty
-sequence-zero world; restore preserves saved identities and receipts while issuing
-one new session revision per saved Item in order. The host records the actual TS
-hydration entropy around session construction, including work outside the store.
-The initial checkpoint, metadata and complete tape must match before ordinary replay.
-`game.start` and `session.preferences` then replay as separate store attempts. Preferences are explicit live session inputs, never checkpoint fields. Each preference observation records monotonic cheat provenance or an exact no-op; Simple mode itself changes no Runtime.
-There is no post-start checkpoint import, retry, fallback identity or later rebase.
-Full authored Config syntax/reference admission remains TS-owned; native runtime
-admission composes the concrete Counter, Inventory, Schedule, Job and
-Atmosphere checks from their own domains. Invalid saved receipts are never repaired.
+Initialization happens before `game.start` and preference observations. A new
+native world receives the original functional Config, preferences and the same
+four RNG words as TS, then builds its own empty world. Restore receives the
+original complete checkpoint, preserving its sequence, cursor, RNG, revisions
+and optional holds. The first independently constructed checkpoint must match.
+A primary initialization rejection ends coverage without claiming a matched
+native rejection. There is no identity tape, UUID interception, namespace,
+revision mirror, fallback generator, retry or later checkpoint import.
 
-`RuntimeStoreObservationFx` is captured through the session's existing managed
-runtime. Its attempt begins under the original write lock, after cancellation
-admission. It delegates the original `RuntimeIdentityFx`, recording the opaque
-tokens actually produced by TS, including failed drafts. Assignment and publication precede enqueueing the immutable observation. The
-shadow replays asynchronously in admission order, with at most one request on the
-port and sixteen outstanding jobs including bootstrap. Overflow ends that session’s
-coverage and releases the queue. The disabled store retains its direct update path.
+The existing Runtime store captures optional observations under its write lock.
+It passes the outside-rollback issuance cursor before the attempt and after
+success or failure. A failed candidate rolls back world and RNG while retaining
+consumed identities. Observation callbacks enqueue immutable receipts after
+assignment and cannot revoke a primary commit or replace its exact Cause.
+The disabled store keeps its direct update path and does no diagnostic cursor
+reads or serialization.
 
-Each supported attempt compares sequence, portable State, ordered events including
-terminal snapshots, live revisions, Item holds, complete identity consumption
-and the core success/error channel (domain tag or public error code). Successful
-values come from the exact store tuple, separately from the resulting world: full
-Jobs, hydrated Runtime/Item values, placement plans and drop actor receipts. A tagged void result remains distinct from a returned null. Neither
-side reconstructs these receipts from the committed State or public response.
-Read-only commands, pre-store admission and the outer activation/presentation result
-remain TS-owned. Exact Studio fixture relocation (`studio.relocateItem`) replays through the native placement owner, including surviving identity, paid work, Inventory ownership, complete receipt and rejected-candidate errors. TS admits its Manual/ephemeral requirement before any store attempt. Accepted or refused fixture transfers retain ordinary continuous parity coverage. Automatic successful Tick is recognized only from a new transition's
-simulation budget, never stale metadata.
+At most sixteen jobs, including bootstrap, may wait for one outstanding port
+request. Replay compares the complete explicit checkpoint, hot sequence/cursor,
+ordered portable events and the exact normalized core result. Native facts and
+result values remain untrusted diagnostic data until that comparison; they are
+never published as a gameplay or UI projection. Error comparison checks the
+exact typed domain tag or public error channel, independently of human copy.
+Interaction rejection also compares the complete deciding witness: active, numeric Condition/group/index and explicit hasHint:boolean (including false), while the authored hint text stays in the host. The standalone corpus additionally checks every supported domain error data field.
 
-Unsupported or unlabelled mutations, unlabelled failed Tick, interruption, kernel
-failure and any mismatch permanently stop coverage for that session. Hold acquisition,
-exact-token release and resolved semantic/exact drops each carry their own internal
-intent on the actual managed child effect. Successful drops release the hold and apply
-Move/Swap/Apply/Receive atomically; rejected or ignored owned drops release their token
-while discarding attempted gameplay. Late cleanup cannot release a successor token.
-No native pending-interaction registry mirrors the TS request lifecycle. TS continues
-after shadow failure; only an independently matched initialization rejection is
-reported as `bootstrap-rejected`.
-`[serakki:rust-shadow]` console reports identify ready, periodic matched progress,
-the first stopped reason and the final matched sequence/count. Close joins accepted TS work and retires the shadow immediately, reporting only the
-prefix already compared. Run `argc dev --rust-shadow ...` to use the same path in
-development. `argc rust-shadow` verifies the shared core in Node, independently
-of the desktop application. Dual execution and full reply comparison add work to
-live sessions. The standalone benchmark measures kernel continuation separately.
+The shared core channel returns `null` for initialization/start, Space reset,
+Tick, preference observation, world-time mutation and hold release. Spawn returns
+one portable Item; removal returns its captured terminal Item. Jobs, booleans,
+holds, exact relocation and drop receipts retain their direct domain values.
+Terminal events and contact receipts project the captured Item itself through
+its persistence owner; they never reconstruct it from a newer world.
+
+Player Production control and outer activation UI behavior remain TS-owned.
+An admitted child start replays the native domain command. A stale or refused
+player control is excluded only while it consumed no identity. Hold acquisition,
+exact-token release and semantic/exact drop each carry their own actual child
+intent; no native pending-interaction registry mirrors the UI lifecycle.
+Automatic Tick is inferred only from a new transition's exact simulation budget.
+
+Unsupported or unlabelled work, mixed defects/interruption, queue overflow,
+malformed wire values, kernel failure or any mismatch permanently ends coverage.
+Admission must not silently normalize native numbers. Close retires the shadow
+immediately and reports only the prefix already compared. Its separate lifetime
+port lets main terminate a stuck native process even while that process cannot
+service its gameplay port. One session never resumes a stopped shadow.
+
+`argc dev --rust-shadow ...` enables this diagnostic path. Standalone shadow and
+benchmark commands use the same byte core surface; they do not prove packaged
+browser Worker, Electron lifecycle or GPU behavior. Actual source/artifact-bound
+proofs and current limits belong to the quest evidence and `benchmark/engine.md`.

@@ -32,11 +32,11 @@ export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
 	});
 
 	for (let cursor = 0; cursor < table.outcome.length; ) {
-		if (!Object.hasOwn(draft.spaceUidByInstance, table.origin.space)) break;
+		if (!draft.spaces.some((row) => row.id === table.origin.space)) break;
 		const outcome = table.outcome[cursor++];
 		let result: applyOutcomeFx.Result;
 		if (outcome.type === "counter") {
-			if (!Object.hasOwn(draft.spaceUidByInstance, table.placementOrigin.space)) continue;
+			if (!draft.spaces.some((row) => row.id === table.placementOrigin.space)) continue;
 			const counters: ResolvedOutcome.Counter[] = [
 				outcome,
 			];

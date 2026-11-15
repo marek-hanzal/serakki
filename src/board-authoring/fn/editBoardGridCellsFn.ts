@@ -13,7 +13,7 @@ export namespace editBoardGridCellsFn {
 		| {
 				readonly type: "place";
 				readonly position: BoardGridPosition;
-				readonly itemUid: string;
+				readonly itemUid: number;
 		  }
 		| {
 				readonly type: "move";

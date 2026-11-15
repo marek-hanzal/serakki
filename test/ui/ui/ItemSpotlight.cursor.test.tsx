@@ -13,10 +13,24 @@ afterEach(async () => {
 	vi.useRealTimers();
 });
 const ids = [
-	"alpha",
-	"beta",
-	"gamma",
+	101,
+	102,
+	103,
 ];
+const labels = new Map([
+	[
+		101,
+		"alpha",
+	],
+	[
+		102,
+		"beta",
+	],
+	[
+		103,
+		"gamma",
+	],
+]);
 const mountFn = async () => {
 	const host = document.createElement("div");
 	document.body.append(host);
@@ -32,9 +46,9 @@ const mountFn = async () => {
 				onSelectItemFn={onSelectFn}
 				options={currentIds.map((itemUid) => ({
 					itemUid,
-					label: itemUid,
+					label: labels.get(itemUid) ?? "",
 					terms: [
-						itemUid,
+						labels.get(itemUid) ?? "",
 					],
 					artwork: (
 						<span
@@ -79,19 +93,19 @@ const mountFn = async () => {
 it("retires the cursor when result order changes, including a return to an earlier catalog", async () => {
 	const f = await mountFn();
 	await f.keyFn("ArrowUp");
-	expect(f.selectedFn()).toBe("gamma");
+	expect(f.selectedFn()).toBe("103");
 	await act(async () =>
 		f.renderFn([
-			"beta",
-			"alpha",
-			"gamma",
+			102,
+			101,
+			103,
 		]),
 	);
-	expect(f.selectedFn()).toBe("beta");
+	expect(f.selectedFn()).toBe("102");
 	await act(async () => f.renderFn());
-	expect(f.selectedFn()).toBe("alpha");
+	expect(f.selectedFn()).toBe("101");
 	await f.keyFn("Enter");
-	expect(f.onSelectFn).toHaveBeenCalledExactlyOnceWith("alpha");
+	expect(f.onSelectFn).toHaveBeenCalledExactlyOnceWith(101);
 });
 
 it("rejects a queued result click after its artwork publishes a catalog without that identity", async () => {
@@ -100,12 +114,12 @@ it("rejects a queued result click after its artwork publishes a catalog without 
 		f.renderFn(ids, () =>
 			flushSync(() =>
 				f.renderFn([
-					"alpha",
+					101,
 				]),
 			),
 		),
 	);
-	const beta = f.host.querySelector<HTMLElement>('[data-artwork="beta"]');
+	const beta = f.host.querySelector<HTMLElement>('[data-artwork="102"]');
 	if (beta === null) throw new Error("Missing Beta artwork.");
 	await act(async () => beta.click());
 	expect(f.onSelectFn).not.toHaveBeenCalled();
@@ -130,7 +144,7 @@ it("keeps Enter inadmissible during debounce and starts a fresh cursor when the 
 	await f.keyFn("Enter");
 	expect(f.onSelectFn).not.toHaveBeenCalled();
 	await act(async () => vi.advanceTimersByTime(250));
-	expect(f.selectedFn()).toBe("beta");
+	expect(f.selectedFn()).toBe("102");
 	await f.keyFn("Enter");
-	expect(f.onSelectFn).toHaveBeenCalledExactlyOnceWith("beta");
+	expect(f.onSelectFn).toHaveBeenCalledExactlyOnceWith(102);
 });

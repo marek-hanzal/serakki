@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { ScheduleStateSchema } from "~/item-schedule/schema/ScheduleStateSchema";
 
-import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
@@ -16,7 +16,7 @@ export const RuntimeItemSchema = z
 		/**
 		 * Stable identity of this live item.
 		 */
-		id: IdSchema.describe("The stable identity of this live item."),
+		id: RuntimeIdSchema.describe("The stable identity of this live item."),
 		/**
 		 * Canonical immutable item definition shared with the loaded game.
 		 */
@@ -28,16 +28,8 @@ export const RuntimeItemSchema = z
 		 */
 		location: BoardLocationSchema.describe("The exact Board cell occupied by this item."),
 		schedule: ScheduleStateSchema.optional(),
-		counters: z.record(IdSchema, CounterStateSchema).optional(),
-		inventories: z
-			.record(IdSchema, IdSchema)
-			.optional()
-			.describe("Item-owned Inventory Spaces keyed by their creating Space UID."),
-		/** Persisted interaction random-stream cursor; bookkeeping does not make an item impure. */
-		interactionSequence: NonNegativeIntegerSchema.optional().describe(
-			"Successful interactions owned by this surviving identity; omitted means zero.",
-		),
-		itemHoldId: IdSchema.optional().describe(
+		counters: z.record(IdKeySchema, CounterStateSchema).optional(),
+		itemHoldId: RuntimeIdSchema.optional().describe(
 			"Transient interaction hold locking this exact identity against gameplay actions; never persisted.",
 		),
 		/**

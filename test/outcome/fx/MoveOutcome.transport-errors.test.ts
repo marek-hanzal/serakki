@@ -1,8 +1,10 @@
+import { SettlementTestUids as S } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
+import { TransportTestUids as T } from "./MoveOutcome.transport.test/fixture";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { Cause, Effect, Exit, Random } from "effect";
+import { Cause, Effect, Exit } from "effect";
 import { expect, it } from "vitest";
 import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 import { useGameFx } from "~test/support/useGameFx";
@@ -22,12 +24,16 @@ import {
 	applyFx,
 } from "./MoveOutcome.transport.test/fixture";
 
-it("blocks on output overflow after transport, rolls back its room and cursor, then retries when capacity returns", () => {
+const L = {
+	expiry: 701,
+} as const;
+
+it("blocks on output overflow after transport, rolls back its room and effects while retaining issued IDs, then retries when capacity returns", () => {
 	const config = createConfigFn({
 		type: "inventory",
-		spaceUid: "room",
+		spaceUid: T.room,
 	});
-	const interaction = config.items.portal.interactions?.[0];
+	const interaction = config.items[T.portal].interactions?.[0];
 	if (interaction?.dragged === undefined) throw new Error("Missing incoming transport.");
 	const transport = InteractionBranchSchema.options[1].parse({
 		type: "roll",
@@ -40,7 +46,7 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 			{
 				type: "item",
 				subject: "item",
-				itemUid: "reward",
+				itemUid: S.reward,
 				placement: "drop",
 				quantity: {
 					min: 2,
@@ -49,12 +55,13 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 			},
 		],
 	});
-	config.items.blocker = {
-		...config.items.reward,
-		uid: "blocker",
+	config.items[T.blocker] = {
+		...config.items[S.reward],
+		uid: T.blocker,
+		conditions: [],
 		interval: [
 			{
-				uid: "phase",
+				uid: L.expiry,
 				intervalMs: 300,
 				...tableFn([
 					{
@@ -67,27 +74,33 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* validateFx;
-			yield* spawnFx("moving", "owner", 0);
-			yield* spawnFx("receiver", "portal", 1);
-			yield* spawnFx("blocker", "blocker", 2);
+			const source = yield* spawnFx(S.owner, 0);
+			const receiver = yield* spawnFx(T.portal, 1);
+			yield* spawnFx(T.blocker, 2);
 			yield* startLineFx({
-				ownerItemId: "moving",
-				productionUid: "run",
+				ownerItemId: source.id,
+				productionUid: S.run,
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const running = yield* readFx;
+			const runningCheckpoint = yield* saveFx;
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const blocked = yield* readFx;
+			const blockedCheckpoint = yield* saveFx;
 			yield* saveFx;
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 200,
 			});
 			return {
+				source,
+				receiver,
 				running,
+				runningCheckpoint,
+				blockedCheckpoint,
 				blocked,
 				after: yield* readFx,
 				saved: yield* saveFx,
@@ -96,68 +109,66 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 			useGameFx({
 				config,
 			}),
-			Random.withSeed("output-overflow"),
 		),
 	);
 	expect(result.blocked.runtime.jobs[0]).toMatchObject({
 		id: result.running.runtime.jobs[0].id,
 		remainingMs: 0,
 	});
-	expect(result.blocked.runtime.spaceUidByInstance).toEqual({
-		[readSpaceInstanceIdFn({
-			spaceUid: "initial",
-		})]: "initial",
-	});
-	const blockedReceiver = result.blocked.runtime.items.find((item) => item.id === "receiver")!;
-	expect(blockedReceiver.inventories).toBeUndefined();
-	expect(blockedReceiver.interactionSequence).toBeUndefined();
+	expect(result.blockedCheckpoint.identityCursor).toBeGreaterThan(
+		result.runningCheckpoint.identityCursor,
+	);
+	expect(result.blockedCheckpoint.random).toEqual(result.runningCheckpoint.random);
+	expect(result.blocked.runtime.spaces).toEqual(result.running.runtime.spaces);
+	const blockedReceiver = result.blocked.runtime.items.find(
+		(item) => item.id === result.receiver.id,
+	)!;
+	expect(result.blocked.runtime.spaces.some((row) => row.ownerId === result.receiver.id)).toBe(
+		false,
+	);
+	expect(blockedReceiver.revision).toBe(result.receiver.revision);
 	expect(
-		result.blocked.runtime.items.find((item) => item.id === "moving")?.location,
+		result.blocked.runtime.items.find((item) => item.id === result.source.id)?.location,
 	).toMatchObject({
-		space: readSpaceInstanceIdFn({
-			spaceUid: "initial",
-		}),
+		space: result.source.location.space,
 	});
 	expect(
 		result.blocked.events.some(
 			(event) => event.type === "item:moved" || event.type === "item:spawned",
 		),
 	).toBe(false);
-	expect(result.saved.jobs).toEqual([]);
-	const receiver = result.saved.items.find((item) => item.id === "receiver")!;
-	expect(receiver.inventories?.room).toBe(
-		readSpaceInstanceIdFn({
-			spaceUid: "room",
-			ownerItemId: "receiver",
-		}),
-	);
-	expect(receiver.interactionSequence).toBe(1);
-	expect(result.saved.items.find((item) => item.id === "moving")?.location).toMatchObject({
-		space: receiver.inventories!.room,
+	expect(result.saved.state.jobs).toEqual([]);
+	const receiver = result.saved.state.items.find((item) => item.id === result.receiver.id)!;
+	const inventory = readSpaceInstanceIdFn({
+		spaces: result.saved.state.spaces,
+		spaceUid: T.room,
+		ownerItemId: result.receiver.id,
 	});
-	expect(result.saved.items.filter((item) => item.itemUid === "reward")).toHaveLength(2);
+	expect(inventory).toBeDefined();
+	expect(receiver.revision).not.toBe(result.receiver.revision);
+	expect(
+		result.saved.state.items.find((item) => item.id === result.source.id)?.location,
+	).toMatchObject({
+		space: inventory,
+	});
+	expect(result.saved.state.items.filter((item) => item.itemUid === S.reward)).toHaveLength(2);
 });
 it("keeps direct transport's original placement failure and does not publish the rejected draft", () => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* validateFx;
-			yield* spawnFx("moving", "owner", 0);
-			yield* spawnFx("receiver", "portal", 1);
+			const source = yield* spawnFx(S.owner, 0);
+			const receiver = yield* spawnFx(T.portal, 1);
 			for (const x of [
 				0,
 				1,
 			])
-				yield* spawnFx(
-					`blocker-${x}`,
-					"reward",
-					x,
-					readSpaceInstanceIdFn({
-						spaceUid: "remote",
-					}),
-				);
+				yield* spawnFx(S.reward, x, S.remote);
 			const before = yield* readFx;
-			const attempt = yield* commitInteractionFx("moving", "receiver").pipe(Effect.result);
+			const attempt = yield* commitInteractionFx(source.id, receiver.id).pipe(Effect.result);
 			return {
+				source,
+				receiver,
 				before,
 				after: yield* (yield* CommittedTransitionsFx).read,
 				attempt,
@@ -167,12 +178,11 @@ it("keeps direct transport's original placement failure and does not publish the
 				config: createConfigFn(
 					{
 						type: "space",
-						spaceUid: "remote",
+						spaceUid: S.remote,
 					},
 					2,
 				),
 			}),
-			Random.withSeed("direct-full"),
 		),
 	);
 	expect(result.after).toBe(result.before);
@@ -190,11 +200,11 @@ it("does not treat a defect with a transport rejection tag as an unavailable can
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* validateFx;
-			yield* spawnFx("moving", "owner", 0);
-			yield* spawnFx("receiver", "portal", 1);
+			const source = yield* spawnFx(S.owner, 0);
+			const receiver = yield* spawnFx(T.portal, 1);
 			const before = yield* readFx;
 			const outcomeRuntime = yield* OutcomeRuntimeFx;
-			const exit = yield* applyFx.pipe(
+			const exit = yield* applyFx(source.id).pipe(
 				Effect.provideService(OutcomeRuntimeFx, {
 					...outcomeRuntime,
 					applyInteractionFx: () => Effect.die(defect),
@@ -202,6 +212,8 @@ it("does not treat a defect with a transport rejection tag as an unavailable can
 				Effect.exit,
 			);
 			return {
+				source,
+				receiver,
 				before,
 				after: yield* (yield* CommittedTransitionsFx).read,
 				exit,
@@ -211,7 +223,7 @@ it("does not treat a defect with a transport rejection tag as an unavailable can
 				config: createConfigFn(
 					{
 						type: "space",
-						spaceUid: "remote",
+						spaceUid: S.remote,
 					},
 					2,
 				),

@@ -22,6 +22,7 @@ owners remain unchanged.
 | [`readGameEntryStateFx`](fx/readGameEntryStateFx.ts) | Save/preference entry decision without returning package media; route preparation uses this decision before publishing welcome. |
 | [`prepareGameEntryFx`](fx/prepareGameEntryFx.ts), [`GameEntry`](type/GameEntry.ts) | Scoped static package config, player tutorial preference and typed letter media resolver; no selected-game Runtime or save capability. |
 | [`TutorialConfig`](constant/TutorialConfig.ts), [`TutorialMedia`](constant/TutorialMedia.ts) | Bundled practice definitions, Artwork and prepared Material bodies. Config and Item literals satisfy canonical completed output types, so schema drift fails TypeScript. |
+| [`TutorialUid`](constant/TutorialUid.ts) | Immutable numeric identities for the builtin project; Item, Material, Artwork and baked-resource identities are distinct. |
 | [`createTutorialGameFx`](fx/createTutorialGameFx.ts) | Independent prepared Worker session and discard-only release for each practice example. |
 | [`TutorialExample`](ui/TutorialExample.tsx), [`TutorialControls`](ui/TutorialControls.tsx) | Real embedded Three.js Boards, ordinary Item details/jobs, default cursors and visible control hints. |
 | [`usePracticeBoardController`](ui/usePracticeBoardController.ts), [`frameTutorialBoardFx`](fx/frameTutorialBoardFx.ts) | Exact ready practice canvas lifetime, one-shot camera framing and scoped native listeners. |
@@ -64,6 +65,11 @@ authorizes deletion.
   their actual state while travelling.
 - **Value:** practice uses ordinary flat prepared AVIF/f16 resources. Its generated
   placement data is held by `TutorialMaterialBakes` and included in `TutorialConfig`.
+  `TutorialUid` reserves authored identities independently of session-issued Runtime IDs;
+  the shared palette retains phase IDs 1..8. Material bake metadata explicitly references
+  numeric mask-resource IDs. The Hero Image aliases the existing campfire bytes through
+  its own Image resource; bundled asset paths remain ordinary URLs. Portal presentation
+  reads the session's current definition UID and never derives a runtime Space identity.
   Artwork changes require rebaking with `artwork-material/bakeArtworkMaterialFx`;
   the bundled-media proof loads each packed cast/contact mask and checks its padded dimensions.
   Entry and application packaging do not generate pixels.

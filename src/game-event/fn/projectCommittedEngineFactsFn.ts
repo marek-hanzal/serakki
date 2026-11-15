@@ -72,7 +72,7 @@ export const projectCommittedEngineFactsFn = ({
 
 	const previousIds = previousSlots ?? readPreviousIdsFn(previousRuntime.items, candidates);
 	let liveOrSettledJobIds: Set<IdSchema.Type> | undefined;
-	const capturedIds = new Set<string>();
+	const capturedIds = new Set<number>();
 	const committed: EngineFact.EventCandidate[] = [];
 	for (let index = candidates.length - 1; index >= 0; index -= 1) {
 		const candidate = candidates[index];
@@ -176,7 +176,7 @@ export const projectCommittedEngineFactsFn = ({
 			previousSpace: previousRuntime.currentSpace,
 			currentSpace: runtime.currentSpace,
 			...(evacuation?.type === GameEventEnumSchema.enum.CurrentSpaceChanged &&
-			!Object.hasOwn(runtime.spaceUidByInstance, previousRuntime.currentSpace)
+			!runtime.spaces.some((row) => row.id === previousRuntime.currentSpace)
 				? {
 						destroyedSpaceUid: evacuation.destroyedSpaceUid,
 					}

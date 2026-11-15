@@ -1,77 +1,46 @@
-#include "game_worker/service/engine.hpp"
-
-#include <array>
-#include <fstream>
+#include "game_persistence/service/write_state.hpp"
+#include "numeric_fixture.hpp"
 #include <stdexcept>
-
 namespace {
-using namespace serakki;
-using Json = nlohmann::ordered_json;
-
 void require(bool value, const char *message) {
     if (!value)
         throw std::runtime_error(message);
 }
-
-// Lower-level codecs do not establish host admission order: malformed messages
-// must leave the session usable, and malformed initial descriptors must fail
-// before identity replay can turn them into terminal coverage failures.
-void malformed_admission_preserves_session() {
-    std::ifstream input("test/engine-rust/job-completion.json");
-    const auto fixture = Json::parse(input);
-    const Json session = {{"preferences", {{"simpleMode", false}, {"cheats", true}}},
-                          {"config", fixture.at("config")},
-                          {"initial", {{"kind", "restore"}, {"state", fixture.at("state")}}},
-                          {"seed", "native-host"},
-                          {"identityNamespace", "host"}};
-    const std::array descriptors{Json{{"kind", "unknown"}}, Json{{"kind", "restore"}},
-                                 Json{{"kind", "new"}, {"unknown", true}}};
-    for (const auto &initial : descriptors) {
-        auto malformed = session;
-        malformed["initial"] = initial;
-        bool rejected = false;
-        try {
-            static_cast<void>(Engine::from_session_json(malformed.dump(), "[\"unused\"]"));
-        } catch (const EngineError &error) {
-            rejected = error.code() == ErrorCode::invalid_message;
-        }
-        require(rejected, "Initial descriptor errors must precede identity replay admission");
-    }
-
-    auto tape = Json::array();
-    for (std::size_t index = 0; index < fixture.at("state").at("items").size(); ++index)
-        tape.push_back("host:revision:" + std::to_string(index));
-    auto engine = Engine::from_session_json(session.dump(), tape.dump());
-    static_cast<void>(engine->take_bootstrap());
-    const auto before = engine->checkpoint();
-    constexpr std::array malformed{
-        R"({"op":"production.start","payload":{"origin":{"kind":"unsupported"},"productionUid":"missing"}})",
-        R"({"op":"production.cancelJob","payload":{"origin":{"kind":"unsupported"},"ownerItemId":"owner"}})",
-        R"({"op":"item.activate","payload":{"origin":{"kind":"unsupported"},"item":{}}})",
-        R"({"op":"cheat.spawnItem","payload":{"origin":{}}})",
-        R"({"op":"cheat.removeItem","payload":{"origin":{"kind":"unsupported"}}})",
-        R"({"op":"studio.relocateItem","payload":{"location":{}}})",
-        R"({"op":"studio.resetSpace","payload":{"spaceUid":"missing"}})",
-        R"({"op":"cheat.setWorldTime","payload":{"time":1e400}})"};
-    for (const auto source : malformed) {
-        const auto result = engine->apply(source);
-        require(result.outcome.at("kind") == "error" &&
-                    result.outcome.at("error").at("code") == "invalid-message" &&
-                    engine->checkpoint() == before,
-                "Malformed payloads must reject without mutation or terminal coverage loss");
-    }
-    require(engine->apply(R"({"op":"game.acknowledgeEntry","payload":{}})").outcome.at("kind") ==
-                "ok",
-            "Ordinary gameplay must remain usable after malformed messages");
-
-    const auto unsupported =
-        engine->apply(R"({"op":"cheat.removeItem","payload":{"origin":{"kind":7},"item":{}}})");
-    require(unsupported.outcome.at("error").at("code") == "unsupported-operation",
-            "Unsupported removal origin must return the typed terminal error");
-    const auto terminal = engine->apply(R"({"op":"game.acknowledgeEntry","payload":{}})");
-    require(terminal.outcome.at("error").at("code") == "unsupported-operation",
-            "An unsupported operation must still close continuous coverage");
-}
 } // namespace
-
-void run_host_tests() { malformed_admission_preserves_session(); }
+void run_host_tests() {
+    auto engine = serakki::Engine::create(numeric_fixture::input());
+    const auto empty = engine->snapshot();
+    require(empty.sequence == 0 && empty.identity_cursor == 0 && !empty.state.current_space &&
+                empty.state.item_count() == 0 && empty.state.spaces.size() == 0,
+            "Fresh engine must remain empty/unstarted with cursor zero");
+    auto response = numeric_fixture::apply(*engine, "game.start");
+    require(response.at("outcome").at("result").is_null() && response.at("identityCursor") == 10 &&
+                !response.contains("state"),
+            "Command response must carry direct result and no implicit State");
+    const auto snapshot = engine->snapshot();
+    const auto before = serakki::write_checkpoint(snapshot, snapshot.state.config());
+    response = numeric_fixture::apply(*engine, "simulation.advance", {{"steps", 0}});
+    require(response.at("sequence") == 1 && response.at("events").empty(),
+            "step(0) must clear events without commit");
+    response = numeric_fixture::apply(*engine, "simulation.advance", {{"steps", -1}});
+    const auto after = engine->snapshot();
+    require(response.at("outcome").at("kind") == "error" &&
+                serakki::write_checkpoint(after, after.state.config()) == before,
+            "Rejected command changed canonical checkpoint");
+    bool rejected = false;
+    try {
+        static_cast<void>(serakki::read_numeric_json("{bad"));
+    } catch (const serakki::EngineError &error) {
+        rejected = std::string_view(error.what()).find("bad") == std::string_view::npos;
+    }
+    require(rejected, "Parser diagnostics must be closed and must not echo source bytes");
+    auto source = numeric_fixture::config();
+    source["start"]["initialSpaceUids"] = numeric_fixture::Json::array({100, 100});
+    rejected = false;
+    try {
+        static_cast<void>(serakki::Engine::create(numeric_fixture::input(source)));
+    } catch (const serakki::EngineError &) {
+        rejected = true;
+    }
+    require(rejected, "Repeated authored initial Space must be rejected before startup issuance");
+}

@@ -3,7 +3,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { PackTranslationExchangeSchema } from "~/pack-translation/schema/PackTranslationExchangeSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids as U,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -49,7 +52,7 @@ it("drains missing translations through guarded MCP batches while preserving com
 						{
 							target: {
 								type: "item",
-								itemUid: "water",
+								itemUid: U.water,
 								field: "title",
 							},
 							value: "Old water",
@@ -58,7 +61,7 @@ it("drains missing translations through guarded MCP batches while preserving com
 						{
 							target: {
 								type: "item",
-								itemUid: "water",
+								itemUid: U.water,
 								field: "description",
 							},
 							value: "Water",
@@ -67,7 +70,7 @@ it("drains missing translations through guarded MCP batches while preserving com
 						{
 							target: {
 								type: "item",
-								itemUid: "deleted",
+								itemUid: 999991,
 								field: "title",
 							},
 							value: "Gone",
@@ -78,7 +81,7 @@ it("drains missing translations through guarded MCP batches while preserving com
 						{
 							target: {
 								type: "item",
-								itemUid: "water",
+								itemUid: U.water,
 								field: "title",
 							},
 							value: "Water",
@@ -117,7 +120,7 @@ it("drains missing translations through guarded MCP batches while preserving com
 	});
 	expect(first.document.entries[0]?.target).toEqual({
 		type: "item",
-		itemUid: "water",
+		itemUid: U.water,
 		field: "title",
 	});
 	const firstPatch = {
@@ -144,7 +147,7 @@ it("drains missing translations through guarded MCP batches while preserving com
 	expect(second.token).not.toBe(first.token);
 	expect(second.document.entries[0]?.target).toEqual({
 		type: "item",
-		itemUid: "water",
+		itemUid: U.water,
 		field: "description",
 	});
 	const accepted = {
@@ -224,7 +227,7 @@ it("drains missing translations through guarded MCP batches while preserving com
 		{
 			target: {
 				type: "item",
-				itemUid: "water",
+				itemUid: U.water,
 				field: "title",
 			},
 			value: "Water",
@@ -233,7 +236,7 @@ it("drains missing translations through guarded MCP batches while preserving com
 		{
 			target: {
 				type: "item",
-				itemUid: "water",
+				itemUid: U.water,
 				field: "description",
 			},
 			value: "Water",

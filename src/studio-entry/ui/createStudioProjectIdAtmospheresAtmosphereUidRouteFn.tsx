@@ -1,7 +1,5 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { createFileRoute } from "@tanstack/react-router";
-import { Result } from "effect";
-import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
-import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 
 /** The native route owns exact Atmosphere identity encoding for all of its detail descendants. */
 export const createStudioProjectIdAtmospheresAtmosphereUidRouteFn = (
@@ -12,13 +10,10 @@ export const createStudioProjectIdAtmospheresAtmosphereUidRouteFn = (
 	createFileRoute(routeId)({
 		params: {
 			parse: ({ atmosphereUid }) => ({
-				atmosphereUid: Result.getOrThrowWith(
-					decodeRouteIdFn(atmosphereUid),
-					(message) => new Error(message),
-				),
+				atmosphereUid: IdKeySchema.parse(atmosphereUid),
 			}),
 			stringify: ({ atmosphereUid }) => ({
-				atmosphereUid: encodeRouteIdFn(atmosphereUid),
+				atmosphereUid: String(atmosphereUid),
 			}),
 		},
 	});

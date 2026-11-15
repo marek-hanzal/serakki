@@ -2,12 +2,15 @@ import { Effect, Result } from "effect";
 import { expect, it, vi } from "vitest";
 import { installLocalServerAdmissionFx } from "~/application-backend/fx/installLocalServerAdmissionFx";
 import { importLocalCliRequestFx } from "~/resource-authoring/fx/importLocalCliRequestFx";
+const Uids = {
+	artwork: 6034,
+};
 
 it("dispatches local CLI writes only for the current admission token without a browser Origin", async () => {
 	const input = {
 		operation: "replace-artwork",
 		projectId: "project",
-		artworkId: "artwork",
+		artworkId: Uids.artwork,
 		path: "/artwork.avif",
 		token: "snapshot-token",
 	};

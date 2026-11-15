@@ -1,3 +1,5 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
+import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
@@ -35,9 +37,9 @@ import {
 
 export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx") => {
 	const resourceUid = match(type)
-		.with("artwork", () => "item-water")
-		.with("image", () => "hero")
-		.otherwise(() => "recording");
+		.with("artwork", () => StudioTestUids.waterArtwork)
+		.with("image", () => StudioTestUids.hero)
+		.otherwise(() => Uids.recording);
 	let current: ProjectPayloadSchema.Type = {
 		projectId: `resource-publication-${type}`,
 		title: studioTestConfig.meta.title,
@@ -69,7 +71,7 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 			expectedRevision: number;
 			title?: string;
 			resource?: {
-				uid: string;
+				uid: number;
 				title: string;
 			};
 		}) => {
@@ -146,6 +148,16 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 	const edit = createRoute({
 		getParentRoute: () => studio,
 		path: `${collection}/$resourceUid/edit`,
+		params: {
+			parse: ({ resourceUid, ...rest }) => ({
+				...rest,
+				resourceUid: IdKeySchema.parse(resourceUid),
+			}),
+			stringify: ({ resourceUid, ...rest }) => ({
+				...rest,
+				resourceUid: String(resourceUid),
+			}),
+		},
 		component: () =>
 			type === "music" || type === "sfx" ? (
 				<StudioAudioResourceDetail
@@ -175,11 +187,31 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 				createRoute({
 					getParentRoute: () => studio,
 					path: `${collection}/$resourceUid/detail/overview`,
+					params: {
+						parse: ({ resourceUid, ...rest }) => ({
+							...rest,
+							resourceUid: IdKeySchema.parse(resourceUid),
+						}),
+						stringify: ({ resourceUid, ...rest }) => ({
+							...rest,
+							resourceUid: String(resourceUid),
+						}),
+					},
 					component: () => null,
 				}),
 				createRoute({
 					getParentRoute: () => studio,
 					path: `${collection}/$resourceUid/view`,
+					params: {
+						parse: ({ resourceUid, ...rest }) => ({
+							...rest,
+							resourceUid: IdKeySchema.parse(resourceUid),
+						}),
+						stringify: ({ resourceUid, ...rest }) => ({
+							...rest,
+							resourceUid: String(resourceUid),
+						}),
+					},
 					component: () => null,
 				}),
 			]),
@@ -256,3 +288,7 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
+
+const Uids = {
+	recording: 8002,
+};

@@ -1,3 +1,5 @@
+import { IdSchema } from "~/game-value/schema/IdSchema";
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { createFixtureFn } from "../ItemListView.shortcuts.test/fixture";
 import { useParams } from "@tanstack/react-router";
 import { act } from "react";
@@ -21,7 +23,7 @@ export const readFn = () => {
 	if (!current) throw Error("Missing Item delete controller.");
 	return current;
 };
-export const pathFn = (id = "view-a", uid = "water", section = "delete") =>
+export const pathFn = (id = "view-a", uid: number = U.water, section = "delete") =>
 	`/desktop/studio/${id}/items/${uid}/detail/${section}`;
 export const projectFn = (id = "view-a") => {
 	const p = RendererAtomRegistry.get(StudioProjectAtom(id));
@@ -33,7 +35,7 @@ const Probe = () => {
 		strict: false,
 	});
 	const project = useStudioProject();
-	const item = project.config.itemById.get(itemUid ?? "");
+	const item = project.config.itemById.get(IdSchema.parse(itemUid));
 	if (!item) return null;
 	return <Controller item={item} />;
 };
@@ -65,7 +67,7 @@ export const mountFn = async ({
 		]) {
 			const p = projectFn(id);
 			const config = serializeGameConfigFn(p.config);
-			const water = config.items.water;
+			const water = config.items[U.water];
 			if (!water) throw Error("Missing fixture Item.");
 			RendererAtomRegistry.set(StudioProjectAtom(id), {
 				replacement: {
@@ -74,39 +76,39 @@ export const mountFn = async ({
 					config: prepareGameConfigFn({
 						...config,
 						items: {
-							water,
-							stone: {
+							[U.water]: water,
+							[6101]: {
 								...water,
-								uid: "stone",
+								uid: 6101,
 								title: "Stone",
+								conditions: [],
 							},
 						},
-						spaces: blocked
-							? [
-									{
-										atmosphereUid: "atmosphere:default",
-										mask: [],
-										uid: "seed",
-										title: "Seed",
-										width: 1,
-										height: 1,
-										board: [
+						spaces: [
+							{
+								atmosphereUid: U.atmosphere,
+								mask: [],
+								uid: 6201,
+								title: "Seed",
+								width: 1,
+								height: 1,
+								board: blocked
+									? [
 											{
 												x: 0,
 												y: 0,
-												itemUid: "water",
+												itemUid: U.water,
 											},
-										],
-									},
-								]
-							: [],
+										]
+									: [],
+							},
+						],
 						start: {
 							...config.start,
-							initialSpaceUids: blocked
-								? [
-										"seed",
-									]
-								: [],
+							currentSpaceUid: 6201,
+							initialSpaceUids: [
+								6201,
+							],
 						},
 					}),
 				},

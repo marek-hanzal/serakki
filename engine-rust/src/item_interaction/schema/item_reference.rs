@@ -5,16 +5,20 @@ use crate::item_location::BoardLocation;
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct BoardItemReference {
-    pub item_id: String,
-    pub item_uid: String,
+    #[serde(deserialize_with = "crate::runtime_identity::deserialize_runtime_id")]
+    pub item_id: u64,
+    #[serde(deserialize_with = "crate::game_config::deserialize_author_uid")]
+    pub item_uid: u32,
     pub location: BoardLocation,
 }
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ExactItemReference {
-    pub item_id: String,
-    pub revision: String,
+    #[serde(deserialize_with = "crate::runtime_identity::deserialize_runtime_id")]
+    pub item_id: u64,
+    #[serde(deserialize_with = "crate::runtime_identity::deserialize_runtime_id")]
+    pub revision: u64,
 }
 
 pub enum ItemCommandReference {

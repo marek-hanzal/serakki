@@ -1,7 +1,10 @@
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids as U,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -21,10 +24,10 @@ it("keeps authored Space titles out of rows and returns reusable page calls", as
 			config: {
 				...config,
 				spaces: config.spaces.map((space) =>
-					space.uid === "initial" || space.uid === "second"
+					space.uid === U.initial || space.uid === U.second
 						? {
 								...space,
-								title: space.uid === "initial" ? title : "Audit Second",
+								title: space.uid === U.initial ? title : "Audit Second",
 							}
 						: space,
 				),
@@ -60,7 +63,7 @@ it("keeps authored Space titles out of rows and returns reusable page calls", as
 	});
 	expect(single.text).toContain("matched: 1; page: 1; returned: 1");
 	expect(single.text.match(/^- /gm)).toHaveLength(1);
-	expect(single.text).toContain(`- ${JSON.stringify(title)} [initial]`);
+	expect(single.text).toContain(`- ${JSON.stringify(title)} [${U.initial}]`);
 	expect(single.text).not.toMatch(/^Next page:/m);
 	expect(single.structured).not.toHaveProperty("continue");
 	const detail = single.structured;
@@ -71,7 +74,7 @@ it("keeps authored Space titles out of rows and returns reusable page calls", as
 					{
 						name: "space_read",
 						arguments: {
-							spaceUid: "initial",
+							spaceUid: U.initial,
 							format: "text",
 						},
 					},

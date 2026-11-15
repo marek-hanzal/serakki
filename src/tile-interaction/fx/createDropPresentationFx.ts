@@ -13,7 +13,7 @@ export const createDropPresentationFx = Effect.fn("createDropPresentationFx")(
 			const pending = new Map<
 				number,
 				{
-					readonly sourceActorId: string;
+					readonly sourceActorId: number;
 					swap: DropPresentation.Swap | undefined;
 				}
 			>();

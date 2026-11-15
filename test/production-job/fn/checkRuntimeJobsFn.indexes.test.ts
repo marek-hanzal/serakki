@@ -1,22 +1,28 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { describe, expect, it } from "vitest";
 
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids } from "~test/production-job/support/jobTestConfig";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 import { checkRuntimeJobsFn } from "~/production-job/fn/checkRuntimeJobsFn";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 
+const Ids = {
+	space: 1,
+	owner: 1001,
+	revision: 1002,
+	job: 2001,
+	missingOwner: 9001,
+	missingLine: 999,
+} as const;
+
 const config = createJobTestConfig();
 const owner: RuntimeItemSchema.Type = {
-	id: "owner",
-	revision: "revision:owner",
-	item: config.items.forge!,
+	id: Ids.owner,
+	revision: Ids.revision,
+	item: config.items[JobTestUids.forge]!,
 	location: {
-		space: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
+		space: Ids.space,
 		position: {
 			x: 0,
 			y: 0,
@@ -24,9 +30,9 @@ const owner: RuntimeItemSchema.Type = {
 	},
 };
 const job: JobSchema.Type = {
-	id: "job",
+	id: Ids.job,
 	ownerItemId: owner.id,
-	productionUid: "line:forge:run",
+	productionUid: JobTestUids.line,
 	durationMs: 1000,
 	remainingMs: 1000,
 };
@@ -36,14 +42,15 @@ const runtimeFn = (overrides: Partial<RuntimeSchema.Type>): RuntimeSchema.Type =
 		everEnabled: false,
 		speedUpGameplay: false,
 	},
-	currentSpace: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
-	spaceUidByInstance: {
-		[readSpaceInstanceIdFn({
-			spaceUid: "home",
-		})]: "home",
-	},
+	currentSpace: Ids.space,
+	spaces: [
+		{
+			id: Ids.space,
+			ownerId: 0,
+			creatingDef: JobTestUids.home,
+			activeDef: JobTestUids.home,
+		},
+	],
 	items: [
 		owner,
 	],
@@ -70,8 +77,8 @@ describe("job checker snapshot indexes", () => {
 				},
 				{
 					...job,
-					ownerItemId: "missing",
-					productionUid: "missing-line",
+					ownerItemId: Ids.missingOwner,
+					productionUid: Ids.missingLine,
 				},
 			],
 		});
@@ -87,7 +94,7 @@ describe("job checker snapshot indexes", () => {
 			{
 				type: RuntimeCheckIssueEnumSchema.enum.JobOwnerMissing,
 				jobId: job.id,
-				ownerItemId: "missing",
+				ownerItemId: Ids.missingOwner,
 			},
 			...Array.from(
 				{
@@ -105,35 +112,37 @@ describe("job checker snapshot indexes", () => {
 	});
 
 	it("admits one valid paid Job per owner", () => {
-		const count = 3;
-		const owners = Array.from(
-			{
-				length: count,
+		const ownerIds = [
+			1003,
+			1005,
+			1007,
+		];
+		const jobIds = [
+			2002,
+			2003,
+			2004,
+		];
+		const owners = ownerIds.map((id, index) => ({
+			...owner,
+			id,
+			item: {
+				...owner.item,
+				production: {
+					...owner.item.production,
+					lines: owner.item.production?.lines ?? [],
+				},
 			},
-			(_, index) => ({
-				...owner,
-				id: `owner:${index}`,
-				item: {
-					...owner.item,
-					production: {
-						...owner.item.production,
-						lines: owner.item.production?.lines ?? [],
-					},
+			location: {
+				space: Ids.space,
+				position: {
+					x: index % 15,
+					y: Math.floor(index / 15),
 				},
-				location: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					position: {
-						x: index % 15,
-						y: Math.floor(index / 15),
-					},
-				},
-			}),
-		);
-		const jobs = owners.map((item) => ({
+			},
+		}));
+		const jobs = owners.map((item, index) => ({
 			...job,
-			id: `job:${item.id}`,
+			id: jobIds[index],
 			ownerItemId: item.id,
 		}));
 		const runtime = runtimeFn({

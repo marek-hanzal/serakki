@@ -23,6 +23,9 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { StudioVisualOverview } from "~/resource-authoring/ui/StudioVisualOverview";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
+const Uids = {
+	first: 6033,
+};
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 beforeAll(() =>
@@ -42,7 +45,7 @@ afterEach(async () => {
 });
 
 const resource: ProjectResourceSchema.Type = {
-	uid: "first",
+	uid: Uids.first,
 	type: "image",
 	title: "First image",
 	size: 30,

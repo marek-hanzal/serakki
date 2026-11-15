@@ -10,8 +10,6 @@
 #include "outcome/service/apply_drop.hpp"
 #include "outcome/service/apply_lifecycle.hpp"
 #include "outcome/service/order_outcome.hpp"
-#include "runtime_record/fn/record_order.hpp"
-#include "space/service/instance_id.hpp"
 #include "space/service/reset_space.hpp"
 #include "space/service/resolve_space_instance.hpp"
 
@@ -28,7 +26,7 @@ void append_facts(RuntimeDraft &draft, std::pmr::vector<EngineFact> facts) {
 
 OutcomeStatus transfer_counter(RuntimeDraft &draft, const ResolvedCounterTransfer &transfer,
                                const std::optional<LifecycleReplacement> &replacement,
-                               const GameConfig &config) {
+                               const GameConfig &) {
     if (!replacement || replacement->source->item.id != transfer.owner_item_id)
         return {};
     const auto &source = replacement->source->counters;
@@ -60,9 +58,8 @@ OutcomeStatus transfer_counter(RuntimeDraft &draft, const ResolvedCounterTransfe
         for (std::size_t offset = 0; offset < item.counters.count; ++offset)
             counters.push_back(draft.state.counters.at(item.counters.begin + offset));
     }
-    const auto position = record_insertion_position(
-        counters.begin(), counters.end(), config.symbols().text(transfer.counter_uid),
-        [&](const auto &entry) { return config.symbols().text(entry.uid); });
+    const auto position =
+        std::ranges::lower_bound(counters, transfer.counter_uid, {}, &CounterReceipt::uid);
     counters.insert(position, *counter);
     const auto range = draft.state.counters.allocate(counters);
     if (item.has_counters())
@@ -73,7 +70,7 @@ OutcomeStatus transfer_counter(RuntimeDraft &draft, const ResolvedCounterTransfe
     return {};
 }
 
-void navigate(RuntimeDraft &draft, const IdentityText &space) {
+void navigate(RuntimeDraft &draft, RuntimeId space) {
     if (draft.state.space_definition(space).present() && draft.state.current_space != space) {
         draft.state.current_space = space;
         draft.touch();
@@ -83,7 +80,7 @@ void navigate(RuntimeDraft &draft, const IdentityText &space) {
 } // namespace
 
 OutcomeStatus execute_table(RuntimeDraft &draft, const PreparedTable &table,
-                            const GameConfig &config, RuntimeIdentity &identity,
+                            const GameConfig &config, RuntimeIdAllocator &identity,
                             ConditionEvaluator &conditions, MaterialAllocationScratch &materials,
                             MovePathScratch &moves, SeededRandom &random, EngineProfile *profile,
                             std::uint64_t tick) {
@@ -170,10 +167,14 @@ OutcomeStatus execute_table(RuntimeDraft &draft, const PreparedTable &table,
                             append_facts(draft, std::move(space->facts));
                         }
                     } else if constexpr (std::is_same_v<Outcome, ResolvedSpaceReset>) {
-                        const auto space = value.target_space_uid.present()
-                                               ? make_instance_id(value.target_space_uid, {},
-                                                                  config, draft.memory())
-                                               : value.space;
+                        const auto *target = value.target_space_uid.present()
+                                                 ? draft.state.find_space(0, value.target_space_uid)
+                                                 : draft.state.space(value.space);
+                        if (!target)
+                            return std::unexpected{OutcomeFailure{
+                                SpaceNotFoundFailure{value.space, value.target_space_uid},
+                                "Reset target Space is missing."}};
+                        const auto space = target->id;
                         auto facts =
                             reset_space(draft, space, value.space_uid, {}, config, identity);
                         if (!facts)

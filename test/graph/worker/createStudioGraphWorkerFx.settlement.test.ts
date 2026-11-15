@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { readItemConnectionQueryFn } from "~/graph/fn/readItemConnectionQueryFn";
 import { harnessFn, project, publishFn, resultFn } from "./createStudioGraphWorkerFx.test/fixtures";
 
-const query = readItemConnectionQueryFn("A", "all");
+const query = readItemConnectionQueryFn(101, "all");
 
 it("continues a publication reply into a query before same-turn cancellation, retaining the worker", async () => {
 	const harness = await harnessFn();

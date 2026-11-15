@@ -77,7 +77,7 @@ export const OrderOutcomeFields = ({
 				onChangeFn={(type) =>
 					onChangeFn({
 						...value,
-						productionUid: "",
+						productionUid: 0,
 						target:
 							type === "self"
 								? {
@@ -85,7 +85,7 @@ export const OrderOutcomeFields = ({
 									}
 								: {
 										type: "query",
-										itemUid: "",
+										itemUid: 0,
 										distance: "any",
 									},
 					})
@@ -123,7 +123,7 @@ export const OrderOutcomeFields = ({
 								onChangeFn={(itemUid) =>
 									onChangeFn({
 										...value,
-										productionUid: "",
+										productionUid: 0,
 										target: {
 											...target,
 											itemUid,
@@ -153,6 +153,12 @@ export const OrderOutcomeFields = ({
 				)
 				.exhaustive()}
 			<StudioSearchCombobox
+				onClearFn={() =>
+					onChangeFn({
+						...value,
+						productionUid: 0,
+					})
+				}
 				label="Production Line"
 				clearLabel="Clear"
 				value={value.productionUid}
@@ -192,7 +198,7 @@ export const OrderOutcomeFields = ({
 					})
 				}
 			/>
-			{value.productionUid === "" ? null : (
+			{value.productionUid === 0 ? null : (
 				<p className="text-xs text-muted">Production UID: {value.productionUid}</p>
 			)}
 		</div>

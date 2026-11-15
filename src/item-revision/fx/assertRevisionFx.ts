@@ -1,13 +1,13 @@
 import { Effect } from "effect";
 
-import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { RevisionConflictError } from "~/item-revision/error/RevisionConflictError";
 import type { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 
 export namespace assertRevisionFx {
 	export interface Props {
 		actualRevision: RevisionSchema.Type;
-		entityId: IdSchema.Type;
+		entityId: RuntimeIdSchema.Type;
 		expectedRevision: RevisionSchema.Type;
 	}
 }

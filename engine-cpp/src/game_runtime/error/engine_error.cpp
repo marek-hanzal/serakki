@@ -15,8 +15,6 @@ ErrorCode domain_code(DomainTag tag) noexcept {
     case DomainTag::board_item_reference_conflict:
     case DomainTag::revision_conflict:
         return ErrorCode::stale_reference;
-    case DomainTag::identity_replay:
-        return ErrorCode::unsupported_operation;
     case DomainTag::item_not_found:
     case DomainTag::item_held:
         return ErrorCode::owner_unavailable;
@@ -38,13 +36,12 @@ EngineError EngineError::domain(DomainTag tag, nlohmann::ordered_json data, std:
     return error;
 }
 
-EngineError EngineError::missing_item(IdentityText item_id, std::string message,
-                                      std::optional<std::string_view> item_uid) {
-    nlohmann::ordered_json data = {{"itemId", item_id.text()}};
-    if (item_uid)
-        data["itemUid"] = *item_uid;
+EngineError EngineError::missing_item(RuntimeId item_id, std::string message, Symbol item_uid) {
+    nlohmann::ordered_json data = {{"itemId", item_id}};
+    if (item_uid.present())
+        data["itemUid"] = item_uid.value;
     auto error = domain(DomainTag::item_not_found, std::move(data), std::move(message));
-    error.item_id_ = std::move(item_id);
+    error.item_id_ = item_id;
     return error;
 }
 
@@ -96,8 +93,6 @@ std::string_view domain_tag_name(DomainTag tag) noexcept {
         return "BoardItemReferenceConflictError";
     case DomainTag::revision_conflict:
         return "RevisionConflictError";
-    case DomainTag::identity_replay:
-        return "IdentityReplayError";
     case DomainTag::item_not_found:
         return "ItemNotFoundError";
     case DomainTag::production_line_not_found:

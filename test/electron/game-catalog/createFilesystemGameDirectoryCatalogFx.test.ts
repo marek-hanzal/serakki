@@ -6,7 +6,10 @@ import { join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/fx/createFilesystemGameDirectoryCatalogFx";
 import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
-import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
+import {
+	GameDirectoryTestUids as U,
+	testGameDirectoryConfig,
+} from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
 import { ImageProcessingError } from "~/image-processing/error/ImageProcessingError";
 
@@ -61,7 +64,7 @@ it("plays bundled directories in place and resolves the exact external override"
 		},
 		resources: {
 			...testGameDirectoryConfig.resources,
-			icon: "asset-water",
+			icon: U.waterArtwork,
 		},
 	});
 	const catalog = await createCatalog();
@@ -81,7 +84,7 @@ it("plays bundled directories in place and resolves the exact external override"
 	expect(loaded[0]?.config.meta.title).toBe("Test game");
 	const session = loaded[0]?.resourceSessionId;
 	if (session === undefined) throw new Error("Missing resource session");
-	expect(catalog.readResourceFn(session, "asset-water")?.root).toBe(main);
+	expect(catalog.readResourceFn(session, U.waterArtwork)?.root).toBe(main);
 	await expect(access(join(root, "installed"))).rejects.toThrow();
 	const failure = new ImageProcessingError({
 		message: "Invalid icon",
@@ -168,15 +171,15 @@ it("unregisters an external game without deleting its project or retiring open r
 	await run(catalog.removeFx("external"));
 	expect(await run(catalog.listFx)).toEqual([]);
 	expect(await readFile(join(source, "pack.json"), "utf8")).toContain("external");
-	expect(catalog.readResourceFn(game.resourceSessionId, "asset-water")).toBeDefined();
+	expect(catalog.readResourceFn(game.resourceSessionId, U.waterArtwork)).toBeDefined();
 	await run(
 		catalog.releaseResourcesFx("other", [
 			game.resourceSessionId,
 		]),
 	);
-	expect(catalog.readResourceFn(game.resourceSessionId, "asset-water")).toBeDefined();
+	expect(catalog.readResourceFn(game.resourceSessionId, U.waterArtwork)).toBeDefined();
 	await run(catalog.releaseConsumerFx("owner"));
-	expect(catalog.readResourceFn(game.resourceSessionId, "asset-water")).toBeUndefined();
+	expect(catalog.readResourceFn(game.resourceSessionId, U.waterArtwork)).toBeUndefined();
 });
 
 it("failed directory admission leaves the registered game unchanged", async () => {

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { Effect } from "effect";
+import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import {
 	OutcomeFixtureSchema,
@@ -7,59 +8,55 @@ import {
 	advanceFn,
 	runOutcomeTracesFx,
 	startFn,
+	stepFn,
 	type OutcomeTrace,
 } from "./outcomes-shadow";
 
-const machineOrder = {
-	type: "order",
-	target: {
-		type: "query",
-		itemUid: "machine",
-		distance: "any",
-	},
-	productionUid: "spend",
-} as const satisfies OutcomeSchema.Type;
-const targetMove = {
-	type: "move",
-	target: {
-		type: "item",
-		itemUid: "target",
-	},
-} as const satisfies OutcomeSchema.Type;
-
-/** Captured candidates/facts, live payment and identity retirement must compose in Rust. */
 export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* (
 	orderInput: unknown,
 	lifecycleInput: unknown,
 	materialInput: unknown,
 ) {
-	const orders = OutcomeFixtureSchema.parse(orderInput);
-	const ready = orders.config.items.machine?.conditions.find(({ uid }) => uid === "ready")?.root;
-	assert.ok(ready?.type === "group");
-	for (const rule of ready.children) {
-		if (rule.type === "time") rule.max = 720.1;
-	}
-	for (const y of [
-		1,
-		2,
-	]) {
-		orders.state.items.push({
-			id: `stock:${y}`,
-			itemUid: "stock",
-			location: {
-				space: '["global","home"]',
-				position: {
-					x: 4,
-					y,
-				},
-			},
+	const traces: OutcomeTrace[] = [];
+	const add = (
+		input: unknown,
+		name: string,
+		itemUid: number,
+		ownerId: number,
+		outcomes: OutcomeSchema.Type[],
+		steps = 2,
+	) => {
+		const fixture = OutcomeFixtureSchema.parse(input);
+		addOutcomeLineFn(fixture, itemUid, 1000, outcomes);
+		traces.push({
+			name,
+			fixture,
+			steps: [
+				stepFn(startFn(ownerId, 1000)),
+				...Array.from(
+					{
+						length: steps,
+					},
+					() => stepFn(advanceFn(1)),
+				),
+			],
 		});
-	}
-	addOutcomeLineFn(orders, "controller", "twice", [
+		return fixture;
+	};
+	const order = {
+		type: "order",
+		target: {
+			type: "query",
+			itemUid: 7,
+			distance: "any",
+		},
+		productionUid: 10,
+	} as const;
+	const orders = add(orderInput, "order-captured-candidates-gates-and-live-payment", 6, 8, [
 		{
 			type: "item",
 			subject: "item",
-			itemUid: "machine",
+			itemUid: 7,
 			quantity: {
 				min: 1,
 				max: 1,
@@ -67,7 +64,7 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 			placement: "drop",
 			target: {
 				type: "position",
-				spaceUid: "home",
+				spaceUid: 5,
 				x: 0,
 				y: 1,
 			},
@@ -76,84 +73,103 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 			type: "time",
 			time: 900,
 		},
-		machineOrder,
-		machineOrder,
+		order,
+		order,
 	]);
-	const noMatch = OutcomeFixtureSchema.parse(orderInput);
-	addOutcomeLineFn(noMatch, "controller", "no-match", [
+	const ready = orders.config.items[7]?.conditions[0]?.root;
+	if (ready?.type === "group")
+		for (const rule of ready.children) if (rule.type === "time") rule.max = 720.1;
+	for (const [index, y] of [
+		1,
+		2,
+	].entries())
+		orders.checkpoint.state.items.push({
+			id: 11 + index * 2,
+			revision: 12 + index * 2,
+			itemUid: 12,
+			location: {
+				space: 1,
+				position: {
+					x: 4,
+					y,
+				},
+			},
+		});
+	orders.checkpoint.identityCursor = 14;
+	add(orderInput, "order-empty-capture-discards-earlier-effects-and-retries", 6, 8, [
 		{
 			type: "counter",
-			counterUid: "charge",
+			counterUid: 1,
 			delta: -1,
 		},
 		{
-			...machineOrder,
+			...order,
 			target: {
 				type: "query",
-				itemUid: "machine",
+				itemUid: 7,
 				distance: "self",
 			},
 		},
 	]);
-	const cycle = OutcomeFixtureSchema.parse(orderInput);
-	addOutcomeLineFn(cycle, "controller", "cycle", [
-		{
-			type: "order",
-			target: {
-				type: "self",
+	add(
+		orderInput,
+		"self-order-new-paid-work-waits-for-next-inner-step",
+		6,
+		8,
+		[
+			{
+				type: "order",
+				target: {
+					type: "self",
+				},
+				productionUid: 1000,
 			},
-			productionUid: "cycle",
+		],
+		3,
+	);
+	const playlist = add(orderInput, "persistent-playlist-and-explicit-silence", 6, 8, [
+		{
+			type: "playlist",
+			playlistUid: 2000,
+		},
+		{
+			type: "playlist",
+			playlistUid: 2001,
 		},
 	]);
-	const playlist = OutcomeFixtureSchema.parse(orderInput);
 	playlist.config.music = {
 		playlists: {
-			quiet: {
-				title: "Quiet",
+			2000: {
+				title: "Background",
 				tracks: [],
 			},
-			background: {
-				title: "Board Ambience",
+			2001: {
+				title: "Silence",
 				tracks: [],
 			},
 		},
 	};
-	addOutcomeLineFn(playlist, "controller", "named", [
-		{
-			type: "playlist",
-			playlistUid: "background",
-		},
-	]);
-	addOutcomeLineFn(playlist, "controller", "quiet", [
-		{
-			type: "playlist",
-			playlistUid: "quiet",
-		},
-	]);
-
-	const contact = OutcomeFixtureSchema.parse(lifecycleInput);
-	contact.state.currentSpace = '["global","home"]';
-	const oldTime = contact.config.items.source?.conditions.find(
-		({ uid }) => uid === "old-time",
-	)?.root;
-	assert.ok(oldTime?.type === "time");
-	oldTime.max = 720.1;
-	addOutcomeLineFn(contact, "source", "contact", [
+	add(lifecycleInput, "move-contact-author-subject-and-captured-facts", 6, 7, [
 		{
 			type: "time",
 			time: 800,
 		},
-		targetMove,
+		{
+			type: "move",
+			target: {
+				type: "item",
+				itemUid: 14,
+			},
+		},
 	]);
-	const replacement = OutcomeFixtureSchema.parse(lifecycleInput);
-	addOutcomeLineFn(replacement, "source", "replace", [
+	add(lifecycleInput, "replacement-retains-exact-old-self-and-evacuates-owned-subtree", 6, 7, [
 		{
 			type: "replace",
-			itemUid: "source",
+			itemUid: 6,
 		},
 		{
 			type: "counter",
-			counterUid: "charge",
+			counterUid: 1,
 			delta: -3,
 		},
 		{
@@ -161,432 +177,126 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 			target: {
 				type: "self",
 			},
-			productionUid: "source-idle",
+			productionUid: 12,
 		},
 		{
 			type: "time",
 			time: 850,
 		},
 	]);
-	const transferred = OutcomeFixtureSchema.parse(lifecycleInput);
-	transferred.state.currentSpace = '["global","home"]';
-	const transferSource = transferred.state.items.find(({ id }) => id === "source");
-	assert.ok(transferSource?.counters?.charge);
-	transferSource.counters.charge.max = 80;
-	addOutcomeLineFn(transferred, "source", "transfer", [
+	const transfer = add(
+		lifecycleInput,
+		"explicit-counter-transfer-preserves-pre-removal-value-and-bounds",
+		6,
+		7,
+		[
+			{
+				type: "counter-transfer",
+				counterUid: 1,
+			},
+			{
+				type: "counter",
+				counterUid: 1,
+				delta: -1,
+			},
+			{
+				type: "replace",
+				itemUid: 18,
+			},
+			{
+				type: "replace",
+				itemUid: 6,
+			},
+			{
+				type: "counter-transfer",
+				counterUid: 1,
+			},
+			{
+				type: "counter",
+				counterUid: 1,
+				delta: 99,
+			},
+		],
+	);
+	const source = transfer.checkpoint.state.items.find(({ id }) => id === 7);
+	assert.ok(source?.counters?.[1]);
+	source.counters[1].max = 80;
+	add(lifecycleInput, "remove-busy-owner-publishes-terminal-snapshot-and-aborts-work", 6, 7, [
 		{
-			type: "counter-transfer",
-			counterUid: "charge",
-		},
-		{
-			type: "counter",
-			counterUid: "charge",
-			delta: -1,
-		},
-		{
-			type: "replace",
-			itemUid: "stock",
-		},
-		{
-			type: "replace",
-			itemUid: "source",
-		},
-		{
-			type: "counter-transfer",
-			counterUid: "charge",
-		},
-		{
-			type: "counter",
-			counterUid: "charge",
-			delta: 99,
+			type: "remove",
 		},
 	]);
-	const absence = OutcomeFixtureSchema.parse(lifecycleInput);
-	absence.state.currentSpace = '["global","home"]';
-	absence.config.counters.push({
-		uid: "optional",
-		title: "Optional",
+	const absent = add(
+		lifecycleInput,
+		"numeric-counter-absence-disables-or-not-before-soft-effects",
+		6,
+		7,
+		[
+			{
+				type: "counter",
+				counterUid: 2000,
+				delta: 1,
+				available: 2001,
+			},
+			{
+				type: "time",
+				time: 900,
+				available: 2001,
+			},
+		],
+	);
+	absent.config.counters.push({
+		uid: 2000,
+		title: "Absent",
 	});
-	const absenceOwner = absence.config.items.source;
-	assert.ok(absenceOwner);
-	absenceOwner.conditions.push(
-		{
-			uid: "numeric-or",
-			title: "Numeric OR",
+	const owner = absent.config.items[6];
+	assert.ok(owner);
+	owner.conditions.push(
+		ConditionSchema.parse({
+			uid: 2001,
+			title: "Absent preflight",
 			root: {
 				type: "group",
-				uid: "numeric-or-root",
-				title: "",
+				uid: 2002,
+				title: "Or",
 				operator: "or",
-				not: false,
+				not: true,
 				children: [
 					{
 						type: "time",
 						min: 0,
-						max: 1439,
-						not: false,
+						max: 1439.9999,
 					},
 					{
 						type: "counter",
-						counterUid: "optional",
+						counterUid: 2000,
 						min: 0,
-						minInclusive: true,
-						maxInclusive: true,
-						not: false,
+						hint: "Missing",
 					},
 				],
 			},
-		},
-		{
-			uid: "numeric-not",
-			title: "Numeric NOT",
-			root: {
-				type: "group",
-				uid: "numeric-not-root",
-				title: "",
-				operator: "and",
-				not: true,
-				children: [
-					{
-						type: "counter",
-						counterUid: "optional",
-						min: 0,
-						minInclusive: true,
-						maxInclusive: true,
-						not: false,
-					},
-				],
-			},
-		},
-		{
-			uid: "presence-not",
-			title: "Presence NOT",
-			root: {
-				type: "has-counter",
-				counterUid: "optional",
-				not: true,
-			},
-		},
+		}),
 	);
-	for (const uid of [
-		"numeric-or",
-		"numeric-not",
-		"presence-not",
-	]) {
-		addOutcomeLineFn(absence, "source", uid, [
-			{
-				type: "counter",
-				counterUid: "optional",
-				delta: 1,
-			},
-			{
-				type: "counter",
-				counterUid: "charge",
-				delta: 1,
-			},
-		]);
-		const line = absenceOwner.production?.lines.at(-1);
-		assert.ok(line);
-		line.available = uid;
-	}
-	const removal = OutcomeFixtureSchema.parse(lifecycleInput);
-	removal.state.currentSpace = '["global","home"]';
-	const removeRule = removal.config.items.source?.interactions?.[0];
-	assert.ok(removeRule);
-	removeRule.receiver = {
-		type: "sequence",
-		outcome: [
-			{
-				type: "remove",
-			},
-		],
-	};
-	addOutcomeLineFn(removal, "source", "remove-contact", [
-		targetMove,
-	]);
-	const blocked = OutcomeFixtureSchema.parse(lifecycleInput);
-	blocked.state.currentSpace = '["global","home"]';
-	const blockedRule = blocked.config.items.source?.interactions?.[0];
-	assert.ok(blockedRule);
-	blockedRule.receiver = {
-		type: "sequence",
-		outcome: [
-			{
-				type: "counter",
-				counterUid: "charge",
-				delta: 3,
-			},
-			{
-				type: "item",
-				subject: "item",
-				itemUid: "bar",
-				quantity: {
-					min: 4_294_967_296,
-					max: 4_294_967_296,
-				},
-				placement: "drop",
-			},
-		],
-	};
-	addOutcomeLineFn(blocked, "source", "blocked-contact", [
-		targetMove,
-	]);
 	const material = OutcomeFixtureSchema.parse(materialInput);
-	const largeMaterial = OutcomeFixtureSchema.parse(materialInput);
-	const materialRequirement = largeMaterial.config.items.forge?.production?.lines[0]?.input[0];
-	assert.ok(materialRequirement?.type === "materials");
-	materialRequirement.quantity = 4_294_967_296;
-	const traces = [
-		{
-			name: "explicit-counter-transfer-carries-live-bounds-without-rebinding-self",
-			fixture: transferred,
-			operations: [
-				startFn("source", "transfer"),
-				advanceFn(1),
-			],
-			assertFinal: (state) => {
-				const successor = state.items.find(
-					({ id, itemUid }) => itemUid === "stock" && id !== "peer" && id !== "stock",
-				);
-				assert.deepEqual(successor?.counters?.charge, {
-					value: 3,
-					min: 0,
-					max: 80,
-				});
-				assert.ok(state.items.every(({ id }) => id !== "source" && id !== "interior"));
-			},
-		},
-		{
-			name: "numeric-counter-absence-precedes-or-not-and-soft-effects",
-			fixture: absence,
-			operations: [
-				startFn("source", "numeric-or"),
-				startFn("source", "numeric-not"),
-				startFn("source", "presence-not"),
-				advanceFn(1),
-			],
-			assertFinal: (state) => {
-				assert.equal(
-					state.items.find(({ id }) => id === "source")?.counters?.charge?.value,
-					5,
-				);
-				assert.equal(
-					state.items.find(({ id }) => id === "source")?.counters?.optional,
-					undefined,
-				);
-				assert.equal(
-					state.jobs.some(({ ownerItemId }) => ownerItemId === "source"),
-					false,
-				);
-			},
-		},
-		{
-			name: "order-captured-candidates-and-conditions-live-payment",
-			fixture: orders,
-			operations: [
-				startFn("controller", "twice"),
-				advanceFn(2),
-			],
-			assertFinal: (state) => {
-				assert.equal(state.time, 900.0375);
-				const selected = state.items.find((item) => item.id === "b");
-				assert.equal(selected?.counters?.charge?.value, 1);
-				assert.equal(selected?.counters?.marks?.value, 1);
-				assert.equal(
-					state.items.find((item) => item.id === "a")?.counters?.charge?.value,
-					1,
-				);
-				const newborn = state.items.find(
-					(item) =>
-						item.itemUid === "machine" &&
-						![
-							"a",
-							"b",
-							"c",
-						].includes(item.id),
-				);
-				assert.equal(newborn?.counters?.charge?.value, 2);
-				assert.deepEqual(
-					state.jobs.map((job) => job.id),
-					[
-						"c-job",
-					],
-				);
-			},
-		},
-		{
-			name: "order-empty-capture-rolls-back-before-paid-retry",
-			fixture: noMatch,
-			operations: [
-				startFn("controller", "no-match"),
-				advanceFn(1),
-			],
-			assertFinal: (state) => {
-				assert.equal(
-					state.items.find((item) => item.id === "controller")?.counters?.charge?.value,
-					3,
-				);
-				assert.equal(
-					state.jobs.find((job) => job.ownerItemId === "controller")?.remainingMs,
-					0,
-				);
-			},
-		},
-		{
-			name: "self-order-keeps-next-tick-work-outside-current-cohort",
-			fixture: cycle,
-			operations: [
-				startFn("controller", "cycle"),
-				advanceFn(1),
-			],
-			assertFinal: (state) => {
-				const ready = state.jobs.filter((job) => job.ownerItemId === "controller");
-				assert.equal(ready.length, 1);
-				assert.equal(ready[0]?.remainingMs, 0);
-				assert.equal(ready[0]?.productionUid, "cycle");
-			},
-		},
-		{
-			name: "persistent-playlist-and-silence",
-			fixture: playlist,
-			operations: [
-				startFn("controller", "named"),
-				advanceFn(1),
-				startFn("controller", "quiet"),
-				advanceFn(1),
-			],
-			assertFinal: (state) => assert.equal(state.currentPlaylistUid, "quiet"),
-		},
-		{
-			name: "move-contact-author-subject-and-ancestor-facts",
-			fixture: contact,
-			operations: [
-				startFn("source", "contact"),
-				advanceFn(1),
-			],
-			assertFinal: (state) => {
-				const source = state.items.find((item) => item.id === "source");
-				assert.equal(source?.interactionSequence, 10);
-				assert.equal(source?.counters?.charge?.value, 3);
-				assert.equal(
-					state.items.find((item) => item.id === "target")?.counters?.charge?.value,
-					5,
-				);
-				assert.equal(state.time, 900);
-			},
-		},
-		{
-			name: "replacement-retains-exact-old-self-and-evacuates-interiors",
-			fixture: replacement,
-			operations: [
-				startFn("source", "replace"),
-				advanceFn(1),
-			],
-			assertFinal: (state) => {
-				assert.ok(
-					state.items.every((item) => item.id !== "source" && item.id !== "interior"),
-				);
-				const successor = state.items.find((item) => item.itemUid === "source");
-				assert.equal(successor?.counters?.charge?.value, 4);
-				assert.equal(successor?.interactionSequence, undefined);
-				assert.equal(successor?.inventories, undefined);
-				assert.equal(state.currentSpace, '["global","home"]');
-				assert.deepEqual(
-					state.jobs,
-					replacement.state.jobs
-						.filter((job) => job.ownerItemId === "target")
-						.map((job) => ({
-							...job,
-							remainingMs: job.remainingMs - 100,
-						})),
-				);
-				assert.equal(state.time, 850);
-			},
-		},
-		{
-			name: "explicit-remove-aborts-busy-root-and-publishes-terminal-snapshot",
-			fixture: removal,
-			operations: [
-				startFn("source", "remove-contact"),
-				advanceFn(1),
-			],
-			assertFinal: (state) => {
-				assert.ok(state.items.every((item) => item.id !== "target"));
-				assert.equal(
-					state.items.find((item) => item.id === "source")?.interactionSequence,
-					10,
-				);
-				assert.deepEqual(
-					state.jobs.map((job) => job.id),
-					[
-						"interior-job",
-					],
-				);
-			},
-		},
-		{
-			name: "late-contact-block-discards-both-branches-and-cursor-on-retry",
-			fixture: blocked,
-			operations: [
-				startFn("source", "blocked-contact"),
-				advanceFn(1),
-			],
-			assertFinal: (state) => {
-				const source = state.items.find((item) => item.id === "source");
-				assert.equal(source?.interactionSequence, 9);
-				assert.equal(source?.counters?.charge?.value, 4);
-				assert.equal(
-					state.items.find((item) => item.id === "target")?.counters?.charge?.value,
-					2,
-				);
-				assert.equal(
-					state.jobs.find((job) => job.ownerItemId === "source")?.remainingMs,
-					0,
-				);
-				assert.equal(state.items.length, 5);
-				assert.equal(state.time, 720.0375);
-			},
-		},
-		{
-			name: "current-ts-chebyshev-material-preference-in-two-dimensions",
-			fixture: material,
-			operations: [
-				startFn("owner", "pick"),
-				advanceFn(1),
-			],
-			assertFinal: (state) => {
-				assert.deepEqual(
-					state.items.map((item) => item.id),
-					[
-						"owner",
-						"b",
-					],
-				);
-				assert.equal(state.spaceUidByInstance['["inventory","a","room"]'], undefined);
-				assert.equal(state.jobs.length, 0);
-			},
-		},
-		{
-			name: "wasm32-large-material-request-is-an-ordinary-atomic-refusal",
-			fixture: largeMaterial,
-			operations: [
-				startFn("owner", "pick"),
-				advanceFn(1),
-				{
-					op: "session.preferences",
-					payload: {
-						simpleMode: false,
-						cheats: true,
-					},
-				},
-			],
-			assertFinal: (state) => {
-				assert.deepEqual(state.items, largeMaterial.state.items);
-				assert.deepEqual(state.spaceUidByInstance, largeMaterial.state.spaceUidByInstance);
-				assert.equal(state.jobs.length, 0);
-				assert.equal(state.cheats.everEnabled, true);
-			},
-		},
-	] satisfies readonly OutcomeTrace[];
+	traces.push({
+		name: "chebyshev-row-column-numeric-material-preference-and-owned-room-cleanup",
+		fixture: material,
+		steps: [
+			stepFn(startFn(9, 6)),
+			stepFn(advanceFn(1)),
+		],
+	});
+	const large = OutcomeFixtureSchema.parse(materialInput);
+	const line = large.config.items[5]?.production?.lines[0];
+	assert.ok(line?.input[0]);
+	line.input[0].quantity = 2 ** 32;
+	traces.push({
+		name: "large-material-request-is-ordinary-atomic-refusal",
+		fixture: large,
+		steps: [
+			stepFn(startFn(9, 6), "LineRunUnavailableError"),
+			stepFn(advanceFn(1)),
+		],
+	});
 	return yield* runOutcomeTracesFx(traces);
 });

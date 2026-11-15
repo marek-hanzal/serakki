@@ -4,8 +4,7 @@
 #include "game_runtime/service/force_remove_item.hpp"
 
 namespace serakki {
-OutcomeStatus remove_self(RuntimeDraft &draft, const IdentityText &owner_id,
-                          const GameConfig &config) {
+OutcomeStatus remove_self(RuntimeDraft &draft, RuntimeId owner_id, const GameConfig &config) {
     const auto handle = draft.state.find_item(owner_id);
     if (!handle)
         return {};
@@ -18,8 +17,8 @@ OutcomeStatus remove_self(RuntimeDraft &draft, const IdentityText &owner_id,
 }
 
 std::expected<std::optional<LifecycleReplacement>, OutcomeFailure>
-replace_self(RuntimeDraft &draft, const IdentityText &owner_id, Symbol item_uid,
-             const GameConfig &config, RuntimeIdentity &identity) {
+replace_self(RuntimeDraft &draft, RuntimeId owner_id, Symbol item_uid, const GameConfig &config,
+             RuntimeIdAllocator &identity) {
     const auto handle = draft.state.find_item(owner_id);
     if (!handle)
         return std::optional<LifecycleReplacement>{};
@@ -30,7 +29,7 @@ replace_self(RuntimeDraft &draft, const IdentityText &owner_id, Symbol item_uid,
     auto candidate = draft.fork();
     auto replacement = create_runtime_item(candidate, item_uid, owner.location(), config, identity);
     const auto successor_id = replacement.id;
-    auto status = force_remove_item(candidate, owner_id, std::move(replacement), config);
+    auto status = force_remove_item(candidate, owner_id, replacement, config);
     if (!status)
         return std::unexpected{std::move(status.error())};
     candidate.facts.emplace_back(

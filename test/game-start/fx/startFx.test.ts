@@ -8,27 +8,33 @@ import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { startTestConfig } from "~test/game-start/support/startTestConfig";
+import { startTestConfig, StartTestUids as U } from "~test/game-start/support/startTestConfig";
 import { startFx } from "~/game-start/fx/startFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 
 describe("startFx", () => {
 	it("initializes separate named Spaces with independent item identities and dimensions", () => {
 		const config = GameConfigSchema.parse({
 			...startTestConfig,
 			spaces: [
-				"start",
-				"logs",
-			].map((uid) => ({
-				atmosphereUid: "atmosphere:default",
+				{
+					uid: U.start,
+					title: "start",
+				},
+				{
+					uid: U.logs,
+					title: "logs",
+				},
+			].map(({ uid, title }) => ({
+				atmosphereUid: U.atmosphere,
 				uid,
-				title: uid,
+				title,
 				width: 2,
 				height: 1,
 				board: [
 					{
-						itemUid: "log",
+						itemUid: U.log,
 						x: 0,
 						y: 0,
 					},
@@ -36,10 +42,10 @@ describe("startFx", () => {
 			})),
 			start: {
 				time: 360,
-				currentSpaceUid: "start",
+				currentSpaceUid: U.start,
 				initialSpaceUids: [
-					"start",
-					"logs",
+					U.start,
+					U.logs,
 				],
 			},
 		});
@@ -56,7 +62,8 @@ describe("startFx", () => {
 		expect(runtime.items.map((item) => item.location)).toEqual([
 			{
 				space: readSpaceInstanceIdFn({
-					spaceUid: "start",
+					spaceUid: U.start,
+					spaces: runtime.spaces,
 				}),
 				position: {
 					x: 0,
@@ -65,7 +72,8 @@ describe("startFx", () => {
 			},
 			{
 				space: readSpaceInstanceIdFn({
-					spaceUid: "logs",
+					spaceUid: U.logs,
+					spaces: runtime.spaces,
 				}),
 				position: {
 					x: 0,
@@ -74,22 +82,21 @@ describe("startFx", () => {
 			},
 		]);
 		expect(new Set(runtime.items.map((item) => item.id)).size).toBe(2);
-		expect(runtime.spaceUidByInstance).toEqual({
-			[readSpaceInstanceIdFn({
-				spaceUid: "start",
-			})]: "start",
-			[readSpaceInstanceIdFn({
-				spaceUid: "logs",
-			})]: "logs",
-		});
-		for (const space of [
-			readSpaceInstanceIdFn({
-				spaceUid: "start",
-			}),
-			readSpaceInstanceIdFn({
-				spaceUid: "logs",
-			}),
-		]) {
+		expect(runtime.spaces).toEqual([
+			{
+				id: runtime.items[0].location.space,
+				ownerId: 0,
+				creatingDef: U.start,
+				activeDef: U.start,
+			},
+			{
+				id: runtime.items[1].location.space,
+				ownerId: 0,
+				creatingDef: U.logs,
+				activeDef: U.logs,
+			},
+		]);
+		for (const { id: space } of runtime.spaces) {
 			expect(
 				readBoardGeometryFn({
 					config: prepareGameConfigFn(config),
@@ -108,16 +115,11 @@ describe("startFx", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnItemFx({
-					id: "runtime:existing",
-					itemUid: "tree",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "start",
-						}),
-						position: {
-							x: 0,
-							y: 0,
-						},
+					itemUid: U.tree,
+					spaceUid: U.start,
+					position: {
+						x: 0,
+						y: 0,
 					},
 				});
 				const before = yield* readRuntimeFx();
@@ -151,19 +153,19 @@ describe("startFx", () => {
 			...startTestConfig,
 			spaces: [
 				{
-					atmosphereUid: "atmosphere:default",
-					uid: "missing",
+					atmosphereUid: U.atmosphere,
+					uid: U.missingSpace,
 					title: "Missing",
 					width: 2,
 					height: 1,
 					board: [
 						{
-							itemUid: "tree",
+							itemUid: U.tree,
 							x: 0,
 							y: 0,
 						},
 						{
-							itemUid: "missing",
+							itemUid: U.missingItem,
 							x: 1,
 							y: 0,
 						},
@@ -172,9 +174,9 @@ describe("startFx", () => {
 			],
 			start: {
 				time: 720,
-				currentSpaceUid: "missing",
+				currentSpaceUid: U.missingSpace,
 				initialSpaceUids: [
-					"missing",
+					U.missingSpace,
 				],
 			},
 		});
@@ -205,15 +207,22 @@ describe("startFx", () => {
 			Effect.gen(function* () {
 				const firstEntered = yield* Deferred.make<void>();
 				const releaseFirst = yield* Deferred.make<void>();
-				const identityFx = yield* RuntimeIdentityFx;
-				const first = yield* Effect.result(startFx()).pipe(
-					Effect.provideService(
-						RuntimeIdentityFx,
-						Deferred.succeed(firstEntered, undefined).pipe(
-							Effect.andThen(Deferred.await(releaseFirst)),
-							Effect.andThen(identityFx),
+				const store = yield* RuntimeStoreFx;
+				// Gate inside the actual write lock; the Store owns its allocator independently of callers.
+				const firstStore: RuntimeStoreFx.Service = {
+					...store,
+					modifyEffectFx: (updateFx, onCommitFn) =>
+						store.modifyEffectFx(
+							(transition) =>
+								Deferred.succeed(firstEntered, undefined).pipe(
+									Effect.andThen(Deferred.await(releaseFirst)),
+									Effect.andThen(updateFx(transition)),
+								),
+							onCommitFn,
 						),
-					),
+				};
+				const first = yield* Effect.result(startFx()).pipe(
+					Effect.provideService(RuntimeStoreFx, firstStore),
 					Effect.forkChild,
 				);
 				yield* Deferred.await(firstEntered);

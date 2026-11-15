@@ -18,7 +18,7 @@ export const readItemLineEntriesFn = ({ itemUid, item }: readItemLineEntriesFn.P
 				line: production,
 				path: [
 					"items",
-					itemUid,
+					String(itemUid),
 					"production",
 					"lines",
 					index,

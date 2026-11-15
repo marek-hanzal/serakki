@@ -1,7 +1,10 @@
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids as U,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 import { toolJsonFn } from "./graphQuery.test/fixture";
 import {
 	cleanupMcpHarnesses,
@@ -231,7 +234,7 @@ it("serves the active project for writes and clears only the matching context", 
 	const renamed = await client.callTool({
 		name: "rename_item",
 		arguments: {
-			itemUid: "water",
+			itemUid: U.water,
 			title: "Still water",
 			token: project.token,
 		},
@@ -239,7 +242,7 @@ it("serves the active project for writes and clears only the matching context", 
 	const nextToken = readMcpReceiptTokenFn(renamed);
 	expect(nextToken).not.toBe(project.token);
 	const saved = await Effect.runPromise(repository.readProjectFx(project.projectId));
-	expect(saved?.config.itemById.get("water")?.title).toBe("Still water");
+	expect(saved?.config.itemById.get(U.water)?.title).toBe("Still water");
 
 	expect(
 		toolJsonFn(

@@ -10,7 +10,7 @@ declare module "srvx" {
 	}
 }
 
-declare module "@tanstack/react-start" {
+declare module "@tanstack/router-core" {
 	interface Register {
 		server: {
 			requestContext: ServerRequestContext | undefined;

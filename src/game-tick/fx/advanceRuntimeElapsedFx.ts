@@ -1,3 +1,4 @@
+import type { RuntimeIdentityExhaustedError } from "~/runtime-identity/error/RuntimeIdentityExhaustedError";
 import type { ItemHeldError } from "~/game-runtime/error/ItemHeldError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
@@ -30,6 +31,7 @@ interface AdvanceRuntimeElapsedProps {
 
 export namespace advanceRuntimeElapsedFx {
 	export type Error =
+		| RuntimeIdentityExhaustedError
 		| ItemHeldError
 		| OrderReferenceError
 		| OrderUnavailableError

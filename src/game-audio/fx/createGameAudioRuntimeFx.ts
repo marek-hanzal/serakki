@@ -30,7 +30,7 @@ export namespace createGameAudioRuntimeFx {
 		readonly unlockFx: Effect.Effect<void, unknown, never>;
 		readonly playFx: (cues: ReadonlyArray<GameAudioCue>) => Effect.Effect<void, never, never>;
 		readonly setPlaylistFx: (
-			playlistUid: string | undefined,
+			playlistUid: number | undefined,
 		) => Effect.Effect<void, never, never>;
 		readonly setSoundFx: (sound: SoundSettings) => Effect.Effect<void, never, never>;
 		readonly releaseSessionFx: Effect.Effect<void, never, never>;
@@ -77,11 +77,11 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 		let activeMusicSlot: MusicSlot | undefined;
 		let pendingMusicSlot: MusicSlot | undefined;
 		let playlistChangePending = false;
-		let lastMusicId: string | undefined;
-		let musicBag: Array<string> = [];
+		let lastMusicId: number | undefined;
+		let musicBag: Array<number> = [];
 		let transitioning = false;
 		let musicGeneration = 0;
-		const failedMusic = new Set<string>();
+		const failedMusic = new Set<number>();
 		const ownsPlaylistSlotFn = (slot: MusicSlot) =>
 			activeMusicSlot === slot || pendingMusicSlot === slot;
 
@@ -144,7 +144,7 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 			);
 		};
 
-		let startMusicFn: (resourceUid: string) => void = () => undefined;
+		let startMusicFn: (resourceUid: number) => void = () => undefined;
 		const startRandomMusicFn = () => {
 			const resourceUid = nextRandomMusicIdFn();
 			if (resourceUid !== undefined) startMusicFn(resourceUid);

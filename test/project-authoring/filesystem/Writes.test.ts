@@ -1,3 +1,4 @@
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -105,7 +106,7 @@ describe("filesystem Studio project writes", () => {
 		publishedTargets.clear();
 		mediaOperations.length = 0;
 		jsonReads.clear();
-		const water = requireConfigItem(created.config, "water");
+		const water = requireConfigItem(created.config, U.water);
 		await Effect.runPromise(
 			repository.upsertItemFx({
 				projectId: created.projectId,
@@ -144,7 +145,7 @@ describe("filesystem Studio project writes", () => {
 				projectId: accepted.projectId,
 				expectedRevision: accepted.revision,
 				item: {
-					...requireConfigItem(accepted.config, "water"),
+					...requireConfigItem(accepted.config, U.water),
 					title: "Newest Water",
 				},
 			}),
@@ -182,14 +183,14 @@ describe("filesystem Studio project writes", () => {
 		const savedItem = JSON.parse(
 			await Effect.runPromise(nodeFileSystem.readFileString(join(root, "project.json"))),
 		);
-		expect(savedItem.config.items.water.artwork.scale).toBe(0.65);
-		expect(savedItem.config.items.water.title).toBe("Newest Water");
+		expect(savedItem.config.items[U.water].artwork.scale).toBe(0.65);
+		expect(savedItem.config.items[U.water].title).toBe("Newest Water");
 		expect(savedItem.revision).toBe(latest.revision);
 		await harness.closeRepository(repository);
 		const reopened = await harness.openRepository();
 		const project = await Effect.runPromise(reopened.readProjectFx(created.projectId));
-		expect(project?.config.itemById.get("water")?.artwork.scale).toBe(0.65);
-		expect(project?.config.itemById.get("water")?.title).toBe("Newest Water");
+		expect(project?.config.itemById.get(U.water)?.artwork.scale).toBe(0.65);
+		expect(project?.config.itemById.get(U.water)?.title).toBe("Newest Water");
 	});
 	it("replaces rectangular Image bytes under the same Hero role and removes the obsolete file after reassignment", async () => {
 		const repository = await harness.openRepository();
@@ -216,9 +217,9 @@ describe("filesystem Studio project writes", () => {
 			repository.replaceResourceFx({
 				projectId: project.projectId,
 				expectedRevision: project.revision,
-				resourceUid: "hero",
+				resourceUid: U.hero,
 				resource: {
-					uid: "hero",
+					uid: U.hero,
 					type: "image",
 					title: "Wide hero",
 					path: source,
@@ -226,19 +227,19 @@ describe("filesystem Studio project writes", () => {
 				},
 			}),
 		);
-		expect(replaced.config.resources.hero).toBe("hero");
-		expect(replaced.resources.find(({ uid }) => uid === "hero")).toMatchObject({
+		expect(replaced.config.resources.hero).toBe(U.hero);
+		expect(replaced.resources.find(({ uid }) => uid === U.hero)).toMatchObject({
 			title: "Wide hero",
 			size: bytes.byteLength,
 			type: "image",
 		});
 		await Effect.runPromise(repository.awaitIdleFx);
-		expect(await readFile(join(root, "image", "hero.avif"))).toEqual(bytes);
-		expect(await readFile(join(root, "image", "hero.pack.avif"))).toEqual(bytes);
+		expect(await readFile(join(root, "image", "401.avif"))).toEqual(bytes);
+		expect(await readFile(join(root, "image", "401.pack.avif"))).toEqual(bytes);
 		expect(
 			JSON.parse(await readFile(join(root, "project.json"), "utf8")).resources,
 		).toContainEqual({
-			uid: "hero",
+			uid: U.hero,
 			type: "image",
 			title: "Wide hero",
 		});
@@ -247,7 +248,7 @@ describe("filesystem Studio project writes", () => {
 				projectId: project.projectId,
 				resources: [
 					{
-						uid: "backup",
+						uid: 7001,
 						type: "image",
 						title: "Backup",
 						path: source,
@@ -264,7 +265,7 @@ describe("filesystem Studio project writes", () => {
 					...backup.config,
 					resources: {
 						...backup.config.resources,
-						hero: "backup",
+						hero: 7001,
 					},
 				}),
 			}),
@@ -273,16 +274,16 @@ describe("filesystem Studio project writes", () => {
 			repository.deleteResourceFx({
 				projectId: project.projectId,
 				expectedRevision: reassigned.revision,
-				resourceUid: "hero",
+				resourceUid: U.hero,
 			}),
 		);
-		expect(deleted.config.resources.hero).toBe("backup");
-		expect(deleted.resources.some(({ uid }) => uid === "hero")).toBe(false);
+		expect(deleted.config.resources.hero).toBe(7001);
+		expect(deleted.resources.some(({ uid }) => uid === U.hero)).toBe(false);
 		await Effect.runPromise(repository.awaitIdleFx);
-		await expect(readFile(join(root, "image", "hero.avif"))).rejects.toMatchObject({
+		await expect(readFile(join(root, "image", "401.avif"))).rejects.toMatchObject({
 			code: "ENOENT",
 		});
-		await expect(readFile(join(root, "image", "hero.pack.avif"))).rejects.toMatchObject({
+		await expect(readFile(join(root, "image", "401.pack.avif"))).rejects.toMatchObject({
 			code: "ENOENT",
 		});
 	});
@@ -326,7 +327,7 @@ describe("filesystem Studio project writes", () => {
 				),
 		});
 		const project = await harness.createProject(repository);
-		const source = join(harness.temporaryDirectory, "theme.ogg");
+		const source = join(harness.temporaryDirectory, "7002.ogg");
 		const bytes = createTestOggOpusBytesFn();
 		await writeFile(source, bytes);
 
@@ -335,7 +336,7 @@ describe("filesystem Studio project writes", () => {
 				projectId: project.projectId,
 				resources: [
 					{
-						uid: "theme",
+						uid: 7002,
 						path: source,
 						size: bytes.byteLength,
 						title: "Test audio",
@@ -348,7 +349,7 @@ describe("filesystem Studio project writes", () => {
 		const location = await Effect.runPromise(
 			repository.readResourceLocationFx({
 				projectId: project.projectId,
-				resourceUid: "theme",
+				resourceUid: 7002,
 			}),
 		);
 		if (location === null) throw new Error("Accepted media has no native location.");
@@ -363,7 +364,7 @@ describe("filesystem Studio project writes", () => {
 			expect(closing.pollUnsafe()).toBeUndefined();
 			expect(cancelling.pollUnsafe()).toBeUndefined();
 			expect(await readFile(location.path)).toEqual(bytes);
-			expect(await readFile(join(root, "music", "theme.ogg"))).toEqual(bytes);
+			expect(await readFile(join(root, "music", "7002.ogg"))).toEqual(bytes);
 			expect(JSON.parse(await readFile(join(root, "project.json"), "utf8")).revision).toBe(
 				committed.revision,
 			);
@@ -390,7 +391,7 @@ describe("filesystem Studio project writes", () => {
 		expect(await Effect.runPromise(reopened.readProjectFx(project.projectId))).toMatchObject({
 			resources: expect.arrayContaining([
 				expect.objectContaining({
-					uid: "theme",
+					uid: 7002,
 					size: bytes.byteLength,
 					title: "Test audio",
 					type: "music",

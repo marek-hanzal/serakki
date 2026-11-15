@@ -1,11 +1,13 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
-import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
+import {
+	InteractionTestUids as U,
+	createInteractionTestConfig,
+} from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
@@ -14,12 +16,9 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { startLineFx } from "~/production-job/fx/startLineFx";
 import { attemptOutcomePlanFx } from "~/outcome/fx/attemptOutcomePlanFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 
-const locationFn = (x: number) => ({
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
+const locationFn = (space: number, x: number) => ({
+	space,
 	position: {
 		x,
 		y: 0,
@@ -29,7 +28,7 @@ const move = {
 	type: "move" as const,
 	target: {
 		type: "item" as const,
-		itemUid: "target",
+		itemUid: U.target,
 	},
 };
 const configFn = (width: number) => {
@@ -39,33 +38,32 @@ const configFn = (width: number) => {
 			height: 1,
 		},
 		rule: {
-			uid: "unused",
+			uid: 601,
 			on: "apply",
 			selector: {
 				type: "item",
-				itemUid: "target",
+				itemUid: U.target,
 			},
 		},
 	});
-	delete config.items.source.interactions;
+	delete config.items[U.source].interactions;
 	return config;
 };
-const attemptFx = (outcomes: readonly OutcomeSchema.Type[], seed = "profiles") =>
+const attemptFx = (ownerItemId: number, outcomes: readonly OutcomeSchema.Type[]) =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
-			const owner = runtime.items.find(({ id }) => id === "mover")!;
+			const owner = runtime.items.find(({ id }) => id === ownerItemId)!;
 
 			const applied: RuntimeFactResult = yield* attemptOutcomePlanFx({
 				definitions: owner.item,
 				subject: owner,
-				origin: locationFn(0),
+				origin: owner.location,
 				outcome: {
 					type: "sequence",
 					outcome: [
 						...outcomes,
 					],
 				},
-				randomSeed: seed,
 				runtime,
 			});
 			return [
@@ -77,58 +75,72 @@ const attemptFx = (outcomes: readonly OutcomeSchema.Type[], seed = "profiles") =
 	);
 const spawnFx = (targetX: number) =>
 	Effect.gen(function* () {
-		yield* spawnItemFx({
-			id: "mover",
-			itemUid: "source",
-			location: locationFn(0),
+		const mover = yield* spawnItemFx({
+			itemUid: U.source,
+			spaceUid: U.home,
+			position: {
+				x: 0,
+				y: 0,
+			},
 		});
-		yield* spawnItemFx({
-			id: "goal",
-			itemUid: "target",
-			location: locationFn(targetX),
+		const goal = yield* spawnItemFx({
+			itemUid: U.target,
+			spaceUid: U.home,
+			position: {
+				x: targetX,
+				y: 0,
+			},
 		});
+		return {
+			mover,
+			goal,
+		};
 	});
 
 describe("Move Outcome routing and atomic attempts", () => {
 	it("approaches another instance of its own definition only within its exact current Space", () => {
 		const config = configFn(6);
-		const remote = {
-			...locationFn(1),
-			space: readSpaceInstanceIdFn({
-				spaceUid: "remote",
-			}),
-		};
 		Effect.runSync(
 			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: "mover",
-					itemUid: "source",
-					location: locationFn(0),
+				const mover = yield* spawnItemFx({
+					itemUid: U.source,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				});
 				yield* spawnItemFx({
-					id: "local-twin",
-					itemUid: "source",
-					location: locationFn(5),
+					itemUid: U.source,
+					spaceUid: U.home,
+					position: {
+						x: 5,
+						y: 0,
+					},
 				});
-				yield* spawnItemFx({
-					id: "remote-twin",
-					itemUid: "source",
-					location: remote,
+				const remoteTwin = yield* spawnItemFx({
+					itemUid: U.source,
+					spaceUid: U.remote,
+					position: {
+						x: 1,
+						y: 0,
+					},
 				});
-				yield* attemptFx([
+				const remote = remoteTwin.location;
+				yield* attemptFx(mover.id, [
 					{
 						...move,
 						target: {
 							type: "item",
-							itemUid: "source",
+							itemUid: U.source,
 						},
 					},
 				]);
 				const runtime = yield* readRuntimeFx();
-				expect(runtime.items.find(({ id }) => id === "mover")?.location).toEqual(
-					locationFn(1),
+				expect(runtime.items.find(({ id }) => id === mover.id)?.location).toEqual(
+					locationFn(mover.location.space, 1),
 				);
-				expect(runtime.items.find(({ id }) => id === "remote-twin")?.location).toEqual(
+				expect(runtime.items.find(({ id }) => id === remoteTwin.id)?.location).toEqual(
 					remote,
 				);
 			}).pipe(
@@ -142,7 +154,7 @@ describe("Move Outcome routing and atomic attempts", () => {
 	it("blocks on a real Board occupant until complete Production consumption frees its cell", () => {
 		const config = configFn(3);
 
-		config.items.target.production = {
+		config.items[U.target].production = {
 			lines: [
 				ProductionLineSchema.parse({
 					...ProductionLineSchema.parse({
@@ -151,7 +163,7 @@ describe("Move Outcome routing and atomic attempts", () => {
 							outcome: [],
 						},
 						runtimeMs: 0,
-						uid: "receive-fuel",
+						uid: 602,
 						title: "Receive fuel",
 						input: [
 							{
@@ -160,46 +172,49 @@ describe("Move Outcome routing and atomic attempts", () => {
 								query: {
 									selector: {
 										type: "item",
-										itemUid: "output",
+										itemUid: U.output,
 									},
 									distance: "close",
 								},
 							},
 						],
 					}),
-					uid: "receive-fuel-use",
+					uid: 603,
 					runtimeMs: 100,
 				}),
 			],
 		};
 		Effect.runSync(
 			Effect.gen(function* () {
-				yield* spawnFx(2);
-				yield* spawnItemFx({
-					id: "fuel",
-					itemUid: "output",
-					location: locationFn(1),
+				const { mover, goal } = yield* spawnFx(2);
+				const fuel = yield* spawnItemFx({
+					itemUid: U.output,
+					spaceUid: U.home,
+					position: {
+						x: 1,
+						y: 0,
+					},
 				});
-				const blocked: RuntimeFactResult = yield* attemptFx([
+				const blocked: RuntimeFactResult = yield* attemptFx(mover.id, [
 					move,
 				]);
 				expect(blocked.facts).toEqual([]);
-				expect(blocked.runtime.items.find(({ id }) => id === "mover")?.location).toEqual(
-					locationFn(0),
+				expect(blocked.runtime.items.find(({ id }) => id === mover.id)?.location).toEqual(
+					locationFn(mover.location.space, 0),
 				);
 				yield* startLineFx({
-					ownerItemId: "goal",
-					productionUid: "receive-fuel-use",
+					ownerItemId: goal.id,
+					productionUid: 603,
 				});
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
-				expect((yield* readRuntimeFx()).items.some(({ id }) => id === "fuel")).toBe(false);
-				yield* attemptFx([
+				expect((yield* readRuntimeFx()).items.some(({ id }) => id === fuel.id)).toBe(false);
+				yield* attemptFx(mover.id, [
 					move,
 				]);
-				const moved = (yield* readRuntimeFx()).items.find(({ id }) => id === "mover");
-				expect(moved?.location).toEqual(locationFn(1));
+				const moved = (yield* readRuntimeFx()).items.find(({ id }) => id === mover.id);
+				expect(moved?.location).toEqual(locationFn(mover.location.space, 1));
 			}).pipe(
 				useGameFx({
 					config,
@@ -211,20 +226,23 @@ describe("Move Outcome routing and atomic attempts", () => {
 	it("uses the current Move selector on every invocation without retaining a destination", () =>
 		Effect.runSync(
 			Effect.gen(function* () {
-				yield* spawnFx(5);
-				yield* attemptFx([
+				const { mover } = yield* spawnFx(5);
+				yield* attemptFx(mover.id, [
 					move,
 				]);
 				expect(
-					(yield* readRuntimeFx()).items.find(({ id }) => id === "mover")?.location,
-				).toEqual(locationFn(1));
+					(yield* readRuntimeFx()).items.find(({ id }) => id === mover.id)?.location,
+				).toEqual(locationFn(mover.location.space, 1));
 				yield* spawnItemFx({
-					id: "nearby",
-					itemUid: "output",
-					location: locationFn(0),
+					itemUid: U.output,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				});
 				const before = yield* readRuntimeFx();
-				const changed = yield* attemptFx([
+				const changed = yield* attemptFx(mover.id, [
 					{
 						...move,
 						target: {
@@ -234,12 +252,12 @@ describe("Move Outcome routing and atomic attempts", () => {
 				]);
 				expect(changed.facts).toEqual([]);
 				expect(changed.runtime).toBe(before);
-				yield* attemptFx([
+				yield* attemptFx(mover.id, [
 					move,
 				]);
 				expect(
-					(yield* readRuntimeFx()).items.find(({ id }) => id === "mover")?.location,
-				).toEqual(locationFn(2));
+					(yield* readRuntimeFx()).items.find(({ id }) => id === mover.id)?.location,
+				).toEqual(locationFn(mover.location.space, 2));
 			}).pipe(
 				useGameFx({
 					config: configFn(6),
@@ -263,7 +281,7 @@ describe("Move Outcome routing and atomic attempts", () => {
 						type: "item" as const,
 						subject: "item" as const,
 						placement: "drop" as const,
-						itemUid: "output",
+						itemUid: U.output,
 						quantity: {
 							min: 5,
 							max: 5,
@@ -281,14 +299,14 @@ describe("Move Outcome routing and atomic attempts", () => {
 		])
 			Effect.runSync(
 				Effect.gen(function* () {
-					yield* spawnFx(scenario.targetX);
+					const { mover } = yield* spawnFx(scenario.targetX);
 					const before = yield* readRuntimeFx();
-					const result: RuntimeFactResult = yield* attemptFx(scenario.outcomes);
+					const result: RuntimeFactResult = yield* attemptFx(mover.id, scenario.outcomes);
 					expect(result.runtime).toBe(before);
 					expect(result.facts).toEqual([]);
-					const mover = result.runtime.items.find(({ id }) => id === "mover")!;
-					expect(mover.location).toEqual(locationFn(0));
-					expect(result.runtime.items.some(({ item }) => item.uid === "output")).toBe(
+					const currentMover = result.runtime.items.find(({ id }) => id === mover.id)!;
+					expect(currentMover.location).toEqual(locationFn(mover.location.space, 0));
+					expect(result.runtime.items.some(({ item }) => item.uid === U.output)).toBe(
 						false,
 					);
 				}).pipe(
@@ -302,18 +320,14 @@ describe("Move Outcome routing and atomic attempts", () => {
 	it("blocks a held Self before movement and prevents later sibling effects", () =>
 		Effect.runSync(
 			Effect.gen(function* () {
-				yield* spawnFx(2);
-				const source = yield* readRuntimeItemByIdFx({
-					itemId: "mover",
-					runtime: yield* readRuntimeFx(),
-				});
+				const { mover: source } = yield* spawnFx(2);
 				yield* holdItemFx({
 					itemId: source.id,
 					itemUid: source.item.uid,
 					location: source.location,
 				});
 				const before = yield* readRuntimeFx();
-				const result: RuntimeFactResult = yield* attemptFx([
+				const result: RuntimeFactResult = yield* attemptFx(source.id, [
 					move,
 					{
 						type: "remove",

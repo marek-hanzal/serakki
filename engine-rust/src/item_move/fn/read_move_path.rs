@@ -5,14 +5,14 @@ use crate::item_location::Position;
 
 #[derive(Clone, Debug)]
 pub struct MoveTarget {
-    pub item_id: String,
+    pub item_id: u64,
     pub position: Position,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MoveStep {
     pub position: Position,
-    pub contact_item_id: Option<String>,
+    pub contact_item_id: Option<u64>,
 }
 
 pub enum MoveGoal<'a> {
@@ -28,7 +28,7 @@ pub enum MovePlan {
     },
     Target {
         step: MoveStep,
-        target_item_id: String,
+        target_item_id: u64,
         distance: u64,
         visited_cells: usize,
     },
@@ -100,7 +100,7 @@ pub fn read_move_path(
     let mut endpoints = HashMap::new();
     for target in targets {
         if geometry.is_cell(&target.position) && target.position != *origin {
-            endpoints.insert(key(&target.position), target.item_id.clone());
+            endpoints.insert(key(&target.position), target.item_id);
         }
     }
     if matches!(goal, MoveGoal::Wander { .. }) {
@@ -132,7 +132,7 @@ pub fn read_move_path(
     let mut visited_cells = 0;
     while cursor < queue.len() {
         let end = queue.len();
-        let mut selected: Option<(Position, Position, String)> = None;
+        let mut selected: Option<(Position, Position, u64)> = None;
         while cursor < end {
             let current = &queue[cursor];
             let next_cells = neighbors(current, geometry, &disabled, &claimed);
@@ -149,7 +149,7 @@ pub fn read_move_path(
                         .as_ref()
                         .is_none_or(|(position, _, _)| (next.y, next.x) < (position.y, position.x))
                     {
-                        selected = Some((next, first, item_id.clone()));
+                        selected = Some((next, first, *item_id));
                     }
                     continue;
                 }
@@ -166,7 +166,7 @@ pub fn read_move_path(
             return MovePlan::Target {
                 step: MoveStep {
                     position,
-                    contact_item_id: (distance == 1).then(|| target_item_id.clone()),
+                    contact_item_id: (distance == 1).then_some(target_item_id),
                 },
                 target_item_id,
                 distance,

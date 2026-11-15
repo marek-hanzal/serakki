@@ -10,7 +10,7 @@ pub fn check(state: &CheckpointState, config: &GameConfig) -> Vec<RuntimeCheckIs
         .iter()
         .flat_map(|states| states.iter())
     {
-        let invalid = !state.space_uid_by_instance.contains_key(space)
+        let invalid = !state.contains_space(space)
             || !config.atmospheres.contains_key(&atmosphere.atmosphere_uid)
             || atmosphere.transition.as_ref().is_some_and(|transition| {
                 !config
@@ -19,9 +19,7 @@ pub fn check(state: &CheckpointState, config: &GameConfig) -> Vec<RuntimeCheckIs
                     || !transition.is_valid()
             });
         if invalid {
-            issues.push(RuntimeCheckIssue::AtmosphereState {
-                space: space.clone(),
-            });
+            issues.push(RuntimeCheckIssue::AtmosphereState { space: *space });
         }
     }
     issues

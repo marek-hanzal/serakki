@@ -2,6 +2,7 @@ import { Clock, Effect, Exit, Scope } from "effect";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { createGameWorkerServerFx } from "~/game-worker/fx/createGameWorkerServerFx";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 
 type Message = GameWorkerProtocolSchema.Type;
 type Reply = Extract<
@@ -109,7 +110,7 @@ export const createGameWorkerServerFixtureFx = Effect.fnUntraced(function* ({
 		requestFn({
 			op: "session.open",
 			payload: {
-				config: createJobTestConfig(),
+				config: compileGameConfigFn(createJobTestConfig()),
 				initial: {
 					kind: "new",
 				},

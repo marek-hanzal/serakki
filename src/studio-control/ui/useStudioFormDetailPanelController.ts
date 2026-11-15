@@ -7,7 +7,7 @@ import { StudioFormPanelScopeContext } from "~/studio-control/ui/StudioFormPanel
 export namespace useStudioFormDetailPanelController {
 	export interface Props {
 		readonly title: string;
-		readonly selectionKey: string;
+		readonly selectionKey: string | number;
 		readonly initialOpen?: boolean;
 		readonly focusAttempt?: number;
 	}

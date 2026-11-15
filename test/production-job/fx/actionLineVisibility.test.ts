@@ -1,9 +1,8 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -15,16 +14,16 @@ import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntim
 import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
-const ownerItemId = "runtime:forge";
-const lineUid = "line:selected";
+const lineUid = 201;
+const visibleUid = 301;
+const visibleRootUid = 302;
 const base = createJobTestConfig();
 const config = GameConfigSchema.parse({
 	...base,
 	items: {
 		...base.items,
-		forge: {
-			...timeConditions,
-			...base.items.forge,
+		[U.forge]: {
+			...base.items[U.forge],
 			trigger: "action",
 
 			production: {
@@ -39,19 +38,24 @@ const config = GameConfigSchema.parse({
 						},
 						runtimeMs: 1_000,
 						ui: "default",
-						visible: "condition:fixture:actionLineVisibility:0:visible",
+						visible: visibleUid,
 					},
 				],
 			},
 			conditions: [
-				...timeConditions.conditions,
+				...timeConditions({
+					daytime: 1001,
+					daytimeRuleSet: 1002,
+					nighttime: 1003,
+					nighttimeRuleSet: 1004,
+				}).conditions,
 				{
-					uid: "condition:fixture:actionLineVisibility:0:visible",
+					uid: visibleUid,
 					title: "Visibility gate",
 					root: {
 						type: "group" as const,
 						operator: "and" as const,
-						uid: "ruleset:fixture:actionLineVisibility:0:visible",
+						uid: visibleRootUid,
 						title: "Visibility gate",
 						children: [
 							{
@@ -61,7 +65,7 @@ const config = GameConfigSchema.parse({
 									distance: "far",
 									selector: {
 										type: "item",
-										itemUid: "water",
+										itemUid: U.water,
 									},
 								},
 								not: false,
@@ -80,16 +84,11 @@ describe("Action recipe visibility", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const owner = yield* spawnItemFx({
-					id: ownerItemId,
-					itemUid: "forge",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 0,
-							y: 0,
-						},
+					itemUid: U.forge,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
 					},
 				});
 				const visibleAction = yield* readRuntimeItemPrimaryActionFx({
@@ -97,19 +96,14 @@ describe("Action recipe visibility", () => {
 					runtime: yield* readRuntimeFx(),
 				});
 				const accepted = yield* startActionLineFx({
-					ownerItemId,
+					ownerItemId: owner.id,
 				});
 				const blocker = yield* spawnItemFx({
-					id: "runtime:blocker",
-					itemUid: "water",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 1,
-							y: 0,
-						},
+					itemUid: U.water,
+					spaceUid: U.home,
+					position: {
+						x: 1,
+						y: 0,
 					},
 				});
 				const before = yield* (yield* CommittedTransitionsFx).read;
@@ -119,7 +113,7 @@ describe("Action recipe visibility", () => {
 				});
 				const enqueue = yield* Effect.result(
 					startActionLineFx({
-						ownerItemId,
+						ownerItemId: owner.id,
 					}),
 				);
 				const after = yield* (yield* CommittedTransitionsFx).read;
@@ -145,7 +139,7 @@ describe("Action recipe visibility", () => {
 					runtime: yield* readRuntimeFx(),
 				});
 				const restarted = yield* startActionLineFx({
-					ownerItemId,
+					ownerItemId: owner.id,
 				});
 				return {
 					accepted,

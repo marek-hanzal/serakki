@@ -1,6 +1,8 @@
 import { Effect } from "effect";
-
-import { configFn, locationFn, order } from "../OrderOutcome.test/fixture";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
+import { configFn, locationFn, order, OrderTestUids as O } from "../OrderOutcome.test/fixture";
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -11,7 +13,7 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 export const replacement = {
 	type: "replace",
-	itemUid: "forge",
+	itemUid: U.forge,
 } as const;
 export const selfOrder = {
 	...order,
@@ -20,13 +22,18 @@ export const selfOrder = {
 	},
 } as const;
 export const config = configFn(true);
-export const applyFx = (rolls: readonly (readonly OutcomeSchema.Type[])[]) =>
+export const applyFx = (
+	ownerItemId: RuntimeIdSchema.Type,
+	rolls: readonly (readonly OutcomeSchema.Type[])[],
+) =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
+			const definitions = (yield* GameConfigFx).itemById.get(U.forge);
+			if (definitions === undefined) throw new Error("Missing Replace owner definition");
 			const outcome = yield* resolveOutcomeTableFx({
-				definitions: config.items.forge,
-				ownerItemId: "near",
-				origin: locationFn(1),
+				definitions,
+				ownerItemId,
+				origin: locationFn(runtime, 1),
 				outcome: OutcomePlanSchema.parse({
 					type: "roll-set",
 					sets: [
@@ -49,13 +56,15 @@ export const applyFx = (rolls: readonly (readonly OutcomeSchema.Type[])[]) =>
 			return [
 				applied,
 				applied.runtime,
-				[
-					{
-						type: "outcome:applied" as const,
-						originItemId: "near",
-						effects: applied.effects,
-					},
-				],
+				applied.effects.length === 0
+					? []
+					: [
+							{
+								type: "outcome:applied" as const,
+								originItemId: ownerItemId,
+								effects: applied.effects,
+							},
+						],
 			] as const;
 		}),
 	);
@@ -66,14 +75,20 @@ export const fillBoardFx = Effect.fn(function* () {
 		for (let x = 0; x < 5; x += 1) {
 			if (
 				runtime.items.some(
-					({ location }) => location.position.x === x && location.position.y === y,
+					({ location }) =>
+						location.space === runtime.currentSpace &&
+						location.position.x === x &&
+						location.position.y === y,
 				)
 			)
 				continue;
 			yield* spawnItemFx({
-				id: `filler:${x}:${y}`,
-				itemUid: "tool",
-				location: locationFn(x, y),
+				itemUid: U.tool,
+				spaceUid: U.home,
+				position: {
+					x,
+					y,
+				},
 			});
 		}
 });
@@ -84,7 +99,7 @@ export const laterSelfOutcomes = [
 	},
 	{
 		type: "counter",
-		counterUid: "coins",
+		counterUid: O.coins,
 		delta: 3,
 	},
 	selfOrder,
@@ -92,7 +107,7 @@ export const laterSelfOutcomes = [
 		type: "space",
 		space: {
 			type: "inventory",
-			spaceUid: "home",
+			spaceUid: U.home,
 		},
 	},
 	{
@@ -103,7 +118,7 @@ export const laterSelfOutcomes = [
 	{
 		type: "item",
 		subject: "item",
-		itemUid: "tool",
+		itemUid: U.tool,
 		quantity: {
 			min: 1,
 			max: 1,
@@ -112,7 +127,7 @@ export const laterSelfOutcomes = [
 		destination: {
 			type: "inventory",
 			owner: "self",
-			spaceUid: "home",
+			spaceUid: U.home,
 		},
 	},
 	{
@@ -120,6 +135,6 @@ export const laterSelfOutcomes = [
 	},
 	{
 		...replacement,
-		itemUid: "tool",
+		itemUid: U.tool,
 	},
 ] satisfies readonly OutcomeSchema.Type[];

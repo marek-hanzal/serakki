@@ -2,19 +2,41 @@ import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
-const baseItem = (id: string) => ({
+export const TemporaryMaterialTestUids = {
+	owner: 11,
+	temporary: 12,
+	residue: 13,
+	product: 14,
+	blocker: 15,
+	initial: 21,
+	home: 22,
+	atmosphere: 31,
+	hero: 41,
+	line: 101,
+	phase: 111,
+	interval: 112,
+	buffer: 201,
+} as const;
+const U = TemporaryMaterialTestUids;
+const baseItem = (id: number, title: string) => ({
+	...timeConditions({
+		daytime: 1000 + id * 10,
+		daytimeRuleSet: 1001 + id * 10,
+		nighttime: 1002 + id * 10,
+		nighttimeRuleSet: 1003 + id * 10,
+	}),
 	uid: id,
-	title: id,
-	description: id,
+	title,
+	description: title,
 	ui: "production" as const,
 	trigger: "open",
 	artwork: {
 		scale: 0.8,
-		materialUid: `artwork:${id}`,
+		materialUid: id + 40,
 	},
 });
 
-const guaranteedOutput = (itemId: string) => ({
+const guaranteedOutput = (itemId: number) => ({
 	type: "roll-set",
 	sets: [
 		{
@@ -45,25 +67,40 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 		groups: [],
 		counters: [],
 		materials: [
-			"owner",
-			"temporary",
-			"residue",
-			"product",
-			"blocker",
-		].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
+			{
+				uid: U.owner,
+				title: "owner",
+			},
+			{
+				uid: U.temporary,
+				title: "temporary",
+			},
+			{
+				uid: U.residue,
+				title: "residue",
+			},
+			{
+				uid: U.product,
+				title: "product",
+			},
+			{
+				uid: U.blocker,
+				title: "blocker",
+			},
+		].map(({ uid, title }) => createTestMaterial(uid + 40, uid + 50, `artwork:${title}`)),
 		atmospheres: [
 			{
 				lighting: {
 					shadowCapacity: 1,
 					phases: [],
 				},
-				uid: "atmosphere:default",
+				uid: U.atmosphere,
 				title: "Default",
 			},
 		],
 		cursors: {},
 		resources: {
-			hero: "hero",
+			hero: U.hero,
 		},
 		meta: {
 			id: "game:temporary-material-lifecycle",
@@ -75,20 +112,19 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 		},
 		start: {
 			time: 720,
-			currentSpaceUid: "home",
+			currentSpaceUid: U.home,
 			initialSpaceUids: [
-				"home",
+				U.home,
 			],
 		},
 		items: {
-			owner: {
-				...timeConditions,
-				...baseItem("owner"),
+			[U.owner]: {
+				...baseItem(U.owner, "owner"),
 
 				production: {
 					lines: [
 						{
-							uid: "line:owner",
+							uid: U.line,
 							title: "Temporary material",
 							description: "Consumes the required temporary materials.",
 							input: [
@@ -98,28 +134,27 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 										distance: "far",
 										selector: {
 											type: "item",
-											itemUid: "temporary",
+											itemUid: U.temporary,
 										},
 									},
 									quantity: quantity,
 								},
 							],
-							outcome: guaranteedOutput("product"),
+							outcome: guaranteedOutput(U.product),
 							runtimeMs,
 							ui: "default",
 						},
 					],
 				},
 			},
-			temporary: {
-				...timeConditions,
-				...baseItem("temporary"),
+			[U.temporary]: {
+				...baseItem(U.temporary, "temporary"),
 				interval: [
 					{
-						uid: "phase",
+						uid: U.phase,
 						intervalMs: 600,
 						type: "roll-set",
-						sets: guaranteedOutput("residue").sets.map((set) => ({
+						sets: guaranteedOutput(U.residue).sets.map((set) => ({
 							...set,
 							roll: set.roll.map((roll) => ({
 								...roll,
@@ -134,34 +169,31 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 					},
 				],
 			},
-			residue: {
-				...timeConditions,
-				...baseItem("residue"),
+			[U.residue]: {
+				...baseItem(U.residue, "residue"),
 			},
-			product: {
-				...timeConditions,
-				...baseItem("product"),
+			[U.product]: {
+				...baseItem(U.product, "product"),
 			},
-			blocker: {
-				...timeConditions,
-				...baseItem("blocker"),
+			[U.blocker]: {
+				...baseItem(U.blocker, "blocker"),
 			},
 		},
 		spaces: [
 			{
-				uid: "initial",
+				uid: U.initial,
 				title: "initial",
 				width: 3,
 				height: 1,
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: U.atmosphere,
 				board: [],
 			},
 			{
-				uid: "home",
+				uid: U.home,
 				title: "home",
 				width: 3,
 				height: 1,
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: U.atmosphere,
 				board: [],
 			},
 		],

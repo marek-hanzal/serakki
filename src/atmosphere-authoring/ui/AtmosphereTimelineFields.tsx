@@ -1,10 +1,9 @@
-import { Effect } from "effect";
+import { useStudioUidCreation } from "~/authoring-session/ui/useStudioUidCreation";
 import { Clock } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { match } from "ts-pattern";
 import { StudioFormDetailPanel } from "~/studio-control/ui/StudioFormDetailPanel";
 import { StudioPanelOpenButton } from "~/studio-control/ui/StudioPanelOpenButton";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { AtmosphereLightingFields } from "~/atmosphere-authoring/ui/AtmosphereLightingFields";
 import { AtmospherePreview } from "~/atmosphere-authoring/ui/AtmospherePreview";
 import { AtmospherePhaseDetail } from "~/atmosphere-authoring/ui/AtmospherePhaseDetail";
@@ -12,7 +11,6 @@ import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphe
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmospherePhaseSchema } from "~/atmosphere/schema/AtmospherePhaseSchema";
 import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
@@ -69,12 +67,15 @@ export const AtmosphereTimelineFields = ({
 	validationIssues = [],
 }: {
 	readonly value: AtmosphereLightingSchema.Type;
-	readonly initialPhaseUid?: string;
+	readonly initialPhaseUid?: number;
 	readonly onChangeFn?: (value: AtmosphereLightingSchema.Type) => void;
-	readonly onPhaseSelectFn?: (uid: string | undefined) => void;
-	readonly referencedPhaseUids?: ReadonlySet<string>;
+	readonly onPhaseSelectFn?: (uid: number | undefined) => void;
+	readonly referencedPhaseUids?: ReadonlySet<number>;
 	readonly validationIssues?: readonly StudioFormValidationIssue[];
 }) => {
+	const creation = useStudioUidCreation();
+	const currentValue = useRef(value);
+	currentValue.current = value;
 	const { phases } = value;
 	const initialIndex = phases.findIndex(({ uid }) => uid === initialPhaseUid);
 	const [selectedIndex, setSelectedIndexFn] = useState(Math.max(0, initialIndex));
@@ -119,21 +120,22 @@ export const AtmosphereTimelineFields = ({
 	const addPhaseFn = () => {
 		const preset = DefaultAtmosphereLighting.phases.find(({ time }) => time === 720);
 		const frame = phases[index]?.frame ?? preset?.frame;
-		if (addTime === undefined || frame === undefined) return;
-		placePhaseFn(
-			{
-				uid: RendererRuntime.runSync(
-					Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
-				),
-				title: "",
-				time: addTime,
-				frame: structuredClone(frame),
-				blend: {
-					duration: 0,
+		if (addTime === undefined || frame === undefined) return false;
+		return creation.createFn((uid) => {
+			if (currentValue.current !== value) return false;
+			placePhaseFn(
+				{
+					uid,
+					title: "",
+					time: addTime,
+					frame: structuredClone(frame),
+					blend: {
+						duration: 0,
+					},
 				},
-			},
-			-1,
-		);
+				-1,
+			);
+		});
 	};
 	const removePhaseFn = (removedIndex: number) => {
 		const next = phases.filter((_, phaseIndex) => phaseIndex !== removedIndex);
@@ -236,7 +238,7 @@ export const AtmosphereTimelineFields = ({
 							{phases.length > 1 ? (
 								<StudioValueField
 									label="Phase start"
-									error={timeError}
+									error={creation.error ?? timeError}
 								>
 									<StudioTimeInput
 										dataUi="AtmospherePhaseTime"

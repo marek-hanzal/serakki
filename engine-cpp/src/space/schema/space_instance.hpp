@@ -1,13 +1,15 @@
 #pragma once
 
 #include "engine_symbol/schema/symbol.hpp"
-#include "runtime_identity/schema/identity_text.hpp"
+#include "runtime_id/schema/runtime_id.hpp"
 
 namespace serakki {
 
 struct SpaceInstance {
-    IdentityText id;
-    Symbol space_uid;
+    RuntimeId id{};
+    RuntimeId owner_id{};
+    Symbol creating_def;
+    Symbol active_def;
 };
 
 } // namespace serakki

@@ -5,7 +5,7 @@
 #include "game_runtime/service/create_runtime_item.hpp"
 #include "game_runtime/service/item_storage.hpp"
 #include "item_placement/service/read_geometry.hpp"
-#include "runtime_identity/service/issue_identity.hpp"
+#include "runtime_id/service/runtime_id_allocator.hpp"
 #include "space/service/resolve_space_instance.hpp"
 
 #include <algorithm>
@@ -16,27 +16,21 @@
 namespace serakki {
 namespace {
 
-OutcomeFailure destination_failure(const IdentityText &owner, DropDestinationReason reason,
+OutcomeFailure destination_failure(RuntimeId owner, DropDestinationReason reason,
                                    std::string_view message,
                                    std::optional<PlacementUnavailableFailure> cause = {}) {
-    return {DropDestinationFailure{owner, reason, std::move(cause)}, message};
+    return {DropDestinationFailure{owner, reason, cause}, message};
 }
 
-const RuntimeItem *inventory_owner(const RuntimeState &state, const IdentityText &space) {
-    for (std::size_t ordinal = 0; ordinal < state.item_count(); ++ordinal) {
-        const auto &item = state.item(ordinal);
-        if (!item.has_inventories())
-            continue;
-        for (std::size_t offset = 0; offset < item.inventories.count; ++offset) {
-            const auto &binding = state.inventories.at(item.inventories.begin + offset);
-            if (binding.instance == space)
-                return &item;
-        }
-    }
-    return nullptr;
+const RuntimeItem *inventory_owner(const RuntimeState &state, RuntimeId space) {
+    const auto *row = state.space(space);
+    if (!row || !row->owner_id)
+        return nullptr;
+    const auto handle = state.find_item(row->owner_id);
+    return handle ? &state.item(*handle) : nullptr;
 }
 
-bool owns_destination(const RuntimeState &state, const RuntimeItem *root, const IdentityText &space,
+bool owns_destination(const RuntimeState &state, const RuntimeItem *root, RuntimeId space,
                       std::pmr::memory_resource *memory) {
     std::pmr::vector<const RuntimeItem *> seen{memory};
     auto current = space;
@@ -60,10 +54,10 @@ struct DropPlacement {
 std::expected<DropPlacement, OutcomeFailure>
 resolve_destination(RuntimeDraft &draft, const std::optional<ResolvedDropDestination> &destination,
                     const std::optional<DropTarget> &target, const BoardLocation &origin,
-                    Placement placement, const GameConfig &config, RuntimeIdentity &identity) {
+                    Placement placement, const GameConfig &config, RuntimeIdAllocator &identity) {
     DropPlacement result{draft.memory().get()};
     Symbol space_uid;
-    IdentityText owner_id;
+    RuntimeId owner_id{};
     if (target) {
         space_uid = target->space_uid;
     } else if (!destination) {
@@ -77,7 +71,7 @@ resolve_destination(RuntimeDraft &draft, const std::optional<ResolvedDropDestina
         result.origin = owner->location();
         return result;
     } else if (const auto *previous = std::get_if<ResolvedDropPrevious>(&*destination)) {
-        if (!previous->space.present())
+        if (!(previous->space != 0))
             return std::unexpected{destination_failure({}, DropDestinationReason::missing_previous,
                                                        "missing-previous")};
         result.origin.space = previous->space;
@@ -97,12 +91,12 @@ resolve_destination(RuntimeDraft &draft, const std::optional<ResolvedDropDestina
             return std::unexpected{std::move(resolved.error())};
         auto &instance = *resolved;
         if (!instance) {
-            if (!owner_id.present())
+            if (!(owner_id != 0))
                 throw std::logic_error("A global Drop destination cannot have a retired owner");
             return std::unexpected{destination_failure(
                 owner_id, DropDestinationReason::missing_owner, "missing-owner")};
         }
-        result.origin.space = std::move(instance->space);
+        result.origin.space = instance->space;
         result.facts = std::move(instance->facts);
     }
     if (placement == Placement::random) {
@@ -128,8 +122,8 @@ auto rank(Position cell, Position origin) {
 
 std::expected<std::pmr::vector<Position>, OutcomeFailure>
 locations(const RuntimeState &state, const BoardGeometry &geometry, const BoardLocation &origin,
-          Symbol item_uid, std::uint64_t quantity, Placement placement,
-          const IdentityText &except_id, SeededRandom &random, std::pmr::memory_resource *memory) {
+          Symbol item_uid, std::uint64_t quantity, Placement placement, RuntimeId except_id,
+          SeededRandom &random, std::pmr::memory_resource *memory) {
     if (geometry.width == 0 || geometry.height == 0 || geometry.width > BoardGeometry::max_side ||
         geometry.height > BoardGeometry::max_side)
         throw std::logic_error("Drop geometry exceeds the admitted Board bounds");
@@ -144,7 +138,7 @@ locations(const RuntimeState &state, const BoardGeometry &geometry, const BoardL
     }
     for (std::size_t ordinal = 0; ordinal < state.item_count(); ++ordinal) {
         const auto &item = state.item(ordinal);
-        if (item.space == origin.space && (!except_id.present() || item.id != except_id) &&
+        if (item.space == origin.space && (!(except_id != 0) || item.id != except_id) &&
             item.x < geometry.width && item.y < geometry.height)
             flags[static_cast<std::size_t>(item.y) * width + item.x] |= 2U;
     }
@@ -174,8 +168,7 @@ locations(const RuntimeState &state, const BoardGeometry &geometry, const BoardL
     }
     placed.reserve(count);
     for (std::size_t index = 0; index < count; ++index) {
-        const auto draw = static_cast<std::size_t>(
-            std::floor(random.next_f64() * static_cast<double>(board.size())));
+        const auto draw = static_cast<std::size_t>(random.next_integer(0, board.size(), true));
         const auto anchor = board[std::min(draw, board.size() - 1)];
         const auto nearest = std::ranges::min_element(free, [&](Position left, Position right) {
             return rank(left, anchor) < rank(right, anchor);
@@ -194,8 +187,8 @@ void append_facts(RuntimeDraft &draft, std::pmr::vector<EngineFact> facts) {
 } // namespace
 
 OutcomeStatus apply_item_drop(RuntimeDraft &draft, const ResolvedItemDrop &drop,
-                              const BoardLocation &origin, const IdentityText &origin_item_id,
-                              const GameConfig &config, RuntimeIdentity &identity,
+                              const BoardLocation &origin, RuntimeId origin_item_id,
+                              const GameConfig &config, RuntimeIdAllocator &identity,
                               SeededRandom &random) {
     if (drop.destination) {
         const auto *inventory = std::get_if<ResolvedDropInventory>(&*drop.destination);
@@ -210,8 +203,7 @@ OutcomeStatus apply_item_drop(RuntimeDraft &draft, const ResolvedItemDrop &drop,
     if (!destination)
         return std::unexpected{std::move(destination.error())};
     if (!config.item(drop.item_uid))
-        throw EngineError::domain(DomainTag::item_not_found,
-                                  {{"itemUid", config.symbols().text(drop.item_uid)}},
+        throw EngineError::domain(DomainTag::item_not_found, {{"itemUid", (drop.item_uid).value}},
                                   "Drop Item definition is missing.");
     auto geometry = read_geometry(draft.state, destination->origin.space, config);
     if (!geometry)
@@ -225,7 +217,7 @@ OutcomeStatus apply_item_drop(RuntimeDraft &draft, const ResolvedItemDrop &drop,
                                         config, identity);
         draft.facts.emplace_back(
             GameEvent{ItemSpawned{item.id, item.item_uid, origin_item_id, item.location()}});
-        static_cast<void>(append_item(draft, std::move(item)));
+        static_cast<void>(append_item(draft, item));
     }
     append_facts(draft, std::move(destination->facts));
     return {};
@@ -233,7 +225,7 @@ OutcomeStatus apply_item_drop(RuntimeDraft &draft, const ResolvedItemDrop &drop,
 
 OutcomeStatus apply_self_drop(RuntimeDraft &draft, const ResolvedSelfDrop &drop,
                               const BoardLocation &origin, const GameConfig &config,
-                              RuntimeIdentity &identity, SeededRandom &random) {
+                              RuntimeIdAllocator &identity, SeededRandom &random) {
     if (!draft.state.find_item(drop.owner_item_id))
         return {};
     auto destination =
@@ -246,8 +238,7 @@ OutcomeStatus apply_self_drop(RuntimeDraft &draft, const ResolvedSelfDrop &drop,
     const auto owner = draft.state.item(*handle);
     if (auto available = check_available(owner); !available)
         return available;
-    if (owner.has_inventories() &&
-        owns_destination(draft.state, &draft.state.item(*handle), destination->origin.space,
+    if (owns_destination(draft.state, &draft.state.item(*handle), destination->origin.space,
                          draft.memory().get()))
         return std::unexpected{destination_failure(
             owner.id, DropDestinationReason::self_inventory, "self-inventory",
@@ -275,19 +266,17 @@ OutcomeStatus apply_self_drop(RuntimeDraft &draft, const ResolvedSelfDrop &drop,
     }
     relocated.x = static_cast<std::uint8_t>(positions->front().x);
     relocated.y = static_cast<std::uint8_t>(positions->front().y);
-    relocated.revision =
-        IdentityText::prefixed("revision:", issue_identity(identity), draft.memory());
+    relocated.revision = identity.issue();
     append_facts(draft, std::move(destination->facts));
     // Initialization can change physical storage; exact surviving Self is re-read.
-    write_item_aliases(draft, relocated);
+    replace_item_payload(draft, relocated);
     draft.facts.emplace_back(GameEvent{
         ItemPlaced{owner.id, owner.item_uid, owner.id, owner.location(), relocated.location()}});
     return {};
 }
 
-RuntimeItem relocate_exact(RuntimeDraft &draft, const IdentityText &item_id,
-                           const BoardLocation &location, const GameConfig &config,
-                           RuntimeIdentity &identity) {
+RuntimeItem relocate_exact(RuntimeDraft &draft, RuntimeId item_id, const BoardLocation &location,
+                           const GameConfig &config, RuntimeIdAllocator &identity) {
     const auto handle = draft.state.find_item(item_id);
     if (!handle)
         throw EngineError::missing_item(item_id, "The fixture Item does not exist.");
@@ -315,8 +304,8 @@ RuntimeItem relocate_exact(RuntimeDraft &draft, const IdentityText &item_id,
     }
     moved.x = static_cast<std::uint8_t>(location.position.x);
     moved.y = static_cast<std::uint8_t>(location.position.y);
-    moved.revision = IdentityText::prefixed("revision:", issue_identity(identity), draft.memory());
-    write_item_aliases(draft, moved);
+    moved.revision = identity.issue();
+    replace_item_payload(draft, moved);
     draft.facts.emplace_back(GameEvent{
         ItemPlaced{owner.id, owner.item_uid, owner.id, owner.location(), moved.location()}});
     return owner;

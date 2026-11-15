@@ -4,9 +4,9 @@ import { type RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 export namespace readGameDiagnosticItemReferenceFn {
 	export interface Props {
 		readonly config: GameConfig;
-		readonly runtimeItemId: string | null;
-		readonly itemUid?: string;
-		readonly runtimeItemsById: ReadonlyMap<string, RuntimeItemSchema.Type>;
+		readonly runtimeItemId: number | null;
+		readonly itemUid?: number;
+		readonly runtimeItemsById: ReadonlyMap<number, RuntimeItemSchema.Type>;
 	}
 }
 

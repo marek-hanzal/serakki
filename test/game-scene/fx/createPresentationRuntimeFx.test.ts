@@ -1,10 +1,8 @@
+// @vitest-environment jsdom
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
-// @vitest-environment jsdom
-
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
-
 import { createPresentationRuntimeFx } from "~/game-scene/fx/createPresentationRuntimeFx";
 import { createActorAnimatorFx } from "~/tile-rendering/fx/createActorAnimatorFx";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
@@ -23,6 +21,21 @@ import {
 	createDragActor,
 	createItem,
 } from "~test/tile-interaction/fx/MainDragController.test/actors";
+const ActorIds = {
+	consumed: 10057,
+	loading: 10058,
+	canceled: 10059,
+	autofill: 10060,
+	outgoing: 10061,
+	sameArt: 10062,
+	originOutput: 10063,
+	cancelledOutput: 10064,
+};
+
+const MaterialUids = {
+	resourceOutgoingMaterial: 303,
+	resourceOutgoingArtwork: 304,
+};
 
 const harness = () => {
 	const tweens: Array<{
@@ -78,7 +91,7 @@ const harness = () => {
 	const presentation = Effect.runSync(
 		createPresentationRuntimeFx().pipe(Effect.provideService(ActorAnimator, animator)),
 	);
-	const createActor = (id: string, ready = true): TileActor => {
+	const createActor = (id: number, ready = true): TileActor => {
 		const actor = createDragActor(createItem(id, 0));
 		actor.container.position.set(0, 0, 0);
 		actor.size = 100;
@@ -97,7 +110,7 @@ const harness = () => {
 describe("scene presentation requests", () => {
 	it("slides a disappearing actor along the Board and settles only after its pose lands", () => {
 		const scene = harness();
-		const actor = scene.createActor("runtime:consumed");
+		const actor = scene.createActor(ActorIds.consumed);
 		const completed = vi.fn();
 		Effect.runSync(
 			scene.presentation.disappearFx({
@@ -138,7 +151,7 @@ describe("scene presentation requests", () => {
 
 	it("rebinds pending pop readiness to the current visual and admits hits after both channels settle", () => {
 		const scene = harness();
-		const actor = scene.createActor("runtime:loading", false);
+		const actor = scene.createActor(ActorIds.loading, false);
 		const original = actor.currentVisual;
 		Effect.runSync(
 			scene.presentation.appearFx({
@@ -202,11 +215,17 @@ describe("scene presentation requests", () => {
 			},
 		} satisfies TextureStore.Materials;
 		const firstItem = createItemFn(0.8);
-		const nextItemFn = (name: string): TileActorItem => ({
+		const nextItemFn = (material: TileActorItem["material"]): TileActorItem => ({
 			...firstItem,
-			material: createTestArtworkMaterial(`resource:${name}`),
+			material,
 		});
-		const secondItem = nextItemFn("second");
+		const secondItem = nextItemFn(
+			createTestArtworkMaterial({
+				materialUid: 401,
+				artworkUid: 402,
+				albedo: "resource:second",
+			}),
+		);
 		const actor = Effect.runSync(
 			createTileActorFx({
 				frames: scene.frames,
@@ -257,13 +276,27 @@ describe("scene presentation requests", () => {
 			const activeOpacity = active.opacity;
 			const oldTween = scene.tweens.at(-1);
 			const tweenCount = scene.tweens.length;
-			updateFn(nextItemFn("superseded"));
+			updateFn(
+				nextItemFn(
+					createTestArtworkMaterial({
+						materialUid: 403,
+						artworkUid: 404,
+						albedo: "resource:superseded",
+					}),
+				),
+			);
 			const superseded = actor.pendingVisual;
 			await vi.waitFor(() => expect(superseded?.textureState).toBe("ready"));
 			expect(actor.currentVisual).toBe(active);
 			expect(active.opacity).toBe(activeOpacity);
 			expect(scene.tweens).toHaveLength(tweenCount);
-			const latestItem = nextItemFn("latest");
+			const latestItem = nextItemFn(
+				createTestArtworkMaterial({
+					materialUid: 405,
+					artworkUid: 406,
+					albedo: "resource:latest",
+				}),
+			);
 			updateFn(latestItem);
 			expect(superseded?.closed).toBe(true);
 			const latest = actor.pendingVisual;
@@ -280,7 +313,15 @@ describe("scene presentation requests", () => {
 			expect(latest?.opacity).toBe(0);
 			expect(scene.tweens).toHaveLength(tweenCount + 1);
 			scene.tweens.at(-1)?.updateFn(0.25);
-			updateFn(nextItemFn("canceled"));
+			updateFn(
+				nextItemFn(
+					createTestArtworkMaterial({
+						materialUid: 407,
+						artworkUid: 408,
+						albedo: "resource:canceled",
+					}),
+				),
+			);
 			const pending = actor.pendingVisual;
 			await vi.waitFor(() => expect(pending?.textureState).toBe("ready"));
 			Effect.runSync(scene.presentation.cancelAllFx);
@@ -305,7 +346,7 @@ describe("scene presentation requests", () => {
 
 	it("detaches superseded and canceled appearances before late artwork readiness", () => {
 		const scene = harness();
-		const actor = scene.createActor("runtime:canceled", false);
+		const actor = scene.createActor(ActorIds.canceled, false);
 		const visual = actor.currentVisual;
 		const appearFx = scene.presentation.appearFx({
 			actor,
@@ -333,11 +374,15 @@ describe("scene presentation requests", () => {
 
 	it("retires an outgoing actor during lifecycle takeover and leaves its replacement usable", () => {
 		const scene = harness();
-		const actor = scene.createActor("runtime:autofill");
-		const outgoing = scene.createActor("runtime:outgoing");
+		const actor = scene.createActor(ActorIds.autofill);
+		const outgoing = scene.createActor(ActorIds.outgoing);
 		outgoing.currentVisual.item = {
 			...outgoing.item,
-			material: createTestArtworkMaterial("resource:outgoing"),
+			material: createTestArtworkMaterial({
+				materialUid: MaterialUids.resourceOutgoingMaterial,
+				artworkUid: MaterialUids.resourceOutgoingArtwork,
+				albedo: "resource:outgoing",
+			}),
 		};
 		const completed = vi.fn(() => Effect.runSync(destroyTileActorFx(outgoing)));
 		Effect.runSync(
@@ -394,7 +439,7 @@ describe("scene presentation requests", () => {
 
 		// A new autonomous identity with the same picture retires its predecessor
 		// after readiness without briefly making the replacement translucent.
-		const replacement = scene.createActor("runtime:same-art", false);
+		const replacement = scene.createActor(ActorIds.sameArt, false);
 		const retired = vi.fn(() => Effect.runSync(destroyTileActorFx(actor)));
 		const tweenCount = scene.tweens.length;
 		Effect.runSync(
@@ -425,7 +470,7 @@ describe("scene presentation requests", () => {
 
 	it("lifts from the captured origin and lands on the retargeted cell at ground height", () => {
 		const scene = harness();
-		const actor = scene.createActor("runtime:origin-output", false);
+		const actor = scene.createActor(ActorIds.originOutput, false);
 		let target = {
 			x: 120,
 			y: 50,
@@ -498,7 +543,7 @@ describe("scene presentation requests", () => {
 		true,
 	])("hands airborne height to a successor pose after explicit release %s", (release) => {
 		const scene = harness();
-		const actor = scene.createActor("runtime:cancelled-output");
+		const actor = scene.createActor(ActorIds.cancelledOutput);
 		const completed = vi.fn();
 		Effect.runSync(
 			scene.presentation.arriveFromFx({

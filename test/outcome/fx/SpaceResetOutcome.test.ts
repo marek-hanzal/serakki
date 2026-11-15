@@ -1,40 +1,51 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
-import { startTestConfig } from "~test/game-start/support/startTestConfig";
+import { startTestConfig, StartTestUids as U } from "~test/game-start/support/startTestConfig";
 import { useGameFx } from "~test/support/useGameFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
+const nextSpaceUid = 26;
+const spaceIdFn = (runtime: Pick<RuntimeSchema.Type, "spaces">, spaceUid: IdSchema.Type) => {
+	const space = readSpaceInstanceIdFn({
+		spaces: runtime.spaces,
+		spaceUid,
+	});
+	if (space === undefined) throw new Error("Expected an initialized test Board");
+	return space;
+};
 const config = {
 	...startTestConfig,
 	spaces: [
 		...startTestConfig.spaces!.map((space) =>
-			space.uid === "remote"
+			space.uid === U.remote
 				? {
 						...startTestConfig.spaces![0]!,
-						uid: "remote",
+						uid: U.remote,
 						title: "Remote",
 					}
 				: space,
 		),
 		{
-			atmosphereUid: "atmosphere:default",
-			uid: "next",
+			atmosphereUid: U.atmosphere,
+			uid: nextSpaceUid,
 			mask: [],
 			title: "Next",
 			width: 2,
 			height: 1,
 			board: [
 				{
-					itemUid: "lens",
+					itemUid: U.lens,
 					x: 0,
 					y: 0,
 				},
@@ -43,21 +54,21 @@ const config = {
 	],
 	start: {
 		time: 720,
-		currentSpaceUid: "start",
+		currentSpaceUid: U.start,
 		initialSpaceUids: [
-			"start",
-			"remote",
+			U.start,
+			U.remote,
 		],
 	},
 };
 const reset: OutcomeSchema.Type = {
 	type: "space-reset",
-	spaceUid: "next",
+	spaceUid: nextSpaceUid,
 };
 const item: OutcomeSchema.Type = {
 	subject: "item" as const,
 	type: "item",
-	itemUid: "log",
+	itemUid: U.log,
 	quantity: {
 		min: 1,
 		max: 1,
@@ -68,20 +79,17 @@ const applyFx = (outcome: OutcomeSchema.Type[]) =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			const origin = {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				}),
+				space: spaceIdFn(runtime, U.remote),
 				position: {
 					x: 0,
 					y: 0,
 				},
 			};
+			const actor = runtime.items.find(({ location }) => location.space === origin.space);
+			if (actor === undefined) throw new Error("Expected the real remote outcome actor");
 			const resolved = yield* resolveOutcomeTableFx({
-				definitions: {
-					uid: "test-outcome-owner",
-					...timeConditions,
-				},
-				ownerItemId: "test-outcome-owner",
+				definitions: actor.item,
+				ownerItemId: actor.id,
 				origin,
 				outcome: OutcomePlanSchema.parse({
 					type: "roll-set",
@@ -111,7 +119,7 @@ const applyFx = (outcome: OutcomeSchema.Type[]) =>
 				[
 					{
 						type: "outcome:applied",
-						originItemId: "source",
+						originItemId: actor.id,
 						effects: placement.effects,
 					},
 				] as const,
@@ -140,48 +148,35 @@ it("resets only the outcome origin space, preserving authored item/reset order a
 			}),
 		),
 	);
-	expect(result.after.currentSpace).toBe(
-		readSpaceInstanceIdFn({
-			spaceUid: "start",
-		}),
-	);
+	expect(result.after.currentSpace).toBe(spaceIdFn(result.after, U.start));
 	const untouched = result.before.items.find(
-		(entry) =>
-			entry.location.space ===
-			readSpaceInstanceIdFn({
-				spaceUid: "start",
-			}),
+		(entry) => entry.location.space === spaceIdFn(result.after, U.start),
 	)!;
 	expect(result.after.items.find((entry) => entry.id === untouched.id)).toBe(untouched);
-	expect(result.after.spaceUidByInstance).toEqual({
-		[readSpaceInstanceIdFn({
-			spaceUid: "start",
-		})]: "start",
-		[readSpaceInstanceIdFn({
-			spaceUid: "remote",
-		})]: "next",
+	expect(
+		Object.fromEntries(
+			result.after.spaces.map(({ id, activeDef }) => [
+				id,
+				activeDef,
+			]),
+		),
+	).toEqual({
+		[spaceIdFn(result.after, U.start)]: U.start,
+		[spaceIdFn(result.after, U.remote)]: nextSpaceUid,
 	});
 	expect(
 		result.after.items
-			.filter(
-				(entry) =>
-					entry.location.space ===
-					readSpaceInstanceIdFn({
-						spaceUid: "remote",
-					}),
-			)
+			.filter((entry) => entry.location.space === spaceIdFn(result.after, U.remote))
 			.map((entry) => entry.item.uid),
 	).toEqual([
-		"lens",
-		"log",
+		U.lens,
+		U.log,
 	]);
 	expect(result.transition.events.filter((event) => event.type === "space:reset")).toEqual([
 		{
 			type: "space:reset",
-			space: readSpaceInstanceIdFn({
-				spaceUid: "remote",
-			}),
-			spaceUid: "next",
+			space: spaceIdFn(result.after, U.remote),
+			spaceUid: nextSpaceUid,
 		},
 	]);
 	const spawns = result.transition.events.filter((event) => event.type === "item:spawned");
@@ -189,18 +184,50 @@ it("resets only the outcome origin space, preserving authored item/reset order a
 	expect(result.after.items.some((entry) => entry.id === spawns[0]?.itemId)).toBe(true);
 });
 
-it("creates and replaces explicit target spaces without moving the player or retargeting later outcomes", () => {
+it("refuses an uninitialized named target and resets initialized targets without moving the player or retargeting later outcomes", () => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* startFx();
+			const store = yield* RuntimeStoreFx;
+			const before = yield* store.read;
+			const checkpoint = yield* store.readCheckpoint;
+			const refused = yield* applyFx([
+				{
+					...reset,
+					targetSpaceUid: U.room2,
+				},
+			]).pipe(Effect.result);
+			expect(Result.isFailure(refused)).toBe(true);
+			if (Result.isFailure(refused))
+				expect(refused.failure).toMatchObject({
+					_tag: "SpaceNotFoundError",
+					spaceUid: U.room2,
+				});
+			expect(yield* store.read).toBe(before);
+			expect(yield* store.readCheckpoint).toEqual(checkpoint);
+			// Ordinary initialization owns creation; the subsequent reset only replaces that issued row.
+			yield* modifyRuntimeFx((runtime) =>
+				Effect.gen(function* () {
+					const created = yield* resolveSpaceInstanceFx({
+						runtime,
+						spaceUid: U.room2,
+					});
+					if (created === undefined)
+						throw new Error("Expected an initialized global target");
+					return [
+						undefined,
+						created.runtime,
+					] as const;
+				}),
+			);
 			const after = yield* applyFx([
 				{
 					...reset,
-					targetSpaceUid: "start",
+					targetSpaceUid: U.start,
 				},
 				{
 					...reset,
-					targetSpaceUid: "room-2",
+					targetSpaceUid: U.room2,
 				},
 				item,
 			]);
@@ -214,21 +241,18 @@ it("creates and replaces explicit target spaces without moving the player or ret
 			}),
 		),
 	);
-	expect(result.after.currentSpace).toBe(
-		readSpaceInstanceIdFn({
-			spaceUid: "start",
-		}),
-	);
-	expect(result.after.spaceUidByInstance).toEqual({
-		[readSpaceInstanceIdFn({
-			spaceUid: "start",
-		})]: "next",
-		[readSpaceInstanceIdFn({
-			spaceUid: "remote",
-		})]: "remote",
-		[readSpaceInstanceIdFn({
-			spaceUid: "room-2",
-		})]: "next",
+	expect(result.after.currentSpace).toBe(spaceIdFn(result.after, U.start));
+	expect(
+		Object.fromEntries(
+			result.after.spaces.map(({ id, activeDef }) => [
+				id,
+				activeDef,
+			]),
+		),
+	).toEqual({
+		[spaceIdFn(result.after, U.start)]: nextSpaceUid,
+		[spaceIdFn(result.after, U.remote)]: U.remote,
+		[spaceIdFn(result.after, U.room2)]: nextSpaceUid,
 	});
 	expect(
 		result.after.items.map((entry) => [
@@ -238,39 +262,29 @@ it("creates and replaces explicit target spaces without moving the player or ret
 	).toEqual(
 		expect.arrayContaining([
 			[
-				readSpaceInstanceIdFn({
-					spaceUid: "start",
-				}),
-				"lens",
+				spaceIdFn(result.after, U.start),
+				U.lens,
 			],
 			[
-				readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				}),
-				"log",
+				spaceIdFn(result.after, U.remote),
+				U.log,
 			],
 			[
-				readSpaceInstanceIdFn({
-					spaceUid: "room-2",
-				}),
-				"lens",
+				spaceIdFn(result.after, U.room2),
+				U.lens,
 			],
 		]),
 	);
 	expect(result.transition.events.filter((event) => event.type === "space:reset")).toEqual([
 		{
 			type: "space:reset",
-			space: readSpaceInstanceIdFn({
-				spaceUid: "start",
-			}),
-			spaceUid: "next",
+			space: spaceIdFn(result.after, U.start),
+			spaceUid: nextSpaceUid,
 		},
 		{
 			type: "space:reset",
-			space: readSpaceInstanceIdFn({
-				spaceUid: "room-2",
-			}),
-			spaceUid: "next",
+			space: spaceIdFn(result.after, U.room2),
+			spaceUid: nextSpaceUid,
 		},
 	]);
 });
@@ -288,7 +302,7 @@ it("a missing global destination rolls back earlier placements without publishin
 						type: "space",
 						space: {
 							type: "space",
-							spaceUid: "missing",
+							spaceUid: 999_001,
 						},
 					},
 				]),
@@ -308,7 +322,7 @@ it("a missing global destination rolls back earlier placements without publishin
 	if (Result.isFailure(result.failed))
 		expect(result.failed.failure).toMatchObject({
 			_tag: "SpaceNotFoundError",
-			spaceUid: "missing",
+			spaceUid: 999_001,
 		});
 	expect(result.after).toBe(result.before);
 });

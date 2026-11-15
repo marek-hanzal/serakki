@@ -5,7 +5,6 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { readBoardGeometryFn } from "~/game-runtime/fn/readBoardGeometryFn";
 import { readGameBoardViewFx } from "~/game-view/fx/readGameBoardViewFx";
 import { readRuntimeInstancesFn } from "~/studio-board/fn/readRuntimeInstancesFn";
@@ -60,20 +59,13 @@ export const readGameWorkerQueryFx = Effect.fn("readGameWorkerQueryFx")(function
 			({ op, payload }) =>
 				Effect.gen(function* () {
 					const space = payload.space ?? runtime.currentSpace;
-					if (!Object.hasOwn(runtime.spaceUidByInstance, space))
+					if (!runtime.spaces.some((row) => row.id === space))
 						return {
 							op,
 							value: {
 								readSequence,
 								value: {
-									kind: config.spaces.some(
-										({ uid }) =>
-											readSpaceInstanceIdFn({
-												spaceUid: uid,
-											}) === space,
-									)
-										? "not-initialized"
-										: "not-found",
+									kind: "not-found",
 								},
 							},
 						};

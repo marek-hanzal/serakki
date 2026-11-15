@@ -1,15 +1,33 @@
 import { Effect } from "effect";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestPayload,
+	StudioTestUids,
+} from "~test/project-authoring/support/studioTestPayload";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
-import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectCommitPayloadSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+
+const U = {
+	...StudioTestUids,
+	unfinished: 110,
+	other: 111,
+	badPlaylist: 112,
+	unfinishedLine: 1101,
+	sharedLine: 1102,
+	badPlaylistLine: 1103,
+	ambient: 1201,
+	notAuthoredSpace: 2201,
+	missingPlaylist: 2202,
+	missingDefault: 2203,
+} as const;
 
 const creation = {
 	version: {
@@ -44,7 +62,7 @@ it("accepts exhausted seeds while rejecting Save without changing canonical Proj
 			projectId: project.projectId,
 			expectedRevision: Number.MAX_SAFE_INTEGER - 1,
 			item: {
-				...requireConfigItem(project.config, "water"),
+				...requireConfigItem(project.config, U.water),
 				title: "Final revision",
 			},
 		}),
@@ -70,7 +88,7 @@ it("accepts exhausted seeds while rejecting Save without changing canonical Proj
 				projectId: accepted.projectId,
 				expectedRevision: accepted.revision,
 				item: {
-					...requireConfigItem(accepted.config, "water"),
+					...requireConfigItem(accepted.config, U.water),
 					title: "Rejected revision",
 				},
 			})
@@ -102,7 +120,7 @@ it("serializes competing revision writes, drains idle, and detaches the successf
 						projectId: project.projectId,
 						expectedRevision: project.revision,
 						item: {
-							...requireConfigItem(project.config, "water"),
+							...requireConfigItem(project.config, U.water),
 							title,
 						},
 					})
@@ -122,19 +140,81 @@ it("serializes competing revision writes, drains idle, and detaches the successf
 	expect(rejected.failure.reason).toBe("revision-conflict");
 	const accepted = results.find((result) => result._tag === "Success");
 	if (accepted?._tag !== "Success") throw new Error("Expected committed result");
-	const committedTitle = requireConfigItem(accepted.success.config, "water").title;
+	const committedTitle = requireConfigItem(accepted.success.config, U.water).title;
 	const committedResources = structuredClone(accepted.success.resources);
 	const resource = accepted.success.resources[0];
 	if (resource === undefined) throw new Error("Missing committed resource.");
 	resource.title = "Corrupted resource";
 	if (resource.pack !== undefined) resource.pack.version = "Corrupted pack";
-	requireConfigItem(accepted.success.config, "water").title = "Corrupted return";
+	requireConfigItem(accepted.success.config, U.water).title = "Corrupted return";
 	await Effect.runPromise(repository.awaitIdleFx);
 	const current = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	if (current === null) throw new Error("Missing project");
-	expect(requireConfigItem(current.config, "water").title).toBe(committedTitle);
+	expect(requireConfigItem(current.config, U.water).title).toBe(committedTitle);
 	expect(current.resources).toEqual(committedResources);
 	expect(current.revision).toBeGreaterThan(project.revision);
+	// Create intent must refuse a live collision rather than reinterpret it as an update.
+	await expect(
+		Effect.runPromise(
+			repository.upsertItemFx({
+				projectId: project.projectId,
+				expectedRevision: current.revision,
+				createOnly: true,
+				item: {
+					...requireConfigItem(current.config, U.water),
+					title: "Must not replace",
+				},
+			}),
+		),
+	).rejects.toThrow(`Item ${U.water} already exists.`);
+	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(current);
+	// Exercise the real Note owner: zero, definition/resource collisions and the just-published Note reroll.
+	const draws = [
+		0,
+		U.water,
+		U.hero,
+		4242,
+		4242,
+		4243,
+	];
+	const random = vi.spyOn(crypto, "getRandomValues").mockImplementation((array) => {
+		const word = draws.shift();
+		if (!(array instanceof Uint32Array) || word === undefined)
+			throw new Error("Unexpected UID entropy request");
+		array[0] = word;
+		return array;
+	});
+	try {
+		const firstNote = await Effect.runPromise(
+			repository.createNoteFx({
+				projectId: project.projectId,
+				content: "First",
+				itemUids: [],
+				resourceUids: [],
+			}),
+		);
+		const secondNote = await Effect.runPromise(
+			repository.createNoteFx({
+				projectId: project.projectId,
+				content: "Second",
+				itemUids: [],
+				resourceUids: [],
+			}),
+		);
+		expect([
+			firstNote.noteId,
+			secondNote.noteId,
+		]).toEqual([
+			4242,
+			4243,
+		]);
+		expect(draws).toEqual([]);
+		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
+			current,
+		);
+	} finally {
+		random.mockRestore();
+	}
 });
 
 it("rejects global line collisions and changed broken Space references while allowing unrelated unfinished drafts", async () => {
@@ -144,13 +224,22 @@ it("rejects global line collisions and changed broken Space references while all
 		}),
 	);
 	const missingSpaceItem = ItemSchema.parse({
-		...creation.config.items.water,
-		uid: "unfinished",
+		...creation.config.items[U.water],
+		uid: U.unfinished,
+		...timeConditions({
+			daytime: 3101,
+			daytimeRuleSet: 3102,
+			nighttime: 3103,
+			nighttimeRuleSet: 3104,
+		}),
 		production: {
 			lines: [
 				{
-					...createLine({
-						uid: "unfinished-line",
+					...ProductionLineSchema.parse({
+						runtimeMs: 0,
+						title: "Test line",
+						input: [],
+						uid: U.unfinishedLine,
 						outcome: {
 							type: "roll-set",
 							sets: [
@@ -163,7 +252,7 @@ it("rejects global line collisions and changed broken Space references while all
 											outcome: [
 												{
 													type: "space-reset",
-													spaceUid: "not-authored",
+													spaceUid: U.notAuthoredSpace,
 												},
 											],
 										},
@@ -172,7 +261,7 @@ it("rejects global line collisions and changed broken Space references while all
 							],
 						},
 					}),
-					uid: "unfinished-line",
+					uid: U.unfinishedLine,
 					runtimeMs: 0,
 					ui: "default",
 				},
@@ -186,7 +275,7 @@ it("rejects global line collisions and changed broken Space references while all
 				...creation.config,
 				music: {
 					playlists: {
-						ambient: {
+						[U.ambient]: {
 							title: "Ambient",
 							tracks: [],
 						},
@@ -194,7 +283,7 @@ it("rejects global line collisions and changed broken Space references while all
 				},
 				items: {
 					...creation.config.items,
-					unfinished: missingSpaceItem,
+					[U.unfinished]: missingSpaceItem,
 				},
 			},
 		}),
@@ -215,7 +304,7 @@ it("rejects global line collisions and changed broken Space references while all
 	).rejects.toBeInstanceOf(ProjectRepositoryError);
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
 	const withoutPlacedItem = serializeGameConfigFn(project.config);
-	delete withoutPlacedItem.items.water;
+	delete withoutPlacedItem.items[U.water];
 	await expect(
 		Effect.runPromise(
 			repository.replaceConfigFx({
@@ -231,13 +320,16 @@ it("rejects global line collisions and changed broken Space references while all
 			projectId: project.projectId,
 			expectedRevision: project.revision,
 			item: {
-				...requireConfigItem(project.config, "water"),
+				...requireConfigItem(project.config, U.water),
 
 				production: {
 					lines: [
 						{
-							...createLine({
-								uid: "shared",
+							...ProductionLineSchema.parse({
+								runtimeMs: 0,
+								title: "Test line",
+								input: [],
+								uid: U.sharedLine,
 								outcome: {
 									type: "roll-set",
 									sets: [
@@ -250,11 +342,11 @@ it("rejects global line collisions and changed broken Space references while all
 													outcome: [
 														{
 															type: "space-reset",
-															spaceUid: "initial",
+															spaceUid: U.initial,
 														},
 														{
 															type: "playlist",
-															playlistUid: "ambient",
+															playlistUid: U.ambient,
 														},
 													],
 												},
@@ -263,7 +355,7 @@ it("rejects global line collisions and changed broken Space references while all
 									],
 								},
 							}),
-							uid: "shared",
+							uid: U.sharedLine,
 							runtimeMs: 0,
 							ui: "default",
 						},
@@ -279,12 +371,18 @@ it("rejects global line collisions and changed broken Space references while all
 				projectId: project.projectId,
 				expectedRevision: first.revision,
 				item: {
-					...requireConfigItem(first.config, "water"),
-					uid: "other",
+					...requireConfigItem(first.config, U.water),
+					uid: U.other,
+					...timeConditions({
+						daytime: 3201,
+						daytimeRuleSet: 3202,
+						nighttime: 3203,
+						nighttimeRuleSet: 3204,
+					}),
 				},
 			}),
 		),
-	).rejects.toThrow("Line UID shared is duplicated across the project.");
+	).rejects.toThrow(`Line UID ${U.sharedLine} is duplicated across the project.`);
 	await expect(
 		Effect.runPromise(
 			repository.upsertItemFx({
@@ -296,7 +394,7 @@ it("rejects global line collisions and changed broken Space references while all
 				},
 			}),
 		),
-	).rejects.toThrow("space not-authored does not exist");
+	).rejects.toThrow(`space ${U.notAuthoredSpace} does not exist`);
 	await expect(
 		Effect.runPromise(
 			repository.replaceConfigFx({
@@ -308,7 +406,7 @@ it("rejects global line collisions and changed broken Space references while all
 				},
 			}),
 		),
-	).rejects.toThrow("space initial does not exist");
+	).rejects.toThrow(`space ${U.initial} does not exist`);
 	await expect(
 		Effect.runPromise(
 			repository.replaceConfigFx({
@@ -322,7 +420,7 @@ it("rejects global line collisions and changed broken Space references while all
 				},
 			}),
 		),
-	).rejects.toThrow("playlist ambient does not exist");
+	).rejects.toThrow(`playlist ${U.ambient} does not exist`);
 	await expect(
 		Effect.runPromise(
 			repository.replaceConfigFx({
@@ -333,7 +431,7 @@ it("rejects global line collisions and changed broken Space references while all
 					music: {
 						...first.config.music,
 						playlists: first.config.music?.playlists ?? {},
-						defaultPlaylistUid: "missing-default",
+						defaultPlaylistUid: U.missingDefault,
 					},
 				},
 			}),
@@ -348,13 +446,22 @@ it("rejects global line collisions and changed broken Space references while all
 				projectId: project.projectId,
 				expectedRevision: first.revision,
 				item: {
-					...requireConfigItem(first.config, "water"),
-					uid: "bad-playlist",
+					...requireConfigItem(first.config, U.water),
+					uid: U.badPlaylist,
+					...timeConditions({
+						daytime: 3301,
+						daytimeRuleSet: 3302,
+						nighttime: 3303,
+						nighttimeRuleSet: 3304,
+					}),
 					production: {
 						lines: [
 							{
-								...createLine({
-									uid: "bad-playlist-line",
+								...ProductionLineSchema.parse({
+									runtimeMs: 0,
+									title: "Test line",
+									input: [],
+									uid: U.badPlaylistLine,
 									outcome: {
 										type: "roll-set",
 										sets: [
@@ -367,7 +474,7 @@ it("rejects global line collisions and changed broken Space references while all
 														outcome: [
 															{
 																type: "playlist",
-																playlistUid: "missing",
+																playlistUid: U.missingPlaylist,
 															},
 														],
 													},
@@ -376,7 +483,7 @@ it("rejects global line collisions and changed broken Space references while all
 										],
 									},
 								}),
-								uid: "bad-playlist-line",
+								uid: U.badPlaylistLine,
 								runtimeMs: 0,
 								ui: "default",
 							},
@@ -385,7 +492,7 @@ it("rejects global line collisions and changed broken Space references while all
 				},
 			}),
 		),
-	).rejects.toThrow("playlist missing does not exist");
+	).rejects.toThrow(`playlist ${U.missingPlaylist} does not exist`);
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(current);
 });
 
@@ -401,10 +508,10 @@ it("applies authoritative force-delete cleanup and note reconciliation in one co
 			projectId: project.projectId,
 			content: "Linked item",
 			itemUids: [
-				"water",
+				U.water,
 			],
 			resourceUids: [
-				"hero",
+				U.hero,
 			],
 		}),
 	);
@@ -412,7 +519,7 @@ it("applies authoritative force-delete cleanup and note reconciliation in one co
 		Effect.runPromise(
 			repository.deleteItemFx({
 				projectId: project.projectId,
-				itemUid: "water",
+				itemUid: U.water,
 				expectedRevision: project.revision,
 				force: false,
 			}),
@@ -422,17 +529,17 @@ it("applies authoritative force-delete cleanup and note reconciliation in one co
 	const deleted = await Effect.runPromise(
 		repository.deleteItemFx({
 			projectId: project.projectId,
-			itemUid: "water",
+			itemUid: U.water,
 			expectedRevision: project.revision,
 			force: true,
 		}),
 	);
-	expect(deleted.config.itemById.has("water")).toBe(false);
+	expect(deleted.config.itemById.has(U.water)).toBe(false);
 	expect(deleted.config.spaces?.[0]?.board).toEqual([]);
 	const updated = (await Effect.runPromise(repository.listNotesFx(project.projectId)))[0];
 	expect(updated?.itemUids).toEqual([]);
 	expect(updated?.resourceUids).toEqual([
-		"hero",
+		U.hero,
 	]);
 	expect(updated?.updatedAtMs).toBeGreaterThan(note.updatedAtMs);
 });

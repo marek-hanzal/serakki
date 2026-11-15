@@ -1,4 +1,5 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
 import { Cause, Console, Deferred, Effect, Exit, Fiber, FileSystem } from "effect";
@@ -9,36 +10,48 @@ import { vi } from "vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import * as ReplayText from "~/game-incident/fn/formatGameReplayTextFn";
-import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import * as GameSessionFactory from "~/game-session/fx/createGameSessionFx";
 import { ReplayCommand } from "~/serakki-cli/command/ReplayCommand";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 const createReplayHarnessFx = Effect.fnUntraced(function* (
 	cleanupFx: Effect.Effect<void, unknown> = Effect.void,
 ) {
 	const config = createJobTestConfig();
-	const state = StateSchema.parse({
-		cheats: {
-			everEnabled: false,
-			speedUpGameplay: false,
+	const identities = yield* makeRuntimeIdAllocatorFx();
+	const home = yield* identities.issue;
+	const checkpoint = CheckpointSchema.parse({
+		sequence: 0,
+		identityCursor: yield* identities.readCursor,
+		random: [
+			1,
+			2,
+			3,
+			4,
+		],
+		state: {
+			cheats: {
+				everEnabled: false,
+				speedUpGameplay: false,
+			},
+			time: 720,
+			currentSpace: home,
+			spaces: [
+				{
+					id: home,
+					ownerId: 0,
+					creatingDef: U.home,
+					activeDef: U.home,
+				},
+			],
+			items: [],
+			jobs: [],
 		},
-		time: 720,
-		currentSpace: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
-		spaceUidByInstance: {
-			[readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})]: "home",
-		},
-		items: [],
-		jobs: [],
 	});
 	const session = yield* Effect.acquireRelease(
 		GameSessionFactory.createGameSessionFx({
 			config: prepareGameConfigFn(config),
-			state,
+			checkpoint,
 			startPaused: true,
 		}),
 		(session) => session.disposeWithoutSaveFx.pipe(Effect.orDie),
@@ -106,7 +119,7 @@ const createReplayHarnessFx = Effect.fnUntraced(function* (
 							JSON.stringify({
 								version: "1.0",
 								serakki: SerakkiAppVersion,
-								state,
+								checkpoint,
 							}),
 						),
 					),

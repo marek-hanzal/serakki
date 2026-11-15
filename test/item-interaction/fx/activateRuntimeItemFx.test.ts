@@ -8,19 +8,18 @@ import { activateRuntimeItemFx } from "~/item-interaction/fx/activateRuntimeItem
 import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 const configFn = (patch: Partial<ItemSchema.Type> = {}) => {
 	const base = createJobTestConfig();
-	const forge = base.items.forge;
+	const forge = base.items[U.forge];
 	return GameConfigSchema.parse({
 		...base,
 		items: {
 			...base.items,
-			forge: {
+			[U.forge]: {
 				...forge,
 				ui: "detail",
 				trigger: "action",
@@ -38,16 +37,11 @@ const configFn = (patch: Partial<ItemSchema.Type> = {}) => {
 };
 
 const spawnOwnerFx = spawnItemFx({
-	id: "owner",
-	itemUid: "forge",
-	location: {
-		space: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
-		position: {
-			x: 0,
-			y: 0,
-		},
+	itemUid: U.forge,
+	spaceUid: U.home,
+	position: {
+		x: 0,
+		y: 0,
 	},
 });
 
@@ -73,20 +67,17 @@ describe("activateRuntimeItemFx", () => {
 				});
 				const waiting = yield* readRuntimeFx();
 				for (const [index, itemUid] of [
-					"water",
-					"water",
-					"water",
-					"tool",
+					U.water,
+					U.water,
+					U.water,
+					U.tool,
 				].entries())
 					yield* spawnItemFx({
-						id: `input:${index}`,
 						itemUid,
-						location: {
-							space: owner.location.space,
-							position: {
-								x: index + 1,
-								y: 0,
-							},
+						spaceUid: U.home,
+						position: {
+							x: index + 1,
+							y: 0,
 						},
 					});
 				yield* advanceRuntimeElapsedFx({
@@ -118,8 +109,8 @@ describe("activateRuntimeItemFx", () => {
 		expect(result.waiting.jobs).toHaveLength(0);
 		expect(result.delivering.jobs).toHaveLength(1);
 		expect(result.after.jobs).toHaveLength(0);
-		expect(result.after.items.filter((item) => item.item.uid === "water")).toHaveLength(0);
-		expect(result.after.items.filter((item) => item.item.uid === "tool")).toHaveLength(1);
+		expect(result.after.items.filter((item) => item.item.uid === U.water)).toHaveLength(0);
+		expect(result.after.items.filter((item) => item.item.uid === U.tool)).toHaveLength(1);
 	});
 
 	it("Open never starts Production even when full Production is available", () => {
@@ -155,7 +146,7 @@ describe("activateRuntimeItemFx", () => {
 	});
 
 	it("opens the authored UI on absent, hidden, disabled or busy Action without changing canonical state", () => {
-		const production = configFn().items.forge.production;
+		const production = configFn().items[U.forge].production;
 		if (production?.lines[0] === undefined)
 			throw new Error("Expected a sole Action recipe fixture.");
 		for (const [scenario, patch] of [
@@ -173,7 +164,7 @@ describe("activateRuntimeItemFx", () => {
 						...production,
 						lines: production.lines.map((line) => ({
 							...line,
-							visible: "condition:nighttime",
+							visible: 1003,
 						})),
 					},
 				},
@@ -185,7 +176,7 @@ describe("activateRuntimeItemFx", () => {
 						...production,
 						lines: production.lines.map((line) => ({
 							...line,
-							runWhile: "condition:nighttime",
+							runWhile: 1003,
 						})),
 					},
 				},
@@ -202,20 +193,17 @@ describe("activateRuntimeItemFx", () => {
 					const reference = referenceFn(owner);
 					if (busy) {
 						for (const [index, itemUid] of [
-							"water",
-							"water",
-							"water",
-							"tool",
+							U.water,
+							U.water,
+							U.water,
+							U.tool,
 						].entries())
 							yield* spawnItemFx({
-								id: `input:${index}`,
 								itemUid,
-								location: {
-									...owner.location,
-									position: {
-										x: index + 1,
-										y: 0,
-									},
+								spaceUid: U.home,
+								position: {
+									x: index + 1,
+									y: 0,
 								},
 							});
 						const seed = yield* activateRuntimeItemFx({
@@ -267,7 +255,7 @@ describe("activateRuntimeItemFx", () => {
 				const stale = yield* activateRuntimeItemFx({
 					item: {
 						...referenceFn(owner),
-						itemUid: "obsolete",
+						itemUid: 201,
 					},
 				});
 				const failure = yield* Effect.result(
@@ -285,13 +273,13 @@ describe("activateRuntimeItemFx", () => {
 				useGameFx({
 					config: configFn({
 						production: {
-							...invalid.items.forge.production!,
-							lines: invalid.items.forge.production!.lines.map((production) => ({
+							...invalid.items[U.forge].production!,
+							lines: invalid.items[U.forge].production!.lines.map((production) => ({
 								...production,
-								runWhile: "condition:daytime",
+								runWhile: 1001,
 							})),
 						},
-						conditions: invalid.items.forge.conditions.map((condition) => ({
+						conditions: invalid.items[U.forge].conditions.map((condition) => ({
 							...condition,
 							root: match(condition.root)
 								.returnType<typeof condition.root>()
@@ -309,7 +297,7 @@ describe("activateRuntimeItemFx", () => {
 												query: {
 													selector: {
 														type: "item",
-														itemUid: "missing-definition",
+														itemUid: 202,
 													},
 													distance: "any",
 												},
@@ -328,7 +316,7 @@ describe("activateRuntimeItemFx", () => {
 		if (Result.isFailure(result.failure))
 			expect(result.failure.failure).toMatchObject({
 				_tag: "ItemNotFoundError",
-				itemUid: "missing-definition",
+				itemUid: 202,
 			});
 		expect(result.after).toBe(result.before);
 	});

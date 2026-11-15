@@ -6,7 +6,7 @@ export const MaterialThumbnailLighting = {
 		shadowCapacity: 1,
 		phases: [
 			{
-				uid: "phase-0",
+				uid: 1,
 				title: "All day",
 				time: 0,
 				blend: {

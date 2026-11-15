@@ -1,10 +1,9 @@
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Effect } from "effect";
 
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
@@ -20,7 +19,7 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 	projectIdCandidate: string,
 ) {
 	const projectId = yield* Effect.try({
-		try: () => IdSchema.parse(projectIdCandidate),
+		try: () => OpaqueIdSchema.parse(projectIdCandidate),
 		catch: (cause) =>
 			new Error("The new Studio project ID is invalid.", {
 				cause,
@@ -33,10 +32,9 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 				cause,
 			}),
 	});
-	const identityFx = yield* RuntimeIdentityFx;
-	const heroUid = yield* identityFx;
-	const atmosphereUid = yield* identityFx;
-	const spaceUid = yield* identityFx;
+	const heroUid = 1;
+	const atmosphereUid = 2;
+	const spaceUid = 3;
 	const config = GameConfigSchema.parse({
 		groups: [],
 		counters: [],
@@ -46,7 +44,13 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 			{
 				uid: atmosphereUid,
 				title: "Default",
-				lighting: structuredClone(DefaultAtmosphereLighting),
+				lighting: {
+					...structuredClone(DefaultAtmosphereLighting),
+					phases: DefaultAtmosphereLighting.phases.map((phase, index) => ({
+						...structuredClone(phase),
+						uid: index + 4,
+					})),
+				},
 			},
 		],
 		meta: {

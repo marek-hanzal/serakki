@@ -1,6 +1,11 @@
 #include "game_runtime/service/runtime_state.hpp"
 
+#include "game_config/schema/game_config.hpp"
+
+#include <algorithm>
 #include <limits>
+#include <new>
+#include <unordered_map>
 #include <utility>
 
 namespace serakki {
@@ -12,17 +17,16 @@ std::size_t doubled_capacity(std::size_t capacity) {
 }
 } // namespace
 
-std::uint32_t RuntimeState::Lookup::hash_key(const IdentityText &id) noexcept {
-    // FNV-1a is only a compact probe filter. Exact identity equality decides keys.
-    std::uint32_t hash = 2'166'136'261U;
-    for (const auto byte : id.text()) {
-        hash ^= static_cast<unsigned char>(byte);
-        hash *= 16'777'619U;
-    }
-    return hash;
+std::uint32_t RuntimeState::Lookup::hash_key(RuntimeId id) noexcept {
+    // SplitMix finalizer distributes sequential safe-53 IDs across probe buckets.
+    auto hash = id;
+    hash = (hash ^ (hash >> 30U)) * UINT64_C(0xbf58476d1ce4e5b9);
+    hash = (hash ^ (hash >> 27U)) * UINT64_C(0x94d049bb133111eb);
+    hash ^= hash >> 31U;
+    return static_cast<std::uint32_t>(hash ^ (hash >> 32U));
 }
 
-std::size_t RuntimeState::Lookup::bucket_for(const RuntimeState &state, const IdentityText &id,
+std::size_t RuntimeState::Lookup::bucket_for(const RuntimeState &state, RuntimeId id,
                                              LookupCounters &counts) const {
     const auto hash = hash_key(id);
     const auto mask = buckets.size() - 1;
@@ -64,9 +68,8 @@ void RuntimeState::Lookup::initialize(const RuntimeState &state, LookupCounters 
     }
 }
 
-std::optional<ItemHandle> RuntimeState::Lookup::find(const RuntimeState &state,
-                                                     const IdentityText &id, Symbol uid,
-                                                     LookupCounters &counts) const {
+std::optional<ItemHandle> RuntimeState::Lookup::find(const RuntimeState &state, RuntimeId id,
+                                                     Symbol uid, LookupCounters &counts) const {
     auto slot = buckets.at(bucket_for(state, id, counts)).head;
     for (std::size_t visited = 0; slot != empty_slot && visited < state.item_count(); ++visited) {
         ++counts.chain_visits;
@@ -200,7 +203,7 @@ void RuntimeState::ensure_item_lookup() const {
         if (handle.slot >= item_slot_count())
             return;
         const auto &value = item_slots_.at(handle.slot);
-        if (!value.id.present() || value.generation != handle.generation)
+        if (!(value.id != 0) || value.generation != handle.generation)
             return;
     }
     Lookup next(memory_);
@@ -209,7 +212,7 @@ void RuntimeState::ensure_item_lookup() const {
     item_lookup_.emplace(std::move(next));
 }
 
-std::optional<ItemHandle> RuntimeState::find_item(const IdentityText &id, Symbol uid) const {
+std::optional<ItemHandle> RuntimeState::find_item(RuntimeId id, Symbol uid) const {
     ++lookup_counters_.queries;
     if (item_count() == 0)
         return std::nullopt;
@@ -248,7 +251,123 @@ RuntimeState::LookupDiagnostics RuntimeState::item_lookup_diagnostics() const no
     return result;
 }
 
+bool RuntimeState::prepare_board_population(const GameConfig &consumer_config) const {
+    if (&consumer_config != config_.get())
+        return false;
+    if (board_population_ || item_count() == 0)
+        return true;
+    if (item_count() > std::numeric_limits<std::uint32_t>::max())
+        return false;
+    ++board_population_counters_.build_attempts;
+    // Check without Item::at admission or allocations: the old query may finish
+    // at a valid prefix before encountering a later malformed native row.
+    for (std::size_t ordinal = 0; ordinal < item_count(); ++ordinal) {
+        ++board_population_counters_.preflight_rows;
+        const auto handle = item_order_.at(ordinal);
+        if (handle.slot >= item_slots_.size())
+            return false;
+        const auto &value = item_slots_.at(handle.slot);
+        if (value.id == 0 || value.generation != handle.generation ||
+            !consumer_config.item(value.item_uid))
+            return false;
+    }
+    const auto before = memory_->requests();
+    const auto record_pool_work = [&] {
+        const auto after = memory_->requests();
+        board_population_counters_.pool_allocations += after.allocations - before.allocations;
+        board_population_counters_.pool_allocated_bytes +=
+            after.allocated_bytes - before.allocated_bytes;
+    };
+    try {
+        auto next = std::make_shared<BoardPopulation>(memory_);
+        ++board_population_counters_.cold_shared_builds;
+        if (item_count() > next->ordinals.max_size() || item_count() > next->ranges.max_size()) {
+            record_pool_work();
+            return false;
+        }
+        struct BuildingRange {
+            std::uint32_t count{}, cursor{};
+        };
+        std::pmr::unordered_map<RuntimeId, BuildingRange> counts{memory_.get()};
+        if (item_count() > counts.max_size()) {
+            record_pool_work();
+            return false;
+        }
+        for (std::size_t ordinal = 0; ordinal < item_count(); ++ordinal) {
+            ++board_population_counters_.build_rows;
+            ++counts[item(ordinal).space].count;
+        }
+        next->ranges.reserve(counts.size());
+        for (const auto &[space, range] : counts)
+            next->ranges.push_back({space, 0, range.count});
+        std::ranges::sort(next->ranges, {}, &BoardPopulation::Range::space);
+        std::uint32_t begin = 0;
+        for (auto &range : next->ranges) {
+            range.begin = begin;
+            counts.at(range.space).cursor = begin;
+            begin += range.count; // The complete sum is the checked u32 Item count.
+        }
+        next->ordinals.resize(item_count());
+        for (std::size_t ordinal = 0; ordinal < item_count(); ++ordinal) {
+            ++board_population_counters_.build_rows;
+            auto &range = counts.at(item(ordinal).space);
+            next->ordinals[range.cursor++] = static_cast<std::uint32_t>(ordinal);
+        }
+        board_population_ = std::move(next);
+        ++board_population_counters_.builds;
+        record_pool_work();
+        return true;
+    } catch (const std::bad_alloc &) {
+        // Range/Pattern previously needed no allocation. Metadata is optional;
+        // the original capped query, not this accelerator, owns any later error.
+        ++board_population_counters_.allocation_failures;
+        record_pool_work();
+        return false;
+    }
+}
+
+std::optional<std::span<const std::uint32_t>>
+RuntimeState::board_ordinals(RuntimeId space, const GameConfig &consumer_config) const {
+    ++board_population_counters_.queries;
+    if (!prepare_board_population(consumer_config)) {
+        ++board_population_counters_.fallbacks;
+        return std::nullopt;
+    }
+    if (!board_population_)
+        return std::span<const std::uint32_t>{};
+    const auto &ranges = board_population_->ranges;
+    const auto found = std::ranges::lower_bound(ranges, space, {}, &BoardPopulation::Range::space);
+    if (found == ranges.end() || found->space != space)
+        return std::span<const std::uint32_t>{};
+    return std::span<const std::uint32_t>{board_population_->ordinals}.subspan(found->begin,
+                                                                               found->count);
+}
+
+RuntimeState::BoardPopulationDiagnostics
+RuntimeState::board_population_diagnostics() const noexcept {
+    BoardPopulationDiagnostics result;
+    result.queries = board_population_counters_.queries;
+    result.fallbacks = board_population_counters_.fallbacks;
+    result.build_attempts = board_population_counters_.build_attempts;
+    result.builds = board_population_counters_.builds;
+    result.preflight_rows = board_population_counters_.preflight_rows;
+    result.build_rows = board_population_counters_.build_rows;
+    result.allocation_failures = board_population_counters_.allocation_failures;
+    result.cold_shared_builds = board_population_counters_.cold_shared_builds;
+    result.pool_allocations = board_population_counters_.pool_allocations;
+    result.pool_allocated_bytes = board_population_counters_.pool_allocated_bytes;
+    if (board_population_) {
+        result.built = true;
+        result.boards = board_population_->ranges.size();
+        result.ordinals = board_population_->ordinals.size();
+        result.range_bytes = board_population_->ranges.capacity() * sizeof(BoardPopulation::Range);
+        result.ordinal_bytes = board_population_->ordinals.capacity() * sizeof(std::uint32_t);
+    }
+    return result;
+}
+
 ItemHandle RuntimeState::append_item(RuntimeItem value) {
+    board_population_.reset();
     auto lookup = std::exchange(item_lookup_, std::nullopt);
     ItemHandle handle;
     if (free_item_slots_.size() != 0) {
@@ -256,16 +375,16 @@ ItemHandle RuntimeState::append_item(RuntimeItem value) {
         handle.generation = item_slots_.at(handle.slot).generation;
         free_item_slots_.pop_back();
         value.generation = handle.generation;
-        item_slots_.set(handle.slot, std::move(value));
+        item_slots_.set(handle.slot, value);
     } else {
         if (item_slots_.size() == std::numeric_limits<std::uint32_t>::max())
             throw std::length_error("Runtime Item slot capacity exhausted");
         handle.slot = static_cast<std::uint32_t>(item_slots_.size());
         value.generation = handle.generation;
-        item_slots_.push_back(std::move(value));
+        item_slots_.push_back(value);
     }
     item_order_.push_back(handle);
-    if (lookup && item_slots_.at(handle.slot).id.present()) {
+    if (lookup && item_slots_.at(handle.slot).id != 0) {
         lookup->append(*this, handle.slot, lookup_counters_);
         item_lookup_ = std::move(lookup);
     }
@@ -278,24 +397,28 @@ void RuntimeState::write_item(ItemHandle handle, RuntimeItem value) {
         throw std::logic_error("Item value writes cannot change physical generation");
     if (previous.id != value.id)
         item_lookup_.reset();
-    item_slots_.set(handle.slot, std::move(value));
+    if (board_population_ &&
+        (previous.space != value.space || value.id == 0 ||
+         (previous.item_uid != value.item_uid && !config_->item(value.item_uid))))
+        board_population_.reset();
+    item_slots_.set(handle.slot, value);
 }
 
 void RuntimeState::retire_item(std::size_t ordinal) {
     const auto handle = item_handle(ordinal);
     const auto value = item(handle);
+    board_population_.reset();
     auto lookup = std::exchange(item_lookup_, std::nullopt);
     if (lookup)
         lookup->remove(*this, handle.slot, lookup_counters_);
     counters.release(value.counters);
-    inventories.release(value.inventories);
     schedules.release(value.schedule);
     RuntimeItem tombstone;
     // A wrapped generation could let an old handle address a new external identity.
     tombstone.generation = handle.generation;
     if (handle.generation != std::numeric_limits<std::uint32_t>::max())
         ++tombstone.generation;
-    item_slots_.set(handle.slot, std::move(tombstone));
+    item_slots_.set(handle.slot, tombstone);
     item_order_.erase_at(ordinal);
     if (handle.generation != std::numeric_limits<std::uint32_t>::max())
         free_item_slots_.push_back(handle.slot);

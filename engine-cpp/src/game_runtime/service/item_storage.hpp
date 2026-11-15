@@ -8,10 +8,9 @@ namespace serakki {
 // canonical append order, and no mutable reference can escape a versioned page.
 [[nodiscard]] ItemHandle append_item(RuntimeDraft &draft, RuntimeItem item);
 void write_item(RuntimeDraft &draft, ItemHandle handle, RuntimeItem item);
-// Full-payload relocation maps every matching external identity in TS. Incoming
-// ranges are borrowed from a matching live Item in this draft, never transferred
-// new allocations. Aliases get independent ranges and keep their slot generation.
-void write_item_aliases(RuntimeDraft &draft, RuntimeItem item);
+// Replace the one admitted numeric identity, retaining its physical generation.
+// Incoming receipt ranges already belong to this draft; replaced ranges retire here.
+void replace_item_payload(RuntimeDraft &draft, RuntimeItem item);
 // Caller captures any required terminal receipt before retiring its owned ranges.
 void retire_item(RuntimeDraft &draft, std::size_t ordinal);
 

@@ -20,12 +20,40 @@ vi.mock("~/production-authoring/ui/useLineAuthoring", () => ({
 		submissionAttempts: 0,
 	}),
 }));
-vi.mock("~/application-runtime/service/RendererRuntime", () => {
-	let group = 0;
+vi.mock("~/authoring-session/ui/useStudioUidCreation", () => {
+	const pending = [
+		3001,
+		3002,
+		3003,
+		3004,
+		3005,
+		3006,
+		3007,
+		3008,
+		3009,
+		3010,
+		3011,
+		3012,
+	];
+	const issueFn = () => {
+		const uid = pending.shift();
+		if (uid === undefined)
+			throw new Error("Condition editor exhausted its explicit fixture UIDs.");
+		return uid;
+	};
 	return {
-		RendererRuntime: {
-			runSync: () => `group-${++group}`,
-		},
+		useStudioUidCreation: () => ({
+			createFn: (accept: (uid: number) => void) => accept(issueFn()),
+			createManyFn: (count: number, accept: (uids: number[]) => void) =>
+				accept(
+					Array.from(
+						{
+							length: count,
+						},
+						issueFn,
+					),
+				),
+		}),
 	};
 });
 vi.mock("~/production-authoring/ui/QueryDistanceControl", () => ({
@@ -35,14 +63,14 @@ vi.mock("~/production-authoring/ui/SelectorControl", () => ({
 	SelectorControl: ({
 		onChangeFn,
 	}: {
-		onChangeFn: (value: { type: "item"; itemUid: string }) => void;
+		onChangeFn: (value: { type: "item"; itemUid: number }) => void;
 	}) => (
 		<button
 			data-test="choose-item"
 			onClick={() =>
 				onChangeFn({
 					type: "item",
-					itemUid: "apple",
+					itemUid: 101,
 				})
 			}
 		>
@@ -88,11 +116,11 @@ it("keeps exact Rule settings through duplication and successive nested indents 
 	document.body.append(container);
 	const root = createRoot(container);
 	let current: ConditionSchema.Type = {
-		uid: "condition",
+		uid: 1001,
 		title: "Apple requirement",
 		root: {
 			type: "group",
-			uid: "initial-group",
+			uid: 1101,
 			title: "",
 			operator: "and",
 			children: [],
@@ -151,7 +179,7 @@ it("keeps exact Rule settings through duplication and successive nested indents 
 			min: 1,
 			query: {
 				selector: {
-					itemUid: "apple",
+					itemUid: 101,
 				},
 			},
 		});
@@ -251,7 +279,7 @@ it("keeps exact Rule settings through duplication and successive nested indents 
 				distance: "far",
 				selector: {
 					type: "item",
-					itemUid: "apple",
+					itemUid: 101,
 				},
 			},
 			not: true,

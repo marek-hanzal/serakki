@@ -1,13 +1,18 @@
 import { startFx } from "~/game-start/fx/startFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import {
+	createJobTestConfig,
+	prepareJobLineFx,
+	JobTestUids as U,
+} from "~test/production-job/support/jobTestConfig";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { Deferred, Effect } from "effect";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
+import { RuntimeIdAllocatorFx } from "~/runtime-identity/context/RuntimeIdAllocatorFx";
+import { spawnItemFx } from "~test/support/spawnItemFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
@@ -20,6 +25,18 @@ describe("createGameSessionFx / callback ordering", () => {
 			startPaused: true,
 		});
 		await Effect.runPromise(session.runFx(startFx()));
+		const owner = await Effect.runPromise(
+			session.runFx(
+				spawnItemFx({
+					itemUid: U.forge,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
+				}),
+			),
+		);
 		const before = session.getTransitionSnapshotFn();
 		const delivered = Effect.runSync(
 			Deferred.make<{
@@ -38,27 +55,28 @@ describe("createGameSessionFx / callback ordering", () => {
 		});
 
 		try {
-			await Effect.runPromise(
+			const jobId = await Effect.runPromise(
 				session.runFx(
 					modifyRuntimeFx((runtime) =>
-						Effect.succeed([
-							undefined,
-							{
-								...runtime,
-							},
-							[
+						Effect.gen(function* () {
+							const jobId = yield* (yield* RuntimeIdAllocatorFx).issue;
+							return [
+								jobId,
 								{
-									type: GameEventEnumSchema.enum.JobCompleted,
-									space: readSpaceInstanceIdFn({
-										spaceUid: "home",
-									}),
-									itemUid: "owner",
-									jobId: "job:combined",
-									ownerItemId: "owner:combined",
-									productionUid: "line:combined",
+									...runtime,
 								},
-							],
-						] as const),
+								[
+									{
+										type: GameEventEnumSchema.enum.JobCompleted,
+										space: owner.location.space,
+										itemUid: owner.item.uid,
+										jobId,
+										ownerItemId: owner.id,
+										productionUid: U.line,
+									},
+								],
+							] as const;
+						}),
 					),
 				),
 			);
@@ -70,7 +88,7 @@ describe("createGameSessionFx / callback ordering", () => {
 			expect(transition.events).toEqual([
 				expect.objectContaining({
 					type: GameEventEnumSchema.enum.JobCompleted,
-					jobId: "job:combined",
+					jobId,
 				}),
 			]);
 		} finally {
@@ -84,6 +102,18 @@ describe("createGameSessionFx / callback ordering", () => {
 			startPaused: true,
 		});
 		await Effect.runPromise(session.runFx(startFx()));
+		const owner = await Effect.runPromise(
+			session.runFx(
+				spawnItemFx({
+					itemUid: U.forge,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
+				}),
+			),
+		);
 		const before = session.getTransitionSnapshotFn();
 		const nestedTransitions: CommittedTransitionSchema.Type[] = [];
 		const nestedSubscribed = Effect.runSync(Deferred.make<void>());
@@ -100,13 +130,13 @@ describe("createGameSessionFx / callback ordering", () => {
 		});
 
 		try {
-			await Effect.runPromise(session.runFx(emitCompletedEventFx("job:nested:current")));
+			await Effect.runPromise(session.runFx(emitCompletedEventFx(owner.id)));
 			await Effect.runPromise(Deferred.await(nestedSubscribed));
 			const current = session.getTransitionSnapshotFn();
 			expect(nestedTransitions).toHaveLength(1);
 			expect(nestedTransitions[0]).toBe(current);
 
-			await Effect.runPromise(session.runFx(emitCompletedEventFx("job:nested:next")));
+			await Effect.runPromise(session.runFx(emitCompletedEventFx(owner.id)));
 			await Effect.runPromise(Deferred.await(nextDelivered));
 			expect(nestedTransitions).toHaveLength(2);
 			expect(nestedTransitions[1]).toBe(session.getTransitionSnapshotFn());
@@ -153,7 +183,7 @@ describe("createGameSessionFx / callback ordering", () => {
 				session.runFx(
 					startLineFx({
 						ownerItemId: owner.id,
-						productionUid: "line:forge:run",
+						productionUid: U.line,
 					}),
 				),
 			);

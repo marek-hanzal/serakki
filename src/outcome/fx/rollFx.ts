@@ -10,6 +10,6 @@ export const rollFx = Effect.fnUntraced(function* ({
 		readonly outcome: readonly OutcomeSchema.Type[];
 	};
 }) {
-	const passed = roll.chance === 1 || (yield* Random.next) < roll.chance;
+	const passed = roll.chance === 1 || (roll.chance !== 0 && (yield* Random.next) < roll.chance);
 	return passed ? roll.outcome : [];
 });

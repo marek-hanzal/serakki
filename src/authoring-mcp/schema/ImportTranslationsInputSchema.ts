@@ -1,10 +1,10 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { PackTranslationExchangeSchema } from "~/pack-translation/schema/PackTranslationExchangeSchema";
 
 export const ImportTranslationsInputSchema = z
 	.strictObject({
-		token: IdSchema,
+		token: OpaqueIdSchema,
 		document: PackTranslationExchangeSchema,
 	})
 	.meta({

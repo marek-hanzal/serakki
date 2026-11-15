@@ -16,6 +16,15 @@ import {
 	createDragActor,
 	createItem,
 } from "~test/tile-interaction/fx/MainDragController.test/actors";
+const ActorIds = {
+	returningDrop: 10040,
+	currentlyDragged: 10041,
+	coldNativeBoard: 10042,
+	interactionTarget: 10043,
+	newArtwork: 10044,
+	failedArtwork: 10045,
+	oldReadyFace: 10046,
+};
 
 beforeEach(resetSceneMocksFn);
 afterEach(() => {
@@ -26,8 +35,8 @@ afterEach(() => {
 describe("settled Board capture", () => {
 	it("waits for a released drop and its return pose while allowing active drag feedback", async () => {
 		const scheduled = useCaptureFramesFn();
-		const returning = createDragActor(createItem("returning-drop", 0));
-		const held = createDragActor(createItem("currently-dragged", 1));
+		const returning = createDragActor(createItem(ActorIds.returningDrop, 0));
+		const held = createDragActor(createItem(ActorIds.currentlyDragged, 1));
 		held.dragging = true;
 		state.actors.set(returning.instanceId, returning);
 		state.actors.set(held.instanceId, held);
@@ -52,7 +61,7 @@ describe("settled Board capture", () => {
 
 	it("does not copy the native update's flushed Board until its transition releases settlement", async () => {
 		const scheduled = useCaptureFramesFn();
-		const actor = createDragActor(createItem("cold-native-board", 0));
+		const actor = createDragActor(createItem(ActorIds.coldNativeBoard, 0));
 		actor.currentVisual.textureState = "loading";
 		state.actors.set(actor.instanceId, actor);
 		state.boardSettled = false;
@@ -203,8 +212,8 @@ describe("settled Board capture", () => {
 	});
 	it("waits through loading replacement, interaction feedback, Board and stopped-clock lighting before copying", async () => {
 		const scheduled = useCaptureFramesFn();
-		const actor = createDragActor(createItem("interaction-target", 0));
-		const replacement = createDragActor(createItem("new-artwork", 0)).currentVisual;
+		const actor = createDragActor(createItem(ActorIds.interactionTarget, 0));
+		const replacement = createDragActor(createItem(ActorIds.newArtwork, 0)).currentVisual;
 		replacement.textureState = "loading";
 		actor.pendingVisual = replacement;
 		state.actors.set(actor.instanceId, actor);
@@ -245,7 +254,7 @@ describe("settled Board capture", () => {
 	});
 	it("rejects failed artwork without extracting the previous face or poisoning later captures", async () => {
 		const scheduled = useCaptureFramesFn();
-		const actor = createDragActor(createItem("failed-artwork", 0));
+		const actor = createDragActor(createItem(ActorIds.failedArtwork, 0));
 		actor.currentVisual.textureState = "failed";
 		state.actors.set(actor.instanceId, actor);
 		const runtime = await Effect.runPromise(createFx());
@@ -270,7 +279,7 @@ describe("settled Board capture", () => {
 	});
 	it("rejects a failed scene even after its failed replacement was retired and the old face is ready", async () => {
 		const scheduled = useCaptureFramesFn();
-		const actor = createDragActor(createItem("old-ready-face", 0));
+		const actor = createDragActor(createItem(ActorIds.oldReadyFace, 0));
 		state.actors.set(actor.instanceId, actor);
 		const runtime = await Effect.runPromise(createFx());
 		const pending = Effect.runFork(runtime.capturePngFx);

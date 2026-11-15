@@ -1,5 +1,3 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -10,18 +8,18 @@ import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedE
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 it("does not announce new work during a Space-reset completion", () => {
 	const base = createJobTestConfig();
-	const forge = base.items.forge!;
+	const forge = base.items[U.forge]!;
 	const config = GameConfigSchema.parse({
 		...base,
 		spaces: [
 			...base.spaces,
 			{
-				atmosphereUid: "atmosphere:default",
-				uid: "empty",
+				atmosphereUid: U.atmosphere,
+				uid: 201,
 				title: "Empty",
 				width: 5,
 				height: 2,
@@ -30,8 +28,7 @@ it("does not announce new work during a Space-reset completion", () => {
 		],
 		items: {
 			...base.items,
-			forge: {
-				...timeConditions,
+			[U.forge]: {
 				...forge,
 				production: {
 					...forge.production!,
@@ -52,7 +49,7 @@ it("does not announce new work during a Space-reset completion", () => {
 											outcome: [
 												{
 													type: "space-reset",
-													spaceUid: "empty",
+													spaceUid: 201,
 												},
 											],
 										},
@@ -68,49 +65,42 @@ it("does not announce new work during a Space-reset completion", () => {
 	});
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			for (const [id, x] of [
+			const owners = yield* Effect.forEach(
 				[
-					"owner:a",
 					0,
-				],
-				[
-					"owner:b",
 					1,
 				],
-			] as const) {
-				yield* spawnItemFx({
-					id,
-					itemUid: "forge",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
+				(x) =>
+					spawnItemFx({
+						itemUid: U.forge,
+						spaceUid: U.home,
 						position: {
 							x,
 							y: 0,
 						},
-					},
-				});
-			}
+					}),
+			);
 			yield* startProductionLineFx({
-				ownerItemId: "owner:a",
-				productionUid: "line:forge:run",
+				ownerItemId: owners[0].id,
+				productionUid: U.line,
+			});
+			const job = yield* startProductionLineFx({
+				ownerItemId: owners[1].id,
+				productionUid: U.line,
 			});
 			const runtime = yield* readRuntimeFx();
 			const before = {
 				...runtime,
 				jobs: [
 					{
-						id: "job:b",
-						ownerItemId: "owner:b",
-						productionUid: "line:forge:run",
-						durationMs: 1_000,
+						...job,
 						remainingMs: 0,
 					},
 				],
 			};
 			const step = yield* advanceRuntimeStepFx(before);
 			return {
+				job,
 				runtime: step.runtime,
 				events: projectCommittedEngineFactsFn({
 					previousRuntime: before,
@@ -129,7 +119,9 @@ it("does not announce new work during a Space-reset completion", () => {
 	expect(result.runtime.items).toEqual([]);
 	expect(result.events.some((event) => event.type === "space:reset")).toBe(true);
 	expect(
-		result.events.some((event) => event.type === "job:completed" && event.jobId === "job:b"),
+		result.events.some(
+			(event) => event.type === "job:completed" && event.jobId === result.job.id,
+		),
 	).toBe(true);
 	expect(result.events.some((event) => event.type === "job:started")).toBe(false);
 });

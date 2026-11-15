@@ -3,7 +3,11 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
-import { inventoryTestConfigFn } from "~test/space/support/inventoryTestConfig";
+import {
+	inventoryTestConfigFn,
+	inventoryCheckpointFn,
+	InventoryTestUids as U,
+} from "~test/space/support/inventoryTestConfig";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
@@ -16,12 +20,13 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 it("baselines applied receipts, expires each new notice once and clears navigation without replay after remount", async () => {
 	vi.useFakeTimers();
 	const fixture = createGameWorkerClientFixture();
+	const checkpoint = inventoryCheckpointFn();
 	const { game } = Effect.runSync(
 		createGameEngineResourceFx({
 			...fixture.client,
 			config: prepareGameConfigFn(inventoryTestConfigFn()),
 			resources: [],
-			getResourceUrlFn: (uid) => uid,
+			getResourceUrlFn: (uid) => String(uid),
 			disposeFx: Effect.void,
 			disposeWithoutSaveFx: Effect.void,
 		}),
@@ -31,8 +36,8 @@ it("baselines applied receipts, expires each new notice once and clears navigati
 			{
 				board: {
 					boardEpoch: 1,
-					space: "home",
-					spaceUid: "home",
+					space: checkpoint.state.currentSpace,
+					spaceUid: U.home,
 					navigationNotice,
 					actors: [],
 					environment: {
@@ -48,8 +53,8 @@ it("baselines applied receipts, expires each new notice once and clears navigati
 	const receiptFn = (sequence: number): GameViewSchema.NavigationNotice => ({
 		sequence,
 		reason: "destroyed",
-		destroyedSpaceUid: "room",
-		destinationSpaceUid: "home",
+		destroyedSpaceUid: U.room,
+		destinationSpaceUid: U.home,
 		home: true,
 	});
 	const container = document.createElement("div");
@@ -80,7 +85,7 @@ it("baselines applied receipts, expires each new notice once and clears navigati
 			publishFn({
 				sequence: 4,
 				reason: "rebuilt",
-				destinationSpaceUid: "home",
+				destinationSpaceUid: U.home,
 			}),
 		);
 		expect(container.children).toHaveLength(1);

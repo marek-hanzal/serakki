@@ -10,7 +10,7 @@ export interface EngineBenchmarkScenario {
 		readonly productionOwners: number;
 	};
 	readonly rooms: readonly {
-		readonly uid?: string;
+		readonly uid?: number;
 		readonly width: number;
 		readonly height: number;
 		readonly fill: number;

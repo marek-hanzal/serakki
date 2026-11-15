@@ -10,16 +10,15 @@ import { startLineFx } from "~/production-job/fx/startLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import {
 	inputRuntimeTestConfig,
-	sourceLocation,
-	workshopLocation,
+	InputTestUids,
 } from "~test/production-input/support/inputRuntimeTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 
-const target = {
-	ownerItemId: "owner",
-	productionUid: "build",
-};
+const Uids = {
+	materialPresent: 1301,
+	materialPresentGroup: 1302,
+} as const;
 
 it.each([
 	{
@@ -35,7 +34,7 @@ it.each([
 			distance,
 			selector: {
 				type: "item",
-				itemUid: "water",
+				itemUid: InputTestUids.water,
 			},
 		} as const;
 		const config = GameConfigSchema.parse({
@@ -44,18 +43,18 @@ it.each([
 				...inputRuntimeTestConfig.start,
 				initialSpaceUids: [
 					...inputRuntimeTestConfig.start.initialSpaceUids,
-					"remote",
+					InputTestUids.remote,
 				],
 			},
 			items: {
 				...inputRuntimeTestConfig.items,
-				workshop: {
-					...inputRuntimeTestConfig.items.workshop,
+				[InputTestUids.workshop]: {
+					...inputRuntimeTestConfig.items[InputTestUids.workshop],
 
 					production: {
 						lines: [
 							{
-								uid: "build",
+								uid: InputTestUids.build,
 								title: "Build",
 								input: [
 									{
@@ -67,7 +66,7 @@ it.each([
 										quantity: 1,
 									},
 								],
-								runWhile: "condition:material-present",
+								runWhile: Uids.materialPresent,
 								outcome: {
 									type: "sequence",
 									outcome: [],
@@ -78,14 +77,14 @@ it.each([
 						],
 					},
 					conditions: [
-						...inputRuntimeTestConfig.items.workshop.conditions,
+						...inputRuntimeTestConfig.items[InputTestUids.workshop].conditions,
 						{
-							uid: "condition:material-present",
+							uid: Uids.materialPresent,
 							title: "enable gate",
 							root: {
 								type: "group" as const,
 								operator: "and" as const,
-								uid: "ruleset:material-present",
+								uid: Uids.materialPresentGroup,
 								title: "enable gate",
 								children: [
 									{
@@ -105,34 +104,48 @@ it.each([
 		Effect.runSync(
 			Effect.gen(function* () {
 				yield* startFx();
-				yield* spawnItemFx({
-					id: target.ownerItemId,
-					itemUid: "workshop",
-					location: workshopLocation,
+				const owner = yield* spawnItemFx({
+					itemUid: InputTestUids.workshop,
+					spaceUid: InputTestUids.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				});
+				const target = {
+					ownerItemId: owner.id,
+					productionUid: InputTestUids.build,
+				};
+				const world = yield* readRuntimeFx();
+				const remote = readSpaceInstanceIdFn({
+					spaceUid: InputTestUids.remote,
+					spaces: world.spaces,
+				});
+				if (remote === undefined) throw new Error("Missing initialized remote Space.");
 				const checkPresenceFx = (expected: boolean) =>
 					Effect.gen(function* () {
 						expect(
 							yield* evaluateConditionFx({
-								definitions: config.items.workshop,
-								conditionUid: "condition:material-present",
+								definitions: config.items[InputTestUids.workshop],
+								conditionUid: Uids.materialPresent,
 								origin:
 									distance === "spaces"
 										? {
-												...workshopLocation,
-												space: readSpaceInstanceIdFn({
-													spaceUid: "remote",
-												}),
+												...owner.location,
+												space: remote,
 											}
-										: workshopLocation,
+										: owner.location,
 							}).pipe(Effect.map(({ active }) => active)),
 						).toBe(expected);
 					});
 				yield* checkPresenceFx(false);
-				yield* spawnItemFx({
-					id: "material",
-					itemUid: "water",
-					location: sourceLocation(1),
+				const material = yield* spawnItemFx({
+					itemUid: InputTestUids.water,
+					spaceUid: InputTestUids.home,
+					position: {
+						x: 1,
+						y: 0,
+					},
 				});
 				yield* checkPresenceFx(true);
 				yield* startLineFx(target);
@@ -141,7 +154,7 @@ it.each([
 				});
 				const running = yield* readRuntimeFx();
 				expect(running.jobs).toHaveLength(1);
-				expect(running.items.find((item) => item.id === "material")).toBe(undefined);
+				expect(running.items.find((item) => item.id === material.id)).toBe(undefined);
 				yield* checkPresenceFx(false);
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 2000,
@@ -150,7 +163,7 @@ it.each([
 				expect(completed.jobs).toEqual(running.jobs);
 				expect(completed.jobs[0]?.remainingMs).toBe(1000);
 
-				expect(completed.items.filter((item) => item.id === "material")).toHaveLength(0);
+				expect(completed.items.filter((item) => item.id === material.id)).toHaveLength(0);
 				yield* checkPresenceFx(false);
 			}).pipe(
 				useGameFx({

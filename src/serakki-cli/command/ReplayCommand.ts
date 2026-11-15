@@ -139,7 +139,7 @@ const runReplayFx = Effect.fn("runReplayFx")(function* ({
 	if (paths instanceof Error) return yield* Effect.fail(paths);
 	const fileSystem = yield* FileSystem.FileSystem;
 	const clock = yield* Clock.Clock;
-	const { snapshot, saveBytes } = yield* Effect.gen(function* () {
+	const { snapshot, saveBytes, config } = yield* Effect.gen(function* () {
 		if (paths.incident !== undefined) {
 			const captured = yield* readGameIncidentFx(paths.incident).pipe(
 				Effect.mapError(() => new Error("Could not read the replay game.")),
@@ -159,6 +159,7 @@ const runReplayFx = Effect.fn("runReplayFx")(function* ({
 			return {
 				snapshot,
 				saveBytes: captured.saveBytes,
+				config: prepareGameConfigFn(snapshot.config),
 			};
 		}
 		const snapshot = yield* readGameDirectoryFx({
@@ -170,9 +171,9 @@ const runReplayFx = Effect.fn("runReplayFx")(function* ({
 		return {
 			snapshot,
 			saveBytes,
+			config: prepareGameConfigFn(snapshot.config, "compiled"),
 		};
 	});
-	const config = prepareGameConfigFn(snapshot.config);
 	const { version, contentHash } = snapshot;
 	const saved = yield* decodeSerakkiSaveFx(saveBytes);
 	const gameVersion = readGameVersionMajorFn(version);
@@ -186,7 +187,7 @@ const runReplayFx = Effect.fn("runReplayFx")(function* ({
 	}
 	const session = yield* createGameSessionFx({
 		config,
-		state: saved.state,
+		checkpoint: saved.checkpoint,
 	});
 	return yield* Effect.gen(function* () {
 		const initialTransition = session.getTransitionSnapshotFn();

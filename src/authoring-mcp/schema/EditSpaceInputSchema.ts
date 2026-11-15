@@ -1,3 +1,4 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
 import { SpaceMaskSchema } from "~/space/schema/SpaceMaskSchema";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
@@ -6,7 +7,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const EditSpaceInputSchema = z
 	.object({
-		token: IdSchema,
+		token: OpaqueIdSchema,
 		spaceUid: IdSchema,
 		patch: SpaceLayoutSchema.safeExtend({
 			title: SpaceSchema.shape.title.optional(),

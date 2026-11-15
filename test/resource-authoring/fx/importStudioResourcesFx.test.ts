@@ -1,3 +1,4 @@
+import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 // @vitest-environment jsdom
 
 import { Effect, Fiber } from "effect";
@@ -30,7 +31,7 @@ const response = {
 	value: {
 		project,
 		resourceUids: [
-			"item-water",
+			StudioTestUids.waterArtwork,
 		],
 	},
 } as const;

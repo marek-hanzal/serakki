@@ -11,9 +11,9 @@ pub struct Job(Rc<JobFields>);
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct JobFields {
-    pub id: String,
-    pub owner_item_id: String,
-    pub production_uid: String,
+    pub id: u64,
+    pub owner_item_id: u64,
+    pub production_uid: u32,
     pub duration_ms: u64,
     pub remaining_ms: u64,
 }

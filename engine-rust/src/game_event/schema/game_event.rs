@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
+use crate::runtime_item::RuntimeItem;
 use serde::Serialize;
-use serde_json::Value;
 
 use crate::counter::CounterState;
 use crate::game_persistence::CheckpointState;
@@ -10,11 +10,11 @@ use crate::item_location::BoardLocation;
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct JobEvent {
-    pub space: String,
-    pub job_id: String,
-    pub owner_item_id: String,
-    pub item_uid: String,
-    pub production_uid: String,
+    pub space: u64,
+    pub job_id: u64,
+    pub owner_item_id: u64,
+    pub item_uid: u32,
+    pub production_uid: u32,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -31,39 +31,39 @@ pub enum GameEvent {
         reason: String,
     },
     #[serde(rename = "space:reset")]
-    SpaceReset { space: String, space_uid: String },
+    SpaceReset { space: u64, space_uid: u32 },
     #[serde(rename = "item:moved")]
     ItemMoved {
-        item_id: String,
-        item_uid: String,
+        item_id: u64,
+        item_uid: u32,
         previous_location: BoardLocation,
         location: BoardLocation,
     },
     #[serde(rename = "item:placed")]
     ItemPlaced {
-        item_id: String,
-        item_uid: String,
-        origin_item_id: String,
+        item_id: u64,
+        item_uid: u32,
+        origin_item_id: u64,
         previous_location: BoardLocation,
         location: BoardLocation,
     },
     #[serde(rename = "item:swapped")]
     ItemSwapped {
-        source_item_id: String,
-        source_item_uid: String,
-        target_item_id: String,
-        target_item_uid: String,
+        source_item_id: u64,
+        source_item_uid: u32,
+        target_item_id: u64,
+        target_item_uid: u32,
         source_location: BoardLocation,
         target_location: BoardLocation,
     },
     #[serde(rename = "item:interacted")]
     ItemInteracted {
-        space: String,
-        source_item_id: String,
-        source_item_uid: String,
-        target_item_id: String,
-        target_item_uid: String,
-        interaction_uid: String,
+        space: u64,
+        source_item_id: u64,
+        source_item_uid: u32,
+        target_item_id: u64,
+        target_item_uid: u32,
+        interaction_uid: u32,
         on: String,
         #[serde(skip_serializing_if = "Option::is_none")]
         via: Option<String>,
@@ -72,42 +72,42 @@ pub enum GameEvent {
     },
     #[serde(rename = "item:disappeared")]
     ItemDisappeared {
-        space: String,
-        item_id: String,
-        item_uid: String,
+        space: u64,
+        item_id: u64,
+        item_uid: u32,
         location: BoardLocation,
     },
     #[serde(rename = "counter:changed")]
     CounterChanged {
-        item_id: String,
-        item_uid: String,
-        counter_uid: String,
+        item_id: u64,
+        item_uid: u32,
+        counter_uid: u32,
         previous: CounterState,
         state: CounterState,
     },
     #[serde(rename = "item:removed")]
-    ItemRemoved { snapshot: Value },
+    ItemRemoved { snapshot: RuntimeItem },
     #[serde(rename = "item:spawned")]
     ItemSpawned {
-        item_id: String,
-        item_uid: String,
-        origin_item_id: String,
+        item_id: u64,
+        item_uid: u32,
+        origin_item_id: u64,
         location: BoardLocation,
     },
     #[serde(rename = "item:consumed")]
     ItemConsumed {
-        space: String,
-        source_item_id: String,
-        owner_item_id: String,
-        item_uid: String,
+        space: u64,
+        source_item_id: u64,
+        owner_item_id: u64,
+        item_uid: u32,
         source_location: BoardLocation,
     },
     #[serde(rename = "current-space:changed")]
     CurrentSpaceChanged {
-        previous_space: String,
-        current_space: String,
+        previous_space: u64,
+        current_space: u64,
         #[serde(skip_serializing_if = "Option::is_none")]
-        destroyed_space_uid: Option<String>,
+        destroyed_space_uid: Option<u32>,
     },
 }
 
@@ -116,37 +116,31 @@ pub enum EngineFact {
     JobAdmitted(JobEvent),
     Event(GameEvent),
     LifecycleSettled {
-        item_id: String,
-        item_uid: String,
+        item_id: u64,
+        item_uid: u32,
         location: BoardLocation,
         visible: bool,
-        replacement_item_ids: Vec<String>,
+        replacement_item_ids: Vec<u64>,
     },
 }
 
-fn read_previous_ids<'a>(before: &'a CheckpointState, facts: &[EngineFact]) -> HashSet<&'a str> {
-    // Requested keys borrow facts only here; returned keys belong to the pinned predecessor.
+fn read_previous_ids(before: &CheckpointState, facts: &[EngineFact]) -> HashSet<u64> {
     let requested: HashSet<_> = facts
         .iter()
         .filter_map(|fact| match fact {
             EngineFact::LifecycleSettled { item_id, .. }
-            | EngineFact::Event(GameEvent::CounterChanged { item_id, .. }) => {
-                Some(item_id.as_str())
-            }
-            EngineFact::Event(GameEvent::ItemRemoved { snapshot }) => snapshot["id"].as_str(),
+            | EngineFact::Event(GameEvent::CounterChanged { item_id, .. }) => Some(*item_id),
+            EngineFact::Event(GameEvent::ItemRemoved { snapshot }) => Some(snapshot.id),
             EngineFact::JobAdmitted(_) | EngineFact::Event(_) => None,
         })
         .collect();
     let mut previous = HashSet::new();
-    if requested.is_empty() {
-        return previous;
-    }
     for item in before.items.iter() {
-        if requested.contains(item.id.as_str()) {
-            previous.insert(item.id.as_str());
-            if previous.len() == requested.len() {
-                break;
-            }
+        if previous.len() == requested.len() {
+            break;
+        }
+        if requested.contains(&item.id) {
+            previous.insert(item.id);
         }
     }
     previous
@@ -169,20 +163,18 @@ pub fn project_committed_facts(
             EngineFact::JobAdmitted(_) | EngineFact::Event(GameEvent::JobStarted(_))
         )
     }) {
-        live_jobs.extend(after.jobs.iter().map(|job| job.id.as_str()));
+        live_jobs.extend(after.jobs.iter().map(|job| job.id));
         for fact in &facts {
             if let EngineFact::Event(
                 GameEvent::JobCompleted(job) | GameEvent::JobAborted { job, .. },
             ) = fact
             {
-                settled_jobs.insert(job.job_id.clone());
+                settled_jobs.insert(job.job_id);
             }
         }
     }
     let destroyed_space_uid = if before.current_space != after.current_space
-        && !after
-            .space_uid_by_instance
-            .contains_key(&before.current_space)
+        && !after.contains_space(&before.current_space)
     {
         facts.iter().find_map(|fact| {
             if let EngineFact::Event(GameEvent::CurrentSpaceChanged {
@@ -192,7 +184,7 @@ pub fn project_committed_facts(
             }) = fact
                 && *previous_space == before.current_space
             {
-                destroyed_space_uid.clone()
+                *destroyed_space_uid
             } else {
                 None
             }
@@ -202,15 +194,15 @@ pub fn project_committed_facts(
     };
     // Only receipt participants need previous membership; finding them all ends the scan.
     let previous_ids = read_previous_ids(before, &facts);
-    let previous_member = |id: &str| previous_ids.contains(id);
+    let previous_member = |id: &u64| previous_ids.contains(id);
     let mut final_ids = None;
-    let mut final_member = |id: &str| {
+    let mut final_member = |id: &u64| {
         final_ids
             .get_or_insert_with(|| {
                 after
                     .items
                     .iter()
-                    .map(|item| item.id.as_str())
+                    .map(|item| item.id)
                     .collect::<HashSet<_>>()
             })
             .contains(id)
@@ -232,10 +224,10 @@ pub fn project_committed_facts(
                 if previous_member(&item_id)
                     && visible
                     && !final_member(&item_id)
-                    && !replacement_item_ids.iter().any(|id| final_member(id))
+                    && !replacement_item_ids.iter().any(&mut final_member)
                 {
                     events.push(GameEvent::ItemDisappeared {
-                        space: location.space.clone(),
+                        space: location.space,
                         item_id,
                         item_uid,
                         location,
@@ -246,16 +238,15 @@ pub fn project_committed_facts(
         };
         let keep = match &event {
             GameEvent::JobStarted(job) => {
-                live_jobs.contains(job.job_id.as_str()) || settled_jobs.contains(&job.job_id)
+                live_jobs.contains(&job.job_id) || settled_jobs.contains(&job.job_id)
             }
             GameEvent::CounterChanged { item_id, .. } => {
                 previous_member(item_id) || final_member(item_id)
             }
             GameEvent::ItemRemoved { snapshot } => {
-                let id = snapshot["id"]
-                    .as_str()
-                    .expect("Terminal snapshot owns an Item ID");
-                previous_member(id) && !final_member(id) && captured.insert(id.to_owned())
+                previous_member(&snapshot.id)
+                    && !final_member(&snapshot.id)
+                    && captured.insert(snapshot.id)
             }
             GameEvent::ItemSpawned {
                 item_id,
@@ -277,9 +268,9 @@ pub fn project_committed_facts(
                             .iter()
                             .map(|item| {
                                 (
-                                    item.id.as_str(),
-                                    item.item_uid.as_str(),
-                                    item.location.space.as_str(),
+                                    item.id,
+                                    item.item_uid,
+                                    item.location.space,
                                     item.location.position.x,
                                     item.location.position.y,
                                 )
@@ -287,9 +278,9 @@ pub fn project_committed_facts(
                             .collect::<HashSet<_>>()
                     })
                     .contains(&(
-                        item_id.as_str(),
-                        item_uid.as_str(),
-                        location.space.as_str(),
+                        *item_id,
+                        *item_uid,
+                        location.space,
                         location.position.x,
                         location.position.y,
                     ))
@@ -311,8 +302,8 @@ pub fn project_committed_facts(
     events.reverse();
     if before.current_space != after.current_space {
         events.push(GameEvent::CurrentSpaceChanged {
-            previous_space: before.current_space.clone(),
-            current_space: after.current_space.clone(),
+            previous_space: before.current_space,
+            current_space: after.current_space,
             destroyed_space_uid,
         });
     }

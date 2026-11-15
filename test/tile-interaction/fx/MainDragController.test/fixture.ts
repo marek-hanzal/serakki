@@ -5,7 +5,6 @@ import { Effect } from "effect";
 import { Group, Vector3 } from "three/webgpu";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { vi } from "vitest";
-
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
@@ -24,6 +23,9 @@ import {
 	createItem as createTestItem,
 	item as testItem,
 } from "~test/tile-interaction/fx/MainDragController.test/actors";
+const Revisions = {
+	committed: 20001,
+};
 
 interface DropRequest {
 	readonly source: GameWorkerProtocolSchema.BoardItem;
@@ -31,19 +33,19 @@ interface DropRequest {
 }
 
 export const item: TileActorItem = testItem;
-export const createItem = (id: string, x: number) => createTestItem(id, x);
+export const createItem = (id: number, x: number) => createTestItem(id, x);
 
 const previewState = vi.hoisted(
 	(): {
-		actorKinds: Map<string, "interaction" | "move" | "reject" | "swap">;
+		actorKinds: Map<number, "interaction" | "move" | "reject" | "swap">;
 		kind: GameViewSchema.InteractionPreview["kind"];
 		reads: number;
-		readsByActorId: Map<string, number>;
+		readsByActorId: Map<number, number>;
 	} => ({
-		actorKinds: new Map<string, "interaction" | "move" | "reject" | "swap">(),
+		actorKinds: new Map<number, "interaction" | "move" | "reject" | "swap">(),
 		kind: "move",
 		reads: 0,
-		readsByActorId: new Map<string, number>(),
+		readsByActorId: new Map<number, number>(),
 	}),
 );
 
@@ -52,7 +54,7 @@ export const previewTestState = previewState;
 const gestureState = vi.hoisted(() => ({
 	acquire: vi.fn(),
 	release: vi.fn(),
-	releaseEffects: new Map<string, Effect.Effect<void>>(),
+	releaseEffects: new Map<number, Effect.Effect<void>>(),
 }));
 export const gestureTestState = gestureState;
 
@@ -221,7 +223,7 @@ export const mountController = ({
 			actor,
 		],
 	]);
-	const canonicalItems = new Map<string, TileActorItem>([
+	const canonicalItems = new Map<number, TileActorItem>([
 		[
 			item.id,
 			item,
@@ -248,7 +250,7 @@ export const mountController = ({
 		x: 10,
 		y: 20,
 	};
-	const actorPoses = new Map<string, typeof currentActorPose>();
+	const actorPoses = new Map<number, typeof currentActorPose>();
 	let currentDropTargetX = 1;
 	let currentOccupant: TileActorItem | null = null;
 	let targetFactsFailure: unknown | null = null;
@@ -277,7 +279,7 @@ export const mountController = ({
 	const onDrop = vi.fn<(command: DropRequest) => Promise<DropItemResult>>(async (command) => ({
 		kind: "move",
 		itemId: command.source.itemId,
-		revision: "committed",
+		revision: Revisions.committed,
 		previousLocation: command.source.location,
 		location: command.target.location,
 	}));
@@ -361,7 +363,7 @@ export const mountController = ({
 	let interactionId = 0;
 	let drag: GameViewSchema.Interaction | null = null;
 	let sourceItemId = item.id;
-	const sourceByGesture = new Map<number, string>();
+	const sourceByGesture = new Map<number, number>();
 	let assistance: Extract<
 		GameViewSchema.Interaction,
 		{
@@ -627,7 +629,7 @@ export const mountController = ({
 		setActorPose: (pose: typeof currentActorPose) => {
 			currentActorPose = pose;
 		},
-		setItemActorPose: (itemId: string, pose: typeof currentActorPose) => {
+		setItemActorPose: (itemId: number, pose: typeof currentActorPose) => {
 			actorPoses.set(itemId, pose);
 		},
 		setCommandTarget: (target: typeof currentCommandTarget) => {
@@ -661,7 +663,7 @@ export const mountController = ({
 		publishDragFn: (value: GameViewSchema.Interaction | null) => {
 			drag = value;
 		},
-		setAssistance: (enabled: boolean, candidateItemIds: string[]) => {
+		setAssistance: (enabled: boolean, candidateItemIds: number[]) => {
 			assistance = {
 				enabled,
 				candidateItemIds,

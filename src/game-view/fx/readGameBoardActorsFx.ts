@@ -11,6 +11,7 @@ import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobSt
 import { createJobRunnableSnapshotFx } from "~/production-job/fx/createJobRunnableSnapshotFx";
 import { JobStatusEnumSchema } from "~/production-job/schema/JobStatusEnumSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 const clampRatioFn = (ratio: number) => Math.max(0, Math.min(1, ratio));
 
@@ -26,7 +27,7 @@ export const readGameBoardActorsFx = Effect.fnUntraced(function* ({
 	space = runtime.currentSpace,
 }: {
 	readonly runtime: RuntimeSchema.Type;
-	readonly space?: string;
+	readonly space?: RuntimeIdSchema.Type;
 }) {
 	const index = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
 	const gridItems =

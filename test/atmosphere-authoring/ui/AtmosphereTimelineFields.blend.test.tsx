@@ -13,6 +13,22 @@ import { StudioShellNavigationContext } from "~/authoring-shell/ui/StudioShellNa
 import { StudioFormPanels } from "~/studio-control/ui/StudioFormPanels";
 import { AtmosphereTimelineFields } from "~/atmosphere-authoring/ui/AtmosphereTimelineFields";
 
+vi.mock("~/authoring-session/ui/useStudioUidCreation", () => {
+	const rejectFn = () => {
+		throw new Error("Editing an existing blend must not allocate a new phase UID.");
+	};
+	return {
+		useStudioUidCreation: () =>
+			({
+				createFn: rejectFn,
+				createManyFn: rejectFn,
+				error: undefined,
+			}) satisfies ReturnType<
+				typeof import("~/authoring-session/ui/useStudioUidCreation").useStudioUidCreation
+			>,
+	};
+});
+
 vi.mock("~/atmosphere-authoring/ui/AtmospherePreview", () => ({
 	AtmospherePreview: () => null,
 }));
@@ -29,7 +45,7 @@ it("rejects overlapping transitions and retains the accepted duration until a va
 			0,
 			360,
 		].map((time, index) => ({
-			uid: `phase-${index}`,
+			uid: 1001 + index,
 			title: `Phase ${index}`,
 			time,
 			blend: {
@@ -58,7 +74,7 @@ it("rejects overlapping transitions and retains the accepted duration until a va
 			<StudioFormPanels title="Atmosphere">
 				<AtmosphereTimelineFields
 					value={value}
-					initialPhaseUid="phase-1"
+					initialPhaseUid={1002}
 					onChangeFn={setValueFn}
 				/>
 			</StudioFormPanels>

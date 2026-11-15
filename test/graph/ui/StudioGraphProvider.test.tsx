@@ -56,7 +56,7 @@ import { useStudioGraphSession } from "~/graph/ui/useStudioGraphSession";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const observed: StudioGraphSnapshot[] = [];
-const query = readItemConnectionQueryFn("A", "all");
+const query = readItemConnectionQueryFn(101, "all");
 const result: GraphResult = {
 	projectId: "project",
 	revision: 1,

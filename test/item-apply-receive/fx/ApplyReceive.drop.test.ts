@@ -1,4 +1,7 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import {
+	InteractionTestUids as U,
+	interactionCheckpointFn,
+} from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -13,20 +16,23 @@ import {
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 
+const L = {
+	fullBoardUse: 601,
+	firstApply: 602,
+	laterApply: 603,
+	shadowReceive: 604,
+	staleRemove: 605,
+} as const;
 const makeState = ({
 	sourceLocation = {
-		space: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
+		space: 1,
 		position: {
 			x: 0,
 			y: 0,
 		},
 	},
 	targetLocation = {
-		space: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
+		space: 1,
 		position: {
 			x: 1,
 			y: 0,
@@ -42,23 +48,26 @@ const makeState = ({
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
-		spaceUidByInstance: {
-			[readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})]: "home",
-		},
+		currentSpace: 1,
+		spaces: [
+			{
+				id: 1,
+				ownerId: 0,
+				creatingDef: U.home,
+				activeDef: U.home,
+			},
+		],
 		items: [
 			{
-				id: "runtime:source",
-				itemUid: "source",
+				id: 1001,
+				revision: 2001,
+				itemUid: U.source,
 				location: sourceLocation,
 			},
 			{
-				id: "runtime:target",
-				itemUid: "target",
+				id: 1002,
+				revision: 2002,
+				itemUid: U.target,
 				location: targetLocation,
 			},
 		],
@@ -68,8 +77,8 @@ const makeState = ({
 const runInteractionFx = () =>
 	Effect.gen(function* () {
 		const before = yield* readRuntimeFx();
-		const source = before.items.find((item) => item.id === "runtime:source");
-		const target = before.items.find((item) => item.id === "runtime:target");
+		const source = before.items.find((item) => item.id === 1001);
+		const target = before.items.find((item) => item.id === 1002);
 		if (source === undefined || target === undefined) {
 			return yield* Effect.die(new Error("Expected interaction participants."));
 		}
@@ -95,11 +104,11 @@ describe("Apply/Receive drops", () => {
 							height: 1,
 						},
 						rule: {
-							uid: "interaction:6beca7a7b4476860b4d03b3b",
+							uid: L.fullBoardUse,
 							on: "apply" as const,
 							selector: {
 								type: "item",
-								itemUid: "target",
+								itemUid: U.target,
 							},
 							dragged: {
 								type: "roll-set",
@@ -124,20 +133,20 @@ describe("Apply/Receive drops", () => {
 							},
 						},
 					}),
-					state: makeState(),
+					checkpoint: interactionCheckpointFn(makeState()),
 				}),
 			),
 		);
-		const sourceBefore = result.before.items.find((item) => item.id === "runtime:source");
-		const sourceAfter = result.after.items.find((item) => item.id === "runtime:source");
+		const sourceBefore = result.before.items.find((item) => item.id === 1001);
+		const sourceAfter = result.after.items.find((item) => item.id === 1001);
 		expect(result.interaction.kind).toBe("interaction");
 		expect(sourceAfter?.location).toEqual(sourceBefore?.location);
 		expect(result.after.items).toHaveLength(2);
 		expect(result.transition.events).toContainEqual(
 			expect.objectContaining({
 				type: GameEventEnumSchema.enum.ItemPlaced,
-				itemId: "runtime:source",
-				originItemId: "runtime:source",
+				itemId: 1001,
+				originItemId: 1001,
 				location: sourceBefore?.location,
 			}),
 		);
@@ -147,7 +156,7 @@ describe("Apply/Receive drops", () => {
 		const config = createInteractionTestConfig({
 			rule: [
 				{
-					uid: "interaction:f6b0b7ee3ce8cfa29a1987f3",
+					uid: L.firstApply,
 					on: "apply" as const,
 					selector: {
 						type: "any",
@@ -175,11 +184,11 @@ describe("Apply/Receive drops", () => {
 					},
 				},
 				{
-					uid: "interaction:f76292976ab463d098d32fb4",
+					uid: L.laterApply,
 					on: "apply" as const,
 					selector: {
 						type: "item",
-						itemUid: "target",
+						itemUid: U.target,
 					},
 					dragged: {
 						type: "roll-set",
@@ -214,7 +223,7 @@ describe("Apply/Receive drops", () => {
 										outcome: [
 											{
 												type: "replace",
-												itemUid: "result",
+												itemUid: U.result,
 											},
 										],
 									},
@@ -225,9 +234,9 @@ describe("Apply/Receive drops", () => {
 				},
 			],
 		});
-		config.items.target.interactions = [
+		config.items[U.target].interactions = [
 			{
-				uid: "receive-shadowed",
+				uid: L.shadowReceive,
 				on: "receive",
 				selector: {
 					type: "any",
@@ -238,12 +247,8 @@ describe("Apply/Receive drops", () => {
 			Effect.gen(function* () {
 				const forward = yield* runInteractionFx();
 				const reverseBefore = yield* readRuntimeFx();
-				const reverseSource = reverseBefore.items.find(
-					(item) => item.id === "runtime:target",
-				);
-				const reverseTarget = reverseBefore.items.find(
-					(item) => item.id === "runtime:source",
-				);
+				const reverseSource = reverseBefore.items.find((item) => item.id === 1002);
+				const reverseTarget = reverseBefore.items.find((item) => item.id === 1001);
 				if (reverseSource === undefined || reverseTarget === undefined) {
 					return yield* Effect.die(new Error("Expected reverse participants."));
 				}
@@ -259,19 +264,19 @@ describe("Apply/Receive drops", () => {
 			}).pipe(
 				useGameFx({
 					config,
-					state: makeState(),
+					checkpoint: interactionCheckpointFn(makeState()),
 				}),
 			),
 		);
 
 		expect(result.forward.interaction).toMatchObject({
 			kind: "interaction",
-			interactionUid: config.items.source.interactions?.[0].uid,
+			interactionUid: config.items[U.source].interactions?.[0].uid,
 			on: "apply",
 		});
-		expect(
-			result.forward.after.items.find((item) => item.id === "runtime:target")?.item.uid,
-		).toBe("target");
+		expect(result.forward.after.items.find((item) => item.id === 1002)?.item.uid).toBe(
+			U.target,
+		);
 		expect(result.reverse.kind).toBe("swap");
 		const swappedSource = result.reverseAfter.items.find(
 			(item) => item.id === result.reverseSource.id,
@@ -289,11 +294,11 @@ describe("Apply/Receive drops", () => {
 	it("rejects an exact stale source revision before applying the matching interaction", () => {
 		const config = createInteractionTestConfig({
 			rule: {
-				uid: "interaction:51335f50d0255b2bc1c7294f",
+				uid: L.staleRemove,
 				on: "apply" as const,
 				selector: {
 					type: "item",
-					itemUid: "target",
+					itemUid: U.target,
 				},
 				dragged: {
 					type: "roll-set",
@@ -319,8 +324,8 @@ describe("Apply/Receive drops", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const runtime = yield* readRuntimeFx();
-				const source = runtime.items.find((item) => item.id === "runtime:source");
-				const target = runtime.items.find((item) => item.id === "runtime:target");
+				const source = runtime.items.find((item) => item.id === 1001);
+				const target = runtime.items.find((item) => item.id === 1002);
 				if (source === undefined || target === undefined) {
 					return yield* Effect.die(new Error("Expected participants."));
 				}
@@ -329,7 +334,7 @@ describe("Apply/Receive drops", () => {
 					...command,
 					source: {
 						...command.source,
-						revision: "revision:stale",
+						revision: 9999,
 					},
 				});
 				return {
@@ -340,7 +345,7 @@ describe("Apply/Receive drops", () => {
 			}).pipe(
 				useGameFx({
 					config,
-					state: makeState(),
+					checkpoint: interactionCheckpointFn(makeState()),
 				}),
 			),
 		);
@@ -348,8 +353,8 @@ describe("Apply/Receive drops", () => {
 		expect(result.drop).toMatchObject({
 			kind: "reject",
 			reason: "stale-source",
-			itemId: "runtime:source",
-			targetItemId: "runtime:target",
+			itemId: 1001,
+			targetItemId: 1002,
 		});
 		expect(result.after).toEqual(result.before);
 	});

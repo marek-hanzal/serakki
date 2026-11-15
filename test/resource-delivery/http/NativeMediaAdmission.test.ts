@@ -32,7 +32,7 @@ it("admits native Studio media without a product client header", async () => {
 	const request = new Request(
 		`http://localhost/api/media/studio?${new URLSearchParams({
 			projectId: JSON.stringify("project"),
-			resourceUid: JSON.stringify("music"),
+			resourceUid: JSON.stringify(6001),
 			version: "1",
 		})}`,
 	);
@@ -41,7 +41,7 @@ it("admits native Studio media without a product client header", async () => {
 	expect(response.status).toBe(404);
 	expect(readResourceLocationFx).toHaveBeenCalledExactlyOnceWith({
 		projectId: "project",
-		resourceUid: "music",
+		resourceUid: 6001,
 		version: "1",
 	});
 	expect(isActiveFn).not.toHaveBeenCalled();

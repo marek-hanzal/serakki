@@ -1,7 +1,8 @@
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { Effect, Exit, Scope } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -18,18 +19,18 @@ const configFn = () => {
 		...base,
 		counters: [
 			{
-				uid: "charge",
+				uid: 1101,
 				title: "Charge",
 			},
 		],
 		items: {
 			...base.items,
-			water: {
-				...base.items.water,
+			[U.water]: {
+				...base.items[U.water],
 				trigger: "action",
 				counters: [
 					{
-						uid: "charge",
+						uid: 1101,
 						min: 0,
 						max: 10,
 						initial: 0,
@@ -38,7 +39,7 @@ const configFn = () => {
 				production: {
 					lines: [
 						{
-							uid: "make",
+							uid: 1102,
 							title: "Make",
 							input: [],
 							outcome: {
@@ -52,7 +53,7 @@ const configFn = () => {
 				},
 				interval: [
 					{
-						uid: "interval",
+						uid: 1103,
 						intervalMs: 100,
 						type: "roll-set",
 						sets: [
@@ -64,7 +65,7 @@ const configFn = () => {
 										outcome: [
 											{
 												type: "counter",
-												counterUid: "charge",
+												counterUid: 1101,
 												delta: 1,
 											},
 										],
@@ -91,7 +92,7 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 		const config = configFn();
 		config.counters = [
 			{
-				uid: "charge",
+				uid: 1101,
 				title: "Charge",
 			},
 		];
@@ -99,7 +100,7 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 			createGameWorkerClientFx({
 				sessionId: crypto.randomUUID(),
 				open: {
-					config,
+					config: compileGameConfigFn(config),
 					initial: {
 						kind: "new",
 					},
@@ -129,7 +130,7 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 			client.requestFn({
 				op: "cheat.spawnItem",
 				payload: {
-					itemUid: "water",
+					itemUid: U.water,
 					origin: {
 						space: board.space,
 						position: {

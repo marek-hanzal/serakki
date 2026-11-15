@@ -5,49 +5,67 @@ import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSource
 import type { GameSourceFile } from "~/game-config-source/type/GameSourceFile";
 import {
 	createProducerItem,
+	createLine,
+	ValidationTestUids,
 	createRootSource,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
+
+const Uids = {
+	producer: 101,
+	boardItem: 102,
+	line: 601,
+	inventorySpace: 202,
+	uninitializedSpace: 203,
+	template: 204,
+	missingItem: 105,
+	missingAtmosphere: 302,
+} as const;
 
 const compile = (source: GameSourceFile | undefined) =>
 	Effect.runPromise(compileGameSourceFx(source));
 
 describe("compileGameSourceFx", () => {
-	it("rejects Production Drop to an Inventory whose binding cannot survive a save", async () => {
+	it("rejects Production Drop to a nonnumeric Inventory binding before publication", async () => {
 		const root = createRootSource();
 		const producer = createProducerItem({
-			id: "producer",
-			outcome: {
-				type: "sequence",
-				outcome: [
-					{
-						type: "item",
-						subject: "item",
-						itemUid: "producer",
-						placement: "drop",
-						quantity: {
-							min: 1,
-							max: 1,
-						},
-						destination: {
-							type: "inventory",
-							owner: "self",
-							spaceUid: "initial",
-						},
+			uid: Uids.producer,
+			lines: [
+				createLine({
+					uid: Uids.line,
+					outcome: {
+						type: "sequence",
+						outcome: [
+							{
+								type: "item",
+								subject: "item",
+								itemUid: Uids.producer,
+								placement: "drop",
+								quantity: {
+									min: 1,
+									max: 1,
+								},
+								destination: {
+									type: "inventory",
+									owner: "self",
+									spaceUid: ValidationTestUids.initialSpace,
+								},
+							},
+						],
 					},
-				],
-			},
+				}),
+			],
 		});
 		const source = createRootSource({
 			items: {
-				producer,
+				[Uids.producer]: producer,
 			},
 			spaces: [
 				...root.value.spaces,
 				{
 					...root.value.spaces[0],
-					uid: "__proto__",
-					title: "Unbindable Inventory",
+					uid: Uids.inventorySpace,
+					title: "Inventory",
 				},
 			],
 		});
@@ -61,13 +79,15 @@ describe("compileGameSourceFx", () => {
 			leaf.destination.type !== "inventory"
 		)
 			throw new Error("Expected an authored Inventory Drop");
-		leaf.destination.spaceUid = "__proto__";
+		// This raw source injection exercises scalar admission, outside typed fixture construction.
+		expect(Reflect.set(leaf.destination, "spaceUid", "__proto__")).toBe(true);
+		expect(leaf.destination.spaceUid).toBe("__proto__");
 		const result = await compile({
 			...source,
 			value: {
 				...source.value,
 				items: {
-					producer,
+					[Uids.producer]: producer,
 				},
 			},
 		});
@@ -75,17 +95,16 @@ describe("compileGameSourceFx", () => {
 		expect(result.diagnostics).toContainEqual(
 			expect.objectContaining({
 				code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
+				issueCode: "invalid_union",
 				path: [
 					"items",
-					"producer",
+					String(Uids.producer),
 					"production",
 					"lines",
 					0,
 					"outcome",
 					"outcome",
 					0,
-					"destination",
-					"spaceUid",
 				],
 				source: source.path,
 			}),
@@ -93,20 +112,21 @@ describe("compileGameSourceFx", () => {
 	});
 
 	it("blocks builds when the selected initial Space is not initialized at startup", async () => {
-		const root = createRootSource({
-			start: {
-				time: 720,
-				currentSpaceUid: "room-4",
-				initialSpaceUids: [
-					"initial",
-				],
+		const root = createRootSource();
+		const result = await compile({
+			...root,
+			value: {
+				...root.value,
+				start: {
+					...root.value.start,
+					currentSpaceUid: Uids.uninitializedSpace,
+				},
 			},
 		});
-		const result = await compile(root);
 		expect(result.diagnostics).toContainEqual(
 			expect.objectContaining({
-				code: DiagnosticCodeEnumSchema.enum.StartInvalid,
-				failureTag: "InitialSpaceUnassigned",
+				code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
+				message: "The current Space must be explicitly initialized.",
 				path: [
 					"start",
 					"currentSpaceUid",
@@ -124,9 +144,9 @@ describe("compileGameSourceFx", () => {
 				...root.value,
 				spaces: [
 					{
-						atmosphereUid: "atmosphere:missing",
+						atmosphereUid: Uids.missingAtmosphere,
 						mask: [],
-						uid: "template",
+						uid: Uids.template,
 						title: "Space",
 						width: 2,
 						height: 2,
@@ -134,7 +154,7 @@ describe("compileGameSourceFx", () => {
 							{
 								x: 1,
 								y: 1,
-								itemUid: "missing",
+								itemUid: Uids.missingItem,
 							},
 						],
 					},
@@ -152,7 +172,7 @@ describe("compileGameSourceFx", () => {
 					0,
 					"itemUid",
 				],
-				referenceId: "missing",
+				referenceId: Uids.missingItem,
 			}),
 		);
 		expect(result.diagnostics).toContainEqual(
@@ -165,7 +185,7 @@ describe("compileGameSourceFx", () => {
 					"atmosphereUid",
 				],
 				reference: "atmosphere",
-				referenceId: "atmosphere:missing",
+				referenceId: Uids.missingAtmosphere,
 			}),
 		);
 	});
@@ -176,7 +196,7 @@ describe("compileGameSourceFx", () => {
 				{
 					x: 2,
 					y: 0,
-					itemUid: "item:a",
+					itemUid: Uids.boardItem,
 				},
 			],
 			message: "Space item is outside its board dimensions.",
@@ -186,12 +206,12 @@ describe("compileGameSourceFx", () => {
 				{
 					x: 0,
 					y: 0,
-					itemUid: "item:a",
+					itemUid: Uids.boardItem,
 				},
 				{
 					x: 0,
 					y: 0,
-					itemUid: "item:a",
+					itemUid: Uids.boardItem,
 				},
 			],
 			message: "Space items must occupy distinct cells.",
@@ -204,9 +224,9 @@ describe("compileGameSourceFx", () => {
 				...root.value,
 				spaces: [
 					{
-						uid: "template",
+						uid: Uids.template,
 						title: "Space",
-						atmosphereUid: "atmosphere:default",
+						atmosphereUid: ValidationTestUids.defaultAtmosphere,
 						mask: [],
 						width: 2,
 						height: 2,

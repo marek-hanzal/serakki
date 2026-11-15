@@ -7,18 +7,22 @@ import {
 	configFn,
 	prepareFx,
 	attemptFx,
+	OrderTestUids as O,
 } from "./OrderOutcome.test/fixture";
 import { describe, expect, it } from "vitest";
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { useGameFx } from "~test/support/useGameFx";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { RuntimeIdAllocatorFx } from "~/runtime-identity/context/RuntimeIdAllocatorFx";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { createRuntimeItemFx } from "~/game-runtime/fx/createRuntimeItemFx";
 import { startLineFx } from "~/production-job/fx/startLineFx";
 import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 
@@ -27,25 +31,32 @@ describe("Order Outcome transaction", () => {
 		const config = configFn();
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* prepareFx();
+				const roles = yield* prepareFx();
 				const first = yield* startLineFx({
-					ownerItemId: "near",
+					ownerItemId: roles.near.id,
 					productionUid,
 				});
 				const before = yield* readRuntimeFx();
-				let identities = 0;
-				const applied = yield* attemptFx(config, before).pipe(
-					Effect.provideService(
-						RuntimeIdentityFx,
-						Effect.sync(() => `proof:${++identities}`),
-					),
+				const store = yield* RuntimeStoreFx;
+				const cursor = (yield* store.readCheckpoint).identityCursor;
+				const applied = yield* attemptFx(config, before);
+				const identities = (yield* store.readCheckpoint).identityCursor - cursor;
+				const player = yield* modifyRuntimeFx((canonical) =>
+					Effect.gen(function* () {
+						const started = yield* startLineRuntimeFx({
+							ownerItemId: roles.far.id,
+							productionUid,
+							runtime: before,
+						});
+						return [
+							started,
+							canonical,
+							[],
+						] as const;
+					}),
 				);
-				const player = yield* startLineRuntimeFx({
-					ownerItemId: "far",
-					productionUid,
-					runtime: before,
-				});
 				return {
+					roles,
 					before,
 					applied,
 					player,
@@ -62,17 +73,21 @@ describe("Order Outcome transaction", () => {
 		expect(result.applied.runtime.jobs).toEqual([
 			result.first,
 			expect.objectContaining({
-				ownerItemId: "far",
+				ownerItemId: result.roles.far.id,
 				productionUid,
 				remainingMs: 500,
 			}),
 		]);
 		expect(result.applied.runtime.jobs[1]?.productionUid).toBe(result.player.job.productionUid);
-		expect(result.applied.runtime.items.some(({ id }) => id === "ticket")).toBe(true);
+		expect(result.applied.runtime.items.some(({ id }) => id === result.roles.ticket.id)).toBe(
+			true,
+		);
 		expect(
-			result.applied.runtime.items.find(({ id }) => id === "far")?.counters?.coins?.value,
+			result.applied.runtime.items.find(({ id }) => id === result.roles.far.id)?.counters?.[
+				O.coins
+			]?.value,
 		).toBe(5);
-		// Start creates only the Job identity; the completion Counter is untouched.
+		// Starting work issues only its Job; the completion Counter remains untouched.
 		expect(result.identities).toBe(1);
 		expect(result.canonical).toBe(result.before);
 
@@ -102,28 +117,41 @@ describe("Order Outcome transaction", () => {
 		const config = configFn();
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* prepareFx();
+				const roles = yield* prepareFx();
 				const before = yield* readRuntimeFx();
 				const late = yield* attemptFx(config, before, [
 					order,
 					order,
 					order,
 				]);
-				const full = {
-					...before,
-					jobs: [
-						"near",
-						"far",
-					].map((ownerItemId) => ({
-						id: `busy:${ownerItemId}`,
-						ownerItemId,
-						productionUid,
-						durationMs: 500,
-						remainingMs: 500,
-					})),
-				};
+				const full = yield* modifyRuntimeFx((canonical) =>
+					Effect.gen(function* () {
+						const allocator = yield* RuntimeIdAllocatorFx;
+						const jobs = [];
+						for (const ownerItemId of [
+							roles.near.id,
+							roles.far.id,
+						])
+							jobs.push({
+								id: yield* allocator.issue,
+								ownerItemId,
+								productionUid,
+								durationMs: 500,
+								remainingMs: 500,
+							});
+						return [
+							{
+								...before,
+								jobs,
+							},
+							canonical,
+							[],
+						] as const;
+					}),
+				);
 				const refused = yield* attemptFx(config, full);
 				return {
+					roles,
 					before,
 					late,
 					full,
@@ -144,7 +172,9 @@ describe("Order Outcome transaction", () => {
 			runtime: result.full,
 			facts: [],
 		});
-		expect(result.refused.runtime.items.some(({ id }) => id === "ticket")).toBe(true);
+		expect(result.refused.runtime.items.some(({ id }) => id === result.roles.ticket.id)).toBe(
+			true,
+		);
 	});
 
 	it("uses Chebyshev ties and reach, skips absent Counter candidates and rejects invalid recipes", () => {
@@ -152,32 +182,33 @@ describe("Order Outcome transaction", () => {
 		config.spaces[0].height = 3;
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* prepareFx();
+				const roles = yield* prepareFx();
 				const before = yield* readRuntimeFx();
 				const diagonal = yield* attemptFx(config, {
 					...before,
 					items: before.items.map((item) => {
-						if (item.id === "near")
+						if (item.id === roles.near.id)
 							return {
 								...item,
-								location: locationFn(2, 2),
+								location: locationFn(before, 2, 2),
 							};
-						if (item.id === "far")
+						if (item.id === roles.far.id)
 							return {
 								...item,
-								location: locationFn(3, 0),
+								location: locationFn(before, 3, 0),
 							};
 						return item;
 					}),
 				});
+				// The tie is an unpublished candidate, including its deliberately overlapping cell.
 				const tied = {
 					...before,
 					items: before.items
 						.map((item) =>
-							item.id === "far"
+							item.id === roles.far.id
 								? {
 										...item,
-										location: locationFn(0, 1),
+										location: locationFn(before, 0, 1),
 									}
 								: item,
 						)
@@ -188,14 +219,14 @@ describe("Order Outcome transaction", () => {
 					config,
 					{
 						...before,
-						items: before.items.filter(({ id }) => id !== "near"),
+						items: before.items.filter(({ id }) => id !== roles.near.id),
 					},
 					[
 						{
 							...order,
 							target: {
 								type: "query",
-								itemUid: "forge",
+								itemUid: U.forge,
 								distance: "close",
 							},
 						},
@@ -204,7 +235,7 @@ describe("Order Outcome transaction", () => {
 				const absentCounter = {
 					...before,
 					items: before.items.map((item) =>
-						item.id === "near"
+						item.id === roles.near.id
 							? {
 									...item,
 									counters: {},
@@ -217,11 +248,12 @@ describe("Order Outcome transaction", () => {
 					attemptFx(config, before, [
 						{
 							...order,
-							productionUid: "line:forge:run",
+							productionUid: U.line,
 						},
 					]),
 				);
 				return {
+					roles,
 					diagonal,
 					tie,
 					range,
@@ -234,8 +266,8 @@ describe("Order Outcome transaction", () => {
 				}),
 			),
 		);
-		expect(result.diagonal.runtime.jobs[0]?.ownerItemId).toBe("near");
-		expect(result.tie.runtime.jobs[0]?.ownerItemId).toBe("near");
+		expect(result.diagonal.runtime.jobs[0]?.ownerItemId).toBe(result.roles.near.id);
+		expect(result.tie.runtime.jobs[0]?.ownerItemId).toBe(result.roles.near.id);
 		expect(result.range.runtime.jobs).toEqual([]);
 		expect(result.range.facts).toEqual([]);
 		expect(Result.isSuccess(result.skippedMissing)).toBe(true);
@@ -243,9 +275,8 @@ describe("Order Outcome transaction", () => {
 			expect(
 				result.skippedMissing.success.runtime.jobs.map(({ ownerItemId }) => ownerItemId),
 			).toEqual([
-				"far",
+				result.roles.far.id,
 			]);
-
 		expect(result.wrongUse).toMatchObject({
 			_tag: "Failure",
 			failure: {
@@ -258,42 +289,55 @@ describe("Order Outcome transaction", () => {
 		const config = configFn();
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* prepareFx();
+				const roles = yield* prepareFx();
 				const before = yield* readRuntimeFx();
-				const prepared = yield* resolveOutcomeTableFx({
-					definitions: config.items.water,
-					ownerItemId: "source",
-					origin: locationFn(0),
-					outcome: tableFn([
-						order,
-					]),
-				});
-				const old = before.items.find(({ id }) => id === "near")!;
-				const changed = {
-					...before,
-					items: [
-						...before.items.filter(({ id }) => id !== "near" && id !== "far"),
-						{
-							...old,
-							id: "new",
-						},
-						{
-							...old,
-							item: {
-								...old.item,
-								uid: "tool",
+				return yield* modifyRuntimeFx((canonical) =>
+					Effect.gen(function* () {
+						const prepared = yield* resolveOutcomeTableFx({
+							definitions: config.items[U.water],
+							ownerItemId: roles.source.id,
+							origin: locationFn(before, 0),
+							outcome: tableFn([
+								order,
+							]),
+						});
+						const definitions = yield* GameConfigFx;
+						const forge = definitions.itemById.get(U.forge);
+						const tool = definitions.itemById.get(U.tool);
+						if (forge === undefined || tool === undefined)
+							throw new Error("Missing Order definitions");
+						const fresh = yield* createRuntimeItemFx({
+							id: yield* (yield* RuntimeIdAllocatorFx).issue,
+							item: forge,
+							location: locationFn(before, 3),
+						});
+						const changed = {
+							...before,
+							items: [
+								...before.items.filter(
+									({ id }) => id !== roles.near.id && id !== roles.far.id,
+								),
+								fresh,
+								{
+									...roles.near,
+									item: tool,
+								},
+							],
+						};
+						const applied = yield* applyOutcomeTableFx({
+							outcome: prepared,
+							runtime: changed,
+						});
+						return [
+							{
+								applied,
+								before,
 							},
-						},
-					],
-				};
-				const applied = yield* applyOutcomeTableFx({
-					outcome: prepared,
-					runtime: changed,
-				});
-				return {
-					applied,
-					before,
-				};
+							canonical,
+							[],
+						] as const;
+					}),
+				);
 			}).pipe(
 				useGameFx({
 					config,
@@ -312,25 +356,17 @@ describe("Order Outcome transaction", () => {
 		const config = configFn();
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* prepareFx();
+				const roles = yield* prepareFx();
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
 				const accepted = yield* readRuntimeFx();
 				const events = (yield* (yield* CommittedTransitionsFx).read).events;
-				const hydrated = yield* fromStateFx({
-					state: fromRuntimeFn({
-						runtime: accepted,
-					}),
-				});
-				const started = yield* advanceRuntimeStepFx(hydrated);
-				const next = yield* advanceRuntimeStepFx(started.runtime);
 				return {
+					roles,
 					accepted,
 					events,
-					hydrated,
-					started: started.runtime,
-					next: next.runtime,
+					checkpoint: yield* (yield* RuntimeStoreFx).readCheckpoint,
 				};
 			}).pipe(
 				useGameFx({
@@ -338,35 +374,64 @@ describe("Order Outcome transaction", () => {
 				}),
 			),
 		);
+		const checkpoint = CheckpointSchema.parse(JSON.parse(JSON.stringify(result.checkpoint)));
+		const continuation = Effect.runSync(
+			Effect.gen(function* () {
+				const hydrated = yield* readRuntimeFx();
+				yield* advanceRuntimeElapsedFx({
+					elapsedMs: 100,
+				});
+				const started = yield* readRuntimeFx();
+				yield* advanceRuntimeElapsedFx({
+					elapsedMs: 100,
+				});
+				return {
+					hydrated,
+					started,
+					next: yield* readRuntimeFx(),
+				};
+			}).pipe(
+				useGameFx({
+					config,
+					checkpoint,
+				}),
+			),
+		);
 		expect(result.accepted.jobs).toEqual([
 			expect.objectContaining({
-				ownerItemId: "near",
+				ownerItemId: result.roles.near.id,
 				productionUid,
 				durationMs: 500,
 				remainingMs: 500,
 			}),
 		]);
-		expect(result.accepted.items.some(({ id }) => id === "ticket")).toBe(true);
+		expect(result.accepted.items.some(({ id }) => id === result.roles.ticket.id)).toBe(true);
 		expect(result.events.filter(({ type }) => type === "job:started")).toHaveLength(1);
-		expect(result.hydrated.jobs).toEqual(result.accepted.jobs);
-		expect(result.started.jobs).toEqual([
+		expect(continuation.hydrated.jobs).toEqual(result.accepted.jobs);
+		expect(continuation.started.jobs).toEqual([
 			expect.objectContaining({
-				ownerItemId: "near",
+				ownerItemId: result.roles.near.id,
 				productionUid,
 				durationMs: 500,
 				remainingMs: 400,
 			}),
 			expect.objectContaining({
-				ownerItemId: "far",
+				ownerItemId: result.roles.far.id,
 				productionUid,
 				durationMs: 500,
 				remainingMs: 500,
 			}),
 		]);
-		expect(result.started.items.find(({ id }) => id === "near")?.counters?.coins?.value).toBe(
-			5,
-		);
-		expect(result.next.jobs).toHaveLength(2);
-		expect(result.next.items.find(({ id }) => id === "near")?.counters?.coins?.value).toBe(5);
+		expect(
+			continuation.started.items.find(({ id }) => id === result.roles.near.id)?.counters?.[
+				O.coins
+			]?.value,
+		).toBe(5);
+		expect(continuation.next.jobs).toHaveLength(2);
+		expect(
+			continuation.next.items.find(({ id }) => id === result.roles.near.id)?.counters?.[
+				O.coins
+			]?.value,
+		).toBe(5);
 	});
 });

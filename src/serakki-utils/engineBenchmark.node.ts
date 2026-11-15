@@ -3,7 +3,7 @@ import type { EngineFact } from "~/game-event/type/EngineFact";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
-import { Clock, Effect, Random, Scheduler } from "effect";
+import { Clock, Effect, Scheduler } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
@@ -11,12 +11,11 @@ import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import { EngineBenchmarkUids } from "~/serakki-utils/constant/EngineBenchmarkUids";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { createGameWorkerSchedulerFx } from "~/game-worker/fx/createGameWorkerSchedulerFx";
 import { summarizeEngineBenchmarkFn } from "~/serakki-utils/fn/summarizeEngineBenchmarkFn";
 import { readEngineBenchmarkGameplayFn } from "~/serakki-utils/fn/readEngineBenchmarkGameplayFn";
@@ -31,6 +30,7 @@ const emptyWorkFn = () => ({
 	hits: 0,
 });
 const runFx = Effect.gen(function* () {
+	const startedAt = performance.now();
 	const input = EngineBenchmarkInputSchema.parse(
 		JSON.parse(yield* Effect.promise(() => readFile(process.argv[2], "utf8"))),
 	);
@@ -47,7 +47,6 @@ const runFx = Effect.gen(function* () {
 		JSON.stringify(diagnostics.slice(0, 8)),
 	);
 	const scheduler = yield* createGameWorkerSchedulerFx();
-	let identity = 0;
 	return yield* Effect.gen(function* () {
 		yield* startFx();
 		// Admit actual paid work once before measurement; no synthetic pending intent exists.
@@ -83,16 +82,18 @@ const runFx = Effect.gen(function* () {
 						requested: input.gameplay,
 					});
 		if (population) assert.deepEqual(population.diagnostics, []);
-		const startupMs = performance.now();
+		const startupMs = performance.now() - startedAt;
 		const stepsPerBlock = 50;
 		const hubs = new Set(
-			input.hubUids.map((spaceUid) =>
-				readSpaceInstanceIdFn({
-					spaceUid,
-				}),
-			),
+			initial.spaces
+				.filter(
+					({ ownerId, creatingDef, id }) =>
+						ownerId === 0 &&
+						input.hubUids.includes(creatingDef) &&
+						id !== initial.currentSpace,
+				)
+				.map(({ id }) => id),
 		);
-		hubs.delete(initial.currentSpace);
 		const hubSlots = [
 			hubs.size,
 		];
@@ -100,7 +101,7 @@ const runFx = Effect.gen(function* () {
 		const warmupBlocks = 7;
 		if (input.gameplay === undefined)
 			assert.equal(
-				config.items["stress:lifetime:0"].interval?.[0].intervalMs,
+				config.items[EngineBenchmarkUids.items.lifetime_0].interval?.[0].intervalMs,
 				7 * SimulationStepMs,
 			);
 		const measuredBlocks = 14;
@@ -120,7 +121,7 @@ const runFx = Effect.gen(function* () {
 			const activity = emptyWorkFn();
 			for (let index = 0; index < stepsPerBlock; index++) {
 				const before = yield* readRuntimeFx();
-				const selected = Object.keys(before.spaceUidByInstance);
+				const selected = before.spaces.map(({ id }) => id);
 				batchSizes.push(selected.length);
 				hubBatches.push(
 					[
@@ -138,7 +139,10 @@ const runFx = Effect.gen(function* () {
 					activity.moves += Number(event.type === "item:moved");
 					activity.interactions += Number(event.type === "item:interacted");
 					activity.jobs += Number(event.type === "job:completed");
-					if (event.type === "counter:changed" && event.counterUid === "hits")
+					if (
+						event.type === "counter:changed" &&
+						event.counterUid === EngineBenchmarkUids.counters.hits
+					)
 						activity.hits += Math.max(0, event.state.value - event.previous.value);
 				}
 			}
@@ -178,13 +182,15 @@ const runFx = Effect.gen(function* () {
 					cycle.some(({ work }) => work[key] > 0),
 					`Inactive ${key} in measured renewal cycle ${index + 1}`,
 				);
-		const runtime = yield* readRuntimeFx();
 		const currentDefinition = config.spaces[input.current];
 		const geometry: Record<string, number> = {};
 		for (const space of config.spaces) {
 			const key = `${space.width}×${space.height}`;
 			geometry[key] = (geometry[key] ?? 0) + 1;
 		}
+		const checkpointStore = yield* RuntimeStoreFx;
+		const checkpoint = yield* checkpointStore.readCheckpoint;
+		const { currentSpaceUid: _viewpoint, ...worldStart } = config.start;
 		return EngineBenchmarkResultSchema.parse({
 			name: input.name,
 			description: input.description,
@@ -209,18 +215,11 @@ const runFx = Effect.gen(function* () {
 				JSON.stringify({
 					...config,
 					start: {
-						...config.start,
-						currentSpaceUid: "ignored-for-paired-world-hash",
+						...worldStart,
 					},
 				}),
 			),
-			finalStateHash: hashFn(
-				JSON.stringify(
-					fromRuntimeFn({
-						runtime,
-					}),
-				),
-			),
+			finalCheckpointHash: hashFn(JSON.stringify(checkpoint)),
 			geometry,
 			work,
 			blocks,
@@ -235,14 +234,15 @@ const runFx = Effect.gen(function* () {
 		Effect.provide(
 			GameRuntimeLayerFx({
 				config: prepareGameConfigFn(config),
+				random: [
+					1,
+					2,
+					3,
+					4,
+				],
 			}),
 		),
-		Effect.provideService(
-			RuntimeIdentityFx,
-			Effect.sync(() => `benchmark:998:${++identity}`),
-		),
 		Effect.provideService(Scheduler.Scheduler, scheduler),
-		Random.withSeed("engine-benchmark:998"),
 	);
 });
 

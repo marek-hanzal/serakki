@@ -1,4 +1,3 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -9,7 +8,11 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
-import { boardLocation, multiSpaceTestConfig } from "~test/space/support/multiSpaceTestConfig";
+import {
+	multiSpaceTestConfig,
+	MultiSpaceTestUids as U,
+} from "~test/space/support/multiSpaceTestConfig";
+import { exactDropCommandFn } from "~test/item-apply-receive/support/createInteractionTestConfig";
 
 const useTestGame = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
 	effect.pipe(
@@ -23,79 +26,41 @@ describe("multi-space spatial isolation", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const movable = yield* spawnItemFx({
-					id: "runtime:movable",
-					itemUid: "log",
-					location: boardLocation(
-						readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						0,
-					),
+					itemUid: U.log,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
+					},
 				});
 				const remote = yield* spawnItemFx({
-					id: "runtime:remote",
-					itemUid: "blocker",
-					location: boardLocation(
-						readSpaceInstanceIdFn({
-							spaceUid: "remote",
-						}),
-						1,
-					),
+					itemUid: U.blocker,
+					spaceUid: U.remote,
+					position: {
+						x: 1,
+						y: 0,
+					},
 				});
 				const source = yield* spawnItemFx({
-					id: "runtime:interaction-source",
-					itemUid: "interactionSource",
-					location: boardLocation(
-						readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						2,
-					),
+					itemUid: U.interactionSource,
+					spaceUid: U.home,
+					position: {
+						x: 2,
+						y: 0,
+					},
 				});
 				const target = yield* spawnItemFx({
-					id: "runtime:interaction-target",
-					itemUid: "interactionTarget",
-					location: boardLocation(
-						readSpaceInstanceIdFn({
-							spaceUid: "remote",
-						}),
-						2,
-					),
+					itemUid: U.interactionTarget,
+					spaceUid: U.remote,
+					position: {
+						x: 2,
+						y: 0,
+					},
 				});
 
 				const before = yield* readRuntimeFx();
-				const swapped = yield* dropItemFx({
-					kind: "exact",
-					source: {
-						itemId: movable.id,
-						revision: movable.revision,
-						location: movable.location,
-					},
-					target: {
-						kind: "slot",
-						location: remote.location,
-						occupant: {
-							itemId: remote.id,
-							revision: remote.revision,
-						},
-					},
-				});
-				const interacted = yield* dropItemFx({
-					kind: "exact",
-					source: {
-						itemId: source.id,
-						revision: source.revision,
-						location: source.location,
-					},
-					target: {
-						kind: "slot",
-						location: target.location,
-						occupant: {
-							itemId: target.id,
-							revision: target.revision,
-						},
-					},
-				});
+				const swapped = yield* dropItemFx(exactDropCommandFn(movable, remote));
+				const interacted = yield* dropItemFx(exactDropCommandFn(source, target));
 				const after = yield* readRuntimeFx();
 
 				return {

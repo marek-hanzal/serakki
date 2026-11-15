@@ -17,7 +17,7 @@ beforeEach(async () => {
 afterEach(async () => harness.close());
 
 describe("incremental write admission", () => {
-	it("rejects new Artwork colliding with an unchanged filename on case-insensitive filesystems", async () => {
+	it("rejects a nonpositive Artwork UID without replacing unchanged files or project publication", async () => {
 		const repository = await harness.openRepository();
 		const initial = await harness.createProject(repository);
 		const bytes = createTestAvifBytes();
@@ -32,7 +32,7 @@ describe("incremental write admission", () => {
 				projectId: initial.projectId,
 				resources: [
 					{
-						uid: "Ore",
+						uid: 7001,
 						type: "artwork",
 						title: "Ore",
 						path: firstPath,
@@ -51,7 +51,7 @@ describe("incremental write admission", () => {
 					projectId: project.projectId,
 					resources: [
 						{
-							uid: "ore",
+							uid: 0,
 							type: "artwork",
 							title: "ore",
 							path: secondPath,
@@ -61,7 +61,7 @@ describe("incremental write admission", () => {
 				}),
 			),
 		).rejects.toBeDefined();
-		expect(new Uint8Array(await readFile(join(root, "artwork", "Ore.avif")))).toEqual(bytes);
+		expect(new Uint8Array(await readFile(join(root, "artwork", "7001.avif")))).toEqual(bytes);
 		expect(await readFile(join(root, "project.json"))).toEqual(marker);
 		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
 			project,

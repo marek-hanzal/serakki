@@ -146,9 +146,9 @@ const MapFields = ({
 }: {
 	readonly label: string;
 	readonly description?: string;
-	readonly artworkUid: string | undefined;
+	readonly artworkUid: number | undefined;
 	readonly optional?: boolean;
-	readonly onChangeFn: (artworkUid: string | undefined) => void;
+	readonly onChangeFn: (artworkUid: number | undefined) => void;
 }) => (
 	<ResourceReferenceControl
 		resourceType="artwork"
@@ -157,7 +157,7 @@ const MapFields = ({
 		description={description}
 		emptyLabel="No Artwork found"
 		optional={optional}
-		value={artworkUid ?? ""}
+		value={artworkUid ?? 0}
 		onChangeFn={(uid) => onChangeFn(uid || undefined)}
 	/>
 );
@@ -228,7 +228,7 @@ const NormalFields = ({
 			onChangeFn={(artworkUid) =>
 				onChangeFn({
 					...value,
-					artworkUid: artworkUid ?? "",
+					artworkUid: artworkUid ?? 0,
 				})
 			}
 		/>
@@ -370,7 +370,7 @@ const TranslucencyFields = ({
 				onChangeFn={(artworkUid) =>
 					onChangeFn({
 						...value,
-						artworkUid: artworkUid ?? "",
+						artworkUid: artworkUid ?? 0,
 					})
 				}
 			/>
@@ -382,7 +382,7 @@ const TranslucencyFields = ({
 				onChangeFn={(artworkUid) =>
 					onChangeFn({
 						...value,
-						thicknessArtworkUid: artworkUid ?? "",
+						thicknessArtworkUid: artworkUid ?? 0,
 					})
 				}
 			/>
@@ -545,7 +545,7 @@ const GlowFields = ({
 			onChangeFn={(artworkUid) =>
 				onChangeFn({
 					...glow,
-					artworkUid: artworkUid ?? "",
+					artworkUid: artworkUid ?? 0,
 				})
 			}
 		/>
@@ -712,7 +712,7 @@ export const StudioMaterialForm = createClientOnlyFn(
 				.with("normal", () =>
 					controller.editFn({
 						normal: {
-							artworkUid: "",
+							artworkUid: 0,
 							strength: 1,
 							influence: 0.6,
 						},
@@ -721,8 +721,8 @@ export const StudioMaterialForm = createClientOnlyFn(
 				.with("translucency", () =>
 					controller.editFn({
 						translucency: {
-							artworkUid: "",
-							thicknessArtworkUid: "",
+							artworkUid: 0,
+							thicknessArtworkUid: 0,
 							strength: 1.1,
 							density: 2,
 							radius: 0.013,
@@ -745,7 +745,7 @@ export const StudioMaterialForm = createClientOnlyFn(
 					controller.editFn({
 						glow: {
 							scale: 1,
-							artworkUid: "",
+							artworkUid: 0,
 							color: "#FFFFFF",
 							intensity: 1,
 							offset: {
@@ -887,7 +887,7 @@ export const StudioMaterialForm = createClientOnlyFn(
 								}
 								confirmation={{
 									actionName: `delete material ${material.uid}`,
-									name: props.material?.title || material.uid,
+									name: props.material?.title || String(material.uid),
 									disabled,
 									pending: controller.pending,
 									onConfirmFn: () => void controller.deleteFn(),
@@ -1007,7 +1007,7 @@ export const StudioMaterialForm = createClientOnlyFn(
 												artworkUid={material.artworkUid}
 												onChangeFn={(artworkUid) =>
 													controller.editFn({
-														artworkUid: artworkUid ?? "",
+														artworkUid: artworkUid ?? 0,
 													})
 												}
 											/>

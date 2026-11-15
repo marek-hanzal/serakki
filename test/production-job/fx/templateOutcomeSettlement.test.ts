@@ -1,7 +1,10 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import {
+	JobTestUids as U,
+	createJobTestConfig,
+	prepareJobLineFx,
+} from "~test/production-job/support/jobTestConfig";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { useGameFx } from "~test/support/useGameFx";
@@ -12,8 +15,8 @@ it("commits a production template reset and discards the paid Job and all Board 
 	config.spaces = [
 		...config.spaces,
 		{
-			atmosphereUid: "atmosphere:default",
-			uid: "empty",
+			atmosphereUid: U.atmosphere,
+			uid: 201,
 			mask: [],
 			title: "Empty",
 			width: 2,
@@ -21,7 +24,7 @@ it("commits a production template reset and discards the paid Job and all Board 
 			board: [],
 		},
 	];
-	config.items.forge!.production!.lines[0]!.outcome = {
+	config.items[U.forge]!.production!.lines[0]!.outcome = {
 		type: "roll-set",
 		sets: [
 			{
@@ -33,7 +36,7 @@ it("commits a production template reset and discards the paid Job and all Board 
 						outcome: [
 							{
 								type: "space-reset",
-								spaceUid: "empty",
+								spaceUid: 201,
 							},
 						],
 					},
@@ -46,7 +49,7 @@ it("commits a production template reset and discards the paid Job and all Board 
 			const owner = yield* prepareJobLineFx();
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				productionUid: "line:forge:run",
+				productionUid: U.line,
 			});
 			expect((yield* readRuntimeFx()).jobs).toHaveLength(1);
 			yield* advanceRuntimeElapsedFx({
@@ -55,11 +58,14 @@ it("commits a production template reset and discards the paid Job and all Board 
 			const runtime = yield* readRuntimeFx();
 			expect(runtime.items).toEqual([]);
 			expect(runtime.jobs).toEqual([]);
-			expect(runtime.spaceUidByInstance).toEqual({
-				[readSpaceInstanceIdFn({
-					spaceUid: "home",
-				})]: "empty",
-			});
+			expect(runtime.spaces).toEqual([
+				{
+					id: owner.location.space,
+					ownerId: 0,
+					creatingDef: U.home,
+					activeDef: 201,
+				},
+			]);
 		}).pipe(
 			useGameFx({
 				config,

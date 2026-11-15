@@ -1,13 +1,13 @@
 #pragma once
 
-#include "runtime_identity/schema/identity_text.hpp"
+#include "runtime_id/schema/runtime_id.hpp"
 
 #include <cstdint>
 #include <variant>
 
 namespace serakki {
 struct ItemHold {
-    IdentityText item_id, hold_id;
+    RuntimeId item_id{}, hold_id{};
 };
 enum class HoldUnavailableReason : std::uint8_t {
     source_missing,
@@ -17,7 +17,7 @@ enum class HoldUnavailableReason : std::uint8_t {
 };
 struct HoldUnavailable {
     HoldUnavailableReason reason;
-    IdentityText hold_id;
+    RuntimeId hold_id{};
 };
 using HoldResult = std::variant<ItemHold, HoldUnavailable>;
 enum class ReleaseNoopReason : std::uint8_t {
@@ -27,7 +27,7 @@ enum class ReleaseNoopReason : std::uint8_t {
 };
 struct ReleaseNoop {
     ReleaseNoopReason reason;
-    IdentityText hold_id;
+    RuntimeId hold_id{};
 };
 struct Released {};
 using ReleaseResult = std::variant<Released, ReleaseNoop>;

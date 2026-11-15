@@ -26,7 +26,7 @@ const queryDistanceLabels = {
 export namespace readOutcomePresentationFn {
 	export interface Props {
 		readonly outcome: OutcomeSchema.Type;
-		readonly selfItemUid?: string | null;
+		readonly selfItemUid?: number | null;
 		readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters"> & {
 			readonly production?: {
 				readonly lines: readonly Pick<ProductionLineSchema.Type, "uid" | "title">[];
@@ -39,12 +39,12 @@ export namespace readOutcomePresentationFn {
 		readonly atmospheres?: GameConfig["atmospheres"];
 		readonly playlists?: MusicSchema.Type["playlists"];
 		readonly counters: GameConfig["counters"];
-		readonly readItemLabelFn: (itemUid: string, fallback: string) => string;
+		readonly readItemLabelFn: (itemUid: number, fallback: string) => string;
 	}
 	export interface Output {
 		readonly outcome: OutcomeSchema.Type;
 		readonly label: string;
-		readonly searchTerms: readonly string[];
+		readonly searchTerms: readonly (string | number)[];
 		readonly summary: string;
 	}
 }
@@ -109,7 +109,7 @@ export const readOutcomePresentationFn = ({
 					searchTerms: [
 						"order",
 						target,
-						selectedItemUid ?? "",
+						selectedItemUid ?? 0,
 						value.productionUid,
 						production?.title ?? "",
 					],
@@ -174,7 +174,7 @@ export const readOutcomePresentationFn = ({
 					)
 					.with(
 						{
-							counterUid: "",
+							counterUid: 0,
 						},
 						() => "Choose a Counter",
 					)

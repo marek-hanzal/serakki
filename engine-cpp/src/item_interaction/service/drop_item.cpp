@@ -6,7 +6,7 @@
 #include "item_apply_receive/service/apply_interaction.hpp"
 #include "item_interaction/service/release_item.hpp"
 #include "item_placement/service/read_geometry.hpp"
-#include "runtime_identity/service/issue_identity.hpp"
+#include "runtime_id/service/runtime_id_allocator.hpp"
 
 #include <type_traits>
 
@@ -90,7 +90,7 @@ DropPlan read_plan(const RuntimeState &state, const Command &command, const Game
 template <typename Command>
 DropRejected rejected(const Command &command, DropRejectedReason reason) {
     return {reason, command.source.item_id,
-            command.target.occupant ? command.target.occupant->item_id : IdentityText{}};
+            command.target.occupant ? command.target.occupant->item_id : RuntimeId{}};
 }
 MovedActor moved(const RuntimeItem &before, const RuntimeItem &after) {
     return {after.id, after.revision, before.location(), after.location()};
@@ -108,9 +108,9 @@ InteractedActor interacted(const RuntimeItem &before, const RuntimeState &state)
 template <typename Command>
 DropResult apply_plan(RuntimeDraft &candidate, const Command &command, const DropPlan &plan,
                       const RuntimeState &facts, const GameConfig &config,
-                      RuntimeIdentity &identity, ConditionEvaluator &conditions,
+                      RuntimeIdAllocator &identity, ConditionEvaluator &conditions,
                       MaterialAllocationScratch &materials, MovePathScratch &moves,
-                      EngineProfile *profile, std::uint64_t tick) {
+                      SeededRandom &random, EngineProfile *profile, std::uint64_t tick) {
     return std::visit(
         [&](const auto &operation) -> DropResult {
             using Plan = std::decay_t<decltype(operation)>;
@@ -125,10 +125,9 @@ DropResult apply_plan(RuntimeDraft &candidate, const Command &command, const Dro
                 // registry's canonical Space handle, not the command's duplicate text.
                 live.x = static_cast<std::uint8_t>(command.target.location.position.x);
                 live.y = static_cast<std::uint8_t>(command.target.location.position.y);
-                live.revision = IdentityText::prefixed("revision:", issue_identity(identity),
-                                                       candidate.memory());
+                live.revision = identity.issue();
                 const auto actor = moved(source, live);
-                write_item_aliases(candidate, live);
+                replace_item_payload(candidate, live);
                 candidate.facts.emplace_back(GameEvent{ItemPlaced{
                     live.id, live.item_uid, live.id, source.location(), live.location()}});
                 return DropMoved{actor};
@@ -142,12 +141,10 @@ DropResult apply_plan(RuntimeDraft &candidate, const Command &command, const Dro
                 next_target.space = source.space;
                 next_target.x = source.x;
                 next_target.y = source.y;
-                next_source.revision = IdentityText::prefixed("revision:", issue_identity(identity),
-                                                              candidate.memory());
-                next_target.revision = IdentityText::prefixed("revision:", issue_identity(identity),
-                                                              candidate.memory());
-                write_item_aliases(candidate, next_source);
-                write_item_aliases(candidate, next_target);
+                next_source.revision = identity.issue();
+                next_target.revision = identity.issue();
+                replace_item_payload(candidate, next_source);
+                replace_item_payload(candidate, next_target);
                 candidate.facts.emplace_back(
                     GameEvent{ItemSwapped{source.id, target.id, source.item_uid, target.item_uid,
                                           source.location(), target.location()}});
@@ -160,7 +157,7 @@ DropResult apply_plan(RuntimeDraft &candidate, const Command &command, const Dro
                 const auto first_fact = candidate.facts.size();
                 auto status = apply_interaction(
                     candidate, {facts, subject_state, source, target, operation.selected}, config,
-                    identity, conditions, materials, moves, profile, tick);
+                    identity, conditions, materials, moves, random, profile, tick);
                 if (!status)
                     return rejected(command, DropRejectedReason::blocked);
                 const auto &header = operation.selected.header;
@@ -191,7 +188,7 @@ template <typename Command> DropResult recover(const EngineError &error, const C
         return rejected(command, DropRejectedReason::invalid_target);
     if (error.tag() == DomainTag::item_not_found) {
         const auto target =
-            command.target.occupant ? command.target.occupant->item_id : IdentityText{};
+            command.target.occupant ? command.target.occupant->item_id : RuntimeId{};
         return rejected(command, error.item_id() == target ? DropRejectedReason::stale_target
                                                            : DropRejectedReason::stale_source);
     }
@@ -201,13 +198,13 @@ template <typename Command> DropResult recover(const EngineError &error, const C
 } // namespace
 
 DropResult drop_item(RuntimeDraft &draft, const DropCommand &command, const GameConfig &config,
-                     RuntimeIdentity &identity, ConditionEvaluator &conditions,
+                     RuntimeIdAllocator &identity, ConditionEvaluator &conditions,
                      MaterialAllocationScratch &materials, MovePathScratch &moves,
-                     EngineProfile *profile, std::uint64_t tick) {
+                     SeededRandom &random, EngineProfile *profile, std::uint64_t tick) {
     return std::visit(
         [&](const auto &value) -> DropResult {
             auto candidate = draft.fork();
-            if (value.item_hold_id.present()) {
+            if ((value.item_hold_id != 0)) {
                 auto released = release_item(candidate, {value.source.item_id, value.item_hold_id});
                 if (!std::holds_alternative<Released>(released))
                     return rejected(value, DropRejectedReason::stale_source);
@@ -219,7 +216,7 @@ DropResult drop_item(RuntimeDraft &draft, const DropCommand &command, const Game
                     return apply_plan(candidate, value,
                                       read_plan(candidate.state, value, config, candidate.memory()),
                                       draft.state, config, identity, conditions, materials, moves,
-                                      profile, tick);
+                                      random, profile, tick);
                 } catch (const EngineError &error) {
                     return recover(error, value);
                 }

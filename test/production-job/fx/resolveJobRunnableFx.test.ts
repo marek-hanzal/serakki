@@ -1,5 +1,4 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
@@ -20,6 +19,22 @@ vi.mock("~/item-query/fx/queryFx", async (importOriginal) => {
 		queryFx: vi.fn(actual.queryFx),
 	};
 });
+const Uids = {
+	owner: 101,
+	start: 201,
+	atmosphere: 301,
+	artwork: 401,
+	hero: 402,
+	material: 501,
+	work: 601,
+	visibility: 1005,
+	visibilityGroup: 1006,
+	daytime: 1001,
+	daytimeRuleSet: 1002,
+	nighttime: 1003,
+	nighttimeRuleSet: 1004,
+} as const;
+
 const facts = [
 	{
 		type: "range",
@@ -29,7 +44,7 @@ const facts = [
 			distance: "self",
 			selector: {
 				type: "item",
-				itemUid: "owner",
+				itemUid: Uids.owner,
 			},
 		},
 	},
@@ -38,21 +53,21 @@ const config = GameConfigSchema.parse({
 	groups: [],
 	counters: [],
 	materials: [
-		"owner-art",
-	].map((uid) => createTestMaterial(uid, uid)),
+		createTestMaterial(Uids.material, Uids.artwork),
+	],
 	atmospheres: [
 		{
 			lighting: {
 				shadowCapacity: 1,
 				phases: [],
 			},
-			uid: "atmosphere:default",
+			uid: Uids.atmosphere,
 			title: "Default",
 		},
 	],
 	cursors: {},
 	resources: {
-		hero: "hero",
+		hero: Uids.hero,
 	},
 	meta: {
 		id: "live-rules",
@@ -64,8 +79,8 @@ const config = GameConfigSchema.parse({
 	},
 	spaces: [
 		{
-			atmosphereUid: "atmosphere:default",
-			uid: "start",
+			atmosphereUid: Uids.atmosphere,
+			uid: Uids.start,
 			title: "Start",
 			width: 2,
 			height: 1,
@@ -74,27 +89,27 @@ const config = GameConfigSchema.parse({
 	],
 	start: {
 		time: 720,
-		currentSpaceUid: "start",
+		currentSpaceUid: Uids.start,
 		initialSpaceUids: [
-			"start",
+			Uids.start,
 		],
 	},
 	items: {
-		owner: {
+		[Uids.owner]: {
 			ui: "detail",
 			trigger: "open",
-			uid: "owner",
+			uid: Uids.owner,
 			title: "Owner",
 			description: "Owner",
 			artwork: {
 				scale: 1,
-				materialUid: "owner-art",
+				materialUid: Uids.material,
 			},
 
 			production: {
 				lines: [
 					{
-						uid: "work",
+						uid: Uids.work,
 						title: "Work",
 						input: [],
 						outcome: {
@@ -103,20 +118,20 @@ const config = GameConfigSchema.parse({
 						},
 						runtimeMs: 5000,
 						ui: "default",
-						visible: "condition:visibility",
+						visible: Uids.visibility,
 					},
 				],
 			},
-			...timeConditions,
+			...timeConditions(Uids),
 			conditions: [
-				...timeConditions.conditions,
+				...timeConditions(Uids).conditions,
 				{
-					uid: "condition:visibility",
+					uid: Uids.visibility,
 					title: "Visibility",
 					root: {
 						type: "group" as const,
 						operator: "and" as const,
-						uid: "ruleset:visibility",
+						uid: Uids.visibilityGroup,
 						title: "Visibility",
 						children: facts,
 						not: false,
@@ -129,22 +144,17 @@ const config = GameConfigSchema.parse({
 it("keeps visibility queries outside active-job continuation while retaining fixed duration", () => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			yield* spawnItemFx({
-				id: "owner",
-				itemUid: "owner",
-				location: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "start",
-					}),
-					position: {
-						x: 0,
-						y: 0,
-					},
+			const owner = yield* spawnItemFx({
+				itemUid: Uids.owner,
+				spaceUid: Uids.start,
+				position: {
+					x: 0,
+					y: 0,
 				},
 			});
 			yield* startProductionLineFx({
-				ownerItemId: "owner",
-				productionUid: "work",
+				ownerItemId: owner.id,
+				productionUid: Uids.work,
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,

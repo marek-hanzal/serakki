@@ -2,9 +2,9 @@
 #include "game_json/service/json_output.hpp"
 
 namespace serakki {
-void append_location(JsonOutput &output, const IdentityText &space, Position position) {
+void append_location(JsonOutput &output, RuntimeId space, Position position) {
     output.raw("{\"space\":");
-    output.string(space.text());
+    output.unsigned_integer(space);
     output.raw(",\"position\":{\"x\":");
     output.unsigned_integer(position.x);
     output.raw(",\"y\":");

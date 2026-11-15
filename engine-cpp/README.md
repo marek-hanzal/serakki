@@ -1,8 +1,11 @@
 # Serakki C++ engine
 
-This independent C++23 implementation targets the same gameplay contract as the
-TypeScript reference and native Rust engine. It is under construction: native
-primitive checks do not establish whole-engine parity or performance.
+This independent C++23 engine follows the shared TypeScript/native Rust gameplay
+contract: numeric project UIDs, separate session identities, one world RNG and
+sequential all-room steps. Differential proofs cover 328 operations and 4,200
+world steps. [The performance report](../benchmark/engine.md) records the exact
+parity, safety and host-validation scope, accepted/rejected measurements and
+remaining platform limits.
 
 ## Approved scope and ownership
 
@@ -38,46 +41,53 @@ idempotent, and environment/instance finalization releases native ownership.
 
 `argc cpp-native-build` prepares
 `.out/engine-cpp/native/serakki-engine.node` on macOS arm64. Its
-`--adapter-only` flag compiles the host boundary while the core is being completed;
-it does not publish a loadable addon. `argc cpp-shadow` builds the addon and runs
-the existing TS/native trace corpus with `SERAKKI_NATIVE_ENGINE_BINDING=cpp`.
-The same traces and public ABI serve both native implementations.
+`--adapter-only` flag checks the host boundary without linking or publishing a
+loadable addon. The `cpp-shadow` trace entrypoint and shared benchmark producer
+consume the current numeric contract; historical recorded/string-identity corpus
+success does not certify that contract.
 
-The module exports `NativeEngine`, constructed from a normalized bootstrap JSON
-string, and `NativeEngine.fromSession(sessionJson, identitiesJson)`. Its
-`bootstrap_json`, `apply_json`, `apply_measured_json`, `apply_recorded_json`,
-`apply_recorded_measured_json`, `checkpoint_json`, and `free` methods retain the
-existing native loader ABI. Constructors optionally accept one diagnostics JSON
-string, for example `{"profile":"trace","traceCapacity":4096}`; omission selects
-`off` and zero trace capacity. `diagnostics_json()` returns the core's diagnostic
-projection. JSON arguments are primitive strings; the adapter does not coerce JS
-objects or numbers.
+The module exports `NativeEngine`. Its constructor takes one `Uint8Array` of
+UTF-8 JSON containing functional numeric Config, preferences and either
+`initial: {kind: "new", random: [u32,u32,u32,u32]}` or
+`initial: {kind: "restore", checkpoint}`. Optional diagnostics select `off`,
+`aggregate` or bounded `trace`. The four methods are `command(Uint8Array)`,
+`snapshot()`, `diagnostics()` and `free()`. There is no string, recorded-identity,
+identity-tape or separate session-hydration API.
 
-Measured application times only the core invocation. Recorded identity parsing,
-Node argument decoding and response serialization remain outside that timer.
-Results own their endpoint snapshots and Config until encoding completes. The
-addon catches native exceptions at every callback; constructor `EngineError`
-messages contain the exact serialized error expected by the existing loader.
+Inputs borrow ordinary ArrayBuffer-backed Uint8Array memory only during the
+synchronous callback; offsets and lengths are honored. Wrong JS argument types,
+detached/shared buffers, malformed UTF-8 and JSON syntax reject before core work.
+The callback returns independently JS-owned Uint8Array bytes. Retaining a result
+across later calls or `free()` is safe. Commands return sequence, identity cursor,
+ordered events and an ok/error outcome; void results are `null`. They do not
+serialize full State. `snapshot()` explicitly captures sequence, cursor, the four
+world RNG words and dynamic State for persistence or parity.
+
+An optional command `measure` flag times core execution after byte/JSON admission
+and before output encoding. Normal commands read no timer. Results retain their
+endpoint snapshots and Config until encoding finishes. Native exceptions are
+contained at callbacks; admission errors use closed diagnostics rather than raw
+parser input. Valid JSON with an invalid command receives the domain error
+outcome. Gameplay rejection rolls back the candidate world and RNG, while issued
+session IDs remain consumed.
 
 `game_json/service/json_output.hpp` owns one concrete byte buffer and reusable
 DOM/record cursor scratch per native instance. Typed State, terminal Item, event
 and Applied writers append directly to it. Their existing DOM APIs cross the
 named wire-to-captured-DOM boundary using the same field policy; ordinary addon
 output builds no complete State/events DOM or measured outer-envelope DOM.
-Counter and location projections are shared with cold result writers. Existing
-small operation outcomes, recorded identity metadata and diagnostics remain cold
-ordered JSON values and stream through an iterative walker. Raw Item source is
-read from pinned Config, without a second serialized definition catalog.
+Counter and location projections are shared with cold result writers. Small
+operation outcomes and diagnostics remain cold ordered JSON values and stream
+through an iterative walker. Dynamic Item projections contain `itemUid` and
+runtime fields; presentation metadata stays outside the native Config.
 
-The NAPI UTF-8 string creation copies completed bytes before buffer reuse. The
+The Node byte-result creation copies completed bytes before buffer reuse. The
 snapshot/event/Config owners remain alive through that copy. `free()` releases
 buffer capacity with its original allocator. Diagnostics `output` fields describe
 the last completed response's bytes, capacity and actual byte-buffer growths;
 they do not include their own unfinished response. Output memory accounting is
-separate from Runtime pool counters. The shared `js_text` escaper validates every
-raw key/value, including control/NUL bytes. Current text remains valid UTF-8;
-future exact UTF-16 transport must extend this logical-text/wire/captured boundary,
-not expose private encoded placeholders as the original JS String.
+separate from Runtime pool counters. JSON tags and diagnostics use closed text;
+authored UID strings and human hints are not an engine transport vocabulary.
 
 Native builds compare input hashes before and after compilation and stage outputs
 until that comparison succeeds. This includes authored sources/headers, regression
@@ -88,13 +98,14 @@ The before/after manifests live beside its artifacts under `.out/engine-cpp/`.
 The macOS SDK C++ headers and system libc++ remain one ABI pair. Windows packaging
 is a later target; this entrypoint adds no Linux build or platform tuning.
 
-The isolated LTO experiment accepts `SERAKKI_CPP_LTO=off` (default) or `thin` for
-core and addon builds. Thin compilation adds `-flto=thin`; pinned Clang selects its
+C++ core and addon builds use ThinLTO by default. `SERAKKI_CPP_LTO=off` selects
+the explicit Off comparison mode; `SERAKKI_CPP_LTO=thin` selects Thin explicitly.
+Thin compilation adds `-flto=thin`; pinned Clang selects its
 matching `libLTO.dylib` for Apple ld. Final Thin links retain their generated Mach-O
 objects under the owning output's `lto/` directory with `-object_path_lto`.
 The build guard includes the selected mode, plugin, linker and debug-tool
 identities. `argc cpp-lto-probe` verifies the compiler/linker pair.
-`argc cpp-lto-benchmark off|thin` measures a previously frozen artifact on the
+`argc cpp-lto-benchmark off|thin` (default `thin`) measures a previously frozen artifact on the
 common `small-world` case after validating its inputs and artifact hash. Build,
 parity checks and artifact staging finish before a coordinated CPU quiet window;
 the experiment makes no performance claim from compilation or link time.
@@ -132,22 +143,64 @@ declared file hash and the matching before/after build-input digest. This checks
 the frozen artifact's provenance; it does not require that its old source/SDK
 remain current. The build also checks the candidate pair before publication.
 
+`argc cpp-symbolize <manifest> <addresses...>` accepts only the generated
+`serakki-engine.node` addon manifest; core executable manifests are rejected.
+It uses the public debug check, pins the exact manifest through validation and
+lookup, and rejects an active build. Pinned LLVM resolves addon module-relative
+hexadecimal PCs to functions, source lines and inline callers. This addon has a
+zero image base; the command does not relocate nonzero-base Mach-O executables.
+It never loads the engine or rebuilds anything:
+
+```sh
+mise exec -- argc cpp-symbolize .out/engine-cpp/native/serakki-engine.node.debug.json 0x95ce3
+```
+
+Use offsets from that exact image. For a captured runtime PC, subtract its recorded
+image load address first; for example, `0x10448dce3 - 0x1043f8000 = 0x95ce3`
+in the frozen `438ec6d5…` image. Absolute ASLR addresses belong to the recording,
+not another process. LLVM resolves this image's valid DWARF5 even when Apple
+`atos` reports a DWARF bounds error. This command supplies offline line inspection;
+it does not establish that Instruments can display those source lines itself.
+
 ## Memory and data
 
-Immutable prepared Config owns authored programs and definition identities.
-Portable string UIDs are translated once to compact internal references; numeric
-indices never replace external identity ordering. Runtime owns canonical dynamic
-values. Indexes derive membership or geometry from a specific version and never
-become another authoritative world.
+Immutable prepared Config owns functional authored programs and numeric
+definition identities. AuthorUID is a direct positive u32 word, with zero reserved
+for absence. Sparse supplied UIDs use bounded lookup indexes, never arrays sized
+by the maximum UID. No definition vocabulary or raw authored Item JSON survives
+preparation. Condition instructions retain a hint-presence flag and numeric
+witness provenance; the original human hint belongs to the host catalog.
 
-The definition vocabulary is interned for Config lifetime. Dynamic Item IDs,
-revisions, holds and Space-instance keys instead own pooled immutable identity
-text with non-atomic lifetime references. Retired identities must not accumulate
-in a permanent intern table. Last release returns text payloads to the pool;
-retained snapshots keep exactly the identity values they still need. Every Runtime
-snapshot also retains its static symbol owner. Captured Self receipt ranges are
-read through their explicit subject snapshot, separately from pinned query facts
-and context geometry/Atmosphere.
+One session allocator issues Item, Job, revision, hold and Space identities from
+one positive safe-53 u64 cursor. IDs never recycle; rollback does not rewind the
+cursor. Restore admits globally unique independently issued live roles, a cursor
+at least as large as those values, and the initialized global home of a started
+world. Revisions and optional resume holds remain exact checkpoint data. Every
+Runtime snapshot retains its immutable Config and memory owners. Captured Self
+receipt ranges use their explicit subject snapshot, separately from pinned query
+facts and context geometry/Atmosphere.
+
+One inline 16-byte xoshiro128** 1.1 stream belongs to the committed world. An outer
+write copies its four words once. Accepted nested blocked attempts retain their
+draws; failure of the complete write discards its RNG candidate. Accepted
+draw-only work advances the publication sequence, while a no-draw no-op does not.
+Job/Interval/interaction/Move seeds, per-item random ordinals and ISAAC are absent.
+
+Canonical Space rows contain instance ID, owner, creating definition and active
+definition. Inventory ownership derives from those rows; Items retain no second
+binding map. Reset preserves row identity/owner/creating definition. Startup
+follows the authored initial-Space array, issuing each Space before its cell
+Items and revisions. Owned-room initialization acknowledges its owner after the
+contents; resolving an existing pair issues nothing.
+
+Precomputed TS topology and compact runtime positions are separate decisions.
+All three runtimes retain x/y; no runtime-cell migration was adopted. A stored
+coordinate anchor can outlive a geometry reset, so `y * width + x` cannot replace
+that coordinate independently of width. Native Move still derives its neighborhood;
+TS topology measurements do not establish native CSR or runtime-packing gains.
+Storage indices and offsets do not introduce another identity allocator. RAM
+overreserve is acceptable when it improves raw CPU/cache behavior; volume-only
+packing is secondary to measured read and computation costs.
 
 Runtime pages and reusable operation scratch use explicit memory resources.
 Control-plane ownership may retain a memory resource across snapshots; there is
@@ -170,13 +223,23 @@ does not own the separately mutable Space registry or its authored definitions.
 
 Item ID lookup derives a private snapshot-local COW table. An 8-byte bucket holds
 only a fingerprint and the first canonical physical slot; 4-byte per-slot links
-retain all same-ID occurrences in order. Exact text equality resolves collisions,
+retain all same-ID occurrences in order. Exact numeric equality resolves collisions,
 and pair lookup reads each occurrence's live UID. Append/retire update metadata;
 an actual ID rewrite discards it for lazy rebuilding. Incomplete native builder
 states keep the original linear lookup and its prefix failure precedence.
 No index owns another Item payload or retained string dictionary. Diagnostic
 capacity bytes exclude page/pool overhead and retained COW versions; lookup work
 counters follow one snapshot lineage, excluding discarded or unrelated branches.
+
+Board membership is a separate optional snapshot index: sorted runtime Space keys
+address contiguous ranges of canonical Item ordinals. Copies share immutable
+membership; every query still reads that snapshot's live Item payload. Append,
+retirement or a Space change discards membership, while coordinate, hold and
+receipt writes retain it. Producers prepare it after admission guards and before
+pinning query facts. A foreign Config, incomplete native candidate or allocation
+failure keeps the original scan and its failure order. Membership diagnostics
+follow the same snapshot lineage; they exclude later work in temporary or rejected
+copies. Whole-command timing and Runtime pool counters include that work.
 
 ## Profiling and evidence
 

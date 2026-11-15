@@ -15,12 +15,15 @@ import { readGameDiagnosticRecordFn } from "~/game-incident/fn/readGameDiagnosti
 import { formatGameIncidentTextBundleFn } from "~/game-incident/fn/formatGameIncidentTextBundleFn";
 import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
 import { toDiagnosticValueFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import type { GameSessionNotRunningError } from "~/game-session/error/GameSessionNotRunningError";
 import { TickFx } from "~/game-tick/service/TickFx";
 
 export namespace createGameWorkerDiagnosticsFx {
 	export interface Output {
-		readonly captureFn: () => GameWorkerProtocolSchema.DiagnosticCapture;
+		readonly captureFx: Effect.Effect<
+			GameWorkerProtocolSchema.DiagnosticCapture,
+			GameSessionNotRunningError
+		>;
 	}
 }
 
@@ -35,7 +38,11 @@ export const createGameWorkerDiagnosticsFx = Effect.fn("createGameWorkerDiagnost
 	readonly config: GameConfig;
 	readonly session: Pick<
 		GameSession,
-		"readFn" | "getFatalErrorFn" | "getTransitionSnapshotFn" | "subscribeTransitionsFn"
+		| "readFn"
+		| "readCheckpointFx"
+		| "getFatalErrorFn"
+		| "getTransitionSnapshotFn"
+		| "subscribeTransitionsFn"
 	>;
 	readonly sessionId: string;
 	readonly identity: NonNullable<GameWorkerProtocolSchema.Open["diagnostics"]>;
@@ -127,7 +134,8 @@ export const createGameWorkerDiagnosticsFx = Effect.fn("createGameWorkerDiagnost
 		}),
 	);
 	return {
-		captureFn: (): GameWorkerProtocolSchema.DiagnosticCapture => {
+		captureFx: Effect.gen(function* () {
+			const checkpoint = yield* session.readCheckpointFx;
 			const transition = session.getTransitionSnapshotFn();
 			const fatal = session.getFatalErrorFn();
 			const capturedAt = new Date(clock.currentTimeMillisUnsafe()).toISOString();
@@ -162,9 +170,7 @@ export const createGameWorkerDiagnosticsFx = Effect.fn("createGameWorkerDiagnost
 				14 * 1024,
 			);
 			return {
-				state: fromRuntimeFn({
-					runtime: transition.runtime,
-				}),
+				checkpoint,
 				text: formatGameIncidentTextBundleFn({
 					capturedAt,
 					runtime,
@@ -206,6 +212,6 @@ export const createGameWorkerDiagnosticsFx = Effect.fn("createGameWorkerDiagnost
 								}),
 							],
 			};
-		},
+		}),
 	} satisfies createGameWorkerDiagnosticsFx.Output;
 });

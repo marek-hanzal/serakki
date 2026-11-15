@@ -8,34 +8,44 @@ import { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readGameDetailViewFx } from "~/game-view/fx/readGameDetailViewFx";
 import { readGameBoardActorsFx } from "~/game-view/fx/readGameBoardActorsFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestConfig,
+	StudioTestUids as U,
+} from "~test/project-authoring/support/studioTestPayload";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 it("selects each live face in priority order from committed facts without changing Item state", () => {
+	const sickCondition = 1101;
+	const sickRules = 1102;
+	const nightCondition = 1111;
+	const nightRules = 1112;
+	const healthCounter = 1201;
+	const baseMaterial = 1301;
+	const sickMaterial = 1302;
+	const nightMaterial = 1303;
 	const item = ItemSchema.parse({
-		...studioTestConfig.items.water,
+		...studioTestConfig.items[U.water],
 		ui: "detail",
 		trigger: "open",
 
 		production: undefined,
 		artwork: {
-			materialUid: "base",
+			materialUid: baseMaterial,
 			scale: 0.8,
 			alternatives: [
 				{
-					conditionUid: "sick",
-					materialUid: "sick",
+					conditionUid: sickCondition,
+					materialUid: sickMaterial,
 				},
 				{
-					conditionUid: "night",
-					materialUid: "night",
+					conditionUid: nightCondition,
+					materialUid: nightMaterial,
 				},
 			],
 		},
 		counters: [
 			{
-				uid: "health",
+				uid: healthCounter,
 				initial: 10,
 				min: 0,
 				max: 10,
@@ -43,17 +53,17 @@ it("selects each live face in priority order from committed facts without changi
 		],
 		conditions: [
 			{
-				uid: "sick",
+				uid: sickCondition,
 				title: "Sick",
 				root: {
 					type: "group" as const,
 					operator: "and" as const,
-					uid: "sick",
+					uid: sickRules,
 					title: "Sick",
 					children: [
 						{
 							type: "counter",
-							counterUid: "health",
+							counterUid: healthCounter,
 							max: 2,
 						},
 					],
@@ -61,12 +71,12 @@ it("selects each live face in priority order from committed facts without changi
 				},
 			},
 			{
-				uid: "night",
+				uid: nightCondition,
 				title: "Night",
 				root: {
 					type: "group" as const,
 					operator: "and" as const,
-					uid: "night",
+					uid: nightRules,
 					title: "Night",
 					children: [
 						{
@@ -84,7 +94,7 @@ it("selects each live face in priority order from committed facts without changi
 		...studioTestConfig,
 		counters: [
 			{
-				uid: "health",
+				uid: healthCounter,
 				title: "Health",
 			},
 		],
@@ -92,21 +102,25 @@ it("selects each live face in priority order from committed facts without changi
 			[item.uid]: item,
 		},
 		materials: [
-			"base",
-			"sick",
-			"night",
-		].map((uid) => createTestMaterial(uid, `art:${uid}`)),
+			{
+				uid: baseMaterial,
+				artworkUid: 1401,
+				title: "base",
+			},
+			{
+				uid: sickMaterial,
+				artworkUid: 1402,
+				title: "sick",
+			},
+			{
+				uid: nightMaterial,
+				artworkUid: 1403,
+				title: "night",
+			},
+		].map(({ uid, artworkUid, title }) => createTestMaterial(uid, artworkUid, title)),
 		groups: [],
 	});
-	config.counters = [
-		{
-			uid: "health",
-			title: "Health",
-		},
-	];
-	const space = readSpaceInstanceIdFn({
-		spaceUid: "initial",
-	});
+	const space = 1;
 	const runtime = RuntimeSchema.parse({
 		time: 1200,
 		cheats: {
@@ -114,26 +128,41 @@ it("selects each live face in priority order from committed facts without changi
 			speedUpGameplay: false,
 		},
 		currentSpace: space,
-		spaceUidByInstance: {
-			[space]: "initial",
-		},
+		spaces: [
+			{
+				id: space,
+				ownerId: 0,
+				creatingDef: U.initial,
+				activeDef: U.initial,
+			},
+		],
 		items: [
-			1,
-			10,
-		].map((health, index) =>
+			{
+				id: 2,
+				revision: 3,
+				health: 1,
+				x: 0,
+			},
+			{
+				id: 4,
+				revision: 5,
+				health: 10,
+				x: 1,
+			},
+		].map(({ id, revision, health, x }) =>
 			RuntimeItemSchema.parse({
-				id: `wolf:${index}`,
-				revision: `revision:${index}`,
+				id,
+				revision,
 				item,
 				location: {
 					space,
 					position: {
-						x: index,
+						x,
 						y: 0,
 					},
 				},
 				counters: {
-					health: {
+					[healthCounter]: {
 						min: 0,
 						max: 10,
 						value: health,
@@ -161,12 +190,12 @@ it("selects each live face in priority order from committed facts without changi
 		]),
 	).toEqual([
 		[
-			"wolf:0",
-			"sick",
+			runtime.items[0]!.id,
+			sickMaterial,
 		],
 		[
-			"wolf:1",
-			"night",
+			runtime.items[1]!.id,
+			nightMaterial,
 		],
 	]);
 	const subject = runtime.items[0];
@@ -177,9 +206,9 @@ it("selects each live face in priority order from committed facts without changi
 			live.id === subject.id
 				? {
 						...live,
-						revision: "counter-updated",
+						revision: 6,
 						counters: {
-							health: {
+							[healthCounter]: {
 								min: 0,
 								max: 10,
 								value: 2,
@@ -219,7 +248,7 @@ it("selects each live face in priority order from committed facts without changi
 		items: runtime.items.map((live) => ({
 			...live,
 			counters: {
-				health: {
+				[healthCounter]: {
 					min: 0,
 					max: 10,
 					value: 10,
@@ -238,8 +267,8 @@ it("selects each live face in priority order from committed facts without changi
 		),
 	);
 	expect(changed.map(({ materialUid }) => materialUid)).toEqual([
-		"base",
-		"base",
+		baseMaterial,
+		baseMaterial,
 	]);
 	expect(changed.map(({ id }) => id)).toEqual(actors.map(({ id }) => id));
 	const removed = Effect.runSync(
@@ -253,6 +282,6 @@ it("selects each live face in priority order from committed facts without changi
 			},
 		}).pipe(Effect.provideService(GameConfigFx, config)),
 	);
-	expect(removed.materialUid).toBe("base");
+	expect(removed.materialUid).toBe(baseMaterial);
 	expect(runtime).toEqual(before);
 });

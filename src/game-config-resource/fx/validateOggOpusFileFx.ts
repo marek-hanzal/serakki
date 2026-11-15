@@ -7,7 +7,7 @@ const HeaderBytes = 256 * 1024;
 
 /** Validates bounded Ogg/Opus headers and the presence of one audio packet. */
 export const validateOggOpusFileFx = Effect.fn("validateOggOpusFileFx")(
-	(path: string, resourceUid: string) =>
+	(path: string, resourceUid: number) =>
 		Effect.tryPromise({
 			try: async () => {
 				const info = await stat(path);

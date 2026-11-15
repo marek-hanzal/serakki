@@ -12,7 +12,7 @@ export const createGameMediaUrlsFx = Effect.fn("createGameMediaUrlsFx")(
 				]),
 			);
 			return {
-				getFn: (uid: string): MediaUrl => {
+				getFn: (uid: number): MediaUrl => {
 					const url = urls.get(uid);
 					if (url === undefined) throw new Error(`Game resource ${uid} is unavailable.`);
 					return url;

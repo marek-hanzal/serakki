@@ -1,3 +1,4 @@
+import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
@@ -87,7 +88,7 @@ describe("Resource Authoring editStudioVisualFx: artwork", () => {
 					revision: project.revision + 1,
 					updatedAtMs: project.updatedAtMs + 1,
 					resources: project.resources.map((existing) =>
-						existing.uid === "item-water"
+						existing.uid === StudioTestUids.waterArtwork
 							? {
 									...existing,
 									title: resource.title,
@@ -103,7 +104,7 @@ describe("Resource Authoring editStudioVisualFx: artwork", () => {
 				type: "artwork",
 				title: "New water",
 				projectId: project.projectId,
-				resourceUid: "item-water",
+				resourceUid: StudioTestUids.waterArtwork,
 			}).pipe(
 				Effect.provideService(ProjectRepository, createRepository(replaceResourceFx)),
 				Effect.provideService(
@@ -142,11 +143,11 @@ describe("Resource Authoring editStudioVisualFx: artwork", () => {
 
 		expect(replaceResourceFx).toHaveBeenCalledWith(
 			expect.objectContaining({
-				resourceUid: "item-water",
+				resourceUid: StudioTestUids.waterArtwork,
 				expectedRevision: project.revision,
 				projectId: project.projectId,
 				resource: {
-					uid: "item-water",
+					uid: StudioTestUids.waterArtwork,
 					title: "New water",
 					type: "artwork",
 				},
@@ -183,7 +184,7 @@ describe("Resource Authoring editStudioVisualFx: artwork", () => {
 					type: "artwork",
 					title: "New water",
 					projectId: project.projectId,
-					resourceUid: "item-water",
+					resourceUid: StudioTestUids.waterArtwork,
 				}).pipe(
 					Effect.provideService(ProjectRepository, createRepository(replaceResourceFx)),
 					Effect.provideService(
@@ -231,8 +232,9 @@ describe("Resource Authoring editStudioVisualFx: artwork", () => {
 		).rejects.toThrow("changed from revision 2 to 3");
 		expect(replaceResourceFx).not.toHaveBeenCalled();
 		expect(registry.get(projectAtom)?.revision).toBe(project.revision);
-		expect(registry.get(projectAtom)?.config.itemById.get("water")?.artwork.materialUid).toBe(
-			"item-water",
-		);
+		expect(
+			registry.get(projectAtom)?.config.itemById.get(StudioTestUids.water)?.artwork
+				.materialUid,
+		).toBe(StudioTestUids.waterMaterial);
 	});
 });

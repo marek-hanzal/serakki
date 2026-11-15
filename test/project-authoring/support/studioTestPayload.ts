@@ -8,11 +8,29 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
+export const StudioTestUids = {
+	water: 101,
+	initial: 201,
+	room10: 202,
+	second: 203,
+	room3: 204,
+	third: 205,
+	remote: 206,
+	atmosphere: 301,
+	hero: 401,
+	waterArtwork: 402,
+	waterMaterial: 501,
+	daytime: 1001,
+	daytimeRuleSet: 1002,
+	nighttime: 1003,
+	nighttimeRuleSet: 1004,
+} as const;
+
 export const studioTestConfig = GameConfigSchema.parse({
 	groups: [],
 	counters: [],
 	materials: [
-		createTestMaterial("item-water", "item-water"),
+		createTestMaterial(StudioTestUids.waterMaterial, StudioTestUids.waterArtwork, "item-water"),
 	],
 	atmospheres: [
 		{
@@ -20,13 +38,13 @@ export const studioTestConfig = GameConfigSchema.parse({
 				shadowCapacity: 1,
 				phases: [],
 			},
-			uid: "atmosphere:default",
+			uid: StudioTestUids.atmosphere,
 			title: "Default",
 		},
 	],
 	cursors: {},
 	resources: {
-		hero: "hero",
+		hero: StudioTestUids.hero,
 	},
 	meta: {
 		id: "studio-test",
@@ -38,85 +56,90 @@ export const studioTestConfig = GameConfigSchema.parse({
 	},
 	spaces: [
 		{
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: StudioTestUids.atmosphere,
 			mask: [],
-			uid: "initial",
+			uid: StudioTestUids.initial,
 			title: "Initial",
 			width: 2,
 			height: 2,
 			board: [
 				{
-					itemUid: "water",
+					itemUid: StudioTestUids.water,
 					x: 0,
 					y: 0,
 				},
 			],
 		},
 		{
-			uid: "room-10",
+			uid: StudioTestUids.room10,
 			title: "room-10",
 			width: 2,
 			height: 2,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: StudioTestUids.atmosphere,
 			mask: [],
 			board: [],
 		},
 		{
-			uid: "second",
+			uid: StudioTestUids.second,
 			title: "second",
 			width: 2,
 			height: 2,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: StudioTestUids.atmosphere,
 			mask: [],
 			board: [],
 		},
 		{
-			uid: "room-3",
+			uid: StudioTestUids.room3,
 			title: "room-3",
 			width: 2,
 			height: 2,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: StudioTestUids.atmosphere,
 			mask: [],
 			board: [],
 		},
 		{
-			uid: "third",
+			uid: StudioTestUids.third,
 			title: "third",
 			width: 2,
 			height: 2,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: StudioTestUids.atmosphere,
 			mask: [],
 			board: [],
 		},
 		{
-			uid: "remote",
+			uid: StudioTestUids.remote,
 			title: "remote",
 			width: 2,
 			height: 2,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: StudioTestUids.atmosphere,
 			mask: [],
 			board: [],
 		},
 	],
 	start: {
 		time: 720,
-		currentSpaceUid: "initial",
+		currentSpaceUid: StudioTestUids.initial,
 		initialSpaceUids: [
-			"initial",
+			StudioTestUids.initial,
 		],
 	},
 
 	items: {
-		water: {
+		[StudioTestUids.water]: {
 			ui: "detail",
 			trigger: "open",
-			...timeConditions,
-			uid: "water",
+			...timeConditions({
+				daytime: StudioTestUids.daytime,
+				daytimeRuleSet: StudioTestUids.daytimeRuleSet,
+				nighttime: StudioTestUids.nighttime,
+				nighttimeRuleSet: StudioTestUids.nighttimeRuleSet,
+			}),
+			uid: StudioTestUids.water,
 			title: "Water",
 			description: "Water",
 			artwork: {
 				scale: 0.8,
-				materialUid: "item-water",
+				materialUid: StudioTestUids.waterMaterial,
 			},
 		},
 	},
@@ -128,12 +151,12 @@ export const studioTestPayload = {
 	config: studioTestConfig,
 	resources: [
 		{
-			uid: "hero",
+			uid: StudioTestUids.hero,
 			type: "image",
 			bytes: createTestAvifBytes(),
 		},
 		{
-			uid: "item-water",
+			uid: StudioTestUids.waterArtwork,
 			type: "artwork",
 			bytes: createAlternateTestAvifBytes(),
 		},
@@ -143,7 +166,7 @@ export const studioTestPayload = {
 /** Renderer/repository projection of the same fixture's prepared resource bodies. */
 export const studioTestResources = studioTestPayload.resources.map(({ uid, type, bytes }) => ({
 	uid,
-	title: uid,
+	title: uid === StudioTestUids.hero ? "hero" : "item-water",
 	type,
 	size: bytes.byteLength,
 	version: "1",

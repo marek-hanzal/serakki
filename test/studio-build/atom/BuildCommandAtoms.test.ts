@@ -1,3 +1,4 @@
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { StudioBoardGameResource as Board } from "~/studio-board/service/StudioBoardGameResource";
@@ -168,7 +169,7 @@ describe("BuildCommandAtoms", () => {
 					version: "1.0",
 					projectRevision: 3,
 					serakki: SerakkiAppVersion,
-					config: studioTestPayload.config,
+					config: compileGameConfigFn(studioTestPayload.config),
 				},
 				resources: studioTestResources.map(({ pack, ...resource }) => ({
 					...resource,
@@ -203,9 +204,9 @@ describe("BuildCommandAtoms", () => {
 					message: "The asset is not referenced by the project.",
 					path: [
 						"resources",
-						"unused-asset",
+						"9901",
 					],
-					resourceUid: "unused-asset",
+					resourceUid: 9901,
 				},
 			],
 		});

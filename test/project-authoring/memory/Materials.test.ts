@@ -8,7 +8,10 @@ import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { encodeGameConfigJsonFn } from "~/game-config/fn/encodeGameConfigJsonFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectCommitPayloadSchema";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestPayload,
+	StudioTestUids as U,
+} from "~test/project-authoring/support/studioTestPayload";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 
 it("publishes flat prepared textures with placement data and reuses them for uniform edits", async () => {
@@ -74,8 +77,9 @@ it("publishes flat prepared textures with placement data and reuses them for uni
 	const committed = await Effect.runPromise(Fiber.join(pending));
 	held = false;
 	const prepared = (await Effect.runPromise(repository.readProjectFx(initial.projectId)))!;
-	const uid = readMaterialBakeResourceUidFn(material.uid, "bloom");
-	expect(uid).toBe("item-water.material.bloom");
+	const uid = readMaterialBakeResourceUidFn(prepared.config.materials[0]!, "bloom");
+	expect(uid).toBeGreaterThan(0);
+	expect(uid).not.toBe(material.uid);
 	const body = repository.readResourcesFn().find((source) => source.identity.resourceUid === uid);
 	expect(body?.identity.version).toBeDefined();
 	expect(prepared.config.materials[0]?.baked?.bloom).toBeDefined();
@@ -87,7 +91,7 @@ it("publishes flat prepared textures with placement data and reuses them for uni
 		repository.upsertItemFx({
 			projectId: prepared.projectId,
 			expectedRevision: prepared.revision,
-			item: requireConfigItem(prepared.config, "water"),
+			item: requireConfigItem(prepared.config, U.water),
 		}),
 	);
 	expect(encodeGameConfigJsonFn(current.config)).toBe(canonical);
@@ -135,7 +139,7 @@ it("publishes flat prepared textures with placement data and reuses them for uni
 			config: {
 				...serializeGameConfigFn(current.config),
 				items: {},
-				spaces: current.config.spaces.map((space) => ({
+				spaces: serializeGameConfigFn(current.config).spaces.map((space) => ({
 					...space,
 					board: [],
 				})),
@@ -187,7 +191,7 @@ it("cancels an unaccepted pending bake without publishing a half-saved Material"
 	);
 });
 
-it("keeps an authored resource whose UID collides with a generated texture", async () => {
+it("keeps an authored resource when a retained numeric texture binding collides with its UID", async () => {
 	const repository = await Effect.runPromise(
 		createMemoryProjectRepositoryFx({
 			projects: [],
@@ -215,7 +219,7 @@ it("keeps an authored resource whose UID collides with a generated texture", asy
 				...studioTestPayload.resources,
 				{
 					...studioTestPayload.resources[1]!,
-					uid: "item-water.material.mask",
+					uid: 7001,
 				},
 			],
 		}),
@@ -226,7 +230,28 @@ it("keeps an authored resource whose UID collides with a generated texture", asy
 			repository.replaceConfigFx({
 				projectId: initial.projectId,
 				expectedRevision: initial.revision,
-				config: studioTestPayload.config,
+				config: {
+					...studioTestPayload.config,
+					materials: studioTestPayload.config.materials.map((material) => ({
+						...material,
+						baked: {
+							resources: {
+								mask: 7001,
+							},
+							alphaBounds: {
+								left: 0,
+								top: 0,
+								right: 1,
+								bottom: 1,
+							},
+							mask: {
+								width: 1,
+								height: 1,
+								padding: 0,
+							},
+						},
+					})),
+				},
 			}),
 		),
 	).rejects.toThrow("Material preparation failed");

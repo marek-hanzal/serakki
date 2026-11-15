@@ -13,6 +13,7 @@ import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/cr
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import {
+	StudioTestUids as U,
 	studioTestResources,
 	studioTestPayload,
 } from "~test/project-authoring/support/studioTestPayload";
@@ -100,7 +101,7 @@ describe("Studio Board createStudioBoardGameFx", () => {
 		await game.requestFn({
 			op: "cheat.spawnItem",
 			payload: {
-				itemUid: "water",
+				itemUid: U.water,
 				origin: {
 					space: game.getStatusFn().currentSpace,
 					position: {
@@ -135,7 +136,7 @@ describe("Studio Board createStudioBoardGameFx", () => {
 			event: "session-ended",
 			sessionId: game.diagnosticSessionId,
 		});
-		expect(() => game.getResourceUrlFn("item-water")).toThrow("unavailable");
+		expect(() => game.getResourceUrlFn(U.waterArtwork)).toThrow("unavailable");
 		expect(game.getStatusFn().lifecycle).toBe("closed");
 		await expect(
 			game.requestFn({

@@ -1,7 +1,9 @@
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 /** Detaches a complete Config with stable object fields, preserving authored lists and UID catalogs. */
-export const normalizeGameConfigFn = (config: GameConfigSchema.Type): GameConfigSchema.Type => {
+export const normalizeGameConfigFn = <Config extends GameConfigSchema.Type>(
+	config: Config,
+): Config => {
 	const normalized = structuredClone(config);
 	const objects: object[] = [
 		normalized,

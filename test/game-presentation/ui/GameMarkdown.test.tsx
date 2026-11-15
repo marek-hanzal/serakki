@@ -7,22 +7,24 @@ import { GameMarkdown } from "~/game-presentation/ui/GameMarkdown";
 import { makeResource } from "~test/installed-game/service/GameEngineResourceFx.test/fixture";
 
 it("resolves Markdown images only through the exact Game's matching visual resources", () => {
-	const getResourceUrlFn = vi.fn((uid: string) => `/media/${encodeURIComponent(uid)}.avif`);
+	const getResourceUrlFn = vi.fn(
+		(uid: number) => `/media/${encodeURIComponent(String(uid))}.avif`,
+	);
 	const game = {
 		...makeResource({
 			packageId: "markdown-game",
 		}).game,
 		resources: [
 			{
-				uid: "portrait exact",
+				uid: 6101,
 				type: "artwork" as const,
 			},
 			{
-				uid: "map",
+				uid: 6102,
 				type: "image" as const,
 			},
 			{
-				uid: "track",
+				uid: 6103,
 				type: "music" as const,
 			},
 		],
@@ -33,11 +35,11 @@ it("resolves Markdown images only through the exact Game's matching visual resou
 		<GameEngineContext value={game}>
 			<GameMarkdown>
 				{[
-					"![Portrait](artwork:portrait%20exact)",
-					"![Map][map]\n\n[map]: image:map",
-					"![Missing map](image:missing)",
-					"![Wrong type](image:track)",
-					"`![Code](image:map)` [Link](image:map)",
+					"![Portrait](artwork:6101)",
+					"![Map][map]\n\n[map]: image:6102",
+					"![Missing map](image:999991)",
+					"![Wrong type](image:6103)",
+					"`![Code](image:6102)` [Link](image:6102)",
 				].join("\n\n")}
 			</GameMarkdown>
 		</GameEngineContext>,
@@ -47,8 +49,8 @@ it("resolves Markdown images only through the exact Game's matching visual resou
 			image.getAttribute("src"),
 		),
 	).toEqual([
-		"/media/portrait%20exact.avif",
-		"/media/map.avif",
+		"/media/6101.avif",
+		"/media/6102.avif",
 	]);
 	expect(
 		Array.from(host.querySelectorAll('[data-ui="MissingMarkdownResource"]')).map(
@@ -59,9 +61,9 @@ it("resolves Markdown images only through the exact Game's matching visual resou
 		"Wrong type",
 	]);
 	expect(getResourceUrlFn.mock.calls.map(([uid]) => uid)).toEqual([
-		"portrait exact",
-		"map",
+		6101,
+		6102,
 	]);
-	expect(host.querySelector("code")?.textContent).toBe("![Code](image:map)");
+	expect(host.querySelector("code")?.textContent).toBe("![Code](image:6102)");
 	expect(host.querySelector("a")?.getAttribute("href")).toBe("");
 });

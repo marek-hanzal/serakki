@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { QueueTestUids as U } from "../fx/readGameBoardActorsFx.queue.test/fixture";
 import { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { captureGamePresentationFactsFn } from "~/game-view/fn/captureGamePresentationFactsFn";
 import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
@@ -13,6 +14,12 @@ it("retains the exact movement contact when Apply/Receive retires the target bef
 		},
 	};
 	const transition = CommittedTransitionSchema.parse({
+		random: [
+			1,
+			2,
+			3,
+			4,
+		],
 		sequence: 8,
 		previousRuntime: runtime,
 		runtime,
@@ -23,10 +30,10 @@ it("retains the exact movement contact when Apply/Receive retires the target bef
 				space: runtime.currentSpace,
 				sourceItemId: owner.id,
 				sourceItemUid: owner.item.uid,
-				targetItemId: "retired-target",
-				targetItemUid: "supply",
+				targetItemId: 10,
+				targetItemUid: U.supply,
 				targetLocation,
-				interactionUid: "receive:source",
+				interactionUid: 208,
 				on: "receive",
 			},
 		],
@@ -45,8 +52,8 @@ it("retains the exact movement contact when Apply/Receive retires the target bef
 			location: owner.location,
 		},
 		target: {
-			itemId: "retired-target",
-			itemUid: "supply",
+			itemId: 10,
+			itemUid: U.supply,
 			location: targetLocation,
 		},
 	});
@@ -54,6 +61,12 @@ it("retains the exact movement contact when Apply/Receive retires the target bef
 
 it("captures a watched zero-duration start even when no active Job survives the publication", () => {
 	const transition = CommittedTransitionSchema.parse({
+		random: [
+			1,
+			2,
+			3,
+			4,
+		],
 		sequence: 9,
 		previousRuntime: runtime,
 		runtime: {
@@ -64,7 +77,7 @@ it("captures a watched zero-duration start even when no active Job survives the 
 			{
 				type: "job:started",
 				space: runtime.currentSpace,
-				jobId: "instant",
+				jobId: 11,
 				ownerItemId: owner.id,
 				itemUid: owner.item.uid,
 				productionUid: activeProductionUid,
@@ -72,7 +85,7 @@ it("captures a watched zero-duration start even when no active Job survives the 
 			{
 				type: "job:completed",
 				space: runtime.currentSpace,
-				jobId: "instant",
+				jobId: 11,
 				ownerItemId: owner.id,
 				itemUid: owner.item.uid,
 				productionUid: activeProductionUid,
@@ -87,7 +100,7 @@ it("captures a watched zero-duration start even when no active Job survives the 
 	expect(
 		captureGamePresentationFactsFn({
 			transition,
-			detailOwnerItemId: "another",
+			detailOwnerItemId: 12,
 		}).facts.every((fact) => fact.kind === "audio"),
 	).toBe(true);
 	const result = captureGamePresentationFactsFn({

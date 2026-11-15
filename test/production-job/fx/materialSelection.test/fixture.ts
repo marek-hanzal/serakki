@@ -1,14 +1,13 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids } from "~test/production-job/support/jobTestConfig";
 
-export const target = {
-	ownerItemId: "owner",
-	productionUid: "work",
-	inputIndex: 0,
-};
+export const MaterialSelectionUids = {
+	work: 201,
+	small: 202,
+	observe: 701,
+	nighttime: 1003,
+} as const;
 
 export const createConfigFn = (quantity: number) => {
 	const base = createJobTestConfig(2_000);
@@ -16,14 +15,13 @@ export const createConfigFn = (quantity: number) => {
 		...base,
 		items: {
 			...base.items,
-			forge: {
-				...timeConditions,
-				...base.items.forge,
+			[JobTestUids.forge]: {
+				...base.items[JobTestUids.forge],
 
 				production: {
 					lines: [
 						{
-							...base.items.forge.production!.lines[0],
+							...base.items[JobTestUids.forge].production!.lines[0],
 							input: [
 								{
 									type: "materials",
@@ -32,18 +30,18 @@ export const createConfigFn = (quantity: number) => {
 										distance: "far",
 										selector: {
 											type: "item",
-											itemUid: "water",
+											itemUid: JobTestUids.water,
 										},
 									},
 								},
 							],
-							uid: "work",
+							uid: MaterialSelectionUids.work,
 							runWhile: undefined,
 							runtimeMs: 2000,
 							ui: "default",
 						},
 						{
-							uid: "small",
+							uid: MaterialSelectionUids.small,
 							title: "Small recipe",
 							input: [
 								{
@@ -53,7 +51,7 @@ export const createConfigFn = (quantity: number) => {
 										distance: "far",
 										selector: {
 											type: "item",
-											itemUid: "water",
+											itemUid: JobTestUids.water,
 										},
 									},
 								},
@@ -73,30 +71,20 @@ export const createConfigFn = (quantity: number) => {
 
 export const spawnOwnerFx = () =>
 	spawnItemFx({
-		id: target.ownerItemId,
-		itemUid: "forge",
-		location: {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			position: {
-				x: 0,
-				y: 0,
-			},
+		itemUid: JobTestUids.forge,
+		spaceUid: JobTestUids.home,
+		position: {
+			x: 0,
+			y: 0,
 		},
 	});
 
-export const spawnWaterFx = (id: string, x = 1) =>
+export const spawnWaterFx = (x = 1) =>
 	spawnItemFx({
-		id,
-		itemUid: "water",
-		location: {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			position: {
-				x,
-				y: 0,
-			},
+		itemUid: JobTestUids.water,
+		spaceUid: JobTestUids.home,
+		position: {
+			x,
+			y: 0,
 		},
 	});

@@ -2,7 +2,6 @@ import { Deferred, Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import { flushMicrotasks, item, mountController } from "./MainDragController.test/fixture";
-
 const submitFx = (mounted: ReturnType<typeof mountController>, interactionId = 1) =>
 	mounted.dropSubmission.submitFx({
 		actor: mounted.actor,

@@ -24,9 +24,11 @@ import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { SpaceSectionOptions } from "~/space-authoring/constant/SpaceSectionOptions";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 
-interface SpaceFormProps extends useSpaceFormNavigation.Props {}
+interface SpaceFormProps extends useSpaceFormNavigation.Props {
+	readonly newUid?: number;
+}
 
-export const SpaceForm = ({ space, section }: SpaceFormProps) => {
+export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 	const studioEntry = useStudioEntry();
 
 	const { onSavedFn, discardFn } = useSpaceFormNavigation({
@@ -34,6 +36,7 @@ export const SpaceForm = ({ space, section }: SpaceFormProps) => {
 		section,
 	});
 	const controller = useSpaceFormController({
+		newUid,
 		space,
 		onSavedFn,
 	});

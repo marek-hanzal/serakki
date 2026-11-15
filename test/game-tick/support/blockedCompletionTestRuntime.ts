@@ -1,18 +1,35 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Effect } from "effect";
 
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
-export const blockedCompletionOwnerId = "runtime:blocked-forge";
-export const freeCompletionOwnerId = "runtime:free-forge";
-
+export const BlockedCompletionTestUids = {
+	blocker: 201,
+	ingot: 202,
+	blockedForge: 203,
+	freeForge: 204,
+	blockedLine: 301,
+	freeLine: 302,
+} as const;
+const B = BlockedCompletionTestUids;
+const conditionsFn = (item: ItemSchema.Type, firstUid: number) =>
+	item.conditions.map((condition, index) => ({
+		...condition,
+		uid: firstUid + index * 2,
+		root:
+			condition.root.type === "group"
+				? {
+						...condition.root,
+						uid: firstUid + index * 2 + 1,
+					}
+				: condition.root,
+	}));
 export const createBlockedCompletionTestConfig = () => {
 	const base = createJobTestConfig();
-	const forge = base.items.forge;
+	const forge = base.items[U.forge];
 	const line = forge.production!.lines[0];
 	if (line === undefined) throw new Error("Expected producer line fixture.");
 
@@ -24,24 +41,24 @@ export const createBlockedCompletionTestConfig = () => {
 		},
 		items: {
 			...base.items,
-			blocker: {
-				...timeConditions,
-				...base.items.tool,
-				uid: "blocker",
+			[B.blocker]: {
+				...base.items[U.tool],
+				conditions: conditionsFn(base.items[U.tool], 5001),
+				uid: B.blocker,
 				title: "Blocker",
 				description: "Occupies board delivery capacity.",
 			},
-			ingot: {
-				...timeConditions,
-				...base.items.tool,
-				uid: "ingot",
+			[B.ingot]: {
+				...base.items[U.tool],
+				conditions: conditionsFn(base.items[U.tool], 5101),
+				uid: B.ingot,
 				title: "Ingot",
 				description: "Blocked forge outcome.",
 			},
-			blockedForge: {
-				...timeConditions,
+			[B.blockedForge]: {
 				...forge,
-				uid: "blockedForge",
+				conditions: conditionsFn(forge, 5201),
+				uid: B.blockedForge,
 				title: "Blocked forge",
 				description: "Cannot deliver while capacity is full.",
 				production: {
@@ -50,7 +67,7 @@ export const createBlockedCompletionTestConfig = () => {
 						{
 							...forge.production!.lines[0],
 							...line,
-							runWhile: "condition:daytime",
+							runWhile: 5201,
 							outcome: {
 								type: "roll-set",
 								sets: [
@@ -63,7 +80,7 @@ export const createBlockedCompletionTestConfig = () => {
 													{
 														subject: "item" as const,
 														type: "item" as const,
-														itemUid: "ingot",
+														itemUid: B.ingot,
 														quantity: {
 															min: 1,
 															max: 1,
@@ -76,15 +93,15 @@ export const createBlockedCompletionTestConfig = () => {
 									},
 								],
 							},
-							uid: "line:blocked-forge:run",
+							uid: B.blockedLine,
 						},
 					],
 				},
 			},
-			freeForge: {
-				...timeConditions,
+			[B.freeForge]: {
 				...forge,
-				uid: "freeForge",
+				conditions: conditionsFn(forge, 5301),
+				uid: B.freeForge,
 				title: "Free forge",
 				description: "Completes without delivery placement.",
 
@@ -100,7 +117,7 @@ export const createBlockedCompletionTestConfig = () => {
 								type: "sequence",
 								outcome: [],
 							},
-							uid: "line:free-forge:run",
+							uid: B.freeLine,
 						},
 					],
 				},
@@ -113,89 +130,67 @@ export const createBlockedCompletionTestConfig = () => {
 export const prepareBlockedCompletionRuntimeFx = Effect.fn("prepareBlockedCompletionRuntimeFx")(
 	function* () {
 		const blockedOwner = yield* spawnItemFx({
-			id: blockedCompletionOwnerId,
-			itemUid: "blockedForge",
-			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				position: {
-					x: 0,
-					y: 0,
-				},
+			itemUid: B.blockedForge,
+			spaceUid: U.home,
+			position: {
+				x: 0,
+				y: 0,
 			},
 		});
 		const freeOwner = yield* spawnItemFx({
-			id: freeCompletionOwnerId,
-			itemUid: "freeForge",
-			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				position: {
-					x: 1,
-					y: 0,
-				},
+			itemUid: B.freeForge,
+			spaceUid: U.home,
+			position: {
+				x: 1,
+				y: 0,
 			},
 		});
 		for (let index = 0; index < 3; index += 1) {
 			yield* spawnItemFx({
-				id: `runtime:blocked-water:${index}`,
-				itemUid: "water",
-				location: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					position: {
-						x: index + 2,
-						y: 0,
-					},
+				itemUid: U.water,
+				spaceUid: U.home,
+				position: {
+					x: index + 2,
+					y: 0,
 				},
 			});
 		}
-		yield* spawnItemFx({
-			id: "runtime:blocked-tool",
-			itemUid: "tool",
-			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				position: {
-					x: 3,
-					y: 1,
-				},
+		const tool = yield* spawnItemFx({
+			itemUid: U.tool,
+			spaceUid: U.home,
+			position: {
+				x: 3,
+				y: 1,
 			},
 		});
 
 		yield* startLineFx({
 			ownerItemId: blockedOwner.id,
-			productionUid: "line:blocked-forge:run",
+			productionUid: B.blockedLine,
 		});
 		yield* startLineFx({
 			ownerItemId: freeOwner.id,
-			productionUid: "line:free-forge:run",
+			productionUid: B.freeLine,
 		});
 
-		let blockerIndex = 0;
 		for (let y = 0; y < 2; y += 1) {
 			for (let x = 0; x < 5; x += 1) {
 				if (y === 0 && (x === 0 || x === 1)) continue;
 				if (y === 1 && x === 3) continue;
 				yield* spawnItemFx({
-					id: `runtime:completion-blocker:${blockerIndex}`,
-					itemUid: "blocker",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x,
-							y,
-						},
+					itemUid: B.blocker,
+					spaceUid: U.home,
+					position: {
+						x,
+						y,
 					},
 				});
-				blockerIndex += 1;
 			}
 		}
+		return {
+			blockedOwner,
+			freeOwner,
+			tool,
+		};
 	},
 );

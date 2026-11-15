@@ -12,15 +12,18 @@ import {
 it("retains authored group selectors separately from expanded definition membership and outputs", async () => {
 	const selector = {
 		type: "group",
-		groupUid: "Pigments",
+		groupUid: 7201,
 	};
 	const config = prepareGameConfigFn(
 		configFn(
 			{
-				A: itemFn("A", {
+				101: itemFn(101, {
+					title: "A",
 					production: {
 						lines: [
-							lineFn("L", {
+							lineFn(501, {
+								title: "L",
+								description: "L",
 								input: [
 									{
 										type: "materials",
@@ -33,7 +36,7 @@ it("retains authored group selectors separately from expanded definition members
 								],
 								outcome: {
 									type: "roll",
-									roll: outputFn("D").sets[0].roll,
+									roll: outputFn(104).sets[0].roll,
 								},
 							}),
 						].map((line) => ({
@@ -45,7 +48,7 @@ it("retains authored group selectors separately from expanded definition members
 					},
 					interactions: [
 						{
-							uid: "interaction:f80e11681e372cb23b14dcc7",
+							uid: 9001,
 							on: "apply" as const,
 							selector: selector,
 							dragged: {
@@ -79,7 +82,7 @@ it("retains authored group selectors separately from expanded definition members
 												outcome: [
 													{
 														type: "replace",
-														itemUid: "D",
+														itemUid: 104,
 													},
 												],
 											},
@@ -90,22 +93,26 @@ it("retains authored group selectors separately from expanded definition members
 						},
 					],
 				}),
-				B: itemFn("B", {
+				102: itemFn(102, {
+					title: "B",
 					groups: [
-						"Pigments",
+						7201,
 					],
 				}),
-				C: itemFn("C", {
+				103: itemFn(103, {
+					title: "C",
 					groups: [
-						"Pigments",
+						7201,
 					],
 				}),
-				D: itemFn("D"),
+				104: itemFn(104, {
+					title: "D",
+				}),
 			},
 			{
 				groups: [
 					{
-						uid: "Pigments",
+						uid: 7201,
 						title: "Pigments",
 					},
 				],
@@ -139,19 +146,19 @@ it("retains authored group selectors separately from expanded definition members
 			(SELECT count(*) FROM graph_operations) AS operations,
 			(SELECT count(*) FROM outcomes) AS outcomes,
  (SELECT count(*) FROM outcomes WHERE outcome_form='roll') AS direct_outcomes,
- (SELECT outcome_form FROM lines WHERE uid='L') AS line_outcome_form,
- (SELECT json_extract(json,'$.outcome.type') FROM lines WHERE uid='L') AS authored_outcome_form
+ (SELECT outcome_form FROM lines WHERE uid=501) AS line_outcome_form,
+ (SELECT json_extract(json,'$.outcome.type') FROM lines WHERE uid=501) AS authored_outcome_form
 			FROM line_inputs i CROSS JOIN interactions m`,
 			}),
 		);
 		expect(JSON.parse(result)).toEqual({
 			selector_type: "group",
 			item_uid: null,
-			group_uid: "Pigments",
+			group_uid: 7201,
 			distance: "close",
 			interaction_selector_type: "group",
 			selector_item_uid: null,
-			selector_group_uid: "Pigments",
+			selector_group_uid: 7201,
 			interaction_on: "apply",
 			memberships: 2,
 			inputs: 1,
@@ -169,36 +176,36 @@ it("retains authored group selectors separately from expanded definition members
 				kind: "query",
 				format: "jsonl",
 				params: [
-					"Pigments",
+					7201,
 				],
 				query: "SELECT item_uid,membership_index,source_json FROM item_groups WHERE group_uid=? ORDER BY item_uid",
 			}),
 		);
 		expect(members.split("\n").map((row) => JSON.parse(row))).toEqual([
 			{
-				item_uid: "B",
+				item_uid: 102,
 				membership_index: 0,
 				source_json: JSON.stringify([
 					"items",
-					"B",
+					102,
 					"groups",
 					0,
 				]),
 			},
 			{
-				item_uid: "C",
+				item_uid: 103,
 				membership_index: 0,
 				source_json: JSON.stringify([
 					"items",
-					"C",
+					103,
 					"groups",
 					0,
 				]),
 			},
 		]);
 		const itemById = new Map(config.itemById);
-		const item = itemById.get("A")!;
-		itemById.set("A", {
+		const item = itemById.get(101)!;
+		itemById.set(101, {
 			...item,
 			interactions: [
 				{
@@ -222,7 +229,7 @@ it("retains authored group selectors separately from expanded definition members
 						itemById,
 						groups: [
 							{
-								uid: "Pigments",
+								uid: 7201,
 								title: "Pigments",
 							},
 						],

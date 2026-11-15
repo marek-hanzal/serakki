@@ -5,7 +5,6 @@ use crate::action_line_failure::ActionLineFailure;
 use crate::atmosphere_failure::AtmosphereFailure;
 use crate::cheat_item_failure::CheatCommand;
 use crate::condition_failure::ConditionFailure;
-use crate::identity_replay_failure::IdentityReplayFailure;
 use crate::interaction_failure::{InteractionBranch, InteractionFailure};
 use crate::line_run_failure::LineRunFailure;
 use crate::outcome_result::{
@@ -57,7 +56,7 @@ fn block_data(reason: &OutcomeBlockReason) -> Value {
                         "conditionUid": condition.condition_uid,
                         "ruleSetUid": condition.rule_set_uid,
                         "ruleIndex": condition.rule_index,
-                        "hint": condition.hint,
+                        "hasHint": condition.has_hint,
                     })),
                 },
             }),
@@ -163,7 +162,7 @@ pub enum DomainError {
         item_count: usize,
     },
     ActionLineUnavailable {
-        owner_item_id: String,
+        owner_item_id: u64,
         reason: ActionLineFailure,
     },
     CheatModeDisabled {
@@ -173,61 +172,58 @@ pub enum DomainError {
         reason: &'static str,
     },
     BoardItemReferenceConflict {
-        item_id: String,
+        item_id: u64,
     },
     RevisionConflict {
-        item_id: String,
-        expected_revision: String,
-        actual_revision: String,
+        item_id: u64,
+        expected_revision: u64,
+        actual_revision: u64,
     },
     InteractionSameItem,
     InteractionRuleNotFound,
-    IdentityReplay {
-        reason: IdentityReplayFailure,
-    },
     ItemNotFound {
-        item_id: Option<String>,
-        item_uid: Option<String>,
+        item_id: Option<u64>,
+        item_uid: Option<u32>,
     },
     ProductionLineNotFound {
-        item_id: String,
-        production_uid: String,
+        item_id: u64,
+        production_uid: u32,
     },
     CounterMissing {
-        item_id: Option<String>,
-        counter_uid: String,
+        item_id: Option<u64>,
+        counter_uid: u32,
     },
     ConditionEvaluation {
-        definitions_uid: String,
-        subject_item_id: String,
-        condition_uid: String,
-        rule_set_uid: Option<String>,
+        definitions_uid: u32,
+        subject_item_id: u64,
+        condition_uid: u32,
+        rule_set_uid: Option<u32>,
         rule_index: Option<usize>,
         reason: ConditionFailure,
     },
     OutcomeContextMissing {
-        item_id: String,
+        item_id: u64,
         reason: OutcomeContextFailure,
     },
     OrderReference {
-        item_uid: String,
-        production_uid: String,
+        item_uid: u32,
+        production_uid: u32,
     },
     AtmosphereTransition {
-        space: String,
-        atmosphere_uid: String,
+        space: u64,
+        atmosphere_uid: u32,
         reason: AtmosphereFailure,
     },
     JobNotFound {
-        job_id: String,
+        job_id: u64,
     },
     JobNotReady {
-        job_id: String,
+        job_id: u64,
         remaining_ms: u64,
     },
     LineRunUnavailable {
-        owner_item_id: String,
-        production_uid: String,
+        owner_item_id: u64,
+        production_uid: u32,
         reason: LineRunFailure,
     },
     Blocked(OutcomeBlockReason),
@@ -288,7 +284,6 @@ impl EngineError {
                 DomainError::CheatModeDisabled { .. } => ErrorCode::CheatsDisabled,
                 DomainError::BoardItemReferenceConflict { .. }
                 | DomainError::RevisionConflict { .. } => ErrorCode::StaleReference,
-                DomainError::IdentityReplay { .. } => ErrorCode::UnsupportedOperation,
                 DomainError::ItemNotFound { .. }
                 | DomainError::Blocked(OutcomeBlockReason::ItemHeld { .. }) => {
                     ErrorCode::OwnerUnavailable
@@ -339,7 +334,6 @@ impl EngineError {
                 DomainError::RevisionConflict { .. } => "RevisionConflictError",
                 DomainError::InteractionSameItem => "InteractionSameItemError",
                 DomainError::InteractionRuleNotFound => "InteractionRuleNotFoundError",
-                DomainError::IdentityReplay { .. } => "IdentityReplayError",
                 DomainError::ItemNotFound { .. } => "ItemNotFoundError",
                 DomainError::ProductionLineNotFound { .. } => "ProductionLineNotFoundError",
                 DomainError::CounterMissing { .. } => "CounterEvaluationError",
@@ -384,14 +378,6 @@ impl EngineError {
             }
             DomainError::BoardItemReferenceConflict { item_id } => json!({ "itemId": item_id }),
             DomainError::RevisionConflict { item_id, .. } => json!({ "entityId": item_id }),
-            DomainError::IdentityReplay { reason } => match reason {
-                IdentityReplayFailure::Exhausted { consumed, provided } => json!({
-                    "reason": "exhausted", "consumed": consumed, "provided": provided,
-                }),
-                IdentityReplayFailure::Unused { consumed, provided } => json!({
-                    "reason": "unused", "consumed": consumed, "provided": provided,
-                }),
-            },
             DomainError::ExactPlacementUnavailable { reason } => json!({ "reason": reason }),
             DomainError::ItemNotFound { item_id, item_uid } => {
                 json!({ "itemId": item_id, "itemUid": item_uid })

@@ -1,5 +1,4 @@
 import { startFx } from "~/game-start/fx/startFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -8,17 +7,15 @@ import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
 import { spawnCheatItemFx } from "~/game-cheat/fx/spawnCheatItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 describe("Cheat item spawning", () => {
 	it("uses ordinary nearest-free Drop from occupied, masked and outside anchors and rolls back a full Board", () => {
 		const config = createJobTestConfig();
-		const space = readSpaceInstanceIdFn({
-			spaceUid: "home",
-		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* startFx();
+				const space = (yield* readRuntimeFx()).currentSpace;
 				const locations = [];
 				for (const position of [
 					{
@@ -39,7 +36,7 @@ describe("Cheat item spawning", () => {
 					},
 				]) {
 					const plan = yield* spawnCheatItemFx({
-						itemUid: "water",
+						itemUid: U.water,
 						origin: {
 							space,
 							position,
@@ -49,12 +46,12 @@ describe("Cheat item spawning", () => {
 				}
 				for (let remaining = 5; remaining > 0; remaining -= 1)
 					yield* spawnCheatItemFx({
-						itemUid: "water",
+						itemUid: U.water,
 					});
 				const beforeFull = yield* readRuntimeFx();
 				const full = yield* Effect.result(
 					spawnCheatItemFx({
-						itemUid: "water",
+						itemUid: U.water,
 						origin: {
 							space,
 							position: {
@@ -66,6 +63,7 @@ describe("Cheat item spawning", () => {
 				);
 				return {
 					locations,
+					space,
 					beforeFull,
 					full,
 					afterFull: yield* readRuntimeFx(),
@@ -88,6 +86,7 @@ describe("Cheat item spawning", () => {
 				}),
 			),
 		);
+		const { space } = result;
 		expect(result.locations).toEqual([
 			{
 				space,
@@ -135,7 +134,7 @@ describe("Cheat item spawning", () => {
 				const before = yield* readRuntimeFx();
 				const disabled = yield* Effect.result(
 					spawnCheatItemFx({
-						itemUid: "water",
+						itemUid: U.water,
 					}),
 				);
 				const afterDisabled = yield* readRuntimeFx();
@@ -143,7 +142,7 @@ describe("Cheat item spawning", () => {
 					cheatsEnabled = true;
 				}).pipe(Effect.andThen(markCheatsEnabledFx()));
 				const placement = yield* spawnCheatItemFx({
-					itemUid: "water",
+					itemUid: U.water,
 				});
 				const afterSpawn = yield* readRuntimeFx();
 				return {
@@ -172,7 +171,7 @@ describe("Cheat item spawning", () => {
 		expect(result.afterSpawn.items).toContainEqual(
 			expect.objectContaining({
 				item: expect.objectContaining({
-					uid: "water",
+					uid: U.water,
 				}),
 			}),
 		);
@@ -188,10 +187,10 @@ describe("Cheat item spawning", () => {
 					cheatsEnabled = true;
 				}).pipe(Effect.andThen(markCheatsEnabledFx()));
 				yield* spawnCheatItemFx({
-					itemUid: "water",
+					itemUid: U.water,
 				});
 				const spawnedRuntime = yield* readRuntimeFx();
-				const spawned = spawnedRuntime.items.find((item) => item.item.uid === "water");
+				const spawned = spawnedRuntime.items.find((item) => item.item.uid === U.water);
 				if (spawned === undefined) return yield* Effect.die("Expected spawned Cheat item.");
 				yield* Effect.sync(() => {
 					cheatsEnabled = false;

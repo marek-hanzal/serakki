@@ -4,7 +4,7 @@ import type { useStudioSelectController } from "~/studio-control/ui/useStudioSel
 
 import type { StudioValueControlProps } from "~/studio-control/type/StudioValueControlProps";
 
-export const StudioChoiceControl = <Value extends string>({
+export const StudioChoiceControl = <Value extends string | number>({
 	description,
 	disabled = false,
 	error,

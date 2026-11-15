@@ -1,3 +1,4 @@
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { Effect } from "effect";
@@ -34,6 +35,9 @@ export const studioProjectIpcProject = {
 	resources: studioTestResources,
 };
 
+const compiledBuildConfig = compileGameConfigFn(
+	serializeGameConfigFn(studioProjectIpcProject.config),
+);
 export const studioProjectIpcBuild = {
 	version: formatVersionFn(studioProjectIpcProject.version),
 	projectId: studioProjectIpcProject.projectId,
@@ -47,7 +51,7 @@ export const studioProjectIpcBuild = {
 		serakki: studioTestPayload.serakki,
 		projectRevision: studioProjectIpcProject.revision,
 		config: {
-			...serializeGameConfigFn(studioProjectIpcProject.config),
+			...compiledBuildConfig,
 			meta: {
 				...studioProjectIpcProject.config.meta,
 				id: studioProjectIpcProject.projectId,
@@ -67,7 +71,7 @@ export const studioProjectIpcBuild = {
 };
 
 export const studioProjectIpcNote = {
-	noteId: "note-one",
+	noteId: 7001,
 	projectId: studioProjectIpcProject.projectId,
 	content: "A project note",
 	itemUids: [],

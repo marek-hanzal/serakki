@@ -1,0 +1,120 @@
+/** Palette phases retain IDs 1..8; every other authored definition and media resource has its own ID. */
+export const TutorialUid = {
+	item: {
+		axe: {
+			uid: 101,
+			material: 201,
+			artwork: 301,
+			mask: 401,
+		},
+		log: {
+			uid: 102,
+			material: 202,
+			artwork: 302,
+			mask: 402,
+		},
+		wood: {
+			uid: 103,
+			material: 203,
+			artwork: 303,
+			mask: 403,
+		},
+		flint: {
+			uid: 104,
+			material: 204,
+			artwork: 304,
+			mask: 404,
+		},
+		camp: {
+			uid: 105,
+			material: 205,
+			artwork: 305,
+			mask: 405,
+		},
+		fire: {
+			uid: 106,
+			material: 206,
+			artwork: 306,
+			mask: 406,
+		},
+		puppy: {
+			uid: 107,
+			material: 207,
+			artwork: 307,
+			mask: 407,
+		},
+		pillow: {
+			uid: 108,
+			material: 208,
+			artwork: 308,
+			mask: 408,
+		},
+		playfulPuppy: {
+			uid: 109,
+			material: 209,
+			artwork: 309,
+			mask: 409,
+		},
+		fluff: {
+			uid: 110,
+			material: 210,
+			artwork: 310,
+			mask: 410,
+		},
+		workshop: {
+			uid: 111,
+			material: 211,
+			artwork: 311,
+			mask: 411,
+		},
+		stone: {
+			uid: 112,
+			material: 212,
+			artwork: 312,
+			mask: 412,
+		},
+		woodlandPortal: {
+			uid: 113,
+			material: 213,
+			artwork: 313,
+			mask: 413,
+		},
+		returnPortal: {
+			uid: 114,
+			material: 214,
+			artwork: 314,
+			mask: 414,
+		},
+		fawn: {
+			uid: 115,
+			material: 215,
+			artwork: 315,
+			mask: 415,
+		},
+	},
+	heroImage: 316,
+	space: {
+		axe: 501,
+		fire: 502,
+		puppy: 503,
+		puppyPlay: 504,
+		production: 505,
+		portalCamp: 506,
+		portalWoodland: 507,
+	},
+	atmosphere: 601,
+	interaction: {
+		chop: 701,
+		ignite: 702,
+		play: 703,
+	},
+	interval: {
+		wander: 801,
+		scatter: 802,
+	},
+	production: {
+		campfire: 901,
+		visitWoodland: 902,
+		returnCamp: 903,
+	},
+} as const;

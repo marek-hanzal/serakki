@@ -6,46 +6,54 @@ import {
 	queueRuntimeFn,
 	readActorFn,
 	readActorsFx,
+	QueueTestUids as U,
 } from "./readGameBoardActorsFx.queue.test/fixture";
 
 describe("readGameBoardActorsFx active Jobs snapshot", () => {
 	it("keeps interleaved work attached to its exact owner across Spaces", () => {
+		const initial = queueRuntimeFn();
+		const first = initial.items[0]!;
+		const second = initial.items[1]!;
+		const third = initial.items[2]!;
 		const runtime = RuntimeSchema.parse({
-			...queueRuntimeFn(),
+			...initial,
 			jobs: [
 				{
-					id: "job:b",
-					ownerItemId: "b",
-					productionUid: "timed",
+					id: 9,
+					ownerItemId: second.id,
+					productionUid: U.timed,
 					durationMs: 1000,
 					remainingMs: 800,
 				},
 				{
-					id: "job:a",
-					ownerItemId: "a",
-					productionUid: "timed",
+					id: 10,
+					ownerItemId: first.id,
+					productionUid: U.timed,
 					durationMs: 1000,
 					remainingMs: 500,
 				},
 			],
 		});
 		const actors = Effect.runSync(readActorsFx(runtime));
-		expect(actors.map((a) => a.id)).toEqual([
-			"a",
-			"c",
+		expect(actors.map((actor) => actor.id)).toEqual([
+			first.id,
+			third.id,
 		]);
 		expect(actors[0]).toMatchObject({
 			running: true,
 			progressRatio: 0.5,
 		});
+		const remote = readSpaceInstanceIdFn({
+			spaces: runtime.spaces,
+			spaceUid: U.remote,
+		});
+		if (remote === undefined) throw new Error("Expected the declared remote row");
 		const hidden = readActorFn(
 			{
 				...runtime,
-				currentSpace: readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				}),
+				currentSpace: remote,
 			},
-			"b",
+			second.id,
 		);
 		expect(hidden).toMatchObject({
 			running: true,

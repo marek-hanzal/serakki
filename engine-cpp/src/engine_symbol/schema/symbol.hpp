@@ -1,17 +1,17 @@
 #pragma once
 
+#include <compare>
 #include <cstdint>
-#include <limits>
 
 namespace serakki {
 
-// Exact interned text identity. Allocation order has no gameplay ordering meaning.
+// Exact project-owned AuthorUID. Zero is absent; every other u32 is valid
+// independently of definition population or storage order.
 struct Symbol {
-    std::uint32_t index = std::numeric_limits<std::uint32_t>::max();
-    [[nodiscard]] bool present() const noexcept {
-        return index != std::numeric_limits<std::uint32_t>::max();
-    }
+    std::uint32_t value = 0;
+    [[nodiscard]] bool present() const noexcept { return value != 0; }
     friend bool operator==(Symbol, Symbol) = default;
+    friend auto operator<=>(Symbol, Symbol) = default;
 };
 
 } // namespace serakki

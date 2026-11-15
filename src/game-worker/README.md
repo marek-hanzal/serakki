@@ -38,8 +38,10 @@ command implementation hierarchy.
 
 Every envelope has `protocol: 1` and an opaque `sessionId`. Each new load, restore or
 reset acquires a fresh ID. `session.open` sends the portable config, a fresh-world
-intent or portable saved State, current player preferences, simulation mode and an
-explicit host-save capability. Config crosses once. Resource bytes, URLs, textures and audio
+intent or a complete `{ sequence, identityCursor, random, state }` checkpoint, current
+player preferences, simulation mode and an explicit host-save capability. Config crosses once.
+Runtime role IDs are positive safe integers; authored UIDs remain u32 and host IDs remain opaque text.
+Resource bytes, URLs, textures and audio
 buffers stay in the renderer's static catalog. Replies repeat the request ID and exact
 operation discriminator; no result is inferred from arrival order.
 
@@ -216,8 +218,11 @@ the Worker never derives them from time gaps. A native resume does not close Gam
 
 Close stops new gameplay admission and automatic work, cancels uncommitted queued work,
 joins protected work, and performs the requested final flush or discard. It never waits
-for the final view ACK. Worker save requests carry one captured State and sequence;
-the host owns encoding/storage and returns a durable write receipt. Failed flush keeps
+for the final view ACK. Worker save requests carry one checkpoint captured under the Runtime
+write lock, including RNG and the outside-rollback issuance cursor. Durable saves preserve
+revisions and retire only transient holds; exact diagnostic checkpoints can retain holds.
+Only an actual accepted host write advances its durable receipt. The host owns encoding/storage.
+Failed flush keeps
 the frozen session available for the owner's retry or explicit discard policy. An explicit
 discard releases the transport after accepted host work drains, even when the close receipt
 fails. The caller still receives that failure. Terminal close delivers the final status and

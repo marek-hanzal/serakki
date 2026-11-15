@@ -12,7 +12,7 @@ import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
 export interface MainSurface extends MainInteractionSurface {
 	readonly ground: Mesh<BufferGeometry, MeshBasicNodeMaterial>;
 	readonly readLayoutFn: () => SurfaceLayout;
-	readonly readGeometryFn: () => SpaceGeometry;
+	readonly readGeometryFn: () => SpaceGeometry.Prepared;
 	readonly readBoardPoseFx: (
 		location: BoardLocationSchema.Type,
 	) => Effect.Effect<ActorPose | null, never, never>;

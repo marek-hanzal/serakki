@@ -1,20 +1,22 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
+import {
+	StudioTestUids as U,
+	studioTestConfig,
+} from "~test/project-authoring/support/studioTestPayload";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
 describe("readDeleteBlockersFn", () => {
 	it("ignores references owned by the deleted item but keeps incoming item references", () => {
 		const interaction = {
 			rule: {
-				uid: "interaction:dc60d1824c68f8f5f153ea1c",
+				uid: 6001,
 				on: "apply" as const,
 				selector: {
 					type: "item" as const,
-					itemUid: "water",
+					itemUid: U.water,
 				},
 				dragged: {
 					type: "roll-set",
@@ -48,20 +50,22 @@ describe("readDeleteBlockersFn", () => {
 				},
 			],
 			items: {
-				water: {
-					...timeConditions,
-					...studioTestConfig.items.water,
+				[U.water]: {
+					...studioTestConfig.items[U.water],
 					interactions: [
 						interaction.rule,
 					],
 				},
-				oil: {
-					...timeConditions,
-					...studioTestConfig.items.water,
-					uid: "oil",
+				[102]: {
+					...studioTestConfig.items[U.water],
+					uid: 102,
 					title: "Oil",
+					conditions: [],
 					interactions: [
-						interaction.rule,
+						{
+							...interaction.rule,
+							uid: 6002,
+						},
 					],
 				},
 			},
@@ -70,13 +74,13 @@ describe("readDeleteBlockersFn", () => {
 		expect(
 			readDeleteBlockersFn({
 				config: prepareGameConfigFn(config),
-				itemUid: "water",
+				itemUid: U.water,
 			}),
 		).toEqual([
 			expect.objectContaining({
 				path: [
 					"items",
-					"oil",
+					"102",
 					"interactions",
 					0,
 					"selector",

@@ -91,7 +91,7 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "counter",
-					counterUid: "",
+					counterUid: 0,
 					delta: Number.NaN,
 				}),
 		},
@@ -104,7 +104,7 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "counter-transfer",
-					counterUid: "",
+					counterUid: 0,
 				}),
 		},
 
@@ -127,7 +127,7 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "replace",
-					itemUid: "",
+					itemUid: 0,
 				}),
 		},
 		{
@@ -141,10 +141,10 @@ const readOutcomeAddOptionsFn = (
 					type: "order",
 					target: {
 						type: "query",
-						itemUid: "",
+						itemUid: 0,
 						distance: "any",
 					},
-					productionUid: "",
+					productionUid: 0,
 				}),
 		},
 		{
@@ -168,7 +168,7 @@ const readOutcomeAddOptionsFn = (
 					type: "space",
 					space: {
 						type: "space",
-						spaceUid: inventorySpaceUid ?? "",
+						spaceUid: inventorySpaceUid ?? 0,
 					},
 				}),
 		},
@@ -195,7 +195,7 @@ const readOutcomeAddOptionsFn = (
 					type: "space",
 					space: {
 						type: "inventory",
-						spaceUid: inventorySpaceUid ?? "",
+						spaceUid: inventorySpaceUid ?? 0,
 					},
 				}),
 		},
@@ -208,7 +208,7 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "space-reset",
-					spaceUid: "",
+					spaceUid: 0,
 				}),
 		},
 		{
@@ -219,7 +219,7 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "atmosphere",
-					atmosphereUid: catalog.atmospheres[0]?.uid ?? "",
+					atmosphereUid: catalog.atmospheres[0]?.uid ?? 0,
 					duration: 1,
 				}),
 		},
@@ -243,7 +243,7 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "playlist",
-					playlistUid: "",
+					playlistUid: 0,
 				}),
 		},
 	].filter(

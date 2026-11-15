@@ -1,3 +1,4 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { RegistryContext } from "@effect/atom-react";
@@ -34,15 +35,15 @@ import {
 } from "~test/project-authoring/support/studioTestPayload";
 
 export const space: SpaceSchema.Type = {
-	atmosphereUid: "atmosphere:default",
+	atmosphereUid: 301,
 	mask: [],
-	uid: "space",
+	uid: 12001,
 	title: "Space",
 	width: 3,
 	height: 2,
 	board: [
 		{
-			itemUid: "water",
+			itemUid: 101,
 			x: 0,
 			y: 0,
 		},
@@ -70,6 +71,16 @@ export const projectFn = (
 			id: "space-publication",
 		},
 		spaces,
+		start:
+			spaces[0] === undefined
+				? studioTestConfig.start
+				: {
+						...studioTestConfig.start,
+						currentSpaceUid: spaces[0].uid,
+						initialSpaceUids: [
+							spaces[0].uid,
+						],
+					},
 		groups: [],
 	}),
 	resources: studioTestResources,
@@ -81,7 +92,7 @@ export const mountFormFn = async ({
 	project = projectFn(1),
 }: {
 	readonly children?: ReactNode;
-	readonly spaceUid?: string;
+	readonly spaceUid?: number;
 	readonly project?: ProjectPayloadSchema.Type;
 } = {}) => {
 	let current = project;
@@ -190,6 +201,16 @@ export const mountFormFn = async ({
 	const form = createRoute({
 		getParentRoute: () => studio,
 		path: "spaces/$spaceUid/form",
+		params: {
+			parse: (params) => ({
+				...params,
+				spaceUid: IdKeySchema.parse(params.spaceUid),
+			}),
+			stringify: (params) => ({
+				...params,
+				spaceUid: String(params.spaceUid),
+			}),
+		},
 		component: createStudioProjectIdSpacesSpaceUidFormViewFn(
 			"/desktop/studio/$projectId/spaces/$spaceUid/form",
 		).component,
@@ -201,7 +222,7 @@ export const mountFormFn = async ({
 	const newSpace = createRoute({
 		getParentRoute: () => studio,
 		path: "spaces/new",
-		component: StudioProjectIdSpacesNewView.component,
+		component: () => <StudioProjectIdSpacesNewView.component newUid={12009} />,
 	});
 	const newSection = createRoute({
 		getParentRoute: () => newSpace,
@@ -210,6 +231,16 @@ export const mountFormFn = async ({
 	const detail = createRoute({
 		getParentRoute: () => studio,
 		path: "spaces/$spaceUid/detail/$sectionId",
+		params: {
+			parse: (params) => ({
+				...params,
+				spaceUid: IdKeySchema.parse(params.spaceUid),
+			}),
+			stringify: (params) => ({
+				...params,
+				spaceUid: String(params.spaceUid),
+			}),
+		},
 		component: () => null,
 	});
 	const list = createRoute({

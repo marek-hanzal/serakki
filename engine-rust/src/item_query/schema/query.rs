@@ -11,8 +11,8 @@ use crate::item_location::Distance;
 )]
 pub enum Selector {
     Any,
-    Item { item_uid: String },
-    Group { group_uid: String },
+    Item { item_uid: u32 },
+    Group { group_uid: u32 },
 }
 
 #[derive(Clone, Debug, Deserialize)]

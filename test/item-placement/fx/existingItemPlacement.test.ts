@@ -1,94 +1,116 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
+import { createRuntimeItemFx } from "~/game-runtime/fx/createRuntimeItemFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { relocateBoardItemFx } from "~/item-placement/fx/relocateBoardItemFx";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { placementTestConfig } from "~test/item-placement/support/placementTestConfig";
-
-const home = readSpaceInstanceIdFn({
-	spaceUid: "home",
-});
-const remote = readSpaceInstanceIdFn({
-	spaceUid: "room-7",
-});
-const inventory = readSpaceInstanceIdFn({
-	spaceUid: "home",
-	ownerItemId: "source",
-});
-const boardFn = (x: number, y: number, space = home) => ({
+import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
+import { RuntimeIdAllocatorFx } from "~/runtime-identity/context/RuntimeIdAllocatorFx";
+import {
+	PlacementTestUids as U,
+	placementTestConfig,
+} from "~test/item-placement/support/placementTestConfig";
+const boardFn = (x: number, y: number, space: number) => ({
 	space,
 	position: {
 		x,
 		y,
 	},
 });
-const config = prepareGameConfigFn({
+const sourceConfig = {
 	...placementTestConfig,
 	spaces: placementTestConfig.spaces.map((space) => ({
 		...space,
 		width: 3,
 		height: 3,
 	})),
-});
-const fixtureFn = (): RuntimeSchema.Type => {
-	const itemFn = (
-		id: string,
-		uid: string,
-		location: RuntimeItemSchema.Type["location"],
-	): RuntimeItemSchema.Type => ({
-		id,
-		item:
-			uid === "log"
-				? {
-						...config.itemById.get(uid)!,
-						production: {
-							lines: [],
-						},
-					}
-				: config.itemById.get(uid)!,
-		revision: `revision:${id}`,
-		location,
-	});
-	return {
+};
+const config = prepareGameConfigFn(sourceConfig);
+const fixtureFx = Effect.gen(function* () {
+	const allocator = yield* makeRuntimeIdAllocatorFx();
+	const home = yield* allocator.issue;
+	const remote = yield* allocator.issue;
+	const itemFx = (uid: number, location: RuntimeItemSchema.Type["location"]) =>
+		Effect.gen(function* () {
+			const definition = config.itemById.get(uid)!;
+			return yield* createRuntimeItemFx({
+				id: yield* allocator.issue,
+				item:
+					uid === U.log
+						? {
+								...definition,
+								production: {
+									lines: [],
+								},
+							}
+						: definition,
+				location,
+			});
+		}).pipe(Effect.provideService(RuntimeIdAllocatorFx, allocator));
+	const owner = yield* itemFx(U.origin, boardFn(1, 1, home));
+	const source = yield* itemFx(U.log, boardFn(0, 1, home));
+	const inventory = yield* allocator.issue;
+	const other = yield* itemFx(U.log, boardFn(2, 1, home));
+	const child = yield* itemFx(U.permit, boardFn(0, 0, inventory));
+	const occupant = yield* itemFx(U.permit, boardFn(1, 0, home));
+	const otherSpace = yield* itemFx(U.blocker, boardFn(0, 1, remote));
+	const runtime = {
 		cheats: {
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
+		entrySeen: false,
 		time: 720,
 		currentSpace: remote,
-		spaceUidByInstance: {
-			[home]: "home",
-			[remote]: "room-7",
-			[inventory]: "home",
-		},
+		spaces: [
+			{
+				id: home,
+				ownerId: 0,
+				creatingDef: U.home,
+				activeDef: U.home,
+			},
+			{
+				id: remote,
+				ownerId: 0,
+				creatingDef: U.room7,
+				activeDef: U.room7,
+			},
+			{
+				id: inventory,
+				ownerId: source.id,
+				creatingDef: U.home,
+				activeDef: U.home,
+			},
+		],
 		jobs: [],
 		items: [
-			itemFn("owner", "origin", boardFn(1, 1)),
-			{
-				...itemFn("source", "log", boardFn(0, 1)),
-				interactionSequence: 7,
-				inventories: {
-					home: inventory,
-				},
-			},
-			itemFn("other", "log", boardFn(2, 1)),
-			itemFn("child", "permit", boardFn(0, 0, inventory)),
-			itemFn("occupant", "permit", boardFn(1, 0)),
-			itemFn("other-space", "blocker", boardFn(0, 1, remote)),
+			owner,
+			source,
+			other,
+			child,
+			occupant,
+			otherSpace,
 		],
+	} satisfies RuntimeSchema.Type;
+	return {
+		allocator,
+		home,
+		remote,
+		inventory,
+		owner,
+		source,
+		other,
+		runtime,
+		itemFx,
 	};
-};
-
+});
 it("relocates Board identities in draft order without losing passive state or Inventory contents", () => {
-	const runtime = fixtureFn();
+	const fixture = Effect.runSync(fixtureFx);
+	const { runtime, source, owner, other, home, allocator } = fixture;
 	const before = structuredClone(runtime);
-	const source = runtime.items[1];
-	let revisions = 0;
 	Effect.runSync(
 		Effect.gen(function* () {
 			expect(
@@ -96,71 +118,66 @@ it("relocates Board identities in draft order without losing passive state or In
 					runtime,
 				})).issues,
 			).toEqual([]);
+			const cursor = yield* allocator.readCursor;
 			const first = yield* relocateBoardItemFx({
-				itemId: "source",
-				origin: boardFn(1, 1),
-				originItemId: "owner",
+				itemId: source.id,
+				origin: boardFn(1, 1, home),
+				originItemId: owner.id,
 				runtime,
 			});
 			expect(first.runtime.items[1]).toEqual({
 				...source,
-				revision: "revision:test-1",
-				location: boardFn(0, 1),
+				revision: cursor + 1,
+				location: boardFn(0, 1, home),
 			});
+			expect(first.runtime.items[1].counters?.[U.passive]?.value).toBe(7);
 			expect(first.events).toEqual([
 				{
 					type: "item:placed",
-					itemId: "source",
-					itemUid: "log",
-					originItemId: "owner",
+					itemId: source.id,
+					itemUid: U.log,
+					originItemId: owner.id,
 					previousLocation: source.location,
-					location: boardFn(0, 1),
+					location: boardFn(0, 1, home),
 				},
 			]);
 			expect(first.runtime.items[3]).toBe(runtime.items[3]);
 			expect(first.runtime.items[4]).toBe(runtime.items[4]);
+			expect(first.runtime.spaces).toBe(runtime.spaces);
 			const second = yield* relocateBoardItemFx({
-				itemId: "other",
-				origin: boardFn(1, 1),
-				originItemId: "owner",
+				itemId: other.id,
+				origin: boardFn(1, 1, home),
+				originItemId: owner.id,
 				runtime: first.runtime,
 			});
-			expect(second.runtime.items[2].location).toEqual(boardFn(2, 1));
+			expect(second.runtime.items[2].location).toEqual(boardFn(2, 1, home));
 			expect(second.runtime.items[1]).toBe(first.runtime.items[1]);
 			expect(
 				(yield* checkRuntimeFx({
 					runtime: second.runtime,
 				})).issues,
 			).toEqual([]);
+			expect(yield* allocator.readCursor).toBe(cursor + 2);
 		}).pipe(
 			Effect.provideService(GameConfigFx, config),
-			Effect.provideService(
-				RuntimeIdentityFx,
-				Effect.sync(() => `test-${++revisions}`),
-			),
+			Effect.provideService(RuntimeIdAllocatorFx, allocator),
 		),
 	);
-	expect(revisions).toBe(2);
 	expect(runtime).toEqual(before);
 });
-
 it("rejects a full enabled-cell destination without allocating revisions", () => {
-	const runtime = fixtureFn();
+	const fixture = Effect.runSync(fixtureFx);
+	const { runtime, remote, source, owner, allocator } = fixture;
 	runtime.items = runtime.items.filter((item) => item.location.space !== remote);
-	for (let y = 0; y < 3; y += 1)
-		for (let x = 0; x < 3; x += 1) {
-			if (x === 2 && y === 2) continue;
-			runtime.items.push({
-				id: `blocker:${x}:${y}`,
-				item: config.itemById.get("blocker")!,
-				revision: "revision:blocker",
-				location: boardFn(x, y, remote),
-			});
-		}
-	const before = structuredClone(runtime);
-	let revisions = 0;
 	Effect.runSync(
 		Effect.gen(function* () {
+			for (let y = 0; y < 3; y++)
+				for (let x = 0; x < 3; x++) {
+					if (x === 2 && y === 2) continue;
+					runtime.items.push(yield* fixture.itemFx(U.blocker, boardFn(x, y, remote)));
+				}
+			const before = structuredClone(runtime);
+			const cursor = yield* allocator.readCursor;
 			expect(
 				(yield* checkRuntimeFx({
 					runtime,
@@ -168,9 +185,9 @@ it("rejects a full enabled-cell destination without allocating revisions", () =>
 			).toEqual([]);
 			const result = yield* Effect.result(
 				relocateBoardItemFx({
-					itemId: "source",
+					itemId: source.id,
 					origin: boardFn(9, 9, remote),
-					originItemId: "owner",
+					originItemId: owner.id,
 					runtime,
 				}),
 			);
@@ -182,29 +199,29 @@ it("rejects a full enabled-cell destination without allocating revisions", () =>
 					_tag: "PlacementUnavailableError",
 					reason: "board:full",
 				});
+			expect(yield* allocator.readCursor).toBe(cursor);
+			expect(runtime).toEqual(before);
 		}).pipe(
-			Effect.provideService(GameConfigFx, {
-				...config,
-				spaces: config.spaces.map((space) =>
-					space.uid === "room-7"
-						? {
-								...space,
-								mask: [
-									{
-										x: 2,
-										y: 2,
-									},
-								],
-							}
-						: space,
-				),
-			}),
 			Effect.provideService(
-				RuntimeIdentityFx,
-				Effect.sync(() => `test-${++revisions}`),
+				GameConfigFx,
+				prepareGameConfigFn({
+					...sourceConfig,
+					spaces: sourceConfig.spaces.map((space) =>
+						space.uid === U.room7
+							? {
+									...space,
+									mask: [
+										{
+											x: 2,
+											y: 2,
+										},
+									],
+								}
+							: space,
+					),
+				}),
 			),
+			Effect.provideService(RuntimeIdAllocatorFx, allocator),
 		),
 	);
-	expect(revisions).toBe(0);
-	expect(runtime).toEqual(before);
 });

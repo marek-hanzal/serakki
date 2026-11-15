@@ -5,16 +5,16 @@ use crate::condition::evaluate_condition;
 use crate::engine_error::{EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
+use crate::game_random::WorldRandom;
 use crate::game_runtime::{ItemPopulation, RuntimeDraft};
-use crate::identity_order::compare;
 use crate::job::Job;
 use crate::job_completion::attempt_live_completion;
-use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_identity::RuntimeIdAllocator;
 
 const STEP_MS: u64 = 100;
 fn sorted_jobs(state: &CheckpointState) -> Vec<Job> {
     let mut jobs: Vec<_> = state.jobs.iter().cloned().collect();
-    jobs.sort_by(|first, second| compare(&first.id, &second.id));
+    jobs.sort_by(|first, second| first.id.cmp(&second.id));
     jobs
 }
 
@@ -23,7 +23,7 @@ fn runnable_jobs(
     jobs: &[Job],
     population: &ItemPopulation,
     config: &GameConfig,
-) -> Result<HashSet<String>, EngineError> {
+) -> Result<HashSet<u64>, EngineError> {
     let mut runnable = HashSet::new();
     for job in jobs {
         let owner_index = population
@@ -46,7 +46,7 @@ fn runnable_jobs(
             None => true,
         };
         if runnable_now {
-            runnable.insert(job.id.clone());
+            runnable.insert(job.id);
         } else {
             runnable.remove(&job.id);
         }
@@ -60,7 +60,8 @@ pub fn replay(
     draft: &mut RuntimeDraft,
     elapsed_ms: u64,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
+    random: &mut WorldRandom,
 ) -> Result<(), EngineError> {
     if !elapsed_ms.is_multiple_of(STEP_MS) {
         return Err(EngineError::new(
@@ -70,7 +71,7 @@ pub fn replay(
     }
     for _ in 0..elapsed_ms / STEP_MS {
         let step_start = draft.state.clone();
-        let previous_space = draft.state.current_space.clone();
+        let previous_space = draft.state.current_space;
         draft.state.time = draft.state.time.advance_step();
         let (jobs, runnable) = if draft.state.jobs.is_empty() {
             (Vec::new(), HashSet::new())
@@ -106,15 +107,12 @@ pub fn replay(
             }
             let live_job = live_job.clone();
             // Completion owns its atomic output attempt; a blocked Job stays paid and ready.
-            let _ = attempt_live_completion(draft, live_job, config, identity)?;
+            let _ = attempt_live_completion(draft, live_job, config, identity, random)?;
         }
-        crate::item_schedule::advance(draft, &step_start, config, identity)?;
-        crate::atmosphere::advance(&mut draft.state, &step_start.space_uid_by_instance)?;
+        crate::item_schedule::advance(draft, &step_start, config, identity, random)?;
+        crate::atmosphere::advance(&mut draft.state, &step_start.spaces)?;
         if draft.state.current_space != previous_space
-            && draft
-                .state
-                .space_uid_by_instance
-                .contains_key(&previous_space)
+            && draft.state.contains_space(&previous_space)
         {
             draft.state.previous_space = Some(previous_space);
         }

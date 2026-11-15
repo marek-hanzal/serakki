@@ -1,3 +1,4 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
@@ -5,7 +6,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 export const StudioBoardLaunchSearchSchema = z.object({
 	space: IdSchema.optional(),
 	paused: z.boolean().optional(),
-	launch: IdSchema.optional(),
+	launch: OpaqueIdSchema.optional(),
 });
 export type StudioBoardLaunchSearchSchema = typeof StudioBoardLaunchSearchSchema;
 export namespace StudioBoardLaunchSearchSchema {

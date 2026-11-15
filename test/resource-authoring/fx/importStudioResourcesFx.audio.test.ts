@@ -9,6 +9,9 @@ import { importStudioResourcesFx } from "~/resource-authoring/fx/importStudioRes
 import { type StudioResourceFiles } from "~/resource-authoring/service/StudioResourceFiles";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
+const Uids = {
+	prepared: 6036,
+};
 
 const preparation = vi.hoisted(() => ({
 	prepareFx:
@@ -41,7 +44,7 @@ const fixtureFn = () => {
 	const result = {
 		project,
 		resourceUids: [
-			"prepared",
+			Uids.prepared,
 		],
 	};
 	const importResourcesFx = vi.fn<StudioResourceFiles.Service["importResourcesFx"]>(() =>

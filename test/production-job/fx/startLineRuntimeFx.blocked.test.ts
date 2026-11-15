@@ -1,8 +1,16 @@
+import { GameRandomFx } from "~/game-random/context/GameRandomFx";
+import { makeGameRandomFx } from "~/game-random/fx/makeGameRandomFx";
+import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { Effect, Random } from "effect";
 import { describe, expect, it } from "vitest";
 import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { createBlockedStartFixture, type Blocker } from "./startLineRuntimeFx.blocked.test/fixture";
+import {
+	createBlockedStartFixture,
+	type Blocker,
+	BlockedUids,
+	BlockedIds,
+} from "./startLineRuntimeFx.blocked.test/fixture";
 
 describe("blocked start attempts", () => {
 	it.each<Blocker>([
@@ -11,20 +19,33 @@ describe("blocked start attempts", () => {
 	])("preserves Board stock and randomness on %s rejection", (blocker) => {
 		const { config, runtime } = createBlockedStartFixture(blocker);
 		const snapshot = structuredClone(runtime);
-		const expectedRandom = Effect.runSync(Random.next.pipe(Random.withSeed("start-probes")));
+		const expectedRandom = [
+			1,
+			2,
+			3,
+			4,
+		];
+		const capsule = Effect.runSync(
+			makeGameRandomFx([
+				1,
+				2,
+				3,
+				4,
+			]),
+		);
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const props = {
-					ownerItemId: "owner",
-					productionUid: "blocked",
+					ownerItemId: BlockedIds.owner,
+					productionUid: BlockedUids.blocked,
 					runtime,
 				};
 				const first = yield* startLineRuntimeFx(props).pipe(Effect.result);
 				const retry = yield* startLineRuntimeFx(props).pipe(Effect.result);
-				const random = yield* Random.next;
+				const random = yield* capsule.readState;
 				const later = yield* startLineRuntimeFx({
-					ownerItemId: "owner",
-					productionUid: "ready",
+					ownerItemId: BlockedIds.owner,
+					productionUid: BlockedUids.ready,
 					runtime,
 				});
 				return {
@@ -34,9 +55,23 @@ describe("blocked start attempts", () => {
 					later,
 				};
 			}).pipe(
-				Random.withSeed("start-probes"),
+				Effect.provideService(GameRandomFx, capsule),
+				Effect.provideService(Random.Random, capsule.random),
 				useGameFx({
 					config,
+					checkpoint: {
+						sequence: 0,
+						identityCursor: BlockedIds.supplyRevision,
+						random: [
+							1,
+							2,
+							3,
+							4,
+						],
+						state: fromRuntimeFn({
+							runtime,
+						}),
+					},
 				}),
 			),
 		);
@@ -51,10 +86,10 @@ describe("blocked start attempts", () => {
 				},
 			});
 		expect(runtime).toEqual(snapshot);
-		expect(result.random).toBe(expectedRandom);
+		expect(result.random).toEqual(expectedRandom);
 		expect(result.later.runtime.jobs).toHaveLength(1);
-		expect(result.later.runtime.items.find(({ id }) => id === "buffer")).toEqual(
-			snapshot.items.find(({ id }) => id === "buffer"),
+		expect(result.later.runtime.items.find(({ id }) => id === BlockedIds.buffer)).toEqual(
+			snapshot.items.find(({ id }) => id === BlockedIds.buffer),
 		);
 	});
 });

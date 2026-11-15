@@ -17,6 +17,9 @@ import {
 	selectionFn,
 } from "./StudioSfxAssignment.lifecycle.test/fixture";
 import type { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
+const Uids = {
+	unusedSfx: 6047,
+};
 
 vi.mock("~/sfx-authoring/ui/useStudioSfxManagerController", async (original) => {
 	const actual =
@@ -43,7 +46,7 @@ it("does not admit assignment in the tick an import starts", async () => {
 		await act(async () => {
 			old.openFilesImportFn();
 			old.onFilesChangeFn(selectionFn(input));
-			old.assignResourceFn("job:started", "unused-sfx");
+			old.assignResourceFn("job:started", Uids.unusedSfx);
 		});
 		await vi.waitFor(() => expect(f.importResourcesFn).toHaveBeenCalledOnce());
 		expect(f.readProjectFn).not.toHaveBeenCalled();
@@ -68,7 +71,7 @@ it("blocks import in the tick an assignment starts", async () => {
 	if (!input) throw Error("Missing picker.");
 	try {
 		await act(async () => {
-			old.assignResourceFn("job:started", "unused-sfx");
+			old.assignResourceFn("job:started", Uids.unusedSfx);
 			old.openFilesImportFn();
 			old.onFilesChangeFn(selectionFn(input));
 		});

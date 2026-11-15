@@ -1,11 +1,11 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { PackTranslationLanguageSchema } from "~/pack-translation/schema/PackTranslationLanguageSchema";
 import { PackTranslationEntrySchema } from "~/pack-translation/schema/PackTranslationEntrySchema";
 
 export const PackTranslationExchangeSchema = z
 	.object({
-		projectId: IdSchema,
+		projectId: OpaqueIdSchema,
 		language: PackTranslationLanguageSchema,
 		entries: z.array(
 			PackTranslationEntrySchema.extend({

@@ -12,7 +12,8 @@ export const checkCounterStatesFn = (
 ): CounterStateIssueSchema.Type[] => {
 	const issues: CounterStateIssueSchema.Type[] = [];
 	for (const item of items) {
-		for (const [counterUid, state] of Object.entries(item.counters ?? {})) {
+		for (const [counterKey, state] of Object.entries(item.counters ?? {})) {
+			const counterUid = Number(counterKey);
 			const parsed = CounterStateSchema.safeParse(state);
 			let reason: CounterStateIssueSchema.Type["reason"] | undefined;
 			if (!config.counters.some(({ uid }) => uid === counterUid)) reason = "unexpected";

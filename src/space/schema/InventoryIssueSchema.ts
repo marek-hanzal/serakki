@@ -1,5 +1,5 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 
@@ -8,8 +8,8 @@ export const InventoryIssueSchema = z
 		type: RuntimeCheckIssueEnumSchema.extract([
 			"Inventory",
 		]),
-		itemId: IdSchema.optional(),
-		space: IdSchema,
+		itemId: RuntimeIdSchema.optional(),
+		space: RuntimeIdSchema.or(z.literal(0)),
 		path: z.array(
 			z.union([
 				z.string(),

@@ -4,6 +4,7 @@ import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
+import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 
 /** Opaque media placeholders exercise source compilation without invoking native codecs. */
 export const writeTestGameProjectFx = Effect.fn("writeTestGameProjectFx")(function* (
@@ -23,7 +24,7 @@ export const writeTestGameProjectFx = Effect.fn("writeTestGameProjectFx")(functi
 				{
 					uid,
 					type,
-					title: uid,
+					title: String(uid),
 				},
 			]),
 		).values(),
@@ -54,10 +55,7 @@ export const writeTestGameProjectFx = Effect.fn("writeTestGameProjectFx")(functi
 			recursive: true,
 		});
 		yield* fileSystem.writeFileString(
-			path.join(
-				resourceRoot,
-				`${uid}.${type === "music" || type === "sfx" ? "ogg" : "avif"}`,
-			),
+			path.join(resourceRoot, `${uid}.${readResourceExtensionFn(type)}`),
 			"opaque media",
 		);
 		if (type === "artwork" || type === "image")

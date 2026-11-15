@@ -20,7 +20,7 @@ export const updateStartSpaceFx = Effect.fn("updateStartSpaceFx")(function* ({
 		| {
 				readonly type: "remove";
 		  };
-	readonly spaceUid: string;
+	readonly spaceUid: number;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 	readonly project: ProjectPayloadSchema.Type;
 	readonly repository: ProjectRepository.Service;

@@ -1,3 +1,5 @@
+import type { RuntimeIdAllocatorFx } from "~/runtime-identity/context/RuntimeIdAllocatorFx";
+import type { RuntimeIdentityExhaustedError } from "~/runtime-identity/error/RuntimeIdentityExhaustedError";
 import type { ItemHeldError } from "~/game-runtime/error/ItemHeldError";
 import { isItemAvailableFn } from "~/game-runtime/fn/isItemAvailableFn";
 import { assertItemAvailableFx } from "~/game-runtime/fx/assertItemAvailableFx";
@@ -30,10 +32,10 @@ import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { readInteractionRuleFn } from "~/item-apply-receive/fn/readInteractionRuleFn";
 import { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
-import { makeInteractionRandomFx } from "~/item-apply-receive/fx/makeInteractionRandomFx";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 type MoveOutcomeError =
+	| RuntimeIdentityExhaustedError
 	| ItemHeldError
 	| MoveBlockedError
 	| AtmosphereTransitionError
@@ -70,7 +72,7 @@ export const applyMoveOutcomeFx: (
 ) => Effect.Effect<
 	RuntimeFactResult,
 	MoveOutcomeError,
-	GameConfigFx | RuntimeFx | OutcomeRuntimeFx
+	GameConfigFx | RuntimeFx | OutcomeRuntimeFx | RuntimeIdAllocatorFx
 > = Effect.fnUntraced(function* ({ outcome, runtime, admitMoveFx }: MoveOutcomeProps) {
 	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
 	const ownerIndex =
@@ -90,8 +92,6 @@ export const applyMoveOutcomeFx: (
 			facts: [],
 		};
 	const targetSelector = outcome.target;
-	const ticket = yield* Random.next;
-	const stepSeed = `serakki:move-step:v1:${ticket}`;
 	const draft = runtime;
 	const geometry = yield* readBoardGeometryFx({
 		runtime: draft,
@@ -165,15 +165,16 @@ export const applyMoveOutcomeFx: (
 			{
 				type: "wander",
 			},
-			({ steps }) =>
-				steps.length === 0
-					? Effect.succeed(undefined)
-					: Random.nextIntBetween(0, steps.length, {
-							halfOpen: true,
-						}).pipe(
-							Effect.map((index) => steps[index]),
-							Random.withSeed(stepSeed),
-						),
+			({ steps }) => {
+				if (steps.length === 0) return Effect.succeed(undefined);
+				if (steps.length === 1) return Effect.succeed(steps[0]);
+				return Random.next.pipe(
+					Effect.map(
+						(draw) =>
+							steps[Math.min(steps.length - 1, Math.floor(draw * steps.length))],
+					),
+				);
+			},
 		)
 		.with(
 			{
@@ -248,17 +249,11 @@ export const applyMoveOutcomeFx: (
 	});
 	if (selected === undefined) return yield* blockedFx("no-interaction");
 	// Selection grants one attempt, never readiness probes or alternative targets after rejection.
-	const interacted = yield* makeInteractionRandomFx({
-		program: (yield* OutcomeRuntimeFx).applyInteractionFx({
-			runtime: draft,
-			source: source,
-			target,
-			rule: selected.rule,
-		}),
-		source: source,
+	const interacted = yield* (yield* OutcomeRuntimeFx).applyInteractionFx({
+		runtime: draft,
+		source,
 		target,
 		rule: selected.rule,
-		ruleIndex: selected.index,
 	});
 	return {
 		runtime: interacted.runtime,

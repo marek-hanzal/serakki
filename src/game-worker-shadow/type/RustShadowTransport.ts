@@ -1,31 +1,31 @@
 /** One ordered, disposable replay channel. The TypeScript session never waits for it. */
 export interface RustShadowTransport {
-	readonly initializeFn: (sessionJson: string, identitiesJson: string) => Promise<string>;
-	readonly applyRecordedFn: (
-		operationJson: string,
-		identitiesJson: string,
-		measure: boolean,
-	) => Promise<RustShadowTransport.Applied>;
+	readonly initializeFn: (input: Uint8Array) => Promise<Uint8Array>;
+	readonly commandFn: (input: Uint8Array) => Promise<RustShadowTransport.Applied>;
 	readonly closeFn: () => void;
 }
 
 export namespace RustShadowTransport {
 	export interface Request {
-		readonly kind: "initialize" | "apply";
-		readonly source: string;
-		readonly identities: string;
-		readonly measure?: boolean;
+		readonly kind: "initialize" | "command";
+		readonly source: Uint8Array;
 	}
 
 	export interface Applied {
-		readonly source: string;
-		readonly recordedApplyMs?: number;
+		readonly reply: Uint8Array;
+		readonly checkpoint: Uint8Array;
 	}
 
-	export type Reply =
+	export type Success =
+		| {
+				readonly kind: "initialized";
+				readonly checkpoint: Uint8Array;
+		  }
 		| (Applied & {
-				readonly kind: "result";
-		  })
+				readonly kind: "applied";
+		  });
+	export type Reply =
+		| Success
 		| {
 				readonly kind: "failure";
 				readonly cause: unknown;

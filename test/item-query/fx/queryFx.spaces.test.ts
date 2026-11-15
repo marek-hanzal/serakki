@@ -1,4 +1,3 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -10,43 +9,50 @@ import {
 	query,
 	runtimeFn,
 	water,
+	QueryRuntimeIds as R,
+	QueryTestUids as U,
 } from "./queryFx.snapshot.test/fixture";
 
 it("counts each live identity across world and Inventory Boards independently of the viewed Space", () => {
 	const remote = {
 		...boardFn(),
-		space: readSpaceInstanceIdFn({
-			spaceUid: "room-8",
-		}),
+		space: R.away,
 	};
 	const inventory = {
 		...boardFn(),
-		space: readSpaceInstanceIdFn({
-			spaceUid: "room",
-			ownerItemId: "container",
-		}),
+		space: R.other,
 	};
 	const selected = [
-		itemFn("self"),
-		itemFn("world", remote),
-		itemFn("inventory", inventory),
+		itemFn(11),
+		itemFn(12, remote),
+		itemFn(13, inventory),
 	];
 	const snapshot = {
 		...runtimeFn([
 			...selected,
-			{
-				...itemFn("container", boardFn(), ownerDefinition),
-				inventories: {
-					room: inventory.space,
-				},
-			},
+			itemFn(14, boardFn(), ownerDefinition),
 		]),
 		currentSpace: remote.space,
-		spaceUidByInstance: {
-			[boardFn().space]: "home",
-			[remote.space]: "room-8",
-			[inventory.space]: "room",
-		},
+		spaces: [
+			{
+				id: R.home,
+				ownerId: 0,
+				creatingDef: U.home,
+				activeDef: U.home,
+			},
+			{
+				id: R.away,
+				ownerId: 0,
+				creatingDef: U.away,
+				activeDef: U.away,
+			},
+			{
+				id: R.other,
+				ownerId: 14,
+				creatingDef: U.other,
+				activeDef: U.other,
+			},
+		],
 	};
 	const result = Effect.runSync(
 		queryFx({
@@ -69,34 +75,31 @@ it("counts group members once across separate Inventory and global Boards", () =
 	const member = {
 		...water,
 		groups: [
-			"Stock",
-			"Other",
+			701,
+			702,
 		],
 	};
 	const peer = {
 		...ownerDefinition,
 		groups: [
-			"Stock",
+			701,
 		],
 	};
 	const inventory = {
 		...boardFn(),
-		space: readSpaceInstanceIdFn({
-			spaceUid: "room",
-			ownerItemId: "container",
-		}),
+		space: R.other,
 	};
 	const snapshot = runtimeFn([
-		itemFn("top", boardFn(1), peer),
-		itemFn("room-member", inventory, member),
-		itemFn("board-member", boardFn(2), member),
-		itemFn("outsider", boardFn(3)),
+		itemFn(15, boardFn(1), peer),
+		itemFn(16, inventory, member),
+		itemFn(17, boardFn(2), member),
+		itemFn(18, boardFn(3)),
 	]);
 	const selected = Effect.runSync(
 		Effect.gen(function* () {
 			const selector = {
 				type: "group",
-				groupUid: "Stock",
+				groupUid: 701,
 			} as const;
 			return {
 				all: yield* queryFx({
@@ -130,13 +133,13 @@ it("counts group members once across separate Inventory and global Boards", () =
 		),
 	);
 	expect(selected.world.map(({ id }) => id)).toEqual([
-		"top",
-		"room-member",
-		"board-member",
+		15,
+		16,
+		17,
 	]);
 	expect(selected.local.map(({ id }) => id)).toEqual([
-		"top",
-		"board-member",
+		15,
+		17,
 	]);
 	expect(selected.all).toEqual(snapshot.items);
 });

@@ -1,3 +1,4 @@
+import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
 import { scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -14,12 +15,18 @@ const registries: AtomRegistry.AtomRegistry[] = [];
 afterEach(() => {
 	for (const registry of registries.splice(0)) registry.dispose();
 });
+const allocator = Effect.runSync(makeRuntimeIdAllocatorFx());
+const producerId = Effect.runSync(allocator.issue),
+	otherId = Effect.runSync(allocator.issue),
+	replacementId = Effect.runSync(allocator.issue),
+	homeId = Effect.runSync(allocator.issue),
+	elsewhereId = Effect.runSync(allocator.issue);
 const command = {
 	item: {
-		itemId: "producer",
-		itemUid: "producer",
+		itemId: producerId,
+		itemUid: 101,
 		location: {
-			space: "home",
+			space: homeId,
 			position: {
 				x: 0,
 				y: 0,
@@ -34,13 +41,13 @@ const board = (
 ): GameViewSchema.Board => ({
 	boardEpoch,
 	navigationNotice: null,
-	space: "home",
-	spaceUid: "home",
+	space: homeId,
+	spaceUid: 301,
 	actors: [
 		{
 			id: command.item.itemId,
-			itemUid: "producer",
-			materialUid: "material",
+			itemUid: 101,
+			materialUid: 201,
 			position: {
 				x: 0,
 				y: 0,
@@ -101,7 +108,7 @@ describe("TileItemActivationAtom Worker admission", () => {
 			...command,
 			item: {
 				...command.item,
-				itemId: "other",
+				itemId: otherId,
 			},
 		});
 		await vi.waitFor(() => expect(fixture.requestFn).toHaveBeenCalledTimes(2));
@@ -163,10 +170,10 @@ describe("TileItemActivationAtom Worker admission", () => {
 
 		for (const replacement of [
 			board({
-				id: "replacement",
+				id: replacementId,
 			}),
 			board({
-				itemUid: "transformed",
+				itemUid: 102,
 			}),
 			board({
 				position: {
@@ -176,7 +183,7 @@ describe("TileItemActivationAtom Worker admission", () => {
 			}),
 			{
 				...board(),
-				space: "elsewhere",
+				space: elsewhereId,
 			},
 			board({}, 2),
 		]) {
@@ -202,7 +209,7 @@ describe("TileItemActivationAtom Worker admission", () => {
 			...command,
 			item: {
 				...command.item,
-				itemId: "other",
+				itemId: otherId,
 			},
 		});
 		late.resolveFn("open-detail");

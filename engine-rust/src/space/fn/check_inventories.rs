@@ -1,216 +1,147 @@
-use std::collections::{HashMap, HashSet};
-
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
 use crate::inventory_issue::InventoryIssueReason;
-use crate::resolve_space_instance::instance_id;
 use crate::runtime_check_result::{RuntimeCheckIssue, RuntimeIssuePathPart};
+use std::collections::{HashMap, HashSet};
 
-fn inventory_issue(
+fn issue(
     issues: &mut Vec<RuntimeCheckIssue>,
-    space: &str,
+    space: u64,
+    item_id: Option<u64>,
     path: Vec<RuntimeIssuePathPart>,
     reason: InventoryIssueReason,
-    item_id: Option<&str>,
 ) {
     issues.push(RuntimeCheckIssue::Inventory {
-        item_id: item_id.map(str::to_owned),
-        space: space.to_owned(),
+        item_id,
+        space,
         path,
         reason,
     });
 }
-
 fn field(name: &str) -> RuntimeIssuePathPart {
-    RuntimeIssuePathPart::Field(name.to_owned())
+    RuntimeIssuePathPart::Field(name.into())
 }
 
-fn inventory_cycles(state: &CheckpointState) -> HashSet<usize> {
-    let mut owners_by_space = HashMap::new();
-    let mut roots = Vec::new();
-    for (index, item) in state.items.iter().enumerate() {
-        for space in item.inventories.iter().flat_map(|rooms| rooms.values()) {
-            if let std::collections::hash_map::Entry::Vacant(entry) =
-                owners_by_space.entry(space.as_str())
-            {
-                entry.insert(index);
-                roots.push(index);
-            }
+/// Numeric rows are the sole room identity and owner edges. A saved graph may
+/// reference only living owners/rooms and must not contain a containment cycle.
+pub fn check(state: &CheckpointState, config: &GameConfig) -> Vec<RuntimeCheckIssue> {
+    let mut issues = Vec::new();
+    let owners: HashMap<_, _> = state
+        .items
+        .iter()
+        .enumerate()
+        .map(|(index, item)| (item.id, index))
+        .collect();
+    let mut pairs = HashSet::new();
+    for (index, row) in state.spaces.iter().enumerate() {
+        let path = || vec![field("spaces"), RuntimeIssuePathPart::Index(index)];
+        if !pairs.insert((row.owner_id, row.creating_def)) {
+            issue(
+                &mut issues,
+                row.id,
+                (row.owner_id != 0).then_some(row.owner_id),
+                path(),
+                InventoryIssueReason::DuplicateOwner,
+            );
+        }
+        if !config.spaces.contains_key(&row.creating_def)
+            || !config.spaces.contains_key(&row.active_def)
+        {
+            issue(
+                &mut issues,
+                row.id,
+                None,
+                path(),
+                InventoryIssueReason::MissingSpace,
+            );
+        }
+        if row.owner_id != 0 && !owners.contains_key(&row.owner_id) {
+            issue(
+                &mut issues,
+                row.id,
+                Some(row.owner_id),
+                path(),
+                InventoryIssueReason::MissingOwner,
+            );
         }
     }
-    let mut cycle_items = HashSet::new();
+    let fresh = state.current_space == 0
+        && state.spaces.is_empty()
+        && state.items.is_empty()
+        && state.jobs.is_empty()
+        && state.previous_space.is_none();
+    if !fresh && !state.contains_space(&state.current_space) {
+        issue(
+            &mut issues,
+            state.current_space,
+            None,
+            vec![field("currentSpace")],
+            InventoryIssueReason::UninitializedInstance,
+        );
+    }
+    if let Some(space) = state.previous_space
+        && !state.contains_space(&space)
+    {
+        issue(
+            &mut issues,
+            space,
+            None,
+            vec![field("previousSpace")],
+            InventoryIssueReason::UninitializedInstance,
+        );
+    }
     let mut settled = HashSet::new();
-    for root in roots {
-        let mut path: Vec<usize> = Vec::new();
-        let mut positions: HashMap<usize, usize> = HashMap::new();
-        let mut owner = Some(root);
-        while let Some(index) = owner {
+    let mut cycles = HashSet::new();
+    for (root, item) in state.items.iter().enumerate() {
+        if !state.contains_space(&item.location.space) {
+            issue(
+                &mut issues,
+                item.location.space,
+                Some(item.id),
+                vec![
+                    field("items"),
+                    RuntimeIssuePathPart::Index(root),
+                    field("location"),
+                    field("space"),
+                ],
+                InventoryIssueReason::UninitializedInstance,
+            );
+        }
+        let mut path = Vec::new();
+        let mut positions = HashMap::new();
+        let mut current = Some(root);
+        while let Some(index) = current {
             if settled.contains(&index) {
                 break;
             }
-            if let Some(position) = positions.get(&index) {
-                cycle_items.extend(path[*position..].iter().copied());
+            if let Some(position) = positions.insert(index, path.len()) {
+                cycles.extend(path[position..].iter().copied());
                 break;
             }
-            positions.insert(index, path.len());
             path.push(index);
-            owner = owners_by_space
-                .get(state.items[index].location.space.as_str())
-                .copied();
+            current = state
+                .space(&state.items[index].location.space)
+                .and_then(|row| {
+                    (row.owner_id != 0)
+                        .then(|| owners.get(&row.owner_id).copied())
+                        .flatten()
+                });
         }
         settled.extend(path);
     }
-    cycle_items
-}
-
-/// Every initialized instance keeps its truthful creating address and live Inventory owner;
-/// active definitions may change, while missing ownership and containment cycles reject load.
-pub fn check(state: &CheckpointState, config: &GameConfig) -> Vec<RuntimeCheckIssue> {
-    let mut issues = Vec::new();
-    let globals: HashSet<_> = config
-        .spaces
-        .keys()
-        .map(|uid| instance_id(uid, None))
-        .collect();
-    let mut owners = HashSet::new();
-    let mut directly_contained = HashSet::new();
     for (index, item) in state.items.iter().enumerate() {
-        for (space_uid, space) in item.inventories.iter().flat_map(|rooms| rooms.iter()) {
-            let path = || {
+        if cycles.contains(&index) {
+            issue(
+                &mut issues,
+                item.location.space,
+                Some(item.id),
                 vec![
                     field("items"),
                     RuntimeIssuePathPart::Index(index),
-                    field("inventories"),
-                    field(space_uid),
-                ]
-            };
-            if owners.contains(space.as_str()) {
-                inventory_issue(
-                    &mut issues,
-                    space,
-                    path(),
-                    InventoryIssueReason::DuplicateOwner,
-                    Some(&item.id),
-                );
-            }
-            if *space != instance_id(space_uid, Some(&item.id)) {
-                inventory_issue(
-                    &mut issues,
-                    space,
-                    path(),
-                    InventoryIssueReason::InvalidInstance,
-                    Some(&item.id),
-                );
-            }
-            if !config.spaces.contains_key(space_uid) {
-                inventory_issue(
-                    &mut issues,
-                    space,
-                    path(),
-                    InventoryIssueReason::MissingSpace,
-                    Some(&item.id),
-                );
-            }
-            if !state.space_uid_by_instance.contains_key(space) {
-                inventory_issue(
-                    &mut issues,
-                    space,
-                    path(),
-                    InventoryIssueReason::UninitializedInstance,
-                    Some(&item.id),
-                );
-            }
-            if item.location.space == *space {
-                inventory_issue(
-                    &mut issues,
-                    space,
-                    vec![
-                        field("items"),
-                        RuntimeIssuePathPart::Index(index),
-                        field("location"),
-                        field("space"),
-                    ],
-                    InventoryIssueReason::SelfContained,
-                    Some(&item.id),
-                );
-                directly_contained.insert(index);
-            }
-            owners.insert(space.as_str());
-        }
-    }
-    for (space, space_uid) in state.space_uid_by_instance.iter() {
-        let path = || vec![field("spaceUidByInstance"), field(space)];
-        if !config.spaces.contains_key(space_uid) {
-            inventory_issue(
-                &mut issues,
-                space,
-                path(),
-                InventoryIssueReason::MissingSpace,
-                None,
-            );
-        }
-        if !globals.contains(space) && !owners.contains(space.as_str()) {
-            inventory_issue(
-                &mut issues,
-                space,
-                path(),
-                InventoryIssueReason::MissingOwner,
-                None,
-            );
-        }
-    }
-    if !state
-        .space_uid_by_instance
-        .contains_key(&state.current_space)
-    {
-        inventory_issue(
-            &mut issues,
-            &state.current_space,
-            vec![field("currentSpace")],
-            InventoryIssueReason::UninitializedInstance,
-            None,
-        );
-    }
-    if let Some(space) = &state.previous_space
-        && !state.space_uid_by_instance.contains_key(space)
-    {
-        inventory_issue(
-            &mut issues,
-            space,
-            vec![field("previousSpace")],
-            InventoryIssueReason::UninitializedInstance,
-            None,
-        );
-    }
-    let cycle_items = inventory_cycles(state);
-    for (index, item) in state.items.iter().enumerate() {
-        let path = || {
-            vec![
-                field("items"),
-                RuntimeIssuePathPart::Index(index),
-                field("location"),
-                field("space"),
-            ]
-        };
-        if !state
-            .space_uid_by_instance
-            .contains_key(&item.location.space)
-        {
-            inventory_issue(
-                &mut issues,
-                &item.location.space,
-                path(),
-                InventoryIssueReason::UninitializedInstance,
-                Some(&item.id),
-            );
-        }
-        if cycle_items.contains(&index) && !directly_contained.contains(&index) {
-            inventory_issue(
-                &mut issues,
-                &item.location.space,
-                path(),
+                    field("location"),
+                    field("space"),
+                ],
                 InventoryIssueReason::SelfContained,
-                Some(&item.id),
             );
         }
     }

@@ -14,6 +14,8 @@ export namespace saveFx {
 	export interface Props {
 		readonly config: GameConfig;
 		readonly expectedRevision: number;
+		readonly createOnly?: boolean;
+		readonly onCommittedFn?: () => void;
 		readonly item: ItemSchema.Type;
 		readonly projectId: string;
 	}
@@ -23,6 +25,8 @@ export namespace saveFx {
 export const saveFx = Effect.fn("saveStudioItemFx")(function* ({
 	config,
 	expectedRevision,
+	createOnly,
+	onCommittedFn,
 	item: candidate,
 	projectId,
 }: saveFx.Props) {
@@ -61,9 +65,15 @@ export const saveFx = Effect.fn("saveStudioItemFx")(function* ({
 					const { commit, item } = yield* saveWithRepositoryFx({
 						config,
 						expectedRevision,
+						createOnly,
 						item: candidate,
 						projectId,
 					});
+					try {
+						onCommittedFn?.();
+					} catch {
+						// Optional form acknowledgement cannot stop publication of accepted source.
+					}
 					yield* writeDiagnosticRecordFx({
 						level: "info",
 						category: [

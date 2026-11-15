@@ -45,7 +45,7 @@ The stable graph-wide constraints are:
 - Electron main may consume product contracts and platform-neutral behavior, never renderer presentation.
 - `src/game-value` owns only immutable scalar schemas and imports no aggregate, runtime, authoring or platform owner.
 - `src/filesystem-write` owns only mechanical lock, path and file-write capability and imports no product consumer.
-- `src/item-revision` stays upstream of Runtime and command owners except for its exact type-only Game Value ID contract.
+- `src/item-revision` stays upstream of Runtime and command owners. It consumes the exact session identity schema and issuer from `src/runtime-identity`.
 - Game Tick may orchestrate Job and Item-schedule lifecycle; those owners never import Tick clock, replay or loop.
 - Game Session stays package-independent and runs in a dedicated Worker. Installed/Playable Game consume the finite `game-worker` client; the Worker server composes Game Session. Renderer code receives value projections, never a Runtime or arbitrary engine execution capability.
 - Exact schemas stay upstream from operations inside a concrete module path even when the domain-level graph has a return edge.

@@ -177,7 +177,8 @@ it.effect(
 					});
 				expect(fetchFn).toHaveBeenCalledOnce();
 				session.failStopFn("ui", new Error("Board failure"));
-				yield* Effect.promise(() => installed.acceptFn(canonical.captureFn()));
+				const captured = yield* canonical.captureFx;
+				yield* Effect.promise(() => installed.acceptFn(captured));
 				yield* TestClock.adjust(0);
 				expect(fetchFn).toHaveBeenCalledTimes(2);
 				expect(batches[1]?.records).toHaveLength(diagnosticBatchRecordLimit);

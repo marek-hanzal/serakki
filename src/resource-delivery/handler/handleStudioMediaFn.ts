@@ -1,10 +1,21 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { Effect } from "effect";
 import { z } from "zod";
 import { JsonIdSchema } from "~/resource-delivery/schema/JsonIdSchema";
 import type { LocalBackend } from "~/application-backend/service/LocalBackend";
 import { serveResourceFx } from "~/resource-delivery/fx/serveResourceFx";
 const StudioMediaRequestSchema = z.strictObject({
-	projectId: JsonIdSchema,
+	projectId: z.string().transform((value, context) => {
+		try {
+			return OpaqueIdSchema.parse(JSON.parse(value));
+		} catch {
+			context.addIssue({
+				code: "custom",
+				message: "Invalid project identity.",
+			});
+			return z.NEVER;
+		}
+	}),
 	resourceUid: JsonIdSchema,
 	version: z.string().min(1),
 	body: z.literal("pack").optional(),

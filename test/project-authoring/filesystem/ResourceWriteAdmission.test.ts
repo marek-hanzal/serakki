@@ -1,3 +1,4 @@
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
@@ -23,7 +24,7 @@ describe("resource write admission", () => {
 		if (root === null) throw new Error("Project root missing.");
 		const files = [
 			"project.json",
-			"artwork/item-water.avif",
+			"artwork/402.avif",
 		];
 		const before = await Promise.all(files.map((file) => readFile(join(root, file))));
 		const source = join(harness.temporaryDirectory, "image.avif");
@@ -36,14 +37,14 @@ describe("resource write admission", () => {
 					projectId: project.projectId,
 					resources: [
 						{
-							uid: "new-image",
+							uid: 7001,
 							type: "image",
 							title: "new-image",
 							path: source,
 							size: bytes.byteLength,
 						},
 						{
-							uid: "item-water",
+							uid: U.waterArtwork,
 							type: "image",
 							title: "item-water",
 							path: source,
@@ -57,7 +58,7 @@ describe("resource write admission", () => {
 		});
 
 		expect(await Promise.all(files.map((file) => readFile(join(root, file))))).toEqual(before);
-		expect(await readdir(join(root, "image"))).not.toContain("new-image.avif");
+		expect(await readdir(join(root, "image"))).not.toContain("7001.avif");
 		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
 			project,
 		);

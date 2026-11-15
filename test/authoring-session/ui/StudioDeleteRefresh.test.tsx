@@ -1,3 +1,5 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
+import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 // @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
@@ -37,6 +39,9 @@ import {
 	studioTestPayload,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
+const Uids = {
+	unused: 6018,
+};
 
 const projectId = "delete-refresh";
 const projectAtom = StudioProjectAtom(projectId);
@@ -67,16 +72,15 @@ it.each([
 		revision: 0,
 		config: prepareGameConfigFn({
 			...studioTestPayload.config,
-			spaces: [],
-			start: {
-				...studioTestPayload.config.start,
-				initialSpaceUids: [],
-			},
+			spaces: studioTestPayload.config.spaces.map((space) => ({
+				...space,
+				board: [],
+			})),
 		}),
 		resources: [
 			...studioTestResources,
 			{
-				uid: "unused",
+				uid: Uids.unused,
 				title: "Unused",
 				type: "artwork",
 				size: 1,
@@ -153,33 +157,58 @@ it.each([
 		kind === "artwork"
 			? "artwork/$resourceUid/detail/delete"
 			: "items/$itemUid/detail/$sectionId";
-	const deletion = createRoute({
-		getParentRoute: () => studio,
-		path: deletionPath,
-		component: () =>
-			kind === "artwork" ? (
-				<StudioArtworkDetail
-					sectionTitle={StudioArtworkSectionHelp.delete.title}
+	const deletionComponent = () =>
+		kind === "artwork" ? (
+			<StudioArtworkDetail
+				sectionTitle={StudioArtworkSectionHelp.delete.title}
+				filter="unused"
+				query=""
+				resourceUid={Uids.unused}
+				help={StudioArtworkSectionHelp.delete}
+			>
+				<StudioArtworkDeleteSection
 					filter="unused"
 					query=""
-					resourceUid="unused"
-					help={StudioArtworkSectionHelp.delete}
-				>
-					<StudioArtworkDeleteSection
-						filter="unused"
-						query=""
-						resourceUid="unused"
-					/>
-				</StudioArtworkDetail>
-			) : (
-				<Detail
-					uid="water"
-					sectionId="delete"
-				>
-					<DeleteSection item={project.config.itemById.get("water")!} />
-				</Detail>
-			),
+					resourceUid={Uids.unused}
+				/>
+			</StudioArtworkDetail>
+		) : (
+			<Detail
+				uid={StudioTestUids.water}
+				sectionId="delete"
+			>
+				<DeleteSection item={project.config.itemById.get(StudioTestUids.water)!} />
+			</Detail>
+		);
+	const artworkDeletion = createRoute({
+		getParentRoute: () => studio,
+		path: "artwork/$resourceUid/detail/delete",
+		params: {
+			parse: ({ resourceUid }) => ({
+				resourceUid: IdKeySchema.parse(resourceUid),
+			}),
+			stringify: ({ resourceUid }) => ({
+				resourceUid: String(resourceUid),
+			}),
+		},
+		component: deletionComponent,
 	});
+	const itemDeletion = createRoute({
+		getParentRoute: () => studio,
+		path: "items/$itemUid/detail/$sectionId",
+		params: {
+			parse: ({ itemUid, sectionId }) => ({
+				itemUid: IdKeySchema.parse(itemUid),
+				sectionId,
+			}),
+			stringify: ({ itemUid, sectionId }) => ({
+				itemUid: String(itemUid),
+				sectionId,
+			}),
+		},
+		component: deletionComponent,
+	});
+	const deletion = kind === "artwork" ? artworkDeletion : itemDeletion;
 	const list = createRoute({
 		getParentRoute: () => studio,
 		path: kind === "artwork" ? "artwork" : "items/list",
@@ -190,7 +219,7 @@ it.each([
 		path: "notes",
 		component: () => <div>Notes</div>,
 	});
-	const pathname = `/desktop/studio/${projectId}/${deletionPath.replace("$resourceUid", "unused").replace("$itemUid", "water").replace("$sectionId", "delete")}`;
+	const pathname = `/desktop/studio/${projectId}/${deletionPath.replace("$resourceUid", String(Uids.unused)).replace("$itemUid", String(StudioTestUids.water)).replace("$sectionId", "delete")}`;
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			studio.addChildren([

@@ -1,5 +1,6 @@
+import { readProjectOwnedUidsFn } from "~/game-config-source/fn/readProjectOwnedUidsFn";
+import { allocateProjectUidFx } from "~/project-authoring/fx/allocateProjectUidFx";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -37,7 +38,7 @@ export namespace importStudioSelectedResourceFilesFx {
 	export interface Result {
 		readonly project: ProjectPayloadSchema.Type;
 		readonly resources: ReadonlyArray<{
-			readonly uid: string;
+			readonly uid: number;
 			readonly title: string;
 		}>;
 	}
@@ -47,9 +48,11 @@ const prepareVisualFilesFx = Effect.fn("prepareVisualFilesFx")(
 	function* (
 		{
 			files,
+			uids,
 			type,
 		}: Pick<importStudioSelectedResourceFilesFx.Props, "files"> & {
 			readonly type: "artwork" | "image";
+			readonly uids: readonly number[];
 		},
 		temporaryRoot: string,
 	) {
@@ -57,7 +60,9 @@ const prepareVisualFilesFx = Effect.fn("prepareVisualFilesFx")(
 			files,
 			(file, index) =>
 				Effect.gen(function* () {
-					const uid = yield* yield* RuntimeIdentityFx;
+					const uid = uids[index];
+					if (uid === undefined)
+						return yield* Effect.die("Resource import omitted a generated UID.");
 					const prepared = yield* prepareVisualResourceFileFx({
 						source: file.path,
 						target: join(temporaryRoot, `${index}.avif`),
@@ -83,15 +88,19 @@ const prepareVisualFilesFx = Effect.fn("prepareVisualFilesFx")(
 
 const prepareAudioFilesFx = Effect.fn("prepareAudioFilesFx")(function* ({
 	files,
+	uids,
 	type,
 }: Pick<importStudioSelectedResourceFilesFx.Props, "files"> & {
 	readonly type: "music" | "sfx";
+	readonly uids: readonly number[];
 }) {
 	return yield* Effect.forEach(
 		files,
-		(file) =>
+		(file, index) =>
 			Effect.gen(function* () {
-				const uid = yield* yield* RuntimeIdentityFx;
+				const uid = uids[index];
+				if (uid === undefined)
+					return yield* Effect.die("Resource import omitted a generated UID.");
 				const size = yield* validateOggOpusFileFx(file.path, uid).pipe(
 					Effect.mapError((cause) =>
 						failFn(
@@ -128,6 +137,18 @@ export function importStudioSelectedResourceFilesFx(
 		const project = yield* props.repository.readProjectFx(props.projectId);
 		if (project === null)
 			return yield* Effect.fail(failFn(`Studio project ${props.projectId} does not exist.`));
+		const occupied = new Set(
+			readProjectOwnedUidsFn(
+				project.config,
+				project.resources.map(({ uid }) => uid),
+			),
+		);
+		const uids: number[] = [];
+		for (let index = 0; index < props.files.length; index++) {
+			const uid = yield* allocateProjectUidFx(occupied);
+			occupied.add(uid);
+			uids.push(uid);
+		}
 		const { type } = props;
 		return yield* Effect.acquireUseRelease(
 			Effect.tryPromise({
@@ -142,6 +163,7 @@ export function importStudioSelectedResourceFilesFx(
 							prepareVisualFilesFx(
 								{
 									files: props.files,
+									uids,
 									type,
 								},
 								temporaryRoot,
@@ -150,6 +172,7 @@ export function importStudioSelectedResourceFilesFx(
 						.with(P.union("music", "sfx"), (type) =>
 							prepareAudioFilesFx({
 								files: props.files,
+								uids,
 								type,
 							}),
 						)

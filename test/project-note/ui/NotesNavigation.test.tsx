@@ -72,7 +72,7 @@ it("saves edited links and the composer in order, retaining the remaining draft 
 	expect(fixture.fieldFn("create").value).toBe("New draft");
 	expect(state.notes).toHaveLength(1);
 	expect(state.notes[0]).toMatchObject({
-		noteId: "note-one",
+		noteId: 20001,
 		itemUids: [],
 		content: "Existing note",
 	});

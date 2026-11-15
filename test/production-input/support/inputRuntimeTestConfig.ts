@@ -1,43 +1,71 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
-const baseItem = ({ id }: { id: string }) => {
-	return {
-		uid: id,
-		title: id,
-		description: id,
-		ui: "production" as const,
-		trigger: "open",
-		artwork: {
-			scale: 0.8,
-			materialUid: `artwork:${id}`,
-		},
-	} as const;
-};
+export const InputTestUids = {
+	workshop: 101,
+	water: 102,
+	stone: 103,
+	home: 201,
+	remote: 202,
+	room2: 203,
+	room4: 204,
+	room7: 205,
+	atmosphere: 301,
+	artwork: 401,
+	hero: 402,
+	material: 501,
+	build: 601,
+	workshopTime: {
+		daytime: 1001,
+		daytimeRuleSet: 1002,
+		nighttime: 1003,
+		nighttimeRuleSet: 1004,
+	},
+	waterTime: {
+		daytime: 1101,
+		daytimeRuleSet: 1102,
+		nighttime: 1103,
+		nighttimeRuleSet: 1104,
+	},
+	stoneTime: {
+		daytime: 1201,
+		daytimeRuleSet: 1202,
+		nighttime: 1203,
+		nighttimeRuleSet: 1204,
+	},
+} as const;
+const baseItem = (uid: number, title: string) => ({
+	uid,
+	title,
+	description: title,
+	ui: "production",
+	trigger: "open",
+	artwork: {
+		scale: 0.8,
+		materialUid: InputTestUids.material,
+	},
+});
 
 export const inputRuntimeTestConfig = GameConfigSchema.parse({
 	groups: [],
 	counters: [],
 	materials: [
-		"workshop",
-		"water",
-		"stone",
-	].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
+		createTestMaterial(InputTestUids.material, InputTestUids.artwork),
+	],
 	atmospheres: [
 		{
+			uid: InputTestUids.atmosphere,
+			title: "Default",
 			lighting: {
 				shadowCapacity: 1,
 				phases: [],
 			},
-			uid: "atmosphere:default",
-			title: "Default",
 		},
 	],
 	cursors: {},
 	resources: {
-		hero: "hero",
+		hero: InputTestUids.hero,
 	},
 	meta: {
 		id: "game:input-runtime",
@@ -49,32 +77,29 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpaceUid: "home",
+		currentSpaceUid: InputTestUids.home,
 		initialSpaceUids: [
-			"home",
+			InputTestUids.home,
 		],
 	},
 	items: {
-		workshop: {
-			...timeConditions,
-			...baseItem({
-				id: "workshop",
-			}),
-
+		[InputTestUids.workshop]: {
+			...timeConditions(InputTestUids.workshopTime),
+			...baseItem(InputTestUids.workshop, "Workshop"),
 			production: {
 				lines: [
 					{
-						uid: "line:workshop:build",
+						uid: InputTestUids.build,
 						title: "Build",
 						description: "Build something.",
 						input: [
 							{
 								type: "materials",
 								query: {
-									distance: "far" as const,
+									distance: "far",
 									selector: {
 										type: "item",
-										itemUid: "water",
+										itemUid: InputTestUids.water,
 									},
 								},
 								quantity: 3,
@@ -84,87 +109,63 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 							type: "sequence",
 							outcome: [],
 						},
-						runtimeMs: 1_000,
+						runtimeMs: 1000,
 						ui: "default",
 					},
 				],
 			},
 		},
-		water: {
-			...timeConditions,
-			...baseItem({
-				id: "water",
-			}),
+		[InputTestUids.water]: {
+			...timeConditions(InputTestUids.waterTime),
+			...baseItem(InputTestUids.water, "Water"),
 		},
-		stone: {
-			...timeConditions,
-			...baseItem({
-				id: "stone",
-			}),
+		[InputTestUids.stone]: {
+			...timeConditions(InputTestUids.stoneTime),
+			...baseItem(InputTestUids.stone, "Stone"),
 		},
 	},
 	spaces: [
 		{
-			uid: "home",
+			uid: InputTestUids.home,
 			title: "home",
-			width: 5,
-			height: 2,
-			atmosphereUid: "atmosphere:default",
-			board: [],
 		},
 		{
-			uid: "remote",
+			uid: InputTestUids.remote,
 			title: "remote",
-			width: 5,
-			height: 2,
-			atmosphereUid: "atmosphere:default",
-			board: [],
 		},
 		{
-			uid: "room-2",
+			uid: InputTestUids.room2,
 			title: "room-2",
-			width: 5,
-			height: 2,
-			atmosphereUid: "atmosphere:default",
-			board: [],
 		},
 		{
-			uid: "room-4",
+			uid: InputTestUids.room4,
 			title: "room-4",
-			width: 5,
-			height: 2,
-			atmosphereUid: "atmosphere:default",
-			board: [],
 		},
 		{
-			uid: "room-7",
+			uid: InputTestUids.room7,
 			title: "room-7",
-			width: 5,
-			height: 2,
-			atmosphereUid: "atmosphere:default",
-			board: [],
 		},
-	],
+	].map((space) => ({
+		...space,
+		width: 5,
+		height: 2,
+		atmosphereUid: InputTestUids.atmosphere,
+		board: [],
+	})),
 });
 
-export const workshopLocation = {
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
+/** A caller supplies the actual admitted runtime Space identity. */
+export const workshopLocation = (space: number) => ({
+	space,
 	position: {
 		x: 0,
 		y: 0,
 	},
-};
-
-export const sourceLocation = (x: number) => {
-	return {
-		space: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
-		position: {
-			x,
-			y: 0,
-		},
-	};
-};
+});
+export const sourceLocation = (x: number, space: number) => ({
+	space,
+	position: {
+		x,
+		y: 0,
+	},
+});

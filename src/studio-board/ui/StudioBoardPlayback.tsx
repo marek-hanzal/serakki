@@ -7,8 +7,8 @@ import { isMatching } from "ts-pattern";
 import { z } from "zod";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
-import { useGameStatusSelector } from "~/game-presentation/ui/useGameStatusSelector";
-import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
+import { useGameViewSelector } from "~/game-presentation/ui/useGameViewSelector";
+import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { StudioBoardGameAtom } from "~/studio-board/atom/StudioBoardGameAtom";
 import { StudioBoardGameResourceOwnerAtom } from "~/studio-board/atom/StudioBoardGameResourceOwnerAtom";
 import { StudioBoardManualModeAtom } from "~/studio-board/atom/StudioBoardManualModeAtom";
@@ -24,7 +24,8 @@ const CommandSchema = z.strictObject({
 	]),
 	replyFn: z.custom<(error?: string) => void>((value) => typeof value === "function"),
 });
-const readSpaceUidFn = (status: GameWorkerProtocolSchema.Session) => status.currentSpaceUid;
+const readSpaceFn = (snapshot: GameWorkerClient.View) => snapshot.view.board?.space;
+const readSpaceUidFn = (snapshot: GameWorkerClient.View) => snapshot.view.board?.spaceUid;
 
 /** Directing controls playback only for the exact mounted, admitted Board visit. */
 export const StudioBoardPlayback = ({
@@ -38,7 +39,8 @@ export const StudioBoardPlayback = ({
 }) => {
 	const owner = useAtomValue(StudioBoardGameResourceOwnerAtom);
 	const paused = useAtomValue(StudioBoardManualModeAtom);
-	const spaceUid = useGameStatusSelector(game, readSpaceUidFn);
+	const space = useGameViewSelector(game, readSpaceFn);
+	const spaceUid = useGameViewSelector(game, readSpaceUidFn);
 	const ref = useRef<HTMLDivElement>(null);
 	const registry = use(RegistryContext);
 	const navigation = useStudioShellNavigation();
@@ -112,6 +114,7 @@ export const StudioBoardPlayback = ({
 			{...readDataUiFn({
 				dataUi: "StudioBoardPlayback",
 				state: {
+					space,
 					spaceUid,
 					sessionId: game.sessionId,
 					launch: game.launchId,

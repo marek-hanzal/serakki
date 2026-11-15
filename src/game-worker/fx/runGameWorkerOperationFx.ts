@@ -80,7 +80,7 @@ const readAdmissionErrorFn = (error: unknown): GameWorkerErrorSchema.Type | unde
 		.with(
 			{
 				_tag: "BoardItemReferenceConflictError",
-				itemId: P.string,
+				itemId: P.number,
 			},
 			({ _tag, itemId }) => ({
 				code: "stale-reference",
@@ -92,7 +92,7 @@ const readAdmissionErrorFn = (error: unknown): GameWorkerErrorSchema.Type | unde
 		.with(
 			{
 				_tag: "RevisionConflictError",
-				entityId: P.string,
+				entityId: P.number,
 			},
 			({ _tag, entityId }) => ({
 				code: "stale-reference",
@@ -104,7 +104,7 @@ const readAdmissionErrorFn = (error: unknown): GameWorkerErrorSchema.Type | unde
 		.with(
 			{
 				_tag: "ItemHeldError",
-				itemId: P.string,
+				itemId: P.number,
 			},
 			({ _tag, itemId }) => ({
 				code: "owner-unavailable",
@@ -116,7 +116,7 @@ const readAdmissionErrorFn = (error: unknown): GameWorkerErrorSchema.Type | unde
 		.with(
 			{
 				_tag: "ItemNotFoundError",
-				itemId: P.string,
+				itemId: P.number,
 			},
 			({ _tag, itemId }) => ({
 				code: "owner-unavailable",
@@ -128,8 +128,8 @@ const readAdmissionErrorFn = (error: unknown): GameWorkerErrorSchema.Type | unde
 		.with(
 			{
 				_tag: "ProductionLineNotFoundError",
-				itemId: P.string,
-				productionUid: P.string,
+				itemId: P.number,
+				productionUid: P.number,
 			},
 			({ _tag, itemId, productionUid }) => ({
 				code: "control-unavailable",
@@ -142,8 +142,8 @@ const readAdmissionErrorFn = (error: unknown): GameWorkerErrorSchema.Type | unde
 		.with(
 			{
 				_tag: "LineRunUnavailableError",
-				ownerItemId: P.string,
-				productionUid: P.string,
+				ownerItemId: P.number,
+				productionUid: P.number,
 			},
 			({ _tag, ownerItemId, productionUid }) => ({
 				code: "admission-rejected",
@@ -357,10 +357,11 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 			({ op, payload }) =>
 				Effect.gen(function* () {
 					const config = yield* GameConfigFx;
+					const origin = payload.origin;
 					if (
 						!config.itemById.has(payload.itemUid) ||
-						(payload.origin !== undefined &&
-							!Object.hasOwn(runtime.spaceUidByInstance, payload.origin.space))
+						(origin !== undefined &&
+							!runtime.spaces.some((row) => row.id === origin.space))
 					)
 						return yield* Effect.fail({
 							code: "admission-rejected",

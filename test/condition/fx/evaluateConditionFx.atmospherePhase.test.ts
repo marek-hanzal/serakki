@@ -6,8 +6,28 @@ import { transitionAtmosphereRuntimeFx } from "~/atmosphere/fx/transitionAtmosph
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { evaluateFx, logicConfig, origin, snapshot } from "./evaluateConditionFx.test/fixture";
+import { QueryTestUids } from "~test/item-query/fx/queryFx.snapshot.test/fixture";
+import {
+	evaluateFx,
+	logicConfig,
+	origin,
+	snapshot,
+	ConditionRuntimeIds,
+} from "./evaluateConditionFx.test/fixture";
+
+const Uids = {
+	outdoor: 302,
+	night: 1401,
+	noon: 1402,
+	evening: 1403,
+	observer: 103,
+	phase: 2001,
+	only: 2002,
+	missingAtmosphere: 303,
+	missingSpace: 204,
+	invalidPhase: 0,
+	inventory: 3001,
+} as const;
 
 type PhaseRule = Extract<
 	RuleSchema.Type,
@@ -18,13 +38,13 @@ type PhaseRule = Extract<
 const dark = logicConfig.atmospheres[0]!;
 const appearance = dark.lighting.phases[0]!.frame;
 const timeline = {
-	uid: "outdoor",
+	uid: Uids.outdoor,
 	title: "Outdoors",
 	lighting: {
 		shadowCapacity: 1,
 		phases: [
 			{
-				uid: "night",
+				uid: Uids.night,
 				title: "Night",
 				time: 0.1,
 				blend: {
@@ -33,7 +53,7 @@ const timeline = {
 				frame: appearance,
 			},
 			{
-				uid: "noon",
+				uid: Uids.noon,
 				title: "Noon",
 				time: 720,
 				blend: {
@@ -42,7 +62,7 @@ const timeline = {
 				frame: appearance,
 			},
 			{
-				uid: "evening",
+				uid: Uids.evening,
 				title: "Evening",
 				time: 1080,
 				blend: {
@@ -61,7 +81,7 @@ const config = {
 		timeline,
 	],
 	spaces: logicConfig.spaces.map((space) =>
-		space.uid === "home"
+		space.uid === QueryTestUids.home
 			? {
 					...space,
 					atmosphereUid: timeline.uid,
@@ -79,16 +99,16 @@ const observeFx = (
 	evaluateFx(
 		{
 			definitions: {
-				uid: "observer",
+				uid: Uids.observer,
 				conditions: [
 					{
-						uid: "phase",
+						uid: Uids.phase,
 						title: "Phase",
 						root: rule,
 					},
 				],
 			},
-			conditionUid: "phase",
+			conditionUid: Uids.phase,
 			origin: location,
 			contextRuntime,
 		},
@@ -102,7 +122,7 @@ const outdoor = {
 		type: "origin",
 	},
 	atmosphereUid: timeline.uid,
-	phaseUid: "noon",
+	phaseUid: Uids.noon,
 	not: false,
 } satisfies PhaseRule;
 
@@ -110,39 +130,39 @@ it("matches the last reached phase through daily blends, fractional midnight bou
 	const samples = [
 		{
 			time: 1409.8999,
-			expected: "evening",
+			expected: Uids.evening,
 		},
 		{
 			time: 1409.9,
-			expected: "evening",
+			expected: Uids.evening,
 		},
 		{
 			time: 0,
-			expected: "evening",
+			expected: Uids.evening,
 		},
 		{
 			time: 0.1,
-			expected: "night",
+			expected: Uids.night,
 		},
 		{
 			time: 689.9999,
-			expected: "night",
+			expected: Uids.night,
 		},
 		{
 			time: 690,
-			expected: "night",
+			expected: Uids.night,
 		},
 		{
 			time: 719.9999,
-			expected: "night",
+			expected: Uids.night,
 		},
 		{
 			time: 720,
-			expected: "noon",
+			expected: Uids.noon,
 		},
 		{
 			time: 1080,
-			expected: "evening",
+			expected: Uids.evening,
 		},
 	];
 	for (const { time, expected } of samples) {
@@ -179,10 +199,7 @@ it("observes the target immediately through handoffs and daily blends, with exac
 	Effect.runSync(
 		Effect.gen(function* () {
 			const home = origin.space;
-			const inventory = readSpaceInstanceIdFn({
-				spaceUid: "home",
-				ownerItemId: "owner",
-			});
+			const inventory = Uids.inventory;
 			const room = {
 				...origin,
 				space: inventory,
@@ -190,10 +207,15 @@ it("observes the target immediately through handoffs and daily blends, with exac
 			const world = {
 				...snapshot,
 				time: 690,
-				spaceUidByInstance: {
-					...snapshot.spaceUidByInstance,
-					[inventory]: "home",
-				},
+				spaces: [
+					...snapshot.spaces,
+					{
+						id: inventory,
+						ownerId: ConditionRuntimeIds.top,
+						creatingDef: QueryTestUids.home,
+						activeDef: QueryTestUids.home,
+					},
+				],
 				atmosphereBySpace: {
 					[inventory]: {
 						atmosphereUid: dark.uid,
@@ -202,7 +224,7 @@ it("observes the target immediately through handoffs and daily blends, with exac
 			};
 			const target = {
 				...outdoor,
-				phaseUid: "night",
+				phaseUid: Uids.night,
 			};
 			const source = {
 				...outdoor,
@@ -213,7 +235,7 @@ it("observes the target immediately through handoffs and daily blends, with exac
 				...target,
 				space: {
 					type: "space",
-					spaceUid: "home",
+					spaceUid: QueryTestUids.home,
 				},
 			} satisfies PhaseRule;
 			for (const phaseUid of [
@@ -249,7 +271,7 @@ it("observes the target immediately through handoffs and daily blends, with exac
 					atmosphereBySpace: advanceAtmosphereTransitionsFn(
 						transition.atmosphereBySpace,
 						elapsed,
-						transition.spaceUidByInstance,
+						transition.spaces,
 					),
 				};
 				for (const phaseUid of [
@@ -284,7 +306,7 @@ it("observes the target immediately through handoffs and daily blends, with exac
 					(yield* observeFx(
 						{
 							...target,
-							phaseUid: "noon",
+							phaseUid: Uids.noon,
 						},
 						observed,
 						room,
@@ -318,7 +340,7 @@ it("observes the target immediately through handoffs and daily blends, with exac
 				(yield* observeFx(
 					{
 						...target,
-						phaseUid: "noon",
+						phaseUid: Uids.noon,
 					},
 					{
 						...transition,
@@ -330,11 +352,11 @@ it("observes the target immediately through handoffs and daily blends, with exac
 			).toBe(true);
 			expect(transition.atmosphereBySpace?.[inventory]?.transition?.elapsed).toBe(0);
 			expect(world.atmosphereBySpace[inventory]?.atmosphereUid).toBe(dark.uid);
-			const { [home]: _home, ...otherRooms } = world.spaceUidByInstance;
+			const otherRooms = world.spaces.filter(({ id }) => id !== home);
 			expect(
 				(yield* observeFx(global, {
 					...world,
-					spaceUidByInstance: otherRooms,
+					spaces: otherRooms,
 				})).active,
 			).toBe(false);
 		}),
@@ -396,16 +418,16 @@ it("observes Atmosphere identity without a phase or timeline, preserving admissi
 		evaluateFx(
 			{
 				definitions: {
-					uid: "observer",
+					uid: Uids.observer,
 					conditions: [
 						{
-							uid: "only",
+							uid: Uids.only,
 							title: "Only",
 							root: rule,
 						},
 					],
 				},
-				conditionUid: "only",
+				conditionUid: Uids.only,
 				origin,
 			},
 			emptyConfig,
@@ -413,8 +435,8 @@ it("observes Atmosphere identity without a phase or timeline, preserving admissi
 		);
 	expect(Effect.runSync(evaluateEmptyFx(only)).active).toBe(true);
 	for (const phaseUid of [
-		"noon",
-		"",
+		Uids.noon,
+		Uids.invalidPhase,
 	]) {
 		expect(
 			Effect.runSync(
@@ -445,7 +467,7 @@ it("observes Atmosphere identity without a phase or timeline, preserving admissi
 			observeFx(
 				{
 					...only,
-					atmosphereUid: "missing",
+					atmosphereUid: Uids.missingAtmosphere,
 				},
 				snapshot,
 				origin,
@@ -461,7 +483,7 @@ it("observes Atmosphere identity without a phase or timeline, preserving admissi
 					...only,
 					space: {
 						type: "space",
-						spaceUid: "missing",
+						spaceUid: Uids.missingSpace,
 					},
 				},
 				snapshot,
@@ -474,16 +496,16 @@ it("observes Atmosphere identity without a phase or timeline, preserving admissi
 		...only,
 		space: {
 			type: "space",
-			spaceUid: "home",
+			spaceUid: QueryTestUids.home,
 		},
 	} satisfies PhaseRule;
-	const { [origin.space]: _home, ...otherRooms } = snapshot.spaceUidByInstance;
+	const otherRooms = snapshot.spaces.filter(({ id }) => id !== origin.space);
 	const uninitialized = {
 		...snapshot,
-		spaceUidByInstance: otherRooms,
+		spaces: otherRooms,
 	};
 	expect(Effect.runSync(observeFx(global, uninitialized)).active).toBe(false);
-	expect(uninitialized.spaceUidByInstance).toEqual(otherRooms);
+	expect(uninitialized.spaces).toEqual(otherRooms);
 	const handoff = {
 		...snapshot,
 		atmosphereBySpace: {

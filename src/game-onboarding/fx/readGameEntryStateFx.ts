@@ -23,7 +23,7 @@ export const readGameEntryStateFx = Effect.fn("readGameEntryStateFx")(function* 
 					: Effect.failCause(cause),
 			),
 		);
-		if (saved?.entrySeen === true)
+		if (saved?.state.entrySeen === true)
 			return {
 				kind: "skip" as const,
 			};

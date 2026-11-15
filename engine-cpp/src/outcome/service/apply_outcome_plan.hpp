@@ -8,7 +8,7 @@ namespace serakki {
 [[nodiscard]] OutcomeStatus
 apply_outcome_plan(RuntimeDraft &draft, const RuntimeState &facts, const RuntimeItem &owner,
                    const OutcomeProgram &program, const GameConfig &config,
-                   RuntimeIdentity &identity, ConditionEvaluator &conditions,
+                   RuntimeIdAllocator &identity, ConditionEvaluator &conditions,
                    MaterialAllocationScratch &materials, MovePathScratch &moves,
                    SeededRandom &random, EngineProfile *profile = nullptr, std::uint64_t tick = 0);
 } // namespace serakki

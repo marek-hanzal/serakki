@@ -13,7 +13,8 @@ import { SearchInput } from "~/ui/ui/SearchInput";
 import { StudioDisabledInputClassName } from "~/studio-control/constant/StudioDisabledInputClassName";
 import { Status } from "~/ui/ui/Status";
 
-interface StudioSearchComboboxProps extends useStudioSearchComboboxController.Props {
+interface StudioSearchComboboxProps<Value extends string | number>
+	extends useStudioSearchComboboxController.Props<Value> {
 	readonly clearLabel?: string;
 	readonly density?: "default" | "compact";
 	readonly label: string;
@@ -27,13 +28,13 @@ interface StudioSearchComboboxProps extends useStudioSearchComboboxController.Pr
 	readonly placeholder?: string;
 	readonly required?: boolean;
 	readonly optionContentLayout?: "inline" | "stacked";
-	readonly renderOptionContentFn?: (option: StudioSearchOption) => ReactNode;
-	readonly renderPreviewFn: (option: StudioSearchOption) => ReactNode;
-	readonly renderSelectedPreviewFn?: (option: StudioSearchOption | undefined) => ReactNode;
+	readonly renderOptionContentFn?: (option: StudioSearchOption<Value>) => ReactNode;
+	readonly renderPreviewFn: (option: StudioSearchOption<Value>) => ReactNode;
+	readonly renderSelectedPreviewFn?: (option: StudioSearchOption<Value> | undefined) => ReactNode;
 }
 
 /** One Fuse-backed picker shared by Item and Resource form fields. */
-export const StudioSearchCombobox = ({
+export const StudioSearchCombobox = <Value extends string | number>({
 	clearLabel,
 	density = "default",
 	description,
@@ -49,6 +50,7 @@ export const StudioSearchCombobox = ({
 	missingLabel,
 	onBlurFn,
 	onChangeFn,
+	onClearFn,
 	onInputChangeFn,
 	optionContentLayout = "stacked",
 	options,
@@ -59,7 +61,7 @@ export const StudioSearchCombobox = ({
 	renderSelectedPreviewFn,
 	searchFn,
 	value,
-}: StudioSearchComboboxProps) => {
+}: StudioSearchComboboxProps<Value>) => {
 	const {
 		selectedOption,
 		query,
@@ -92,6 +94,7 @@ export const StudioSearchCombobox = ({
 		value,
 		onBlurFn,
 		onChangeFn,
+		onClearFn,
 		onInputChangeFn,
 	});
 	const selectedPreview = renderSelectedPreviewFn?.(selectedOption);
@@ -252,7 +255,9 @@ export const StudioSearchCombobox = ({
 					<StudioClearButton
 						data-action={`clear ${label.toLowerCase()}`}
 						title={clearLabel}
-						disabled={disabled || value === ""}
+						disabled={
+							disabled || value === "" || value === 0 || onClearFn === undefined
+						}
 						onClick={clearFn}
 					/>
 				)}

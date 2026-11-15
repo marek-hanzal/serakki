@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 
 import { act } from "react";
 import { expect, it, vi } from "vitest";
@@ -10,7 +11,7 @@ it("retires a dragging source when a new snapshot fills its destination and supp
 	await fixture.replaceCellsFn([
 		...fixture.original,
 		{
-			itemUid: "water",
+			itemUid: U.water,
 			x: 1,
 			y: 0,
 		},
@@ -42,7 +43,7 @@ it("commits the latest target once when initial drag moves batch across cells", 
 	});
 	expect(fixture.onCellsChangeFn).toHaveBeenCalledExactlyOnceWith([
 		{
-			itemUid: "water",
+			itemUid: U.water,
 			x: targetX,
 			y: 0,
 		},
@@ -66,7 +67,7 @@ it("refreshes cached cell actions and fresh gesture admission after callback and
 	expect(latestChangeFn).toHaveBeenCalledExactlyOnceWith([]);
 	await fixture.replaceCellsFn([
 		{
-			itemUid: "water",
+			itemUid: U.water,
 			x: 2,
 			y: 0,
 		},
@@ -78,7 +79,7 @@ it("refreshes cached cell actions and fresh gesture admission after callback and
 	await act(async () => pointerFn(fixture.cellFn(1), "pointerup", 20));
 	expect(latestChangeFn).toHaveBeenLastCalledWith([
 		{
-			itemUid: "water",
+			itemUid: U.water,
 			x: 1,
 			y: 0,
 		},

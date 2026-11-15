@@ -1,5 +1,12 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+export const TransportTestUids = {
+	portal: 3,
+	blocker: 4,
+	room: 41,
+	transport: 601,
+} as const;
+import { SettlementTestUids as S } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
@@ -15,14 +22,13 @@ import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 
 export const createConfigFn = (
 	space: SpaceDestinationSchema.Type = {
 		type: "space",
-		spaceUid: "remote",
+		spaceUid: S.remote,
 	},
 	width = 3,
 ) => {
@@ -38,36 +44,35 @@ export const createConfigFn = (
 		...base,
 		start: {
 			time: 720,
-			currentSpaceUid: "initial",
+			currentSpaceUid: S.initial,
 			initialSpaceUids: [
-				"initial",
+				S.initial,
 			],
 		},
 		items: {
 			...base.items,
-			owner: {
-				...timeConditions,
-				...base.items.owner,
+			[S.owner]: {
+				...base.items[S.owner],
 
 				production: {
 					lines: [
 						{
-							...base.items.owner.production!.lines[0]!,
-							uid: base.items.owner.production!.lines[0]!.uid,
+							...base.items[S.owner].production!.lines[0]!,
+							uid: base.items[S.owner].production!.lines[0]!.uid,
 							runtimeMs: 100,
 							ui: "default",
 						},
 					],
 				},
 			},
-			portal: {
-				...timeConditions,
-				...base.items.reward,
-				uid: "portal",
+			[TransportTestUids.portal]: {
+				...base.items[S.reward],
+				uid: TransportTestUids.portal,
+				conditions: [],
 				title: "Portal",
 				interactions: [
 					{
-						uid: "interaction:a01e0ea11341be0232ac5a5d",
+						uid: TransportTestUids.transport,
 						on: "receive" as const,
 						selector: {
 							type: "any",
@@ -110,23 +115,19 @@ export const createConfigFn = (
 		},
 		spaces: [
 			...base.spaces.filter(
-				(space) =>
-					![
-						"room",
-						"initial",
-					].includes(space.uid),
+				(space) => space.uid !== TransportTestUids.room && space.uid !== S.initial,
 			),
 			{
-				atmosphereUid: "atmosphere:default",
-				uid: "room",
+				atmosphereUid: S.atmosphere,
+				uid: TransportTestUids.room,
 				title: "Room",
 				width: 2,
 				height: 1,
 				board: [],
 			},
 			{
-				atmosphereUid: "atmosphere:default",
-				uid: "initial",
+				atmosphereUid: S.atmosphere,
+				uid: S.initial,
 				title: "Initial",
 				width,
 				height: 1,
@@ -135,23 +136,13 @@ export const createConfigFn = (
 		],
 	});
 };
-export const spawnFx = (
-	id: string,
-	itemUid: string,
-	x: number,
-	space = readSpaceInstanceIdFn({
-		spaceUid: "initial",
-	}),
-) =>
+export const spawnFx = (itemUid: number, x: number, spaceUid: number = S.initial) =>
 	spawnItemFx({
-		id,
 		itemUid,
-		location: {
-			space,
-			position: {
-				x,
-				y: 0,
-			},
+		spaceUid,
+		position: {
+			x,
+			y: 0,
 		},
 	});
 export const validateFx = Effect.gen(function* () {
@@ -171,59 +162,54 @@ export const readFx = Effect.gen(function* () {
 	return transition;
 });
 export const saveFx = Effect.gen(function* () {
-	const { runtime } = yield* readFx;
-	const state = StateSchema.parse(
-		JSON.parse(
-			JSON.stringify(
-				fromRuntimeFn({
-					runtime,
-				}),
-			),
-		),
+	yield* readFx;
+	const checkpoint = CheckpointSchema.parse(
+		JSON.parse(JSON.stringify(yield* (yield* RuntimeStoreFx).readCheckpoint)),
 	);
 	const hydrated = yield* fromStateFx({
-		state,
+		state: checkpoint.state,
 	});
 	expect(
 		fromRuntimeFn({
 			runtime: hydrated,
 		}),
-	).toEqual(state);
-	return state;
+	).toEqual(checkpoint.state);
+	return checkpoint;
 });
-export const applyFx = modifyRuntimeFx((runtime) =>
-	Effect.gen(function* () {
-		const subject = yield* readRuntimeItemByIdFx({
-			itemId: "moving",
-			runtime,
-		});
-		const applied = yield* applyOutcomeTableFx({
-			runtime,
-			outcome: {
-				origin: subject.location,
-				placementOrigin: subject.location,
-				outcome: [
-					{
-						type: "move",
-						ownerItemId: subject.id,
-						ownerItemUid: subject.item.uid,
-					},
-				],
-			},
-		});
-		if (applied.type === "block") return yield* Effect.fail(applied.error);
-		return [
-			undefined,
-			applied.runtime,
-			applied.effects.length === 0
-				? []
-				: [
+export const applyFx = (ownerItemId: number) =>
+	modifyRuntimeFx((runtime) =>
+		Effect.gen(function* () {
+			const subject = yield* readRuntimeItemByIdFx({
+				itemId: ownerItemId,
+				runtime,
+			});
+			const applied = yield* applyOutcomeTableFx({
+				runtime,
+				outcome: {
+					origin: subject.location,
+					placementOrigin: subject.location,
+					outcome: [
 						{
-							type: "outcome:applied" as const,
-							originItemId: subject.id,
-							effects: applied.effects,
+							type: "move",
+							ownerItemId: subject.id,
+							ownerItemUid: subject.item.uid,
 						},
 					],
-		] as const;
-	}),
-);
+				},
+			});
+			if (applied.type === "block") return yield* Effect.fail(applied.error);
+			return [
+				undefined,
+				applied.runtime,
+				applied.effects.length === 0
+					? []
+					: [
+							{
+								type: "outcome:applied" as const,
+								originItemId: subject.id,
+								effects: applied.effects,
+							},
+						],
+			] as const;
+		}),
+	);

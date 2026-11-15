@@ -1,3 +1,4 @@
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { useState } from "react";
 import { useStore } from "@tanstack/react-form";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
@@ -11,7 +12,7 @@ export const GroupsSection = () => {
 	const { form, project } = useFormSession();
 	const itemUid = useStore(form.store, (state) => state.values.uid);
 	const groups = useStore(form.store, (state) => state.values.groups);
-	const [selectedGroup, setSelectedGroupFn] = useState<string>();
+	const [selectedGroup, setSelectedGroupFn] = useState<IdSchema.Type>();
 	const knownGroups = project.config.groups;
 	const groupUid =
 		selectedGroup !== undefined && knownGroups.some(({ uid }) => uid === selectedGroup)
@@ -21,8 +22,8 @@ export const GroupsSection = () => {
 		...project.config.itemById.values(),
 	].filter((item) =>
 		item.uid === itemUid
-			? groups?.includes(groupUid ?? "")
-			: item.groups?.includes(groupUid ?? ""),
+			? groups?.includes(groupUid ?? 0)
+			: item.groups?.includes(groupUid ?? 0),
 	);
 	return (
 		<div

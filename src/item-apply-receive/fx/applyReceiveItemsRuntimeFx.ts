@@ -7,7 +7,6 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { InteractionSameItemError } from "~/item-apply-receive/error/InteractionSameItemError";
 import { applyInteractionRuntimeFx } from "~/item-apply-receive/fx/applyInteractionRuntimeFx";
-import { makeInteractionRandomFx } from "~/item-apply-receive/fx/makeInteractionRandomFx";
 import { resolveInteractionRuleFx } from "~/item-apply-receive/fx/resolveInteractionRuleFx";
 
 export namespace applyReceiveItemsRuntimeFx {
@@ -44,15 +43,9 @@ export const applyReceiveItemsRuntimeFx = Effect.fnUntraced(function* ({
 		source,
 		target,
 	});
-	const interactionTransition = yield* makeInteractionRandomFx({
-		program: applyInteractionRuntimeFx({
-			rule: resolved.rule,
-			runtime,
-			source,
-			target,
-		}),
+	const interactionTransition = yield* applyInteractionRuntimeFx({
 		rule: resolved.rule,
-		ruleIndex: resolved.index,
+		runtime,
 		source,
 		target,
 	});

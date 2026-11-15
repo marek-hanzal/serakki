@@ -1,4 +1,5 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { CraftTestUids as U } from "./completeJobTransitionFx.craft.test/config";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -16,24 +17,19 @@ describe("craft job completion transition", () => {
 		const runtime = runCraft(
 			Effect.gen(function* () {
 				const owner = yield* spawnCraftFx({
-					itemUid: "craft:tool",
+					itemUid: U.toolCraft,
 				});
 				yield* spawnItemFx({
-					id: "runtime:tool",
-					itemUid: "item:tool",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 1,
-							y: 0,
-						},
+					itemUid: U.tool,
+					spaceUid: U.home,
+					position: {
+						x: 1,
+						y: 0,
 					},
 				});
 				yield* startLineFx({
 					ownerItemId: owner.id,
-					productionUid: "line:craft:tool",
+					productionUid: U.toolLine,
 				});
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
@@ -43,16 +39,17 @@ describe("craft job completion transition", () => {
 		);
 
 		expect(runtime.jobs).toEqual([]);
-		expect(runtime.items.some((item) => item.item.uid === "craft:tool")).toBe(false);
+		expect(runtime.items.some((item) => item.item.uid === U.toolCraft)).toBe(false);
 		expect(runtime.items).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
 					item: expect.objectContaining({
-						uid: "item:product",
+						uid: U.product,
 					}),
 					location: {
 						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
+							spaces: runtime.spaces,
+							spaceUid: U.home,
 						}),
 						position: {
 							x: 0,
@@ -62,11 +59,12 @@ describe("craft job completion transition", () => {
 				}),
 				expect.objectContaining({
 					item: expect.objectContaining({
-						uid: "item:tool",
+						uid: U.tool,
 					}),
 					location: {
 						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
+							spaces: runtime.spaces,
+							spaceUid: U.home,
 						}),
 						position: {
 							x: 1,
@@ -82,11 +80,11 @@ describe("craft job completion transition", () => {
 		const runtime = runCraft(
 			Effect.gen(function* () {
 				const owner = yield* spawnCraftFx({
-					itemUid: "craft:ordered-outcome",
+					itemUid: U.ordered,
 				});
 				yield* startLineFx({
 					ownerItemId: owner.id,
-					productionUid: "line:craft:ordered-outcome",
+					productionUid: U.orderedLine,
 				});
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
@@ -95,16 +93,17 @@ describe("craft job completion transition", () => {
 			}),
 		);
 
-		expect(runtime.items.some((item) => item.item.uid === "craft:ordered-outcome")).toBe(false);
+		expect(runtime.items.some((item) => item.item.uid === U.ordered)).toBe(false);
 		expect(runtime.items).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
 					item: expect.objectContaining({
-						uid: "item:bonus",
+						uid: U.bonus,
 					}),
 					location: {
 						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
+							spaces: runtime.spaces,
+							spaceUid: U.home,
 						}),
 						position: {
 							x: 0,
@@ -114,7 +113,7 @@ describe("craft job completion transition", () => {
 				}),
 				expect.objectContaining({
 					item: expect.objectContaining({
-						uid: "item:result",
+						uid: U.result,
 					}),
 				}),
 			]),

@@ -1,19 +1,15 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+// @vitest-environment jsdom
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
-// @vitest-environment jsdom
-
 import { Effect } from "effect";
 import { Mesh, MeshBasicMaterial, type Texture } from "three/webgpu";
 import {
 	createTestTexture,
 	createTestShadowMask,
 } from "~test/tile-rendering/support/createTestTexture";
-const whiteTexture = createTestTexture();
 import { describe, expect, it, vi } from "vitest";
-
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
 import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
@@ -21,6 +17,19 @@ import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import type { ArtworkBounds } from "~/tile-rendering/type/ArtworkBounds";
+const ActorIds = {
+	spawn: 10069,
+};
+
+const Uids = {
+	water: 1025,
+};
+
+const SurfaceIds = {
+	home: 9001,
+};
+
+const whiteTexture = createTestTexture();
 
 const palette = {
 	accent: 0xf05bb8,
@@ -34,21 +43,35 @@ const createItem = ({
 	normal = false,
 	surface = false,
 	sourceUrl = "resource:old",
+	materialUids = {
+		material: 301,
+		artwork: 302,
+		emissive: 303,
+		glow: 304,
+		normal: 305,
+		roughness: 306,
+	},
 }: {
 	readonly emissive?: boolean;
 	readonly glow?: boolean;
 	readonly normal?: boolean;
 	readonly surface?: boolean;
 	readonly sourceUrl?: string;
+	readonly materialUids?: {
+		readonly material: number;
+		readonly artwork: number;
+		readonly emissive: number;
+		readonly glow: number;
+		readonly normal: number;
+		readonly roughness: number;
+	};
 } = {}) =>
 	({
-		id: "runtime:spawn",
-		itemUid: "water",
+		id: ActorIds.spawn,
+		itemUid: Uids.water,
 
 		location: {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
+			space: SurfaceIds.home,
 			position: {
 				x: 0,
 				y: 0,
@@ -60,12 +83,20 @@ const createItem = ({
 
 		artworkScale: 0.8,
 		material: {
-			...createTestArtworkMaterial(sourceUrl),
+			...createTestArtworkMaterial({
+				materialUid: materialUids.material,
+				artworkUid: materialUids.artwork,
+				albedo: sourceUrl,
+			}),
 			definition: {
-				...createTestArtworkMaterial(sourceUrl).definition,
+				...createTestArtworkMaterial({
+					materialUid: materialUids.material,
+					artworkUid: materialUids.artwork,
+					albedo: sourceUrl,
+				}).definition,
 				emissive: emissive
 					? {
-							artworkUid: `emissive:${sourceUrl}`,
+							artworkUid: materialUids.emissive,
 							color: "#FFFFFF",
 							intensity: 2,
 							bloom: {
@@ -77,7 +108,7 @@ const createItem = ({
 				glow: glow
 					? {
 							scale: 1,
-							artworkUid: `glow:${sourceUrl}`,
+							artworkUid: materialUids.glow,
 							color: "#FFFFFF",
 							intensity: 2,
 							offset: {
@@ -92,14 +123,14 @@ const createItem = ({
 					: undefined,
 				normal: normal
 					? {
-							artworkUid: `normal:${sourceUrl}`,
+							artworkUid: materialUids.normal,
 							strength: sourceUrl === "resource:next" ? 2 : 1,
 							influence: 0.6,
 						}
 					: undefined,
 				roughness: surface
 					? {
-							artworkUid: `roughness:${sourceUrl}`,
+							artworkUid: materialUids.roughness,
 							factor: 1,
 						}
 					: {
@@ -370,6 +401,14 @@ describe("texture readiness", () => {
 			normal: true,
 			surface: true,
 			sourceUrl: "resource:next",
+			materialUids: {
+				material: 311,
+				artwork: 312,
+				emissive: 313,
+				glow: 314,
+				normal: 315,
+				roughness: 316,
+			},
 		});
 		Effect.runSync(
 			updateTileActorFx({
@@ -497,6 +536,14 @@ describe("texture readiness", () => {
 		});
 		const next = createItem({
 			sourceUrl: "resource:next",
+			materialUids: {
+				material: 311,
+				artwork: 312,
+				emissive: 313,
+				glow: 314,
+				normal: 315,
+				roughness: 316,
+			},
 			surface: true,
 		});
 		const { actor, frames } = createActor({
@@ -564,6 +611,14 @@ describe("texture readiness", () => {
 		const { actor } = createActor({
 			item: createItem({
 				sourceUrl: "resource:primary",
+				materialUids: {
+					material: 321,
+					artwork: 322,
+					emissive: 323,
+					glow: 324,
+					normal: 325,
+					roughness: 326,
+				},
 				emissive: true,
 				glow: true,
 			}),

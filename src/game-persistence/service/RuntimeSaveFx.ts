@@ -1,12 +1,12 @@
 import { Context, type Effect } from "effect";
 
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 
 interface RuntimeSaveFxService {
 	/** Writes an explicit snapshot under the autosave lock, even when unchanged. */
 	readonly saveSnapshotFx: (
 		writeFx: (
-			state: StateSchema.Type,
+			checkpoint: CheckpointSchema.Type,
 			metadata: RuntimeSaveFx.Metadata,
 		) => Effect.Effect<void, unknown>,
 	) => Effect.Effect<void, unknown>;

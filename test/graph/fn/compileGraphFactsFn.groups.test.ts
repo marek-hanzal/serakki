@@ -9,7 +9,7 @@ import { configFn, itemFn, lineFn, outputFn } from "./compileGraphFactsFn.test/f
 it("keeps every group member and repeated occurrence without multiplying operations or result identities", () => {
 	const selector = {
 		type: "group",
-		groupUid: "Pigments",
+		groupUid: 6002,
 	};
 	const input = {
 		type: "materials",
@@ -21,15 +21,16 @@ it("keeps every group member and repeated occurrence without multiplying operati
 	};
 	const config = configFn(
 		{
-			A: itemFn("A", {
+			101: itemFn(101, {
+				title: "A",
 				conditions: [
 					{
-						uid: "condition:" + "members",
+						uid: 2005,
 						title: "Members",
 						root: {
 							type: "group" as const,
 							operator: "and" as const,
-							uid: "members",
+							uid: 3103,
 							title: "Members",
 							children: [
 								{
@@ -49,7 +50,7 @@ it("keeps every group member and repeated occurrence without multiplying operati
 											dy: 0,
 											expect: {
 												type: "item",
-												itemUid: "B",
+												itemUid: 102,
 											},
 										},
 										{
@@ -57,7 +58,7 @@ it("keeps every group member and repeated occurrence without multiplying operati
 											dy: 0,
 											expect: {
 												type: "item",
-												itemUid: "B",
+												itemUid: 102,
 											},
 										},
 										{
@@ -86,12 +87,14 @@ it("keeps every group member and repeated occurrence without multiplying operati
 				],
 				production: {
 					lines: [
-						lineFn("L", {
+						lineFn(507, {
+							title: "L",
+							description: "L",
 							input: [
 								input,
 								input,
 							],
-							outcome: outputFn("D"),
+							outcome: outputFn(104),
 						}),
 					].map((line) => ({
 						...line,
@@ -102,7 +105,7 @@ it("keeps every group member and repeated occurrence without multiplying operati
 				},
 				interactions: [
 					{
-						uid: "interaction:d3e8856d50dba86feb7e4110",
+						uid: 4009,
 						on: "apply" as const,
 						selector: selector,
 						dragged: {
@@ -136,7 +139,7 @@ it("keeps every group member and repeated occurrence without multiplying operati
 											outcome: [
 												{
 													type: "replace",
-													itemUid: "D",
+													itemUid: 104,
 												},
 											],
 										},
@@ -147,27 +150,31 @@ it("keeps every group member and repeated occurrence without multiplying operati
 					},
 				],
 			}),
-			B: itemFn("B", {
+			102: itemFn(102, {
+				title: "B",
 				groups: [
-					"Pigments",
-					"Glass",
+					6002,
+					6001,
 				],
 			}),
-			C: itemFn("C", {
+			103: itemFn(103, {
+				title: "C",
 				groups: [
-					"Pigments",
+					6002,
 				],
 			}),
-			D: itemFn("D"),
+			104: itemFn(104, {
+				title: "D",
+			}),
 		},
 		{
 			groups: [
 				{
-					uid: "Glass",
+					uid: 6001,
 					title: "Glass",
 				},
 				{
-					uid: "Pigments",
+					uid: 6002,
 					title: "Pigments",
 				},
 			],
@@ -184,19 +191,19 @@ it("keeps every group member and repeated occurrence without multiplying operati
 			.sort(),
 	).toEqual([
 		[
-			"item:B",
+			"item:102",
 			0,
 		],
 		[
-			"item:B",
+			"item:102",
 			1,
 		],
 		[
-			"item:C",
+			"item:103",
 			0,
 		],
 		[
-			"item:C",
+			"item:103",
 			1,
 		],
 	]);
@@ -204,8 +211,7 @@ it("keeps every group member and repeated occurrence without multiplying operati
 	expect(
 		inputs.every(
 			({ annotations }) =>
-				annotations.selector?.type === "group" &&
-				annotations.selector.groupUid === "Pigments",
+				annotations.selector?.type === "group" && annotations.selector.groupUid === 6002,
 		),
 	).toBe(true);
 	expect(
@@ -216,8 +222,8 @@ it("keeps every group member and repeated occurrence without multiplying operati
 			)
 			.map(({ to }) => to),
 	).toEqual([
-		"item:B",
-		"item:C",
+		"item:102",
+		"item:103",
 	]);
 	const patternReferences = facts.edges.filter(
 		({ annotations }) => annotations.patternCell !== undefined,
@@ -231,37 +237,37 @@ it("keeps every group member and repeated occurrence without multiplying operati
 		})),
 	).toEqual([
 		{
-			to: "item:B",
-			source: "items.A.conditions.0.root.children.1.cells.0.expect.itemUid",
+			to: "item:102",
+			source: "items.101.conditions.0.root.children.1.cells.0.expect.itemUid",
 			dx: -1,
 			dy: 0,
 		},
 		{
-			to: "item:B",
-			source: "items.A.conditions.0.root.children.1.cells.1.expect.itemUid",
+			to: "item:102",
+			source: "items.101.conditions.0.root.children.1.cells.1.expect.itemUid",
 			dx: 1,
 			dy: 0,
 		},
 		{
-			to: "item:B",
-			source: "items.A.conditions.0.root.children.1.cells.2.expect.groupUid",
+			to: "item:102",
+			source: "items.101.conditions.0.root.children.1.cells.2.expect.groupUid",
 			dx: 0,
 			dy: -1,
 		},
 		{
-			to: "item:C",
-			source: "items.A.conditions.0.root.children.1.cells.2.expect.groupUid",
+			to: "item:103",
+			source: "items.101.conditions.0.root.children.1.cells.2.expect.groupUid",
 			dx: 0,
 			dy: -1,
 		},
 		...[
-			"item:A",
-			"item:B",
-			"item:C",
-			"item:D",
+			"item:101",
+			"item:102",
+			"item:103",
+			"item:104",
 		].map((to) => ({
 			to,
-			source: "items.A.conditions.0.root.children.1.cells.4.expect",
+			source: "items.101.conditions.0.root.children.1.cells.4.expect",
 			dx: 1,
 			dy: -1,
 		})),
@@ -283,16 +289,16 @@ it("keeps every group member and repeated occurrence without multiplying operati
 			)
 			.map(({ to }) => to),
 	).toEqual([
-		"item:B",
-		"item:C",
+		"item:102",
+		"item:103",
 	]);
 	expect(facts.edges.filter(({ kind }) => kind === "replace-outcome")).toHaveLength(1);
 	expect(new Set(facts.edges.map(({ id }) => id)).size).toBe(facts.edges.length);
 	expect(index.operations).toHaveLength(4);
 	expect(header.sources.map(({ node }) => node)).toEqual([
-		"item:A",
-		"item:B",
-		"item:C",
+		"item:101",
+		"item:102",
+		"item:103",
 	]);
 	expect(header.outputs).toEqual([]);
 	expect(
@@ -302,10 +308,10 @@ it("keeps every group member and repeated occurrence without multiplying operati
 			)
 			.map(({ nodeId }) => nodeId),
 	).toEqual([
-		"item:A",
+		"item:101",
 	]);
 	expect(readGraphOperationSummaryFn(header.operation, "A")).toMatchObject({
-		targetGroupUid: "Pigments",
+		targetGroupUid: 6002,
 		on: "apply",
 	});
 	const targetLine = index.operations.find(
@@ -314,15 +320,15 @@ it("keeps every group member and repeated occurrence without multiplying operati
 	)!;
 	expect(targetLine.operation).toMatchObject({
 		selfItemUids: [
-			"B",
-			"C",
+			102,
+			103,
 		],
 	});
 	expect(targetLine.outputs.map(({ to }) => to)).toEqual([
-		"item:D",
+		"item:104",
 	]);
 	const line = index.operations.find(
-		({ operation }) => operation.kind === "line" && operation.data.uid === "L",
+		({ operation }) => operation.kind === "line" && operation.data.uid === 507,
 	)!;
 	expect(line.outputs).toHaveLength(1);
 	expect(
@@ -335,18 +341,18 @@ it("keeps every group member and repeated occurrence without multiplying operati
 		targetLine.outputs[0]!,
 		"target",
 		[
-			"item:A",
-			"item:B",
-			"item:C",
+			"item:101",
+			"item:102",
+			"item:103",
 		],
 		index.nodes,
 	);
 	expect(evidence.facts.join("\n")).toContain("Apply Target Outputs");
-	config.items.B!.groups!.reverse();
+	config.items[102]!.groups!.reverse();
 	const reordered = compileGraphFactsFn(prepareGameConfigFn(config));
 	expect(reordered.edges.map(({ id }) => id)).toEqual(facts.edges.map(({ id }) => id));
 	const anyConfig = structuredClone(config);
-	const receiving = anyConfig.items.A!.interactions![0]!;
+	const receiving = anyConfig.items[101]!.interactions![0]!;
 	receiving.on = "receive";
 	receiving.selector = {
 		type: "any",
@@ -365,13 +371,13 @@ it("keeps every group member and repeated occurrence without multiplying operati
 		]),
 	).toEqual(
 		[
-			"A",
-			"B",
-			"C",
-			"D",
+			101,
+			102,
+			103,
+			104,
 		].map((uid) => [
 			`item:${uid}`,
-			"item:A",
+			"item:101",
 		]),
 	);
 	expect(
@@ -392,13 +398,13 @@ it("keeps every group member and repeated occurrence without multiplying operati
 			)
 			.map(({ nodeId }) => nodeId),
 	).toEqual([
-		"item:A",
+		"item:101",
 	]);
 	expect(receive.sources.filter(({ role }) => role === "source").map(({ node }) => node)).toEqual(
 		[
-			"item:B",
-			"item:C",
-			"item:D",
+			"item:102",
+			"item:103",
+			"item:104",
 		],
 	);
 	expect(readGraphOperationSummaryFn(receive.operation, "A")).toMatchObject({
@@ -410,10 +416,10 @@ it("keeps every group member and repeated occurrence without multiplying operati
 	);
 	expect(dragged).toMatchObject({
 		selfItemUids: [
-			"A",
-			"B",
-			"C",
-			"D",
+			101,
+			102,
+			103,
+			104,
 		],
 	});
 });

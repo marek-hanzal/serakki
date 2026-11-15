@@ -1,26 +1,23 @@
-use crate::engine_error::{DomainError, EngineError, ErrorKind};
+use crate::engine_error::{DomainError, EngineError};
 use crate::game_config::{GameConfig, ItemDefinition};
 use crate::interaction_schema::{InteractionOn, InteractionRule};
 use crate::item_query::Selector;
 use crate::runtime_item::RuntimeItem;
+use std::rc::Rc;
 
 #[derive(Clone, Debug)]
 pub struct SelectedInteraction {
-    pub rule: InteractionRule,
+    pub rule: Rc<InteractionRule>,
     pub index: usize,
 }
 
 #[derive(Clone, Debug)]
-#[expect(
-    clippy::large_enum_variant,
-    reason = "Selection is one ephemeral return/local, not a stored population. Ordered JSON widens its inline rule; boxing would add an allocation to every matching contact."
-)]
 pub enum InteractionSelection {
     Selected(SelectedInteraction),
     NoMatchingRule,
 }
 
-fn matches(definition: &ItemDefinition, item_uid: &str, selector: &Selector) -> bool {
+fn matches(definition: &ItemDefinition, item_uid: &u32, selector: &Selector) -> bool {
     match selector {
         Selector::Any => true,
         Selector::Item { item_uid: expected } => expected == item_uid,
@@ -38,8 +35,8 @@ pub fn select(
     let source_definition = config.items.get(&source.item_uid).ok_or_else(|| {
         EngineError::domain(
             DomainError::ItemNotFound {
-                item_id: Some(source.id.clone()),
-                item_uid: Some(source.item_uid.clone()),
+                item_id: Some(source.id),
+                item_uid: Some(source.item_uid),
             },
             "Interaction source definition is missing.",
         )
@@ -47,8 +44,8 @@ pub fn select(
     let target_definition = config.items.get(&target.item_uid).ok_or_else(|| {
         EngineError::domain(
             DomainError::ItemNotFound {
-                item_id: Some(target.id.clone()),
-                item_uid: Some(target.item_uid.clone()),
+                item_id: Some(target.id),
+                item_uid: Some(target.item_uid),
             },
             "Interaction target definition is missing.",
         )
@@ -67,21 +64,10 @@ pub fn select(
             InteractionOn::Receive,
         ),
     ] {
-        let Some(rules) = definition.source.get("interactions") else {
-            continue;
-        };
-        let rules = rules.as_array().ok_or_else(|| {
-            EngineError::new(
-                ErrorKind::InvalidRuntime,
-                "Interaction definitions must be an array.",
-            )
-        })?;
-        for (index, rule) in rules.iter().enumerate() {
-            let rule: InteractionRule = serde_json::from_value(rule.clone())
-                .map_err(|error| EngineError::new(ErrorKind::InvalidRuntime, error.to_string()))?;
+        for (index, rule) in definition.interactions.iter().enumerate() {
             if rule.on == on && matches(counterpart, counterpart_uid, &rule.selector) {
                 return Ok(InteractionSelection::Selected(SelectedInteraction {
-                    rule,
+                    rule: Rc::clone(rule),
                     index,
                 }));
             }

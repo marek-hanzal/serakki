@@ -67,7 +67,7 @@ it.each([
 			prepareVisualResourceFileFx({
 				source,
 				target,
-				uid: "hero",
+				uid: 401,
 				type: "image",
 			}),
 		);
@@ -101,7 +101,7 @@ it("preserves AVIF without decoding, another encoding pass or a temporary copy",
 		prepareVisualResourceFileFx({
 			source,
 			target,
-			uid: "hero",
+			uid: 401,
 			type: "image",
 		}).pipe(
 			Effect.provideService(ImageProcessing, {
@@ -134,7 +134,7 @@ it("rejects non-square Artwork before publishing a converted target", async () =
 			prepareVisualResourceFileFx({
 				source,
 				target,
-				uid: "hero",
+				uid: 401,
 				type: "artwork",
 			}),
 		),
@@ -154,7 +154,7 @@ it("stages the validated Artwork bytes even if the selected AVIF is overwritten 
 		prepareVisualResourceFileFx({
 			source,
 			target,
-			uid: "artwork",
+			uid: 402,
 			type: "artwork",
 		}).pipe(
 			Effect.provideService(ImageProcessing, {

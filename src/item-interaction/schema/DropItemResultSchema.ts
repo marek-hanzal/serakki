@@ -1,3 +1,4 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -6,7 +7,7 @@ import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemReje
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 const MovedActorSchema = z
 	.object({
-		itemId: IdSchema,
+		itemId: RuntimeIdSchema,
 		revision: RevisionSchema,
 		previousLocation: BoardLocationSchema,
 		location: BoardLocationSchema,
@@ -14,12 +15,12 @@ const MovedActorSchema = z
 	.strict();
 const InteractedActorSchema = z
 	.object({
-		itemId: IdSchema,
+		itemId: RuntimeIdSchema,
 		previousRevision: RevisionSchema,
 		previousLocation: BoardLocationSchema,
 		current: z
 			.object({
-				itemId: IdSchema,
+				itemId: RuntimeIdSchema,
 				itemUid: IdSchema,
 				revision: RevisionSchema,
 				location: BoardLocationSchema,
@@ -58,7 +59,7 @@ export const DropItemResultSchema = z
 			.object({
 				kind: z.literal("ignored"),
 				reason: z.literal("same-location"),
-				itemId: IdSchema,
+				itemId: RuntimeIdSchema,
 				location: BoardLocationSchema,
 			})
 			.strict(),
@@ -66,8 +67,8 @@ export const DropItemResultSchema = z
 			.object({
 				kind: z.literal("reject"),
 				reason: z.enum(DropItemRejectedReason),
-				itemId: IdSchema,
-				targetItemId: IdSchema.optional(),
+				itemId: RuntimeIdSchema,
+				targetItemId: RuntimeIdSchema.optional(),
 			})
 			.strict(),
 	])

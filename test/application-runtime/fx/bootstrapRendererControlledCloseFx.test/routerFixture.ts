@@ -1,3 +1,4 @@
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { Deferred, Effect, Exit, Scope } from "effect";
 import { routeTree } from "~/_route";
@@ -55,14 +56,14 @@ export const createCloseRouterFn = async (
 						title: "Package",
 						version: "1.0",
 						serakki: SerakkiAppVersion,
-						config: {
+						config: compileGameConfigFn({
 							...testGameDirectoryConfig,
 							meta: {
 								...testGameDirectoryConfig.meta,
 								id: packageId,
 								introduction: "",
 							},
-						},
+						}),
 						resources: [],
 						source: "user",
 						overridesBundled: false,

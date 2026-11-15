@@ -1,3 +1,4 @@
+import { EngineBenchmarkUids } from "~/serakki-utils/constant/EngineBenchmarkUids";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { EngineBenchmarkInputSchema } from "~/serakki-utils/schema/EngineBenchmarkInputSchema";
@@ -5,8 +6,8 @@ import type { EngineBenchmarkResultSchema } from "~/serakki-utils/schema/EngineB
 
 // These authored role groups survive blueprint UID rebinding. Courier Production
 // owners have no Move timer and therefore never count toward the being budget.
-const moverGroup = "07d72374-91b9-5276-9760-98e2e1085d41";
-const courierGroup = "1a5fbb96-fb5e-5b63-9c99-16011553843b";
+const moverGroup = EngineBenchmarkUids.groups.moves;
+const courierGroup = EngineBenchmarkUids.groups.delivery;
 
 /** Check the declared profile at the settled population, not at target arithmetic. */
 const validateGameplayPopulationFn = ({
@@ -72,10 +73,10 @@ export const readEngineBenchmarkGameplayFn = ({
 		]),
 	);
 	const boards = new Map<
-		string,
+		number,
 		NonNullable<EngineBenchmarkResultSchema.Type["gameplay"]>["actual"]["boards"][number]
 	>();
-	for (const [instanceId, spaceUid] of Object.entries(runtime.spaceUidByInstance)) {
+	for (const { id: instanceId, activeDef: spaceUid } of runtime.spaces) {
 		const definition = definitions.get(spaceUid);
 		if (!definition) {
 			diagnostics.push(`Benchmark population names unknown Space: ${spaceUid}`);

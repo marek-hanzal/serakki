@@ -2,7 +2,7 @@ import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import type { ScheduleStateSchema } from "~/item-schedule/schema/ScheduleStateSchema";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 
-/** Consume every due pulse before attempts; each interval retains its own phase and seed ordinal. */
+/** Consume every due pulse before attempts; each interval retains only its remaining phase. */
 export const advanceScheduleFn = ({
 	interval,
 	state,
@@ -15,8 +15,7 @@ export const advanceScheduleFn = ({
 		...state,
 	};
 	const due: {
-		readonly uid: string;
-		readonly pulseSequence: number;
+		readonly uid: number;
 	}[] = [];
 	for (const timer of interval) {
 		const receipt = state[timer.uid];
@@ -24,12 +23,10 @@ export const advanceScheduleFn = ({
 		const pulse = phase <= 0;
 		schedule[timer.uid] = {
 			remainingMs: pulse ? phase + timer.intervalMs : phase,
-			pulseSequence: receipt.pulseSequence + Number(pulse),
 		};
 		if (pulse)
 			due.push({
 				uid: timer.uid,
-				pulseSequence: receipt.pulseSequence,
 			});
 	}
 	return {

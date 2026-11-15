@@ -13,13 +13,13 @@ export namespace DropPresentation {
 export interface DropPresentation {
 	readonly isSettledFx: Effect.Effect<boolean, never, never>;
 	readonly beginFx: (
-		sourceActorId: string,
+		sourceActorId: number,
 		swap?: DropPresentation.Swap,
 	) => Effect.Effect<number, never, never>;
 	readonly settleFx: (
 		generation: number,
 	) => Effect.Effect<DropPresentation.Swap | undefined, never, never>;
-	readonly isPendingActorFx: (actorId: string) => Effect.Effect<boolean, never, never>;
+	readonly isPendingActorFx: (actorId: number) => Effect.Effect<boolean, never, never>;
 	readonly readSwapFx: (
 		actor: TileActor,
 	) => Effect.Effect<DropPresentation.Swap | undefined, never, never>;

@@ -75,7 +75,7 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 				},
 				valueFn(
 					config.spaces.find(({ uid }) => uid === spaceUid)?.title ??
-						(spaceUid === "" ? "—" : `missing Space: ${spaceUid}`),
+						(spaceUid === 0 ? "—" : `missing Space: ${spaceUid}`),
 				),
 			],
 		)
@@ -89,7 +89,7 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 				},
 				valueFn(
 					config.counters.find(({ uid }) => uid === counterUid)?.title ??
-						(counterUid || "Choose a Counter"),
+						(counterUid === 0 ? "Choose a Counter" : String(counterUid)),
 				),
 			],
 		)
@@ -132,7 +132,7 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 							)
 							.with(
 								{
-									counterUid: "",
+									counterUid: 0,
 								},
 								() => "Choose a Counter",
 							)
@@ -250,7 +250,7 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 							]),
 					valueFn(
 						atmosphere?.title ??
-							(atmosphereUid === "" ? "—" : `missing Atmosphere: ${atmosphereUid}`),
+							(atmosphereUid === 0 ? "—" : `missing Atmosphere: ${atmosphereUid}`),
 					),
 					{
 						text: " is active in ",
@@ -276,7 +276,7 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 								},
 								valueFn(
 									config.spaces.find(({ uid }) => uid === spaceUid)?.title ??
-										(spaceUid === "" ? "—" : `missing Space: ${spaceUid}`),
+										(spaceUid === 0 ? "—" : `missing Space: ${spaceUid}`),
 								),
 							],
 						)

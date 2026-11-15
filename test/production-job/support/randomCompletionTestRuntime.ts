@@ -1,5 +1,4 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Effect } from "effect";
 
 import type { JobSchema } from "~/production-job/schema/JobSchema";
@@ -8,13 +7,29 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
-const stableJobId = "job:completion-random-test";
-
+export const RandomCompletionTestUids = {
+	blocker: 201,
+	outputA: 202,
+	outputB: 203,
+} as const;
+const B = RandomCompletionTestUids;
+const conditionsFn = (item: ItemSchema.Type, firstUid: number) =>
+	item.conditions.map((condition, index) => ({
+		...condition,
+		uid: firstUid + index * 2,
+		root:
+			condition.root.type === "group"
+				? {
+						...condition.root,
+						uid: firstUid + index * 2 + 1,
+					}
+				: condition.root,
+	}));
 export const createRandomCompletionConfig = () => {
 	const base = createJobTestConfig();
-	const forge = base.items.forge;
+	const forge = base.items[U.forge];
 	const line = forge.production!.lines[0];
 	if (line === undefined) throw new Error("Expected producer line fixture.");
 
@@ -35,29 +50,28 @@ export const createRandomCompletionConfig = () => {
 		},
 		items: {
 			...base.items,
-			blocker: {
-				...timeConditions,
-				...base.items.tool,
-				uid: "blocker",
+			[B.blocker]: {
+				...base.items[U.tool],
+				conditions: conditionsFn(base.items[U.tool], 5001),
+				uid: B.blocker,
 				title: "Blocker",
 				description: "Fills completion capacity.",
 			},
-			outputA: {
-				...timeConditions,
-				...base.items.tool,
-				uid: "outputA",
+			[B.outputA]: {
+				...base.items[U.tool],
+				conditions: conditionsFn(base.items[U.tool], 5101),
+				uid: B.outputA,
 				title: "Output A",
 				description: "First deterministic completion alternative.",
 			},
-			outputB: {
-				...timeConditions,
-				...base.items.tool,
-				uid: "outputB",
+			[B.outputB]: {
+				...base.items[U.tool],
+				conditions: conditionsFn(base.items[U.tool], 5201),
+				uid: B.outputB,
 				title: "Output B",
 				description: "Second deterministic completion alternative.",
 			},
-			forge: {
-				...timeConditions,
+			[U.forge]: {
 				...forge,
 				production: {
 					...forge.production!,
@@ -79,7 +93,7 @@ export const createRandomCompletionConfig = () => {
 												{
 													subject: "item" as const,
 													type: "item" as const,
-													itemUid: "outputA",
+													itemUid: B.outputA,
 													placement: "random",
 													quantity: {
 														min: 1,
@@ -100,7 +114,7 @@ export const createRandomCompletionConfig = () => {
 												{
 													subject: "item" as const,
 													type: "item" as const,
-													itemUid: "outputB",
+													itemUid: B.outputB,
 													placement: "random",
 													quantity: {
 														min: 1,
@@ -124,49 +138,36 @@ export const createRandomCompletionConfig = () => {
 
 export const prepareRandomCompletionRuntimeFx = Effect.fn("prepareRandomCompletionRuntimeFx")(
 	function* () {
-		yield* spawnItemFx({
-			id: "runtime:random-forge",
-			itemUid: "forge",
-			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				position: {
-					x: 0,
-					y: 0,
-				},
+		const owner = yield* spawnItemFx({
+			itemUid: U.forge,
+			spaceUid: U.home,
+			position: {
+				x: 0,
+				y: 0,
 			},
 		});
-		let blockerIndex = 0;
 		for (let y = 0; y < 2; y += 1) {
 			for (let x = 0; x < 3; x += 1) {
 				if (x === 0 && y === 0) continue;
 				yield* spawnItemFx({
-					id: `runtime:random-blocker:${blockerIndex}`,
-					itemUid: "blocker",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x,
-							y,
-						},
+					itemUid: B.blocker,
+					spaceUid: U.home,
+					position: {
+						x,
+						y,
 					},
 				});
-				blockerIndex += 1;
 			}
 		}
 		yield* startLineFx({
-			ownerItemId: "runtime:random-forge",
-			productionUid: "line:forge:run",
+			ownerItemId: owner.id,
+			productionUid: U.line,
 		});
 		const runtime = yield* readRuntimeFx();
 		const liveJob = runtime.jobs[0];
 		if (liveJob === undefined) throw new Error("Expected active completion job.");
 		const job = {
 			...liveJob,
-			id: stableJobId,
 			remainingMs: 0,
 		} satisfies JobSchema.Type;
 		const fullRuntime = {
@@ -177,7 +178,7 @@ export const prepareRandomCompletionRuntimeFx = Effect.fn("prepareRandomCompleti
 		} satisfies RuntimeSchema.Type;
 		const freeRuntime = {
 			...fullRuntime,
-			items: fullRuntime.items.filter((item) => item.item.uid !== "blocker"),
+			items: fullRuntime.items.filter((item) => item.item.uid !== B.blocker),
 		} satisfies RuntimeSchema.Type;
 
 		return {
@@ -190,7 +191,7 @@ export const prepareRandomCompletionRuntimeFx = Effect.fn("prepareRandomCompleti
 
 export const projectRandomCompletionItems = (runtime: RuntimeSchema.Type) =>
 	runtime.items
-		.filter((item) => item.item.uid === "outputA" || item.item.uid === "outputB")
+		.filter((item) => item.item.uid === B.outputA || item.item.uid === B.outputB)
 		.map((item) => ({
 			itemId: item.item.uid,
 			location: item.location,

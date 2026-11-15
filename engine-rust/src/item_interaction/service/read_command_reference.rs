@@ -15,7 +15,7 @@ pub fn read_semantic<'a>(
         .ok_or_else(|| {
             EngineError::domain(
                 DomainError::BoardItemReferenceConflict {
-                    item_id: reference.item_id.clone(),
+                    item_id: reference.item_id,
                 },
                 "The Item no longer has the selected identity and location.",
             )
@@ -33,7 +33,7 @@ pub fn read_exact<'a>(
         .ok_or_else(|| {
             EngineError::domain(
                 DomainError::ItemNotFound {
-                    item_id: Some(reference.item_id.clone()),
+                    item_id: Some(reference.item_id),
                     item_uid: None,
                 },
                 "The command Item is missing.",
@@ -42,9 +42,9 @@ pub fn read_exact<'a>(
     if item.revision != reference.revision {
         return Err(EngineError::domain(
             DomainError::RevisionConflict {
-                item_id: item.id.clone(),
-                expected_revision: reference.revision.clone(),
-                actual_revision: item.revision.clone(),
+                item_id: item.id,
+                expected_revision: reference.revision,
+                actual_revision: item.revision,
             },
             "The Item reference is stale.",
         ));

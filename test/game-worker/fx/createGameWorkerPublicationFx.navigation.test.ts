@@ -1,8 +1,13 @@
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
-import { inventoryTestConfigFn, inventoryStateFn } from "~test/space/support/inventoryTestConfig";
+import {
+	inventoryTestConfigFn,
+	inventoryCheckpointFn,
+	InventoryTestUids as U,
+} from "~test/space/support/inventoryTestConfig";
 import { applyGameViewFrameFn } from "~/game-worker/fn/applyGameViewFrameFn";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 
@@ -14,6 +19,9 @@ type View = Extract<
 >;
 
 it("coalesces live navigation cues and notices across held ACKs while silencing resync and retired Board observations", async () => {
+	const checkpoint = inventoryCheckpointFn();
+	const first = checkpoint.state.items[0]!;
+	const second = checkpoint.state.items[1]!;
 	const fixture = await Effect.runPromise(
 		createGameWorkerServerFixtureFx({
 			autoAck: false,
@@ -43,7 +51,7 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 		if (applied.view.board === null) throw new Error("Missing Board projection.");
 		return applied.view.board;
 	};
-	const enterFn = async (ownerItemId: string) => {
+	const enterFn = async (ownerItemId: number) => {
 		await fixture.requestFn({
 			op: "production.start",
 			payload: {
@@ -51,7 +59,7 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 					kind: "tool",
 				},
 				ownerItemId,
-				productionUid: "enter",
+				productionUid: U.enter,
 			},
 		});
 		await fixture.requestFn({
@@ -61,7 +69,7 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 			},
 		});
 	};
-	const removeOwnerFn = async (itemId: string) => {
+	const removeOwnerFn = async (itemId: number) => {
 		const read = await fixture.requestFn({
 			op: "studio.instances",
 			payload: {
@@ -97,10 +105,10 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 		});
 	try {
 		await fixture.openFn({
-			config: inventoryTestConfigFn(),
+			config: compileGameConfigFn(inventoryTestConfigFn()),
 			initial: {
 				kind: "restore",
-				state: inventoryStateFn(),
+				checkpoint,
 			},
 		});
 		await fixture.requestFn({
@@ -113,7 +121,7 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 		const observed = await nextFrameFn();
 		expect(boardFn().navigationNotice).toBeNull();
 		const home = boardFn().space;
-		await enterFn("first");
+		await enterFn(first.id);
 		const roomRead = await fixture.requestFn({
 			op: "board.read",
 			payload: {},
@@ -124,10 +132,10 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 			op: "studio.resetSpace",
 			payload: {
 				space: roomRead.value.value.board.space,
-				spaceUid: "room-7",
+				spaceUid: U.room7,
 			},
 		});
-		await removeOwnerFn("first");
+		await removeOwnerFn(first.id);
 		await fixture.requestFn({
 			op: "game.acknowledgeEntry",
 			payload: {},
@@ -141,8 +149,8 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 		expect(evacuated.hints).toEqual([]);
 		expect(receipt).toMatchObject({
 			reason: "destroyed",
-			destroyedSpaceUid: "room-7",
-			destinationSpaceUid: "home",
+			destroyedSpaceUid: U.room7,
+			destinationSpaceUid: U.home,
 			home: true,
 		});
 		if (receipt === null) throw new Error("Missing navigation receipt.");
@@ -162,7 +170,7 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 			liveCurrentSpaceChanged: null,
 		});
 		expect(boardFn().navigationNotice).toEqual(receipt);
-		await enterFn("second");
+		await enterFn(second.id);
 		// Resync retires the sent cue, but cannot erase a newer unpublished live navigation.
 		fixture.receiveFn({
 			...fixture.header,
@@ -183,7 +191,7 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 			op: "studio.resetSpace",
 			payload: {
 				space: room,
-				spaceUid: "room-7",
+				spaceUid: U.room7,
 			},
 		});
 		acknowledgeFn();
@@ -191,7 +199,7 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 		expect(boardFn().space).toBe(room);
 		expect(boardFn().navigationNotice).toMatchObject({
 			reason: "rebuilt",
-			destinationSpaceUid: "room-7",
+			destinationSpaceUid: U.room7,
 		});
 		await selectFn(2, false);
 		await selectFn(3, true);
@@ -214,18 +222,18 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 			op: "studio.resetSpace",
 			payload: {
 				space: room,
-				spaceUid: "room",
+				spaceUid: U.room,
 			},
 		});
 		await selectFn(5, true);
 		acknowledgeFn();
 		expect((await nextFrameFn()).liveCurrentSpaceChanged).toBeNull();
-		expect(boardFn().spaceUid).toBe("room");
+		expect(boardFn().spaceUid).toBe(U.room);
 		expect(boardFn().navigationNotice).toBeNull();
 		await selectFn(6, false);
 		acknowledgeFn();
 		await nextFrameFn();
-		await removeOwnerFn("second");
+		await removeOwnerFn(second.id);
 		acknowledgeFn();
 		expect((await nextFrameFn()).liveCurrentSpaceChanged).toBeNull();
 		expect(applied.session.currentSpace).toBe(home);

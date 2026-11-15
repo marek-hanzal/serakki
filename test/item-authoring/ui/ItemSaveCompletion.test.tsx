@@ -18,19 +18,29 @@ it("returns an accepted new Item Save to Detail after canonical adoption before 
 		f.host
 			.querySelector('[data-ui="StudioItemForm"] a[data-action="go back"]')
 			?.getAttribute("href");
-	expect(f.readProjectFn().config.itemById.has("new-item")).toBe(false);
+	expect(f.readProjectFn().config.itemById.has(f.itemUid)).toBe(false);
 	expect(readBackTargetFn()).toBe("/desktop/studio/view-a/items/list");
 	await f.saveFn();
 	await vi.waitFor(() => expect(f.publishingFn).toHaveBeenCalledOnce());
-	expect(f.readProjectFn().config.itemById.get("new-item")?.title).toBe("Created");
-	expect(readBackTargetFn()).toBe("/desktop/studio/view-a/items/new-item/detail/artwork");
+	expect(f.writeFn).toHaveBeenCalledWith(
+		expect.objectContaining({
+			createOnly: true,
+			projectId: "view-a",
+			expectedRevision: 1,
+			item: expect.objectContaining({
+				uid: f.itemUid,
+			}),
+		}),
+	);
+	expect(f.readProjectFn().config.itemById.get(f.itemUid)?.title).toBe("Created");
+	expect(readBackTargetFn()).toBe(`/desktop/studio/view-a/items/${f.itemUid}/detail/artwork`);
 	expect(f.readSessionFn().form).toBe(form);
 	expect(f.router.state.location.pathname).toBe(
-		"/desktop/studio/view-a/items/new-item/form/artwork",
+		`/desktop/studio/view-a/items/${f.itemUid}/form/artwork`,
 	);
 	await f.settleFn();
 	expect(f.router.state.location.pathname).toBe(
-		"/desktop/studio/view-a/items/new-item/detail/artwork",
+		`/desktop/studio/view-a/items/${f.itemUid}/detail/artwork`,
 	);
 	expect(f.writeFn).toHaveBeenCalledOnce();
 	expect(f.router.state.location.search).toEqual({});
@@ -48,8 +58,12 @@ it.each([
 		await f.saveFn();
 		await vi.waitFor(() => expect(f.publishingFn).toHaveBeenCalledOnce());
 		if (retirement === "section round trip") {
-			await f.navigateFn("/desktop/studio/view-a/items/new-item/form/production?create=true");
-			await f.navigateFn("/desktop/studio/view-a/items/new-item/form/artwork?create=true");
+			await f.navigateFn(
+				`/desktop/studio/view-a/items/${f.itemUid}/form/production?create=true`,
+			);
+			await f.navigateFn(
+				`/desktop/studio/view-a/items/${f.itemUid}/form/artwork?create=true`,
+			);
 		} else if (retirement === "replacement") {
 			await f.replaceFn();
 		} else {
@@ -64,7 +78,7 @@ it.each([
 			expect(f.leaveFn).toHaveBeenCalledOnce();
 		}
 		expect(f.router.state.location).toBe(location);
-		expect(f.readProjectFn().config.itemById.get("new-item")?.title).toBe("Created");
+		expect(f.readProjectFn().config.itemById.get(f.itemUid)?.title).toBe("Created");
 		expect(f.writeFn).toHaveBeenCalledOnce();
 	},
 );

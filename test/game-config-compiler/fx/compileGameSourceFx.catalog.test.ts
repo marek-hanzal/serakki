@@ -6,6 +6,7 @@ import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameCon
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
 import {
 	createRootSource,
+	createLine,
 	createProducerItem,
 	createOutput,
 	createSimpleItem,
@@ -14,16 +15,19 @@ import {
 describe("compiled Item catalog admission", () => {
 	it("retains Item-local logic and source provenance through compilation", async () => {
 		const owner = {
-			...createSimpleItem("water"),
-			uid: "owner",
+			...createSimpleItem({
+				uid: 101,
+				title: "Water",
+			}),
+			uid: 102,
 			conditions: [
 				{
-					uid: "water-ready",
+					uid: 2001,
 					title: "Water ready",
 					root: {
 						type: "group" as const,
 						operator: "and" as const,
-						uid: "missing-water",
+						uid: 2002,
 						title: "Missing water",
 						children: [
 							{
@@ -32,7 +36,7 @@ describe("compiled Item catalog admission", () => {
 								query: {
 									selector: {
 										type: "item",
-										itemUid: "water",
+										itemUid: 101,
 									},
 									distance: "any",
 								},
@@ -55,54 +59,62 @@ describe("compiled Item catalog admission", () => {
 			production: {
 				lines: [
 					{
-						uid: "assist",
+						uid: 2003,
 						title: "Assist",
 						input: [],
-						runWhile: "water-ready",
+						runWhile: 2001,
 						outcome: {
 							type: "sequence",
 							outcome: [],
 						},
 						runtimeMs: 1000,
 						ui: "default",
-						visible: "water-ready",
+						visible: 2001,
 					},
 				],
 			},
 		};
 		const source = createRootSource({
 			items: {
-				water: createSimpleItem("water"),
-				owner,
+				101: createSimpleItem({
+					uid: 101,
+					title: "Water",
+				}),
+				[owner.uid]: owner,
 			},
 		});
 		const compilation = await Effect.runPromise(compileGameSourceFx(source));
 		const config = await Effect.runPromise(assertGameConfigValidFx(compilation));
-		expect(config.items.owner.conditions).toEqual(owner.conditions);
-		expect(config.items.owner.production?.lines[0].runtimeMs).toEqual(
+		expect(config.items[owner.uid].conditions).toEqual(owner.conditions);
+		expect(config.items[owner.uid].production?.lines[0].runtimeMs).toEqual(
 			owner.production.lines[0].runtimeMs,
 		);
 		expect(compilation.provenance).toMatchObject({
 			items: {
-				owner: source.path,
+				[owner.uid]: source.path,
 			},
 		});
 	});
 
-	it("rejects inherited Object members as missing output definitions", async () => {
+	it("rejects missing numeric output definitions", async () => {
 		const producer = createProducerItem({
-			id: "producer",
-			outcome: createOutput([
-				{
-					itemUid: "constructor",
-				},
-			]),
+			uid: 103,
+			lines: [
+				createLine({
+					uid: 2004,
+					outcome: createOutput([
+						{
+							itemUid: 999999,
+						},
+					]),
+				}),
+			],
 		});
 		const compilation = await Effect.runPromise(
 			compileGameSourceFx(
 				createRootSource({
 					items: {
-						producer,
+						[producer.uid]: producer,
 					},
 				}),
 			),
@@ -114,13 +126,16 @@ describe("compiled Item catalog admission", () => {
 		expect(error.diagnostics).toContainEqual(
 			expect.objectContaining({
 				code: "config:missing-reference",
-				referenceId: "constructor",
+				referenceId: 999999,
 			}),
 		);
 	});
 
-	it("admits an own inherited-member UID without changing the catalog prototype", async () => {
-		const item = createSimpleItem("constructor");
+	it("admits a numeric UID and prototype-looking display title without changing the catalog prototype", async () => {
+		const item = createSimpleItem({
+			uid: 999999,
+			title: "constructor",
+		});
 		const root = createRootSource({
 			items: {
 				[item.uid]: item,

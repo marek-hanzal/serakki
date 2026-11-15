@@ -84,7 +84,7 @@ export namespace useStudioVisualEditController {
 	export interface Props {
 		readonly filter: "all" | "unused" | "with-note";
 		readonly query: string;
-		readonly resourceUid: string;
+		readonly resourceUid: number;
 		readonly type: "artwork" | "image";
 	}
 
@@ -106,7 +106,7 @@ export namespace useStudioVisualEditController {
 		readonly saveFn: () => Promise<boolean>;
 		readonly saving: boolean;
 		readonly setFileFn: (file: File | undefined) => void;
-		readonly setTitleFn: (resourceUid: string) => void;
+		readonly setTitleFn: (title: string) => void;
 	}
 }
 

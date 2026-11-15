@@ -8,7 +8,7 @@ export namespace useStudioCatalogNavigation {
 	export interface Props {
 		readonly routeId: string;
 		readonly projectId: string;
-		readonly routeParams?: Readonly<Record<string, string>>;
+		readonly routeParams?: Readonly<Record<string, string | number>>;
 	}
 
 	export interface Output {

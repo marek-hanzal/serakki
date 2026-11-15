@@ -6,16 +6,33 @@ import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import { timeConditions } from "~test/condition/support/timeConditions";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 
-export const home = readSpaceInstanceIdFn({
-	spaceUid: "home",
-});
-export const room = readSpaceInstanceIdFn({
-	spaceUid: "room",
-});
-export const selectionFn = (atmosphereUid: string, duration = 1): OutcomeSchema.Type => ({
+export const AtmosphereTestUids = {
+	room: 501,
+	warm: 502,
+	cold: 503,
+	line: 504,
+	warmPhase: 505,
+	coldPhase: 506,
+	proof: 507,
+} as const;
+const A = AtmosphereTestUids;
+export const spaceIdFn = (
+	runtime: Pick<RuntimeSchema.Type, "spaces">,
+	spaceUid: IdSchema.Type = A.room,
+) => {
+	const space = readSpaceInstanceIdFn({
+		spaces: runtime.spaces,
+		spaceUid,
+	});
+	if (space === undefined) throw new Error("Expected an initialized global Board");
+	return space;
+};
+export const selectionFn = (atmosphereUid: IdSchema.Type, duration = 1): OutcomeSchema.Type => ({
 	type: "atmosphere",
 	atmosphereUid,
 	duration,
@@ -39,11 +56,11 @@ export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
 export const configFn = () => {
 	const base = createJobTestConfig();
 	const line = {
-		uid: "switch",
+		uid: A.line,
 		title: "Change Atmosphere",
 		input: [],
 		outcome: tableFn([
-			selectionFn("warm", 2),
+			selectionFn(A.warm, 2),
 		]),
 	};
 	return GameConfigSchema.parse({
@@ -51,23 +68,33 @@ export const configFn = () => {
 		start: {
 			...base.start,
 			initialSpaceUids: [
-				"home",
-				"room",
+				U.home,
+				A.room,
 			],
 		},
 		atmospheres: [
 			...base.atmospheres,
 			...[
-				"warm",
-				"cold",
-			].map((uid) => ({
+				{
+					uid: A.warm,
+					title: "warm",
+					phaseUid: A.warmPhase,
+					color: "#ff0000",
+				},
+				{
+					uid: A.cold,
+					title: "cold",
+					phaseUid: A.coldPhase,
+					color: "#0000ff",
+				},
+			].map(({ uid, title, phaseUid, color }) => ({
 				uid,
-				title: uid,
+				title,
 				lighting: {
 					shadowCapacity: 1,
 					phases: [
 						{
-							uid: "point-0",
+							uid: phaseUid,
 							title: "All day",
 							time: 0,
 							blend: {
@@ -81,11 +108,11 @@ export const configFn = () => {
 									strength: 0.28,
 								},
 								board: {
-									color: uid === "warm" ? "#ff0000" : "#0000ff",
+									color,
 									intensity: 0.5,
 								},
 								items: {
-									color: uid === "warm" ? "#ff0000" : "#0000ff",
+									color,
 									intensity: 0.5,
 								},
 							},
@@ -96,33 +123,33 @@ export const configFn = () => {
 		],
 		spaces: [
 			{
-				uid: "home",
+				uid: U.home,
 				title: "Lobby",
 				width: 5,
 				height: 2,
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: U.atmosphere,
 				board: [
 					{
-						itemUid: "forge",
+						itemUid: U.forge,
 						x: 0,
 						y: 0,
 					},
 					{
-						itemUid: "forge",
+						itemUid: U.forge,
 						x: 1,
 						y: 0,
 					},
 				],
 			},
 			{
-				uid: "room",
+				uid: A.room,
 				title: "Lab",
 				width: 5,
 				height: 2,
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: U.atmosphere,
 				board: [
 					{
-						itemUid: "tool",
+						itemUid: U.tool,
 						x: 0,
 						y: 0,
 					},
@@ -131,19 +158,19 @@ export const configFn = () => {
 		],
 		items: {
 			...base.items,
-			forge: {
-				...base.items.forge,
+			[U.forge]: {
+				...base.items[U.forge],
 
 				production: undefined,
 			},
-			tool: {
-				...base.items.tool,
+			[U.tool]: {
+				...base.items[U.tool],
 
 				production: {
 					lines: [
 						{
 							...line,
-							uid: "switch",
+							uid: A.line,
 							runtimeMs: 0,
 							ui: "default",
 						},
@@ -157,14 +184,14 @@ export const configFn = () => {
 /** Actual Outcome orchestration with distinct condition and placement origins. */
 export const settleFx = (
 	outcomes: readonly OutcomeSchema.Type[],
-	space = room,
-	placementSpace = space,
-	ownerItemId?: string,
+	space?: RuntimeIdSchema.Type,
+	placementSpace?: RuntimeIdSchema.Type,
+	ownerItemId?: RuntimeIdSchema.Type,
 ) =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			const origin = {
-				space,
+				space: space ?? spaceIdFn(runtime),
 				position: {
 					x: 0,
 					y: 0,
@@ -172,13 +199,13 @@ export const settleFx = (
 			};
 			const resolved = yield* resolveOutcomeTableFx({
 				definitions: {
-					uid: "proof",
-					...timeConditions,
+					uid: A.proof,
+					conditions: [],
 				},
 				origin,
 				placementOrigin: {
 					...origin,
-					space: placementSpace,
+					space: placementSpace ?? origin.space,
 				},
 				ownerItemId,
 				outcome: tableFn(outcomes),

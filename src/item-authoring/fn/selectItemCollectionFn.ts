@@ -1,3 +1,4 @@
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 export namespace selectItemCollectionFn {
@@ -11,7 +12,7 @@ export const selectItemCollectionFn = ({
 	view,
 }: {
 	readonly items: ReadonlyArray<ItemSchema.Type>;
-	readonly notedItemUids: ReadonlySet<string>;
+	readonly notedItemUids: ReadonlySet<IdSchema.Type>;
 	readonly view: selectItemCollectionFn.View;
 }): ReadonlyArray<ItemSchema.Type> =>
 	items.filter((item) => view !== "with-note" || notedItemUids.has(item.uid));

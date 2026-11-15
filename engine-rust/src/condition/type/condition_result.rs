@@ -3,8 +3,8 @@
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ConditionResult {
     pub active: bool,
-    pub condition_uid: String,
-    pub rule_set_uid: Option<String>,
+    pub condition_uid: u32,
+    pub rule_set_uid: Option<u32>,
     pub rule_index: usize,
-    pub hint: Option<String>,
+    pub has_hint: bool,
 }

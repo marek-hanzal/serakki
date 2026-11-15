@@ -1,5 +1,3 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -11,34 +9,50 @@ import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesF
 import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
 import type { DistanceSchema } from "~/item-location/schema/DistanceSchema";
 
-const definitionFn = (uid: string) =>
+export const QueryTestUids = {
+	water: 101,
+	owner: 102,
+	home: 201,
+	away: 202,
+	other: 203,
+	material: 501,
+	artwork: 401,
+} as const;
+export const QueryRuntimeIds = {
+	home: 1,
+	away: 2,
+	other: 3,
+	revision: 999,
+} as const;
+
+const definitionFn = (uid: number, title: string) =>
 	ItemSchema.parse({
 		ui: "detail",
 		trigger: "open",
-		...timeConditions,
+		conditions: [],
 		uid,
-		title: uid,
+		title,
 		artwork: {
 			scale: 1,
-			materialUid: `artwork:${uid}`,
+			materialUid: QueryTestUids.material,
 		},
 	});
-export const water = definitionFn("water");
-export const ownerDefinition = definitionFn("owner");
+export const water = definitionFn(QueryTestUids.water, "Water");
+export const ownerDefinition = definitionFn(QueryTestUids.owner, "Owner");
 export const boardFn = (x = 0): BoardLocationSchema.Type => ({
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
+	space: QueryRuntimeIds.home,
 	position: {
 		x,
 		y: 0,
 	},
 });
-export const itemFn = (id: string, location = boardFn(), item = water): RuntimeItemSchema.Type => ({
+
+// These snapshots test exact read/alias semantics without engine admission or identity issuance.
+export const itemFn = (id: number, location = boardFn(), item = water): RuntimeItemSchema.Type => ({
 	id,
 	location,
 	item,
-	revision: "unchanged",
+	revision: QueryRuntimeIds.revision,
 });
 export const runtimeFn = (items: RuntimeItemSchema.Type[]): RuntimeSchema.Type => ({
 	cheats: {
@@ -46,10 +60,15 @@ export const runtimeFn = (items: RuntimeItemSchema.Type[]): RuntimeSchema.Type =
 		speedUpGameplay: false,
 	},
 	time: 720,
-	currentSpace: boardFn().space,
-	spaceUidByInstance: {
-		[boardFn().space]: "home",
-	},
+	currentSpace: QueryRuntimeIds.home,
+	spaces: [
+		{
+			id: QueryRuntimeIds.home,
+			ownerId: 0,
+			creatingDef: QueryTestUids.home,
+			activeDef: QueryTestUids.home,
+		},
+	],
 	items,
 	jobs: [],
 });
@@ -57,7 +76,7 @@ export const query = {
 	distance: "any",
 	selector: {
 		type: "item",
-		itemUid: "water",
+		itemUid: QueryTestUids.water,
 	},
 } as const;
 export const runQueryFn = (

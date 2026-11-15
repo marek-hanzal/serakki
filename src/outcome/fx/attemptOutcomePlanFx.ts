@@ -1,5 +1,5 @@
 import { isItemAvailableFn } from "~/game-runtime/fn/isItemAvailableFn";
-import { Effect, Random } from "effect";
+import { Effect } from "effect";
 import type { ConditionDefinitions } from "~/condition/type/ConditionDefinitions";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -12,7 +12,7 @@ import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { applyOutcomeTableFx } from "./applyOutcomeTableFx";
 import { resolveOutcomeTableFx } from "./resolveOutcomeTableFx";
 
-/** One pinned attempt; admission precedes RNG construction, and a blocked tail discards every sibling. */
+/** One pinned attempt; a blocked tail discards sibling world changes, retaining the outer stream's draws. */
 export const attemptOutcomePlanFx = Effect.fnUntraced(
 	function* ({
 		definitions,
@@ -26,7 +26,6 @@ export const attemptOutcomePlanFx = Effect.fnUntraced(
 		readonly outcome: OutcomePlanSchema.Type;
 		readonly available?: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
-		readonly randomSeed: string;
 		readonly subject: RuntimeItemSchema.Type;
 	}) {
 		if (!isItemAvailableFn(subject))
@@ -66,12 +65,11 @@ export const attemptOutcomePlanFx = Effect.fnUntraced(
 						],
 		} satisfies RuntimeFactResult;
 	},
-	(program, { runtime, randomSeed, available, definitions, origin, subject }) => {
+	(program, { runtime, available, definitions, origin, subject }) => {
 		const seeded = program.pipe(
 			Effect.provideService(RuntimeFx, {
 				read: Effect.succeed(runtime),
 			}),
-			Random.withSeed(randomSeed),
 		);
 		if (available === undefined) return seeded;
 		// The gate owns its pinned Runtime scope; admitted work keeps the original seeded scope.

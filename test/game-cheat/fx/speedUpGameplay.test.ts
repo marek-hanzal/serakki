@@ -11,12 +11,11 @@ import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { wakeTickAfterFx } from "~test/game-tick/support/wakeTickAfterFx";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
-
-const startProps = {
-	ownerItemId: "runtime:forge",
-	productionUid: "line:forge:run",
-} as const;
+import {
+	JobTestUids as U,
+	createJobTestConfig,
+	prepareJobLineFx,
+} from "~test/production-job/support/jobTestConfig";
 
 describe("Speed up", () => {
 	it("applies the injected speed only while both switches are enabled without settling on toggle", () => {
@@ -24,11 +23,14 @@ describe("Speed up", () => {
 
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* prepareJobLineFx();
+				const owner = yield* prepareJobLineFx();
 				yield* setSpeedUpGameplayFx({
 					enabled: true,
 				});
-				yield* startLineFx(startProps);
+				yield* startLineFx({
+					ownerItemId: owner.id,
+					productionUid: U.line,
+				});
 				yield* wakeTickAfterFx({
 					elapsedMs: SimulationStepMs,
 				});
@@ -91,14 +93,17 @@ describe("Speed up", () => {
 			Effect.gen(function* () {
 				const tick = yield* TickFx;
 				tick.subscribePerformanceFn((sample) => samples.push(sample));
-				yield* prepareJobLineFx();
+				const owner = yield* prepareJobLineFx();
 				yield* Effect.sync(() => {
 					cheatsEnabled = true;
 				}).pipe(Effect.andThen(markCheatsEnabledFx()));
 				yield* setSpeedUpGameplayFx({
 					enabled: true,
 				});
-				yield* startLineFx(startProps);
+				yield* startLineFx({
+					ownerItemId: owner.id,
+					productionUid: U.line,
+				});
 				yield* wakeTickAfterFx({
 					elapsedMs: 3,
 				});

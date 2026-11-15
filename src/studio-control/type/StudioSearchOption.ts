@@ -1,10 +1,10 @@
-export interface StudioSearchOption {
-	readonly id: string;
+export interface StudioSearchOption<Value extends string | number = string | number> {
+	readonly id: Value;
 	readonly label: string;
 	readonly meta?: string;
-	readonly terms: readonly string[];
-	readonly identityTerms?: readonly string[];
-	readonly descriptionTerms?: readonly string[];
-	readonly keywordTerms?: readonly string[];
-	readonly relatedTerms?: readonly string[];
+	readonly terms: readonly (string | number)[];
+	readonly identityTerms?: readonly (string | number)[];
+	readonly descriptionTerms?: readonly (string | number)[];
+	readonly keywordTerms?: readonly (string | number)[];
+	readonly relatedTerms?: readonly (string | number)[];
 }

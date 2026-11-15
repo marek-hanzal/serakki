@@ -1,1666 +1,866 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { relocateStudioBoardItemFx } from "~/studio-board/fx/relocateStudioBoardItemFx";
 import assert from "node:assert/strict";
-import { Effect, Result } from "effect";
+import { Cause, Effect, Exit, Result } from "effect";
 import { isMatching, match, P } from "ts-pattern";
-import { z } from "zod";
-import { RustEngine } from "./native-engine";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
-import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { startFx } from "~/game-start/fx/startFx";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { holdItemFx } from "~/item-interaction/fx/holdItemFx";
-import { releaseItemHoldFx } from "~/item-interaction/fx/releaseItemHoldFx";
-import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
-import { startLineFx } from "~/production-job/fx/startLineFx";
-import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { acknowledgeGameEntryFx } from "~/game-runtime/fx/acknowledgeGameEntryFx";
-import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
-import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
-import { setGameTimeFx } from "~/game-cheat/fx/setGameTimeFx";
-import { spawnCheatItemFx } from "~/game-cheat/fx/spawnCheatItemFx";
-import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
-import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
-import { InteractionSameItemError } from "~/item-apply-receive/error/InteractionSameItemError";
-import { applyReceiveItemsRuntimeFx } from "~/item-apply-receive/fx/applyReceiveItemsRuntimeFx";
-import { assertRevisionFx } from "~/item-revision/fx/assertRevisionFx";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import { RustRecordedAppliedSchema } from "~/game-worker-shadow/schema/RustRecordedAppliedSchema";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { RustErrorSchema } from "~/game-worker-shadow/schema/RustErrorSchema";
-import type { GameWorkerShadowIntent } from "~/game-worker-shadow/type/GameWorkerShadowIntent";
-import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-import { OutcomeFixtureSchema } from "./outcomes-shadow";
-import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
+import { nativeEngineFx } from "./native-engine";
+import {
+	OutcomeFixtureSchema,
+	runOutcomeTracesFx,
+	startFn,
+	advanceFn,
+	stepFn,
+	itemFn,
+	referenceFn,
+	addOutcomeLineFn,
+	wireFn,
+	type OutcomeTrace,
+	type TraceStep,
+} from "./outcomes-shadow";
 
-type Operation =
-	| Extract<
-			GameWorkerShadowIntent,
-			{
-				op:
-					| "game.start"
-					| "session.preferences"
-					| "game.acknowledgeEntry"
-					| "cheat.setSpeedUp"
-					| "cheat.setWorldTime"
-					| "cheat.spawnItem"
-					| "cheat.removeItem"
-					| "production.start"
-					| "production.cancelJob"
-					| "simulation.advance"
-					| "studio.resetSpace"
-					| "studio.relocateItem"
-					| "interaction.hold"
-					| "interaction.release"
-					| "interaction.drop";
-			}
-	  >
-	| {
-			readonly op: "internal.applyReceive";
-			readonly payload: {
-				readonly sourceItemId: string;
-				readonly sourceRevision: string;
-				readonly targetItemId: string;
-				readonly targetRevision: string;
-			};
-	  };
-type Step = {
-	readonly errorTag?: string;
-	readonly checkFn?: (value: unknown, runtime: RuntimeSchema.Type) => void;
-} & (
-	| {
-			readonly command: Operation;
-	  }
-	| {
-			readonly commandFn: (runtime: RuntimeSchema.Type) => Operation;
-	  }
-);
-interface Trace {
-	readonly name: string;
-	readonly config: GameConfigSchema.Type;
-	readonly initial:
-		| {
-				readonly kind: "new";
-		  }
-		| {
-				readonly kind: "restore";
-				readonly state: StateSchema.Type;
-		  };
-	readonly steps: readonly Step[];
-	readonly bootstrapError?: string;
-}
-
-// A retired Item can retain a transient, unsafe Interval ordinal in its terminal fact.
-// Core comparison checks that exact generated JSON rather than applying a stricter
-// client event reader that the TS operation itself never ran.
-const RecordedSchema = RustRecordedAppliedSchema.extend({
-	events: z.array(z.unknown()),
+const ack = stepFn({
+	op: "game.acknowledgeEntry",
+	payload: {},
 });
-const readRecordedFn = (json: string) => {
-	const source: unknown = JSON.parse(json);
-	const parsed = RecordedSchema.parse(source);
-	assert.deepEqual(parsed, source, "The output reader changed core JSON instead of verifying it");
-	return parsed;
-};
-const wireFn = (value: unknown): unknown => JSON.parse(JSON.stringify(value));
-const identityFn = (runtime: RuntimeSchema.Type) => ({
-	revisions: Object.fromEntries(
-		runtime.items.map((item) => [
-			item.id,
-			item.revision,
-		]),
-	),
-	itemHolds: Object.fromEntries(
-		runtime.items.flatMap((item) =>
-			item.itemHoldId === undefined
-				? []
-				: [
-						[
-							item.id,
-							item.itemHoldId,
-						],
-					],
-		),
-	),
-});
-const errorDataFn = (error: unknown) => {
-	assert.ok(typeof error === "object" && error !== null);
-	return wireFn(
-		Object.fromEntries(
-			Object.entries(error).filter(
-				([key]) =>
-					![
-						"_tag",
-						"message",
-						"stack",
-					].includes(key),
-			),
-		),
-	);
-};
-const compareErrorFn = (reference: unknown, observed: RustErrorSchema.Type, label: string) => {
-	assert.ok(
-		isMatching(
-			{
-				_tag: P.string,
-			},
-			reference,
-		),
-	);
-	assert.equal(observed.domainTag, reference._tag, `${label}: failure tag`);
-	assert.notEqual(
-		observed.domainData,
-		undefined,
-		`${label}: complete failure payload is unported`,
-	);
-	assert.deepEqual(observed.domainData, errorDataFn(reference), `${label}: failure data`);
-};
-const itemFn = (runtime: RuntimeSchema.Type, id: string) => {
-	const item = runtime.items.find((item) => item.id === id);
-	assert.ok(item, `Missing trace Item ${id}`);
-	return item;
-};
-const referenceFn = (runtime: RuntimeSchema.Type, id: string) => {
-	const item = itemFn(runtime, id);
-	return {
-		itemId: item.id,
-		itemUid: item.item.uid,
-		location: item.location,
-	};
-};
+const directFn = (sourceItemId: number, targetItemId: number): TraceStep =>
+	stepFn((runtime) => ({
+		op: "internal.applyReceive",
+		payload: {
+			sourceItemId,
+			targetItemId,
+			sourceRevision: itemFn(runtime, sourceItemId).revision,
+			targetRevision: itemFn(runtime, targetItemId).revision,
+		},
+	}));
 
-const referenceOperationFx = Effect.fn("referenceRecordedCoreFx")(function* (
-	operation: Operation,
-	currentPreferences: GameWorkerProtocolSchema.Open["preferences"],
-) {
-	return yield* match(operation)
-		.with(
-			{
-				op: "game.start",
-			},
-			() => startFx(),
-		)
-		.with(
-			{
-				op: "session.preferences",
-			},
-			({ payload }) =>
-				Effect.gen(function* () {
-					currentPreferences.simpleMode = payload.simpleMode;
-					currentPreferences.cheats = payload.cheats;
-					yield* markCheatsEnabledFx();
-				}),
-		)
-		.with(
-			{
-				op: "game.acknowledgeEntry",
-			},
-			() => acknowledgeGameEntryFx(),
-		)
-		.with(
-			{
-				op: "cheat.setSpeedUp",
-			},
-			({ payload }) => setSpeedUpGameplayFx(payload),
-		)
-		.with(
-			{
-				op: "cheat.setWorldTime",
-			},
-			({ payload }) => setGameTimeFx(payload.time),
-		)
-		.with(
-			{
-				op: "cheat.spawnItem",
-			},
-			({ payload }) => spawnCheatItemFx(payload),
-		)
-		.with(
-			{
-				op: "cheat.removeItem",
-			},
-			({ payload }) =>
-				match(payload)
-					.with(
-						{
-							origin: {
-								kind: "board",
-							},
-						},
-						({ item }) =>
-							removeCheatItemFx({
-								kind: "semantic",
-								item,
-							}),
-					)
-					.with(
-						{
-							origin: {
-								kind: "tool",
-							},
-						},
-						({ item }) =>
-							removeCheatItemFx({
-								kind: "exact",
-								item,
-							}),
-					)
-					.exhaustive(),
-		)
-		.with(
-			{
-				op: "production.start",
-			},
-			({ payload }) => startLineFx(payload),
-		)
-		.with(
-			{
-				op: "production.cancelJob",
-			},
-			({ payload }) => cancelItemJobFx(payload),
-		)
-		.with(
-			{
-				op: "simulation.advance",
-			},
-			({ payload }) =>
-				advanceRuntimeElapsedFx({
-					elapsedMs: payload.steps * 100,
-				}),
-		)
-		.with(
-			{
-				op: "studio.relocateItem",
-			},
-			({ payload }) => relocateStudioBoardItemFx(payload),
-		)
-		.with(
-			{
-				op: "studio.resetSpace",
-			},
-			({ payload }) => resetSpaceFx(payload),
-		)
-		.with(
-			{
-				op: "interaction.hold",
-			},
-			({ payload }) => holdItemFx(payload),
-		)
-		.with(
-			{
-				op: "interaction.release",
-			},
-			({ payload }) => releaseItemHoldFx(payload),
-		)
-		.with(
-			{
-				op: "interaction.drop",
-			},
-			({ payload }) => dropItemFx(payload),
-		)
-		.with(
-			{
-				op: "internal.applyReceive",
-			},
-			({ payload: { sourceItemId, sourceRevision, targetItemId, targetRevision } }) => {
-				if (sourceItemId === targetItemId)
-					return Effect.fail(new InteractionSameItemError());
-				return modifyRuntimeFx((runtime) =>
-					Effect.gen(function* () {
-						const source = yield* readRuntimeItemByIdFx({
-							itemId: sourceItemId,
-							runtime,
-						});
-						const target = yield* readRuntimeItemByIdFx({
-							itemId: targetItemId,
-							runtime,
-						});
-						yield* assertRevisionFx({
-							actualRevision: source.revision,
-							entityId: source.id,
-							expectedRevision: sourceRevision,
-						});
-						yield* assertRevisionFx({
-							actualRevision: target.revision,
-							entityId: target.id,
-							expectedRevision: targetRevision,
-						});
-						return yield* applyReceiveItemsRuntimeFx({
-							runtime,
-							source,
-							target,
-						});
-					}),
-				);
-			},
-		)
-		.exhaustive();
-});
-
-/** Original inputs enter each engine once. Every subsequent command uses its own exact
- * identity tape and compares the actual core return, never a Worker receipt or a rebase. */
-const runTraceFx = Effect.fn("runRecordedCoreTraceFx")(function* (trace: Trace) {
-	const admittedConfig = GameConfigSchema.parse(trace.config);
-	const config = prepareGameConfigFn(admittedConfig);
-	const currentPreferences = {
-		simpleMode: false,
-		cheats: false,
-	};
-	const identities: string[] = [];
-	let issued = 0;
-	const identityFx = Effect.sync(() => {
-		const token = `recorded:${trace.name}:${++issued}`;
-		identities.push(token);
-		return token;
-	});
-	const sessionJson = JSON.stringify({
-		config: admittedConfig,
-		initial: trace.initial,
-		seed: `recorded:${trace.name}`,
-		identityNamespace: `recorded:${trace.name}`,
-		preferences: currentPreferences,
-	});
-	const restored = yield* (
-		trace.initial.kind === "new"
-			? Effect.succeed(undefined)
-			: fromStateFx({
-					state: trace.initial.state,
-				}).pipe(Effect.provideService(GameConfigFx, config))
-	).pipe(Effect.provideService(RuntimeIdentityFx, identityFx), Effect.result);
-	if (Result.isFailure(restored)) {
-		assert.ok(trace.bootstrapError, `${trace.name}: unexpected TS initialization refusal`);
-		const native = yield* Effect.try(() =>
-			RustEngine.fromSessionFn(sessionJson, JSON.stringify(identities)),
-		).pipe(Effect.result);
-		if (Result.isSuccess(native)) {
-			native.success.free();
-			assert.fail(`${trace.name}: Rust accepted a refused initialization`);
-		}
-		const error = RustErrorSchema.parse(native.failure.cause);
-		assert.equal(error.domainTag, trace.bootstrapError);
-		compareErrorFn(restored.failure, error, trace.name);
-		return {
-			name: trace.name,
-			operations: 0,
-			sequence: 0,
-			bootstrap: "rejected" as const,
-		};
-	}
-	assert.equal(
-		trace.bootstrapError,
-		undefined,
-		`${trace.name}: TS accepted a refused initialization`,
-	);
-	return yield* Effect.scoped(
-		Effect.gen(function* () {
-			const store = yield* CommittedTransitionsFx;
-			const initial = yield* store.read;
-			const rust = RustEngine.fromSessionFn(sessionJson, JSON.stringify(identities));
-			yield* Effect.addFinalizer(() => Effect.sync(() => rust.free()));
-			const bootstrap = readRecordedFn(rust.bootstrap_json());
-			assert.deepEqual(
-				bootstrap.identityReplay,
-				{
-					status: "matched",
-					consumed: identities.length,
-					provided: identities.length,
-				},
-				`${trace.name}: hydration tape`,
-			);
-			assert.equal(bootstrap.sequence, 0);
-			assert.deepEqual(
-				bootstrap.state,
-				wireFn(
-					fromRuntimeFn({
-						runtime: initial.runtime,
-					}),
-				),
-				`${trace.name}: independent initial State`,
-			);
-			assert.deepEqual(
-				bootstrap.runtimeIdentity,
-				identityFn(initial.runtime),
-				`${trace.name}: initial identity metadata`,
-			);
-			assert.deepEqual(bootstrap.events, []);
-			assert.deepEqual(bootstrap.outcome, {
-				kind: "ok",
-				result: {
-					kind: "void",
-				},
-			});
-			for (const [index, step] of trace.steps.entries()) {
-				const before = yield* store.read;
-				const operation = match(step)
-					.with(
-						{
-							commandFn: P.select(),
-						},
-						(commandFn) => commandFn(before.runtime),
-					)
-					.otherwise(({ command }) => command);
-				const label = `${trace.name}[${index}] ${operation.op}`;
-				const firstToken = identities.length;
-				const reference = yield* referenceOperationFx(operation, currentPreferences).pipe(
-					Effect.result,
-				);
-				const after = yield* store.read;
-				const tape = identities.slice(firstToken);
-				const observed = readRecordedFn(
-					rust.apply_recorded_json(JSON.stringify(operation), JSON.stringify(tape)),
-				);
-				assert.deepEqual(
-					observed.identityReplay,
-					{
-						status: "matched",
-						consumed: tape.length,
-						provided: tape.length,
-					},
-					`${label}: complete identity tape`,
-				);
-				assert.equal(observed.sequence, after.sequence, `${label}: sequence`);
-				assert.deepEqual(
-					observed.state,
-					wireFn(
-						fromRuntimeFn({
-							runtime: after.runtime,
-						}),
-					),
-					`${label}: State`,
-				);
-				assert.deepEqual(
-					observed.events,
-					wireFn(after === before ? [] : after.events),
-					`${label}: complete ordered facts`,
-				);
-				assert.deepEqual(
-					observed.runtimeIdentity,
-					identityFn(after.runtime),
-					`${label}: live revisions and holds`,
-				);
-				Result.match(reference, {
-					onFailure: (error) => {
-						assert.equal(after, before, `${label}: refused TS candidate published`);
-						assert.ok(step.errorTag, `${label}: unexpected failure`);
-						assert.equal(observed.outcome.kind, "error", label);
-						if (observed.outcome.kind === "error") {
-							assert.equal(observed.outcome.error.domainTag, step.errorTag, label);
-							compareErrorFn(error, observed.outcome.error, label);
-						}
-					},
-					onSuccess: (value) => {
-						assert.equal(
-							step.errorTag,
-							undefined,
-							`${label}: expected refusal did not happen`,
-						);
-						assert.deepEqual(
-							observed.outcome,
-							wireFn({
-								kind: "ok",
-								result:
-									value === undefined
-										? {
-												kind: "void",
-											}
-										: {
-												kind: "value",
-												value,
-											},
-							}),
-							`${label}: exact core result`,
-						);
-						step.checkFn?.(value, after.runtime);
-					},
-				});
-			}
-			const final = yield* store.read;
-			return {
-				name: trace.name,
-				operations: trace.steps.length,
-				sequence: final.sequence,
-				bootstrap: "matched" as const,
-			};
-		}).pipe(
-			Effect.provide(
-				GameRuntimeLayerFx({
-					config,
-					cheatsEnabledFx: Effect.sync(() => currentPreferences.cheats),
-					...(restored.success === undefined
-						? {}
-						: {
-								initialRuntime: restored.success,
-							}),
-				}),
-			),
-			Effect.provideService(RuntimeIdentityFx, identityFx),
-		),
-	);
-});
-
+/** Byte traces compare exact domain values and independently captured complete checkpoints. */
 export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 	input: unknown,
 	movementInput: unknown,
 ) {
+	const traces: OutcomeTrace[] = [];
 	const fixture = OutcomeFixtureSchema.parse(input);
-	const movement = OutcomeFixtureSchema.parse(movementInput);
-	const home = fixture.state.currentSpace;
-	const tool = {
-		kind: "tool",
-	} as const;
-	const startFn = (productionUid: string): Operation => ({
-		op: "production.start",
-		payload: {
-			origin: tool,
-			ownerItemId: "owner",
-			productionUid,
-		},
-	});
-	const advance: Operation = {
-		op: "simulation.advance",
-		payload: {
-			steps: 1,
-		},
-	};
-	const holdFn = (runtime: RuntimeSchema.Type): Operation => ({
-		op: "interaction.hold",
-		payload: referenceFn(runtime, "owner"),
-	});
 	let firstHold:
 		| {
-				itemId: string;
-				holdId: string;
+				itemId: number;
+				holdId: number;
 		  }
 		| undefined;
-	const traces: Trace[] = [
-		{
-			name: "restored-paid-work-holds-and-raw-results",
-			config: fixture.config,
-			initial: {
-				kind: "restore",
-				state: fixture.state,
-			},
-			steps: [
-				{
-					command: {
-						op: "game.acknowledgeEntry",
-						payload: {},
-					},
-					checkFn: (value) => assert.equal(value, true),
-				},
-				{
-					command: {
-						op: "game.acknowledgeEntry",
-						payload: {},
-					},
-					checkFn: (value) => assert.equal(value, false),
-				},
-				{
-					command: startFn("none"),
-				},
-				{
-					command: startFn("instant"),
-					errorTag: "JobOwnerBusyError",
-				},
-				{
-					commandFn: (runtime) => {
-						const job = runtime.jobs.find((job) => job.ownerItemId === "owner");
-						assert.ok(job);
-						return {
-							op: "production.cancelJob",
-							payload: {
-								origin: tool,
-								ownerItemId: "owner",
-								jobId: job.id,
-							},
-						};
-					},
-					checkFn: (value) => assert.equal(value, true),
-				},
-				{
-					command: {
-						op: "production.cancelJob",
-						payload: {
-							origin: tool,
-							ownerItemId: "owner",
-							jobId: "missing",
-						},
-					},
-					checkFn: (value) => assert.equal(value, false),
-				},
-				{
-					command: startFn("instant"),
-				},
-				{
-					command: advance,
-					checkFn: (value) => assert.equal(value, undefined),
-				},
-				{
-					commandFn: holdFn,
-					checkFn: (value) => {
-						assert.ok(
-							isMatching(
-								{
-									itemId: P.string,
-									holdId: P.string,
-								},
-								value,
-							),
-						);
-						firstHold = {
-							itemId: value.itemId,
-							holdId: value.holdId,
-						};
-					},
-				},
-				{
-					commandFn: holdFn,
-					checkFn: (value) => assert.equal(value, null),
-				},
-				{
-					command: startFn("none"),
-					errorTag: "ItemHeldError",
-				},
-				{
-					commandFn: (runtime) => {
-						const source = referenceFn(runtime, "owner");
-						const holdId = itemFn(runtime, "owner").itemHoldId;
-						assert.ok(holdId);
-						return {
-							op: "interaction.drop",
-							payload: {
-								kind: "semantic",
-								source,
-								itemHoldId: holdId,
-								target: {
-									kind: "slot",
-									location: source.location,
-									occupant: {
-										itemId: source.itemId,
-										itemUid: source.itemUid,
-									},
-								},
-							},
-						};
-					},
-					checkFn: (_value, runtime) =>
-						assert.equal(itemFn(runtime, "owner").itemHoldId, undefined),
-				},
-				{
-					commandFn: () => {
-						assert.ok(firstHold);
-						return {
-							op: "interaction.release",
-							payload: firstHold,
-						};
-					},
-					checkFn: (value) => assert.equal(value, undefined),
-				},
-				{
-					commandFn: holdFn,
-				},
-				{
-					commandFn: () => {
-						assert.ok(firstHold);
-						return {
-							op: "interaction.release",
-							payload: firstHold,
-						};
-					},
-					checkFn: (_value, runtime) => assert.ok(itemFn(runtime, "owner").itemHoldId),
-				},
-				{
-					commandFn: (runtime) => {
-						const holdId = itemFn(runtime, "owner").itemHoldId;
-						assert.ok(holdId);
-						return {
-							op: "interaction.drop",
-							payload: {
-								kind: "semantic",
-								source: referenceFn(runtime, "owner"),
-								itemHoldId: holdId,
-								target: {
-									kind: "slot",
-									location: {
-										space: home,
-										position: {
-											x: 3,
-											y: 0,
-										},
-									},
-									occupant: null,
-								},
-							},
-						};
-					},
-				},
-				{
-					command: startFn("none"),
-				},
-				{
-					commandFn: (runtime) => {
-						const target = referenceFn(runtime, "sweeper");
-						return {
-							op: "interaction.drop",
-							payload: {
-								kind: "semantic",
-								source: referenceFn(runtime, "owner"),
-								target: {
-									kind: "slot",
-									location: target.location,
-									occupant: {
-										itemId: target.itemId,
-										itemUid: target.itemUid,
-									},
-								},
-							},
-						};
-					},
-					checkFn: (_value, runtime) => assert.equal(runtime.jobs.length, 1),
-				},
-				{
-					command: {
-						op: "session.preferences",
-						payload: {
-							simpleMode: false,
-							cheats: true,
-						},
-					},
-				},
-				{
-					command: {
-						op: "cheat.setSpeedUp",
-						payload: {
-							enabled: true,
-						},
-					},
-				},
-				{
-					command: {
-						op: "cheat.setWorldTime",
-						payload: {
-							time: 720.0000000000001,
-						},
-					},
-				},
-				{
-					command: {
-						op: "cheat.spawnItem",
-						payload: {
-							itemUid: "bar",
-							origin: {
-								space: home,
-								position: {
-									x: 0,
-									y: 0,
-								},
-							},
-						},
-					},
-				},
-				{
-					commandFn: (runtime) => {
-						const item = itemFn(runtime, "owner");
-						return {
-							op: "cheat.removeItem",
-							payload: {
-								origin: tool,
-								item: {
-									itemId: item.id,
-									revision: item.revision,
-								},
-							},
-						};
-					},
-					checkFn: (_value, runtime) => {
-						assert.equal(
-							runtime.items.some(({ id }) => id === "owner"),
-							false,
-						);
-						assert.equal(runtime.jobs.length, 0);
-					},
-				},
-			],
-		},
-	];
-
-	const relocation = structuredClone(movement);
-	const relocationHome = relocation.state.currentSpace;
-	const relocationRemote = readSpaceInstanceIdFn({
-		spaceUid: "remote",
-	});
-	const firstRoom = readSpaceInstanceIdFn({
-		spaceUid: "room",
-		ownerItemId: "carrier",
-	});
-	const nestedRoom = readSpaceInstanceIdFn({
-		spaceUid: "room",
-		ownerItemId: "inner",
-	});
-	const remoteDefinition = relocation.config.spaces.find(({ uid }) => uid === "remote");
-	assert.ok(remoteDefinition);
-	remoteDefinition.mask = [
-		{
-			x: 4,
-			y: 0,
-		},
-	];
-	const relocateFn = (itemId: string, space: string, x = 0, y = 0): Operation => ({
-		op: "studio.relocateItem",
-		payload: {
-			itemId,
-			location: {
-				space,
-				position: {
-					x,
-					y,
-				},
-			},
-		},
-	});
 	traces.push({
-		name: "exact-studio-relocation-keeps-paid-work-and-inventory-trees",
-		config: relocation.config,
-		initial: {
-			kind: "restore",
-			state: relocation.state,
-		},
+		name: "restored-paid-work-exact-hold-ownership-and-direct-results",
+		fixture,
 		steps: [
+			ack,
+			ack,
+			stepFn(startFn(2, 12)),
+			stepFn(startFn(2, 11), "JobOwnerBusyError"),
+			stepFn((runtime) => {
+				const job = runtime.jobs.find(({ ownerItemId }) => ownerItemId === 2);
+				assert.ok(job);
+				return {
+					op: "production.cancelJob",
+					payload: {
+						origin: {
+							kind: "tool",
+						},
+						ownerItemId: 2,
+						jobId: job.id,
+					},
+				};
+			}),
+			stepFn({
+				op: "production.cancelJob",
+				payload: {
+					origin: {
+						kind: "tool",
+					},
+					ownerItemId: 2,
+					jobId: 4000000000,
+				},
+			}),
 			{
-				command: relocateFn("carrier", relocationRemote, 1),
+				command: (runtime) => ({
+					op: "interaction.hold",
+					payload: referenceFn(runtime, 2),
+				}),
+				checkFn: (value) => {
+					assert.ok(
+						isMatching(
+							{
+								itemId: P.number,
+								holdId: P.number,
+							},
+							value,
+						),
+					);
+					firstHold = {
+						itemId: value.itemId,
+						holdId: value.holdId,
+					};
+				},
 			},
-			{
-				command: advance,
-			},
-			{
-				command: relocateFn("descendant", firstRoom, 1),
-			},
-			{
-				command: relocateFn("descendant", nestedRoom, 1, 1),
-			},
-			{
-				command: relocateFn("carrier", relocationRemote),
-				errorTag: "PlacementUnavailableError",
-			},
-			{
-				command: relocateFn("carrier", "missing-space"),
-				errorTag: "SpaceNotFoundError",
-			},
-			{
-				command: relocateFn("carrier", relocationRemote, 4),
-				errorTag: "PlacementUnavailableError",
-			},
-			{
-				command: relocateFn("carrier", firstRoom, 1),
-				errorTag: "PlacementUnavailableError",
-			},
-			{
-				command: relocateFn("carrier", nestedRoom, 2, 2),
-				errorTag: "PlacementUnavailableError",
-			},
-			{
-				command: relocateFn("missing-item", relocationRemote, 2),
-				errorTag: "ItemNotFoundError",
-			},
-			{
-				command: relocateFn("carrier", relocationHome, 3),
-			},
-			{
-				command: advance,
-			},
+			stepFn((runtime) => ({
+				op: "interaction.hold",
+				payload: referenceFn(runtime, 2),
+			})),
+			stepFn(startFn(2, 12), "ItemHeldError"),
+			stepFn((runtime) => {
+				const source = itemFn(runtime, 2);
+				return {
+					op: "interaction.drop",
+					payload: {
+						kind: "semantic",
+						itemHoldId: source.itemHoldId,
+						source: referenceFn(runtime, 2),
+						target: {
+							kind: "slot",
+							location: source.location,
+							occupant: {
+								itemId: 2,
+								itemUid: 6,
+							},
+						},
+					},
+				};
+			}),
+			stepFn(() => {
+				assert.ok(firstHold);
+				return {
+					op: "interaction.release",
+					payload: firstHold,
+				};
+			}),
+			stepFn((runtime) => ({
+				op: "interaction.hold",
+				payload: referenceFn(runtime, 2),
+			})),
+			stepFn(() => {
+				assert.ok(firstHold);
+				return {
+					op: "interaction.release",
+					payload: firstHold,
+				};
+			}),
+			stepFn((runtime) => {
+				const item = itemFn(runtime, 2);
+				assert.ok(item.itemHoldId);
+				return {
+					op: "interaction.release",
+					payload: {
+						itemId: 2,
+						holdId: item.itemHoldId,
+					},
+				};
+			}),
+			stepFn(advanceFn(1)),
+			ack,
 		],
 	});
-	const fresh = structuredClone(fixture.config);
-	const room = fresh.spaces.find((space) => space.uid === "home");
-	assert.ok(room);
-	room.board = [
+	const fresh = OutcomeFixtureSchema.parse(input);
+	fresh.config.spaces[0]!.board = [
 		{
-			itemUid: "forge",
+			itemUid: 6,
 			x: 0,
 			y: 0,
 		},
-		{
-			itemUid: "stock",
-			x: 2,
-			y: 0,
-		},
 	];
 	traces.push({
-		name: "fresh-empty-start-and-settings",
-		config: fresh,
-		initial: {
-			kind: "new",
-		},
+		name: "fresh-start-ordered-identities-and-repeat-start-refusal",
+		fixture: fresh,
+		fresh: true,
 		steps: [
-			{
-				command: {
+			stepFn({
+				op: "game.start",
+				payload: {},
+			}),
+			stepFn(
+				{
 					op: "game.start",
 					payload: {},
 				},
-			},
-			{
-				command: {
-					op: "session.preferences",
-					payload: {
-						simpleMode: true,
-						cheats: false,
-					},
-				},
-			},
-			{
-				command: {
-					op: "game.start",
-					payload: {},
-				},
-				errorTag: "RuntimeNotEmptyError",
-			},
-			{
-				command: {
-					op: "cheat.setWorldTime",
-					payload: {
-						time: 900,
-					},
-				},
-				errorTag: "CheatModeDisabledError",
-			},
-			{
-				command: {
-					op: "studio.resetSpace",
-					payload: {
-						space: home,
-						spaceUid: "missing",
-					},
-				},
-				errorTag: "SpaceNotFoundError",
-			},
-			{
-				command: {
-					op: "studio.resetSpace",
-					payload: {
-						space: "orphan",
-						spaceUid: "home",
-					},
-				},
-				errorTag: "SpaceNotFoundError",
-			},
-			{
-				command: {
-					op: "studio.resetSpace",
-					payload: {
-						space: home,
-						spaceUid: "home",
-					},
-				},
-			},
+				"RuntimeNotEmptyError",
+			),
+			ack,
+			ack,
 		],
 	});
-	const invalid = structuredClone(fixture.state);
-	const invalidSavedOwner = invalid.items.find((item) => item.id === "owner");
-	assert.ok(invalidSavedOwner);
-	invalidSavedOwner.counters = {
-		foreign: {
-			value: 1,
-			min: 0,
-			max: 10,
-		},
-	};
 	traces.push({
-		name: "invalid-saved-receipt",
-		config: fixture.config,
-		initial: {
-			kind: "restore",
-			state: invalid,
-		},
-		steps: [],
-		bootstrapError: "RuntimeInvalidError",
-	});
-	const noisy = structuredClone(fixture.state);
-	const noisyConfig = structuredClone(fixture.config);
-	const numericDefinition = noisyConfig.items.forge;
-	assert.ok(numericDefinition?.production);
-	numericDefinition.conditions ??= [];
-	numericDefinition.conditions.push({
-		uid: "canonical-value",
-		title: "Canonical value",
-		root: {
-			type: "counter",
-			counterUid: "charge",
-			min: 5.123456789,
-			max: 5.123456789,
-			minInclusive: true,
-			maxInclusive: true,
-			not: false,
-		},
-	});
-	numericDefinition.production.lines.push(
-		{
-			outcome: {
-				type: "sequence",
-				outcome: [],
-			},
-			uid: "canonical-gate",
-			title: "Canonical gate",
-			runtimeMs: 0,
-			ui: "default",
-			input: [],
-			available: "canonical-value",
-		},
-		{
-			uid: "normalize",
-			title: "Normalize",
-			runtimeMs: 0,
-			ui: "default",
-			input: [],
-			outcome: {
-				type: "sequence",
-				outcome: [
-					{
-						type: "counter",
-						counterUid: "charge",
-						delta: 0,
-					},
-				],
-			},
-		},
-	);
-	const owner = noisy.items.find((item) => item.id === "owner");
-	assert.ok(owner?.counters?.charge);
-	owner.counters.charge.value = 5.123456789;
-	noisy.time = 1439.9999999999998;
-	let normalizedRevision: string | undefined;
-	traces.push({
-		name: "fractional-input-normalizes-before-conditions-and-zero-delta",
-		config: noisyConfig,
-		initial: {
-			kind: "restore",
-			state: noisy,
-		},
+		name: "inner-action-start-unavailable-is-typed-error",
+		fixture,
 		steps: [
-			{
-				command: startFn("canonical-gate"),
-				checkFn: (_value, runtime) => {
-					const item = itemFn(runtime, "owner");
-					assert.equal(item.counters?.charge?.value, 5.12);
-					assert.equal(runtime.time, 0);
-					normalizedRevision = item.revision;
-				},
-			},
-			{
-				command: advance,
-			},
-			{
-				command: startFn("normalize"),
-			},
-			{
-				command: advance,
-				checkFn: (_value, runtime) => {
-					const item = itemFn(runtime, "owner");
-					assert.equal(item.counters?.charge?.value, 5.12);
-					assert.equal(item.revision, normalizedRevision);
-					assert.equal(runtime.time, 0.075);
-				},
-			},
+			stepFn(
+				(runtime) => ({
+					op: "item.activate",
+					payload: {
+						origin: {
+							kind: "tool",
+						},
+						item: referenceFn(runtime, 2),
+					},
+				}),
+				"ActionLineUnavailableError",
+			),
+			ack,
 		],
 	});
-	const invalidOutcome = structuredClone(fixture.config);
-	const invalidOwner = invalidOutcome.items.forge;
-	assert.ok(invalidOwner?.production);
-	invalidOwner.production.lines.push({
-		uid: "invalid-playlist",
-		title: "Invalid playlist",
-		runtimeMs: 0,
-		ui: "default",
-		input: [],
-		outcome: {
-			type: "sequence",
-			outcome: [
-				{
-					type: "counter",
-					counterUid: "charge",
-					delta: 0.1,
+	const action = OutcomeFixtureSchema.parse(input);
+	const sole = action.config.items[6];
+	assert.ok(sole?.production?.lines[2]);
+	sole.production.lines = [
+		sole.production.lines[2],
+	];
+	traces.push({
+		name: "inner-action-start-pays-exact-job-without-ui-activation-wrapper",
+		fixture: action,
+		steps: [
+			stepFn((runtime) => ({
+				op: "item.activate",
+				payload: {
+					origin: {
+						kind: "tool",
+					},
+					item: referenceFn(runtime, 2),
 				},
-				{
-					type: "playlist",
-					playlistUid: "missing",
-				},
-			],
-		},
+			})),
+			stepFn(
+				(runtime) => ({
+					op: "item.activate",
+					payload: {
+						origin: {
+							kind: "tool",
+						},
+						item: referenceFn(runtime, 2),
+					},
+				}),
+				"JobOwnerBusyError",
+			),
+			stepFn(advanceFn(1)),
+			ack,
+		],
 	});
 	traces.push({
-		name: "late-commit-rejection-keeps-paid-predecessor",
-		config: invalidOutcome,
-		initial: {
-			kind: "restore",
-			state: fixture.state,
-		},
+		name: "cheat-spawn-exact-direct-portable-item-result",
+		fixture,
 		steps: [
-			{
-				command: startFn("invalid-playlist"),
-			},
-			{
-				command: advance,
-				errorTag: "RuntimeInvalidError",
-			},
-			{
-				command: {
-					op: "game.acknowledgeEntry",
-					payload: {},
+			stepFn({
+				op: "session.preferences",
+				payload: {
+					simpleMode: false,
+					cheats: true,
 				},
-				checkFn: (value, runtime) => {
-					assert.equal(value, true);
-					assert.equal(runtime.entrySeen, true);
-					assert.equal(runtime.jobs.length, 1);
-					assert.equal(runtime.jobs[0]?.remainingMs, 0);
-					assert.equal(itemFn(runtime, "owner").counters?.charge?.value, 5);
-					assert.equal(runtime.time, fixture.state.time);
-				},
-			},
-		],
-	});
-	for (const removeSelf of [
-		true,
-		false,
-	]) {
-		const interval = structuredClone(fixture);
-		const definition = interval.config.items.forge;
-		assert.ok(definition);
-		definition.conditions ??= [];
-		definition.conditions.push({
-			uid: "retire",
-			title: "Retire",
-			root: {
-				type: "counter",
-				counterUid: "charge",
-				min: 2,
-				minInclusive: true,
-				maxInclusive: true,
-				not: false,
-			},
-		});
-		definition.interval = [
-			{
-				uid: "edge",
-				intervalMs: 100,
-				type: "sequence",
-				outcome: [
-					{
-						type: "counter",
-						counterUid: "charge",
-						delta: 1,
-					},
-					...(removeSelf
-						? [
-								{
-									type: "remove" as const,
-									available: "retire",
-								},
-							]
-						: []),
-				],
-			},
-		];
-		const clock = interval.state.items.find((item) => item.id === "owner");
-		assert.ok(clock?.counters?.charge);
-		clock.counters.charge.value = 0;
-		clock.schedule = {
-			edge: {
-				remainingMs: 100,
-				pulseSequence: Number.MAX_SAFE_INTEGER,
-			},
-		};
-		traces.push({
-			name: removeSelf
-				? "transient-unsafe-ordinal-retires-with-terminal-facts"
-				: "surviving-unsafe-ordinal-rejects-final-commit",
-			config: interval.config,
-			initial: {
-				kind: "restore",
-				state: interval.state,
-			},
-			steps: [
-				{
-					command: {
-						op: "simulation.advance",
-						payload: {
-							steps: 3,
+			}),
+			stepFn({
+				op: "cheat.spawnItem",
+				payload: {
+					itemUid: 17,
+					origin: {
+						space: 1,
+						position: {
+							x: 3,
+							y: 0,
 						},
 					},
-					...(removeSelf
-						? {
-								checkFn: (_value: unknown, runtime: RuntimeSchema.Type) =>
-									assert.ok(runtime.items.every((item) => item.id !== "owner")),
-							}
-						: {
-								errorTag: "RuntimeInvalidError",
-							}),
 				},
+			}),
+			stepFn((runtime) => {
+				const item = runtime.items.find(({ item }) => item.uid === 17);
+				assert.ok(item);
+				return {
+					op: "cheat.removeItem",
+					payload: {
+						origin: {
+							kind: "tool",
+						},
+						item: {
+							itemId: item.id,
+							revision: item.revision,
+						},
+					},
+				};
+			}),
+			ack,
+		],
+	});
+	traces.push({
+		name: "cheat-remove-exact-captured-terminal-item-result",
+		fixture,
+		steps: [
+			stepFn({
+				op: "session.preferences",
+				payload: {
+					simpleMode: false,
+					cheats: true,
+				},
+			}),
+			stepFn((runtime) => ({
+				op: "cheat.removeItem",
+				payload: {
+					origin: {
+						kind: "tool",
+					},
+					item: {
+						itemId: 2,
+						revision: itemFn(runtime, 2).revision,
+					},
+				},
+			})),
+			ack,
+		],
+	});
+	const relocated = OutcomeFixtureSchema.parse(movementInput);
+	traces.push({
+		name: "exact-studio-relocation-keeps-paid-work-and-owned-subtree",
+		fixture: relocated,
+		steps: [
+			stepFn({
+				op: "studio.relocateItem",
+				payload: {
+					itemId: 5,
+					location: {
+						space: 2,
+						position: {
+							x: 2,
+							y: 0,
+						},
+					},
+				},
+			}),
+			stepFn(advanceFn(1)),
+			ack,
+		],
+	});
+	for (const [name, source, target, errorTag] of [
+		[
+			"same-item",
+			13,
+			13,
+			"InteractionSameItemError",
+		],
+		[
+			"missing-rule",
+			13,
+			9,
+			"InteractionRuleNotFoundError",
+		],
+		[
+			"cross-space",
+			13,
+			15,
+			undefined,
+		],
+	] as const) {
+		const f = OutcomeFixtureSchema.parse(movementInput);
+		f.checkpoint.state.items.find(({ id }) => id === 13)!.counters![1]!.value = 1;
+		if (name === "missing-rule") {
+			delete f.config.items[14]!.interactions;
+			delete f.config.items[19]!.interactions;
+		}
+		const step = directFn(source, target);
+		traces.push({
+			name: `direct-interaction-admission-${name}`,
+			fixture: f,
+			steps: [
 				{
-					command: {
-						op: "game.acknowledgeEntry",
-						payload: {},
-					},
-					checkFn: (value, runtime) => {
-						assert.equal(value, true);
-						assert.equal(runtime.entrySeen, true);
-					},
+					...step,
+					errorTag,
 				},
+				...(name === "same-item"
+					? [
+							stepFn(
+								{
+									op: "internal.applyReceive",
+									payload: {
+										sourceItemId: 4000000000,
+										targetItemId: 4000000000,
+										sourceRevision: 4000000001,
+										targetRevision: 4000000001,
+									},
+								},
+								errorTag,
+							),
+						]
+					: []),
+				ack,
 			],
 		});
 	}
-	const heldClock = structuredClone(fixture);
-	const heldDefinition = heldClock.config.items.forge;
-	assert.ok(heldDefinition);
-	heldDefinition.interval = [
+	for (const stale of [
+		"source",
+		"target",
+	] as const) {
+		traces.push({
+			name: `direct-stale-${stale}-revision-before-rule`,
+			fixture: OutcomeFixtureSchema.parse(movementInput),
+			steps: [
+				stepFn(
+					(runtime) => ({
+						op: "internal.applyReceive",
+						payload: {
+							sourceItemId: 13,
+							targetItemId: 9,
+							sourceRevision:
+								stale === "source" ? 4000000000 : itemFn(runtime, 13).revision,
+							targetRevision:
+								stale === "target" ? 4000000000 : itemFn(runtime, 9).revision,
+						},
+					}),
+					"RevisionConflictError",
+				),
+				ack,
+			],
+		});
+	}
+	const permitted = OutcomeFixtureSchema.parse(movementInput);
+	permitted.checkpoint.state.items.find(({ id }) => id === 13)!.counters![1]!.value = 1;
+	traces.push({
+		name: "selected-contact-branch-exact-before-after-values",
+		fixture: permitted,
+		steps: [
+			directFn(13, 9),
+			ack,
+		],
+	});
+	const blocked = OutcomeFixtureSchema.parse(movementInput);
+	traces.push({
+		name: "selected-unavailable-interaction-carries-first-hint-provenance",
+		fixture: blocked,
+		steps: [
+			{
+				...directFn(13, 9),
+				errorTag: "InteractionUnavailableError",
+			},
+			ack,
+		],
+	});
+	const hinted = OutcomeFixtureSchema.parse(movementInput);
+	const hintedOwner = hinted.config.items[14];
+	assert.ok(hintedOwner?.conditions[0]);
+	hintedOwner.conditions[0].root = ConditionSchema.parse({
+		uid: 2000,
+		title: "Hinted absence",
+		root: {
+			type: "group",
+			uid: 2001,
+			title: "Or",
+			operator: "or",
+			children: [
+				{
+					type: "counter",
+					counterUid: 5,
+					min: 0,
+				},
+				{
+					type: "counter",
+					counterUid: 6,
+					min: 0,
+					hint: "Later hinted missing Counter",
+				},
+			],
+		},
+	}).root;
+	traces.push({
+		name: "author-first-relevant-hinted-missing-counter-witness",
+		fixture: hinted,
+		steps: [
+			{
+				...directFn(13, 9),
+				errorTag: "InteractionUnavailableError",
+			},
+			ack,
+		],
+	});
+	const negated = OutcomeFixtureSchema.parse(movementInput);
+	const negatedOwner = negated.config.items[14];
+	assert.ok(negatedOwner?.interactions?.[0]);
+	negatedOwner.conditions.push(
+		ConditionSchema.parse({
+			uid: 2000,
+			title: "Negated receiver",
+			root: {
+				type: "counter",
+				counterUid: 3,
+				min: 0,
+				not: true,
+				hint: "Receiver deciding hint",
+			},
+		}),
+	);
+	negatedOwner.interactions[0].dragged = {
+		type: "sequence",
+		outcome: [
+			{
+				type: "counter",
+				counterUid: 2,
+				delta: 1,
+			},
+		],
+	};
+	negatedOwner.interactions[0].receiver = {
+		type: "sequence",
+		available: 2000,
+		outcome: [],
+	};
+	traces.push({
+		name: "target-negated-hint-preflight-before-dragged-effects",
+		fixture: negated,
+		steps: [
+			{
+				...directFn(13, 9),
+				errorTag: "InteractionUnavailableError",
+			},
+			ack,
+		],
+	});
+	for (const kind of [
+		"order",
+		"spawn",
+		"self",
+	] as const) {
+		const f = OutcomeFixtureSchema.parse(movementInput);
+		const mover = f.config.items[14];
+		assert.ok(mover?.interactions?.[0]);
+		const branch = mover.interactions[0];
+		branch.dragged = match(kind)
+			.with("order", () => ({
+				type: "sequence" as const,
+				outcome: [
+					{
+						type: "order" as const,
+						target: {
+							type: "query" as const,
+							itemUid: 21,
+							distance: "any" as const,
+						},
+						productionUid: 22,
+					},
+				],
+			}))
+			.with("spawn", () => ({
+				type: "sequence" as const,
+				outcome: [
+					{
+						type: "item" as const,
+						subject: "item" as const,
+						itemUid: 23,
+						quantity: {
+							min: 64,
+							max: 64,
+						},
+						placement: "drop" as const,
+					},
+				],
+			}))
+			.with("self", () => ({
+				type: "sequence" as const,
+				outcome: [
+					{
+						type: "item" as const,
+						subject: "self" as const,
+						destination: "previous" as const,
+						placement: "drop" as const,
+					},
+				],
+			}))
+			.exhaustive();
+		if (kind === "self") {
+			const row = f.config.spaces.find(({ uid }) => uid === 12);
+			assert.ok(row);
+			row.width = 1;
+			row.height = 1;
+			const item = f.checkpoint.state.items.find(({ id }) => id === 7);
+			assert.ok(item);
+			item.location.position = {
+				x: 0,
+				y: 0,
+			};
+		}
+		traces.push({
+			name: `interaction-block-wire-${kind}`,
+			fixture: f,
+			steps: [
+				{
+					...directFn(13, 9),
+					errorTag: match(kind)
+						.with("order", () => "OrderUnavailableError")
+						.with("spawn", () => "PlacementUnavailableError")
+						.with("self", () => "DropDestinationUnavailableError")
+						.exhaustive(),
+				},
+				ack,
+			],
+		});
+	}
+	const late = OutcomeFixtureSchema.parse(movementInput);
+	const branch = late.config.items[14]?.interactions?.[0];
+	assert.ok(branch);
+	branch.dragged = {
+		type: "sequence",
+		outcome: [
+			{
+				type: "counter",
+				counterUid: 2,
+				delta: 1,
+			},
+		],
+	};
+	branch.receiver = {
+		type: "sequence",
+		outcome: [
+			{
+				type: "item",
+				subject: "item",
+				itemUid: 23,
+				quantity: {
+					min: 64,
+					max: 64,
+				},
+				placement: "drop",
+			},
+		],
+	};
+	traces.push({
+		name: "late-second-branch-block-discards-first-counter-and-releases-owned-hold",
+		fixture: late,
+		steps: [
+			stepFn((runtime) => ({
+				op: "interaction.hold",
+				payload: referenceFn(runtime, 13),
+			})),
+			{
+				command: (runtime) => {
+					const source = itemFn(runtime, 13),
+						target = itemFn(runtime, 9);
+					return {
+						op: "interaction.drop",
+						payload: {
+							kind: "semantic",
+							itemHoldId: source.itemHoldId,
+							source: referenceFn(runtime, 13),
+							target: {
+								kind: "slot",
+								location: target.location,
+								occupant: {
+									itemId: 9,
+									itemUid: target.item.uid,
+								},
+							},
+						},
+					};
+				},
+				checkFn: (_value, checkpoint) => {
+					const source = checkpoint.state.items.find(({ id }) => id === 13);
+					assert.ok(source);
+					assert.equal(source.counters?.[2]?.value, 0);
+					assert.equal(source.itemHoldId, undefined);
+				},
+			},
+			ack,
+		],
+	});
+	traces.push({
+		name: "late-direct-branch-error-rolls-back-entire-world",
+		fixture: late,
+		steps: [
+			{
+				...directFn(13, 9),
+				errorTag: "PlacementUnavailableError",
+				checkErrorFn: (checkpoint, previous) => {
+					assert.deepEqual(checkpoint.state, previous.state);
+					assert.deepEqual(checkpoint.random, previous.random);
+				},
+			},
+			ack,
+		],
+	});
+	const inside = OutcomeFixtureSchema.parse(movementInput);
+	const parcel = inside.config.items[23];
+	assert.ok(parcel?.interactions?.[0]);
+	parcel.interactions[0].dragged = {
+		type: "sequence",
+		outcome: [
+			{
+				type: "item",
+				subject: "self",
+				placement: "drop",
+				destination: {
+					type: "inventory",
+					spaceUid: 12,
+					owner: "interaction-target",
+				},
+			},
+			{
+				type: "counter",
+				counterUid: 6,
+				delta: 1,
+			},
+		],
+	};
+	inside.checkpoint.state.items.push({
+		id: 18,
+		revision: 19,
+		itemUid: 23,
+		location: {
+			space: 1,
+			position: {
+				x: 0,
+				y: 0,
+			},
+		},
+		counters: {
+			5: {
+				value: 1,
+				min: 0,
+				max: 1,
+			},
+			6: {
+				value: 0,
+				min: 0,
+				max: 100,
+			},
+		},
+	});
+	inside.checkpoint.identityCursor = 19;
+	traces.push({
+		name: "self-drop-captured-interaction-target-room-and-live-self",
+		fixture: inside,
+		steps: [
+			directFn(18, 9),
+			ack,
+		],
+	});
+	const same = OutcomeFixtureSchema.parse(input);
+	const definition = same.config.items[6];
+	assert.ok(definition);
+	definition.interval = [
 		{
-			uid: "held-pulse",
+			uid: 1000,
 			intervalMs: 100,
 			type: "sequence",
 			outcome: [
 				{
 					type: "counter",
-					counterUid: "charge",
+					counterUid: 1,
 					delta: 1,
 				},
 			],
 		},
 	];
-	const heldOwner = heldClock.state.items.find(({ id }) => id === "owner");
-	assert.ok(heldOwner?.counters?.charge);
-	heldOwner.counters.charge.value = 0;
-	heldOwner.schedule = {
-		"held-pulse": {
+	const clock = same.checkpoint.state.items.find(({ id }) => id === 2);
+	assert.ok(clock);
+	clock.schedule = {
+		1000: {
 			remainingMs: 100,
-			pulseSequence: 0,
 		},
 	};
-	heldClock.state.jobs = [];
 	traces.push({
 		name: "held-identity-clocks-and-paid-completion",
-		config: heldClock.config,
-		initial: {
-			kind: "restore",
-			state: heldClock.state,
-		},
+		fixture: same,
 		steps: [
-			{
-				command: startFn("none"),
-			},
-			{
-				commandFn: holdFn,
-			},
-			{
-				command: advance,
-				checkFn: (_value, runtime) => {
-					assert.equal(itemFn(runtime, "owner").counters?.charge?.value, 0);
-					assert.equal(
-						itemFn(runtime, "owner").schedule?.["held-pulse"]?.pulseSequence,
-						1,
-					);
-					assert.equal(runtime.jobs.length, 1);
-				},
-			},
-			{
-				commandFn: (runtime) => ({
+			stepFn(startFn(2, 12)),
+			stepFn((runtime) => ({
+				op: "interaction.hold",
+				payload: referenceFn(runtime, 2),
+			})),
+			stepFn(advanceFn(2)),
+			stepFn((runtime) => {
+				const item = itemFn(runtime, 2);
+				assert.ok(item.itemHoldId);
+				return {
 					op: "interaction.release",
 					payload: {
-						itemId: "owner",
-						holdId: itemFn(runtime, "owner").itemHoldId ?? "missing",
+						itemId: 2,
+						holdId: item.itemHoldId,
 					},
-				}),
-			},
-			{
-				command: advance,
-				checkFn: (_value, runtime) => {
-					assert.equal(itemFn(runtime, "owner").counters?.charge?.value, 1);
-					assert.equal(runtime.jobs.length, 0);
-				},
-			},
+				};
+			}),
+			stepFn(advanceFn(1)),
 		],
 	});
-	const moved = movement.state.items.find((item) => item.id === "mover");
-	assert.ok(moved);
+	// Accepted child refusals keep the shared stream, while a rejected whole write restores RNG.
+	traces.push(...readRandomTracesFn(input));
+	const invalidPlaylist = OutcomeFixtureSchema.parse(input);
+	addOutcomeLineFn(invalidPlaylist, 6, 1000, [
+		{
+			type: "counter",
+			counterUid: 1,
+			delta: 0.1,
+		},
+		{
+			type: "playlist",
+			playlistUid: 4000000000,
+		},
+	]);
 	traces.push({
-		name: "selected-blocked-interaction-and-cleanup",
-		config: movement.config,
-		initial: {
-			kind: "restore",
-			state: movement.state,
-		},
+		name: "late-final-admission-rejection-keeps-paid-predecessor",
+		fixture: invalidPlaylist,
 		steps: [
+			stepFn(startFn(2, 1000)),
 			{
-				commandFn: (runtime) => ({
-					op: "interaction.hold",
-					payload: referenceFn(runtime, "mover"),
-				}),
-			},
-			{
-				commandFn: (runtime) => {
-					const source = referenceFn(runtime, "mover");
-					const target = referenceFn(runtime, "goal");
-					const holdId = itemFn(runtime, "mover").itemHoldId;
-					assert.ok(holdId);
-					return {
-						op: "interaction.drop",
-						payload: {
-							kind: "semantic",
-							source,
-							itemHoldId: holdId,
-							target: {
-								kind: "slot",
-								location: target.location,
-								occupant: {
-									itemId: target.itemId,
-									itemUid: target.itemUid,
-								},
-							},
-						},
-					};
-				},
-				checkFn: (value, runtime) => {
-					assert.ok(
-						isMatching(
-							{
-								kind: "reject",
-							},
-							value,
-						),
-					);
-					assert.equal(itemFn(runtime, "mover").itemHoldId, undefined);
+				...stepFn(advanceFn(1), "RuntimeInvalidError"),
+				checkErrorFn: (checkpoint, previous) => {
+					assert.deepEqual(checkpoint.state, previous.state);
+					assert.deepEqual(checkpoint.random, previous.random);
+					assert.ok(checkpoint.identityCursor > previous.identityCursor);
 				},
 			},
-			{
-				commandFn: () => {
-					const holdId = "retired-hold";
-					return {
-						op: "interaction.release",
-						payload: {
-							itemId: "mover",
-							holdId,
-						},
-					};
-				},
-			},
+			ack,
 		],
 	});
-	const successful = structuredClone(movement);
-	const allowed = successful.state.items.find((item) => item.id === "mover");
-	assert.ok(allowed?.counters?.gate);
-	allowed.counters.gate.value = 1;
-	successful.state.jobs.push({
-		id: "mover-job",
-		ownerItemId: "mover",
-		productionUid: "mover-idle",
-		durationMs: 1000,
-		remainingMs: 600,
-	});
-	const relocating = successful.config.items.mover?.interactions?.[0]?.dragged;
-	assert.ok(relocating?.type === "sequence");
-	relocating.outcome.push({
-		type: "item",
-		subject: "self",
-		placement: "drop",
-	});
-	const receive = structuredClone(movement);
-	const receiver = receive.config.items.contact?.interactions?.[0];
-	assert.ok(receiver);
-	receiver.dragged = {
-		type: "sequence",
-		outcome: [
-			{
-				type: "remove",
-			},
-		],
+	const results = yield* runOutcomeTracesFx(traces);
+	const admission = yield* runAdmissionFx(input);
+	return {
+		...results,
+		admission: admission.rows,
+		admissionFailures: admission.failures,
 	};
-	for (const [name, world, sourceId] of [
-		[
-			"held-apply-keeps-exact-moved-actor-and-paid-work",
-			successful,
-			"mover",
-		],
-		[
-			"held-receive-retires-busy-source-and-owned-inventories",
-			receive,
-			"carrier",
-		],
-	] as const) {
-		traces.push({
-			name,
-			config: world.config,
-			initial: {
-				kind: "restore",
-				state: world.state,
-			},
-			steps: [
+});
+
+/** World-stream cases own draw-free endpoints, accepted child blocks and outer rollback. */
+const readRandomTracesFn = (input: unknown): OutcomeTrace[] => {
+	const traces: OutcomeTrace[] = [];
+	for (const failure of [
+		false,
+		true,
+	]) {
+		const f = OutcomeFixtureSchema.parse(input);
+		const item = f.config.items[6];
+		assert.ok(item);
+		addOutcomeLineFn(f, 6, 1000, []);
+		const line = item.production?.lines.at(-1);
+		assert.ok(line);
+		line.outcome = {
+			type: "roll",
+			roll: [
 				{
-					commandFn: (runtime) => ({
-						op: "interaction.hold",
-						payload: referenceFn(runtime, sourceId),
-					}),
-				},
-				{
-					commandFn: (runtime) => {
-						const source = referenceFn(runtime, sourceId);
-						const target = referenceFn(runtime, "goal");
-						const holdId = itemFn(runtime, sourceId).itemHoldId;
-						assert.ok(holdId);
-						return {
-							op: "interaction.drop",
-							payload: {
-								kind: "semantic",
-								source,
-								itemHoldId: holdId,
-								target: {
-									kind: "slot",
-									location: target.location,
-									occupant: {
-										itemId: target.itemId,
-										itemUid: target.itemUid,
-									},
-								},
+					chance: 0.5,
+					outcome: [
+						{
+							type: "item",
+							subject: "item",
+							itemUid: 16,
+							quantity: {
+								min: failure ? 1 : 64,
+								max: failure ? 1 : 64,
 							},
-						};
-					},
-					checkFn: (value, runtime) => {
-						assert.ok(
-							isMatching(
-								{
-									kind: "interaction",
-									source: {
-										current: P.any,
-									},
-									target: {
-										current: P.any,
-									},
-								},
-								value,
-							),
-						);
-						if (sourceId === "carrier") {
-							assert.equal(value.source.current, null);
-							assert.ok(
-								runtime.items.every(
-									(item) =>
-										![
-											"carrier",
-											"inner",
-											"descendant",
-										].includes(item.id),
-								),
-							);
-							assert.equal(runtime.jobs.length, 0);
-						} else {
-							assert.deepEqual(runtime.jobs, successful.state.jobs);
-							assert.notDeepEqual(itemFn(runtime, sourceId).location, moved.location);
-						}
-					},
+							placement: "drop",
+						},
+					],
 				},
-				...(sourceId === "mover"
-					? [
-							{
-								commandFn: (runtime: RuntimeSchema.Type): Operation => ({
-									op: "internal.applyReceive",
-									payload: {
-										sourceItemId: sourceId,
-										sourceRevision: itemFn(runtime, sourceId).revision,
-										targetItemId: "goal",
-										targetRevision: itemFn(runtime, "goal").revision,
-									},
-								}),
-								checkFn: (value: unknown) =>
-									assert.ok(
-										isMatching(
-											{
-												event: {
-													type: "item:interacted",
-													interactionUid: "first",
-												},
-												sourceBefore: {
-													id: sourceId,
-												},
-												targetBefore: {
-													id: "goal",
-												},
-												sourceAfter: {
-													id: sourceId,
-												},
-												targetAfter: {
-													id: "goal",
-												},
-											},
-											value,
-										),
-									),
-							},
-						]
-					: []),
 			],
-		});
-	}
-	// A blocked drag hides its Condition error. The direct internal core call must compare
-	// the actual authored witness instead, including silent blockers and negated hints.
-	for (const scenario of [
-		{
-			name: "author-first-relevant-hint",
-			on: "apply",
-			gate: "dragged",
-			condition: ConditionSchema.parse({
-				uid: "explanation",
-				title: "Explanation",
-				root: {
-					type: "group",
-					uid: "outer",
-					title: "Outer",
-					operator: "and",
-					children: [
-						{
-							type: "time",
-							min: 0,
-							max: 0,
-						},
-						{
-							type: "group",
-							uid: "alternatives",
-							title: "Alternatives",
-							operator: "or",
-							children: [
-								{
-									type: "time",
-									min: 1,
-									max: 1,
-								},
-								{
-									type: "time",
-									min: 2,
-									max: 2,
-									hint: "First relevant alternative.",
-								},
-								{
-									type: "time",
-									min: 3,
-									max: 3,
-									hint: "Later alternative.",
-								},
-							],
-						},
-					],
-				},
-			}),
-		},
-		{
-			name: "target-negated-hint",
-			on: "apply",
-			gate: "target",
-			condition: ConditionSchema.parse({
-				uid: "explanation",
-				title: "Explanation",
-				root: {
-					type: "group",
-					uid: "negated",
-					title: "Negated",
-					operator: "or",
-					not: true,
-					children: [
-						{
-							type: "time",
-							min: 720,
-							max: 720,
-						},
-						{
-							type: "time",
-							min: 0,
-							max: 0,
-							hint: "Passing negated Rule is irrelevant.",
-						},
-						{
-							type: "time",
-							min: 720,
-							max: 720,
-							hint: "Negated target blocks.",
-						},
-					],
-				},
-			}),
-		},
-		{
-			name: "dragged-primitive-without-hint",
-			on: "receive",
-			gate: "dragged",
-			condition: ConditionSchema.parse({
-				uid: "explanation",
-				title: "Explanation",
-				root: {
-					type: "time",
-					min: 0,
-					max: 0,
-				},
-			}),
-		},
-	] as const) {
-		const world = structuredClone(movement);
-		const source = world.config.items.mover;
-		const target = world.config.items.contact;
-		assert.ok(source && target);
-		const owner = scenario.on === "apply" ? source : target;
-		owner.conditions.push(scenario.condition);
-		delete source.interactions;
-		owner.interactions = [
-			{
-				uid: "explained",
-				on: scenario.on,
-				selector: {
-					type: "item",
-					itemUid: scenario.on === "apply" ? "contact" : "mover",
-				},
-				dragged: {
+		};
+		if (failure) {
+			const sweeper = f.config.items[13];
+			assert.ok(sweeper);
+			sweeper.interval = [
+				{
+					uid: 1001,
+					intervalMs: 100,
+					available: 4000000000,
 					type: "sequence",
 					outcome: [
 						{
@@ -1668,291 +868,212 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 							time: 900,
 						},
 					],
-					...(scenario.gate === "dragged"
+				},
+			];
+			const owner = f.checkpoint.state.items.find(({ id }) => id === 6);
+			assert.ok(owner);
+			owner.schedule = {
+				1001: {
+					remainingMs: 100,
+				},
+			};
+		}
+		traces.push({
+			name: failure
+				? "whole-tick-failure-restores-world-rng-but-keeps-issued-cursor"
+				: "expected-paid-output-block-consumes-shared-rng",
+			fixture: f,
+			steps: [
+				stepFn(startFn(2, 1000)),
+				{
+					...stepFn(advanceFn(1), failure ? "ConditionEvaluationError" : undefined),
+					...(failure
 						? {
-								available: "explanation",
+								checkErrorFn: (checkpoint, previous) => {
+									assert.deepEqual(checkpoint.state, previous.state);
+									assert.deepEqual(checkpoint.random, previous.random);
+									assert.equal(checkpoint.sequence, previous.sequence);
+									assert.ok(
+										checkpoint.identityCursor > previous.identityCursor,
+										"Rejected Tick must retain actual newborn ID/revision burns",
+									);
+								},
+							}
+						: {
+								checkFn: (_value, checkpoint, previous) =>
+									assert.notDeepEqual(checkpoint.random, previous.random),
+							}),
+				},
+				ack,
+			],
+		});
+	}
+	for (const chance of [
+		0,
+		1,
+		0.5,
+	]) {
+		const f = OutcomeFixtureSchema.parse(input);
+		addOutcomeLineFn(f, 6, 1000, []);
+		const line = f.config.items[6]?.production?.lines.at(-1);
+		assert.ok(line);
+		line.outcome = {
+			type: "roll",
+			roll: [
+				{
+					chance,
+					outcome: [
+						{
+							type: "counter",
+							counterUid: 1,
+							delta: 1,
+						},
+					],
+				},
+			],
+		};
+		traces.push({
+			name: `global-rng-chance-${chance}`,
+			fixture: f,
+			steps: [
+				stepFn(startFn(2, 1000)),
+				{
+					command: advanceFn(1),
+					checkFn: (_value, checkpoint, previous) => {
+						if (chance === 0.5) assert.notDeepEqual(checkpoint.random, previous.random);
+						else assert.deepEqual(checkpoint.random, previous.random);
+					},
+				},
+				ack,
+			],
+		});
+	}
+	for (const eligible of [
+		0,
+		1,
+		2,
+	]) {
+		const f = OutcomeFixtureSchema.parse(input);
+		addOutcomeLineFn(f, 6, 1000, []);
+		const item = f.config.items[6];
+		assert.ok(item);
+		item.conditions.push(
+			ConditionSchema.parse({
+				uid: 1001,
+				title: "False",
+				root: {
+					type: "counter",
+					counterUid: 1,
+					min: 999,
+				},
+			}),
+		);
+		const line = item.production?.lines.at(-1);
+		assert.ok(line);
+		line.outcome = {
+			type: "roll-set",
+			sets: [
+				{
+					type: "sequence",
+					weight: 1,
+					...(eligible === 0
+						? {
+								available: 1001,
 							}
 						: {}),
+					outcome: [
+						{
+							type: "time",
+							time: 900,
+						},
+					],
 				},
-				receiver: {
+				{
 					type: "sequence",
+					weight: 3,
+					...(eligible < 2
+						? {
+								available: 1001,
+							}
+						: {}),
 					outcome: [
 						{
 							type: "time",
 							time: 1000,
 						},
 					],
-					...(scenario.gate === "target"
-						? {
-								available: "explanation",
-							}
-						: {}),
 				},
-			},
-		];
+			],
+		};
 		traces.push({
-			name: `interaction-unavailable-${scenario.name}`,
-			config: world.config,
-			initial: {
-				kind: "restore",
-				state: world.state,
-			},
+			name: `global-rng-weighted-${eligible}-eligible`,
+			fixture: f,
 			steps: [
+				stepFn(startFn(2, 1000)),
 				{
-					commandFn: (runtime) => ({
-						op: "internal.applyReceive",
-						payload: {
-							sourceItemId: "mover",
-							sourceRevision: itemFn(runtime, "mover").revision,
-							targetItemId: "goal",
-							targetRevision: itemFn(runtime, "goal").revision,
-						},
-					}),
-					errorTag: "InteractionUnavailableError",
-				},
-				{
-					command: {
-						op: "game.acknowledgeEntry",
-						payload: {},
-					},
-					checkFn: (value, runtime) => {
-						assert.equal(value, true);
-						assert.equal(runtime.entrySeen, true);
+					command: advanceFn(1),
+					checkFn: (_value, checkpoint, previous) => {
+						if (eligible === 2) assert.notDeepEqual(checkpoint.random, previous.random);
+						else assert.deepEqual(checkpoint.random, previous.random);
 					},
 				},
+				ack,
 			],
 		});
 	}
-	// Drag rejection hides block details. Direct core calls must retain the exact
-	// authored error payload and roll back the cursor/revisions as well as the world.
-	const blockedOutcomes: readonly {
-		name: string;
-		sourceId: string;
-		outcome: Exclude<
-			OutcomeSchema.Type,
+	for (const randomQuantity of [
+		false,
+		true,
+	]) {
+		const f = OutcomeFixtureSchema.parse(input);
+		addOutcomeLineFn(f, 6, 1000, [
 			{
-				type: "move";
-			}
-		>;
-		errorTag: string;
-	}[] = [
-		{
-			name: "busy-order",
-			sourceId: "carrier",
-			outcome: {
-				type: "order",
-				target: {
-					type: "self",
-				},
-				productionUid: "carrier-idle",
-			},
-			errorTag: "OrderUnavailableError",
-		},
-		{
-			name: "spawn-capacity",
-			sourceId: "mover",
-			outcome: {
 				type: "item",
 				subject: "item",
-				itemUid: "contact",
-				placement: "drop",
+				itemUid: 16,
 				quantity: {
-					min: 64,
-					max: 64,
+					min: 1,
+					max: randomQuantity ? 2 : 1,
 				},
-			},
-			errorTag: "PlacementUnavailableError",
-		},
-		{
-			name: "self-drop-full",
-			sourceId: "mover",
-			outcome: {
-				type: "item",
-				subject: "self",
 				placement: "drop",
-				destination: "previous",
 			},
-			errorTag: "DropDestinationUnavailableError",
-		},
-	];
-	for (const scenario of blockedOutcomes) {
-		const world = structuredClone(movement);
-		const source = world.config.items[scenario.sourceId];
-		assert.ok(source);
-		source.interactions = [
-			{
-				uid: "blocked",
-				on: "apply",
-				selector: {
-					type: "item",
-					itemUid: "contact",
-				},
-				dragged: {
-					type: "sequence",
-					outcome: [
-						scenario.outcome,
-					],
-				},
-			},
-		];
-		if (scenario.name === "self-drop-full") {
-			const room = world.config.spaces.find(({ uid }) => uid === "room");
-			const occupant = world.state.items.find(({ id }) => id === "descendant");
-			assert.ok(room && occupant);
-			room.width = room.height = 1;
-			occupant.location.position = {
-				x: 0,
-				y: 0,
-			};
-		}
+		]);
 		traces.push({
-			name: `interaction-block-wire-${scenario.name}`,
-			config: world.config,
-			initial: {
-				kind: "restore",
-				state: world.state,
-			},
+			name: randomQuantity
+				? "global-rng-inclusive-quantity-range"
+				: "global-rng-singleton-quantity-no-draw",
+			fixture: f,
 			steps: [
+				stepFn(startFn(2, 1000)),
 				{
-					commandFn: (runtime) => ({
-						op: "internal.applyReceive",
-						payload: {
-							sourceItemId: scenario.sourceId,
-							sourceRevision: itemFn(runtime, scenario.sourceId).revision,
-							targetItemId: "goal",
-							targetRevision: itemFn(runtime, "goal").revision,
-						},
-					}),
-					errorTag: scenario.errorTag,
-				},
-				{
-					command: {
-						op: "game.acknowledgeEntry",
-						payload: {},
+					command: advanceFn(1),
+					checkFn: (_value, checkpoint, previous) => {
+						if (randomQuantity) assert.notDeepEqual(checkpoint.random, previous.random);
+						else assert.deepEqual(checkpoint.random, previous.random);
 					},
 				},
+				ack,
 			],
 		});
 	}
-	for (const scenario of [
-		{
-			name: "same-item",
-			targetId: "mover",
-			errorTag: "InteractionSameItemError",
-		},
-		{
-			name: "missing-rule",
-			targetId: "goal",
-			errorTag: "InteractionRuleNotFoundError",
-		},
-		{
-			name: "cross-space",
-			targetId: "remote-goal",
-			errorTag: undefined,
-		},
-	] as const) {
-		const world = structuredClone(movement);
-		const source = world.config.items.mover;
-		const target = world.config.items.contact;
-		const sourceState = world.state.items.find(({ id }) => id === "mover");
-		assert.ok(source && target && sourceState?.counters?.gate);
-		sourceState.counters.gate.value = 1;
-		if (scenario.name === "missing-rule") {
-			delete source.interactions;
-			delete target.interactions;
-		}
-		traces.push({
-			name: `direct-interaction-admission-${scenario.name}`,
-			config: world.config,
-			initial: {
-				kind: "restore",
-				state: world.state,
-			},
-			steps: [
-				{
-					commandFn: (runtime) => ({
-						op: "internal.applyReceive",
-						payload: {
-							sourceItemId: "mover",
-							sourceRevision: itemFn(runtime, "mover").revision,
-							targetItemId: scenario.targetId,
-							targetRevision: itemFn(runtime, scenario.targetId).revision,
-						},
-					}),
-					...(scenario.errorTag === undefined
-						? {}
-						: {
-								errorTag: scenario.errorTag,
-							}),
-				},
-				...(scenario.name === "same-item"
-					? ([
-							{
-								command: {
-									op: "internal.applyReceive",
-									payload: {
-										sourceItemId: "mover",
-										sourceRevision: "stale",
-										targetItemId: "mover",
-										targetRevision: "stale",
-									},
-								},
-								errorTag: "InteractionSameItemError",
-							},
-							{
-								command: {
-									op: "internal.applyReceive",
-									payload: {
-										sourceItemId: "absent",
-										sourceRevision: "stale",
-										targetItemId: "absent",
-										targetRevision: "stale",
-									},
-								},
-								errorTag: "InteractionSameItemError",
-							},
-						] satisfies Step[])
-					: []),
-				...(scenario.name === "missing-rule"
-					? (
-							[
-								"source",
-								"target",
-							] as const
-						).map(
-							(stale): Step => ({
-								commandFn: (runtime) => ({
-									op: "internal.applyReceive",
-									payload: {
-										sourceItemId: "mover",
-										sourceRevision:
-											stale === "source"
-												? "stale"
-												: itemFn(runtime, "mover").revision,
-										targetItemId: "goal",
-										targetRevision:
-											stale === "target"
-												? "stale"
-												: itemFn(runtime, "goal").revision,
-									},
-								}),
-								errorTag: "RevisionConflictError",
-							}),
-						)
-					: []),
-				{
-					command: {
-						op: "game.acknowledgeEntry",
-						payload: {},
-					},
-				},
-			],
-		});
-	}
-	// Raw saved endpoints cross independent Rust admission without TS normalization first.
-	// Invalid cases supply the same empty identity tape as TS shape rejection, so identity
-	// exhaustion cannot masquerade as validation of null or intrinsically invalid bounds.
-	const counterBoundAdmission = [];
+	return traces;
+};
+
+/** Shape and semantic admission feed the same raw numeric checkpoint to both native and TS. */
+const runAdmissionFx = Effect.fn("runNumericAdmissionShadowFx")(function* (input: unknown) {
+	const fixture = OutcomeFixtureSchema.parse(input);
+	const config = prepareGameConfigFn(fixture.config);
+	const binding = yield* nativeEngineFx;
+	const rows = [];
+	const failures: {
+		name: string;
+		detail: string;
+	}[] = [];
+	const cases: {
+		name: string;
+		accepted: boolean;
+		change: (checkpoint: CheckpointSchema.Type) => unknown;
+	}[] = [];
 	for (const [name, counter, accepted] of [
 		[
 			"bounded",
@@ -2032,282 +1153,259 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 			true,
 		],
 	] as const) {
-		const state = {
-			...fixture.state,
-			items: fixture.state.items.map((item) =>
-				item.id === "owner"
-					? {
-							...item,
-							counters: {
-								charge: counter,
-							},
-						}
-					: item,
-			),
-		};
-		const admitted = StateSchema.safeParse(state);
-		assert.equal(admitted.success, accepted, `${name}: TS saved bounds`);
-		const source = JSON.stringify({
-			config: fixture.config,
-			initial: {
-				kind: "restore",
-				state,
-			},
-			seed: name,
-			identityNamespace: name,
-			preferences: {
-				simpleMode: false,
-				cheats: false,
-			},
-		});
-		if (accepted) {
-			assert.ok(admitted.success);
-			const rust = RustEngine.fromSessionFn(
-				source,
-				JSON.stringify(state.items.map((_, index) => `${name}:${index}`)),
-			);
-			try {
-				const receipt = readRecordedFn(rust.bootstrap_json());
-				assert.deepEqual(
-					receipt.state.items.find(({ id }) => id === "owner")?.counters?.charge,
-					admitted.data.items.find(({ id }) => id === "owner")?.counters?.charge,
-				);
-			} finally {
-				rust.free();
-			}
-		} else {
-			assert.throws(
-				() => RustEngine.fromSessionFn(source, "[]"),
-				(cause: unknown) => {
-					const error = RustErrorSchema.parse(cause);
-					assert.equal(error.code, "invalid-runtime");
-					assert.notEqual(error.domainTag, "IdentityReplayError");
-					return true;
-				},
-			);
-		}
-		counterBoundAdmission.push({
-			name,
+		cases.push({
+			name: `counter-${name}`,
 			accepted,
-		});
-	}
-	const counterMapAdmission = [];
-	for (const [name, accepted] of [
-		[
-			"omitted-counters",
-			true,
-		],
-		[
-			"null-counters",
-			false,
-		],
-	] as const) {
-		const state = {
-			...fixture.state,
-			items: fixture.state.items.map((item) => {
-				if (item.id !== "owner") return item;
-				const withoutCounters = {
-					...item,
+			change: (checkpoint) => {
+				return {
+					...checkpoint,
+					state: {
+						...checkpoint.state,
+						items: checkpoint.state.items.map((item, index) =>
+							index === 0
+								? {
+										...item,
+										counters: {
+											1: counter,
+										},
+									}
+								: item,
+						),
+					},
 				};
-				delete withoutCounters.counters;
-				return accepted
-					? withoutCounters
-					: {
-							...withoutCounters,
-							counters: null,
-						};
-			}),
-		};
-		assert.equal(StateSchema.safeParse(state).success, accepted, `${name}: TS saved map`);
-		const source = JSON.stringify({
-			config: fixture.config,
-			initial: {
-				kind: "restore",
-				state,
 			},
-			seed: name,
-			identityNamespace: name,
-			preferences: {
-				simpleMode: false,
-				cheats: false,
-			},
-		});
-		if (accepted) {
-			const rust = RustEngine.fromSessionFn(
-				source,
-				JSON.stringify(state.items.map((_, index) => `${name}:${index}`)),
-			);
-			try {
-				assert.equal(
-					readRecordedFn(rust.bootstrap_json()).state.items.find(
-						({ id }) => id === "owner",
-					)?.counters,
-					undefined,
-				);
-			} finally {
-				rust.free();
-			}
-		} else {
-			assert.throws(
-				() => RustEngine.fromSessionFn(source, "[]"),
-				(cause: unknown) => {
-					const error = RustErrorSchema.parse(cause);
-					assert.equal(error.code, "invalid-runtime");
-					assert.notEqual(error.domainTag, "IdentityReplayError");
-					return true;
-				},
-			);
-		}
-		counterMapAdmission.push({
-			name,
-			accepted,
 		});
 	}
-	const atmosphere = fixture.config.atmospheres[0];
-	assert.ok(atmosphere);
-	const atmosphereTransitionAdmission = [];
-	for (const [name, space, atmosphereUid, transition, accepted] of [
+	for (const kind of [
+		"cursor-behind",
+		"duplicate-role",
+		"missing-home",
+		"missing-item-definition",
+		"foreign-counter",
+		"null-counters",
+		"omitted-counters",
+	] as const) {
+		cases.push({
+			name: kind,
+			accepted: kind === "omitted-counters",
+			change: () => {
+				const checkpoint = structuredClone(fixture.checkpoint);
+				const item = checkpoint.state.items[0];
+				assert.ok(item);
+				return match(kind)
+					.with("cursor-behind", () => {
+						checkpoint.identityCursor = 0;
+						return checkpoint;
+					})
+					.with("duplicate-role", () => {
+						item.revision = item.id;
+						return checkpoint;
+					})
+					.with("missing-home", () => {
+						checkpoint.state.spaces = [];
+						return checkpoint;
+					})
+					.with("missing-item-definition", () => {
+						item.itemUid = 4000000000;
+						return checkpoint;
+					})
+					.with("foreign-counter", () => {
+						item.counters = {
+							4000000000: {
+								value: 1,
+								min: 0,
+								max: 10,
+							},
+						};
+						return checkpoint;
+					})
+					.with("omitted-counters", () => {
+						delete item.counters;
+						return checkpoint;
+					})
+					.with("null-counters", () => ({
+						...checkpoint,
+						state: {
+							...checkpoint.state,
+							items: [
+								{
+									...item,
+									counters: null,
+								},
+								...checkpoint.state.items.slice(1),
+							],
+						},
+					}))
+					.exhaustive();
+			},
+		});
+	}
+	for (const [name, transition, accepted] of [
 		[
-			"omitted-atmosphere-transition",
-			home,
-			atmosphere.uid,
+			"omitted-transition",
 			undefined,
 			true,
 		],
 		[
-			"null-atmosphere-transition",
-			home,
-			atmosphere.uid,
+			"null-transition",
 			null,
 			false,
 		],
 		[
-			"zero-duration-atmosphere-transition",
-			home,
-			atmosphere.uid,
+			"zero-duration",
 			{
-				fromAtmosphereUid: atmosphere.uid,
+				fromAtmosphereUid: 4,
 				duration: 0,
 				elapsed: 0,
 			},
 			false,
 		],
 		[
-			"completed-atmosphere-transition",
-			home,
-			atmosphere.uid,
+			"completed-transition",
 			{
-				fromAtmosphereUid: atmosphere.uid,
+				fromAtmosphereUid: 4,
 				duration: 1,
 				elapsed: 1,
 			},
 			false,
 		],
 		[
-			"empty-atmosphere-target-uid",
-			home,
-			"",
-			undefined,
-			false,
-		],
-		[
-			"empty-atmosphere-from-uid",
-			home,
-			atmosphere.uid,
+			"active-transition",
 			{
-				fromAtmosphereUid: "",
+				fromAtmosphereUid: 4,
 				duration: 1,
-				elapsed: 0,
+				elapsed: 0.5,
 			},
-			false,
-		],
-		[
-			"empty-atmosphere-instance-key",
-			"",
-			atmosphere.uid,
-			undefined,
-			false,
+			true,
 		],
 	] as const) {
-		const settled = {
-			atmosphereUid,
-		};
-		const state = {
-			...fixture.state,
-			atmosphereBySpace: {
-				...fixture.state.atmosphereBySpace,
-				[space]:
-					transition === undefined
-						? settled
-						: {
-								...settled,
-								transition,
-							},
-			},
-		};
-		const admitted = StateSchema.safeParse(state);
-		assert.equal(admitted.success, accepted, `${name}: TS saved transition`);
-		const source = JSON.stringify({
-			config: fixture.config,
-			initial: {
-				kind: "restore",
-				state,
-			},
-			seed: name,
-			identityNamespace: name,
-			preferences: {
-				simpleMode: false,
-				cheats: false,
-			},
-		});
-		if (accepted) {
-			assert.ok(admitted.success);
-			const identities = state.items.map((_, index) => `${name}:${index}`);
-			const rust = RustEngine.fromSessionFn(source, JSON.stringify(identities));
-			try {
-				const receipt = readRecordedFn(rust.bootstrap_json());
-				assert.deepEqual(receipt.state, wireFn(admitted.data));
-				assert.deepEqual(receipt.identityReplay, {
-					status: "matched",
-					consumed: identities.length,
-					provided: identities.length,
-				});
-				assert.equal(receipt.sequence, 0);
-				assert.deepEqual(receipt.events, []);
-				assert.deepEqual(receipt.outcome, {
-					kind: "ok",
-					result: {
-						kind: "void",
-					},
-				});
-			} finally {
-				rust.free();
-			}
-		} else {
-			assert.throws(
-				() => RustEngine.fromSessionFn(source, "[]"),
-				(cause: unknown) => {
-					const error = RustErrorSchema.parse(cause);
-					assert.equal(error.code, "invalid-runtime");
-					assert.notEqual(error.domainTag, "IdentityReplayError");
-					return true;
-				},
-			);
-		}
-		atmosphereTransitionAdmission.push({
-			name,
+		cases.push({
+			name: `atmosphere-${name}`,
 			accepted,
+			change: (checkpoint) => ({
+				...checkpoint,
+				state: {
+					...checkpoint.state,
+					atmosphereBySpace: {
+						1: {
+							atmosphereUid: 4,
+							...(transition === undefined
+								? {}
+								: {
+										transition,
+									}),
+						},
+					},
+				},
+			}),
 		});
 	}
-	const rows = [];
-	for (const trace of traces) rows.push(yield* runTraceFx(trace));
+	cases.push({
+		name: "all-zero-rng",
+		accepted: false,
+		change: (checkpoint) => ({
+			...checkpoint,
+			random: [
+				0,
+				0,
+				0,
+				0,
+			],
+		}),
+	});
+	for (const candidate of cases) {
+		const exit = yield* Effect.exit(
+			Effect.gen(function* () {
+				const checkpoint = candidate.change(structuredClone(fixture.checkpoint));
+				const parsed = CheckpointSchema.safeParse(checkpoint);
+				const reference = yield* (
+					parsed.success
+						? Effect.scoped(
+								Effect.gen(function* () {
+									return yield* (yield* RuntimeStoreFx).readCheckpoint;
+								}).pipe(
+									Effect.provide(
+										GameRuntimeLayerFx({
+											config,
+											checkpoint: parsed.data,
+										}),
+									),
+								),
+							)
+						: Effect.fail(parsed.error)
+				).pipe(Effect.result);
+				assert.equal(
+					Result.isSuccess(reference),
+					candidate.accepted,
+					`${candidate.name}: expected TS admission`,
+				);
+				const native = yield* Effect.try(() =>
+					binding.createFn(
+						new TextEncoder().encode(
+							JSON.stringify({
+								config: readCoreGameConfigFn(config),
+								preferences: {
+									simpleMode: false,
+									cheats: false,
+								},
+								initial: {
+									kind: "restore",
+									checkpoint,
+								},
+							}),
+						),
+					),
+				).pipe(Effect.result);
+				assert.equal(
+					Result.isSuccess(native),
+					candidate.accepted,
+					`${candidate.name}: native admission`,
+				);
+				if (Result.isSuccess(native)) {
+					try {
+						assert.ok(Result.isSuccess(reference));
+						const raw: unknown = JSON.parse(
+							new TextDecoder().decode(native.success.snapshot()),
+						);
+						assert.deepEqual(
+							raw,
+							wireFn(reference.success),
+							`${candidate.name}: normalized admitted checkpoint`,
+						);
+					} finally {
+						native.success.free();
+					}
+				} else {
+					assert.ok(native.failure.cause instanceof Error);
+					const error = RustErrorSchema.parse(JSON.parse(native.failure.cause.message));
+					if (
+						candidate.name.startsWith("counter-") ||
+						candidate.name.startsWith("atmosphere-") ||
+						candidate.name === "null-counters" ||
+						candidate.name === "foreign-counter"
+					)
+						assert.equal(
+							error.code,
+							"invalid-runtime",
+							`${candidate.name}: typed admission`,
+						);
+				}
+				return {
+					name: candidate.name,
+					accepted: candidate.accepted,
+				};
+			}),
+		);
+		if (Exit.isFailure(exit))
+			failures.push({
+				name: candidate.name,
+				detail: Cause.pretty(exit.cause),
+			});
+		else rows.push(exit.value);
+	}
+
 	return {
-		traces: rows,
-		independentBootstrap: true,
-		counterBoundAdmission,
-		counterMapAdmission,
-		atmosphereTransitionAdmission,
-		rawResults: true,
-		completeIdentityReplay: true,
+		rows,
+		failures,
 	};
 });

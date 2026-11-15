@@ -53,7 +53,6 @@ export const useMaterialThumbnailController = ({
 					...MaterialThumbnailLighting,
 					items: [
 						{
-							itemUid: material.uid,
 							artworkScale: 1,
 							material: resolved,
 						},

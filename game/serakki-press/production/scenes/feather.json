@@ -30,19 +30,19 @@
 			"atMs": 500,
 			"x": 4.5,
 			"y": 2.5,
-			"itemUid": "hr8p0fx87k74vpru36vb5re3"
+			"itemUid": 311648165
 		},
 		{
 			"atMs": 650,
 			"x": 4.5,
 			"y": 2.5,
-			"itemUid": "hr8p0fx87k74vpru36vb5re3"
+			"itemUid": 311648165
 		},
 		{
 			"atMs": 715,
 			"x": 4.5,
 			"y": 2.5,
-			"itemUid": "hr8p0fx87k74vpru36vb5re3"
+			"itemUid": 311648165
 		},
 		{
 			"atMs": 965,
@@ -65,5 +65,5 @@
 			"down": false
 		}
 	],
-	"spaceUid": "press-magpie-feather"
+	"spaceUid": 2514208812
 }

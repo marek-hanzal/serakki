@@ -25,7 +25,7 @@ export const openStudioLaunchFx = Effect.fn("openStudioLaunchFx")(
 				`/desktop/studio/${encodeURIComponent(encodeRouteIdFn(project.projectId))}/board`,
 				origin,
 			);
-			if (studio.space !== undefined) url.searchParams.set("space", studio.space);
+			if (studio.space !== undefined) url.searchParams.set("space", String(studio.space));
 			if (studio.paused) url.searchParams.set("paused", "true");
 			url.searchParams.set("launch", studio.launch);
 			return url.href;

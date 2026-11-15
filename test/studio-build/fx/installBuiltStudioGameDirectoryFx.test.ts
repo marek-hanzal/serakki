@@ -1,3 +1,4 @@
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { Effect, SubscriptionRef } from "effect";
@@ -25,13 +26,13 @@ const artifact = {
 		version: "1.0",
 		projectRevision: 7,
 		serakki: SerakkiAppVersion,
-		config: {
+		config: compileGameConfigFn({
 			...studioTestConfig,
 			meta: {
 				...studioTestConfig.meta,
 				id: "project:build",
 			},
-		},
+		}),
 	},
 	resources: studioTestResources.map(({ pack, ...resource }) => ({
 		...resource,

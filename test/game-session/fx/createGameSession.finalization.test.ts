@@ -1,8 +1,7 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 
@@ -92,7 +91,7 @@ describe("createGameSessionFx / final save lifecycle", () => {
 	it("keeps a failed final save retryable until the same runtime is persisted", async () => {
 		const failure = new Error("save target unavailable");
 		let writes = 0;
-		const savedItemIds: string[][] = [];
+		const savedItemIds: number[][] = [];
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
 			startPaused: true,
@@ -101,24 +100,19 @@ describe("createGameSessionFx / final save lifecycle", () => {
 				writeFx: (state) =>
 					Effect.suspend(() => {
 						writes += 1;
-						savedItemIds.push(state.items.map(({ id }) => id));
+						savedItemIds.push(state.state.items.map(({ id }) => id));
 						return writes === 1 ? Effect.fail(failure) : Effect.void;
 					}),
 			},
 		});
-		await Effect.runPromise(
+		const item = await Effect.runPromise(
 			session.runFx(
 				spawnItemFx({
-					id: "runtime:retry-final-save",
-					itemUid: "water",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 0,
-							y: 0,
-						},
+					itemUid: U.water,
+					spaceUid: U.home,
+					position: {
+						x: 0,
+						y: 0,
 					},
 				}),
 			),
@@ -131,16 +125,11 @@ describe("createGameSessionFx / final save lifecycle", () => {
 			Effect.runPromise(
 				session.runFx(
 					spawnItemFx({
-						id: "runtime:must-not-change-after-shutdown",
-						itemUid: "water",
-						location: {
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
-							position: {
-								x: 1,
-								y: 0,
-							},
+						itemUid: U.water,
+						spaceUid: U.home,
+						position: {
+							x: 1,
+							y: 0,
 						},
 					}),
 				),
@@ -150,10 +139,10 @@ describe("createGameSessionFx / final save lifecycle", () => {
 		expect(writes).toBe(2);
 		expect(savedItemIds).toEqual([
 			[
-				"runtime:retry-final-save",
+				item.id,
 			],
 			[
-				"runtime:retry-final-save",
+				item.id,
 			],
 		]);
 	});

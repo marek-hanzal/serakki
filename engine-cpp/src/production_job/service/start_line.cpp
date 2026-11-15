@@ -3,7 +3,7 @@
 #include "condition/service/evaluate_runtime_condition.hpp"
 #include "engine_profile/service/engine_profile.hpp"
 #include "game_config/schema/game_config.hpp"
-#include "runtime_identity/service/issue_identity.hpp"
+#include "runtime_id/service/runtime_id_allocator.hpp"
 
 namespace serakki {
 EngineError line_start_error(LineStartFailure failure, const GameConfig &config,
@@ -11,8 +11,8 @@ EngineError line_start_error(LineStartFailure failure, const GameConfig &config,
     if (auto *block = std::get_if<OutcomeFailure>(&failure))
         return outcome_error(std::move(*block), config, memory);
     const auto &reason = std::get<LineRunUnavailable>(failure);
-    nlohmann::ordered_json data = {{"ownerItemId", reason.owner_item_id.text()},
-                                   {"productionUid", config.symbols().text(reason.production_uid)},
+    nlohmann::ordered_json data = {{"ownerItemId", reason.owner_item_id},
+                                   {"productionUid", (reason.production_uid).value},
                                    {"reason", reason.reason == LineRunFailure::input_unavailable
                                                   ? "input-unavailable"
                                                   : "disabled"}};
@@ -23,8 +23,8 @@ EngineError line_start_error(LineStartFailure failure, const GameConfig &config,
 }
 
 std::expected<RuntimeJob, LineStartFailure>
-start_line(RuntimeDraft &draft, const IdentityText &owner_id, std::string_view production_uid,
-           const GameConfig &config, RuntimeIdentity &identity, ConditionEvaluator &conditions,
+start_line(RuntimeDraft &draft, RuntimeId owner_id, Symbol production_uid, const GameConfig &config,
+           RuntimeIdAllocator &identity, ConditionEvaluator &conditions,
            MaterialAllocationScratch &materials, const LineConditionContext *context,
            EngineProfile *profile) {
     const auto handle = draft.state.find_item(owner_id);
@@ -32,13 +32,13 @@ start_line(RuntimeDraft &draft, const IdentityText &owner_id, std::string_view p
         throw EngineError::missing_item(owner_id, "Production owner is missing.");
     const auto owner = draft.state.item(*handle);
     const auto *definition = config.item(owner.item_uid);
-    const auto uid = config.symbols().find(production_uid);
-    const auto *line = definition != nullptr && definition->production && uid
-                           ? definition->production->line(*uid)
+    const auto uid = production_uid;
+    const auto *line = definition != nullptr && definition->production && uid.present()
+                           ? definition->production->line(uid)
                            : nullptr;
     if (!line)
         throw EngineError::domain(DomainTag::production_line_not_found,
-                                  {{"itemId", owner.id.text()}, {"productionUid", production_uid}},
+                                  {{"itemId", owner.id}, {"productionUid", production_uid.value}},
                                   "Production recipe is missing.");
     const auto gate = [&](Symbol condition_uid) {
         if (!condition_uid.present())
@@ -55,7 +55,7 @@ start_line(RuntimeDraft &draft, const IdentityText &owner_id, std::string_view p
     const bool available = gate(line->available);
     const bool run_while = gate(line->run_while);
     auto plans = [&] {
-        ProfileScope scope(profile, ProfileOperation::material_allocation, 0, line->uid.index);
+        ProfileScope scope(profile, ProfileOperation::material_allocation, 0, line->uid.value);
         auto resolved =
             resolve_inputs(draft.state, owner, *line, config, materials, draft.memory());
         scope.work_units(resolved.candidate_visits);
@@ -79,8 +79,7 @@ start_line(RuntimeDraft &draft, const IdentityText &owner_id, std::string_view p
     if (plans.unavailable)
         return std::unexpected{LineStartFailure{LineRunUnavailable{
             owner_id, line->uid, LineRunFailure::input_unavailable, *plans.unavailable}}};
-    RuntimeJob job{IdentityText::prefixed("job:", issue_identity(identity), draft.memory()),
-                   owner.id, line->uid, line->runtime_ms, line->runtime_ms};
+    RuntimeJob job{identity.issue(), owner.id, line->uid, line->runtime_ms, line->runtime_ms};
     draft.state.jobs.push_back(job);
     draft.touch();
     const auto payment_start = draft.facts.size();

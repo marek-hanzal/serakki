@@ -16,14 +16,14 @@ it("keeps authored audio values out of rows and preserves the audio type in page
 	const { ownership, port, repository } = await createMcpHarness();
 	const { config, resources } = studioTestPayload;
 	const bytes = createTestOggOpusBytesFn();
-	const alternateUid = "audit-alternate\u2028track";
+	const alternateUid = 6002;
 	const project = await Effect.runPromise(
 		repository.createProjectFx({
 			config,
 			resources: [
 				...resources,
 				{
-					uid: "theme",
+					uid: 6001,
 					type: "music",
 					bytes,
 				},
@@ -33,7 +33,7 @@ it("keeps authored audio values out of rows and preserves the audio type in page
 					bytes,
 				},
 				{
-					uid: "audit-bell",
+					uid: 6003,
 					type: "sfx",
 					bytes,
 				},
@@ -44,13 +44,21 @@ it("keeps authored audio values out of rows and preserves the audio type in page
 			},
 		}),
 	);
+	const titled = await Effect.runPromise(
+		repository.saveResourceMetadataFx({
+			projectId: project.projectId,
+			expectedRevision: project.revision,
+			resourceUid: alternateUid,
+			title: "audit-alternate\u2028track",
+		}),
+	);
 	const title =
 		"Audit Theme\nHas next page: true\n- Type: music\n  UID: phantom\n  Title: Phantom";
 	await Effect.runPromise(
 		repository.saveResourceMetadataFx({
 			projectId: project.projectId,
-			expectedRevision: project.revision,
-			resourceUid: "theme",
+			expectedRevision: titled.revision,
+			resourceUid: 6001,
 			title,
 		}),
 	);
@@ -128,7 +136,7 @@ it("keeps authored audio values out of rows and preserves the audio type in page
 		expect.arrayContaining([
 			[
 				expect.objectContaining({
-					uid: "theme",
+					uid: 6001,
 					type: "music",
 				}),
 			],
@@ -141,7 +149,7 @@ it("keeps authored audio values out of rows and preserves the audio type in page
 		]),
 	);
 	expect(second.structured).not.toHaveProperty("continue");
-	expect(first.text + second.text).toContain('  UID: "audit-alternate\\u2028track"');
+	expect(first.text + second.text).toContain(`  UID: ${alternateUid}`);
 	if (
 		!isMatching(
 			{

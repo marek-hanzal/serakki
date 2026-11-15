@@ -12,7 +12,9 @@ it("retires a cancelled synchronous SQL worker and rebuilds the next exact publi
 		revision: 1,
 		config: prepareGameConfigFn(
 			configFn({
-				A: itemFn("A"),
+				101: itemFn(101, {
+					title: "A",
+				}),
 			}),
 		),
 	};
@@ -40,7 +42,9 @@ it("retires a cancelled synchronous SQL worker and rebuilds the next exact publi
 			...source,
 			config: prepareGameConfigFn(
 				configFn({
-					B: itemFn("B"),
+					102: itemFn(102, {
+						title: "B",
+					}),
 				}),
 			),
 		};
@@ -53,7 +57,7 @@ it("retires a cancelled synchronous SQL worker and rebuilds the next exact publi
 					query: "SELECT uid FROM items",
 				}),
 			),
-		).toBe('{"uid":"B"}');
+		).toBe('{"uid":102}');
 		const sibling = {
 			...source,
 			revision: 2,
@@ -76,8 +80,8 @@ it("retires a cancelled synchronous SQL worker and rebuilds the next exact publi
 				}),
 			),
 		]);
-		expect(older).toBe('{"revision":1,"uid":"B"}');
-		expect(newer).toBe('{"revision":2,"uid":"A"}');
+		expect(older).toBe('{"revision":1,"uid":102}');
+		expect(newer).toBe('{"revision":2,"uid":101}');
 	} finally {
 		await Effect.runPromise(owner.closeFx);
 	}

@@ -8,20 +8,20 @@ use crate::game_runtime::RuntimeDraft;
 use crate::item_reference::BoardItemReference;
 use crate::job::Job;
 use crate::production_job::start_line;
-use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_identity::RuntimeIdAllocator;
 
 /// This is the inner Action-start mutation. The TS activation owner retains open/stale UI policy.
 pub fn start(
     draft: &mut RuntimeDraft,
     reference: &BoardItemReference,
     config: &GameConfig,
-    identity: &mut RuntimeIdentity,
+    identity: &mut RuntimeIdAllocator,
 ) -> Result<Job, EngineError> {
     let owner = read_semantic(&draft.state, reference)?.clone();
     if reference.location.space != draft.state.current_space {
         return Err(EngineError::domain(
             DomainError::BoardItemReferenceConflict {
-                item_id: reference.item_id.clone(),
+                item_id: reference.item_id,
             },
             "The Item is no longer in the active Space.",
         ));
@@ -32,10 +32,10 @@ pub fn start(
     {
         return Err(EngineError::domain(
             DomainError::ActionLineUnavailable {
-                owner_item_id: owner.id.clone(),
+                owner_item_id: owner.id,
                 reason: ActionLineFailure::Hidden {
-                    production_uid: line.uid.clone(),
-                    condition_uid: condition_uid.clone(),
+                    production_uid: line.uid,
+                    condition_uid: *condition_uid,
                 },
             },
             "The Action recipe is hidden.",

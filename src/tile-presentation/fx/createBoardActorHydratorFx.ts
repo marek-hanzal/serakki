@@ -9,7 +9,7 @@ import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 export namespace createBoardActorHydratorFx {
 	export interface Props {
 		readonly config: Pick<GameConfig, "itemById" | "materials">;
-		readonly getResourceUrlFn: (resourceUid: string) => MediaUrl;
+		readonly getResourceUrlFn: (resourceUid: number) => MediaUrl;
 	}
 }
 
@@ -21,7 +21,7 @@ export const createBoardActorHydratorFx = Effect.fn("createBoardActorHydratorFx"
 	// The catalog and media capability are immutable for this scene. Cache descriptors,
 	// never their temporary transport URLs; a new Game or Studio revision gets a new owner.
 	const materials = yield* Cache.makeWith(
-		(materialUid: string) =>
+		(materialUid: number) =>
 			resolveArtworkMaterialFx({
 				materialUid,
 				config,

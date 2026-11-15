@@ -1,7 +1,6 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
 import { Effect, Random } from "effect";
@@ -12,6 +11,21 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 
+const U = {
+	source: 11,
+	permit: 12,
+	home: 21,
+	atmosphere: 31,
+	hero: 41,
+	artwork: 51,
+	material: 61,
+	sourceWithoutPermit: 101,
+	sourceWithoutSource: 103,
+	permitCondition: 105,
+	sourceCondition: 107,
+	accepted: 201,
+	rejected: 202,
+} as const;
 const missingPermitWhen = {
 	type: "range" as const,
 	min: 1,
@@ -19,7 +33,7 @@ const missingPermitWhen = {
 		distance: "far" as const,
 		selector: {
 			type: "item" as const,
-			itemUid: "permit",
+			itemUid: U.permit,
 		},
 	},
 };
@@ -30,32 +44,39 @@ const sourceExistsWhen = {
 		distance: "self" as const,
 		selector: {
 			type: "item" as const,
-			itemUid: "source",
+			itemUid: U.source,
 		},
 	},
 };
 
 const definitions = {
-	uid: "source",
+	uid: U.source,
 	conditions: [
-		...timeConditions.conditions,
+		...timeConditions({
+			daytime: 1001,
+			daytimeRuleSet: 1002,
+			nighttime: 1003,
+			nighttimeRuleSet: 1004,
+		}).conditions,
 		...[
 			{
-				uid: "condition:source-without-permit",
+				uid: U.sourceWithoutPermit,
+				title: "Source without permit",
 				excluded: missingPermitWhen,
 			},
 			{
-				uid: "condition:source-without-source",
+				uid: U.sourceWithoutSource,
+				title: "Source without source",
 				excluded: sourceExistsWhen,
 			},
-		].map(({ uid, excluded }) => ({
+		].map(({ uid, title, excluded }) => ({
 			uid,
-			title: uid,
+			title,
 			root: {
 				type: "group" as const,
 				operator: "and" as const,
-				uid: `group:${uid}`,
-				title: uid,
+				uid: uid + 1,
+				title,
 				not: false,
 				children: [
 					{
@@ -70,12 +91,12 @@ const definitions = {
 			},
 		})),
 		{
-			uid: "condition:permit",
+			uid: U.permitCondition,
 			title: "Permit nearby",
 			root: {
 				type: "group" as const,
 				operator: "and" as const,
-				uid: "ruleset:permit",
+				uid: 106,
 				title: "Permit nearby",
 				children: [
 					{
@@ -87,12 +108,12 @@ const definitions = {
 			},
 		},
 		{
-			uid: "condition:source",
+			uid: U.sourceCondition,
 			title: "Source present",
 			root: {
 				type: "group" as const,
 				operator: "and" as const,
-				uid: "ruleset:source",
+				uid: 108,
 				title: "Source present",
 				children: [
 					{
@@ -110,21 +131,21 @@ const config = GameConfigSchema.parse({
 	groups: [],
 	counters: [],
 	materials: [
-		"artwork:source",
-	].map((uid) => createTestMaterial(uid, uid)),
+		createTestMaterial(U.material, U.artwork),
+	],
 	atmospheres: [
 		{
 			lighting: {
 				shadowCapacity: 1,
 				phases: [],
 			},
-			uid: "atmosphere:default",
+			uid: U.atmosphere,
 			title: "Default",
 		},
 	],
 	cursors: {},
 	resources: {
-		hero: "hero",
+		hero: U.hero,
 	},
 	meta: {
 		id: "game:outcome-test",
@@ -136,43 +157,48 @@ const config = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpaceUid: "home",
+		currentSpaceUid: U.home,
 		initialSpaceUids: [
-			"home",
+			U.home,
 		],
 	},
 	items: {
-		permit: {
+		[U.permit]: {
 			ui: "detail",
 			trigger: "open",
-			...timeConditions,
-			uid: "permit",
+			...timeConditions({
+				daytime: 1011,
+				daytimeRuleSet: 1012,
+				nighttime: 1013,
+				nighttimeRuleSet: 1014,
+			}),
+			uid: U.permit,
 			title: "Permit",
 			artwork: {
 				scale: 0.8,
-				materialUid: "artwork:source",
+				materialUid: U.material,
 			},
 		},
-		source: {
+		[U.source]: {
 			ui: "detail",
 			trigger: "open",
-			...timeConditions,
-			uid: "source",
+			...definitions,
+			uid: U.source,
 			title: "Source",
 			description: "A outcome origin.",
 			artwork: {
 				scale: 0.8,
-				materialUid: "artwork:source",
+				materialUid: U.material,
 			},
 		},
 	},
 	spaces: [
 		{
-			uid: "home",
-			title: "home",
+			uid: U.home,
+			title: "Home",
 			width: 10,
 			height: 10,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: U.atmosphere,
 			board: [],
 		},
 	],
@@ -180,16 +206,11 @@ const config = GameConfigSchema.parse({
 
 const createOriginFx = () => {
 	return spawnItemFx({
-		id: "origin",
-		itemUid: "source",
-		location: {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			position: {
-				x: 5,
-				y: 5,
-			},
+		itemUid: U.source,
+		spaceUid: U.home,
+		position: {
+			x: 5,
+			y: 5,
 		},
 	});
 };
@@ -207,20 +228,18 @@ describe("Item Outcome admission", () => {
 							{
 								subject: "item" as const,
 								type: "item",
-								itemUid: "item:accepted",
+								itemUid: U.accepted,
 								placement: "drop",
 								quantity: {
 									min: 1,
 									max: 1,
 								},
-								available: "condition:source-without-permit",
+								available: U.sourceWithoutPermit,
 							},
 						],
 					},
 					origin: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
+						space: origin.location.space,
 						position: origin.location.position,
 					},
 				});
@@ -232,20 +251,18 @@ describe("Item Outcome admission", () => {
 							{
 								subject: "item" as const,
 								type: "item",
-								itemUid: "item:rejected",
+								itemUid: U.rejected,
 								placement: "drop",
 								quantity: {
 									min: 1,
 									max: 1,
 								},
-								available: "condition:source-without-source",
+								available: U.sourceWithoutSource,
 							},
 						],
 					},
 					origin: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
+						space: origin.location.space,
 						position: origin.location.position,
 					},
 				});
@@ -264,7 +281,7 @@ describe("Item Outcome admission", () => {
 		expect(result).toEqual({
 			accepted: {
 				type: "item",
-				itemUid: "item:accepted",
+				itemUid: U.accepted,
 				placement: "drop",
 				quantity: 1,
 			},
@@ -284,20 +301,18 @@ describe("Item Outcome admission", () => {
 							{
 								subject: "item" as const,
 								type: "item",
-								itemUid: "item:rejected",
+								itemUid: U.rejected,
 								placement: "drop",
 								quantity: {
 									min: 2,
 									max: 4,
 								},
-								available: "condition:permit",
+								available: U.permitCondition,
 							},
 						],
 					},
 					origin: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
+						space: origin.location.space,
 						position: origin.location.position,
 					},
 				});
@@ -309,7 +324,7 @@ describe("Item Outcome admission", () => {
 							{
 								subject: "item" as const,
 								type: "item",
-								itemUid: "item:accepted",
+								itemUid: U.accepted,
 								placement: "random",
 								quantity: {
 									min: 2,
@@ -319,9 +334,7 @@ describe("Item Outcome admission", () => {
 						],
 					},
 					origin: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
+						space: origin.location.space,
 						position: origin.location.position,
 					},
 				});
@@ -347,7 +360,7 @@ describe("Item Outcome admission", () => {
 		expect(result).toEqual({
 			accepted: {
 				type: "item",
-				itemUid: "item:accepted",
+				itemUid: U.accepted,
 				placement: "random",
 				quantity: 2,
 			},

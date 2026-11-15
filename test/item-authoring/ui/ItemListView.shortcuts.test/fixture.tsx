@@ -1,3 +1,4 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import {
@@ -187,6 +188,16 @@ export const createFixtureFn = async ({
 				createRoute({
 					getParentRoute: () => studio,
 					path: "items/$itemUid/detail/$sectionId",
+					params: {
+						parse: (params) => ({
+							...params,
+							itemUid: IdKeySchema.parse(params.itemUid),
+						}),
+						stringify: (params) => ({
+							...params,
+							itemUid: String(params.itemUid),
+						}),
+					},
 					validateSearch: createStudioProjectIdItemsItemUidDetailSectionIdRouteFn(
 						"/desktop/studio/$projectId/items/$itemUid/detail/$sectionId",
 					).options.validateSearch,

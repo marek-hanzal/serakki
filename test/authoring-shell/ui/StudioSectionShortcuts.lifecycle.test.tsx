@@ -63,7 +63,7 @@ afterEach(async () => {
 const surfaces = [
 	{
 		kind: "Item",
-		path: "/desktop/studio/section-a/items/item-a/detail/identity",
+		path: "/desktop/studio/section-a/items/6101/detail/identity",
 		key: "a",
 		section: "artwork",
 	},
@@ -118,7 +118,7 @@ it("rejects an Item callback after Item A to B to A", async () => {
 	});
 	const f = fixture;
 	const retainedFn = readShortcutFn(surface.key);
-	await f.navigateFn(surface.path.replace("item-a", "item-b"));
+	await f.navigateFn(surface.path.replace("/6101/", "/6102/"));
 	await f.navigateFn(surface.path);
 	const navigate = vi.spyOn(f.router, "navigate");
 	await act(async () => retainedFn());
@@ -192,7 +192,7 @@ it.each(surfaces)(
 			await act(async () => {
 				replacement = f.router.navigate({
 					href: (surface.kind === "Item"
-						? surface.path.replace("item-a", "item-b")
+						? surface.path.replace("/6101/", "/6102/")
 						: surface.path.replace("section-a", "section-b")
 					).replace(/[^/]+$/, surface.section),
 				});
@@ -216,7 +216,7 @@ it("retires an Item form callback before and after its preserved route seed chan
 	const gate = Promise.withResolvers<void>();
 	const loaderFn = vi.fn(() => gate.promise);
 	fixture = await createFixtureFn({
-		initialPath: path + "?defaultTitle=Old&create=true&resourceUid=old",
+		initialPath: path + "?defaultTitle=Old&create=true&resourceUid=6201",
 		sectionLoaderFn: loaderFn,
 	});
 	const f = fixture;
@@ -225,7 +225,7 @@ it("retires an Item form callback before and after its preserved route seed chan
 	try {
 		await act(async () => {
 			replacement = f.router.navigate({
-				href: path.replace("identity", "artwork") + "?defaultTitle=New&resourceUid=new",
+				href: path.replace("identity", "artwork") + "?defaultTitle=New&resourceUid=6202",
 			});
 			await Promise.resolve();
 		});
@@ -246,7 +246,7 @@ it("retires an Item form callback before and after its preserved route seed chan
 	await act(async () => readShortcutFn("i")());
 	expect(f.router.state.location.search).toMatchObject({
 		defaultTitle: "New",
-		resourceUid: "new",
+		resourceUid: 6202,
 	});
 	expect(f.router.state.location.search.create).toBeUndefined();
 });

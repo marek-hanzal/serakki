@@ -2,7 +2,9 @@ import { z } from "zod";
 import { ScheduleStateSchema } from "~/item-schedule/schema/ScheduleStateSchema";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
+import { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
 
@@ -12,18 +14,13 @@ import { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
 export const StateItemSchema = z
 	.object({
 		schedule: ScheduleStateSchema.optional(),
-		counters: z.record(IdSchema, CounterStateSchema).optional(),
-		inventories: z
-			.record(IdSchema, IdSchema)
-			.optional()
-			.describe("Item-owned Inventory Spaces keyed by their creating Space UID."),
-		interactionSequence: NonNegativeIntegerSchema.optional().describe(
-			"Successful interactions owned by this surviving identity; omitted means zero.",
-		),
+		counters: z.record(IdKeySchema, CounterStateSchema).optional(),
+		revision: RevisionSchema,
+		itemHoldId: RuntimeIdSchema.optional(),
 		/**
 		 * Stable identity of this live item.
 		 */
-		id: IdSchema.describe("The stable identity of this live item."),
+		id: RuntimeIdSchema.describe("The stable identity of this live item."),
 		/**
 		 * UID of the canonical item definition restored during hydration.
 		 */

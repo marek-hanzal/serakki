@@ -1,5 +1,5 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 const sessionStartedSchema = z.object({
 	applicationVersion: z.string().min(1),
 	restored: z.boolean(),
@@ -9,7 +9,7 @@ const sessionStartedSchema = z.object({
 export const GameDiagnosticSessionStartedDataSchema = z.union([
 	sessionStartedSchema
 		.extend({
-			packageId: IdSchema,
+			packageId: OpaqueIdSchema,
 			contentHash: z.string().min(1),
 			serakki: z.string().min(1),
 			gameVersion: z.string().min(1),
@@ -17,7 +17,7 @@ export const GameDiagnosticSessionStartedDataSchema = z.union([
 		.strict(),
 	sessionStartedSchema
 		.extend({
-			projectId: IdSchema,
+			projectId: OpaqueIdSchema,
 			projectRevision: z.number().int().nonnegative(),
 		})
 		.strict(),

@@ -15,8 +15,8 @@ export const readCapabilityRelatedTermsFn = (
 	capability: ProductionDraft.Line | ProductionDraft.Interaction,
 	config: GameConfig,
 	logic: Pick<ItemSchema.Type, "conditions">,
-	useConditionUids: readonly string[] = [],
-): readonly string[] => {
+	useConditionUids: readonly number[] = [],
+): readonly (string | number)[] => {
 	const items = config.itemById;
 	const definitions = [
 		...items.values(),
@@ -104,7 +104,7 @@ export const readCapabilityRelatedTermsFn = (
 			.with(
 				{
 					on: P.union("apply", "receive"),
-					available: P.string,
+					available: P.number,
 				},
 				({ available }) => [
 					available,
@@ -196,7 +196,7 @@ export const readCapabilityRelatedTermsFn = (
 				...ids,
 			].flatMap((id) => [
 				id,
-				items.get(id)?.title ?? id,
+				typeof id === "number" ? (items.get(id)?.title ?? id) : id,
 			]),
 		),
 	];

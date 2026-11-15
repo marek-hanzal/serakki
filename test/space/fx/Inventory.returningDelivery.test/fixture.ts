@@ -1,19 +1,24 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import {
 	inventoryStateFn,
 	inventoryTestConfigFn,
+	InventoryTestUids as U,
 	applyReceiveInventoryItemsFx,
 } from "~test/space/support/inventoryTestConfig";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 
+export const ReturningInventoryTestUids = {
+	hold: 301,
+	phase: 302,
+} as const;
 export const returningInventoryConfigFn = (expires = false) => {
 	const config = inventoryTestConfigFn();
-	config.items.upgrade!.production = {
+	config.items[U.upgrade]!.production = {
 		lines: [
 			{
-				uid: "hold",
+				uid: ReturningInventoryTestUids.hold,
 				title: "Hold",
+				description: "Hold",
 				input: [],
 				outcome: {
 					type: "sequence",
@@ -21,14 +26,17 @@ export const returningInventoryConfigFn = (expires = false) => {
 				},
 				runtimeMs: 1000,
 				ui: "default",
+				runWhile: undefined,
 			},
 		],
 	};
 	if (expires)
-		config.items.warehouse!.interval = [
-			...(config.items.warehouse!.interval ?? []).filter((timer) => timer.uid !== "phase"),
+		config.items[U.warehouse]!.interval = [
+			...(config.items[U.warehouse]!.interval ?? []).filter(
+				(timer) => timer.uid !== ReturningInventoryTestUids.phase,
+			),
 			{
-				uid: "phase",
+				uid: ReturningInventoryTestUids.phase,
 				type: "sequence",
 				intervalMs: 100,
 				outcome: [
@@ -44,45 +52,46 @@ export const returningInventoryConfigFn = (expires = false) => {
 export const returningInventoryStateFn = () => {
 	const state = inventoryStateFn([
 		{
-			id: "first",
-			itemUid: "warehouse",
+			id: 2,
+			revision: 3,
+			itemUid: U.warehouse,
 			x: 0,
 		},
 		{
-			id: "producer",
-			itemUid: "token",
+			id: 4,
+			revision: 5,
+			itemUid: U.token,
 			x: 1,
 		},
 		{
-			id: "material",
-			itemUid: "upgrade",
+			id: 6,
+			revision: 7,
+			itemUid: U.upgrade,
 			x: 2,
 		},
 	]);
-	const room = readSpaceInstanceIdFn({
-		spaceUid: "room",
-		ownerItemId: "material",
-	});
-	const nested = readSpaceInstanceIdFn({
-		spaceUid: "room",
-		ownerItemId: "child",
-	});
-	state.items[2]!.interactionSequence = 4;
-	state.items[2]!.inventories = {
-		room,
-	};
-	state.spaceUidByInstance = {
-		...state.spaceUidByInstance,
-		[room]: "room",
-		[nested]: "room",
-	};
+	const material = state.items[2]!;
+	const room = 8;
+	const nested = 9;
+	state.spaces.push(
+		{
+			id: room,
+			ownerId: material.id,
+			creatingDef: U.room,
+			activeDef: U.room,
+		},
+		{
+			id: nested,
+			ownerId: 10,
+			creatingDef: U.room,
+			activeDef: U.room,
+		},
+	);
 	state.items.push(
 		{
-			id: "child",
-			itemUid: "token",
-			inventories: {
-				room: nested,
-			},
+			id: 10,
+			revision: 11,
+			itemUid: U.token,
 			location: {
 				space: room,
 				position: {
@@ -92,8 +101,9 @@ export const returningInventoryStateFn = () => {
 			},
 		},
 		{
-			id: "room-content",
-			itemUid: "token",
+			id: 12,
+			revision: 13,
+			itemUid: U.token,
 			location: {
 				space: room,
 				position: {
@@ -103,8 +113,9 @@ export const returningInventoryStateFn = () => {
 			},
 		},
 		{
-			id: "nested-content",
-			itemUid: "token",
+			id: 14,
+			revision: 15,
+			itemUid: U.token,
 			location: {
 				space: nested,
 				position: {
@@ -117,7 +128,8 @@ export const returningInventoryStateFn = () => {
 	return state;
 };
 
-export const prepareReturningInventoryMaterialFx = Effect.gen(function* () {
-	yield* applyReceiveInventoryItemsFx("producer", "first");
-	return yield* readRuntimeFx();
-});
+export const prepareReturningInventoryMaterialFx = (ownerItemId: number, producerItemId: number) =>
+	Effect.gen(function* () {
+		yield* applyReceiveInventoryItemsFx(producerItemId, ownerItemId);
+		return yield* readRuntimeFx();
+	});

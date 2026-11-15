@@ -44,13 +44,13 @@ export const AtmospherePreview = ({
 	readonly time: number;
 	readonly lighting: AtmosphereLightingSchema.Type;
 	readonly onTimeChangeFn?: (time: number) => void;
-	readonly onPhaseOpenFn?: (phaseUid: string) => void;
+	readonly onPhaseOpenFn?: (phaseUid: number) => void;
 }) => {
 	const project = useStudioProject();
 	const items = useMemo(() => {
 		const catalog = [
 			...project.config.itemById.values(),
-		].sort((a, b) => a.uid.localeCompare(b.uid));
+		].sort((a, b) => a.uid - b.uid);
 		const count = Math.min(6, catalog.length);
 		return Array.from(
 			{

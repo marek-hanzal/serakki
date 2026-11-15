@@ -4,7 +4,7 @@ import { readSpaceCellsFn } from "~/space/fn/readSpaceCellsFn";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 
 interface ReadBoardLocationsProps {
-	readonly geometry: SpaceGeometry;
+	readonly geometry: SpaceGeometry.Prepared;
 	readonly space: IdSchema.Type;
 }
 

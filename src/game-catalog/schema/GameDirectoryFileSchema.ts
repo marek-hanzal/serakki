@@ -1,12 +1,12 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { VersionSchema } from "~/game-version/schema/VersionSchema";
 import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
 import { PackTitleTranslationsSchema } from "~/pack-translation/schema/PackTitleTranslationsSchema";
 
 /** One admitted native Game directory descriptor. */
 export const GameDirectoryFileSchema = z.strictObject({
-	packageId: IdSchema,
+	packageId: OpaqueIdSchema,
 	source: z.enum([
 		"bundled",
 		"user",

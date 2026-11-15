@@ -9,10 +9,16 @@ import {
 	pointer,
 	setSwapTarget,
 } from "./MainDragController.test/fixture";
+const ActorIds = {
+	target: 10024,
+	unrelated: 10065,
+	newborn: 10066,
+	relevantNewborn: 10067,
+};
 
 describe("main drag published previews", () => {
 	it("admits pickup of a cancelled Swap target only after it lands", () => {
-		const target = createItem("target", 1);
+		const target = createItem(ActorIds.target, 1);
 		const mounted = mountController({
 			targetItems: [
 				target,
@@ -44,8 +50,8 @@ describe("main drag published previews", () => {
 	});
 
 	it("uses Worker assistance identities before newborn publication and clears them on cancellation", () => {
-		const target = createItem("target", 1);
-		const unrelated = createItem("unrelated", 2);
+		const target = createItem(ActorIds.target, 1);
+		const unrelated = createItem(ActorIds.unrelated, 2);
 		const mounted = mountController({
 			targetItems: [
 				target,
@@ -55,7 +61,7 @@ describe("main drag published previews", () => {
 		mounted.setAssistance(true, [
 			item.id,
 			target.id,
-			"relevant:newborn",
+			ActorIds.relevantNewborn,
 		]);
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
 		mounted.stage.emit("globalpointermove", pointer(30, 20));
@@ -63,8 +69,8 @@ describe("main drag published previews", () => {
 		Effect.runSync(mounted.controller.refreshAssistanceFx);
 		expect(mounted.actors.get(target.id)?.assistanceOpacity).toBe(1);
 		expect(mounted.actors.get(unrelated.id)?.assistanceOpacity).toBe(0.5);
-		const born = createDragActor(createItem("newborn", 3));
-		const relevant = createDragActor(createItem("relevant:newborn", 4));
+		const born = createDragActor(createItem(ActorIds.newborn, 3));
+		const relevant = createDragActor(createItem(ActorIds.relevantNewborn, 4));
 		Effect.runSync(mounted.controller.prepareActorAssistanceFx(born));
 		Effect.runSync(mounted.controller.prepareActorAssistanceFx(relevant));
 		expect(born.assistanceOpacity).toBe(0.5);
@@ -75,7 +81,7 @@ describe("main drag published previews", () => {
 	});
 
 	it("accepts a refreshed preview without resending a stable target and ignores stale target revisions", () => {
-		const target = createItem("target", 1);
+		const target = createItem(ActorIds.target, 1);
 		const mounted = mountController({
 			targetItems: [
 				target,

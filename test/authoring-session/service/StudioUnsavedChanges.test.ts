@@ -3,6 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createStudioUnsavedChangesOwnerFx } from "~/authoring-session/fx/createStudioUnsavedChangesOwnerFx";
 import type { BlockerLocation } from "~/tss/type/BlockerLocation";
+const Uids = {
+	item: 6017,
+};
 
 const createSession = ({ valid = true }: { readonly valid?: boolean } = {}) => ({
 	discardFn: vi.fn(),
@@ -11,7 +14,7 @@ const createSession = ({ valid = true }: { readonly valid?: boolean } = {}) => (
 	ownsRouteFn: (location: BlockerLocation) =>
 		location.routeId === "/desktop/studio/$projectId/items/$itemUid/form/$sectionId" &&
 		location.params.projectId === "project" &&
-		location.params.itemUid === "item",
+		location.params.itemUid === Uids.item,
 	saveFn: vi.fn(async () => true),
 });
 
@@ -26,7 +29,7 @@ describe("StudioUnsavedChanges", () => {
 				fullPath: "/desktop/studio/$projectId/items/$itemUid/form/$sectionId",
 				params: {
 					projectId: "project",
-					itemUid: "item",
+					itemUid: Uids.item,
 					sectionId: "artwork",
 				},
 				pathname: "/desktop/studio/project/items/item/form/artwork",

@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { z } from "zod";
 
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { StudioProjectHostError } from "~/project-authoring/error/StudioProjectHostError";
 import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -59,7 +59,7 @@ export const createTestStudioProjectHostFx = (
 				Effect.try({
 					try: () =>
 						readApiFn().onProjectChangedFn((candidate) => {
-							const parsed = IdSchema.safeParse(candidate);
+							const parsed = OpaqueIdSchema.safeParse(candidate);
 							if (parsed.success) listenerFn(parsed.data);
 						}),
 					catch: (cause) =>

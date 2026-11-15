@@ -23,12 +23,20 @@ export const StudioPlaylists = createClientOnlyFn(() => {
 	const [query, setQueryFn] = useState("");
 	const all = useMemo(
 		() =>
-			Object.entries(project.config.music?.playlists ?? {}).sort(
-				([leftUid, left], [rightUid, right]) =>
-					left.title.localeCompare(right.title, undefined, {
-						sensitivity: "base",
-					}) || leftUid.localeCompare(rightUid),
-			),
+			Object.entries(project.config.music?.playlists ?? {})
+				.map(
+					([uid, playlist]) =>
+						[
+							Number(uid),
+							playlist,
+						] as const,
+				)
+				.sort(
+					([leftUid, left], [rightUid, right]) =>
+						left.title.localeCompare(right.title, undefined, {
+							sensitivity: "base",
+						}) || leftUid - rightUid,
+				),
 		[
 			project.config.music?.playlists,
 		],

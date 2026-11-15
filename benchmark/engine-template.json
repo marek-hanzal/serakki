@@ -8,19 +8,19 @@
 		}
 	},
 	"resources": {
-		"hero": "stress:hero"
+		"hero": 28
 	},
 	"cursors": {},
 	"materials": [
 		{
-			"uid": "stress:material",
+			"uid": 1,
 			"title": "Stress material",
-			"artworkUid": "stress:artwork"
+			"artworkUid": 29
 		}
 	],
 	"atmospheres": [
 		{
-			"uid": "stress:atmosphere:a",
+			"uid": 2,
 			"title": "Atmosphere 0",
 			"lighting": {
 				"shadowCapacity": 1,
@@ -28,13 +28,13 @@
 			}
 		},
 		{
-			"uid": "stress:atmosphere:b",
+			"uid": 3,
 			"title": "Atmosphere 1",
 			"lighting": {
 				"shadowCapacity": 1,
 				"phases": [
 					{
-						"uid": "all-day",
+						"uid": 30,
 						"title": "All day",
 						"time": 0,
 						"blend": {
@@ -64,53 +64,53 @@
 			"height": 13,
 			"mask": [],
 			"board": [],
-			"uid": "stress:space:0",
+			"uid": 4,
 			"title": "stress:space:0",
-			"atmosphereUid": "stress:atmosphere:a"
+			"atmosphereUid": 2
 		}
 	],
 	"start": {
 		"time": 720,
-		"currentSpaceUid": "stress:space:0",
+		"currentSpaceUid": 4,
 		"initialSpaceUids": [
-			"stress:space:0"
+			4
 		]
 	},
 	"items": {
-		"stress:anchor:0:a": {
-			"uid": "stress:anchor:0:a",
+		"16": {
+			"uid": 16,
 			"title": "stress:anchor:0:a",
 			"ui": "detail",
 			"trigger": "open",
 			"artwork": {
 				"scale": 1,
-				"materialUid": "stress:material"
+				"materialUid": 1
 			},
 			"conditions": []
 		},
-		"stress:anchor:0:b": {
-			"uid": "stress:anchor:0:b",
+		"17": {
+			"uid": 17,
 			"title": "stress:anchor:0:b",
 			"ui": "detail",
 			"trigger": "open",
 			"artwork": {
 				"scale": 1,
-				"materialUid": "stress:material"
+				"materialUid": 1
 			},
 			"conditions": []
 		},
-		"stress:clock": {
-			"uid": "stress:clock",
+		"18": {
+			"uid": 18,
 			"title": "stress:clock",
 			"groups": [
-				"3874deb4-50b8-5322-a263-f082c6dced66",
-				"49a80d3b-4841-57e3-bdd3-5e110a6d4582"
+				10,
+				15
 			],
 			"ui": "detail",
 			"trigger": "open",
 			"artwork": {
 				"scale": 1,
-				"materialUid": "stress:material"
+				"materialUid": 1
 			},
 			"lighting": {
 				"shadow": true,
@@ -134,29 +134,29 @@
 				{
 					"min": 0,
 					"max": 1,
-					"uid": "gate",
+					"uid": 5,
 					"initial": 0
 				},
 				{
 					"min": 0,
-					"uid": "hits",
+					"uid": 6,
 					"initial": 0
 				},
 				{
 					"min": 0,
 					"max": 10,
-					"uid": "energy",
+					"uid": 7,
 					"initial": 5
 				}
 			],
 			"conditions": [
 				{
-					"uid": "gate",
+					"uid": 31,
 					"title": "gate",
 					"root": {
 						"min": 1,
 						"type": "counter",
-						"counterUid": "gate",
+						"counterUid": 5,
 						"minInclusive": true,
 						"maxInclusive": true,
 						"not": false
@@ -165,59 +165,59 @@
 			],
 			"interval": [
 				{
-					"uid": "interval",
+					"uid": 32,
 					"intervalMs": 200,
 					"type": "sequence",
 					"outcome": [
 						{
 							"type": "counter",
-							"counterUid": "gate",
+							"counterUid": 5,
 							"delta": 1
 						}
 					]
 				},
 				{
-					"uid": "watch",
+					"uid": 33,
 					"intervalMs": 100,
-					"available": "gate",
+					"available": 31,
 					"type": "sequence",
 					"outcome": [
 						{
 							"type": "counter",
-							"counterUid": "gate",
+							"counterUid": 5,
 							"delta": -1
 						},
 						{
 							"type": "counter",
-							"counterUid": "hits",
+							"counterUid": 6,
 							"delta": 1
 						},
 						{
 							"type": "counter",
-							"counterUid": "energy",
+							"counterUid": 7,
 							"delta": 1
 						}
 					]
 				}
 			]
 		},
-		"stress:courier:0": {
-			"uid": "stress:courier:0",
+		"19": {
+			"uid": 19,
 			"title": "stress:courier:0",
 			"groups": [
-				"3874deb4-50b8-5322-a263-f082c6dced66",
-				"1a5fbb96-fb5e-5b63-9c99-16011553843b"
+				10,
+				11
 			],
 			"ui": "detail",
 			"trigger": "open",
 			"artwork": {
 				"scale": 1,
-				"materialUid": "stress:material"
+				"materialUid": 1
 			},
 			"counters": [
 				{
 					"min": 0,
-					"uid": "hits",
+					"uid": 6,
 					"initial": 0
 				}
 			],
@@ -225,7 +225,7 @@
 			"production": {
 				"lines": [
 					{
-						"uid": "stress:courier:0:use",
+						"uid": 34,
 						"title": "stress:courier:0:work",
 						"input": [
 							{
@@ -233,7 +233,7 @@
 								"query": {
 									"selector": {
 										"type": "item",
-										"itemUid": "stress:fuel"
+										"itemUid": 20
 									},
 									"distance": "far"
 								},
@@ -247,21 +247,21 @@
 									"type": "item",
 									"placement": "drop",
 									"subject": "item",
-									"itemUid": "stress:fuel",
+									"itemUid": 20,
 									"quantity": {
 										"min": 1,
 										"max": 1
 									},
 									"target": {
 										"type": "position",
-										"spaceUid": "stress:space:0",
+										"spaceUid": 4,
 										"x": 1,
 										"y": 12
 									}
 								},
 								{
 									"type": "counter",
-									"counterUid": "hits",
+									"counterUid": 6,
 									"delta": 1
 								},
 								{
@@ -269,7 +269,7 @@
 									"target": {
 										"type": "self"
 									},
-									"productionUid": "stress:courier:0:use"
+									"productionUid": 34
 								}
 							]
 						},
@@ -279,62 +279,62 @@
 				]
 			}
 		},
-		"stress:fuel": {
-			"uid": "stress:fuel",
+		"20": {
+			"uid": 20,
 			"title": "stress:fuel",
 			"ui": "detail",
 			"trigger": "open",
 			"artwork": {
 				"scale": 1,
-				"materialUid": "stress:material"
+				"materialUid": 1
 			},
 			"conditions": []
 		},
-		"stress:job:0": {
-			"uid": "stress:job:0",
+		"21": {
+			"uid": 21,
 			"title": "stress:job:0",
 			"groups": [
-				"3874deb4-50b8-5322-a263-f082c6dced66",
-				"c6facf8b-b2cc-5d18-a95d-4f622e419bb0"
+				10,
+				12
 			],
 			"ui": "detail",
 			"trigger": "open",
 			"artwork": {
 				"scale": 1,
-				"materialUid": "stress:material"
+				"materialUid": 1
 			},
 			"counters": [
 				{
 					"min": 0,
-					"uid": "hits",
+					"uid": 6,
 					"initial": 0
 				},
 				{
 					"min": 0,
 					"max": 10,
-					"uid": "energy",
+					"uid": 7,
 					"initial": 5
 				}
 			],
 			"conditions": [
 				{
-					"uid": "energy",
+					"uid": 35,
 					"title": "Energy",
 					"root": {
 						"type": "counter",
-						"counterUid": "energy",
+						"counterUid": 7,
 						"min": 1
 					}
 				},
 				{
-					"uid": "phase",
+					"uid": 36,
 					"title": "phase",
 					"root": {
 						"type": "range",
 						"query": {
 							"selector": {
 								"type": "item",
-								"itemUid": "stress:phase-on"
+								"itemUid": 27
 							},
 							"distance": "any"
 						},
@@ -345,26 +345,26 @@
 			"production": {
 				"lines": [
 					{
-						"uid": "stress:job:0:use",
+						"uid": 37,
 						"title": "stress:job:0:work",
-						"available": "energy",
+						"available": 35,
 						"input": [],
 						"outcome": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "counter",
-									"counterUid": "energy",
+									"counterUid": 7,
 									"delta": -1
 								},
 								{
 									"type": "counter",
-									"counterUid": "energy",
+									"counterUid": 7,
 									"delta": 1
 								},
 								{
 									"type": "counter",
-									"counterUid": "hits",
+									"counterUid": 6,
 									"delta": 1
 								},
 								{
@@ -372,7 +372,7 @@
 									"target": {
 										"type": "self"
 									},
-									"productionUid": "stress:job:0:use"
+									"productionUid": 37
 								}
 							]
 						},
@@ -382,82 +382,82 @@
 				]
 			}
 		},
-		"stress:lifetime:0": {
-			"uid": "stress:lifetime:0",
+		"22": {
+			"uid": 22,
 			"title": "stress:lifetime:0",
 			"groups": [
-				"3874deb4-50b8-5322-a263-f082c6dced66",
-				"30e5d946-dc23-5156-b371-732802e58228"
+				10,
+				13
 			],
 			"ui": "detail",
 			"trigger": "open",
 			"artwork": {
 				"scale": 1,
-				"materialUid": "stress:material"
+				"materialUid": 1
 			},
 			"conditions": [],
 			"interval": [
 				{
-					"uid": "phase",
+					"uid": 38,
 					"intervalMs": 700,
 					"type": "sequence",
 					"outcome": [
 						{
 							"type": "replace",
-							"itemUid": "stress:lifetime:0"
+							"itemUid": 22
 						}
 					]
 				}
 			]
 		},
-		"stress:move:0": {
-			"uid": "stress:move:0",
+		"23": {
+			"uid": 23,
 			"title": "stress:move:0",
 			"groups": [
-				"3874deb4-50b8-5322-a263-f082c6dced66",
-				"07d72374-91b9-5276-9760-98e2e1085d41"
+				10,
+				14
 			],
 			"ui": "detail",
 			"trigger": "open",
 			"artwork": {
 				"scale": 1,
-				"materialUid": "stress:material"
+				"materialUid": 1
 			},
 			"counters": [
 				{
 					"min": 0,
 					"max": 1,
-					"uid": "direction",
+					"uid": 8,
 					"initial": 0
 				},
 				{
 					"min": 0,
-					"uid": "contacts",
+					"uid": 9,
 					"initial": 0
 				}
 			],
 			"conditions": [
 				{
-					"uid": "left",
+					"uid": 39,
 					"title": "left",
 					"root": {
 						"min": 0,
 						"max": 0,
 						"type": "counter",
-						"counterUid": "direction",
+						"counterUid": 8,
 						"minInclusive": true,
 						"maxInclusive": true,
 						"not": false
 					}
 				},
 				{
-					"uid": "right",
+					"uid": 40,
 					"title": "right",
 					"root": {
 						"min": 1,
 						"max": 1,
 						"type": "counter",
-						"counterUid": "direction",
+						"counterUid": 8,
 						"minInclusive": true,
 						"maxInclusive": true,
 						"not": false
@@ -466,18 +466,18 @@
 			],
 			"interactions": [
 				{
-					"uid": "left-end",
+					"uid": 41,
 					"dragged": {
 						"type": "sequence",
 						"outcome": [
 							{
 								"type": "counter",
-								"counterUid": "direction",
+								"counterUid": 8,
 								"delta": 1
 							},
 							{
 								"type": "counter",
-								"counterUid": "contacts",
+								"counterUid": 9,
 								"delta": 1
 							}
 						]
@@ -485,22 +485,22 @@
 					"on": "apply",
 					"selector": {
 						"type": "item",
-						"itemUid": "stress:anchor:0:a"
+						"itemUid": 16
 					}
 				},
 				{
-					"uid": "right-end",
+					"uid": 42,
 					"dragged": {
 						"type": "sequence",
 						"outcome": [
 							{
 								"type": "counter",
-								"counterUid": "direction",
+								"counterUid": 8,
 								"delta": -1
 							},
 							{
 								"type": "counter",
-								"counterUid": "contacts",
+								"counterUid": 9,
 								"delta": 1
 							}
 						]
@@ -508,13 +508,13 @@
 					"on": "apply",
 					"selector": {
 						"type": "item",
-						"itemUid": "stress:anchor:0:b"
+						"itemUid": 17
 					}
 				}
 			],
 			"interval": [
 				{
-					"uid": "interval",
+					"uid": 43,
 					"intervalMs": 100,
 					"type": "roll-set",
 					"sets": [
@@ -525,11 +525,11 @@
 									"type": "move",
 									"target": {
 										"type": "item",
-										"itemUid": "stress:anchor:0:a"
+										"itemUid": 16
 									}
 								}
 							],
-							"available": "left",
+							"available": 39,
 							"weight": 1
 						},
 						{
@@ -539,68 +539,68 @@
 									"type": "move",
 									"target": {
 										"type": "item",
-										"itemUid": "stress:anchor:0:b"
+										"itemUid": 17
 									}
 								}
 							],
-							"available": "right",
+							"available": 40,
 							"weight": 1
 						}
 					]
 				}
 			]
 		},
-		"stress:passive": {
-			"uid": "stress:passive",
+		"24": {
+			"uid": 24,
 			"title": "stress:passive",
 			"ui": "detail",
 			"trigger": "open",
 			"artwork": {
 				"scale": 1,
-				"materialUid": "stress:material"
+				"materialUid": 1
 			},
 			"conditions": []
 		},
-		"stress:pulse:0": {
-			"uid": "stress:pulse:0",
+		"25": {
+			"uid": 25,
 			"title": "stress:pulse:0",
 			"groups": [
-				"3874deb4-50b8-5322-a263-f082c6dced66",
-				"49a80d3b-4841-57e3-bdd3-5e110a6d4582"
+				10,
+				15
 			],
 			"ui": "detail",
 			"trigger": "open",
 			"artwork": {
 				"scale": 1,
-				"materialUid": "stress:material"
+				"materialUid": 1
 			},
 			"counters": [
 				{
 					"min": 0,
 					"max": 1,
-					"uid": "gate",
+					"uid": 5,
 					"initial": 0
 				},
 				{
 					"min": 0,
-					"uid": "hits",
+					"uid": 6,
 					"initial": 0
 				},
 				{
 					"min": 0,
 					"max": 10,
-					"uid": "energy",
+					"uid": 7,
 					"initial": 5
 				}
 			],
 			"conditions": [
 				{
-					"uid": "gate",
+					"uid": 44,
 					"title": "gate",
 					"root": {
 						"min": 1,
 						"type": "counter",
-						"counterUid": "gate",
+						"counterUid": 5,
 						"minInclusive": true,
 						"maxInclusive": true,
 						"not": false
@@ -609,94 +609,94 @@
 			],
 			"interval": [
 				{
-					"uid": "interval",
+					"uid": 45,
 					"intervalMs": 200,
 					"type": "sequence",
 					"outcome": [
 						{
 							"type": "counter",
-							"counterUid": "gate",
+							"counterUid": 5,
 							"delta": 1
 						}
 					]
 				},
 				{
-					"uid": "watch",
+					"uid": 46,
 					"intervalMs": 100,
-					"available": "gate",
+					"available": 44,
 					"type": "sequence",
 					"outcome": [
 						{
 							"type": "counter",
-							"counterUid": "gate",
+							"counterUid": 5,
 							"delta": -1
 						},
 						{
 							"type": "counter",
-							"counterUid": "hits",
+							"counterUid": 6,
 							"delta": 1
 						},
 						{
 							"type": "counter",
-							"counterUid": "energy",
+							"counterUid": 7,
 							"delta": 1
 						}
 					]
 				}
 			]
 		},
-		"stress:phase-off": {
-			"uid": "stress:phase-off",
+		"26": {
+			"uid": 26,
 			"title": "stress:phase-off",
 			"ui": "detail",
 			"trigger": "open",
 			"artwork": {
 				"scale": 1,
-				"materialUid": "stress:material"
+				"materialUid": 1
 			},
 			"conditions": [],
 			"interval": [
 				{
-					"uid": "phase",
+					"uid": 47,
 					"intervalMs": 400,
 					"type": "sequence",
 					"outcome": [
 						{
 							"type": "replace",
-							"itemUid": "stress:phase-on"
+							"itemUid": 27
 						},
 						{
 							"type": "atmosphere",
-							"atmosphereUid": "stress:atmosphere:b",
+							"atmosphereUid": 3,
 							"duration": 0
 						}
 					]
 				}
 			]
 		},
-		"stress:phase-on": {
-			"uid": "stress:phase-on",
+		"27": {
+			"uid": 27,
 			"title": "stress:phase-on",
 			"ui": "detail",
 			"trigger": "open",
 			"artwork": {
 				"scale": 1,
-				"materialUid": "stress:material"
+				"materialUid": 1
 			},
 			"conditions": [],
 			"interval": [
 				{
-					"uid": "phase",
+					"uid": 48,
 					"intervalMs": 400,
 					"type": "sequence",
 					"outcome": [
 						{
 							"type": "replace",
-							"itemUid": "stress:phase-off"
+							"itemUid": 26
 						},
 						{
 							"type": "atmosphere",
-							"atmosphereUid": "stress:atmosphere:a",
+							"atmosphereUid": 2,
 							"duration": 0
 						}
 					]
@@ -706,49 +706,49 @@
 	},
 	"counters": [
 		{
-			"uid": "gate",
+			"uid": 5,
 			"title": "gate"
 		},
 		{
-			"uid": "hits",
+			"uid": 6,
 			"title": "hits"
 		},
 		{
-			"uid": "energy",
+			"uid": 7,
 			"title": "energy"
 		},
 		{
-			"uid": "direction",
+			"uid": 8,
 			"title": "direction"
 		},
 		{
-			"uid": "contacts",
+			"uid": 9,
 			"title": "contacts"
 		}
 	],
 	"groups": [
 		{
-			"uid": "3874deb4-50b8-5322-a263-f082c6dced66",
+			"uid": 10,
 			"title": "stress-active"
 		},
 		{
-			"uid": "1a5fbb96-fb5e-5b63-9c99-16011553843b",
+			"uid": 11,
 			"title": "stress-delivery"
 		},
 		{
-			"uid": "c6facf8b-b2cc-5d18-a95d-4f622e419bb0",
+			"uid": 12,
 			"title": "stress-jobs"
 		},
 		{
-			"uid": "30e5d946-dc23-5156-b371-732802e58228",
+			"uid": 13,
 			"title": "stress-lifetime"
 		},
 		{
-			"uid": "07d72374-91b9-5276-9760-98e2e1085d41",
+			"uid": 14,
 			"title": "stress-moves"
 		},
 		{
-			"uid": "49a80d3b-4841-57e3-bdd3-5e110a6d4582",
+			"uid": 15,
 			"title": "stress-pulses"
 		}
 	]

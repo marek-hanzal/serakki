@@ -1,6 +1,5 @@
 import { Group } from "three/webgpu";
 import { describe, expect, it, vi } from "vitest";
-
 import {
 	flushMicrotasks,
 	mountController,
@@ -8,7 +7,6 @@ import {
 	releaseOrdinaryDrag,
 	samplePoseAnimation,
 } from "~test/tile-interaction/fx/MainDragController.test/fixture";
-
 describe("main drag controller: recovery", () => {
 	it("freezes the exact command target at release", async () => {
 		const first = mountController();

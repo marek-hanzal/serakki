@@ -8,7 +8,7 @@ import { z } from "zod";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { MetaSchema } from "~/game-config/schema/MetaSchema";
 import { StartSchema } from "~/game-start/schema/StartSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { RolesSchema } from "~/game-config/schema/RolesSchema";
 import { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { SfxSchema } from "~/game-config/schema/SfxSchema";
@@ -124,8 +124,8 @@ export const GameConfigSchema = z
 		 * Canonical game items keyed by their unique identifier.
 		 */
 		items: z
-			.record(IdSchema, ItemSchema)
-			.describe("Canonical game items keyed by a non-empty identifier."),
+			.record(IdKeySchema, ItemSchema)
+			.describe("Canonical game items keyed by their numeric project UID."),
 	})
 	.strict()
 	.meta({

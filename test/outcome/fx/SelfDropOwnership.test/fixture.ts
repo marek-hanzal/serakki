@@ -1,10 +1,22 @@
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { Effect } from "effect";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { startLineFx } from "~/production-job/fx/startLineFx";
-import { configFn as baseConfigFn, tableFn, spaceFn } from "../OutcomeSettlement.test/fixture";
+import {
+	configFn as baseConfigFn,
+	tableFn,
+	spaceFn,
+	SettlementTestUids as U,
+} from "../OutcomeSettlement.test/fixture";
+
+export const NavigationTestUids = {
+	visitRoom: 201,
+	returnHome: 202,
+} as const;
 
 export const drop = tableFn([
 	{
@@ -17,28 +29,31 @@ export const drop = tableFn([
 
 export const configFn = () => {
 	const config = baseConfigFn(drop);
-	const owner = config.items.owner;
+	const owner = config.items[U.owner];
+	if (owner === undefined) throw new Error("Expected an owner definition.");
 	const production = owner.production;
 	if (production === undefined) throw new Error("Expected a Production owner.");
+	const firstLine = production.lines[0];
+	if (firstLine === undefined) throw new Error("Expected the original Run recipe.");
 	owner.ui = "production";
 	for (const [uid, space] of [
 		[
-			"visit-room",
+			NavigationTestUids.visitRoom,
 			{
 				type: "inventory",
-				spaceUid: "room-2",
+				spaceUid: U.room2,
 			},
 		],
 		[
-			"return-home",
+			NavigationTestUids.returnHome,
 			{
 				type: "space",
-				spaceUid: "home",
+				spaceUid: U.home,
 			},
 		],
 	] as const) {
 		production.lines.push({
-			...production.lines[0],
+			...firstLine,
 			uid,
 			outcome: tableFn([
 				spaceFn(space),
@@ -53,7 +68,7 @@ const advanceFx = () =>
 		elapsedMs: SimulationStepMs,
 	});
 
-const navigateOwnerLineFx = (uid: string, ownerItemId = "owner-live") =>
+const navigateOwnerLineFx = (uid: IdSchema.Type, ownerItemId: RuntimeIdSchema.Type) =>
 	Effect.gen(function* () {
 		yield* startLineFx({
 			ownerItemId,
@@ -62,17 +77,18 @@ const navigateOwnerLineFx = (uid: string, ownerItemId = "owner-live") =>
 		yield* advanceFx();
 	});
 
-export const navigateOwnerFx = Effect.gen(function* () {
-	yield* navigateOwnerLineFx("visit-room");
-	yield* navigateOwnerLineFx("return-home");
-});
+export const navigateOwnerFx = (ownerItemId: RuntimeIdSchema.Type) =>
+	Effect.gen(function* () {
+		yield* navigateOwnerLineFx(NavigationTestUids.visitRoom, ownerItemId);
+		yield* navigateOwnerLineFx(NavigationTestUids.returnHome, ownerItemId);
+	});
 
 export const nestedConfigFn = () => {
 	const config = configFn();
-	const room = config.spaces?.find(({ uid }) => uid === "room-2");
+	const room = config.spaces.find(({ uid }) => uid === U.room2);
 	if (room === undefined) throw new Error("Expected the Inventory room definition.");
 	room.board.push({
-		itemUid: "owner",
+		itemUid: U.owner,
 		x: 0,
 		y: 0,
 	});
@@ -89,15 +105,16 @@ const readVisitedOwnerFx = Effect.gen(function* () {
 	};
 });
 
-export const navigateNestedInventoryFx = Effect.gen(function* () {
-	yield* navigateOwnerLineFx("visit-room");
-	const outer = yield* readVisitedOwnerFx;
-	yield* navigateOwnerLineFx("visit-room", outer.ownerItemId);
-	const inner = yield* readVisitedOwnerFx;
-	yield* navigateOwnerLineFx("return-home", inner.ownerItemId);
-	return {
-		outerSpace: outer.space,
-		innerSpace: inner.space,
-		nestedId: outer.ownerItemId,
-	};
-});
+export const navigateNestedInventoryFx = (ownerItemId: RuntimeIdSchema.Type) =>
+	Effect.gen(function* () {
+		yield* navigateOwnerLineFx(NavigationTestUids.visitRoom, ownerItemId);
+		const outer = yield* readVisitedOwnerFx;
+		yield* navigateOwnerLineFx(NavigationTestUids.visitRoom, outer.ownerItemId);
+		const inner = yield* readVisitedOwnerFx;
+		yield* navigateOwnerLineFx(NavigationTestUids.returnHome, inner.ownerItemId);
+		return {
+			outerSpace: outer.space,
+			innerSpace: inner.space,
+			nestedId: outer.ownerItemId,
+		};
+	});

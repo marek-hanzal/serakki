@@ -1,12 +1,11 @@
 #include "game_worker/service/engine.hpp"
-
+#include "engine_symbol/service/read_symbol.hpp"
 #include "game_cheat/service/remove_item.hpp"
 #include "game_cheat/service/spawn_item.hpp"
 #include "game_event/service/write_event.hpp"
 #include "game_json/service/json_output.hpp"
 #include "game_persistence/service/read_state.hpp"
 #include "game_persistence/service/write_state.hpp"
-#include "game_runtime/error/engine_error.hpp"
 #include "game_start/service/start.hpp"
 #include "game_tick/service/advance_runtime.hpp"
 #include "item_apply_receive/service/apply_receive.hpp"
@@ -18,15 +17,12 @@
 #include "production_job/service/cancel_job.hpp"
 #include "production_job/service/start_action.hpp"
 #include "production_job/service/start_line.hpp"
+#include "runtime_id/service/read_runtime_id.hpp"
 #include "runtime_record/fn/record_order.hpp"
 #include "space/service/reset_space.hpp"
-
 #include <algorithm>
 #include <cmath>
-#include <exception>
 #include <numeric>
-#include <optional>
-#include <string_view>
 
 namespace serakki {
 namespace {
@@ -36,46 +32,60 @@ using Json = nlohmann::ordered_json;
 }
 void object(const Json &source, std::initializer_list<std::string_view> fields) {
     if (!source.is_object())
-        invalid("Operations and payloads must be objects.");
+        invalid("Message fields must be objects.");
     for (const auto &[key, value] : source.items()) {
         static_cast<void>(value);
         if (std::ranges::find(fields, key) == fields.end())
-            invalid("Message contains an unknown field.");
+            invalid("Message contains unknown field.");
     }
 }
-const Json &field(const Json &source, std::string_view name) {
-    const auto found = source.find(name);
+const Json &field(const Json &source, std::string_view key) {
+    const auto found = source.find(key);
     if (found == source.end())
         invalid("Message is missing a required field.");
     return *found;
 }
-std::string_view text(const Json &value) {
-    if (!value.is_string())
-        invalid("Message identity must be a string.");
-    return value.get_ref<const std::string &>();
+std::string_view text(const Json &source) {
+    if (!source.is_string())
+        invalid("Message tag must be a string.");
+    return source.get_ref<const std::string &>();
 }
-bool boolean(const Json &value) {
-    if (!value.is_boolean())
+bool boolean(const Json &source) {
+    if (!source.is_boolean())
         invalid("Message flag must be boolean.");
-    return value.get<bool>();
+    return source.get<bool>();
 }
-double number(const Json &value) {
-    if (!value.is_number())
-        invalid("Message scalar must be a number.");
-    return value.get<double>();
+double number(const Json &source) {
+    if (!source.is_number())
+        invalid("Message scalar must be numeric.");
+    return source.get<double>();
 }
-std::uint64_t integer(const Json &value) {
-    const auto scalar = number(value);
-    if (!std::isfinite(scalar) || scalar < 0 || scalar > 9'007'199'254'740'991.0 ||
-        std::floor(scalar) != scalar)
-        invalid("Message integer must be safe and nonnegative.");
-    return static_cast<std::uint64_t>(scalar);
+std::uint64_t integer(const Json &source) {
+    try {
+        return read_runtime_id(source, true);
+    } catch (const std::invalid_argument &) {
+        invalid("Message integer is outside safe range.");
+    }
 }
-BoardLocation location(const Json &source, const std::shared_ptr<RuntimeMemory> &memory) {
+RuntimeId id(const Json &source) {
+    try {
+        return read_runtime_id(source);
+    } catch (const std::invalid_argument &) {
+        invalid("Message identity must be positive safe integer.");
+    }
+}
+Symbol uid(const Json &source) {
+    try {
+        return read_author_uid(source);
+    } catch (const std::invalid_argument &) {
+        invalid("Message definition UID must be positive u32.");
+    }
+}
+BoardLocation location(const Json &source) {
     object(source, {"space", "position"});
     const auto &position = field(source, "position");
     object(position, {"x", "y"});
-    return {IdentityText(text(field(source, "space")), memory),
+    return {id(field(source, "space")),
             {integer(field(position, "x")), integer(field(position, "y"))}};
 }
 // JS objects enumerate array-index properties numerically, then other keys in
@@ -124,225 +134,136 @@ Json captured_json(std::string_view source, std::pmr::memory_resource *memory) {
     Json value;
     try {
         value = Json::parse(source);
-    } catch (const Json::exception &error) {
-        throw EngineError(ErrorCode::invalid_message, error.what());
+    } catch (const Json::exception &) {
+        throw EngineError(ErrorCode::invalid_message, "Input must be valid numeric JSON.");
     }
     order_records(value, memory);
     return value;
 }
-std::pmr::vector<IdentityText> identities(std::string_view source,
-                                          const std::shared_ptr<RuntimeMemory> &memory) {
-    const auto value = captured_json(source, memory.get());
-    if (!value.is_array())
-        invalid("Recorded identities must be an array of strings.");
-    std::pmr::vector<IdentityText> result(memory.get());
-    result.reserve(value.size());
-    for (const auto &token : value)
-        result.emplace_back(text(token), memory);
-    return result;
-}
-void admit_replay(const IdentityReplayReceipt &receipt) {
-    if (receipt.status == IdentityReplayStatus::matched)
-        return;
-    throw EngineError::domain(
-        DomainTag::identity_replay,
-        {{"reason", receipt.status == IdentityReplayStatus::unused ? "unused" : "exhausted"},
-         {"consumed", receipt.consumed},
-         {"provided", receipt.provided}},
-        "Independent replay did not consume exactly the invocation's identity entropy.");
-}
-Json hydrated_runtime(const RuntimeState &state, const GameConfig &config) {
-    auto value = write_state(state, config);
-    value["items"] = Json::array();
-    for (std::size_t ordinal = 0; ordinal < state.item_count(); ++ordinal)
-        value["items"].push_back(write_runtime_item(state.item(ordinal), state, config));
-    return value;
-}
-Json void_value() { return {{"kind", "void"}}; }
-Json result_value(Json value) { return {{"kind", "value"}, {"value", std::move(value)}}; }
-
 } // namespace
-
-Engine::Engine(std::shared_ptr<RuntimeMemory> memory, std::shared_ptr<SymbolTable> symbols,
-               std::shared_ptr<const GameConfig> config, std::unique_ptr<RuntimeIdentity> identity,
-               RuntimeState state, std::uint64_t sequence, std::string_view seed,
-               bool cheats_enabled, bool independent_start,
-               std::optional<IdentityReplayReceipt> bootstrap, ProfileLevel level,
-               std::size_t trace_capacity)
-    : memory_(std::move(memory)), symbols_(std::move(symbols)), config_(std::move(config)),
-      identity_(std::move(identity)), profile_(memory_, level, trace_capacity),
-      conditions_(*config_, memory_, &profile_), materials_(memory_.get()), moves_(memory_.get()),
-      runtime_(std::move(state), sequence, seed, memory_, &profile_), empty_events_(memory_),
-      cheats_enabled_(cheats_enabled), independent_start_(independent_start),
-      bootstrap_(bootstrap) {}
-
-std::unique_ptr<Engine> Engine::from_bootstrap_json(std::string_view source, ProfileLevel level,
-                                                    std::size_t trace_capacity) {
-    auto memory = std::make_shared<RuntimeMemory>();
-    auto value = captured_json(source, memory.get());
-    object(value,
-           {"checkpoint", "preferences", "config", "revisions", "seed", "identityNamespace"});
-    const auto &preferences = field(value, "preferences");
+Json read_numeric_json(std::string_view source) {
+    return captured_json(source, std::pmr::get_default_resource());
+}
+Engine::Engine(std::shared_ptr<RuntimeMemory> memory, std::shared_ptr<const GameConfig> config,
+               Checkpoint checkpoint, bool cheats, ProfileLevel level, std::size_t trace_capacity)
+    : memory_(std::move(memory)), config_(std::move(config)), identity_(checkpoint.identity_cursor),
+      profile_(memory_, level, trace_capacity), conditions_(*config_, memory_, &profile_),
+      materials_(memory_.get()), moves_(memory_.get()),
+      runtime_(std::move(checkpoint.state), checkpoint.sequence, checkpoint.random, memory_,
+               &profile_),
+      empty_events_(memory_), cheats_enabled_(cheats) {}
+std::unique_ptr<Engine> Engine::create(const Json &input) try {
+    object(input, {"config", "preferences", "initial", "diagnostics"});
+    const auto &preferences = field(input, "preferences");
     object(preferences, {"simpleMode", "cheats"});
     static_cast<void>(boolean(field(preferences, "simpleMode")));
-    const auto cheats_enabled = boolean(field(preferences, "cheats"));
-    const auto seed = text(field(value, "seed"));
-    const auto identity_namespace = text(field(value, "identityNamespace"));
-    auto symbols = std::make_shared<SymbolTable>(memory);
-    auto config = std::make_shared<GameConfig>(field(value, "config"), symbols, memory);
-    auto checkpoint = read_checkpoint(field(value, "checkpoint"), field(value, "revisions"),
-                                      *config, memory, symbols);
-    auto identity = std::make_unique<RuntimeIdentity>(identity_namespace, memory);
-    return std::unique_ptr<Engine>(new Engine(
-        memory, symbols, std::move(config), std::move(identity), std::move(checkpoint.state),
-        checkpoint.sequence, seed, cheats_enabled, false, {}, level, trace_capacity));
-}
-
-std::unique_ptr<Engine> Engine::from_session_json(std::string_view source,
-                                                  std::string_view identities_json,
-                                                  ProfileLevel level, std::size_t trace_capacity) {
-    auto memory = std::make_shared<RuntimeMemory>();
-    auto value = captured_json(source, memory.get());
-    object(value, {"preferences", "config", "initial", "seed", "identityNamespace"});
-    const auto &preferences = field(value, "preferences");
-    object(preferences, {"simpleMode", "cheats"});
-    static_cast<void>(boolean(field(preferences, "simpleMode")));
-    const auto cheats_enabled = boolean(field(preferences, "cheats"));
-    const auto seed = text(field(value, "seed"));
-    const auto identity_namespace = text(field(value, "identityNamespace"));
-    const auto &initial = field(value, "initial");
-    const auto kind = text(field(initial, "kind"));
-    const bool restore = kind == "restore";
-    if (kind == "new")
-        object(initial, {"kind"});
-    else if (restore) {
-        object(initial, {"kind", "state"});
-        static_cast<void>(field(initial, "state"));
-    } else
-        invalid("Session initial kind is unknown.");
-    auto symbols = std::make_shared<SymbolTable>(memory);
-    auto config = std::make_shared<GameConfig>(field(value, "config"), symbols, memory);
-    auto identity = std::make_unique<RuntimeIdentity>(identity_namespace, memory);
-    const auto tape = identities(identities_json, memory);
-    identity->begin_replay(tape);
-    std::optional<RuntimeState> state;
-    std::exception_ptr rejected;
-    try {
-        if (restore)
-            state.emplace(read_state(field(initial, "state"), *config, *identity, memory, symbols));
-        else
-            state.emplace(from_config(*config, memory, symbols));
-    } catch (const EngineError &) {
-        rejected = std::current_exception();
-    }
-    const auto receipt = identity->finish_replay();
-    admit_replay(receipt);
-    if (rejected)
-        std::rethrow_exception(rejected);
-    return std::unique_ptr<Engine>(
-        new Engine(memory, symbols, std::move(config), std::move(identity), std::move(*state), 0,
-                   seed, cheats_enabled, true, receipt, level, trace_capacity));
-}
-
-std::pmr::vector<IdentityText> Engine::read_identities(std::string_view source) const {
-    return identities(source, memory_);
-}
-
-AppliedResult Engine::response(std::uint64_t before, Json outcome,
-                               std::optional<IdentityReplayReceipt> replay) const {
-    Json metadata;
-    if (replay) {
-        metadata = {{"revisions", Json::object()}, {"itemHolds", Json::object()}};
-        for (std::size_t ordinal = 0; ordinal < runtime_.state().item_count(); ++ordinal) {
-            const auto &item = runtime_.state().item(ordinal);
-            metadata["revisions"][std::string(item.id.text())] = item.revision.text();
-            if (item.hold_id.present())
-                metadata["itemHolds"][std::string(item.id.text())] = item.hold_id.text();
+    const auto cheats = boolean(field(preferences, "cheats"));
+    ProfileLevel level = ProfileLevel::off;
+    std::size_t trace_capacity = 0;
+    if (const auto options = input.find("diagnostics"); options != input.end()) {
+        object(*options, {"profile", "traceCapacity"});
+        const auto name = text(field(*options, "profile"));
+        if (name == "aggregate")
+            level = ProfileLevel::aggregate;
+        else if (name == "trace")
+            level = ProfileLevel::trace;
+        else if (name != "off")
+            invalid("Unknown profile level.");
+        if (options->contains("traceCapacity")) {
+            const auto size = integer(options->at("traceCapacity"));
+            if (size > std::numeric_limits<std::size_t>::max() / sizeof(ProfileRecord))
+                invalid("Trace capacity exceeds native bounds.");
+            trace_capacity = static_cast<std::size_t>(size);
         }
     }
-    return {config_,
-            {runtime_.sequence(), runtime_.state()},
-            before == runtime_.sequence() ? empty_events_ : runtime_.events(),
-            std::move(outcome),
-            replay,
-            std::move(metadata)};
+    const auto &initial = field(input, "initial");
+    const auto kind = text(field(initial, "kind"));
+    auto memory = std::make_shared<RuntimeMemory>();
+    auto config = std::make_shared<GameConfig>(field(input, "config"), memory);
+    if (kind == "restore") {
+        object(initial, {"kind", "checkpoint"});
+        auto checkpoint = read_checkpoint(field(initial, "checkpoint"), config, memory);
+        return std::unique_ptr<Engine>(
+            new Engine(memory, config, std::move(checkpoint), cheats, level, trace_capacity));
+    }
+    if (kind != "new")
+        invalid("Unknown initial world kind.");
+    object(initial, {"kind", "random"});
+    const auto &random = field(initial, "random");
+    if (!random.is_array() || random.size() != 4)
+        invalid("World random state requires four u32 words.");
+    SeededRandom::Words words{};
+    for (std::size_t i = 0; i < words.size(); ++i) {
+        const auto word = integer(random.at(i));
+        if (word > UINT32_MAX)
+            invalid("Random word exceeds u32 range.");
+        words[i] = static_cast<std::uint32_t>(word);
+    }
+    static_cast<void>(SeededRandom(words));
+    return std::unique_ptr<Engine>(new Engine(
+        memory, config, {0, from_config(config, memory), 0, words}, cheats, level, trace_capacity));
+} catch (const Json::exception &) {
+    invalid("Invalid numeric Engine input.");
+} catch (const std::invalid_argument &) {
+    invalid("Invalid numeric Engine input.");
 }
-
-void Engine::record_failure(const EngineError &error) {
-    if (error.code() == ErrorCode::unsupported_operation ||
-        error.tag() == DomainTag::identity_replay)
-        coverage_lost_ = true;
+AppliedResult Engine::response(std::uint64_t before, Json outcome) const {
+    return {config_, runtime_.sequence(), identity_.cursor(),
+            before == runtime_.sequence() ? empty_events_ : runtime_.events(), std::move(outcome)};
 }
-
-AppliedResult Engine::take_bootstrap() {
-    if (!bootstrap_ || runtime_.sequence() != 0)
-        throw EngineError(ErrorCode::unsupported_operation,
-                          "Independent initialization has no unconsumed receipt at sequence zero.");
-    const auto receipt = std::exchange(bootstrap_, std::nullopt);
-    return response(0, {{"kind", "ok"}, {"result", void_value()}}, receipt);
-}
-AppliedResult Engine::apply(std::string_view source) {
+AppliedResult Engine::command(const Json &request) {
     const auto before = runtime_.sequence();
     try {
-        return response(before, {{"kind", "ok"}, {"result", run(source)}});
+        object(request, {"op", "payload", "measure"});
+        if (request.contains("measure"))
+            static_cast<void>(boolean(request.at("measure")));
+        return response(
+            before, {{"kind", "ok"},
+                     {"result", dispatch(text(field(request, "op")), field(request, "payload"))}});
     } catch (const EngineError &error) {
-        record_failure(error);
         return response(before, {{"kind", "error"}, {"error", error.wire()}});
+    } catch (const Json::exception &) {
+        return response(
+            before,
+            {{"kind", "error"},
+             {"error",
+              EngineError(ErrorCode::invalid_message, "Invalid numeric command shape.").wire()}});
+    } catch (const std::invalid_argument &) {
+        return response(
+            before,
+            {{"kind", "error"},
+             {"error",
+              EngineError(ErrorCode::invalid_message, "Invalid numeric command value.").wire()}});
+    } catch (const std::overflow_error &) {
+        return response(before, {{"kind", "error"},
+                                 {"error", EngineError(ErrorCode::invalid_runtime,
+                                                       "Runtime identity cursor exhausted.")
+                                               .wire()}});
     }
-}
-AppliedResult Engine::apply_recorded(std::string_view source, std::span<const IdentityText> tape) {
-    const auto before = runtime_;
-    identity_->begin_replay(tape);
-    Json outcome;
-    try {
-        outcome = {{"kind", "ok"}, {"result", run(source)}};
-    } catch (const EngineError &error) {
-        record_failure(error);
-        outcome = {{"kind", "error"}, {"error", error.wire()}};
-    }
-    const auto receipt = identity_->finish_replay();
-    try {
-        admit_replay(receipt);
-    } catch (const EngineError &error) {
-        runtime_ = before;
-        record_failure(error);
-        outcome = {{"kind", "error"}, {"error", error.wire()}};
-    }
-    return response(before.sequence(), std::move(outcome), receipt);
-}
-
-Json Engine::run(std::string_view source) {
-    if (coverage_lost_)
-        throw EngineError(ErrorCode::unsupported_operation,
-                          "Continuous parity ended at an unsupported operation; open a new "
-                          "checkpoint explicitly.");
-    const auto request = captured_json(source, memory_.get());
-    object(request, {"op", "payload"});
-    return dispatch(text(field(request, "op")), field(request, "payload"));
 }
 void Engine::admit_origin(const Json &origin) const {
-    if (!identity_->replay_active() && origin != Json{{"kind", "tool"}})
-        throw EngineError(ErrorCode::unsupported_operation,
-                          "Only recorded origins or exact tool dispatch are admitted.");
+    object(origin, {"kind"});
+    const auto kind = text(field(origin, "kind"));
+    if (kind != "tool" && kind != "board")
+        invalid("Command origin must be tool or board.");
 }
-
-Json Engine::dispatch(std::string_view operation, const Json &payload) {
-    const bool recorded = identity_->replay_active();
-    Json result;
-    if (operation == "session.preferences") {
+Json Engine::dispatch(std::string_view op, const Json &payload) {
+    if (op == "session.preferences") {
         object(payload, {"simpleMode", "cheats"});
         static_cast<void>(boolean(field(payload, "simpleMode")));
-        cheats_enabled_ = boolean(field(payload, "cheats"));
+        const auto cheats = boolean(field(payload, "cheats"));
         runtime_.transact(*config_, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
-            if (cheats_enabled_ && !draft.state.cheats_ever_enabled) {
+            if (cheats && !draft.state.cheats_ever_enabled) {
                 draft.state.cheats_ever_enabled = true;
                 draft.touch();
             }
         });
-        result = recorded ? void_value() : Json::object();
-    } else if (operation == "game.acknowledgeEntry") {
+        cheats_enabled_ = cheats;
+        return nullptr;
+    }
+    if (op == "game.acknowledgeEntry") {
         object(payload, {});
-        const auto changed = runtime_.transact(
+        return runtime_.transact(
             *config_, [](const RuntimeState &before, RuntimeDraft &draft, SeededRandom &) {
                 if (!before.entry_seen) {
                     draft.state.entry_seen = true;
@@ -350,244 +271,202 @@ Json Engine::dispatch(std::string_view operation, const Json &payload) {
                 }
                 return !before.entry_seen;
             });
-        result = recorded ? result_value(changed) : Json{{"changed", changed}};
-    } else if (operation == "cheat.setSpeedUp") {
+    }
+    if (op == "cheat.setSpeedUp") {
         object(payload, {"enabled"});
         const auto enabled = boolean(field(payload, "enabled"));
-        const auto value = runtime_.transact(
-            *config_, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
-                if (draft.state.speed_up_gameplay != enabled) {
-                    draft.state.speed_up_gameplay = enabled;
-                    draft.touch();
-                }
-                return write_cheats_state(draft.state);
-            });
-        result = recorded ? result_value(value) : value;
-    } else if (operation == "cheat.setWorldTime") {
+        return runtime_.transact(*config_,
+                                 [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
+                                     if (draft.state.speed_up_gameplay != enabled) {
+                                         draft.state.speed_up_gameplay = enabled;
+                                         draft.touch();
+                                     }
+                                     return write_cheats_state(draft.state);
+                                 });
+    }
+    if (op == "cheat.setWorldTime") {
         object(payload, {"time"});
         const auto minutes = number(field(payload, "time"));
         runtime_.transact(*config_, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
             if (!cheats_enabled_)
                 throw EngineError::domain(DomainTag::cheat_mode_disabled, Json::object(),
-                                          "World time assignment requires Cheat mode.");
-            const auto value = GameTime::from_minutes(minutes);
-            if (!value)
+                                          "World time requires Cheat mode.");
+            const auto time = GameTime::from_minutes(minutes);
+            if (!time)
                 throw EngineError(ErrorCode::invalid_runtime,
                                   "World time is outside its admitted range.");
-            if (draft.state.time != *value) {
-                draft.state.time = *value;
+            if (draft.state.time != *time) {
+                draft.state.time = *time;
                 draft.touch();
             }
         });
-        result = recorded ? void_value() : Json{{"time", minutes}};
-    } else if (operation == "production.start" || operation == "item.activate") {
-        if (operation == "production.start")
+        return nullptr;
+    }
+    if (op == "production.start" || op == "item.activate") {
+        const bool production = op == "production.start";
+        if (production)
             object(payload, {"origin", "ownerItemId", "productionUid"});
         else
             object(payload, {"origin", "item"});
-        const auto &origin = field(payload, "origin");
-        std::string_view owner_name, production_name;
+        admit_origin(field(payload, "origin"));
+        RuntimeId owner = 0;
+        Symbol line;
         std::optional<BoardItemReference> activation;
-        if (operation == "production.start") {
-            owner_name = text(field(payload, "ownerItemId"));
-            production_name = text(field(payload, "productionUid"));
+        if (production) {
+            owner = id(field(payload, "ownerItemId"));
+            line = uid(field(payload, "productionUid"));
         } else {
             const auto reference = read_item_reference(field(payload, "item"), *config_, memory_);
             const auto *semantic = std::get_if<BoardItemReference>(&reference);
             if (!semantic)
-                invalid("Action activation requires a semantic reference.");
+                invalid("Activation requires Board reference.");
             activation = *semantic;
         }
-        admit_origin(origin);
         const auto job = runtime_.transact(*config_, [&](const RuntimeState &, RuntimeDraft &draft,
                                                          SeededRandom &) {
-            if (operation == "production.start") {
-                auto started =
-                    start_line(draft, IdentityText(owner_name, memory_), production_name, *config_,
-                               *identity_, conditions_, materials_, nullptr, &profile_);
-                if (!started)
-                    throw line_start_error(std::move(started.error()), *config_, memory_);
-                return *started;
-            }
-            auto started = start_action(draft, *activation, *config_, *identity_, conditions_,
-                                        materials_, &profile_);
+            auto started = production ? start_line(draft, owner, line, *config_, identity_,
+                                                   conditions_, materials_, nullptr, &profile_)
+                                      : start_action(draft, activation.value(), *config_, identity_,
+                                                     conditions_, materials_, &profile_);
             if (!started)
                 throw line_start_error(std::move(started.error()), *config_, memory_);
             return *started;
         });
-        result = recorded ? result_value(write_runtime_job(job, *config_))
-                 : operation == "item.activate"
-                     ? Json("accepted")
-                     : Json{{"jobId", job.id.text()},
-                            {"ownerItemId", job.owner_item_id.text()},
-                            {"productionUid", config_->symbols().text(job.production_uid)}};
-    } else if (operation == "production.cancelJob") {
+        return write_runtime_job(job, *config_);
+    }
+    if (op == "production.cancelJob") {
         object(payload, {"origin", "ownerItemId", "jobId"});
-        const auto &origin = field(payload, "origin");
-        const auto owner_name = text(field(payload, "ownerItemId"));
-        const auto job_name = text(field(payload, "jobId"));
-        admit_origin(origin);
-        const auto cancelled = runtime_.transact(
+        admit_origin(field(payload, "origin"));
+        const auto owner = id(field(payload, "ownerItemId")), job = id(field(payload, "jobId"));
+        return runtime_.transact(
             *config_, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
-                auto value = cancel_job(draft, IdentityText(owner_name, memory_),
-                                        IdentityText(job_name, memory_));
-                if (!value)
-                    throw outcome_error(std::move(value.error()), *config_, memory_);
-                return *value;
+                auto cancelled = cancel_job(draft, owner, job);
+                if (!cancelled)
+                    throw outcome_error(std::move(cancelled.error()), *config_, memory_);
+                return *cancelled;
             });
-        result = recorded ? result_value(cancelled) : Json{{"cancelled", cancelled}};
-    } else if (operation == "cheat.spawnItem") {
+    }
+    if (op == "cheat.spawnItem") {
         object(payload, {"itemUid", "origin"});
-        const auto item_name = text(field(payload, "itemUid"));
+        const auto item_uid = uid(field(payload, "itemUid"));
         std::optional<BoardLocation> origin;
         if (const auto found = payload.find("origin"); found != payload.end() && !found->is_null())
-            origin = location(*found, memory_);
-        const auto item = runtime_.transact(
+            origin = location(*found);
+        return runtime_.transact(
             *config_, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
-                return spawn_cheat_item(draft, item_name, origin, cheats_enabled_, *config_,
-                                        *identity_);
+                const auto item =
+                    spawn_cheat_item(draft, item_uid, origin, cheats_enabled_, *config_, identity_);
+                return write_runtime_item(item, draft.state, *config_);
             });
-        result = recorded ? result_value({{"spawn", Json::array({write_runtime_item(
-                                                        item, runtime_.state(), *config_)})}})
-                          : Json{{"itemId", item.id.text()},
-                                 {"itemUid", config_->symbols().text(item.item_uid)},
-                                 {"revision", item.revision.text()},
-                                 {"location", write_location(item.location())}};
-    } else if (operation == "cheat.removeItem") {
+    }
+    if (op == "cheat.removeItem") {
         object(payload, {"origin", "item"});
         const auto &origin = field(payload, "origin");
-        const auto &requested_item = field(payload, "item");
-        std::string_view origin_kind;
-        if (origin.is_object()) {
-            const auto kind = origin.find("kind");
-            if (kind != origin.end() && kind->is_string())
-                origin_kind = kind->get_ref<const std::string &>();
-        }
-        const bool tool = origin_kind == "tool";
-        const bool board = recorded && origin_kind == "board";
-        if (!tool && !board)
-            throw EngineError(ErrorCode::unsupported_operation,
-                              "Cheat removal requires an admitted reference.");
-        const auto reference = read_item_reference(requested_item, *config_, memory_);
-        if ((tool && !std::holds_alternative<ExactItemReference>(reference)) ||
-            (board && !std::holds_alternative<BoardItemReference>(reference)))
-            invalid("Cheat removal reference does not match its admitted origin.");
-        const auto removed = runtime_.transact(
+        admit_origin(origin);
+        const auto reference = read_item_reference(field(payload, "item"), *config_, memory_);
+        if ((text(field(origin, "kind")) == "tool") !=
+            std::holds_alternative<ExactItemReference>(reference))
+            invalid("Removal reference does not match origin.");
+        return runtime_.transact(
             *config_, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
-                return remove_cheat_item(draft, reference, *config_, cheats_enabled_);
+                const auto item = remove_cheat_item(draft, reference, *config_, cheats_enabled_);
+                return write_terminal_item(*item, *config_);
             });
-        result = recorded ? result_value(write_terminal_item(*removed, *config_))
-                          : Json{{"removed", true}};
-    } else if (operation == "studio.relocateItem") {
+    }
+    if (op == "studio.relocateItem") {
         object(payload, {"itemId", "location"});
-        const auto item_name = text(field(payload, "itemId"));
-        const auto destination = location(field(payload, "location"), memory_);
-        const auto owner = runtime_.transact(
+        const auto item_id = id(field(payload, "itemId"));
+        const auto destination = location(field(payload, "location"));
+        return runtime_.transact(
             *config_, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
-                return relocate_exact(draft, IdentityText(item_name, memory_), destination,
-                                      *config_, *identity_);
+                const auto owner = relocate_exact(draft, item_id, destination, *config_, identity_);
+                return Json{{"itemId", owner.id},
+                            {"itemUid", owner.item_uid.value},
+                            {"previousLocation", write_location(owner.location())},
+                            {"location", write_location(destination)}};
             });
-        auto value = Json{{"itemId", owner.id.text()},
-                          {"itemUid", config_->symbols().text(owner.item_uid)},
-                          {"previousLocation", write_location(owner.location())},
-                          {"location", write_location(destination)}};
-        result = recorded ? result_value(std::move(value)) : std::move(value);
-    } else if (operation == "studio.resetSpace" || (operation == "game.start" && recorded)) {
-        std::string_view instance_name, definition_name;
-        if (operation == "studio.resetSpace") {
-            object(payload, {"space", "spaceUid"});
-            instance_name = text(field(payload, "space"));
-            definition_name = text(field(payload, "spaceUid"));
-        } else {
+    }
+    if (op == "studio.resetSpace" || op == "game.start") {
+        RuntimeId space = 0;
+        Symbol definition;
+        if (op == "game.start")
             object(payload, {});
-            if (!independent_start_)
-                throw EngineError(ErrorCode::unsupported_operation,
-                                  "Checkpoint-only engine has no independent startup.");
+        else {
+            object(payload, {"space", "spaceUid"});
+            space = id(field(payload, "space"));
+            definition = uid(field(payload, "spaceUid"));
         }
-        const auto value = runtime_.transact(
-            *config_, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
-                if (operation == "game.start")
-                    start_game(draft, *config_, *identity_);
-                else {
-                    const auto name = definition_name;
-                    const auto uid = symbols_->find(name);
-                    if (!uid || !config_->space(*uid))
-                        throw EngineError::domain(DomainTag::space_not_found, {{"spaceUid", name}},
-                                                  "Space definition is missing.");
-                    auto reset = reset_space(draft, IdentityText(instance_name, memory_), *uid, {},
-                                             *config_, *identity_);
-                    if (!reset)
-                        throw outcome_error(std::move(reset.error()), *config_, memory_);
-                    draft.facts.insert(draft.facts.end(), std::make_move_iterator(reset->begin()),
-                                       std::make_move_iterator(reset->end()));
-                }
-                return draft.state;
-            });
-        result = recorded ? result_value(hydrated_runtime(value, *config_))
-                          : Json{{"space", field(payload, "space")},
-                                 {"spaceUid", field(payload, "spaceUid")}};
-    } else if (operation == "simulation.advance") {
+        runtime_.transact(*config_, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
+            if (op == "game.start")
+                start_game(draft, *config_, identity_);
+            else {
+                auto facts = reset_space(draft, space, definition, 0, *config_, identity_);
+                if (!facts)
+                    throw outcome_error(std::move(facts.error()), *config_, memory_);
+                draft.facts.insert(draft.facts.end(), std::make_move_iterator(facts->begin()),
+                                   std::make_move_iterator(facts->end()));
+            }
+        });
+        return nullptr;
+    }
+    if (op == "simulation.advance") {
         object(payload, {"steps"});
         const auto steps = integer(field(payload, "steps"));
-        if (steps < 1 || steps > 6000)
-            invalid("Explicit simulation advancement requires 1 to 6000 fixed steps.");
+        if (steps > 6000)
+            invalid("Simulation advancement exceeds 6000 steps.");
         runtime_.transact(
             *config_,
-            [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
-                replay_steps(draft, steps, *config_, *identity_, conditions_, materials_, moves_,
-                             &profile_, &tick_counter_);
+            [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &random) {
+                replay_steps(draft, steps, *config_, identity_, conditions_, materials_, moves_,
+                             random, &profile_, &tick_counter_);
             },
             true);
-        result = recorded ? void_value() : Json{{"steps", steps}, {"simulatedMs", steps * 100}};
-    } else if (operation == "interaction.hold" && recorded) {
+        return nullptr;
+    }
+    if (op == "interaction.hold") {
         const auto reference = read_item_reference(payload, *config_, memory_);
         const auto *semantic = std::get_if<BoardItemReference>(&reference);
         if (!semantic)
-            invalid("Hold acquisition requires a semantic reference.");
-        const auto held = runtime_.transact(
+            invalid("Hold requires Board reference.");
+        return runtime_.transact(
             *config_, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
-                return hold_item(draft, *semantic, *identity_);
+                return write_hold_result(hold_item(draft, *semantic, identity_));
             });
-        result = result_value(write_hold_result(held));
-    } else if (operation == "interaction.release" && recorded) {
+    }
+    if (op == "interaction.release") {
         object(payload, {"itemId", "holdId"});
-        const ItemHold hold{IdentityText(text(field(payload, "itemId")), memory_),
-                            IdentityText(text(field(payload, "holdId")), memory_)};
+        const ItemHold hold{id(field(payload, "itemId")), id(field(payload, "holdId"))};
         runtime_.transact(*config_, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
             static_cast<void>(release_item(draft, hold));
         });
-        result = void_value();
-    } else if (operation == "interaction.drop" && recorded) {
+        return nullptr;
+    }
+    if (op == "interaction.drop") {
         const auto command = read_drop_command(payload, *config_, memory_);
-        const auto dropped = runtime_.transact(
-            *config_, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &) {
-                return drop_item(draft, command, *config_, *identity_, conditions_, materials_,
-                                 moves_, &profile_, tick_counter_);
+        const auto result = runtime_.transact(
+            *config_, [&](const RuntimeState &, RuntimeDraft &draft, SeededRandom &random) {
+                return drop_item(draft, command, *config_, identity_, conditions_, materials_,
+                                 moves_, random, &profile_, tick_counter_);
             });
-        result = result_value(write_drop_result(dropped, *config_));
-    } else if (operation == "internal.applyReceive" && recorded) {
-        const auto command = read_apply_receive_command(payload, memory_);
-        const auto interacted = runtime_.transact(
-            *config_, [&](const RuntimeState &before, RuntimeDraft &draft, SeededRandom &) {
-                return apply_receive(draft, before, command, *config_, *identity_, conditions_,
-                                     materials_, moves_, &profile_, tick_counter_);
+        return write_drop_result(result, *config_);
+    }
+    if (op == "internal.applyReceive") {
+        const auto command = read_apply_receive_command(payload);
+        const auto result = runtime_.transact(
+            *config_, [&](const RuntimeState &before, RuntimeDraft &draft, SeededRandom &random) {
+                return apply_receive(draft, before, command, *config_, identity_, conditions_,
+                                     materials_, moves_, random, &profile_, tick_counter_);
             });
-        result = result_value(write_apply_receive_result(interacted, *config_));
-    } else
-        throw EngineError(ErrorCode::unsupported_operation,
-                          "Native engine does not implement this operation.");
-    return recorded ? result : Json{{"op", operation}, {"value", std::move(result)}};
+        return write_apply_receive_result(result, *config_);
+    }
+    throw EngineError(ErrorCode::unsupported_operation, "Unknown native operation.");
 }
-
-void Engine::append_checkpoint(JsonOutput &output) const {
-    serakki::append_checkpoint(output, {runtime_.sequence(), runtime_.state()}, *config_);
+Checkpoint Engine::snapshot() const {
+    return {runtime_.sequence(), runtime_.state(), identity_.cursor(), runtime_.random_words()};
 }
-Json Engine::checkpoint() const {
-    JsonOutput output;
-    append_checkpoint(output);
-    return output.captured_dom_from_wire();
+void Engine::append_snapshot(JsonOutput &output) const {
+    serakki::append_checkpoint(output, snapshot(), *config_);
 }
-
 Json Engine::diagnostics() const {
     const auto counters = [](const MemoryCounters &value) {
         return Json{{"allocations", value.allocations},
@@ -617,79 +496,87 @@ Json Engine::diagnostics() const {
                                {"workUnits", value.work_units}});
     const auto &state = runtime_.state();
     const auto lookup = state.item_lookup_diagnostics();
+    const auto board = state.board_population_diagnostics();
     const auto page_copies = [](const PageCopyCounters &value) {
         return Json{{"roots", value.root_detachments},
                     {"pages", value.page_detachments},
                     {"bytes", value.copied_bytes}};
     };
-    return {{"poolRequests", counters(memory_->requests())},
-            {"poolUpstream", counters(memory_->upstream())},
-            {"operations", std::move(operations)},
-            {"records", std::move(records)},
-            {"overwrittenRecords", profile_.overwritten_records()},
-            {"layout",
-             {{"item", sizeof(RuntimeItem)},
-              {"handle", sizeof(ItemHandle)},
-              {"counter", sizeof(CounterReceipt)},
-              {"schedule", sizeof(ScheduleReceipt)},
-              {"inventory", sizeof(InventoryBinding)},
-              {"job", sizeof(RuntimeJob)},
-              {"snapshotHeader", sizeof(RuntimeState)}}},
-            {"itemLookup",
-             {{"built", lookup.built},
-              {"buckets", lookup.buckets},
-              {"distinctIds", lookup.distinct_ids},
-              {"links", lookup.links},
-              {"bucketBytes", lookup.bucket_bytes},
-              {"linkBytes", lookup.link_bytes},
-              {"counterScope", "snapshot-local; copies inherit, other branches excluded"},
-              {"queries", lookup.queries},
-              {"probes", lookup.probes},
-              {"fullHashCollisions", lookup.hash_collisions},
-              {"chainVisits", lookup.chain_visits},
-              {"builds", lookup.builds},
-              {"shiftedBuckets", lookup.shifted_buckets},
-              {"linearVisits", lookup.linear_visits},
-              {"copyCounterScope", "current arrays since copy or growth"},
-              {"bucketCopies", page_copies(lookup.bucket_copies)},
-              {"linkCopies", page_copies(lookup.link_copies)}}},
-            {"storage",
-             {{"items", state.item_count()},
-              {"slots", state.item_slot_count()},
-              {"counterRows", state.counters.size()},
-              {"liveCounterRows", state.counters.live_size()},
-              {"scheduleRows", state.schedules.size()},
-              {"liveScheduleRows", state.schedules.live_size()},
-              {"inventoryRows", state.inventories.size()},
-              {"liveInventoryRows", state.inventories.live_size()}}}};
+    return {
+        {"poolRequests", counters(memory_->requests())},
+        {"poolUpstream", counters(memory_->upstream())},
+        {"operations", std::move(operations)},
+        {"records", std::move(records)},
+        {"overwrittenRecords", profile_.overwritten_records()},
+        {"layout",
+         {{"item", sizeof(RuntimeItem)},
+          {"handle", sizeof(ItemHandle)},
+          {"counter", sizeof(CounterReceipt)},
+          {"schedule", sizeof(ScheduleReceipt)},
+          {"job", sizeof(RuntimeJob)},
+          {"snapshotHeader", sizeof(RuntimeState)}}},
+        {"itemLookup",
+         {{"built", lookup.built},
+          {"buckets", lookup.buckets},
+          {"distinctIds", lookup.distinct_ids},
+          {"links", lookup.links},
+          {"bucketBytes", lookup.bucket_bytes},
+          {"linkBytes", lookup.link_bytes},
+          {"counterScope", "snapshot-local; copies inherit, other branches excluded"},
+          {"queries", lookup.queries},
+          {"probes", lookup.probes},
+          {"fullHashCollisions", lookup.hash_collisions},
+          {"chainVisits", lookup.chain_visits},
+          {"builds", lookup.builds},
+          {"shiftedBuckets", lookup.shifted_buckets},
+          {"linearVisits", lookup.linear_visits},
+          {"copyCounterScope", "current arrays since copy or growth"},
+          {"bucketCopies", page_copies(lookup.bucket_copies)},
+          {"linkCopies", page_copies(lookup.link_copies)}}},
+        {"boardPopulation",
+         {{"built", board.built},
+          {"boards", board.boards},
+          {"ordinals", board.ordinals},
+          {"rangeBytes", board.range_bytes},
+          {"ordinalBytes", board.ordinal_bytes},
+          {"counterScope", "snapshot-local; copies inherit, later work in other wrappers excluded"},
+          {"queries", board.queries},
+          {"fallbacks", board.fallbacks},
+          {"buildAttempts", board.build_attempts},
+          {"builds", board.builds},
+          {"preflightRows", board.preflight_rows},
+          {"buildRows", board.build_rows},
+          {"allocationFailures", board.allocation_failures},
+          {"coldSharedBuilds", board.cold_shared_builds},
+          {"coldScope",
+           "successful make_shared calls, excludes implementation/control-block bytes"},
+          {"buildPoolAllocations", board.pool_allocations},
+          {"buildPoolAllocatedBytes", board.pool_allocated_bytes}}},
+        {"storage",
+         {{"items", state.item_count()},
+          {"slots", state.item_slot_count()},
+          {"counterRows", state.counters.size()},
+          {"liveCounterRows", state.counters.live_size()},
+          {"scheduleRows", state.schedules.size()},
+          {"liveScheduleRows", state.schedules.live_size()}}}};
 }
-
-void append_applied(JsonOutput &output, const AppliedResult &result) {
+void append_applied(JsonOutput &output, const AppliedResult &result,
+                    std::optional<double> core_ms) {
     output.raw("{\"sequence\":");
-    output.unsigned_integer(result.checkpoint.sequence);
-    output.raw(",\"state\":");
-    append_state(output, result.checkpoint.state, *result.config);
-    output.raw(",\"outcome\":");
-    output.value(result.outcome);
+    output.unsigned_integer(result.sequence);
+    output.raw(",\"identityCursor\":");
+    output.unsigned_integer(result.identity_cursor);
     output.raw(",\"events\":[");
-    for (std::size_t index = 0; index < result.events.size(); ++index) {
-        if (index != 0)
+    for (std::size_t i = 0; i < result.events.size(); ++i) {
+        if (i)
             output.character(',');
-        append_game_event(output, result.events.at(index), *result.config);
+        append_game_event(output, result.events.at(i), *result.config);
     }
-    output.character(']');
-    if (result.identity_replay) {
-        const auto &receipt = *result.identity_replay;
-        output.raw(",\"identityReplay\":{\"status\":");
-        output.string(receipt.status == IdentityReplayStatus::matched  ? "matched"
-                      : receipt.status == IdentityReplayStatus::unused ? "unused"
-                                                                       : "exhausted");
-        output.raw(",\"consumed\":");
-        output.unsigned_integer(receipt.consumed);
-        output.raw(",\"provided\":");
-        output.unsigned_integer(receipt.provided);
-        output.raw("},\"runtimeIdentity\":");
-        output.value(result.runtime_identity);
+    output.raw("],\"outcome\":");
+    output.value(result.outcome);
+    if (core_ms) {
+        output.raw(",\"coreMs\":");
+        output.number(*core_ms);
     }
     output.character('}');
 }

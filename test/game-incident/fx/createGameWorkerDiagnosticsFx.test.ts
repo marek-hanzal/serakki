@@ -1,5 +1,5 @@
+import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { createGameWorkerDiagnosticsFx } from "~/game-incident/fx/createGameWorkerDiagnosticsFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { TickFx } from "~/game-tick/service/TickFx";
@@ -10,12 +10,18 @@ import { describe, expect, it } from "vitest";
 import type { GameSession } from "~/game-session/type/GameSession";
 import { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
 import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 
 const createTransition = (sequence: number): CommittedTransitionSchema.Type =>
 	({
 		sequence,
 		previousRuntime: null,
+		random: [
+			1,
+			2,
+			3,
+			4,
+		],
 		events: [],
 		runtime: {
 			cheats: {
@@ -23,14 +29,15 @@ const createTransition = (sequence: number): CommittedTransitionSchema.Type =>
 				speedUpGameplay: false,
 			},
 			time: 720,
-			currentSpace: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			spaceUidByInstance: {
-				[readSpaceInstanceIdFn({
-					spaceUid: "home",
-				})]: "home",
-			},
+			currentSpace: 1,
+			spaces: [
+				{
+					id: 1,
+					ownerId: 0,
+					creatingDef: U.home,
+					activeDef: U.home,
+				},
+			],
 			items: [],
 			jobs: [],
 		},
@@ -72,9 +79,21 @@ describe("Game diagnostics", () => {
 			},
 			getFatalErrorFn: () => fatal,
 			getTransitionSnapshotFn: () => createTransition(5),
+			readCheckpointFx: Effect.sync(() => ({
+				sequence: 5,
+				identityCursor: 7,
+				random: createTransition(5).random,
+				state: fromRuntimeFn({
+					runtime: createTransition(5).runtime,
+				}),
+			})),
 		} satisfies Pick<
 			GameSession,
-			"readFn" | "getFatalErrorFn" | "getTransitionSnapshotFn" | "subscribeTransitionsFn"
+			| "readFn"
+			| "readCheckpointFx"
+			| "getFatalErrorFn"
+			| "getTransitionSnapshotFn"
+			| "subscribeTransitionsFn"
 		>;
 		const diagnostics = Effect.runSync(
 			createGameWorkerDiagnosticsFx({
@@ -88,10 +107,10 @@ describe("Game diagnostics", () => {
 				restored: true,
 			}).pipe(Scope.provide(scope)),
 		);
-		const initialHistory = diagnostics.captureFn().text.history;
+		const initialHistory = Effect.runSync(diagnostics.captureFx).text.history;
 		expect(initialHistory).toContain("## Sequence 0");
 		transitionListener?.(createTransition(1));
-		expect(diagnostics.captureFn().text.history).toBe(initialHistory);
+		expect(Effect.runSync(diagnostics.captureFx).text.history).toBe(initialHistory);
 
 		const workTransition = {
 			...createTransition(2),
@@ -100,9 +119,9 @@ describe("Game diagnostics", () => {
 				...createTransition(2).runtime,
 				jobs: [
 					{
-						id: "job:water:1",
-						ownerItemId: "runtime:item:well",
-						productionUid: "line:water",
+						id: 6,
+						ownerItemId: 3,
+						productionUid: U.line,
 						durationMs: 1000,
 						remainingMs: 1000,
 					},
@@ -110,14 +129,14 @@ describe("Game diagnostics", () => {
 			},
 		} satisfies CommittedTransitionSchema.Type;
 		transitionListener?.(workTransition);
-		expect(diagnostics.captureFn().text.history).toContain("job:water:1");
+		expect(Effect.runSync(diagnostics.captureFx).text.history).toContain("6 · line 101");
 
-		const semanticHistory = diagnostics.captureFn().text.history;
+		const semanticHistory = Effect.runSync(diagnostics.captureFx).text.history;
 		transitionListener?.({
 			...workTransition,
 			sequence: 4,
 		});
-		expect(diagnostics.captureFn().text.history).toBe(semanticHistory);
+		expect(Effect.runSync(diagnostics.captureFx).text.history).toBe(semanticHistory);
 
 		transitionListener?.({
 			...workTransition,
@@ -125,16 +144,14 @@ describe("Game diagnostics", () => {
 			events: [
 				{
 					type: "current-space:changed",
-					previousSpace: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					currentSpace: readSpaceInstanceIdFn({
-						spaceUid: "remote",
-					}),
+					previousSpace: 1,
+					currentSpace: 2,
 				},
 			],
 		} satisfies CommittedTransitionSchema.Type);
-		expect(diagnostics.captureFn().text.history).toContain("current-space:changed");
+		expect(Effect.runSync(diagnostics.captureFx).text.history).toContain(
+			"current-space:changed",
+		);
 
 		fatal = new GameSessionFatalError({
 			source: "tick",
@@ -144,15 +161,15 @@ describe("Game diagnostics", () => {
 						issues: [
 							{
 								type: "job:owner-missing",
-								jobId: "job:stuck",
-								ownerItemId: "runtime:item:worker",
+								jobId: 7,
+								ownerItemId: 4,
 							},
 						],
 					},
 				}),
 			),
 		});
-		expect(diagnostics.captureFn().records.at(-1)).toMatchObject({
+		expect(Effect.runSync(diagnostics.captureFx).records.at(-1)).toMatchObject({
 			event: "session-failed",
 			level: "fatal",
 			data: {
@@ -166,8 +183,8 @@ describe("Game diagnostics", () => {
 										issues: [
 											{
 												type: "job:owner-missing",
-												jobId: "job:stuck",
-												ownerItemId: "runtime:item:worker",
+												jobId: 7,
+												ownerItemId: 4,
 											},
 										],
 									},
@@ -197,7 +214,9 @@ describe("Game diagnostics", () => {
 		};
 		performanceListener?.(sample);
 		expect(
-			diagnostics.captureFn().records.find((record) => record.event === "tick-performance"),
+			Effect.runSync(diagnostics.captureFx).records.find(
+				(record) => record.event === "tick-performance",
+			),
 		).toMatchObject({
 			event: "tick-performance",
 			sessionId: "diagnostic:test",

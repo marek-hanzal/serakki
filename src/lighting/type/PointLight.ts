@@ -1,9 +1,8 @@
-import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { Light } from "~/lighting/type/Light";
 
 /** A source in continuous Board-cell coordinates, grouped by its physical owner. */
 export interface PointLight extends Light {
-	readonly ownerId: IdSchema.Type;
+	readonly ownerId: string;
 	readonly x: number;
 	readonly y: number;
 	readonly radius: number;

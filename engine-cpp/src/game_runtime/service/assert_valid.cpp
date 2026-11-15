@@ -1,591 +1,290 @@
 #include "game_runtime/service/assert_valid.hpp"
-
 #include "game_config/schema/game_config.hpp"
+#include "game_config/service/read_prepared.hpp"
 #include "game_persistence/schema/decoded_state.hpp"
 #include "game_runtime/error/engine_error.hpp"
 #include "game_runtime/schema/runtime_check_result.hpp"
-#include "game_runtime/service/runtime_state.hpp"
-
 #include <algorithm>
 #include <cmath>
-#include <limits>
 #include <map>
-#include <nlohmann/json.hpp>
 #include <stdexcept>
-#include <string_view>
-#include <type_traits>
-#include <unordered_map>
-#include <unordered_set>
-#include <utility>
 
 namespace serakki {
 namespace {
-
-constexpr std::uint64_t max_safe_integer = 9'007'199'254'740'991;
-
-struct CounterRead {
-    std::string_view uid;
-    CounterState state;
-};
-struct InventoryRead {
-    std::string_view uid, instance;
-};
-struct ScheduleRead {
-    std::string_view uid;
-    std::uint64_t remaining_ms, pulse_sequence;
-};
-struct SpaceRead {
-    std::string_view id, uid;
-};
-struct JobRead {
-    std::string_view id, owner_item_id, production_uid;
-    std::uint64_t duration_ms, remaining_ms;
-};
-struct AtmosphereRead {
-    std::string_view space, uid;
-    std::optional<std::string_view> from;
-    double duration, elapsed;
-};
-
-struct NativeItemRead {
-    const RuntimeItem &value;
-    const RuntimeState &state;
-    [[nodiscard]] std::string_view id() const { return value.id.text(); }
-    [[nodiscard]] std::string_view uid() const { return state.symbols().text(value.item_uid); }
-    [[nodiscard]] std::string_view space() const { return value.space.text(); }
-    [[nodiscard]] Position position() const { return value.position(); }
-    [[nodiscard]] std::size_t counter_count() const {
-        return value.has_counters() ? value.counters.count : 0;
-    }
-    [[nodiscard]] CounterRead counter(std::size_t offset) const {
-        const auto &receipt =
-            state.counters.at(static_cast<std::size_t>(value.counters.begin) + offset);
-        return {state.symbols().text(receipt.uid), receipt.state};
-    }
-    [[nodiscard]] std::size_t inventory_count() const {
-        return value.has_inventories() ? value.inventories.count : 0;
-    }
-    [[nodiscard]] InventoryRead inventory(std::size_t offset) const {
-        const auto &receipt =
-            state.inventories.at(static_cast<std::size_t>(value.inventories.begin) + offset);
-        return {state.symbols().text(receipt.creating_space_uid), receipt.instance.text()};
-    }
-    [[nodiscard]] bool has_schedule() const { return value.has_schedule(); }
-    [[nodiscard]] std::size_t schedule_count() const {
-        return value.has_schedule() ? value.schedule.count : 0;
-    }
-    [[nodiscard]] ScheduleRead schedule(std::size_t offset) const {
-        const auto &receipt =
-            state.schedules.at(static_cast<std::size_t>(value.schedule.begin) + offset);
-        return {state.symbols().text(receipt.uid), receipt.remaining_ms, receipt.pulse_sequence};
-    }
-};
-struct DecodedItemRead {
-    const DecodedItem &value;
-    [[nodiscard]] std::string_view id() const { return value.id; }
-    [[nodiscard]] std::string_view uid() const { return value.item_uid; }
-    [[nodiscard]] std::string_view space() const { return value.space; }
-    [[nodiscard]] Position position() const { return value.position; }
-    [[nodiscard]] std::size_t counter_count() const {
-        return value.counters ? value.counters->size() : 0;
-    }
-    [[nodiscard]] CounterRead counter(std::size_t offset) const {
-        if (!value.counters)
-            throw std::logic_error("Counter reader requires a present receipt");
-        const auto &receipt = value.counters->at(offset);
-        return {receipt.uid, receipt.state};
-    }
-    [[nodiscard]] std::size_t inventory_count() const {
-        return value.inventories ? value.inventories->size() : 0;
-    }
-    [[nodiscard]] InventoryRead inventory(std::size_t offset) const {
-        if (!value.inventories)
-            throw std::logic_error("Inventory reader requires a present receipt");
-        const auto &receipt = value.inventories->at(offset);
-        return {receipt.uid, receipt.instance};
-    }
-    [[nodiscard]] bool has_schedule() const { return value.schedule.has_value(); }
-    [[nodiscard]] std::size_t schedule_count() const {
-        return value.schedule ? value.schedule->size() : 0;
-    }
-    [[nodiscard]] ScheduleRead schedule(std::size_t offset) const {
-        if (!value.schedule)
-            throw std::logic_error("Schedule reader requires a present receipt");
-        const auto &receipt = value.schedule->at(offset);
-        return {receipt.uid, receipt.remaining_ms, receipt.pulse_sequence};
-    }
-};
 struct NativeRead {
     const RuntimeState &state;
-    [[nodiscard]] std::size_t item_count() const { return state.item_count(); }
-    [[nodiscard]] NativeItemRead item(std::size_t index) const {
-        return {state.item(index), state};
+    auto item_count() const { return state.item_count(); }
+    const auto &item(std::size_t i) const { return state.item(i); }
+    auto position(std::size_t i) const { return item(i).position(); }
+    bool has_counters(std::size_t i) const { return item(i).has_counters(); }
+    auto counter_count(std::size_t i) const { return has_counters(i) ? item(i).counters.count : 0; }
+    const auto &counter(std::size_t i, std::size_t j) const {
+        return state.counters.at(item(i).counters.begin + j);
     }
-    [[nodiscard]] std::size_t space_count() const { return state.spaces.size(); }
-    [[nodiscard]] SpaceRead space(std::size_t index) const {
-        const auto &value = state.spaces.at(index);
-        return {value.id.text(), state.symbols().text(value.space_uid)};
+    bool has_schedule(std::size_t i) const { return item(i).has_schedule(); }
+    auto schedule_count(std::size_t i) const {
+        return has_schedule(i) ? item(i).schedule.count : 0;
     }
-    [[nodiscard]] std::string_view current_space() const { return state.current_space.text(); }
-    [[nodiscard]] std::optional<std::string_view> previous_space() const {
-        return state.previous_space.present() ? std::optional{state.previous_space.text()}
-                                              : std::nullopt;
+    const auto &schedule(std::size_t i, std::size_t j) const {
+        return state.schedules.at(item(i).schedule.begin + j);
     }
-    [[nodiscard]] std::optional<std::string_view> playlist() const {
-        return state.current_playlist_uid.present()
-                   ? std::optional{state.symbols().text(state.current_playlist_uid)}
-                   : std::nullopt;
-    }
-    [[nodiscard]] std::size_t job_count() const { return state.jobs.size(); }
-    [[nodiscard]] JobRead job(std::size_t index) const {
-        const auto &value = state.jobs.at(index);
-        return {value.id.text(), value.owner_item_id.text(),
-                state.symbols().text(value.production_uid), value.duration_ms, value.remaining_ms};
-    }
-    [[nodiscard]] std::size_t atmosphere_count() const {
-        return state.has_atmosphere_overrides ? state.atmospheres.size() : 0;
-    }
-    [[nodiscard]] AtmosphereRead atmosphere(std::size_t index) const {
-        const auto &value = state.atmospheres.at(index);
-        return {value.space.text(), state.symbols().text(value.atmosphere_uid),
-                value.from_atmosphere_uid.present()
-                    ? std::optional{state.symbols().text(value.from_atmosphere_uid)}
-                    : std::nullopt,
-                value.duration, value.elapsed};
-    }
+    auto space_count() const { return state.spaces.size(); }
+    const auto &space(std::size_t i) const { return state.spaces.at(i); }
+    auto job_count() const { return state.jobs.size(); }
+    const auto &job(std::size_t i) const { return state.jobs.at(i); }
+    auto atmosphere_count() const { return state.atmospheres.size(); }
+    const auto &atmosphere(std::size_t i) const { return state.atmospheres.at(i); }
 };
 struct DecodedRead {
     const DecodedState &state;
-    [[nodiscard]] std::size_t item_count() const { return state.items.size(); }
-    [[nodiscard]] DecodedItemRead item(std::size_t index) const { return {state.items.at(index)}; }
-    [[nodiscard]] std::size_t space_count() const { return state.spaces.size(); }
-    [[nodiscard]] SpaceRead space(std::size_t index) const {
-        const auto &value = state.spaces.at(index);
-        return {value.id, value.uid};
+    auto item_count() const { return state.items.size(); }
+    const auto &item(std::size_t i) const { return state.items.at(i).value; }
+    auto position(std::size_t i) const { return state.items.at(i).position; }
+    bool has_counters(std::size_t i) const { return state.items.at(i).counters.has_value(); }
+    auto counter_count(std::size_t i) const {
+        const auto &v = state.items.at(i).counters;
+        return v ? v->size() : 0;
     }
-    [[nodiscard]] std::string_view current_space() const { return state.current_space; }
-    [[nodiscard]] std::optional<std::string_view> previous_space() const {
-        return state.previous_space ? std::optional<std::string_view>{*state.previous_space}
-                                    : std::nullopt;
+    const auto &counter(std::size_t i, std::size_t j) const {
+        const auto &values = state.items.at(i).counters;
+        if (!values)
+            throw std::logic_error("Counter access requires admitted receipts.");
+        return values->at(j);
     }
-    [[nodiscard]] std::optional<std::string_view> playlist() const {
-        return state.current_playlist_uid
-                   ? std::optional<std::string_view>{*state.current_playlist_uid}
-                   : std::nullopt;
+    bool has_schedule(std::size_t i) const { return state.items.at(i).schedule.has_value(); }
+    auto schedule_count(std::size_t i) const {
+        const auto &v = state.items.at(i).schedule;
+        return v ? v->size() : 0;
     }
-    [[nodiscard]] std::size_t job_count() const { return state.jobs.size(); }
-    [[nodiscard]] JobRead job(std::size_t index) const {
-        const auto &value = state.jobs.at(index);
-        return {value.id, value.owner_item_id, value.production_uid, value.duration_ms,
-                value.remaining_ms};
+    const auto &schedule(std::size_t i, std::size_t j) const {
+        const auto &values = state.items.at(i).schedule;
+        if (!values)
+            throw std::logic_error("Schedule access requires admitted receipts.");
+        return values->at(j);
     }
-    [[nodiscard]] std::size_t atmosphere_count() const {
-        return state.atmospheres ? state.atmospheres->size() : 0;
-    }
-    [[nodiscard]] AtmosphereRead atmosphere(std::size_t index) const {
-        if (!state.atmospheres)
-            throw std::logic_error("Atmosphere reader requires a present receipt");
-        const auto &value = state.atmospheres->at(index);
-        return {value.space, value.atmosphere_uid,
-                value.from_atmosphere_uid
-                    ? std::optional<std::string_view>{*value.from_atmosphere_uid}
-                    : std::nullopt,
-                value.duration, value.elapsed};
+    auto space_count() const { return state.spaces.size(); }
+    const auto &space(std::size_t i) const { return state.spaces.at(i); }
+    auto job_count() const { return state.jobs.size(); }
+    const auto &job(std::size_t i) const { return state.jobs.at(i); }
+    auto atmosphere_count() const { return state.atmospheres ? state.atmospheres->size() : 0; }
+    const auto &atmosphere(std::size_t i) const {
+        const auto &values = state.atmospheres;
+        if (!values)
+            throw std::logic_error("Atmosphere access requires admitted receipts.");
+        return values->at(i);
     }
 };
-
-Symbol find_symbol(const GameConfig &config, std::string_view text) {
-    return config.symbols().find(text).value_or(Symbol{});
+[[noreturn]] void invalid(const char *message) {
+    throw EngineError(ErrorCode::invalid_runtime, message);
 }
-const ItemDefinition &definition(const GameConfig &config, std::string_view uid) {
-    const auto *result = config.item(find_symbol(config, uid));
-    if (!result)
-        throw EngineError::domain(DomainTag::item_not_found, {{"itemUid", uid}},
-                                  "Item " + std::string(uid) + " is missing.");
-    return *result;
+// Capacities are powers of two; every probe is bounded even on malformed input.
+// Scalar mixing avoids dense allocation by sparse safe53 identity values.
+std::size_t key_hash(std::uint64_t value) noexcept {
+    value ^= value >> 30U;
+    value *= UINT64_C(0xbf58476d1ce4e5b9);
+    value ^= value >> 27U;
+    value *= UINT64_C(0x94d049bb133111eb);
+    return static_cast<std::size_t>(value ^ (value >> 31U));
 }
-
-// Compare the exact JSON-array address without allocating its encoded spelling.
-// These are the JSON.stringify string escapes used by the Space identity owner.
-bool consume(std::string_view &encoded, std::string_view expected) {
-    if (!encoded.starts_with(expected))
-        return false;
-    encoded.remove_prefix(expected.size());
-    return true;
+std::size_t cell_hash(std::uint64_t space, std::uint64_t x, std::uint64_t y) noexcept {
+    auto hash = key_hash(space);
+    hash ^= key_hash(x) + 0x9e3779b9U + (hash << 6U) + (hash >> 2U);
+    hash ^= key_hash(y) + 0x9e3779b9U + (hash << 6U) + (hash >> 2U);
+    return hash;
 }
-bool consume_json_string(std::string_view &encoded, std::string_view raw) {
-    if (!consume(encoded, "\""))
-        return false;
-    constexpr std::string_view hex = "0123456789abcdef";
-    for (char byte : raw) {
-        switch (byte) {
-        case '\"':
-            if (!consume(encoded, "\\\""))
-                return false;
-            break;
-        case '\\':
-            if (!consume(encoded, "\\\\"))
-                return false;
-            break;
-        case '\b':
-            if (!consume(encoded, "\\b"))
-                return false;
-            break;
-        case '\f':
-            if (!consume(encoded, "\\f"))
-                return false;
-            break;
-        case '\n':
-            if (!consume(encoded, "\\n"))
-                return false;
-            break;
-        case '\r':
-            if (!consume(encoded, "\\r"))
-                return false;
-            break;
-        case '\t':
-            if (!consume(encoded, "\\t"))
-                return false;
-            break;
-        default: {
-            const auto code = static_cast<unsigned char>(byte);
-            if (code < 0x20U) {
-                const char escaped[]{'\\', 'u', '0', '0', hex[code >> 4U], hex[code & 15U]};
-                if (!consume(encoded, std::string_view{escaped, sizeof(escaped)}))
-                    return false;
-            } else {
-                if (encoded.empty() || encoded.front() != byte)
-                    return false;
-                encoded.remove_prefix(1);
-            }
-        }
-        }
-    }
-    return consume(encoded, "\"");
+std::shared_ptr<RuntimeMemory> validation_memory(std::shared_ptr<RuntimeMemory> memory) {
+    if (!memory)
+        throw std::invalid_argument("Validation scratch requires its RuntimeMemory owner.");
+    return memory;
 }
-bool matches_instance(std::string_view encoded, std::string_view uid,
-                      std::optional<std::string_view> owner = std::nullopt) {
-    if (!consume(encoded, owner ? "[\"inventory\"," : "[\"global\","))
-        return false;
-    if (owner && (!consume_json_string(encoded, *owner) || !consume(encoded, ",")))
-        return false;
-    return consume_json_string(encoded, uid) && consume(encoded, "]") && encoded.empty();
+std::size_t next_capacity(std::size_t current, std::size_t maximum) {
+    const auto next = current ? current : std::size_t{8};
+    if (current && current > maximum / 2)
+        throw std::length_error("Runtime validation scratch capacity exhausted.");
+    const auto result = current ? current * 2 : next;
+    if (result > maximum)
+        throw std::length_error("Runtime validation scratch capacity exhausted.");
+    return result;
 }
-
 template <typename Read>
-void check_inventories(const Read &read, const GameConfig &config, RuntimeCheckResult &result) {
-    std::unordered_map<std::string_view, std::string_view> spaces;
-    for (std::size_t index = 0; index < read.space_count(); ++index) {
-        const auto value = read.space(index);
-        spaces.emplace(value.id, value.uid);
-    }
-    std::unordered_map<std::string_view, std::size_t> owners;
-    std::unordered_set<std::string_view> globals;
-    for (const auto &source : config.spaces())
-        globals.insert(config.symbols().text(source.global_instance));
-    std::vector<std::size_t> roots;
-    std::vector<bool> directly_contained(read.item_count());
-    auto add = [&](std::string_view space, std::vector<RuntimeIssuePathPart> path,
-                   InventoryIssueReason reason, std::optional<std::string_view> id = std::nullopt) {
-        result.issues.emplace_back(
-            InventoryIssue{id ? std::optional<std::string>{*id} : std::nullopt, std::string(space),
-                           std::move(path), reason});
+void assert_model(const Read &read, const GameConfig &config, RuntimeValidationScratch &scratch) {
+    using Role = RuntimeValidationScratch::Role;
+    scratch.reset();
+    RuntimeCheckResult result;
+    const auto admit_id = [&](RuntimeId id, std::size_t ordinal, Role role) {
+        if (!id || id > max_runtime_id || !scratch.insert_role(id, ordinal, role))
+            invalid("Live runtime identities must be unique positive safe integers.");
     };
-    for (std::size_t index = 0; index < read.item_count(); ++index) {
-        const auto item = read.item(index);
-        for (std::size_t offset = 0; offset < item.inventory_count(); ++offset) {
-            const auto binding = item.inventory(offset);
-            auto path = [&] {
-                return std::vector<RuntimeIssuePathPart>{std::string("items"), index,
-                                                         std::string("inventories"),
-                                                         std::string(binding.uid)};
-            };
-            if (owners.contains(binding.instance))
-                add(binding.instance, path(), InventoryIssueReason::duplicate_owner, item.id());
-            if (!matches_instance(binding.instance, binding.uid, item.id()))
-                add(binding.instance, path(), InventoryIssueReason::invalid_instance, item.id());
-            if (!config.space(find_symbol(config, binding.uid)))
-                add(binding.instance, path(), InventoryIssueReason::missing_space, item.id());
-            if (!spaces.contains(binding.instance))
-                add(binding.instance, path(), InventoryIssueReason::uninitialized_instance,
-                    item.id());
-            if (item.space() == binding.instance) {
-                add(binding.instance,
-                    {std::string("items"), index, std::string("location"), std::string("space")},
-                    InventoryIssueReason::self_contained, item.id());
-                directly_contained[index] = true;
-            }
-            if (owners.emplace(binding.instance, index).second)
-                roots.push_back(index);
+    for (std::size_t i = 0; i < read.item_count(); ++i) {
+        const auto &item = read.item(i);
+        if (!config.item(item.item_uid))
+            throw EngineError::domain(DomainTag::item_not_found, {{"itemUid", item.item_uid.value}},
+                                      "Runtime Item definition is missing.");
+        admit_id(item.id, i, Role::item);
+        admit_id(item.revision, i, Role::revision);
+        if (item.hold_id)
+            admit_id(item.hold_id, i, Role::hold);
+    }
+    bool has_home = false;
+    for (std::size_t i = 0; i < read.space_count(); ++i) {
+        const auto &row = read.space(i);
+        if (!row.owner_id && row.creating_def == config.start().current_space_uid)
+            has_home = true;
+        admit_id(row.id, i, Role::space);
+        if (!config.space(row.creating_def) || !config.space(row.active_def))
+            invalid("Runtime Space definition is missing.");
+        for (std::size_t j = 0; j < i; ++j)
+            if (read.space(j).owner_id == row.owner_id &&
+                read.space(j).creating_def == row.creating_def)
+                invalid("Runtime Space addresses must be unique.");
+    }
+    for (std::size_t i = 0; i < read.job_count(); ++i)
+        admit_id(read.job(i).id, i, Role::job);
+    if (read.state.current_space && !has_home)
+        invalid("Started world requires its canonical global home Space.");
+    // Zero current Space is only the exact empty, unstarted world.
+    if (!read.state.current_space) {
+        if (read.space_count() || read.item_count() || read.job_count() ||
+            read.state.previous_space)
+            invalid("Only an empty unstarted world can omit current Space.");
+    } else if (!scratch.find_role(read.state.current_space, Role::space))
+        invalid("Current Space is not initialized.");
+    if (read.state.previous_space && !scratch.find_role(read.state.previous_space, Role::space))
+        invalid("Previous Space is not initialized.");
+    for (std::size_t i = 0; i < read.space_count(); ++i) {
+        const auto &row = read.space(i);
+        if (!row.owner_id)
+            continue;
+        if (!scratch.find_role(row.owner_id, Role::item))
+            invalid("Inventory Space owner is missing.");
+        auto owner = row.owner_id;
+        std::size_t depth = 0;
+        while (owner) {
+            if (++depth > read.space_count())
+                invalid("Inventory ownership contains a cycle.");
+            const auto owner_item = scratch.find_role(owner, Role::item);
+            if (!owner_item)
+                invalid("Inventory Space owner is missing.");
+            const auto parent = scratch.find_role(read.item(*owner_item).space, Role::space);
+            if (!parent)
+                invalid("Item Space is not initialized.");
+            const auto &parent_row = read.space(*parent);
+            if (parent_row.id == row.id)
+                invalid("Inventory ownership contains a cycle.");
+            owner = parent_row.owner_id;
         }
     }
-    for (std::size_t index = 0; index < read.space_count(); ++index) {
-        const auto space = read.space(index);
-        auto path = [&] {
-            return std::vector<RuntimeIssuePathPart>{std::string("spaceUidByInstance"),
-                                                     std::string(space.id)};
-        };
-        if (!config.space(find_symbol(config, space.uid)))
-            add(space.id, path(), InventoryIssueReason::missing_space);
-        if (!globals.contains(space.id) && !owners.contains(space.id))
-            add(space.id, path(), InventoryIssueReason::missing_owner);
-    }
-    if (!spaces.contains(read.current_space()))
-        add(read.current_space(), {std::string("currentSpace")},
-            InventoryIssueReason::uninitialized_instance);
-    if (const auto previous = read.previous_space(); previous && !spaces.contains(*previous))
-        add(*previous, {std::string("previousSpace")},
-            InventoryIssueReason::uninitialized_instance);
-
-    constexpr auto absent = std::numeric_limits<std::size_t>::max();
-    std::vector<bool> settled(read.item_count()), cycle(read.item_count());
-    std::vector<std::size_t> positions(read.item_count(), absent), path;
-    for (const auto root : roots) {
-        path.clear();
-        auto owner = root;
-        while (owner != absent && !settled[owner]) {
-            if (positions[owner] != absent) {
-                for (auto position = positions[owner]; position < path.size(); ++position)
-                    cycle[path[position]] = true;
-                break;
-            }
-            positions[owner] = path.size();
-            path.push_back(owner);
-            const auto next = owners.find(read.item(owner).space());
-            owner = next == owners.end() ? absent : next->second;
+    for (std::size_t i = 0; i < read.item_count(); ++i) {
+        const auto &item = read.item(i);
+        const auto *definition = config.item(item.item_uid);
+        for (std::size_t j = 0; j < read.counter_count(i); ++j) {
+            const auto &receipt = read.counter(i, j);
+            if (!config.has_counter(receipt.uid) || !receipt.state.is_valid())
+                result.issues.emplace_back(CounterStateIssue{
+                    item.id, receipt.uid.value,
+                    config.has_counter(receipt.uid) ? CounterStateIssueReason::invalid
+                                                    : CounterStateIssueReason::unexpected});
+            for (std::size_t k = 0; k < j; ++k)
+                if (read.counter(i, k).uid == receipt.uid)
+                    invalid("Counter receipt UID is duplicated.");
         }
-        for (const auto member : path) {
-            settled[member] = true;
-            positions[member] = absent;
-        }
-    }
-    for (std::size_t index = 0; index < read.item_count(); ++index) {
-        const auto item = read.item(index);
-        auto location_path = [&] {
-            return std::vector<RuntimeIssuePathPart>{std::string("items"), index,
-                                                     std::string("location"), std::string("space")};
-        };
-        if (!spaces.contains(item.space()))
-            add(item.space(), location_path(), InventoryIssueReason::uninitialized_instance,
-                item.id());
-        if (cycle[index] && !directly_contained[index])
-            add(item.space(), location_path(), InventoryIssueReason::self_contained, item.id());
-    }
-}
-
-template <typename ItemRead>
-void check_schedule(const ItemRead &item, const ItemDefinition &source, const GameConfig &config,
-                    RuntimeCheckResult &result) {
-    if (!source.intervals)
-        throw EngineError(ErrorCode::invalid_runtime,
-                          "The Item's Interval definitions are invalid.");
-    const auto &intervals = *source.intervals;
-    bool invalid_phase = item.has_schedule() && item.schedule_count() != intervals.size();
-    for (const auto &interval : intervals) {
-        if (!interval.uid || !interval.interval_ms)
-            throw EngineError(ErrorCode::invalid_runtime,
-                              "The Item's Interval definitions are invalid.");
-        // Every authored UID/period is admitted even after phase failure is known.
-        if (!invalid_phase && item.has_schedule()) {
+        if (!definition)
+            throw std::logic_error("Validated Item definition disappeared.");
+        const auto &timers = read_prepared(definition->intervals, config);
+        bool invalid_phase = read.has_schedule(i) && read.schedule_count(i) != timers.size();
+        for (const auto &timer : timers) {
+            const auto uid = read_prepared(timer.uid, config);
+            const auto period = read_prepared(timer.interval_ms, config);
+            if (period < 100 || period > max_runtime_id)
+                invalid("Interval period is outside its domain.");
+            if (!read.has_schedule(i))
+                continue;
             bool found = false;
-            for (std::size_t offset = 0; offset < item.schedule_count(); ++offset) {
-                const auto receipt = item.schedule(offset);
-                if (receipt.uid != config.symbols().text(*interval.uid))
-                    continue;
-                found = true;
-                invalid_phase = receipt.remaining_ms == 0 ||
-                                receipt.remaining_ms > max_safe_integer ||
-                                receipt.remaining_ms > *interval.interval_ms ||
-                                receipt.pulse_sequence > max_safe_integer;
-                break;
-            }
+            for (std::size_t j = 0; j < read.schedule_count(i); ++j)
+                if (read.schedule(i, j).uid == uid) {
+                    if (found)
+                        invalid_phase = true;
+                    found = true;
+                    const auto remaining = read.schedule(i, j).remaining_ms;
+                    if (!remaining || remaining > period)
+                        invalid_phase = true;
+                }
             if (!found)
                 invalid_phase = true;
         }
+        if (timers.empty() && read.has_schedule(i))
+            result.issues.emplace_back(
+                ItemScheduleIssue{item.id, ScheduleIssueReason::unexpected_state});
+        else if (!timers.empty() && !read.has_schedule(i))
+            result.issues.emplace_back(
+                ItemScheduleIssue{item.id, ScheduleIssueReason::missing_state});
+        else if (invalid_phase)
+            result.issues.emplace_back(
+                ItemScheduleIssue{item.id, ScheduleIssueReason::invalid_phase});
     }
-    std::optional<ScheduleIssueReason> reason;
-    if (intervals.empty() && item.has_schedule())
-        reason = ScheduleIssueReason::unexpected_state;
-    else if (!intervals.empty() && !item.has_schedule())
-        reason = ScheduleIssueReason::missing_state;
-    else if (invalid_phase)
-        reason = ScheduleIssueReason::invalid_phase;
-    if (reason)
-        result.issues.emplace_back(ItemScheduleIssue{std::string(item.id()), *reason});
-}
-
-template <typename Read>
-void check_jobs(const Read &read, const GameConfig &config, RuntimeCheckResult &result) {
-    if (read.job_count() == 0)
-        return;
-    std::unordered_map<std::string_view, std::size_t> owners, first_jobs, owner_groups;
-    for (std::size_t index = 0; index < read.item_count(); ++index)
-        owners.emplace(read.item(index).id(), index);
-    std::vector<std::vector<std::size_t>> groups;
-    for (std::size_t index = 0; index < read.job_count(); ++index) {
-        const auto job = read.job(index);
-        first_jobs.emplace(job.id, index);
-        const auto [position, inserted] = owner_groups.emplace(job.owner_item_id, groups.size());
-        if (inserted)
-            groups.emplace_back();
-        groups[position->second].push_back(index);
+    for (std::size_t i = 0; i < read.atmosphere_count(); ++i) {
+        const auto &value = read.atmosphere(i);
+        if (!scratch.find_role(value.space, Role::space) ||
+            !config.atmosphere(value.atmosphere_uid) ||
+            (value.from_atmosphere_uid.present() &&
+             (!config.atmosphere(value.from_atmosphere_uid) || !std::isfinite(value.duration) ||
+              value.duration <= 0 || value.duration > 1440 || !std::isfinite(value.elapsed) ||
+              value.elapsed < 0 || value.elapsed >= value.duration)))
+            result.issues.emplace_back(AtmosphereStateIssue{value.space});
+        for (std::size_t j = 0; j < i; ++j)
+            if (read.atmosphere(j).space == value.space)
+                invalid("Atmosphere Space is duplicated.");
     }
-    std::unordered_set<std::string_view> seen;
-    std::vector<RuntimeCheckIssue> owner_issues, line_issues, time_issues;
-    for (std::size_t index = 0; index < read.job_count(); ++index) {
-        const auto entry = read.job(index);
-        if (!seen.insert(entry.id).second)
-            result.issues.emplace_back(DuplicateJobIdIssue{std::string(entry.id)});
-        const auto job = read.job(first_jobs.at(entry.id));
-        std::optional<JobTimeIssueReason> reason;
-        if (job.duration_ms > max_safe_integer)
-            reason = JobTimeIssueReason::invalid_duration;
-        else if (job.remaining_ms > max_safe_integer)
-            reason = JobTimeIssueReason::invalid_remaining;
-        else if (job.remaining_ms > job.duration_ms)
-            reason = JobTimeIssueReason::remaining_exceeds_duration;
-        if (reason)
-            time_issues.emplace_back(JobTimeInvalidIssue{std::string(job.id), job.duration_ms,
-                                                         job.remaining_ms, *reason});
-        const auto owner = owners.find(entry.owner_item_id);
-        if (owner == owners.end()) {
-            owner_issues.emplace_back(
-                JobOwnerMissingIssue{std::string(entry.id), std::string(entry.owner_item_id)});
-            continue;
-        }
-        const auto &source = definition(config, read.item(owner->second).uid());
-        if (!source.production ||
-            !source.production->line(find_symbol(config, entry.production_uid)))
-            line_issues.emplace_back(JobLineMissingIssue{std::string(entry.id),
-                                                         std::string(entry.owner_item_id),
-                                                         std::string(entry.production_uid)});
-    }
-    for (auto &issue : owner_issues)
-        result.issues.push_back(std::move(issue));
-    for (const auto &group : groups) {
-        if (group.size() < 2)
-            continue;
-        JobOwnerMultipleActiveIssue issue{std::string(read.job(group.front()).owner_item_id), {}};
-        for (const auto index : group)
-            issue.job_ids.emplace_back(read.job(index).id);
-        result.issues.emplace_back(std::move(issue));
-    }
-    for (auto &issue : line_issues)
-        result.issues.push_back(std::move(issue));
-    for (auto &issue : time_issues)
-        result.issues.push_back(std::move(issue));
-}
-
-struct LocationKey {
-    std::string_view space;
-    Position position;
-    friend bool operator==(const LocationKey &, const LocationKey &) = default;
-};
-struct LocationHash {
-    std::size_t operator()(const LocationKey &key) const noexcept {
-        auto hash = std::hash<std::string_view>{}(key.space);
-        hash ^=
-            std::hash<std::uint64_t>{}(key.position.x) + 0x9e3779b9U + (hash << 6U) + (hash >> 2U);
-        hash ^=
-            std::hash<std::uint64_t>{}(key.position.y) + 0x9e3779b9U + (hash << 6U) + (hash >> 2U);
-        return hash;
-    }
-};
-template <typename Read>
-void check_locations(const Read &read, const GameConfig &config, RuntimeCheckResult &result) {
-    std::unordered_map<LocationKey, std::size_t, LocationHash> first;
-    std::map<std::size_t, std::vector<std::string>> conflicts;
-    for (std::size_t index = 0; index < read.item_count(); ++index) {
-        const auto item = read.item(index);
-        const auto [found, inserted] =
-            first.emplace(LocationKey{item.space(), item.position()}, index);
-        if (inserted)
-            continue;
-        const auto [group, fresh] = conflicts.try_emplace(found->second);
-        if (fresh)
-            group->second.emplace_back(read.item(found->second).id());
-        group->second.emplace_back(item.id());
-    }
-    for (auto &[index, ids] : conflicts) {
-        const auto item = read.item(index);
+    if (read.state.current_playlist_uid.present() &&
+        !config.has_playlist(read.state.current_playlist_uid))
         result.issues.emplace_back(
-            LocationOccupiedIssue{std::move(ids), {std::string(item.space()), item.position()}});
-    }
-    std::unordered_map<std::string_view, const SpaceDefinition *> geometry;
-    for (std::size_t index = 0; index < read.space_count(); ++index) {
-        const auto space = read.space(index);
-        geometry.emplace(space.id, config.space(find_symbol(config, space.uid)));
-    }
-    for (std::size_t index = 0; index < read.item_count(); ++index) {
-        const auto item = read.item(index);
-        const auto found = geometry.find(item.space());
-        if (found != geometry.end() && found->second &&
-            !found->second->geometry().is_cell(item.position()))
-            result.issues.emplace_back(LocationUnavailableIssue{
-                std::string(item.id()), {std::string(item.space()), item.position()}});
-    }
-}
-
-template <typename Read> void assert_model(const Read &read, const GameConfig &config) {
-    // A missing definition precedes every diagnostic category, including earlier
-    // Items' Counter receipts and the global Inventory relationships.
-    for (std::size_t index = 0; index < read.item_count(); ++index)
-        static_cast<void>(definition(config, read.item(index).uid()));
-    RuntimeCheckResult result;
-    for (std::size_t index = 0; index < read.item_count(); ++index) {
-        const auto item = read.item(index);
-        for (std::size_t offset = 0; offset < item.counter_count(); ++offset) {
-            const auto receipt = item.counter(offset);
-            std::optional<CounterStateIssueReason> reason;
-            if (!config.has_counter(find_symbol(config, receipt.uid)))
-                reason = CounterStateIssueReason::unexpected;
-            else if (!receipt.state.is_valid())
-                reason = CounterStateIssueReason::invalid;
-            if (reason)
+            CurrentPlaylistMissingIssue{read.state.current_playlist_uid.value});
+    for (std::size_t i = 0; i < read.job_count(); ++i) {
+        const auto &job = read.job(i);
+        const auto owner = scratch.find_role(job.owner_item_id, Role::item);
+        if (!owner)
+            result.issues.emplace_back(JobOwnerMissingIssue{job.id, job.owner_item_id});
+        else {
+            const auto *definition = config.item(read.item(*owner).item_uid);
+            if (!definition || !definition->production ||
+                !definition->production->line(job.production_uid))
                 result.issues.emplace_back(
-                    CounterStateIssue{std::string(item.id()), std::string(receipt.uid), *reason});
+                    JobLineMissingIssue{job.id, job.owner_item_id, job.production_uid.value});
         }
+        if (!scratch.insert_job_owner(job.owner_item_id, i))
+            invalid("Job owner has multiple active Jobs.");
+        if (job.duration_ms > max_runtime_id || job.remaining_ms > job.duration_ms)
+            result.issues.emplace_back(JobTimeInvalidIssue{
+                job.id, job.duration_ms, job.remaining_ms,
+                job.duration_ms > max_runtime_id ? JobTimeIssueReason::invalid_duration
+                                                 : JobTimeIssueReason::remaining_exceeds_duration});
     }
-    std::unordered_set<std::string_view> spaces;
-    for (std::size_t index = 0; index < read.space_count(); ++index)
-        spaces.insert(read.space(index).id);
-    for (std::size_t index = 0; index < read.atmosphere_count(); ++index) {
-        const auto value = read.atmosphere(index);
-        const bool invalid_transition =
-            value.from &&
-            (!config.atmosphere(find_symbol(config, *value.from)) ||
-             !std::isfinite(value.duration) || value.duration <= 0 || value.duration > 1440 ||
-             !std::isfinite(value.elapsed) || value.elapsed < 0 || value.elapsed >= value.duration);
-        if (!spaces.contains(value.space) || !config.atmosphere(find_symbol(config, value.uid)) ||
-            invalid_transition)
-            result.issues.emplace_back(AtmosphereStateIssue{std::string(value.space)});
-    }
-    if (const auto playlist = read.playlist();
-        playlist && !config.has_playlist(find_symbol(config, *playlist)))
-        result.issues.emplace_back(CurrentPlaylistMissingIssue{std::string(*playlist)});
-    check_inventories(read, config, result);
-    std::unordered_map<std::string_view, std::size_t> counts;
-    for (std::size_t index = 0; index < read.item_count(); ++index)
-        ++counts[read.item(index).id()];
-    for (std::size_t index = 0; index < read.item_count(); ++index) {
-        const auto id = read.item(index).id();
-        if (auto &count = counts.at(id); count > 1) {
-            result.issues.emplace_back(DuplicateItemIdIssue{std::string(id)});
-            count = 0;
+    std::map<std::size_t, std::vector<RuntimeId>> conflicts;
+    for (std::size_t i = 0; i < read.item_count(); ++i) {
+        const auto &item = read.item(i);
+        const auto position = read.position(i);
+        const auto first = scratch.insert_cell(item.space, position.x, position.y, i);
+        if (first != i) {
+            auto &ids = conflicts[first];
+            if (ids.empty())
+                ids.push_back(read.item(first).id);
+            ids.push_back(item.id);
         }
+        const auto row = scratch.find_role(item.space, Role::space);
+        if (!row)
+            invalid("Item Space is not initialized.");
+        const auto *geometry = config.space(read.space(*row).active_def);
+        if (!geometry || !geometry->geometry().is_cell(position))
+            result.issues.emplace_back(LocationUnavailableIssue{item.id, {item.space, position}});
     }
-    for (std::size_t index = 0; index < read.item_count(); ++index) {
-        const auto item = read.item(index);
-        check_schedule(item, definition(config, item.uid()), config, result);
-    }
-    check_jobs(read, config, result);
-    check_locations(read, config, result);
+    for (auto &[index, ids] : conflicts)
+        result.issues.emplace_back(
+            LocationOccupiedIssue{std::move(ids), {read.item(index).space, read.position(index)}});
     if (!result.issues.empty())
         throw EngineError::domain(DomainTag::runtime_invalid,
                                   {{"result", write_runtime_check_result(result)}},
                                   "The Game runtime is invalid.");
 }
-
 std::string_view reason_name(CounterStateIssueReason reason) {
     switch (reason) {
     case CounterStateIssueReason::invalid:
@@ -699,14 +398,185 @@ template <typename Issue> nlohmann::ordered_json write_issue(const Issue &issue)
 }
 
 } // namespace
+RuntimeValidationScratch::RuntimeValidationScratch(std::shared_ptr<RuntimeMemory> memory)
+    : memory_(validation_memory(std::move(memory))), roles_(memory_.get()),
+      job_owners_(memory_.get()), cells_(memory_.get()) {}
 
+void RuntimeValidationScratch::reset() noexcept {
+    std::ranges::fill(roles_, RoleBucket{});
+    std::ranges::fill(job_owners_, OwnerBucket{});
+    std::ranges::fill(cells_, CellBucket{});
+    role_count_ = owner_count_ = cell_count_ = 0;
+}
+std::size_t RuntimeValidationScratch::capacity_bytes() const noexcept {
+    return roles_.capacity() * sizeof(RoleBucket) + job_owners_.capacity() * sizeof(OwnerBucket) +
+           cells_.capacity() * sizeof(CellBucket);
+}
+void RuntimeValidationScratch::grow_roles() {
+    std::pmr::vector<RoleBucket> next(memory_.get());
+    next.resize(next_capacity(roles_.size(), next.max_size()));
+    for (const auto &entry : roles_) {
+        if (!entry.id)
+            continue;
+        auto slot = key_hash(entry.id) & (next.size() - 1);
+        auto remaining = next.size();
+        while (next[slot].id && remaining) {
+            --remaining;
+            slot = (slot + 1) & (next.size() - 1);
+        }
+        if (!remaining)
+            throw std::logic_error("Validation scratch rehash has no empty bucket.");
+        next[slot] = entry;
+    }
+    roles_.swap(next);
+}
+void RuntimeValidationScratch::grow_job_owners() {
+    std::pmr::vector<OwnerBucket> next(memory_.get());
+    next.resize(next_capacity(job_owners_.size(), next.max_size()));
+    for (const auto &entry : job_owners_) {
+        if (entry.ordinal == empty)
+            continue;
+        auto slot = key_hash(entry.owner) & (next.size() - 1);
+        auto remaining = next.size();
+        while (next[slot].ordinal != empty && remaining) {
+            --remaining;
+            slot = (slot + 1) & (next.size() - 1);
+        }
+        if (!remaining)
+            throw std::logic_error("Validation scratch rehash has no empty bucket.");
+        next[slot] = entry;
+    }
+    job_owners_.swap(next);
+}
+void RuntimeValidationScratch::grow_cells() {
+    std::pmr::vector<CellBucket> next(memory_.get());
+    next.resize(next_capacity(cells_.size(), next.max_size()));
+    for (const auto &entry : cells_) {
+        if (entry.ordinal == empty)
+            continue;
+        auto slot = cell_hash(entry.space, entry.x, entry.y) & (next.size() - 1);
+        auto remaining = next.size();
+        while (next[slot].ordinal != empty && remaining) {
+            --remaining;
+            slot = (slot + 1) & (next.size() - 1);
+        }
+        if (!remaining)
+            throw std::logic_error("Validation scratch rehash has no empty bucket.");
+        next[slot] = entry;
+    }
+    cells_.swap(next);
+}
+bool RuntimeValidationScratch::insert_role(std::uint64_t id, std::size_t ordinal, Role role) {
+    // Called only after the original positive/safe53 admission. Zero remains an
+    // empty bucket, while roles distinguish references from identity occurrences.
+    if (!id)
+        throw std::logic_error("Validation identity insertion requires a nonzero key.");
+    if (!roles_.empty()) {
+        auto slot = key_hash(id) & (roles_.size() - 1);
+        for (std::size_t remaining = roles_.size(); remaining; --remaining) {
+            if (!roles_[slot].id)
+                break;
+            if (roles_[slot].id == id)
+                return false;
+            slot = (slot + 1) & (roles_.size() - 1);
+        }
+    }
+    if (role_count_ == roles_.size() - roles_.size() / 4)
+        grow_roles();
+    auto slot = key_hash(id) & (roles_.size() - 1);
+    for (std::size_t remaining = roles_.size(); remaining; --remaining) {
+        if (!roles_[slot].id) {
+            roles_[slot] = {id, ordinal, role};
+            ++role_count_;
+            return true;
+        }
+        slot = (slot + 1) & (roles_.size() - 1);
+    }
+    throw std::logic_error("Validation identity table has no empty bucket.");
+}
+std::optional<std::size_t> RuntimeValidationScratch::find_role(std::uint64_t id,
+                                                               Role role) const noexcept {
+    if (!id || roles_.empty())
+        return std::nullopt;
+    auto slot = key_hash(id) & (roles_.size() - 1);
+    for (std::size_t remaining = roles_.size(); remaining; --remaining) {
+        const auto &entry = roles_[slot];
+        if (!entry.id)
+            return std::nullopt;
+        if (entry.id == id)
+            return entry.role == role ? std::optional{entry.ordinal} : std::nullopt;
+        slot = (slot + 1) & (roles_.size() - 1);
+    }
+    return std::nullopt;
+}
+bool RuntimeValidationScratch::insert_job_owner(std::uint64_t owner, std::size_t ordinal) {
+    if (!job_owners_.empty()) {
+        auto slot = key_hash(owner) & (job_owners_.size() - 1);
+        for (std::size_t remaining = job_owners_.size(); remaining; --remaining) {
+            const auto &entry = job_owners_[slot];
+            if (entry.ordinal == empty)
+                break;
+            if (entry.owner == owner)
+                return false;
+            slot = (slot + 1) & (job_owners_.size() - 1);
+        }
+    }
+    if (owner_count_ == job_owners_.size() - job_owners_.size() / 4)
+        grow_job_owners();
+    auto slot = key_hash(owner) & (job_owners_.size() - 1);
+    for (std::size_t remaining = job_owners_.size(); remaining; --remaining) {
+        if (job_owners_[slot].ordinal == empty) {
+            job_owners_[slot] = {owner, ordinal};
+            ++owner_count_;
+            return true;
+        }
+        slot = (slot + 1) & (job_owners_.size() - 1);
+    }
+    throw std::logic_error("Validation Job owner table has no empty bucket.");
+}
+std::size_t RuntimeValidationScratch::insert_cell(std::uint64_t space, std::uint64_t x,
+                                                  std::uint64_t y, std::size_t ordinal) {
+    if (!cells_.empty()) {
+        auto slot = cell_hash(space, x, y) & (cells_.size() - 1);
+        for (std::size_t remaining = cells_.size(); remaining; --remaining) {
+            const auto &entry = cells_[slot];
+            if (entry.ordinal == empty)
+                break;
+            if (entry.space == space && entry.x == x && entry.y == y)
+                return entry.ordinal;
+            slot = (slot + 1) & (cells_.size() - 1);
+        }
+    }
+    if (cell_count_ == cells_.size() - cells_.size() / 4)
+        grow_cells();
+    auto slot = cell_hash(space, x, y) & (cells_.size() - 1);
+    for (std::size_t remaining = cells_.size(); remaining; --remaining) {
+        if (cells_[slot].ordinal == empty) {
+            cells_[slot] = {space, x, y, ordinal};
+            ++cell_count_;
+            return ordinal;
+        }
+        slot = (slot + 1) & (cells_.size() - 1);
+    }
+    throw std::logic_error("Validation cell table has no empty bucket.");
+}
 void assert_valid(const RuntimeState &state, const GameConfig &config) {
-    if (&state.symbols() != &config.symbols())
-        throw std::invalid_argument("Runtime validation requires its Config symbol owner");
-    assert_model(NativeRead{state}, config);
+    RuntimeValidationScratch scratch(config.memory());
+    assert_valid(state, config, scratch);
 }
 void assert_valid(const DecodedState &state, const GameConfig &config) {
-    assert_model(DecodedRead{state}, config);
+    RuntimeValidationScratch scratch(config.memory());
+    assert_valid(state, config, scratch);
+}
+void assert_valid(const RuntimeState &state, const GameConfig &config,
+                  RuntimeValidationScratch &scratch) {
+    if (&state.config() != &config)
+        invalid("Runtime and Config ownership differs.");
+    assert_model(NativeRead{state}, config, scratch);
+}
+void assert_valid(const DecodedState &state, const GameConfig &config,
+                  RuntimeValidationScratch &scratch) {
+    assert_model(DecodedRead{state}, config, scratch);
 }
 nlohmann::ordered_json write_runtime_check_result(const RuntimeCheckResult &result) {
     auto issues = nlohmann::ordered_json::array();
@@ -714,5 +584,4 @@ nlohmann::ordered_json write_runtime_check_result(const RuntimeCheckResult &resu
         issues.push_back(std::visit([](const auto &value) { return write_issue(value); }, issue));
     return {{"issues", std::move(issues)}};
 }
-
 } // namespace serakki

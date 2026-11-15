@@ -5,12 +5,13 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 export namespace readItemLineControlEnabledFx {
 	export interface Props {
-		readonly ownerItemId: IdSchema.Type;
+		readonly ownerItemId: RuntimeIdSchema.Type;
 		readonly productionUid: IdSchema.Type;
-		readonly jobId?: IdSchema.Type;
+		readonly jobId?: RuntimeIdSchema.Type;
 	}
 }
 

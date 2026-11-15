@@ -10,16 +10,15 @@ const previous = {
 		{
 			...base.items[0],
 			schedule: {
-				phase: {
+				[6001]: {
 					remainingMs: 1_000,
-					pulseSequence: 0,
 				},
 			},
 			item: {
 				...base.items[0].item,
 				interval: [
 					{
-						uid: "phase",
+						uid: 6001,
 						intervalMs: 8000,
 						type: "sequence",
 						outcome: [],
@@ -35,13 +34,11 @@ it("reads the whole terminal snapshot without reconstructing it from the previou
 	const final = {
 		...owner,
 		schedule: {
-			phase: {
+			[6001]: {
 				remainingMs: 100,
-				pulseSequence: 1,
 			},
 		},
-		revision: "terminal-revision",
-		interactionSequence: 7,
+		revision: 9001,
 		item: {
 			...owner.item,
 			description: "Final authored description",
@@ -49,15 +46,20 @@ it("reads the whole terminal snapshot without reconstructing it from the previou
 	};
 	const transition = CommittedTransitionSchema.parse({
 		sequence: 1,
+		random: [
+			1,
+			2,
+			3,
+			4,
+		],
 		previousRuntime: {
 			...previous,
 			items: [
 				{
 					...owner,
 					schedule: {
-						phase: {
+						[6001]: {
 							remainingMs: 5_000,
-							pulseSequence: 0,
 						},
 					},
 				},
@@ -77,5 +79,5 @@ it("reads the whole terminal snapshot without reconstructing it from the previou
 	expect(readItemDetailRemovalFn(transition, owner.id)).toMatchObject({
 		snapshot: final,
 	});
-	expect(readItemDetailRemovalFn(transition, "another-instance")).toBeUndefined();
+	expect(readItemDetailRemovalFn(transition, 999991)).toBeUndefined();
 });

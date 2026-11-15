@@ -1,11 +1,10 @@
 import { startFx } from "~/game-start/fx/startFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
@@ -13,54 +12,32 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
-const lineUid = "line:forge:run";
+const lineUid = U.line;
 
-const prepareOwnerFx = Effect.fn("prepareOwnerFx")(function* ({
-	id,
-	y,
-}: {
-	readonly id: string;
-	readonly y: number;
-}) {
+const prepareOwnerFx = Effect.fn("prepareOwnerFx")(function* ({ y }: { readonly y: number }) {
 	const owner = yield* spawnItemFx({
-		id: `runtime:forge:${id}`,
-		itemUid: "forge",
-		location: {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			position: {
-				x: 0,
-				y,
-			},
+		itemUid: U.forge,
+		spaceUid: U.home,
+		position: {
+			x: 0,
+			y,
 		},
 	});
-	for (let index = 0; index < 3; index += 1) {
+	for (let index = 0; index < 3; index += 1)
 		yield* spawnItemFx({
-			id: `runtime:water:${id}:${index}`,
-			itemUid: "water",
-			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				position: {
-					x: index + 1,
-					y,
-				},
-			},
-		});
-	}
-	yield* spawnItemFx({
-		id: `runtime:tool:${id}`,
-		itemUid: "tool",
-		location: {
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
+			itemUid: U.water,
+			spaceUid: U.home,
 			position: {
-				x: 4,
+				x: index + 1,
 				y,
 			},
+		});
+	yield* spawnItemFx({
+		itemUid: U.tool,
+		spaceUid: U.home,
+		position: {
+			x: 4,
+			y,
 		},
 	});
 	return owner;
@@ -93,7 +70,6 @@ describe("GameSession Speed up admission", () => {
 			const first = await Effect.runPromise(
 				session.runFx(
 					prepareOwnerFx({
-						id: "first",
 						y: 0,
 					}),
 				),
@@ -101,7 +77,6 @@ describe("GameSession Speed up admission", () => {
 			const second = await Effect.runPromise(
 				session.runFx(
 					prepareOwnerFx({
-						id: "second",
 						y: 1,
 					}),
 				),
@@ -130,12 +105,12 @@ describe("GameSession Speed up admission", () => {
 				session
 					.getSnapshotFn()
 					.jobs.map(({ ownerItemId }) => ownerItemId)
-					.sort(),
+					.sort((a, b) => a - b),
 			).toEqual(
 				[
 					first.id,
 					second.id,
-				].sort(),
+				].sort((a, b) => a - b),
 			);
 
 			await Effect.runPromise(

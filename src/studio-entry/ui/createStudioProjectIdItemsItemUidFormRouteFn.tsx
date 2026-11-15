@@ -1,3 +1,4 @@
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { match, P } from "ts-pattern";
 import { createFileRoute } from "@tanstack/react-router";
 import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
@@ -17,11 +18,11 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 		readonly defaultTitle?: string;
 		readonly enable?: OptionalCapability;
 		readonly create?: boolean;
-		readonly ruleSetUid?: string;
-		readonly conditionUid?: string;
-		readonly counterUid?: string;
-		readonly intervalUid?: string;
-		readonly productionUid?: string;
+		readonly ruleSetUid?: number;
+		readonly conditionUid?: number;
+		readonly counterUid?: number;
+		readonly intervalUid?: number;
+		readonly productionUid?: number;
 		readonly input?: number;
 		readonly rule?: number;
 		readonly interaction?: number;
@@ -29,7 +30,7 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 		readonly outcomeSet?: number;
 		readonly outcomeRoll?: number;
 		readonly outcomeIndex?: number;
-		readonly resourceUid?: string;
+		readonly resourceUid?: number;
 	}
 	return createFileRoute(routeId)({
 		validateSearch: (search): StudioItemFormSearch => ({
@@ -39,11 +40,11 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 				.with(P.union("apply", "receive", "interval", "production"), (value) => value)
 				.otherwise(() => undefined),
 			create: search.create === true ? true : undefined,
-			ruleSetUid: readTextFn(search.ruleSetUid),
-			conditionUid: readTextFn(search.conditionUid),
-			counterUid: readTextFn(search.counterUid),
-			intervalUid: readTextFn(search.intervalUid),
-			productionUid: readTextFn(search.productionUid),
+			ruleSetUid: IdSchema.safeParse(search.ruleSetUid).data,
+			conditionUid: IdSchema.safeParse(search.conditionUid).data,
+			counterUid: IdSchema.safeParse(search.counterUid).data,
+			intervalUid: IdSchema.safeParse(search.intervalUid).data,
+			productionUid: IdSchema.safeParse(search.productionUid).data,
 			input: readIndexFn(search.input),
 			rule: readIndexFn(search.rule),
 			interaction: readIndexFn(search.interaction),
@@ -53,7 +54,7 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 			outcomeSet: readIndexFn(search.outcomeSet),
 			outcomeRoll: readIndexFn(search.outcomeRoll),
 			outcomeIndex: readIndexFn(search.outcomeIndex),
-			resourceUid: readTextFn(search.resourceUid),
+			resourceUid: IdSchema.safeParse(search.resourceUid).data,
 		}),
 	});
 };

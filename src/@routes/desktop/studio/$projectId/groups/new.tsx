@@ -1,7 +1,19 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
-export const Route = createFileRoute("/desktop/studio/$projectId/groups/new")({}).lazy(async () => {
+import { createStudioUidFx } from "~/authoring-session/fx/createStudioUidFx";
+export const Route = createFileRoute("/desktop/studio/$projectId/groups/new")({
+	loader: ({ context, params, abortController }) =>
+		createClientOnlyFn(() =>
+			context.rendererRuntime.runPromise(createStudioUidFx(params.projectId), {
+				signal: abortController.signal,
+			}),
+		)(),
+}).lazy(async () => {
 	const { StudioGroupForm } = await import("~/group-authoring/ui/StudioGroupForm");
 	return createLazyRoute("/desktop/studio/$projectId/groups/new")({
-		component: () => <StudioGroupForm />,
+		component: () => {
+			const seed = Route.useLoaderData();
+			return seed === undefined ? null : <StudioGroupForm newUid={seed} />;
+		},
 	});
 });

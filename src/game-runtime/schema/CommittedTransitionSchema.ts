@@ -3,6 +3,7 @@ import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 
 import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
 
 /**
  * The single publication unit owned by the runtime store.
@@ -16,6 +17,7 @@ export const CommittedTransitionSchema = z
 		sequence: z.number().int().nonnegative(),
 		previousRuntime: RuntimeSchema.nullable(),
 		runtime: RuntimeSchema,
+		random: GameRandomStateSchema,
 		events: z.array(GameEventSchema),
 		simulationElapsedMs: z
 			.number()

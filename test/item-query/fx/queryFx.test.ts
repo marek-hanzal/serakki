@@ -1,36 +1,39 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import type { DistanceSchema } from "~/item-location/schema/DistanceSchema";
 import { queryFx } from "~/item-query/fx/queryFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import { boardFn, itemFn, runtimeFn, query } from "./queryFx.snapshot.test/fixture";
+import {
+	boardFn,
+	itemFn,
+	runtimeFn,
+	query,
+	QueryRuntimeIds,
+} from "./queryFx.snapshot.test/fixture";
 
 it("combines Close and Near without Self or other Spaces and preserves exact rings and Far", () => {
 	const snapshot = runtimeFn([
-		itemFn("origin", boardFn(0)),
-		itemFn("close", boardFn(1)),
-		itemFn("close-diagonal", {
+		itemFn(11, boardFn(0)),
+		itemFn(12, boardFn(1)),
+		itemFn(13, {
 			...boardFn(1),
 			position: {
 				x: 1,
 				y: 1,
 			},
 		}),
-		itemFn("near", boardFn(2)),
-		itemFn("near-diagonal", {
+		itemFn(14, boardFn(2)),
+		itemFn(15, {
 			...boardFn(2),
 			position: {
 				x: 2,
 				y: 2,
 			},
 		}),
-		itemFn("far", boardFn(3)),
-		itemFn("other-space", {
+		itemFn(16, boardFn(3)),
+		itemFn(17, {
 			...boardFn(1),
-			space: readSpaceInstanceIdFn({
-				spaceUid: "remote",
-			}),
+			space: QueryRuntimeIds.away,
 		}),
 	]);
 	const result = Effect.runSync(
@@ -59,36 +62,36 @@ it("combines Close and Near without Self or other Spaces and preserves exact rin
 	);
 	expect(result).toEqual({
 		self: [
-			"origin",
+			11,
 		],
 		any: [
-			"origin",
-			"close",
-			"close-diagonal",
-			"near",
-			"near-diagonal",
-			"far",
+			11,
+			12,
+			13,
+			14,
+			15,
+			16,
 		],
 		close: [
-			"close",
-			"close-diagonal",
+			12,
+			13,
 		],
 		nearClose: [
-			"close",
-			"close-diagonal",
-			"near",
-			"near-diagonal",
+			12,
+			13,
+			14,
+			15,
 		],
 		near: [
-			"near",
-			"near-diagonal",
+			14,
+			15,
 		],
 		far: [
-			"close",
-			"close-diagonal",
-			"near",
-			"near-diagonal",
-			"far",
+			12,
+			13,
+			14,
+			15,
+			16,
 		],
 	});
 });

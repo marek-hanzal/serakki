@@ -59,7 +59,7 @@ export const StudioArtworkDeleteSection = ({
 	const blocked = controller.blockers.length > 0;
 	const title =
 		controller.project.resources.find((resource) => resource.uid === resourceUid)?.title ??
-		resourceUid;
+		String(resourceUid);
 	return (
 		<>
 			<StudioDeleteSection

@@ -1,6 +1,10 @@
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
-import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
+import {
+	JobTestUids as U,
+	createJobTestConfig,
+	jobTestResources,
+} from "~test/production-job/support/jobTestConfig";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -56,14 +60,14 @@ it("transfers a Line between Items against the final candidate with one commit, 
 	const { before, client, config, repository, notifyFn, callFn, readFn } = await setupFn();
 	const localLogic = {
 		conditions: [
-			...config.items.forge.conditions,
+			...config.items[U.forge].conditions,
 			{
-				uid: "local-ready",
+				uid: 6001,
 				title: "Local ready",
 				root: {
 					type: "group" as const,
 					operator: "and" as const,
-					uid: "local-ready",
+					uid: 6002,
 					title: "Local ready",
 					children: [
 						{
@@ -79,19 +83,19 @@ it("transfers a Line between Items against the final candidate with one commit, 
 			},
 		],
 	};
-	const originalProduction = config.items.forge.production;
+	const originalProduction = config.items[U.forge].production;
 	if (originalProduction === undefined) throw new Error("Missing Production fixture.");
 	const production = {
 		...originalProduction,
 		lines: originalProduction.lines.map((line) => ({
 			...line,
-			available: "local-ready",
+			available: 6001,
 		})),
 	};
 	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
 	const response = await callFn([
 		{
-			itemUid: "water",
+			itemUid: U.water,
 			patch: {
 				title: "Changed water",
 				description: null,
@@ -100,9 +104,10 @@ it("transfers a Line between Items against the final candidate with one commit, 
 			},
 		},
 		{
-			itemUid: "forge",
+			itemUid: U.forge,
 			patch: {
 				production: null,
+				conditions: [],
 			},
 		},
 	]);
@@ -112,15 +117,16 @@ it("transfers a Line between Items against the final candidate with one commit, 
 	expect(notifyFn).toHaveBeenCalledExactlyOnceWith(before.projectId);
 	const after = await readFn();
 	expect(after?.revision).toBeGreaterThan(before.revision);
-	expect(after?.config.itemById.get("forge")?.production).toBeUndefined();
-	expect(after?.config.itemById.get("water")).toEqual({
-		...before.config.itemById.get("water"),
+	expect(after?.config.itemById.get(U.forge)?.production).toBeUndefined();
+	expect(after?.config.itemById.get(U.forge)?.conditions).toEqual([]);
+	expect(after?.config.itemById.get(U.water)).toEqual({
+		...before.config.itemById.get(U.water),
 		title: "Changed water",
 		description: undefined,
 		...localLogic,
 		production,
 	});
-	expect(after?.config.itemById.get("tool")).toEqual(before.config.itemById.get("tool"));
+	expect(after?.config.itemById.get(U.tool)).toEqual(before.config.itemById.get(U.tool));
 	expect(response.structuredContent).toMatchObject({
 		token: await readMcpProjectTokenFn(client),
 	});
@@ -128,7 +134,7 @@ it("transfers a Line between Items against the final candidate with one commit, 
 		(
 			await callFn([
 				{
-					itemUid: "tool",
+					itemUid: U.tool,
 					patch: {
 						title: "Stale",
 					},
@@ -141,7 +147,7 @@ it("transfers a Line between Items against the final candidate with one commit, 
 
 it("rejects a batch whose read was overtaken by a repository save", async () => {
 	const { before, repository, notifyFn, callFn, readFn } = await setupFn();
-	const tool = before.config.itemById.get("tool");
+	const tool = before.config.itemById.get(U.tool);
 	if (tool === undefined) throw new Error("Missing fixture Item.");
 	await Effect.runPromise(
 		repository.upsertItemFx({
@@ -155,13 +161,13 @@ it("rejects a batch whose read was overtaken by a repository save", async () => 
 	);
 	const response = await callFn([
 		{
-			itemUid: "water",
+			itemUid: U.water,
 			patch: {
 				title: "Must not save",
 			},
 		},
 		{
-			itemUid: "tool",
+			itemUid: U.tool,
 			patch: {
 				title: "Must not overwrite",
 			},
@@ -173,25 +179,25 @@ it("rejects a batch whose read was overtaken by a repository save", async () => 
 	});
 	expect(notifyFn).not.toHaveBeenCalled();
 	const after = await readFn();
-	expect(after?.config.itemById.get("tool")?.title).toBe("Concurrent");
-	expect(after?.config.itemById.get("water")).toEqual(before.config.itemById.get("water"));
+	expect(after?.config.itemById.get(U.tool)?.title).toBe("Concurrent");
+	expect(after?.config.itemById.get(U.water)).toEqual(before.config.itemById.get(U.water));
 });
 
 it("rejects a Move hidden in a participant's weighted roll before publishing any batch change", async () => {
 	const { before, notifyFn, callFn, readFn } = await setupFn();
 	const response = await callFn([
 		{
-			itemUid: "tool",
+			itemUid: U.tool,
 			patch: {
 				title: "Must not save",
 			},
 		},
 		{
-			itemUid: "water",
+			itemUid: U.water,
 			patch: {
 				interactions: [
 					{
-						uid: "contact",
+						uid: 6003,
 						on: "receive",
 						selector: {
 							type: "any",

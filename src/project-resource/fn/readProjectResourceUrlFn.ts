@@ -2,7 +2,7 @@ export namespace readProjectResourceUrlFn {
 	export interface Props {
 		readonly apiBaseUrl: string;
 		readonly projectId: string;
-		readonly resourceUid: string;
+		readonly resourceUid: number;
 		readonly version: string;
 		readonly body?: "pack";
 	}

@@ -3,7 +3,6 @@ import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readBoardGeometryFn } from "~/game-runtime/fn/readBoardGeometryFn";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 
 const symbolFn = (index: number) => {
 	let symbol = "";
@@ -20,18 +19,11 @@ export const readBoardSnapshotTextFn = ({
 }: {
 	readonly config: GameConfig;
 	readonly runtime: RuntimeSchema.Type;
-	readonly space: string;
+	readonly space: number;
 }) => {
 	const items = runtime.items.filter((item) => item.location.space === space);
-	if (!Object.hasOwn(runtime.spaceUidByInstance, space))
-		return config.spaces.some(
-			({ uid }) =>
-				readSpaceInstanceIdFn({
-					spaceUid: uid,
-				}) === space,
-		)
-			? `Space instance ${readSingleLineValueFn(space)} has not been initialized.`
-			: `Space instance ${readSingleLineValueFn(space)} does not exist in this Board runtime.`;
+	if (!runtime.spaces.some((row) => row.id === space))
+		return `Space instance ${readSingleLineValueFn(space)} does not exist in this Board runtime.`;
 	const size = readBoardGeometryFn({
 		config,
 		runtime,
@@ -57,7 +49,7 @@ export const readBoardSnapshotTextFn = ({
 	const lines = [
 		`Space: ${readSingleLineValueFn(space)} (active${space === runtime.currentSpace ? ", current" : ""})`,
 		`Board: ${size.width} × ${size.height}; playable: ${size.width * size.height - size.mask.length}; occupied: ${items.length}`,
-		`Space: ${readSingleLineValueFn(runtime.spaceUidByInstance[space] ?? "none")}`,
+		`Space: ${readSingleLineValueFn(runtime.spaces.find((row) => row.id === space)?.activeDef ?? "none")}`,
 		"Map: each cell contains one symbol. Column headers are x, row headers are y; (0,0) is the top-left cell. X increases right, Y increases down.",
 		`${"x".padStart(rowWidth)}  ${Array.from(
 			{

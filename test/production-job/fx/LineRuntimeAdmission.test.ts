@@ -1,9 +1,13 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import { ValidationTestUids } from "~test/game-config-validation/support/gameValidationTestSource";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { createLineRuntimeAdmissionConfigFx } from "~test/production-job/fx/LineRuntimeAdmission.test/fixture";
+import {
+	createLineRuntimeAdmissionConfigFx,
+	LineRuntimeAdmissionTestUids as U,
+} from "~test/production-job/fx/LineRuntimeAdmission.test/fixture";
 import { startFx } from "~/game-start/fx/startFx";
 import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
 import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
@@ -11,7 +15,6 @@ import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 
@@ -22,47 +25,35 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 		Effect.gen(function* () {
 			const started = yield* startFx();
 			const ownerItemId = started.items[0]!.id;
-			yield* spawnItemFx({
-				id: "runtime:water",
-				itemUid: "water",
-				location: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "initial",
-					}),
-					position: {
-						x: 2,
-						y: 0,
-					},
+			const water = yield* spawnItemFx({
+				itemUid: U.water,
+				spaceUid: ValidationTestUids.initialSpace,
+				position: {
+					x: 2,
+					y: 0,
 				},
 			});
 			const job = yield* startProductionLineFx({
 				ownerItemId,
-				productionUid: "line:bounded",
+				productionUid: U.line,
 			});
 			yield* spawnItemFx({
-				id: "runtime:modifier",
-				itemUid: "modifier",
-				location: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "initial",
-					}),
-					position: {
-						x: 1,
-						y: 0,
-					},
+				itemUid: U.modifier,
+				spaceUid: ValidationTestUids.initialSpace,
+				position: {
+					x: 1,
+					y: 0,
 				},
 			});
 			const transitions = yield* CommittedTransitionsFx;
 			const before = yield* transitions.read;
 			const beforeBytes = encodeSerakkiSaveFn({
 				version: "1.0",
-				state: fromRuntimeFn({
-					runtime: before.runtime,
-				}),
+				checkpoint: yield* (yield* RuntimeStoreFx).readCheckpoint,
 			});
 			const run = yield* resolveLineRunFx({
 				ownerItemId,
-				productionUid: "line:bounded",
+				productionUid: U.line,
 				runtime: before.runtime,
 			});
 			expect(run.runtimeMs).toBe(1000);
@@ -72,7 +63,7 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 			const admission = yield* Effect.result(
 				startProductionLineFx({
 					ownerItemId,
-					productionUid: "line:bounded",
+					productionUid: U.line,
 				}),
 			);
 			expect(Result.isFailure(admission)).toBe(true);
@@ -83,7 +74,7 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 			const direct = yield* Effect.result(
 				startLineRuntimeFx({
 					ownerItemId,
-					productionUid: "line:bounded",
+					productionUid: U.line,
 					runtime: before.runtime,
 				}),
 			);
@@ -95,9 +86,7 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 			expect(yield* transitions.read).toBe(before);
 			const blockedBytes = encodeSerakkiSaveFn({
 				version: "1.0",
-				state: fromRuntimeFn({
-					runtime: yield* readRuntimeFx(),
-				}),
+				checkpoint: yield* (yield* RuntimeStoreFx).readCheckpoint,
 			});
 			expect(blockedBytes).toEqual(beforeBytes);
 			yield* decodeSerakkiSaveFx(blockedBytes);
@@ -124,7 +113,7 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 					remainingMs: 1000,
 				},
 			]);
-			expect(admitted.items.find((item) => item.id === "runtime:water")).toBeUndefined();
+			expect(admitted.items.find((item) => item.id === water.id)).toBeUndefined();
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
@@ -138,9 +127,7 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 			yield* decodeSerakkiSaveFx(
 				encodeSerakkiSaveFn({
 					version: "1.0",
-					state: fromRuntimeFn({
-						runtime: recovered,
-					}),
+					checkpoint: yield* (yield* RuntimeStoreFx).readCheckpoint,
 				}),
 			);
 		}).pipe(

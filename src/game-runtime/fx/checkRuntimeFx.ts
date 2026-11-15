@@ -55,7 +55,7 @@ const readCheckScopeFx = (
 		const previous = baseline.runtime;
 		let sameIds = previous.items.length === runtime.items.length;
 		let sameDefinitions = sameIds;
-		let sameLocations = sameIds && previous.spaceUidByInstance === runtime.spaceUidByInstance;
+		let sameLocations = sameIds && previous.spaces === runtime.spaces;
 		let sameInventories =
 			sameLocations &&
 			previous.currentSpace === runtime.currentSpace &&
@@ -84,9 +84,7 @@ const readCheckScopeFx = (
 				continue;
 			}
 			if (before.item !== item.item) sameDefinitions = false;
-			if (before.inventories !== item.inventories) sameInventories = false;
 			// Definition, Inventory and location reuse have separate immutable-input proofs.
-			// biome-ignore lint/plugin/review-if-heavy-block: These independent immutable-input guards establish different validation proofs, not variants of one decision.
 			if (before.location === item.location) continue;
 			if (before.location.space !== item.location.space) sameInventories = false;
 			sameLocations = false;
@@ -216,7 +214,7 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 	const sameAtmospheres =
 		previous !== undefined &&
 		previous.atmosphereBySpace === runtime.atmosphereBySpace &&
-		previous.spaceUidByInstance === runtime.spaceUidByInstance;
+		previous.spaces === runtime.spaces;
 	const itemIdIssues = scope.sameIds ? [] : checkRuntimeItemIdsFn(runtime);
 	// Paid work stays valid only while its exact array, owner identities and recipes stay proven.
 	const jobIssues =
@@ -248,7 +246,7 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 						.filter(([space, state]) => {
 							if (
 								!AtmosphereStateBySpaceSchema.valueType.safeParse(state).success ||
-								!Object.hasOwn(runtime.spaceUidByInstance, space) ||
+								!runtime.spaces.some(({ id }) => id === Number(space)) ||
 								!config.atmospheres.some((a) => a.uid === state.atmosphereUid)
 							)
 								return true;
@@ -261,7 +259,7 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 						})
 						.map(([space]) => ({
 							type: RuntimeCheckIssueEnumSchema.enum.AtmosphereState,
-							space,
+							space: Number(space),
 						}))),
 			...(runtime.currentPlaylistUid !== undefined &&
 			!Object.hasOwn(config.music?.playlists ?? {}, runtime.currentPlaylistUid)

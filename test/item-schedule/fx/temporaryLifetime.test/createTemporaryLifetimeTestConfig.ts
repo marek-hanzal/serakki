@@ -2,19 +2,40 @@ import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
-const baseItem = ({ id }: { id: string }) => ({
+export const TemporaryTestUids = {
+	blocker: 11,
+	result: 12,
+	temporaryPlain: 13,
+	temporaryOutput: 14,
+	producer: 15,
+	home: 21,
+	atmosphere: 31,
+	hero: 41,
+	plainPhase: 111,
+	outputPhase: 112,
+	line: 101,
+	expiry: 102,
+} as const;
+const U = TemporaryTestUids;
+const baseItem = ({ id, title }: { id: number; title: string }) => ({
+	...timeConditions({
+		daytime: 1000 + id * 10,
+		daytimeRuleSet: 1001 + id * 10,
+		nighttime: 1002 + id * 10,
+		nighttimeRuleSet: 1003 + id * 10,
+	}),
 	uid: id,
-	title: id,
-	description: id,
+	title,
+	description: title,
 	ui: "production" as const,
 	trigger: "open",
 	artwork: {
 		scale: 0.8,
-		materialUid: `artwork:${id}`,
+		materialUid: id + 40,
 	},
 });
 
-const guaranteedOutput = ({ itemId }: { itemId: string }) => ({
+const guaranteedOutput = ({ itemId }: { itemId: number }) => ({
 	type: "roll-set",
 	sets: [
 		{
@@ -40,7 +61,7 @@ const guaranteedOutput = ({ itemId }: { itemId: string }) => ({
 	],
 });
 
-const expiryLineFn = (uid: string, outcome: ReturnType<typeof guaranteedOutput>) => ({
+const expiryLineFn = (uid: number, outcome: ReturnType<typeof guaranteedOutput>) => ({
 	uid,
 	title: "Expiry",
 	description: "Expiry",
@@ -53,25 +74,40 @@ export const createTemporaryLifetimeTestConfig = () =>
 		groups: [],
 		counters: [],
 		materials: [
-			"blocker",
-			"result",
-			"temporaryPlain",
-			"temporaryOutput",
-			"producer",
-		].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
+			{
+				uid: U.blocker,
+				title: "blocker",
+			},
+			{
+				uid: U.result,
+				title: "result",
+			},
+			{
+				uid: U.temporaryPlain,
+				title: "temporaryPlain",
+			},
+			{
+				uid: U.temporaryOutput,
+				title: "temporaryOutput",
+			},
+			{
+				uid: U.producer,
+				title: "producer",
+			},
+		].map(({ uid, title }) => createTestMaterial(uid + 40, uid + 50, `artwork:${title}`)),
 		atmospheres: [
 			{
 				lighting: {
 					shadowCapacity: 1,
 					phases: [],
 				},
-				uid: "atmosphere:default",
+				uid: U.atmosphere,
 				title: "Default",
 			},
 		],
 		cursors: {},
 		resources: {
-			hero: "hero",
+			hero: U.hero,
 		},
 		meta: {
 			id: "game:temporary-lifetime",
@@ -83,51 +119,51 @@ export const createTemporaryLifetimeTestConfig = () =>
 		},
 		start: {
 			time: 720,
-			currentSpaceUid: "home",
+			currentSpaceUid: U.home,
 			initialSpaceUids: [
-				"home",
+				U.home,
 			],
 		},
 		items: {
-			blocker: {
-				...timeConditions,
+			[U.blocker]: {
 				...baseItem({
-					id: "blocker",
+					id: U.blocker,
+					title: "blocker",
 				}),
 			},
-			result: {
-				...timeConditions,
+			[U.result]: {
 				...baseItem({
-					id: "result",
+					id: U.result,
+					title: "result",
 				}),
 			},
-			temporaryPlain: {
-				...timeConditions,
+			[U.temporaryPlain]: {
 				...baseItem({
-					id: "temporaryPlain",
+					id: U.temporaryPlain,
+					title: "temporaryPlain",
 				}),
 				interval: [
 					{
-						uid: "phase",
+						uid: U.plainPhase,
 						intervalMs: 600,
 						type: "sequence",
 						outcome: [],
 					},
 				],
 			},
-			temporaryOutput: {
-				...timeConditions,
+			[U.temporaryOutput]: {
 				...baseItem({
-					id: "temporaryOutput",
+					id: U.temporaryOutput,
+					title: "temporaryOutput",
 				}),
 				interval: [
 					{
-						uid: "phase",
+						uid: U.outputPhase,
 						intervalMs: 600,
 						...(expiryLineFn(
-							"expiry:temporaryOutput",
+							U.expiry,
 							guaranteedOutput({
-								itemId: "result",
+								itemId: U.result,
 							}),
 						).outcome ?? {
 							type: "sequence",
@@ -136,21 +172,21 @@ export const createTemporaryLifetimeTestConfig = () =>
 					},
 				],
 			},
-			producer: {
-				...timeConditions,
+			[U.producer]: {
 				...baseItem({
-					id: "producer",
+					id: U.producer,
+					title: "producer",
 				}),
 
 				production: {
 					lines: [
 						{
-							uid: "line:producer:temporary",
+							uid: U.line,
 							title: "Temporary",
 							description: "Produces one temporary item.",
 							input: [],
 							outcome: guaranteedOutput({
-								itemId: "temporaryPlain",
+								itemId: U.temporaryPlain,
 							}),
 							runtimeMs: 200,
 							ui: "default",
@@ -161,11 +197,11 @@ export const createTemporaryLifetimeTestConfig = () =>
 		},
 		spaces: [
 			{
-				uid: "home",
+				uid: U.home,
 				title: "home",
 				width: 4,
 				height: 1,
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: U.atmosphere,
 				board: [],
 			},
 		],

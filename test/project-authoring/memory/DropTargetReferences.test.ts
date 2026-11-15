@@ -1,8 +1,12 @@
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestPayload,
+	StudioTestUids as U,
+} from "~test/project-authoring/support/studioTestPayload";
 import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 
 it("saves direct Dragged transport but rejects Target Self entering its own Inventory", async () => {
@@ -23,11 +27,11 @@ it("saves direct Dragged transport but rejects Target Self entering its own Inve
 		],
 	} satisfies InteractionBranchSchema.Type;
 	const interaction = {
-		uid: "transport",
+		uid: 2001,
 		on: "apply",
 		selector: {
 			type: "item",
-			itemUid: "receiver",
+			itemUid: 2002,
 		},
 		dragged: transport,
 	} as const;
@@ -35,15 +39,21 @@ it("saves direct Dragged transport but rejects Target Self entering its own Inve
 		...source,
 		items: {
 			...source.items,
-			water: {
-				...source.items.water,
+			[U.water]: {
+				...source.items[U.water],
 				interactions: [
 					interaction,
 				],
 			},
-			receiver: {
-				...source.items.water,
-				uid: "receiver",
+			[2002]: {
+				...source.items[U.water],
+				uid: 2002,
+				...timeConditions({
+					daytime: 2003,
+					daytimeRuleSet: 2004,
+					nighttime: 2005,
+					nighttimeRuleSet: 2006,
+				}),
 				title: "Receiver",
 			},
 		},
@@ -63,14 +73,14 @@ it("saves direct Dragged transport but rejects Target Self entering its own Inve
 			},
 		}),
 	);
-	expect(saved.config.itemById.get("water")?.interactions?.[0].dragged).toEqual(transport);
+	expect(saved.config.itemById.get(U.water)?.interactions?.[0].dragged).toEqual(transport);
 	await expect(
 		Effect.runPromise(
 			repository.upsertItemFx({
 				projectId: saved.projectId,
 				expectedRevision: saved.revision,
 				item: {
-					...config.items.water,
+					...config.items[U.water],
 					interactions: [
 						{
 							...interaction,

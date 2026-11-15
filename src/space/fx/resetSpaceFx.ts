@@ -2,6 +2,7 @@ import { Effect } from "effect";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 /** Replaces an explicit Space, or the currently viewed board, in one serialized commit. */
 export const resetSpaceFx = Effect.fnUntraced(function* ({
@@ -9,7 +10,7 @@ export const resetSpaceFx = Effect.fnUntraced(function* ({
 	space,
 }: {
 	readonly spaceUid: IdSchema.Type;
-	readonly space?: string;
+	readonly space?: RuntimeIdSchema.Type;
 }) {
 	return yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {

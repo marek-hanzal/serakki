@@ -18,7 +18,7 @@ export const drawMaskFx = Effect.fn("drawMaskFx")(function* ({
 }: {
 	readonly mesh: Mesh<BufferGeometry, MeshBasicNodeMaterial>;
 	readonly surface: SurfaceLayout | null;
-	readonly geometry: SpaceGeometry;
+	readonly geometry: SpaceGeometry.Prepared;
 }) {
 	const shapes = readSurfaceMaskShapesFn({
 		surface,

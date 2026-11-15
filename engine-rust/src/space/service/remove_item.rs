@@ -10,7 +10,7 @@ use crate::runtime_item::RuntimeItem;
 /// Identity cleanup requires an idle root; destructive callers abort its work first.
 pub fn remove_item(
     state: &mut CheckpointState,
-    item_id: &str,
+    item_id: &u64,
     config: &GameConfig,
 ) -> Result<Vec<EngineFact>, EngineError> {
     remove_item_with_slot(state, item_id, None, config)
@@ -20,19 +20,19 @@ pub fn remove_item(
 /// Cancelling root Jobs keeps that order, so a known leaf needs no subtree walk.
 pub(crate) fn remove_item_with_slot(
     state: &mut CheckpointState,
-    item_id: &str,
+    item_id: &u64,
     first_slot: Option<usize>,
     config: &GameConfig,
 ) -> Result<Vec<EngineFact>, EngineError> {
-    if state.jobs.iter().any(|job| job.owner_item_id == item_id) {
+    if state.jobs.iter().any(|job| job.owner_item_id == *item_id) {
         return Err(EngineError::blocked(
             OutcomeBlockReason::JobOwnerBusy {
                 owner_item_id: item_id.to_owned(),
                 job_ids: state
                     .jobs
                     .iter()
-                    .filter(|job| job.owner_item_id == item_id)
-                    .map(|job| job.id.clone())
+                    .filter(|job| job.owner_item_id == *item_id)
+                    .map(|job| job.id)
                     .collect(),
             },
             "Material owns active work.",
@@ -42,10 +42,10 @@ pub(crate) fn remove_item_with_slot(
         state
             .items
             .get(index)
-            .is_some_and(|item| item.id == item_id)
+            .is_some_and(|item| item.id == *item_id)
     });
     let index = known_slot
-        .or_else(|| state.items.iter().position(|item| item.id == item_id))
+        .or_else(|| state.items.iter().position(|item| item.id == *item_id))
         .ok_or_else(|| {
             EngineError::domain(
                 DomainError::ItemNotFound {
@@ -60,20 +60,15 @@ pub(crate) fn remove_item_with_slot(
             .items
             .iter()
             .skip(index + 1)
-            .any(|item| item.id == item_id);
+            .any(|item| item.id == *item_id);
     let root = if unique {
         remove_item_at(state, index)
     } else {
         let root = state.items[index].clone();
-        Rc::make_mut(&mut state.items).retain(|item| item.id != item_id);
+        Rc::make_mut(&mut state.items).retain(|item| item.id != *item_id);
         root
     };
-    if known_slot.is_some()
-        && root
-            .inventories
-            .as_ref()
-            .is_none_or(|rooms| rooms.is_empty())
-    {
+    if known_slot.is_some() && !state.spaces.iter().any(|row| row.owner_id == root.id) {
         return Ok(vec![item_removed(&root, config)?]);
     }
     // Only the first live root owns cleanup and its terminal receipt. Aliases

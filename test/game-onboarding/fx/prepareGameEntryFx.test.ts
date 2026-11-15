@@ -1,5 +1,4 @@
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Cause, Effect, Exit } from "effect";
 import { expect, it, vi } from "vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
@@ -7,10 +6,16 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 import { prepareGameEntryFx } from "~/game-onboarding/fx/prepareGameEntryFx";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { startFx } from "~/game-start/fx/startFx";
+import { acknowledgeGameEntryFx } from "~/game-runtime/fx/acknowledgeGameEntryFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { testGameRuntime } from "~test/support/testGameRuntime";
+import {
+	GameDirectoryTestUids,
+	testGameDirectoryConfig,
+} from "~test/game-directory-support/fx/testGameDirectoryConfig";
 
 it("lets acknowledged Current bypass preferences, while fresh or unacknowledged entry retains its letter", async () => {
 	const packageId = testGameDirectoryConfig.meta.id;
@@ -28,15 +33,15 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 		title: config.meta.title,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
-		config,
+		config: compileGameConfigFn(config),
 		resources: [
 			{
-				uid: "hero",
+				uid: GameDirectoryTestUids.hero,
 				type: "image",
 				url: "https://media.test/hero.avif",
 			},
 			{
-				uid: "asset-water",
+				uid: GameDirectoryTestUids.waterArtwork,
 				type: "artwork",
 				url: "https://media.test/water.avif",
 			},
@@ -44,25 +49,26 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 		source: "user",
 		overridesBundled: false,
 	};
-	const state = fromRuntimeFn({
-		runtime: {
-			...testGameRuntime,
-			entrySeen: true,
-			currentSpace: readSpaceInstanceIdFn({
-				spaceUid: "initial",
-			}),
-			spaceUidByInstance: {
-				[readSpaceInstanceIdFn({
-					spaceUid: "initial",
-				})]: "initial",
-			},
-		},
-	});
+	const session = await Effect.runPromise(
+		createGameSessionFx({
+			config: prepareGameConfigFn(config),
+			startPaused: true,
+		}),
+	);
+	let checkpoint;
+	try {
+		await Effect.runPromise(session.runFx(startFx()));
+		await Effect.runPromise(session.runFx(acknowledgeGameEntryFx()));
+		checkpoint = await Effect.runPromise(session.readCheckpointFx);
+	} finally {
+		await Effect.runPromise(session.disposeWithoutSaveFx);
+	}
+
 	const readSaveFx = vi.fn<GameSaveStorage["readFx"]>(() =>
 		Effect.succeed(
 			encodeSerakkiSaveFn({
 				version: "1.0",
-				state,
+				checkpoint,
 			}),
 		),
 	);
@@ -125,9 +131,12 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 		Effect.succeed(
 			encodeSerakkiSaveFn({
 				version: "1.0",
-				state: {
-					...state,
-					entrySeen: false,
+				checkpoint: {
+					...checkpoint,
+					state: {
+						...checkpoint.state,
+						entrySeen: false,
+					},
 				},
 			}),
 		),
@@ -144,7 +153,7 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 		Effect.succeed(
 			encodeSerakkiSaveFn({
 				version: "2.0",
-				state,
+				checkpoint,
 			}),
 		),
 	);

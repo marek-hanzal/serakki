@@ -7,7 +7,7 @@
 
 namespace serakki {
 struct InputPlan {
-    IdentityText owner_item_id;
+    RuntimeId owner_item_id{};
     Symbol production_uid;
     std::size_t input_index{};
     StorageRange items;
@@ -15,7 +15,7 @@ struct InputPlan {
 struct InputPlans {
     explicit InputPlans(std::pmr::memory_resource *memory) : plans(memory), item_ids(memory) {}
     std::pmr::vector<InputPlan> plans;
-    std::pmr::vector<IdentityText> item_ids;
+    std::pmr::vector<RuntimeId> item_ids;
     std::optional<std::size_t> unavailable;
     std::uint64_t candidate_visits{};
 };

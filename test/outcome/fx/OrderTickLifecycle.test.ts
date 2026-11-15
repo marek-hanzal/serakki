@@ -1,16 +1,25 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { useGameFx } from "~test/support/useGameFx";
-import { configFn, prepareFx, attemptFx, productionUid } from "./OrderOutcome.test/fixture";
+import {
+	configFn,
+	prepareFx,
+	attemptFx,
+	productionUid,
+	OrderTestUids as O,
+} from "./OrderOutcome.test/fixture";
 
 it("defers a self-ordering zero-duration Job to one completion per Tick cohort", () => {
 	const config = configFn();
-	const line = config.items.forge.production!.lines.find(({ uid }) => uid === productionUid)!;
-	config.items.water.interval = undefined;
+	const line = config.items[U.forge].production!.lines.find(({ uid }) => uid === productionUid)!;
+	config.items[U.water].interval = undefined;
 	line.runtimeMs = 0;
 	line.input = [];
 	line.outcome = {
@@ -25,17 +34,31 @@ it("defers a self-ordering zero-duration Job to one completion per Tick cohort",
 			},
 		],
 	};
-	let identities = 0;
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			yield* prepareFx();
-			identities = 0;
+			const roles = yield* prepareFx();
+			const store = yield* RuntimeStoreFx;
+			const cursor = (yield* store.readCheckpoint).identityCursor;
 			const applied = yield* attemptFx(config, yield* readRuntimeFx());
-			expect(identities).toBe(1);
-			const first = yield* advanceRuntimeStepFx(applied.runtime);
-			expect(identities).toBe(2);
-			const second = yield* advanceRuntimeStepFx(first.runtime);
+			expect((yield* store.readCheckpoint).identityCursor - cursor).toBe(1);
+			const inspectStepFx = (runtime: RuntimeSchema.Type) =>
+				modifyRuntimeFx((canonical) =>
+					Effect.gen(function* () {
+						const step = yield* advanceRuntimeStepFx(runtime);
+						return [
+							step,
+							canonical,
+							[],
+						] as const;
+					}),
+				);
+			const first = yield* inspectStepFx(applied.runtime);
+			expect((yield* store.readCheckpoint).identityCursor - cursor).toBe(2);
+			const second = yield* inspectStepFx(first.runtime);
 			return {
+				roles,
+				cursor,
+				identities: (yield* store.readCheckpoint).identityCursor - cursor,
 				applied,
 				first,
 				second,
@@ -44,13 +67,9 @@ it("defers a self-ordering zero-duration Job to one completion per Tick cohort",
 			useGameFx({
 				config,
 			}),
-			Effect.provideService(
-				RuntimeIdentityFx,
-				Effect.sync(() => `deferred:${++identities}`),
-			),
 		),
 	);
-	expect(identities).toBe(3);
+	expect(result.identities).toBe(3);
 	for (const [index, step] of [
 		result.applied,
 		result.first,
@@ -58,8 +77,8 @@ it("defers a self-ordering zero-duration Job to one completion per Tick cohort",
 	].entries()) {
 		expect(step.runtime.jobs).toEqual([
 			expect.objectContaining({
-				id: `job:deferred:${index + 1}`,
-				ownerItemId: "near",
+				id: result.cursor + index + 1,
+				ownerItemId: result.roles.near.id,
 				productionUid,
 				remainingMs: 0,
 			}),
@@ -72,10 +91,10 @@ it("defers a self-ordering zero-duration Job to one completion per Tick cohort",
 
 it("lets a ticket Interval order one factory, consume itself without charging timed work again", () => {
 	const config = configFn();
-	config.items.water.interval = undefined;
-	config.items.tool.interval = [
+	config.items[U.water].interval = undefined;
+	config.items[U.tool].interval = [
 		{
-			uid: "orders",
+			uid: O.orders,
 			intervalMs: 100,
 			type: "sequence",
 			outcome: [
@@ -83,7 +102,7 @@ it("lets a ticket Interval order one factory, consume itself without charging ti
 					type: "order",
 					target: {
 						type: "query",
-						itemUid: "forge",
+						itemUid: U.forge,
 						distance: "any",
 					},
 					productionUid,
@@ -96,7 +115,7 @@ it("lets a ticket Interval order one factory, consume itself without charging ti
 	];
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			yield* prepareFx();
+			const roles = yield* prepareFx();
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
@@ -105,6 +124,7 @@ it("lets a ticket Interval order one factory, consume itself without charging ti
 				elapsedMs: 100,
 			});
 			return {
+				roles,
 				started,
 				next: yield* readRuntimeFx(),
 			};
@@ -114,7 +134,7 @@ it("lets a ticket Interval order one factory, consume itself without charging ti
 			}),
 		),
 	);
-	expect(result.started.items.some(({ id }) => id === "ticket")).toBe(false);
+	expect(result.started.items.some(({ id }) => id === result.roles.ticket.id)).toBe(false);
 	expect(result.started.jobs).toEqual([
 		expect.objectContaining({
 			productionUid,

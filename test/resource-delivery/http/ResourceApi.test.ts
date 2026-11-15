@@ -8,6 +8,7 @@ import { Route as StudioMediaRoute } from "~/@routes/api/media/studio";
 import { invokeServerRouteTestFn } from "~test/application-backend/serverfn/mockStartServerFunctions";
 import { handleGameMediaFn } from "~/resource-delivery/handler/handleGameMediaFn";
 import { readProjectResourceVersionFn } from "~/project-authoring/fn/readProjectResourceVersionFn";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 const backendState = vi.hoisted(() => ({
 	readLocalFn: vi.fn(),
 }));
@@ -30,7 +31,7 @@ afterEach(async () => {
 
 it("serves exact project and resource identities and rejects stale versions", async () => {
 	const projectId = "project:\ud800";
-	const resourceUid = "music:\udc00";
+	const resourceUid = 6001;
 	const file = join(root, "theme.ogg");
 	await writeFile(file, "abcdef");
 	const metadata = await stat(file, {
@@ -45,7 +46,13 @@ it("serves exact project and resource identities and rejects stale versions", as
 	});
 	let version = fileVersion;
 	const readResourceLocationFx = vi.fn(
-		({ projectId: project, resourceUid: uid }: { projectId: string; resourceUid: string }) =>
+		({
+			projectId: project,
+			resourceUid: uid,
+		}: {
+			projectId: string;
+			resourceUid: IdSchema.Type;
+		}) =>
 			Effect.succeed(
 				project === projectId && uid === resourceUid
 					? {
@@ -100,8 +107,8 @@ it("resolves every Game media request against its current session grant and reje
 	const file = join(root, "tree.avif");
 	await writeFile(file, "tree");
 	const sessionId = "game-session";
-	const resourceUid = "artwork:\ud800";
-	const readResourceFn = vi.fn((session: string, resource: string) =>
+	const resourceUid = 6002;
+	const readResourceFn = vi.fn((session: string, resource: IdSchema.Type) =>
 		session === sessionId && resource === resourceUid
 			? {
 					root,

@@ -7,7 +7,7 @@ import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 
 export namespace useItemChainController {
 	export interface Props {
-		readonly itemUid: string;
+		readonly itemUid: number;
 	}
 	export interface Output {
 		readonly depth: string;

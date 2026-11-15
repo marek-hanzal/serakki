@@ -8,7 +8,7 @@ it("keeps whole appearances and black endpoints weighted through a fixed transit
 		visible: true,
 		mode: "repeat",
 		bloom: 1,
-		materialUid: "stars",
+		materialUid: 501,
 		scale: 2,
 		illumination: {
 			color: "#FFFFFF",

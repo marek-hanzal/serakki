@@ -9,9 +9,9 @@ export const readBoardGeometryFn = ({
 	space,
 }: {
 	readonly config: GameConfig;
-	readonly space: string;
+	readonly space: number;
 	readonly runtime: RuntimeSchema.Type;
-}): SpaceGeometry | undefined => {
-	if (!Object.hasOwn(runtime.spaceUidByInstance, space)) return undefined;
-	return config.spaces.find(({ uid }) => uid === runtime.spaceUidByInstance[space]);
+}): SpaceGeometry.Prepared | undefined => {
+	const row = runtime.spaces.find(({ id }) => id === space);
+	return row === undefined ? undefined : config.spaces.find(({ uid }) => uid === row.activeDef);
 };

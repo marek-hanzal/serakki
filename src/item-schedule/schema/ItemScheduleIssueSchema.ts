@@ -1,5 +1,5 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 
 /** Scheduling state must match its authored capability and exact runtime identity. */
@@ -8,7 +8,7 @@ export const ItemScheduleIssueSchema = z
 		type: RuntimeCheckIssueEnumSchema.extract([
 			"ItemSchedule",
 		]),
-		itemId: IdSchema,
+		itemId: RuntimeIdSchema,
 		reason: z.enum([
 			"unexpected-state",
 			"missing-state",

@@ -1,10 +1,11 @@
 import { AtmosphereStateBySpaceSchema } from "~/atmosphere/schema/AtmosphereStateBySpaceSchema";
-import { SpaceUidByInstanceSchema } from "~/game-runtime/schema/SpaceUidByInstanceSchema";
+import { SpaceInstanceSchema } from "~/space/schema/SpaceInstanceSchema";
 import { z } from "zod";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 
 import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { JobSchema } from "~/production-job/schema/JobSchema";
 import { RuntimeItemSchema } from "./RuntimeItemSchema";
 
@@ -22,16 +23,16 @@ export const RuntimeSchema = z
 		cheats: CheatStateSchema.describe(
 			"Persisted cheat switches owned by this exact loaded Game.",
 		),
-		currentSpace: IdSchema.describe(
+		currentSpace: RuntimeIdSchema.or(z.literal(0)).describe(
 			"The persistent board space currently presented to the player.",
 		),
-		previousSpace: IdSchema.optional().describe(
+		previousSpace: RuntimeIdSchema.optional().describe(
 			"The space last left by a committed navigation; absent before the first transition.",
 		),
 		currentPlaylistUid: IdSchema.optional().describe(
 			"The active background playlist; absence means silence, independently of the configured default.",
 		),
-		spaceUidByInstance: SpaceUidByInstanceSchema,
+		spaces: z.array(SpaceInstanceSchema),
 		items: z
 			.array(RuntimeItemSchema)
 			.describe("Every hydrated live item currently owned by the runtime."),

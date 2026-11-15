@@ -6,14 +6,13 @@
 #include <cmath>
 
 namespace serakki {
-void transition_atmosphere(RuntimeDraft &draft, const IdentityText &space, Symbol atmosphere_uid,
+void transition_atmosphere(RuntimeDraft &draft, RuntimeId space, Symbol atmosphere_uid,
                            double duration, const GameConfig &config) {
     const auto failure = [&](std::string_view reason) {
-        return EngineError::domain(DomainTag::atmosphere_transition,
-                                   {{"space", space.text()},
-                                    {"atmosphereUid", config.symbols().text(atmosphere_uid)},
-                                    {"reason", reason}},
-                                   "Atmosphere transition cannot resolve its context.");
+        return EngineError::domain(
+            DomainTag::atmosphere_transition,
+            {{"space", space}, {"atmosphereUid", (atmosphere_uid).value}, {"reason", reason}},
+            "Atmosphere transition cannot resolve its context.");
     };
     if (!config.atmosphere(atmosphere_uid))
         throw failure("missing-atmosphere");
@@ -36,7 +35,7 @@ void transition_atmosphere(RuntimeDraft &draft, const IdentityText &space, Symbo
     for (std::size_t index = 0; index < draft.state.atmospheres.size(); ++index) {
         if (draft.state.atmospheres.at(index).space == space) {
             next.space = draft.state.atmospheres.at(index).space;
-            draft.state.atmospheres.set(index, std::move(next));
+            draft.state.atmospheres.set(index, next);
             draft.state.has_atmosphere_overrides = true;
             draft.touch();
             return;
@@ -46,7 +45,19 @@ void transition_atmosphere(RuntimeDraft &draft, const IdentityText &space, Symbo
         if (draft.state.spaces.at(index).id == space)
             next.space = draft.state.spaces.at(index).id;
     }
-    draft.state.atmospheres.push_back(std::move(next));
+    auto position = draft.state.atmospheres.size();
+    draft.state.atmospheres.push_back(next);
+    // JS Number record keys below UINT32_MAX enumerate before ordinary keys.
+    if (space < UINT32_MAX) {
+        while (position > 0) {
+            const auto previous_entry = draft.state.atmospheres.at(position - 1);
+            if (previous_entry.space < UINT32_MAX && previous_entry.space < space)
+                break;
+            draft.state.atmospheres.set(position, previous_entry);
+            --position;
+        }
+        draft.state.atmospheres.set(position, next);
+    }
     draft.state.has_atmosphere_overrides = true;
     draft.touch();
 }
@@ -70,7 +81,7 @@ void advance_atmospheres(RuntimeDraft &draft, const RuntimeState &step_start) {
             atmosphere.from_atmosphere_uid = {};
         else
             atmosphere.elapsed = elapsed;
-        draft.state.atmospheres.set(index, std::move(atmosphere));
+        draft.state.atmospheres.set(index, atmosphere);
         draft.touch();
     }
 }

@@ -5,6 +5,7 @@ import { readGameDiagnosticItemIndexFn } from "~/game-incident/fn/readGameDiagno
 import { readGameDiagnosticItemReferenceFn } from "~/game-incident/fn/readGameDiagnosticItemReferenceFn";
 import { type GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticItemReferenceSchema";
 import { type RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameDiagnosticCollectionLimit } from "~/game-incident/constant/GameDiagnosticCollectionLimit";
 const relatedItemDepthLimit = 32;
@@ -12,8 +13,8 @@ const relatedItemDepthLimit = 32;
 const relatedItemEntryLimit = 10_000;
 
 type RelatedItemIds = {
-	readonly runtimeIds: Set<string>;
-	readonly itemUids: Set<string>;
+	readonly runtimeIds: Set<number>;
+	readonly itemUids: Set<number>;
 	remaining: number;
 	truncated: boolean;
 };
@@ -47,11 +48,13 @@ const readRelatedItemIdsFn = (
 					},
 					(selectedEntry) => {
 						const entry: unknown = selectedEntry;
-						if (identify && typeof entry === "string") {
+						if (identify && typeof entry === "number") {
 							const isRuntimeId = key === "itemId" || key.endsWith("ItemId");
 							const isItemUid = key === "itemUid" || key.endsWith("ItemUid");
 							if (isRuntimeId || isItemUid) {
-								const identity = IdSchema.safeParse(entry);
+								const identity = (
+									isRuntimeId ? RuntimeIdSchema : IdSchema
+								).safeParse(entry);
 								if (!identity.success) result.truncated = true;
 								else if (isRuntimeId) result.runtimeIds.add(identity.data);
 								else result.itemUids.add(identity.data);
@@ -121,15 +124,15 @@ export namespace readGameDiagnosticRelatedItemsResultFn {
 		value,
 	}: {
 		readonly config: GameConfig;
-		readonly runtimeItemsById: ReadonlyMap<string, RuntimeItemSchema.Type>;
+		readonly runtimeItemsById: ReadonlyMap<number, RuntimeItemSchema.Type>;
 		readonly value: unknown;
 	}): {
 		readonly items: GameDiagnosticItemReferenceSchema.Type[];
 		readonly truncated: boolean;
 	} => {
 		const identities: RelatedItemIds = {
-			runtimeIds: new Set<string>(),
-			itemUids: new Set<string>(),
+			runtimeIds: new Set<number>(),
+			itemUids: new Set<number>(),
 			remaining: relatedItemEntryLimit,
 			truncated: false,
 		};

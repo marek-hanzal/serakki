@@ -1,26 +1,28 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
+import { InventoryTestUids as U } from "~test/space/support/inventoryTestConfig";
+import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { attemptJobCompletionFx } from "~/production-job/fx/attemptJobCompletionFx";
-
-import { fixtureFn } from "./itemOutcomeSpace.test/fixture";
+import { fixtureFn, ItemOutcomeSpaceUids as S } from "./itemOutcomeSpace.test/fixture";
 
 it("remote output drops around the destination center while navigation and rules retain their own origins", () => {
-	const { config, state } = fixtureFn();
-	config.spaces![0]!.width = 9;
-	config.items.upgrade!.interactions = [
+	const { config, checkpoint } = fixtureFn();
+	const owner = checkpoint.state.items[0]!;
+	const blocker = checkpoint.state.items[1]!;
+	config.spaces[0]!.width = 9;
+	config.items[U.upgrade]!.interactions = [
 		{
-			uid: "interaction:8ab1a9544654db1c69f32a68",
-			on: "receive" as const,
+			uid: 304,
+			on: "receive",
 			selector: {
 				type: "any",
 			},
@@ -40,7 +42,7 @@ it("remote output drops around the destination center while navigation and rules
 										placement: "drop",
 										destination: {
 											type: "space",
-											spaceUid: "home",
+											spaceUid: U.home,
 										},
 									},
 								],
@@ -51,15 +53,17 @@ it("remote output drops around the destination center while navigation and rules
 			},
 		},
 	];
-	state.items = state.items.filter(({ id }) => id === "first" || id === "blocker:0");
+	checkpoint.state.items = checkpoint.state.items.filter(
+		({ id }) => id === owner.id || id === blocker.id,
+	);
 	const output = readOutcomeRollsFn(
-		readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.outcome!)[0]!,
+		readOutcomeSetsFn(config.items[U.warehouse]!.production!.lines[0]!.outcome!)[0]!,
 	)[0]!.outcome;
 	output.unshift({
 		type: "space",
 		space: {
 			type: "space",
-			spaceUid: "room-9",
+			spaceUid: U.room9,
 		},
 	});
 	const remote = output.find(
@@ -67,17 +71,16 @@ it("remote output drops around the destination center while navigation and rules
 			outcome.type === "item" &&
 			typeof outcome.destination === "object" &&
 			outcome.destination.type === "space" &&
-			outcome.destination.spaceUid === "room",
+			outcome.destination.spaceUid === U.room,
 	);
 	if (remote?.type !== "item") throw new Error("Expected remote Item outcome");
 	Object.assign(remote, {
-		available: "condition:warehouse-at-origin",
+		available: S.atOrigin,
 	});
-
 	const runtime = Effect.runSync(
 		Effect.gen(function* () {
 			yield* startActionLineFx({
-				ownerItemId: "first",
+				ownerItemId: owner.id,
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -86,32 +89,33 @@ it("remote output drops around the destination center while navigation and rules
 		}).pipe(
 			useGameFx({
 				config,
-				state,
+				checkpoint,
 			}),
 		),
 	);
 	expect(runtime.jobs).toEqual([]);
 	expect(runtime.currentSpace).toBe(
 		readSpaceInstanceIdFn({
-			spaceUid: "room-9",
+			spaces: runtime.spaces,
+			spaceUid: U.room9,
 		}),
 	);
+	const room = readSpaceInstanceIdFn({
+		spaces: runtime.spaces,
+		spaceUid: U.room,
+	});
 	expect(
-		runtime.items.filter(({ item }) => item.uid === "token").map(({ location }) => location),
+		runtime.items.filter(({ item }) => item.uid === U.token).map(({ location }) => location),
 	).toEqual([
 		{
-			space: readSpaceInstanceIdFn({
-				spaceUid: "room",
-			}),
+			space: room,
 			position: {
 				x: 4,
 				y: 0,
 			},
 		},
 		{
-			space: readSpaceInstanceIdFn({
-				spaceUid: "room",
-			}),
+			space: room,
 			position: {
 				x: 3,
 				y: 0,
@@ -121,7 +125,9 @@ it("remote output drops around the destination center while navigation and rules
 });
 
 it("keeps the whole multi-space completion pending, persists it, and retries on the target Board", () => {
-	const { config, state } = fixtureFn();
+	const { config, checkpoint } = fixtureFn();
+	const owner = checkpoint.state.items[0]!;
+	const blocker = checkpoint.state.items[2]!;
 	config.spaces[0]!.width = 4;
 	config.spaces[0]!.mask = [
 		{
@@ -130,7 +136,7 @@ it("keeps the whole multi-space completion pending, persists it, and retries on 
 		},
 	];
 	const output = readOutcomeRollsFn(
-		readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.outcome!)[0]!,
+		readOutcomeSetsFn(config.items[U.warehouse]!.production!.lines[0]!.outcome!)[0]!,
 	)[0]!.outcome;
 	const positioned = output[1]!;
 	if (positioned.type !== "item" || positioned.subject !== "item")
@@ -141,85 +147,116 @@ it("keeps the whole multi-space completion pending, persists it, and retries on 
 		placement: "drop",
 		target: {
 			type: "position",
-			spaceUid: "room",
+			spaceUid: U.room,
 			x: 0,
 			y: 0,
 		},
 	};
-	const result = Effect.runSync(
+	const first = Effect.runSync(
 		Effect.gen(function* () {
 			yield* startActionLineFx({
-				ownerItemId: "first",
+				ownerItemId: owner.id,
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const blocked = yield* readRuntimeFx();
-			const attempt = yield* attemptJobCompletionFx({
-				jobId: blocked.jobs[0]!.id,
-				runtime: blocked,
-			});
-			const restored = yield* fromStateFx({
-				state: fromRuntimeFn({
-					runtime: blocked,
+			const attempt = yield* modifyRuntimeFx((canonical) =>
+				Effect.gen(function* () {
+					const attempted = yield* attemptJobCompletionFx({
+						jobId: blocked.jobs[0]!.id,
+						runtime: blocked,
+					});
+					return [
+						attempted,
+						canonical,
+						[],
+					] as const;
 				}),
-			});
-			const freed = {
-				...restored,
-				items: restored.items.filter(({ id }) => id !== "blocker:2"),
-			};
-			const completed = yield* attemptJobCompletionFx({
-				jobId: blocked.jobs[0]!.id,
-				runtime: freed,
-			});
+			);
 			return {
 				blocked,
 				attempt,
+				checkpoint: yield* (yield* RuntimeStoreFx).readCheckpoint,
+			};
+		}).pipe(
+			useGameFx({
+				config,
+				checkpoint,
+			}),
+		),
+	);
+	const saved = CheckpointSchema.parse(JSON.parse(JSON.stringify(first.checkpoint)));
+	const loaded = Effect.runSync(
+		Effect.gen(function* () {
+			const restored = yield* readRuntimeFx();
+			expect(yield* (yield* RuntimeStoreFx).readCheckpoint).toEqual(saved);
+			const freed = {
+				...restored,
+				items: restored.items.filter(({ id }) => id !== blocker.id),
+			};
+			const completed = yield* modifyRuntimeFx((canonical) =>
+				Effect.gen(function* () {
+					const attempted = yield* attemptJobCompletionFx({
+						jobId: first.blocked.jobs[0]!.id,
+						runtime: freed,
+					});
+					return [
+						attempted,
+						canonical,
+						[],
+					] as const;
+				}),
+			);
+			return {
 				restored,
 				completed,
 			};
 		}).pipe(
 			useGameFx({
 				config,
-				state,
+				checkpoint: saved,
 			}),
 		),
 	);
-	expect(result.attempt).toMatchObject({
+	expect(first.attempt).toMatchObject({
 		type: "blocked",
-		runtime: result.blocked,
+		runtime: first.blocked,
 	});
-	if (result.attempt.type === "blocked") expect(result.attempt.runtime).toBe(result.blocked);
-	expect(result.blocked.jobs).toHaveLength(1);
-	expect(result.blocked.jobs[0]!.remainingMs).toBe(0);
-	expect(result.blocked.items.map(({ id }) => id)).toEqual(state.items.map(({ id }) => id));
-	expect(result.restored.jobs).toEqual(result.blocked.jobs);
-	expect(result.completed.type).toBe("completed");
-	if (result.completed.type !== "completed") throw new Error("Expected completed Job");
-	const runtime = result.completed.runtime;
+	if (first.attempt.type === "blocked") expect(first.attempt.runtime).toBe(first.blocked);
+	expect(first.blocked.jobs).toHaveLength(1);
+	expect(first.blocked.jobs[0]!.remainingMs).toBe(0);
+	expect(first.blocked.items.map(({ id }) => id)).toEqual(
+		checkpoint.state.items.map(({ id }) => id),
+	);
+	expect(loaded.restored.jobs).toEqual(first.blocked.jobs);
+	expect(loaded.completed.type).toBe("completed");
+	if (loaded.completed.type !== "completed") throw new Error("Expected completed Job");
+	const runtime = loaded.completed.runtime;
 	expect(runtime.jobs).toEqual([]);
 	expect(runtime.currentSpace).toBe(
 		readSpaceInstanceIdFn({
-			spaceUid: "home",
+			spaces: runtime.spaces,
+			spaceUid: U.home,
 		}),
 	);
 	expect(runtime.previousSpace).toBeUndefined();
+	const room = readSpaceInstanceIdFn({
+		spaces: runtime.spaces,
+		spaceUid: U.room,
+	});
 	expect(
-		runtime.items.filter(({ item }) => item.uid === "token").map(({ location }) => location),
+		runtime.items.filter(({ item }) => item.uid === U.token).map(({ location }) => location),
 	).toEqual([
 		{
-			space: readSpaceInstanceIdFn({
-				spaceUid: "room",
-			}),
+			space: room,
 			position: {
 				x: 1,
 				y: 0,
 			},
 		},
 		{
-			space: readSpaceInstanceIdFn({
-				spaceUid: "room",
-			}),
+			space: room,
 			position: {
 				x: 2,
 				y: 0,
@@ -227,11 +264,15 @@ it("keeps the whole multi-space completion pending, persists it, and retries on 
 		},
 	]);
 	expect(
-		runtime.items.find(({ id, item }) => item.uid === "upgrade" && !id.startsWith("blocker:"))
-			?.location,
+		runtime.items.find(
+			({ id, item }) =>
+				item.uid === U.upgrade &&
+				!checkpoint.state.items.some((original) => original.id === id),
+		)?.location,
 	).toEqual({
 		space: readSpaceInstanceIdFn({
-			spaceUid: "home",
+			spaces: runtime.spaces,
+			spaceUid: U.home,
 		}),
 		position: {
 			x: 1,
@@ -241,30 +282,30 @@ it("keeps the whole multi-space completion pending, persists it, and retries on 
 });
 
 it("places random output on the addressed Board after navigation while rules keep the owner origin", () => {
-	const { config, state } = fixtureFn();
-	state.items = state.items.filter(({ id }) => id === "first");
+	const { config, checkpoint } = fixtureFn();
+	const owner = checkpoint.state.items[0]!;
+	checkpoint.state.items = checkpoint.state.items.filter(({ id }) => id === owner.id);
 	const output = readOutcomeRollsFn(
-		readOutcomeSetsFn(config.items.warehouse!.production!.lines[0]!.outcome!)[0]!,
+		readOutcomeSetsFn(config.items[U.warehouse]!.production!.lines[0]!.outcome!)[0]!,
 	)[0]!.outcome;
 	output.shift();
 	const remote = output[0]!;
 	if (remote.type !== "item") throw new Error("Expected Item outcome");
 	remote.placement = "random";
 	Object.assign(remote, {
-		available: "condition:warehouse-at-origin",
+		available: S.atOrigin,
 	});
-
 	output.unshift({
 		type: "space",
 		space: {
 			type: "space",
-			spaceUid: "room-9",
+			spaceUid: U.room9,
 		},
 	});
 	const runtime = Effect.runSync(
 		Effect.gen(function* () {
 			yield* startActionLineFx({
-				ownerItemId: "first",
+				ownerItemId: owner.id,
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -273,22 +314,24 @@ it("places random output on the addressed Board after navigation while rules kee
 		}).pipe(
 			useGameFx({
 				config,
-				state,
+				checkpoint,
 			}),
 		),
 	);
 	expect(runtime.currentSpace).toBe(
 		readSpaceInstanceIdFn({
-			spaceUid: "room-9",
+			spaces: runtime.spaces,
+			spaceUid: U.room9,
 		}),
 	);
 	expect(runtime.jobs).toEqual([]);
-	const tokens = runtime.items.filter(({ item }) => item.uid === "token");
+	const tokens = runtime.items.filter(({ item }) => item.uid === U.token);
 	expect(tokens).toHaveLength(2);
 	for (const { location } of tokens) {
 		expect(location).toMatchObject({
 			space: readSpaceInstanceIdFn({
-				spaceUid: "room",
+				spaces: runtime.spaces,
+				spaceUid: U.room,
 			}),
 		});
 		expect(location.position.x).toBeGreaterThanOrEqual(0);

@@ -7,7 +7,7 @@ import { createGameWorkerDiagnosticsFx } from "~/game-incident/fx/createGameWork
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { startFx } from "~/game-start/fx/startFx";
-import { startTestConfig } from "~test/game-start/support/startTestConfig";
+import { startTestConfig, StartTestUids as U } from "~test/game-start/support/startTestConfig";
 
 it("captures a real 100-item reset within wire budgets using the exact construction Clock", async () => {
 	const scope = Effect.runSync(Scope.make());
@@ -28,8 +28,8 @@ it("captures a real 100-item reset within wire budgets using the exact construct
 			...startTestConfig,
 			spaces: [
 				{
-					atmosphereUid: "atmosphere:default",
-					uid: "start",
+					atmosphereUid: U.atmosphere,
+					uid: U.start,
 					title: "Start",
 					width: 10,
 					height: 10,
@@ -38,7 +38,7 @@ it("captures a real 100-item reset within wire budgets using the exact construct
 							length: 100,
 						},
 						(_, index) => ({
-							itemUid: "tree",
+							itemUid: U.tree,
 							x: index % 10,
 							y: Math.floor(index / 10),
 						}),
@@ -66,17 +66,19 @@ it("captures a real 100-item reset within wire budgets using the exact construct
 				restored: false,
 			}).pipe(Effect.provideService(Clock.Clock, clock), Scope.provide(scope)),
 		);
-		expect(diagnostics.captureFn().text.history).toContain(new Date(nowMs).toISOString());
+		expect(Effect.runSync(diagnostics.captureFx).text.history).toContain(
+			new Date(nowMs).toISOString(),
+		);
 		nowMs += 1000;
 		await Effect.runPromise(session.runFx(startFx()));
-		expect(diagnostics.captureFn().text.history).toContain(
+		expect(Effect.runSync(diagnostics.captureFx).text.history).toContain(
 			`## Sequence 1 · ${new Date(nowMs).toISOString()}`,
 		);
 		nowMs += 1000;
 		await Effect.runPromise(
 			session.runFx(
 				resetSpaceFx({
-					spaceUid: "start",
+					spaceUid: U.start,
 				}),
 			),
 		);
@@ -84,7 +86,7 @@ it("captures a real 100-item reset within wire budgets using the exact construct
 		expect(transition.events).toHaveLength(101);
 		expect(transition.runtime.items).toHaveLength(100);
 		expect(session.getFatalErrorFn()).toBeNull();
-		const capture = diagnostics.captureFn();
+		const capture = Effect.runSync(diagnostics.captureFx);
 		GameWorkerProtocolSchema.parse(
 			structuredClone({
 				protocol: 1,
@@ -97,10 +99,10 @@ it("captures a real 100-item reset within wire budgets using the exact construct
 			`## Sequence ${transition.sequence} · ${new Date(nowMs).toISOString()}`,
 		);
 		expect(capture.text.history).toContain("truncated or unavailable detail");
-		expect(capture.state.items).toHaveLength(100);
+		expect(capture.checkpoint.state.items).toHaveLength(100);
 		nowMs += 1000;
 		session.failStopFn("ui", new Error("Product failure"));
-		const failed = diagnostics.captureFn();
+		const failed = Effect.runSync(diagnostics.captureFx);
 		expect(failed.text.incident).toContain(`Captured: ${new Date(nowMs).toISOString()}`);
 		expect(failed.records.at(-1)).toMatchObject({
 			event: "session-failed",

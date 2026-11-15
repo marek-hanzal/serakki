@@ -1,10 +1,14 @@
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
-import { createLineRuntimeAdmissionConfigFx } from "~test/production-job/fx/LineRuntimeAdmission.test/fixture";
+import {
+	createLineRuntimeAdmissionConfigFx,
+	LineRuntimeAdmissionTestUids as U,
+} from "~test/production-job/fx/LineRuntimeAdmission.test/fixture";
 
 type View = Extract<
 	GameWorkerProtocolSchema.Type,
@@ -15,13 +19,13 @@ type View = Extract<
 
 it("keeps live Available rejection recoverable and opens Detail until admission recovers", async () => {
 	const source = await Effect.runPromise(createLineRuntimeAdmissionConfigFx());
-	const owner = source.items.owner;
+	const owner = source.items[U.owner];
 	if (owner?.production === undefined) throw new Error("Missing Production owner.");
 	const config = GameConfigSchema.parse({
 		...source,
 		items: {
 			...source.items,
-			owner: {
+			[U.owner]: {
 				...owner,
 				ui: "production",
 				trigger: "action",
@@ -34,7 +38,7 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 	const fixture = await Effect.runPromise(createGameWorkerServerFixtureFx());
 	try {
 		await fixture.openFn({
-			config,
+			config: compileGameConfigFn(config),
 		});
 		await fixture.requestFn({
 			op: "session.activate",
@@ -43,13 +47,13 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 		await fixture.requestFn({
 			op: "cheat.spawnItem",
 			payload: {
-				itemUid: "modifier",
+				itemUid: U.modifier,
 			},
 		});
 		await fixture.requestFn({
 			op: "cheat.spawnItem",
 			payload: {
-				itemUid: "water",
+				itemUid: U.water,
 			},
 		});
 		const before = await fixture.requestFn({
@@ -59,9 +63,9 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 		if (before.op !== "board.read" || before.value.value.kind !== "ready")
 			throw new Error("Missing Board.");
 		const board = before.value.value.board;
-		const actor = board.actors.find(({ itemUid }) => itemUid === "owner");
+		const actor = board.actors.find(({ itemUid }) => itemUid === U.owner);
 		if (actor === undefined) throw new Error("Missing Board owner.");
-		const material = board.actors.find(({ itemUid }) => itemUid === "water");
+		const material = board.actors.find(({ itemUid }) => itemUid === U.water);
 		if (material === undefined) throw new Error("Missing Board material.");
 		await fixture.requestFn({
 			op: "view.set",
@@ -97,7 +101,7 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 			kind: "board",
 			boardEpoch: board.boardEpoch,
 		} as const;
-		const productionUid = "line:bounded";
+		const productionUid = U.line;
 		for (const origin of [
 			{
 				kind: "tool",

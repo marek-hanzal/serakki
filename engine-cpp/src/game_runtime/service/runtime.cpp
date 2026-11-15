@@ -6,10 +6,10 @@ namespace {
 constexpr std::uint64_t max_sequence = 9'007'199'254'740'991;
 }
 
-Runtime::Runtime(RuntimeState state, std::uint64_t sequence, std::string_view seed,
+Runtime::Runtime(RuntimeState state, std::uint64_t sequence, SeededRandom::Words random,
                  std::shared_ptr<RuntimeMemory> memory, EngineProfile *profile)
-    : memory_(std::move(memory)), state_(std::move(state)), random_(seed, memory_),
-      events_(memory_), sequence_(sequence), profile_(profile) {
+    : memory_(std::move(memory)), state_(std::move(state)), validation_(state_.config().memory()),
+      random_(random), events_(memory_), sequence_(sequence), profile_(profile) {
     if (state_.memory() != memory_) {
         throw EngineError(ErrorCode::invalid_runtime,
                           "Runtime and State require one memory namespace.");
@@ -21,9 +21,9 @@ Runtime::Runtime(RuntimeState state, std::uint64_t sequence, std::string_view se
 }
 
 void Runtime::admit_config(const GameConfig &config) const {
-    if (&state_.symbols() != &config.symbols()) {
+    if (&state_.config() != &config) {
         throw EngineError(ErrorCode::invalid_runtime,
-                          "Runtime and Config require the same definition vocabulary owner.");
+                          "Runtime and Config require the same immutable Config owner.");
     }
 }
 
@@ -42,19 +42,19 @@ void Runtime::settle(const GameConfig &config, RuntimeDraft &draft, SeededRandom
         // This public Runtime accepts arbitrary native predecessors and Config
         // owners. No admission proof is inferred from an unchanged draft.
         ProfileScope scope(profile_, ProfileOperation::validation, sequence_);
-        assert_valid(draft.state, config);
+        assert_valid(draft.state, config, validation_);
         scope.work_units(draft.state.item_count());
     }
     auto events = project_committed_facts(state_, draft.state, draft.facts, memory_, profile_);
-    if (draft.changed() || events.size() != 0) {
+    if (draft.changed() || events.size() != 0 || random != random_) {
         if (sequence_ == max_sequence) {
             throw EngineError(ErrorCode::invalid_runtime, "Commit sequence exhausted.");
         }
         // Everything fallible has settled before canonical values are replaced.
         state_ = std::move(draft.state);
-        events_ = std::move(events);
         ++sequence_;
     }
-    random_ = std::move(random);
+    events_ = std::move(events);
+    random_ = random;
 }
 } // namespace serakki

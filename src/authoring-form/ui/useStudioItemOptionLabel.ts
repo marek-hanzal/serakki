@@ -6,8 +6,8 @@ export const useStudioItemOptionLabel = () => {
 	const project = useStudioProject();
 	const items = project.config.itemById;
 	return useCallback(
-		(itemUid: string, fallback: string) => {
-			if (itemUid.length === 0) return fallback;
+		(itemUid: number, fallback: string) => {
+			if (itemUid === 0) return fallback;
 			const title = items.get(itemUid)?.title;
 			return title === undefined || title.length === 0 ? fallback : title;
 		},

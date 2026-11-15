@@ -21,16 +21,19 @@ vi.mock("~/authoring-form/ui/useStudioItemSearchOptions", () => ({
 	useStudioItemSearchOptions: () => ({
 		items: new Map([
 			[
-				"token",
+				101,
 				{
-					...createSimpleItem("token"),
-					uid: "token",
+					...createSimpleItem({
+						uid: 101,
+						title: "token",
+					}),
+					uid: 101,
 				},
 			],
 		]),
 		options: [],
 		searchFn: () => [
-			"token",
+			101,
 		],
 	}),
 }));
@@ -74,7 +77,7 @@ it.each([
 		oldOpenFn({
 			repeat: false,
 		});
-		retained.selectItemFn("token");
+		retained.selectItemFn(101);
 	});
 	expect(navigate).not.toHaveBeenCalled();
 	expect(f.router.state.location.pathname).toBe(pathname);
@@ -93,16 +96,16 @@ it("admits only one same-tick selection and rejects selection after Close", asyn
 	const retained = f.readControllerFn();
 	await act(async () => retained.closeFn());
 	const navigate = vi.spyOn(f.router, "navigate");
-	await act(async () => retained.selectItemFn("token"));
+	await act(async () => retained.selectItemFn(101));
 	expect(navigate).not.toHaveBeenCalled();
 	await openFn();
 	await act(async () => {
-		retained.selectItemFn("token");
-		retained.selectItemFn("token");
+		retained.selectItemFn(101);
+		retained.selectItemFn(101);
 	});
 	expect(navigate).toHaveBeenCalledOnce();
 	expect(f.router.state.location.pathname).toBe(
-		"/desktop/studio/spotlight-a/items/token/detail/identity",
+		"/desktop/studio/spotlight-a/items/101/detail/identity",
 	);
 });
 
@@ -112,7 +115,7 @@ it("uses the ordinary draft decision for selection and preserves a canceled draf
 	const discardFn = await f.registerDraftFn();
 	await openFn();
 	await act(async () => {
-		f.readControllerFn().selectItemFn("token");
+		f.readControllerFn().selectItemFn(101);
 		await Promise.resolve();
 	});
 	await vi.waitFor(() => expect(f.unsaved.getSnapshotFn().promptOpen).toBe(true));

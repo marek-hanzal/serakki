@@ -2,13 +2,13 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { startLineFx } from "~/production-job/fx/startLineFx";
 
 it("omits a started Job erased by a Space reset in a later step of the same commit", () => {
 	const base = createJobTestConfig();
@@ -17,21 +17,21 @@ it("omits a started Job erased by a Space reset in a later step of the same comm
 		spaces: [
 			...base.spaces,
 			{
-				uid: "empty",
+				uid: 201,
 				title: "Empty",
 				width: 10,
 				height: 10,
 				board: [],
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: U.atmosphere,
 			},
 		],
 		items: {
 			...base.items,
-			forge: {
-				...base.items.forge,
+			[U.forge]: {
+				...base.items[U.forge],
 				interval: [
 					{
-						uid: "auto",
+						uid: 211,
 						intervalMs: 100,
 						type: "sequence",
 						outcome: [
@@ -40,7 +40,7 @@ it("omits a started Job erased by a Space reset in a later step of the same comm
 								target: {
 									type: "self",
 								},
-								productionUid: "work",
+								productionUid: 301,
 							},
 						],
 					},
@@ -48,7 +48,7 @@ it("omits a started Job erased by a Space reset in a later step of the same comm
 				production: {
 					lines: [
 						{
-							uid: "work",
+							uid: 301,
 							title: "Reset",
 							input: [],
 							runtimeMs: 1000,
@@ -57,7 +57,7 @@ it("omits a started Job erased by a Space reset in a later step of the same comm
 								outcome: [
 									{
 										type: "space-reset",
-										spaceUid: "empty",
+										spaceUid: 201,
 									},
 								],
 							},
@@ -69,23 +69,25 @@ it("omits a started Job erased by a Space reset in a later step of the same comm
 	});
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			for (const [index, id] of [
-				"owner:a",
-				"owner:b",
-			].entries())
-				yield* spawnItemFx({
-					id,
-					itemUid: "forge",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
+			const owners = yield* Effect.forEach(
+				[
+					0,
+					1,
+				],
+				(x) =>
+					spawnItemFx({
+						itemUid: U.forge,
+						spaceUid: U.home,
 						position: {
-							x: index,
+							x,
 							y: 0,
 						},
-					},
-				});
+					}),
+			);
+			const job = yield* startLineFx({
+				ownerItemId: owners[1].id,
+				productionUid: 301,
+			});
 			yield* modifyRuntimeFx((runtime) =>
 				Effect.succeed([
 					undefined,
@@ -93,10 +95,7 @@ it("omits a started Job erased by a Space reset in a later step of the same comm
 						...runtime,
 						jobs: [
 							{
-								id: "job:b",
-								ownerItemId: "owner:b",
-								productionUid: "work",
-								durationMs: 1000,
+								...job,
 								remainingMs: 200,
 							},
 						],
@@ -107,6 +106,7 @@ it("omits a started Job erased by a Space reset in a later step of the same comm
 				elapsedMs: 200,
 			});
 			return {
+				job,
 				runtime: yield* readRuntimeFx(),
 				transition: yield* (yield* CommittedTransitionsFx).read,
 			};
@@ -121,7 +121,7 @@ it("omits a started Job erased by a Space reset in a later step of the same comm
 	expect(result.transition.events).toContainEqual(
 		expect.objectContaining({
 			type: "job:completed",
-			jobId: "job:b",
+			jobId: result.job.id,
 		}),
 	);
 	expect(result.transition.events.some(({ type }) => type === "job:started")).toBe(false);
