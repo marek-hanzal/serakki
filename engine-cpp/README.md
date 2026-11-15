@@ -173,6 +173,27 @@ not another process. LLVM resolves this image's valid DWARF5 even when Apple
 `atos` reports a DWARF bounds error. This command supplies offline line inspection;
 it does not establish that Instruments can display those source lines itself.
 
+### Ultra profiling
+
+`mise exec -- argc cpp-profile-prepare [addon]` freezes the named `ultra-64`
+workload and one existing verified native/dSYM/LTO pair, without rebuilding the
+engine or running the three-backend timing matrix. Its producer is owned by
+[`serakki-utils`](../src/serakki-utils/README.md). The printed run directory feeds
+`mise exec -- argc cpp-profile --mode timing --steps 100 <run>`; `witness`,
+`aggregate`, `time` and `counters` select population snapshots, inclusive operation
+clocks, native Time Profiler and the installed CPU Counters template respectively.
+Normal benchmark cadence and baselines remain separate. Prepared input/kernel/map
+and native identities are checked before launch; exact bytes, Node and command
+provenance are retained before/after the finite run.
+
+Sampling attribution must restrict target PID, matching image UUID and measured
+command windows. Symbolize relative PCs through `cpp-symbolize` when Apple's DWARF
+reader cannot resolve this image. Aggregate parents overlap; the serialization
+operation currently has no hook, so a zero there is not a zero serialization cost.
+Cache-hit rates require actual hardware events and valid access denominators;
+Time Profiler or allocation counts alone cannot establish them. Raw recordings
+belong in `.out/`, and [`benchmark/engine.md`](../benchmark/engine.md) owns findings.
+
 ## Memory and data
 
 Immutable prepared Config owns functional authored programs and numeric

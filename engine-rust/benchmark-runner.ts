@@ -2,27 +2,55 @@ import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpus, totalmem, platform, arch, release } from "node:os";
-import { copyFile, mkdir, readFile, writeFile, rename } from "node:fs/promises";
-import { relative, resolve } from "node:path";
+import { cp, copyFile, mkdir, readFile, writeFile, rename } from "node:fs/promises";
+import { dirname, relative, resolve } from "node:path";
 import { build } from "vite";
 import { z } from "zod";
 import { match } from "ts-pattern";
 import { StandaloneNodeViteConfig } from "~/application-build/config/StandaloneNodeViteConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { EngineBenchmarkScenarios } from "~/serakki-utils/constant/EngineBenchmarkScenarios";
+import { UltraEngineBenchmarkScenario } from "~/serakki-utils/constant/UltraEngineBenchmarkScenario";
 import { createEngineBenchmarkConfigFn } from "~/serakki-utils/fn/createEngineBenchmarkConfigFn";
 import { EngineBenchmarkResultSchema } from "~/serakki-utils/schema/EngineBenchmarkResultSchema";
+import type { EngineBenchmarkScenario } from "~/serakki-utils/type/EngineBenchmarkScenario";
 
 const root = resolve(import.meta.dirname, "..");
-const includeCpp = process.argv.includes("--cpp");
-const nativeBackends = includeCpp
-	? ([
-			"rust",
-			"cpp",
-		] as const)
-	: ([
-			"rust",
-		] as const);
+const cppOnly = process.argv.includes("--cpp-only");
+assert.ok(
+	!cppOnly || process.argv.includes("--prepare-only"),
+	"C++-only mode prepares profiling inputs; timings use cpp-profile",
+);
+const includeCpp = cppOnly || process.argv.includes("--cpp");
+const nativeBackends = match({
+	cppOnly,
+	includeCpp,
+})
+	.with(
+		{
+			cppOnly: true,
+		},
+		() =>
+			[
+				"cpp",
+			] as const,
+	)
+	.with(
+		{
+			includeCpp: true,
+		},
+		() =>
+			[
+				"rust",
+				"cpp",
+			] as const,
+	)
+	.otherwise(
+		() =>
+			[
+				"rust",
+			] as const,
+	);
 const nativeArtifacts = Object.fromEntries(
 	nativeBackends.map((backend) => [
 		backend,
@@ -129,9 +157,14 @@ const dirty = execFileSync(
 	},
 );
 const prepareOnly = process.argv.includes("--prepare-only");
-const selected = process.argv
-	.slice(2)
-	.filter((argument) => argument !== "--prepare-only" && argument !== "--cpp");
+const selected = process.argv.slice(2).filter(
+	(argument) =>
+		![
+			"--prepare-only",
+			"--cpp",
+			"--cpp-only",
+		].includes(argument),
+);
 const powerBefore =
 	platform() === "darwin"
 		? execFileSync(
@@ -145,14 +178,21 @@ const powerBefore =
 				},
 			).trim()
 		: "not collected";
-const cases =
+const cases: readonly EngineBenchmarkScenario[] =
 	selected.length === 0
 		? EngineBenchmarkScenarios
-		: EngineBenchmarkScenarios.filter(({ name }) => selected.includes(name));
+		: [
+				...EngineBenchmarkScenarios,
+				UltraEngineBenchmarkScenario,
+			].filter(({ name }) => selected.includes(name));
 assert.equal(
 	cases.length,
 	selected.length === 0 ? EngineBenchmarkScenarios.length : selected.length,
 	"Unknown or duplicate benchmark case",
+);
+assert.ok(
+	cppOnly || cases.every((scenario) => !scenario.ultra),
+	"Ultra uses cpp-profile-prepare and cpp-profile, not the ordinary timing matrix",
 );
 const template = GameConfigSchema.parse(
 	JSON.parse(await readFile(resolve(root, "benchmark/engine-template.json"), "utf8")),
@@ -188,11 +228,49 @@ const runner = resolve(output, "build/benchmark-kernel.mjs");
 const modulePaths = Object.fromEntries(
 	nativeBackends.map((backend) => [
 		backend,
-		resolve(output, backend === "rust" ? "serakki-engine.node" : "serakki-engine-cpp.node"),
+		resolve(
+			output,
+			cppOnly ? "native" : ".",
+			backend === "rust" || cppOnly ? "serakki-engine.node" : "serakki-engine-cpp.node",
+		),
 	]),
 );
-for (const backend of nativeBackends)
-	await copyFile(resolve(root, nativeArtifacts[backend]), modulePaths[backend]);
+for (const backend of nativeBackends) {
+	if (cppOnly) {
+		const source = resolve(root, nativeArtifacts[backend]);
+		execFileSync(
+			"mise",
+			[
+				"exec",
+				"--",
+				"argc",
+				"cpp-debug-check",
+				`${source}.debug.json`,
+			],
+			{
+				cwd: root,
+				stdio: "inherit",
+			},
+		);
+		await cp(dirname(source), dirname(modulePaths[backend]), {
+			recursive: true,
+		});
+		execFileSync(
+			"mise",
+			[
+				"exec",
+				"--",
+				"argc",
+				"cpp-debug-check",
+				`${modulePaths[backend]}.debug.json`,
+			],
+			{
+				cwd: root,
+				stdio: "inherit",
+			},
+		);
+	} else await copyFile(resolve(root, nativeArtifacts[backend]), modulePaths[backend]);
+}
 const bundleHash = hashFn(await readFile(runner));
 const sourceMapHash = hashFn(await readFile(`${runner}.map`));
 assert.equal(
@@ -240,7 +318,7 @@ const runFn = async (
 	mode: string,
 	input: string,
 	target: string,
-	nativeBackend: "rust" | "cpp" = "rust",
+	nativeBackend: "rust" | "cpp" = nativeBackends[0],
 	boundary: "command" | "snapshot" = "command",
 ) => {
 	const log = `${target}.log`;
@@ -316,6 +394,11 @@ for (const scenario of cases) {
 			name: scenario.name,
 			description: scenario.description,
 			current: scenario.current,
+			...(scenario.ultra
+				? {
+						ultra: true,
+					}
+				: {}),
 			hubUids: config.spaces
 				.filter(
 					(_, index) =>
@@ -414,6 +497,17 @@ if (prepareOnly) {
 				cases: inputs,
 				bundleHash,
 				sourceMapHash,
+				...(cppOnly
+					? {
+							native: {
+								path: "native/serakki-engine.node",
+								sha256: hashFn(await readFile(modulePaths.cpp)),
+								debugSha256: hashFn(
+									await readFile(`${modulePaths.cpp}.debug.json`),
+								),
+							},
+						}
+					: {}),
 			},
 			null,
 			2,

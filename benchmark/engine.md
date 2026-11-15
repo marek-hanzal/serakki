@@ -18,6 +18,178 @@ accepted with explicit regressions elsewhere; every baseline retains the complet
 latency distribution and chosen tradeoff. Future improvements are evaluated from
 that measured state.
 
+### Ultra64 profiler: measured bottlenecks — 2026-11-15
+
+This is a profiler workload on the accepted **v9** image `3c92ee4c297fa453…`,
+not a new engine optimization or rolling-baseline promotion. No C++ engine source
+changed. Normal `gameplay-30/100/192` and legacy inputs remain regression controls
+for subsequent changes; this slice does not rerun TS/Rust performance or claim
+fresh normal-case latency improvements.
+
+**Workload.** 64 global 17×17 Boards, 246 initial Items each: **15,744 Items,
+85.12% fill, every Item active**. Each Board has 115 A, 115 B and 16 resource C.
+All roles run 100 ms Counters, 200 ms wandering, 300 ms targeted Move, 400 ms
+Counter/Range/Any/typed Pattern gates and a 3 s spawn/remove-or-Replace lifecycle.
+A supplies Apply; all roles supply Receive. A/B attempt Jobs every 500 ms:
+99% free 700 ms work, 1% real material 100 ms work consuming and restoring C.
+C has its own active behavior but no Job. Full-Board Range counts and synchronized
+periods intentionally amplify pressure. Every initialized Board runs each step,
+sequentially, without bucketing, threads or speculation. Resets, navigation,
+renderer/audio and owned Inventory growth are outside this bounded workload.
+Rare Time/Atmosphere rolls are authored but not separately counted as witnessed
+outcomes.
+
+The 60-step witness snapshots every committed step. Its first tick records exactly
+15,744 hit-Counter updates, before any other hit-producing program can run.
+Every witness checkpoint preserves `Items + active material Jobs = 15,744`.
+Actual population varies **15,576–15,744**, with **238–246 Items per Board** while
+material is paid; 85.12% is the initial target, not a false constant occupancy.
+The separate 100-measured-step run records **1,014,383 Moves, 334,653 Apply and
+549,533 Receive interactions, 104,457 Job completions, 1,427 material consumptions,
+63,125 spawned and 63,124 removed Items**. Replace also emits removal/spawn facts;
+these are observed event counts, not independent counts of authored attempts.
+The workload remains live through repeated renewals and ends at 15,744 Items.
+
+**Uninstrumented latency.** Apple M3 Max, macOS arm64, Node **v26.13.0**;
+20 warmup + 100 measured 100 ms simulation steps. These 100 observations cover
+10 simulated seconds after 2 seconds of warmup, not the ordinary 350/700 cadence.
+Nearest-rank percentiles belong to this one run; MAX is an observation.
+
+| Boundary, ms | P50 | P95 | P99 | MAX | AVG | >100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Native `coreMs` | 220.784 | 1,289.341 | 3,166.768 | 3,172.533 | 416.187 | 74/100 |
+| Command + UTF-8/JSON decode | 317.979 | 1,479.373 | 3,223.422 | 3,226.043 | 501.691 | 74/100 |
+
+`coreMs` surrounds `Engine::command`, including settlement/validation and committed
+fact projection, before reply serialization. The second timer also includes the
+addon boundary, wire output and Node decoding. Schema assertions, event census,
+hashing and witness snapshots are outside both timers. This is neither an IPC nor
+a renderer frame measurement. Replies total **2,056,073,329 bytes** over the 100
+measured calls. Whole minus core averages **85.504 ms per call**; it is not all
+native serialization time.
+
+**Native CPU attribution.** Time Profiler, with engine operation clocks **off**,
+retains **42,826 measured command samples** (42,826,000,000 sample-weight units).
+Filtering requires the target PID, matched native UUID, measured wall windows and
+native command stack. No command samples fall outside the recorded windows.
+Inclusive shares below overlap: they cannot be summed or treated as promised
+speedups. COW management includes root/page allocation, reference management,
+detachment and release, including callees; it does not measure copied bytes.
+
+| Observed stack path | Inclusive share of measured native command samples |
+| --- | ---: |
+| PagedArray COW/root/page management | **45.88%** |
+| `force_remove_item` / `remove_item` paths | **22.61%** |
+| Movement/path/query functions | **18.63%** |
+| Job start/completion functions | **16.82%** |
+| Condition evaluation including Range/Pattern | **10.22%** |
+| Range matching, within the preceding row | 7.79% |
+| Pattern matching, within the preceding row | 2.07% |
+| Native wire serialization | 3.89% |
+| Committed fact projection | 1.58% |
+| Full runtime validation | 0.61% |
+| Board-population preparation | 0.52% |
+
+The nearest known native owner of leaf work is the Counter PagedArray root copy
+constructor for **10.50%** of command samples; Counter page release adds **6.73%**
+and Counter root release **3.60%** in this exclusive nearest-owner attribution.
+The source owner is `engine-cpp/src/runtime_memory/service/paged_array.hpp`:
+root detachment copies the page-pointer directory and retains its pages; writes
+may then detach one page. These are directly sampled management costs, not an
+inferred cache-miss rate.
+
+The four worst core ticks are simulation steps **30, 60, 90 and 120**
+(measured indexes **9, 39, 69, 99**), **3,038.565–3,172.533 ms**.
+Each retires roughly 15 thousand Items and aborts about 14 thousand Jobs;
+`force_remove_item`/`remove_item` occupy **76.2–77.8%** of their native command
+samples. `space/service/remove_item.cpp` searches and revisits canonical Items;
+`RuntimeState::retire_item` stably erases a handle suffix. `force_remove_item.cpp`
+also scans Jobs and erases the owner's work. These source paths explain the
+sampled scans and page operations without claiming which loop alone owns all
+retirement cost. This is individual retirement under a synchronized lifecycle,
+not the rare whole-Space reset optimized by v9.
+
+The next seven heavy ticks finish roughly **14,400–14,600 Jobs** each and cost
+**892–1,331 ms**. `game_tick/service/advance_runtime.cpp` looks up due Jobs in the
+live array; `production_job/service/complete_job.cpp` forks, finds and stably
+erases each completed Job. This is a separate measured target from Pattern or
+validation tuning. Normal gameplay has far fewer and much longer Jobs, so a
+change to these paths must still pass the realistic controls.
+
+A separate aggregate-clock continuation has the **same ordered-event digest and
+complete final checkpoint** as the off and Time Profiler continuations, including
+sequence, identity cursor, state and RNG. Its measured deltas include 2,130,857
+Condition calls / 4,426 ms, 2,854,273 query calls / 4,255 ms, 1,196,069 Move calls /
+8,068 ms, and 104,457 Job completions / 4,956 ms. These clocks include descendants,
+perturb execution and are not substituted for the uninstrumented latency table.
+The serialization enum has no clock hook; its zero aggregate value does not mean
+zero cost. Native sampling and the whole-call boundary cover that gap.
+
+The measured aggregate interval records **112,048,470 pool allocation requests**,
+against **4,891 upstream allocation calls**. Cumulative requested bytes are
+105,503,214,664; this is allocator traffic, not resident RAM, memory bandwidth or
+copied-byte volume. The runtime pool's upstream live bytes end at 82,439,128 with
+a session peak of 158,863,352. The off benchmark Node process ends at 1,148,289,024
+RSS bytes, including its JS harness, heap and JSON work; that endpoint is neither
+a process peak nor a native-engine-only footprint.
+
+**Hardware observation.** The separate CPU Counters continuation also matches
+all ordered events and the complete final checkpoint. The installed template
+selects `bottleneck bottlenecks EL0`, not the L1D miss-sampling mode. Its exported
+`MetricTable` supplies cycles and four instruction-bandwidth fractions. Selecting
+the main thread and intervals fully contained in measured **command + JSON decode**
+windows yields 78,497 complete interval groups; 77,598 are on P cores. Cycle-weighted
+P-core fractions are **Useful 43.94%, Instruction Processing Bottleneck 43.69%,
+Instruction Delivery Bottleneck 6.63%, Discarded Bottleneck 5.74%**. The four fractions
+sum to one per interval. They describe sustainable instruction bandwidth, not
+wall-time percentages or the native function shares above. These windows include
+wire output and JS decode, so this is not isolated native-core attribution.
+Processing pressure can involve memory delays and instruction dependencies; this
+mode does **not** supply a load-access/miss denominator for a cache-hit percentage.
+The retained raw/symbolicated CPU Counters recording is about 2.1 GB per trace;
+it is deliberately an optional deep-profile mode, not a normal optimization gate.
+Its exports and `counter-attribution.json` live in
+`.out/engine-cpp/profile/2026-11-15T19-08-29Z-ultra-64-counters/`.
+
+**Evidence and limits.** Input `7a3fc8dd…`, frozen kernel `9eb55ed6…`, native UUID
+`39C396CB-DC27-3F6B-86ED-B0EA32FCA30B`. Apple's DWARF reader warns during capture;
+public `argc cpp-symbolize` resolves module-relative addresses with the matched
+LLVM/dSYM pair. 3,016 submitted addresses include 12 unresolved first functions;
+170/42,826 measured leaf samples (**0.397%**) remain unresolved. Known caller
+attribution remains available for the main findings; this is not complete source
+resolution. Hardware cache-hit rates are not inferred from these CPU samples.
+
+The latest reproducible preparation is
+`.out/engine-cpp/benchmark/2026-11-15T19-07-18.366Z/`; its config, checkpoint,
+kernel/map and native/debug bytes equal the measured 18:57 preparation exactly.
+Use `mise exec -- argc cpp-profile --mode timing|witness|aggregate|time|counters
+--steps 100 <run>` with one mode at a time. Input/kernel/map/native hashes are
+checked against the preparation manifest before launch; current commands also
+pin Node, Argc, exact command arguments and power context. Off timing is
+`.out/engine-cpp/profile/2026-11-15T18-57-35Z-ultra-64-timing/`, native sampling
+`18-58-58Z-ultra-64-time/`, aggregate clocks `19-02-25Z-ultra-64-aggregate/`, and
+the 60-step witness `18-55-21Z-ultra-64-witness/` under the same profile root.
+`.out/cpp-quest/ultra-profile-design/summary.json` binds raw arithmetic, activity,
+population and cross-observer equality; `final-freeze-proof.json` binds the later
+preflight/provenance-only improvements to the measured bytes.
+
+Fresh `argc typecheck`, the engine runner TypeScript admission, dependency check
+(4,232 modules / 25,160 edges), scoped lint, formatting and shell syntax passed.
+Lint retains five reviewed warnings: normal benchmark phase/boundary assertions
+are independent guards, the old producer population guard is cohesive, and the
+Ultra guard validates one exact preset. The new profiler's population census was
+extracted as one coherent operation; no old flow was split just to lower a score.
+The tampered-input CLI probe is rejected before native launch and was removed.
+Standalone generator/docs and harness/source/latency/XML reviews have no open
+P1/P2; their exact coverage, source hashes and the 0.397% symbol limit remain in
+`.out/cpp-quest/ultra-profile-design/`. No new C++ build/corpus pass, Windows run or
+three-engine parity/timing run is claimed for this tooling-only slice.
+
+The next optimization priority is **state snapshot/COW management and repeated
+Item/Job retirement scans and suffix movement**, with movement/query work next.
+Pattern and full validation are lower priorities in this profile. No implementation
+of those optimizations is part of this profiling change.
+
 ### Accepted C++ optimization: Stable bulk retirement for one Space reset — 2026-11-15
 
 The bounded change replaces only reset_space's repeated Item retirement loop.

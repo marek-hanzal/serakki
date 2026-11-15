@@ -13,6 +13,7 @@ owns the unshipped boundary.
 - `fx/runEngineBenchmarkFx.ts`: minified runner build, fixed sequential cases, child cleanup, source binding and atomic report publication.
 - `engineBenchmark.node.ts`: one fresh Node process owns one canonical Runtime, warmup, timed commits, per-block activity and teardown.
 - `constant/EngineBenchmarkScenarios.ts`: named shapes, density, active fraction, paired viewpoints and all-room cadence.
+- `constant/UltraEngineBenchmarkScenario.ts` and `fn/createUltraEngineBenchmarkConfigFn.ts`: explicit C++ profiler stress preset; separate from the normal timing matrix and its population contract.
 - `fn/createEngineBenchmarkConfigFn.ts`: repeatable movement lanes and repeating Jobs, couriers, conditional pulses and phase timers from the portable synthetic template.
 - `fn/readEngineBenchmarkGameplayFn.ts`: requested budgets and actual post-setup Board populations and cadence histograms for the three gameplay profiles.
 - `schema/EngineBenchmarkInputSchema.ts` and `schema/EngineBenchmarkResultSchema.ts`: exact process value boundaries.
@@ -64,3 +65,31 @@ The paired native benchmark freezes one complete post-paid-setup `{ sequence, id
 Use `argc benchmark` with no arguments. Only `benchmark/engine.md` is generated
 and tracked by explicit user request; raw JSON, timings and logs stay in `.out/`.
 This does not change engine gameplay, Tick policy, persistence or shipped bundles.
+
+`ultra-64` initializes 64 global 17×17 Boards, each with 246 Items (85.12% fill):
+115 A, 115 B and 16 resource C. All three roles run 100 ms Counter updates,
+200/300 ms wandering/targeted Move, 400 ms Range/Any/typed Pattern gates
+and a 3 s spawn/remove-or-Replace lifecycle. A supplies Apply and all roles
+supply Receive rules; every role participates in movement-triggered interactions.
+A/B also attempt free 700 ms or material 100 ms Jobs every 500 ms;
+consumed C returns on material completion. C is active but owns no Job.
+The lifecycle runs before Order, so a paid material Job finishes before its
+owner can be retired. Committed Items plus active material Jobs remain 15,744;
+transient occupancy is recorded rather than advertised as an exact constant.
+Rare Time/Atmosphere rolls are authored too; renderer, navigation, resets and
+owned Inventory growth are intentionally outside this bounded stress world.
+Full-Board Range counts and synchronized timers exaggerate pressure deliberately.
+
+`argc cpp-profile-prepare [addon]` freezes this input, the existing C++ image,
+matching dSYM/LTO files and the minified `engine-rust/benchmark-kernel.ts` runner.
+It does not build or time Rust/TypeScript. `argc cpp-profile <run> --mode
+timing|witness|aggregate|time|counters --steps 100` advances 20 warmup and 100
+measured steps, sequentially across every Board. Timing measures native `coreMs`
+and the command plus UTF-8/JSON decode separately; assertions and event census
+stay outside both timers. Witness snapshots every step, aggregate enables
+inclusive operation clocks, time records native Time Profiler stacks, and
+counters requests the installed CPU Counters template. Availability and actual
+hardware-counter coverage must be checked from the recording.
+All observations and symbolization stay in `.out/`; only `benchmark/engine.md`
+receives the performance findings. Normal gameplay and legacy cases stay as
+regression controls for later engine changes, with P50/P95/P99/MAX and AVG.

@@ -16,6 +16,7 @@ export const EngineBenchmarkInputSchema = z
 		name: z.string(),
 		description: z.string(),
 		current: z.number().int().nonnegative(),
+		ultra: z.literal(true).optional(),
 		hubUids: z.array(IdSchema),
 		config: GameConfigSchema,
 		gameplay: gameplay.optional(),

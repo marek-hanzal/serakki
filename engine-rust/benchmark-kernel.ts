@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { Context, Effect, Layer, Scheduler } from "effect";
 import { z } from "zod";
+import { match } from "ts-pattern";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
@@ -154,28 +155,29 @@ const prepareFx = (input: EngineBenchmarkInputSchema.Type) =>
 		const scheduler = yield* createGameWorkerSchedulerFx();
 		return yield* Effect.gen(function* () {
 			yield* startFx();
-			yield* modifyRuntimeFx((runtime) =>
-				Effect.gen(function* () {
-					let draft = runtime;
-					const facts: EngineFact[] = [];
-					for (const item of runtime.items) {
-						const productionUid = item.item.production?.lines[0]?.uid;
-						if (productionUid === undefined) continue;
-						const started = yield* startLineRuntimeFx({
-							ownerItemId: item.id,
-							productionUid,
-							runtime: draft,
-						});
-						draft = started.runtime;
-						facts.push(...started.facts);
-					}
-					return [
-						undefined,
-						draft,
-						facts,
-					] as const;
-				}),
-			);
+			if (!input.ultra)
+				yield* modifyRuntimeFx((runtime) =>
+					Effect.gen(function* () {
+						let draft = runtime;
+						const facts: EngineFact[] = [];
+						for (const item of runtime.items) {
+							const productionUid = item.item.production?.lines[0]?.uid;
+							if (productionUid === undefined) continue;
+							const started = yield* startLineRuntimeFx({
+								ownerItemId: item.id,
+								productionUid,
+								runtime: draft,
+							});
+							draft = started.runtime;
+							facts.push(...started.facts);
+						}
+						return [
+							undefined,
+							draft,
+							facts,
+						] as const;
+					}),
+				);
 			const runtime = yield* readRuntimeFx();
 			const store = yield* RuntimeStoreFx;
 			const checkpoint = yield* store.readCheckpoint;
@@ -189,7 +191,7 @@ const prepareFx = (input: EngineBenchmarkInputSchema.Type) =>
 					)
 					.map(({ id }) => id),
 			);
-			if (input.gameplay === undefined)
+			if (input.gameplay === undefined && !input.ultra)
 				assert.equal(
 					input.config.items[EngineBenchmarkUids.items.lifetime_0].interval?.[0]
 						.intervalMs,
@@ -550,6 +552,216 @@ const runCycleFx = (
 		});
 	});
 
+const readProfilePopulationFn = (
+	checkpoint: CheckpointSchema.Type,
+	materialLines: ReadonlySet<number>,
+) => {
+	assert.equal(checkpoint.state.spaces.length, 64);
+	assert.ok(checkpoint.state.spaces.every((space) => space.ownerId === 0));
+	const perBoard = new Map(
+		checkpoint.state.spaces.map((space) => [
+			space.id,
+			0,
+		]),
+	);
+	for (const item of checkpoint.state.items) {
+		const count = perBoard.get(item.location.space);
+		assert.notEqual(count, undefined, "Item escaped the initialized Boards");
+		perBoard.set(item.location.space, (count ?? 0) + 1);
+	}
+	const materialJobs = checkpoint.state.jobs.filter((job) =>
+		materialLines.has(job.productionUid),
+	).length;
+	assert.equal(
+		checkpoint.state.items.length + materialJobs,
+		64 * 246,
+		"Ultra material/lifecycle population drift",
+	);
+	const counts = [
+		...perBoard.values(),
+	];
+	return {
+		items: checkpoint.state.items.length,
+		materialJobs,
+		minimumPerBoard: Math.min(...counts),
+		maximumPerBoard: Math.max(...counts),
+	};
+};
+
+/** Profiling has its own finite cadence; it never changes the normal 350/700 benchmark. */
+const profileNativeFx = (
+	input: Prepared,
+	steps: number,
+	level: "off" | "aggregate",
+	witness: boolean,
+) =>
+	Effect.gen(function* () {
+		assert.equal(input.ultra, true, "cpp-profile currently owns only the Ultra preset");
+		const config = prepareGameConfigFn(input.config);
+		const native = yield* Effect.acquireRelease(
+			loadNativeGameEngineFx(process.argv[5]).pipe(
+				Effect.map(({ createFn }) =>
+					createFn(
+						encoder.encode(
+							JSON.stringify({
+								config: readCoreGameConfigFn(config),
+								preferences,
+								initial: {
+									kind: "restore",
+									checkpoint: input.checkpoint,
+								},
+								diagnostics: {
+									profile: level,
+								},
+							}),
+						),
+					),
+				),
+			),
+			(engine) => Effect.sync(() => engine.free()),
+		);
+		assert.deepEqual(
+			decodeFn(native.snapshot()),
+			input.checkpoint,
+			"Profile restore changed the frozen checkpoint",
+		);
+		const materialLines = new Set(
+			Object.values(input.config.items).flatMap(
+				(item) =>
+					item.production?.lines
+						.filter((line) => line.input.length > 0)
+						.map((line) => line.uid) ?? [],
+			),
+		);
+
+		const initialPopulation = readProfilePopulationFn(input.checkpoint, materialLines);
+		const timeline = [];
+		const totals: Record<string, number> = {};
+		const actors = new Set<number>();
+		const eventSchema = z
+			.object({
+				type: z.string(),
+				on: z.string().optional(),
+				counterUid: z.number().optional(),
+				itemId: z.number().optional(),
+				sourceItemId: z.number().optional(),
+				targetItemId: z.number().optional(),
+				ownerItemId: z.number().optional(),
+			})
+			.loose();
+		const eventsHash = createHash("sha256");
+		const profileWarmup = 20;
+		let beforeDiagnostics: unknown;
+		const memoryBefore = process.memoryUsage();
+		for (let index = 0; index < profileWarmup + steps; index++) {
+			if (index === profileWarmup) beforeDiagnostics = decodeFn(native.diagnostics());
+			const startEpochMs = performance.timeOrigin + performance.now();
+			const at = performance.now();
+			const bytes = native.command(operation);
+			const raw = decodeFn(bytes);
+			const wholeMs = performance.now() - at;
+			const endEpochMs = performance.timeOrigin + performance.now();
+			const reply = readReplyFn(raw);
+			assert.ok(reply.coreMs !== undefined);
+			eventsHash.update(
+				JSON.stringify({
+					sequence: reply.sequence,
+					identityCursor: reply.identityCursor,
+					events: reply.events,
+				}),
+			);
+			const counts: Record<string, number> = {};
+			for (const rawEvent of reply.events) {
+				const event = eventSchema.parse(rawEvent);
+				const key = match(event.type)
+					.with("item:interacted", () => `${event.type}:${event.on}`)
+					.with("counter:changed", () => `${event.type}:${event.counterUid}`)
+					.otherwise(() => event.type);
+				counts[key] = (counts[key] ?? 0) + 1;
+				if (index >= profileWarmup) {
+					totals[key] = (totals[key] ?? 0) + 1;
+					for (const id of [
+						event.itemId,
+						event.sourceItemId,
+						event.targetItemId,
+						event.ownerItemId,
+					])
+						if (id !== undefined) actors.add(id);
+				}
+			}
+			const population = witness
+				? readProfilePopulationFn(
+						CheckpointSchema.parse(decodeFn(native.snapshot())),
+						materialLines,
+					)
+				: undefined;
+			timeline.push({
+				step: index + 1,
+				measuredIndex: index < profileWarmup ? null : index - profileWarmup,
+				sequence: reply.sequence,
+				startEpochMs,
+				endEpochMs,
+				coreMs: reply.coreMs,
+				wholeMs,
+				bytes: bytes.byteLength,
+				events: counts,
+				...(population
+					? {
+							population,
+						}
+					: {}),
+			});
+			process.stderr.write(
+				`Ultra ${level} ${index + 1}/${profileWarmup + steps}: core=${reply.coreMs.toFixed(2)}ms whole=${wholeMs.toFixed(2)}ms events=${reply.events.length}\n`,
+			);
+		}
+		const afterDiagnostics = decodeFn(native.diagnostics());
+		const checkpoint = CheckpointSchema.parse(decodeFn(native.snapshot()));
+		const finalPopulation = readProfilePopulationFn(checkpoint, materialLines);
+		for (const event of [
+			"item:moved",
+			"item:interacted:apply",
+			"item:interacted:receive",
+			"item:spawned",
+			"item:removed",
+			"item:consumed",
+			"job:started",
+			"job:completed",
+			"counter:changed:6",
+		])
+			assert.ok((totals[event] ?? 0) > 0, `Inactive Ultra path: ${event}`);
+		const measured = timeline.filter((sample) => sample.measuredIndex !== null);
+		return {
+			name: input.name,
+			pid: process.pid,
+			node: process.version,
+			profile: level,
+			witness,
+			warmupSteps: profileWarmup,
+			measuredSteps: steps,
+			stepMs: SimulationStepMs,
+			core: summarizeEngineBenchmarkFn(
+				measured.map((sample) => sample.coreMs),
+				SimulationStepMs,
+			),
+			whole: summarizeEngineBenchmarkFn(
+				measured.map((sample) => sample.wholeMs),
+				SimulationStepMs,
+			),
+			timeline,
+			events: totals,
+			uniqueActors: actors.size,
+			eventsHash: eventsHash.digest("hex"),
+			initialPopulation,
+			finalPopulation,
+			finalCheckpointHash: hashFn(checkpoint),
+			beforeDiagnostics,
+			afterDiagnostics,
+			memoryBefore,
+			memoryAfter: process.memoryUsage(),
+		};
+	});
+
 const mode = z
 	.enum([
 		"prepare",
@@ -558,6 +770,7 @@ const mode = z
 		"cpp",
 		"parity",
 		"verify",
+		"profile",
 	])
 	.parse(process.argv[2]);
 const boundary = z
@@ -577,6 +790,18 @@ const result = await Effect.runPromise(
 	Effect.scoped(
 		Effect.gen(function* () {
 			if (mode === "prepare") return yield* prepareFx(EngineBenchmarkInputSchema.parse(raw));
+			if (mode === "profile")
+				return yield* profileNativeFx(
+					preparedSchema.parse(raw),
+					verificationSteps,
+					z
+						.enum([
+							"off",
+							"aggregate",
+						])
+						.parse(process.argv[8] ?? "off"),
+					process.argv[9] === "witness",
+				);
 			return yield* runCycleFx(preparedSchema.parse(raw), mode, boundary, verificationSteps);
 		}),
 	),

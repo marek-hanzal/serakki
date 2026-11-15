@@ -836,6 +836,77 @@ cpp-benchmark() {
 	tsx engine-rust/benchmark-runner.ts "${args[@]}"
 }
 
+# @cmd Freeze Ultra input and an existing C++ image with its verified native symbols
+# @arg addon Path to a prebuilt native addon (default current C++ build)
+cpp-profile-prepare() {
+	local addon="${argc_addon:-.out/engine-cpp/native/serakki-engine.node}"
+	argc cpp-debug-check "$addon.debug.json" || return $?
+	tsc -p engine-rust/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
+	SERAKKI_BENCHMARK_CPP_ADDON="$addon" tsx engine-rust/benchmark-runner.ts --cpp-only --prepare-only ultra-64
+}
+
+# @cmd Run finite C++ Ultra timing, liveness witness, operation clocks or native CPU sampling
+# @option --mode[timing|witness|aggregate|time|counters] Observation mode (default timing)
+# @option --steps <NUMBER> Measured steps after 20 warmup steps (default 100)
+# @arg run! <PATH> Directory produced by cpp-profile-prepare
+cpp-profile() {
+	local run_dir profile_mode="${argc_mode:-timing}" steps="${argc_steps:-100}"
+	run_dir=$(cd "$argc_run" && pwd) || return $?
+	local output="$PWD/.out/engine-cpp/profile/$(date -u +%Y-%m-%dT%H-%M-%SZ)-ultra-64-$profile_mode"
+	local addon="$run_dir/native/serakki-engine.node" input="$run_dir/ultra-64.input.json"
+	local runner="$run_dir/build/benchmark-kernel.mjs" level=off observation=sampled
+	case "$profile_mode" in
+		timing|time|counters) ;;
+		witness) observation=witness ;;
+		aggregate) level=aggregate ;;
+		*) echo 'Expected timing, witness, aggregate, time or counters.' >&2; return 2 ;;
+	esac
+	node --input-type=module - "$run_dir" <<'JS' || return $?
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+const run = process.argv[2], manifest = JSON.parse(await readFile(resolve(run, "prepared.json"), "utf8"));
+const hashFn = async path => createHash("sha256").update(await readFile(resolve(run, path))).digest("hex");
+assert.equal(await hashFn("ultra-64.input.json"), manifest.cases.find(value => value.name === "ultra-64")?.hash, "Frozen input drift");
+assert.equal(await hashFn("build/benchmark-kernel.mjs"), manifest.bundleHash, "Frozen kernel drift");
+assert.equal(await hashFn("build/benchmark-kernel.mjs.map"), manifest.sourceMapHash, "Frozen source map drift");
+assert.equal(manifest.native?.path, "native/serakki-engine.node", "Expected C++ profiling preparation");
+assert.equal(await hashFn(manifest.native.path), manifest.native.sha256, "Frozen native image drift");
+assert.equal(await hashFn(`${manifest.native.path}.debug.json`), manifest.native.debugSha256, "Frozen native manifest drift");
+JS
+	argc cpp-debug-check "$addon.debug.json" || return $?
+	mkdir -p "$output" || return $?
+	local -a artifacts=("$input" "$runner" "$runner.map" "$addon" "$addon.debug.json" "$run_dir/prepared.json" "$PWD/Argcfile.sh" "$(command -v node)")
+	shasum -a 256 "${artifacts[@]}" >"$output/before.sha256" || return $?
+	git rev-parse HEAD >"$output/head.txt" || return $?
+	git status --short >"$output/dirty.txt" || return $?
+	printf '%s\n' "$run_dir" >"$output/source-run.txt" || return $?
+	node --version >"$output/node-version.txt" || return $?
+	pmset -g batt >"$output/power-before.txt" || return $?
+	printf 'C++ Ultra profile (%s): %s\n' "$profile_mode" "$output" >&2
+	local -a command=("$(command -v node)" "$runner" profile "$input" "$output/result.json" "$addon" command "$steps" "$level" "$observation")
+	printf '%q ' "${command[@]}" >"$output/command.txt" || return $?
+	if [[ "$profile_mode" == time || "$profile_mode" == counters ]]; then
+		local xctrace template='Time Profiler'
+		if [[ "$profile_mode" == counters ]]; then template='CPU Counters'; fi
+		xctrace=$(xcrun --find xctrace) || return $?
+		NODE_ENV=production "$xctrace" record --template "$template" --output "$output/raw.trace" --time-limit 1200s \
+			--target-stdout "$output/target.stdout.log" --launch -- "${command[@]}" >"$output/record.log" 2>&1 || return $?
+		[[ -s "$output/result.json" ]] || { echo 'Profiler stopped before the finite run completed.' >&2; return 1; }
+		"$xctrace" symbolicate --input "$output/raw.trace" --output "$output/symbolicated.trace" --dsym "$addon.dSYM" >"$output/symbolicate.log" 2>&1 || return $?
+		"$xctrace" export --input "$output/symbolicated.trace" --output "$output/toc.xml" --toc >"$output/toc.log" 2>&1 || return $?
+		if [[ "$profile_mode" == time ]]; then
+			"$xctrace" export --input "$output/symbolicated.trace" --output "$output/time-profile.xml" --xpath '/trace-toc/run[@number="1"]/data/table[@schema="time-profile"]' >"$output/export.log" 2>&1 || return $?
+		fi
+	else
+		NODE_ENV=production "${command[@]}" >"$output/target.stdout.log" 2>"$output/target.stderr.log" || return $?
+	fi
+	argc cpp-debug-check "$addon.debug.json" || return $?
+	shasum -a 256 "${artifacts[@]}" >"$output/after.sha256" || return $?
+	cmp "$output/before.sha256" "$output/after.sha256"
+}
+
 # @cmd Measure one frozen prebuilt LTO experiment variant on the common small-world case
 # @arg variant[off|thin] Prebuilt C++ variant (default thin)
 cpp-lto-benchmark() (

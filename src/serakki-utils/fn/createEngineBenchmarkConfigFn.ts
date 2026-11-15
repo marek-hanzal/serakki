@@ -4,6 +4,7 @@ import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { EngineBenchmarkUids } from "~/serakki-utils/constant/EngineBenchmarkUids";
 import type { EngineBenchmarkScenario } from "~/serakki-utils/type/EngineBenchmarkScenario";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
+import { createUltraEngineBenchmarkConfigFn } from "~/serakki-utils/fn/createUltraEngineBenchmarkConfigFn";
 
 /** Rebind authored UID fields only; quantities, periods, coordinates and Counter values are data. */
 const rebindFn = (
@@ -147,6 +148,7 @@ export const createEngineBenchmarkConfigFn = (
 	template: GameConfigSchema.Type,
 	scenario: EngineBenchmarkScenario,
 ) => {
+	if (scenario.ultra) return createUltraEngineBenchmarkConfigFn(template, scenario);
 	const blueprint = template.spaces[0];
 	if (!blueprint || !scenario.rooms[scenario.current])
 		return invalidFn("Benchmark needs a blueprint Space and a valid current room");
