@@ -30,6 +30,11 @@ void retire_item(RuntimeDraft &draft, std::size_t ordinal) {
     draft.touch();
 }
 
+void retire_item_identity(RuntimeDraft &draft, RuntimeId id) {
+    if (draft.state.retire_item_identity(id) != 0)
+        draft.touch();
+}
+
 void retire_items(RuntimeDraft &draft, const std::pmr::unordered_set<RuntimeId> &ids) {
     if (draft.state.retire_items(ids) != 0)
         draft.touch();

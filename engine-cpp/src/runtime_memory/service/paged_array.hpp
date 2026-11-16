@@ -2,12 +2,15 @@
 
 #include "runtime_memory/service/runtime_memory.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cassert>
+#include <concepts>
 #include <cstddef>
 #include <limits>
 #include <memory>
 #include <memory_resource>
+#include <optional>
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
@@ -128,6 +131,22 @@ template <typename T, std::size_t PageSize = 64> class PagedArray {
         return root_->pages[index / PageSize]->values[index % PageSize];
     }
 
+    [[nodiscard]] std::optional<std::size_t> find_index(const T &value) const
+        requires std::equality_comparable<T>
+    {
+        const auto count = size();
+        for (std::size_t begin = 0; begin < count;) {
+            const auto &values = root_->pages[begin / PageSize]->values;
+            const auto length = std::min(PageSize, count - begin);
+            const auto end = values.begin() + length;
+            const auto found = std::find(values.begin(), end, value);
+            if (found != end)
+                return begin + static_cast<std::size_t>(found - values.begin());
+            begin += length;
+        }
+        return std::nullopt;
+    }
+
     // A stored owning handle can hide aliases while its Page is shared. Detach
     // that entry before testing the pointee's owners; no mutable borrow escapes.
     void prepare_write(std::size_t index) {
@@ -189,8 +208,24 @@ template <typename T, std::size_t PageSize = 64> class PagedArray {
 
     void erase_at(std::size_t index) {
         check_index(index);
-        for (std::size_t next = index + 1; next < size(); ++next) {
-            set(next - 1, at(next));
+        const auto count = size();
+        if (index < count - 1) {
+            detach_root();
+            auto next = index;
+            while (next < count - 1) {
+                const auto page_index = next / PageSize;
+                const auto begin = page_index * PageSize;
+                const auto length = std::min(PageSize, count - begin);
+                auto &values = writable_page(page_index)->values;
+                const auto offset = next - begin;
+                std::move(values.begin() + offset + 1, values.begin() + length,
+                          values.begin() + offset);
+                next = begin + length;
+                // Copy the next Page's first value before detaching that Page.
+                // Owning values in retained snapshots must never be moved from.
+                if (next < count)
+                    values[length - 1] = root_->pages[page_index + 1]->values[0];
+            }
         }
         pop_back();
     }

@@ -13,6 +13,7 @@ void write_item(RuntimeDraft &draft, ItemHandle handle, RuntimeItem item);
 void replace_item_payload(RuntimeDraft &draft, RuntimeItem item);
 // Caller captures any required terminal receipt before retiring its owned ranges.
 void retire_item(RuntimeDraft &draft, std::size_t ordinal);
+void retire_item_identity(RuntimeDraft &draft, RuntimeId id);
 void retire_items(RuntimeDraft &draft, const std::pmr::unordered_set<RuntimeId> &ids);
 
 } // namespace serakki

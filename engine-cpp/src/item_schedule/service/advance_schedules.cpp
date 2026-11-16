@@ -13,11 +13,20 @@ void advance_schedules(RuntimeDraft &draft, const RuntimeState &step_start,
                        std::uint64_t tick) {
     ProfileScope scope(profile, ProfileOperation::item_intervals, tick);
     std::pmr::vector<std::uint32_t> owners(draft.memory().get());
-    for (std::size_t ordinal = 0; ordinal < step_start.item_count(); ++ordinal)
-        if (step_start.item(ordinal).has_schedule())
+    bool strictly_ordered = true;
+    RuntimeId previous_id = 0;
+    for (std::size_t ordinal = 0; ordinal < step_start.item_count(); ++ordinal) {
+        const auto &item = step_start.item(ordinal);
+        if (item.has_schedule()) {
+            strictly_ordered = strictly_ordered && previous_id < item.id;
+            previous_id = item.id;
             owners.push_back(static_cast<std::uint32_t>(ordinal));
-    std::ranges::sort(
-        owners, [&](auto a, auto b) { return step_start.item(a).id < step_start.item(b).id; });
+        }
+    }
+    // Equal raw IDs retain the original sort's permutation as well as its comparator.
+    if (!strictly_ordered)
+        std::ranges::sort(
+            owners, [&](auto a, auto b) { return step_start.item(a).id < step_start.item(b).id; });
     std::pmr::vector<ScheduleReceipt> advanced(draft.memory().get());
     std::pmr::vector<std::size_t> due(draft.memory().get());
     std::uint64_t pulses = 0;

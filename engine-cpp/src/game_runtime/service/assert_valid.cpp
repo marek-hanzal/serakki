@@ -467,12 +467,12 @@ void RuntimeValidationScratch::grow_cells() {
     cells_.swap(next);
 }
 bool RuntimeValidationScratch::insert_role(std::uint64_t id, std::size_t ordinal, Role role) {
-    // Called only after the original positive/safe53 admission. Zero remains an
-    // empty bucket, while roles distinguish references from identity occurrences.
     if (!id)
         throw std::logic_error("Validation identity insertion requires a nonzero key.");
+    const auto hash = key_hash(id);
+    std::size_t slot = 0;
     if (!roles_.empty()) {
-        auto slot = key_hash(id) & (roles_.size() - 1);
+        slot = hash & (roles_.size() - 1);
         for (std::size_t remaining = roles_.size(); remaining; --remaining) {
             if (!roles_[slot].id)
                 break;
@@ -481,18 +481,21 @@ bool RuntimeValidationScratch::insert_role(std::uint64_t id, std::size_t ordinal
             slot = (slot + 1) & (roles_.size() - 1);
         }
     }
-    if (role_count_ == roles_.size() - roles_.size() / 4)
+    // Duplicate detection precedes growth. Reuse its empty slot unless rehashed.
+    if (role_count_ == roles_.size() - roles_.size() / 4) {
         grow_roles();
-    auto slot = key_hash(id) & (roles_.size() - 1);
-    for (std::size_t remaining = roles_.size(); remaining; --remaining) {
-        if (!roles_[slot].id) {
-            roles_[slot] = {id, ordinal, role};
-            ++role_count_;
-            return true;
+        slot = hash & (roles_.size() - 1);
+        for (std::size_t remaining = roles_.size(); remaining; --remaining) {
+            if (!roles_[slot].id)
+                break;
+            slot = (slot + 1) & (roles_.size() - 1);
         }
-        slot = (slot + 1) & (roles_.size() - 1);
     }
-    throw std::logic_error("Validation identity table has no empty bucket.");
+    if (roles_[slot].id)
+        throw std::logic_error("Validation identity table has no empty bucket.");
+    roles_[slot] = {id, ordinal, role};
+    ++role_count_;
+    return true;
 }
 std::optional<std::size_t> RuntimeValidationScratch::find_role(std::uint64_t id,
                                                                Role role) const noexcept {
@@ -510,55 +513,63 @@ std::optional<std::size_t> RuntimeValidationScratch::find_role(std::uint64_t id,
     return std::nullopt;
 }
 bool RuntimeValidationScratch::insert_job_owner(std::uint64_t owner, std::size_t ordinal) {
+    const auto hash = key_hash(owner);
+    std::size_t slot = 0;
     if (!job_owners_.empty()) {
-        auto slot = key_hash(owner) & (job_owners_.size() - 1);
+        slot = hash & (job_owners_.size() - 1);
         for (std::size_t remaining = job_owners_.size(); remaining; --remaining) {
-            const auto &entry = job_owners_[slot];
-            if (entry.ordinal == empty)
+            if (job_owners_[slot].ordinal == empty)
                 break;
-            if (entry.owner == owner)
+            if (job_owners_[slot].owner == owner)
                 return false;
             slot = (slot + 1) & (job_owners_.size() - 1);
         }
     }
-    if (owner_count_ == job_owners_.size() - job_owners_.size() / 4)
+    // Duplicate detection precedes growth. Reuse its empty slot unless rehashed.
+    if (owner_count_ == job_owners_.size() - job_owners_.size() / 4) {
         grow_job_owners();
-    auto slot = key_hash(owner) & (job_owners_.size() - 1);
-    for (std::size_t remaining = job_owners_.size(); remaining; --remaining) {
-        if (job_owners_[slot].ordinal == empty) {
-            job_owners_[slot] = {owner, ordinal};
-            ++owner_count_;
-            return true;
+        slot = hash & (job_owners_.size() - 1);
+        for (std::size_t remaining = job_owners_.size(); remaining; --remaining) {
+            if (job_owners_[slot].ordinal == empty)
+                break;
+            slot = (slot + 1) & (job_owners_.size() - 1);
         }
-        slot = (slot + 1) & (job_owners_.size() - 1);
     }
-    throw std::logic_error("Validation Job owner table has no empty bucket.");
+    if (job_owners_[slot].ordinal != empty)
+        throw std::logic_error("Validation Job owner table has no empty bucket.");
+    job_owners_[slot] = {owner, ordinal};
+    ++owner_count_;
+    return true;
 }
 std::size_t RuntimeValidationScratch::insert_cell(std::uint64_t space, std::uint64_t x,
                                                   std::uint64_t y, std::size_t ordinal) {
+    const auto hash = cell_hash(space, x, y);
+    std::size_t slot = 0;
     if (!cells_.empty()) {
-        auto slot = cell_hash(space, x, y) & (cells_.size() - 1);
+        slot = hash & (cells_.size() - 1);
         for (std::size_t remaining = cells_.size(); remaining; --remaining) {
-            const auto &entry = cells_[slot];
-            if (entry.ordinal == empty)
+            if (cells_[slot].ordinal == empty)
                 break;
-            if (entry.space == space && entry.x == x && entry.y == y)
-                return entry.ordinal;
+            if (cells_[slot].space == space && cells_[slot].x == x && cells_[slot].y == y)
+                return cells_[slot].ordinal;
             slot = (slot + 1) & (cells_.size() - 1);
         }
     }
-    if (cell_count_ == cells_.size() - cells_.size() / 4)
+    // Duplicate detection precedes growth. Reuse its empty slot unless rehashed.
+    if (cell_count_ == cells_.size() - cells_.size() / 4) {
         grow_cells();
-    auto slot = cell_hash(space, x, y) & (cells_.size() - 1);
-    for (std::size_t remaining = cells_.size(); remaining; --remaining) {
-        if (cells_[slot].ordinal == empty) {
-            cells_[slot] = {space, x, y, ordinal};
-            ++cell_count_;
-            return ordinal;
+        slot = hash & (cells_.size() - 1);
+        for (std::size_t remaining = cells_.size(); remaining; --remaining) {
+            if (cells_[slot].ordinal == empty)
+                break;
+            slot = (slot + 1) & (cells_.size() - 1);
         }
-        slot = (slot + 1) & (cells_.size() - 1);
     }
-    throw std::logic_error("Validation cell table has no empty bucket.");
+    if (cells_[slot].ordinal != empty)
+        throw std::logic_error("Validation cell table has no empty bucket.");
+    cells_[slot] = {space, x, y, ordinal};
+    ++cell_count_;
+    return ordinal;
 }
 void assert_valid(const RuntimeState &state, const GameConfig &config) {
     RuntimeValidationScratch scratch(config.memory());

@@ -9,7 +9,9 @@ index, reusable full-validation scratch, program-specific index preparation,
 ThinLTO, direct pure-Counter Interval Sequences, Inventory closure termination,
 incremental Any/empty Pattern occupancy masks, stable bulk reset retirement and
 bounded COW ownership directories with direct page reads and reuse of prepared
-endpoint ID membership and lazy temporary Job membership, image `24c6ffd97b6e48e8…`.
+endpoint ID membership and lazy temporary Job membership, followed by ID-directed
+lifecycle retirement, Page-block erasure, prepared free-cell reads, strict schedule
+sort guards and single-probe validation insertion, image `3dd309cb21e7e68b…`.
 Current reports prioritize **P50, P95, P99 and MAX**, with **AVG** as
 supplementary information. Counts or percentages above the 100 ms challenge
 remain visible. Percentiles belong to each run; ranges never pool samples. Any
@@ -19,6 +21,161 @@ Historical tables retain their original reporting format. Targeted gains may be
 accepted with explicit regressions elsewhere; every baseline retains the complete
 latency distribution and chosen tradeoff. Future improvements are evaluated from
 that measured state.
+
+### Accepted C++ optimization: lifecycle and hot-path batch — 2026-11-16
+
+**Accepted v13 as one combined tail-latency optimization.** The complete storage,
+placement, schedule and validation batch is measured only after implementation
+and correctness closure, as requested. No individual change gets a causal speedup.
+
+At192 Spaces, whole-call MAX decreases **86.22%**:
+**684.997–688.735 → 94.528–94.721 ms**.
+Both candidate runs contain **0/700 observations above100ms**, against4/700 in
+each control. Original Ultra whole P99/MAX improve **55.55/56.42%** and Conditions
+**64.83/64.80%**; their P95 improves **27.49/27.06%**. All these tails are separated
+between the two A and two B repeats. Ultra still exceeds100ms in74/100 commands
+and Conditions in100/100; this does not establish an Ultra deadline guarantee.
+
+**Accepted cost:**192-Space whole P50 increases **1.069834ms /17.54%**,
+**5.968791–6.230625 →6.562500–7.776583ms**. Both B medians exceed both A medians.
+This observed cost is accepted for the large P95/P99/MAX gains; no future fix is
+credited. The30-Space P99 is effectively unchanged: the two repeats move in
+opposite directions, despite its mean-of-statistics delta of−0.09%.
+
+#### Resulting behavior and ownership
+
+- Remove selects its first terminal Item through the maintained ID lookup. A prepared singleton searches narrow canonical ItemHandle order instead of dereferencing every RuntimeItem; raw aliases and incomplete native candidates retain the complete retirement path. A preceding lookup may prepare complete raw metadata. Canonical order and LIFO physical reuse remain exact.
+- Stable PagedArray erase shifts one writable Page segment at a time, copying the next boundary value before that Page detaches. This retains snapshot ownership and avoids per-element write/detach checks. The handle-order search and stable suffix movement remain linear; this is not a claim that all lifecycle world work has become constant-time.
+- Non-excluding free-cell checks read an existing occupancy mask with its exact Space-registry witness. Cold/stale, outside-geometry and excluding-ID cases keep the former scan without forced preparation.
+- Schedule gathering skips sorting only for strictly increasing IDs. Equal IDs and disorder use the original sort, comparator and input vector, preserving raw-alias permutation and step-start/timer order.
+- Validation scratch reuses the empty bucket found during duplicate detection and probes again only after growth. Full external admission, final validation, failure order and rollback remain unchanged.
+
+Config/schema, numeric identities, RNG, publication, all-Space100ms cadence and
+sequential execution are unchanged. No persistent cohort, reverse-order index,
+predecessor-validation bypass, parallelism or new invalidation framework is added.
+
+#### Measurement method and identities
+
+Frozen A is accepted v12 `24c6ffd97b6e48e876c0c9f1182fa0338e6952845f7e317cb7d8d58575940407` (source `b903126081a87b523d4937fe632293b67dea9d03f33a14bf0c24862e1b4309ae`).
+Frozen B is `3dd309cb21e7e68b7c472e7f4780a67a81e4afd097dffae6b3a04d371e884f26` (source `c9236549e56e803f61a73203ff305cc0595fe8b188eb11539183763302cc6426`).
+B full guarded build-input digest is `c1d9fbf916d3bd35e9f4577c49580b88d9196174ec65b50a48563a63b5467245`.
+The196 local source rows and4852 external build rows are bound to the native
+image/dSYM/LTO pair. Candidate source ID hashes sorted relative-path/NUL/hash/LF
+rows; the exact definition and files are archived in the proof. Baseline b903 retains
+its original compact-JSON source-ID recipe. No relink follows
+measurement or promotion.
+
+- One final A1/B1/B2/A2 sequence per case:16 normal and8 Ultra fresh processes; all24 raw runs and12,000 paired core/whole measured observations are retained. No per-step optimization benchmark, trimming, pooling or replacement timing window.
+- Normal uses the unchanged a10 kernel and Node26.13.1,350warm+700measured single100ms steps. Original Ultra and Conditions keep separate frozen input/kernel epochs and Node26.13.0,20warm+100measured, profile off and witness disabled.
+- Whole byte command+UTF8/JSON reply decode is primary. Core brackets Engine::command after byte/JSON input decoding and before output encoding, including validation and event projection. Hash/schema/checkpoint/observer work remains outside timers; in-command COW and preparation remain included. Whole minus core is not pure serialization.
+- Quantiles use per-run nearest rank. Delta below compares arithmetic means of two per-run statistics, including MAX: meanB−meanA and(meanB/meanA−1)×100. This is not a pooled percentile or the highest observed MAX. AVG is supplementary.
+- Power/thermal/process snapshots are retained; they do not prove exclusive machine idle. Two repeats describe this host/window, not an independent confidence interval or a player-frame/IPC/renderer/platform guarantee. No cache-hit or hardware-counter claim is made.
+
+#### Core latency (ms; individual runs)
+
+| Case | Run | P50 | P95 | P99 | MAX | >100 ms | AVG |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ultra-64 | A1 | 147.742708 | 887.899000 | 2571.510791 | 2660.101167 | 65/100 | 284.916540 |
+| ultra-64 | B1 | 132.911041 | 599.919333 | 1141.118000 | 1144.616791 | 65/100 | 205.548446 |
+| ultra-64 | B2 | 130.037583 | 576.431459 | 1086.332666 | 1096.250125 | 65/100 | 199.734487 |
+| ultra-64 | A2 | 142.783834 | 882.420292 | 2578.984459 | 2661.183541 | 65/100 | 283.839219 |
+| ultra-64-conditions | A1 | 204.502500 | 879.090667 | 2420.199125 | 2435.360375 | 90/100 | 328.244107 |
+| ultra-64-conditions | B1 | 187.812042 | 600.007542 | 806.665875 | 836.583667 | 90/100 | 242.059638 |
+| ultra-64-conditions | B2 | 203.635542 | 625.811834 | 876.552583 | 888.054167 | 90/100 | 256.791428 |
+| ultra-64-conditions | A2 | 225.405333 | 930.225583 | 2671.231917 | 2720.178542 | 90/100 | 352.131415 |
+| gameplay-30 | A1 | 0.261250 | 0.813208 | 1.139458 | 7.313041 | 0/700 | 0.341679 |
+| gameplay-30 | B1 | 0.245416 | 0.719208 | 1.013209 | 2.370666 | 0/700 | 0.298355 |
+| gameplay-30 | B2 | 0.247458 | 0.789917 | 1.165000 | 2.439083 | 0/700 | 0.304695 |
+| gameplay-30 | A2 | 0.265958 | 0.806250 | 1.209375 | 7.158084 | 0/700 | 0.349886 |
+| gameplay-100 | A1 | 1.240291 | 3.191083 | 8.544333 | 66.364417 | 0/700 | 1.714542 |
+| gameplay-100 | B1 | 1.176458 | 3.100625 | 3.590209 | 11.755667 | 0/700 | 1.331799 |
+| gameplay-100 | B2 | 1.180583 | 2.971042 | 3.879709 | 12.370250 | 0/700 | 1.344999 |
+| gameplay-100 | A2 | 1.257958 | 3.152583 | 8.601875 | 67.009584 | 0/700 | 1.774511 |
+| gameplay-192 | A1 | 5.270458 | 17.193042 | 48.791792 | 664.966375 | 4/700 | 9.739377 |
+| gameplay-192 | B1 | 5.160333 | 12.728458 | 19.249875 | 70.749958 | 0/700 | 6.184061 |
+| gameplay-192 | B2 | 5.178209 | 13.337917 | 19.916958 | 70.277375 | 0/700 | 6.266634 |
+| gameplay-192 | A2 | 5.377709 | 16.903542 | 48.652750 | 659.642625 | 4/700 | 9.839098 |
+| small-world | A1 | 3.012792 | 5.619750 | 6.245541 | 6.604292 | 0/700 | 3.307994 |
+| small-world | B1 | 2.488166 | 3.786000 | 4.109542 | 4.569708 | 0/700 | 2.631768 |
+| small-world | B2 | 2.463917 | 3.750708 | 4.059834 | 4.242500 | 0/700 | 2.613384 |
+| small-world | A2 | 2.981583 | 5.578042 | 6.178667 | 6.421167 | 0/700 | 3.275179 |
+
+#### Whole-command latency (ms; individual runs)
+
+| Case | Run | P50 | P95 | P99 | MAX | >100 ms | AVG |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ultra-64 | A1 | 243.527708 | 1072.908334 | 2638.871917 | 2721.282000 | 74/100 | 372.475425 |
+| ultra-64 | B1 | 242.100750 | 790.720000 | 1200.553166 | 1209.342792 | 74/100 | 294.943846 |
+| ultra-64 | B2 | 235.454875 | 765.475084 | 1147.066709 | 1160.734750 | 74/100 | 288.446935 |
+| ultra-64 | A2 | 247.192458 | 1073.372625 | 2642.985250 | 2717.664500 | 74/100 | 372.241498 |
+| ultra-64-conditions | A1 | 301.560250 | 1070.440333 | 2483.133041 | 2506.505792 | 100/100 | 413.775653 |
+| ultra-64-conditions | B1 | 293.344584 | 783.179333 | 882.328250 | 907.179250 | 100/100 | 327.879228 |
+| ultra-64-conditions | B2 | 311.624458 | 818.178542 | 955.478833 | 955.491667 | 100/100 | 345.865155 |
+| ultra-64-conditions | A2 | 319.798209 | 1124.882125 | 2742.241500 | 2785.745042 | 100/100 | 440.163862 |
+| gameplay-30 | A1 | 0.393667 | 2.159292 | 2.702875 | 9.106459 | 0/700 | 0.519546 |
+| gameplay-30 | B1 | 0.378209 | 1.482125 | 2.534667 | 4.132458 | 0/700 | 0.476467 |
+| gameplay-30 | B2 | 0.380917 | 2.101917 | 2.731417 | 5.896833 | 0/700 | 0.491841 |
+| gameplay-30 | A2 | 0.398042 | 2.126625 | 2.568000 | 8.870375 | 0/700 | 0.530728 |
+| gameplay-100 | A1 | 1.780000 | 8.331334 | 11.655667 | 72.733959 | 0/700 | 2.629166 |
+| gameplay-100 | B1 | 1.537250 | 6.209791 | 8.927750 | 18.219042 | 0/700 | 2.245803 |
+| gameplay-100 | B2 | 1.459208 | 5.979625 | 9.318750 | 18.820042 | 0/700 | 2.264646 |
+| gameplay-100 | A2 | 1.804000 | 8.349208 | 11.420750 | 73.369459 | 0/700 | 2.697195 |
+| gameplay-192 | A1 | 5.968791 | 37.047417 | 61.038167 | 688.734917 | 4/700 | 13.815714 |
+| gameplay-192 | B1 | 6.562500 | 36.019333 | 47.041167 | 94.720625 | 0/700 | 10.286761 |
+| gameplay-192 | B2 | 7.776583 | 24.902083 | 43.708625 | 94.527708 | 0/700 | 10.341121 |
+| gameplay-192 | A2 | 6.230625 | 36.541000 | 59.984875 | 684.997042 | 4/700 | 13.897774 |
+| small-world | A1 | 3.905667 | 6.814500 | 7.666125 | 8.886166 | 0/700 | 4.141602 |
+| small-world | B1 | 3.316542 | 4.922333 | 5.552000 | 6.482667 | 0/700 | 3.462698 |
+| small-world | B2 | 3.310917 | 4.973333 | 5.382459 | 5.973791 | 0/700 | 3.442938 |
+| small-world | A2 | 3.867584 | 6.745417 | 7.609292 | 8.147917 | 0/700 | 4.107809 |
+
+#### Change of the two per-run statistics
+
+Each cell is delta ms(delta%). Positive is slower; all computed costs remain visible.
+
+| Case / boundary | P50 | P95 | P99 | MAX | AVG |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ultra-64 / core | -13.788959 (-9.49%) | -296.984250 (-33.55%) | -1461.522292 (-56.75%) | -1540.208896 (-57.89%) | -81.736413 (-28.74%) |
+| ultra-64 / whole | -6.582270 (-2.68%) | -295.042937 (-27.49%) | -1467.118646 (-55.55%) | -1534.434479 (-56.42%) | -80.663071 (-21.66%) |
+| ultra-64-conditions / core | -19.230124 (-8.95%) | -291.748437 (-32.25%) | -1704.106292 (-66.94%) | -1715.450541 (-66.55%) | -90.762228 (-26.68%) |
+| ultra-64-conditions / whole | -8.194708 (-2.64%) | -296.982292 (-27.06%) | -1693.783729 (-64.83%) | -1714.789959 (-64.80%) | -90.097566 (-21.10%) |
+| gameplay-30 / core | -0.017167 (-6.51%) | -0.055167 (-6.81%) | -0.085312 (-7.26%) | -4.830688 (-66.76%) | -0.044257 (-12.80%) |
+| gameplay-30 / whole | -0.016291 (-4.12%) | -0.350937 (-16.38%) | -0.002396 (-0.09%) | -3.973772 (-44.21%) | -0.040983 (-7.80%) |
+| gameplay-100 / core | -0.070604 (-5.65%) | -0.136000 (-4.29%) | -4.838145 (-56.43%) | -54.624042 (-81.91%) | -0.406128 (-23.28%) |
+| gameplay-100 / whole | -0.293771 (-16.39%) | -2.245563 (-26.92%) | -2.414958 (-20.93%) | -54.532167 (-74.65%) | -0.407955 (-15.32%) |
+| gameplay-192 / core | -0.154813 (-2.91%) | -4.015104 (-23.55%) | -29.138855 (-59.81%) | -591.790833 (-89.35%) | -3.563890 (-36.41%) |
+| gameplay-192 / whole | +1.069834 (+17.54%) | -6.333501 (-17.21%) | -15.136625 (-25.01%) | -592.241813 (-86.22%) | -3.542803 (-25.57%) |
+| small-world / core | -0.521146 (-17.39%) | -1.830542 (-32.69%) | -2.127416 (-34.25%) | -2.106625 (-32.35%) | -0.669011 (-20.32%) |
+| small-world / whole | -0.572896 (-14.74%) | -1.832126 (-27.02%) | -2.170479 (-28.42%) | -2.288813 (-26.87%) | -0.671887 (-16.29%) |
+
+#### Verification and preserved evidence
+
+Final release and ASan/UBSan each pass all11 native phases, including the extended
+cross-Page/Branch owning-value, retained-snapshot, identity-retirement, alias/LIFO
+reuse and placement-fallback proofs. Strict C++ lint passes. The current TS/C++
+native host corpus matches328 numeric byte operations in89 traces and22 independent
+checkpoint admissions. Fresh canonical equivalence matches all4,200 ordered
+replies, signed-zero witnesses and complete per-step checkpoints. Every timing
+process matches its final checkpoint/work and normal14blocks; Ultra matches per-step
+event counts plus the ordered event digest and populations within its own epoch.
+The Ultra timeline retains counts, not full warm-up event payloads.
+
+Initial lint rejected a new reference-vector test without reserve. The test-only
+fix was followed by a fresh guarded build and fresh release/sanitizer/corpus/oracle
+execution; no artifact bridge or stale PASS is used. A preparation-only path-filter
+assertion was corrected before any timed child/output was created; external build
+rows were unchanged. Both setup records remain archived.
+
+Standalone source, storage, correctness, harness and actual-results reviews bind
+the exact batch. Original v12 and every earlier anchor remain intact. This work
+does not rerun TS/Rust performance, Windows, packaging or the Game/Studio UI.
+
+Raw data, paired symbols, source proofs, gate/review receipts and the complete
+per-run analysis live under `.out/cpp-quest/lifecycle-batch-20261116/`:
+`candidate-final/`, `normal-timing/`, `ultra-timing/`, `analysis.json` and
+`correctness.receipt.json`. Ultra outputs are copied into unique case/run directories
+so the global second-resolution producer path cannot overwrite an earlier run.
+
 
 ### Accepted C++ optimization: lazy temporary Job membership — 2026-11-16
 

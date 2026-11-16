@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <memory>
 #include <stdexcept>
+#include <vector>
 
 namespace {
 void require(bool condition, const char *message) {
@@ -50,6 +51,25 @@ void run_memory_tests() {
             world.push_back(world.at(0));
             require(world.at(population).counter == 5, "Aliased append lost its captured value");
             world.pop_back();
+
+            {
+                auto shifted = world;
+                std::vector<Item> expected;
+                expected.reserve(world.size());
+                for (std::size_t index = 0; index < world.size(); ++index)
+                    expected.push_back(world.at(index));
+                for (const auto index : std::array<std::size_t, 3>{7, 255, 511}) {
+                    shifted.erase_at(index);
+                    expected.erase(expected.begin() + static_cast<std::ptrdiff_t>(index));
+                }
+                require(shifted.size() == expected.size() && world.size() == population,
+                        "Cross-Page erasure changed a retained population");
+                for (std::size_t index = 0; index < expected.size(); ++index)
+                    require(shifted.at(index).identity == expected[index].identity &&
+                                shifted.at(index).counter == expected[index].counter &&
+                                world.at(index).identity == index,
+                            "Cross-Branch erasure lost stable order or mutated its predecessor");
+            }
 
             // Rejected drafts touch distant directory branches while the original stays alive.
             // A leak or failure to recycle would keep increasing upstream allocations.
@@ -100,6 +120,20 @@ void run_memory_tests() {
             *replacement = 999;
             require(*retained.at(32) == 32 && *handles.at(32) == 999,
                     "Detached owning handle mutated a retained predecessor");
+            {
+                auto shifted = retained;
+                shifted.erase_at(31);
+                for (std::size_t index = 0; index < shifted.size(); ++index)
+                    require(shifted.at(index) == retained.at(index < 31 ? index : index + 1),
+                            "Page1 erasure changed an owning value across directory branches");
+                const auto before_erase = shifted;
+                shifted.erase_at(0);
+                shifted.erase_at(shifted.size() - 1);
+                require(*shifted.at(0) == 1 && *shifted.at(shifted.size() - 1) == 63 &&
+                            *before_erase.at(0) == 0 && *before_erase.at(63) == 64 &&
+                            *retained.at(31) == 310,
+                        "Owning erasure released or moved a retained snapshot value");
+            }
             const auto before_tail = handles;
             while (handles.size() > 31)
                 handles.pop_back();
@@ -118,6 +152,30 @@ void run_memory_tests() {
         }
         require(memory->requests().live_bytes == 0,
                 "Retired directory branches retained owning payload storage");
+    }
+
+    {
+        auto memory = std::make_shared<serakki::RuntimeMemory>();
+        serakki::PagedArray<std::shared_ptr<std::uint32_t>, 8> handles(memory);
+        for (std::uint32_t index = 0; index < 265; ++index)
+            handles.push_back(std::make_shared<std::uint32_t>(index));
+        const std::weak_ptr retired = handles.at(3);
+        {
+            const auto retained = handles;
+            handles.erase_at(3);
+            for (std::size_t index = 0; index < handles.size(); ++index)
+                require(handles.at(index) == retained.at(index < 3 ? index : index + 1),
+                        "In-Page owning shift changed canonical values or snapshot ownership");
+            require(handles.find_index(retained.at(264)) == 263 &&
+                        !handles.find_index(std::shared_ptr<std::uint32_t>{}),
+                    "Handle search lost a partial tail or searched beyond live population");
+            handles.erase_at(255);
+            handles.erase_at(handles.size() - 1);
+            require(*retained.at(3) == 3 && !retired.expired() &&
+                        *handles.at(handles.size() - 1) == 263,
+                    "Cross-Branch owning erase corrupted a pinned parent or the tail");
+        }
+        require(retired.expired(), "Erased owning payload survived in a hidden tail slot");
     }
 
     {

@@ -477,6 +477,26 @@ RuntimeState::board_occupancy(RuntimeId space_id, const GameConfig &consumer_con
     }
 }
 
+std::optional<RuntimeState::BoardOccupancyView>
+RuntimeState::prepared_board_occupancy(RuntimeId space_id) const {
+    auto &counts = board_occupancy_counters_;
+    ++counts.queries;
+    if (board_occupancy_ && board_occupancy_->directory->registry.shares_root(spaces)) {
+        const auto found = board_occupancy_->directory->slots.find(space_id);
+        if (found != board_occupancy_->directory->slots.end()) {
+            const auto &mask = board_occupancy_->masks.at(found->second);
+            if (mask) {
+                ++counts.hits;
+                return BoardOccupancyView{mask->geometry,
+                                          std::span<const std::uint64_t>{mask->rows}.first(
+                                              static_cast<std::size_t>(mask->geometry.height))};
+            }
+        }
+    }
+    ++counts.fallbacks;
+    return std::nullopt;
+}
+
 void RuntimeState::update_board_occupancy(std::optional<BoardLocation> before,
                                           std::optional<BoardLocation> after) noexcept {
     if (!board_occupancy_)
@@ -611,6 +631,32 @@ void RuntimeState::retire_item(std::size_t ordinal) {
     const auto handle = item_handle(ordinal);
     retire_item_slot(handle);
     item_order_.erase_at(ordinal);
+}
+
+std::size_t RuntimeState::retire_item_identity(RuntimeId id) {
+    if (item_lookup_) {
+        const auto handle = item_lookup_->find(*this, id, {}, lookup_counters_);
+        if (!handle)
+            return 0;
+        if (item_lookup_->next_same_id.at(handle->slot) == Lookup::empty_slot) {
+            const auto ordinal = item_order_.find_index(*handle);
+            if (!ordinal)
+                throw std::logic_error("Runtime Item lookup addresses an unordered slot");
+            retire_item(*ordinal);
+            return 1;
+        }
+    }
+    // Cold/incomplete native candidates retain payload access and failure order.
+    // Raw duplicate IDs must retire every occurrence in canonical/free-slot order.
+    std::size_t removed = 0;
+    for (std::size_t ordinal = 0; ordinal < item_count();) {
+        if (item(ordinal).id == id) {
+            retire_item(ordinal);
+            ++removed;
+        } else
+            ++ordinal;
+    }
+    return removed;
 }
 
 std::size_t RuntimeState::retire_items(const std::pmr::unordered_set<RuntimeId> &ids) {

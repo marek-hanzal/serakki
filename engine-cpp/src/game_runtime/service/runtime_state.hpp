@@ -214,6 +214,8 @@ struct RuntimeState {
     [[nodiscard]] ItemHandle append_item(RuntimeItem value);
     void write_item(ItemHandle handle, RuntimeItem value);
     void retire_item(std::size_t ordinal);
+    // Retire every raw occurrence; prepared singleton IDs search only handle order.
+    [[nodiscard]] std::size_t retire_item_identity(RuntimeId id);
     // Retire all occurrences of these IDs, preserving survivor and free-slot order.
     [[nodiscard]] std::size_t retire_items(const std::pmr::unordered_set<RuntimeId> &ids);
 
@@ -250,6 +252,8 @@ struct RuntimeState {
     // The view is borrowed until a mutation of this exact State wrapper.
     [[nodiscard]] std::optional<BoardOccupancyView>
     board_occupancy(RuntimeId space, const GameConfig &consumer_config) const;
+    // Read an existing mask only. Cold/stale metadata never triggers preparation.
+    [[nodiscard]] std::optional<BoardOccupancyView> prepared_board_occupancy(RuntimeId space) const;
     [[nodiscard]] BoardOccupancyDiagnostics board_occupancy_diagnostics() const;
 
     [[nodiscard]] const CounterState *counter(const RuntimeItem &owner, Symbol uid) const {

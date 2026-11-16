@@ -2,6 +2,7 @@
 #include "game_runtime/service/assert_valid.hpp"
 #include "game_runtime/service/item_storage.hpp"
 #include "game_start/service/start.hpp"
+#include "item_placement/service/read_geometry.hpp"
 #include "numeric_fixture.hpp"
 #include <algorithm>
 #include <array>
@@ -24,6 +25,9 @@ void occupancy_snapshot_lineage() {
     };
     require(occupied(state, 1, {1, 0}) && !occupied(state, 10, {2, 2}),
             "Initial occupancy did not cover exact initialized Boards");
+    require(!is_free_cell(state, 1, {1, 0}) && is_free_cell(state, 1, {1, 0}, state.item(1).id) &&
+                is_free_cell(state, 1, {100, 100}),
+            "Prepared placement changed ordinary, excluded-ID or outside-geometry presence");
     const auto parent = state;
     const auto parent_world = write_state(parent, config);
     auto peer = state.item(1);
@@ -32,6 +36,7 @@ void occupancy_snapshot_lineage() {
     state.write_item(state.item_handle(1), peer);
     require(!occupied(state, 1, {1, 0}) && occupied(state, 1, {2, 1}) &&
                 occupied(parent, 1, {1, 0}) && !occupied(parent, 1, {2, 1}) &&
+                is_free_cell(state, 1, {1, 0}) && !is_free_cell(parent, 1, {1, 0}) &&
                 write_state(parent, config) == parent_world,
             "Moving a child rewrote occupancy or canonical values in its pinned parent");
     auto actor = state.item(0);
@@ -288,7 +293,11 @@ void numeric_slot_retirement() {
         require(state.board_occupancy(1, state.config()).has_value() &&
                     state.board_occupancy(remote, state.config()).has_value(),
                 "Bulk retirement setup did not prepare occupancy");
-        auto bulk = state, serial = state;
+        auto bulk = state, serial = state, by_identity = state;
+        require(by_identity.retire_item_identity(2) == 1 &&
+                    by_identity.retire_item_identity(4) == 3 &&
+                    by_identity.retire_item_identity(99999) == 0,
+                "Identity retirement lost a singleton or left raw ID aliases alive");
         std::pmr::unordered_set<RuntimeId> discarded(state.memory().get());
         discarded.insert({2, 4});
         const std::array removed{state.item_handle(0), state.item_handle(1), state.item_handle(4),
@@ -308,6 +317,10 @@ void numeric_slot_retirement() {
                         bulk.item_handle(ordinal) == serial.item_handle(ordinal) &&
                         bulk.find_item(survivors[ordinal]) == serial.find_item(survivors[ordinal]),
                     "Bulk compaction changed survivor order or physical lookup");
+        require(write_state(by_identity, by_identity.config()) ==
+                        write_state(serial, serial.config()) &&
+                    write_state(state, state.config()) == write_state(retained, retained.config()),
+                "ID-directed retirement changed canonical values or a retained predecessor");
         require(bulk.counters.live_size() == serial.counters.live_size() &&
                     bulk.schedules.live_size() == serial.schedules.live_size() &&
                     bulk.schedules.live_size() == 0 && state.item_count() == 7 &&
@@ -333,6 +346,8 @@ void numeric_slot_retirement() {
             fresh.x = static_cast<std::uint8_t>(index);
             fresh.y = 4;
             const auto actual = bulk.append_item(fresh), expected = serial.append_item(fresh);
+            require(by_identity.append_item(fresh) == expected,
+                    "ID-directed retirement changed LIFO physical slot reuse");
             const auto old = removed[removed.size() - index - 1];
             require(stale && actual == expected && actual.slot == old.slot &&
                         actual.generation != old.generation && bulk.find_item(fresh.id) == actual,
@@ -401,6 +416,22 @@ void numeric_slot_retirement() {
     require(!malformed.board_ordinals(1, malformed.config()) &&
                 malformed.board_population_diagnostics().fallbacks == 1,
             "Unknown definition retained a stale membership proof");
+    {
+        auto incomplete = retained;
+        auto invalid = incomplete.item(local_alias);
+        invalid.id = 0;
+        incomplete.write_item(local_alias, invalid);
+        require(incomplete.find_item(2) == handle && !incomplete.item_lookup_prepared(),
+                "Incomplete suffix changed prefix lookup or acquired a complete ID table");
+        bool failed = false;
+        try {
+            static_cast<void>(incomplete.retire_item_identity(2));
+        } catch (const std::logic_error &) {
+            failed = true;
+        }
+        require(failed && retained.item(*handle).id == 2 && retained.item_count() == 7,
+                "Incomplete identity retirement hid a late failure or mutated its predecessor");
+    }
     std::weak_ptr<RuntimeMemory> last_memory;
     std::optional<RuntimeState> last_state;
     {
@@ -427,6 +458,11 @@ void numeric_slot_retirement() {
 void grouped_newborns_and_blocked_draws() {
     auto source = numeric_fixture::config();
     auto no_queries = numeric_fixture::started(source);
+    const auto cold_state = no_queries->snapshot().state;
+    require(is_free_cell(cold_state, 1, {4, 4}) &&
+                cold_state.board_population_diagnostics().build_attempts == 0 &&
+                !cold_state.board_occupancy_diagnostics().built,
+            "Cold placement primed unrelated Board metadata");
     static_cast<void>(numeric_fixture::apply(*no_queries, "simulation.advance", {{"steps", 2}}));
     const auto no_query_work = no_queries->snapshot().state.board_population_diagnostics();
     require(no_query_work.build_attempts == 0 && no_query_work.preflight_rows == 0,

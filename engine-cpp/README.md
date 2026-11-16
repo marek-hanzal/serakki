@@ -255,7 +255,9 @@ append after promotion may retain a valid large root over the same 32 pages; its
 logical values and size remain unchanged. Removing the final page resets the
 empty root to direct ownership. Complete branch retirement releases its root
 edge; partial retirement detaches that branch before editing it. Value-page size,
-canonical values/order and the root-identity witness stay unchanged. Copy counters
+canonical values/order and the root-identity witness stay unchanged. Stable erasure
+moves each writable Page segment once and copies its boundary value before the
+next Page detaches; retained owning values are never moved from. Copy counters
 retain root and value-page detachments; copied bytes include both directory tiers
 and the direct read index, not only payload bytes.
 
@@ -281,7 +283,11 @@ retain all same-ID occurrences in order. Exact numeric equality resolves collisi
 and pair lookup reads each occurrence's live UID. Append/retire update metadata;
 an actual ID rewrite discards it for lazy rebuilding. Incomplete native builder
 states keep the original linear lookup and its prefix failure precedence.
-No index owns another Item payload or retained string dictionary. Diagnostic
+Removal selects its terminal Item through that lookup. A prepared singleton ID
+searches only the narrow canonical handle order before stable erasure; raw aliases
+and incomplete native candidates retain the complete retirement scan. A preceding
+lookup may prepare complete metadata. No index owns another Item payload or
+retained string dictionary. Diagnostic
 capacity bytes exclude page/pool overhead and retained COW versions; lookup work
 counters follow one snapshot lineage, excluding discarded or unrelated branches.
 
@@ -322,6 +328,14 @@ native writes. The private COW header, entry Page and mask detach in that order;
 neither a hidden Page alias nor a rejected child can mutate a parent. Optional
 allocation failure keeps the former scan. Occupancy diagnostics follow the same
 lineage rule as membership; pool counters include discarded preparation too.
+Non-excluding free-cell checks reuse an already prepared mask with the exact
+Space-registry root witness. Cold/stale masks and outside-geometry or excluding-ID
+checks retain the former scan without forcing metadata preparation.
+
+Schedules skip cohort sorting only when their existing gather proves strictly
+increasing IDs; equality and disorder retain the same sort and comparator. Full
+settlement/admission validation remains unchanged. Its scratch insertion reuses
+the empty bucket found before growth, probing again only after rehashing.
 
 ## Profiling and evidence
 
