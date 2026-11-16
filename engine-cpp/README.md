@@ -294,6 +294,12 @@ exact wrapper's diagnostic lineage: a failed transaction may retain those reads,
 while a published child need not inherit reads made after its fork. These counters
 are not transaction-wide totals and never determine gameplay eligibility.
 
+Committed Job-start membership prepares its temporary live/settled sets only at
+its first start event, including converted internal admissions. Settled membership
+reads the entire fact collection, so a grouped start followed by completion or
+cancellation survives even when a newer start is visited first. No-start receipts
+prepare neither set; no persistent Job index is retained.
+
 Board membership is a separate optional snapshot index: sorted runtime Space keys
 address contiguous ranges of canonical Item ordinals. Copies share immutable
 membership; every query still reads that snapshot's live Item payload. Append,

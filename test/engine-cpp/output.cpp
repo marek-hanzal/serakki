@@ -217,4 +217,47 @@ void run_output_tests() {
         require(failed,
                 "Cold final membership hid an incomplete later row after a matching prefix");
     }
+    {
+        using namespace serakki;
+        auto local = numeric_fixture::started();
+        const auto before = local->snapshot();
+        const auto owner = before.state.item(2);
+        const auto paid = local->command({{"op", "production.start"},
+                                          {"payload",
+                                           {{"origin", {{"kind", "tool"}}},
+                                            {"ownerItemId", owner.id},
+                                            {"productionUid", 600}}}});
+        const auto after = local->snapshot();
+        require(paid.outcome.at("kind") == "ok" && after.state.jobs.size() == 1,
+                "Job projection fixture must retain one real paid Job");
+        const auto &job = after.state.jobs.at(0);
+        const JobEvent live{owner.space, job.id, owner.id, owner.item_uid, job.production_uid};
+        RuntimeIdAllocator issuer(after.identity_cursor);
+        auto completed = live, aborted = live, transient = live;
+        completed.job_id = issuer.issue();
+        aborted.job_id = issuer.issue();
+        transient.job_id = issuer.issue();
+        // Reverse projection sees the newer live starts before either older terminal fact.
+        const std::array<EngineFact, 8> facts{
+            JobAdmitted{completed},
+            GameEvent{JobCompleted{completed}},
+            GameEvent{JobStarted{aborted}},
+            GameEvent{JobAborted{aborted, JobAbortReason::player_cancelled}},
+            JobAdmitted{transient},
+            GameEvent{JobStarted{transient}},
+            JobAdmitted{live},
+            GameEvent{JobStarted{live}}};
+        const std::array<GameEvent, 6> expected{
+            JobStarted{completed}, JobCompleted{completed},
+            JobStarted{aborted},   JobAborted{aborted, JobAbortReason::player_cancelled},
+            JobStarted{live},      JobStarted{live}};
+        const auto events =
+            project_committed_facts(before.state, after.state, facts, after.state.memory());
+        require(events.size() == expected.size(),
+                "Job membership lost settled/live starts or retained transient starts");
+        for (std::size_t index = 0; index < expected.size(); ++index)
+            require(write_game_event(events.at(index), after.state.config()) ==
+                        write_game_event(expected[index], after.state.config()),
+                    "Whole-batch Job membership changed event order, payloads or duplicate starts");
+    }
 }

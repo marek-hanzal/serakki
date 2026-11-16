@@ -71,24 +71,14 @@ PagedArray<GameEvent> project_committed_facts(const RuntimeState &before, const 
     const bool indexed_after = after.item_lookup_prepared();
     IdentitySet requested(memory.get()), previous(memory.get()), final(memory.get()),
         captured(memory.get());
-    IdentitySet live_jobs(memory.get()), settled_jobs(memory.get());
-    for (const auto &fact : facts) {
-        if (!indexed_before) {
+    std::uint64_t work = 0;
+    if (!indexed_before) {
+        for (const auto &fact : facts) {
             const auto id = participant(fact);
             if (id != 0) {
                 requested.insert(id);
             }
         }
-        if (const auto *event = std::get_if<GameEvent>(&fact)) {
-            if (const auto *completed = std::get_if<JobCompleted>(event)) {
-                settled_jobs.insert(completed->job.job_id);
-            } else if (const auto *aborted = std::get_if<JobAborted>(event)) {
-                settled_jobs.insert(aborted->job.job_id);
-            }
-        }
-    }
-    std::uint64_t work = 0;
-    if (!indexed_before) {
         for (std::size_t ordinal = 0;
              ordinal < before.item_count() && previous.size() < requested.size(); ++ordinal) {
             const auto id = before.item(ordinal).id;
@@ -101,9 +91,28 @@ PagedArray<GameEvent> project_committed_facts(const RuntimeState &before, const 
     const auto previous_member = [&](RuntimeId id) {
         return indexed_before ? before.find_item(id).has_value() : previous.contains(id);
     };
-    for (std::size_t ordinal = 0; ordinal < after.jobs.size(); ++ordinal) {
-        live_jobs.insert(after.jobs.at(ordinal).id);
-    }
+    IdentitySet live_jobs(memory.get()), settled_jobs(memory.get());
+    bool jobs_ready = false;
+    const auto retained_job = [&](RuntimeId id) {
+        if (!jobs_ready) {
+            // A grouped replay may settle a start before the first reverse-visited start.
+            // Membership therefore belongs to the whole receipt, not its visited prefix.
+            for (const auto &fact : facts) {
+                if (const auto *event = std::get_if<GameEvent>(&fact)) {
+                    if (const auto *completed = std::get_if<JobCompleted>(event)) {
+                        settled_jobs.insert(completed->job.job_id);
+                    } else if (const auto *aborted = std::get_if<JobAborted>(event)) {
+                        settled_jobs.insert(aborted->job.job_id);
+                    }
+                }
+            }
+            for (std::size_t ordinal = 0; ordinal < after.jobs.size(); ++ordinal) {
+                live_jobs.insert(after.jobs.at(ordinal).id);
+            }
+            jobs_ready = true;
+        }
+        return live_jobs.contains(id) || settled_jobs.contains(id);
+    };
     bool final_ready = false;
     const auto final_member = [&](RuntimeId id) {
         if (indexed_after) {
@@ -166,8 +175,7 @@ PagedArray<GameEvent> project_committed_facts(const RuntimeState &before, const 
             [&](const auto &value) {
                 using Event = std::decay_t<decltype(value)>;
                 if constexpr (std::is_same_v<Event, JobStarted>) {
-                    return live_jobs.contains(value.job.job_id) ||
-                           settled_jobs.contains(value.job.job_id);
+                    return retained_job(value.job.job_id);
                 } else if constexpr (std::is_same_v<Event, CounterChanged>) {
                     return previous_member(value.item_id) || final_member(value.item_id);
                 } else if constexpr (std::is_same_v<Event, ItemRemoved>) {

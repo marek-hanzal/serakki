@@ -9,7 +9,7 @@ index, reusable full-validation scratch, program-specific index preparation,
 ThinLTO, direct pure-Counter Interval Sequences, Inventory closure termination,
 incremental Any/empty Pattern occupancy masks, stable bulk reset retirement and
 bounded COW ownership directories with direct page reads and reuse of prepared
-endpoint ID membership, image `8dbd4f9ac650e361…`.
+endpoint ID membership and lazy temporary Job membership, image `24c6ffd97b6e48e8…`.
 Current reports prioritize **P50, P95, P99 and MAX**, with **AVG** as
 supplementary information. Counts or percentages above the 100 ms challenge
 remain visible. Percentiles belong to each run; ranges never pool samples. Any
@@ -19,6 +19,181 @@ Historical tables retain their original reporting format. Targeted gains may be
 accepted with explicit regressions elsewhere; every baseline retains the complete
 latency distribution and chosen tradeoff. Future improvements are evaluated from
 that measured state.
+
+### Accepted C++ optimization: lazy temporary Job membership — 2026-11-16
+
+**Accepted v12 as a bounded MAX improvement.** Whole-call MAX improves by
+**65.920 ms / 2.44%** in original Ultra, **78.104 ms / 2.79%** in Conditions,
+and **2.404 ms / 3.12%** at 100 Spaces. Every B MAX in these three cases is below
+both A repeats; original Ultra P99 is also repeat-separated. These measured tails
+justify the small local production change. This is not a claim that every tail,
+world or average improves, and no future optimization is credited.
+
+Accepted costs remain explicit: 30-Space whole P95/P99/MAX increase
+**0.049521 / 0.083437 / 0.392229 ms** (**2.52 / 3.20 / 4.29%**); 192-Space
+P95/P99/MAX increase **0.378647 / 1.020625 / 7.874750 ms**
+(**1.01 / 1.67 / 1.10%**). Legacy whole MAX increases **0.898896 ms / 9.86%**, driven
+by mixed repeats including B1's actual **11.849917 ms** peak. Conditions whole
+P95 increases **4.955687 ms / 0.44%**; its P99 improves with overlapping ranges.
+The complete core/whole tuple, including smaller regressions, remains below.
+
+The candidate defers temporary projection `live_jobs` and `settled_jobs` population until the first JobStarted, including JobAdmitted after conversion. Its initializer scans the complete facts collection for completed/aborted IDs. Both direct `GameEvent{JobStarted}` and converted internal admissions use the same
+predicate: final live ID OR any completed/aborted ID in the entire receipt. Starts
+retain their original order, multiplicity and payload; live membership short-circuits
+first. The ready flag is set only after both temporary sets are populated. Empty
+container headers remain local; no persistent Job index/cache is added. Existing
+endpoint lookup readiness, placement/captured/lifecycle rules, gameplay RNG,
+identity cursor, sequence and atomic publication are unchanged.
+
+Cold-before requested membership keeps its capped scan. When a cold receipt has a
+start, participant collection and Job settlement now take two facts passes instead
+of the former combined pass. A warm no-start receipt skips both Job preparation
+scans. This cost is included whenever it occurs inside the observed command;
+index readiness never becomes world admission.
+
+Frozen A is accepted v11 `8dbd4f9ac650e361363caa795d4803098045b274534e668b446f8fef6d4c4f01`, source `a40c4edeab0c8810ca0618a0dfe58300e86b1cd761defd1d69bb23c95cdf7e42`. New B is `24c6ffd97b6e48e876c0c9f1182fa0338e6952845f7e317cb7d8d58575940407`, source `b903126081a87b523d4937fe632293b67dea9d03f33a14bf0c24862e1b4309ae`. These are fresh A8db/B24c6 observations, not the prior335/8db timing window.
+
+#### Measurement boundary and method
+
+- Normal: one A1/B1/B2/A2 sequence per existing four-world case,350warm+700measured one-step commands/process, unchanged a10 kernel and Node26.13.1.
+- Original Ultra and Conditions: separate frozen workload/kernel epochs, one A1/B1/B2/A2 each,20warm+100measured commands/process, Node26.13.0, profile off and witness disabled.
+- Whole native command+UTF8/JSON reply decode is primary. Native core brackets `Engine::command` after byte/JSON decoding and before response encoding, including its semantic command admission. Core and aggregate resources are supplementary; explicit whole-checkpoint snapshots, schema/hash checks and observer accounting remain outside command timers. COW captures and preparation that occur inside the command remain included.
+- All quantiles are nearest-rank within one run; AVG is supplementary. Delta compares the arithmetic means of two per-run statistics, including MAX: `meanB-meanA` ms and `(meanB/meanA-1)*100`. This is neither a pooled percentile nor the highest observed MAX.
+- All24 raw runs and12,000 paired core/whole samples are retained:11,200normal+800Ultra. Each >100ms count retains its own denominator. No trimming, pooling or replacement window.
+- The first normal supervisor invocation rejected Root's relative spec/output paths before creating its output directory or launching any child. The archived setup error was corrected to absolute paths with the same reviewed driver/spec; zero product/timed samples came from that attempt. No off-run sample was discarded.
+
+#### Core latency (ms; individual runs)
+
+| Case | Run | P50 | P95 | P99 | MAX | >100 ms | AVG |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ultra-64 | A1 | 150.134667 | 881.616250 | 2612.203750 | 2678.342583 | 65/100 | 286.306192 |
+| ultra-64 | B1 | 145.350541 | 880.724792 | 2547.420417 | 2563.920708 | 65/100 | 282.262408 |
+| ultra-64 | B2 | 150.566167 | 893.032750 | 2578.020833 | 2586.526709 | 65/100 | 285.878281 |
+| ultra-64 | A2 | 152.119458 | 890.684916 | 2591.363583 | 2600.414292 | 65/100 | 287.842447 |
+| ultra-64-conditions | A1 | 221.222958 | 920.905041 | 2618.318958 | 2708.717208 | 90/100 | 351.458015 |
+| ultra-64-conditions | B1 | 219.156875 | 925.815250 | 2601.271292 | 2618.491292 | 90/100 | 349.122793 |
+| ultra-64-conditions | B2 | 224.238292 | 937.262500 | 2620.935875 | 2679.153625 | 90/100 | 353.725328 |
+| ultra-64-conditions | A2 | 216.549833 | 927.376708 | 2728.752667 | 2743.311333 | 90/100 | 354.852947 |
+| gameplay-30 | A1 | 0.267708 | 0.822500 | 1.235500 | 7.265292 | 0/700 | 0.350082 |
+| gameplay-30 | B1 | 0.268750 | 0.817250 | 1.229250 | 8.009250 | 0/700 | 0.351002 |
+| gameplay-30 | B2 | 0.264875 | 0.836666 | 1.107583 | 7.265708 | 0/700 | 0.345256 |
+| gameplay-30 | A2 | 0.266750 | 0.836125 | 1.097917 | 6.906750 | 0/700 | 0.341897 |
+| gameplay-100 | A1 | 1.323916 | 3.340750 | 8.082500 | 70.032625 | 0/700 | 1.860573 |
+| gameplay-100 | B1 | 1.261209 | 3.187542 | 8.494416 | 68.000750 | 0/700 | 1.756160 |
+| gameplay-100 | B2 | 1.284042 | 3.274042 | 8.404000 | 67.981875 | 0/700 | 1.780332 |
+| gameplay-100 | A2 | 1.319167 | 3.397917 | 8.804792 | 71.793084 | 0/700 | 1.866656 |
+| gameplay-192 | A1 | 5.520125 | 17.883250 | 48.371500 | 695.066208 | 4/700 | 10.267438 |
+| gameplay-192 | B1 | 5.553417 | 17.624917 | 50.326167 | 704.657291 | 4/700 | 10.241093 |
+| gameplay-192 | B2 | 5.447791 | 18.174416 | 50.141167 | 691.651250 | 4/700 | 10.242001 |
+| gameplay-192 | A2 | 5.617083 | 17.262833 | 50.618708 | 686.419333 | 4/700 | 10.325577 |
+| small-world | A1 | 3.029083 | 5.656792 | 6.264292 | 8.836542 | 0/700 | 3.329238 |
+| small-world | B1 | 2.987917 | 5.594917 | 6.080542 | 11.054208 | 0/700 | 3.300659 |
+| small-world | B2 | 3.034375 | 5.613125 | 6.210292 | 6.704125 | 0/700 | 3.327332 |
+| small-world | A2 | 3.021792 | 5.639667 | 6.093125 | 6.598541 | 0/700 | 3.299800 |
+
+#### Whole-command latency (ms; individual runs)
+
+| Case | Run | P50 | P95 | P99 | MAX | >100 ms | AVG |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ultra-64 | A1 | 247.000167 | 1081.027916 | 2669.427125 | 2738.765250 | 74/100 | 374.738488 |
+| ultra-64 | B1 | 244.885250 | 1070.428875 | 2603.048000 | 2629.189250 | 74/100 | 370.815726 |
+| ultra-64 | B2 | 247.568250 | 1087.143625 | 2639.917500 | 2641.398333 | 74/100 | 374.784032 |
+| ultra-64 | A2 | 250.390166 | 1079.709375 | 2655.818667 | 2663.662000 | 74/100 | 377.043935 |
+| ultra-64-conditions | A1 | 322.988875 | 1109.794417 | 2684.683541 | 2786.261583 | 100/100 | 439.797024 |
+| ultra-64-conditions | B1 | 323.281166 | 1120.909292 | 2671.915000 | 2690.069958 | 100/100 | 438.276579 |
+| ultra-64-conditions | B2 | 326.246875 | 1121.035541 | 2701.218166 | 2756.965750 | 100/100 | 443.207908 |
+| ultra-64-conditions | A2 | 327.114583 | 1122.239042 | 2797.857375 | 2816.981416 | 100/100 | 445.087204 |
+| gameplay-30 | A1 | 0.398334 | 2.027291 | 2.637541 | 9.370584 | 0/700 | 0.531314 |
+| gameplay-30 | B1 | 0.394167 | 1.965333 | 2.774500 | 9.827833 | 0/700 | 0.529418 |
+| gameplay-30 | B2 | 0.397542 | 2.069708 | 2.610541 | 9.242084 | 0/700 | 0.525348 |
+| gameplay-30 | A2 | 0.395583 | 1.908708 | 2.580625 | 8.914875 | 0/700 | 0.518458 |
+| gameplay-100 | A1 | 1.751667 | 8.736167 | 11.031625 | 76.393750 | 0/700 | 2.819951 |
+| gameplay-100 | B1 | 1.695083 | 8.468167 | 11.322125 | 74.714875 | 0/700 | 2.676950 |
+| gameplay-100 | B2 | 1.665708 | 8.226125 | 11.765625 | 74.759458 | 0/700 | 2.695964 |
+| gameplay-100 | A2 | 2.317041 | 8.432708 | 12.066417 | 77.888750 | 0/700 | 2.792148 |
+| gameplay-192 | A1 | 7.240584 | 37.762708 | 59.971875 | 722.023916 | 4/700 | 14.445068 |
+| gameplay-192 | B1 | 7.925083 | 37.675709 | 61.231625 | 731.421500 | 4/700 | 14.302676 |
+| gameplay-192 | B2 | 6.087875 | 38.107542 | 62.715500 | 718.842083 | 4/700 | 14.322488 |
+| gameplay-192 | A2 | 6.679625 | 37.263250 | 61.934000 | 712.490167 | 5/700 | 14.464866 |
+| small-world | A1 | 3.931416 | 6.838250 | 7.715417 | 9.883333 | 0/700 | 4.174445 |
+| small-world | B1 | 3.930750 | 6.760500 | 7.653584 | 11.849917 | 0/700 | 4.145145 |
+| small-world | B2 | 3.963791 | 6.778583 | 7.830167 | 8.173458 | 0/700 | 4.176037 |
+| small-world | A2 | 3.936667 | 6.771125 | 7.565917 | 8.342250 | 0/700 | 4.138874 |
+
+#### Absolute and relative changes of the two per-run statistics
+
+Every cell is `delta ms (delta %)`. Positive is higher, negative lower. Small regressions remain visible alongside the large tails.
+
+| Case | Boundary | Δ P50 | Δ P95 | Δ P99 | Δ MAX | Δ AVG |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| ultra-64 | core | -3.168709 (-2.10%) | +0.728188 (+0.08%) | -39.063042 (-1.50%) | -64.154729 (-2.43%) | -3.003975 (-1.05%) |
+| ultra-64 | whole | -2.468417 (-0.99%) | -1.582396 (-0.15%) | -41.140146 (-1.55%) | -65.919834 (-2.44%) | -3.091332 (-0.82%) |
+| ultra-64-conditions | core | +2.811188 (+1.28%) | +7.398000 (+0.80%) | -62.432229 (-2.34%) | -77.191812 (-2.83%) | -1.731421 (-0.49%) |
+| ultra-64-conditions | whole | -0.287709 (-0.09%) | +4.955687 (+0.44%) | -54.703875 (-2.00%) | -78.103646 (-2.79%) | -1.699870 (-0.38%) |
+| gameplay-30 | core | -0.000416 (-0.16%) | -0.002354 (-0.28%) | +0.001708 (+0.15%) | +0.551458 (+7.78%) | +0.002140 (+0.62%) |
+| gameplay-30 | whole | -0.001104 (-0.28%) | +0.049521 (+2.52%) | +0.083437 (+3.20%) | +0.392229 (+4.29%) | +0.002497 (+0.48%) |
+| gameplay-100 | core | -0.048916 (-3.70%) | -0.138541 (-4.11%) | +0.005562 (+0.07%) | -2.921542 (-4.12%) | -0.095368 (-5.12%) |
+| gameplay-100 | whole | -0.353959 (-17.40%) | -0.237291 (-2.76%) | -0.005146 (-0.04%) | -2.404084 (-3.12%) | -0.119593 (-4.26%) |
+| gameplay-192 | core | -0.068000 (-1.22%) | +0.326625 (+1.86%) | +0.738563 (+1.49%) | +7.411500 (+1.07%) | -0.054960 (-0.53%) |
+| gameplay-192 | whole | +0.046374 (+0.67%) | +0.378647 (+1.01%) | +1.020625 (+1.67%) | +7.874750 (+1.10%) | -0.142385 (-0.99%) |
+| small-world | core | -0.014291 (-0.47%) | -0.044209 (-0.78%) | -0.033291 (-0.54%) | +1.161625 (+15.05%) | -0.000524 (-0.02%) |
+| small-world | whole | +0.013229 (+0.34%) | -0.035146 (-0.52%) | +0.101208 (+1.32%) | +0.898896 (+9.86%) | +0.003932 (+0.09%) |
+
+#### Observations and retained regressions
+
+- Original Ultra whole P99/MAX are lower in both B runs than both A runs. Their two-run deltas are -41.140146 ms (-1.55%) and -65.919834 ms (-2.44%). Whole P50/P95 ranges overlap. Core P95 is +0.728188 ms (+0.08%); the other core summaries are lower.
+- Conditions whole MAX is lower in both B than both A: -78.103646 ms (-2.79%). Whole P99 is -54.703875 ms (-2.00%) but its ranges overlap; whole P95 is +4.955687 ms (+0.44%). Core P50/P95 increase +2.811188 ms (+1.28%) / +7.398000 ms (+0.80%); core P99/MAX/AVG decrease.
+- Gameplay30 whole P95/P99/MAX increase +0.049521 ms (+2.52%) / +0.083437 ms (+3.20%) / +0.392229 ms (+4.29%); AVG also increases +0.002497 ms (+0.48%). Ranges overlap. Core P99/MAX/AVG debts remain in the matrix; core P50/P95 are slightly lower.
+- Gameplay100 whole P50/MAX are lower in both B than both A: -0.353959 ms (-17.40%) / -2.404084 ms (-3.12%). P50 A1/A2 are1.751667/2.317041ms and B1/B2 1.695083/1.665708ms. Other whole summaries decrease; the small core P99 increase is retained.
+- Gameplay192 whole P50/P95/P99/MAX increase +0.046374 ms (+0.67%) / +0.378647 ms (+1.01%) / +1.020625 ms (+1.67%) / +7.874750 ms (+1.10%), while AVG decreases. P50 is mixed: B1 7.925083ms exceeds both A, B2 6.087875ms is below both. Other primary ranges overlap; no blanket two-repeat regression is asserted.
+- Small-world whole P50/P99/MAX/AVG increase; MAX is +0.898896 ms (+9.86%). MAX A1/A2 are9.883333/8.342250ms, B1/B2 11.849917/8.173458ms: B1 exceeds both A, B2 is below both. Core MAX is +1.161625 ms (+15.05%). All these observations remain in the sample set.
+- Whole >100ms is normal192 A1/A2 4/5of700 versus B1/B2 4/4; original Ultra remains74/100 each and Conditions100/100 each. Other normal runs remain0/700. Core remains4/700 normal192,65/100 original Ultra and90/100 Conditions in all repeats.
+- One ABBA supplies two observations per role. No cause or noise explanation is assigned, no confidence interval is inferred, and sampled MAX is not a worst-case guarantee.
+
+#### Supporting Job and correctness evidence
+
+- Recorded candidate gates are native/release11 phases, ASan11 phases, C++ lint and328operations/89traces/22admissions. Fresh original normal oracle is PASS for4,200frames/no drift. The8-fact mixed projection proof covers JobAdmitted/direct JobStarted, terminal facts beyond the reverse prefix, transient suppression and duplicate-start preservation.
+- Observer receipt is PASS for16processes/24rows, exact ordered events/checkpoints and per-command Job intersections. Cold/warm grouped20 is one real2s transaction; warm relocation changes revision/sequence/cursor and cold body work can prepare metadata. This is not an isolated cold-versus-warm latency experiment.
+- Grouped20 gameplay30/100/192 directly retains Jobs30/100/150 before/after, with positive Counter/Move/contact and zero start/completion/abort receipts. Legacy grouped20 retains220Jobs and emits1,880starts/1,880completions, including1,660 started∩completed IDs in that single reply.
+- Ordinary Tick observers remain350warm+700measured one-step calls. Measured summaries show698/700commands without emitted starts per gameplay world, versus0/700legacy. These are emitted-reply summaries, not every internal Draft fact or an independent count of lazy-initializer calls.
+- Separate Ultra job-wire is PASS for both images:10individual warm steps then ONE grouped20 command, one sequence advance, actual Jobs14,720→0, started∩completed14,991 and started∩aborted14,321. Ordered reply/checkpoint hashes agree A/B. Intersections come from this one reply, not concatenated independent commands.
+- Job-wire/ordinary observer clocks and resource counts are aggregate instrumentation, not additional off latency distributions. Ordinary grouped observer PMR includes snapshot/diagnostic calls bracketing its command; Tick and Job-wire include ending observation. Constructor/Config/priming stay outside their allocation windows; peak deltas are session high-water changes, not operation-local peaks or RSS. Allocation reductions alone cannot establish whole-call speedup.
+- Lookup diagnostics retain exact-wrapper lineage: published after-before counters omit some before-endpoint reads and are not transaction totals. Projection workUnits do not count Job-set rows. No hardware-cache, causal CPU, packaged/Game/rendererIPC, Windows or new TS/Rust performance claim is made.
+- Standalone source/harness and actual raw/math approvals are distinct from this authored analysis. Original/Conditions epochs and normal inputs retain their own kernels, Node versions and continuation evidence.
+
+**Allocation observations support the mechanism, not acceptance by themselves.**
+In real no-start grouped20 commands with 30/100/150 Jobs, logical pool requests
+fall by 35/107/157 in both cold and warm variants; the constructor and relocation
+prime precede the observation. The 700 measured Tick replies contain 698 no-start
+commands per gameplay world. Their total logical requests are:
+
+| Case,700 observed ticks | A requests | B requests | A → B pool-upstream allocations |
+| --- | ---: | ---: | ---: |
+| gameplay-30 | 346,668 | 334,488 | 619 → 619 |
+| gameplay-100 | 1,188,524 | 1,151,288 | 1,613 → 1,614 |
+| gameplay-192 | 4,996,744 | 4,942,108 | 4,009 → 4,010 |
+| legacy small-world | 10,501,258 | 10,501,258 | 3,541 → 3,541 |
+
+Fewer logical requests do not imply fewer upstream calls. Legacy starts in every
+observed command and retains its request count. Job counts at a checkpoint are
+not a per-tick census, so these totals are not divided into claimed avoided Job
+rows. The separate grouped Ultra session has the same absolute pool-upstream
+high-water **697,259,280 bytes** in A and B; this includes setup/warmup and is not
+process RSS or a single-tick peak.
+
+This trial changes no load preparation. Its 350/20 warmup cadence remains intact;
+load/first-tick preparation requires a separate measurement boundary.
+
+#### Evidence bindings
+
+- Analysis `analysis.json`: `0a17b70a39823e40c76495f385eba47c21c20e7be59a51a8b4989be6e5699ea2`. Byteexact analyzer `analyze.py`: `d379e3223c75d2a0cc3cc950933b42b3581111beaf8dbca1bbae58eb40104551`; own-directory binding selects this quest.
+- Normal `normal-timing/receipt.json`: `36365f0dc4bd06af402db27c05b2c37bcb6d6f449d1c782c562fb561a6e02cce`;16runs, spec SHA `2535f1cf45d8894a5d9110eef1c28bd5c244051fb16e961775c5e288c594d7da`.
+- Ultra `ultra-timing/receipt.json`: `6467a1f00d634fa3647f9cdb956c2597c4cdda02020b3f84c69f1dfe2d154365`;8runs across two independent epochs.
+- Ordinary `observers/receipt.json`: `7bb25f91112ed7788421f19abf30329c0349fe92d84108ffa1af642469d01e45`; job-wire `job-wire/receipt.json`: `911502809cae4b4a308d91ff7ac68ed088beebe7504fe30f28d6167dacd20344`.
+- Gates `gates.receipt.json`: `be3c778613ff47b7b2a59143be48a1251bc02e91bad01c03b52924e74176a1fe`; oracle `oracle/receipt.json`: `f9a8585ae9391c6dabe91811d7f60e4b137d8ab0b6641707e62f7f32b1b702d3`.
+- Source `concrete-review.json`: `0d1917c6b56349280ead1302533514000898b4d36e6a802c0016073f48faf8d6`; timing harness `harness-timing-review.json`: `8888102f5d67f7909f6763e343093299e67156f70ef259afd7f60e3216e26e6c`.
+- Independent actual-data audit `actual-results-review.json`: `c02aa2a040f2f573b643a591f33a62a7e38f1308b6a80842680b2c6f2a5dd4a2`; all24 raw distributions,12,000sample pairs,224normalwork blocks,960Ultra sequence/event rows and observer/Job-wire evidence match.
+- Paths above are relative to `.out/cpp-quest/job-membership-20261116/`. Raw data, frozen source/native/debug/release pairs and all earlier baseline anchors remain under the diagnostic root; the measured package becomes v12 only after the exact selective commit and append-only registry update.
 
 ### Accepted C++ optimization: prepared endpoint ID membership — 2026-11-16
 
