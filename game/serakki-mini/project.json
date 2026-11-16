@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794842629484,
+	"revision": 1794861915670,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -1868,6 +1868,596 @@
 				},
 				"title": "Scorched Gardens",
 				"uid": "248434d1-2341-4739-9318-ea3d0e19ce0b"
+			},
+			{
+				"lighting": {
+					"backgroundPeriod": 1,
+					"phases": [
+						{
+							"blend": {
+								"duration": 45
+							},
+							"frame": {
+								"background": {
+									"bloom": 1,
+									"color": "#101123",
+									"illumination": {
+										"color": "#9E9CDD",
+										"intensity": 0.02
+									},
+									"materialUid": "8e781758-862e-49b3-87b5-b7adeb8f7328",
+									"maxBrightness": 0.85,
+									"mode": "repeat",
+									"saturation": 0.85,
+									"scale": 1.7,
+									"visible": true
+								},
+								"bloom": 0.025,
+								"board": {
+									"color": "#A9C4FF",
+									"intensity": 0.12
+								},
+								"boardOcclusionColor": "#FFFFFF",
+								"body": {
+									"strength": 0.18
+								},
+								"fog": {
+									"ambientColor": "#9FAFC0",
+									"density": 0.4,
+									"height": 1.35
+								},
+								"items": {
+									"color": "#9194BD",
+									"intensity": 0.32
+								},
+								"maxBrightness": 0.9,
+								"saturation": 0.65
+							},
+							"time": 0,
+							"title": "Midnight",
+							"uid": "036b25a7-1464-4a0f-b59f-cb3e87a747fd"
+						},
+						{
+							"blend": {
+								"duration": 45
+							},
+							"frame": {
+								"background": {
+									"bloom": 1,
+									"color": "#16182E",
+									"illumination": {
+										"color": "#A2A9DF",
+										"intensity": 0.05
+									},
+									"materialUid": "8e781758-862e-49b3-87b5-b7adeb8f7328",
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.85,
+									"scale": 1.7,
+									"visible": true
+								},
+								"bloom": 0,
+								"board": {
+									"color": "#7674A8",
+									"intensity": 0.2
+								},
+								"body": {
+									"strength": 0.18
+								},
+								"fog": {
+									"ambientColor": "#A8B8C5",
+									"density": 0.4,
+									"height": 1.35
+								},
+								"items": {
+									"color": "#7674A8",
+									"intensity": 0.36
+								},
+								"maxBrightness": 0.9,
+								"saturation": 0.7
+							},
+							"time": 90,
+							"title": "Late night",
+							"uid": "228d1d18-10e1-47b6-a734-923c6296019e"
+						},
+						{
+							"blend": {
+								"duration": 60
+							},
+							"frame": {
+								"background": {
+									"bloom": 1,
+									"color": "#9899AE",
+									"illumination": {
+										"color": "#E6D8CC",
+										"intensity": 0.5
+									},
+									"materialUid": "780f21e3-8053-436f-8097-38d2a4549a4e",
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.65,
+									"scale": 1.8,
+									"visible": true
+								},
+								"bloom": 0.06,
+								"board": {
+									"color": "#D6CFCA",
+									"intensity": 0.3
+								},
+								"body": {
+									"strength": 0.26
+								},
+								"fog": {
+									"ambientColor": "#C9D7D2",
+									"density": 0.3,
+									"height": 1.2
+								},
+								"items": {
+									"color": "#E2D9CF",
+									"intensity": 0.38
+								},
+								"maxBrightness": 0.9,
+								"saturation": 0.9
+							},
+							"time": 360,
+							"title": "Early morning",
+							"uid": "fb978690-fc1c-4e28-8c13-10c6e89d4c86"
+						},
+						{
+							"blend": {
+								"duration": 45
+							},
+							"frame": {
+								"background": {
+									"bloom": 1,
+									"color": "#879BB5",
+									"illumination": {
+										"color": "#F1EDFF",
+										"intensity": 0.62
+									},
+									"materialUid": "db50f688-2207-4f7c-a833-6ca2e3612e7d",
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.85,
+									"scale": 1.6,
+									"visible": true
+								},
+								"bloom": 0.07,
+								"board": {
+									"color": "#FFF4FA",
+									"intensity": 0.65
+								},
+								"boardOcclusionColor": "#737373",
+								"body": {
+									"strength": 0.7
+								},
+								"fog": {
+									"ambientColor": "#D9E5D9",
+									"density": 0.24,
+									"height": 1.1
+								},
+								"items": {
+									"color": "#FFF4FA",
+									"intensity": 0.65
+								},
+								"maxBrightness": 0.9,
+								"saturation": 1
+							},
+							"time": 450,
+							"title": "Morning",
+							"uid": "d0ff51ac-1bed-47c0-bd1f-9711192e8a3d"
+						},
+						{
+							"blend": {
+								"duration": 30
+							},
+							"frame": {
+								"background": {
+									"bloom": 1,
+									"color": "#B8B6C0",
+									"illumination": {
+										"color": "#FFF6D6",
+										"intensity": 0.78
+									},
+									"materialUid": "db50f688-2207-4f7c-a833-6ca2e3612e7d",
+									"maxBrightness": 0.85,
+									"mode": "repeat",
+									"saturation": 0.85,
+									"scale": 1.6,
+									"visible": true
+								},
+								"bloom": 0.18,
+								"board": {
+									"color": "#FFF9F0",
+									"intensity": 0.76
+								},
+								"body": {
+									"strength": 0.7
+								},
+								"fog": {
+									"ambientColor": "#E0E9DC",
+									"density": 0.22,
+									"height": 1
+								},
+								"items": {
+									"color": "#FFFBF5",
+									"intensity": 0.86
+								},
+								"maxBrightness": 1,
+								"saturation": 1
+							},
+							"time": 720,
+							"title": "Noon",
+							"uid": "80098357-c760-4e58-ba56-0ec5a41a7801"
+						},
+						{
+							"blend": {
+								"duration": 45
+							},
+							"frame": {
+								"background": {
+									"bloom": 1,
+									"color": "#879BB5",
+									"illumination": {
+										"color": "#F1EDFF",
+										"intensity": 0.62
+									},
+									"materialUid": "db50f688-2207-4f7c-a833-6ca2e3612e7d",
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.85,
+									"scale": 1.6,
+									"visible": true
+								},
+								"bloom": 0,
+								"board": {
+									"color": "#FFF4FA",
+									"intensity": 0.65
+								},
+								"boardOcclusionColor": "#737373",
+								"body": {
+									"strength": 0.7
+								},
+								"fog": {
+									"ambientColor": "#D9E5D9",
+									"density": 0.24,
+									"height": 1.1
+								},
+								"items": {
+									"color": "#FFF4FA",
+									"intensity": 0.65
+								},
+								"maxBrightness": 0.9,
+								"saturation": 1
+							},
+							"time": 810,
+							"title": "Afternoon",
+							"uid": "d1bab7e9-130b-4100-b506-031d84498dc6"
+						},
+						{
+							"blend": {
+								"duration": 60
+							},
+							"frame": {
+								"background": {
+									"bloom": 1,
+									"color": "#737991",
+									"illumination": {
+										"color": "#C2BEDA",
+										"intensity": 0.3
+									},
+									"materialUid": "07570c87-f272-43fc-9873-073625188ae5",
+									"maxBrightness": 0.7,
+									"mode": "repeat",
+									"saturation": 0.6,
+									"scale": 1.8,
+									"visible": true
+								},
+								"bloom": 0.045,
+								"board": {
+									"color": "#A7ACC9",
+									"intensity": 0.36
+								},
+								"body": {
+									"strength": 0.12
+								},
+								"fog": {
+									"ambientColor": "#BAC9C2",
+									"density": 0.34,
+									"height": 1.2
+								},
+								"items": {
+									"color": "#B7B2D0",
+									"intensity": 0.46
+								},
+								"maxBrightness": 0.9,
+								"saturation": 0.8
+							},
+							"time": 1080,
+							"title": "Dusk",
+							"uid": "e73511c7-0fbe-4109-bfc0-d06eddaf4275"
+						},
+						{
+							"blend": {
+								"duration": 30
+							},
+							"frame": {
+								"background": {
+									"bloom": 1,
+									"color": "#33374F",
+									"illumination": {
+										"color": "#B1B6D8",
+										"intensity": 0.14
+									},
+									"materialUid": "07570c87-f272-43fc-9873-073625188ae5",
+									"maxBrightness": 0.7,
+									"mode": "repeat",
+									"saturation": 0.55,
+									"scale": 1.8,
+									"visible": true
+								},
+								"bloom": 0.035,
+								"board": {
+									"color": "#8884B3",
+									"intensity": 0.25
+								},
+								"body": {
+									"strength": 0.15
+								},
+								"fog": {
+									"ambientColor": "#AABBC5",
+									"density": 0.38,
+									"height": 1.3
+								},
+								"items": {
+									"color": "#9B95C0",
+									"intensity": 0.38
+								},
+								"maxBrightness": 0.9,
+								"saturation": 0.72
+							},
+							"time": 1125,
+							"title": "Evening",
+							"uid": "9293f572-5a65-4b01-9cc4-dbfcbb48a5ff"
+						},
+						{
+							"blend": {
+								"duration": 30
+							},
+							"frame": {
+								"background": {
+									"bloom": 1,
+									"color": "#16182E",
+									"illumination": {
+										"color": "#A2A9DF",
+										"intensity": 0.05
+									},
+									"materialUid": "8e781758-862e-49b3-87b5-b7adeb8f7328",
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.85,
+									"scale": 1.7,
+									"visible": true
+								},
+								"bloom": 0,
+								"board": {
+									"color": "#7674A8",
+									"intensity": 0.2
+								},
+								"body": {
+									"strength": 0.18
+								},
+								"fog": {
+									"ambientColor": "#A0B2C4",
+									"density": 0.4,
+									"height": 1.35
+								},
+								"items": {
+									"color": "#7674A8",
+									"intensity": 0.36
+								},
+								"maxBrightness": 0.9,
+								"saturation": 0.7
+							},
+							"time": 1170,
+							"title": "Night",
+							"uid": "3f6f2d71-13f9-4b3e-b064-30f2ef887e8f"
+						}
+					],
+					"shadowCapacity": 1
+				},
+				"title": "Shrine Gardens",
+				"uid": "51c5b171-39dd-4736-a367-10702c6aab80"
+			},
+			{
+				"lighting": {
+					"backgroundPeriod": 0,
+					"phases": [
+						{
+							"blend": {
+								"duration": 90
+							},
+							"frame": {
+								"background": {
+									"bloom": 1,
+									"color": "#B4A9B6",
+									"illumination": {
+										"color": "#E2E6FF",
+										"intensity": 0.08
+									},
+									"materialUid": "6437d17b-7fe2-41a6-a0f3-50befe092a33",
+									"maxBrightness": 0.96,
+									"mode": "repeat",
+									"saturation": 1.03,
+									"scale": 4,
+									"visible": true
+								},
+								"bloom": 0.008,
+								"board": {
+									"color": "#E2E6FF",
+									"intensity": 0.07
+								},
+								"boardOcclusionColor": "#CBC5D2",
+								"items": {
+									"color": "#E2E6FF",
+									"intensity": 0.15
+								},
+								"maxBrightness": 1,
+								"saturation": 1.03
+							},
+							"time": 0,
+							"title": "Moonlit Lavender",
+							"uid": "ddbedc20-c089-4a73-8c74-ff01116fc4f7"
+						},
+						{
+							"blend": {
+								"duration": 90
+							},
+							"frame": {
+								"background": {
+									"bloom": 1,
+									"color": "#B4A9B6",
+									"illumination": {
+										"color": "#F3E5DF",
+										"intensity": 0.48
+									},
+									"materialUid": "6437d17b-7fe2-41a6-a0f3-50befe092a33",
+									"maxBrightness": 0.96,
+									"mode": "repeat",
+									"saturation": 1.03,
+									"scale": 4,
+									"visible": true
+								},
+								"bloom": 0.025,
+								"board": {
+									"color": "#F3E5DF",
+									"intensity": 0.45
+								},
+								"boardOcclusionColor": "#CBC5D2",
+								"items": {
+									"color": "#F3E5DF",
+									"intensity": 0.58
+								},
+								"maxBrightness": 1,
+								"saturation": 1.03
+							},
+							"time": 420,
+							"title": "Warm Dawn",
+							"uid": "0a3a9aa3-8384-4892-9101-faf58f94cc19"
+						},
+						{
+							"blend": {
+								"duration": 90
+							},
+							"frame": {
+								"background": {
+									"bloom": 1,
+									"color": "#B4A9B6",
+									"illumination": {
+										"color": "#F8E7C7",
+										"intensity": 0.85
+									},
+									"materialUid": "6437d17b-7fe2-41a6-a0f3-50befe092a33",
+									"maxBrightness": 0.96,
+									"mode": "repeat",
+									"saturation": 1.03,
+									"scale": 4,
+									"visible": true
+								},
+								"bloom": 0.025,
+								"board": {
+									"color": "#F8E7C7",
+									"intensity": 0.82
+								},
+								"boardOcclusionColor": "#CBC5D2",
+								"items": {
+									"color": "#F8E7C7",
+									"intensity": 0.92
+								},
+								"maxBrightness": 1,
+								"saturation": 1.03
+							},
+							"time": 600,
+							"title": "Golden Daylight",
+							"uid": "21f0767f-38cc-45a2-809c-ba4a06df3950"
+						},
+						{
+							"blend": {
+								"duration": 120
+							},
+							"frame": {
+								"background": {
+									"bloom": 1,
+									"color": "#B4A9B6",
+									"illumination": {
+										"color": "#EDE4FA",
+										"intensity": 0.13
+									},
+									"materialUid": "6437d17b-7fe2-41a6-a0f3-50befe092a33",
+									"maxBrightness": 0.96,
+									"mode": "repeat",
+									"saturation": 1.03,
+									"scale": 4,
+									"visible": true
+								},
+								"bloom": 0.008,
+								"board": {
+									"color": "#EDE4FA",
+									"intensity": 0.12
+								},
+								"boardOcclusionColor": "#CBC5D2",
+								"items": {
+									"color": "#EDE4FA",
+									"intensity": 0.22
+								},
+								"maxBrightness": 1,
+								"saturation": 1.03
+							},
+							"time": 1080,
+							"title": "Violet Evening",
+							"uid": "2672457a-57fa-4033-a7b5-9f4c993a7c03"
+						},
+						{
+							"blend": {
+								"duration": 90
+							},
+							"frame": {
+								"background": {
+									"bloom": 1,
+									"color": "#B4A9B6",
+									"illumination": {
+										"color": "#E2E6FF",
+										"intensity": 0.08
+									},
+									"materialUid": "6437d17b-7fe2-41a6-a0f3-50befe092a33",
+									"maxBrightness": 0.96,
+									"mode": "repeat",
+									"saturation": 1.03,
+									"scale": 4,
+									"visible": true
+								},
+								"bloom": 0.008,
+								"board": {
+									"color": "#E2E6FF",
+									"intensity": 0.07
+								},
+								"boardOcclusionColor": "#CBC5D2",
+								"items": {
+									"color": "#E2E6FF",
+									"intensity": 0.15
+								},
+								"maxBrightness": 1,
+								"saturation": 1.03
+							},
+							"time": 1320,
+							"title": "Moonlit Late Night",
+							"uid": "1cc52c0d-ce0c-45e8-9705-3b333c854d77"
+						}
+					],
+					"shadowCapacity": 1
+				},
+				"title": "Castle Vestibule — Golden Days, Lavender Nights",
+				"uid": "a20b07d6-5360-4eab-ac8a-cda7f5f0da69"
 			}
 		],
 		"counters": [
@@ -1918,6 +2508,10 @@
 			{
 				"title": "Stored Blankets",
 				"uid": "575c7b2d-001d-4ef5-b50e-89d04ce4a247"
+			},
+			{
+				"title": "Royal Nursery Reward Claimed",
+				"uid": "e132545b-95f5-437e-b334-a8f765856681"
 			}
 		],
 		"cursors": {},
@@ -1957,6 +2551,9 @@
 					"scale": 0.66
 				},
 				"conditions": [],
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#5B5550",
 					"shadow": true,
@@ -1988,6 +2585,9 @@
 				},
 				"conditions": [],
 				"description": "Mint-green crystals catch the light by day and give a little of it back at night.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#343D3C",
 					"shadow": true,
@@ -2018,6 +2618,9 @@
 					"scale": 1
 				},
 				"conditions": [],
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#4C455C",
 					"shadow": true,
@@ -2049,6 +2652,9 @@
 				},
 				"conditions": [],
 				"description": "Click to turn off the garden lantern.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#38302A",
 					"shadow": true,
@@ -2118,6 +2724,9 @@
 					"scale": 0.74
 				},
 				"conditions": [],
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#413346",
 					"shadow": false,
@@ -2263,6 +2872,10 @@
 					"scale": 0.69
 				},
 				"conditions": [],
+				"groups": [
+					"6cd6d395-38f8-46d0-a996-14e0505b11b8",
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#E1DADF",
 					"shadow": false,
@@ -2282,9 +2895,29 @@
 						"saturation": 0.83
 					}
 				},
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "b773cd3a-a495-4a88-b0e6-0bc09c330d32",
+										"type": "replace"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 1000,
+							"title": "Blow Out The Candles",
+							"ui": "simple",
+							"uid": "2a0221a8-9867-4ead-96e0-fb426e34b114"
+						}
+					]
+				},
 				"title": "Castle Beeswax Candles",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "action",
 				"uid": "870c2d60-bd5a-5795-9e0e-94b74c68f02e"
 			},
 			"9210e42d-3be8-55d6-9fdd-243832d6ed73": {
@@ -2293,6 +2926,9 @@
 					"scale": 0.77
 				},
 				"conditions": [],
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#413346",
 					"shadow": false,
@@ -2342,6 +2978,9 @@
 					"scale": 0.63
 				},
 				"conditions": [],
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#B1A398",
 					"shadow": true,
@@ -3091,6 +3730,9 @@
 				},
 				"conditions": [],
 				"description": "The yellow orb has found its place.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -3356,6 +3998,9 @@
 				},
 				"conditions": [],
 				"description": "You deserve it.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interval": [
 					{
 						"intervalMs": 180000,
@@ -3510,6 +4155,9 @@
 					}
 				],
 				"description": "A restless gallery visitor carrying one colorless orb. A burning torch or clean brush will persuade it to drop the souvenir.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -3914,13 +4562,13 @@
 							"query": {
 								"distance": "any",
 								"selector": {
-									"itemUid": "vhue4sj67wlczds0zze5x4mu",
-									"type": "item"
+									"groupUid": "ffc84833-1168-5b15-bdbf-e437427f695f",
+									"type": "group"
 								}
 							},
 							"type": "range"
 						},
-						"title": "Every nursery nightlight is out",
+						"title": "Every nursery light is out",
 						"uid": "56ba8e27-7869-51f0-93b3-e65c09c76e58"
 					}
 				],
@@ -5788,7 +6436,10 @@
 					"scale": 1
 				},
 				"conditions": [],
-				"description": "Heavy velvet curtains frame a tall arched window.",
+				"description": "Light streams through the glass. Click to draw the blackout curtains shut.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"keywords": "castle ancestral nursery decor hrad výzdoba",
 				"lighting": {
 					"occlusionColor": "#241B30",
@@ -5809,9 +6460,29 @@
 						"saturation": 0.65
 					}
 				},
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "2a1a9df4-4ba5-41b5-a7c9-847323a17492",
+										"type": "replace"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Close the curtains",
+							"ui": "default",
+							"uid": "8d9766c0-92cf-4c30-a5c6-fab542015473"
+						}
+					]
+				},
 				"title": "Velvet-Curtained Window",
-				"trigger": "open",
-				"ui": "detail",
+				"trigger": "action",
+				"ui": "action",
 				"uid": "b7mz6gjz9r9inrtass490vrz"
 			},
 			"b88woxvg58br51516vpv29mr": {
@@ -6245,6 +6916,10 @@
 					"scale": 0.73
 				},
 				"conditions": [],
+				"description": "Click to turn off the reading lamp.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#504357",
 					"shadow": true,
@@ -6264,9 +6939,30 @@
 						"saturation": 0.88
 					}
 				},
-				"title": "Walnut Archive Reading Lamp",
-				"trigger": "open",
-				"ui": "detail",
+				"production": {
+					"lines": [
+						{
+							"artwork": "7e5190ca-d152-40e4-bbcc-1e3a3356069a",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "c5aa2f0f-70d7-4a21-bcd7-274e6dcae711",
+										"type": "replace"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Turn Off The Reading Lamp",
+							"ui": "default",
+							"uid": "17d51364-0193-4aaa-bdf0-c4c0dd32f9a7"
+						}
+					]
+				},
+				"title": "Walnut Archive Reading Lamp — On",
+				"trigger": "action",
+				"ui": "action",
 				"uid": "bf4ff400-19d7-58ab-a6de-f76ee792aa32"
 			},
 			"biyrnwhqgqo0f3wbk57tbg0y": {
@@ -6288,6 +6984,9 @@
 				},
 				"conditions": [],
 				"description": "One load of firewood cooks this yellow pigment mixture for three seconds. The cauldron will return with usable paint, and the oven will contain cold ash. Empty the ash before refuelling.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interval": [
 					{
 						"intervalMs": 3000,
@@ -6896,6 +7595,9 @@
 				},
 				"conditions": [],
 				"description": "A heap of golden-white celestial powder. Sweep it into an empty glass jar. To gather more at the celestial dust catcher, find another golden star.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -7308,6 +8010,9 @@
 				},
 				"conditions": [],
 				"description": "The blue orb has found its place.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -7442,6 +8147,9 @@
 				},
 				"conditions": [],
 				"description": "The book is seated. One socket remains, marked with a ghost and lantern: bring the Spectral Family Seal from the Haunted Castle.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -7754,6 +8462,9 @@
 					"scale": 1
 				},
 				"conditions": [],
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#4C455C",
 					"shadow": true,
@@ -8147,6 +8858,9 @@
 				},
 				"conditions": [],
 				"description": "The barricade is gone. Step through to Homeland, or toss something through first. This clearing will still be here when you return.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -9836,6 +10550,10 @@
 				},
 				"conditions": [],
 				"description": "Three warm flames burn for five minutes, until the candles have melted down to their cups.",
+				"groups": [
+					"6cd6d395-38f8-46d0-a996-14e0505b11b8",
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interval": [
 					{
 						"intervalMs": 300000,
@@ -9878,9 +10596,29 @@
 						"saturation": 1
 					}
 				},
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "iszcq1scsd7lpzco87gjf7sz",
+										"type": "replace"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 1000,
+							"title": "Blow Out The Candles",
+							"ui": "simple",
+							"uid": "57f0e8ef-d573-4c30-af71-473679f8196f"
+						}
+					]
+				},
 				"title": "Candelabrum — Lit",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "action",
 				"uid": "d5t3k0nb7h2kuurk2wrd8lzd"
 			},
 			"d7372a15-476c-5cb5-bcb5-1cbbb355eeff": {
@@ -10100,6 +10838,9 @@
 					}
 				],
 				"description": "Three small flames warm the quiet around this lotus-shaped candelabrum. The candles burn for five minutes.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interval": [
 					{
 						"available": "d4f194e9-1480-45ea-80d8-0f2130e41fba",
@@ -10266,6 +11007,9 @@
 				},
 				"conditions": [],
 				"description": "One load of firewood cooks this purple pigment mixture for three seconds. The cauldron will return with usable paint, and the oven will contain cold ash. Empty the ash before refuelling.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interval": [
 					{
 						"intervalMs": 3000,
@@ -10721,6 +11465,9 @@
 					"scale": 0.63
 				},
 				"conditions": [],
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#655951",
 					"shadow": true,
@@ -10752,6 +11499,9 @@
 				},
 				"conditions": [],
 				"description": "A blue sphere. Colours may have more than one use.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -10891,13 +11641,13 @@
 							"query": {
 								"distance": "any",
 								"selector": {
-									"itemUid": "vhue4sj67wlczds0zze5x4mu",
-									"type": "item"
+									"groupUid": "ffc84833-1168-5b15-bdbf-e437427f695f",
+									"type": "group"
 								}
 							},
 							"type": "range"
 						},
-						"title": "A nursery nightlight is lit",
+						"title": "A nursery light is on",
 						"uid": "3f211520-582a-504c-ae3e-a5d1254b596c"
 					},
 					{
@@ -10907,13 +11657,13 @@
 							"query": {
 								"distance": "any",
 								"selector": {
-									"itemUid": "vhue4sj67wlczds0zze5x4mu",
-									"type": "item"
+									"groupUid": "ffc84833-1168-5b15-bdbf-e437427f695f",
+									"type": "group"
 								}
 							},
 							"type": "range"
 						},
-						"title": "Every nursery nightlight is out",
+						"title": "Every nursery light is out",
 						"uid": "fd7cfcc1-9dbd-5333-963c-3231532a0997"
 					}
 				],
@@ -11072,6 +11822,9 @@
 				},
 				"conditions": [],
 				"description": "A familiar clearing lies on the other side. Step back whenever you like, or toss an item through. Everything you left there is still there.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -11162,6 +11915,9 @@
 				},
 				"conditions": [],
 				"description": "One load of firewood cooks this cyan pigment mixture for three seconds. The cauldron will return with usable paint, and the oven will contain cold ash. Empty the ash before refuelling.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interval": [
 					{
 						"intervalMs": 3000,
@@ -11269,6 +12025,9 @@
 					}
 				],
 				"description": "The dew flower opens at dusk and shines through the night. From six in the morning until six in the evening its petals close and its light rests.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interval": [
 					{
 						"available": "89c3a83e-5be8-4948-bde2-dc7d3ec37420",
@@ -11403,6 +12162,9 @@
 					}
 				],
 				"description": "A restless gallery visitor carrying one blue orb. A burning torch or clean brush will persuade it to drop the souvenir.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -12370,6 +13132,9 @@
 				},
 				"conditions": [],
 				"description": "A polished red sphere. Perhaps it belongs somewhere.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -12478,6 +13243,9 @@
 				},
 				"conditions": [],
 				"description": "Leave the Underworld for the main workshop. The tutorial remains reachable from there. Drag belongings here to send them home.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -23678,10 +24446,14 @@
 			},
 			"f2ac4347-428d-512d-8f98-f53741eabd56": {
 				"artwork": {
-					"materialUid": "71b64043-315f-542c-a4ce-d742fcf2e719",
+					"materialUid": "49e99f50-e395-4ff3-abe6-68c6ea94e4f5",
 					"scale": 0.68
 				},
 				"conditions": [],
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f",
+					"6cd6d395-38f8-46d0-a996-14e0505b11b8"
+				],
 				"lighting": {
 					"occlusionColor": "#E1DADF",
 					"shadow": false,
@@ -23701,9 +24473,29 @@
 						"saturation": 0.83
 					}
 				},
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "4fb78f27-46f9-4f9a-99c5-0b7b1488d1d0",
+										"type": "replace"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 1000,
+							"title": "Extinguish The Lantern",
+							"ui": "simple",
+							"uid": "29398df0-071f-42db-b9c2-f8683c83a367"
+						}
+					]
+				},
 				"title": "Castle Caged Lantern",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "action",
 				"uid": "f2ac4347-428d-512d-8f98-f53741eabd56"
 			},
 			"f4xutflp0c97l40h3vnr057e": {
@@ -24009,6 +24801,9 @@
 					"scale": 0.69
 				},
 				"conditions": [],
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#504357",
 					"shadow": true,
@@ -25319,6 +26114,9 @@
 					}
 				],
 				"description": "A brass model of the wandering planets. Its golden sun looks suspiciously easy to borrow. Take it to uncover a golden star, or put the star back to restore the sun.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interval": [
 					{
 						"available": "3340f1db-a7d9-426c-a9e9-79bc056f64ce",
@@ -25838,6 +26636,9 @@
 				},
 				"conditions": [],
 				"description": "Return to the pumpkin waiting room. Drag belongings here to send them to the same place.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -26007,6 +26808,9 @@
 					}
 				],
 				"description": "A gallery visitor with a suspiciously solid souvenir. It still drifts through the old passages.\n\nSoft, clean brush bristles might tickle this visitor into letting the orb go.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -27526,6 +28330,9 @@
 				},
 				"conditions": [],
 				"description": "The green orb is seated. Its light stirs something in the old doorway.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -27611,6 +28418,9 @@
 					}
 				],
 				"description": "An amber pendant lantern hangs inside a brass crescent. Take the lamp out and keep its warm light for a while. Return either the glowing or unlit lamp to the crescent to recharge it.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interval": [
 					{
 						"available": "9226b418-ee63-4101-a41e-6c14b13a36f4",
@@ -28469,6 +29279,9 @@
 				},
 				"conditions": [],
 				"description": "Leave the gallery whenever you like. Loose items can be sent through separately.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -28848,6 +29661,9 @@
 				},
 				"conditions": [],
 				"description": "An empty violet pedestal.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -28896,6 +29712,9 @@
 					}
 				],
 				"description": "The nearby red orb keeps this arch awake. Leave its pedestal beside the arch to keep the way open.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -30833,11 +31652,72 @@
 			},
 			"hufyv1275mulor3w4f2fevop": {
 				"artwork": {
-					"materialUid": "880615b0-cc75-43aa-842f-bdb4e426103e",
+					"alternatives": [
+						{
+							"conditionUid": "441b999e-59c8-4812-b789-7563bb640419",
+							"materialUid": "880615b0-cc75-43aa-842f-bdb4e426103e"
+						}
+					],
+					"materialUid": "a91094a3-1be7-4176-95ad-900aeb250c73",
 					"scale": 1
 				},
-				"conditions": [],
-				"description": "A narrow servants' stair leads safely home. Send the family seal ahead, then follow.",
+				"conditions": [
+					{
+						"root": {
+							"counterUid": "e132545b-95f5-437e-b334-a8f765856681",
+							"hint": "Settle the spirit in the cradle and turn out every light until the family seal is given.",
+							"maxInclusive": true,
+							"min": 1,
+							"minInclusive": true,
+							"not": false,
+							"type": "counter"
+						},
+						"title": "The royal spirit has rewarded your care",
+						"uid": "441b999e-59c8-4812-b789-7563bb640419"
+					},
+					{
+						"root": {
+							"children": [
+								{
+									"min": 1,
+									"not": false,
+									"query": {
+										"distance": "any",
+										"selector": {
+											"itemUid": "paf737c79tf2v48u5mvgghys",
+											"type": "item"
+										}
+									},
+									"type": "range"
+								},
+								{
+									"counterUid": "e132545b-95f5-437e-b334-a8f765856681",
+									"max": 0,
+									"maxInclusive": true,
+									"min": 0,
+									"minInclusive": true,
+									"not": false,
+									"type": "counter"
+								}
+							],
+							"operator": "and",
+							"title": "Reward given, door still locked",
+							"type": "group",
+							"uid": "07f78929-7993-4e52-b3cc-4f0560904ef7"
+						},
+						"title": "Claim the nursery reward unlock once",
+						"uid": "a1418419-1b53-4500-92d8-dceaf993513b"
+					}
+				],
+				"counters": [
+					{
+						"initial": 0,
+						"max": 1,
+						"min": 0,
+						"uid": "e132545b-95f5-437e-b334-a8f765856681"
+					}
+				],
+				"description": "The servants' stair stays locked until the spirit rewards your care. Once opened, send the family seal home and follow.",
 				"interactions": [
 					{
 						"dragged": {
@@ -30855,16 +31735,37 @@
 							"type": "sequence"
 						},
 						"on": "receive",
+						"receiver": {
+							"available": "441b999e-59c8-4812-b789-7563bb640419",
+							"outcome": [],
+							"type": "sequence"
+						},
 						"selector": {
 							"type": "any"
 						},
 						"uid": "41900ddd5a32ebba8036a5fa"
 					}
 				],
+				"interval": [
+					{
+						"available": "a1418419-1b53-4500-92d8-dceaf993513b",
+						"intervalMs": 100,
+						"outcome": [
+							{
+								"counterUid": "e132545b-95f5-437e-b334-a8f765856681",
+								"delta": 1,
+								"type": "counter"
+							}
+						],
+						"type": "sequence",
+						"uid": "55493542-f39e-4bb0-9cf5-4faf43d2ae04"
+					}
+				],
 				"production": {
 					"lines": [
 						{
 							"artwork": "nkgjr0h227p3kkwxprk6odzx",
+							"available": "441b999e-59c8-4812-b789-7563bb640419",
 							"input": [],
 							"outcome": {
 								"outcome": [
@@ -31977,6 +32878,9 @@
 					}
 				],
 				"description": "Honey-coloured glass catches the light inside a deep stone sun window. Its golden sun can be borrowed as a golden star and returned to the empty socket.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interval": [
 					{
 						"available": "99bfe708-2d95-4048-84eb-ef8e1af4533e",
@@ -32049,7 +32953,7 @@
 			},
 			"ij5brdu61npdgux8z8zfyyj3": {
 				"artwork": {
-					"materialUid": "3b474679-5a6a-4e38-83f5-998f5bc35f92",
+					"materialUid": "880615b0-cc75-43aa-842f-bdb4e426103e",
 					"scale": 1
 				},
 				"conditions": [],
@@ -33308,7 +34212,43 @@
 					"scale": 1
 				},
 				"conditions": [],
-				"description": "Three candles wait for a spark. Strike flint and steel here to light them.",
+				"description": "Three candles wait for a flame. Use a fire source or flint and steel to light them.",
+				"interactions": [
+					{
+						"on": "receive",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "d5t3k0nb7h2kuurk2wrd8lzd",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"groupUid": "6cd6d395-38f8-46d0-a996-14e0505b11b8",
+							"type": "group"
+						},
+						"uid": "de9c3a96-db82-45b1-b982-9c6346e229e7"
+					},
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"itemUid": "d5t3k0nb7h2kuurk2wrd8lzd",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"selector": {
+							"groupUid": "6cd6d395-38f8-46d0-a996-14e0505b11b8",
+							"type": "group"
+						},
+						"uid": "7ea7d0ff-2be8-4af9-90ed-45ea62f39106"
+					}
+				],
 				"keywords": "castle candles candelabrum flint hrad svícen svíčky křesadlo",
 				"title": "Candelabrum — Unlit",
 				"trigger": "open",
@@ -35187,6 +36127,9 @@
 				},
 				"conditions": [],
 				"description": "A warm reading light rests beneath a green glass shade. Its switch turns the light off and on.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -35680,6 +36623,9 @@
 				},
 				"conditions": [],
 				"description": "One load of firewood cooks this red pigment mixture for three seconds. The cauldron will return with usable paint, and the oven will contain cold ash. Empty the ash before refuelling.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interval": [
 					{
 						"intervalMs": 3000,
@@ -36046,6 +36992,9 @@
 				},
 				"conditions": [],
 				"description": "The garden has a place here, however you left it. A waterdrop marks the next socket: bring the Cistern Insight Token.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -37775,6 +38724,9 @@
 				},
 				"conditions": [],
 				"description": "Polished brass and pristine green glass hold a warm reading light. Its switch still works.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"keywords": "library clock archive temporal lamp past",
 				"lighting": {
 					"occlusionColor": "#241B30",
@@ -39461,6 +40413,9 @@
 				},
 				"conditions": [],
 				"description": "Step back into the second gallery chamber. Loose items can be sent through separately.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -39551,6 +40506,9 @@
 				},
 				"conditions": [],
 				"description": "Blue and yellow, somehow sharing one sphere.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -39761,6 +40719,9 @@
 				},
 				"conditions": [],
 				"description": "Step back into the first gallery chamber. Loose items can be sent through separately.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -41170,6 +42131,9 @@
 				},
 				"conditions": [],
 				"description": "Red and blue, somehow sharing one sphere.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -41468,6 +42432,9 @@
 				},
 				"conditions": [],
 				"description": "A brass-and-amber pendant lamp. Its borrowed light lasts for thirty seconds on the Board. Return it to the empty crescent to recharge it, or use stardust from a jar after it goes dark.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -42379,6 +43346,9 @@
 				},
 				"conditions": [],
 				"description": "The waterdrop is seated. A small fossil marks the next socket: bring either Mine Insight Token.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -42919,6 +43889,9 @@
 				},
 				"conditions": [],
 				"description": "Three lamps wait for a shift that ended long ago. One still gives a small, stubborn light.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -44036,6 +45009,9 @@
 					}
 				],
 				"description": "A restless gallery visitor carrying one yellow orb. A burning torch or clean brush will persuade it to drop the souvenir.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -44435,6 +45411,9 @@
 				},
 				"conditions": [],
 				"description": "One load of firewood cooks this green pigment mixture for three seconds. The cauldron will return with usable paint, and the oven will contain cold ash. Empty the ash before refuelling.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interval": [
 					{
 						"intervalMs": 3000,
@@ -44532,10 +45511,33 @@
 			},
 			"njlpjy4rrbdxi07ersu508b0": {
 				"artwork": {
+					"alternatives": [
+						{
+							"conditionUid": "198db03e-d28d-4f60-bad6-828da0dde3b4",
+							"materialUid": "b6de97be-b5ea-4c74-a017-3706ff302976"
+						}
+					],
 					"materialUid": "3b474679-5a6a-4e38-83f5-998f5bc35f92",
 					"scale": 1
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"root": {
+							"min": 1,
+							"not": false,
+							"query": {
+								"distance": "spaces",
+								"selector": {
+									"itemUid": "y1gx6ltz9l1yxx0r7git8z74",
+									"type": "item"
+								}
+							},
+							"type": "range"
+						},
+						"title": "Spectral Family Seal exists in the world",
+						"uid": "198db03e-d28d-4f60-bad6-828da0dde3b4"
+					}
+				],
 				"description": "The porter dislikes darkness. The family upstairs dislikes an audience.",
 				"interactions": [
 					{
@@ -45652,6 +46654,9 @@
 				},
 				"conditions": [],
 				"description": "One batch of gold is being smelted. The foundry returns cold after five seconds, with an ingot and the firewood's ash.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#49392F",
 					"shadow": true,
@@ -47523,6 +48528,9 @@
 				},
 				"conditions": [],
 				"description": "Golden-white stardust shines through the glass. Pour it onto a campfire, oven, prepared torch, nightlight, carved jack-o-lantern or unlit astral lantern to kindle a clean flame. Each ignition uses the stardust and returns one empty jar. It clears cold ash inside an oven without scattering it, but cannot set ordinary belongings or living things on fire. Offer the filled jar to the sealed archive stairs to open them and recover the empty jar, or pour it out to recover the powder and jar.\n\nA Homeward Bridge with all seven tokens can be kindled with this jar too.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -47919,6 +48927,9 @@
 				},
 				"conditions": [],
 				"description": "The final stop casts a narrow grazing beam. Move the lantern beside the Survey Desk to reveal fine incisions. Turn the lever again to close it.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"keywords": "Abandoned Mine Survey Chamber",
 				"lighting": {
 					"occlusionColor": "#241B30",
@@ -47988,6 +48999,9 @@
 				},
 				"conditions": [],
 				"description": "The purple orb is seated. Its light stirs the final doorway.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -48117,6 +49131,9 @@
 				},
 				"conditions": [],
 				"description": "The middle stop spreads a broad wash of light. It lights the room, but shallow specimen marks need grazing light. Turn the lever to the final stop.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"keywords": "Abandoned Mine Survey Chamber",
 				"lighting": {
 					"occlusionColor": "#241B30",
@@ -49160,13 +50177,13 @@
 							"query": {
 								"distance": "any",
 								"selector": {
-									"itemUid": "vhue4sj67wlczds0zze5x4mu",
-									"type": "item"
+									"groupUid": "ffc84833-1168-5b15-bdbf-e437427f695f",
+									"type": "group"
 								}
 							},
 							"type": "range"
 						},
-						"title": "A nursery nightlight is lit",
+						"title": "A nursery light is on",
 						"uid": "b210fcbf-637e-56d0-a320-c8910ed925c4"
 					}
 				],
@@ -49946,6 +50963,9 @@
 				},
 				"conditions": [],
 				"description": "Proof that you solved the Western Observatory's puzzle and recovered the astronomer's compass. Bring this token to the Archaeologist to uncover the Overgrown Shrine. The token stays with you as a record of your discovery and can restore the entrance later.\n\nPlace this token into the second socket of the Homeward Bridge. It remains there; a small keepsake of this journey will await you by the fire.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -50020,6 +51040,9 @@
 				},
 				"conditions": [],
 				"description": "A ghost and a magpie have opened a very small administrative inconvenience. Enter the waiting room; dragged items follow the same route.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -50165,6 +51188,9 @@
 				},
 				"conditions": [],
 				"description": "A pale orb waiting for colour. Paint it with a brush loaded with pigment.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -50224,6 +51250,9 @@
 				},
 				"conditions": [],
 				"description": "A mysterious gateway sealed with nailed planks. Find a way through.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -50373,6 +51402,9 @@
 				},
 				"conditions": [],
 				"description": "Proof that you solved the Colour Galleries' puzzle. Bring this token to the Archaeologist to reveal the Western Observatory. The token stays with you for later expeditions.\n\nPlace this token into the first socket of the Homeward Bridge. It remains there; a small keepsake of this journey will await you by the fire.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -50518,6 +51550,9 @@
 				},
 				"conditions": [],
 				"description": "The fossil rests in its socket. An open book marks the next: bring the Library Insight Token.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -51717,6 +52752,9 @@
 				},
 				"conditions": [],
 				"description": "Some boards have broken away. The passage is still blocked.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -52170,6 +53208,9 @@
 				},
 				"conditions": [],
 				"description": "An empty red pedestal.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -54033,6 +55074,9 @@
 				},
 				"conditions": [],
 				"description": "The star is seated beside the colours. The next socket bears a leaf: bring either garden token.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -54102,6 +55146,9 @@
 					}
 				],
 				"description": "The purple pedestal keeps the way home open while it stays nearby. The gallery offers its keystone and Insight Token once; both can be carried through this arch to the courtyard.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -54462,6 +55509,9 @@
 				},
 				"conditions": [],
 				"description": "At last, a light at the end of the paperwork. This pumpkin opens the souvenir lounge. It also carries dragged items there.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -54553,6 +55603,9 @@
 				},
 				"conditions": [],
 				"description": "A blue socket waiting for its matching orb.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -54908,6 +55961,9 @@
 				},
 				"conditions": [],
 				"description": "A deep blue chair with broad wooden arms and a worn moon blanket. Someone made long nights of watching comfortable.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"keywords": "observatory astronomy celestial decoration",
 				"lighting": {
 					"occlusionColor": "#655237",
@@ -57094,6 +58150,9 @@
 					}
 				],
 				"description": "A restless gallery visitor carrying one green orb. A burning torch or clean brush will persuade it to drop the souvenir.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -58712,6 +59771,9 @@
 				},
 				"conditions": [],
 				"description": "A silver crescent rests behind midnight-blue glass. The stone window remembers a quiet night.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"keywords": "observatory astronomy celestial decoration",
 				"lighting": {
 					"occlusionColor": "#4C455C",
@@ -59986,6 +61048,9 @@
 				},
 				"conditions": [],
 				"description": "The candles have been waiting so long that even the brass has given up standing straight.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"keywords": "underworld decoration whimsical spooky decor podsvětí výzdoba",
 				"lighting": {
 					"occlusionColor": "#241B30",
@@ -60379,6 +61444,9 @@
 				},
 				"conditions": [],
 				"description": "Bottle-green glass shelters a warm light on its curved copper bracket.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -60780,6 +61848,9 @@
 				},
 				"conditions": [],
 				"description": "Stars cross three blue panes beneath a low stone arch. A comet's golden path joins the old constellation.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"keywords": "observatory astronomy celestial decoration",
 				"lighting": {
 					"occlusionColor": "#4C455C",
@@ -62319,6 +63390,9 @@
 				},
 				"conditions": [],
 				"description": "The porter holds still within one tile of this light. An old confession needs darkness instead.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#212121",
 					"shadow": true,
@@ -63838,6 +64912,9 @@
 				},
 				"conditions": [],
 				"description": "Three lamps wait for a shift that ended long ago. One still gives a small, stubborn light.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -63917,6 +64994,9 @@
 				},
 				"conditions": [],
 				"description": "One load of firewood cooks this blue pigment mixture for three seconds. The cauldron will return with usable paint, and the oven will contain cold ash. Empty the ash before refuelling.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interval": [
 					{
 						"intervalMs": 3000,
@@ -64017,6 +65097,9 @@
 				},
 				"conditions": [],
 				"description": "An empty green pedestal.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -64048,6 +65131,9 @@
 				},
 				"conditions": [],
 				"description": "A yellow sphere. Colours may have more than one use.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -64873,6 +65959,9 @@
 				},
 				"conditions": [],
 				"description": "All seven memories are in place. The crossing is still quiet. Pour one Jar of Stardust onto it to kindle the way; the empty jar will remain.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -65898,6 +66987,9 @@
 					}
 				],
 				"description": "The green orb beside this arch keeps the way to the next chamber open. Move its pedestal away and the arch falls quiet.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -66092,6 +67184,9 @@
 				},
 				"conditions": [],
 				"description": "Colour has found its place. A star is carved into the next socket: bring the Observatory Insight Token.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -66174,6 +67269,9 @@
 				},
 				"conditions": [],
 				"description": "A keepsake from the Haunted Castle's last family. Place this seal into the seventh and final socket of the Homeward Bridge. It remains there; a small lantern medallion will await you by the fire.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -66217,6 +67315,25 @@
 						"uid": "475fac8af3ced897b883a5a1"
 					}
 				],
+				"lighting": {
+					"occlusionColor": "#453247",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFD293",
+						"falloff": "physical",
+						"intensity": 0.18,
+						"itemTint": {
+							"color": "#FFD293",
+							"strength": 0.15
+						},
+						"radius": 1.6,
+						"saturation": 0.9
+					}
+				},
 				"title": "Spectral Family Seal",
 				"trigger": "open",
 				"ui": "detail",
@@ -66724,6 +67841,9 @@
 				},
 				"conditions": [],
 				"description": "A small flame with a remarkably relaxed work schedule. Drag it onto a carved pumpkin; the candle stays lit and reusable.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -67803,6 +68923,9 @@
 				},
 				"conditions": [],
 				"description": "A warm path leads to a small fire and familiar company. Step across when you are ready, or send your belongings ahead. The courtyard will still be here when you return.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -67949,6 +69072,9 @@
 				},
 				"conditions": [],
 				"description": "The same warm crossing leads back to the courtyard. You can return without putting out the fire or leaving your belongings behind.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -68341,6 +69467,9 @@
 				},
 				"conditions": [],
 				"description": "This portal leads straight from the clock archive to the courtyard. Send your journal, library token and belongings through, then follow whenever you like.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -69319,6 +70448,9 @@
 				},
 				"conditions": [],
 				"description": "Green and blue light share this pale cyan sphere.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -70176,6 +71308,9 @@
 				},
 				"conditions": [],
 				"description": "The red orb is seated. Its light stirs something in the old doorway.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -70360,6 +71495,9 @@
 					}
 				],
 				"description": "A restless gallery visitor carrying one purple orb. A burning torch or clean brush will persuade it to drop the souvenir.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -71212,6 +72350,9 @@
 				},
 				"conditions": [],
 				"description": "A small golden-white star revealed by patient watching. The celestial dust catcher can draw some stardust from it. Place it in a sunless orrery or sun window to restore its golden sun.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -71295,6 +72436,9 @@
 				},
 				"conditions": [],
 				"description": "A yellow socket waiting for its matching orb.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -71391,6 +72535,9 @@
 					}
 				],
 				"description": "A restless gallery visitor carrying one cyan orb. A burning torch or clean brush will persuade it to drop the souvenir.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interactions": [
 					{
 						"dragged": {
@@ -72140,6 +73287,9 @@
 					"scale": 0.68
 				},
 				"conditions": [],
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#48424B",
 					"shadow": false,
@@ -72246,6 +73396,10 @@
 					"scale": 0.85
 				},
 				"conditions": [],
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f",
+					"6cd6d395-38f8-46d0-a996-14e0505b11b8"
+				],
 				"lighting": {
 					"occlusionColor": "#514351",
 					"shadow": true,
@@ -72265,9 +73419,29 @@
 						"saturation": 0.93
 					}
 				},
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "d8083d71-b754-4646-82b8-7ab3f8a7c936",
+										"type": "replace"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 1000,
+							"title": "Blow Out The Candle",
+							"ui": "simple",
+							"uid": "7809d7eb-d606-4d45-bd8f-824a3d756097"
+						}
+					]
+				},
 				"title": "Ribboned Copper Candlestick",
 				"trigger": "open",
-				"ui": "detail",
+				"ui": "action",
 				"uid": "c559ee9e-38b0-42dd-a7a7-cf5e715e6422"
 			},
 			"1560d81e-0a38-42b6-8f7c-9e477d5f233a": {
@@ -74526,6 +75700,9 @@
 					}
 				],
 				"description": "A little light for the way. He can set the lantern down when he needs both hands.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interval": [
 					{
 						"available": "9543240a-d80f-4783-83ad-61d8f34127b6",
@@ -83338,6 +84515,9 @@
 				"conditions": [],
 				"counters": [],
 				"description": "A small watch with an unreasonable amount of sky inside.\n\nChoose **dawn, noon, dusk or midnight** to turn the clock for the whole world. You can use it as often as you like; work already in progress keeps its own pace.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#241B30",
 					"shadow": true,
@@ -83550,6 +84730,9 @@
 					}
 				],
 				"description": "Light slips between the coloured panes. Nobody remembers who left the windows standing after the walls came down.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#D2CCD5",
 					"shadow": false,
@@ -83686,6 +84869,9 @@
 					}
 				],
 				"description": "A circle of coloured glass, still catching light long after the wall was lost.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#D2CCD5",
 					"shadow": false,
@@ -83822,6 +85008,9 @@
 					}
 				],
 				"description": "The glass bends the light; the mason seems to have taken that as permission.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"lighting": {
 					"occlusionColor": "#D2CCD5",
 					"shadow": false,
@@ -83864,6 +85053,9 @@
 					}
 				],
 				"description": "A pearl of warm light, held in brass curls. The mason gave its pedestal the same ornaments as the windows.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"interval": [
 					{
 						"available": "9999c5a6-1b10-4205-83c7-ac75c4187150",
@@ -84425,6 +85617,9 @@
 				},
 				"conditions": [],
 				"description": "An opal lamp hangs inside a carved brass crescent, spreading a warm pool of light across the observatory.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"keywords": "observatory astronomy lamp light decoration",
 				"lighting": {
 					"occlusionColor": "#4C455C",
@@ -84457,6 +85652,9 @@
 				},
 				"conditions": [],
 				"description": "A luminous opal star rests within engraved brass rings above a carved stone base. Its cool light reaches across the observatory.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"keywords": "observatory astronomy lamp light decoration",
 				"lighting": {
 					"occlusionColor": "#4C455C",
@@ -84692,6 +85890,935 @@
 				"trigger": "open",
 				"ui": "detail",
 				"uid": "1f7d0eb6-a2b5-4366-97c3-5e20449a1af1"
+			},
+			"7dbda87d-f54b-4cce-a24e-6f81cf8c055f": {
+				"artwork": {
+					"materialUid": "a5de5d10-ecc4-4234-9f70-793a6de31fe3",
+					"scale": 1
+				},
+				"conditions": [
+					{
+						"root": {
+							"max": 1079.9999,
+							"min": 360,
+							"not": false,
+							"type": "time"
+						},
+						"title": "Daylight hours",
+						"uid": "443eb75b-8065-491d-a5cd-4ac26774a965"
+					},
+					{
+						"root": {
+							"max": 1079.9999,
+							"min": 360,
+							"not": true,
+							"type": "time"
+						},
+						"title": "Outside daylight hours",
+						"uid": "c3ffcec5-cf72-4c8d-8adc-7ad2de3af911"
+					}
+				],
+				"description": "Click to turn off the obelisk. A manual choice lasts until the next dawn or dusk; otherwise it lights automatically from six in the evening to six in the morning.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
+				"interval": [
+					{
+						"available": "443eb75b-8065-491d-a5cd-4ac26774a965",
+						"intervalMs": 1000,
+						"outcome": [
+							{
+								"itemUid": "b95c330b-d11a-4ae1-a9b2-cad2d567f70c",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "7137f513-e82a-4dc8-bcbd-0a37263c4bcc"
+					}
+				],
+				"keywords": "garden shrine obelisk opal night light",
+				"lighting": {
+					"occlusionColor": "#5B503A",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#E0F5C5",
+						"falloff": "physical",
+						"intensity": 10,
+						"itemTint": {
+							"color": "#E0F5C5",
+							"strength": 0.45
+						},
+						"radius": 6,
+						"saturation": 0.55
+					}
+				},
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"sets": [
+									{
+										"available": "443eb75b-8065-491d-a5cd-4ac26774a965",
+										"outcome": [
+											{
+												"itemUid": "b95c330b-d11a-4ae1-a9b2-cad2d567f70c",
+												"type": "replace"
+											}
+										],
+										"type": "sequence",
+										"weight": 1
+									},
+									{
+										"available": "c3ffcec5-cf72-4c8d-8adc-7ad2de3af911",
+										"outcome": [
+											{
+												"itemUid": "08b92689-995b-430b-b879-e7aaa7d999a2",
+												"type": "replace"
+											}
+										],
+										"type": "sequence",
+										"weight": 1
+									}
+								],
+								"type": "roll-set"
+							},
+							"runtimeMs": 0,
+							"title": "Turn Off",
+							"ui": "simple",
+							"uid": "85838d31-75e9-472f-ac3b-95b6742864cb"
+						}
+					]
+				},
+				"title": "Garden Moon Obelisk",
+				"trigger": "action",
+				"ui": "action",
+				"uid": "7dbda87d-f54b-4cce-a24e-6f81cf8c055f"
+			},
+			"b95c330b-d11a-4ae1-a9b2-cad2d567f70c": {
+				"artwork": {
+					"materialUid": "05b4622d-c3e1-437f-bcaf-b56b26b377c6",
+					"scale": 1
+				},
+				"conditions": [
+					{
+						"root": {
+							"max": 1079.9999,
+							"min": 360,
+							"not": false,
+							"type": "time"
+						},
+						"title": "Daylight hours",
+						"uid": "31de319f-8bda-4653-a4f0-d6fba91c2515"
+					},
+					{
+						"root": {
+							"max": 1079.9999,
+							"min": 360,
+							"not": true,
+							"type": "time"
+						},
+						"title": "Outside daylight hours",
+						"uid": "cb9f0e96-3c57-424b-9637-11e124c6054c"
+					}
+				],
+				"description": "Click to light the obelisk. A manual choice lasts until the next dawn or dusk; otherwise it rests from six in the morning to six in the evening.",
+				"interval": [
+					{
+						"available": "cb9f0e96-3c57-424b-9637-11e124c6054c",
+						"intervalMs": 1000,
+						"outcome": [
+							{
+								"itemUid": "7dbda87d-f54b-4cce-a24e-6f81cf8c055f",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "e280f6ce-254b-441d-aa29-f01ffdf30045"
+					}
+				],
+				"keywords": "garden shrine obelisk opal day dormant",
+				"lighting": {
+					"occlusionColor": "#5B503A",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"sets": [
+									{
+										"available": "31de319f-8bda-4653-a4f0-d6fba91c2515",
+										"outcome": [
+											{
+												"itemUid": "27429687-3a22-4f6b-b4ea-911bd333d758",
+												"type": "replace"
+											}
+										],
+										"type": "sequence",
+										"weight": 1
+									},
+									{
+										"available": "cb9f0e96-3c57-424b-9637-11e124c6054c",
+										"outcome": [
+											{
+												"itemUid": "7dbda87d-f54b-4cce-a24e-6f81cf8c055f",
+												"type": "replace"
+											}
+										],
+										"type": "sequence",
+										"weight": 1
+									}
+								],
+								"type": "roll-set"
+							},
+							"runtimeMs": 0,
+							"title": "Turn On",
+							"ui": "simple",
+							"uid": "da2e4e55-0ae0-459d-b828-efe0c72b387a"
+						}
+					]
+				},
+				"title": "Dormant Garden Moon Obelisk",
+				"trigger": "action",
+				"ui": "action",
+				"uid": "b95c330b-d11a-4ae1-a9b2-cad2d567f70c"
+			},
+			"27429687-3a22-4f6b-b4ea-911bd333d758": {
+				"artwork": {
+					"materialUid": "a5de5d10-ecc4-4234-9f70-793a6de31fe3",
+					"scale": 1
+				},
+				"conditions": [
+					{
+						"root": {
+							"max": 1079.9999,
+							"min": 360,
+							"not": false,
+							"type": "time"
+						},
+						"title": "Daylight hours",
+						"uid": "04e956c0-9cad-4681-8444-3c94eabce3c8"
+					},
+					{
+						"root": {
+							"max": 1079.9999,
+							"min": 360,
+							"not": true,
+							"type": "time"
+						},
+						"title": "Outside daylight hours",
+						"uid": "3d7a3b39-02fd-4616-a1b8-9cc19b217cb6"
+					}
+				],
+				"description": "Click to turn off the obelisk. A manual choice lasts until the next dawn or dusk; otherwise it lights automatically from six in the evening to six in the morning.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
+				"interval": [
+					{
+						"available": "3d7a3b39-02fd-4616-a1b8-9cc19b217cb6",
+						"intervalMs": 1000,
+						"outcome": [
+							{
+								"itemUid": "7dbda87d-f54b-4cce-a24e-6f81cf8c055f",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "c2e2efd0-971a-4417-be8a-27b470e112a5"
+					}
+				],
+				"keywords": "garden shrine obelisk opal night light",
+				"lighting": {
+					"occlusionColor": "#5B503A",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#E0F5C5",
+						"falloff": "physical",
+						"intensity": 10,
+						"itemTint": {
+							"color": "#E0F5C5",
+							"strength": 0.45
+						},
+						"radius": 6,
+						"saturation": 0.55
+					}
+				},
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"sets": [
+									{
+										"available": "04e956c0-9cad-4681-8444-3c94eabce3c8",
+										"outcome": [
+											{
+												"itemUid": "b95c330b-d11a-4ae1-a9b2-cad2d567f70c",
+												"type": "replace"
+											}
+										],
+										"type": "sequence",
+										"weight": 1
+									},
+									{
+										"available": "3d7a3b39-02fd-4616-a1b8-9cc19b217cb6",
+										"outcome": [
+											{
+												"itemUid": "08b92689-995b-430b-b879-e7aaa7d999a2",
+												"type": "replace"
+											}
+										],
+										"type": "sequence",
+										"weight": 1
+									}
+								],
+								"type": "roll-set"
+							},
+							"runtimeMs": 0,
+							"title": "Turn Off",
+							"ui": "simple",
+							"uid": "1070396e-0bb4-4c1d-9e15-92aa526b08b8"
+						}
+					]
+				},
+				"title": "Lit Garden Moon Obelisk",
+				"trigger": "action",
+				"ui": "action",
+				"uid": "27429687-3a22-4f6b-b4ea-911bd333d758"
+			},
+			"08b92689-995b-430b-b879-e7aaa7d999a2": {
+				"artwork": {
+					"materialUid": "05b4622d-c3e1-437f-bcaf-b56b26b377c6",
+					"scale": 1
+				},
+				"conditions": [
+					{
+						"root": {
+							"max": 1079.9999,
+							"min": 360,
+							"not": false,
+							"type": "time"
+						},
+						"title": "Daylight hours",
+						"uid": "4450834d-bdb7-41c2-8c3a-f15b59172181"
+					},
+					{
+						"root": {
+							"max": 1079.9999,
+							"min": 360,
+							"not": true,
+							"type": "time"
+						},
+						"title": "Outside daylight hours",
+						"uid": "83cb1b52-1211-45b5-9d18-006fcc4fdfcf"
+					}
+				],
+				"description": "Click to light the obelisk. A manual choice lasts until the next dawn or dusk; otherwise it rests from six in the morning to six in the evening.",
+				"interval": [
+					{
+						"available": "4450834d-bdb7-41c2-8c3a-f15b59172181",
+						"intervalMs": 1000,
+						"outcome": [
+							{
+								"itemUid": "b95c330b-d11a-4ae1-a9b2-cad2d567f70c",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "68974132-c8a7-4ec0-928c-c5e8421b6451"
+					}
+				],
+				"keywords": "garden shrine obelisk opal day dormant",
+				"lighting": {
+					"occlusionColor": "#5B503A",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"sets": [
+									{
+										"available": "4450834d-bdb7-41c2-8c3a-f15b59172181",
+										"outcome": [
+											{
+												"itemUid": "27429687-3a22-4f6b-b4ea-911bd333d758",
+												"type": "replace"
+											}
+										],
+										"type": "sequence",
+										"weight": 1
+									},
+									{
+										"available": "83cb1b52-1211-45b5-9d18-006fcc4fdfcf",
+										"outcome": [
+											{
+												"itemUid": "7dbda87d-f54b-4cce-a24e-6f81cf8c055f",
+												"type": "replace"
+											}
+										],
+										"type": "sequence",
+										"weight": 1
+									}
+								],
+								"type": "roll-set"
+							},
+							"runtimeMs": 0,
+							"title": "Turn On",
+							"ui": "simple",
+							"uid": "d9ebb57b-9137-4358-a69b-8cfae13266d3"
+						}
+					]
+				},
+				"title": "Dark Garden Moon Obelisk",
+				"trigger": "action",
+				"ui": "action",
+				"uid": "08b92689-995b-430b-b879-e7aaa7d999a2"
+			},
+			"fb906ff0-af03-4d8b-aceb-5727b935e29c": {
+				"artwork": {
+					"materialUid": "dbac7f0e-ee00-4c79-a62b-bdc8a3ed7beb",
+					"scale": 0.78
+				},
+				"conditions": [],
+				"description": "Light streams through the glass. Click to draw the blackout curtains shut.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
+				"lighting": {
+					"occlusionColor": "#302535",
+					"shadow": false,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#C0D1FF",
+						"falloff": "physical",
+						"intensity": 0.45,
+						"itemTint": {
+							"color": "#C0D1FF",
+							"strength": 0.45
+						},
+						"radius": 2.4,
+						"saturation": 0.7
+					}
+				},
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "ac580928-5331-487c-9df3-6115b7013ad2",
+										"type": "replace"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Close the curtains",
+							"ui": "default",
+							"uid": "ddf67cb8-e6e4-451a-8e2b-0638a93705f0"
+						}
+					]
+				},
+				"title": "Moon Lancet Window",
+				"trigger": "action",
+				"ui": "action",
+				"uid": "fb906ff0-af03-4d8b-aceb-5727b935e29c"
+			},
+			"4a4e6ea5-9154-43bf-bf8a-a3e61ef09ff7": {
+				"artwork": {
+					"materialUid": "08602cc8-4325-4632-89bc-d8fdf7eb915d",
+					"scale": 0.7
+				},
+				"conditions": [],
+				"description": "Light streams through the glass. Click to draw the blackout curtains shut.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
+				"lighting": {
+					"occlusionColor": "#302535",
+					"shadow": false,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#D9B9D5",
+						"falloff": "physical",
+						"intensity": 0.38,
+						"itemTint": {
+							"color": "#D9B9D5",
+							"strength": 0.45
+						},
+						"radius": 2.4,
+						"saturation": 0.7
+					}
+				},
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "8078f629-4161-4151-a20d-26b5d7052be7",
+										"type": "replace"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Close the curtains",
+							"ui": "default",
+							"uid": "64fd3c75-9bf7-4b66-86b5-a04fb146174c"
+						}
+					]
+				},
+				"title": "Rose Tracery Window",
+				"trigger": "action",
+				"ui": "action",
+				"uid": "4a4e6ea5-9154-43bf-bf8a-a3e61ef09ff7"
+			},
+			"14a4244d-afe1-4b84-999e-7e3517119871": {
+				"artwork": {
+					"materialUid": "149151b4-7401-4eaf-9711-3d4b9ce32587",
+					"scale": 0.85
+				},
+				"conditions": [],
+				"description": "A decorative furnishing of the haunted castle vestibule.",
+				"lighting": {
+					"occlusionColor": "#302535",
+					"shadow": false,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Low Castle Wall",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "14a4244d-afe1-4b84-999e-7e3517119871"
+			},
+			"d7273b6a-d30b-484e-933c-389b99b4bfc5": {
+				"artwork": {
+					"materialUid": "6c42649d-a8a0-4116-b0da-44ef2e653092",
+					"scale": 0.82
+				},
+				"conditions": [],
+				"counters": [],
+				"description": "A decorative furnishing of the haunted castle vestibule.",
+				"lighting": {
+					"occlusionColor": "#464248",
+					"shadow": false,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Castle Corner Wall",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "d7273b6a-d30b-484e-933c-389b99b4bfc5"
+			},
+			"0fce4ced-e27c-41e6-9e96-0144891cbd6f": {
+				"artwork": {
+					"materialUid": "0add1dba-816e-4f2c-abcc-1446eb919deb",
+					"scale": 0.65
+				},
+				"conditions": [],
+				"description": "A decorative furnishing of the haunted castle vestibule.",
+				"lighting": {
+					"occlusionColor": "#302535",
+					"shadow": false,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Castle Umbrella Urn",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "0fce4ced-e27c-41e6-9e96-0144891cbd6f"
+			},
+			"692c3e70-b5ee-4a9c-97dd-1d394d7384c1": {
+				"artwork": {
+					"materialUid": "c1af15eb-55be-460b-9e5a-b35009022b57",
+					"scale": 0.65
+				},
+				"conditions": [],
+				"description": "A decorative furnishing of the haunted castle vestibule.",
+				"lighting": {
+					"occlusionColor": "#302535",
+					"shadow": false,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Dusty Heraldic Crates",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "692c3e70-b5ee-4a9c-97dd-1d394d7384c1"
+			},
+			"c5aa2f0f-70d7-4a21-bcd7-274e6dcae711": {
+				"artwork": {
+					"materialUid": "476011ea-ffe9-4117-95e9-d361d25e1b64",
+					"scale": 0.73
+				},
+				"conditions": [],
+				"description": "Click to turn on the reading lamp.",
+				"lighting": {
+					"occlusionColor": "#504357",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"production": {
+					"lines": [
+						{
+							"artwork": "7e5190ca-d152-40e4-bbcc-1e3a3356069a",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "bf4ff400-19d7-58ab-a6de-f76ee792aa32",
+										"type": "replace"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Turn On The Reading Lamp",
+							"ui": "default",
+							"uid": "f10ec4e3-4eda-4914-bff7-f4c58d8117ce"
+						}
+					]
+				},
+				"title": "Walnut Archive Reading Lamp — Off",
+				"trigger": "action",
+				"ui": "action",
+				"uid": "c5aa2f0f-70d7-4a21-bcd7-274e6dcae711"
+			},
+			"ac580928-5331-487c-9df3-6115b7013ad2": {
+				"artwork": {
+					"materialUid": "1a737b95-09b4-4369-a137-a848d566f9ef",
+					"scale": 0.78
+				},
+				"conditions": [],
+				"description": "Heavy curtains keep the room dark. Click to draw them open again.",
+				"groups": [],
+				"lighting": {
+					"occlusionColor": "#302535",
+					"shadow": false,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "fb906ff0-af03-4d8b-aceb-5727b935e29c",
+										"type": "replace"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Open the curtains",
+							"ui": "default",
+							"uid": "e6c716ff-e042-43d2-8761-bb6c568e672c"
+						}
+					]
+				},
+				"title": "Moon Lancet Window — Curtains Closed",
+				"trigger": "action",
+				"ui": "action",
+				"uid": "ac580928-5331-487c-9df3-6115b7013ad2"
+			},
+			"8078f629-4161-4151-a20d-26b5d7052be7": {
+				"artwork": {
+					"materialUid": "afab7aa3-1590-4e61-bbf8-aa8257d8131f",
+					"scale": 0.7
+				},
+				"conditions": [],
+				"description": "Heavy curtains keep the room dark. Click to draw them open again.",
+				"groups": [],
+				"lighting": {
+					"occlusionColor": "#302535",
+					"shadow": false,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "4a4e6ea5-9154-43bf-bf8a-a3e61ef09ff7",
+										"type": "replace"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Open the curtains",
+							"ui": "default",
+							"uid": "bf3f8d6e-8289-4be6-b386-624e1118a7cf"
+						}
+					]
+				},
+				"title": "Rose Tracery Window — Curtains Closed",
+				"trigger": "action",
+				"ui": "action",
+				"uid": "8078f629-4161-4151-a20d-26b5d7052be7"
+			},
+			"2a1a9df4-4ba5-41b5-a7c9-847323a17492": {
+				"artwork": {
+					"materialUid": "cd7acbc8-a53a-42bf-8fd3-f0a5202da6e1",
+					"scale": 1
+				},
+				"conditions": [],
+				"description": "Heavy curtains keep the room dark. Click to draw them open again.",
+				"groups": [],
+				"keywords": "castle ancestral nursery decor hrad výzdoba",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "b7mz6gjz9r9inrtass490vrz",
+										"type": "replace"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Open the curtains",
+							"ui": "default",
+							"uid": "8f845ad0-cb43-4d43-a7c0-a240730453f5"
+						}
+					]
+				},
+				"title": "Velvet-Curtained Window — Curtains Closed",
+				"trigger": "action",
+				"ui": "action",
+				"uid": "2a1a9df4-4ba5-41b5-a7c9-847323a17492"
+			},
+			"d8083d71-b754-4646-82b8-7ab3f8a7c936": {
+				"artwork": {
+					"materialUid": "3dac140d-376e-48f9-bd91-953923674e8c",
+					"scale": 0.85
+				},
+				"conditions": [],
+				"description": "The wick is cold. Apply a source of fire to light the candle again.",
+				"groups": [],
+				"interactions": [
+					{
+						"on": "receive",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "c559ee9e-38b0-42dd-a7a7-cf5e715e6422",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"groupUid": "6cd6d395-38f8-46d0-a996-14e0505b11b8",
+							"type": "group"
+						},
+						"uid": "b0187bde-e354-4c2e-ac01-da84e4cc7797"
+					},
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"itemUid": "c559ee9e-38b0-42dd-a7a7-cf5e715e6422",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"selector": {
+							"groupUid": "6cd6d395-38f8-46d0-a996-14e0505b11b8",
+							"type": "group"
+						},
+						"uid": "4c84a98a-1a91-4acc-a665-1e9e7fe78da9"
+					}
+				],
+				"lighting": {
+					"occlusionColor": "#514351",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Ribboned Copper Candlestick — Unlit",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "d8083d71-b754-4646-82b8-7ab3f8a7c936"
+			},
+			"b773cd3a-a495-4a88-b0e6-0bc09c330d32": {
+				"artwork": {
+					"materialUid": "3bc08496-84eb-403a-92cd-58d97d181e0c",
+					"scale": 0.69
+				},
+				"conditions": [],
+				"description": "The wicks are cold. Apply fire to light them again.",
+				"groups": [],
+				"interactions": [
+					{
+						"on": "receive",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "870c2d60-bd5a-5795-9e0e-94b74c68f02e",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"groupUid": "6cd6d395-38f8-46d0-a996-14e0505b11b8",
+							"type": "group"
+						},
+						"uid": "bbcd2c44-049f-411e-8bfd-ed907dedcb88"
+					},
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"itemUid": "870c2d60-bd5a-5795-9e0e-94b74c68f02e",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"selector": {
+							"groupUid": "6cd6d395-38f8-46d0-a996-14e0505b11b8",
+							"type": "group"
+						},
+						"uid": "648a2bcd-2aa5-4220-b92a-e4176e05ba7f"
+					}
+				],
+				"lighting": {
+					"occlusionColor": "#E1DADF",
+					"shadow": false,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Castle Beeswax Candles — Unlit",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "b773cd3a-a495-4a88-b0e6-0bc09c330d32"
+			},
+			"4fb78f27-46f9-4f9a-99c5-0b7b1488d1d0": {
+				"artwork": {
+					"materialUid": "4b35c89d-76d6-40a7-8732-deeff72f943f",
+					"scale": 0.68
+				},
+				"conditions": [],
+				"description": "The wicks are cold. Apply fire to light them again.",
+				"groups": [],
+				"interactions": [
+					{
+						"on": "receive",
+						"receiver": {
+							"outcome": [
+								{
+									"itemUid": "f2ac4347-428d-512d-8f98-f53741eabd56",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"selector": {
+							"groupUid": "6cd6d395-38f8-46d0-a996-14e0505b11b8",
+							"type": "group"
+						},
+						"uid": "88a74eea-887f-4c9f-b844-805df3006f22"
+					},
+					{
+						"dragged": {
+							"outcome": [
+								{
+									"itemUid": "f2ac4347-428d-512d-8f98-f53741eabd56",
+									"type": "replace"
+								}
+							],
+							"type": "sequence"
+						},
+						"on": "apply",
+						"selector": {
+							"groupUid": "6cd6d395-38f8-46d0-a996-14e0505b11b8",
+							"type": "group"
+						},
+						"uid": "619579b5-827a-44d8-b08f-8aa5a54f3630"
+					}
+				],
+				"lighting": {
+					"occlusionColor": "#E1DADF",
+					"shadow": false,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Castle Caged Lantern — Unlit",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "4fb78f27-46f9-4f9a-99c5-0b7b1488d1d0"
 			}
 		},
 		"materials": [
@@ -85290,8 +87417,8 @@
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.91015625,
-						"left": 0.015625,
-						"right": 0.98828125,
+						"left": 0.017578125,
+						"right": 0.986328125,
 						"top": 0.078125
 					},
 					"mask": {
@@ -85299,6 +87426,23 @@
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "5fe6d933-0cd8-45f8-8d4e-3c64ca78cc80",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "d8c15cb2-6d01-40e6-885d-4aad5e900ec2",
+					"influence": 1,
+					"strength": 0.85
+				},
+				"roughness": {
+					"artworkUid": "3706eebb-4953-4afc-9406-b44cffff1f59",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "c2c202ea-752a-48a0-9582-29efd3bcbf2c",
+					"factor": 1
 				},
 				"title": "Flowering Circular Fern Garden",
 				"uid": "07ab5a4a-90a9-4b79-8257-45559de03466"
@@ -89234,9 +91378,9 @@
 				"artworkUid": "aa69c517-5917-445f-ad5f-1afd60248935",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.890625,
-						"left": 0.1015625,
-						"right": 0.8984375,
+						"bottom": 0.892578125,
+						"left": 0.099609375,
+						"right": 0.90234375,
 						"top": 0.494140625
 					},
 					"mask": {
@@ -89247,8 +91391,8 @@
 				},
 				"normal": {
 					"artworkUid": "d5a4e90b-cf1d-411b-8703-c4f3b28a1e31",
-					"influence": 0.875,
-					"strength": 1
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
 					"artworkUid": "15e11077-73d6-474e-9c32-61d367a50cc4",
@@ -90382,16 +92526,63 @@
 				"artworkUid": "nl91nri8x85hn1nxz7z2mgwe",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.96484375,
-						"left": 0.05078125,
-						"right": 0.9609375,
-						"top": 0.03125
+						"bottom": 0.984375,
+						"left": 0.095703125,
+						"right": 0.900390625,
+						"top": 0.03515625
+					},
+					"bloom": {
+						"height": 146,
+						"width": 146
+					},
+					"glowBloom": {
+						"height": 162,
+						"width": 162
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"emissive": {
+					"artworkUid": "fe20d07a-5ade-4c3b-9733-46f7ca58816b",
+					"bloom": {
+						"intensity": 0.12,
+						"radius": 0.065
+					},
+					"color": "#FFFFFF",
+					"intensity": 1.6
+				},
+				"glow": {
+					"artworkUid": "fe20d07a-5ade-4c3b-9733-46f7ca58816b",
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.13
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.55,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "c8699176-c3a6-42dc-aadf-563ebbae9153",
+					"influence": 1,
+					"strength": 0.85
+				},
+				"roughness": {
+					"artworkUid": "9e4f94e3-a9cb-4f80-bb95-1e4d6403ff15",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "3575db27-521e-4c86-8606-7f15200a69f7",
+					"factor": 1
 				},
 				"title": "Ember Root Gate",
 				"uid": "411ba6f5-1a19-40b1-ac16-87b2485d6d96"
@@ -93474,9 +95665,9 @@
 				"artworkUid": "75eae020-1a03-420b-92ef-3f19a575ff4d",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.802734375,
-						"left": 0.015625,
-						"right": 0.99609375,
+						"bottom": 0.80078125,
+						"left": 0.013671875,
+						"right": 0.998046875,
 						"top": 0.166015625
 					},
 					"mask": {
@@ -93491,8 +95682,8 @@
 				},
 				"normal": {
 					"artworkUid": "9476a6f4-bd15-43cc-9738-2b1c2f272493",
-					"influence": 0.9,
-					"strength": 1
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
 					"artworkUid": "352279b8-9a31-4bc0-a8d7-95315abd6f6d",
@@ -94211,10 +96402,10 @@
 				"artworkUid": "a5f8f863-31d4-4d21-9f99-17a62ef034ad",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.890625,
+						"bottom": 0.892578125,
 						"left": 0.09375,
-						"right": 0.90234375,
-						"top": 0.251953125
+						"right": 0.90625,
+						"top": 0.248046875
 					},
 					"mask": {
 						"height": 512,
@@ -94224,8 +96415,8 @@
 				},
 				"normal": {
 					"artworkUid": "648b88c5-8b95-4530-a5f3-5c6821cc1c6a",
-					"influence": 0.875,
-					"strength": 1
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
 					"artworkUid": "8d7ef814-d5af-4e8b-b4f5-bfffaf4f4ccf",
@@ -94717,8 +96908,8 @@
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.96875,
-						"left": 0.0546875,
-						"right": 0.9765625,
+						"left": 0.056640625,
+						"right": 0.974609375,
 						"top": 0.01953125
 					},
 					"mask": {
@@ -94726,6 +96917,23 @@
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "66dc9019-f562-42d7-a342-89199e5e329b",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "00ba27c4-a918-468e-b708-1b1c0aab1728",
+					"influence": 1,
+					"strength": 0.85
+				},
+				"roughness": {
+					"artworkUid": "496b9c49-89af-4213-9697-77e328a20999",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "314c4b6f-03a1-4683-b54c-00ca1a76d77f",
+					"factor": 1
 				},
 				"title": "Pink Blossoming Bonsai Planter",
 				"uid": "7452f9db-304b-4489-bd13-cb4724e00a9a"
@@ -95962,17 +98170,17 @@
 				"uid": "81f510f2-6d32-459a-90cf-80def7830f26"
 			},
 			{
-				"artworkUid": "nkympkjhz33w5aof1vzjsv1j",
+				"artworkUid": "dc6ede85-cb25-4b5b-91af-295d105244f0",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.9296875,
+						"bottom": 0.921875,
 						"left": 0.1640625,
-						"right": 0.85546875,
-						"top": 0.044921875
+						"right": 0.828125,
+						"top": 0.041015625
 					},
 					"bloom": {
-						"height": 346,
-						"width": 346
+						"height": 136,
+						"width": 136
 					},
 					"mask": {
 						"height": 512,
@@ -95981,13 +98189,35 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "nkympkjhz33w5aof1vzjsv1j",
+					"artworkUid": "575bf1e8-0923-4c79-9afe-fdf4a5f5e344",
 					"bloom": {
-						"intensity": 0.65,
-						"radius": 0.85
+						"intensity": 0.25,
+						"radius": 0.03
 					},
-					"color": "#FFD694",
-					"intensity": 0.65
+					"color": "#FFFFFF",
+					"intensity": 1.8
+				},
+				"metallic": {
+					"artworkUid": "7a3a110f-340d-4112-9f34-13269770c605",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "50e1d670-a2f6-4164-adfa-544e0715a38a",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "f91696a5-85cf-4393-a294-3376ba53ad10",
+					"factor": 1
+				},
+				"selfLight": {
+					"strength": 0.7,
+					"x": 0.5654,
+					"y": 0.5796
+				},
+				"specular": {
+					"artworkUid": "25614a77-0b67-4b4c-befa-cf5006993249",
+					"factor": 1
 				},
 				"title": "Spectral Family Seal",
 				"uid": "82644a03-2a5f-5a6a-972a-53ab03c22628"
@@ -96581,8 +98811,8 @@
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.97265625,
-						"left": 0.080078125,
-						"right": 0.875,
+						"left": 0.078125,
+						"right": 0.876953125,
 						"top": 0.021484375
 					},
 					"mask": {
@@ -96597,8 +98827,8 @@
 				},
 				"normal": {
 					"artworkUid": "45c6d113-fdc8-429d-97b6-f13be63d07dd",
-					"influence": 0.9,
-					"strength": 1
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
 					"artworkUid": "12e11b19-8d36-4e02-8f96-d9f042982959",
@@ -98191,10 +100421,10 @@
 				"artworkUid": "1a019b45-f211-4367-89ac-91b0697de4c5",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.951171875,
-						"left": 0.171875,
+						"bottom": 0.953125,
+						"left": 0.173828125,
 						"right": 0.828125,
-						"top": 0.03125
+						"top": 0.029296875
 					},
 					"mask": {
 						"height": 512,
@@ -98208,8 +100438,8 @@
 				},
 				"normal": {
 					"artworkUid": "03241b50-52a9-43b4-a534-38b27bed1e64",
-					"influence": 0.9,
-					"strength": 1
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
 					"artworkUid": "e0c76936-fa89-412d-baed-8c1ad459039a",
@@ -98318,10 +100548,10 @@
 				"artworkUid": "29bdc059-2307-4e45-92e5-89e91f4cb019",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.904296875,
+						"bottom": 0.90625,
 						"left": 0.15234375,
 						"right": 0.861328125,
-						"top": 0.078125
+						"top": 0.076171875
 					},
 					"mask": {
 						"height": 512,
@@ -98335,8 +100565,8 @@
 				},
 				"normal": {
 					"artworkUid": "cd832cf1-ab4d-4a6b-bfd9-25581d4e7be5",
-					"influence": 0.9,
-					"strength": 1
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
 					"artworkUid": "11dd213e-fcae-49f6-b0b0-1d31edd0ee78",
@@ -98795,7 +101025,7 @@
 						"bottom": 0.947265625,
 						"left": 0.078125,
 						"right": 0.939453125,
-						"top": 0.052734375
+						"top": 0.05078125
 					},
 					"mask": {
 						"height": 512,
@@ -98809,8 +101039,8 @@
 				},
 				"normal": {
 					"artworkUid": "ad6b7d98-13ce-4a0c-a760-95dac7009e03",
-					"influence": 0.875,
-					"strength": 1
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
 					"artworkUid": "ckwcr3fykfpmbykgvw6elwmr",
@@ -99339,9 +101569,9 @@
 				"artworkUid": "2c3d719c-08cf-4b85-afab-f83ae47d5370",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.98828125,
+						"bottom": 0.990234375,
 						"left": 0.1328125,
-						"right": 0.865234375,
+						"right": 0.8671875,
 						"top": 0.005859375
 					},
 					"mask": {
@@ -99356,8 +101586,8 @@
 				},
 				"normal": {
 					"artworkUid": "e8cf1c5f-8de2-41bd-8ef6-2c0b7f016cf6",
-					"influence": 0.9,
-					"strength": 1
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
 					"artworkUid": "04a1d32e-0c8a-45f4-acc2-b877d2d9f82a",
@@ -99787,10 +102017,10 @@
 				"artworkUid": "b02d99bb-8e74-4406-ad80-8d20dbfabd87",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.970703125,
-						"left": 0.15625,
-						"right": 0.87109375,
-						"top": 0.025390625
+						"bottom": 0.97265625,
+						"left": 0.15234375,
+						"right": 0.873046875,
+						"top": 0.0234375
 					},
 					"mask": {
 						"height": 512,
@@ -99804,8 +102034,8 @@
 				},
 				"normal": {
 					"artworkUid": "50ebc240-a9b9-4927-88d2-297fac72a441",
-					"influence": 0.9,
-					"strength": 1
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
 					"artworkUid": "6f0efc8b-59dc-47d6-8f39-1eba1557e3e2",
@@ -99899,14 +102129,14 @@
 				"artworkUid": "s48x7mq51n171wko41s9y89z",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.98828125,
-						"left": 0.060546875,
-						"right": 0.94140625,
-						"top": 0.01171875
+						"bottom": 0.990234375,
+						"left": 0.095703125,
+						"right": 0.90234375,
+						"top": 0.009765625
 					},
 					"bloom": {
-						"height": 360,
-						"width": 360
+						"height": 150,
+						"width": 150
 					},
 					"mask": {
 						"height": 512,
@@ -99915,13 +102145,29 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "s48x7mq51n171wko41s9y89z",
+					"artworkUid": "6287f1df-a923-41a7-8614-b9f6014b3558",
 					"bloom": {
-						"intensity": 0.36,
-						"radius": 0.9
+						"intensity": 0.12,
+						"radius": 0.08
 					},
 					"color": "#D8F0B0",
 					"intensity": 0.36
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "94e92ce2-40a5-4db6-8a1c-13c181d99a5f",
+					"influence": 1,
+					"strength": 0.85
+				},
+				"roughness": {
+					"artworkUid": "8aa055e3-b4cb-464a-b931-6442a8f4bc17",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "57565d81-28c8-4048-87e5-6cf2003c23f0",
+					"factor": 1
 				},
 				"title": "Flowering Root Gate",
 				"uid": "a94c78cc-40e9-4cf5-b981-c38b04a54d31"
@@ -100530,7 +102776,8 @@
 					"factor": 1
 				},
 				"specular": {
-					"factor": 0.28
+					"artworkUid": "1025fe7a-55eb-46ef-9f26-ed683a555162",
+					"factor": 1
 				},
 				"title": "Showering Pebble Cap Sprout",
 				"uid": "b29a7be0-b6d8-4328-b544-5309e7426e7f"
@@ -101099,7 +103346,7 @@
 					"alphaBounds": {
 						"bottom": 0.974609375,
 						"left": 0.02734375,
-						"right": 0.978515625,
+						"right": 0.9765625,
 						"top": 0.015625
 					},
 					"mask": {
@@ -101113,8 +103360,8 @@
 				},
 				"normal": {
 					"artworkUid": "4ad330c6-527b-444f-89eb-8de750f79918",
-					"influence": 0.9,
-					"strength": 1
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
 					"artworkUid": "a491a2af-be00-49e8-ad03-c355656e8006",
@@ -101122,7 +103369,7 @@
 				},
 				"specular": {
 					"artworkUid": "f06b5418-c084-4910-8364-789ee5c097cb",
-					"factor": 0.75
+					"factor": 1
 				},
 				"title": "Teddy Bear",
 				"translucency": {
@@ -102752,10 +104999,10 @@
 				"artworkUid": "7e5190ca-d152-40e4-bbcc-1e3a3356069a",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.884765625,
-						"left": 0.19921875,
+						"bottom": 0.88671875,
+						"left": 0.1953125,
 						"right": 0.802734375,
-						"top": 0.103515625
+						"top": 0.1015625
 					},
 					"bloom": {
 						"height": 152,
@@ -102800,8 +105047,8 @@
 				},
 				"normal": {
 					"artworkUid": "ba4bacd6-6713-43cf-9e8a-a2bd46c72afe",
-					"influence": 0.875,
-					"strength": 1
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
 					"artworkUid": "17f6631b-0e62-40cb-9bec-df912bb3c748",
@@ -102913,7 +105160,8 @@
 					"factor": 1
 				},
 				"specular": {
-					"factor": 0.28
+					"artworkUid": "2489e44a-84c6-45f0-9d83-2f21c9e2836a",
+					"factor": 1
 				},
 				"title": "Showering Sandstone Cap Sprout",
 				"uid": "c9760f1f-4553-418c-9aef-5fd9705c7144"
@@ -103270,8 +105518,8 @@
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.92578125,
-						"left": 0.06640625,
-						"right": 0.953125,
+						"left": 0.068359375,
+						"right": 0.94921875,
 						"top": 0.11328125
 					},
 					"mask": {
@@ -103279,6 +105527,22 @@
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "af82bd2d-b006-41e6-8ed6-71b27ec86333",
+					"influence": 1,
+					"strength": 0.85
+				},
+				"roughness": {
+					"artworkUid": "0f665f12-30fd-4034-9b7b-c66a088e2b9c",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "7369be78-4a58-4035-bd05-28d2e9cd7c63",
+					"factor": 1
 				},
 				"title": "Mossy Root Altar",
 				"uid": "d05d4eb5-533f-4447-a1ac-9b5db5731e34"
@@ -104501,7 +106765,8 @@
 					"factor": 1
 				},
 				"specular": {
-					"factor": 0.28
+					"artworkUid": "d57a64ef-5ab1-4716-88c4-e43171a9817b",
+					"factor": 1
 				},
 				"title": "Showering Leafstone Cap Sprout",
 				"uid": "e183c4a9-93d0-4c3b-bebd-f2e86dfe2a3f"
@@ -105232,10 +107497,10 @@
 				"artworkUid": "29bdc059-2307-4e45-92e5-89e91f4cb019",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.904296875,
+						"bottom": 0.90625,
 						"left": 0.15234375,
 						"right": 0.861328125,
-						"top": 0.078125
+						"top": 0.076171875
 					},
 					"glowBloom": {
 						"height": 154,
@@ -105267,12 +107532,17 @@
 				},
 				"normal": {
 					"artworkUid": "cd832cf1-ab4d-4a6b-bfd9-25581d4e7be5",
-					"influence": 0.9,
-					"strength": 1
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
 					"artworkUid": "11dd213e-fcae-49f6-b0b0-1d31edd0ee78",
 					"factor": 1
+				},
+				"selfLight": {
+					"strength": 2.5,
+					"x": 0.5,
+					"y": 0.23
 				},
 				"specular": {
 					"artworkUid": "0f5567b1-1b2e-43b2-b078-523ce8e88a39",
@@ -105281,9 +107551,9 @@
 				"title": "Candelabrum — Lit",
 				"translucency": {
 					"artworkUid": "06ec32af-add5-4949-bf75-b3f10de513c5",
-					"density": 1.8,
-					"radius": 0.008,
-					"strength": 0.8,
+					"density": 0.9,
+					"radius": 0.02,
+					"strength": 2.8,
 					"thicknessArtworkUid": "86c34374-d790-4db6-8a7a-724a6bfd611e"
 				},
 				"uid": "eaccedee-99fe-44b2-ba45-d8f7008e915b"
@@ -106024,14 +108294,10 @@
 				"artworkUid": "p3ffo5ybtct1wh1xz8xurhxy",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.947265625,
-						"left": 0.083984375,
-						"right": 0.9453125,
+						"bottom": 0.951171875,
+						"left": 0.078125,
+						"right": 0.94921875,
 						"top": 0.068359375
-					},
-					"bloom": {
-						"height": 150,
-						"width": 150
 					},
 					"mask": {
 						"height": 512,
@@ -106039,23 +108305,13 @@
 						"width": 512
 					}
 				},
-				"emissive": {
-					"artworkUid": "iau0j54twa6jebh9zogaktk1",
-					"bloom": {
-						"intensity": 0.05,
-						"radius": 0.08
-					},
-					"color": "#ffffff",
-					"intensity": 0.15
-				},
 				"metallic": {
-					"artworkUid": "p6echq2tr7wee9amd1k2qlra",
 					"factor": 0
 				},
 				"normal": {
 					"artworkUid": "me8qbk7uudmmxy1cufc9295l",
-					"influence": 0.875,
-					"strength": 1
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
 					"artworkUid": "cksmi85056lxfllljxc0zw1t",
@@ -106063,9 +108319,16 @@
 				},
 				"specular": {
 					"artworkUid": "iftw4yn9ekx3eiw8zanbj3zk",
-					"factor": 0.9
+					"factor": 1
 				},
 				"title": "Comforted Ghost",
+				"translucency": {
+					"artworkUid": "34683331-e589-480d-9e5d-372b8e071459",
+					"density": 1.2,
+					"radius": 0.022,
+					"strength": 1.65,
+					"thicknessArtworkUid": "912214f1-2a8e-48e4-ad76-048fca436ba6"
+				},
 				"uid": "f555aa30-1eec-4373-9f3f-6456e1b637e8"
 			},
 			{
@@ -106997,10 +109260,10 @@
 				"artworkUid": "a1232971-2b20-4a29-aed4-faf7ac82e942",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.884765625,
-						"left": 0.158203125,
-						"right": 0.83984375,
-						"top": 0.259765625
+						"bottom": 0.955078125,
+						"left": 0.0703125,
+						"right": 0.931640625,
+						"top": 0.2578125
 					},
 					"mask": {
 						"height": 512,
@@ -107010,8 +109273,8 @@
 				},
 				"normal": {
 					"artworkUid": "c17ab3e2-ecba-47cb-bc0e-c18288080591",
-					"influence": 0.875,
-					"strength": 1
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
 					"factor": 0.91
@@ -107026,10 +109289,10 @@
 				"artworkUid": "7548551f-98d8-4b86-90ac-cdf277bd332f",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.884765625,
-						"left": 0.1484375,
-						"right": 0.849609375,
-						"top": 0.33984375
+						"bottom": 0.888671875,
+						"left": 0.146484375,
+						"right": 0.8515625,
+						"top": 0.337890625
 					},
 					"mask": {
 						"height": 512,
@@ -107039,8 +109302,8 @@
 				},
 				"normal": {
 					"artworkUid": "7b5d4230-f3e0-484f-99c3-9879387eda8b",
-					"influence": 0.875,
-					"strength": 1
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
 					"factor": 0.88
@@ -107055,10 +109318,10 @@
 				"artworkUid": "c96e6e39-b7ae-4508-a53b-3fd1d71e4327",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.884765625,
-						"left": 0.146484375,
-						"right": 0.8515625,
-						"top": 0.37109375
+						"bottom": 0.88671875,
+						"left": 0.14453125,
+						"right": 0.853515625,
+						"top": 0.369140625
 					},
 					"mask": {
 						"height": 512,
@@ -107068,8 +109331,8 @@
 				},
 				"normal": {
 					"artworkUid": "c7829d57-7df9-492d-bb74-a8cf47b7a08b",
-					"influence": 0.875,
-					"strength": 1
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
 					"factor": 0.85
@@ -107084,10 +109347,10 @@
 				"artworkUid": "a10c20e8-8174-44cb-8bb3-ec1f1d5b6897",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.8828125,
-						"left": 0.17578125,
-						"right": 0.826171875,
-						"top": 0.267578125
+						"bottom": 0.88671875,
+						"left": 0.169921875,
+						"right": 0.83203125,
+						"top": 0.26953125
 					},
 					"mask": {
 						"height": 512,
@@ -107097,8 +109360,8 @@
 				},
 				"normal": {
 					"artworkUid": "ab9c9656-ce2e-41d4-8dc6-aefba2f99bc1",
-					"influence": 0.875,
-					"strength": 1
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
 					"factor": 0.75
@@ -107115,8 +109378,8 @@
 					"alphaBounds": {
 						"bottom": 0.884765625,
 						"left": 0.162109375,
-						"right": 0.837890625,
-						"top": 0.240234375
+						"right": 0.83984375,
+						"top": 0.23828125
 					},
 					"mask": {
 						"height": 512,
@@ -107124,16 +109387,21 @@
 						"width": 512
 					}
 				},
+				"metallic": {
+					"artworkUid": "2586cbc7-d7d6-461a-a021-c6aa757788ee",
+					"factor": 1
+				},
 				"normal": {
 					"artworkUid": "6477fcb9-36a6-4e1b-b753-1db4111fcef0",
-					"influence": 0.875,
-					"strength": 1
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
-					"factor": 0.79
+					"artworkUid": "a8e789cc-a37a-4bae-a85c-c5f16253b8a5",
+					"factor": 1
 				},
 				"specular": {
-					"factor": 0.29
+					"factor": 0.45
 				},
 				"title": "Walnut Rocking Horse",
 				"uid": "0227de57-3e41-5919-8732-2494b81605dc"
@@ -107144,8 +109412,8 @@
 					"alphaBounds": {
 						"bottom": 0.884765625,
 						"left": 0.185546875,
-						"right": 0.8125,
-						"top": 0.40234375
+						"right": 0.814453125,
+						"top": 0.400390625
 					},
 					"mask": {
 						"height": 512,
@@ -107153,16 +109421,21 @@
 						"width": 512
 					}
 				},
+				"metallic": {
+					"artworkUid": "a55a3e0d-c45c-455d-bc9d-e3077ef2bc18",
+					"factor": 1
+				},
 				"normal": {
 					"artworkUid": "d5198025-4190-4015-a100-a57d3b5bb564",
-					"influence": 0.875,
-					"strength": 1
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
-					"factor": 0.76
+					"artworkUid": "a9f15a4b-ae85-4bfc-b5ed-ecb7ca87765b",
+					"factor": 1
 				},
 				"specular": {
-					"factor": 0.31
+					"factor": 0.45
 				},
 				"title": "Toy Drum and Spinning Top",
 				"uid": "45ac45d4-83af-5ff5-96a2-9264c2354980"
@@ -112117,6 +114390,802 @@
 				},
 				"title": "Garden Wall West Corner",
 				"uid": "1dd42188-d0fb-4c15-bd10-2870027c3b90"
+			},
+			{
+				"artworkUid": "48288a9c-8294-4858-a8da-298553c58dca",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.91796875,
+						"left": 0.2109375,
+						"right": 0.791015625,
+						"top": 0.05078125
+					},
+					"bloom": {
+						"height": 150,
+						"width": 150
+					},
+					"glowBloom": {
+						"height": 160,
+						"width": 160
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "caa991a6-80fc-458d-8265-cb7ba611880c",
+					"bloom": {
+						"intensity": 0.18,
+						"radius": 0.08
+					},
+					"color": "#FFFFFF",
+					"intensity": 2.2
+				},
+				"glow": {
+					"artworkUid": "caa991a6-80fc-458d-8265-cb7ba611880c",
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.12
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.7,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "16961d62-0ddf-45af-b06a-71d9a2b220c7",
+					"influence": 1,
+					"strength": 0.85
+				},
+				"roughness": {
+					"artworkUid": "2eb3beb0-1834-4f24-9607-cb73e2e474b6",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "fef59944-6ea2-45ba-9fa4-70a5e5881fe1",
+					"factor": 1
+				},
+				"title": "Garden Moon Obelisk",
+				"uid": "a5de5d10-ecc4-4234-9f70-793a6de31fe3"
+			},
+			{
+				"artworkUid": "48288a9c-8294-4858-a8da-298553c58dca",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.91796875,
+						"left": 0.2109375,
+						"right": 0.791015625,
+						"top": 0.05078125
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "16961d62-0ddf-45af-b06a-71d9a2b220c7",
+					"influence": 1,
+					"strength": 0.85
+				},
+				"roughness": {
+					"artworkUid": "2eb3beb0-1834-4f24-9607-cb73e2e474b6",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "fef59944-6ea2-45ba-9fa4-70a5e5881fe1",
+					"factor": 1
+				},
+				"title": "Dormant Garden Moon Obelisk",
+				"uid": "05b4622d-c3e1-437f-bcaf-b56b26b377c6"
+			},
+			{
+				"artworkUid": "7a632ab0-60e3-4606-9610-10bf395ec6e9",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.92578125,
+						"left": 0.259765625,
+						"right": 0.72265625,
+						"top": 0.068359375
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 138,
+						"width": 138
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "bf5e0ed5-5216-4037-a4ca-fe309be20e0c",
+					"bloom": {
+						"intensity": 0.45,
+						"radius": 0.035
+					},
+					"color": "#FFFFFF",
+					"intensity": 5
+				},
+				"glow": {
+					"artworkUid": "6d862a1a-43ab-4c52-a609-7c98c50629c3",
+					"bloom": {
+						"intensity": 0.4,
+						"radius": 0.035
+					},
+					"color": "#FFFFFF",
+					"intensity": 4,
+					"offset": {
+						"x": -9.8,
+						"y": 25.7
+					},
+					"scale": 1
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "bd5fd63c-6f6a-4c6e-9a8d-f0984873f3c3",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"factor": 0.82
+				},
+				"selfLight": {
+					"strength": 0.7,
+					"x": 0.5,
+					"y": 0.55
+				},
+				"specular": {
+					"factor": 0.35
+				},
+				"title": "Moon Lancet Window",
+				"uid": "dbac7f0e-ee00-4c79-a62b-bdc8a3ed7beb"
+			},
+			{
+				"artworkUid": "6f1d22e5-bb40-4360-9348-f3b495c37a60",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.91796875,
+						"left": 0.16015625,
+						"right": 0.822265625,
+						"top": 0.095703125
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 138,
+						"width": 138
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "aa625401-80ec-4678-8e55-45cb7d4cf850",
+					"bloom": {
+						"intensity": 0.45,
+						"radius": 0.035
+					},
+					"color": "#FFFFFF",
+					"intensity": 5
+				},
+				"glow": {
+					"artworkUid": "7af22c6a-9db6-48b1-ada0-9c29295c9a85",
+					"bloom": {
+						"intensity": 0.4,
+						"radius": 0.035
+					},
+					"color": "#FFFFFF",
+					"intensity": 4,
+					"offset": {
+						"x": -8.4,
+						"y": 22.7
+					},
+					"scale": 1
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "114dd262-3cc2-457d-8079-f432a86e9eed",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"factor": 0.82
+				},
+				"selfLight": {
+					"strength": 0.7,
+					"x": 0.5,
+					"y": 0.55
+				},
+				"specular": {
+					"factor": 0.35
+				},
+				"title": "Rose Tracery Window",
+				"uid": "08602cc8-4325-4632-89bc-d8fdf7eb915d"
+			},
+			{
+				"artworkUid": "29654c3a-fcd1-40e3-b82a-351dfd65080b",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.837890625,
+						"left": 0.068359375,
+						"right": 0.951171875,
+						"top": 0.32421875
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "71f1b0ad-df4b-4417-aa6c-9510504de859",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"factor": 0.82
+				},
+				"specular": {
+					"factor": 0.35
+				},
+				"title": "Low Castle Wall",
+				"uid": "149151b4-7401-4eaf-9711-3d4b9ce32587"
+			},
+			{
+				"artworkUid": "4ffd89ea-b8a4-4aab-94bc-32c3f5f150d4",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.916015625,
+						"left": 0.0625,
+						"right": 0.9375,
+						"top": 0.400390625
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "6b4924ac-ba21-44bf-80e5-ad0847c86b56",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"factor": 0.82
+				},
+				"specular": {
+					"factor": 0.35
+				},
+				"title": "Castle Corner Wall",
+				"uid": "6c42649d-a8a0-4116-b0da-44ef2e653092"
+			},
+			{
+				"artworkUid": "c02f35b3-d728-4339-bf06-f4c5ad9f8d7d",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.962890625,
+						"left": 0.240234375,
+						"right": 0.76171875,
+						"top": 0.0390625
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "e64bd2f0-4365-482d-a79b-bc9eb4fc7c86",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"factor": 0.82
+				},
+				"specular": {
+					"factor": 0.35
+				},
+				"title": "Castle Umbrella Urn",
+				"uid": "0add1dba-816e-4f2c-abcc-1446eb919deb"
+			},
+			{
+				"artworkUid": "03dae767-4e30-4445-93c5-5ca8a3a7f228",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.896484375,
+						"left": 0.044921875,
+						"right": 0.953125,
+						"top": 0.173828125
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "5c889088-c265-4551-bb71-8ac2c97cd935",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"factor": 0.82
+				},
+				"specular": {
+					"factor": 0.35
+				},
+				"title": "Dusty Heraldic Crates",
+				"uid": "c1af15eb-55be-460b-9e5a-b35009022b57"
+			},
+			{
+				"artworkUid": "b513c27d-a7dd-44f4-a0c5-405447ca392e",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 1,
+						"left": 0,
+						"right": 1,
+						"top": 0
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"roughness": {
+					"factor": 0.95
+				},
+				"specular": {
+					"factor": 0.1
+				},
+				"title": "Castle Flagstone Surroundings",
+				"uid": "6437d17b-7fe2-41a6-a0f3-50befe092a33"
+			},
+			{
+				"artworkUid": "7e5190ca-d152-40e4-bbcc-1e3a3356069a",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.88671875,
+						"left": 0.1953125,
+						"right": 0.802734375,
+						"top": 0.1015625
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "99e3ed21-004f-4f20-895c-9f66208dc84f",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "ba4bacd6-6713-43cf-9e8a-a2bd46c72afe",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "17f6631b-0e62-40cb-9bec-df912bb3c748",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "da7369ad-f7e5-4aab-af15-4cb30e8e2ae8",
+					"factor": 1
+				},
+				"title": "Archive Reading Lamp — Unlit",
+				"translucency": {
+					"artworkUid": "e1ba3721-b24c-458c-ba56-e8924985f3a6",
+					"density": 2.9,
+					"radius": 0.015,
+					"strength": 1.12,
+					"thicknessArtworkUid": "a146f037-b61c-470f-9dd2-c0d7aaaae59c"
+				},
+				"uid": "476011ea-ffe9-4117-95e9-d361d25e1b64"
+			},
+			{
+				"artworkUid": "451a45d3-a8ff-428e-8a34-1a4d34c73e30",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.92578125,
+						"left": 0.259765625,
+						"right": 0.724609375,
+						"top": 0.06640625
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "06f5a484-7359-45c6-9f58-86a9232b7f02",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"factor": 0.86
+				},
+				"specular": {
+					"factor": 0.25
+				},
+				"title": "Moon Window — Curtains Closed",
+				"uid": "1a737b95-09b4-4369-a137-a848d566f9ef"
+			},
+			{
+				"artworkUid": "a70ead44-7e1e-4b98-8d0e-25c98d2c9554",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.919921875,
+						"left": 0.158203125,
+						"right": 0.822265625,
+						"top": 0.095703125
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "64160c2d-26ba-49c0-9479-72cb0a11965e",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"factor": 0.86
+				},
+				"specular": {
+					"factor": 0.25
+				},
+				"title": "Rose Window — Curtains Closed",
+				"uid": "afab7aa3-1590-4e61-bbf8-aa8257d8131f"
+			},
+			{
+				"artworkUid": "17ce6c3e-7836-4e47-adbd-fe23f711ca16",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.966796875,
+						"left": 0.166015625,
+						"right": 0.833984375,
+						"top": 0.025390625
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "d4f4eb30-0792-4d01-8375-7d6cd74cc17e",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"factor": 0.86
+				},
+				"specular": {
+					"factor": 0.25
+				},
+				"title": "Velvet Window — Curtains Closed",
+				"uid": "cd7acbc8-a53a-42bf-8fd3-f0a5202da6e1"
+			},
+			{
+				"artworkUid": "a61e20e8-dba0-4378-ab61-8965445c04e4",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.884765625,
+						"left": 0.16015625,
+						"right": 0.83984375,
+						"top": 0.25390625
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "8765798b-3d1c-4451-9b29-e497751c5c94",
+					"factor": 0.92
+				},
+				"normal": {
+					"artworkUid": "1d905f2d-6a1a-43ae-8e82-d3f958f3bae5",
+					"influence": 0.875,
+					"strength": 1
+				},
+				"roughness": {
+					"factor": 0.72
+				},
+				"specular": {
+					"factor": 0.48
+				},
+				"title": "Ribboned Copper Candlestick — Unlit",
+				"translucency": {
+					"artworkUid": "1b034868-581d-49dc-9786-da7d3e52eb4d",
+					"density": 2.1,
+					"radius": 0.012,
+					"strength": 0.72,
+					"thicknessArtworkUid": "9033f2b1-68e1-4bec-95b7-0f201885f935"
+				},
+				"uid": "3dac140d-376e-48f9-bd91-953923674e8c"
+			},
+			{
+				"artworkUid": "7a5803e5-7dbd-48d9-beca-d7b2fca6f5e5",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.884765625,
+						"left": 0.099609375,
+						"right": 0.904296875,
+						"top": 0.205078125
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "b633f6b9-5668-45de-a25d-f49ae9b45379",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "ad554956-55fd-4a53-9152-68767f90b50e",
+					"influence": 0.875,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "0288f835-9e30-4dce-abeb-68e066fdd332",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "a67d757c-7bd6-48ac-99ae-181dc38302bd",
+					"factor": 1
+				},
+				"title": "Castle Beeswax Candles — Unlit",
+				"translucency": {
+					"artworkUid": "616457d7-e66d-474a-b4d9-ce4451f31c35",
+					"density": 4.3,
+					"radius": 0.015,
+					"strength": 1.4,
+					"thicknessArtworkUid": "0e638e0c-d342-4eea-9904-9b656b0406b6"
+				},
+				"uid": "3bc08496-84eb-403a-92cd-58d97d181e0c"
+			},
+			{
+				"artworkUid": "ec46bb9b-cde5-4091-bab5-7503621f7ce4",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.990234375,
+						"left": 0.125,
+						"right": 0.8671875,
+						"top": 0.013671875
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "60ebd7b1-f843-4771-a75c-10b74dcd0eed",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "ec4401fc-440d-48e1-9893-c3cffbfb712b",
+					"influence": 0.875,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "8d575f9f-753f-46c1-9561-bbe5a56ebea4",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "2ce8cabc-4568-41d8-853e-98080e10447e",
+					"factor": 0.72
+				},
+				"title": "Castle Caged Lantern — Unlit",
+				"translucency": {
+					"artworkUid": "6a3822c8-335f-494c-ace1-3829a5da3303",
+					"density": 2.2,
+					"radius": 0.013,
+					"strength": 1.15,
+					"thicknessArtworkUid": "9b7fdb60-459a-424e-8270-6ade15e88f24"
+				},
+				"uid": "4b35c89d-76d6-40a7-8732-deeff72f943f"
+			},
+			{
+				"artworkUid": "ec46bb9b-cde5-4091-bab5-7503621f7ce4",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.990234375,
+						"left": 0.125,
+						"right": 0.8671875,
+						"top": 0.013671875
+					},
+					"bloom": {
+						"height": 140,
+						"width": 140
+					},
+					"glowBloom": {
+						"height": 146,
+						"width": 146
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "5f788f52-27be-43d8-88d1-4176227a6fd1",
+					"bloom": {
+						"intensity": 0.19,
+						"radius": 0.045
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.72
+				},
+				"glow": {
+					"artworkUid": "76375514-5569-4d9d-91dc-5f9d5780e296",
+					"bloom": {
+						"intensity": 0.11,
+						"radius": 0.065
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.7,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
+				},
+				"metallic": {
+					"artworkUid": "60ebd7b1-f843-4771-a75c-10b74dcd0eed",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "ec4401fc-440d-48e1-9893-c3cffbfb712b",
+					"influence": 0.875,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "8d575f9f-753f-46c1-9561-bbe5a56ebea4",
+					"factor": 1
+				},
+				"selfLight": {
+					"strength": 1,
+					"x": 0.479,
+					"y": 0.701
+				},
+				"specular": {
+					"artworkUid": "2ce8cabc-4568-41d8-853e-98080e10447e",
+					"factor": 0.72
+				},
+				"title": "Castle Caged Lantern — Lit",
+				"translucency": {
+					"artworkUid": "6a3822c8-335f-494c-ace1-3829a5da3303",
+					"density": 2.2,
+					"radius": 0.013,
+					"strength": 1.15,
+					"thicknessArtworkUid": "9b7fdb60-459a-424e-8270-6ade15e88f24"
+				},
+				"uid": "49e99f50-e395-4ff3-abe6-68c6ea94e4f5"
+			},
+			{
+				"artworkUid": "4f3575f0-09fa-4fd4-ace7-46fd9e0e8fa3",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.98046875,
+						"left": 0.0625,
+						"right": 0.9375,
+						"top": 0
+					},
+					"bloom": {
+						"height": 138,
+						"width": 138
+					},
+					"glowBloom": {
+						"height": 136,
+						"width": 136
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "1f401574-56c3-4f23-a282-fb8586c7ec2f",
+					"bloom": {
+						"intensity": 0.25,
+						"radius": 0.035
+					},
+					"color": "#FFFFFF",
+					"intensity": 1.8
+				},
+				"glow": {
+					"artworkUid": "2364be5d-93ab-413e-8b89-1688c009f87b",
+					"bloom": {
+						"intensity": 0.1,
+						"radius": 0.025
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.18,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
+				},
+				"metallic": {
+					"artworkUid": "707179c5-a956-4b75-b612-8ce169265b81",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "75544445-0c5a-4a50-9081-afdcdea5ece5",
+					"influence": 0.9,
+					"strength": 1
+				},
+				"roughness": {
+					"artworkUid": "8cd163a3-92b3-410d-a4b1-95928a263292",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "da16d00f-293c-4795-9e9a-d90da87ada8c",
+					"factor": 1
+				},
+				"title": "Haunted Castle — Completed",
+				"uid": "b6de97be-b5ea-4c74-a017-3706ff302976"
 			}
 		],
 		"meta": {
@@ -113863,7 +116932,7 @@
 				"width": 11
 			},
 			{
-				"atmosphereUid": "df3cd84d-9ad7-59f1-84b3-f088b443bcc1",
+				"atmosphereUid": "a20b07d6-5360-4eab-ac8a-cda7f5f0da69",
 				"board": [
 					{
 						"itemUid": "ij5brdu61npdgux8z8zfyyj3",
@@ -113887,7 +116956,7 @@
 					},
 					{
 						"itemUid": "sc0f9fm5en15zseu0792vx4r",
-						"x": 6,
+						"x": 1,
 						"y": 2
 					},
 					{
@@ -113907,18 +116976,18 @@
 					},
 					{
 						"itemUid": "bpz2jj6b20tg68zkhxfsok95",
-						"x": 3,
-						"y": 1
+						"x": 6,
+						"y": 4
 					},
 					{
 						"itemUid": "bpz2jj6b20tg68zkhxfsok95",
-						"x": 7,
-						"y": 7
+						"x": 6,
+						"y": 6
 					},
 					{
 						"itemUid": "rb9uvt4ekl3uf938yufexd67",
-						"x": 1,
-						"y": 2
+						"x": 2,
+						"y": 3
 					},
 					{
 						"itemUid": "ih03wlgatvo6427ulnzcqi28",
@@ -113943,12 +117012,12 @@
 					{
 						"itemUid": "qmg3duw8mmpf7ntpxo4uh376",
 						"x": 4,
-						"y": 8
+						"y": 9
 					},
 					{
 						"itemUid": "kyzzcr48eoouxuhx2785j5qc",
-						"x": 3,
-						"y": 4
+						"x": 5,
+						"y": 9
 					},
 					{
 						"itemUid": "do8tu8yjitxnrvb7qdf54wmm",
@@ -113977,7 +117046,7 @@
 					},
 					{
 						"itemUid": "ffe5f3bb-b956-44b2-b974-ef9d9899c09b",
-						"x": 1,
+						"x": 3,
 						"y": 7
 					},
 					{
@@ -113997,13 +117066,13 @@
 					},
 					{
 						"itemUid": "ffe5f3bb-b956-44b2-b974-ef9d9899c09b",
-						"x": 3,
-						"y": 9
+						"x": 5,
+						"y": 5
 					},
 					{
 						"itemUid": "552b56d6-77c6-4e61-8b4d-606d0a647513",
-						"x": 2,
-						"y": 7
+						"x": 0,
+						"y": 6
 					},
 					{
 						"itemUid": "1eb3e8ab-9e41-41e7-a574-f91aa12dfb3a",
@@ -114012,13 +117081,53 @@
 					},
 					{
 						"itemUid": "870c2d60-bd5a-5795-9e0e-94b74c68f02e",
-						"x": 1,
+						"x": 4,
 						"y": 5
 					},
 					{
-						"itemUid": "u4ebrsp1p7bah41pap5kdky0",
+						"itemUid": "7717358f-5101-4971-853f-fe325423afe0",
 						"x": 8,
 						"y": 7
+					},
+					{
+						"itemUid": "fb906ff0-af03-4d8b-aceb-5727b935e29c",
+						"x": 2,
+						"y": 1
+					},
+					{
+						"itemUid": "4a4e6ea5-9154-43bf-bf8a-a3e61ef09ff7",
+						"x": 10,
+						"y": 5
+					},
+					{
+						"itemUid": "14a4244d-afe1-4b84-999e-7e3517119871",
+						"x": 9,
+						"y": 7
+					},
+					{
+						"itemUid": "d7273b6a-d30b-484e-933c-389b99b4bfc5",
+						"x": 0,
+						"y": 7
+					},
+					{
+						"itemUid": "0fce4ced-e27c-41e6-9e96-0144891cbd6f",
+						"x": 0,
+						"y": 4
+					},
+					{
+						"itemUid": "692c3e70-b5ee-4a9c-97dd-1d394d7384c1",
+						"x": 10,
+						"y": 4
+					},
+					{
+						"itemUid": "fb906ff0-af03-4d8b-aceb-5727b935e29c",
+						"x": 7,
+						"y": 9
+					},
+					{
+						"itemUid": "4a4e6ea5-9154-43bf-bf8a-a3e61ef09ff7",
+						"x": 2,
+						"y": 9
 					}
 				],
 				"height": 10,
@@ -114198,7 +117307,7 @@
 					},
 					{
 						"itemUid": "b7mz6gjz9r9inrtass490vrz",
-						"x": 6,
+						"x": 7,
 						"y": 2
 					},
 					{
@@ -114299,6 +117408,21 @@
 					{
 						"itemUid": "bf4ff400-19d7-58ab-a6de-f76ee792aa32",
 						"x": 5,
+						"y": 7
+					},
+					{
+						"itemUid": "fb906ff0-af03-4d8b-aceb-5727b935e29c",
+						"x": 0,
+						"y": 3
+					},
+					{
+						"itemUid": "4a4e6ea5-9154-43bf-bf8a-a3e61ef09ff7",
+						"x": 8,
+						"y": 6
+					},
+					{
+						"itemUid": "fb906ff0-af03-4d8b-aceb-5727b935e29c",
+						"x": 3,
 						"y": 7
 					}
 				],
@@ -115424,7 +118548,7 @@
 				"width": 11
 			},
 			{
-				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223",
+				"atmosphereUid": "51c5b171-39dd-4736-a367-10702c6aab80",
 				"board": [
 					{
 						"itemUid": "nunmdj48qdgpvzi7cz6076l6",
@@ -115675,6 +118799,11 @@
 						"itemUid": "1f7d0eb6-a2b5-4366-97c3-5e20449a1af1",
 						"x": 0,
 						"y": 7
+					},
+					{
+						"itemUid": "b95c330b-d11a-4ae1-a9b2-cad2d567f70c",
+						"x": 6,
+						"y": 6
 					}
 				],
 				"height": 11,
@@ -115781,7 +118910,7 @@
 				"width": 12
 			},
 			{
-				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223",
+				"atmosphereUid": "51c5b171-39dd-4736-a367-10702c6aab80",
 				"board": [
 					{
 						"itemUid": "mtyuq85i17t0shg3p933mt63",
@@ -115992,6 +119121,11 @@
 						"itemUid": "4bfd2f63-0e5f-42ec-a6a9-961f50151a01",
 						"x": 7,
 						"y": 9
+					},
+					{
+						"itemUid": "b95c330b-d11a-4ae1-a9b2-cad2d567f70c",
+						"x": 5,
+						"y": 4
 					}
 				],
 				"height": 10,
@@ -116138,7 +119272,7 @@
 				"width": 11
 			},
 			{
-				"atmosphereUid": "ad973f37-916b-441e-bf71-f31035e34223",
+				"atmosphereUid": "51c5b171-39dd-4736-a367-10702c6aab80",
 				"board": [
 					{
 						"itemUid": "nky5jpiph8yf7skjqssgojuw",
@@ -116299,6 +119433,11 @@
 						"itemUid": "b9183ce8-d3fd-58a7-8b6f-415788c08267",
 						"x": 2,
 						"y": 8
+					},
+					{
+						"itemUid": "b95c330b-d11a-4ae1-a9b2-cad2d567f70c",
+						"x": 5,
+						"y": 4
 					}
 				],
 				"height": 9,
@@ -149985,6 +153124,11 @@
 			"title": "Sleeping Shrine Dew Bloom Albedo"
 		},
 		{
+			"uid": "00ba27c4-a918-468e-b708-1b1c0aab1728",
+			"type": "artwork",
+			"title": "Blossoming Bonsai Planter Normal"
+		},
+		{
 			"uid": "00d38c8a-b607-4c16-b0cd-c70b3a061e30.material.mask",
 			"type": "material",
 			"title": "Dwarf Living Statue"
@@ -150085,6 +153229,11 @@
 			"title": "Walnut Rocking Horse"
 		},
 		{
+			"uid": "0227de57-3e41-5919-8732-2494b81605dc.material.surface",
+			"type": "material",
+			"title": "Walnut Rocking Horse"
+		},
+		{
 			"uid": "0236e771-9642-4d0c-b2cd-4aa7aab7fea4",
 			"type": "artwork",
 			"title": "Leaf Rosette Stone Thickness"
@@ -150148,6 +153297,11 @@
 			"uid": "038dcb7d-116e-484d-829a-62d51b7d6a2b.material.surface",
 			"type": "material",
 			"title": "Firewood"
+		},
+		{
+			"uid": "03dae767-4e30-4445-93c5-5ca8a3a7f228",
+			"type": "artwork",
+			"title": "Dusty Heraldic Crates Albedo"
 		},
 		{
 			"uid": "042bddc4-dee9-4c67-8c38-58fd289273ba",
@@ -150265,6 +153419,16 @@
 			"title": "Aligned Silver Mirror Albedo"
 		},
 		{
+			"uid": "05b4622d-c3e1-437f-bcaf-b56b26b377c6.material.mask",
+			"type": "material",
+			"title": "Dormant Garden Moon Obelisk"
+		},
+		{
+			"uid": "05b4622d-c3e1-437f-bcaf-b56b26b377c6.material.surface",
+			"type": "material",
+			"title": "Dormant Garden Moon Obelisk"
+		},
+		{
 			"uid": "05d3310d-ef04-4dcf-abfc-a00e0ba83256.material.mask",
 			"type": "material",
 			"title": "Mustard Striped Sock"
@@ -150375,6 +153539,11 @@
 			"title": "Candelabrum Transmission"
 		},
 		{
+			"uid": "06f5a484-7359-45c6-9f58-86a9232b7f02",
+			"type": "artwork",
+			"title": "Moon Closed Normal"
+		},
+		{
 			"uid": "071be733-6a3e-4cab-b52b-b4257a0ad7a0.material.mask",
 			"type": "material",
 			"title": "Blasting Machine"
@@ -150416,6 +153585,11 @@
 		},
 		{
 			"uid": "07ab5a4a-90a9-4b79-8257-45559de03466.material.mask",
+			"type": "material",
+			"title": "Flowering Circular Fern Garden"
+		},
+		{
+			"uid": "07ab5a4a-90a9-4b79-8257-45559de03466.material.surface",
 			"type": "material",
 			"title": "Flowering Circular Fern Garden"
 		},
@@ -150483,6 +153657,21 @@
 			"uid": "085448c9-98a7-43e4-9b33-82c9cde08da0",
 			"type": "artwork",
 			"title": "Star Chart Normal"
+		},
+		{
+			"uid": "08602cc8-4325-4632-89bc-d8fdf7eb915d.material.bloom",
+			"type": "material",
+			"title": "Rose Tracery Window"
+		},
+		{
+			"uid": "08602cc8-4325-4632-89bc-d8fdf7eb915d.material.glowBloom",
+			"type": "material",
+			"title": "Rose Tracery Window"
+		},
+		{
+			"uid": "08602cc8-4325-4632-89bc-d8fdf7eb915d.material.mask",
+			"type": "material",
+			"title": "Rose Tracery Window"
 		},
 		{
 			"uid": "089c4e4d-d807-47bf-9335-341e5929fd39",
@@ -150633,6 +153822,11 @@
 			"uid": "0ad19403-aa46-4d04-8049-455014257fee",
 			"type": "artwork",
 			"title": "Dwarf Playing Bird Normal"
+		},
+		{
+			"uid": "0add1dba-816e-4f2c-abcc-1446eb919deb.material.mask",
+			"type": "material",
+			"title": "Castle Umbrella Urn"
 		},
 		{
 			"uid": "0b2954f3-778f-4ae5-ae53-ad01d0aba61b",
@@ -150870,6 +154064,11 @@
 			"title": "Candelabrum Specular"
 		},
 		{
+			"uid": "0f665f12-30fd-4034-9b7b-c66a088e2b9c",
+			"type": "artwork",
+			"title": "Neglected Ritual Altar Roughness"
+		},
+		{
 			"uid": "0f7b3e52-7b8f-4725-91ab-eb6de9fc8d85",
 			"type": "artwork",
 			"title": "Blue Lens Albedo"
@@ -150918,6 +154117,11 @@
 			"uid": "101e5bda-42d1-4799-bf0c-f7cec8dc24f9.material.mask",
 			"type": "material",
 			"title": "Cyan Loose Pigment"
+		},
+		{
+			"uid": "1025fe7a-55eb-46ef-9f26-ed683a555162",
+			"type": "artwork",
+			"title": "Showering Pebble Cap Sprout Specular"
 		},
 		{
 			"uid": "104dacad-b4f0-47af-b870-ace3c7476079.material.bloom",
@@ -151003,6 +154207,11 @@
 			"uid": "114249fc-2541-400f-94cf-9d121cb15d8f",
 			"type": "artwork",
 			"title": "Ornamented Waygate Roughness"
+		},
+		{
+			"uid": "114dd262-3cc2-457d-8079-f432a86e9eed",
+			"type": "artwork",
+			"title": "Rose Tracery Window Normal"
 		},
 		{
 			"uid": "115d1ae3-fc92-431c-bfab-7168d243fd85.material.mask",
@@ -151290,6 +154499,11 @@
 			"title": "Green Loose Pigment"
 		},
 		{
+			"uid": "149151b4-7401-4eaf-9711-3d4b9ce32587.material.mask",
+			"type": "material",
+			"title": "Low Castle Wall"
+		},
+		{
 			"uid": "14a38a67-438f-43a1-8798-5e10cdf551f7",
 			"type": "artwork",
 			"title": "Dirty Painter's Brush Albedo"
@@ -151378,6 +154592,11 @@
 			"uid": "1691d84d-6977-4528-8d0a-92a5c0a0488a.material.mask",
 			"type": "material",
 			"title": "Purple Knitted Sock"
+		},
+		{
+			"uid": "16961d62-0ddf-45af-b06a-71d9a2b220c7",
+			"type": "artwork",
+			"title": "Garden Moon Obelisk Normal"
 		},
 		{
 			"uid": "16c680dd-fed7-4059-931b-855ee40b47db",
@@ -151493,6 +154712,11 @@
 			"uid": "17c13c96-2e60-4336-b8fb-3c72f691978a.material.transmission",
 			"type": "material",
 			"title": "Carpenters Workbench"
+		},
+		{
+			"uid": "17ce6c3e-7836-4e47-adbd-fe23f711ca16",
+			"type": "artwork",
+			"title": "Velvet Closed Albedo"
 		},
 		{
 			"uid": "17f6631b-0e62-40cb-9bec-df912bb3c748",
@@ -151633,6 +154857,11 @@
 			"uid": "1a64c951-aab5-440c-ac81-c846071356f0.material.mask",
 			"type": "material",
 			"title": "Plum Urn With Mustard And Cream Socks"
+		},
+		{
+			"uid": "1a737b95-09b4-4369-a137-a848d566f9ef.material.mask",
+			"type": "material",
+			"title": "Moon Window — Curtains Closed"
 		},
 		{
 			"uid": "1a743c19-aae7-4013-a65e-01c45fdc81d4",
@@ -151930,6 +155159,11 @@
 			"title": "Lamp Rack Unlit"
 		},
 		{
+			"uid": "1f401574-56c3-4f23-a282-fb8586c7ec2f",
+			"type": "artwork",
+			"title": "Castle Completed Emission Final"
+		},
+		{
 			"uid": "1f80cc5e-c7aa-48a6-992b-b32f524447c1.material.mask",
 			"type": "material",
 			"title": "Worn Cobblestones"
@@ -152170,6 +155404,11 @@
 			"title": "Stone"
 		},
 		{
+			"uid": "2364be5d-93ab-413e-8b89-1688c009f87b",
+			"type": "artwork",
+			"title": "Castle Completed Rays Door Aligned"
+		},
+		{
 			"uid": "23be5b97-f9c9-42c4-9674-85bbf9346559",
 			"type": "artwork",
 			"title": "Abstract Colour Sculpture Albedo"
@@ -152238,6 +155477,11 @@
 			"uid": "2489e3dc-46f0-4a9a-9686-75543e4a82a8",
 			"type": "artwork",
 			"title": "Dormant Waygate Normal"
+		},
+		{
+			"uid": "2489e44a-84c6-45f0-9d83-2f21c9e2836a",
+			"type": "artwork",
+			"title": "Showering Sandstone Cap Sprout Specular"
 		},
 		{
 			"uid": "24bae242-cd35-4262-874f-93276920369e",
@@ -152328,6 +155572,16 @@
 			"uid": "2555e693-fbac-47ca-8caf-3a18c5020d49",
 			"type": "artwork",
 			"title": "Ornamented Boarded Waygate Albedo"
+		},
+		{
+			"uid": "25614a77-0b67-4b4c-befa-cf5006993249",
+			"type": "artwork",
+			"title": "Seal Specular"
+		},
+		{
+			"uid": "2586cbc7-d7d6-461a-a021-c6aa757788ee",
+			"type": "artwork",
+			"title": "Walnut Rocking Horse Metallic"
 		},
 		{
 			"uid": "258b56ce-d465-4357-8e3e-89caafc225a5",
@@ -152588,6 +155842,11 @@
 			"uid": "294a818f-afb9-4224-8b48-9f616ee94d77",
 			"type": "artwork",
 			"title": "Empty Terracotta Flowerpot Normal"
+		},
+		{
+			"uid": "29654c3a-fcd1-40e3-b82a-351dfd65080b",
+			"type": "artwork",
+			"title": "Low Castle Wall Albedo"
 		},
 		{
 			"uid": "29bdc059-2307-4e45-92e5-89e91f4cb019",
@@ -152950,6 +156209,11 @@
 			"title": "Fireside Imp Metallic"
 		},
 		{
+			"uid": "2eb3beb0-1834-4f24-9607-cb73e2e474b6",
+			"type": "artwork",
+			"title": "Garden Moon Obelisk Roughness"
+		},
+		{
 			"uid": "2ecd9f56-d7a4-4ab3-8a84-96fe798d7950",
 			"type": "artwork",
 			"title": "Round Hedge Specular"
@@ -153178,6 +156442,11 @@
 			"uid": "3137eaa0-b337-4867-92ca-2a5afadf3ff8",
 			"type": "artwork",
 			"title": "Celestial Dust Catcher Specular"
+		},
+		{
+			"uid": "314c4b6f-03a1-4683-b54c-00ca1a76d77f",
+			"type": "artwork",
+			"title": "Blossoming Bonsai Planter Specular"
 		},
 		{
 			"uid": "315a0a81-8766-4cfa-803e-1b98061d3b88",
@@ -153430,6 +156699,11 @@
 			"title": "Timber-Braced Stone Wall — Low Ruin Normal"
 		},
 		{
+			"uid": "34683331-e589-480d-9e5d-372b8e071459",
+			"type": "artwork",
+			"title": "Comforted Translucency Final"
+		},
+		{
 			"uid": "3495fa45-0727-43a3-baa7-11a28631b564",
 			"type": "artwork",
 			"title": "Tree Albedo"
@@ -153483,6 +156757,11 @@
 			"uid": "352279b8-9a31-4bc0-a8d7-95315abd6f6d",
 			"type": "artwork",
 			"title": "Open Red Leather Book Roughness"
+		},
+		{
+			"uid": "3575db27-521e-4c86-8606-7f15200a69f7",
+			"type": "artwork",
+			"title": "Ember Root Gate Specular"
 		},
 		{
 			"uid": "3583a626-db34-4254-9520-86fd55cb5a04",
@@ -153653,6 +156932,11 @@
 			"uid": "36fe89eb-70e5-4806-b11b-3f1edc8f04e6",
 			"type": "artwork",
 			"title": "Cooking Purple Paint Emission"
+		},
+		{
+			"uid": "3706eebb-4953-4afc-9406-b44cffff1f59",
+			"type": "artwork",
+			"title": "Circular Fern Garden Roughness"
 		},
 		{
 			"uid": "372a9fe4-e9a2-47ff-bd0e-169efcefe841",
@@ -153930,6 +157214,21 @@
 			"title": "Green Glass Reading Lamp — Pristine Unlit"
 		},
 		{
+			"uid": "3bc08496-84eb-403a-92cd-58d97d181e0c.material.mask",
+			"type": "material",
+			"title": "Castle Beeswax Candles — Unlit"
+		},
+		{
+			"uid": "3bc08496-84eb-403a-92cd-58d97d181e0c.material.surface",
+			"type": "material",
+			"title": "Castle Beeswax Candles — Unlit"
+		},
+		{
+			"uid": "3bc08496-84eb-403a-92cd-58d97d181e0c.material.transmission",
+			"type": "material",
+			"title": "Castle Beeswax Candles — Unlit"
+		},
+		{
 			"uid": "3bd8a9bd-c46a-4959-8fdd-df5f3623a81a",
 			"type": "artwork",
 			"title": "Gilded Suit Of Armour Roughness"
@@ -154123,6 +157422,21 @@
 			"uid": "3daaf043-cbce-4154-9b8c-a181c64e5de0",
 			"type": "artwork",
 			"title": "Charred Game Meat Roughness"
+		},
+		{
+			"uid": "3dac140d-376e-48f9-bd91-953923674e8c.material.mask",
+			"type": "material",
+			"title": "Ribboned Copper Candlestick — Unlit"
+		},
+		{
+			"uid": "3dac140d-376e-48f9-bd91-953923674e8c.material.surface",
+			"type": "material",
+			"title": "Ribboned Copper Candlestick — Unlit"
+		},
+		{
+			"uid": "3dac140d-376e-48f9-bd91-953923674e8c.material.transmission",
+			"type": "material",
+			"title": "Ribboned Copper Candlestick — Unlit"
 		},
 		{
 			"uid": "3dbefa74-4b4d-42f9-8249-3fa7dabafd4f",
@@ -154365,7 +157679,22 @@
 			"title": "Apple Family Spoiled Thickness"
 		},
 		{
+			"uid": "411ba6f5-1a19-40b1-ac16-87b2485d6d96.material.bloom",
+			"type": "material",
+			"title": "Ember Root Gate"
+		},
+		{
+			"uid": "411ba6f5-1a19-40b1-ac16-87b2485d6d96.material.glowBloom",
+			"type": "material",
+			"title": "Ember Root Gate"
+		},
+		{
 			"uid": "411ba6f5-1a19-40b1-ac16-87b2485d6d96.material.mask",
+			"type": "material",
+			"title": "Ember Root Gate"
+		},
+		{
+			"uid": "411ba6f5-1a19-40b1-ac16-87b2485d6d96.material.surface",
 			"type": "material",
 			"title": "Ember Root Gate"
 		},
@@ -154640,6 +157969,11 @@
 			"title": "Repaired Timber Frame Normal"
 		},
 		{
+			"uid": "451a45d3-a8ff-428e-8a34-1a4d34c73e30",
+			"type": "artwork",
+			"title": "Moon Closed Albedo"
+		},
+		{
 			"uid": "456b7838-0ba3-49b5-8890-cbdee966649f",
 			"type": "artwork",
 			"title": "Majestic Magpie Statue Roughness"
@@ -154676,6 +158010,11 @@
 		},
 		{
 			"uid": "45ac45d4-83af-5ff5-96a2-9264c2354980.material.mask",
+			"type": "material",
+			"title": "Toy Drum and Spinning Top"
+		},
+		{
+			"uid": "45ac45d4-83af-5ff5-96a2-9264c2354980.material.surface",
 			"type": "material",
 			"title": "Toy Drum and Spinning Top"
 		},
@@ -154743,6 +158082,21 @@
 			"uid": "4749463b-ccb5-44f4-aa96-fc23d827ba27",
 			"type": "artwork",
 			"title": "Ancient Architect Restoration I Normal"
+		},
+		{
+			"uid": "476011ea-ffe9-4117-95e9-d361d25e1b64.material.mask",
+			"type": "material",
+			"title": "Archive Reading Lamp — Unlit"
+		},
+		{
+			"uid": "476011ea-ffe9-4117-95e9-d361d25e1b64.material.surface",
+			"type": "material",
+			"title": "Archive Reading Lamp — Unlit"
+		},
+		{
+			"uid": "476011ea-ffe9-4117-95e9-d361d25e1b64.material.transmission",
+			"type": "material",
+			"title": "Archive Reading Lamp — Unlit"
 		},
 		{
 			"uid": "47619630-39b6-4c08-b1cc-780be16148be",
@@ -154818,6 +158172,11 @@
 			"uid": "481d5523-2fe9-4cfc-be67-2541b7e408b7",
 			"type": "artwork",
 			"title": "Stone Pillar Roughness"
+		},
+		{
+			"uid": "48288a9c-8294-4858-a8da-298553c58dca",
+			"type": "artwork",
+			"title": "Garden Moon Obelisk Albedo"
 		},
 		{
 			"uid": "484f38e3-7380-4eeb-905b-1a8fb501d0b7",
@@ -154935,6 +158294,11 @@
 			"title": "Observatory Completed Emission"
 		},
 		{
+			"uid": "496b9c49-89af-4213-9697-77e328a20999",
+			"type": "artwork",
+			"title": "Blossoming Bonsai Planter Roughness"
+		},
+		{
 			"uid": "4977553c-e714-4a80-b77c-7382b197ed31.material.mask",
 			"type": "material",
 			"title": "Cuckoo Nest"
@@ -154968,6 +158332,31 @@
 			"uid": "49b44fd6-8d48-4222-a8b6-f84cf93d9202",
 			"type": "artwork",
 			"title": "Burning Blossom Sapling Emission"
+		},
+		{
+			"uid": "49e99f50-e395-4ff3-abe6-68c6ea94e4f5.material.bloom",
+			"type": "material",
+			"title": "Castle Caged Lantern — Lit"
+		},
+		{
+			"uid": "49e99f50-e395-4ff3-abe6-68c6ea94e4f5.material.glowBloom",
+			"type": "material",
+			"title": "Castle Caged Lantern — Lit"
+		},
+		{
+			"uid": "49e99f50-e395-4ff3-abe6-68c6ea94e4f5.material.mask",
+			"type": "material",
+			"title": "Castle Caged Lantern — Lit"
+		},
+		{
+			"uid": "49e99f50-e395-4ff3-abe6-68c6ea94e4f5.material.surface",
+			"type": "material",
+			"title": "Castle Caged Lantern — Lit"
+		},
+		{
+			"uid": "49e99f50-e395-4ff3-abe6-68c6ea94e4f5.material.transmission",
+			"type": "material",
+			"title": "Castle Caged Lantern — Lit"
 		},
 		{
 			"uid": "49f3f271-a42d-42a2-949b-add66dab7d0a.material.mask",
@@ -155113,6 +158502,21 @@
 			"uid": "4b32f9e2-9e46-47f1-b09b-d797d3270f0e",
 			"type": "artwork",
 			"title": "Laughing Flower Porter Normal"
+		},
+		{
+			"uid": "4b35c89d-76d6-40a7-8732-deeff72f943f.material.mask",
+			"type": "material",
+			"title": "Castle Caged Lantern — Unlit"
+		},
+		{
+			"uid": "4b35c89d-76d6-40a7-8732-deeff72f943f.material.surface",
+			"type": "material",
+			"title": "Castle Caged Lantern — Unlit"
+		},
+		{
+			"uid": "4b35c89d-76d6-40a7-8732-deeff72f943f.material.transmission",
+			"type": "material",
+			"title": "Castle Caged Lantern — Unlit"
 		},
 		{
 			"uid": "4b7190aa-219e-44c7-8708-2a64f5984214",
@@ -155425,6 +158829,11 @@
 			"title": "Moon Nap Gravestone"
 		},
 		{
+			"uid": "4ffd89ea-b8a4-4aab-94bc-32c3f5f150d4",
+			"type": "artwork",
+			"title": "Castle Corner Wall Albedo"
+		},
+		{
 			"uid": "5009c0ee-4c7b-4737-ac15-71009b2ebc41",
 			"type": "artwork",
 			"title": "Dry Root Arch Right Normal"
@@ -155488,6 +158897,11 @@
 			"uid": "50e186b1-8581-4222-8ced-9217adf052ad",
 			"type": "artwork",
 			"title": "Burning Fern Border Emission"
+		},
+		{
+			"uid": "50e1d670-a2f6-4164-adfa-544e0715a38a",
+			"type": "artwork",
+			"title": "Seal Normal"
 		},
 		{
 			"uid": "50ebc240-a9b9-4927-88d2-297fac72a441",
@@ -155823,6 +159237,16 @@
 			"uid": "57452a78-444c-4e52-916c-77cfc782b5f8",
 			"type": "artwork",
 			"title": "Sun Oculus Emission"
+		},
+		{
+			"uid": "57565d81-28c8-4048-87e5-6cf2003c23f0",
+			"type": "artwork",
+			"title": "Flowering Root Gate Specular"
+		},
+		{
+			"uid": "575bf1e8-0923-4c79-9afe-fdf4a5f5e344",
+			"type": "artwork",
+			"title": "Seal Emission"
 		},
 		{
 			"uid": "576acad6-0001-44a2-b2af-0c7d664fcf91",
@@ -156215,6 +159639,11 @@
 			"title": "Flowering Root Passage Left"
 		},
 		{
+			"uid": "5c889088-c265-4551-bb71-8ac2c97cd935",
+			"type": "artwork",
+			"title": "Dusty Heraldic Crates Normal"
+		},
+		{
 			"uid": "5c8b4f48-83de-400c-a3ff-aa6adb8a2a90",
 			"type": "artwork",
 			"title": "Constellation Bow Window Roughness"
@@ -156490,6 +159919,11 @@
 			"title": "Empty Jar Translucency"
 		},
 		{
+			"uid": "5fe6d933-0cd8-45f8-8d4e-3c64ca78cc80",
+			"type": "artwork",
+			"title": "Circular Fern Garden Metallic"
+		},
+		{
 			"uid": "600913c8-6ccc-448c-9856-660eb624617f.material.mask",
 			"type": "material",
 			"title": "Stone Source"
@@ -156650,6 +160084,11 @@
 			"title": "Time Noon"
 		},
 		{
+			"uid": "6287f1df-a923-41a7-8614-b9f6014b3558",
+			"type": "artwork",
+			"title": "Flowering Root Gate Emissive"
+		},
+		{
 			"uid": "629eb056-b77d-4a0d-9f10-fbe4ff9001ad",
 			"type": "artwork",
 			"title": "Pearl Lantern Albedo"
@@ -156720,9 +160159,19 @@
 			"title": "Paint Stained Cauldron Albedo"
 		},
 		{
+			"uid": "64160c2d-26ba-49c0-9479-72cb0a11965e",
+			"type": "artwork",
+			"title": "Rose Closed Normal"
+		},
+		{
 			"uid": "642558cc-86f5-48ec-9f97-1728f3c54764",
 			"type": "artwork",
 			"title": "Wayfarers Watch Glow"
+		},
+		{
+			"uid": "6437d17b-7fe2-41a6-a0f3-50befe092a33.material.mask",
+			"type": "material",
+			"title": "Castle Flagstone Surroundings"
 		},
 		{
 			"uid": "64704e00-355c-4c0b-87ab-5206d7dc418b",
@@ -156928,6 +160377,11 @@
 			"uid": "66db7b40-d721-4158-a787-278ad4040c16",
 			"type": "artwork",
 			"title": "Dwarf Carrying Axe Normal"
+		},
+		{
+			"uid": "66dc9019-f562-42d7-a342-89199e5e329b",
+			"type": "artwork",
+			"title": "Blossoming Bonsai Planter Metallic"
 		},
 		{
 			"uid": "66df1141-3521-42b8-8054-5c9aaabdef84",
@@ -157270,6 +160724,11 @@
 			"title": "Cyan Paint Cauldron Specular"
 		},
 		{
+			"uid": "6b4924ac-ba21-44bf-80e5-ad0847c86b56",
+			"type": "artwork",
+			"title": "Castle Corner Wall Normal"
+		},
+		{
 			"uid": "6b541cb5-968f-4ee6-9e8c-3ac3d1210e8a",
 			"type": "artwork",
 			"title": "Dwarf With Pickaxe Normal"
@@ -157345,6 +160804,11 @@
 			"title": "Ghost With Purple Orb"
 		},
 		{
+			"uid": "6c42649d-a8a0-4116-b0da-44ef2e653092.material.mask",
+			"type": "material",
+			"title": "Castle Corner Wall"
+		},
+		{
 			"uid": "6c61a08c-ae60-4aff-a950-9e42160129ba.material.mask",
 			"type": "material",
 			"title": "Low Bookshelf"
@@ -157373,6 +160837,11 @@
 			"uid": "6ccf5ec7-408e-4292-9bfc-9ad080f4d47f",
 			"type": "artwork",
 			"title": "High Five Armour Metallic"
+		},
+		{
+			"uid": "6d862a1a-43ab-4c52-a609-7c98c50629c3",
+			"type": "artwork",
+			"title": "Moon Lancet Window Floor Glow"
 		},
 		{
 			"uid": "6d86980a-4cf9-4a24-b73f-e121287733f4",
@@ -157458,6 +160927,11 @@
 			"uid": "6f0efc8b-59dc-47d6-8f39-1eba1557e3e2",
 			"type": "artwork",
 			"title": "Arched Stair Door — Closed Roughness"
+		},
+		{
+			"uid": "6f1d22e5-bb40-4360-9348-f3b495c37a60",
+			"type": "artwork",
+			"title": "Rose Tracery Window Albedo"
 		},
 		{
 			"uid": "6f292e7a-a082-43b2-9555-cb6a36c0133d.material.bloom",
@@ -157690,6 +161164,11 @@
 			"title": "Sleeping Magpie Albedo"
 		},
 		{
+			"uid": "71f1b0ad-df4b-4417-aa6c-9510504de859",
+			"type": "artwork",
+			"title": "Low Castle Wall Normal"
+		},
+		{
 			"uid": "720c969b-038a-466d-a1af-7c35395859c1",
 			"type": "artwork",
 			"title": "Laughing Possessed Armour Roughness"
@@ -157820,6 +161299,11 @@
 			"title": "Workshop Tool Rack Metallic"
 		},
 		{
+			"uid": "7369be78-4a58-4035-bd05-28d2e9cd7c63",
+			"type": "artwork",
+			"title": "Neglected Ritual Altar Specular"
+		},
+		{
 			"uid": "73a230e3-a407-42f5-81d9-3c2d7d4377e6",
 			"type": "artwork",
 			"title": "Red Pigment Jar Metallic"
@@ -157866,6 +161350,11 @@
 		},
 		{
 			"uid": "7452f9db-304b-4489-bd13-cb4724e00a9a.material.mask",
+			"type": "material",
+			"title": "Pink Blossoming Bonsai Planter"
+		},
+		{
+			"uid": "7452f9db-304b-4489-bd13-cb4724e00a9a.material.surface",
 			"type": "material",
 			"title": "Pink Blossoming Bonsai Planter"
 		},
@@ -158425,6 +161914,11 @@
 			"title": "Magpie Roasted Stick Transmission"
 		},
 		{
+			"uid": "7a3a110f-340d-4112-9f34-13269770c605",
+			"type": "artwork",
+			"title": "Seal Metallic Final"
+		},
+		{
 			"uid": "7a3c81ca-dc0d-45a8-aebc-ce3478802893",
 			"type": "artwork",
 			"title": "Jar Of Stardust Thickness"
@@ -158433,6 +161927,11 @@
 			"uid": "7a5803e5-7dbd-48d9-beca-d7b2fca6f5e5",
 			"type": "artwork",
 			"title": "Library Candle Dish Albedo"
+		},
+		{
+			"uid": "7a632ab0-60e3-4606-9610-10bf395ec6e9",
+			"type": "artwork",
+			"title": "Moon Lancet Window Albedo"
 		},
 		{
 			"uid": "7a9a65e1-f14e-4eaa-8c80-254f2cb7fbd8",
@@ -158448,6 +161947,11 @@
 			"uid": "7abd72a8-5e72-4a3a-b6bc-e5713ee4da98",
 			"type": "artwork",
 			"title": "Gallery Insight Token Metallic"
+		},
+		{
+			"uid": "7af22c6a-9db6-48b1-ada0-9c29295c9a85",
+			"type": "artwork",
+			"title": "Rose Tracery Window Floor Glow"
 		},
 		{
 			"uid": "7b1d2f81-6fec-4c1b-8dfe-e29f313de9a8.material.mask",
@@ -158967,12 +162471,17 @@
 		{
 			"uid": "82644a03-2a5f-5a6a-972a-53ab03c22628.material.bloom",
 			"type": "material",
-			"title": "Castle Insight Token (Emissive FFD694)"
+			"title": "Spectral Family Seal"
 		},
 		{
 			"uid": "82644a03-2a5f-5a6a-972a-53ab03c22628.material.mask",
 			"type": "material",
-			"title": "Castle Insight Token (Emissive FFD694)"
+			"title": "Spectral Family Seal"
+		},
+		{
+			"uid": "82644a03-2a5f-5a6a-972a-53ab03c22628.material.surface",
+			"type": "material",
+			"title": "Spectral Family Seal"
 		},
 		{
 			"uid": "827a368b-fafb-40a4-b0e8-eac17a1d86b5",
@@ -159650,6 +163159,11 @@
 			"title": "Waterworn Stone Wall — Low Ruin"
 		},
 		{
+			"uid": "8aa055e3-b4cb-464a-b931-6442a8f4bc17",
+			"type": "artwork",
+			"title": "Flowering Root Gate Roughness"
+		},
+		{
 			"uid": "8abe60c6-8a48-4bab-aabe-5e737bdcfc59",
 			"type": "artwork",
 			"title": "Bent Armillary Sphere Specular"
@@ -160085,6 +163599,11 @@
 			"title": "Dwarf Carrying Log Specular"
 		},
 		{
+			"uid": "912214f1-2a8e-48e4-ad76-048fca436ba6",
+			"type": "artwork",
+			"title": "Comforted Thickness"
+		},
+		{
 			"uid": "914fbf79-2624-4ef5-b5de-c909abebc294",
 			"type": "artwork",
 			"title": "Rounded Oak Crate Specular"
@@ -160313,6 +163832,11 @@
 			"uid": "94c6979f-adf6-4857-9070-e8db192aa2a4",
 			"type": "artwork",
 			"title": "Star Inlaid Slate Corner Left Metallic"
+		},
+		{
+			"uid": "94e92ce2-40a5-4db6-8a1c-13c181d99a5f",
+			"type": "artwork",
+			"title": "Flowering Root Gate Normal"
 		},
 		{
 			"uid": "95223200-54e7-45bc-8123-dcbd1be371a4",
@@ -161020,6 +164544,11 @@
 			"title": "Constellation Flagstones"
 		},
 		{
+			"uid": "9e4f94e3-a9cb-4f80-bb95-1e4d6403ff15",
+			"type": "artwork",
+			"title": "Ember Root Gate Roughness"
+		},
+		{
 			"uid": "9e959717-6501-4a40-9635-a4e492d620f1",
 			"type": "artwork",
 			"title": "Green Pigment Jar Translucency"
@@ -161500,6 +165029,11 @@
 			"title": "Campfire Diffuse Stone And Wood"
 		},
 		{
+			"uid": "a55a3e0d-c45c-455d-bc9d-e3077ef2bc18",
+			"type": "artwork",
+			"title": "Metallic"
+		},
+		{
 			"uid": "a5622803-e844-4ddf-bcd2-2b2ef7088dfa",
 			"type": "artwork",
 			"title": "Oven With Ash Normal"
@@ -161548,6 +165082,26 @@
 			"uid": "a5d92b97-327c-4759-943e-9852eb245f7b.material.surface",
 			"type": "material",
 			"title": "Laughing Suit Of Armour"
+		},
+		{
+			"uid": "a5de5d10-ecc4-4234-9f70-793a6de31fe3.material.bloom",
+			"type": "material",
+			"title": "Garden Moon Obelisk"
+		},
+		{
+			"uid": "a5de5d10-ecc4-4234-9f70-793a6de31fe3.material.glowBloom",
+			"type": "material",
+			"title": "Garden Moon Obelisk"
+		},
+		{
+			"uid": "a5de5d10-ecc4-4234-9f70-793a6de31fe3.material.mask",
+			"type": "material",
+			"title": "Garden Moon Obelisk"
+		},
+		{
+			"uid": "a5de5d10-ecc4-4234-9f70-793a6de31fe3.material.surface",
+			"type": "material",
+			"title": "Garden Moon Obelisk"
 		},
 		{
 			"uid": "a5e8bd62-ede4-431a-88df-85e7b4a1edc2.material.mask",
@@ -161678,6 +165232,11 @@
 			"uid": "a6p5c0wnfflze3aobaqib7zg",
 			"type": "artwork",
 			"title": "Violet Vortex"
+		},
+		{
+			"uid": "a70ead44-7e1e-4b98-8d0e-25c98d2c9554",
+			"type": "artwork",
+			"title": "Rose Closed Albedo"
 		},
 		{
 			"uid": "a71adab4-c7a8-4510-b545-64aa587c58df.material.mask",
@@ -161850,6 +165409,11 @@
 			"title": "Architect Restored Specular"
 		},
 		{
+			"uid": "a8e789cc-a37a-4bae-a85c-c5f16253b8a5",
+			"type": "artwork",
+			"title": "Walnut Rocking Horse Roughness"
+		},
+		{
 			"uid": "a90b57aa-25f2-487b-bf43-09d8012005ce",
 			"type": "artwork",
 			"title": "Magpie Stone Normal"
@@ -161911,6 +165475,11 @@
 		},
 		{
 			"uid": "a94c78cc-40e9-4cf5-b981-c38b04a54d31.material.mask",
+			"type": "material",
+			"title": "Flowering Root Gate"
+		},
+		{
+			"uid": "a94c78cc-40e9-4cf5-b981-c38b04a54d31.material.surface",
 			"type": "material",
 			"title": "Flowering Root Gate"
 		},
@@ -161988,6 +165557,16 @@
 			"uid": "a9ee15dd-5276-47dd-93ba-a6089bc6ad02.material.mask",
 			"type": "material",
 			"title": "Floral Mosaic Paving"
+		},
+		{
+			"uid": "a9f15a4b-ae85-4bfc-b5ed-ecb7ca87765b",
+			"type": "artwork",
+			"title": "Roughness"
+		},
+		{
+			"uid": "aa625401-80ec-4678-8e55-45cb7d4cf850",
+			"type": "artwork",
+			"title": "Rose Tracery Window Emission"
 		},
 		{
 			"uid": "aa69c517-5917-445f-ad5f-1afd60248935",
@@ -162410,6 +165989,11 @@
 			"title": "Closed Secret Bookcase"
 		},
 		{
+			"uid": "af82bd2d-b006-41e6-8ed6-71b27ec86333",
+			"type": "artwork",
+			"title": "Neglected Ritual Altar Normal"
+		},
+		{
 			"uid": "af872f77-0575-4bbd-a018-792319a17cae.material.mask",
 			"type": "material",
 			"title": "Unlit Torch"
@@ -162438,6 +166022,11 @@
 			"uid": "afa1d5e9-fb42-4bf6-9aa5-ed553697a7ba",
 			"type": "artwork",
 			"title": "Dwarf Living Statue Normal"
+		},
+		{
+			"uid": "afab7aa3-1590-4e61-bbf8-aa8257d8131f.material.mask",
+			"type": "material",
+			"title": "Rose Window — Curtains Closed"
 		},
 		{
 			"uid": "afde44d1-75ae-4dcc-a6cf-ac7c74dbe9f2",
@@ -162835,6 +166424,11 @@
 			"title": "Three Eyed Owl Sculpture Roughness"
 		},
 		{
+			"uid": "b513c27d-a7dd-44f4-a0c5-405447ca392e",
+			"type": "artwork",
+			"title": "Castle Flagstone Background Albedo"
+		},
+		{
 			"uid": "b5150c45-8b8f-42f1-aec8-2b2e18b8ed7a",
 			"type": "artwork",
 			"title": "Garden Smoke Embers"
@@ -163018,6 +166612,26 @@
 			"uid": "b6bda507-bb89-47eb-8a42-7699b70968f9.material.transmission",
 			"type": "material",
 			"title": "Blue Orb On Pedestal"
+		},
+		{
+			"uid": "b6de97be-b5ea-4c74-a017-3706ff302976.material.bloom",
+			"type": "material",
+			"title": "Haunted Castle — Completed"
+		},
+		{
+			"uid": "b6de97be-b5ea-4c74-a017-3706ff302976.material.glowBloom",
+			"type": "material",
+			"title": "Haunted Castle — Completed"
+		},
+		{
+			"uid": "b6de97be-b5ea-4c74-a017-3706ff302976.material.mask",
+			"type": "material",
+			"title": "Haunted Castle — Completed"
+		},
+		{
+			"uid": "b6de97be-b5ea-4c74-a017-3706ff302976.material.surface",
+			"type": "material",
+			"title": "Haunted Castle — Completed"
 		},
 		{
 			"uid": "b6df479c-1b06-4cd9-a908-cdfa2bd51811",
@@ -163475,6 +167089,11 @@
 			"title": "Quill"
 		},
 		{
+			"uid": "bd5fd63c-6f6a-4c6e-9a8d-f0984873f3c3",
+			"type": "artwork",
+			"title": "Moon Lancet Window Normal"
+		},
+		{
 			"uid": "bd84eed5-7045-4f86-9f3b-d7df7685dd3e",
 			"type": "artwork",
 			"title": "Observatory Insight Token Glow"
@@ -163635,6 +167254,11 @@
 			"title": "Charred Round Hedge"
 		},
 		{
+			"uid": "bf5e0ed5-5216-4037-a4ca-fe309be20e0c",
+			"type": "artwork",
+			"title": "Moon Lancet Window Emission"
+		},
+		{
 			"uid": "bf64d4ef-7d81-40c8-8073-d491e8e86664.material.mask",
 			"type": "material",
 			"title": "Dirty Blue Lens"
@@ -163770,6 +167394,11 @@
 			"title": "Palette Storage Stand Metallic"
 		},
 		{
+			"uid": "c02f35b3-d728-4339-bf06-f4c5ad9f8d7d",
+			"type": "artwork",
+			"title": "Castle Umbrella Urn Albedo"
+		},
+		{
 			"uid": "c03892e1-baaa-4364-895a-4f71d03cddf4",
 			"type": "artwork",
 			"title": "Workshop Floating Window Transmission"
@@ -163875,6 +167504,11 @@
 			"title": "Ribboned Copper Candlestick"
 		},
 		{
+			"uid": "c1af15eb-55be-460b-9e5a-b35009022b57.material.mask",
+			"type": "material",
+			"title": "Dusty Heraldic Crates"
+		},
+		{
 			"uid": "c1b6c962-78ec-40b7-8923-617f1266478d.material.mask",
 			"type": "material",
 			"title": "Ancient Architect Restoration II"
@@ -163958,6 +167592,11 @@
 			"uid": "c2b11114-9c21-4007-89b1-49ae03f5be8d",
 			"type": "artwork",
 			"title": "Chipped Stone Bench Roughness"
+		},
+		{
+			"uid": "c2c202ea-752a-48a0-9582-29efd3bcbf2c",
+			"type": "artwork",
+			"title": "Circular Fern Garden Specular"
 		},
 		{
 			"uid": "c2c5bd1e-73f0-4e83-bc61-385c765cba5e",
@@ -164505,6 +168144,11 @@
 			"title": "Workshop Hearth With Firewood Specular"
 		},
 		{
+			"uid": "c8699176-c3a6-42dc-aadf-563ebbae9153",
+			"type": "artwork",
+			"title": "Ember Root Gate Normal"
+		},
+		{
 			"uid": "c86f5364-458b-4c14-9511-37ba437bee3c",
 			"type": "artwork",
 			"title": "Candle Thickness"
@@ -164628,6 +168272,11 @@
 			"uid": "caa5b947-f8f0-4d5c-9028-b9691fa1db3a",
 			"type": "artwork",
 			"title": "Flowering Root Passage Left Roughness"
+		},
+		{
+			"uid": "caa991a6-80fc-458d-8265-cb7ba611880c",
+			"type": "artwork",
+			"title": "Garden Moon Obelisk Emissive"
 		},
 		{
 			"uid": "cab03686-e10b-4143-a6f3-6a7d48b533c9",
@@ -164828,6 +168477,11 @@
 			"uid": "cd79d114-e5a6-4486-abbf-b75cc59d6b32.material.transmission",
 			"type": "material",
 			"title": "Magpie On Stick"
+		},
+		{
+			"uid": "cd7acbc8-a53a-42bf-8fd3-f0a5202da6e1.material.mask",
+			"type": "material",
+			"title": "Velvet Window — Curtains Closed"
 		},
 		{
 			"uid": "cd832cf1-ab4d-4a6b-bfd9-25581d4e7be5",
@@ -165140,6 +168794,11 @@
 			"title": "Mossy Root Altar"
 		},
 		{
+			"uid": "d05d4eb5-533f-4447-a1ac-9b5db5731e34.material.surface",
+			"type": "material",
+			"title": "Mossy Root Altar"
+		},
+		{
 			"uid": "d0615cb9-dd81-4df7-a58a-f223f5b82372",
 			"type": "artwork",
 			"title": "Broken Orb Pedestal Roughness"
@@ -165405,6 +169064,11 @@
 			"title": "Shrine Dew Bloom Albedo"
 		},
 		{
+			"uid": "d4f4eb30-0792-4d01-8375-7d6cd74cc17e",
+			"type": "artwork",
+			"title": "Velvet Closed Normal"
+		},
+		{
 			"uid": "d50e74c4-4b1e-41d5-b6e9-2b525ccddc12.material.mask",
 			"type": "material",
 			"title": "Gallery Wall With Small Hole"
@@ -165443,6 +169107,11 @@
 			"uid": "d565cafe-6d87-48a4-bdde-3a0bdb1b52fd.material.surface",
 			"type": "material",
 			"title": "Empty Open Chest"
+		},
+		{
+			"uid": "d57a64ef-5ab1-4716-88c4-e43171a9817b",
+			"type": "artwork",
+			"title": "Showering Leafstone Cap Sprout Specular"
 		},
 		{
 			"uid": "d584561e-f019-4562-904e-e9c3992e3a4e",
@@ -165685,6 +169354,11 @@
 			"title": "Roasted Apple On Stick"
 		},
 		{
+			"uid": "d8c15cb2-6d01-40e6-885d-4aad5e900ec2",
+			"type": "artwork",
+			"title": "Circular Fern Garden Normal"
+		},
+		{
 			"uid": "d8d8b5ff-6435-4574-a0ec-465dce6000aa.material.mask",
 			"type": "material",
 			"title": "Sleeping Ghost"
@@ -165860,6 +169534,21 @@
 			"title": "Rounded Oak Crate With Magpie Roughness"
 		},
 		{
+			"uid": "dbac7f0e-ee00-4c79-a62b-bdc8a3ed7beb.material.bloom",
+			"type": "material",
+			"title": "Moon Lancet Window"
+		},
+		{
+			"uid": "dbac7f0e-ee00-4c79-a62b-bdc8a3ed7beb.material.glowBloom",
+			"type": "material",
+			"title": "Moon Lancet Window"
+		},
+		{
+			"uid": "dbac7f0e-ee00-4c79-a62b-bdc8a3ed7beb.material.mask",
+			"type": "material",
+			"title": "Moon Lancet Window"
+		},
+		{
 			"uid": "dbb0f05b-86de-4b24-b198-d3708fb57c33",
 			"type": "artwork",
 			"title": "Dwarf Carrying Log Normal"
@@ -165898,6 +169587,11 @@
 			"uid": "dc6ca2ec-69e4-4f2e-a111-0910acdf9ae6.material.mask",
 			"type": "material",
 			"title": "Pumpkin Seeds"
+		},
+		{
+			"uid": "dc6ede85-cb25-4b5b-91af-295d105244f0",
+			"type": "artwork",
+			"title": "Seal Albedo"
 		},
 		{
 			"uid": "dc7b5611-b3ee-4768-a6d4-6758409de527",
@@ -166500,6 +170194,11 @@
 			"title": "Ghost Possessed Suit Of Armour"
 		},
 		{
+			"uid": "e64bd2f0-4365-482d-a79b-bc9eb4fc7c86",
+			"type": "artwork",
+			"title": "Castle Umbrella Urn Normal"
+		},
+		{
 			"uid": "e687ddb7-8cb8-4a11-a1f0-be5cef45e16c",
 			"type": "artwork",
 			"title": "Architect Restoration III Thickness"
@@ -166968,6 +170667,11 @@
 			"uid": "ec4401fc-440d-48e1-9893-c3cffbfb712b",
 			"type": "artwork",
 			"title": "Mine Caged Lantern Normal"
+		},
+		{
+			"uid": "ec46bb9b-cde5-4091-bab5-7503621f7ce4",
+			"type": "artwork",
+			"title": "Lantern Unlit Albedo"
 		},
 		{
 			"uid": "ec8b0706-adde-40a7-99c3-d18ab3b179b7.material.mask",
@@ -167615,17 +171319,17 @@
 			"title": "Empty Royal Rocking Cradle Roughness"
 		},
 		{
-			"uid": "f555aa30-1eec-4373-9f3f-6456e1b637e8.material.bloom",
-			"type": "material",
-			"title": "Comforted Ghost"
-		},
-		{
 			"uid": "f555aa30-1eec-4373-9f3f-6456e1b637e8.material.mask",
 			"type": "material",
 			"title": "Comforted Ghost"
 		},
 		{
 			"uid": "f555aa30-1eec-4373-9f3f-6456e1b637e8.material.surface",
+			"type": "material",
+			"title": "Comforted Ghost"
+		},
+		{
+			"uid": "f555aa30-1eec-4373-9f3f-6456e1b637e8.material.transmission",
 			"type": "material",
 			"title": "Comforted Ghost"
 		},
@@ -167818,6 +171522,11 @@
 			"uid": "f8f23be7-970e-4a96-99ce-8ec828b5cc41.material.transmission",
 			"type": "material",
 			"title": "Apple"
+		},
+		{
+			"uid": "f91696a5-85cf-4393-a294-3376ba53ad10",
+			"type": "artwork",
+			"title": "Seal Roughness"
 		},
 		{
 			"uid": "f9280061-fb7e-441b-a781-481c5233fdef",
@@ -168175,6 +171884,11 @@
 			"title": "Twisted Brass Candelabrum With Purple Candles Normal"
 		},
 		{
+			"uid": "fe20d07a-5ade-4c3b-9733-46f7ca58816b",
+			"type": "artwork",
+			"title": "Ember Root Gate Emissive"
+		},
+		{
 			"uid": "fe67e529-a437-4296-8814-5dabd6a66762",
 			"type": "artwork",
 			"title": "Flower Porter Thickness"
@@ -168208,6 +171922,11 @@
 			"uid": "fee7b43c-f53a-40f5-989d-88ebeecee59c",
 			"type": "artwork",
 			"title": "Fencing Armour Specular"
+		},
+		{
+			"uid": "fef59944-6ea2-45ba-9fa4-70a5e5881fe1",
+			"type": "artwork",
+			"title": "Garden Moon Obelisk Specular"
 		},
 		{
 			"uid": "fefd5897-ea13-4f29-b516-6818a40fed58",
@@ -168593,11 +172312,6 @@
 			"uid": "i9quc1a0rc49uuuhai1014on",
 			"type": "artwork",
 			"title": "Leafstone Cap Sprout With Bird Droppings"
-		},
-		{
-			"uid": "iau0j54twa6jebh9zogaktk1",
-			"type": "artwork",
-			"title": "Ghost Blanket Calm Emissive"
 		},
 		{
 			"uid": "icrqswkuqmfp82mzifjyctdj",
