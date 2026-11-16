@@ -1,0 +1,13 @@
+{
+  "boost": {
+    "version": "1.92.0",
+    "archiveUrl": "https://archives.boost.io/release/1.92.0/source/boost_1_92_0.tar.bz2",
+    "archiveSha256": "5c1d40cb8e19adbf740a4ec2da35b3e58f3f5804b1dce44deb53df72193cbc6c",
+    "archiveRoot": "boost_1_92_0",
+    "headers": [
+      "boost/unordered/unordered_flat_map.hpp",
+      "boost/unordered/unordered_flat_set.hpp"
+    ],
+    "license": "LICENSE_1_0.txt"
+  }
+}

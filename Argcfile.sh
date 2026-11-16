@@ -966,6 +966,449 @@ cpp-lint() {
 	return "$result"
 }
 
+# Independent engine-next build ownership. Compiler, JSON vendor and debug-pair
+# verification are shared tooling; no original engine source/object enters these targets.
+next_boost_directory() {
+	printf '%s/.out/engine-next/dependencies/boost-1.92.0\n' "$PWD"
+}
+
+# @cmd Prepare pinned compiler and the exact Boost Unordered header closure for macOS arm64
+# @option --archive <PATH> Reuse this official Boost archive after checksum verification
+next-setup() (
+	[[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || {
+		echo 'The independent engine-next dependencies target macOS arm64.' >&2; return 2;
+	}
+	cpp-setup || return $?
+	local sdk llvm node_root
+	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
+	llvm=$(cd engine-cpp && mise where github:llvm/llvm-project) || return $?
+	node_root=$(mise where node) || return $?
+	"$node_root/bin/node" --input-type=module - "$sdk" "$llvm" "${argc_archive:-}" <<'JS'
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { access, copyFile, lstat, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
+
+const [sdk, llvm, localArchive] = process.argv.slice(2);
+const root = process.cwd();
+const pin = JSON.parse(await readFile("engine-next/dependencies.json", "utf8")).boost;
+const dependencies = resolve(root, ".out/engine-next/dependencies");
+const destination = resolve(dependencies, `boost-${pin.version}`);
+const compiler = resolve(llvm, "bin/clang++");
+for (const name of ["CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "CCC_OVERRIDE_OPTIONS"])
+  assert(!process.env[name], `Unset ${name}: engine-next does not admit ambient include/flag overrides`);
+const hash = async path => {
+  const digest = createHash("sha256");
+  for await (const chunk of createReadStream(path)) digest.update(chunk);
+  return digest.digest("hex");
+};
+await mkdir(dependencies, { recursive: true });
+const lock = resolve(dependencies, ".setup-lock");
+await mkdir(lock).catch(() => { throw new Error("Another engine-next dependency setup owns .setup-lock"); });
+let stage;
+try {
+  stage = await mkdtemp(resolve(dependencies, ".boost-prepare-"));
+  const archive = localArchive ? resolve(root, localArchive) : resolve(dependencies, `${pin.archiveRoot}.tar.bz2`);
+  if (!localArchive) {
+    let cached = true;
+    try { await access(archive); } catch (cause) { if (cause.code !== "ENOENT") throw cause; cached = false; }
+    if (!cached) {
+      const download = resolve(stage, "archive.tar.bz2");
+      execFileSync("curl", ["--fail", "--location", "--proto", "=https", "--proto-redir", "=https",
+        "--tlsv1.2", "--retry", "2", "--output", download, pin.archiveUrl], { stdio: "inherit" });
+      assert.equal(await hash(download), pin.archiveSha256, "Official Boost archive checksum mismatch");
+      await rename(download, archive);
+    }
+  }
+  assert.equal(await hash(archive), pin.archiveSha256, "Boost archive checksum mismatch; archive was not extracted");
+  execFileSync("tar", ["-xjf", archive, "-C", stage, `${pin.archiveRoot}/boost`, `${pin.archiveRoot}/${pin.license}`],
+    { stdio: "inherit" });
+  assert.equal(await hash(archive), pin.archiveSha256, "Boost archive changed during extraction");
+  const extracted = resolve(stage, pin.archiveRoot);
+  const headers = new Set();
+  const inputs = new Set([compiler, resolve(sdk, "SDKSettings.json")]);
+  const common = ["-std=c++23", "-arch", "arm64", "-g", "-fPIC", "-fno-omit-frame-pointer", "-ffp-contract=off", "-isysroot", sdk,
+    "-nostdinc++", "-isystem", resolve(sdk, "usr/include/c++/v1"), "-isystem", extracted];
+  const profiles = [["-O3", "-DNDEBUG"], ["-O1", "-fsanitize=address,undefined", "-fno-sanitize-recover=all"]];
+  const source = pin.headers.map(header => `#include <${header}>`).join("\n") + "\n";
+  for (const profile of profiles) {
+    const output = execFileSync(compiler, [...common, ...profile, "-M", "-MT", "boost", "-x", "c++", "-"],
+      { input: source, encoding: "utf8", maxBuffer: 4 * 1024 * 1024 });
+    const flat = output.replace(/\\\r?\n/g, "");
+    const tokens = flat.slice(flat.indexOf(":") + 1).match(/(?:\\.|[^\s])+/g) ?? [];
+    for (const token of tokens) {
+      const path = token.replace(/\\(.)/gs, "$1").replace(/\$\$/g, "$");
+      if (path === "-" || path === "<stdin>") continue;
+      assert(isAbsolute(path), `Unexpected relative compiler dependency: ${path}`);
+      if (path.startsWith(`${extracted}${sep}`)) headers.add(relative(extracted, path));
+      else {
+        assert(!path.includes(`${sep}boost${sep}`), `Unbound Boost dependency: ${path}`);
+        inputs.add(path);
+      }
+    }
+  }
+  for (const header of pin.headers) assert(headers.has(header), `Compiler omitted declared Boost header: ${header}`);
+  const prepared = resolve(stage, "prepared");
+  const files = [];
+  for (const path of [...headers].sort()) {
+    assert(path.startsWith("boost/"), `Unexpected Boost header path: ${path}`);
+    const sourcePath = resolve(extracted, path);
+    assert((await lstat(sourcePath)).isFile(), `Boost header is not an ordinary file: ${path}`);
+    const target = resolve(prepared, "include", path);
+    await mkdir(dirname(target), { recursive: true });
+    await copyFile(sourcePath, target);
+    files.push({ path: `include/${path}`, sha256: await hash(target) });
+  }
+  await copyFile(resolve(extracted, pin.license), resolve(prepared, pin.license));
+  files.push({ path: pin.license, sha256: await hash(resolve(prepared, pin.license)) });
+  const externalInputs = [];
+  for (const path of [...inputs].sort()) externalInputs.push({ path, sha256: await hash(path) });
+  await writeFile(resolve(prepared, "prepared.json"), JSON.stringify({
+    schema: 1, pin, platform: process.platform, architecture: process.arch, compiler, sdk,
+    deploymentTarget: process.env.MACOSX_DEPLOYMENT_TARGET ?? "",
+    profiles, files, externalInputs
+  }, null, 2) + "\n");
+  // Preparation is a deliberate separate operation, never an implicit build-time fetch.
+  await rm(destination, { recursive: true, force: true });
+  await rename(prepared, destination);
+  process.stdout.write(`Prepared ${headers.size} Boost headers and ${pin.license}: ${destination}/include\n`);
+} finally {
+  if (stage) await rm(stage, { recursive: true, force: true });
+  await rm(lock, { recursive: true, force: true });
+}
+JS
+)
+
+next_build_fingerprint() {
+	local manifest="$1" sdk="$2" llvm="$3" node_root="$4" resource="$5" linker="$6" variant="$7"
+	"$node_root/bin/node" --input-type=module - "$manifest" "$sdk" "$llvm" "$node_root" "$resource" "$linker" "$variant" <<'JS'
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { readFile, readdir, writeFile } from "node:fs/promises";
+import { relative, resolve } from "node:path";
+
+const [manifest, sdk, llvm, nodeRoot, resource, linker, variant] = process.argv.slice(2);
+const root = process.cwd();
+const files = new Set();
+const expected = new Map();
+const collect = async (directory, accept = () => true) => {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const path = resolve(directory, entry.name);
+    if (entry.isDirectory()) await collect(path, accept);
+    else if (entry.isFile() && accept(path)) files.add(path);
+  }
+};
+for (const name of ["CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "CCC_OVERRIDE_OPTIONS"])
+  if (process.env[name]) throw new Error(`Unset ${name}: engine-next does not admit ambient include/flag overrides`);
+const pinPath = resolve(root, "engine-next/dependencies.json");
+const pin = JSON.parse(await readFile(pinPath, "utf8")).boost;
+const boost = resolve(root, `.out/engine-next/dependencies/boost-${pin.version}`);
+let prepared;
+try { prepared = JSON.parse(await readFile(resolve(boost, "prepared.json"), "utf8")); }
+catch (cause) { throw new Error("Run argc next-setup to prepare the pinned Boost headers", { cause }); }
+if (prepared.schema !== 1 || JSON.stringify(prepared.pin) !== JSON.stringify(pin) || prepared.compiler !== resolve(llvm, "bin/clang++") ||
+    prepared.sdk !== sdk || prepared.platform !== process.platform || prepared.architecture !== process.arch ||
+    prepared.deploymentTarget !== (process.env.MACOSX_DEPLOYMENT_TARGET ?? ""))
+  throw new Error("Boost preparation differs from this pin/toolchain/target; run argc next-setup");
+const installed = new Set([resolve(boost, "prepared.json")]);
+for (const input of prepared.files) {
+  const path = resolve(boost, input.path);
+  if (!path.startsWith(`${boost}/`)) throw new Error(`Invalid prepared Boost path: ${input.path}`);
+  installed.add(path);
+  expected.set(path, input.sha256);
+}
+const collectBoost = async directory => {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const path = resolve(directory, entry.name);
+    if (entry.isDirectory()) await collectBoost(path);
+    else if (entry.isFile() && installed.delete(path)) files.add(path);
+    else throw new Error(`Unbound Boost file or link: ${path}; run argc next-setup`);
+  }
+};
+await collectBoost(boost);
+if (installed.size) throw new Error("Prepared Boost headers are missing; run argc next-setup");
+for (const input of prepared.externalInputs) {
+  files.add(input.path);
+  expected.set(input.path, input.sha256);
+}
+files.add(pinPath);
+for (const directory of ["engine-next/src", "test/engine-next"])
+  await collect(resolve(root, directory), path => /\.(?:cpp|hpp|json)$/.test(path));
+try {
+  await collect(resolve(root, "engine-next/native-addon"), path => /\.(?:cpp|hpp)$/.test(path));
+} catch (cause) {
+  if (cause?.code !== "ENOENT") throw cause;
+}
+await collect(resolve(root, "engine-cpp/vendor"));
+await collect(resolve(sdk, "usr/include/c++/v1"));
+await collect(resolve(nodeRoot, "include/node"));
+await collect(resource);
+for (const file of ["Argcfile.sh", "mise.toml", "engine-cpp/mise.toml", "engine-cpp/.clang-format", "engine-cpp/.clang-tidy"])
+  files.add(resolve(root, file));
+for (const path of [resolve(sdk, "SDKSettings.json"), resolve(llvm, "bin/clang++"), resolve(llvm, "bin/llvm-ar"),
+  resolve(llvm, "bin/dsymutil"), resolve(llvm, "bin/llvm-dwarfdump"),
+  resolve(llvm, "lib/libLTO.dylib"), "/usr/bin/ld", linker, process.execPath])
+  files.add(path);
+const configuration = {
+  engine: "engine-next", variant,
+  node: process.versions, platform: process.platform, architecture: process.arch,
+  cppLto: process.env.SERAKKI_CPP_LTO || "thin",
+  compilerEnvironment: Object.fromEntries(["CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "SDKROOT", "DEVELOPER_DIR", "MACOSX_DEPLOYMENT_TARGET", "CCC_OVERRIDE_OPTIONS"]
+    .map(key => [key, process.env[key] ?? ""]))
+};
+const combined = createHash("sha256");
+combined.update(JSON.stringify(configuration));
+const entries = [];
+for (const path of [...files].sort()) {
+  const hash = createHash("sha256");
+  for await (const chunk of createReadStream(path)) hash.update(chunk);
+  const sha256 = hash.digest("hex");
+  if (expected.has(path) && sha256 !== expected.get(path))
+    throw new Error(`Prepared Boost dependency changed: ${path}; run argc next-setup`);
+  const name = path.startsWith(`${root}/`) ? relative(root, path) : path;
+  entries.push({ path: name, sha256 });
+  combined.update(name).update("\0").update(sha256).update("\0");
+}
+const sha256 = combined.digest("hex");
+await writeFile(manifest, JSON.stringify({ sha256, configuration, files: entries }, null, 2) + "\n");
+process.stdout.write(sha256 + "\n");
+JS
+}
+
+next_check_boost_dependencies() {
+	local node_root="$1"; shift
+	"$node_root/bin/node" --input-type=module - "$@" <<'JS'
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+
+const pin = JSON.parse(await readFile("engine-next/dependencies.json", "utf8")).boost;
+const directory = resolve(`.out/engine-next/dependencies/boost-${pin.version}`);
+const prepared = JSON.parse(await readFile(resolve(directory, "prepared.json"), "utf8"));
+const admitted = new Set(prepared.files.map(file => resolve(directory, file.path)));
+for (const dependencyFile of process.argv.slice(2)) {
+  const flat = (await readFile(dependencyFile, "utf8")).replace(/\\\r?\n/g, "");
+  const tokens = flat.slice(flat.indexOf(":") + 1).match(/(?:\\.|[^\s])+/g) ?? [];
+  for (const token of tokens) {
+    const path = resolve(token.replace(/\\(.)/gs, "$1").replace(/\$\$/g, "$"));
+    assert(!path.includes("/engine-cpp/src/") && !path.includes("/engine-cpp/native-addon/"),
+      `Independent engine compilation reached original engine implementation: ${path}`);
+    if (path.includes("/boost/")) assert(admitted.has(path), `Compiler used unbound Boost header: ${path}`);
+  }
+}
+JS
+}
+
+build_next_core() (
+	local variant="$1" root="$PWD" output="$PWD/.out/engine-next/$1" source object relative sdk llvm node_root resource linker before after next_build_lock
+	[[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || {
+		echo 'The independent engine-next build targets macOS arm64.' >&2; return 2;
+	}
+	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
+	llvm=$(cd engine-cpp && mise where github:llvm/llvm-project) || return $?
+	node_root=$(mise where node) || return $?
+	resource=$(run_engine_cpp clang++ -print-resource-dir) || return $?
+	linker=$(xcrun --find ld) || return $?
+	local -a flags=(-std=c++23 -arch arm64 -g -fPIC -fno-omit-frame-pointer -ffp-contract=off -Wall -Wextra -Wpedantic -Werror
+		-Wconversion -Wsign-conversion -Wshadow -Wnon-virtual-dtor -Wold-style-cast
+		-Woverloaded-virtual -Wnull-dereference -isysroot "$sdk" -nostdinc++
+		-isystem "$sdk/usr/include/c++/v1" -I "$root/engine-next/src"
+		-isystem "$root/engine-cpp/vendor" -isystem "$(next_boost_directory)/include")
+	case "${SERAKKI_CPP_LTO:-thin}" in
+		off) ;;
+		thin) flags+=(-flto=thin) ;;
+		*) echo 'SERAKKI_CPP_LTO must be off or thin.' >&2; return 2 ;;
+	esac
+	case "$variant" in
+		release) flags+=(-O3 -DNDEBUG) ;;
+		sanitize) flags+=(-O1 -fsanitize=address,undefined -fno-sanitize-recover=all) ;;
+		*) echo 'Expected C++ variant: release or sanitize.' >&2; return 2 ;;
+	esac
+	mkdir -p "$output/objects" || return $?
+	next_build_lock="$output/.build-lock"
+	mkdir "$next_build_lock" 2>/dev/null || {
+		echo "An engine-next $variant build already owns this output directory." >&2; return 2;
+	}
+	trap 'next_build_exit=$?; rm -f "$output/libserakki-engine-next.tmp.a"; rm -rf "$output/.link"; rmdir "$next_build_lock"; exit "$next_build_exit"' EXIT
+	rm -rf "$output/.link" || return $?
+	mkdir -p "$output/.link" || return $?
+	before=$(next_build_fingerprint "$output/.link/build-inputs.before.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker" "$variant") || return $?
+	local -a objects=() tests=() dependencies=()
+	while IFS= read -r source; do
+		relative="${source#engine-next/src/}"
+		object="$output/objects/${relative//\//.}.o"
+		run_engine_cpp clang++ "${flags[@]}" -MD -MF "$object.d" -c "$root/$source" -o "$object" || return $?
+		objects+=("$object")
+		dependencies+=("$object.d")
+	done < <(rg --files engine-next/src -g '*.cpp' | sort)
+	rm -f "$output/libserakki-engine-next.tmp.a" || return $?
+	run_engine_cpp llvm-ar rcs "$output/libserakki-engine-next.tmp.a" "${objects[@]}" || return $?
+	while IFS= read -r source; do
+		relative="${source#test/engine-next/}"
+		object="$output/objects/test.${relative//\//.}.o"
+		run_engine_cpp clang++ "${flags[@]}" -MD -MF "$object.d" -c "$root/$source" -o "$object" || return $?
+		tests+=("$object")
+		dependencies+=("$object.d")
+	done < <(rg --files test/engine-next -g '*.cpp' | sort)
+	next_check_boost_dependencies "$node_root" "${dependencies[@]}" || return $?
+	if [[ "${SERAKKI_CPP_LTO:-thin}" == thin ]]; then flags+=(-Wl,-object_path_lto,"$output/.link/lto"); fi
+	# SDK headers and the macOS runtime form one ABI pair, including PMR exception unwinding.
+	run_engine_cpp clang++ "${flags[@]}" "${tests[@]}" "$output/libserakki-engine-next.tmp.a" -o "$output/.link/engine-tests" || return $?
+	cpp_debug_artifact "$output/.link/engine-tests" "$llvm" "$node_root" "$before" || return $?
+	after=$(next_build_fingerprint "$output/.link/build-inputs.after.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker" "$variant") || return $?
+	[[ "$before" == "$after" ]] || {
+		echo 'engine-next build inputs changed during compilation; candidate artifacts were not published.' >&2; return 1;
+	}
+	check_cpp_debug_artifact "$output/.link/engine-tests.debug.json" || return $?
+	rm -rf "$output/lto" || return $?
+	if [[ -d "$output/.link/lto" ]]; then mv "$output/.link/lto" "$output/lto" || return $?; fi
+	mv "$output/libserakki-engine-next.tmp.a" "$output/libserakki-engine-next.a" || return $?
+	rm -rf "$output/engine-tests.dSYM" || return $?
+	mv "$output/.link/engine-tests.dSYM" "$output/engine-tests.dSYM" || return $?
+	mv "$output/.link/engine-tests" "$output/engine-tests" || return $?
+	mv "$output/.link/build-inputs.before.json" "$output/build-inputs.before.json" || return $?
+	mv "$output/.link/build-inputs.after.json" "$output/build-inputs.after.json" || return $?
+	mv "$output/.link/engine-tests.debug.json" "$output/engine-tests.debug.json"
+)
+
+# @cmd Build the independent engine-next core and its native ownership proofs
+# @flag --sanitize Build with AddressSanitizer and UndefinedBehaviorSanitizer
+next-build() {
+	local variant=release
+	if [[ "${argc_sanitize:-0}" == 1 ]]; then variant=sanitize; fi
+	build_next_core "$variant"
+}
+
+# @cmd Build and run the independent engine-next native owning scenarios
+# @flag --sanitize Execute the instrumented memory-safety build
+next-check() {
+	local variant=release
+	if [[ "${argc_sanitize:-0}" == 1 ]]; then variant=sanitize; fi
+	build_next_core "$variant" || return $?
+	".out/engine-next/$variant/engine-tests"
+}
+
+# @cmd Build the independent engine-next Node-API addon from new core objects only
+# @flag --adapter-only Compile the new host boundary without building or linking its core
+next-native-build() (
+	local root="$PWD" output="$PWD/.out/engine-next/native" sdk llvm node_root resource linker before after next_build_lock next_core_copy_lock=""
+	[[ -f engine-next/native-addon/addon.cpp ]] || {
+		echo 'The independent engine-next native-addon/addon.cpp source is not ready.' >&2; return 2;
+	}
+	[[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || {
+		echo 'The independent engine-next addon build targets macOS arm64.' >&2; return 2;
+	}
+	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
+	llvm=$(cd engine-cpp && mise where github:llvm/llvm-project) || return $?
+	node_root=$(mise where node) || return $?
+	resource=$(run_engine_cpp clang++ -print-resource-dir) || return $?
+	linker=$(xcrun --find ld) || return $?
+	mkdir -p "$output" || return $?
+	next_build_lock="$output/.build-lock"
+	mkdir "$next_build_lock" 2>/dev/null || {
+		echo 'An engine-next addon build already owns this output directory.' >&2; return 2;
+	}
+	trap 'next_build_exit=$?; rm -rf "$output/.link"; if [[ -n "$next_core_copy_lock" ]]; then rmdir "$next_core_copy_lock"; fi; rmdir "$next_build_lock"; exit "$next_build_exit"' EXIT
+	rm -rf "$output/.link" || return $?
+	mkdir -p "$output/.link" || return $?
+	before=$(next_build_fingerprint "$output/.link/build-inputs.before.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker" native) || return $?
+	if [[ "${argc_adapter_only:-0}" != 1 ]]; then
+		build_next_core release || return $?
+		local release_output="$root/.out/engine-next/release"
+		mkdir "$release_output/.build-lock" 2>/dev/null || {
+			echo 'An engine-next release build started before addon archive staging.' >&2; return 2;
+		}
+		next_core_copy_lock="$release_output/.build-lock"
+		"$node_root/bin/node" --input-type=module - "$output/.link/build-inputs.before.json" "$release_output/build-inputs.after.json" <<'JS' || return $?
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+const [nativePath, corePath] = process.argv.slice(2);
+const native = JSON.parse(await readFile(nativePath, "utf8"));
+const core = JSON.parse(await readFile(corePath, "utf8"));
+assert.deepEqual(core.files, native.files, "Independent core/addon source and toolchain inputs differ");
+assert.equal(core.configuration.variant, "release", "Addon requires the independent release core");
+const { variant: coreVariant, ...coreConfiguration } = core.configuration;
+const { variant: nativeVariant, ...nativeConfiguration } = native.configuration;
+assert.deepEqual(coreConfiguration, nativeConfiguration, "Independent core/addon compiler settings differ");
+JS
+		cp "$release_output/libserakki-engine-next.a" "$output/.link/libserakki-engine-next.a" || return $?
+		rmdir "$next_core_copy_lock" || return $?
+		next_core_copy_lock=""
+	fi
+	local -a flags=(-std=c++23 -arch arm64 -O3 -DNDEBUG -g -fPIC -fno-omit-frame-pointer -ffp-contract=off
+		-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow
+		-Wnon-virtual-dtor -Wold-style-cast -Woverloaded-virtual -Wnull-dereference
+		-isysroot "$sdk" -nostdinc++ -isystem "$sdk/usr/include/c++/v1"
+		-I "$root/engine-next/src" -isystem "$root/engine-cpp/vendor"
+		-isystem "$(next_boost_directory)/include"
+		-isystem "$node_root/include/node")
+	case "${SERAKKI_CPP_LTO:-thin}" in
+		off) ;;
+		thin) flags+=(-flto=thin) ;;
+		*) echo 'SERAKKI_CPP_LTO must be off or thin.' >&2; return 2 ;;
+	esac
+	run_engine_cpp clang++ "${flags[@]}" -MD -MF "$output/.link/addon.d" -c "$root/engine-next/native-addon/addon.cpp" -o "$output/.link/addon.o" || return $?
+	next_check_boost_dependencies "$node_root" "$output/.link/addon.d" || return $?
+	if [[ "${argc_adapter_only:-0}" != 1 ]]; then
+		if [[ "${SERAKKI_CPP_LTO:-thin}" == thin ]]; then flags+=(-Wl,-object_path_lto,"$output/.link/lto"); fi
+		run_engine_cpp clang++ "${flags[@]}" -bundle -undefined dynamic_lookup "$output/.link/addon.o" \
+			"$output/.link/libserakki-engine-next.a" -o "$output/.link/serakki-engine.node" || return $?
+		cpp_debug_artifact "$output/.link/serakki-engine.node" "$llvm" "$node_root" "$before" || return $?
+	fi
+	after=$(next_build_fingerprint "$output/.link/build-inputs.after.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker" native) || return $?
+	[[ "$before" == "$after" ]] || {
+		echo 'engine-next addon inputs changed during compilation; candidate artifacts were not published.' >&2; return 1;
+	}
+	if [[ "${argc_adapter_only:-0}" != 1 ]]; then
+		check_cpp_debug_artifact "$output/.link/serakki-engine.node.debug.json" || return $?
+		rm -rf "$output/lto" || return $?
+		if [[ -d "$output/.link/lto" ]]; then mv "$output/.link/lto" "$output/lto" || return $?; fi
+		rm -rf "$output/serakki-engine.node.dSYM" || return $?
+		mv "$output/.link/serakki-engine.node.dSYM" "$output/serakki-engine.node.dSYM" || return $?
+		mv "$output/.link/serakki-engine.node" "$output/serakki-engine.node" || return $?
+		mv "$output/.link/addon.o" "$output/addon.o" || return $?
+		mv "$output/.link/build-inputs.before.json" "$output/build-inputs.before.json" || return $?
+		mv "$output/.link/build-inputs.after.json" "$output/build-inputs.after.json" || return $?
+		mv "$output/.link/serakki-engine.node.debug.json" "$output/serakki-engine.node.debug.json"
+	else
+		mv "$output/.link/addon.o" "$output/adapter-only.o" || return $?
+		mv "$output/.link/build-inputs.before.json" "$output/adapter-only.build-inputs.before.json" || return $?
+		mv "$output/.link/build-inputs.after.json" "$output/adapter-only.build-inputs.after.json"
+	fi
+)
+
+# @cmd Format only independent engine-next source and native owning tests
+next-format() {
+	local source
+	local -a directories=(engine-next/src test/engine-next)
+	if [[ -d engine-next/native-addon ]]; then directories+=(engine-next/native-addon); fi
+	while IFS= read -r source; do
+		run_engine_cpp clang-format --style="file:$PWD/engine-cpp/.clang-format" -i "$PWD/$source" || return $?
+	done < <(rg --files "${directories[@]}" -g '*.cpp' -g '*.hpp' | sort)
+}
+
+# @cmd Check independent engine-next formatting, defects and native portability
+next-lint() {
+	local source sdk node_root result=0 root="$PWD"
+	local -a directories=(engine-next/src test/engine-next)
+	if [[ -d engine-next/native-addon ]]; then directories+=(engine-next/native-addon); fi
+	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
+	node_root=$(mise where node) || return $?
+	run_engine_cpp clang-tidy --config-file="$root/engine-cpp/.clang-tidy" --verify-config || return $?
+	while IFS= read -r source; do
+		run_engine_cpp clang-format --style="file:$root/engine-cpp/.clang-format" --dry-run --Werror "$root/$source" || result=1
+		if [[ "$source" == *.cpp ]]; then
+			run_engine_cpp clang-tidy --config-file="$root/engine-cpp/.clang-tidy" --header-filter="$root/engine-next/src/.*" --quiet "$root/$source" -- \
+				-std=c++23 -arch arm64 -ffp-contract=off -isysroot "$sdk" -nostdinc++ -isystem "$sdk/usr/include/c++/v1" \
+				-I "$root/engine-next/src" -isystem "$root/engine-cpp/vendor" -isystem "$node_root/include/node" \
+				-isystem "$(next_boost_directory)/include" || result=1
+		fi
+	done < <(rg --files "${directories[@]}" -g '*.cpp' -g '*.hpp' | sort)
+	return "$result"
+}
+
 run_engine_rust() (
 	cd engine-rust
 	mise exec -- "$@"
