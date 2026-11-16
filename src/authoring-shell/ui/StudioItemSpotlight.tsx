@@ -14,6 +14,7 @@ export const StudioItemSpotlight = ({
 }: StudioItemSpotlightProps) => {
 	return (
 		<ItemSpotlight
+			sortBy="label"
 			dataUi="StudioItemSpotlight"
 			emptyMessage="No items match this search."
 			footer={

@@ -58,6 +58,7 @@ export const StudioSearchCombobox = ({
 	renderPreviewFn,
 	renderSelectedPreviewFn,
 	searchFn,
+	sortBy,
 	value,
 }: StudioSearchComboboxProps) => {
 	const {
@@ -89,6 +90,7 @@ export const StudioSearchCombobox = ({
 		missingLabel,
 		options,
 		searchFn,
+		sortBy,
 		value,
 		onBlurFn,
 		onChangeFn,

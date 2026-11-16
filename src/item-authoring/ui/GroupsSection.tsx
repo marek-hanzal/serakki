@@ -44,6 +44,7 @@ export const GroupsSection = () => {
 			{groupUid === undefined ? null : (
 				<div className="grid gap-4">
 					<StudioSelect
+						sortBy="label"
 						fill
 						label="Group"
 						actionLabel="group"

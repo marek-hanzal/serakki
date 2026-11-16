@@ -1,3 +1,4 @@
+import { sortOptionsByLabelFn } from "~/ui/fn/sortOptionsByLabelFn";
 import { match } from "ts-pattern";
 import { useVirtualizer, type VirtualItem } from "@tanstack/react-virtual";
 import {
@@ -30,6 +31,7 @@ export namespace useStudioSearchComboboxController {
 		readonly displaySelectedLabel?: boolean;
 		readonly missingLabel?: string;
 		readonly options: readonly StudioSearchOption[];
+		readonly sortBy?: "label" | false;
 		readonly searchFn?: (query: string) => readonly string[];
 		readonly value: string;
 		readonly onBlurFn?: () => void;
@@ -69,6 +71,7 @@ export const useStudioSearchComboboxController = ({
 	missingLabel = "Missing selection",
 	options,
 	searchFn,
+	sortBy = "label",
 	value,
 	onBlurFn,
 	onChangeFn,
@@ -177,21 +180,21 @@ export const useStudioSearchComboboxController = ({
 			options,
 		],
 	);
-	const matches = useMemo(
-		() =>
-			matchingIds.flatMap((id) => {
-				const option = optionsById.get(id);
-				return option === undefined
-					? []
-					: [
-							option,
-						];
-			}),
-		[
-			matchingIds,
-			optionsById,
-		],
-	);
+	const matches = useMemo(() => {
+		const matchedOptions = matchingIds.flatMap((id) => {
+			const option = optionsById.get(id);
+			return option === undefined
+				? []
+				: [
+						option,
+					];
+		});
+		return sortBy === "label" ? sortOptionsByLabelFn(matchedOptions) : matchedOptions;
+	}, [
+		sortBy,
+		matchingIds,
+		optionsById,
+	]);
 	const resultKey = useMemo(
 		() =>
 			JSON.stringify([

@@ -13,6 +13,7 @@ import {
 	useState,
 } from "react";
 
+import { sortOptionsByLabelFn } from "~/ui/fn/sortOptionsByLabelFn";
 import { readTopOverlayFx } from "~/ui/fx/readTopOverlayFx";
 import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 import { useFuseSearch } from "~/ui/ui/useFuseSearch";
@@ -38,6 +39,7 @@ export namespace useItemSpotlightController {
 		readonly onSelectItemFn: (itemUid: string) => void;
 		readonly options: ReadonlyArray<Option>;
 		readonly resultLimit?: number;
+		readonly sortBy?: "label" | false;
 		readonly searchFn?: (query: string) => readonly string[];
 	}
 
@@ -75,6 +77,7 @@ export const useItemSpotlightController = ({
 	onSelectItemFn,
 	options,
 	resultLimit,
+	sortBy = false,
 	searchFn,
 }: useItemSpotlightController.Props): useItemSpotlightController.Output => {
 	const pickerRef = useRef<HTMLDivElement>(null);
@@ -129,11 +132,14 @@ export const useItemSpotlightController = ({
 						option,
 					];
 		});
-		return resultLimit === undefined ? matchingOptions : matchingOptions.slice(0, resultLimit);
+		const orderedOptions =
+			sortBy === "label" ? sortOptionsByLabelFn(matchingOptions) : matchingOptions;
+		return resultLimit === undefined ? orderedOptions : orderedOptions.slice(0, resultLimit);
 	}, [
 		matchingIds,
 		optionsById,
 		resultLimit,
+		sortBy,
 	]);
 	const resultKey = JSON.stringify([
 		searchQuery,
