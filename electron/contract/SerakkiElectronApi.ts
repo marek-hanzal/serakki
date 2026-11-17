@@ -8,14 +8,12 @@ import type { WindowModeSchema } from "./window/WindowModeSchema";
 import type { PlatformIdentitySchema } from "~/platform-identity/schema/PlatformIdentitySchema";
 
 export namespace SerakkiElectronApi {
-	export const rustShadowArgument = "--serakki-rust-shadow";
 	export const channels = {
 		developerModeRead: "serakki:development:read",
 		platformRead: "serakki:platform:read",
 		overlayRead: "serakki:overlay:read",
 		overlayOpen: "serakki:overlay:open",
 		backendClientBind: "serakki:backend:client:bind",
-		rustShadowConnect: "serakki:rust-shadow:connect",
 		enginePerformanceConnect: "serakki:engine-performance:connect",
 		directorySelectImportFile: "serakki:directory:select-import-file",
 		clipboardWriteText: "serakki:clipboard:write-text",
@@ -71,7 +69,6 @@ export namespace SerakkiElectronApi {
 		readonly platform: {
 			readonly readFn: () => Promise<PlatformIdentitySchema.Type>;
 		};
-		readonly rustShadowAvailable: boolean;
 		readonly backend: {
 			readonly bindClientFn: (clientId: string) => Promise<void>;
 		};

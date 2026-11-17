@@ -86,7 +86,6 @@ COPY electron/resources/ electron/resources/
 COPY src/ src/
 COPY shared/ shared/
 COPY .out/desktop/build/ .out/desktop/build/
-COPY .out/desktop/rust/win32_x64/ .out/desktop/rust/win32_x64/
 COPY .out/desktop/legal/ .out/desktop/legal/
 COPY .out/desktop/game/ .out/desktop/game/
 COPY .out/desktop/steam/ .out/desktop/steam/

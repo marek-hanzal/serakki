@@ -70,19 +70,8 @@ export const createEnginePerformanceFx = Effect.fn("createEnginePerformanceFx")(
 	const clock = yield* Clock.Clock;
 	let startedAt = clock.monotonicTimeNanosUnsafe();
 	let ts = emptyTotalsFn();
-	let pairedTs = emptyTotalsFn();
-	let rust = emptyTotalsFn();
 	let tsPeak: Peak | undefined;
-	let rustPeak: Peak | undefined;
 	let closed = false;
-	// Shadow and primary can settle on either side of a poll or scheduler yield.
-	let unpaired = new WeakMap<
-		Transition,
-		{
-			engine: "ts" | "rust";
-			durationMs: number;
-		}
-	>();
 	const addFn = (totals: Totals, durationMs: number, steps: number) => {
 		totals.advances++;
 		totals.simulationSteps += steps;
@@ -90,36 +79,17 @@ export const createEnginePerformanceFx = Effect.fn("createEnginePerformanceFx")(
 		totals.maxMs = Math.max(totals.maxMs, durationMs);
 		totals.over100Ms += Number(durationMs > 100);
 	};
-	const recordFn = (engine: "ts" | "rust", transition: Transition, durationMs: number) => {
+	const recordTsFn = (transition: Transition, durationMs: number) => {
 		if (closed || !Number.isFinite(durationMs) || durationMs < 0) return;
 		const steps = simulationStepsFn(transition);
 		if (steps <= 0) return;
-		if (engine === "ts") {
-			if (tsPeak === undefined || durationMs > ts.maxMs)
-				tsPeak = capturePeakFn(transition, steps);
-			addFn(ts, durationMs, steps);
-		}
-		const other = unpaired.get(transition);
-		if (other === undefined) {
-			unpaired.set(transition, {
-				engine,
-				durationMs,
-			});
-			return;
-		}
-		if (other.engine === engine) return;
-		unpaired.delete(transition);
-		const tsMs = engine === "ts" ? durationMs : other.durationMs;
-		const rustMs = engine === "rust" ? durationMs : other.durationMs;
-		if (rustPeak === undefined || rustMs > rust.maxMs)
-			rustPeak = capturePeakFn(transition, steps);
-		addFn(pairedTs, tsMs, steps);
-		addFn(rust, rustMs, steps);
+		if (tsPeak === undefined || durationMs > ts.maxMs)
+			tsPeak = capturePeakFn(transition, steps);
+		addFn(ts, durationMs, steps);
 	};
 	const closeFn = () => {
 		closed = true;
-		tsPeak = rustPeak = undefined;
-		unpaired = new WeakMap();
+		tsPeak = undefined;
 		port.close();
 	};
 	yield* Effect.acquireRelease(
@@ -129,30 +99,17 @@ export const createEnginePerformanceFx = Effect.fn("createEnginePerformanceFx")(
 				try {
 					const now = clock.monotonicTimeNanosUnsafe();
 					const snapshot: EnginePerformanceWindowSchema.Type | null =
-						tsPeak === undefined && rustPeak === undefined
+						tsPeak === undefined
 							? null
 							: {
 									sessionId,
 									windowMs: Number(now - startedAt) / 1_000_000,
 									ts,
-									tsPeak:
-										tsPeak === undefined
-											? undefined
-											: describePeakFn(tsPeak, ts.maxMs),
-									paired:
-										rustPeak === undefined
-											? undefined
-											: {
-													ts: pairedTs,
-													rust,
-													rustPeak: describePeakFn(rustPeak, rust.maxMs),
-												},
+									tsPeak: describePeakFn(tsPeak, ts.maxMs),
 								};
 					startedAt = now;
 					ts = emptyTotalsFn();
-					pairedTs = emptyTotalsFn();
-					rust = emptyTotalsFn();
-					tsPeak = rustPeak = undefined;
+					tsPeak = undefined;
 					port.postMessage(snapshot);
 				} catch {
 					closeFn();
@@ -165,9 +122,6 @@ export const createEnginePerformanceFx = Effect.fn("createEnginePerformanceFx")(
 		() => Effect.sync(closeFn),
 	);
 	return {
-		recordTsFn: (transition: Transition, durationMs: number) =>
-			recordFn("ts", transition, durationMs),
-		recordRustFn: (transition: Transition, durationMs: number) =>
-			recordFn("rust", transition, durationMs),
+		recordTsFn,
 	};
 });

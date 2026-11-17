@@ -1,6 +1,5 @@
 import { readApplicationLaunchFx } from "./readApplicationLaunchFx";
 import { openStudioLaunchFx } from "./openStudioLaunchFx";
-import { registerRustShadowIpcFx } from "./registerRustShadowIpcFx";
 import { registerEnginePerformanceIpcFx } from "./diagnostics/registerEnginePerformanceIpcFx";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 import { writeLatestGameIncidentFx } from "~/game-incident/fx/writeLatestGameIncidentFx";
@@ -661,7 +660,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		clients,
 		releaseClientFn,
 	});
-	yield* registerRustShadowIpcFx(trustedRenderer).pipe(Scope.provide(backendScope));
 	yield* registerEnginePerformanceIpcFx(userDataPaths.diagnostics, trustedRenderer).pipe(
 		Scope.provide(backendScope),
 	);

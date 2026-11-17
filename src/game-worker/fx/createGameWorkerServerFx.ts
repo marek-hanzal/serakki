@@ -29,10 +29,6 @@ import { RuntimeSaveFx } from "~/game-persistence/service/RuntimeSaveFx";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
-import { RuntimeStoreObservationFx } from "~/game-runtime/context/RuntimeStoreObservationFx";
-import { createGameWorkerShadowFx } from "~/game-worker-shadow/fx/createGameWorkerShadowFx";
-import type { RustShadowTransport } from "~/game-worker-shadow/type/RustShadowTransport";
-import { GameWorkerShadowIntentFx } from "~/game-worker-shadow/context/GameWorkerShadowIntentFx";
 
 type Request = Extract<
 	GameWorkerProtocolSchema.Type,
@@ -204,11 +200,9 @@ const readLifecycleAdmissionFn = (
 /** Owns one process session, ordered request admission and durable host-write settlement. */
 export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(function* ({
 	postMessageFn,
-	readRustShadowTransportFn,
 	readPerformancePortFn,
 }: {
 	readonly postMessageFn: (message: GameWorkerProtocolSchema.Type) => void;
-	readonly readRustShadowTransportFn?: () => RustShadowTransport | undefined;
 	readonly readPerformancePortFn?: () => MessagePort | undefined;
 }) {
 	const ownerScope = yield* Scope.make();
@@ -216,7 +210,6 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 	const playbackGate = yield* Semaphore.make(1);
 	let sessionId: string | null = null;
 	let session: GameSession | null = null;
-	let shadow: createGameWorkerShadowFx.Output | null = null;
 	let config: GameConfig | null = null;
 	let opened: Pick<
 		GameWorkerProtocolSchema.Open,
@@ -589,7 +582,6 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				const exit = yield* Effect.exit(attempt);
 				closeAttempt = null;
 				if (Exit.isSuccess(exit)) {
-					shadow?.closeFn();
 					closedResult = exit.value;
 					lifecycle = "closed";
 				} else {
@@ -618,19 +610,6 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 							Effect.catchDefect(() => Effect.succeed(undefined)),
 						)
 					: undefined;
-			const rustShadowTransport = readRustShadowTransportFn?.();
-			if (rustShadowTransport !== undefined && sessionId !== null) {
-				shadow = yield* createGameWorkerShadowFx({
-					transport: rustShadowTransport,
-					config,
-					initial: payload.initial,
-					preferences: payload.preferences,
-					sessionId,
-					reportFn: (report) => console.info("[serakki:rust-shadow]", report),
-					recordAdvanceFn: performance?.recordRustFn,
-				});
-				yield* Scope.addFinalizer(ownerScope, Effect.sync(shadow.closeFn));
-			}
 			const createFx = createGameSessionFx({
 				cheatsEnabledFx: Effect.sync(() => opened?.preferences.cheats ?? false),
 				config,
@@ -668,19 +647,9 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 						}),
 					)
 					.otherwise(() => ({})),
-			}).pipe(
-				Effect.provideService(RuntimeStoreObservationFx, shadow?.observation),
-				Effect.provideService(ObserveSimulationAdvance, performance?.recordTsFn),
-			);
-			const created = yield* createFx.pipe(
-				Effect.onExit((exit) =>
-					Effect.sync(() => {
-						if (Exit.isFailure(exit)) shadow?.bootstrapFailedFn(exit.cause);
-					}),
-				),
-			);
+			}).pipe(Effect.provideService(ObserveSimulationAdvance, performance?.recordTsFn));
+			const created = yield* createFx;
 			session = created;
-			shadow?.initializeFn(yield* created.readCheckpointFx);
 			const unsubscribeFatalFn = created.subscribeFatalErrorFn(() => {
 				const error = created.getFatalErrorFn();
 				if (error !== null)
@@ -740,23 +709,8 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 					identity: payload.diagnostics,
 					restored: payload.initial.kind === "restore",
 				}).pipe(Scope.provide(ownerScope));
-			if (payload.initial.kind === "new")
-				yield* created.runFx(
-					startFx().pipe(
-						Effect.provideService(GameWorkerShadowIntentFx, {
-							op: "game.start",
-							payload: {},
-						}),
-					),
-				);
-			yield* created.runFx(
-				markCheatsEnabledFx().pipe(
-					Effect.provideService(GameWorkerShadowIntentFx, {
-						op: "session.preferences",
-						payload: payload.preferences,
-					}),
-				),
-			);
+			if (payload.initial.kind === "new") yield* created.runFx(startFx());
+			yield* created.runFx(markCheatsEnabledFx());
 
 			yield* publication.throughFx(sequenceFn());
 			if (lifecycle === "frozen") return yield* Effect.fail(fatal);
@@ -791,20 +745,15 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 									message: "The session is not open.",
 								} satisfies GameWorkerErrorSchema.Type);
 							yield* session.runFx(
-								markCheatsEnabledFx().pipe(
-									Effect.provideService(GameWorkerShadowIntentFx, {
-										op,
-										payload,
+								markCheatsEnabledFx().pipe((effect) =>
+									protectGameWorkerCommitFx(effect, () => {
+										if (!protectFn() || opened === null) return false;
+										opened = {
+											...opened,
+											preferences: payload,
+										};
+										return true;
 									}),
-									(effect) =>
-										protectGameWorkerCommitFx(effect, () => {
-											if (!protectFn() || opened === null) return false;
-											opened = {
-												...opened,
-												preferences: payload,
-											};
-											return true;
-										}),
 								),
 							);
 							statusFn();

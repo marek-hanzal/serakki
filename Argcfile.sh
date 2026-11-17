@@ -99,7 +99,6 @@ compile_desktop() (
 	build_start "$1" || return $?
 	tsx src/application-build/script/build.ts desktop "$1" || return $?
 	node --check .out/desktop/build/main/index.js || return $?
-	node --check .out/desktop/build/main/rust-shadow.js || return $?
 	mkdir -p .out/desktop/legal
 	cp EULA.md PRIVACY.md .out/desktop/legal/
 	rm -rf .out/desktop/steam
@@ -170,6 +169,7 @@ lint_check() {
 dependency_check() {
 	depcruise \
 		src electron shared test \
+		engine-cpp/shadow-runner.ts engine-cpp/benchmark-runner.ts engine-cpp/benchmark-kernel.ts \
 		infra/*.mjs infra/app/*.mjs \
 		electron.vite.config.ts vite.config.ts vitest.config.ts \
 		--output-type err-long
@@ -191,7 +191,6 @@ verify_macos_application() {
 
 verify_packaged_native() {
 	local resources="$1" platform="$2" architecture="$3" file native
-	diff -rq ".out/desktop/rust/${platform}_${architecture}" "$resources/engine" || return $?
 	native="node_modules/koffi/build/koffi/${platform}_${architecture}/koffi.node"
 	cmp ".out/desktop/koffi/${platform}_${architecture}/koffi.node" "$resources/app.asar.unpacked/$native" || return $?
 	for file in .out/desktop/steam/*.dll .out/desktop/steam/*/*.dll \
@@ -1038,21 +1037,20 @@ CPP
 # @cmd Compare current TypeScript and C++ on the shared native engine parity traces
 cpp-shadow() {
 	cpp-native-build || return $?
-	tsc -p engine-rust/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
-	SERAKKI_NATIVE_ENGINE_BINDING=cpp tsx engine-rust/shadow-runner.ts
+	tsc -p engine-cpp/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
+	tsx engine-cpp/shadow-runner.ts
 }
 
-# @cmd Compare TypeScript, native Rust and native C++ on the same frozen benchmark matrix
-# @flag --prepare-only Freeze common inputs and both artifacts without running timings
+# @cmd Compare TypeScript and native C++ on the same frozen benchmark matrix
+# @flag --prepare-only Freeze common inputs and the native artifact without running timings
 # @arg cases~ Optional named scenarios; the full matrix replaces benchmark/engine.md
 cpp-benchmark() {
 	cpp-native-build || return $?
-	rust-build || return $?
-	tsc -p engine-rust/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
-	local -a args=(--cpp)
+	tsc -p engine-cpp/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
+	local -a args=()
 	if [[ -n "${argc_prepare_only:-}" ]]; then args+=(--prepare-only); fi
 	if [[ -n "${argc_cases+x}" ]]; then args+=("${argc_cases[@]}"); fi
-	tsx engine-rust/benchmark-runner.ts "${args[@]}"
+	tsx engine-cpp/benchmark-runner.ts "${args[@]}"
 }
 
 # @cmd Freeze Ultra input and an existing C++ image with its verified native symbols
@@ -1061,8 +1059,8 @@ cpp-benchmark() {
 cpp-profile-prepare() {
 	local addon="${argc_addon:-.out/engine-cpp/native/serakki-engine.node}"
 	argc cpp-debug-check "$addon.debug.json" || return $?
-	tsc -p engine-rust/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
-	SERAKKI_BENCHMARK_CPP_ADDON="$addon" tsx engine-rust/benchmark-runner.ts --cpp-only --prepare-only "${argc_scenario:-ultra-64}"
+	tsc -p engine-cpp/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
+	SERAKKI_BENCHMARK_CPP_ADDON="$addon" tsx engine-cpp/benchmark-runner.ts --cpp-only --prepare-only "${argc_scenario:-ultra-64}"
 }
 
 # @cmd Run finite C++ Ultra timing, liveness witness, operation clocks or native CPU sampling
@@ -1161,154 +1159,6 @@ cpp-lint() {
 		fi
 	done < <(rg --files "${directories[@]}" -g '*.cpp' -g '*.hpp' | sort)
 	return "$result"
-}
-
-run_engine_rust() (
-	cd engine-rust
-	mise exec -- "$@"
-)
-
-# @cmd Prepare the pinned native Rust toolchain
-# @flag --windows Prepare the x64 MSVC target for a cross build
-rust-setup() {
-	mise trust engine-rust/mise.toml || return $?
-	run_engine_rust rustup component add rustfmt clippy rust-docs || return $?
-	if [[ "${argc_windows:-0}" == 1 ]]; then
-		run_engine_rust rustup target add x86_64-pc-windows-msvc || return $?
-	fi
-	run_engine_rust cargo fetch --locked
-}
-
-# @cmd Check the Rust engine and native addon formatting, lint and regressions
-rust-check() {
-	run_engine_rust cargo fmt --all --check
-	run_engine_rust cargo clippy --workspace --locked --all-targets -- -D warnings
-	run_engine_rust cargo test --locked
-}
-
-# @cmd Format only the Rust engine, native addon and comparison entrypoints
-# @flag --native-only Format Rust source without touching TypeScript comparison entrypoints
-rust-format() {
-	run_engine_rust cargo fmt --all || return $?
-	if [[ "${argc_native_only:-0}" == 1 ]]; then return 0; fi
-	biome format --write engine-rust/*.ts engine-rust/tsconfig.json
-}
-
-# @cmd Run native Rust owning suites, optionally selected by Cargo test target name
-# @arg suites~ Exact owning test target names, for example transactions bootstrap
-rust-test() {
-	local suite
-	local -a arguments=(test --locked)
-	if [[ -n "${argc_suites+x}" ]]; then
-		for suite in "${argc_suites[@]}"; do arguments+=(--test "$suite"); done
-	fi
-	run_engine_rust cargo "${arguments[@]}"
-}
-
-# @cmd Refresh the Rust workspace lock offline, retaining locked dependency versions
-rust-lock() {
-	run_engine_rust cargo update --offline --workspace
-}
-
-build_rust_addon() (
-	local target="$1" output="$2" host artifact directory=.out/engine-rust/target
-	host=$(run_engine_rust rustc -vV | sed -n 's/^host: //p') || return $?
-	[[ -n "$host" ]] || return 1
-	if [[ "$target" == host ]]; then target="$host"; fi
-	case "$target" in
-		*-apple-darwin) artifact=libserakki_engine_native.dylib ;;
-		x86_64-pc-windows-msvc)
-			artifact=serakki_engine_native.dll
-			export CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS="-C target-feature=+crt-static"
-			;;
-		*-unknown-linux-gnu) artifact=libserakki_engine_native.so ;;
-		*) echo "Unsupported Rust addon target: $target" >&2; return 2 ;;
-	esac
-	local -a args=(build --locked --release --target "$target" -p serakki-engine-native)
-	if [[ "$target" == x86_64-pc-windows-msvc && "$host" != "$target" ]]; then
-		if [[ "$(uname -s)" == Darwin ]]; then
-			local llvm lld
-			llvm=$(brew --prefix llvm) || return $?
-			lld=$(brew --prefix lld) || return $?
-			export PATH="$llvm/bin:$lld/bin:$PATH"
-		fi
-		if ! command -v clang-cl >/dev/null || ! command -v lld-link >/dev/null; then
-			echo 'Windows cross-compilation needs clang-cl and lld-link (brew install llvm lld on macOS).' >&2
-			return 1
-		fi
-		(cd engine-rust && XWIN_ARCH=x86_64 mise exec github:rust-cross/cargo-xwin@0.23.1 -- cargo xwin "${args[@]}") || return $?
-	else
-		run_engine_rust cargo "${args[@]}" || return $?
-	fi
-	mkdir -p "$output" || return $?
-	cp "$directory/$target/release/$artifact" "$output/serakki-engine.node"
-)
-
-stage_desktop_rust_addon() {
-	local target directory sysroot
-	case "$1" in
-		macos) target=aarch64-apple-darwin; directory=.out/desktop/rust/darwin_arm64 ;;
-		windows) target=x86_64-pc-windows-msvc; directory=.out/desktop/rust/win32_x64 ;;
-		*) return 2 ;;
-	esac
-	build_rust_addon "$target" "$directory" || return $?
-	run_engine_rust cargo metadata --locked --format-version 1 --filter-platform "$target" |
-		node electron/builder/writeRustNotices.mjs > "$directory/THIRD-PARTY-NOTICES.txt" || return $?
-	sysroot=$(run_engine_rust rustc --print sysroot) || return $?
-	cp "$sysroot/share/doc/rust/COPYRIGHT-library.html" "$directory/RUST-STANDARD-LIBRARY.html"
-}
-
-# @cmd Build the host Node-API addon used by Rust verification and development
-rust-build() {
-	build_rust_addon host .out/engine-rust/native
-}
-
-# @cmd Compare current TypeScript and native Rust on the engine parity suite
-rust-shadow() {
-	rust-build
-	tsc -p engine-rust/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
-	tsx engine-rust/shadow-runner.ts
-}
-
-# @cmd Compare current TypeScript and native Rust on the fixed engine benchmark matrix
-# @flag --prepare-only Freeze current paired inputs and artifacts for profiling without running timings
-# @arg cases~ Optional named scenarios; the full matrix replaces benchmark/engine.md
-rust-benchmark() {
-	rust-build
-	tsc -p engine-rust/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
-	local -a args=()
-	if [[ -n "${argc_prepare_only:-}" ]]; then args+=(--prepare-only); fi
-	if [[ -n "${argc_cases+x}" ]]; then args+=("${argc_cases[@]}"); fi
-	tsx engine-rust/benchmark-runner.ts "${args[@]}"
-}
-
-# @cmd Sample one backend in a frozen paired-benchmark scenario
-# @arg run! <PATH> Prepared or completed paired-benchmark directory
-# @arg scenario! Scenario from that run
-# @arg backend[rust|cpp|ts|parity] Backend to profile (default rust)
-rust-profile() {
-	local run_dir
-	run_dir=$(cd "$argc_run" && pwd) || return $?
-	local backend="${argc_backend:-rust}"
-	local profile_engine=rust
-	if [[ "$backend" == cpp ]]; then profile_engine=cpp; fi
-	local output=".out/engine-$profile_engine/profile/$(date -u +%Y-%m-%dT%H-%M-%SZ)-$argc_scenario-$backend"
-	mkdir -p "$output" || return $?
-	local input="$run_dir/$argc_scenario.input.json"
-	local runner="$run_dir/build/benchmark-kernel.mjs"
-	local addon="$run_dir/serakki-engine.node"
-	if [[ "$backend" == cpp ]]; then addon="$run_dir/serakki-engine-cpp.node"; fi
-	local -a artifacts=("$input" "$runner" "$addon")
-	if [[ -f "$runner.map" ]]; then artifacts+=("$runner.map"); fi
-	shasum -a 256 "${artifacts[@]}" >"$output/before.sha256" || return $?
-	git rev-parse HEAD >"$output/head.txt" || return $?
-	git status --short >"$output/dirty.txt" || return $?
-	printf '%s\n' "$run_dir" >"$output/source-run.txt" || return $?
-	printf 'Engine CPU profile (%s): %s\n' "$backend" "$output" >&2
-	NODE_ENV=production node --cpu-prof --cpu-prof-interval=1000 --cpu-prof-dir="$output" --cpu-prof-name=profile.cpuprofile \
-		"$runner" "$backend" "$input" "$output/result.json" "$addon" || return $?
-	shasum -a 256 "${artifacts[@]}" >"$output/after.sha256" || return $?
-	cmp "$output/before.sha256" "$output/after.sha256"
 }
 
 # @cmd Regenerate the portable game-project JSON Schema
@@ -1602,17 +1452,12 @@ _release_version() (
 # @cmd Start the Electron application in development mode
 # @flag --control Enable the loopback Chromium control endpoint
 # @flag --dev Show development settings for this launch
-# @flag --rust-shadow Build and start the native Rust shadow in a separate Electron process
 # @option --mode <MODE> Application mode: game or mini (defaults to game)
 # @option --project* <PATH> Portable projects: default first, then additional games (required)
 dev() {
 	local mode
 	mode=$(application_mode) || return $?
 	require_projects "$mode" || return $?
-	if [[ "${argc_rust_shadow:-0}" == 1 ]]; then
-		rust-build || return $?
-		export SERAKKI_RUST_SHADOW_BINDING="$PWD/.out/engine-rust/native/serakki-engine.node"
-	fi
 	prepare_native_website || return $?
 	build_start "$mode" || return $?
     build_steam_overlay_surface || return $?
@@ -1719,12 +1564,6 @@ package_desktop() (
 	trap 'trap "" INT TERM; wait; exit 143' TERM
 	prepare_package || return $?
 	if [[ "$platform" == all || "$platform" == macos ]]; then
-		stage_desktop_rust_addon macos || return $?
-	fi
-	if [[ "$platform" != macos ]]; then
-		stage_desktop_rust_addon windows || return $?
-	fi
-	if [[ "$platform" == all || "$platform" == macos ]]; then
 		package_macos_artifacts "$purpose" &
 		jobs+=(macos "$!")
 	fi
@@ -1738,7 +1577,7 @@ package_desktop() (
 assert_desktop() {
 	local file actual_version
 	for file in .out/desktop/build/main/index.js .out/desktop/build/main/cli/serakki.js \
-		.out/desktop/build/main/build.js .out/desktop/build/main/rust-shadow.js \
+		.out/desktop/build/main/build.js \
 		.out/desktop/build/preload/index.cjs .output/public/_shell.html \
 		.output/public/licenses/THIRD-PARTY-NOTICES.txt \
 		.out/desktop/legal/EULA.md .out/desktop/legal/PRIVACY.md .output/server/index.mjs; do
@@ -1792,7 +1631,6 @@ build-macos() (
 	preview_name="$display_name Preview"
 	output=".out/preview/macos/$runtime"
 	application="$output/mac-arm64/$display_name.app"
-	stage_desktop_rust_addon macos
 	run_desktop_packager \
 		--config.directories.output="$output" \
 		--mac --arm64 --dir --publish never

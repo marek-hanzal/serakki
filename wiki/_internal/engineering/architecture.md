@@ -133,12 +133,10 @@ Document discard unmounts React before joining route/command producers, retiring
 
 ## Runtime
 
-The [Rust engine](../../../engine-rust/README.md) is a separate crate with flat
-semantic domains. Its Node-API addon links the same core as the standalone
-comparison. The [desktop shadow](../../../src/game-worker-shadow/README.md) replays
-the canonical TS Worker asynchronously in its own utility process. That process owns
-only the shadow state. The existing Worker retains save, publication and client
-authority when the addon is unavailable, behind or terminated.
+The [C++ engine](../../../engine-cpp/README.md) is the sole native implementation.
+Its Node-API addon exposes one SKB2 binary boundary and links the independently
+validated C++ core. The current Worker retains publication, save and client authority until
+primary C++ desktop integration is admitted as a separate change.
 
 Serakki has three game forms:
 
@@ -152,7 +150,7 @@ State      → serializable gameplay state
 
 Every living Item has one canonical Board location. Production Jobs represent already-paid work: start selects a complete disjoint Board material cohort, destroys selected identities and their Inventories, and creates the Job in one unpublished candidate. A refused start claims nothing and retains no future intent. Failure publishes no payment, destruction or Job; ready output retries and cancellation never repay or refund. Runtime/State retain no input buffers, deliveries, reservations, consumed cohort or payment journal. Live Run while remains the continuation gate; ordinary tool-presence Conditions may share busy witnesses and any matching replacement can resume paused work.
 
-Runtime Item action eligibility belongs to [`isItemAvailableFn`](../../../src/game-runtime/fn/isItemAvailableFn.ts) and its typed [`assertItemAvailableFx`](../../../src/game-runtime/fx/assertItemAvailableFx.ts) admission. Item Interaction owns token acquisition/release in that same Runtime, without a registry or persisted state. Candidate selection filters unavailable identities; concrete mandatory actions reject the caller's atomic attempt. Read-only physical queries retain the held identity. Job clocks and Interval phases continue, while held-owner completion waits and Interval actions consume their pulses without execution. Containing Space lifetime supersedes a hold and invalidates its gesture; terminal session teardown discards interaction ownership even after gameplay admission closes. [`GAME.MD`](../engine/game.md#ordered-application-and-move) owns the complete hold/lifecycle policy. Rust/WASM and Worker shadow use the same transient identity metadata and expected refusal.
+Runtime Item action eligibility belongs to [`isItemAvailableFn`](../../../src/game-runtime/fn/isItemAvailableFn.ts) and its typed [`assertItemAvailableFx`](../../../src/game-runtime/fx/assertItemAvailableFx.ts) admission. Item Interaction owns token acquisition/release in that same Runtime, without a registry or persisted state. Candidate selection filters unavailable identities; concrete mandatory actions reject the caller's atomic attempt. Read-only physical queries retain the held identity. Job clocks and Interval phases continue, while held-owner completion waits and Interval actions consume their pulses without execution. Containing Space lifetime supersedes a hold and invalidates its gesture; terminal session teardown discards interaction ownership even after gameplay admission closes. [`GAME.MD`](../engine/game.md#ordered-application-and-move) owns the complete hold/lifecycle policy. Native parity checks use the same transient identity metadata and expected refusal.
 
 Game Runtime owns one `SubscriptionRef<CommittedTransition>`:
 
@@ -184,7 +182,7 @@ Removing repeated whole-world validation from ordinary commands requires focused
 evidence for every writer and rollback path; an unproven path keeps full
 validation. Planning remains pinned, failure publishes no World/RNG/events, and
 the session identity issuer remains outside rollback. Settlement projects facts,
-admits sequence and commits once. This exception leaves the TS/Rust Runtime APIs and complete validation guarantees
+admits sequence and commits once. This exception leaves the TS Runtime APIs and complete validation guarantees
 with their existing owners. The previous C++ Runtime implementation and its
 API-specific tests are retired; portable semantic proofs survive in the current
 C++ suite. The C++ Node-API boundary uses one binary codec for all inputs and

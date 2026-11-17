@@ -31,13 +31,6 @@ export const EnginePerformanceWindowSchema = z.strictObject({
 	windowMs: milliseconds,
 	ts: totals,
 	tsPeak: peak.optional(),
-	paired: z
-		.strictObject({
-			ts: totals,
-			rust: totals,
-			rustPeak: peak,
-		})
-		.optional(),
 });
 
 export type EnginePerformanceWindowSchema = typeof EnginePerformanceWindowSchema;

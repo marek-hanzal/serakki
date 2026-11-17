@@ -1,8 +1,7 @@
-import { Context, Effect, Exit, PubSub, Random, SubscriptionRef } from "effect";
+import { Context, Effect, PubSub, Random, SubscriptionRef } from "effect";
 
 import type { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
-import { RuntimeStoreObservationFx } from "~/game-runtime/context/RuntimeStoreObservationFx";
 import { GameRandomFx } from "~/game-random/context/GameRandomFx";
 import { makeGameRandomFx } from "~/game-random/fx/makeGameRandomFx";
 import { RuntimeIdAllocatorFx } from "~/runtime-identity/context/RuntimeIdAllocatorFx";
@@ -13,7 +12,6 @@ export const makeRuntimeStoreFx = Effect.fn("makeRuntimeStoreFx")(function* (
 	initial: CommittedTransitionSchema.Type,
 ) {
 	const ref = yield* SubscriptionRef.make(initial);
-	const observation = yield* RuntimeStoreObservationFx;
 	const allocator = yield* RuntimeIdAllocatorFx;
 	const modifyEffectFx: RuntimeStoreFx.Service["modifyEffectFx"] = (updateFx, onCommitFn) => {
 		const commitFx = Effect.gen(function* () {
@@ -24,48 +22,6 @@ export const makeRuntimeStoreFx = Effect.fn("makeRuntimeStoreFx")(function* (
 				Context.add(RuntimeIdAllocatorFx, allocator),
 				Context.add(Random.Random, random.random),
 			);
-			if (observation !== undefined)
-				return yield* Effect.gen(function* () {
-					const beforeCursor = yield* allocator.readCursor;
-					const attempt = yield* observation.beginFx(transition, beforeCursor).pipe(
-						Effect.catchCause(() =>
-							Effect.succeed({
-								kind: "inactive",
-							} as const),
-						),
-					);
-					return yield* Effect.suspend(() => updateFx(transition)).pipe(
-						Effect.provide(services),
-						Effect.flatMap(([result, nextTransition]) =>
-							Effect.gen(function* () {
-								const identityCursor = yield* allocator.readCursor;
-								if (nextTransition !== transition) {
-									ref.value = nextTransition;
-									PubSub.publishUnsafe(ref.pubsub, nextTransition);
-								}
-								// Capture the accepted attempt under the same lock as assignment.
-								try {
-									if (attempt.kind === "active")
-										attempt.committedFn(nextTransition, result, identityCursor);
-								} catch {
-									// Observers cannot revoke an assigned primary commit.
-								}
-								return result;
-							}),
-						),
-						Effect.onExit((exit) =>
-							Effect.gen(function* () {
-								if (attempt.kind !== "active" || !Exit.isFailure(exit)) return;
-								const identityCursor = yield* allocator.readCursor;
-								try {
-									attempt.failedFn(exit.cause, identityCursor);
-								} catch {
-									// Preserve the primary's exact failure or interruption Cause.
-								}
-							}),
-						),
-					);
-				});
 			return yield* updateFx(transition).pipe(
 				Effect.provide(services),
 				Effect.map(([result, nextTransition]) => {

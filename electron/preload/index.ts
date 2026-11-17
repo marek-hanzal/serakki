@@ -59,24 +59,18 @@ ipcRenderer.on(SerakkiElectronApi.channels.beforeClose, async () => {
 	}
 });
 
-const rustShadowAvailable = process.argv.includes(SerakkiElectronApi.rustShadowArgument);
 window.addEventListener("message", (event: MessageEvent<unknown>) => {
 	if (event.source !== window || event.origin !== window.location.origin) return;
-	const rustConnect =
-		event.data === SerakkiElectronApi.channels.rustShadowConnect &&
-		rustShadowAvailable &&
-		event.ports.length === 2;
 	const performanceConnect =
 		event.data === SerakkiElectronApi.channels.enginePerformanceConnect &&
 		event.ports.length === 1;
-	if (rustConnect || performanceConnect)
+	if (performanceConnect)
 		ipcRenderer.postMessage(event.data, null, [
 			...event.ports,
 		]);
 });
 
 const api: SerakkiElectronApi.Api = {
-	rustShadowAvailable,
 	development: {
 		readFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.developerModeRead),
 	},

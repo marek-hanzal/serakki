@@ -10,7 +10,7 @@ import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedT
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
-it.effect("pairs only the exact commit across polls and keeps TS samples without Rust", () =>
+it.effect("keeps TS advance totals and peak details scoped to each desktop poll", () =>
 	Effect.gen(function* () {
 		const store = yield* RuntimeStoreFx;
 		const initial = store.readUnsafeFn();
@@ -52,12 +52,6 @@ it.effect("pairs only the exact commit across polls and keeps TS samples without
 					port2.postMessage(null);
 				}),
 		);
-		performance.recordRustFn(
-			{
-				...next,
-			},
-			250,
-		);
 		performance.recordTsFn(next, 120);
 		const first = EnginePerformanceWindowSchema.parse(yield* pollFx);
 		expect(first).toMatchObject({
@@ -72,9 +66,6 @@ it.effect("pairs only the exact commit across polls and keeps TS samples without
 				jobsCompleted: 1,
 			},
 		});
-		expect(first.paired).toBeUndefined();
-
-		performance.recordRustFn(next, 80);
 		performance.recordTsFn(
 			{
 				...next,
@@ -90,22 +81,6 @@ it.effect("pairs only the exact commit across polls and keeps TS samples without
 			},
 			tsPeak: {
 				sequence: 2,
-			},
-			paired: {
-				ts: {
-					advances: 1,
-					totalMs: 120,
-					over100Ms: 1,
-				},
-				rust: {
-					advances: 1,
-					totalMs: 80,
-					over100Ms: 0,
-				},
-				rustPeak: {
-					sequence: 1,
-					jobsCompleted: 1,
-				},
 			},
 		});
 		expect(yield* pollFx).toBeNull();

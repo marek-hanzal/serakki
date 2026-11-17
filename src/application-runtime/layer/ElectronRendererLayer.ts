@@ -1,8 +1,6 @@
 import { GameWorkerPerformancePort } from "~/game-performance/context/GameWorkerPerformancePort";
 import { GameWorkerPerformancePortMessage } from "~/game-performance/constant/GameWorkerPerformancePortMessage";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
-import { attachElectronRustShadowFn } from "~/game-worker-shadow/fn/attachElectronRustShadowFn";
-import { GameWorkerShadowPort } from "~/game-worker-shadow/context/GameWorkerShadowPort";
 import { PlatformOverlay } from "~/platform-overlay/service/PlatformOverlay";
 import { createElectronPlatformOverlayFx } from "~/platform-overlay/fx/createElectronPlatformOverlayFx";
 import { Effect, Layer } from "effect";
@@ -53,7 +51,6 @@ const DesktopDiagnosticsLayer = Layer.unwrap(
 
 // Every native getter runs after host acquisition, never while modules or command Atoms load.
 const NativeHostLayer = Layer.mergeAll(
-	Layer.succeed(GameWorkerShadowPort, attachElectronRustShadowFn),
 	Layer.succeed(GameWorkerPerformancePort, (worker) =>
 		Effect.sync(() => {
 			let channel: MessageChannel | undefined;

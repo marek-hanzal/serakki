@@ -63,43 +63,16 @@ host. Run that subset on other supported operating systems when available and
 record unavailable platforms; a local Mac result does not establish Windows or
 Linux behavior. [`TESTING.md`](testing.md) owns test scope and evidence.
 
-## Native Rust engine shadow
+## Native C++ engine
 
-[The Rust engine](../../../engine-rust/README.md) has a pinned toolchain and a single
-Cargo lockfile. The Node-API addon links the same core as the standalone Rust tests.
-Use these commands to prepare and verify it.
+The [C++ engine](../../../engine-cpp/README.md) owns the pinned native core and its
+strict SKB2 byte boundary. Prepare it with `argc cpp-setup`, then use
+`argc cpp-check`, `argc cpp-lint` and `argc cpp-shadow`. `argc cpp-benchmark`
+compares TypeScript and C++ on the common synthetic matrix. Profiling uses
+`argc cpp-profile-prepare` and `argc cpp-profile`.
 
-```bash
-argc rust-setup
-argc rust-check
-argc rust-shadow
-```
-
-`argc rust-build` builds a host addon under `.out/engine-rust/native/`. `argc rust-shadow`
-typechecks the replay entrypoints and compares independent native Rust and TS results
-in Node. Browser builds and the ordinary application check need no Rust toolchain.
-
-Both desktop editions stage the target addon under `.out/desktop/rust/` and package it
-under `Resources/engine/` on macOS or `resources/engine/` on Windows, next to its notices.
-macOS arm64 builds locally. For Windows x64 packaging on macOS, install LLVM and LLD
-(`brew install llvm lld`) and run `argc rust-setup --windows`. On Linux packaging hosts
-put `clang-cl` and `lld-link` on PATH and use the same setup flag. The build uses pinned
-cargo-xwin to prepare the Windows SDK and link the x64 MSVC addon with the static CRT.
-The existing Docker/Wine step consumes the staged Windows artifact. Packaging checks
-the staged and copied bytes before signing.
-
-Packaged desktop sessions start the Rust shadow in a separate Electron utility
-process. The TS Worker remains authoritative and continues if Rust fails.
-Use `argc dev --rust-shadow --project game/serakki` to enable this path for a development
-launch. Relaunch after rebuilding the addon to load a new copy. The
-[Worker shadow contract](../../../src/game-worker-shadow/README.md) owns the replay lifetime.
-
-`argc rust-benchmark` compares TS and the native addon on the fixed synthetic matrix.
-The complete matrix atomically replaces `benchmark/engine.md`. Selected case names
-keep a focused report under `.out/engine-rust/benchmark/`. `argc rust-profile <run-directory>
-<scenario>` samples the frozen native benchmark input and binary in V8. The
-[benchmark contract](../../../engine-rust/README.md#paired-performance-benchmark)
-defines setup, timing, validation and transport coverage.
+The ordinary desktop and browser Worker remain TypeScript-owned until the separate
+primary C++ desktop integration is admitted. No retired addon is packaged.
 
 ## Application builds and infrastructure
 
@@ -153,7 +126,7 @@ Pass a repository-relative file or directory, for example
 `.out/dead-code/scoped.md`. `argc dead-code .` writes the full detail. All runs
 inspect references across the TypeScript application, including Electron, CLI, Worker and tooling
 entrypoints. Tests appear as separate evidence and do not make a production
-symbol live. Rust and its benchmark tooling are outside this analysis.
+symbol live. Native C++ source is outside this analysis; its TypeScript parity and benchmark entrypoints participate.
 
 `argc check` generates the repository-wide overview before its existing checks. Findings
 are advisory. If analysis fails, the report records the failure, `argc check`
@@ -473,7 +446,7 @@ separate; application identity and data-directory ownership are unchanged.
 ### Engine benchmark
 
 Run `argc benchmark` without arguments for the TS reference series, or
-`argc rust-benchmark` for the paired TS/Rust benchmark. Both own the single
+`argc cpp-benchmark` for the paired TS/C++ benchmark. Both own the single
 tracked `benchmark/engine.md`; Git retains previous results. The TS-only utility builds its own
 minified Node runner under `.out/engine-benchmark/`, runs the fixed named scenario
 matrix sequentially in fresh processes, and atomically replaces

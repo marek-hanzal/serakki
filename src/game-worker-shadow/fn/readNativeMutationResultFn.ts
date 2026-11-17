@@ -3,7 +3,7 @@ import { z } from "zod";
 import { match, P } from "ts-pattern";
 import { fromRuntimeItemFn } from "~/game-persistence/fn/fromRuntimeItemFn";
 import { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import type { GameWorkerShadowIntent } from "~/game-worker-shadow/type/GameWorkerShadowIntent";
+import type { NativeGameCommand } from "~/game-worker-shadow/type/NativeGameCommand";
 
 const modificationSchema = z.object({
 	result: z.unknown(),
@@ -24,7 +24,7 @@ const contactSchema = z.object({
 
 /** Normalizes the exact store receipt to the functional core channel, never a reconstructed result. */
 export const readNativeMutationResultFn = (
-	operation: GameWorkerShadowIntent["op"] | "internal.applyReceive",
+	operation: NativeGameCommand["op"] | "internal.applyReceive",
 	receipt: unknown,
 ): Result.Result<unknown, string> => {
 	const modification = modificationSchema.safeParse(receipt);

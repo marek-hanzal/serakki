@@ -64,24 +64,6 @@ describe("C++ numeric wire errors", () => {
 				error,
 			},
 		});
-		const rustError = {
-			code: "invalid-runtime",
-			message: "Rust diagnostic",
-		};
-		expect(
-			NativeCommandReplySchema.parse({
-				sequence: 7,
-				identityCursor: Number.MAX_SAFE_INTEGER,
-				events: [],
-				outcome: {
-					kind: "error",
-					error: rustError,
-				},
-			}).outcome,
-		).toEqual({
-			kind: "error",
-			error: rustError,
-		});
 	});
 
 	it("rejects unknown numeric identities and string or wrapped C++ error payloads", () => {

@@ -4,46 +4,15 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
-import { RuntimeStoreObservationFx } from "~/game-runtime/context/RuntimeStoreObservationFx";
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { protectGameWorkerCommitFx } from "~/game-worker/fx/protectGameWorkerCommitFx";
 
 describe("Worker protected commit admission", () => {
 	it.effect("assigns the admitted canonical draft before delivering interruption", () => {
-		let observing = false;
-		let readCanonicalFn: (() => CommittedTransitionSchema.Type) | undefined;
-		let observedNext: CommittedTransitionSchema.Type | undefined;
-		let observedCanonical: CommittedTransitionSchema.Type | undefined;
-		let committedCalls = 0;
-		let failedCalls = 0;
-		const observation: RuntimeStoreObservationFx.Service = {
-			beginFx: () =>
-				Effect.gen(function* () {
-					if (!observing)
-						return {
-							kind: "inactive",
-						} as const;
-					return {
-						kind: "active",
-						committedFn: (next) => {
-							committedCalls += 1;
-							observedNext = next;
-							observedCanonical = readCanonicalFn?.();
-							throw new Error("Experimental commit observer failed");
-						},
-						failedFn: () => {
-							failedCalls += 1;
-						},
-					} satisfies RuntimeStoreObservationFx.Attempt;
-				}),
-		};
 		return Effect.gen(function* () {
 			yield* startFx();
 			const store = yield* RuntimeStoreFx;
-			readCanonicalFn = store.readUnsafeFn;
-			observing = true;
 			const before = store.readUnsafeFn();
 			const entered = yield* Deferred.make<void>();
 			const release = yield* Deferred.make<void>();
@@ -74,40 +43,17 @@ describe("Worker protected commit admission", () => {
 			expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
 			expect(store.readUnsafeFn().runtime.entrySeen).toBe(true);
 			expect(store.readUnsafeFn().sequence).toBe(before.sequence + 1);
-			expect(committedCalls).toBe(1);
-			expect(failedCalls).toBe(0);
-			expect(observedNext).toBe(store.readUnsafeFn());
-			expect(observedCanonical).toBe(observedNext);
 		}).pipe(
 			Effect.provide(
 				GameRuntimeLayerFx({
 					config: prepareGameConfigFn(createJobTestConfig()),
 				}),
 			),
-			Effect.provideService(RuntimeStoreObservationFx, observation),
 		);
 	});
 	it.effect(
 		"checks cancellation under the canonical lock, before any candidate update can run",
 		() => {
-			const began: CommittedTransitionSchema.Type[] = [];
-			let committedCalls = 0;
-			let failedCalls = 0;
-			const observation: RuntimeStoreObservationFx.Service = {
-				beginFx: (before) =>
-					Effect.gen(function* () {
-						began.push(before);
-						return {
-							kind: "active",
-							committedFn: () => {
-								committedCalls += 1;
-							},
-							failedFn: () => {
-								failedCalls += 1;
-							},
-						} satisfies RuntimeStoreObservationFx.Attempt;
-					}),
-			};
 			return Effect.gen(function* () {
 				const store = yield* RuntimeStoreFx;
 				const entered = yield* Deferred.make<void>();
@@ -124,8 +70,6 @@ describe("Worker protected commit admission", () => {
 					),
 				);
 				yield* Deferred.await(entered);
-				expect(began).toHaveLength(1);
-				expect(committedCalls).toBe(0);
 				let cancelled = false;
 				let protectedCalls = 0;
 				let updates = 0;
@@ -158,65 +102,13 @@ describe("Worker protected commit admission", () => {
 				expect(protectedCalls).toBe(1);
 				expect(updates).toBe(0);
 				expect((yield* store.read).sequence).toBe(0);
-				expect(began).toHaveLength(1);
-				expect(committedCalls).toBe(1);
-				expect(failedCalls).toBe(0);
 			}).pipe(
 				Effect.provide(
 					GameRuntimeLayerFx({
 						config: prepareGameConfigFn(createJobTestConfig()),
 					}),
 				),
-				Effect.provideService(RuntimeStoreObservationFx, observation),
 			);
 		},
 	);
-	// The observer is a new failure callback inside the canonical boundary; existing cancellation
-	// proofs do not establish that its defect preserves the primary typed Cause unchanged.
-	it.effect("preserves the primary failure Cause when its observer throws", () => {
-		const primary = {
-			_tag: "PrimaryFailure",
-		} as const;
-		const primaryCause = Cause.fail(primary);
-		let observedCause: Cause.Cause<unknown> | undefined;
-		let committedCalls = 0;
-		const observation: RuntimeStoreObservationFx.Service = {
-			beginFx: () =>
-				Effect.gen(function* () {
-					return {
-						kind: "active",
-						committedFn: () => {
-							committedCalls += 1;
-						},
-						failedFn: (cause) => {
-							observedCause = cause;
-							throw new Error("Experimental failure observer failed");
-						},
-					} satisfies RuntimeStoreObservationFx.Attempt;
-				}),
-		};
-		return Effect.gen(function* () {
-			const store = yield* RuntimeStoreFx;
-			const before = store.readUnsafeFn();
-			const exit = yield* protectGameWorkerCommitFx(
-				RuntimeStoreFx.pipe(
-					Effect.flatMap((currentStore) =>
-						currentStore.modifyEffectFx(() => Effect.failCause(primaryCause)),
-					),
-				),
-				() => true,
-			).pipe(Effect.exit);
-			expect(Exit.isFailure(exit) && exit.cause).toBe(primaryCause);
-			expect(observedCause).toBe(primaryCause);
-			expect(committedCalls).toBe(0);
-			expect(store.readUnsafeFn()).toBe(before);
-		}).pipe(
-			Effect.provide(
-				GameRuntimeLayerFx({
-					config: prepareGameConfigFn(createJobTestConfig()),
-				}),
-			),
-			Effect.provideService(RuntimeStoreObservationFx, observation),
-		);
-	});
 });

@@ -40,8 +40,7 @@ RNG, issued identities and publication must match the reference.
 The addon declares `wireFormat: "serakki-binary-2"`. Configuration, constructor
 input, commands, command replies, snapshots, diagnostics and explicit inspection
 all use this one binary protocol. A binding selects its encoder and decoder once;
-malformed bytes are rejected without another format attempt. Rust keeps its
-independent JSON contract.
+malformed bytes are rejected without another format attempt. No other native transport format is admitted.
 
 SKB2 starts with the little-endian `SKB2` magic and one explicit payload kind.
 Kind 0 contains tagged values (null, boolean, finite float64, UTF-8 string, array,
@@ -333,5 +332,5 @@ path has independent focused evidence.
 
 The standalone native exception to immutable whole-world candidate rebuilding is
 recorded in [architecture.md](../wiki/_internal/engineering/architecture.md#runtime).
-It applies only to this closed World. TS/Rust APIs and their existing validation
+It applies only to this closed World. TS APIs and their existing validation
 guarantees remain independently owned.

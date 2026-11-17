@@ -10,7 +10,6 @@ import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 import { protectGameWorkerCommitFx } from "~/game-worker/fx/protectGameWorkerCommitFx";
-import { GameWorkerShadowIntentFx } from "~/game-worker-shadow/context/GameWorkerShadowIntentFx";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
@@ -98,14 +97,7 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 			return hold === null
 				? Effect.void
 				: session
-						.runFx(
-							releaseItemHoldFx(hold).pipe(
-								Effect.provideService(GameWorkerShadowIntentFx, {
-									op: "interaction.release",
-									payload: hold,
-								}),
-							),
-						)
+						.runFx(releaseItemHoldFx(hold))
 						.pipe(Effect.catchTag("GameSessionNotRunningError", () => Effect.void));
 		});
 	const releaseFn = (value: Interaction) =>
@@ -177,14 +169,7 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 					location: source.location,
 				};
 				const hold = yield* restoreFx(
-					session.runFx(
-						protectGameWorkerCommitFx(holdItemFx(reference), onCommitFn).pipe(
-							Effect.provideService(GameWorkerShadowIntentFx, {
-								op: "interaction.hold",
-								payload: reference,
-							}),
-						),
-					),
+					session.runFx(protectGameWorkerCommitFx(holdItemFx(reference), onCommitFn)),
 				).pipe(Effect.onError(() => Effect.sync(() => cancelFn(value.id))));
 				value.hold = hold;
 				if (
@@ -210,14 +195,7 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 		dirtyFn();
 	};
 	const executeDropFx = (command: DropItemCommand, onCommitFn: () => boolean) =>
-		session.runFx(
-			protectGameWorkerCommitFx(dropItemFx(command), onCommitFn).pipe(
-				Effect.provideService(GameWorkerShadowIntentFx, {
-					op: "interaction.drop",
-					payload: command,
-				}),
-			),
-		);
+		session.runFx(protectGameWorkerCommitFx(dropItemFx(command), onCommitFn));
 	const executeFx = (
 		payload: GameWorkerProtocolSchema.InteractionExecution,
 		onCommitFn: () => boolean,

@@ -7,9 +7,8 @@ tutorial and public Board demos on both browser and Electron hosts.
 
 The [protocol schema](schema/GameWorkerProtocolSchema.ts) is the exact wire contract.
 Its plain objects, arrays, scalar IDs and finite errors carry no Effect, closure,
-class instance, hydrated Item or Runtime. The native Rust shadow replays TS observations
-through a private port and leaves this client protocol and its UI bindings intact.
-The current TypeScript server may use Effect internally. The host-facing
+class instance, hydrated Item or Runtime. The current TypeScript server may use
+Effect internally. The host-facing
 [client](type/GameWorkerClient.ts) exposes Promises and subscriptions; UI may wrap it
 with [requestGameWorkerFx](fx/requestGameWorkerFx.ts) and existing Atoms.
 

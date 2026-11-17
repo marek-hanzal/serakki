@@ -44,6 +44,7 @@ module.exports = {
 					"^infra/build[.]mjs$",
 					"^src/serakki-utils/serakki-utils[.]ts$",
 					"^src/serakki-utils/engineBenchmark[.]node[.]ts$",
+					"^engine-cpp/(?:shadow-runner|benchmark-runner|benchmark-kernel)[.]ts$",
 					"^src/site-build/main[.]ts$",
 					"^src/web-deployment/script/build[.]ts$",
 					"^src/application-build/script/build[.]ts$",
@@ -118,10 +119,6 @@ module.exports = {
 			from: {},
 			to: {
 				couldNotResolve: true,
-				pathNot: [
-					// Declared in Rust shadow's rust-shadow.d.ts and supplied by rustShadowPlugin.
-					"^virtual:serakki-rust-shadow$",
-				],
 			},
 		},
 		{

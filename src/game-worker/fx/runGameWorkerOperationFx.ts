@@ -25,7 +25,6 @@ import { setGameTimeFx } from "~/game-cheat/fx/setGameTimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
-import { GameWorkerShadowIntentFx } from "~/game-worker-shadow/context/GameWorkerShadowIntentFx";
 
 export namespace runGameWorkerOperationFx {
 	export type Operation = Exclude<
@@ -503,7 +502,6 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 	return yield* session
 		.runFx(
 			protectGameWorkerCommitFx(operationFx, onCommitFn).pipe(
-				Effect.provideService(GameWorkerShadowIntentFx, operation),
 				Effect.provideService(RuntimeFx, {
 					read: Effect.succeed(runtime),
 				}),

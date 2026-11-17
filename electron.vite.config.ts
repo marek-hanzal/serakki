@@ -34,7 +34,6 @@ export default defineConfig({
 				],
 				input: {
 					index: resolve("electron/main/index.ts"),
-					"rust-shadow": resolve("electron/utility/rust-shadow.ts"),
 					"cli/serakki": resolve("src/serakki-cli/serakki.ts"),
 					build: resolve("src/application-build/constant/SerakkiBuild.ts"),
 				},

@@ -13,7 +13,6 @@
 		"**/*.test.tsx",
 		"**/*.d.ts",
 		"**/_route.ts",
-		"**/resources/NAPI-RS-LICENSE.txt",
 		"**/node_modules/**",
 		"**/dist/**"
 	],
