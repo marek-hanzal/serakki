@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794877902136,
+	"revision": 1794924239428,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -61191,7 +61191,29 @@
 				},
 				"conditions": [],
 				"description": "The stone canary sits beside the lantern. The cage shines more warmly now. Lift the canary out whenever you like. Still no song.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
 				"keywords": "Abandoned Mine Stone Canary Cage Lantern",
+				"lighting": {
+					"occlusionColor": "#241B30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFD28A",
+						"falloff": "physical",
+						"intensity": 0.45,
+						"itemTint": {
+							"color": "#FFD28A",
+							"strength": 0.7
+						},
+						"radius": 2.2,
+						"saturation": 1
+					}
+				},
 				"title": "Occupied Canary Cage",
 				"trigger": "open",
 				"ui": "detail",
@@ -87291,6 +87313,538 @@
 				"trigger": "open",
 				"ui": "detail",
 				"uid": "8b1eeb69-72fd-48d3-9f65-1f22885fcacc"
+			},
+			"18f94e43-8264-42bf-bc43-9fe8f85c97a4": {
+				"artwork": {
+					"materialUid": "e6265b96-234f-48f9-a817-7ee70f65ff3a",
+					"scale": 0.6
+				},
+				"conditions": [
+					{
+						"root": {
+							"min": 1,
+							"not": false,
+							"query": {
+								"distance": "any",
+								"selector": {
+									"itemUid": "a05a94be-56c0-493d-8391-a9dfa19d9dfd",
+									"type": "item"
+								}
+							},
+							"type": "range"
+						},
+						"title": "Circuit switched on",
+						"uid": "741af885-f858-447e-a417-d4ad8d851bf6"
+					}
+				],
+				"description": "A guarded electric lamp controlled by the switch in this room.",
+				"groups": [],
+				"interval": [
+					{
+						"available": "741af885-f858-447e-a417-d4ad8d851bf6",
+						"intervalMs": 100,
+						"outcome": [
+							{
+								"itemUid": "c0622ee5-eb1a-4532-9d76-1d1b7a18cc26",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "39f371e9-104f-4fa3-ac09-9be287ee3241"
+					}
+				],
+				"lighting": {
+					"occlusionColor": "#302A30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Mine Electric Bulkhead SW Off",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "18f94e43-8264-42bf-bc43-9fe8f85c97a4"
+			},
+			"c0622ee5-eb1a-4532-9d76-1d1b7a18cc26": {
+				"artwork": {
+					"materialUid": "21f8d58b-746b-4dac-8c55-723259cdadef",
+					"scale": 0.6
+				},
+				"conditions": [
+					{
+						"root": {
+							"max": 0,
+							"not": false,
+							"query": {
+								"distance": "any",
+								"selector": {
+									"itemUid": "a05a94be-56c0-493d-8391-a9dfa19d9dfd",
+									"type": "item"
+								}
+							},
+							"type": "range"
+						},
+						"title": "Circuit switched off",
+						"uid": "2d55c52b-1d65-472a-9a50-3a4053b9dcfd"
+					}
+				],
+				"description": "A guarded electric lamp controlled by the switch in this room.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
+				"interval": [
+					{
+						"available": "2d55c52b-1d65-472a-9a50-3a4053b9dcfd",
+						"intervalMs": 100,
+						"outcome": [
+							{
+								"itemUid": "18f94e43-8264-42bf-bc43-9fe8f85c97a4",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "3a43aed3-8ce3-4bc8-8034-6c392303f445"
+					}
+				],
+				"lighting": {
+					"occlusionColor": "#302A30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFE3AC",
+						"falloff": "soft",
+						"intensity": 2,
+						"itemTint": {
+							"color": "#FFE3AC",
+							"strength": 1
+						},
+						"radius": 3,
+						"saturation": 0.85
+					}
+				},
+				"title": "Mine Electric Bulkhead SW On",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "c0622ee5-eb1a-4532-9d76-1d1b7a18cc26"
+			},
+			"694e7959-d837-4097-b3d5-1f34c5834302": {
+				"artwork": {
+					"materialUid": "1d6f97fb-7435-49b0-92d2-c617f4a2fc60",
+					"scale": 0.6
+				},
+				"conditions": [
+					{
+						"root": {
+							"min": 1,
+							"not": false,
+							"query": {
+								"distance": "any",
+								"selector": {
+									"itemUid": "a05a94be-56c0-493d-8391-a9dfa19d9dfd",
+									"type": "item"
+								}
+							},
+							"type": "range"
+						},
+						"title": "Circuit switched on",
+						"uid": "8261297f-91c8-4571-89ef-f342940e9139"
+					}
+				],
+				"description": "A guarded electric lamp controlled by the switch in this room.",
+				"groups": [],
+				"interval": [
+					{
+						"available": "8261297f-91c8-4571-89ef-f342940e9139",
+						"intervalMs": 100,
+						"outcome": [
+							{
+								"itemUid": "d2569ec2-f293-4e58-84c5-2f7682db4049",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "1a965db0-656d-431a-9bea-9ca6afb4e954"
+					}
+				],
+				"lighting": {
+					"occlusionColor": "#302A30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Mine Electric Bulkhead SE Off",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "694e7959-d837-4097-b3d5-1f34c5834302"
+			},
+			"d2569ec2-f293-4e58-84c5-2f7682db4049": {
+				"artwork": {
+					"materialUid": "12be2863-0908-43f0-b2ca-6f6dcdd2bb58",
+					"scale": 0.6
+				},
+				"conditions": [
+					{
+						"root": {
+							"max": 0,
+							"not": false,
+							"query": {
+								"distance": "any",
+								"selector": {
+									"itemUid": "a05a94be-56c0-493d-8391-a9dfa19d9dfd",
+									"type": "item"
+								}
+							},
+							"type": "range"
+						},
+						"title": "Circuit switched off",
+						"uid": "beb0f751-a993-4fd3-87e0-6cb5c783cfa7"
+					}
+				],
+				"description": "A guarded electric lamp controlled by the switch in this room.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
+				"interval": [
+					{
+						"available": "beb0f751-a993-4fd3-87e0-6cb5c783cfa7",
+						"intervalMs": 100,
+						"outcome": [
+							{
+								"itemUid": "694e7959-d837-4097-b3d5-1f34c5834302",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "db6f50af-a4d2-4e73-9bf2-b8bbfbc9de26"
+					}
+				],
+				"lighting": {
+					"occlusionColor": "#302A30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFE3AC",
+						"falloff": "soft",
+						"intensity": 2,
+						"itemTint": {
+							"color": "#FFE3AC",
+							"strength": 1
+						},
+						"radius": 3,
+						"saturation": 0.85
+					}
+				},
+				"title": "Mine Electric Bulkhead SE On",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "d2569ec2-f293-4e58-84c5-2f7682db4049"
+			},
+			"caa1dea1-8e8d-438c-9e53-27f4e496498e": {
+				"artwork": {
+					"materialUid": "6e951465-981d-4047-99be-fa4475aafc81",
+					"scale": 0.6
+				},
+				"conditions": [
+					{
+						"root": {
+							"min": 1,
+							"not": false,
+							"query": {
+								"distance": "any",
+								"selector": {
+									"itemUid": "a05a94be-56c0-493d-8391-a9dfa19d9dfd",
+									"type": "item"
+								}
+							},
+							"type": "range"
+						},
+						"title": "Circuit switched on",
+						"uid": "301c1068-9396-4a16-9919-73f106000aff"
+					}
+				],
+				"description": "A guarded electric lamp controlled by the switch in this room.",
+				"groups": [],
+				"interval": [
+					{
+						"available": "301c1068-9396-4a16-9919-73f106000aff",
+						"intervalMs": 100,
+						"outcome": [
+							{
+								"itemUid": "d022bf41-fbef-4679-b72d-45aaaa518b3d",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "973933aa-a7b2-41fb-bb36-03179476b341"
+					}
+				],
+				"lighting": {
+					"occlusionColor": "#302A30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Mine Electric Bulkhead NW Off",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "caa1dea1-8e8d-438c-9e53-27f4e496498e"
+			},
+			"d022bf41-fbef-4679-b72d-45aaaa518b3d": {
+				"artwork": {
+					"materialUid": "32e4aa76-bafe-46bc-8efc-88f120630449",
+					"scale": 0.6
+				},
+				"conditions": [
+					{
+						"root": {
+							"max": 0,
+							"not": false,
+							"query": {
+								"distance": "any",
+								"selector": {
+									"itemUid": "a05a94be-56c0-493d-8391-a9dfa19d9dfd",
+									"type": "item"
+								}
+							},
+							"type": "range"
+						},
+						"title": "Circuit switched off",
+						"uid": "4a82fe1a-5a63-4e18-9adc-535c4a621bb8"
+					}
+				],
+				"description": "A guarded electric lamp controlled by the switch in this room.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
+				"interval": [
+					{
+						"available": "4a82fe1a-5a63-4e18-9adc-535c4a621bb8",
+						"intervalMs": 100,
+						"outcome": [
+							{
+								"itemUid": "caa1dea1-8e8d-438c-9e53-27f4e496498e",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "72a2c62f-ec8c-4d91-8b3a-13150d2ea150"
+					}
+				],
+				"lighting": {
+					"occlusionColor": "#302A30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFE3AC",
+						"falloff": "soft",
+						"intensity": 2,
+						"itemTint": {
+							"color": "#FFE3AC",
+							"strength": 1
+						},
+						"radius": 3,
+						"saturation": 0.85
+					}
+				},
+				"title": "Mine Electric Bulkhead NW On",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "d022bf41-fbef-4679-b72d-45aaaa518b3d"
+			},
+			"486ae37f-0665-4cea-a50d-2bc323700cea": {
+				"artwork": {
+					"materialUid": "e11aa1ce-1b98-4354-ae36-a604c8173f34",
+					"scale": 0.6
+				},
+				"conditions": [
+					{
+						"root": {
+							"min": 1,
+							"not": false,
+							"query": {
+								"distance": "any",
+								"selector": {
+									"itemUid": "a05a94be-56c0-493d-8391-a9dfa19d9dfd",
+									"type": "item"
+								}
+							},
+							"type": "range"
+						},
+						"title": "Circuit switched on",
+						"uid": "928ba1b9-590d-43ff-8c96-d55b94b25db1"
+					}
+				],
+				"description": "A guarded electric lamp controlled by the switch in this room.",
+				"groups": [],
+				"interval": [
+					{
+						"available": "928ba1b9-590d-43ff-8c96-d55b94b25db1",
+						"intervalMs": 100,
+						"outcome": [
+							{
+								"itemUid": "b2c91538-8337-48bb-b52e-4eebfae4321e",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "d824e57b-50e1-43b3-afff-b32314e8c421"
+					}
+				],
+				"lighting": {
+					"occlusionColor": "#302A30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Mine Electric Bulkhead NE Off",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "486ae37f-0665-4cea-a50d-2bc323700cea"
+			},
+			"b2c91538-8337-48bb-b52e-4eebfae4321e": {
+				"artwork": {
+					"materialUid": "c23a735b-ba6f-44bb-8dad-dc1d58ff7369",
+					"scale": 0.6
+				},
+				"conditions": [
+					{
+						"root": {
+							"max": 0,
+							"not": false,
+							"query": {
+								"distance": "any",
+								"selector": {
+									"itemUid": "a05a94be-56c0-493d-8391-a9dfa19d9dfd",
+									"type": "item"
+								}
+							},
+							"type": "range"
+						},
+						"title": "Circuit switched off",
+						"uid": "ebf43220-e790-4ba2-920f-a6bdfd0c205b"
+					}
+				],
+				"description": "A guarded electric lamp controlled by the switch in this room.",
+				"groups": [
+					"ffc84833-1168-5b15-bdbf-e437427f695f"
+				],
+				"interval": [
+					{
+						"available": "ebf43220-e790-4ba2-920f-a6bdfd0c205b",
+						"intervalMs": 100,
+						"outcome": [
+							{
+								"itemUid": "486ae37f-0665-4cea-a50d-2bc323700cea",
+								"type": "replace"
+							}
+						],
+						"type": "sequence",
+						"uid": "595742d1-0cac-4054-b0dc-e1f0f336ce4b"
+					}
+				],
+				"lighting": {
+					"occlusionColor": "#302A30",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					},
+					"source": {
+						"color": "#FFE3AC",
+						"falloff": "soft",
+						"intensity": 2,
+						"itemTint": {
+							"color": "#FFE3AC",
+							"strength": 1
+						},
+						"radius": 3,
+						"saturation": 0.85
+					}
+				},
+				"title": "Mine Electric Bulkhead NE On",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "b2c91538-8337-48bb-b52e-4eebfae4321e"
+			},
+			"e1485978-c253-4c40-9447-23dd2debf069": {
+				"artwork": {
+					"materialUid": "dd6d577b-20c3-4931-9ba5-edf57bfb3d1f",
+					"scale": 0.43
+				},
+				"conditions": [],
+				"description": "Click to turn on the four pithead electric lamps.",
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "a05a94be-56c0-493d-8391-a9dfa19d9dfd",
+										"type": "replace"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Turn On The Pithead Lights",
+							"ui": "simple",
+							"uid": "d891c9db-0ea8-4837-b05a-87e129d55201"
+						}
+					]
+				},
+				"title": "Mine Lighting Switch Off",
+				"trigger": "action",
+				"ui": "action",
+				"uid": "e1485978-c253-4c40-9447-23dd2debf069"
+			},
+			"a05a94be-56c0-493d-8391-a9dfa19d9dfd": {
+				"artwork": {
+					"materialUid": "ed4ed606-113c-487a-91b8-b466e7691420",
+					"scale": 0.43
+				},
+				"conditions": [],
+				"description": "Click to turn off the four pithead electric lamps.",
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "e1485978-c253-4c40-9447-23dd2debf069",
+										"type": "replace"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Turn Off The Pithead Lights",
+							"ui": "simple",
+							"uid": "4e377323-917a-47dd-a0c8-ee53ac5c8b86"
+						}
+					]
+				},
+				"title": "Mine Lighting Switch On",
+				"trigger": "action",
+				"ui": "action",
+				"uid": "a05a94be-56c0-493d-8391-a9dfa19d9dfd"
 			}
 		},
 		"materials": [
@@ -87892,16 +88446,33 @@
 				"artworkUid": "axwdcpbdlme6di6nu22dwcv1",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.958984375,
+						"bottom": 0.9609375,
 						"left": 0.1796875,
-						"right": 0.822265625,
-						"top": 0.03515625
+						"right": 0.8203125,
+						"top": 0.033203125
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "7bee6173-e578-499f-af6f-7c3ee4dafb58",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "0d46b854-8075-4547-8860-01559e594bcc",
+					"influence": 1,
+					"strength": 1.5
+				},
+				"roughness": {
+					"artworkUid": "c9eca957-2251-46f9-b64d-8da2d7bfff6d",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "195fa04b-9576-4d98-949e-cfb78d66a474",
+					"factor": 0.65
 				},
 				"title": "Blasting Machine",
 				"uid": "071be733-6a3e-4cab-b52b-b4257a0ad7a0"
@@ -88065,14 +88636,18 @@
 				"artworkUid": "xr4z1guk28cwm8ggfltrk7x7",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.984375,
-						"left": 0.095703125,
-						"right": 0.794921875,
-						"top": 0.01953125
+						"bottom": 0.990234375,
+						"left": 0.091796875,
+						"right": 0.96484375,
+						"top": 0.01171875
 					},
 					"bloom": {
 						"height": 142,
 						"width": 142
+					},
+					"glowBloom": {
+						"height": 146,
+						"width": 146
 					},
 					"mask": {
 						"height": 512,
@@ -88081,13 +88656,49 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "xr4z1guk28cwm8ggfltrk7x7",
+					"artworkUid": "71077145-57c5-413c-ba21-586eead21e55",
 					"bloom": {
 						"intensity": 0.7,
 						"radius": 0.05
 					},
 					"color": "#FFD28A",
 					"intensity": 0.7
+				},
+				"glow": {
+					"artworkUid": "71077145-57c5-413c-ba21-586eead21e55",
+					"bloom": {
+						"intensity": 0.65,
+						"radius": 0.065
+					},
+					"color": "#FFD28A",
+					"intensity": 0.35,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
+				},
+				"metallic": {
+					"artworkUid": "23f2606e-79e1-4461-bca3-3f3c18b63084",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "b6803171-2b22-4980-9ecb-9d1611312ec9",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "e31e2a67-202d-40cb-a6dd-dc6510f9a00f",
+					"factor": 1
+				},
+				"selfLight": {
+					"strength": 1.2,
+					"x": 0.262,
+					"y": 0.505
+				},
+				"specular": {
+					"artworkUid": "01f29df6-29ae-456b-b395-e65c37411d5b",
+					"factor": 0.65
 				},
 				"title": "Occupied Canary Cage",
 				"uid": "08c33471-80f3-400b-a51a-cc901aa2e044"
@@ -88969,7 +89580,7 @@
 					"alphaBounds": {
 						"bottom": 0.890625,
 						"left": 0.109375,
-						"right": 0.892578125,
+						"right": 0.890625,
 						"top": 0.244140625
 					},
 					"mask": {
@@ -89085,9 +89696,9 @@
 				"artworkUid": "55acaf4f-593a-4b23-b916-0a39bf5dfa0a",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.81640625,
+						"bottom": 0.814453125,
 						"left": 0.037109375,
-						"right": 0.9453125,
+						"right": 0.943359375,
 						"top": 0.21875
 					},
 					"mask": {
@@ -89448,16 +90059,32 @@
 				"artworkUid": "wykxxh2xwomfvm99e3ua1azv",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.888671875,
-						"left": 0.1796875,
-						"right": 0.8125,
-						"top": 0.16796875
+						"bottom": 0.890625,
+						"left": 0.17578125,
+						"right": 0.80859375,
+						"top": 0.1640625
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "c7bd902c-9133-4297-bd3b-872e4a4f0c8b",
+					"influence": 1,
+					"strength": 1.35
+				},
+				"roughness": {
+					"artworkUid": "13a8dc59-4e2f-4217-99b5-438607a9f0f3",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "41df24e7-1e30-4666-a12f-69a2c3885853",
+					"factor": 0.65
 				},
 				"title": "Stone Canary",
 				"uid": "18f2f58b-a67a-4309-907b-e3c65b38f2d0"
@@ -89678,10 +90305,10 @@
 				"artworkUid": "u9b8fiv3ungxqe5bnqk767iu",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.95703125,
-						"left": 0.033203125,
-						"right": 0.978515625,
-						"top": 0.083984375
+						"bottom": 0.890625,
+						"left": 0.044921875,
+						"right": 0.951171875,
+						"top": 0.111328125
 					},
 					"mask": {
 						"height": 512,
@@ -89689,7 +90316,31 @@
 						"width": 512
 					}
 				},
+				"metallic": {
+					"artworkUid": "7349bb5d-34ab-476d-9a7a-1bcbebea59ab",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "e11d271a-df94-4223-88e0-30a49d4958c8",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "f1aea196-fad6-40ec-afa9-84e23df9d60f",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "7eaf53d1-f34d-406e-b98c-29c44a878c98",
+					"factor": 0.65
+				},
 				"title": "Mineral Specimen Crate",
+				"translucency": {
+					"artworkUid": "eae8b80f-2d57-43c0-9462-0bf526fd4bee",
+					"density": 1.6,
+					"radius": 0.012,
+					"strength": 3.2,
+					"thicknessArtworkUid": "01c9ba8f-8ccc-450d-bef3-a809f31fb976"
+				},
 				"uid": "1cfa7487-3801-4da3-b66d-1cecad1c088b"
 			},
 			{
@@ -89731,10 +90382,10 @@
 				"artworkUid": "d26yckf3wd6z9d7t7rxywxhk",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.986328125,
-						"left": 0.095703125,
+						"bottom": 0.98828125,
+						"left": 0.091796875,
 						"right": 0.962890625,
-						"top": 0.017578125
+						"top": 0.013671875
 					},
 					"bloom": {
 						"height": 142,
@@ -89747,13 +90398,30 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "d26yckf3wd6z9d7t7rxywxhk",
+					"artworkUid": "e487f034-185a-470a-af1e-76e47ea4e2d4",
 					"bloom": {
 						"intensity": 0.26,
 						"radius": 0.05
 					},
 					"color": "#FFD28A",
 					"intensity": 0.26
+				},
+				"metallic": {
+					"artworkUid": "b2ae518d-fb1a-471e-b1cb-c587686a50d8",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "9da0f55d-978c-4b89-bc4f-646cee0d57e2",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "97adb389-3331-4be7-90c5-3553d2095419",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "a7768915-6193-456c-a8fb-914705aa62bc",
+					"factor": 0.65
 				},
 				"title": "Open Empty Canary Cage",
 				"uid": "1dd9831c-54e5-4866-98d7-e36b1674488d"
@@ -90597,7 +91265,7 @@
 				"normal": {
 					"artworkUid": "235f488d-c108-4019-a846-3bb27a0c9b3a",
 					"influence": 1,
-					"strength": 2
+					"strength": 1
 				},
 				"roughness": {
 					"artworkUid": "7d0f774f-fa12-4c77-972c-4c74f734d825",
@@ -93460,6 +94128,11 @@
 						"width": 512
 					}
 				},
+				"normal": {
+					"artworkUid": "46af06cf-d8e0-4f61-ae33-d4b63a8ee830",
+					"influence": 1,
+					"strength": 1
+				},
 				"title": "Flowering Root Bench",
 				"uid": "43f79273-b946-4203-a633-a96e0e9fe1a9"
 			},
@@ -94565,16 +95238,33 @@
 				"artworkUid": "zd9xgcsm3wrsvtcb4sy7jb76",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.984375,
-						"left": 0.021484375,
-						"right": 0.984375,
-						"top": 0.068359375
+						"bottom": 0.953125,
+						"left": 0.029296875,
+						"right": 0.96484375,
+						"top": 0.06640625
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "7beec4ca-b123-4ba2-9b23-f6d301f500d7",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "8af64270-bd4c-4796-af4a-bd21ad16f8e4",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "f1a4b753-c3e4-4c99-97dd-7e596e132668",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "cd1e6a79-f705-437f-ba20-147a1c0dbcaf",
+					"factor": 0.65
 				},
 				"title": "Stoneworkers Workbench With Dusty Carving",
 				"uid": "5347b312-cd4a-4729-a551-a615b54cd36b"
@@ -94636,9 +95326,9 @@
 				"artworkUid": "mlstcousr7fc0ah4nry9x4kk",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.91015625,
-						"left": 0.03125,
-						"right": 0.986328125,
+						"bottom": 0.861328125,
+						"left": 0.056640625,
+						"right": 0.9609375,
 						"top": 0.068359375
 					},
 					"mask": {
@@ -94646,6 +95336,23 @@
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "4dc6c0eb-f378-4ebb-96bc-06ab85a2d0e8",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "f7f7dedc-c8a1-4145-be02-aaf0ca3103c3",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "6e861feb-f009-4aae-85f7-63664fc6ed8d",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "9c2c0e47-d864-46ce-8f44-0febe5453260",
+					"factor": 0.65
 				},
 				"title": "Supply Cart Timber And Fossil",
 				"uid": "55b43440-646c-49fc-85ff-0bf5d3be88d5"
@@ -94754,7 +95461,7 @@
 						"bottom": 0.890625,
 						"left": 0.09375,
 						"right": 0.904296875,
-						"top": 0.44921875
+						"top": 0.451171875
 					},
 					"mask": {
 						"height": 512,
@@ -95636,7 +96343,7 @@
 					"alphaBounds": {
 						"bottom": 0.908203125,
 						"left": 0.037109375,
-						"right": 0.958984375,
+						"right": 0.962890625,
 						"top": 0.068359375
 					},
 					"mask": {
@@ -96001,8 +96708,8 @@
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.8828125,
-						"left": 0.02734375,
-						"right": 0.974609375,
+						"left": 0.029296875,
+						"right": 0.970703125,
 						"top": 0.12109375
 					},
 					"mask": {
@@ -96294,16 +97001,33 @@
 				"artworkUid": "csmpncre20dprn5bgqwix3a9",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.962890625,
-						"left": 0.025390625,
-						"right": 0.98046875,
-						"top": 0.087890625
+						"bottom": 0.953125,
+						"left": 0.029296875,
+						"right": 0.96484375,
+						"top": 0.06640625
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "f99d7539-e5bf-4b7a-82b5-a001457605c5",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "73f7b1c5-76b3-4c51-ac81-ff8776644b87",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "f981f43e-a306-4d7e-84c7-b064d775f431",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "f69b0ebb-9dc9-44c3-98fb-30bdd6558170",
+					"factor": 0.65
 				},
 				"title": "Stoneworkers Workbench With Stone Slab",
 				"uid": "67b8c16e-a4c3-46fe-a0db-e94353f4d57f"
@@ -97139,16 +97863,33 @@
 				"artworkUid": "vmu4egle9khbblvg4u5r3c0f",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.94921875,
-						"left": 0.0234375,
-						"right": 0.986328125,
-						"top": 0.12109375
+						"bottom": 0.833984375,
+						"left": 0.025390625,
+						"right": 0.974609375,
+						"top": 0.232421875
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "e85d522c-566f-45fd-a72e-c00e3e6f9a71",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "64694281-cf46-4350-afe0-968775f04669",
+					"influence": 1,
+					"strength": 1.5
+				},
+				"roughness": {
+					"artworkUid": "a577138e-7653-41e5-993b-8f56fa7512fc",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "320dc72f-374e-433e-a039-7177c3a98e91",
+					"factor": 0.65
 				},
 				"title": "Weathered Track Section",
 				"uid": "70aedee9-ad07-432e-8fd8-2c7f63fe20ae"
@@ -97736,16 +98477,33 @@
 				"artworkUid": "piyj6540hyfj9lzbjwwfxlma",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.857421875,
+						"bottom": 0.859375,
 						"left": 0.056640625,
-						"right": 0.9609375,
-						"top": 0.130859375
+						"right": 0.958984375,
+						"top": 0.126953125
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "3a947f7c-fde1-4ed0-ab74-26179ecabd5b",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "75ae4e7f-81d1-47bc-b62a-b3608fc4f9c1",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "09977f8b-94ad-42e1-9759-91b43337f1da",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "32122235-93cd-4486-9611-61ae1c36edca",
+					"factor": 0.65
 				},
 				"title": "Abandoned Ore Cart",
 				"uid": "769a60a5-e78b-4f5d-adef-04533f67bd08"
@@ -101904,16 +102662,33 @@
 				"artworkUid": "vr2byn09vu4z7jcij45l6r0j",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.857421875,
+						"bottom": 0.865234375,
 						"left": 0.015625,
-						"right": 0.98828125,
-						"top": 0.154296875
+						"right": 0.990234375,
+						"top": 0.16015625
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "536bf039-e813-4add-a26e-6eed9ec91cb8",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "91ea1c47-3ebf-4ba7-9a72-7f5a316093f8",
+					"influence": 1,
+					"strength": 1.5
+				},
+				"roughness": {
+					"artworkUid": "23db5070-7a87-476c-92a1-f5f0fb4fd7be",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "a38f2582-f1ef-4699-acba-c19360613c72",
+					"factor": 0.65
 				},
 				"title": "Neri Oilskin Work Notebook",
 				"uid": "a313fecc-1824-42c7-90da-f171af1930a9"
@@ -102936,16 +103711,33 @@
 				"artworkUid": "btxwu6kahz72ms1lejezmczc",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.876953125,
-						"left": 0.115234375,
+						"bottom": 0.87890625,
+						"left": 0.107421875,
 						"right": 0.9296875,
-						"top": 0.126953125
+						"top": 0.125
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "58ee04e4-6077-457f-a3ef-8ef4197e4609",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "042faf28-e5f2-4e23-8311-459f53d0805b",
+					"influence": 1,
+					"strength": 1.5
+				},
+				"roughness": {
+					"artworkUid": "e1b29b47-5613-45c9-a0d6-c2ee689d55dd",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "baba8428-ebc8-4e9f-9025-2670b8c60b76",
+					"factor": 0.65
 				},
 				"title": "Dynamite Sticks",
 				"uid": "abdadac7-18f8-4736-8320-d6af88d5352b"
@@ -107690,8 +108482,8 @@
 				"artworkUid": "sbtb7c6o2scqybudzhof0o19",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.828125,
-						"left": 0.03515625,
+						"bottom": 0.826171875,
+						"left": 0.033203125,
 						"right": 0.96484375,
 						"top": 0.26171875
 					},
@@ -107878,16 +108670,33 @@
 				"artworkUid": "e0j7heydz8cqb96qrjlcgkrv",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.939453125,
-						"left": 0.02734375,
-						"right": 0.982421875,
-						"top": 0.103515625
+						"bottom": 0.953125,
+						"left": 0.029296875,
+						"right": 0.9609375,
+						"top": 0.068359375
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "d9a4bf35-bb33-415f-8455-02a5903e14b1",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "a7892c78-46a2-49e4-b59b-53edd04e36db",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "ab390cc6-b15f-44da-aa96-30487cff3155",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "67c08d20-7276-472a-a13e-c5098e0510a3",
+					"factor": 0.65
 				},
 				"title": "Stoneworkers Workbench",
 				"uid": "e85d5d0e-cf6f-4708-9ede-c169e97bedb7"
@@ -109218,15 +110027,32 @@
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.9609375,
-						"left": 0.09765625,
-						"right": 0.90234375,
-						"top": 0.05078125
+						"left": 0.095703125,
+						"right": 0.904296875,
+						"top": 0.046875
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "4affcb58-9349-4587-b3f0-21aaee4418ca",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "44204559-8597-4437-9fcd-0b34da89bec7",
+					"influence": 1,
+					"strength": 1.5
+				},
+				"roughness": {
+					"artworkUid": "a9bdc59e-4f68-40ec-9c05-d58731702a23",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "40b17be9-bb73-420c-82f1-dcf44b860608",
+					"factor": 0.65
 				},
 				"title": "Timber Brace",
 				"uid": "f8ae6843-6579-4aaa-bccb-9a9202a9251c"
@@ -110954,7 +111780,7 @@
 						"bottom": 0.94140625,
 						"left": 0.03515625,
 						"right": 0.95703125,
-						"top": 0.087890625
+						"top": 0.0859375
 					},
 					"mask": {
 						"height": 512,
@@ -116155,6 +116981,424 @@
 				},
 				"title": "Mine Veined Rock Cluster",
 				"uid": "aa34961b-95b3-44df-a117-2a289abefef3"
+			},
+			{
+				"artworkUid": "66a9eec1-94af-4736-9b25-f9ddf2a0d31b",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.966796875,
+						"left": 0.205078125,
+						"right": 0.775390625,
+						"top": 0.029296875
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "e966dce0-1f57-4f1c-99b9-d4890efb1895",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "566a57f7-9d4d-4267-911a-dfbfc8f9394d",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "ba9149c7-77ac-4939-88a4-38a3bb31ac95",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "d64ecacb-cea7-4b0b-b1b7-70ba5324e171",
+					"factor": 0.7
+				},
+				"title": "Mine Electric Bulkhead SW Off",
+				"uid": "e6265b96-234f-48f9-a817-7ee70f65ff3a"
+			},
+			{
+				"artworkUid": "66a9eec1-94af-4736-9b25-f9ddf2a0d31b",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.966796875,
+						"left": 0.205078125,
+						"right": 0.775390625,
+						"top": 0.029296875
+					},
+					"bloom": {
+						"height": 154,
+						"width": 154
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "f43ff195-17f1-4e78-aa0f-539558801ed5",
+					"bloom": {
+						"intensity": 0.65,
+						"radius": 0.1
+					},
+					"color": "#FFF2DA",
+					"intensity": 2.2
+				},
+				"metallic": {
+					"artworkUid": "e966dce0-1f57-4f1c-99b9-d4890efb1895",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "566a57f7-9d4d-4267-911a-dfbfc8f9394d",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "ba9149c7-77ac-4939-88a4-38a3bb31ac95",
+					"factor": 1
+				},
+				"selfLight": {
+					"strength": 0.65,
+					"x": 0.47,
+					"y": 0.5
+				},
+				"specular": {
+					"artworkUid": "d64ecacb-cea7-4b0b-b1b7-70ba5324e171",
+					"factor": 0.7
+				},
+				"title": "Mine Electric Bulkhead SW On",
+				"uid": "21f8d58b-746b-4dac-8c55-723259cdadef"
+			},
+			{
+				"artworkUid": "633b904a-682c-42e0-9506-89d2e706d3e3",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.96875,
+						"left": 0.232421875,
+						"right": 0.79296875,
+						"top": 0.02734375
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "dd0d6c3e-9bfe-4c65-b6e7-77fa6a62db3a",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "ed0a23d5-a44c-4c44-83ce-d8912d12d7f5",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "a752430c-4cf9-427b-8b8e-b960956fd6c0",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "4de5216e-b667-4a26-9db7-eb598465ddd5",
+					"factor": 0.7
+				},
+				"title": "Mine Electric Bulkhead SE Off",
+				"uid": "1d6f97fb-7435-49b0-92d2-c617f4a2fc60"
+			},
+			{
+				"artworkUid": "633b904a-682c-42e0-9506-89d2e706d3e3",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.96875,
+						"left": 0.232421875,
+						"right": 0.79296875,
+						"top": 0.02734375
+					},
+					"bloom": {
+						"height": 154,
+						"width": 154
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "4f83e63c-05c6-4e33-b4a1-65fe8e0b7757",
+					"bloom": {
+						"intensity": 0.65,
+						"radius": 0.1
+					},
+					"color": "#FFF2DA",
+					"intensity": 2.2
+				},
+				"metallic": {
+					"artworkUid": "dd0d6c3e-9bfe-4c65-b6e7-77fa6a62db3a",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "ed0a23d5-a44c-4c44-83ce-d8912d12d7f5",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "a752430c-4cf9-427b-8b8e-b960956fd6c0",
+					"factor": 1
+				},
+				"selfLight": {
+					"strength": 0.65,
+					"x": 0.53,
+					"y": 0.5
+				},
+				"specular": {
+					"artworkUid": "4de5216e-b667-4a26-9db7-eb598465ddd5",
+					"factor": 0.7
+				},
+				"title": "Mine Electric Bulkhead SE On",
+				"uid": "12be2863-0908-43f0-b2ca-6f6dcdd2bb58"
+			},
+			{
+				"artworkUid": "0cc1842b-de43-4a85-9ae5-6f323d0ed18e",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.9765625,
+						"left": 0.2265625,
+						"right": 0.775390625,
+						"top": 0.0234375
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "dd0347d6-ff8d-4292-bd77-c2c9b10f17ef",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "f30d8498-bc78-4c7a-a5d4-854937923865",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "9a66f822-6287-4cd2-bcb7-ee298afa93ce",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "4e816958-7762-4603-bfbc-c55206f00b61",
+					"factor": 0.7
+				},
+				"title": "Mine Electric Bulkhead NW Off",
+				"uid": "6e951465-981d-4047-99be-fa4475aafc81"
+			},
+			{
+				"artworkUid": "0cc1842b-de43-4a85-9ae5-6f323d0ed18e",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.9765625,
+						"left": 0.2265625,
+						"right": 0.775390625,
+						"top": 0.0234375
+					},
+					"bloom": {
+						"height": 154,
+						"width": 154
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "cf76296c-a596-48d1-a93b-4aec522ae1ac",
+					"bloom": {
+						"intensity": 0.65,
+						"radius": 0.1
+					},
+					"color": "#FFF2DA",
+					"intensity": 2.2
+				},
+				"metallic": {
+					"artworkUid": "dd0347d6-ff8d-4292-bd77-c2c9b10f17ef",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "f30d8498-bc78-4c7a-a5d4-854937923865",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "9a66f822-6287-4cd2-bcb7-ee298afa93ce",
+					"factor": 1
+				},
+				"selfLight": {
+					"strength": 0.65,
+					"x": 0.31,
+					"y": 0.5
+				},
+				"specular": {
+					"artworkUid": "4e816958-7762-4603-bfbc-c55206f00b61",
+					"factor": 0.7
+				},
+				"title": "Mine Electric Bulkhead NW On",
+				"uid": "32e4aa76-bafe-46bc-8efc-88f120630449"
+			},
+			{
+				"artworkUid": "ed9ac5ee-37e2-4b9a-9e45-e3f2a0d8436e",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.97265625,
+						"left": 0.20703125,
+						"right": 0.791015625,
+						"top": 0.01953125
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "1500112a-4d1f-44d3-9541-0458b0bab52c",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "233db825-3cbe-4b88-9a3a-061c7633cc44",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "b73d534f-74f3-4288-a3da-e5e318e66900",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "4e989635-1112-49cf-b610-e9d7374e0cc0",
+					"factor": 0.7
+				},
+				"title": "Mine Electric Bulkhead NE Off",
+				"uid": "e11aa1ce-1b98-4354-ae36-a604c8173f34"
+			},
+			{
+				"artworkUid": "ed9ac5ee-37e2-4b9a-9e45-e3f2a0d8436e",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.97265625,
+						"left": 0.20703125,
+						"right": 0.791015625,
+						"top": 0.01953125
+					},
+					"bloom": {
+						"height": 154,
+						"width": 154
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "1510eba2-a20c-413a-83ec-a28cc4188e7a",
+					"bloom": {
+						"intensity": 0.65,
+						"radius": 0.1
+					},
+					"color": "#FFF2DA",
+					"intensity": 2.2
+				},
+				"metallic": {
+					"artworkUid": "1500112a-4d1f-44d3-9541-0458b0bab52c",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "233db825-3cbe-4b88-9a3a-061c7633cc44",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "b73d534f-74f3-4288-a3da-e5e318e66900",
+					"factor": 1
+				},
+				"selfLight": {
+					"strength": 0.65,
+					"x": 0.69,
+					"y": 0.5
+				},
+				"specular": {
+					"artworkUid": "4e989635-1112-49cf-b610-e9d7374e0cc0",
+					"factor": 0.7
+				},
+				"title": "Mine Electric Bulkhead NE On",
+				"uid": "c23a735b-ba6f-44bb-8dad-dc1d58ff7369"
+			},
+			{
+				"artworkUid": "62fd3c80-a9ed-48b1-80c3-f6bfebd759eb",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.8828125,
+						"left": 0.203125,
+						"right": 0.8046875,
+						"top": 0.107421875
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "aacfbfe7-b720-4080-b2cc-6632c0d5def9",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "66ea8be7-cc06-41f6-ae06-a70e6a972bbe",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"factor": 0.73
+				},
+				"specular": {
+					"factor": 0.6
+				},
+				"title": "Mine Lighting Switch Off",
+				"uid": "dd6d577b-20c3-4931-9ba5-edf57bfb3d1f"
+			},
+			{
+				"artworkUid": "6cdfcf6d-c6e2-4df0-a7bd-171a760cda79",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.837890625,
+						"left": 0.203125,
+						"right": 0.806640625,
+						"top": 0.107421875
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"artworkUid": "c7edd22d-73a7-4889-8eec-7fceda0bebcc",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "a83c5c71-179c-4875-9960-1ad6a4a16152",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"factor": 0.73
+				},
+				"specular": {
+					"factor": 0.6
+				},
+				"title": "Mine Lighting Switch On",
+				"uid": "ed4ed606-113c-487a-91b8-b466e7691420"
 			}
 		],
 		"meta": {
@@ -116614,8 +117858,8 @@
 				"board": [
 					{
 						"itemUid": "e5q441m1zarxzufguenz2tzk",
-						"x": 1,
-						"y": 6
+						"x": 0,
+						"y": 5
 					},
 					{
 						"itemUid": "p579j88mkmg0an0nij1qhlsn",
@@ -116674,7 +117918,7 @@
 					},
 					{
 						"itemUid": "vw49h29jljsmh7cdl6n0um76",
-						"x": 8,
+						"x": 9,
 						"y": 0
 					},
 					{
@@ -116694,7 +117938,7 @@
 					},
 					{
 						"itemUid": "vcivubq9aqitet35qge1dje4",
-						"x": 9,
+						"x": 10,
 						"y": 1
 					},
 					{
@@ -116704,7 +117948,7 @@
 					},
 					{
 						"itemUid": "vcivubq9aqitet35qge1dje4",
-						"x": 10,
+						"x": 11,
 						"y": 2
 					},
 					{
@@ -121175,8 +122419,8 @@
 					},
 					{
 						"itemUid": "acb8k65dwzx64wsj5qwr8k4n",
-						"x": 3,
-						"y": 1
+						"x": 5,
+						"y": 5
 					},
 					{
 						"itemUid": "sw3mzrix6hutszu2hgvioo62",
@@ -121220,13 +122464,13 @@
 					},
 					{
 						"itemUid": "phvzdonb66zcwrezn4glzstl",
-						"x": 2,
-						"y": 1
+						"x": 1,
+						"y": 3
 					},
 					{
 						"itemUid": "yyslxpmdcwfd7y9kx36tqets",
 						"x": 6,
-						"y": 4
+						"y": 3
 					},
 					{
 						"itemUid": "oevbu0b1hnmrvvosuvi84zjb",
@@ -121292,6 +122536,31 @@
 						"itemUid": "8b1eeb69-72fd-48d3-9f65-1f22885fcacc",
 						"x": 5,
 						"y": 7
+					},
+					{
+						"itemUid": "e1485978-c253-4c40-9447-23dd2debf069",
+						"x": 0,
+						"y": 5
+					},
+					{
+						"itemUid": "18f94e43-8264-42bf-bc43-9fe8f85c97a4",
+						"x": 2,
+						"y": 1
+					},
+					{
+						"itemUid": "caa1dea1-8e8d-438c-9e53-27f4e496498e",
+						"x": 3,
+						"y": 5
+					},
+					{
+						"itemUid": "486ae37f-0665-4cea-a50d-2bc323700cea",
+						"x": 2,
+						"y": 8
+					},
+					{
+						"itemUid": "486ae37f-0665-4cea-a50d-2bc323700cea",
+						"x": 5,
+						"y": 8
 					}
 				],
 				"height": 9,
@@ -154218,6 +155487,11 @@
 			"title": "Stained Glass Background Green"
 		},
 		{
+			"uid": "01c9ba8f-8ccc-450d-bef3-a809f31fb976",
+			"type": "artwork",
+			"title": "Crystal Thickness"
+		},
+		{
 			"uid": "01ecb67c-9fdd-4699-a1b5-0a662462cc9a.material.bloom",
 			"type": "material",
 			"title": "Cooking Blue Paint"
@@ -154236,6 +155510,11 @@
 			"uid": "01ecb67c-9fdd-4699-a1b5-0a662462cc9a.material.surface",
 			"type": "material",
 			"title": "Cooking Blue Paint"
+		},
+		{
+			"uid": "01f29df6-29ae-456b-b395-e65c37411d5b",
+			"type": "artwork",
+			"title": "Occupied Canary Cage Specular"
 		},
 		{
 			"uid": "01f6b217-76e2-4c4b-8f52-7625f4908045",
@@ -154341,6 +155620,11 @@
 			"uid": "042bddc4-dee9-4c67-8c38-58fd289273ba",
 			"type": "artwork",
 			"title": "Brazier Ash Metallic"
+		},
+		{
+			"uid": "042faf28-e5f2-4e23-8311-459f53d0805b",
+			"type": "artwork",
+			"title": "Dynamite Sticks Normal"
 		},
 		{
 			"uid": "0437f3e2-584a-430e-bcef-b6e7224c1a63.material.mask",
@@ -154588,6 +155872,11 @@
 			"title": "Blasting Machine"
 		},
 		{
+			"uid": "071be733-6a3e-4cab-b52b-b4257a0ad7a0.material.surface",
+			"type": "material",
+			"title": "Blasting Machine"
+		},
+		{
 			"uid": "07335e97-f767-4ac3-b9ee-7be0181c3bbf",
 			"type": "artwork",
 			"title": "Bent Armillary Sphere Normal"
@@ -154728,7 +156017,17 @@
 			"title": "Occupied Canary Cage"
 		},
 		{
+			"uid": "08c33471-80f3-400b-a51a-cc901aa2e044.material.glowBloom",
+			"type": "material",
+			"title": "Occupied Canary Cage"
+		},
+		{
 			"uid": "08c33471-80f3-400b-a51a-cc901aa2e044.material.mask",
+			"type": "material",
+			"title": "Occupied Canary Cage"
+		},
+		{
+			"uid": "08c33471-80f3-400b-a51a-cc901aa2e044.material.surface",
 			"type": "material",
 			"title": "Occupied Canary Cage"
 		},
@@ -154796,6 +156095,11 @@
 			"uid": "0980bfab-54aa-4d5c-858e-cc3f8e9b9ed8",
 			"type": "artwork",
 			"title": "Empty Bucket Albedo"
+		},
+		{
+			"uid": "09977f8b-94ad-42e1-9759-91b43337f1da",
+			"type": "artwork",
+			"title": "Empty Cart Roughness"
 		},
 		{
 			"uid": "0997ff2f-480a-4fc2-89b9-737e81e48fbd",
@@ -154963,6 +156267,11 @@
 			"title": "Dirty Jar Normal"
 		},
 		{
+			"uid": "0cc1842b-de43-4a85-9ae5-6f323d0ed18e",
+			"type": "artwork",
+			"title": "Bulkhead NW Albedo Prepared"
+		},
+		{
 			"uid": "0cd00ace-1e80-4945-8e12-4c9cb6d61709",
 			"type": "artwork",
 			"title": "Magpie With Key Specular"
@@ -154986,6 +156295,11 @@
 			"uid": "0d3508e3-181e-5f6f-b13a-0fdb616385d4.material.surface",
 			"type": "material",
 			"title": "Library Open-Back Book Divider Y"
+		},
+		{
+			"uid": "0d46b854-8075-4547-8860-01559e594bcc",
+			"type": "artwork",
+			"title": "Blasting Machine Normal"
 		},
 		{
 			"uid": "0d4d4f0b-d3d2-4727-8d35-bee841340567.material.mask",
@@ -155388,6 +156702,21 @@
 			"title": "Rolled Paintings Rack Roughness"
 		},
 		{
+			"uid": "12be2863-0908-43f0-b2ca-6f6dcdd2bb58.material.bloom",
+			"type": "material",
+			"title": "Mine Electric Bulkhead SE On"
+		},
+		{
+			"uid": "12be2863-0908-43f0-b2ca-6f6dcdd2bb58.material.mask",
+			"type": "material",
+			"title": "Mine Electric Bulkhead SE On"
+		},
+		{
+			"uid": "12be2863-0908-43f0-b2ca-6f6dcdd2bb58.material.surface",
+			"type": "material",
+			"title": "Mine Electric Bulkhead SE On"
+		},
+		{
 			"uid": "12cc5e4d-d014-4107-963a-b110ff774452.material.mask",
 			"type": "material",
 			"title": "Star-Inlaid Slate Wall — Left Slope"
@@ -155488,6 +156817,11 @@
 			"title": "Garden Wall East Corner Albedo"
 		},
 		{
+			"uid": "13a8dc59-4e2f-4217-99b5-438607a9f0f3",
+			"type": "artwork",
+			"title": "Stone Canary Roughness"
+		},
+		{
 			"uid": "13e197d9-13b8-44f5-bb57-5b3173ab6d9d.material.mask",
 			"type": "material",
 			"title": "Magpie In Wooden Crate"
@@ -155586,6 +156920,16 @@
 			"uid": "14fcb329-3c71-43b0-b772-79c66badea4d",
 			"type": "artwork",
 			"title": "Teddy Bear Thickness"
+		},
+		{
+			"uid": "1500112a-4d1f-44d3-9541-0458b0bab52c",
+			"type": "artwork",
+			"title": "Bulkhead NE Metallic Prepared"
+		},
+		{
+			"uid": "1510eba2-a20c-413a-83ec-a28cc4188e7a",
+			"type": "artwork",
+			"title": "Bulkhead NE Emission Prepared"
 		},
 		{
 			"uid": "15314aa9-1b79-49fb-bc89-d3c84173a8b8",
@@ -155803,6 +157147,11 @@
 			"title": "Castle Toys Decor Albedo"
 		},
 		{
+			"uid": "1890a322-3f38-4be6-a4a6-2f423ffbf9d9",
+			"type": "artwork",
+			"title": "Bulkhead NE Glow Prepared"
+		},
+		{
 			"uid": "18a49af3-744f-460e-a66f-ff1846b86c7b",
 			"type": "artwork",
 			"title": "Willow Sapling Roughness"
@@ -155838,6 +157187,11 @@
 			"title": "Stone Canary"
 		},
 		{
+			"uid": "18f2f58b-a67a-4309-907b-e3c65b38f2d0.material.surface",
+			"type": "material",
+			"title": "Stone Canary"
+		},
+		{
 			"uid": "192f705c-7d33-4134-80d9-139e2af2623a.material.mask",
 			"type": "material",
 			"title": "Blocked Mine Passage"
@@ -155851,6 +157205,11 @@
 			"uid": "1940e83e-5d3c-4e1a-aff8-d59354051410",
 			"type": "artwork",
 			"title": "Yellow Dry Pigment Cauldron Specular"
+		},
+		{
+			"uid": "195fa04b-9576-4d98-949e-cfb78d66a474",
+			"type": "artwork",
+			"title": "Blasting Machine Specular"
 		},
 		{
 			"uid": "19635397-5e4f-4d2c-8625-352f5d99bf00",
@@ -156098,9 +157457,29 @@
 			"title": "Mineral Specimen Crate"
 		},
 		{
+			"uid": "1cfa7487-3801-4da3-b66d-1cecad1c088b.material.surface",
+			"type": "material",
+			"title": "Mineral Specimen Crate"
+		},
+		{
+			"uid": "1cfa7487-3801-4da3-b66d-1cecad1c088b.material.transmission",
+			"type": "material",
+			"title": "Mineral Specimen Crate"
+		},
+		{
 			"uid": "1d6856ef-bdb7-4864-a230-6f748db58d08",
 			"type": "artwork",
 			"title": "Leafstone Cap Sprout With Bird Droppings Normal"
+		},
+		{
+			"uid": "1d6f97fb-7435-49b0-92d2-c617f4a2fc60.material.mask",
+			"type": "material",
+			"title": "Mine Electric Bulkhead SE Off"
+		},
+		{
+			"uid": "1d6f97fb-7435-49b0-92d2-c617f4a2fc60.material.surface",
+			"type": "material",
+			"title": "Mine Electric Bulkhead SE Off"
 		},
 		{
 			"uid": "1d7521e2-4fd2-429c-8721-552b94d09215.material.mask",
@@ -156164,6 +157543,11 @@
 		},
 		{
 			"uid": "1dd9831c-54e5-4866-98d7-e36b1674488d.material.mask",
+			"type": "material",
+			"title": "Open Empty Canary Cage"
+		},
+		{
+			"uid": "1dd9831c-54e5-4866-98d7-e36b1674488d.material.surface",
 			"type": "material",
 			"title": "Open Empty Canary Cage"
 		},
@@ -156328,6 +157712,11 @@
 			"title": "Low Hedge"
 		},
 		{
+			"uid": "21214a5b-4b1a-4057-b08c-f835ab36bf98",
+			"type": "artwork",
+			"title": "Bulkhead SW Glow Prepared"
+		},
+		{
 			"uid": "213b11ce-5ea0-473a-b9cf-ab993176dd1a",
 			"type": "artwork",
 			"title": "Gallery Colour Swatch Folio Albedo"
@@ -156381,6 +157770,21 @@
 			"uid": "21d5700b-9f9d-4fdb-89a1-86be8071ea29",
 			"type": "artwork",
 			"title": "Rounded Oak Crate Magpie Feather Thickness"
+		},
+		{
+			"uid": "21f8d58b-746b-4dac-8c55-723259cdadef.material.bloom",
+			"type": "material",
+			"title": "Mine Electric Bulkhead SW On"
+		},
+		{
+			"uid": "21f8d58b-746b-4dac-8c55-723259cdadef.material.mask",
+			"type": "material",
+			"title": "Mine Electric Bulkhead SW On"
+		},
+		{
+			"uid": "21f8d58b-746b-4dac-8c55-723259cdadef.material.surface",
+			"type": "material",
+			"title": "Mine Electric Bulkhead SW On"
 		},
 		{
 			"uid": "220072fb-e66a-4ac1-9188-a068b9c70661",
@@ -156483,6 +157887,11 @@
 			"title": "Sump Lantern Rounded Translucency"
 		},
 		{
+			"uid": "233db825-3cbe-4b88-9a3a-061c7633cc44",
+			"type": "artwork",
+			"title": "Bulkhead NE Normal Prepared"
+		},
+		{
 			"uid": "2340c9d8-8877-4ba9-9dfe-cbfb7f949027",
 			"type": "artwork",
 			"title": "Cooking Red Paint Metallic"
@@ -156523,6 +157932,11 @@
 			"title": "Abstract Colour Sculpture Albedo"
 		},
 		{
+			"uid": "23db5070-7a87-476c-92a1-f5f0fb4fd7be",
+			"type": "artwork",
+			"title": "Neris Work Notebook Roughness"
+		},
+		{
 			"uid": "23e6826e-bf14-4d72-bc62-c56ac79e1e16.material.mask",
 			"type": "material",
 			"title": "Garden Preparation Slate"
@@ -156536,6 +157950,11 @@
 			"uid": "23e6826e-bf14-4d72-bc62-c56ac79e1e16.material.transmission",
 			"type": "material",
 			"title": "Garden Preparation Slate"
+		},
+		{
+			"uid": "23f2606e-79e1-4461-bca3-3f3c18b63084",
+			"type": "artwork",
+			"title": "Occupied Canary Cage Metallic"
 		},
 		{
 			"uid": "2404c1d4-268a-4535-8074-69f1b8c8189b",
@@ -157648,6 +159067,16 @@
 			"title": "Armillary Beacon Thickness"
 		},
 		{
+			"uid": "320dc72f-374e-433e-a039-7177c3a98e91",
+			"type": "artwork",
+			"title": "Weathered Track Section Specular"
+		},
+		{
+			"uid": "32122235-93cd-4486-9611-61ae1c36edca",
+			"type": "artwork",
+			"title": "Empty Cart Specular"
+		},
+		{
 			"uid": "3218fedd-a600-4f83-b858-861147516a4f",
 			"type": "artwork",
 			"title": "Shrine Garden Stone Lantern Albedo"
@@ -157721,6 +159150,21 @@
 			"uid": "32c190b2-e083-4ed0-a2ba-3a179f722304.material.mask",
 			"type": "material",
 			"title": "Little Monster With Lantern And Medal"
+		},
+		{
+			"uid": "32e4aa76-bafe-46bc-8efc-88f120630449.material.bloom",
+			"type": "material",
+			"title": "Mine Electric Bulkhead NW On"
+		},
+		{
+			"uid": "32e4aa76-bafe-46bc-8efc-88f120630449.material.mask",
+			"type": "material",
+			"title": "Mine Electric Bulkhead NW On"
+		},
+		{
+			"uid": "32e4aa76-bafe-46bc-8efc-88f120630449.material.surface",
+			"type": "material",
+			"title": "Mine Electric Bulkhead NW On"
 		},
 		{
 			"uid": "32f2c2c7-76b3-4ce5-bf46-1756cad94b4d",
@@ -158308,6 +159752,11 @@
 			"title": "Library Building"
 		},
 		{
+			"uid": "3a947f7c-fde1-4ed0-ab74-26179ecabd5b",
+			"type": "artwork",
+			"title": "Empty Cart Metallic"
+		},
+		{
 			"uid": "3b10768d-868c-46b2-9a6c-24164bb5df88.material.mask",
 			"type": "material",
 			"title": "Purple Painters Brush"
@@ -158823,6 +160272,11 @@
 			"title": "Palette Storage Stand Normal"
 		},
 		{
+			"uid": "40b17be9-bb73-420c-82f1-dcf44b860608",
+			"type": "artwork",
+			"title": "Timber Brace Specular"
+		},
+		{
 			"uid": "40c5dff3-8fca-4301-bddb-7e65b8ee7769",
 			"type": "artwork",
 			"title": "Mine Empty Siding Normal"
@@ -158906,6 +160360,11 @@
 			"uid": "41b1abd6-3dfd-4765-8560-d8f487c33b16",
 			"type": "artwork",
 			"title": "Dwarf Workshop Cottage Roughness"
+		},
+		{
+			"uid": "41df24e7-1e30-4666-a12f-69a2c3885853",
+			"type": "artwork",
+			"title": "Stone Canary Specular"
 		},
 		{
 			"uid": "41f08fd6-28af-4091-93fc-b16eb178a182",
@@ -159078,6 +160537,11 @@
 			"title": "Magpie Roasted Stick Roughness"
 		},
 		{
+			"uid": "44204559-8597-4437-9fcd-0b34da89bec7",
+			"type": "artwork",
+			"title": "Timber Brace Normal"
+		},
+		{
 			"uid": "443a7e4f-1223-4096-9887-7aba6ec452f3",
 			"type": "artwork",
 			"title": "Underworld Pumpkin Lantern Roughness"
@@ -159146,6 +160610,11 @@
 			"uid": "456b7838-0ba3-49b5-8890-cbdee966649f",
 			"type": "artwork",
 			"title": "Majestic Magpie Statue Roughness"
+		},
+		{
+			"uid": "45727787-cbbf-40b0-8b81-42cd39a5203e",
+			"type": "artwork",
+			"title": "Bulkhead NW Glow Prepared"
 		},
 		{
 			"uid": "4576a253-7117-44ef-919c-b536dcc01517",
@@ -159226,6 +160695,11 @@
 			"uid": "46a1ed5f-443c-4b2a-9e50-29c3d077ff15",
 			"type": "artwork",
 			"title": "Magpie Natural Specular"
+		},
+		{
+			"uid": "46af06cf-d8e0-4f61-ae33-d4b63a8ee830",
+			"type": "artwork",
+			"title": "Flowering Root Bench Normal"
 		},
 		{
 			"uid": "46b99a9b-85ac-4708-aeb3-323bdc435997",
@@ -159638,6 +161112,11 @@
 			"title": "Blue Dry Pigment Cauldron"
 		},
 		{
+			"uid": "4affcb58-9349-4587-b3f0-21aaee4418ca",
+			"type": "artwork",
+			"title": "Timber Brace Metallic"
+		},
+		{
 			"uid": "4b1095eb-e479-4207-9451-2b2294b353e3",
 			"type": "artwork",
 			"title": "Colour Folio Metallic"
@@ -159838,6 +161317,16 @@
 			"title": "Laughing Porter Specular"
 		},
 		{
+			"uid": "4dc6c0eb-f378-4ebb-96bc-06ab85a2d0e8",
+			"type": "artwork",
+			"title": "Loaded Cart Metallic"
+		},
+		{
+			"uid": "4de5216e-b667-4a26-9db7-eb598465ddd5",
+			"type": "artwork",
+			"title": "Bulkhead SE Specular Prepared"
+		},
+		{
 			"uid": "4df61317-baf1-4dda-bc81-e37373d5b6f9",
 			"type": "artwork",
 			"title": "Dwarf Having A Feast Roughness"
@@ -159933,6 +161422,16 @@
 			"title": "Star-Inlaid Slate Corner"
 		},
 		{
+			"uid": "4e816958-7762-4603-bfbc-c55206f00b61",
+			"type": "artwork",
+			"title": "Bulkhead NW Specular Prepared"
+		},
+		{
+			"uid": "4e989635-1112-49cf-b610-e9d7374e0cc0",
+			"type": "artwork",
+			"title": "Bulkhead NE Specular Prepared"
+		},
+		{
 			"uid": "4ea4c6d9-1653-4352-a589-6a50bbdf00dd",
 			"type": "artwork",
 			"title": "Sandstone Cap Sprout With A Magpie Normal"
@@ -160001,6 +161500,11 @@
 			"uid": "4f7d75a2-9133-4990-992c-e12f9af153dd",
 			"type": "artwork",
 			"title": "Workshop Tool Chest Specular"
+		},
+		{
+			"uid": "4f83e63c-05c6-4e33-b4a1-65fe8e0b7757",
+			"type": "artwork",
+			"title": "Bulkhead SE Emission Prepared"
 		},
 		{
 			"uid": "4fa31ff0-36dc-426d-a079-49f55a4b7006",
@@ -160253,9 +161757,19 @@
 			"title": "Stoneworkers Workbench With Dusty Carving"
 		},
 		{
+			"uid": "5347b312-cd4a-4729-a551-a615b54cd36b.material.surface",
+			"type": "material",
+			"title": "Stoneworkers Workbench With Dusty Carving"
+		},
+		{
 			"uid": "53504fb4-36b9-4603-8de0-f6bb30fea639",
 			"type": "artwork",
 			"title": "Pigment Workbench Roughness"
+		},
+		{
+			"uid": "536bf039-e813-4add-a26e-6eed9ec91cb8",
+			"type": "artwork",
+			"title": "Neris Work Notebook Metallic"
 		},
 		{
 			"uid": "5372d085-2791-4c5e-8572-78acaa8960e7",
@@ -160338,6 +161852,11 @@
 			"title": "Supply Cart Timber And Fossil"
 		},
 		{
+			"uid": "55b43440-646c-49fc-85ff-0bf5d3be88d5.material.surface",
+			"type": "material",
+			"title": "Supply Cart Timber And Fossil"
+		},
+		{
 			"uid": "55d715fb-6cb1-48b5-be00-86f30db3425f.material.mask",
 			"type": "material",
 			"title": "Stone Chisel"
@@ -160401,6 +161920,11 @@
 			"uid": "566409f7-900e-41fe-a419-687d292f4902",
 			"type": "artwork",
 			"title": "Yellow Paint Cauldron Roughness"
+		},
+		{
+			"uid": "566a57f7-9d4d-4267-911a-dfbfc8f9394d",
+			"type": "artwork",
+			"title": "Bulkhead SW Normal Prepared"
 		},
 		{
 			"uid": "56ad36ea-c9d8-42fc-b859-f727cf725f55",
@@ -160591,6 +162115,11 @@
 			"uid": "58e46828-b952-4792-9a9f-07dae383a9ae.material.mask",
 			"type": "material",
 			"title": "Fern-Crowned Column"
+		},
+		{
+			"uid": "58ee04e4-6077-457f-a3ef-8ef4197e4609",
+			"type": "artwork",
+			"title": "Dynamite Sticks Metallic"
 		},
 		{
 			"uid": "58f838fb-4119-4af7-a35b-0106e135be21",
@@ -161313,6 +162842,11 @@
 			"title": "Celestial Cabinet Metallic"
 		},
 		{
+			"uid": "62fd3c80-a9ed-48b1-80c3-f6bfebd759eb",
+			"type": "artwork",
+			"title": "Switch Off Albedo Prepared"
+		},
+		{
 			"uid": "630836ad-ccb6-449b-b412-9ca3e254d623",
 			"type": "artwork",
 			"title": "Bio Waste Moist Normal"
@@ -161321,6 +162855,11 @@
 			"uid": "6313a8c6-eedf-4c8a-be8a-77665d844616",
 			"type": "artwork",
 			"title": "Sleeping Royal Cradle Thickness"
+		},
+		{
+			"uid": "633b904a-682c-42e0-9506-89d2e706d3e3",
+			"type": "artwork",
+			"title": "Bulkhead SE Albedo Prepared"
 		},
 		{
 			"uid": "6358755c-eb7e-4589-a54a-a2bdbca31eea",
@@ -161386,6 +162925,11 @@
 			"uid": "6437d17b-7fe2-41a6-a0f3-50befe092a33.material.mask",
 			"type": "material",
 			"title": "Castle Flagstone Surroundings"
+		},
+		{
+			"uid": "64694281-cf46-4350-afe0-968775f04669",
+			"type": "artwork",
+			"title": "Weathered Track Section Normal"
 		},
 		{
 			"uid": "64704e00-355c-4c0b-87ab-5206d7dc418b",
@@ -161568,6 +163112,11 @@
 			"title": "Paper"
 		},
 		{
+			"uid": "66a9eec1-94af-4736-9b25-f9ddf2a0d31b",
+			"type": "artwork",
+			"title": "Bulkhead SW Albedo Prepared"
+		},
+		{
 			"uid": "66ad6190-1e87-460b-8f9b-4929e2b61f9c",
 			"type": "artwork",
 			"title": "Shrine Dew Bloom Normal"
@@ -161606,6 +163155,11 @@
 			"uid": "66df1141-3521-42b8-8054-5c9aaabdef84",
 			"type": "artwork",
 			"title": "Tickled Armour Normal"
+		},
+		{
+			"uid": "66ea8be7-cc06-41f6-ae06-a70e6a972bbe",
+			"type": "artwork",
+			"title": "Switch Off Normal Prepared"
 		},
 		{
 			"uid": "66ee92a9-6cd5-49ab-b103-7e8ef98637ad.material.mask",
@@ -161696,6 +163250,16 @@
 			"uid": "67b8c16e-a4c3-46fe-a0db-e94353f4d57f.material.mask",
 			"type": "material",
 			"title": "Stoneworkers Workbench With Stone Slab"
+		},
+		{
+			"uid": "67b8c16e-a4c3-46fe-a0db-e94353f4d57f.material.surface",
+			"type": "material",
+			"title": "Stoneworkers Workbench With Stone Slab"
+		},
+		{
+			"uid": "67c08d20-7276-472a-a13e-c5098e0510a3",
+			"type": "artwork",
+			"title": "Stoneworkers Workbench Specular"
 		},
 		{
 			"uid": "67c8288b-e3b7-4da8-88ce-c999a7606a55",
@@ -162078,6 +163642,11 @@
 			"title": "High Five Armour Metallic"
 		},
 		{
+			"uid": "6cdfcf6d-c6e2-4df0-a7bd-171a760cda79",
+			"type": "artwork",
+			"title": "Switch On Albedo Prepared"
+		},
+		{
 			"uid": "6d862a1a-43ab-4c52-a609-7c98c50629c3",
 			"type": "artwork",
 			"title": "Moon Lancet Window Floor Glow"
@@ -162128,6 +163697,11 @@
 			"title": "Crescent Lancet Window Albedo"
 		},
 		{
+			"uid": "6e861feb-f009-4aae-85f7-63664fc6ed8d",
+			"type": "artwork",
+			"title": "Loaded Cart Roughness"
+		},
+		{
 			"uid": "6e908187-2bf0-44ed-94e1-b9a003667675",
 			"type": "artwork",
 			"title": "Stone Chisel Normal"
@@ -162136,6 +163710,16 @@
 			"uid": "6e92c6f6-843c-410a-b63d-3127e83bb7d1",
 			"type": "artwork",
 			"title": "Crescent Filled Metallic"
+		},
+		{
+			"uid": "6e951465-981d-4047-99be-fa4475aafc81.material.mask",
+			"type": "material",
+			"title": "Mine Electric Bulkhead NW Off"
+		},
+		{
+			"uid": "6e951465-981d-4047-99be-fa4475aafc81.material.surface",
+			"type": "material",
+			"title": "Mine Electric Bulkhead NW Off"
 		},
 		{
 			"uid": "6e95de92-84de-4ec4-85a1-095aba78a5f7",
@@ -162308,6 +163892,11 @@
 			"title": "Weathered Track Section"
 		},
 		{
+			"uid": "70aedee9-ad07-432e-8fd8-2c7f63fe20ae.material.surface",
+			"type": "material",
+			"title": "Weathered Track Section"
+		},
+		{
 			"uid": "70cf2f73-cd56-49a1-94bd-ab2be2560f2a",
 			"type": "artwork",
 			"title": "Brass Telescope With Dirty Lens Normal"
@@ -162326,6 +163915,11 @@
 			"uid": "70e1c0b1-45e5-4a0d-905e-5bfba9e47484",
 			"type": "artwork",
 			"title": "Bio Waste Moist Specular"
+		},
+		{
+			"uid": "71077145-57c5-413c-ba21-586eead21e55",
+			"type": "artwork",
+			"title": "Occupied Canary Cage Emission"
 		},
 		{
 			"uid": "7118564d-bdb3-4bfb-928f-7a1b95bfb1b4.material.mask",
@@ -162523,6 +164117,11 @@
 			"title": "Painter's Easel"
 		},
 		{
+			"uid": "7349bb5d-34ab-476d-9a7a-1bcbebea59ab",
+			"type": "artwork",
+			"title": "Mineral Specimen Crate Metallic"
+		},
+		{
 			"uid": "7356c236-6406-4349-87fc-349ef791e562",
 			"type": "artwork",
 			"title": "Leafy Forest Cluster Albedo"
@@ -162591,6 +164190,11 @@
 			"uid": "73f6dec2-7ea4-4537-9684-ee6cb498373f.material.mask",
 			"type": "material",
 			"title": "Green Glass Sconce"
+		},
+		{
+			"uid": "73f7b1c5-76b3-4c51-ac81-ff8776644b87",
+			"type": "artwork",
+			"title": "Stoneworkers Workbench With Stone Slab Normal"
 		},
 		{
 			"uid": "7452f9db-304b-4489-bd13-cb4724e00a9a.material.mask",
@@ -162703,6 +164307,11 @@
 			"title": "Round Wooden Side Table Roughness"
 		},
 		{
+			"uid": "75ae4e7f-81d1-47bc-b62a-b3608fc4f9c1",
+			"type": "artwork",
+			"title": "Empty Cart Normal"
+		},
+		{
 			"uid": "75ce20cb-5a05-4350-9903-6a5875e33bf1",
 			"type": "artwork",
 			"title": "Crescent Lancet Window Normal"
@@ -162789,6 +164398,11 @@
 		},
 		{
 			"uid": "769a60a5-e78b-4f5d-adef-04533f67bd08.material.mask",
+			"type": "material",
+			"title": "Abandoned Ore Cart"
+		},
+		{
+			"uid": "769a60a5-e78b-4f5d-adef-04533f67bd08.material.surface",
 			"type": "material",
 			"title": "Abandoned Ore Cart"
 		},
@@ -163283,6 +164897,16 @@
 			"title": "The Colour Galleries — Completed"
 		},
 		{
+			"uid": "7bee6173-e578-499f-af6f-7c3ee4dafb58",
+			"type": "artwork",
+			"title": "Blasting Machine Metallic"
+		},
+		{
+			"uid": "7beec4ca-b123-4ba2-9b23-f6d301f500d7",
+			"type": "artwork",
+			"title": "Stoneworkers Workbench With Dusty Carving Metallic"
+		},
+		{
 			"uid": "7bf880f3-85ba-4948-8cf9-dcf283b25c73",
 			"type": "artwork",
 			"title": "Blue Lens Roughness"
@@ -163501,6 +165125,11 @@
 			"uid": "7e9a23aa-b82b-4e7f-9670-91ab579298db",
 			"type": "artwork",
 			"title": "Cooking Cyan Paint Roughness"
+		},
+		{
+			"uid": "7eaf53d1-f34d-406e-b98c-29c44a878c98",
+			"type": "artwork",
+			"title": "Mineral Specimen Crate Specular"
 		},
 		{
 			"uid": "7ebb7da6-d80a-4f16-a0b7-6529153600da",
@@ -164498,6 +166127,11 @@
 			"title": "Flowering Mossy Salamander Statue"
 		},
 		{
+			"uid": "8af64270-bd4c-4796-af4a-bd21ad16f8e4",
+			"type": "artwork",
+			"title": "Stoneworkers Workbench With Dusty Carving Normal"
+		},
+		{
 			"uid": "8afaeafb-1388-420f-94bd-34d6a0c656d9.material.mask",
 			"type": "material",
 			"title": "Roasted Magpie On Stick"
@@ -164978,6 +166612,11 @@
 			"title": "Mine Slate Boulder"
 		},
 		{
+			"uid": "91ea1c47-3ebf-4ba7-9a72-7f5a316093f8",
+			"type": "artwork",
+			"title": "Neris Work Notebook Normal"
+		},
+		{
 			"uid": "91fad8fc-aab7-4771-be19-36d12540afb6",
 			"type": "artwork",
 			"title": "Chopping Block With Log Roughness"
@@ -165353,6 +166992,11 @@
 			"title": "Dirty Painters Brush"
 		},
 		{
+			"uid": "97adb389-3331-4be7-90c5-3553d2095419",
+			"type": "artwork",
+			"title": "Open Empty Canary Cage Roughness"
+		},
+		{
 			"uid": "97b2c24d-ee16-4133-8331-6d8bc9d6a00e",
 			"type": "artwork",
 			"title": "Dwarf With Pickaxe"
@@ -165551,6 +167195,11 @@
 			"uid": "9a4d221e-7d0d-4445-9297-113f7f7292dd",
 			"type": "artwork",
 			"title": "Mine Slate Boulder Specular"
+		},
+		{
+			"uid": "9a66f822-6287-4cd2-bcb7-ee298afa93ce",
+			"type": "artwork",
+			"title": "Bulkhead NW Roughness Prepared"
 		},
 		{
 			"uid": "9a67a047-a4d6-41a0-8814-f475cee2923c.material.mask",
@@ -165763,6 +167412,11 @@
 			"title": "Burning Fern Planter Emission"
 		},
 		{
+			"uid": "9c2c0e47-d864-46ce-8f44-0febe5453260",
+			"type": "artwork",
+			"title": "Loaded Cart Specular"
+		},
+		{
 			"uid": "9c4181fe-0043-4dde-945d-faf0de16b7f2",
 			"type": "artwork",
 			"title": "Foundry Glow"
@@ -165826,6 +167480,11 @@
 			"uid": "9d628357-4956-4da5-8050-cfda3694d361.material.transmission",
 			"type": "material",
 			"title": "Round Stained Glass Rose Window • Violet Dusk"
+		},
+		{
+			"uid": "9da0f55d-978c-4b89-bc4f-646cee0d57e2",
+			"type": "artwork",
+			"title": "Open Empty Canary Cage Normal"
 		},
 		{
 			"uid": "9db3bcda-f21c-41ea-9e38-2f6829461cd2",
@@ -166208,6 +167867,11 @@
 			"title": "Neri Oilskin Work Notebook"
 		},
 		{
+			"uid": "a313fecc-1824-42c7-90da-f171af1930a9.material.surface",
+			"type": "material",
+			"title": "Neri Oilskin Work Notebook"
+		},
+		{
 			"uid": "a327dcae-e37f-4ea4-8708-61523e42df77",
 			"type": "artwork",
 			"title": "Workshop Floating Window Normal"
@@ -166251,6 +167915,11 @@
 			"uid": "a375c523-2a4d-4591-aa7f-8d9b7386d445",
 			"type": "artwork",
 			"title": "Magpie Stone Albedo"
+		},
+		{
+			"uid": "a38f2582-f1ef-4699-acba-c19360613c72",
+			"type": "artwork",
+			"title": "Neris Work Notebook Specular"
 		},
 		{
 			"uid": "a399c48d-3fe2-415b-945b-53537add8e58.material.mask",
@@ -166421,6 +168090,11 @@
 			"uid": "a56ccc2a-0e71-4f8d-8149-b6a356925772",
 			"type": "artwork",
 			"title": "Blue Paint Cauldron Specular"
+		},
+		{
+			"uid": "a577138e-7653-41e5-993b-8f56fa7512fc",
+			"type": "artwork",
+			"title": "Weathered Track Section Roughness"
 		},
 		{
 			"uid": "a58c2209-b131-42ac-91d6-e25a5d024cef",
@@ -166638,6 +168312,11 @@
 			"title": "Mine Slate Boulder Roughness"
 		},
 		{
+			"uid": "a752430c-4cf9-427b-8b8e-b960956fd6c0",
+			"type": "artwork",
+			"title": "Bulkhead SE Roughness Prepared"
+		},
+		{
 			"uid": "a757e4a8-dcfe-4a49-a40c-8eb361aee739",
 			"type": "artwork",
 			"title": "Mine Warning Gong Metallic"
@@ -166683,6 +168362,11 @@
 			"title": "Cooking Red Paint"
 		},
 		{
+			"uid": "a7768915-6193-456c-a8fb-914705aa62bc",
+			"type": "artwork",
+			"title": "Open Empty Canary Cage Specular"
+		},
+		{
 			"uid": "a779ef6a-b664-4057-bffc-64a58092dff6",
 			"type": "artwork",
 			"title": "Stone Portal Metallic"
@@ -166691,6 +168375,11 @@
 			"uid": "a781e1ca-40f1-4d7a-bbb3-593708a121f0",
 			"type": "artwork",
 			"title": "Rose Emission"
+		},
+		{
+			"uid": "a7892c78-46a2-49e4-b59b-53edd04e36db",
+			"type": "artwork",
+			"title": "Stoneworkers Workbench Normal"
 		},
 		{
 			"uid": "a79a3391-ae32-4089-b886-baa5253d4e79",
@@ -166731,6 +168420,11 @@
 			"uid": "a82463bd-2f7d-44e6-80c0-4aa265314807.material.surface",
 			"type": "material",
 			"title": "Ghost With Colorless Orb"
+		},
+		{
+			"uid": "a83c5c71-179c-4875-9960-1ad6a4a16152",
+			"type": "artwork",
+			"title": "Switch On Normal Prepared"
 		},
 		{
 			"uid": "a83eea21-c0da-4f1c-bf22-c9c9ee8c6d60.material.mask",
@@ -166923,6 +168617,11 @@
 			"title": "Blue Pigment Jar Normal"
 		},
 		{
+			"uid": "a9bdc59e-4f68-40ec-9c05-d58731702a23",
+			"type": "artwork",
+			"title": "Timber Brace Roughness"
+		},
+		{
 			"uid": "a9cd4afb-d0d3-485a-a994-24ee9f9c7011",
 			"type": "artwork",
 			"title": "Velvet Curtained Window Transmission"
@@ -167023,6 +168722,11 @@
 			"title": "Mine Lamp Rack Metallic"
 		},
 		{
+			"uid": "aacfbfe7-b720-4080-b2cc-6632c0d5def9",
+			"type": "artwork",
+			"title": "Switch Off Metallic Prepared"
+		},
+		{
 			"uid": "aad0ee2f-dd92-49df-9a20-176451c0d7b0",
 			"type": "artwork",
 			"title": "Ornamented Partly Unboarded Waygate Metallic"
@@ -167041,6 +168745,11 @@
 			"uid": "ab310bef-849b-4e5d-9cff-abc4d1f9b4ea",
 			"type": "artwork",
 			"title": "Round Wooden Side Table Metallic"
+		},
+		{
+			"uid": "ab390cc6-b15f-44da-aa96-30487cff3155",
+			"type": "artwork",
+			"title": "Stoneworkers Workbench Roughness"
 		},
 		{
 			"uid": "ab4725cd-9ca3-4512-b821-871a331daad2",
@@ -167099,6 +168808,11 @@
 		},
 		{
 			"uid": "abdadac7-18f8-4736-8320-d6af88d5352b.material.mask",
+			"type": "material",
+			"title": "Dynamite Sticks"
+		},
+		{
+			"uid": "abdadac7-18f8-4736-8320-d6af88d5352b.material.surface",
 			"type": "material",
 			"title": "Dynamite Sticks"
 		},
@@ -167658,6 +169372,11 @@
 			"title": "Eclipse Lantern — Daylight"
 		},
 		{
+			"uid": "b2ae518d-fb1a-471e-b1cb-c587686a50d8",
+			"type": "artwork",
+			"title": "Open Empty Canary Cage Metallic"
+		},
+		{
 			"uid": "b2h9w7l85fftw6mq3vbliwx3",
 			"type": "artwork",
 			"title": "Charred Round Hedge"
@@ -167988,6 +169707,11 @@
 			"title": "Star Chart Rolls"
 		},
 		{
+			"uid": "b6803171-2b22-4980-9ecb-9d1611312ec9",
+			"type": "artwork",
+			"title": "Occupied Canary Cage Normal"
+		},
+		{
 			"uid": "b681gtair0i22okcvoweaviz",
 			"type": "sfx",
 			"title": "switch21"
@@ -168081,6 +169805,11 @@
 			"uid": "b738a6bf-5273-4d78-bb5b-5f68d1b9ec42.material.mask",
 			"type": "material",
 			"title": "Plum Urn With Mustard And Purple Socks"
+		},
+		{
+			"uid": "b73d534f-74f3-4288-a3da-e5e318e66900",
+			"type": "artwork",
+			"title": "Bulkhead NE Roughness Prepared"
 		},
 		{
 			"uid": "b7593b6c-e67f-4cf0-b779-62dd612d9970",
@@ -168243,6 +169972,11 @@
 			"title": "Shrine Dew Bloom Thickness"
 		},
 		{
+			"uid": "b9e6e035-a5e1-40ab-94e5-738b7c3c62dc",
+			"type": "artwork",
+			"title": "Bulkhead SE Glow Prepared"
+		},
+		{
 			"uid": "b9e7675f-5a79-483d-8a09-258e1c87d553",
 			"type": "artwork",
 			"title": "Observatory Star Lantern Albedo"
@@ -168316,6 +170050,16 @@
 			"uid": "ba8yybck1l5zjee9j4i5et9e",
 			"type": "sfx",
 			"title": "Unit spent"
+		},
+		{
+			"uid": "ba9149c7-77ac-4939-88a4-38a3bb31ac95",
+			"type": "artwork",
+			"title": "Bulkhead SW Roughness Prepared"
+		},
+		{
+			"uid": "baba8428-ebc8-4e9f-9025-2670b8c60b76",
+			"type": "artwork",
+			"title": "Dynamite Sticks Specular"
 		},
 		{
 			"uid": "bac3e4d1-2b83-4270-b294-5d47eac8be5d.material.mask",
@@ -169003,6 +170747,21 @@
 			"title": "Burning Willow Sapling"
 		},
 		{
+			"uid": "c23a735b-ba6f-44bb-8dad-dc1d58ff7369.material.bloom",
+			"type": "material",
+			"title": "Mine Electric Bulkhead NE On"
+		},
+		{
+			"uid": "c23a735b-ba6f-44bb-8dad-dc1d58ff7369.material.mask",
+			"type": "material",
+			"title": "Mine Electric Bulkhead NE On"
+		},
+		{
+			"uid": "c23a735b-ba6f-44bb-8dad-dc1d58ff7369.material.surface",
+			"type": "material",
+			"title": "Mine Electric Bulkhead NE On"
+		},
+		{
 			"uid": "c242603d-9d8f-4cf1-9552-c0b9a4fb8932",
 			"type": "artwork",
 			"title": "Blank Star Chart Corrected Roughness"
@@ -169498,6 +171257,11 @@
 			"title": "Burgundy Velvet Bench Normal"
 		},
 		{
+			"uid": "c7bd902c-9133-4297-bd3b-872e4a4f0c8b",
+			"type": "artwork",
+			"title": "Stone Canary Normal"
+		},
+		{
 			"uid": "c7d19e36-967a-4a51-ae6b-f4a1a115529c",
 			"type": "artwork",
 			"title": "Raw Game Meat Specular"
@@ -169531,6 +171295,11 @@
 			"uid": "c7e699da-7d72-40fb-99fc-aabd64473665.material.transmission",
 			"type": "material",
 			"title": "Sleeping Magpie"
+		},
+		{
+			"uid": "c7edd22d-73a7-4889-8eec-7fceda0bebcc",
+			"type": "artwork",
+			"title": "Switch On Metallic Prepared"
 		},
 		{
 			"uid": "c7efaf94-83ec-55ac-8629-91f3e8b76176.material.bloom",
@@ -169681,6 +171450,11 @@
 			"uid": "c9e90bee-b649-4538-98d4-32031c80d481",
 			"type": "artwork",
 			"title": "Brazier Firewood Roughness"
+		},
+		{
+			"uid": "c9eca957-2251-46f9-b64d-8da2d7bfff6d",
+			"type": "artwork",
+			"title": "Blasting Machine Roughness"
 		},
 		{
 			"uid": "ca16b47a-2e3c-4fe1-873c-6175c0218e54",
@@ -169888,6 +171662,11 @@
 			"title": "Gilded Suit Of Armour"
 		},
 		{
+			"uid": "cd1e6a79-f705-437f-ba20-147a1c0dbcaf",
+			"type": "artwork",
+			"title": "Stoneworkers Workbench With Dusty Carving Specular"
+		},
+		{
 			"uid": "cd2555fc-e9a0-438f-83df-e05567462aec",
 			"type": "artwork",
 			"title": "Star Chart Rolls Specular"
@@ -170036,6 +171815,11 @@
 			"uid": "cf3aa4a2-e994-4a1d-9b5f-539a4e4fc08b",
 			"type": "artwork",
 			"title": "Dwarf Tea Break Metallic"
+		},
+		{
+			"uid": "cf76296c-a596-48d1-a93b-4aec522ae1ac",
+			"type": "artwork",
+			"title": "Bulkhead NW Emission Prepared"
 		},
 		{
 			"uid": "cf9d80cc-9577-49cc-991d-a9c00bf5f572",
@@ -170613,6 +172397,11 @@
 			"title": "Brass Telescope With Dirty Lens Metallic"
 		},
 		{
+			"uid": "d64ecacb-cea7-4b0b-b1b7-70ba5324e171",
+			"type": "artwork",
+			"title": "Bulkhead SW Specular Prepared"
+		},
+		{
 			"uid": "d66b1749-ba0f-464d-98ae-5f975c33968f.material.mask",
 			"type": "material",
 			"title": "Charred Bonsai Planter"
@@ -170898,6 +172687,11 @@
 			"title": "Ornamented Boarded Waygate Normal"
 		},
 		{
+			"uid": "d9a4bf35-bb33-415f-8455-02a5903e14b1",
+			"type": "artwork",
+			"title": "Stoneworkers Workbench Metallic"
+		},
+		{
 			"uid": "d9c6b6b4-0a40-495e-bf28-a3a936982dab.material.mask",
 			"type": "material",
 			"title": "Brass Shim"
@@ -171113,6 +172907,16 @@
 			"title": "Lamp Rack — Dim"
 		},
 		{
+			"uid": "dd0347d6-ff8d-4292-bd77-c2c9b10f17ef",
+			"type": "artwork",
+			"title": "Bulkhead NW Metallic Prepared"
+		},
+		{
+			"uid": "dd0d6c3e-9bfe-4c65-b6e7-77fa6a62db3a",
+			"type": "artwork",
+			"title": "Bulkhead SE Metallic Prepared"
+		},
+		{
 			"uid": "dd1d0b84-149b-4c49-91eb-81ae658701fd",
 			"type": "artwork",
 			"title": "Bent Armillary Sphere Albedo"
@@ -171126,6 +172930,16 @@
 			"uid": "dd46766c-e1f9-4e16-a88e-cc1681f85db8",
 			"type": "artwork",
 			"title": "Wood Planks"
+		},
+		{
+			"uid": "dd6d577b-20c3-4931-9ba5-edf57bfb3d1f.material.mask",
+			"type": "material",
+			"title": "Mine Lighting Switch Off"
+		},
+		{
+			"uid": "dd6d577b-20c3-4931-9ba5-edf57bfb3d1f.material.surface",
+			"type": "material",
+			"title": "Mine Lighting Switch Off"
 		},
 		{
 			"uid": "dd7a9ddf-44f2-455c-b301-88c36873a79c",
@@ -171413,6 +173227,21 @@
 			"title": "Stoneworkers Workbench"
 		},
 		{
+			"uid": "e11aa1ce-1b98-4354-ae36-a604c8173f34.material.mask",
+			"type": "material",
+			"title": "Mine Electric Bulkhead NE Off"
+		},
+		{
+			"uid": "e11aa1ce-1b98-4354-ae36-a604c8173f34.material.surface",
+			"type": "material",
+			"title": "Mine Electric Bulkhead NE Off"
+		},
+		{
+			"uid": "e11d271a-df94-4223-88e0-30a49d4958c8",
+			"type": "artwork",
+			"title": "Mineral Specimen Crate Normal"
+		},
+		{
 			"uid": "e1667ab7-e888-456c-9f1e-3ffcec576cd1",
 			"type": "artwork",
 			"title": "Spoiled Apple Normal"
@@ -171431,6 +173260,11 @@
 			"uid": "e192fff0-2eb7-4ab6-89d5-47ed2087c525",
 			"type": "artwork",
 			"title": "Red Pigment Jar Thickness"
+		},
+		{
+			"uid": "e1b29b47-5613-45c9-a0d6-c2ee689d55dd",
+			"type": "artwork",
+			"title": "Dynamite Sticks Roughness"
 		},
 		{
 			"uid": "e1ba3721-b24c-458c-ba56-e8924985f3a6",
@@ -171533,6 +173367,11 @@
 			"title": "Brazier With Firewood"
 		},
 		{
+			"uid": "e31e2a67-202d-40cb-a6dd-dc6510f9a00f",
+			"type": "artwork",
+			"title": "Occupied Canary Cage Roughness"
+		},
+		{
 			"uid": "e34383e0-20cd-49c2-8339-1a1c97e48d0e.material.bloom",
 			"type": "material",
 			"title": "Mine Bedrock — Violet Mineral Veins"
@@ -171576,6 +173415,11 @@
 			"uid": "e45a2996-0119-4877-a2c9-5ed5e84d6964",
 			"type": "artwork",
 			"title": "Crescent Empty Normal"
+		},
+		{
+			"uid": "e487f034-185a-470a-af1e-76e47ea4e2d4",
+			"type": "artwork",
+			"title": "Open Empty Canary Cage Emission"
 		},
 		{
 			"uid": "e4917880-9979-4530-8fdc-4e94ebc8cee8.material.mask",
@@ -171681,6 +173525,16 @@
 			"uid": "e5d96dd4-9c18-49c6-aeeb-6745b3ba7aa8.material.mask",
 			"type": "material",
 			"title": "Dwarf Workshop Timber Background"
+		},
+		{
+			"uid": "e6265b96-234f-48f9-a817-7ee70f65ff3a.material.mask",
+			"type": "material",
+			"title": "Mine Electric Bulkhead SW Off"
+		},
+		{
+			"uid": "e6265b96-234f-48f9-a817-7ee70f65ff3a.material.surface",
+			"type": "material",
+			"title": "Mine Electric Bulkhead SW Off"
 		},
 		{
 			"uid": "e62714d0-675f-43ab-abd5-300e0104ea62",
@@ -171833,7 +173687,17 @@
 			"title": "Mine Lamp Rack Albedo"
 		},
 		{
+			"uid": "e85d522c-566f-45fd-a72e-c00e3e6f9a71",
+			"type": "artwork",
+			"title": "Weathered Track Section Metallic"
+		},
+		{
 			"uid": "e85d5d0e-cf6f-4708-9ede-c169e97bedb7.material.mask",
+			"type": "material",
+			"title": "Stoneworkers Workbench"
+		},
+		{
+			"uid": "e85d5d0e-cf6f-4708-9ede-c169e97bedb7.material.surface",
 			"type": "material",
 			"title": "Stoneworkers Workbench"
 		},
@@ -171916,6 +173780,11 @@
 			"uid": "e95e0e70-ec6a-49dd-a0a3-1dee74f5c84f",
 			"type": "artwork",
 			"title": "Willow Sapling Thickness"
+		},
+		{
+			"uid": "e966dce0-1f57-4f1c-99b9-d4890efb1895",
+			"type": "artwork",
+			"title": "Bulkhead SW Metallic Prepared"
 		},
 		{
 			"uid": "e97a1130-0a22-4dab-a34d-c66edda41c64.material.mask",
@@ -172061,6 +173930,11 @@
 			"uid": "ead4fee8-74fb-4844-bc5c-3ffbe022aefd",
 			"type": "artwork",
 			"title": "Pickaxe Normal"
+		},
+		{
+			"uid": "eae8b80f-2d57-43c0-9462-0bf526fd4bee",
+			"type": "artwork",
+			"title": "Crystal Mask"
 		},
 		{
 			"uid": "eb1d51cc-49d1-4fc6-96b1-74d7e4d9dfc8.material.mask",
@@ -172213,6 +174087,11 @@
 			"title": "Magpie Roasted Transmission"
 		},
 		{
+			"uid": "ed0a23d5-a44c-4c44-83ce-d8912d12d7f5",
+			"type": "artwork",
+			"title": "Bulkhead SE Normal Prepared"
+		},
+		{
 			"uid": "ed364856-363c-4804-b720-637a08396d72.material.mask",
 			"type": "material",
 			"title": "Green Upholstered Armchair — Pristine"
@@ -172221,6 +174100,16 @@
 			"uid": "ed36dd4a-fd07-4f85-93ee-ebf77bf4d652",
 			"type": "artwork",
 			"title": "Flowering Copper Leaf Wind Chimes Translucency"
+		},
+		{
+			"uid": "ed4ed606-113c-487a-91b8-b466e7691420.material.mask",
+			"type": "material",
+			"title": "Mine Lighting Switch On"
+		},
+		{
+			"uid": "ed4ed606-113c-487a-91b8-b466e7691420.material.surface",
+			"type": "material",
+			"title": "Mine Lighting Switch On"
 		},
 		{
 			"uid": "ed5e9a53-2419-4d90-a344-0f2fb8b29909",
@@ -172236,6 +174125,11 @@
 			"uid": "ed8e35a9-b02c-4ca1-a8a8-51f5dc197130",
 			"type": "artwork",
 			"title": "Dwarf"
+		},
+		{
+			"uid": "ed9ac5ee-37e2-4b9a-9e45-e3f2a0d8436e",
+			"type": "artwork",
+			"title": "Bulkhead NE Albedo Prepared"
 		},
 		{
 			"uid": "edc75c85-f6fc-4069-9e27-420452ef3475",
@@ -172538,9 +174432,19 @@
 			"title": "Blue Lens Specular"
 		},
 		{
+			"uid": "f1a4b753-c3e4-4c99-97dd-7e596e132668",
+			"type": "artwork",
+			"title": "Stoneworkers Workbench With Dusty Carving Roughness"
+		},
+		{
 			"uid": "f1a95259-7104-42c0-95b0-6b047d64ccff",
 			"type": "artwork",
 			"title": "Brass Telescope Without Lens Albedo"
+		},
+		{
+			"uid": "f1aea196-fad6-40ec-afa9-84e23df9d60f",
+			"type": "artwork",
+			"title": "Mineral Specimen Crate Roughness"
 		},
 		{
 			"uid": "f1d3a469-8b7b-40ac-b762-a100a5894413",
@@ -172641,6 +174545,11 @@
 			"uid": "f300cb14-4a01-4f44-ae9b-efbac783aebd",
 			"type": "artwork",
 			"title": "Flower Scissors Roughness"
+		},
+		{
+			"uid": "f30d8498-bc78-4c7a-a5d4-854937923865",
+			"type": "artwork",
+			"title": "Bulkhead NW Normal Prepared"
 		},
 		{
 			"uid": "f36c9e61-205f-41a1-9fb9-0b8605c19970.material.bloom",
@@ -172766,6 +174675,11 @@
 			"uid": "f43c301d-d69d-4ba6-8559-20a70d734a25.material.mask",
 			"type": "material",
 			"title": "Closed Water Valve"
+		},
+		{
+			"uid": "f43ff195-17f1-4e78-aa0f-539558801ed5",
+			"type": "artwork",
+			"title": "Bulkhead SW Emission Prepared"
 		},
 		{
 			"uid": "f45342bc-b534-4099-b26f-f28185e39a68.material.mask",
@@ -172943,6 +174857,11 @@
 			"title": "Cotton Fabric Roughness"
 		},
 		{
+			"uid": "f69b0ebb-9dc9-44c3-98fb-30bdd6558170",
+			"type": "artwork",
+			"title": "Stoneworkers Workbench With Stone Slab Specular"
+		},
+		{
 			"uid": "f6af7b53-3872-4dde-9fbb-1f57dbffb254",
 			"type": "artwork",
 			"title": "Library Candle Dish Glow"
@@ -173013,6 +174932,11 @@
 			"title": "Moon Wisp Lamp"
 		},
 		{
+			"uid": "f7f7dedc-c8a1-4145-be02-aaf0ca3103c3",
+			"type": "artwork",
+			"title": "Loaded Cart Normal"
+		},
+		{
 			"uid": "f7j68zdi2o29vzuj7sp8btmn",
 			"type": "artwork",
 			"title": "Empty Brass Lever Socket"
@@ -173054,6 +174978,11 @@
 		},
 		{
 			"uid": "f8ae6843-6579-4aaa-bccb-9a9202a9251c.material.mask",
+			"type": "material",
+			"title": "Timber Brace"
+		},
+		{
+			"uid": "f8ae6843-6579-4aaa-bccb-9a9202a9251c.material.surface",
 			"type": "material",
 			"title": "Timber Brace"
 		},
@@ -173108,6 +175037,11 @@
 			"title": "Burning Note For The Road Normal"
 		},
 		{
+			"uid": "f981f43e-a306-4d7e-84c7-b064d775f431",
+			"type": "artwork",
+			"title": "Stoneworkers Workbench With Stone Slab Roughness"
+		},
+		{
 			"uid": "f98479d3-a9bd-4f6c-ab30-6f4f7691c8b8",
 			"type": "artwork",
 			"title": "Underworld Moon Wisp Lamp Glow"
@@ -173116,6 +175050,11 @@
 			"uid": "f98b64d6-5be9-403f-9fe8-2f678b8c4693",
 			"type": "artwork",
 			"title": "Purple Pigment Jar Albedo"
+		},
+		{
+			"uid": "f99d7539-e5bf-4b7a-82b5-a001457605c5",
+			"type": "artwork",
+			"title": "Stoneworkers Workbench With Stone Slab Metallic"
 		},
 		{
 			"uid": "f9c3f191-7c06-455a-819f-551e3ec122f0.material.mask",
