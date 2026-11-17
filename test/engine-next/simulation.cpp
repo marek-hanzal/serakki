@@ -101,57 +101,71 @@ struct Session {
 // Existing import proofs manually cross clock barriers. These scenarios protect
 // the actual scheduler's due cohorts, gate barrier and accepted-attempt entropy.
 void held_work_and_period_remainder() {
-    auto source = authored();
-    source["items"]["1"]["interval"] = Json::parse(R"([{"uid":30,"intervalMs":101,
-      "type":"sequence","outcome":[{"type":"counter","counterUid":10,"delta":1}]}])");
-    source["items"]["1"]["production"] = Json::parse(R"({"lines":[{"uid":40,"runtimeMs":100,
-      "input":[],"outcome":{"type":"sequence","outcome":[{"type":"counter","counterUid":10,"delta":10}]}}]})");
-    source["spaces"][0]["board"] = Json::array({{{"itemUid", 1}, {"x", 0}, {"y", 0}}});
-    Session session(source);
-    const auto owner = session.item(1);
-    const auto stamp = session.world.read().mutation_stamp();
-    const auto cursor = session.issuer.cursor();
-    const auto words = session.random.words();
-    session.advance(0);
-    require(session.world.read().mutation_stamp() == stamp && session.issuer.cursor() == cursor &&
-                session.random.words() == words && session.receipts.size() == 0,
-            "A zero-step simulation changed canonical time, issuance or entropy.");
-    JobHandle job;
-    Identity hold = 0;
-    {
-        UndoScope setup(session.world.memory());
-        job = session.world.create_job(
-            owner, session.catalog.recipe_slot(session.catalog.item_slot(1), 40));
-        hold = session.world.acquire_hold(owner);
-        session.world.settle_construction();
-        setup.commit();
+    for (const std::uint32_t copies : {1U, 4U}) {
+        auto source = authored();
+        source["items"]["1"]["interval"] = Json::parse(R"([{"uid":30,"intervalMs":101,
+          "type":"sequence","outcome":[{"type":"counter","counterUid":10,"delta":1}]}])");
+        source["items"]["1"]["production"] = Json::parse(R"({"lines":[{"uid":40,"runtimeMs":100,
+          "input":[],"outcome":{"type":"sequence","outcome":[{"type":"counter","counterUid":10,"delta":10}]}}]})");
+        source["spaces"][0]["board"] = Json::array();
+        for (std::uint32_t index = 0; index < copies; ++index)
+            source["spaces"][0]["board"].push_back({{"itemUid", 1}, {"x", index}, {"y", 0}});
+        Session session(source);
+        const auto owner = session.item(1);
+        const auto stamp = session.world.read().mutation_stamp();
+        const auto cursor = session.issuer.cursor();
+        const auto words = session.random.words();
+        session.advance(0);
+        require(session.world.read().mutation_stamp() == stamp &&
+                    session.issuer.cursor() == cursor && session.random.words() == words &&
+                    session.receipts.size() == 0,
+                "A zero-step simulation changed canonical time, issuance or entropy.");
+        JobHandle job;
+        Identity hold = 0;
+        {
+            UndoScope setup(session.world.memory());
+            for (auto peer = session.world.read().first_item(); peer.slot != no_slot;
+                 peer = session.world.read().next_item(peer)) {
+                const auto paid = session.world.create_job(
+                    peer, session.catalog.recipe_slot(session.catalog.item_slot(1), 40));
+                const auto token = session.world.acquire_hold(peer);
+                if (peer == owner) {
+                    job = paid;
+                    hold = token;
+                }
+            }
+            session.world.settle_construction();
+            setup.commit();
+        }
+        session.advance(1);
+        require(session.world.read().job(job).remaining_ms == 0 && session.counter(owner) == 0 &&
+                    session.world.read().timer_remaining(owner, 0) == 1 &&
+                    session.receipts.size() == 0,
+                "Held work did not earn credit or a nondue timer ran early.");
+        session.advance(1);
+        require(session.world.read().find_job(job.id) == job && session.counter(owner) == 0 &&
+                    session.world.read().timer_remaining(owner, 0) == 2 &&
+                    session.receipts.size() == 0,
+                "Held ready work or held timer pulse dispatched an Outcome.");
+        {
+            UndoScope control(session.world.memory());
+            require(session.world.release_hold(session.world.read().item_id(owner), hold),
+                    "Held work proof lost its exact token.");
+            const auto time = Clock::admit(720);
+            if (!time)
+                throw std::runtime_error("Simulation proof contains invalid game time.");
+            session.world.assign_time(*time);
+            require(session.world.read().timer_remaining(owner, 0) == 2,
+                    "Daily-time assignment advanced the elapsed timer timeline.");
+            control.commit();
+        }
+        session.advance(1);
+        require(!session.world.read().find_job(job.id) && session.counter(owner) == 11 &&
+                    session.world.read().timer_remaining(owner, 0) == 3 &&
+                    session.random.words() == words,
+                "Release caught up held pulses, repeated payment, or changed ordinary fixed-step "
+                "ordering.");
     }
-    session.advance(1);
-    require(session.world.read().job(job).remaining_ms == 0 && session.counter(owner) == 0 &&
-                session.world.read().timer_remaining(owner, 0) == 1 && session.receipts.size() == 0,
-            "Held work did not earn credit or a nondue timer ran early.");
-    session.advance(1);
-    require(session.world.read().find_job(job.id) == job && session.counter(owner) == 0 &&
-                session.world.read().timer_remaining(owner, 0) == 2 && session.receipts.size() == 0,
-            "Held ready work or held timer pulse dispatched an Outcome.");
-    {
-        UndoScope control(session.world.memory());
-        require(session.world.release_hold(session.world.read().item_id(owner), hold),
-                "Held work proof lost its exact token.");
-        const auto time = Clock::admit(720);
-        if (!time)
-            throw std::runtime_error("Simulation proof contains invalid game time.");
-        session.world.assign_time(*time);
-        require(session.world.read().timer_remaining(owner, 0) == 2,
-                "Daily-time assignment advanced the elapsed timer timeline.");
-        control.commit();
-    }
-    session.advance(1);
-    require(!session.world.read().find_job(job.id) && session.counter(owner) == 11 &&
-                session.world.read().timer_remaining(owner, 0) == 3 &&
-                session.random.words() == words,
-            "Release caught up held pulses, repeated payment, or changed ordinary fixed-step "
-            "ordering.");
 }
 
 Json barrier_source() {
@@ -321,6 +335,11 @@ Json blocked_source(bool missing_condition) {
     source["items"]["1"]["interval"] = Json::parse(R"([{"uid":30,"intervalMs":100,"type":"sequence",
       "outcome":[{"type":"counter","counterUid":10,"delta":1},
         {"type":"item","subject":"item","itemUid":3,"quantity":{"min":1,"max":2}}]}])");
+    // Empty peers keep the failed-attempt trace inside a dense timer agenda.
+    source["items"]["2"]["interval"] = Json::parse(R"([{"uid":31,"intervalMs":100,
+      "type":"sequence","outcome":[]}])");
+    source["items"]["3"]["interval"] = Json::parse(R"([{"uid":32,"intervalMs":100,
+      "type":"sequence","outcome":[]}])");
     if (missing_condition)
         source["items"]["2"]["interval"] = Json::parse(R"([{"uid":31,"intervalMs":200,
           "available":999,"type":"sequence","outcome":[]}])");

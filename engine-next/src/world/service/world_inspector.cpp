@@ -34,6 +34,8 @@ void WorldInspector::inspect(const World &world) {
     const auto point = world.header_.at(0);
     require(point.phase == StepPhase::settled && point.job_credit_complete,
             "Inspection requires a settled fixed-step boundary.");
+    require(!point.job_agenda_deferred && !point.timer_agenda_deferred,
+            "Settled World retained pending agenda repair.");
     static_cast<void>(WorldAdmission::world(world.construction_image(), world.catalog_));
     require(point.unsettled_head == no_slot && point.unsettled_tail == no_slot,
             "Settled World retained a provisional Board.");

@@ -147,6 +147,51 @@ void provisional_route_keeps_actual_rows() {
             !board->indexed() && rows == 4 && duplicates == 2 && wide,
             "Provisional routing collapsed duplicate/wide canonical rows into an indexed grid.");
     }
+    {
+        const auto wide = current.next_local_item(last);
+        ReadFence pinned(world.memory());
+        const auto old = world.read(pinned);
+        UndoScope attempt(world.memory());
+        world.swap_items(first, wide);
+        world.relocate_item(first, {home, 3, 2});
+        const auto room_handle = world.read().find_room(home);
+        if (!room_handle)
+            throw std::runtime_error("Provisional movement proof lost its Space");
+        const auto room = *room_handle;
+        require(!world.read().board_indexed(room) && world.read().first_item(room) == source &&
+                    world.read().next_local_item(source) == first &&
+                    world.read().next_local_item(first) == last &&
+                    world.read().next_local_item(last) == wide &&
+                    world.read().next_local_item(wide).slot == no_slot &&
+                    world.read().location(first) == BoardLocation{home, 3, 2} &&
+                    world.read().location(last) == BoardLocation{home, 1, 1} &&
+                    world.read().location(wide) == BoardLocation{home, 1, 1} &&
+                    world.read().population_count({}, Reach::board, {home, 0, 0}) == 4 &&
+                    world.read().occupied_row(room, 1) == 3 &&
+                    world.read().occupied_row(room, 2) == 8 &&
+                    old.location(first) == BoardLocation{home, 1, 1} &&
+                    old.location(wide) == BoardLocation{home, 255, 0} &&
+                    old.occupied_row(room, 1) == 3 && old.occupied_row(room, 2) == 0,
+                "Provisional coordinates substituted grid facts or collapsed duplicate/wide rows");
+        const auto cursor = issuer.cursor();
+        bool refused = false;
+        try {
+            world.relocate_item(source, {home, 1, 1});
+        } catch (const Failure &error) {
+            refused = error.tag() == FailureTag::placement;
+        }
+        require(refused && issuer.cursor() == cursor,
+                "Provisional same-Board placement ignored an actual duplicate occupant");
+        attempt.rollback();
+        require(current.location(first) == old.location(first) &&
+                    current.location(wide) == old.location(wide) &&
+                    current.revision(first) == old.revision(first) &&
+                    current.revision(wide) == old.revision(wide) &&
+                    current.next_local_item(first) == last &&
+                    current.next_local_item(last) == wide && current.occupied_row(room, 1) == 3 &&
+                    current.occupied_row(room, 2) == 0 && !current.board_indexed(room),
+                "Provisional same-Board rollback lost exact rows, revisions or canonical order");
+    }
     Random random({1, 2, 3, 4});
     const auto words = random.words();
     std::uint16_t budget = 128;

@@ -9,6 +9,10 @@ Marek's 2026-11-16 green-field decision authorizes this separate implementation
 in a worktree based on the C++ branch. The performance control is the independently
 frozen accepted C++ v18; it is separate from this worktree's Git base.
 
+Since Marek's 2026-11-17 decision, this independent implementation has the working
+name v20. Iterations keep that lineage; the rejected original v19 is not a
+performance control. This label does not change portable-game or wire versions.
+
 `engine-next` is a new engine, not an adapter around `engine-cpp`. It may consume
 the existing third-party JSON header and pinned native toolchain. It must not
 include or link the original RuntimeState, RuntimeDraft, PagedArray, scheduler,
@@ -257,6 +261,13 @@ Jobs evaluate Run while in the frozen step-start Job order before credit and
 completion. Ready blocked Jobs retry normally; completion and newly born work
 retain their original eligibility boundaries. Job lookup does not repeatedly scan
 the complete Job population.
+
+Each Job/timer agenda retains exact live membership and owner locators throughout
+the step. Discovery prunes future heap subtrees without changing their entries.
+Sparse cohorts repair individual deadline changes in place; dense cohorts defer
+heap order while preserving locators, then repair once before `finish_step`
+publishes the settled boundary. The mode flags, entries and locators share the
+same undo scope, so a refused child or outer rollback restores a coherent agenda.
 
 Atmosphere progress uses the same fixed-step meaning and step-start instance
 eligibility, with an active transition owner. A transition started on an old

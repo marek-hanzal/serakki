@@ -494,10 +494,24 @@ void World::relocate_item(ItemHandle item, BoardLocation destination) {
     assert_placement(room, destination.x, destination.y, slot);
     assert_ancestry(slot, room);
     const auto revision = issuer_.issue();
-    unlink_item(slot, locations_.at(slot).room);
-    locations_.write(slot) = {room, static_cast<std::uint8_t>(destination.x),
-                              static_cast<std::uint8_t>(destination.y)};
-    link_item(slot, room);
+    const auto previous = locations_.at(slot);
+    const ItemLocation next{room, static_cast<std::uint8_t>(destination.x),
+                            static_cast<std::uint8_t>(destination.y)};
+    if (previous.room == room) {
+        // Coordinate changes preserve this Board's membership and canonical order.
+        if (!room_state_.at(room).unsettled) {
+            const auto grid_begin = static_cast<std::size_t>(room) * 4096;
+            grid_.write(grid_begin + static_cast<std::size_t>(previous.y) * 64 + previous.x) = 0;
+            grid_.write(grid_begin + static_cast<std::size_t>(next.y) * 64 + next.x) = slot + 1;
+            const auto row_begin = static_cast<std::size_t>(room) * 64;
+            occupied_.write(row_begin + previous.y) &= ~(UINT64_C(1) << previous.x);
+            occupied_.write(row_begin + next.y) |= UINT64_C(1) << next.x;
+        }
+    } else
+        unlink_item(slot, previous.room);
+    locations_.write(slot) = next;
+    if (previous.room != room)
+        link_item(slot, room);
     revisions_.write(slot) = revision;
     touch();
 }
@@ -523,12 +537,16 @@ void World::swap_items(ItemHandle source, ItemHandle target) {
     }
     const auto source_revision = issuer_.issue();
     const auto target_revision = issuer_.issue();
-    unlink_item(first, source_location.room);
-    unlink_item(second, target_location.room);
+    // The same two cells remain occupied; only their exact occupants change.
+    if (!room_state_.at(source_location.room).unsettled) {
+        const auto grid_begin = static_cast<std::size_t>(source_location.room) * 4096;
+        grid_.write(grid_begin + static_cast<std::size_t>(source_location.y) * 64 +
+                    source_location.x) = second + 1;
+        grid_.write(grid_begin + static_cast<std::size_t>(target_location.y) * 64 +
+                    target_location.x) = first + 1;
+    }
     locations_.write(first) = target_location;
     locations_.write(second) = source_location;
-    link_item(first, target_location.room);
-    link_item(second, source_location.room);
     revisions_.write(first) = source_revision;
     revisions_.write(second) = target_revision;
     touch();

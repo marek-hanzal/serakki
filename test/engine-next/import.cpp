@@ -4,6 +4,8 @@
 #include "world/service/world_inspector.hpp"
 #include "world_admission/service/world_admission.hpp"
 
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <limits>
@@ -182,9 +184,136 @@ void provisional_atmosphere_source() {
     }
     WorldInspector::inspect(world);
 }
+// The same due cohort exercises sparse exact rekeys and deferred membership.
+// Child rejection must restore both agendas before the parent continues/rolls back.
+void agenda_batch_membership_and_rollback() {
+    const Catalog catalog(authored());
+    constexpr std::array<unsigned, 16> order{0, 2, 1, 3, 5, 4, 7, 6, 9, 8, 11, 10, 13, 12, 15, 14};
+    for (const std::size_t population : {4U, 16U}) {
+        WorldImage values;
+        values.current = 1;
+        values.spaces = {{1, 0, 100, 100}};
+        for (std::size_t index = 0; index < population; ++index) {
+            const auto id = 10 + static_cast<Identity>(order[index]) * 3;
+            const std::uint64_t remaining = index < 4 ? 100 - order[index] * 10 : 700;
+            CapturedItem owner{id, id + 1, 0, 1, {1, index % 4, index / 4}, {}, {}};
+            owner.schedule = std::vector<NamedPhase>{{30, remaining}};
+            values.items.push_back(owner);
+            values.jobs.push_back({100 + order[index], id, 40, 1000, remaining});
+        }
+        const auto admitted = WorldAdmission::world(std::move(values), catalog);
+        IdentityIssuer issuer(1000);
+        World world(admitted, issuer);
+        WorldInspector::inspect(world);
+        const auto first = item(world.read(), 10);
+        const auto second = item(world.read(), 13);
+        const auto first_job = job(world.read(), 100);
+        const auto second_job = job(world.read(), 101);
+        {
+            ReadFence pinned(world.memory());
+            const auto old = world.read(pinned);
+            UndoScope command(world.memory());
+            const auto cutoff = world.begin_step();
+            world.finish_job_credit();
+            std::vector<JobHandle> due_jobs;
+            world.collect_due_jobs(due_jobs);
+            std::ranges::sort(due_jobs, {}, &JobHandle::id);
+            require(due_jobs.size() == 4, "Agenda mode changed the due Job cohort");
+            for (std::size_t index = 0; index < due_jobs.size(); ++index)
+                require(due_jobs[index].id == 100 + index &&
+                            world.read().job(due_jobs[index]).remaining_ms == 0,
+                        "Due Jobs lost exact ID order or complete credit before application");
+            world.begin_intervals();
+            std::vector<TimerTurn> turns;
+            std::vector<CatalogSlot> due_intervals;
+            world.collect_timer_owners(turns);
+            std::ranges::sort(turns, {}, &TimerTurn::id);
+            require(turns.size() == 4, "Agenda mode changed the due timer cohort");
+            for (std::size_t index = 0; index < turns.size(); ++index)
+                require(turns[index].id == 10 + index * 3,
+                        "Arbitrary saved order changed exact timer identities");
+            world.credit_timer_owner(first, due_intervals);
+            {
+                UndoScope rejected(world.memory());
+                world.credit_timer_owner(second, due_intervals);
+                require(world.erase_job(first_job), "Rejected agenda child lost its first Job");
+                const auto location = world.read().location(second);
+                static_cast<void>(world.retire_item_tree(second));
+                const auto fresh =
+                    world.create_item(catalog.item_slot(1), location.space, location.x, location.y);
+                static_cast<void>(
+                    world.create_job(fresh, catalog.recipe_slot(catalog.item_slot(1), 40)));
+                require(fresh.slot == second.slot && fresh.generation != second.generation,
+                        "Agenda rollback proof did not reuse its pending owner slot");
+            }
+            require(world.read().find_item(13) == second &&
+                        world.read().find_job(100) == first_job &&
+                        world.read().find_job(101) == second_job &&
+                        world.read().job(first_job).remaining_ms == 0 &&
+                        world.read().timer_frontier() == 10 &&
+                        world.read().timer_remaining(second, 0) == 90,
+                    "Rejected child lost retry, timer credit, exact membership or frontier");
+            ItemHandle successor;
+            {
+                UndoScope accepted(world.memory());
+                require(world.erase_job(first_job), "Accepted agenda child lost its first Job");
+                const auto location = world.read().location(second);
+                static_cast<void>(world.retire_item_tree(second));
+                successor =
+                    world.create_item(catalog.item_slot(1), location.space, location.x, location.y);
+                static_cast<void>(
+                    world.create_job(successor, catalog.recipe_slot(catalog.item_slot(1), 40)));
+                accepted.commit();
+            }
+            for (std::size_t index = 1; index < turns.size(); ++index) {
+                const auto current = world.read().find_item(turns[index].id);
+                if (current && *current == turns[index].owner)
+                    world.credit_timer_owner(turns[index].owner, due_intervals);
+            }
+            world.begin_atmospheres();
+            world.advance_atmospheres(cutoff);
+            world.finish_step();
+            world.settle_construction();
+            WorldInspector::inspect(world);
+            require(world.read().timer_remaining(successor, 0) == 1000 &&
+                        old.find_item(13) == second && old.job(first_job).remaining_ms == 100 &&
+                        old.timer_remaining(first, 0) == 100,
+                    "Deferred maintenance credited a newborn or altered its pinned old owners");
+            command.rollback();
+        }
+        WorldInspector::inspect(world);
+        require(world.read().find_item(13) == second && world.read().find_job(100) == first_job &&
+                    world.read().job(first_job).remaining_ms == 100 &&
+                    world.read().timer_remaining(first, 0) == 100 &&
+                    world.read().timeline_ms() == 0,
+                "Outer rollback did not restore valid pre-step agendas and clocks");
+        // A second discovery proves rollback restored heap order, rather than
+        // merely retaining exact array membership after the completed repair.
+        UndoScope replay(world.memory());
+        const auto cutoff = world.begin_step();
+        world.finish_job_credit();
+        std::vector<JobHandle> due_jobs;
+        world.collect_due_jobs(due_jobs);
+        require(due_jobs.size() == 4, "Rollback changed the next due Job discovery");
+        world.begin_intervals();
+        std::vector<TimerTurn> turns;
+        std::vector<CatalogSlot> due_intervals;
+        world.collect_timer_owners(turns);
+        std::ranges::sort(turns, {}, &TimerTurn::id);
+        require(turns.size() == 4, "Rollback changed the next due timer discovery");
+        for (const auto turn : turns)
+            world.credit_timer_owner(turn.owner, due_intervals);
+        world.begin_atmospheres();
+        world.advance_atmospheres(cutoff);
+        world.finish_step();
+        replay.commit();
+        WorldInspector::inspect(world);
+    }
+}
 } // namespace
 
 void run_import_tests() {
+    agenda_batch_membership_and_rollback();
     provisional_atmosphere_source();
     const Catalog catalog(authored());
     const auto admitted = WorldAdmission::world(image(), catalog);

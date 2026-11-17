@@ -238,6 +238,8 @@ void World::begin_atmospheres() {
 void World::finish_step() {
     if (header_.at(0).phase != StepPhase::atmosphere)
         throw std::logic_error("A fixed step must settle its atmosphere phase.");
+    repair_agenda(Agenda::jobs);
+    repair_agenda(Agenda::timers);
     header_.write(0).phase = StepPhase::settled;
 }
 } // namespace serakki::next

@@ -248,6 +248,9 @@ class World {
         Identity timer_frontier = 0;
         StepPhase phase = StepPhase::settled;
         bool job_credit_complete = true;
+        // Each agenda retains exact membership while its phase defers heap order.
+        bool job_agenda_deferred = false;
+        bool timer_agenda_deferred = false;
         bool entry_seen = false;
         bool cheats_ever_enabled = false;
         bool speed_up = false;
@@ -303,7 +306,11 @@ class World {
     [[nodiscard]] RetiredItems
     force_retire_item_tree(ItemHandle item, std::optional<CapturedItem> root_capture = {});
     [[nodiscard]] JobHandle install_job(const PaidJob &job);
+    [[nodiscard]] static bool agenda_precedes(AgendaEntry left, AgendaEntry right) noexcept;
     [[nodiscard]] PhysicalSlot agenda_size(Agenda kind) const;
+    [[nodiscard]] bool agenda_repair_deferred(Agenda kind) const;
+    void defer_agenda_repair(Agenda kind, std::size_t due);
+    void repair_agenda(Agenda kind);
     [[nodiscard]] AgendaEntry agenda_entry(Agenda kind, PhysicalSlot position) const;
     [[nodiscard]] PhysicalSlot agenda_position(Agenda kind, PhysicalSlot slot) const;
     void set_agenda_size(Agenda kind, PhysicalSlot size);
@@ -311,6 +318,7 @@ class World {
     void place_agenda(Agenda kind, PhysicalSlot position, AgendaEntry entry);
     void push_agenda(Agenda kind, AgendaEntry entry);
     void erase_agenda(Agenda kind, PhysicalSlot slot);
+    void rekey_agenda(Agenda kind, AgendaEntry entry);
     void sift_agenda_up(Agenda kind, PhysicalSlot position);
     void sift_agenda_down(Agenda kind, PhysicalSlot position);
     void activate_timer_owner(PhysicalSlot slot);

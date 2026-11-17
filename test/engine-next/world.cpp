@@ -85,6 +85,93 @@ void run_world_tests() {
                 world.read().population_count(any, Reach::two, origin) == 0,
             "Population self, far and neighborhood reaches disagree with actual grid membership");
     {
+        UndoScope scenario(world.memory());
+        const auto tail = world.create_item(catalog.item_slot(1), home, 2, 0);
+        const auto room_handle = world.read().find_room(home);
+        if (!room_handle)
+            throw std::runtime_error("Same-Board proof lost its Space");
+        const auto room = *room_handle;
+        const auto membership = [&](const WorldRead &read) {
+            require(read.first_item(room) == owner && read.next_local_item(owner) == peer &&
+                        read.next_local_item(peer) == tail &&
+                        read.next_local_item(tail).slot == no_slot &&
+                        read.population_count(first, Reach::board, origin) == 2 &&
+                        read.population_count(second, Reach::board, origin) == 1 &&
+                        read.population_count(shared, Reach::board, origin) == 3 &&
+                        read.population_count(owners, Reach::board, origin) == 2 &&
+                        read.population_count(shared, Reach::world, origin) == 5,
+                    "Same-Board coordinates changed canonical order or Item/Group populations");
+        };
+        ReadFence pinned(world.memory());
+        const auto old = world.read(pinned);
+        const auto owner_revision = old.revision(owner);
+        const auto peer_revision = old.revision(peer);
+        const auto tail_revision = old.revision(tail);
+        const auto stamp = old.mutation_stamp();
+        const auto cursor = issuer.cursor();
+        UndoScope parent(world.memory());
+        world.relocate_item(owner, {home, 0, 0});
+        require(issuer.cursor() == cursor && world.read().mutation_stamp() == stamp,
+                "Same-Board no-op issued a revision or marked a write");
+        world.relocate_item(owner, {home, 3, 0});
+        {
+            UndoScope accepted(world.memory());
+            world.relocate_item(peer, {home, 4, 1});
+            world.relocate_item(tail, {home, 5, 2});
+            world.swap_items(owner, tail);
+            accepted.commit();
+        }
+        membership(world.read());
+        require(issuer.cursor() == cursor + 5 && world.read().revision(owner) == cursor + 4 &&
+                    world.read().revision(peer) == cursor + 2 &&
+                    world.read().revision(tail) == cursor + 5,
+                "Same-Board move/swap changed exact revision issuance order");
+        {
+            UndoScope rejected(world.memory());
+            world.swap_items(peer, tail);
+            world.relocate_item(owner, {home, 6, 2});
+            membership(world.read());
+        }
+        membership(world.read());
+        membership(old);
+        membership(world.before(parent));
+        require(issuer.cursor() == cursor + 8 &&
+                    world.read().location(owner) == BoardLocation{home, 5, 2} &&
+                    world.read().location(peer) == BoardLocation{home, 4, 1} &&
+                    world.read().location(tail) == BoardLocation{home, 3, 0} &&
+                    world.read().occupant(home, 5, 2) == owner &&
+                    world.read().occupant(home, 4, 1) == peer &&
+                    world.read().occupant(home, 3, 0) == tail &&
+                    !world.read().occupant(home, 6, 2) && world.read().occupied_row(room, 0) == 8 &&
+                    world.read().occupied_row(room, 1) == 16 &&
+                    world.read().occupied_row(room, 2) == 32 &&
+                    world.read().revision(owner) == cursor + 4 &&
+                    world.read().revision(peer) == cursor + 2 &&
+                    world.read().revision(tail) == cursor + 5 &&
+                    old.location(owner) == BoardLocation{home, 0, 0} &&
+                    old.location(peer) == BoardLocation{home, 1, 0} &&
+                    old.location(tail) == BoardLocation{home, 2, 0} &&
+                    old.occupied_row(room, 0) == 7 && old.occupied_row(room, 1) == 0 &&
+                    old.occupied_row(room, 2) == 0 &&
+                    world.before(parent).location(owner) == old.location(owner) &&
+                    world.before(parent).revision(owner) == owner_revision,
+                "Same-Board child rollback or pinned grid/location/revision changed observation");
+        parent.rollback();
+        membership(world.read());
+        require(world.read().location(owner) == old.location(owner) &&
+                    world.read().location(peer) == old.location(peer) &&
+                    world.read().location(tail) == old.location(tail) &&
+                    world.read().occupied_row(room, 0) == 7 &&
+                    world.read().occupied_row(room, 1) == 0 &&
+                    world.read().occupied_row(room, 2) == 0 &&
+                    world.read().revision(owner) == owner_revision &&
+                    world.read().revision(peer) == peer_revision &&
+                    world.read().revision(tail) == tail_revision &&
+                    world.read().mutation_stamp() == stamp && issuer.cursor() == cursor + 8,
+                "Same-Board outer rollback lost accepted-child coordinates or rewound identities");
+        WorldInspector::inspect(world);
+    }
+    {
         ReadFence pinned(world.memory());
         const auto old = world.read(pinned);
         UndoScope parent(world.memory());
