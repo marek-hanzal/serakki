@@ -3,9 +3,9 @@
 The canonical C++23 implementation owns one private World, scoped page
 transactions, compiled execution and work-driven indexes. Marek's 2026-11-17
 retirement decision replaces the previous C++ implementation with this lineage.
-Versions continue normally as v20, v21, v22. Historical frozen sources and results
-remain under `.out/` and in Git; they are not selectable live implementations.
-The single performance report is [`benchmark/engine.md`](../benchmark/engine.md).
+Versions continue normally as v20, v21, v22. Historical performance numbers live
+in the single [`benchmark/engine.md`](../benchmark/engine.md) report. Retired source
+copies, reference binaries and completed experiment archives are not retained.
 
 `argc cpp-setup` prepares the shared pinned compiler and the Boost 1.92.0 headers
 declared in [`dependencies.json`](dependencies.json). It verifies the official
@@ -286,20 +286,24 @@ progress.
 
 ## Proof and acceptance
 
-Keep the surviving native semantic proofs and frozen reference evidence. Portable
+Keep the current native semantic proofs. Portable
 numeric/RNG/identity, sparse authored-ID and Pattern edge/occurrence proofs from
 the retired implementation live with the current owners. Removed callback and
 PagedArray APIs are not emulated. Native proofs target memory, rollback and
 lifecycle risks, not source spelling or test-count growth.
-The public comparison reuses the existing 328-operation corpus, 22 independent
-checkpoint admissions and 4,200 full ordered reply/checkpoint observations.
-Ultra also retains event order/digests and population witnesses.
+The public shadow runner covers the existing 328-operation corpus and 22
+independent checkpoint admissions. The benchmark kernel can compare complete
+ordered replies and checkpoints. Ultra checks event order/digests and population
+witnesses.
 
-Use the same frozen benchmark inputs, kernels, cadence, toolchain and byte
-boundary. Coordinate exclusive CPU ownership for timing and profiling. Report each run's
-P50/P95/P99/MAX, mean and count above 100 ms; preserve regressions and failed
-experiments. Add a homogeneous scaling series with actual Item/work counts.
-No production or platform adoption follows automatically from a native benchmark.
+Within each comparison, freeze common inputs, kernels, cadence, toolchain and
+byte boundary. Coordinate exclusive CPU ownership for timing and profiling.
+Report P50/P95/P99/MAX, mean, count above 100 ms and measured regressions; include
+homogeneous scaling with actual Item/work counts. Historical numeric comparisons
+belong only in `benchmark/engine.md`. Completed experiment archives and retired
+implementations are discarded; current build outputs and prepared dependencies
+remain ordinary local build data. No production or platform adoption follows
+automatically from a native benchmark.
 
 ## Closed construction boundary
 
