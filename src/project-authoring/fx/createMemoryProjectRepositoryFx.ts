@@ -28,9 +28,9 @@ import { assertMaterialReferencesFx } from "~/project-authoring/fx/assertMateria
 import { assertConditionReferencesFx } from "~/project-authoring/fx/assertConditionReferencesFx";
 import { assertOutcomePositionsFx } from "~/project-authoring/fx/assertOutcomePositionsFx";
 import { assertProjectResourceReferencesFx } from "~/project-authoring/fx/assertProjectResourceReferencesFx";
-import { prepareProjectResourceDeletionFx } from "~/project-authoring/fx/prepareProjectResourceDeletionFx";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { serializeProjectSnapshotFn } from "~/project-authoring/fn/serializeProjectSnapshotFn";
+import { prepareProjectResourcesDeletionFx } from "~/project-authoring/fx/prepareProjectResourcesDeletionFx";
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectResourceReplacementSchema } from "~/project-authoring/schema/ProjectResourceReplacementSchema";
 
@@ -469,7 +469,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			state: MemoryProjectState,
 			config: GameConfig,
 			projectResources: ProjectPayloadSchema.Type["resources"],
-			resourceDelete?: number,
+			resourceDeletes?: ReadonlySet<number>,
 			resourceSources: MemoryProjectState["sources"] = state.sources,
 			admitPublicationFn?: () => ProjectRepositoryError | undefined,
 		) {
@@ -562,7 +562,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 				config,
 				notes: state.notes,
 				nowMs,
-				resourceDelete,
+				resourceDeletes,
 			});
 			if (Result.isFailure(reconciled))
 				return yield* Effect.fail(errorFn(operation, reconciled.failure));
@@ -576,12 +576,12 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					})),
 				),
 				sources:
-					resourceDelete === undefined
+					resourceDeletes === undefined
 						? prepared.sources
 						: new Map(
 								[
 									...prepared.sources,
-								].filter(([uid]) => uid !== resourceDelete),
+								].filter(([uid]) => !resourceDeletes.has(uid)),
 							),
 			};
 			yield* publishFx(nextState, state.project.projectId, () => {
@@ -940,18 +940,18 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 				}),
 			);
 
-		const deleteResourceFx: ProjectRepository.Service["deleteResourceFx"] = ({
+		const deleteResourcesFx: ProjectRepository.Service["deleteResourcesFx"] = ({
 			projectId,
 			expectedRevision,
-			resourceUid,
+			resourceUids,
 		}) =>
 			operations.withPermits(1)(
 				Effect.gen(function* () {
 					const state = yield* readStateFx(projectId, "delete-resource");
 					yield* assertRevisionFx(state, expectedRevision, "delete-resource");
-					const next = yield* prepareProjectResourceDeletionFx(
+					const next = yield* prepareProjectResourcesDeletionFx(
 						state.project,
-						resourceUid,
+						new Set(resourceUids),
 					);
 					return cloneProjectFn(
 						yield* commitFx(
@@ -959,11 +959,22 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 							state,
 							next.config,
 							next.resources,
-							next.resourceDelete,
+							next.resourceDeletes,
 						),
 					);
 				}),
 			);
+
+		const deleteResourceFx: ProjectRepository.Service["deleteResourceFx"] = ({
+			resourceUid,
+			...props
+		}) =>
+			deleteResourcesFx({
+				...props,
+				resourceUids: [
+					resourceUid,
+				],
+			});
 
 		const createNoteFx: ProjectRepository.Service["createNoteFx"] = ({
 			projectId,
@@ -1380,6 +1391,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			saveResourceMetadataFx,
 			replaceResourceFx,
 			deleteResourceFx,
+			deleteResourcesFx,
 			createNoteFx,
 			updateNoteFx,
 			deleteNoteFx,

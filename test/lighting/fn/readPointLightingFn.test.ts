@@ -27,6 +27,7 @@ it("retains every circular source and weights saturation by ambient and local en
 			ownerId: `item-${index}`,
 			x: 3,
 			y: 4,
+			falloff: "physical" as const,
 			radius: 10,
 			saturation: 1,
 			color: 0xffffff,
@@ -56,6 +57,7 @@ it("retains every circular source and weights saturation by ambient and local en
 				...sources[0]!,
 				x: 0,
 				y: 0,
+				falloff: "physical" as const,
 				radius: 5,
 			},
 		],
@@ -96,4 +98,45 @@ it("retains every circular source and weights saturation by ambient and local en
 	});
 	expect(night.saturation).toBeCloseTo(8 / 8.01, 12);
 	expect(day.saturation).toBeCloseTo(0.8 / 8.8, 12);
+});
+
+// Authored presets control observable illumination, including the deliberately dark ring centre.
+it("samples distinct bounded profiles at the source, mid-radius and boundary", () => {
+	const sampleFn = (falloff: PointLight["falloff"], distance: number) =>
+		readPointLightingFn({
+			x: distance,
+			y: 0,
+			ambient: {
+				color: 0xffffff,
+				intensity: 0,
+			},
+			sources: [
+				{
+					ownerId: "lamp",
+					x: 0,
+					y: 0,
+					radius: 4,
+					falloff,
+					saturation: 1,
+					color: 0xffffff,
+					intensity: 1,
+				},
+			],
+		}).contributions[0]?.intensity ?? 0;
+	for (const profile of [
+		"physical",
+		"linear",
+		"soft",
+		"ring",
+	] as const) {
+		expect(sampleFn(profile, 4)).toBe(0);
+		expect(sampleFn(profile, 5)).toBe(0);
+	}
+	expect(sampleFn("physical", 0)).toBe(1);
+	expect(sampleFn("physical", 2)).toBeCloseTo(0.17578125, 12);
+	expect(sampleFn("linear", 1)).toBeCloseTo(0.75, 12);
+	expect(sampleFn("soft", 1)).toBeCloseTo(0.84375, 12);
+	expect(sampleFn("ring", 0)).toBe(0);
+	expect(sampleFn("ring", 2)).toBe(1);
+	expect(sampleFn("ring", 3)).toBeCloseTo(0.5625, 12);
 });

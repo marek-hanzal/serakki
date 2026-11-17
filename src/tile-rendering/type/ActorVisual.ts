@@ -52,12 +52,9 @@ export interface ActorVisual {
 	opacity: number;
 	closed: boolean;
 	artworkLayout?: {
-		readonly inset: number;
 		readonly size: number;
-		readonly x: number;
-		readonly y: number;
-		readonly visibleWidth: number;
-		readonly visibleHeight: number;
+		/** Full base-canvas center above the ground anchor, independent of authored scale. */
+		readonly centerY: number;
 	};
 	textureGeneration: number;
 	textureState: "destroyed" | "failed" | "loading" | "ready";

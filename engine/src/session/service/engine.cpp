@@ -328,7 +328,7 @@ void Engine::execute(const Json &request) {
         simple_mode_ = candidate_simple_mode_;
         presentation_.committed(std::move(presentation));
         if (start_ui_) {
-            presentation_.started(std::move(*start_ui_));
+            presentation_.started(*start_ui_);
             retire_ui_.reset();
         }
     } catch (const Failure &error) {
@@ -523,6 +523,15 @@ CommandResult Engine::dispatch(std::string_view operation, const Json &payload, 
         if (!terminal)
             throw std::logic_error("Exact retirement lost its terminal capture.");
         return TerminalResult{*terminal};
+    }
+    if (operation == "studio.showSpace") {
+        keys(payload, {"space"});
+        const auto space = integer(field(payload, "space"), true);
+        if (!world_.read().find_room(space))
+            throw Failure(FailureTag::space, {{"space", space}},
+                          "The selected Space is not initialized.");
+        world_.navigate(space);
+        return std::monostate{};
     }
     if (operation == "studio.relocateItem") {
         keys(payload, {"itemId", "location"});

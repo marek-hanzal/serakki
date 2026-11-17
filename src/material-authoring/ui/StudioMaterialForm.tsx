@@ -20,7 +20,6 @@ import { MaterialHelp } from "~/material-authoring/ui/MaterialHelp";
 import { MaterialPreview } from "~/material-authoring/ui/MaterialPreview";
 import { useStudioMaterialFormController } from "~/material-authoring/ui/useStudioMaterialFormController";
 import { StudioCapabilityTransition } from "~/studio-control/ui/StudioCapabilityTransition";
-import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
@@ -63,6 +62,11 @@ const sectionOptions = [
 		label: "Translucency",
 		value: "translucency",
 		shortcut: "t",
+	},
+	{
+		label: "Self light",
+		value: "selfLight",
+		shortcut: "l",
 	},
 	{
 		label: "Emissive",
@@ -109,6 +113,12 @@ const channelPresentation = {
 		title: "Let light pass through thin parts.",
 		description:
 			"Choose a transmission mask and a thickness map to scatter incident light through the surface.",
+	},
+	selfLight: {
+		icon: Lightbulb,
+		title: "Illuminate this surface with its own light.",
+		description:
+			"Position the Item’s existing light on the Artwork. Works with opaque surfaces and optional Translucency; requires Item Lighting.",
 	},
 	emissive: {
 		icon: Lightbulb,
@@ -359,7 +369,6 @@ const TranslucencyFields = ({
 	readonly value: Translucency;
 	readonly onChangeFn: (value: Translucency) => void;
 }) => {
-	const { selfLight } = value;
 	return (
 		<StudioFormCard>
 			<MapFields
@@ -433,69 +442,60 @@ const TranslucencyFields = ({
 					})
 				}
 			/>
-			<StudioChoiceControl
-				label="Use Item's own light"
-				value={selfLight === undefined ? "disabled" : "enabled"}
-				options={[
-					{
-						value: "disabled",
-						label: "Disabled",
-						icon: PowerOff,
-						description: "Only light from other sources passes through this Material.",
-					},
-					{
-						value: "enabled",
-						label: "Enabled",
-						icon: Lightbulb,
-						description: "The Item’s own light can also pass through this Material.",
-					},
-				]}
-				onChangeFn={(choice) =>
-					onChangeFn({
-						...value,
-						selfLight:
-							choice === "enabled"
-								? (selfLight ?? {
-										x: 0.5,
-										y: 0.5,
-									})
-								: undefined,
-					})
-				}
-			/>
-			{selfLight !== undefined && (
-				<div className="grid grid-cols-2 gap-4">
-					{(
-						[
-							"x",
-							"y",
-						] as const
-					).map((axis) => (
-						<StudioNumberControl
-							key={axis}
-							name={`material-translucency-self-light-${axis}`}
-							label={`Item light ${axis.toUpperCase()} (%)`}
-							description="Position on the Artwork, measured from the top-left corner."
-							min={0}
-							max={100}
-							step={0.1}
-							value={Math.round(selfLight[axis] * 1000) / 10}
-							onChangeFn={(position) =>
-								onChangeFn({
-									...value,
-									selfLight: {
-										...selfLight,
-										[axis]: Math.round(position * 10) / 1000,
-									},
-								})
-							}
-						/>
-					))}
-				</div>
-			)}
 		</StudioFormCard>
 	);
 };
+
+const SelfLightFields = ({
+	value,
+	onChangeFn,
+}: {
+	readonly value: NonNullable<MaterialSchema.Type["selfLight"]>;
+	readonly onChangeFn: (value: NonNullable<MaterialSchema.Type["selfLight"]>) => void;
+}) => (
+	<StudioFormCard>
+		<div className="grid grid-cols-2 gap-4">
+			{(
+				[
+					"x",
+					"y",
+				] as const
+			).map((axis) => (
+				<StudioNumberControl
+					key={axis}
+					name={`material-self-light-${axis}`}
+					label={`Item light ${axis.toUpperCase()} (%)`}
+					description="Position on the original Artwork, measured from the top-left corner."
+					min={0}
+					max={100}
+					step={0.1}
+					value={Math.round(value[axis] * 1000) / 10}
+					onChangeFn={(position) =>
+						onChangeFn({
+							...value,
+							[axis]: Math.round(position * 10) / 1000,
+						})
+					}
+				/>
+			))}
+		</div>
+		<StudioNumberControl
+			name="material-self-light-strength"
+			label="Self light strength"
+			description="Weights reflected light and transmission from this Item’s own source. Does not change light cast onto other Items."
+			min={0}
+			max={4}
+			step={0.05}
+			value={value.strength}
+			onChangeFn={(strength) =>
+				onChangeFn({
+					...value,
+					strength,
+				})
+			}
+		/>
+	</StudioFormCard>
+);
 
 const EmissiveFields = ({
 	value: emissive,
@@ -668,6 +668,18 @@ export const StudioMaterialForm = createClientOnlyFn(
 					/>
 				)),
 			)
+			.with("selfLight", (channel) =>
+				readChannelSectionFn(channel, (value) => (
+					<SelfLightFields
+						value={value}
+						onChangeFn={(selfLight) =>
+							controller.editFn({
+								selfLight,
+							})
+						}
+					/>
+				)),
+			)
 			.with("emissive", (channel) =>
 				readChannelSectionFn(channel, (value) => (
 					<EmissiveFields
@@ -729,6 +741,15 @@ export const StudioMaterialForm = createClientOnlyFn(
 						},
 					}),
 				)
+				.with("selfLight", () =>
+					controller.editFn({
+						selfLight: {
+							x: 0.5,
+							y: 0.5,
+							strength: 1,
+						},
+					}),
+				)
 				.with("emissive", () =>
 					controller.editFn({
 						emissive: {
@@ -779,6 +800,12 @@ export const StudioMaterialForm = createClientOnlyFn(
 				},
 			])
 			.with("delete", () => [])
+			.with("selfLight", () => [
+				{
+					label: "Source canvas",
+					artworkUid: material.artworkUid,
+				},
+			])
 			.with("translucency", () => [
 				{
 					label: "Transmission mask",

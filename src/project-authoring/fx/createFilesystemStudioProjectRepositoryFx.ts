@@ -257,6 +257,8 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 								withPublicationPermitFx(core.deleteItemFx(props)),
 							saveResourceMetadataFx: (props) =>
 								withPublicationPermitFx(core.saveResourceMetadataFx(props)),
+							deleteResourcesFx: (props) =>
+								withPublicationPermitFx(core.deleteResourcesFx(props)),
 							deleteResourceFx: (props) =>
 								withPublicationPermitFx(core.deleteResourceFx(props)),
 							createNoteFx: (props) =>

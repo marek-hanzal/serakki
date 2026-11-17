@@ -57,6 +57,7 @@ export interface StudioBoardGameResource {
 	readonly registerSceneCaptureFn: (
 		game: Pick<GameWorkerClient, "sessionId">,
 		captureFx: Effect.Effect<string, unknown, never>,
+		waitForSpaceFx?: (space: number) => Effect.Effect<void, unknown, never>,
 	) => () => void;
 	/** Restarts only the exact routed game; stale or repeated requests cannot replace its successor. */
 	readonly resetFx: (

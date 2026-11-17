@@ -31,6 +31,7 @@ export const GroupsDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 			data-ui="ItemGroupsDetail"
 		>
 			<StudioSelect
+				sortBy="label"
 				fill
 				label="Group"
 				actionLabel="group"

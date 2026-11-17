@@ -182,8 +182,8 @@
 						"height": 180
 					},
 					"resources": {
-						"mask": 2974164625,
-						"bloom": 1226830740
+						"bloom": 1226830740,
+						"mask": 2974164625
 					}
 				}
 			},
@@ -1662,8 +1662,8 @@
 						"height": 180
 					},
 					"resources": {
-						"mask": 1475598734,
-						"bloom": 1426815528
+						"bloom": 1426815528,
+						"mask": 1475598734
 					}
 				}
 			},
@@ -3293,7 +3293,8 @@
 							"color": "#FFC184",
 							"strength": 1
 						},
-						"radius": 6
+						"radius": 6,
+						"falloff": "physical"
 					}
 				},
 				"conditions": [],
@@ -5607,7 +5608,8 @@
 							"color": "#FFC184",
 							"strength": 1
 						},
-						"radius": 6
+						"radius": 6,
+						"falloff": "physical"
 					}
 				},
 				"conditions": [],
@@ -6491,7 +6493,8 @@
 							"color": "#FFE1AF",
 							"strength": 1
 						},
-						"radius": 2.5
+						"radius": 2.5,
+						"falloff": "physical"
 					}
 				},
 				"interactions": [

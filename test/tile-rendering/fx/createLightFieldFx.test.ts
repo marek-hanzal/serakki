@@ -59,6 +59,7 @@ it("keeps two lazy shadow snapshots through repeated retarget, resize, failure a
 				ownerId: `lamp:${index}`,
 				x: index % 4,
 				y: Math.floor(index / 4),
+				falloff: "physical" as const,
 				radius: 5,
 				color: 0xffffff,
 				intensity: 0.1,
@@ -161,6 +162,7 @@ it("keeps two lazy shadow snapshots through repeated retarget, resize, failure a
 			ownerId: `lamp:${index}`,
 			x,
 			y: 0,
+			falloff: "physical" as const,
 			radius: 5,
 			color: 0xffffff,
 			intensity: 0.5,
@@ -261,6 +263,30 @@ it("keeps two lazy shadow snapshots through repeated retarget, resize, failure a
 	expect(photometryData[5]).toBe(0);
 	expect(photometryData[7]).toBe(0.25);
 
+	// Changing only the profile refreshes radiance and cached shadow fill, without moving sources.
+	const profileVersion = owner.readSourceVersionFn();
+	localFrame = {
+		...localFrame,
+		sources: localFrame.sources.map((source) => ({
+			...source,
+			falloff: "soft",
+		})),
+	};
+	expect(updateFn()).toBe(2);
+	expect(owner.readSourceVersionFn()).toBe(profileVersion + 1);
+	const profileData: unknown = owner.sourceTexture.image.data;
+	if (!(profileData instanceof Float32Array)) throw new Error("Missing packed lamp data.");
+	expect(profileData[3]).toBe(2);
+	expect(updateFn()).toBe(0);
+	localFrame = {
+		...localFrame,
+		sources: localFrame.sources.map((source) => ({
+			...source,
+			falloff: "physical",
+		})),
+	};
+	expect(updateFn()).toBe(2);
+
 	localFrame = {
 		...localFrame,
 		casters: localFrame.casters.map((caster, index) =>
@@ -322,6 +348,7 @@ it("keeps two lazy shadow snapshots through repeated retarget, resize, failure a
 				ownerId: `lamp:${index}`,
 				x: 10,
 				y: 10,
+				falloff: "physical" as const,
 				radius: 2,
 				color: 0xffffff,
 				intensity: 0.01,

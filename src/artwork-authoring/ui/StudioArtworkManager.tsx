@@ -49,8 +49,53 @@ const artworkFilters = [
 		value: "with-note",
 		shortcut: "w",
 	},
+	{
+		label: "Albedo",
+		value: "albedo",
+		shortcut: "b",
+	},
+	{
+		label: "Normal map",
+		value: "normal",
+		shortcut: "n",
+	},
+	{
+		label: "Roughness",
+		value: "roughness",
+		shortcut: "r",
+	},
+	{
+		label: "Metallic",
+		value: "metallic",
+		shortcut: "m",
+	},
+	{
+		label: "Specular",
+		value: "specular",
+		shortcut: "s",
+	},
+	{
+		label: "Translucency",
+		value: "translucency",
+		shortcut: "t",
+	},
+	{
+		label: "Thickness",
+		value: "thickness",
+		shortcut: "h",
+	},
+	{
+		label: "Emissive",
+		value: "emissive",
+		shortcut: "e",
+	},
+	{
+		label: "Glow",
+		value: "glow",
+		shortcut: "g",
+	},
 ] as const satisfies ReadonlyArray<
-	Required<StudioSectionShortcutNavigation.Option<ArtworkCatalogFilterSchema.Type>>
+	StudioSectionShortcutNavigation.Option<ArtworkCatalogFilterSchema.Type>
 >;
 
 const artworkCatalogStatuses = {
@@ -207,7 +252,7 @@ export const StudioArtworkManager = (props: StudioArtworkManagerProps) => {
 							content={
 								<Markdown>
 									{
-										"**Artwork is the library of square pictures used by Items and their effects.** Import a picture, then select it in an Item's Artwork tab. You can also use Artwork for cursors or pictures in game text.\n\nOpen an entry to rename it, replace its picture or compare the original with the version included in the game. **Usage** shows where it is used, and **Notes** keeps your art direction alongside it.\n\n**Unused** finds Artwork that nothing in the saved project uses. **With note** finds entries with design notes attached. Remove or replace the uses listed in Usage before deleting an entry."
+										"**Artwork is the library of square pictures used by Items and their effects.** Import a picture, then select it in an Item's Artwork tab. You can also use Artwork for cursors or pictures in game text.\n\nOpen an entry to rename it, replace its picture or compare the original with the version included in the game. **Usage** shows where it is used, and **Notes** keeps your art direction alongside it.\n\n**Unused** finds Artwork that nothing in the saved project uses. **With note** finds entries with design notes attached. **Albedo**, **Normal map**, **Roughness**, **Metallic**, **Specular**, **Translucency**, **Thickness**, **Emissive** and **Glow** show Artwork assigned to that Material channel, including Materials not yet used by Items. An Artwork can appear in several channels. Remove or replace the uses listed in Usage before deleting an entry."
 									}
 								</Markdown>
 							}

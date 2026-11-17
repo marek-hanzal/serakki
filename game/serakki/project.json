@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794610283047,
+	"revision": 1794755655222,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -40455,6 +40455,7 @@
 					},
 					"source": {
 						"color": "#FFEBD6",
+						"falloff": "physical",
 						"intensity": 2.75,
 						"itemTint": {
 							"color": "#FFF5EB",
@@ -51416,6 +51417,7 @@
 					},
 					"source": {
 						"color": "#FFE1AF",
+						"falloff": "physical",
 						"intensity": 0.18,
 						"itemTint": {
 							"color": "#FFE1AF",
@@ -81867,8 +81869,8 @@
 						"width": 512
 					},
 					"resources": {
-						"mask": 3693459389,
-						"bloom": 863247642
+						"bloom": 863247642,
+						"mask": 3693459389
 					}
 				},
 				"emissive": {
@@ -84975,8 +84977,8 @@
 						"width": 512
 					},
 					"resources": {
-						"mask": 1254332941,
-						"bloom": 624097872
+						"bloom": 624097872,
+						"mask": 1254332941
 					}
 				},
 				"emissive": {
@@ -90807,6 +90809,11 @@
 			"title": "Feather Specular"
 		},
 		{
+			"uid": 3454458117,
+			"type": "artwork",
+			"title": "Yellow Dry Pigment Cauldron Roughness"
+		},
+		{
 			"uid": 735938105,
 			"type": "material",
 			"title": "Fertilized Herb Garden"
@@ -90832,9 +90839,19 @@
 			"title": "Filter Bank"
 		},
 		{
+			"uid": 807989680,
+			"type": "artwork",
+			"title": "Green Pigment Jar Roughness"
+		},
+		{
 			"uid": 263134985,
 			"type": "artwork",
 			"title": "Arched Stair Door — Closed Specular"
+		},
+		{
+			"uid": 4022335574,
+			"type": "artwork",
+			"title": "Archaeologist Transmission"
 		},
 		{
 			"uid": 65373811,
@@ -90850,6 +90867,11 @@
 			"uid": 3831981405,
 			"type": "artwork",
 			"title": "Yellow Paint Barrel Roughness"
+		},
+		{
+			"uid": 3673780003,
+			"type": "artwork",
+			"title": "Cyan Pigment Jar Volume Normal"
 		},
 		{
 			"uid": 2176611695,
@@ -90967,6 +90989,11 @@
 			"title": "Wishing Well With Milk"
 		},
 		{
+			"uid": 1876715283,
+			"type": "artwork",
+			"title": "Gallery Sewn Workshop Notebook Volume Normal"
+		},
+		{
 			"uid": 1439598576,
 			"type": "artwork",
 			"title": "Clean Painters Brush Metallic"
@@ -90975,6 +91002,11 @@
 			"uid": 689743814,
 			"type": "material",
 			"title": "Spoiled Cutting Board With Fruit"
+		},
+		{
+			"uid": 3384219720,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Front Corner Metallic"
 		},
 		{
 			"uid": 3224697368,
@@ -91002,6 +91034,11 @@
 			"title": "Majestic Magpie Statue Specular"
 		},
 		{
+			"uid": 2408332912,
+			"type": "artwork",
+			"title": "Burning Oven Metallic"
+		},
+		{
 			"uid": 4078692310,
 			"type": "material",
 			"title": "Empty Rapeseed Field"
@@ -91027,6 +91064,11 @@
 			"title": "Isometric Homeward Bridge Construction Metallic"
 		},
 		{
+			"uid": 1243021114,
+			"type": "artwork",
+			"title": "Sleeping Ghost Roughness"
+		},
+		{
 			"uid": 3912060934,
 			"type": "material",
 			"title": "Spoiled Vegetable Crate"
@@ -91040,6 +91082,11 @@
 			"uid": 3813460534,
 			"type": "material",
 			"title": "Mouse Right"
+		},
+		{
+			"uid": 1085330934,
+			"type": "artwork",
+			"title": "R04 Sculpted Normal"
 		},
 		{
 			"uid": 4291857108,
@@ -91067,14 +91114,29 @@
 			"title": "Dwarf Carrying Firewood"
 		},
 		{
+			"uid": 3249913339,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall X Normal"
+		},
+		{
 			"uid": 3821999082,
 			"type": "material",
 			"title": "Hammer"
 		},
 		{
+			"uid": 1136248573,
+			"type": "artwork",
+			"title": "Prepared Cyan Pigment Mixture Roughness"
+		},
+		{
 			"uid": 4129185505,
 			"type": "material",
 			"title": "Bathhouse"
+		},
+		{
+			"uid": 3082431592,
+			"type": "artwork",
+			"title": "R18 Sculpted Normal"
 		},
 		{
 			"uid": 3843703439,
@@ -91122,6 +91184,16 @@
 			"title": "Stone Block"
 		},
 		{
+			"uid": 2306606979,
+			"type": "artwork",
+			"title": "Cooking Green Paint Metallic"
+		},
+		{
+			"uid": 116731954,
+			"type": "artwork",
+			"title": "Cyan Dry Pigment Cauldron Roughness"
+		},
+		{
 			"uid": 1672131494,
 			"type": "artwork",
 			"title": "Dirty Feather Duster Specular"
@@ -91157,6 +91229,11 @@
 			"title": "Yellow Paint Barrel Normal"
 		},
 		{
+			"uid": 1947243693,
+			"type": "artwork",
+			"title": "Observing Book Corrected Normal"
+		},
+		{
 			"uid": 2340578518,
 			"type": "material",
 			"title": "Pot"
@@ -91172,6 +91249,11 @@
 			"title": "Magpie Reference Fire"
 		},
 		{
+			"uid": 1118918289,
+			"type": "artwork",
+			"title": "Empty Oven Metallic"
+		},
+		{
 			"uid": 2117510908,
 			"type": "material",
 			"title": "Spoiled Raw Steak Slices"
@@ -91180,6 +91262,16 @@
 			"uid": 1726182504,
 			"type": "artwork",
 			"title": "Clean Painters Brush Specular"
+		},
+		{
+			"uid": 4078719258,
+			"type": "artwork",
+			"title": "Cooking Red Paint Specular"
+		},
+		{
+			"uid": 2747045514,
+			"type": "artwork",
+			"title": "Cooking Purple Paint Normal"
 		},
 		{
 			"uid": 1865050529,
@@ -91217,6 +91309,11 @@
 			"title": "Key T5"
 		},
 		{
+			"uid": 1845826493,
+			"type": "artwork",
+			"title": "Exec 1f9c14cb 7659 4076 A7c5 Cd00d64a0d8d"
+		},
+		{
 			"uid": 901194295,
 			"type": "artwork",
 			"title": "Painter Easel Specular"
@@ -91225,6 +91322,11 @@
 			"uid": 2277157625,
 			"type": "material",
 			"title": "Spoiled Grape Seed"
+		},
+		{
+			"uid": 1458228686,
+			"type": "artwork",
+			"title": "Archaeologist Roughness"
 		},
 		{
 			"uid": 684576661,
@@ -91250,6 +91352,11 @@
 			"uid": 20385806,
 			"type": "material",
 			"title": "Molasses Jar"
+		},
+		{
+			"uid": 2226480319,
+			"type": "artwork",
+			"title": "Blank Star Chart Corrected Normal"
 		},
 		{
 			"uid": 3299152275,
@@ -91317,6 +91424,11 @@
 			"title": "Empty Linen Coffer Transmission"
 		},
 		{
+			"uid": 791054994,
+			"type": "artwork",
+			"title": "Nightglass Window Rays"
+		},
+		{
 			"uid": 2228355045,
 			"type": "artwork",
 			"title": "Stone Source Base With Painted Occlusion"
@@ -91330,6 +91442,21 @@
 			"uid": 1390260298,
 			"type": "artwork",
 			"title": "Carpenters Workbench Metallic"
+		},
+		{
+			"uid": 1265903961,
+			"type": "artwork",
+			"title": "Crescent Empty Roughness"
+		},
+		{
+			"uid": 1297955515,
+			"type": "artwork",
+			"title": "Purple Dry Pigment Cauldron Metallic"
+		},
+		{
+			"uid": 1224402498,
+			"type": "artwork",
+			"title": "Oven With Wood Albedo"
 		},
 		{
 			"uid": 1370961379,
@@ -91350,6 +91477,11 @@
 			"uid": 1292478715,
 			"type": "artwork",
 			"title": "Mine Caged Lantern Volumetric Normal"
+		},
+		{
+			"uid": 581946957,
+			"type": "artwork",
+			"title": "Cooking Red Paint Metallic"
 		},
 		{
 			"uid": 872019391,
@@ -91422,6 +91554,11 @@
 			"title": "Faith Cow"
 		},
 		{
+			"uid": 3552484476,
+			"type": "artwork",
+			"title": "Cooking Yellow Paint Specular"
+		},
+		{
 			"uid": 2975336670,
 			"type": "material",
 			"title": "Clay Jug With Wine"
@@ -91430,6 +91567,11 @@
 			"uid": 125187906,
 			"type": "artwork",
 			"title": "Comet Mobile Roughness"
+		},
+		{
+			"uid": 2205029573,
+			"type": "artwork",
+			"title": "Prepared Cyan Pigment Mixture Normal"
 		},
 		{
 			"uid": 3579001591,
@@ -91457,9 +91599,34 @@
 			"title": "Stone Roughness"
 		},
 		{
+			"uid": 2379386934,
+			"type": "artwork",
+			"title": "Prepared Green Pigment Mixture Roughness"
+		},
+		{
+			"uid": 281989714,
+			"type": "artwork",
+			"title": "Crescent Empty Metallic"
+		},
+		{
 			"uid": 817128690,
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Foundation Roughness"
+		},
+		{
+			"uid": 3742745625,
+			"type": "artwork",
+			"title": "Open Celestial Stairs Corrected Metallic"
+		},
+		{
+			"uid": 3022763471,
+			"type": "artwork",
+			"title": "Archaeologist Normal"
+		},
+		{
+			"uid": 339090804,
+			"type": "artwork",
+			"title": "R17 Sculpted Normal"
 		},
 		{
 			"uid": 2699571873,
@@ -91502,6 +91669,11 @@
 			"title": "Rapeseed"
 		},
 		{
+			"uid": 3033599758,
+			"type": "artwork",
+			"title": "Cooking Purple Paint Specular"
+		},
+		{
 			"uid": 1711310402,
 			"type": "artwork",
 			"title": "Painter's Easel Albedo"
@@ -91535,6 +91707,11 @@
 			"uid": 1898424515,
 			"type": "artwork",
 			"title": "Well Roughness"
+		},
+		{
+			"uid": 1990374171,
+			"type": "artwork",
+			"title": "Green Paint Cauldron Volume Normal"
 		},
 		{
 			"uid": 43942037,
@@ -91602,9 +91779,19 @@
 			"title": "Wood Planks Roughness"
 		},
 		{
+			"uid": 4204586588,
+			"type": "artwork",
+			"title": "Prepared Yellow Pigment Mixture Metallic"
+		},
+		{
 			"uid": 2603546519,
 			"type": "material",
 			"title": "Dye Workshop Milk"
+		},
+		{
+			"uid": 2054928205,
+			"type": "artwork",
+			"title": "Oven With Wood Volume Normal"
 		},
 		{
 			"uid": 3094514846,
@@ -91622,6 +91809,11 @@
 			"title": "Recovering Bear"
 		},
 		{
+			"uid": 2566763378,
+			"type": "artwork",
+			"title": "Blue Pigment Jar Albedo"
+		},
+		{
 			"uid": 3074600197,
 			"type": "material",
 			"title": "Sheep"
@@ -91637,9 +91829,19 @@
 			"title": "Carpenters Workbench Specular"
 		},
 		{
+			"uid": 1072939564,
+			"type": "artwork",
+			"title": "Empty Cauldron Roughness"
+		},
+		{
 			"uid": 3575643862,
 			"type": "artwork",
 			"title": "Dwarf Carrying Axe Specular"
+		},
+		{
+			"uid": 518860554,
+			"type": "artwork",
+			"title": "Pigment Workbench Albedo"
 		},
 		{
 			"uid": 293313465,
@@ -91650,6 +91852,11 @@
 			"uid": 781432159,
 			"type": "artwork",
 			"title": "Gallery Wall With Small Hole Volumetric Normal"
+		},
+		{
+			"uid": 41250506,
+			"type": "artwork",
+			"title": "Prepared Blue Pigment Mixture Normal"
 		},
 		{
 			"uid": 2206123077,
@@ -91717,6 +91924,11 @@
 			"title": "Labor T2"
 		},
 		{
+			"uid": 2565807244,
+			"type": "artwork",
+			"title": "Crescent Filled Emission"
+		},
+		{
 			"uid": 2490759236,
 			"type": "material",
 			"title": "Fertilized Coffee Field"
@@ -91735,6 +91947,11 @@
 			"uid": 1657547981,
 			"type": "artwork",
 			"title": "Painter Easel Metallic"
+		},
+		{
+			"uid": 737688152,
+			"type": "artwork",
+			"title": "Blue Pigment Jar Translucency"
 		},
 		{
 			"uid": 2263075432,
@@ -91772,6 +91989,11 @@
 			"title": "Narrow Metallic"
 		},
 		{
+			"uid": 1968484446,
+			"type": "artwork",
+			"title": "Cooking Red Paint Normal"
+		},
+		{
 			"uid": 3491506900,
 			"type": "material",
 			"title": "Haunted Bed With Teddy Bear"
@@ -91797,6 +92019,11 @@
 			"title": "Magpie Stone Albedo"
 		},
 		{
+			"uid": 782198188,
+			"type": "artwork",
+			"title": "Prepared Green Pigment Mixture Metallic"
+		},
+		{
 			"uid": 6079118,
 			"type": "artwork",
 			"title": "Window Rays Rose"
@@ -91817,6 +92044,21 @@
 			"title": "Fruit Crate"
 		},
 		{
+			"uid": 3048116003,
+			"type": "artwork",
+			"title": "Cooking Red Paint Normal"
+		},
+		{
+			"uid": 1445480642,
+			"type": "artwork",
+			"title": "Prepared Blue Pigment Mixture Specular"
+		},
+		{
+			"uid": 2589848806,
+			"type": "artwork",
+			"title": "Purple Pigment Jar Albedo"
+		},
+		{
 			"uid": 173494812,
 			"type": "material",
 			"title": "Spoiled Beer Barrel"
@@ -91827,9 +92069,29 @@
 			"title": "Dwarf Carrying Log Normal"
 		},
 		{
+			"uid": 292033092,
+			"type": "artwork",
+			"title": "Moon Specimen Tray Albedo"
+		},
+		{
+			"uid": 3660115330,
+			"type": "artwork",
+			"title": "Ornate Empty Picture Frame Specular"
+		},
+		{
 			"uid": 2971739448,
 			"type": "artwork",
 			"title": "Pigment Workbench Specular"
+		},
+		{
+			"uid": 2182840678,
+			"type": "artwork",
+			"title": "Ornate Empty Picture Frame Metallic"
+		},
+		{
+			"uid": 1406003390,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Left Roughness"
 		},
 		{
 			"uid": 2284297325,
@@ -91840,6 +92102,11 @@
 			"uid": 2753379736,
 			"type": "artwork",
 			"title": "Ribboned Copper Candlestick Volumetric Normal"
+		},
+		{
+			"uid": 1342481625,
+			"type": "artwork",
+			"title": "Yellow Dry Pigment Cauldron Volume Normal"
 		},
 		{
 			"uid": 155434462,
@@ -91860,6 +92127,11 @@
 			"uid": 1103664253,
 			"type": "artwork",
 			"title": "Pickaxe Albedo"
+		},
+		{
+			"uid": 3760910734,
+			"type": "artwork",
+			"title": "Cyan Dry Pigment Cauldron Albedo"
 		},
 		{
 			"uid": 3212359351,
@@ -91932,6 +92204,11 @@
 			"title": "Roofed Stone Well Emission"
 		},
 		{
+			"uid": 1052866127,
+			"type": "artwork",
+			"title": "Basket Of Blank Canvases Metallic"
+		},
+		{
 			"uid": 2583640392,
 			"type": "artwork",
 			"title": "Ornamented Partly Unboarded Waygate Glow"
@@ -91942,9 +92219,19 @@
 			"title": "Isometric Homeward Bridge Roughness"
 		},
 		{
+			"uid": 3154582766,
+			"type": "artwork",
+			"title": "Sealed Mirror Archive Stairs Corrected Normal"
+		},
+		{
 			"uid": 330027206,
 			"type": "artwork",
 			"title": "Time Midnight"
+		},
+		{
+			"uid": 1401735872,
+			"type": "artwork",
+			"title": "Constellation Window Rays"
 		},
 		{
 			"uid": 2813751130,
@@ -91962,6 +92249,11 @@
 			"title": "Gallery Colour Swatch Folio Metallic"
 		},
 		{
+			"uid": 1778533342,
+			"type": "artwork",
+			"title": "Pigment Workbench Metallic"
+		},
+		{
 			"uid": 1203707395,
 			"type": "artwork",
 			"title": "Stargazer Chair Albedo"
@@ -91977,14 +92269,34 @@
 			"title": "Gallery Colour Swatch Folio Normal"
 		},
 		{
+			"uid": 3642083789,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Right Normal"
+		},
+		{
+			"uid": 1118613271,
+			"type": "artwork",
+			"title": "Round Wooden Side Table Specular"
+		},
+		{
 			"uid": 987805217,
 			"type": "artwork",
 			"title": "Rose Transmission"
 		},
 		{
+			"uid": 2541459087,
+			"type": "artwork",
+			"title": "R16 Sculpted Normal"
+		},
+		{
 			"uid": 2813304754,
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Active Glow"
+		},
+		{
+			"uid": 502547536,
+			"type": "artwork",
+			"title": "Western Observatory Normal"
 		},
 		{
 			"uid": 2368863268,
@@ -92032,6 +92344,16 @@
 			"title": "Ornamented Partly Unboarded Waygate Normal"
 		},
 		{
+			"uid": 1532486337,
+			"type": "artwork",
+			"title": "Exec 49a46dae Ad3f 4f5d 9d6f Ba317ee7e911"
+		},
+		{
+			"uid": 1407911298,
+			"type": "artwork",
+			"title": "Red Paint Cauldron Specular"
+		},
+		{
 			"uid": 3666349351,
 			"type": "artwork",
 			"title": "Wet Brush Metallic"
@@ -92050,6 +92372,11 @@
 			"uid": 2430200297,
 			"type": "artwork",
 			"title": "Bent Armillary Sphere Albedo"
+		},
+		{
+			"uid": 2836250977,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Y Metallic"
 		},
 		{
 			"uid": 3561059199,
@@ -92082,6 +92409,11 @@
 			"title": "Goose Farm"
 		},
 		{
+			"uid": 1985237952,
+			"type": "artwork",
+			"title": "Cooking Red Paint Roughness"
+		},
+		{
 			"uid": 2314005008,
 			"type": "artwork",
 			"title": "Stone Specular"
@@ -92097,9 +92429,19 @@
 			"title": "Dusty Wooden Sign Normal"
 		},
 		{
+			"uid": 364180286,
+			"type": "artwork",
+			"title": "Three Eyed Owl Sculpture Roughness"
+		},
+		{
 			"uid": 893844398,
 			"type": "artwork",
 			"title": "Narrow Glow"
+		},
+		{
+			"uid": 2590762274,
+			"type": "artwork",
+			"title": "Light Obelisk Emission"
 		},
 		{
 			"uid": 1988174655,
@@ -92137,6 +92479,11 @@
 			"title": "Sleeping Magpie Roughness"
 		},
 		{
+			"uid": 465424698,
+			"type": "artwork",
+			"title": "Prepared Purple Pigment Mixture Metallic"
+		},
+		{
 			"uid": 305161889,
 			"type": "artwork",
 			"title": "Cotton Fabric Roughness"
@@ -92145,6 +92492,11 @@
 			"uid": 3906466644,
 			"type": "material",
 			"title": "Wishing Well"
+		},
+		{
+			"uid": 3103273177,
+			"type": "artwork",
+			"title": "R00 Sculpted Normal"
 		},
 		{
 			"uid": 1231142577,
@@ -92162,6 +92514,11 @@
 			"title": "Gallery Folded Paint Notice Volume Normal"
 		},
 		{
+			"uid": 2208503197,
+			"type": "artwork",
+			"title": "Light Obelisk Roughness"
+		},
+		{
 			"uid": 1856557688,
 			"type": "artwork",
 			"title": "Miniature Orrery Roughness"
@@ -92177,9 +92534,19 @@
 			"title": "Toilet"
 		},
 		{
+			"uid": 67492771,
+			"type": "artwork",
+			"title": "Cooking Green Paint Normal"
+		},
+		{
 			"uid": 3971605273,
 			"type": "artwork",
 			"title": "Gallery Colour Swatch Folio Transmission"
+		},
+		{
+			"uid": 1377081966,
+			"type": "artwork",
+			"title": "Empty Cauldron Albedo"
 		},
 		{
 			"uid": 1638566905,
@@ -92192,6 +92559,11 @@
 			"title": "Painter Brush Specular"
 		},
 		{
+			"uid": 160083386,
+			"type": "artwork",
+			"title": "Cooking Blue Paint Specular"
+		},
+		{
 			"uid": 4179230165,
 			"type": "artwork",
 			"title": "Dwarf Roughness"
@@ -92202,9 +92574,24 @@
 			"title": "Used Paint Barrel Roughness"
 		},
 		{
+			"uid": 4058689892,
+			"type": "artwork",
+			"title": "Basket Of Blank Canvases Specular"
+		},
+		{
+			"uid": 262592100,
+			"type": "artwork",
+			"title": "Purple Dry Pigment Cauldron Roughness"
+		},
+		{
 			"uid": 464959530,
 			"type": "material",
 			"title": "Mouse With Cut Tail"
+		},
+		{
+			"uid": 2196291687,
+			"type": "artwork",
+			"title": "Yellow Pigment Jar Translucency"
 		},
 		{
 			"uid": 1537128759,
@@ -92215,6 +92602,16 @@
 			"uid": 3180781513,
 			"type": "material",
 			"title": "Fruit Farm"
+		},
+		{
+			"uid": 1366541162,
+			"type": "artwork",
+			"title": "Red Dry Pigment Cauldron Metallic"
+		},
+		{
+			"uid": 1693684033,
+			"type": "artwork",
+			"title": "Empty Oven Volume Normal"
 		},
 		{
 			"uid": 3912642683,
@@ -92257,6 +92654,11 @@
 			"title": "Toilet Toxic Waste"
 		},
 		{
+			"uid": 784309204,
+			"type": "artwork",
+			"title": "Burning Oven Albedo"
+		},
+		{
 			"uid": 3385444933,
 			"type": "artwork",
 			"title": "Empty Jar Specular"
@@ -92287,6 +92689,11 @@
 			"title": "Spoiled Carved Pumpkin"
 		},
 		{
+			"uid": 966009615,
+			"type": "artwork",
+			"title": "Prepared Blue Pigment Mixture Roughness"
+		},
+		{
 			"uid": 842807313,
 			"type": "material",
 			"title": "Spoiled Sugar Cane"
@@ -92295,6 +92702,11 @@
 			"uid": 2804579917,
 			"type": "artwork",
 			"title": "Painter Brush Roughness"
+		},
+		{
+			"uid": 1489385573,
+			"type": "artwork",
+			"title": "Oven With Wood Roughness"
 		},
 		{
 			"uid": 3511349462,
@@ -92332,6 +92744,11 @@
 			"title": "Spoiled Clay Bowl"
 		},
 		{
+			"uid": 723066197,
+			"type": "artwork",
+			"title": "Sleeping Ghost Albedo"
+		},
+		{
 			"uid": 1173515397,
 			"type": "material",
 			"title": "Spoiled Chopped Vegetables"
@@ -92352,6 +92769,11 @@
 			"title": "Dwarf Carrying Firewood Volumetric Normal"
 		},
 		{
+			"uid": 2781886222,
+			"type": "artwork",
+			"title": "Yellow Paint Cauldron Metallic"
+		},
+		{
 			"uid": 3883854770,
 			"type": "artwork",
 			"title": "Magpie Dodge Roughness"
@@ -92365,6 +92787,16 @@
 			"uid": 3867975783,
 			"type": "material",
 			"title": "Sick Cow"
+		},
+		{
+			"uid": 3044787581,
+			"type": "artwork",
+			"title": "Prepared Cyan Pigment Mixture Specular"
+		},
+		{
+			"uid": 2785365680,
+			"type": "artwork",
+			"title": "Blue Paint Cauldron Roughness"
 		},
 		{
 			"uid": 2989170572,
@@ -92402,6 +92834,11 @@
 			"title": "Arrow Right"
 		},
 		{
+			"uid": 4114856135,
+			"type": "artwork",
+			"title": "Green Pigment Jar Volume Normal"
+		},
+		{
 			"uid": 2437058426,
 			"type": "material",
 			"title": "Firewood"
@@ -92425,6 +92862,11 @@
 			"uid": 4203204244,
 			"type": "artwork",
 			"title": "Brass Telescope Without Lens Normal"
+		},
+		{
+			"uid": 1571267922,
+			"type": "artwork",
+			"title": "Open Celestial Stairs Corrected Roughness"
 		},
 		{
 			"uid": 2109241892,
@@ -92457,9 +92899,19 @@
 			"title": "Candle Thickness"
 		},
 		{
+			"uid": 512432221,
+			"type": "artwork",
+			"title": "Yellow Paint Cauldron Volume Normal"
+		},
+		{
 			"uid": 830894591,
 			"type": "material",
 			"title": "Empty Sunflower Field"
+		},
+		{
+			"uid": 3629043645,
+			"type": "artwork",
+			"title": "Green Pigment Jar Metallic"
 		},
 		{
 			"uid": 1686691714,
@@ -92472,9 +92924,19 @@
 			"title": "Beagle With Battle Axe And Shield"
 		},
 		{
+			"uid": 1061531821,
+			"type": "artwork",
+			"title": "R13 Sculpted Normal"
+		},
+		{
 			"uid": 4154970337,
 			"type": "material",
 			"title": "Explorer"
+		},
+		{
+			"uid": 14290077,
+			"type": "artwork",
+			"title": "Cooking Yellow Paint Albedo"
 		},
 		{
 			"uid": 1466364160,
@@ -92495,6 +92957,11 @@
 			"uid": 3206488661,
 			"type": "material",
 			"title": "Marek Smelly"
+		},
+		{
+			"uid": 1704944542,
+			"type": "artwork",
+			"title": "R12 Sculpted Normal"
 		},
 		{
 			"uid": 2620524702,
@@ -92537,14 +93004,29 @@
 			"title": "Pumpkin Field"
 		},
 		{
+			"uid": 2744279013,
+			"type": "artwork",
+			"title": "Red Pigment Jar Volume Normal"
+		},
+		{
 			"uid": 637820256,
 			"type": "artwork",
 			"title": "Brazier Firewood Normal"
 		},
 		{
+			"uid": 3526956883,
+			"type": "artwork",
+			"title": "Empty Jar Thickness"
+		},
+		{
 			"uid": 2337281360,
 			"type": "material",
 			"title": "Spoiled Corn Kernels"
+		},
+		{
+			"uid": 1862205801,
+			"type": "artwork",
+			"title": "Cyan Paint Cauldron Volume Normal"
 		},
 		{
 			"uid": 621011679,
@@ -92572,14 +93054,29 @@
 			"title": "Spoiled Mug"
 		},
 		{
+			"uid": 2402519921,
+			"type": "artwork",
+			"title": "Window 0 Soft Broken Rays"
+		},
+		{
 			"uid": 2825690549,
 			"type": "artwork",
 			"title": "Dwarf With Lantern Transmission"
 		},
 		{
+			"uid": 901352206,
+			"type": "artwork",
+			"title": "Prepared Yellow Pigment Mixture Normal"
+		},
+		{
 			"uid": 475552460,
 			"type": "material",
 			"title": "School T2"
+		},
+		{
+			"uid": 3550145739,
+			"type": "artwork",
+			"title": "Crescent Window Emission"
 		},
 		{
 			"uid": 1196025717,
@@ -92595,6 +93092,11 @@
 			"uid": 1766696476,
 			"type": "material",
 			"title": "Fruit Garden"
+		},
+		{
+			"uid": 3052912422,
+			"type": "artwork",
+			"title": "Sealed Mirror Archive Stairs Corrected Metallic"
 		},
 		{
 			"uid": 879666667,
@@ -92672,6 +93174,11 @@
 			"title": "Pearl Lantern Albedo"
 		},
 		{
+			"uid": 3038611612,
+			"type": "artwork",
+			"title": "Cooking Yellow Paint Roughness"
+		},
+		{
 			"uid": 1564438827,
 			"type": "material",
 			"title": "Copper Bathtub"
@@ -92690,6 +93197,11 @@
 			"uid": 2507791997,
 			"type": "material",
 			"title": "Cooked Steak"
+		},
+		{
+			"uid": 1751307308,
+			"type": "artwork",
+			"title": "Palette Storage Stand Albedo"
 		},
 		{
 			"uid": 3609406837,
@@ -92727,6 +93239,11 @@
 			"title": "Empty Hop Field"
 		},
 		{
+			"uid": 3973585513,
+			"type": "artwork",
+			"title": "Sealed Mirror Archive Stairs Corrected Albedo"
+		},
+		{
 			"uid": 1188584961,
 			"type": "artwork",
 			"title": "Brazier Firewood Metallic"
@@ -92742,9 +93259,19 @@
 			"title": "Spoiled Vegetable Seed"
 		},
 		{
+			"uid": 3267653197,
+			"type": "artwork",
+			"title": "Purple Pigment Jar Volume Normal"
+		},
+		{
 			"uid": 1724816064,
 			"type": "material",
 			"title": "Bread Basket"
+		},
+		{
+			"uid": 395038878,
+			"type": "artwork",
+			"title": "Cyan Pigment Jar Specular"
 		},
 		{
 			"uid": 3761918396,
@@ -92800,6 +93327,11 @@
 			"uid": 3017161032,
 			"type": "artwork",
 			"title": "Colour Folio Roughness"
+		},
+		{
+			"uid": 370189161,
+			"type": "artwork",
+			"title": "Empty Jar Translucency"
 		},
 		{
 			"uid": 989819387,
@@ -92905,6 +93437,11 @@
 			"uid": 2071720848,
 			"type": "artwork",
 			"title": "Empty Oven Specular"
+		},
+		{
+			"uid": 1381576407,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Right Metallic"
 		},
 		{
 			"uid": 2281738415,
@@ -93027,6 +93564,11 @@
 			"title": "Dirty Cutting Board"
 		},
 		{
+			"uid": 322161755,
+			"type": "artwork",
+			"title": "Cooking Purple Paint Emission"
+		},
+		{
 			"uid": 1167571613,
 			"type": "material",
 			"title": "Toxic Filter Depleted"
@@ -93050,6 +93592,11 @@
 			"uid": 2830067147,
 			"type": "artwork",
 			"title": "Arched Stair Door — Closed Roughness"
+		},
+		{
+			"uid": 1914951204,
+			"type": "artwork",
+			"title": "Observing Book Corrected Metallic"
 		},
 		{
 			"uid": 2473217357,
@@ -93087,9 +93634,19 @@
 			"title": "Wolf"
 		},
 		{
+			"uid": 2855507289,
+			"type": "artwork",
+			"title": "Red Paint Cauldron Albedo"
+		},
+		{
 			"uid": 3944762189,
 			"type": "artwork",
 			"title": "Candelabrum — Unlit Roughness"
+		},
+		{
+			"uid": 127187596,
+			"type": "artwork",
+			"title": "Paint Stained Cauldron Specular"
 		},
 		{
 			"uid": 3164594716,
@@ -93100,6 +93657,11 @@
 			"uid": 1726326783,
 			"type": "artwork",
 			"title": "Teddy Bear Transmission"
+		},
+		{
+			"uid": 901260172,
+			"type": "artwork",
+			"title": "Red Dry Pigment Cauldron Volume Normal"
 		},
 		{
 			"uid": 1062669504,
@@ -93137,6 +93699,11 @@
 			"title": "Fertilized Sunflower Field"
 		},
 		{
+			"uid": 572261840,
+			"type": "artwork",
+			"title": "Yellow Paint Cauldron Volume Normal"
+		},
+		{
 			"uid": 865945944,
 			"type": "material",
 			"title": "Cotton Fabric"
@@ -93147,9 +93714,29 @@
 			"title": "Star Inlaid Slate Wall Low Ruin Volumetric Normal"
 		},
 		{
+			"uid": 2829619325,
+			"type": "artwork",
+			"title": "Basket Of Blank Canvases Normal"
+		},
+		{
+			"uid": 2843251584,
+			"type": "artwork",
+			"title": "Empty Jar Volume Normal"
+		},
+		{
+			"uid": 1116413056,
+			"type": "artwork",
+			"title": "Paint Stained Cauldron Metallic"
+		},
+		{
 			"uid": 1154389461,
 			"type": "material",
 			"title": "Cauldron With Vegetables"
+		},
+		{
+			"uid": 4240631062,
+			"type": "artwork",
+			"title": "Yellow Pigment Jar Metallic"
 		},
 		{
 			"uid": 1232026970,
@@ -93187,14 +93774,29 @@
 			"title": "Wet Brush Specular"
 		},
 		{
+			"uid": 1726071281,
+			"type": "artwork",
+			"title": "Empty Cauldron Metallic"
+		},
+		{
 			"uid": 37311647,
 			"type": "material",
 			"title": "Sick British Shorthair"
 		},
 		{
+			"uid": 3303599581,
+			"type": "artwork",
+			"title": "Basket Of Blank Canvases Roughness"
+		},
+		{
 			"uid": 901124878,
 			"type": "material",
 			"title": "Spoiled Cauldron"
+		},
+		{
+			"uid": 1451917389,
+			"type": "artwork",
+			"title": "Western Observatory Emission"
 		},
 		{
 			"uid": 2094673659,
@@ -93212,6 +93814,11 @@
 			"title": "Toilet Biowaste"
 		},
 		{
+			"uid": 1994160826,
+			"type": "artwork",
+			"title": "Window 2 Soft Broken Rays"
+		},
+		{
 			"uid": 3035717233,
 			"type": "artwork",
 			"title": "Gallery Sewn Workshop Notebook Albedo"
@@ -93225,6 +93832,11 @@
 			"uid": 3426776649,
 			"type": "material",
 			"title": "Stonemason Camp"
+		},
+		{
+			"uid": 949125512,
+			"type": "artwork",
+			"title": "Yellow Pigment Jar Specular"
 		},
 		{
 			"uid": 2012905471,
@@ -93252,9 +93864,19 @@
 			"title": "Dwarf With Lantern Thickness"
 		},
 		{
+			"uid": 3315162633,
+			"type": "artwork",
+			"title": "Western Observatory Albedo"
+		},
+		{
 			"uid": 4270167872,
 			"type": "material",
 			"title": "Toxic Filter"
+		},
+		{
+			"uid": 4198944241,
+			"type": "artwork",
+			"title": "Green Paint Cauldron Volume Normal"
 		},
 		{
 			"uid": 370874528,
@@ -93302,6 +93924,11 @@
 			"title": "Gilded Suit Of Armour Albedo"
 		},
 		{
+			"uid": 1186065211,
+			"type": "artwork",
+			"title": "Blue Dry Pigment Cauldron Metallic"
+		},
+		{
 			"uid": 2604524660,
 			"type": "material",
 			"title": "Vegetable Farm"
@@ -93315,6 +93942,11 @@
 			"uid": 527106020,
 			"type": "artwork",
 			"title": "Brazier Ash Specular"
+		},
+		{
+			"uid": 2577113079,
+			"type": "artwork",
+			"title": "Purple Paint Cauldron Albedo"
 		},
 		{
 			"uid": 4285192475,
@@ -93352,6 +93984,11 @@
 			"title": "House - Tier 1"
 		},
 		{
+			"uid": 2530985202,
+			"type": "artwork",
+			"title": "Basket Of Blank Canvases Albedo"
+		},
+		{
 			"uid": 1018093891,
 			"type": "material",
 			"title": "Clutter"
@@ -93377,9 +94014,24 @@
 			"title": "Dwarf With Pickaxe Specular"
 		},
 		{
+			"uid": 4195514626,
+			"type": "artwork",
+			"title": "Oven With Ash Metallic"
+		},
+		{
+			"uid": 2097685117,
+			"type": "artwork",
+			"title": "Green Paint Cauldron Albedo"
+		},
+		{
 			"uid": 2321346913,
 			"type": "material",
 			"title": "Empty Grass Field"
+		},
+		{
+			"uid": 4196856330,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Right Roughness"
 		},
 		{
 			"uid": 1745565946,
@@ -93390,6 +94042,11 @@
 			"uid": 1172153629,
 			"type": "material",
 			"title": "Dye Workshop"
+		},
+		{
+			"uid": 1135439788,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Right Albedo"
 		},
 		{
 			"uid": 439609301,
@@ -93437,9 +94094,19 @@
 			"title": "Cauldron With Popcorn"
 		},
 		{
+			"uid": 3440627088,
+			"type": "artwork",
+			"title": "Firewood Roughness"
+		},
+		{
 			"uid": 2476830668,
 			"type": "material",
 			"title": "Clay"
+		},
+		{
+			"uid": 265463058,
+			"type": "artwork",
+			"title": "Yellow Pigment Jar Albedo"
 		},
 		{
 			"uid": 4187675016,
@@ -93455,6 +94122,11 @@
 			"uid": 3177024240,
 			"type": "material",
 			"title": "Fertilized Sugar Cane Field"
+		},
+		{
+			"uid": 1767110628,
+			"type": "artwork",
+			"title": "Moon Specimen Tray Roughness"
 		},
 		{
 			"uid": 2904403271,
@@ -93497,9 +94169,19 @@
 			"title": "Ghost (Emissive C1 D3 FF) Albedo"
 		},
 		{
+			"uid": 2218670608,
+			"type": "artwork",
+			"title": "Green Dry Pigment Cauldron Albedo"
+		},
+		{
 			"uid": 1336845649,
 			"type": "artwork",
 			"title": "Dwarf Cottage Evening Spill Glow"
+		},
+		{
+			"uid": 3232243823,
+			"type": "artwork",
+			"title": "Ancient Architect Restoration I Roughness"
 		},
 		{
 			"uid": 3825905000,
@@ -93567,6 +94249,11 @@
 			"title": "Cauldron With Beer"
 		},
 		{
+			"uid": 2929651516,
+			"type": "artwork",
+			"title": "Blue Paint Cauldron Specular"
+		},
+		{
 			"uid": 1546721013,
 			"type": "artwork",
 			"title": "Isometric Stone Portal Glow"
@@ -93590,6 +94277,11 @@
 			"uid": 2204768497,
 			"type": "material",
 			"title": "Spoiled Grain Seed"
+		},
+		{
+			"uid": 493177117,
+			"type": "artwork",
+			"title": "Cooking Blue Paint Normal"
 		},
 		{
 			"uid": 1789986041,
@@ -93622,6 +94314,11 @@
 			"title": "Locked Chest Volumetric Normal"
 		},
 		{
+			"uid": 3013411962,
+			"type": "artwork",
+			"title": "Paint Stained Cauldron Albedo"
+		},
+		{
 			"uid": 3724696481,
 			"type": "material",
 			"title": "Pottery"
@@ -93635,6 +94332,16 @@
 			"uid": 1284066562,
 			"type": "material",
 			"title": "Cutting Board With Bread"
+		},
+		{
+			"uid": 2936922318,
+			"type": "artwork",
+			"title": "Cyan Paint Cauldron Volume Normal"
+		},
+		{
+			"uid": 2327474995,
+			"type": "artwork",
+			"title": "Cooking Cyan Paint Normal"
 		},
 		{
 			"uid": 1358709015,
@@ -93687,6 +94394,11 @@
 			"title": "Sick Chicken"
 		},
 		{
+			"uid": 446343992,
+			"type": "artwork",
+			"title": "Prepared Yellow Pigment Mixture Specular"
+		},
+		{
 			"uid": 3513772510,
 			"type": "material",
 			"title": "Cauldron With Lye"
@@ -93700,6 +94412,11 @@
 			"uid": 885536226,
 			"type": "artwork",
 			"title": "Cotton Fabric Thickness"
+		},
+		{
+			"uid": 3492068998,
+			"type": "artwork",
+			"title": "Red Dry Pigment Cauldron Roughness"
 		},
 		{
 			"uid": 3619757864,
@@ -93727,6 +94444,11 @@
 			"title": "Dozing Gargoyle Albedo"
 		},
 		{
+			"uid": 2916705019,
+			"type": "artwork",
+			"title": "Red Paint Cauldron Roughness"
+		},
+		{
 			"uid": 1500191498,
 			"type": "artwork",
 			"title": "Spoiled Raw Game Meat Specular"
@@ -93742,6 +94464,11 @@
 			"title": "Bed Milk"
 		},
 		{
+			"uid": 817803359,
+			"type": "artwork",
+			"title": "Three Eyed Owl Sculpture Albedo"
+		},
+		{
 			"uid": 3039350295,
 			"type": "material",
 			"title": "Cotton Cloth"
@@ -93752,9 +94479,19 @@
 			"title": "Prop 5 Sculpted Volume Normal"
 		},
 		{
+			"uid": 886982112,
+			"type": "artwork",
+			"title": "Purple Pigment Jar Thickness"
+		},
+		{
 			"uid": 1579819301,
 			"type": "material",
 			"title": "Spoiled Wine Barrel"
+		},
+		{
+			"uid": 473796788,
+			"type": "artwork",
+			"title": "Exec 492d5930 7262 43f5 B7a3 Fbe50d08f60a"
 		},
 		{
 			"uid": 2785137677,
@@ -93762,9 +94499,19 @@
 			"title": "Empty Cow Pen"
 		},
 		{
+			"uid": 4060094476,
+			"type": "artwork",
+			"title": "Archaeologist Metallic"
+		},
+		{
 			"uid": 3645669341,
 			"type": "artwork",
 			"title": "Ornamented Partly Unboarded Waygate Metallic"
+		},
+		{
+			"uid": 4017876381,
+			"type": "artwork",
+			"title": "Blue Paint Cauldron Volume Normal"
 		},
 		{
 			"uid": 2471740991,
@@ -93775,6 +94522,16 @@
 			"uid": 2213537769,
 			"type": "material",
 			"title": "Butter"
+		},
+		{
+			"uid": 3695281427,
+			"type": "artwork",
+			"title": "Round Wooden Side Table Roughness"
+		},
+		{
+			"uid": 597834648,
+			"type": "artwork",
+			"title": "Green Pigment Jar Thickness"
 		},
 		{
 			"uid": 1830286523,
@@ -93797,6 +94554,11 @@
 			"title": "Cotton Seed"
 		},
 		{
+			"uid": 688986773,
+			"type": "artwork",
+			"title": "Oven With Wood Metallic"
+		},
+		{
 			"uid": 3273220313,
 			"type": "artwork",
 			"title": "Magpie Dodge Normal"
@@ -93810,6 +94572,11 @@
 			"uid": 4216604377,
 			"type": "artwork",
 			"title": "Sleeping Magpie Albedo"
+		},
+		{
+			"uid": 3163579160,
+			"type": "artwork",
+			"title": "Prepared Blue Pigment Mixture Metallic"
 		},
 		{
 			"uid": 1929468253,
@@ -93882,6 +94649,16 @@
 			"title": "Fractured Stone Wall Volumetric Normal"
 		},
 		{
+			"uid": 1073652242,
+			"type": "artwork",
+			"title": "Gallery Completed Emission"
+		},
+		{
+			"uid": 2895614246,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Corner Roughness"
+		},
+		{
 			"uid": 1929904073,
 			"type": "material",
 			"title": "Clay Bowl With Wine"
@@ -93890,6 +94667,11 @@
 			"uid": 3934031545,
 			"type": "artwork",
 			"title": "Bent Armillary Sphere Roughness"
+		},
+		{
+			"uid": 372385789,
+			"type": "artwork",
+			"title": "Empty Crescent Polished Brass Roughness"
 		},
 		{
 			"uid": 136186536,
@@ -93907,9 +94689,34 @@
 			"title": "Twisted Brass Candelabrum With Purple Candles Normal"
 		},
 		{
+			"uid": 3643302061,
+			"type": "artwork",
+			"title": "Archaeologist Thickness"
+		},
+		{
 			"uid": 2854886694,
 			"type": "artwork",
 			"title": "Gilded Suit Of Armour Normal"
+		},
+		{
+			"uid": 1457178491,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Left Albedo"
+		},
+		{
+			"uid": 1066830838,
+			"type": "artwork",
+			"title": "Oven With Ash Roughness"
+		},
+		{
+			"uid": 566033799,
+			"type": "artwork",
+			"title": "Crescent Filled Glow"
+		},
+		{
+			"uid": 219150149,
+			"type": "artwork",
+			"title": "Ornate Empty Picture Frame Roughness"
 		},
 		{
 			"uid": 351255669,
@@ -93952,6 +94759,11 @@
 			"title": "Water Bucket Specular"
 		},
 		{
+			"uid": 1268343590,
+			"type": "artwork",
+			"title": "Dirty Jar Metallic"
+		},
+		{
 			"uid": 45957491,
 			"type": "artwork",
 			"title": "Dwarf With Pickaxe Thickness"
@@ -93967,9 +94779,19 @@
 			"title": "Teddy Bear Normal"
 		},
 		{
+			"uid": 3031894650,
+			"type": "artwork",
+			"title": "Ancient Architect Restoration I Normal"
+		},
+		{
 			"uid": 1768481195,
 			"type": "artwork",
 			"title": "Narrow Thickness"
+		},
+		{
+			"uid": 4142219297,
+			"type": "artwork",
+			"title": "R10 Sculpted Normal"
 		},
 		{
 			"uid": 4134974863,
@@ -94005,6 +94827,11 @@
 			"uid": 946716959,
 			"type": "artwork",
 			"title": "Dwarf Carrying Log Metallic"
+		},
+		{
+			"uid": 77214615,
+			"type": "artwork",
+			"title": "Prepared Green Pigment Mixture Albedo"
 		},
 		{
 			"uid": 2751325111,
@@ -94062,6 +94889,16 @@
 			"title": "Rolled Paintings Rack Metallic"
 		},
 		{
+			"uid": 2664290051,
+			"type": "artwork",
+			"title": "Yellow Pigment Jar Thickness"
+		},
+		{
+			"uid": 2899347742,
+			"type": "artwork",
+			"title": "Prepared Red Pigment Mixture Specular"
+		},
+		{
 			"uid": 1587414848,
 			"type": "artwork",
 			"title": "Dwarf Carrying Log Roughness"
@@ -94075,6 +94912,11 @@
 			"uid": 850572877,
 			"type": "artwork",
 			"title": "Magpie Stick Roughness"
+		},
+		{
+			"uid": 1725935465,
+			"type": "artwork",
+			"title": "Crescent Filled Transmission"
 		},
 		{
 			"uid": 3387487408,
@@ -94110,6 +94952,11 @@
 			"uid": 1228350511,
 			"type": "material",
 			"title": "Rapeseed Field"
+		},
+		{
+			"uid": 2260700764,
+			"type": "artwork",
+			"title": "Gallery Insight Token Ground Glow"
 		},
 		{
 			"uid": 3938442199,
@@ -94152,6 +94999,11 @@
 			"title": "Spoiled Cacao Pod"
 		},
 		{
+			"uid": 2282243152,
+			"type": "artwork",
+			"title": "Red Dry Pigment Cauldron Albedo"
+		},
+		{
 			"uid": 597104970,
 			"type": "material",
 			"title": "Honeyed Fruit Pancake"
@@ -94160,6 +95012,16 @@
 			"uid": 1108308125,
 			"type": "material",
 			"title": "Raw Game Meat"
+		},
+		{
+			"uid": 434853371,
+			"type": "artwork",
+			"title": "Cyan Dry Pigment Cauldron Specular"
+		},
+		{
+			"uid": 3526812166,
+			"type": "artwork",
+			"title": "Cooking Green Paint Specular"
 		},
 		{
 			"uid": 2986392737,
@@ -94227,6 +95089,11 @@
 			"title": "Sick Beagle Puppy"
 		},
 		{
+			"uid": 3253433776,
+			"type": "artwork",
+			"title": "Purple Paint Cauldron Volume Normal"
+		},
+		{
 			"uid": 53999513,
 			"type": "material",
 			"title": "Iron Ingot"
@@ -94245,6 +95112,11 @@
 			"uid": 3337964146,
 			"type": "material",
 			"title": "Spoiled Clay Jug"
+		},
+		{
+			"uid": 3614344415,
+			"type": "artwork",
+			"title": "Cauldron With Water Metallic"
 		},
 		{
 			"uid": 1261546876,
@@ -94300,6 +95172,16 @@
 			"uid": 2501860567,
 			"type": "material",
 			"title": "Empty Bottle"
+		},
+		{
+			"uid": 1329501991,
+			"type": "artwork",
+			"title": "Celestial Tapestry Albedo"
+		},
+		{
+			"uid": 1939863887,
+			"type": "artwork",
+			"title": "Green Dry Pigment Cauldron Roughness"
 		},
 		{
 			"uid": 99936173,
@@ -94427,6 +95309,11 @@
 			"title": "Coin Chest"
 		},
 		{
+			"uid": 3925867908,
+			"type": "artwork",
+			"title": "Blue Pigment Jar Roughness"
+		},
+		{
 			"uid": 1127782904,
 			"type": "artwork",
 			"title": "Ornamented Isometric Waygate Albedo"
@@ -94472,6 +95359,11 @@
 			"title": "Faith Toilet"
 		},
 		{
+			"uid": 951757496,
+			"type": "artwork",
+			"title": "Red Pigment Jar Translucency"
+		},
+		{
 			"uid": 1296061399,
 			"type": "artwork",
 			"title": "Ghost (Emissive C1 D3 FF) Transmission"
@@ -94512,6 +95404,11 @@
 			"title": "Grass Farm"
 		},
 		{
+			"uid": 1275170311,
+			"type": "artwork",
+			"title": "Purple Pigment Jar Specular"
+		},
+		{
 			"uid": 675021782,
 			"type": "material",
 			"title": "Spoiled Copper Pan"
@@ -94520,6 +95417,16 @@
 			"uid": 222459364,
 			"type": "artwork",
 			"title": "Flint And Steel Roughness"
+		},
+		{
+			"uid": 932302206,
+			"type": "artwork",
+			"title": "Observatory Completed Emission"
+		},
+		{
+			"uid": 742207980,
+			"type": "artwork",
+			"title": "Crescent Filled Thickness"
 		},
 		{
 			"uid": 1491753752,
@@ -94540,6 +95447,16 @@
 			"uid": 3128430192,
 			"type": "artwork",
 			"title": "Arched Stair Door — Closed Metallic"
+		},
+		{
+			"uid": 3550450098,
+			"type": "artwork",
+			"title": "Western Observatory Roughness"
+		},
+		{
+			"uid": 1027296343,
+			"type": "artwork",
+			"title": "Carved Wooden Chair Specular"
 		},
 		{
 			"uid": 987801050,
@@ -94567,6 +95484,11 @@
 			"title": "Sleeping Dwarf In Crate Metallic"
 		},
 		{
+			"uid": 1738332217,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Corner Normal"
+		},
+		{
 			"uid": 1325240612,
 			"type": "artwork",
 			"title": "Sleeping King Portrait Roughness"
@@ -94582,14 +95504,34 @@
 			"title": "Colour Gallery Entrance Transmission"
 		},
 		{
+			"uid": 2007332672,
+			"type": "artwork",
+			"title": "Oven With Ash Volume Normal"
+		},
+		{
 			"uid": 2086951345,
 			"type": "material",
 			"title": "Sunflower Farm"
 		},
 		{
+			"uid": 1339152134,
+			"type": "artwork",
+			"title": "Carved Wooden Chair Metallic"
+		},
+		{
+			"uid": 1872766277,
+			"type": "artwork",
+			"title": "Cooking Blue Paint Emission"
+		},
+		{
 			"uid": 3355583883,
 			"type": "material",
 			"title": "Linen"
+		},
+		{
+			"uid": 3747328625,
+			"type": "artwork",
+			"title": "Exec C615b9d3 A9bd 4859 9df8 4fd4a5a8e261"
 		},
 		{
 			"uid": 3319164694,
@@ -94600,6 +95542,11 @@
 			"uid": 2379964439,
 			"type": "artwork",
 			"title": "Cracked Gallery Wall Neutral Albedo"
+		},
+		{
+			"uid": 3865242376,
+			"type": "artwork",
+			"title": "Filled Crescent Polished Brass Roughness"
 		},
 		{
 			"uid": 813084053,
@@ -94617,6 +95564,11 @@
 			"title": "Walnut Rocking Horse Volumetric Normal"
 		},
 		{
+			"uid": 3206537830,
+			"type": "artwork",
+			"title": "Crescent Filled Normal"
+		},
+		{
 			"uid": 3194143065,
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Foundation Metallic"
@@ -94630,6 +95582,11 @@
 			"uid": 1964412555,
 			"type": "material",
 			"title": "Sawmill Construction Kit"
+		},
+		{
+			"uid": 3121106272,
+			"type": "artwork",
+			"title": "Crescent Filled Albedo"
 		},
 		{
 			"uid": 2615138630,
@@ -94712,6 +95669,11 @@
 			"title": "Ornamented Broken Waygate Albedo"
 		},
 		{
+			"uid": 2226156042,
+			"type": "artwork",
+			"title": "Empty Oven Roughness"
+		},
+		{
 			"uid": 2463547166,
 			"type": "artwork",
 			"title": "Dozing Gargoyle Normal"
@@ -94720,6 +95682,11 @@
 			"uid": 3490184250,
 			"type": "artwork",
 			"title": "Dwarf Living Statue Metallic"
+		},
+		{
+			"uid": 3937782470,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Right Normal"
 		},
 		{
 			"uid": 3542920143,
@@ -94745,6 +95712,11 @@
 			"uid": 3652906440,
 			"type": "material",
 			"title": "Spoiled Clay Vase With Flowers"
+		},
+		{
+			"uid": 2595467786,
+			"type": "artwork",
+			"title": "Cyan Pigment Jar Translucency"
 		},
 		{
 			"uid": 147538743,
@@ -94797,6 +95769,11 @@
 			"title": "British Shorthair Stabbed With Sword"
 		},
 		{
+			"uid": 2573885958,
+			"type": "artwork",
+			"title": "Exec 61064944 8f74 4015 97f3 4f9c4bd97e74"
+		},
+		{
 			"uid": 1095432349,
 			"type": "material",
 			"title": "Corrupted Deer"
@@ -94815,6 +95792,11 @@
 			"uid": 3333783910,
 			"type": "material",
 			"title": "Spoiled Cutting Board With Raw Steak"
+		},
+		{
+			"uid": 3386134689,
+			"type": "artwork",
+			"title": "R08 Sculpted Normal"
 		},
 		{
 			"uid": 1027794659,
@@ -94887,6 +95869,16 @@
 			"title": "Mouse Full Belly"
 		},
 		{
+			"uid": 3955858950,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Corner Albedo"
+		},
+		{
+			"uid": 1129233777,
+			"type": "artwork",
+			"title": "Moon Selflight Thickness"
+		},
+		{
 			"uid": 372306159,
 			"type": "artwork",
 			"title": "Colour Folio Neutral Albedo"
@@ -94900,6 +95892,11 @@
 			"uid": 2100504364,
 			"type": "artwork",
 			"title": "Candle Unlit"
+		},
+		{
+			"uid": 4052659236,
+			"type": "artwork",
+			"title": "Palette Storage Stand Specular"
 		},
 		{
 			"uid": 157220348,
@@ -94935,6 +95932,11 @@
 			"uid": 4075163320,
 			"type": "artwork",
 			"title": "Gallery Folded Paint Notice Specular"
+		},
+		{
+			"uid": 3269690598,
+			"type": "artwork",
+			"title": "Green Paint Cauldron Specular"
 		},
 		{
 			"uid": 3288308760,
@@ -95002,6 +96004,11 @@
 			"title": "Paintling Portrait Normal"
 		},
 		{
+			"uid": 3968512259,
+			"type": "artwork",
+			"title": "Cooking Cyan Paint Emission"
+		},
+		{
 			"uid": 858907546,
 			"type": "material",
 			"title": "Cocoa Powder"
@@ -95012,9 +96019,19 @@
 			"title": "Empty Painted Pitcher"
 		},
 		{
+			"uid": 3376192481,
+			"type": "artwork",
+			"title": "Cooking Blue Paint Metallic"
+		},
+		{
 			"uid": 2052946776,
 			"type": "artwork",
 			"title": "Dwarf Carrying Log"
+		},
+		{
+			"uid": 1899872,
+			"type": "artwork",
+			"title": "Western Observatory Transmission"
 		},
 		{
 			"uid": 1529376604,
@@ -95025,6 +96042,11 @@
 			"uid": 2834084622,
 			"type": "artwork",
 			"title": "Empty Wicker Basket Volumetric Normal"
+		},
+		{
+			"uid": 2961762206,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Front Corner Roughness"
 		},
 		{
 			"uid": 2004335060,
@@ -95065,6 +96087,11 @@
 			"uid": 3547606330,
 			"type": "artwork",
 			"title": "Brush Transmission"
+		},
+		{
+			"uid": 3333219332,
+			"type": "artwork",
+			"title": "Purple Dry Pigment Cauldron Specular"
 		},
 		{
 			"uid": 211969119,
@@ -95117,6 +96144,11 @@
 			"title": "Mossbound Garden Wall Low Ruin Volumetric Normal"
 		},
 		{
+			"uid": 103000155,
+			"type": "artwork",
+			"title": "Prepared Purple Pigment Mixture Albedo"
+		},
+		{
 			"uid": 4274564714,
 			"type": "material",
 			"title": "Knife"
@@ -95125,6 +96157,11 @@
 			"uid": 1973959896,
 			"type": "artwork",
 			"title": "Dwarf Carrying Axe"
+		},
+		{
+			"uid": 512292581,
+			"type": "artwork",
+			"title": "Pigment Workbench Roughness"
 		},
 		{
 			"uid": 3833770309,
@@ -95222,6 +96259,11 @@
 			"title": "Hungry British Shorthair"
 		},
 		{
+			"uid": 4217129295,
+			"type": "artwork",
+			"title": "Celestial Tapestry Metallic"
+		},
+		{
 			"uid": 2175269375,
 			"type": "material",
 			"title": "Boar Bristles"
@@ -95230,6 +96272,16 @@
 			"uid": 4243617849,
 			"type": "artwork",
 			"title": "Workshop Chopping Block Volumetric Normal"
+		},
+		{
+			"uid": 2617767394,
+			"type": "artwork",
+			"title": "Yellow Pigment Jar Roughness"
+		},
+		{
+			"uid": 559342140,
+			"type": "artwork",
+			"title": "Blank Star Chart Corrected Roughness"
 		},
 		{
 			"uid": 1205329402,
@@ -95307,9 +96359,19 @@
 			"title": "Eggs"
 		},
 		{
+			"uid": 2184303774,
+			"type": "artwork",
+			"title": "Empty Jar Specular"
+		},
+		{
 			"uid": 1415701547,
 			"type": "artwork",
 			"title": "Low Bookshelf Empty Book Slot Volumetric Normal"
+		},
+		{
+			"uid": 705728937,
+			"type": "artwork",
+			"title": "Blank Star Chart Corrected Metallic"
 		},
 		{
 			"uid": 2079463536,
@@ -95322,6 +96384,11 @@
 			"title": "Dwarf Carrying Axe Volumetric Normal"
 		},
 		{
+			"uid": 374195436,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Front Corner Albedo"
+		},
+		{
 			"uid": 3616247178,
 			"type": "artwork",
 			"title": "Ornamented Boarded Waygate Normal"
@@ -95330,6 +96397,11 @@
 			"uid": 2251299284,
 			"type": "artwork",
 			"title": "Dirty Blue Lens Transmission"
+		},
+		{
+			"uid": 4025952213,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Left Albedo"
 		},
 		{
 			"uid": 1987978413,
@@ -95370,6 +96442,16 @@
 			"uid": 1233671373,
 			"type": "artwork",
 			"title": "Dwarf Playing Bird Roughness"
+		},
+		{
+			"uid": 1674077073,
+			"type": "artwork",
+			"title": "Carved Wooden Chair Albedo"
+		},
+		{
+			"uid": 1908853768,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Left Roughness"
 		},
 		{
 			"uid": 267584930,
@@ -95452,6 +96534,16 @@
 			"title": "Sack With Cocoa Powder"
 		},
 		{
+			"uid": 2932133562,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall X Albedo"
+		},
+		{
+			"uid": 4093536702,
+			"type": "artwork",
+			"title": "Ancient Architect Restoration I Transmission"
+		},
+		{
 			"uid": 3881106064,
 			"type": "material",
 			"title": "Foundry Extinguished"
@@ -95460,6 +96552,11 @@
 			"uid": 4170097544,
 			"type": "artwork",
 			"title": "Wayfarers Watch Normal"
+		},
+		{
+			"uid": 503905040,
+			"type": "artwork",
+			"title": "Oven With Ash Specular"
 		},
 		{
 			"uid": 4072585515,
@@ -95492,6 +96589,11 @@
 			"title": "Cauldron With Jam"
 		},
 		{
+			"uid": 2586402648,
+			"type": "artwork",
+			"title": "Sleeping Ghost Thickness"
+		},
+		{
 			"uid": 3331720537,
 			"type": "artwork",
 			"title": "Clay Quarry Thickness"
@@ -95500,6 +96602,16 @@
 			"uid": 1641733639,
 			"type": "material",
 			"title": "Laboratory Glassware With Beer"
+		},
+		{
+			"uid": 3367526382,
+			"type": "artwork",
+			"title": "Red Pigment Jar Metallic"
+		},
+		{
+			"uid": 2699135798,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Left Normal"
 		},
 		{
 			"uid": 1581439592,
@@ -95532,6 +96644,11 @@
 			"title": "Wool"
 		},
 		{
+			"uid": 1011101479,
+			"type": "artwork",
+			"title": "Round Wooden Side Table Metallic"
+		},
+		{
 			"uid": 1533623474,
 			"type": "artwork",
 			"title": "Optical Lens Rack Specular"
@@ -95540,6 +96657,11 @@
 			"uid": 1948590238,
 			"type": "artwork",
 			"title": "Time Dusk"
+		},
+		{
+			"uid": 4148339945,
+			"type": "artwork",
+			"title": "Three Eyed Owl Sculpture Normal"
 		},
 		{
 			"uid": 3621191846,
@@ -95557,6 +96679,11 @@
 			"title": "Corrupted Mouse"
 		},
 		{
+			"uid": 1324542568,
+			"type": "artwork",
+			"title": "Cauldron With Water Volume Normal"
+		},
+		{
 			"uid": 1716539519,
 			"type": "material",
 			"title": "Spoiled Clay Plate"
@@ -95572,9 +96699,24 @@
 			"title": "Chunky Portal Return Roughness"
 		},
 		{
+			"uid": 1416742698,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Corner Metallic"
+		},
+		{
 			"uid": 3435643498,
 			"type": "material",
 			"title": "Carved Pumpkin"
+		},
+		{
+			"uid": 249704823,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Left Normal"
+		},
+		{
+			"uid": 3006452373,
+			"type": "artwork",
+			"title": "Red Pigment Jar Specular"
 		},
 		{
 			"uid": 2675531757,
@@ -95627,6 +96769,11 @@
 			"title": "Well Metallic"
 		},
 		{
+			"uid": 3416629914,
+			"type": "artwork",
+			"title": "Dirty Jar Roughness"
+		},
+		{
 			"uid": 867125617,
 			"type": "artwork",
 			"title": "Reverse Ornate Waygate Emission"
@@ -95635,6 +96782,16 @@
 			"uid": 2055845144,
 			"type": "artwork",
 			"title": "Sleeping Magpie Thickness"
+		},
+		{
+			"uid": 256614167,
+			"type": "artwork",
+			"title": "Cooking Green Paint Normal"
+		},
+		{
+			"uid": 2276317591,
+			"type": "artwork",
+			"title": "Prepared Blue Pigment Mixture Albedo"
 		},
 		{
 			"uid": 3367327104,
@@ -95650,6 +96807,11 @@
 			"uid": 2792963001,
 			"type": "material",
 			"title": "British Shorthair Kitten In Sack"
+		},
+		{
+			"uid": 1019813091,
+			"type": "artwork",
+			"title": "Cooking Yellow Paint Metallic"
 		},
 		{
 			"uid": 693142563,
@@ -95747,6 +96909,11 @@
 			"title": "Volumetric Normal 45"
 		},
 		{
+			"uid": 3917087337,
+			"type": "artwork",
+			"title": "Green Pigment Jar Albedo"
+		},
+		{
 			"uid": 1469306840,
 			"type": "material",
 			"title": "Corrupted Faith Bear"
@@ -95757,9 +96924,19 @@
 			"title": "Waterworn Stone Wall Volumetric Normal"
 		},
 		{
+			"uid": 2969896618,
+			"type": "artwork",
+			"title": "Purple Pigment Jar Roughness"
+		},
+		{
 			"uid": 4269712548,
 			"type": "material",
 			"title": "Cacao Seed"
+		},
+		{
+			"uid": 1022137243,
+			"type": "artwork",
+			"title": "Palette Storage Stand Roughness"
 		},
 		{
 			"uid": 3762158446,
@@ -95775,6 +96952,11 @@
 			"uid": 3538213475,
 			"type": "artwork",
 			"title": "Colour Gallery Entrance Metallic"
+		},
+		{
+			"uid": 1816002975,
+			"type": "artwork",
+			"title": "Western Observatory Emission Aligned"
 		},
 		{
 			"uid": 2710413119,
@@ -95797,9 +96979,19 @@
 			"title": "Crossed Key Banner Metallic"
 		},
 		{
+			"uid": 2900248674,
+			"type": "artwork",
+			"title": "Dirty Jar Albedo"
+		},
+		{
 			"uid": 3419582343,
 			"type": "artwork",
 			"title": "Wooden Sticks Specular"
+		},
+		{
+			"uid": 318040055,
+			"type": "artwork",
+			"title": "Empty Cauldron Specular"
 		},
 		{
 			"uid": 3528803063,
@@ -95842,6 +97034,11 @@
 			"title": "Empty Wine Barrel"
 		},
 		{
+			"uid": 294889493,
+			"type": "artwork",
+			"title": "Red Dry Pigment Cauldron Specular"
+		},
+		{
 			"uid": 496991410,
 			"type": "artwork",
 			"title": "Dwarf Carrying Log Volumetric Normal"
@@ -95870,6 +97067,11 @@
 			"uid": 1765938172,
 			"type": "artwork",
 			"title": "Magpie Dodge Thickness"
+		},
+		{
+			"uid": 976850554,
+			"type": "artwork",
+			"title": "Archaeologist Albedo"
 		},
 		{
 			"uid": 2131230599,
@@ -95912,9 +97114,19 @@
 			"title": "Sleeping Magpie Registered Normal"
 		},
 		{
+			"uid": 211631906,
+			"type": "artwork",
+			"title": "Western Observatory Metallic"
+		},
+		{
 			"uid": 479714933,
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Construction Roughness"
+		},
+		{
+			"uid": 451342764,
+			"type": "artwork",
+			"title": "Cooking Yellow Paint Normal"
 		},
 		{
 			"uid": 2713162670,
@@ -95937,9 +97149,24 @@
 			"title": "Herders Guild"
 		},
 		{
+			"uid": 368086034,
+			"type": "artwork",
+			"title": "Empty Jar Roughness"
+		},
+		{
 			"uid": 1780240720,
 			"type": "material",
 			"title": "Wild Boar"
+		},
+		{
+			"uid": 1393061885,
+			"type": "artwork",
+			"title": "Blue Pigment Jar Metallic"
+		},
+		{
+			"uid": 626824039,
+			"type": "artwork",
+			"title": "R14 Sculpted Normal"
 		},
 		{
 			"uid": 3652785499,
@@ -95950,6 +97177,11 @@
 			"uid": 3659491089,
 			"type": "material",
 			"title": "Quest Shredded"
+		},
+		{
+			"uid": 125584927,
+			"type": "artwork",
+			"title": "Palette Storage Stand Metallic"
 		},
 		{
 			"uid": 3336311386,
@@ -96012,6 +97244,11 @@
 			"title": "Gallery Folded Paint Notice Albedo"
 		},
 		{
+			"uid": 827119400,
+			"type": "artwork",
+			"title": "Cooking Cyan Paint Metallic"
+		},
+		{
 			"uid": 557594917,
 			"type": "material",
 			"title": "Cotton Sewing Kit"
@@ -96047,14 +97284,34 @@
 			"title": "Feather Normal"
 		},
 		{
+			"uid": 3288235366,
+			"type": "artwork",
+			"title": "Cyan Pigment Jar Metallic"
+		},
+		{
 			"uid": 2191264275,
 			"type": "artwork",
 			"title": "Green Painter Brush Neutral Albedo"
 		},
 		{
+			"uid": 1542938986,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Corrected Albedo"
+		},
+		{
+			"uid": 4015588211,
+			"type": "artwork",
+			"title": "Light Obelisk Normal"
+		},
+		{
 			"uid": 3191366373,
 			"type": "artwork",
 			"title": "Sleeping Dwarf In Crate Roughness"
+		},
+		{
+			"uid": 796977288,
+			"type": "artwork",
+			"title": "Firewood Albedo"
 		},
 		{
 			"uid": 3497276898,
@@ -96092,6 +97349,11 @@
 			"title": "Green Pedestal Albedo"
 		},
 		{
+			"uid": 2939611269,
+			"type": "artwork",
+			"title": "Cooking Yellow Paint Normal"
+		},
+		{
 			"uid": 2206554490,
 			"type": "material",
 			"title": "Empty Sheep Pen"
@@ -96112,9 +97374,19 @@
 			"title": "Grim Reaper"
 		},
 		{
+			"uid": 3549104960,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Y Roughness"
+		},
+		{
 			"uid": 1385320531,
 			"type": "artwork",
 			"title": "Seated Orb Pedestal Roughness"
+		},
+		{
+			"uid": 1928925301,
+			"type": "artwork",
+			"title": "Burning Oven Volume Normal"
 		},
 		{
 			"uid": 1757844911,
@@ -96130,6 +97402,11 @@
 			"uid": 1058410931,
 			"type": "material",
 			"title": "Sand Source"
+		},
+		{
+			"uid": 3006999218,
+			"type": "artwork",
+			"title": "Purple Dry Pigment Cauldron Albedo"
 		},
 		{
 			"uid": 133059130,
@@ -96177,6 +97454,11 @@
 			"title": "Beagle Puppy With Fawn"
 		},
 		{
+			"uid": 2600710004,
+			"type": "artwork",
+			"title": "Moon Specimen Tray Specular"
+		},
+		{
 			"uid": 4273173247,
 			"type": "material",
 			"title": "Spoiled Sunflower"
@@ -96185,6 +97467,11 @@
 			"uid": 1842707519,
 			"type": "artwork",
 			"title": "Green Paint Barrel Neutral Albedo"
+		},
+		{
+			"uid": 559308262,
+			"type": "artwork",
+			"title": "Cyan Dry Pigment Cauldron Volume Normal"
 		},
 		{
 			"uid": 3248196399,
@@ -96200,6 +97487,11 @@
 			"uid": 1349053033,
 			"type": "material",
 			"title": "Empty Well"
+		},
+		{
+			"uid": 3979202113,
+			"type": "artwork",
+			"title": "Purple Pigment Jar Translucency"
 		},
 		{
 			"uid": 4096900482,
@@ -96222,9 +97514,19 @@
 			"title": "Comet Mobile Albedo"
 		},
 		{
+			"uid": 3649911885,
+			"type": "artwork",
+			"title": "Celestial Tapestry Emissive"
+		},
+		{
 			"uid": 2961835503,
 			"type": "material",
 			"title": "Bedding"
+		},
+		{
+			"uid": 1790158187,
+			"type": "artwork",
+			"title": "Prepared Red Pigment Mixture Metallic"
 		},
 		{
 			"uid": 1835867081,
@@ -96282,6 +97584,11 @@
 			"title": "Isometric Broken Waygate Metallic"
 		},
 		{
+			"uid": 814275672,
+			"type": "artwork",
+			"title": "Cooking Cyan Paint Specular"
+		},
+		{
 			"uid": 3823419253,
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Colours Glow"
@@ -96302,6 +97609,16 @@
 			"title": "Celestial Stone Door Metallic"
 		},
 		{
+			"uid": 3737438203,
+			"type": "artwork",
+			"title": "Cyan Paint Cauldron Albedo"
+		},
+		{
+			"uid": 1285019677,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Y Normal"
+		},
+		{
 			"uid": 1560281781,
 			"type": "artwork",
 			"title": "Dwarf Having A Feast Specular"
@@ -96312,9 +97629,24 @@
 			"title": "Raw Diamond"
 		},
 		{
+			"uid": 1796823689,
+			"type": "artwork",
+			"title": "R05 Sculpted Normal"
+		},
+		{
+			"uid": 650235302,
+			"type": "artwork",
+			"title": "R07 Sculpted Normal"
+		},
+		{
 			"uid": 2362836257,
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Stars Glow"
+		},
+		{
+			"uid": 3061756571,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Right Metallic"
 		},
 		{
 			"uid": 3442190849,
@@ -96357,6 +97689,16 @@
 			"title": "Dynamite"
 		},
 		{
+			"uid": 2831731820,
+			"type": "artwork",
+			"title": "Blue Dry Pigment Cauldron Volume Normal"
+		},
+		{
+			"uid": 3825724838,
+			"type": "artwork",
+			"title": "Prepared Cyan Pigment Mixture Metallic"
+		},
+		{
 			"uid": 2278036379,
 			"type": "material",
 			"title": "Recovering Sheep"
@@ -96365,6 +97707,11 @@
 			"uid": 2456765981,
 			"type": "material",
 			"title": "Roasted Chicken"
+		},
+		{
+			"uid": 3347803223,
+			"type": "artwork",
+			"title": "Light Obelisk Metallic"
 		},
 		{
 			"uid": 1527694341,
@@ -96437,9 +97784,29 @@
 			"title": "Composting Workshop"
 		},
 		{
+			"uid": 1377105184,
+			"type": "artwork",
+			"title": "Red Paint Cauldron Metallic"
+		},
+		{
+			"uid": 2814013313,
+			"type": "artwork",
+			"title": "Light Obelisk Specular"
+		},
+		{
 			"uid": 1284635034,
 			"type": "artwork",
 			"title": "Eclipse Lantern Specular"
+		},
+		{
+			"uid": 2535304565,
+			"type": "artwork",
+			"title": "Prepared Green Pigment Mixture Specular"
+		},
+		{
+			"uid": 1550169179,
+			"type": "artwork",
+			"title": "Celestial Tapestry Glow"
 		},
 		{
 			"uid": 1468800473,
@@ -96452,9 +97819,19 @@
 			"title": "Brazier Ash Normal"
 		},
 		{
+			"uid": 3034777051,
+			"type": "artwork",
+			"title": "Oculus Selflight Mask"
+		},
+		{
 			"uid": 2086725004,
 			"type": "material",
 			"title": "Arrows T3"
+		},
+		{
+			"uid": 1834606078,
+			"type": "artwork",
+			"title": "Round Wooden Side Table Normal"
 		},
 		{
 			"uid": 1996690785,
@@ -96467,9 +97844,24 @@
 			"title": "Animal Fat"
 		},
 		{
+			"uid": 1670880647,
+			"type": "artwork",
+			"title": "Exec 91b4e2e0 Fec1 49c8 8f16 Eea25ae33ed1"
+		},
+		{
+			"uid": 1997171001,
+			"type": "artwork",
+			"title": "Open Celestial Stairs Corrected Albedo"
+		},
+		{
 			"uid": 632824689,
 			"type": "material",
 			"title": "Butcher"
+		},
+		{
+			"uid": 1788441792,
+			"type": "artwork",
+			"title": "Green Paint Cauldron Roughness"
 		},
 		{
 			"uid": 3729487413,
@@ -96517,6 +97909,11 @@
 			"title": "Broken Waygate Volumetric Normal"
 		},
 		{
+			"uid": 2696233886,
+			"type": "artwork",
+			"title": "Cauldron With Water Roughness"
+		},
+		{
 			"uid": 939695881,
 			"type": "material",
 			"title": "Sugar Cane Field"
@@ -96547,6 +97944,11 @@
 			"title": "Poison Jar"
 		},
 		{
+			"uid": 3821595541,
+			"type": "artwork",
+			"title": "Cooking Purple Paint Roughness"
+		},
+		{
 			"uid": 862760843,
 			"type": "artwork",
 			"title": "Celestial Stone Door Normal"
@@ -96555,6 +97957,11 @@
 			"uid": 1499805920,
 			"type": "material",
 			"title": "Well Fed Cow"
+		},
+		{
+			"uid": 489269720,
+			"type": "artwork",
+			"title": "Blue Dry Pigment Cauldron Albedo"
 		},
 		{
 			"uid": 3221578243,
@@ -96582,9 +97989,19 @@
 			"title": "Heraldic Wall Ruin Volumetric Normal"
 		},
 		{
+			"uid": 3089468855,
+			"type": "artwork",
+			"title": "Carved Wooden Chair Roughness"
+		},
+		{
 			"uid": 1191470346,
 			"type": "artwork",
 			"title": "Toilet Toxic Waste"
+		},
+		{
+			"uid": 3625191607,
+			"type": "artwork",
+			"title": "Carved Wooden Chair Normal"
 		},
 		{
 			"uid": 3210936684,
@@ -96610,6 +98027,16 @@
 			"uid": 2557256571,
 			"type": "artwork",
 			"title": "Mossy Root Bench Normal"
+		},
+		{
+			"uid": 581489315,
+			"type": "artwork",
+			"title": "R15 Sculpted Normal"
+		},
+		{
+			"uid": 3499798529,
+			"type": "artwork",
+			"title": "Burning Oven Embers Emission"
 		},
 		{
 			"uid": 502729600,
@@ -96677,6 +98104,11 @@
 			"title": "Burning Pebble Cap Sprout Emission"
 		},
 		{
+			"uid": 1432537393,
+			"type": "artwork",
+			"title": "Sleeping Ghost Translucency"
+		},
+		{
 			"uid": 2574852974,
 			"type": "artwork",
 			"title": "Arched Stair Door — Open Albedo"
@@ -96687,14 +98119,29 @@
 			"title": "Gallery Colour Swatch Folio Roughness"
 		},
 		{
+			"uid": 270788966,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Right Albedo"
+		},
+		{
 			"uid": 3846311989,
 			"type": "material",
 			"title": "Sewn Pillow With Coins"
 		},
 		{
+			"uid": 3692031841,
+			"type": "artwork",
+			"title": "Western Observatory Glow"
+		},
+		{
 			"uid": 798513691,
 			"type": "artwork",
 			"title": "Chest Key Normal"
+		},
+		{
+			"uid": 899995372,
+			"type": "artwork",
+			"title": "Green Pigment Jar Specular"
 		},
 		{
 			"uid": 3974602399,
@@ -96720,6 +98167,11 @@
 			"uid": 3885566462,
 			"type": "artwork",
 			"title": "Ornamented Isometric Waygate Roughness"
+		},
+		{
+			"uid": 3958603191,
+			"type": "artwork",
+			"title": "Cooking Blue Paint Albedo"
 		},
 		{
 			"uid": 3676453852,
@@ -96782,6 +98234,11 @@
 			"title": "Burning Sandstone Cap Sprout Emission"
 		},
 		{
+			"uid": 1051095595,
+			"type": "artwork",
+			"title": "Dirty Jar Volume Normal"
+		},
+		{
 			"uid": 580866619,
 			"type": "artwork",
 			"title": "Raw Amethyst"
@@ -96790,6 +98247,16 @@
 			"uid": 1534157536,
 			"type": "artwork",
 			"title": "Workshop Tool Chest Volumetric Normal"
+		},
+		{
+			"uid": 350510162,
+			"type": "artwork",
+			"title": "Dirty Jar Translucency"
+		},
+		{
+			"uid": 3219981216,
+			"type": "artwork",
+			"title": "Cooking Cyan Paint Roughness"
 		},
 		{
 			"uid": 4288241620,
@@ -96830,6 +98297,11 @@
 			"uid": 1007423536,
 			"type": "material",
 			"title": "Pig"
+		},
+		{
+			"uid": 2529586394,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Left Metallic"
 		},
 		{
 			"uid": 1025070344,
@@ -97137,6 +98609,11 @@
 			"title": "Mana Reservoir"
 		},
 		{
+			"uid": 2149471019,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall X Metallic"
+		},
+		{
 			"uid": 1497269116,
 			"type": "artwork",
 			"title": "Empty Wicker Basket Specular"
@@ -97155,6 +98632,11 @@
 			"uid": 3756160108,
 			"type": "artwork",
 			"title": "Inlaid Limestone Wall — Low Ruin Neutral Albedo"
+		},
+		{
+			"uid": 3287444946,
+			"type": "artwork",
+			"title": "Prepared Green Pigment Mixture Normal"
 		},
 		{
 			"uid": 374626072,
@@ -97212,6 +98694,11 @@
 			"title": "Toxic Waste Purifier"
 		},
 		{
+			"uid": 3927153670,
+			"type": "artwork",
+			"title": "Low Slate Ruin Corrected Albedo"
+		},
+		{
 			"uid": 2282433060,
 			"type": "material",
 			"title": "Dirty Laboratory Glassware"
@@ -97230,6 +98717,11 @@
 			"uid": 3098588546,
 			"type": "artwork",
 			"title": "Abstract Clutter Metallic"
+		},
+		{
+			"uid": 2160528400,
+			"type": "artwork",
+			"title": "Cyan Dry Pigment Cauldron Metallic"
 		},
 		{
 			"uid": 3381373075,
@@ -97317,6 +98809,11 @@
 			"title": "Wine Barrel"
 		},
 		{
+			"uid": 1013985743,
+			"type": "artwork",
+			"title": "Prepared Purple Pigment Mixture Specular"
+		},
+		{
 			"uid": 861924801,
 			"type": "material",
 			"title": "Sad Banknote In Sack"
@@ -97330,6 +98827,11 @@
 			"uid": 3828378039,
 			"type": "artwork",
 			"title": "Survey Desk With Cracked Trilobite"
+		},
+		{
+			"uid": 1648729061,
+			"type": "artwork",
+			"title": "Red Pigment Jar Thickness"
 		},
 		{
 			"uid": 2973398564,
@@ -97355,6 +98857,16 @@
 			"uid": 1095350565,
 			"type": "artwork",
 			"title": "Dwarf Carrying Log Specular"
+		},
+		{
+			"uid": 198147133,
+			"type": "artwork",
+			"title": "Cooking Yellow Paint Emission"
+		},
+		{
+			"uid": 2388082364,
+			"type": "artwork",
+			"title": "Light Obelisk Albedo"
 		},
 		{
 			"uid": 3087220148,
@@ -97402,9 +98914,19 @@
 			"title": "Steam Brewery"
 		},
 		{
+			"uid": 3798973899,
+			"type": "artwork",
+			"title": "Cyan Pigment Jar Roughness"
+		},
+		{
 			"uid": 2067762626,
 			"type": "artwork",
 			"title": "Paintling Portrait Metallic"
+		},
+		{
+			"uid": 2917470606,
+			"type": "artwork",
+			"title": "Prepared Cyan Pigment Mixture Albedo"
 		},
 		{
 			"uid": 1693083416,
@@ -97447,9 +98969,19 @@
 			"title": "Isometric Homeward Bridge Normal"
 		},
 		{
+			"uid": 3781010328,
+			"type": "artwork",
+			"title": "Green Paint Cauldron Metallic"
+		},
+		{
 			"uid": 2313445558,
 			"type": "sfx",
 			"title": "switch21"
+		},
+		{
+			"uid": 3175081929,
+			"type": "artwork",
+			"title": "Sealed Mirror Archive Stairs Corrected Roughness"
 		},
 		{
 			"uid": 727870194,
@@ -97507,6 +99039,21 @@
 			"title": "Carpenter"
 		},
 		{
+			"uid": 1210213568,
+			"type": "artwork",
+			"title": "Blue Dry Pigment Cauldron Specular"
+		},
+		{
+			"uid": 2778643925,
+			"type": "artwork",
+			"title": "R06 Sculpted Normal"
+		},
+		{
+			"uid": 1275853539,
+			"type": "artwork",
+			"title": "Firewood Specular"
+		},
+		{
 			"uid": 820232438,
 			"type": "artwork",
 			"title": "Chunky Portal Return"
@@ -97515,6 +99062,11 @@
 			"uid": 2723601862,
 			"type": "material",
 			"title": "Copper Bathtub With Soapy Water"
+		},
+		{
+			"uid": 2441976572,
+			"type": "artwork",
+			"title": "R01 Sculpted Normal"
 		},
 		{
 			"uid": 544417782,
@@ -97612,6 +99164,11 @@
 			"title": "Low Bookshelf Roughness"
 		},
 		{
+			"uid": 1323523546,
+			"type": "artwork",
+			"title": "Purple Paint Cauldron Metallic"
+		},
+		{
 			"uid": 575351006,
 			"type": "artwork",
 			"title": "Arched Stained Glass Windows Roughness"
@@ -97622,6 +99179,11 @@
 			"title": "Burning Root Bench Emission"
 		},
 		{
+			"uid": 2380106393,
+			"type": "artwork",
+			"title": "Ancient Architect Restoration I Albedo"
+		},
+		{
 			"uid": 941541604,
 			"type": "artwork",
 			"title": "Dwarf Having A Feast Roughness"
@@ -97630,6 +99192,16 @@
 			"uid": 238371497,
 			"type": "artwork",
 			"title": "Green Pedestal Specular"
+		},
+		{
+			"uid": 1809804837,
+			"type": "artwork",
+			"title": "Low Slate Ruin Corrected Normal"
+		},
+		{
+			"uid": 1256426739,
+			"type": "artwork",
+			"title": "Blue Pigment Jar Thickness"
 		},
 		{
 			"uid": 3464805578,
@@ -97657,9 +99229,24 @@
 			"title": "Refined Partly Unboarded Waygate Glow"
 		},
 		{
+			"uid": 3466410683,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Corner Left Metallic"
+		},
+		{
+			"uid": 3912609077,
+			"type": "artwork",
+			"title": "Gallery Sewn Workshop Notebook Metallic"
+		},
+		{
 			"uid": 3803871754,
 			"type": "artwork",
 			"title": "Dwarf Playing Bird Translucency"
+		},
+		{
+			"uid": 2721950134,
+			"type": "artwork",
+			"title": "Cooking Green Paint Emission"
 		},
 		{
 			"uid": 1501677764,
@@ -97690,6 +99277,16 @@
 			"uid": 1211114953,
 			"type": "material",
 			"title": "Wooden Sticks"
+		},
+		{
+			"uid": 3048300375,
+			"type": "artwork",
+			"title": "R03 Sculpted Normal"
+		},
+		{
+			"uid": 227059015,
+			"type": "artwork",
+			"title": "Moon Specimen Tray Normal"
 		},
 		{
 			"uid": 3687785044,
@@ -97740,6 +99337,16 @@
 			"uid": 3619603649,
 			"type": "artwork",
 			"title": "Dwarf Living Statue Volumetric Normal"
+		},
+		{
+			"uid": 1082331268,
+			"type": "artwork",
+			"title": "Empty Oven Specular"
+		},
+		{
+			"uid": 764177982,
+			"type": "artwork",
+			"title": "Purple Pigment Jar Metallic"
 		},
 		{
 			"uid": 3326107685,
@@ -97857,6 +99464,11 @@
 			"title": "Empty Jar"
 		},
 		{
+			"uid": 2995983255,
+			"type": "artwork",
+			"title": "Exec Ac8e15ef E70b 4517 B20a A4e7ef45bbd0"
+		},
+		{
 			"uid": 1522036813,
 			"type": "artwork",
 			"title": "Toilet Golem"
@@ -97865,6 +99477,11 @@
 			"uid": 3344341284,
 			"type": "material",
 			"title": "Clay Bowl With Milk"
+		},
+		{
+			"uid": 145301839,
+			"type": "artwork",
+			"title": "Cauldron With Water Albedo"
 		},
 		{
 			"uid": 2417357222,
@@ -98247,6 +99864,11 @@
 			"title": "Wine Bath"
 		},
 		{
+			"uid": 3675343884,
+			"type": "artwork",
+			"title": "Open Celestial Stairs Corrected Normal"
+		},
+		{
 			"uid": 1220908104,
 			"type": "artwork",
 			"title": "Isometric Boarded Waygate Metallic"
@@ -98280,6 +99902,11 @@
 			"uid": 987267511,
 			"type": "material",
 			"title": "Shield"
+		},
+		{
+			"uid": 3099249238,
+			"type": "artwork",
+			"title": "Three Eyed Owl Sculpture Metallic"
 		},
 		{
 			"uid": 3134266974,
@@ -98322,9 +99949,19 @@
 			"title": "Dirty Pig"
 		},
 		{
+			"uid": 158569601,
+			"type": "artwork",
+			"title": "Crescent Window Rays"
+		},
+		{
 			"uid": 567645334,
 			"type": "artwork",
 			"title": "Clay Bowl With Coffee"
+		},
+		{
+			"uid": 3592816244,
+			"type": "artwork",
+			"title": "Window 1 Soft Broken Rays"
 		},
 		{
 			"uid": 668548673,
@@ -98340,6 +99977,11 @@
 			"uid": 345530897,
 			"type": "material",
 			"title": "Honeycomb"
+		},
+		{
+			"uid": 3406676099,
+			"type": "artwork",
+			"title": "Yellow Paint Cauldron Roughness"
 		},
 		{
 			"uid": 3248461139,
@@ -98417,9 +100059,19 @@
 			"title": "Inlaid Limestone Wall — Low Ruin Detailed Roughness"
 		},
 		{
+			"uid": 672114497,
+			"type": "artwork",
+			"title": "Cooking Cyan Paint Albedo"
+		},
+		{
 			"uid": 2977695847,
 			"type": "artwork",
 			"title": "Hand Water Pump"
+		},
+		{
+			"uid": 2756850898,
+			"type": "artwork",
+			"title": "Cauldron With Water Specular"
 		},
 		{
 			"uid": 2993940370,
@@ -98457,6 +100109,11 @@
 			"title": "Stone Outcrop With Exposed Chest Normal"
 		},
 		{
+			"uid": 2177529270,
+			"type": "artwork",
+			"title": "Blue Pigment Jar Specular"
+		},
+		{
 			"uid": 883060968,
 			"type": "material",
 			"title": "Pickaxe"
@@ -98477,6 +100134,11 @@
 			"title": "Clean Painters Brush Roughness"
 		},
 		{
+			"uid": 1508862054,
+			"type": "artwork",
+			"title": "Cooking Green Paint Albedo"
+		},
+		{
 			"uid": 3123411337,
 			"type": "artwork",
 			"title": "Blue Painter Brush Neutral Albedo"
@@ -98492,6 +100154,11 @@
 			"title": "Abstract Clutter Translucency"
 		},
 		{
+			"uid": 3250303500,
+			"type": "artwork",
+			"title": "Gallery Sewn Workshop Notebook Roughness"
+		},
+		{
 			"uid": 1671968986,
 			"type": "material",
 			"title": "Lumber Camp"
@@ -98500,6 +100167,11 @@
 			"uid": 2989812031,
 			"type": "artwork",
 			"title": "Cotton Fabric Transmission"
+		},
+		{
+			"uid": 1827073095,
+			"type": "artwork",
+			"title": "Empty Jar Albedo"
 		},
 		{
 			"uid": 916264069,
@@ -98520,6 +100192,11 @@
 			"uid": 3027769784,
 			"type": "material",
 			"title": "Roasted Coffee Bag"
+		},
+		{
+			"uid": 3775805617,
+			"type": "artwork",
+			"title": "Yellow Dry Pigment Cauldron Specular"
 		},
 		{
 			"uid": 2741169908,
@@ -98547,14 +100224,39 @@
 			"title": "Brush Thickness"
 		},
 		{
+			"uid": 2761377391,
+			"type": "artwork",
+			"title": "Firewood Normal"
+		},
+		{
 			"uid": 2443886348,
 			"type": "material",
 			"title": "Dirty Scissors"
 		},
 		{
+			"uid": 3622849728,
+			"type": "artwork",
+			"title": "Firewood Metallic"
+		},
+		{
+			"uid": 2058082186,
+			"type": "artwork",
+			"title": "Purple Paint Cauldron Roughness"
+		},
+		{
 			"uid": 173195363,
 			"type": "artwork",
 			"title": "Crossed Key Banner Thickness"
+		},
+		{
+			"uid": 75364502,
+			"type": "artwork",
+			"title": "Prepared Yellow Pigment Mixture Roughness"
+		},
+		{
+			"uid": 1659664361,
+			"type": "artwork",
+			"title": "Prepared Red Pigment Mixture Albedo"
 		},
 		{
 			"uid": 118269637,
@@ -98575,6 +100277,11 @@
 			"uid": 2912039574,
 			"type": "material",
 			"title": "Chicken Coop"
+		},
+		{
+			"uid": 2255847986,
+			"type": "artwork",
+			"title": "Blue Paint Cauldron Metallic"
 		},
 		{
 			"uid": 3206259237,
@@ -98680,6 +100387,11 @@
 			"uid": 2156352706,
 			"type": "artwork",
 			"title": "Dirty Feather Duster Roughness"
+		},
+		{
+			"uid": 79680071,
+			"type": "artwork",
+			"title": "Green Dry Pigment Cauldron Volume Normal"
 		},
 		{
 			"uid": 364478453,
@@ -98872,6 +100584,11 @@
 			"title": "Sick Beagle"
 		},
 		{
+			"uid": 3248630027,
+			"type": "artwork",
+			"title": "Moon Selflight Mask"
+		},
+		{
 			"uid": 224692424,
 			"type": "artwork",
 			"title": "Dwarf Carrying Axe Normal"
@@ -98912,14 +100629,29 @@
 			"title": "Partly Unboarded Waygate Volumetric Normal"
 		},
 		{
+			"uid": 1065291443,
+			"type": "artwork",
+			"title": "Cyan Pigment Jar Thickness"
+		},
+		{
 			"uid": 1357598420,
 			"type": "artwork",
 			"title": "British Shorthair Kitten With Sack On Head"
 		},
 		{
+			"uid": 2500322640,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Corrected Normal"
+		},
+		{
 			"uid": 2973490968,
 			"type": "material",
 			"title": "Broken Toilet"
+		},
+		{
+			"uid": 4208659532,
+			"type": "artwork",
+			"title": "Oculus Selflight Thickness"
 		},
 		{
 			"uid": 1327956786,
@@ -98930,6 +100662,11 @@
 			"uid": 2385329417,
 			"type": "artwork",
 			"title": "Spoiled Raw Game Meat Thickness"
+		},
+		{
+			"uid": 1326889560,
+			"type": "artwork",
+			"title": "Red Pigment Jar Roughness"
 		},
 		{
 			"uid": 3219119831,
@@ -98962,6 +100699,11 @@
 			"title": "Badly Trimmed Beagle"
 		},
 		{
+			"uid": 4111163182,
+			"type": "artwork",
+			"title": "Pigment Workbench Specular"
+		},
+		{
 			"uid": 2161401713,
 			"type": "artwork",
 			"title": "Isometric Homeward Bridge Albedo"
@@ -98970,6 +100712,11 @@
 			"uid": 3774032462,
 			"type": "material",
 			"title": "Bio Waste"
+		},
+		{
+			"uid": 4004797726,
+			"type": "artwork",
+			"title": "Purple Paint Cauldron Volume Normal"
 		},
 		{
 			"uid": 643681486,
@@ -98985,6 +100732,11 @@
 			"uid": 1728553398,
 			"type": "artwork",
 			"title": "Gem Mine"
+		},
+		{
+			"uid": 4185673386,
+			"type": "artwork",
+			"title": "Cooking Purple Paint Normal"
 		},
 		{
 			"uid": 4034199122,
@@ -99022,6 +100774,11 @@
 			"title": "Pancake"
 		},
 		{
+			"uid": 1280301094,
+			"type": "artwork",
+			"title": "Burning Oven Roughness"
+		},
+		{
 			"uid": 173163764,
 			"type": "material",
 			"title": "Cacao Farm"
@@ -99040,6 +100797,11 @@
 			"uid": 2915811257,
 			"type": "artwork",
 			"title": "Gallery Colour Swatch Folio Albedo"
+		},
+		{
+			"uid": 3647394029,
+			"type": "artwork",
+			"title": "Celestial Tapestry Normal"
 		},
 		{
 			"uid": 4027125232,
@@ -99080,6 +100842,11 @@
 			"uid": 2546852810,
 			"type": "artwork",
 			"title": "Seized Lower Sluice"
+		},
+		{
+			"uid": 721726444,
+			"type": "artwork",
+			"title": "Dirty Jar Specular"
 		},
 		{
 			"uid": 2857683306,
@@ -99132,9 +100899,19 @@
 			"title": "Campfire"
 		},
 		{
+			"uid": 2827806293,
+			"type": "artwork",
+			"title": "Cooking Cyan Paint Normal"
+		},
+		{
 			"uid": 1976078451,
 			"type": "material",
 			"title": "Spoiled Jar"
+		},
+		{
+			"uid": 1281949123,
+			"type": "artwork",
+			"title": "Blue Paint Cauldron Albedo"
 		},
 		{
 			"uid": 2235554278,
@@ -99147,6 +100924,11 @@
 			"title": "Chopping Block With Log Roughness"
 		},
 		{
+			"uid": 1235537870,
+			"type": "artwork",
+			"title": "Pigment Workbench Volume Normal"
+		},
+		{
 			"uid": 472698661,
 			"type": "artwork",
 			"title": "Dwarf Carrying Firewood Specular"
@@ -99155,6 +100937,11 @@
 			"uid": 3625697303,
 			"type": "artwork",
 			"title": "Laboratory Glassware With Rapeseed Oil"
+		},
+		{
+			"uid": 1272608889,
+			"type": "artwork",
+			"title": "Oven With Ash Albedo"
 		},
 		{
 			"uid": 507344157,
@@ -99182,6 +100969,11 @@
 			"title": "Garden Smoke Clouds"
 		},
 		{
+			"uid": 3107181767,
+			"type": "artwork",
+			"title": "Cyan Paint Cauldron Roughness"
+		},
+		{
 			"uid": 4041740527,
 			"type": "material",
 			"title": "Arrows T2"
@@ -99200,6 +100992,11 @@
 			"uid": 1914466491,
 			"type": "material",
 			"title": "Dye Farm"
+		},
+		{
+			"uid": 1078796825,
+			"type": "artwork",
+			"title": "Green Pigment Jar Translucency"
 		},
 		{
 			"uid": 601148393,
@@ -99257,6 +101054,11 @@
 			"title": "Clay Mug With Beer"
 		},
 		{
+			"uid": 954307475,
+			"type": "artwork",
+			"title": "Purple Dry Pigment Cauldron Volume Normal"
+		},
+		{
 			"uid": 4258118936,
 			"type": "artwork",
 			"title": "Spoiled Wine Barrel"
@@ -99275,6 +101077,11 @@
 			"uid": 3163542386,
 			"type": "artwork",
 			"title": "Teddy Bear"
+		},
+		{
+			"uid": 3698615153,
+			"type": "artwork",
+			"title": "Prepared Red Pigment Mixture Normal"
 		},
 		{
 			"uid": 57716478,
@@ -99347,6 +101154,11 @@
 			"title": "Miniature Orrery Metallic"
 		},
 		{
+			"uid": 3072838992,
+			"type": "artwork",
+			"title": "Cooking Purple Paint Metallic"
+		},
+		{
 			"uid": 1317664437,
 			"type": "material",
 			"title": "Roasted Coffee Beans"
@@ -99370,6 +101182,11 @@
 			"uid": 3432028183,
 			"type": "artwork",
 			"title": "Dwarf With Pickaxe Metallic"
+		},
+		{
+			"uid": 584997675,
+			"type": "artwork",
+			"title": "Cooking Red Paint Albedo"
 		},
 		{
 			"uid": 1059018204,
@@ -99397,14 +101214,34 @@
 			"title": "Coffee Seed"
 		},
 		{
+			"uid": 171428962,
+			"type": "artwork",
+			"title": "Yellow Dry Pigment Cauldron Metallic"
+		},
+		{
 			"uid": 1294064375,
 			"type": "artwork",
 			"title": "Empty Linen Coffer Albedo"
 		},
 		{
+			"uid": 725066093,
+			"type": "artwork",
+			"title": "Empty Oven Albedo"
+		},
+		{
 			"uid": 2071118259,
 			"type": "artwork",
 			"title": "Gallery Sewn Workshop Notebook Roughness"
+		},
+		{
+			"uid": 2546919908,
+			"type": "artwork",
+			"title": "Blue Dry Pigment Cauldron Roughness"
+		},
+		{
+			"uid": 4163765501,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall X Roughness"
 		},
 		{
 			"uid": 3748110,
@@ -99457,6 +101294,11 @@
 			"title": "Pearl Lantern Thickness"
 		},
 		{
+			"uid": 2960799585,
+			"type": "artwork",
+			"title": "Paint Stained Cauldron Volume Normal"
+		},
+		{
 			"uid": 434628679,
 			"type": "artwork",
 			"title": "Haunted Castle Normal"
@@ -99497,6 +101339,21 @@
 			"title": "Empty Sugar Cane Field"
 		},
 		{
+			"uid": 1688347623,
+			"type": "artwork",
+			"title": "Cyan Paint Cauldron Metallic"
+		},
+		{
+			"uid": 1386220640,
+			"type": "artwork",
+			"title": "Palette Storage Stand Normal"
+		},
+		{
+			"uid": 3870447053,
+			"type": "artwork",
+			"title": "Gallery Sewn Workshop Notebook Albedo"
+		},
+		{
 			"uid": 3789506041,
 			"type": "material",
 			"title": "Faith"
@@ -99505,6 +101362,11 @@
 			"uid": 4224910583,
 			"type": "artwork",
 			"title": "Colourful Mosaic Fragments Roughness"
+		},
+		{
+			"uid": 416245060,
+			"type": "artwork",
+			"title": "Crescent Filled Roughness"
 		},
 		{
 			"uid": 1344987849,
@@ -99682,14 +101544,34 @@
 			"title": "Linen Coffer Albedo"
 		},
 		{
+			"uid": 866056031,
+			"type": "artwork",
+			"title": "Exec 29383a78 B1fe 4330 B8c2 30e75d1b2484"
+		},
+		{
 			"uid": 930175001,
 			"type": "material",
 			"title": "Bowstring"
 		},
 		{
+			"uid": 320401500,
+			"type": "artwork",
+			"title": "Prepared Purple Pigment Mixture Roughness"
+		},
+		{
+			"uid": 1890818921,
+			"type": "artwork",
+			"title": "Ghost Ethereal Translucency"
+		},
+		{
 			"uid": 1786954918,
 			"type": "material",
 			"title": "Honeyed Fruit Pancake With Cream And Sugar"
+		},
+		{
+			"uid": 654418989,
+			"type": "artwork",
+			"title": "Yellow Pigment Jar Volume Normal"
 		},
 		{
 			"uid": 1196612322,
@@ -99712,9 +101594,29 @@
 			"title": "Recovering British Shorthair Kitten"
 		},
 		{
+			"uid": 1062770898,
+			"type": "artwork",
+			"title": "Observing Book Corrected Roughness"
+		},
+		{
+			"uid": 3442901359,
+			"type": "artwork",
+			"title": "Empty Jar Metallic"
+		},
+		{
+			"uid": 2206306237,
+			"type": "artwork",
+			"title": "Exec C43ac69e B904 4a43 B15b 2fb2dde97d55"
+		},
+		{
 			"uid": 3871309470,
 			"type": "material",
 			"title": "Coffee Seed"
+		},
+		{
+			"uid": 727153993,
+			"type": "artwork",
+			"title": "Moon Specimen Tray Metallic"
 		},
 		{
 			"uid": 1351810098,
@@ -99740,6 +101642,16 @@
 			"uid": 637236033,
 			"type": "artwork",
 			"title": "Stone Block Albedo"
+		},
+		{
+			"uid": 3434703784,
+			"type": "artwork",
+			"title": "Yellow Dry Pigment Cauldron Albedo"
+		},
+		{
+			"uid": 2552048844,
+			"type": "artwork",
+			"title": "Prepared Purple Pigment Mixture Normal"
 		},
 		{
 			"uid": 2103101899,
@@ -99822,6 +101734,21 @@
 			"title": "Cauldron With Lye"
 		},
 		{
+			"uid": 1448156705,
+			"type": "artwork",
+			"title": "Cyan Pigment Jar Albedo"
+		},
+		{
+			"uid": 61295973,
+			"type": "artwork",
+			"title": "Ornate Empty Picture Frame Normal"
+		},
+		{
+			"uid": 207416065,
+			"type": "artwork",
+			"title": "Crescent Empty Normal"
+		},
+		{
 			"uid": 3214661406,
 			"type": "artwork",
 			"title": "Ornamented Broken Waygate Normal"
@@ -99835,6 +101762,11 @@
 			"uid": 762295572,
 			"type": "artwork",
 			"title": "Dwarf Transmission"
+		},
+		{
+			"uid": 4142364281,
+			"type": "artwork",
+			"title": "Green Dry Pigment Cauldron Metallic"
 		},
 		{
 			"uid": 3507604678,
@@ -99902,6 +101834,11 @@
 			"title": "Gold Ore"
 		},
 		{
+			"uid": 2606023250,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Wall Y Albedo"
+		},
+		{
 			"uid": 667845492,
 			"type": "artwork",
 			"title": "Celestial Dust Catcher Specular"
@@ -99930,6 +101867,11 @@
 			"uid": 1861071776,
 			"type": "artwork",
 			"title": "Burning Workshop Hearth Roughness"
+		},
+		{
+			"uid": 61589213,
+			"type": "artwork",
+			"title": "Yellow Paint Cauldron Albedo"
 		},
 		{
 			"uid": 2397134796,
@@ -99980,6 +101922,11 @@
 			"uid": 2440569821,
 			"type": "material",
 			"title": "Dirty Cauldron"
+		},
+		{
+			"uid": 3928146699,
+			"type": "artwork",
+			"title": "Paint Stained Cauldron Roughness"
 		},
 		{
 			"uid": 4054078309,
@@ -100087,6 +102034,11 @@
 			"title": "Crop Market"
 		},
 		{
+			"uid": 944843506,
+			"type": "artwork",
+			"title": "Crescent Empty Albedo"
+		},
+		{
 			"uid": 1632161895,
 			"type": "artwork",
 			"title": "Spoiled Raw Game Meat Roughness"
@@ -100147,6 +102099,11 @@
 			"title": "Labor T4"
 		},
 		{
+			"uid": 1053755732,
+			"type": "artwork",
+			"title": "Cyan Paint Cauldron Specular"
+		},
+		{
 			"uid": 3119748868,
 			"type": "material",
 			"title": "Spoiled Grass Seed"
@@ -100162,6 +102119,11 @@
 			"title": "Laboratory Glassware With Beer"
 		},
 		{
+			"uid": 3832233036,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Broken Span Right Roughness"
+		},
+		{
 			"uid": 3292166889,
 			"type": "artwork",
 			"title": "British Shorthair Cuddling Kitten"
@@ -100170,6 +102132,11 @@
 			"uid": 2324563793,
 			"type": "material",
 			"title": "Tummy Ache British Shorthair Kitten"
+		},
+		{
+			"uid": 1033443605,
+			"type": "artwork",
+			"title": "Prepared Yellow Pigment Mixture Albedo"
 		},
 		{
 			"uid": 1937441959,
@@ -100227,6 +102194,11 @@
 			"title": "Well Fed Pig"
 		},
 		{
+			"uid": 4167396300,
+			"type": "artwork",
+			"title": "R02 Sculpted Normal"
+		},
+		{
 			"uid": 4028767561,
 			"type": "artwork",
 			"title": "Cyan Loose Pigment"
@@ -100240,6 +102212,11 @@
 			"uid": 3150141824,
 			"type": "artwork",
 			"title": "Linen Thread"
+		},
+		{
+			"uid": 2516254167,
+			"type": "artwork",
+			"title": "Blue Pigment Jar Volume Normal"
 		},
 		{
 			"uid": 3692885701,
@@ -100267,9 +102244,19 @@
 			"title": "Corrupted British Shorthair Full Belly"
 		},
 		{
+			"uid": 2641530058,
+			"type": "artwork",
+			"title": "Empty Cauldron Volume Normal"
+		},
+		{
 			"uid": 2399939484,
 			"type": "material",
 			"title": "Key T3"
+		},
+		{
+			"uid": 2208407902,
+			"type": "artwork",
+			"title": "Oven With Wood Specular"
 		},
 		{
 			"uid": 723213689,
@@ -100320,6 +102307,11 @@
 			"uid": 1587813183,
 			"type": "material",
 			"title": "Dirty Copper Pan"
+		},
+		{
+			"uid": 604061521,
+			"type": "artwork",
+			"title": "Burning Oven Specular"
 		},
 		{
 			"uid": 3056619560,
@@ -100487,6 +102479,21 @@
 			"title": "Air Purifier"
 		},
 		{
+			"uid": 3899700167,
+			"type": "artwork",
+			"title": "Blue Paint Cauldron Volume Normal"
+		},
+		{
+			"uid": 3912477268,
+			"type": "artwork",
+			"title": "Red Pigment Jar Albedo"
+		},
+		{
+			"uid": 3136079238,
+			"type": "artwork",
+			"title": "Yellow Paint Cauldron Specular"
+		},
+		{
 			"uid": 3196460041,
 			"type": "artwork",
 			"title": "Stargazer Chair Roughness"
@@ -100495,6 +102502,16 @@
 			"uid": 1420152617,
 			"type": "artwork",
 			"title": "Arched Stair Door — Open Specular"
+		},
+		{
+			"uid": 4119111659,
+			"type": "artwork",
+			"title": "Western Observatory Thickness"
+		},
+		{
+			"uid": 3647700957,
+			"type": "artwork",
+			"title": "Sleeping Ghost Normal"
 		},
 		{
 			"uid": 154530596,
@@ -100572,9 +102589,19 @@
 			"title": "Architect Keystone"
 		},
 		{
+			"uid": 2829264040,
+			"type": "artwork",
+			"title": "Purple Paint Cauldron Specular"
+		},
+		{
 			"uid": 2805115021,
 			"type": "artwork",
 			"title": "Sleeping King Portrait Albedo"
+		},
+		{
+			"uid": 3083924079,
+			"type": "artwork",
+			"title": "Green Dry Pigment Cauldron Specular"
 		},
 		{
 			"uid": 4074087800,
@@ -100595,6 +102622,11 @@
 			"uid": 2909168819,
 			"type": "artwork",
 			"title": "Blank Star Chart"
+		},
+		{
+			"uid": 1934493672,
+			"type": "artwork",
+			"title": "Observing Book Corrected Albedo"
 		},
 		{
 			"uid": 3735911314,
@@ -100627,6 +102659,11 @@
 			"title": "Paper - Tier 2"
 		},
 		{
+			"uid": 4266084458,
+			"type": "artwork",
+			"title": "Cooking Blue Paint Roughness"
+		},
+		{
 			"uid": 3718285480,
 			"type": "artwork",
 			"title": "Empty Cacao Grove"
@@ -100640,6 +102677,11 @@
 			"uid": 999442912,
 			"type": "material",
 			"title": "Paper Shredded"
+		},
+		{
+			"uid": 3518814377,
+			"type": "artwork",
+			"title": "Round Wooden Side Table Albedo"
 		},
 		{
 			"uid": 4239538270,
@@ -100722,6 +102764,21 @@
 			"title": "Blasting Machine"
 		},
 		{
+			"uid": 345131698,
+			"type": "artwork",
+			"title": "Cooking Blue Paint Normal"
+		},
+		{
+			"uid": 3590918779,
+			"type": "artwork",
+			"title": "Celestial Tapestry Roughness"
+		},
+		{
+			"uid": 1698831123,
+			"type": "artwork",
+			"title": "Cooking Red Paint Emission"
+		},
+		{
 			"uid": 3788678653,
 			"type": "artwork",
 			"title": "Clay Mug With Wine"
@@ -100745,6 +102802,11 @@
 			"uid": 3475215999,
 			"type": "material",
 			"title": "Grape Seed"
+		},
+		{
+			"uid": 4273936676,
+			"type": "artwork",
+			"title": "Crescent Filled Metallic"
 		},
 		{
 			"uid": 2308701955,
@@ -100795,6 +102857,11 @@
 			"uid": 1884025728,
 			"type": "artwork",
 			"title": "Honeyed Fruit Pancake With Cream"
+		},
+		{
+			"uid": 1841935940,
+			"type": "artwork",
+			"title": "Three Eyed Owl Sculpture Specular"
 		},
 		{
 			"uid": 1578133642,
@@ -100867,6 +102934,11 @@
 			"title": "Rose Albedo"
 		},
 		{
+			"uid": 2236635006,
+			"type": "artwork",
+			"title": "Ancient Architect Restoration I Metallic"
+		},
+		{
 			"uid": 3430419936,
 			"type": "material",
 			"title": "Scriptorium"
@@ -100890,6 +102962,11 @@
 			"uid": 2747783512,
 			"type": "artwork",
 			"title": "Twisted Brass Candelabrum With Purple Candles Emission"
+		},
+		{
+			"uid": 1026570132,
+			"type": "artwork",
+			"title": "Gallery Sewn Workshop Notebook Specular"
 		},
 		{
 			"uid": 3628027754,
@@ -100992,6 +103069,11 @@
 			"title": "Vegetable Farm"
 		},
 		{
+			"uid": 3730930822,
+			"type": "artwork",
+			"title": "R11 Sculpted Normal"
+		},
+		{
 			"uid": 2354833030,
 			"type": "material",
 			"title": "Sugar Beet Seed"
@@ -101012,9 +103094,19 @@
 			"title": "Magpie Dodge Albedo"
 		},
 		{
+			"uid": 77566842,
+			"type": "artwork",
+			"title": "R09 Sculpted Normal"
+		},
+		{
 			"uid": 2216705453,
 			"type": "artwork",
 			"title": "Cauldron With Molasses"
+		},
+		{
+			"uid": 2052989290,
+			"type": "artwork",
+			"title": "Dirty Jar Thickness"
 		},
 		{
 			"uid": 343609561,
@@ -101072,6 +103164,11 @@
 			"title": "Magpie Roasted Normal"
 		},
 		{
+			"uid": 400095188,
+			"type": "artwork",
+			"title": "Red Paint Cauldron Volume Normal"
+		},
+		{
 			"uid": 4094066112,
 			"type": "material",
 			"title": "Steel Armor"
@@ -101087,6 +103184,11 @@
 			"title": "Reverse Ornate Waygate Glow"
 		},
 		{
+			"uid": 2249902585,
+			"type": "artwork",
+			"title": "Prepared Red Pigment Mixture Roughness"
+		},
+		{
 			"uid": 526295348,
 			"type": "material",
 			"title": "Flying Pig"
@@ -101095,6 +103197,16 @@
 			"uid": 2685999060,
 			"type": "music",
 			"title": "Cavernous Hum"
+		},
+		{
+			"uid": 1849022802,
+			"type": "artwork",
+			"title": "Ornate Empty Picture Frame Albedo"
+		},
+		{
+			"uid": 70775832,
+			"type": "artwork",
+			"title": "Cooking Purple Paint Albedo"
 		},
 		{
 			"uid": 1097819502,
@@ -101110,6 +103222,11 @@
 			"uid": 3227396088,
 			"type": "artwork",
 			"title": "Beagle Puppy Tearing Pillow With Coins"
+		},
+		{
+			"uid": 2923419377,
+			"type": "artwork",
+			"title": "Star Inlaid Slate Front Corner Normal"
 		},
 		{
 			"uid": 1322927181,
@@ -101147,6 +103264,11 @@
 			"title": "Dirty Painter Brush Neutral Albedo"
 		},
 		{
+			"uid": 1578221289,
+			"type": "artwork",
+			"title": "Ghost Volume Normal"
+		},
+		{
 			"uid": 868546964,
 			"type": "material",
 			"title": "Cafe"
@@ -101177,6 +103299,11 @@
 			"title": "Campfire Burning"
 		},
 		{
+			"uid": 3119809963,
+			"type": "artwork",
+			"title": "Cooking Green Paint Roughness"
+		},
+		{
 			"uid": 4116321080,
 			"type": "material",
 			"title": "Gardener"
@@ -101190,6 +103317,16 @@
 			"uid": 119465784,
 			"type": "artwork",
 			"title": "Faith Bubble Maker"
+		},
+		{
+			"uid": 2060163786,
+			"type": "artwork",
+			"title": "Blank Star Chart Corrected Albedo"
+		},
+		{
+			"uid": 3335269167,
+			"type": "artwork",
+			"title": "Red Paint Cauldron Volume Normal"
 		},
 		{
 			"uid": 2030520380,

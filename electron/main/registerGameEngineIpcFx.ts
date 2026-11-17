@@ -63,7 +63,7 @@ export const registerGameEngineIpcFx = Effect.fn("registerGameEngineIpcFx")(func
 				fileURLToPath(new URL("./game-engine.js", import.meta.url)),
 				[],
 				{
-					serviceName: "Serakki C++ Engine",
+					serviceName: "Serakki Engine",
 					stdio: "inherit",
 				},
 			);

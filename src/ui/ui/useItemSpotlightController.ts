@@ -14,6 +14,7 @@ import {
 } from "react";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
+import { sortOptionsByLabelFn } from "~/ui/fn/sortOptionsByLabelFn";
 import { readTopOverlayFx } from "~/ui/fx/readTopOverlayFx";
 import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 import { useFuseSearch } from "~/ui/ui/useFuseSearch";
@@ -40,6 +41,7 @@ export namespace useItemSpotlightController {
 		readonly options: ReadonlyArray<Option>;
 		readonly resultLimit?: number;
 		readonly searchFn?: (query: string) => readonly IdSchema.Type[];
+		readonly sortBy?: "label" | false;
 	}
 
 	export interface SelectItemProps {
@@ -76,6 +78,7 @@ export const useItemSpotlightController = ({
 	onSelectItemFn,
 	options,
 	resultLimit,
+	sortBy = false,
 	searchFn,
 }: useItemSpotlightController.Props): useItemSpotlightController.Output => {
 	const pickerRef = useRef<HTMLDivElement>(null);
@@ -130,11 +133,14 @@ export const useItemSpotlightController = ({
 						option,
 					];
 		});
-		return resultLimit === undefined ? matchingOptions : matchingOptions.slice(0, resultLimit);
+		const orderedOptions =
+			sortBy === "label" ? sortOptionsByLabelFn(matchingOptions) : matchingOptions;
+		return resultLimit === undefined ? orderedOptions : orderedOptions.slice(0, resultLimit);
 	}, [
 		matchingIds,
 		optionsById,
 		resultLimit,
+		sortBy,
 	]);
 	const resultKey = JSON.stringify([
 		searchQuery,

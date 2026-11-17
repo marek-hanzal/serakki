@@ -25,11 +25,13 @@ export const StudioSelect = <Value extends string | number>({
 	fill = false,
 	invalid = false,
 	onChangeFn,
-	options,
+	options: sourceOptions,
+	sortBy,
 	size = "large",
 	value,
 }: StudioSelectProps<Value>) => {
 	const {
+		options,
 		open,
 		selectedOption,
 		activeValue,
@@ -50,7 +52,8 @@ export const StudioSelect = <Value extends string | number>({
 	} = useStudioSelectController({
 		disabled,
 		value,
-		options,
+		options: sourceOptions,
+		sortBy,
 		onChangeFn,
 	});
 	const SelectedIcon = selectedOption?.icon;

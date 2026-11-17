@@ -584,6 +584,18 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 					studioProjectServiceOwnership.repository,
 					localServer.origin,
 					studio,
+				).pipe(
+					Effect.tap(() =>
+						studio.mcp
+							? studioMcpOwnership.startLocalFx.pipe(
+									Effect.flatMap(({ overview }) =>
+										overview.local.type === "ready"
+											? Effect.void
+											: Effect.fail(new Error("Local MCP could not start.")),
+									),
+								)
+							: Effect.void,
+					),
 				)
 			: Effect.fail(new Error("Studio storage is unavailable."));
 	const rendererUrl =

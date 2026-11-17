@@ -11,7 +11,13 @@ export const createStudioProjectIdImagesResourceUidDetailDeleteViewFn = createCl
 		return {
 			component: () => {
 				const { resourceUid } = getRouteApi(routeId).useParams();
-				const search = getRouteApi(routeId).useSearch();
+				// The shared Artwork/Image resource route widens inherited search types.
+				// Read the Image catalog's exact filter contract from its owner.
+				const search = getRouteApi(
+					routeId === "/desktop/studio/$projectId/images/$resourceUid/detail/delete"
+						? "/desktop/studio/$projectId/images"
+						: "/studio-demo/studio/$projectId/images",
+				).useSearch();
 				return (
 					<StudioImageDeleteSection
 						filter={search.filter ?? "all"}

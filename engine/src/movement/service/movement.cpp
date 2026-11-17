@@ -540,16 +540,17 @@ DropResult Movement::drop_command(World &world, ReceiptArena &receipts, const Co
             return DropMoved{MovedActor{command.source.id, world.read().revision(source),
                                         source_location, command.target}};
         }
+        const auto target_id = subjects.item_id(target);
         if (plan.kind == DropKind::swap) {
             const auto target_location = subjects.location(target);
             world.swap_items(source, target);
-            receipts.append<SwapRecord>(SwapRecord{
-                command.source.id, command.occupant->id, subjects.item_definition(source),
-                subjects.item_definition(target), source_location, target_location});
-            return DropSwapped{{command.source.id, world.read().revision(source), source_location,
-                                target_location},
-                               {command.occupant->id, world.read().revision(target),
-                                target_location, source_location}};
+            receipts.append<SwapRecord>(
+                SwapRecord{command.source.id, target_id, subjects.item_definition(source),
+                           subjects.item_definition(target), source_location, target_location});
+            return DropSwapped{
+                {command.source.id, world.read().revision(source), source_location,
+                 target_location},
+                {target_id, world.read().revision(target), target_location, source_location}};
         }
         if (!plan.contact)
             throw std::logic_error("An interaction drop lost its selected contact.");
@@ -564,7 +565,7 @@ DropResult Movement::drop_command(World &world, ReceiptArena &receipts, const Co
         receipts.fill<InteractionRecord>(prefix,
                                          InteractionRecord{source_location.space,
                                                            command.source.id,
-                                                           command.occupant->id,
+                                                           target_id,
                                                            subjects.item_definition(source),
                                                            subjects.item_definition(target),
                                                            selected.header.uid,

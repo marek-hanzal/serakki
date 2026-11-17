@@ -1,3 +1,4 @@
+import { LightFalloffSchema } from "~/lighting/schema/LightFalloffSchema";
 import { LightTintSchema } from "~/lighting/schema/LightTintSchema";
 import { z } from "zod";
 import { AtmosphereColorSchema } from "~/atmosphere/schema/AtmosphereColorSchema";
@@ -6,6 +7,9 @@ import { AtmosphereColorSchema } from "~/atmosphere/schema/AtmosphereColorSchema
 export const PointLightSchema = z
 	.object({
 		color: AtmosphereColorSchema,
+		falloff: LightFalloffSchema.describe(
+			"Distance profile shared by ground, Items, shadows and fog.",
+		),
 		intensity: z.number().min(0).max(64),
 		saturation: z
 			.number()

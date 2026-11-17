@@ -1,3 +1,4 @@
+import { projectResourcesDeleteManyFn } from "~/project-authoring/serverfn/projectResourcesDeleteManyFn";
 import { projectNotesUpdateFn } from "~/project-authoring/serverfn/projectNotesUpdateFn";
 import { projectItemsUpsertFn } from "~/project-authoring/serverfn/projectItemsUpsertFn";
 import { projectResourcesReplaceFn } from "~/project-authoring/serverfn/projectResourcesReplaceFn";
@@ -155,6 +156,24 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 						projectResourcesMetadataFn({
 							fetch: connection.fetchFn,
 							data: request,
+						}),
+					ProjectPayloadSchema.parse,
+				),
+			),
+		deleteResourcesFx: (request) =>
+			writeFx(
+				"delete-resource",
+				callFx(
+					"delete-resource",
+					() =>
+						projectResourcesDeleteManyFn({
+							fetch: connection.fetchFn,
+							data: {
+								...request,
+								resourceUids: [
+									...request.resourceUids,
+								],
+							},
 						}),
 					ProjectPayloadSchema.parse,
 				),

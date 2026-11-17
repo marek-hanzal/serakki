@@ -123,6 +123,13 @@ const SuccessSchema = z.discriminatedUnion("type", [
 			.strict(),
 	}).strict(),
 	SuccessBaseSchema.extend({
+		type: z.literal("show_space"),
+		result: z.strictObject({
+			space: RuntimeIdSchema,
+			spaceUid: IdSchema,
+		}),
+	}).strict(),
+	SuccessBaseSchema.extend({
 		type: z.literal("board"),
 		result: z
 			.object({

@@ -134,3 +134,56 @@ it("confirms cancellation only after admitted playback settles and never execute
 		await fixture.closeFn();
 	}
 });
+
+it("reports cancelled Space confirmation as unknown execution and never captures its tail", async () => {
+	const entered = Deferred.makeUnsafe<void>();
+	const fixture = await createFixtureFn();
+	try {
+		const before = SubscriptionRef.getUnsafe(fixture.owner.state);
+		if (before.type !== "ready") throw Error("Board unavailable.");
+		const game = before.resource.game;
+		await Effect.runPromise(fixture.owner.setModeFx("manual", game));
+		fixture.owner.registerSceneCaptureFn(
+			game,
+			Effect.die("Cancelled navigation must not capture."),
+			() => Deferred.succeed(entered, undefined).pipe(Effect.andThen(Effect.never)),
+		);
+		fixture.requestFn({
+			kind: "board",
+			id: "cancel-show",
+			projectId: project.projectId,
+			commands: [
+				{
+					id: "show",
+					type: "show_space",
+					data: {
+						space: game.getStatusFn().currentSpace,
+					},
+				},
+				{
+					id: "tail",
+					type: "screenshot",
+				},
+			],
+		});
+		await Effect.runPromise(Deferred.await(entered));
+		expect(fixture.respondRequestFn).not.toHaveBeenCalled();
+		fixture.cancelFn("cancel-show");
+		await vi.waitFor(() => expect(fixture.respondRequestFn).toHaveBeenCalledOnce());
+		expect(fixture.respondRequestFn).toHaveBeenCalledWith({
+			id: "cancel-show",
+			result: expect.objectContaining({
+				status: "failed",
+				steps: [],
+				failure: expect.objectContaining({
+					code: "cancelled",
+					executionStatus: "unknown",
+					cancellation: "confirmed",
+				}),
+			}),
+		});
+		expect(SubscriptionRef.getUnsafe(fixture.owner.state)).toBe(before);
+	} finally {
+		await fixture.closeFn();
+	}
+});

@@ -205,15 +205,42 @@ void admitted_origin_survives_navigation() {
     for (auto &item : saved["state"]["items"])
         if (item.at("id") == owner.at("id"))
             item["counters"]["888"] = {{"value", 2.5}, {"min", -1}};
+    Identity remote = 0;
     for (const auto &room : saved.at("state").at("spaces"))
         if (room.at("activeDef") == 101)
-            saved["state"]["currentSpace"] = room.at("id");
+            remote = room.at("id").get<Identity>();
+    require(remote != 0, "Native navigation scenario lost its initialized destination.");
     auto restored = create(authored(), {{"kind", "restore"}, {"checkpoint", saved}});
     select(*restored, owner);
     const auto counters = publication(*restored).at("view").at("detail").at("counters");
     require(counters.size() == 2 && counters[0].at("uid") == 10 &&
                 counters[1] == Json{{"uid", 888}, {"value", 2.5}, {"min", -1}},
             "Direct live Detail counter reads lost foreign membership, UID order or bounds.");
+    const auto baseline = publication(*restored);
+    static_cast<void>(control(*restored, "publication.consume",
+                              {{"throughSequence", baseline.at("readSequence")},
+                               {"viewRevision", baseline.at("viewRevision")},
+                               {"resetRevision", baseline.at("resetRevision")},
+                               {"navigationSequence", nullptr}}));
+    require(!command(*restored, "studio.showSpace", {{"space", remote}}).at("failed"),
+            "Selecting an initialized exact Space was rejected.");
+    const auto navigated = snapshot(*restored);
+    const auto frame = publication(*restored);
+    require(navigated.at("state").at("currentSpace") == remote &&
+                navigated.at("state").at("previousSpace") == saved.at("state").at("currentSpace") &&
+                navigated.at("identityCursor") == saved.at("identityCursor") &&
+                navigated.at("random") == saved.at("random") &&
+                frame.at("view").at("board").at("space") == remote &&
+                frame.at("view").at("board").at("spaceUid") == 101 &&
+                frame.at("liveCurrentSpaceChanged").at("sequence") == navigated.at("sequence"),
+            "Space selection lost canonical history/publication or issued identities/entropy.");
+    const auto missing = command(*restored, "studio.showSpace", {{"space", last_identity}});
+    require(missing.at("failed") == true &&
+                missing.at("error") ==
+                    Json{{"code", static_cast<std::uint32_t>(FailureWireCode::space_not_found)},
+                         {"space", last_identity}} &&
+                snapshot(*restored) == navigated,
+            "Missing exact Space selection initialized a destination or changed canonical state.");
     const Json origin{{"kind", "board"}, {"boardEpoch", 0}};
     require(
         !command(*restored, "ui.item.activate", {{"origin", origin}, {"item", reference(owner)}})

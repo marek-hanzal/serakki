@@ -37,6 +37,7 @@ export const MaterialThumbnailLighting = {
 			color: 0xffffff,
 			intensity: 3,
 			radius: 5,
+			falloff: "physical",
 			saturation: 1,
 			itemTint: {
 				color: 0xffffff,

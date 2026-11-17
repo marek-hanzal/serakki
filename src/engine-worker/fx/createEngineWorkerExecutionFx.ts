@@ -493,6 +493,11 @@ export const createEngineWorkerExecutionFx = (addon: string): GameWorkerExecutio
 							code: "control-unavailable",
 							message: "This operation requires an admitted Manual tool session.",
 						} satisfies GameWorkerErrorSchema.Type;
+					if (operation.op === "studio.showSpace" && !admission.ephemeral)
+						throw {
+							code: "control-unavailable",
+							message: "Showing an exact Space requires an ephemeral Studio session.",
+						} satisfies GameWorkerErrorSchema.Type;
 					if (!onCommitFn()) throw cancelled;
 					const result = match(operation)
 						.returnType<GameWorkerExecution.Result>()
@@ -651,6 +656,21 @@ export const createEngineWorkerExecutionFx = (addon: string): GameWorkerExecutio
 								return {
 									op,
 									value: payload,
+								};
+							},
+						)
+						.with(
+							{
+								op: "studio.showSpace",
+							},
+							({ op, payload }) => {
+								commandFn(op, payload);
+								return {
+									op,
+									value: {
+										space: context.session.currentSpace,
+										spaceUid: context.session.currentSpaceUid,
+									},
 								};
 							},
 						)

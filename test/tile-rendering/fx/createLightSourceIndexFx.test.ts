@@ -54,6 +54,7 @@ it("keeps every ordered source through replacement, bounds changes, fallback and
 			ownerId: `owner:${index % 2}`,
 			x: selected.includes(index) ? 1 : 20 + (index % 10),
 			y: 1,
+			falloff: "physical" as const,
 			radius: 0.5,
 			color: 0xffffff,
 			intensity: 1,
@@ -116,6 +117,7 @@ it("keeps every ordered source through replacement, bounds changes, fallback and
 			owner.updateFx(
 				sources.map((source) => ({
 					...source,
+					falloff: "physical" as const,
 					radius: 1024,
 				})),
 				bounds,

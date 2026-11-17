@@ -90,6 +90,11 @@ const usesMaterialSurfaceFn = (
 							{
 								specular: P.not(undefined),
 							},
+							{
+								selfLight: {
+									strength: P.when((strength) => strength > 0),
+								},
+							},
 						),
 						() => true,
 					)
@@ -601,11 +606,13 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 							ownerId: actor.instanceId,
 							x,
 							y,
+							surfaceLift: 0.5 * Math.max(0, Math.min(1, actor.dragOcclusion)),
 							itemTint: {
 								color: Number.parseInt(source.itemTint.color.slice(1), 16),
 								intensity: source.itemTint.strength,
 							},
 							radius: source.radius,
+							falloff: source.falloff,
 							saturation: source.saturation,
 							color: Number.parseInt(source.color.slice(1), 16),
 							intensity: source.intensity * alpha,
@@ -621,7 +628,8 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						continue;
 					const mask = visual.shadowMask;
 					if (mask === undefined) continue;
-					const imageSize = (visual.artworkLayout?.size ?? visual.size) * scale;
+					const artwork = visual.artworkLayout;
+					const imageSize = (artwork?.size ?? visual.size) * scale;
 					const bounds = visual.alphaBounds;
 
 					casters.push({
@@ -629,8 +637,10 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						ownerId: actor.instanceId,
 						x,
 						y,
-						imageAnchorX: bounds === undefined ? 0.5 : (bounds.left + bounds.right) / 2,
-						imageAnchorY: bounds?.bottom ?? 1,
+						imageAnchorX: 0.5,
+						// The base-canvas foot can lie outside the scaled image; its center stays fixed.
+						imageAnchorY:
+							artwork === undefined ? 1 : 0.5 + artwork.centerY / artwork.size,
 						imageTop: bounds?.top ?? 0,
 						alpha: actor.opacity * visual.opacity * shadowContact,
 						size: imageSize,

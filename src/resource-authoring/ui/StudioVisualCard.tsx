@@ -1,3 +1,5 @@
+import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
+import type { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogFilterSchema";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
@@ -15,7 +17,7 @@ export const StudioVisualCard = ({
 	unused,
 	type,
 }: {
-	readonly filter: "all" | "unused" | "with-note";
+	readonly filter: ArtworkCatalogFilterSchema.Type | ImageCatalogFilterSchema.Type;
 	readonly type: "artwork" | "image";
 	readonly query: string;
 	readonly resource: ProjectResourceSchema.Type;

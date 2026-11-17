@@ -91,17 +91,13 @@ const createFixture = (failSpringAt: number | null = null) => {
 };
 
 describe("cursor grab motion", () => {
-	it("centers visible artwork while restarting and closing its exact spring pair", () => {
+	it("centers the full image while restarting and closing its exact spring pair", () => {
 		const { actor, motion, springs, view } = createFixture();
 		actor.container.scale.setScalar(2);
 		actor.hoverLayer.scale.setScalar(1.08);
 		actor.currentVisual.artworkLayout = {
-			inset: 0,
-			size: 64,
-			x: -8,
-			y: -12,
-			visibleWidth: 40,
-			visibleHeight: 48,
+			size: 32,
+			centerY: 32,
 		};
 		Effect.runSync(
 			motion.startFx(actor, {
@@ -109,7 +105,7 @@ describe("cursor grab motion", () => {
 				y: 30,
 			}),
 		);
-		const center = 80 * (2 / 3) - 24 * Math.SQRT2;
+		const center = 80 - 32 * Math.SQRT2;
 		expect(springs[0]?.setTarget.mock.lastCall?.[0]).toBeCloseTo(center - 5);
 		expect(springs[1]?.setTarget.mock.lastCall?.[0]).toBeCloseTo(center - 5);
 		view.x = -250;

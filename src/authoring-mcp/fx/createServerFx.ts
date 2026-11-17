@@ -1,5 +1,6 @@
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
+import { ProjectDataResourcesSchema } from "~/project-authoring/schema/ProjectDataResourcesSchema";
 import { formatBoardCommandResponseFn } from "~/authoring-mcp/fn/formatBoardCommandResponseFn";
 import { RuntimeInspectionInputSchema } from "~/studio-board/schema/RuntimeInspectionInputSchema";
 import { formatRuntimeInspectionFn } from "~/studio-board/fn/formatRuntimeInspectionFn";
@@ -116,6 +117,23 @@ const DeleteResourceInputSchema = z
 		$id: "urn:serakki:schema:mcp:delete-resource-input",
 		title: "Delete resource input",
 		description: "Delete one discovered resource at the exact authoring publication.",
+	});
+
+const DeleteResourcesInputSchema = z
+	.object({
+		resourceUids: ProjectDataResourcesSchema.shape.resourceUids.describe(
+			"1–4096 distinct exact resource UIDs; discover unused Artwork with artwork_collection({filter: 'unused'}).",
+		),
+		token: OpaqueIdSchema.describe(
+			"Copy the token from the preceding authoring read or receipt.",
+		),
+	})
+	.strict()
+	.meta({
+		$id: "urn:serakki:schema:mcp:delete-resources-input",
+		title: "Delete resources input",
+		description:
+			"Delete a resource batch in one publication; any missing or referenced resource rejects the entire batch.",
 	});
 
 const RefreshProjectInputSchema = z.object({}).strict().meta({
@@ -569,6 +587,37 @@ const readCurrentProjectIdFx = (readProjectContextFn: () => string | undefined) 
 		},
 		catch: (cause) => cause,
 	});
+
+const rejectResourceInUseFx = (cause: unknown) => {
+	if (!(cause instanceof ProjectRepositoryError) || cause.resourceUsagePaths === undefined)
+		return Effect.fail(cause);
+	const paths = cause.resourceUsagePaths.slice(0, 20);
+	const preview = paths.slice(0, 3);
+	const hidden = cause.resourceUsagePaths.length - preview.length;
+	const text = [
+		`Studio operation failed: ${cause.message}`,
+		...preview.map((path) => `- ${formatDiagnosticPathFn(path)}`),
+		...(hidden > 0
+			? [
+					`${hidden} more reference path(s).`,
+				]
+			: []),
+	].join("\n");
+	return Effect.succeed({
+		isError: true,
+		structuredContent: {
+			code: "RESOURCE_IN_USE",
+			paths,
+			omittedPaths: cause.resourceUsagePaths.length - paths.length,
+		},
+		content: [
+			{
+				type: "text" as const,
+				text,
+			},
+		],
+	});
+};
 
 /** Creates the per-request server acquisition consumed by the MCP HTTP handler. */
 export const createServerFx = Effect.fn("createServerFx")(
@@ -1093,7 +1142,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								"board_command",
 								{
 									annotations: StudioToolAnnotations.replace,
-									description: `Run ordered commands on the ephemeral Board; response:text omits structured duplication, response:full (default) keeps typed results. runtime data.sections selects counters/position/jobs for one itemId; omitted sections retain full diagnostics. board data may be omitted; auto-opens Board with draft Save/Discard/Cancel admission. Manual mode is required for mutations/Tick. relocate_item is an exact debug transfer to initialized targetSpace without Apply/Receive; requires an ephemeral session. set_time assigns game minutes without a Tick. screenshot waits for settled lighting when playback is stopped. Failure stops later steps without rollback; a failed step may have applied effects. Read a snapshot before recovery. In full responses, structuredContent owns step outcomes and screenshotPublicationErrors; executionStatus unknown and requested cancellation leave settlement unconfirmed. remove_item destroys owned Inventories; cancel_job does not refund material. Screenshots return PNGs/URLs. Set publishEvidence:true to capture commands and step outcomes as an evidence resource; its URI is returned in text and, for full responses, structuredContent.evidenceUri. Result schemas: ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandStepSchema))}, ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandRequestFailureSchema))}.`,
+									description: `Run ordered commands on the ephemeral Board; response:text omits structured duplication, response:full (default) keeps typed results. runtime data.sections selects counters/position/jobs for one itemId; omitted sections retain full diagnostics. board and board_snapshot only read; show_space data:{space} explicitly displays an already initialized exact runtime Space ID (not authored UID), waits for the rendered target, and never initializes, resets or advances simulation. board data may be omitted; auto-opens Board with draft Save/Discard/Cancel admission. Manual mode is required for mutations/Tick. relocate_item is an exact debug transfer to initialized targetSpace without Apply/Receive; requires an ephemeral session. set_time assigns game minutes without a Tick. screenshot waits for settled lighting when playback is stopped. Failure stops later steps without rollback; a failed step may have applied effects. Read a snapshot before recovery. In full responses, structuredContent owns step outcomes and screenshotPublicationErrors; executionStatus unknown and requested cancellation leave settlement unconfirmed. remove_item destroys owned Inventories; cancel_job does not refund material. Screenshots return PNGs/URLs. Set publishEvidence:true to capture commands and step outcomes as an evidence resource; its URI is returned in text and, for full responses, structuredContent.evidenceUri. Result schemas: ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandStepSchema))}, ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandRequestFailureSchema))}.`,
 									inputSchema:
 										yield* createCatalogInputSchemaFx(BoardCommandSchema),
 								},
@@ -1810,48 +1859,45 @@ export const createServerFx = Effect.fn("createServerFx")(
 													`Type: ${resource.type}`,
 												].join("\n");
 											}),
-										).pipe(
-											Effect.catch((cause) => {
-												if (
-													!(cause instanceof ProjectRepositoryError) ||
-													cause.resourceUsagePaths === undefined
-												)
-													return Effect.fail(cause);
-												const paths = cause.resourceUsagePaths.slice(0, 20);
-												const preview = paths.slice(0, 3);
-												const hidden =
-													cause.resourceUsagePaths.length -
-													preview.length;
-												const text = [
-													`Studio operation failed: ${cause.message}`,
-													...preview.map(
-														(path) =>
-															`- ${formatDiagnosticPathFn(path)}`,
-													),
-													...(hidden > 0
-														? [
-																`${hidden} more reference path(s).`,
-															]
-														: []),
-												].join("\n");
-												return Effect.succeed({
-													isError: true,
-													structuredContent: {
-														code: "RESOURCE_IN_USE",
-														paths,
-														omittedPaths:
-															cause.resourceUsagePaths.length -
-															paths.length,
-													},
+										).pipe(Effect.catch(rejectResourceInUseFx)),
+									),
+							);
+							server.registerTool(
+								"delete_resources",
+								{
+									annotations: StudioToolAnnotations.guardedReplace,
+									description:
+										'Delete 1–4096 resources and visual sidecars in one authoring publication. Discover unused Artwork with artwork_collection({filter: "unused"}). Any missing or referenced resource rejects the whole batch. RESOURCE_IN_USE returns exact paths. Cleans audio assignments and Note links; requires current token.',
+									inputSchema: yield* createCatalogInputSchemaFx(
+										DeleteResourcesInputSchema,
+									),
+								},
+								async ({ resourceUids, token }) =>
+									runToolFn(
+										writeProjectFx(token, (project, repository) =>
+											Effect.gen(function* () {
+												yield* repository.deleteResourcesFx({
+													projectId: project.projectId,
+													expectedRevision: project.revision,
+													resourceUids,
+												});
+												yield* notifyProjectChangedFx(
+													notifyProjectChangedFn,
+													project.projectId,
+												);
+												return {
 													content: [
 														{
 															type: "text" as const,
-															text,
+															text: `Deleted ${resourceUids.length} resources.`,
 														},
 													],
-												});
+													structuredContent: {
+														resourceUids,
+													},
+												};
 											}),
-										),
+										).pipe(Effect.catch(rejectResourceInUseFx)),
 									),
 							);
 							server.registerTool(
@@ -1879,7 +1925,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Discover paged Artwork identities/types using Studio usage and fuzzy-search filters. Use Preview or structuredContent.preview for an atlas, and structuredContent.previous/continue to change pages with the same filters.",
+										"Discover paged Artwork identities/types using Studio usage, Material channel (albedo, normal, roughness, metallic, specular, translucency, thickness, emissive, glow) and fuzzy-search filters. Use Preview or structuredContent.preview for an atlas, and structuredContent.previous/continue to change pages with the same filters.",
 									inputSchema: yield* createCatalogInputSchemaFx(
 										ArtworkCollectionInputSchema,
 									),

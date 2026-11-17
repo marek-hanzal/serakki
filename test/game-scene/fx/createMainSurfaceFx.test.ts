@@ -228,7 +228,7 @@ describe("main surface", () => {
 		camera.far = 200000;
 		camera.up.set(0, 0, 1);
 		// Center the camera between the two actors' ground anchors.
-		const center = new Vector3(640 * (0.5 + 2 / 3), (-640 * 2) / 3, 0);
+		const center = new Vector3(640 * 1.5, -640, 0);
 		camera.position
 			.copy(center)
 			.addScaledVector(new Vector3(1, -1, Math.sqrt(2 / 3)).normalize(), 65536);

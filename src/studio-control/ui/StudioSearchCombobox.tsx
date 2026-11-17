@@ -60,6 +60,7 @@ export const StudioSearchCombobox = <Value extends string | number>({
 	renderPreviewFn,
 	renderSelectedPreviewFn,
 	searchFn,
+	sortBy,
 	value,
 }: StudioSearchComboboxProps<Value>) => {
 	const {
@@ -91,6 +92,7 @@ export const StudioSearchCombobox = <Value extends string | number>({
 		missingLabel,
 		options,
 		searchFn,
+		sortBy,
 		value,
 		onBlurFn,
 		onChangeFn,

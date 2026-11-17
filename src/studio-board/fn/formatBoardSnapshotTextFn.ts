@@ -57,9 +57,9 @@ export const formatBoardSnapshotTextFn = (facts: formatBoardSnapshotTextFn.Props
 	);
 	const rowWidth = String(size.height - 1).length;
 	const lines = [
-		`Space: ${readSingleLineValueFn(space)} (active${facts.current ? ", current" : ""})`,
+		`Space: ${readSingleLineValueFn(space)} (initialized${facts.current ? ", current selection" : ", not selected"})`,
 		`Board: ${size.width} × ${size.height}; playable: ${size.width * size.height - size.mask.length}; occupied: ${items.length}`,
-		`Space: ${readSingleLineValueFn(facts.spaceUid)}`,
+		`Authored Space UID: ${readSingleLineValueFn(facts.spaceUid)}`,
 		"Map: each cell contains one symbol. Column headers are x, row headers are y; (0,0) is the top-left cell. X increases right, Y increases down.",
 		`${"x".padStart(rowWidth)}  ${Array.from(
 			{

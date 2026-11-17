@@ -461,6 +461,43 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 		)
 		.with(
 			{
+				op: "studio.showSpace",
+			},
+			({ op, payload: { space } }) =>
+				Effect.gen(function* () {
+					if (context.ephemeral !== true)
+						return yield* Effect.fail({
+							code: "control-unavailable",
+							message: "Showing an exact Space requires an ephemeral Studio session.",
+						} satisfies GameWorkerErrorSchema.Type);
+					const value = yield* modifyRuntimeFx((runtime) => {
+						const spaceUid = runtime.spaces.find((row) => row.id === space)?.activeDef;
+						if (spaceUid === undefined)
+							return Effect.fail({
+								code: "admission-rejected",
+								message: `Runtime Space ${JSON.stringify(space)} is not initialized. Read runtime_snapshot for exact initialized Space IDs; show_space never creates a Space.`,
+							} satisfies GameWorkerErrorSchema.Type);
+						return Effect.succeed([
+							{
+								space,
+								spaceUid,
+							},
+							runtime.currentSpace === space
+								? runtime
+								: {
+										...runtime,
+										currentSpace: space,
+									},
+						] as const);
+					});
+					return {
+						op,
+						value,
+					};
+				}),
+		)
+		.with(
+			{
 				op: "studio.relocateItem",
 			},
 			({ op, payload }) =>

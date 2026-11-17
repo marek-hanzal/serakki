@@ -6,6 +6,8 @@ export interface MainRuntime {
 	readonly canvas: HTMLCanvasElement;
 	/** Current viewport center as a Drop anchor; unavailable during transition or retirement. */
 	readonly readViewportCenterLocationFx: Effect.Effect<BoardLocationSchema.Type | null>;
+	/** Confirms the exact displayed Space after finite presentation and lighting settle. */
+	readonly waitForSpaceFx: (space: number) => Effect.Effect<void, unknown, never>;
 	/** Captures the full viewport after finite state-change feedback and artwork loading settle. */
 	readonly capturePngFx: Effect.Effect<string, unknown, never>;
 	readonly cancelInteractionFx: Effect.Effect<void, never, never>;

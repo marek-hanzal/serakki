@@ -10,6 +10,7 @@ export const UnusedStudioProjectRepository = {
 	deleteProjectFx: () => Effect.die("Unexpected Studio project deletion."),
 	saveResourceMetadataFx: () => Effect.die("Unexpected Studio resource metadata write."),
 	deleteResourceFx: () => Effect.die("Unexpected Studio resource deletion."),
+	deleteResourcesFx: () => Effect.die("Unexpected Studio resource deletion."),
 	listNotesFx: () => Effect.die("Unexpected Studio note list."),
 	updateNoteFx: () => Effect.die("Unexpected Studio note update."),
 } satisfies Pick<
@@ -17,6 +18,7 @@ export const UnusedStudioProjectRepository = {
 	| "awaitProjectIdleFx"
 	| "deleteProjectFx"
 	| "deleteResourceFx"
+	| "deleteResourcesFx"
 	| "saveResourceMetadataFx"
 	| "createNoteFx"
 	| "deleteNoteFx"

@@ -144,6 +144,7 @@ export const StudioCollectionSelector = ({
 			>
 				<div className="min-w-0 flex-1">
 					<StudioSearchCombobox
+						sortBy={false}
 						disabled={activeIndex === undefined}
 						displaySelectedLabel
 						emptyLabel="No matches found."

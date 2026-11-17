@@ -2,7 +2,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
-import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
+import { createArtworkUsageFilterFn } from "~/artwork-authoring/fn/createArtworkUsageFilterFn";
 import type { ArtworkCollectionFilterSchema } from "~/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 
 export namespace createArtworkSearchFn {
@@ -19,10 +19,7 @@ export const createArtworkSearchFn = ({
 	filter,
 	resources,
 }: createArtworkSearchFn.Props): ((query: string) => ReadonlyArray<ProjectResourceSchema.Type>) => {
-	const usedResourceUids =
-		filter === "unused"
-			? new Set(readGameResourceUsagesFn(config).map(({ resourceUid }) => resourceUid))
-			: undefined;
+	const matchesUsageFn = createArtworkUsageFilterFn(config, filter);
 	const filteredResources = resources.filter((resource) => resource.type === "artwork");
 	const searchFn = createFuzzySearchFn({
 		candidates: filteredResources.map((resource) => ({
@@ -36,5 +33,5 @@ export const createArtworkSearchFn = ({
 			value: resource,
 		})),
 	});
-	return (query) => searchFn(query).filter(({ uid }) => !usedResourceUids?.has(uid));
+	return (query) => searchFn(query).filter(({ uid }) => matchesUsageFn(uid));
 };

@@ -25,6 +25,7 @@ interface Props {
 export namespace createBoardCaptureFx {
 	export interface Owner {
 		readonly capturePngFx: Effect.Effect<string, Error>;
+		readonly waitForSpaceFx: (space: number) => Effect.Effect<void, Error>;
 		/** Synchronously retires requests before the parent begins native scene disposal. */
 		readonly closeFx: Effect.Effect<void>;
 	}
@@ -83,8 +84,8 @@ export const createBoardCaptureFx = Effect.fn("createBoardCaptureFx")(function* 
 		});
 	}).pipe(Effect.catchCause(() => Effect.void));
 
-	return {
-		capturePngFx: Effect.callback<string, Error>((resumeFn) => {
+	const settleFrameFx = (space?: number) =>
+		Effect.callback<string, Error>((resumeFn) => {
 			if (closed || document.hidden) {
 				resumeFn(Effect.fail(new Error("The visible Board canvas is unavailable.")));
 				return;
@@ -141,6 +142,7 @@ export const createBoardCaptureFx = Effect.fn("createBoardCaptureFx")(function* 
 					}
 					if (
 						// biome-ignore lint/plugin/review-long-condition: Each independent presentation owner must settle before copying this rendered frame.
+						(space !== undefined && readAppliedFrameFn().board.space !== space) ||
 						!actorsSettled ||
 						!runSyncFn(dropPresentation.isSettledFx) ||
 						!runSyncFn(presentation.isSettledFx) ||
@@ -150,6 +152,10 @@ export const createBoardCaptureFx = Effect.fn("createBoardCaptureFx")(function* 
 						cancelFrameFn = runSyncFn(
 							application.frames.scheduleAfterRenderFx(captureAfterRenderFn),
 						);
+						return;
+					}
+					if (space !== undefined) {
+						settleFn(Effect.succeed(String(space)));
 						return;
 					}
 					const { width, height } = application.screen;
@@ -172,7 +178,10 @@ export const createBoardCaptureFx = Effect.fn("createBoardCaptureFx")(function* 
 			return Effect.sync(() => {
 				retireFn();
 			});
-		}),
+		});
+	return {
+		capturePngFx: settleFrameFx(),
+		waitForSpaceFx: (space) => settleFrameFx(space).pipe(Effect.asVoid),
 		closeFx: Effect.sync(() => {
 			if (closed) return;
 			closed = true;

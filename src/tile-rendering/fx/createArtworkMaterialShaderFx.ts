@@ -1,3 +1,4 @@
+import { LightFalloffCode } from "~/tile-rendering/constant/LightFalloffCode";
 import type { CelestialLight } from "~/lighting/type/CelestialLight";
 import { lightSourceIndexShader } from "~/tile-rendering/constant/lightSourceIndexShader";
 import { Effect } from "effect";
@@ -75,7 +76,8 @@ export namespace createArtworkMaterialShaderFx {
 
 // GGX/Smith/Schlick, source-weighted saturation and bounded exposure are Serakki's
 // stylized material policy. Three owns geometry, bindings, depth and output conversion.
-const reflectionCode = `fn reflection(n:vec3<f32>,l:vec3<f32>,h:vec3<f32>,f:vec3<f32>,a2:f32)->vec3<f32> {
+const reflectionCode = `${LightFalloffCode}
+fn reflection(n:vec3<f32>,l:vec3<f32>,h:vec3<f32>,f:vec3<f32>,a2:f32)->vec3<f32> {
   let nl=max(dot(n,l),0.0);let nv=max(n.z,0.0001);let nh=max(dot(n,h),0.0);
   let denominator=max(nh*nh*(a2-1.0)+1.0,0.000001);
   let distribution=a2/(denominator*denominator);
@@ -83,38 +85,56 @@ const reflectionCode = `fn reflection(n:vec3<f32>,l:vec3<f32>,h:vec3<f32>,f:vec3
   return f*distribution*visibility*nl;
 }
 `;
+const reflectionResponseCode = `
+    let halfway=normalize(direction+front);let schlick=pow(1.0-max(halfway.z,0.0),5.0);
+    let dielectric=rms.b*(.04+.96*schlick);
+    let fresnel=mix(vec3<f32>(dielectric),albedo+(1.0-albedo)*schlick,rms.g);
+    var specular=reflection(front,direction,halfway,fresnel,a2);
+    if(influence>0.0) { specular=mix(specular,reflection(normal,direction,halfway,fresnel,a2),influence); }
+    let reflectedIncidence=mix(max(direction.z,0.0),max(dot(normal,direction),0.0),influence);
+    let diffuse=(1.0-rms.g)*(1.0-dielectric)*reflectedIncidence;
+    let diffuseRadiance=diffuseRadianceInput;
+    diffuseLight+=diffuseRadiance*diffuse*falloff;
+    specularLight+=physical.rgb*specular*falloff;
+`;
 const localLightCodeFn = (transmission: boolean) => `
-    let position=textureLoad(uLights,vec2<i32>((index%64)*3+0,index/64),0);let delta=position.xy-point;let distanceSquared=dot(delta,delta);
+    let position=textureLoad(uLights,vec2<i32>((index%64)*4+0,index/64),0);let delta=position.xy-point;let distanceSquared=dot(delta,delta);
     if(distanceSquared>=position.z*position.z) { continue; }
-    let fraction=distanceSquared/(position.z*position.z);let window=1.0-fraction*fraction;
-    let falloff=window*window/(1.0+distanceSquared);
-    let direction=normalize(vec3<f32>(dot(delta,tangent),-dot(delta,bitangent),uMeta.w));
+    let profile=textureLoad(uLights,vec2<i32>((index%64)*4+2,index/64),0).a;
+    let falloff=lightFalloff(distanceSquared,position.z,profile);
+    let lift=textureLoad(uLights,vec2<i32>((index%64)*4+3,index/64),0).r;
+    let direction=normalize(vec3<f32>(dot(delta,tangent),-dot(delta,bitangent),uMeta.w+lift));
     let isEmitter=position.w==uMeta.z;
+    if(isEmitter && uSelfLight.z>0.0) { continue; }
     let incidence=select(mix(max(direction.z,0.0),max(dot(normal,direction),0.0),influence),1.0,isEmitter);
-    let physical=textureLoad(uLights,vec2<i32>((index%64)*3+1,index/64),0);let weight=dot(physical.rgb,weights)*falloff*incidence;
+    let physical=textureLoad(uLights,vec2<i32>((index%64)*4+1,index/64),0);let weight=dot(physical.rgb,weights)*falloff*incidence;
     energy+=weight;gradedEnergy+=weight*physical.a;
     ${
 		transmission
 			? `if(transport.a>0.0) {
       if(!isEmitter) {
         transmittedLight+=physical.rgb*falloff*transmissionLobe(transport,direction);
-      } else if(uTransmission.w>0.0) {
-        let wick=(uTransmission.yz-materialUv)*vec2<f32>(1.0,-1.0);
-        let wickDirection=normalize(vec3<f32>(wick,-0.11));
-        transmittedLight+=physical.rgb*transmissionLobe(transport,wickDirection)/(1.0+9.0*dot(wick,wick));
       }
     }`
 			: ""
 	}
     if(isEmitter) { continue; }
-    let halfway=normalize(direction+front);let schlick=pow(1.0-max(halfway.z,0.0),5.0);
-    let dielectric=rms.b*(.04+.96*schlick);
-    let fresnel=mix(vec3<f32>(dielectric),albedo+(1.0-albedo)*schlick,rms.g);
-    var specular=reflection(front,direction,halfway,fresnel,a2);
-    if(influence>0.0) { specular=mix(specular,reflection(normal,direction,halfway,fresnel,a2),influence); }
-    let diffuse=(1.0-rms.g)*(1.0-dielectric)*incidence;
-    diffuseLight+=textureLoad(uLights,vec2<i32>((index%64)*3+2,index/64),0).rgb*diffuse*falloff;
-    specularLight+=physical.rgb*specular*falloff;
+    let diffuseRadianceInput=textureLoad(uLights,vec2<i32>((index%64)*4+2,index/64),0).rgb;
+    ${reflectionResponseCode}
+`;
+const selfLightCodeFn = (transmission: boolean) => `
+  if(uSelfLight.z>0.0 && dot(uSelfSource.rgb,weights)>0.0) {
+    // Evaluate the own source once, independently of Board radius and spatial bins.
+    let delta=(uSelfLight.xy-materialUv)*vec2<f32>(1.0,-1.0);
+    let falloff=uSelfLight.z/(1.0+9.0*dot(delta,delta));
+    let direction=normalize(vec3<f32>(delta,0.25));
+    let physical=uSelfSource;
+    let diffuseRadianceInput=physical.rgb;
+    let weight=dot(physical.rgb,weights)*falloff;
+    energy+=weight;gradedEnergy+=weight*physical.a;
+    ${reflectionResponseCode}
+    ${transmission ? `transmittedLight+=physical.rgb*falloff*transmissionLobe(transport,normalize(vec3<f32>(delta,-0.11)));` : ""}
+  }
 `;
 // Packed direction/weight come from the Studio diffusion bake. Lighting stays dynamic.
 const transmissionCode = `fn transmissionLobe(transport:vec4<f32>,direction:vec3<f32>)->f32{
@@ -125,7 +145,7 @@ const transmissionCode = `fn transmissionLobe(transport:vec4<f32>,direction:vec3
 const surfaceCodeFn = (transmission: boolean) => `fn serakkiSurface(
   picture:vec4<f32>, sampleNormal:vec4<f32>, surfaceSample:vec4<f32>, emissionSample:vec4<f32>,
   materialUv:vec2<f32>, uLights:texture_2d<f32>, uAmbient:vec4<f32>, uCelestialSun:vec4<f32>, uCelestialMoon:vec4<f32>, uEmission:vec4<f32>,
-  uMeta:vec4<f32>, uNormalParams:vec4<f32>, uFactors:vec4<f32>, uPoseX:vec4<f32>, uPoseY:vec4<f32>, uFlat:vec4<f32>,uIndex:texture_2d<f32>,uIndexBounds:vec4<f32>,uIndexLayout:vec4<f32>
+  uSelfSource:vec4<f32>, uSelfLight:vec4<f32>, uMeta:vec4<f32>, uNormalParams:vec4<f32>, uFactors:vec4<f32>, uPoseX:vec4<f32>, uPoseY:vec4<f32>, uFlat:vec4<f32>,uIndex:texture_2d<f32>,uIndexBounds:vec4<f32>,uIndexLayout:vec4<f32>
   ${transmission ? ",uTransmission:vec4<f32>,uPacked:texture_2d<f32>,uPackedSampler:sampler" : ""}
 )->vec4<f32> {
   let rms=clamp(surfaceSample.rgb*uFactors.rgb,vec3<f32>(0.0),vec3<f32>(1.0));
@@ -185,6 +205,7 @@ const surfaceCodeFn = (transmission: boolean) => `fn serakkiSurface(
       ${localLightCodeFn(transmission)}
     }
   }
+  ${selfLightCodeFn(transmission)}
   var saturation=uMeta.x;if(energy>0.0) { saturation=gradedEnergy/energy; }
   var ambient=uAmbient.rgb;let ceiling=uAmbient.a;
   let ambientPeak=max(ambient.r,max(ambient.g,ambient.b));if(ambientPeak>ceiling) { ambient*=ceiling/ambientPeak; }
@@ -232,6 +253,8 @@ interface FaceValues {
 	readonly normalParams: Vector4;
 	readonly factors: Vector4;
 	readonly transport: Vector4;
+	readonly selfLight: Vector4;
+	readonly selfSource: Vector4;
 	readonly poseX: Vector4;
 	readonly poseY: Vector4;
 	readonly flat: Vector4;
@@ -309,6 +332,8 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 		const uCelestialSun = faceVec4Fn("celestialSun"),
 			uCelestialMoon = faceVec4Fn("celestialMoon");
 		const uTransmission = faceVec4Fn("transport");
+		const uSelfLight = faceVec4Fn("selfLight");
+		const uSelfSource = faceVec4Fn("selfSource");
 		const createShadedFn = (transmission: boolean) => {
 			const shadeFn = wgslFn(surfaceCodeFn(transmission), [
 				wgsl(reflectionCode),
@@ -344,6 +369,8 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 							uCelestialSun,
 							uCelestialMoon,
 							uEmission,
+							uSelfSource,
+							uSelfLight,
 							uMeta,
 							uNormalParams,
 							uFactors,
@@ -379,6 +406,8 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 				normalParams: new Vector4(),
 				factors: new Vector4(),
 				transport: new Vector4(),
+				selfLight: new Vector4(),
+				selfSource: new Vector4(),
 				poseX: new Vector4(),
 				poseY: new Vector4(),
 				flat: new Vector4(),
@@ -398,12 +427,7 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 					material.needsUpdate = true;
 				}
 				if (active) {
-					values.transport.set(
-						transport.strength,
-						transport.selfLight?.x ?? 0,
-						transport.selfLight?.y ?? 0,
-						transport.selfLight === undefined ? 0 : 1,
-					);
+					values.transport.set(transport.strength, 0, 0, 0);
 				}
 			};
 			valuesByMaterial.set(material, values);
@@ -449,9 +473,22 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 							input.ambientSaturation,
 							input.lights?.count ?? 0,
 							input.owner,
-							input.settings?.height ?? 1.25,
+							input.settings?.height ?? 2,
 						);
 						const definition = input.material;
+						const selfSource = input.lights?.selfLights.get(input.owner);
+						values.selfSource.set(
+							selfSource?.red ?? 0,
+							selfSource?.green ?? 0,
+							selfSource?.blue ?? 0,
+							selfSource?.saturation ?? 1,
+						);
+						values.selfLight.set(
+							definition?.selfLight?.x ?? 0,
+							definition?.selfLight?.y ?? 0,
+							definition?.selfLight?.strength ?? 0,
+							0,
+						);
 						values.normalParams.set(
 							input.normal === undefined ? 0 : (definition?.normal?.strength ?? 0),
 							definition?.normal?.influence ?? 0,

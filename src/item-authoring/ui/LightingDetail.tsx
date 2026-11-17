@@ -1,3 +1,4 @@
+import { LightFalloffProfiles } from "~/lighting/constant/LightFalloffProfiles";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
@@ -32,6 +33,10 @@ export const LightingDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 					<DetailFact
 						label="Intensity"
 						value={item.lighting.source.intensity}
+					/>
+					<DetailFact
+						label="Falloff"
+						value={LightFalloffProfiles[item.lighting.source.falloff].title}
 					/>
 					<DetailFact
 						label="Radius"

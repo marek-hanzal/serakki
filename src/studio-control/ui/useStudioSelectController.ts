@@ -1,3 +1,4 @@
+import { sortOptionsByLabelFn } from "~/ui/fn/sortOptionsByLabelFn";
 import { useVirtualizer, type VirtualItem } from "@tanstack/react-virtual";
 import {
 	autoUpdate,
@@ -13,6 +14,7 @@ import {
 } from "@floating-ui/react";
 import {
 	useCallback,
+	useMemo,
 	useLayoutEffect,
 	useRef,
 	useState,
@@ -39,10 +41,12 @@ export namespace useStudioSelectController {
 		readonly disabled?: boolean;
 		readonly onChangeFn: (value: Value) => void;
 		readonly options: ReadonlyArray<Option<Value>>;
+		readonly sortBy?: "label" | false;
 		readonly value: Value | undefined;
 	}
 
 	export interface Output<Value extends string | number> {
+		readonly options: ReadonlyArray<Option<Value>>;
 		readonly open: boolean;
 		readonly selectedOption: Option<Value> | undefined;
 		readonly activeValue: Value | undefined;
@@ -67,9 +71,17 @@ export namespace useStudioSelectController {
 export const useStudioSelectController = <Value extends string | number>({
 	disabled = false,
 	onChangeFn,
-	options,
+	options: sourceOptions,
+	sortBy = false,
 	value,
 }: useStudioSelectController.Props<Value>): useStudioSelectController.Output<Value> => {
+	const options = useMemo(
+		() => (sortBy === "label" ? sortOptionsByLabelFn(sourceOptions) : sourceOptions),
+		[
+			sourceOptions,
+			sortBy,
+		],
+	);
 	const [open, setOpenFn] = useState(false);
 	const [cursor, setCursorFn] = useState<Value>();
 	const scrollToActiveRef = useRef(false);
@@ -230,6 +242,7 @@ export const useStudioSelectController = <Value extends string | number>({
 			.otherwise(() => undefined);
 	};
 	return {
+		options,
 		open,
 		selectedOption,
 		activeValue: activeOption?.value,

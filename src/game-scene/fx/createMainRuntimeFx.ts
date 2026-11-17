@@ -207,7 +207,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		const artworkShader = yield* acquireOwnerFx(createArtworkMaterialShaderFx());
 		const defaultSurfaceSettings: ArtworkSurfaceLighting = {
 			enabled: true,
-			height: 1.25,
+			height: 2,
 			view: "lit",
 		};
 		const paletteState = {
@@ -666,6 +666,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			}),
 			setCelestialMaterialArcTiltFx: lightingOwner.setCelestialMaterialArcTiltFx,
 			capturePngFx: capture.capturePngFx,
+			waitForSpaceFx: capture.waitForSpaceFx,
 			cancelInteractionFx: camera.cancelInteractionFx,
 			setInteractionBlockedFx: transitionPresenter.setInteractionBlockedFx,
 			closeFx,

@@ -1,3 +1,5 @@
+import { LightFalloffSchema } from "~/lighting/schema/LightFalloffSchema";
+import { LightFalloffProfiles } from "~/lighting/constant/LightFalloffProfiles";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { StudioCapabilityTransition } from "~/studio-control/ui/StudioCapabilityTransition";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
@@ -25,6 +27,7 @@ export const LightingSection = () => {
 					source: currentSource ?? {
 						color: "#FFF0C8",
 						intensity: 0.7,
+						falloff: "physical",
 						saturation: 1,
 						radius: 5,
 						itemTint: {
@@ -240,12 +243,34 @@ export const LightingSection = () => {
 													/>
 												)}
 											</form.AppField>
+											<StudioChoiceControl
+												label="Falloff profile"
+												description="How the light spreads between its center and outer radius."
+												value={source.falloff}
+												onChangeFn={(falloff) =>
+													form.setFieldValue("lighting", {
+														...lighting,
+														source: {
+															...source,
+															falloff,
+														},
+													})
+												}
+												options={LightFalloffSchema.options.map(
+													(value) => ({
+														value,
+														label: LightFalloffProfiles[value].title,
+														description:
+															LightFalloffProfiles[value].description,
+													}),
+												)}
+											/>
 											<form.AppField name="lighting.source.radius">
 												{(field) => (
 													<StudioNumberControl
 														name={field.name}
 														label="Radius (cells)"
-														description="Distance from the center where the light fades to zero. A radius of 5 reaches five cells in a circle, with softened inverse-square attenuation and a smooth edge."
+														description="Distance from the center where the light fades to zero. A radius of 5 reaches five cells in a circle, using the selected falloff profile."
 														min={0.1}
 														max={128}
 														step={0.5}

@@ -2,38 +2,23 @@ import { Effect } from "effect";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import { tileArtworkScale } from "~/tile-rendering/constant/tileArtworkScale";
 
-/** Align visible horizontal center and bottom to the actor's ground anchor, without trimming any map. */
+/** Anchor the base canvas at its bottom-center, then scale artwork around that canvas's center. */
 export const updateActorArtworkLayoutFx = Effect.fnUntraced(function* (visual: ActorVisual) {
 	return yield* Effect.sync(() => {
-		const imageSize = visual.size * tileArtworkScale;
-		const inset = (imageSize * (1 - visual.item.artworkScale)) / 2;
-		const size = Math.max(1, imageSize - inset * 2);
-		const bounds = visual.alphaBounds;
-		const x = bounds === undefined ? 0 : (0.5 - (bounds.left + bounds.right) / 2) * size;
-		const y = bounds === undefined ? 0 : (bounds.bottom - 1) * size;
-		const visibleWidth = bounds === undefined ? size : (bounds.right - bounds.left) * size;
-		const visibleHeight = bounds === undefined ? size : (bounds.bottom - bounds.top) * size;
+		const baseSize = visual.size * tileArtworkScale;
+		const size = Math.max(1, baseSize * visual.item.artworkScale);
+		const centerY = baseSize / 2;
 		const previous = visual.artworkLayout;
 		const layout =
-			previous !== undefined &&
-			previous.inset === inset &&
-			previous.size === size &&
-			previous.x === x &&
-			previous.y === y &&
-			previous.visibleWidth === visibleWidth &&
-			previous.visibleHeight === visibleHeight
+			previous !== undefined && previous.size === size && previous.centerY === centerY
 				? previous
 				: {
-						inset,
 						size,
-						x,
-						y,
-						visibleWidth,
-						visibleHeight,
+						centerY,
 					};
 		if (layout !== previous) {
 			visual.primary.scale.set(size, size, 1);
-			visual.primary.position.set(x, y, 0);
+			visual.primary.position.set(0, centerY - size / 2, 0);
 			visual.artworkLayout = layout;
 		}
 		return layout;

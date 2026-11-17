@@ -245,6 +245,9 @@ Presentation::Delta Presentation::prepare(const WorldRead &before, const WorldRe
     return delta;
 }
 
+// prepare() caps pending plus new facts at 128; construction reserves that capacity.
+// JSON moves within it cannot allocate, so publication remains nonthrowing after World commit.
+// NOLINTNEXTLINE(bugprone-exception-escape)
 void Presentation::committed(Delta delta) noexcept {
     steps_ += delta.steps;
     if (delta.subject)
@@ -291,7 +294,7 @@ void Presentation::target(std::uint64_t id, std::uint64_t revision,
         revision <= interaction_->target_revision)
         return;
     interaction_->target_revision = revision;
-    interaction_->target = std::move(target);
+    interaction_->target = target;
 }
 void Presentation::retire(std::uint64_t id) noexcept {
     retired_ = retired_ ? std::max(*retired_, id) : id;

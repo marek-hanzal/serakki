@@ -125,6 +125,8 @@ export const createTestProjectRepositoryFx = (
 						ProjectPayloadSchema.parse,
 					),
 				),
+			deleteResourcesFx: () =>
+				Effect.die("This test did not configure batch resource deletion."),
 			deleteResourceFx: (request) =>
 				writeFx(
 					"delete-resource",

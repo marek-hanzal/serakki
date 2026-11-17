@@ -46,7 +46,7 @@ class Presentation {
     [[nodiscard]] bool is_retired(std::uint64_t id) const noexcept {
         return retired_ && id <= *retired_;
     }
-    void started(GameView::Interaction value) noexcept { interaction_ = std::move(value); }
+    void started(GameView::Interaction value) noexcept { interaction_ = value; }
     void retire(std::uint64_t id) noexcept;
     void set_selection(std::uint64_t revision, std::optional<std::uint64_t> observation,
                        std::optional<std::uint64_t> watch, Identity target, std::uint64_t sequence);
