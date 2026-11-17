@@ -629,7 +629,8 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						continue;
 					const mask = visual.shadowMask;
 					if (mask === undefined) continue;
-					const imageSize = (visual.artworkLayout?.size ?? visual.size) * scale;
+					const artwork = visual.artworkLayout;
+					const imageSize = (artwork?.size ?? visual.size) * scale;
 					const bounds = visual.alphaBounds;
 
 					casters.push({
@@ -638,7 +639,9 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						x,
 						y,
 						imageAnchorX: 0.5,
-						imageAnchorY: 1,
+						// The base-canvas foot can lie outside the scaled image; its center stays fixed.
+						imageAnchorY:
+							artwork === undefined ? 1 : 0.5 + artwork.centerY / artwork.size,
 						imageTop: bounds?.top ?? 0,
 						alpha: actor.opacity * visual.opacity * shadowContact,
 						size: imageSize,

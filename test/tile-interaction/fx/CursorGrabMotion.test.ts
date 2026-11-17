@@ -98,7 +98,8 @@ describe("cursor grab motion", () => {
 		actor.container.scale.setScalar(2);
 		actor.hoverLayer.scale.setScalar(1.08);
 		actor.currentVisual.artworkLayout = {
-			size: 64,
+			size: 32,
+			centerY: 32,
 		};
 		Effect.runSync(
 			motion.startFx(actor, {

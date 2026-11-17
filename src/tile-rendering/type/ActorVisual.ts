@@ -53,6 +53,8 @@ export interface ActorVisual {
 	closed: boolean;
 	artworkLayout?: {
 		readonly size: number;
+		/** Full base-canvas center above the ground anchor, independent of authored scale. */
+		readonly centerY: number;
 	};
 	textureGeneration: number;
 	textureState: "destroyed" | "failed" | "loading" | "ready";

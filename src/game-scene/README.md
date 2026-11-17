@@ -219,17 +219,19 @@ ordinary React overlays outside the canvas. There is no DOM gameplay mirror.
 [drawMaskFx](fx/drawMaskFx.ts) builds the real shallow floor from the authored rounded rectangle
 or enabled cell spans, including internal holes. [createMainSurfaceFx](fx/createMainSurfaceFx.ts)
 owns that geometry, retained actor groups and native raycasting. Artwork
-is an upright alpha-cut plane. The full image canvas uses its bottom-center as the contact point,
+is an upright alpha-cut plane. The unscaled base canvas uses its bottom-center as the contact point,
 independently of alpha bounds. That point uses the shared
 [tileArtworkGroundAnchor](../tile-rendering/constant/tileArtworkGroundAnchor.ts) at
 `(x + 1, y + 1)`, exactly at the projected cell's front tip. For projected tile height `T`
-and scaled full-image height `H`, the image center is `tileCenterY + (T - H) / 2`.
+and base-canvas height `B = cellSize * 0.8`, the image center is `tileCenterY + (T - B) / 2`.
+Authored `artworkScale` changes the full image size around that fixed center. Its local bottom
+offset is `(B - scaledImageSize) / 2`, so smaller Items do not slide toward the front tip.
 Transparent padding remains part of the image and is never compensated by placement.
 Artwork, fake AO, sources and cast masks use this anchor. Artwork and fake AO
 rise together during a lift. Cast masks stay on the Board and fade with visible height,
 disappearing at half a cell size above the ground. Locate reports the visible image
 center, and picking excludes transparent padding outside those bounds.
-Pickup springs center the full image canvas under the pointer using the camera's ground inverse,
+Pickup springs center the same base canvas under the pointer using the camera's ground inverse,
 independently of alpha bounds, camera pan and zoom.
 The shared TextureStore loads prepared AVIF and f16 textures and uses `Material.baked` metadata
 for picking and masks. All PBR maps keep their original UVs; image, contact, optical and cast

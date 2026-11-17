@@ -116,7 +116,7 @@ const readItemPreviewFrameFn = (actors: Iterable<TileActor>, imageSize: number) 
 	for (const { currentVisual: visual } of actors) {
 		const artwork = visual.artworkLayout;
 		if (artwork === undefined) continue;
-		includeSquareFn(0, artwork.size / 2, artwork.size / 2);
+		includeSquareFn(0, artwork.centerY, artwork.size / 2);
 		const emission = visual.item.material.definition.emissive;
 		if (
 			emission !== undefined &&
@@ -126,7 +126,7 @@ const readItemPreviewFrameFn = (actors: Iterable<TileActor>, imageSize: number) 
 		)
 			includeSquareFn(
 				0,
-				artwork.size / 2,
+				artwork.centerY,
 				(artwork.size * (1 + 2 * emission.bloom.radius)) / 2,
 			);
 		const glow = visual.item.material.definition.glow;
@@ -138,7 +138,7 @@ const readItemPreviewFrameFn = (actors: Iterable<TileActor>, imageSize: number) 
 				: 0;
 		includeSquareFn(
 			(visual.size * glow.offset.x) / 100,
-			artwork.size / 2 - (visual.size * glow.offset.y) / 100,
+			artwork.centerY - (visual.size * glow.offset.y) / 100,
 			(artwork.size * glow.scale * (1 + 2 * spread)) / 2,
 		);
 	}

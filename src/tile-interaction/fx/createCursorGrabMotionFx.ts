@@ -104,18 +104,18 @@ export const createCursorGrabMotionFx = Effect.fn("createCursorGrabMotionFx")(
 								(pointer.y - actor.container.position.y) /
 								Math.max(Number.EPSILON, actor.container.scale.y);
 							const visual = actor.currentVisual;
-							const height =
-								visual.artworkLayout?.size ??
-								visual.size * tileArtworkScale * visual.item.artworkScale;
+							const centerY =
+								visual.artworkLayout?.centerY ??
+								(visual.size * tileArtworkScale) / 2;
 							const origin = application.unprojectFn({
 								x: 0,
 								y: 0,
 							});
-							// Hover growth settles to one during pickup, so target the full image's
-							// final height rather than its transient scale or alpha bounds.
+							// Hover growth settles to one during pickup; authored scale already
+							// preserves the base canvas center independently of alpha bounds.
 							const center = application.unprojectFn({
 								x: 0,
-								y: (-height / 2) * application.view.scale,
+								y: -centerY * application.view.scale,
 							});
 							const targetPivotX =
 								actor.size * tileArtworkGroundAnchor +
