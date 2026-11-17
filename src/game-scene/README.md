@@ -314,7 +314,10 @@ crossfade centered at dawn/dusk retains both opposing bodies. Celestial pose upd
 inside a single all-day phase. The face keeps its flat diffuse response at zero normal
 influence, and the lamp budget uses the unmodulated fill. Both keys follow the same spatial
 and clock handoff, storing weighted XYZ and strength per body alongside each captured sample. Production retains
-local-light height 1.25 and lit view. Graphics settings still select advanced materials
+local-light height 2 and lit view. Each source adds up to 0.5 cells of surface-only lift
+from its owner's existing clamped `dragOcclusion` animation, reaching 2.5 while held and
+returning smoothly to 2 on release. This does not change XY falloff, ground shadows, fog
+or self-light. Graphics settings still select advanced materials
 and directional/contact shadows. [readPointLightingFn](../lighting/fn/readPointLightingFn.ts)
 samples explicit visible source poses for the renderer; gameplay Rules do not observe incident light.
 Required source `falloff` selects Physical, Linear, Soft or Ring.

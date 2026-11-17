@@ -607,6 +607,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 							ownerId: actor.instanceId,
 							x,
 							y,
+							surfaceLift: 0.5 * Math.max(0, Math.min(1, actor.dragOcclusion)),
 							itemTint: {
 								color: Number.parseInt(source.itemTint.color.slice(1), 16),
 								intensity: source.itemTint.strength,

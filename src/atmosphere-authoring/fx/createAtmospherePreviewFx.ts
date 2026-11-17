@@ -280,7 +280,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 					sources,
 					readSettingsFn: () => ({
 						enabled: true,
-						height: 1.25,
+						height: 2,
 						view: "lit",
 					}),
 				},

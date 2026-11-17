@@ -98,15 +98,16 @@ const reflectionResponseCode = `
     specularLight+=physical.rgb*specular*falloff;
 `;
 const localLightCodeFn = (transmission: boolean) => `
-    let position=textureLoad(uLights,vec2<i32>((index%64)*3+0,index/64),0);let delta=position.xy-point;let distanceSquared=dot(delta,delta);
+    let position=textureLoad(uLights,vec2<i32>((index%64)*4+0,index/64),0);let delta=position.xy-point;let distanceSquared=dot(delta,delta);
     if(distanceSquared>=position.z*position.z) { continue; }
-    let profile=textureLoad(uLights,vec2<i32>((index%64)*3+2,index/64),0).a;
+    let profile=textureLoad(uLights,vec2<i32>((index%64)*4+2,index/64),0).a;
     let falloff=lightFalloff(distanceSquared,position.z,profile);
-    let direction=normalize(vec3<f32>(dot(delta,tangent),-dot(delta,bitangent),uMeta.w));
+    let lift=textureLoad(uLights,vec2<i32>((index%64)*4+3,index/64),0).r;
+    let direction=normalize(vec3<f32>(dot(delta,tangent),-dot(delta,bitangent),uMeta.w+lift));
     let isEmitter=position.w==uMeta.z;
     if(isEmitter && uSelfLight.z>0.0) { continue; }
     let incidence=select(mix(max(direction.z,0.0),max(dot(normal,direction),0.0),influence),1.0,isEmitter);
-    let physical=textureLoad(uLights,vec2<i32>((index%64)*3+1,index/64),0);let weight=dot(physical.rgb,weights)*falloff*incidence;
+    let physical=textureLoad(uLights,vec2<i32>((index%64)*4+1,index/64),0);let weight=dot(physical.rgb,weights)*falloff*incidence;
     energy+=weight;gradedEnergy+=weight*physical.a;
     ${
 		transmission
@@ -118,7 +119,7 @@ const localLightCodeFn = (transmission: boolean) => `
 			: ""
 	}
     if(isEmitter) { continue; }
-    let diffuseRadianceInput=textureLoad(uLights,vec2<i32>((index%64)*3+2,index/64),0).rgb;
+    let diffuseRadianceInput=textureLoad(uLights,vec2<i32>((index%64)*4+2,index/64),0).rgb;
     ${reflectionResponseCode}
 `;
 const selfLightCodeFn = (transmission: boolean) => `
@@ -472,7 +473,7 @@ export const createArtworkMaterialShaderFx = Effect.fn("createArtworkMaterialSha
 							input.ambientSaturation,
 							input.lights?.count ?? 0,
 							input.owner,
-							input.settings?.height ?? 1.25,
+							input.settings?.height ?? 2,
 						);
 						const definition = input.material;
 						const selfSource = input.lights?.selfLights.get(input.owner);

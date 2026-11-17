@@ -12,4 +12,6 @@ export interface PointLight extends Light {
 	readonly saturation: number;
 	/** Optional artwork response; physical-only light queries do not require material settings. */
 	readonly itemTint?: Light;
+	/** Extra virtual height in Board cells for artwork incidence/reflection; physical light stays 2D. */
+	readonly surfaceLift?: number;
 }

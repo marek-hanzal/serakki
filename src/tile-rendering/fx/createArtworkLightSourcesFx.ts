@@ -24,7 +24,7 @@ export namespace createArtworkLightSourcesFx {
 
 /** One shared table for all surface materials. Nearest float texels need no optional float32 filtering support. */
 export const createArtworkLightSourcesFx = Effect.fn("createArtworkLightSourcesFx")(function* () {
-	const texture = new DataTexture(new Float32Array(192 * 4), 192, 1, RGBAFormat, FloatType);
+	const texture = new DataTexture(new Float32Array(256 * 4), 256, 1, RGBAFormat, FloatType);
 	texture.generateMipmaps = false;
 	texture.minFilter = texture.magFilter = NearestFilter;
 	texture.needsUpdate = true;
@@ -36,7 +36,7 @@ export const createArtworkLightSourcesFx = Effect.fn("createArtworkLightSourcesF
 			const owners = new Map<string, number>();
 			const selfLights = new Map<number, createArtworkLightSourcesFx.SelfLight>();
 			const height = Math.max(1, Math.ceil(sources.length / 64));
-			const data = new Float32Array(192 * height * 4);
+			const data = new Float32Array(256 * height * 4);
 			for (const [index, light] of sources.entries()) {
 				let owner = owners.get(light.ownerId);
 				if (owner === undefined) {
@@ -71,6 +71,7 @@ export const createArtworkLightSourcesFx = Effect.fn("createArtworkLightSourcesF
 					color: light.itemTint?.color ?? 0,
 					intensity: (light.itemTint?.intensity ?? 0) * light.intensity,
 				});
+				// Four RGBA texels: XY/radius/owner, radiance/saturation, tint/falloff, surface lift.
 				data.set(
 					[
 						light.x,
@@ -85,8 +86,12 @@ export const createArtworkLightSourcesFx = Effect.fn("createArtworkLightSourcesF
 						artwork.green,
 						artwork.blue,
 						LightFalloffProfiles[light.falloff].index,
+						light.surfaceLift ?? 0,
+						0,
+						0,
+						0,
 					],
-					index * 12,
+					index * 16,
 				);
 			}
 			if (
@@ -98,7 +103,7 @@ export const createArtworkLightSourcesFx = Effect.fn("createArtworkLightSourcesF
 				if (texture.image.height !== height) texture.dispose();
 				texture.image = {
 					data,
-					width: 192,
+					width: 256,
 					height,
 				};
 				texture.needsUpdate = true;
