@@ -10,6 +10,7 @@ import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn"
 import { RuntimeStoreObservationFx } from "~/game-runtime/context/RuntimeStoreObservationFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { GameWorkerShadowIntentFx } from "~/game-worker-shadow/context/GameWorkerShadowIntentFx";
+import { RustErrorSchema } from "~/game-worker-shadow/schema/RustErrorSchema";
 import { NativeCommandReplySchema } from "~/game-worker-shadow/schema/NativeCommandReplySchema";
 import { projectNativeGameEventsFn } from "~/game-worker-shadow/fn/projectNativeGameEventsFn";
 import { readNativeMutationResultFn } from "~/game-worker-shadow/fn/readNativeMutationResultFn";
@@ -251,15 +252,17 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 				)
 					return stopFn("mismatch", operation.op, "result");
 			} else {
+				if (observed.outcome.kind !== "error")
+					return stopFn("mismatch", operation.op, "outcome");
+				const error = RustErrorSchema.parse(observed.outcome.error);
 				const matched =
-					observed.outcome.kind === "error" &&
-					(failure.kind === "tag"
-						? observed.outcome.error.domainTag === failure.value
-						: observed.outcome.error.code === failure.value);
+					failure.kind === "tag"
+						? error.domainTag === failure.value
+						: error.code === failure.value;
 				if (!matched) return stopFn("mismatch", operation.op, "outcome");
-				if (failure.data !== undefined && observed.outcome.kind === "error") {
+				if (failure.data !== undefined) {
 					const data: unknown = JSON.parse(JSON.stringify(failure.data));
-					if (!equalProjectValueFn(data, observed.outcome.error.domainData))
+					if (!equalProjectValueFn(data, error.domainData))
 						return stopFn("mismatch", operation.op, "error witness");
 				}
 			}

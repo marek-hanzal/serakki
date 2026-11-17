@@ -41,15 +41,14 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf8", {
 	fatal: true,
 });
-const operation = encoder.encode(
-	JSON.stringify({
-		op: "simulation.advance",
-		payload: {
-			steps: 1,
-		},
-		measure: true,
-	}),
-);
+const operationValue = {
+	op: "simulation.advance",
+	payload: {
+		steps: 1,
+	},
+	measure: true,
+} as const;
+const operation = encoder.encode(JSON.stringify(operationValue));
 const outcome = {
 	kind: "ok",
 	result: null,
@@ -272,16 +271,21 @@ interface StepSample {
 }
 
 /** The actual native byte call and optional snapshot are timed before schema inspection. */
-const measureNativeFx = (native: NativeGameEngine, boundary: "command" | "snapshot") =>
+const measureNativeFx = (
+	native: NativeGameEngine,
+	boundary: "command" | "snapshot",
+	operationBytes: Uint8Array,
+	decodeNativeFn: (bytes: Uint8Array) => unknown,
+) =>
 	Effect.sync((): StepSample => {
 		const at = performance.now();
-		const reply = native.command(operation),
-			raw = decodeFn(reply);
+		const reply = native.command(operationBytes),
+			raw = decodeNativeFn(reply);
 		let outputBytes = reply.byteLength,
 			snapshot: unknown;
 		if (boundary === "snapshot") {
 			const state = native.snapshot();
-			snapshot = decodeFn(state);
+			snapshot = decodeNativeFn(state);
 			outputBytes += state.byteLength;
 		}
 		const adapterMs = performance.now() - at;
@@ -345,31 +349,32 @@ const runCycleFx = (
 	Effect.gen(function* () {
 		const config = prepareGameConfigFn(input.config);
 		const nativeAt = performance.now();
+		const binding = mode === "ts" ? undefined : yield* loadNativeGameEngineFx(process.argv[5]);
+		if (mode === "cpp") assert.equal(binding?.wireFormat, "serakki-binary-2");
+		if (mode === "rust") assert.equal(binding?.wireFormat, undefined);
+		const decodeNativeFn = binding === undefined ? decodeFn : binding.decodeFn;
+		const operationBytes = binding === undefined ? operation : binding.encodeFn(operationValue);
 		const native =
-			mode === "ts"
+			binding === undefined
 				? undefined
 				: yield* Effect.acquireRelease(
-						loadNativeGameEngineFx(process.argv[5]).pipe(
-							Effect.map(({ createFn }) =>
-								createFn(
-									encoder.encode(
-										JSON.stringify({
-											config: readCoreGameConfigFn(config),
-											preferences,
-											initial: {
-												kind: "restore",
-												checkpoint: input.checkpoint,
-											},
-										}),
-									),
-								),
+						Effect.sync(() =>
+							binding.createFn(
+								binding.encodeFn({
+									config: readCoreGameConfigFn(config),
+									preferences,
+									initial: {
+										kind: "restore",
+										checkpoint: input.checkpoint,
+									},
+								}),
 							),
 						),
 						(engine) => Effect.sync(() => engine.free()),
 					);
 		if (native)
 			assert.deepEqual(
-				decodeFn(native.snapshot()),
+				decodeNativeFn(native.snapshot()),
 				input.checkpoint,
 				"Native restore changed the common checkpoint",
 			);
@@ -381,9 +386,9 @@ const runCycleFx = (
 				assert.ok(native);
 				const engine = native;
 				return {
-					sampleFx: measureNativeFx(engine, boundary),
+					sampleFx: measureNativeFx(engine, boundary, operationBytes, decodeNativeFn),
 					readCheckpointFx: Effect.sync(() =>
-						CheckpointSchema.parse(decodeFn(engine.snapshot())),
+						CheckpointSchema.parse(decodeNativeFn(engine.snapshot())),
 					),
 					startupMs: nativeStartupMs,
 				};
@@ -432,7 +437,12 @@ const runCycleFx = (
 				if (sample.checkpoint !== undefined) checkpoint = sample.checkpoint;
 				if (verifying) {
 					assert.ok(native);
-					const observedSample = yield* measureNativeFx(native, boundary);
+					const observedSample = yield* measureNativeFx(
+						native,
+						boundary,
+						operationBytes,
+						decodeNativeFn,
+					);
 					const observed = observedSample.measured;
 					const { coreMs: _nativeTime, ...nativeValue } = observed,
 						{ coreMs: _tsTime, ...tsValue } = measured;
@@ -443,7 +453,7 @@ const runCycleFx = (
 					);
 					checkpoint = yield* sampler.readCheckpointFx;
 					assert.deepEqual(
-						observedSample.checkpoint ?? decodeFn(native.snapshot()),
+						observedSample.checkpoint ?? decodeNativeFn(native.snapshot()),
 						checkpoint,
 						`${input.name}: complete checkpoint at step ${step + 1}`,
 					);
@@ -598,30 +608,30 @@ const profileNativeFx = (
 	Effect.gen(function* () {
 		assert.equal(input.ultra, true, "cpp-profile currently owns only the Ultra preset");
 		const config = prepareGameConfigFn(input.config);
+		const binding = yield* loadNativeGameEngineFx(process.argv[5]);
+		assert.equal(binding.wireFormat, "serakki-binary-2");
+		const decodeNativeFn = binding.decodeFn;
+		const operationBytes = binding.encodeFn(operationValue);
 		const native = yield* Effect.acquireRelease(
-			loadNativeGameEngineFx(process.argv[5]).pipe(
-				Effect.map(({ createFn }) =>
-					createFn(
-						encoder.encode(
-							JSON.stringify({
-								config: readCoreGameConfigFn(config),
-								preferences,
-								initial: {
-									kind: "restore",
-									checkpoint: input.checkpoint,
-								},
-								diagnostics: {
-									profile: level,
-								},
-							}),
-						),
-					),
+			Effect.sync(() =>
+				binding.createFn(
+					binding.encodeFn({
+						config: readCoreGameConfigFn(config),
+						preferences,
+						initial: {
+							kind: "restore",
+							checkpoint: input.checkpoint,
+						},
+						diagnostics: {
+							profile: level,
+						},
+					}),
 				),
 			),
 			(engine) => Effect.sync(() => engine.free()),
 		);
 		assert.deepEqual(
-			decodeFn(native.snapshot()),
+			decodeNativeFn(native.snapshot()),
 			input.checkpoint,
 			"Profile restore changed the frozen checkpoint",
 		);
@@ -654,11 +664,11 @@ const profileNativeFx = (
 		let beforeDiagnostics: unknown;
 		const memoryBefore = process.memoryUsage();
 		for (let index = 0; index < profileWarmup + steps; index++) {
-			if (index === profileWarmup) beforeDiagnostics = decodeFn(native.diagnostics());
+			if (index === profileWarmup) beforeDiagnostics = decodeNativeFn(native.diagnostics());
 			const startEpochMs = performance.timeOrigin + performance.now();
 			const at = performance.now();
-			const bytes = native.command(operation);
-			const raw = decodeFn(bytes);
+			const bytes = native.command(operationBytes);
+			const raw = decodeNativeFn(bytes);
 			const wholeMs = performance.now() - at;
 			const endEpochMs = performance.timeOrigin + performance.now();
 			const reply = readReplyFn(raw);
@@ -691,7 +701,7 @@ const profileNativeFx = (
 			}
 			const population = witness
 				? readProfilePopulationFn(
-						CheckpointSchema.parse(decodeFn(native.snapshot())),
+						CheckpointSchema.parse(decodeNativeFn(native.snapshot())),
 						materialLines,
 					)
 				: undefined;
@@ -715,8 +725,8 @@ const profileNativeFx = (
 				`Ultra ${level} ${index + 1}/${profileWarmup + steps}: core=${reply.coreMs.toFixed(2)}ms whole=${wholeMs.toFixed(2)}ms events=${reply.events.length}\n`,
 			);
 		}
-		const afterDiagnostics = decodeFn(native.diagnostics());
-		const checkpoint = CheckpointSchema.parse(decodeFn(native.snapshot()));
+		const afterDiagnostics = decodeNativeFn(native.diagnostics());
+		const checkpoint = CheckpointSchema.parse(decodeNativeFn(native.snapshot()));
 		const finalPopulation = readProfilePopulationFn(checkpoint, materialLines);
 		for (const event of [
 			"item:moved",

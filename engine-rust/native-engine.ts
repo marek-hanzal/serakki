@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { match } from "ts-pattern";
+import { Effect } from "effect";
 import { loadNativeGameEngineFx } from "~/game-worker-shadow/fx/loadNativeGameEngineFx";
 
 export const nativeBackend = match(process.env.SERAKKI_NATIVE_ENGINE_BINDING)
@@ -18,4 +19,12 @@ export const nativeArtifact =
 				),
 			)
 		: resolve(process.env.SERAKKI_NATIVE_ENGINE_PATH);
-export const nativeEngineFx = loadNativeGameEngineFx(nativeArtifact);
+export const nativeEngineFx = loadNativeGameEngineFx(nativeArtifact).pipe(
+	Effect.flatMap((binding) =>
+		binding.wireFormat !== (nativeBackend === "cpp" ? "serakki-binary-2" : undefined)
+			? Effect.fail(
+					new Error("Native addon wire format does not match the selected backend."),
+				)
+			: Effect.succeed(binding),
+	),
+);

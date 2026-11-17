@@ -19,6 +19,12 @@ const inputPathsFn = () =>
 			"src",
 			"engine-rust",
 			"test/engine-rust",
+			...(nativeBackend === "cpp"
+				? [
+						"engine-cpp",
+						"test/engine-cpp",
+					]
+				: []),
 			"Argcfile.sh",
 			"mise.toml",
 			"package.json",

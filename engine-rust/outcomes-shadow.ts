@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { Cause, Effect, Exit, Result } from "effect";
 import { match, P, isMatching } from "ts-pattern";
 import { z } from "zod";
-import { nativeEngineFx } from "./native-engine";
+import { nativeBackend, nativeEngineFx } from "./native-engine";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
@@ -37,6 +37,9 @@ import { assertRevisionFx } from "~/item-revision/fx/assertRevisionFx";
 import type { GameWorkerShadowIntent } from "~/game-worker-shadow/type/GameWorkerShadowIntent";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { BoardItemReference } from "~/item-interaction/type/BoardItemReference";
+import { CppErrorCode } from "~/game-worker-shadow/constant/CppErrorCode";
+import { CppErrorSchema } from "~/game-worker-shadow/schema/CppErrorSchema";
+import { RustErrorSchema } from "~/game-worker-shadow/schema/RustErrorSchema";
 import { NativeCommandReplySchema } from "~/game-worker-shadow/schema/NativeCommandReplySchema";
 import { readNativeMutationResultFn } from "~/game-worker-shadow/fn/readNativeMutationResultFn";
 import { projectNativeGameEventsFn } from "~/game-worker-shadow/fn/projectNativeGameEventsFn";
@@ -62,6 +65,8 @@ const expectedErrorCodes: Readonly<Partial<Record<string, GameWorkerErrorSchema.
 	RuntimeInvalidError: "invalid-runtime",
 	RuntimeNotEmptyError: "admission-rejected",
 };
+
+const expectedCppErrorCodes: Readonly<Partial<Record<string, number>>> = CppErrorCode;
 
 export const OutcomeFixtureSchema = z.strictObject({
 	config: GameConfigSchema,
@@ -192,7 +197,18 @@ export const addOutcomeLineFn = (
 	});
 	return uid;
 };
-export const wireFn = (value: unknown): unknown => JSON.parse(JSON.stringify(value));
+export const wireFn = (value: unknown): unknown =>
+	JSON.parse(
+		JSON.stringify(
+			value,
+			nativeBackend === "cpp"
+				? (_key, entry: unknown) =>
+						typeof entry === "number" && Object.is(entry, -0)
+							? JSON.rawJSON("-0")
+							: entry
+				: undefined,
+		),
+	);
 export const hashFn = (value: unknown) =>
 	createHash("sha256").update(JSON.stringify(value)).digest("hex");
 
@@ -413,21 +429,15 @@ export const runOutcomeTracesFx = Effect.fn("runOutcomeTracesFx")(function* (
 				Effect.gen(function* () {
 					const store = yield* RuntimeStoreFx;
 					const native = binding.createFn(
-						new TextEncoder().encode(
-							JSON.stringify({
-								config: readCoreGameConfigFn(config),
-								preferences,
-								initial,
-							}),
-						),
+						binding.encodeFn({
+							config: readCoreGameConfigFn(config),
+							preferences,
+							initial,
+						}),
 					);
 					yield* Effect.addFinalizer(() => Effect.sync(() => native.free()));
 					const readCheckpointFn = () => {
-						const raw: unknown = JSON.parse(
-							new TextDecoder("utf-8", {
-								fatal: true,
-							}).decode(native.snapshot()),
-						);
+						const raw: unknown = binding.decodeFn(native.snapshot());
 						const parsed = CheckpointSchema.parse(raw);
 						assert.deepEqual(
 							parsed,
@@ -455,14 +465,8 @@ export const runOutcomeTracesFx = Effect.fn("runOutcomeTracesFx")(function* (
 						);
 						const after = yield* store.read;
 						const checkpoint = yield* store.readCheckpoint;
-						const bytes = native.command(
-							new TextEncoder().encode(JSON.stringify(operation)),
-						);
-						const raw: unknown = JSON.parse(
-							new TextDecoder("utf-8", {
-								fatal: true,
-							}).decode(bytes),
-						);
+						const bytes = native.command(binding.encodeFn(operation));
+						const raw = binding.decodeFn(bytes);
 						const observed = NativeCommandReplySchema.parse(raw);
 						assert.deepEqual(
 							observed,
@@ -510,21 +514,6 @@ export const runOutcomeTracesFx = Effect.fn("runOutcomeTracesFx")(function* (
 								`${label}: expected native refusal`,
 							);
 							if (observed.outcome.kind === "error") {
-								const expectedCode = expectedErrorCodes[step.errorTag];
-								assert.ok(
-									expectedCode,
-									`${label}: expected error channel is unspecified`,
-								);
-								assert.equal(
-									observed.outcome.error.code,
-									expectedCode,
-									`${label}: public error code`,
-								);
-								assert.equal(
-									observed.outcome.error.domainTag,
-									step.errorTag,
-									`${label}: native error tag`,
-								);
 								const data =
 									reference.failure instanceof InteractionUnavailableError
 										? projectNativeInteractionFailureFn(reference.failure)
@@ -538,11 +527,48 @@ export const runOutcomeTracesFx = Effect.fn("runOutcomeTracesFx")(function* (
 														].includes(key),
 												),
 											);
-								assert.deepEqual(
-									observed.outcome.error.domainData,
-									wireFn(data),
-									`${label}: complete error fields`,
-								);
+								if (nativeBackend === "cpp") {
+									const { code, ...fields } = CppErrorSchema.parse(
+										observed.outcome.error,
+									);
+									const expectedCode = expectedCppErrorCodes[step.errorTag];
+									assert.ok(
+										expectedCode,
+										`${label}: expected C++ error code is unspecified`,
+									);
+									assert.equal(
+										code,
+										expectedCode,
+										`${label}: numeric error code`,
+									);
+									assert.deepEqual(
+										fields,
+										wireFn(data),
+										`${label}: complete error fields`,
+									);
+								} else {
+									const error = RustErrorSchema.parse(observed.outcome.error);
+									const expectedCode = expectedErrorCodes[step.errorTag];
+									assert.ok(
+										expectedCode,
+										`${label}: expected error channel is unspecified`,
+									);
+									assert.equal(
+										error.code,
+										expectedCode,
+										`${label}: public error code`,
+									);
+									assert.equal(
+										error.domainTag,
+										step.errorTag,
+										`${label}: native error tag`,
+									);
+									assert.deepEqual(
+										error.domainData,
+										wireFn(data),
+										`${label}: complete error fields`,
+									);
+								}
 							}
 							step.checkErrorFn?.(checkpoint, previousCheckpoint);
 						} else {
@@ -600,22 +626,18 @@ export const runOutcomeTracesFx = Effect.fn("runOutcomeTracesFx")(function* (
 					);
 					// Restore the actual final output in a second independent native instance as well.
 					const restored = binding.createFn(
-						new TextEncoder().encode(
-							JSON.stringify({
-								config: readCoreGameConfigFn(config),
-								preferences,
-								initial: {
-									kind: "restore",
-									checkpoint: final,
-								},
-							}),
-						),
+						binding.encodeFn({
+							config: readCoreGameConfigFn(config),
+							preferences,
+							initial: {
+								kind: "restore",
+								checkpoint: final,
+							},
+						}),
 					);
 					try {
 						assert.deepEqual(
-							CheckpointSchema.parse(
-								JSON.parse(new TextDecoder().decode(restored.snapshot())),
-							),
+							CheckpointSchema.parse(binding.decodeFn(restored.snapshot())),
 							wireFn(final),
 							`${trace.name}: exact native resume`,
 						);

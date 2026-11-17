@@ -172,8 +172,8 @@ resolve live facts
 
 Failure, interruption and an unchanged event-free result publish nothing. Successful Runtime becomes visible immediately; events describe that exact commit and never form another store. Nested Runtime reads during planning see the pinned pre-transition snapshot passed to the update, never a partially built candidate.
 
-Marek's 2026-11-16 green-field decision permits the independent
-[`engine-next`](../../../engine-next/README.md) to construct a private World bound
+Marek's 2026-11-16 green-field decision and 2026-11-17 retirement/adoption decision
+make [`engine-cpp`](../../../engine-cpp/README.md) the sole C++ lineage, with a private World bound
 to one immutable Catalog, using scoped read fences, closed semantic writers and
 page before-images instead of immutable whole-world candidate rebuilding.
 Complete new/restore admission remains mandatory. Its writers must preserve all
@@ -184,8 +184,11 @@ Removing repeated whole-world validation from ordinary commands requires focused
 evidence for every writer and rollback path; an unproven path keeps full
 validation. Planning remains pinned, failure publishes no World/RNG/events, and
 the session identity issuer remains outside rollback. Settlement projects facts,
-admits sequence and commits once. This exception changes neither the original
-TS/C++ Runtime APIs nor their tests and complete validation guarantees.
+admits sequence and commits once. This exception leaves the TS/Rust Runtime APIs and complete validation guarantees
+with their existing owners. The previous C++ Runtime implementation and its
+API-specific tests are retired; portable semantic proofs survive in the current
+C++ suite. The C++ Node-API boundary uses one binary codec for all inputs and
+outputs, selected once per binding, with no JSON or obsolete-codec fallback.
 
 The existing committed transition may carry `simulationElapsedMs`, the successfully accepted fixed-step replay budget; initial/ordinary publications omit it (zero). Tick supplies it only after successful replay through the existing mutation boundary. It is neither Runtime nor saved State and adds no Tick phase or Engine fact. Worker publication accumulates these accepted budgets into `simulationStep` before coalescing. Scene acquisition takes decorative time, world time and lighting from the same applied projection, then retains its received tail through asynchronous preparation. A newer control status never advances scene time ahead of its Board. Shared clock arithmetic distinguishes natural progression from a changed assigned final clock, including tiny assignments and midnight. Canonical Conditions, Outcomes and timers never read presentation interpolation.
 

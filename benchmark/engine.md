@@ -1,12 +1,12 @@
-# Výkon enginu: v20-01
+# Výkon enginu: v20
 
-Pokračování samostatného `engine-next`, pracovně v20. Tato iterace drží při pohybu uvnitř Boardu jeho členství, pořadí a populační počty stabilní; mění jen souřadnice, příslušný grid/masku a revize. Splatné vlastníky hledá bez přepisování haldy. Řídké změny opravuje přímo, husté dávky zachovají přesné členství a lokátory a jednou opraví pořadí před koncem ticku. Vše sdílí původní undo hranici.
+Aktuální samostatné jádro v20 žije v `engine-cpp`. Tato iterace drží při pohybu uvnitř Boardu jeho členství, pořadí a populační počty stabilní; mění jen souřadnice, příslušný grid/masku a revize. Splatné vlastníky hledá bez přepisování haldy. Řídké změny opravuje přímo, husté dávky zachovají přesné členství a lokátory a jednou opraví pořadí před koncem ticku. Vše sdílí původní undo hranici.
 
 **Průměr celého příkazu je nižší ve všech 19 scénářích proti oběma kontrolám.** V tomto okně je nižších také všech 190 porovnávaných core/whole P50/P95/P99/MAX/mean statistik vůči v18. Zisky patří celé této iteraci; jednotlivé změny ani CPU cache misses tu nejsou izolovaně změřené.
 
 Experiment `next-v20-01b`; skutečných 19 scénářů a 114 úspěšných čerstvých procesů. Whole-command mean v tabulce je **aritmetický průměr průměrů dvou čerstvých běhů**, vše v ms. Nižší číslo znamená kratší příkaz.
 
-| Scénář | Přijatý v18 (ms) | Původní v20 / physical4 (ms) | Nový v20-01 (ms) |
+| Scénář | Přijatý v18 (ms) | Původní v20 / physical4 (ms) | v20 (ms) |
 |---|---:|---:|---:|
 | small-world | 1.4049 | 1.2405 | 1.1046 |
 | gameplay-30 | 0.3380 | 0.1614 | 0.1501 |
@@ -38,7 +38,7 @@ Ve whole P50/P95/P99/MAX/mean je 8 kladných rozdílů vůči oběma kontrolám.
 - `scale-032` / P95 proti Původní v20 (physical4): +0.1312 ms.
 - `spaces-064-due-100ms` / MAX proti Původní v20 (physical4): +0.1097 ms.
 
-Počty whole volání nad 100 ms za oba běhy: `ultra-64` / Přijatý v18: 88; `ultra-64` / Původní v20 (physical4): 67; `ultra-64` / Nový v20-01: 55; `ultra-64-conditions` / Přijatý v18: 134; `ultra-64-conditions` / Původní v20 (physical4): 68; `ultra-64-conditions` / Nový v20-01: 60. Přesné počty pro jednotlivé core i whole běhy jsou v CSV. Pozorované MAX není časová záruka.
+Počty whole volání nad 100 ms za oba běhy: `ultra-64` / Přijatý v18: 88; `ultra-64` / Původní v20 (physical4): 67; `ultra-64` / v20: 55; `ultra-64-conditions` / Přijatý v18: 134; `ultra-64-conditions` / Původní v20 (physical4): 68; `ultra-64-conditions` / v20: 60. Přesné počty pro jednotlivé core i whole běhy jsou v CSV. Pozorované MAX není časová záruka.
 
 ![Homogenní růst](../.out/cpp-greenfield/v20-01-harness/presentation/next-v20-01b/population-growth.png)
 ![Všechny přidané timery due](../.out/cpp-greenfield/v20-01-harness/presentation/next-v20-01b/all-due-growth.png)
@@ -54,7 +54,7 @@ Jde o jednu macOS arm64 konfiguraci a dvě opakování na roli. Žádné pooled 
 
 - Přijatý v18: source `ccbc4f847882d738233efe7e77925080f77db4a46dfe7fdcab0f8c047da62bdf`, native `ed059ca6c713ebb39d72097268dd8202d23ef1aaba944a6fa00692356d77511f`, [proof](../.out/cpp-greenfield/reference-v18/proof.json).
 - Původní v20 (physical4): source `51251d565eb279b3838dedbaa333c0c1aa66306d77eaf7ca7fd736406768701f`, native `c3f8b804291b5a30bb6ab8c4128061c70420f4897bdb1c3602e4dd7ebda0e860`, [proof](../.out/cpp-greenfield/candidates/next-read-4/proof.json).
-- Nový v20-01: source `ff7906fc82704b0ae7a7442b9aa60ece74917db1fc02c7fbba74ef81a4b63952`, native `8c0babebb4ec3f1b292b2537e13a14090f5f5b55dcbc4827d018803e9098f06b`, [proof](../.out/cpp-greenfield/candidates/next-v20-01b/proof.json).
+- v20: source `ff7906fc82704b0ae7a7442b9aa60ece74917db1fc02c7fbba74ef81a4b63952`, native `8c0babebb4ec3f1b292b2537e13a14090f5f5b55dcbc4827d018803e9098f06b`, [proof](../.out/cpp-greenfield/candidates/next-v20-01b/proof.json).
 
 [Experiment / přesné vstupy](../.out/cpp-greenfield/v20-01-harness/next-v20-01b/experiment.json) · [Actual timing receipt](../.out/cpp-greenfield/v20-01-harness/next-v20-01b/timing/receipt.json) · [Raw analýza](../.out/cpp-greenfield/v20-01-harness/next-v20-01b/analysis.json) · [Všechny per-run statistiky](../.out/cpp-greenfield/v20-01-harness/presentation/next-v20-01b/per-run.csv) · [Všechna zhoršení](../.out/cpp-greenfield/v20-01-harness/presentation/next-v20-01b/regressions.csv) · [Úplná diagnostika](../.out/cpp-greenfield/v20-01-harness/presentation/next-v20-01b/diagnostics.json)
 
@@ -68,4 +68,10 @@ Měřicí okno 2026-11-17 02:22:14–02:36:27 UTC: AC napájení a 80 % baterie 
 
 Nezávislé kontroly: [aplikovaný zdroj a opravy lint](../.out/cpp-greenfield/v20-01-actual-source-review.md) · [měřicí runner](../.out/cpp-greenfield/v20-01-harness-source-review.md) · [konkrétní preflight, 83 307 kontrol bez chyby](../.out/cpp-greenfield/v20-01-experiment-preflight-review.md).
 
-[Nezávislé ověření skutečných výsledků a grafů: PASS](../.out/cpp-greenfield/v20-01-results-independent-review.md). V20-01 je přijatá pro další práci na samostatném enginu.
+[Nezávislé ověření skutečných výsledků a grafů: PASS](../.out/cpp-greenfield/v20-01-results-independent-review.md). V20 je přijatá pro další práci na samostatném enginu.
+
+Řada pokračuje normálně v20, v21, v22. Starší pracovní označení v20-01 a fyzické identifikátory ve frozen důkazech patří přijaté v20; historické binárky, protokol a měření se zpětně nepřejmenovávají. Aktuální úklid sjednocuje zdroj do engine-cpp a celou jeho přenosovou hranici do SKB2. Výše uvedená čísla zůstávají měřením svých přesných frozen artefaktů, nikoli automaticky nového buildu po tomto úklidu.
+
+Úklid v20 a normalizace hranice (2026-11-17): původní implementace C++ je z aktivního zdroje odstraněná, nová řada zůstává jediným `engine-cpp`. Audit v18 nepřinesl další potřebný produkční algoritmus; přenesl chybějící numerické, katalogové, Pattern a směrovací důkazy. Všechen C++ vstup i výstup používá SKB2. Chyby mají jeden explicitní uint32 kód a ploché reference; textové zprávy ani starý formát se nepřenášejí.
+
+Aktuální build prošel 2 483 TS testy, nativními scénáři, ASan/UBSan, lintem a kontrolou závislostí. C++ proti TS: **328 operací / 89 stop / 22 konstruktorových scénářů**, dále **4 200 úplných odpovědí a checkpointů / 4 204 nezávislých kontrol indexů** na čtyřech původních společných světech včetně 31 057 Itemů. Ultra a Conditions prošly po 120 tickách kontrolou živých cest; dalších 120 ticků s agregovaným profilováním zachovalo přesný hash událostí i checkpointu běžného Ultra světa. Přímý Node smoke ověřil odmítnutí platného JSON bez fallbacku, číselné chyby a stabilitu deseti vrácených bufferů. [Aktuální validace a její přesné artefakty](../.out/cpp-greenfield/retire-v18/validation.json) · [Audit a nezávislé review](../.out/cpp-greenfield/retire-v18/cleanup-independent-review.md). Tyto běhy dokazují správnost a integraci; nenahrazují výše uvedené měření latence.

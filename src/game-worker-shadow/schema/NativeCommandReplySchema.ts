@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CppErrorSchema } from "~/game-worker-shadow/schema/CppErrorSchema";
 import { RustErrorSchema } from "~/game-worker-shadow/schema/RustErrorSchema";
 
 /** Native values are diagnostic input until they exactly match the canonical TS projection. */
@@ -13,7 +14,10 @@ export const NativeCommandReplySchema = z.strictObject({
 		}),
 		z.strictObject({
 			kind: z.literal("error"),
-			error: RustErrorSchema,
+			error: z.union([
+				RustErrorSchema,
+				CppErrorSchema,
+			]),
 		}),
 	]),
 	coreMs: z.number().finite().nonnegative().optional(),

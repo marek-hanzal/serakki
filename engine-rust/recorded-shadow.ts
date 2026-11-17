@@ -5,10 +5,12 @@ import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import { CppErrorCode } from "~/game-worker-shadow/constant/CppErrorCode";
+import { CppErrorSchema } from "~/game-worker-shadow/schema/CppErrorSchema";
 import { RustErrorSchema } from "~/game-worker-shadow/schema/RustErrorSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
-import { nativeEngineFx } from "./native-engine";
+import { nativeBackend, nativeEngineFx } from "./native-engine";
 import {
 	OutcomeFixtureSchema,
 	runOutcomeTracesFx,
@@ -1341,19 +1343,17 @@ const runAdmissionFx = Effect.fn("runNumericAdmissionShadowFx")(function* (input
 				);
 				const native = yield* Effect.try(() =>
 					binding.createFn(
-						new TextEncoder().encode(
-							JSON.stringify({
-								config: readCoreGameConfigFn(config),
-								preferences: {
-									simpleMode: false,
-									cheats: false,
-								},
-								initial: {
-									kind: "restore",
-									checkpoint,
-								},
-							}),
-						),
+						binding.encodeFn({
+							config: readCoreGameConfigFn(config),
+							preferences: {
+								simpleMode: false,
+								cheats: false,
+							},
+							initial: {
+								kind: "restore",
+								checkpoint,
+							},
+						}),
 					),
 				).pipe(Effect.result);
 				assert.equal(
@@ -1364,9 +1364,7 @@ const runAdmissionFx = Effect.fn("runNumericAdmissionShadowFx")(function* (input
 				if (Result.isSuccess(native)) {
 					try {
 						assert.ok(Result.isSuccess(reference));
-						const raw: unknown = JSON.parse(
-							new TextDecoder().decode(native.success.snapshot()),
-						);
+						const raw: unknown = binding.decodeFn(native.success.snapshot());
 						assert.deepEqual(
 							raw,
 							wireFn(reference.success),
@@ -1376,9 +1374,72 @@ const runAdmissionFx = Effect.fn("runNumericAdmissionShadowFx")(function* (input
 						native.success.free();
 					}
 				} else {
-					assert.ok(native.failure.cause instanceof Error);
-					const error = RustErrorSchema.parse(JSON.parse(native.failure.cause.message));
-					if (
+					const cause = native.failure.cause;
+					assert.ok(cause instanceof Error);
+					const raw = match(nativeBackend)
+						.with("cpp", () => {
+							const bytes: unknown = Object.getOwnPropertyDescriptor(
+								cause,
+								"nativeError",
+							)?.value;
+							assert.ok(
+								bytes instanceof Uint8Array,
+								"C++ admission failure omitted its binary detail",
+							);
+							return binding.decodeFn(bytes);
+						})
+						.with("rust", () => JSON.parse(cause.message))
+						.exhaustive();
+					const error =
+						nativeBackend === "cpp"
+							? CppErrorSchema.parse(raw)
+							: RustErrorSchema.parse(raw);
+					if (nativeBackend === "cpp") {
+						assert.ok(Result.isFailure(reference));
+						const expected = match(candidate.name)
+							.with("missing-item-definition", () => ({
+								code: CppErrorCode.ItemNotFoundError,
+								itemUid: 4000000000,
+							}))
+							.with("foreign-counter", () => {
+								assert.ok(
+									isMatching(
+										{
+											_tag: "RuntimeInvalidError",
+											result: P.unknown,
+										},
+										reference.failure,
+									),
+								);
+								return {
+									code: CppErrorCode.RuntimeInvalidError,
+									result: wireFn(reference.failure.result),
+								};
+							})
+							.with(
+								"atmosphere-zero-duration",
+								"atmosphere-completed-transition",
+								() => ({
+									code: CppErrorCode.RuntimeInvalidError,
+									result: {
+										issues: [
+											{
+												type: "atmosphere:state",
+												space: 1,
+											},
+										],
+									},
+								}),
+							)
+							.otherwise(() => ({
+								code: CppErrorCode.InvalidRuntime,
+							}));
+						assert.deepEqual(
+							error,
+							expected,
+							`${candidate.name}: complete coded admission`,
+						);
+					} else if (
 						candidate.name.startsWith("counter-") ||
 						candidate.name.startsWith("atmosphere-") ||
 						candidate.name === "null-counters" ||

@@ -11,15 +11,20 @@ The renderer, client protocol, admission, persistence and presentation remain TS
 | Exact accepted child intent | [GameWorkerShadowIntentFx](context/GameWorkerShadowIntentFx.ts) |
 | Numeric functional Config without authored text or resources | [readCoreGameConfigFn](../game-config/fn/readCoreGameConfigFn.ts) |
 | Strict hot reply envelope | [NativeCommandReplySchema](schema/NativeCommandReplySchema.ts) |
+| C++ numeric error identities and flat references | [CppErrorCode](constant/CppErrorCode.ts), [CppErrorSchema](schema/CppErrorSchema.ts) |
 | Captured terminal Item and command receipt projections | [fromRuntimeItemFn](../game-persistence/fn/fromRuntimeItemFn.ts), [readNativeMutationResultFn](fn/readNativeMutationResultFn.ts) |
 | Ordered byte exchange and timeout | [createNativeRustShadowTransportFx](fx/createNativeRustShadowTransportFx.ts) |
-| Exact staged Node-API capability | [loadNativeGameEngineFx](fx/loadNativeGameEngineFx.ts) |
+| Exact staged Node-API and once-selected wire capability | [loadNativeGameEngineFx](fx/loadNativeGameEngineFx.ts) |
 | Native process and addon lifetime | [rust-shadow utility](../../electron/utility/rust-shadow.ts), [registerRustShadowIpcFx](../../electron/main/registerRustShadowIpcFx.ts) |
 | Original write lock and optional observer | [makeRuntimeStoreFx](../game-runtime/fx/makeRuntimeStoreFx.ts) |
 
-Both native modules expose only `NativeEngine(Uint8Array)`, `command(bytes)`,
-`snapshot()`, `diagnostics()` and `free()`. Payloads are UTF-8 JSON with numeric
-project UIDs and session identities. The native callback borrows its input during
+Both native modules expose `NativeEngine(Uint8Array)`, `command(bytes)`,
+`snapshot()`, `diagnostics()` and `free()`. Rust payloads are UTF-8 JSON; C++ declares `serakki-binary-2` and uses SKB2 for
+all inputs, replies, snapshots and diagnostics. C++ errors carry a stable uint32
+code and flat references, without human messages or domain wrappers. Rust retains
+its independent JSON error contract. The loaded capability chooses
+exactly one codec; malformed bytes fail without sniffing or fallback. Both retain
+numeric project UIDs and session identities. The native callback borrows its input during
 the synchronous call; every returned byte view owns an independent JS copy.
 The diagnostic MessagePort exchange uses structured cloning; it makes no
 zero-copy claim. Its command receipt and explicit checkpoint remain separate

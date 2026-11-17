@@ -1,235 +1,382 @@
-#include "engine_profile/service/engine_profile.hpp"
-#include "game_runtime/service/runtime_state.hpp"
-#include "runtime_memory/service/paged_array.hpp"
-#include "runtime_memory/service/receipt_store.hpp"
+#include "world_memory/service/page_store.hpp"
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
-#include <memory>
+#include <limits>
+#include <memory_resource>
+#include <new>
+#include <optional>
 #include <stdexcept>
 #include <vector>
 
 namespace {
+using namespace serakki;
 void require(bool condition, const char *message) {
-    if (!condition) {
+    if (!condition)
         throw std::runtime_error(message);
+}
+struct Row {
+    std::uint32_t slot = std::numeric_limits<std::uint32_t>::max();
+    std::int64_t value = 0;
+};
+class Upstream final : public std::pmr::memory_resource {
+  public:
+    bool reject = false;
+    std::optional<std::size_t> allocations_left;
+    std::size_t live_bytes = 0;
+
+  private:
+    void *do_allocate(std::size_t bytes, std::size_t alignment) override {
+        if (reject || (allocations_left && *allocations_left == 0))
+            throw std::bad_alloc{};
+        if (allocations_left)
+            --*allocations_left;
+        auto *memory = std::pmr::new_delete_resource()->allocate(bytes, alignment);
+        live_bytes += bytes;
+        return memory;
     }
+    void do_deallocate(void *memory, std::size_t bytes, std::size_t alignment) override {
+        live_bytes -= bytes;
+        std::pmr::new_delete_resource()->deallocate(memory, bytes, alignment);
+    }
+    bool do_is_equal(const std::pmr::memory_resource &other) const noexcept override {
+        return this == &other;
+    }
+};
+
+void lazy_defaults_and_column_movement() {
+    PageStore store;
+    std::vector<Column<Row>> columns;
+    columns.emplace_back(store);
+    columns.front().write(129) = {7, 19};
+    for (std::size_t index = 0; index < 12; ++index)
+        columns.emplace_back(store);
+    const auto before = store.diagnostics();
+    require(before.current_pages == 1 && columns.front().at(129).value == 19,
+            "Column movement lost its stable current directory");
+    for (const auto &column : columns)
+        require(column.at(1'000'000).slot == std::numeric_limits<std::uint32_t>::max(),
+                "An absent lazy page lost the domain's nonzero default");
+    require(store.diagnostics().allocation_requests == before.allocation_requests &&
+                store.diagnostics().current_pages == 1,
+            "Reading untouched columns materialized pages or capacity");
+    {
+        ReadFence fence(store);
+        columns.front().write(0) = {8, 23};
+        require(columns.front().at(0).value == 23 &&
+                    columns.front().at(0, fence).slot ==
+                        std::numeric_limits<std::uint32_t>::max() &&
+                    columns.front().at(129, fence).value == 19,
+                "A page born after a fence appeared in its earlier observation");
+    }
+    require(store.diagnostics().live_pages == 2,
+            "Closing a birth fence retained an unnecessary historical page");
 }
 
-struct Item {
-    std::uint32_t identity;
-    std::int32_t counter;
-};
+void nested_scope_ownership() {
+    PageStore store;
+    Column<std::uint64_t> values(store);
+    Column<Row> newborn(store);
+    values.write(0) = 10;
+    {
+        UndoScope outer(store);
+        {
+            UndoScope child(store);
+            values.write(0) = 20;
+            child.commit();
+        }
+        require(values.at(0) == 20 && values.before(0, outer) == 10,
+                "A child-only write did not retain its ancestor's exact before-image");
+        {
+            UndoScope child(store);
+            values.write(0) = 30;
+            newborn.write(512) = {9, 41};
+        }
+        require(values.at(0) == 20 && newborn.at(512).value == 0 &&
+                    store.diagnostics().current_pages == 1,
+                "Rejected nested work leaked values or a newly created page");
+        const auto allocations = store.diagnostics().allocation_requests;
+        outer.rollback();
+        require(values.at(0) == 10 && store.diagnostics().allocation_requests == allocations,
+                "Outer rollback allocated or lost the original before-image");
+    }
+    {
+        ReadFence fence(store);
+        {
+            UndoScope rejected(store);
+            values.write(0) = 70;
+        }
+        values.write(0) = 80;
+        require(values.at(0, fence) == 10 && values.at(0) == 80,
+                "A fence surviving rollback observed a later in-place mutation");
+    }
+    require(store.diagnostics().current_pages == 1 && store.diagnostics().live_pages == 1,
+            "Completed scopes retained an intermediate page version");
+}
+
+void coherent_payload_and_indexes() {
+    PageStore store;
+    Column<std::uint64_t> identity(store), revision(store), hold(store);
+    Column<std::uint32_t> generation(store), membership(store), grid(store), order(store);
+    Column<Row> location(store);
+    identity.write(3) = 100;
+    revision.write(3) = 101;
+    generation.write(3) = 4;
+    membership.write(100) = 3;
+    grid.write(9) = 3;
+    order.write(0) = 3;
+    location.write(3) = {2, 9};
+    {
+        ReadFence fence(store);
+        {
+            UndoScope scope(store);
+            identity.write(3) = 200;
+            revision.write(3) = 201;
+            hold.write(3) = 202;
+            generation.write(3) = 5;
+            membership.write(100) = 99;
+            grid.write(9) = 99;
+            order.write(0) = 99;
+            location.write(3) = {7, 11};
+            scope.commit();
+        }
+        require(identity.at(3, fence) == 100 && revision.at(3, fence) == 101 &&
+                    hold.at(3, fence) == 0 && generation.at(3, fence) == 4 &&
+                    membership.at(100, fence) == 3 && grid.at(9, fence) == 3 &&
+                    order.at(0, fence) == 3 && location.at(3, fence).slot == 2 &&
+                    identity.at(3) == 200 && generation.at(3) == 5,
+                "One observation mixed current payload, generation, order or grid membership");
+    }
+    PageStore foreign;
+    ReadFence foreign_fence(foreign);
+    bool refused = false;
+    try {
+        static_cast<void>(identity.at(3, foreign_fence));
+    } catch (const std::invalid_argument &) {
+        refused = true;
+    }
+    require(refused, "A foreign World fence selected unrelated page metadata");
+}
+
+void overflow_lanes_and_generation_reuse() {
+    PageStore store;
+    Column<std::uint64_t> values(store);
+    values.write(0) = 0;
+    std::array<std::optional<ReadFence>, 12> fences;
+    for (std::size_t index = 0; index < fences.size(); ++index) {
+        fences[index].emplace(store);
+        values.write(0) = index + 1;
+    }
+    for (std::size_t index = 0; index < fences.size(); ++index) {
+        const auto &fence = fences[index];
+        if (!fence)
+            throw std::runtime_error("Expected a live overflow observation guard");
+        require(values.at(0, *fence) == index,
+                "An overflow guard lost its own directly indexed page version");
+    }
+    for (auto index = fences.size(); index != 0; --index) {
+        const auto allocations = store.diagnostics().allocation_requests;
+        fences[index - 1].reset();
+        require(store.diagnostics().allocation_requests == allocations,
+                "Read-fence close allocated while releasing touched pages");
+    }
+    const auto lanes = store.diagnostics().guard_lanes;
+    {
+        ReadFence reused(store);
+        values.write(0) = 99;
+        require(values.at(0, reused) == 12 && store.diagnostics().guard_lanes == lanes,
+                "A recycled guard lane selected a stale generation or kept growing");
+    }
+    require(store.diagnostics().live_pages == 1,
+            "Closed overflow lanes retained their saved page ownership");
+}
+
+void long_replay_has_no_version_history() {
+    PageStore store;
+    Column<std::uint64_t> values(store);
+    values.write(0) = 0;
+    {
+        UndoScope command(store);
+        std::uint64_t expected = 0;
+        for (std::uint64_t step = 1; step <= 6000; ++step) {
+            ReadFence observation(store);
+            const auto previous = values.at(0);
+            {
+                UndoScope attempt(store);
+                values.write(0) = step;
+                const auto allocations = store.diagnostics().allocation_requests;
+                if ((step & 1U) != 0) {
+                    attempt.commit();
+                    expected = step;
+                } else {
+                    attempt.rollback();
+                }
+                require(store.diagnostics().allocation_requests == allocations,
+                        "Nested replay settlement allocated during commit/rollback");
+            }
+            require(values.at(0, observation) == previous && values.at(0) == expected &&
+                        values.before(0, command) == 0,
+                    "Replay lost its outer before-image or operation-local observation");
+            require(store.diagnostics().live_pages <= 3 &&
+                        store.diagnostics().peak_live_pages <= 3 &&
+                        store.diagnostics().page_keys == 1 && store.diagnostics().guard_lanes == 3,
+                    "Replay retained per-step history instead of active ownership only");
+        }
+        command.commit();
+    }
+    require(values.at(0) == 5999 && store.diagnostics().live_pages == 1 &&
+                store.diagnostics().active_guards == 0,
+            "Long replay settlement retained intermediate pages or guard slots");
+}
+
+void live_capabilities_survive_page_and_lane_growth() {
+    PageStore store;
+    Column<Row> values(store);
+    values.write(0) = {4, 10};
+    std::array<std::optional<ReadFence>, 12> fences;
+    for (auto &fence : fences)
+        fence.emplace(store);
+    std::vector<Column<Row>> late_columns;
+    for (std::size_t index = 1; index <= 160; ++index) {
+        values.write(index * 64) = {7, static_cast<std::int64_t>(index)};
+        if (index % 10 == 0) {
+            late_columns.emplace_back(store);
+            late_columns.back().write(0) = {8, 90};
+        }
+    }
+    values.write(0) = {5, 20};
+    for (const auto &fence : fences) {
+        if (!fence)
+            throw std::runtime_error("Expected a live growing observation");
+        require(values.at(0, *fence).value == 10 &&
+                    values.at(std::size_t{160} * 64, *fence).slot ==
+                        std::numeric_limits<std::uint32_t>::max() &&
+                    late_columns.front().at(0, *fence).slot ==
+                        std::numeric_limits<std::uint32_t>::max(),
+                "Page-key, saved-table or moved-Column growth invalidated a live capability");
+    }
+    for (auto index = fences.size(); index != 0; --index)
+        fences[index - 1].reset();
+    // Page births while all lanes are free must preserve a later warm open's
+    // direct addressing contract, including the previously deepest lanes.
+    for (std::size_t index = 161; index <= 320; ++index)
+        values.write(index * 64) = {9, static_cast<std::int64_t>(index)};
+    const auto allocations = store.diagnostics().allocation_requests;
+    for (auto &fence : fences)
+        fence.emplace(store);
+    require(store.diagnostics().allocation_requests == allocations,
+            "Reopening retained guard lanes allocated after later page births");
+    values.write(std::size_t{320} * 64) = {10, 900};
+    for (const auto &fence : fences) {
+        if (!fence)
+            throw std::runtime_error("Expected a live reused observation");
+        require(values.at(std::size_t{320} * 64, *fence).value == 320,
+                "A free lane missed a later page birth or selected stale Saved ownership");
+    }
+    for (auto index = fences.size(); index != 0; --index)
+        fences[index - 1].reset();
+    require(store.diagnostics().live_pages == store.diagnostics().current_pages,
+            "Growing and reused guard tables retained closed historical pages");
+}
+
+void failed_new_page_addressability_keeps_all_guard_owners_valid() {
+    bool observed_failure = false;
+    for (std::size_t budget = 0; budget < 4; ++budget) {
+        Upstream upstream;
+        {
+            PageStore store(&upstream);
+            Column<std::uint64_t, 1> values(store);
+            for (std::size_t index = 0; index < 1024; ++index)
+                values.write(index) = index + 1;
+            UndoScope outer(store);
+            {
+                ReadFence fence(store);
+                {
+                    UndoScope child(store);
+                    upstream.allocations_left = budget;
+                    bool failed = false;
+                    try {
+                        values.write(1024) = 99;
+                    } catch (const std::bad_alloc &) {
+                        failed = true;
+                        observed_failure = true;
+                    }
+                    upstream.allocations_left.reset();
+                    require(
+                        (failed ? values.at(1024) == 0 : values.at(1024) == 99) &&
+                            values.at(1024, fence) == 0 && values.before(1024, outer) == 0 &&
+                            values.at(1023, fence) == 1024,
+                        "Failed page-address preparation published partial values or guard edges");
+                    const auto allocations = store.diagnostics().allocation_requests;
+                    child.rollback();
+                    require(values.at(1024) == 0 &&
+                                store.diagnostics().allocation_requests == allocations,
+                            "Partial page-address acquisition broke nonallocating child rollback");
+                }
+                values.write(1024) = 41;
+                require(values.at(1024, fence) == 0 && values.before(1024, outer) == 0,
+                        "Retry after addressability failure forgot a saved-null before-image");
+            }
+            const auto allocations = store.diagnostics().allocation_requests;
+            outer.rollback();
+            require(values.at(1024) == 0 && values.at(1023) == 1024 &&
+                        store.diagnostics().current_pages == 1024 &&
+                        store.diagnostics().allocation_requests == allocations,
+                    "Addressability failure prevented exact nonallocating ancestor rollback");
+            UndoScope reused(store);
+            bool expired_refused = false;
+            try {
+                static_cast<void>(values.before(1023, outer));
+            } catch (const std::invalid_argument &) {
+                expired_refused = true;
+            }
+            require(expired_refused,
+                    "A closed scope became readable after its lane was reused by another guard");
+            reused.commit();
+        }
+        require(upstream.live_bytes == 0,
+                "Failed or reused guard address tables retained upstream ownership");
+    }
+    require(observed_failure, "The bounded allocation-failure scenario did not reach its fault");
+}
+
+void failure_keeps_enclosing_rollback_available() {
+    Upstream upstream;
+    {
+        PageStore store(&upstream);
+        Column<std::uint64_t> values(store);
+        Column<std::uint32_t, 1U << 20U> large(store);
+        values.write(0) = 7;
+        UndoScope scope(store);
+        values.write(0) = 8;
+        upstream.reject = true;
+        bool failed = false;
+        try {
+            large.write(0) = 1;
+        } catch (const std::bad_alloc &) {
+            failed = true;
+        }
+        upstream.reject = false;
+        require(failed && values.at(0) == 8 && large.at(0) == 0,
+                "Failed page acquisition published a partial value");
+        const auto allocations = store.diagnostics().allocation_requests;
+        scope.rollback();
+        require(values.at(0) == 7 && large.at(0) == 0 && store.diagnostics().current_pages == 1 &&
+                    store.diagnostics().allocation_requests == allocations,
+                "Allocation failure prevented nonallocating enclosing rollback");
+    }
+    require(upstream.live_bytes == 0, "Retired PageStore retained upstream allocations");
+}
 } // namespace
 
 void run_memory_tests() {
-    serakki::CountingMemoryResource upstream;
-    {
-        auto memory = std::make_shared<serakki::RuntimeMemory>(&upstream);
-        {
-            constexpr std::uint32_t population = 600;
-            serakki::PagedArray<Item, 8> world(memory);
-            for (std::uint32_t index = 0; index < population; ++index) {
-                world.push_back({index, 1});
-            }
-            const auto original = world;
-            {
-                auto outer = world;
-                outer.set(0, {0, 5});
-                auto rejected = outer;
-                rejected.set(0, {0, 99});
-                rejected.push_back({population, 99});
-                require(outer.at(0).counter == 5 && outer.size() == population,
-                        "Rejected nested writes escaped to their parent");
-                world = outer;
-                outer.set(0, {0, 6});
-                require(world.at(0).counter == 5,
-                        "Copy assignment shared subsequent mutable writes");
-            }
-            require(original.at(0).counter == 1 && world.at(0).counter == 5,
-                    "Published write mutated a retained predecessor");
-            world.push_back(world.at(0));
-            require(world.at(population).counter == 5, "Aliased append lost its captured value");
-            world.pop_back();
-
-            {
-                auto shifted = world;
-                std::vector<Item> expected;
-                expected.reserve(world.size());
-                for (std::size_t index = 0; index < world.size(); ++index)
-                    expected.push_back(world.at(index));
-                for (const auto index : std::array<std::size_t, 3>{7, 255, 511}) {
-                    shifted.erase_at(index);
-                    expected.erase(expected.begin() + static_cast<std::ptrdiff_t>(index));
-                }
-                require(shifted.size() == expected.size() && world.size() == population,
-                        "Cross-Page erasure changed a retained population");
-                for (std::size_t index = 0; index < expected.size(); ++index)
-                    require(shifted.at(index).identity == expected[index].identity &&
-                                shifted.at(index).counter == expected[index].counter &&
-                                world.at(index).identity == index,
-                            "Cross-Branch erasure lost stable order or mutated its predecessor");
-            }
-
-            // Rejected drafts touch distant directory branches while the original stays alive.
-            // A leak or failure to recycle would keep increasing upstream allocations.
-            const auto churn = [&world](std::uint32_t attempts) {
-                for (std::uint32_t index = 0; index < attempts; ++index) {
-                    auto rejected = world;
-                    rejected.set(0, {0, static_cast<std::int32_t>(index)});
-                    rejected.set(population - 1,
-                                 {population - 1, static_cast<std::int32_t>(index)});
-                    rejected.push_back({index, 0});
-                    require(world.size() == population && world.at(0).counter == 5 &&
-                                world.at(population - 1).counter == 1,
-                            "Repeated rollback changed canonical values");
-                }
-            };
-            churn(512);
-            const auto warmed_allocations = memory->upstream().allocations;
-            const auto warmed_bytes = memory->upstream().live_bytes;
-            churn(10000);
-            require(memory->upstream().allocations == warmed_allocations &&
-                        memory->upstream().live_bytes == warmed_bytes,
-                    "Warmed rollback workload continued allocating upstream memory");
-        }
-        require(memory->requests().live_bytes == 0, "Retired snapshots retain logical allocations");
-    }
-    require(upstream.counters().live_bytes == 0, "Retired session retains pooled heap memory");
-
-    {
-        auto memory = std::make_shared<serakki::RuntimeMemory>();
-        {
-            serakki::PagedArray<std::shared_ptr<std::uint32_t>, 1> handles(memory);
-            for (std::uint32_t index = 0; index < 32; ++index)
-                handles.push_back(std::make_shared<std::uint32_t>(index));
-            const auto small = handles;
-            for (std::uint32_t index = 32; index < 65; ++index)
-                handles.push_back(std::make_shared<std::uint32_t>(index));
-            handles.prepare_write(31);
-            handles.set(31, std::make_shared<std::uint32_t>(310));
-            require(small.size() == 32 && *small.at(31) == 31 && *handles.at(31) == 310,
-                    "Directory promotion corrupted a retained small predecessor");
-            const auto retained = handles;
-            // A shared directory can hide a pointee owner until the addressed path detaches.
-            handles.prepare_write(32);
-            require(handles.at(32).use_count() > 1,
-                    "Write preparation hid a retained pointee owner");
-            auto replacement = std::make_shared<std::uint32_t>(*handles.at(32));
-            handles.set(32, replacement);
-            *replacement = 999;
-            require(*retained.at(32) == 32 && *handles.at(32) == 999,
-                    "Detached owning handle mutated a retained predecessor");
-            {
-                auto shifted = retained;
-                shifted.erase_at(31);
-                for (std::size_t index = 0; index < shifted.size(); ++index)
-                    require(shifted.at(index) == retained.at(index < 31 ? index : index + 1),
-                            "Page1 erasure changed an owning value across directory branches");
-                const auto before_erase = shifted;
-                shifted.erase_at(0);
-                shifted.erase_at(shifted.size() - 1);
-                require(*shifted.at(0) == 1 && *shifted.at(shifted.size() - 1) == 63 &&
-                            *before_erase.at(0) == 0 && *before_erase.at(63) == 64 &&
-                            *retained.at(31) == 310,
-                        "Owning erasure released or moved a retained snapshot value");
-            }
-            const auto before_tail = handles;
-            while (handles.size() > 31)
-                handles.pop_back();
-            handles.push_back(handles.at(0));
-            handles.push_back(std::make_shared<std::uint32_t>(700));
-            require(handles.size() == 33 && *handles.at(31) == 0 && *handles.at(32) == 700 &&
-                        before_tail.size() == 65 && *before_tail.at(32) == 999 &&
-                        *retained.at(32) == 32,
-                    "Directory retirement/regrowth corrupted a retained owning value");
-            while (handles.size() != 0)
-                handles.pop_back();
-            handles.push_back(std::make_shared<std::uint32_t>(901));
-            require(handles.size() == 1 && *handles.at(0) == 901 && before_tail.size() == 65 &&
-                        *before_tail.at(32) == 999 && *small.at(31) == 31,
-                    "Large-to-empty reuse corrupted a retained directory");
-        }
-        require(memory->requests().live_bytes == 0,
-                "Retired directory branches retained owning payload storage");
-    }
-
-    {
-        auto memory = std::make_shared<serakki::RuntimeMemory>();
-        serakki::PagedArray<std::shared_ptr<std::uint32_t>, 8> handles(memory);
-        for (std::uint32_t index = 0; index < 265; ++index)
-            handles.push_back(std::make_shared<std::uint32_t>(index));
-        const std::weak_ptr retired = handles.at(3);
-        {
-            const auto retained = handles;
-            handles.erase_at(3);
-            for (std::size_t index = 0; index < handles.size(); ++index)
-                require(handles.at(index) == retained.at(index < 3 ? index : index + 1),
-                        "In-Page owning shift changed canonical values or snapshot ownership");
-            require(handles.find_index(retained.at(264)) == 263 &&
-                        !handles.find_index(std::shared_ptr<std::uint32_t>{}),
-                    "Handle search lost a partial tail or searched beyond live population");
-            handles.erase_at(255);
-            handles.erase_at(handles.size() - 1);
-            require(*retained.at(3) == 3 && !retired.expired() &&
-                        *handles.at(handles.size() - 1) == 263,
-                    "Cross-Branch owning erase corrupted a pinned parent or the tail");
-        }
-        require(retired.expired(), "Erased owning payload survived in a hidden tail slot");
-    }
-
-    {
-        auto memory = std::make_shared<serakki::RuntimeMemory>();
-        serakki::ReceiptStore<std::uint32_t> receipts(memory);
-        const std::array<std::uint32_t, 3> first_values{1, 2, 3};
-        const std::array<std::uint32_t, 2> tail_values{4, 5};
-        const std::array<std::uint32_t, 2> next_values{6, 7};
-        const auto first = receipts.allocate(first_values);
-        const auto tail = receipts.allocate(tail_values);
-        const auto retained = receipts;
-        receipts.release(first);
-        const auto reused = receipts.allocate(next_values);
-        require(reused.begin == first.begin && receipts.at(reused.begin) == 6 &&
-                    retained.at(first.begin) == 1 && retained.live_size() == 5,
-                "Receipt reuse corrupted a retained predecessor");
-        receipts.release(reused);
-        receipts.release(tail);
-        require(receipts.size() == 0 && receipts.live_size() == 0,
-                "Adjacent retired receipt ranges did not reclaim their tail");
-        const auto churn = [&] {
-            for (int repeat = 0; repeat < 2000; ++repeat) {
-                const auto range = receipts.allocate(first_values);
-                receipts.release(range);
-            }
-        };
-        churn();
-        const auto allocations = memory->upstream().allocations;
-        churn();
-        require(memory->upstream().allocations == allocations,
-                "Warmed receipt creation/retirement kept growing its upstream pool");
-    }
-
-    // A snapshot explicitly retains its memory owner after its creating scope retires.
-    auto surviving = [] {
-        auto memory = std::make_shared<serakki::RuntimeMemory>();
-        serakki::PagedArray<Item> result(memory);
-        result.push_back({1, 7});
-        return result;
-    }();
-    require(surviving.at(0).counter == 7, "Snapshot lost its retired session's memory owner");
-
-    auto profile_memory = std::make_shared<serakki::RuntimeMemory>();
-    serakki::EngineProfile profile(profile_memory, serakki::ProfileLevel::trace, 2);
-    const auto trace_allocations = profile_memory->upstream().allocations;
-    profile.record(serakki::ProfileOperation::move, 1, 5, 10, 100);
-    profile.record(serakki::ProfileOperation::move, 2, 6, 20, 200);
-    profile.record(serakki::ProfileOperation::move, 3, 7, 30, 300);
-    const auto trace = profile.records();
-    require(trace.first.size() + trace.second.size() == 2 && trace.first.front().tick == 2 &&
-                trace.second.front().tick == 3 && profile.overwritten_records() == 1,
-            "Bounded profile lost chronological order or hid dropped records");
-    const auto &movement = profile.operation(serakki::ProfileOperation::move);
-    require(movement.calls == 3 && movement.elapsed_ns == 60 && movement.work_units == 600 &&
-                profile_memory->upstream().allocations == trace_allocations,
-            "Profile attribution or preallocated recording is incorrect");
+    lazy_defaults_and_column_movement();
+    nested_scope_ownership();
+    coherent_payload_and_indexes();
+    overflow_lanes_and_generation_reuse();
+    long_replay_has_no_version_history();
+    live_capabilities_survive_page_and_lane_growth();
+    failed_new_page_addressability_keeps_all_guard_owners_valid();
+    failure_keeps_enclosing_rollback_available();
 }

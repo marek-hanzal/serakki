@@ -1,46 +1,59 @@
+#include <cstdio>
 #include <exception>
-#include <iostream>
 
 void run_memory_tests();
-void run_spatial_tests();
-void run_numeric_random_tests();
-void run_identity_tests();
+void run_numeric_tests();
+void run_catalog_tests();
+void run_world_tests();
+void run_receipt_tests();
 void run_condition_tests();
-void run_persistence_tests();
-void run_prepared_program_tests();
-void run_runtime_tests();
-void run_interaction_tests();
-void run_host_tests();
-void run_output_tests();
+void run_wire_tests();
+void run_admission_tests();
+void run_import_tests();
+void run_outcome_tests();
+void run_production_tests();
+void run_construction_tests();
+void run_movement_tests();
+void run_outcome_application_tests();
+void run_simulation_tests();
 
 int main() {
     try {
-        std::cerr << "[C++] memory and receipt ownership\n";
+        std::fputs("[engine-cpp] scoped page ownership\n", stderr);
         run_memory_tests();
-        std::cerr << "[C++] movement and material allocation\n";
-        run_spatial_tests();
-        std::cerr << "[C++] numeric admission and random streams\n";
-        run_numeric_random_tests();
-        std::cerr << "[C++] numeric identities and exhaustion\n";
-        run_identity_tests();
-        std::cerr << "[C++] prepared Conditions\n";
+        std::fputs("[engine-cpp] canonical numeric and random boundaries\n", stderr);
+        run_numeric_tests();
+        std::fputs("[engine-cpp] immutable catalogue admission\n", stderr);
+        run_catalog_tests();
+        std::fputs("[engine-cpp] closed World mutation and rollback\n", stderr);
+        run_world_tests();
+        std::fputs("[engine-cpp] scoped stable receipt storage\n", stderr);
+        run_receipt_tests();
+        std::fputs("[engine-cpp] compiled pinned Condition facts\n", stderr);
         run_condition_tests();
-        std::cerr << "[C++] persistence admission and terminal receipts\n";
-        run_persistence_tests();
-        std::cerr << "[C++] prepared gameplay programs\n";
-        run_prepared_program_tests();
-        std::cerr << "[C++] atomic publication and slot retirement\n";
-        run_runtime_tests();
-        std::cerr << "[C++] movement and interaction control\n";
-        run_interaction_tests();
-        std::cerr << "[C++] numeric host admission\n";
-        run_host_tests();
-        std::cerr << "[C++] canonical output and native value boundaries\n";
-        run_output_tests();
-        std::cout << "C++ numeric runtime scenarios passed\n";
+        std::fputs("[engine-cpp] numeric byte ingress and output ownership\n", stderr);
+        run_wire_tests();
+        std::fputs("[engine-cpp] complete checked ingress and restore\n", stderr);
+        run_admission_tests();
+        run_import_tests();
+        std::fputs("[engine-cpp] selected plans and deterministic material payment\n", stderr);
+        run_outcome_tests();
+        run_production_tests();
+        std::fputs("[engine-cpp] provisional construction and reset settlement\n", stderr);
+        run_construction_tests();
+        std::fputs("[engine-cpp] routing and atomic interactions\n", stderr);
+        run_movement_tests();
+        std::fputs("[engine-cpp] closed Outcome application and lifetime succession\n", stderr);
+        run_outcome_application_tests();
+        std::fputs("[engine-cpp] due-only fixed-step credit and birth cohorts\n", stderr);
+        run_simulation_tests();
+        std::puts("C++ engine ownership scenarios passed");
         return 0;
     } catch (const std::exception &error) {
-        std::cerr << error.what() << '\n';
+        std::fprintf(stderr, "%s\n", error.what());
+        return 1;
+    } catch (...) {
+        std::fputs("Unknown C++ engine scenario failure\n", stderr);
         return 1;
     }
 }

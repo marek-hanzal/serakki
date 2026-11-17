@@ -60,7 +60,7 @@ closure. Existing `benchmark/engine.md` timings remain historical and are not a
 measurement of this current workload. Run the benchmark explicitly before making
 new performance claims.
 
-The paired native benchmark freezes one complete post-paid-setup `{ sequence, identityCursor, random, state }` checkpoint. Every backend restores it exactly; no separate revision map, identity tape, namespace or seed reset exists. Native calls use owned `Uint8Array` JSON bytes and the shared functional Config projection. A separate preflight compares every complete checkpoint and ordered reply before timing. Command and explicit-snapshot runs report their whole-call costs separately from TS advance/native `coreMs`; they do not claim identical internal timer boundaries.
+The paired native benchmark freezes one complete post-paid-setup `{ sequence, identityCursor, random, state }` checkpoint. Every backend restores it exactly; no separate revision map, identity tape, namespace or seed reset exists. Native calls use owned `Uint8Array` bytes (C++ SKB2 in both directions, Rust JSON) and the shared functional Config projection. A separate preflight compares every complete checkpoint and ordered reply before timing. Command and explicit-snapshot runs report their whole-call costs separately from TS advance/native `coreMs`; they do not claim identical internal timer boundaries.
 
 Use `argc benchmark` with no arguments. Only `benchmark/engine.md` is generated
 and tracked by explicit user request; raw JSON, timings and logs stay in `.out/`.
@@ -94,9 +94,9 @@ matching dSYM/LTO files and the minified `engine-rust/benchmark-kernel.ts` runne
 It does not build or time Rust/TypeScript. `argc cpp-profile <run> --mode
 timing|witness|aggregate|time|counters --steps 100` advances 20 warmup and 100
 measured steps, sequentially across every Board. Timing measures native `coreMs`
-and the command plus UTF-8/JSON decode separately; assertions and event census
+and the command plus its selected binary decode separately; assertions and event census
 stay outside both timers. Witness snapshots every step, aggregate enables
-inclusive operation clocks, time records native Time Profiler stacks, and
+command-only aggregate clocks, time records native Time Profiler stacks, and
 counters requests the installed CPU Counters template. Availability and actual
 hardware-counter coverage must be checked from the recording.
 All observations and symbolization stay in `.out/`; only `benchmark/engine.md`

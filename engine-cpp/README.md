@@ -1,366 +1,333 @@
 # Serakki C++ engine
 
-This independent C++23 engine follows the shared TypeScript/native Rust gameplay
-contract: numeric project UIDs, separate session identities, one world RNG and
-sequential all-room steps. Differential proofs cover 328 operations and 4,200
-world steps. [The performance report](../benchmark/engine.md) records the exact
-parity, safety and host-validation scope, accepted/rejected measurements and
-remaining platform limits.
+The canonical C++23 implementation owns one private World, scoped page
+transactions, compiled execution and work-driven indexes. Marek's 2026-11-17
+retirement decision replaces the previous C++ implementation with this lineage.
+Versions continue normally as v20, v21, v22. Historical frozen sources and results
+remain under `.out/` and in Git; they are not selectable live implementations.
+The single performance report is [`benchmark/engine.md`](../benchmark/engine.md).
 
-## Approved scope and ownership
+`argc cpp-setup` prepares the shared pinned compiler and the Boost 1.92.0 headers
+declared in [`dependencies.json`](dependencies.json). It verifies the official
+archive checksum and retains only the dependency closure of the two declared
+Unordered headers for macOS arm64 C++23 release and ASan/UBSan builds, with the
+Boost Software License, under `.out/engine-cpp/dependencies/boost-1.92.0/`.
+`--archive <path>` reuses a local archive with the same checksum verification.
+Builds require this preparation and verify every retained header and preparation
+input before and after compilation; they never use a system Boost installation.
 
-Marek's 2026-11-14 decision authorizes the existing flat semantic ownership in
-C++: `src/<domain>/<kind>/<snake_case>.hpp/.cpp`. Native structs, classes, methods,
-RAII, exceptions at admission boundaries and closed result variants retain C++
-grammar. There is no Effect interpreter, umbrella runtime, generic backend
-framework or forwarding barrel. Public headers name exact domain contracts;
-single-owner helpers stay in their implementation file. Tests belong to
-`test/engine-cpp/`, outside production source.
+The core uses C++23 and the established flat native grammar:
+`src/<semantic-domain>/<kind>/<snake_case>.hpp/.cpp`, concrete structs, methods,
+RAII and closed variants. The implementation owns storage, transactions,
+catalogue, domain execution and the byte boundary independently.
 
-The core is single-threaded and sequential. It has no speculative execution,
-worker pool, conflict tracking or parallel mutation infrastructure. Every 100 ms
-step advances all initialized step-start Space instances, with the same global
-phase and identity order as TS/Rust. Newly born work retains next-step eligibility.
-State, ordered facts, results/errors, gameplay draws and externally issued
-identities must match the reference. Identity issuance stays outside rollback;
-gameplay entropy stays inside it. Canonical assignment follows settled validation.
+`space`, `work` and `atmosphere` own their small typed saved receipts. They
+are consumed by complete `world_admission`, canonical `world` storage and the
+`wire` byte projection. `movement` owns routing and interaction command/results;
+`production` owns paid-work admission and material allocation; `outcome` owns
+immutable selection and concrete application; `simulation` owns fixed-step phase
+order. `session` binds these concrete owners and owns command commit/publication.
+These native semantic roots use the same flat grammar and introduce no backend
+adapter or second runtime state.
 
-Outcome compilation marks a nonempty pure Counter Sequence without leaf gates.
-After the held and timer-Available guards, every leaf completes shared Self, UID,
-catalog and delta admission before any write or revision is issued. Only then
-come the live-origin/owner checks and author-ordered Counter writes; deltas and
-facts remain separate. The Counter writer leaves id/uid, hold, Space and slot
-stable, so expected refusal can only precede the first write. Later exceptions
-reach the enclosing command's rollback boundary. Both preparation/application
-profiling scopes count the same leaves as the ordinary table. Other program
-shapes keep their table and savepoint. Shape classification evaluates no dynamic
-gate and admits no deferred Counter operands during Config preparation.
+## Required result
 
-macOS arm64 is the initial implementation, profiling and optimization platform.
-Windows remains a later portability target. Linux builds and tuning are outside
-this implementation's scope. Tool versions belong to `mise.toml`; executable
-repository operations belong only to `Argcfile.sh`.
+The public native byte protocol retains Config/preferences/new/restore admission,
+`command`, explicit `snapshot`, diagnostics and idempotent `free`. Gameplay,
+ordered replies, checkpoints, negative zero, expected errors and their precedence,
+RNG, issued identities and publication must match the reference.
 
-## Native host
+The addon declares `wireFormat: "serakki-binary-2"`. Configuration, constructor
+input, commands, command replies, snapshots, diagnostics and explicit inspection
+all use this one binary protocol. A binding selects its encoder and decoder once;
+malformed bytes are rejected without another format attempt. Rust keeps its
+independent JSON contract.
 
-[`native-addon/addon.cpp`](native-addon/addon.cpp) is the exact Node-API entrypoint
-for this implementation. This narrow native boundary uses the stable C Node-API 8
-surface from the pinned local Node installation; it introduces no addon framework
-or gameplay policy. One `NativeEngine` owns one sequential core on its Node event
-loop. Tagged receivers prevent foreign objects from being unwrapped, `free()` is
-idempotent, and environment/instance finalization releases native ownership.
+SKB2 starts with the little-endian `SKB2` magic and one explicit payload kind.
+Kind 0 contains tagged values (null, boolean, finite float64, UTF-8 string, array,
+ordered object); kind 1 contains the compact command receipt and its optional
+core clock. Both belong to the same codec. Object fields with undefined values
+are omitted on input; undefined array entries, accessors, cycles and unsupported
+objects are rejected. Negative zero, string BOMs and own `__proto__` keys retain
+their values. Readers validate complete consumption, lengths, tags and UTF-8;
+no partial reply escapes a failed decode.
 
-`argc cpp-native-build` prepares
-`.out/engine-cpp/native/serakki-engine.node` on macOS arm64. Its
-`--adapter-only` flag checks the host boundary without linking or publishing a
-loadable addon. The `cpp-shadow` trace entrypoint and shared benchmark producer
-consume the current numeric contract; historical recorded/string-identity corpus
-success does not certify that contract.
+The Node-API host copies every response into JavaScript-owned bytes before
+reusing retained native output capacity. Constructor and transport admission
+Failures attach one SKB2 `nativeError` buffer to the thrown Error. Errors carry a
+stable unsigned 32-bit `code` and flat reference fields, without human messages or
+domain wrappers. The upper 16 bits identify the failure family and the lower 16
+bits the exact failure; explicit values never depend on enum order. For example,
+`{ code: 0x00060002, itemId: 42 }` identifies a missing Item. Exceptions created by this
+native host expose the same numeric `code` and an empty message. Preexisting
+JavaScript exceptions and V8 receiver guards retain their own identity. Human
+text for gameplay errors belongs to the consumer that presents the error. `inspectWorld` runs complete
+canonical admission and independent index inspection only when explicitly called;
+ordinary diagnostics expose storage and optional command-only profiling, not an
+implicit world scan.
 
-The module exports `NativeEngine`. Its constructor takes one `Uint8Array` of
-UTF-8 JSON containing functional numeric Config, preferences and either
-`initial: {kind: "new", random: [u32,u32,u32,u32]}` or
-`initial: {kind: "restore", checkpoint}`. Optional diagnostics select `off`,
-`aggregate` or bounded `trace`. The four methods are `command(Uint8Array)`,
-`snapshot()`, `diagnostics()` and `free()`. There is no string, recorded-identity,
-identity-tape or separate session-hydration API.
+Performance is whole-command CPU cost, including rollback, receipt projection and
+maintenance. RAM is secondary. The target is predictable growth with actual work,
+Item population and Space population; a slower small world is acceptable only
+with a concrete improvement at larger sizes. Fewer allocations or copied bytes
+are evidence about work, not proof of faster execution.
 
-Inputs borrow ordinary ArrayBuffer-backed Uint8Array memory only during the
-synchronous callback; offsets and lengths are honored. Wrong JS argument types,
-detached/shared buffers, malformed UTF-8 and JSON syntax reject before core work.
-The callback returns independently JS-owned Uint8Array bytes. Retaining a result
-across later calls or `free()` is safe. Commands return sequence, identity cursor,
-ordered events and an ok/error outcome; void results are `null`. They do not
-serialize full State. `snapshot()` explicitly captures sequence, cursor, the four
-world RNG words and dynamic State for persistence or parity.
+## Ownership and flow
 
-An optional command `measure` flag times core execution after byte/JSON admission
-and before output encoding. Normal commands read no timer. Results retain their
-endpoint snapshots and Config until encoding finishes. Native exceptions are
-contained at callbacks; admission errors use closed diagnostics rather than raw
-parser input. Valid JSON with an invalid command receives the domain error
-outcome. Gameplay rejection rolls back the candidate world and RNG, while issued
-session IDs remain consumed.
-
-`game_json/service/json_output.hpp` owns one concrete byte buffer and reusable
-DOM/record cursor scratch per native instance. Typed State, terminal Item, event
-and Applied writers append directly to it. Their existing DOM APIs cross the
-named wire-to-captured-DOM boundary using the same field policy; ordinary addon
-output builds no complete State/events DOM or measured outer-envelope DOM.
-Counter and location projections are shared with cold result writers. Small
-operation outcomes and diagnostics remain cold ordered JSON values and stream
-through an iterative walker. Dynamic Item projections contain `itemUid` and
-runtime fields; presentation metadata stays outside the native Config.
-
-The Node byte-result creation copies completed bytes before buffer reuse. The
-snapshot/event/Config owners remain alive through that copy. `free()` releases
-buffer capacity with its original allocator. Diagnostics `output` fields describe
-the last completed response's bytes, capacity and actual byte-buffer growths;
-they do not include their own unfinished response. Output memory accounting is
-separate from Runtime pool counters. JSON tags and diagnostics use closed text;
-authored UID strings and human hints are not an engine transport vocabulary.
-
-Native builds compare input hashes before and after compilation and stage outputs
-until that comparison succeeds. This includes authored sources/headers, regression
-fixtures, vendored headers, build/tool declarations, selected compiler/runtime
-headers and executable tool identities. A changed input rejects the candidate
-before publication or execution; each output directory also has one build owner.
-The before/after manifests live beside its artifacts under `.out/engine-cpp/`.
-The macOS SDK C++ headers and system libc++ remain one ABI pair. Windows packaging
-is a later target; this entrypoint adds no Linux build or platform tuning.
-
-C++ core and addon builds use ThinLTO by default. `SERAKKI_CPP_LTO=off` selects
-the explicit Off comparison mode; `SERAKKI_CPP_LTO=thin` selects Thin explicitly.
-Thin compilation adds `-flto=thin`; pinned Clang selects its
-matching `libLTO.dylib` for Apple ld. Final Thin links retain their generated Mach-O
-objects under the owning output's `lto/` directory with `-object_path_lto`.
-The build guard includes the selected mode, plugin, linker and debug-tool
-identities. `argc cpp-lto-probe` verifies the compiler/linker pair.
-`argc cpp-lto-benchmark off|thin` (default `thin`) measures a previously frozen artifact on the
-common `small-world` case after validating its inputs and artifact hash. Build,
-parity checks and artifact staging finish before a coordinated CPU quiet window;
-the experiment makes no performance claim from compilation or link time.
-
-Core and full addon builds create a paired `engine-tests.dSYM` or
-`serakki-engine.node.dSYM` before candidate cleanup and publication, in both Off
-and Thin modes. Pinned LLVM `dsymutil` resolves the objects while they still exist;
-missing-debug warnings reject publication. The companion must have the artifact's
-arm64 UUID and nonempty source DWARF/line sections. Its sibling `.debug.json`
-binds the native hash, dSYM files, retained Thin objects and guarded build-input
-digest. Test objects and the addon object have explicit retained paths, rather
-than relying on Clang's deleted link temporaries.
-
-Candidate objects and input manifests stay separate from the published pair until
-debug and source validation pass. Adapter-only compilation writes its own object
-and manifests without replacing a full module's provenance. Publication replaces
-the dSYM, native image and other outputs sequentially, with `.debug.json` last as
-the completion marker. Consumers must check its UUID and file hashes; publication
-is not an atomic multi-file replacement. Raw debug-map paths can describe the link
-staging location; the final dSYM owns the resolved source information.
-
-Source symbolication needs the native artifact, matching dSYM and source revision.
-The full provenance bundle checked below also includes `.debug.json`,
-`build-inputs.before.json`, `build-inputs.after.json` and, for Thin mode, the
-retained `lto/` tree. Freeze that complete set together when keeping a verifiable
-profiling artifact. Later builds replace current output objects; the paired dSYM
-is independent of those mutable archive/object paths. Actual line lookup and
-optimized inline attribution require the matching dSYM and source revision, not
-function names or `-g` alone. The companion adds no gameplay or transport behavior
-and establishes no performance result.
-
-`argc cpp-debug-check [manifest]` verifies a current or frozen pair, defaulting to
-the native addon's debug manifest. It checks actual native/dSYM UUIDs, every
-declared file hash and the matching before/after build-input digest. This checks
-the frozen artifact's provenance; it does not require that its old source/SDK
-remain current. The build also checks the candidate pair before publication.
-
-`argc cpp-symbolize <manifest> <addresses...>` accepts only the generated
-`serakki-engine.node` addon manifest; core executable manifests are rejected.
-It uses the public debug check, pins the exact manifest through validation and
-lookup, and rejects an active build. Pinned LLVM resolves addon module-relative
-hexadecimal PCs to functions, source lines and inline callers. This addon has a
-zero image base; the command does not relocate nonzero-base Mach-O executables.
-It never loads the engine or rebuilds anything:
-
-```sh
-mise exec -- argc cpp-symbolize .out/engine-cpp/native/serakki-engine.node.debug.json 0x95ce3
+```mermaid
+flowchart LR
+  C[Immutable compiled Catalog] --> P[Admit and plan]
+  W[Canonical World columns and local indexes] --> V[Pinned operation read fence]
+  V --> P
+  P --> M[Closed semantic writers]
+  M --> W
+  M --> F[Command receipt arena]
+  F --> E[Project committed receipts]
+  W --> E
+  E --> K[Commit sequence and outer RNG]
 ```
 
-Use offsets from that exact image. For a captured runtime PC, subtract its recorded
-image load address first; for example, `0x10448dce3 - 0x1043f8000 = 0x95ce3`
-in the frozen `438ec6d5…` image. Absolute ASLR addresses belong to the recording,
-not another process. LLVM resolves this image's valid DWARF5 even when Apple
-`atos` reports a DWARF bounds error. This command supplies offline line inspection;
-it does not establish that Instruments can display those source lines itself.
+There is one canonical World. Engine code never exposes arbitrary mutable State
+or a native callback that can write arbitrary fields. Its semantic writers own
+their invariants and update canonical values and derived indexes together.
+Input and checkpoint admission perform complete validation. Native diagnostics
+and differential validation may independently inspect the complete World.
+Normal command settlement must not substitute a repeated whole-world scan for
+ownership: every invariant must have a named writer and an explicit proof.
 
-### Ultra profiling
+Immutable Catalog certificates describe only whether default Counter and timer
+receipts, or an initial Board, satisfy checkpoint invariants. They neither admit
+deferred operands early nor certify executable Conditions, Outcomes or recipes.
+Ordinary closed writers preserve admitted state locally. A provisional birth or
+environment/audio write that may violate checkpoint admission records a sticky
+World obligation in the caller's undo boundary. Final command settlement then
+validates the complete candidate once, after later effects have had their normal
+opportunity to repair it. Retiring or repairing the original cause cannot clear
+that obligation. It clears only after successful complete admission and affected
+Board index reconstruction. A clean command reads this flag without projecting
+the whole world. Explicit `inspectWorld` independently checks all canonical rows
+and indexes.
 
-`mise exec -- argc cpp-profile-prepare [addon]` freezes the named `ultra-64`
-workload and one existing verified native/dSYM/LTO pair, without rebuilding the
-engine or running the three-backend timing matrix. Its producer is owned by
-[`serakki-utils`](../src/serakki-utils/README.md). The printed run directory feeds
-`mise exec -- argc cpp-profile --mode timing --steps 100 <run>`; `witness`,
-`aggregate`, `time` and `counters` select population snapshots, inclusive operation
-clocks, native Time Profiler and the installed CPU Counters template respectively.
-Normal benchmark cadence and baselines remain separate. Prepared input/kernel/map
-and native identities are checked before launch; exact bytes, Node and command
-provenance are retained before/after the finite run.
+This changes the internal native API, not the shipped gameplay or byte contract.
+Native callers use finite commands and explicit checkpoint operations. World
+mutation remains inside the closed semantic writers described here.
 
-Sampling attribution must restrict target PID, matching image UUID and measured
-command windows. Symbolize relative PCs through `cpp-symbolize` when Apple's DWARF
-reader cannot resolve this image. Aggregate parents overlap; the serialization
-operation currently has no hook, so a zero there is not a zero serialization cost.
-Cache-hit rates require actual hardware events and valid access denominators;
-Time Profiler or allocation counts alone cannot establish them. Raw recordings
-belong in `.out/`, and [`benchmark/engine.md`](../benchmark/engine.md) owns findings.
+## Data representation
 
-## Memory and data
+- Authored UIDs remain positive u32 values. The immutable Catalog lowers them to
+  dense storage indexes; those indexes are not independently issued identities.
+- One positive safe-53 session cursor issues Item, Job, revision, hold and Space
+  identities. It lives outside World rollback and never recycles identities.
+- Physical slots have generations and may recycle. Runtime ID indexes resolve
+  exact live slots; a stale generation cannot address a successor.
+- Item fields are separate typed columns according to read/write lifetime.
+  Definition, location, hold and revision do not force one another's page copies.
+  Full Item objects are explicit projections, not another runtime cache.
+- Counter programs address compiled Counter catalogue slots. Counter membership,
+  values and mostly stable bounds have distinct owners. Lazy column pages and
+  presence bits allow direct access without allocating by the largest authored
+  UID. Missing versus explicitly empty sets remain observable checkpoint data.
+- Every Board owns its grid, occupancy words and ordered live Item handles.
+  Local creation, movement and retirement update only affected Boards. Global
+  queries use an explicit global live-order cursor; local queries do not scan
+  unrelated Spaces.
+- Inventory bindings index the exact owner and creating definition. Destruction
+  follows actual owned-room edges. Reset preserves the instance binding and ID.
+- Canonical order is independent of physical slot reuse. Live masks and cursors
+  avoid requiring a dense ordinal API throughout the execution model.
+  Compaction is an explicit measured policy, not mandatory end-of-tick work.
 
-Immutable prepared Config owns functional authored programs and numeric
-definition identities. AuthorUID is a direct positive u32 word, with zero reserved
-for absence. Sparse supplied UIDs use bounded lookup indexes, never arrays sized
-by the maximum UID. No definition vocabulary or raw authored Item JSON survives
-preparation. Condition instructions retain a hint-presence flag and numeric
-witness provenance; the original human hint belongs to the host catalog.
+No cache or index owns a second Item payload. Snapshot membership, geometry and
+payload must always refer to the same observation boundary.
 
-One session allocator issues Item, Job, revision, hold and Space identities from
-one positive safe-53 u64 cursor. IDs never recycle; rollback does not rewind the
-cursor. Restore admits globally unique independently issued live roles, a cursor
-at least as large as those values, and the initialized global home of a started
-world. Revisions and optional resume holds remain exact checkpoint data. Every
-Runtime snapshot retains its immutable Config and memory owners. Captured Self
-receipt ranges use their explicit subject snapshot, separately from pinned query
-facts and context geometry/Atmosphere.
+## Transactions and pinned observations
 
-One inline 16-byte xoshiro128** 1.1 stream belongs to the committed world. An outer
-write copies its four words once. Accepted nested blocked attempts retain their
-draws; failure of the complete write discards its RNG candidate. Accepted
-draw-only work advances the publication sequence, while a no-draw no-op does not.
-Job/Interval/interaction/Move seeds, per-item random ordinals and ISAAC are absent.
+The memory model has a direct current-page directory and stable page metadata.
+A scoped guard owns a reusable stable lane and generation. The lane owns one
+direct Saved table indexed by PageKey and a reusable touched-key list. Its first
+write retains that page in its Saved entry; a generation match also represents a
+legitimate null before-image for a page born after the guard. A read capability
+checks its lane lifetime and selects Saved directly, or the current page when no
+write followed the fence. It never traverses a history or moves a capability
+when a table grows.
 
-Canonical Space rows contain instance ID, owner, creating definition and active
-definition. Inventory ownership derives from those rows; Items retain no second
-binding map. Reset preserves row identity/owner/creating definition. Startup
-follows the authored initial-Space array, issuing each Space before its cell
-Items and revisions. Owned-room initialization acknowledges its owner after the
-contents; resolving an existing pair issues nothing.
+Reopening an existing lane is O(1) and does not initialize or copy a World-sized
+directory. Reaching a new maximum nesting depth initializes O(P) Saved entries,
+where P is the published PageKey high-water. Page birth extends every retained
+lane before publishing the key: O(L) amortized work for L retained lanes, with
+occasional geometric Saved-table copies. Saved storage is O(P × L), including
+free lanes. This deliberate dense layout favors repeated reads and stable warm
+scopes; one-off deep nesting increases later page-birth work. Closing and rollback
+still visit only the actual touched pages and allocate nothing.
 
-Precomputed TS topology and compact runtime positions are separate decisions.
-All three runtimes retain x/y; no runtime-cell migration was adopted. A stored
-coordinate anchor can outlive a geometry reset, so `y * width + x` cannot replace
-that coordinate independently of width. Native Move still derives its neighborhood;
-TS topology measurements do not establish native CSR or runtime-packing gains.
-Storage indices and offsets do not introduce another identity allocator. RAM
-overreserve is acceptable when it improves raw CPU/cache behavior; volume-only
-packing is secondary to measured read and computation costs.
+Closed writers change related values inside their caller's undo boundary;
+allocation failure unwinds that boundary. A page already private to the current
+write boundary can be updated in
+place. A page visible to a live read fence or needed as a savepoint before-image
+must retain its old value and acquire a new version.
 
-Runtime pages and reusable operation scratch use explicit memory resources.
-Control-plane ownership may retain a memory resource across snapshots; there is
-no atomic reference count per Item. A snapshot pins immutable pages, a first write
-detaches affected storage, and a rejected nested draft cannot change its parent.
-Memory resources outlive every container and borrowed span using them. No arena
-reset or slot reuse can invalidate a live snapshot, native operation or output.
+Savepoints and read fences share this first-write ownership mechanism. Every
+active ancestor undo guard captures its own first before-image during a child
+write, so child commit only releases its own touched list. It performs no journal
+merge or allocation. Rollback restores the child's before-images without
+allocation. Small observation scalars, including scheduling credit/frontier,
+belong to the same guard. A cached guard-open stamp avoids repeatedly probing
+all guards on a page already private to the same scopes. Closing a guard removes
+requirements and does not invalidate that fast path. No speculative branch can
+publish a mutable alias into its parent.
 
-`PagedArray` keeps the original flat pointer index for direct reads. Small roots
-own those value pages directly. Growing past 32 pages transfers their ownership
-to directory branches, with 32 pointers per branch; the flat index then borrows
-those addresses. Large-root copies retain branches instead of every value page.
-A write detaches its addressed branch before checking the page's owners, then
-updates both internal pointers without a fallible step. That order also exposes
-aliases inside owning handles to `prepare_write`. The first branch pointer lives directly in
-the root's metadata; further pointers use a vector.
+Read fences are internal, scoped and cannot escape a rejected savepoint. The
+byte API returns independently owned data. Terminal receipts own their exact
+captured values through encoding; they do not retain a complete historical World.
 
-The owning mode follows `first_branch`, independently of shrinking size. A failed
-append after promotion may retain a valid large root over the same 32 pages; its
-logical values and size remain unchanged. Removing the final page resets the
-empty root to direct ownership. Complete branch retirement releases its root
-edge; partial retirement detaches that branch before editing it. Value-page size,
-canonical values/order and the root-identity witness stay unchanged. Stable erasure
-moves each writable Page segment once and copies its boundary value before the
-next Page detaches; retained owning values are never moved from. Copy counters
-retain root and value-page detachments; copied bytes include both directory tiers
-and the direct read index, not only payload bytes.
+Routing borrows a `RouteRead` from one live lvalue WorldRead. It resolves the
+source, physical Board and immutable definitions once, then reads endpoint facts
+through that same observation. An indexed nonempty Board materializes its entire
+64-word occupancy page; the view may borrow that page, never an absent Column's
+single default row. Provisional Boards still use every actual row, including
+duplicates and wide coordinates. The view and its Item facts expire before any
+World write or guard transition; only the owned Step and previous location leave
+the read-only routing block. This is a lexical read capability, not an invalidated
+cache or a second Board payload.
 
-Physical slots and canonical Item order are separate concerns. Removal cannot
-silently change iteration, tie-breaking or first-occurrence semantics. Narrow
-storage is permitted only after range admission; large authored demands and
-geometry must remain bounded by concrete work rather than blind allocation.
+An outer replay retains one outer rollback before-image per touched page, the
+current version and versions actually visible to active operation fences.
+Publication proves before-membership from the command-start identity cursor and
+closed exact-live receipt producers. The core cannot import, resurrect or rewrite
+an Item identity during a command. Final membership uses the current exact ID
+index. Publication therefore needs neither an ID-index before-read nor retained
+body, Counter and timer versions. Version selection never scans earlier replay
+steps.
 
-`RuntimeState` owns private Item slots, canonical handle order and the free list.
-By-value append/write, ordinal and stable ID-set retirement own Item storage writes,
-including hydration and unpublished native callbacks. Gameplay draft operations
-also mark changes and own facts/publication; direct storage calls do not publish.
-A failed multi-container mutation discards its enclosing draft. The Item boundary
-does not own the separately mutable Space registry or its authored definitions.
+Reclamation follows actual reader and journal ownership. It may inspect touched
+page histories at scope boundaries; it must not introduce a whole-world sweep per
+operation. Allocation failure preserves the enclosing rollback boundary.
 
-Reset captures terminal receipts first, then retires the selected IDs in canonical
-order through the same slot/release owner as individual removal. One stable
-handle-order compaction preserves survivors and subsequent LIFO physical reuse.
+## Entropy, identities and publication
 
-Item ID lookup derives a private snapshot-local COW table. An 8-byte bucket holds
-only a fingerprint and the first canonical physical slot; 4-byte per-slot links
-retain all same-ID occurrences in order. Exact numeric equality resolves collisions,
-and pair lookup reads each occurrence's live UID. Append/retire update metadata;
-an actual ID rewrite discards it for lazy rebuilding. Incomplete native builder
-states keep the original linear lookup and its prefix failure precedence.
-Removal selects its terminal Item through that lookup. A prepared singleton ID
-searches only the narrow canonical handle order before stable erasure; raw aliases
-and incomplete native candidates retain the complete retirement scan. A preceding
-lookup may prepare complete metadata. No index owns another Item payload or
-retained string dictionary. Diagnostic
-capacity bytes exclude page/pool overhead and retained COW versions; lookup work
-counters follow one snapshot lineage, excluding discarded or unrelated branches.
+One inline world RNG is copied into the outer command once. Accepted nested
+blocked attempts retain their draws. Failure of the complete command discards
+the outer RNG candidate. Session identity issuance never rolls back.
 
-Committed endpoint ID membership reuses that lookup only when its owner reports
-prepared metadata. The readiness accessor neither prepares storage nor reads
-diagnostic counters and proves no semantic world validity. Cold predecessors keep
-the requested-ID capped scan; cold final worlds keep their complete lazy scan.
-Prepared endpoint flags are stable during projection. Before reads update that
-exact wrapper's diagnostic lineage: a failed transaction may retain those reads,
-while a published child need not inherit reads made after its fork. These counters
-are not transaction-wide totals and never determine gameplay eligibility.
+Mutation provenance is explicit: restoring equal final values does not erase an
+accepted write. Publish only after domain settlement and event projection, with
+the same sequence overflow, no-op and draw-only semantics as the reference.
 
-Committed Job-start membership prepares its temporary live/settled sets only at
-its first start event, including converted internal admissions. Settled membership
-reads the entire fact collection, so a grouped start followed by completion or
-cancellation survives even when a newer start is visited first. No-start receipts
-prepare neither set; no persistent Job index is retained.
+## Receipt production
 
-Board membership is a separate optional snapshot index: sorted runtime Space keys
-address contiguous ranges of canonical Item ordinals. Copies share immutable
-membership; every query still reads that snapshot's live Item payload. Append,
-retirement or a Space change discards membership, while coordinate, hold and
-receipt writes retain it. Producers prepare it after admission guards and before
-pinning query facts. A foreign Config, incomplete native candidate or allocation
-failure keeps the original scan and its failure order. Membership diagnostics
-follow the same snapshot lineage; they exclude later work in temporary or rejected
-copies. Whole-command timing and Runtime pool counters include that work.
+One command owns reusable blocks of uninitialized receipt storage. Only live
+values are constructed and destroyed. Nested scopes mark this arena and rollback
+their suffixes; they do not allocate and append a separate vector per child.
 
-Any/empty Patterns also have cold-compiled required/empty neighborhood masks.
-`RuntimeState` can supply one optional occupancy bitboard per queried Board;
-Item/Group Patterns retain canonical payload scans. The first cache admission
-uses the complete safe-row preflight, then locally checked Item writers preserve
-that proof independently of ordinal membership. Known payload-only writes retain
-occupancy; spawn/retirement change one bit and Move changes two. Invalid geometry
-or clearing a raw duplicate drops the affected mask for lazy reconstruction.
-A pinned Space-registry root witnesses exact facts geometry, including public
-native writes. The private COW header, entry Page and mask detach in that order;
-neither a hidden Page alias nor a rejected child can mutate a parent. Optional
-allocation failure keeps the former scan. Occupancy diagnostics follow the same
-lineage rule as membership; pool counters include discarded preparation too.
-Non-excluding free-cell checks reuse an already prepared mask with the exact
-Space-registry root witness. Cold/stale masks and outside-geometry or excluding-ID
-checks retain the former scan without forcing metadata preparation.
+Producers reserve a stable prefix slot before nested work when a preceding event
+is needed. Success fills that slot; rejection discards it with its scope. This
+avoids inserting into an accumulated receipt sequence. Reservations are private
+receipt positions, not gameplay identities.
 
-Schedules skip cohort sorting only when their existing gather proves strictly
-increasing IDs; equality and disorder retain the same sort and comparator. Full
-settlement/admission validation remains unchanged. Its scratch insertion reuses
-the empty bucket found before growth, probing again only after rehashing.
+For receipts produced by exact live writers, an Item ID at or below the
+command-start cursor proves initial membership; the comparison alone is not a
+general membership API. Final Item, Job and placement eligibility reads the
+current exact indexes, and grouped Job settlement uses the whole command receipt.
+Projection does not rebuild a complete placement or identity hashset for a small
+receipt. Removed terminal values and Counter-transfer source values share one
+exact capture when their semantic boundary is the same.
 
-## Profiling and evidence
+## Compiled execution
 
-Optimized native artifacts retain source symbols. Optional preallocated profiling
-records identify Tick, phase and domain operation without allocating strings in
-hot paths. Domain counters explain scanned candidates, visited cells, writes,
-blocks, page detachment and copied bytes. Memory accounting distinguishes logical
-pool requests from upstream heap allocations, retained capacity and process RSS.
-Hardware CPU/cache counters come from the host profiler; they are not fabricated
-from software timings. Diagnostic overhead is measured separately, and claimed
-speedups require uninstrumented matched runs with identical work and outputs.
+The Catalog owns dense references, selectors, Condition instructions, Outcome
+instructions, timer addresses and the admission schedule for deferred operands.
+It preserves authored ordering and error precedence. Compilation must not reject
+an operand that the public contract deliberately admits until its operation runs.
 
-Raw traces, source/artifact hashes, parity receipts, memory diagnostics and the
-bounded experiment ledger live under `.out/cpp-quest/`. The single tracked engine
-performance report remains `benchmark/engine.md`; historical measurements retain
-their original source and cadence boundaries.
+An operation reads a pinned observation, resolves/admit/plans in domain order,
+then applies through semantic writers. Random selection remains in its prescribed
+preparation order. Counter prerequisites are admitted before Condition boolean
+evaluation. Material eligibility, payment and cleanup retain their existing owners.
+Pure Counter packets may apply directly only after all required admission settles.
 
-Representative content follows Mini and full Serakki: ordinarily 20–30 Spaces,
-primary optimization interest through roughly 100, and 150–192 stress worlds;
-large Boards 17×17 and exceptional 21×21, about 60–70% occupied and 40–50% of those
-Items active. Per Board, moving beings ordinarily number a few (10–20 stress),
-Move commonly occurs every 1.5–2 seconds and reselects the nearest reachable local
-target. Fast mechanisms may have around 20 owners at 100/200 ms. Production has
-roughly 10–15 owners per Board (20 reserve), 100 world-wide (150 reserve), with
-30–120 second ordinary Jobs and rare 300 second Jobs. Broad world queries and bulk
-resets are uncommon. These are workload profiles, not admission limits. Processing
-100 ms of simulation in under 100 ms is a challenge, not a hard deadline for the
-extreme synthetic world.
+There is no generic backend adapter, fallback to the original engine, registry of
+runtime handlers or Effect interpreter in this implementation.
+
+## Fixed-step scheduling
+
+Every accepted step advances the complete initialized world by exactly 100 ms.
+The scheduler does not rotate rooms, parallelize world mutation or grant catch-up.
+
+Intervals use absolute deadlines on an internal elapsed timeline, independent of
+cyclic authored GameTime. A per-step owner frontier preserves pre-credit and
+post-credit terminal phases. The ready cohort merges due owners with owners
+carrying a deferred static-header fault, in exact runtime identity order. Header
+classification decodes UID, period and Available operands without resolving
+Condition references or inspecting bodies. Valid nondue timers need no first
+visit. A fault is raised only when its still-live owner reaches its eligible
+turn, including a held owner. Birth fences exclude newly
+created/replaced timer maps from same-step eligibility. Due leaves retain their
+authored order and old snapshot rules.
+
+Unconditional paid Jobs may derive remaining work from a deadline. Conditional
+Jobs evaluate Run while in the frozen step-start Job order before credit and
+completion. Ready blocked Jobs retry normally; completion and newly born work
+retain their original eligibility boundaries. Job lookup does not repeatedly scan
+the complete Job population.
+
+Each Job/timer agenda retains exact live membership and owner locators throughout
+the step. Discovery prunes future heap subtrees without changing their entries.
+Sparse cohorts repair individual deadline changes in place; dense cohorts defer
+heap order while preserving locators, then repair once before `finish_step`
+publishes the settled boundary. The mode flags, entries and locators share the
+same undo scope, so a refused child or outer rollback restores a coherent agenda.
+
+Atmosphere progress uses the same fixed-step meaning and step-start instance
+eligibility, with an active transition owner. A transition started on an old
+Space earns that same step; a newly initialized Space does not. Preserve an
+admitted fractional elapsed value until its first ordinary add-and-round credit.
+Gameplay Time assignments do not advance scheduling time, work or atmosphere
+progress.
+
+## Proof and acceptance
+
+Keep the surviving native semantic proofs and frozen reference evidence. Portable
+numeric/RNG/identity, sparse authored-ID and Pattern edge/occurrence proofs from
+the retired implementation live with the current owners. Removed callback and
+PagedArray APIs are not emulated. Native proofs target memory, rollback and
+lifecycle risks, not source spelling or test-count growth.
+The public comparison reuses the existing 328-operation corpus, 22 independent
+checkpoint admissions and 4,200 full ordered reply/checkpoint observations.
+Ultra also retains event order/digests and population witnesses.
+
+Use the same frozen benchmark inputs, kernels, cadence, toolchain and byte
+boundary. Coordinate exclusive CPU ownership for timing and profiling. Report each run's
+P50/P95/P99/MAX, mean and count above 100 ms; preserve regressions and failed
+experiments. Add a homogeneous scaling series with actual Item/work counts.
+No production or platform adoption follows automatically from a native benchmark.
+
+## Closed construction boundary
+
+`Catalog` owns immutable admitted definitions and deferred operand/fault sites.
+`WorldRead` observes one guard, including ID membership, slot generation, local
+and global order, geometry, containment, Counter membership and scheduling
+credit. Operation facts, captured Self and pre-effect context are separate
+explicit observations when gameplay requires them.
+
+`CommandScope` owns outer undo, candidate RNG and receipt marks. Nested
+savepoints retain already issued identities and accepted blocked-attempt draws.
+`SelectedPlan` owns ordered preparation results; it does not move application
+admission before destination initialization, identity issuance or earlier leaves.
+Concrete writers alone create/retire/relocate Items, write/transfer Counters,
+start/cancel/settle work, initialize/reset/destroy Spaces, navigate and select
+clock/environment/audio. A complete inspector remains independent of indexes.
+
+Writer obligations include shared-role identity uniqueness, acyclic containment
+(including relocation into descendant Inventories), exact live occupancy and
+active geometry, stable Space address/binding, actual Counter bounds/presence,
+paid Job ownership/time, exact timer membership/phase, navigation/home/history,
+environment/playlist validity and atomic publication. Logical death immediately
+removes every live query/index/agenda edge; physical reclamation follows guards
+and owned terminal receipts. All source/target indexes change in the same undo
+scope. The construction proof is incomplete until every writer path and rollback
+path has independent focused evidence.
+
+The standalone native exception to immutable whole-world candidate rebuilding is
+recorded in [architecture.md](../wiki/_internal/engineering/architecture.md#runtime).
+It applies only to this closed World. TS/Rust APIs and their existing validation
+guarantees remain independently owned.
