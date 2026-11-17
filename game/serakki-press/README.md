@@ -220,8 +220,9 @@ A contact targeting an Item waits up to eight seconds for that exact actor to be
 visible and finish positional travel. The directing timeline pauses during that
 wait; ordinary gameplay continues. A missing/retired target then stops playback.
 Live clock choices and random outcomes remain gameplay, so some takes need
-another attempt. No Shift shortcut is used: click-driven scenes use ordinary
-left clicks on their Press `direct` actors.
+another attempt. A pending admitted Board command pauses the directing timeline
+until it settles, within the same eight-second limit; it does not retire the Board.
+No Shift shortcut is used: click-driven scenes use ordinary left clicks on their Press `direct` actors.
 
 Mouse press/move/release uses native Chromium input and the current game cursor.
 Ordinary hit testing, merge rules and clocks remain active. A retired canvas,

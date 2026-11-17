@@ -352,11 +352,12 @@ try {
 	await sendFn("Page.bringToFront");
 	boardId = await evaluateFn(`(() => {
 		let canvas=null; let bridge=null; let preparedSpace=null; let pointerId=1; const pressed=event=>{pointerId=event.pointerId;};
-		const ready=()=>{
+		const ready=(allowPending=false)=>{
 			const current=document.querySelector('[data-ui="BoardSurface"] canvas');
 			if(canvas&&canvas!==current)throw Error('The prepared Board canvas was retired.');
-			if(!current||!current.isConnected||document.hidden||!document.hasFocus()||document.querySelector('[data-ui="GameMenuBackdrop"],[data-ui="GameMenuStatus"],[data-ui="GameIntroduction"],[data-ui-cursor-scope="wait"]'))return false;
+			if(!current||!current.isConnected||document.hidden||!document.hasFocus()||document.querySelector('[data-ui="GameMenuBackdrop"],[data-ui="GameMenuStatus"],[data-ui="GameIntroduction"]'))return false;
 			if(!canvas)current.addEventListener("pointerdown",pressed);
+			if(!allowPending&&document.querySelector('[data-ui-cursor-scope="wait"]'))return false;
 			bridge=document.querySelector('[data-ui="StudioBoardPlayback"]');
 			if(!bridge||!bridge.dataset.uiSpace||bridge.dataset.uiSpaceUid!==${JSON.stringify(String(scene.spaceUid))}||bridge.dataset.uiLaunch!==${JSON.stringify(launchId)})return false;
 			if(preparedSpace!==null&&bridge.dataset.uiSpace!==preparedSpace)throw Error('The prepared Board Space was retired.');
@@ -373,7 +374,8 @@ try {
  });},
  cancel(){canvas?.dispatchEvent(new PointerEvent("pointercancel",{pointerId,bubbles:true,isPrimary:true}));},
 			frame(pose,queries){
-				if(!ready())throw Error('The prepared Board is no longer active.');
+				if(!ready(true))throw Error('The prepared Board is no longer active.');
+				if(document.querySelector('[data-ui-cursor-scope="wait"]'))return null;
 				canvas.dispatchEvent(new CustomEvent(${JSON.stringify(CameraEvent)},{detail:pose}));
 				const locations=queries.map(query=>{
 					let replied=false, location=null;
@@ -510,6 +512,7 @@ try {
 					}),
 					locations: z.array(LocatedItemSchema.nullable()),
 				})
+				.nullable()
 				.parse(
 					await callBoardFn("frame", [
 						pose,
@@ -526,6 +529,15 @@ try {
 						})),
 					]),
 				);
+			if (frame === null) {
+				if (performance.now() - waitingStarted > 8000)
+					throw new Error("The admitted Board command did not settle before playback.");
+				waited = true;
+				await delayFn(16, undefined, {
+					signal: controller.signal,
+				});
+				continue;
+			}
 			const { rect, locations } = frame;
 			for (const [index, binding] of bindings.entries()) {
 				const location = locations[index];
@@ -577,7 +589,7 @@ try {
 				buttons: held ? 1 : 0,
 				pointerType: "mouse",
 			});
-			if (down === undefined) return 0;
+			if (down === undefined) return waited ? performance.now() - waitingStarted : 0;
 			const target =
 				to.binding === undefined ? undefined : locations[bindings.indexOf(to.binding)];
 			if (to.binding !== undefined && (!target || target.moving)) {
@@ -631,7 +643,7 @@ try {
 			pausedMs += await stepFn(event.atMs, event.down);
 			time = Math.min(scene.durationMs, performance.now() - started - pausedMs);
 		}
-		await stepFn(time);
+		pausedMs += await stepFn(time);
 		if (time === scene.durationMs) break;
 		// Skip missed deadlines; a slow frame must not create a burst of catch-up inputs.
 		const next =

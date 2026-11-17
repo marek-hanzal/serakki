@@ -35,7 +35,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
 const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
 const packages = new Set([
-    'electron-builder', 'tsx', 'typescript', 'vite',
+    'electron-builder', 'tsx', 'typescript', '@typescript/native', 'vite',
     '@effect/platform-node', '@tanstack/router-generator',
     'effect', 'ts-pattern', 'zod',
     'unified', 'remark-parse', 'remark-gfm',
