@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794861915670,
+	"revision": 1794877902136,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -1130,32 +1130,192 @@
 			},
 			{
 				"lighting": {
+					"backgroundPeriod": 0,
 					"phases": [
 						{
 							"blend": {
-								"duration": 0
+								"duration": 90
 							},
 							"frame": {
-								"bloom": 0.01,
+								"background": {
+									"bloom": 0.6,
+									"color": "#090A10",
+									"illumination": {
+										"color": "#939EC8",
+										"intensity": 0.24
+									},
+									"materialUid": "e34383e0-20cd-49c2-8339-1a1c97e48d0e",
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.85,
+									"scale": 4,
+									"visible": true
+								},
+								"bloom": 0.012,
 								"board": {
-									"color": "#9DAFC3",
-									"intensity": 0.093
+									"color": "#939EC8",
+									"intensity": 0.075
 								},
+								"boardOcclusionColor": "#302B35",
 								"items": {
-									"color": "#B9C7D6",
-									"intensity": 0.19
+									"color": "#939EC8",
+									"intensity": 0.14
 								},
-								"maxBrightness": 0.85,
-								"saturation": 0.85
+								"maxBrightness": 0.9,
+								"saturation": 0.9
 							},
 							"time": 0,
-							"title": "All day",
+							"title": "Deep Mine Night",
 							"uid": "a4ae0e4c-1c8f-4fe4-9d62-fd0064a38308"
+						},
+						{
+							"blend": {
+								"duration": 90
+							},
+							"frame": {
+								"background": {
+									"bloom": 0.6,
+									"color": "#090A10",
+									"illumination": {
+										"color": "#C6B9AD",
+										"intensity": 0.34
+									},
+									"materialUid": "e34383e0-20cd-49c2-8339-1a1c97e48d0e",
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.85,
+									"scale": 4,
+									"visible": true
+								},
+								"bloom": 0.012,
+								"board": {
+									"color": "#C6B9AD",
+									"intensity": 0.11
+								},
+								"boardOcclusionColor": "#302B35",
+								"items": {
+									"color": "#C6B9AD",
+									"intensity": 0.21
+								},
+								"maxBrightness": 0.9,
+								"saturation": 0.9
+							},
+							"time": 420,
+							"title": "Faint Dawn At The Pithead",
+							"uid": "2ec7e19c-8547-4b76-a3af-0528a24a81dd"
+						},
+						{
+							"blend": {
+								"duration": 90
+							},
+							"frame": {
+								"background": {
+									"bloom": 0.6,
+									"color": "#090A10",
+									"illumination": {
+										"color": "#CEC1B0",
+										"intensity": 0.48
+									},
+									"materialUid": "e34383e0-20cd-49c2-8339-1a1c97e48d0e",
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.85,
+									"scale": 4,
+									"visible": true
+								},
+								"bloom": 0.012,
+								"board": {
+									"color": "#CEC1B0",
+									"intensity": 0.18
+								},
+								"boardOcclusionColor": "#302B35",
+								"items": {
+									"color": "#CEC1B0",
+									"intensity": 0.32
+								},
+								"maxBrightness": 0.9,
+								"saturation": 0.9
+							},
+							"time": 600,
+							"title": "Muted Underground Day",
+							"uid": "3d384802-7903-4900-a955-ea02a559a760"
+						},
+						{
+							"blend": {
+								"duration": 120
+							},
+							"frame": {
+								"background": {
+									"bloom": 0.6,
+									"color": "#090A10",
+									"illumination": {
+										"color": "#A797B2",
+										"intensity": 0.28
+									},
+									"materialUid": "e34383e0-20cd-49c2-8339-1a1c97e48d0e",
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.85,
+									"scale": 4,
+									"visible": true
+								},
+								"bloom": 0.012,
+								"board": {
+									"color": "#A797B2",
+									"intensity": 0.08
+								},
+								"boardOcclusionColor": "#302B35",
+								"items": {
+									"color": "#A797B2",
+									"intensity": 0.16
+								},
+								"maxBrightness": 0.9,
+								"saturation": 0.9
+							},
+							"time": 1080,
+							"title": "Fading Violet Evening",
+							"uid": "49743ca9-f072-406b-973d-40afd8b77b71"
+						},
+						{
+							"blend": {
+								"duration": 90
+							},
+							"frame": {
+								"background": {
+									"bloom": 0.6,
+									"color": "#090A10",
+									"illumination": {
+										"color": "#939EC8",
+										"intensity": 0.24
+									},
+									"materialUid": "e34383e0-20cd-49c2-8339-1a1c97e48d0e",
+									"maxBrightness": 0.75,
+									"mode": "repeat",
+									"saturation": 0.85,
+									"scale": 4,
+									"visible": true
+								},
+								"bloom": 0.012,
+								"board": {
+									"color": "#939EC8",
+									"intensity": 0.075
+								},
+								"boardOcclusionColor": "#302B35",
+								"items": {
+									"color": "#939EC8",
+									"intensity": 0.14
+								},
+								"maxBrightness": 0.9,
+								"saturation": 0.9
+							},
+							"time": 1320,
+							"title": "Deep Late Night",
+							"uid": "d7185e9d-606a-43e3-a193-b49cb95c27e4"
 						}
 					],
 					"shadowCapacity": 1
 				},
-				"title": "Mine • Low Light",
+				"title": "Mine — Dim Days And Mineral Nights",
 				"uid": "75d2f912-cc5a-5950-b0bc-1db7c6940dce"
 			},
 			{
@@ -2581,10 +2741,10 @@
 			"0ac825a3-3d07-42e8-9a58-915f0b92acbb": {
 				"artwork": {
 					"materialUid": "ac5cd79b-99b5-4579-8435-078831c30d06",
-					"scale": 0.64
+					"scale": 0.9
 				},
 				"conditions": [],
-				"description": "Mint-green crystals catch the light by day and give a little of it back at night.",
+				"description": "Turquoise, amethyst, sapphire, rose and amber crystals grow from a fractured stone pillar. Their colored glow blends into a soft turquoise light.",
 				"groups": [
 					"ffc84833-1168-5b15-bdbf-e437427f695f"
 				],
@@ -2596,18 +2756,18 @@
 						"y": 0
 					},
 					"source": {
-						"color": "#A6FFE2",
+						"color": "#8DEDE4",
 						"falloff": "physical",
-						"intensity": 0.76,
+						"intensity": 0.55,
 						"itemTint": {
-							"color": "#C2FFE9",
-							"strength": 0.85
+							"color": "#C1F6F0",
+							"strength": 0.35
 						},
 						"radius": 2.9,
-						"saturation": 0.67
+						"saturation": 0.65
 					}
 				},
-				"title": "Meadow Crystal Cluster",
+				"title": "Crystal-Clad Stone Pillar",
 				"trigger": "open",
 				"ui": "detail",
 				"uid": "0ac825a3-3d07-42e8-9a58-915f0b92acbb"
@@ -8786,9 +8946,39 @@
 				},
 				"conditions": [],
 				"description": "The lid is loose. A label promises a fresh sandwich. The label is several centuries optimistic.",
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "c1zmjupx0v41vowk6jjm9230",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									},
+									{
+										"itemUid": "tr3ktu6z71j1qnjsmubkw3dc",
+										"type": "replace"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 0,
+							"title": "Check Today's Special",
+							"ui": "simple",
+							"uid": "bxvh7qqo9px3ses32s7hmr6p"
+						}
+					]
+				},
 				"title": "Miner's Forgotten Lunchbox",
-				"trigger": "open",
-				"ui": "detail",
+				"trigger": "action",
+				"ui": "action",
 				"uid": "ci5ksjwmemsprkjymxpshcpp"
 			},
 			"cigmpwl6grwu2rcu1gmij9o3": {
@@ -11901,11 +12091,80 @@
 					"materialUid": "22623aaa-d608-4fe2-9045-e913db212d19",
 					"scale": 1
 				},
-				"conditions": [],
-				"description": "Lamplight reveals a supply cart on the rails. The nearby winch can haul it out.",
-				"title": "Mine Siding — Cart Revealed",
-				"trigger": "open",
-				"ui": "detail",
+				"conditions": [
+					{
+						"root": {
+							"children": [
+								{
+									"min": 1,
+									"not": false,
+									"query": {
+										"distance": "near-close",
+										"selector": {
+											"groupUid": "ffc84833-1168-5b15-bdbf-e437427f695f",
+											"type": "group"
+										}
+									},
+									"type": "range"
+								},
+								{
+									"min": 1,
+									"not": false,
+									"query": {
+										"distance": "close",
+										"selector": {
+											"itemUid": "mh457jyo36vsdtfckao95cis",
+											"type": "item"
+										}
+									},
+									"type": "range"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "2b9e15ea-3ff7-4733-9d70-a65116f8c5cb"
+						},
+						"title": "Light and a nearby hand winch",
+						"uid": "7c972926-58b7-446d-8e65-6f113d954eb8"
+					}
+				],
+				"description": "Bring a light within two tiles of the siding and keep the hand winch next to it. Haul the supply cart into reach.",
+				"production": {
+					"lines": [
+						{
+							"description": "Use the adjacent winch while a nearby light illuminates the siding.",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "th2wgmfeysiiw1us7m501bhl",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									},
+									{
+										"itemUid": "kyrawbzqhluy2mmwq1s3wsbs",
+										"type": "replace"
+									}
+								],
+								"type": "sequence"
+							},
+							"runWhile": "7c972926-58b7-446d-8e65-6f113d954eb8",
+							"runtimeMs": 2000,
+							"title": "Haul The Supply Cart",
+							"ui": "simple",
+							"uid": "c05e5412-701a-4788-b348-c9ab040d0679"
+						}
+					]
+				},
+				"title": "Mine Siding — Supply Cart",
+				"trigger": "action",
+				"ui": "action",
 				"uid": "e899m79zn08ybhtgjavxqx3o"
 			},
 			"e939tnwywclatzu3vxykwynp": {
@@ -24455,22 +24714,22 @@
 					"6cd6d395-38f8-46d0-a996-14e0505b11b8"
 				],
 				"lighting": {
-					"occlusionColor": "#E1DADF",
+					"occlusionColor": "#48424B",
 					"shadow": false,
 					"shadowOffset": {
 						"x": 0,
 						"y": 0
 					},
 					"source": {
-						"color": "#F2BA7D",
+						"color": "#F4CE9C",
 						"falloff": "physical",
-						"intensity": 0.65,
+						"intensity": 0.2,
 						"itemTint": {
-							"color": "#F3BD92",
+							"color": "#F4CE9C",
 							"strength": 0.65
 						},
-						"radius": 2.4,
-						"saturation": 0.83
+						"radius": 2.15,
+						"saturation": 0.76
 					}
 				},
 				"production": {
@@ -24493,7 +24752,7 @@
 						}
 					]
 				},
-				"title": "Castle Caged Lantern",
+				"title": "Caged Lantern",
 				"trigger": "open",
 				"ui": "action",
 				"uid": "f2ac4347-428d-512d-8f98-f53741eabd56"
@@ -27249,18 +27508,6 @@
 				"trigger": "open",
 				"ui": "detail",
 				"uid": "fztvv9nkizetj4yp0kfukusz"
-			},
-			"g34fblkvx5clezq0dpisumnv": {
-				"artwork": {
-					"materialUid": "4e55bd4a-5665-403a-94d7-de0201db4adb",
-					"scale": 1
-				},
-				"conditions": [],
-				"description": "A heavy inspection grate set into worn stone paving. Cool air rises from below.",
-				"title": "Stone Inspection Grate",
-				"trigger": "open",
-				"ui": "detail",
-				"uid": "g34fblkvx5clezq0dpisumnv"
 			},
 			"g3cwpstoirgyjm2rp8nxldsw": {
 				"artwork": {
@@ -38570,11 +38817,80 @@
 					"materialUid": "115d1ae3-fc92-431c-bfab-7168d243fd85",
 					"scale": 1
 				},
-				"conditions": [],
-				"description": "The rails vanish into darkness. Something waits on them; light the rack before working the winch.",
-				"title": "Mine Siding — Dark",
-				"trigger": "open",
-				"ui": "detail",
+				"conditions": [
+					{
+						"root": {
+							"children": [
+								{
+									"min": 1,
+									"not": false,
+									"query": {
+										"distance": "near-close",
+										"selector": {
+											"groupUid": "ffc84833-1168-5b15-bdbf-e437427f695f",
+											"type": "group"
+										}
+									},
+									"type": "range"
+								},
+								{
+									"min": 1,
+									"not": false,
+									"query": {
+										"distance": "close",
+										"selector": {
+											"itemUid": "mh457jyo36vsdtfckao95cis",
+											"type": "item"
+										}
+									},
+									"type": "range"
+								}
+							],
+							"operator": "and",
+							"title": "",
+							"type": "group",
+							"uid": "35dbc84f-83e0-42cf-9716-ab551e983edb"
+						},
+						"title": "Light and a nearby hand winch",
+						"uid": "3ee15efa-c61a-47bd-8d8e-820c67814e4b"
+					}
+				],
+				"description": "Bring a light within two tiles of the siding and keep the hand winch next to it. Haul the supply cart into reach.",
+				"production": {
+					"lines": [
+						{
+							"description": "Use the adjacent winch while a nearby light illuminates the siding.",
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "th2wgmfeysiiw1us7m501bhl",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									},
+									{
+										"itemUid": "kyrawbzqhluy2mmwq1s3wsbs",
+										"type": "replace"
+									}
+								],
+								"type": "sequence"
+							},
+							"runWhile": "3ee15efa-c61a-47bd-8d8e-820c67814e4b",
+							"runtimeMs": 2000,
+							"title": "Haul The Supply Cart",
+							"ui": "simple",
+							"uid": "cf1e9405-512a-4c66-8167-6c58df11dff8"
+						}
+					]
+				},
+				"title": "Mine Siding — Supply Cart",
+				"trigger": "action",
+				"ui": "action",
 				"uid": "kh57dkzdwp8ma946b3xjcz47"
 			},
 			"kki2cz35xj14ldsehr8v2p78": {
@@ -39061,8 +39377,8 @@
 					"scale": 1
 				},
 				"conditions": [],
-				"description": "The cart is out. Empty rails disappear into the dark.",
-				"title": "Mine Siding — Empty In Darkness",
+				"description": "The supply cart has been hauled out. Empty rails continue into the mine.",
+				"title": "Mine Siding — Empty",
 				"trigger": "open",
 				"ui": "detail",
 				"uid": "kyrawbzqhluy2mmwq1s3wsbs"
@@ -41978,6 +42294,16 @@
 			},
 			"mfdfdpexfx7pfgxs7erclzuc": {
 				"artwork": {
+					"alternatives": [
+						{
+							"conditionUid": "0e7b399a-d7a9-476b-be4e-d7d885905ac6",
+							"materialUid": "91c4adc9-7b1b-4c06-aca7-fa52352f6755"
+						},
+						{
+							"conditionUid": "340b51aa-7e64-4802-a353-159abb21bd5f",
+							"materialUid": "dd87ca79-f6fd-4da2-b824-acb4357947de"
+						}
+					],
 					"materialUid": "2e99f523-6510-4673-b377-907cccd4e0c5",
 					"scale": 1
 				},
@@ -42006,6 +42332,24 @@
 						},
 						"title": "Last Resource",
 						"uid": "7f513aa9-13bf-47e8-b1d2-0bfef05ef573"
+					},
+					{
+						"root": {
+							"not": false,
+							"spaceUid": "1ddb68e4-065e-4d57-8430-41505811798c",
+							"type": "in-space"
+						},
+						"title": "Introductory Board — Slate",
+						"uid": "0e7b399a-d7a9-476b-be4e-d7d885905ac6"
+					},
+					{
+						"root": {
+							"not": false,
+							"spaceUid": "ocorn4h6vnhdzj601ydz39h8",
+							"type": "in-space"
+						},
+						"title": "Homeland — Ironstone",
+						"uid": "340b51aa-7e64-4802-a353-159abb21bd5f"
 					}
 				],
 				"counters": [
@@ -42118,7 +42462,7 @@
 					"scale": 1
 				},
 				"conditions": [],
-				"description": "The rope leads into the nearby siding. Light the lamp rack to reveal the loaded cart before hauling it out.",
+				"description": "A reusable hand winch. Place it next to the siding, bring a light within two tiles of the siding, then haul the supply cart from the siding.",
 				"title": "Hand Winch",
 				"trigger": "open",
 				"ui": "detail",
@@ -43876,7 +44220,7 @@
 					"scale": 1
 				},
 				"conditions": [],
-				"description": "The supply cart is safely within reach. The rope is secured; the small lantern still burns.",
+				"description": "The supply cart is safely within reach and the rope is secured.",
 				"title": "Hand Winch — Rope Secured",
 				"trigger": "open",
 				"ui": "detail",
@@ -54927,8 +55271,8 @@
 					"scale": 1
 				},
 				"conditions": [],
-				"description": "Lamplight reaches along the empty rails. The supply cart is safely outside.",
-				"title": "Mine Siding — Empty In Lamplight",
+				"description": "The supply cart has been hauled out. Empty rails continue into the mine.",
+				"title": "Mine Siding — Empty",
 				"trigger": "open",
 				"ui": "detail",
 				"uid": "rp4fs0afbnilwqd6njegg9qf"
@@ -57422,22 +57766,50 @@
 				},
 				"conditions": [],
 				"description": "Two bundles of sound timber and a strange fossil slab survived in the dark. Unload the timber and slab; the empty cart will stay on its wheels.",
-				"title": "Supply Cart",
-				"trigger": "open",
-				"ui": "detail",
-				"uid": "th2wgmfeysiiw1us7m501bhl"
-			},
-			"th8e4dadhylsq9b8irs4j6rv": {
-				"artwork": {
-					"materialUid": "98593404-0a20-4a41-a36b-776caa52c0bc",
-					"scale": 1
+				"production": {
+					"lines": [
+						{
+							"input": [],
+							"outcome": {
+								"outcome": [
+									{
+										"itemUid": "djk61p51hmr1p93h07wb6968",
+										"placement": "drop",
+										"quantity": {
+											"max": 2,
+											"min": 2
+										},
+										"subject": "item",
+										"type": "item"
+									},
+									{
+										"itemUid": "oju5flryf8acnzh1kla3b99r",
+										"placement": "drop",
+										"quantity": {
+											"max": 1,
+											"min": 1
+										},
+										"subject": "item",
+										"type": "item"
+									},
+									{
+										"itemUid": "v47d89qazawx42lx2guuf4mi",
+										"type": "replace"
+									}
+								],
+								"type": "sequence"
+							},
+							"runtimeMs": 3000,
+							"title": "Unload The Supply Cart",
+							"ui": "simple",
+							"uid": "7b15653f-14b5-424f-b80d-adaddf3c7f87"
+						}
+					]
 				},
-				"conditions": [],
-				"description": "Iron stitches hold the old paving together. A fine layer of stone dust fills the cracks.",
-				"title": "Riveted Stone Paving",
-				"trigger": "open",
-				"ui": "detail",
-				"uid": "th8e4dadhylsq9b8irs4j6rv"
+				"title": "Supply Cart",
+				"trigger": "action",
+				"ui": "action",
+				"uid": "th2wgmfeysiiw1us7m501bhl"
 			},
 			"thlgqh7no0kpt0g1bhlzsqy1": {
 				"artwork": {
@@ -73281,39 +73653,6 @@
 				"ui": "detail",
 				"uid": "45ef32e0-1fa3-56ca-ad45-c7d290660570"
 			},
-			"a6a6cb5d-8aec-5128-ae6c-52f7d3ee4dd0": {
-				"artwork": {
-					"materialUid": "71b64043-315f-542c-a4ce-d742fcf2e719",
-					"scale": 0.68
-				},
-				"conditions": [],
-				"groups": [
-					"ffc84833-1168-5b15-bdbf-e437427f695f"
-				],
-				"lighting": {
-					"occlusionColor": "#48424B",
-					"shadow": false,
-					"shadowOffset": {
-						"x": 0,
-						"y": 0
-					},
-					"source": {
-						"color": "#F4CE9C",
-						"falloff": "physical",
-						"intensity": 0.2,
-						"itemTint": {
-							"color": "#F4CE9C",
-							"strength": 0.65
-						},
-						"radius": 2.15,
-						"saturation": 0.76
-					}
-				},
-				"title": "Mine Caged Lantern",
-				"trigger": "open",
-				"ui": "detail",
-				"uid": "a6a6cb5d-8aec-5128-ae6c-52f7d3ee4dd0"
-			},
 			"552b56d6-77c6-4e61-8b4d-606d0a647513": {
 				"artwork": {
 					"materialUid": "337b5022-7389-5b6d-b3d9-2c6230ccea9d",
@@ -86769,7 +87108,7 @@
 					"scale": 0.68
 				},
 				"conditions": [],
-				"description": "The wicks are cold. Apply fire to light them again.",
+				"description": "The wick is cold. Apply fire to light the lantern again.",
 				"groups": [],
 				"interactions": [
 					{
@@ -86808,17 +87147,150 @@
 					}
 				],
 				"lighting": {
-					"occlusionColor": "#E1DADF",
+					"occlusionColor": "#48424B",
 					"shadow": false,
 					"shadowOffset": {
 						"x": 0,
 						"y": 0
 					}
 				},
-				"title": "Castle Caged Lantern — Unlit",
+				"title": "Caged Lantern — Unlit",
 				"trigger": "open",
 				"ui": "detail",
 				"uid": "4fb78f27-46f9-4f9a-99c5-0b7b1488d1d0"
+			},
+			"f2942d92-38c4-442b-8244-5c3dabe5b15c": {
+				"artwork": {
+					"materialUid": "2cc946b2-8b7a-4a12-b6ff-846b3d4ba1a3",
+					"scale": 0.85
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#29262B",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Mine Stalagmite Cluster",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "f2942d92-38c4-442b-8244-5c3dabe5b15c"
+			},
+			"302721be-4fca-4f12-b7d9-3bf6b1dd6d57": {
+				"artwork": {
+					"materialUid": "2535fce1-f84c-47b3-9feb-037d86851c27",
+					"scale": 0.9
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#29262B",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Mine Stone Column",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "302721be-4fca-4f12-b7d9-3bf6b1dd6d57"
+			},
+			"228d54fb-0d4e-4ae1-8c84-ac39e19852ec": {
+				"artwork": {
+					"materialUid": "7a3ab2e4-bc81-48a5-8eb1-d02e18cb98c6",
+					"scale": 0.9
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#29262B",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Mine Twin Stone Columns",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "228d54fb-0d4e-4ae1-8c84-ac39e19852ec"
+			},
+			"e916c1de-485b-42b8-a711-83838740f4e5": {
+				"artwork": {
+					"materialUid": "d59cfd19-8b2e-48d0-92a0-4564b7640488",
+					"scale": 0.8
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#29262B",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Mine Stalagmite Fan",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "e916c1de-485b-42b8-a711-83838740f4e5"
+			},
+			"89f11f29-a71e-4775-8f1d-d4dc4fba75bc": {
+				"artwork": {
+					"materialUid": "dd87ca79-f6fd-4da2-b824-acb4357947de",
+					"scale": 0.68
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#29262B",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Mine Ironstone Outcrop",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "89f11f29-a71e-4775-8f1d-d4dc4fba75bc"
+			},
+			"c43db6f1-831a-4e85-88a6-7977683b0c8a": {
+				"artwork": {
+					"materialUid": "91c4adc9-7b1b-4c06-aca7-fa52352f6755",
+					"scale": 0.65
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#29262B",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Mine Slate Boulder",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "c43db6f1-831a-4e85-88a6-7977683b0c8a"
+			},
+			"8b1eeb69-72fd-48d3-9f65-1f22885fcacc": {
+				"artwork": {
+					"materialUid": "aa34961b-95b3-44df-a117-2a289abefef3",
+					"scale": 0.68
+				},
+				"conditions": [],
+				"lighting": {
+					"occlusionColor": "#29262B",
+					"shadow": true,
+					"shadowOffset": {
+						"x": 0,
+						"y": 0
+					}
+				},
+				"title": "Mine Veined Rock Cluster",
+				"trigger": "open",
+				"ui": "detail",
+				"uid": "8b1eeb69-72fd-48d3-9f65-1f22885fcacc"
 			}
 		},
 		"materials": [
@@ -87045,21 +87517,21 @@
 				"uid": "047b88a2-850e-4051-84d0-4cda05610e83"
 			},
 			{
-				"artworkUid": "zyh6gudjq1gzqtejokvv42cz",
+				"artworkUid": "e8455f2d-a4a9-4d65-9af6-20f9a159cd4d",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.80078125,
 						"left": 0.13671875,
-						"right": 0.87890625,
+						"right": 0.880859375,
 						"top": 0.212890625
 					},
 					"bloom": {
-						"height": 160,
-						"width": 160
+						"height": 138,
+						"width": 138
 					},
 					"glowBloom": {
-						"height": 154,
-						"width": 154
+						"height": 140,
+						"width": 140
 					},
 					"mask": {
 						"height": 512,
@@ -87068,27 +87540,49 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "m44ygqgi3ddur6plovq8zdw6",
+					"artworkUid": "fe48082a-4e42-40f2-8547-451eb3a7b716",
 					"bloom": {
-						"intensity": 0.35,
-						"radius": 0.12
+						"intensity": 0.22,
+						"radius": 0.035
 					},
 					"color": "#FFFFFF",
-					"intensity": 1.2
+					"intensity": 1.6
 				},
 				"glow": {
-					"artworkUid": "styoxqiahqkkhkpyscp228it",
+					"artworkUid": "ea4fc61d-4b69-468c-818c-dde339a9225e",
 					"bloom": {
-						"intensity": 0.2,
-						"radius": 0.1
+						"intensity": 0.16,
+						"radius": 0.045
 					},
-					"color": "#FFE1AC",
-					"intensity": 0.14,
+					"color": "#FFFFFF",
+					"intensity": 0.65,
 					"offset": {
 						"x": 0,
 						"y": 0
 					},
 					"scale": 1
+				},
+				"metallic": {
+					"artworkUid": "aaab69f0-a32a-404f-96b0-4b0a6afd588e",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "1e4bf84a-7bd5-4f34-87a5-305603a5df87",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "f8a856a2-69c6-42ec-8ff2-32d3c1adf21b",
+					"factor": 1
+				},
+				"selfLight": {
+					"strength": 0.65,
+					"x": 0.5,
+					"y": 0.55
+				},
+				"specular": {
+					"artworkUid": "37259612-976c-4e4c-9de5-e1339302a825",
+					"factor": 0.65
 				},
 				"title": "Lamp Rack",
 				"uid": "049dcd92-3cb2-4641-8dc0-a90b7ad136c5"
@@ -88297,19 +88791,36 @@
 				"uid": "10c6546f-6508-4feb-b6c7-64f93cebd853"
 			},
 			{
-				"artworkUid": "fx7pwpwr6xjmhbp6pw5dg5xi",
+				"artworkUid": "67e05bea-88bd-4571-9d0a-f90215b36c3b",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.98046875,
-						"left": 0.025390625,
-						"right": 0.984375,
-						"top": 0.0078125
+						"bottom": 0.984375,
+						"left": 0.021484375,
+						"right": 0.98828125,
+						"top": 0.00390625
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "a60bddcf-729b-4e87-a163-f2c2cb903d6a",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "e6703a56-f452-4fd2-a8e7-4d5de95f0a0f",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "6674a8b0-0520-46b6-b92e-f6fa69c74679",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "dcd0eed7-bbd1-4fa6-9e35-bd945584f815",
+					"factor": 0.65
 				},
 				"title": "Mine Siding Dark With Cart",
 				"uid": "115d1ae3-fc92-431c-bfab-7168d243fd85"
@@ -89335,12 +89846,12 @@
 				"uid": "1ebf4b97-c6ee-4c2a-a5f6-60398e36296e"
 			},
 			{
-				"artworkUid": "zyh6gudjq1gzqtejokvv42cz",
+				"artworkUid": "e8455f2d-a4a9-4d65-9af6-20f9a159cd4d",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.80078125,
 						"left": 0.13671875,
-						"right": 0.87890625,
+						"right": 0.880859375,
 						"top": 0.212890625
 					},
 					"mask": {
@@ -89348,6 +89859,23 @@
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "aaab69f0-a32a-404f-96b0-4b0a6afd588e",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "1e4bf84a-7bd5-4f34-87a5-305603a5df87",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "f8a856a2-69c6-42ec-8ff2-32d3c1adf21b",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "37259612-976c-4e4c-9de5-e1339302a825",
+					"factor": 0.65
 				},
 				"title": "Lamp Rack Unlit",
 				"uid": "1f3eb90b-ce5e-46f9-9861-2d813f2f5e9b"
@@ -89527,19 +90055,36 @@
 				"uid": "2221470b-8a5d-5dc7-88c3-87230c218e90"
 			},
 			{
-				"artworkUid": "zq63515g5alt2eqjdy78au6s",
+				"artworkUid": "67e05bea-88bd-4571-9d0a-f90215b36c3b",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.98046875,
-						"left": 0.025390625,
-						"right": 0.982421875,
-						"top": 0.0078125
+						"bottom": 0.984375,
+						"left": 0.021484375,
+						"right": 0.98828125,
+						"top": 0.00390625
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "a60bddcf-729b-4e87-a163-f2c2cb903d6a",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "e6703a56-f452-4fd2-a8e7-4d5de95f0a0f",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "6674a8b0-0520-46b6-b92e-f6fa69c74679",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "dcd0eed7-bbd1-4fa6-9e35-bd945584f815",
+					"factor": 0.65
 				},
 				"title": "Mine Siding Lit With Cart",
 				"uid": "22623aaa-d608-4fe2-9045-e913db212d19"
@@ -90036,15 +90581,31 @@
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.96484375,
-						"left": 0.052734375,
+						"left": 0.05078125,
 						"right": 0.953125,
-						"top": 0.04296875
+						"top": 0.041015625
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "235f488d-c108-4019-a846-3bb27a0c9b3a",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "7d0f774f-fa12-4c77-972c-4c74f734d825",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "be8aa083-20dd-4dd5-99f4-b41d8a89722c",
+					"factor": 0.8
 				},
 				"title": "Strange Fossil Slab",
 				"uid": "288e066a-d548-4128-baf4-d45472336763"
@@ -92938,19 +93499,36 @@
 				"uid": "45791863-f24b-4c09-9406-52e135145387"
 			},
 			{
-				"artworkUid": "smkzpwt0cadonptz6o1hbc4c",
+				"artworkUid": "d13a392f-6903-46d3-b6d6-e1361c7f8fec",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.953125,
-						"left": 0.017578125,
-						"right": 0.9921875,
-						"top": 0.05078125
+						"bottom": 0.955078125,
+						"left": 0.015625,
+						"right": 0.990234375,
+						"top": 0.048828125
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "da58f690-b594-4d08-b69d-3559c694ea77",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "85f64ba2-8668-463d-8982-9724ea4dc522",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "893b1b54-0edf-42c0-8100-f49758f076bb",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "145a10f4-e8dd-4dee-8151-3eb83416dbe6",
+					"factor": 0.65
 				},
 				"title": "Cleared Braced Mine Passage",
 				"uid": "45902ce1-f5c6-4b31-b356-5d23d4a29d0e"
@@ -93633,24 +94211,6 @@
 				"uid": "4e0cfaba-d759-563e-9dd9-1bf8e0ee6db5"
 			},
 			{
-				"artworkUid": "mwyt8zbe9wyiho771njdwj90",
-				"baked": {
-					"alphaBounds": {
-						"bottom": 1,
-						"left": 0,
-						"right": 1,
-						"top": 0
-					},
-					"mask": {
-						"height": 512,
-						"padding": 62,
-						"width": 512
-					}
-				},
-				"title": "Stone Inspection Grate",
-				"uid": "4e55bd4a-5665-403a-94d7-de0201db4adb"
-			},
-			{
 				"artworkUid": "722329c1-99f3-4282-9ddd-e96a85fe87c3",
 				"baked": {
 					"alphaBounds": {
@@ -94236,19 +94796,36 @@
 				"uid": "56cc06f3-925a-4355-8ca9-6b043aa4407d"
 			},
 			{
-				"artworkUid": "kul05ukt6xt5a6wkbg9l3q6a",
+				"artworkUid": "f5e62bac-6beb-4d12-881f-266618834b4e",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.8203125,
+						"bottom": 0.822265625,
 						"left": 0.09375,
-						"right": 0.912109375,
-						"top": 0.166015625
+						"right": 0.91015625,
+						"top": 0.1640625
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "5de94655-ef3f-4818-a31c-c4a49a02e4be",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "67297e45-c56c-439c-8b4b-9f74d62c659b",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "7a0109c4-0842-4da8-a331-35d1d54837c2",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "1bfa5ef0-28ea-4b3d-9612-edc720125c87",
+					"factor": 0.65
 				},
 				"title": "Timber Delivery Docket",
 				"uid": "58a58d66-7c3f-4ad8-8607-d70a5c60c0cf"
@@ -94507,19 +95084,36 @@
 				"uid": "5ab95839-f1b7-4dd2-8f89-28cd6c65b4c9"
 			},
 			{
-				"artworkUid": "ew9nmy6eb2d4h36qdjze9plz",
+				"artworkUid": "6f946b40-f3c3-4f63-9812-937e04c90c2d",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.962890625,
+						"bottom": 0.96484375,
 						"left": 0.01953125,
-						"right": 0.98828125,
-						"top": 0.044921875
+						"right": 0.990234375,
+						"top": 0.04296875
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "a757e4a8-dcfe-4a49-a40c-8eb361aee739",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "4bc062a5-7d73-4977-9f30-e55ea56935d5",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "b0e701d1-4d1d-403c-aec4-1cd975aa3ce0",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "50b4f8c1-b9d7-4c18-a1f7-60c58ed4032b",
+					"factor": 0.75
 				},
 				"title": "Warning Gong",
 				"uid": "5ae30969-d81c-49d5-a82a-ab906e61606c"
@@ -100384,40 +100978,6 @@
 				"uid": "983a7cb1-936f-445e-99ab-c077ba94ac50"
 			},
 			{
-				"artworkUid": "rd63fqw5vs8e4omm39xi88u4",
-				"baked": {
-					"alphaBounds": {
-						"bottom": 1,
-						"left": 0,
-						"right": 1,
-						"top": 0
-					},
-					"mask": {
-						"height": 512,
-						"padding": 62,
-						"width": 512
-					}
-				},
-				"metallic": {
-					"artworkUid": "ipxhi9px572855w6iv27ktsm",
-					"factor": 1
-				},
-				"normal": {
-					"artworkUid": "ymsxqr9o43a3mkm0r8ujd8or",
-					"influence": 0.875,
-					"strength": 1
-				},
-				"roughness": {
-					"artworkUid": "f2s8zdi8kzksnv6q9idd87m1",
-					"factor": 1
-				},
-				"specular": {
-					"factor": 0.27450980392156865
-				},
-				"title": "Riveted Stone Paving",
-				"uid": "98593404-0a20-4a41-a36b-776caa52c0bc"
-			},
-			{
 				"artworkUid": "1a019b45-f211-4367-89ac-91b0697de4c5",
 				"baked": {
 					"alphaBounds": {
@@ -101436,19 +101996,36 @@
 				"uid": "a399c48d-3fe2-415b-945b-53537add8e58"
 			},
 			{
-				"artworkUid": "bk40ynmfhzpy9rb1rj2pbkcv",
+				"artworkUid": "ed7c3c48-ed8a-4dc7-b676-2ab7ca1a581f",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.98046875,
-						"left": 0.025390625,
-						"right": 0.982421875,
-						"top": 0.0078125
+						"bottom": 0.986328125,
+						"left": 0.021484375,
+						"right": 0.990234375,
+						"top": 0.001953125
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "6358755c-eb7e-4589-a54a-a2bdbca31eea",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "40c5dff3-8fca-4301-bddb-7e65b8ee7769",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "c514040e-c0e2-4c0f-b3fd-b95a58d13c3e",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "497f9a27-cee0-4bc8-8ad5-99206323260f",
+					"factor": 0.65
 				},
 				"title": "Mine Siding Dark Empty",
 				"uid": "a4548d8f-6093-4bb4-bdd3-ac5a9bcf18dc"
@@ -102392,21 +102969,21 @@
 				"uid": "ac245447-a7e9-4102-bea1-54eeea25f824"
 			},
 			{
-				"artworkUid": "56646774-9814-42b5-a4bc-8489868ccfc6",
+				"artworkUid": "a4cee1fa-5200-4608-a153-ca0b4dfcd4fe",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.921875,
-						"left": 0.16796875,
-						"right": 0.833984375,
-						"top": 0.078125
+						"bottom": 0.974609375,
+						"left": 0.220703125,
+						"right": 0.755859375,
+						"top": 0.00390625
 					},
 					"bloom": {
-						"height": 158,
-						"width": 158
+						"height": 138,
+						"width": 138
 					},
 					"glowBloom": {
-						"height": 152,
-						"width": 152
+						"height": 140,
+						"width": 140
 					},
 					"mask": {
 						"height": 512,
@@ -102415,22 +102992,22 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "df34005b-e28d-427d-8829-1b7e15d6c927",
+					"artworkUid": "d845d25e-bfed-4013-bd0d-451bd58c21dd",
 					"bloom": {
-						"intensity": 0.46,
-						"radius": 0.11
+						"intensity": 0.22,
+						"radius": 0.035
 					},
-					"color": "#9FFFE1",
-					"intensity": 4.4
+					"color": "#FFFFFF",
+					"intensity": 2
 				},
 				"glow": {
-					"artworkUid": "64eaab24-3771-4c97-b848-7d6ad21969ea",
+					"artworkUid": "478a2853-6ba3-4190-b919-20f127655af0",
 					"bloom": {
-						"intensity": 0.24,
-						"radius": 0.09
+						"intensity": 0.16,
+						"radius": 0.045
 					},
-					"color": "#9FFFE1",
-					"intensity": 0.87,
+					"color": "#FFFFFF",
+					"intensity": 0.65,
 					"offset": {
 						"x": 0,
 						"y": 0
@@ -102441,25 +103018,30 @@
 					"factor": 0
 				},
 				"normal": {
-					"artworkUid": "dec6d8f3-1a61-4239-99eb-b3c25ca129c4",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "80862a48-2854-4b16-a88b-4a8a5a2c9d1c",
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
-					"artworkUid": "5ecf8711-9dd7-455b-ace9-280aad957620",
+					"artworkUid": "ec3f9d90-b07b-4a7e-886f-ca0434fdb894",
 					"factor": 1
+				},
+				"selfLight": {
+					"strength": 0.4,
+					"x": 0.5,
+					"y": 0.56
 				},
 				"specular": {
-					"artworkUid": "c98d0a9c-ae7f-4b24-8aee-c454ce5de521",
-					"factor": 1
+					"artworkUid": "cb4b1303-612d-404f-aaaa-5181f40cbabb",
+					"factor": 0.8
 				},
-				"title": "Meadow Crystal Cluster",
+				"title": "Crystal-Clad Stone Pillar",
 				"translucency": {
-					"artworkUid": "8407c11b-58d9-4e11-96df-47615314c318",
-					"density": 1.7,
-					"radius": 0.013,
-					"strength": 1.38,
-					"thicknessArtworkUid": "c48bed6e-38cc-4790-bae6-d56878b6d78f"
+					"artworkUid": "6a31a2ea-3079-445b-bc26-ff60103ae79d",
+					"density": 2,
+					"radius": 0.01,
+					"strength": 0.8,
+					"thicknessArtworkUid": "8b9756e9-b324-41de-8635-1b728ec0f570"
 				},
 				"uid": "ac5cd79b-99b5-4579-8435-078831c30d06"
 			},
@@ -103275,17 +103857,13 @@
 				"uid": "b7bd2720-9b40-446f-af74-486b6200e5a6"
 			},
 			{
-				"artworkUid": "geedqij7487wtr6tbjwmdrej",
+				"artworkUid": "90146e0c-e07b-44ff-91ab-e8c1b2a2cb72",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.865234375,
-						"left": 0.017578125,
+						"bottom": 0.8671875,
+						"left": 0.015625,
 						"right": 0.98828125,
-						"top": 0.13671875
-					},
-					"bloom": {
-						"height": 142,
-						"width": 142
+						"top": 0.1328125
 					},
 					"mask": {
 						"height": 512,
@@ -103293,14 +103871,22 @@
 						"width": 512
 					}
 				},
-				"emissive": {
-					"artworkUid": "geedqij7487wtr6tbjwmdrej",
-					"bloom": {
-						"intensity": 0.65,
-						"radius": 0.05
-					},
-					"color": "#FFD48A",
-					"intensity": 0.65
+				"metallic": {
+					"artworkUid": "f6e05aa2-4b35-4483-9baa-5baf7598f075",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "23248e62-3361-4cc5-bafa-51a36caaac72",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "165582e5-7f27-43a5-9e04-45125ae23ad6",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "800891ac-d3fc-4ec2-b591-cefdbf0a2c57",
+					"factor": 0.65
 				},
 				"title": "Hand Winch",
 				"uid": "b7d3f1bc-ff9a-4ef4-8193-465762d73c30"
@@ -103856,13 +104442,13 @@
 				"uid": "bd9e041f-ce50-45b8-b7aa-6bf246c85084"
 			},
 			{
-				"artworkUid": "ghbtity0ntp7ugbxoutfk0hg",
+				"artworkUid": "a4155466-0a6b-4ffd-9b03-81c5cb8b28db",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.96484375,
+						"bottom": 0.962890625,
 						"left": 0.025390625,
-						"right": 0.98046875,
-						"top": 0.046875
+						"right": 0.9765625,
+						"top": 0.044921875
 					},
 					"mask": {
 						"height": 512,
@@ -103871,20 +104457,21 @@
 					}
 				},
 				"metallic": {
-					"artworkUid": "g93eev4s7t09ufwdd44uitkb",
+					"artworkUid": "193ff4b3-23af-40ab-8100-e96fa577e829",
 					"factor": 1
 				},
 				"normal": {
-					"artworkUid": "4511dcc9-9fd0-4f29-a792-1b0946f5415e",
-					"influence": 0.875,
-					"strength": 1
+					"artworkUid": "08e8d0f9-0166-4bd7-840c-ac33c7adba02",
+					"influence": 1,
+					"strength": 2
 				},
 				"roughness": {
-					"artworkUid": "cjwc98j6dgvjdbwm1dvi9cu0",
+					"artworkUid": "a5008892-9f73-4d1c-8392-0a39a100ecfb",
 					"factor": 1
 				},
 				"specular": {
-					"factor": 0.45
+					"artworkUid": "7df7d311-f95b-4cc1-ad49-f653fa331e39",
+					"factor": 0.65
 				},
 				"title": "Repaired Timber Frame",
 				"uid": "bd9f6950-32e3-4d12-9455-ba739f0dc7ca"
@@ -106113,19 +106700,36 @@
 				"uid": "d8bfe10a-e996-429a-b9cd-f428888d2707"
 			},
 			{
-				"artworkUid": "ihtfuv38f3a6gi5ampqgc7q9",
+				"artworkUid": "c04248ac-ee1c-453a-91d6-f9dd258208fd",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.9609375,
-						"left": 0.02734375,
+						"bottom": 0.962890625,
+						"left": 0.025390625,
 						"right": 0.974609375,
-						"top": 0.046875
+						"top": 0.044921875
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "b1ef790d-95fd-4867-9350-e7d9fd702125",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "d548c4c9-2592-4cf2-8888-f2c724a74b5c",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "be075e71-271b-4a60-86b9-199514f20f38",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "65866eb3-5056-4f27-8245-220a7cdaa6f9",
+					"factor": 0.65
 				},
 				"title": "Cracked Timber Frame",
 				"uid": "d8f823ac-c0c5-493f-b29a-ed604f45bf5a"
@@ -106392,21 +106996,21 @@
 				"uid": "dcc2db49-ec58-4f1b-a3fc-5bd1a4889b2b"
 			},
 			{
-				"artworkUid": "zyh6gudjq1gzqtejokvv42cz",
+				"artworkUid": "e8455f2d-a4a9-4d65-9af6-20f9a159cd4d",
 				"baked": {
 					"alphaBounds": {
 						"bottom": 0.80078125,
 						"left": 0.13671875,
-						"right": 0.87890625,
+						"right": 0.880859375,
 						"top": 0.212890625
 					},
 					"bloom": {
-						"height": 154,
-						"width": 154
+						"height": 138,
+						"width": 138
 					},
 					"glowBloom": {
-						"height": 154,
-						"width": 154
+						"height": 140,
+						"width": 140
 					},
 					"mask": {
 						"height": 512,
@@ -106415,27 +107019,49 @@
 					}
 				},
 				"emissive": {
-					"artworkUid": "m44ygqgi3ddur6plovq8zdw6",
+					"artworkUid": "fe48082a-4e42-40f2-8547-451eb3a7b716",
 					"bloom": {
-						"intensity": 0.18,
-						"radius": 0.1
+						"intensity": 0.12,
+						"radius": 0.035
 					},
 					"color": "#FFFFFF",
-					"intensity": 0.55
+					"intensity": 0.65
 				},
 				"glow": {
-					"artworkUid": "styoxqiahqkkhkpyscp228it",
+					"artworkUid": "ea4fc61d-4b69-468c-818c-dde339a9225e",
 					"bloom": {
-						"intensity": 0.2,
-						"radius": 0.1
+						"intensity": 0.1,
+						"radius": 0.045
 					},
-					"color": "#FFE1AC",
-					"intensity": 0.06,
+					"color": "#FFFFFF",
+					"intensity": 0.3,
 					"offset": {
 						"x": 0,
 						"y": 0
 					},
 					"scale": 1
+				},
+				"metallic": {
+					"artworkUid": "aaab69f0-a32a-404f-96b0-4b0a6afd588e",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "1e4bf84a-7bd5-4f34-87a5-305603a5df87",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "f8a856a2-69c6-42ec-8ff2-32d3c1adf21b",
+					"factor": 1
+				},
+				"selfLight": {
+					"strength": 0.3,
+					"x": 0.5,
+					"y": 0.55
+				},
+				"specular": {
+					"artworkUid": "37259612-976c-4e4c-9de5-e1339302a825",
+					"factor": 0.65
 				},
 				"title": "Lamp Rack — Dim",
 				"uid": "dcfcfd6c-dc5c-5ea6-aec7-77eb80ffdd74"
@@ -107718,19 +108344,36 @@
 				"uid": "ec389702-1f31-48a1-babe-5e3ffb73a167"
 			},
 			{
-				"artworkUid": "qfprr5ky7uxsm8glu7xxyw3q",
+				"artworkUid": "ed7c3c48-ed8a-4dc7-b676-2ab7ca1a581f",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.98046875,
-						"left": 0.025390625,
-						"right": 0.982421875,
-						"top": 0.009765625
+						"bottom": 0.986328125,
+						"left": 0.021484375,
+						"right": 0.990234375,
+						"top": 0.001953125
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"metallic": {
+					"artworkUid": "6358755c-eb7e-4589-a54a-a2bdbca31eea",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "40c5dff3-8fca-4301-bddb-7e65b8ee7769",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "c514040e-c0e2-4c0f-b3fd-b95a58d13c3e",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "497f9a27-cee0-4bc8-8ad5-99206323260f",
+					"factor": 0.65
 				},
 				"title": "Mine Siding Lit Empty",
 				"uid": "ec8b0706-adde-40a7-99c3-d18ab3b179b7"
@@ -108395,16 +109038,64 @@
 				"artworkUid": "m3ykyimbh3jvodugon1cqec2",
 				"baked": {
 					"alphaBounds": {
-						"bottom": 0.9609375,
+						"bottom": 0.962890625,
 						"left": 0.021484375,
-						"right": 0.99609375,
-						"top": 0.048828125
+						"right": 0.998046875,
+						"top": 0.046875
+					},
+					"bloom": {
+						"height": 136,
+						"width": 136
+					},
+					"glowBloom": {
+						"height": 140,
+						"width": 140
 					},
 					"mask": {
 						"height": 512,
 						"padding": 62,
 						"width": 512
 					}
+				},
+				"emissive": {
+					"artworkUid": "4064bdd4-5aee-4b73-86af-f49983de3177",
+					"bloom": {
+						"intensity": 0.15,
+						"radius": 0.025
+					},
+					"color": "#FFFFFF",
+					"intensity": 1.2
+				},
+				"glow": {
+					"artworkUid": "4064bdd4-5aee-4b73-86af-f49983de3177",
+					"bloom": {
+						"intensity": 0.2,
+						"radius": 0.045
+					},
+					"color": "#FFFFFF",
+					"intensity": 0.22,
+					"offset": {
+						"x": 0,
+						"y": 0
+					},
+					"scale": 1
+				},
+				"metallic": {
+					"artworkUid": "558d013c-c817-4485-a9ab-6922e176f103",
+					"factor": 1
+				},
+				"normal": {
+					"artworkUid": "69f82f75-5a28-4735-99e1-04b5eafe5795",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "88934ee7-617f-4da7-903d-a7dc1b145080",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "3da9db14-5a7d-4009-bbe6-2e87fe539140",
+					"factor": 1
 				},
 				"title": "Abandoned Mine",
 				"uid": "f74ef14c-9835-4603-9b93-429d81cd61e6"
@@ -115033,7 +115724,7 @@
 					"artworkUid": "2ce8cabc-4568-41d8-853e-98080e10447e",
 					"factor": 0.72
 				},
-				"title": "Castle Caged Lantern — Unlit",
+				"title": "Caged Lantern — Unlit",
 				"translucency": {
 					"artworkUid": "6a3822c8-335f-494c-ace1-3829a5da3303",
 					"density": 2.2,
@@ -115111,7 +115802,7 @@
 					"artworkUid": "2ce8cabc-4568-41d8-853e-98080e10447e",
 					"factor": 0.72
 				},
-				"title": "Castle Caged Lantern — Lit",
+				"title": "Caged Lantern — Lit",
 				"translucency": {
 					"artworkUid": "6a3822c8-335f-494c-ace1-3829a5da3303",
 					"density": 2.2,
@@ -115186,6 +115877,284 @@
 				},
 				"title": "Haunted Castle — Completed",
 				"uid": "b6de97be-b5ea-4c74-a017-3706ff302976"
+			},
+			{
+				"artworkUid": "875cb93b-3910-45ed-9c09-ac9e98ee9fd4",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 1,
+						"left": 0,
+						"right": 1,
+						"top": 0
+					},
+					"bloom": {
+						"height": 134,
+						"width": 134
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"emissive": {
+					"artworkUid": "dcb886ef-68f9-4d6a-a33e-e217e493a24d",
+					"bloom": {
+						"intensity": 0.12,
+						"radius": 0.02
+					},
+					"color": "#FFFFFF",
+					"intensity": 2.2
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"roughness": {
+					"factor": 0.98
+				},
+				"specular": {
+					"factor": 0.08
+				},
+				"title": "Mine Bedrock — Violet Mineral Veins",
+				"uid": "e34383e0-20cd-49c2-8339-1a1c97e48d0e"
+			},
+			{
+				"artworkUid": "452bc84f-f775-4727-a958-0045e422f406",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.986328125,
+						"left": 0.19921875,
+						"right": 0.787109375,
+						"top": 0.0234375
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "aa4dcc8d-0d7b-4cd9-a977-dc92a49a7ecb",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "94c3b91a-31ba-4689-a9c0-cc7ec93e2b96",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "a1a8bc23-6282-4a8b-9721-536c0993f85e",
+					"factor": 0.85
+				},
+				"title": "Mine Stalagmite Cluster",
+				"uid": "2cc946b2-8b7a-4a12-b6ff-846b3d4ba1a3"
+			},
+			{
+				"artworkUid": "0b9d0c66-9752-491c-8672-d350d34e458b",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.986328125,
+						"left": 0.232421875,
+						"right": 0.748046875,
+						"top": 0.013671875
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "fb4a0961-f709-4247-ad19-048df87faca1",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "890cb3f7-379e-4255-9f4d-508fdbab7191",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "bc31aa8f-e9da-4ecc-a959-b35f1f247e61",
+					"factor": 0.8
+				},
+				"title": "Mine Stone Column",
+				"uid": "2535fce1-f84c-47b3-9feb-037d86851c27"
+			},
+			{
+				"artworkUid": "79a5ed27-5993-4045-bd4b-0f862881c910",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.9921875,
+						"left": 0.220703125,
+						"right": 0.779296875,
+						"top": 0.00390625
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "ec6b54d4-60b9-405b-8c24-c936fc8cadfd",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "a03209d6-ac2e-40bc-9310-9b7d08aba685",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "9734a013-3c5d-44bc-876d-4125c96f9d0b",
+					"factor": 0.8
+				},
+				"title": "Mine Twin Stone Columns",
+				"uid": "7a3ab2e4-bc81-48a5-8eb1-d02e18cb98c6"
+			},
+			{
+				"artworkUid": "2cb86705-0b66-4cf9-bb0d-23f251915f76",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.8671875,
+						"left": 0.03515625,
+						"right": 0.970703125,
+						"top": 0.197265625
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "5ae199f8-1f89-4d31-b6e6-3372c59f37d0",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "a3be5cdd-5bae-424c-b4eb-624b81bc0415",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "37bb3093-3866-4698-aa3f-88fcaf476e89",
+					"factor": 0.85
+				},
+				"title": "Mine Stalagmite Fan",
+				"uid": "d59cfd19-8b2e-48d0-92a0-4564b7640488"
+			},
+			{
+				"artworkUid": "b903f413-5448-494c-8016-74b7e7cc82f9",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.76953125,
+						"left": 0.0078125,
+						"right": 0.9921875,
+						"top": 0.2265625
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "1c376f32-d8dc-45fa-80b9-0d3d3497f6ee",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "2b8350ed-f881-4dfb-ac59-b5a687d1c3a9",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "947bfa15-f574-40c2-8a15-7bd6d893a2e6",
+					"factor": 0.8
+				},
+				"title": "Mine Ironstone Outcrop",
+				"uid": "dd87ca79-f6fd-4da2-b824-acb4357947de"
+			},
+			{
+				"artworkUid": "fe3a1590-c458-4aa5-8218-7af721de3b16",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.88671875,
+						"left": 0.064453125,
+						"right": 0.89453125,
+						"top": 0.099609375
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "23a306d0-e653-4917-95bb-e24dd1ed7d58",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "a729e824-06c0-459e-a22a-f8fc8faf4444",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "9a4d221e-7d0d-4445-9297-113f7f7292dd",
+					"factor": 0.8
+				},
+				"title": "Mine Slate Boulder",
+				"uid": "91c4adc9-7b1b-4c06-aca7-fa52352f6755"
+			},
+			{
+				"artworkUid": "50ac537b-3489-477d-a287-0c286e9487af",
+				"baked": {
+					"alphaBounds": {
+						"bottom": 0.83984375,
+						"left": 0.060546875,
+						"right": 0.9375,
+						"top": 0.1484375
+					},
+					"mask": {
+						"height": 512,
+						"padding": 62,
+						"width": 512
+					}
+				},
+				"metallic": {
+					"factor": 0
+				},
+				"normal": {
+					"artworkUid": "862fca05-e8ed-4bc3-9723-bd4fc3b37aed",
+					"influence": 1,
+					"strength": 2
+				},
+				"roughness": {
+					"artworkUid": "8572da2a-3c87-429e-95c0-caedae2ef59f",
+					"factor": 1
+				},
+				"specular": {
+					"artworkUid": "f1f04861-beeb-4864-beda-f1439cf124e3",
+					"factor": 0.8
+				},
+				"title": "Mine Veined Rock Cluster",
+				"uid": "aa34961b-95b3-44df-a117-2a289abefef3"
 			}
 		],
 		"meta": {
@@ -115515,6 +116484,26 @@
 						"itemUid": "7fd910df-2c66-40ac-962a-5acd3a236f6b",
 						"x": 2,
 						"y": 9
+					},
+					{
+						"itemUid": "302721be-4fca-4f12-b7d9-3bf6b1dd6d57",
+						"x": 3,
+						"y": 1
+					},
+					{
+						"itemUid": "c43db6f1-831a-4e85-88a6-7977683b0c8a",
+						"x": 1,
+						"y": 8
+					},
+					{
+						"itemUid": "89f11f29-a71e-4775-8f1d-d4dc4fba75bc",
+						"x": 11,
+						"y": 5
+					},
+					{
+						"itemUid": "8b1eeb69-72fd-48d3-9f65-1f22885fcacc",
+						"x": 8,
+						"y": 11
 					}
 				],
 				"height": 13,
@@ -115902,6 +116891,31 @@
 						"itemUid": "7fd910df-2c66-40ac-962a-5acd3a236f6b",
 						"x": 8,
 						"y": 5
+					},
+					{
+						"itemUid": "zsphlpeasn7zdjijechhq66l",
+						"x": 5,
+						"y": 4
+					},
+					{
+						"itemUid": "302721be-4fca-4f12-b7d9-3bf6b1dd6d57",
+						"x": 6,
+						"y": 0
+					},
+					{
+						"itemUid": "c43db6f1-831a-4e85-88a6-7977683b0c8a",
+						"x": 12,
+						"y": 4
+					},
+					{
+						"itemUid": "89f11f29-a71e-4775-8f1d-d4dc4fba75bc",
+						"x": 3,
+						"y": 9
+					},
+					{
+						"itemUid": "228d54fb-0d4e-4ae1-8c84-ac39e19852ec",
+						"x": 9,
+						"y": 6
 					}
 				],
 				"height": 13,
@@ -120190,36 +121204,6 @@
 						"y": 1
 					},
 					{
-						"itemUid": "th8e4dadhylsq9b8irs4j6rv",
-						"x": 2,
-						"y": 4
-					},
-					{
-						"itemUid": "th8e4dadhylsq9b8irs4j6rv",
-						"x": 3,
-						"y": 4
-					},
-					{
-						"itemUid": "th8e4dadhylsq9b8irs4j6rv",
-						"x": 4,
-						"y": 4
-					},
-					{
-						"itemUid": "th8e4dadhylsq9b8irs4j6rv",
-						"x": 7,
-						"y": 1
-					},
-					{
-						"itemUid": "g34fblkvx5clezq0dpisumnv",
-						"x": 6,
-						"y": 8
-					},
-					{
-						"itemUid": "g34fblkvx5clezq0dpisumnv",
-						"x": 7,
-						"y": 7
-					},
-					{
 						"itemUid": "hbowgom6v4t7ihrbvf9cnal3",
 						"x": 1,
 						"y": 7
@@ -120250,29 +121234,64 @@
 						"y": 3
 					},
 					{
-						"itemUid": "a6a6cb5d-8aec-5128-ae6c-52f7d3ee4dd0",
+						"itemUid": "f2ac4347-428d-512d-8f98-f53741eabd56",
 						"x": 1,
 						"y": 4
 					},
 					{
-						"itemUid": "45ef32e0-1fa3-56ca-ad45-c7d290660570",
+						"itemUid": "f2942d92-38c4-442b-8244-5c3dabe5b15c",
 						"x": 1,
 						"y": 2
 					},
 					{
-						"itemUid": "6b547899-5070-4617-a777-8a697982f117",
+						"itemUid": "302721be-4fca-4f12-b7d9-3bf6b1dd6d57",
 						"x": 5,
 						"y": 0
 					},
 					{
-						"itemUid": "45ef32e0-1fa3-56ca-ad45-c7d290660570",
+						"itemUid": "e916c1de-485b-42b8-a711-83838740f4e5",
 						"x": 0,
 						"y": 4
 					},
 					{
-						"itemUid": "6b547899-5070-4617-a777-8a697982f117",
+						"itemUid": "228d54fb-0d4e-4ae1-8c84-ac39e19852ec",
 						"x": 3,
 						"y": 8
+					},
+					{
+						"itemUid": "f2942d92-38c4-442b-8244-5c3dabe5b15c",
+						"x": 7,
+						"y": 1
+					},
+					{
+						"itemUid": "e916c1de-485b-42b8-a711-83838740f4e5",
+						"x": 6,
+						"y": 8
+					},
+					{
+						"itemUid": "f2942d92-38c4-442b-8244-5c3dabe5b15c",
+						"x": 7,
+						"y": 7
+					},
+					{
+						"itemUid": "302721be-4fca-4f12-b7d9-3bf6b1dd6d57",
+						"x": 6,
+						"y": 0
+					},
+					{
+						"itemUid": "89f11f29-a71e-4775-8f1d-d4dc4fba75bc",
+						"x": 8,
+						"y": 4
+					},
+					{
+						"itemUid": "c43db6f1-831a-4e85-88a6-7977683b0c8a",
+						"x": 0,
+						"y": 6
+					},
+					{
+						"itemUid": "8b1eeb69-72fd-48d3-9f65-1f22885fcacc",
+						"x": 5,
+						"y": 7
 					}
 				],
 				"height": 9,
@@ -120417,46 +121436,6 @@
 						"y": 5
 					},
 					{
-						"itemUid": "th8e4dadhylsq9b8irs4j6rv",
-						"x": 3,
-						"y": 4
-					},
-					{
-						"itemUid": "th8e4dadhylsq9b8irs4j6rv",
-						"x": 4,
-						"y": 4
-					},
-					{
-						"itemUid": "th8e4dadhylsq9b8irs4j6rv",
-						"x": 5,
-						"y": 4
-					},
-					{
-						"itemUid": "th8e4dadhylsq9b8irs4j6rv",
-						"x": 6,
-						"y": 4
-					},
-					{
-						"itemUid": "th8e4dadhylsq9b8irs4j6rv",
-						"x": 7,
-						"y": 4
-					},
-					{
-						"itemUid": "g34fblkvx5clezq0dpisumnv",
-						"x": 7,
-						"y": 7
-					},
-					{
-						"itemUid": "g34fblkvx5clezq0dpisumnv",
-						"x": 8,
-						"y": 1
-					},
-					{
-						"itemUid": "g34fblkvx5clezq0dpisumnv",
-						"x": 8,
-						"y": 7
-					},
-					{
 						"itemUid": "qpr41wffbarfjsawz58wvmge",
 						"x": 4,
 						"y": 5
@@ -120497,24 +121476,59 @@
 						"y": 2
 					},
 					{
-						"itemUid": "a6a6cb5d-8aec-5128-ae6c-52f7d3ee4dd0",
+						"itemUid": "f2ac4347-428d-512d-8f98-f53741eabd56",
 						"x": 2,
 						"y": 1
 					},
 					{
-						"itemUid": "45ef32e0-1fa3-56ca-ad45-c7d290660570",
+						"itemUid": "f2942d92-38c4-442b-8244-5c3dabe5b15c",
 						"x": 1,
 						"y": 3
 					},
 					{
-						"itemUid": "6b547899-5070-4617-a777-8a697982f117",
+						"itemUid": "302721be-4fca-4f12-b7d9-3bf6b1dd6d57",
 						"x": 4,
 						"y": 0
 					},
 					{
-						"itemUid": "45ef32e0-1fa3-56ca-ad45-c7d290660570",
+						"itemUid": "228d54fb-0d4e-4ae1-8c84-ac39e19852ec",
 						"x": 5,
 						"y": 8
+					},
+					{
+						"itemUid": "f2942d92-38c4-442b-8244-5c3dabe5b15c",
+						"x": 8,
+						"y": 1
+					},
+					{
+						"itemUid": "e916c1de-485b-42b8-a711-83838740f4e5",
+						"x": 8,
+						"y": 7
+					},
+					{
+						"itemUid": "f2942d92-38c4-442b-8244-5c3dabe5b15c",
+						"x": 2,
+						"y": 8
+					},
+					{
+						"itemUid": "302721be-4fca-4f12-b7d9-3bf6b1dd6d57",
+						"x": 9,
+						"y": 4
+					},
+					{
+						"itemUid": "c43db6f1-831a-4e85-88a6-7977683b0c8a",
+						"x": 6,
+						"y": 8
+					},
+					{
+						"itemUid": "8b1eeb69-72fd-48d3-9f65-1f22885fcacc",
+						"x": 1,
+						"y": 6
+					},
+					{
+						"itemUid": "89f11f29-a71e-4775-8f1d-d4dc4fba75bc",
+						"x": 9,
+						"y": 3
 					}
 				],
 				"height": 9,
@@ -121335,59 +122349,69 @@
 						"y": 2
 					},
 					{
-						"itemUid": "th8e4dadhylsq9b8irs4j6rv",
-						"x": 3,
-						"y": 4
-					},
-					{
-						"itemUid": "th8e4dadhylsq9b8irs4j6rv",
-						"x": 5,
-						"y": 4
-					},
-					{
-						"itemUid": "th8e4dadhylsq9b8irs4j6rv",
-						"x": 7,
-						"y": 4
-					},
-					{
-						"itemUid": "g34fblkvx5clezq0dpisumnv",
-						"x": 1,
-						"y": 5
-					},
-					{
-						"itemUid": "g34fblkvx5clezq0dpisumnv",
-						"x": 2,
-						"y": 8
-					},
-					{
-						"itemUid": "g34fblkvx5clezq0dpisumnv",
-						"x": 3,
-						"y": 8
-					},
-					{
-						"itemUid": "a6a6cb5d-8aec-5128-ae6c-52f7d3ee4dd0",
+						"itemUid": "f2ac4347-428d-512d-8f98-f53741eabd56",
 						"x": 8,
 						"y": 1
 					},
 					{
-						"itemUid": "45ef32e0-1fa3-56ca-ad45-c7d290660570",
+						"itemUid": "f2942d92-38c4-442b-8244-5c3dabe5b15c",
 						"x": 2,
 						"y": 1
 					},
 					{
-						"itemUid": "6b547899-5070-4617-a777-8a697982f117",
+						"itemUid": "302721be-4fca-4f12-b7d9-3bf6b1dd6d57",
 						"x": 6,
 						"y": 0
 					},
 					{
-						"itemUid": "45ef32e0-1fa3-56ca-ad45-c7d290660570",
+						"itemUid": "e916c1de-485b-42b8-a711-83838740f4e5",
 						"x": 1,
 						"y": 4
 					},
 					{
-						"itemUid": "6b547899-5070-4617-a777-8a697982f117",
+						"itemUid": "228d54fb-0d4e-4ae1-8c84-ac39e19852ec",
 						"x": 4,
 						"y": 9
+					},
+					{
+						"itemUid": "89f11f29-a71e-4775-8f1d-d4dc4fba75bc",
+						"x": 1,
+						"y": 5
+					},
+					{
+						"itemUid": "f2942d92-38c4-442b-8244-5c3dabe5b15c",
+						"x": 2,
+						"y": 8
+					},
+					{
+						"itemUid": "c43db6f1-831a-4e85-88a6-7977683b0c8a",
+						"x": 3,
+						"y": 8
+					},
+					{
+						"itemUid": "302721be-4fca-4f12-b7d9-3bf6b1dd6d57",
+						"x": 10,
+						"y": 5
+					},
+					{
+						"itemUid": "e916c1de-485b-42b8-a711-83838740f4e5",
+						"x": 8,
+						"y": 9
+					},
+					{
+						"itemUid": "f2942d92-38c4-442b-8244-5c3dabe5b15c",
+						"x": 10,
+						"y": 7
+					},
+					{
+						"itemUid": "8b1eeb69-72fd-48d3-9f65-1f22885fcacc",
+						"x": 3,
+						"y": 0
+					},
+					{
+						"itemUid": "89f11f29-a71e-4775-8f1d-d4dc4fba75bc",
+						"x": 8,
+						"y": 0
 					}
 				],
 				"height": 10,
@@ -121552,59 +122576,69 @@
 						"y": 0
 					},
 					{
-						"itemUid": "th8e4dadhylsq9b8irs4j6rv",
-						"x": 3,
-						"y": 4
-					},
-					{
-						"itemUid": "th8e4dadhylsq9b8irs4j6rv",
-						"x": 5,
-						"y": 4
-					},
-					{
-						"itemUid": "th8e4dadhylsq9b8irs4j6rv",
-						"x": 7,
-						"y": 4
-					},
-					{
-						"itemUid": "g34fblkvx5clezq0dpisumnv",
-						"x": 1,
-						"y": 5
-					},
-					{
-						"itemUid": "g34fblkvx5clezq0dpisumnv",
-						"x": 2,
-						"y": 8
-					},
-					{
-						"itemUid": "g34fblkvx5clezq0dpisumnv",
-						"x": 3,
-						"y": 8
-					},
-					{
-						"itemUid": "a6a6cb5d-8aec-5128-ae6c-52f7d3ee4dd0",
+						"itemUid": "f2ac4347-428d-512d-8f98-f53741eabd56",
 						"x": 8,
 						"y": 1
 					},
 					{
-						"itemUid": "45ef32e0-1fa3-56ca-ad45-c7d290660570",
+						"itemUid": "f2942d92-38c4-442b-8244-5c3dabe5b15c",
 						"x": 2,
 						"y": 1
 					},
 					{
-						"itemUid": "6b547899-5070-4617-a777-8a697982f117",
+						"itemUid": "302721be-4fca-4f12-b7d9-3bf6b1dd6d57",
 						"x": 6,
 						"y": 0
 					},
 					{
-						"itemUid": "45ef32e0-1fa3-56ca-ad45-c7d290660570",
+						"itemUid": "e916c1de-485b-42b8-a711-83838740f4e5",
 						"x": 1,
 						"y": 4
 					},
 					{
-						"itemUid": "6b547899-5070-4617-a777-8a697982f117",
+						"itemUid": "228d54fb-0d4e-4ae1-8c84-ac39e19852ec",
 						"x": 4,
 						"y": 9
+					},
+					{
+						"itemUid": "89f11f29-a71e-4775-8f1d-d4dc4fba75bc",
+						"x": 1,
+						"y": 5
+					},
+					{
+						"itemUid": "f2942d92-38c4-442b-8244-5c3dabe5b15c",
+						"x": 2,
+						"y": 8
+					},
+					{
+						"itemUid": "c43db6f1-831a-4e85-88a6-7977683b0c8a",
+						"x": 3,
+						"y": 8
+					},
+					{
+						"itemUid": "302721be-4fca-4f12-b7d9-3bf6b1dd6d57",
+						"x": 10,
+						"y": 5
+					},
+					{
+						"itemUid": "e916c1de-485b-42b8-a711-83838740f4e5",
+						"x": 8,
+						"y": 9
+					},
+					{
+						"itemUid": "f2942d92-38c4-442b-8244-5c3dabe5b15c",
+						"x": 10,
+						"y": 7
+					},
+					{
+						"itemUid": "8b1eeb69-72fd-48d3-9f65-1f22885fcacc",
+						"x": 3,
+						"y": 0
+					},
+					{
+						"itemUid": "89f11f29-a71e-4775-8f1d-d4dc4fba75bc",
+						"x": 8,
+						"y": 0
 					}
 				],
 				"height": 10,
@@ -122148,7 +123182,7 @@
 			}
 		],
 		"start": {
-			"currentSpaceUid": "1ddb68e4-065e-4d57-8430-41505811798c",
+			"currentSpaceUid": "ocorn4h6vnhdzj601ydz39h8",
 			"initialSpaceUids": [
 				"1ddb68e4-065e-4d57-8430-41505811798c",
 				"ocorn4h6vnhdzj601ydz39h8",
@@ -153349,6 +154383,11 @@
 			"title": "Lamp Rack"
 		},
 		{
+			"uid": "049dcd92-3cb2-4641-8dc0-a90b7ad136c5.material.surface",
+			"type": "material",
+			"title": "Lamp Rack"
+		},
+		{
 			"uid": "04a1465b-55bf-4304-9519-5179b8c6edb8.material.mask",
 			"type": "material",
 			"title": "Hand Water Pump"
@@ -153699,6 +154738,11 @@
 			"title": "Stone Portal Roughness"
 		},
 		{
+			"uid": "08e8d0f9-0166-4bd7-840c-ac33c7adba02",
+			"type": "artwork",
+			"title": "Mine Repaired Support Normal"
+		},
+		{
 			"uid": "08f73762-83f7-478e-a2b3-f64495d805b5",
 			"type": "artwork",
 			"title": "Clay Vase With Flowers Albedo"
@@ -153847,6 +154891,11 @@
 			"uid": "0b743fa8-5535-4a02-8f15-801c3d524e72",
 			"type": "artwork",
 			"title": "Stone Pillar Translucency"
+		},
+		{
+			"uid": "0b9d0c66-9752-491c-8672-d350d34e458b",
+			"type": "artwork",
+			"title": "Mine Stone Column Albedo"
 		},
 		{
 			"uid": "0bb369c3-09dc-4447-96a1-cc65d9da1fdd.material.mask",
@@ -154219,6 +155268,11 @@
 			"title": "Mine Siding Dark With Cart"
 		},
 		{
+			"uid": "115d1ae3-fc92-431c-bfab-7168d243fd85.material.surface",
+			"type": "material",
+			"title": "Mine Siding Dark With Cart"
+		},
+		{
 			"uid": "115ede29-f5a8-4288-83d3-b18f2db4bba4.material.mask",
 			"type": "material",
 			"title": "Ghost Possessed Suit Of Armour"
@@ -154499,6 +155553,11 @@
 			"title": "Green Loose Pigment"
 		},
 		{
+			"uid": "145a10f4-e8dd-4dee-8151-3eb83416dbe6",
+			"type": "artwork",
+			"title": "Mine Return Specular"
+		},
+		{
 			"uid": "149151b4-7401-4eaf-9711-3d4b9ce32587.material.mask",
 			"type": "material",
 			"title": "Low Castle Wall"
@@ -154577,6 +155636,11 @@
 			"uid": "163fa996-8409-4bf3-8814-1365604eaed4",
 			"type": "artwork",
 			"title": "Loose Stardust Glow"
+		},
+		{
+			"uid": "165582e5-7f27-43a5-9e04-45125ae23ad6",
+			"type": "artwork",
+			"title": "Mine Hand Winch Roughness"
 		},
 		{
 			"uid": "1658fed2-3057-400f-8311-b38bcb9e36df",
@@ -154779,6 +155843,11 @@
 			"title": "Blocked Mine Passage"
 		},
 		{
+			"uid": "193ff4b3-23af-40ab-8100-e96fa577e829",
+			"type": "artwork",
+			"title": "Mine Repaired Support Metallic"
+		},
+		{
 			"uid": "1940e83e-5d3c-4e1a-aff8-d59354051410",
 			"type": "artwork",
 			"title": "Yellow Dry Pigment Cauldron Specular"
@@ -154969,6 +156038,11 @@
 			"title": "Pigment Workbench"
 		},
 		{
+			"uid": "1bfa5ef0-28ea-4b3d-9612-edc720125c87",
+			"type": "artwork",
+			"title": "Timber Slip Specular"
+		},
+		{
 			"uid": "1c13bb8e-6e16-4b99-ac1c-f258ec5372f8",
 			"type": "artwork",
 			"title": "Architect Keystone Normal"
@@ -154977,6 +156051,11 @@
 			"uid": "1c2949a0-128b-47c0-b86b-f48fc1e6e5bc",
 			"type": "artwork",
 			"title": "Burning Clover Stones Emission"
+		},
+		{
+			"uid": "1c376f32-d8dc-45fa-80b9-0d3d3497f6ee",
+			"type": "artwork",
+			"title": "Mine Ironstone Outcrop Normal"
 		},
 		{
 			"uid": "1c4e3552-59af-4f82-aa99-2f9b7a09478d",
@@ -155104,6 +156183,11 @@
 			"title": "Armillary Beacon Metallic"
 		},
 		{
+			"uid": "1e4bf84a-7bd5-4f34-87a5-305603a5df87",
+			"type": "artwork",
+			"title": "Mine Lamp Rack Normal"
+		},
+		{
 			"uid": "1e669622-1fea-49ed-83ed-253a7ac467e3",
 			"type": "artwork",
 			"title": "Prepared Purple Pigment Mixture Specular"
@@ -155155,6 +156239,11 @@
 		},
 		{
 			"uid": "1f3eb90b-ce5e-46f9-9861-2d813f2f5e9b.material.mask",
+			"type": "material",
+			"title": "Lamp Rack Unlit"
+		},
+		{
+			"uid": "1f3eb90b-ce5e-46f9-9861-2d813f2f5e9b.material.surface",
 			"type": "material",
 			"title": "Lamp Rack Unlit"
 		},
@@ -155324,6 +156413,11 @@
 			"title": "Mine Siding Lit With Cart"
 		},
 		{
+			"uid": "22623aaa-d608-4fe2-9045-e913db212d19.material.surface",
+			"type": "material",
+			"title": "Mine Siding Lit With Cart"
+		},
+		{
 			"uid": "227a23ce-0006-49ca-93c9-4af91de9abd1",
 			"type": "artwork",
 			"title": "Dwarf Playing Bird Metallic"
@@ -155369,6 +156463,11 @@
 			"title": "Brass Telescope With Blue Lens Normal"
 		},
 		{
+			"uid": "23248e62-3361-4cc5-bafa-51a36caaac72",
+			"type": "artwork",
+			"title": "Mine Hand Winch Normal"
+		},
+		{
 			"uid": "232e92d6-d90a-4f66-828f-453a510f722e",
 			"type": "artwork",
 			"title": "Fireside Ghost Normal"
@@ -155404,9 +156503,19 @@
 			"title": "Stone"
 		},
 		{
+			"uid": "235f488d-c108-4019-a846-3bb27a0c9b3a",
+			"type": "artwork",
+			"title": "Fossil Slab Normal"
+		},
+		{
 			"uid": "2364be5d-93ab-413e-8b89-1688c009f87b",
 			"type": "artwork",
 			"title": "Castle Completed Rays Door Aligned"
+		},
+		{
+			"uid": "23a306d0-e653-4917-95bb-e24dd1ed7d58",
+			"type": "artwork",
+			"title": "Mine Slate Boulder Normal"
 		},
 		{
 			"uid": "23be5b97-f9c9-42c4-9674-85bbf9346559",
@@ -155552,6 +156661,16 @@
 			"uid": "2523b11f-17d6-4eae-b909-3e1ba7282195.material.mask",
 			"type": "material",
 			"title": "Chromatic Scriptorium"
+		},
+		{
+			"uid": "2535fce1-f84c-47b3-9feb-037d86851c27.material.mask",
+			"type": "material",
+			"title": "Mine Stone Column"
+		},
+		{
+			"uid": "2535fce1-f84c-47b3-9feb-037d86851c27.material.surface",
+			"type": "material",
+			"title": "Mine Stone Column"
 		},
 		{
 			"uid": "253f286c-ae13-4926-abe6-d52678141c82",
@@ -155814,6 +156933,11 @@
 			"title": "Strange Fossil Slab"
 		},
 		{
+			"uid": "288e066a-d548-4128-baf4-d45472336763.material.surface",
+			"type": "material",
+			"title": "Strange Fossil Slab"
+		},
+		{
 			"uid": "28a8cdfc-b8f9-4b5f-87cd-d7fe80dc5844.material.mask",
 			"type": "material",
 			"title": "Sunless Miniature Orrery"
@@ -155907,6 +157031,11 @@
 			"uid": "2b076b81-9ba0-4da0-8934-2802ee693d64",
 			"type": "artwork",
 			"title": "Fireside Ghost Transmission"
+		},
+		{
+			"uid": "2b8350ed-f881-4dfb-ac59-b5a687d1c3a9",
+			"type": "artwork",
+			"title": "Mine Ironstone Outcrop Roughness"
 		},
 		{
 			"uid": "2bcfec3e-ea65-4212-8dc2-091071fdd99b",
@@ -156027,6 +157156,21 @@
 			"uid": "2cb600a7-0434-40dc-b0ca-9a65a62ab256.material.surface",
 			"type": "material",
 			"title": "Garden Wall Northwest"
+		},
+		{
+			"uid": "2cb86705-0b66-4cf9-bb0d-23f251915f76",
+			"type": "artwork",
+			"title": "Mine Stalagmite Fan Albedo"
+		},
+		{
+			"uid": "2cc946b2-8b7a-4a12-b6ff-846b3d4ba1a3.material.mask",
+			"type": "material",
+			"title": "Mine Stalagmite Cluster"
+		},
+		{
+			"uid": "2cc946b2-8b7a-4a12-b6ff-846b3d4ba1a3.material.surface",
+			"type": "material",
+			"title": "Mine Stalagmite Cluster"
 		},
 		{
 			"uid": "2cdf6c5c-4e92-4f7d-ad26-6b67722b86f2",
@@ -156939,6 +158083,11 @@
 			"title": "Circular Fern Garden Roughness"
 		},
 		{
+			"uid": "37259612-976c-4e4c-9de5-e1339302a825",
+			"type": "artwork",
+			"title": "Mine Lamp Rack Specular"
+		},
+		{
 			"uid": "372a9fe4-e9a2-47ff-bd0e-169efcefe841",
 			"type": "artwork",
 			"title": "Ornamented Partly Unboarded Waygate Roughness"
@@ -156962,6 +158111,11 @@
 			"uid": "3797dfa1-39b6-4f04-9001-966a694b70e1",
 			"type": "artwork",
 			"title": "Flowering Root Passage Left Translucency"
+		},
+		{
+			"uid": "37bb3093-3866-4698-aa3f-88fcaf476e89",
+			"type": "artwork",
+			"title": "Mine Stalagmite Fan Specular"
 		},
 		{
 			"uid": "37c20041-8afb-452b-bd4c-0326b972d91f",
@@ -157419,6 +158573,11 @@
 			"title": "Stone Pillar Normal"
 		},
 		{
+			"uid": "3da9db14-5a7d-4009-bbe6-2e87fe539140",
+			"type": "artwork",
+			"title": "Mine Specular"
+		},
+		{
 			"uid": "3daaf043-cbce-4154-9b8c-a181c64e5de0",
 			"type": "artwork",
 			"title": "Charred Game Meat Roughness"
@@ -157639,6 +158798,11 @@
 			"title": "Star Inlaid Slate Wall Y Roughness"
 		},
 		{
+			"uid": "4064bdd4-5aee-4b73-86af-f49983de3177",
+			"type": "artwork",
+			"title": "Mine Emission"
+		},
+		{
 			"uid": "40938c99-a7a4-41b1-8ab2-7c7567a2ca2a",
 			"type": "artwork",
 			"title": "Rolled Paintings Rack Normal"
@@ -157657,6 +158821,11 @@
 			"uid": "40af93fd-fdd2-4b83-8033-8bef0a50afed",
 			"type": "artwork",
 			"title": "Palette Storage Stand Normal"
+		},
+		{
+			"uid": "40c5dff3-8fca-4301-bddb-7e65b8ee7769",
+			"type": "artwork",
+			"title": "Mine Empty Siding Normal"
 		},
 		{
 			"uid": "40e5875a-8212-453b-843d-46ae91a0616f",
@@ -157964,14 +159133,14 @@
 			"title": "Abstract Clutter Normal"
 		},
 		{
-			"uid": "4511dcc9-9fd0-4f29-a792-1b0946f5415e",
-			"type": "artwork",
-			"title": "Repaired Timber Frame Normal"
-		},
-		{
 			"uid": "451a45d3-a8ff-428e-8a34-1a4d34c73e30",
 			"type": "artwork",
 			"title": "Moon Closed Albedo"
+		},
+		{
+			"uid": "452bc84f-f775-4727-a958-0045e422f406",
+			"type": "artwork",
+			"title": "Mine Stalagmite Cluster Albedo"
 		},
 		{
 			"uid": "456b7838-0ba3-49b5-8890-cbdee966649f",
@@ -158005,6 +159174,11 @@
 		},
 		{
 			"uid": "45902ce1-f5c6-4b31-b356-5d23d4a29d0e.material.mask",
+			"type": "material",
+			"title": "Cleared Braced Mine Passage"
+		},
+		{
+			"uid": "45902ce1-f5c6-4b31-b356-5d23d4a29d0e.material.surface",
 			"type": "material",
 			"title": "Cleared Braced Mine Passage"
 		},
@@ -158122,6 +159296,11 @@
 			"uid": "4781b377-079b-49bd-9ab4-eaa151e504c3",
 			"type": "artwork",
 			"title": "Fireside Ghost Specular"
+		},
+		{
+			"uid": "478a2853-6ba3-4190-b919-20f127655af0",
+			"type": "artwork",
+			"title": "Crystal Pillar Glow"
 		},
 		{
 			"uid": "47a57a5e-0cbf-4932-bad0-69f963d6d1f5",
@@ -158312,6 +159491,11 @@
 			"uid": "4977553c-e714-4a80-b77c-7382b197ed31.material.transmission",
 			"type": "material",
 			"title": "Cuckoo Nest"
+		},
+		{
+			"uid": "497f9a27-cee0-4bc8-8ad5-99206323260f",
+			"type": "artwork",
+			"title": "Mine Empty Siding Specular"
 		},
 		{
 			"uid": "49870ab6-c58f-45c7-9bed-babfe5634287",
@@ -158544,6 +159728,11 @@
 			"title": "Magpie Stone Transmission"
 		},
 		{
+			"uid": "4bc062a5-7d73-4977-9f30-e55ea56935d5",
+			"type": "artwork",
+			"title": "Mine Warning Gong Normal"
+		},
+		{
 			"uid": "4bc40db5-f70d-4ca4-8050-77ea5be3a503.material.mask",
 			"type": "material",
 			"title": "Mica Flakes"
@@ -158672,11 +159861,6 @@
 			"uid": "4e534b96-a8c5-43aa-9b4e-80dfe62adf6b",
 			"type": "artwork",
 			"title": "Western Observatory Emission Aligned"
-		},
-		{
-			"uid": "4e55bd4a-5665-403a-94d7-de0201db4adb.material.mask",
-			"type": "material",
-			"title": "Stone Inspection Grate"
 		},
 		{
 			"uid": "4e5693ea-dc5d-4417-9a3a-4605b70c2e01.material.bloom",
@@ -158887,6 +160071,16 @@
 			"uid": "50911197-2cfc-4042-8756-78a454dff301",
 			"type": "artwork",
 			"title": "Dwarf Workshop Cottage Normal"
+		},
+		{
+			"uid": "50ac537b-3489-477d-a287-0c286e9487af",
+			"type": "artwork",
+			"title": "Mine Veined Rock Cluster Albedo"
+		},
+		{
+			"uid": "50b4f8c1-b9d7-4c18-a1f7-60c58ed4032b",
+			"type": "artwork",
+			"title": "Mine Warning Gong Specular"
 		},
 		{
 			"uid": "50bc7200-a5f6-42c5-b6d3-c8820afc0103",
@@ -159119,6 +160313,11 @@
 			"title": "Corruption Emission"
 		},
 		{
+			"uid": "558d013c-c817-4485-a9ab-6922e176f103",
+			"type": "artwork",
+			"title": "Mine Metallic"
+		},
+		{
 			"uid": "559d4a48-9d17-40a6-8be1-3ac90cd2f7e7",
 			"type": "artwork",
 			"title": "Underworld Pumpkin Lantern Transmission"
@@ -159202,11 +160401,6 @@
 			"uid": "566409f7-900e-41fe-a419-687d292f4902",
 			"type": "artwork",
 			"title": "Yellow Paint Cauldron Roughness"
-		},
-		{
-			"uid": "56646774-9814-42b5-a4bc-8489868ccfc6",
-			"type": "artwork",
-			"title": "Meadow Crystal Cluster Albedo"
 		},
 		{
 			"uid": "56ad36ea-c9d8-42fc-b859-f727cf725f55",
@@ -159384,6 +160578,11 @@
 			"title": "Timber Delivery Docket"
 		},
 		{
+			"uid": "58a58d66-7c3f-4ad8-8607-d70a5c60c0cf.material.surface",
+			"type": "material",
+			"title": "Timber Delivery Docket"
+		},
+		{
 			"uid": "58beb49c-9abb-4d4e-a28d-06c6bc725971",
 			"type": "artwork",
 			"title": "Rose Metallic"
@@ -159544,7 +160743,17 @@
 			"title": "Workshop Tool Chest"
 		},
 		{
+			"uid": "5ae199f8-1f89-4d31-b6e6-3372c59f37d0",
+			"type": "artwork",
+			"title": "Mine Stalagmite Fan Normal"
+		},
+		{
 			"uid": "5ae30969-d81c-49d5-a82a-ab906e61606c.material.mask",
+			"type": "material",
+			"title": "Warning Gong"
+		},
+		{
+			"uid": "5ae30969-d81c-49d5-a82a-ab906e61606c.material.surface",
 			"type": "material",
 			"title": "Warning Gong"
 		},
@@ -159804,6 +161013,11 @@
 			"title": "Fresh Cut Flowers Translucency"
 		},
 		{
+			"uid": "5de94655-ef3f-4818-a31c-c4a49a02e4be",
+			"type": "artwork",
+			"title": "Timber Slip Metallic"
+		},
+		{
 			"uid": "5decd398-ed2f-4b9b-95b5-01be355e7b68",
 			"type": "artwork",
 			"title": "Blue Paint Cauldron Roughness"
@@ -159852,11 +161066,6 @@
 			"uid": "5ecd9e0c-5aa8-43c4-8c6b-25ba153e538c",
 			"type": "artwork",
 			"title": "Rose Roughness"
-		},
-		{
-			"uid": "5ecf8711-9dd7-455b-ace9-280aad957620",
-			"type": "artwork",
-			"title": "Meadow Crystal Cluster Roughness"
 		},
 		{
 			"uid": "5ed8720c-6b62-4956-a4d7-2cffa5df78c8",
@@ -160114,6 +161323,11 @@
 			"title": "Sleeping Royal Cradle Thickness"
 		},
 		{
+			"uid": "6358755c-eb7e-4589-a54a-a2bdbca31eea",
+			"type": "artwork",
+			"title": "Mine Empty Siding Metallic"
+		},
+		{
 			"uid": "6380c64c-6c6d-4a98-aebd-41051acc0839.material.mask",
 			"type": "material",
 			"title": "Survey Desk"
@@ -160239,11 +161453,6 @@
 			"title": "Red Paint Barrel Albedo"
 		},
 		{
-			"uid": "64eaab24-3771-4c97-b848-7d6ad21969ea",
-			"type": "artwork",
-			"title": "Meadow Crystal Cluster Glow"
-		},
-		{
 			"uid": "6527045b-4529-41e2-9b0a-780bf5c41d11.material.mask",
 			"type": "material",
 			"title": "Basket Of Blank Canvases"
@@ -160257,6 +161466,11 @@
 			"uid": "654e45df-3c5e-44ee-a6e0-2b0cdf545aa7",
 			"type": "artwork",
 			"title": "Water Bucket Metallic"
+		},
+		{
+			"uid": "65866eb3-5056-4f27-8245-220a7cdaa6f9",
+			"type": "artwork",
+			"title": "Mine Cracked Support Specular"
 		},
 		{
 			"uid": "65869ed7-7789-457e-b72d-f17c0640c0fc.material.mask",
@@ -160339,6 +161553,11 @@
 			"title": "Brass Telescope With Dirty Lens Specular"
 		},
 		{
+			"uid": "6674a8b0-0520-46b6-b92e-f6fa69c74679",
+			"type": "artwork",
+			"title": "Mine Cart Siding Roughness"
+		},
+		{
 			"uid": "6697f468-323d-44ed-a711-192f3185a708.material.mask",
 			"type": "material",
 			"title": "Paper"
@@ -160402,6 +161621,11 @@
 			"uid": "6715866e-3f62-4113-962b-002d3a5e330f",
 			"type": "artwork",
 			"title": "Ancient Architect Restoration I Metallic"
+		},
+		{
+			"uid": "67297e45-c56c-439c-8b4b-9f74d62c659b",
+			"type": "artwork",
+			"title": "Timber Slip Normal"
 		},
 		{
 			"uid": "674d8f09-4c7b-4f71-b7b3-491fa865338d",
@@ -160482,6 +161706,11 @@
 			"uid": "67d1d49f-ad46-4ad6-8417-86b7d60aeb7a",
 			"type": "artwork",
 			"title": "Shrine Garden Stone Lantern Glow"
+		},
+		{
+			"uid": "67e05bea-88bd-4571-9d0a-f90215b36c3b",
+			"type": "artwork",
+			"title": "Mine Cart Siding Albedo"
 		},
 		{
 			"uid": "67f68543-ca06-47d4-9672-9dcad718485b.material.mask",
@@ -160639,6 +161868,11 @@
 			"title": "Green Painters Brush"
 		},
 		{
+			"uid": "69f82f75-5a28-4735-99e1-04b5eafe5795",
+			"type": "artwork",
+			"title": "Mine Normal"
+		},
+		{
 			"uid": "6a0e1926-daee-4169-96e8-a4a0dece2386",
 			"type": "artwork",
 			"title": "Stone Block Normal"
@@ -160657,6 +161891,11 @@
 			"uid": "6a1deac7-81c6-4d8d-9eba-6d27ca17762b.material.surface",
 			"type": "material",
 			"title": "Empty Wicker Basket"
+		},
+		{
+			"uid": "6a31a2ea-3079-445b-bc26-ff60103ae79d",
+			"type": "artwork",
+			"title": "Crystal Pillar Translucency"
 		},
 		{
 			"uid": "6a3822c8-335f-494c-ace1-3829a5da3303",
@@ -160982,6 +162221,11 @@
 			"uid": "6f802ebf-1c5e-4ce2-af0f-048af59425d6",
 			"type": "artwork",
 			"title": "Painter Brush Metallic"
+		},
+		{
+			"uid": "6f946b40-f3c3-4f63-9812-937e04c90c2d",
+			"type": "artwork",
+			"title": "Mine Warning Gong Albedo"
 		},
 		{
 			"uid": "6fac577e-3ba9-44a0-9016-20c682b7e8f9.material.mask",
@@ -161864,6 +163108,11 @@
 			"title": "Cooking Cyan Paint"
 		},
 		{
+			"uid": "79a5ed27-5993-4045-bd4b-0f862881c910",
+			"type": "artwork",
+			"title": "Mine Twin Stone Columns Albedo"
+		},
+		{
 			"uid": "79aa8b59-3a87-4f09-ab3c-c93e4bd840b3.material.mask",
 			"type": "material",
 			"title": "Gallery Folded Paint Notice"
@@ -161894,6 +163143,11 @@
 			"title": "Plum Urn With Cream And Purple Socks"
 		},
 		{
+			"uid": "7a0109c4-0842-4da8-a331-35d1d54837c2",
+			"type": "artwork",
+			"title": "Timber Slip Roughness"
+		},
+		{
 			"uid": "7a13801f-fc80-46c5-85a3-23f99aff6bba",
 			"type": "artwork",
 			"title": "Observatory Insight Token Specular"
@@ -161917,6 +163171,16 @@
 			"uid": "7a3a110f-340d-4112-9f34-13269770c605",
 			"type": "artwork",
 			"title": "Seal Metallic Final"
+		},
+		{
+			"uid": "7a3ab2e4-bc81-48a5-8eb1-d02e18cb98c6.material.mask",
+			"type": "material",
+			"title": "Mine Twin Stone Columns"
+		},
+		{
+			"uid": "7a3ab2e4-bc81-48a5-8eb1-d02e18cb98c6.material.surface",
+			"type": "material",
+			"title": "Mine Twin Stone Columns"
 		},
 		{
 			"uid": "7a3c81ca-dc0d-45a8-aebc-ce3478802893",
@@ -162139,6 +163403,11 @@
 			"title": "Overgrown Shrine"
 		},
 		{
+			"uid": "7d0f774f-fa12-4c77-972c-4c74f734d825",
+			"type": "artwork",
+			"title": "Fossil Slab Roughness"
+		},
+		{
 			"uid": "7d148f24-a6f4-479e-bcca-8c06c231eefc.material.mask",
 			"type": "material",
 			"title": "Painted Offering Bowl"
@@ -162187,6 +163456,11 @@
 			"uid": "7dcaac38-a84a-40e1-be12-a19d681967aa",
 			"type": "artwork",
 			"title": "Sump Lantern Rounded Emissive"
+		},
+		{
+			"uid": "7df7d311-f95b-4cc1-ad49-f653fa331e39",
+			"type": "artwork",
+			"title": "Mine Repaired Support Specular"
 		},
 		{
 			"uid": "7e11c178-37d8-40ef-baba-7887963c28d4",
@@ -162344,6 +163618,11 @@
 			"title": "Feather Specular"
 		},
 		{
+			"uid": "800891ac-d3fc-4ec2-b591-cefdbf0a2c57",
+			"type": "artwork",
+			"title": "Mine Hand Winch Specular"
+		},
+		{
 			"uid": "8017af2a-460c-4eeb-a006-4a52309818c6.material.glowBloom",
 			"type": "material",
 			"title": "Campfire Burning"
@@ -162372,6 +163651,11 @@
 			"uid": "805fa0d5-09de-45b1-bae9-00a62b0d162d",
 			"type": "artwork",
 			"title": "Ornamented Broken Waygate Metallic"
+		},
+		{
+			"uid": "80862a48-2854-4b16-a88b-4a8a5a2c9d1c",
+			"type": "artwork",
+			"title": "Crystal Pillar Normal"
 		},
 		{
 			"uid": "80c83e94-a7a6-49a6-a709-400871f0e727",
@@ -162649,11 +163933,6 @@
 			"title": "Purple Dry Pigment Cauldron Metallic"
 		},
 		{
-			"uid": "8407c11b-58d9-4e11-96df-47615314c318",
-			"type": "artwork",
-			"title": "Meadow Crystal Cluster Transmission"
-		},
-		{
 			"uid": "840e35b5-f913-47e0-95cc-689fd1461887",
 			"type": "artwork",
 			"title": "Armillary Beacon Albedo"
@@ -162724,6 +164003,11 @@
 			"title": "Purple Pedestal"
 		},
 		{
+			"uid": "8572da2a-3c87-429e-95c0-caedae2ef59f",
+			"type": "artwork",
+			"title": "Mine Veined Rock Cluster Roughness"
+		},
+		{
 			"uid": "8589d366-43ee-4d03-9f91-925a7e9f004b",
 			"type": "artwork",
 			"title": "Possessed Armour Metallic"
@@ -162774,6 +164058,11 @@
 			"title": "Ancient Drawing Compass Metallic"
 		},
 		{
+			"uid": "85f64ba2-8668-463d-8982-9724ea4dc522",
+			"type": "artwork",
+			"title": "Mine Return Normal"
+		},
+		{
 			"uid": "861089c9-5d0a-46b6-8630-a23e1f39a167",
 			"type": "artwork",
 			"title": "Painter's Brush Normal"
@@ -162782,6 +164071,11 @@
 			"uid": "86181ecf-f1ac-4473-859c-c94d1404cc7c.material.mask",
 			"type": "material",
 			"title": "Copper Valve Manifold"
+		},
+		{
+			"uid": "862fca05-e8ed-4bc3-9723-bd4fc3b37aed",
+			"type": "artwork",
+			"title": "Mine Veined Rock Cluster Normal"
 		},
 		{
 			"uid": "864f8e10-0574-4b5d-8f17-4a334c3f17b4",
@@ -162847,6 +164141,11 @@
 			"uid": "875779e9-871e-4eb9-861f-3d350e461d37",
 			"type": "artwork",
 			"title": "Vase Translucency"
+		},
+		{
+			"uid": "875cb93b-3910-45ed-9c09-ac9e98ee9fd4",
+			"type": "artwork",
+			"title": "Mine Bedrock Albedo"
 		},
 		{
 			"uid": "8765798b-3d1c-4451-9b29-e497751c5c94",
@@ -162929,6 +164228,11 @@
 			"title": "Miniature Orrery Roughness"
 		},
 		{
+			"uid": "88934ee7-617f-4da7-903d-a7dc1b145080",
+			"type": "artwork",
+			"title": "Mine Roughness"
+		},
+		{
 			"uid": "889e2813-74d5-4e67-929f-94e57c7de59f",
 			"type": "artwork",
 			"title": "Waterworn Stone Wall — Low Ruin Albedo"
@@ -162979,6 +164283,11 @@
 			"title": "Mossbound Garden Lantern"
 		},
 		{
+			"uid": "890cb3f7-379e-4255-9f4d-508fdbab7191",
+			"type": "artwork",
+			"title": "Mine Stone Column Roughness"
+		},
+		{
 			"uid": "891b87a2-2d05-4a3d-957b-896a4e37bd00.material.mask",
 			"type": "material",
 			"title": "Pebble Cap Sprout With A Magpie"
@@ -162987,6 +164296,11 @@
 			"uid": "891b87a2-2d05-4a3d-957b-896a4e37bd00.material.surface",
 			"type": "material",
 			"title": "Pebble Cap Sprout With A Magpie"
+		},
+		{
+			"uid": "893b1b54-0edf-42c0-8100-f49758f076bb",
+			"type": "artwork",
+			"title": "Mine Return Roughness"
 		},
 		{
 			"uid": "89478431-c89c-448e-97c4-8233cf09a426",
@@ -163217,6 +164531,11 @@
 			"uid": "8b8c9188-89f5-4d7f-a11e-a81a1caa5166",
 			"type": "artwork",
 			"title": "Carpenters Workbench Specular"
+		},
+		{
+			"uid": "8b9756e9-b324-41de-8635-1b728ec0f570",
+			"type": "artwork",
+			"title": "Crystal Pillar Thickness"
 		},
 		{
 			"uid": "8ba93c72-d3fe-410f-9ad2-6698e4c66d61.material.mask",
@@ -163524,6 +164843,11 @@
 			"title": "Basket Of Blank Canvases Albedo"
 		},
 		{
+			"uid": "90146e0c-e07b-44ff-91ab-e8c1b2a2cb72",
+			"type": "artwork",
+			"title": "Mine Hand Winch Albedo"
+		},
+		{
 			"uid": "902310a2-75cc-49d8-b4fe-d9e7e23241f3.material.mask",
 			"type": "material",
 			"title": "Low Bookshelf Hidden Lever Revealed"
@@ -163642,6 +164966,16 @@
 			"uid": "91b5057d-7291-4adf-821b-f65d86c18247.material.surface",
 			"type": "material",
 			"title": "Celestial Tapestry"
+		},
+		{
+			"uid": "91c4adc9-7b1b-4c06-aca7-fa52352f6755.material.mask",
+			"type": "material",
+			"title": "Mine Slate Boulder"
+		},
+		{
+			"uid": "91c4adc9-7b1b-4c06-aca7-fa52352f6755.material.surface",
+			"type": "material",
+			"title": "Mine Slate Boulder"
 		},
 		{
 			"uid": "91fad8fc-aab7-4771-be19-36d12540afb6",
@@ -163784,6 +165118,11 @@
 			"title": "Open Red Leather Book Normal"
 		},
 		{
+			"uid": "947bfa15-f574-40c2-8a15-7bd6d893a2e6",
+			"type": "artwork",
+			"title": "Mine Ironstone Outcrop Specular"
+		},
+		{
 			"uid": "9482e7ff-8947-4510-b9c2-b32057f4c858.material.mask",
 			"type": "material",
 			"title": "Fertilized Pumpkin Field"
@@ -163827,6 +165166,11 @@
 			"uid": "94bdebe0-eac8-47ec-88f5-07987f7d775f",
 			"type": "artwork",
 			"title": "Paintling Portrait Normal"
+		},
+		{
+			"uid": "94c3b91a-31ba-4689-a9c0-cc7ec93e2b96",
+			"type": "artwork",
+			"title": "Mine Stalagmite Cluster Roughness"
 		},
 		{
 			"uid": "94c6979f-adf6-4857-9070-e8db192aa2a4",
@@ -163979,6 +165323,11 @@
 			"title": "Dwarf Carrying Log Thickness"
 		},
 		{
+			"uid": "9734a013-3c5d-44bc-876d-4125c96f9d0b",
+			"type": "artwork",
+			"title": "Mine Twin Stone Columns Specular"
+		},
+		{
 			"uid": "97416421-dee1-4573-9818-0978a981a2b7",
 			"type": "artwork",
 			"title": "Arched Stair Door — Open Specular"
@@ -164062,16 +165411,6 @@
 			"uid": "98433c01-9efe-42c1-b0cc-7387d5272bf8",
 			"type": "artwork",
 			"title": "Mosaic Stone Bench Albedo"
-		},
-		{
-			"uid": "98593404-0a20-4a41-a36b-776caa52c0bc.material.mask",
-			"type": "material",
-			"title": "Riveted Stone Paving"
-		},
-		{
-			"uid": "98593404-0a20-4a41-a36b-776caa52c0bc.material.surface",
-			"type": "material",
-			"title": "Riveted Stone Paving"
 		},
 		{
 			"uid": "988aed76-fe73-451f-9a21-c8674cd07843",
@@ -164207,6 +165546,11 @@
 			"uid": "9a2a6cef-a288-5f04-a255-4403ecb588fc.material.mask",
 			"type": "material",
 			"title": "Waterworks Insight Token (Emissive 87DED8)"
+		},
+		{
+			"uid": "9a4d221e-7d0d-4445-9297-113f7f7292dd",
+			"type": "artwork",
+			"title": "Mine Slate Boulder Specular"
 		},
 		{
 			"uid": "9a67a047-a4d6-41a0-8814-f475cee2923c.material.mask",
@@ -164639,6 +165983,11 @@
 			"title": "Burning Rosette Stone Emission"
 		},
 		{
+			"uid": "a03209d6-ac2e-40bc-9310-9b7d08aba685",
+			"type": "artwork",
+			"title": "Mine Twin Stone Columns Roughness"
+		},
+		{
 			"uid": "a03c3d1d-08e1-45a3-b116-f470c23aca53.material.mask",
 			"type": "material",
 			"title": "Cream Sock With Purple Toe"
@@ -164757,6 +166106,11 @@
 			"uid": "a1a2972a-479f-4c4c-8a88-1c66a3f2d8ee.material.surface",
 			"type": "material",
 			"title": "Finale Footbridge Active"
+		},
+		{
+			"uid": "a1a8bc23-6282-4a8b-9721-536c0993f85e",
+			"type": "artwork",
+			"title": "Mine Stalagmite Cluster Specular"
 		},
 		{
 			"uid": "a1c0d265-57b0-435c-9306-8c5d613beb93.material.mask",
@@ -164919,6 +166273,11 @@
 			"title": "Chest Key Specular"
 		},
 		{
+			"uid": "a3be5cdd-5bae-424c-b4eb-624b81bc0415",
+			"type": "artwork",
+			"title": "Mine Stalagmite Fan Roughness"
+		},
+		{
 			"uid": "a3o47pk7k7krfeh8x3atl7za",
 			"type": "artwork",
 			"title": "Purple Candle Flame Emissive"
@@ -164927,6 +166286,11 @@
 			"uid": "a3q42xcpsfh8bjgdv8vnuhz8",
 			"type": "artwork",
 			"title": "Tall Clockwork Clock Missing Pendulum"
+		},
+		{
+			"uid": "a4155466-0a6b-4ffd-9b03-81c5cb8b28db",
+			"type": "artwork",
+			"title": "Mine Repaired Support Albedo"
 		},
 		{
 			"uid": "a41fec3b-2620-432f-af80-114188a40677",
@@ -164945,6 +166309,11 @@
 		},
 		{
 			"uid": "a4548d8f-6093-4bb4-bdd3-ac5a9bcf18dc.material.mask",
+			"type": "material",
+			"title": "Mine Siding Dark Empty"
+		},
+		{
+			"uid": "a4548d8f-6093-4bb4-bdd3-ac5a9bcf18dc.material.surface",
 			"type": "material",
 			"title": "Mine Siding Dark Empty"
 		},
@@ -164974,6 +166343,11 @@
 			"title": "Teddy Bear Roughness"
 		},
 		{
+			"uid": "a4cee1fa-5200-4608-a153-ca0b4dfcd4fe",
+			"type": "artwork",
+			"title": "Crystal Pillar Albedo"
+		},
+		{
 			"uid": "a4d66772-da82-4bcd-87cd-1ab6efe9f1cf",
 			"type": "artwork",
 			"title": "Dirty Feather Duster Normal"
@@ -164997,6 +166371,11 @@
 			"uid": "a4f1d409-0414-46e2-ab53-dfe4176e8d1a",
 			"type": "artwork",
 			"title": "Blue Pigment Jar Albedo"
+		},
+		{
+			"uid": "a5008892-9f73-4d1c-8392-0a39a100ecfb",
+			"type": "artwork",
+			"title": "Mine Repaired Support Roughness"
 		},
 		{
 			"uid": "a51a0d4b-03eb-41c2-a4c9-aa1345e3ae8e.material.mask",
@@ -165134,6 +166513,11 @@
 			"title": "Star Inlaid Slate Wall X Normal"
 		},
 		{
+			"uid": "a60bddcf-729b-4e87-a163-f2c2cb903d6a",
+			"type": "artwork",
+			"title": "Mine Cart Siding Metallic"
+		},
+		{
 			"uid": "a61e20e8-dba0-4378-ab61-8965445c04e4",
 			"type": "artwork",
 			"title": "Castle Chamberstick Decor Albedo"
@@ -165247,6 +166631,16 @@
 			"uid": "a72679c6-a9ec-430f-a188-4ce00395630f",
 			"type": "artwork",
 			"title": "Gallery Wall With Large Breach Albedo"
+		},
+		{
+			"uid": "a729e824-06c0-459e-a22a-f8fc8faf4444",
+			"type": "artwork",
+			"title": "Mine Slate Boulder Roughness"
+		},
+		{
+			"uid": "a757e4a8-dcfe-4a49-a40c-8eb361aee739",
+			"type": "artwork",
+			"title": "Mine Warning Gong Metallic"
 		},
 		{
 			"uid": "a75e7f58-3cf2-48c7-8190-ad5d01370240.material.bloom",
@@ -165564,6 +166958,21 @@
 			"title": "Roughness"
 		},
 		{
+			"uid": "aa34961b-95b3-44df-a117-2a289abefef3.material.mask",
+			"type": "material",
+			"title": "Mine Veined Rock Cluster"
+		},
+		{
+			"uid": "aa34961b-95b3-44df-a117-2a289abefef3.material.surface",
+			"type": "material",
+			"title": "Mine Veined Rock Cluster"
+		},
+		{
+			"uid": "aa4dcc8d-0d7b-4cd9-a977-dc92a49a7ecb",
+			"type": "artwork",
+			"title": "Mine Stalagmite Cluster Normal"
+		},
+		{
 			"uid": "aa625401-80ec-4678-8e55-45cb7d4cf850",
 			"type": "artwork",
 			"title": "Rose Tracery Window Emission"
@@ -165607,6 +167016,11 @@
 			"uid": "aaaa683e-109a-4f6d-ba84-6414218f55e1",
 			"type": "artwork",
 			"title": "Crossed Key Banner Metallic"
+		},
+		{
+			"uid": "aaab69f0-a32a-404f-96b0-4b0a6afd588e",
+			"type": "artwork",
+			"title": "Mine Lamp Rack Metallic"
 		},
 		{
 			"uid": "aad0ee2f-dd92-49df-9a20-176451c0d7b0",
@@ -165706,27 +167120,27 @@
 		{
 			"uid": "ac5cd79b-99b5-4579-8435-078831c30d06.material.bloom",
 			"type": "material",
-			"title": "Meadow Crystal Cluster"
+			"title": "Crystal-Clad Stone Pillar"
 		},
 		{
 			"uid": "ac5cd79b-99b5-4579-8435-078831c30d06.material.glowBloom",
 			"type": "material",
-			"title": "Meadow Crystal Cluster"
+			"title": "Crystal-Clad Stone Pillar"
 		},
 		{
 			"uid": "ac5cd79b-99b5-4579-8435-078831c30d06.material.mask",
 			"type": "material",
-			"title": "Meadow Crystal Cluster"
+			"title": "Crystal-Clad Stone Pillar"
 		},
 		{
 			"uid": "ac5cd79b-99b5-4579-8435-078831c30d06.material.surface",
 			"type": "material",
-			"title": "Meadow Crystal Cluster"
+			"title": "Crystal-Clad Stone Pillar"
 		},
 		{
 			"uid": "ac5cd79b-99b5-4579-8435-078831c30d06.material.transmission",
 			"type": "material",
-			"title": "Meadow Crystal Cluster"
+			"title": "Crystal-Clad Stone Pillar"
 		},
 		{
 			"uid": "ac715dcf-9610-4686-b52b-9aa3eca76bed",
@@ -166159,6 +167573,11 @@
 			"title": "Sleeping Dwarf In Crate Transmission"
 		},
 		{
+			"uid": "b0e701d1-4d1d-403c-aec4-1cd975aa3ce0",
+			"type": "artwork",
+			"title": "Mine Warning Gong Roughness"
+		},
+		{
 			"uid": "b0qvjn1nvghywzu9uimf02zh",
 			"type": "artwork",
 			"title": "Bucket With Ice Normal"
@@ -166197,6 +167616,11 @@
 			"uid": "b1e9fceb-1a0d-4923-817c-c890f4f7431f",
 			"type": "artwork",
 			"title": "Rose Transmission"
+		},
+		{
+			"uid": "b1ef790d-95fd-4867-9350-e7d9fd702125",
+			"type": "artwork",
+			"title": "Mine Cracked Support Metallic"
 		},
 		{
 			"uid": "b213f031-c9d5-4693-a8aa-aa9ccf92d5ca",
@@ -166719,12 +168143,12 @@
 			"title": "Brass Telescope With Blue Lens Specular"
 		},
 		{
-			"uid": "b7d3f1bc-ff9a-4ef4-8193-465762d73c30.material.bloom",
+			"uid": "b7d3f1bc-ff9a-4ef4-8193-465762d73c30.material.mask",
 			"type": "material",
 			"title": "Hand Winch"
 		},
 		{
-			"uid": "b7d3f1bc-ff9a-4ef4-8193-465762d73c30.material.mask",
+			"uid": "b7d3f1bc-ff9a-4ef4-8193-465762d73c30.material.surface",
 			"type": "material",
 			"title": "Hand Winch"
 		},
@@ -166762,6 +168186,11 @@
 			"uid": "b8fd6f4c-4b15-40dd-9ceb-e4fdaddf4346.material.mask",
 			"type": "material",
 			"title": "Sooty Survey Desk"
+		},
+		{
+			"uid": "b903f413-5448-494c-8016-74b7e7cc82f9",
+			"type": "artwork",
+			"title": "Mine Ironstone Outcrop Albedo Final"
 		},
 		{
 			"uid": "b909a74c-18ae-4880-99bc-f4341be18c8a",
@@ -166974,6 +168403,11 @@
 			"title": "Colourful Mosaic Fragments"
 		},
 		{
+			"uid": "bc31aa8f-e9da-4ecc-a959-b35f1f247e61",
+			"type": "artwork",
+			"title": "Mine Stone Column Specular"
+		},
+		{
 			"uid": "bc33a060-2a82-44ce-be18-4b721dd87219",
 			"type": "artwork",
 			"title": "Fern Border Roughness"
@@ -167154,6 +168588,11 @@
 			"title": "Sawmill"
 		},
 		{
+			"uid": "be075e71-271b-4a60-86b9-199514f20f38",
+			"type": "artwork",
+			"title": "Mine Cracked Support Roughness"
+		},
+		{
 			"uid": "be14a4d4-1159-4c0d-a0b1-ed02b2162592.material.mask",
 			"type": "material",
 			"title": "Cyan Paint Cauldron"
@@ -167217,6 +168656,11 @@
 			"uid": "be84bc1b-fca8-5d0d-91ef-723b253370a4.material.transmission",
 			"type": "material",
 			"title": "Jar Sump Inspection Lantern"
+		},
+		{
+			"uid": "be8aa083-20dd-4dd5-99f4-b41d8a89722c",
+			"type": "artwork",
+			"title": "Fossil Slab Specular"
 		},
 		{
 			"uid": "be907d20-abb3-416e-bae8-6374319beeab.material.mask",
@@ -167319,11 +168763,6 @@
 			"title": "Walnut Two Position Lever On"
 		},
 		{
-			"uid": "bk40ynmfhzpy9rb1rj2pbkcv",
-			"type": "artwork",
-			"title": "Mine Siding Dark Empty"
-		},
-		{
 			"uid": "bl3v4yy0v67axyl7auro3rmc",
 			"type": "artwork",
 			"title": "Brass Shim"
@@ -167412,6 +168851,11 @@
 			"uid": "c03d0d8f-7fbc-4e92-be55-e8edbaac1cfd",
 			"type": "artwork",
 			"title": "Basket Of Blank Canvases Normal"
+		},
+		{
+			"uid": "c04248ac-ee1c-453a-91d6-f9dd258208fd",
+			"type": "artwork",
+			"title": "Mine Cracked Support Albedo"
 		},
 		{
 			"uid": "c05ebe8c-1cc5-4ccf-82b9-d52cf10bd3f2",
@@ -167759,11 +169203,6 @@
 			"title": "Crossed Key Banner Thickness"
 		},
 		{
-			"uid": "c48bed6e-38cc-4790-bae6-d56878b6d78f",
-			"type": "artwork",
-			"title": "Meadow Crystal Cluster Thickness"
-		},
-		{
 			"uid": "c4a93bca-675c-4c05-9a2c-5340f7031caa",
 			"type": "artwork",
 			"title": "Cuckoo Nest Transmission"
@@ -167787,6 +169226,11 @@
 			"uid": "c4f63304-7580-42eb-97ac-db49bdfc8d92",
 			"type": "artwork",
 			"title": "Green Painter's Brush Albedo"
+		},
+		{
+			"uid": "c514040e-c0e2-4c0f-b3fd-b95a58d13c3e",
+			"type": "artwork",
+			"title": "Mine Empty Siding Roughness"
 		},
 		{
 			"uid": "c533931f-e359-4839-a0fe-0e41ce322247",
@@ -168214,11 +169658,6 @@
 			"title": "Showering Sandstone Cap Sprout"
 		},
 		{
-			"uid": "c98d0a9c-ae7f-4b24-8aee-c454ce5de521",
-			"type": "artwork",
-			"title": "Meadow Crystal Cluster Specular"
-		},
-		{
 			"uid": "c99654ec-11f5-4cc8-9933-c7683b158792",
 			"type": "artwork",
 			"title": "Rounded Rose Door Roughness"
@@ -168332,6 +169771,11 @@
 			"uid": "cb1c3fac-aa4e-43eb-b6fd-b2555d0e70df",
 			"type": "artwork",
 			"title": "Homeward Bridge — Foundation Roughness"
+		},
+		{
+			"uid": "cb4b1303-612d-404f-aaaa-5181f40cbabb",
+			"type": "artwork",
+			"title": "Crystal Pillar Specular"
 		},
 		{
 			"uid": "cb52a696-c8b2-4e03-af8d-8791dd68ea31",
@@ -168639,11 +170083,6 @@
 			"title": "Blooming Overgrown Shrine"
 		},
 		{
-			"uid": "cjwc98j6dgvjdbwm1dvi9cu0",
-			"type": "artwork",
-			"title": "Repaired Timber Frame Roughness"
-		},
-		{
 			"uid": "ck50tg5go6rhl374wonmajzv",
 			"type": "artwork",
 			"title": "Brass Pendulum"
@@ -168852,6 +170291,11 @@
 			"uid": "d12c5601-2e10-47d6-8f06-5e16f354adf1",
 			"type": "artwork",
 			"title": "Celestial Tapestry Normal"
+		},
+		{
+			"uid": "d13a392f-6903-46d3-b6d6-e1361c7f8fec",
+			"type": "artwork",
+			"title": "Mine Return Albedo"
 		},
 		{
 			"uid": "d145b643-4d06-427a-806e-25af1cb80dbf",
@@ -169099,6 +170543,11 @@
 			"title": "Royal Ghost Sleeping In Cradle"
 		},
 		{
+			"uid": "d548c4c9-2592-4cf2-8888-f2c724a74b5c",
+			"type": "artwork",
+			"title": "Mine Cracked Support Normal"
+		},
+		{
 			"uid": "d565cafe-6d87-48a4-bdde-3a0bdb1b52fd.material.mask",
 			"type": "material",
 			"title": "Empty Open Chest"
@@ -169117,6 +170566,16 @@
 			"uid": "d584561e-f019-4562-904e-e9c3992e3a4e",
 			"type": "artwork",
 			"title": "Dozing Gargoyle Normal"
+		},
+		{
+			"uid": "d59cfd19-8b2e-48d0-92a0-4564b7640488.material.mask",
+			"type": "material",
+			"title": "Mine Stalagmite Fan"
+		},
+		{
+			"uid": "d59cfd19-8b2e-48d0-92a0-4564b7640488.material.surface",
+			"type": "material",
+			"title": "Mine Stalagmite Fan"
 		},
 		{
 			"uid": "d5a4e90b-cf1d-411b-8703-c4f3b28a1e31",
@@ -169314,6 +170773,11 @@
 			"title": "Foundry Metallic"
 		},
 		{
+			"uid": "d845d25e-bfed-4013-bd0d-451bd58c21dd",
+			"type": "artwork",
+			"title": "Crystal Pillar Emission"
+		},
+		{
 			"uid": "d869144b-4b5c-45c8-ba1c-b5b64539d66c.material.mask",
 			"type": "material",
 			"title": "Small Pendulum Clock Case Pendulum Removed"
@@ -169389,6 +170853,11 @@
 			"title": "Cracked Timber Frame"
 		},
 		{
+			"uid": "d8f823ac-c0c5-493f-b29a-ed604f45bf5a.material.surface",
+			"type": "material",
+			"title": "Cracked Timber Frame"
+		},
+		{
 			"uid": "d90d238jb24qpu9d85ffic0t",
 			"type": "artwork",
 			"title": "Pumpkin Field"
@@ -169457,6 +170926,11 @@
 			"uid": "da415570-9f5e-449e-8daf-4a400f05ecf7",
 			"type": "artwork",
 			"title": "Grass Tuft Roughness"
+		},
+		{
+			"uid": "da58f690-b594-4d08-b69d-3559c694ea77",
+			"type": "artwork",
+			"title": "Mine Return Metallic"
 		},
 		{
 			"uid": "da62058e-2d68-49a4-b5ac-397520eb24b2",
@@ -169599,6 +171073,11 @@
 			"title": "Colour Gallery Entrance Roughness"
 		},
 		{
+			"uid": "dcb886ef-68f9-4d6a-a33e-e217e493a24d",
+			"type": "artwork",
+			"title": "Mine Bedrock Emission"
+		},
+		{
 			"uid": "dcc2db49-ec58-4f1b-a3fc-5bd1a4889b2b.material.mask",
 			"type": "material",
 			"title": "Empty Used Paint Barrel"
@@ -169609,19 +171088,29 @@
 			"title": "Empty Used Paint Barrel"
 		},
 		{
+			"uid": "dcd0eed7-bbd1-4fa6-9e35-bd945584f815",
+			"type": "artwork",
+			"title": "Mine Cart Siding Specular"
+		},
+		{
 			"uid": "dcfcfd6c-dc5c-5ea6-aec7-77eb80ffdd74.material.bloom",
 			"type": "material",
-			"title": "Lamp Rack (Emissive FFD48A)"
+			"title": "Lamp Rack — Dim"
 		},
 		{
 			"uid": "dcfcfd6c-dc5c-5ea6-aec7-77eb80ffdd74.material.glowBloom",
 			"type": "material",
-			"title": "Lamp Rack (Emissive FFD48A)"
+			"title": "Lamp Rack — Dim"
 		},
 		{
 			"uid": "dcfcfd6c-dc5c-5ea6-aec7-77eb80ffdd74.material.mask",
 			"type": "material",
-			"title": "Lamp Rack (Emissive FFD48A)"
+			"title": "Lamp Rack — Dim"
+		},
+		{
+			"uid": "dcfcfd6c-dc5c-5ea6-aec7-77eb80ffdd74.material.surface",
+			"type": "material",
+			"title": "Lamp Rack — Dim"
 		},
 		{
 			"uid": "dd1d0b84-149b-4c49-91eb-81ae658701fd",
@@ -169642,6 +171131,16 @@
 			"uid": "dd7a9ddf-44f2-455c-b301-88c36873a79c",
 			"type": "artwork",
 			"title": "Purple Pigment Jar Normal"
+		},
+		{
+			"uid": "dd87ca79-f6fd-4da2-b824-acb4357947de.material.mask",
+			"type": "material",
+			"title": "Mine Ironstone Outcrop"
+		},
+		{
+			"uid": "dd87ca79-f6fd-4da2-b824-acb4357947de.material.surface",
+			"type": "material",
+			"title": "Mine Ironstone Outcrop"
 		},
 		{
 			"uid": "dd8d32e1-5c8e-4640-b499-db38ec0742db",
@@ -169714,19 +171213,9 @@
 			"title": "Water Bucket"
 		},
 		{
-			"uid": "dec6d8f3-1a61-4239-99eb-b3c25ca129c4",
-			"type": "artwork",
-			"title": "Meadow Crystal Cluster Normal"
-		},
-		{
 			"uid": "df15e83f-ecee-4b27-8615-713a79bf0aa1",
 			"type": "artwork",
 			"title": "Observatory Insight Token Roughness"
-		},
-		{
-			"uid": "df34005b-e28d-427d-8829-1b7e15d6c927",
-			"type": "artwork",
-			"title": "Meadow Crystal Cluster Emission"
 		},
 		{
 			"uid": "df3535e8-b5cd-5b67-87cb-60b6b3d77415.material.mask",
@@ -170044,6 +171533,16 @@
 			"title": "Brazier With Firewood"
 		},
 		{
+			"uid": "e34383e0-20cd-49c2-8339-1a1c97e48d0e.material.bloom",
+			"type": "material",
+			"title": "Mine Bedrock — Violet Mineral Veins"
+		},
+		{
+			"uid": "e34383e0-20cd-49c2-8339-1a1c97e48d0e.material.mask",
+			"type": "material",
+			"title": "Mine Bedrock — Violet Mineral Veins"
+		},
+		{
 			"uid": "e36f7f99-5ba6-4c2c-a639-8823fa3bc743",
 			"type": "artwork",
 			"title": "Blossom Sapling Thickness"
@@ -170199,6 +171698,11 @@
 			"title": "Castle Umbrella Urn Normal"
 		},
 		{
+			"uid": "e6703a56-f452-4fd2-a8e7-4d5de95f0a0f",
+			"type": "artwork",
+			"title": "Mine Cart Siding Normal"
+		},
+		{
 			"uid": "e687ddb7-8cb8-4a11-a1f0-be5cef45e16c",
 			"type": "artwork",
 			"title": "Architect Restoration III Thickness"
@@ -170322,6 +171826,11 @@
 			"uid": "e841805c-84de-4a54-9b38-cb483da1f60c",
 			"type": "artwork",
 			"title": "Ajar Celestial Cabinet Roughness"
+		},
+		{
+			"uid": "e8455f2d-a4a9-4d65-9af6-20f9a159cd4d",
+			"type": "artwork",
+			"title": "Mine Lamp Rack Albedo"
 		},
 		{
 			"uid": "e85d5d0e-cf6f-4708-9ede-c169e97bedb7.material.mask",
@@ -170467,6 +171976,11 @@
 			"uid": "ea1386fb-316c-4e76-9d83-1cdc24ac882e",
 			"type": "artwork",
 			"title": "Ghost Normal"
+		},
+		{
+			"uid": "ea4fc61d-4b69-468c-818c-dde339a9225e",
+			"type": "artwork",
+			"title": "Mine Lamp Rack Glow"
 		},
 		{
 			"uid": "ea56c2fa-71c8-4d9c-917a-89c586510c69",
@@ -170664,6 +172178,11 @@
 			"title": "Sediment Barrow"
 		},
 		{
+			"uid": "ec3f9d90-b07b-4a7e-886f-ca0434fdb894",
+			"type": "artwork",
+			"title": "Crystal Pillar Roughness"
+		},
+		{
 			"uid": "ec4401fc-440d-48e1-9893-c3cffbfb712b",
 			"type": "artwork",
 			"title": "Mine Caged Lantern Normal"
@@ -170674,7 +172193,17 @@
 			"title": "Lantern Unlit Albedo"
 		},
 		{
+			"uid": "ec6b54d4-60b9-405b-8c24-c936fc8cadfd",
+			"type": "artwork",
+			"title": "Mine Twin Stone Columns Normal"
+		},
+		{
 			"uid": "ec8b0706-adde-40a7-99c3-d18ab3b179b7.material.mask",
+			"type": "material",
+			"title": "Mine Siding Lit Empty"
+		},
+		{
+			"uid": "ec8b0706-adde-40a7-99c3-d18ab3b179b7.material.surface",
 			"type": "material",
 			"title": "Mine Siding Lit Empty"
 		},
@@ -170697,6 +172226,11 @@
 			"uid": "ed5e9a53-2419-4d90-a344-0f2fb8b29909",
 			"type": "artwork",
 			"title": "Magpie Natural Feather Thickness"
+		},
+		{
+			"uid": "ed7c3c48-ed8a-4dc7-b676-2ab7ca1a581f",
+			"type": "artwork",
+			"title": "Mine Empty Siding Albedo"
 		},
 		{
 			"uid": "ed8e35a9-b02c-4ca1-a8a8-51f5dc197130",
@@ -170904,11 +172438,6 @@
 			"title": "Burning Note For The Road Specular"
 		},
 		{
-			"uid": "ew9nmy6eb2d4h36qdjze9plz",
-			"type": "artwork",
-			"title": "Warning Gong"
-		},
-		{
 			"uid": "ezwtznoh1rkhmt62elimo3if",
 			"type": "artwork",
 			"title": "Nightlight Roughness"
@@ -171019,6 +172548,11 @@
 			"title": "Workshop Oak Bench"
 		},
 		{
+			"uid": "f1f04861-beeb-4864-beda-f1439cf124e3",
+			"type": "artwork",
+			"title": "Mine Veined Rock Cluster Specular"
+		},
+		{
 			"uid": "f1f3af0e-4492-443f-9783-aa4440647911",
 			"type": "artwork",
 			"title": "Mine Lantern Rounded Albedo"
@@ -171097,11 +172631,6 @@
 			"uid": "f2f753b7-0e84-4f7a-8e12-6488d54516aa.material.mask",
 			"type": "material",
 			"title": "Brass Pendulum"
-		},
-		{
-			"uid": "f2s8zdi8kzksnv6q9idd87m1",
-			"type": "artwork",
-			"title": "Riveted Stone Paving Roughness"
 		},
 		{
 			"uid": "f2w3cikfj0g2rkqcm4ayzm7g",
@@ -171364,6 +172893,11 @@
 			"title": "Clutter"
 		},
 		{
+			"uid": "f5e62bac-6beb-4d12-881f-266618834b4e",
+			"type": "artwork",
+			"title": "Timber Slip Albedo"
+		},
+		{
 			"uid": "f5j6vmldxgq3y5ecq2yfep1g",
 			"type": "artwork",
 			"title": "Closed Secret Bookcase"
@@ -171414,6 +172948,11 @@
 			"title": "Library Candle Dish Glow"
 		},
 		{
+			"uid": "f6e05aa2-4b35-4483-9baa-5baf7598f075",
+			"type": "artwork",
+			"title": "Mine Hand Winch Metallic"
+		},
+		{
 			"uid": "f6fcbb78-ec47-40a4-a30b-4f888d098c5a",
 			"type": "artwork",
 			"title": "Celestial Dust Catcher Metallic"
@@ -171424,7 +172963,22 @@
 			"title": "Cooking Blue Paint Metallic"
 		},
 		{
+			"uid": "f74ef14c-9835-4603-9b93-429d81cd61e6.material.bloom",
+			"type": "material",
+			"title": "Abandoned Mine"
+		},
+		{
+			"uid": "f74ef14c-9835-4603-9b93-429d81cd61e6.material.glowBloom",
+			"type": "material",
+			"title": "Abandoned Mine"
+		},
+		{
 			"uid": "f74ef14c-9835-4603-9b93-429d81cd61e6.material.mask",
+			"type": "material",
+			"title": "Abandoned Mine"
+		},
+		{
+			"uid": "f74ef14c-9835-4603-9b93-429d81cd61e6.material.surface",
 			"type": "material",
 			"title": "Abandoned Mine"
 		},
@@ -171492,6 +173046,11 @@
 			"uid": "f89df730-4227-4289-aecf-973fc3dd1e67",
 			"type": "artwork",
 			"title": "Unlit Astral Lantern Metallic"
+		},
+		{
+			"uid": "f8a856a2-69c6-42ec-8ff2-32d3c1adf21b",
+			"type": "artwork",
+			"title": "Mine Lamp Rack Roughness"
 		},
 		{
 			"uid": "f8ae6843-6579-4aaa-bccb-9a9202a9251c.material.mask",
@@ -171682,6 +173241,11 @@
 			"uid": "fb1l4mjyxd8gs2sgtqyfz72e",
 			"type": "artwork",
 			"title": "Leather Book Stack — Weathered"
+		},
+		{
+			"uid": "fb4a0961-f709-4247-ad19-048df87faca1",
+			"type": "artwork",
+			"title": "Mine Stone Column Normal"
 		},
 		{
 			"uid": "fb866fdb-9d15-4bf1-9916-aaa3d04dd6fb",
@@ -171889,6 +173453,16 @@
 			"title": "Ember Root Gate Emissive"
 		},
 		{
+			"uid": "fe3a1590-c458-4aa5-8218-7af721de3b16",
+			"type": "artwork",
+			"title": "Mine Slate Boulder Albedo"
+		},
+		{
+			"uid": "fe48082a-4e42-40f2-8547-451eb3a7b716",
+			"type": "artwork",
+			"title": "Mine Lamp Rack Emission"
+		},
+		{
 			"uid": "fe67e529-a437-4296-8814-5dabd6a66762",
 			"type": "artwork",
 			"title": "Flower Porter Thickness"
@@ -172074,11 +173648,6 @@
 			"title": "Mixkit Wood Hard Hit 2182"
 		},
 		{
-			"uid": "fx7pwpwr6xjmhbp6pw5dg5xi",
-			"type": "artwork",
-			"title": "Mine Siding Dark With Cart"
-		},
-		{
 			"uid": "fysgmjfr7kqsr9vgs1cfysyk",
 			"type": "artwork",
 			"title": "Empty Painted Pitcher"
@@ -172124,11 +173693,6 @@
 			"title": "switch7"
 		},
 		{
-			"uid": "g93eev4s7t09ufwdd44uitkb",
-			"type": "artwork",
-			"title": "Repaired Timber Frame Metallic"
-		},
-		{
 			"uid": "g9hu0bfsgyzvdxn20y5c5x07",
 			"type": "artwork",
 			"title": "Closed Ticket Booth"
@@ -172142,16 +173706,6 @@
 			"uid": "gdqzm52k8ndz1nyyvs5hpzx0",
 			"type": "artwork",
 			"title": "Burning Fern Planter"
-		},
-		{
-			"uid": "geedqij7487wtr6tbjwmdrej",
-			"type": "artwork",
-			"title": "Hand Winch"
-		},
-		{
-			"uid": "ghbtity0ntp7ugbxoutfk0hg",
-			"type": "artwork",
-			"title": "Repaired Timber Frame"
 		},
 		{
 			"uid": "giabv5y6rjip86i3kz0wgpoo",
@@ -172334,11 +173888,6 @@
 			"title": "Ghost Blanket Calm Specular"
 		},
 		{
-			"uid": "ihtfuv38f3a6gi5ampqgc7q9",
-			"type": "artwork",
-			"title": "Cracked Timber Frame"
-		},
-		{
 			"uid": "ihxemuprl6qoom1wp27a4kkl",
 			"type": "artwork",
 			"title": "Survey Desk With Trilobite"
@@ -172372,11 +173921,6 @@
 			"uid": "ipcyrss9kzymle6kzrglgqhe",
 			"type": "artwork",
 			"title": "Charred Salamander Statue"
-		},
-		{
-			"uid": "ipxhi9px572855w6iv27ktsm",
-			"type": "artwork",
-			"title": "Riveted Stone Paving Metallic"
 		},
 		{
 			"uid": "irkfwuw16jrdbraa3yjuz562",
@@ -172614,11 +174158,6 @@
 			"title": "Sawmill Construction Kit Roughness"
 		},
 		{
-			"uid": "kul05ukt6xt5a6wkbg9l3q6a",
-			"type": "artwork",
-			"title": "Timber Delivery Docket"
-		},
-		{
 			"uid": "kw54lbn7vmqe6jowjvmrkft0",
 			"type": "artwork",
 			"title": "Dirty Golden Star"
@@ -172754,11 +174293,6 @@
 			"title": "Abandoned Mine"
 		},
 		{
-			"uid": "m44ygqgi3ddur6plovq8zdw6",
-			"type": "artwork",
-			"title": "Lamp Rack Center Emissive"
-		},
-		{
 			"uid": "m4y9fawhoixguvuz68garosv",
 			"type": "artwork",
 			"title": "Purple Slippers With Fur Lining"
@@ -172842,11 +174376,6 @@
 			"uid": "mu565mh0g88are03p0pcybz0",
 			"type": "artwork",
 			"title": "Shutter Lantern Narrow Emissive"
-		},
-		{
-			"uid": "mwyt8zbe9wyiho771njdwj90",
-			"type": "artwork",
-			"title": "Stone Inspection Grate"
 		},
 		{
 			"uid": "n0h1bh1cl5cb1zz1eozem5yn",
@@ -173189,11 +174718,6 @@
 			"title": "Low Bookshelf Hidden Lever Revealed"
 		},
 		{
-			"uid": "qfprr5ky7uxsm8glu7xxyw3q",
-			"type": "artwork",
-			"title": "Mine Siding Lit Empty"
-		},
-		{
 			"uid": "qgy99o01ow5ddzc43vqwkguu",
 			"type": "artwork",
 			"title": "Silt-Coated Survey Tablet"
@@ -173302,11 +174826,6 @@
 			"uid": "rb6fwmlkfg6ny27zpqrhqp3e",
 			"type": "artwork",
 			"title": "Strange Fossil Slab"
-		},
-		{
-			"uid": "rd63fqw5vs8e4omm39xi88u4",
-			"type": "artwork",
-			"title": "Riveted Stone Paving"
 		},
 		{
 			"uid": "rgqfnsi48vp81u0k7htul8a1",
@@ -173419,11 +174938,6 @@
 			"title": "Survey Desk"
 		},
 		{
-			"uid": "smkzpwt0cadonptz6o1hbc4c",
-			"type": "artwork",
-			"title": "Cleared Braced Mine Passage"
-		},
-		{
 			"uid": "sno3o9ixapkjxm1i8k7vc9dv",
 			"type": "sfx",
 			"title": "switch26"
@@ -173447,11 +174961,6 @@
 			"uid": "sqsx70mkbulfm9jbausztzea",
 			"type": "artwork",
 			"title": "Blocked Mine Passage"
-		},
-		{
-			"uid": "styoxqiahqkkhkpyscp228it",
-			"type": "artwork",
-			"title": "Lamp Rack Center Glow"
 		},
 		{
 			"uid": "sw1ikawlo3gx446ukcs2cg96",
@@ -174084,11 +175593,6 @@
 			"title": "Cracked Blue-Grey Flagstones"
 		},
 		{
-			"uid": "ymsxqr9o43a3mkm0r8ujd8or",
-			"type": "artwork",
-			"title": "Riveted Stone Paving Normal"
-		},
-		{
 			"uid": "ynd81jjvjrbdlwo60dltpdim",
 			"type": "artwork",
 			"title": "Damp Block Paving"
@@ -174249,11 +175753,6 @@
 			"title": "Leather"
 		},
 		{
-			"uid": "zq63515g5alt2eqjdy78au6s",
-			"type": "artwork",
-			"title": "Mine Siding Lit With Cart"
-		},
-		{
 			"uid": "zqiyjkgo53wmsnqigyvzrli5",
 			"type": "artwork",
 			"title": "Sealed Parchment Note — Pristine"
@@ -174277,14 +175776,119 @@
 			"uid": "zxlxtqbi9dksdaqcko6cyw4n",
 			"type": "sfx",
 			"title": "switch37"
-		},
-		{
-			"uid": "zyh6gudjq1gzqtejokvv42cz",
-			"type": "artwork",
-			"title": "Lamp Rack Unlit"
 		}
 	],
 	"notes": {
+		"2eda8f8d-60f7-4931-be9d-4110817692c1": {
+			"content": "# Abandoned Mine\n\nTři místnosti propojují světlo, zajištění konstrukce a jemné čtení nálezu. Výsledkem je samostatný Mine Insight Token; samotná fosilie je pracovní nález. Kamenný kanárek vedle otevřené klece zůstává tichým hornickým vtipem. Přetažením do klece vznikne její obsazená varianta; záře lucerničky zesílí z 0,26 na 0,70. Akce Take Out The Canary vrátí prázdnou klec na původní políčko a jednoho kanárka vedle; záře zeslábne. Vložení a vyndání lze opakovat bez násobení předmětů. Jde o volitelnou interakci bez vlivu na hlavní puzzle.\n\n## Stručné řešení\n\n1. Archeolog spotřebuje Cistern Survey Tablet a rezervuje Cistern Insight Token při odhalení vstupu.\n2. Flint And Steel rozsvítí Lamp Rack. Odhalený vozík u navijáku dovolí spustit vytažení; vozík vyloží prkna i fosilní desku. Lampy kolísají po 1200/800 ms a mohou zhasnout; znovu je rozsviť.\n3. Carpenter's Workbench v jedné výrobě spotřebuje jedno prkno a vrátí pilu; vyrobí právě jednu vzpěru. Vozík obsahuje dvě prkna, takže výrobu zopakuj pro druhou opravu. Jednou oprav vstup do galerie, druhou podepři zával. Nástroje a desku přenes průchodem.\n4. Zával otevři vratným krumpáčem, nebo spoj Blasting Machine s Dynamite Sticks, polož sestavený dynamit na podepřený zával a ručně odpal. Krátká sekvence zápal → záblesk → prach otevře třetí komoru. Každý ze tří stavů má interval 800 / 300 / 800 ms a jednu vlastní unit; skrytá nulová clock-interval linka unit spotřebuje a vytvoří další stav. Nepoužívá Lifetime ani časovanou produkci, takže nemá progress bar.\n5. Desku na Stoneworker's Workbench opracuj kterýmkoli dlátem a očisti smetátkem. Recovered Trilobite přenes do Survey Chamber a polož na Survey Desk.\n6. Přesuň Shutter Lantern vedle stolu. Páčka cykluje zavřeno → rozptýlené → úzké → zavřeno; jen blízký úzký paprsek umožní záznam. Mosazné paprsky na stole a Surveyor's Slate napovídají řešení.\n7. Spusť záznam. Čistý nález potřebuje 3 s správného světla, očouzený a lehce popraskaný 6 s. Bez správného světla se čas pozastaví. Hotový stůl vydá právě jeden normální nebo očouzený token.\n8. Token odnes archeologovi. Obě varianty rezervuje a vrátí; obě otevírají stejnou Forgotten Library.\n\n## Rozhodnutí\n\nPovinné nástroje leží přímo u práce: Hand Saw vedle Carpenter's Workbench v Pitheadu; Pickaxe vedle závalu, Stone Chisel a Feather Duster u Stoneworker's Workbench ve Fossil Gallery. Hráč je nemusí přinášet z hubu. Křesadlo je už vedle Lamp Racku. Deska z vozíku a druhá vzpěra zůstávají součástí postupu mezi místnostmi.\n\nKrumpáč i dynamit zůstávají alternativy. Výbuch není špatný konec: jeho mírnou cenou jsou saze, jemné praskliny a delší čtení. Sooty Survey Chamber Space reset se použije jednou při odstranění jediného závalu, ještě před vznikem vstupu; návraty a přenosy jej neopakují. Library ani její přenosné věci se nepřepisují.\n\nSvětlomet má tři konzistentní polohy páčky a vlastní širokou/úzkou masku glow; zavřená clona nemá efekt. Jeho řešení nevyžaduje další spotřební křesadlo. Dláta jsou rovnocenná a vracejí se, stejně jako smetátko. Plný Board odloží vydání tokenu do uvolnění místa.\n\nVolitelný zkamenělý sendvič zůstává objev navíc. Jeho pozdější využití a rozebrání krabičky jsou nezapojené návrhy. Případná obnova zničeného unikátního nálezu musí odlišit ztrátu od využití či odnesení, aby nevytvářela farmu.\n\n## Vedlejší suroviny\n\nNávrat po založení lávky odhalí mramor a zlato v odlišných místnostech. Mají působit jako přehlédnuté žíly při kraji, nikoli jako další stanoviště hlavního puzzle. Ruční těžba má konečnou zásobu s rezervou nad cenu lávky; nechceme nekonečnou farmu. Hlušina dává těžbě fyzický vedlejší produkt a slída propojuje návrat s původními pokusy horníků se světlem. Ložiska i materiály používají obecné obrázky sdílené s velkou Serakki. Slévárna a návaznost na lávku patří společnému závěru.\n\nTimber Brace má vlastní obecný obrázek sestavené dřevěné podpěry s patkou, horním sedlem a diagonálním vyztužením. Původní společný obrázek prken zůstává materiálu. Jedna výroba dává jednu vzpěru z jednoho prkna; vozík obsahuje dvě prkna pro dvě samostatné opravy. Obě opravné interakce Apply/Receive vzpěru spotřebují.",
+			"itemUids": [
+				"rqusx3k88yb2z1ta63fjsu6v",
+				"my0wlzwwkva8v7gpqraeho0e",
+				"ywziiy4sh7ip9z6mili7phqt",
+				"if8kl5l9twa2hxs40afxeqb9",
+				"xdkwo6h8jngckdjface2ut3p",
+				"vlqq4wwdsichj8pxxx4qlmm4",
+				"p8b7bc0h3121u2ycwz1sxi3b",
+				"yxd3osfum1pgz7jk9x6syktb",
+				"ze16jvupjjpydaypjtjgxs6m",
+				"oju5flryf8acnzh1kla3b99r",
+				"vf9g88jjf78j8qip4625nzda",
+				"v3ie80fygu6eeddsnopqa4qd",
+				"vs26wfydiexp3hlibssq6j98",
+				"sw3mzrix6hutszu2hgvioo62",
+				"c1zmjupx0v41vowk6jjm9230",
+				"tr3ktu6z71j1qnjsmubkw3dc",
+				"ci5ksjwmemsprkjymxpshcpp",
+				"acb8k65dwzx64wsj5qwr8k4n",
+				"zsphlpeasn7zdjijechhq66l",
+				"la7ai7nm3j7rq98as7tsc73p",
+				"fnlr8b78q85rtg38z9uh89wb",
+				"djk61p51hmr1p93h07wb6968",
+				"tx35xndd2lzxk5f1p3l4a5r6",
+				"rayixo9xp0iw60h90b4adlos",
+				"ny4pcki0ul2d2jy2gr6icue8",
+				"trvw5lpizj3ohjpqy8w3acwo",
+				"v47d89qazawx42lx2guuf4mi",
+				"eox0bfhdplbiyyhdtm5cu59c",
+				"nd5otcl5eix5knznicuq48fg",
+				"d82w2l15gb9w024p49n6rjj5",
+				"mh457jyo36vsdtfckao95cis",
+				"wfoy08fyl6wsz3j4rjm7as6f",
+				"ne8z2hi76dvd6j772g2qdu27",
+				"yzpqaz5h9k6ccp9gctkc1u7k",
+				"niireh67ufx54zw9su0lc1dt",
+				"nmmog6sedrrbe3xdkuuxh5uk",
+				"dg4vygy4tv28a946htvjr7hp",
+				"l7f000xtspxnpk1803cr2sux",
+				"ox81qt6a5m1mru0nibvi40qq",
+				"ont7kv5pa9sso7fiaj9gccgb",
+				"kki2cz35xj14ldsehr8v2p78",
+				"u6f8nfxlr421w4oltuqcwak1",
+				"mmyfh8drlewbvfzpgs6n911w",
+				"ywltnwr7qskix2coyjl99pdl",
+				"u2bk8zw1d96wkmp9x9nusao7",
+				"v6ojyhhtmnsyfrm3sgfaqt4s",
+				"ea5q4tflq5cg70jioodog140",
+				"a01wofeit7lhakui263th35y",
+				"pbe7idi7oej9e3jzc51ve2zr",
+				"rb6yvju8vup4imbijqx3i9o7",
+				"yylqmu1svqglue4atu420qm4",
+				"gxaf335geev4vbkvou1tlkge",
+				"qka1xsfaua3zyg9rmqffkhy5",
+				"cja8zrniyjg1y9t6t3eop9jm",
+				"dspiuvpnx0r6oxr7tnm3h4dl",
+				"ky84mfoh84r6m0xp23hu6shu",
+				"ixiqyhsosl0ylii3ghqsvd97",
+				"uvhd7fcy88z4cz9gaqumcpy8",
+				"txy7ywjcgweofad0hp80cbxi",
+				"g885xjq181qpq68d68tjb5yr",
+				"rpt5v5x0id9eiafcpk9b6iht",
+				"judstktjxv01b1qwipsfb2qh",
+				"eqpo9l6c8ggn99o5tjtqnv2u",
+				"gw5laxb4icfde62f9gaqeafe",
+				"adl1gsqvtyvbiz2a7751ipxk",
+				"j1r3ltqp4hpq3gbazgrydnks",
+				"h36n27lsheo8bqqr3cbwiw1w",
+				"lydngcvceycqyhrgpc0q7adm"
+			],
+			"resourceUids": [
+				"m3ykyimbh3jvodugon1cqec2",
+				"rb6fwmlkfg6ny27zpqrhqp3e",
+				"kf7h3lzvfkw186lj4unw7zgn",
+				"piyj6540hyfj9lzbjwwfxlma",
+				"vmu4egle9khbblvg4u5r3c0f",
+				"u9b8fiv3ungxqe5bnqk767iu",
+				"d4aq5wrrzo7mceku141zt006",
+				"d26yckf3wd6z9d7t7rxywxhk",
+				"wykxxh2xwomfvm99e3ua1azv",
+				"yu7k6ibuut9nyiq2xijmuosl",
+				"i5gc9r1he9ewy3kt2xrmawwj",
+				"xyoya1du5t9upc8tgunddmma",
+				"ptnqiqjidp35ho8dp7k8l2uy",
+				"dgavs99mbe9ynf1813rtjlj9",
+				"scj7rhizw3h4tpulc8sp4gpx",
+				"k5147z9hc4iho7d17mydb89g",
+				"qoysvkli4qygs9hsa3h9oe8f",
+				"sjw78z7x2ez8q87xi244zge8",
+				"ihxemuprl6qoom1wp27a4kkl",
+				"bs8wdsg7x3357f1ki1onv5ca",
+				"dlhfcixtvu4e2gg7bdh40vvj",
+				"snqwrqs42fydou1i4da1a6uo",
+				"btxwu6kahz72ms1lejezmczc",
+				"axwdcpbdlme6di6nu22dwcv1",
+				"xr4z1guk28cwm8ggfltrk7x7",
+				"a1vul10e9pdgjsm0ft3o01sb",
+				"q46dnmtcmkegnqp78gmk8yep",
+				"rm3qxeelpqklhueovlr9iuch",
+				"a0xoxra049nx01pkp33m09z0",
+				"nsmj2l5y79snc7w7x5wa7zwb",
+				"qwxnfcgzo64ofnmfif6pjgdw",
+				"flk5s0wy7udo3h5elpawc6pv",
+				"qcs9cad44u7s8ji1dwsvcskl"
+			],
+			"createdAtMs": 1791303559348,
+			"updatedAtMs": 1794874998432
+		},
 		"8d2aade6-d3c4-4ae8-afc8-be0db4df73eb": {
 			"content": "# Haunted Castle\n\n## Koncept a průchod\n\nHrad staví na laskavém kontrastu: vrátný potřebuje světlo a klid, stydlivý rodinný duch deku, postýlku a nerušenou tmu. Humor vychází z jejich potřeb, nikoli z boje nebo trestu.\n\nVstup odhalí archeolog pomocí ztraceného deníku z Library. U vrátného si pomoz rozsvícenou lampičkou a požádej o klíč, nebo ho přikryj dekou. Truhla v síni vydá dvě deky a zůstane prázdná. Odemkni schodiště a druhou deku vezmi nahoru. Rodinného ducha nejprve zabal do deky a potom ho přesuň do postýlky. Dokud v komnatě svítí lampička, je vzhůru; ve tmě usne. Nerušený spánek přinese rodinnou pečeť, kterou můžeš odnést domů.\n\nPírkem lze opakovaně polechtat spícího chrliče. Na dvanáct sekund se vzbudí a zamračí; vrátný se přímo na svém políčku rozesměje a ukazuje na něj, obě zbroje v síni se také rozesmějí. Po usnutí chrliče smích ustane. Vrátný si přitom pamatuje, zda ještě drží klíč, skončil směnu, nebo už dostal deku; žert neobnovuje odměny. Klíč lze během smíchu získat oběma původními cestami.\n\nKřesadlo zapálí svícen za jeden ze svých osmi úderů. Svíčky hoří minutu, potom zůstanou vyhořelé voskové pahýly; bez nového vosku je nelze znovu zapálit. Jde o volitelné světlo a drobný důsledek hráčova pokusu. Podmínky obou duchů vyhodnocují rodovou lampičku.\n\nDvě zbroje postavené vedle sebe se přitáhnou a na tři sekundy spojí v high-five póze. Potom se vrátí jako dva samostatní rytíři na náhodná volná místa. Jejich smích odpovídá právě bdícímu chrliči.\n\nKytici lze kliknutím vyndat z vázy a přetažením ji zase vrátit. Kytice předaná běžnému či smějícímu se rytíři nahradí jeho meč. Vedle rytíře bez kytky spustí třísekundovou scénu s klečící nabídkou; dvojice se pak náhodně rozejde, jednomu kytice zůstane a po krátké náhodné chvíli ji odhodí zvadlou. Dva rytíři s kyticemi místo nabídky tři sekundy šermují. Oba odhodí zvadlé kytice a mohou zůstat vedle sebe, takže následuje high-five. Použitý je první obrázek květinového souboje.\n\nPři zaplněné místnosti všechny rozklady čekají na místo pro celý výstup. Konzumovatelní rytíři nemají Lifetime, který by je mohl zničit během přitahování. Statická validace obecně dovoluje recepty mezi různými kusy stejné definice i vzájemné recepty; skutečné cyklické vlastnictví runtime instancí zůstává zakázané.\n\n## Rozhodnutí a jejich důvody\n\nŠiroká rodová síň a útulnější dětská komnata mají odlišnou náladu. Rekvizity tvoří drobná příběhová zákoutí kolem volného prostoru pro zkoušení; nesvítící svícen nesoutěží s hradní lampičkou o význam světla v puzzle.\n\nObě řešení vrátného mají stejnou hodnotu pro postup. Skončená směna a zasloužený spánek jsou různé podoby pomoci, žádný lepší či horší konec.\n\nKaždá použitá deka zůstane u přikrytého ducha a z desky se spotřebuje. Truhla v síni vydá jedním kliknutím přesně dvě deky a promění se v prázdnou; v dětské komnatě je od začátku prázdná truhla. Na desce nezačíná žádná volná deka. Rozpočet dvou kusů pokrývá vrátného i rodinného ducha, takže laskavá zkratka neblokuje postup. Odemčení není demolice: dveře zůstávají na pantech, proto není důvod přidávat dřevěný odpad.\n\nNávraty mají uchovat důsledky hráčových zásahů, ne sloužit k opakovanému získávání nálezů. Pokud pozdější obecná mechanika umožní ztratit povinné pomůcky, recovery má obnovit možnost postupu bez farmení unikátní pečeti; takový systém zatím není navržený.\n\n## Otevřené, dosud nezapojené\n\n- Vrátný po směně by mohl dobrovolně pomáhat u pily; spícího by šlo probudit. Následek volby má být později změnitelný, bez dalších odměn.\n- Volitelná demontáž otevřené zábrany by mohla nabídnout materiál k opětovnému využití. Současné puzzle ji nepotřebuje.\n\n### Rytíř a světlo\n\nVýchozí lampička v hale je zhasnutá. Rozsvícená lampička v dosahu close (včetně diagonály) přiměje rytíře zakrýt si oči; po zhasnutí nebo odsunutí světla se vrátí do běžné podoby, případně se směje, pokud je gargoyle vzhůru. Zakrytý rytíř dál přijímá kytku a může se účastnit high-five i nabídky květin.\n\nRytíř s vlastní i darovanou kytkou reaguje na blízké světlo hned vlastním pulzem přímo na svém políčku: pustí použitelnou čerstvou kytici a zakryje si oči. Darovaná kytka bez světla vadne po krátké náhodné chvíli. High-five, nabídka i květinový souboj používají Interval 3000 ms a jednu Unit; žádná společná póza nemá Lifetime ani průběhový progress bar. Na plné desce se obě položky vydají společně až po uvolnění místa, žádná se neztratí.\n\n### Duch jako květinový poslíček\n\nNezabalený vrátný před i po předání klíče při svém plavání sbírá čerstvou kytku ze země nebo z plné malované vázy; váza po sebrání zůstane prázdná. Zvadlé kytky ignoruje. S kyticí hopsá každou sekundu a při srážce s běžným, smějícím se nebo před světlem zakrytým rytířem mu kytici dá. Rytíř odloží meč a duch pokračuje bez kytky. Platí i pro smějící se podoby ducha; změna smíchu kytici neodhodí.\n\nOpakovaně použitelné pírko na nesoucího ducha pustí jednu čerstvou kytku a na dvě sekundy ho přepne do naštvané pózy s rukama nahoře. Potom se vrátí k plavání a může kytku znovu sebrat. Naštvaná póza používá Interval a jednu Unit, bez progress baru. Deka se při přikrytí spotřebuje, pustí nesenou kytku a uloží ducha ke spánku. Žádná z těchto proměn neobnoví již vydaný klíč; klíč lze požádat i během nesení nebo rozčilení. Plná deska odmítne celý pokus o upuštění, dokud není místo pro všechny výstupy.\n\n### Pírko na ducha i rytíře\n\nPírko funguje také na prázdného vrátného, jeho smějící se a zabalené podoby i rodinného ducha před a po přikrytí. Na dvě sekundy se rozčílí a potom se vrátí do odpovídající fáze; žert nevrací již vydaný klíč ani pečeť. Polechtaný stydlivý duch dál nesmí překročit žádný ze svých tří zakázaných prahů.\n\nJednotlivý rytíř se po polechtání komicky ohradí, chrání si žebra a upustí dlouhý meč v kresbě. Reakce se liší od ducha s oběma rukama nahoře. Rytíř s vlastní nebo darovanou kytkou pustí jednu čerstvou použitelnou kytici. Po dvou sekundách se vrací podle aktuálního světla a bdícího chrliče. Reakce používají Interval 2000 ms a jednu Unit, bez progress baru. Pírko zůstává použitelné; plná deska odmítne upuštění kytky celé, dokud není volné místo.\n\nDarovaná kytka vadne pomocí váženého losu 1:29 každých 100 ms. Záměrný nečinný los má nedostupný Materials input na vlastní definici v dosahu self: owner se nikdy nevybírá jako materiál a na jeho políčku jiný Board root nestojí. Tento los tedy spotřebuje pulz před přijetím Jobu; prázdný běžící Job nesmí blokovat pírko, světlo ani párování.\n\nReakci na bdícího chrliče vlastní sám duch: krátká podmíněná proměna proběhne na jeho původním políčku, stejně jako návrat po usnutí. Chrlič nemá žádné přitahovací řádky ani cílové Units vstupy. Samostatné čtyřsekundové plavání vrátného zůstává zachované; nosící podoby se už přepínají samy i s kytkou.\n\n### Dvě deky bez kopírování\n\nRodinný duch se před přikrytím zobrazuje bez deky. Přikrytí spotřebuje jeden kus; zklidněný duch už má deku v kresbě a může do postýlky. Stejné vlastnictví zachovávají polechtané podoby. Pečeť vydá až spánek v postýlce, nikoli přikrytí. Přikrytí vrátného po vydání klíče už žádný další klíč nedává. Truhla čeká na místo pro celý výstup; nevydává části ani další zásobu při návratu. Plná i prázdná truhla používají shodně opravené víko odpovídající celému půdorysu.\n\n### Duch uvnitř zbroje\n\nVolně plující vrátný bez kytice může vlézt do rytíře a předvést s ním komické „booo“: přikrčená póza, ruce nahoře s kmitajícími prsty a jedna zvednutá noha. Zvednuté hledí odhaluje našeho ducha. Bdícímu chrliči se i uvnitř zbroje gebí a ukazuje na něj prstem; po usnutí se vrátí k póze „booo“. Po žertu duch vyplave ven a rytíř naváže na okolní světlo a smích. Vrátný si pamatuje předání klíče a uvnitř zbroje nejde propašovat přes jeho zakázané prahy. Duch s kyticí dál předává květiny.\n\nRytíř s vlastní i darovanou kyticí se směje bdícímu chrliči a kytku přitom drží. Po usnutí se uklidní; předávání, květinový souboj, vadnutí, světlo i pírko dál zachovávají své dosavadní důsledky.\n\n\n### Zabydlená dětská komnata\n\nČtecí kout, medvídek, závěsná kometa, květiny a rodinný portrét dávají postýlce vlastní zázemí. Duch po uložení zůstává v postýlce: světlo ho budí, tma uspává. Spící kresba má mírně potemnělý noční tón. Probuzení přeruší čekání na pečeť; další usnutí začne od začátku. Po vydání pečeti mohou světlo i tma dál měnit jeho podobu, ale další odměna už nepřibude. Pečeť dál patří do domácího mostu.",
 			"itemUids": [
@@ -174980,124 +176584,6 @@
 			],
 			"resourceUids": [],
 			"createdAtMs": 1791407161714,
-			"updatedAtMs": 1794765489631
-		},
-		"2eda8f8d-60f7-4931-be9d-4110817692c1": {
-			"content": "# Abandoned Mine\n\nTři místnosti propojují světlo, zajištění konstrukce a jemné čtení nálezu. Výsledkem je samostatný Mine Insight Token; samotná fosilie je pracovní nález. Kamenný kanárek vedle otevřené klece zůstává tichým hornickým vtipem. Přetažením do klece vznikne její obsazená varianta; záře lucerničky zesílí z 0,26 na 0,70. Akce Take Out The Canary vrátí prázdnou klec na původní políčko a jednoho kanárka vedle; záře zeslábne. Vložení a vyndání lze opakovat bez násobení předmětů. Jde o volitelnou interakci bez vlivu na hlavní puzzle.\n\n## Stručné řešení\n\n1. Archeolog spotřebuje Cistern Survey Tablet a rezervuje Cistern Insight Token při odhalení vstupu.\n2. Flint And Steel rozsvítí Lamp Rack. Odhalený vozík u navijáku dovolí spustit vytažení; vozík vyloží prkna i fosilní desku. Lampy kolísají po 1200/800 ms a mohou zhasnout; znovu je rozsviť.\n3. Carpenter's Workbench v jedné výrobě spotřebuje jedno prkno a vrátí pilu; vyrobí právě jednu vzpěru. Vozík obsahuje dvě prkna, takže výrobu zopakuj pro druhou opravu. Jednou oprav vstup do galerie, druhou podepři zával. Nástroje a desku přenes průchodem.\n4. Zával otevři vratným krumpáčem, nebo spoj Blasting Machine s Dynamite Sticks, polož sestavený dynamit na podepřený zával a ručně odpal. Krátká sekvence zápal → záblesk → prach otevře třetí komoru. Každý ze tří stavů má interval 800 / 300 / 800 ms a jednu vlastní unit; skrytá nulová clock-interval linka unit spotřebuje a vytvoří další stav. Nepoužívá Lifetime ani časovanou produkci, takže nemá progress bar.\n5. Desku na Stoneworker's Workbench opracuj kterýmkoli dlátem a očisti smetátkem. Recovered Trilobite přenes do Survey Chamber a polož na Survey Desk.\n6. Přesuň Shutter Lantern vedle stolu. Páčka cykluje zavřeno → rozptýlené → úzké → zavřeno; jen blízký úzký paprsek umožní záznam. Mosazné paprsky na stole a Surveyor's Slate napovídají řešení.\n7. Spusť záznam. Čistý nález potřebuje 3 s správného světla, očouzený a lehce popraskaný 6 s. Bez správného světla se čas pozastaví. Hotový stůl vydá právě jeden normální nebo očouzený token.\n8. Token odnes archeologovi. Obě varianty rezervuje a vrátí; obě otevírají stejnou Forgotten Library.\n\n## Rozhodnutí\n\nPovinné nástroje leží přímo u práce: Hand Saw vedle Carpenter's Workbench v Pitheadu; Pickaxe vedle závalu, Stone Chisel a Feather Duster u Stoneworker's Workbench ve Fossil Gallery. Hráč je nemusí přinášet z hubu. Křesadlo je už vedle Lamp Racku. Deska z vozíku a druhá vzpěra zůstávají součástí postupu mezi místnostmi.\n\nKrumpáč i dynamit zůstávají alternativy. Výbuch není špatný konec: jeho mírnou cenou jsou saze, jemné praskliny a delší čtení. Sooty Survey Chamber Space reset se použije jednou při odstranění jediného závalu, ještě před vznikem vstupu; návraty a přenosy jej neopakují. Library ani její přenosné věci se nepřepisují.\n\nSvětlomet má tři konzistentní polohy páčky a vlastní širokou/úzkou masku glow; zavřená clona nemá efekt. Jeho řešení nevyžaduje další spotřební křesadlo. Dláta jsou rovnocenná a vracejí se, stejně jako smetátko. Plný Board odloží vydání tokenu do uvolnění místa.\n\nVolitelný zkamenělý sendvič zůstává objev navíc. Jeho pozdější využití a rozebrání krabičky jsou nezapojené návrhy. Případná obnova zničeného unikátního nálezu musí odlišit ztrátu od využití či odnesení, aby nevytvářela farmu.\n\n## Vedlejší suroviny\n\nNávrat po založení lávky odhalí mramor a zlato v odlišných místnostech. Mají působit jako přehlédnuté žíly při kraji, nikoli jako další stanoviště hlavního puzzle. Ruční těžba má konečnou zásobu s rezervou nad cenu lávky; nechceme nekonečnou farmu. Hlušina dává těžbě fyzický vedlejší produkt a slída propojuje návrat s původními pokusy horníků se světlem. Ložiska i materiály používají obecné obrázky sdílené s velkou Serakki. Slévárna a návaznost na lávku patří společnému závěru.\n\nTimber Brace má vlastní obecný obrázek sestavené dřevěné podpěry s patkou, horním sedlem a diagonálním vyztužením. Původní společný obrázek prken zůstává materiálu. Jedna výroba dává jednu vzpěru z jednoho prkna; vozík obsahuje dvě prkna pro dvě samostatné opravy. Obě opravné interakce Apply/Receive vzpěru spotřebují.",
-			"itemUids": [
-				"rqusx3k88yb2z1ta63fjsu6v",
-				"my0wlzwwkva8v7gpqraeho0e",
-				"ywziiy4sh7ip9z6mili7phqt",
-				"if8kl5l9twa2hxs40afxeqb9",
-				"xdkwo6h8jngckdjface2ut3p",
-				"vlqq4wwdsichj8pxxx4qlmm4",
-				"p8b7bc0h3121u2ycwz1sxi3b",
-				"yxd3osfum1pgz7jk9x6syktb",
-				"ze16jvupjjpydaypjtjgxs6m",
-				"oju5flryf8acnzh1kla3b99r",
-				"vf9g88jjf78j8qip4625nzda",
-				"v3ie80fygu6eeddsnopqa4qd",
-				"vs26wfydiexp3hlibssq6j98",
-				"sw3mzrix6hutszu2hgvioo62",
-				"c1zmjupx0v41vowk6jjm9230",
-				"tr3ktu6z71j1qnjsmubkw3dc",
-				"ci5ksjwmemsprkjymxpshcpp",
-				"acb8k65dwzx64wsj5qwr8k4n",
-				"zsphlpeasn7zdjijechhq66l",
-				"la7ai7nm3j7rq98as7tsc73p",
-				"fnlr8b78q85rtg38z9uh89wb",
-				"djk61p51hmr1p93h07wb6968",
-				"tx35xndd2lzxk5f1p3l4a5r6",
-				"rayixo9xp0iw60h90b4adlos",
-				"ny4pcki0ul2d2jy2gr6icue8",
-				"trvw5lpizj3ohjpqy8w3acwo",
-				"v47d89qazawx42lx2guuf4mi",
-				"eox0bfhdplbiyyhdtm5cu59c",
-				"th8e4dadhylsq9b8irs4j6rv",
-				"g34fblkvx5clezq0dpisumnv",
-				"nd5otcl5eix5knznicuq48fg",
-				"d82w2l15gb9w024p49n6rjj5",
-				"mh457jyo36vsdtfckao95cis",
-				"wfoy08fyl6wsz3j4rjm7as6f",
-				"ne8z2hi76dvd6j772g2qdu27",
-				"yzpqaz5h9k6ccp9gctkc1u7k",
-				"niireh67ufx54zw9su0lc1dt",
-				"nmmog6sedrrbe3xdkuuxh5uk",
-				"dg4vygy4tv28a946htvjr7hp",
-				"l7f000xtspxnpk1803cr2sux",
-				"ox81qt6a5m1mru0nibvi40qq",
-				"ont7kv5pa9sso7fiaj9gccgb",
-				"kki2cz35xj14ldsehr8v2p78",
-				"u6f8nfxlr421w4oltuqcwak1",
-				"mmyfh8drlewbvfzpgs6n911w",
-				"ywltnwr7qskix2coyjl99pdl",
-				"u2bk8zw1d96wkmp9x9nusao7",
-				"v6ojyhhtmnsyfrm3sgfaqt4s",
-				"ea5q4tflq5cg70jioodog140",
-				"a01wofeit7lhakui263th35y",
-				"pbe7idi7oej9e3jzc51ve2zr",
-				"rb6yvju8vup4imbijqx3i9o7",
-				"yylqmu1svqglue4atu420qm4",
-				"gxaf335geev4vbkvou1tlkge",
-				"qka1xsfaua3zyg9rmqffkhy5",
-				"cja8zrniyjg1y9t6t3eop9jm",
-				"dspiuvpnx0r6oxr7tnm3h4dl",
-				"ky84mfoh84r6m0xp23hu6shu",
-				"ixiqyhsosl0ylii3ghqsvd97",
-				"uvhd7fcy88z4cz9gaqumcpy8",
-				"txy7ywjcgweofad0hp80cbxi",
-				"g885xjq181qpq68d68tjb5yr",
-				"rpt5v5x0id9eiafcpk9b6iht",
-				"judstktjxv01b1qwipsfb2qh",
-				"eqpo9l6c8ggn99o5tjtqnv2u",
-				"gw5laxb4icfde62f9gaqeafe",
-				"adl1gsqvtyvbiz2a7751ipxk",
-				"j1r3ltqp4hpq3gbazgrydnks",
-				"h36n27lsheo8bqqr3cbwiw1w",
-				"lydngcvceycqyhrgpc0q7adm"
-			],
-			"resourceUids": [
-				"m3ykyimbh3jvodugon1cqec2",
-				"ihtfuv38f3a6gi5ampqgc7q9",
-				"ghbtity0ntp7ugbxoutfk0hg",
-				"rb6fwmlkfg6ny27zpqrhqp3e",
-				"kf7h3lzvfkw186lj4unw7zgn",
-				"piyj6540hyfj9lzbjwwfxlma",
-				"vmu4egle9khbblvg4u5r3c0f",
-				"rd63fqw5vs8e4omm39xi88u4",
-				"mwyt8zbe9wyiho771njdwj90",
-				"u9b8fiv3ungxqe5bnqk767iu",
-				"geedqij7487wtr6tbjwmdrej",
-				"ew9nmy6eb2d4h36qdjze9plz",
-				"d4aq5wrrzo7mceku141zt006",
-				"d26yckf3wd6z9d7t7rxywxhk",
-				"wykxxh2xwomfvm99e3ua1azv",
-				"yu7k6ibuut9nyiq2xijmuosl",
-				"i5gc9r1he9ewy3kt2xrmawwj",
-				"xyoya1du5t9upc8tgunddmma",
-				"ptnqiqjidp35ho8dp7k8l2uy",
-				"dgavs99mbe9ynf1813rtjlj9",
-				"scj7rhizw3h4tpulc8sp4gpx",
-				"k5147z9hc4iho7d17mydb89g",
-				"qoysvkli4qygs9hsa3h9oe8f",
-				"sjw78z7x2ez8q87xi244zge8",
-				"ihxemuprl6qoom1wp27a4kkl",
-				"bs8wdsg7x3357f1ki1onv5ca",
-				"dlhfcixtvu4e2gg7bdh40vvj",
-				"snqwrqs42fydou1i4da1a6uo",
-				"btxwu6kahz72ms1lejezmczc",
-				"axwdcpbdlme6di6nu22dwcv1",
-				"xr4z1guk28cwm8ggfltrk7x7",
-				"a1vul10e9pdgjsm0ft3o01sb",
-				"q46dnmtcmkegnqp78gmk8yep",
-				"rm3qxeelpqklhueovlr9iuch",
-				"a0xoxra049nx01pkp33m09z0",
-				"nsmj2l5y79snc7w7x5wa7zwb",
-				"qwxnfcgzo64ofnmfif6pjgdw",
-				"flk5s0wy7udo3h5elpawc6pv",
-				"qcs9cad44u7s8ji1dwsvcskl"
-			],
-			"createdAtMs": 1791303559348,
 			"updatedAtMs": 1794765489631
 		},
 		"2285e1f5-ed97-4b1a-973a-2f8c05e64d0e": {
