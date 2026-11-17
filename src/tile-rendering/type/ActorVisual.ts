@@ -52,12 +52,7 @@ export interface ActorVisual {
 	opacity: number;
 	closed: boolean;
 	artworkLayout?: {
-		readonly inset: number;
 		readonly size: number;
-		readonly x: number;
-		readonly y: number;
-		readonly visibleWidth: number;
-		readonly visibleHeight: number;
 	};
 	textureGeneration: number;
 	textureState: "destroyed" | "failed" | "loading" | "ready";

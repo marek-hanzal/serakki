@@ -98,7 +98,7 @@ const sampleBoardPositions: readonly PositionSchema.Type[] = [
 	},
 ];
 
-/** Fit visible albedo plus the unchanged full-image optical quads after alpha alignment. */
+/** Fit the full image and its optical quads without alpha-dependent framing. */
 const readItemPreviewFrameFn = (actors: Iterable<TileActor>, imageSize: number) => {
 	const rectangles: {
 		left: number;
@@ -116,12 +116,7 @@ const readItemPreviewFrameFn = (actors: Iterable<TileActor>, imageSize: number) 
 	for (const { currentVisual: visual } of actors) {
 		const artwork = visual.artworkLayout;
 		if (artwork === undefined) continue;
-		rectangles.push({
-			left: -artwork.visibleWidth / 2,
-			right: artwork.visibleWidth / 2,
-			bottom: 0,
-			top: artwork.visibleHeight,
-		});
+		includeSquareFn(0, artwork.size / 2, artwork.size / 2);
 		const emission = visual.item.material.definition.emissive;
 		if (
 			emission !== undefined &&
@@ -130,8 +125,8 @@ const readItemPreviewFrameFn = (actors: Iterable<TileActor>, imageSize: number) 
 			visual.primaryBloom !== undefined
 		)
 			includeSquareFn(
-				artwork.x,
-				artwork.y + artwork.size / 2,
+				0,
+				artwork.size / 2,
 				(artwork.size * (1 + 2 * emission.bloom.radius)) / 2,
 			);
 		const glow = visual.item.material.definition.glow;
@@ -142,8 +137,8 @@ const readItemPreviewFrameFn = (actors: Iterable<TileActor>, imageSize: number) 
 				? glow.bloom.radius
 				: 0;
 		includeSquareFn(
-			artwork.x + (visual.size * glow.offset.x) / 100,
-			artwork.y + artwork.size / 2 - (visual.size * glow.offset.y) / 100,
+			(visual.size * glow.offset.x) / 100,
+			artwork.size / 2 - (visual.size * glow.offset.y) / 100,
 			(artwork.size * glow.scale * (1 + 2 * spread)) / 2,
 		);
 	}

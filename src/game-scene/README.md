@@ -219,20 +219,22 @@ ordinary React overlays outside the canvas. There is no DOM gameplay mirror.
 [drawMaskFx](fx/drawMaskFx.ts) builds the real shallow floor from the authored rounded rectangle
 or enabled cell spans, including internal holes. [createMainSurfaceFx](fx/createMainSurfaceFx.ts)
 owns that geometry, retained actor groups and native raycasting. Artwork
-is an upright alpha-cut plane. The baked albedo alpha bounds determine its visible horizontal
-center and bottom. That point uses the shared
+is an upright alpha-cut plane. The full image canvas uses its bottom-center as the contact point,
+independently of alpha bounds. That point uses the shared
 [tileArtworkGroundAnchor](../tile-rendering/constant/tileArtworkGroundAnchor.ts) at
-`(x + 2/3, y + 2/3)`, one third of the projected cell height above its front tip.
+`(x + 1, y + 1)`, exactly at the projected cell's front tip. For projected tile height `T`
+and scaled full-image height `H`, the image center is `tileCenterY + (T - H) / 2`.
+Transparent padding remains part of the image and is never compensated by placement.
 Artwork, fake AO, sources and cast masks use this anchor. Artwork and fake AO
 rise together during a lift. Cast masks stay on the Board and fade with visible height,
 disappearing at half a cell size above the ground. Locate reports the visible image
 center, and picking excludes transparent padding outside those bounds.
-Pickup springs center that same visible alpha area under the pointer using the camera's ground inverse,
-independently of image padding, camera pan and zoom.
+Pickup springs center the full image canvas under the pointer using the camera's ground inverse,
+independently of alpha bounds, camera pan and zoom.
 The shared TextureStore loads prepared AVIF and f16 textures and uses `Material.baked` metadata
-for placement and masks. All PBR maps keep their original UVs; image, contact, optical and cast
+for picking and masks. All PBR maps keep their original UVs; image, contact, optical and cast
 placement receive the same translation.
-Item previews frame the visible image plus its optical quads. Tutorial framing includes the same
+Item previews frame the full image plus its optical quads. Tutorial framing includes the same
 anchor. Engine cells retain their authored coordinates. It uses native
 depth ordering. Raised and held artwork remains in the atmosphere-lit surface pass.
 A matching base-alpha silhouette erases earlier optics before its own emission, Glow and progress.
@@ -276,10 +278,10 @@ a nearest-sampled float source table and a camera-independent RGBA8 mask atlas. 
 and the atmospheric body union have a cached coverage tile up to 512px; the whole atlas stays within 2048×2048 (16MiB) by adapting tile resolution without dropping sources. Without casters the tiles shrink to one pixel and one whole-atlas clear supplies their shared empty coverage. Lamp revisions still update illumination without redrawing empty tiles; returning casters invalidate that empty coverage. Atmospheric handoff snapshots retain their existing blend. Alpha silhouettes use native MAX blending and the existing
 [readShadowFillFn](../lighting/fn/readShadowFillFn.ts) and
 [readShadowPoseFn](../lighting/fn/readShadowPoseFn.ts) policies: soft alpha silhouettes shortened
-behind their visible foot in the fixed isometric view, bounded 0.20-cell displacement, source-owner exclusion
+behind their image anchor in the fixed isometric view, bounded 0.20-cell displacement, source-owner exclusion
 and competing-light suppression. Each mask removes
 only its own source's light. Sun/Moon masks affect only ambient ground light and soften and fade
-from the visible foot toward the tip within their existing atlas pass. Local sources fill that
+from the image anchor toward the tip within their existing atlas pass. Local sources fill that
 shadow. Unoccluded energy selects exposure, so a shadow cannot amplify another lamp. No normal-map
 geometry or Item-to-Item lighting occlusion is inferred. Two lazy 512px snapshots retain the visible
 body blend during retargeting. There are no native shadow maps, GI, SSGI or real AO in this path;

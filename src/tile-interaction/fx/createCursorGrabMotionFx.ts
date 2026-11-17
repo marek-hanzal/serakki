@@ -17,7 +17,7 @@ const cursorGrabSpring = {
 	velocity: 0,
 } as const;
 
-/** Settles the visible alpha center beneath the pointer through the camera's ground inverse. */
+/** Settles the full image center beneath the pointer through the camera's ground inverse. */
 export const createCursorGrabMotionFx = Effect.fn("createCursorGrabMotionFx")(
 	({ application }: { readonly application: Pick<SceneApplication, "unprojectFn" | "view"> }) =>
 		Effect.contextWith((context: Context.Context<AnimationDriver | ActorAnimator>) =>
@@ -105,14 +105,14 @@ export const createCursorGrabMotionFx = Effect.fn("createCursorGrabMotionFx")(
 								Math.max(Number.EPSILON, actor.container.scale.y);
 							const visual = actor.currentVisual;
 							const height =
-								visual.artworkLayout?.visibleHeight ??
+								visual.artworkLayout?.size ??
 								visual.size * tileArtworkScale * visual.item.artworkScale;
 							const origin = application.unprojectFn({
 								x: 0,
 								y: 0,
 							});
-							// Horizontal alpha centering already belongs to artworkLayout. Hover growth
-							// settles to one during pickup, so target the final image height, not its transient scale.
+							// Hover growth settles to one during pickup, so target the full image's
+							// final height rather than its transient scale or alpha bounds.
 							const center = application.unprojectFn({
 								x: 0,
 								y: (-height / 2) * application.view.scale,

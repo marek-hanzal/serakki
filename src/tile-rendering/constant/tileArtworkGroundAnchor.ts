@@ -1,2 +1,2 @@
-// The untrimmed image bottom sits one third of the projected cell height above its front tip.
-export const tileArtworkGroundAnchor = 2 / 3;
+// The full image's bottom-center sits on the cell's projected front tip.
+export const tileArtworkGroundAnchor = 1;

@@ -1002,8 +1002,8 @@ describe("main reconciliation / external visible identity", () => {
 				{
 					itemId: item.id,
 					itemUid: item.itemUid,
-					x: expect.closeTo(800 / 3 / 1280, 12),
-					y: expect.closeTo(710 / 3 / 720, 12),
+					x: expect.closeTo(320 / 1280, 12),
+					y: expect.closeTo(290 / 720, 12),
 					cell: {
 						x: 0,
 						y: 0,

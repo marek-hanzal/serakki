@@ -127,7 +127,7 @@ const readShadowGeometryFn = (caster: createLightFieldFx.Caster): ShadowGeometry
 	const paddingY = 1 + (2 * caster.primary.padding) / caster.primary.height;
 	const width = right * paddingX;
 	const height = up * paddingY;
-	// Keep image axes aligned to the view and shorten the shadow around its visible foot.
+	// Keep image axes aligned to the view and shorten the shadow around its image anchor.
 	const across = (0.5 - caster.imageAnchorX) * right;
 	const depth = (0.5 - caster.imageAnchorY) * up;
 	return {
