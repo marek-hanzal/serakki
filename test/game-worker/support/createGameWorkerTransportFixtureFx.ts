@@ -1,6 +1,7 @@
 import { MessageChannel } from "node:worker_threads";
 import { Effect, Exit, Scope } from "effect";
 import { createGameWorkerServerFx } from "~/game-worker/fx/createGameWorkerServerFx";
+import { createTsGameWorkerExecutionFx } from "~/game-worker/fx/createTsGameWorkerExecutionFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 
 /** The real client and server exchange structured-cloned messages; no gameplay runs through a test proxy. */
@@ -21,6 +22,7 @@ export const createGameWorkerTransportFixtureFx = Effect.fnUntraced(function* ()
 		readonly scope = runSyncFn(Scope.make());
 		readonly server = runSyncFn(
 			createGameWorkerServerFx({
+				createExecutionFx: createTsGameWorkerExecutionFx,
 				postMessageFn: (message) => {
 					if (this.terminated) return;
 					this.toHost.push(structuredClone(message));

@@ -3,6 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 
+import { createTsGameWorkerProjectionFx } from "~/game-worker/fx/createTsGameWorkerProjectionFx";
+import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { createGameWorkerPublicationFx } from "~/game-worker/fx/createGameWorkerPublicationFx";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
@@ -88,41 +91,29 @@ describe("Worker publication credit", () => {
 					),
 				),
 			);
-			publication = await Effect.runPromise(
-				createGameWorkerPublicationFx({
+			const changed = new Set<() => void>();
+			const readSessionFactsFn = (
+				runtime: RuntimeSchema.Type,
+			): GameWorkerExecution.SessionFacts => {
+				const row = runtime.spaces.find(({ id }) => id === runtime.currentSpace);
+				if (row === undefined) throw new Error("Expected initialized publication room");
+				return {
+					worldTime: runtime.time,
+					currentSpace: runtime.currentSpace,
+					currentSpaceUid: row.activeDef,
+					currentPlaylistUid: null,
+					entrySeen: false,
+					cheats: {
+						...runtime.cheats,
+						enabled: false,
+					},
+				};
+			};
+			const semantic = await Effect.runPromise(
+				createTsGameWorkerProjectionFx({
 					session,
 					config,
-					readSessionFn: (runtime) => {
-						const row = runtime.spaces.find(({ id }) => id === runtime.currentSpace);
-						if (row === undefined)
-							throw new Error("Expected initialized publication room");
-						return {
-							statusRevision: 0,
-							lifecycle: "active",
-							playback: {
-								revision: 0,
-								mode: "manual",
-								paused: true,
-								running: false,
-								speedMultiplier: 1,
-							},
-							persistence: {
-								enabled: false,
-								dirty: false,
-								writePending: false,
-								durableThroughSequence: null,
-							},
-							worldTime: runtime.time,
-							currentSpace: runtime.currentSpace,
-							currentSpaceUid: row.activeDef,
-							currentPlaylistUid: null,
-							entrySeen: false,
-							cheats: {
-								...runtime.cheats,
-								enabled: false,
-							},
-						};
-					},
+					readSessionFactsFn,
 					readInteractionFn: () => ({
 						captureViewFn: () => null,
 						readViewFx: (runtime) =>
@@ -145,12 +136,69 @@ describe("Worker publication credit", () => {
 							}),
 					}),
 					followFn: () => undefined,
+					dirtyFn: () => {
+						for (const listenerFn of changed) listenerFn();
+					},
+				}).pipe(Scope.provide(scope)),
+			);
+			publication = await Effect.runPromise(
+				createGameWorkerPublicationFx({
+					execution: {
+						readSnapshotFn: () => {
+							const fatal = session.getFatalErrorFn();
+							return {
+								sequence: session.getTransitionSnapshotFn().sequence,
+								projectionSequence: semantic.readSequenceFn(),
+								session: readSessionFactsFn(session.getSnapshotFn()),
+								boardEpoch: semantic.readBoardEpochFn(),
+								detail: semantic.readDetailFn(),
+								fatal:
+									fatal === null
+										? null
+										: {
+												source: fatal.source,
+												cause: fatal.cause,
+											},
+							};
+						},
+						subscribeFn: (listenerFn) => {
+							changed.add(listenerFn);
+							listenerFn();
+							return () => {
+								changed.delete(listenerFn);
+							};
+						},
+						readProjectionFx: semantic.readProjectionFx,
+						projectionPublishedFn: semantic.projectionPublishedFn,
+						setSelectionFn: semantic.setSelectionFn,
+						resetProjectionFn: semantic.resetProjectionFn,
+					},
+					readSessionFn: (facts) => ({
+						...facts,
+						statusRevision: 0,
+						lifecycle: "active",
+						playback: {
+							revision: 0,
+							mode: "manual",
+							paused: true,
+							running: false,
+							speedMultiplier: 1,
+						},
+						persistence: {
+							enabled: false,
+							dirty: false,
+							writePending: false,
+							durableThroughSequence: null,
+						},
+					}),
+					followFn: () => undefined,
 					postFrameFn: (frame) => frames.push(structuredClone(frame)),
 					failFn: (cause) => {
 						failures.push(cause);
 					},
 				}).pipe(Scope.provide(scope)),
 			);
+
 			publication.setSelectionFn({
 				viewRevision: 1,
 				boardObservationRevision: 1,

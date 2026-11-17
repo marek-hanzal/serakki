@@ -65,14 +65,41 @@ Linux behavior. [`TESTING.md`](testing.md) owns test scope and evidence.
 
 ## Native C++ engine
 
-The [C++ engine](../../../engine-cpp/README.md) owns the pinned native core and its
-strict SKB2 byte boundary. Prepare it with `argc cpp-setup`, then use
-`argc cpp-check`, `argc cpp-lint` and `argc cpp-shadow`. `argc cpp-benchmark`
+The [C++ engine](../../../engine/README.md) owns the pinned native core and its
+strict SKB2 byte boundary. Prepare it with `argc engine-setup`, then use
+`argc engine-check`, `argc engine-lint` and `argc engine-shadow`. `argc engine-benchmark`
 compares TypeScript and C++ on the common synthetic matrix. Profiling uses
-`argc cpp-profile-prepare` and `argc cpp-profile`.
+`argc engine-profile-prepare` and `argc engine-profile`.
 
-The ordinary desktop and browser Worker remain TypeScript-owned until the separate
-primary C++ desktop integration is admitted. No retired addon is packaged.
+Desktop gameplay runs the C++ engine in its Electron utility process. The browser
+demo explicitly selects the TypeScript Worker. A failed native load fails the
+desktop session; it does not select another engine. Website builds need no C++
+toolchain, SDK, addon or desktop save capability.
+
+`argc engine-native-build` builds the macOS arm64 addon. `argc engine-desktop-check`
+rebuilds it and runs the explicit native integration project; a missing addon is
+a failure. The ordinary unit suite excludes that project. Native factory and
+Electron utility-process execution remain separate checks from compiling or
+inspecting the binary.
+
+Prepare the Windows cross toolchain on Apple Silicon with
+`argc engine-windows-setup`, then build with `argc engine-windows-native-build`.
+Preparation pins native xwin 0.6.5, the exact Microsoft product manifest, Windows
+SDK 10.0.22621, MSVC CRT 14.44.17.14 (package 14.44.35220) and Electron 45.2.3
+headers/import library by SHA-256. It uses the same LLVM 23.1.5 host tools as macOS
+and derives a separate Boost 1.92.0 header closure for the Windows target. It
+checks the selected MSVC Standard Library's C++23 support before publishing the
+prepared dependency inventory. `--archive <path>` can reuse the official Boost
+archive after checksum verification. Preparation accepts the Microsoft SDK/CRT
+license through xwin; keep those terms available on the build host.
+
+The Windows addon is compiled for `x86_64-pc-windows-msvc` with one static CRT
+selection across the core, addon and node-gyp delay-load hook. The final link
+contains the hook object directly, Electron's x64 `node.lib`, `delayimp.lib` and
+`/DELAYLOAD:node.exe`. The build records compiler dependency inputs, PE imports,
+exports and debug symbols. A successful cross-build establishes a Windows x64
+image, not successful execution in Windows Electron or Proton; record those
+runtime checks on their actual target separately.
 
 ## Application builds and infrastructure
 
@@ -446,7 +473,7 @@ separate; application identity and data-directory ownership are unchanged.
 ### Engine benchmark
 
 Run `argc benchmark` without arguments for the TS reference series, or
-`argc cpp-benchmark` for the paired TS/C++ benchmark. Both own the single
+`argc engine-benchmark` for the paired TS/C++ benchmark. Both own the single
 tracked `benchmark/engine.md`; Git retains previous results. The TS-only utility builds its own
 minified Node runner under `.out/engine-benchmark/`, runs the fixed named scenario
 matrix sequentially in fresh processes, and atomically replaces
@@ -545,6 +572,16 @@ are `Serakki.app` and `Serakki Mini.app`, with matching executable names; the bu
 CLI launcher reads the executable from `Info.plist`. Windows executables are
 `Serakki.exe` and `Serakki Mini.exe`. Both editions keep the
 canonical shared `~/.serakki` data root.
+Development, macOS preview and desktop packaging explicitly rebuild and stage the
+selected C++ addon under `.out/desktop/engine/<platform>_<arch>/`. Each stage owns
+`serakki-engine.node` and `artifact.json`, binding the bytes, exact build inputs,
+source inputs, Electron version, platform and architecture. A combined desktop
+build rejects differing source inputs between macOS and Windows. The packager
+requires the matching stage and copies it outside ASAR to
+`resources/engine/serakki-engine.node`; it does not compile native code in Docker.
+Before signing, the packaging hooks check Mach-O arm64 or PE x64 headers and
+compare both packaged files with that exact stage. Missing, stale, wrong-target
+or changed bytes fail packaging.
 Packaging verifies entrypoints, the exact CLI version, bundle layout, package
 identities, distribution layout for that compiled mode and media integrity once
 on the host and once in the immutable Docker snapshot. Windows runs
@@ -558,7 +595,11 @@ Each native package includes both files in its `licenses/` resources and verifie
 game directories. The website pre-renders these same Markdown documents as native HTML.
 [`writeThirdPartyNoticesFx`](../../../src/application-build/fx/writeThirdPartyNoticesFx.ts)
 also generates `licenses/THIRD-PARTY-NOTICES.txt` during website preparation from
-installed production lockfile entries and direct dependencies. It includes exact
+installed production lockfile entries and direct dependencies. The inventory also
+includes node-gyp's linked Windows delay-load hook and the canonical
+`public/licenses/engine.txt` for nlohmann/json, Boost, LLVM/libc++ and the
+Microsoft C++ Standard Library. These static notices require no native toolchain
+during website preparation. It includes exact
 LICENSE, LICENCE, COPYING, NOTICE and PATENTS texts from package and codec subdirectories,
 excluding nested `node_modules`. This deliberately broad inventory covers browser
 workers, Nitro/server and desktop dependencies; some entries are build-only.
@@ -616,8 +657,8 @@ Windows packaging creates a fresh disposable Wine prefix on first use. There is 
 per-library/DLL allowlist. The original pinned base remains in local build cache,
 so the final image size does not describe total cache or active-container disk use.
 Host `node_modules`, credentials and `.env` files are excluded from the Docker
-build context. Each invocation snapshots the prepared application,
-games, legal documents and packaging sources into the image; no checkout mount or
+build context. Each invocation snapshots the prepared application, Windows x64 C++
+addon with its byte receipt, games, legal documents and packaging sources into the image; no checkout mount or
 Windows installation is needed. Docker caches dependency layers and the two named
 Electron/toolset download volumes. `docker run --rm` bind-mounts only the host
 `.out/release/` and `.out/steam/` as writable distribution outputs. After packaging and verification,
@@ -631,7 +672,7 @@ can replace their shared prepared inputs. Separate builds still run sequentially
 Ordinary `build-desktop` creates unsigned installers without contacting Apple.
 `release` explicitly selects signed and notarized macOS DMGs; Windows artifacts remain unsigned. Packaging does not launch or publish applications. The
 [`afterPack` hook](../../../electron/builder/afterPack.mjs) invokes the canonical
-`verify_packaged_steam` operation before signing can change Koffi or Steam native
+`verify_packaged_native` operation before signing can change C++, Koffi or Steam native
 bytes. Game and legal payload checks still run against the completed application.
 
 ### macOS signing and notarization

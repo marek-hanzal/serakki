@@ -1,4 +1,5 @@
 import { GameWorkerPerformancePort } from "~/game-performance/context/GameWorkerPerformancePort";
+import { GameWorkerTransportFx } from "~/game-worker/context/GameWorkerTransportFx";
 import { Effect } from "effect";
 import { isMatching, match } from "ts-pattern";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
@@ -74,12 +75,9 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	diagnosticsFn,
 }: createGameWorkerClientFx.Props) {
 	const attachPerformanceFx = yield* GameWorkerPerformancePort;
-	const transport = yield* Effect.sync(
-		() =>
-			new Worker(new URL("../worker/gameEngine.worker.ts", import.meta.url), {
-				type: "module",
-				name: "Serakki Engine " + sessionId,
-			}),
+	const createTransportFx = yield* GameWorkerTransportFx;
+	const transport = yield* createTransportFx(sessionId).pipe(
+		Effect.mapError((cause) => normalizeGameWorkerErrorFn(cause, "outcome-unknown")),
 	);
 	const header = {
 		protocol: 1 as const,
@@ -143,7 +141,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	} | null = null;
 
 	const postFn = (message: GameWorkerProtocolSchema.Type) => {
-		if (active) transport.postMessage(message);
+		if (active) transport.postMessageFn(message);
 	};
 	const clearInteractionTargetFn = () => {
 		if (interactionTargetTimer !== undefined) clearTimeout(interactionTargetTimer);
@@ -223,7 +221,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	const loseTransportFn = (cause: unknown) => {
 		if (!active) return;
 		active = false;
-		transport.terminate();
+		transport.terminateFn();
 		clearInteractionTargetFn();
 		const error = normalizeGameWorkerErrorFn(cause, "outcome-unknown");
 		publishFatalFn(error);
@@ -549,9 +547,9 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 		diagnosticWrites.add(writing);
 		void writing.then(() => diagnosticWrites.delete(writing));
 	};
-	const onMessageFn = (event: MessageEvent<unknown>) => {
+	const onMessageFn = (candidate: unknown) => {
 		if (!active) return;
-		const parsed = GameWorkerProtocolSchema.safeParse(event.data);
+		const parsed = GameWorkerProtocolSchema.safeParse(candidate);
 		if (!parsed.success) {
 			loseTransportFn({
 				code: "invalid-message",
@@ -638,19 +636,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 				}),
 			);
 	};
-	const onErrorFn = (event: ErrorEvent) =>
-		loseTransportFn({
-			code: "outcome-unknown",
-			message: event.message || "Engine Worker failed.",
-		});
-	const onMessageErrorFn = () =>
-		loseTransportFn({
-			code: "invalid-message",
-			message: "Engine Worker message could not be cloned.",
-		});
-	transport.addEventListener("message", onMessageFn);
-	transport.addEventListener("error", onErrorFn);
-	transport.addEventListener("messageerror", onMessageErrorFn);
+	const detachTransportFn = transport.subscribeFn(onMessageFn, loseTransportFn);
 
 	const pumpViewFn = () => {
 		if (viewPump !== null) return viewPump;
@@ -777,10 +763,8 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 			}
 			active = false;
 			disposed = true;
-			transport.removeEventListener("message", onMessageFn);
-			transport.removeEventListener("error", onErrorFn);
-			transport.removeEventListener("messageerror", onMessageErrorFn);
-			transport.terminate();
+			detachTransportFn();
+			transport.terminateFn();
 			for (const request of pending.values()) {
 				request.detachFn();
 				request.rejectFn({

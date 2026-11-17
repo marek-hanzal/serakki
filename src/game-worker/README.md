@@ -1,13 +1,14 @@
 # Game Worker
 
-One dedicated Worker owns each playable Game's canonical Runtime, simulation, gameplay
-decisions, Detail subject, interaction hold and save snapshot. The renderer owns static media,
-input pixels and presentation. This boundary applies to installed Game, Studio Board,
-tutorial and public Board demos on both browser and Electron hosts.
+One selected execution owner holds each playable Game's canonical world, simulation,
+gameplay decisions, Detail subject, interaction hold and save snapshot. Electron selects
+the C++ engine in a dedicated utility process; browser demos select the TypeScript engine
+in a dedicated Worker. The renderer owns static media, input pixels and presentation.
+Acquisition failure never changes the selected engine.
 
 The [protocol schema](schema/GameWorkerProtocolSchema.ts) is the exact wire contract.
 Its plain objects, arrays, scalar IDs and finite errors carry no Effect, closure,
-class instance, hydrated Item or Runtime. The current TypeScript server may use
+class instance, hydrated Item or Runtime. The shared server and each selected backend use
 Effect internally. The host-facing
 [client](type/GameWorkerClient.ts) exposes Promises and subscriptions; UI may wrap it
 with [requestGameWorkerFx](fx/requestGameWorkerFx.ts) and existing Atoms.
@@ -18,11 +19,15 @@ with [requestGameWorkerFx](fx/requestGameWorkerFx.ts) and existing Atoms.
 | --- | --- |
 | Closed operations, results, frame and host-I/O vocabulary | [GameWorkerProtocolSchema](schema/GameWorkerProtocolSchema.ts) |
 | Canonical browser Worker entry and scoped execution root | [gameEngine.worker](worker/gameEngine.worker.ts) |
+| Finite backend authority without arbitrary Effects or Runtime access | [GameWorkerExecution](type/GameWorkerExecution.ts) |
+| Explicit TypeScript browser engine and semantic projection | [createTsGameWorkerExecutionFx](fx/createTsGameWorkerExecutionFx.ts), [createTsGameWorkerProjectionFx](fx/createTsGameWorkerProjectionFx.ts) |
+| Native desktop engine and numeric projections | [C++ boundary](../engine-worker/README.md) |
+| Host-selected process transport | [GameWorkerTransportFx](context/GameWorkerTransportFx.ts), [GameWorkerTransport](type/GameWorkerTransport.ts) |
 | Cooperative fiber scheduling and scoped MessageChannel | [createGameWorkerSchedulerFx](fx/createGameWorkerSchedulerFx.ts) |
 | Admission, cancellation, lifecycle and host save receipts | [createGameWorkerServerFx](fx/createGameWorkerServerFx.ts) |
 | Finite domain dispatch and pinned queries | [runGameWorkerOperationFx](fx/runGameWorkerOperationFx.ts) |
 | Original Runtime lock and protected atomic commit boundary | [protectGameWorkerCommitFx](fx/protectGameWorkerCommitFx.ts) |
-| Projection cadence, credit, Detail following and cosmetic budget | [createGameWorkerPublicationFx](fx/createGameWorkerPublicationFx.ts) |
+| Shared projection cadence, credit and DTO patches | [createGameWorkerPublicationFx](fx/createGameWorkerPublicationFx.ts) |
 | Exact interaction source, Item hold, target validation and drop | [createGameWorkerInteractionFx](fx/createGameWorkerInteractionFx.ts) |
 | Request settlement, applied cache, coalescing and accepted host I/O | [createGameWorkerClientFx](fx/createGameWorkerClientFx.ts) |
 | Semantic Board and Detail projection values | [GameViewSchema](../game-view/schema/GameViewSchema.ts) |
@@ -32,6 +37,13 @@ This domain is a dense process boundary: admission, projection credit, interacti
 and shutdown share one session lifetime. Domain operations remain in their existing
 owners. The server does not introduce a second Runtime store, generic RPC registry or
 command implementation hierarchy.
+
+The browser entry passes the TS factory explicitly. Electron's renderer Layer binds
+the native transport; trusted main starts the fixed utility entry and transfers one
+private MessagePort without relaying gameplay. Main owns utility termination on host
+retirement or renderer navigation. The utility passes the C++ execution factory explicitly.
+Only the chosen backend captures save checkpoints or evaluates semantic projections;
+the shared server sees scalar session facts and delivered DTOs.
 
 ## Open, requests and commands
 
@@ -103,7 +115,7 @@ new commits replace the pending endpoint rather than enqueueing snapshots or eva
 every discarded view. ACK follows application to the host cache, before display listeners
 and independently of React/Three.js/rAF. Missing display frames cannot stall the engine.
 
-The publication owner compiles immutable Condition boolean and ordered admission programs once for its exact Config through
+The TS semantic projection owner compiles immutable Condition boolean and ordered admission programs once for its exact Config through
 [`compileConditionPlansFn`](../condition/fn/compileConditionPlansFn.ts), the same preparation used
 by the Runtime layer. Static reference failures remain data until their original preflight position;
 live origin and Counter subject admission still run on every check. Only the same Config object and
@@ -187,7 +199,7 @@ browser-clamped nested timers. Each turn owns one cancellable callback ID. The
 server drains before the channel closes, and channel release uses the enclosing
 scheduler. Session construction explicitly retains this host scheduler through
 cold bootstrap, commands, Tick and shutdown. No scheduler or channel crosses the
-wire, and simulation cadence remains owned by Tick.
+wire. The TS backend retains Tick; the native backend owns its equivalent local cadence.
 
 `prepared → active → closing → closed`; a fatal failure freezes the session. Prepared
 bootstrap is paused and cannot write a save. Real presentation readiness activates it;
@@ -199,7 +211,7 @@ the raw opening Config/State payload. Close and freeze keep the exact opening re
 available until its fiber's completion observer retires that reference, after protected
 bootstrap work and fiber-owned cleanup have settled.
 
-Automatic time is local to the Worker. Each due wake advances at most one canonical
+Automatic time is local to the selected execution process. Each due wake advances at most one canonical
 100 ms step. Pause/resume rebase cadence; a late wake discards every excess interval,
 including under Speed up. There is no catch-up debt, enlarged `dt` or UI clock roundtrip.
 Every iteration yields the event loop. Slow hardware therefore slows simulation.
@@ -217,8 +229,8 @@ the Worker never derives them from time gaps. A native resume does not close Gam
 
 Close stops new gameplay admission and automatic work, cancels uncommitted queued work,
 joins protected work, and performs the requested final flush or discard. It never waits
-for the final view ACK. Worker save requests carry one checkpoint captured under the Runtime
-write lock, including RNG and the outside-rollback issuance cursor. Durable saves preserve
+for the final view ACK. Save requests carry one checkpoint captured at the backend's
+canonical read boundary, including RNG and the outside-rollback issuance cursor. Durable saves preserve
 revisions and retire only transient holds; exact diagnostic checkpoints can retain holds.
 Only an actual accepted host write advances its durable receipt. The host owns encoding/storage.
 Failed flush keeps
@@ -230,7 +242,7 @@ then clears retained presentation subscribers.
 Fatal control status is immediate; terminal diagnostics follow the last protected
 commit and are sent once before close acknowledgement. The host
 joins accepted save and archive promises before releasing media or allowing a successor
-to reuse the save slot, including after a Worker crash. Only then is the Worker terminated.
+to reuse the save slot, including after process failure. Only then is the execution transport terminated.
 Prepared bootstrap rollback discards without creating a save. Replacement invalidates
 the old session ID, subscriptions, Detail watches, interaction IDs and media capability.
 
@@ -238,6 +250,8 @@ the old session ID, subscriptions, Detail watches, interaction IDs and media cap
 
 [`test/game-worker`](../../test/game-worker) exercises the finite server and client with
 actual MessageChannel structured cloning, held acknowledgements, cancellation, protected
-host writes, malformed deltas and bursts. Actual browser/Electron Worker packaging and
+host writes, malformed deltas and bursts. [`test/engine-worker`](../../test/engine-worker)
+owns the separately selected native checkpoint/projection/save/close integration proof;
+`argc engine-desktop-check` builds its exact addon before execution. Actual browser/Electron packaging and
 runtime execution require their own platform verification; an in-process transport test
 does not establish either.

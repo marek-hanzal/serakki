@@ -89,4 +89,5 @@ COPY .out/desktop/build/ .out/desktop/build/
 COPY .out/desktop/legal/ .out/desktop/legal/
 COPY .out/desktop/game/ .out/desktop/game/
 COPY .out/desktop/steam/ .out/desktop/steam/
+COPY .out/desktop/engine/win32_x64/ .out/desktop/engine/win32_x64/
 COPY .output/ .output/

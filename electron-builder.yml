@@ -61,6 +61,11 @@ files:
     filter:
       - '**/*'
 extraResources:
+  - from: .out/desktop/engine/${env.SERAKKI_PACKAGE_PLATFORM}_${arch}
+    to: engine
+    filter:
+      - serakki-engine.node
+      - artifact.json
   - from: .out/desktop/steam
     to: steam
     filter:

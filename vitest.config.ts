@@ -20,6 +20,9 @@ const platformTests = [
 	"test/resource-authoring/fx/withStudioResourceUploadsFx.test.ts",
 	"test/game-config-resource/fx/prepareVisualResourceFileFx.lifecycle.test.ts",
 ];
+const engineDesktopTests = [
+	"test/engine-worker/fx/createEngineWorkerExecutionFx.test.ts",
+];
 
 export default defineConfig({
 	plugins: [
@@ -35,28 +38,40 @@ export default defineConfig({
 		},
 	},
 	test: {
-		projects: [
-			{
-				extends: true,
-				test: {
-					name: "unit",
-					include: [
-						"test/**/*.test.{ts,tsx}",
+		projects:
+			process.env.SERAKKI_ENGINE_DESKTOP_TEST === "1"
+				? [
+						{
+							extends: true,
+							test: {
+								name: "engine-desktop",
+								include: engineDesktopTests,
+							},
+						},
+					]
+				: [
+						{
+							extends: true,
+							test: {
+								name: "unit",
+								include: [
+									"test/**/*.test.{ts,tsx}",
+								],
+								exclude: [
+									...configDefaults.exclude,
+									...platformTests,
+									...engineDesktopTests,
+								],
+							},
+						},
+						{
+							extends: true,
+							test: {
+								name: "platform",
+								include: platformTests,
+							},
+						},
 					],
-					exclude: [
-						...configDefaults.exclude,
-						...platformTests,
-					],
-				},
-			},
-			{
-				extends: true,
-				test: {
-					name: "platform",
-					include: platformTests,
-				},
-			},
-		],
 		clearMocks: true,
 		environment: "node",
 		fileParallelism: true,

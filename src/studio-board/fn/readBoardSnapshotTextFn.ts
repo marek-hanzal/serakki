@@ -1,17 +1,9 @@
-import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
-import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readBoardGeometryFn } from "~/game-runtime/fn/readBoardGeometryFn";
+import { formatBoardSnapshotTextFn } from "~/studio-board/fn/formatBoardSnapshotTextFn";
 
-const symbolFn = (index: number) => {
-	let symbol = "";
-	for (let value = index + 1; value > 0; value = Math.floor((value - 1) / 26))
-		symbol = String.fromCharCode(65 + ((value - 1) % 26)) + symbol;
-	return symbol;
-};
-
-/** Renders a complete active Space or explains why the requested Space has no Board yet. */
+/** Collects one TS Runtime's pinned Board facts for the shared text formatter. */
 export const readBoardSnapshotTextFn = ({
 	config,
 	runtime,
@@ -21,66 +13,35 @@ export const readBoardSnapshotTextFn = ({
 	readonly runtime: RuntimeSchema.Type;
 	readonly space: number;
 }) => {
-	const items = runtime.items.filter((item) => item.location.space === space);
-	if (!runtime.spaces.some((row) => row.id === space))
-		return `Space instance ${readSingleLineValueFn(space)} does not exist in this Board runtime.`;
-	const size = readBoardGeometryFn({
+	const row = runtime.spaces.find((candidate) => candidate.id === space);
+	if (row === undefined)
+		return formatBoardSnapshotTextFn({
+			kind: "not-found",
+			space,
+		});
+	const geometry = readBoardGeometryFn({
 		config,
 		runtime,
 		space,
 	});
-	if (size === undefined)
-		return `Space instance ${readSingleLineValueFn(space)} has no valid definition.`;
-	const cells = new Map<string, string>();
-	const legend: string[] = [];
-	items.forEach((item, index) => {
-		const symbol = symbolFn(index);
-		const { x, y } = item.location.position;
-		cells.set(`${x},${y}`, symbol);
-		legend.push(
-			`- ${symbol} = ${readSingleLineValueFn(item.item.title)} [item definition:${readSingleLineValueFn(item.item.uid)}; live instance:${readSingleLineValueFn(item.id)}] at (x=${x}, y=${y}); item on Board`,
-		);
+	if (geometry === undefined)
+		return formatBoardSnapshotTextFn({
+			kind: "invalid-definition",
+			space,
+		});
+	return formatBoardSnapshotTextFn({
+		kind: "ready",
+		space,
+		spaceUid: row.activeDef,
+		current: space === runtime.currentSpace,
+		...geometry,
+		items: runtime.items
+			.filter((item) => item.location.space === space)
+			.map((item) => ({
+				itemId: item.id,
+				itemUid: item.item.uid,
+				title: item.item.title,
+				position: item.location.position,
+			})),
 	});
-	const width = Math.max(
-		String(size.width - 1).length,
-		symbolFn(Math.max(0, items.length - 1)).length,
-	);
-	const rowWidth = String(size.height - 1).length;
-	const lines = [
-		`Space: ${readSingleLineValueFn(space)} (active${space === runtime.currentSpace ? ", current" : ""})`,
-		`Board: ${size.width} × ${size.height}; playable: ${size.width * size.height - size.mask.length}; occupied: ${items.length}`,
-		`Space: ${readSingleLineValueFn(runtime.spaces.find((row) => row.id === space)?.activeDef ?? "none")}`,
-		"Map: each cell contains one symbol. Column headers are x, row headers are y; (0,0) is the top-left cell. X increases right, Y increases down.",
-		`${"x".padStart(rowWidth)}  ${Array.from(
-			{
-				length: size.width,
-			},
-			(_, x) => String(x).padStart(width),
-		).join(" ")}`,
-		"y",
-	];
-	for (let y = 0; y < size.height; y++)
-		lines.push(
-			`${String(y).padStart(rowWidth)}  ${Array.from(
-				{
-					length: size.width,
-				},
-				(_, x) =>
-					(isSpaceCellFn({
-						geometry: size,
-						position: {
-							x,
-							y,
-						},
-					})
-						? (cells.get(`${x},${y}`) ?? ".")
-						: "#"
-					).padStart(width),
-			).join(" ")}`,
-		);
-	lines.push(
-		"Legend: . = empty and free; # = disabled, absent Board surface. Letter symbols identify one live item; read the matching entry below.",
-		...legend,
-	);
-	return lines.join("\n");
 };

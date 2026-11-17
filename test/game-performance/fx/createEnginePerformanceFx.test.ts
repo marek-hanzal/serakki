@@ -37,7 +37,19 @@ it.effect("keeps TS advance totals and peak details scoped to each desktop poll"
 		};
 		const { port1, port2 } = new MessageChannel();
 		yield* Effect.addFinalizer(() => Effect.sync(() => port2.close()));
-		const performance = yield* createEnginePerformanceFx(port1, "session");
+		const performance = yield* createEnginePerformanceFx(
+			{
+				postMessageFn: (value) => port1.postMessage(value),
+				closeFn: () => port1.close(),
+				subscribeFn: (onMessageFn) => {
+					const receiveFn = (event: MessageEvent<unknown>) => onMessageFn(event.data);
+					port1.addEventListener("message", receiveFn);
+					port1.start();
+					return () => port1.removeEventListener("message", receiveFn);
+				},
+			},
+			"session",
+		);
 		const pollFx = Effect.promise(
 			() =>
 				new Promise<unknown>((resolveFn) => {
@@ -55,13 +67,14 @@ it.effect("keeps TS advance totals and peak details scoped to each desktop poll"
 		performance.recordTsFn(next, 120);
 		const first = EnginePerformanceWindowSchema.parse(yield* pollFx);
 		expect(first).toMatchObject({
-			ts: {
+			engine: "typescript",
+			timing: {
 				advances: 1,
 				simulationSteps: 2,
 				totalMs: 120,
 				over100Ms: 1,
 			},
-			tsPeak: {
+			peak: {
 				sequence: 1,
 				jobsCompleted: 1,
 			},
@@ -75,11 +88,11 @@ it.effect("keeps TS advance totals and peak details scoped to each desktop poll"
 		);
 		const second = EnginePerformanceWindowSchema.parse(yield* pollFx);
 		expect(second).toMatchObject({
-			ts: {
+			timing: {
 				advances: 1,
 				totalMs: 30,
 			},
-			tsPeak: {
+			peak: {
 				sequence: 2,
 			},
 		});

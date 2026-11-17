@@ -29,8 +29,12 @@ const peak = z.strictObject({
 export const EnginePerformanceWindowSchema = z.strictObject({
 	sessionId: OpaqueIdSchema.max(128),
 	windowMs: milliseconds,
-	ts: totals,
-	tsPeak: peak.optional(),
+	engine: z.enum([
+		"typescript",
+		"native",
+	]),
+	timing: totals,
+	peak: peak.optional(),
 });
 
 export type EnginePerformanceWindowSchema = typeof EnginePerformanceWindowSchema;

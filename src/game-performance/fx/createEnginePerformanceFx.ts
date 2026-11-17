@@ -3,9 +3,10 @@ import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { EnginePerformanceWindowSchema } from "~/game-performance/schema/EnginePerformanceWindowSchema";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
+import type { EnginePerformancePort } from "~/game-performance/type/EnginePerformancePort";
 
 type Transition = CommittedTransitionSchema.Type;
-type Totals = EnginePerformanceWindowSchema.Type["ts"];
+type Totals = EnginePerformanceWindowSchema.Type["timing"];
 
 interface Peak {
 	readonly sequence: number;
@@ -64,13 +65,15 @@ const describePeakFn = ({ spaces, events, ...peak }: Peak, durationMs: number) =
 
 /** One bounded window for a Worker session. Only a desktop poll projects or sends a record. */
 export const createEnginePerformanceFx = Effect.fn("createEnginePerformanceFx")(function* (
-	port: MessagePort,
+	port: EnginePerformancePort,
 	sessionId: string,
+	engine: EnginePerformanceWindowSchema.Type["engine"] = "typescript",
 ) {
 	const clock = yield* Clock.Clock;
 	let startedAt = clock.monotonicTimeNanosUnsafe();
-	let ts = emptyTotalsFn();
+	let timing = emptyTotalsFn();
 	let tsPeak: Peak | undefined;
+	let nativePeak: EnginePerformanceWindowSchema.Type["peak"];
 	let closed = false;
 	const addFn = (totals: Totals, durationMs: number, steps: number) => {
 		totals.advances++;
@@ -83,45 +86,62 @@ export const createEnginePerformanceFx = Effect.fn("createEnginePerformanceFx")(
 		if (closed || !Number.isFinite(durationMs) || durationMs < 0) return;
 		const steps = simulationStepsFn(transition);
 		if (steps <= 0) return;
-		if (tsPeak === undefined || durationMs > ts.maxMs)
+		if (tsPeak === undefined || durationMs > timing.maxMs)
 			tsPeak = capturePeakFn(transition, steps);
-		addFn(ts, durationMs, steps);
+		addFn(timing, durationMs, steps);
 	};
 	const closeFn = () => {
 		closed = true;
 		tsPeak = undefined;
-		port.close();
+		nativePeak = undefined;
+		port.closeFn();
 	};
 	yield* Effect.acquireRelease(
 		Effect.sync(() => {
-			port.onmessage = (event: MessageEvent<unknown>) => {
-				if (closed || event.data !== null) return;
+			return port.subscribeFn((value) => {
+				if (closed || value !== null) return;
 				try {
 					const now = clock.monotonicTimeNanosUnsafe();
+					const peak =
+						tsPeak === undefined ? nativePeak : describePeakFn(tsPeak, timing.maxMs);
 					const snapshot: EnginePerformanceWindowSchema.Type | null =
-						tsPeak === undefined
+						peak === undefined
 							? null
 							: {
 									sessionId,
 									windowMs: Number(now - startedAt) / 1_000_000,
-									ts,
-									tsPeak: describePeakFn(tsPeak, ts.maxMs),
+									engine,
+									timing: timing,
+									peak,
 								};
 					startedAt = now;
-					ts = emptyTotalsFn();
+					timing = emptyTotalsFn();
 					tsPeak = undefined;
-					port.postMessage(snapshot);
+					nativePeak = undefined;
+					port.postMessageFn(snapshot);
 				} catch {
 					closeFn();
 				}
-			};
-			port.addEventListener("close", closeFn, {
-				once: true,
 			});
 		}),
-		() => Effect.sync(closeFn),
+		(unsubscribeFn) =>
+			Effect.sync(() => {
+				unsubscribeFn();
+				closeFn();
+			}),
 	);
 	return {
 		recordTsFn,
+		recordNativeFn: (sample: NonNullable<EnginePerformanceWindowSchema.Type["peak"]>) => {
+			if (
+				closed ||
+				!Number.isFinite(sample.durationMs) ||
+				sample.durationMs < 0 ||
+				sample.simulationSteps <= 0
+			)
+				return;
+			if (nativePeak === undefined || sample.durationMs > timing.maxMs) nativePeak = sample;
+			addFn(timing, sample.durationMs, sample.simulationSteps);
+		},
 	};
 });

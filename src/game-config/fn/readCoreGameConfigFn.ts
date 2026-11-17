@@ -60,6 +60,12 @@ export const readCoreGameConfigFn = (config: GameConfig): CoreGameConfig => ({
 			key,
 			{
 				uid: item.uid,
+				ui: item.ui,
+				trigger: item.trigger,
+				artwork: {
+					materialUid: item.artwork.materialUid,
+					alternatives: item.artwork.alternatives,
+				},
 				groups: item.groups,
 				counters: item.counters,
 				conditions: item.conditions.map(({ uid, root }) => ({
@@ -75,7 +81,6 @@ export const readCoreGameConfigFn = (config: GameConfig): CoreGameConfig => ({
 										title: _title,
 										description: _description,
 										artwork: _artwork,
-										ui: _ui,
 										...line
 									}) => line,
 								),

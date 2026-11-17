@@ -44,7 +44,7 @@ module.exports = {
 					"^infra/build[.]mjs$",
 					"^src/serakki-utils/serakki-utils[.]ts$",
 					"^src/serakki-utils/engineBenchmark[.]node[.]ts$",
-					"^engine-cpp/(?:shadow-runner|benchmark-runner|benchmark-kernel)[.]ts$",
+					"^engine/(?:shadow-runner|benchmark-runner|benchmark-kernel)[.]ts$",
 					"^src/site-build/main[.]ts$",
 					"^src/web-deployment/script/build[.]ts$",
 					"^src/application-build/script/build[.]ts$",

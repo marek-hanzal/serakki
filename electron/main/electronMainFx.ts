@@ -1,6 +1,7 @@
 import { readApplicationLaunchFx } from "./readApplicationLaunchFx";
 import { openStudioLaunchFx } from "./openStudioLaunchFx";
 import { registerEnginePerformanceIpcFx } from "./diagnostics/registerEnginePerformanceIpcFx";
+import { registerGameEngineIpcFx } from "./registerGameEngineIpcFx";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 import { writeLatestGameIncidentFx } from "~/game-incident/fx/writeLatestGameIncidentFx";
 import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
@@ -663,6 +664,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	yield* registerEnginePerformanceIpcFx(userDataPaths.diagnostics, trustedRenderer).pipe(
 		Scope.provide(backendScope),
 	);
+	yield* registerGameEngineIpcFx(trustedRenderer).pipe(Scope.provide(backendScope));
 	yield* registerSerakkiElectronIpcFx({
 		developerMode,
 		platformIdentity: platform.identity,

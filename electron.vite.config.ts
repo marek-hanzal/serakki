@@ -34,6 +34,7 @@ export default defineConfig({
 				],
 				input: {
 					index: resolve("electron/main/index.ts"),
+					"game-engine": resolve("electron/utility/game-engine.ts"),
 					"cli/serakki": resolve("src/serakki-cli/serakki.ts"),
 					build: resolve("src/application-build/constant/SerakkiBuild.ts"),
 				},

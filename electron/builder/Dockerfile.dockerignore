@@ -31,5 +31,8 @@
 !.out/desktop/game/**
 !.out/desktop/steam/
 !.out/desktop/steam/**
+!.out/desktop/engine/
+!.out/desktop/engine/win32_x64/
+!.out/desktop/engine/win32_x64/**
 !.output/
 !.output/**

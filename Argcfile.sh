@@ -169,7 +169,7 @@ lint_check() {
 dependency_check() {
 	depcruise \
 		src electron shared test \
-		engine-cpp/shadow-runner.ts engine-cpp/benchmark-runner.ts engine-cpp/benchmark-kernel.ts \
+		engine/shadow-runner.ts engine/benchmark-runner.ts engine/benchmark-kernel.ts \
 		infra/*.mjs infra/app/*.mjs \
 		electron.vite.config.ts vite.config.ts vitest.config.ts \
 		--output-type err-long
@@ -191,6 +191,7 @@ verify_macos_application() {
 
 verify_packaged_native() {
 	local resources="$1" platform="$2" architecture="$3" file native
+	verify_desktop_engine ".out/desktop/engine/${platform}_${architecture}" "$platform" "$architecture" "$resources/engine" || return $?
 	native="node_modules/koffi/build/koffi/${platform}_${architecture}/koffi.node"
 	cmp ".out/desktop/koffi/${platform}_${architecture}/koffi.node" "$resources/app.asar.unpacked/$native" || return $?
 	for file in .out/desktop/steam/*.dll .out/desktop/steam/*/*.dll \
@@ -199,6 +200,109 @@ verify_packaged_native() {
 		cmp "$file" "$resources/steam/${file#.out/desktop/steam/}" || return $?
 	done
 }
+
+# Both host admission and the immutable packaging snapshot verify the selected image.
+verify_desktop_engine() {
+	local staged="$1" platform="$2" architecture="$3" packaged="${4:-}"
+	node --input-type=module - "$staged" "$platform" "$architecture" "$packaged" <<'JS'
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+const [directory, platform, architecture, packaged] = process.argv.slice(2);
+assert(["darwin_arm64", "win32_x64"].includes(`${platform}_${architecture}`), "Unsupported C++ package target");
+const metadataBytes = await readFile(join(directory, "artifact.json"));
+const metadata = JSON.parse(metadataBytes);
+assert.equal(metadata.schema, 1);
+assert.equal(metadata.platform, platform);
+assert.equal(metadata.architecture, architecture);
+assert.equal(metadata.wireFormat, "serakki-binary-2");
+for (const name of ["sha256", "buildInputSha256", "sourceSha256"])
+  assert.match(metadata[name], /^[0-9a-f]{64}$/, `Invalid C++ ${name}`);
+const image = await readFile(join(directory, "serakki-engine.node"));
+assert.equal(createHash("sha256").update(image).digest("hex"), metadata.sha256, "Staged C++ image hash differs");
+if (platform === "darwin") {
+  assert(image.length >= 32 && image.readUInt32LE(0) === 0xfeedfacf && image.readUInt32LE(4) === 0x0100000c && image.readUInt32LE(12) === 8,
+    "Expected one macOS arm64 Mach-O bundle");
+} else {
+  assert(image.length >= 64 && image.toString("ascii", 0, 2) === "MZ", "Expected Windows PE image");
+  const pe = image.readUInt32LE(60);
+  assert(pe + 26 <= image.length && image.readUInt32LE(pe) === 0x00004550 && image.readUInt16LE(pe + 4) === 0x8664 &&
+    (image.readUInt16LE(pe + 22) & 0x2000) !== 0 && image.readUInt16LE(pe + 24) === 0x20b, "Expected one Windows x64 PE DLL");
+}
+const { devDependencies } = JSON.parse(await readFile("package.json", "utf8"));
+assert.equal(metadata.electronVersion, devDependencies.electron, "C++ staging targets another Electron version");
+if (packaged) {
+  assert.deepEqual(await readFile(join(packaged, "serakki-engine.node")), image, "Packaged C++ image differs before signing");
+  assert.deepEqual(await readFile(join(packaged, "artifact.json")), metadataBytes, "Packaged C++ receipt differs");
+}
+JS
+}
+
+stage_desktop_engine() (
+	local platform="$1" architecture="$2" root="$PWD" source manifest receipt native_lock pending="" destination
+	case "${platform}_${architecture}" in
+		darwin_arm64)
+			engine-native-build || return $?
+			source="$root/.out/engine/native/serakki-engine.node"
+			manifest="$root/.out/engine/native/build-inputs.after.json"
+			receipt="$root/.out/engine/native/serakki-engine.node.debug.json"
+			;;
+		win32_x64)
+			engine-windows-native-build || return $?
+			source="$root/.out/engine/native-windows/serakki-engine.node"
+			manifest="$root/.out/engine/native-windows/build-inputs.after.json"
+			receipt="$root/.out/engine/native-windows/artifact.json"
+			;;
+		*) echo 'Unsupported desktop C++ target.' >&2; return 2 ;;
+	esac
+	native_lock="${source%/*}/.build-lock"
+	mkdir "$native_lock" 2>/dev/null || { echo 'A native build or stage owns this output.' >&2; return 2; }
+	trap 'rm -rf -- "$pending"; rmdir "$native_lock"' EXIT
+	destination="$root/.out/desktop/engine/${platform}_${architecture}"
+	mkdir -p "$root/.out/desktop/engine" || return $?
+	pending=$(mktemp -d "$root/.out/desktop/engine/.stage-XXXXXX") || return $?
+	node --input-type=module - "$source" "$manifest" "$receipt" "$pending" "$platform" "$architecture" <<'JS' || return $?
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+const [source, manifestPath, receiptPath, output, platform, architecture] = process.argv.slice(2);
+const manifestBytes = await readFile(manifestPath);
+const receiptBytes = await readFile(receiptPath);
+const manifest = JSON.parse(manifestBytes), receipt = JSON.parse(receiptBytes);
+assert.equal(receipt.buildInputSha256, manifest.sha256, "Native image and source manifest differ");
+const sourceFiles = manifest.files.filter(file => /^(?:engine\/(?:src\/|native-addon\/|vendor\/|dependencies\.json$|mise\.toml$)|Argcfile\.sh$|mise\.toml$)/.test(file.path));
+assert(sourceFiles.some(file => file.path === "engine/native-addon/addon.cpp"), "C++ source manifest is incomplete");
+const sourceHash = createHash("sha256");
+for (const file of sourceFiles.sort((a, b) => a.path.localeCompare(b.path))) {
+  const hash = createHash("sha256").update(await readFile(file.path)).digest("hex");
+  assert.equal(hash, file.sha256, `C++ source changed after its build: ${file.path}`);
+  sourceHash.update(file.path).update("\0").update(hash).update("\n");
+}
+const image = await readFile(source);
+const sha256 = createHash("sha256").update(image).digest("hex");
+const { devDependencies } = JSON.parse(await readFile("package.json", "utf8"));
+assert.equal(sha256, platform === "darwin" ? receipt.artifact.sha256 : receipt.sha256,
+  "Native image differs from its original build receipt");
+if (platform === "win32") {
+  assert.equal(receipt.platform, platform);
+  assert.equal(receipt.architecture, architecture);
+  assert.equal(receipt.wireFormat, "serakki-binary-2");
+  assert.equal(receipt.electronVersion, devDependencies.electron, "Windows image targets another Electron version");
+}
+await writeFile(join(output, "serakki-engine.node"), image);
+await writeFile(join(output, "artifact.json"), JSON.stringify({ schema: 1, platform, architecture,
+  wireFormat: "serakki-binary-2", electronVersion: devDependencies.electron,
+  sha256, buildInputSha256: manifest.sha256, sourceSha256: sourceHash.digest("hex") }, null, 2) + "\n");
+assert.deepEqual(await readFile(manifestPath), manifestBytes, "Native build manifest changed during staging");
+assert.deepEqual(await readFile(receiptPath), receiptBytes, "Native build receipt changed during staging");
+assert.deepEqual(await readFile(source), image, "Native image changed during staging");
+JS
+	verify_desktop_engine "$pending" "$platform" "$architecture" || return $?
+	rm -rf "$destination" || return $?
+	mv "$pending" "$destination"
+)
 
 export_release_artifacts() (
 	local architecture="$1" output="$2" edition=serakki runtime extension artifact destination
@@ -427,27 +531,27 @@ benchmark() {
 	run_repo_utils repository engine-benchmark --repository .
 }
 
-run_engine_cpp() (
-	cd engine-cpp
+run_engine() (
+	cd engine
 	mise exec -- "$@"
 )
 
-cpp_boost_directory() {
-	printf '%s/.out/engine-cpp/dependencies/boost-1.92.0\n' "$PWD"
+engine_boost_directory() {
+	printf '%s/.out/engine/dependencies/boost-1.92.0\n' "$PWD"
 }
 
 # @cmd Prepare pinned compiler and the exact Boost Unordered header closure for macOS arm64
 # @option --archive <PATH> Reuse this official Boost archive after checksum verification
-cpp-setup() (
+engine-setup() (
 	[[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || {
 		echo 'The C++ dependencies target macOS arm64.' >&2; return 2;
 	}
-	mise trust engine-cpp/mise.toml || return $?
+	mise trust engine/mise.toml || return $?
 	# Installing native tools must not reinstall JavaScript through the root install hook.
-	(cd engine-cpp && MISE_NO_HOOKS=1 mise install github:llvm/llvm-project) || return $?
+	(cd engine && MISE_NO_HOOKS=1 mise install github:llvm/llvm-project) || return $?
 	local sdk llvm node_root
 	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
-	llvm=$(cd engine-cpp && mise where github:llvm/llvm-project) || return $?
+	llvm=$(cd engine && mise where github:llvm/llvm-project) || return $?
 	node_root=$(mise where node) || return $?
 	"$node_root/bin/node" --input-type=module - "$sdk" "$llvm" "${argc_archive:-}" <<'JS'
 import assert from "node:assert/strict";
@@ -459,12 +563,12 @@ import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 
 const [sdk, llvm, localArchive] = process.argv.slice(2);
 const root = process.cwd();
-const pin = JSON.parse(await readFile("engine-cpp/dependencies.json", "utf8")).boost;
-const dependencies = resolve(root, ".out/engine-cpp/dependencies");
+const pin = JSON.parse(await readFile("engine/dependencies.json", "utf8")).boost;
+const dependencies = resolve(root, ".out/engine/dependencies");
 const destination = resolve(dependencies, `boost-${pin.version}`);
 const compiler = resolve(llvm, "bin/clang++");
 for (const name of ["CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "CCC_OVERRIDE_OPTIONS"])
-  assert(!process.env[name], `Unset ${name}: engine-cpp does not admit ambient include/flag overrides`);
+  assert(!process.env[name], `Unset ${name}: engine does not admit ambient include/flag overrides`);
 const hash = async path => {
   const digest = createHash("sha256");
   for await (const chunk of createReadStream(path)) digest.update(chunk);
@@ -472,7 +576,7 @@ const hash = async path => {
 };
 await mkdir(dependencies, { recursive: true });
 const lock = resolve(dependencies, ".setup-lock");
-await mkdir(lock).catch(() => { throw new Error("Another engine-cpp dependency setup owns .setup-lock"); });
+await mkdir(lock).catch(() => { throw new Error("Another engine dependency setup owns .setup-lock"); });
 let stage;
 try {
   stage = await mkdtemp(resolve(dependencies, ".boost-prepare-"));
@@ -547,7 +651,164 @@ try {
 JS
 )
 
-cpp_build_fingerprint() {
+engine_windows_pin_json() {
+	cat <<'JSON'
+{"schema":1,"target":"x86_64-pc-windows-msvc","xwinVersion":"0.6.5","xwinSha256":"21acd1e35d23b72efc8c47cbeda5028989f98089174b8c87074f892b65adbc01","sdkVersion":"10.0.22621","crtVersion":"14.44.17.14","manifestUrl":"https://download.visualstudio.microsoft.com/download/pr/95995f57-8355-4ff5-8d90-a7e1669fb3b3/da49c304df0fff4e75c20849171840a06840e845ce814104d709dfb5cd461668/VisualStudio.vsman","manifestSha256":"d1d8109899558618035724949673f69f8c1b5704f542a2e76f31d87e425d5710","electronVersion":"45.2.3","headersSha256":"5300f8e7965734f7cc1aec0c89ce8c0b68644129b858fb0a530ebbd9cd4a4284","importLibSha256":"c4ba898a42b8e5e37eeecae6e89c9831d59e0e2d9a279b4189fc2b349ac63156"}
+JSON
+}
+
+# @cmd Prepare the pinned Windows x64 MSVC SDK/CRT, Electron headers and target Boost closure
+# @option --archive <PATH> Reuse the official Boost archive after checksum verification
+engine-windows-setup() (
+	[[ "$(uname -s)_$(uname -m)" == Darwin_arm64 ]] || { echo 'Windows C++ preparation requires the Apple Silicon build host.' >&2; return 2; }
+	local llvm windows_pin
+	mise trust engine/mise.toml || return $?
+	(cd engine && MISE_NO_HOOKS=1 mise install github:llvm/llvm-project) || return $?
+	llvm=$(cd engine && mise where github:llvm/llvm-project) || return $?
+	windows_pin=$(engine_windows_pin_json) || return $?
+	node --input-type=module - "$llvm" "$windows_pin" "${argc_archive:-}" <<'JS'
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { access, copyFile, lstat, mkdir, mkdtemp, readFile, readdir, readlink, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { dirname, isAbsolute, relative, resolve } from "node:path";
+const [llvm, pinJson, localBoost] = process.argv.slice(2), pin = JSON.parse(pinJson), root = process.cwd();
+const dependencies = resolve(".out/engine/dependencies"), output = resolve(dependencies, "windows-x64"), cache = resolve(dependencies, "windows-downloads");
+const boost = JSON.parse(await readFile("engine/dependencies.json", "utf8")).boost;
+const {devDependencies} = JSON.parse(await readFile("package.json", "utf8"));
+assert.equal(devDependencies.electron, pin.electronVersion, "Update the pinned Windows Electron headers/import library with this dependency upgrade");
+const hash = async path => { const value = createHash("sha256"); for await (const bytes of createReadStream(path)) value.update(bytes); return value.digest("hex"); };
+const verified = async (url, path, expected) => {
+  let exists = true; try { await access(path); } catch (cause) { if (cause.code !== "ENOENT") throw cause; exists = false; }
+  if (!exists) { await mkdir(dirname(path), {recursive:true}); execFileSync("curl", ["--fail", "--location", "--proto", "=https", "--proto-redir", "=https", "--tlsv1.2", "--retry", "2", "--output", path, url], {stdio:"inherit"}); }
+  assert.equal(await hash(path), expected, `Dependency checksum mismatch: ${path}`);
+  return path;
+};
+await mkdir(dependencies, {recursive:true}); await mkdir(cache, {recursive:true});
+const lock = resolve(dependencies, ".windows-setup-lock"); await mkdir(lock).catch(() => { throw new Error("Windows dependency setup is already running"); });
+let stage;
+try {
+  stage = await mkdtemp(resolve(dependencies, ".windows-prepare-"));
+  const toolArchive = await verified(`https://github.com/Jake-Shadle/xwin/releases/download/${pin.xwinVersion}/xwin-${pin.xwinVersion}-aarch64-apple-darwin.tar.gz`, resolve(cache, "xwin.tar.gz"), pin.xwinSha256);
+  execFileSync("tar", ["-xzf", toolArchive, "-C", stage], {stdio:"inherit"});
+  const xwin = resolve(stage, `xwin-${pin.xwinVersion}-aarch64-apple-darwin/xwin`);
+  const manifest = await verified(pin.manifestUrl, resolve(cache, "VisualStudio.vsman"), pin.manifestSha256);
+  // xwin documents that Microsoft's advertised manifest checksum is wrong. Bind
+  // the actual immutable payload independently before admitting it to xwin's cache.
+  const downloadCache = resolve(cache, "xwin"); await mkdir(resolve(downloadCache, "dl"), {recursive:true});
+  await copyFile(manifest, resolve(downloadCache, "dl", `pkg_manifest_${pin.manifestSha256}.vsman`));
+  const channel = resolve(stage, "channel.json");
+  await writeFile(channel, JSON.stringify({channelItems:[{id:"Microsoft.VisualStudio.Manifests.VisualStudio", version:"17.14.37906.3", type:"Manifest", payloads:[{fileName:"VisualStudio.vsman", sha256:pin.manifestSha256, size:(await lstat(manifest)).size, url:pin.manifestUrl}]}]}));
+  execFileSync(xwin, ["--accept-license", "--manifest", channel, "--cache-dir", downloadCache, "--arch", "x86_64", "--variant", "desktop", "--sdk-version", pin.sdkVersion, "--crt-version", pin.crtVersion, "splat", "--output", resolve(stage, "sysroot")], {stdio:"inherit"});
+  assert.equal(await hash(resolve(downloadCache, "dl", `pkg_manifest_${pin.manifestSha256}.vsman`)), pin.manifestSha256);
+  const headersArchive = await verified(`https://artifacts.electronjs.org/headers/dist/v${pin.electronVersion}/node-v${pin.electronVersion}-headers.tar.gz`, resolve(cache, "electron-headers.tar.gz"), pin.headersSha256);
+  const headers = resolve(stage, "electron"); await mkdir(headers);
+  execFileSync("tar", ["-xzf", headersArchive, "--strip-components=1", "-C", headers], {stdio:"inherit"});
+  await access(resolve(headers, "include/node/node_api.h"));
+  await copyFile(await verified(`https://artifacts.electronjs.org/headers/dist/v${pin.electronVersion}/win-x64/node.lib`, resolve(cache, "node.lib"), pin.importLibSha256), resolve(headers, "node.lib"));
+  const boostArchive = localBoost ? resolve(root, localBoost) : resolve(dependencies, `${boost.archiveRoot}.tar.bz2`);
+  await verified(boost.archiveUrl, boostArchive, boost.archiveSha256);
+  execFileSync("tar", ["-xjf", boostArchive, "-C", stage, `${boost.archiveRoot}/boost`, `${boost.archiveRoot}/${boost.license}`], {stdio:"inherit"});
+  const compiler = resolve(llvm, "bin/clang++"), resource = execFileSync(compiler, ["-print-resource-dir"], {encoding:"utf8"}).trim();
+  const include = [resolve(stage,"sysroot/crt/include"), ...["ucrt","shared","um","winrt","cppwinrt"].map(path => resolve(stage,"sysroot/sdk/include",path)), resolve(resource,"include")];
+  const flags = [`--target=${pin.target}`, "-std=c++23", "-fms-compatibility-version=19.44", "-fms-runtime-lib=static", "-nostdinc++", "-nostdlibinc", ...include.flatMap(path => ["-isystem",path])];
+  execFileSync(compiler, [...flags, "-fsyntax-only", "-x", "c++", "-"], {input:"#include <expected>\n#include <memory_resource>\n#include <bit>\nstatic_assert(__cplusplus >= 202302L);\nstd::expected<int,int> value(1);\nstd::pmr::unsynchronized_pool_resource pool;\n", stdio:["pipe","inherit","inherit"]});
+  const extracted = resolve(stage, boost.archiveRoot), source = boost.headers.map(path => `#include <${path}>`).join("\n") + "\n";
+  const flat = execFileSync(compiler, [...flags, "-O3", "-DNDEBUG", "-isystem", extracted, "-M", "-MT", "boost", "-x", "c++", "-"], {input:source, encoding:"utf8", maxBuffer:8*1024*1024}).replace(/\\\r?\n/g, "");
+  const closure = new Set((flat.slice(flat.indexOf(":")+1).match(/(?:\\.|[^\s])+/g)??[]).map(path => path.replace(/\\(.)/gs,"$1").replace(/\$\$/g,"$")).filter(path => path.startsWith(`${extracted}/boost/`)));
+  for (const header of boost.headers) assert(closure.has(resolve(extracted,header)), `Missing target Boost header: ${header}`);
+  for (const file of closure) { const target = resolve(stage,"boost/include",relative(extracted,file)); await mkdir(dirname(target),{recursive:true}); await copyFile(file,target); }
+  await copyFile(resolve(extracted,boost.license),resolve(stage,"boost",boost.license));
+  await rm(extracted,{recursive:true,force:true}); await rm(resolve(stage,`xwin-${pin.xwinVersion}-aarch64-apple-darwin`),{recursive:true,force:true});
+  const files = [];
+  const collect = async directory => { for (const entry of await readdir(directory,{withFileTypes:true})) { const path=resolve(directory,entry.name); if(entry.isDirectory()) await collect(path); else if(entry.isSymbolicLink()) { const link=await readlink(path); assert(!isAbsolute(link) && (await realpath(path)).startsWith(`${stage}/`),`SDK link leaves the prepared tree: ${path}`); files.push({path:relative(stage,path),link}); } else if(entry.isFile()) files.push({path:relative(stage,path),sha256:await hash(path)}); else throw new Error(`Unsupported dependency entry: ${path}`); } };
+  await collect(stage);
+  const externalInputs=[];
+  for(const path of [compiler, resolve(llvm,"bin/clang-cl"), resolve(llvm,"bin/lld-link"), resolve(llvm,"bin/llvm-readobj"), resolve("node_modules/node-gyp/src/win_delay_load_hook.cc"), resolve("node_modules/node-gyp/LICENSE"), resolve("node_modules/node-gyp/package.json")]) externalInputs.push({path,sha256:await hash(path)});
+  const collectResource = async directory => { for(const entry of await readdir(directory,{withFileTypes:true})){ const path=resolve(directory,entry.name); if(entry.isDirectory()) await collectResource(path); else if(entry.isFile()) externalInputs.push({path,sha256:await hash(path)}); } };
+  await collectResource(resolve(resource,"include"));
+  files.sort((a,b)=>a.path.localeCompare(b.path)); externalInputs.sort((a,b)=>a.path.localeCompare(b.path));
+  await writeFile(resolve(stage,"prepared.json"),JSON.stringify({schema:1,pin,boost,compiler:resolve(llvm,"bin/clang-cl"),resource,files,externalInputs},null,2)+"\n");
+  await rm(output,{recursive:true,force:true}); await rename(stage,output); stage=undefined;
+  console.log(`Prepared Windows x64 SDK ${pin.sdkVersion}, CRT ${pin.crtVersion}, Electron ${pin.electronVersion} and ${closure.size} target Boost headers`);
+} finally { if(stage) await rm(stage,{recursive:true,force:true}); await rm(lock,{recursive:true,force:true}); }
+JS
+)
+
+# @cmd Cross-build the C++23 Windows x64 release addon for the pinned Electron runtime
+engine-windows-native-build() (
+	[[ "$(uname -s)_$(uname -m)" == Darwin_arm64 ]] || { echo 'Windows C++ cross-build requires the Apple Silicon build host.' >&2; return 2; }
+	local llvm windows_pin
+	llvm=$(cd engine && mise where github:llvm/llvm-project) || return $?
+	windows_pin=$(engine_windows_pin_json) || return $?
+	node --input-type=module - "$llvm" "$windows_pin" <<'JS'
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { mkdir, readFile, readdir, readlink, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { dirname, relative, resolve } from "node:path";
+const [llvm,pinJson]=process.argv.slice(2),pin=JSON.parse(pinJson),root=process.cwd();
+for(const name of ["CPATH","C_INCLUDE_PATH","CPLUS_INCLUDE_PATH","CCC_OVERRIDE_OPTIONS","INCLUDE","LIB","LIBPATH","CL","_CL_","LINK"])
+  assert(!process.env[name],`Unset ${name}: Windows C++ does not admit ambient toolchain overrides`);
+const dependencies=resolve(".out/engine/dependencies/windows-x64"),output=resolve(".out/engine/native-windows"),work=resolve(output,".link"),lock=resolve(output,".build-lock");
+const prepared=JSON.parse(await readFile(resolve(dependencies,"prepared.json"),"utf8").catch(cause=>{throw new Error("Run argc engine-windows-setup before building Windows C++",{cause});}));
+assert.equal(prepared.schema,1);assert.deepEqual(prepared.pin,pin);
+assert.deepEqual(prepared.boost,JSON.parse(await readFile("engine/dependencies.json","utf8")).boost);
+assert.equal(prepared.compiler,resolve(llvm,"bin/clang-cl"));
+assert.equal(JSON.parse(await readFile("package.json","utf8")).devDependencies.electron,pin.electronVersion);
+const compiler=prepared.compiler,linker=resolve(llvm,"bin/lld-link"),readobj=resolve(llvm,"bin/llvm-readobj");
+const include=[resolve(dependencies,"sysroot/crt/include"),...["ucrt","shared","um","winrt","cppwinrt"].map(path=>resolve(dependencies,"sysroot/sdk/include",path)),resolve(prepared.resource,"include"),resolve(dependencies,"boost/include"),resolve(dependencies,"electron/include/node"),resolve("engine/vendor")];
+const common=[`--target=${pin.target}`,"/nologo","/c","/EHsc","/MT","/O2","/Ob3","/DNDEBUG","/D_ITERATOR_DEBUG_LEVEL=0","/D_WIN32_WINNT=0x0a00","/DWINVER=0x0a00","/Z7","/Zc:__cplusplus","/X","/clang:-std=c++23","/clang:-fms-compatibility-version=19.44","/clang:-O3","/clang:-ffp-contract=off","/clang:-fno-omit-frame-pointer",`/I${resolve("engine/src")}`,...include.map(path=>`/imsvc${path}`)];
+const lto=process.env.SERAKKI_ENGINE_LTO||"thin";assert(["thin","off"].includes(lto),"SERAKKI_ENGINE_LTO must be thin or off");if(lto==="thin")common.push("/clang:-flto=thin");
+const warnings=["/W4","/WX","/clang:-Wconversion","/clang:-Wsign-conversion","/clang:-Wshadow","/clang:-Wold-style-cast","/clang:-Wnon-virtual-dtor","/clang:-Woverloaded-virtual","/clang:-Wnull-dereference"];
+const hash=async path=>{const value=createHash("sha256");for await(const bytes of createReadStream(path))value.update(bytes);return value.digest("hex");};
+const sourceFiles=[];const collect=async directory=>{for(const entry of await readdir(directory,{withFileTypes:true})){const path=resolve(directory,entry.name);if(entry.isDirectory())await collect(path);else if(entry.isFile())sourceFiles.push(path);else throw new Error(`Unsupported source input: ${path}`);}};
+for(const directory of ["engine/src","engine/native-addon","engine/vendor"])await collect(resolve(directory));
+for(const path of ["Argcfile.sh","mise.toml","engine/mise.toml","engine/dependencies.json","package.json","package-lock.json"])sourceFiles.push(resolve(path));
+const expected=new Map(prepared.files.filter(file=>file.sha256).map(file=>[resolve(dependencies,file.path),file.sha256]));
+for(const input of prepared.externalInputs)expected.set(input.path,input.sha256);
+const fingerprint=async path=>{
+  for(const file of prepared.files.filter(file=>file.link))assert.equal(await readlink(resolve(dependencies,file.path)),file.link,"Prepared SDK link changed");
+  const entries=[];for(const file of [...new Set([...sourceFiles,...expected.keys(),resolve(dependencies,"prepared.json"),process.execPath])].sort()){
+    const sha256=await hash(file);if(expected.has(file))assert.equal(sha256,expected.get(file),`Windows dependency changed: ${file}`);
+    entries.push({path:file.startsWith(`${root}/`)?relative(root,file):file,sha256});
+  }
+  const configuration={engine:"engine",variant:"native-windows",platform:"win32",architecture:"x64",pin,flags:common,warnings,lto};
+  const sha256=createHash("sha256").update(JSON.stringify(configuration)).update(JSON.stringify(entries)).digest("hex");
+  const manifest={sha256,configuration,files:entries};await writeFile(path,JSON.stringify(manifest,null,2)+"\n");return manifest;
+};
+await mkdir(output,{recursive:true});await mkdir(lock).catch(()=>{throw new Error("A Windows native build owns this output");});
+try{
+  await rm(work,{recursive:true,force:true});await mkdir(work);
+  const before=await fingerprint(resolve(work,"build-inputs.before.json")),objects=[],dependencyFiles=[];
+  for(const source of sourceFiles.filter(path=>path.endsWith(".cpp"))){
+    const object=resolve(work,relative(root,source)+".obj");await mkdir(dirname(object),{recursive:true});
+    const dependency=object+".d";execFileSync(compiler,[...common,...warnings,`/clang:-MD`,`/clang:-MF${dependency}`,`/Fo${object}`,"--",source],{stdio:"inherit"});objects.push(object);dependencyFiles.push(dependency);
+  }
+  const hook=resolve(work,"win_delay_load_hook.obj");
+  execFileSync(compiler,[...common,"/w",`/clang:-MD`,`/clang:-MF${hook}.d`,'/DHOST_BINARY="node.exe"',`/Fo${hook}`,"--",resolve("node_modules/node-gyp/src/win_delay_load_hook.cc")],{stdio:"inherit"});objects.push(hook);dependencyFiles.push(hook+".d");
+  const admitted=new Set(await Promise.all(before.files.map(file=>realpath(resolve(root,file.path)))));
+  for(const file of dependencyFiles){const flat=(await readFile(file,"utf8")).replace(/\\\r?\n/g,"");for(const token of flat.slice(flat.indexOf(":")+1).match(/(?:\\.|[^\s])+/g)??[]){const path=resolve(token.replace(/\\(.)/gs,"$1").replace(/\$\$/g,"$"));assert(admitted.has(await realpath(path)),`Compiler used an unbound Windows dependency: ${path}`);}}
+  const image=resolve(work,"serakki-engine.node"),pdb=resolve(work,"serakki-engine.pdb");
+  execFileSync(linker,["/dll","/machine:x64","/nologo","/Brepro","/incremental:no","/opt:ref","/opt:icf","/debug:full",`/pdb:${pdb}`,`/out:${image}`,"/nxcompat","/dynamicbase","/highentropyva",`/libpath:${resolve(dependencies,"sysroot/crt/lib/x86_64")}`,`/libpath:${resolve(dependencies,"sysroot/sdk/lib/um/x86_64")}`,`/libpath:${resolve(dependencies,"sysroot/sdk/lib/ucrt/x86_64")}`,resolve(dependencies,"electron/node.lib"),"/DELAYLOAD:node.exe","delayimp.lib","libcpmt.lib","libcmt.lib","libvcruntime.lib","libucrt.lib","oldnames.lib","kernel32.lib",...objects],{stdio:"inherit"});
+  const inspection=execFileSync(readobj,["--file-headers","--coff-imports","--coff-exports",image],{encoding:"utf8"});
+  assert(inspection.includes("IMAGE_FILE_MACHINE_AMD64")&&inspection.includes("IMAGE_FILE_DLL"),"Expected one Windows x64 DLL");
+  assert(inspection.includes("napi_register_module_v1"),"Windows image has no Node-API entrypoint");
+  assert(/DelayImport\s*\{\s*Name:\s*node\.exe(?:\s|$)/i.test(inspection),"Windows image lost its delay-load executable import");
+  assert(!/^Import\s*\{\s*Name:\s*node\.exe(?:\s|$)/im.test(inspection),"Windows image eagerly imports node.exe");
+  assert(!/(?:Name:|DLLName:)\s*(?:VCRUNTIME\d|MSVCP\d|libc\+\+|libstdc\+\+)/i.test(inspection),"Windows image requires an unstaged C++ runtime DLL");
+  await writeFile(resolve(work,"image-inspection.txt"),inspection);
+  const after=await fingerprint(resolve(work,"build-inputs.after.json"));assert.equal(after.sha256,before.sha256,"Windows build inputs changed during compilation; nothing was published");
+  await writeFile(resolve(work,"artifact.json"),JSON.stringify({schema:1,platform:"win32",architecture:"x64",wireFormat:"serakki-binary-2",electronVersion:pin.electronVersion,sha256:await hash(image),buildInputSha256:after.sha256,pdbSha256:await hash(pdb)},null,2)+"\n");
+  for(const name of ["serakki-engine.node","serakki-engine.pdb","build-inputs.before.json","build-inputs.after.json","image-inspection.txt","artifact.json"])await rename(resolve(work,name),resolve(output,name));
+  console.log(`Built Windows x64 C++ addon for Electron ${pin.electronVersion}; this is cross-build evidence, not Windows execution`);
+}finally{await rm(work,{recursive:true,force:true});await rm(lock,{recursive:true,force:true});}
+JS
+)
+
+engine_build_fingerprint() {
 	local manifest="$1" sdk="$2" llvm="$3" node_root="$4" resource="$5" linker="$6" variant="$7"
 	"$node_root/bin/node" --input-type=module - "$manifest" "$sdk" "$llvm" "$node_root" "$resource" "$linker" "$variant" <<'JS'
 import { createHash } from "node:crypto";
@@ -567,17 +828,17 @@ const collect = async (directory, accept = () => true) => {
   }
 };
 for (const name of ["CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "CCC_OVERRIDE_OPTIONS"])
-  if (process.env[name]) throw new Error(`Unset ${name}: engine-cpp does not admit ambient include/flag overrides`);
-const pinPath = resolve(root, "engine-cpp/dependencies.json");
+  if (process.env[name]) throw new Error(`Unset ${name}: engine does not admit ambient include/flag overrides`);
+const pinPath = resolve(root, "engine/dependencies.json");
 const pin = JSON.parse(await readFile(pinPath, "utf8")).boost;
-const boost = resolve(root, `.out/engine-cpp/dependencies/boost-${pin.version}`);
+const boost = resolve(root, `.out/engine/dependencies/boost-${pin.version}`);
 let prepared;
 try { prepared = JSON.parse(await readFile(resolve(boost, "prepared.json"), "utf8")); }
-catch (cause) { throw new Error("Run argc cpp-setup to prepare the pinned Boost headers", { cause }); }
+catch (cause) { throw new Error("Run argc engine-setup to prepare the pinned Boost headers", { cause }); }
 if (prepared.schema !== 1 || JSON.stringify(prepared.pin) !== JSON.stringify(pin) || prepared.compiler !== resolve(llvm, "bin/clang++") ||
     prepared.sdk !== sdk || prepared.platform !== process.platform || prepared.architecture !== process.arch ||
     prepared.deploymentTarget !== (process.env.MACOSX_DEPLOYMENT_TARGET ?? ""))
-  throw new Error("Boost preparation differs from this pin/toolchain/target; run argc cpp-setup");
+  throw new Error("Boost preparation differs from this pin/toolchain/target; run argc engine-setup");
 const installed = new Set([resolve(boost, "prepared.json")]);
 for (const input of prepared.files) {
   const path = resolve(boost, input.path);
@@ -590,37 +851,37 @@ const collectBoost = async directory => {
     const path = resolve(directory, entry.name);
     if (entry.isDirectory()) await collectBoost(path);
     else if (entry.isFile() && installed.delete(path)) files.add(path);
-    else throw new Error(`Unbound Boost file or link: ${path}; run argc cpp-setup`);
+    else throw new Error(`Unbound Boost file or link: ${path}; run argc engine-setup`);
   }
 };
 await collectBoost(boost);
-if (installed.size) throw new Error("Prepared Boost headers are missing; run argc cpp-setup");
+if (installed.size) throw new Error("Prepared Boost headers are missing; run argc engine-setup");
 for (const input of prepared.externalInputs) {
   files.add(input.path);
   expected.set(input.path, input.sha256);
 }
 files.add(pinPath);
-for (const directory of ["engine-cpp/src", "test/engine-cpp"])
+for (const directory of ["engine/src", "test/engine"])
   await collect(resolve(root, directory), path => /\.(?:cpp|hpp|json)$/.test(path));
 try {
-  await collect(resolve(root, "engine-cpp/native-addon"), path => /\.(?:cpp|hpp)$/.test(path));
+  await collect(resolve(root, "engine/native-addon"), path => /\.(?:cpp|hpp)$/.test(path));
 } catch (cause) {
   if (cause?.code !== "ENOENT") throw cause;
 }
-await collect(resolve(root, "engine-cpp/vendor"));
+await collect(resolve(root, "engine/vendor"));
 await collect(resolve(sdk, "usr/include/c++/v1"));
 await collect(resolve(nodeRoot, "include/node"));
 await collect(resource);
-for (const file of ["Argcfile.sh", "mise.toml", "engine-cpp/mise.toml", "engine-cpp/.clang-format", "engine-cpp/.clang-tidy"])
+for (const file of ["Argcfile.sh", "mise.toml", "engine/mise.toml", "engine/.clang-format", "engine/.clang-tidy"])
   files.add(resolve(root, file));
 for (const path of [resolve(sdk, "SDKSettings.json"), resolve(llvm, "bin/clang++"), resolve(llvm, "bin/llvm-ar"),
   resolve(llvm, "bin/dsymutil"), resolve(llvm, "bin/llvm-dwarfdump"),
   resolve(llvm, "lib/libLTO.dylib"), "/usr/bin/ld", linker, process.execPath])
   files.add(path);
 const configuration = {
-  engine: "engine-cpp", variant,
+  engine: "engine", variant,
   node: process.versions, platform: process.platform, architecture: process.arch,
-  cppLto: process.env.SERAKKI_CPP_LTO || "thin",
+  lto: process.env.SERAKKI_ENGINE_LTO || "thin",
   compilerEnvironment: Object.fromEntries(["CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "SDKROOT", "DEVELOPER_DIR", "MACOSX_DEPLOYMENT_TARGET", "CCC_OVERRIDE_OPTIONS"]
     .map(key => [key, process.env[key] ?? ""]))
 };
@@ -632,7 +893,7 @@ for (const path of [...files].sort()) {
   for await (const chunk of createReadStream(path)) hash.update(chunk);
   const sha256 = hash.digest("hex");
   if (expected.has(path) && sha256 !== expected.get(path))
-    throw new Error(`Prepared Boost dependency changed: ${path}; run argc cpp-setup`);
+    throw new Error(`Prepared Boost dependency changed: ${path}; run argc engine-setup`);
   const name = path.startsWith(`${root}/`) ? relative(root, path) : path;
   entries.push({ path: name, sha256 });
   combined.update(name).update("\0").update(sha256).update("\0");
@@ -643,7 +904,7 @@ process.stdout.write(sha256 + "\n");
 JS
 }
 
-cpp_debug_artifact() {
+engine_debug_artifact() {
 	local binary="$1" llvm="$2" node_root="$3" input_hash="$4"
 	# Link DWARF while every object still exists, before publishing or cleaning the candidate.
 	"$llvm/bin/dsymutil" --num-threads 1 "$binary" -o "$binary.dSYM" >"$binary.dsymutil.log" 2>&1 || {
@@ -686,11 +947,11 @@ const collect = async (directory, prefix = "") => {
   }
   return files;
 };
-const lto = process.env.SERAKKI_CPP_LTO || "thin";
+const lto = process.env.SERAKKI_ENGINE_LTO || "thin";
 const ltoObjects = lto === "thin" ? await collect(join(dirname(binary), "lto"), "lto") : [];
 assert.ok(lto !== "thin" || ltoObjects.length > 0, "ThinLTO backend objects were not retained");
 await writeFile(`${binary}.debug.json`, JSON.stringify({
-  buildInputSha256, cppLto: lto,
+  buildInputSha256, lto: lto,
   artifact: { path: name, sha256: await hash(binary), uuid: uuids[0][1] },
   dsym: { path: `${name}.dSYM`, uuid: uuids[1][1], debugInfoBytes: sectionBytes("__debug_info"),
     debugLineBytes: sectionBytes("__debug_line"), files: await collect(`${binary}.dSYM`) },
@@ -699,9 +960,9 @@ await writeFile(`${binary}.debug.json`, JSON.stringify({
 JS
 }
 
-check_cpp_debug_artifact() {
+check_engine_debug_artifact() {
 	local manifest="$1" llvm node_root
-	llvm=$(cd engine-cpp && mise where github:llvm/llvm-project) || return $?
+	llvm=$(cd engine && mise where github:llvm/llvm-project) || return $?
 	node_root=$(mise where node) || return $?
 	"$node_root/bin/node" --input-type=module - "$manifest" "$llvm" <<'JS'
 import assert from "node:assert/strict";
@@ -740,7 +1001,7 @@ console.log(JSON.stringify({ valid: true, manifest, artifactSha256: expected.art
 JS
 }
 
-cpp_check_dependencies() {
+engine_check_dependencies() {
 	local node_root="$1" manifest="$2" sdk="$3"; shift 3
 	"$node_root/bin/node" --input-type=module - "$manifest" "$sdk" "$@" <<'JS'
 import assert from "node:assert/strict";
@@ -750,12 +1011,12 @@ import { resolve } from "node:path";
 const [manifestPath, sdk, ...dependencyFiles] = process.argv.slice(2);
 const root = process.cwd();
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-assert.equal(manifest.configuration.engine, "engine-cpp", "Expected canonical C++ build inputs");
+assert.equal(manifest.configuration.engine, "engine", "Expected canonical C++ build inputs");
 const admitted = new Set(manifest.files.map(file => resolve(root, file.path)));
 assert(admitted.has(resolve(sdk, "SDKSettings.json")), "Selected SDK is missing from guarded inputs");
-const pin = JSON.parse(await readFile("engine-cpp/dependencies.json", "utf8")).boost;
-const boost = resolve(root, `.out/engine-cpp/dependencies/boost-${pin.version}`);
-const project = ["engine-cpp/src", "engine-cpp/native-addon", "engine-cpp/vendor", "test/engine-cpp"]
+const pin = JSON.parse(await readFile("engine/dependencies.json", "utf8")).boost;
+const boost = resolve(root, `.out/engine/dependencies/boost-${pin.version}`);
+const project = ["engine/src", "engine/native-addon", "engine/vendor", "test/engine"]
   .map(directory => resolve(root, directory));
 const within = (path, directory) => path.startsWith(`${directory}/`);
 for (const dependencyFile of dependencyFiles) {
@@ -778,25 +1039,25 @@ for (const dependencyFile of dependencyFiles) {
 JS
 }
 
-build_cpp_core() (
-	local variant="$1" root="$PWD" output="$PWD/.out/engine-cpp/$1" source object relative sdk llvm node_root resource linker before after cpp_build_lock
+build_engine_core() (
+	local variant="$1" root="$PWD" output="$PWD/.out/engine/$1" source object relative sdk llvm node_root resource linker before after engine_build_lock
 	[[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || {
 		echo 'The C++ build targets macOS arm64.' >&2; return 2;
 	}
 	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
-	llvm=$(cd engine-cpp && mise where github:llvm/llvm-project) || return $?
+	llvm=$(cd engine && mise where github:llvm/llvm-project) || return $?
 	node_root=$(mise where node) || return $?
-	resource=$(run_engine_cpp clang++ -print-resource-dir) || return $?
+	resource=$(run_engine clang++ -print-resource-dir) || return $?
 	linker=$(xcrun --find ld) || return $?
 	local -a flags=(-std=c++23 -arch arm64 -g -fPIC -fno-omit-frame-pointer -ffp-contract=off -Wall -Wextra -Wpedantic -Werror
 		-Wconversion -Wsign-conversion -Wshadow -Wnon-virtual-dtor -Wold-style-cast
 		-Woverloaded-virtual -Wnull-dereference -isysroot "$sdk" -nostdinc++
-		-isystem "$sdk/usr/include/c++/v1" -I "$root/engine-cpp/src"
-		-isystem "$root/engine-cpp/vendor" -isystem "$(cpp_boost_directory)/include")
-	case "${SERAKKI_CPP_LTO:-thin}" in
+		-isystem "$sdk/usr/include/c++/v1" -I "$root/engine/src"
+		-isystem "$root/engine/vendor" -isystem "$(engine_boost_directory)/include")
+	case "${SERAKKI_ENGINE_LTO:-thin}" in
 		off) ;;
 		thin) flags+=(-flto=thin) ;;
-		*) echo 'SERAKKI_CPP_LTO must be off or thin.' >&2; return 2 ;;
+		*) echo 'SERAKKI_ENGINE_LTO must be off or thin.' >&2; return 2 ;;
 	esac
 	case "$variant" in
 		release) flags+=(-O3 -DNDEBUG) ;;
@@ -804,41 +1065,41 @@ build_cpp_core() (
 		*) echo 'Expected C++ variant: release or sanitize.' >&2; return 2 ;;
 	esac
 	mkdir -p "$output/objects" || return $?
-	cpp_build_lock="$output/.build-lock"
-	mkdir "$cpp_build_lock" 2>/dev/null || {
+	engine_build_lock="$output/.build-lock"
+	mkdir "$engine_build_lock" 2>/dev/null || {
 		echo "A C++ $variant build already owns this output directory." >&2; return 2;
 	}
-	trap 'cpp_build_exit=$?; rm -f "$output/libserakki-engine.tmp.a"; rm -rf "$output/.link"; rmdir "$cpp_build_lock"; exit "$cpp_build_exit"' EXIT
+	trap 'engine_build_exit=$?; rm -f "$output/libserakki-engine.tmp.a"; rm -rf "$output/.link"; rmdir "$engine_build_lock"; exit "$engine_build_exit"' EXIT
 	rm -rf "$output/.link" || return $?
 	mkdir -p "$output/.link" || return $?
-	before=$(cpp_build_fingerprint "$output/.link/build-inputs.before.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker" "$variant") || return $?
+	before=$(engine_build_fingerprint "$output/.link/build-inputs.before.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker" "$variant") || return $?
 	local -a objects=() tests=() dependencies=()
 	while IFS= read -r source; do
-		relative="${source#engine-cpp/src/}"
+		relative="${source#engine/src/}"
 		object="$output/objects/${relative//\//.}.o"
-		run_engine_cpp clang++ "${flags[@]}" -MD -MF "$object.d" -c "$root/$source" -o "$object" || return $?
+		run_engine clang++ "${flags[@]}" -MD -MF "$object.d" -c "$root/$source" -o "$object" || return $?
 		objects+=("$object")
 		dependencies+=("$object.d")
-	done < <(rg --files engine-cpp/src -g '*.cpp' | sort)
+	done < <(rg --files engine/src -g '*.cpp' | sort)
 	rm -f "$output/libserakki-engine.tmp.a" || return $?
-	run_engine_cpp llvm-ar rcs "$output/libserakki-engine.tmp.a" "${objects[@]}" || return $?
+	run_engine llvm-ar rcs "$output/libserakki-engine.tmp.a" "${objects[@]}" || return $?
 	while IFS= read -r source; do
-		relative="${source#test/engine-cpp/}"
+		relative="${source#test/engine/}"
 		object="$output/objects/test.${relative//\//.}.o"
-		run_engine_cpp clang++ "${flags[@]}" -MD -MF "$object.d" -c "$root/$source" -o "$object" || return $?
+		run_engine clang++ "${flags[@]}" -MD -MF "$object.d" -c "$root/$source" -o "$object" || return $?
 		tests+=("$object")
 		dependencies+=("$object.d")
-	done < <(rg --files test/engine-cpp -g '*.cpp' | sort)
-	cpp_check_dependencies "$node_root" "$output/.link/build-inputs.before.json" "$sdk" "${dependencies[@]}" || return $?
-	if [[ "${SERAKKI_CPP_LTO:-thin}" == thin ]]; then flags+=(-Wl,-object_path_lto,"$output/.link/lto"); fi
+	done < <(rg --files test/engine -g '*.cpp' | sort)
+	engine_check_dependencies "$node_root" "$output/.link/build-inputs.before.json" "$sdk" "${dependencies[@]}" || return $?
+	if [[ "${SERAKKI_ENGINE_LTO:-thin}" == thin ]]; then flags+=(-Wl,-object_path_lto,"$output/.link/lto"); fi
 	# SDK headers and the macOS runtime form one ABI pair, including PMR exception unwinding.
-	run_engine_cpp clang++ "${flags[@]}" "${tests[@]}" "$output/libserakki-engine.tmp.a" -o "$output/.link/engine-tests" || return $?
-	cpp_debug_artifact "$output/.link/engine-tests" "$llvm" "$node_root" "$before" || return $?
-	after=$(cpp_build_fingerprint "$output/.link/build-inputs.after.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker" "$variant") || return $?
+	run_engine clang++ "${flags[@]}" "${tests[@]}" "$output/libserakki-engine.tmp.a" -o "$output/.link/engine-tests" || return $?
+	engine_debug_artifact "$output/.link/engine-tests" "$llvm" "$node_root" "$before" || return $?
+	after=$(engine_build_fingerprint "$output/.link/build-inputs.after.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker" "$variant") || return $?
 	[[ "$before" == "$after" ]] || {
 		echo 'C++ build inputs changed during compilation; candidate artifacts were not published.' >&2; return 1;
 	}
-	check_cpp_debug_artifact "$output/.link/engine-tests.debug.json" || return $?
+	check_engine_debug_artifact "$output/.link/engine-tests.debug.json" || return $?
 	rm -rf "$output/lto" || return $?
 	if [[ -d "$output/.link/lto" ]]; then mv "$output/.link/lto" "$output/lto" || return $?; fi
 	mv "$output/libserakki-engine.tmp.a" "$output/libserakki-engine.a" || return $?
@@ -852,52 +1113,52 @@ build_cpp_core() (
 
 # @cmd Build the C++ core and its native ownership proofs
 # @flag --sanitize Build with AddressSanitizer and UndefinedBehaviorSanitizer
-cpp-build() {
+engine-build() {
 	local variant=release
 	if [[ "${argc_sanitize:-0}" == 1 ]]; then variant=sanitize; fi
-	build_cpp_core "$variant"
+	build_engine_core "$variant"
 }
 
 # @cmd Build and run the C++ native owning scenarios
 # @flag --sanitize Execute the instrumented memory-safety build
-cpp-check() {
+engine-check() {
 	local variant=release
 	if [[ "${argc_sanitize:-0}" == 1 ]]; then variant=sanitize; fi
-	build_cpp_core "$variant" || return $?
-	".out/engine-cpp/$variant/engine-tests"
+	build_engine_core "$variant" || return $?
+	".out/engine/$variant/engine-tests"
 }
 
 # @cmd Build the C++ Node-API 8 addon from the canonical release core
 # @flag --adapter-only Compile the host boundary without building or linking its core
-cpp-native-build() (
-	local root="$PWD" output="$PWD/.out/engine-cpp/native" sdk llvm node_root resource linker before after cpp_build_lock cpp_core_copy_lock=""
-	[[ -f engine-cpp/native-addon/addon.cpp ]] || {
+engine-native-build() (
+	local root="$PWD" output="$PWD/.out/engine/native" sdk llvm node_root resource linker before after engine_build_lock engine_core_copy_lock=""
+	[[ -f engine/native-addon/addon.cpp ]] || {
 		echo 'The C++ native-addon/addon.cpp source is not ready.' >&2; return 2;
 	}
 	[[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || {
 		echo 'The C++ addon build targets macOS arm64.' >&2; return 2;
 	}
 	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
-	llvm=$(cd engine-cpp && mise where github:llvm/llvm-project) || return $?
+	llvm=$(cd engine && mise where github:llvm/llvm-project) || return $?
 	node_root=$(mise where node) || return $?
-	resource=$(run_engine_cpp clang++ -print-resource-dir) || return $?
+	resource=$(run_engine clang++ -print-resource-dir) || return $?
 	linker=$(xcrun --find ld) || return $?
 	mkdir -p "$output" || return $?
-	cpp_build_lock="$output/.build-lock"
-	mkdir "$cpp_build_lock" 2>/dev/null || {
+	engine_build_lock="$output/.build-lock"
+	mkdir "$engine_build_lock" 2>/dev/null || {
 		echo 'A C++ addon build already owns this output directory.' >&2; return 2;
 	}
-	trap 'cpp_build_exit=$?; rm -rf "$output/.link"; if [[ -n "$cpp_core_copy_lock" ]]; then rmdir "$cpp_core_copy_lock"; fi; rmdir "$cpp_build_lock"; exit "$cpp_build_exit"' EXIT
+	trap 'engine_build_exit=$?; rm -rf "$output/.link"; if [[ -n "$engine_core_copy_lock" ]]; then rmdir "$engine_core_copy_lock"; fi; rmdir "$engine_build_lock"; exit "$engine_build_exit"' EXIT
 	rm -rf "$output/.link" || return $?
 	mkdir -p "$output/.link" || return $?
-	before=$(cpp_build_fingerprint "$output/.link/build-inputs.before.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker" native) || return $?
+	before=$(engine_build_fingerprint "$output/.link/build-inputs.before.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker" native) || return $?
 	if [[ "${argc_adapter_only:-0}" != 1 ]]; then
-		build_cpp_core release || return $?
-		local release_output="$root/.out/engine-cpp/release"
+		build_engine_core release || return $?
+		local release_output="$root/.out/engine/release"
 		mkdir "$release_output/.build-lock" 2>/dev/null || {
 			echo 'A C++ release build started before addon archive staging.' >&2; return 2;
 		}
-		cpp_core_copy_lock="$release_output/.build-lock"
+		engine_core_copy_lock="$release_output/.build-lock"
 		"$node_root/bin/node" --input-type=module - "$output/.link/build-inputs.before.json" "$release_output/build-inputs.after.json" <<'JS' || return $?
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -911,35 +1172,35 @@ const { variant: nativeVariant, ...nativeConfiguration } = native.configuration;
 assert.deepEqual(coreConfiguration, nativeConfiguration, "C++ core/addon compiler settings differ");
 JS
 		cp "$release_output/libserakki-engine.a" "$output/.link/libserakki-engine.a" || return $?
-		rmdir "$cpp_core_copy_lock" || return $?
-		cpp_core_copy_lock=""
+		rmdir "$engine_core_copy_lock" || return $?
+		engine_core_copy_lock=""
 	fi
 	local -a flags=(-std=c++23 -arch arm64 -O3 -DNDEBUG -g -fPIC -fno-omit-frame-pointer -ffp-contract=off
 		-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow
 		-Wnon-virtual-dtor -Wold-style-cast -Woverloaded-virtual -Wnull-dereference
 		-isysroot "$sdk" -nostdinc++ -isystem "$sdk/usr/include/c++/v1"
-		-I "$root/engine-cpp/src" -isystem "$root/engine-cpp/vendor"
-		-isystem "$(cpp_boost_directory)/include"
+		-I "$root/engine/src" -isystem "$root/engine/vendor"
+		-isystem "$(engine_boost_directory)/include"
 		-isystem "$node_root/include/node")
-	case "${SERAKKI_CPP_LTO:-thin}" in
+	case "${SERAKKI_ENGINE_LTO:-thin}" in
 		off) ;;
 		thin) flags+=(-flto=thin) ;;
-		*) echo 'SERAKKI_CPP_LTO must be off or thin.' >&2; return 2 ;;
+		*) echo 'SERAKKI_ENGINE_LTO must be off or thin.' >&2; return 2 ;;
 	esac
-	run_engine_cpp clang++ "${flags[@]}" -MD -MF "$output/.link/addon.d" -c "$root/engine-cpp/native-addon/addon.cpp" -o "$output/.link/addon.o" || return $?
-	cpp_check_dependencies "$node_root" "$output/.link/build-inputs.before.json" "$sdk" "$output/.link/addon.d" || return $?
+	run_engine clang++ "${flags[@]}" -MD -MF "$output/.link/addon.d" -c "$root/engine/native-addon/addon.cpp" -o "$output/.link/addon.o" || return $?
+	engine_check_dependencies "$node_root" "$output/.link/build-inputs.before.json" "$sdk" "$output/.link/addon.d" || return $?
 	if [[ "${argc_adapter_only:-0}" != 1 ]]; then
-		if [[ "${SERAKKI_CPP_LTO:-thin}" == thin ]]; then flags+=(-Wl,-object_path_lto,"$output/.link/lto"); fi
-		run_engine_cpp clang++ "${flags[@]}" -bundle -undefined dynamic_lookup "$output/.link/addon.o" \
+		if [[ "${SERAKKI_ENGINE_LTO:-thin}" == thin ]]; then flags+=(-Wl,-object_path_lto,"$output/.link/lto"); fi
+		run_engine clang++ "${flags[@]}" -bundle -undefined dynamic_lookup "$output/.link/addon.o" \
 			"$output/.link/libserakki-engine.a" -o "$output/.link/serakki-engine.node" || return $?
-		cpp_debug_artifact "$output/.link/serakki-engine.node" "$llvm" "$node_root" "$before" || return $?
+		engine_debug_artifact "$output/.link/serakki-engine.node" "$llvm" "$node_root" "$before" || return $?
 	fi
-	after=$(cpp_build_fingerprint "$output/.link/build-inputs.after.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker" native) || return $?
+	after=$(engine_build_fingerprint "$output/.link/build-inputs.after.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker" native) || return $?
 	[[ "$before" == "$after" ]] || {
 		echo 'C++ addon inputs changed during compilation; candidate artifacts were not published.' >&2; return 1;
 	}
 	if [[ "${argc_adapter_only:-0}" != 1 ]]; then
-		check_cpp_debug_artifact "$output/.link/serakki-engine.node.debug.json" || return $?
+		check_engine_debug_artifact "$output/.link/serakki-engine.node.debug.json" || return $?
 		rm -rf "$output/lto" || return $?
 		if [[ -d "$output/.link/lto" ]]; then mv "$output/.link/lto" "$output/lto" || return $?; fi
 		rm -rf "$output/serakki-engine.node.dSYM" || return $?
@@ -956,23 +1217,29 @@ JS
 	fi
 )
 
+# @cmd Build the current addon and run the explicit native desktop integration project
+engine-desktop-check() {
+	engine-native-build || return $?
+	SERAKKI_ENGINE_DESKTOP_TEST=1 vitest run --no-color --project engine-desktop
+}
+
 # @cmd Verify a frozen native image, matching dSYM and retained LTO objects
 # @arg manifest Path to a generated debug manifest
-cpp-debug-check() {
-	local manifest="${argc_manifest:-.out/engine-cpp/native/serakki-engine.node.debug.json}"
+engine-debug-check() {
+	local manifest="${argc_manifest:-.out/engine/native/serakki-engine.node.debug.json}"
 	local output
 	output=$(dirname "$manifest") || return $?
 	[[ ! -d "$output/.build-lock" ]] || { echo 'A build still owns this debug artifact.' >&2; return 2; }
-	check_cpp_debug_artifact "$manifest" || return $?
+	check_engine_debug_artifact "$manifest" || return $?
 	[[ ! -d "$output/.build-lock" ]] || { echo 'A build started during debug validation.' >&2; return 2; }
 }
 
 # @cmd Resolve native-addon module-relative addresses using a verified frozen dSYM
 # @arg manifest! Generated C++ native-addon debug manifest path
 # @arg addresses+ Module-relative hexadecimal addresses, for example 0x95ce3
-cpp-symbolize() {
+engine-symbolize() {
 	local manifest="${argc_manifest:?}" llvm node_root
-	llvm=$(cd engine-cpp && mise where github:llvm/llvm-project) || return $?
+	llvm=$(cd engine && mise where github:llvm/llvm-project) || return $?
 	node_root=$(mise where node) || return $?
 	"$node_root/bin/node" --input-type=module - "$manifest" "$llvm/bin/llvm-symbolizer" "${argc_addresses[@]}" <<'JS'
 import assert from "node:assert/strict";
@@ -990,12 +1257,12 @@ const raw = await readFile(manifest);
 const manifestHashFn = bytes => createHash("sha256").update(bytes).digest("hex");
 const original = manifestHashFn(raw);
 assert.ok(!existsSync(lock), "A build still owns this debug artifact");
-execFileSync("mise", ["exec", "--", "argc", "cpp-debug-check", manifest], { stdio: ["ignore", 2, 2] });
+execFileSync("mise", ["exec", "--", "argc", "engine-debug-check", manifest], { stdio: ["ignore", 2, 2] });
 assert.ok(!existsSync(lock), "A build started during debug validation");
 assert.equal(manifestHashFn(await readFile(manifest)), original, "Debug manifest changed before lookup");
 const debug = JSON.parse(raw.toString("utf8"));
 assert.equal(debug.artifact.path, "serakki-engine.node",
-  "cpp-symbolize only supports generated native-addon manifests; core executable manifests are unsupported");
+  "engine-symbolize only supports generated native-addon manifests; core executable manifests are unsupported");
 const relative = join("Contents", "Resources", "DWARF", basename(debug.artifact.path));
 assert.ok(debug.dsym.files.some(file => file.path === relative), "Verified dSYM has no matching DWARF image");
 const dwarf = join(output, debug.dsym.path, relative);
@@ -1007,10 +1274,10 @@ JS
 }
 
 # @cmd Verify the pinned ThinLTO plugin with the selected Apple linker and SDK libc++
-cpp-lto-probe() (
-	local root="$PWD" output="$PWD/.out/engine-cpp/lto-probe" sdk llvm
+engine-lto-probe() (
+	local root="$PWD" output="$PWD/.out/engine/lto-probe" sdk llvm
 	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
-	llvm=$(cd engine-cpp && mise where github:llvm/llvm-project) || return $?
+	llvm=$(cd engine && mise where github:llvm/llvm-project) || return $?
 	mkdir -p "$output" || return $?
 	cat >"$output/value.cpp" <<'CPP'
 int serakki_lto_probe_value() { return 23; }
@@ -1026,7 +1293,7 @@ int main() {
 }
 CPP
 	# Clang's Darwin driver selects its own matching libLTO for Apple ld.
-	run_engine_cpp clang++ -std=c++23 -O3 -g -fno-omit-frame-pointer -ffp-contract=off \
+	run_engine clang++ -std=c++23 -O3 -g -fno-omit-frame-pointer -ffp-contract=off \
 		-flto=thin -isysroot "$sdk" -nostdinc++ -isystem "$sdk/usr/include/c++/v1" -v \
 		"$output/value.cpp" "$output/main.cpp" -o "$output/probe" >"$output/link.log" 2>&1 || return $?
 	"$output/probe" || return $?
@@ -1035,39 +1302,39 @@ CPP
 )
 
 # @cmd Compare current TypeScript and C++ on the shared native engine parity traces
-cpp-shadow() {
-	cpp-native-build || return $?
-	tsc -p engine-cpp/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
-	tsx engine-cpp/shadow-runner.ts
+engine-shadow() {
+	engine-native-build || return $?
+	tsc -p engine/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
+	tsx engine/shadow-runner.ts
 }
 
 # @cmd Compare TypeScript and native C++ on the same frozen benchmark matrix
 # @flag --prepare-only Freeze common inputs and the native artifact without running timings
 # @arg cases~ Optional named scenarios; the full matrix replaces benchmark/engine.md
-cpp-benchmark() {
-	cpp-native-build || return $?
-	tsc -p engine-cpp/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
+engine-benchmark() {
+	engine-native-build || return $?
+	tsc -p engine/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
 	local -a args=()
 	if [[ -n "${argc_prepare_only:-}" ]]; then args+=(--prepare-only); fi
 	if [[ -n "${argc_cases+x}" ]]; then args+=("${argc_cases[@]}"); fi
-	tsx engine-cpp/benchmark-runner.ts "${args[@]}"
+	tsx engine/benchmark-runner.ts "${args[@]}"
 }
 
 # @cmd Freeze Ultra input and an existing C++ image with its verified native symbols
 # @option --scenario[ultra-64|ultra-64-conditions] Stress scenario (default ultra-64)
 # @arg addon Path to a prebuilt native addon (default current C++ build)
-cpp-profile-prepare() {
-	local addon="${argc_addon:-.out/engine-cpp/native/serakki-engine.node}"
-	argc cpp-debug-check "$addon.debug.json" || return $?
-	tsc -p engine-cpp/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
-	SERAKKI_BENCHMARK_CPP_ADDON="$addon" tsx engine-cpp/benchmark-runner.ts --cpp-only --prepare-only "${argc_scenario:-ultra-64}"
+engine-profile-prepare() {
+	local addon="${argc_addon:-.out/engine/native/serakki-engine.node}"
+	argc engine-debug-check "$addon.debug.json" || return $?
+	tsc -p engine/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
+	SERAKKI_BENCHMARK_ENGINE_ADDON="$addon" tsx engine/benchmark-runner.ts --native-only --prepare-only "${argc_scenario:-ultra-64}"
 }
 
 # @cmd Run finite C++ Ultra timing, liveness witness, operation clocks or native CPU sampling
 # @option --mode[timing|witness|aggregate|time|counters] Observation mode (default timing)
 # @option --steps <NUMBER> Measured steps after 20 warmup steps (default 100)
-# @arg run! <PATH> Directory produced by cpp-profile-prepare
-cpp-profile() {
+# @arg run! <PATH> Directory produced by engine-profile-prepare
+engine-profile() {
 	local run_dir profile_mode="${argc_mode:-timing}" steps="${argc_steps:-100}"
 	run_dir=$(cd "$argc_run" && pwd) || return $?
 	local addon="$run_dir/native/serakki-engine.node" scenario
@@ -1097,9 +1364,9 @@ assert.equal(await hashFn(`${manifest.native.path}.debug.json`), manifest.native
 process.stdout.write(scenario);
 JS
 	) || return $?
-	local output="$PWD/.out/engine-cpp/profile/$(date -u +%Y-%m-%dT%H-%M-%SZ)-$scenario-$profile_mode"
+	local output="$PWD/.out/engine/profile/$(date -u +%Y-%m-%dT%H-%M-%SZ)-$scenario-$profile_mode"
 	local input="$run_dir/$scenario.input.json"
-	argc cpp-debug-check "$addon.debug.json" || return $?
+	argc engine-debug-check "$addon.debug.json" || return $?
 	mkdir -p "$output" || return $?
 	local -a artifacts=("$input" "$runner" "$runner.map" "$addon" "$addon.debug.json" "$run_dir/prepared.json" "$PWD/Argcfile.sh" "$(command -v node)")
 	shasum -a 256 "${artifacts[@]}" >"$output/before.sha256" || return $?
@@ -1126,36 +1393,36 @@ JS
 	else
 		NODE_ENV=production "${command[@]}" >"$output/target.stdout.log" 2>"$output/target.stderr.log" || return $?
 	fi
-	argc cpp-debug-check "$addon.debug.json" || return $?
+	argc engine-debug-check "$addon.debug.json" || return $?
 	shasum -a 256 "${artifacts[@]}" >"$output/after.sha256" || return $?
 	cmp "$output/before.sha256" "$output/after.sha256"
 }
 
 # @cmd Format only authored C++ source and native owning tests
-cpp-format() {
+engine-format() {
 	local source
-	local -a directories=(engine-cpp/src test/engine-cpp)
-	if [[ -d engine-cpp/native-addon ]]; then directories+=(engine-cpp/native-addon); fi
+	local -a directories=(engine/src test/engine)
+	if [[ -d engine/native-addon ]]; then directories+=(engine/native-addon); fi
 	while IFS= read -r source; do
-		run_engine_cpp clang-format --style="file:$PWD/engine-cpp/.clang-format" -i "$PWD/$source" || return $?
+		run_engine clang-format --style="file:$PWD/engine/.clang-format" -i "$PWD/$source" || return $?
 	done < <(rg --files "${directories[@]}" -g '*.cpp' -g '*.hpp' | sort)
 }
 
 # @cmd Check C++ formatting, defects and native portability
-cpp-lint() {
+engine-lint() {
 	local source sdk node_root result=0 root="$PWD"
-	local -a directories=(engine-cpp/src test/engine-cpp)
-	if [[ -d engine-cpp/native-addon ]]; then directories+=(engine-cpp/native-addon); fi
+	local -a directories=(engine/src test/engine)
+	if [[ -d engine/native-addon ]]; then directories+=(engine/native-addon); fi
 	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
 	node_root=$(mise where node) || return $?
-	run_engine_cpp clang-tidy --config-file="$root/engine-cpp/.clang-tidy" --verify-config || return $?
+	run_engine clang-tidy --config-file="$root/engine/.clang-tidy" --verify-config || return $?
 	while IFS= read -r source; do
-		run_engine_cpp clang-format --style="file:$root/engine-cpp/.clang-format" --dry-run --Werror "$root/$source" || result=1
+		run_engine clang-format --style="file:$root/engine/.clang-format" --dry-run --Werror "$root/$source" || result=1
 		if [[ "$source" == *.cpp ]]; then
-			run_engine_cpp clang-tidy --config-file="$root/engine-cpp/.clang-tidy" --header-filter="$root/engine-cpp/src/.*" --quiet "$root/$source" -- \
+			run_engine clang-tidy --config-file="$root/engine/.clang-tidy" --header-filter="$root/engine/src/.*" --quiet "$root/$source" -- \
 				-std=c++23 -arch arm64 -ffp-contract=off -isysroot "$sdk" -nostdinc++ -isystem "$sdk/usr/include/c++/v1" \
-				-I "$root/engine-cpp/src" -isystem "$root/engine-cpp/vendor" -isystem "$node_root/include/node" \
-				-isystem "$(cpp_boost_directory)/include" || result=1
+				-I "$root/engine/src" -isystem "$root/engine/vendor" -isystem "$node_root/include/node" \
+				-isystem "$(engine_boost_directory)/include" || result=1
 		fi
 	done < <(rg --files "${directories[@]}" -g '*.cpp' -g '*.hpp' | sort)
 	return "$result"
@@ -1460,6 +1727,7 @@ dev() {
 	require_projects "$mode" || return $?
 	prepare_native_website || return $?
 	build_start "$mode" || return $?
+	stage_desktop_engine darwin arm64 || return $?
     build_steam_overlay_surface || return $?
 	stage_game_directories source
 	local electron_launch_arguments='[]'
@@ -1552,6 +1820,17 @@ package_desktop() (
 		all | macos | windows) ;;
 		*) echo 'Expected installer platform: all, macos or windows.' >&2; return 2 ;;
 	esac
+	if [[ "$platform" == all || "$platform" == macos ]]; then stage_desktop_engine darwin arm64 || return $?; fi
+	if [[ "$platform" != macos ]]; then stage_desktop_engine win32 x64 || return $?; fi
+	if [[ "$platform" == all ]]; then
+		node --input-type=module <<'JS' || return $?
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+const read = async target => JSON.parse(await readFile(`.out/desktop/engine/${target}/artifact.json`, "utf8"));
+assert.equal((await read("darwin_arm64")).sourceSha256, (await read("win32_x64")).sourceSha256,
+  "C++ sources changed between desktop platform builds");
+JS
+	fi
 	if [[ "$purpose" == release ]]; then
 		assert_steam_sdk .out/desktop/steam || return $?
 		if [[ ! -f .out/desktop/steam/osx/libserakki_overlay.dylib || ! -s .out/desktop/steam/osx/libserakki_overlay.dylib ]]; then
@@ -1576,7 +1855,8 @@ package_desktop() (
 
 assert_desktop() {
 	local file actual_version
-	for file in .out/desktop/build/main/index.js .out/desktop/build/main/cli/serakki.js \
+	for file in .out/desktop/build/main/index.js .out/desktop/build/main/game-engine.js \
+		.out/desktop/build/main/cli/serakki.js \
 		.out/desktop/build/main/build.js \
 		.out/desktop/build/preload/index.cjs .output/public/_shell.html \
 		.output/public/licenses/THIRD-PARTY-NOTICES.txt \
@@ -1629,6 +1909,7 @@ build-macos() (
 	fi
 	display_name=$(desktop_display_name "$runtime") || return $?
 	preview_name="$display_name Preview"
+	stage_desktop_engine darwin arm64 || return $?
 	output=".out/preview/macos/$runtime"
 	application="$output/mac-arm64/$display_name.app"
 	run_desktop_packager \

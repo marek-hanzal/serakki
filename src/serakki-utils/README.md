@@ -85,13 +85,13 @@ Available gates per Item, each leading to an empty Sequence. Full and
 short-circuit AND/OR groups combine Counter, nested groups, Range and Pattern
 Rules. A false gate skips only its own empty plan. This exercises Condition work
 while retaining the ordinary movement, interaction, Job and lifecycle load.
-Use `argc cpp-profile-prepare --scenario ultra-64-conditions [addon]`; plain
+Use `argc engine-profile-prepare --scenario ultra-64-conditions [addon]`; plain
 preparation still selects the original Ultra. Both freezes remain separate and
 native A/B comparisons use identical input/kernel bytes within each variant.
 
-`argc cpp-profile-prepare [addon]` freezes this input, the existing C++ image,
-matching dSYM/LTO files and the minified `engine-cpp/benchmark-kernel.ts` runner.
-It does not build or time TypeScript. `argc cpp-profile <run> --mode
+`argc engine-profile-prepare [addon]` freezes this input, the existing C++ image,
+matching dSYM/LTO files and the minified `engine/benchmark-kernel.ts` runner.
+It does not build or time TypeScript. `argc engine-profile <run> --mode
 timing|witness|aggregate|time|counters --steps 100` advances 20 warmup and 100
 measured steps, sequentially across every Board. Timing measures native `coreMs`
 and the command plus its selected binary decode separately; assertions and event census

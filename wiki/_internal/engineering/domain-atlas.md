@@ -51,6 +51,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `game-persistence` | Serializable State, hydration, save codec and autosave | [`src/game-persistence/schema/StateSchema.ts`](../../../src/game-persistence/schema/StateSchema.ts) |
 | `game-session` | One Runtime/Tick/save execution scope and fail-stop lifecycle | [`src/game-session/fx/createGameSessionFx.ts`](../../../src/game-session/fx/createGameSessionFx.ts) |
 | `game-worker` | Effect-free process protocol, bounded projections, request and host-I/O settlement | [`src/game-worker/README.md`](../../../src/game-worker/README.md) |
+| `engine-worker` | Native C++ execution, SKB2 admission and immutable authored-label binding | [`src/engine-worker/README.md`](../../../src/engine-worker/README.md) |
 | `game-view` | Semantic Board/Detail values and bounded cosmetic hints projected inside the Worker | [`src/game-view/schema/GameViewSchema.ts`](../../../src/game-view/schema/GameViewSchema.ts) |
 | `playable-game` | Package-independent Worker client, host pause binding and static resource URLs | [`src/playable-game/type/PlayableGame.ts`](../../../src/playable-game/type/PlayableGame.ts) |
 | `installed-game` | Directory/save bootstrap, scoped resource URLs, diagnostics and finalization | [`src/installed-game/fx/createGameEngineResourceServiceFx.ts`](../../../src/installed-game/fx/createGameEngineResourceServiceFx.ts) |

@@ -2,8 +2,10 @@ import { Effect, Scheduler } from "effect";
 import { GameWorkerPerformancePortMessage } from "~/game-performance/constant/GameWorkerPerformancePortMessage";
 import { createGameWorkerSchedulerFx } from "~/game-worker/fx/createGameWorkerSchedulerFx";
 import { createGameWorkerServerFx } from "~/game-worker/fx/createGameWorkerServerFx";
+import { createTsGameWorkerExecutionFx } from "~/game-worker/fx/createTsGameWorkerExecutionFx";
+import type { EnginePerformancePort } from "~/game-performance/type/EnginePerformancePort";
 
-/** The canonical TS server always runs in this Worker. Desktop can attach private ports. */
+/** Browser demos and tutorials explicitly select the TypeScript engine. */
 Effect.runFork(
 	Effect.scoped(
 		Effect.gen(function* () {
@@ -11,9 +13,10 @@ Effect.runFork(
 			// the channel closes, and its own release can use the enclosing scheduler.
 			const scheduler = yield* createGameWorkerSchedulerFx();
 			yield* Effect.gen(function* () {
-				let performancePort: MessagePort | undefined;
+				let performancePort: EnginePerformancePort | undefined;
 				let started = false;
 				const server = yield* createGameWorkerServerFx({
+					createExecutionFx: createTsGameWorkerExecutionFx,
 					readPerformancePortFn: () => performancePort,
 					postMessageFn: (message) => self.postMessage(message),
 				});
@@ -21,7 +24,17 @@ Effect.runFork(
 					if (event.data === GameWorkerPerformancePortMessage) {
 						const [port] = event.ports;
 						if (!started && performancePort === undefined && event.ports.length === 1)
-							performancePort = port;
+							performancePort = {
+								postMessageFn: (value) => port.postMessage(value),
+								closeFn: () => port.close(),
+								subscribeFn: (onMessageFn) => {
+									const receiveFn = (incoming: MessageEvent<unknown>) =>
+										onMessageFn(incoming.data);
+									port.addEventListener("message", receiveFn);
+									port.start();
+									return () => port.removeEventListener("message", receiveFn);
+								},
+							};
 						else for (const port of event.ports) port.close();
 						return;
 					}
@@ -36,7 +49,7 @@ Effect.runFork(
 					Effect.sync(() => {
 						self.removeEventListener("message", receiveFn);
 						self.removeEventListener("messageerror", messageErrorFn);
-						performancePort?.close();
+						performancePort?.closeFn();
 					}),
 				);
 				yield* Effect.never;

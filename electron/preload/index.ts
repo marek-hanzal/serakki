@@ -42,6 +42,16 @@ ipcRenderer.on(SerakkiElectronApi.channels.windowModeChanged, (_event, mode) => 
 	for (const listenerFn of Array.from(windowModeListeners)) listenerFn(mode);
 });
 
+ipcRenderer.on(SerakkiElectronApi.channels.engineStatus, (_event, status: unknown) => {
+	window.postMessage(
+		{
+			channel: SerakkiElectronApi.channels.engineStatus,
+			status,
+		},
+		window.location.origin,
+	);
+});
+
 ipcRenderer.on(SerakkiElectronApi.channels.beforeClose, async () => {
 	if (closing) return;
 	closing = true;
@@ -68,6 +78,24 @@ window.addEventListener("message", (event: MessageEvent<unknown>) => {
 		ipcRenderer.postMessage(event.data, null, [
 			...event.ports,
 		]);
+	if (
+		typeof event.data === "object" &&
+		event.data !== null &&
+		"channel" in event.data &&
+		event.data.channel === SerakkiElectronApi.channels.engineConnect &&
+		"connectionId" in event.data &&
+		typeof event.data.connectionId === "string" &&
+		event.ports.length === 1
+	)
+		ipcRenderer.postMessage(
+			SerakkiElectronApi.channels.engineConnect,
+			{
+				connectionId: event.data.connectionId,
+			},
+			[
+				...event.ports,
+			],
+		);
 });
 
 const api: SerakkiElectronApi.Api = {
@@ -85,6 +113,10 @@ const api: SerakkiElectronApi.Api = {
 	backend: {
 		bindClientFn: (clientId) =>
 			ipcRenderer.invoke(SerakkiElectronApi.channels.backendClientBind, clientId),
+	},
+	engine: {
+		closeFn: (connectionId) =>
+			ipcRenderer.send(SerakkiElectronApi.channels.engineClose, connectionId),
 	},
 	clipboard: {
 		writeTextFn: (text) =>

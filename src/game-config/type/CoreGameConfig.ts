@@ -2,6 +2,7 @@ import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
@@ -47,6 +48,9 @@ export namespace CoreGameConfig {
 	export type Node = Rule | Group;
 	export interface Item {
 		readonly uid: number;
+		readonly ui: ItemSchema.Type["ui"];
+		readonly trigger: ItemSchema.Type["trigger"];
+		readonly artwork: Pick<ItemSchema.Type["artwork"], "materialUid" | "alternatives">;
 		readonly groups?: readonly number[];
 		readonly counters?: readonly InitialCounterSchema.Type[];
 		readonly conditions: readonly {
@@ -56,7 +60,7 @@ export namespace CoreGameConfig {
 		readonly production?: {
 			readonly lines: readonly Omit<
 				ProductionLineSchema.Type,
-				"title" | "description" | "artwork" | "ui"
+				"title" | "description" | "artwork"
 			>[];
 		};
 		readonly interval?: readonly IntervalSchema.Type[];

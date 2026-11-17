@@ -1,0 +1,878 @@
+import { Cause, Clock, Effect, FiberSet, Semaphore } from "effect";
+import { isMatching, match, P } from "ts-pattern";
+import { z } from "zod";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
+import { createGameRandomStateFx } from "~/game-random/fx/createGameRandomStateFx";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
+import { readSavableCheckpointFn } from "~/game-persistence/fn/readSavableCheckpointFn";
+import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
+import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
+import { normalizeGameWorkerErrorFn } from "~/game-worker/fn/normalizeGameWorkerErrorFn";
+import { loadNativeGameEngineFx } from "~/engine-worker/fx/loadNativeGameEngineFx";
+import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
+import { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
+import { EngineWorkerContextSchema } from "~/engine-worker/schema/EngineWorkerContextSchema";
+import { EngineWorkerViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
+import { bindEngineWorkerViewFn } from "~/engine-worker/fn/bindEngineWorkerViewFn";
+import { readEngineWorkerQueryFn } from "~/engine-worker/fn/readEngineWorkerQueryFn";
+import { readEngineRequestErrorFn } from "~/engine-worker/fn/readEngineRequestErrorFn";
+import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
+import { JobSchema } from "~/production-job/schema/JobSchema";
+import { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
+import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
+import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import { createEnginePerformanceFx } from "~/game-performance/fx/createEnginePerformanceFx";
+import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
+import { readEngineIncidentFn } from "~/game-incident/fn/readEngineIncidentFn";
+import { GAME_DIAGNOSTIC_HISTORY_LIMIT } from "~/game-incident/constant/GAME_DIAGNOSTIC_HISTORY_LIMIT";
+import type { GameDiagnosticHistoryEntrySchema } from "~/game-incident/schema/GameDiagnosticHistoryEntrySchema";
+import { toDiagnosticValueFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
+
+const publication = z.strictObject({
+	readSequence: NonNegativeIntegerSchema,
+	identityCursor: NonNegativeIntegerSchema,
+	session: EngineWorkerContextSchema.shape.session,
+	viewRevision: NonNegativeIntegerSchema,
+	boardEpoch: NonNegativeIntegerSchema,
+	simulationStep: NonNegativeIntegerSchema,
+	reset: z.boolean(),
+	resetRevision: NonNegativeIntegerSchema,
+	liveCurrentSpaceChanged: z
+		.strictObject({
+			sequence: NonNegativeIntegerSchema,
+		})
+		.nullable(),
+	view: EngineWorkerViewSchema,
+});
+const relocation = z.strictObject({
+	itemId: RuntimeIdSchema,
+	itemUid: IdSchema,
+	previousLocation: BoardLocationSchema,
+	location: BoardLocationSchema,
+});
+const controlReply = z.strictObject({
+	readSequence: NonNegativeIntegerSchema,
+	identityCursor: NonNegativeIntegerSchema,
+	value: z.unknown(),
+});
+const cancelled: GameWorkerErrorSchema.Type = {
+	code: "cancelled",
+	message: "The request was cancelled before commit.",
+};
+
+/** One native owner for desktop gameplay. JS retains only static content, scalar context and delivered DTOs. */
+export const createEngineWorkerExecutionFx = (addon: string): GameWorkerExecution.FactoryFx =>
+	Effect.fn("createEngineWorkerExecutionFx")(function* ({
+		sessionId,
+		open,
+		isSavingEnabledFn,
+		writeSaveFx,
+		performancePort,
+	}) {
+		const config = prepareGameConfigFn(open.config, "compiled");
+		const binding = yield* loadNativeGameEngineFx(addon);
+		const initial =
+			open.initial.kind === "restore"
+				? open.initial
+				: {
+						kind: "new" as const,
+						random: yield* createGameRandomStateFx(),
+					};
+		const clock = yield* Clock.Clock;
+		const startedAt = new Date(clock.currentTimeMillisUnsafe()).toISOString();
+		let released = false;
+		const native = yield* Effect.acquireRelease(
+			Effect.try({
+				try: () =>
+					binding.createFn(
+						binding.encodeFn({
+							config: readCoreGameConfigFn(config),
+							preferences: open.preferences,
+							initial,
+						}),
+					),
+				catch: (cause) => {
+					const failure = isMatching(
+						{
+							nativeError: P.instanceOf(Uint8Array),
+						},
+						cause,
+					)
+						? readEngineRequestErrorFn(
+								EngineErrorSchema.parse(binding.decodeFn(cause.nativeError)),
+							)
+						: cause;
+					return open.initial.kind === "restore"
+						? normalizeGameWorkerErrorFn(failure, "saved-state-rejected")
+						: failure;
+				},
+			}),
+			(owned) =>
+				Effect.sync(() => {
+					if (!released) {
+						released = true;
+						owned.free();
+					}
+				}),
+		);
+		let closing = false;
+		let discarded = false;
+		let paused = true;
+		let fatal: GameWorkerExecution.Snapshot["fatal"] = null;
+		let tickTimer: ReturnType<typeof setTimeout> | undefined;
+		let saveTimer: ReturnType<typeof setTimeout> | undefined;
+		let autosaveRunning = false;
+		let lastSaved:
+			| {
+					readonly sequence: number;
+					readonly cursor: number;
+			  }
+			| undefined;
+		let context: EngineWorkerContextSchema.Type;
+		let pendingProjection: {
+			readonly projection: GameWorkerExecution.Projection;
+			readonly resetRevision: number;
+		} | null = null;
+		const listeners = new Set<() => void>();
+		const saveMutex = yield* Semaphore.make(1);
+		const runSaveFn = yield* FiberSet.makeRuntime<never>();
+		const performance =
+			performancePort === undefined
+				? undefined
+				: yield* createEnginePerformanceFx(performancePort, sessionId, "native");
+		const history: GameDiagnosticHistoryEntrySchema.Type[] = [];
+		let totalEntries = 0;
+		let previousObservation: number | undefined;
+		let activeInteractionId: number | null = null;
+		const diagnosticIdentity = open.diagnostics;
+
+		const stopTimersFn = () => {
+			clearTimeout(tickTimer);
+			tickTimer = undefined;
+			clearTimeout(saveTimer);
+			saveTimer = undefined;
+		};
+		const notifyFn = () => {
+			for (const listenerFn of listeners) listenerFn();
+		};
+		const freezeFn: GameWorkerExecution["freezeFn"] = (source, cause) => {
+			if (fatal !== null || released) return;
+			fatal = {
+				source,
+				cause,
+			};
+			paused = true;
+			stopTimersFn();
+			for (const listenerFn of listeners) {
+				try {
+					listenerFn();
+				} catch {
+					/* The first failure owns this session. */
+				}
+			}
+		};
+		const nativeErrorFn = (cause: unknown) => {
+			if (
+				isMatching(
+					{
+						nativeError: P.instanceOf(Uint8Array),
+					},
+					cause,
+				)
+			)
+				return readEngineRequestErrorFn(
+					EngineErrorSchema.parse(binding.decodeFn(cause.nativeError)),
+				);
+			return cause;
+		};
+		const readFn = (op: string, payload: unknown = {}) => {
+			try {
+				return binding.decodeFn(
+					native.query(
+						binding.encodeFn({
+							op,
+							payload,
+						}),
+					),
+				);
+			} catch (cause) {
+				throw nativeErrorFn(cause);
+			}
+		};
+		const controlFn = (op: string, payload: unknown = {}) => {
+			try {
+				return controlReply.parse(
+					binding.decodeFn(
+						native.control(
+							binding.encodeFn({
+								op,
+								payload,
+							}),
+						),
+					),
+				).value;
+			} catch (cause) {
+				throw nativeErrorFn(cause);
+			}
+		};
+		const readContextFn = () => EngineWorkerContextSchema.parse(readFn("publication.context"));
+		const checkpointFx = Effect.try(() =>
+			CheckpointSchema.parse(binding.decodeFn(native.snapshot())),
+		);
+		const flushSaveFx = saveMutex.withPermits(1)(
+			Effect.uninterruptible(
+				Effect.gen(function* () {
+					if (
+						released ||
+						discarded ||
+						open.persistence.kind !== "host" ||
+						!isSavingEnabledFn()
+					)
+						return;
+					if (
+						context.readSequence === lastSaved?.sequence &&
+						context.identityCursor === lastSaved.cursor
+					)
+						return;
+					const checkpoint = yield* checkpointFx;
+					yield* writeSaveFx({
+						slot: "current",
+						capturedAtSequence: checkpoint.sequence,
+						checkpoint: readSavableCheckpointFn(checkpoint),
+					});
+					lastSaved = {
+						sequence: checkpoint.sequence,
+						cursor: checkpoint.identityCursor,
+					};
+				}),
+			),
+		);
+		const scheduleSaveFn = () => {
+			if (
+				released ||
+				closing ||
+				fatal !== null ||
+				discarded ||
+				autosaveRunning ||
+				saveTimer !== undefined ||
+				open.persistence.kind !== "host" ||
+				!isSavingEnabledFn() ||
+				(context.readSequence === lastSaved?.sequence &&
+					context.identityCursor === lastSaved.cursor)
+			)
+				return;
+			saveTimer = setTimeout(() => {
+				saveTimer = undefined;
+				autosaveRunning = true;
+				runSaveFn(
+					flushSaveFx.pipe(
+						Effect.catchCause((cause) =>
+							Effect.sync(() => {
+								if (!Cause.hasInterruptsOnly(cause))
+									freezeFn("autosave", Cause.squash(cause));
+							}),
+						),
+						Effect.ensuring(
+							Effect.sync(() => {
+								autosaveRunning = false;
+								scheduleSaveFn();
+							}),
+						),
+					),
+				);
+			}, open.persistence.autosaveIntervalMs);
+		};
+		const commandFn = (op: string, payload: unknown, simulationSteps = 0) => {
+			const before = context;
+			const started = clock.monotonicTimeNanosUnsafe();
+			let reply: NativeCommandReplySchema.Type;
+			try {
+				reply = NativeCommandReplySchema.parse(
+					binding.decodeFn(
+						native.command(
+							binding.encodeFn({
+								op,
+								payload,
+							}),
+						),
+					),
+				);
+			} catch (cause) {
+				throw nativeErrorFn(cause);
+			}
+			context = readContextFn();
+			const durationMs = Number(clock.monotonicTimeNanosUnsafe() - started) / 1_000_000;
+			if (
+				simulationSteps > 0 &&
+				before !== undefined &&
+				reply.outcome.kind === "ok" &&
+				performance !== undefined
+			) {
+				const counts = new Map<string, number>();
+				for (const event of reply.events.slice(0, 2048))
+					if (
+						isMatching(
+							{
+								type: P.string,
+							},
+							event,
+						)
+					)
+						counts.set(event.type, (counts.get(event.type) ?? 0) + 1);
+				performance.recordNativeFn({
+					sequence: reply.sequence,
+					simulationSteps,
+					durationMs,
+					itemsBefore: before.population.items,
+					jobsBefore: before.population.jobs,
+					initializedSpacesBefore: before.population.initializedSpaces,
+					committedEvents: reply.events.length,
+					eventsCounted: Math.min(reply.events.length, 2048),
+					itemMoves: counts.get("item:moved") ?? 0,
+					itemSwaps: counts.get("item:swapped") ?? 0,
+					jobsStarted: counts.get("job:started") ?? 0,
+					jobsCompleted: counts.get("job:completed") ?? 0,
+					jobsAborted: counts.get("job:aborted") ?? 0,
+				});
+			}
+			if (
+				open.diagnostics !== undefined &&
+				(totalEntries === 0 || reply.events.length > 0 || reply.outcome.kind === "error")
+			) {
+				const observedAtMs = clock.currentTimeMillisUnsafe();
+				history.push({
+					sequence: reply.sequence,
+					observedAt: new Date(observedAtMs).toISOString(),
+					initial: totalEntries === 0,
+					elapsedSincePreviousMs:
+						previousObservation === undefined
+							? null
+							: Math.max(0, observedAtMs - previousObservation),
+					itemCount: context.population.items,
+					jobCount: context.population.jobs,
+					events: reply.events.slice(0, 100).map((event) => ({
+						type: isMatching(
+							{
+								type: P.string,
+							},
+							event,
+						)
+							? event.type
+							: "native-event",
+						details: toDiagnosticValueFn(event),
+						relatedItems: [],
+					})),
+					jobsAdded: [],
+					jobsRemoved: [],
+					truncated: reply.events.length > 100,
+				});
+				previousObservation = observedAtMs;
+				totalEntries++;
+				if (history.length > GAME_DIAGNOSTIC_HISTORY_LIMIT) history.shift();
+			}
+			notifyFn();
+			scheduleSaveFn();
+			if (reply.outcome.kind === "error") throw readEngineRequestErrorFn(reply.outcome.error);
+			return reply.outcome.result;
+		};
+		const wallStepFn = () =>
+			SimulationStepMs /
+			(context.session.cheats.enabled && context.session.cheats.speedUpGameplay
+				? Math.max(1, open.simulation.speedUpMultiplier)
+				: 1);
+		const scheduleTickFn = (delayMs = wallStepFn()) => {
+			clearTimeout(tickTimer);
+			tickTimer = undefined;
+			if (paused || released || closing || fatal !== null) return;
+			tickTimer = setTimeout(() => {
+				tickTimer = undefined;
+				if (paused || released || closing || fatal !== null) return;
+				const started = clock.monotonicTimeNanosUnsafe();
+				try {
+					commandFn(
+						"simulation.advance",
+						{
+							steps: 1,
+						},
+						1,
+					);
+				} catch (cause) {
+					freezeFn("tick", cause);
+				}
+				// Computation counts toward cadence. Late wakes discard debt and every step yields the host.
+				scheduleTickFn(
+					Math.max(
+						1,
+						wallStepFn() -
+							Number(clock.monotonicTimeNanosUnsafe() - started) / 1_000_000,
+					),
+				);
+			}, delayMs);
+		};
+		const releaseFx = saveMutex.withPermits(1)(
+			Effect.sync(() => {
+				if (released) return;
+				released = true;
+				discarded = true;
+				stopTimersFn();
+				pendingProjection = null;
+				listeners.clear();
+				native.free();
+			}),
+		);
+		yield* Effect.addFinalizer(() =>
+			Effect.sync(() => {
+				closing = true;
+				discarded = true;
+				stopTimersFn();
+			}).pipe(Effect.andThen(releaseFx)),
+		);
+		// Bootstrap is synchronous and paused. Failure leaves the scoped finalizer as sole native owner.
+		yield* Effect.try(() => {
+			if (open.initial.kind === "new") commandFn("game.start", {});
+			else context = readContextFn();
+			commandFn("session.preferences", open.preferences);
+		});
+		const queryFx = (operation: Parameters<typeof readEngineWorkerQueryFn>[0]["operation"]) =>
+			Effect.try(() =>
+				readEngineWorkerQueryFn({
+					config,
+					operation,
+					reply: readFn(operation.op, operation.payload),
+				}),
+			);
+		const executeFx: GameWorkerExecution["executeFx"] = (operation, admission, onCommitFn) => {
+			if (
+				isMatching(
+					{
+						op: P.union(
+							"board.read",
+							"studio.instances",
+							"studio.productionStatus",
+							"studio.inspectState",
+							"studio.boardText",
+						),
+					},
+					operation,
+				)
+			)
+				return queryFx(operation);
+			if (operation.op === "save.validate")
+				return Effect.try(() => {
+					readFn("checkpoint.validate", operation.payload);
+					return {
+						op: operation.op,
+						value: {},
+					};
+				}).pipe(
+					Effect.catch((cause) =>
+						Effect.fail(normalizeGameWorkerErrorFn(cause, "admission-rejected")),
+					),
+				);
+			return Effect.uninterruptible(
+				Effect.try(() => {
+					if (
+						released ||
+						closing ||
+						(fatal !== null && operation.op !== "interaction.cancel")
+					)
+						throw {
+							code: "frozen",
+							message: "The native session cannot accept gameplay.",
+						} satisfies GameWorkerErrorSchema.Type;
+					if (
+						(operation.op === "simulation.advance" && !admission.manual) ||
+						(operation.op === "studio.relocateItem" &&
+							(!admission.manual || !admission.ephemeral))
+					)
+						throw {
+							code: "control-unavailable",
+							message: "This operation requires an admitted Manual tool session.",
+						} satisfies GameWorkerErrorSchema.Type;
+					if (!onCommitFn()) throw cancelled;
+					const result = match(operation)
+						.returnType<GameWorkerExecution.Result>()
+						.with(
+							{
+								op: "simulation.advance",
+							},
+							({ op, payload }) => {
+								commandFn(op, payload, payload.steps);
+								return {
+									op,
+									value: {
+										steps: payload.steps,
+										simulatedMs: payload.steps * SimulationStepMs,
+									},
+								};
+							},
+						)
+						.with(
+							{
+								op: "session.preferences",
+							},
+							({ op, payload }) => {
+								commandFn(op, payload);
+								return {
+									op,
+									value: {},
+								};
+							},
+						)
+						.with(
+							{
+								op: "item.activate",
+							},
+							({ op, payload }) => ({
+								op,
+								value: z
+									.enum([
+										"open-detail",
+										"accepted",
+										"stale",
+									])
+									.parse(commandFn("ui.item.activate", payload)),
+							}),
+						)
+						.with(
+							{
+								op: "production.start",
+							},
+							({ op, payload }) => {
+								const job = JobSchema.parse(
+									commandFn(
+										payload.origin.kind === "tool" ? op : "ui.production.start",
+										payload,
+									),
+								);
+								return {
+									op,
+									value: {
+										jobId: job.id,
+										ownerItemId: job.ownerItemId,
+										productionUid: job.productionUid,
+									},
+								};
+							},
+						)
+						.with(
+							{
+								op: "production.cancelJob",
+							},
+							({ op, payload }) => ({
+								op,
+								value: {
+									cancelled: z
+										.boolean()
+										.parse(
+											commandFn(
+												payload.origin.kind === "tool"
+													? op
+													: "ui.production.cancelJob",
+												payload,
+											),
+										),
+								},
+							}),
+						)
+						.with(
+							{
+								op: "game.acknowledgeEntry",
+							},
+							({ op, payload }) => ({
+								op,
+								value: {
+									changed: z.boolean().parse(commandFn(op, payload)),
+								},
+							}),
+						)
+						.with(
+							{
+								op: "cheat.setSpeedUp",
+							},
+							({ op, payload }) => ({
+								op,
+								value: CheatStateSchema.parse(commandFn(op, payload)),
+							}),
+						)
+						.with(
+							{
+								op: "cheat.spawnItem",
+							},
+							({ op, payload }) => {
+								const item = StateItemSchema.parse(commandFn(op, payload));
+								return {
+									op,
+									value: {
+										itemId: item.id,
+										itemUid: item.itemUid,
+										revision: item.revision,
+										location: item.location,
+									},
+								};
+							},
+						)
+						.with(
+							{
+								op: "cheat.removeItem",
+							},
+							({ op, payload }) => {
+								commandFn("ui.cheat.removeItem", payload);
+								return {
+									op,
+									value: {
+										removed: true,
+									},
+								};
+							},
+						)
+						.with(
+							{
+								op: "cheat.setWorldTime",
+							},
+							({ op, payload }) => {
+								commandFn(op, payload);
+								return {
+									op,
+									value: payload,
+								};
+							},
+						)
+						.with(
+							{
+								op: "studio.resetSpace",
+							},
+							({ op, payload }) => {
+								commandFn(op, payload);
+								return {
+									op,
+									value: payload,
+								};
+							},
+						)
+						.with(
+							{
+								op: "studio.relocateItem",
+							},
+							({ op, payload }) => ({
+								op,
+								value: relocation.parse(commandFn(op, payload)),
+							}),
+						)
+						.with(
+							{
+								op: "interaction.start",
+							},
+							({ op, payload }) => {
+								const accepted = z
+									.boolean()
+									.parse(commandFn("ui.interaction.start", payload));
+								if (accepted) activeInteractionId = payload.interactionId;
+								return {
+									op,
+									value: {
+										accepted,
+									},
+								};
+							},
+						)
+						.with(
+							{
+								op: "interaction.execute",
+							},
+							({ op, payload }) => {
+								try {
+									return {
+										op,
+										value: DropItemResultSchema.parse(
+											commandFn("ui.interaction.execute", payload),
+										),
+									};
+								} finally {
+									if (
+										payload.kind === "active" &&
+										activeInteractionId === payload.interactionId
+									)
+										activeInteractionId = null;
+								}
+							},
+						)
+						.with(
+							{
+								op: "interaction.cancel",
+							},
+							({ op, payload }) => {
+								commandFn("ui.interaction.cancel", payload);
+								if (activeInteractionId === payload.interactionId)
+									activeInteractionId = null;
+								return {
+									op,
+									value: {},
+								};
+							},
+						)
+						.exhaustive();
+					if (operation.op === "cheat.setSpeedUp") scheduleTickFn();
+					return result;
+				}),
+			);
+		};
+		const retireInteractionFn = () => {
+			if (activeInteractionId === null) return;
+			commandFn("ui.interaction.cancel", {
+				interactionId: activeInteractionId,
+			});
+			activeInteractionId = null;
+		};
+		return {
+			readSnapshotFn: () => ({
+				sequence: context.readSequence,
+				projectionSequence: context.projectionSequence,
+				session: context.session,
+				boardEpoch: context.boardEpoch,
+				detail: context.detail,
+				fatal,
+			}),
+			subscribeFn: (listenerFn) => {
+				listeners.add(listenerFn);
+				listenerFn();
+				return () => {
+					listeners.delete(listenerFn);
+				};
+			},
+			executeFx,
+			setPlaybackFx: (nextPaused) =>
+				Effect.sync(() => {
+					paused = nextPaused;
+					scheduleTickFn();
+					scheduleSaveFn();
+				}),
+			flushSaveFx,
+			saveManualFx: saveMutex.withPermits(1)(
+				Effect.uninterruptible(
+					Effect.gen(function* () {
+						if (
+							released ||
+							discarded ||
+							open.persistence.kind !== "host" ||
+							!isSavingEnabledFn()
+						)
+							return yield* Effect.fail({
+								code: "control-unavailable",
+								message: "Saving is disabled.",
+							} satisfies GameWorkerErrorSchema.Type);
+						const checkpoint = yield* checkpointFx;
+						return yield* writeSaveFx({
+							slot: "manual",
+							capturedAtSequence: checkpoint.sequence,
+							checkpoint: readSavableCheckpointFn(checkpoint),
+						});
+					}),
+				),
+			),
+			closeFx: (save) =>
+				Effect.gen(function* () {
+					if (released) return;
+					closing = true;
+					paused = true;
+					stopTimersFn();
+					yield* Effect.try(retireInteractionFn);
+					if (save === "discard") discarded = true;
+					else yield* flushSaveFx;
+					yield* releaseFx;
+				}),
+			freezeFn,
+			quiesceFx: Effect.try(() => {
+				paused = true;
+				stopTimersFn();
+				if (!released) retireInteractionFn();
+			}).pipe(Effect.andThen(saveMutex.withPermits(1)(Effect.void))),
+			captureIncidentFx:
+				diagnosticIdentity === undefined
+					? Effect.succeed(null)
+					: Effect.gen(function* () {
+							const checkpoint = yield* checkpointFx;
+							return readEngineIncidentFn({
+								config,
+								checkpoint,
+								identity: diagnosticIdentity,
+								sessionId,
+								restored: open.initial.kind === "restore",
+								startedAt,
+								capturedAt: new Date(clock.currentTimeMillisUnsafe()).toISOString(),
+								history: {
+									retainedLimit: GAME_DIAGNOSTIC_HISTORY_LIMIT,
+									totalEntries,
+									entries: [
+										...history,
+									],
+								},
+								fatal,
+							});
+						}),
+			setSelectionFn: (selection) => {
+				const result = z
+					.strictObject({
+						viewRevision: NonNegativeIntegerSchema,
+					})
+					.parse(controlFn("view.set", selection));
+				context = readContextFn();
+				notifyFn();
+				return result.viewRevision;
+			},
+			resetProjectionFn: () => {
+				controlFn("publication.reset");
+				context = readContextFn();
+				notifyFn();
+			},
+			readProjectionFx: (previousBoard) =>
+				Effect.try(() => {
+					const value = publication.parse(
+						readFn("publication.read", {
+							previousBoard,
+						}),
+					);
+					const projection: GameWorkerExecution.Projection = {
+						view: bindEngineWorkerViewFn(config, value.view),
+						session: value.session,
+						viewRevision: value.viewRevision,
+						throughSequence: value.readSequence,
+						simulationStep: value.simulationStep,
+						reset: value.reset,
+						liveCurrentSpaceChanged: value.liveCurrentSpaceChanged,
+					};
+					pendingProjection = {
+						projection,
+						resetRevision: value.resetRevision,
+					};
+					return projection;
+				}),
+			projectionPublishedFn: (projection) => {
+				if (pendingProjection?.projection !== projection) return;
+				const { pending } = z
+					.strictObject({
+						pending: z.boolean(),
+					})
+					.parse(
+						controlFn("publication.consume", {
+							throughSequence: projection.throughSequence,
+							viewRevision: projection.viewRevision,
+							resetRevision: pendingProjection.resetRevision,
+							navigationSequence:
+								projection.liveCurrentSpaceChanged?.sequence ?? null,
+						}),
+					);
+				pendingProjection = null;
+				if (pending) notifyFn();
+			},
+			setInteractionTargetFn: (target) => {
+				controlFn("interaction.target", target);
+				context = readContextFn();
+				notifyFn();
+			},
+		} satisfies GameWorkerExecution;
+	});

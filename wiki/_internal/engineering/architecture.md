@@ -47,7 +47,7 @@ The stable graph-wide constraints are:
 - `src/filesystem-write` owns only mechanical lock, path and file-write capability and imports no product consumer.
 - `src/item-revision` stays upstream of Runtime and command owners. It consumes the exact session identity schema and issuer from `src/runtime-identity`.
 - Game Tick may orchestrate Job and Item-schedule lifecycle; those owners never import Tick clock, replay or loop.
-- Game Session stays package-independent and runs in a dedicated Worker. Installed/Playable Game consume the finite `game-worker` client; the Worker server composes Game Session. Renderer code receives value projections, never a Runtime or arbitrary engine execution capability.
+- Game Session stays package-independent inside the browser's TypeScript execution owner. Desktop execution uses the private C++ World in an Electron utility process. Installed/Playable Game consume the same finite `game-worker` client; the common server composes an explicitly selected execution capability. Renderer code receives value projections, never a Runtime or arbitrary engine execution capability.
 - Exact schemas stay upstream from operations inside a concrete module path even when the domain-level graph has a return edge.
 
 The executable details are in [`.dependency-cruiser.cjs`](../../../.dependency-cruiser.cjs). Product meaning belongs here, in the smallest local map, or in the owning semantic contract; it is not mirrored into consumer allowlists.
@@ -133,10 +133,17 @@ Document discard unmounts React before joining route/command producers, retiring
 
 ## Runtime
 
-The [C++ engine](../../../engine-cpp/README.md) is the sole native implementation.
-Its Node-API addon exposes one SKB2 binary boundary and links the independently
-validated C++ core. The current Worker retains publication, save and client authority until
-primary C++ desktop integration is admitted as a separate change.
+The [C++ engine](../../../engine/README.md) is the sole native implementation.
+Desktop Game, Studio Board and their playable sessions select its Node-API addon
+in one Electron utility process. The [finite execution capability](../../../src/game-worker/type/GameWorkerExecution.ts)
+keeps the shared worker server responsible for request admission, cancellation,
+host-save receipts, publication credit and session retirement. C++ owns the live
+World, simulation, gameplay queries, Detail following, interaction holds and
+semantic projections. JavaScript binds immutable authored text and resources;
+it never hydrates a second Runtime for desktop simulation or presentation.
+The native boundary uses SKB2 for every input and output, with numeric errors.
+Browser demos explicitly retain the TypeScript Worker execution. A failed native
+session does not switch engines. WASM is not part of either host's runtime.
 
 Serakki has three game forms:
 
@@ -152,13 +159,13 @@ Every living Item has one canonical Board location. Production Jobs represent al
 
 Runtime Item action eligibility belongs to [`isItemAvailableFn`](../../../src/game-runtime/fn/isItemAvailableFn.ts) and its typed [`assertItemAvailableFx`](../../../src/game-runtime/fx/assertItemAvailableFx.ts) admission. Item Interaction owns token acquisition/release in that same Runtime, without a registry or persisted state. Candidate selection filters unavailable identities; concrete mandatory actions reject the caller's atomic attempt. Read-only physical queries retain the held identity. Job clocks and Interval phases continue, while held-owner completion waits and Interval actions consume their pulses without execution. Containing Space lifetime supersedes a hold and invalidates its gesture; terminal session teardown discards interaction ownership even after gameplay admission closes. [`GAME.MD`](../engine/game.md#ordered-application-and-move) owns the complete hold/lifecycle policy. Native parity checks use the same transient identity metadata and expected refusal.
 
-Game Runtime owns one `SubscriptionRef<CommittedTransition>`:
+The TypeScript reference/browser Game Runtime owns one `SubscriptionRef<CommittedTransition>`:
 
 ```text
 CommittedTransition { sequence, previousRuntime, runtime, events }
 ```
 
-Every production write enters the same transaction boundary:
+Every TypeScript production write enters the same transaction boundary:
 
 ```text
 resolve live facts
@@ -171,7 +178,7 @@ resolve live facts
 Failure, interruption and an unchanged event-free result publish nothing. Successful Runtime becomes visible immediately; events describe that exact commit and never form another store. Nested Runtime reads during planning see the pinned pre-transition snapshot passed to the update, never a partially built candidate.
 
 Marek's 2026-11-16 green-field decision and 2026-11-17 retirement/adoption decision
-make [`engine-cpp`](../../../engine-cpp/README.md) the sole C++ lineage, with a private World bound
+make [`engine`](../../../engine/README.md) the sole C++ lineage, with a private World bound
 to one immutable Catalog, using scoped read fences, closed semantic writers and
 page before-images instead of immutable whole-world candidate rebuilding.
 Complete new/restore admission remains mandatory. Its writers must preserve all

@@ -15,6 +15,9 @@ export namespace SerakkiElectronApi {
 		overlayOpen: "serakki:overlay:open",
 		backendClientBind: "serakki:backend:client:bind",
 		enginePerformanceConnect: "serakki:engine-performance:connect",
+		engineConnect: "serakki:engine:connect",
+		engineStatus: "serakki:engine:status",
+		engineClose: "serakki:engine:close",
 		directorySelectImportFile: "serakki:directory:select-import-file",
 		clipboardWriteText: "serakki:clipboard:write-text",
 		cliStatus: "serakki:cli:status",
@@ -71,6 +74,9 @@ export namespace SerakkiElectronApi {
 		};
 		readonly backend: {
 			readonly bindClientFn: (clientId: string) => Promise<void>;
+		};
+		readonly engine: {
+			readonly closeFn: (connectionId: string) => void;
 		};
 		readonly clipboard: {
 			readonly writeTextFn: (text: string) => Promise<void>;
