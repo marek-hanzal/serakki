@@ -66,7 +66,12 @@ Linux behavior. [`TESTING.md`](testing.md) owns test scope and evidence.
 ## Native C++ engine
 
 The [C++ engine](../../../engine/README.md) owns the pinned native core and its
-strict SKB2 byte boundary. Prepare it with `argc engine-setup`, then use
+strict SKB2 byte boundary. macOS arm64 distributions require macOS 14 or later;
+both Serakki and Mini declare that same minimum. Core and addon compilation/linking
+explicitly target 14.0 against SDK libc++; the dependency inventory, native debug
+receipt and staged artifact record the floor. Native build and packaging inspect
+actual `LC_BUILD_VERSION`, and package verification checks the app Info.plist.
+Prepare it with `argc engine-setup`, then use
 `argc engine-check`, `argc engine-lint` and `argc engine-shadow`. `argc engine-benchmark`
 compares TypeScript and C++ on the common synthetic matrix. Profiling uses
 `argc engine-profile-prepare` and `argc engine-profile`.
@@ -626,7 +631,7 @@ argc build-desktop --project game/serakki --project game/serakki-mini
 argc build-desktop --mode mini --project game/serakki-mini
 ```
 
-The supported native targets are macOS arm64 (Apple Silicon) and Windows x64.
+The supported native targets are macOS arm64 (Apple Silicon, macOS 14 or later) and Windows x64.
 Linux uses the Windows build through Proton. Intel macOS, Windows ARM64 and
 32-bit builds are unsupported; no native Linux artifacts are produced.
 The verified installers use fixed

@@ -90,6 +90,7 @@ extraResources:
     filter:
       - "**/*"
 mac:
+  minimumSystemVersion: '14.0'
   category: public.app-category.games
   icon: icon.png
   identity: null

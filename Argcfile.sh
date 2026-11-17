@@ -175,9 +175,47 @@ dependency_check() {
 		--output-type err-long
 }
 
+# Native product images share the declared application floor; host defaults are not inputs.
+verify_macos_engine_image() {
+	node --input-type=module - "$1" <<'JS'
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+const image = await readFile(process.argv[2]);
+assert(image.length >= 32 && image.readUInt32LE(0) === 0xfeedfacf && image.readUInt32LE(4) === 0x0100000c,
+  "Expected one arm64 Mach-O engine image");
+assert([2, 8].includes(image.readUInt32LE(12)), "Expected one engine executable or bundle");
+const end = 32 + image.readUInt32LE(20);
+assert(end <= image.length, "Invalid Mach-O load-command table");
+let offset = 32, minimumCount = 0;
+for (let index = 0; index < image.readUInt32LE(16); index += 1) {
+  assert(offset + 8 <= end, "Truncated Mach-O load command");
+  const command = image.readUInt32LE(offset), size = image.readUInt32LE(offset + 4);
+  assert(size >= 8 && offset + size <= end, "Invalid Mach-O load-command size");
+  if (command === 0x32) {
+    assert(size >= 24 && image.readUInt32LE(offset + 8) === 1, "Expected macOS LC_BUILD_VERSION");
+    const minimum = image.readUInt32LE(offset + 12);
+    assert.equal(minimum, 0x000e0000, "Engine LC_BUILD_VERSION must declare macOS 14.0");
+    minimumCount += 1;
+  }
+  offset += size;
+}
+assert.equal(offset, end, "Mach-O load-command count differs");
+assert.equal(minimumCount, 1, "Expected one macOS LC_BUILD_VERSION");
+console.log(JSON.stringify({ minimumMacosVersion: "14.0", sha256: createHash("sha256").update(image).digest("hex") }));
+JS
+}
+
+verify_macos_application_minimum() {
+	local minimum
+	minimum=$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$1/Contents/Info.plist") || return $?
+	[[ "$minimum" == 14.0 ]] || { echo "Application must declare macOS 14.0, found $minimum." >&2; return 1; }
+}
+
 verify_macos_application() {
 	local application packaged_asar packaged_cli version
 	application=$1
+	verify_macos_application_minimum "$application" || return $?
 	version=$(desktop_version)
 	packaged_cli="$application/Contents/Resources/serakki-cli"
 	packaged_asar="$application/Contents/Resources/app.asar"
@@ -191,6 +229,7 @@ verify_macos_application() {
 
 verify_packaged_native() {
 	local resources="$1" platform="$2" architecture="$3" file native
+	if [[ "$platform" == darwin ]]; then verify_macos_application_minimum "$resources/../.." || return $?; fi
 	verify_desktop_engine ".out/desktop/engine/${platform}_${architecture}" "$platform" "$architecture" "$resources/engine" || return $?
 	native="node_modules/koffi/build/koffi/${platform}_${architecture}/koffi.node"
 	cmp ".out/desktop/koffi/${platform}_${architecture}/koffi.node" "$resources/app.asar.unpacked/$native" || return $?
@@ -203,13 +242,14 @@ verify_packaged_native() {
 
 # Both host admission and the immutable packaging snapshot verify the selected image.
 verify_desktop_engine() {
-	local staged="$1" platform="$2" architecture="$3" packaged="${4:-}"
-	node --input-type=module - "$staged" "$platform" "$architecture" "$packaged" <<'JS'
+	local staged="$1" platform="$2" architecture="$3" packaged="${4:-}" minimum="{}"
+	if [[ "$platform" == darwin ]]; then minimum=$(verify_macos_engine_image "$staged/serakki-engine.node") || return $?; fi
+	node --input-type=module - "$staged" "$platform" "$architecture" "$packaged" "$minimum" <<'JS'
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-const [directory, platform, architecture, packaged] = process.argv.slice(2);
+const [directory, platform, architecture, packaged, minimumJson] = process.argv.slice(2);
 assert(["darwin_arm64", "win32_x64"].includes(`${platform}_${architecture}`), "Unsupported C++ package target");
 const metadataBytes = await readFile(join(directory, "artifact.json"));
 const metadata = JSON.parse(metadataBytes);
@@ -222,6 +262,10 @@ for (const name of ["sha256", "buildInputSha256", "sourceSha256"])
 const image = await readFile(join(directory, "serakki-engine.node"));
 assert.equal(createHash("sha256").update(image).digest("hex"), metadata.sha256, "Staged C++ image hash differs");
 if (platform === "darwin") {
+  const minimum = JSON.parse(minimumJson);
+  assert.equal(minimum.minimumMacosVersion, "14.0");
+  assert.equal(metadata.minimumMacosVersion, minimum.minimumMacosVersion);
+  assert.equal(metadata.sha256, minimum.sha256, "Mach-O changed during minimum-version verification");
   assert(image.length >= 32 && image.readUInt32LE(0) === 0xfeedfacf && image.readUInt32LE(4) === 0x0100000c && image.readUInt32LE(12) === 8,
     "Expected one macOS arm64 Mach-O bundle");
 } else {
@@ -285,6 +329,10 @@ const sha256 = createHash("sha256").update(image).digest("hex");
 const { devDependencies } = JSON.parse(await readFile("package.json", "utf8"));
 assert.equal(sha256, platform === "darwin" ? receipt.artifact.sha256 : receipt.sha256,
   "Native image differs from its original build receipt");
+if (platform === "darwin") {
+  assert.equal(receipt.minimumMacosVersion, "14.0");
+  assert.equal(manifest.configuration.deploymentTarget, "14.0");
+}
 if (platform === "win32") {
   assert.equal(receipt.platform, platform);
   assert.equal(receipt.architecture, architecture);
@@ -294,6 +342,7 @@ if (platform === "win32") {
 await writeFile(join(output, "serakki-engine.node"), image);
 await writeFile(join(output, "artifact.json"), JSON.stringify({ schema: 1, platform, architecture,
   wireFormat: "serakki-binary-2", electronVersion: devDependencies.electron,
+  ...(platform === "darwin" ? { minimumMacosVersion: receipt.minimumMacosVersion } : {}),
   sha256, buildInputSha256: manifest.sha256, sourceSha256: sourceHash.digest("hex") }, null, 2) + "\n");
 assert.deepEqual(await readFile(manifestPath), manifestBytes, "Native build manifest changed during staging");
 assert.deepEqual(await readFile(receiptPath), receiptBytes, "Native build receipt changed during staging");
@@ -599,7 +648,7 @@ try {
   const extracted = resolve(stage, pin.archiveRoot);
   const headers = new Set();
   const inputs = new Set([compiler, resolve(sdk, "SDKSettings.json")]);
-  const common = ["-std=c++23", "-arch", "arm64", "-g", "-fPIC", "-fno-omit-frame-pointer", "-ffp-contract=off", "-isysroot", sdk,
+  const common = ["-std=c++23", "-arch", "arm64", "-mmacosx-version-min=14.0", "-g", "-fPIC", "-fno-omit-frame-pointer", "-ffp-contract=off", "-isysroot", sdk,
     "-nostdinc++", "-isystem", resolve(sdk, "usr/include/c++/v1"), "-isystem", extracted];
   const profiles = [["-O3", "-DNDEBUG"], ["-O1", "-fsanitize=address,undefined", "-fno-sanitize-recover=all"]];
   const source = pin.headers.map(header => `#include <${header}>`).join("\n") + "\n";
@@ -637,7 +686,7 @@ try {
   for (const path of [...inputs].sort()) externalInputs.push({ path, sha256: await hash(path) });
   await writeFile(resolve(prepared, "prepared.json"), JSON.stringify({
     schema: 1, pin, platform: process.platform, architecture: process.arch, compiler, sdk,
-    deploymentTarget: process.env.MACOSX_DEPLOYMENT_TARGET ?? "",
+    deploymentTarget: "14.0",
     profiles, files, externalInputs
   }, null, 2) + "\n");
   // Preparation is a deliberate separate operation, never an implicit build-time fetch.
@@ -837,7 +886,7 @@ try { prepared = JSON.parse(await readFile(resolve(boost, "prepared.json"), "utf
 catch (cause) { throw new Error("Run argc engine-setup to prepare the pinned Boost headers", { cause }); }
 if (prepared.schema !== 1 || JSON.stringify(prepared.pin) !== JSON.stringify(pin) || prepared.compiler !== resolve(llvm, "bin/clang++") ||
     prepared.sdk !== sdk || prepared.platform !== process.platform || prepared.architecture !== process.arch ||
-    prepared.deploymentTarget !== (process.env.MACOSX_DEPLOYMENT_TARGET ?? ""))
+    prepared.deploymentTarget !== "14.0")
   throw new Error("Boost preparation differs from this pin/toolchain/target; run argc engine-setup");
 const installed = new Set([resolve(boost, "prepared.json")]);
 for (const input of prepared.files) {
@@ -879,7 +928,7 @@ for (const path of [resolve(sdk, "SDKSettings.json"), resolve(llvm, "bin/clang++
   resolve(llvm, "lib/libLTO.dylib"), "/usr/bin/ld", linker, process.execPath])
   files.add(path);
 const configuration = {
-  engine: "engine", variant,
+  engine: "engine", variant, deploymentTarget: "14.0",
   node: process.versions, platform: process.platform, architecture: process.arch,
   lto: process.env.SERAKKI_ENGINE_LTO || "thin",
   compilerEnvironment: Object.fromEntries(["CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "SDKROOT", "DEVELOPER_DIR", "MACOSX_DEPLOYMENT_TARGET", "CCC_OVERRIDE_OPTIONS"]
@@ -905,7 +954,8 @@ JS
 }
 
 engine_debug_artifact() {
-	local binary="$1" llvm="$2" node_root="$3" input_hash="$4"
+	local binary="$1" llvm="$2" node_root="$3" input_hash="$4" minimum
+	minimum=$(verify_macos_engine_image "$binary") || return $?
 	# Link DWARF while every object still exists, before publishing or cleaning the candidate.
 	"$llvm/bin/dsymutil" --num-threads 1 "$binary" -o "$binary.dSYM" >"$binary.dsymutil.log" 2>&1 || {
 		cat "$binary.dsymutil.log" >&2; return 1;
@@ -915,14 +965,16 @@ engine_debug_artifact() {
 	fi
 	"$llvm/bin/llvm-dwarfdump" --uuid "$binary" "$binary.dSYM" >"$binary.debug-uuid.txt" || return $?
 	"$llvm/bin/llvm-dwarfdump" --show-section-sizes "$binary.dSYM" >"$binary.debug-sections.txt" || return $?
-	"$node_root/bin/node" --input-type=module - "$binary" "$input_hash" <<'JS'
+	"$node_root/bin/node" --input-type=module - "$binary" "$input_hash" "$minimum" <<'JS'
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 
-const [binary, buildInputSha256] = process.argv.slice(2);
+const [binary, buildInputSha256, minimumJson] = process.argv.slice(2);
+const minimum = JSON.parse(minimumJson);
+assert.equal(minimum.minimumMacosVersion, "14.0");
 const name = basename(binary);
 const uuids = [...(await readFile(`${binary}.debug-uuid.txt`, "utf8")).matchAll(/^UUID: ([0-9A-F-]+) \(arm64\) /gm)];
 assert.equal(uuids.length, 2, "Expected one arm64 binary and one dSYM UUID");
@@ -947,11 +999,12 @@ const collect = async (directory, prefix = "") => {
   }
   return files;
 };
+assert.equal(await hash(binary), minimum.sha256, "Engine image changed during minimum-version verification");
 const lto = process.env.SERAKKI_ENGINE_LTO || "thin";
 const ltoObjects = lto === "thin" ? await collect(join(dirname(binary), "lto"), "lto") : [];
 assert.ok(lto !== "thin" || ltoObjects.length > 0, "ThinLTO backend objects were not retained");
 await writeFile(`${binary}.debug.json`, JSON.stringify({
-  buildInputSha256, lto: lto,
+  buildInputSha256, lto: lto, minimumMacosVersion: minimum.minimumMacosVersion,
   artifact: { path: name, sha256: await hash(binary), uuid: uuids[0][1] },
   dsym: { path: `${name}.dSYM`, uuid: uuids[1][1], debugInfoBytes: sectionBytes("__debug_info"),
     debugLineBytes: sectionBytes("__debug_line"), files: await collect(`${binary}.dSYM`) },
@@ -982,6 +1035,10 @@ const hash = async path => {
 const original = await hash(manifest);
 const expected = JSON.parse(await readFile(manifest, "utf8"));
 const artifact = join(output, expected.artifact.path), dsym = join(output, expected.dsym.path);
+const minimum = JSON.parse(execFileSync("bash", ["-c", 'source "$1"; verify_macos_engine_image "$2"',
+  "serakki-debug-minimum", resolve("Argcfile.sh"), artifact], { encoding: "utf8" }));
+assert.equal(expected.minimumMacosVersion, "14.0");
+assert.equal(expected.artifact.sha256, minimum.sha256, "Verified Mach-O differs from debug receipt");
 assert.equal(await hash(artifact), expected.artifact.sha256, "Native artifact hash differs");
 for (const file of expected.dsym.files)
   assert.equal(await hash(join(dsym, file.path)), file.sha256, `dSYM file differs: ${file.path}`);
@@ -1049,7 +1106,7 @@ build_engine_core() (
 	node_root=$(mise where node) || return $?
 	resource=$(run_engine clang++ -print-resource-dir) || return $?
 	linker=$(xcrun --find ld) || return $?
-	local -a flags=(-std=c++23 -arch arm64 -g -fPIC -fno-omit-frame-pointer -ffp-contract=off -Wall -Wextra -Wpedantic -Werror
+	local -a flags=(-std=c++23 -arch arm64 -mmacosx-version-min=14.0 -g -fPIC -fno-omit-frame-pointer -ffp-contract=off -Wall -Wextra -Wpedantic -Werror
 		-Wconversion -Wsign-conversion -Wshadow -Wnon-virtual-dtor -Wold-style-cast
 		-Woverloaded-virtual -Wnull-dereference -isysroot "$sdk" -nostdinc++
 		-isystem "$sdk/usr/include/c++/v1" -I "$root/engine/src"
@@ -1175,7 +1232,7 @@ JS
 		rmdir "$engine_core_copy_lock" || return $?
 		engine_core_copy_lock=""
 	fi
-	local -a flags=(-std=c++23 -arch arm64 -O3 -DNDEBUG -g -fPIC -fno-omit-frame-pointer -ffp-contract=off
+	local -a flags=(-std=c++23 -arch arm64 -mmacosx-version-min=14.0 -O3 -DNDEBUG -g -fPIC -fno-omit-frame-pointer -ffp-contract=off
 		-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow
 		-Wnon-virtual-dtor -Wold-style-cast -Woverloaded-virtual -Wnull-dereference
 		-isysroot "$sdk" -nostdinc++ -isystem "$sdk/usr/include/c++/v1"
@@ -1293,7 +1350,7 @@ int main() {
 }
 CPP
 	# Clang's Darwin driver selects its own matching libLTO for Apple ld.
-	run_engine clang++ -std=c++23 -O3 -g -fno-omit-frame-pointer -ffp-contract=off \
+	run_engine clang++ -std=c++23 -arch arm64 -mmacosx-version-min=14.0 -O3 -g -fno-omit-frame-pointer -ffp-contract=off \
 		-flto=thin -isysroot "$sdk" -nostdinc++ -isystem "$sdk/usr/include/c++/v1" -v \
 		"$output/value.cpp" "$output/main.cpp" -o "$output/probe" >"$output/link.log" 2>&1 || return $?
 	"$output/probe" || return $?
@@ -1420,7 +1477,7 @@ engine-lint() {
 		run_engine clang-format --style="file:$root/engine/.clang-format" --dry-run --Werror "$root/$source" || result=1
 		if [[ "$source" == *.cpp ]]; then
 			run_engine clang-tidy --config-file="$root/engine/.clang-tidy" --header-filter="$root/engine/src/.*" --quiet "$root/$source" -- \
-				-std=c++23 -arch arm64 -ffp-contract=off -isysroot "$sdk" -nostdinc++ -isystem "$sdk/usr/include/c++/v1" \
+				-std=c++23 -arch arm64 -mmacosx-version-min=14.0 -ffp-contract=off -isysroot "$sdk" -nostdinc++ -isystem "$sdk/usr/include/c++/v1" \
 				-I "$root/engine/src" -isystem "$root/engine/vendor" -isystem "$node_root/include/node" \
 				-isystem "$(engine_boost_directory)/include" || result=1
 		fi
