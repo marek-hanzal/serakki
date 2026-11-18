@@ -169,16 +169,16 @@ namespace serakki {
             for (const auto [id, owner] : timer_owners_) {
                 // Earlier pulses can retire a pending owner and reuse its physical
                 // slot. Only the captured identity and generation own this turn.
-                const auto current = world.read().find_item(id);
-                if (!current || *current != owner || id > cutoff)
+                if (id > cutoff || !world.read().live(owner)) {
                     continue;
+                }
                 world.credit_timer_owner(owner, due_intervals_);
                 if (world.read().hold(owner))
                     continue;
                 for (const auto interval : due_intervals_) {
-                    const auto surviving = world.read().find_item(id);
-                    if (!surviving || *surviving != owner)
+                    if (!world.read().live(owner)) {
                         break;
+                    }
                     pulse(world, receipts, random, owner, interval);
                 }
             }

@@ -463,6 +463,7 @@ namespace serakki {
         [[nodiscard]] std::uint64_t
         population_count(const Selector &selector, Reach reach, BoardLocation origin) const;
         [[nodiscard]] std::optional<ItemHandle> find_item(Identity id) const;
+        [[nodiscard]] bool live(ItemHandle item) const;
         [[nodiscard]] std::optional<PhysicalSlot> find_room(Identity id) const;
         [[nodiscard]] std::optional<PhysicalSlot>
         find_address(Identity owner, DefinitionId creating) const;
@@ -532,7 +533,6 @@ namespace serakki {
         }
 
         [[nodiscard]] std::optional<World::LookupCell> lookup(World::LookupKey key) const;
-        [[nodiscard]] bool live(ItemHandle item) const;
         [[nodiscard]] ItemHandle handle(PhysicalSlot slot) const;
         [[nodiscard]] JobHandle job_handle(PhysicalSlot slot) const;
         [[nodiscard]] bool live(JobHandle job) const;

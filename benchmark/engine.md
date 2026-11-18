@@ -121,6 +121,30 @@ Pořadí verzí se střídalo ve 24 párech samostatných procesů. Čas obnovy 
 
 Po každé obnově klesl počet stránek Worldu (`pages.current` i `pages.live`) z 1 503 na 1 439, tedy o 64 (4,26 %). Prázdný checkpoint držel v obou verzích jednu stránku. Průměrná obnova byla rychlejší ve všech 24 párech, celkově o 3,02 %. Průměr ticku se změnil o −0,5 µs a P95 o +2,9 µs. Obě verze obnovily přesný vstupní checkpoint, prošly inspektorem Worldu a po 1 050 krocích měly shodný výsledný hash i rozložení práce ve všech 14 měřených blocích.
 
+## Kontrola vlastníka intervalu v nativním ticku
+
+Dne 18. 11. 2026 jsme na Apple M3 Max (macOS arm64, Node 26.13.0, LLVM 23.1.5, release s ThinLTO) porovnali commit `b609b7db2` s přímou kontrolou slotu a generace před zpracováním vlastníka a před každým pulzem. V obou verzích dostal každý scénář stejný výchozí checkpoint. Každý proces provedl 350 zahřívacích a 700 měřených kroků. Pořadí verzí se mezi páry střídalo.
+
+Časy v ms zahrnují jeden příkaz `simulation.advance` přes nativní SKB2 včetně zakódování vstupu a dekódování odpovědi. Inspektor a kontrola checkpointu běžely mimo stopky. Tabulka slučuje 12 párů pro `gameplay-30` (2 583 Itemů) a dva páry pro `ultra-64-conditions` (15 744 Itemů).
+
+| Scénář | Verze | Ticky | Průměr | P50 | P95 | P99 | Maximum | Nad 100 ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| gameplay-30 | Před | 8 400 | 0,13528 | 0,10067 | 0,78467 | 0,92704 | 1,76129 | 0 |
+| gameplay-30 | Po | 8 400 | 0,13265 | 0,09896 | 0,73721 | 0,93429 | 1,74642 | 0 |
+| ultra-64-conditions | Před | 1 400 | 76,51 | 70,65 | 155,07 | 165,53 | 181,96 | 421 |
+| ultra-64-conditions | Po | 1 400 | 75,60 | 69,65 | 153,75 | 167,25 | 179,34 | 420 |
+
+Průměr samotného C++ jádra na `gameplay-30` klesl z 0,10626 na 0,10274 ms a na Ultra z 64,62 na 63,35 ms. Všechny běhy stejného scénáře měly shodný konečný checkpoint a shodné počty pohybů, interakcí, Jobů a zásahů ve všech 14 měřených blocích.
+
+Na Ultra se průměr celého příkazu v prvním páru změnil o +0,80 ms a ve druhém o −2,62 ms. V doplňkovém páru jsme proto oba procesy střídali po 50 měřených krocích. V každém bloku se obrátilo pořadí verzí a čekání mezi bloky proběhlo mimo stopky. Vstup, benchmark a počty kroků zůstaly stejné.
+
+| Ultra se střídáním po blocích | Ticky | Průměr | P50 | P95 | P99 | Maximum | Nad 100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Před | 700 | 75,11 | 69,49 | 152,58 | 165,40 | 176,67 | 210 |
+| Po | 700 | 75,42 | 70,34 | 153,97 | 164,80 | 174,89 | 210 |
+
+Při střídání po blocích byl celý příkaz v průměru o 0,31 ms pomalejší (+0,41 %) a samotné jádro o 0,16 ms rychlejší (63,03 → 62,86 ms). Nová verze měla rychlejší celý příkaz v 6 ze 14 bloků. U celého ticku na Ultra měření neukazují stálý směr změny.
+
 ## Jednotlivé běhy a hranice měření
 
 ### Engine benchmark — Apple M3 Max; 16 CPUs; 48 GiB; darwin arm64 27.0.0
