@@ -87,11 +87,5 @@
 		"parser": {
 			"tailwindDirectives": true
 		}
-	},
-	"plugins": [
-		"./grit/no-nested-ternary.grit",
-		"./grit/review-if-heavy-block.grit",
-		"./grit/review-long-condition.grit",
-		"./grit/no-switch.grit"
-	]
+	}
 }

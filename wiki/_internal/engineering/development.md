@@ -191,7 +191,8 @@ does not change its mode. Steam launch options may likewise combine `--steam
 --dev`; leave `--dev` out of default player launch options.
 
 Game, Web and Tools each install their own Biome and Dependency Cruiser. Each
-owns its `biome.json`, `grit/`, `.dependency-cruiser.cjs` and TypeScript config.
+owns its `biome.json`, `.dependency-cruiser.cjs` and TypeScript config. Game and
+Web each own their Grit rules under `grit/`. Tools uses the built-in Biome rules.
 Run `argc format`, `argc lint` or `argc dc` inside a module, or prefix the module
 name at the root, for example `argc game dc`. The corresponding root commands
 dispatch to all three modules. Root `format` also handles Terraform. File filters
