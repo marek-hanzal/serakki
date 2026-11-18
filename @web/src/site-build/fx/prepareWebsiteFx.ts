@@ -12,7 +12,6 @@ import { readWebsiteBindingIssueFn } from "~web/site-playground/fn/readWebsiteBi
 import { WebsiteImagesSchema } from "~web/site-playground/schema/WebsiteImagesSchema";
 import { websiteDiscoverySlots } from "~web/site-playground/constant/websiteDiscoverySlots";
 import { writeWebsiteAgentDocumentsFx } from "./writeWebsiteAgentDocumentsFx";
-import { writeWikiPublicationFx } from "../../wiki/fx/writeWikiPublicationFx";
 
 /** CLI owns compilation and validation; Web derives its page data from that exact pack. */
 export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
@@ -46,7 +45,6 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 		catch: (cause) => cause,
 	}).pipe(Effect.uninterruptible);
 	yield* writeWebsiteAgentDocumentsFx(publicRoot);
-	yield* writeWikiPublicationFx(publicRoot);
 	const imageBindings: Record<string, number> = {};
 	for (const role of WebsiteImagesSchema.keyType.options) {
 		const matches = pack.resources.filter((resource) =>

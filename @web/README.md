@@ -56,10 +56,11 @@ and the pack's configured icon through mise's JSON templates. Outputs live in
 and `PRIVACY.md` into generated public output at `/legal/`. Third-party notices
 belong to the Electron distribution; Web does not publish them or link to them.
 
-`wiki` follows `prepare` and uses cpy-cli to publish `wiki/**/*.md` under `/wiki/`,
-preserving source bytes, relative links and directory structure. The single
-`!_internal/**` glob excludes the internal corpus. Preparation still generates
-`/wiki/llms.txt`; HTML reading, navigation and search use their existing pipeline.
+`wiki` follows `prepare` and uses cpy-cli to publish `wiki/**/*.md` and
+`wiki/llms.txt` under `/wiki/`, preserving source bytes, relative links and directory
+structure. The single `!_internal/**` glob excludes the internal corpus. Maintain
+the authored index when article titles, paths or the document inventory change.
+HTML reading, navigation and search use their existing pipeline.
 
 Use `mise run test` for Web tests or `mise run check` for tests, TypeScript,
 Biome/Grit and the complete Web dependency graph. The individual checks remain

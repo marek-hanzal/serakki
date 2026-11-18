@@ -44,7 +44,7 @@ run = "cpy ../EULA.md ../PRIVACY.md .out/site/public/legal --flat"
 [tasks.wiki]
 dir = "{{ config_root }}"
 depends = ["prepare"]
-run = "cpy '**/*.md' '!_internal/**' '{{ config_root }}/.out/site/public/wiki' --cwd=../wiki --base=cwd"
+run = "cpy '**/*.md' llms.txt '!_internal/**' '{{ config_root }}/.out/site/public/wiki' --cwd=../wiki --base=cwd"
 
 [tasks.build]
 dir = "{{ config_root }}"
