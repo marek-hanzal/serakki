@@ -4,6 +4,7 @@ npm = "12.2.2"
 "npm:srvx" = "1.0.8"
 "npm:sharp-cli" = "6.1.0"
 "npm:cpy-cli" = "7.0.0"
+"npm:rimraf" = "6.1.4"
 
 [tasks.install]
 dir = "{{ config_root }}"
@@ -22,28 +23,27 @@ dir = "{{ config_root }}"
 depends = ["cli"]
 run = "mise -C ../@cli run run -- game build --project ../project/serakki-web"
 
-[tasks.prepare]
+[tasks.clean]
 dir = "{{ config_root }}"
-depends = ["pack"]
-run = "./node_modules/.bin/tsx src/site-build/main.ts"
+run = "rimraf .out/site"
 
 [tasks.media]
 dir = "{{ config_root }}"
-depends = ["prepare"]
+depends = ["pack", "clean"]
 run = [
-  "sharp --input ../project/serakki-web/build/{{ read_json(path='.out/site/data.json')['images']['social-preview'] }}.avif --output .out/site/public/media/serakki-social.png --format png resize 1200 630 --fit cover",
-  "sharp --input ../project/serakki-web/build/{{ read_json(path='.out/site/data.json')['images']['world-unicorn'] }}.avif --output .out/site/public/media/serakki-unicorn-social.jpg --format jpeg --quality 86 resize 1200 630 --fit contain --background '#181221' -- flatten '#181221'",
+  "sharp --input ../project/serakki-web/build/{{ read_json(path='site.json')['images']['social-preview'] }}.avif --output .out/site/public/media/serakki-social.png --format png resize 1200 630 --fit cover",
+  "sharp --input ../project/serakki-web/build/{{ read_json(path='site.json')['images']['world-unicorn'] }}.avif --output .out/site/public/media/serakki-unicorn-social.jpg --format jpeg --quality 86 resize 1200 630 --fit contain --background '#181221' -- flatten '#181221'",
   "sharp --input ../project/serakki-web/build/{{ read_json(path='../project/serakki-web/build/pack.json')['config']['resources']['icon'] }}.avif --output .out/site/public/media/favicon.png --format png resize 32 32 --fit cover",
 ]
 
 [tasks.legal]
 dir = "{{ config_root }}"
-depends = ["prepare"]
+depends = ["clean"]
 run = "cpy ../EULA.md ../PRIVACY.md .out/site/public/legal --flat"
 
 [tasks.wiki]
 dir = "{{ config_root }}"
-depends = ["prepare"]
+depends = ["clean"]
 run = "cpy '**/*.md' llms.txt '!_internal/**' '{{ config_root }}/.out/site/public/wiki' --cwd=../wiki --base=cwd"
 
 [tasks.build]

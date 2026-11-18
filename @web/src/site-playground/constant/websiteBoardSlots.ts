@@ -1,4 +1,4 @@
-/** Exact authored names are the website's slots; ambiguous names admit no session. */
+/** Public Board route slots; site.json binds each to an authored Space UID. */
 export const websiteBoardSlots = [
 	"home-01",
 	"home-02",

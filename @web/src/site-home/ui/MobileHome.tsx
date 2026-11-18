@@ -1,12 +1,10 @@
 import { OnlineInvitation } from "./OnlineInvitation";
 import { EditionAction } from "./EditionAction";
-import { websiteDiscoverySlots } from "~web/site-playground/constant/websiteDiscoverySlots";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { ArtworkImage } from "~web/site-artwork/ui/ArtworkImage";
 import { readWebsiteImageSourceFn } from "~web/site-playground/fn/readWebsiteImageSourceFn";
 import { readWebsiteResourceUrlFn } from "~web/site-playground/fn/readWebsiteResourceUrlFn";
 import { websitePlayground } from "~web/site-playground/config/websitePlayground";
-import { readWebsiteBindingIssueFn } from "~web/site-playground/fn/readWebsiteBindingIssueFn";
 import { useDesktopViewport } from "~/ui/ui/useDesktopViewport";
 import { homeProductFacts } from "~web/site-home/constant/homeProductFacts";
 import { MobileBear } from "~web/site-home/ui/MobileBear";
@@ -413,46 +411,27 @@ function MobileDiscoveryChain() {
 			data-ui="MobileDiscoveries"
 		>
 			<ol className="grid grid-cols-4 gap-[12px] list-none my-0 p-0 max-w-[520px] mx-auto">
-				{websiteDiscoverySlots.map((name) => {
-					const item = websitePlayground.discoveries[name];
+				{websitePlayground.discoveries.map((item) => {
 					return (
 						<li
-							key={name}
+							key={item.uid}
 							className="text-center"
 						>
-							{item === undefined ? (
-								<p
-									data-ui="WebsiteBindingIssue"
-									className="leading-[1.6]"
-								>
-									<span data-nosnippet="">
-										{readWebsiteBindingIssueFn(websitePlayground, {
-											kind: "discovery",
-											slot: name,
-										})}
-									</span>
-								</p>
-							) : (
-								<>
-									<div
-										className="drop-shadow-[0_8px_20px_color-mix(in_srgb,var(--color-portal-glow)_9.412%,transparent)] w-[min(100%,_210px)] aspect-square m-auto"
-										style={{
-											scale: item.artwork.scale,
-										}}
-									>
-										<ItemArtwork
-											className=" size-full"
-											loading="lazy"
-											sourceUrl={readWebsiteResourceUrlFn(
-												item.artwork.artworkUid,
-											)}
-										/>
-									</div>
-									<h3 className="text-[16px] font-semibold mt-[12px] mx-0 mb-0">
-										{item.description}
-									</h3>
-								</>
-							)}
+							<div
+								className="drop-shadow-[0_8px_20px_color-mix(in_srgb,var(--color-portal-glow)_9.412%,transparent)] w-[min(100%,_210px)] aspect-square m-auto"
+								style={{
+									scale: item.artwork.scale,
+								}}
+							>
+								<ItemArtwork
+									className=" size-full"
+									loading="lazy"
+									sourceUrl={readWebsiteResourceUrlFn(item.artwork.artworkUid)}
+								/>
+							</div>
+							<h3 className="text-[16px] font-semibold mt-[12px] mx-0 mb-0">
+								{item.description}
+							</h3>
 						</li>
 					);
 				})}

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { IdSchema } from "../../game-value/schema/IdSchema.ts";
 
 /**
  * Describes the visual representation of a game item.

@@ -37,7 +37,6 @@ export const useProductionDemoController = ({
 	const [cause, setCauseFn] = useState<Cause.Cause<unknown>>();
 	const binding = websitePlayground.production;
 	useEffect(() => {
-		if (binding === undefined) return;
 		const controller = new AbortController();
 		const failFn = () => {
 			if (!controller.signal.aborted) setFailedFn(true);
@@ -124,7 +123,7 @@ export const useProductionDemoController = ({
 		});
 		return () => controller.abort();
 	}, [
-		binding?.boardUid,
+		binding.boardUid,
 	]);
 	const target = current?.target;
 	const canSubmitFn = useCallback(
@@ -142,7 +141,7 @@ export const useProductionDemoController = ({
 				detail?.watchId !== current.target.watchId ||
 				detail.target.kind !== "live" ||
 				detail.target.itemId !== props.ownerItemId ||
-				detail.target.itemUid !== binding?.itemUid
+				detail.target.itemUid !== binding.itemUid
 			)
 				return false;
 			return canSubmitItemDetailLineFn({
@@ -153,11 +152,11 @@ export const useProductionDemoController = ({
 		},
 		[
 			current,
-			binding?.itemUid,
+			binding.itemUid,
 		],
 	);
 	useEffect(() => {
-		if (binding?.startProductionUid === undefined || current === undefined) return;
+		if (current === undefined) return;
 		const { game } = current.session;
 		let publicationId = game.getViewFn().publicationId;
 		return game.subscribeViewFn(() => {
@@ -184,7 +183,7 @@ export const useProductionDemoController = ({
 				onStartFn?.();
 		});
 	}, [
-		binding?.startProductionUid,
+		binding.startProductionUid,
 		current,
 		onStartFn,
 	]);

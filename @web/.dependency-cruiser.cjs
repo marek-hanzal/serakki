@@ -24,7 +24,6 @@ module.exports = {
 				pathNot: [
 					"^src/(?:client|router|server|start)[.]tsx?$",
 					"^deploy[.]mjs$",
-					"^src/site-build/main[.]ts$",
 					"^src/web-deployment/script/build[.]ts$",
 					"^test/setup[.]ts$",
 					"^(?:vite|vitest)[.]config[.]ts$",
@@ -98,7 +97,7 @@ module.exports = {
 				path: "^src(?:/|$)",
 				pathNot: [
 					"[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$",
-					"^src/(?:web-deployment|site-build|application-build/(?:plugin|config|script))(?:/|$)|^deploy[.]mjs$|^[.][.]/@game/(?:src/application-build/(?:plugin|config|script)(?:/|$)|builder/)|^[.][.]/tools/",
+					"^src/(?:web-deployment|application-build/(?:plugin|config|script))(?:/|$)|^deploy[.]mjs$|^[.][.]/@game/(?:src/application-build/(?:plugin|config|script)(?:/|$)|builder/)|^[.][.]/tools/",
 				],
 			},
 			to: {
@@ -121,11 +120,11 @@ module.exports = {
 			from: {
 				path: "^src(?:/|$)",
 				pathNot: [
-					"^src/(?:web-deployment|site-build|application-build/(?:plugin|config|script))(?:/|$)|^deploy[.]mjs$|^[.][.]/@game/(?:src/application-build/(?:plugin|config|script)(?:/|$)|builder/)|^[.][.]/tools/",
+					"^src/(?:web-deployment|application-build/(?:plugin|config|script))(?:/|$)|^deploy[.]mjs$|^[.][.]/@game/(?:src/application-build/(?:plugin|config|script)(?:/|$)|builder/)|^[.][.]/tools/",
 				],
 			},
 			to: {
-				path: "^src/(?:web-deployment|site-build|application-build/(?:plugin|config|script))(?:/|$)|^deploy[.]mjs$|^[.][.]/@game/(?:src/application-build/(?:plugin|config|script)(?:/|$)|builder/)|^[.][.]/tools/",
+				path: "^src/(?:web-deployment|application-build/(?:plugin|config|script))(?:/|$)|^deploy[.]mjs$|^[.][.]/@game/(?:src/application-build/(?:plugin|config|script)(?:/|$)|builder/)|^[.][.]/tools/",
 			},
 		},
 		{

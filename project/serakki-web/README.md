@@ -1,62 +1,28 @@
 # Serakki Web
 
-This single portable project owns the website's authored gameplay, Images,
-Artwork and Music. The website uses the canonical config compiler and reference
-validation directly, then publishes its own hosted pack using the same producer,
-manifest and reader as the real browser Game. The site selects quality-60 AVIF
-delivery; imported originals remain unchanged. Pack media/manifests live on the
-independent Pack host, while native portable directory output remains unchanged.
+This portable project owns the website's authored gameplay, Images, Artwork and
+Music. The standalone CLI compiles and validates it into `build/`; Web's Nitro
+publishes that exact directory under its manifest hash, with flat filenames.
+Artwork uses the canonical Build's 512px limit; imported originals stay unchanged.
 
-There is no binding JSON in Project → Introduction. The gallery selects exactly
-one Item with each Title `discovery-01` through `discovery-04`, in that order.
-Each Item's Description supplies its visible caption, alongside its Artwork
-and scale. Item UIDs remain runtime identities. Missing or duplicate slot Titles
-produce a build warning and visible diagnostic rather than selecting a replacement.
-Each illustration binds to exactly one Image by its exact `Title`, using the
-website's role names (`hero`, `marek`, `animal`, `animal-corrupted`, `world-*`
-and `agent-gear`). The website reads the source sidecars whose titles are also
-retained in Serapack resource metadata. Missing or duplicate required titles
-stop the build; unused Images are allowed. UIDs remain resource identities.
-The remaining decorative references bind the exact resource Titles `Healing Kit`,
-`Flint And Steel`, `Firewood` and `Burning Campfire` through that same admission.
-Rendition sizing belongs to the website.
-The gallery consumes compiled Item titles, the Artwork selected by each Item's Material, and authored scale.
+[`@web/site.json`](../../@web/site.json) selects website content through numeric UIDs:
 
-The website selects exactly one Space definition with each title:
+- Images and Artwork for the named page illustration roles.
+- Three Board Spaces: the campfire (`home-01`), pillow and puppy (`home-02`),
+  and the Jáchymov story (`gameplay`).
+- Four ordered gallery Items. Their Description, Material Artwork and scale
+  remain authored here and are projected from the compiled pack.
+- The production Board, workshop Item and exact line whose confirmed start heals
+  the bear. The workshop must occur once on that Board and own the selected line.
 
-- `home-01`: Axe on Wood makes Firewood; Firewood on the empty fire ring prepares
-  a Campfire; Flint and Steel on that Campfire lights it. The fire burns for three
-  seconds of Board time, then leaves an extinguished fire ring and one pile of
-  ash. Tools survive their use.
-- `home-02`: Coins in a Pillow, Needle on that stuffed pillow, then the sewn
-  Pillow on the Puppy. The puppy tears it for two seconds of Board time, then
-  returns to its normal state and drops two tufts of cotton wool and two coins.
-  This compact adaptation uses Serakki's original hidden-coins pillow artwork.
-- `gameplay`: the six-column, four-row Jáchymov story with three masked corners in a 700px-wide, 3:2 frame.
-  Click the mountains, bring Štěpán Šlik to the village, then put the growing town
-  onto the mountains. Gather wood and stone to build the mint, refine silver and
-  mint a thaler. Build and load a ship, cross the ocean and bring it to the harbour.
-  The final Space reset rebuilds the current Jáchymov instance with modern Jáchymov, the thaler and a green
-  dollar banknote. It retires old jobs and materials and stops further production.
-  The valley uses painted clouds and a softly blue, starry night. Opening the mines moves the clock to dusk,
-  minting the first coin reaches night, and completing the trade brings back morning.
-- `line`: the production Space definition. Place the unique Item titled `Healing workshop`
-  exactly once alongside its supplies. Give it exactly one Production Line titled
-  `Cure the bear`; successful start of that exact bound Line triggers the healthy bear.
-  Build admission resolves these site-only title roles to the project's numeric UIDs.
-  Gameplay and frame events use those exact UIDs, never display titles.
+Renaming a title does not change a binding. Update `site.json` when replacing a
+referenced resource or definition with a new UID. Missing bindings reject the
+page metadata; there is no title-based fallback or separate role diagnostic UI.
+The browser Studio loads the complete pack with its authored start spaces and
+requires no extra website binding.
 
 The two opening demos use 3 × 3 Boards in square frames. Each Space owns its
 own single-phase Atmosphere, Emberlight for the campfire and Sage Daylight for the pillow.
-
-The browser Studio loads the complete project and its authored start spaces. It
-requires no Space definition titled `studio`.
-
-There are no board or line UID maps in Introduction. Space definition UIDs retain their
-runtime identity; titles identify the web slots. Other Space definitions may remain in
-the project without appearing on the landing. Missing/duplicate slot titles,
-missing root/event identity and invalid root placement produce build warnings
-and visible diagnostics at the affected surface, which starts no session.
 
 Large illustrations are Images; smaller gameplay compositions use Artwork.
 The original lossless AVIF bodies, two Ogg/Opus Music examples, Hero and author
@@ -70,7 +36,7 @@ centuries of trade to explain the origin of the name dollar, not a direct voyage
 that founded the American currency. Studio Notes hold the walkthrough and historical
 references. There is no separate Jáchymov source project.
 
-See [website ownership](../../src/site-home/README.md)
+See [website ownership](../../@web/src/site-home/README.md)
 and [development commands](../../wiki/_internal/engineering/development.md#landing-inputs-and-demos).
 Website output never becomes a new source project.
 

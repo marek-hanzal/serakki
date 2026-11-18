@@ -16,8 +16,6 @@ export const createDemoBoardFx = Effect.fn("createDemoBoardFx")(
 	}) =>
 		Effect.gen(function* () {
 			const spaceUid = websitePlayground.boards[demo];
-			if (spaceUid === undefined)
-				return yield* Effect.fail(new Error(`Missing named Space ${demo}.`));
 			return yield* createDemoGameFx({
 				spaceUid,
 				onFailureFn,

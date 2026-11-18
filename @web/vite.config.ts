@@ -12,11 +12,30 @@ import { searchForWorkspaceRoot } from "vite";
 import { sourceAliases } from "../@game/vite.aliases.ts";
 import webPackage from "./package.json" with { type: "json" };
 import wikiNavigation from "../wiki/navigation.json" with { type: "json" };
+import site from "./site.json" with { type: "json" };
+import type { GamePackSchema } from "../@game/src/game-pack/schema/GamePackSchema.ts";
+import { readWebsitePlaygroundFn } from "./src/site-playground/fn/readWebsitePlaygroundFn.ts";
+import { WebsitePlaygroundSchema } from "./src/site-playground/schema/WebsitePlaygroundSchema.ts";
 
 const buildOutput = "./.out/build";
 const generatedPublicRoot = fileURLToPath(new URL("./.out/site/public", import.meta.url));
 const packRoot = new URL("../project/serakki-web/build/", import.meta.url);
-const packHash = createHash("sha256").update(readFileSync(new URL("pack.json", packRoot))).digest("hex");
+const packSource = readFileSync(new URL("pack.json", packRoot));
+// The CLI validates this exact build output with GamePackSchema before writing it.
+const pack: GamePackSchema.Type = JSON.parse(packSource.toString("utf8"));
+const packHash = createHash("sha256").update(packSource).digest("hex");
+const packUrl = new URL(
+	`/__packs/site/${packHash}/pack.json`,
+	process.env.SERAKKI_APP_ORIGIN ?? "http://127.0.0.1:4173",
+).href;
+const playground = WebsitePlaygroundSchema.parse(
+	readWebsitePlaygroundFn({
+		pack,
+		packUrl,
+		packHash,
+		bindings: site,
+	}),
+);
 export default defineConfig(({ command }) => {
 	const output = fileURLToPath(
 		new URL(command === "serve" ? "./.out/dev" : buildOutput, import.meta.url),
@@ -51,10 +70,7 @@ export default defineConfig(({ command }) => {
 			plugins: () => [],
 		},
 		define: {
-			__WEBSITE_PLAYGROUND__: readFileSync(
-				new URL("./.out/site/data.json", import.meta.url),
-				"utf8",
-			),
+			__WEBSITE_PLAYGROUND__: JSON.stringify(playground),
 		},
 		resolve: {
 			alias: {

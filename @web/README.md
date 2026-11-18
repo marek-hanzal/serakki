@@ -7,13 +7,13 @@ runs the standalone WASM engine.
 ## Setup
 
 Run inside `@web/` on macOS arm64 with mise and Xcode Command Line Tools. Node
-and npm plus the standalone srvx, sharp and cpy CLIs are pinned here. Prepare the
+and npm plus the standalone srvx, sharp, cpy and rimraf CLIs are pinned here. Prepare the
 [CLI module](../@cli/README.md) for native pack compilation and the
 [WASM module](../@wasm/README.md) for browser demos.
 
 ```bash
 mise trust
-mise install node npm npm:srvx npm:sharp-cli npm:cpy-cli
+mise install node npm npm:srvx npm:sharp-cli npm:cpy-cli npm:rimraf
 mise run install
 ```
 
@@ -35,7 +35,7 @@ mise run preview
 ```
 
 `build` builds the CLI, compiles and validates `project/serakki-web` through its
-native engine, prepares the remaining page inputs, and builds WASM for the browser
+native engine, stages public files, and builds WASM for the browser
 demos before running `vite build --app`. `dev` performs the same preparation
 before starting Vite with HMR. `preview` serves the prepared static site with srvx
 at http://127.0.0.1:4173. Restart `dev` after changing authored demo inputs.
@@ -46,17 +46,24 @@ Nitro mounts that project's exact `build/` directory under
 The manifest and flat resource filenames stay unchanged. A changed pack gives
 all its resources a new URL namespace.
 
-`media` follows `prepare` and runs the three sharp conversions declared in
+`clean` removes `.out/site/` through rimraf before public staging.
+
+`site.json` owns explicit resource, Board, gallery Item and production UID bindings.
+Vite reads the CLI pack once, computes its hash and projects page metadata directly
+into the build. Titles can change freely; update bindings when replacing definitions
+or resources with new UIDs. Gallery captions, Artwork and scale stay in the pack.
+
+`media` follows `pack` and `clean` and runs the three sharp conversions declared in
 `mise.toml`: the 1200 × 630 social PNG, the 1200 × 630 Unicorn JPEG on `#181221`,
-and the 32 × 32 PNG favicon. Source UIDs come from the generated page metadata
+and the 32 × 32 PNG favicon. Source UIDs come from `site.json`
 and the pack's configured icon through mise's JSON templates. Outputs live in
 `.out/site/public/media/`; Vite publishes them with the remaining public inputs.
 
-`legal` follows `prepare` and uses cpy-cli to copy the canonical root `EULA.md`
+`legal` follows `clean` and uses cpy-cli to copy the canonical root `EULA.md`
 and `PRIVACY.md` into generated public output at `/legal/`. Third-party notices
 belong to the Electron distribution; Web does not publish them or link to them.
 
-`wiki` follows `prepare` and uses cpy-cli to publish `wiki/**/*.md` and
+`wiki` follows `clean` and uses cpy-cli to publish `wiki/**/*.md` and
 `wiki/llms.txt` under `/wiki/`, preserving source bytes, relative links and directory
 structure. The single `!_internal/**` glob excludes the internal corpus. Maintain
 the authored index when article titles, paths or the document inventory change.
@@ -67,13 +74,13 @@ Biome/Grit and the complete Web dependency graph. The individual checks remain
 available as `typecheck`, `lint` and `deps`. From the repository root, use
 `mise -C @web run <task>`.
 
-Remaining generated page metadata and public inputs live in `.out/site/`; the
-compiled pack stays in `project/serakki-web/build/`. Production output lives in
+Generated public files live in `.out/site/public/`; metadata is injected by Vite
+without a generated JSON file. The compiled pack stays in `project/serakki-web/build/`. Production output lives in
 `.out/build/`, development output in `.out/dev/` and tool caches in `.out/cache/`.
 Authored `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt` and the agent SVG
 live in Vite's default `public/` directory. Maintain the two agent references
 manually when product facts or links change. Nitro mounts generated
-`.out/site/public/` alongside it; preparation does not copy the authored public tree.
+`.out/site/public/` alongside it; staging does not copy the authored public tree.
 TanStack Start generates its native `src/routeTree.gen.ts`; the router imports
 that output directly. Route generation belongs to the Start plugin.
 

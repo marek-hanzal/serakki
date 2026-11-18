@@ -1,26 +1,22 @@
 import type { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readWebsitePackResourceUrlFn } from "~web/site-playground/fn/readWebsitePackResourceUrlFn";
-import type { WebsiteImagesSchema } from "~web/site-playground/schema/WebsiteImagesSchema";
 import type { WebsitePlaygroundSchema } from "~web/site-playground/schema/WebsitePlaygroundSchema";
-import { readWebsiteDiscoveryFn } from "~web/site-playground/fn/readWebsiteDiscoveryFn";
-import { websiteDiscoverySlots } from "~web/site-playground/constant/websiteDiscoverySlots";
-import { readWebsiteLineBindingFn } from "~web/site-playground/fn/readWebsiteLineBindingFn";
-import { readWebsiteSpaceFn } from "~web/site-playground/fn/readWebsiteSpaceFn";
-import { websiteBoardSlots } from "~web/site-playground/constant/websiteBoardSlots";
-import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
+import { readArtworkMaterialFn } from "../../../../@game/src/artwork-material/fn/readArtworkMaterialFn.ts";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
+import site from "../../../site.json" with { type: "json" };
 
 const readItemPreviewFn = (
-	item: ItemSchema.Type,
+	item: ItemSchema.Type | undefined,
 	materials: readonly MaterialSchema.Type[],
-): NonNullable<WebsitePlaygroundSchema.Type["production"]>["item"] | undefined => {
+): WebsitePlaygroundSchema.Type["production"]["item"] | undefined => {
+	if (item === undefined) return undefined;
 	const material = readArtworkMaterialFn({
 		materials,
 		uid: item.artwork.materialUid,
 	});
 	if (material === undefined) return undefined;
 	return {
+		uid: item.uid,
 		description: item.description,
 		artwork: {
 			artworkUid: material.artworkUid,
@@ -34,51 +30,49 @@ export const readWebsitePlaygroundFn = ({
 	pack,
 	packUrl,
 	packHash,
-	images,
+	bindings,
 }: {
 	readonly pack: GamePackSchema.Type;
 	readonly packUrl: string;
 	readonly packHash: string;
-	readonly images: WebsiteImagesSchema.Type;
-}): WebsitePlaygroundSchema.Type => {
-	const binding = readWebsiteLineBindingFn(pack.config);
-	const owner = binding === undefined ? undefined : pack.config.items[binding.itemUid];
-	const productionPreview =
-		owner === undefined ? undefined : readItemPreviewFn(owner, pack.config.materials);
-	const boards: WebsitePlaygroundSchema.Type["boards"] = {};
-	for (const slot of websiteBoardSlots) {
-		const space = readWebsiteSpaceFn(pack.config, slot);
-		if (space !== undefined) boards[slot] = space.uid;
-	}
-	const discoveries: WebsitePlaygroundSchema.Type["discoveries"] = {};
-	for (const slot of websiteDiscoverySlots) {
-		const item = readWebsiteDiscoveryFn(pack.config, slot);
-		if (item === undefined) continue;
-		const preview = readItemPreviewFn(item, pack.config.materials);
-		if (preview !== undefined) discoveries[slot] = preview;
-	}
+	readonly bindings: typeof site;
+}) => {
+	const binding = bindings.production;
+	const space = pack.config.spaces.find(({ uid }) => uid === binding.boardUid);
+	const owner = pack.config.items[binding.itemUid];
+	const line = owner?.production?.lines.find(({ uid }) => uid === binding.startProductionUid);
 	return {
 		projectId: pack.projectId,
 		packUrl,
 		packHash,
-		images,
-		resources: Object.fromEntries(
-			pack.resources.map(
-				(resource) =>
-					[
-						resource.uid,
-						readWebsitePackResourceUrlFn(packUrl, resource),
-					] as const,
-			),
+		images: Object.fromEntries(
+			Object.entries(bindings.images).map(([role, uid]) => [
+				role,
+				pack.resources.some(
+					(resource) =>
+						resource.uid === uid &&
+						(resource.type === "image" || resource.type === "artwork"),
+				)
+					? uid
+					: undefined,
+			]),
 		),
-		boards,
-		discoveries,
+		boards: Object.fromEntries(
+			Object.entries(bindings.boards).map(([slot, uid]) => [
+				slot,
+				pack.config.spaces.some((space) => space.uid === uid) ? uid : undefined,
+			]),
+		),
+		discoveries: bindings.discoveries.map((uid) =>
+			readItemPreviewFn(pack.config.items[uid], pack.config.materials),
+		),
 		production:
-			binding === undefined || productionPreview === undefined
+			line === undefined ||
+			space?.board.filter(({ itemUid }) => itemUid === binding.itemUid).length !== 1
 				? undefined
 				: {
 						...binding,
-						item: productionPreview,
+						item: readItemPreviewFn(owner, pack.config.materials),
 					},
 	};
 };

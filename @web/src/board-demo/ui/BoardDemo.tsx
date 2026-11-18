@@ -4,8 +4,6 @@ import { useNearViewportAdmission } from "~/viewport/ui/useNearViewportAdmission
 import { CatchBoundary } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import type { websiteBoardSlots as WebsiteBoardSlot } from "~web/site-playground/constant/websiteBoardSlots";
-import { websitePlayground } from "~web/site-playground/config/websitePlayground";
-import { readWebsiteBindingIssueFn } from "~web/site-playground/fn/readWebsiteBindingIssueFn";
 
 const LiveBoard = lazy(() => import("~web/board-demo/ui/LiveBoard"));
 
@@ -33,10 +31,6 @@ export function BoardDemo({
 }) {
 	const desktop = useDesktopViewport();
 	const { hostRef, admitted } = useNearViewportAdmission(desktop);
-	const issue = readWebsiteBindingIssueFn(websitePlayground, {
-		kind: "board",
-		slot: demo,
-	});
 	let content = (
 		<div
 			className="absolute inset-0 grid place-content-center bg-media text-paper"
@@ -45,20 +39,7 @@ export function BoardDemo({
 			The world is waking up…
 		</div>
 	);
-	if (issue !== undefined)
-		content = (
-			<div
-				className="absolute inset-0"
-				data-nosnippet=""
-			>
-				<FailureScreen
-					dataUi="WebsiteBindingIssue"
-					title="This world could not open"
-					description="The preview could not be prepared. Please try again later."
-				/>
-			</div>
-		);
-	else if (admitted && desktop)
+	if (admitted && desktop)
 		content = (
 			<CatchBoundary
 				getResetKey={() => demo}

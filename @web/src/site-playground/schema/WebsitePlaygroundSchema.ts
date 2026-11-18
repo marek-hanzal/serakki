@@ -1,14 +1,13 @@
-import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
-import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
+import { OpaqueIdSchema } from "../../../../@game/src/game-value/schema/OpaqueIdSchema.ts";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
-import { DescriptionSchema } from "~/game-value/schema/DescriptionSchema";
-import { ArtworkSchema } from "~/item-definition/schema/ArtworkSchema";
-import { WebsiteImagesSchema } from "~web/site-playground/schema/WebsiteImagesSchema";
-import { websiteBoardSlots } from "~web/site-playground/constant/websiteBoardSlots";
-import { websiteDiscoverySlots } from "~web/site-playground/constant/websiteDiscoverySlots";
+import { IdSchema } from "../../../../@game/src/game-value/schema/IdSchema.ts";
+import { DescriptionSchema } from "../../../../@game/src/game-value/schema/DescriptionSchema.ts";
+import { ArtworkSchema } from "../../../../@game/src/item-definition/schema/ArtworkSchema.ts";
+import { websiteBoardSlots } from "../constant/websiteBoardSlots.ts";
+import site from "../../../site.json" with { type: "json" };
 
 const itemPreviewSchema = z.strictObject({
+	uid: IdSchema,
 	description: DescriptionSchema.optional(),
 	artwork: z.strictObject({
 		artworkUid: IdSchema.describe("Resolved Artwork resource UID."),
@@ -19,18 +18,15 @@ const itemPreviewSchema = z.strictObject({
 /** Build-derived page metadata; interactive surfaces fetch and admit the complete pack. */
 export const WebsitePlaygroundSchema = z.strictObject({
 	projectId: OpaqueIdSchema,
-	images: WebsiteImagesSchema,
-	resources: z.record(IdKeySchema, z.url()),
-	boards: z.partialRecord(z.enum(websiteBoardSlots), IdSchema),
-	discoveries: z.partialRecord(z.enum(websiteDiscoverySlots), itemPreviewSchema),
-	production: z
-		.strictObject({
-			boardUid: IdSchema,
-			itemUid: IdSchema,
-			startProductionUid: IdSchema,
-			item: itemPreviewSchema,
-		})
-		.optional(),
+	images: z.record(z.enum(Object.keys(site.images)), IdSchema),
+	boards: z.record(z.enum(websiteBoardSlots), IdSchema),
+	discoveries: z.array(itemPreviewSchema),
+	production: z.strictObject({
+		boardUid: IdSchema,
+		itemUid: IdSchema,
+		startProductionUid: IdSchema,
+		item: itemPreviewSchema,
+	}),
 	packUrl: z.url(),
 	packHash: z.string().regex(/^[a-f0-9]{64}$/),
 });
