@@ -4,7 +4,8 @@ import { parseGameDiagnosticLogLineFn } from "~/game-incident/fn/parseGameDiagno
 import { readGameDiagnosticSessionFn } from "~/game-incident/fn/readGameDiagnosticSessionFn";
 import { type GameDiagnosticLogRecord } from "~/game-incident/type/GameDiagnosticLogRecord";
 import { type GameDiagnosticSourceIssue } from "~/game-incident/type/GameDiagnosticSourceIssue";
-import { DiagnosticLogFiles, DiagnosticLogMaxArchives } from "~shared/DiagnosticLogMetadata";
+import { DiagnosticLogFiles } from "~/application-diagnostics/constant/DiagnosticLogFiles";
+import { DiagnosticLogMaxArchives } from "~/application-diagnostics/constant/DiagnosticLogMaxArchives";
 const readDiagnosticLogPathsFx = Effect.fn("readDiagnosticLogPathsFx")(function* (input: string) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const info = yield* fileSystem

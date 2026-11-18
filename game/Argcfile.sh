@@ -1233,7 +1233,6 @@ lint() {
 dc() {
 	if [[ "$#" == 0 ]]; then
 		set -- src main preload utility contract builder test *.config.ts
-		if [[ -d ../shared ]]; then set -- "$@" ../shared; fi
 	fi
 	./node_modules/.bin/depcruise --config .dependency-cruiser.cjs --output-type err-long "$@"
 }

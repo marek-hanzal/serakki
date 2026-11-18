@@ -1,6 +1,6 @@
 import { Effect, FileSystem } from "effect";
 import { join } from "node:path";
-import { GameIncidentFiles } from "~shared/GameIncidentMetadata";
+import { GameIncidentFiles } from "~/game-incident/constant/GameIncidentFiles";
 import type { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
 
 /** Copies one complete publication before text projection or replay admission. */

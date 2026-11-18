@@ -1,4 +1,4 @@
-/** Canonical diagnostic file layout and rotation limits, shared by every host. */
+/** Canonical diagnostic file layout used by every Game host. */
 export const DiagnosticLogFiles = {
 	directory: "diagnostics",
 	localApplication: "application.md",
@@ -7,5 +7,3 @@ export const DiagnosticLogFiles = {
 	lastGame: "last-game.json",
 	session: "support.jsonl",
 } as const;
-export const DiagnosticLogMaxBytes = 5 * 1_024 * 1_024;
-export const DiagnosticLogMaxArchives = 4;

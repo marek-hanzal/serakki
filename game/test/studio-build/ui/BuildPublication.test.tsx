@@ -13,7 +13,7 @@ import { BuildCommandAtoms } from "~/studio-build/atom/BuildCommandAtoms";
 import { refreshStudioProjectFx } from "~/authoring-session/fx/refreshStudioProjectFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 import type { saveStudioBuildFx } from "~/studio-build/fx/saveStudioBuildFx";
 

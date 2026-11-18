@@ -13,7 +13,7 @@ import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, expect, vi } from "vitest";
 
 import { routeTree } from "~/_route";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import type { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
 import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";

@@ -55,7 +55,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `game-view` | Semantic Board/Detail values and bounded cosmetic hints projected inside the Worker | [`src/game-view/schema/GameViewSchema.ts`](../../../game/src/game-view/schema/GameViewSchema.ts) |
 | `playable-game` | Package-independent Worker client, host pause binding and static resource URLs | [`src/playable-game/type/PlayableGame.ts`](../../../game/src/playable-game/type/PlayableGame.ts) |
 | `installed-game` | Directory/save bootstrap, scoped resource URLs, diagnostics and finalization | [`src/installed-game/fx/createGameEngineResourceServiceFx.ts`](../../../game/src/installed-game/fx/createGameEngineResourceServiceFx.ts) |
-| `game-incident` | Session diagnostics, failed-session model and text rendering | [`src/game-incident/fx/installGameDiagnosticsFx.ts`](../../../game/src/game-incident/fx/installGameDiagnosticsFx.ts) |
+| `game-incident` | Incident file layout, session diagnostics, failed-session model and text rendering | [`src/game-incident/fx/installGameDiagnosticsFx.ts`](../../../game/src/game-incident/fx/installGameDiagnosticsFx.ts) |
 | `game-start` | Authored startup value; C++ construction owns atomic world initialization | [`StartSchema`](../../../game/src/game-start/schema/StartSchema.ts), [`core map`](../../../engine/README.md) |
 | `runtime-identity` | Runtime numeric value contracts and opaque host tokens; C++ issues gameplay identities outside rollback | [`RuntimeIdSchema`](../../../game/src/runtime-identity/schema/RuntimeIdSchema.ts), [`RuntimeIdentityFx`](../../../game/src/runtime-identity/context/RuntimeIdentityFx.ts) |
 | `item-revision` | Opaque Item revision value; C++ admits stale writes | [`RevisionSchema`](../../../game/src/item-revision/schema/RevisionSchema.ts) |
@@ -114,7 +114,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `game-config-diagnostic` | Provenance-aware validation diagnostics | [`GameDiagnosticsSchema`](../../../game/src/game-config-diagnostic/schema/GameDiagnosticsSchema.ts) |
 | `game-config-validation` | Completed-config semantic validation | [`src/game-config-validation/fx/validateGameConfigFx.ts`](../../../game/src/game-config-validation/fx/validateGameConfigFx.ts) |
 | `game-config-compiler` | Complete-project admission and blocking gate | [`src/game-config-compiler/fx/compileGameDirectoryFx.ts`](../../../game/src/game-config-compiler/fx/compileGameDirectoryFx.ts) |
-| `application-version` | Serakki writer provenance and major-only admission | [`src/application-version/fn/readSerakkiVersionIncompatibilityFn.ts`](../../../game/src/application-version/fn/readSerakkiVersionIncompatibilityFn.ts) |
+| `application-version` | Serakki application version, writer provenance and major-only admission | [`SerakkiAppVersion`](../../../game/src/application-version/constant/SerakkiAppVersion.ts), [`readSerakkiVersionIncompatibilityFn`](../../../game/src/application-version/fn/readSerakkiVersionIncompatibilityFn.ts) |
 | `game-version` | Project-owned gameplay compatibility | [`src/game-version/schema/VersionSchema.ts`](../../../game/src/game-version/schema/VersionSchema.ts) |
 | `filesystem-write` | Shared Node-only lock, path validation and file writes | [`src/filesystem-write/fx/createFilesystemWriteFx.ts`](../../../game/src/filesystem-write/fx/createFilesystemWriteFx.ts) |
 | `game-build` | Compiled pack, flat media output and incremental file publication | [`src/game-build/fx/buildGameDirectoryFx.ts`](../../../game/src/game-build/fx/buildGameDirectoryFx.ts) |
@@ -178,7 +178,7 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | `web-deployment` | Repository-only compilation and exact output admission; Terraform owns placement and remote lifecycle | [`prepareWebDeploymentFx`](../../../web/src/web-deployment/fx/prepareWebDeploymentFx.ts), [`WebDeploymentSchema`](../../../web/src/web-deployment/schema/WebDeploymentSchema.ts) |
 | `site-home` | Public landing composition and isolated demo frames | [`src/site-home/README.md`](../../../web/src/site-home/README.md) |
 | `site-build` | Authored website preparation, metadata and media staging for the one root build | [`prepareWebsiteFx`](../../../web/src/site-build/fx/prepareWebsiteFx.ts) |
-| `application-diagnostics` | Shared failure extraction, bounded formatting and transport | [`src/application-diagnostics/fn/formatApplicationDiagnosticTextFn.ts`](../../../game/src/application-diagnostics/fn/formatApplicationDiagnosticTextFn.ts) |
+| `application-diagnostics` | Diagnostic file layout and rotation limits, failure extraction, bounded formatting and transport | [`DiagnosticLogFiles`](../../../game/src/application-diagnostics/constant/DiagnosticLogFiles.ts), [`formatApplicationDiagnosticTextFn`](../../../game/src/application-diagnostics/fn/formatApplicationDiagnosticTextFn.ts) |
 | `application-runtime` | Renderer ManagedRuntime, Atom bridge and native lifecycle | [`src/application-runtime/service/RendererRuntime.ts`](../../../game/src/application-runtime/service/RendererRuntime.ts) |
 | `platform-identity` | Optional descriptive storefront identity; native SDK lifetime stays in Electron, website demos have no provider; no account, entitlement or save authority | [`PlatformIdentity`](../../../game/src/platform-identity/service/PlatformIdentity.ts), [`native Steam owner`](../../../game/main/createSteamPlatformFx.ts) |
 | `platform-overlay` | Optional real storefront overlay availability and friends/store/community commands; native activation uses existing Game Menu pause, no engine/account authority | [`PlatformOverlay`](../../../game/src/platform-overlay/service/PlatformOverlay.ts), [`native Steam owner`](../../../game/main/createSteamPlatformFx.ts), [`Metal surface`](../../../game/main/attachSteamOverlaySurfaceFx.ts) |
@@ -200,6 +200,5 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | `electron/main` | Native window, local backend composition and privileged IPC authority | [`electron/main/electronMainFx.ts`](../../../game/main/electronMainFx.ts) |
 | `electron/preload` | Transport-only context bridge | [`electron/preload/index.ts`](../../../game/preload/index.ts) |
 | `electron/main/security` | Trusted URL, frame and renderer admission | [`electron/main/security`](../../../game/main/security) |
-| `shared` | Immutable cross-process metadata and hard limits | [`shared`](../../../shared) |
 | `project/serakki` | Bundled portable game project | [`project/serakki`](../../../project/serakki) |
 | `test` | Focused regression proofs mirroring production owners | [`test`](../../../game/test) |

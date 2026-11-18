@@ -3,7 +3,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, Layer } from "effect";
 import { Command } from "effect/cli";
 import { createNativeEngineImageLayer } from "~/engine-worker/layer/createNativeEngineImageLayer";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { GameDirectoryCommand } from "./GameDirectoryCommand";
 
 const addonPathFx = Effect.try(() => {

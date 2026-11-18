@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { DiagnosticLogFiles } from "~shared/DiagnosticLogMetadata";
+import { DiagnosticLogFiles } from "~/application-diagnostics/constant/DiagnosticLogFiles";
 import type { SerakkiUserDataPaths } from "~/application-data/type/SerakkiUserDataPaths";
 
 /** Resolves every Serakki-owned namespace directly below the supplied data root. */

@@ -7,7 +7,7 @@ import { arch, release } from "node:os";
 import { basename, dirname, join } from "node:path";
 
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import type { FilesystemGameSaveFiles } from "~/game-persistence/service/FilesystemGameSaveFiles";
 import type { NativeClientAdmission } from "~electron/main/security/NativeClientAdmission";

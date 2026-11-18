@@ -1,4 +1,4 @@
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import type { SerakkiSaveSchema } from "~/game-persistence/schema/SerakkiSaveSchema";
 import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import type { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";

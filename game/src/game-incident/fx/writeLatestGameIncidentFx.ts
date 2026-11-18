@@ -2,7 +2,7 @@ import { Effect, FileSystem } from "effect";
 import { basename, join } from "node:path";
 
 import type { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
-import { GameIncidentFiles } from "~shared/GameIncidentMetadata";
+import { GameIncidentFiles } from "~/game-incident/constant/GameIncidentFiles";
 import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";
 import { redactDiagnosticPathsFn } from "~/application-diagnostics/fn/redactDiagnosticPathsFn";
 

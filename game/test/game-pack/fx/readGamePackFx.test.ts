@@ -1,5 +1,5 @@
 import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
 import { describe, expect, it, onTestFinished, vi } from "vitest";

@@ -41,7 +41,7 @@ import {
 	testGameDirectoryConfig,
 } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { installTestPngDecoder } from "~test/game-directory-support/fn/createTestPngBytes";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 
 const encodeJsonFn = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
 

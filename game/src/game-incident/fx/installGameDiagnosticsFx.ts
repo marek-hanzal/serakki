@@ -1,6 +1,6 @@
 import { Clock, Effect } from "effect";
 import { match, P } from "ts-pattern";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";

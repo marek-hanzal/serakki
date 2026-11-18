@@ -2,7 +2,7 @@ import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { Deferred, Effect, Exit, Scope } from "effect";
 import { routeTree } from "~/_route";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { bootstrapRendererControlledCloseFx } from "~/application-runtime/fx/bootstrapRendererControlledCloseFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";

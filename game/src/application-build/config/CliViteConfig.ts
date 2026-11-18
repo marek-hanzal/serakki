@@ -8,12 +8,6 @@ export default defineConfig({
 	plugins: [
 		nodeImageAssetsPlugin(),
 	],
-	resolve: {
-		alias: {
-			...StandaloneNodeViteConfig.resolve.alias,
-			"~shared": fileURLToPath(new URL("../../../../shared", import.meta.url)),
-		},
-	},
 	build: {
 		...StandaloneNodeViteConfig.build,
 		ssr: fileURLToPath(new URL("../../serakki-cli/serakki.ts", import.meta.url)),

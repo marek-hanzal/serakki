@@ -9,8 +9,7 @@
 		"../game/preload",
 		"../game/utility",
 		"../game/contract",
-		"../web/src",
-		"../shared"
+		"../web/src"
 	],
 	"ignore": [
 		"**/*.test.ts",

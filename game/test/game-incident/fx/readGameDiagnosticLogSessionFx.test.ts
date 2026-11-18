@@ -6,7 +6,8 @@ import { it } from "@effect/vitest";
 import { Effect, Exit, FileSystem } from "effect";
 import { expect } from "vitest";
 import { readGameDiagnosticLogSessionFx } from "~/game-incident/fx/readGameDiagnosticLogSessionFx";
-import { DiagnosticLogFiles, DiagnosticLogMaxArchives } from "~shared/DiagnosticLogMetadata";
+import { DiagnosticLogFiles } from "~/application-diagnostics/constant/DiagnosticLogFiles";
+import { DiagnosticLogMaxArchives } from "~/application-diagnostics/constant/DiagnosticLogMaxArchives";
 
 const sessionLines = (sessionId: string) =>
 	[

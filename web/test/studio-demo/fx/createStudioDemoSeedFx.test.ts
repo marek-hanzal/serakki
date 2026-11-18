@@ -9,7 +9,7 @@ import {
 	StudioTestUids,
 	studioTestConfig,
 } from "~test/project-authoring/support/studioTestPayload";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 
 const readPackFx = vi.hoisted(() => vi.fn());
 vi.mock("~/game-pack/fx/readGamePackFx", () => ({

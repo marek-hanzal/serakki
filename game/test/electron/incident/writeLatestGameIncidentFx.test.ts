@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Cause, Effect, Exit, FileSystem, PlatformError } from "effect";
 
-import { GameIncidentFiles } from "~shared/GameIncidentMetadata";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { GameIncidentFiles } from "~/game-incident/constant/GameIncidentFiles";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { readGameIncidentFx } from "~/game-incident/fx/readGameIncidentFx";
 import { readGameIncidentTextFx } from "~/game-incident/fx/readGameIncidentTextFx";
 import { writeLatestGameIncidentFx } from "~/game-incident/fx/writeLatestGameIncidentFx";

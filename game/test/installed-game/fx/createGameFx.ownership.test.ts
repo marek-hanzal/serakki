@@ -25,7 +25,7 @@ import { createGameFx } from "~/installed-game/fx/createGameFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 
 let transportScope: Scope.Closeable;
 beforeEach(async () => {

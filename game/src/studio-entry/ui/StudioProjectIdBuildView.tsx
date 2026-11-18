@@ -8,7 +8,7 @@ import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioBuildRepository } from "~/studio-build/service/StudioBuildRepository";
 import { Download, PackagePlus, RotateCcw } from "lucide-react";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { StudioHistoryBackButton } from "~/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionNavigation } from "~/authoring-shell/ui/StudioSectionNavigation";

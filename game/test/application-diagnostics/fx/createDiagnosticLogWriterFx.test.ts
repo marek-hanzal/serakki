@@ -1,7 +1,7 @@
 import { Effect, Exit } from "effect";
 import { expect, it } from "vitest";
 import { createDiagnosticLogWriterFx } from "~/application-diagnostics/fx/createDiagnosticLogWriterFx";
-import { DiagnosticLogFiles } from "~shared/DiagnosticLogMetadata";
+import { DiagnosticLogFiles } from "~/application-diagnostics/constant/DiagnosticLogFiles";
 
 it("retains redacted local fatal evidence when the support destination fails", () => {
 	const files = new Map<string, string>();

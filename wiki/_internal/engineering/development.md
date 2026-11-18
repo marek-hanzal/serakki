@@ -200,8 +200,8 @@ for engine hot paths locally. [Game Biome config](../../../game/biome.json)
 
 `argc game test --project platform` selects native-boundary TS tests owned by
 `game/vitest.config.ts`. The default test run includes all projects once.
-`argc tools jscpd` checks duplicate code across Game, Web and the shared build
-contracts with the same rules used by `argc check`.
+`argc tools jscpd` checks duplicate code across Game and Web with the same rules
+used by `argc check`.
 Static `import … from` declarations are excluded from clone detection: repeated dependency
 syntax is not shared behavior, and does not justify forwarding modules or import reshuffling.
 

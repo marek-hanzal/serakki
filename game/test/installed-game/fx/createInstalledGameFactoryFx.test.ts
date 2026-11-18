@@ -24,7 +24,7 @@ import {
 	GameDirectoryTestUids as U,
 	testGameDirectoryConfig,
 } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { installTestPngDecoder } from "~test/game-directory-support/fn/createTestPngBytes";
 import { createHarness } from "~test/installed-game/service/GameEngineResourceFx.test/fixture";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";

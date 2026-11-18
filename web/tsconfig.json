@@ -32,9 +32,6 @@
 			"~electron/*": [
 				"../game/*"
 			],
-			"~shared/*": [
-				"../shared/*"
-			],
 			"~web/*": [
 				"./src/*"
 			],

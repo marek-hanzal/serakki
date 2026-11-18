@@ -40,7 +40,7 @@ import { KnowledgeInputSchema } from "~/authoring-mcp/schema/KnowledgeInputSchem
 import { KnowledgeSearchInputSchema } from "~/authoring-mcp/schema/KnowledgeSearchInputSchema";
 import { createKnowledgeFx } from "~/authoring-mcp/fx/createKnowledgeFx";
 
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 
 import type { OwnedStudioProjectRepository } from "~/project-authoring/type/OwnedStudioProjectRepository";
 import { IdSchema } from "~/game-value/schema/IdSchema";

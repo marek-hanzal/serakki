@@ -20,9 +20,6 @@
 			"~electron/*": [
 				"../game/*"
 			],
-			"~shared/*": [
-				"../shared/*"
-			],
 			"~test/*": [
 				"../game/test/*"
 			],

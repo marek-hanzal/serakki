@@ -206,7 +206,7 @@ dc() {
 	./node_modules/.bin/depcruise --config .dependency-cruiser.cjs --output-type err-long "$@"
 }
 
-# @cmd Check duplicate code across source, Electron and shared build contracts
+# @cmd Check duplicate code across Game and Web
 jscpd() {
 	command jscpd --config jscpd.json
 }

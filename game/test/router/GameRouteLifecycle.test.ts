@@ -17,7 +17,7 @@ import { applyCheatAvailabilityFx } from "~/application-settings/fx/applyCheatAv
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import {

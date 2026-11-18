@@ -8,7 +8,7 @@ import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentS
 import { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { startTestConfig } from "~test/game-start/support/startTestConfig";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 
 it("archives the exact terminal capture and settles its write before the host receipt, then records one end", async () => {
 	const scope = Effect.runSync(Scope.make());

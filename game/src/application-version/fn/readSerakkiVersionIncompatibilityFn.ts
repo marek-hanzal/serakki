@@ -1,4 +1,4 @@
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { SerakkiVersionIncompatibleError } from "~/application-version/error/SerakkiVersionIncompatibleError";
 import type { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
 

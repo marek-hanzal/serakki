@@ -3,7 +3,7 @@ import { match } from "ts-pattern";
 import { CliError, Command, Flag } from "effect/cli";
 import { Clock, Console, Effect, FileSystem, Option } from "effect";
 
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { readGameIncidentFx } from "~/game-incident/fx/readGameIncidentFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";

@@ -1,7 +1,7 @@
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { Cause, Effect, Exit } from "effect";
 import { expect, it, vi } from "vitest";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { prepareGameEntryFx } from "~/game-onboarding/fx/prepareGameEntryFx";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";

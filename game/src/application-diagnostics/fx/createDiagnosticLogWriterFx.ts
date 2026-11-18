@@ -5,7 +5,7 @@ import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/Di
 import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
 import { DiagnosticLastGameSchema } from "~/application-diagnostics/schema/DiagnosticLastGameSchema";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
-import { DiagnosticLogFiles } from "~shared/DiagnosticLogMetadata";
+import { DiagnosticLogFiles } from "~/application-diagnostics/constant/DiagnosticLogFiles";
 import { redactDiagnosticPathsFn } from "~/application-diagnostics/fn/redactDiagnosticPathsFn";
 
 const sensitiveDiagnosticKeys = new Set([

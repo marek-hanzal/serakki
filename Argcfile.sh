@@ -91,7 +91,7 @@ module_source_command() {
 	local command="$1" root="${engine_dir%/engine}" filter path
 	shift
 	if [[ -z "${argc_filters+x}" ]]; then
-		game "$command" "$@" . "$root/shared" && web "$command" "$@" && tools "$command" "$@"
+		game "$command" "$@" && web "$command" "$@" && tools "$command" "$@"
 		return $?
 	fi
 	local -a game_paths=() web_paths=() tools_paths=()
@@ -99,8 +99,8 @@ module_source_command() {
 		path=$(engine_input_path "$filter") || return $?
 		if [[ -e "$path" ]]; then path=$(realpath "$path") || return $?; fi
 		case "$path" in
-			"$root") game_paths+=(. "$root/shared"); web_paths+=(.); tools_paths+=(.) ;;
-			"$root/game" | "$root/game/"* | "$root/shared" | "$root/shared/"*) game_paths+=("$path") ;;
+			"$root") game_paths+=(.); web_paths+=(.); tools_paths+=(.) ;;
+			"$root/game" | "$root/game/"*) game_paths+=("$path") ;;
 			"$root/web" | "$root/web/"*) web_paths+=("$path") ;;
 			"$root/tools" | "$root/tools/"* | "$root/infra/"*.json) tools_paths+=("$path") ;;
 			"$root/infra" | "$root/infra/"*)

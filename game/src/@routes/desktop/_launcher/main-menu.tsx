@@ -8,7 +8,7 @@ import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { useGames } from "~/game-selector/ui/useGames";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";

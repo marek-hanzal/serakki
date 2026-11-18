@@ -15,7 +15,6 @@ const formatStackFn = (stack: string): readonly string[] => {
 		(line) =>
 			line.includes("/src/") ||
 			line.includes("/electron/") ||
-			line.includes("/shared/") ||
 			line.includes(".out/desktop/build"),
 	);
 	const retained = serakkiFrames.length === 0 ? frames.slice(0, 4) : serakkiFrames.slice(0, 8);

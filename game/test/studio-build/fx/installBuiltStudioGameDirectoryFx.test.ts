@@ -4,7 +4,7 @@ import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectorySto
 import { Effect, SubscriptionRef } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
 import { installBuiltStudioGameDirectoryFx } from "~/studio-build/fx/installBuiltStudioGameDirectoryFx";

@@ -1,4 +1,4 @@
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import type { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";

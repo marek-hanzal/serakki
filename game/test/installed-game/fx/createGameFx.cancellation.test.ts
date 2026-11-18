@@ -18,7 +18,7 @@ import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGame
 import { createGameFx } from "~/installed-game/fx/createGameFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 it.effect(

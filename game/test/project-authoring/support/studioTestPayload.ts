@@ -4,7 +4,7 @@ import {
 	createTestAvifBytes,
 } from "~/../test/game-directory-support/fn/createTestAvifBytes";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 

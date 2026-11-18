@@ -11,7 +11,7 @@ import { ProjectCommand } from "~/serakki-cli/command/ProjectCommand";
 import { ReplayCommand } from "~/serakki-cli/command/ReplayCommand";
 import { SchemaCommand } from "~/serakki-cli/command/SchemaCommand";
 import { ValidateCommand } from "~/serakki-cli/command/ValidateCommand";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { createNativeEngineImageLayer } from "~/engine-worker/layer/createNativeEngineImageLayer";
 import { Layer } from "effect";
 import { dirname, join } from "node:path";

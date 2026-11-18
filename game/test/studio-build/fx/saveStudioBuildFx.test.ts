@@ -3,7 +3,7 @@ import { StudioTestUids as U } from "~test/project-authoring/support/studioTestP
 import { createHash } from "node:crypto";
 import { optimizeGameConfigFn } from "~/game-config/fn/optimizeGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { Effect } from "effect";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";

@@ -20,9 +20,6 @@
 			"~electron/*": [
 				"./*"
 			],
-			"~shared/*": [
-				"../shared/*"
-			],
 			"~test/*": [
 				"./test/*"
 			],

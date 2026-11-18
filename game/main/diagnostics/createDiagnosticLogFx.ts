@@ -11,12 +11,10 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { isMatching } from "ts-pattern";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import {
-	DiagnosticLogFiles,
-	DiagnosticLogMaxBytes,
-	DiagnosticLogMaxArchives,
-} from "~shared/DiagnosticLogMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { DiagnosticLogFiles } from "~/application-diagnostics/constant/DiagnosticLogFiles";
+import { DiagnosticLogMaxBytes } from "~/application-diagnostics/constant/DiagnosticLogMaxBytes";
+import { DiagnosticLogMaxArchives } from "~/application-diagnostics/constant/DiagnosticLogMaxArchives";
 import { DiagnosticLastGameSchema } from "~/application-diagnostics/schema/DiagnosticLastGameSchema";
 import { createDiagnosticLogWriterFx } from "~/application-diagnostics/fx/createDiagnosticLogWriterFx";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";

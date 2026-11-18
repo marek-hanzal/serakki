@@ -92,7 +92,6 @@ const sourceDirectories = [
 	"web/src",
 	"web/test",
 	"tools/src",
-	"shared",
 	"infra",
 	"tools/press",
 ];
@@ -119,7 +118,7 @@ const isImportMetaUrlFn = (node: ts.Node | undefined) =>
 	node.name.text === "url";
 
 const isRepoSpecifierFn = (name: string) =>
-	/^(?:[.]\.?\/|\/|~(?:electron|shared|test|web|tools)?\/|~(?:game|web)-route-tree$)/u.test(name);
+	/^(?:[.]\.?\/|\/|~(?:electron|test|web|tools)?\/|~(?:game|web)-route-tree$)/u.test(name);
 
 const isCodeSpecifierFn = (name: string) =>
 	!/[.][^/.]+$/u.test(name) || sourceExtensions.some((extension) => name.endsWith(extension));

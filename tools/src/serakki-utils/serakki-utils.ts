@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import { Command } from "effect/cli";
 
 import { RepositoryCommand } from "~tools/serakki-utils/command/RepositoryCommand";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 
 const SerakkiUtilsCommand = Command.make("serakki-utils").pipe(
 	Command.withSubcommands([

@@ -2,7 +2,7 @@ import { CliError, Command, Flag } from "effect/cli";
 import { Console, Effect, FileSystem, Option } from "effect";
 import { join } from "node:path";
 
-import { GameIncidentFiles } from "~shared/GameIncidentMetadata";
+import { GameIncidentFiles } from "~/game-incident/constant/GameIncidentFiles";
 import { formatGameDiagnosticSessionTextFn } from "~/game-incident/fn/formatGameDiagnosticSessionTextFn";
 import { readGameDiagnosticTextSectionFn } from "~/game-incident/fn/readGameDiagnosticTextSectionFn";
 import { readGameDiagnosticLogSessionFx } from "~/game-incident/fx/readGameDiagnosticLogSessionFx";

@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 
 it("pins one storage for default catalog mutations and their recovery reads despite caller replacement", async () => {
 	const file: GameDirectoryFileSchema.Type = {
