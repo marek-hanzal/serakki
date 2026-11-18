@@ -311,16 +311,20 @@ namespace {
         static_cast<void>(
             query(*engine, "studio.productionStatus", {{"ownerItemId", item.at("id")}})
         );
+        const auto other = instance(initial, 3).at("id");
+        const auto filtered = instance(initial, 2).at("id");
         const auto instances = query(
                                    *engine,
                                    "studio.instances",
-                                   {{"itemIds", Fixture::array({item.at("id"), 900})}}
+                                   {{"itemIds", Fixture::array({900, other, item.at("id"), other, 800, filtered, 900})},
+                                    {"itemUids", Fixture::array({1, 3})}}
         ).at("value");
+        const auto &rows = instances.at("instances");
         require(
-            instances.at("instances").front().at("schedule") == item.at("schedule") &&
-                instances.at("missingItemIds") == Fixture::array({900}),
-            "Direct instances reads lost exact saved timer membership/phase or requested "
-            "missing IDs."
+            rows.size() == 2 && rows.front().at("itemId") == item.at("id") && rows.back().at("itemId") == other &&
+                rows.front().at("schedule") == item.at("schedule") &&
+                instances.at("missingItemIds") == Fixture::array({900, 800}),
+            "Filtered instances lost World order, timer phase or distinct missing IDs in request order."
         );
         static_cast<void>(query(
             *engine,

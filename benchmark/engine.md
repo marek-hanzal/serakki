@@ -167,6 +167,23 @@ V doplňkovém měření jsme v každém ze 16 procesů načetli obě verze a st
 
 Všech devět checkpointů dalo před a po změně bajtově shodný `snapshot()`, `checkpoint.save` i odpověď `studio.inspectState`. Ověřili jsme také vynechané pole proti explicitnímu `{}` a přímo v bajtech pořadí klíčů. ID do 4 294 967 294 byla číselně vzestupně, ID od 4 294 967 295 v pořadí vložení, včetně 9 007 199 254 740 991. Po smazání a opětovném vložení za běhu se malé ID vrátilo na číselnou pozici a velké ID se přesunulo na konec. Obě verze vrátily shodné bajty ve všech pěti kontrolovaných stavech této sekvence.
 
+## Nativní dotaz `studio.instances` na gameplay-30
+
+Na Apple M3 Max (macOS arm64 27.0.1, Node 26.13.0, LLVM 23.1.5, release s ThinLTO) jsme 18. 11. 2026 porovnali `70b5517ef` s verzí, která vyhledává zadaná ID přes `find_item` a při výběru místnosti čte její seznam. Obě verze obnovily stejný checkpoint s 30 místnostmi, 2 583 Itemy a 30 Joby. SHA-256 vstupu SKB2 byl `0af9ce267274fb48d4021d455e07201187a3c6f3b04cab60ad70bc9049328735`.
+
+Měření zahrnuje celé volání `NativeEngine.query()` od předání připravených bajtů SKB2 po návrat odpovědi v paměti JavaScriptu. Obnova, JS kódování dotazu, dekódování a porovnání odpovědí proběhly mimo stopky. V každém ze 16 procesů jsme střídali verze po blocích 64 dotazů. Každá verze měla pro každý dotaz v procesu 128 zahřívacích a 512 měřených volání, celkem 8 192 měřených volání na verzi a dotaz. Časy jsou **před → po v µs**. Žádné volání nepřekročilo 100 ms.
+
+| Dotaz | Řádky | Odpověď (B) | Průměr | Změna průměru | P50 | P95 | P99 | Maximum |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Jedno živé ID | 1 | 275 | 65,94 → 1,45 | −97,8 % | 65,79 → 1,25 | 75,29 → 1,71 | 86,00 → 4,92 | 340,46 → 145,92 |
+| 64 živých ID napříč světem v opačném pořadí | 64 | 12 006 | 102,87 → 25,30 | −75,4 % | 101,75 → 24,71 | 116,71 → 29,75 | 126,50 → 38,71 | 234,54 → 80,96 |
+| Místnost 1 | 186 | 34 119 | 147,07 → 57,51 | −60,9 % | 146,08 → 56,21 | 163,83 → 66,25 | 175,50 → 74,04 | 295,88 → 209,58 |
+| Celý svět | 2 583 | 477 397 | 804,43 → 800,58 | −0,5 % | 798,12 → 794,50 | 867,50 → 864,33 | 910,50 → 910,62 | 1 049,33 → 2 830,62 |
+
+U všech tří filtrovaných dotazů klesl průměr v každém ze 16 procesů. U celého světa se průměr změnil o −3,85 µs a P99 o +0,12 µs. Nejdelší jednotlivé volání po změně trvalo 2,83 ms.
+
+Šestnáct kombinací filtrů jsme ověřili na původním checkpointu i na checkpointu s obráceným pořadím Itemů. Všech 32 odpovědí bylo bajtově shodných a jejich obsah odpovídal řádkům vybraným nezávisle z checkpointu. Kontrola zahrnula pořadí výsledků, duplicity, 200 požadovaných ID, průnik filtrů a chybějící místnost. `missingItemIds` obsahovalo pouze neexistující Itemy, každé ID jednou v pořadí prvního požadavku. Další čtyři odpovědi se shodly po přesunu Itemu 2 z místnosti 1 do místnosti 376. Přesunutý Item byl v cílové místnosti první podle pořadí Worldu.
+
 ## Jednotlivé běhy a hranice měření
 
 ### Engine benchmark — Apple M3 Max; 16 CPUs; 48 GiB; darwin arm64 27.0.0

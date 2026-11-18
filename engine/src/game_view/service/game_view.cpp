@@ -623,25 +623,19 @@ namespace serakki {
         const WorldRead &read,
         const InstanceFilter &filters
     ) const {
-        const std::unordered_set<Identity> requested(filters.items.begin(), filters.items.end());
-        const std::unordered_set<DefinitionId> definitions(
-            filters.definitions.begin(),
-            filters.definitions.end()
-        );
+        const std::unordered_set<DefinitionId> definitions(filters.definitions.begin(), filters.definitions.end());
         output.object(2);
         output.text("instances");
         const auto offset = output.open_array();
         std::size_t instances = 0;
-        for (auto item = read.first_item(); item.slot != no_slot; item = read.next_item(item)) {
-            const auto id = read.item_id(item);
+        const auto append_matching = [&](ItemHandle item) {
             const auto definition = read.item_definition(item);
-            if ((!requested.empty() && !requested.contains(id)) ||
-                (filters.definition && *filters.definition != definition) ||
-                (!definitions.empty() && !definitions.contains(definition)) ||
-                (filters.space && *filters.space != read.location(item).space))
-                continue;
+            if ((filters.definition && *filters.definition != definition) ||
+                (!definitions.empty() && !definitions.contains(definition))) {
+                return;
+            }
             output.object(5);
-            output.field("itemId", id);
+            output.field("itemId", read.item_id(item));
             output.field("revision", read.revision(item));
             output.field("itemUid", definition);
             output.text("location");
@@ -657,18 +651,55 @@ namespace serakki {
                     output.object(1);
                     output.field("remainingMs", read.timer_remaining(item, ordinal));
                 }
-            } else
+            } else {
                 output.null_value();
+            }
             ++instances;
+        };
+
+        std::vector<Identity> missing;
+        if (!filters.items.empty()) {
+            struct OrderedItem {
+                std::uint64_t order;
+                ItemHandle handle;
+            };
+
+            std::vector<OrderedItem> found;
+            found.reserve(filters.items.size());
+            std::unordered_set<Identity> seen;
+            for (const auto id : filters.items) {
+                if (!seen.insert(id).second) {
+                    continue;
+                }
+                const auto item = read.find_item(id);
+                if (!item) {
+                    missing.push_back(id);
+                } else if (!filters.space || read.location(*item).space == *filters.space) {
+                    found.push_back({read.item_order_key(*item), *item});
+                }
+            }
+            // Rows follow World order. Missing IDs retain their first request position.
+            std::ranges::sort(found, {}, &OrderedItem::order);
+            for (const auto &entry : found) {
+                append_matching(entry.handle);
+            }
+        } else if (filters.space) {
+            if (const auto room = read.find_room(*filters.space)) {
+                for (auto item = read.first_item(*room); item.slot != no_slot; item = read.next_local_item(item)) {
+                    append_matching(item);
+                }
+            }
+        } else {
+            for (auto item = read.first_item(); item.slot != no_slot; item = read.next_item(item)) {
+                append_matching(item);
+            }
         }
         output.close_array(offset, instances);
         output.text("missingItemIds");
-        const auto missing = output.open_array();
-        std::unordered_set<Identity> reported;
-        for (const auto id : filters.items)
-            if (!read.find_item(id) && reported.insert(id).second)
-                output.integer_value(id);
-        output.close_array(missing, reported.size());
+        output.array(missing.size());
+        for (const auto id : missing) {
+            output.integer_value(id);
+        }
     }
 
     void GameView::append_inspection(
