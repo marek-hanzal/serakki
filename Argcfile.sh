@@ -195,7 +195,7 @@ lint_check() {
 dependency_check() {
 	depcruise \
 		src electron shared test \
-		engine/parity-runner.ts engine/benchmark-runner.ts engine/benchmark-kernel.ts \
+		engine/benchmark-runner.ts engine/benchmark-kernel.ts \
 		infra/*.mjs infra/app/*.mjs \
 		electron.vite.config.ts vite.config.ts vitest.config.ts \
 		--output-type err-long
@@ -601,11 +601,8 @@ utils() {
 	run_repo_utils "$@"
 }
 
-# @cmd Run the fixed engine benchmark matrix and replace benchmark/engine.md
-benchmark() {
-	engine-wasm-build || return $?
-	run_repo_utils repository engine-benchmark --repository .
-}
+# @cmd Run the native engine benchmark matrix and replace benchmark/engine.md
+benchmark() { engine-benchmark; }
 
 # @cmd Prepare the pinned compiler and Boost headers for macOS arm64
 # @option --archive <PATH> Reuse this official Boost archive after checksum verification
@@ -688,7 +685,6 @@ engine-native-build() { engine_macos_addon_build "${argc_adapter_only:-0}"; }
 # @cmd Build the current addon and run the explicit native desktop integration project
 engine-desktop-check() {
 	engine-native-build || return $?
-	engine-wasm-build || return $?
 	SERAKKI_ENGINE_DESKTOP_TEST=1 vitest run --no-color --project engine-desktop
 }
 
@@ -770,20 +766,11 @@ CPP
 	"$llvm/bin/ld64.lld" --version
 )
 
-# @cmd Compare native C++ and WASM on the same authored engine parity traces
-engine-parity() {
-	engine-native-build || return $?
-	engine-wasm-build || return $?
-	tsc -p engine/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
-	tsx engine/parity-runner.ts
-}
-
-# @cmd Compare native C++ and WASM on the same frozen benchmark matrix
-# @flag --prepare-only Freeze common inputs and both artifacts without running timings
+# @cmd Measure the native C++ addon on the frozen benchmark matrix
+# @flag --prepare-only Freeze inputs and the native addon without running timings
 # @arg cases~ Optional named scenarios; the full matrix replaces benchmark/engine.md
 engine-benchmark() {
 	engine-native-build || return $?
-	engine-wasm-build || return $?
 	tsc -p engine/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
 	local -a args=()
 	if [[ -n "${argc_prepare_only:-}" ]]; then args+=(--prepare-only); fi
@@ -799,11 +786,10 @@ engine-benchmark() {
 # @option --scenario[ultra-64|ultra-64-conditions] Stress scenario (default ultra-64)
 # @arg addon Path to a prebuilt native addon (default current C++ build)
 engine-profile-prepare() {
-	engine-wasm-build || return $?
 	local addon="${argc_addon:-.out/engine/native/serakki-engine.node}"
 	argc engine-debug-check "$addon.debug.json" || return $?
 	tsc -p engine/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
-	SERAKKI_BENCHMARK_ENGINE_ADDON="$addon" tsx engine/benchmark-runner.ts --native-only --prepare-only "${argc_scenario:-ultra-64}"
+	SERAKKI_BENCHMARK_ENGINE_ADDON="$addon" tsx engine/benchmark-runner.ts --profile "${argc_scenario:-ultra-64}"
 }
 
 # @cmd Run finite C++ Ultra timing, liveness witness, operation clocks or native CPU sampling

@@ -3,7 +3,7 @@ import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { EngineBenchmarkInputSchema } from "./EngineBenchmarkInputSchema";
 import { EngineBenchmarkResultSchema } from "./EngineBenchmarkResultSchema";
 
-/** One finite C++ setup produces the exact continuation resumed by both measured hosts. */
+/** Each timing process restores the exact checkpoint produced by native setup. */
 export const PreparedEngineBenchmarkSchema = EngineBenchmarkInputSchema.extend({
 	checkpoint: CheckpointSchema,
 	metadata: EngineBenchmarkResultSchema.pick({

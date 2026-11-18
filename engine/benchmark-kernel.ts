@@ -2,12 +2,9 @@ import { Skb2 } from "~/engine-worker/constant/Skb2";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
 import { z } from "zod";
 import { match } from "ts-pattern";
-import { NodeEngineWasmUrl } from "~/engine-worker/constant/NodeEngineWasmUrl";
-import { createWasmGameEngineFx } from "~/engine-worker/fx/createWasmGameEngineFx";
 import { loadNativeGameEngineFx } from "~/engine-worker/fx/loadNativeGameEngineFx";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -272,41 +269,10 @@ const profileNativeFx = (
 		};
 	});
 
-const loadBindingFx = (backend: "native" | "wasm") =>
-	Effect.gen(function* () {
-		const at = performance.now();
-		if (backend === "native") {
-			const binding = yield* loadNativeGameEngineFx(process.argv[5]);
-			return {
-				binding,
-				startup: {
-					imageReadMs: 0,
-					wasmCompileModuleMs: 0,
-					nativeModuleLoadMs: performance.now() - at,
-				},
-			};
-		}
-		const bytes = yield* Effect.promise(() =>
-			readFile(process.argv[10] ?? fileURLToPath(new URL(NodeEngineWasmUrl))),
-		);
-		const imageReadMs = performance.now() - at,
-			compileAt = performance.now();
-		const binding = yield* createWasmGameEngineFx(bytes);
-		return {
-			binding,
-			startup: {
-				imageReadMs,
-				wasmCompileModuleMs: performance.now() - compileAt,
-				nativeModuleLoadMs: 0,
-			},
-		};
-	});
 const mode = z
 	.enum([
 		"prepare",
 		"native",
-		"wasm",
-		"parity",
 		"profile",
 	])
 	.parse(process.argv[2]);
@@ -343,17 +309,14 @@ const result = await Effect.runPromise(
 						.parse(process.argv[8] ?? "off"),
 					process.argv[9] === "witness",
 				);
-			const backend = mode === "wasm" ? "wasm" : "native";
-			const loaded = yield* loadBindingFx(backend);
-			const counterpart =
-				mode === "parity" ? (yield* loadBindingFx("wasm")).binding : undefined;
+			const startedAt = performance.now();
+			const binding = yield* loadNativeGameEngineFx(process.argv[5]);
+			const nativeModuleLoadMs = performance.now() - startedAt;
 			return yield* runPreparedEngineBenchmarkFx({
 				input: PreparedEngineBenchmarkSchema.parse(raw),
-				binding: loaded.binding,
-				backend,
+				binding,
 				boundary,
-				startup: loaded.startup,
-				counterpart,
+				nativeModuleLoadMs,
 			});
 		}),
 	),

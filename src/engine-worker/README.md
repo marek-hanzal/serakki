@@ -63,7 +63,9 @@ frozen core for retry. Cold diagnostics clone bounded history and capture a comp
 checkpoint after quiescence. Their `semanticTransitions` scalar counts successful
 commit-producing command-history rows, excluding idle steps and error-only rows.
 
-The [standalone harness](../../engine/parity-runner.ts) compares complete native
-and WASM replies, errors, ordered events, checkpoints, RNG, cursor and independent
-inspections. [C++ tests](../../test/engine) own independent semantic witnesses.
-Host/unit, real browser, packaged desktop and timing evidence have separate gates.
+[C++ tests](../../test/engine) own gameplay, admission and SKB2 invariants.
+[`engine-desktop-check`](../../Argcfile.sh) runs the actual Node addon through
+[byte ownership and admission](../../test/engine-worker/fx/loadNativeGameEngineFx.test.ts)
+and the [Worker lifecycle](../../test/engine-worker/fx/createEngineWorkerExecutionFx.test.ts).
+The [WASM host test](../../test/engine-worker/fx/createWasmGameEngineFx.test.ts)
+checks byte ownership across linear memory growth and instance close.

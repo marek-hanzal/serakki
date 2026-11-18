@@ -2,7 +2,7 @@ import { z } from "zod";
 import { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
 import { StateSchema } from "./StateSchema";
 
-/** Save/parity capture reads these owners under the runtime write lock. */
+/** Checkpoint capture reads these owners under the runtime write lock. */
 export const CheckpointSchema = z
 	.strictObject({
 		sequence: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),

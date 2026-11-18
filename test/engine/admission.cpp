@@ -114,10 +114,8 @@ namespace {
     }
 } // namespace
 
-// The existing 22 shadow cases own the public intrinsic matrix. This scenario
-// protects the new checked-image boundary: no fresh defaults/startup reads,
-// exact optional receipts, ordered structural/semantic/cursor failures and wide
-// cells that cannot be safely represented by the trusted grid before admission.
+// Checkpoint admission preserves exact optional receipts and error precedence.
+// Wide coordinates are checked before the trusted grid reads them.
 void run_admission_tests() {
     // A safe-53 wire number must not wrap through wasm32 size_t into an
     // accepted, differently sized profiling allocation.

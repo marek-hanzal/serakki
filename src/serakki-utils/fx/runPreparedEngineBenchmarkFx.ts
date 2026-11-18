@@ -4,7 +4,6 @@ import { createHash } from "node:crypto";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
-import type { GameEngine } from "~/engine-worker/type/GameEngine";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -16,18 +15,11 @@ import { summarizeEngineBenchmarkFn } from "~/serakki-utils/fn/summarizeEngineBe
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 
 export namespace runPreparedEngineBenchmarkFx {
-	export interface Startup {
-		readonly imageReadMs: number;
-		readonly wasmCompileModuleMs: number;
-		readonly nativeModuleLoadMs: number;
-	}
 	export interface Props {
 		readonly input: PreparedEngineBenchmarkSchema.Type;
 		readonly binding: EngineBinding;
-		readonly backend: "native" | "wasm";
 		readonly boundary: "command" | "snapshot";
-		readonly startup: Startup;
-		readonly counterpart?: EngineBinding;
+		readonly nativeModuleLoadMs: number;
 	}
 }
 
@@ -69,14 +61,12 @@ const readWorkFx = (events: readonly unknown[]) =>
 		return work;
 	});
 
-/** Same public SKB2 call on both hosts; schema/inspector/population work stays outside timing. */
+/** Measures the native SKB2 call with schema, inspection and population reads outside timing. */
 export const runPreparedEngineBenchmarkFx = ({
 	input,
 	binding,
-	backend,
 	boundary,
-	startup,
-	counterpart,
+	nativeModuleLoadMs,
 }: runPreparedEngineBenchmarkFx.Props) =>
 	Effect.gen(function* () {
 		const config = prepareGameConfigFn(input.config);
@@ -112,62 +102,34 @@ export const runPreparedEngineBenchmarkFx = ({
 			(value) => Effect.sync(() => value.engine.free()),
 		);
 		const { engine, instanceCreateMs } = instance;
-		const startupValues = {
-			...startup,
-			instanceCreateMs,
-		};
-		const startupMs =
-			startup.imageReadMs +
-			startup.wasmCompileModuleMs +
-			startup.nativeModuleLoadMs +
-			instanceCreateMs;
-		const other =
-			counterpart === undefined
-				? undefined
-				: yield* Effect.acquireRelease(
-						Effect.sync(() => counterpart.createFn(counterpart.encodeFn(constructor))),
-						(value) => Effect.sync(() => value.free()),
-					);
-		const readCheckpointFx = (host: EngineBinding, value: GameEngine) =>
-			Effect.sync(() => {
-				const raw = host.decodeFn(value.snapshot()),
-					parsed = CheckpointSchema.parse(raw);
-				assert.deepEqual(parsed, raw, "Benchmark checkpoint reader repaired data");
-				return parsed;
-			});
-		const inspectIntegrityFx = (host: EngineBinding, value: GameEngine) =>
-			Effect.sync(() => {
-				const integrity = host.decodeFn(value.inspectWorld());
+		const startupMs = nativeModuleLoadMs + instanceCreateMs;
+		const readCheckpointFx = Effect.sync(() => {
+			const raw = binding.decodeFn(engine.snapshot()),
+				parsed = CheckpointSchema.parse(raw);
+			assert.deepEqual(parsed, raw, "Benchmark checkpoint reader repaired data");
+			return parsed;
+		});
+		const inspectFx = (checkpoint: CheckpointSchema.Type) =>
+			Effect.gen(function* () {
+				const integrity = binding.decodeFn(engine.inspectWorld());
 				assert.ok(typeof integrity === "object" && integrity !== null);
 				assert.equal(
 					Object.getOwnPropertyDescriptor(integrity, "worldIntegrity")?.value,
 					true,
 					"Complete benchmark world integrity",
 				);
-			});
-		const inspectFx = (
-			host: EngineBinding,
-			value: GameEngine,
-			checkpoint: CheckpointSchema.Type,
-		) =>
-			Effect.gen(function* () {
-				yield* inspectIntegrityFx(host, value);
 				assert.deepEqual(
-					yield* readCheckpointFx(host, value),
+					yield* readCheckpointFx,
 					checkpoint,
 					"Inspector changed benchmark world",
 				);
 			});
 		assert.deepEqual(
-			yield* readCheckpointFx(binding, engine),
+			yield* readCheckpointFx,
 			input.checkpoint,
 			"Exact common checkpoint restore",
 		);
-		yield* inspectFx(binding, engine, input.checkpoint);
-		if (other && counterpart) {
-			assert.deepEqual(yield* readCheckpointFx(counterpart, other), input.checkpoint);
-			yield* inspectFx(counterpart, other, input.checkpoint);
-		}
+		yield* inspectFx(input.checkpoint);
 		const operation = {
 			op: Skb2.Command["simulation.advance"],
 			payload: {
@@ -175,9 +137,6 @@ export const runPreparedEngineBenchmarkFx = ({
 			},
 			measure: true,
 		};
-		const otherBytes = counterpart?.encodeFn(operation);
-		const hashFn = (value: unknown) =>
-			createHash("sha256").update(binding.encodeFn(value)).digest("hex");
 		const sampleFx = Effect.sync(() => {
 			const at = performance.now(),
 				bytes = engine.command(binding.encodeFn(operation));
@@ -213,7 +172,6 @@ export const runPreparedEngineBenchmarkFx = ({
 			hubBatches: number[] = [];
 		const coreBlocks: EngineBenchmarkResultSchema.Type["blocks"] = [],
 			wholeBlocks: EngineBenchmarkResultSchema.Type["blocks"] = [];
-		const paritySteps = [];
 		const work = emptyWorkFn();
 		let blockWork = emptyWorkFn(),
 			outputBytes = 0,
@@ -221,59 +179,6 @@ export const runPreparedEngineBenchmarkFx = ({
 		for (let index = 0; index < warmupSteps + measuredSteps; index++) {
 			const sample = yield* sampleFx;
 			if (sample.checkpoint) checkpoint = sample.checkpoint;
-			if (other && counterpart && otherBytes) {
-				const raw = counterpart.decodeFn(other.command(otherBytes));
-				const compared = NativeCommandReplySchema.parse(raw);
-				assert.deepEqual(compared, raw);
-				const { coreMs: _firstTime, ...first } = sample.reply,
-					{ coreMs: _otherTime, ...second } = compared;
-				assert.deepEqual(
-					first,
-					second,
-					input.name + ": complete reply at step " + (index + 1),
-				);
-				const checkpointBytes = engine.snapshot(),
-					otherCheckpointBytes = other.snapshot();
-				assert.equal(
-					Buffer.compare(checkpointBytes, otherCheckpointBytes),
-					0,
-					input.name + ": complete checkpoint at step " + (index + 1),
-				);
-				// The complete SKB2 snapshot is identical before decoding. Validate one
-				// copy and retain the independent inspector/readonly proof on both hosts.
-				const rawCheckpoint = binding.decodeFn(checkpointBytes);
-				checkpoint = CheckpointSchema.parse(rawCheckpoint);
-				assert.deepEqual(
-					checkpoint,
-					rawCheckpoint,
-					"Benchmark checkpoint reader repaired data",
-				);
-				assert.equal(checkpoint.sequence, sample.reply.sequence);
-				assert.equal(checkpoint.identityCursor, sample.reply.identityCursor);
-				yield* inspectIntegrityFx(binding, engine);
-				yield* inspectIntegrityFx(counterpart, other);
-				assert.equal(
-					Buffer.compare(engine.snapshot(), checkpointBytes),
-					0,
-					"Native inspector changed checkpoint",
-				);
-				assert.equal(
-					Buffer.compare(other.snapshot(), otherCheckpointBytes),
-					0,
-					"WASM inspector changed checkpoint",
-				);
-				paritySteps.push({
-					step: index + 1,
-					sequence: checkpoint.sequence,
-					identityCursor: checkpoint.identityCursor,
-					replySha256: hashFn(first),
-					checkpointSha256: createHash("sha256").update(checkpointBytes).digest("hex"),
-				});
-				if ((index + 1) % 100 === 0)
-					console.error(
-						`${input.name}: full native/WASM parity ${index + 1}/${warmupSteps + measuredSteps}`,
-					);
-			}
 			if (index < warmupSteps) continue;
 			assert.ok(sample.reply.coreMs !== undefined);
 			coreSamples.push(sample.reply.coreMs);
@@ -292,7 +197,7 @@ export const runPreparedEngineBenchmarkFx = ({
 				blockWork[key] += activity[key];
 			}
 			if (coreSamples.length % stepsPerBlock !== 0) continue;
-			if (boundary === "command") checkpoint = yield* readCheckpointFx(binding, engine);
+			if (boundary === "command") checkpoint = yield* readCheckpointFx;
 			if (input.ultra)
 				assert.equal(
 					checkpoint.state.items.length +
@@ -329,19 +234,10 @@ export const runPreparedEngineBenchmarkFx = ({
 				});
 			}
 			blockWork = emptyWorkFn();
-			console.error(
-				input.name +
-					"/" +
-					backend +
-					"/" +
-					boundary +
-					": block " +
-					coreBlocks.length +
-					"/14",
-			);
+			console.error(`${input.name}/${boundary}: block ${coreBlocks.length}/14`);
 		}
-		checkpoint = yield* readCheckpointFx(binding, engine);
-		yield* inspectFx(binding, engine, checkpoint);
+		checkpoint = yield* readCheckpointFx;
+		yield* inspectFx(checkpoint);
 		const finalCheckpointHash = createHash("sha256").update(engine.snapshot()).digest("hex");
 		for (const cycle of [
 			coreBlocks.slice(0, 7),
@@ -379,9 +275,11 @@ export const runPreparedEngineBenchmarkFx = ({
 				}),
 			);
 		return {
-			backend: counterpart === undefined ? backend : "parity",
 			boundary,
-			startup: startupValues,
+			startup: {
+				nativeModuleLoadMs,
+				instanceCreateMs,
+			},
 			core: yield* resultFx(coreSamples, coreBlocks),
 			whole: yield* resultFx(wholeSamples, wholeBlocks),
 			adapter: {
@@ -393,7 +291,6 @@ export const runPreparedEngineBenchmarkFx = ({
 				core: coreSamples.filter((value) => value > 100).length,
 				whole: wholeSamples.filter((value) => value > 100).length,
 			},
-			paritySteps,
 			boundaryNote:
 				"Whole includes request encode, owned byte ingress, C++ command, reply encode/copy/decode; schema, inspector and population reads are outside. Startup fields are separate from steady-state samples.",
 		};

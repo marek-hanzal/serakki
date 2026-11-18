@@ -400,15 +400,13 @@ numeric/RNG/identity, sparse authored-ID and Pattern edge/occurrence proofs from
 the retired implementation live with the current owners. Removed callback and
 PagedArray APIs are not emulated. Native proofs target memory, rollback and
 lifecycle risks, not source spelling or test-count growth.
-`argc engine-parity` runs the same 328 authored commands in 89 scenarios through
-native and WASM bindings, plus 23 independent checkpoint admissions. It compares
-complete results, numeric refusals, ordered events, checkpoints, RNG and issued
-identities, and runs complete cold World inspection on both hosts. Separate byte
-ownership, lifetime and wasm32 witnesses do not inflate the gameplay counts.
-There is no executable TypeScript gameplay oracle. `argc engine-benchmark` uses
-the same post-setup checkpoint for both hosts and checks 1,050 complete steps
-before its paired measurements. Whole public SKB2 call cost is primary; module
-loading/compilation and instance construction are separate startup observations.
+[`test/engine`](../test/engine) owns the C++ transaction, wire and checkpoint proofs
+run by `argc engine-check`. `argc engine-desktop-check` exercises the Node-API
+binding and the Worker lifecycle against the native addon. The WASM host test
+exercises owned byte replies across memory growth and close in its own instance.
+`argc engine-benchmark` measures the native addon from one frozen post-setup
+checkpoint per scenario. Whole SKB2 call cost is primary. Addon load and instance
+creation are separate startup observations.
 Ultra profiling retains its explicit event/population witnesses and finite cadence.
 
 Within each comparison, freeze common inputs, kernels, cadence, toolchain and

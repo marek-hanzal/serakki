@@ -22,6 +22,7 @@ const platformTests = [
 ];
 const engineDesktopTests = [
 	"test/engine-worker/fx/createEngineWorkerExecutionFx.test.ts",
+	"test/engine-worker/fx/loadNativeGameEngineFx.test.ts",
 ];
 
 export default defineConfig({

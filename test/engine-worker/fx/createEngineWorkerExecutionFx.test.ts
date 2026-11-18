@@ -3,7 +3,6 @@ import { Effect, Exit } from "effect";
 import { expect, it } from "vitest";
 import { createEngineWorkerExecutionFx } from "~/engine-worker/fx/createEngineWorkerExecutionFx";
 import { loadNativeGameEngineFx } from "~/engine-worker/fx/loadNativeGameEngineFx";
-import { createTestEngineExecutionFx } from "~test/engine-worker/support/createTestEngineExecutionFx";
 import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -263,38 +262,42 @@ it("preserves native paid work and checkpoint authority across holds, restore an
 				yield* restored.saveManualFx;
 				const restoredSave = writes.at(-1);
 				expect(restoredSave?.checkpoint).toEqual(saved.checkpoint);
-				const reference = yield* createTestEngineExecutionFx({
-					sessionId: "reference-owner",
-					open: {
-						...open,
-						initial: {
-							kind: "restore",
-							checkpoint: saved.checkpoint,
-						},
-						persistence: {
-							kind: "none",
-						},
-					},
-					isSavingEnabledFn: () => false,
-					writeSaveFx,
-				});
-				const selection = {
+				restored.setSelectionFn({
 					viewRevision: 1,
 					boardObservationRevision: 1,
 					detail: {
 						watchId: 1,
 						target: {
-							kind: "instance" as const,
+							kind: "instance",
 							itemId: forge.id,
 						},
 					},
-				};
-				restored.setSelectionFn(selection);
-				reference.setSelectionFn(selection);
-				expect((yield* restored.readProjectionFx(null))?.view).toEqual(
-					(yield* reference.readProjectionFx(null))?.view,
-				);
-				yield* reference.closeFx("discard");
+				});
+				const restoredView = (yield* restored.readProjectionFx(null))?.view;
+				expect(
+					restoredView?.board?.actors.find((actor) => actor.id === forge.id),
+				).toMatchObject({
+					running: true,
+					progressRatio: 0,
+				});
+				expect(restoredView?.detail).toMatchObject({
+					target: {
+						kind: "live",
+						itemId: forge.id,
+					},
+					lines: [
+						{
+							work: {
+								status: "running",
+							},
+							inputs: [
+								{
+									paid: true,
+								},
+							],
+						},
+					],
+				});
 				yield* restored.closeFx("discard");
 			}),
 		),

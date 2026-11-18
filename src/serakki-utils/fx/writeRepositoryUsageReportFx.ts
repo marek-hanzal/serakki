@@ -78,7 +78,7 @@ const renderReportFn = (analysis: analyzeRepositoryUsageFx.Result, detailed: boo
 		"",
 		"Use this as a review queue. Verify the owner and consumers before removing code. Counts reflect static references in reachable modules, including callers in those modules that may never execute. Calls are included in reads. The scope filters the report. Tests contribute separate evidence and do not establish production reachability.",
 		"",
-		"The scan covers the TypeScript app and its Electron, CLI, Worker and build entrypoints. The native C++ core is outside the scan; its TypeScript parity and benchmark entrypoints participate. Candidate declarations include top-level symbols, local callables and explicitly typed members. Inferred anonymous fields and ordinary local values have partial coverage. Check reflection, framework registration, untyped consumers and authored data at the owning boundary.",
+		"The scan covers the TypeScript app and its Electron, CLI, Worker, build and benchmark entrypoints. Candidate declarations include top-level symbols, local callables and explicitly typed members. Inferred anonymous fields and ordinary local values have partial coverage. Check reflection, framework registration, untyped consumers and authored data at the owning boundary.",
 	];
 	if (!detailed && analysis.candidates.length + analysis.testOnlyInputs.length > 0) {
 		const counts = new Map<string, number>();

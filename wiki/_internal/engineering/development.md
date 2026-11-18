@@ -77,8 +77,8 @@ explicitly target 14.0 against SDK libc++; the dependency inventory, native debu
 receipt and staged artifact record the floor. Native build and packaging inspect
 actual `LC_BUILD_VERSION`, and package verification checks the app Info.plist.
 Prepare it with `argc engine-setup`, then use
-`argc engine-check`, `argc engine-lint` and `argc engine-parity`. `argc engine-benchmark`
-compares native C++ and WASM C++ on the common synthetic matrix. Profiling uses
+`argc engine-check` and `argc engine-lint`. `argc engine-benchmark`
+measures the native addon on the synthetic matrix. Profiling uses
 `argc engine-profile-prepare` and `argc engine-profile`.
 
 Desktop gameplay runs C++ in its Electron utility process. Browser sessions and
@@ -89,7 +89,7 @@ with `argc engine-wasm-setup` (macOS arm64 or Linux x64), then use
 source-bound WASM artifact before using it. Node/browser composition caches code,
 while each execution owns an independent Instance and World. Website delivery
 contains WASM and the small Worker host; it needs no native addon or desktop save
-capability. Raw build, conformance and timing receipts stay under `.out/`.
+capability. Raw build and timing receipts stay under `.out/`.
 
 Native Windows validation uses `argc engine-wasm-build` to verify the imported
 `.out/engine/wasm` image, original artifact receipt and both input manifests. Copy
@@ -99,10 +99,10 @@ the original SDK/compiler identity and never claims a Windows WASM build. This
 keeps `argc test --project platform` available on Windows without an unpinned SDK.
 
 `argc engine-native-build` builds the macOS arm64 addon. `argc engine-desktop-check`
-rebuilds it and runs the explicit native integration project; a missing addon is
-a failure. The ordinary unit suite excludes that project. Native factory and
-Electron utility-process execution remain separate checks from compiling or
-inspecting the binary.
+rebuilds it and runs the explicit native integration project for byte admission,
+response ownership and Worker save and close settlement. The ordinary suite includes
+the standalone WASM memory-growth check. Electron utility-process execution has
+its own platform verification.
 
 Prepare the Windows cross toolchain on Apple Silicon with
 `argc macos-windows-setup`, then build with `argc macos-windows-build`.
@@ -188,7 +188,7 @@ Pass a repository-relative file or directory, for example
 `.out/dead-code/scoped.md`. `argc dead-code .` writes the full detail. All runs
 inspect references across the TypeScript application, including Electron, CLI, Worker and tooling
 entrypoints. Tests appear as separate evidence and do not make a production
-symbol live. Native C++ source is outside this analysis; its TypeScript parity and benchmark entrypoints participate.
+symbol live. TypeScript benchmark entrypoints participate in the analysis.
 
 `argc check` generates the repository-wide overview before its existing checks. Findings
 are advisory. If analysis fails, the report records the failure, `argc check`
@@ -509,29 +509,27 @@ separate; application identity and data-directory ownership are unchanged.
 
 ### Engine benchmark
 
-`argc engine-benchmark` compares native C++ with WASM C++ on the common synthetic
-matrix. `argc benchmark` runs the repository benchmark through the same C++
-preparation/execution owner. Both own the single tracked
+`argc engine-benchmark` measures the macOS arm64 native addon on the synthetic matrix.
+`argc benchmark` runs its full matrix. Both own the single tracked
 [`benchmark/engine.md`](../../../benchmark/engine.md); Git retains previous results.
 Raw inputs, timing samples, source/image hashes and logs stay under `.out/`.
 Benchmarks are explicit diagnostics, outside application builds and `argc check`.
 
 Preparation executes finite C++ commands, then freezes one complete checkpoint
-for both hosts. Correctness replay compares every complete checkpoint over the
-same 1050 steps before timing. Each measured call executes one real quantum;
-350 warmup and 700 measured steps remain individual simulation operations.
-Command-only and explicit-snapshot boundaries are separate. Cold image read,
-module compile, instance creation/restore and first operation are reported apart
-from steady state. No overhead is subtracted.
+per scenario. Each fresh process restores it and executes 350 warmup and
+700 measured native simulation steps. Command and explicit-snapshot timings
+use separate runs. Addon loading and instance creation are reported apart from
+steady state.
 
 Named dense, sparse, hub/away, homogeneous Space-scaling and high-work worlds
 retain fixed seeds, occupancy and real activity checks. Hub/away pairs change only
 the current Space. Every initialized Space participates in simulation. Reports use
 milliseconds with actual Item/Job/Space counts, percentile tails and startup
 costs; raw receipts bind exact source, flags, images and executing runtime.
-Native and WASM runs execute serially in fresh processes, alternating host order
-on the same machine. Stop other CPU work and compare matching workload hashes.
-A failed correctness/activity check, timeout or interruption preserves the previous
+Each timing boundary runs twice in fresh processes on the same machine. Final
+checkpoint and committed work checks establish that repeated timings cover the
+same workload. Stop other CPU work before measuring.
+A failed workload check, timeout or interruption preserves the previous
 tracked report and joins the owned child process before returning.
 
 ### Local validation

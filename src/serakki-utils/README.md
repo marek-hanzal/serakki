@@ -6,20 +6,19 @@ existing domain operations; application code never imports these utilities.
 [architecture](../../wiki/_internal/engineering/architecture.md#validation-and-delivery)
 owns the unshipped boundary.
 
-- `command/RepositoryCommand.ts`: route generation, version stamping, engine benchmarks and advisory dead code analysis.
+- `command/RepositoryCommand.ts`: route generation, version stamping and advisory dead code analysis.
 - `fx/readRepositoryUsageProgramFx.ts`: TypeScript source admission and production entrypoint reachability.
 - `fx/analyzeRepositoryUsageFx.ts`: symbol and property usage from production and test code.
 - `fx/writeRepositoryUsageReportFx.ts`: agent-readable Markdown publication under `.out/dead-code/`.
-- `fx/runEngineBenchmarkFx.ts`: minified runner build, fixed sequential cases, child cleanup, source binding and atomic report publication.
-- `engineBenchmark.node.ts`: one fresh Node process compiles one WASM C++ module, owns an isolated engine, warmup, timed commands, per-block activity and teardown.
-- `fx/prepareEngineBenchmarkFx.ts`: validates authored input with the selected C++ image and performs finite start/payment commands before freezing its complete checkpoint.
-- `fx/runPreparedEngineBenchmarkFx.ts`: the common native/WASM public SKB2 sampler and complete per-step conformance preflight; startup and steady samples have separate fields.
+- [`engine/benchmark-runner.ts`](../../engine/benchmark-runner.ts): frozen native inputs, sequential child processes, cleanup and atomic report publication.
+- [`engine/benchmark-kernel.ts`](../../engine/benchmark-kernel.ts): native preparation, measurement and profiling process entrypoint.
+- `fx/prepareEngineBenchmarkFx.ts`: admits the authored input and performs finite start and payment commands before freezing the checkpoint.
+- `fx/runPreparedEngineBenchmarkFx.ts`: native SKB2 sampling, activity checks and checkpoint inspection.
 - `constant/EngineBenchmarkScenarios.ts`: named shapes, density, active fraction, paired viewpoints, all-room cadence and seven homogeneous 8–192 Board sizes.
-- `constant/UltraEngineBenchmarkScenario.ts` and `fn/createUltraEngineBenchmarkConfigFn.ts`: explicit C++ stress preset with its own material/lifecycle population contract; shared by the paired matrix and the separate finite profiler.
+- `constant/UltraEngineBenchmarkScenario.ts` and `fn/createUltraEngineBenchmarkConfigFn.ts`: C++ stress preset with its own material and lifecycle population contract for the matrix and finite profiler.
 - `fn/createEngineBenchmarkConfigFn.ts`: repeatable movement lanes and repeating Jobs, couriers, conditional pulses and phase timers from the portable synthetic template.
 - `fn/readEngineBenchmarkGameplayFn.ts`: requested budgets and actual post-setup Board populations and cadence histograms for the three gameplay profiles.
 - `schema/EngineBenchmarkInputSchema.ts`, `schema/PreparedEngineBenchmarkSchema.ts` and `schema/EngineBenchmarkResultSchema.ts`: exact authored, post-setup and measured process value boundaries.
-- `fn/renderEngineBenchmarkReportFn.ts`: one numeric results table; no commentary, history registry or application-facing API.
 
 `benchmark/engine-template.json` owns numeric authored building blocks. Project UIDs are explicit positive u32 values; each detached Item clone gets fresh nested definition UIDs. The forward conversion preserves the stress and gameplay populations, authored board order, quantities, periods and rules. Numeric identity ordering and the shared world RNG define a new simulation baseline. Movements
 retain a vacant lane cell and couriers an exact fuel/output cell at every board
@@ -62,25 +61,14 @@ closure. Existing `benchmark/engine.md` timings remain historical and are not a
 measurement of this current workload. Run the benchmark explicitly before making
 new performance claims.
 
-The paired native/WASM benchmark freezes one complete post-paid-setup
-`{ sequence, identityCursor, random, state }` checkpoint produced by finite C++
-commands. Both hosts restore it exactly; no separate revision map, identity tape,
-namespace or seed reset exists. Both bindings use owned `Uint8Array` SKB2 bytes
-and the same functional Config projection. There is no TypeScript gameplay
-implementation in setup or measurement. A separate 1,050-step preflight compares
-each complete reply, checkpoint, RNG and identity cursor, with independent full
-World inspection and checkpoint nonmutation checks on both hosts.
-
-Each fresh timing process admits one image, then creates one engine from the
-common checkpoint. Image read, WASM module compilation/admission, native module
-load and instance creation/restore are separate startup observations. Steady
-samples use 350 warmup and 700 measured steps. Whole SKB2 command cost is primary;
-request encoding and reply decoding are included on both hosts. Schema checks,
-population capture and full inspection stay outside the timer. `coreMs` is
-secondary: native uses its C++ monotonic clock and WASM uses the host's WASI
-monotonic-clock import, without subtracting their different clock overhead.
-Command and explicit-snapshot runs report distinct boundaries. Two fresh-process
-repeats retain both host orders; per-run percentiles remain separate.
+The native benchmark freezes one complete post-payment checkpoint produced by
+finite C++ commands. Each timing process loads the addon and restores that exact
+checkpoint. Startup reports module load and instance creation. Steady samples
+use 350 warmup and 700 measured steps. Whole SKB2 cost includes request encoding
+and reply decoding. Schema checks, population reads and World inspection stay
+outside timing. `coreMs` comes from the native command clock. Command and
+explicit-snapshot runs each repeat twice. Final checkpoint and work witnesses
+must match across the measured runs of a scenario.
 
 `argc engine-benchmark` runs 19 named cases: ten ordinary/mixed/gameplay cases,
 seven identical-Board sizes (8, 16, 32, 64, 96, 128, 192), and the two Ultra
@@ -89,12 +77,9 @@ both 35 s renewal-cycle witnesses remain in raw data. The homogeneous sizes vary
 Space/Item population with fixed per-Board workload; they are not a density axis.
 Ultra's Items plus in-flight material Jobs remain constant, while actual Item
 counts may fluctuate. Neither curve establishes a universal complexity bound.
-`argc benchmark` remains the single-host WASM convenience runner for the 17
-ordinary and homogeneous cases.
-
-Use `argc benchmark` with no arguments. Only `benchmark/engine.md` is generated
-and tracked by explicit user request; raw JSON, timings and logs stay in `.out/`.
-This does not change engine gameplay, Tick policy, persistence or shipped bundles.
+`argc benchmark` runs the same full matrix and replaces the tracked
+`benchmark/engine.md`. Named `argc engine-benchmark` cases write their reports
+alongside raw JSON, timings and logs in `.out/`.
 
 `ultra-64` initializes 64 global 17×17 Boards, each with 246 Items (85.12% fill):
 115 A, 115 B and 16 resource C. All three roles run 100 ms Counter updates,
@@ -121,7 +106,7 @@ native A/B comparisons use identical input/kernel bytes within each variant.
 
 `argc engine-profile-prepare [addon]` freezes this input, the existing C++ image,
 matching dSYM/LTO files and the minified `engine/benchmark-kernel.ts` runner.
-It does not build or time TypeScript. `argc engine-profile <run> --mode
+`argc engine-profile <run> --mode
 timing|witness|aggregate|time|counters --steps 100` advances 20 warmup and 100
 measured steps, sequentially across every Board. Timing measures native `coreMs`
 and the command plus its selected binary decode separately; assertions and event census

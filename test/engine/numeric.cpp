@@ -33,8 +33,8 @@ namespace {
     }
 } // namespace
 
-// These fixed boundary values protect saved numeric truth, the public random
-// stream and identity exhaustion independently of whole-command replay parity.
+// These fixed boundary values protect saved numbers, the public random stream
+// and identity exhaustion.
 void run_numeric_tests() {
     require(
         counter(0.005).units() == 1 && counter(-0.005).units() == 0 &&

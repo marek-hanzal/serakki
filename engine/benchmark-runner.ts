@@ -7,7 +7,6 @@ import { dirname, relative, resolve } from "node:path";
 import { build } from "vite";
 import { z } from "zod";
 import { match } from "ts-pattern";
-import { nodeEngineAssetsPlugin } from "~/application-build/plugin/nodeEngineAssetsPlugin";
 import { StandaloneNodeViteConfig } from "~/application-build/config/StandaloneNodeViteConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { EngineBenchmarkScenarios } from "~/serakki-utils/constant/EngineBenchmarkScenarios";
@@ -27,15 +26,10 @@ for (const key of [
 	"LD_PRELOAD",
 ])
 	assert.ok(!process.env[key], `Unpinned benchmark runtime override: ${key}`);
-const nativeOnly = process.argv.includes("--native-only");
-assert.ok(
-	!nativeOnly || process.argv.includes("--prepare-only"),
-	"C++-only mode prepares profiling inputs; timings use engine-profile",
-);
+const profile = process.argv.includes("--profile");
+const prepareOnly = profile || process.argv.includes("--prepare-only");
 const nativeArtifact =
 	process.env.SERAKKI_BENCHMARK_ENGINE_ADDON ?? ".out/engine/native/serakki-engine.node";
-const wasmArtifact =
-	process.env.SERAKKI_BENCHMARK_ENGINE_WASM ?? ".out/engine/wasm/serakki-engine.wasm";
 const output = resolve(
 	root,
 	".out/engine/benchmark",
@@ -79,9 +73,6 @@ const fingerprintFn = async () => {
 		nativeArtifact,
 		nativeArtifact + ".debug.json",
 		resolve(dirname(nativeArtifact), "build-inputs.after.json"),
-		wasmArtifact,
-		resolve(dirname(wasmArtifact), "artifact.json"),
-		resolve(dirname(wasmArtifact), "build-inputs.after.json"),
 		process.execPath,
 	);
 	const hashes: Record<string, string> = {};
@@ -94,7 +85,6 @@ const fingerprintFn = async () => {
 		} catch (cause) {
 			if (
 				file === nativeArtifact ||
-				file === wasmArtifact ||
 				!match(cause)
 					.with(
 						{
@@ -120,55 +110,27 @@ const nativeReceipt = JSON.parse(
 const nativeInputs = JSON.parse(
 	await readFile(resolve(root, dirname(nativeArtifact), "build-inputs.after.json"), "utf8"),
 );
-const wasmReceipt = JSON.parse(
-	await readFile(resolve(root, dirname(wasmArtifact), "artifact.json"), "utf8"),
-);
-const wasmInputs = JSON.parse(
-	await readFile(resolve(root, dirname(wasmArtifact), "build-inputs.after.json"), "utf8"),
-);
 assert.equal(nativeReceipt.artifact.sha256, before.inputs[nativeArtifact]);
 assert.equal(nativeReceipt.buildInputSha256, nativeInputs.sha256);
-assert.equal(wasmReceipt.sha256, before.inputs[wasmArtifact]);
-assert.equal(wasmReceipt.buildInputSha256, wasmInputs.sha256);
-assert.equal(wasmReceipt.abi, 1);
-assert.equal(wasmReceipt.platform, "wasm32");
-for (const [manifest, roots] of [
-	[
-		nativeInputs,
-		[
-			"engine/src/",
-			"engine/bridge/node/",
-			"test/engine/",
-		],
-	],
-	[
-		wasmInputs,
-		[
-			"engine/src/",
-			"engine/bridge/wasm/",
-		],
-	],
-] as const) {
-	const rows: {
-		path: string;
-		sha256: string;
-	}[] = manifest.files;
-	for (const row of rows)
-		if (row.path in before.inputs)
-			assert.equal(before.inputs[row.path], row.sha256, "Build source changed: " + row.path);
-	const memberFn = (path: string) =>
-		roots.some((prefix) => path.startsWith(prefix)) && /\.(?:cpp|hpp|h|json)$/.test(path);
-	assert.deepEqual(
-		Object.keys(before.inputs)
-			.filter((path) => before.inputs[path] !== "deleted" && memberFn(path))
-			.sort(),
-		rows
-			.map(({ path }) => path)
-			.filter(memberFn)
-			.sort(),
-		"Exact benchmark engine source membership",
-	);
-}
+const nativeSourceFn = (path: string) =>
+	/^(?:engine\/(?:src|bridge\/node)|test\/engine)\/.*\.(?:cpp|hpp|h|json)$/.test(path);
+const nativeFiles: {
+	path: string;
+	sha256: string;
+}[] = nativeInputs.files;
+for (const { path, sha256 } of nativeFiles)
+	if (path in before.inputs)
+		assert.equal(before.inputs[path], sha256, "Build source changed: " + path);
+assert.deepEqual(
+	Object.keys(before.inputs)
+		.filter((path) => before.inputs[path] !== "deleted" && nativeSourceFn(path))
+		.sort(),
+	nativeFiles
+		.map(({ path }) => path)
+		.filter(nativeSourceFn)
+		.sort(),
+	"Exact benchmark engine source membership",
+);
 const head = execFileSync(
 	"git",
 	[
@@ -192,12 +154,11 @@ const dirty = execFileSync(
 		maxBuffer: 16 * 1024 * 1024,
 	},
 );
-const prepareOnly = process.argv.includes("--prepare-only");
 const selected = process.argv.slice(2).filter(
 	(argument) =>
 		![
 			"--prepare-only",
-			"--native-only",
+			"--profile",
 		].includes(argument),
 );
 const powerBefore =
@@ -235,9 +196,8 @@ await build({
 	root,
 	logLevel: "warn",
 	plugins: [
-		nodeEngineAssetsPlugin(),
 		{
-			name: "paired-engine-inputs",
+			name: "native-engine-benchmark-inputs",
 			enforce: "pre",
 			async load(id) {
 				const path = id.split("?")[0];
@@ -257,8 +217,8 @@ await build({
 	},
 });
 const runner = resolve(output, "build/benchmark-kernel.mjs");
-const modulePath = resolve(output, nativeOnly ? "native" : ".", "serakki-engine.node");
-if (nativeOnly) {
+const modulePath = resolve(output, profile ? "native" : ".", "serakki-engine.node");
+if (profile) {
 	const source = resolve(root, nativeArtifact);
 	execFileSync(
 		"mise",
@@ -292,8 +252,6 @@ if (nativeOnly) {
 		},
 	);
 } else await copyFile(resolve(root, nativeArtifact), modulePath);
-const wasmPath = resolve(output, "serakki-engine.wasm");
-await copyFile(resolve(root, wasmArtifact), wasmPath);
 const bundleHash = hashFn(await readFile(runner));
 const sourceMapHash = hashFn(await readFile(`${runner}.map`));
 assert.equal(
@@ -349,7 +307,7 @@ const terminateFn = () => {
 process.once("SIGINT", interruptFn);
 process.once("SIGTERM", terminateFn);
 const runFn = async (
-	mode: string,
+	mode: "prepare" | "native",
 	input: string,
 	target: string,
 	boundary: "command" | "snapshot" = "command",
@@ -366,10 +324,6 @@ const runFn = async (
 			target,
 			modulePath,
 			boundary,
-			"1050",
-			"off",
-			"",
-			wasmPath,
 		],
 		{
 			cwd: root,
@@ -407,7 +361,6 @@ const runFn = async (
 	});
 	child.stderr.on("data", (bytes) => {
 		captured += String(bytes);
-		if (mode === "parity") process.stderr.write(bytes);
 	});
 	const timer = setTimeout(() => {
 		expired = true;
@@ -479,7 +432,7 @@ for (const scenario of cases) {
 					}),
 		}),
 	);
-	console.error(`Preparing common checkpoint: ${scenario.name}`);
+	console.error(`Preparing native checkpoint: ${scenario.name}`);
 	await runFn("prepare", authored, prepared);
 	const preparedBytes = await readFile(prepared, "utf8");
 	const world = z
@@ -543,11 +496,6 @@ const verifyInputsFn = async () => {
 		before.inputs[nativeArtifact],
 		"Frozen native artifact changed",
 	);
-	assert.equal(
-		hashFn(await readFile(wasmPath)),
-		before.inputs[wasmArtifact],
-		"Frozen WASM artifact changed",
-	);
 };
 const machine = `${cpus()[0]?.model}; ${cpus().length} CPUs; ${(totalmem() / 1024 ** 3).toFixed(0)} GiB; ${platform()} ${arch()} ${release()}`;
 if (prepareOnly) {
@@ -568,7 +516,7 @@ if (prepareOnly) {
 				cases: inputs,
 				bundleHash,
 				sourceMapHash,
-				...(nativeOnly
+				...(profile
 					? {
 							native: {
 								path: "native/serakki-engine.node",
@@ -582,18 +530,11 @@ if (prepareOnly) {
 			2,
 		),
 	);
-	console.error(`Prepared paired inputs without timings: ${output}`);
+	console.error(`Prepared native benchmark inputs: ${output}`);
 	process.exit(0);
 }
 const resultSchema = z.strictObject({
-	backend: z.enum([
-		"native",
-		"wasm",
-		"parity",
-	]),
 	startup: z.strictObject({
-		imageReadMs: z.number().nonnegative(),
-		wasmCompileModuleMs: z.number().nonnegative(),
 		nativeModuleLoadMs: z.number().nonnegative(),
 		instanceCreateMs: z.number().nonnegative(),
 	}),
@@ -602,15 +543,6 @@ const resultSchema = z.strictObject({
 		core: z.number().int().nonnegative(),
 		whole: z.number().int().nonnegative(),
 	}),
-	paritySteps: z.array(
-		z.strictObject({
-			step: z.number().int().positive(),
-			sequence: z.number().int().nonnegative(),
-			identityCursor: z.number().int().nonnegative(),
-			replySha256: z.string(),
-			checkpointSha256: z.string(),
-		}),
-	),
 	boundaryNote: z.string(),
 	boundary: z.enum([
 		"command",
@@ -629,83 +561,50 @@ const resultSchema = z.strictObject({
 	}),
 });
 type Result = z.infer<typeof resultSchema>;
-const parity = new Map<string, Result>();
-for (const input of inputs) {
-	console.error(`Full native/WASM checkpoint/event parity before timing: ${input.name}`);
-	const target = resolve(output, `${input.name}.native-wasm.parity.json`);
-	await runFn("parity", input.path, target);
-	const result = resultSchema.parse(JSON.parse(await readFile(target, "utf8")));
-	assert.equal(result.paritySteps.length, 1050, "Full per-step conformance before measurement");
-	parity.set(input.name, result);
-}
+const workloadFn = ({ core }: Result) => ({
+	finalCheckpointHash: core.finalCheckpointHash,
+	work: core.work,
+	blocks: core.blocks.map(({ work, items, jobs, batchSizes, hubBatches }) => ({
+		work,
+		items,
+		jobs,
+		batchSizes,
+		hubBatches,
+	})),
+});
+const firstRunByScenario = new Map<string, Result>();
 const results: {
 	repeat: number;
 	totalMs: number;
 	result: Result;
 }[] = [];
-// Two fresh-process repeats retain both backend orders.
-// No test, build or profiler runs alongside these timing processes.
-const orders = [
-	[
-		"native",
-		"wasm",
-	],
-	[
-		"wasm",
-		"native",
-	],
-] as const;
+// Each repeat restores the same checkpoint into a fresh native process.
 for (const boundary of [
 	"command",
 	"snapshot",
 ] as const) {
-	for (const [repeat, order] of orders.entries()) {
+	for (const repeat of [
+		1,
+		2,
+	]) {
 		for (const input of inputs) {
-			for (const backend of order) {
-				console.error(
-					`Timing ${input.name}/${backend}, repeat ${repeat + 1}/${orders.length}`,
-				);
-				const target = resolve(
-					output,
-					`${input.name}.${backend}.${boundary}.${repeat + 1}.json`,
-				);
-				const totalMs = await runFn(backend, input.path, target, boundary);
-				const result = resultSchema.parse(JSON.parse(await readFile(target, "utf8")));
-				const expected = parity.get(input.name);
-				assert.ok(expected);
-				assert.equal(
-					result.core.finalCheckpointHash,
-					expected.core.finalCheckpointHash,
-					"Measured continuation differs from preflight parity",
-				);
+			console.error(`Timing ${input.name}/${boundary}, repeat ${repeat}/2`);
+			const target = resolve(output, `${input.name}.native.${boundary}.${repeat}.json`);
+			const totalMs = await runFn("native", input.path, target, boundary);
+			const result = resultSchema.parse(JSON.parse(await readFile(target, "utf8")));
+			const first = firstRunByScenario.get(input.name);
+			if (first === undefined) firstRunByScenario.set(input.name, result);
+			else
 				assert.deepEqual(
-					result.core.work,
-					expected.core.work,
-					"Measured work differs from preflight parity",
+					workloadFn(result),
+					workloadFn(first),
+					`${input.name}: native benchmark workload changed between repeats`,
 				);
-				assert.deepEqual(
-					result.core.blocks.map(({ work, items, jobs, batchSizes, hubBatches }) => ({
-						work,
-						items,
-						jobs,
-						batchSizes,
-						hubBatches,
-					})),
-					expected.core.blocks.map(({ work, items, jobs, batchSizes, hubBatches }) => ({
-						work,
-						items,
-						jobs,
-						batchSizes,
-						hubBatches,
-					})),
-					"Measured work/cadence cohorts differ from preflight parity",
-				);
-				results.push({
-					repeat: repeat + 1,
-					totalMs,
-					result,
-				});
-			}
+			results.push({
+				repeat,
+				totalMs,
+				result,
+			});
 		}
 	}
 }
@@ -736,7 +635,6 @@ const manifest = {
 	cases: inputs,
 	bundleHash,
 	sourceMapHash,
-	parity: Object.fromEntries(parity),
 	results,
 };
 await writeFile(resolve(output, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
@@ -744,33 +642,33 @@ const numberFn = (value: number) => value.toFixed(2);
 const report = [
 	`# Engine benchmark — ${machine}`,
 	"",
-	`Native C++ ↔ WASM C++ on the same host; Node ${process.version}; ${manifest.locale}. Two fresh-process repeats in native/WASM then WASM/native order.`,
+	`Native C++ addon on Node ${process.version} (${manifest.locale}). Each measurement boundary runs twice in fresh processes.`,
 	"",
-	"Setup uses finite C++ start/payment commands. Every backend resumes the same complete post-setup checkpoint: revisions, outside-rollback identity cursor and the four-word world RNG state continue unchanged. Each run uses 350 warmup and 700 measured fixed steps. A separate 1,050-step preflight per scenario compares every complete State, commit sequence and ordered event before timing. Measured final hashes and two renewal cycles of Moves, interactions, Jobs and hits must match.",
+	"Setup uses finite C++ start and payment commands. Each run restores the same complete post-setup checkpoint and executes 350 warmup and 700 measured fixed steps. The final checkpoint hash, work and population per block must agree across runs of a scenario. Each measured half must contain Moves, interactions, Jobs and hits.",
 	"",
-	"Whole-call samples are primary and include SKB2 request encoding, owned byte ingress, request decode, C++ transaction, reply encoding/copy and reply decode on both hosts. CoreMs is secondary: the same command phase uses native std::chrono versus WASI clock_time_get through the Effect monotonic clock; their host clock overhead is not subtracted. Command runs do not capture a full checkpoint per step; snapshot runs additionally capture, encode and decode the complete checkpoint. Hot runs observe population outside timing every 50 steps. Schema checks and differential comparisons are outside the timed interval. These are explicit instrumentation boundaries, not identical internal functions. This is a headless continuation benchmark; it excludes Worker/client queries, rendering and host saves.",
+	"Whole-call samples cover SKB2 request encoding, the C++ transaction and reply encoding, copy and decode. Snapshot runs include capture and decode of the complete checkpoint. Core timing uses the native command clock. Schema validation, population reads every 50 steps and World inspection are outside the timer.",
 	"",
-	"Every row is one fresh run: its percentiles are never pooled or trimmed. MAX is an observed sample, not a worst-case execution guarantee. Counts above 100 ms use 700 measured steps. Startup is observed separately; WASM module compilation/admission happens once per process, followed by one instance creation and exact checkpoint restoration.",
+	"Each row reports one fresh run, including its observed maximum and count above 100 ms. Startup records addon load and instance creation with exact checkpoint restoration.",
 	"",
-	"| Scenario | Host | Boundary | Run | Spaces | Items | Whole mean ms | P50 ms | P95 ms | P99 ms | MAX ms | >100 ms count |",
-	"| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+	"| Scenario | Boundary | Run | Spaces | Items | Whole mean ms | P50 ms | P95 ms | P99 ms | MAX ms | >100 ms count |",
+	"| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
 	...results.map(
 		({ repeat, result: r }) =>
-			`| ${r.whole.name} | ${r.backend} | ${r.boundary} | ${repeat} | ${r.whole.spaces} | ${r.whole.items} | ${numberFn(r.whole.mean)} | ${numberFn(r.whole.p50)} | ${numberFn(r.whole.p95)} | ${numberFn(r.whole.p99)} | ${numberFn(r.whole.max)} | ${r.over100Count.whole} |`,
+			`| ${r.whole.name} | ${r.boundary} | ${repeat} | ${r.whole.spaces} | ${r.whole.items} | ${numberFn(r.whole.mean)} | ${numberFn(r.whole.p50)} | ${numberFn(r.whole.p95)} | ${numberFn(r.whole.p99)} | ${numberFn(r.whole.max)} | ${r.over100Count.whole} |`,
 	),
 	"",
-	"| Scenario | Host | Boundary | Run | Core mean ms | P50 ms | P95 ms | P99 ms | MAX ms | >100 ms count |",
-	"| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+	"| Scenario | Boundary | Run | Core mean ms | P50 ms | P95 ms | P99 ms | MAX ms | >100 ms count |",
+	"| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
 	...results.map(
 		({ repeat, result: r }) =>
-			`| ${r.core.name} | ${r.backend} | ${r.boundary} | ${repeat} | ${numberFn(r.core.mean)} | ${numberFn(r.core.p50)} | ${numberFn(r.core.p95)} | ${numberFn(r.core.p99)} | ${numberFn(r.core.max)} | ${r.over100Count.core} |`,
+			`| ${r.core.name} | ${r.boundary} | ${repeat} | ${numberFn(r.core.mean)} | ${numberFn(r.core.p50)} | ${numberFn(r.core.p95)} | ${numberFn(r.core.p99)} | ${numberFn(r.core.max)} | ${r.over100Count.core} |`,
 	),
 	"",
-	"| Scenario | Host | Boundary | Run | Image read ms | WASM compile/admit ms | Native module load ms | Instance/restore ms | Process total ms |",
-	"| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+	"| Scenario | Boundary | Run | Native module load ms | Instance/restore ms | Process total ms |",
+	"| --- | --- | ---: | ---: | ---: | ---: |",
 	...results.map(
 		({ repeat, totalMs, result: r }) =>
-			`| ${r.core.name} | ${r.backend} | ${r.boundary} | ${repeat} | ${numberFn(r.startup.imageReadMs)} | ${numberFn(r.startup.wasmCompileModuleMs)} | ${numberFn(r.startup.nativeModuleLoadMs)} | ${numberFn(r.startup.instanceCreateMs)} | ${numberFn(totalMs)} |`,
+			`| ${r.core.name} | ${r.boundary} | ${repeat} | ${numberFn(r.startup.nativeModuleLoadMs)} | ${numberFn(r.startup.instanceCreateMs)} | ${numberFn(totalMs)} |`,
 	),
 	"",
 	`Source: ${head}; input hash: ${sourceHash}; raw results and frozen bundle: \`.out/engine/benchmark/\`.`,
@@ -785,4 +683,4 @@ if (selected.length === 0) {
 }
 process.removeListener("SIGINT", interruptFn);
 process.removeListener("SIGTERM", terminateFn);
-console.error(`Paired benchmark complete: ${resolve(output, "report.md")}`);
+console.error(`Native benchmark complete: ${resolve(output, "report.md")}`);
