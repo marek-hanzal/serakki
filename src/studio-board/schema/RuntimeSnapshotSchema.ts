@@ -1,34 +1,24 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
-import { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-
-const itemSchema = StateItemSchema.extend({
-	revision: RevisionSchema,
-	itemHoldId: IdSchema.optional(),
-});
-const worldSchema = StateSchema.omit({
-	items: true,
-}).extend({
-	items: z.array(itemSchema),
-});
 
 export const RuntimeSnapshotSchema = z
 	.union([
-		worldSchema,
+		StateSchema,
 		z
 			.object({
-				selectedItem: itemSchema,
-				inventoryRootItems: z.array(itemSchema),
+				selectedItem: StateItemSchema,
+				inventoryRootItems: z.array(StateItemSchema),
 				jobs: StateSchema.shape.jobs,
 				ownedInventorySpaces: z.array(
 					z
 						.object({
-							ownerItemId: IdSchema,
+							ownerItemId: RuntimeIdSchema,
 							spaceUid: IdSchema,
-							space: IdSchema,
-							activeSpaceUid: IdSchema.nullable(),
+							space: RuntimeIdSchema,
+							activeSpaceUid: IdSchema,
 						})
 						.strict(),
 				),

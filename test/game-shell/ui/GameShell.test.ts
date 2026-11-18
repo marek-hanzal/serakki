@@ -76,6 +76,8 @@ const GameMenuProbe = ({
 
 const renderShell = async () => {
 	const { game } = createGameEngineFixture();
+
+	const itemId = 1;
 	games.push(game);
 	let itemDetail: ItemDetailControl | undefined;
 	let gameMenu: GameMenuControl | undefined;
@@ -119,6 +121,7 @@ const renderShell = async () => {
 	});
 	return {
 		presentation: game.presentation,
+		itemId,
 		readGameMenu: () => {
 			if (gameMenu === undefined) throw new Error("Missing Game Menu control.");
 			return gameMenu;
@@ -132,13 +135,13 @@ const renderShell = async () => {
 
 describe("Playable Game shell overlay precedence", () => {
 	it("rejects Item Detail opens in the same tick throughout Game Menu motion", async () => {
-		const { presentation, readGameMenu, readItemDetail } = await renderShell();
+		const { presentation, itemId, readGameMenu, readItemDetail } = await renderShell();
 		const detail = readItemDetail();
 		const assertBlockedFn = () => {
 			expect(
 				Effect.runSync(
 					detail.openItemDetailFx({
-						itemId: "runtime:first",
+						itemId,
 					}),
 				),
 			).toBe(false);
@@ -163,7 +166,7 @@ describe("Playable Game shell overlay precedence", () => {
 			expect(
 				await Effect.runPromise(
 					detail.openItemDetailFx({
-						itemId: "runtime:first",
+						itemId,
 					}),
 				),
 			).toBe(true);

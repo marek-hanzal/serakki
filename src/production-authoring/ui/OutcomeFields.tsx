@@ -63,10 +63,10 @@ const OutcomeTargetSpaceControl = ({
 			label="Target Space"
 			description={description}
 			emptyLabel="No matching Spaces"
-			value={value.targetSpaceUid ?? ""}
+			value={value.targetSpaceUid ?? 0}
 			options={[
 				{
-					id: "",
+					id: 0,
 					label: "Action origin",
 					meta: "Reset the room where this action runs.",
 					terms: [],
@@ -82,14 +82,14 @@ const OutcomeTargetSpaceControl = ({
 				})),
 			]}
 			renderPreviewFn={({ id }) =>
-				id === "" ? (
+				id === 0 ? (
 					<MapPin className="size-5 text-accent" />
 				) : (
 					<MapIcon className="size-5 text-accent" />
 				)
 			}
 			onChangeFn={(uid) => {
-				if (uid === "") {
+				if (uid === 0) {
 					const { targetSpaceUid: _, ...next } = value;
 					onChangeFn(next);
 				} else
@@ -291,7 +291,7 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 								...common,
 								subject,
 								destination,
-								itemUid: "",
+								itemUid: 0,
 								quantity: {
 									min: 1,
 									max: 1,
@@ -395,7 +395,7 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 															},
 															({ spaceUid }) => spaceUid,
 														)
-														.otherwise(() => ""),
+														.otherwise(() => 0),
 													x: 0,
 													y: 0,
 												},
@@ -463,12 +463,12 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 									}))
 									.with("space", () => ({
 										type: "space",
-										spaceUid: "",
+										spaceUid: 0,
 									}))
 									.with("inventory", () => ({
 										type: "inventory",
 										owner: "self",
-										spaceUid: "",
+										spaceUid: 0,
 									}))
 									.exhaustive(),
 							)
@@ -741,7 +741,7 @@ const PlaylistOutcomeFields = ({
 			error={readStudioFormValidationErrorFn(validationIssues, "playlistUid")}
 			options={Object.entries(project.config.music?.playlists ?? {}).map(
 				([id, playlist]) => ({
-					id,
+					id: Number(id),
 					label: playlist.title,
 					meta:
 						playlist.tracks.length === 0

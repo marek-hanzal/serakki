@@ -6,6 +6,7 @@ import { ApplicationDiagnostics } from "~/application-diagnostics/service/Applic
 import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { NoPlatformIdentityLayer } from "~/platform-identity/layer/NoPlatformIdentityLayer";
+import { BrowserWasmEngineLayer } from "~/engine-worker/layer/BrowserWasmEngineLayer";
 
 const writeBrowserDiagnosticFx = (
 	record: ApplicationLogRecordSchema.Type | DiagnosticRecordSchema.Type,
@@ -17,6 +18,7 @@ const writeBrowserDiagnosticFx = (
 
 /** Every public/demo document installs this browser diagnostics capability in its own renderer. */
 export const WebsiteRendererLayer = Layer.mergeAll(
+	BrowserWasmEngineLayer,
 	Layer.effect(RendererLifecycle, createBrowserRendererLifecycleFx()),
 	NoPlatformIdentityLayer,
 	NoPlatformOverlayLayer,

@@ -46,7 +46,7 @@ export interface OwnedStudioProjectRepository
 		readonly admitWriteFn?: () => boolean;
 		readonly projectId: string;
 		readonly resources: ReadonlyArray<{
-			readonly uid: string;
+			readonly uid: number;
 			readonly type: ResourceTypeSchema.Type;
 			readonly path: string;
 			readonly size: number;
@@ -55,7 +55,7 @@ export interface OwnedStudioProjectRepository
 	}) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
 	readonly readResourceLocationFx: (props: {
 		readonly projectId: string;
-		readonly resourceUid: string;
+		readonly resourceUid: number;
 		readonly body?: "pack";
 	}) => Effect.Effect<
 		{

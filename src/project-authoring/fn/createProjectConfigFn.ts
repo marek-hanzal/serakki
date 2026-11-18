@@ -19,7 +19,7 @@ export const createProjectConfigFn = (
 	},
 	resources: {
 		hero: value.hero,
-		...(value.icon === ""
+		...(value.icon === 0
 			? {}
 			: {
 					icon: value.icon,

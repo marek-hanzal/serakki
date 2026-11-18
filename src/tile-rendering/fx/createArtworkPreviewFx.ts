@@ -60,7 +60,6 @@ export const createArtworkPreviewFx = Effect.fn("createArtworkPreviewFx")(functi
 						? []
 						: [
 								{
-									itemUid: "artwork-preview",
 									artworkScale: scale,
 									material,
 									lighting,

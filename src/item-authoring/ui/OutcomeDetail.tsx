@@ -76,7 +76,7 @@ export const OutcomeDetail = ({
 	selfItemUid = item.uid,
 }: {
 	readonly item: ItemSchema.Type;
-	readonly selfItemUid?: string | null;
+	readonly selfItemUid?: number | null;
 	readonly emptyLabel?: string;
 	readonly outcome: OutcomePlanSchema.Type | InteractionBranchSchema.Type | IntervalSchema.Type;
 	readonly title?: ReactNode;
@@ -106,7 +106,7 @@ export const OutcomeDetail = ({
 			{match(outcome)
 				.with(
 					{
-						available: P.string,
+						available: P.number,
 					},
 					(plan) => (
 						<OutcomeConditionsDetail
@@ -156,7 +156,7 @@ export const OutcomeDetail = ({
 					match(set)
 						.with(
 							{
-								available: P.string,
+								available: P.number,
 							},
 							(gated) => (
 								<div className="mb-3 grid gap-3">

@@ -22,6 +22,7 @@ import type { FilesystemWrite } from "~/filesystem-write/service/FilesystemWrite
 import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
+import { EngineImage } from "~/engine-worker/service/EngineImage";
 
 class StudioProjectBuildOperationError extends Data.TaggedError(
 	"StudioProjectBuildOperationError",
@@ -96,6 +97,7 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 }: createBuildOperationsFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
+	const image = yield* EngineImage;
 	// Native publication identity includes same-marker Refresh. Descriptors never become source truth.
 	const builtProjects = new WeakMap<ProjectPayloadSchema.Type, StudioProjectBuildSchema.Type>();
 	const providePlatformFx = <Value, Failure, Requirements>(
@@ -104,6 +106,7 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 		effect.pipe(
 			Effect.provideService(FileSystem.FileSystem, fileSystem),
 			Effect.provideService(Path.Path, path),
+			Effect.provideService(EngineImage, image),
 		);
 	const saveBuildVersionFx: StudioBuildRepository.Service["saveBuildVersionFx"] = ({
 		projectId,

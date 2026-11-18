@@ -1,0 +1,49 @@
+# C++ execution and binary boundary
+
+This owner hosts the canonical [C++ core](../../engine/README.md) through an explicit
+native or WASM binding. One private World owns simulation, queries, interaction,
+Detail following and semantic projections. JavaScript binds immutable authored text
+and resources and retains bounded host state.
+
+| Concern | Owner |
+| --- | --- |
+| Strict SKB2 values and compact receipts | [encodeEngineMessageFn](fn/encodeEngineMessageFn.ts), [decodeEngineMessageFn](fn/decodeEngineMessageFn.ts) |
+| Numeric errors and deciding references | [EngineErrorCode](constant/EngineErrorCode.ts), [EngineErrorSchema](schema/EngineErrorSchema.ts) |
+| Owned byte calls and explicit binding | [GameEngine](type/GameEngine.ts), [EngineBinding](type/EngineBinding.ts) |
+| Desktop Node-API admission | [loadNativeGameEngineFx](fx/loadNativeGameEngineFx.ts) |
+| WASM ABI, imports, memory and terminal instance lifecycle | [createWasmGameEngineFx](fx/createWasmGameEngineFx.ts) |
+| Browser and Node image loading | [loadWasmGameEngineFx](fx/loadWasmGameEngineFx.ts), [loadNodeWasmGameEngineFx](fx/loadNodeWasmGameEngineFx.ts) |
+| Mandatory lazy image capability for cold validation | [EngineImage](service/EngineImage.ts), [browser layer](layer/BrowserWasmEngineLayer.ts), [Node layer](layer/NodeWasmEngineLayer.ts) |
+| Shared pacing, save settlement and first-failure lifecycle | [createEngineWorkerExecutionFx](fx/createEngineWorkerExecutionFx.ts) |
+| Cheap scalar facts and semantic view values | [EngineWorkerContextSchema](schema/EngineWorkerContextSchema.ts), [EngineWorkerViewSchema](schema/EngineWorkerViewSchema.ts) |
+| Static label binding | [bindEngineWorkerViewFn](fn/bindEngineWorkerViewFn.ts), [readEngineConditionHintFn](fn/readEngineConditionHintFn.ts), [readEngineWorkerQueryFn](fn/readEngineWorkerQueryFn.ts) |
+
+Every input/output uses `serakki-binary-2`. Malformed bytes fail their single codec;
+errors carry numeric codes and references. Expected command refusal leaves its
+owner usable. A WASM trap makes that Instance terminal. Each returned byte view
+owns its data; C++ output is borrowed only until the next call. The WASM bridge
+refreshes memory views after reservation/growth and copies output once.
+
+A compiled WASM Module may be cached by its exact host scope. Each execution owns
+an independent Instance, C++ World and buffers. The admitted WASI imports expose
+only clocks, empty environment and bounded stdout/stderr; no filesystem, network,
+randomness or threads. Close is idempotent and releases the instance's core data.
+Native addon and WASM load failures fail the selected host.
+
+Queries and ephemeral controls use separate byte methods. They do not execute
+commands or clear receipts. Ordinary host work reads cheap scalar context and
+current C++ projections; complete checkpoints cross explicit save, restore,
+inspection or cold diagnostic boundaries. No live JavaScript world is maintained.
+
+Automatic pacing performs one 100 ms step per due wake, compensates command cost
+and yields a host timer turn. Late wakes discard debt; pause/resume rebases cadence.
+Manual advancement executes one bounded atomic command. One save mutex orders
+autosave, explicit save, final flush and discard. A failed final flush retains the
+frozen core for retry. Cold diagnostics clone bounded history and capture a complete
+checkpoint after quiescence. Their `semanticTransitions` scalar counts successful
+commit-producing command-history rows, excluding idle steps and error-only rows.
+
+The [standalone harness](../../engine/parity-runner.ts) compares complete native
+and WASM replies, errors, ordered events, checkpoints, RNG, cursor and independent
+inspections. [C++ tests](../../test/engine) own independent semantic witnesses.
+Host/unit, real browser, packaged desktop and timing evidence have separate gates.

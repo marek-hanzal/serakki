@@ -3,12 +3,16 @@ import { access, mkdtemp, readFile, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setImmediate } from "node:timers/promises";
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Cause, Effect, Exit, Fiber, FileSystem } from "effect";
 import { expect, it, vi } from "vitest";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
+import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import { writeTestGameProjectFx } from "~test/game-directory-support/fx/writeTestGameProjectFx";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids,
+	studioTestConfig,
+} from "~test/project-authoring/support/studioTestPayload";
 
 const io = vi.hoisted(() => ({
 	readPath: "",
@@ -103,11 +107,18 @@ vi.mock("node:fs/promises", async (importOriginalFn) => {
 const createFixtureFn = async (holdInventory: boolean) => {
 	const root = await realpath(await mkdtemp(join(tmpdir(), "serakki-build-lifecycle-")));
 	await Effect.runPromise(
-		writeTestGameProjectFx(root, studioTestConfig).pipe(Effect.provide(NodeServices.layer)),
+		writeTestGameProjectFx(root, studioTestConfig).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
-	const target = join(root, "build", "hero.avif");
+	const target = join(
+		root,
+		"build",
+		readGameResourcePathFn({
+			uid: StudioTestUids.hero,
+			type: "image",
+		}),
+	);
 	const native = await Effect.runPromise(
-		FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+		FileSystem.FileSystem.pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 	const buildFx = buildGameDirectoryFx({
 		input: root,
@@ -123,7 +134,7 @@ const createFixtureFn = async (holdInventory: boolean) => {
 					),
 				),
 		}),
-		Effect.provide(NodeServices.layer),
+		Effect.provide(TestNodeServicesLayer),
 	);
 	return {
 		root,

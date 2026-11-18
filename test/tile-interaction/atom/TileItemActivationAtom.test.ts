@@ -14,12 +14,18 @@ const registries: AtomRegistry.AtomRegistry[] = [];
 afterEach(() => {
 	for (const registry of registries.splice(0)) registry.dispose();
 });
+
+const producerId = 1,
+	otherId = 2,
+	replacementId = 3,
+	homeId = 4,
+	elsewhereId = 5;
 const command = {
 	item: {
-		itemId: "producer",
-		itemUid: "producer",
+		itemId: producerId,
+		itemUid: 101,
 		location: {
-			space: "home",
+			space: homeId,
 			position: {
 				x: 0,
 				y: 0,
@@ -34,13 +40,13 @@ const board = (
 ): GameViewSchema.Board => ({
 	boardEpoch,
 	navigationNotice: null,
-	space: "home",
-	spaceUid: "home",
+	space: homeId,
+	spaceUid: 301,
 	actors: [
 		{
 			id: command.item.itemId,
-			itemUid: "producer",
-			materialUid: "material",
+			itemUid: 101,
+			materialUid: 201,
 			position: {
 				x: 0,
 				y: 0,
@@ -101,7 +107,7 @@ describe("TileItemActivationAtom Worker admission", () => {
 			...command,
 			item: {
 				...command.item,
-				itemId: "other",
+				itemId: otherId,
 			},
 		});
 		await vi.waitFor(() => expect(fixture.requestFn).toHaveBeenCalledTimes(2));
@@ -163,10 +169,10 @@ describe("TileItemActivationAtom Worker admission", () => {
 
 		for (const replacement of [
 			board({
-				id: "replacement",
+				id: replacementId,
 			}),
 			board({
-				itemUid: "transformed",
+				itemUid: 102,
 			}),
 			board({
 				position: {
@@ -176,7 +182,7 @@ describe("TileItemActivationAtom Worker admission", () => {
 			}),
 			{
 				...board(),
-				space: "elsewhere",
+				space: elsewhereId,
 			},
 			board({}, 2),
 		]) {
@@ -202,7 +208,7 @@ describe("TileItemActivationAtom Worker admission", () => {
 			...command,
 			item: {
 				...command.item,
-				itemId: "other",
+				itemId: otherId,
 			},
 		});
 		late.resolveFn("open-detail");

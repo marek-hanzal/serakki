@@ -7,7 +7,6 @@ import { captureAtmosphereLightingFn } from "~/game-scene/fn/captureAtmosphereLi
 import { blendAtmosphereLightingFn } from "~/atmosphere/fn/blendAtmosphereLightingFn";
 import { Effect, Exit, Scope } from "effect";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
-import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
 import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
@@ -537,7 +536,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			const casters: createLightFieldFx.Caster[] = [];
 			const faces: {
 				visual: ActorVisual;
-				ownerId: IdSchema.Type;
+				ownerId: string;
 				x: number;
 				y: number;
 				scale: number;

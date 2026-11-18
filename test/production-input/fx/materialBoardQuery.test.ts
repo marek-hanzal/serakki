@@ -1,39 +1,31 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
+import { z } from "zod";
 import {
+	InputTestUids as U,
 	inputRuntimeTestConfig,
-	sourceLocation,
-	workshopLocation,
 } from "~test/production-input/support/inputRuntimeTestConfig";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { useGameFx } from "~test/support/useGameFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
-import { resolveQueryMaterialInputsFn } from "~/production-input/fn/resolveQueryMaterialInputsFn";
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
-
-const target = {
-	ownerItemId: "owner",
-	productionUid: "build",
-};
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+const remoteStockCondition = 1401;
 const selector = {
 	type: "item",
-	itemUid: "water",
+	itemUid: U.water,
 } as const;
 const configFn = (queries: readonly QuerySchema.Type[], quantity = 1) =>
 	GameConfigSchema.parse({
 		...inputRuntimeTestConfig,
 		items: {
 			...inputRuntimeTestConfig.items,
-			workshop: {
-				...inputRuntimeTestConfig.items.workshop,
+			[U.workshop]: {
+				...inputRuntimeTestConfig.items[U.workshop],
 				production: {
 					lines: [
 						{
-							...inputRuntimeTestConfig.items.workshop.production!.lines[0],
-							uid: "build",
+							...inputRuntimeTestConfig.items[U.workshop].production!.lines[0],
+							uid: U.build,
 							input: queries.map((query) => ({
 								type: "materials",
 								quantity,
@@ -45,211 +37,226 @@ const configFn = (queries: readonly QuerySchema.Type[], quantity = 1) =>
 			},
 		},
 	});
-const spawnOwnerFx = () =>
-	spawnItemFx({
-		id: "owner",
-		itemUid: "workshop",
-		location: workshopLocation,
-	});
-const spawnStockFx = Effect.gen(function* () {
-	yield* spawnOwnerFx();
-	for (const [index, id] of [
-		"close",
-		"near",
-		"far",
-	].entries())
-		yield* spawnItemFx({
-			id,
-			itemUid: "water",
-			location: sourceLocation(index + 1),
-		});
-	yield* spawnItemFx({
-		id: "remote",
-		itemUid: "water",
-		location: {
-			...sourceLocation(1),
-			space: readSpaceInstanceIdFn({
-				spaceUid: "remote",
-			}),
-		},
-	});
-});
-const resolveFx = Effect.gen(function* () {
-	const runtime = yield* readRuntimeFx();
-	const owner = runtime.items.find(({ id }) => id === target.ownerItemId);
-	if (owner === undefined) return yield* Effect.die(new Error("Expected Board owner."));
-	return resolveQueryMaterialInputsFn({
-		...target,
-		inputs: owner.item.production!.lines[0].input,
-		origin: owner.location,
-		runtime,
-	});
-});
 
-it("excludes its own identity even when Any reach and the selector include its definition", () => {
-	Effect.runSync(
-		Effect.gen(function* () {
-			yield* spawnOwnerFx();
-			expect((yield* resolveFx)[0].resolution).toMatchObject({
-				ready: false,
-				availableQuantity: 0,
-			});
-			const other = yield* spawnItemFx({
-				id: "other",
-				itemUid: "workshop",
-				location: sourceLocation(1),
-			});
-			const before = yield* readRuntimeFx();
-			expect((yield* resolveFx)[0].plan).toMatchObject({
-				item: [
-					{
-						itemId: other.id,
-					},
-				],
-			});
-			expect(yield* readRuntimeFx()).toBe(before);
-		}).pipe(
-			useGameFx({
-				config: configFn([
-					{
-						distance: "any",
-						selector: {
-							type: "item",
-							itemUid: "workshop",
+const setupFx = Effect.fn(function* (config: ReturnType<typeof configFn>) {
+	config.start.initialSpaceUids = [
+		U.home,
+		U.remote,
+	];
+	const home = config.spaces.find(({ uid }) => uid === U.home);
+	if (home === undefined) throw new Error("Material fixture has no home.");
+	home.board = [
+		{
+			itemUid: U.workshop,
+			x: 0,
+			y: 0,
+		},
+	];
+	const engine = yield* createEngineFixtureFx({
+		config: prepareGameConfigFn(config),
+	});
+	expect(
+		engine.commandFn({
+			op: "game.start",
+			payload: {},
+		}).outcome.kind,
+	).toBe("ok");
+	const initial = engine.readCheckpointFn();
+	const owner = initial.state.items.find(({ itemUid }) => itemUid === U.workshop);
+	const remote = initial.state.spaces.find(
+		({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.remote,
+	);
+	if (owner === undefined || remote === undefined)
+		throw new Error("Material fixture has no participants.");
+	const spawnFn = (itemUid: number, x: number, y = 0, space = owner.location.space) => {
+		const before = engine.readCheckpointFn().identityCursor;
+		expect(
+			engine.commandFn({
+				op: "cheat.spawnItem",
+				payload: {
+					itemUid,
+					origin: {
+						space,
+						position: {
+							x,
+							y,
 						},
 					},
-				]),
-			}),
-		),
-	);
-});
-
-it("selects the closest Board material including diagonals without admitting remote stock", () => {
-	Effect.runSync(
-		Effect.gen(function* () {
-			yield* spawnOwnerFx();
-			yield* spawnItemFx({
-				id: "remote",
-				itemUid: "water",
-				location: {
-					...sourceLocation(1),
-					space: readSpaceInstanceIdFn({
-						spaceUid: "remote",
-					}),
 				},
-			});
-			expect((yield* resolveFx)[0].resolution).toMatchObject({
-				ready: false,
-				availableQuantity: 0,
-			});
-			for (const [id, position] of [
-				[
-					"axis:far",
+			}).outcome.kind,
+		).toBe("ok");
+		const item = engine.readCheckpointFn().state.items.find(({ id }) => id > before);
+		if (item === undefined) throw new Error("Material fixture spawn lost its Item.");
+		return item;
+	};
+	const statusFn = () => {
+		const result = z
+			.object({
+				value: z.object({
+					lines: z.array(
+						z.object({
+							enabled: z.boolean(),
+							inputsReady: z.boolean(),
+							inputs: z.array(
+								z.object({
+									availableQuantity: z.number(),
+									ready: z.boolean(),
+								}),
+							),
+						}),
+					),
+				}),
+			})
+			.parse(
+				engine.binding.decodeFn(
+					engine.engine.query(
+						engine.binding.encodeFn({
+							op: "studio.productionStatus",
+							payload: {
+								ownerItemId: owner.id,
+							},
+						}),
+					),
+				),
+			);
+		const line = result.value.lines[0];
+		if (line === undefined) throw new Error("Material status lost its recipe.");
+		return line;
+	};
+	const startFn = () =>
+		engine.commandFn({
+			op: "production.start",
+			payload: {
+				origin: {
+					kind: "tool",
+				},
+				ownerItemId: owner.id,
+				productionUid: U.build,
+			},
+		});
+	return {
+		engine,
+		owner,
+		remote: remote.id,
+		spawnFn,
+		statusFn,
+		startFn,
+	};
+});
+const consumedFn = (events: readonly unknown[]) =>
+	z
+		.array(
+			z
+				.object({
+					type: z.string(),
+				})
+				.catchall(z.unknown()),
+		)
+		.parse(events)
+		.filter(({ type }) => type === "item:consumed")
+		.map(({ sourceItemId }) => sourceItemId);
+it("excludes its own identity even when Any reach and the selector include its definition", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { engine, spawnFn, statusFn, startFn } = yield* setupFx(
+					configFn([
+						{
+							distance: "any",
+							selector: {
+								type: "item",
+								itemUid: U.workshop,
+							},
+						},
+					]),
+				);
+				expect(statusFn().inputs).toMatchObject([
 					{
-						x: 2,
-						y: 0,
+						ready: false,
+						availableQuantity: 0,
 					},
-				],
-				[
-					"diagonal:close",
-					{
-						x: 1,
-						y: 1,
-					},
-				],
-			] as const)
-				yield* spawnItemFx({
-					id,
-					itemUid: "water",
-					location: {
-						...workshopLocation,
-						position,
-					},
-				});
-			expect((yield* resolveFx)[0].plan).toMatchObject({
-				item: [
-					{
-						itemId: "diagonal:close",
-					},
-				],
-			});
-		}).pipe(
-			useGameFx({
-				config: configFn([
-					{
-						distance: "far",
-						selector,
-					},
-				]),
+				]);
+				const before = engine.readCheckpointFn();
+				expect(startFn().outcome.kind).toBe("error");
+				expect(engine.readCheckpointFn()).toEqual(before);
+				const other = spawnFn(U.workshop, 1);
+				expect(consumedFn(startFn().events)).toEqual([
+					other.id,
+				]);
 			}),
 		),
 	);
 });
-
-it("allows a Spaces Condition to observe remote stock without admitting it as material", () => {
-	const base = configFn([
+it("selects the closest Board material including diagonals without admitting remote stock", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { engine, remote, spawnFn, statusFn, startFn } = yield* setupFx(
+					configFn([
+						{
+							distance: "far",
+							selector,
+						},
+					]),
+				);
+				spawnFn(U.water, 1, 0, remote);
+				expect(statusFn().inputs).toMatchObject([
+					{
+						ready: false,
+						availableQuantity: 0,
+					},
+				]);
+				const far = spawnFn(U.water, 2);
+				const diagonal = spawnFn(U.water, 1, 1);
+				expect(consumedFn(startFn().events)).toEqual([
+					diagonal.id,
+				]);
+				expect(engine.readCheckpointFn().state.items.some(({ id }) => id === far.id)).toBe(
+					true,
+				);
+			}),
+		),
+	);
+});
+it("allows a Spaces Condition to observe remote stock without admitting it as material", async () => {
+	const config = configFn([
 		{
 			distance: "any",
 			selector,
 		},
 	]);
-	const config = GameConfigSchema.parse({
-		...base,
-		items: {
-			...base.items,
-			workshop: {
-				...base.items.workshop,
-				conditions: [
-					{
-						uid: "remote-stock",
-						title: "Remote stock",
-						root: {
-							type: "range",
-							min: 1,
-							query: {
-								distance: "spaces",
-								selector,
-							},
-						},
-					},
-				],
-				production: {
-					...base.items.workshop.production!,
-					lines: base.items.workshop.production!.lines.map((line) => ({
-						...line,
-						available: "remote-stock",
-					})),
+	config.items[U.workshop].conditions = [
+		{
+			uid: remoteStockCondition,
+			title: "Remote stock",
+			root: {
+				type: "range",
+				min: 1,
+				not: false,
+				query: {
+					distance: "spaces",
+					selector,
 				},
 			},
 		},
-	});
-	Effect.runSync(
-		Effect.gen(function* () {
-			yield* spawnOwnerFx();
-			yield* spawnItemFx({
-				id: "remote",
-				itemUid: "water",
-				location: {
-					...sourceLocation(1),
-					space: readSpaceInstanceIdFn({
-						spaceUid: "remote",
-					}),
-				},
-			});
-			const run = yield* resolveLineRunFx({
-				...target,
-				runtime: yield* readRuntimeFx(),
-			});
-			expect(run.availability.active).toBe(true);
-			expect(run.ready).toBe(false);
-		}).pipe(
-			useGameFx({
-				config,
+	];
+	config.items[U.workshop].production!.lines[0].available = remoteStockCondition;
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { engine, remote, spawnFn, statusFn, startFn } = yield* setupFx(config);
+				spawnFn(U.water, 1, 0, remote);
+				expect(statusFn()).toMatchObject({
+					enabled: true,
+					inputsReady: false,
+				});
+				const before = engine.readCheckpointFn();
+				expect(startFn().outcome.kind).toBe("error");
+				expect(engine.readCheckpointFn()).toEqual(before);
 			}),
 		),
 	);
 });
-
 it.each([
 	[
 		{
@@ -268,126 +275,110 @@ it.each([
 ] satisfies [
 	QuerySchema.Type,
 	number,
-][])("uses authored reach %j in Board availability", (query, expected) => {
-	Effect.runSync(
-		Effect.gen(function* () {
-			yield* spawnStockFx;
-			expect((yield* resolveFx)[0].resolution).toMatchObject({
-				availableQuantity: expected,
-				ready: false,
-			});
-		}).pipe(
-			useGameFx({
-				config: configFn(
+][])("uses authored reach %j in Board availability", async (query, expected) => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { remote, spawnFn, statusFn } = yield* setupFx(
+					configFn(
+						[
+							query,
+						],
+						20,
+					),
+				);
+				for (const x of [
+					1,
+					2,
+					3,
+				])
+					spawnFn(U.water, x);
+				spawnFn(U.water, 1, 0, remote);
+				expect(statusFn().inputs).toMatchObject([
+					{
+						availableQuantity: expected,
+						ready: false,
+					},
+				]);
+			}),
+		),
+	);
+});
+it("allocates same-definition identities by each slot's reach without double spending shared stock", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { engine, remote, spawnFn, statusFn, startFn } = yield* setupFx(
+					configFn([
+						{
+							distance: "near",
+							selector,
+						},
+						{
+							distance: "far",
+							selector,
+						},
+						{
+							distance: "near",
+							selector,
+						},
+						{
+							distance: "near",
+							selector,
+						},
+					]),
+				);
+				for (const x of [
+					1,
+					2,
+					3,
+				])
+					spawnFn(U.water, x);
+				spawnFn(U.water, 1, 0, remote);
+				spawnFn(U.water, 2, 1);
+				expect(statusFn().inputs.map(({ availableQuantity }) => availableQuantity)).toEqual(
 					[
-						query,
+						1,
+						1,
+						1,
+						0,
 					],
-					20,
-				),
+				);
+				const before = engine.readCheckpointFn();
+				expect(startFn().outcome.kind).toBe("error");
+				expect(engine.readCheckpointFn()).toEqual(before);
 			}),
 		),
 	);
 });
-
-it("allocates same-definition identities by each slot's reach without double spending shared stock", () => {
-	Effect.runSync(
-		Effect.gen(function* () {
-			yield* spawnStockFx;
-			yield* spawnItemFx({
-				id: "near:second",
-				itemUid: "water",
-				location: {
-					...sourceLocation(2),
-					position: {
-						x: 2,
-						y: 1,
-					},
-				},
-			});
-			const resolved = yield* resolveFx;
-			expect(resolved.map(({ resolution }) => resolution.availableQuantity)).toEqual([
-				1,
-				1,
-				1,
-				0,
-			]);
-			const ids = resolved.flatMap(
-				({ plan }) => plan?.item.map(({ itemId }) => itemId) ?? [],
-			);
-			expect(new Set(ids).size).toBe(ids.length);
-			expect(ids).toEqual([
-				"near",
-				"close",
-				"near:second",
-			]);
-		}).pipe(
-			useGameFx({
-				config: configFn([
-					{
-						distance: "near",
-						selector,
-					},
-					{
-						distance: "far",
-						selector,
-					},
-					{
-						distance: "near",
-						selector,
-					},
-					{
-						distance: "near",
-						selector,
-					},
-				]),
-			}),
-		),
-	);
-});
-
-it("reassigns a broad earlier slot instead of stealing the narrow slot's only source", () => {
-	Effect.runSync(
-		Effect.gen(function* () {
-			yield* spawnOwnerFx();
-			yield* spawnItemFx({
-				id: "close",
-				itemUid: "water",
-				location: sourceLocation(1),
-			});
-			yield* spawnItemFx({
-				id: "far",
-				itemUid: "water",
-				location: sourceLocation(3),
-			});
-			const resolved = yield* resolveFx;
-			expect(resolved.map(({ resolution }) => resolution.ready)).toEqual([
-				true,
-				true,
-			]);
-			expect(resolved.map(({ plan }) => plan?.item ?? [])).toEqual([
-				[
-					{
-						itemId: "far",
-					},
-				],
-				[
-					{
-						itemId: "close",
-					},
-				],
-			]);
-		}).pipe(
-			useGameFx({
-				config: configFn([
-					{
-						distance: "far",
-						selector,
-					},
-					{
-						distance: "close",
-						selector,
-					},
-				]),
+it("reassigns a broad earlier slot instead of stealing the narrow slot's only source", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { spawnFn, statusFn, startFn } = yield* setupFx(
+					configFn([
+						{
+							distance: "far",
+							selector,
+						},
+						{
+							distance: "close",
+							selector,
+						},
+					]),
+				);
+				const close = spawnFn(U.water, 1);
+				const far = spawnFn(U.water, 3);
+				expect(statusFn().inputs.map(({ ready }) => ready)).toEqual([
+					true,
+					true,
+				]);
+				const reply = startFn();
+				expect(reply.outcome.kind).toBe("ok");
+				expect(consumedFn(reply.events)).toEqual([
+					far.id,
+					close.id,
+				]);
 			}),
 		),
 	);

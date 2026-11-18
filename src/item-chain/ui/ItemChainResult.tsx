@@ -1,3 +1,5 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
 import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
@@ -55,9 +57,14 @@ const Node = ({ id, result }: { readonly id: string; readonly result: GraphResul
 
 const readLogicOwnerFn = (owner: string) =>
 	match(owner)
-		.with(P.string.startsWith("item:"), (owner) => ({
-			ownerItemUid: owner.slice("item:".length),
-		}))
+		.with(P.string.startsWith("item:"), (owner) => {
+			const uid = IdKeySchema.safeParse(owner.slice("item:".length));
+			return uid.success
+				? {
+						ownerItemUid: uid.data,
+					}
+				: undefined;
+		})
 		.otherwise(() => undefined);
 
 const createSourceSearchFn = (sources: readonly SourceGroup[], result: GraphResult) => {
@@ -190,7 +197,7 @@ const OperationSummary = ({
 										<Node
 											id={
 												logicOwner === undefined
-													? uid
+													? String(uid)
 													: readGraphLogicIdFn({
 															kind: "condition",
 															...logicOwner,
@@ -253,7 +260,7 @@ const OperationSummary = ({
 								<Node
 									id={
 										logicOwner === undefined
-											? data.available
+											? String(data.available)
 											: readGraphLogicIdFn({
 													kind: "condition",
 													...logicOwner,
@@ -292,7 +299,7 @@ const Relationship = ({
 		)
 		.otherwise(() =>
 			match(edge.source[1])
-				.with(P.string, (ownerItemUid) => ({
+				.with(P.number, (ownerItemUid) => ({
 					ownerItemUid,
 				}))
 				.otherwise(() => undefined),
@@ -303,7 +310,9 @@ const Relationship = ({
 				type: "order",
 			},
 			(order) => {
-				const target = project.config.itemById.get(edge.to.slice("item:".length));
+				const targetUid = readLogicOwnerFn(edge.to)?.ownerItemUid;
+				const target =
+					targetUid === undefined ? undefined : project.config.itemById.get(targetUid);
 				const production = target?.production?.lines.find(
 					({ uid }) => uid === order.productionUid,
 				);
@@ -520,7 +529,7 @@ export const ItemChainResult = ({
 	search = "",
 }: {
 	readonly result: GraphResult;
-	readonly itemUid: string;
+	readonly itemUid: IdSchema.Type;
 	readonly search?: string;
 }) => {
 	const searchFn = useMemo(

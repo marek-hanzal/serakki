@@ -10,13 +10,13 @@ import { Button } from "~/ui/ui/Button";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 
 interface NoteResourceLinksProps {
-	readonly resourceUids: ReadonlyArray<string>;
-	readonly requiredResourceUid?: string;
+	readonly resourceUids: ReadonlyArray<number>;
+	readonly requiredResourceUid?: number;
 	readonly disabled: boolean;
 	readonly filter?: ArtworkCatalogFilterSchema.Type;
 	readonly query?: string;
-	readonly onChangeFn?: (resourceUids: ReadonlyArray<string>) => void;
-	readonly onUnlinkFn?: (resourceUid: string) => void;
+	readonly onChangeFn?: (resourceUids: ReadonlyArray<number>) => void;
+	readonly onUnlinkFn?: (resourceUid: number) => void;
 }
 
 /** Resolves each resource relationship without treating Notes as runtime usage. */

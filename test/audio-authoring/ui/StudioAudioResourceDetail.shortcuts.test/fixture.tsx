@@ -28,6 +28,12 @@ import {
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
 
+export const AudioDetailUids = {
+	musicA: 7101,
+	musicB: 7102,
+	sfxA: 7103,
+	sfxB: 7104,
+};
 const Detail = ({ type }: { readonly type: "music" | "sfx" }) => {
 	const { resourceUid, sectionId } = useParams({
 		strict: false,
@@ -65,23 +71,34 @@ export const createFixtureFn = async ({
 		config: prepareGameConfigFn(studioTestPayload.config),
 		resources: [
 			...studioTestResources,
-			...(
-				[
-					"music",
-					"sfx",
-				] as const
-			).flatMap((type) =>
-				[
-					"resource-a",
-					"resource-b",
-				].map((uid) => ({
-					uid: uid === "resource-a" ? `${type}-${uid}` : `${type}.${uid}`,
-					title: uid,
-					type,
-					size: 1,
-					version: "1",
-				})),
-			),
+			{
+				uid: AudioDetailUids.musicA,
+				title: "resource-a",
+				type: "music" as const,
+				size: 1,
+				version: "1",
+			},
+			{
+				uid: AudioDetailUids.musicB,
+				title: "resource-b",
+				type: "music" as const,
+				size: 1,
+				version: "1",
+			},
+			{
+				uid: AudioDetailUids.sfxA,
+				title: "resource-a",
+				type: "sfx" as const,
+				size: 1,
+				version: "1",
+			},
+			{
+				uid: AudioDetailUids.sfxB,
+				title: "resource-b",
+				type: "sfx" as const,
+				size: 1,
+				version: "1",
+			},
 		],
 	};
 	const releases = [
@@ -208,7 +225,7 @@ export const createFixtureFn = async ({
 					href,
 				});
 			}),
-		removeResourceFn: (uid: string) =>
+		removeResourceFn: (uid: number) =>
 			act(async () => {
 				RendererAtomRegistry.set(StudioProjectAtom(project.projectId), {
 					replacement: {

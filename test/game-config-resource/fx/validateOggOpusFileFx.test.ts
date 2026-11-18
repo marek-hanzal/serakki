@@ -19,16 +19,14 @@ describe("Ogg/Opus resource admission", () => {
 			corruptAudio[corruptAudio.length - 1] = 0xf9;
 			yield* fileSystem.writeFile(opus, opusBytes);
 
-			expect(yield* validateOggOpusFileFx(opus, "theme")).toBe(opusBytes.byteLength);
+			expect(yield* validateOggOpusFileFx(opus, 701)).toBe(opusBytes.byteLength);
 			for (const bytes of [
 				opusBytes.subarray(0, 47),
 				opusBytes.subarray(0, audioPageOffset),
 				corruptAudio,
 			]) {
 				yield* fileSystem.writeFile(incomplete, bytes);
-				const rejected = yield* Effect.flip(
-					validateOggOpusFileFx(incomplete, "incomplete"),
-				);
+				const rejected = yield* Effect.flip(validateOggOpusFileFx(incomplete, 702));
 				expect(rejected.message).toContain("valid Ogg/Opus");
 			}
 		}).pipe(Effect.provide(NodeServices.layer)),

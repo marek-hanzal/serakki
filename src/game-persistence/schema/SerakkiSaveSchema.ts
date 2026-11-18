@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
 import { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
 
@@ -7,12 +7,15 @@ export const SerakkiSaveSchema = z
 	.object({
 		version: GameVersionSchema,
 		serakki: SerakkiVersionSchema,
-		state: StateSchema,
+		checkpoint: CheckpointSchema.refine(
+			(checkpoint) => checkpoint.state.items.every((item) => item.itemHoldId === undefined),
+			"A durable save cannot retain a pointer gesture hold.",
+		),
 	})
 	.strict()
 	.meta({
 		id: "SerakkiSaveSchema",
-		description: "An Serakki gameplay save tied to its directory and writer versions.",
+		description: "A complete gameplay checkpoint with directory and writer provenance.",
 	});
 export type SerakkiSaveSchema = typeof SerakkiSaveSchema;
 export namespace SerakkiSaveSchema {

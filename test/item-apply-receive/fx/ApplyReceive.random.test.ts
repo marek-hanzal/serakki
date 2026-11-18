@@ -1,142 +1,151 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { useGameFx } from "~test/support/useGameFx";
+import {
+	InteractionTestUids as U,
+	exactDropCommandFn,
+} from "~test/item-apply-receive/support/createInteractionTestConfig";
+import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
-import { exactDropCommandFn } from "~test/item-apply-receive/support/createInteractionTestConfig";
-
 import {
 	createConfigFn,
-	initialState,
-	interactionFx,
-	repeatFx,
-	saveFx,
-	removeOutputsFx,
+	initialCheckpoint,
+	createRandomFixtureFx,
 } from "./ApplyReceive.random.test/fixture";
-
+const L = {
+	replace: 602,
+	life: 701,
+} as const;
+// Fixed xoshiro128** vectors from the public [1,2,3,4] seed, not a TS RNG executor.
+const words = {
+	one: [
+		7,
+		0,
+		1026,
+		12288,
+	],
+	two: [
+		12295,
+		1029,
+		1029,
+		25165824,
+	],
+	sixteen: [
+		3896252747,
+		3078720449,
+		4211953846,
+		2204746457,
+	],
+	thirtyTwo: [
+		1472174315,
+		2115509871,
+		1347784903,
+		1700961000,
+	],
+};
 describe("interaction random stream lifecycle", () => {
-	it("advances successful reusable-item rolls and resumes the same stream after save/load", () => {
+	it("advances successful reusable-item rolls and resumes the same stream after save/load", async () => {
 		const config = createConfigFn();
-		const live = Effect.runSync(
-			Effect.gen(function* () {
-				const first = yield* repeatFx(8);
-				const saved = yield* saveFx();
-				const second = yield* repeatFx(8);
-				const runtime = yield* readRuntimeFx();
-				return {
-					first,
-					saved,
-					second,
-					runtime,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-					state: initialState,
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const live = yield* createRandomFixtureFx(config),
+						first = live.repeatFn(8),
+						saved = live.readCheckpointFn(),
+						second = live.repeatFn(8),
+						after = live.readCheckpointFn();
+					expect(
+						new Set(
+							[
+								...first,
+								...second,
+							].flat(),
+						).size,
+					).toBe(2);
+					expect(
+						[
+							...first,
+							...second,
+						].some((output) => output.length === 0),
+					).toBe(true);
+					expect(
+						saved.state.items.find(({ id }) => id === 1002)?.counters?.[L.life]?.value,
+					).toBe(24);
+					expect(
+						after.state.items.find(({ id }) => id === 1002)?.counters?.[L.life]?.value,
+					).toBe(16);
+					expect(after.state.items.find(({ id }) => id === 1001)).toMatchObject({
+						id: 1001,
+						revision: expect.any(Number),
+					});
+					expect(saved.random).toEqual(words.sixteen);
+					expect(after.random).toEqual(words.thirtyTwo);
+					const restored = yield* createRandomFixtureFx(config, saved);
+					expect(restored.repeatFn(8)).toEqual(second);
+					expect(restored.readCheckpointFn()).toEqual(after);
 				}),
 			),
 		);
-		// Fixed saved participant identities make this an exact reproducible stream,
-		// not a statistical sample of ambient randomness.
-		expect(
-			new Set(
-				[
-					...live.first,
-					...live.second,
-				].flat(),
-			).size,
-		).toBe(2);
-		expect(
-			[
-				...live.first,
-				...live.second,
-			].some((output) => output.length === 0),
-		).toBe(true);
-		expect(
-			live.saved.items.find(({ id }) => id === "stable-target")?.counters?.life.value,
-		).toBe(24);
-		expect(
-			live.runtime.items.find(({ id }) => id === "stable-target")?.counters?.life.value,
-		).toBe(16);
-		expect(live.runtime.items.find((item) => item.id === "reusable-source")).toMatchObject({
-			interactionSequence: 16,
-		});
-		const restored = Effect.runSync(
-			repeatFx(8).pipe(
-				useGameFx({
-					config,
-					state: live.saved,
-				}),
-			),
-		);
-		expect(restored).toEqual(live.second);
 	});
-
-	it("preserves a nonzero cursor and the whole candidate across blocked retries and hydration", () => {
+	it("preserves a nonzero cursor and the whole candidate across blocked retries and hydration", async () => {
 		const config = createConfigFn(true);
-		const live = Effect.runSync(
-			Effect.gen(function* () {
-				yield* interactionFx();
-				const before = yield* readRuntimeFx();
-				for (let index = 0; index < 2; index++) {
-					const rejected = yield* Effect.result(interactionFx());
-					expect(Result.isFailure(rejected)).toBe(true);
-					if (Result.isFailure(rejected))
-						expect(rejected.failure).toMatchObject({
-							_tag: "PlacementUnavailableError",
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const live = yield* createRandomFixtureFx(config);
+					expect(live.interactionFn().reply.outcome.kind).toBe("ok");
+					const before = live.readCheckpointFn();
+					for (let index = 0; index < 2; index++) {
+						expect(live.interactionFn().reply.outcome).toMatchObject({
+							kind: "error",
+							error: {
+								code: EngineErrorCode.PlacementUnavailableError,
+							},
 						});
-					expect(yield* readRuntimeFx()).toBe(before);
-				}
-				const saved = yield* saveFx();
-				yield* removeOutputsFx();
-				const output = yield* interactionFx();
-				return {
-					saved,
-					outcome: output,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-					state: initialState,
+						const rejected = live.readCheckpointFn();
+						expect(rejected.state).toEqual(before.state);
+						expect(rejected.sequence).toBe(before.sequence);
+						expect(rejected.random).toEqual(before.random);
+						expect(rejected.identityCursor).toBeGreaterThan(before.identityCursor);
+					}
+					const saved = live.readCheckpointFn();
+					expect(saved.random).toEqual(words.one);
+					expect(saved.identityCursor).toBeGreaterThan(initialCheckpoint.identityCursor);
+					live.removeOutputsFn();
+					const accepted = live.interactionFn();
+					expect(accepted.reply.outcome.kind).toBe("ok");
+					const restored = yield* createRandomFixtureFx(config, saved);
+					expect(restored.interactionFn().reply.outcome).toMatchObject({
+						kind: "error",
+						error: {
+							code: EngineErrorCode.PlacementUnavailableError,
+						},
+					});
+					restored.removeOutputsFn();
+					const retried = restored.interactionFn();
+					expect(retried.reply.outcome.kind).toBe("ok");
+					expect(retried.output).toEqual(accepted.output);
+					expect(restored.readCheckpointFn().random).toEqual(
+						live.readCheckpointFn().random,
+					);
 				}),
 			),
 		);
-		expect(
-			live.saved.items.find((item) => item.id === "reusable-source")?.interactionSequence,
-		).toBe(1);
-		const restored = Effect.runSync(
-			Effect.gen(function* () {
-				expect(Result.isFailure(yield* Effect.result(interactionFx()))).toBe(true);
-				yield* removeOutputsFx();
-				return yield* interactionFx();
-			}).pipe(
-				useGameFx({
-					config,
-					state: live.saved,
-				}),
-			),
-		);
-		expect(restored).toEqual(live.outcome);
 	});
-
-	it("starts a fresh identity stream when another interaction replaces its definition", () => {
+	it("preserves the exact world stream while another interaction issues a fresh replacement identity", async () => {
 		const base = createConfigFn();
 		const config = GameConfigSchema.parse({
 			...base,
 			items: {
 				...base.items,
-				target: {
-					...timeConditions,
-					...base.items.target,
+				[U.target]: {
+					...base.items[U.target],
 					interactions: [
 						{
-							uid: "interaction:aa1da81bdba7cfc10d356ab9",
+							uid: L.replace,
 							on: "apply" as const,
 							selector: {
 								type: "item",
-								itemUid: "source",
+								itemUid: U.source,
 							},
 							dragged: {
 								type: "roll-set",
@@ -169,7 +178,7 @@ describe("interaction random stream lifecycle", () => {
 												outcome: [
 													{
 														type: "replace",
-														itemUid: "result",
+														itemUid: U.result,
 													},
 												],
 											},
@@ -182,25 +191,29 @@ describe("interaction random stream lifecycle", () => {
 				},
 			},
 		});
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* interactionFx();
-				const runtime = yield* readRuntimeFx();
-				const source = runtime.items.find((item) => item.id === "stable-target")!;
-				const target = runtime.items.find((item) => item.id === "reusable-source")!;
-				const result = yield* dropItemFx(exactDropCommandFn(source, target));
-				expect(result.kind).toBe("interaction");
-				return yield* readRuntimeFx();
-			}).pipe(
-				useGameFx({
-					config,
-					state: initialState,
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createRandomFixtureFx(config);
+					expect(fixture.interactionFn().reply.outcome.kind).toBe("ok");
+					const before = fixture.readCheckpointFn(),
+						source = before.state.items.find(({ id }) => id === 1002)!,
+						target = before.state.items.find(({ id }) => id === 1001)!;
+					expect(fixture.dropFn(exactDropCommandFn(source, target)).result.kind).toBe(
+						"interaction",
+					);
+					const after = fixture.readCheckpointFn();
+					expect(after.state.items.some(({ id }) => id === 1001)).toBe(false);
+					const replacement = after.state.items.find(
+						({ itemUid }) => itemUid === U.result,
+					);
+					expect(replacement).toBeDefined();
+					expect(replacement?.id).not.toBe(target.id);
+					expect(replacement?.revision).not.toBe(target.revision);
+					expect(after.random).toEqual(words.two);
+					expect(after.random).not.toEqual(initialCheckpoint.random);
 				}),
 			),
 		);
-		expect(result.items.some(({ id }) => id === "reusable-source")).toBe(false);
-		expect(
-			result.items.find(({ item }) => item.uid === "result")?.interactionSequence,
-		).toBeUndefined();
 	});
 });

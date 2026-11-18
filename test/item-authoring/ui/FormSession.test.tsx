@@ -1,3 +1,34 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
+const U = {
+	water: 101,
+	target: 102,
+	peer: 103,
+	material: 501,
+	artwork: 402,
+	atmosphere: 301,
+	hero: 401,
+	initial: 201,
+	charged: 601,
+	sharedCharge: 701,
+	targetCharge: 702,
+	stock: 1101,
+	chargedCondition: 1102,
+	daytime: 1001,
+	daytimeRoot: 1002,
+	nighttime: 1003,
+	nighttimeRoot: 1004,
+	interval: 1201,
+	applyCharge: 1301,
+	applyFirst: 1302,
+	receive: 1303,
+	applyLast: 1304,
+	applySelected: 1305,
+	production: 1401,
+	otherProduction: 1402,
+	originalProduction: 1403,
+	grow: 1404,
+	growth: 1202,
+} as const;
 import { TimerActionControl } from "~/production-authoring/ui/TimerActionControl";
 import { timeConditions } from "~test/condition/support/timeConditions";
 // @vitest-environment jsdom
@@ -171,7 +202,7 @@ const sectionRouter = {
 			routeId: "/desktop/studio/$projectId/items/$itemUid/form",
 			params: {
 				projectId: state.project?.projectId,
-				itemUid: "item:water",
+				itemUid: U.water,
 			},
 			search: {},
 		},
@@ -200,14 +231,14 @@ vi.mock("~/authoring-form/ui/ResourceReferenceControl", () => ({
 		onChangeFn,
 	}: {
 		readonly label: string;
-		readonly value: string;
-		readonly onChangeFn: (value: string) => void;
+		readonly value: number;
+		readonly onChangeFn: (value: number) => void;
 	}) =>
 		createElement("input", {
 			"data-resource-label": label,
 			value,
 			onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
-				onChangeFn(event.target.value),
+				onChangeFn(event.target.value === "" ? 0 : IdKeySchema.parse(event.target.value)),
 		}),
 }));
 vi.mock("~/authoring-form/ui/ResourceAutocompleteField", () => ({
@@ -257,7 +288,7 @@ const setFixtureItem = (item: ItemSchema.Type) => {
 		itemById: new Map(project.config.itemById).set(item.uid, item),
 		groups: [
 			{
-				uid: "charged items",
+				uid: U.charged,
 				title: "charged items",
 			},
 		],
@@ -274,16 +305,21 @@ const setFixtureItem = (item: ItemSchema.Type) => {
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const item: ItemSchema.Type = {
-	...timeConditions,
+	...timeConditions({
+		daytime: U.daytime,
+		daytimeRuleSet: U.daytimeRoot,
+		nighttime: U.nighttime,
+		nighttimeRuleSet: U.nighttimeRoot,
+	}),
 	ui: "production",
 	trigger: "open",
 
-	uid: "item:water",
+	uid: U.water,
 	title: "Water",
 	description: "Fresh water.",
 	artwork: {
 		scale: 0.8,
-		materialUid: "material:water",
+		materialUid: U.material,
 	},
 };
 
@@ -293,25 +329,25 @@ beforeEach(() => {
 		config: prepareGameConfigFn({
 			groups: [
 				{
-					uid: "charged items",
+					uid: U.charged,
 					title: "charged items",
 				},
 			],
 			counters: [
 				{
-					uid: "shared-charge",
+					uid: U.sharedCharge,
 					title: "Owner charge",
 				},
 				{
-					uid: "target-charge",
+					uid: U.targetCharge,
 					title: "Target charge",
 				},
 			],
 			materials: [
 				{
-					uid: "material:water",
+					uid: U.material,
 					title: "Water",
-					artworkUid: "artwork:water",
+					artworkUid: U.artwork,
 					roughness: {
 						factor: 0.65,
 					},
@@ -329,7 +365,7 @@ beforeEach(() => {
 						shadowCapacity: 1,
 						phases: [],
 					},
-					uid: "atmosphere:default",
+					uid: U.atmosphere,
 					title: "Default",
 				},
 			],
@@ -343,13 +379,13 @@ beforeEach(() => {
 				},
 			},
 			resources: {
-				hero: "hero",
+				hero: U.hero,
 			},
 			start: {
 				time: 720,
-				currentSpaceUid: "initial",
+				currentSpaceUid: U.initial,
 				initialSpaceUids: [
-					"initial",
+					U.initial,
 				],
 			},
 			items: {
@@ -357,11 +393,11 @@ beforeEach(() => {
 			},
 			spaces: [
 				{
-					uid: "initial",
+					uid: U.initial,
 					title: "initial",
 					width: 2,
 					height: 2,
-					atmosphereUid: "atmosphere:default",
+					atmosphereUid: U.atmosphere,
 					mask: [],
 					board: [],
 				},
@@ -398,7 +434,7 @@ const render = async (
 	children: ReactNode,
 	newItem = false,
 	enableCapability?: OptionalCapability,
-	productionUid?: string,
+	productionUid?: number,
 ) => {
 	const container = document.createElement("div");
 	document.body.append(container);
@@ -408,7 +444,7 @@ const render = async (
 		section: ReactNode,
 		sectionId: SectionId = "identity",
 		interactionIndex?: number,
-		conditionUid?: string,
+		conditionUid?: number,
 	) => {
 		await act(async () => {
 			root.render(
@@ -474,7 +510,7 @@ describe("item section form session", () => {
 				itemById: new Map(),
 				groups: [
 					{
-						uid: "charged items",
+						uid: U.charged,
 						title: "charged items",
 					},
 				],
@@ -494,11 +530,11 @@ describe("item section form session", () => {
 		await act(async () => {
 			session.form.setFieldValue("conditions", [
 				{
-					uid: "condition:stock",
+					uid: U.stock,
 					title: "Stock",
 					root: {
 						type: "counter",
-						counterUid: "",
+						counterUid: 0,
 						min: 1,
 						minInclusive: true,
 						maxInclusive: true,
@@ -508,10 +544,10 @@ describe("item section form session", () => {
 			]);
 			session.form.setFieldValue("interval", [
 				{
-					uid: "interval",
+					uid: U.interval,
 					intervalMs: 100,
 					type: "sequence",
-					available: "condition:stock",
+					available: U.stock,
 					outcome: [
 						{
 							type: "remove",
@@ -527,7 +563,7 @@ describe("item section form session", () => {
 		await clickFn('[data-action="choose owner charge"]');
 		expect(session!.form.state.values.counters).toHaveLength(1);
 		expect(session!.form.state.values.conditions[0].root).toMatchObject({
-			counterUid: "",
+			counterUid: 0,
 		});
 		await clickFn(`${countersPanel} [data-action="remove collection entry"]`);
 		expect(session!.form.state.values.counters).toEqual([]);
@@ -535,7 +571,7 @@ describe("item section form session", () => {
 		await clickFn('[data-ui="ConditionTree"] [data-action^="edit counter"]');
 		await selectCounterFn(container, "Owner charge", '[data-ui="CounterRuleFields"]');
 		expect(session!.form.state.values.conditions[0].root).toMatchObject({
-			counterUid: "shared-charge",
+			counterUid: U.sharedCharge,
 		});
 		expect(session!.form.state.values.counters).toEqual([]);
 		expect(state.saveItem).not.toHaveBeenCalled();
@@ -546,37 +582,37 @@ describe("item section form session", () => {
 			...item,
 			counters: [
 				{
-					uid: "shared-charge",
+					uid: U.sharedCharge,
 					initial: 1,
 					min: 0,
 				},
 			],
 			conditions: [
 				{
-					uid: "condition:charged",
+					uid: U.chargedCondition,
 					title: "Charged",
 					root: {
 						type: "counter",
-						counterUid: "shared-charge",
+						counterUid: U.sharedCharge,
 						min: 1,
 					},
 				},
 			],
 			interactions: [
 				{
-					uid: "apply-charge",
+					uid: U.applyCharge,
 					on: "apply",
 					selector: {
 						type: "item",
-						itemUid: "item:target",
+						itemUid: U.target,
 					},
 					receiver: {
 						type: "sequence",
-						available: "condition:charged",
+						available: U.chargedCondition,
 						outcome: [
 							{
 								type: "counter",
-								counterUid: "shared-charge",
+								counterUid: U.sharedCharge,
 								delta: -1,
 							},
 						],
@@ -586,19 +622,20 @@ describe("item section form session", () => {
 		});
 		const target = ItemSchema.parse({
 			...item,
-			uid: "item:target",
+			uid: U.target,
+			conditions: [],
 			title: "Target",
 			groups: [
-				"charged items",
+				U.charged,
 			],
 			counters: [
 				{
-					uid: "shared-charge",
+					uid: U.sharedCharge,
 					initial: 1,
 					min: 0,
 				},
 				{
-					uid: "target-charge",
+					uid: U.targetCharge,
 					initial: 1,
 					min: 0,
 				},
@@ -608,7 +645,7 @@ describe("item section form session", () => {
 		setFixtureItem(target);
 		setFixtureItem({
 			...target,
-			uid: "item:peer",
+			uid: U.peer,
 			title: "Peer",
 			counters: target.counters?.slice(0, 1),
 		});
@@ -647,7 +684,7 @@ describe("item section form session", () => {
 			outcome: [
 				{
 					type: "counter",
-					counterUid: "target-charge",
+					counterUid: U.targetCharge,
 					delta: -1,
 				},
 			],
@@ -659,7 +696,7 @@ describe("item section form session", () => {
 		);
 		await selectCounterFn(container, "Target charge", '[data-ui="CounterRuleFields"]');
 		expect(session?.form.state.values.conditions[0].root).toMatchObject({
-			counterUid: "target-charge",
+			counterUid: U.targetCharge,
 		});
 		expect(container.querySelector('[data-ui="ConditionTree"]')?.textContent).toContain(
 			"Target charge",
@@ -670,7 +707,7 @@ describe("item section form session", () => {
 					...rule,
 					selector: {
 						type: "group",
-						groupUid: "charged items",
+						groupUid: U.charged,
 					},
 					receiver: {
 						type: "sequence",
@@ -678,7 +715,7 @@ describe("item section form session", () => {
 						outcome: [
 							{
 								type: "counter",
-								counterUid: "shared-charge",
+								counterUid: U.sharedCharge,
 								delta: -1,
 							},
 						],
@@ -691,7 +728,7 @@ describe("item section form session", () => {
 			// Use a UID absent from the owner to exercise the dormant reference at Save.
 			session?.form.setFieldValue("conditions[0].root", {
 				type: "counter",
-				counterUid: "target-charge",
+				counterUid: U.targetCharge,
 				min: 1,
 				minInclusive: true,
 				maxInclusive: true,
@@ -701,7 +738,7 @@ describe("item section form session", () => {
 		});
 		expect(state.saveItem).toHaveBeenCalledOnce();
 		expect(state.saveItem.mock.lastCall?.[0].item.conditions[0].root).toMatchObject({
-			counterUid: "target-charge",
+			counterUid: U.targetCharge,
 		});
 	});
 
@@ -722,14 +759,14 @@ describe("item section form session", () => {
 
 			interactions: [
 				{
-					uid: "apply-first",
+					uid: U.applyFirst,
 					on: "apply",
 					selector: {
 						type: "any",
 					},
 					dragged: {
 						type: "sequence",
-						available: "condition:daytime",
+						available: U.daytime,
 						outcome: [
 							{
 								type: "time",
@@ -739,7 +776,7 @@ describe("item section form session", () => {
 					},
 					receiver: {
 						type: "sequence",
-						available: "condition:daytime",
+						available: U.daytime,
 						outcome: [
 							{
 								type: "time",
@@ -749,7 +786,7 @@ describe("item section form session", () => {
 					},
 				},
 				{
-					uid: "receive",
+					uid: U.receive,
 					on: "receive",
 					selector: {
 						type: "any",
@@ -765,14 +802,14 @@ describe("item section form session", () => {
 					},
 				},
 				{
-					uid: "apply-last",
+					uid: U.applyLast,
 					on: "apply",
 					selector: {
 						type: "any",
 					},
 					dragged: {
 						type: "sequence",
-						available: "condition:daytime",
+						available: U.daytime,
 						outcome: [
 							{
 								type: "time",
@@ -782,7 +819,7 @@ describe("item section form session", () => {
 					},
 				},
 				{
-					uid: "apply-selected",
+					uid: U.applySelected,
 					on: "apply",
 					selector: {
 						type: "any",
@@ -817,7 +854,7 @@ describe("item section form session", () => {
 		await renderSection(apply, "apply", 0);
 		await clickFn(`${rowFn(0)} [data-ui="StudioCollectionRemove"]`);
 		await renderSection(apply, "apply", 2);
-		expect(session?.form.state.values.interactions?.[2].uid).toBe("apply-selected");
+		expect(session?.form.state.values.interactions?.[2].uid).toBe(U.applySelected);
 		await clickFn('[data-action="discard changes"]');
 		expect(state.navigate).toHaveBeenLastCalledWith(
 			expect.objectContaining({
@@ -905,7 +942,7 @@ describe("item section form session", () => {
 			production: {
 				lines: [
 					{
-						uid: "other-production",
+						uid: U.otherProduction,
 						title: "Other recipe",
 						input: [],
 						outcome: {
@@ -915,7 +952,7 @@ describe("item section form session", () => {
 						runtimeMs: 500,
 					},
 					{
-						uid: "production",
+						uid: U.production,
 						title: "Original",
 						input: [],
 						outcome: {
@@ -943,7 +980,7 @@ describe("item section form session", () => {
 			<Probe />,
 			false,
 			undefined,
-			"production",
+			U.production,
 		);
 		await renderSection(<Probe />, "production");
 		const title = container.querySelector<HTMLInputElement>('input[name="production.title"]')!;
@@ -1091,7 +1128,7 @@ describe("item section form session", () => {
 				itemById: new Map(),
 				groups: [
 					{
-						uid: "charged items",
+						uid: U.charged,
 						title: "charged items",
 					},
 				],
@@ -1155,7 +1192,7 @@ it("keeps unsaved local references together through Save", async () => {
 		...item,
 		interval: [
 			{
-				uid: "interval",
+				uid: U.interval,
 				intervalMs: 100,
 				type: "sequence",
 				outcome: [],
@@ -1164,8 +1201,8 @@ it("keeps unsaved local references together through Save", async () => {
 		production: {
 			lines: [
 				{
-					uid: "production:original",
-					runWhile: "condition:daytime",
+					uid: U.originalProduction,
+					runWhile: U.daytime,
 					title: "Original",
 					input: [],
 					outcome: {
@@ -1213,7 +1250,7 @@ it("keeps unsaved local references together through Save", async () => {
 	expect(container.querySelector(`${rulesPanel} [data-ui="ConditionTree"]`)).not.toBeNull();
 	expect(container.querySelector('[data-ui-title="Conditions"]')).toBeNull();
 	expect(session?.form.state.values.conditions).toHaveLength(configured.conditions.length);
-	expect(session?.form.state.values.production?.lines[0].runWhile).toBe("condition:daytime");
+	expect(session?.form.state.values.production?.lines[0].runWhile).toBe(U.daytime);
 	await act(async () =>
 		container
 			.querySelector<HTMLButtonElement>(
@@ -1314,7 +1351,7 @@ it("keeps unsaved local references together through Save", async () => {
 	await act(async () =>
 		session?.form.setFieldValue(counterConditionPath, {
 			type: "counter",
-			counterUid: "",
+			counterUid: 0,
 			min: 1,
 			minInclusive: true,
 			maxInclusive: true,
@@ -1371,9 +1408,7 @@ it("keeps unsaved local references together through Save", async () => {
 	await act(async () =>
 		container.querySelector<HTMLButtonElement>('[data-action="open production list"]')!.click(),
 	);
-	await act(async () =>
-		session?.form.setFieldValue("production.lines[0].available", "condition:daytime"),
-	);
+	await act(async () => session?.form.setFieldValue("production.lines[0].available", U.daytime));
 	const duplicateProduction = container.querySelector<HTMLButtonElement>(
 		'[data-ui="StudioCollectionPanel"][data-ui-title="Production"] [data-ui="StudioCollectionDuplicate"]',
 	);
@@ -1381,7 +1416,7 @@ it("keeps unsaved local references together through Save", async () => {
 	await act(async () => duplicateProduction.click());
 	const productionUid = session?.form.state.values.production?.lines[1].uid;
 	expect(productionUid).toBeTruthy();
-	expect(productionUid).not.toBe("production:original");
+	expect(productionUid).not.toBe(U.originalProduction);
 	expect(session?.form.state.values.production?.lines[1]).toMatchObject({
 		title: "Original",
 	});
@@ -1400,10 +1435,10 @@ it("keeps unsaved local references together through Save", async () => {
 	});
 	const saved = state.saveItem.mock.lastCall?.[0].item;
 	expect(saved.production.lines[0].runWhile).toBe(conditionUid);
-	expect(saved.production.lines[0].available).toBe("condition:daytime");
+	expect(saved.production.lines[0].available).toBe(U.daytime);
 	expect(saved.production.lines[1]).toMatchObject({
 		uid: productionUid,
-		available: "condition:daytime",
+		available: U.daytime,
 		runWhile: conditionUid,
 		title: "Copied recipe",
 		runtimeMs: 2500,
@@ -1433,7 +1468,7 @@ it("keeps unsaved local references together through Save", async () => {
 	if (removeProduction === null) throw new Error("Missing remove Production control.");
 	await act(async () => removeProduction.click());
 	expect(session?.form.state.values.production?.lines.map(({ uid }) => uid)).toEqual([
-		"production:original",
+		U.originalProduction,
 	]);
 	await act(async () => {
 		expect(await session?.saveFn()).toBe(true);
@@ -1497,7 +1532,7 @@ it("replaces an Interval Self Order with an Atmosphere and saves only a valid du
 		production: {
 			lines: [
 				{
-					uid: "grow",
+					uid: U.grow,
 					title: "Grow",
 					input: [],
 					outcome: {
@@ -1510,7 +1545,7 @@ it("replaces an Interval Self Order with an Atmosphere and saves only a valid du
 		},
 		interval: [
 			{
-				uid: "growth",
+				uid: U.growth,
 				intervalMs: 3000,
 				type: "sequence",
 				outcome: [
@@ -1519,7 +1554,7 @@ it("replaces an Interval Self Order with an Atmosphere and saves only a valid du
 						target: {
 							type: "self",
 						},
-						productionUid: "grow",
+						productionUid: U.grow,
 					},
 				],
 			},
@@ -1551,7 +1586,7 @@ it("replaces an Interval Self Order with an Atmosphere and saves only a valid du
 		container.querySelector<HTMLButtonElement>('[data-action="clear line outcomes"]')!.click(),
 	);
 	expect(session!.form.state.values.interval?.[0]).toEqual({
-		uid: "growth",
+		uid: U.growth,
 		intervalMs: 3000,
 		available: undefined,
 	});
@@ -1588,13 +1623,13 @@ it("replaces an Interval Self Order with an Atmosphere and saves only a valid du
 	});
 	expect(state.saveItem).toHaveBeenCalledOnce();
 	expect(state.saveItem.mock.lastCall?.[0].item.interval?.[0]).toMatchObject({
-		uid: "growth",
+		uid: U.growth,
 		intervalMs: 3000,
 		type: "sequence",
 		outcome: [
 			{
 				type: "atmosphere",
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: U.atmosphere,
 				duration: 1440,
 			},
 		],
@@ -1613,12 +1648,12 @@ it("replaces an Interval Self Order with an Atmosphere and saves only a valid du
 	});
 	expect(state.saveItem).toHaveBeenCalledTimes(2);
 	expect(state.saveItem.mock.lastCall?.[0].item.interval?.[0]).toMatchObject({
-		uid: "growth",
+		uid: U.growth,
 		intervalMs: 3000,
 		outcome: [
 			{
 				type: "atmosphere",
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: U.atmosphere,
 				duration: 0,
 			},
 		],

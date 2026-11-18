@@ -66,7 +66,7 @@ export const StudioCursorEdit = createClientOnlyFn((props: useStudioCursorEditCo
 					description="Leave Artwork empty to use the built-in cursor."
 					emptyLabel="No artwork matches this search."
 					resourceType="artwork"
-					value={cursor?.artwork ?? ""}
+					value={cursor?.artwork ?? 0}
 					onChangeFn={controller.setArtworkFn}
 					showSelectedPreview={false}
 				/>

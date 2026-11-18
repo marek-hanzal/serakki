@@ -1,3 +1,5 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -14,13 +16,13 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 type StudioDiagnosticTarget =
 	| {
 			readonly kind: "item";
-			readonly itemUid: string;
+			readonly itemUid: number;
 			readonly sectionId: SectionId;
 			readonly label: string;
 	  }
 	| {
 			readonly kind: "resource";
-			readonly resourceUid: string;
+			readonly resourceUid: number;
 			readonly resourceType: ProjectResourceSchema.Type["type"];
 			readonly label: string;
 	  }
@@ -40,9 +42,24 @@ interface StudioGameDiagnosticPresentation {
 }
 
 const readItemUidFromPathFn = (path: ReadonlyArray<PropertyKey>) =>
-	path[0] === "items" && typeof path[1] === "string" ? path[1] : undefined;
+	match({
+		owner: path[0],
+		key: path[1],
+	})
+		.with(
+			{
+				owner: "items",
+				key: P.select(P.union(P.string, P.number)),
+			},
+			(key) => {
+				const parsed =
+					typeof key === "string" ? IdKeySchema.safeParse(key) : IdSchema.safeParse(key);
+				return parsed.success ? parsed.data : undefined;
+			},
+		)
+		.otherwise(() => undefined);
 
-const readDiagnosticItemUidsFn = (diagnostic: GameDiagnosticSchema.Type): ReadonlyArray<string> => {
+const readDiagnosticItemUidsFn = (diagnostic: GameDiagnosticSchema.Type): ReadonlyArray<number> => {
 	return match(diagnostic)
 		.with(
 			{
@@ -71,7 +88,7 @@ const readDiagnosticItemUidsFn = (diagnostic: GameDiagnosticSchema.Type): Readon
 		.otherwise((diagnostic) => {
 			return [
 				readItemUidFromPathFn(diagnostic.path),
-			].filter((itemUid): itemUid is string => itemUid !== undefined);
+			].filter((itemUid): itemUid is number => itemUid !== undefined);
 		});
 };
 
@@ -127,7 +144,7 @@ const readStudioGameDiagnosticTargetsFn = (
 				kind: "resource",
 				resourceUid: resource.uid,
 				resourceType: resource.type,
-				label: resource.uid,
+				label: String(resource.uid),
 			} satisfies StudioDiagnosticTarget,
 		];
 	if (diagnostic.code === "source:json-invalid") return [];

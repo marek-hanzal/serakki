@@ -13,7 +13,7 @@ export namespace readDeleteBlockersFn {
 
 	export interface Props {
 		readonly config: GameConfig;
-		readonly itemUid: string;
+		readonly itemUid: number;
 	}
 }
 

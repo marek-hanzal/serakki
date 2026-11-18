@@ -53,7 +53,7 @@ export const StudioAtmosphereDelete = ({
 				}
 				confirmation={{
 					actionName: `delete atmosphere ${controller.atmosphereUid}`,
-					name: atmosphere.title || controller.atmosphereUid,
+					name: atmosphere.title || String(controller.atmosphereUid),
 					disabled,
 					pending: controller.pending,
 					onConfirmFn: () => void controller.deleteFn(),
@@ -135,7 +135,7 @@ export const StudioAtmosphereDelete = ({
 								({ uid }) => uid === reference.phaseUid,
 							)?.title;
 							const detail = `${reference.ruleSetTitle} · Rule ${reference.ruleIndex + 1}${reference.phaseUid === undefined ? " · Atmosphere only" : ` · ${phaseTitle ?? reference.phaseUid}`}`;
-							const key = `${reference.ownerKind}:${reference.ownerUid}:${reference.conditionUid}:${reference.ruleSetUid ?? ""}:${reference.ruleIndex}`;
+							const key = `${reference.ownerKind}:${reference.ownerUid}:${reference.conditionUid}:${reference.ruleSetUid ?? 0}:${reference.ruleIndex}`;
 							const search = {
 								ruleSetUid: reference.ruleSetUid,
 								conditionUid: reference.conditionUid,

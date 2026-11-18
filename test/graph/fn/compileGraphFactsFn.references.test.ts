@@ -18,27 +18,28 @@ import {
 it("keeps reusable logic as structural occurrences with independent negation and no operations", () => {
 	const config = configFn(
 		{
-			A: itemFn("A", {
+			101: itemFn(101, {
+				title: "A",
 				conditions: [
 					{
-						uid: "available",
+						uid: 2001,
 						title: "Available",
 						root: {
 							type: "group",
-							uid: "available" + ":alternatives",
+							uid: 3101,
 							title: "",
 							operator: "or",
 							children: [
 								{
 									type: "group" as const,
 									operator: "and" as const,
-									uid: "nearby",
+									uid: 3104,
 									title: "Nearby",
 									children: [
 										{
 											type: "range",
 											min: 1,
-											query: queryFn("A"),
+											query: queryFn(101),
 											not: true,
 											hint: "Bring A closer.",
 										},
@@ -59,13 +60,13 @@ it("keeps reusable logic as structural occurrences with independent negation and
 								{
 									type: "group" as const,
 									operator: "and" as const,
-									uid: "nearby:0:1",
+									uid: 3105,
 									title: "Nearby",
 									children: [
 										{
 											type: "range",
 											min: 1,
-											query: queryFn("A"),
+											query: queryFn(101),
 											not: true,
 											hint: "Bring A closer.",
 										},
@@ -89,27 +90,28 @@ it("keeps reusable logic as structural occurrences with independent negation and
 				],
 				counters: [
 					{
-						uid: "capacity",
+						uid: 5001,
 						initial: 0,
 						max: 10,
 					},
 				],
 			}),
-			B: itemFn("B", {
+			102: itemFn(102, {
+				title: "B",
 				conditions: [
 					{
-						uid: "available",
+						uid: 2501,
 						title: "B available",
 						root: {
 							type: "group" as const,
 							operator: "and" as const,
-							uid: "nearby",
+							uid: 3501,
 							title: "B nearby",
 							children: [
 								{
 									type: "range",
 									min: 1,
-									query: queryFn("B"),
+									query: queryFn(102),
 								},
 							],
 							not: false,
@@ -118,7 +120,7 @@ it("keeps reusable logic as structural occurrences with independent negation and
 				],
 				counters: [
 					{
-						uid: "capacity",
+						uid: 5001,
 						initial: 0,
 						max: 10,
 					},
@@ -129,7 +131,7 @@ it("keeps reusable logic as structural occurrences with independent negation and
 	);
 	config.counters = [
 		{
-			uid: "capacity",
+			uid: 5001,
 			title: "Capacity",
 		},
 	];
@@ -141,7 +143,7 @@ it("keeps reusable logic as structural occurrences with independent negation and
 				"condition-ruleset",
 			].includes(edge.kind) &&
 			edge.source[0] === "items" &&
-			edge.source[1] === "A",
+			edge.source[1] === 101,
 	);
 	expect(
 		logic.map(({ from, to, kind, source, annotations }) => ({
@@ -156,14 +158,14 @@ it("keeps reusable logic as structural occurrences with independent negation and
 			{
 				from: readGraphLogicIdFn({
 					kind: "ruleset",
-					ownerItemUid: "A",
-					uid: "nearby",
+					ownerItemUid: 101,
+					uid: 3104,
 				}),
-				to: "item:A",
+				to: "item:101",
 				kind: "rule-reference",
 				source: [
 					"items",
-					"A",
+					101,
 					"conditions",
 					0,
 					"root",
@@ -180,18 +182,18 @@ it("keeps reusable logic as structural occurrences with independent negation and
 			{
 				from: readGraphLogicIdFn({
 					kind: "condition",
-					ownerItemUid: "A",
-					uid: "available",
+					ownerItemUid: 101,
+					uid: 2001,
 				}),
 				to: readGraphLogicIdFn({
 					kind: "ruleset",
-					ownerItemUid: "A",
-					uid: "nearby",
+					ownerItemUid: 101,
+					uid: 3104,
 				}),
 				kind: "condition-ruleset",
 				source: [
 					"items",
-					"A",
+					101,
 					"conditions",
 					0,
 					"root",
@@ -203,18 +205,18 @@ it("keeps reusable logic as structural occurrences with independent negation and
 			{
 				from: readGraphLogicIdFn({
 					kind: "condition",
-					ownerItemUid: "A",
-					uid: "available",
+					ownerItemUid: 101,
+					uid: 2001,
 				}),
 				to: readGraphLogicIdFn({
 					kind: "ruleset",
-					ownerItemUid: "A",
-					uid: "nearby:0:1",
+					ownerItemUid: 101,
+					uid: 3105,
 				}),
 				kind: "condition-ruleset",
 				source: [
 					"items",
-					"A",
+					101,
 					"conditions",
 					0,
 					"root",
@@ -232,21 +234,21 @@ it("keeps reusable logic as structural occurrences with independent negation and
 			expect.objectContaining({
 				id: readGraphLogicIdFn({
 					kind: "ruleset",
-					ownerItemUid: "A",
-					uid: "nearby",
+					ownerItemUid: 101,
+					uid: 3104,
 				}),
 				title: "Nearby",
 			}),
 			expect.objectContaining({
 				id: readGraphLogicIdFn({
 					kind: "condition",
-					ownerItemUid: "A",
-					uid: "available",
+					ownerItemUid: 101,
+					uid: 2001,
 				}),
 				title: "Available",
 			}),
 			expect.objectContaining({
-				id: `counter:${"capacity"}`,
+				id: "counter:5001",
 				title: "Capacity",
 			}),
 		]),
@@ -254,37 +256,37 @@ it("keeps reusable logic as structural occurrences with independent negation and
 	expect(compileGraphOperationIndexFn(facts).operations).toHaveLength(0);
 	const otherSet = readGraphLogicIdFn({
 		kind: "ruleset",
-		ownerItemUid: "B",
-		uid: "nearby",
+		ownerItemUid: 102,
+		uid: 3501,
 	});
 	const otherCondition = readGraphLogicIdFn({
 		kind: "condition",
-		ownerItemUid: "B",
-		uid: "available",
+		ownerItemUid: 102,
+		uid: 2501,
 	});
 	expect(facts.nodes).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
 				id: otherSet,
 				title: "B nearby",
-				ownerItemUid: "B",
-				localUid: "nearby",
+				ownerItemUid: 102,
+				localUid: 3501,
 			}),
 			expect.objectContaining({
 				id: otherCondition,
 				title: "B available",
-				ownerItemUid: "B",
-				localUid: "available",
+				ownerItemUid: 102,
+				localUid: 2501,
 			}),
 		]),
 	);
 	expect(
 		facts.edges.find(({ from, kind }) => from === otherSet && kind === "rule-reference"),
 	).toMatchObject({
-		to: "item:B",
+		to: "item:102",
 		source: [
 			"items",
-			"B",
+			102,
 			"conditions",
 			0,
 			"root",
@@ -306,11 +308,13 @@ it("keeps reusable logic as structural occurrences with independent negation and
 
 it("retains independent current and assigned Start space provenance", () => {
 	const config = configFn({
-		A: itemFn("A"),
+		101: itemFn(101, {
+			title: "A",
+		}),
 	});
 	config.counters = [
 		{
-			uid: "capacity",
+			uid: 5001,
 			title: "Capacity",
 		},
 	];
@@ -325,7 +329,7 @@ it("retains independent current and assigned Start space provenance", () => {
 	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
 	expect(facts.edges).toContainEqual(
 		expect.objectContaining({
-			from: "space:T",
+			from: "space:201",
 			to: `atmosphere:${config.spaces![0]!.atmosphereUid}`,
 			kind: "space-atmosphere",
 			source: [
@@ -337,7 +341,7 @@ it("retains independent current and assigned Start space provenance", () => {
 	);
 	expect(readFn()).toEqual([
 		{
-			to: "space:T",
+			to: "space:201",
 			source: [
 				"start",
 				"currentSpaceUid",
@@ -345,7 +349,7 @@ it("retains independent current and assigned Start space provenance", () => {
 			role: "current",
 		},
 		{
-			to: "space:T",
+			to: "space:201",
 			source: [
 				"start",
 				"initialSpaceUids",
@@ -354,15 +358,15 @@ it("retains independent current and assigned Start space provenance", () => {
 			role: "assignment",
 		},
 	]);
-	config.start.currentSpaceUid = "remote";
+	config.start.currentSpaceUid = 206;
 	expect(readFn().map(({ to }) => to)).toEqual([
-		"space:remote",
-		"space:T",
+		"space:206",
+		"space:201",
 	]);
-	config.start.initialSpaceUids[0] = "room-2";
+	config.start.initialSpaceUids[0] = 208;
 	expect(readFn().map(({ to }) => to)).toEqual([
-		"space:remote",
-		"space:room-2",
+		"space:206",
+		"space:208",
 	]);
 });
 
@@ -370,26 +374,26 @@ it("retains distinct Production admission, continuation and visibility occurrenc
 	const config = adversarialConfigFn();
 	config.counters = [
 		{
-			uid: "capacity",
+			uid: 5001,
 			title: "Capacity",
 		},
 	];
-	config.items.A!.production = {
+	config.items[101]!.production = {
 		lines: [
 			{
-				...config.items.A!.production!.lines[0],
-				uid: "A-production",
-				available: "available",
-				runWhile: "available",
+				...config.items[101]!.production!.lines[0],
+				uid: 503,
+				available: 2001,
+				runWhile: 2001,
 				runtimeMs: 0,
 				ui: "default",
-				visible: "visible",
+				visible: 2019,
 			},
 		],
 	};
 	const operationId = JSON.stringify([
 		"production",
-		"A-production",
+		503,
 	]);
 	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
 	const gates = facts.edges.filter(
@@ -404,15 +408,15 @@ it("retains distinct Production admission, continuation and visibility occurrenc
 		})),
 	).toEqual([
 		{
-			from: "item:A",
+			from: "item:101",
 			to: readGraphLogicIdFn({
 				kind: "condition",
-				ownerItemUid: "A",
-				uid: "available",
+				ownerItemUid: 101,
+				uid: 2001,
 			}),
 			source: [
 				"items",
-				"A",
+				101,
 				"production",
 				"lines",
 				0,
@@ -421,15 +425,15 @@ it("retains distinct Production admission, continuation and visibility occurrenc
 			field: "available",
 		},
 		{
-			from: "item:A",
+			from: "item:101",
 			to: readGraphLogicIdFn({
 				kind: "condition",
-				ownerItemUid: "A",
-				uid: "available",
+				ownerItemUid: 101,
+				uid: 2001,
 			}),
 			source: [
 				"items",
-				"A",
+				101,
 				"production",
 				"lines",
 				0,
@@ -438,15 +442,15 @@ it("retains distinct Production admission, continuation and visibility occurrenc
 			field: "runWhile",
 		},
 		{
-			from: "item:A",
+			from: "item:101",
 			to: readGraphLogicIdFn({
 				kind: "condition",
-				ownerItemUid: "A",
-				uid: "visible",
+				ownerItemUid: 101,
+				uid: 2019,
 			}),
 			source: [
 				"items",
-				"A",
+				101,
 				"production",
 				"lines",
 				0,
@@ -460,7 +464,7 @@ it("retains distinct Production admission, continuation and visibility occurrenc
 		(edge) =>
 			edge.kind === "rule-reference" &&
 			edge.source[0] === "items" &&
-			edge.source[1] === "A" &&
+			edge.source[1] === 101 &&
 			edge.source[2] === "conditions" &&
 			edge.source[4] === "root",
 	);
@@ -474,46 +478,46 @@ it("retains distinct Production admission, continuation and visibility occurrenc
 		[
 			readGraphLogicIdFn({
 				kind: "ruleset",
-				ownerItemUid: "A",
-				uid: "available",
+				ownerItemUid: 101,
+				uid: 3001,
 			}),
-			"item:B",
+			"item:102",
 			"range",
 		],
 		[
 			readGraphLogicIdFn({
 				kind: "ruleset",
-				ownerItemUid: "A",
-				uid: "blocked",
+				ownerItemUid: 101,
+				uid: 3002,
 			}),
-			"item:B",
+			"item:102",
 			"range",
 		],
 		[
 			readGraphLogicIdFn({
 				kind: "ruleset",
-				ownerItemUid: "A",
-				uid: "blocked",
+				ownerItemUid: 101,
+				uid: 3002,
 			}),
-			"item:B",
+			"item:102",
 			"range",
 		],
 		[
 			readGraphLogicIdFn({
 				kind: "ruleset",
-				ownerItemUid: "A",
-				uid: "visible",
+				ownerItemUid: 101,
+				uid: 3019,
 			}),
-			"item:B",
+			"item:102",
 			"range",
 		],
 		[
 			readGraphLogicIdFn({
 				kind: "ruleset",
-				ownerItemUid: "A",
-				uid: "hidden",
+				ownerItemUid: 101,
+				uid: 3011,
 			}),
-			"item:B",
+			"item:102",
 			"range",
 		],
 	]);
@@ -547,16 +551,16 @@ it("retains distinct Production admission, continuation and visibility occurrenc
 	expect(outcomeGates).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
-				from: "item:A",
+				from: "item:101",
 				to: readGraphLogicIdFn({
 					kind: "condition",
-					ownerItemUid: "A",
-					uid: "blocked",
+					ownerItemUid: 101,
+					uid: 2002,
 				}),
 				kind: "outcome-set-condition",
 				source: [
 					"items",
-					"A",
+					101,
 					"production",
 					"lines",
 					0,
@@ -571,16 +575,16 @@ it("retains distinct Production admission, continuation and visibility occurrenc
 				}),
 			}),
 			expect.objectContaining({
-				from: "item:A",
+				from: "item:101",
 				to: readGraphLogicIdFn({
 					kind: "condition",
-					ownerItemUid: "A",
-					uid: "blocked",
+					ownerItemUid: 101,
+					uid: 2002,
 				}),
 				kind: "outcome-condition",
 				source: [
 					"items",
-					"A",
+					101,
 					"production",
 					"lines",
 					0,
@@ -614,8 +618,8 @@ it("retains distinct Production admission, continuation and visibility occurrenc
 		indexed.outgoing.has(
 			readGraphLogicIdFn({
 				kind: "condition",
-				ownerItemUid: "A",
-				uid: "blocked",
+				ownerItemUid: 101,
+				uid: 2002,
 			}),
 		),
 	).toBe(false);
@@ -637,12 +641,15 @@ it("retains unresolved authoring references and self output without importing ru
 		prepareGameConfigFn(
 			configFn(
 				{
-					A: itemFn("A", {
+					101: itemFn(101, {
+						title: "A",
 						production: {
 							lines: [
-								expiryLineFn("A-expiry", outputFn("missing")),
-								lineFn("L", {
-									outcome: outputFn("A"),
+								expiryLineFn(502, outputFn(114)),
+								lineFn(507, {
+									title: "L",
+									description: "L",
+									outcome: outputFn(101),
 								}),
 							].map((line) => ({
 								...line,
@@ -653,13 +660,13 @@ it("retains unresolved authoring references and self output without importing ru
 						},
 						interval: [
 							{
-								uid: "interval",
+								uid: 801,
 								intervalMs: 100,
 								type: "sequence",
 								outcome: [],
 							},
 							{
-								uid: "phase",
+								uid: 802,
 								intervalMs: 100,
 								type: "sequence",
 								outcome: [],
@@ -667,14 +674,14 @@ it("retains unresolved authoring references and self output without importing ru
 						],
 						interactions: [
 							{
-								uid: "interaction:d062b6d6b5e0b2b30f3ea793",
+								uid: 4008,
 								on: "apply" as const,
 								selector: {
 									type: "item",
-									itemUid: "A",
+									itemUid: 101,
 								},
 								dragged: {
-									available: "missing-condition",
+									available: 2015,
 									...{
 										type: "roll-set",
 										sets: [
@@ -704,20 +711,21 @@ it("retains unresolved authoring references and self output without importing ru
 				{
 					spaces: [
 						{
-							uid: "T",
+							uid: 201,
 							title: "T",
 							width: 4,
 							height: 2,
 							board: [],
-							atmosphereUid: "missing",
+							atmosphereUid: 702,
 							mask: [],
 						},
 					],
 					start: {
 						time: 720,
-						currentSpaceUid: "room-99",
+						currentSpaceUid: 212,
 						initialSpaceUids: [
-							"missing",
+							205,
+							212,
 						],
 					},
 				},
@@ -725,19 +733,19 @@ it("retains unresolved authoring references and self output without importing ru
 		),
 	);
 	expect(facts.nodes.filter((node) => node.missing).map((node) => node.id)).toEqual([
-		"atmosphere:missing",
+		"atmosphere:702",
 		readGraphLogicIdFn({
 			kind: "condition",
-			ownerItemUid: "A",
-			uid: "missing-condition",
+			ownerItemUid: 101,
+			uid: 2015,
 		}),
-		"item:missing",
-		"space:missing",
-		"space:room-99",
+		"item:114",
+		"space:205",
+		"space:212",
 	]);
 	expect(facts.edges.find(({ kind }) => kind === "outcome-set-condition")?.source).toEqual([
 		"items",
-		"A",
+		101,
 		"interactions",
 		0,
 		"dragged",
@@ -746,23 +754,23 @@ it("retains unresolved authoring references and self output without importing ru
 	expect(facts.edges).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
-				from: "item:A",
-				to: "item:A",
+				from: "item:101",
+				to: "item:101",
 				kind: "line-item-outcome",
 			}),
 			expect.objectContaining({
-				from: "item:A",
-				to: "item:A",
+				from: "item:101",
+				to: "item:101",
 				kind: "interaction-selector",
 			}),
 			expect.objectContaining({
-				from: "item:A",
-				to: "item:missing",
+				from: "item:101",
+				to: "item:114",
 				kind: "line-item-outcome",
 			}),
 			expect.objectContaining({
 				from: "start",
-				to: "space:room-99",
+				to: "space:212",
 				kind: "start-space",
 			}),
 		]),
@@ -770,38 +778,44 @@ it("retains unresolved authoring references and self output without importing ru
 });
 
 it("scopes punctuation-containing identities and keeps Line and Interval relations across reorder", () => {
-	const ownerUid = 'A:line:["L"]';
+	const ownerUid = 151;
 	const source = configFn(
 		{
 			[ownerUid]: itemFn(ownerUid, {
+				title: 'A:line:["L"]',
 				interval: [
 					{
-						uid: "pulse",
+						uid: 803,
 						intervalMs: 1000,
-						available: "condition:daytime",
-						...OutcomePlanSchema.parse(outputFn("B")),
+						available: 100604,
+						...OutcomePlanSchema.parse(outputFn(102)),
 					},
 					{
-						uid: "second",
+						uid: 804,
 						intervalMs: 2000,
-						...OutcomePlanSchema.parse(outputFn("B")),
+						...OutcomePlanSchema.parse(outputFn(102)),
 					},
 				],
 				production: {
 					lines: [
-						lineFn("L:outcome:[0]", {
-							outcome: outputFn("B"),
+						lineFn(508, {
+							title: "L:outcome:[0]",
+							description: "L:outcome:[0]",
+							outcome: outputFn(102),
 						}),
-						lineFn("other", {
-							outcome: outputFn("B"),
+						lineFn(520, {
+							title: "other",
+							description: "other",
+							outcome: outputFn(102),
 						}),
 					],
 				},
 			}),
-			B: itemFn("B", {
+			102: itemFn(102, {
+				title: "B",
 				interval: [
 					{
-						uid: "pulse",
+						uid: 823,
 						intervalMs: 1000,
 						...OutcomePlanSchema.parse(outputFn(ownerUid)),
 					},
@@ -837,10 +851,12 @@ it("scopes punctuation-containing identities and keeps Line and Interval relatio
 	const operationId = JSON.stringify([
 		`item:${ownerUid}`,
 		"interval",
-		"pulse",
+		803,
 	]);
 	expect(
-		before.operations.filter(({ kind, data }) => kind === "interval" && data.uid === "pulse"),
+		before.operations.filter(
+			({ kind, data }) => kind === "interval" && (data.uid === 803 || data.uid === 823),
+		),
 	).toHaveLength(2);
 	expect(before.operations.find(({ id }) => id === operationId)?.source).toEqual([
 		"items",
@@ -909,18 +925,21 @@ it("scopes punctuation-containing identities and keeps Line and Interval relatio
 
 it("changing one selector retargets only its occurrence and leaves the earlier snapshot intact", () => {
 	const config = configFn({
-		A: itemFn("A", {
+		101: itemFn(101, {
+			title: "A",
 			production: {
 				lines: [
-					lineFn("L", {
+					lineFn(507, {
+						title: "L",
+						description: "L",
 						input: [
 							{
 								type: "materials",
-								query: queryFn("B"),
+								query: queryFn(102),
 								quantity: 1,
 							},
 						],
-						outcome: outputFn("B"),
+						outcome: outputFn(102),
 					}),
 				].map((line) => ({
 					...line,
@@ -930,22 +949,26 @@ it("changing one selector retargets only its occurrence and leaves the earlier s
 				})),
 			},
 		}),
-		B: itemFn("B"),
-		C: itemFn("C"),
+		102: itemFn(102, {
+			title: "B",
+		}),
+		103: itemFn(103, {
+			title: "C",
+		}),
 	});
 	config.counters = [
 		{
-			uid: "capacity",
+			uid: 5001,
 			title: "Capacity",
 		},
 	];
 	const before = compileGraphFactsFn(prepareGameConfigFn(config));
 	const edited = structuredClone(config);
-	const input = edited.items.A!.production!.lines[0].input[0];
+	const input = edited.items[101]!.production!.lines[0].input[0];
 	if (input?.type !== "materials") throw new Error("Expected the material input fixture.");
 	input.query.selector = {
 		type: "item",
-		itemUid: "C",
+		itemUid: 103,
 	};
 	const after = compileGraphFactsFn(prepareGameConfigFn(edited));
 	const changed = before.edges.filter(
@@ -956,19 +979,19 @@ it("changing one selector retargets only its occurrence and leaves the earlier s
 	expect(changed).toHaveLength(1);
 	expect(changed[0]).toMatchObject({
 		kind: "line-material",
-		from: "item:B",
-		to: "item:A",
+		from: "item:102",
+		to: "item:101",
 	});
 	expect(after.edges.find((edge) => edge.id === changed[0]!.id)).toMatchObject({
-		from: "item:C",
-		to: "item:A",
+		from: "item:103",
+		to: "item:101",
 	});
 	expect(
 		before.edges.find((edge) => edge.kind === "line-material")?.annotations.input,
 	).toMatchObject({
 		query: {
 			selector: {
-				itemUid: "B",
+				itemUid: 102,
 			},
 		},
 	});

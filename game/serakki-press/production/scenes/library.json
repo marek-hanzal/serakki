@@ -30,19 +30,19 @@
 			"atMs": 650,
 			"x": 6.5,
 			"y": 4.5,
-			"itemUid": "press-library-present-time-selector"
+			"itemUid": 453111361
 		},
 		{
 			"atMs": 800,
 			"x": 6.5,
 			"y": 4.5,
-			"itemUid": "press-library-present-time-selector"
+			"itemUid": 453111361
 		},
 		{
 			"atMs": 865,
 			"x": 6.5,
 			"y": 4.5,
-			"itemUid": "press-library-present-time-selector"
+			"itemUid": 453111361
 		},
 		{
 			"atMs": 1115,
@@ -65,5 +65,5 @@
 			"down": false
 		}
 	],
-	"spaceUid": "press-archive-time-travel"
+	"spaceUid": 2126152985
 }

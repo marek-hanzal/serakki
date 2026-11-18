@@ -1,6 +1,7 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
 import { z } from "zod";
-import { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -12,7 +13,7 @@ const spaceResetEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"SpaceReset",
 		]),
-		space: IdSchema,
+		space: RuntimeIdSchema,
 		spaceUid: IdSchema,
 	})
 	.strict();
@@ -22,8 +23,8 @@ const currentSpaceChangedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"CurrentSpaceChanged",
 		]),
-		previousSpace: IdSchema,
-		currentSpace: IdSchema,
+		previousSpace: RuntimeIdSchema.or(z.literal(0)),
+		currentSpace: RuntimeIdSchema,
 		/** Captured active definition of the viewed instance destroyed during this transition. */
 		destroyedSpaceUid: IdSchema.optional(),
 	})
@@ -34,9 +35,9 @@ const jobStartedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"JobStarted",
 		]),
-		space: IdSchema.describe("The physical Space where this event occurred."),
-		jobId: IdSchema,
-		ownerItemId: IdSchema,
+		space: RuntimeIdSchema.describe("The physical Space where this event occurred."),
+		jobId: RuntimeIdSchema,
+		ownerItemId: RuntimeIdSchema,
 		itemUid: IdSchema,
 		productionUid: IdSchema,
 	})
@@ -47,9 +48,9 @@ const jobCompletedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"JobCompleted",
 		]),
-		space: IdSchema.describe("The physical Space where this event occurred."),
-		jobId: IdSchema,
-		ownerItemId: IdSchema,
+		space: RuntimeIdSchema.describe("The physical Space where this event occurred."),
+		jobId: RuntimeIdSchema,
+		ownerItemId: RuntimeIdSchema,
 		itemUid: IdSchema,
 		productionUid: IdSchema,
 	})
@@ -60,9 +61,9 @@ const jobAbortedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"JobAborted",
 		]),
-		space: IdSchema.describe("The physical Space where this event occurred."),
-		jobId: IdSchema,
-		ownerItemId: IdSchema,
+		space: RuntimeIdSchema.describe("The physical Space where this event occurred."),
+		jobId: RuntimeIdSchema,
+		ownerItemId: RuntimeIdSchema,
 		itemUid: IdSchema,
 		productionUid: IdSchema,
 		reason: z.enum([
@@ -77,10 +78,10 @@ const itemInteractedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"ItemInteracted",
 		]),
-		space: IdSchema.describe("The physical Space where this event occurred."),
-		sourceItemId: IdSchema,
+		space: RuntimeIdSchema.describe("The physical Space where this event occurred."),
+		sourceItemId: RuntimeIdSchema,
 		sourceItemUid: IdSchema,
-		targetItemId: IdSchema,
+		targetItemId: RuntimeIdSchema,
 		targetItemUid: IdSchema,
 		interactionUid: IdSchema,
 		on: z.enum([
@@ -97,9 +98,9 @@ const itemSpawnedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"ItemSpawned",
 		]),
-		itemId: IdSchema,
+		itemId: RuntimeIdSchema,
 		itemUid: IdSchema,
-		originItemId: IdSchema,
+		originItemId: RuntimeIdSchema,
 		location: BoardLocationSchema,
 	})
 	.strict();
@@ -109,9 +110,9 @@ const itemSwappedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"ItemSwapped",
 		]),
-		sourceItemId: IdSchema,
+		sourceItemId: RuntimeIdSchema,
 		sourceItemUid: IdSchema,
-		targetItemId: IdSchema,
+		targetItemId: RuntimeIdSchema,
 		targetItemUid: IdSchema,
 		sourceLocation: BoardLocationSchema,
 		targetLocation: BoardLocationSchema,
@@ -123,9 +124,9 @@ const itemPlacedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"ItemPlaced",
 		]),
-		itemId: IdSchema,
+		itemId: RuntimeIdSchema,
 		itemUid: IdSchema,
-		originItemId: IdSchema,
+		originItemId: RuntimeIdSchema,
 		previousLocation: BoardLocationSchema,
 		location: BoardLocationSchema,
 	})
@@ -136,7 +137,7 @@ const itemMovedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"ItemMoved",
 		]),
-		itemId: IdSchema,
+		itemId: RuntimeIdSchema,
 		itemUid: IdSchema,
 		previousLocation: BoardLocationSchema,
 		location: BoardLocationSchema,
@@ -148,9 +149,9 @@ const itemConsumedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"ItemConsumed",
 		]),
-		space: IdSchema.describe("The physical Space where this event occurred."),
-		sourceItemId: IdSchema,
-		ownerItemId: IdSchema,
+		space: RuntimeIdSchema.describe("The physical Space where this event occurred."),
+		sourceItemId: RuntimeIdSchema,
+		ownerItemId: RuntimeIdSchema,
 		itemUid: IdSchema,
 		sourceLocation: BoardLocationSchema,
 	})
@@ -161,8 +162,8 @@ const itemDisappearedEventSchema = z
 		type: GameEventEnumSchema.extract([
 			"ItemDisappeared",
 		]),
-		space: IdSchema.describe("The physical Space where this event occurred."),
-		itemId: IdSchema,
+		space: RuntimeIdSchema.describe("The physical Space where this event occurred."),
+		itemId: RuntimeIdSchema,
 		itemUid: IdSchema,
 		location: BoardLocationSchema,
 	})
@@ -174,7 +175,7 @@ const itemRemovedEventSchema = z
 			"ItemRemoved",
 		]),
 		/** Exact terminal instance value captured by the removal operation, not the previous commit. */
-		snapshot: RuntimeItemSchema,
+		snapshot: StateItemSchema,
 	})
 	.strict();
 
@@ -189,7 +190,7 @@ export const GameEventSchema = z.discriminatedUnion("type", [
 	z
 		.object({
 			type: z.literal("counter:changed"),
-			itemId: IdSchema,
+			itemId: RuntimeIdSchema,
 			itemUid: IdSchema,
 			counterUid: IdSchema,
 			previous: CounterStateSchema,

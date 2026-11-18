@@ -25,7 +25,7 @@ vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 	}),
 }));
 vi.mock("~/authoring-form/ui/useStudioItemOptionLabel", () => ({
-	useStudioItemOptionLabel: () => (_uid: string, fallback: string) => fallback,
+	useStudioItemOptionLabel: () => (_uid: number, fallback: string) => fallback,
 }));
 vi.mock("~/authoring-form/ui/StudioItemThumbnail", () => ({
 	StudioItemThumbnail: () => null,
@@ -37,11 +37,11 @@ vi.mock("~/authoring-form/ui/StudioItemReferenceControl", () => ({
 	StudioItemReferenceControl: () => null,
 }));
 vi.mock("~/condition/ui/ConditionControl", () => ({
-	ConditionControl: ({ onChangeFn }: { onChangeFn: (value: string | undefined) => void }) => (
+	ConditionControl: ({ onChangeFn }: { onChangeFn: (value: number | undefined) => void }) => (
 		<>
 			<button
 				data-action="assign availability"
-				onClick={() => onChangeFn("condition:daytime")}
+				onClick={() => onChangeFn(1001)}
 			>
 				Assign
 			</button>
@@ -65,8 +65,13 @@ it("retires abandoned creation and preserves optional availability through opera
 			<LineAuthoringContext
 				value={{
 					definitions: {
-						uid: "author",
-						conditions: timeConditions.conditions,
+						uid: 101,
+						conditions: timeConditions({
+							daytime: 1001,
+							daytimeRuleSet: 1002,
+							nighttime: 1003,
+							nighttimeRuleSet: 1004,
+						}).conditions,
 					},
 					values: {
 						outcome: value,
@@ -146,7 +151,7 @@ it("retires abandoned creation and preserves optional availability through opera
 		await clickFn('[data-action="select destination previous"]');
 		expect(current[0]).toMatchObject({
 			destination: "previous",
-			available: "condition:daytime",
+			available: 1001,
 		});
 		await clickFn('[data-action="clear availability"]');
 		await clickFn('[data-action="choose destination"]');

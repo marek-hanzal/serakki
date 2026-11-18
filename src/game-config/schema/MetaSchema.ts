@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
 
 /**
@@ -12,7 +12,7 @@ export const MetaSchema = z
 		/**
 		 * Stable ID of this game configuration.
 		 */
-		id: IdSchema.describe("The stable ID of this game configuration."),
+		id: OpaqueIdSchema.describe("The stable ID of this game configuration."),
 		/**
 		 * Human-readable title of this game.
 		 */

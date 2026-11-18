@@ -12,7 +12,7 @@ export const StudioVisualUsage = ({
 	resourceUid,
 	type,
 }: {
-	readonly resourceUid: string;
+	readonly resourceUid: number;
 	readonly type: "artwork" | "image";
 }) => {
 	const project = useStudioProject();

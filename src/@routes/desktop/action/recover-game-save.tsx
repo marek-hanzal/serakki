@@ -1,8 +1,8 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 
 import { readActionRouteFailureFn } from "~/application-shell/fn/readActionRouteFailureFn";
 import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
@@ -11,7 +11,7 @@ import { FailedGameActionErrorPage } from "~/installed-game/ui/FailedGameActionE
 
 const GameSaveRecoverySearchSchema = z
 	.object({
-		packageId: IdSchema,
+		packageId: OpaqueIdSchema,
 	})
 	.strict();
 

@@ -28,7 +28,7 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 			| "/desktop/studio/$projectId/items/$itemUid/detail/$sectionId"
 			| "/studio-demo/studio/$projectId/items/$itemUid/detail/$sectionId",
 	) => {
-		const ItemNotes = ({ itemUid }: { readonly itemUid: string }) => {
+		const ItemNotes = ({ itemUid }: { readonly itemUid: number }) => {
 			const project = useStudioProject();
 			const collection = useProjectNotes(project.projectId);
 			return (

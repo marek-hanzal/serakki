@@ -11,7 +11,7 @@ export namespace readArtworkPreviewFx {
 	export interface Props {
 		readonly repository: OwnedStudioProjectRepository;
 		readonly projectId: string;
-		readonly artworkId: string;
+		readonly artworkId: number;
 		/** Atlas cells can use 256 px without changing the Artwork read boundary. */
 		readonly maxDimension?: number;
 	}

@@ -1,63 +1,46 @@
-import { readGameDetailViewFx } from "~/game-view/fx/readGameDetailViewFx";
-import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
-import { holdItemFx } from "~/item-interaction/fx/holdItemFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
-import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import { releaseItemHoldFx } from "~/item-interaction/fx/releaseItemHoldFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { startLineFx } from "~/production-job/fx/startLineFx";
-import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
-import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
-import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
-
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { commitInteractionFx } from "~test/item-apply-receive/support/commitInteractionFx";
-import { useGameFx } from "~test/support/useGameFx";
-import { locationFn, moveFx, configFn, acquireFx } from "./ItemHold.test/fixture";
+import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { readSavableCheckpointFn } from "~/game-persistence/fn/readSavableCheckpointFn";
+import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
+import { createDropFixtureFx } from "../support/dropItemFixture";
+import { configFn, HoldTestUids as H } from "./ItemHold.test/fixture";
 
 describe("player Item hold", () => {
-	it("credits paid work and consumes Interval pulses without executing held actions or catching up", () => {
+	it("credits paid work and consumes Interval pulses without executing held actions or catching up", async () => {
 		const config = configFn();
 		config.counters = [
 			{
-				uid: "charge",
+				uid: H.charge,
 				title: "Charge",
 			},
 		];
-		config.items.source.ui = "production";
-		config.items.source.counters = [
+		config.items[U.source].ui = "production";
+		config.items[U.source].counters = [
 			{
-				uid: "charge",
+				uid: H.charge,
 				initial: 0,
 				max: 100,
 			},
 		];
-		config.items.source.interval = [
+		config.items[U.source].interval = [
 			{
-				uid: "pulse",
+				uid: H.pulse,
 				intervalMs: 100,
 				type: "sequence",
 				outcome: [
 					{
 						type: "counter",
-						counterUid: "charge",
+						counterUid: H.charge,
 						delta: 1,
 					},
 				],
 			},
 		];
-		config.items.source.production = {
+		config.items[U.source].production = {
 			lines: [
 				{
-					uid: "work",
+					uid: H.work,
 					title: "Work",
 					ui: "default",
 					runtimeMs: 100,
@@ -68,7 +51,7 @@ describe("player Item hold", () => {
 							{
 								type: "item",
 								subject: "item",
-								itemUid: "output",
+								itemUid: U.output,
 								quantity: {
 									min: 1,
 									max: 1,
@@ -80,250 +63,256 @@ describe("player Item hold", () => {
 				},
 			],
 		};
-		Effect.runSync(
-			Effect.gen(function* () {
-				const source = yield* spawnItemFx({
-					id: "held",
-					itemUid: "source",
-					location: locationFn(0),
-				});
-				yield* startLineFx({
-					ownerItemId: source.id,
-					productionUid: "work",
-				});
-				const hold = yield* acquireFx(source.id, 0);
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 200,
-				});
-				const held = yield* (yield* RuntimeFx).read;
-				expect(held.items[0]).toMatchObject({
-					location: source.location,
-					itemHoldId: hold.holdId,
-					counters: {
-						charge: {
-							max: 100,
-							value: 0,
-						},
-					},
-					schedule: {
-						pulse: {
-							pulseSequence: 2,
-							remainingMs: 100,
-						},
-					},
-				});
-				expect(held.items.some((item) => item.item.uid === "output")).toBe(false);
-				expect(held.jobs).toMatchObject([
-					{
-						remainingMs: 0,
-					},
-				]);
-				const detail = yield* readGameDetailViewFx({
-					watchId: 1,
-					subject: {
-						kind: "instance",
-						itemId: source.id,
-					},
-					runtime: held,
-				});
-				expect(detail?.lines[0]).toMatchObject({
-					enabled: false,
-					playReady: false,
-					controls: {
-						canCancel: false,
-					},
-					work: {
-						status: "awaiting-outcome",
-					},
-				});
-				yield* releaseItemHoldFx(hold);
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				const released = yield* (yield* RuntimeFx).read;
-				expect(released.jobs).toEqual([]);
-				const nextHold = yield* acquireFx(source.id, 0);
-				const idle = yield* readGameDetailViewFx({
-					watchId: 1,
-					subject: {
-						kind: "instance",
-						itemId: source.id,
-					},
-					runtime: yield* (yield* RuntimeFx).read,
-				});
-				expect(idle?.lines[0]).toMatchObject({
-					enabled: false,
-					playReady: false,
-					controls: {
-						canCancel: false,
-					},
-				});
-				yield* releaseItemHoldFx(nextHold);
-				expect(released.items.filter((item) => item.item.uid === "output")).toHaveLength(1);
-				expect(
-					released.items.find(({ id }) => id === source.id)?.counters?.charge?.value,
-				).toBe(1);
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-	});
-
-	it("keeps held targets as obstacles, rejects both interaction participants and restores availability after release", () => {
-		const config = configFn();
-		config.counters = [
-			{
-				uid: "charge",
-				title: "Charge",
-			},
-		];
-		for (const space of config.spaces)
-			Object.assign(space, {
-				width: 2,
-				height: 1,
-			});
-		Effect.runSync(
-			Effect.gen(function* () {
-				const source = yield* spawnItemFx({
-					id: "incoming",
-					itemUid: "source",
-					location: locationFn(0),
-				});
-				const target = yield* spawnItemFx({
-					id: "held",
-					itemUid: "target",
-					location: locationFn(1),
-				});
-				const hold = yield* acquireFx(target.id, 1);
-				const before = yield* (yield* CommittedTransitionsFx).read;
-				expect(yield* moveFx(source.id).pipe(Effect.flip)).toMatchObject({
-					_tag: "MoveBlockedError",
-					reason: "no-route",
-				});
-				for (const [incoming, receiver] of [
-					[
-						source,
-						target,
-					],
-					[
-						target,
-						source,
-					],
-				]) {
-					expect(
-						yield* commitInteractionFx(incoming.id, receiver.id).pipe(Effect.flip),
-					).toMatchObject({
-						_tag: "ItemHeldError",
-						itemId: target.id,
-					});
-				}
-				expect(yield* (yield* CommittedTransitionsFx).read).toBe(before);
-				yield* releaseItemHoldFx(hold);
-				yield* moveFx(source.id);
-				const released = yield* (yield* RuntimeFx).read;
-				expect(released.items.map((item) => item.item.uid)).toEqual([
-					"result",
-				]);
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-	});
-
-	it("blocks a chosen held mutation atomically but lets Space lifetime destroy the identity", () => {
-		Effect.runSync(
-			Effect.gen(function* () {
-				const target = yield* spawnItemFx({
-					id: "held",
-					itemUid: "target",
-					location: locationFn(1),
-				});
-				const hold = yield* acquireFx(target.id, 1);
-				const runtime = yield* (yield* RuntimeFx).read;
-				const mutations: readonly ResolvedOutcome[] = [
-					{
-						type: "remove",
-						ownerItemId: target.id,
-					},
-					{
-						type: "replace",
-						ownerItemId: target.id,
-						itemUid: "result",
-					},
-					{
-						type: "self-drop",
-						ownerItemId: target.id,
-						placement: "drop",
-					},
-					{
-						type: "inventory",
-						ownerItemId: target.id,
-						spaceUid: "room-9",
-					},
-					{
-						type: "counter",
-						itemId: target.id,
-						itemUid: target.item.uid,
-						counterUid: "charge",
-						delta: 1,
-					},
-				];
-				for (const mutation of mutations) {
-					const applied = yield* applyOutcomeTableFx({
-						runtime,
-						outcome: {
-							origin: target.location,
-							placementOrigin: target.location,
-							outcome: [
-								{
-									type: "time",
-									time: 123,
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createDropFixtureFx(config),
+						source = fixture.spawnFn(U.source, 0);
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "production.start",
+							payload: {
+								ownerItemId: source.id,
+								productionUid: H.work,
+								origin: {
+									kind: "tool",
 								},
-								mutation,
-							],
+							},
+						}),
+					);
+					const hold = fixture.holdFn(source);
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "simulation.advance",
+							payload: {
+								steps: 2,
+							},
+						}),
+					);
+					const held = fixture.readCheckpointFn();
+					expect(held.state.items[0]).toMatchObject({
+						location: source.location,
+						itemHoldId: hold.holdId,
+						counters: {
+							[H.charge]: {
+								max: 100,
+								value: 0,
+							},
+						},
+						schedule: {
+							[H.pulse]: {
+								remainingMs: 100,
+							},
 						},
 					});
-					expect(applied).toMatchObject({
-						type: "block",
-						error: {
-							_tag: "ItemHeldError",
+					expect(held.state.items.some(({ itemUid }) => itemUid === U.output)).toBe(
+						false,
+					);
+					expect(held.state.jobs).toMatchObject([
+						{
+							remainingMs: 0,
+						},
+					]);
+					fixture.controlFn("view.set", {
+						viewRevision: 1,
+						boardObservationRevision: null,
+						detail: {
+							watchId: 1,
+							target: {
+								kind: "instance",
+								itemId: source.id,
+							},
 						},
 					});
-				}
-				expect(yield* (yield* RuntimeFx).read).toBe(runtime);
-				yield* resetSpaceFx({
-					space: target.location.space,
-					spaceUid: "home",
-				});
-				yield* releaseItemHoldFx(hold);
-				expect((yield* (yield* RuntimeFx).read).items).toEqual([]);
-			}).pipe(
-				useGameFx({
-					config: configFn(),
+					expect(fixture.viewFn().detail?.lines[0]).toMatchObject({
+						enabled: false,
+						playReady: false,
+						controls: {
+							canCancel: false,
+						},
+						work: {
+							status: "awaiting-outcome",
+						},
+					});
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "interaction.release",
+							payload: hold,
+						}),
+					);
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "simulation.advance",
+							payload: {
+								steps: 1,
+							},
+						}),
+					);
+					const released = fixture.readCheckpointFn();
+					expect(released.state.jobs).toEqual([]);
+					expect(
+						released.state.items.filter(({ itemUid }) => itemUid === U.output),
+					).toHaveLength(1);
+					expect(
+						released.state.items.find(({ id }) => id === source.id)?.counters?.[
+							H.charge
+						]?.value,
+					).toBe(1);
+					const next = fixture.holdFn(source);
+					expect(fixture.viewFn().detail?.lines[0]).toMatchObject({
+						enabled: false,
+						playReady: false,
+						controls: {
+							canCancel: false,
+						},
+					});
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "interaction.release",
+							payload: next,
+						}),
+					);
 				}),
 			),
 		);
 	});
-
-	it("preserves Range and Pattern witnesses while excluding held material from readiness and payment", () => {
+	it("keeps held targets as obstacles, rejects both interaction participants and restores availability after release", async () => {
+		const config = configFn();
+		for (const space of config.spaces) {
+			space.width = 2;
+			space.height = 1;
+		}
+		config.items[U.source].interval = [
+			{
+				uid: H.pulse,
+				intervalMs: 100,
+				type: "sequence",
+				outcome: [
+					{
+						type: "move",
+						target: {
+							type: "item",
+							itemUid: U.target,
+						},
+					},
+				],
+			},
+		];
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createDropFixtureFx(config),
+						source = fixture.spawnFn(U.source, 0),
+						target = fixture.spawnFn(U.target, 1),
+						hold = fixture.holdFn(target);
+					const before = fixture.readCheckpointFn();
+					for (const [incoming, receiver] of [
+						[
+							source,
+							target,
+						],
+						[
+							target,
+							source,
+						],
+					]) {
+						expect(
+							fixture.commandFn({
+								op: "internal.applyReceive",
+								payload: {
+									sourceItemId: incoming!.id,
+									sourceRevision: incoming!.revision,
+									targetItemId: receiver!.id,
+									targetRevision: receiver!.revision,
+								},
+							}).outcome,
+						).toMatchObject({
+							kind: "error",
+							error: {
+								code: EngineErrorCode.ItemHeldError,
+								itemId: target.id,
+							},
+						});
+						expect(fixture.readCheckpointFn()).toEqual(before);
+					}
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "simulation.advance",
+							payload: {
+								steps: 1,
+							},
+						}),
+					);
+					expect(
+						fixture.readCheckpointFn().state.items.map(({ location }) => location),
+					).toEqual(before.state.items.map(({ location }) => location));
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "interaction.release",
+							payload: hold,
+						}),
+					);
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "simulation.advance",
+							payload: {
+								steps: 1,
+							},
+						}),
+					);
+					expect(
+						fixture.readCheckpointFn().state.items.map(({ itemUid }) => itemUid),
+					).toEqual([
+						U.result,
+					]);
+				}),
+			),
+		);
+	});
+	it("lets Space lifetime destroy a held identity and makes its late release inert", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createDropFixtureFx(configFn()),
+						target = fixture.spawnFn(U.target, 1),
+						hold = fixture.holdFn(target);
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "studio.resetSpace",
+							payload: {
+								space: target.location.space,
+								spaceUid: U.home,
+							},
+						}),
+					);
+					const reset = fixture.readCheckpointFn();
+					expect(reset.state.items).toEqual([]);
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "interaction.release",
+							payload: hold,
+						}),
+					);
+					expect(fixture.readCheckpointFn()).toEqual(reset);
+				}),
+			),
+		);
+	});
+	it("preserves Range and Pattern witnesses while excluding held material from readiness and payment", async () => {
 		const config = configFn();
 		config.counters = [
 			{
-				uid: "charge",
+				uid: H.charge,
 				title: "Charge",
 			},
 		];
-		config.items.source.conditions = [
+		config.items[U.source].conditions = [
 			{
-				uid: "presence",
+				uid: H.presence,
 				title: "Presence",
 				root: {
 					type: "group",
-					uid: "both",
+					uid: H.both,
 					title: "Both",
 					operator: "and",
 					children: [
@@ -333,7 +322,7 @@ describe("player Item hold", () => {
 							query: {
 								selector: {
 									type: "item",
-									itemUid: "target",
+									itemUid: U.target,
 								},
 								distance: "spaces",
 							},
@@ -349,7 +338,7 @@ describe("player Item hold", () => {
 									dy: 0,
 									expect: {
 										type: "item",
-										itemUid: "target",
+										itemUid: U.target,
 									},
 								},
 							],
@@ -358,10 +347,10 @@ describe("player Item hold", () => {
 				},
 			},
 		];
-		config.items.source.production = {
+		config.items[U.source].production = {
 			lines: [
 				{
-					uid: "consume",
+					uid: H.consume,
 					title: "Consume",
 					ui: "default",
 					runtimeMs: 100,
@@ -371,7 +360,7 @@ describe("player Item hold", () => {
 							query: {
 								selector: {
 									type: "item",
-									itemUid: "target",
+									itemUid: U.target,
 								},
 								distance: "any",
 							},
@@ -385,186 +374,219 @@ describe("player Item hold", () => {
 				},
 			],
 		};
-		Effect.runSync(
-			Effect.gen(function* () {
-				const source = yield* spawnItemFx({
-					id: "owner",
-					itemUid: "source",
-					location: locationFn(0),
-				});
-				const target = yield* spawnItemFx({
-					id: "material",
-					itemUid: "target",
-					location: locationFn(1),
-				});
-				const hold = yield* acquireFx(target.id, 1);
-				const runtime = yield* (yield* RuntimeFx).read;
-				expect(
-					(yield* evaluateConditionGateFx({
-						definitions: source.item,
-						conditionUid: "presence",
-						origin: source.location,
-						runtime,
-						subjectItemId: source.id,
-					})).active,
-				).toBe(true);
-				expect(
-					(yield* resolveLineStartFx({
-						ownerItemId: source.id,
-						productionUid: "consume",
-						runtime,
-					})).ready,
-				).toBe(false);
-				expect(
-					yield* startLineFx({
-						ownerItemId: source.id,
-						productionUid: "consume",
-					}).pipe(Effect.flip),
-				).toMatchObject({
-					_tag: "LineRunUnavailableError",
-				});
-				expect(yield* (yield* RuntimeFx).read).toBe(runtime);
-				yield* releaseItemHoldFx(hold);
-				yield* startLineFx({
-					ownerItemId: source.id,
-					productionUid: "consume",
-				});
-				expect(
-					(yield* (yield* RuntimeFx).read).items.some(({ id }) => id === target.id),
-				).toBe(false);
-			}).pipe(
-				useGameFx({
-					config,
+		config.items[U.source].ui = "production";
+		config.items[U.source].production!.lines[0]!.available = H.presence;
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createDropFixtureFx(config),
+						source = fixture.spawnFn(U.source, 0),
+						target = fixture.spawnFn(U.target, 1),
+						hold = fixture.holdFn(target);
+					fixture.controlFn("view.set", {
+						viewRevision: 1,
+						boardObservationRevision: null,
+						detail: {
+							watchId: 1,
+							target: {
+								kind: "instance",
+								itemId: source.id,
+							},
+						},
+					});
+					const line = fixture.viewFn().detail?.lines[0];
+					expect(line).toMatchObject({
+						productionUid: H.consume,
+						enabled: true,
+						playReady: false,
+						inputs: [
+							{
+								inputIndex: 0,
+								availableQuantity: 0,
+								ready: false,
+								paid: false,
+							},
+						],
+					});
+					expect(line).not.toHaveProperty("blockingHint");
+					const before = fixture.readCheckpointFn();
+					expect(
+						fixture.commandFn({
+							op: "production.start",
+							payload: {
+								ownerItemId: source.id,
+								productionUid: H.consume,
+								origin: {
+									kind: "tool",
+								},
+							},
+						}).outcome,
+					).toMatchObject({
+						kind: "error",
+						error: {
+							code: EngineErrorCode.LineRunUnavailableError,
+						},
+					});
+					expect(fixture.readCheckpointFn()).toEqual(before);
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "interaction.release",
+							payload: hold,
+						}),
+					);
+					expect(fixture.viewFn().detail?.lines[0]?.playReady).toBe(true);
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "production.start",
+							payload: {
+								ownerItemId: source.id,
+								productionUid: H.consume,
+								origin: {
+									kind: "tool",
+								},
+							},
+						}),
+					);
+					expect(
+						fixture.readCheckpointFn().state.items.some(({ id }) => id === target.id),
+					).toBe(false);
 				}),
 			),
 		);
 	});
-
-	it("keeps owned room work independent and lets ancestor cleanup retire a held descendant", () => {
+	it("keeps owned room work independent and lets ancestor cleanup retire a held descendant", async () => {
 		const config = configFn();
 		config.counters = [
 			{
-				uid: "charge",
+				uid: H.charge,
 				title: "Charge",
 			},
 		];
-		config.items.target.counters = [
+		config.items[U.target].counters = [
 			{
-				uid: "charge",
+				uid: H.charge,
 				initial: 0,
 				max: 10,
 			},
 		];
-		config.items.target.interval = [
+		config.items[U.target].interval = [
 			{
-				uid: "pulse",
+				uid: H.pulse,
 				intervalMs: 100,
 				type: "sequence",
 				outcome: [
 					{
 						type: "counter",
-						counterUid: "charge",
+						counterUid: H.charge,
 						delta: 1,
 					},
 				],
 			},
 		];
-		Effect.runSync(
-			Effect.gen(function* () {
-				const ancestor = yield* spawnItemFx({
-					id: "carrier",
-					itemUid: "source",
-					location: locationFn(0),
-				});
-				const space = yield* modifyRuntimeFx((runtime) =>
-					Effect.gen(function* () {
-						const room = yield* resolveSpaceInstanceFx({
-							runtime,
-							ownerItemId: ancestor.id,
-							spaceUid: "room-9",
-						});
-						if (room === undefined) throw new Error("Expected owned room");
-						return [
-							room.space,
-							{
-								...room.runtime,
-								currentSpace: room.space,
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const setup = yield* createDropFixtureFx(config),
+						ancestor = setup.spawnFn(U.source, 0),
+						checkpoint = setup.readCheckpointFn(),
+						space = ++checkpoint.identityCursor;
+					checkpoint.state.spaces.push({
+						id: space,
+						ownerId: ancestor.id,
+						creatingDef: U.room9,
+						activeDef: U.room9,
+					});
+					const child = {
+						id: ++checkpoint.identityCursor,
+						revision: ++checkpoint.identityCursor,
+						itemUid: U.target,
+						location: {
+							space,
+							position: {
+								x: 1,
+								y: 0,
 							},
-						] as const;
-					}),
-				);
-				const child = yield* spawnItemFx({
-					id: "child",
-					itemUid: "target",
-					location: {
-						...locationFn(1),
-						space,
-					},
-				});
-				const ancestorHold = yield* acquireFx(ancestor.id, 0);
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				const advanced = yield* (yield* RuntimeFx).read;
-				expect(
-					advanced.items.find(({ id }) => id === child.id)?.counters?.charge?.value,
-				).toBe(1);
-				yield* releaseItemHoldFx(ancestorHold);
-				const childHold = yield* holdItemFx({
-					itemId: child.id,
-					itemUid: child.item.uid,
-					location: child.location,
-				});
-				if (childHold === null) throw new Error("Expected child hold");
-				yield* modifyRuntimeFx((runtime) =>
-					forceRemoveRuntimeItemFx({
-						runtime,
-						item: runtime.items.find(({ id }) => id === ancestor.id)!,
-						origin: ancestor.location,
-					}).pipe(
-						Effect.map(
-							(removed) =>
-								[
-									undefined,
-									removed.runtime,
-									removed.facts,
-								] as const,
-						),
-					),
-				);
-				yield* releaseItemHoldFx(childHold);
-				const removed = yield* (yield* RuntimeFx).read;
-				expect(removed.items).toEqual([]);
-				expect(removed.spaceUidByInstance).not.toHaveProperty(space);
-			}).pipe(
-				useGameFx({
-					config,
+						},
+						counters: {
+							[H.charge]: {
+								value: 0,
+								max: 10,
+							},
+						},
+						schedule: {
+							[H.pulse]: {
+								remainingMs: 100,
+							},
+						},
+					};
+					checkpoint.state.items.push(child);
+					checkpoint.state.currentSpace = space;
+					const fixture = yield* createDropFixtureFx(config, checkpoint),
+						hold = fixture.holdFn(ancestor);
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "simulation.advance",
+							payload: {
+								steps: 1,
+							},
+						}),
+					);
+					expect(
+						fixture.readCheckpointFn().state.items.find(({ id }) => id === child.id)
+							?.counters?.[H.charge]?.value,
+					).toBe(1);
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "interaction.release",
+							payload: hold,
+						}),
+					);
+					const childHold = fixture.holdFn(child);
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "cheat.removeItem",
+							payload: {
+								origin: {
+									kind: "tool",
+								},
+								item: {
+									itemId: ancestor.id,
+									revision: ancestor.revision,
+								},
+							},
+						}),
+					);
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "interaction.release",
+							payload: childHold,
+						}),
+					);
+					expect(fixture.readCheckpointFn().state.items).toEqual([]);
+					expect(
+						fixture.readCheckpointFn().state.spaces.some(({ id }) => id === space),
+					).toBe(false);
 				}),
 			),
 		);
 	});
-
-	it("never restores a pointer hold from a save", () => {
-		Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: "held",
-					itemUid: "source",
-					location: locationFn(0),
-				});
-				yield* acquireFx("held", 0);
-				const state = fromRuntimeFn({
-					runtime: yield* (yield* RuntimeFx).read,
-				});
-				expect(state.items[0]).not.toHaveProperty("itemHoldId");
-				expect(
-					(yield* fromStateFx({
-						state,
-					})).items[0]?.itemHoldId,
-				).toBeUndefined();
-			}).pipe(
-				useGameFx({
-					config: configFn(),
+	it("never restores a pointer hold from a save", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createDropFixtureFx(configFn()),
+						source = fixture.spawnFn(U.source, 0),
+						hold = fixture.holdFn(source),
+						checkpoint = fixture.readCheckpointFn();
+					expect(checkpoint.state.items[0]?.itemHoldId).toBe(hold.holdId);
+					const savable = readSavableCheckpointFn(checkpoint);
+					expect(savable.state.items[0]).not.toHaveProperty("itemHoldId");
+					const restored = yield* createDropFixtureFx(configFn(), savable);
+					expect(restored.readCheckpointFn().state.items[0]?.itemHoldId).toBeUndefined();
+					expect(restored.readCheckpointFn().identityCursor).toBe(
+						checkpoint.identityCursor,
+					);
+					expect(restored.readCheckpointFn().random).toEqual(checkpoint.random);
 				}),
 			),
 		);

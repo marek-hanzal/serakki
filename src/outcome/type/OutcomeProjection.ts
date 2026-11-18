@@ -74,8 +74,8 @@ export namespace OutcomeProjection {
 
 	export interface SpaceReset extends Availability {
 		readonly type: "space-reset";
-		readonly spaceUid: string;
-		readonly targetSpaceUid?: string;
+		readonly spaceUid: IdSchema.Type;
+		readonly targetSpaceUid?: IdSchema.Type;
 		readonly title?: string;
 	}
 

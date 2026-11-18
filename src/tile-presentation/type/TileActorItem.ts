@@ -3,7 +3,8 @@ import type { TileActorVisual } from "~/tile-presentation/type/TileActorVisual";
 
 /** One exact live grid identity projected for the shared Canvas tile actor layer. */
 export interface TileActorItem extends TileActorVisual {
-	readonly id: string;
+	readonly id: number;
+	readonly itemUid: number;
 	readonly location: BoardLocationSchema.Type;
 	readonly progressRatio?: number;
 	/** Waiting-cursor presentation; instant jobs never flash a wait. */

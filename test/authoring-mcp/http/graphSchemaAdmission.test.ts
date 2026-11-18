@@ -39,7 +39,7 @@ it("rejects unscoped deep traversal through the focused tool", async () => {
 	];
 	for (const { input, valid } of cases) {
 		const arguments_ = {
-			from: "item:puppy",
+			from: "item:101",
 			...input,
 		};
 		const result = await client.callTool({

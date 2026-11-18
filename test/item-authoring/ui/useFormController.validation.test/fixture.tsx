@@ -1,3 +1,8 @@
+import {
+	StudioTestUids as U,
+	studioTestConfig,
+	studioTestResources,
+} from "~test/project-authoring/support/studioTestPayload";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectCommitPayloadSchema";
 import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
@@ -18,22 +23,17 @@ import type { OptionalCapability } from "~/item-authoring/type/OptionalCapabilit
 import { useFormController } from "~/item-authoring/ui/useFormController";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 
-import {
-	studioTestConfig,
-	studioTestResources,
-} from "~test/project-authoring/support/studioTestPayload";
-
 export const projectAtom = StudioProjectAtom("form-validation");
 
 export const createFixture = async (enableCapability?: OptionalCapability) => {
 	const item = ItemSchema.parse({
-		...studioTestConfig.items.water,
+		...studioTestConfig.items[U.water],
 		interval:
 			enableCapability === "interval"
 				? undefined
 				: [
 						{
-							uid: "watch",
+							uid: 2001,
 							intervalMs: 1000,
 							type: "sequence",
 							outcome: [
@@ -59,7 +59,7 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 		config: prepareGameConfigFn({
 			...studioTestConfig,
 			items: {
-				water: item,
+				[U.water]: item,
 			},
 		}),
 	};

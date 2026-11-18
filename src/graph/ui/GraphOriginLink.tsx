@@ -18,7 +18,7 @@ const readLineOriginFn = (
 	>,
 ): {
 	readonly sectionId: SectionId;
-	readonly productionUid?: string;
+	readonly productionUid?: number;
 	readonly interaction?: number;
 } => {
 	return {
@@ -61,7 +61,7 @@ export const GraphOriginLink = ({
 				operation: P.nonNullable,
 			},
 			({ operation }) => {
-				const ownerUid = operation.owner.slice(5);
+				const ownerUid = Number(operation.owner.slice(5));
 				const owner = project.config.itemById.get(ownerUid);
 				if (owner === undefined) return null;
 				const target = match(operation)
@@ -170,7 +170,7 @@ export const GraphOriginLink = ({
 							productionUid: match(target)
 								.with(
 									{
-										productionUid: P.string,
+										productionUid: P.number,
 									},
 									({ productionUid }) => productionUid,
 								)
@@ -207,7 +207,9 @@ export const GraphOriginLink = ({
 				},
 			},
 			() => (
-				<AtmosphereDetailReference atmosphereUid={edge.from.slice("atmosphere:".length)} />
+				<AtmosphereDetailReference
+					atmosphereUid={Number(edge.from.slice("atmosphere:".length))}
+				/>
 			),
 		)
 		.with(

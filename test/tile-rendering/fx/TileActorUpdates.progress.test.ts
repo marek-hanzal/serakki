@@ -1,11 +1,9 @@
 // @vitest-environment jsdom
-
 import { Effect } from "effect";
 import type { Texture } from "three/webgpu";
 import { expect, it, vi } from "vitest";
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 import { createHarnessFn, createItemFn, palette } from "./TileActorUpdates.test/fixture";
-
 it("retains progress canvas and GPU storage until dimensions change, then retires each texture once", async () => {
 	const context = {
 		fillStyle: "",

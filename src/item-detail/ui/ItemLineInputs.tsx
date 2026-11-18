@@ -10,14 +10,15 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ItemDetailArtwork } from "~/item-detail/ui/ItemDetailArtwork";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
-import type { projectItemLineInputsFn } from "~/item-detail-read/fn/projectItemLineInputsFn";
+import type { ItemLineInput } from "~/item-detail/type/ItemLineInput";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 /** Lists accepted definitions, independently of current Board availability. */
-const GroupInputMembers = ({ groupUid }: { readonly groupUid: string }) => {
+const GroupInputMembers = ({ groupUid }: { readonly groupUid: IdSchema.Type }) => {
 	const game = useGameEngine();
 	const { translate } = useGameTranslation();
 	const { translateItemFn } = useGamePackTranslation();
@@ -66,7 +67,7 @@ const inputReachDescription = {
 	"near-close": "One or two squares away, including diagonals.",
 	near: "Exactly two squares away, including diagonals.",
 	far: "Anywhere else on the same board as this item.",
-} satisfies Record<projectItemLineInputsFn.Input["distance"], string>;
+} satisfies Record<ItemLineInput["distance"], string>;
 
 /** Each exact recipe owns its initial strip position; live slot changes retain the player's scroll. */
 const ItemLineInputStrip = ({
@@ -76,7 +77,7 @@ const ItemLineInputStrip = ({
 	alignment,
 	children,
 }: {
-	readonly ownerItemId: IdSchema.Type;
+	readonly ownerItemId: RuntimeIdSchema.Type;
 	readonly productionUid: IdSchema.Type;
 	readonly ruleDisabled: boolean;
 	readonly alignment: "start" | "center";
@@ -129,7 +130,7 @@ const ItemLineInputBadge = ({
 	distanceLabel,
 	disabled,
 }: {
-	readonly input: Pick<projectItemLineInputsFn.Input, "quantity" | "availableQuantity" | "paid">;
+	readonly input: Pick<ItemLineInput, "quantity" | "availableQuantity" | "paid">;
 	readonly full: boolean;
 	readonly distanceLabel?: string;
 	readonly disabled: boolean;
@@ -184,7 +185,7 @@ const ItemLineInputTooltip = ({
 	title,
 	groupMembers,
 }: {
-	readonly input: projectItemLineInputsFn.Input;
+	readonly input: ItemLineInput;
 	readonly title: string;
 	readonly groupMembers?: ReactNode;
 }) => {

@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { LastPackageIdError } from "~/installed-game/error/LastPackageIdError";
 import type { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
 
@@ -15,7 +15,7 @@ export const createTestLastPlayedPackageFx = Effect.fn("createTestLastPlayedPack
 			readFx: Effect.tryPromise({
 				try: async () => {
 					const packageId = await readApiFn().readLastPackageIdFn();
-					return packageId === null ? null : IdSchema.parse(packageId);
+					return packageId === null ? null : OpaqueIdSchema.parse(packageId);
 				},
 				catch: () => new LastPackageIdError(),
 			}),

@@ -1,3 +1,4 @@
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
@@ -75,8 +76,8 @@ it("rejects foreign collection pages and expires a pinned page after write or sa
 			name: "note_collection",
 			arguments: {
 				...filters,
-				itemUid: "water",
-				resourceUid: "artwork:water",
+				itemUid: U.water,
+				resourceUid: U.waterArtwork,
 			},
 		},
 	];
@@ -194,7 +195,7 @@ it("rejects foreign collection pages and expires a pinned page after write or sa
 		await client.callTool({
 			name: "rename_item",
 			arguments: {
-				itemUid: "water",
+				itemUid: U.water,
 				title: "Audit renamed water",
 				token: secondToken,
 			},

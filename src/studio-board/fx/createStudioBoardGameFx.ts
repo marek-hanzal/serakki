@@ -6,14 +6,14 @@ import { GameplaySpeedUpMultiplier } from "~/game-cheat/constant/GameplaySpeedUp
 import type { StudioBoardGame } from "~/studio-board/type/StudioBoardGame";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeCompiledGameConfigFn } from "~/game-config/fn/serializeCompiledGameConfigFn";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
 
 export namespace createStudioBoardGameFx {
 	export interface Props {
 		readonly project: ProjectPayloadSchema.Type;
 		readonly startPaused: boolean;
-		readonly spaceUid?: string;
+		readonly spaceUid?: number;
 		readonly launchId?: string;
 	}
 }
@@ -61,7 +61,7 @@ export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(func
 			sessionId,
 			diagnosticsFn: diagnostics.acceptFn,
 			open: {
-				config: serializeGameConfigFn(config),
+				config: serializeCompiledGameConfigFn(config),
 				initial: {
 					kind: "new",
 				},

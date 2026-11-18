@@ -8,7 +8,7 @@ export interface ProjectState {
 	readonly paths: ProjectPaths;
 	/** Last confirmed media versions for this persistence target, never authored truth. */
 	readonly persistedResources: Map<
-		string,
+		number,
 		Pick<ProjectResourceSchema.Type, "type" | "version"> & {
 			readonly packVersion?: string;
 		}

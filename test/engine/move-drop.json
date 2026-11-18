@@ -1,0 +1,528 @@
+{
+	"config": {
+		"meta": {
+			"id": "move-drop",
+			"title": "Move and Drop",
+			"defaultSpaceSize": {
+				"width": 6,
+				"height": 3
+			}
+		},
+		"resources": {
+			"hero": 26
+		},
+		"cursors": {},
+		"materials": [
+			{
+				"uid": 7,
+				"title": "Fixture",
+				"artworkUid": 27
+			}
+		],
+		"atmospheres": [
+			{
+				"uid": 8,
+				"title": "Fixture",
+				"lighting": {
+					"shadowCapacity": 1,
+					"phases": []
+				}
+			}
+		],
+		"spaces": [
+			{
+				"title": "home",
+				"atmosphereUid": 8,
+				"uid": 9,
+				"width": 6,
+				"height": 3,
+				"mask": [
+					{
+						"x": 5,
+						"y": 2
+					}
+				],
+				"board": []
+			},
+			{
+				"title": "remote",
+				"atmosphereUid": 8,
+				"uid": 10,
+				"width": 5,
+				"height": 1,
+				"mask": [],
+				"board": []
+			},
+			{
+				"title": "fresh",
+				"atmosphereUid": 8,
+				"uid": 11,
+				"width": 3,
+				"height": 1,
+				"mask": [],
+				"board": [
+					{
+						"itemUid": 19,
+						"x": 1,
+						"y": 0
+					}
+				]
+			},
+			{
+				"title": "room",
+				"atmosphereUid": 8,
+				"uid": 12,
+				"width": 3,
+				"height": 3,
+				"mask": [],
+				"board": []
+			},
+			{
+				"title": "wide",
+				"atmosphereUid": 8,
+				"uid": 13,
+				"width": 5,
+				"height": 1,
+				"mask": [],
+				"board": []
+			}
+		],
+		"start": {
+			"time": 720,
+			"currentSpaceUid": 9,
+			"initialSpaceUids": [
+				9,
+				10
+			]
+		},
+		"items": {
+			"14": {
+				"uid": 14,
+				"title": "mover",
+				"ui": "detail",
+				"trigger": "open",
+				"artwork": {
+					"scale": 1,
+					"materialUid": 7
+				},
+				"conditions": [
+					{
+						"uid": 15,
+						"title": "Allowed",
+						"root": {
+							"type": "counter",
+							"counterUid": 1,
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"counters": [
+					{
+						"uid": 1,
+						"initial": 0,
+						"min": 0,
+						"max": 1
+					},
+					{
+						"uid": 2,
+						"initial": 0,
+						"min": 0,
+						"max": 1000
+					}
+				],
+				"interactions": [
+					{
+						"uid": 16,
+						"on": "apply",
+						"selector": {
+							"type": "item",
+							"itemUid": 19
+						},
+						"dragged": {
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "counter",
+									"counterUid": 2,
+									"delta": 1
+								},
+								{
+									"type": "counter",
+									"counterUid": 2,
+									"delta": 1
+								}
+							],
+							"available": 15
+						}
+					},
+					{
+						"uid": 17,
+						"on": "apply",
+						"selector": {
+							"type": "item",
+							"itemUid": 19
+						},
+						"dragged": {
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "counter",
+									"counterUid": 2,
+									"delta": 100
+								}
+							]
+						}
+					}
+				],
+				"production": {
+					"lines": [
+						{
+							"uid": 18,
+							"title": "Idle",
+							"runtimeMs": 1000,
+							"ui": "default",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
+						}
+					]
+				}
+			},
+			"19": {
+				"uid": 19,
+				"title": "contact",
+				"ui": "detail",
+				"trigger": "open",
+				"artwork": {
+					"scale": 1,
+					"materialUid": 7
+				},
+				"conditions": [],
+				"counters": [
+					{
+						"uid": 3,
+						"initial": 0,
+						"min": 0,
+						"max": 1000
+					}
+				],
+				"interactions": [
+					{
+						"uid": 20,
+						"on": "receive",
+						"selector": {
+							"type": "any"
+						},
+						"receiver": {
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "counter",
+									"counterUid": 3,
+									"delta": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			"21": {
+				"uid": 21,
+				"title": "carrier",
+				"ui": "detail",
+				"trigger": "open",
+				"artwork": {
+					"scale": 1,
+					"materialUid": 7
+				},
+				"conditions": [],
+				"counters": [
+					{
+						"uid": 4,
+						"initial": 3,
+						"min": 0,
+						"max": 10
+					}
+				],
+				"production": {
+					"lines": [
+						{
+							"uid": 22,
+							"title": "Idle",
+							"runtimeMs": 1000,
+							"ui": "default",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
+						}
+					]
+				}
+			},
+			"23": {
+				"uid": 23,
+				"title": "parcel",
+				"ui": "detail",
+				"trigger": "open",
+				"artwork": {
+					"scale": 1,
+					"materialUid": 7
+				},
+				"conditions": [
+					{
+						"uid": 24,
+						"title": "Enabled",
+						"root": {
+							"type": "counter",
+							"counterUid": 5,
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"counters": [
+					{
+						"uid": 5,
+						"initial": 1,
+						"min": 0,
+						"max": 1
+					},
+					{
+						"uid": 6,
+						"initial": 0,
+						"min": 0,
+						"max": 1000
+					}
+				],
+				"interactions": [
+					{
+						"uid": 25,
+						"on": "apply",
+						"selector": {
+							"type": "item",
+							"itemUid": 19
+						},
+						"dragged": {
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "counter",
+									"counterUid": 6,
+									"delta": 1
+								}
+							],
+							"available": 24
+						}
+					}
+				]
+			}
+		},
+		"counters": [
+			{
+				"uid": 1,
+				"title": "gate"
+			},
+			{
+				"uid": 2,
+				"title": "hits"
+			},
+			{
+				"uid": 3,
+				"title": "touches"
+			},
+			{
+				"uid": 4,
+				"title": "energy"
+			},
+			{
+				"uid": 5,
+				"title": "enabled"
+			},
+			{
+				"uid": 6,
+				"title": "uses"
+			}
+		],
+		"groups": []
+	},
+	"checkpoint": {
+		"sequence": 0,
+		"identityCursor": 17,
+		"random": [
+			1,
+			2,
+			3,
+			4
+		],
+		"state": {
+			"time": 720,
+			"entrySeen": false,
+			"cheats": {
+				"everEnabled": false,
+				"speedUpGameplay": false
+			},
+			"currentSpace": 1,
+			"previousSpace": 4,
+			"items": [
+				{
+					"id": 13,
+					"itemUid": 14,
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 0,
+							"y": 1
+						}
+					},
+					"counters": {
+						"1": {
+							"value": 0,
+							"min": 0,
+							"max": 1
+						},
+						"2": {
+							"value": 0,
+							"min": 0,
+							"max": 1000
+						}
+					},
+					"revision": 14
+				},
+				{
+					"id": 9,
+					"itemUid": 19,
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 4,
+							"y": 1
+						}
+					},
+					"counters": {
+						"3": {
+							"value": 0,
+							"min": 0,
+							"max": 1000
+						}
+					},
+					"revision": 10
+				},
+				{
+					"id": 5,
+					"itemUid": 21,
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 3,
+							"y": 2
+						}
+					},
+					"counters": {
+						"4": {
+							"value": 3,
+							"min": 0,
+							"max": 10
+						}
+					},
+					"revision": 6
+				},
+				{
+					"id": 15,
+					"itemUid": 19,
+					"location": {
+						"space": 2,
+						"position": {
+							"x": 0,
+							"y": 0
+						}
+					},
+					"counters": {
+						"3": {
+							"value": 0,
+							"min": 0,
+							"max": 1000
+						}
+					},
+					"revision": 16
+				},
+				{
+					"id": 11,
+					"itemUid": 21,
+					"location": {
+						"space": 3,
+						"position": {
+							"x": 0,
+							"y": 0
+						}
+					},
+					"counters": {
+						"4": {
+							"value": 3,
+							"min": 0,
+							"max": 10
+						}
+					},
+					"revision": 12
+				},
+				{
+					"id": 7,
+					"itemUid": 19,
+					"location": {
+						"space": 4,
+						"position": {
+							"x": 1,
+							"y": 1
+						}
+					},
+					"counters": {
+						"3": {
+							"value": 0,
+							"min": 0,
+							"max": 1000
+						}
+					},
+					"revision": 8
+				}
+			],
+			"jobs": [
+				{
+					"id": 17,
+					"ownerItemId": 5,
+					"productionUid": 22,
+					"durationMs": 1000,
+					"remainingMs": 400
+				}
+			],
+			"spaces": [
+				{
+					"id": 1,
+					"ownerId": 0,
+					"creatingDef": 9,
+					"activeDef": 9
+				},
+				{
+					"id": 2,
+					"ownerId": 0,
+					"creatingDef": 10,
+					"activeDef": 10
+				},
+				{
+					"id": 3,
+					"ownerId": 5,
+					"creatingDef": 12,
+					"activeDef": 13
+				},
+				{
+					"id": 4,
+					"ownerId": 11,
+					"creatingDef": 12,
+					"activeDef": 12
+				}
+			]
+		}
+	}
+}

@@ -37,7 +37,7 @@ const VisibleDetail = ({
 		phase: state.phase,
 		origin: state.target.origin,
 		restoreFocus: state.phase !== "exiting" || state.restoreFocus,
-		focusKey: state.target.itemId,
+		focusKey: String(state.target.itemId),
 	});
 	return (
 		<div
@@ -98,7 +98,7 @@ it("lets foreground Spotlight consume Escape without closing the underlying Deta
 	const { readControl } = await renderProvider({}, <Probe />);
 	await act(async () =>
 		openItemDetail(readControl(), {
-			itemId: "runtime:first",
+			itemId: 9001,
 		}),
 	);
 	const entering = readControl().state;

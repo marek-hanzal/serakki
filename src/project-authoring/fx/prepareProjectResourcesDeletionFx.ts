@@ -9,7 +9,7 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 
 const removeMusicResourceFn = (
 	music: MusicSchema.Type,
-	resourceUids: ReadonlySet<string>,
+	resourceUids: ReadonlySet<number>,
 ): MusicSchema.Type => ({
 	...music,
 	playlists: Object.fromEntries(
@@ -25,7 +25,7 @@ const removeMusicResourceFn = (
 
 /** Remove supported audio assignments, then reject remaining resource references before publication. */
 export const prepareProjectResourcesDeletionFx = Effect.fn("prepareProjectResourcesDeletionFx")(
-	function* (project: ProjectPayloadSchema.Type, resourceUids: ReadonlySet<string>) {
+	function* (project: ProjectPayloadSchema.Type, resourceUids: ReadonlySet<number>) {
 		if (resourceUids.size === 0)
 			return yield* Effect.fail(
 				new ProjectRepositoryError({

@@ -17,7 +17,7 @@ import {
 	queryFn,
 } from "../fn/compileGraphFactsFn.test/fixtures";
 
-const materialFn = (itemUid: string) => ({
+const materialFn = (itemUid: number) => ({
 	type: "materials",
 	query: queryFn(itemUid),
 	quantity: 1,
@@ -42,22 +42,28 @@ const readFn = (
 it("keeps each production input bound to its own outputs and never follows owners, rules or reverse edges", async () => {
 	const config = configFn(
 		{
-			factory: itemFn("factory", {
+			108: itemFn(108, {
+				title: "factory",
 				conditions: [
-					...timeConditions.conditions,
+					...timeConditions({
+						daytime: 100464,
+						daytimeRuleSet: 100465,
+						nighttime: 100466,
+						nighttimeRuleSet: 100467,
+					}).conditions,
 					{
-						uid: "marker-condition",
+						uid: 2014,
 						title: "Marker condition",
 						root: {
 							type: "group" as const,
 							operator: "and" as const,
-							uid: "marker-guard",
+							uid: 3102,
 							title: "Marker guard",
 							children: [
 								{
 									type: "range",
 									min: 1,
-									query: queryFn("marker"),
+									query: queryFn(112),
 								},
 							],
 							not: false,
@@ -67,22 +73,26 @@ it("keeps each production input bound to its own outputs and never follows owner
 
 				production: {
 					lines: [
-						lineFn("recycle", {
+						lineFn(525, {
+							title: "recycle",
+							description: "recycle",
 							input: [
-								materialFn("raw"),
+								materialFn(121),
 							],
-							outcome: outputFn("scrap"),
+							outcome: outputFn(124),
 						}),
-						lineFn("smelt", {
+						lineFn(529, {
+							title: "smelt",
+							description: "smelt",
 							input: [
-								materialFn("fuel"),
+								materialFn(109),
 							],
 							outcome: {
 								type: "roll-set",
 								sets: [
 									{
-										...outputFn("product").sets[0],
-										available: "marker-condition",
+										...outputFn(119).sets[0],
+										available: 2014,
 									},
 								],
 							},
@@ -95,31 +105,41 @@ it("keeps each production input bound to its own outputs and never follows owner
 					})),
 				},
 			}),
-			raw: itemFn("raw"),
-			scrap: itemFn("scrap"),
-			fuel: itemFn("fuel"),
-			product: itemFn("product"),
-			marker: itemFn("marker"),
+			121: itemFn(121, {
+				title: "raw",
+			}),
+			124: itemFn(124, {
+				title: "scrap",
+			}),
+			109: itemFn(109, {
+				title: "fuel",
+			}),
+			119: itemFn(119, {
+				title: "product",
+			}),
+			112: itemFn(112, {
+				title: "marker",
+			}),
 		},
 		{},
 	);
 	const index = compileGraphOperationIndexFn(compileGraphFactsFn(prepareGameConfigFn(config)));
 	for (const [from, to] of [
 		[
-			"raw",
-			"product",
+			121,
+			119,
 		],
 		[
-			"raw",
-			"factory",
+			121,
+			108,
 		],
 		[
-			"marker",
-			"product",
+			112,
+			119,
 		],
 		[
-			"product",
-			"fuel",
+			119,
+			109,
 		],
 	])
 		expect(await readFn(index, `item:${from}`, `item:${to}`)).toMatchObject({
@@ -127,25 +147,25 @@ it("keeps each production input bound to its own outputs and never follows owner
 			truncated: false,
 			flows: [],
 		});
-	const consumed = await readFn(index, "item:raw", "item:scrap");
+	const consumed = await readFn(index, "item:121", "item:124");
 	expect(consumed.flows[0].steps).toHaveLength(1);
 	expect(consumed.flows[0].steps[0]).toMatchObject({
 		operationId: JSON.stringify([
 			"production",
-			"recycle",
+			525,
 		]),
 		evidence: {
 			fromRole: "input",
 			participants: [
-				"item:factory",
-				"item:raw",
+				"item:108",
+				"item:121",
 			],
 		},
 	});
-	const produced = await readFn(index, "item:factory", "item:product");
+	const produced = await readFn(index, "item:108", "item:119");
 	expect(produced.flows[0].steps[0].evidence.participants).toEqual([
-		"item:factory",
-		"item:fuel",
+		"item:108",
+		"item:109",
 	]);
 	expect(
 		produced.flows[0].steps[0].evidence.facts.some((note) =>
@@ -153,8 +173,8 @@ it("keeps each production input bound to its own outputs and never follows owner
 				JSON.stringify(
 					readGraphLogicIdFn({
 						kind: "condition",
-						ownerItemUid: "factory",
-						uid: "marker-condition",
+						ownerItemUid: 108,
+						uid: 2014,
 					}),
 				),
 			),
@@ -164,14 +184,15 @@ it("keeps each production input bound to its own outputs and never follows owner
 
 it("follows interaction replacement and expiry through exact operations", async () => {
 	const config = configFn({
-		match: itemFn("match", {
+		113: itemFn(113, {
+			title: "match",
 			interactions: [
 				{
-					uid: "interaction:045b153df4c09550c2f23ad4",
+					uid: 4001,
 					on: "apply" as const,
 					selector: {
 						type: "item",
-						itemUid: "unlit",
+						itemUid: 127,
 					},
 					dragged: {
 						type: "roll-set",
@@ -204,7 +225,7 @@ it("follows interaction replacement and expiry through exact operations", async 
 										outcome: [
 											{
 												type: "replace",
-												itemUid: "lit",
+												itemUid: 111,
 											},
 										],
 									},
@@ -215,24 +236,30 @@ it("follows interaction replacement and expiry through exact operations", async 
 				},
 			],
 		}),
-		unlit: itemFn("unlit"),
-		lit: itemFn("lit", {
+		127: itemFn(127, {
+			title: "unlit",
+		}),
+		111: itemFn(111, {
+			title: "lit",
 			interval: [
 				{
-					uid: "phase",
+					uid: 802,
 					intervalMs: 1000,
-					...(expiryLineFn("lit-expiry", outputFn("ash")).outcome ?? {
+					...(expiryLineFn(519, outputFn(107)).outcome ?? {
 						type: "sequence",
 						outcome: [],
 					}),
 				},
 			],
 		}),
-		ash: itemFn("ash"),
-		portal: itemFn("portal", {
+		107: itemFn(107, {
+			title: "ash",
+		}),
+		118: itemFn(118, {
+			title: "portal",
 			interactions: [
 				{
-					uid: "interaction:40bda70f6b034c4349e77a9b",
+					uid: 4003,
 					on: "receive" as const,
 					selector: {
 						type: "any",
@@ -253,7 +280,7 @@ it("follows interaction replacement and expiry through exact operations", async 
 												placement: "drop",
 												destination: {
 													type: "space",
-													spaceUid: "room-9",
+													spaceUid: 211,
 												},
 											},
 										],
@@ -274,7 +301,7 @@ it("follows interaction replacement and expiry through exact operations", async 
 										outcome: [
 											{
 												type: "replace",
-												itemUid: "ash",
+												itemUid: 107,
 											},
 										],
 									},
@@ -287,18 +314,18 @@ it("follows interaction replacement and expiry through exact operations", async 
 		}),
 	});
 	const index = compileGraphOperationIndexFn(compileGraphFactsFn(prepareGameConfigFn(config)));
-	const result = await readFn(index, "item:unlit", "item:ash", {
+	const result = await readFn(index, "item:127", "item:107", {
 		limit: 20,
 	});
 	const chain = result.flows.find(
 		({ nodes, steps }) =>
-			nodes.length === 3 && nodes[1] === "item:lit" && steps[1].kind === "interval",
+			nodes.length === 3 && nodes[1] === "item:111" && steps[1].kind === "interval",
 	);
 	if (chain === undefined) throw new Error("Missing Apply replacement and Lifetime chain.");
 	expect(chain.nodes).toEqual([
-		"item:unlit",
-		"item:lit",
-		"item:ash",
+		"item:127",
+		"item:111",
+		"item:107",
 	]);
 	expect(chain.steps.map((step) => step.kind)).toEqual([
 		"interaction-branch",
@@ -308,15 +335,15 @@ it("follows interaction replacement and expiry through exact operations", async 
 		fromRole: "target",
 		output: "replacement",
 		participants: [
-			"item:match",
-			"item:unlit",
+			"item:113",
+			"item:127",
 		],
 	});
 	expect(
 		index.operations.find(({ operation }) => operation.id === chain.steps[0].operationId)
 			?.operation,
 	).toMatchObject({
-		owner: "item:match",
+		owner: "item:113",
 		kind: "interaction-branch",
 		interaction: {
 			on: "apply",
@@ -327,16 +354,16 @@ it("follows interaction replacement and expiry through exact operations", async 
 		index.operations.find(({ operation }) => operation.id === chain.steps[1].operationId)
 			?.operation,
 	).toMatchObject({
-		owner: "item:lit",
+		owner: "item:111",
 		kind: "interval",
 	});
 	const direct = result.flows.find(({ nodes }) => nodes.length === 2);
 	expect(direct?.nodes).toEqual([
-		"item:unlit",
-		"item:ash",
+		"item:127",
+		"item:107",
 	]);
 	expect(direct?.steps[0]).toMatchObject({
-		owner: "item:portal",
+		owner: "item:118",
 		evidence: {
 			fromRole: "source",
 			output: "replacement",
@@ -346,51 +373,54 @@ it("follows interaction replacement and expiry through exact operations", async 
 		index.operations.find(({ operation }) => operation.id === direct?.steps[0].operationId)
 			?.operation,
 	).toMatchObject({
-		owner: "item:portal",
+		owner: "item:118",
 		kind: "interaction-branch",
 		interaction: {
-			uid: "interaction:40bda70f6b034c4349e77a9b",
+			uid: 4003,
 			on: "receive",
 		},
 		branch: "receiver",
 		selfItemUids: [
-			"portal",
+			118,
 		],
 	});
-	expect((await readFn(index, "item:match", "item:lit")).status).toBe("yes");
-	expect((await readFn(index, "item:lit", "item:unlit")).status).toBe("no");
+	expect((await readFn(index, "item:113", "item:111")).status).toBe("yes");
+	expect((await readFn(index, "item:111", "item:127")).status).toBe("no");
 	// Transport moves an unspecified incoming instance; it never converts the receiver into that space.
-	expect((await readFn(index, "item:portal", "space:room-9")).status).toBe("no");
-	expect((await readFn(index, "item:unlit", "space:room-9")).status).toBe("no");
+	expect((await readFn(index, "item:118", "space:211")).status).toBe("no");
+	expect((await readFn(index, "item:127", "space:211")).status).toBe("no");
 });
 
 it("keeps disabled, zero-chance, missing and parallel authored output occurrences discoverable", async () => {
 	const chanceFn = (chance: number) => ({
-		...outputFn("B").sets[0].roll[0],
+		...outputFn(102).sets[0].roll[0],
 		chance,
 	});
 	const config = configFn({
-		A: itemFn("A", {
+		101: itemFn(101, {
+			title: "A",
 			production: {
 				lines: [
 					{
-						...lineFn("disabled", {
-							outcome: outputFn("missing"),
+						...lineFn(515, {
+							title: "disabled",
+							description: "disabled",
+							outcome: outputFn(114),
 						}),
-						uid: "use:disabled",
-						runWhile: "condition:nighttime",
+						uid: 531,
+						runWhile: 100406,
 						runtimeMs: 0,
 					},
 				],
 			},
 			interval: [
 				{
-					uid: "interval",
+					uid: 801,
 					intervalMs: 1000,
 					type: "roll-set",
 					sets: [
 						{
-							...outputFn("B").sets[0],
+							...outputFn(102).sets[0],
 							weight: 1,
 						},
 						{
@@ -404,18 +434,20 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 					],
 				},
 				{
-					uid: "phase",
+					uid: 802,
 					intervalMs: 1000,
 					type: "sequence",
 					outcome: [],
 				},
 			],
 		}),
-		B: itemFn("B"),
+		102: itemFn(102, {
+			title: "B",
+		}),
 	});
 	const index = compileGraphOperationIndexFn(compileGraphFactsFn(prepareGameConfigFn(config)));
-	expect((await readFn(index, "item:A", "item:missing")).status).toBe("yes");
-	const result = await readFn(index, "item:A", "item:B");
+	expect((await readFn(index, "item:101", "item:114")).status).toBe("yes");
+	const result = await readFn(index, "item:101", "item:102");
 	expect(result.flows).toHaveLength(3);
 	expect(new Set(result.flows.map((flow) => flow.steps[0].operationId)).size).toBe(1);
 	// Returned projections must not retain aliases into the reusable snapshot.
@@ -423,23 +455,28 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 		"corrupted",
 	]);
 	expect(
-		(await readFn(index, "item:A", "item:B")).flows[0].steps[0].evidence.participants,
+		(await readFn(index, "item:101", "item:102")).flows[0].steps[0].evidence.participants,
 	).not.toContain("corrupted");
-	await expect(readFn(index, "item:unknown", "item:B")).rejects.toMatchObject({
+	await expect(readFn(index, "item:126", "item:102")).rejects.toMatchObject({
 		reason: "missing-node",
 	});
 });
 
 it("reports incomplete absence and omitted alternatives under operation depth, expansion and result budgets", async () => {
 	const config = configFn({
-		A: itemFn("A", {
+		101: itemFn(101, {
+			title: "A",
 			production: {
 				lines: [
-					lineFn("ab", {
-						outcome: outputFn("B"),
+					lineFn(509, {
+						title: "ab",
+						description: "ab",
+						outcome: outputFn(102),
 					}),
-					lineFn("ab2", {
-						outcome: outputFn("B"),
+					lineFn(510, {
+						title: "ab2",
+						description: "ab2",
+						outcome: outputFn(102),
 					}),
 				].map((line) => ({
 					...line,
@@ -449,11 +486,14 @@ it("reports incomplete absence and omitted alternatives under operation depth, e
 				})),
 			},
 		}),
-		B: itemFn("B", {
+		102: itemFn(102, {
+			title: "B",
 			production: {
 				lines: [
-					lineFn("bc", {
-						outcome: outputFn("C"),
+					lineFn(513, {
+						title: "bc",
+						description: "bc",
+						outcome: outputFn(103),
 					}),
 				].map((line) => ({
 					...line,
@@ -463,11 +503,13 @@ it("reports incomplete absence and omitted alternatives under operation depth, e
 				})),
 			},
 		}),
-		C: itemFn("C"),
+		103: itemFn(103, {
+			title: "C",
+		}),
 	});
 	const index = compileGraphOperationIndexFn(compileGraphFactsFn(prepareGameConfigFn(config)));
 	expect(
-		await readFn(index, "item:A", "item:C", {
+		await readFn(index, "item:101", "item:103", {
 			maxDepth: 1,
 		}),
 	).toMatchObject({
@@ -479,7 +521,7 @@ it("reports incomplete absence and omitted alternatives under operation depth, e
 		flows: [],
 	});
 	expect(
-		await readFn(index, "item:A", "item:C", {
+		await readFn(index, "item:101", "item:103", {
 			maxExpansions: 1,
 		}),
 	).toMatchObject({
@@ -491,7 +533,7 @@ it("reports incomplete absence and omitted alternatives under operation depth, e
 	});
 	expect(
 		(
-			await readFn(index, "item:A", "item:C", {
+			await readFn(index, "item:101", "item:103", {
 				operationKinds: [
 					"interaction",
 				],
@@ -505,8 +547,8 @@ it("reports incomplete absence and omitted alternatives under operation depth, e
 			return yield* queryGraphFlowFx(
 				index,
 				GraphFlowQuerySchema.parse({
-					from: "item:A",
-					to: "item:C",
+					from: "item:101",
+					to: "item:103",
 					timeoutMs: 1,
 				}),
 			).pipe(

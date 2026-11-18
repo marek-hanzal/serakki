@@ -52,7 +52,7 @@ export const readGameSourceFilesFx = Effect.fn("readGameSourceFilesFx")(function
 		path: path.join(
 			files.root,
 			resource.type,
-			`${resource.uid}.${readResourceExtensionFn(resource.type, resource.uid)}`,
+			`${resource.uid}.${readResourceExtensionFn(resource.type)}`,
 		),
 	}));
 	const bodies = resources.flatMap((resource) =>

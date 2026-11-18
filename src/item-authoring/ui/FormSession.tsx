@@ -32,7 +32,7 @@ interface FormSessionProps extends PropsWithChildren, FormSelection {
 	readonly initialItem: ItemSchema.Type;
 	readonly isNew: boolean;
 	readonly create?: boolean;
-	readonly resourceUid?: string;
+	readonly resourceUid?: number;
 	readonly sectionId: SectionId;
 }
 
@@ -93,6 +93,7 @@ export const FormSession = ({
 		enableCapability,
 		initialItem,
 		isNew,
+		create,
 		onInvalidSectionFn,
 		onSavedFn,
 	});

@@ -36,7 +36,7 @@ export const StudioAtmosphereDetail = ({
 }: {
 	readonly atmosphere: AtmosphereSchema.Type;
 	readonly section: (typeof AtmosphereSectionOptions)[number]["value"];
-	readonly phaseUid?: string;
+	readonly phaseUid?: number;
 }) => {
 	const { projectId } = useStudioProject();
 	const studioEntry = useStudioEntry();
@@ -54,8 +54,8 @@ export const StudioAtmosphereDetail = ({
 	const editActionRef = useStudioEditShortcut();
 	const [previewTime, setPreviewTimeFn] = useState(720);
 	const [selected, setSelectedFn] = useState<{
-		readonly seed?: string;
-		readonly uid?: string;
+		readonly seed?: number;
+		readonly uid?: number;
 	}>();
 	const selectedUid =
 		selected !== undefined && selected.seed === phaseUid ? selected.uid : phaseUid;
@@ -66,7 +66,7 @@ export const StudioAtmosphereDetail = ({
 	const { lighting } = atmosphere;
 	const openSectionFn = (
 		section: (typeof AtmosphereSectionOptions)[number]["value"],
-		phaseUid?: string,
+		phaseUid?: number,
 	) => {
 		if (!canActFn()) return;
 		setSelectedFn(undefined);

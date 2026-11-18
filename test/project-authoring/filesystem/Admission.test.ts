@@ -1,3 +1,4 @@
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { access, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -25,7 +26,7 @@ describe("filesystem Studio project admission", () => {
 		const root = await harness.createExternalProject();
 		const target = join(root, "project.json");
 		const source = ProjectSchema.parse(JSON.parse(await readFile(target, "utf8")));
-		source.config.resources.icon = "item-water";
+		source.config.resources.icon = U.waterArtwork;
 		await writeFile(target, JSON.stringify(source));
 		const repository = await harness.openRepository();
 		const opened = await Effect.runPromise(
@@ -137,7 +138,7 @@ describe("filesystem Studio project admission", () => {
 			JSON.stringify({
 				...source,
 				notes: {
-					broken: {},
+					[7001]: {},
 				},
 			}),
 		);
@@ -218,7 +219,7 @@ describe("filesystem Studio project admission", () => {
 			JSON.stringify({
 				...source,
 				notes: {
-					broken: {},
+					[7001]: {},
 				},
 			}),
 		);

@@ -1,3 +1,4 @@
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 // @vitest-environment jsdom
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -19,7 +20,7 @@ it("retires force confirmation on Item/project replacement", async () => {
 	const closed = readFn();
 	await act(async () => closed.openFn(true));
 	const old = readFn();
-	await f.navigateFn(pathFn("view-a", "stone"));
+	await f.navigateFn(pathFn("view-a", 6101));
 	await act(async () => {
 		closed.openFn(true);
 		await old.confirmFn();
@@ -41,12 +42,12 @@ it("retires force confirmation on Item/project replacement", async () => {
 	await act(async () => readFn().confirmFn());
 	expect(f.deleteItemFn).toHaveBeenCalledExactlyOnceWith({
 		projectId: "view-b",
-		itemUid: "water",
+		itemUid: U.water,
 		force: true,
 		expectedRevision: 1,
 	});
-	expect(projectFn().config.itemById.has("water")).toBe(true);
-	expect(projectFn("view-b").config.itemById.has("water")).toBe(false);
+	expect(projectFn().config.itemById.has(U.water)).toBe(true);
+	expect(projectFn("view-b").config.itemById.has(U.water)).toBe(false);
 	expect(f.router.state.location.pathname).toBe("/desktop/studio/view-b/items/list");
 });
 
@@ -75,7 +76,7 @@ it("rejects canceled safe confirmation after reopening force and admits one same
 	);
 	expect(f.deleteItemFn).toHaveBeenCalledExactlyOnceWith({
 		projectId: "view-a",
-		itemUid: "water",
+		itemUid: U.water,
 		expectedRevision: 1,
 		force: true,
 	});
@@ -136,8 +137,8 @@ it("settles an accepted deletion into its original project without adopting pend
 	expect(f.router.state.location.pathname).toBe(pathFn("view-b"));
 	expect(readFn().confirming).toBe("safe");
 	expect(readFn().error).toBeUndefined();
-	expect(projectFn().config.itemById.has("water")).toBe(false);
-	expect(projectFn("view-b").config.itemById.has("water")).toBe(true);
+	expect(projectFn().config.itemById.has(U.water)).toBe(false);
+	expect(projectFn("view-b").config.itemById.has(U.water)).toBe(true);
 });
 
 it("settles publication without replaying a held return replace after newer navigation", async () => {
@@ -177,6 +178,6 @@ it("settles publication without replaying a held return replace after newer navi
 		stopFn();
 	}
 	expect(f.router.state.location.pathname).toBe(pathFn("view-b"));
-	expect(projectFn().config.itemById.has("water")).toBe(false);
-	expect(projectFn("view-b").config.itemById.has("water")).toBe(true);
+	expect(projectFn().config.itemById.has(U.water)).toBe(false);
+	expect(projectFn("view-b").config.itemById.has(U.water)).toBe(true);
 });

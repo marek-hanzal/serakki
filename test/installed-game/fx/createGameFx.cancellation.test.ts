@@ -1,3 +1,4 @@
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
@@ -33,7 +34,7 @@ it.effect(
 				title: config.meta.title,
 				version: "1.0",
 				serakki: SerakkiAppVersion,
-				config,
+				config: compileGameConfigFn(config),
 				resources: [],
 				source: "user",
 				overridesBundled: false,

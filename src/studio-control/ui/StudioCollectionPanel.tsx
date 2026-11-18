@@ -56,7 +56,6 @@ interface StudioCollectionPanelProps
 	readonly rowKeys: readonly (number | string)[];
 	readonly addChoiceTitle: string;
 	readonly error?: string;
-	readonly onDuplicateFn?: (index: number) => void;
 	readonly onRemoveFn?: (index: number) => void;
 	readonly onMoveFn?: (from: number, to: number) => void;
 	readonly removeDisabledFn?: (index: number) => boolean;

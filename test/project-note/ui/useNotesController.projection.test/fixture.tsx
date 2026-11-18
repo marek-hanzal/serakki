@@ -21,14 +21,14 @@ import { useNotesController } from "~/project-note/ui/useNotesController";
 import type { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 
 export const initialNote: NoteSchema.Type = {
-	noteId: "note-one",
+	noteId: 20001,
 	projectId: "project-one",
 	content: "Initial note",
 	itemUids: [
-		"water",
+		101,
 	],
 	resourceUids: [
-		"asset-water",
+		402,
 	],
 	createdAtMs: 1,
 	updatedAtMs: 1,

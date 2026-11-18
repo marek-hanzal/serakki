@@ -1,12 +1,36 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
+import type { SpaceInstanceSchema } from "~/space/schema/SpaceInstanceSchema";
 import { expect, vi } from "vitest";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import { createBoardTransitionPresenterFx } from "~/game-scene/fx/createBoardTransitionPresenterFx";
 
-let currentSpace: string | undefined;
+// This presenter fixture issues concrete wire handles without constructing a gameplay world.
+export const rooms = {
+	home: {
+		id: 1,
+		activeDef: 101,
+	},
+	remote: {
+		id: 2,
+		activeDef: 102,
+	},
+	room2: {
+		id: 3,
+		activeDef: 103,
+	},
+	room3: {
+		id: 4,
+		activeDef: 104,
+	},
+} as const;
+let currentSpace: number | undefined;
 let boardEpoch = 0;
-export const transition = (sequence: number, space: string, reset = false): GameSceneFrame => {
+export const transition = (
+	sequence: number,
+	room: Pick<SpaceInstanceSchema.Type, "id" | "activeDef">,
+	reset = false,
+): GameSceneFrame => {
+	const space = room.id;
 	if (currentSpace !== space || reset) boardEpoch += 1;
 	currentSpace = space;
 	return {
@@ -20,7 +44,7 @@ export const transition = (sequence: number, space: string, reset = false): Game
 			boardEpoch,
 			navigationNotice: null,
 			space,
-			spaceUid: space,
+			spaceUid: room.activeDef,
 			actors: [],
 			environment: {
 				atmosphereUid: null,
@@ -49,12 +73,7 @@ export const deferred = () => {
 export const harness = (initialReveal: boolean) => {
 	currentSpace = undefined;
 	boardEpoch = 0;
-	let latest = transition(
-		0,
-		readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
-	);
+	let latest = transition(0, rooms.home);
 	const applied: string[] = [];
 	const applyFn = vi.fn((snapshot: GameSceneFrame, mode: string) => {
 		applied.push(`${snapshot.throughSequence}:${snapshot.board.space}:${mode}`);

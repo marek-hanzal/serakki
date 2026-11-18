@@ -1,3 +1,4 @@
+import { match } from "ts-pattern";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
@@ -6,17 +7,27 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestPayload,
+	StudioTestUids as U,
+} from "~test/project-authoring/support/studioTestPayload";
 
 it("protects the exact phase, Atmosphere and named Space referenced by Item Rules", async () => {
 	for (const phaseUid of [
 		undefined,
-		DefaultAtmosphereLighting.phases[0]!.uid,
+		2003,
 	]) {
 		const config = structuredClone(studioTestPayload.config);
-		const phase = DefaultAtmosphereLighting.phases[0];
+		const originalPhase = DefaultAtmosphereLighting.phases[0];
+		const phase =
+			originalPhase === undefined
+				? undefined
+				: {
+						...originalPhase,
+						uid: 2003,
+					};
 		if (phase === undefined) throw new Error("Missing default Atmosphere phase");
-		// The same local phase UID in a different Atmosphere cannot satisfy this reference.
+		// A phase can exist under only one Atmosphere; the rejected edit moves it to the wrong owner.
 		const lighting = {
 			shadowCapacity: 1,
 			phases: [
@@ -25,39 +36,47 @@ it("protects the exact phase, Atmosphere and named Space referenced by Item Rule
 		};
 		config.atmospheres.push(
 			{
-				uid: "calendar",
+				uid: 2001,
 				title: "Calendar",
 				lighting,
 			},
 			{
-				uid: "other",
+				uid: 2002,
 				title: "Other",
-				lighting,
+				lighting: {
+					...lighting,
+					phases: [
+						{
+							...phase,
+							uid: 2004,
+						},
+					],
+				},
 			},
 		);
 		const condition = {
-			uid: "condition:calendar",
+			uid: 2005,
 			title: "Calendar",
 			root: {
 				type: "group",
 				operator: "and",
-				uid: "group:calendar",
+				uid: 2006,
 				title: "Calendar group",
 				children: [
 					{
 						type: "atmosphere-phase",
 						space: {
 							type: "space",
-							spaceUid: "remote",
+							spaceUid: U.remote,
 						},
-						atmosphereUid: "calendar",
+						atmosphereUid: 2001,
 						phaseUid,
 						not: false,
 					},
 				],
 			},
 		} satisfies ConditionSchema.Type;
-		const conditions = config.items.water.conditions;
+		const conditions = config.items[U.water].conditions;
 		const conditionIndex = conditions.length;
 		conditions.push(condition);
 		const repository = await Effect.runPromise(
@@ -75,18 +94,18 @@ it("protects the exact phase, Atmosphere and named Space referenced by Item Rule
 				config: GameConfigSchema.parse(config),
 			}),
 		);
-		expect(readAtmosphereRuleReferencesFn(created.config, "calendar")).toMatchObject([
+		expect(readAtmosphereRuleReferencesFn(created.config, 2001)).toMatchObject([
 			{
 				ownerKind: "item",
 				conditionUid: condition.uid,
-				ruleSetUid: "group:calendar",
+				ruleSetUid: 2006,
 				phaseUid,
 			},
 		]);
 		const saved = serializeGameConfigFn(created.config);
 		const rulePath = [
 			"items",
-			"water",
+			String(U.water),
 			"conditions",
 			conditionIndex,
 			"root",
@@ -101,15 +120,29 @@ it("protects the exact phase, Atmosphere and named Space referenced by Item Rule
 				config: {
 					...saved,
 					atmospheres: saved.atmospheres.map((entry) =>
-						entry.uid === "calendar"
-							? {
-									...entry,
+						match(entry)
+							.with(
+								{
+									uid: 2001,
+								},
+								(calendar) => ({
+									...calendar,
 									lighting: {
 										...lighting,
 										phases: [],
 									},
-								}
-							: entry,
+								}),
+							)
+							.with(
+								{
+									uid: 2002,
+								},
+								(other) => ({
+									...other,
+									lighting,
+								}),
+							)
+							.otherwise((unchanged) => unchanged),
 					),
 				},
 			},
@@ -119,7 +152,7 @@ it("protects the exact phase, Atmosphere and named Space referenced by Item Rule
 				],
 				config: {
 					...saved,
-					atmospheres: saved.atmospheres.filter(({ uid }) => uid !== "calendar"),
+					atmospheres: saved.atmospheres.filter(({ uid }) => uid !== 2001),
 				},
 			},
 			{
@@ -129,7 +162,7 @@ it("protects the exact phase, Atmosphere and named Space referenced by Item Rule
 				],
 				config: {
 					...saved,
-					spaces: saved.spaces.filter(({ uid }) => uid !== "remote"),
+					spaces: saved.spaces.filter(({ uid }) => uid !== U.remote),
 				},
 			},
 		];
@@ -166,9 +199,9 @@ it("protects the exact phase, Atmosphere and named Space referenced by Item Rule
 			expect(reloaded.config).toEqual(savedWithoutPhases.config);
 			expect(reloaded.revision).toBe(savedWithoutPhases.revision);
 			expect(
-				reloaded.config.atmospheres.find(({ uid }) => uid === "calendar")?.lighting.phases,
+				reloaded.config.atmospheres.find(({ uid }) => uid === 2001)?.lighting.phases,
 			).toEqual([]);
-			expect(readAtmosphereRuleReferencesFn(reloaded.config, "calendar")).toMatchObject([
+			expect(readAtmosphereRuleReferencesFn(reloaded.config, 2001)).toMatchObject([
 				{
 					phaseUid: undefined,
 				},

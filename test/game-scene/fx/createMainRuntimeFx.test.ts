@@ -1,5 +1,6 @@
-import { boardCellSize } from "~/game-scene/constant/boardCellSize";
 // @vitest-environment jsdom
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
+import { boardCellSize } from "~/game-scene/constant/boardCellSize";
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
@@ -12,7 +13,6 @@ import {
 	createDragActor,
 	createItem,
 } from "~test/tile-interaction/fx/MainDragController.test/actors";
-
 import {
 	closeControl,
 	createFx,
@@ -23,6 +23,14 @@ import {
 	preparationControl,
 	snapshotControl,
 } from "~test/game-scene/fx/createMainRuntimeFx.test/fixture";
+const ActorIds = {
+	firstColdFace: 10047,
+	secondColdFace: 10048,
+	firstPendingFace: 10049,
+	unavailableFace: 10050,
+	unavailablePending: 10051,
+	lateFace: 10052,
+};
 
 beforeEach(resetSceneMocksFn);
 afterEach(() => {
@@ -36,7 +44,7 @@ const createWorkerGameFx = Effect.fnUntraced(function* () {
 	const client = yield* createGameWorkerClientFx({
 		sessionId: crypto.randomUUID(),
 		open: {
-			config: serializeGameConfigFn(sceneConfig),
+			config: compileGameConfigFn(serializeGameConfigFn(sceneConfig)),
 			initial: {
 				kind: "new",
 			},
@@ -225,9 +233,9 @@ describe("main scene ownership", () => {
 
 	it("pins lighting and fixed-front progress to the committed Board publication", async () => {
 		const environment = GameViewSchema.shape.board.unwrap().shape.environment.parse({
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: transition.board.environment.atmosphereUid,
 			transition: {
-				fromAtmosphereUid: "atmosphere:default",
+				fromAtmosphereUid: transition.board.environment.atmosphereUid,
 				progress: 0.2,
 			},
 		});
@@ -336,9 +344,9 @@ describe("main scene ownership", () => {
 	it("waits for every cold Board face then flushes its exact owned frame without browser frames", async () => {
 		const runtime = await Effect.runPromise(createFx());
 		vi.clearAllMocks();
-		const first = createDragActor(createItem("first-cold-face", 0));
-		const second = createDragActor(createItem("second-cold-face", 1));
-		const pending = createDragActor(createItem("first-pending-face", 0)).currentVisual;
+		const first = createDragActor(createItem(ActorIds.firstColdFace, 0));
+		const second = createDragActor(createItem(ActorIds.secondColdFace, 1));
+		const pending = createDragActor(createItem(ActorIds.firstPendingFace, 0)).currentVisual;
 		first.currentVisual.textureState = "ready";
 		first.pendingVisual = pending;
 		pending.textureState = "loading";
@@ -376,8 +384,8 @@ describe("main scene ownership", () => {
 		await Effect.runPromise(runtime.closeFx);
 	});
 	it("rejects cancellation of a cold face without acknowledging a Board render", async () => {
-		const actor = createDragActor(createItem("unavailable-face", 0));
-		const pending = createDragActor(createItem("unavailable-pending", 0)).currentVisual;
+		const actor = createDragActor(createItem(ActorIds.unavailableFace, 0));
+		const pending = createDragActor(createItem(ActorIds.unavailablePending, 0)).currentVisual;
 		actor.currentVisual.textureState = "ready";
 		actor.pendingVisual = pending;
 		pending.textureState = "loading";
@@ -395,7 +403,7 @@ describe("main scene ownership", () => {
 		await Effect.runPromise(runtime.closeFx);
 	});
 	it("does not flush a retired scene when its cold face becomes ready after close", async () => {
-		const actor = createDragActor(createItem("late-face", 0));
+		const actor = createDragActor(createItem(ActorIds.lateFace, 0));
 		actor.currentVisual.textureState = "loading";
 		state.actors.set(actor.instanceId, actor);
 		const runtime = await Effect.runPromise(createFx());

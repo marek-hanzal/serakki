@@ -1,6 +1,7 @@
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { Deferred, Effect, Exit, Scope } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids } from "~test/production-job/support/jobTestConfig";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import {
 	item as templateItem,
@@ -35,7 +36,7 @@ it.each([
 				createGameWorkerClientFx({
 					sessionId: crypto.randomUUID(),
 					open: {
-						config: createJobTestConfig(),
+						config: compileGameConfigFn(createJobTestConfig()),
 						initial: {
 							kind: "new",
 						},
@@ -72,7 +73,7 @@ it.each([
 			const source = await client.requestFn({
 				op: "cheat.spawnItem",
 				payload: {
-					itemUid: "water",
+					itemUid: JobTestUids.water,
 					origin: {
 						space: client.getStatusFn().currentSpace,
 						position: {
@@ -114,7 +115,7 @@ it.each([
 			const originalId = client.getViewFn().view.interaction?.interactionId;
 			if (originalId === undefined) throw new Error("Missing original interaction.");
 			const originalHold = (await readSourceFn()).itemHoldId;
-			expect(originalHold).toEqual(expect.any(String));
+			expect(originalHold).toEqual(expect.any(Number));
 			const saving = client.requestFn({
 				op: "save.flush",
 				payload: {},
@@ -201,7 +202,7 @@ it.each([
 				state: "active",
 			});
 			const heldAgain = await readSourceFn();
-			expect(heldAgain.itemHoldId).toEqual(expect.any(String));
+			expect(heldAgain.itemHoldId).toEqual(expect.any(Number));
 			expect(heldAgain.itemHoldId).not.toBe(originalHold);
 			next.stage.emit("pointerup", pointer(45, 20));
 			await vi.waitFor(() => expect(client.getViewFn().view.interaction).toBeNull());

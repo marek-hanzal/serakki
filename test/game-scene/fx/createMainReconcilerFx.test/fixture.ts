@@ -1,47 +1,40 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { compileSpaceTopologyFn } from "~/space/fn/compileSpaceTopologyFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
-import { captureGamePresentationFactsFn } from "~/game-view/fn/captureGamePresentationFactsFn";
-import { projectGamePresentationHintsFn } from "~/game-view/fn/projectGamePresentationHintsFn";
 import { beforeEach, vi } from "vitest";
-
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-
 import type { TileActor } from "~/tile-rendering/type/TileActor";
-
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
-
 import { BufferGeometry, Group, Mesh, MeshBasicNodeMaterial } from "three/webgpu";
-
 import { Effect } from "effect";
-
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
-
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
-
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import type { MainDragController } from "~/tile-interaction/type/MainDragController";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
-
 import { MainSurface } from "~/game-scene/service/MainSurface";
-
 import { createDropPresentationFx } from "~/tile-interaction/fx/createDropPresentationFx";
-
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-
-import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-
 import { createMainReconcilerFx } from "~/game-scene/fx/createMainReconcilerFx";
 import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
-
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 import { createDragActor } from "~test/tile-interaction/fx/MainDragController.test/actors";
+const Uids = {
+	water: 1025,
+	home: 1026,
+};
+
+const SurfaceIds = {
+	home: 9001,
+};
+
+const MaterialUids = {
+	resourceWaterMaterial: 301,
+	resourceWaterArtwork: 302,
+};
 
 const projectionState = vi.hoisted(
 	(): {
@@ -128,9 +121,7 @@ vi.mock("~/tile-rendering/fx/updateTileActorFx", async () => {
 export const updateTileActorMock = vi.mocked(updateTileActorFx);
 
 export const boardLocation = {
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
+	space: SurfaceIds.home,
 	position: {
 		x: 0,
 		y: 0,
@@ -138,12 +129,12 @@ export const boardLocation = {
 };
 
 export const createItem = (
-	id: string,
+	id: number,
 	location: TileActorItem["location"],
 	overrides: Partial<TileActorItem> = {},
 ): TileActorItem => ({
 	id,
-	itemUid: "water",
+	itemUid: Uids.water,
 
 	location,
 
@@ -151,28 +142,12 @@ export const createItem = (
 	running: false,
 
 	artworkScale: 0.8,
-	material: createTestArtworkMaterial("resource:water"),
-	...overrides,
-});
-
-export const createRuntimeItem = (
-	item: TileActorItem,
-	location: RuntimeItemSchema.Type["location"] = item.location,
-): RuntimeItemSchema.Type => ({
-	id: item.id,
-	item: ItemSchema.parse({
-		ui: "detail",
-		trigger: "open",
-		...timeConditions,
-		uid: item.itemUid,
-		title: item.itemUid,
-		artwork: {
-			scale: item.artworkScale,
-			materialUid: item.material.definition.uid,
-		},
+	material: createTestArtworkMaterial({
+		materialUid: MaterialUids.resourceWaterMaterial,
+		artworkUid: MaterialUids.resourceWaterArtwork,
+		albedo: "resource:water",
 	}),
-	location,
-	revision: `fixture:${item.id}`,
+	...overrides,
 });
 
 export const createVisual = (
@@ -186,9 +161,7 @@ export const createVisual = (
 	return visual;
 };
 
-const visibleItems = new Map<string, TileActorItem>();
 export const createActor = (item: TileActorItem): TileActor => {
-	visibleItems.set(item.id, item);
 	const actor = createDragActor(item);
 	actor.container.position.set(40, 60, 0);
 	actor.currentVisual = createVisual(item);
@@ -237,7 +210,7 @@ export const createActorStore = (actor: TileActor) => {
 					canonicalItems.clear();
 					for (const item of items) canonicalItems.set(item.id, item);
 				}),
-			releaseActorFx: (actorId: string) =>
+			releaseActorFx: (actorId: number) =>
 				Effect.sync(() => {
 					const released = actors.get(actorId) ?? null;
 					actors.delete(actorId);
@@ -451,6 +424,16 @@ const createPresentation = (animator: ActorAnimator) => {
 	};
 };
 
+const geometry = {
+	width: 3,
+	height: 3,
+	mask: [],
+};
+const preparedGeometry = {
+	...geometry,
+	topology: compileSpaceTopologyFn(geometry),
+};
+
 export const createReconcilerHarness = ({
 	actor,
 	pose = {
@@ -481,11 +464,7 @@ export const createReconcilerHarness = ({
 	const surface = {
 		readHitActorFx: () => Effect.succeed(null),
 		ground: new Mesh(new BufferGeometry(), new MeshBasicNodeMaterial()),
-		readGeometryFn: () => ({
-			width: 3,
-			height: 3,
-			mask: [],
-		}),
+		readGeometryFn: () => preparedGeometry,
 		readLayoutFn: () => ({
 			cellSize: 512,
 			columns: 3,
@@ -590,55 +569,6 @@ export const createReconcilerHarness = ({
 	};
 };
 
-const committedTransition = (
-	sequence: number,
-	events: CommittedTransitionSchema.Type["events"] = [],
-	runtimes?: {
-		readonly previousItems: CommittedTransitionSchema.Type["runtime"]["items"];
-		readonly items: CommittedTransitionSchema.Type["runtime"]["items"];
-	},
-) =>
-	({
-		events,
-		previousRuntime: {
-			cheats: {
-				everEnabled: false,
-				speedUpGameplay: false,
-			},
-			time: 720,
-			currentSpace: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			items:
-				runtimes?.previousItems ??
-				Array.from(visibleItems.values(), (item) => createRuntimeItem(item)),
-			jobs: [],
-			spaceUidByInstance: {
-				[readSpaceInstanceIdFn({
-					spaceUid: "home",
-				})]: "home",
-			},
-		},
-		runtime: {
-			cheats: {
-				everEnabled: false,
-				speedUpGameplay: false,
-			},
-			time: 720,
-			currentSpace: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			items: runtimes?.items ?? [],
-			jobs: [],
-			spaceUidByInstance: {
-				[readSpaceInstanceIdFn({
-					spaceUid: "home",
-				})]: "home",
-			},
-		},
-		sequence,
-	}) satisfies CommittedTransitionSchema.Type;
-
 const actorValue = (item: TileActorItem): GameViewSchema.Actor => ({
 	id: item.id,
 	itemUid: item.itemUid,
@@ -648,49 +578,76 @@ const actorValue = (item: TileActorItem): GameViewSchema.Actor => ({
 	shortcutAvailable: item.shortcutAvailable,
 	progressRatio: item.progressRatio,
 });
-export const transition = (...args: Parameters<typeof committedTransition>): GameSceneFrame => {
-	const committed = committedTransition(...args);
-	const previousItems = committed.previousRuntime?.items ?? [];
-	const board: GameViewSchema.Board = {
+/** Authored renderer input DTOs; the fixture never derives gameplay facts or filters engine receipts. */
+export const contactHint = (
+	sequence: number,
+	source: TileActorItem,
+	target: TileActorItem,
+): GameViewSchema.Hint => ({
+	kind: "move-contact",
+	sequence,
+	space: source.location.space,
+	source: {
+		itemId: source.id,
+		appearance: {
+			itemUid: source.itemUid,
+			materialUid: source.material.definition.uid,
+		},
+		location: source.location,
+	},
+	target: {
+		itemId: target.id,
+		appearance: {
+			itemUid: target.itemUid,
+			materialUid: target.material.definition.uid,
+		},
+		location: target.location,
+	},
+});
+export const placementHint = (
+	sequence: number,
+	item: TileActorItem,
+	origin: TileActorItem,
+): GameViewSchema.Hint => ({
+	kind: "placement-origin",
+	sequence,
+	space: item.location.space,
+	item: {
+		itemId: item.id,
+		appearance: {
+			itemUid: item.itemUid,
+			materialUid: item.material.definition.uid,
+		},
+		location: item.location,
+	},
+	origin: {
+		itemId: origin.id,
+		location: origin.location,
+	},
+});
+export const transition = (
+	sequence: number,
+	hints: GameViewSchema.Hint[] = [],
+): GameSceneFrame => ({
+	publicationId: sequence,
+	throughSequence: sequence,
+	simulationStep: 0,
+	worldTime: 720,
+	presentation: "continue",
+	board: {
 		boardEpoch: 1,
 		navigationNotice: null,
 		space: boardLocation.space,
-		spaceUid: "home",
+		spaceUid: Uids.home,
 		actors: projectionState.main.map(actorValue),
 		environment: {
 			atmosphereUid: null,
 		},
-	};
-	const previous: GameViewSchema.Board = {
-		...board,
-		actors: previousItems.map((item) => ({
-			id: item.id,
-			itemUid: item.item.uid,
-			position: item.location.position,
-			materialUid: item.item.artwork.materialUid,
-			running: false,
-			shortcutAvailable: false,
-		})),
-	};
-	return {
-		publicationId: committed.sequence,
-		throughSequence: committed.sequence,
-		simulationStep: 0,
-		worldTime: 720,
-		presentation: "continue",
-		board,
-		hints: projectGamePresentationHintsFn({
-			facts: captureGamePresentationFactsFn({
-				transition: committed,
-			}).facts,
-			previous,
-			current: board,
-		}),
-	};
-};
+	},
+	hints,
+});
 
 beforeEach(() => {
 	projectionState.main = [];
 	createdVisualState.created = [];
-	visibleItems.clear();
 });

@@ -5,17 +5,17 @@ import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectRe
 
 export namespace useNoteLinkPickersController {
 	export interface Props {
-		readonly itemUids: ReadonlyArray<string>;
-		readonly resourceUids: ReadonlyArray<string>;
+		readonly itemUids: ReadonlyArray<number>;
+		readonly resourceUids: ReadonlyArray<number>;
 		readonly disabled: boolean;
-		readonly onItemUidsChangeFn: (itemUids: ReadonlyArray<string>) => void;
-		readonly onResourceUidsChangeFn: (resourceUids: ReadonlyArray<string>) => void;
+		readonly onItemUidsChangeFn: (itemUids: ReadonlyArray<number>) => void;
+		readonly onResourceUidsChangeFn: (resourceUids: ReadonlyArray<number>) => void;
 	}
 	export interface Output {
 		readonly includeItemFn: (item: ItemSchema.Type) => boolean;
 		readonly includeResourceFn: (resource: ProjectResourceSchema.Type) => boolean;
-		readonly addItemFn: (itemUid: string) => void;
-		readonly addResourceFn: (resourceUid: string) => void;
+		readonly addItemFn: (itemUid: number) => void;
+		readonly addResourceFn: (resourceUid: number) => void;
 	}
 }
 
@@ -41,7 +41,7 @@ export const useNoteLinkPickersController = ({
 		],
 	);
 	const addItemFn = useCallback(
-		(itemUid: string) => {
+		(itemUid: number) => {
 			const item = project.config.itemById.get(itemUid);
 			if (disabled || item === undefined || itemUids.includes(item.uid)) return;
 			onItemUidsChangeFn([
@@ -57,7 +57,7 @@ export const useNoteLinkPickersController = ({
 		],
 	);
 	const addResourceFn = useCallback(
-		(resourceUid: string) => {
+		(resourceUid: number) => {
 			if (
 				disabled ||
 				resourceUids.includes(resourceUid) ||

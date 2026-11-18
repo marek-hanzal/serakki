@@ -33,7 +33,7 @@ it("keeps masked Items recoverable in the draft and removes them only on Save", 
 				board: [
 					...space.board,
 					{
-						itemUid: "water",
+						itemUid: 101,
 						x: 2,
 						y: 1,
 					},
@@ -118,7 +118,7 @@ it("keeps masked Items recoverable in the draft and removes them only on Save", 
 					],
 					board: [
 						{
-							itemUid: "water",
+							itemUid: 101,
 							x: 2,
 							y: 1,
 						},

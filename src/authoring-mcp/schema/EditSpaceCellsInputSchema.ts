@@ -1,10 +1,11 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { PositionSchema } from "~/item-location/schema/PositionSchema";
 
 export const EditSpaceCellsInputSchema = z
 	.object({
-		token: IdSchema,
+		token: OpaqueIdSchema,
 		spaceUid: IdSchema,
 		changes: z
 			.array(

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { Effect } from "effect";
+import { compileSpaceTopologyFn } from "~/space/fn/compileSpaceTopologyFn";
 import { Group, Mesh, MeshBasicNodeMaterial, Scene } from "three/webgpu";
 import { expect, it, vi } from "vitest";
 import { createBoardOcclusionFx } from "~/game-scene/fx/createBoardOcclusionFx";
@@ -12,6 +13,10 @@ import {
 	createTestShadowMask,
 	isTestTextureDisposed,
 } from "~test/tile-rendering/support/createTestTexture";
+const prepareGeometryFn = (geometry: SpaceGeometry): SpaceGeometry.Prepared => ({
+	...geometry,
+	topology: compileSpaceTopologyFn(geometry),
+});
 const masks = vi.hoisted(() => ({
 	inputs: Array<HTMLCanvasElement>(),
 	outputs: Array<ArtworkShadowMask>(),
@@ -55,7 +60,7 @@ it("owns the Board AO mask through color and camera frames, failed replacement a
 		},
 		// biome-ignore lint/nursery/noUnsafeTypeAssertion: Exterior AO borrows only a background scene and the demand-frame listener.
 	} as unknown as SceneApplication;
-	let geometry: SpaceGeometry = {
+	let geometry = prepareGeometryFn({
 		width: 3,
 		height: 2,
 		mask: [
@@ -64,7 +69,7 @@ it("owns the Board AO mask through color and camera frames, failed replacement a
 				y: 0,
 			},
 		],
-	};
+	});
 	let layout = readMainLayoutFn({
 		boardWidth: 3,
 		boardHeight: 2,
@@ -92,11 +97,11 @@ it("owns the Board AO mask through color and camera frames, failed replacement a
 	stage.scale.setScalar(0.4);
 	for (let index = 0; index < 2; index++) prepareFn();
 	expect(masks.inputs).toHaveLength(1);
-	geometry = {
+	geometry = prepareGeometryFn({
 		width: 4,
 		height: 2,
 		mask: [],
-	};
+	});
 	layout = readMainLayoutFn({
 		boardWidth: 4,
 		boardHeight: 2,
@@ -107,7 +112,7 @@ it("owns the Board AO mask through color and camera frames, failed replacement a
 	const mask = masks.outputs[1]!.texture;
 	expect(mesh.material.map).toBe(mask);
 	masks.fail = true;
-	geometry = {
+	geometry = prepareGeometryFn({
 		...geometry,
 		mask: [
 			{
@@ -115,7 +120,7 @@ it("owns the Board AO mask through color and camera frames, failed replacement a
 				y: 1,
 			},
 		],
-	};
+	});
 	expect(() => prepareFn()).toThrow("AO bake failed");
 	expect(masks.inputs).toHaveLength(3);
 	expect(masks.outputs).toHaveLength(2);

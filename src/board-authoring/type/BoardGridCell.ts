@@ -1,5 +1,5 @@
 export interface BoardGridCell {
-	readonly itemUid: string;
+	readonly itemUid: number;
 	readonly x: number;
 	readonly y: number;
 }

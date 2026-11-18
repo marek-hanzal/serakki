@@ -11,9 +11,14 @@ export const useMaterialResourceUrls = (materials: readonly MaterialSchema.Type[
 			bakes: materials.flatMap((material) =>
 				material.baked === undefined
 					? []
-					: readMaterialTextureChannelsFn(material).map((channel) =>
-							readMaterialBakeResourceUidFn(material.uid, channel),
-						),
+					: readMaterialTextureChannelsFn(material).flatMap((channel) => {
+							const uid = readMaterialBakeResourceUidFn(material, channel);
+							return uid === undefined
+								? []
+								: [
+										uid,
+									];
+						}),
 			),
 			artwork: materials.flatMap((material) =>
 				[

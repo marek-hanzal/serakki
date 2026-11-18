@@ -15,18 +15,19 @@ it("keeps the authored phase and explicit global Space references separate from 
 	]) {
 		const config = configFn(
 			{
-				A: itemFn("A", {
+				101: itemFn(101, {
+					title: "A",
 					conditions: [
 						{
-							uid: "condition:weather",
+							uid: 2007,
 							title: "Weather",
 							root: {
 								type: "atmosphere-phase",
 								space: {
 									type: "space",
-									spaceUid: "T",
+									spaceUid: 201,
 								},
-								atmosphereUid: "atmosphere:default",
+								atmosphereUid: 701,
 								phaseUid,
 								not: true,
 							},
@@ -37,7 +38,7 @@ it("keeps the authored phase and explicit global Space references separate from 
 			{
 				atmospheres: [
 					{
-						uid: "atmosphere:default",
+						uid: 701,
 						title: "Default",
 						lighting: {
 							shadowCapacity: 1,
@@ -52,19 +53,19 @@ it("keeps the authored phase and explicit global Space references separate from 
 		const facts = compileGraphFactsFn(prepareGameConfigFn(config));
 		const from = readGraphLogicIdFn({
 			kind: "condition",
-			ownerItemUid: "A",
-			uid: "condition:weather",
+			ownerItemUid: 101,
+			uid: 2007,
 		});
 		const source = [
 			"items",
-			"A",
+			101,
 			"conditions",
 			0,
 			"root",
 		];
 		expect(facts.edges.filter((edge) => edge.from === from)).toEqual([
 			expect.objectContaining({
-				to: "atmosphere:atmosphere:default",
+				to: "atmosphere:701",
 				kind: "rule-atmosphere-phase",
 				source: [
 					...source,
@@ -78,7 +79,7 @@ it("keeps the authored phase and explicit global Space references separate from 
 				operationId: undefined,
 			}),
 			expect.objectContaining({
-				to: "space:T",
+				to: "space:201",
 				kind: "rule-space",
 				source: [
 					...source,

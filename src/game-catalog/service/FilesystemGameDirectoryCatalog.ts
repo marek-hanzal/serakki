@@ -6,6 +6,6 @@ export interface FilesystemGameDirectoryCatalog extends GameBackend {
 	readonly closeFx: Effect.Effect<void>;
 	readonly readResourceFn: (
 		sessionId: string,
-		resourceUid: string,
+		resourceUid: number,
 	) => FilesystemGameResourceLocation | undefined;
 }

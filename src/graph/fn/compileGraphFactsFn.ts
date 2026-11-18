@@ -23,6 +23,7 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 
 type Source = readonly (string | number)[];
 const orderFn = (
@@ -66,10 +67,22 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	};
 	const edges: GraphEdge[] = [];
 	const nodeFn = (
-		kind: Exclude<GraphNode["kind"], "ruleset" | "condition">,
-		key: string,
-		source: Source,
+		...args:
+			| [
+					kind: Exclude<
+						GraphNode["kind"],
+						"ruleset" | "condition" | "destination" | "start"
+					>,
+					key: number,
+					source: Source,
+			  ]
+			| [
+					kind: "destination" | "start",
+					key: string,
+					source: Source,
+			  ]
 	): string => {
+		const [kind, key, source] = args;
 		const id = kind === "start" ? "start" : `${kind}:${key}`;
 		if (nodes.has(id)) return id;
 		const base = {
@@ -77,138 +90,197 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			kind,
 			source,
 		};
-		const node = match(kind)
+		const node = match(args)
 			.returnType<GraphNode>()
-			.with("counter", () => {
-				const index = config.counters.findIndex(({ uid }) => uid === key);
-				const counter = config.counters[index];
-				return {
+			.with(
+				[
+					"counter",
+					P.number,
+					P._,
+				],
+				([, key]) => {
+					const index = config.counters.findIndex(({ uid }) => uid === key);
+					const counter = config.counters[index];
+					return {
+						...base,
+						title: counter?.title ?? String(key),
+						missing: counter === undefined,
+						source:
+							counter === undefined
+								? source
+								: [
+										"counters",
+										index,
+									],
+					};
+				},
+			)
+			.with(
+				[
+					"playlist",
+					P.number,
+					P._,
+				],
+				([, key]) => {
+					const playlists = config.music?.playlists;
+					const playlist =
+						playlists !== undefined && Object.hasOwn(playlists, key)
+							? playlists[key]
+							: undefined;
+					return {
+						...base,
+						title: playlist?.title ?? "Playlist not found.",
+						missing: playlist === undefined,
+						source: [
+							"music",
+							"playlists",
+							key,
+						],
+					};
+				},
+			)
+			.with(
+				[
+					"item",
+					P.number,
+					P._,
+				],
+				([, key]) => {
+					const item = config.itemById.get(key);
+					return {
+						...base,
+						title: item?.title ?? String(key),
+						missing: item === undefined,
+						source:
+							item === undefined
+								? source
+								: [
+										"items",
+										key,
+									],
+					};
+				},
+			)
+			.with(
+				[
+					"space",
+					P.number,
+					P._,
+				],
+				([, key]) => {
+					const space = spaces.get(key);
+					return {
+						...base,
+						title: space?.title ?? String(key),
+						missing: space === undefined,
+					};
+				},
+			)
+			.with(
+				[
+					"material",
+					P.number,
+					P._,
+				],
+				([, key]) => {
+					const index = config.materials.findIndex((entry) => entry.uid === key);
+					const material = config.materials[index];
+					return {
+						...base,
+						title: material?.title ?? String(key),
+						missing: material === undefined,
+						source:
+							material === undefined
+								? source
+								: [
+										"materials",
+										index,
+									],
+					};
+				},
+			)
+			.with(
+				[
+					"atmosphere",
+					P.number,
+					P._,
+				],
+				([, key]) => {
+					const atmosphere = atmospheres.get(key);
+					return {
+						...base,
+						title: atmosphere?.entry.title ?? String(key),
+						missing: atmosphere === undefined,
+						source:
+							atmosphere === undefined
+								? source
+								: [
+										"atmospheres",
+										atmosphere.index,
+									],
+					};
+				},
+			)
+			.with(
+				[
+					"destination",
+					P.string,
+					P._,
+				],
+				([, key]) => {
+					const parsed = IdKeySchema.safeParse(
+						key.startsWith("inventory:") ? key.slice(10) : undefined,
+					);
+					const inventorySpaceUid = parsed.success ? parsed.data : undefined;
+					const inventorySpace =
+						inventorySpaceUid === undefined ? undefined : spaces.get(inventorySpaceUid);
+					return {
+						...base,
+						title: match({
+							key,
+							inventorySpaceUid,
+						})
+							.with(
+								{
+									inventorySpaceUid: P.number,
+								},
+								({ inventorySpaceUid }) =>
+									`Inventory · ${inventorySpace?.title ?? inventorySpaceUid}`,
+							)
+							.with(
+								{
+									key: "previous",
+								},
+								() => "Previous Space",
+							)
+							.with(
+								{
+									key: "parent",
+								},
+								() => "Parent Board",
+							)
+							.otherwise(({ key }) => `Space ${key}`),
+						missing: inventorySpaceUid !== undefined && inventorySpace === undefined,
+						...(inventorySpaceUid === undefined
+							? {}
+							: {
+									spaceUid: inventorySpaceUid,
+								}),
+					};
+				},
+			)
+			.with(
+				[
+					"start",
+					P.string,
+					P._,
+				],
+				([, key]) => ({
 					...base,
-					title: counter?.title ?? key,
-					missing: counter === undefined,
-					source:
-						counter === undefined
-							? source
-							: [
-									"counters",
-									index,
-								],
-				};
-			})
-			.with("playlist", () => {
-				const playlists = config.music?.playlists;
-				const playlist =
-					playlists !== undefined && Object.hasOwn(playlists, key)
-						? playlists[key]
-						: undefined;
-				return {
-					...base,
-					title: playlist?.title ?? "Playlist not found.",
-					missing: playlist === undefined,
-					source: [
-						"music",
-						"playlists",
-						key,
-					],
-				};
-			})
-			.with("item", () => {
-				const item = config.itemById.get(key);
-				return {
-					...base,
-					title: item?.title ?? key,
-					missing: item === undefined,
-					source:
-						item === undefined
-							? source
-							: [
-									"items",
-									key,
-								],
-				};
-			})
-			.with("space", () => {
-				const space = spaces.get(key);
-				return {
-					...base,
-					title: space?.title ?? key,
-					missing: space === undefined,
-				};
-			})
-			.with("material", () => {
-				const index = config.materials.findIndex((entry) => entry.uid === key);
-				const material = config.materials[index];
-				return {
-					...base,
-					title: material?.title ?? key,
-					missing: material === undefined,
-					source:
-						material === undefined
-							? source
-							: [
-									"materials",
-									index,
-								],
-				};
-			})
-			.with("atmosphere", () => {
-				const atmosphere = atmospheres.get(key);
-				return {
-					...base,
-					title: atmosphere?.entry.title ?? key,
-					missing: atmosphere === undefined,
-					source:
-						atmosphere === undefined
-							? source
-							: [
-									"atmospheres",
-									atmosphere.index,
-								],
-				};
-			})
-			.with("destination", () => {
-				const inventorySpaceUid = key.startsWith("inventory:") ? key.slice(10) : undefined;
-				const inventorySpace =
-					inventorySpaceUid === undefined ? undefined : spaces.get(inventorySpaceUid);
-				return {
-					...base,
-					title: match({
-						key,
-						inventorySpaceUid,
-					})
-						.with(
-							{
-								inventorySpaceUid: P.string,
-							},
-							({ inventorySpaceUid }) =>
-								`Inventory · ${inventorySpace?.title ?? inventorySpaceUid}`,
-						)
-						.with(
-							{
-								key: "previous",
-							},
-							() => "Previous Space",
-						)
-						.with(
-							{
-								key: "parent",
-							},
-							() => "Parent Board",
-						)
-						.otherwise(({ key }) => `Space ${key}`),
-					missing: inventorySpaceUid !== undefined && inventorySpace === undefined,
-					...(inventorySpaceUid === undefined
-						? {}
-						: {
-								spaceUid: inventorySpaceUid,
-							}),
-				};
-			})
-			.with("start", () => ({
-				...base,
-				title: key,
-				missing: false,
-			}))
+					title: key,
+					missing: false,
+				}),
+			)
 			.exhaustive();
 		nodes.set(id, node);
 		return id;
@@ -263,8 +335,8 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			.exhaustive();
 	const logicNodeFn = (
 		kind: "condition",
-		ownerUid: string,
-		uid: string,
+		ownerUid: number,
+		uid: number,
 		source: Source,
 	): string => {
 		const identity = {
@@ -286,7 +358,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			kind,
 			...identity,
 			localUid: uid,
-			title: entry?.title ?? uid,
+			title: entry?.title ?? String(uid),
 			missing: entry === undefined,
 			source:
 				entry === undefined
@@ -308,7 +380,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		operationId?: string,
 		annotations: GraphEdge["annotations"] = {},
 	) => {
-		// JSON tuples avoid collisions between legal UIDs, separators and authored array indices.
+		// Tuples preserve operation, source path and each concrete selector occurrence independently.
 		const operation = operationId === undefined ? undefined : operationById.get(operationId);
 		const localSource =
 			operation === undefined ? source : source.slice(operation.source.length);
@@ -345,28 +417,42 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 
 	const destinationNodeFn = (
 		destination: SpaceDestinationSchema.Type | DropDestinationSchema.Type,
-	) => {
-		const id = readGraphSpaceDestinationIdFn(destination);
-		return id.startsWith("space:")
-			? {
+	) =>
+		match(destination)
+			.with(
+				{
+					type: "space",
+				},
+				({ spaceUid }) => ({
 					kind: "space" as const,
-					key: id.slice("space:".length),
-				}
-			: {
-					kind: "destination" as const,
-					key: id.slice("destination:".length),
-				};
-	};
+					key: spaceUid,
+				}),
+			)
+			.otherwise((destination) => ({
+				kind: "destination" as const,
+				key: readGraphSpaceDestinationIdFn(destination).slice("destination:".length),
+			}));
 	const destinationFn = (
 		destination: SpaceDestinationSchema.Type | DropDestinationSchema.Type,
 		source: Source,
-	): string => {
-		const { kind, key } = destinationNodeFn(destination);
-		return nodeFn(kind, key, source);
-	};
+	): string =>
+		match(destinationNodeFn(destination))
+			.with(
+				{
+					kind: "space",
+				},
+				({ key }) => nodeFn("space", key, source),
+			)
+			.with(
+				{
+					kind: "destination",
+				},
+				({ key }) => nodeFn("destination", key, source),
+			)
+			.exhaustive();
 
 	const inventorySpaceFn = (
-		spaceUid: string,
+		spaceUid: number,
 		source: Source,
 		operationId: string,
 		annotations: GraphEdge["annotations"],
@@ -384,7 +470,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	const outcomeConditionFn = (
 		owner: string,
 		operationId: string,
-		conditionUid: string | undefined,
+		conditionUid: number | undefined,
 		path: Source,
 		kind: "outcome-set-condition" | "outcome-condition",
 		annotations: GraphEdge["annotations"],
@@ -396,7 +482,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		];
 		edgeFn(
 			owner,
-			logicNodeFn("condition", owner.slice("item:".length), conditionUid, source),
+			logicNodeFn("condition", Number(owner.slice("item:".length)), conditionUid, source),
 			kind,
 			source,
 			operationId,
@@ -520,7 +606,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				},
 				() => ({
 					kind: "item" as const,
-					key: owner.slice("item:".length),
+					key: Number(owner.slice("item:".length)),
 					field: "subject",
 					edgeKind: "self-drop-outcome" as const,
 				}),
@@ -536,7 +622,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 							{
 								type: "self",
 							},
-							() => owner.slice("item:".length),
+							() => Number(owner.slice("item:".length)),
 						)
 						.with(
 							{
@@ -578,7 +664,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				},
 				() => ({
 					kind: "item" as const,
-					key: owner.slice("item:".length),
+					key: Number(owner.slice("item:".length)),
 					field: "type",
 					edgeKind: "remove-outcome" as const,
 				}),
@@ -611,7 +697,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				},
 				() => ({
 					kind: "item" as const,
-					key: owner.slice("item:".length),
+					key: Number(owner.slice("item:".length)),
 					field: "type",
 					edgeKind: "move-outcome" as const,
 				}),
@@ -672,7 +758,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					{
 						type: "space",
 						space: {
-							spaceUid: P.string,
+							spaceUid: P.number,
 						},
 					},
 					() => [
@@ -708,20 +794,23 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		const edgeTargets = mutatesSelf
 			? selfSubjects.map((subject) => ({
 					...target,
-					key: subject.slice("item:".length),
+					kind: "item" as const,
+					key: Number(subject.slice("item:".length)),
 				}))
 			: [
 					target,
 				];
-		for (const edgeTarget of edgeTargets)
-			edgeFn(
-				owner,
-				nodeFn(edgeTarget.kind, edgeTarget.key, source),
-				edgeTarget.edgeKind,
-				source,
-				operationId,
-				annotations,
-			);
+		for (const edgeTarget of edgeTargets) {
+			const targetId = match(edgeTarget)
+				.with(
+					{
+						kind: "destination",
+					},
+					({ key }) => nodeFn("destination", key, source),
+				)
+				.otherwise(({ kind, key }) => nodeFn(kind, key, source));
+			edgeFn(owner, targetId, edgeTarget.edgeKind, source, operationId, annotations);
+		}
 		if (
 			isMatching(
 				{
@@ -749,7 +838,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				...match(outcome.destination)
 					.with(
 						{
-							spaceUid: P.string,
+							spaceUid: P.number,
 						},
 						() => [
 							"spaceUid",
@@ -838,7 +927,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			isMatching(
 				{
 					type: "roll-set",
-					available: P.string,
+					available: P.number,
 				},
 				table,
 			)
@@ -880,7 +969,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				match(set)
 					.with(
 						{
-							available: P.string,
+							available: P.number,
 						},
 						({ available }) => available,
 					)
@@ -952,10 +1041,15 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			);
 	};
 	const compileItemProductionFactsFn = (item: ItemSchema.Type, owner: string) => {
-		for (const { line, path: source } of readItemLineEntriesFn({
+		for (const { line, path } of readItemLineEntriesFn({
 			item,
 			itemUid: item.uid,
 		})) {
+			const source: Source = [
+				"items",
+				item.uid,
+				...path.slice(2),
+			];
 			const id = JSON.stringify([
 				"production",
 				line.uid,
@@ -1372,7 +1466,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			}
 		}
 	};
-	for (const key of Array.from(config.itemById.keys()).sort())
+	for (const key of Array.from(config.itemById.keys()).sort((left, right) => left - right))
 		nodeFn("item", key, [
 			"items",
 			key,
@@ -1396,7 +1490,9 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			usage.path,
 		);
 	}
-	for (const uid of Object.keys(config.music?.playlists ?? {}).sort())
+	for (const uid of Object.keys(config.music?.playlists ?? {})
+		.map(Number)
+		.sort((left, right) => left - right))
 		nodeFn("playlist", uid, [
 			"music",
 			"playlists",

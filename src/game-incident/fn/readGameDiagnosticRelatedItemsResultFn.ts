@@ -1,10 +1,9 @@
 import { match, P } from "ts-pattern";
-import { type CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { type GameConfig } from "~/game-config/type/GameConfig";
-import { readGameDiagnosticItemIndexFn } from "~/game-incident/fn/readGameDiagnosticItemIndexFn";
 import { readGameDiagnosticItemReferenceFn } from "~/game-incident/fn/readGameDiagnosticItemReferenceFn";
 import { type GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticItemReferenceSchema";
-import { type RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameDiagnosticCollectionLimit } from "~/game-incident/constant/GameDiagnosticCollectionLimit";
 const relatedItemDepthLimit = 32;
@@ -12,8 +11,8 @@ const relatedItemDepthLimit = 32;
 const relatedItemEntryLimit = 10_000;
 
 type RelatedItemIds = {
-	readonly runtimeIds: Set<string>;
-	readonly itemUids: Set<string>;
+	readonly runtimeIds: Set<number>;
+	readonly itemUids: Set<number>;
 	remaining: number;
 	truncated: boolean;
 };
@@ -47,11 +46,13 @@ const readRelatedItemIdsFn = (
 					},
 					(selectedEntry) => {
 						const entry: unknown = selectedEntry;
-						if (identify && typeof entry === "string") {
+						if (identify && typeof entry === "number") {
 							const isRuntimeId = key === "itemId" || key.endsWith("ItemId");
 							const isItemUid = key === "itemUid" || key.endsWith("ItemUid");
 							if (isRuntimeId || isItemUid) {
-								const identity = IdSchema.safeParse(entry);
+								const identity = (
+									isRuntimeId ? RuntimeIdSchema : IdSchema
+								).safeParse(entry);
 								if (!identity.success) result.truncated = true;
 								else if (isRuntimeId) result.runtimeIds.add(identity.data);
 								else result.itemUids.add(identity.data);
@@ -91,94 +92,74 @@ const readRelatedItemIdsFn = (
 };
 
 /** Standalone failures and Replay use the same call-local identity rules as history events. */
-export function readGameDiagnosticRelatedItemsResultFn({
+export const readGameDiagnosticRelatedItemsResultFn = ({
 	config,
-	transition,
+	runtimeItemsById,
 	value,
 }: {
 	readonly config: GameConfig;
-	readonly transition: CommittedTransitionSchema.Type;
+	readonly runtimeItemsById: ReadonlyMap<
+		number,
+		{
+			readonly item: ItemSchema.Type;
+		}
+	>;
 	readonly value: unknown;
-}) {
-	return readGameDiagnosticRelatedItemsResultFn.withIndexFn({
-		config,
-		runtimeItemsById: readGameDiagnosticItemIndexFn([
-			transition.runtime,
-			...(transition.previousRuntime === null
+}): {
+	readonly items: GameDiagnosticItemReferenceSchema.Type[];
+	readonly truncated: boolean;
+} => {
+	const identities: RelatedItemIds = {
+		runtimeIds: new Set<number>(),
+		itemUids: new Set<number>(),
+		remaining: relatedItemEntryLimit,
+		truncated: false,
+	};
+	readRelatedItemIdsFn(value, identities);
+	const references: GameDiagnosticItemReferenceSchema.Type[] = [];
+	for (const runtimeItemId of identities.runtimeIds) {
+		if (references.length === GameDiagnosticCollectionLimit) {
+			return {
+				items: references,
+				truncated: true,
+			};
+		}
+		references.push(
+			readGameDiagnosticItemReferenceFn({
+				config,
+				runtimeItemId,
+				runtimeItemsById,
+			}),
+		);
+	}
+	const referencedDefinitions = new Set(
+		references.flatMap(({ definition }) =>
+			definition === null
 				? []
 				: [
-						transition.previousRuntime,
-					]),
-		]),
-		value,
-	});
-}
-
-export namespace readGameDiagnosticRelatedItemsResultFn {
-	export const withIndexFn = ({
-		config,
-		runtimeItemsById,
-		value,
-	}: {
-		readonly config: GameConfig;
-		readonly runtimeItemsById: ReadonlyMap<string, RuntimeItemSchema.Type>;
-		readonly value: unknown;
-	}): {
-		readonly items: GameDiagnosticItemReferenceSchema.Type[];
-		readonly truncated: boolean;
-	} => {
-		const identities: RelatedItemIds = {
-			runtimeIds: new Set<string>(),
-			itemUids: new Set<string>(),
-			remaining: relatedItemEntryLimit,
-			truncated: false,
-		};
-		readRelatedItemIdsFn(value, identities);
-		const references: GameDiagnosticItemReferenceSchema.Type[] = [];
-		for (const runtimeItemId of identities.runtimeIds) {
-			if (references.length === GameDiagnosticCollectionLimit) {
-				return {
-					items: references,
-					truncated: true,
-				};
-			}
-			references.push(
-				readGameDiagnosticItemReferenceFn({
-					config,
-					runtimeItemId,
-					runtimeItemsById,
-				}),
-			);
+						definition.itemUid,
+					],
+		),
+	);
+	for (const itemUid of identities.itemUids) {
+		if (referencedDefinitions.has(itemUid)) continue;
+		if (references.length === GameDiagnosticCollectionLimit) {
+			return {
+				items: references,
+				truncated: true,
+			};
 		}
-		const referencedDefinitions = new Set(
-			references.flatMap(({ definition }) =>
-				definition === null
-					? []
-					: [
-							definition.itemUid,
-						],
-			),
+		references.push(
+			readGameDiagnosticItemReferenceFn({
+				config,
+				itemUid,
+				runtimeItemId: null,
+				runtimeItemsById,
+			}),
 		);
-		for (const itemUid of identities.itemUids) {
-			if (referencedDefinitions.has(itemUid)) continue;
-			if (references.length === GameDiagnosticCollectionLimit) {
-				return {
-					items: references,
-					truncated: true,
-				};
-			}
-			references.push(
-				readGameDiagnosticItemReferenceFn({
-					config,
-					itemUid,
-					runtimeItemId: null,
-					runtimeItemsById,
-				}),
-			);
-		}
-		return {
-			items: references,
-			truncated: identities.truncated,
-		};
+	}
+	return {
+		items: references,
+		truncated: identities.truncated,
 	};
-}
+};

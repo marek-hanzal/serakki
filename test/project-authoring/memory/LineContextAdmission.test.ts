@@ -6,7 +6,10 @@ import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSche
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestPayload,
+	StudioTestUids as U,
+} from "~test/project-authoring/support/studioTestPayload";
 
 const transport: OutcomeSequenceSchema.Type = {
 	type: "sequence",
@@ -17,7 +20,7 @@ const transport: OutcomeSequenceSchema.Type = {
 			placement: "drop",
 			destination: {
 				type: "inventory",
-				spaceUid: "initial",
+				spaceUid: U.initial,
 				owner: "interaction-target",
 			},
 		},
@@ -25,7 +28,7 @@ const transport: OutcomeSequenceSchema.Type = {
 };
 const line = ProductionLineSchema.parse({
 	runtimeMs: 0,
-	uid: "transport",
+	uid: 2001,
 	title: "Transport",
 	input: [],
 	outcome: transport,
@@ -57,7 +60,7 @@ it.each([
 		fields: {
 			interval: [
 				{
-					uid: "interval",
+					uid: 2002,
 					...transport,
 					intervalMs: 100,
 				},
@@ -90,7 +93,7 @@ it.each([
 			}),
 		);
 		const item = ItemSchema.parse({
-			...studioTestPayload.config.items.water,
+			...studioTestPayload.config.items[U.water],
 			...fields,
 		});
 		const result = await Effect.runPromise(
@@ -113,7 +116,7 @@ it.each([
 				severity: "error",
 				path: [
 					"items",
-					item.uid,
+					String(item.uid),
 					...path,
 					"outcome",
 					0,

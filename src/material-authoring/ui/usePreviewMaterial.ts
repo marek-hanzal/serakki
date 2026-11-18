@@ -65,7 +65,12 @@ export const usePreviewMaterial = (
 	const savedUidFn = (channel: MaterialBake.Channel) =>
 		definition === undefined || savedBake === undefined || prepareDraft
 			? undefined
-			: readMaterialBakeResourceUidFn(definition.uid, channel);
+			: readMaterialBakeResourceUidFn(
+					{
+						baked: savedBake,
+					},
+					channel,
+				);
 	const transmission = useResourceUrl(savedUidFn("transmission"));
 	const transmissionNormal =
 		prepareDraft && definition?.translucency !== undefined ? normal : undefined;
@@ -121,7 +126,7 @@ export const usePreviewMaterial = (
 	useEffect(() => {
 		if (!prepareDraft || request === undefined || key === undefined) return;
 		const recipe = readMaterialBakeRecipeFn(request);
-		const urls = new Map<string, MediaUrl>();
+		const urls = new Map<number, MediaUrl>();
 		for (const channel of [
 			"albedo",
 			"roughness",
@@ -250,7 +255,10 @@ export const usePreviewMaterial = (
 		return {
 			definition: {
 				...definition,
-				baked: prepared.exit.value.data,
+				baked: {
+					...prepared.exit.value.data,
+					resources: {},
+				},
 			},
 			albedo,
 			normal,

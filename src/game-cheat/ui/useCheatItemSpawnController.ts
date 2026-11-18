@@ -1,3 +1,4 @@
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { RegistryContext, useAtom } from "@effect/atom-react";
 import { use, useCallback, useLayoutEffect, useMemo } from "react";
@@ -48,7 +49,7 @@ export const useCheatItemSpawnController = ({
 		],
 	);
 	const requestFn = useCallback(
-		(itemUid: string, origin?: BoardLocationSchema.Type) => {
+		(itemUid: IdSchema.Type, origin?: BoardLocationSchema.Type) => {
 			if (!owner.active) return;
 			runCommandFn({
 				kind: "spawn",

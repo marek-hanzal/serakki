@@ -28,7 +28,7 @@ import { match } from "ts-pattern";
 import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
 
 export namespace useStudioSelectController {
-	export interface Option<Value extends string> {
+	export interface Option<Value extends string | number> {
 		readonly disabled?: boolean;
 		readonly description?: ReactNode;
 		readonly icon?: LucideIcon;
@@ -37,7 +37,7 @@ export namespace useStudioSelectController {
 		readonly value: Value;
 	}
 
-	export interface Props<Value extends string> {
+	export interface Props<Value extends string | number> {
 		readonly disabled?: boolean;
 		readonly onChangeFn: (value: Value) => void;
 		readonly options: ReadonlyArray<Option<Value>>;
@@ -45,7 +45,7 @@ export namespace useStudioSelectController {
 		readonly value: Value | undefined;
 	}
 
-	export interface Output<Value extends string> {
+	export interface Output<Value extends string | number> {
 		readonly options: ReadonlyArray<Option<Value>>;
 		readonly open: boolean;
 		readonly selectedOption: Option<Value> | undefined;
@@ -68,7 +68,7 @@ export namespace useStudioSelectController {
 }
 
 /** Owns the dropdown lifetime; the caller's value remains the only selection truth. */
-export const useStudioSelectController = <Value extends string>({
+export const useStudioSelectController = <Value extends string | number>({
 	disabled = false,
 	onChangeFn,
 	options: sourceOptions,

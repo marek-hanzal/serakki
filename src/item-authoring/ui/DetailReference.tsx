@@ -10,7 +10,7 @@ export const DetailReference = ({
 	description,
 	eyebrow,
 }: {
-	readonly itemUid: string;
+	readonly itemUid: number;
 	readonly description?: ReactNode;
 	readonly eyebrow?: ReactNode;
 }) => {

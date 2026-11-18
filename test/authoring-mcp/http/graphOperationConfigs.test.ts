@@ -10,7 +10,7 @@ afterEach(cleanupMcpHarnesses);
 
 it("hydrates only selected canonical operations and rejects a revision changed since discovery", async () => {
 	const { client, config, repository } = await createGraphDiscoveryFixtureFn();
-	const owner = "item:puppy";
+	const owner = "item:101";
 	const discoveryResult = await client.callTool({
 		name: "graph_operations",
 		arguments: {
@@ -37,7 +37,7 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 			title: P.string,
 			kind: P.string,
 			owner,
-			lineUid: P.optional(P.string),
+			lineUid: P.optional(P.number),
 		}),
 	};
 	assert(isMatching(listing, structured));
@@ -112,7 +112,7 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 		{
 			owner,
 			filter: {
-				visibleConditionUid: "absent-condition",
+				visibleConditionUid: 2991,
 			},
 		},
 	]) {
@@ -166,12 +166,12 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 	expect(hydrated.operations[0]).toMatchObject({
 		kind: "interaction",
 		data: expect.objectContaining({
-			uid: expect.any(String),
+			uid: expect.any(Number),
 			on: "apply",
 		}),
 	});
 	expect(
-		config.items.puppy!.interactions!.some(
+		config.items[101]!.interactions!.some(
 			({ uid }) =>
 				hydrated.operations[0].kind === "interaction" &&
 				hydrated.operations[0].data.uid === uid,
@@ -181,12 +181,12 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 	assert(hydratedBranch.kind === "interaction-branch");
 	const interactionIndex = hydratedBranch.source[3];
 	assert(typeof interactionIndex === "number");
-	const authored = config.items.puppy!.interactions![interactionIndex];
+	const authored = config.items[101]!.interactions![interactionIndex];
 	expect(hydratedBranch.interaction.uid).toBe(authored.uid);
 	expect(hydratedBranch.data).toEqual(authored[hydratedBranch.branch]);
 	expect(hydratedBranch.source).toEqual([
 		"items",
-		"puppy",
+		101,
 		"interactions",
 		interactionIndex,
 		hydratedBranch.branch,
@@ -202,10 +202,10 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 			projectId: config.meta.id,
 			expectedRevision: discovery.revision,
 			item: {
-				...config.items.puppy!,
+				...config.items[101]!,
 				interactions: [
-					config.items.puppy!.interactions![1]!,
-					config.items.puppy!.interactions![0]!,
+					config.items[101]!.interactions![1]!,
+					config.items[101]!.interactions![0]!,
 				],
 			},
 		}),
@@ -216,7 +216,7 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 it("reuses structured snapshot pins from a batch and a standalone count with no navigation", async () => {
 	const { client } = await createGraphDiscoveryFixtureFn();
 	const countArguments = {
-		owner: "item:puppy",
+		owner: "item:101",
 		aggregate: {
 			mode: "count",
 		},
@@ -275,7 +275,7 @@ it("reuses structured snapshot pins from a batch and a standalone count with no 
 			snapshotId: countContent.snapshotId,
 		},
 	});
-	expect(graphTextFn(follow).text).toContain("[item:puppy]");
+	expect(graphTextFn(follow).text).toContain("[item:101]");
 	expect(follow.structuredContent).toMatchObject({
 		projectId,
 		revision,
@@ -289,7 +289,7 @@ it("returns exact and interrupted counts for standalone graph queries and batch 
 		{
 			kind: "operations",
 			arguments: {
-				owner: "item:puppy",
+				owner: "item:101",
 				aggregate: {
 					mode: "count",
 				},
@@ -301,8 +301,8 @@ it("returns exact and interrupted counts for standalone graph queries and batch 
 			arguments: {
 				audit: "no-producer",
 				itemUids: [
-					"puppy",
-					"fawn",
+					101,
+					102,
 				],
 				mode: "count",
 			},
@@ -367,7 +367,7 @@ it("returns exact and interrupted counts for standalone graph queries and batch 
 it("returns grouped rows in display order and replays their focused and batch continuations", async () => {
 	const { client } = await createGraphDiscoveryFixtureFn();
 	const args = {
-		owner: "item:puppy",
+		owner: "item:101",
 		aggregate: {
 			mode: "group",
 			by: "kind",
@@ -474,8 +474,8 @@ it("hydrates sampled evidence from structured audit lists and preserves batch pa
 	const args = {
 		audit: "no-producer",
 		itemUids: [
-			"puppy",
-			"fawn",
+			101,
+			102,
 		],
 		mode: "list",
 		limit: 1,
@@ -560,7 +560,7 @@ it("hydrates sampled evidence from structured audit lists and preserves batch pa
 	const puppy = [
 		...page.matches,
 		...nextPage.matches,
-	].find(({ nodeId }) => nodeId === "item:puppy");
+	].find(({ nodeId }) => nodeId === "item:101");
 	const behavior = puppy?.facts.find(({ kind }) => kind === "behavior");
 	assert(
 		isMatching(

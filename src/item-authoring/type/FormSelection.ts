@@ -9,9 +9,9 @@ export interface FormSelection {
 	readonly outcomeSetIndex?: number;
 	readonly outcomeRollIndex?: number;
 	readonly outcomeIndex?: number;
-	readonly ruleSetUid?: string;
-	readonly conditionUid?: string;
-	readonly counterUid?: string;
-	readonly intervalUid?: string;
-	readonly productionUid?: string;
+	readonly ruleSetUid?: number;
+	readonly conditionUid?: number;
+	readonly counterUid?: number;
+	readonly intervalUid?: number;
+	readonly productionUid?: number;
 }

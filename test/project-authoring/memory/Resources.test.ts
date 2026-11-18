@@ -2,7 +2,10 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestPayload,
+	StudioTestUids as U,
+} from "~test/project-authoring/support/studioTestPayload";
 
 const creation = {
 	version: {
@@ -22,14 +25,14 @@ it("keeps source and pack copies on replacement, and rejects optimization from r
 	const project = await Effect.runPromise(repository.createProjectFx(creation));
 	const snapshot = await Effect.runPromise(repository.readSnapshotFx(project.projectId));
 	if (snapshot === null) throw new Error("Missing snapshot");
-	const original = snapshot.sources.find(({ identity }) => identity.resourceUid === "hero");
+	const original = snapshot.sources.find(({ identity }) => identity.resourceUid === U.hero);
 	if (original === undefined || !("resource" in original.source))
 		throw new Error("Missing source");
 	expect(original.pack).toEqual(original.source);
 	const rename = await Effect.runPromise(
 		repository.saveResourceMetadataFx({
 			projectId: project.projectId,
-			resourceUid: "hero",
+			resourceUid: U.hero,
 			expectedRevision: project.revision,
 			title: "Renamed",
 		}),
@@ -40,14 +43,14 @@ it("keeps source and pack copies on replacement, and rejects optimization from r
 	]);
 	const optimize = {
 		projectId: project.projectId,
-		resourceUid: "hero",
+		resourceUid: U.hero,
 		expectedVersion: original.identity.version,
 		expectedSource: original.source,
 		pack: {
 			size: optimizedBytes.byteLength,
 			source: {
 				resource: {
-					uid: "hero",
+					uid: U.hero,
 					type: "image" as const,
 					bytes: optimizedBytes,
 				},
@@ -56,12 +59,12 @@ it("keeps source and pack copies on replacement, and rejects optimization from r
 	};
 	const optimized = await Effect.runPromise(repository.upsertResourcePackFx(optimize));
 	expect(optimized.revision).toBeGreaterThan(rename.revision);
-	expect(optimized.resources.find(({ uid }) => uid === "hero")?.version).toBe(
+	expect(optimized.resources.find(({ uid }) => uid === U.hero)?.version).toBe(
 		original.identity.version,
 	);
 	const prepared = repository
 		.readResourcesFn()
-		.find(({ identity }) => identity.resourceUid === "hero");
+		.find(({ identity }) => identity.resourceUid === U.hero);
 	expect(prepared?.source).toEqual(original.source);
 	expect(prepared?.pack).toEqual(optimize.pack.source);
 	const replacement = await Effect.runPromise(
@@ -71,12 +74,12 @@ it("keeps source and pack copies on replacement, and rejects optimization from r
 			resources: [
 				{
 					resource: {
-						...optimized.resources.find(({ uid }) => uid === "hero")!,
+						...optimized.resources.find(({ uid }) => uid === U.hero)!,
 						size: 3,
 					},
 					source: {
 						resource: {
-							uid: "hero",
+							uid: U.hero,
 							type: "image",
 							bytes: new Uint8Array([
 								9,
@@ -91,7 +94,7 @@ it("keeps source and pack copies on replacement, and rejects optimization from r
 	);
 	const current = repository
 		.readResourcesFn()
-		.find(({ identity }) => identity.resourceUid === "hero");
+		.find(({ identity }) => identity.resourceUid === U.hero);
 	expect(current?.pack).toEqual(current?.source);
 	await expect(Effect.runPromise(repository.upsertResourcePackFx(optimize))).rejects.toThrow(
 		"changed before optimization",
@@ -99,7 +102,7 @@ it("keeps source and pack copies on replacement, and rejects optimization from r
 	const beforeRefresh = await Effect.runPromise(repository.readSnapshotFx(project.projectId));
 	if (beforeRefresh === null) throw new Error("Missing current snapshot");
 	const source = beforeRefresh.sources.find(
-		({ identity }) => identity.resourceUid === "hero",
+		({ identity }) => identity.resourceUid === U.hero,
 	)?.source;
 	await Effect.runPromise(repository.replaceProjectFx(beforeRefresh));
 	await expect(
@@ -128,25 +131,25 @@ it("preserves resource content identity across both metadata write paths and typ
 		repository.saveResourceMetadataFx({
 			projectId: project.projectId,
 			expectedRevision: project.revision,
-			resourceUid: "hero",
+			resourceUid: U.hero,
 			title: "  Hero title  ",
 		}),
 	);
-	expect(renamed.resources.find(({ uid }) => uid === "hero")?.title).toBe("Hero title");
+	expect(renamed.resources.find(({ uid }) => uid === U.hero)?.title).toBe("Hero title");
 	const edited = await Effect.runPromise(
 		repository.replaceResourceFx({
 			projectId: project.projectId,
 			expectedRevision: renamed.revision,
-			resourceUid: "hero",
+			resourceUid: U.hero,
 			resource: {
-				uid: "hero",
+				uid: U.hero,
 				type: "image",
 				title: "Replacement title",
 			},
 		}),
 	);
-	expect(edited.resources.find(({ uid }) => uid === "hero")?.version).toBe(
-		project.resources.find(({ uid }) => uid === "hero")?.version,
+	expect(edited.resources.find(({ uid }) => uid === U.hero)?.version).toBe(
+		project.resources.find(({ uid }) => uid === U.hero)?.version,
 	);
 	expect(repository.readResourcesFn()).toEqual(before);
 	const rejected = await Effect.runPromise(
@@ -154,9 +157,9 @@ it("preserves resource content identity across both metadata write paths and typ
 			.replaceResourceFx({
 				projectId: project.projectId,
 				expectedRevision: edited.revision,
-				resourceUid: "hero",
+				resourceUid: U.hero,
 				resource: {
-					uid: "hero",
+					uid: U.hero,
 					type: "image",
 					title: "No native paths",
 					path: "/tmp/file.avif",
@@ -172,9 +175,9 @@ it("preserves resource content identity across both metadata write paths and typ
 			repository.replaceResourceFx({
 				projectId: project.projectId,
 				expectedRevision: edited.revision,
-				resourceUid: "hero",
+				resourceUid: U.hero,
 				resource: {
-					uid: "hero",
+					uid: U.hero,
 					type: "artwork",
 					title: "Wrong kind",
 				},
@@ -187,7 +190,7 @@ it("preserves resource content identity across both metadata write paths and typ
 			repository.deleteResourceFx({
 				projectId: project.projectId,
 				expectedRevision: edited.revision,
-				resourceUid: "hero",
+				resourceUid: U.hero,
 			}),
 		),
 	).rejects.toThrow("still referenced");
@@ -206,7 +209,7 @@ it("cleans supported audio assignments, resource bodies and Note links in the sa
 			resources: [
 				...creation.resources,
 				{
-					uid: "music",
+					uid: 2001,
 					type: "music",
 					bytes: new Uint8Array([
 						1,
@@ -214,7 +217,7 @@ it("cleans supported audio assignments, resource bodies and Note links in the sa
 					]),
 				},
 				{
-					uid: "sfx",
+					uid: 2002,
 					type: "sfx",
 					bytes: new Uint8Array([
 						3,
@@ -224,33 +227,33 @@ it("cleans supported audio assignments, resource bodies and Note links in the sa
 			config: {
 				...creation.config,
 				music: {
-					defaultPlaylistUid: "start",
+					defaultPlaylistUid: 2003,
 
 					playlists: {
-						start: {
+						[2003]: {
 							title: "Start",
 							tracks: [
-								"music",
+								2001,
 							],
 						},
 
-						garden: {
+						[2004]: {
 							title: "Garden",
 							tracks: [
-								"music",
+								2001,
 							],
 						},
-						night: {
+						[2005]: {
 							title: "Night",
 							tracks: [
-								"music",
+								2001,
 							],
 						},
 					},
 				},
 				sfx: {
 					events: {
-						"item:placed": "sfx",
+						"item:placed": 2002,
 					},
 				},
 			},
@@ -262,9 +265,9 @@ it("cleans supported audio assignments, resource bodies and Note links in the sa
 			content: "Sound direction",
 			itemUids: [],
 			resourceUids: [
-				"hero",
-				"music",
-				"sfx",
+				U.hero,
+				2001,
+				2002,
 			],
 		}),
 	);
@@ -272,20 +275,20 @@ it("cleans supported audio assignments, resource bodies and Note links in the sa
 		repository.deleteResourceFx({
 			projectId: project.projectId,
 			expectedRevision: project.revision,
-			resourceUid: "music",
+			resourceUid: 2001,
 		}),
 	);
-	expect(silentMusic.config.music?.playlists.start?.tracks).toEqual([]);
+	expect(silentMusic.config.music?.playlists[2003]?.tracks).toEqual([]);
 	expect(silentMusic.config.music?.playlists).toEqual({
-		start: {
+		[2003]: {
 			title: "Start",
 			tracks: [],
 		},
-		garden: {
+		[2004]: {
 			title: "Garden",
 			tracks: [],
 		},
-		night: {
+		[2005]: {
 			title: "Night",
 			tracks: [],
 		},
@@ -294,21 +297,21 @@ it("cleans supported audio assignments, resource bodies and Note links in the sa
 		repository.deleteResourceFx({
 			projectId: project.projectId,
 			expectedRevision: silentMusic.revision,
-			resourceUid: "sfx",
+			resourceUid: 2002,
 		}),
 	);
 	expect(silent.config.sfx?.events).toEqual({});
 	expect(silent.resources.map(({ uid }) => uid)).toEqual([
-		"hero",
-		"item-water",
+		U.hero,
+		U.waterArtwork,
 	]);
 	expect(repository.readResourcesFn().map(({ identity }) => identity.resourceUid)).toEqual([
-		"hero",
-		"item-water",
+		U.hero,
+		U.waterArtwork,
 	]);
 	const reconciled = (await Effect.runPromise(repository.listNotesFx(project.projectId)))[0];
 	expect(reconciled?.resourceUids).toEqual([
-		"hero",
+		U.hero,
 	]);
 	expect(reconciled?.updatedAtMs).toBeGreaterThan(note.updatedAtMs);
 });

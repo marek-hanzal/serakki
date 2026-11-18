@@ -44,14 +44,14 @@ afterEach(async () => {
 	for (const cleanupFn of cleanups.splice(0)) await cleanupFn();
 });
 const base: useItemLineMakeController.Props = {
-	ownerItemId: "owner:a",
-	productionUid: "production:a",
+	ownerItemId: 9001,
+	productionUid: 201,
 	disabled: false,
 };
 const ownerIdentity = {
-	itemUid: "owner",
+	itemUid: 101,
 	location: {
-		space: "space",
+		space: 1,
 		position: {
 			x: 0,
 			y: 0,
@@ -132,11 +132,11 @@ it("retires retained Make callbacks on line, owner, disabled, session changes an
 	for (const props of [
 		{
 			...base,
-			productionUid: "production:b",
+			productionUid: 202,
 		},
 		{
 			...base,
-			ownerItemId: "owner:b",
+			ownerItemId: 9002,
 		},
 		{
 			...base,
@@ -162,7 +162,7 @@ it("retires retained Make callbacks on line, owner, disabled, session changes an
 	expect(state.enqueueFx).not.toHaveBeenCalled();
 	await act(async () => readFn().makeFn());
 	expect(state.enqueueFx).toHaveBeenCalledExactlyOnceWith({
-		ownerItemId: "owner:a",
+		ownerItemId: 9001,
 		ownerIdentity,
 		origin: {
 			kind: "detail",
@@ -215,7 +215,7 @@ it("keeps a departed line's late settlement separate from its successor's pendin
 	await act(async () => readFn().makeFn());
 	await renderFn({
 		...base,
-		productionUid: "production:b",
+		productionUid: 202,
 	});
 	expect(readFn().pending).toBe(false);
 	await act(async () => readFn().makeFn());
@@ -234,8 +234,8 @@ it("keeps a departed line's late settlement separate from its successor's pendin
 			kind: "detail",
 			watchId: 1,
 		},
-		ownerItemId: "owner:a",
+		ownerItemId: 9001,
 		ownerIdentity,
-		productionUid: "production:b",
+		productionUid: 202,
 	});
 });

@@ -11,12 +11,12 @@ it("uses the injected clock for timeout, leaving later queries and the snapshot 
 			const snapshot = yield* graph.publishFx(
 				projectFn([
 					[
-						"A",
-						"B",
+						101,
+						102,
 					],
 					[
-						"B",
-						"C",
+						102,
+						103,
 					],
 				]),
 			);
@@ -25,8 +25,8 @@ it("uses the injected clock for timeout, leaving later queries and the snapshot 
 			const result = yield* snapshot
 				.queryFx({
 					kind: "path",
-					from: "item:A",
-					to: "item:C",
+					from: "item:101",
+					to: "item:103",
 					timeoutMs: 1,
 				})
 				.pipe(
@@ -47,8 +47,8 @@ it("uses the injected clock for timeout, leaving later queries and the snapshot 
 			expect(
 				(yield* snapshot.queryFx({
 					kind: "path",
-					from: "item:A",
-					to: "item:C",
+					from: "item:101",
+					to: "item:103",
 				})).status,
 			).toBe("yes");
 		}),
@@ -58,22 +58,22 @@ it("isolates captured revisions during overlapping requests and detaches result 
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const first = projectFn([
 		[
-			"A",
-			"B",
+			101,
+			102,
 		],
 		[
-			"B",
-			"C",
+			102,
+			103,
 		],
 	]);
 	const original = await Effect.runPromise(graph.publishFx(first));
 	const changed = structuredClone(first);
-	requireConfigItem(changed.config, "A").interactions![0] = {
-		uid: "interaction:dfa87ef221d36f683c0585d5",
+	requireConfigItem(changed.config, 101).interactions![0] = {
+		uid: 4010,
 		on: "apply" as const,
 		selector: {
 			type: "item",
-			itemUid: "C",
+			itemUid: 103,
 		},
 		dragged: {
 			type: "roll-set",
@@ -103,7 +103,7 @@ it("isolates captured revisions during overlapping requests and detaches result 
 	};
 	const query = {
 		kind: "connections",
-		from: "item:A",
+		from: "item:101",
 	};
 	const inFlight = Effect.runPromise(original.queryFx(query));
 	const current = await Effect.runPromise(graph.publishFx(second));
@@ -112,12 +112,12 @@ it("isolates captured revisions during overlapping requests and detaches result 
 		Effect.runPromise(current.queryFx(query)),
 	]);
 	expect(old.revision).toBe(1);
-	expect(old.edges[0].to).toBe("item:B");
+	expect(old.edges[0].to).toBe("item:102");
 	expect(next.revision).toBe(2);
-	expect(next.edges[0].to).toBe("item:C");
+	expect(next.edges[0].to).toBe("item:103");
 	Reflect.set(next.edges[0], "to", "corrupted");
-	expect((await Effect.runPromise(current.queryFx(query))).edges[0].to).toBe("item:C");
-	expect((await Effect.runPromise(original.queryFx(query))).edges[0].to).toBe("item:B");
+	expect((await Effect.runPromise(current.queryFx(query))).edges[0].to).toBe("item:103");
+	expect((await Effect.runPromise(original.queryFx(query))).edges[0].to).toBe("item:102");
 	const stale = await Effect.runPromise(
 		current
 			.queryFx({
@@ -132,20 +132,20 @@ it("keeps detached readers through rematerialization and same-marker replacement
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const first = projectFn([
 		[
-			"A",
-			"B",
+			101,
+			102,
 		],
 	]);
 	const snapshot = await Effect.runPromise(graph.publishFx(first));
 	const query = {
 		kind: "node",
-		from: "item:A",
+		from: "item:101",
 	};
-	expect((await Effect.runPromise(snapshot.queryFx(query))).nodes[0].title).toBe("A");
+	expect((await Effect.runPromise(snapshot.queryFx(query))).nodes[0].title).toBe("101");
 	const discovered = await Effect.runPromise(
 		snapshot.discoveryFx({
 			kind: "connections",
-			from: "item:A",
+			from: "item:101",
 		}),
 	);
 	const operationIds = discovered.operations.map(({ id }) => id);
@@ -166,7 +166,7 @@ it("keeps detached readers through rematerialization and same-marker replacement
 					id: "a",
 					query: {
 						kind: "connections",
-						from: "item:A",
+						from: "item:101",
 					},
 				},
 			],
@@ -176,8 +176,8 @@ it("keeps detached readers through rematerialization and same-marker replacement
 	const rematerialized = structuredClone(first);
 	const unchanged = await Effect.runPromise(graph.publishFx(rematerialized));
 	expect(unchanged.snapshotId).toBe(snapshot.snapshotId);
-	requireConfigItem(rematerialized.config, "A").title = "Refreshed from disk";
-	expect((await Effect.runPromise(unchanged.queryFx(query))).nodes[0].title).toBe("A");
+	requireConfigItem(rematerialized.config, 101).title = "Refreshed from disk";
+	expect((await Effect.runPromise(unchanged.queryFx(query))).nodes[0].title).toBe("101");
 	const replacement = await Effect.runPromise(graph.publishFx(rematerialized));
 	expect(replacement.revision).toBe(snapshot.revision);
 	expect(replacement.snapshotId).not.toBe(snapshot.snapshotId);
@@ -209,8 +209,8 @@ it("interrupts exploration without poisoning the reusable revision snapshot", as
 					},
 					(_, i) =>
 						[
-							"A",
-							`B${i}`,
+							101,
+							20000 + i,
 						] as const,
 				),
 			);
@@ -218,7 +218,7 @@ it("interrupts exploration without poisoning the reusable revision snapshot", as
 			const fiber = yield* snapshot
 				.queryFx({
 					kind: "traverse",
-					from: "item:A",
+					from: "item:101",
 				})
 				.pipe(Effect.forkChild);
 			yield* Effect.yieldNow;
@@ -227,7 +227,7 @@ it("interrupts exploration without poisoning the reusable revision snapshot", as
 			expect(Exit.isFailure(exit)).toBe(true);
 			const next = yield* snapshot.queryFx({
 				kind: "connections",
-				from: "item:A",
+				from: "item:101",
 				limit: 1000,
 			});
 			expect(next.edges).toHaveLength(200);

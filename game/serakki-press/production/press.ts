@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { access } from "node:fs/promises";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { createHash, randomUUID } from "node:crypto";
 import { StudioPlaybackEvent } from "~/studio-board/constant/StudioPlaybackEvent";
 import { readdir, readFile } from "node:fs/promises";
@@ -115,12 +116,12 @@ const unprojectOffsetFn = (x: number, y: number) => ({
 	y: -x * Math.SQRT1_2 + y * Math.SQRT2,
 });
 interface Binding {
-	readonly itemUid: string;
+	readonly itemUid: IdSchema.Type;
 	readonly near: {
 		readonly x: number;
 		readonly y: number;
 	};
-	itemId?: string;
+	itemId?: RuntimeIdSchema.Type;
 	last?: {
 		readonly x: number;
 		readonly y: number;
@@ -177,7 +178,7 @@ const launchArguments = [
 	"--launch",
 	launchId,
 	"--space",
-	scene.spaceUid,
+	String(scene.spaceUid),
 	"--paused",
 	"--control",
 	String(port),
@@ -219,7 +220,7 @@ while (!target) {
 			url.hostname === "127.0.0.1" &&
 			url.port === String(appPort) &&
 			url.pathname === "/desktop/studio/serakki-press/board" &&
-			url.searchParams.get("space") === scene.spaceUid &&
+			url.searchParams.get("space") === String(scene.spaceUid) &&
 			url.searchParams.get("launch") === launchId
 		);
 	});
@@ -350,19 +351,22 @@ try {
 	});
 	await sendFn("Page.bringToFront");
 	boardId = await evaluateFn(`(() => {
-		let canvas=null; let bridge=null; let pointerId=1; const pressed=event=>{pointerId=event.pointerId;};
-		const ready=()=>{
+		let canvas=null; let bridge=null; let preparedSpace=null; let pointerId=1; const pressed=event=>{pointerId=event.pointerId;};
+		const ready=(allowPending=false)=>{
 			const current=document.querySelector('[data-ui="BoardSurface"] canvas');
 			if(canvas&&canvas!==current)throw Error('The prepared Board canvas was retired.');
-			if(!current||!current.isConnected||document.hidden||!document.hasFocus()||document.querySelector('[data-ui="GameMenuBackdrop"],[data-ui="GameMenuStatus"],[data-ui="GameIntroduction"],[data-ui-cursor-scope="wait"]'))return false;
+			if(!current||!current.isConnected||document.hidden||!document.hasFocus()||document.querySelector('[data-ui="GameMenuBackdrop"],[data-ui="GameMenuStatus"],[data-ui="GameIntroduction"]'))return false;
 			if(!canvas)current.addEventListener("pointerdown",pressed);
+			if(!allowPending&&document.querySelector('[data-ui-cursor-scope="wait"]'))return false;
 			bridge=document.querySelector('[data-ui="StudioBoardPlayback"]');
-			if(!bridge||bridge.dataset.uiSpaceUid!==${JSON.stringify(scene.spaceUid)}||bridge.dataset.uiLaunch!==${JSON.stringify(launchId)})return false;
+			if(!bridge||!bridge.dataset.uiSpace||bridge.dataset.uiSpaceUid!==${JSON.stringify(String(scene.spaceUid))}||bridge.dataset.uiLaunch!==${JSON.stringify(launchId)})return false;
+			if(preparedSpace!==null&&bridge.dataset.uiSpace!==preparedSpace)throw Error('The prepared Board Space was retired.');
 			canvas=current;
 			return true;
 		};
 		return {
 			ready,
+ space(){if(!ready())throw Error("The prepared Board is no longer active.");preparedSpace??=bridge.dataset.uiSpace;return preparedSpace;},
  paused(){return bridge?.dataset.uiPaused === "true";},
  mode(mode){return new Promise((resolve,reject)=>{
  if(!bridge?.isConnected||bridge.dataset.uiLaunch!==${JSON.stringify(launchId)})return reject(Error("The prepared Studio Board was retired."));
@@ -370,7 +374,8 @@ try {
  });},
  cancel(){canvas?.dispatchEvent(new PointerEvent("pointercancel",{pointerId,bubbles:true,isPrimary:true}));},
 			frame(pose,queries){
-				if(!ready())throw Error('The prepared Board is no longer active.');
+				if(!ready(true))throw Error('The prepared Board is no longer active.');
+				if(document.querySelector('[data-ui-cursor-scope="wait"]'))return null;
 				canvas.dispatchEvent(new CustomEvent(${JSON.stringify(CameraEvent)},{detail:pose}));
 				const locations=queries.map(query=>{
 					let replied=false, location=null;
@@ -387,7 +392,7 @@ try {
 	})()`);
 	if (!boardId) throw new Error("Could not acquire the prepared Board canvas.");
 	const callBoardFn = async (
-		method: "frame" | "hit" | "ready" | "mode" | "cancel" | "paused",
+		method: "frame" | "hit" | "ready" | "space" | "mode" | "cancel" | "paused",
 		args: readonly unknown[] = [],
 	) => {
 		const reply = z
@@ -428,6 +433,7 @@ try {
 	}
 	if ((await callBoardFn("paused")) !== true)
 		throw new Error("Studio must prepare the scene paused.");
+	const preparedSpace = RuntimeIdSchema.parse(Number(await callBoardFn("space")));
 	const fullscreen = await sendFn("Runtime.evaluate", {
 		expression: `document.querySelector('[data-ui="StudioBoardViewport"]')?.dataset.uiFullscreen === "true"`,
 		returnByValue: true,
@@ -506,13 +512,12 @@ try {
 					}),
 					locations: z.array(LocatedItemSchema.nullable()),
 				})
+				.nullable()
 				.parse(
 					await callBoardFn("frame", [
 						pose,
 						bindings.map((binding) => ({
-							space: readSpaceInstanceIdFn({
-								spaceUid: scene.spaceUid,
-							}),
+							space: preparedSpace,
 							spaceUid: scene.spaceUid,
 							itemUid: binding.itemUid,
 							...(binding.itemId === undefined
@@ -524,6 +529,15 @@ try {
 						})),
 					]),
 				);
+			if (frame === null) {
+				if (performance.now() - waitingStarted > 8000)
+					throw new Error("The admitted Board command did not settle before playback.");
+				waited = true;
+				await delayFn(16, undefined, {
+					signal: controller.signal,
+				});
+				continue;
+			}
 			const { rect, locations } = frame;
 			for (const [index, binding] of bindings.entries()) {
 				const location = locations[index];
@@ -575,7 +589,7 @@ try {
 				buttons: held ? 1 : 0,
 				pointerType: "mouse",
 			});
-			if (down === undefined) return 0;
+			if (down === undefined) return waited ? performance.now() - waitingStarted : 0;
 			const target =
 				to.binding === undefined ? undefined : locations[bindings.indexOf(to.binding)];
 			if (to.binding !== undefined && (!target || target.moving)) {
@@ -629,7 +643,7 @@ try {
 			pausedMs += await stepFn(event.atMs, event.down);
 			time = Math.min(scene.durationMs, performance.now() - started - pausedMs);
 		}
-		await stepFn(time);
+		pausedMs += await stepFn(time);
 		if (time === scene.durationMs) break;
 		// Skip missed deadlines; a slow frame must not create a burst of catch-up inputs.
 		const next =

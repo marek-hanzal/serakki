@@ -1,9 +1,8 @@
 import { resolvePath, useRouter } from "@tanstack/react-router";
-import { Cause, Effect } from "effect";
+import { Cause } from "effect";
 import { useCallback, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { isMatching, match } from "ts-pattern";
 import { useStudioDraftWrite } from "~/authoring-session/ui/useStudioDraftWrite";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProjectSourceFx";
 import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -15,7 +14,6 @@ import { ProjectOperationError } from "~/project-authoring/error/ProjectOperatio
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 
@@ -24,13 +22,14 @@ export namespace useStudioPlaylistFormController {
 		readonly isDefault: boolean;
 	}
 	export interface Props {
-		readonly playlistUid?: string;
+		readonly newUid?: number;
+		readonly playlistUid?: number;
 		readonly playlist?: MusicPlaylistSchema.Type;
 	}
 	export interface Output {
 		readonly value: Draft;
 		readonly setValueFn: Dispatch<SetStateAction<useStudioPlaylistFormController.Draft>>;
-		readonly playlistUid: string;
+		readonly playlistUid: number;
 		readonly isNew: boolean;
 		readonly dirty: boolean;
 		readonly pending: boolean;
@@ -47,19 +46,24 @@ export namespace useStudioPlaylistFormController {
 /** Pins one playlist draft and its default assignment while preserving peer publications. */
 export const useStudioPlaylistFormController = ({
 	playlistUid,
+	newUid,
 	playlist,
 }: useStudioPlaylistFormController.Props): useStudioPlaylistFormController.Output => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
 	const router = useRouter();
-	const [initial] = useState(() => ({
-		uid: playlistUid ?? RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (fx) => fx)),
-		isNew: playlistUid === undefined,
-		value: playlist ?? {
-			title: "",
-			tracks: [],
-		},
-	}));
+	const [initial] = useState(() => {
+		const uid = playlistUid ?? newUid;
+		if (uid === undefined) throw new Error("New playlist routes require a reserved UID.");
+		return {
+			uid,
+			isNew: playlistUid === undefined,
+			value: playlist ?? {
+				title: "",
+				tracks: [],
+			},
+		};
+	});
 	const { canActFn, navigateFn } = useStudioFormNavigation({
 		projectId: project.projectId,
 		identity: `playlist:${initial.uid}:${initial.isNew}`,
@@ -84,7 +88,7 @@ export const useStudioPlaylistFormController = ({
 		],
 	);
 	const canonical = Object.entries(project.config.music?.playlists ?? {}).find(
-		([uid]) => uid === initial.uid,
+		([uid]) => Number(uid) === initial.uid,
 	)?.[1];
 	const source = useMemo(
 		() => ({

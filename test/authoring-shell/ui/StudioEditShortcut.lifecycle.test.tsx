@@ -38,7 +38,7 @@ afterEach(async () => {
 	vi.restoreAllMocks();
 });
 const paths = [
-	"/desktop/studio/section-a/items/item-a/detail/identity",
+	"/desktop/studio/section-a/items/6101/detail/identity",
 	"/desktop/studio/section-a/project/detail/general",
 ];
 const pressEditFn = () =>
@@ -95,7 +95,7 @@ it("uses the current native Edit link after an Item replacement and releases it 
 		initialPath: path,
 	});
 	const f = fixture;
-	const successor = path.replace("item-a", "item-b");
+	const successor = path.replace("/6101/", "/6102/");
 	await f.navigateFn(successor);
 	await act(async () => pressEditFn());
 	expect(f.router.state.location.pathname).toBe(successor.replace("/detail/", "/form/"));

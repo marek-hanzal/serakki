@@ -7,7 +7,7 @@ import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameReso
 export const createArtworkUsageFilterFn = (
 	config: GameConfig,
 	filter: ArtworkCollectionFilterSchema.Type,
-): ((uid: string) => boolean) => {
+): ((uid: number) => boolean) => {
 	if (filter === "all") return () => true;
 	if (filter === "unused") {
 		const used = new Set(

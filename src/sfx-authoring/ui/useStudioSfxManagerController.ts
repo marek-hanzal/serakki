@@ -32,14 +32,14 @@ export namespace useStudioSfxManagerController {
 		readonly sfx: ReadonlyArray<ProjectResourceSchema.Type>;
 		readonly assignResourceFn: (
 			event: SfxEventEnumSchema.Type,
-			resourceUid: string | undefined,
+			resourceUid: number | undefined,
 		) => void;
 		readonly revealedResource?: {
-			readonly id: string;
+			readonly id: number;
 		};
-		readonly revealResourceFn: (resourceUid: string) => void;
-		readonly draggedResourceUid?: string;
-		readonly setDraggedResourceUidFn: (resourceUid: string | undefined) => void;
+		readonly revealResourceFn: (resourceUid: number) => void;
+		readonly draggedResourceUid?: number;
+		readonly setDraggedResourceUidFn: (resourceUid: number | undefined) => void;
 		readonly hoveredEvent?: SfxEventEnumSchema.Type;
 		readonly setHoveredEventFn: (event: SfxEventEnumSchema.Type | undefined) => void;
 		readonly allSfx: ReadonlyArray<ProjectResourceSchema.Type>;
@@ -48,7 +48,7 @@ export namespace useStudioSfxManagerController {
 }
 
 interface ResourceDrag {
-	readonly resourceUid: string;
+	readonly resourceUid: number;
 	// Hover belongs to this live drag; retiring it must also retire the target highlight.
 	readonly hoveredEvent?: SfxEventEnumSchema.Type;
 }
@@ -89,10 +89,10 @@ export const useStudioSfxManagerController = (): useStudioSfxManagerController.O
 	const [assignmentEvent, setAssignmentEventFn] = useState<SfxEventEnumSchema.Type>();
 	const [view, setViewFn] = useState<useStudioSfxManagerController.View>("all");
 	const [revealedResource, setRevealedResourceFn] = useState<{
-		readonly id: string;
+		readonly id: number;
 	}>();
 	const allSfx = project.resources.filter(({ type }) => type === "sfx");
-	const revealResourceFn = (resourceUid: string) => {
+	const revealResourceFn = (resourceUid: number) => {
 		setViewFn("all");
 		audio.setQueryFn("");
 		setRevealedResourceFn({
@@ -166,7 +166,7 @@ export const useStudioSfxManagerController = (): useStudioSfxManagerController.O
 	};
 	const canMutateFn = () =>
 		isCurrentFn() && !registry.get(assignmentAtom).waiting && !audio.isImportPendingFn();
-	const setDraggedResourceUidFn = (resourceUid: string | undefined) => {
+	const setDraggedResourceUidFn = (resourceUid: number | undefined) => {
 		if (!isCurrentFn()) return;
 		if (
 			resourceUid !== undefined &&
@@ -191,7 +191,7 @@ export const useStudioSfxManagerController = (): useStudioSfxManagerController.O
 			hoveredEvent: event,
 		});
 	};
-	const assignResourceFn = (event: SfxEventEnumSchema.Type, resourceUid: string | undefined) => {
+	const assignResourceFn = (event: SfxEventEnumSchema.Type, resourceUid: number | undefined) => {
 		if (!canMutateFn()) return;
 		if (resourceUid !== undefined && !allSfx.some(({ uid }) => uid === resourceUid)) return;
 		if (resourceUidByEvent[event] === resourceUid) return;

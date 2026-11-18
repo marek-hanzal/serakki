@@ -4,23 +4,39 @@ import {
 	createRootSource,
 	createSimpleItem,
 	createLine,
+	ValidationTestUids,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
 import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameConfigValidFx";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
+export const LineRuntimeAdmissionTestUids = {
+	owner: 11,
+	water: 12,
+	modifier: 13,
+	line: 101,
+	phase: 111,
+	unblocked: 1101,
+	unblockedRules: 1102,
+	blocked: 1103,
+	blockedRules: 1104,
+} as const;
+const U = LineRuntimeAdmissionTestUids;
+
 /** Compile the real start boundary before proving blocked work preserves accepted material. */
 export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAdmissionConfigFx")(
 	function* () {
 		const owner = ItemSchema.parse({
-			...timeConditions,
-			...createSimpleItem("owner"),
+			...createSimpleItem({
+				uid: U.owner,
+				title: "owner",
+			}),
 
 			production: {
 				lines: [
 					{
 						...createLine({
-							uid: "line:bounded",
+							uid: U.line,
 						}),
 						input: [
 							{
@@ -29,28 +45,33 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 									distance: "far",
 									selector: {
 										type: "item",
-										itemUid: "water",
+										itemUid: U.water,
 									},
 								},
 								quantity: 1,
 							},
 						],
-						uid: "line:bounded",
-						runWhile: "condition:unblocked",
+						uid: U.line,
+						runWhile: U.unblocked,
 						runtimeMs: 1000,
 						ui: "default",
 					},
 				],
 			},
 			conditions: [
-				...timeConditions.conditions,
+				...timeConditions({
+					daytime: 1001,
+					daytimeRuleSet: 1002,
+					nighttime: 1003,
+					nighttimeRuleSet: 1004,
+				}).conditions,
 				{
-					uid: "condition:unblocked",
+					uid: U.unblocked,
 					title: "No nearby blocker",
 					root: {
 						type: "group" as const,
 						operator: "and" as const,
-						uid: "ruleset:unblocked",
+						uid: U.unblockedRules,
 						title: "No nearby blocker",
 						not: false,
 						children: [
@@ -63,7 +84,7 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 									distance: "far",
 									selector: {
 										type: "item",
-										itemUid: "modifier",
+										itemUid: U.modifier,
 									},
 								},
 							},
@@ -71,12 +92,12 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 					},
 				},
 				{
-					uid: "condition:blocked",
+					uid: U.blocked,
 					title: "Blocker nearby",
 					root: {
 						type: "group" as const,
 						operator: "and" as const,
-						uid: "ruleset:blocked",
+						uid: U.blockedRules,
 						title: "Blocker nearby",
 						children: [
 							{
@@ -88,7 +109,7 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 									distance: "far",
 									selector: {
 										type: "item",
-										itemUid: "modifier",
+										itemUid: U.modifier,
 									},
 								},
 							},
@@ -99,11 +120,19 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 			],
 		});
 		const modifier = ItemSchema.parse({
-			...timeConditions,
-			...createSimpleItem("modifier"),
+			...createSimpleItem({
+				uid: U.modifier,
+				title: "modifier",
+			}),
+			...timeConditions({
+				daytime: 1011,
+				daytimeRuleSet: 1012,
+				nighttime: 1013,
+				nighttimeRuleSet: 1014,
+			}),
 			interval: [
 				{
-					uid: "phase",
+					uid: U.phase,
 					intervalMs: 200,
 					...{
 						type: "roll-set",
@@ -129,15 +158,18 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 		});
 		const source = createRootSource({
 			items: {
-				owner,
-				modifier,
-				water: ItemSchema.parse(createSimpleItem("water")),
+				[U.owner]: owner,
+				[U.modifier]: modifier,
+				[U.water]: createSimpleItem({
+					uid: U.water,
+					title: "water",
+				}),
 			},
 			spaces: [
 				{
-					atmosphereUid: "atmosphere:default",
+					atmosphereUid: ValidationTestUids.defaultAtmosphere,
 					mask: [],
-					uid: "initial",
+					uid: ValidationTestUids.initialSpace,
 					title: "Initial",
 					width: 3,
 					height: 3,

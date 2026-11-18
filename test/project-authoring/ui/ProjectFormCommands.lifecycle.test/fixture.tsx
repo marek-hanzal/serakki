@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { mountIdentityRenameFn } from "../useProjectIdentityRenameController.test/fixture";
 import { act, useState } from "react";
 import { ProjectFormProvider } from "~/project-authoring/ui/ProjectFormProvider";
@@ -13,15 +14,15 @@ export const mountProjectFormFn = async () => {
 	let controller: useProjectFormController.Output | undefined;
 	let navigation: useProjectFormNavigation.Output | undefined;
 	let board: useProjectBoardController.Output | undefined;
-	let setBoardSpaceFn: ((space: string) => void) | undefined;
-	const BoardProbe = ({ space }: { readonly space: string }) => {
+	let setBoardSpaceFn: ((space: number) => void) | undefined;
+	const BoardProbe = ({ space }: { readonly space: number }) => {
 		board = useProjectBoardController({
 			initialSpace: space,
 		});
 		return null;
 	};
 	const BoardHost = () => {
-		const [space, changeSpaceFn] = useState("initial");
+		const [space, changeSpaceFn] = useState<number>(U.initial);
 		setBoardSpaceFn = changeSpaceFn;
 		return (
 			<BoardProbe
@@ -79,7 +80,7 @@ export const mountProjectFormFn = async () => {
 	return {
 		...f,
 		readFn,
-		remountBoardFn: async (space: string) => {
+		remountBoardFn: async (space: number) => {
 			if (setBoardSpaceFn === undefined) throw new Error("Board not mounted.");
 			await act(async () => setBoardSpaceFn?.(space));
 		},

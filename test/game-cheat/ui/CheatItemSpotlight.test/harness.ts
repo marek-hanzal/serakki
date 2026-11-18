@@ -21,7 +21,7 @@ import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailContro
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { CheatItemSpotlight } from "~/game-cheat/ui/CheatItemSpotlight";
 import { CheatItemSpawnCommandAtom } from "~/game-cheat/atom/CheatItemSpawnCommandAtom";
 import { CheatItemSpawnProvider } from "~/game-cheat/ui/CheatItemSpawnProvider";
@@ -67,7 +67,7 @@ vi.mock("~/game-worker/fx/requestGameWorkerFx", async () => {
 			readonly request: {
 				readonly op: string;
 				readonly payload: {
-					readonly itemUid: string;
+					readonly itemUid: number;
 				};
 			};
 		}) =>
@@ -94,13 +94,13 @@ vi.mock("~/game-cheat/fx/readCheatItemCatalogFx", async () => {
 		readCheatItemCatalogFx: () =>
 			Effect.succeed([
 				{
-					itemUid: "item:alpha",
-					sourceResourceUid: "alpha",
+					itemUid: 201,
+					sourceResourceUid: U.waterArtwork,
 					title: "Alpha",
 				},
 				{
-					itemUid: "item:beta",
-					sourceResourceUid: "beta",
+					itemUid: 202,
+					sourceResourceUid: U.waterArtwork,
 					title: "Beta",
 				},
 			]),
@@ -118,15 +118,17 @@ export const createGame = async (): Promise<GameEngine> => {
 		...base,
 		items: {
 			...base.items,
-			"item:alpha": {
-				...base.items.water,
-				uid: "item:alpha",
+			201: {
+				...base.items[U.water],
+				uid: 201,
 				title: "Alpha",
+				conditions: [],
 			},
-			"item:beta": {
-				...base.items.water,
-				uid: "item:beta",
+			202: {
+				...base.items[U.water],
+				uid: 202,
 				title: "Beta",
+				conditions: [],
 			},
 		},
 		translations: {
@@ -134,7 +136,7 @@ export const createGame = async (): Promise<GameEngine> => {
 				{
 					target: {
 						type: "item",
-						itemUid: "item:beta",
+						itemUid: 202,
 						field: "title",
 					},
 					value: "Beta",
@@ -145,7 +147,7 @@ export const createGame = async (): Promise<GameEngine> => {
 				{
 					target: {
 						type: "item",
-						itemUid: "item:beta",
+						itemUid: 202,
 						field: "title",
 					},
 					value: "Beta",

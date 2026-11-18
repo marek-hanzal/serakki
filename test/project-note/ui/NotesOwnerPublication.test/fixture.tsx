@@ -1,3 +1,4 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
@@ -58,14 +59,14 @@ const ImageNotesRoute = createStudioProjectIdImagesResourceUidDetailNotesViewFn(
 );
 
 export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
-	const resourceUid = scope === "image" ? "asset-image" : "asset-water";
+	const resourceUid = scope === "image" ? 404 : 402;
 	let current: ProjectPayloadSchema.Type = {
 		...studioNotesTestProject,
 		title: studioTestConfig.meta.title,
 		resources: [
 			...studioNotesTestProject.resources,
 			{
-				uid: "asset-image",
+				uid: 404,
 				title: "Image",
 				type: "image",
 				size: 0,
@@ -75,11 +76,11 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 	};
 	state.notes = [
 		{
-			noteId: "note-one",
+			noteId: 20001,
 			projectId: current.projectId,
 			content: "Existing note",
 			itemUids: [
-				"water",
+				101,
 			],
 			resourceUids: [
 				resourceUid,
@@ -147,6 +148,16 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 	const itemDetail = createRoute({
 		getParentRoute: () => studio,
 		path: "items/$itemUid/detail",
+		params: {
+			parse: (params) => ({
+				...params,
+				itemUid: IdKeySchema.parse(params.itemUid),
+			}),
+			stringify: (params) => ({
+				...params,
+				itemUid: String(params.itemUid),
+			}),
+		},
 		component: ItemDetailRoute.component,
 	});
 	const itemNotes = createRoute({
@@ -166,6 +177,16 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 	const artworkDetail = createRoute({
 		getParentRoute: () => artwork,
 		path: "$resourceUid/detail",
+		params: {
+			parse: (params) => ({
+				...params,
+				resourceUid: IdKeySchema.parse(params.resourceUid),
+			}),
+			stringify: (params) => ({
+				...params,
+				resourceUid: String(params.resourceUid),
+			}),
+		},
 		component: ArtworkDetailRoute.component,
 	});
 	const artworkNotes = createRoute({
@@ -185,6 +206,16 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 	const imageDetail = createRoute({
 		getParentRoute: () => images,
 		path: "$resourceUid/detail",
+		params: {
+			parse: (params) => ({
+				...params,
+				resourceUid: IdKeySchema.parse(params.resourceUid),
+			}),
+			stringify: (params) => ({
+				...params,
+				resourceUid: String(params.resourceUid),
+			}),
+		},
 		component: ImageDetailRoute.component,
 	});
 	const imageNotes = createRoute({
@@ -199,7 +230,7 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 	});
 	const path =
 		scope === "item"
-			? `/desktop/studio/${current.projectId}/items/water/detail/notes`
+			? `/desktop/studio/${current.projectId}/items/101/detail/notes`
 			: `/desktop/studio/${current.projectId}/${scope === "image" ? "images" : "artwork"}/${resourceUid}/detail/notes`;
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([

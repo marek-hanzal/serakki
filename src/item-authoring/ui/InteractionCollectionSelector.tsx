@@ -32,7 +32,7 @@ export const InteractionCollectionSelector = ({
 	readonly selectedIndex: number;
 	readonly panel?: StudioCollectionPanel.Content;
 	readonly onSelectedIndexChangeFn: (index: number) => void;
-	readonly onAddFn?: () => void;
+	readonly onAddFn?: () => void | boolean | Promise<boolean>;
 	readonly onMoveFn?: (from: number, to: number) => void;
 	readonly onRemoveFn?: (index: number) => void;
 	readonly focusRequest?: useStudioCollectionSelectorController.FocusRequest;

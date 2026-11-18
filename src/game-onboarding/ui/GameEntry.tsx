@@ -1,3 +1,4 @@
+import { TutorialUid } from "~/game-onboarding/constant/TutorialUid";
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { match } from "ts-pattern";
 import { ArrowLeft, ArrowRight, Sparkles, House, LoaderCircle } from "lucide-react";
@@ -15,8 +16,6 @@ import { ResourceMarkdown } from "~/resource-delivery/ui/ResourceMarkdown";
 import { MarkdownResourceImage } from "~/resource-delivery/ui/MarkdownResourceImage";
 import type { GameEntry as PreparedGameEntry } from "~/game-onboarding/type/GameEntry";
 import "./onboarding.css";
-import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
-import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 
 const Letter = ({ entry }: { readonly entry: PreparedGameEntry }) => {
 	const { translateGameFn } = useGamePackTranslation();
@@ -67,7 +66,7 @@ export const GameEntry = (props: useGameEntryController.Props) => {
 			step: "4 of 5 · Portals",
 		}))
 		.with(4, () => ({
-			title: "Drop by now and then.",
+			title: "The world keeps moving.",
 			step: "5 of 5 · While you're away",
 		}))
 		.with("letter", () => ({
@@ -258,13 +257,13 @@ const TutorialPage = ({
 								key="axe"
 								title="From log to firewood"
 								copy="Drag the axe onto the log. The axe stays; the log changes."
-								spaceUid="axe-example"
+								spaceUid={TutorialUid.space.axe}
 							/>
 							<TutorialExample
 								key="fire"
 								title="Just one spark"
 								copy="Drag the fire starter onto the firepit. Now that's cozy."
-								spaceUid="fire-example"
+								spaceUid={TutorialUid.space.fire}
 							/>
 						</div>
 					</>
@@ -285,13 +284,13 @@ const TutorialPage = ({
 								key="puppy"
 								title="Plans of its own"
 								copy="Grab the puppy and move it somewhere else. Soon it will be off again."
-								spaceUid="puppy-example"
+								spaceUid={TutorialUid.space.puppy}
 							/>
 							<TutorialExample
 								key="puppy-play"
 								title="The pillow has no chance"
 								copy="Drag the pillow onto the puppy. It can take it from there."
-								spaceUid="puppy-play-example"
+								spaceUid={TutorialUid.space.puppyPlay}
 							/>
 						</div>
 					</>
@@ -303,7 +302,7 @@ const TutorialPage = ({
 								"Click the camp and start making a campfire in its detail panel. The wood and stone are waiting in the play area.",
 							)}
 						</p>
-						<TutorialExample spaceUid="production-example" />
+						<TutorialExample spaceUid={TutorialUid.space.production} />
 					</>
 				))
 				.with(3, () => (
@@ -313,7 +312,7 @@ const TutorialPage = ({
 							<br />
 							{translate("Click this one, then use the other to come back.")}
 						</p>
-						<TutorialExample spaceUid="portal-camp-example" />
+						<TutorialExample spaceUid={TutorialUid.space.portalCamp} />
 					</>
 				))
 				.with(4, () => <SpaceCadencePage />)
@@ -323,18 +322,14 @@ const TutorialPage = ({
 };
 
 const SpaceCadencePage = () => {
-	const { translate, language } = useGameTranslation();
-	const format = new Intl.NumberFormat(language);
-	const steps = Math.max(1, Math.ceil(BackgroundSimulationWindowMs / SimulationStepMs));
+	const { translate } = useGameTranslation();
 	return (
 		<div
 			className="mt-3 space-y-6 text-base leading-7 text-muted"
 			data-ui="TutorialSpaceCadence"
 		>
 			<p className="max-w-[760px]">
-				{translate(
-					"Go exploring. The places you leave behind keep going, just at a much gentler pace.",
-				)}
+				{translate("Go exploring. Other places keep moving at the same pace.")}
 			</p>
 			<div className="grid grid-cols-2 gap-5">
 				<div className="rounded-xl border border-line bg-surface-raised p-5">
@@ -345,24 +340,12 @@ const SpaceCadencePage = () => {
 					<h2 className="font-semibold text-foreground">
 						{translate("While you're away")}
 					</h2>
-					<p className="mt-3 font-semibold text-accent">
-						{translate("About {factor}× slower").replace(
-							"{factor}",
-							format.format(steps),
-						)}
-					</p>
-					<p className="mt-1">
-						{translate(
-							"Things move along in little steps, roughly every {seconds} seconds.",
-						).replace("{seconds}", format.format((steps * SimulationStepMs) / 1_000))}
+					<p className="mt-3">
+						{translate("Movement, work and growth continue at their usual pace.")}
 					</p>
 				</div>
 			</div>
-			<p>
-				{translate(
-					"Come back and things pick up speed again, without catching up on the time you spent elsewhere.",
-				)}
-			</p>
+			<p>{translate("The whole world pauses when you pause the game.")}</p>
 			<p className="text-sm text-subtle">
 				{translate("Day and night carry on as usual, wherever you are.")}
 			</p>

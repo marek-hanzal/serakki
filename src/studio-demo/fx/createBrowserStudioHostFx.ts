@@ -15,7 +15,8 @@ export namespace createBrowserStudioHostFx {
 
 /** The dedicated document installs one host before its view; the same Scope retires the view first. */
 export const createBrowserStudioHostFx = Effect.fn("createBrowserStudioHostFx")(function* () {
-	const seed = yield* createStudioDemoSeedFx();
+	const hostContext = yield* Layer.build(WebsiteRendererLayer);
+	const seed = yield* createStudioDemoSeedFx().pipe(Effect.provideContext(hostContext));
 	const project = seed.projects[0];
 	if (project === undefined) return yield* Effect.die("The Studio demo has no project.");
 	const layer = yield* createMemoryStudioLayerFx({
@@ -32,12 +33,12 @@ export const createBrowserStudioHostFx = Effect.fn("createBrowserStudioHostFx")(
 				),
 			),
 		revokeObjectUrlFn: (url) => URL.revokeObjectURL(url),
-	});
+	}).pipe(Effect.provideContext(hostContext));
 	yield* RendererRuntime.installFx(
 		layer.pipe(
 			Layer.provideMerge(
 				Layer.mergeAll(
-					WebsiteRendererLayer,
+					Layer.succeedContext(hostContext),
 					Layer.effect(Clipboard, createBrowserClipboardFx),
 				),
 			),

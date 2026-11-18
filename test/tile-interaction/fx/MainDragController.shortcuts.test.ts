@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-
 import { describe, expect, it, vi } from "vitest";
 import { Deferred, Effect } from "effect";
 import {
@@ -10,7 +9,6 @@ import {
 	gestureTestState,
 	pointer,
 } from "~test/tile-interaction/fx/MainDragController.test/fixture";
-
 describe("main drag controller: shortcuts", () => {
 	it("retires a released shortcut before its queued callback runs when the scene closes", async () => {
 		const mounted = mountController();

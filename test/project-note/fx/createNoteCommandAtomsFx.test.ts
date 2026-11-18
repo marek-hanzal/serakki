@@ -85,7 +85,7 @@ it.each([
 						? Effect.fail(failure)
 						: Effect.succeed({
 								...note,
-								noteId: "created",
+								noteId: 20003,
 								content: "Accepted",
 							}),
 				),
@@ -176,10 +176,10 @@ it("does not let an older explicit read replace the accepted write publication",
 		itemUids: [],
 		resourceUids: [],
 	});
-	await vi.waitFor(() => expect(f.registry.get(f.stream)?.[0].noteId).toBe("created"));
+	await vi.waitFor(() => expect(f.registry.get(f.stream)?.[0].noteId).toBe(20003));
 	releaseFn();
 	await vi.waitFor(() => expect(f.registry.get(f.refresh).waiting).toBe(false));
-	expect(f.registry.get(f.stream)?.[0].noteId).toBe("created");
+	expect(f.registry.get(f.stream)?.[0].noteId).toBe(20003);
 });
 
 it("retires queued and late callbacks on the last unmount and rereads on remount", async () => {

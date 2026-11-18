@@ -2,7 +2,10 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids as U,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -78,7 +81,7 @@ it("rejects foreign and refreshed authoring publications and chains exact commit
 			await client.callTool({
 				name: "item_read",
 				arguments: {
-					itemUid: "water",
+					itemUid: U.water,
 					format: "json",
 				},
 			}),
@@ -88,7 +91,7 @@ it("rejects foreign and refreshed authoring publications and chains exact commit
 			name: "edit_item",
 			arguments: jsonToolInputFn({
 				token,
-				itemUid: "water",
+				itemUid: U.water,
 				patch: {
 					title,
 				},
@@ -111,7 +114,7 @@ it("rejects foreign and refreshed authoring publications and chains exact commit
 	await Effect.runPromise(repository.awaitIdleFx);
 	const path = join(root, "project.json");
 	const source = JSON.parse(await readFile(path, "utf8"));
-	source.config.items.water.title = "External title";
+	source.config.items[U.water].title = "External title";
 	await writeFile(path, JSON.stringify(source));
 	const refresh = await client.callTool({
 		name: "refresh_project",
@@ -124,7 +127,7 @@ it("rejects foreign and refreshed authoring publications and chains exact commit
 	});
 	const refreshed = await Effect.runPromise(repository.readProjectFx(a.projectId));
 	expect(refreshed?.revision).toBe(a.revision);
-	expect(refreshed?.config.itemById.get("water")?.title).toBe("External title");
+	expect(refreshed?.config.itemById.get(U.water)?.title).toBe("External title");
 	expect(await editFn(original.token, "Overwrite refresh")).toMatchObject({
 		isError: true,
 		structuredContent: {

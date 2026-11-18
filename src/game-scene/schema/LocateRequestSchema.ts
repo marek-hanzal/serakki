@@ -1,3 +1,4 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -7,7 +8,7 @@ export const LocateRequestSchema = z.strictObject({
 	space: BoardLocationSchema.shape.space,
 	spaceUid: IdSchema,
 	itemUid: IdSchema,
-	itemId: IdSchema.optional(),
+	itemId: RuntimeIdSchema.optional(),
 	near: z.strictObject({
 		x: z.number(),
 		y: z.number(),

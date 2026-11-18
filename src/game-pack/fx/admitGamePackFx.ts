@@ -15,7 +15,7 @@ import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readP
 export const admitGamePackFx = Effect.fn("admitGamePackFx")(function* (pack: GamePackSchema.Type) {
 	const incompatibility = readSerakkiVersionIncompatibilityFn("Game", pack.serakki);
 	if (incompatibility !== undefined) return yield* Effect.fail(incompatibility);
-	const config = prepareGameConfigFn(pack.config);
+	const config = prepareGameConfigFn(pack.config, "compiled");
 	const provenance = prepareGameSourceProvenanceFn({
 		items: {},
 	});

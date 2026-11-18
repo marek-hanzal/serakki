@@ -1,3 +1,5 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { DescriptionSchema } from "~/game-value/schema/DescriptionSchema";
@@ -16,9 +18,9 @@ const itemPreviewSchema = z.strictObject({
 
 /** Build-derived page metadata; interactive surfaces fetch and admit the complete pack. */
 export const WebsitePlaygroundSchema = z.strictObject({
-	projectId: IdSchema,
+	projectId: OpaqueIdSchema,
 	images: WebsiteImagesSchema,
-	resources: z.record(IdSchema, z.url()),
+	resources: z.record(IdKeySchema, z.url()),
 	boards: z.partialRecord(z.enum(websiteBoardSlots), IdSchema),
 	discoveries: z.partialRecord(z.enum(websiteDiscoverySlots), itemPreviewSchema),
 	production: z

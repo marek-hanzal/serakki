@@ -174,3 +174,99 @@ describe("useStudioNavigationBlocker", () => {
 		expect(fixture.router.state.location.pathname).toBe("/desktop/studio/project-two/draft");
 	});
 });
+
+it("preserves dirty Item ownership through numeric and opaque route parsing and rejects an invalid ancestor", async () => {
+	const fixture = await createFixture();
+	const projectId = "~project.with.dot";
+	const to = "/desktop/studio/$projectId/items/$itemUid/detail/$sectionId" as const;
+	const initialParams = {
+		projectId,
+		itemUid: 101,
+		sectionId: "identity",
+	};
+	await act(async () =>
+		fixture.router.navigate({
+			to,
+			params: initialParams,
+		}),
+	);
+	const ownsRouteFn = vi.fn(
+		(location: import("~/tss/type/BlockerLocation").BlockerLocation) =>
+			location.routeId === to &&
+			"projectId" in location.params &&
+			location.params.projectId === projectId &&
+			"itemUid" in location.params &&
+			location.params.itemUid === 101,
+	);
+	await act(async () => {
+		fixture.unsaved.registerFn("numeric-item", {
+			discardFn: () => undefined,
+			isDirtyFn: () => true,
+			isValidFn: () => true,
+			ownsRouteFn,
+			saveFn: async () => true,
+		});
+	});
+	try {
+		await act(async () =>
+			fixture.router.navigate({
+				to,
+				params: {
+					...initialParams,
+					sectionId: "notes",
+				},
+			}),
+		);
+		expect(fixture.unsaved.getSnapshotFn().promptOpen).toBe(false);
+		expect(ownsRouteFn).toHaveBeenCalledWith(
+			expect.objectContaining({
+				params: expect.objectContaining({
+					projectId,
+					itemUid: 101,
+					sectionId: "notes",
+				}),
+			}),
+		);
+		const retainedPath = fixture.router.state.location.pathname;
+		ownsRouteFn.mockClear();
+		await act(async () => {
+			void fixture.router.navigate({
+				href: "/desktop/studio/~broken/items/101/detail/notes",
+			});
+			await Promise.resolve();
+		});
+		await vi.waitFor(() => expect(fixture.unsaved.getSnapshotFn().promptOpen).toBe(true));
+		expect(ownsRouteFn).not.toHaveBeenCalled();
+		await act(async () => {
+			await fixture.unsaved.decideFn("cancel");
+			await Promise.resolve();
+		});
+		expect(fixture.router.state.location.pathname).toBe(retainedPath);
+		await act(async () => {
+			void fixture.router.navigate({
+				to,
+				params: {
+					...initialParams,
+					itemUid: 102,
+				},
+			});
+			await Promise.resolve();
+		});
+		await vi.waitFor(() => expect(fixture.unsaved.getSnapshotFn().promptOpen).toBe(true));
+		expect(ownsRouteFn).toHaveBeenCalledWith(
+			expect.objectContaining({
+				params: expect.objectContaining({
+					projectId,
+					itemUid: 102,
+				}),
+			}),
+		);
+		await act(async () => {
+			await fixture.unsaved.decideFn("cancel");
+			await Promise.resolve();
+		});
+		expect(fixture.router.state.location.pathname).toBe(retainedPath);
+	} finally {
+		await act(async () => fixture.unsaved.decideFn("cancel"));
+	}
+});

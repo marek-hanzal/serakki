@@ -13,19 +13,19 @@ it("searches canonical node names and identities across kinds and rebuilds after
 		config: prepareGameConfigFn(
 			configFn(
 				{
-					A: itemFn("A", {
+					101: itemFn(101, {
 						title: "Candle",
 					}),
-					B: itemFn("B", {
+					102: itemFn(102, {
 						title: "Candle Wick",
 					}),
 				},
 				{
 					spaces: [
 						{
-							atmosphereUid: "atmosphere:default",
+							atmosphereUid: 701,
 							mask: [],
-							uid: "farmland",
+							uid: 211,
 							title: "Farmland",
 							width: 4,
 							height: 2,
@@ -34,9 +34,9 @@ it("searches canonical node names and identities across kinds and rebuilds after
 					],
 					start: {
 						time: 720,
-						currentSpaceUid: "farmland",
+						currentSpaceUid: 211,
 						initialSpaceUids: [
-							"farmland",
+							211,
 						],
 					},
 				},
@@ -56,7 +56,7 @@ it("searches canonical node names and identities across kinds and rebuilds after
 	);
 	expect(candle.nodes).toEqual([
 		{
-			id: "item:A",
+			id: "item:101",
 			kind: "item",
 			title: "Candle",
 		},
@@ -76,7 +76,7 @@ it("searches canonical node names and identities across kinds and rebuilds after
 		),
 	);
 	expect(wrongKind.status).toBe("no");
-	requireConfigItem(project.config, "A").title = "Lantern";
+	requireConfigItem(project.config, 101).title = "Lantern";
 	const refreshed = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>
@@ -87,7 +87,7 @@ it("searches canonical node names and identities across kinds and rebuilds after
 			),
 		),
 	);
-	expect(refreshed.nodes[0].id).toBe("item:A");
+	expect(refreshed.nodes[0].id).toBe("item:101");
 	expect(refreshed.snapshotId).not.toBe(candle.snapshotId);
 });
 
@@ -95,29 +95,32 @@ it("pages direct occurrences without duplicates and binds connections cursors to
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = projectFn([
 		[
-			"A",
-			"A",
+			101,
+			101,
 		],
 		[
-			"A",
-			"B",
+			101,
+			102,
 		],
 		[
-			"A",
-			"B",
+			101,
+			102,
 		],
 		[
-			"A",
-			"C",
+			101,
+			103,
 		],
 		[
-			"B",
-			"A",
+			102,
+			101,
 		],
 	]);
+	requireConfigItem(project.config, 101).title = "A";
+	requireConfigItem(project.config, 102).title = "B";
+	requireConfigItem(project.config, 103).title = "C";
 	const query = {
 		kind: "connections",
-		from: "item:A",
+		from: "item:101",
 		direction: "both",
 		kinds: [
 			"interaction-selector",
@@ -179,7 +182,7 @@ it("pages direct occurrences without duplicates and binds connections cursors to
 		},
 		{
 			...query,
-			to: "item:B",
+			to: "item:102",
 		},
 		{
 			kind: "operations",
@@ -218,13 +221,13 @@ it("pages direct occurrences without duplicates and binds connections cursors to
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.discoveryFx({
 					...query,
-					to: "item:C",
+					to: "item:103",
 				}),
 			),
 		),
 	);
 	expect(counterpart.edges.map((edge) => edge.to)).toEqual([
-		"item:C",
+		"item:103",
 	]);
 	expect(counterpart.truncated).toBe(false);
 	const revised = {
@@ -254,17 +257,20 @@ it("requires explicit edge scope for deep discovery without restricting the inte
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = projectFn([
 		[
-			"A",
-			"B",
+			101,
+			102,
 		],
 		[
-			"B",
-			"C",
+			102,
+			103,
 		],
 	]);
+	requireConfigItem(project.config, 101).title = "A";
+	requireConfigItem(project.config, 102).title = "B";
+	requireConfigItem(project.config, 103).title = "C";
 	const query = {
 		kind: "traverse",
-		from: "item:A",
+		from: "item:101",
 		maxDepth: 2,
 	};
 	expect(
@@ -301,5 +307,5 @@ it("requires explicit edge scope for deep discovery without restricting the inte
 				),
 			)
 		).nodes.map((node) => node.id),
-	).toContain("item:C");
+	).toContain("item:103");
 });

@@ -7,6 +7,14 @@ import { sampleAtmosphereBackgroundFn } from "~/atmosphere/fn/sampleAtmosphereBa
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
 
+const PhaseUids = {
+	allDay: 101,
+	noon: 102,
+	earlyMorning: 103,
+	midnight: 104,
+	midday: 105,
+} as const;
+
 const night = {
 	maxBrightness: 0.9,
 	bloom: 0,
@@ -66,7 +74,7 @@ it("blends the whole Board and background throughout the complete incoming daily
 		shadowCapacity: 1,
 		phases: [
 			{
-				uid: "phase-0",
+				uid: PhaseUids.allDay,
 				title: "All day",
 				time: 0,
 				frame: night,
@@ -75,7 +83,7 @@ it("blends the whole Board and background throughout the complete incoming daily
 				},
 			},
 			{
-				uid: "phase-720",
+				uid: PhaseUids.noon,
 				title: "Phase 720",
 				time: 720,
 				frame: noon,
@@ -271,7 +279,7 @@ it("holds outside the incoming window and blends across midnight without admitti
 		shadowCapacity: 1,
 		phases: [
 			{
-				uid: "phase-10",
+				uid: PhaseUids.earlyMorning,
 				title: "Phase 10",
 				time: 10,
 				frame: night,
@@ -280,7 +288,7 @@ it("holds outside the incoming window and blends across midnight without admitti
 				},
 			},
 			{
-				uid: "phase-720",
+				uid: PhaseUids.noon,
 				title: "Phase 720",
 				time: 720,
 				frame: noon,
@@ -375,7 +383,7 @@ it("keeps a left-to-right Atmosphere command front and blends the surface ceilin
 
 it("rejects a duration that would wrap a clock to midnight without changing valid blends", () => {
 	const midnight = {
-		uid: "midnight",
+		uid: PhaseUids.midnight,
 		title: "Midnight",
 		time: 0,
 		frame: night,
@@ -384,7 +392,7 @@ it("rejects a duration that would wrap a clock to midnight without changing vali
 		},
 	};
 	const midday = {
-		uid: "midday",
+		uid: PhaseUids.midday,
 		title: "Midday",
 		time: 720,
 		frame: noon,

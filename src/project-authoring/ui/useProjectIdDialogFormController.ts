@@ -12,7 +12,7 @@ import {
 import { match } from "ts-pattern";
 
 import { useStudioSaveShortcut } from "~/studio-control/ui/useStudioSaveShortcut";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { readProjectIdCollisionErrorFn } from "~/project-authoring/fn/readProjectIdCollisionErrorFn";
 import { readTopOverlayFx } from "~/ui/fx/readTopOverlayFx";
 
@@ -94,7 +94,7 @@ export const useProjectIdDialogFormController = ({
 	}, [
 		admission,
 	]);
-	const parsed = IdSchema.safeParse(draft.projectId);
+	const parsed = OpaqueIdSchema.safeParse(draft.projectId);
 	const projectIdCollisionError = readProjectIdCollisionErrorFn(error);
 	const fieldError = match({
 		submitted: draft.submitted,

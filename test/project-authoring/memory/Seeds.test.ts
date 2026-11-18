@@ -5,6 +5,7 @@ import { expect, it } from "vitest";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import {
+	StudioTestUids as U,
 	studioTestPayload,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
@@ -43,14 +44,14 @@ it("detaches admitted project, notes and resource bodies from every caller-owned
 	const seed = structuredClone(project);
 	const resources = resourceSeeds();
 	const note = {
-		noteId: "note",
+		noteId: 2001,
 		projectId: seed.projectId,
 		content: "Keep this",
 		itemUids: [
-			"water",
+			U.water,
 		],
 		resourceUids: [
-			"hero",
+			U.hero,
 		],
 		createdAtMs: 1,
 		updatedAtMs: 1,
@@ -67,7 +68,7 @@ it("detaches admitted project, notes and resource bodies from every caller-owned
 		}),
 	);
 	seed.config.meta.title = "Mutated";
-	seed.config.itemById.get("water")!.title = "Mutated";
+	seed.config.itemById.get(U.water)!.title = "Mutated";
 	note.itemUids.length = 0;
 	const source = resources[0]?.source;
 	if (source === undefined || !("resource" in source)) throw new Error("Expected bytes source");
@@ -75,7 +76,7 @@ it("detaches admitted project, notes and resource bodies from every caller-owned
 	source.resource.bytes[0] = 0;
 	const first = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	if (first === null) throw new Error("Missing project");
-	first.config.itemById.get("water")!.title = "Mutated again";
+	first.config.itemById.get(U.water)!.title = "Mutated again";
 	first.version.major = 123;
 	const listed = await Effect.runPromise(repository.listProjectsFx);
 	const candidate = listed[0];
@@ -93,7 +94,7 @@ it("detaches admitted project, notes and resource bodies from every caller-owned
 		{
 			...note,
 			itemUids: [
-				"water",
+				U.water,
 			],
 		},
 	]);
@@ -134,8 +135,8 @@ it("rejects duplicate identities and incomplete resource admission instead of cr
 						...project.config,
 						itemById: new Map([
 							[
-								"wrong",
-								studioTestPayload.config.items.water!,
+								999991,
+								studioTestPayload.config.items[U.water]!,
 							],
 						]),
 					},

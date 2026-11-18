@@ -9,7 +9,7 @@ import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { LinkButton } from "~/ui/ui/LinkButton";
 
 interface GroupMembersProps extends useGroupMembersController.Props {
-	readonly onRemoveFn?: (itemUid: string) => void;
+	readonly onRemoveFn?: (itemUid: number) => void;
 }
 
 /** Member rows navigate to Item detail; their sibling removal action belongs to the editing Group. */

@@ -1,11 +1,9 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-
 import { ItemHoverEvent } from "~/tile-interaction/constant/ItemHoverEvent";
 import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { item, keyboard, mountController, pointer } from "./MainDragController.test/fixture";
-
 it("refreshes stationary hover from live action readiness and retires it with interaction ownership", () => {
 	const mounted = mountController();
 	for (const x of [

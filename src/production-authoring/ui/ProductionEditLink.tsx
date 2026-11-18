@@ -12,8 +12,8 @@ export const ProductionEditLink = ({
 }: PropsWithChildren<{
 	readonly dataUi?: string;
 	readonly disabled?: boolean;
-	readonly itemUid: string;
-	readonly productionUid: string;
+	readonly itemUid: number;
+	readonly productionUid: number;
 }>) => {
 	const studioEntry = useStudioEntry();
 

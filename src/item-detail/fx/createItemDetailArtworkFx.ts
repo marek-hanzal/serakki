@@ -7,11 +7,12 @@ import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { readArtworkMaterialKeyFn } from "~/artwork-material/fn/readArtworkMaterialKeyFn";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { resolveArtworkMaterialFx } from "~/artwork-material/fx/resolveArtworkMaterialFx";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 export namespace createItemDetailArtworkFx {
 	export interface Owner {
 		readonly readFx: (
-			itemUid: string,
+			itemUid: IdSchema.Type,
 			material?: ArtworkMaterial,
 		) => Effect.Effect<MediaUrl, unknown>;
 		readonly closeFx: Effect.Effect<void>;
@@ -60,7 +61,7 @@ export const createItemDetailArtworkFx = Effect.fn("createItemDetailArtworkFx")(
 	);
 	return {
 		readFx: Effect.fn("ItemDetailArtwork.readFx")(function* (
-			itemUid: string,
+			itemUid: IdSchema.Type,
 			selectedMaterial?: ArtworkMaterial,
 		) {
 			if (closed) return yield* Effect.interrupt;
@@ -106,7 +107,6 @@ export const createItemDetailArtworkFx = Effect.fn("createItemDetailArtworkFx")(
 								...MaterialThumbnailLighting,
 								items: [
 									{
-										itemUid,
 										artworkScale: 1,
 										material,
 										lighting: {

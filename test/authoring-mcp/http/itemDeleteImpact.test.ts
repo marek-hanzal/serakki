@@ -1,7 +1,11 @@
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
 import { toolTextFn } from "./graphQuery.test/fixture";
-import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
+import {
+	JobTestUids as U,
+	createJobTestConfig,
+	jobTestResources,
+} from "~test/production-job/support/jobTestConfig";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -15,11 +19,11 @@ afterEach(cleanupMcpHarnesses);
 it("preserves an exact Item UID and numeric path segments across MCP diagnostics and rejected writes", async () => {
 	const { ownership, port, repository } = await createMcpHarness();
 	const config = createJobTestConfig();
-	const { forge, ...items } = config.items;
-	const ownerUid = "audit.forge/~stage";
+	const { [U.forge]: forge, ...items } = config.items;
+	const ownerUid = 6001;
 	const production = forge.production;
 	if (production === undefined) throw new Error("Missing Production fixture.");
-	const spaceUid = "initial";
+	const spaceUid = U.initial;
 	const project = await Effect.runPromise(
 		repository.createProjectFx({
 			config: {
@@ -61,12 +65,12 @@ it("preserves an exact Item UID and numeric path segments across MCP diagnostics
 	const result = await client.callTool({
 		name: "item_delete_impact",
 		arguments: {
-			itemUid: "water",
+			itemUid: U.water,
 		},
 	});
 	const path = [
 		"items",
-		ownerUid,
+		String(ownerUid),
 		"production",
 		"lines",
 		0,
@@ -101,7 +105,7 @@ it("preserves an exact Item UID and numeric path segments across MCP diagnostics
 	const rejectedDelete = await client.callTool({
 		name: "delete_item",
 		arguments: {
-			itemUid: "water",
+			itemUid: U.water,
 			force: true,
 			token: await readMcpProjectTokenFn(client),
 		},
@@ -113,7 +117,7 @@ it("preserves an exact Item UID and numeric path segments across MCP diagnostics
 	});
 	const retained = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	expect(retained?.revision).toBe(project.revision);
-	expect(retained?.config.itemById.has("water")).toBe(true);
+	expect(retained?.config.itemById.has(U.water)).toBe(true);
 	expect(retained?.config.itemById.get(ownerUid)?.ui).toBe("action");
 
 	const unreferenced = await client.callTool({
@@ -129,7 +133,7 @@ it("preserves an exact Item UID and numeric path segments across MCP diagnostics
 	});
 	const spacePath = [
 		"items",
-		ownerUid,
+		String(ownerUid),
 		"production",
 		"lines",
 		0,
@@ -167,7 +171,7 @@ it("preserves an exact Item UID and numeric path segments across MCP diagnostics
 			patch: {
 				artwork: {
 					...forge.artwork,
-					materialUid: "missing-material",
+					materialUid: 999991,
 				},
 			},
 		}),
@@ -178,7 +182,7 @@ it("preserves an exact Item UID and numeric path segments across MCP diagnostics
 		text: expect.stringContaining(
 			JSON.stringify([
 				"items",
-				ownerUid,
+				String(ownerUid),
 				"artwork",
 				"materialUid",
 			]),

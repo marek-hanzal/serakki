@@ -185,9 +185,12 @@ it("keeps the current Item group edits inside its draft and discards them withou
 	cleanups.push(fixture.disposeFn);
 	const readFn = fixture.readControllerFn;
 	await act(async () =>
-		readFn().form.setFieldValue("groups", [
-			"Resources",
-		]),
+		readFn().form.setFieldValue(
+			"groups",
+			[
+				6001,
+			],
+		),
 	);
 	expect(readFn().isDirty).toBe(true);
 	expect(fixture.unsaved.getSnapshotFn().hasDirtySession).toBe(true);

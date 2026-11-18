@@ -1,113 +1,114 @@
 import { expect, it } from "@effect/vitest";
-import { Effect } from "effect";
+import { Effect, Scope, Exit } from "effect";
+import { TestClock } from "effect/testing";
 import { createEnginePerformanceFx } from "~/game-performance/fx/createEnginePerformanceFx";
 import { EnginePerformanceWindowSchema } from "~/game-performance/schema/EnginePerformanceWindowSchema";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
-import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
-import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
-it.effect("pairs only the exact commit across polls and keeps TS samples without Rust", () =>
-	Effect.gen(function* () {
-		const store = yield* RuntimeStoreFx;
-		const initial = store.readUnsafeFn();
-		const next: CommittedTransitionSchema.Type = {
-			...initial,
-			sequence: 1,
-			previousRuntime: initial.runtime,
-			simulationElapsedMs: SimulationStepMs * 2,
-			events: [
+it.effect(
+	"keeps C++ advance totals and peak DTOs scoped to each poll and closes the host channel",
+	() =>
+		Effect.gen(function* () {
+			const { port1, port2 } = new MessageChannel();
+			yield* Effect.addFinalizer(() => Effect.sync(() => port2.close()));
+			const scope = yield* Scope.make();
+			let closed = false;
+			const performance = yield* createEnginePerformanceFx(
 				{
-					type: "job:completed",
-					space: "board",
-					jobId: "job",
-					ownerItemId: "owner",
-					itemUid: "actor",
-					productionUid: "line",
+					postMessageFn: (value) => port1.postMessage(value),
+					closeFn: () => {
+						closed = true;
+						port1.close();
+					},
+					subscribeFn: (onMessageFn) => {
+						const receiveFn = (event: MessageEvent<unknown>) => onMessageFn(event.data);
+						port1.addEventListener("message", receiveFn);
+						port1.start();
+						return () => port1.removeEventListener("message", receiveFn);
+					},
 				},
-			],
-		};
-		const { port1, port2 } = new MessageChannel();
-		yield* Effect.addFinalizer(() => Effect.sync(() => port2.close()));
-		const performance = yield* createEnginePerformanceFx(port1, "session");
-		const pollFx = Effect.promise(
-			() =>
-				new Promise<unknown>((resolveFn) => {
-					port2.addEventListener(
-						"message",
-						(event: MessageEvent<unknown>) => resolveFn(event.data),
-						{
-							once: true,
-						},
-					);
-					port2.start();
-					port2.postMessage(null);
-				}),
-		);
-		performance.recordRustFn(
-			{
-				...next,
-			},
-			250,
-		);
-		performance.recordTsFn(next, 120);
-		const first = EnginePerformanceWindowSchema.parse(yield* pollFx);
-		expect(first).toMatchObject({
-			ts: {
-				advances: 1,
-				simulationSteps: 2,
-				totalMs: 120,
-				over100Ms: 1,
-			},
-			tsPeak: {
+				"session",
+				"wasm",
+			).pipe(Scope.provide(scope));
+			const pollFx = Effect.promise(
+				() =>
+					new Promise<unknown>((resolveFn) => {
+						port2.addEventListener(
+							"message",
+							(event: MessageEvent<unknown>) => resolveFn(event.data),
+							{
+								once: true,
+							},
+						);
+						port2.start();
+						port2.postMessage(null);
+					}),
+			);
+			const sample = {
 				sequence: 1,
+				simulationSteps: 2,
+				durationMs: 120,
+				itemsBefore: 3,
+				jobsBefore: 1,
+				initializedSpacesBefore: 1,
+				committedEvents: 2,
+				eventsCounted: 2,
+				itemMoves: 0,
+				itemSwaps: 0,
+				jobsStarted: 0,
 				jobsCompleted: 1,
-			},
-		});
-		expect(first.paired).toBeUndefined();
-
-		performance.recordRustFn(next, 80);
-		performance.recordTsFn(
-			{
-				...next,
-				sequence: 2,
-			},
-			30,
-		);
-		const second = EnginePerformanceWindowSchema.parse(yield* pollFx);
-		expect(second).toMatchObject({
-			ts: {
-				advances: 1,
-				totalMs: 30,
-			},
-			tsPeak: {
-				sequence: 2,
-			},
-			paired: {
-				ts: {
-					advances: 1,
-					totalMs: 120,
-					over100Ms: 1,
-				},
-				rust: {
-					advances: 1,
-					totalMs: 80,
-					over100Ms: 0,
-				},
-				rustPeak: {
-					sequence: 1,
-					jobsCompleted: 1,
-				},
-			},
-		});
-		expect(yield* pollFx).toBeNull();
-	}).pipe(
-		Effect.provide(
-			GameRuntimeLayerFx({
-				config: prepareGameConfigFn(createJobTestConfig()),
-			}),
-		),
-	),
+				jobsAborted: 0,
+			};
+			try {
+				performance.recordFn(sample);
+				performance.recordFn({
+					...sample,
+					sequence: 2,
+					simulationSteps: 1,
+					durationMs: 30,
+				});
+				yield* TestClock.adjust(1000);
+				const first = EnginePerformanceWindowSchema.parse(yield* pollFx);
+				expect(first).toMatchObject({
+					engine: "wasm",
+					windowMs: 1000,
+					timing: {
+						advances: 2,
+						simulationSteps: 3,
+						totalMs: 150,
+						maxMs: 120,
+						over100Ms: 1,
+					},
+					peak: {
+						sequence: 1,
+						durationMs: 120,
+						jobsCompleted: 1,
+					},
+				});
+				performance.recordFn({
+					...sample,
+					sequence: 3,
+					durationMs: 30,
+				});
+				yield* TestClock.adjust(250);
+				const second = EnginePerformanceWindowSchema.parse(yield* pollFx);
+				expect(second).toMatchObject({
+					windowMs: 250,
+					timing: {
+						advances: 1,
+						totalMs: 30,
+						maxMs: 30,
+						over100Ms: 0,
+					},
+					peak: {
+						sequence: 3,
+						durationMs: 30,
+					},
+				});
+				expect(yield* pollFx).toBeNull();
+			} finally {
+				yield* Scope.close(scope, Exit.void);
+			}
+			expect(closed).toBe(true);
+			performance.recordFn(sample);
+		}),
 );

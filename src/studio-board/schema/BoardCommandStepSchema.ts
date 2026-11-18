@@ -1,7 +1,9 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { RuntimeInspectionSchema } from "~/studio-board/schema/RuntimeInspectionSchema";
 import { z } from "zod";
 import { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
@@ -11,7 +13,7 @@ import { RuntimeSnapshotSchema } from "~/studio-board/schema/RuntimeSnapshotSche
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 const SuccessBaseSchema = z
 	.object({
-		id: IdSchema,
+		id: OpaqueIdSchema,
 		status: z.literal("success"),
 	})
 	.strict();
@@ -20,7 +22,7 @@ const SuccessSchema = z.discriminatedUnion("type", [
 		type: z.literal("reset"),
 		result: z
 			.object({
-				currentSpace: IdSchema,
+				currentSpace: RuntimeIdSchema,
 			})
 			.strict(),
 	}).strict(),
@@ -41,7 +43,7 @@ const SuccessSchema = z.discriminatedUnion("type", [
 		result: z
 			.object({
 				spaceUid: IdSchema,
-				space: IdSchema,
+				space: RuntimeIdSchema,
 			})
 			.strict(),
 	}).strict(),
@@ -49,7 +51,7 @@ const SuccessSchema = z.discriminatedUnion("type", [
 		type: z.literal("spawn_item"),
 		result: z
 			.object({
-				itemId: IdSchema,
+				itemId: RuntimeIdSchema,
 				itemUid: IdSchema,
 				location: BoardLocationSchema,
 			})
@@ -59,7 +61,7 @@ const SuccessSchema = z.discriminatedUnion("type", [
 		type: z.literal("remove_item"),
 		result: z
 			.object({
-				itemId: IdSchema,
+				itemId: RuntimeIdSchema,
 				itemUid: IdSchema,
 				previousLocation: BoardLocationSchema,
 			})
@@ -69,8 +71,8 @@ const SuccessSchema = z.discriminatedUnion("type", [
 		type: z.literal("start_line"),
 		result: z
 			.object({
-				jobId: IdSchema,
-				ownerItemId: IdSchema,
+				jobId: RuntimeIdSchema,
+				ownerItemId: RuntimeIdSchema,
 				productionUid: IdSchema,
 			})
 			.strict(),
@@ -79,8 +81,8 @@ const SuccessSchema = z.discriminatedUnion("type", [
 		type: z.literal("cancel_job"),
 		result: z
 			.object({
-				ownerItemId: IdSchema,
-				jobId: IdSchema,
+				ownerItemId: RuntimeIdSchema,
+				jobId: RuntimeIdSchema,
 				cancelled: z.boolean(),
 			})
 			.strict(),
@@ -88,7 +90,7 @@ const SuccessSchema = z.discriminatedUnion("type", [
 	SuccessBaseSchema.extend({
 		type: z.literal("relocate_item"),
 		result: z.strictObject({
-			itemId: IdSchema,
+			itemId: RuntimeIdSchema,
 			itemUid: IdSchema,
 			previousLocation: BoardLocationSchema,
 			location: BoardLocationSchema,
@@ -123,7 +125,7 @@ const SuccessSchema = z.discriminatedUnion("type", [
 	SuccessBaseSchema.extend({
 		type: z.literal("show_space"),
 		result: z.strictObject({
-			space: IdSchema,
+			space: RuntimeIdSchema,
 			spaceUid: IdSchema,
 		}),
 	}).strict(),
@@ -131,7 +133,7 @@ const SuccessSchema = z.discriminatedUnion("type", [
 		type: z.literal("board"),
 		result: z
 			.object({
-				space: IdSchema,
+				space: RuntimeIdSchema,
 				text: z.string(),
 			})
 			.strict(),
@@ -168,7 +170,7 @@ export const BoardCommandStepSchema = z
 		SuccessSchema,
 		z
 			.object({
-				id: IdSchema,
+				id: OpaqueIdSchema,
 				type: CommandTypeSchema,
 				status: z.literal("failed"),
 				error: z.string(),
@@ -176,7 +178,7 @@ export const BoardCommandStepSchema = z
 			.strict(),
 		z
 			.object({
-				id: IdSchema,
+				id: OpaqueIdSchema,
 				type: CommandTypeSchema,
 				status: z.literal("skipped"),
 				error: z.string(),

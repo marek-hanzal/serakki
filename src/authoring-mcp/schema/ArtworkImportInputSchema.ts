@@ -1,4 +1,4 @@
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
 
 /** ChatGPT file params use this exact top-level file object shape. */
@@ -12,7 +12,7 @@ export const ArtworkImportInputSchema = z
 				file_name: z.string().optional(),
 			})
 			.strict(),
-		token: IdSchema,
+		token: OpaqueIdSchema,
 	})
 	.strict()
 	.meta({

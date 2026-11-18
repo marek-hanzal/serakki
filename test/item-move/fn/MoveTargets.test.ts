@@ -38,40 +38,43 @@ it("keeps Production and Interval Move targets distinct from Self through admiss
 	const config = prepareGameConfigFn(
 		configFn(
 			{
-				A: itemFn("A", {
+				101: itemFn(101, {
+					title: "A",
 					groups: [
-						"Goals",
+						7101,
 					],
 
 					production: {
 						lines: [
 							{
-								uid: "move-to-b",
+								uid: 7111,
 								title: "Move to B",
 								runtimeMs: 0,
 								ui: "default",
 								input: [],
 								outcome: outcomesFn({
 									type: "item",
-									itemUid: "B",
+									itemUid: 102,
 								}),
 							},
 						],
 					},
 				}),
-				B: itemFn("B", {
+				102: itemFn(102, {
+					title: "B",
 					groups: [
-						"Goals",
+						7101,
 					],
 				}),
-				C: itemFn("C", {
+				103: itemFn(103, {
+					title: "C",
 					interval: [
 						{
-							uid: "interval",
+							uid: 7121,
 							intervalMs: 100,
 							...outcomesFn({
 								type: "group",
-								groupUid: "Goals",
+								groupUid: 7101,
 							}),
 						},
 					],
@@ -80,7 +83,7 @@ it("keeps Production and Interval Move targets distinct from Self through admiss
 			{
 				groups: [
 					{
-						uid: "Goals",
+						uid: 7101,
 						title: "Goals",
 					},
 				],
@@ -94,8 +97,8 @@ it("keeps Production and Interval Move targets distinct from Self through admiss
 			.map(({ to }) => to)
 			.sort(),
 	).toEqual([
-		"item:A",
-		"item:C",
+		"item:101",
+		"item:103",
 	]);
 	const targets = facts.edges.filter(({ kind }) => kind === "move-target");
 	expect(
@@ -107,16 +110,16 @@ it("keeps Production and Interval Move targets distinct from Self through admiss
 			.sort(),
 	).toEqual([
 		[
-			"item:A",
-			"item:B",
+			"item:101",
+			"item:102",
 		],
 		[
-			"item:C",
-			"item:A",
+			"item:103",
+			"item:101",
 		],
 		[
-			"item:C",
-			"item:B",
+			"item:103",
+			"item:102",
 		],
 	]);
 	expect(targets.every(({ operationId }) => operationId !== undefined)).toBe(true);
@@ -132,7 +135,7 @@ it("keeps Production and Interval Move targets distinct from Self through admiss
 		);
 	const targetPath = [
 		"items",
-		"A",
+		"101",
 		"production",
 		"lines",
 		0,
@@ -151,12 +154,12 @@ it("keeps Production and Interval Move targets distinct from Self through admiss
 		itemById: new Map(config.itemById),
 		groups: [
 			{
-				uid: "Goals",
+				uid: 7101,
 				title: "Goals",
 			},
 		],
 	};
-	broken.itemById.delete("B");
+	broken.itemById.delete(102);
 	expect(
 		validateConfigReferencesFn({
 			config: broken,
@@ -167,7 +170,7 @@ it("keeps Production and Interval Move targets distinct from Self through admiss
 	).toContainEqual(
 		expect.objectContaining({
 			reference: "item",
-			referenceId: "B",
+			referenceId: 102,
 			path: targetPath,
 		}),
 	);
@@ -177,7 +180,7 @@ it("keeps Production and Interval Move targets distinct from Self through admiss
 	expect(
 		readDeleteBlockersFn({
 			config,
-			itemUid: "B",
+			itemUid: 102,
 		}),
 	).toContainEqual(
 		expect.objectContaining({
@@ -214,26 +217,26 @@ it("keeps Production and Interval Move targets distinct from Self through admiss
 				.map((row) => JSON.parse(row)),
 		).toEqual([
 			{
-				subject_item_uid: "A",
+				subject_item_uid: 101,
 				move_selector_type: "item",
-				move_item_uid: "B",
+				move_item_uid: 102,
 				move_group_uid: null,
 				operation_source: JSON.stringify([
 					"items",
-					"A",
+					101,
 					"production",
 					"lines",
 					0,
 				]),
 			},
 			{
-				subject_item_uid: "C",
+				subject_item_uid: 103,
 				move_selector_type: "group",
 				move_item_uid: null,
-				move_group_uid: "Goals",
+				move_group_uid: 7101,
 				operation_source: JSON.stringify([
 					"items",
-					"C",
+					103,
 					"interval",
 					0,
 				]),

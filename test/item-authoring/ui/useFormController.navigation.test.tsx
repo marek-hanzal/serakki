@@ -1,3 +1,9 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
+import {
+	StudioTestUids as U,
+	studioTestConfig,
+	studioTestResources,
+} from "~test/project-authoring/support/studioTestPayload";
 import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
@@ -20,11 +26,6 @@ import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedC
 import { useStudioNavigationBlocker } from "~/authoring-shell/ui/useStudioNavigationBlocker";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { useFormController } from "~/item-authoring/ui/useFormController";
-
-import {
-	studioTestConfig,
-	studioTestResources,
-} from "~test/project-authoring/support/studioTestPayload";
 
 // @vitest-environment jsdom
 
@@ -50,16 +51,17 @@ afterEach(async () => {
 });
 
 const createFixture = async (
-	itemUid: string,
+	itemUid: number,
 	studioEntry:
 		| "/desktop/studio/$projectId"
 		| "/desktop/studio/$projectId" = "/desktop/studio/$projectId",
 ) => {
-	const original = studioTestConfig.items.water;
+	const original = studioTestConfig.items[U.water];
 	if (original === undefined) throw new Error("Missing synthetic Water item.");
 	const item = {
 		...original,
 		uid: itemUid,
+		conditions: [],
 	};
 	const project: ProjectPayloadSchema.Type = {
 		projectId: "navigation-project",
@@ -105,6 +107,16 @@ const createFixture = async (
 	const formRoute = createRoute({
 		getParentRoute: () => studioRoute,
 		path: "items/$itemUid/form",
+		params: {
+			parse: (params) => ({
+				...params,
+				itemUid: IdKeySchema.parse(params.itemUid),
+			}),
+			stringify: (params) => ({
+				...params,
+				itemUid: String(params.itemUid),
+			}),
+		},
 		component: () => {
 			controller = useFormController({
 				initialItem: item,
@@ -122,6 +134,16 @@ const createFixture = async (
 	const detailRoute = createRoute({
 		getParentRoute: () => studioRoute,
 		path: "items/$itemUid/detail/$sectionId",
+		params: {
+			parse: (params) => ({
+				...params,
+				itemUid: IdKeySchema.parse(params.itemUid),
+			}),
+			stringify: (params) => ({
+				...params,
+				itemUid: String(params.itemUid),
+			}),
+		},
 		component: () => null,
 	});
 	const router = createRouter({
@@ -181,7 +203,7 @@ const createFixture = async (
 
 describe("Item form draft route ownership", () => {
 	it("retains the Studio draft while navigating to another section in the selected branch", async () => {
-		const fixture = await createFixture("item:water", "/desktop/studio/$projectId");
+		const fixture = await createFixture(6101, "/desktop/studio/$projectId");
 		const initialForm = fixture.readControllerFn().form;
 		await act(async () => {
 			await fixture.router.navigate({
@@ -206,7 +228,7 @@ describe("Item form draft route ownership", () => {
 	] as const)(
 		"blocks departure to %s and Cancel retains the routed draft",
 		async (destination) => {
-			const fixture = await createFixture("item:water");
+			const fixture = await createFixture(6101);
 			const initialLocation = fixture.router.state.location;
 			const initialForm = fixture.readControllerFn().form;
 			await act(async () => {
@@ -217,10 +239,7 @@ describe("Item form draft route ownership", () => {
 							: fixture.sectionRoute.fullPath,
 					params: {
 						...fixture.params,
-						itemUid:
-							destination === "another Item"
-								? "item:water-other"
-								: fixture.params.itemUid,
+						itemUid: destination === "another Item" ? 6102 : fixture.params.itemUid,
 						projectId: fixture.params.projectId,
 					},
 				});

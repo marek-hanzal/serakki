@@ -17,7 +17,7 @@ export const createMainDragAssistanceFx = Effect.fn("createMainDragAssistanceFx"
 	const actors = yield* MainActorStore;
 	const animator = yield* ActorAnimator;
 	const targetAlphaByActor = new WeakMap<TileActor, number>();
-	const readHintFx = Effect.sync((): ReadonlySet<string> | null => {
+	const readHintFx = Effect.sync((): ReadonlySet<number> | null => {
 		const interactionId = readInteractionIdFn();
 		const interaction = game.getViewFn().view.interaction;
 		if (interactionId === null) return null;
@@ -40,7 +40,7 @@ export const createMainDragAssistanceFx = Effect.fn("createMainDragAssistanceFx"
 			)
 			.otherwise(() => null);
 	});
-	const applyFx = (actor: TileActor, hint: ReadonlySet<string> | null, animated: boolean) =>
+	const applyFx = (actor: TileActor, hint: ReadonlySet<number> | null, animated: boolean) =>
 		Effect.gen(function* () {
 			if (actor.closed) return;
 			const alpha = hint === null || hint.has(actor.item.id) ? 1 : dragAssistanceDimAlpha;

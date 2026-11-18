@@ -1,46 +1,40 @@
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import {
 	inventoryTestConfigFn,
 	inventoryStateFn,
-	applyReceiveInventoryItemsFx,
+	inventoryCheckpointFn,
+	InventoryTestUids as U,
 } from "~test/space/support/inventoryTestConfig";
-import { useGameFx } from "~test/support/useGameFx";
+import { createInventoryExecutionFx } from "~test/space/support/createInventoryExecutionFx";
 
-it("Board consumption destroys the container and interior work while an independent Inventory survives save and completion", () => {
+it("Board consumption destroys the container and interior work while an independent Inventory survives save and completion", async () => {
 	const config = inventoryTestConfigFn();
+	const energyUid = 301;
+	const consumeUid = 302;
 	config.counters = [
 		{
-			uid: "energy",
+			uid: energyUid,
 			title: "Energy",
 		},
 	];
-	config.items.token!.counters = [
+	config.items[U.token]!.counters = [
 		{
-			uid: "energy",
+			uid: energyUid,
 			initial: 2,
 			min: 0,
 			max: 10,
 		},
 	];
-	config.items.token!.production = {
+	config.items[U.token]!.production = {
 		lines: [
 			{
-				uid: "consume-container",
+				uid: consumeUid,
 				title: "Consume",
+				description: "Consume",
 				ui: "default",
 				runtimeMs: 100,
+				runWhile: undefined,
 				input: [
 					{
 						type: "materials",
@@ -48,7 +42,7 @@ it("Board consumption destroys the container and interior work while an independ
 							distance: "far",
 							selector: {
 								type: "item",
-								itemUid: "warehouse",
+								itemUid: U.warehouse,
 							},
 						},
 						quantity: 1,
@@ -59,13 +53,13 @@ it("Board consumption destroys the container and interior work while an independ
 					outcome: [
 						{
 							type: "counter",
-							counterUid: "energy",
+							counterUid: energyUid,
 							delta: -1,
 						},
 						{
 							type: "item",
 							subject: "item",
-							itemUid: "token",
+							itemUid: U.token,
 							placement: "drop",
 							quantity: {
 								min: 1,
@@ -77,248 +71,179 @@ it("Board consumption destroys the container and interior work while an independ
 			},
 		],
 	};
-	const home = readSpaceInstanceIdFn({
-		spaceUid: "home",
-	});
-	const room = readSpaceInstanceIdFn({
-		spaceUid: "room",
-		ownerItemId: "container",
-	});
-	const independent = readSpaceInstanceIdFn({
-		spaceUid: "room",
-		ownerItemId: "external-tool",
-	});
-	const previous = readSpaceInstanceIdFn({
-		spaceUid: "room-7",
-	});
 	const state = inventoryStateFn([
 		{
-			id: "container",
-			itemUid: "warehouse",
+			id: 2,
+			revision: 3,
+			itemUid: U.warehouse,
 			x: 1,
 		},
 		{
-			id: "producer",
-			itemUid: "token",
+			id: 4,
+			revision: 5,
+			itemUid: U.token,
 			x: 0,
 		},
 		{
-			id: "external-tool",
-			itemUid: "upgrade",
+			id: 6,
+			revision: 7,
+			itemUid: U.upgrade,
 			x: 2,
 		},
 	]);
+	const container = state.items[0]!;
+	const producer = state.items[1]!;
+	const independentOwner = state.items[2]!;
+	const home = state.currentSpace;
+	const room = 8;
+	const independent = 9;
+	const previous = 10;
 	state.currentSpace = room;
 	state.previousSpace = previous;
-	state.spaceUidByInstance = {
-		[home]: "home",
-		[room]: "room",
-		[independent]: "room",
-		[previous]: "room-7",
-	};
-	state.items[0]!.inventories = {
-		room,
-	};
-	state.items[1]!.counters = {
-		energy: {
+	state.spaces.push(
+		{
+			id: room,
+			ownerId: container.id,
+			creatingDef: U.room,
+			activeDef: U.room,
+		},
+		{
+			id: independent,
+			ownerId: independentOwner.id,
+			creatingDef: U.room,
+			activeDef: U.room,
+		},
+		{
+			id: previous,
+			ownerId: 0,
+			creatingDef: U.room7,
+			activeDef: U.room7,
+		},
+	);
+	producer.counters = {
+		[energyUid]: {
 			min: 0,
 			max: 10,
 			value: 2,
 		},
 	};
-	state.items[2]!.inventories = {
-		room: independent,
+	const interior = {
+		id: 11,
+		revision: 12,
+		itemUid: U.token,
+		counters: {
+			[energyUid]: {
+				min: 0,
+				max: 10,
+				value: 2,
+			},
+		},
+		location: {
+			space: room,
+			position: {
+				x: 0,
+				y: 0,
+			},
+		},
 	};
-	state.items.push(
-		{
-			id: "interior-producer",
-			itemUid: "token",
-			counters: {
-				energy: {
-					min: 0,
-					max: 10,
-					value: 2,
-				},
-			},
-			location: {
-				space: room,
-				position: {
-					x: 0,
-					y: 0,
-				},
+	const independentInterior = {
+		id: 13,
+		revision: 14,
+		itemUid: U.token,
+		counters: {
+			[energyUid]: {
+				min: 0,
+				max: 10,
+				value: 2,
 			},
 		},
-		{
-			id: "independent-interior",
-			itemUid: "token",
-			counters: {
-				energy: {
-					min: 0,
-					max: 10,
-					value: 2,
-				},
-			},
-			location: {
-				space: independent,
-				position: {
-					x: 0,
-					y: 0,
-				},
+		location: {
+			space: independent,
+			position: {
+				x: 0,
+				y: 0,
 			},
 		},
-	);
+	};
+	state.items.push(interior, independentInterior);
 	state.jobs = [
 		{
-			id: "work",
-			ownerItemId: "interior-producer",
-			productionUid: "consume-container",
+			id: 15,
+			ownerItemId: interior.id,
+			productionUid: consumeUid,
 			durationMs: 100,
 			remainingMs: 0,
 		},
 	];
-	const props = {
-		ownerItemId: "producer",
-		productionUid: "consume-container",
-	};
-	Effect.runSync(
-		Effect.gen(function* () {
-			const transitions = yield* CommittedTransitionsFx;
-			const before = yield* readRuntimeFx();
-			const receipt = yield* transitions.read;
-			const savedBefore = structuredClone(
-				fromRuntimeFn({
-					runtime: before,
-				}),
-			);
-			expect(
-				(yield* checkRuntimeFx({
-					runtime: before,
-				})).issues,
-			).toEqual([]);
-			const rejected = yield* modifyRuntimeFx((runtime) =>
-				Effect.gen(function* () {
-					const {
-						job,
-						runtime: candidate,
-						facts,
-					} = yield* startLineRuntimeFx({
-						...props,
-						runtime,
-					});
-					expect(
-						candidate.items.find(({ id }) => id === "producer")?.counters?.energy.value,
-					).toBe(2);
-					expect(
-						candidate.items.some(
-							({ id }) => id === "container" || id === "interior-producer",
-						),
-					).toBe(false);
-					expect(candidate.jobs).toEqual([
-						job,
-					]);
-					expect(candidate.spaceUidByInstance[room]).toBeUndefined();
-					expect(candidate.currentSpace).toBe(home);
-					expect(facts.some((fact) => fact.type === "item:consumed")).toBe(true);
-					return yield* Effect.fail("test-rejected-start");
-				}),
-			).pipe(Effect.result);
-			expect(Result.isFailure(rejected)).toBe(true);
-			expect(yield* readRuntimeFx()).toBe(before);
-			expect(yield* transitions.read).toBe(receipt);
-			expect(
-				fromRuntimeFn({
-					runtime: yield* readRuntimeFx(),
-				}),
-			).toEqual(savedBefore);
-			yield* startLineFx(props);
-			const started = yield* readRuntimeFx();
-			expect(started.items.map(({ id }) => id)).toEqual([
-				"producer",
-				"external-tool",
-				"independent-interior",
-			]);
-			expect(started.currentSpace).toBe(home);
-			expect(started.previousSpace).toBe(previous);
-			expect((yield* transitions.read).events).toContainEqual({
-				type: "current-space:changed",
-				previousSpace: room,
-				currentSpace: home,
-				destroyedSpaceUid: "room",
-			});
-			const saved = StateSchema.parse(
-				JSON.parse(
-					JSON.stringify(
-						fromRuntimeFn({
-							runtime: started,
-						}),
-					),
-				),
-			);
-			const hydrated = yield* fromStateFx({
-				state: saved,
-			});
-			expect(
-				fromRuntimeFn({
-					runtime: hydrated,
-				}),
-			).toEqual(saved);
-			expect(hydrated.jobs).toEqual(started.jobs);
-			yield* modifyRuntimeFx(() =>
-				Effect.succeed([
-					undefined,
-					hydrated,
-				] as const),
-			);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 1000,
-			});
-			const later = yield* readRuntimeFx();
-			expect(later.jobs).toEqual([]);
-			expect(later.items.find(({ id }) => id === "producer")?.counters?.energy.value).toBe(1);
-			expect(later.items.filter(({ item }) => item.uid === "token")).toHaveLength(3);
-			for (const id of [
-				"external-tool",
-				"independent-interior",
-			]) {
-				const original = started.items.find((item) => item.id === id)!;
-				expect(later.items.find((item) => item.id === id)).toMatchObject({
-					id,
-					item: original.item,
-					location: original.location,
-					inventories: original.inventories,
-					counters: original.counters,
-				});
-			}
-			expect(later.spaceUidByInstance).toEqual(started.spaceUidByInstance);
-			expect(
-				(yield* checkRuntimeFx({
-					runtime: later,
-				})).issues,
-			).toEqual([]);
-		}).pipe(
-			useGameFx({
-				config,
-				state,
+	const checkpoint = inventoryCheckpointFn(state);
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const fixture = yield* createInventoryExecutionFx(config, checkpoint);
+				const before = yield* fixture.checkpointFx;
+				yield* fixture.startFx(producer.id, consumeUid);
+				const started = yield* fixture.stateFx;
+				expect(started.items.map(({ id }) => id)).toEqual([
+					producer.id,
+					independentOwner.id,
+					independentInterior.id,
+				]);
+				expect(started.currentSpace).toBe(home);
+				expect(started.previousSpace).toBe(previous);
+				expect(started.spaces.some(({ id }) => id === room)).toBe(false);
+				expect(started.jobs).toHaveLength(1);
+				expect(started.jobs[0]?.ownerItemId).toBe(producer.id);
+				expect(
+					started.items.find(({ id }) => id === producer.id)?.counters?.[energyUid]
+						?.value,
+				).toBe(2);
+				expect(yield* fixture.navigationFx).toEqual([
+					{
+						type: "current-space:changed",
+						previousSpace: room,
+						currentSpace: home,
+						destroyedSpaceUid: U.room,
+					},
+				]);
+				expect((yield* fixture.checkpointFx).random).toEqual(before.random);
+				const saved = yield* fixture.checkpointFx;
+				const restored = yield* createInventoryExecutionFx(config, saved);
+				expect(yield* restored.checkpointFx).toEqual(saved);
+				yield* restored.advanceFx(10);
+				const later = yield* restored.stateFx;
+				expect(later.jobs).toEqual([]);
+				expect(
+					later.items.find(({ id }) => id === producer.id)?.counters?.[energyUid]?.value,
+				).toBe(1);
+				expect(later.items.filter(({ itemUid }) => itemUid === U.token)).toHaveLength(3);
+				for (const survivor of [
+					independentOwner,
+					independentInterior,
+				])
+					expect(later.items.find(({ id }) => id === survivor.id)).toEqual(
+						started.items.find(({ id }) => id === survivor.id),
+					);
+				expect(later.spaces).toEqual(started.spaces);
 			}),
 		),
 	);
 });
 
-it("removing both interaction participants destroys their Inventory but preserves an independent Board peer", () => {
+it("removing both interaction participants destroys their Inventory but preserves an independent Board peer", async () => {
 	const config = inventoryTestConfigFn();
 	config.counters = [
 		{
-			uid: "energy",
+			uid: 301,
 			title: "Energy",
 		},
 	];
-	config.items.upgrade!.interactions = [
+	config.items[U.upgrade]!.interactions = [
 		{
-			uid: "remove-both",
+			uid: 303,
 			on: "apply",
 			selector: {
 				type: "item",
-				itemUid: "warehouse",
+				itemUid: U.warehouse,
 			},
 			dragged: {
 				type: "sequence",
@@ -340,32 +265,38 @@ it("removing both interaction participants destroys their Inventory but preserve
 	];
 	const state = inventoryStateFn([
 		{
-			id: "first",
-			itemUid: "warehouse",
+			id: 2,
+			revision: 3,
+			itemUid: U.warehouse,
 			x: 0,
 		},
 		{
-			id: "tool",
-			itemUid: "upgrade",
+			id: 4,
+			revision: 5,
+			itemUid: U.upgrade,
 			x: 1,
 		},
 		{
-			id: "peer",
-			itemUid: "token",
+			id: 6,
+			revision: 7,
+			itemUid: U.token,
 			x: 2,
 		},
 	]);
-	const room = readSpaceInstanceIdFn({
-		spaceUid: "room",
-		ownerItemId: "first",
+	const owner = state.items[0]!;
+	const tool = state.items[1]!;
+	const peer = state.items[2]!;
+	const room = 8;
+	state.spaces.push({
+		id: room,
+		ownerId: owner.id,
+		creatingDef: U.room,
+		activeDef: U.room,
 	});
-	state.items[0]!.inventories = {
-		room,
-	};
-	state.spaceUidByInstance[room] = "room";
 	state.items.push({
-		id: "interior",
-		itemUid: "token",
+		id: 9,
+		revision: 10,
+		itemUid: U.token,
 		location: {
 			space: room,
 			position: {
@@ -374,23 +305,20 @@ it("removing both interaction participants destroys their Inventory but preserve
 			},
 		},
 	});
-	Effect.runSync(
-		Effect.gen(function* () {
-			const before = yield* readRuntimeFx();
-			yield* applyReceiveInventoryItemsFx("tool", "first");
-			const after = yield* readRuntimeFx();
-			expect(after.items).toEqual([
-				before.items.find(({ id }) => id === "peer"),
-			]);
-			expect(after.spaceUidByInstance).toEqual({
-				[readSpaceInstanceIdFn({
-					spaceUid: "home",
-				})]: "home",
-			});
-		}).pipe(
-			useGameFx({
-				config,
-				state,
+	const checkpoint = inventoryCheckpointFn(state);
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const fixture = yield* createInventoryExecutionFx(config, checkpoint);
+				const before = yield* fixture.stateFx;
+				yield* fixture.interactFx(tool.id, owner.id);
+				const after = yield* fixture.stateFx;
+				expect(after.items).toEqual([
+					before.items.find(({ id }) => id === peer.id),
+				]);
+				expect(after.spaces).toEqual([
+					state.spaces[0],
+				]);
 			}),
 		),
 	);

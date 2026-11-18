@@ -58,15 +58,15 @@ afterEach(async () => {
 });
 
 const base = {
-	ownerItemId: "owner:a",
-	productionUid: "production:a",
+	ownerItemId: 9001,
+	productionUid: 201,
 	disabled: false,
 	ready: true,
 };
 const ownerIdentity = {
-	itemUid: "owner",
+	itemUid: 101,
 	location: {
-		space: "space",
+		space: 1,
 		position: {
 			x: 0,
 			y: 0,
@@ -137,13 +137,13 @@ it("admits a newly ready Action immediately and blocks a same-tick double start 
 		startFn();
 	});
 	expect(state.enqueueFx).toHaveBeenCalledExactlyOnceWith({
-		ownerItemId: "owner:a",
+		ownerItemId: 9001,
 		ownerIdentity,
 		origin: {
 			kind: "detail",
 			watchId: 1,
 		},
-		productionUid: "production:a",
+		productionUid: 201,
 	});
 	expect(readFn().pending).toBe(true);
 	await act(async () => {
@@ -163,11 +163,11 @@ it("retires old start callbacks on recipe, owner, disabled state, Game replaceme
 	for (const props of [
 		{
 			...base,
-			productionUid: "production:b",
+			productionUid: 202,
 		},
 		{
 			...base,
-			ownerItemId: "owner:b",
+			ownerItemId: 9002,
 		},
 		{
 			...base,
@@ -190,13 +190,13 @@ it("retires old start callbacks on recipe, owner, disabled state, Game replaceme
 	expect(state.enqueueFx).not.toHaveBeenCalled();
 	await act(async () => readFn().startFn());
 	expect(state.enqueueFx).toHaveBeenCalledExactlyOnceWith({
-		ownerItemId: "owner:a",
+		ownerItemId: 9001,
 		ownerIdentity,
 		origin: {
 			kind: "detail",
 			watchId: 1,
 		},
-		productionUid: "production:a",
+		productionUid: 201,
 	});
 	const lastFn = readFn().startFn;
 	await unmountFn();

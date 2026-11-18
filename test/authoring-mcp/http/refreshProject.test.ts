@@ -3,7 +3,10 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
 
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids as U,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
 import {
 	cleanupMcpHarnesses,
@@ -48,7 +51,7 @@ it("dispatches Refresh to the native owner and rematerializes MCP and graph read
 			resources: [
 				...studioTestPayload.resources,
 				{
-					uid: "unused",
+					uid: 6001,
 					type: "artwork",
 					bytes: createTestAvifBytes(),
 				},
@@ -71,10 +74,10 @@ it("dispatches Refresh to the native owner and rematerializes MCP and graph read
 	await Effect.runPromise(repository.awaitIdleFx);
 	const file = join(root, "project.json");
 	const document = JSON.parse(await readFile(file, "utf8"));
-	document.config.items.water.title = "Externally changed water";
-	document.resources = document.resources.filter(({ uid }: { uid: string }) => uid !== "unused");
+	document.config.items[U.water].title = "Externally changed water";
+	document.resources = document.resources.filter(({ uid }: { uid: number }) => uid !== 6001);
 	await writeFile(file, JSON.stringify(document));
-	await unlink(join(root, "artwork", "unused.avif"));
+	await unlink(join(root, "artwork", "6001.avif"));
 	expect(
 		(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.resources,
 	).toHaveLength(3);
@@ -96,7 +99,7 @@ it("dispatches Refresh to the native owner and rematerializes MCP and graph read
 			name: "item_read",
 			arguments: {
 				format: "json",
-				itemUid: "water",
+				itemUid: U.water,
 			},
 		}),
 	);

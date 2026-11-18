@@ -27,7 +27,8 @@ vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 	}),
 }));
 vi.mock("~/authoring-form/ui/useStudioItemOptionLabel", () => ({
-	useStudioItemOptionLabel: () => (uid: string, fallback: string) => uid || fallback,
+	useStudioItemOptionLabel: () => (uid: number, fallback: string) =>
+		uid === 0 ? fallback : String(uid),
 }));
 vi.mock("~/authoring-form/ui/StudioItemThumbnail", () => ({
 	StudioItemThumbnail: () => null,
@@ -54,7 +55,7 @@ vi.mock("~/production-authoring/ui/OutcomeFields", () => ({
 				onClick: () =>
 					onChangeFn({
 						...value,
-						available: "condition:updated",
+						available: 1005,
 					}),
 			},
 			value.type,
@@ -75,12 +76,12 @@ it.each([
 				{
 					type: "time",
 					time: 60,
-					available: "condition:first",
+					available: 1006,
 				},
 				{
 					type: "time",
 					time: 120,
-					available: "condition:second",
+					available: 1007,
 				},
 			],
 		};
@@ -93,7 +94,7 @@ it.each([
 							{
 								...sequence,
 								weight: 3,
-								available: "condition:set-enable",
+								available: 1001,
 							},
 						],
 					};
@@ -107,8 +108,13 @@ it.each([
 					<LineAuthoringContext
 						value={{
 							definitions: {
-								uid: "author",
-								conditions: timeConditions.conditions,
+								uid: 101,
+								conditions: timeConditions({
+									daytime: 1001,
+									daytimeRuleSet: 1002,
+									nighttime: 1003,
+									nighttimeRuleSet: 1004,
+								}).conditions,
 							},
 							values: value ?? {},
 							validationIssues: [],
@@ -160,7 +166,7 @@ it.each([
 			const leaf = container.querySelector<HTMLButtonElement>(
 				'[data-ui="SequenceLeafEditor"]',
 			);
-			expect(leaf?.dataset.available).toBe("condition:second");
+			expect(leaf?.dataset.available).toBe("1007");
 			if (leaf === null) throw new Error("Missing selected direct Outcome.");
 			await act(async () => leaf.click());
 			const latestSequenceFn = () => {
@@ -170,7 +176,7 @@ it.each([
 				return group;
 			};
 			expect(latestSequenceFn().outcome[0]).toBe(sequence.outcome[0]);
-			expect(latestSequenceFn().outcome[1].available).toBe("condition:updated");
+			expect(latestSequenceFn().outcome[1].available).toBe(1005);
 			const selected = container.querySelector(
 				'[data-ui="StudioCollectionPanel"][data-ui-title="Outcomes"] [data-ui="StudioCollectionPanelOption"][data-ui-selected="true"]',
 			);
@@ -180,7 +186,7 @@ it.each([
 			if (up === undefined || up === null)
 				throw new Error("Missing selected Outcome reorder.");
 			await act(async () => up.click());
-			expect(latestSequenceFn().outcome[0].available).toBe("condition:updated");
+			expect(latestSequenceFn().outcome[0].available).toBe(1005);
 			expect(latestSequenceFn().outcome[1]).toBe(sequence.outcome[0]);
 			const selectedAfter = container.querySelector(
 				'[data-ui="StudioCollectionPanel"][data-ui-title="Outcomes"] [data-ui="StudioCollectionPanelOption"][data-ui-selected="true"]',
@@ -189,7 +195,7 @@ it.each([
 			if (location === "weighted") {
 				expect(latestSequenceFn()).toMatchObject({
 					weight: 3,
-					available: "condition:set-enable",
+					available: 1001,
 				});
 			}
 		} finally {

@@ -21,8 +21,8 @@ it("shares convergent adjacency without collapsing parallel paths, BFS order or 
 		revision: 1,
 		query: GraphQuerySchema.parse({
 			kind: "path",
-			from: "item:A",
-			to: "item:T",
+			from: "item:101",
+			to: "item:105",
 			maxDepth: 6,
 			kinds: [
 				"interaction-selector",
@@ -32,48 +32,48 @@ it("shares convergent adjacency without collapsing parallel paths, BFS order or 
 	});
 	const first = await Effect.runPromise(queryFx);
 	expect(first.paths.map((path) => path.nodes.join(" → "))).toEqual([
-		"item:A → item:T",
-		"item:A → item:B → item:T",
-		"item:A → item:B → item:T",
-		"item:A → item:B → item:D → item:T",
-		"item:A → item:B → item:D → item:T",
-		"item:A → item:C → item:D → item:T",
-		"item:A → item:C → item:D → item:B → item:T",
+		"item:101 → item:105",
+		"item:101 → item:102 → item:105",
+		"item:101 → item:102 → item:105",
+		"item:101 → item:102 → item:104 → item:105",
+		"item:101 → item:102 → item:104 → item:105",
+		"item:101 → item:103 → item:104 → item:105",
+		"item:101 → item:103 → item:104 → item:102 → item:105",
 	]);
 	expect(
 		first.paths.map((path) => path.edges.map((edgeId) => interactionOccurrences.get(edgeId))),
 	).toEqual([
 		[
-			"A:3",
+			"101:3",
 		],
 		[
-			"A:0",
-			"B:1",
+			"101:0",
+			"102:1",
 		],
 		[
-			"A:1",
-			"B:1",
+			"101:1",
+			"102:1",
 		],
 		[
-			"A:0",
-			"B:0",
-			"D:1",
+			"101:0",
+			"102:0",
+			"104:1",
 		],
 		[
-			"A:1",
-			"B:0",
-			"D:1",
+			"101:1",
+			"102:0",
+			"104:1",
 		],
 		[
-			"A:2",
-			"C:0",
-			"D:1",
+			"101:2",
+			"103:0",
+			"104:1",
 		],
 		[
-			"A:2",
-			"C:0",
-			"D:0",
-			"B:1",
+			"101:2",
+			"103:0",
+			"104:0",
+			"102:1",
 		],
 	]);
 	expect(first).toMatchObject({
@@ -89,23 +89,23 @@ it("isolates warmed paths from sibling direction and kind filters and same-marke
 	const project = projectFn(
 		[
 			[
-				"A",
-				"B",
+				101,
+				102,
 			],
 			[
-				"B",
-				"C",
+				102,
+				103,
 			],
 		],
 		[
-			"D",
+			104,
 		],
 	);
 	const original = await Effect.runPromise(graph.publishFx(project));
 	const query = {
 		kind: "path",
-		from: "item:A",
-		to: "item:C",
+		from: "item:101",
+		to: "item:103",
 		direction: "out",
 		kinds: [
 			"interaction-selector",
@@ -114,9 +114,9 @@ it("isolates warmed paths from sibling direction and kind filters and same-marke
 	const first = await Effect.runPromise(original.queryFx(query));
 	expect(first.paths.map((path) => path.nodes)).toEqual([
 		[
-			"item:A",
-			"item:B",
-			"item:C",
+			"item:101",
+			"item:102",
+			"item:103",
 		],
 	]);
 	const batch = await Effect.runPromise(
@@ -126,8 +126,8 @@ it("isolates warmed paths from sibling direction and kind filters and same-marke
 					id: "reverse",
 					query: {
 						...query,
-						from: "item:C",
-						to: "item:A",
+						from: "item:103",
+						to: "item:101",
 						direction: "in",
 					},
 				},
@@ -135,8 +135,8 @@ it("isolates warmed paths from sibling direction and kind filters and same-marke
 					id: "wrong-direction",
 					query: {
 						...query,
-						from: "item:C",
-						to: "item:A",
+						from: "item:103",
+						to: "item:101",
 					},
 				},
 				{
@@ -167,9 +167,9 @@ it("isolates warmed paths from sibling direction and kind filters and same-marke
 			"yes",
 			[
 				[
-					"item:C",
-					"item:B",
-					"item:A",
+					"item:103",
+					"item:102",
+					"item:101",
 				],
 			],
 		],
@@ -188,21 +188,21 @@ it("isolates warmed paths from sibling direction and kind filters and same-marke
 			"yes",
 			[
 				[
-					"item:A",
-					"item:B",
-					"item:C",
+					"item:101",
+					"item:102",
+					"item:103",
 				],
 			],
 		],
 	]);
 	const changed = structuredClone(project);
-	requireConfigItem(changed.config, "B").interactions = [
+	requireConfigItem(changed.config, 102).interactions = [
 		{
-			uid: "interaction:6fb5a4bf70c4523f4fe8f210",
+			uid: 4006,
 			on: "apply" as const,
 			selector: {
 				type: "item",
-				itemUid: "D",
+				itemUid: 104,
 			},
 			dragged: {
 				type: "roll-set",
@@ -237,20 +237,20 @@ it("isolates warmed paths from sibling direction and kind filters and same-marke
 			await Effect.runPromise(
 				replacement.queryFx({
 					...query,
-					to: "item:D",
+					to: "item:104",
 				}),
 			)
 		).paths.map((path) => path.nodes),
 	).toEqual([
 		[
-			"item:A",
-			"item:B",
-			"item:D",
+			"item:101",
+			"item:102",
+			"item:104",
 		],
 		[
-			"item:A",
-			"item:B",
-			"item:D",
+			"item:101",
+			"item:102",
+			"item:104",
 		],
 	]);
 });

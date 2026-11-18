@@ -1,35 +1,42 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-
-import { useGameFx } from "~test/support/useGameFx";
-import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { startFx } from "~/game-start/fx/startFx";
+import { createDropFixtureFx, semanticReferenceFn } from "../support/dropItemFixture";
+const U = {
+	producer: 11,
+	resource: 12,
+	start: 21,
+	atmosphere: 31,
+	hero: 41,
+	producerArtwork: 51,
+	resourceArtwork: 52,
+	producerMaterial: 61,
+	resourceMaterial: 62,
+	line: 101,
+} as const;
 
 const config = GameConfigSchema.parse({
 	groups: [],
 	counters: [],
 	materials: [
-		"artwork:producer",
-		"artwork:resource",
-	].map((uid) => createTestMaterial(uid, uid)),
+		createTestMaterial(U.producerMaterial, U.producerArtwork, "artwork:producer"),
+		createTestMaterial(U.resourceMaterial, U.resourceArtwork, "artwork:resource"),
+	],
 	atmospheres: [
 		{
 			lighting: {
 				shadowCapacity: 1,
 				phases: [],
 			},
-			uid: "atmosphere:default",
+			uid: U.atmosphere,
 			title: "Default",
 		},
 	],
 	cursors: {},
 	resources: {
-		hero: "hero",
+		hero: U.hero,
 	},
 	meta: {
 		id: "game:item-primary-action",
@@ -41,19 +48,19 @@ const config = GameConfigSchema.parse({
 	},
 	spaces: [
 		{
-			atmosphereUid: "atmosphere:default",
-			uid: "start",
+			atmosphereUid: U.atmosphere,
+			uid: U.start,
 			title: "Start",
 			width: 3,
 			height: 1,
 			board: [
 				{
-					itemUid: "producer",
+					itemUid: U.producer,
 					x: 0,
 					y: 0,
 				},
 				{
-					itemUid: "resource",
+					itemUid: U.resource,
 					x: 1,
 					y: 0,
 				},
@@ -62,28 +69,33 @@ const config = GameConfigSchema.parse({
 	],
 	start: {
 		time: 720,
-		currentSpaceUid: "start",
+		currentSpaceUid: U.start,
 		initialSpaceUids: [
-			"start",
+			U.start,
 		],
 	},
 	items: {
-		producer: {
-			...timeConditions,
-			uid: "producer",
+		[U.producer]: {
+			...timeConditions({
+				daytime: 1001,
+				daytimeRuleSet: 1002,
+				nighttime: 1003,
+				nighttimeRuleSet: 1004,
+			}),
+			uid: U.producer,
 			title: "Producer",
 			ui: "action",
 			trigger: "action",
 			description: "Produces resources.",
 			artwork: {
 				scale: 0.8,
-				materialUid: "artwork:producer",
+				materialUid: U.producerMaterial,
 			},
 
 			production: {
 				lines: [
 					{
-						uid: "line:produce",
+						uid: U.line,
 						title: "Produce",
 						description: "Produce one resource.",
 						input: [],
@@ -97,86 +109,95 @@ const config = GameConfigSchema.parse({
 				],
 			},
 		},
-		resource: {
+		[U.resource]: {
 			ui: "detail",
 			trigger: "open",
-			...timeConditions,
-			uid: "resource",
+			...timeConditions({
+				daytime: 1011,
+				daytimeRuleSet: 1012,
+				nighttime: 1013,
+				nighttimeRuleSet: 1014,
+			}),
+			uid: U.resource,
 			title: "Resource",
 			description: "One resource.",
 			artwork: {
 				scale: 0.8,
-				materialUid: "artwork:resource",
+				materialUid: U.resourceMaterial,
 			},
 		},
 	},
 });
 
-describe("readRuntimeItemPrimaryActionFx", () => {
-	it("admits the sole Action recipe and leaves a non-producing Item unchanged", () => {
-		const item = config.items.producer;
-		if (item === undefined) throw new Error("Expected Common fixture.");
+describe("C++ Item primary Action", () => {
+	it("admits the sole Action recipe and leaves a non-producing Item unchanged", async () => {
+		const item = config.items[U.producer]!;
 		for (const active of [
 			false,
 			true,
 		]) {
-			const result = Effect.runSync(
-				Effect.gen(function* () {
-					const started = yield* startFx();
-					const owner = started.items.find(({ item }) => item.uid === "producer");
-					if (owner === undefined) throw new Error("Missing Common owner.");
-					const action = yield* readRuntimeItemPrimaryActionFx({
-						item: owner,
-						runtime: started,
-					});
-					const admission = yield* Effect.result(
-						startActionLineFx({
-							ownerItemId: owner.id,
-						}),
-					);
-					return {
-						action,
-						admission,
-						before: started,
-						after: yield* readRuntimeFx(),
-					};
-				}).pipe(
-					useGameFx({
-						config: GameConfigSchema.parse({
-							...config,
-							items: {
-								...config.items,
-								producer: {
-									...timeConditions,
-									...item,
-									trigger: active ? "action" : "open",
-									ui: active ? "action" : "detail",
-									production: active ? item.production : undefined,
+			const authored = GameConfigSchema.parse({
+				...config,
+				items: {
+					...config.items,
+					[U.producer]: {
+						...item,
+						trigger: active ? "action" : "open",
+						ui: active ? "action" : "detail",
+						production: active ? item.production : undefined,
+					},
+				},
+			});
+			await Effect.runPromise(
+				Effect.scoped(
+					Effect.gen(function* () {
+						const fixture = yield* createDropFixtureFx(authored),
+							before = fixture.readCheckpointFn(),
+							owner = before.state.items.find(
+								({ itemUid }) => itemUid === U.producer,
+							)!;
+						fixture.controlFn("view.set", {
+							viewRevision: 1,
+							boardObservationRevision: null,
+							detail: {
+								watchId: 1,
+								target: {
+									kind: "instance",
+									itemId: owner.id,
 								},
 							},
-						}),
+						});
+						const projection = fixture.viewFn().detail?.actionLine;
+						expect(
+							fixture.resultFn(
+								fixture.commandFn({
+									op: "ui.item.activate",
+									payload: {
+										origin: {
+											kind: "tool",
+										},
+										item: semanticReferenceFn(owner),
+									},
+								}),
+							),
+						).toBe(active ? "accepted" : "open-detail");
+						if (active) {
+							expect(projection).toMatchObject({
+								productionUid: U.line,
+								playReady: true,
+							});
+							expect(fixture.readCheckpointFn().state.jobs).toMatchObject([
+								{
+									productionUid: U.line,
+								},
+							]);
+						} else {
+							expect(projection).toBeNull();
+							expect(fixture.readCheckpointFn()).toEqual(before);
+						}
 					}),
 				),
 			);
-			if (active) {
-				expect(result.action).toEqual({
-					kind: "start-action-line",
-					canStart: true,
-				});
-				expect(Result.isSuccess(result.admission)).toBe(true);
-				expect(result.after.jobs).toHaveLength(1);
-				expect(result.after.jobs[0]?.productionUid).toBe("line:produce");
-			} else {
-				expect(result.action).toEqual({
-					kind: "none",
-				});
-				expect(Result.isFailure(result.admission)).toBe(true);
-				if (Result.isFailure(result.admission))
-					expect(result.admission.failure).toMatchObject({
-						_tag: "ActionLineUnavailableError",
-					});
-				expect(result.after).toEqual(result.before);
-			}
 		}
 	});
 });

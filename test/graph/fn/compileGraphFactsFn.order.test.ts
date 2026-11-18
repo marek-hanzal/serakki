@@ -10,14 +10,15 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 	const facts = compileGraphFactsFn(
 		prepareGameConfigFn(
 			configFn({
-				A: itemFn("A", {
+				101: itemFn(101, {
+					title: "A",
 					interactions: [
 						{
-							uid: "interaction",
+							uid: 4991,
 							on: "apply",
 							selector: {
 								type: "item",
-								itemUid: "B",
+								itemUid: 102,
 							},
 							receiver: InteractionBranchSchema.parse({
 								type: "roll-set",
@@ -34,16 +35,16 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 														target: {
 															type: "self",
 														},
-														productionUid: "slow",
+														productionUid: 528,
 													},
 													{
 														type: "order",
 														target: {
 															type: "query",
-															itemUid: "B",
+															itemUid: 102,
 															distance: "near",
 														},
-														productionUid: "fast",
+														productionUid: 516,
 													},
 												],
 											},
@@ -54,13 +55,17 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 						},
 					],
 				}),
-				B: itemFn("B", {
+				102: itemFn(102, {
+					title: "B",
 					production: {
 						lines: [
-							"slow",
-							"fast",
+							528,
+							516,
 						].map((uid) => ({
-							...lineFn("recipe"),
+							...lineFn(524, {
+								title: "recipe",
+								description: "recipe",
+							}),
 							uid,
 							runtimeMs: 100,
 						})),
@@ -82,16 +87,16 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 		})),
 	).toEqual([
 		{
-			from: "item:A",
-			to: "item:B",
-			uid: "slow",
-			source: "items.A.interactions.0.receiver.sets.0.roll.0.outcome.0.productionUid",
+			from: "item:101",
+			to: "item:102",
+			uid: 528,
+			source: "items.101.interactions.0.receiver.sets.0.roll.0.outcome.0.productionUid",
 		},
 		{
-			from: "item:A",
-			to: "item:B",
-			uid: "fast",
-			source: "items.A.interactions.0.receiver.sets.0.roll.0.outcome.1.productionUid",
+			from: "item:101",
+			to: "item:102",
+			uid: 516,
+			source: "items.101.interactions.0.receiver.sets.0.roll.0.outcome.1.productionUid",
 		},
 	]);
 	const index = compileGraphOperationIndexFn(facts);
@@ -142,12 +147,12 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 		]),
 	).toEqual([
 		[
-			"slow",
+			528,
 			"self",
 			undefined,
 		],
 		[
-			"fast",
+			516,
 			"query",
 			"near",
 		],

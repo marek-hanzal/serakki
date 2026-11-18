@@ -6,7 +6,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { forceDeleteFx } from "~/item-authoring/fx/forceDeleteFx";
 
-const readItemTitleFn = (project: ProjectPayloadSchema.Type, itemUid: string) =>
+const readItemTitleFn = (project: ProjectPayloadSchema.Type, itemUid: number) =>
 	project.config.itemById.get(itemUid)?.title || itemUid;
 
 const ForceDeleteImpactList = ({
@@ -75,7 +75,7 @@ export const DeleteDialog = ({
 		dataUi="StudioItemDeleteDialog"
 		error={error}
 		force={force}
-		name={item.title || item.uid}
+		name={item.title || String(item.uid)}
 		onCancelFn={onCancelFn}
 		onConfirmFn={onConfirmFn}
 		pending={pending}

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { SoundVolumeSchema } from "~/application-settings/schema/SoundVolumeSchema";
 import { CheatAvailabilitySchema } from "~/application-settings/schema/CheatAvailabilitySchema";
 import { AppearanceAccentSchema } from "~/application-settings/schema/AppearanceAccentSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { CursorSizeSchema } from "~/application-settings/schema/CursorSizeSchema";
 import { CursorSize } from "~/application-settings/constant/CursorSize";
 import { GraphicsSettingsSchema } from "~/application-settings/schema/GraphicsSettingsSchema";
@@ -18,7 +18,7 @@ export const PreferencesSchema = z.strictObject({
 	}),
 	cheats: CheatAvailabilitySchema,
 	accent: AppearanceAccentSchema,
-	lastPackageId: IdSchema.nullable(),
+	lastPackageId: OpaqueIdSchema.nullable(),
 	language: GameLanguageSchema.default("en"),
 	cursorSize: CursorSizeSchema.default(CursorSize.default),
 	tutorialSeen: z.boolean().default(false),

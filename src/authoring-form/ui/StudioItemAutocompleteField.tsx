@@ -15,11 +15,12 @@ export const StudioItemAutocompleteField = ({
 	description,
 	label,
 }: StudioItemAutocompleteFieldProps) => {
-	const field = StudioFormContexts.useFieldContext<string>();
+	const field = StudioFormContexts.useFieldContext<number>();
 	const error = readStudioFieldErrorFn(field.state.meta.errors);
 	const { items, options, searchFn } = useStudioItemSearchOptions();
 	return (
 		<StudioSearchCombobox
+			onClearFn={() => field.handleChange(0)}
 			displaySelectedLabel
 			label={label}
 			description={description}

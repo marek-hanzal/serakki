@@ -16,7 +16,7 @@ it("keeps authored Atmosphere values on one line and exposes real page calls", a
 	const { config, resources } = studioTestPayload;
 	const original = config.atmospheres[0];
 	const title = "Audit Default\n- Phantom [atmosphere:phantom] · fixed\nNext page: 2\nDetails";
-	const secondUid = "atmosphere:second\u2028id";
+	const secondUid = 6001;
 	const project = await Effect.runPromise(
 		repository.createProjectFx({
 			config: {
@@ -29,7 +29,7 @@ it("keeps authored Atmosphere values on one line and exposes real page calls", a
 					{
 						...original,
 						uid: secondUid,
-						title: "Audit Additional",
+						title: "Audit Additional atmosphere:second\u2028id",
 					},
 				],
 			},
@@ -59,7 +59,7 @@ it("keeps authored Atmosphere values on one line and exposes real page calls", a
 	const single = await read({
 		name,
 		arguments: {
-			query: original.uid,
+			query: String(original.uid),
 			limit: 1,
 		},
 	});
@@ -89,7 +89,7 @@ it("keeps authored Atmosphere values on one line and exposes real page calls", a
 	expect(opened.isError).not.toBe(true);
 	expect(opened.content[0]).toMatchObject({
 		type: "text",
-		text: expect.stringContaining(original.uid),
+		text: expect.stringContaining(String(original.uid)),
 	});
 
 	const filters = {
@@ -147,7 +147,7 @@ it("keeps authored Atmosphere values on one line and exposes real page calls", a
 		]),
 	);
 	expect(second.structured).not.toHaveProperty("continue");
-	expect(first.text + second.text).toContain('["atmosphere:second\\u2028id"]');
+	expect(first.text + second.text).toContain(`[${secondUid}]`);
 	if (
 		!isMatching(
 			{

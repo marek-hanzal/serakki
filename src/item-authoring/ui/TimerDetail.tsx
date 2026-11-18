@@ -12,7 +12,7 @@ export const TimerDetail = ({
 	selectedUid,
 }: {
 	readonly item: ItemSchema.Type;
-	readonly selectedUid?: string;
+	readonly selectedUid?: number;
 }) => {
 	const timers = item.interval ?? [];
 	if (!timers.length)

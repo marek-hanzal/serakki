@@ -1,20 +1,15 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
-import { useGameFx } from "~test/support/useGameFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import { attemptOutcomePlanFx } from "~/outcome/fx/attemptOutcomePlanFx";
-
-it("uses the timer attempt's Board origin when its owner did not exist in the ambient snapshot", () => {
+import { createDropFixtureFx } from "~test/item-interaction/support/dropItemFixture";
+it("uses the timer attempt's Board origin when its owner did not exist in the earlier snapshot", async () => {
 	const config = createJobTestConfig();
 	config.spaces = [
 		...config.spaces,
 		{
-			atmosphereUid: "atmosphere:default",
-			uid: "empty",
+			atmosphereUid: U.atmosphere,
+			uid: 601,
 			mask: [],
 			title: "Empty",
 			width: 2,
@@ -23,7 +18,7 @@ it("uses the timer attempt's Board origin when its owner did not exist in the am
 		},
 	];
 	const line = createLine({
-		uid: "expiry",
+		uid: 602,
 		outcome: {
 			type: "roll-set",
 			sets: [
@@ -36,7 +31,7 @@ it("uses the timer attempt's Board origin when its owner did not exist in the am
 							outcome: [
 								{
 									type: "space-reset",
-									spaceUid: "empty",
+									spaceUid: 601,
 								},
 							],
 						},
@@ -45,10 +40,10 @@ it("uses the timer attempt's Board origin when its owner did not exist in the am
 			],
 		},
 	});
-	config.items.forge.interval = [
-		...(config.items.forge.interval ?? []).filter((timer) => timer.uid !== "phase"),
+	config.items[U.forge].interval = [
+		...(config.items[U.forge].interval ?? []).filter((timer) => timer.uid !== 603),
 		{
-			uid: "phase",
+			uid: 603,
 			intervalMs: 100,
 			...(line.outcome ?? {
 				type: "sequence",
@@ -56,34 +51,38 @@ it("uses the timer attempt's Board origin when its owner did not exist in the am
 			}),
 		},
 	];
-	Effect.runSync(
-		Effect.gen(function* () {
-			const earlier = yield* readRuntimeFx();
-			const owner = yield* prepareJobLineFx();
-			const runtime = yield* readRuntimeFx();
-			expect(earlier.items).toEqual([]);
-			expect(runtime.items.some(({ id }) => id === owner.id)).toBe(true);
-			const attempted = yield* attemptOutcomePlanFx({
-				definitions: owner.item,
-				subject: owner,
-				outcome: owner.item.interval!.find(({ uid }) => uid === "phase")!,
-				origin: owner.location,
-				runtime,
-				randomSeed: "entry-ancestry",
-			}).pipe(
-				Effect.provideService(RuntimeFx, {
-					read: Effect.succeed(earlier),
-				}),
-			);
-			expect(attempted.runtime.items).toEqual([]);
-			expect(attempted.runtime.spaceUidByInstance).toEqual({
-				[readSpaceInstanceIdFn({
-					spaceUid: "home",
-				})]: "empty",
-			});
-		}).pipe(
-			useGameFx({
-				config,
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const fixture = yield* createDropFixtureFx(config),
+					earlier = fixture.readCheckpointFn();
+				expect(earlier.state.items).toEqual([]);
+				const owner = fixture.spawnFn(U.forge, 0);
+				for (let i = 0; i < 6; i++)
+					fixture.spawnFn(U.water, 1 + (i % 3), Math.floor(i / 3));
+				fixture.spawnFn(U.tool, 4, 1);
+				fixture.spawnFn(U.tool, 0, 1);
+				expect(
+					fixture.readCheckpointFn().state.items.some(({ id }) => id === owner.id),
+				).toBe(true);
+				fixture.resultFn(
+					fixture.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}),
+				);
+				const after = fixture.readCheckpointFn();
+				expect(after.state.items).toEqual([]);
+				expect(after.state.spaces).toEqual([
+					{
+						id: owner.location.space,
+						ownerId: 0,
+						creatingDef: U.home,
+						activeDef: 601,
+					},
+				]);
 			}),
 		),
 	);

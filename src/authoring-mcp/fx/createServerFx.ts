@@ -1,3 +1,6 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
+import { EngineImage } from "~/engine-worker/service/EngineImage";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { ProjectDataResourcesSchema } from "~/project-authoring/schema/ProjectDataResourcesSchema";
 import { formatBoardCommandResponseFn } from "~/authoring-mcp/fn/formatBoardCommandResponseFn";
 import { RuntimeInspectionInputSchema } from "~/studio-board/schema/RuntimeInspectionInputSchema";
@@ -106,7 +109,9 @@ const ArtworkPreviewInputSchema = z
 const DeleteResourceInputSchema = z
 	.object({
 		resourceUid: IdSchema.describe("Exact Artwork, Image, Music or SFX resource UID."),
-		token: IdSchema.describe("Copy the token from the preceding authoring read or receipt."),
+		token: OpaqueIdSchema.describe(
+			"Copy the token from the preceding authoring read or receipt.",
+		),
 	})
 	.strict()
 	.meta({
@@ -120,7 +125,9 @@ const DeleteResourcesInputSchema = z
 		resourceUids: ProjectDataResourcesSchema.shape.resourceUids.describe(
 			"1–4096 distinct exact resource UIDs; discover unused Artwork with artwork_collection({filter: 'unused'}).",
 		),
-		token: IdSchema.describe("Copy the token from the preceding authoring read or receipt."),
+		token: OpaqueIdSchema.describe(
+			"Copy the token from the preceding authoring read or receipt.",
+		),
 	})
 	.strict()
 	.meta({
@@ -140,7 +147,9 @@ const RenameArtworkInputSchema = z
 	.object({
 		artworkId: IdSchema.describe("The exact Artwork UID returned by artwork_collection."),
 		title: ResourceMetadataSchema.shape.title,
-		token: IdSchema.describe("Copy the token from the preceding authoring read or receipt."),
+		token: OpaqueIdSchema.describe(
+			"Copy the token from the preceding authoring read or receipt.",
+		),
 	})
 	.strict()
 	.meta({
@@ -151,7 +160,7 @@ const RenameArtworkInputSchema = z
 
 const BoardSnapshotInputSchema = z
 	.object({
-		space: IdSchema.optional(),
+		space: RuntimeIdSchema.optional(),
 	})
 	.strict()
 	.meta({
@@ -169,7 +178,7 @@ const RuntimeSnapshotInputSchema = RuntimeInspectionInputSchema.meta({
 
 const LineStatusInputSchema = z
 	.object({
-		ownerItemId: IdSchema.describe(
+		ownerItemId: RuntimeIdSchema.describe(
 			"The exact live owner item instance ID from a Board or Runtime snapshot.",
 		),
 	})
@@ -347,7 +356,7 @@ const readItemFx = Effect.fn("readMcpItemFx")(function* (
 	project: ProjectPayloadSchema.Type & {
 		readonly token: string;
 	},
-	itemUid: string,
+	itemUid: number,
 	format: "text" | "json",
 ) {
 	const item = project.config.itemById.get(itemUid);
@@ -355,7 +364,7 @@ const readItemFx = Effect.fn("readMcpItemFx")(function* (
 	const items = Array.from(project.config.itemById.values()).sort((left, right) =>
 		Order.String(left.title, right.title),
 	);
-	const suggestions = searchFn(items, itemUid)
+	const suggestions = searchFn(items, String(itemUid))
 		.slice(0, 3)
 		.map(({ title, uid }) => ({
 			uid,
@@ -471,7 +480,7 @@ const readItemDetailResultFx = Effect.fn("readItemDetailResultFx")(
 		project: ProjectPayloadSchema.Type & {
 			readonly token: string;
 		},
-		itemUid: string,
+		itemUid: number,
 	) =>
 		Effect.gen(function* () {
 			const item = yield* readItemFx(project, itemUid, "text");
@@ -517,7 +526,7 @@ const readItemJsonFx = Effect.fn("readItemJsonFx")(
 		project: ProjectPayloadSchema.Type & {
 			readonly token: string;
 		},
-		itemUid: string,
+		itemUid: number,
 		fields?: readonly (keyof ItemSchema.Type)[],
 	) =>
 		Effect.gen(function* () {
@@ -547,7 +556,7 @@ const readItemsJsonFn = (
 	project: ProjectPayloadSchema.Type & {
 		readonly token: string;
 	},
-	itemUids: ReadonlyArray<string>,
+	itemUids: ReadonlyArray<number>,
 ) => {
 	const uniqueItemUids = [
 		...new Set(itemUids),
@@ -634,7 +643,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 		readonly registerBuildEvidenceFx: createMcpEvidenceFx.Output["registerFx"];
 		readonly readPreviewFx: (
 			projectId: string,
-			artworkId: string,
+			artworkId: number,
 		) => Effect.Effect<readArtworkPreviewFx.Result, unknown, never>;
 		readonly readAtlasFx: (
 			projectId: string,
@@ -656,6 +665,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 		Effect.gen(function* () {
 			// SDK callbacks retain this listener's canonical repository and construction host;
 			// the outer callback runner still owns cancellation and close settlement.
+			const image = yield* EngineImage;
 			const callbackContext = Context.add(
 				yield* Effect.context<never>(),
 				ProjectRepository,
@@ -1683,7 +1693,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									repository,
 									runToolFn,
 									server,
-								}),
+								}).pipe(Effect.provideService(EngineImage, image)),
 							);
 							yield* validationReports.registerFx(server);
 							yield* boardEvidence.registerFx(server);
@@ -2060,7 +2070,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 												token,
 												(projectId) => readPreviewFx(projectId, artworkId),
 												{
-													query: artworkId,
+													query: String(artworkId),
 												},
 											),
 										);

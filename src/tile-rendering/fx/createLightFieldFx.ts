@@ -46,7 +46,6 @@ import {
 	wgslFn,
 } from "three/tsl";
 import type { LightSourceIndex } from "~/tile-rendering/type/LightSourceIndex";
-import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
 import type { PointLight } from "~/lighting/type/PointLight";
 import type { ShadowOffsetSchema } from "~/lighting/schema/ShadowOffsetSchema";
@@ -59,7 +58,7 @@ import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
 export namespace createLightFieldFx {
 	export interface Caster {
 		readonly key: object;
-		readonly ownerId: IdSchema.Type;
+		readonly ownerId: string;
 		readonly x: number;
 		readonly y: number;
 		readonly size: number;
@@ -104,7 +103,7 @@ const equalValuesFn = (left: readonly unknown[], right: readonly unknown[]) =>
 
 type CoverageKey = readonly [
 	sourceGeometryVersion: number,
-	ownerId: IdSchema.Type | undefined,
+	ownerId: string | undefined,
 	casterVersion: number,
 	fillVersion: number,
 	...policy: unknown[],
@@ -430,7 +429,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 		readonly y: number;
 		readonly sourceFillVersion: number;
 		readonly illumination: AtmosphereLighting;
-		readonly fills: ReadonlyMap<IdSchema.Type, number>;
+		readonly fills: ReadonlyMap<string, number>;
 	}[] = [];
 	let previousGround: Float32Array | undefined;
 	let sourceVersion = 0;

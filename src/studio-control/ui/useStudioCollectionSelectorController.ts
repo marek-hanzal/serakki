@@ -13,13 +13,13 @@ export namespace useStudioCollectionSelectorController {
 		readonly count: number;
 		readonly itemLabelFn: (index: number) => string;
 		readonly itemMetaFn?: (index: number) => string | undefined;
-		readonly itemRelatedSearchTermsFn?: (index: number) => ReadonlyArray<string>;
-		readonly itemSearchTermsFn?: (index: number) => ReadonlyArray<string>;
+		readonly itemRelatedSearchTermsFn?: (index: number) => ReadonlyArray<string | number>;
+		readonly itemSearchTermsFn?: (index: number) => ReadonlyArray<string | number>;
 		readonly initialSelectedIndex?: number;
 		readonly selectedIndex?: number;
-		readonly onAddFn?: () => void;
+		readonly onAddFn?: () => void | boolean | Promise<boolean>;
 		readonly addOptions?: readonly ActionMenuOption[];
-		readonly onDuplicateFn?: (activeIndex: number) => void;
+		readonly onDuplicateFn?: (activeIndex: number) => void | boolean | Promise<boolean>;
 		readonly onRemoveFn?: (activeIndex: number) => void;
 		/** The caller may also remove an explicitly configured empty collection. */
 		readonly onRemoveEmptyFn?: () => void;
@@ -35,20 +35,20 @@ export namespace useStudioCollectionSelectorController {
 		readonly rowKeys: readonly number[];
 		readonly moveFn: (direction: -1 | 1) => void;
 		readonly moveIndexFn: (from: number, to: number) => void;
-		readonly duplicateIndexFn: (index: number) => void;
+		readonly duplicateIndexFn: (index: number) => boolean | Promise<boolean>;
 		readonly removeIndexFn: (index: number) => void;
 		readonly navigationRef: RefObject<HTMLElement | null>;
 		readonly searchOptions: readonly StudioSearchOption[];
 		readonly appendOptions: readonly ActionMenuOption[] | undefined;
 		readonly selectIndexFn: (index: number) => void;
-		readonly addFn: () => void;
-		readonly duplicateFn: () => void;
+		readonly addFn: () => boolean | Promise<boolean>;
+		readonly duplicateFn: () => boolean | Promise<boolean>;
 		readonly removeFn: () => void;
 		readonly removeAvailable: boolean;
 	}
 }
 
-/** Owns selection intent; collection data and synchronous mutations remain with the caller. */
+/** Owns selection intent; the caller admits mutations before their new row becomes selected. */
 export const useStudioCollectionSelectorController = ({
 	count,
 	itemLabelFn,
@@ -97,14 +97,18 @@ export const useStudioCollectionSelectorController = ({
 		});
 	}
 	const appendRowFn = (index: number) => {
-		setRowsFn((current) => ({
-			keys: [
-				...current.keys.slice(0, index),
-				current.nextKey,
-				...current.keys.slice(index),
-			],
-			nextKey: current.nextKey + 1,
-		}));
+		setRowsFn((current) => {
+			// A synchronous external store may already have padded the appended row.
+			const keys = current.keys.slice(0, count);
+			return {
+				keys: [
+					...keys.slice(0, index),
+					current.nextKey,
+					...keys.slice(index),
+				],
+				nextKey: current.nextKey + 1,
+			};
+		});
 	};
 	const lastFocusAttempt = useRef<number | undefined>(undefined);
 	const controlled = selectedIndex !== undefined;
@@ -196,33 +200,40 @@ export const useStudioCollectionSelectorController = ({
 			};
 		},
 	);
+	const insertFn = (
+		index: number,
+		result: void | boolean | Promise<boolean>,
+		duplicate = false,
+	) => {
+		const acceptFn = (accepted: boolean | void) => {
+			if (accepted === false) return false;
+			appendRowFn(index);
+			if (duplicate) {
+				setSelectionFn((current) => ({
+					index,
+					key: current.key + 1,
+				}));
+				onSelectedIndexChangeFn?.(index);
+			} else selectIndexFn(index);
+			return true;
+		};
+		return result instanceof Promise ? result.then(acceptFn) : acceptFn(result);
+	};
 	const appendOptionFn = (option: ActionMenuOption): ActionMenuOption => ({
 		...option,
-		onSelectFn: () => {
-			appendRowFn(count);
-			option.onSelectFn();
-			selectIndexFn(count);
-		},
+		onSelectFn: () => insertFn(count, option.onSelectFn()),
 	});
 	const appendOptions = addOptions?.map(appendOptionFn);
 	const addFn = () => {
-		if (onAddFn === undefined) return;
-		appendRowFn(count);
-		onAddFn();
-		selectIndexFn(count);
+		if (onAddFn === undefined) return false;
+		return insertFn(count, onAddFn());
 	};
 	const duplicateIndexFn = (index: number) => {
-		if (onDuplicateFn === undefined) return;
-		appendRowFn(index + 1);
-		onDuplicateFn(index);
-		setSelectionFn((current) => ({
-			index: index + 1,
-			key: current.key + 1,
-		}));
-		onSelectedIndexChangeFn?.(index + 1);
+		if (onDuplicateFn === undefined) return false;
+		return insertFn(index + 1, onDuplicateFn(index), true);
 	};
 	const duplicateFn = () => {
-		if (activeIndex !== undefined) duplicateIndexFn(activeIndex);
+		return activeIndex === undefined ? false : duplicateIndexFn(activeIndex);
 	};
 	const removeIndexFn = (index: number) => {
 		if (onRemoveFn === undefined || activeIndex === undefined || removeDisabledFn?.(index))

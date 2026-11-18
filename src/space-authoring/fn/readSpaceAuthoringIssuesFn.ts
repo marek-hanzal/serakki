@@ -1,3 +1,4 @@
+import { compileSpaceTopologyFn } from "~/space/fn/compileSpaceTopologyFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
@@ -11,18 +12,22 @@ export const readSpaceAuthoringIssuesFn = (
 ): StudioFormValidationIssue[] => {
 	const existingIndex = config.spaces.findIndex(({ uid }) => uid === space.uid);
 	const index = existingIndex === -1 ? config.spaces.length : existingIndex;
+	const preparedSpace = {
+		...space,
+		topology: compileSpaceTopologyFn(space),
+	};
 	const candidate = {
 		...config,
 		spaces:
 			existingIndex === -1
 				? [
 						...config.spaces,
-						space,
+						preparedSpace,
 					]
-				: config.spaces.map((entry) => (entry.uid === space.uid ? space : entry)),
+				: config.spaces.map((entry) => (entry.uid === space.uid ? preparedSpace : entry)),
 	};
 	const provenance = {
-		itemSourceById: new Map<string, string>(),
+		itemSourceById: new Map<number, string>(),
 	};
 	const issues: StudioFormValidationIssue[] = [];
 	for (const diagnostic of validateConfigReferencesFn({

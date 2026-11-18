@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { useMotionValue, useTransform, type MotionValue } from "motion/react";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 export namespace useItemDetailLayoutController {
 	export interface Props {
-		readonly firstLineUid?: string;
+		readonly firstLineUid?: IdSchema.Type;
 	}
 
 	export interface Output {
@@ -52,7 +53,7 @@ export const useItemDetailLayoutController = ({
 		const header = host?.querySelector<HTMLElement>('[data-ui="ItemDetailHeader"]');
 		if (!host || !panel || !info || !header) return;
 		const firstLine = Array.from(host.querySelectorAll<HTMLElement>("[data-line-uid]")).find(
-			(line) => line.dataset.lineUid === firstLineUid,
+			(line) => firstLineUid !== undefined && line.dataset.lineUid === String(firstLineUid),
 		);
 		const footer = host.querySelector<HTMLElement>('[data-ui="ItemLinesEnd"]');
 		let reserved = -1;

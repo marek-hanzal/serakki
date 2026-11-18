@@ -1,7 +1,5 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { createFileRoute } from "@tanstack/react-router";
-import { Result } from "effect";
-import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
-import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 
 /** The native route owns exact Group identity encoding for all of its detail descendants. */
 export const createStudioProjectIdGroupsGroupUidRouteFn = (
@@ -12,13 +10,10 @@ export const createStudioProjectIdGroupsGroupUidRouteFn = (
 	createFileRoute(routeId)({
 		params: {
 			parse: ({ groupUid }) => ({
-				groupUid: Result.getOrThrowWith(
-					decodeRouteIdFn(groupUid),
-					(message) => new Error(message),
-				),
+				groupUid: IdKeySchema.parse(groupUid),
 			}),
 			stringify: ({ groupUid }) => ({
-				groupUid: encodeRouteIdFn(groupUid),
+				groupUid: String(groupUid),
 			}),
 		},
 	});

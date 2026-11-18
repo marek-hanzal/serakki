@@ -14,10 +14,10 @@ const createLocaleFn = (
 	live: ReadonlyMap<string, string>,
 ): PackTranslationLookup => {
 	const game: FieldTranslations = {};
-	const items = new Map<string, FieldTranslations>();
-	const lines = new Map<string, FieldTranslations>();
-	const hints = new Map<string, Map<string, Map<string, string>>>();
-	const counters = new Map<string, string>();
+	const items = new Map<number, FieldTranslations>();
+	const lines = new Map<number, FieldTranslations>();
+	const hints = new Map<number, Map<number, Map<string, string>>>();
+	const counters = new Map<number, string>();
 	for (const entry of config.translations?.[language] ?? []) {
 		if (
 			entry.translation.trim().length === 0 ||
@@ -58,7 +58,7 @@ const createLocaleFn = (
 				(target) => {
 					const { conditionUid } = target;
 					const owner =
-						hints.get(target.ownerItemUid) ?? new Map<string, Map<string, string>>();
+						hints.get(target.ownerItemUid) ?? new Map<number, Map<string, string>>();
 					const translated = owner.get(conditionUid) ?? new Map<string, string>();
 					translated.set(entry.value, entry.translation);
 					owner.set(conditionUid, translated);

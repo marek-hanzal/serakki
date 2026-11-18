@@ -14,7 +14,7 @@ import type { OutcomeProjection } from "~/outcome/type/OutcomeProjection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 
-type ItemTitles = ReadonlyMap<string, Pick<ItemSchema.Type, "title" | "production">>;
+type ItemTitles = ReadonlyMap<number, Pick<ItemSchema.Type, "title" | "production">>;
 type AtmosphereTitles = readonly Pick<AtmosphereSchema.Type, "uid" | "title">[];
 
 const projectOutcomeFn = (
@@ -23,7 +23,7 @@ const projectOutcomeFn = (
 	groups: readonly GroupSchema.Type[],
 	spaces: readonly SpaceSchema.Type[] = [],
 	playlists?: MusicSchema.Type["playlists"],
-	ownerItemUid?: string,
+	ownerItemUid?: number,
 	atmospheres?: AtmosphereTitles,
 	counters: readonly CounterSchema.Type[] = [],
 ):
@@ -130,7 +130,7 @@ const projectOutcomeFn = (
 			},
 			(outcome) => ({
 				type: outcome.type,
-				title: items.get(outcome.itemUid)?.title ?? outcome.itemUid,
+				title: items.get(outcome.itemUid)?.title ?? String(outcome.itemUid),
 				available: outcome.available,
 			}),
 		)
@@ -257,7 +257,7 @@ export const projectAuthoredOutcomeFn = (
 	groups: readonly GroupSchema.Type[],
 	spaces: readonly SpaceSchema.Type[] = [],
 	playlists?: MusicSchema.Type["playlists"],
-	ownerItemUid?: string,
+	ownerItemUid?: number,
 	atmospheres?: AtmosphereTitles,
 	counters: readonly CounterSchema.Type[] = [],
 ): readonly OutcomeProjection.Set<OutcomeProjection.AuthoredItem>[] =>
@@ -265,7 +265,7 @@ export const projectAuthoredOutcomeFn = (
 		...match(set)
 			.with(
 				{
-					available: P.string,
+					available: P.number,
 				},
 				({ available }) => ({
 					available,

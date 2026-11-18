@@ -1,3 +1,4 @@
+import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 // @vitest-environment jsdom
 import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
@@ -131,7 +132,7 @@ it("drains admitted artwork commit and publication before hard Refresh", async (
 	const Probe = () => {
 		controller = useStudioVisualEditController({
 			type: "artwork",
-			resourceUid: "item-water",
+			resourceUid: StudioTestUids.waterArtwork,
 			filter: "all",
 			query: "",
 		});

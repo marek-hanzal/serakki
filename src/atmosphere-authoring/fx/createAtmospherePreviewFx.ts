@@ -1,3 +1,4 @@
+import { compileSpaceTopologyFn } from "~/space/fn/compileSpaceTopologyFn";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { tileArtworkGroundAnchor } from "~/tile-rendering/constant/tileArtworkGroundAnchor";
 import { tileArtworkScale } from "~/tile-rendering/constant/tileArtworkScale";
@@ -55,6 +56,12 @@ export namespace createAtmospherePreviewFx {
 		readonly setCursorTimeFx: (time: number) => Effect.Effect<void>;
 	}
 }
+
+// Authored preview geometry is prepared at frame admission, before native drawing.
+const prepareGeometryFn = (geometry: SpaceGeometry): SpaceGeometry.Prepared => ({
+	...geometry,
+	topology: compileSpaceTopologyFn(geometry),
+});
 
 const minimumItemSpan = 1.35;
 
@@ -183,6 +190,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 	const scope = yield* Scope.make();
 	let closed = false;
 	let generation = 0;
+	let nextActorSlot = 0;
 	const closeFx = Effect.sync(() => {
 		closed = true;
 		generation++;
@@ -233,7 +241,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			),
 		);
 
-		const sampleGeometry: SpaceGeometry = {
+		const sampleGeometry = prepareGeometryFn({
 			width: layout.columns,
 			height: layout.rows,
 			mask:
@@ -242,7 +250,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 							sampleCenter,
 						]
 					: [],
-		};
+		});
 		let geometry = sampleGeometry;
 		yield* drawMaskFx({
 			mesh: ground,
@@ -352,16 +360,16 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 		const createFaceFx = (
 			visual: createAtmospherePreviewFx.Item,
 			position: PositionSchema.Type,
-			index: number,
-			generation: number,
 			layout: SurfaceLayout,
 		) =>
 			Effect.gen(function* () {
 				const item: TileActorItem = {
 					...visual,
-					id: `preview:${generation}:${index}`,
+					id: ++nextActorSlot,
+					// Private preview has no authored Item and never enters gameplay.
+					itemUid: 0,
 					location: {
-						space: "atmosphere-preview",
+						space: 0,
 						position,
 					},
 					running: false,
@@ -408,7 +416,8 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			Effect.gen(function* () {
 				if (closed) return;
 				const ownGeneration = ++generation;
-				const nextGeometry = frame.space ?? sampleGeometry;
+				const nextGeometry =
+					frame.space === undefined ? sampleGeometry : prepareGeometryFn(frame.space);
 				const nextLayout =
 					frame.space === undefined
 						? sampleLayout
@@ -429,7 +438,7 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 									: sampleBoardPositions[index]);
 							return item === undefined || position === undefined
 								? Effect.succeed(undefined)
-								: createFaceFx(item, position, index, ownGeneration, nextLayout);
+								: createFaceFx(item, position, nextLayout);
 						}).pipe(Scope.provide(incoming));
 						// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One accepted frame owns geometry, actors, lighting and palette; each guard protects a distinct part of the publication.
 						const publishFrameFx = Effect.gen(function* () {

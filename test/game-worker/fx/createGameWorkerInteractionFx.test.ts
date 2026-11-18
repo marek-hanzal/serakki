@@ -1,563 +1,564 @@
-import { Effect, Exit, Scope } from "effect";
-import { describe, expect, it } from "vitest";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import { createTestGameSession } from "~test/support/createTestGameSession";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { timeConditions } from "~test/condition/support/timeConditions";
+import { Effect } from "effect";
+import { expect, it } from "vitest";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
-import { createGameWorkerInteractionFx } from "~/game-worker/fx/createGameWorkerInteractionFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
-import { relocateBoardItemFx } from "~/item-placement/fx/relocateBoardItemFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { startFx } from "~/game-start/fx/startFx";
-
-const locationFn = (x: number) => ({
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
-	position: {
-		x,
+import { createTestEngineExecutionFx } from "~test/engine-worker/support/createTestEngineExecutionFx";
+import { createSessionOpenFn } from "~test/game-session/fx/createGameSession.test/fixture";
+import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
+const fixtureFx = Effect.fn(function* (
+	source: GameConfigSchema.Type = createJobTestConfig(),
+	simpleMode = false,
+) {
+	const config = structuredClone(source),
+		home = config.spaces.find(({ uid }) => uid === U.home);
+	if (home === undefined) throw new Error("Worker interaction fixture lost its source Board.");
+	home.board.unshift({
+		itemUid: U.water,
+		x: 0,
 		y: 0,
-	},
-});
-const fixtureFn = async (source = createJobTestConfig()) => {
-	const config = prepareGameConfigFn(source);
-	const session = await createTestGameSession({
-		config,
-		startPaused: true,
 	});
-	await Effect.runPromise(session.runFx(startFx()));
+	const open = createSessionOpenFn(config);
+	const execution = yield* createTestEngineExecutionFx({
+		sessionId: "interaction-test",
+		open: {
+			...open,
+			preferences: {
+				...open.preferences,
+				simpleMode,
+			},
+		},
+		isSavingEnabledFn: () => false,
+		writeSaveFx: () => Effect.die(new Error("Interaction fixture must not save.")),
+	});
+	execution.setSelectionFn({
+		viewRevision: 1,
+		boardObservationRevision: 1,
+		detail: null,
+	});
+	const commandFx = (operation: GameWorkerExecution.Operation) =>
+		execution.executeFx(
+			operation,
+			{
+				manual: true,
+				ephemeral: true,
+			},
+			() => true,
+		);
+	const checkpointFx = execution.captureDiagnosticsFx.pipe(
+		Effect.map(({ checkpoint }) => checkpoint),
+	);
+	const initial = yield* checkpointFx;
+	const sourceItem = initial.state.items.find(
+		({ itemUid, location }) => itemUid === U.water && location.position.x === 0,
+	);
+	if (sourceItem === undefined) throw new Error("Worker interaction fixture lost its source.");
+	const sourceFx = checkpointFx.pipe(
+		Effect.map(({ state }) => {
+			const item = state.items.find(({ itemUid }) => itemUid === U.water);
+			if (item === undefined) throw new Error("Worker interaction source is absent.");
+			return {
+				itemId: item.id,
+				itemUid: item.itemUid,
+				location: item.location,
+			};
+		}),
+	);
+	const beginFx = Effect.fn(function* (
+		interactionId: number,
+		supplied?: GameWorkerProtocolSchema.InteractionStart["source"],
+	) {
+		const reply = yield* commandFx({
+			op: "interaction.start",
+			payload: {
+				interactionId,
+				origin: {
+					kind: "tool",
+				},
+				source: supplied ?? (yield* sourceFx),
+			},
+		});
+		if (reply.op !== "interaction.start")
+			throw new Error("Worker interaction returned a different operation.");
+		return reply.value.accepted;
+	});
+	const executeFx = Effect.fn(function* (payload: GameWorkerProtocolSchema.InteractionExecution) {
+		const reply = yield* commandFx({
+			op: "interaction.execute",
+			payload,
+		});
+		if (reply.op !== "interaction.execute")
+			throw new Error("Worker interaction returned a different operation.");
+		return reply.value;
+	});
+	const cancelFx = (interactionId: number) =>
+		commandFx({
+			op: "interaction.cancel",
+			payload: {
+				interactionId,
+			},
+		});
+	const viewFx = execution
+		.readProjectionFx(null)
+		.pipe(Effect.map((projection) => projection?.view.interaction ?? null));
+	const locationFn = (x: number, space = sourceItem.location.space) => ({
+		space,
+		position: {
+			x,
+			y: 0,
+		},
+	});
+	return {
+		execution,
+		commandFx,
+		checkpointFx,
+		initial,
+		sourceItem,
+		sourceFx,
+		beginFx,
+		executeFx,
+		cancelFx,
+		viewFx,
+		locationFn,
+	};
+});
+it("retires an active gesture after fatal gameplay admission closes without blocking disposal", async () => {
 	await Effect.runPromise(
-		session.runFx(
-			spawnItemFx({
-				id: "source",
-				itemUid: "water",
-				location: locationFn(0),
+		Effect.scoped(
+			Effect.gen(function* () {
+				const f = yield* fixtureFx();
+				expect(yield* f.beginFx(1)).toBe(true);
+				f.execution.freezeFn("presentation", new Error("Retire the gesture"));
+				yield* f.execution.quiesceFx;
+				expect(yield* f.viewFx).toBeNull();
+				expect((yield* f.checkpointFx).state.items[0]?.itemHoldId).toBeUndefined();
+				const sequence = f.execution.readSnapshotFn().sequence;
+				yield* f.execution.closeFx("discard");
+				yield* f.execution.closeFx("discard");
+				expect(f.execution.readSnapshotFn().sequence).toBe(sequence);
 			}),
 		),
 	);
-	const scope = Effect.runSync(Scope.make());
-	const failures: unknown[] = [];
-	let simpleMode = false;
-	const interaction = await Effect.runPromise(
-		createGameWorkerInteractionFx({
-			readSimpleModeFn: () => simpleMode,
-			session,
-			config,
-			dirtyFn: () => undefined,
-			failFn: (cause) => failures.push(cause),
-		}).pipe(Scope.provide(scope)),
-	);
-	const sourceFn = () => {
-		const source = session.getSnapshotFn().items.find(({ id }) => id === "source");
-		if (source === undefined) throw new Error("Missing source.");
-		return {
-			itemId: source.id,
-			itemUid: source.item.uid,
-			location: source.location,
-		};
-	};
-	const beginFn = (interactionId: number, itemUid = sourceFn().itemUid) =>
-		Effect.runPromise(
-			interaction.startFx(
-				{
-					interactionId,
-					origin: {
-						kind: "tool",
-					},
-					source: {
-						...sourceFn(),
-						itemUid,
-					},
-				},
-				() => true,
-			),
-		);
-	const reviseFn = (x?: number, itemUid?: string) =>
-		Effect.runPromise(
-			session.runFx(
-				modifyRuntimeFx((runtime) =>
-					Effect.gen(function* () {
-						const replacement =
-							itemUid === undefined ? undefined : config.itemById.get(itemUid);
-						if (itemUid !== undefined && replacement === undefined)
-							throw new Error("Missing replacement definition.");
-						const items = yield* Effect.forEach(runtime.items, (item) =>
-							item.id === "source"
-								? reviseRuntimeItemFx({
-										item: {
-											...item,
-											...(replacement === undefined
-												? {}
-												: {
-														item: replacement,
-													}),
-											...(x === undefined
-												? {}
-												: {
-														location: locationFn(x),
-													}),
-										},
-									})
-								: Effect.succeed(item),
-						);
-						return [
-							undefined,
-							{
-								...runtime,
-								items,
-							},
-						] as const;
-					}),
-				),
-			),
-		);
-	return {
-		setSimpleModeFn: (enabled: boolean) => {
-			simpleMode = enabled;
+});
+it("resolves candidates and direct intent in the source Space independently of the displayed Board", async () => {
+	const base = createJobTestConfig();
+	const config = GameConfigSchema.parse({
+		...base,
+		start: {
+			...base.start,
+			currentSpaceUid: U.remote,
+			initialSpaceUids: [
+				U.home,
+				U.remote,
+				U.initial,
+			],
 		},
-		session,
-		interaction,
-		failures,
-		sourceFn,
-		beginFn,
-		reviseFn,
-		disposeFn: async () => {
-			await Effect.runPromise(interaction.closeFx);
-			await Effect.runPromise(Scope.close(scope, Exit.void));
-			await Effect.runPromise(session.disposeWithoutSaveFx);
+		items: {
+			...base.items,
+			[U.water]: {
+				...base.items[U.water],
+				interactions: [
+					{
+						uid: 1101,
+						on: "apply",
+						selector: {
+							type: "item",
+							itemUid: U.tool,
+						},
+					},
+				],
+			},
+			[U.forge]: {
+				...base.items[U.forge],
+				interactions: [
+					{
+						uid: 1102,
+						on: "apply",
+						selector: {
+							type: "item",
+							itemUid: U.water,
+						},
+					},
+					{
+						uid: 1103,
+						on: "receive",
+						selector: {
+							type: "item",
+							itemUid: U.water,
+						},
+					},
+				],
+			},
+			14: {
+				...base.items[U.tool],
+				...timeConditions({
+					daytime: 1031,
+					daytimeRuleSet: 1032,
+					nighttime: 1033,
+					nighttimeRuleSet: 1034,
+				}),
+				uid: 14,
+				interactions: [
+					{
+						uid: 1104,
+						on: "receive",
+						selector: {
+							type: "item",
+							itemUid: U.forge,
+						},
+					},
+				],
+			},
 		},
-	};
-};
-
-describe("Worker item interaction ownership", () => {
-	it("retires an active gesture after fatal gameplay admission closes without blocking disposal", async () => {
-		const fixture = await fixtureFn();
-		try {
-			expect(await fixture.beginFn(1)).toBe(true);
-			fixture.session.failStopFn("presentation", new Error("Retire the gesture"));
-			await Effect.runPromise(fixture.session.awaitFatalQuiescenceFx);
-			await Effect.runPromise(fixture.interaction.closeFx);
-			expect(fixture.interaction.captureViewFn()).toBeNull();
-			expect(fixture.failures).toEqual([]);
-		} finally {
-			await fixture.disposeFn();
-		}
 	});
-	it("resolves candidates and direct intent in the source Space independently of the displayed Board", async () => {
-		const base = createJobTestConfig();
-		const fixture = await fixtureFn(
-			GameConfigSchema.parse({
-				...base,
-				start: {
-					...base.start,
-					currentSpaceUid: "remote",
-					initialSpaceUids: [
-						"home",
-						"remote",
-						"initial",
-					],
-				},
-				items: {
-					...base.items,
-					water: {
-						...base.items.water,
-						interactions: [
-							{
-								uid: "apply:tool",
-								on: "apply",
-								selector: {
-									type: "item",
-									itemUid: "tool",
-								},
-							},
-						],
-					},
-					forge: {
-						...base.items.forge,
-						interactions: [
-							{
-								uid: "apply:water",
-								on: "apply",
-								selector: {
-									type: "item",
-									itemUid: "water",
-								},
-							},
-							{
-								uid: "receive:water",
-								on: "receive",
-								selector: {
-									type: "item",
-									itemUid: "water",
-								},
-							},
-						],
-					},
-					unmatched: {
-						...base.items.tool,
-						uid: "unmatched",
-						interactions: [
-							{
-								uid: "receive:forge",
-								on: "receive",
-								selector: {
-									type: "item",
-									itemUid: "forge",
-								},
-							},
-						],
-					},
-				},
-			}),
-		);
-		try {
-			const readViewFn = () =>
-				Effect.runPromise(
-					fixture.interaction.readViewFx(
-						fixture.session.getSnapshotFn(),
-						fixture.interaction.captureViewFn(),
-					),
-				);
-			for (const [index, itemUid] of [
-				"tool",
-				"forge",
-				"unmatched",
-			].entries())
-				await Effect.runPromise(
-					fixture.session.runFx(
-						spawnItemFx({
-							id: itemUid,
-							itemUid,
-							location: locationFn(index + 1),
-						}),
-					),
-				);
-			await Effect.runPromise(
-				fixture.session.runFx(
-					spawnItemFx({
-						id: "offscreen-tool",
-						itemUid: "tool",
-						location: {
-							...locationFn(0),
-							space: readSpaceInstanceIdFn({
-								spaceUid: "remote",
-							}),
-						},
-					}),
-				),
-			);
-			fixture.setSimpleModeFn(true);
-			expect(await fixture.beginFn(1)).toBe(true);
-			const held = fixture.session
-				.getSnapshotFn()
-				.items.find(({ id }) => id === "source")?.itemHoldId;
-			expect(held).toEqual(expect.any(String));
-			await Effect.runPromise(
-				fixture.session.runFx(
-					modifyRuntimeFx((runtime) =>
-						Effect.succeed([
-							undefined,
-							{
-								...runtime,
-								currentSpace: readSpaceInstanceIdFn({
-									spaceUid: "initial",
-								}),
-							},
-						] as const),
-					),
-				),
-			);
-			fixture.interaction.followFn(fixture.session.getSnapshotFn());
-			const target = fixture.session
-				.getSnapshotFn()
-				.items.find((item) => item.id === "forge");
-			if (target === undefined) throw new Error("Missing Receive target.");
-			fixture.interaction.setTargetFn({
-				interactionId: 1,
-				targetRevision: 1,
-				target: {
-					kind: "slot",
-					location: target.location,
-					occupant: {
-						itemId: target.id,
-						itemUid: target.item.uid,
-					},
-				},
-			});
-			const view = await readViewFn();
-			expect(GameViewSchema.shape.interaction.parse(structuredClone(view))).toMatchObject({
-				state: "active",
-				preview: {
-					kind: "interaction",
-				},
-				assistance: {
-					enabled: true,
-					candidateItemIds: [
-						"tool",
-						"forge",
-					],
-				},
-			});
-			await Effect.runPromise(
-				fixture.session.runFx(
-					modifyRuntimeFx((runtime) =>
-						relocateBoardItemFx({
-							runtime,
-							itemId: "tool",
-							originItemId: "tool",
-							origin: {
-								...locationFn(1),
-								space: readSpaceInstanceIdFn({
-									spaceUid: "remote",
-								}),
-							},
-						}).pipe(
-							Effect.map(
-								(moved) =>
-									[
-										undefined,
-										moved.runtime,
-										moved.events,
-									] as const,
-							),
-						),
-					),
-				),
-			);
-			expect(await readViewFn()).toMatchObject({
-				state: "active",
-				assistance: {
-					enabled: true,
-					candidateItemIds: [
-						"forge",
-					],
-				},
-			});
-			await Effect.runPromise(fixture.interaction.cancelFx(1));
-			expect(
-				await Effect.runPromise(
-					fixture.interaction.startFx(
-						{
-							interactionId: 2,
-							origin: {
-								kind: "tool",
-							},
-							source: {
-								itemId: target.id,
-								itemUid: target.item.uid,
-								location: target.location,
-							},
-						},
-						() => true,
-					),
-				),
-			).toBe(true);
-			expect(await readViewFn()).toMatchObject({
-				state: "active",
-				sourceItemId: "forge",
-				assistance: {
-					enabled: true,
-					candidateItemIds: [
-						"source",
-						"unmatched",
-					],
-				},
-			});
-			await Effect.runPromise(fixture.interaction.cancelFx(2));
-			expect(
-				await Effect.runPromise(
-					fixture.interaction.executeFx(
-						{
-							kind: "semantic",
-							origin: {
-								kind: "tool",
-							},
-							source: fixture.sourceFn(),
-							target: {
-								kind: "slot",
-								location: locationFn(4),
-								occupant: null,
-							},
-						},
-						() => true,
-					),
-				),
-			).toMatchObject({
-				kind: "move",
-			});
-			expect(fixture.sourceFn().location).toEqual(locationFn(4));
-			expect(
-				fixture.session.getSnapshotFn().items.find(({ id }) => id === "source")?.itemHoldId,
-			).toBeUndefined();
-			expect(await readViewFn()).toBeNull();
-		} finally {
-			await fixture.disposeFn();
-		}
-	});
-	it("requires the exact Item definition, tolerates stationary revision changes, and settles rejected and accepted drops", async () => {
-		const fixture = await fixtureFn();
-		try {
-			expect(await fixture.beginFn(1, "stale")).toBe(false);
-			expect(fixture.session.getSnapshotFn().items[0].itemHoldId).toBeUndefined();
-			expect(await fixture.beginFn(2)).toBe(true);
-			const held = fixture.session.getSnapshotFn().items[0].itemHoldId;
-			expect(held).toEqual(expect.any(String));
-			const oldRevision = fixture.session.getSnapshotFn().items[0].revision;
-			await fixture.reviseFn();
-			fixture.interaction.followFn(fixture.session.getSnapshotFn());
-			expect(fixture.session.getSnapshotFn().items[0].revision).not.toBe(oldRevision);
-			expect(
-				await Effect.runPromise(
-					fixture.interaction.executeFx(
-						{
-							kind: "active",
-							interactionId: 2,
-							target: {
-								kind: "slot",
-								location: locationFn(1),
-								occupant: null,
-							},
-						},
-						() => true,
-					),
-				),
-			).toMatchObject({
-				kind: "move",
-			});
-			expect(fixture.sourceFn().location).toEqual(locationFn(1));
-			expect(fixture.session.getSnapshotFn().items[0].itemHoldId).toBeUndefined();
-			const movedSequence = fixture.session.getTransitionSnapshotFn().sequence;
-			await Effect.runPromise(fixture.interaction.cancelFx(2));
-			expect(fixture.session.getTransitionSnapshotFn().sequence).toBe(movedSequence);
-			expect(await fixture.beginFn(3)).toBe(true);
-			expect(
-				await Effect.runPromise(
-					fixture.interaction.executeFx(
-						{
-							kind: "active",
-							interactionId: 3,
-							target: {
-								kind: "slot",
-								location: locationFn(100),
-								occupant: null,
-							},
-						},
-						() => true,
-					),
-				),
-			).toMatchObject({
-				kind: "reject",
-				reason: "invalid-target",
-			});
-			expect(fixture.session.getSnapshotFn().items[0].itemHoldId).toBeUndefined();
-			expect(fixture.failures).toEqual([]);
-		} finally {
-			await fixture.disposeFn();
-		}
-	});
-
-	it.each([
+	const home = config.spaces.find(({ uid }) => uid === U.home),
+		remote = config.spaces.find(({ uid }) => uid === U.remote);
+	if (home === undefined || remote === undefined)
+		throw new Error("Worker interaction fixture lost its Boards.");
+	home.board = [
 		{
+			itemUid: U.tool,
+			x: 1,
+			y: 0,
+		},
+		{
+			itemUid: U.forge,
 			x: 2,
-			itemUid: undefined,
-			reason: "source-moved",
+			y: 0,
 		},
 		{
-			x: undefined,
-			itemUid: "tool",
-			reason: "source-unavailable",
+			itemUid: 14,
+			x: 3,
+			y: 0,
 		},
-	])(
-		"invalidates same-ID change $reason, ignores retired messages, and closes the successor hold exactly once",
-		async ({ x, itemUid, reason }) => {
-			const fixture = await fixtureFn();
-			try {
-				expect(await fixture.beginFn(1)).toBe(true);
-				await fixture.reviseFn(x, itemUid);
-				fixture.interaction.followFn(fixture.session.getSnapshotFn());
-				expect(
-					await Effect.runPromise(
-						fixture.interaction.readViewFx(
-							fixture.session.getSnapshotFn(),
-							fixture.interaction.captureViewFn(),
-						),
+	];
+	remote.board = [
+		{
+			itemUid: U.tool,
+			x: 0,
+			y: 0,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const f = yield* fixtureFx(config, true);
+				const tool = f.initial.state.items.find(
+					({ itemUid, location }) =>
+						itemUid === U.tool && location.space === f.sourceItem.location.space,
+				);
+				const target = f.initial.state.items.find(({ itemUid }) => itemUid === U.forge),
+					unmatched = f.initial.state.items.find(({ itemUid }) => itemUid === 14);
+				const remote = f.initial.state.spaces.find(
+						({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.remote,
 					),
-				).toMatchObject({
+					viewed = f.initial.state.spaces.find(
+						({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.initial,
+					);
+				if (
+					tool === undefined ||
+					target === undefined ||
+					unmatched === undefined ||
+					remote === undefined ||
+					viewed === undefined
+				)
+					throw new Error("Worker interaction fixture lost its candidates.");
+				expect(yield* f.beginFx(1)).toBe(true);
+				const hold = (yield* f.checkpointFx).state.items.find(
+					({ id }) => id === f.sourceItem.id,
+				)?.itemHoldId;
+				expect(hold).toEqual(expect.any(Number));
+				yield* f.commandFx({
+					op: "studio.showSpace",
+					payload: {
+						space: viewed.id,
+					},
+				});
+				f.execution.setInteractionTargetFn({
 					interactionId: 1,
-					state: "invalidated",
-					reason,
-				});
-				await Effect.runPromise(fixture.interaction.closeFx);
-				expect(fixture.session.getSnapshotFn().items[0].itemHoldId).toBeUndefined();
-				expect(await fixture.beginFn(2)).toBe(true);
-				const hold = fixture.session.getSnapshotFn().items[0].itemHoldId;
-				await Effect.runPromise(fixture.interaction.cancelFx(1));
-				fixture.interaction.setTargetFn({
-					interactionId: 2,
-					targetRevision: 3,
+					targetRevision: 1,
 					target: {
 						kind: "slot",
-						location: locationFn(3),
-						occupant: null,
+						location: target.location,
+						occupant: {
+							itemId: target.id,
+							itemUid: target.itemUid,
+						},
 					},
 				});
-				fixture.interaction.setTargetFn({
-					interactionId: 2,
-					targetRevision: 2,
-					target: null,
-				});
-				expect(
-					await Effect.runPromise(
-						fixture.interaction.readViewFx(
-							fixture.session.getSnapshotFn(),
-							fixture.interaction.captureViewFn(),
-						),
-					),
-				).toMatchObject({
-					interactionId: 2,
-					targetRevision: 3,
+				expect(yield* f.viewFx).toMatchObject({
+					state: "active",
 					preview: {
-						kind: "move",
+						kind: "interaction",
+					},
+					assistance: {
+						enabled: true,
+						candidateItemIds: [
+							tool.id,
+							target.id,
+						],
 					},
 				});
-				fixture.interaction.setTargetFn({
-					interactionId: 2,
-					targetRevision: 4,
-					target: null,
-				});
-				fixture.interaction.setTargetFn({
-					interactionId: 2,
-					targetRevision: 3,
-					target: {
-						kind: "slot",
-						location: locationFn(3),
-						occupant: null,
+				yield* f.commandFx({
+					op: "studio.relocateItem",
+					payload: {
+						itemId: tool.id,
+						location: f.locationFn(1, remote.id),
 					},
 				});
+				expect(yield* f.viewFx).toMatchObject({
+					state: "active",
+					assistance: {
+						enabled: true,
+						candidateItemIds: [
+							target.id,
+						],
+					},
+				});
+				yield* f.cancelFx(1);
 				expect(
-					await Effect.runPromise(
-						fixture.interaction.readViewFx(
-							fixture.session.getSnapshotFn(),
-							fixture.interaction.captureViewFn(),
-						),
-					),
-				).toMatchObject({
-					targetRevision: 4,
-					preview: null,
+					yield* f.beginFx(2, {
+						itemId: target.id,
+						itemUid: target.itemUid,
+						location: target.location,
+					}),
+				).toBe(true);
+				expect(yield* f.viewFx).toMatchObject({
+					state: "active",
+					sourceItemId: target.id,
+					assistance: {
+						enabled: true,
+						candidateItemIds: [
+							f.sourceItem.id,
+							unmatched.id,
+						],
+					},
 				});
-				expect(fixture.session.getSnapshotFn().items[0].itemHoldId).toBe(hold);
-				const before = fixture.session.getTransitionSnapshotFn().sequence;
-				await Effect.runPromise(fixture.interaction.closeFx);
-				await Effect.runPromise(fixture.interaction.closeFx);
-				expect(fixture.session.getTransitionSnapshotFn().sequence).toBe(before + 1);
-				expect(fixture.session.getSnapshotFn().items[0].itemHoldId).toBeUndefined();
-				expect(fixture.failures).toEqual([]);
-			} finally {
-				await fixture.disposeFn();
-			}
-		},
+				yield* f.cancelFx(2);
+				expect(
+					yield* f.executeFx({
+						kind: "semantic",
+						origin: {
+							kind: "tool",
+						},
+						source: yield* f.sourceFx,
+						target: {
+							kind: "slot",
+							location: f.locationFn(4),
+							occupant: null,
+						},
+					}),
+				).toMatchObject({
+					kind: "move",
+				});
+				expect((yield* f.sourceFx).location).toEqual(f.locationFn(4));
+				expect(
+					(yield* f.checkpointFx).state.items.find(({ id }) => id === f.sourceItem.id)
+						?.itemHoldId,
+				).toBeUndefined();
+				expect(yield* f.viewFx).toBeNull();
+			}),
+		),
 	);
 });
+it("requires the exact Item definition, tolerates stationary revision changes, and settles rejected and accepted drops", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const f = yield* fixtureFx(),
+					source = yield* f.sourceFx;
+				expect(
+					yield* f.beginFx(1, {
+						...source,
+						itemUid: 99,
+					}),
+				).toBe(false);
+				expect((yield* f.checkpointFx).state.items[0]?.itemHoldId).toBeUndefined();
+				const revision = f.sourceItem.revision;
+				yield* f.commandFx({
+					op: "studio.relocateItem",
+					payload: {
+						itemId: source.itemId,
+						location: source.location,
+					},
+				});
+				expect(
+					(yield* f.checkpointFx).state.items.find(({ id }) => id === source.itemId)
+						?.revision,
+				).not.toBe(revision);
+				expect(yield* f.beginFx(2, source)).toBe(true);
+				expect((yield* f.checkpointFx).state.items[0]?.itemHoldId).toEqual(
+					expect.any(Number),
+				);
+				expect(
+					yield* f.executeFx({
+						kind: "active",
+						interactionId: 2,
+						target: {
+							kind: "slot",
+							location: f.locationFn(1),
+							occupant: null,
+						},
+					}),
+				).toMatchObject({
+					kind: "move",
+				});
+				expect((yield* f.sourceFx).location).toEqual(f.locationFn(1));
+				expect((yield* f.checkpointFx).state.items[0]?.itemHoldId).toBeUndefined();
+				const sequence = f.execution.readSnapshotFn().sequence;
+				yield* f.cancelFx(2);
+				expect(f.execution.readSnapshotFn().sequence).toBe(sequence);
+				expect(yield* f.beginFx(3)).toBe(true);
+				expect(
+					yield* f.executeFx({
+						kind: "active",
+						interactionId: 3,
+						target: {
+							kind: "slot",
+							location: f.locationFn(100),
+							occupant: null,
+						},
+					}),
+				).toMatchObject({
+					kind: "reject",
+					reason: "invalid-target",
+				});
+				expect((yield* f.checkpointFx).state.items[0]?.itemHoldId).toBeUndefined();
+				for (let y = 0; y < 2; y++)
+					for (let x = 0; x < 5; x++)
+						if (x !== 1 || y !== 0)
+							yield* f.commandFx({
+								op: "cheat.spawnItem",
+								payload: {
+									itemUid: U.tool,
+									origin: {
+										space: source.location.space,
+										position: {
+											x,
+											y,
+										},
+									},
+								},
+							});
+				const full = yield* f.checkpointFx;
+				expect(full.state.items).toHaveLength(10);
+				expect(yield* f.beginFx(4)).toBe(true);
+				const held = yield* f.checkpointFx;
+				expect(held.state.items).toHaveLength(10);
+				expect(held.state.items.map(({ location }) => location)).toEqual(
+					full.state.items.map(({ location }) => location),
+				);
+				expect(
+					(yield* f.execution.readProjectionFx(null))?.view.board?.actors,
+				).toHaveLength(10);
+				yield* f.cancelFx(4);
+				expect(
+					(yield* f.checkpointFx).state.items.find(({ id }) => id === source.itemId)
+						?.itemHoldId,
+				).toBeUndefined();
+				expect(f.execution.readSnapshotFn().fatal).toBeNull();
+			}),
+		),
+	);
+});
+it.each([
+	"source-moved",
+	"source-unavailable",
+] as const)(
+	"rejects a stale source intent (%s), ignores retired messages, and closes the successor hold exactly once",
+	async (reason) => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const f = yield* fixtureFx(),
+						stale = yield* f.sourceFx;
+					if (reason === "source-moved") {
+						yield* f.commandFx({
+							op: "studio.relocateItem",
+							payload: {
+								itemId: stale.itemId,
+								location: f.locationFn(2),
+							},
+						});
+						expect(yield* f.beginFx(1, stale)).toBe(false);
+					} else {
+						expect(yield* f.beginFx(1)).toBe(true);
+						yield* f.commandFx({
+							op: "studio.resetSpace",
+							payload: {
+								space: stale.location.space,
+								spaceUid: U.home,
+							},
+						});
+						expect(yield* f.viewFx).toMatchObject({
+							interactionId: 1,
+							state: "invalidated",
+							reason: "source-unavailable",
+						});
+						expect((yield* f.sourceFx).itemId).not.toBe(stale.itemId);
+						yield* f.cancelFx(1);
+					}
+					expect(yield* f.beginFx(2)).toBe(true);
+					const source = yield* f.sourceFx,
+						hold = (yield* f.checkpointFx).state.items.find(
+							({ id }) => id === source.itemId,
+						)?.itemHoldId;
+					expect(hold).toEqual(expect.any(Number));
+					yield* f.cancelFx(1);
+					const target = {
+						kind: "slot" as const,
+						location: f.locationFn(3),
+						occupant: null,
+					};
+					f.execution.setInteractionTargetFn({
+						interactionId: 2,
+						targetRevision: 3,
+						target,
+					});
+					f.execution.setInteractionTargetFn({
+						interactionId: 2,
+						targetRevision: 2,
+						target: null,
+					});
+					expect(yield* f.viewFx).toMatchObject({
+						interactionId: 2,
+						targetRevision: 3,
+						preview: {
+							kind: "move",
+						},
+					});
+					f.execution.setInteractionTargetFn({
+						interactionId: 2,
+						targetRevision: 4,
+						target: null,
+					});
+					f.execution.setInteractionTargetFn({
+						interactionId: 2,
+						targetRevision: 3,
+						target,
+					});
+					expect(yield* f.viewFx).toMatchObject({
+						targetRevision: 4,
+						preview: null,
+					});
+					expect(
+						(yield* f.checkpointFx).state.items.find(({ id }) => id === source.itemId)
+							?.itemHoldId,
+					).toBe(hold);
+					const before = f.execution.readSnapshotFn().sequence;
+					yield* f.cancelFx(2);
+					yield* f.cancelFx(2);
+					expect(f.execution.readSnapshotFn().sequence).toBe(before + 1);
+					expect(
+						(yield* f.checkpointFx).state.items.find(({ id }) => id === source.itemId)
+							?.itemHoldId,
+					).toBeUndefined();
+					yield* f.execution.closeFx("discard");
+					yield* f.execution.closeFx("discard");
+					expect(f.execution.readSnapshotFn().sequence).toBe(before + 1);
+				}),
+			),
+		);
+	},
+);

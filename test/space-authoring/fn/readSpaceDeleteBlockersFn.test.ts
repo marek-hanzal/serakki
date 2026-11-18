@@ -1,4 +1,3 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { expect, it } from "vitest";
@@ -13,7 +12,7 @@ import { studioTestConfig } from "~test/project-authoring/support/studioTestPayl
 it("blocks deleting a generated-room space referenced by Production, interaction output and receiver transport", () => {
 	const space = {
 		type: "inventory",
-		spaceUid: "interior",
+		spaceUid: 12002,
 	};
 	const outcome = OutcomePlanSchema.parse({
 		type: "roll-set",
@@ -37,19 +36,19 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 	const config = GameConfigSchema.parse({
 		...studioTestConfig,
 		items: {
-			A: {
-				...timeConditions,
+			102: {
 				...createProducerItem({
-					id: "A",
+					uid: 102,
+					lines: [],
 				}),
 				production: {
 					lines: [
 						{
 							...createLine({
-								uid: "line:production",
+								uid: 13006,
 								outcome,
 							}),
-							uid: "line:test",
+							uid: 13007,
 							runtimeMs: 0,
 							ui: "default",
 						},
@@ -57,7 +56,7 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 				},
 				interactions: [
 					{
-						uid: "interaction:80cb8a8b7408a50a86cc8549",
+						uid: 13008,
 						on: "receive" as const,
 						selector: {
 							type: "any",
@@ -98,9 +97,9 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 		},
 		spaces: [
 			{
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: 301,
 				mask: [],
-				uid: "interior",
+				uid: 12002,
 				title: "Interior",
 				width: 1,
 				height: 1,
@@ -109,18 +108,18 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 		],
 		start: {
 			time: 720,
-			currentSpaceUid: "initial",
+			currentSpaceUid: 201,
 			initialSpaceUids: [
-				"initial",
+				201,
 			],
 		},
 	});
-	const blockers = readSpaceDeleteBlockersFn(prepareGameConfigFn(config), "interior");
+	const blockers = readSpaceDeleteBlockersFn(prepareGameConfigFn(config), 12002);
 	expect(blockers.map(({ path }) => path)).toEqual(
 		expect.arrayContaining([
 			[
 				"items",
-				"A",
+				"102",
 				"production",
 				"lines",
 				0,
@@ -136,7 +135,7 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 			],
 			[
 				"items",
-				"A",
+				"102",
 				"interactions",
 				0,
 				"dragged",
@@ -151,7 +150,7 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 			],
 			[
 				"items",
-				"A",
+				"102",
 				"interactions",
 				0,
 				"receiver",

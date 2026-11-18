@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { flushMicrotasks, mountController, pointer } from "./MainDragController.test/fixture";
-
 it("retires rejected begin presentation without letting its late reply touch a successor gesture", async () => {
 	let rejectBegin: (cause: unknown) => void = () => undefined;
 	const mounted = mountController({

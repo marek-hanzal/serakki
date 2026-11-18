@@ -5,13 +5,13 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 export namespace useProjectBoardDetailController {
 	export interface Props {
 		readonly project: ProjectPayloadSchema.Type;
-		readonly initialSpace?: string;
+		readonly initialSpace?: number;
 	}
 	export interface Output {
-		readonly selectedSpace: string;
-		readonly options: readonly StudioSearchOption[];
+		readonly selectedSpace: number;
+		readonly options: readonly StudioSearchOption<number>[];
 		readonly space: SpaceSchema.Type | undefined;
-		readonly selectSpaceFn: (spaceUid: string) => void;
+		readonly selectSpaceFn: (spaceUid: number) => void;
 	}
 }
 /** Named definitions supply the preview directly; startup membership determines eager instances. */
@@ -26,7 +26,7 @@ export const useProjectBoardDetailController = ({
 	const selectedSpace = spaces.some(({ uid }) => uid === requestedSpace)
 		? requestedSpace
 		: project.config.start.currentSpaceUid;
-	const selectSpaceFn = useCallback((uid: string) => setRequestedSpaceFn(uid), []);
+	const selectSpaceFn = useCallback((uid: number) => setRequestedSpaceFn(uid), []);
 	return {
 		selectedSpace,
 		space: spaces.find(({ uid }) => uid === selectedSpace),

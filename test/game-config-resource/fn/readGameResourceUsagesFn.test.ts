@@ -1,24 +1,26 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
 import { expect, it } from "vitest";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids,
+	studioTestConfig,
+} from "~test/project-authoring/support/studioTestPayload";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 it("tracks only rendered letter images and live translations for resource deletion", () => {
 	const introduction = [
-		"![Mascot](artwork:letter%20mascot)",
+		"![Mascot](artwork:%36%31%30%31)",
 		"![Map][map] ![Map again][map]",
-		"[map]: image:letter-map",
-		"[unused]: artwork:unused",
-		"`![Example](artwork:inline-code)`",
-		"```md\n![Example](image:fenced-code)\n```",
-		"[Ordinary link](artwork:link)",
+		"[map]: image:6102",
+		"[unused]: artwork:6103",
+		"`![Example](artwork:6104)`",
+		"```md\n![Example](image:6105)\n```",
+		"[Ordinary link](artwork:6106)",
 		"Read the note[^used].",
-		"[^unused]: ![Unused footnote](image:unused-footnote)",
-		"[^used]: ![Used footnote](image:used-footnote)",
+		"[^unused]: ![Unused footnote](image:6107)",
+		"[^used]: ![Used footnote](image:6108)",
 	].join("\n\n");
 	const usages = readGameResourceUsagesFn(
 		prepareGameConfigFn({
@@ -35,7 +37,7 @@ it("tracks only rendered letter images and live translations for resource deleti
 							field: "introduction",
 						},
 						value: introduction,
-						translation: "![Česká mapa](image:czech-map)",
+						translation: "![Česká mapa](image:6109)",
 					},
 					{
 						target: {
@@ -43,7 +45,7 @@ it("tracks only rendered letter images and live translations for resource deleti
 							field: "introduction",
 						},
 						value: "Old letter",
-						translation: "![Old](image:stale-map)",
+						translation: "![Old](image:6110)",
 					},
 				],
 			},
@@ -57,19 +59,19 @@ it("tracks only rendered letter images and live translations for resource deleti
 	).toEqual([
 		[
 			"artwork",
-			"letter mascot",
+			6101,
 		],
 		[
 			"image",
-			"letter-map",
+			6102,
 		],
 		[
 			"image",
-			"used-footnote",
+			6108,
 		],
 		[
 			"image",
-			"czech-map",
+			6109,
 		],
 	]);
 	expect(usages.at(-1)?.path).toEqual([
@@ -78,19 +80,18 @@ it("tracks only rendered letter images and live translations for resource deleti
 		0,
 		"translation",
 		"image",
-		"czech-map",
+		6109,
 	]);
 });
 
 it("tracks Item description images and only current translated descriptions under their exact Item owner", () => {
-	const description = "![Map](image:description-map) ![Art](artwork:description-art)";
+	const description = "![Map](image:6111) ![Art](artwork:6112)";
 	const usages = readGameResourceUsagesFn(
 		prepareGameConfigFn({
 			...studioTestConfig,
 			items: {
-				water: {
-					...timeConditions,
-					...studioTestConfig.items.water,
+				[StudioTestUids.water]: {
+					...studioTestConfig.items[StudioTestUids.water],
 					description,
 				},
 			},
@@ -99,61 +100,61 @@ it("tracks Item description images and only current translated descriptions unde
 					{
 						target: {
 							type: "item",
-							itemUid: "water",
+							itemUid: StudioTestUids.water,
 							field: "description",
 						},
 						value: description,
-						translation: "![Mapa](image:translated-map)",
+						translation: "![Mapa](image:6113)",
 					},
 					{
 						target: {
 							type: "item",
-							itemUid: "water",
+							itemUid: StudioTestUids.water,
 							field: "description",
 						},
 						value: "Old description",
-						translation: "![Old](image:stale-map)",
+						translation: "![Old](image:6110)",
 					},
 					{
 						target: {
 							type: "item",
-							itemUid: "removed",
+							itemUid: 999999,
 							field: "description",
 						},
 						value: description,
-						translation: "![Removed](image:orphan-map)",
+						translation: "![Removed](image:6114)",
 					},
 					{
 						target: {
 							type: "item",
-							itemUid: "water",
+							itemUid: StudioTestUids.water,
 							field: "title",
 						},
-						value: studioTestConfig.items.water.title,
-						translation: "![Plain title](image:title-map)",
+						value: studioTestConfig.items[StudioTestUids.water].title,
+						translation: "![Plain title](image:6115)",
 					},
 				],
 			},
 		}),
 	).filter((usage) => usage.optional);
 	expect(usages.map(({ resourceUid }) => resourceUid)).toEqual([
-		"description-map",
-		"description-art",
-		"translated-map",
+		6111,
+		6112,
+		6113,
 	]);
 	for (const usage of usages)
 		expect(usage).toMatchObject({
 			owner: "item",
-			ownerId: "water",
-			ownerUid: "water",
+			ownerId: StudioTestUids.water,
+			ownerUid: StudioTestUids.water,
 			ownerLabel: "Water",
 		});
 	expect(usages[0]?.path).toEqual([
 		"items",
-		"water",
+		String(StudioTestUids.water),
 		"description",
 		"image",
-		"description-map",
+		6111,
 	]);
 	expect(usages[2]?.path).toEqual([
 		"translations",
@@ -161,7 +162,7 @@ it("tracks Item description images and only current translated descriptions unde
 		0,
 		"translation",
 		"image",
-		"translated-map",
+		6113,
 	]);
 });
 
@@ -170,26 +171,26 @@ it("retains every authored resource identity and field path without inventing op
 		...studioTestConfig,
 		materials: [
 			{
-				...createTestMaterial("surface:base", "base"),
+				...createTestMaterial(8001, 9001),
 				normal: {
-					artworkUid: "normal",
+					artworkUid: 9003,
 					strength: 1,
 					influence: 0.6,
 				},
 				roughness: {
-					artworkUid: "roughness",
+					artworkUid: 9004,
 					factor: 0.65,
 				},
 				metallic: {
-					artworkUid: "metallic",
+					artworkUid: 9005,
 					factor: 1,
 				},
 				specular: {
-					artworkUid: "specular",
+					artworkUid: 9006,
 					factor: 1,
 				},
 				emissive: {
-					artworkUid: "emissive",
+					artworkUid: 9007,
 					color: "#FFFFFF",
 					intensity: 2,
 					bloom: {
@@ -198,66 +199,65 @@ it("retains every authored resource identity and field path without inventing op
 					},
 				},
 			},
-			createTestMaterial("surface:overlay", "overlay"),
+			createTestMaterial(8002, 9002),
 		],
 		cursors: {
 			action: {
-				artwork: "drag-artwork",
+				artwork: 17001,
 				hotspotX: 50,
 				hotspotY: 50,
 			},
 			default: {
-				artwork: "cursor",
+				artwork: 17002,
 				hotspotX: 8,
 				hotspotY: 4,
 			},
 		},
 		resources: {
-			hero: "hero",
-			icon: "icon",
+			hero: StudioTestUids.hero,
+			icon: 16001,
 		},
 		music: {
-			defaultPlaylistUid: "start",
+			defaultPlaylistUid: 12001,
 
 			playlists: {
-				start: {
+				12001: {
 					title: "Start",
 					tracks: [
-						"theme",
+						13001,
 					],
 				},
 
-				night: {
+				12002: {
 					title: "Night",
 					tracks: [
-						"theme",
-						"night-track",
+						13001,
+						13002,
 					],
 				},
 			},
 		},
 		sfx: {
 			events: {
-				"job:started": "job-start",
-				"item-detail:opened": "detail-open",
+				"job:started": 14001,
+				"item-detail:opened": 14002,
 			},
 		},
 		items: {
-			water: {
-				...timeConditions,
-				...studioTestConfig.items.water,
+			[StudioTestUids.water]: {
+				...studioTestConfig.items[StudioTestUids.water],
 				artwork: {
-					...studioTestConfig.items.water.artwork,
-					materialUid: "surface:base",
+					...studioTestConfig.items[StudioTestUids.water].artwork,
+					materialUid: 8001,
 				},
 
 				production: {
 					lines: [
 						{
-							uid: "gather",
+							uid: 15001,
 							title: "Gather",
 							input: [],
-							artwork: "line-art",
+							artwork: 18001,
 							outcome: {
 								type: "sequence",
 								outcome: [],
@@ -281,7 +281,7 @@ it("retains every authored resource identity and field path without inventing op
 	expect(references).toEqual(
 		expect.arrayContaining([
 			[
-				"drag-artwork",
+				17001,
 				"artwork",
 				"project",
 				[
@@ -291,7 +291,7 @@ it("retains every authored resource identity and field path without inventing op
 				],
 			],
 			[
-				"cursor",
+				17002,
 				"artwork",
 				"project",
 				[
@@ -301,7 +301,7 @@ it("retains every authored resource identity and field path without inventing op
 				],
 			],
 			[
-				"hero",
+				StudioTestUids.hero,
 				"image",
 				"project",
 				[
@@ -310,7 +310,7 @@ it("retains every authored resource identity and field path without inventing op
 				],
 			],
 			[
-				"icon",
+				16001,
 				"artwork",
 				"project",
 				[
@@ -319,31 +319,31 @@ it("retains every authored resource identity and field path without inventing op
 				],
 			],
 			[
-				"theme",
+				13001,
 				"music",
 				"project",
 				[
 					"music",
 					"playlists",
-					"start",
+					"12001",
 					"tracks",
 					0,
 				],
 			],
 			[
-				"night-track",
+				13002,
 				"music",
 				"project",
 				[
 					"music",
 					"playlists",
-					"night",
+					"12002",
 					"tracks",
 					1,
 				],
 			],
 			[
-				"job-start",
+				14001,
 				"sfx",
 				"project",
 				[
@@ -353,7 +353,7 @@ it("retains every authored resource identity and field path without inventing op
 				],
 			],
 			[
-				"detail-open",
+				14002,
 				"sfx",
 				"project",
 				[
@@ -363,7 +363,7 @@ it("retains every authored resource identity and field path without inventing op
 				],
 			],
 			[
-				"base",
+				9001,
 				"artwork",
 				"project",
 				[
@@ -373,7 +373,7 @@ it("retains every authored resource identity and field path without inventing op
 				],
 			],
 			[
-				"overlay",
+				9002,
 				"artwork",
 				"project",
 				[
@@ -383,12 +383,12 @@ it("retains every authored resource identity and field path without inventing op
 				],
 			],
 			[
-				"line-art",
+				18001,
 				"artwork",
 				"item",
 				[
 					"items",
-					"water",
+					String(StudioTestUids.water),
 					"production",
 					"lines",
 					0,
@@ -398,15 +398,15 @@ it("retains every authored resource identity and field path without inventing op
 		]),
 	);
 	expect(references).toHaveLength(17);
-	for (const channel of [
-		"normal",
-		"roughness",
-		"metallic",
-		"specular",
-		"emissive",
-	]) {
+	for (const [channel, resourceUid] of Object.entries({
+		normal: 9003,
+		roughness: 9004,
+		metallic: 9005,
+		specular: 9006,
+		emissive: 9007,
+	})) {
 		expect(references).toContainEqual([
-			channel,
+			resourceUid,
 			"artwork",
 			"project",
 			[
@@ -417,12 +417,14 @@ it("retains every authored resource identity and field path without inventing op
 			],
 		]);
 	}
-	expect(usages.some(({ resourceUid }) => resourceUid.startsWith("surface:"))).toBe(false);
+	expect(usages.some(({ resourceUid }) => resourceUid === 8001 || resourceUid === 8002)).toBe(
+		false,
+	);
 	expect(usages.filter(({ owner }) => owner === "item")).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
-				ownerId: "water",
-				ownerUid: "water",
+				ownerId: StudioTestUids.water,
+				ownerUid: StudioTestUids.water,
 			}),
 		]),
 	);

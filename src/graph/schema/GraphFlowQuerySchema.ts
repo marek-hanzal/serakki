@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { GraphDiscoveryBoundsSchema } from "~/graph/schema/GraphDiscoveryBoundsSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 
 export const GraphFlowQuerySchema = GraphDiscoveryBoundsSchema.extend({
 	limit: GraphDiscoveryBoundsSchema.shape.limit.removeDefault().default(5),
-	from: IdSchema,
-	to: IdSchema,
+	from: OpaqueIdSchema,
+	to: OpaqueIdSchema,
 	operationKinds: z
 		.array(
 			z.enum([

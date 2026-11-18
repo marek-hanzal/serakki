@@ -1,5 +1,5 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 
 /** A request failure never invents step settlement or confirms a sent cancellation. */
 export const BoardCommandRequestFailureSchema = z
@@ -18,7 +18,7 @@ export const BoardCommandRequestFailureSchema = z
 			"execution",
 		]),
 		message: z.string(),
-		requestId: IdSchema.optional(),
+		requestId: OpaqueIdSchema.optional(),
 		cancellation: z.enum([
 			"not_requested",
 			"requested",

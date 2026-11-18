@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "electron-vite";
 import { nodeImageAssetsPlugin } from "./src/application-build/plugin/nodeImageAssetsPlugin.ts";
 import { nodeProjectSqlAssetsPlugin } from "./src/application-build/plugin/nodeProjectSqlAssetsPlugin.ts";
+import { nodeEngineAssetsPlugin } from "./src/application-build/plugin/nodeEngineAssetsPlugin.ts";
 
 const sourceAlias = {
 	"~": fileURLToPath(new URL("./src", import.meta.url)),
@@ -13,6 +14,7 @@ const sourceAlias = {
 export default defineConfig({
 	main: {
 		plugins: [
+			nodeEngineAssetsPlugin(),
 			nodeImageAssetsPlugin(),
 			nodeProjectSqlAssetsPlugin(),
 		],
@@ -34,7 +36,7 @@ export default defineConfig({
 				],
 				input: {
 					index: resolve("electron/main/index.ts"),
-					"rust-shadow": resolve("electron/utility/rust-shadow.ts"),
+					"game-engine": resolve("electron/utility/game-engine.ts"),
 					"cli/serakki": resolve("src/serakki-cli/serakki.ts"),
 					build: resolve("src/application-build/constant/SerakkiBuild.ts"),
 				},

@@ -12,7 +12,8 @@ import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
 const quantityFn = ({ min, max }: QuantitySchema.Type): string =>
 	min === max ? `×${min}` : `×${min}–${max}`;
-const textFn = (value: string): string => JSON.stringify(value).slice(1, -1);
+const textFn = (value: string | number): string =>
+	typeof value === "number" ? String(value) : JSON.stringify(value).slice(1, -1);
 const labelFn = (nodes: ReadonlyMap<string, GraphNode>, id: string): string => {
 	const node = nodes.get(id);
 	const identity = /^[\p{L}\p{N}_.:@/-]+$/u.test(id) ? id : JSON.stringify(id);
@@ -51,7 +52,7 @@ export const readGraphFlowEvidenceFn = (
 	scheduler?: GraphOperation,
 ): GraphFlowStep["evidence"] => {
 	const logicOwner = {
-		ownerItemUid: operation.owner.slice("item:".length),
+		ownerItemUid: Number(operation.owner.slice("item:".length)),
 	};
 	const scheduling =
 		scheduler === undefined

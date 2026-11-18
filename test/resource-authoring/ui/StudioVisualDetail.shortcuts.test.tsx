@@ -1,3 +1,4 @@
+import { VisualDetailUids } from "./StudioVisualDetail.shortcuts.test/fixture";
 // @vitest-environment jsdom
 
 import { useAtomValue } from "@effect/atom-react";
@@ -62,12 +63,14 @@ const surfaces = [
 	{
 		kind: "Artwork",
 		segment: "artwork",
-		uid: "artwork-resource-a",
+		uid: VisualDetailUids.artworkA,
+		peerUid: VisualDetailUids.artworkB,
 	},
 	{
 		kind: "Image",
 		segment: "images",
-		uid: "image-resource-a",
+		uid: VisualDetailUids.imageA,
+		peerUid: VisualDetailUids.imageB,
 	},
 ] as const;
 const pathFn = (surface: (typeof surfaces)[number]) =>
@@ -93,7 +96,7 @@ it.each([
 	});
 	const f = fixture;
 	const retainedFn = shortcutFn();
-	await f.navigateFn(path.replace("resource-a", "resource-b"));
+	await f.navigateFn(path.replace(`/${surface.uid}/`, `/${surface.peerUid}/`));
 	await f.navigateFn(path);
 	const navigate = vi.spyOn(f.router, "navigate");
 	await act(async () => retainedFn());
@@ -110,7 +113,10 @@ it.each([
 	{
 		...surfaces[0],
 		change: "UID",
-		replacement: pathFn(surfaces[0]).replace("resource-a", "resource-b"),
+		replacement: pathFn(surfaces[0]).replace(
+			`/${surfaces[0].uid}/`,
+			`/${surfaces[0].peerUid}/`,
+		),
 	},
 	{
 		...surfaces[0],
@@ -198,7 +204,7 @@ it.each([
 			shortcutFn()();
 		});
 		expect(navigate).not.toHaveBeenCalled();
-		await f.navigateFn(path.replace(surface.uid, "missing-resource"));
+		await f.navigateFn(path.replace(`/${surface.uid}/`, "/7299/"));
 		expect(f.host.querySelector("textarea")).toBeNull();
 		await f.navigateFn(path);
 		expect(f.host.querySelector("textarea")).toBeNull();

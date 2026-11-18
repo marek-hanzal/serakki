@@ -31,8 +31,8 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 		]),
 	).toEqual([
 		[
-			"item:A",
-			"item:B",
+			"item:101",
+			"item:102",
 			0,
 			0,
 			0,
@@ -40,8 +40,8 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 			0,
 		],
 		[
-			"item:A",
-			"item:B",
+			"item:101",
+			"item:102",
 			0,
 			0,
 			3,
@@ -49,8 +49,8 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 			0,
 		],
 		[
-			"item:A",
-			"item:B",
+			"item:101",
+			"item:102",
 			0,
 			1,
 			0,
@@ -58,8 +58,8 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 			1,
 		],
 		[
-			"item:A",
-			"item:B",
+			"item:101",
+			"item:102",
 			1,
 			0,
 			0,
@@ -67,8 +67,8 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 			1,
 		],
 		[
-			"item:A",
-			"item:B",
+			"item:101",
+			"item:102",
 			0,
 			0,
 			0,
@@ -88,7 +88,7 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 	});
 	const tablePath = [
 		"items",
-		"A",
+		101,
 		"production",
 		"lines",
 		0,
@@ -101,8 +101,8 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 			"outcome-set-condition",
 			readGraphLogicIdFn({
 				kind: "condition",
-				ownerItemUid: "A",
-				uid: "blocked",
+				ownerItemUid: 101,
+				uid: 2002,
 			}),
 			[
 				...tablePath,
@@ -113,8 +113,8 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 			"outcome-condition",
 			readGraphLogicIdFn({
 				kind: "condition",
-				ownerItemUid: "A",
-				uid: "hidden",
+				ownerItemUid: 101,
+				uid: 2011,
 			}),
 			[
 				...tablePath,
@@ -129,8 +129,8 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 			"outcome-condition",
 			readGraphLogicIdFn({
 				kind: "condition",
-				ownerItemUid: "A",
-				uid: "blocked",
+				ownerItemUid: 101,
+				uid: 2002,
 			}),
 			[
 				...tablePath,
@@ -154,8 +154,8 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 	expect(facts.edges).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
-				from: "item:A",
-				to: "space:T",
+				from: "item:101",
+				to: "space:201",
 				kind: "space-outcome",
 				annotations: expect.objectContaining({
 					chance: 0,
@@ -163,8 +163,8 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 				}),
 			}),
 			expect.objectContaining({
-				from: "item:A",
-				to: "space:T",
+				from: "item:101",
+				to: "space:201",
 				kind: "space-reset-outcome",
 				annotations: expect.objectContaining({
 					chance: 0,
@@ -188,7 +188,7 @@ it("retains current and startup definition references separately from repeated p
 	).toEqual([
 		[
 			"start",
-			"space:T",
+			"space:201",
 			[
 				"start",
 				"currentSpaceUid",
@@ -196,7 +196,7 @@ it("retains current and startup definition references separately from repeated p
 		],
 		[
 			"start",
-			"space:T",
+			"space:201",
 			[
 				"start",
 				"initialSpaceUids",
@@ -214,33 +214,35 @@ it("retains current and startup definition references separately from repeated p
 			]),
 	).toEqual([
 		[
-			"space:T",
-			"item:A",
+			"space:201",
+			"item:101",
 			{
 				x: 0,
 				y: 0,
 			},
 		],
 		[
-			"space:T",
-			"item:B",
+			"space:201",
+			"item:102",
 			{
 				x: 1,
 				y: 0,
 			},
 		],
 		[
-			"space:T",
-			"item:B",
+			"space:201",
+			"item:102",
 			{
 				x: 2,
 				y: 0,
 			},
 		],
 	]);
-	expect(facts.edges.some((edge) => edge.from === "item:A" && edge.to === "space:T")).toBe(true);
+	expect(facts.edges.some((edge) => edge.from === "item:101" && edge.to === "space:201")).toBe(
+		true,
+	);
 	expect(
-		facts.edges.some((edge) => edge.from === "space:T" && edge.to.startsWith("space:")),
+		facts.edges.some((edge) => edge.from === "space:201" && edge.to.startsWith("space:")),
 	).toBe(false);
 });
 
@@ -248,10 +250,13 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 	const facts = compileGraphFactsFn(
 		prepareGameConfigFn(
 			configFn({
-				A: itemFn("A", {
+				101: itemFn(101, {
+					title: "A",
 					production: {
 						lines: [
-							lineFn("L", {
+							lineFn(507, {
+								title: "L",
+								description: "L",
 								outcome: {
 									type: "roll-set",
 									sets: [
@@ -265,23 +270,23 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 															type: "space",
 															space: {
 																type: "space",
-																spaceUid: "room-7",
+																spaceUid: 209,
 															},
 														},
 														{
 															type: "space-reset",
-															spaceUid: "T",
+															spaceUid: 201,
 														},
 														{
 															type: "space",
 															space: {
 																type: "space",
-																spaceUid: "room-8",
+																spaceUid: 210,
 															},
 														},
 														{
 															type: "space-reset",
-															spaceUid: "T",
+															spaceUid: 201,
 														},
 													],
 												},
@@ -312,40 +317,43 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 		]),
 	).toEqual([
 		[
-			"item:A",
-			"space:room-7",
+			"item:101",
+			"space:209",
 			0,
 		],
 		[
-			"item:A",
-			"space:T",
+			"item:101",
+			"space:201",
 			1,
 		],
 		[
-			"item:A",
-			"space:room-8",
+			"item:101",
+			"space:210",
 			2,
 		],
 		[
-			"item:A",
-			"space:T",
+			"item:101",
+			"space:201",
 			3,
 		],
 	]);
 	expect(new Set(outputs.map((edge) => edge.id)).size).toBe(4);
-	expect(
-		facts.edges.some((edge) => edge.from === "space:room-7" || edge.from === "space:room-8"),
-	).toBe(false);
+	expect(facts.edges.some((edge) => edge.from === "space:209" || edge.from === "space:210")).toBe(
+		false,
+	);
 });
 
 it("retains an explicit Space target space without treating it as board-local", () => {
 	const facts = compileGraphFactsFn(
 		prepareGameConfigFn(
 			configFn({
-				A: itemFn("A", {
+				101: itemFn(101, {
+					title: "A",
 					production: {
 						lines: [
-							lineFn("L", {
+							lineFn(507, {
+								title: "L",
+								description: "L",
 								outcome: {
 									type: "roll-set",
 									sets: [
@@ -357,8 +365,8 @@ it("retains an explicit Space target space without treating it as board-local", 
 													outcome: [
 														{
 															type: "space-reset",
-															spaceUid: "T",
-															targetSpaceUid: "room-12",
+															spaceUid: 201,
+															targetSpaceUid: 207,
 														},
 													],
 												},
@@ -381,13 +389,13 @@ it("retains an explicit Space target space without treating it as board-local", 
 	expect(facts.edges).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
-				from: "item:A",
-				to: "space:T",
+				from: "item:101",
+				to: "space:201",
 				kind: "space-reset-outcome",
 				annotations: expect.objectContaining({
 					boardLocal: false,
 					outcome: expect.objectContaining({
-						targetSpaceUid: "room-12",
+						targetSpaceUid: 207,
 					}),
 				}),
 			}),
@@ -399,27 +407,29 @@ it("retains authored interval and termination line outcomes", () => {
 	const facts = compileGraphFactsFn(
 		prepareGameConfigFn(
 			configFn({
-				A: itemFn("A", {
+				101: itemFn(101, {
+					title: "A",
 					interval: [
 						{
-							uid: "interval",
+							uid: 801,
 							intervalMs: 100,
-							...outputFn("B"),
+							...outputFn(102),
 						},
 					],
 				}),
-				B: itemFn("B", {
+				102: itemFn(102, {
+					title: "B",
 					interval: [
 						{
-							uid: "interval",
+							uid: 821,
 							intervalMs: 100,
 							type: "sequence",
 							outcome: [],
 						},
 						{
-							uid: "phase",
+							uid: 802,
 							intervalMs: 100,
-							...(expiryLineFn("B-expiry", outputFn("A")).outcome ?? {
+							...(expiryLineFn(505, outputFn(101)).outcome ?? {
 								type: "sequence",
 								outcome: [],
 							}),
@@ -433,11 +443,11 @@ it("retains authored interval and termination line outcomes", () => {
 		expect.arrayContaining([
 			expect.objectContaining({
 				kind: "interval",
-				owner: "item:A",
+				owner: "item:101",
 			}),
 			expect.objectContaining({
 				kind: "interval",
-				owner: "item:B",
+				owner: "item:102",
 				data: expect.objectContaining({
 					intervalMs: 100,
 				}),
@@ -448,13 +458,13 @@ it("retains authored interval and termination line outcomes", () => {
 		expect.arrayContaining([
 			expect.objectContaining({
 				kind: "interval-item-outcome",
-				from: "item:A",
-				to: "item:B",
+				from: "item:101",
+				to: "item:102",
 			}),
 			expect.objectContaining({
 				kind: "interval-item-outcome",
-				from: "item:B",
-				to: "item:A",
+				from: "item:102",
+				to: "item:101",
 			}),
 		]),
 	);
@@ -462,10 +472,13 @@ it("retains authored interval and termination line outcomes", () => {
 
 it("preserves Previous Space as a dynamic destination with separate outcome and transport provenance", () => {
 	const config = configFn({
-		A: itemFn("A", {
+		101: itemFn(101, {
+			title: "A",
 			production: {
 				lines: [
-					lineFn("return", {
+					lineFn(526, {
+						title: "return",
+						description: "return",
 						outcome: {
 							type: "roll-set",
 							sets: [
@@ -495,7 +508,7 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 			},
 			interactions: [
 				{
-					uid: "interaction:cff0c07d4c12c9a73c9f0c14",
+					uid: 4007,
 					on: "receive" as const,
 					selector: {
 						type: "any",
@@ -538,7 +551,7 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 	]);
 	expect(edges.find(({ kind }) => kind === "space-outcome")?.source).toEqual([
 		"items",
-		"A",
+		101,
 		"production",
 		"lines",
 		0,
@@ -553,7 +566,7 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 	]);
 	expect(edges.find(({ kind }) => kind === "item-space")?.source).toEqual([
 		"items",
-		"A",
+		101,
 		"interactions",
 		0,
 		"dragged",

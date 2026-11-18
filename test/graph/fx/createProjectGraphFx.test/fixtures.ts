@@ -1,14 +1,13 @@
-import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 export const projectFn = (
 	links: readonly (readonly [
-		string,
-		string,
+		number,
+		number,
 	])[],
-	extra: readonly string[] = [],
+	extra: readonly number[] = [],
 ): ProjectPayloadSchema.Type => {
 	const ids = [
 		...new Set([
@@ -16,19 +15,25 @@ export const projectFn = (
 			...extra,
 		]),
 	];
+	let nextInteractionUid = 10000;
+	for (const uid of ids) nextInteractionUid = Math.max(nextInteractionUid, uid);
 	const config = GameConfigSchema.parse({
 		groups: [],
 		counters: [],
 		materials: [
-			"art",
-		].map((uid) => createTestMaterial(uid, uid)),
+			{
+				uid: 1,
+				title: "Art",
+				artworkUid: 4,
+			},
+		],
 		atmospheres: [
 			{
 				lighting: {
 					shadowCapacity: 1,
 					phases: [],
 				},
-				uid: "atmosphere:default",
+				uid: 2,
 				title: "Default",
 			},
 		],
@@ -42,21 +47,21 @@ export const projectFn = (
 			},
 		},
 		resources: {
-			hero: "hero",
+			hero: 5,
 		},
 		start: {
 			time: 720,
-			currentSpaceUid: "home",
+			currentSpaceUid: 3,
 			initialSpaceUids: [
-				"home",
+				3,
 			],
 		},
 		items: Object.fromEntries(
 			ids.map((uid) => {
 				const interactions = links
 					.filter(([from]) => from === uid)
-					.map(([, to], index) => ({
-						uid: `interaction:${uid}:${index}`,
+					.map(([, to]) => ({
+						uid: ++nextInteractionUid,
 						on: "apply",
 						selector: {
 							type: "item",
@@ -69,9 +74,9 @@ export const projectFn = (
 						ui: "detail",
 						trigger: "open",
 						uid,
-						title: uid,
+						title: String(uid),
 						artwork: {
-							materialUid: "art",
+							materialUid: 1,
 							scale: 1,
 						},
 						...(interactions.length
@@ -85,11 +90,11 @@ export const projectFn = (
 		),
 		spaces: [
 			{
-				uid: "home",
+				uid: 3,
 				title: "home",
 				width: 4,
 				height: 4,
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: 2,
 				mask: [],
 				board: [],
 			},

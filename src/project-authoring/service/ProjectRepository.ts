@@ -21,6 +21,8 @@ export namespace ProjectRepository {
 	}
 
 	export interface UpsertItemProps {
+		/** New-item admission must not reinterpret a random collision as an edit. */
+		readonly createOnly?: boolean;
 		readonly expectedRevision?: number;
 		readonly projectId: string;
 		readonly item: ItemSchema.Type;
@@ -28,7 +30,7 @@ export namespace ProjectRepository {
 
 	export interface DeleteItemProps {
 		readonly projectId: string;
-		readonly itemUid: string;
+		readonly itemUid: number;
 		readonly expectedRevision: number;
 		readonly force: boolean;
 	}
@@ -36,25 +38,25 @@ export namespace ProjectRepository {
 	export interface SaveResourceMetadataProps {
 		readonly expectedRevision: number;
 		readonly projectId: string;
-		readonly resourceUid: string;
+		readonly resourceUid: number;
 		readonly title: string;
 	}
 
 	export interface DeleteResourceProps {
 		readonly expectedRevision: number;
 		readonly projectId: string;
-		readonly resourceUid: string;
+		readonly resourceUid: number;
 	}
 
 	export interface DeleteResourcesProps {
 		readonly expectedRevision: number;
 		readonly projectId: string;
-		readonly resourceUids: readonly string[];
+		readonly resourceUids: readonly number[];
 	}
 
 	export interface OptimizeResourceProps {
 		readonly projectId: string;
-		readonly resourceUid: string;
+		readonly resourceUid: number;
 		readonly expectedVersion: string;
 	}
 
@@ -65,7 +67,7 @@ export namespace ProjectRepository {
 	}
 
 	export interface ReplaceResourceProps {
-		readonly resourceUid: string;
+		readonly resourceUid: number;
 		readonly expectedRevision: number;
 		readonly projectId: string;
 		readonly resource: ProjectResourceReplacementSchema.Type;
@@ -73,14 +75,14 @@ export namespace ProjectRepository {
 
 	export interface NoteKey {
 		readonly projectId: string;
-		readonly noteId: string;
+		readonly noteId: number;
 	}
 
 	export interface CreateNoteProps {
 		readonly projectId: string;
 		readonly content: string;
-		readonly itemUids: ReadonlyArray<string>;
-		readonly resourceUids: ReadonlyArray<string>;
+		readonly itemUids: ReadonlyArray<number>;
+		readonly resourceUids: ReadonlyArray<number>;
 	}
 
 	export interface DeleteNoteProps extends NoteKey {
@@ -89,8 +91,8 @@ export namespace ProjectRepository {
 
 	export interface UpdateNoteProps extends NoteKey {
 		readonly content: string;
-		readonly itemUids: ReadonlyArray<string>;
-		readonly resourceUids: ReadonlyArray<string>;
+		readonly itemUids: ReadonlyArray<number>;
+		readonly resourceUids: ReadonlyArray<number>;
 		readonly expectedUpdatedAtMs: number;
 	}
 }

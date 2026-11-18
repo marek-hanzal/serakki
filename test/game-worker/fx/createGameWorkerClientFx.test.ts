@@ -1,9 +1,10 @@
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { Effect, Exit, Scope } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 
 const scopes: Scope.Closeable[] = [];
 const releases: Array<() => void> = [];
@@ -93,7 +94,7 @@ const fixtureFn = async (
 		createGameWorkerClientFx({
 			sessionId: crypto.randomUUID(),
 			open: {
-				config: createJobTestConfig(),
+				config: compileGameConfigFn(createJobTestConfig()),
 				initial: {
 					kind: "new",
 				},
@@ -192,7 +193,7 @@ it("publishes an Item Detail opened while the previous Board selection reply dra
 	const { itemId } = await client.requestFn({
 		op: "cheat.spawnItem",
 		payload: {
-			itemUid: "water",
+			itemUid: U.water,
 			origin: {
 				space: currentSpace,
 				position: {

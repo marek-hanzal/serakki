@@ -14,7 +14,7 @@ export const ProductionDetail = ({
 	selectedUid,
 }: {
 	readonly item: ItemSchema.Type;
-	readonly selectedUid?: string;
+	readonly selectedUid?: number;
 }) => {
 	const project = useStudioProject();
 	const production = item.production;
@@ -38,7 +38,7 @@ export const ProductionDetail = ({
 		>
 			<StudioCollectionSelector
 				dataUi="StudioProductionBindingsDetail"
-				key={`${item.uid}:${selectedUid ?? ""}`}
+				key={`${item.uid}:${selectedUid ?? 0}`}
 				initialSelectedIndex={Math.max(
 					0,
 					production.lines.findIndex(({ uid }) => uid === selectedUid),

@@ -23,18 +23,18 @@ it("distinguishes disconnected items, rule references, authored sources, usage a
 			)
 		).audit!.matches.map((m) => m.nodeId);
 	expect(await audited("dangling")).toEqual([
-		"item:forgotten",
-		"item:forgottenOther",
+		"item:309",
+		"item:310",
 	]);
 	expect(await audited("reference-only")).toEqual([
-		"item:reference",
+		"item:317",
 	]);
 	const appearances = await Effect.runPromise(
 		graph
 			.publishFx(project)
 			.pipe(
 				Effect.flatMap((snapshot) =>
-					snapshot.queryFx(readItemConnectionQueryFn("reference", "references")),
+					snapshot.queryFx(readItemConnectionQueryFn(317, "references")),
 				),
 			),
 	);
@@ -50,7 +50,7 @@ it("distinguishes disconnected items, rule references, authored sources, usage a
 				kind: "item-material",
 				source: [
 					"items",
-					"reference",
+					317,
 					"artwork",
 					"alternatives",
 					0,
@@ -62,7 +62,7 @@ it("distinguishes disconnected items, rule references, authored sources, usage a
 				kind: "artwork-condition",
 				source: [
 					"items",
-					"reference",
+					317,
 					"artwork",
 					"alternatives",
 					0,
@@ -73,23 +73,23 @@ it("distinguishes disconnected items, rule references, authored sources, usage a
 		]),
 	);
 	expect(await audited("no-producer")).toEqual([
-		"item:factory",
-		"item:forgotten",
-		"item:forgottenOther",
-		"item:material",
-		"item:reference",
-		"item:root",
-		"item:templateOnly",
+		"item:307",
+		"item:309",
+		"item:310",
+		"item:313",
+		"item:317",
+		"item:318",
+		"item:319",
 	]);
 	expect(await audited("source-only")).toEqual([
-		"item:factory",
-		"item:root",
-		"item:templateOnly",
+		"item:307",
+		"item:318",
+		"item:319",
 	]);
-	expect(await audited("no-usage")).toContain("item:reference");
-	expect(await audited("no-usage")).not.toContain("item:material");
-	expect(await audited("no-behavior")).toContain("item:material");
-	expect(await audited("no-behavior")).not.toContain("item:root");
+	expect(await audited("no-usage")).toContain("item:317");
+	expect(await audited("no-usage")).not.toContain("item:313");
+	expect(await audited("no-behavior")).toContain("item:313");
+	expect(await audited("no-behavior")).not.toContain("item:318");
 	const catalog = await Effect.runPromise(
 		graph.publishFx({
 			...project,
@@ -98,23 +98,28 @@ it("distinguishes disconnected items, rule references, authored sources, usage a
 				itemById: new Map([
 					...project.config.itemById,
 					[
-						"root",
+						318,
 						{
-							...requireConfigItem(project.config, "root"),
+							...requireConfigItem(project.config, 318),
 							conditions: [
-								...timeConditions.conditions,
+								...timeConditions({
+									daytime: 3101,
+									daytimeRuleSet: 3102,
+									nighttime: 3103,
+									nighttimeRuleSet: 3104,
+								}).conditions,
 								{
-									uid: "condition:" + "catalog-references",
+									uid: 4401,
 									title: "Catalog references",
 									root: {
 										type: "group" as const,
 										operator: "and" as const,
-										uid: "catalog-references",
+										uid: 4402,
 										title: "Catalog references",
 										children: [
-											"forgotten",
-											"material",
-											"root",
+											309,
+											313,
+											318,
 										].map((itemUid) => ({
 											type: "range" as const,
 											min: 1,
@@ -144,10 +149,10 @@ it("distinguishes disconnected items, rule references, authored sources, usage a
 		}),
 	);
 	expect(references.audit?.matches.map(({ nodeId }) => nodeId)).toEqual([
-		"item:forgotten",
-		"item:reference",
+		"item:309",
+		"item:317",
 	]);
-	const catalogOnly = references.audit?.matches.find(({ nodeId }) => nodeId === "item:forgotten");
+	const catalogOnly = references.audit?.matches.find(({ nodeId }) => nodeId === "item:309");
 	expect(catalogOnly?.facts).toEqual(
 		expect.arrayContaining(
 			[
@@ -164,7 +169,7 @@ it("distinguishes disconnected items, rule references, authored sources, usage a
 	const connections = await Effect.runPromise(
 		catalog.discoveryFx({
 			kind: "connections",
-			from: "item:forgotten",
+			from: "item:309",
 			direction: "both",
 		}),
 	);
@@ -177,9 +182,9 @@ it("distinguishes disconnected items, rule references, authored sources, usage a
 			audit: "reference-only",
 			mode: "count",
 			itemUids: [
-				"forgotten",
-				"material",
-				"root",
+				309,
+				313,
+				318,
 			],
 		}),
 	);
@@ -223,7 +228,7 @@ it("pins stable audit pages and detached counts to their mode and exact snapshot
 			),
 		),
 	);
-	expect(second.audit?.matches[0].nodeId).toBe("item:forgottenOther");
+	expect(second.audit?.matches[0].nodeId).toBe("item:310");
 	expect(second.truncated).toBe(false);
 	const count = await Effect.runPromise(
 		graph.publishFx(project).pipe(
@@ -265,7 +270,7 @@ it("pins stable audit pages and detached counts to their mode and exact snapshot
 		);
 		expect(failure.reason).toBe("invalid-query");
 	}
-	requireConfigItem(project.config, "forgotten").title = "Renamed orphan";
+	requireConfigItem(project.config, 309).title = "Renamed orphan";
 	const stale = await Effect.runPromise(
 		graph
 			.publishFx(project)
@@ -289,9 +294,9 @@ it("audits exact Item scopes with whole-project relationship evidence and scope-
 		kind: "audit",
 		audit: "dangling",
 		itemUids: [
-			"forgottenOther",
-			"forgotten",
-			"forgotten",
+			310,
+			309,
+			309,
 		],
 		limit: 1,
 	};
@@ -305,7 +310,7 @@ it("audits exact Item scopes with whole-project relationship evidence and scope-
 		complete: true,
 	});
 	expect(first.audit!.matches.map(({ nodeId }) => nodeId)).toEqual([
-		"item:forgotten",
+		"item:309",
 	]);
 	const next = await Effect.runPromise(
 		graph.publishFx(project).pipe(
@@ -313,8 +318,8 @@ it("audits exact Item scopes with whole-project relationship evidence and scope-
 				publishedGraph.discoveryFx({
 					...scoped,
 					itemUids: [
-						"forgotten",
-						"forgottenOther",
+						309,
+						310,
 					],
 					cursor: first.nextCursor,
 					revision: first.revision,
@@ -324,7 +329,7 @@ it("audits exact Item scopes with whole-project relationship evidence and scope-
 		),
 	);
 	expect(next.audit!.matches.map(({ nodeId }) => nodeId)).toEqual([
-		"item:forgottenOther",
+		"item:310",
 	]);
 	const count = await Effect.runPromise(
 		graph.publishFx(project).pipe(
@@ -349,7 +354,7 @@ it("audits exact Item scopes with whole-project relationship evidence and scope-
 					publishedGraph.discoveryFx({
 						...scoped,
 						itemUids: [
-							"forgotten",
+							309,
 						],
 						cursor: first.nextCursor,
 					}),
@@ -365,7 +370,7 @@ it("audits exact Item scopes with whole-project relationship evidence and scope-
 					kind: "audit",
 					audit: "no-producer",
 					itemUids: [
-						"finished",
+						308,
 					],
 				}),
 			),
@@ -392,8 +397,8 @@ it("audits exact Item scopes with whole-project relationship evidence and scope-
 	for (const itemUids of [
 		[],
 		[
-			"forgotten",
-			"unknown",
+			309,
+			398,
 		],
 	]) {
 		const failure = await Effect.runPromise(
@@ -413,7 +418,7 @@ it("audits exact Item scopes with whole-project relationship evidence and scope-
 		expect(failure.reason).toBe(itemUids.length === 0 ? "invalid-query" : "missing-node");
 	}
 	const remaining = new Map(project.config.itemById);
-	remaining.delete("forgotten");
+	remaining.delete(309);
 	project.config = {
 		...project.config,
 		itemById: remaining,
@@ -452,19 +457,19 @@ it("keeps configuration-only items visible while separating production, usage an
 		).audit!;
 	const dangling = await inspectFn("dangling");
 	expect(dangling.matches.map(({ nodeId }) => nodeId)).toEqual([
-		"item:emptyClock",
-		"item:emptyLine",
+		"item:305",
+		"item:306",
 	]);
 	const usage = await inspectFn("no-usage");
 	const behavior = await inspectFn("no-behavior");
 	for (const id of [
-		"item:activeClock",
-		"item:battery",
+		"item:301",
+		"item:302",
 	])
 		expect(usage.matches.map(({ nodeId }) => nodeId)).toContain(id);
-	expect(behavior.matches.map(({ nodeId }) => nodeId)).toContain("item:battery");
-	expect(behavior.matches.map(({ nodeId }) => nodeId)).not.toContain("item:activeClock");
-	const battery = behavior.matches.find(({ nodeId }) => nodeId === "item:battery")!;
+	expect(behavior.matches.map(({ nodeId }) => nodeId)).toContain("item:302");
+	expect(behavior.matches.map(({ nodeId }) => nodeId)).not.toContain("item:301");
+	const battery = behavior.matches.find(({ nodeId }) => nodeId === "item:302")!;
 	expect(battery.facts).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
@@ -480,26 +485,26 @@ it("keeps configuration-only items visible while separating production, usage an
 	const producers = battery.facts.find((fact) => fact.kind === "producer")!;
 	if (producers.kind !== "space") expect(producers.operationIds).toHaveLength(3);
 	const unproduced = await inspectFn("no-producer");
-	expect(unproduced.matches.map(({ nodeId }) => nodeId)).not.toContain("item:battery");
-	const templateOnly = unproduced.matches.find(({ nodeId }) => nodeId === "item:templateOnly")!;
+	expect(unproduced.matches.map(({ nodeId }) => nodeId)).not.toContain("item:302");
+	const templateOnly = unproduced.matches.find(({ nodeId }) => nodeId === "item:319")!;
 	expect(templateOnly.facts).toContainEqual({
 		kind: "space",
 		count: 1,
 		nodeIds: [
-			"space:Unused",
+			"space:202",
 		],
 	});
 	expect((await inspectFn("reference-only")).matches.map(({ nodeId }) => nodeId)).toEqual([
-		"item:reference",
+		"item:317",
 	]);
 });
 
 it("counts Apply/Receive participants without counting mere operation ownership as usage", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = factualAuditProjectFn();
-	project.config.itemById.get("receiver")!.interactions![0]!.selector = {
+	project.config.itemById.get(316)!.interactions![0]!.selector = {
 		type: "item",
-		itemUid: "reference",
+		itemUid: 317,
 	};
 	const result = await Effect.runPromise(
 		graph.publishFx(project).pipe(
@@ -514,11 +519,11 @@ it("counts Apply/Receive participants without counting mere operation ownership 
 	);
 	const unused = result.audit!.matches.map(({ nodeId }) => nodeId);
 	for (const item of [
-		"interactionSource",
-		"interactionTarget",
-		"receiver",
-		"reference",
+		311,
+		312,
+		316,
+		317,
 	])
 		expect(unused).not.toContain(`item:${item}`);
-	expect(unused).toContain("item:factory");
+	expect(unused).toContain("item:307");
 });

@@ -1,225 +1,194 @@
+import { Effect } from "effect";
+import { expect, it } from "vitest";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { Effect, Result } from "effect";
-import { describe, expect, it } from "vitest";
-import { useGameFx } from "~test/support/useGameFx";
 import {
 	inventoryTestConfigFn,
 	inventoryStateFn,
-	enterInventoryFx,
-	applyReceiveInventoryItemsFx,
+	inventoryCheckpointFn,
+	InventoryTestUids as U,
 } from "~test/space/support/inventoryTestConfig";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
+import { createInventoryExecutionFx } from "~test/space/support/createInventoryExecutionFx";
 
-describe("Inventory transport", () => {
-	it("sends interacted items into a room that an outcome created first", () => {
-		const result = Effect.runSync(
+it("sends interacted items into a room that an outcome created first", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
 			Effect.gen(function* () {
-				const entered = yield* enterInventoryFx("first");
-				yield* applyReceiveInventoryItemsFx("cargo", "first");
-				return {
-					entered,
-					transported: yield* readRuntimeFx(),
-				};
-			}).pipe(
-				useGameFx({
-					config: inventoryTestConfigFn(),
-					state: inventoryStateFn(),
-				}),
-			),
-		);
-		const room = result.entered.currentSpace;
-		expect(result.transported.items.find((item) => item.id === "first")?.inventories).toEqual({
-			room,
-		});
-		expect(
-			result.transported.items.find((item) => item.id === "cargo")?.location,
-		).toMatchObject({
-			space: room,
-		});
-		expect(result.transported.spaceUidByInstance).toEqual({
-			[readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})]: "home",
-			[room]: "room",
-		});
-	});
-
-	it("keeps transport separate when the interaction references another template", () => {
-		const config = inventoryTestConfigFn();
-		config.spaces!.push({
-			...structuredClone(config.spaces![0]!),
-			uid: "hidden-room",
-		});
-		const interaction = config.items.warehouse!.interactions![0]!;
-		const outcome = interaction.dragged;
-		const drop = readOutcomeRollsFn(readOutcomeSetsFn(outcome)?.[0])[0].outcome[0];
-		if (drop?.type !== "item") throw new Error("Expected a Drop");
-		const destination = drop.destination;
-		if (typeof destination !== "object" || destination.type !== "inventory")
-			throw new Error("Expected an Inventory interaction destination");
-		destination.spaceUid = "hidden-room";
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const entered = yield* enterInventoryFx("first");
-				yield* applyReceiveInventoryItemsFx("cargo", "first");
-				return {
-					entered,
-					transported: yield* readRuntimeFx(),
-				};
-			}).pipe(
-				useGameFx({
-					config,
-					state: inventoryStateFn(),
-				}),
-			),
-		);
-		const visibleRoom = result.entered.currentSpace;
-		const hiddenRoom = result.transported.items.find((item) => item.id === "first")
-			?.inventories?.["hidden-room"];
-		expect(hiddenRoom).toBeDefined();
-		expect(hiddenRoom).not.toBe(visibleRoom);
-		expect(
-			result.transported.items.find((item) => item.id === "cargo")?.location,
-		).toMatchObject({
-			space: hiddenRoom,
-		});
-		expect(result.transported.currentSpace).toBe(visibleRoom);
-		expect(result.transported.spaceUidByInstance).toEqual({
-			[readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})]: "home",
-			[visibleRoom]: "room",
-			[hiddenRoom!]: "hidden-room",
-		});
-	});
-
-	it("drops near the occupied center of a new template room and shares it with subsequent navigation", () => {
-		const config = inventoryTestConfigFn();
-		config.spaces![0]!.width = 5;
-		config.spaces![0]!.height = 3;
-		config.spaces![0]!.board[0]!.x = 2;
-		config.spaces![0]!.board[0]!.y = 1;
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* applyReceiveInventoryItemsFx("cargo", "first");
-				const transported = yield* readRuntimeFx();
-				const entered = yield* enterInventoryFx("first");
-				return {
-					transported,
-					entered,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-					state: inventoryStateFn(),
-				}),
-			),
-		);
-		const room = result.transported.items.find((item) => item.id === "first")!.inventories
-			?.room;
-		expect(room).toBeDefined();
-		expect(result.transported.currentSpace).toBe(
-			readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-		);
-		expect(result.transported.previousSpace).toBeUndefined();
-		expect(result.transported.items.find((item) => item.id === "cargo")?.location).toEqual({
-			space: room,
-			position: {
-				x: 2,
-				y: 0,
-			},
-		});
-		expect(result.entered.currentSpace).toBe(room);
-		expect(result.entered.items.map((item) => item.id)).toEqual(
-			result.transported.items.map((item) => item.id),
-		);
-	});
-
-	it("rolls back Inventory creation, owner binding and transport when enabled cells are full", () => {
-		const config = inventoryTestConfigFn();
-		config.spaces![0]!.mask = [
-			{
-				x: 1,
-				y: 0,
-			},
-		];
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const before = yield* (yield* CommittedTransitionsFx).read;
-				const attempt = yield* applyReceiveInventoryItemsFx("cargo", "first").pipe(
-					Effect.result,
+				const checkpoint = inventoryCheckpointFn(),
+					owner = checkpoint.state.items[0]!,
+					cargo = checkpoint.state.items[2]!;
+				const fixture = yield* createInventoryExecutionFx();
+				const entered = yield* fixture.enterFx(owner.id);
+				yield* fixture.interactFx(cargo.id, owner.id);
+				const after = yield* fixture.stateFx;
+				expect(after.items.find(({ id }) => id === cargo.id)?.location.space).toBe(
+					entered.currentSpace,
 				);
-				return {
-					before,
-					attempt,
-					after: yield* (yield* CommittedTransitionsFx).read,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-					state: inventoryStateFn(),
-				}),
-			),
-		);
-		expect(Result.isFailure(result.attempt)).toBe(true);
-		expect(result.after).toBe(result.before);
-		expect(result.after.runtime.spaceUidByInstance).toEqual({
-			[readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})]: "home",
-		});
-		expect(
-			result.after.runtime.items.find((item) => item.id === "first")?.inventories,
-		).toBeUndefined();
-	});
-
-	it("destroys the retired owner rooms and initializes independent successor rooms", () => {
-		const state = inventoryStateFn([
-			{
-				id: "first",
-				itemUid: "warehouse",
-				x: 0,
-			},
-			{
-				id: "upgrade",
-				itemUid: "upgrade",
-				x: 1,
-			},
-		]);
-		const result = Effect.runSync(
+				expect(after.spaces).toEqual(entered.spaces);
+			}),
+		),
+	);
+});
+it("keeps transport separate when the interaction references another template", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
 			Effect.gen(function* () {
-				const before = yield* enterInventoryFx("first");
-				yield* applyReceiveInventoryItemsFx("upgrade", "first");
-				const retired = yield* readRuntimeFx();
-				const successor = retired.items.find(({ item }) => item.uid === "warehouse");
-				if (successor === undefined) throw new Error("Expected fresh upgraded owner.");
-				return {
-					before,
-					retired,
-					successor,
-					after: yield* enterInventoryFx(successor.id),
-				};
-			}).pipe(
-				useGameFx({
-					config: inventoryTestConfigFn(),
-					state,
-				}),
-			),
-		);
-		expect(result.retired.items.some(({ id }) => id === "first")).toBe(false);
-		expect(result.retired.spaceUidByInstance[result.before.currentSpace]).toBeUndefined();
-		expect(result.successor.inventories).toBeUndefined();
-		expect(result.after.currentSpace).not.toBe(result.before.currentSpace);
-		const oldIds = new Set(
-			result.before.items
-				.filter((item) => item.location.space === result.before.currentSpace)
-				.map(({ id }) => id),
-		);
-		expect(result.after.items.some(({ id }) => oldIds.has(id))).toBe(false);
-	});
+				const config = inventoryTestConfigFn();
+				config.spaces.push({
+					...structuredClone(config.spaces[0]!),
+					uid: 28,
+				});
+				const drop = readOutcomeRollsFn(
+					readOutcomeSetsFn(config.items[U.warehouse]!.interactions![0]!.dragged)[0],
+				)[0].outcome[0];
+				if (
+					drop?.type !== "item" ||
+					typeof drop.destination !== "object" ||
+					drop.destination.type !== "inventory"
+				)
+					throw new Error("Missing authored Inventory drop.");
+				drop.destination.spaceUid = 28;
+				const checkpoint = inventoryCheckpointFn(),
+					owner = checkpoint.state.items[0]!,
+					cargo = checkpoint.state.items[2]!;
+				const fixture = yield* createInventoryExecutionFx(config, checkpoint);
+				const entered = yield* fixture.enterFx(owner.id);
+				yield* fixture.interactFx(cargo.id, owner.id);
+				const after = yield* fixture.stateFx;
+				const hidden = after.spaces.find(
+					({ ownerId, creatingDef }) => ownerId === owner.id && creatingDef === 28,
+				);
+				expect(hidden).toBeDefined();
+				expect(hidden?.id).not.toBe(entered.currentSpace);
+				expect(after.items.find(({ id }) => id === cargo.id)?.location.space).toBe(
+					hidden?.id,
+				);
+				expect(after.currentSpace).toBe(entered.currentSpace);
+				expect(after.spaces).toEqual([
+					...entered.spaces,
+					hidden,
+				]);
+			}),
+		),
+	);
+});
+it("drops near the occupied center of a new template room and shares it with subsequent navigation", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const config = inventoryTestConfigFn();
+				config.spaces[0]!.width = 5;
+				config.spaces[0]!.height = 3;
+				config.spaces[0]!.board = [
+					{
+						itemUid: U.token,
+						x: 2,
+						y: 1,
+					},
+				];
+				const checkpoint = inventoryCheckpointFn(),
+					owner = checkpoint.state.items[0]!,
+					cargo = checkpoint.state.items[2]!;
+				const fixture = yield* createInventoryExecutionFx(config, checkpoint);
+				yield* fixture.interactFx(cargo.id, owner.id);
+				const after = yield* fixture.stateFx;
+				const room = after.spaces.find(({ ownerId }) => ownerId === owner.id)!;
+				expect(after.currentSpace).toBe(1);
+				expect(after.previousSpace).toBeUndefined();
+				expect(after.items.find(({ id }) => id === cargo.id)?.location).toEqual({
+					space: room.id,
+					position: {
+						x: 2,
+						y: 0,
+					},
+				});
+				const entered = yield* fixture.enterFx(owner.id);
+				expect(entered.currentSpace).toBe(room.id);
+				expect(entered.items.map(({ id }) => id)).toEqual(after.items.map(({ id }) => id));
+			}),
+		),
+	);
+});
+it("rolls back Inventory creation, owner binding and transport when enabled cells are full", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const config = inventoryTestConfigFn();
+				config.spaces[0]!.mask = [
+					{
+						x: 1,
+						y: 0,
+					},
+				];
+				const fixture = yield* createInventoryExecutionFx(config);
+				const before = yield* fixture.checkpointFx;
+				const result = yield* fixture.interactFx(
+					before.state.items[2]!.id,
+					before.state.items[0]!.id,
+				);
+				expect(result).toEqual({
+					op: "interaction.execute",
+					value: {
+						kind: "reject",
+						reason: "blocked",
+						itemId: before.state.items[2]!.id,
+						targetItemId: before.state.items[0]!.id,
+					},
+				});
+				const after = yield* fixture.checkpointFx;
+				expect(after.state).toEqual(before.state);
+				expect(after.sequence).toBe(before.sequence);
+				expect(after.random).toEqual(before.random);
+				// Refused creation retains issuance: rule-owner revision, room identity,
+				// initial token identity/revision, then the owner binding revision.
+				expect(after.identityCursor).toBe(before.identityCursor + 5);
+				expect(
+					after.state.spaces.some(({ ownerId }) => ownerId === before.state.items[0]!.id),
+				).toBe(false);
+			}),
+		),
+	);
+});
+it("destroys the retired owner rooms and initializes independent successor rooms", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const checkpoint = inventoryCheckpointFn(
+					inventoryStateFn([
+						{
+							id: 2,
+							revision: 3,
+							itemUid: U.warehouse,
+							x: 0,
+						},
+						{
+							id: 4,
+							revision: 5,
+							itemUid: U.upgrade,
+							x: 1,
+						},
+					]),
+				);
+				const fixture = yield* createInventoryExecutionFx(
+					inventoryTestConfigFn(),
+					checkpoint,
+				);
+				const before = yield* fixture.enterFx(2);
+				yield* fixture.interactFx(4, 2);
+				const retired = yield* fixture.stateFx;
+				const successor = retired.items.find(({ itemUid }) => itemUid === U.warehouse)!;
+				expect(retired.items.some(({ id }) => id === 2)).toBe(false);
+				expect(retired.spaces.some(({ id }) => id === before.currentSpace)).toBe(false);
+				expect(retired.spaces.some(({ ownerId }) => ownerId === successor.id)).toBe(false);
+				const after = yield* fixture.enterFx(successor.id);
+				expect(after.currentSpace).not.toBe(before.currentSpace);
+				const oldIds = new Set(
+					before.items
+						.filter(({ location }) => location.space === before.currentSpace)
+						.map(({ id }) => id),
+				);
+				expect(after.items.some(({ id }) => oldIds.has(id))).toBe(false);
+			}),
+		),
+	);
 });

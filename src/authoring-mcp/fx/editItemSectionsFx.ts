@@ -19,11 +19,11 @@ type Edit<Value> =
 	  }
 	| {
 			readonly operation: "delete";
-			readonly uid: string;
+			readonly uid: number;
 	  }
 	| {
 			readonly operation: "order";
-			readonly uids: readonly string[];
+			readonly uids: readonly number[];
 	  };
 type Result<Value> =
 	| {
@@ -35,13 +35,13 @@ type Result<Value> =
 			readonly message: string;
 	  };
 
-const readUidFn = (value: { readonly uid: string }) => value.uid;
+const readUidFn = (value: { readonly uid: number }) => value.uid;
 
 /** Only the selected array changes; identity and order checks never normalize peers. */
 const editCollectionFn = <Value>(
 	values: readonly Value[],
 	edit: Edit<Value>,
-	identityFn: (value: Value) => string,
+	identityFn: (value: Value) => number,
 ): Result<Value[]> => {
 	if (edit.operation === "order") {
 		const byUid = new Map(
@@ -119,7 +119,7 @@ const editDefinitionsFn = (
 	const updateFn = <Value>(
 		values: readonly Value[],
 		edit: Edit<Value>,
-		identityFn: (value: Value) => string,
+		identityFn: (value: Value) => number,
 		replaceFn: (values: Value[]) => ItemSchema.Type,
 	): Result<ItemSchema.Type> => {
 		const result = editCollectionFn(values, edit, identityFn);

@@ -38,7 +38,7 @@ const readDiagnosticContextFn = (diagnostic: GameDiagnosticSchema.Type): string 
 			{
 				code: "resource:unused",
 			},
-			(diagnostic) => diagnostic.resourceUid,
+			(diagnostic) => String(diagnostic.resourceUid),
 		)
 		.with(
 			{

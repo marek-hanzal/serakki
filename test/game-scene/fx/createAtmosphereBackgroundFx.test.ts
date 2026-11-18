@@ -8,7 +8,6 @@ import {
 	type Texture,
 } from "three/webgpu";
 import { createTestTexture } from "~test/tile-rendering/support/createTestTexture";
-const whiteTexture = createTestTexture();
 import { expect, it, vi } from "vitest";
 import { createAtmosphereBackgroundFx } from "~/game-scene/fx/createAtmosphereBackgroundFx";
 import type { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereBackgroundSchema";
@@ -18,6 +17,17 @@ import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import { sampleAtmosphereBackgroundFn } from "~/atmosphere/fn/sampleAtmosphereBackgroundFn";
 import { createBackgroundHarnessFn } from "~test/game-scene/fx/createAtmosphereBackgroundFx.test/createBackgroundHarnessFn";
+const Uids = {
+	point0: 1010,
+	background: 1011,
+};
+
+const MaterialUids = {
+	backgroundV1Material: 301,
+	backgroundV1Artwork: 302,
+};
+
+const whiteTexture = createTestTexture();
 
 const lightingFn = (
 	background: AtmosphereBackgroundSchema.Type,
@@ -25,7 +35,7 @@ const lightingFn = (
 	shadowCapacity: 1,
 	phases: [
 		{
-			uid: "point-0",
+			uid: Uids.point0,
 			title: "All day",
 			time: 0,
 			blend: {
@@ -66,7 +76,11 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 		acquireMaterialFn: acquireFn,
 	};
 	let samples: readonly AtmosphereBackgroundSample[] = [];
-	let material = createTestArtworkMaterial("background-v1");
+	let material = createTestArtworkMaterial({
+		materialUid: MaterialUids.backgroundV1Material,
+		artworkUid: MaterialUids.backgroundV1Artwork,
+		albedo: "background-v1",
+	});
 	const owner = Effect.runSync(
 		createAtmosphereBackgroundFx({
 			readLayoutFn: () => ({
@@ -87,7 +101,7 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 		visible: true,
 		mode: "repeat",
 		bloom: 1,
-		materialUid: "background",
+		materialUid: Uids.background,
 		scale: 2,
 		color: "#112233",
 		illumination: {

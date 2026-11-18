@@ -3,7 +3,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { PackTranslationExchangeSchema } from "~/pack-translation/schema/PackTranslationExchangeSchema";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids as U,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -39,7 +42,7 @@ it("exchanges and deletes one complete language through MCP without accepting st
 						{
 							target: {
 								type: "item",
-								itemUid: "deleted",
+								itemUid: 999991,
 								field: "title",
 							},
 							value: "Deleted item",
@@ -50,7 +53,7 @@ it("exchanges and deletes one complete language through MCP without accepting st
 						{
 							target: {
 								type: "item",
-								itemUid: "water",
+								itemUid: U.water,
 								field: "title",
 							},
 							value: "Water",
@@ -76,9 +79,7 @@ it("exchanges and deletes one complete language through MCP without accepting st
 	if (content?.type !== "text") throw new Error("Missing exported translation document.");
 	const document = PackTranslationExchangeSchema.parse(JSON.parse(content.text));
 	expect(
-		document.entries.some(
-			({ target }) => target.type === "item" && target.itemUid === "deleted",
-		),
+		document.entries.some(({ target }) => target.type === "item" && target.itemUid === 999991),
 	).toBe(false);
 	const translated = {
 		...document,
@@ -86,7 +87,7 @@ it("exchanges and deletes one complete language through MCP without accepting st
 			...entry,
 			translation:
 				entry.target.type === "item" &&
-				entry.target.itemUid === "water" &&
+				entry.target.itemUid === U.water &&
 				entry.target.field === "title"
 					? "Voda"
 					: "",
@@ -103,12 +104,12 @@ it("exchanges and deletes one complete language through MCP without accepting st
 	expect(notifyProjectChangedFn).toHaveBeenCalledExactlyOnceWith("translation-io");
 	const project = await Effect.runPromise(repository.readProjectFx("translation-io"));
 	if (project === null) throw new Error("Expected imported project.");
-	expect(project.config.itemById.get("water")?.title).toBe("Water");
+	expect(project.config.itemById.get(U.water)?.title).toBe("Water");
 	expect(project.config.translations?.cs).toEqual([
 		{
 			target: {
 				type: "item",
-				itemUid: "water",
+				itemUid: U.water,
 				field: "title",
 			},
 			value: "Water",
@@ -119,7 +120,7 @@ it("exchanges and deletes one complete language through MCP without accepting st
 		{
 			target: {
 				type: "item",
-				itemUid: "water",
+				itemUid: U.water,
 				field: "title",
 			},
 			value: "Water",
@@ -154,8 +155,8 @@ it("exchanges and deletes one complete language through MCP without accepting st
 				...serializeGameConfigFn(project.config),
 				items: {
 					...serializeGameConfigFn(project.config).items,
-					water: {
-						...studioTestPayload.config.items.water,
+					[U.water]: {
+						...studioTestPayload.config.items[U.water],
 						title: "Fresh water",
 					},
 				},
@@ -199,7 +200,7 @@ it("exchanges and deletes one complete language through MCP without accepting st
 		"zh-Hans": project.config.translations?.["zh-Hans"],
 	});
 	expect(project.config.translations?.cs).toHaveLength(1);
-	expect(remaining.config.itemById.get("water")?.title).toBe("Fresh water");
+	expect(remaining.config.itemById.get(U.water)?.title).toBe("Fresh water");
 	expect(notifyProjectChangedFn).toHaveBeenCalledTimes(2);
 	const missing = await client.callTool({
 		name: "delete_translations",
@@ -220,6 +221,6 @@ it("exchanges and deletes one complete language through MCP without accepting st
 	const cleared = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	if (cleared === null) throw new Error("Expected project after last language deletion.");
 	expect(Object.hasOwn(cleared.config, "translations")).toBe(false);
-	expect(cleared.config.itemById.get("water")?.title).toBe("Fresh water");
+	expect(cleared.config.itemById.get(U.water)?.title).toBe("Fresh water");
 	expect(notifyProjectChangedFn).toHaveBeenCalledTimes(3);
 });

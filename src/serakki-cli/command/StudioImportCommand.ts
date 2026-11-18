@@ -3,7 +3,7 @@ import { Console, Effect } from "effect";
 import { CliError, Command, Flag } from "effect/cli";
 
 import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { createFilesystemStudioProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 import { importStudioSelectedResourceFilesFx } from "~/resource-authoring/fx/importStudioSelectedResourceFilesFx";
 import { requestStudioCliResourceFx } from "~/resource-authoring/fx/requestStudioCliResourceFx";
@@ -31,7 +31,7 @@ const importFilesFx = Effect.fn("importStudioFilesCliFx")(function* ({
 			new Error(`Select at most ${ResourceImportLimit} files to import.`),
 		);
 	const projectId = yield* Effect.try({
-		try: () => IdSchema.parse(candidate),
+		try: () => OpaqueIdSchema.parse(candidate),
 		catch: (cause) => cause,
 	});
 	const paths = yield* resolveSerakkiUserDataPathsFx();

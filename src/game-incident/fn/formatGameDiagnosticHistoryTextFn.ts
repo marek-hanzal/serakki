@@ -34,8 +34,6 @@ export const formatGameDiagnosticHistoryTextFn = (history: GameDiagnosticHistory
 	}
 	const itemReferences = history.entries.flatMap((entry) => [
 		...entry.events.flatMap((event) => event.relatedItems),
-		...entry.jobsAdded.map((job) => job.owner),
-		...entry.jobsRemoved.map((job) => job.owner),
 	]);
 	const seenItemReferences = new Set<string>();
 	const uniqueItemReferences = itemReferences.filter((reference) => {
@@ -74,20 +72,6 @@ export const formatGameDiagnosticHistoryTextFn = (history: GameDiagnosticHistory
 				}
 			}
 		}
-		const appendJobsFn = (
-			label: string,
-			jobs: typeof entry.jobsAdded | typeof entry.jobsRemoved,
-		) => {
-			if (jobs.length === 0) return;
-			lines.push("", `${label}:`);
-			for (const job of jobs) {
-				lines.push(
-					`- ${job.jobId} · line ${job.productionUid} · owner ${formatGameDiagnosticItemPointerTextFn(job.owner)}`,
-				);
-			}
-		};
-		appendJobsFn("Jobs added", entry.jobsAdded);
-		appendJobsFn("Jobs removed", entry.jobsRemoved);
 	}
 	return lines.join("\n");
 };

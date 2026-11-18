@@ -1,11 +1,12 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const StudioCliReplaceArtworkSchema = z.strictObject({
 	operation: z.literal("replace-artwork"),
-	projectId: IdSchema,
+	projectId: OpaqueIdSchema,
 	artworkId: IdSchema,
-	token: IdSchema,
+	token: OpaqueIdSchema,
 	path: z.string().min(1),
 });
 

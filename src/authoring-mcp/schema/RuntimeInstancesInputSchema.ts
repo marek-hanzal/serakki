@@ -1,10 +1,11 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const RuntimeInstancesInputSchema = z
 	.object({
 		itemIds: z
-			.array(IdSchema)
+			.array(RuntimeIdSchema)
 			.min(1)
 			.max(200)
 			.optional()
@@ -18,7 +19,7 @@ export const RuntimeInstancesInputSchema = z
 			.describe(
 				"Match any of these definition UIDs; intersects itemUid, itemIds and space when supplied.",
 			),
-		space: IdSchema.optional().describe(
+		space: RuntimeIdSchema.optional().describe(
 			"Only items currently on the Board in this Space; excludes held, delivery and terminal locations.",
 		),
 	})

@@ -11,8 +11,8 @@ import { completeExit, openItemDetail, renderProvider } from "../support/ItemDet
 const board = (boardEpoch: number): GameViewSchema.Board => ({
 	boardEpoch,
 	navigationNotice: null,
-	space: "space",
-	spaceUid: "space",
+	space: 1,
+	spaceUid: 21,
 	actors: [],
 	environment: {
 		atmosphereUid: null,
@@ -24,7 +24,7 @@ it("applies a Worker-selected successor and terminal target without replaying op
 	const origin = document.createElement("button");
 	await act(async () =>
 		openItemDetail(readControl(), {
-			itemId: "first",
+			itemId: 9021,
 			origin,
 		}),
 	);
@@ -35,10 +35,10 @@ it("applies a Worker-selected successor and terminal target without replaying op
 			...opened,
 			target: {
 				kind: "live",
-				itemId: "third",
-				itemUid: "definition:third",
+				itemId: 9023,
+				itemUid: 103,
 				location: {
-					space: "space",
+					space: 1,
 					position: {
 						x: 0,
 						y: 0,
@@ -50,8 +50,8 @@ it("applies a Worker-selected successor and terminal target without replaying op
 			...opened,
 			target: {
 				kind: "removed",
-				itemId: "third",
-				itemUid: "definition:third",
+				itemId: 9023,
+				itemUid: 103,
 				removedAtSequence: 4,
 			},
 		});
@@ -59,8 +59,8 @@ it("applies a Worker-selected successor and terminal target without replaying op
 	expect(readControl().state).toMatchObject({
 		phase: "entering",
 		target: {
-			itemId: "third",
-			itemUid: "definition:third",
+			itemId: 9023,
+			itemUid: 103,
 			origin,
 			removedAtSequence: 4,
 			preserveScroll: true,
@@ -71,7 +71,7 @@ it("applies a Worker-selected successor and terminal target without replaying op
 	await act(async () => publishDetailFn(game.getViewFn().view.detail));
 	expect(readControl().state).toMatchObject({
 		target: {
-			itemId: "third",
+			itemId: 9023,
 			removedAtSequence: 4,
 		},
 	});
@@ -81,7 +81,7 @@ it("ignores another watch and resets scroll policy on a manual target change", a
 	const { readControl, publishDetailFn, game } = await renderProvider();
 	await act(async () =>
 		openItemDetail(readControl(), {
-			itemId: "first",
+			itemId: 9021,
 		}),
 	);
 	const opened = game.getViewFn().view.detail;
@@ -92,10 +92,10 @@ it("ignores another watch and resets scroll policy on a manual target change", a
 			watchId: opened.watchId + 1,
 			target: {
 				kind: "live",
-				itemId: "stale",
-				itemUid: "definition:stale",
+				itemId: 9041,
+				itemUid: 104,
 				location: {
-					space: "space",
+					space: 1,
 					position: {
 						x: 0,
 						y: 0,
@@ -106,7 +106,7 @@ it("ignores another watch and resets scroll policy on a manual target change", a
 	);
 	expect(readControl().state).toMatchObject({
 		target: {
-			itemId: "first",
+			itemId: 9021,
 		},
 	});
 	await act(async () =>
@@ -114,10 +114,10 @@ it("ignores another watch and resets scroll policy on a manual target change", a
 			...opened,
 			target: {
 				kind: "live",
-				itemId: "successor",
-				itemUid: "definition:next",
+				itemId: 9042,
+				itemUid: 105,
 				location: {
-					space: "space",
+					space: 1,
 					position: {
 						x: 0,
 						y: 0,
@@ -128,19 +128,19 @@ it("ignores another watch and resets scroll policy on a manual target change", a
 	);
 	expect(readControl().state).toMatchObject({
 		target: {
-			itemId: "successor",
+			itemId: 9042,
 			preserveScroll: true,
 		},
 	});
 	await act(async () =>
 		openItemDetail(readControl(), {
-			itemId: "manual",
+			itemId: 9043,
 		}),
 	);
 	const manual = readControl().state;
 	if (manual.phase === "closed") throw new Error("Missing manual detail.");
 	expect(manual.target).toMatchObject({
-		itemId: "manual",
+		itemId: 9043,
 	});
 	expect(manual.target).not.toHaveProperty("preserveScroll");
 });
@@ -155,7 +155,7 @@ it("closes on Board epoch change and never revives an exiting detail from a late
 	);
 	await act(async () =>
 		openItemDetail(readControl(), {
-			itemId: "first",
+			itemId: 9021,
 		}),
 	);
 	await act(async () =>
@@ -167,7 +167,7 @@ it("closes on Board epoch change and never revives an exiting detail from a late
 	expect(readControl().state).toMatchObject({
 		phase: "exiting",
 		target: {
-			itemId: "first",
+			itemId: 9021,
 		},
 	});
 	const exiting = readControl().state;
@@ -175,7 +175,7 @@ it("closes on Board epoch change and never revives an exiting detail from a late
 	await act(async () => completeExit(readControl(), exiting.generation));
 	await act(async () =>
 		openItemDetail(readControl(), {
-			itemId: "next",
+			itemId: 9044,
 		}),
 	);
 	const { closing } = await act(async () => ({
@@ -184,14 +184,14 @@ it("closes on Board epoch change and never revives an exiting detail from a late
 	expect(readControl().readPhaseFn()).toBe("exiting");
 	await act(async () =>
 		publishDetailFn({
-			...createDetailProjectionFn("later", "later"),
+			...createDetailProjectionFn(9045, 9045),
 			watchId: 2,
 		}),
 	);
 	expect(readControl().state).toMatchObject({
 		phase: "exiting",
 		target: {
-			itemId: "next",
+			itemId: 9044,
 		},
 	});
 	const nextExit = readControl().state;

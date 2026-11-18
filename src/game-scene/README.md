@@ -547,6 +547,11 @@ Open shows the authored interface; Action attempts canonical immediate start of 
 
 [`createBoardActorHydratorFx`](../tile-presentation/fx/createBoardActorHydratorFx.ts) hydrates the Worker-selected Material under this scene's exact immutable config and media capability. It retains only the latest successful Board's actor bindings: the same actor array reuses its output, while changed arrays reuse only exact actor values in the same Space and Board epoch. Changed progress, availability, position, definition or Material still hydrates. A catalog-bounded native Effect cache shares successful Material descriptors, never resolved transport URLs, until scene close; another Game or Studio revision acquires a fresh owner. This skips no reconciliation, texture readiness or animation work. Definition-only authored previews use [`readTileActorVisualFx`](../tile-presentation/fx/readTileActorVisualFx.ts) with the definition's base Material; live conditional selection remains exclusively in [`readGameItemMaterialFx`](../game-view/fx/readGameItemMaterialFx.ts).
 
+Gameplay actor and definition IDs remain numeric wire values; physical renderer handles such as
+`TileActor.instanceId` stay opaque text. Pure `TileActorVisual` carries no definition identity.
+Resource-only previews use private monotonic numeric actor slots and surface `0`; their Item UID
+`0` means no authored Item and never enters gameplay or interaction admission.
+
 The scene owns one actor per visible runtime identity. A transported identity receives a fresh
 native actor in its destination Space. Animation requests can be replaced or cancelled without
 changing Engine truth. A lifecycle replacement continues from the current frame; cancelling an

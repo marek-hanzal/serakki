@@ -17,9 +17,7 @@ export const createStudioProjectIdPlaylistsPlaylistUidDetailViewFn = createClien
 			const { playlistUid } = getRouteApi(routeId).useParams();
 			const project = useStudioProject();
 			const studioEntry = useStudioEntry();
-			const playlist = Object.entries(project.config.music?.playlists ?? {}).find(
-				([uid]) => uid === playlistUid,
-			)?.[1];
+			const playlist = project.config.music?.playlists[playlistUid];
 			const seed = useStudioRetainedSource(
 				JSON.stringify([
 					project.projectId,

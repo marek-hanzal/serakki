@@ -1,3 +1,4 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import type { StudioProjectTransport } from "~/project-authoring/type/StudioProjectTransport";
 import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
@@ -41,6 +42,11 @@ import {
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
+const Uids = {
+	sampleMusic: 6032,
+	sampleSfx: 6037,
+	importedResource: 6038,
+};
 
 const useFixtureProject = () => {
 	const { projectId } = useParams({
@@ -104,14 +110,14 @@ export const createFixtureFn = async ({
 		resources: [
 			...studioTestResources,
 			{
-				uid: "sample-music",
+				uid: Uids.sampleMusic,
 				title: "Sample music",
 				type: "music" as const,
 				size: 10,
 				version: "1",
 			},
 			{
-				uid: "sample-sfx",
+				uid: Uids.sampleSfx,
 				title: "Sample SFX",
 				type: "sfx" as const,
 				size: 10,
@@ -169,7 +175,7 @@ export const createFixtureFn = async ({
 						resources: [
 							...project.resources,
 							{
-								uid: "imported-resource",
+								uid: Uids.importedResource,
 								title: "Imported",
 								type: props.type,
 								size: 1,
@@ -178,7 +184,7 @@ export const createFixtureFn = async ({
 						],
 					}),
 					resourceUids: [
-						"imported-resource",
+						Uids.importedResource,
 					],
 				},
 			};
@@ -323,11 +329,31 @@ export const createFixtureFn = async ({
 			family === "artwork" || family === "images"
 				? "$resourceUid/detail/delete"
 				: "$resourceUid/$sectionId",
+		params: {
+			parse: ({ resourceUid, ...rest }) => ({
+				...rest,
+				resourceUid: IdKeySchema.parse(resourceUid),
+			}),
+			stringify: ({ resourceUid, ...rest }) => ({
+				...rest,
+				resourceUid: String(resourceUid),
+			}),
+		},
 		component: () => deleteViewFn?.(),
 	});
 	const editing = createRoute({
 		getParentRoute: () => (family === "artwork" ? artwork : images),
 		path: "$resourceUid/edit",
+		params: {
+			parse: ({ resourceUid, ...rest }) => ({
+				...rest,
+				resourceUid: IdKeySchema.parse(resourceUid),
+			}),
+			stringify: ({ resourceUid, ...rest }) => ({
+				...rest,
+				resourceUid: String(resourceUid),
+			}),
+		},
 		component: () => editViewFn?.(),
 	});
 	const playlists = createRoute({
@@ -337,6 +363,14 @@ export const createFixtureFn = async ({
 	const playlist = createRoute({
 		getParentRoute: () => playlists,
 		path: "$playlistUid",
+		params: {
+			parse: ({ playlistUid }) => ({
+				playlistUid: IdKeySchema.parse(playlistUid),
+			}),
+			stringify: ({ playlistUid }) => ({
+				playlistUid: String(playlistUid),
+			}),
+		},
 	});
 	const playlistDetail = createRoute({
 		getParentRoute: () => playlist,

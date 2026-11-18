@@ -95,7 +95,7 @@ export const AtmosphereBackgroundFields = ({
 					<MaterialSelector
 						label="Background Material"
 						optional
-						value={background.materialUid ?? ""}
+						value={background.materialUid ?? 0}
 						onChangeFn={(materialUid) =>
 							editFn({
 								materialUid: materialUid || undefined,

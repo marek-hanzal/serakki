@@ -18,6 +18,7 @@ import { persistFilesystemProjectSnapshotFx } from "~/project-authoring/fx/persi
 import { prepareProjectMaterialsFx } from "~/project-authoring/fx/prepareProjectMaterialsFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
+import { EngineImage } from "~/engine-worker/service/EngineImage";
 
 const HeldProjectPublication = Context.Reference<
 	| {
@@ -42,6 +43,7 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 )(function* ({ catalogPath, projectsRoot }: createFilesystemStudioProjectRepositoryFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
+	const image = yield* EngineImage;
 	const operations = yield* Semaphore.make(1);
 	const filesystemWrite = yield* createFilesystemWriteFx();
 	const states = new Map<string, ProjectState>();
@@ -129,6 +131,7 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 							}).pipe(
 								Effect.provideService(FileSystem.FileSystem, fileSystem),
 								Effect.provideService(Path.Path, path),
+								Effect.provideService(EngineImage, image),
 							);
 						}),
 				}),
@@ -166,7 +169,10 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 														? Effect.void
 														: removeStagingFx(directory),
 											);
-											const target = path.join(directory, resource.uid);
+											const target = path.join(
+												directory,
+												String(resource.uid),
+											);
 											yield* fileSystem
 												.writeFile(target, generated.resource.bytes)
 												.pipe(Effect.uninterruptible);

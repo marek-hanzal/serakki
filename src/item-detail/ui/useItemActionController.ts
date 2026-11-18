@@ -4,10 +4,11 @@ import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import { useItemProductionStart } from "~/item-detail/ui/useItemProductionStart";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 export namespace useItemActionController {
 	export interface Props {
-		readonly ownerItemId: IdSchema.Type;
+		readonly ownerItemId: RuntimeIdSchema.Type;
 		readonly productionUid: IdSchema.Type;
 		readonly disabled: boolean;
 		readonly ready: boolean;

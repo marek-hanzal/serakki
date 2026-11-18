@@ -1,3 +1,4 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -81,14 +82,14 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 	state.nextNote = 2;
 	state.notes = [
 		{
-			noteId: "note-one",
+			noteId: 20001,
 			projectId: "project-one",
 			content: "Existing note",
 			itemUids: [
-				"water",
+				101,
 			],
 			resourceUids: [
-				"asset-water",
+				402,
 			],
 			createdAtMs: 1,
 			updatedAtMs: 1,
@@ -137,11 +138,31 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 	const resourceNotes = createRoute({
 		getParentRoute: () => studio,
 		path: "artwork/$resourceUid/detail/notes",
+		params: {
+			parse: (params) => ({
+				...params,
+				resourceUid: IdKeySchema.parse(params.resourceUid),
+			}),
+			stringify: (params) => ({
+				...params,
+				resourceUid: String(params.resourceUid),
+			}),
+		},
 		component: ArtworkNotesRoute.component,
 	});
 	const itemNotes = createRoute({
 		getParentRoute: () => studio,
 		path: "items/$itemUid/detail/$sectionId",
+		params: {
+			parse: (params) => ({
+				...params,
+				itemUid: IdKeySchema.parse(params.itemUid),
+			}),
+			stringify: (params) => ({
+				...params,
+				itemUid: String(params.itemUid),
+			}),
+		},
 		component: ItemDetailRoute.component,
 	});
 	const other = createRoute({
@@ -162,8 +183,8 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 			initialEntries: [
 				{
 					global: "/desktop/studio/project-one/notes",
-					item: "/desktop/studio/project-one/items/water/detail/notes",
-					resource: "/desktop/studio/project-one/artwork/asset-water/detail/notes",
+					item: "/desktop/studio/project-one/items/101/detail/notes",
+					resource: "/desktop/studio/project-one/artwork/402/detail/notes",
 				}[scope],
 			],
 		}),

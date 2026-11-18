@@ -62,11 +62,11 @@ const resultFn = (facts: GraphFacts): GraphResult => ({
 	truncated: false,
 	reasons: [],
 	expansions: 2,
-	nodes: facts.nodes.filter((node) => node.id === "item:A"),
+	nodes: facts.nodes.filter((node) => node.id === "item:101"),
 	edges: facts.edges.filter(
 		(edge) => edge.kind === "interaction-selector" || edge.kind === "line-material",
 	),
-	operations: facts.operations.filter((operation) => operation.owner === "item:A"),
+	operations: facts.operations.filter((operation) => operation.owner === "item:101"),
 	paths: [],
 });
 
@@ -74,16 +74,17 @@ const factsFn = (count: number) =>
 	compileGraphFactsFn(
 		prepareGameConfigFn(
 			configFn({
-				A: itemFn("A", {
+				101: itemFn(101, {
 					title: "Puppy",
 					production: {
 						lines: [
-							lineFn("line", {
+							lineFn(518, {
+								title: "line",
 								description: "large authored prose ".repeat(count),
 								input: [
 									{
 										type: "materials",
-										query: queryFn("B"),
+										query: queryFn(102),
 										quantity: 2,
 									},
 								],
@@ -91,8 +92,8 @@ const factsFn = (count: number) =>
 									type: "roll-set",
 									sets: [
 										{
-											...outputFn("D").sets[0],
-											available: "unselected-guard",
+											...outputFn(104).sets[0],
+											available: 2018,
 										},
 									],
 								},
@@ -106,11 +107,11 @@ const factsFn = (count: number) =>
 					},
 					interactions: [
 						{
-							uid: "interaction:412b3e33699ab0e2d1dcaba2",
+							uid: 4004,
 							on: "apply" as const,
 							selector: {
 								type: "item",
-								itemUid: "B",
+								itemUid: 102,
 							},
 							dragged: {
 								type: "roll-set",
@@ -146,7 +147,7 @@ const factsFn = (count: number) =>
 															length: count,
 														},
 														() =>
-															outputFn("D").sets[0].roll[0]
+															outputFn(104).sets[0].roll[0]
 																.outcome[0],
 													),
 												},
@@ -161,7 +162,7 @@ const factsFn = (count: number) =>
 											outcome: [
 												{
 													type: "replace",
-													itemUid: "C",
+													itemUid: 103,
 												},
 											],
 										},
@@ -172,13 +173,15 @@ const factsFn = (count: number) =>
 						},
 					],
 				}),
-				B: itemFn("B", {
+				102: itemFn(102, {
 					title: "Fawn",
 				}),
-				C: itemFn("C", {
+				103: itemFn(103, {
 					title: "Puppy with Fawn",
 				}),
-				D: itemFn("D"),
+				104: itemFn(104, {
+					title: "D",
+				}),
 			}),
 		),
 	);
@@ -205,11 +208,11 @@ describe("compact graph discovery", () => {
 		const facts = compileGraphFactsFn(
 			prepareGameConfigFn(
 				configFn({
-					A: itemFn("A", {
+					101: itemFn(101, {
 						title: "Portal",
 						interactions: [
 							{
-								uid: "interaction:4b195fca8c3d96a94d01b49f",
+								uid: 4005,
 								on: "receive" as const,
 								selector: {
 									type: "any",
@@ -230,7 +233,7 @@ describe("compact graph discovery", () => {
 															placement: "drop",
 															destination: {
 																type: "space",
-																spaceUid: "room-9",
+																spaceUid: 211,
 															},
 														},
 													],
@@ -251,7 +254,7 @@ describe("compact graph discovery", () => {
 													outcome: [
 														{
 															type: "replace",
-															itemUid: "missing",
+															itemUid: 114,
 														},
 													],
 												},
@@ -274,14 +277,14 @@ describe("compact graph discovery", () => {
 			facts,
 		);
 		expect(result.operations.find(({ kind }) => kind === "interaction")).toMatchObject({
-			owner: "item:A",
+			owner: "item:101",
 			ownership: "receiver",
 			on: "receive",
 			selectorType: "any",
 			draggedOutcomeCount: 1,
 			targetOutcomeCount: 1,
 		});
-		expect(result.nodes.map(({ id }) => id)).toContain("item:A");
+		expect(result.nodes.map(({ id }) => id)).toContain("item:101");
 		expect(result.operations.find(({ kind }) => kind === "interaction")).not.toHaveProperty(
 			"replacement",
 		);
@@ -366,7 +369,7 @@ it("keeps matching participant occurrences and their quantities separate without
 	expect(result.matches).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
-				nodeId: "item:B",
+				nodeId: "item:102",
 				role: "output",
 				edgeKind: "line-item-outcome",
 				metadata: expect.objectContaining({
@@ -378,7 +381,7 @@ it("keeps matching participant occurrences and their quantities separate without
 			}),
 		]),
 	);
-	expect(result.nodes.some((node) => node.id === "item:B")).toBe(true);
+	expect(result.nodes.some((node) => node.id === "item:102")).toBe(true);
 	expect(result.matches?.every((evidence) => evidence.role === "output")).toBe(true);
 	expect(result.edges).toEqual([]);
 	const ranked = [
@@ -412,7 +415,7 @@ it("retains material quantity and selection distance on exact input occurrences"
 		participants,
 	);
 	expect(result.matches?.find((entry) => entry.edgeKind === "line-material")).toMatchObject({
-		nodeId: "item:B",
+		nodeId: "item:102",
 		metadata: {
 			quantity: 2,
 			distance: "far",

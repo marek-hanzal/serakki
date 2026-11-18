@@ -1,12 +1,16 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { EditMaterialInputSchema } from "~/authoring-mcp/schema/EditMaterialInputSchema";
 import { z } from "zod";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids as U,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -24,7 +28,7 @@ describe("Studio MCP project configuration", () => {
 		const base = studioTestPayload.config.materials[0]!;
 		const other = {
 			...base,
-			uid: "other-material",
+			uid: 6001,
 			title: "Other Material",
 		};
 		const projectId = "material-edit";
@@ -63,7 +67,7 @@ describe("Studio MCP project configuration", () => {
 			...input.material,
 			title: "Water surface",
 			normal: {
-				artworkUid: "item-water",
+				artworkUid: U.waterArtwork,
 				strength: 1,
 				influence: 1,
 			},
@@ -93,7 +97,7 @@ describe("Studio MCP project configuration", () => {
 				token,
 				material: {
 					...material,
-					uid: "missing-material",
+					uid: 999991,
 				},
 			}),
 		});
@@ -128,14 +132,14 @@ describe("Studio MCP project configuration", () => {
 		const materials = [
 			{
 				title: "First",
-				artworkUid: "item-water",
+				artworkUid: U.waterArtwork,
 				roughness: {
 					factor: 0.5,
 				},
 			},
 			{
 				title: "Second",
-				artworkUid: "item-water",
+				artworkUid: U.waterArtwork,
 			},
 		];
 		const request = {
@@ -148,7 +152,7 @@ describe("Studio MCP project configuration", () => {
 		const created = await client.callTool(request);
 		const receipt = z
 			.object({
-				materialUids: z.array(z.uuid()).length(2),
+				materialUids: z.array(IdSchema).length(2),
 				token: z.string(),
 			})
 			.parse(created.structuredContent);
@@ -168,7 +172,13 @@ describe("Studio MCP project configuration", () => {
 		);
 		expect(
 			after?.resources.some(
-				({ uid, type }) => type === "material" && uid.startsWith(receipt.materialUids[0]!),
+				({ uid, type }) =>
+					type === "material" &&
+					Object.values(
+						after.config.materials.find(
+							(material) => material.uid === receipt.materialUids[0],
+						)?.baked?.resources ?? {},
+					).includes(uid),
 			),
 		).toBe(true);
 		expect((await client.callTool(request)).isError).toBe(true);
@@ -180,7 +190,7 @@ describe("Studio MCP project configuration", () => {
 					materials[0],
 					{
 						title: "Invalid",
-						artworkUid: "missing-artwork",
+						artworkUid: 999992,
 					},
 				],
 			}),
@@ -194,10 +204,10 @@ describe("Studio MCP project configuration", () => {
 			name: "edit_item",
 			arguments: jsonToolInputFn({
 				token: receipt.token,
-				itemUid: "water",
+				itemUid: U.water,
 				patch: {
 					artwork: {
-						...studioTestPayload.config.items.water!.artwork,
+						...studioTestPayload.config.items[U.water]!.artwork,
 						materialUid: receipt.materialUids[0],
 					},
 				},
@@ -207,7 +217,7 @@ describe("Studio MCP project configuration", () => {
 		const projected = await client.callTool({
 			name: "item_read",
 			arguments: {
-				itemUid: "water",
+				itemUid: U.water,
 				format: "json",
 				fields: [
 					"uid",
@@ -224,16 +234,16 @@ describe("Studio MCP project configuration", () => {
 				"artwork",
 			],
 			item: {
-				uid: "water",
+				uid: U.water,
 				artwork: {
-					...studioTestPayload.config.items.water!.artwork,
+					...studioTestPayload.config.items[U.water]!.artwork,
 					materialUid: receipt.materialUids[0],
 				},
 			},
 		});
 		await Effect.runPromise(repository.awaitProjectIdleFx(projectId));
 		const saved = await Effect.runPromise(repository.readProjectFx(projectId));
-		expect(saved?.config.itemById.get("water")?.artwork.materialUid).toBe(
+		expect(saved?.config.itemById.get(U.water)?.artwork.materialUid).toBe(
 			receipt.materialUids[0],
 		);
 		const root = await Effect.runPromise(repository.readProjectRootFx(projectId));
@@ -246,9 +256,9 @@ describe("Studio MCP project configuration", () => {
 				baked: expect.anything(),
 			})),
 		);
-		expect(disk.config.items.water.artwork.materialUid).toBe(receipt.materialUids[0]);
+		expect(disk.config.items[U.water].artwork.materialUid).toBe(receipt.materialUids[0]);
 		const refreshed = await Effect.runPromise(repository.refreshProjectFx(projectId));
-		expect(refreshed.project.config.itemById.get("water")?.artwork.materialUid).toBe(
+		expect(refreshed.project.config.itemById.get(U.water)?.artwork.materialUid).toBe(
 			receipt.materialUids[0],
 		);
 	});
@@ -313,7 +323,7 @@ describe("Studio MCP project configuration", () => {
 			title: "Water surface",
 			roughness: {
 				factor: 0.2,
-				artworkUid: "item-water",
+				artworkUid: U.waterArtwork,
 			},
 		}));
 
@@ -329,13 +339,13 @@ describe("Studio MCP project configuration", () => {
 								shadowCapacity: 1,
 								phases: [],
 							},
-							uid: "atmosphere:default",
+							uid: U.atmosphere,
 							title: "Default",
 						},
 					],
 					cursors: {
 						default: {
-							artwork: "item-water",
+							artwork: U.waterArtwork,
 							hotspotX: 8,
 							hotspotY: 4,
 						},
@@ -367,13 +377,18 @@ describe("Studio MCP project configuration", () => {
 
 		expect(project.config.cursors).toEqual({
 			default: {
-				artwork: "item-water",
+				artwork: U.waterArtwork,
 				hotspotX: 8,
 				hotspotY: 4,
 			},
 		});
 		expect(project?.config.itemById).toEqual(
-			new Map(Object.entries(studioTestPayload.config.items)),
+			new Map(
+				Object.entries(studioTestPayload.config.items).map(([uid, item]) => [
+					Number(uid),
+					item,
+				]),
+			),
 		);
 		expect(notifyProjectChanged).toHaveBeenCalledExactlyOnceWith("project-json");
 
@@ -402,7 +417,8 @@ describe("Studio MCP project configuration", () => {
 					start: {
 						...project.config.start,
 						initialSpaceUids: [
-							"missing-template",
+							U.initial,
+							999991,
 						],
 					},
 					groups: [],
@@ -421,7 +437,7 @@ describe("Studio MCP project configuration", () => {
 								shadowCapacity: 1,
 								phases: [],
 							},
-							uid: "atmosphere:default",
+							uid: U.atmosphere,
 							title: "Default",
 						},
 					],

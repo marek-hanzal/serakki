@@ -3,11 +3,14 @@ import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createTemporaryLifetimeTestConfig } from "~test/item-schedule/fx/temporaryLifetime.test/createTemporaryLifetimeTestConfig";
+import {
+	TemporaryTestUids as U,
+	createTemporaryLifetimeTestConfig,
+} from "~test/item-schedule/fx/temporaryLifetime.test/createTemporaryLifetimeTestConfig";
 
 export type OutputPath = "expiry" | "line";
 
-const outcome = (itemId: string, conditional = false) => ({
+const outcome = (itemId: number, conditionUid: number) => ({
 	type: "roll-set",
 	sets: [
 		{
@@ -26,7 +29,7 @@ const outcome = (itemId: string, conditional = false) => ({
 								max: 1,
 							},
 							placement: "drop",
-							available: conditional ? "condition:blocker" : "condition:daytime",
+							available: conditionUid,
 						},
 					],
 				},
@@ -37,46 +40,52 @@ const outcome = (itemId: string, conditional = false) => ({
 
 export const createConfig = (path: OutputPath, markerDuration = 500) => {
 	const base = createTemporaryLifetimeTestConfig();
-	const producer = base.items.producer;
+	const producer = base.items[U.producer];
 	const line = producer.production!.lines[0];
-	const localLogic = {
-		conditions: [
-			...timeConditions.conditions,
-			{
-				uid: "condition:blocker",
-				title: "Blocker present",
-				root: {
-					type: "group" as const,
-					operator: "and" as const,
-					uid: "ruleset:blocker",
+	const localLogicFn = (firstUid: number) =>
+		({
+			conditions: [
+				...timeConditions({
+					daytime: firstUid,
+					daytimeRuleSet: firstUid + 1,
+					nighttime: firstUid + 2,
+					nighttimeRuleSet: firstUid + 3,
+				}).conditions,
+				{
+					uid: firstUid + 4,
 					title: "Blocker present",
-					children: [
-						{
-							type: "range",
-							min: 1,
-							not: false,
-							query: {
-								distance: "far",
-								selector: {
-									type: "item",
-									itemUid: "blocker",
+					root: {
+						type: "group" as const,
+						operator: "and" as const,
+						uid: firstUid + 5,
+						title: "Blocker present",
+						children: [
+							{
+								type: "range",
+								min: 1,
+								not: false,
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: U.blocker,
+									},
 								},
 							},
-						},
-					],
-					not: false,
+						],
+						not: false,
+					},
 				},
-			},
-		],
-	} satisfies Pick<ItemSchema.Type, "conditions">;
+			],
+		}) satisfies Pick<ItemSchema.Type, "conditions">;
 
 	const config = GameConfigSchema.parse({
 		...base,
 
 		spaces: [
 			{
-				atmosphereUid: "atmosphere:default",
-				uid: "home",
+				atmosphereUid: U.atmosphere,
+				uid: U.home,
 				title: "Start",
 				...base.meta.defaultSpaceSize,
 				board: [],
@@ -84,39 +93,36 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 		],
 		start: {
 			time: 720,
-			currentSpaceUid: "home",
+			currentSpaceUid: U.home,
 			initialSpaceUids: [
-				"home",
+				U.home,
 			],
 		},
 		items: {
 			...base.items,
-			temporaryPlain: {
-				...timeConditions,
-				...base.items.temporaryPlain,
+			[U.temporaryPlain]: {
+				...base.items[U.temporaryPlain],
 				interval: [
 					{
-						uid: "phase",
+						uid: U.plainPhase,
 						intervalMs: markerDuration,
-						...outcome("blocker"),
+						...outcome(U.blocker, 1401),
 					},
 				],
-				...localLogic,
+				...localLogicFn(1401),
 			},
-			temporaryOutput: {
-				...timeConditions,
-				...base.items.temporaryOutput,
+			[U.temporaryOutput]: {
+				...base.items[U.temporaryOutput],
 				interval: [
 					{
-						uid: "phase",
+						uid: U.outputPhase,
 						intervalMs: 600,
-						...outcome("result", true),
+						...outcome(U.result, 1505),
 					},
 				],
-				...localLogic,
+				...localLogicFn(1501),
 			},
-			producer: {
-				...timeConditions,
+			[U.producer]: {
 				...producer,
 				production: {
 					...producer.production!,
@@ -127,7 +133,7 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 							input: [],
 							outcome:
 								path === "line"
-									? outcome("result", true)
+									? outcome(U.result, 1605)
 									: {
 											type: "sequence",
 											outcome: [],
@@ -138,16 +144,16 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 					],
 				},
 
-				...localLogic,
+				...localLogicFn(1601),
 			},
 		},
 	});
 	for (const item of [
-		config.items.temporaryPlain,
-		config.items.temporaryOutput,
+		config.items[U.temporaryPlain],
+		config.items[U.temporaryOutput],
 	]) {
 		for (const timer of item.interval ?? []) {
-			if (timer.uid !== "phase") continue;
+			if (timer.uid !== U.plainPhase && timer.uid !== U.outputPhase) continue;
 			for (const set of readOutcomeSetsFn(timer))
 				for (const roll of readOutcomeRollsFn(set))
 					roll.outcome.unshift({

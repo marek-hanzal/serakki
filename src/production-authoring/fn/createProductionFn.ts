@@ -1,7 +1,7 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 
 /** Creates one Production recipe with a permanent identity. */
-export const createProductionFn = (uid: string): ProductionDraft.Production => ({
+export const createProductionFn = (uid: number): ProductionDraft.Production => ({
 	uid,
 	title: "",
 	description: "",

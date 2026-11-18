@@ -1,369 +1,341 @@
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
-import { readGameAudioCuesFn } from "~/game-audio/fn/readGameAudioCuesFn";
-import { describe, expect, it } from "vitest";
 import { Effect } from "effect";
-import { useGameFx } from "~test/support/useGameFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
-import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
-import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
-
+import { describe, expect, it } from "vitest";
 import {
+	createDropFixtureFx,
 	config,
+	DropItemTestUids as U,
+	exactReferenceFn,
+	semanticReferenceFn,
 	emptyLocation,
-	occupiedLocation,
-	run,
-	sourceLocation,
 } from "../support/dropItemFixture";
 
-describe("dropItemFx / move storage and swap", () => {
-	it("moves one exact source to an empty slot and returns explicit identities", () => {
-		const result = run(
-			Effect.gen(function* () {
-				const source = yield* spawnItemFx({
-					id: "runtime:water",
-					itemUid: "water",
-					location: sourceLocation,
-				});
-				const outcome = yield* dropItemFx({
-					kind: "exact",
-					source: {
+describe("C++ drop move storage and swap", () => {
+	it("moves one exact source to an empty slot and returns explicit identities", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createDropFixtureFx(),
+						source = fixture.spawnFn(U.water, 0);
+					const previousBoard = fixture.observeBoardFn();
+					const { result, reply } = fixture.dropFn({
+						kind: "exact",
+						source: exactReferenceFn(source),
+						target: {
+							kind: "slot",
+							location: emptyLocation(source.location.space),
+							occupant: null,
+						},
+					});
+					expect(result).toMatchObject({
+						kind: "move",
 						itemId: source.id,
-						revision: source.revision,
-						location: sourceLocation,
-					},
-					target: {
-						kind: "slot",
-						location: emptyLocation,
-						occupant: null,
-					},
-				});
-				const runtime = yield* readRuntimeFx();
-				return {
-					outcome,
-					runtime,
-					transition: yield* (yield* CommittedTransitionsFx).read,
-				};
-			}),
-		);
-
-		expect(result.outcome).toMatchObject({
-			kind: DropItemResultKind.Move,
-			itemId: "runtime:water",
-			previousLocation: sourceLocation,
-			location: emptyLocation,
-		});
-		expect(result.runtime.items[0]?.location).toEqual(emptyLocation);
-		expect(result.transition.events).toEqual([
-			{
-				type: GameEventEnumSchema.enum.ItemPlaced,
-				itemId: "runtime:water",
-				itemUid: "water",
-				originItemId: "runtime:water",
-				previousLocation: sourceLocation,
-				location: emptyLocation,
-			},
-		]);
-	});
-
-	it("serializes competing public moves into one empty slot", async () => {
-		const result = await Effect.runPromise(
-			Effect.gen(function* () {
-				const first = yield* spawnItemFx({
-					id: "runtime:water",
-					itemUid: "water",
-					location: sourceLocation,
-				});
-				const secondLocation = {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					position: {
-						x: 1,
-						y: 1,
-					},
-				};
-				const second = yield* spawnItemFx({
-					id: "runtime:stone",
-					itemUid: "stone",
-					location: secondLocation,
-				});
-				const target = {
-					kind: "slot" as const,
-					location: emptyLocation,
-					occupant: null,
-				};
-				const attempts = yield* Effect.all(
-					[
-						dropItemFx({
-							kind: "exact",
-							source: {
-								itemId: first.id,
-								revision: first.revision,
-								location: first.location,
-							},
-							target,
+						previousLocation: source.location,
+						location: emptyLocation(source.location.space),
+					});
+					expect(fixture.readCheckpointFn().state.items[0]?.location).toEqual(
+						emptyLocation(source.location.space),
+					);
+					expect(
+						fixture.viewFn(previousBoard).hints.filter((hint) => hint.kind === "audio"),
+					).toEqual([
+						expect.objectContaining({
+							kind: "audio",
+							event: "item:placed",
 						}),
-						dropItemFx({
-							kind: "exact",
-							source: {
-								itemId: second.id,
-								revision: second.revision,
-								location: second.location,
-							},
-							target,
-						}),
-					],
-					{
-						concurrency: "unbounded",
-					},
-				);
-				return {
-					attempts,
-					runtime: yield* readRuntimeFx(),
-				};
-			}).pipe(
-				useGameFx({
-					config,
+					]);
+					expect(reply.events).toEqual([
+						{
+							type: "item:placed",
+							itemId: source.id,
+							itemUid: U.water,
+							originItemId: source.id,
+							previousLocation: source.location,
+							location: emptyLocation(source.location.space),
+						},
+					]);
 				}),
 			),
 		);
-
-		expect(result.attempts.filter(({ kind }) => kind === DropItemResultKind.Move)).toHaveLength(
-			1,
-		);
-		expect(result.attempts).toContainEqual({
-			kind: DropItemResultKind.Reject,
-			reason: DropItemRejectedReason.Occupied,
-			itemId: expect.stringMatching(/^runtime:(?:water|stone)$/),
-		});
-		expect(
-			result.runtime.items.filter(
-				(item) =>
-					item.location.position.x === emptyLocation.position.x &&
-					item.location.position.y === emptyLocation.position.y,
+	});
+	it("serializes competing public moves into one empty slot", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createDropFixtureFx(),
+						first = fixture.spawnFn(U.water, 0),
+						second = fixture.spawnFn(U.stone, 1, 1);
+					const target = {
+						kind: "slot" as const,
+						location: emptyLocation(first.location.space),
+						occupant: null,
+					};
+					const attempts = yield* Effect.all(
+						[
+							first,
+							second,
+						].map((source) =>
+							Effect.sync(
+								() =>
+									fixture.dropFn({
+										kind: "exact",
+										source: exactReferenceFn(source),
+										target,
+									}).result,
+							),
+						),
+						{
+							concurrency: "unbounded",
+						},
+					);
+					expect(attempts.filter(({ kind }) => kind === "move")).toHaveLength(1);
+					expect(attempts).toContainEqual({
+						kind: "reject",
+						reason: "occupied",
+						itemId: second.id,
+					});
+					expect(
+						fixture
+							.readCheckpointFn()
+							.state.items.filter(
+								({ location }) =>
+									location.position.x === target.location.position.x &&
+									location.position.y === target.location.position.y,
+							),
+					).toHaveLength(1);
+				}),
 			),
-		).toHaveLength(1);
+		);
 	});
-	it("swaps two non-interactionable occupied Board items and returns both actor identities", () => {
-		const result = run(
-			Effect.gen(function* () {
-				const source = yield* spawnItemFx({
-					id: "runtime:water",
-					itemUid: "water",
-					location: sourceLocation,
-				});
-				const target = yield* spawnItemFx({
-					id: "runtime:stone",
-					itemUid: "stone",
-					location: occupiedLocation,
-				});
-				const outcome = yield* dropItemFx({
-					kind: "exact",
-					source: {
-						itemId: source.id,
-						revision: source.revision,
-						location: sourceLocation,
-					},
-					target: {
-						kind: "slot",
-						location: occupiedLocation,
-						occupant: {
+	it("swaps two non-interactionable occupied Board items and returns both actor identities", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createDropFixtureFx(),
+						source = fixture.spawnFn(U.water, 0),
+						target = fixture.spawnFn(U.stone, 1);
+					const previousBoard = fixture.observeBoardFn();
+					const { result, reply } = fixture.dropFn({
+						kind: "exact",
+						source: exactReferenceFn(source),
+						target: {
+							kind: "slot",
+							location: target.location,
+							occupant: {
+								itemId: target.id,
+								revision: target.revision,
+							},
+						},
+					});
+					expect(
+						fixture.viewFn(previousBoard).hints.filter((hint) => hint.kind === "audio"),
+					).toEqual([
+						expect.objectContaining({
+							kind: "audio",
+							event: "item:swapped",
+						}),
+					]);
+					expect(reply.events).toEqual([
+						{
+							type: "item:swapped",
+							sourceItemId: source.id,
+							sourceItemUid: U.water,
+							targetItemId: target.id,
+							targetItemUid: U.stone,
+							sourceLocation: source.location,
+							targetLocation: target.location,
+						},
+					]);
+					expect(result).toMatchObject({
+						kind: "swap",
+						source: {
+							itemId: source.id,
+							previousLocation: source.location,
+							location: target.location,
+						},
+						target: {
 							itemId: target.id,
-							revision: target.revision,
+							previousLocation: target.location,
+							location: source.location,
 						},
+					});
+					expect(
+						fixture.readCheckpointFn().state.items.map(({ location }) => location),
+					).toEqual([
+						target.location,
+						source.location,
+					]);
+				}),
+			),
+		);
+	});
+});
+
+it("rejects outside and masked destinations in preview and commit without changing the Runtime", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const authored = structuredClone(config);
+				authored.spaces[0]!.mask = [
+					{
+						x: 2,
+						y: 1,
+					},
+				];
+				const fixture = yield* createDropFixtureFx(authored),
+					source = fixture.spawnFn(U.water, 0);
+				expect(
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "ui.interaction.start",
+							payload: {
+								interactionId: 1,
+								origin: {
+									kind: "tool",
+								},
+								source: semanticReferenceFn(source),
+							},
+						}),
+					),
+				).toBe(true);
+				const held = fixture.readCheckpointFn();
+				for (const [index, position] of [
+					{
+						x: 3,
+						y: 0,
+					},
+					{
+						x: 2,
+						y: 1,
+					},
+				].entries()) {
+					const target = {
+						kind: "slot" as const,
+						location: {
+							space: source.location.space,
+							position,
+						},
+						occupant: null,
+					};
+					fixture.controlFn("interaction.target", {
+						interactionId: 1,
+						targetRevision: index + 1,
+						target,
+					});
+					expect(fixture.viewFn().interaction).toMatchObject({
+						preview: {
+							kind: "reject",
+						},
+					});
+					expect(fixture.readCheckpointFn()).toEqual(held);
+				}
+				fixture.resultFn(
+					fixture.commandFn({
+						op: "ui.interaction.cancel",
+						payload: {
+							interactionId: 1,
+						},
+					}),
+				);
+				const before = fixture.readCheckpointFn();
+				for (const position of [
+					{
+						x: 3,
+						y: 0,
+					},
+					{
+						x: 2,
+						y: 1,
+					},
+				]) {
+					const { result } = fixture.dropFn({
+						kind: "exact",
+						source: exactReferenceFn(source),
+						target: {
+							kind: "slot",
+							location: {
+								space: source.location.space,
+								position,
+							},
+							occupant: null,
+						},
+					});
+					expect(result).toMatchObject({
+						kind: "reject",
+						reason: "invalid-target",
+					});
+				}
+				expect(fixture.readCheckpointFn()).toEqual(before);
+			}),
+		),
+	);
+});
+it("rejects an empty target in another space in both preview and commit", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const authored = structuredClone(config);
+				authored.start.initialSpaceUids = [
+					U.home,
+					U.remote,
+				];
+				const fixture = yield* createDropFixtureFx(authored),
+					source = fixture.spawnFn(U.water, 0);
+				const remote = fixture
+					.readCheckpointFn()
+					.state.spaces.find(({ creatingDef }) => creatingDef === U.remote)!;
+				const target = {
+					kind: "slot" as const,
+					location: emptyLocation(remote.id),
+					occupant: null,
+				};
+				expect(
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "ui.interaction.start",
+							payload: {
+								interactionId: 1,
+								origin: {
+									kind: "tool",
+								},
+								source: semanticReferenceFn(source),
+							},
+						}),
+					),
+				).toBe(true);
+				const held = fixture.readCheckpointFn();
+				fixture.controlFn("interaction.target", {
+					interactionId: 1,
+					targetRevision: 1,
+					target,
+				});
+				expect(fixture.viewFn().interaction).toMatchObject({
+					preview: {
+						kind: "reject",
 					},
 				});
-				return {
-					outcome,
-					runtime: yield* readRuntimeFx(),
-					transition: yield* (yield* CommittedTransitionsFx).read,
-				};
-			}),
-		);
-
-		expect(result.transition.events).toEqual([
-			{
-				type: GameEventEnumSchema.enum.ItemSwapped,
-				sourceItemId: "runtime:water",
-				sourceItemUid: "water",
-				targetItemId: "runtime:stone",
-				targetItemUid: "stone",
-				sourceLocation,
-				targetLocation: occupiedLocation,
-			},
-		]);
-		expect(readGameAudioCuesFn(result.transition)).toEqual([
-			{
-				event: GameEventEnumSchema.enum.ItemSwapped,
-				strength: 1,
-			},
-		]);
-		expect(result.outcome).toMatchObject({
-			kind: DropItemResultKind.Swap,
-			source: {
-				itemId: "runtime:water",
-				previousLocation: sourceLocation,
-				location: occupiedLocation,
-			},
-			target: {
-				itemId: "runtime:stone",
-				previousLocation: occupiedLocation,
-				location: sourceLocation,
-			},
-		});
-		expect(result.runtime.items.find((item) => item.id === "runtime:water")?.location).toEqual(
-			occupiedLocation,
-		);
-		expect(result.runtime.items.find((item) => item.id === "runtime:stone")?.location).toEqual(
-			sourceLocation,
-		);
-	});
-});
-
-it("rejects outside and masked destinations in preview and commit without changing the Runtime", () => {
-	const result = run(
-		Effect.gen(function* () {
-			const source = yield* spawnItemFx({
-				id: "runtime:water",
-				itemUid: "water",
-				location: sourceLocation,
-			});
-			const before = yield* readRuntimeFx();
-			const outcomes = yield* Effect.forEach(
-				[
-					{
-						...emptyLocation,
-						position: {
-							x: config.meta.defaultSpaceSize.width,
-							y: 0,
+				expect(fixture.readCheckpointFn()).toEqual(held);
+				fixture.resultFn(
+					fixture.commandFn({
+						op: "ui.interaction.cancel",
+						payload: {
+							interactionId: 1,
 						},
-					},
-					emptyLocation,
-				],
-				(targetLocation) =>
-					Effect.gen(function* () {
-						const preview = yield* readDropItemPreviewFx({
-							kind: "exact",
-							source: {
-								itemId: source.id,
-								revision: source.revision,
-								location: sourceLocation,
-							},
-							target: {
-								kind: "slot",
-								location: targetLocation,
-								occupant: null,
-							},
-						});
-						const commit = yield* dropItemFx({
-							kind: "exact",
-							source: {
-								itemId: source.id,
-								revision: source.revision,
-								location: sourceLocation,
-							},
-							target: {
-								kind: "slot",
-								location: targetLocation,
-								occupant: null,
-							},
-						});
-						return {
-							preview,
-							commit,
-						};
 					}),
-			);
-			return {
-				before,
-				after: yield* readRuntimeFx(),
-				outcomes,
-			};
-		}),
-		GameConfigSchema.parse({
-			...config,
-			spaces: config.spaces.map((space) => ({
-				...space,
-				mask: [
-					emptyLocation.position,
-				],
-			})),
-		}),
+				);
+				const before = fixture.readCheckpointFn(),
+					live = before.state.items.find(({ id }) => id === source.id)!;
+				expect(
+					fixture.dropFn({
+						kind: "exact",
+						source: exactReferenceFn(live),
+						target,
+					}).result,
+				).toMatchObject({
+					kind: "reject",
+					reason: "invalid-target",
+				});
+				expect(fixture.readCheckpointFn()).toEqual(before);
+			}),
+		),
 	);
-	for (const outcome of result.outcomes) {
-		expect(outcome.preview).toEqual({
-			kind: DropItemResultKind.Reject,
-		});
-		expect(outcome.commit).toMatchObject({
-			kind: DropItemResultKind.Reject,
-			reason: DropItemRejectedReason.InvalidTarget,
-		});
-	}
-	expect(result.after).toBe(result.before);
-});
-
-it("rejects an empty target in another space in both preview and commit", () => {
-	const targetLocation = {
-		...emptyLocation,
-		space: readSpaceInstanceIdFn({
-			spaceUid: "remote",
-		}),
-	};
-	const result = run(
-		Effect.gen(function* () {
-			const source = yield* spawnItemFx({
-				id: "runtime:water",
-				itemUid: "water",
-				location: sourceLocation,
-			});
-			const before = yield* readRuntimeFx();
-			const preview = yield* readDropItemPreviewFx({
-				kind: "exact",
-				source: {
-					itemId: source.id,
-					revision: source.revision,
-					location: sourceLocation,
-				},
-				target: {
-					kind: "slot",
-					location: targetLocation,
-					occupant: null,
-				},
-			});
-			const commit = yield* dropItemFx({
-				kind: "exact",
-				source: {
-					itemId: source.id,
-					revision: source.revision,
-					location: sourceLocation,
-				},
-				target: {
-					kind: "slot",
-					location: targetLocation,
-					occupant: null,
-				},
-			});
-			return {
-				before,
-				after: yield* readRuntimeFx(),
-				preview,
-				commit,
-			};
-		}),
-	);
-
-	expect(result.preview).toEqual({
-		kind: DropItemResultKind.Reject,
-	});
-	expect(result.commit).toMatchObject({
-		kind: DropItemResultKind.Reject,
-		reason: DropItemRejectedReason.InvalidTarget,
-	});
-	expect(result.after).toBe(result.before);
 });

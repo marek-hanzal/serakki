@@ -27,10 +27,10 @@ export const StudioItemSpotlight = ({
 				artwork: <StudioItemSearchThumbnail item={items.get(option.id)} />,
 				itemUid: option.id,
 				label: option.label,
-				terms: option.terms,
-				identityTerms: option.identityTerms,
-				descriptionTerms: option.descriptionTerms,
-				keywordTerms: option.keywordTerms,
+				terms: option.terms.map(String),
+				identityTerms: option.identityTerms?.map(String),
+				descriptionTerms: option.descriptionTerms?.map(String),
+				keywordTerms: option.keywordTerms?.map(String),
 			}))}
 			placement="viewport"
 			placeholder="Search item title, ID or type…"

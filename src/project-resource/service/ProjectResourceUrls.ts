@@ -12,7 +12,7 @@ export interface ProjectResourceUrls {
 export namespace ProjectResourceUrls {
 	export interface Identity {
 		readonly projectId: string;
-		readonly resourceUid: string;
+		readonly resourceUid: number;
 		readonly version: string;
 		readonly body?: "pack";
 	}

@@ -29,7 +29,7 @@ export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetail
 					label="Space"
 					options={options}
 					renderPreviewFn={() => null}
-					value={String(selectedSpace)}
+					value={selectedSpace}
 					onChangeFn={selectSpaceFn}
 				/>
 				<StudioValueField

@@ -3,7 +3,7 @@ export const ProjectSqlDefinition = {
 	bootstrap: `
 CREATE TABLE project(project_id TEXT PRIMARY KEY, revision INTEGER, config_json TEXT);
 CREATE TABLE graph_nodes(id TEXT PRIMARY KEY, kind TEXT, title TEXT, missing INTEGER, source_json TEXT, json TEXT);
-CREATE TABLE graph_operations(id TEXT PRIMARY KEY, owner_id TEXT, kind TEXT, line_uid TEXT, production_uid TEXT, use_type TEXT, source_json TEXT, json TEXT);
+CREATE TABLE graph_operations(id TEXT PRIMARY KEY, owner_id TEXT, kind TEXT, line_uid INTEGER, production_uid INTEGER, use_type TEXT, source_json TEXT, json TEXT);
 CREATE TABLE graph_edges(id TEXT PRIMARY KEY, from_id TEXT, to_id TEXT, kind TEXT, operation_id TEXT, set_id TEXT, roll_id TEXT, source_json TEXT, json TEXT);
 `,
 	materialize: `
@@ -39,7 +39,7 @@ CREATE TABLE intervals AS SELECT i.owner_id,i.owner_item_uid,t.key AS interval_i
  json_insert(i.source_json,'$[#]','interval','$[#]',t.key) AS source_json,t.value AS json
  FROM behavior_owners i,json_each(i.json,'$.interval') t;
 CREATE UNIQUE INDEX intervals_owner_uid ON intervals(owner_id,uid);
--- Keep the public no-affinity columns instead of inheriting Graph storage's TEXT declarations.
+-- Recipe scalar columns retain their authored value types without an added text affinity.
 CREATE TABLE lines(item_uid,owner_id,line_index,production_uid,source_json,uid,title,outcome_form,json);
 INSERT INTO lines SELECT i.owner_item_uid,i.owner_id,json_extract(o.source_json,'$[#-1]'),
  CASE WHEN o.use_type='production' THEN o.line_uid END,o.source_json,
@@ -47,16 +47,16 @@ INSERT INTO lines SELECT i.owner_item_uid,i.owner_id,json_extract(o.source_json,
  FROM graph_operations o JOIN behavior_owners i ON i.owner_id=o.owner_id WHERE o.kind='line';
 CREATE UNIQUE INDEX lines_uid ON lines(uid);
 CREATE INDEX lines_owner ON lines(item_uid);
-CREATE TABLE line_uses AS SELECT id AS operation_id, owner_id, CAST(substr(CAST(owner_id AS BLOB),6) AS TEXT) AS owner_item_uid, line_uid, production_uid, use_type,
- json_extract(json,'$.data.uid') AS source_uid,
- json_extract(json,'$.data.artwork') AS artwork_uid,
- json_extract(json,'$.data.runtimeMs') AS runtime_ms,
- json_extract(json,'$.data.visible') AS visible_condition_uid,
- json_extract(json,'$.data.runWhile') AS run_while_condition_uid,
- json_extract(json,'$.data.available') AS available_condition_uid,
- json_extract(json,'$.source') AS source_json,
- json_extract(json,'$.data') AS json
- FROM graph_operations WHERE production_uid IS NOT NULL;
+CREATE TABLE line_uses AS SELECT o.id AS operation_id,o.owner_id,b.owner_item_uid,o.line_uid,o.production_uid,o.use_type,
+ json_extract(o.json,'$.data.uid') AS source_uid,
+ json_extract(o.json,'$.data.artwork') AS artwork_uid,
+ json_extract(o.json,'$.data.runtimeMs') AS runtime_ms,
+ json_extract(o.json,'$.data.visible') AS visible_condition_uid,
+ json_extract(o.json,'$.data.runWhile') AS run_while_condition_uid,
+ json_extract(o.json,'$.data.available') AS available_condition_uid,
+ json_extract(o.json,'$.source') AS source_json,
+ json_extract(o.json,'$.data') AS json
+ FROM graph_operations o JOIN behavior_owners b ON b.owner_id=o.owner_id WHERE o.production_uid IS NOT NULL;
 CREATE INDEX line_uses_line ON line_uses(line_uid);
 CREATE TABLE line_use_subjects AS SELECT o.id AS operation_id, s.value AS subject_item_uid
  FROM graph_operations o,json_each(o.json,'$.selfItemUids') s WHERE o.kind='line';
@@ -80,11 +80,11 @@ CREATE TABLE interactions AS SELECT i.uid AS item_uid, m.key AS interaction_inde
  FROM items i, json_each(i.json,'$.interactions') m;
 CREATE UNIQUE INDEX interactions_owner_uid ON interactions(item_uid,uid);
 CREATE TABLE outcome_sets AS WITH plans AS (
- SELECT id,owner_id,CASE kind WHEN 'line' THEN json_extract(json,'$.data.outcome')
- ELSE json_extract(json,'$.data') END AS plan
- FROM graph_operations WHERE kind IN ('line','interval','interaction-branch')
+ SELECT o.id,o.owner_id,b.owner_item_uid,CASE o.kind WHEN 'line' THEN json_extract(o.json,'$.data.outcome')
+ ELSE json_extract(o.json,'$.data') END AS plan
+ FROM graph_operations o JOIN behavior_owners b ON b.owner_id=o.owner_id WHERE o.kind IN ('line','interval','interaction-branch')
 )
- SELECT o.id AS operation_id, CAST(substr(CAST(o.owner_id AS BLOB),6) AS TEXT) AS owner_item_uid, o.owner_id, json_extract(o.plan,'$.type') AS outcome_form, s.key AS set_index,
+ SELECT o.id AS operation_id,o.owner_item_uid,o.owner_id, json_extract(o.plan,'$.type') AS outcome_form, s.key AS set_index,
  json_extract(s.value,'$.weight') AS weight,
  json_extract(s.value,'$.available') AS available_condition_uid, s.value AS json
  FROM plans o, json_each(CASE json_extract(o.plan,'$.type') WHEN 'roll' THEN json_array(json_set(json_remove(o.plan,'$.available','$.intervalMs','$.uid'),'$.weight',1)) WHEN 'roll-set' THEN json_extract(o.plan,'$.sets') END) s;
@@ -96,10 +96,10 @@ CREATE TABLE outcomes AS WITH outcome_groups AS (
  UNION ALL
  SELECT s.operation_id,s.owner_item_uid,s.owner_id,s.outcome_form,s.set_index,NULL,s.json FROM outcome_sets s WHERE json_extract(s.json,'$.type')='sequence'
  UNION ALL
- SELECT o.id,CAST(substr(CAST(o.owner_id AS BLOB),6) AS TEXT),
+ SELECT o.id,b.owner_item_uid,
  o.owner_id,'sequence',NULL,NULL,
  CASE WHEN o.kind='line' THEN json_extract(o.json,'$.data.outcome') ELSE json_extract(o.json,'$.data') END
- FROM graph_operations o WHERE (o.kind IN ('interval','interaction-branch') AND json_extract(o.json,'$.data.type')='sequence')
+ FROM graph_operations o JOIN behavior_owners b ON b.owner_id=o.owner_id WHERE (o.kind IN ('interval','interaction-branch') AND json_extract(o.json,'$.data.type')='sequence')
  OR (o.kind='line' AND json_extract(o.json,'$.data.outcome.type')='sequence')
 ) SELECT r.operation_id, r.owner_item_uid, r.owner_id, r.outcome_form, r.set_index, r.roll_index, o.key AS outcome_index,
  json_extract(o.value,'$.time') AS game_time, json_extract(o.value,'$.atmosphereUid') AS atmosphere_uid,

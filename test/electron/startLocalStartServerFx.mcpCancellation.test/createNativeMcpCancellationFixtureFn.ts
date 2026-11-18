@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Effect } from "effect";
 import { toFetchHandler } from "srvx/node";
 
@@ -54,7 +54,7 @@ export const createNativeMcpCancellationFixtureFn = async (
 				Effect.sync(() => {
 					records.push(record.message);
 				}),
-		}).pipe(Effect.provide(NodeServices.layer)),
+		}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 	registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));
 	ownership.setProjectContextFn(project.projectId);

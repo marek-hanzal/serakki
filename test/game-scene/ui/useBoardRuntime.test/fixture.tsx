@@ -18,7 +18,10 @@ import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailContro
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
+import {
+	GameDirectoryTestUids as U,
+	testGameDirectoryConfig,
+} from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -73,13 +76,16 @@ afterEach(async () => {
 
 export const createGameFn = async () => {
 	const config = prepareGameConfigFn(testGameDirectoryConfig);
-	const { client } = createGameWorkerClientFixture();
+	const { client } = createGameWorkerClientFixture({
+		itemUid: U.water,
+		materialUid: U.waterMaterial,
+	});
 	const game = Effect.runSync(
 		createGameEngineResourceFx({
 			...client,
 			config,
 			resources: [],
-			getResourceUrlFn: (uid) => uid,
+			getResourceUrlFn: (uid) => String(uid),
 			disposeFx: Effect.promise(() => client.closeFn("flush")),
 			disposeWithoutSaveFx: Effect.promise(() => client.closeFn("discard")),
 		}),

@@ -14,9 +14,9 @@ export const GroupMembershipControl = ({
 	onChangeFn,
 	error,
 }: {
-	readonly groups: readonly string[];
+	readonly groups: readonly number[];
 	readonly knownGroups: readonly GroupSchema.Type[];
-	readonly onChangeFn: (groups: string[]) => void;
+	readonly onChangeFn: (groups: number[]) => void;
 	readonly error?: string;
 }) => {
 	const project = useStudioProject();
@@ -52,9 +52,9 @@ export const GroupMembershipControl = ({
 				emptyDescription="Create a Group in Game → Groups, then return here to join it."
 				error={error}
 				options={options}
-				value=""
+				value={0}
 				onChangeFn={(groupUid) => {
-					if (groupUid !== "" && !groups.includes(groupUid))
+					if (groupUid !== 0 && !groups.includes(groupUid))
 						onChangeFn([
 							...groups,
 							groupUid,

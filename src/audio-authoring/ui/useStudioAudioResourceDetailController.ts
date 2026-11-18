@@ -23,7 +23,7 @@ const AudioDetailSections = [
 
 export namespace useStudioAudioResourceDetailController {
 	export interface Props {
-		readonly resourceUid: string;
+		readonly resourceUid: number;
 		readonly type: "music" | "sfx";
 		readonly section: "view" | "edit" | "delete";
 	}

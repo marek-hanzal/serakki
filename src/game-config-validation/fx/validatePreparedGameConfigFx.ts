@@ -27,7 +27,7 @@ const validateCanonicalIdsFn = ({
 			severity: DiagnosticSeverityEnumSchema.enum.Error,
 			path: [
 				"items",
-				key,
+				String(key),
 				"uid",
 			],
 			source: provenance.itemSourceById.get(key),

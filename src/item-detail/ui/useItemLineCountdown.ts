@@ -1,11 +1,11 @@
 import { useContext } from "react";
 
 import { ItemDetailProjectionContext } from "~/item-detail/context/ItemDetailProjectionContext";
-import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 
 /** Keeps countdown text attached to the displayed job through replacement and exit motion. */
-export const useItemLineCountdown = (jobId?: IdSchema.Type) => {
+export const useItemLineCountdown = (jobId?: RuntimeIdSchema.Type) => {
 	const detail = useContext(ItemDetailProjectionContext);
 	const remainingMs =
 		jobId === undefined

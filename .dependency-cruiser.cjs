@@ -44,6 +44,7 @@ module.exports = {
 					"^infra/build[.]mjs$",
 					"^src/serakki-utils/serakki-utils[.]ts$",
 					"^src/serakki-utils/engineBenchmark[.]node[.]ts$",
+					"^engine/(?:parity-runner|benchmark-runner|benchmark-kernel)[.]ts$",
 					"^src/site-build/main[.]ts$",
 					"^src/web-deployment/script/build[.]ts$",
 					"^src/application-build/script/build[.]ts$",
@@ -118,10 +119,6 @@ module.exports = {
 			from: {},
 			to: {
 				couldNotResolve: true,
-				pathNot: [
-					// Declared in Rust shadow's rust-shadow.d.ts and supplied by rustShadowPlugin.
-					"^virtual:serakki-rust-shadow$",
-				],
 			},
 		},
 		{
@@ -230,7 +227,7 @@ module.exports = {
 		{
 			name: "item-revision-stays-upstream",
 			comment:
-				"Item Revision owns opaque optimistic-concurrency tokens and stale-write rejection without importing its Runtime or command consumers.",
+				"Item Revision uses the upstream numeric identity schema without importing command consumers.",
 			severity: "error",
 			from: {
 				path: itemRevisionPattern,
@@ -239,36 +236,8 @@ module.exports = {
 				path: activeCodePattern,
 				pathNot: [
 					itemRevisionPattern,
-					"^src/runtime-identity/context/RuntimeIdentityFx[.]ts$",
-					"^src/game-value/schema/IdSchema[.]ts$",
+					"^src/runtime-identity/schema/RuntimeIdSchema[.]ts$",
 				],
-			},
-		},
-		{
-			name: "item-revision-uses-id-schema-as-type-only",
-			comment:
-				"Revision conflict payloads share exact entity identity as a type contract without a runtime dependency on Game Value.",
-			severity: "error",
-			from: {
-				path: itemRevisionPattern,
-			},
-			to: {
-				path: "^src/game-value/schema/IdSchema[.]ts$",
-				dependencyTypesNot: [
-					"type-only",
-				],
-			},
-		},
-		{
-			name: "tick-lifecycle-owners-stay-upstream",
-			comment:
-				"Production delivery/jobs and item-schedule lifecycle provide behavior to Game Tick and never import its clock, replay, or loop implementation.",
-			severity: "error",
-			from: {
-				path: "^src/(?:production-(?:delivery|job)|item-schedule)(?:/|$)",
-			},
-			to: {
-				path: "^src/game-tick(?:/|$)",
 			},
 		},
 		{
@@ -293,18 +262,6 @@ module.exports = {
 			},
 			to: {
 				path: "^src/installed-game(?:/|$)",
-			},
-		},
-		{
-			name: "item-detail-reads-stay-upstream",
-			comment:
-				"Shared Item Detail reads and projections provide facts to Frame, Lines, and presentation owners without importing those consumers.",
-			severity: "error",
-			from: {
-				path: "^src/item-detail-read(?:/|$)",
-			},
-			to: {
-				path: "^src/item-(?:detail|detail-frame|line-detail)(?:/|$)",
 			},
 		},
 		{

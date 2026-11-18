@@ -30,6 +30,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
 import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
 import {
+	StudioTestUids as U,
 	studioTestPayload,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
@@ -238,7 +239,7 @@ it("cold mounts the real Item form through exact route identity before any deskt
 					element,
 					history: createMemoryHistory({
 						initialEntries: [
-							"/desktop/studio/independent%20project/items/water/form/identity?query=water",
+							`/desktop/studio/independent%20project/items/${U.water}/form/identity?query=water`,
 						],
 					}),
 					navigation: {
@@ -323,7 +324,11 @@ it("preserves the exact launcher project identity through browser history and re
 	);
 	expect(queryId).toBe(targetProject.projectId);
 	const encodedId = encodeURIComponent(encodeRouteIdFn(queryId));
-	window.history.replaceState(null, "", `/desktop/studio/${encodedId}/items/water/form/identity`);
+	window.history.replaceState(
+		null,
+		"",
+		`/desktop/studio/${encodedId}/items/${U.water}/form/identity`,
+	);
 	const history = createBrowserHistory();
 	let reopenedHistory: RouterHistory | undefined;
 	try {
@@ -464,7 +469,7 @@ it("returns a failed project load through the selected host instead of a Launche
 
 it("settles an already admitted React render acknowledgement when its Studio view is retired", async () => {
 	const { router, scope } = await mountFn(
-		"/desktop/studio/independent%20project/items/water/form/identity",
+		`/desktop/studio/independent%20project/items/${U.water}/form/identity`,
 	);
 	await act(async () => {
 		await router.load();

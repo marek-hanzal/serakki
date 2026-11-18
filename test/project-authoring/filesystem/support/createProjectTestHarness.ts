@@ -1,5 +1,5 @@
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -27,7 +27,7 @@ export const createProjectTestHarness = async (temporaryPrefix: string) => {
 			(fileSystem === undefined
 				? createRepositoryFx
 				: createRepositoryFx.pipe(Effect.provideService(FileSystem.FileSystem, fileSystem))
-			).pipe(Effect.provide(NodeServices.layer)),
+			).pipe(Effect.provide(TestNodeServicesLayer)),
 		);
 		openRepositories.add(repository);
 		return repository;
@@ -75,7 +75,7 @@ export const createProjectTestHarness = async (temporaryPrefix: string) => {
 						},
 						resources: studioTestPayload.resources,
 					},
-				}).pipe(Effect.provide(NodeServices.layer)),
+				}).pipe(Effect.provide(TestNodeServicesLayer)),
 			);
 			return root;
 		},

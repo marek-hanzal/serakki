@@ -5,7 +5,6 @@ import { useParams } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { act } from "react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
-import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
@@ -68,8 +67,8 @@ const modes = [
 	"form",
 	"new",
 ] as const;
-const pathFn = (mode: (typeof modes)[number], uid = "initial", section = "general") =>
-	`/desktop/studio/space-a/spaces/${mode === "new" ? "new" : `${encodeURIComponent(encodeRouteIdFn(uid))}/${mode}`}/${section}`;
+const pathFn = (mode: (typeof modes)[number], uid = 201, section = "general") =>
+	`/desktop/studio/space-a/spaces/${mode === "new" ? "new" : `${String(uid)}/${mode}`}/${section}`;
 const shortcutFn = (key = "b") => {
 	const callbackFn = shortcuts.sections.get(key);
 	if (callbackFn === undefined) throw new Error(`Missing ${key}.`);
@@ -91,7 +90,7 @@ it.each([
 	{
 		mode: "form",
 		change: "UID new",
-		replacement: pathFn("form", "new"),
+		replacement: pathFn("form", 12003),
 	},
 	{
 		mode: "new",
@@ -122,17 +121,17 @@ it.each([
 	{
 		mode: "detail",
 		change: "project",
-		replacement: pathFn("detail", "initial", "board").replace("space-a", "space-b"),
+		replacement: pathFn("detail", 201, "board").replace("space-a", "space-b"),
 	},
 	{
 		mode: "form",
 		change: "UID new",
-		replacement: pathFn("form", "new", "board"),
+		replacement: pathFn("form", 12003, "board"),
 	},
 	{
 		mode: "new",
 		change: "form",
-		replacement: pathFn("form", "new", "board"),
+		replacement: pathFn("form", 12003, "board"),
 	},
 ] as const)(
 	"rejects $mode callbacks before a pending $change replacement commits",

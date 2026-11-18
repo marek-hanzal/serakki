@@ -5,6 +5,22 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { writeTestGameProjectFx } from "~test/game-directory-support/fx/writeTestGameProjectFx";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
+export const BuildTestUids = {
+	water: 101,
+	initial: 201,
+	atmosphere: 301,
+	hero: 401,
+	waterArtwork: 402,
+	waterMaterial: 501,
+	startPlaylist: 601,
+	nightPlaylist: 602,
+	theme: 701,
+	nightTheme: 702,
+	jobStart: 703,
+	unusedTheme: 704,
+	extra: 705,
+} as const;
+
 export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(function* () {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
@@ -13,7 +29,7 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 		groups: [],
 		counters: [],
 		materials: [
-			createTestMaterial("item-water", "item-water"),
+			createTestMaterial(BuildTestUids.waterMaterial, BuildTestUids.waterArtwork),
 		],
 		atmospheres: [
 			{
@@ -21,23 +37,23 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 					shadowCapacity: 1,
 					phases: [],
 				},
-				uid: "atmosphere:default",
+				uid: BuildTestUids.atmosphere,
 				title: "Default",
 			},
 		],
 		cursors: {
 			action: {
-				artwork: "item-water",
+				artwork: BuildTestUids.waterArtwork,
 				hotspotX: 33,
 				hotspotY: 24,
 			},
 			wait: {
-				artwork: "item-water",
+				artwork: BuildTestUids.waterArtwork,
 				hotspotX: 50,
 				hotspotY: 50,
 			},
 			default: {
-				artwork: "item-water",
+				artwork: BuildTestUids.waterArtwork,
 				hotspotX: 12,
 				hotspotY: 34,
 			},
@@ -47,7 +63,7 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 				{
 					target: {
 						type: "item",
-						itemUid: "water",
+						itemUid: BuildTestUids.water,
 						field: "title",
 					},
 					value: "Water",
@@ -64,36 +80,36 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 			},
 		},
 		resources: {
-			hero: "hero",
+			hero: BuildTestUids.hero,
 		},
 		music: {
-			defaultPlaylistUid: "start",
+			defaultPlaylistUid: BuildTestUids.startPlaylist,
 
 			playlists: {
-				start: {
+				[BuildTestUids.startPlaylist]: {
 					title: "Start",
 					tracks: [
-						"theme",
+						BuildTestUids.theme,
 					],
 				},
 
-				night: {
+				[BuildTestUids.nightPlaylist]: {
 					title: "Night",
 					tracks: [
-						"night-theme",
+						BuildTestUids.nightTheme,
 					],
 				},
 			},
 		},
 		sfx: {
 			events: {
-				"job:started": "job-start",
+				"job:started": BuildTestUids.jobStart,
 			},
 		},
 		spaces: [
 			{
-				atmosphereUid: "atmosphere:default",
-				uid: "initial",
+				atmosphereUid: BuildTestUids.atmosphere,
+				uid: BuildTestUids.initial,
 				title: "Initial",
 				width: 2,
 				height: 2,
@@ -102,21 +118,26 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 		],
 		start: {
 			time: 720,
-			currentSpaceUid: "initial",
+			currentSpaceUid: BuildTestUids.initial,
 			initialSpaceUids: [
-				"initial",
+				BuildTestUids.initial,
 			],
 		},
 		items: {
-			water: {
+			[BuildTestUids.water]: {
 				ui: "detail",
 				trigger: "open",
-				...timeConditions,
-				uid: "water",
+				...timeConditions({
+					daytime: 1001,
+					daytimeRuleSet: 1002,
+					nighttime: 1003,
+					nighttimeRuleSet: 1004,
+				}),
+				uid: BuildTestUids.water,
 				title: "Water",
 				description: "Water",
 				artwork: {
-					materialUid: "item-water",
+					materialUid: BuildTestUids.waterMaterial,
 					scale: 0.65,
 				},
 			},
@@ -125,18 +146,27 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 	yield* writeTestGameProjectFx(input, config, config.meta.id, "2.3");
 	const artwork = new TextEncoder().encode("opaque Artwork source and prepared bytes");
 	const image = new TextEncoder().encode("opaque Image source and prepared bytes");
-	yield* fileSystem.writeFile(path.join(input, "artwork", "item-water.avif"), artwork);
-	yield* fileSystem.writeFile(path.join(input, "image", "hero.avif"), image);
-	yield* fileSystem.writeFile(path.join(input, "artwork", "item-water.pack.avif"), artwork);
-	yield* fileSystem.writeFile(path.join(input, "image", "hero.pack.avif"), image);
+	yield* fileSystem.writeFile(
+		path.join(input, "artwork", `${BuildTestUids.waterArtwork}.avif`),
+		artwork,
+	);
+	yield* fileSystem.writeFile(path.join(input, "image", `${BuildTestUids.hero}.avif`), image);
+	yield* fileSystem.writeFile(
+		path.join(input, "artwork", `${BuildTestUids.waterArtwork}.pack.avif`),
+		artwork,
+	);
+	yield* fileSystem.writeFile(
+		path.join(input, "image", `${BuildTestUids.hero}.pack.avif`),
+		image,
+	);
 	yield* fileSystem.writeFileString(
-		path.join(input, "music", "unused-theme.ogg"),
+		path.join(input, "music", `${BuildTestUids.unusedTheme}.ogg`),
 		"unused music",
 	);
 	const projectPath = path.join(input, "project.json");
 	const project = ProjectSchema.parse(JSON.parse(yield* fileSystem.readFileString(projectPath)));
 	project.resources.push({
-		uid: "unused-theme",
+		uid: BuildTestUids.unusedTheme,
 		type: "music",
 		title: "Unused theme",
 	});

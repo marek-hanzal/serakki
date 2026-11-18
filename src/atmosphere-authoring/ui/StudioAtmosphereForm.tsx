@@ -47,15 +47,15 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 	});
 	const [creation, setCreationFn] = useState<{
 		readonly section: "general" | "timeline";
-		readonly phaseUid?: string;
+		readonly phaseUid?: number;
 	}>({
 		section: "general",
 	});
 	const section = props.section ?? creation.section;
 	const phaseUid = props.atmosphereUid === undefined ? creation.phaseUid : props.phaseUid;
 	const [selected, setSelectedFn] = useState<{
-		readonly seed?: string;
-		readonly uid?: string;
+		readonly seed?: number;
+		readonly uid?: number;
 	}>();
 	const selectedUid =
 		selected !== undefined && selected.seed === phaseUid ? selected.uid : phaseUid;
@@ -68,7 +68,7 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 	const [previewTime, setPreviewTimeFn] = useState(720);
 	const ruleBlockers = readAtmosphereRuleReferencesFn(project.config, controller.atmosphereUid);
 	const disabled = controller.pending || controller.missing || !navigation.enabled;
-	const openSectionFn = (section: "general" | "timeline", phaseUid?: string) => {
+	const openSectionFn = (section: "general" | "timeline", phaseUid?: number) => {
 		if (disabled || !canActFn()) return;
 		setSelectedFn(undefined);
 		if (props.atmosphereUid === undefined) {

@@ -11,15 +11,18 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 		prepareGameConfigFn(
 			configFn(
 				{
-					owner: itemFn("owner", {
+					116: itemFn(116, {
+						title: "owner",
 						production: {
 							lines: [
 								{
-									...lineFn("digest", {
+									...lineFn(514, {
+										title: "digest",
+										description: "digest",
 										input: [
 											{
 												type: "materials",
-												query: queryFn("input", "close"),
+												query: queryFn(110, "close"),
 												quantity: 2,
 											},
 										],
@@ -29,7 +32,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 												{
 													type: "roll",
 													weight: 7,
-													available: "set-guard",
+													available: 2016,
 													roll: [
 														{
 															chance: 0,
@@ -37,47 +40,52 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 																{
 																	subject: "item" as const,
 																	type: "item",
-																	itemUid: "result",
+																	itemUid: 123,
 																	destination: {
 																		type: "space",
-																		spaceUid: "room-7",
+																		spaceUid: 209,
 																	},
 																	quantity: {
 																		min: 1,
 																		max: 2,
 																	},
-																	available: "leaf-veto",
+																	available: 2012,
 																},
 															],
 														},
 													],
 												},
 												{
-													...outputFn("other").sets[0],
-													available: "unrelated-guard",
+													...outputFn(115).sets[0],
+													available: 2017,
 												},
 											],
 										},
 									}),
-									uid: "use:digest",
-									runWhile: "condition:nighttime",
+									uid: 530,
+									runWhile: 100466,
 									runtimeMs: 0,
 								},
 							],
 						},
 						conditions: [
-							...timeConditions.conditions,
+							...timeConditions({
+								daytime: 100464,
+								daytimeRuleSet: 100465,
+								nighttime: 100466,
+								nighttimeRuleSet: 100467,
+							}).conditions,
 							...[
 								{
-									uid: "set-guard",
+									uid: 2016,
 									title: "Set guard",
 								},
 								{
-									uid: "leaf-veto",
+									uid: 2012,
 									title: "Leaf veto",
 								},
 								{
-									uid: "unrelated-guard",
+									uid: 2017,
 									title: "Unrelated guard",
 								},
 							].map((condition) => ({
@@ -85,7 +93,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 								root: {
 									type: "group" as const,
 									operator: "and" as const,
-									uid: `ruleset:${condition.uid}`,
+									uid: condition.uid + 1000,
 									title: "Nighttime",
 									not: false,
 									children: [
@@ -100,13 +108,21 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 							})),
 						],
 					}),
-					input: itemFn("input"),
-					plague: itemFn("plague", {
+					110: itemFn(110, {
+						title: "input",
+					}),
+					117: itemFn(117, {
 						title: "Plague",
 					}),
-					result: itemFn("result"),
-					other: itemFn("other"),
-					unrelated: itemFn("unrelated"),
+					123: itemFn(123, {
+						title: "result",
+					}),
+					115: itemFn(115, {
+						title: "other",
+					}),
+					128: itemFn(128, {
+						title: "unrelated",
+					}),
 				},
 				{},
 			),
@@ -114,15 +130,15 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 	);
 	const operation = facts.operations[0]!;
 	const output = facts.edges.find(
-		(edge) => edge.kind === "line-item-outcome" && edge.to === "item:result",
+		(edge) => edge.kind === "line-item-outcome" && edge.to === "item:123",
 	)!;
 	const evidence = readGraphFlowEvidenceFn(
 		operation,
 		output,
 		"input",
 		[
-			"item:owner",
-			"item:input",
+			"item:116",
+			"item:110",
 		],
 		new Map(
 			facts.nodes.map((node) => [
@@ -133,29 +149,29 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 	);
 	const text = evidence.facts.join("\n");
 	expect(evidence.participants).toEqual([
-		"item:owner",
-		"item:input",
+		"item:116",
+		"item:110",
 	]);
 	expect(text).toContain(
 		"Run while Condition (start and continuation): Nighttime [" +
 			JSON.stringify(
 				readGraphLogicIdFn({
 					kind: "condition",
-					ownerItemUid: "owner",
-					uid: "condition:nighttime",
+					ownerItemUid: 116,
+					uid: 100466,
 				}),
 			) +
 			"]" +
 			"",
 	);
-	expect(text).toContain("input [item:input]; distance=close; ×2; consumed");
+	expect(text).toContain("input [item:110]; distance=close; ×2; consumed");
 	expect(text).toContain(
 		"Output set 1 available Condition: Set guard [" +
 			JSON.stringify(
 				readGraphLogicIdFn({
 					kind: "condition",
-					ownerItemUid: "owner",
-					uid: "set-guard",
+					ownerItemUid: 116,
+					uid: 2016,
 				}),
 			) +
 			"]" +
@@ -165,15 +181,15 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 
 	expect(text).toContain("Roll 1/1: chance=0; outcome 1/1");
 	expect(text).toContain(
-		'Output: result [item:result] ×1–2; placement=drop; destination={"type":"space","spaceUid":"room-7"}',
+		'Output: result [item:123] ×1–2; placement=drop; destination={"type":"space","spaceUid":209}',
 	);
 	expect(text).toContain(
 		"Selected outcome available Condition: Leaf veto [" +
 			JSON.stringify(
 				readGraphLogicIdFn({
 					kind: "condition",
-					ownerItemUid: "owner",
-					uid: "leaf-veto",
+					ownerItemUid: 116,
+					uid: 2012,
 				}),
 			) +
 			"]" +

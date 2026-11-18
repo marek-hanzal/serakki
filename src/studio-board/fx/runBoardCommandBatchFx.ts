@@ -36,7 +36,7 @@ export namespace runBoardCommandBatchFx {
 		) => Effect.Effect<void, unknown, never>;
 		readonly showSpaceFx: (
 			session: runBoardCommandBatchFx.Session,
-			space: string,
+			space: number,
 		) => Effect.Effect<void, unknown, never>;
 		readonly captureBoardFx: (
 			session: runBoardCommandBatchFx.Session,
@@ -63,7 +63,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 			game: session,
 			request,
 		});
-	const readInstanceFx = (itemId: string) =>
+	const readInstanceFx = (itemId: number) =>
 		requestFx({
 			op: "studio.instances",
 			payload: {

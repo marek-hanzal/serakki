@@ -2,9 +2,13 @@ import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NoteSchema } from "~/project-note/schema/NoteSchema";
 
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids as U,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -42,8 +46,8 @@ describe("Studio MCP project notes", () => {
 					},
 					items: {
 						...config.items,
-						water: {
-							...config.items.water,
+						[U.water]: {
+							...config.items[U.water],
 							title: itemTitle,
 						},
 					},
@@ -58,8 +62,8 @@ describe("Studio MCP project notes", () => {
 		);
 		const filters = {
 			query: "  forge manual\u2028  ",
-			itemUid: "water",
-			resourceUid: "item-water",
+			itemUid: U.water,
+			resourceUid: U.waterArtwork,
 			limit: 1,
 		};
 		for (const [content, linked] of [
@@ -155,11 +159,12 @@ describe("Studio MCP project notes", () => {
 		expect(back.isError).not.toBe(true);
 		expect(readTextFn(back)).toBe(readTextFn(first));
 		const header = `Project: ${JSON.stringify(projectTitle)} [${projectId}]`;
-		const link = `Item: ${JSON.stringify(itemTitle)} [water]`;
+		const link = `Item: ${JSON.stringify(itemTitle)} [${U.water}]`;
 		expect(text).toContain(header);
 		expect(text).toContain(link);
-		const noteId = /^  Note ID: (.+)$/m.exec(text)?.[1];
-		if (noteId === undefined) throw new Error("Missing Note ID on the last page.");
+		const encodedNoteId = /^  Note ID: (.+)$/m.exec(text)?.[1];
+		if (encodedNoteId === undefined) throw new Error("Missing Note ID on the last page.");
+		const noteId = IdSchema.parse(Number(encodedNoteId));
 		if (
 			!isMatching(
 				{
@@ -217,10 +222,10 @@ describe("Studio MCP project notes", () => {
 				token,
 				content: "**MCP idea**",
 				resourceUids: [
-					"hero",
+					U.hero,
 				],
 				itemUids: [
-					"water",
+					U.water,
 				],
 			},
 		});
@@ -230,7 +235,7 @@ describe("Studio MCP project notes", () => {
 		if (
 			!isMatching(
 				{
-					noteId: P.string,
+					noteId: P.number,
 				},
 				receipt,
 			)
@@ -251,7 +256,7 @@ describe("Studio MCP project notes", () => {
 		});
 		expect(collection.isError).not.toBe(true);
 		expect(readTextFn(collection)).toContain(`Token: ${createdToken}`);
-		expect(readTextFn(collection)).toContain(created.noteId);
+		expect(readTextFn(collection)).toContain(String(created.noteId));
 		const navigation = collection.structuredContent;
 		if (
 			!isMatching(
@@ -268,11 +273,11 @@ describe("Studio MCP project notes", () => {
 		)
 			throw new Error("Missing Note Markdown address.");
 		const uri = navigation.matches[0].resourceUri;
-		const itemUri = "serakki://items/p-note-mutation/i-water";
+		const itemUri = `serakki://items/p-note-mutation/i-${U.water}`;
 		const linkBlock = `**Linked Items**\n\n- <${itemUri}>\n\n`;
 		expect((await client.listResources()).resources).toContainEqual(
 			expect.objectContaining({
-				name: noteId,
+				name: String(noteId),
 				uri,
 				mimeType: "text/markdown",
 			}),
@@ -420,7 +425,7 @@ describe("Studio MCP project notes", () => {
 		const renamed = await client.callTool({
 			name: "rename_item",
 			arguments: {
-				itemUid: "water",
+				itemUid: U.water,
 				title: "Renamed Water",
 				token: reopenedToken,
 			},
@@ -441,7 +446,7 @@ describe("Studio MCP project notes", () => {
 		expect(await readItemResourceFn()).toMatchObject({
 			token: renamedToken,
 			item: {
-				uid: "water",
+				uid: U.water,
 				title: "Renamed Water",
 			},
 			linkedNoteUris: [

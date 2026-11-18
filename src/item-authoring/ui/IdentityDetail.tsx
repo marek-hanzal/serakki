@@ -20,7 +20,7 @@ export const IdentityDetail = ({
 	counterUid,
 }: {
 	readonly item: ItemSchema.Type;
-	readonly counterUid?: string;
+	readonly counterUid?: number;
 }) => {
 	const project = useStudioProject();
 	const selectedCounter = item.counters?.find(({ uid }) => uid === counterUid);
@@ -90,7 +90,7 @@ export const IdentityDetail = ({
 								value={
 									<div className="flex items-center gap-2">
 										<span className="min-w-0">{item.uid}</span>
-										<CopyButton value={item.uid} />
+										<CopyButton value={String(item.uid)} />
 									</div>
 								}
 							/>

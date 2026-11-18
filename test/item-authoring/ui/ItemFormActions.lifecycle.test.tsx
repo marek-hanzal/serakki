@@ -1,3 +1,5 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { createFixtureFn } from "./ItemListView.shortcuts.test/fixture";
 import { StudioFormSectionPage } from "~/studio-control/ui/StudioFormSectionPage";
 // @vitest-environment jsdom
@@ -32,7 +34,7 @@ const Probe = () => {
 	const { itemUid } = useParams({
 		strict: false,
 	});
-	const item = p.config.itemById.get(itemUid ?? "");
+	const item = p.config.itemById.get(IdKeySchema.parse(itemUid));
 	if (!item) throw Error("Missing Item");
 	const controller = useFormController({
 		initialItem: item,
@@ -74,7 +76,7 @@ const Probe = () => {
 };
 const mountFn = async () => {
 	fixture = await createFixtureFn({
-		initialPath: "/desktop/studio/view-a/items/water/form/identity",
+		initialPath: `/desktop/studio/view-a/items/${U.water}/form/identity`,
 		formViewFn: () => <Probe />,
 	});
 	const f = fixture;
@@ -165,7 +167,7 @@ it("keeps the Exit-owned Save admitted while ordinary form actions are locked", 
 	await act(async () => f.unsaved.decideFn("save"));
 	await act(async () => vi.waitFor(() => expect(f.isPendingFn()).toBe(false)));
 	expect(f.writeFn).toHaveBeenCalledOnce();
-	expect(readProjectFn().config.itemById.get("water")?.title).toBe("Local draft");
+	expect(readProjectFn().config.itemById.get(U.water)?.title).toBe("Local draft");
 	expect(f.leaveFn).toHaveBeenCalledOnce();
 });
 
@@ -189,7 +191,7 @@ it("settles an accepted Item Save as pristine when Exit starts before its native
 			gate.resolve();
 			await saving;
 		});
-		expect(readProjectFn().config.itemById.get("water")?.title).toBe("Local draft");
+		expect(readProjectFn().config.itemById.get(U.water)?.title).toBe("Local draft");
 		expect(readFn().isDirty).toBe(false);
 		await act(async () => f.unsaved.decideFn("cancel"));
 		expect(f.unsaved.getSnapshotFn().hasDirtySession).toBe(false);

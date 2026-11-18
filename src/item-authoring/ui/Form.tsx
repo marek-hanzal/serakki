@@ -12,8 +12,8 @@ import { useItemByUid } from "~/item-authoring/ui/useItemByUid";
 
 const useDraft = (
 	defaultTitle: string | undefined,
-	uid: string,
-	resourceUid?: string,
+	uid: number,
+	resourceUid?: number,
 ): ItemSchema.Type => {
 	const project = useStudioProject();
 	return useMemo(() => {
@@ -45,9 +45,9 @@ interface FormProps extends PropsWithChildren, FormSelection {
 	readonly defaultTitle?: string;
 	readonly enableCapability?: OptionalCapability;
 	readonly create?: boolean;
-	readonly resourceUid?: string;
+	readonly resourceUid?: number;
 	readonly sectionId?: SectionId;
-	readonly uid: string;
+	readonly uid: number;
 }
 
 /** Resolves a canonical item by UID or seeds its first local form from create. */
@@ -88,7 +88,10 @@ export const Form = ({
 	const isNew = existingItem === undefined;
 	return (
 		<FormSession
-			key={initialItem.uid}
+			key={JSON.stringify([
+				project.projectId,
+				initialItem.uid,
+			])}
 			defaultTitle={defaultTitle}
 			enableCapability={enableCapability}
 			initialItem={initialItem}

@@ -1,4 +1,3 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import { Effect } from "effect";
 import {
@@ -12,15 +11,29 @@ import {
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
+const ActorIds = {
+	log: 10068,
+};
+
+const Uids = {
+	log: 1035,
+};
+
+const SurfaceIds = {
+	home: 9001,
+};
+
+const MaterialUids = {
+	resourceLogMaterial: 301,
+	resourceLogArtwork: 302,
+};
 
 export const item = {
 	artworkScale: 0.8,
-	id: "runtime:log",
-	itemUid: "log",
+	id: ActorIds.log,
+	itemUid: Uids.log,
 	location: {
-		space: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
+		space: SurfaceIds.home,
 		position: {
 			x: 0,
 			y: 0,
@@ -28,12 +41,16 @@ export const item = {
 	},
 	shortcutAvailable: false,
 	running: false,
-	material: createTestArtworkMaterial("resource:log"),
+	material: createTestArtworkMaterial({
+		materialUid: MaterialUids.resourceLogMaterial,
+		artworkUid: MaterialUids.resourceLogArtwork,
+		albedo: "resource:log",
+	}),
 } satisfies TileActorItem;
-export const createItem = (id: string, x: number): TileActorItem => ({
+export const createItem = (id: number, x: number): TileActorItem => ({
 	...item,
 	id,
-	itemUid: id,
+	itemUid: item.itemUid,
 	location: {
 		...item.location,
 		position: {

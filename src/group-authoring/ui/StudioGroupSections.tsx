@@ -16,7 +16,7 @@ export const StudioGroupSections = ({
 	editing = false,
 	isNew = false,
 }: {
-	readonly groupUid: string;
+	readonly groupUid: number;
 	readonly disabled?: boolean;
 	readonly editing?: boolean;
 	readonly isNew?: boolean;

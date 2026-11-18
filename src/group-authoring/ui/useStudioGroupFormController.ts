@@ -1,8 +1,6 @@
 import { resolvePath, useRouter } from "@tanstack/react-router";
-import { Effect } from "effect";
 import { useCallback, useMemo, useState } from "react";
 import { isMatching } from "ts-pattern";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useStudioCatalogEntryDraft } from "~/authoring-session/ui/useStudioCatalogEntryDraft";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { GroupSchema } from "~/group/schema/GroupSchema";
@@ -12,33 +10,34 @@ import { ProjectOperationError } from "~/project-authoring/error/ProjectOperatio
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { BlockerLocation } from "~/tss/type/BlockerLocation";
 
 export namespace useStudioGroupFormController {
 	export interface Props {
-		readonly groupUid?: string;
+		readonly newUid?: number;
+		readonly groupUid?: number;
 		readonly group?: GroupSchema.Type;
 		readonly deleting?: boolean;
 	}
 	export interface Output extends useStudioCatalogEntryDraft.State {
-		readonly groupUid: string;
+		readonly groupUid: number;
 		readonly title: string;
 		readonly titleError?: string;
 		readonly setTitleFn: (title: string) => void;
 		readonly members: readonly ItemSchema.Type[];
-		readonly missingMemberUids: readonly string[];
+		readonly missingMemberUids: readonly number[];
 		readonly includeItemFn: (item: ItemSchema.Type) => boolean;
-		readonly addMemberFn: (itemUid: string) => void;
-		readonly removeMemberFn: (itemUid: string) => void;
+		readonly addMemberFn: (itemUid: number) => void;
+		readonly removeMemberFn: (itemUid: number) => void;
 	}
 }
 
 /** One Group draft replaces only its identity in the latest confirmed catalogue. */
 export const useStudioGroupFormController = ({
 	groupUid,
+	newUid,
 	group,
 	deleting = false,
 }: useStudioGroupFormController.Props): useStudioGroupFormController.Output => {
@@ -46,9 +45,8 @@ export const useStudioGroupFormController = ({
 	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const [identity] = useState(() => {
-		const uid =
-			groupUid ??
-			RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx));
+		const uid = groupUid ?? newUid;
+		if (uid === undefined) throw new Error("New authoring routes require a reserved UID.");
 		return {
 			uid,
 			isNew: groupUid === undefined,

@@ -1,27 +1,37 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
-const state: StateSchema.Type = {
-	cheats: {
-		everEnabled: false,
-		speedUpGameplay: false,
+const checkpoint: CheckpointSchema.Type = {
+	sequence: 0,
+	identityCursor: 1,
+	random: [
+		1,
+		2,
+		3,
+		4,
+	],
+	state: {
+		cheats: {
+			everEnabled: false,
+			speedUpGameplay: false,
+		},
+		time: 1079.9625,
+		currentSpace: 1,
+		spaces: [
+			{
+				id: 1,
+				ownerId: 0,
+				creatingDef: 21,
+				activeDef: 21,
+			},
+		],
+		items: [],
+		jobs: [],
 	},
-	time: 1079.9625,
-	currentSpace: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
-	spaceUidByInstance: {
-		[readSpaceInstanceIdFn({
-			spaceUid: "home",
-		})]: "home",
-	},
-	items: [],
-	jobs: [],
 };
 const writerMajor = SerakkiAppVersion.slice(0, SerakkiAppVersion.indexOf("."));
 const encodeJsonFn = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
@@ -30,12 +40,12 @@ describe("Serakki save codec", () => {
 	it("round-trips directory and writer compatibility with canonical state", async () => {
 		const bytes = encodeSerakkiSaveFn({
 			version: "1.2",
-			state,
+			checkpoint,
 		});
 		await expect(Effect.runPromise(decodeSerakkiSaveFx(bytes))).resolves.toEqual({
 			version: "1.2",
 			serakki: SerakkiAppVersion,
-			state,
+			checkpoint,
 		});
 	});
 
@@ -49,13 +59,13 @@ describe("Serakki save codec", () => {
 					encodeJsonFn({
 						version: "1.2",
 						serakki,
-						state,
+						checkpoint,
 					}),
 				),
 			),
 		).resolves.toMatchObject({
 			serakki,
-			state,
+			checkpoint,
 		});
 	});
 
@@ -67,7 +77,7 @@ describe("Serakki save codec", () => {
 					encodeJsonFn({
 						version: "1.2",
 						serakki,
-						state,
+						checkpoint,
 					}),
 				),
 			),
@@ -82,7 +92,7 @@ describe("Serakki save codec", () => {
 		const value = {
 			version: "1.2",
 			serakki: "invalid",
-			state,
+			checkpoint,
 		};
 		const result = await Effect.runPromise(
 			Effect.result(decodeSerakkiSaveFx(encodeJsonFn(value))),

@@ -1,40 +1,17 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import {
 	createLine,
 	createOutput,
 } from "~test/game-config-validation/support/gameValidationTestSource";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { createClockConfig } from "../clockSchedule.test/fixture";
-
-export const spawnFx = (
-	id: string,
-	itemUid: string,
-	x: number,
-	space = readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
-) =>
-	spawnItemFx({
-		id,
-		itemUid,
-		location: {
-			space,
-			position: {
-				x,
-				y: 0,
-			},
-		},
-	});
+import { ClockTestUids as U, createClockConfig } from "../clockSchedule.test/fixture";
 
 const pulseLine = {
 	...createLine({
-		uid: "pulse",
+		uid: U.pulse,
 		outcome: createOutput([
 			{
-				itemUid: "result",
+				itemUid: U.result,
 			},
 		]),
 	}),
@@ -45,13 +22,13 @@ export const createPulseConfigFn = (source: Partial<ItemSchema.Type>) => {
 		production: undefined,
 		interval: [
 			{
-				uid: "interval",
+				uid: U.interval,
 				intervalMs: 100,
 				...(pulseLine.outcome ?? {
 					type: "sequence",
 					outcome: [],
 				}),
-				available: "condition:clock:permit",
+				available: U.permitCondition,
 			},
 		],
 	});
@@ -59,17 +36,15 @@ export const createPulseConfigFn = (source: Partial<ItemSchema.Type>) => {
 		...base,
 		items: {
 			...base.items,
-			permit: {
-				...timeConditions,
-				...base.items.permit,
+			[U.permit]: {
+				...base.items[U.permit],
 				...source,
 			},
-			result: {
-				...timeConditions,
-				...base.items.result,
+			[U.result]: {
+				...base.items[U.result],
 				interval: [
 					{
-						uid: "phase",
+						uid: U.resultPhase,
 						intervalMs: 1000,
 						type: "sequence",
 						outcome: [],

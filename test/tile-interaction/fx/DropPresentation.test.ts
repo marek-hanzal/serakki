@@ -5,14 +5,16 @@ import { createDropPresentationFx } from "~/tile-interaction/fx/createDropPresen
 
 describe("drop presentation", () => {
 	it("settles only the matching pending generation", () => {
+		const sourceId = 1,
+			retiringId = 2;
 		const pending = vi.fn();
 		const presentation = Effect.runSync(
 			createDropPresentationFx({
 				onPendingChangeFn: pending,
 			}),
 		);
-		const first = Effect.runSync(presentation.beginFx("runtime:source"));
-		const second = Effect.runSync(presentation.beginFx("runtime:source"));
+		const first = Effect.runSync(presentation.beginFx(sourceId));
+		const second = Effect.runSync(presentation.beginFx(sourceId));
 		expect(pending.mock.calls).toEqual([
 			[
 				true,
@@ -24,9 +26,9 @@ describe("drop presentation", () => {
 				true,
 			],
 		]);
-		expect(Effect.runSync(presentation.isPendingActorFx("runtime:source"))).toBe(true);
+		expect(Effect.runSync(presentation.isPendingActorFx(sourceId))).toBe(true);
 		Effect.runSync(presentation.settleFx(second));
-		expect(Effect.runSync(presentation.isPendingActorFx("runtime:source"))).toBe(false);
+		expect(Effect.runSync(presentation.isPendingActorFx(sourceId))).toBe(false);
 		expect(pending.mock.calls).toEqual([
 			[
 				true,
@@ -35,7 +37,7 @@ describe("drop presentation", () => {
 				false,
 			],
 		]);
-		const retiring = Effect.runSync(presentation.beginFx("runtime:retiring"));
+		const retiring = Effect.runSync(presentation.beginFx(retiringId));
 		Effect.runSync(presentation.closeFx);
 		Effect.runSync(presentation.settleFx(retiring));
 		Effect.runSync(presentation.closeFx);

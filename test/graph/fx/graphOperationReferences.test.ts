@@ -1,3 +1,4 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
@@ -12,7 +13,7 @@ it("keeps opaque references consistent across discovery, batch and hydration wit
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.queryFx({
 					kind: "node",
-					from: "item:A",
+					from: "item:101",
 				}),
 			),
 		),
@@ -22,7 +23,7 @@ it("keeps opaque references consistent across discovery, batch and hydration wit
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.discoveryFx({
 					kind: "operations",
-					owner: "item:A",
+					owner: "item:101",
 				}),
 			),
 		),
@@ -38,7 +39,7 @@ it("keeps opaque references consistent across discovery, batch and hydration wit
 							id: "out",
 							query: {
 								kind: "operations",
-								participant: "item:B",
+								participant: "item:102",
 								role: "output",
 							},
 						},
@@ -46,7 +47,7 @@ it("keeps opaque references consistent across discovery, batch and hydration wit
 							id: "links",
 							query: {
 								kind: "connections",
-								from: "item:A",
+								from: "item:101",
 							},
 						},
 					],
@@ -96,7 +97,7 @@ it("keeps opaque references consistent across discovery, batch and hydration wit
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.discoveryFx({
 					kind: "operations",
-					owner: "item:A",
+					owner: "item:101",
 				}),
 			),
 		),
@@ -122,14 +123,17 @@ it("expires bounded continuation state without losing newer tokens or allowing f
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = projectFn([
 		[
-			"A",
-			"B",
+			101,
+			102,
 		],
 		[
-			"A",
-			"C",
+			101,
+			103,
 		],
 	]);
+	requireConfigItem(project.config, 101).title = "A";
+	requireConfigItem(project.config, 102).title = "B";
+	requireConfigItem(project.config, 103).title = "C";
 	const input = {
 		kind: "operations",
 		limit: 1,

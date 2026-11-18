@@ -1,5 +1,5 @@
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
-import type { readLineBlockingHintFn } from "~/item-detail-read/fn/readLineBlockingHintFn";
+import type { ItemLineBlockingHint } from "~/item-detail/type/ItemLineBlockingHint";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
@@ -17,6 +17,7 @@ import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { ItemLineWorkControls } from "~/item-detail/ui/ItemLineWorkControls";
 import { ItemProductionRow } from "~/item-detail/ui/ItemProductionRow";
 import { useItemLineProgress } from "~/item-detail/ui/useItemLineProgress";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 const linePresenceMotion = {
 	initial: {
@@ -45,7 +46,7 @@ interface ItemLineProps extends useItemLineMakeController.Props {
 	readonly materialVisualAvailable: boolean;
 	readonly playReady: boolean;
 	readonly ruleDisabled: boolean;
-	readonly blockingHint?: readLineBlockingHintFn.Result;
+	readonly blockingHint?: ItemLineBlockingHint;
 	readonly work?: GameViewSchema.DetailLine["work"];
 }
 
@@ -206,11 +207,11 @@ export const ItemLines = ({
 	makeDisabled,
 }: {
 	readonly lines: useItemDetailSceneController.Detail["lines"];
-	readonly disabledLineUids: readonly string[];
-	readonly lineBlockingHints: Readonly<Record<string, readLineBlockingHintFn.Result | undefined>>;
-	readonly materialVisualAvailableLineUids: readonly string[];
-	readonly playReadyLineUids: readonly string[];
-	readonly ownerItemId: IdSchema.Type;
+	readonly disabledLineUids: readonly IdSchema.Type[];
+	readonly lineBlockingHints: Readonly<Record<IdSchema.Type, ItemLineBlockingHint | undefined>>;
+	readonly materialVisualAvailableLineUids: readonly IdSchema.Type[];
+	readonly playReadyLineUids: readonly IdSchema.Type[];
+	readonly ownerItemId: RuntimeIdSchema.Type;
 	readonly ownerItemUid: IdSchema.Type;
 	readonly disabled: boolean;
 	readonly makeDisabled: boolean;

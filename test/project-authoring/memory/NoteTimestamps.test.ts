@@ -4,7 +4,10 @@ import { expect, it } from "vitest";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestPayload,
+	StudioTestUids as U,
+} from "~test/project-authoring/support/studioTestPayload";
 
 const dateMaxMs = 8_640_000_000_000_000;
 
@@ -25,7 +28,7 @@ const createSeedsFn = async () => {
 				...studioTestPayload.resources,
 				{
 					...studioTestPayload.resources[0]!,
-					uid: "spare",
+					uid: 2001,
 				},
 			],
 		}),
@@ -43,13 +46,13 @@ it("advances to the last Note token, then rejects Create, Edit and item/resource
 	const project = seeds.projects[0]!;
 	const note = {
 		projectId: project.projectId,
-		noteId: "note",
+		noteId: 2002,
 		content: "Preserve",
 		itemUids: [
-			"water",
+			U.water,
 		],
 		resourceUids: [
-			"spare",
+			2001,
 		],
 		createdAtMs: 1,
 		updatedAtMs: dateMaxMs - 1,
@@ -109,7 +112,7 @@ it("advances to the last Note token, then rejects Create, Edit and item/resource
 			effect: repository.deleteItemFx({
 				projectId: project.projectId,
 				expectedRevision: unchangedLinks.revision,
-				itemUid: "water",
+				itemUid: U.water,
 				force: true,
 			}),
 		},
@@ -118,7 +121,7 @@ it("advances to the last Note token, then rejects Create, Edit and item/resource
 			effect: repository.deleteResourceFx({
 				projectId: project.projectId,
 				expectedRevision: unchangedLinks.revision,
-				resourceUid: "spare",
+				resourceUid: 2001,
 			}),
 		},
 	];

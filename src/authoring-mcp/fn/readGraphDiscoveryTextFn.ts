@@ -18,8 +18,10 @@ type Query = {
 type NodeLabelFn = (id: string) => string;
 
 // Ordinary identities copy directly; unusual delimiters or controls use a lossless JSON string literal.
-const identityFn = (id: string): string =>
-	/^[\p{L}\p{N}_.:@/-]+$/u.test(id) ? id : escapeJsonLineSeparatorsFn(JSON.stringify(id));
+const identityFn = (id: string | number): string => {
+	if (typeof id === "number") return String(id);
+	return /^[\p{L}\p{N}_.:@/-]+$/u.test(id) ? id : escapeJsonLineSeparatorsFn(JSON.stringify(id));
+};
 const titleFn = (title: string): string =>
 	escapeJsonLineSeparatorsFn(JSON.stringify(title)).slice(1, -1);
 const nodeLabelFn = (nodes: ReadonlyMap<string, GraphDiscoveryNode>, id: string): string => {
@@ -50,11 +52,12 @@ const statusFn = (
 				]),
 	].join("\n");
 
-const readConditionIdFn = (owner: string, uid: string): string =>
+const readConditionIdFn = (owner: string, uid: number): string =>
 	readGraphLogicIdFn({
 		kind: "condition",
 		uid,
-		ownerItemUid: owner.slice("item:".length),
+		// Graph operations retain the compiler's canonical item:<u32> owner IDs.
+		ownerItemUid: Number(owner.slice("item:".length)),
 	});
 
 const operationDetailsFn = (
@@ -160,9 +163,9 @@ const operationRowFn = (operation: GraphDiscoveryOperation, labelFn: NodeLabelFn
 					)
 					.with(
 						{
-							targetGroupUid: P.string,
+							targetGroupUid: P.number,
 						},
-						({ targetGroupUid }) => `Group ${titleFn(targetGroupUid)}`,
+						({ targetGroupUid }) => `Group ${identityFn(targetGroupUid)}`,
 					)
 					.with(
 						{
@@ -478,104 +481,116 @@ export namespace readGraphDiscoveryTextFn {
 }
 
 /** Formats discovery on one snapshot; batch entries dereference the same canonical result tables. */
-export const readGraphDiscoveryTextFn = (input: readGraphDiscoveryTextFn.Input): string => {
-	if (input.type === "single")
-		return [
-			headerFn(input.result),
-			statusFn(input.result),
-			bodyFn(input.result, input.query),
-		]
-			.filter((part) => part.length > 0)
-			.join("\n");
-	const { result, queries: requests } = input;
-	const requested = new Map(
-		requests.map((request) => [
-			request.id,
-			request.query,
-		]),
-	);
-	const nodesById = new Map(
-		result.nodes.map((node) => [
-			node.id,
-			node,
-		]),
-	);
-	const operationsById = new Map(
-		result.operations.map((operation) => [
-			operation.id,
-			operation,
-		]),
-	);
-	const edgesById = new Map(
-		result.edges.map((edge) => [
-			edge.id,
-			edge,
-		]),
-	);
-	const sections = result.queries.map((query) => {
-		const parsed = GraphDiscoveryQuerySchema.safeParse(requested.get(query.id));
-		const body =
-			parsed.success && query.error === undefined
-				? bodyFn(
-						{
-							projectId: result.projectId,
-							revision: result.revision,
-							snapshotId: result.snapshotId,
-							status: query.status,
-							truncated: query.truncated,
-							reasons: query.reasons,
-							expansions: query.expansions,
-							nodes: query.nodeIds.flatMap((id) => {
-								const node = nodesById.get(id);
-								return node === undefined
-									? []
-									: [
-											node,
-										];
-							}),
-							edges: query.edgeIds.flatMap((id) => {
-								const edge = edgesById.get(id);
-								return edge === undefined
-									? []
-									: [
-											edge,
-										];
-							}),
-							operations: query.operationIds.flatMap((id) => {
-								const operation = operationsById.get(id);
-								return operation === undefined
-									? []
-									: [
-											operation,
-										];
-							}),
-							matches: query.matches,
-							paths: query.paths,
-							flows: query.flows,
-							aggregation: query.aggregation,
-							audit: query.audit,
-						},
-						parsed.data,
-					)
-				: "";
-		return [
-			`Query: ${identityFn(query.id)}`,
-			statusFn(query),
-			...(query.error === undefined
-				? []
-				: [
-						`Error: ${query.error.reason}\n${query.error.message
-							.split("\n")
-							.map((line) => `  ${readSingleLineValueFn(line)}`)
-							.join("\n")}`,
+export const readGraphDiscoveryTextFn = (input: readGraphDiscoveryTextFn.Input): string =>
+	match(input)
+		.with(
+			{
+				type: "single",
+			},
+			({ result, query }) =>
+				[
+					headerFn(result),
+					statusFn(result),
+					bodyFn(result, query),
+				]
+					.filter((part) => part.length > 0)
+					.join("\n"),
+		)
+		.with(
+			{
+				type: "batch",
+			},
+			({ result, queries: requests }) => {
+				const requested = new Map(
+					requests.map((request) => [
+						request.id,
+						request.query,
 					]),
-			body,
-		]
-			.filter((part) => part.length > 0)
-			.join("\n");
-	});
-	return [
-		headerFn(result),
-		...sections,
-	].join("\n\n");
-};
+				);
+				const nodesById = new Map(
+					result.nodes.map((node) => [
+						node.id,
+						node,
+					]),
+				);
+				const operationsById = new Map(
+					result.operations.map((operation) => [
+						operation.id,
+						operation,
+					]),
+				);
+				const edgesById = new Map(
+					result.edges.map((edge) => [
+						edge.id,
+						edge,
+					]),
+				);
+				const sections = result.queries.map((query) => {
+					const parsed = GraphDiscoveryQuerySchema.safeParse(requested.get(query.id));
+					const body =
+						parsed.success && query.error === undefined
+							? bodyFn(
+									{
+										projectId: result.projectId,
+										revision: result.revision,
+										snapshotId: result.snapshotId,
+										status: query.status,
+										truncated: query.truncated,
+										reasons: query.reasons,
+										expansions: query.expansions,
+										nodes: query.nodeIds.flatMap((id) => {
+											const node = nodesById.get(id);
+											return node === undefined
+												? []
+												: [
+														node,
+													];
+										}),
+										edges: query.edgeIds.flatMap((id) => {
+											const edge = edgesById.get(id);
+											return edge === undefined
+												? []
+												: [
+														edge,
+													];
+										}),
+										operations: query.operationIds.flatMap((id) => {
+											const operation = operationsById.get(id);
+											return operation === undefined
+												? []
+												: [
+														operation,
+													];
+										}),
+										matches: query.matches,
+										paths: query.paths,
+										flows: query.flows,
+										aggregation: query.aggregation,
+										audit: query.audit,
+									},
+									parsed.data,
+								)
+							: "";
+					return [
+						`Query: ${identityFn(query.id)}`,
+						statusFn(query),
+						...(query.error === undefined
+							? []
+							: [
+									`Error: ${query.error.reason}\n${query.error.message
+										.split("\n")
+										.map((line) => `  ${readSingleLineValueFn(line)}`)
+										.join("\n")}`,
+								]),
+						body,
+					]
+						.filter((part) => part.length > 0)
+						.join("\n");
+				});
+				return [
+					headerFn(result),
+					...sections,
+				].join("\n\n");
+			},
+		)
+		.exhaustive();

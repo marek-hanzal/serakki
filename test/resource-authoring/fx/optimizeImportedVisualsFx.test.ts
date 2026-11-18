@@ -1,3 +1,4 @@
+import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 import { Cause, Effect, Exit } from "effect";
 import { expect, it, vi } from "vitest";
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -31,7 +32,7 @@ it("keeps accepted imports usable after rejection without hiding fatal optimizat
 	const optimizeFx = optimizeImportedVisualsFx({
 		project,
 		resourceUids: [
-			"item-water",
+			StudioTestUids.waterArtwork,
 		],
 		optimizeFx: () => Effect.failCause(cause),
 		readProjectFx,

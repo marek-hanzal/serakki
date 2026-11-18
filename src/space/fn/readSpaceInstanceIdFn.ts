@@ -1,22 +1,15 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
+import type { SpaceInstanceSchema } from "~/space/schema/SpaceInstanceSchema";
 
-/** Instance identity survives a rebuild from another definition; owner identity never recycles. */
+/** The canonical row owns identity; a creating address never derives or reissues it. */
 export const readSpaceInstanceIdFn = ({
 	spaceUid,
-	ownerItemId,
+	ownerItemId = 0,
+	spaces,
 }: {
 	readonly spaceUid: IdSchema.Type;
-	readonly ownerItemId?: IdSchema.Type;
-}): IdSchema.Type =>
-	JSON.stringify(
-		ownerItemId === undefined
-			? [
-					"global",
-					spaceUid,
-				]
-			: [
-					"inventory",
-					ownerItemId,
-					spaceUid,
-				],
-	);
+	readonly ownerItemId?: RuntimeIdSchema.Type | 0;
+	readonly spaces: readonly SpaceInstanceSchema.Type[];
+}): RuntimeIdSchema.Type | undefined =>
+	spaces.find((row) => row.ownerId === ownerItemId && row.creatingDef === spaceUid)?.id;

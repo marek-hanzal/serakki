@@ -13,7 +13,7 @@ import {
 	queryFn,
 } from "../fn/compileGraphFactsFn.test/fixtures";
 
-const readFn = (items: Record<string, unknown>, from: string, to: string, options = {}) =>
+const readFn = (items: Record<number, unknown>, from: number, to: number, options = {}) =>
 	Effect.runPromise(
 		queryGraphFlowFx(
 			compileGraphOperationIndexFn(compileGraphFactsFn(prepareGameConfigFn(configFn(items)))),
@@ -28,14 +28,15 @@ const readFn = (items: Record<string, unknown>, from: string, to: string, option
 it("reports authored paths even when a later operation names an earlier consumed participant", async () => {
 	const result = await readFn(
 		{
-			A: itemFn("A", {
+			101: itemFn(101, {
+				title: "A",
 				interactions: [
 					{
-						uid: "interaction:f96006943641dcb92b3ca990",
+						uid: 9001,
 						on: "apply" as const,
 						selector: {
 							type: "item",
-							itemUid: "B",
+							itemUid: 102,
 						},
 						dragged: {
 							type: "roll-set",
@@ -68,7 +69,7 @@ it("reports authored paths even when a later operation names an earlier consumed
 											outcome: [
 												{
 													type: "replace",
-													itemUid: "C",
+													itemUid: 103,
 												},
 											],
 										},
@@ -79,19 +80,24 @@ it("reports authored paths even when a later operation names an earlier consumed
 					},
 				],
 			}),
-			B: itemFn("B"),
-			C: itemFn("C", {
+			102: itemFn(102, {
+				title: "B",
+			}),
+			103: itemFn(103, {
+				title: "C",
 				production: {
 					lines: [
-						lineFn("reuse", {
+						lineFn(601, {
+							title: "reuse",
+							description: "reuse",
 							input: [
 								{
 									type: "materials",
-									query: queryFn("A"),
+									query: queryFn(101),
 									quantity: 1,
 								},
 							],
-							outcome: outputFn("D"),
+							outcome: outputFn(104),
 						}),
 					].map((line) => ({
 						...line,
@@ -101,15 +107,17 @@ it("reports authored paths even when a later operation names an earlier consumed
 					})),
 				},
 			}),
-			D: itemFn("D"),
+			104: itemFn(104, {
+				title: "D",
+			}),
 		},
-		"A",
-		"D",
+		101,
+		104,
 	);
 	expect(result.flows.map((flow) => flow.nodes)).toContainEqual([
-		"item:A",
-		"item:C",
-		"item:D",
+		"item:101",
+		"item:103",
+		"item:104",
 	]);
 	expect(result.flows.map((flow) => flow.steps.length)).toEqual([
 		1,
@@ -119,17 +127,24 @@ it("reports authored paths even when a later operation names an earlier consumed
 
 it("returns shortest paths first, preserves parallel operations and never revisits a path node", async () => {
 	const items = {
-		A: itemFn("A", {
+		101: itemFn(101, {
+			title: "A",
 			production: {
 				lines: [
-					lineFn("ab", {
-						outcome: outputFn("B"),
+					lineFn(602, {
+						title: "ab",
+						description: "ab",
+						outcome: outputFn(102),
 					}),
-					lineFn("ad", {
-						outcome: outputFn("D"),
+					lineFn(603, {
+						title: "ad",
+						description: "ad",
+						outcome: outputFn(104),
 					}),
-					lineFn("ad2", {
-						outcome: outputFn("D"),
+					lineFn(604, {
+						title: "ad2",
+						description: "ad2",
+						outcome: outputFn(104),
 					}),
 				].map((line) => ({
 					...line,
@@ -139,14 +154,19 @@ it("returns shortest paths first, preserves parallel operations and never revisi
 				})),
 			},
 		}),
-		B: itemFn("B", {
+		102: itemFn(102, {
+			title: "B",
 			production: {
 				lines: [
-					lineFn("ba", {
-						outcome: outputFn("A"),
+					lineFn(605, {
+						title: "ba",
+						description: "ba",
+						outcome: outputFn(101),
 					}),
-					lineFn("bd", {
-						outcome: outputFn("D"),
+					lineFn(606, {
+						title: "bd",
+						description: "bd",
+						outcome: outputFn(104),
 					}),
 				].map((line) => ({
 					...line,
@@ -156,43 +176,47 @@ it("returns shortest paths first, preserves parallel operations and never revisi
 				})),
 			},
 		}),
-		D: itemFn("D"),
-		absent: itemFn("absent"),
+		104: itemFn(104, {
+			title: "D",
+		}),
+		132: itemFn(132, {
+			title: "absent",
+		}),
 	};
-	const all = await readFn(items, "A", "D");
+	const all = await readFn(items, 101, 104);
 	expect(all.flows.map((flow) => flow.steps.map((step) => step.operationId))).toEqual([
 		[
 			JSON.stringify([
 				"production",
-				"ad",
+				603,
 			]),
 		],
 		[
 			JSON.stringify([
 				"production",
-				"ad2",
+				604,
 			]),
 		],
 		[
 			JSON.stringify([
 				"production",
-				"ab",
+				602,
 			]),
 			JSON.stringify([
 				"production",
-				"bd",
+				606,
 			]),
 		],
 	]);
 	expect(all.truncated).toBe(false);
-	const absent = await readFn(items, "A", "absent");
+	const absent = await readFn(items, 101, 132);
 	expect(absent.status).toBe("no");
-	const same = await readFn(items, "A", "A");
+	const same = await readFn(items, 101, 101);
 	expect(same).toMatchObject({
 		flows: [
 			{
 				nodes: [
-					"item:A",
+					"item:101",
 				],
 				steps: [],
 			},
@@ -204,11 +228,14 @@ it("returns shortest paths first, preserves parallel operations and never revisi
 
 it("marks a result limit only when further candidates remain", async () => {
 	const items = {
-		A: itemFn("A", {
+		101: itemFn(101, {
+			title: "A",
 			production: {
 				lines: [
-					lineFn("ab", {
-						outcome: outputFn("B"),
+					lineFn(602, {
+						title: "ab",
+						description: "ab",
+						outcome: outputFn(102),
 					}),
 				].map((line) => ({
 					...line,
@@ -218,14 +245,19 @@ it("marks a result limit only when further candidates remain", async () => {
 				})),
 			},
 		}),
-		B: itemFn("B", {
+		102: itemFn(102, {
+			title: "B",
 			production: {
 				lines: [
-					lineFn("ba", {
-						outcome: outputFn("A"),
+					lineFn(605, {
+						title: "ba",
+						description: "ba",
+						outcome: outputFn(101),
 					}),
-					lineFn("bc", {
-						outcome: outputFn("C"),
+					lineFn(607, {
+						title: "bc",
+						description: "bc",
+						outcome: outputFn(103),
 					}),
 				].map((line) => ({
 					...line,
@@ -235,10 +267,12 @@ it("marks a result limit only when further candidates remain", async () => {
 				})),
 			},
 		}),
-		C: itemFn("C"),
+		103: itemFn(103, {
+			title: "C",
+		}),
 	};
 	expect(
-		await readFn(items, "A", "C", {
+		await readFn(items, 101, 103, {
 			limit: 1,
 		}),
 	).toMatchObject({
@@ -248,14 +282,19 @@ it("marks a result limit only when further candidates remain", async () => {
 	});
 	const parallel = {
 		...items,
-		A: itemFn("A", {
+		101: itemFn(101, {
+			title: "A",
 			production: {
 				lines: [
-					lineFn("ab", {
-						outcome: outputFn("B"),
+					lineFn(602, {
+						title: "ab",
+						description: "ab",
+						outcome: outputFn(102),
 					}),
-					lineFn("ab2", {
-						outcome: outputFn("B"),
+					lineFn(608, {
+						title: "ab2",
+						description: "ab2",
+						outcome: outputFn(102),
 					}),
 				].map((line) => ({
 					...line,
@@ -266,7 +305,7 @@ it("marks a result limit only when further candidates remain", async () => {
 			},
 		}),
 	};
-	const partial = await readFn(parallel, "A", "C", {
+	const partial = await readFn(parallel, 101, 103, {
 		limit: 1,
 	});
 	expect(partial).toMatchObject({

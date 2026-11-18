@@ -1,3 +1,4 @@
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import type { StudioProjectBuildSchema } from "~/studio-build/schema/StudioProjectBuildSchema";
 
@@ -33,7 +34,7 @@ export namespace TestStudioProjectTransport {
 
 	export interface Resource {
 		readonly title: string;
-		readonly uid: string;
+		readonly uid: IdSchema.Type;
 		readonly type: "artwork" | "image" | "music" | "sfx" | "material";
 		readonly size: number;
 		readonly version: string;
@@ -59,15 +60,15 @@ export namespace TestStudioProjectTransport {
 
 	export interface ImportResourcesResult {
 		readonly project: Project;
-		readonly resourceUids: ReadonlyArray<string>;
+		readonly resourceUids: ReadonlyArray<IdSchema.Type>;
 	}
 
 	export interface Note {
-		readonly noteId: string;
+		readonly noteId: IdSchema.Type;
 		readonly projectId: string;
 		readonly content: string;
-		readonly itemUids: ReadonlyArray<string>;
-		readonly resourceUids: ReadonlyArray<string>;
+		readonly itemUids: ReadonlyArray<IdSchema.Type>;
+		readonly resourceUids: ReadonlyArray<IdSchema.Type>;
 		readonly createdAtMs: number;
 		readonly updatedAtMs: number;
 	}
@@ -75,13 +76,13 @@ export namespace TestStudioProjectTransport {
 	export interface CreateNoteRequest {
 		readonly projectId: string;
 		readonly content: string;
-		readonly itemUids: ReadonlyArray<string>;
-		readonly resourceUids: ReadonlyArray<string>;
+		readonly itemUids: ReadonlyArray<IdSchema.Type>;
+		readonly resourceUids: ReadonlyArray<IdSchema.Type>;
 	}
 
 	export interface NoteKeyRequest {
 		readonly projectId: string;
-		readonly noteId: string;
+		readonly noteId: IdSchema.Type;
 	}
 
 	export interface DeleteNoteRequest extends NoteKeyRequest {
@@ -90,8 +91,8 @@ export namespace TestStudioProjectTransport {
 
 	export interface UpdateNoteRequest extends DeleteNoteRequest {
 		readonly content: string;
-		readonly itemUids: ReadonlyArray<string>;
-		readonly resourceUids: ReadonlyArray<string>;
+		readonly itemUids: ReadonlyArray<IdSchema.Type>;
+		readonly resourceUids: ReadonlyArray<IdSchema.Type>;
 	}
 
 	export interface UpsertItemRequest {
@@ -102,7 +103,7 @@ export namespace TestStudioProjectTransport {
 
 	export interface DeleteItemRequest {
 		readonly projectId: string;
-		readonly itemUid: string;
+		readonly itemUid: IdSchema.Type;
 		readonly expectedRevision: number;
 		readonly force: boolean;
 	}
@@ -110,14 +111,14 @@ export namespace TestStudioProjectTransport {
 	export interface SaveResourceMetadataRequest {
 		readonly expectedRevision: number;
 		readonly projectId: string;
-		readonly resourceUid: string;
+		readonly resourceUid: IdSchema.Type;
 		readonly title: string;
 	}
 
 	export interface DeleteResourceRequest {
 		readonly expectedRevision: number;
 		readonly projectId: string;
-		readonly resourceUid: string;
+		readonly resourceUid: IdSchema.Type;
 	}
 
 	export interface ReplaceConfigRequest {
@@ -127,7 +128,7 @@ export namespace TestStudioProjectTransport {
 	}
 
 	export interface ReplaceResourceRequest {
-		readonly resourceUid: string;
+		readonly resourceUid: IdSchema.Type;
 		readonly expectedRevision: number;
 		readonly projectId: string;
 		readonly resource: unknown;

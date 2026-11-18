@@ -8,7 +8,7 @@ export const StudioSectionTitle = ({
 	dataUi = "StudioSectionTitle",
 }: {
 	readonly section: string;
-	readonly name?: string;
+	readonly name?: string | number;
 	readonly leading?: ReactNode;
 	readonly dataUi?: string;
 }) => (

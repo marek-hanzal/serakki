@@ -1,120 +1,271 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { useGameFx } from "~test/support/useGameFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { startLineFx } from "~/production-job/fx/startLineFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
+import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
-const props = {
-	ownerItemId: "runtime:forge",
-	productionUid: "line:forge:run",
+const configFn = (stock: number) => {
+	const config = createJobTestConfig();
+	const home = config.spaces.find(({ uid }) => uid === U.home);
+	if (home === undefined) throw new Error("Paid work fixture lost its home.");
+	home.board = [
+		{
+			itemUid: U.forge,
+			x: 0,
+			y: 0,
+		},
+		...Array.from(
+			{
+				length: stock,
+			},
+			(_, index) => ({
+				itemUid: U.water,
+				x: 1 + (index % 3),
+				y: Math.floor(index / 3),
+			}),
+		),
+		{
+			itemUid: U.tool,
+			x: 4,
+			y: 1,
+		},
+	];
+	const production = config.items[U.forge]?.production;
+	if (production === undefined) throw new Error("Paid work fixture lost its recipes.");
+	production.lines.push({
+		...production.lines[0],
+		uid: U.slowLine,
+		runtimeMs: 3000,
+	});
+	return prepareGameConfigFn(config);
 };
-const boardFn = (x: number, y = 0) => ({
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
-	position: {
-		x,
-		y,
-	},
-});
 
-describe("startLineFx", () => {
-	it("atomically pays a complete recipe and publishes one already-running Job", () => {
-		Effect.runSync(
-			Effect.gen(function* () {
-				yield* prepareJobLineFx();
-				const before = yield* readRuntimeFx();
-				const job = yield* startLineFx(props);
-				const runtime = yield* readRuntimeFx();
-				expect(runtime.jobs).toEqual([
-					job,
-				]);
-				expect(job.remainingMs).toBe(1000);
-				expect(runtime.items.filter(({ item }) => item.uid === "water")).toHaveLength(
-					before.items.filter(({ item }) => item.uid === "water").length - 3,
-				);
-				expect((yield* (yield* CommittedTransitionsFx).read).events).toContainEqual({
-					type: "job:started",
-					space: boardFn(0).space,
-					jobId: job.id,
-					itemUid: "forge",
-					...props,
-				});
-			}).pipe(
-				useGameFx({
-					config: createJobTestConfig(),
-				}),
-			),
-		);
-	});
-	it("rejects incomplete material without retaining intent or starting when later stock arrives", () => {
-		Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: props.ownerItemId,
-					itemUid: "forge",
-					location: boardFn(0),
-				});
-				yield* spawnItemFx({
-					id: "tool",
-					itemUid: "tool",
-					location: boardFn(1, 1),
-				});
-				const before = yield* readRuntimeFx();
-				expect(yield* startLineFx(props).pipe(Effect.result)).toMatchObject({
-					_tag: "Failure",
-					failure: {
-						_tag: "LineRunUnavailableError",
-					},
-				});
-				expect(yield* readRuntimeFx()).toBe(before);
-				for (let index = 0; index < 3; index++)
-					yield* spawnItemFx({
-						id: `water:${index}`,
-						itemUid: "water",
-						location: boardFn(index + 1),
+describe("paid Production admission", () => {
+	it("atomically pays a complete recipe and publishes one already-running Job", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const config = configFn(6);
+					const engine = yield* createEngineFixtureFx({
+						config,
 					});
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				expect((yield* readRuntimeFx()).jobs).toEqual([]);
-				const job = yield* startLineFx(props);
-				expect(job.remainingMs).toBe(1000);
-				expect(
-					(yield* readRuntimeFx()).items.some(({ item }) => item.uid === "water"),
-				).toBe(false);
-			}).pipe(
-				useGameFx({
-					config: createJobTestConfig(),
+					expect(
+						engine.commandFn({
+							op: "game.start",
+							payload: {},
+						}).outcome.kind,
+					).toBe("ok");
+					const before = engine.readCheckpointFn();
+					const owner = before.state.items.find(({ itemUid }) => itemUid === U.forge);
+					if (owner === undefined) throw new Error("Paid work fixture lost its owner.");
+					const reply = engine.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: owner.id,
+							productionUid: U.line,
+						},
+					});
+					expect(reply.outcome.kind).toBe("ok");
+					const paid = engine.readCheckpointFn();
+					expect(paid.state.jobs).toHaveLength(1);
+					const job = paid.state.jobs[0];
+					if (job === undefined) throw new Error("Accepted Production lost its Job.");
+					expect(job).toMatchObject({
+						ownerItemId: owner.id,
+						productionUid: U.line,
+						durationMs: 1000,
+						remainingMs: 1000,
+					});
+					expect(
+						paid.state.items.filter(({ itemUid }) => itemUid === U.water),
+					).toHaveLength(3);
+					expect(reply.events).toContainEqual(
+						expect.objectContaining({
+							type: "job:started",
+							jobId: job.id,
+							ownerItemId: owner.id,
+							productionUid: U.line,
+						}),
+					);
+					expect(
+						reply.events.filter(
+							(event) =>
+								typeof event === "object" &&
+								event !== null &&
+								"type" in event &&
+								event.type === "item:consumed",
+						),
+					).toHaveLength(3);
+					const restored = yield* createEngineFixtureFx({
+						config,
+						initial: {
+							kind: "restore",
+							checkpoint: paid,
+						},
+					});
+					expect(restored.readCheckpointFn()).toEqual(paid);
+					expect(
+						restored.commandFn({
+							op: "simulation.advance",
+							payload: {
+								steps: 10,
+							},
+						}).outcome.kind,
+					).toBe("ok");
+					const completed = restored.readCheckpointFn();
+					expect(completed.state.jobs).toEqual([]);
+					expect(completed.state.items).toEqual(paid.state.items);
+					expect(
+						before.state.items.filter(({ itemUid }) => itemUid === U.water),
+					).toHaveLength(6);
+					expect(paid.state.jobs[0]?.remainingMs).toBe(1000);
+					expect(
+						restored.commandFn({
+							op: "production.start",
+							payload: {
+								origin: {
+									kind: "tool",
+								},
+								ownerItemId: owner.id,
+								productionUid: U.slowLine,
+							},
+						}).outcome.kind,
+					).toBe("ok");
+					const slow = restored.readCheckpointFn();
+					expect(slow.state.jobs[0]).toMatchObject({
+						productionUid: U.slowLine,
+						durationMs: 3000,
+						remainingMs: 3000,
+					});
+					expect(slow.state.items.some(({ itemUid }) => itemUid === U.water)).toBe(false);
+					expect(
+						restored.commandFn({
+							op: "simulation.advance",
+							payload: {
+								steps: 30,
+							},
+						}).outcome.kind,
+					).toBe("ok");
+					expect(restored.readCheckpointFn().state.jobs).toEqual([]);
 				}),
 			),
 		);
 	});
-	it("rejects a second start on a busy owner without spending more inputs", () => {
-		Effect.runSync(
-			Effect.gen(function* () {
-				yield* prepareJobLineFx();
-				const job = yield* startLineFx(props);
-				const before = yield* readRuntimeFx();
-				expect(yield* startLineFx(props).pipe(Effect.result)).toMatchObject({
-					_tag: "Failure",
-					failure: {
-						_tag: "JobOwnerBusyError",
-						ownerItemId: props.ownerItemId,
-						jobIds: [
-							job.id,
-						],
-					},
-				});
-				expect(yield* readRuntimeFx()).toBe(before);
-			}).pipe(
-				useGameFx({
-					config: createJobTestConfig(),
+
+	it("rejects incomplete material without retaining intent or starting when later stock arrives", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const engine = yield* createEngineFixtureFx({
+						config: configFn(0),
+					});
+					expect(
+						engine.commandFn({
+							op: "game.start",
+							payload: {},
+						}).outcome.kind,
+					).toBe("ok");
+					const before = engine.readCheckpointFn();
+					const owner = before.state.items.find(({ itemUid }) => itemUid === U.forge);
+					if (owner === undefined) throw new Error("Paid work fixture lost its owner.");
+					const start = {
+						op: "production.start" as const,
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: owner.id,
+							productionUid: U.line,
+						},
+					};
+					expect(engine.commandFn(start).outcome).toMatchObject({
+						kind: "error",
+						error: {
+							code: EngineErrorCode.LineRunUnavailableError,
+						},
+					});
+					expect(engine.readCheckpointFn()).toEqual(before);
+					for (let x = 1; x <= 3; x++)
+						expect(
+							engine.commandFn({
+								op: "cheat.spawnItem",
+								payload: {
+									itemUid: U.water,
+									origin: {
+										space: owner.location.space,
+										position: {
+											x,
+											y: 0,
+										},
+									},
+								},
+							}).outcome.kind,
+						).toBe("ok");
+					expect(
+						engine.commandFn({
+							op: "simulation.advance",
+							payload: {
+								steps: 1,
+							},
+						}).outcome.kind,
+					).toBe("ok");
+					expect(engine.readCheckpointFn().state.jobs).toEqual([]);
+					expect(engine.commandFn(start).outcome.kind).toBe("ok");
+					expect(engine.readCheckpointFn().state.jobs[0]?.remainingMs).toBe(1000);
+					expect(
+						engine
+							.readCheckpointFn()
+							.state.items.some(({ itemUid }) => itemUid === U.water),
+					).toBe(false);
+				}),
+			),
+		);
+	});
+
+	it("rejects a second start on a busy owner without spending more inputs", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const engine = yield* createEngineFixtureFx({
+						config: configFn(6),
+					});
+					expect(
+						engine.commandFn({
+							op: "game.start",
+							payload: {},
+						}).outcome.kind,
+					).toBe("ok");
+					const owner = engine
+						.readCheckpointFn()
+						.state.items.find(({ itemUid }) => itemUid === U.forge);
+					if (owner === undefined) throw new Error("Paid work fixture lost its owner.");
+					const start = {
+						op: "production.start" as const,
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: owner.id,
+							productionUid: U.line,
+						},
+					};
+					expect(engine.commandFn(start).outcome.kind).toBe("ok");
+					const before = engine.readCheckpointFn();
+					expect(engine.commandFn(start).outcome).toMatchObject({
+						kind: "error",
+						error: {
+							code: EngineErrorCode.JobOwnerBusyError,
+							ownerItemId: owner.id,
+							jobIds: [
+								before.state.jobs[0]?.id,
+							],
+						},
+					});
+					expect(engine.readCheckpointFn()).toEqual(before);
 				}),
 			),
 		);

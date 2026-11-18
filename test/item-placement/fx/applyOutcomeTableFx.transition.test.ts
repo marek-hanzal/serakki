@@ -1,64 +1,67 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-
-import { useGameFx } from "~test/support/useGameFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
+import { createPlacementFixtureFx } from "../support/createPlacementFixtureFx";
 import {
+	PlacementTestUids as U,
 	boardLocation,
 	configuredDrop,
-	configuredOutput,
-	placementTestConfig,
-} from "~test/item-placement/support/placementTestConfig";
-import { placeOutputForTestFx } from "~test/item-placement/support/placeOutputForTestFx";
+} from "../support/placementTestConfig";
 
-describe("output placement transition", () => {
-	it("places every output identity in its own cell across successive drops", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: "runtime:origin",
-					itemUid: "origin",
-					location: boardLocation(0),
-				});
-
-				const placement = yield* placeOutputForTestFx({
-					originItemId: "runtime:origin",
-					output: configuredOutput([
-						configuredDrop({
-							itemId: "log",
-							placement: "drop",
-							quantity: 2,
+describe("C++ output placement transition", () => {
+	it("places every output identity in its own cell across successive drops", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createPlacementFixtureFx({
+							outcome: [
+								configuredDrop({
+									itemUid: U.log,
+									placement: "drop",
+									quantity: 2,
+								}),
+								configuredDrop({
+									itemUid: U.log,
+									placement: "drop",
+									quantity: 1,
+								}),
+							],
 						}),
-						configuredDrop({
-							itemId: "log",
-							placement: "drop",
-							quantity: 1,
-						}),
-					]),
-				});
-				const runtime = yield* readRuntimeFx();
-
-				return {
-					placement,
-					runtime,
-				};
-			}).pipe(
-				useGameFx({
-					config: placementTestConfig,
+						origin = fixture.spawnFn(U.origin, 0);
+					const before = fixture.readCheckpointFn();
+					expect(fixture.stepFn().outcome.kind).toBe("ok");
+					const after = fixture.readCheckpointFn(),
+						logs = after.state.items.filter(({ itemUid }) => itemUid === U.log);
+					expect(logs.map(({ location }) => location)).toEqual(
+						[
+							1,
+							2,
+							3,
+						].map((x) => boardLocation(x, origin.location.space)),
+					);
+					expect(new Set(logs.map(({ id }) => id)).size).toBe(3);
+					expect(
+						logs.map(({ id, revision }) => [
+							id,
+							revision,
+						]),
+					).toEqual([
+						[
+							before.identityCursor + 1,
+							before.identityCursor + 2,
+						],
+						[
+							before.identityCursor + 3,
+							before.identityCursor + 4,
+						],
+						[
+							before.identityCursor + 5,
+							before.identityCursor + 6,
+						],
+					]);
+					expect(after.identityCursor).toBe(before.identityCursor + 6);
+					expect(after.random).toEqual(before.random);
 				}),
 			),
 		);
-
-		const itemEffects = result.placement.effects.filter((effect) => effect.type === "item");
-		expect(itemEffects[0]?.placement.spawn).toHaveLength(2);
-		expect(itemEffects[1]?.placement.spawn).toHaveLength(1);
-		const logs = result.runtime.items.filter((item) => item.item.uid === "log");
-		expect(logs.map((item) => item.location)).toEqual([
-			boardLocation(1),
-			boardLocation(2),
-			boardLocation(3),
-		]);
-		expect(new Set(logs.map((item) => item.id)).size).toBe(3);
 	});
 });

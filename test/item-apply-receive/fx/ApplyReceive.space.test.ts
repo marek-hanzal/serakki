@@ -1,7 +1,13 @@
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import { createDropFixtureFx } from "~test/item-interaction/support/dropItemFixture";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import {
+	InteractionTestUids as U,
+	interactionCheckpointFn,
+} from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -10,15 +16,28 @@ import {
 	exactDropCommandFn,
 	guaranteedInteractionOutput,
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import { useGameFx } from "~test/support/useGameFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 
+const L = {
+	defaultReceive: 601,
+	unusedApply: 602,
+	returnPortal: 603,
+	alternatePortal: 604,
+	previousMissing: 605,
+	transport: 606,
+	replaceOutput: 607,
+	removeReceiver: 608,
+	rollbackOutput: 609,
+	fullDestination: 610,
+	explicitSource: 611,
+	rejectSource: 612,
+	sourceClock: 701,
+	paidLine: 801,
+} as const;
 const makeConfig = (
 	binding: createInteractionTestConfig.Binding = {
 		rule: {
-			uid: "interaction:9df6d262deba3c104b91096e",
+			uid: L.defaultReceive,
 			on: "receive" as const,
 			selector: {
 				type: "any",
@@ -39,7 +58,7 @@ const makeConfig = (
 										placement: "drop",
 										destination: {
 											type: "space",
-											spaceUid: "room-7",
+											spaceUid: U.room7,
 										},
 									},
 								],
@@ -53,11 +72,11 @@ const makeConfig = (
 ) => {
 	const config = createInteractionTestConfig({
 		rule: {
-			uid: "interaction:8b7094a5340c2ff01d84ffc2",
+			uid: L.unusedApply,
 			on: "apply" as const,
 			selector: {
 				type: "item",
-				itemUid: "target",
+				itemUid: U.target,
 			},
 			dragged: {
 				type: "roll-set",
@@ -80,23 +99,52 @@ const makeConfig = (
 			},
 		},
 	});
-	delete config.items.source.interactions;
-	config.items.target.interactions = [
+	delete config.items[U.source].interactions;
+	config.items[U.target].interactions = [
 		binding.rule,
 	];
 	return config;
 };
 
+const R = {
+	source: {
+		id: 1001,
+		revision: 2001,
+	},
+	target: {
+		id: 1002,
+		revision: 2002,
+	},
+	otherReturn: {
+		id: 1003,
+		revision: 2003,
+	},
+	stock: {
+		id: 1004,
+		revision: 2004,
+	},
+	blocker: {
+		id: 1005,
+		revision: 2005,
+	},
+	sourceInventory: 4,
+	returnPortal: {
+		id: 1006,
+		revision: 2006,
+	},
+} as const;
 const boardItem = (
-	id: string,
-	itemId: string,
+	reference: {
+		readonly id: number;
+		readonly revision: number;
+	},
+	itemId: number,
 	x: number,
-	space = readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
+	space = 1,
 	y = 0,
 ) => ({
-	id,
+	id: reference.id,
+	revision: reference.revision,
 	itemUid: itemId,
 	location: {
 		space,
@@ -113,59 +161,80 @@ const makeState = (): StateSchema.Type => ({
 		speedUpGameplay: false,
 	},
 	time: 720,
-	currentSpace: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
-	spaceUidByInstance: {
-		[readSpaceInstanceIdFn({
-			spaceUid: "home",
-		})]: "home",
-		[readSpaceInstanceIdFn({
-			spaceUid: "room-7",
-		})]: "room-7",
-		[readSpaceInstanceIdFn({
-			spaceUid: "room-9",
-		})]: "room-9",
-	},
+	currentSpace: 1,
+	spaces: [
+		{
+			id: 1,
+			ownerId: 0,
+			creatingDef: U.home,
+			activeDef: U.home,
+		},
+		{
+			id: 2,
+			ownerId: 0,
+			creatingDef: U.room7,
+			activeDef: U.room7,
+		},
+		{
+			id: 3,
+			ownerId: 0,
+			creatingDef: U.room9,
+			activeDef: U.room9,
+		},
+	],
 	items: [
-		boardItem("runtime:source", "source", 0),
-		boardItem("runtime:target", "target", 3),
+		boardItem(R.source, U.source, 0),
+		boardItem(R.target, U.target, 3),
 	],
 	jobs: [],
 });
 
-const attemptFx = () =>
-	Effect.gen(function* () {
-		const before = yield* readRuntimeFx();
-		const source = before.items.find((item) => item.id === "runtime:source")!;
-		const target = before.items.find((item) => item.id === "runtime:target")!;
-		const attempt = yield* dropItemFx(exactDropCommandFn(source, target));
-		return {
-			before,
-			after: yield* readRuntimeFx(),
-			attempt,
-		};
-	});
+const attemptInteractionFx = ({
+	config,
+	checkpoint,
+}: {
+	config: GameConfigSchema.Type;
+	checkpoint: CheckpointSchema.Type;
+}) =>
+	Effect.scoped(
+		Effect.gen(function* () {
+			const fixture = yield* createDropFixtureFx(config, checkpoint),
+				before = fixture.readCheckpointFn();
+			const source = before.state.items.find(({ id }) => id === 1001),
+				target = before.state.items.find(({ id }) => id === 1002);
+			if (!source || !target)
+				throw new Error("Expected exact authored interaction participants.");
+			const { result: attempt, reply } = fixture.dropFn(exactDropCommandFn(source, target));
+			return {
+				before: before.state,
+				after: fixture.readCheckpointFn().state,
+				attempt,
+				events: reply.events,
+				beforeCheckpoint: before,
+				afterCheckpoint: fixture.readCheckpointFn(),
+			};
+		}),
+	);
 
 describe("receiver-owned Space interaction", () => {
 	it.each([
 		{
 			type: "space",
-			spaceUid: "home",
+			spaceUid: U.home,
 		},
 		"previous",
 	] as const)(
 		"drops from the actual destination center despite a portal-like Item (%s), independently of the viewed Space",
-		(returnSpace) => {
+		async (returnSpace) => {
 			const config = makeConfig();
 			config.meta.defaultSpaceSize = {
 				width: 8,
 				height: 4,
 			};
 			for (const space of config.spaces) Object.assign(space, config.meta.defaultSpaceSize);
-			config.items.blocker.interactions = [
+			config.items[U.blocker].interactions = [
 				{
-					uid: "interaction:865fd0c32d64feffe9c7e251",
+					uid: L.returnPortal,
 					on: "receive" as const,
 					selector: {
 						type: "any",
@@ -194,9 +263,9 @@ describe("receiver-owned Space interaction", () => {
 					},
 				},
 			];
-			config.items.output.interactions = [
+			config.items[U.output].interactions = [
 				{
-					uid: "interaction:8d4a328ab12b0a2034747e84",
+					uid: L.alternatePortal,
 					on: "receive" as const,
 					selector: {
 						type: "any",
@@ -226,135 +295,102 @@ describe("receiver-owned Space interaction", () => {
 				},
 			];
 			const state = makeState();
-			state.currentSpace = readSpaceInstanceIdFn({
-				spaceUid: "room-9",
-			});
-			state.items.push(
-				boardItem(
-					"return",
-					"blocker",
-					0,
-					readSpaceInstanceIdFn({
-						spaceUid: "room-7",
-					}),
-				),
-			);
-			state.items.push(
-				boardItem(
-					"other-return",
-					"output",
-					7,
-					readSpaceInstanceIdFn({
-						spaceUid: "room-7",
-					}),
-					3,
-				),
-			);
+			state.currentSpace = 3;
+			state.items.push(boardItem(R.returnPortal, U.blocker, 0, 2));
+			state.items.push(boardItem(R.otherReturn, U.output, 7, 2, 3));
 			// Different receiving Lines must not influence the explicit destination origin.
-			if (returnSpace === "previous") delete config.items.output.interactions;
-			const result = Effect.runSync(
-				attemptFx().pipe(
-					useGameFx({
-						config,
-						state,
-					}),
-				),
+			if (returnSpace === "previous") delete config.items[U.output].interactions;
+			const result = await Effect.runPromise(
+				attemptInteractionFx({
+					config,
+					checkpoint: interactionCheckpointFn(state),
+				}),
 			);
 			expect(result.attempt.kind).toBe("interaction");
-			expect(
-				result.after.items.find((item) => item.id === "runtime:source")?.location,
-			).toEqual({
-				space: readSpaceInstanceIdFn({
-					spaceUid: "room-7",
-				}),
+			expect(result.after.items.find((item) => item.id === 1001)?.location).toEqual({
+				space: 2,
 				position: {
 					x: 4,
 					y: 2,
 				},
 			});
-			expect(result.after.currentSpace).toBe(
-				readSpaceInstanceIdFn({
-					spaceUid: "room-9",
-				}),
-			);
+			expect(result.after.currentSpace).toBe(3);
 			expect(result.after.previousSpace).toBeUndefined();
 		},
 	);
 
-	it("rejects Previous Space without history before target effects or outcomes and never swaps", () => {
-		const result = Effect.runSync(
-			attemptFx().pipe(
-				useGameFx({
-					config: makeConfig({
-						rule: {
-							uid: "interaction:329baa2d2d75fa929bc6c954",
-							on: "receive" as const,
-							selector: {
-								type: "any",
-							},
-							dragged: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														destination: "previous",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-							receiver: InteractionBranchSchema.parse({
-								type: "roll-set",
-								sets: guaranteedInteractionOutput().sets.map((set) => ({
-									...set,
+	it("rejects Previous Space without history before target effects or outcomes and never swaps", async () => {
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config: makeConfig({
+					rule: {
+						uid: L.previousMissing,
+						on: "receive" as const,
+						selector: {
+							type: "any",
+						},
+						dragged: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
 									roll: [
 										{
-											chance: 1 as const,
+											chance: 1,
 											outcome: [
 												{
-													type: "replace",
-													itemUid: "result",
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: "previous",
 												},
 											],
 										},
-										...readOutcomeRollsFn(set),
 									],
-								})),
-							}),
+								},
+							],
 						},
-					}),
-					state: makeState(),
+						receiver: InteractionBranchSchema.parse({
+							type: "roll-set",
+							sets: guaranteedInteractionOutput().sets.map((set) => ({
+								...set,
+								roll: [
+									{
+										chance: 1 as const,
+										outcome: [
+											{
+												type: "replace",
+												itemUid: U.result,
+											},
+										],
+									},
+									...readOutcomeRollsFn(set),
+								],
+							})),
+						}),
+					},
 				}),
-			),
+				checkpoint: interactionCheckpointFn(makeState()),
+			}),
 		);
 		expect(result.attempt).toMatchObject({
 			kind: "reject",
 			reason: "blocked",
 		});
-		expect(result.after).toBe(result.before);
+		expect(result.after).toEqual(result.before);
 	});
 
 	it.each([
 		{
 			type: "space",
-			spaceUid: "room-7",
+			spaceUid: U.room7,
 		},
 		"previous",
-	] as const)("transports to %s with its lifetime, without player navigation", (space) => {
+	] as const)("transports to %s with its lifetime, without player navigation", async (space) => {
 		const config = makeConfig({
 			rule: {
-				uid: "interaction:eb88d67dde2a6fa5959d0904",
+				uid: L.transport,
 				on: "receive" as const,
 				selector: {
 					type: "any",
@@ -388,77 +424,63 @@ describe("receiver-owned Space interaction", () => {
 			height: 4,
 		};
 		for (const space of config.spaces) Object.assign(space, config.meta.defaultSpaceSize);
-		config.items.source.interval = [
-			...(config.items.source.interval ?? []).filter((timer) => timer.uid !== "phase"),
+		config.items[U.source].interval = [
+			...(config.items[U.source].interval ?? []).filter(
+				(timer) => timer.uid !== L.sourceClock,
+			),
 			{
-				uid: "phase",
+				uid: L.sourceClock,
 				intervalMs: 100000,
 				type: "sequence",
 				outcome: [],
 			},
 		];
 		const state = makeState();
-		state.previousSpace = readSpaceInstanceIdFn({
-			spaceUid: "room-7",
-		});
-		state.items[0]!.interactionSequence = 9;
-		state.items[1]!.interactionSequence = 5;
+		state.previousSpace = 2;
+		state.items[0]!.revision = 2001;
+		state.items[1]!.revision = 2002;
 		state.items[0]!.schedule = {
-			phase: {
+			[L.sourceClock]: {
 				remainingMs: 12_345,
-				pulseSequence: 0,
 			},
 		};
-		const result = Effect.runSync(
-			attemptFx().pipe(
-				useGameFx({
-					config,
-					state,
-				}),
-			),
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config,
+				checkpoint: interactionCheckpointFn(state),
+			}),
 		);
 		expect(result.attempt.kind).toBe("interaction");
-		expect(result.after.items.find((item) => item.id === "runtime:source")).toMatchObject({
-			item: {
-				uid: "source",
-			},
-			interactionSequence: 9,
-
+		expect(result.after.items.find((item) => item.id === 1001)).toMatchObject({
+			itemUid: U.source,
+			revision: expect.any(Number),
 			schedule: {
-				phase: {
+				[L.sourceClock]: {
 					remainingMs: 12_345,
-					pulseSequence: 0,
 				},
 			},
 			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "room-7",
-				}),
+				space: 2,
 				position: {
 					x: 4,
 					y: 2,
 				},
 			},
 		});
-		expect(result.after.currentSpace).toBe(
-			readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
+		expect(result.after.items.find((item) => item.id === R.source.id)?.revision).not.toEqual(
+			result.before.items[0].revision,
 		);
-		expect(result.after.previousSpace).toBe(
-			readSpaceInstanceIdFn({
-				spaceUid: "room-7",
-			}),
+		expect(result.after.currentSpace).toBe(1);
+		expect(result.after.previousSpace).toBe(2);
+		expect(result.after.items.find((item) => item.id === 1002)?.revision).toBeGreaterThan(
+			10000,
 		);
-		expect(
-			result.after.items.find((item) => item.id === "runtime:target")?.interactionSequence,
-		).toBe(6);
 	});
 
-	it("keeps replacement and generated items at the receiver origin while transporting the source", () => {
+	it("keeps replacement and generated items at the receiver origin while transporting the source", async () => {
 		const config = makeConfig({
 			rule: {
-				uid: "interaction:fa6ba5c300e80f5710443b93",
+				uid: L.replaceOutput,
 				on: "receive" as const,
 				selector: {
 					type: "any",
@@ -479,7 +501,7 @@ describe("receiver-owned Space interaction", () => {
 											placement: "drop",
 											destination: {
 												type: "space",
-												spaceUid: "room-7",
+												spaceUid: U.room7,
 											},
 										},
 									],
@@ -498,7 +520,7 @@ describe("receiver-owned Space interaction", () => {
 								outcome: [
 									{
 										type: "replace",
-										itemUid: "result",
+										itemUid: U.result,
 									},
 								],
 							},
@@ -508,53 +530,41 @@ describe("receiver-owned Space interaction", () => {
 				}),
 			},
 		});
-		const result = Effect.runSync(
-			attemptFx().pipe(
-				useGameFx({
-					config,
-					state: makeState(),
-				}),
-			),
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config,
+				checkpoint: interactionCheckpointFn(makeState()),
+			}),
 		);
 		expect(result.attempt.kind).toBe("interaction");
-		expect(result.after.items.find((item) => item.item.uid === "result")).toMatchObject({
-			item: {
-				uid: "result",
-			},
+		expect(result.after.items.find((item) => item.itemUid === U.result)).toMatchObject({
+			itemUid: U.result,
 			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
+				space: 1,
 				position: {
 					x: 3,
 					y: 0,
 				},
 			},
 		});
-		const output = result.after.items.find((item) => item.item.uid === "output");
+		const output = result.after.items.find((item) => item.itemUid === U.output);
 		expect(output?.location).toMatchObject({
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
+			space: 1,
 		});
 		if (output !== undefined) {
 			expect(
 				Math.abs(output.location.position.x - 3) + Math.abs(output.location.position.y),
 			).toBe(1);
 		}
-		expect(
-			result.after.items.find((item) => item.id === "runtime:source")?.location,
-		).toMatchObject({
-			space: readSpaceInstanceIdFn({
-				spaceUid: "room-7",
-			}),
+		expect(result.after.items.find((item) => item.id === 1001)?.location).toMatchObject({
+			space: 2,
 		});
 	});
 
-	it("removes the receiver and emits its outcome from the vacated receiver cell", () => {
+	it("removes the receiver and emits its outcome from the vacated receiver cell", async () => {
 		const config = makeConfig({
 			rule: {
-				uid: "interaction:965c3f1d98158adfc7502ee3",
+				uid: L.removeReceiver,
 				on: "receive" as const,
 				selector: {
 					type: "any",
@@ -575,7 +585,7 @@ describe("receiver-owned Space interaction", () => {
 											placement: "drop",
 											destination: {
 												type: "space",
-												spaceUid: "room-7",
+												spaceUid: U.room7,
 											},
 										},
 									],
@@ -603,20 +613,16 @@ describe("receiver-owned Space interaction", () => {
 				}),
 			},
 		});
-		const result = Effect.runSync(
-			attemptFx().pipe(
-				useGameFx({
-					config,
-					state: makeState(),
-				}),
-			),
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config,
+				checkpoint: interactionCheckpointFn(makeState()),
+			}),
 		);
 		expect(result.attempt.kind).toBe("interaction");
-		expect(result.after.items.some((item) => item.id === "runtime:target")).toBe(false);
-		expect(result.after.items.find((item) => item.item.uid === "output")?.location).toEqual({
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
+		expect(result.after.items.some((item) => item.id === 1002)).toBe(false);
+		expect(result.after.items.find((item) => item.itemUid === U.output)?.location).toEqual({
+			space: 1,
 			position: {
 				x: 3,
 				y: 0,
@@ -624,13 +630,13 @@ describe("receiver-owned Space interaction", () => {
 		});
 	});
 
-	it("preserves Inventory contents and paid production when its owner travels", () => {
+	it("preserves Inventory contents and paid production when its owner travels", async () => {
 		const config = makeConfig();
 
-		config.items.source.production = {
+		config.items[U.source].production = {
 			lines: [
 				{
-					uid: "line",
+					uid: L.paidLine,
 					title: "line",
 					description: "line",
 					input: [
@@ -640,7 +646,7 @@ describe("receiver-owned Space interaction", () => {
 								distance: "close",
 								selector: {
 									type: "item",
-									itemUid: "blocker",
+									itemUid: U.blocker,
 								},
 							},
 							quantity: 1,
@@ -656,54 +662,47 @@ describe("receiver-owned Space interaction", () => {
 			],
 		};
 		const state = makeState();
-		const inventory = readSpaceInstanceIdFn({
-			spaceUid: "home",
-			ownerItemId: "runtime:source",
+		const inventory = R.sourceInventory;
+		state.spaces.push({
+			id: inventory,
+			ownerId: R.source.id,
+			creatingDef: U.home,
+			activeDef: U.home,
 		});
-		state.items[0]!.inventories = {
-			home: inventory,
-		};
-		state.spaceUidByInstance[inventory] = "home";
-		state.items.push(boardItem("inventory:material", "blocker", 0, inventory));
+		state.items.push(boardItem(R.stock, U.blocker, 0, inventory));
 		state.jobs.push({
-			id: "job",
+			id: 3001,
 			durationMs: 1000,
 			remainingMs: 1000,
-			ownerItemId: "runtime:source",
-			productionUid: "line",
+			ownerItemId: 1001,
+			productionUid: L.paidLine,
 		});
-		const result = Effect.runSync(
-			attemptFx().pipe(
-				useGameFx({
-					config,
-					state,
-				}),
-			),
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config,
+				checkpoint: interactionCheckpointFn(state),
+			}),
 		);
 		expect(result.attempt.kind).toBe("interaction");
-		expect(result.after.items.find((item) => item.id === "inventory:material")).toBe(
-			result.before.items.find((item) => item.id === "inventory:material"),
+		expect(result.after.items.find((item) => item.id === R.stock.id)).toEqual(
+			result.before.items.find((item) => item.id === R.stock.id),
 		);
 		expect(
-			result.after.items.find((item) => item.id === "runtime:source")?.inventories,
-		).toEqual({
-			home: inventory,
-		});
-		expect(result.after.spaceUidByInstance).toEqual(result.before.spaceUidByInstance);
+			result.after.spaces.find(
+				(row) => row.ownerId === R.source.id && row.creatingDef === U.home,
+			)?.id,
+		).toBe(inventory);
+		expect(result.after.spaces).toEqual(result.before.spaces);
 		expect(result.after.jobs).toEqual(result.before.jobs);
-		expect(
-			result.after.items.find((item) => item.id === "runtime:source")?.location,
-		).toMatchObject({
-			space: readSpaceInstanceIdFn({
-				spaceUid: "room-7",
-			}),
+		expect(result.after.items.find((item) => item.id === 1001)?.location).toMatchObject({
+			space: 2,
 		});
 	});
 
-	it("rolls back successful transport and receiver replacement when later item outcomes cannot fit", () => {
+	it("rolls back successful transport and receiver replacement when later item outcomes cannot fit", async () => {
 		const config = makeConfig({
 			rule: {
-				uid: "interaction:57132342adc0ed50fac6e74a",
+				uid: L.rollbackOutput,
 				on: "receive" as const,
 				selector: {
 					type: "any",
@@ -742,7 +741,7 @@ describe("receiver-owned Space interaction", () => {
 								outcome: [
 									{
 										type: "replace",
-										itemUid: "result",
+										itemUid: U.result,
 									},
 								],
 							},
@@ -752,18 +751,14 @@ describe("receiver-owned Space interaction", () => {
 				}),
 			},
 		});
-		const result = Effect.runSync(
-			attemptFx().pipe(
-				useGameFx({
-					config,
-					state: {
-						...makeState(),
-						previousSpace: readSpaceInstanceIdFn({
-							spaceUid: "room-7",
-						}),
-					},
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config,
+				checkpoint: interactionCheckpointFn({
+					...makeState(),
+					previousSpace: 2,
 				}),
-			),
+			}),
 		);
 		expect(result.attempt).toMatchObject({
 			kind: "reject",
@@ -772,10 +767,10 @@ describe("receiver-owned Space interaction", () => {
 		expect(result.after).toEqual(result.before);
 	});
 
-	it("rolls back transport, target replacement and outcomes when the destination is full", () => {
+	it("rolls back transport, target replacement and outcomes when the destination is full", async () => {
 		const config = makeConfig({
 			rule: {
-				uid: "interaction:a6e4aa7593c8351af0a63fbe",
+				uid: L.fullDestination,
 				on: "receive" as const,
 				selector: {
 					type: "any",
@@ -812,7 +807,7 @@ describe("receiver-owned Space interaction", () => {
 								outcome: [
 									{
 										type: "replace",
-										itemUid: "result",
+										itemUid: U.result,
 									},
 								],
 							},
@@ -824,30 +819,65 @@ describe("receiver-owned Space interaction", () => {
 		});
 		const state = {
 			...makeState(),
-			previousSpace: readSpaceInstanceIdFn({
-				spaceUid: "room-7",
-			}),
+			previousSpace: 2,
 		};
-		for (let y = 0; y < 2; y++)
-			for (let x = 0; x < 4; x++)
-				state.items.push(
-					boardItem(
-						`blocker:${x}:${y}`,
-						"blocker",
-						x,
-						readSpaceInstanceIdFn({
-							spaceUid: "room-7",
-						}),
-						y,
-					),
-				);
-		const result = Effect.runSync(
-			attemptFx().pipe(
-				useGameFx({
-					config,
-					state,
-				}),
-			),
+		const blockers = [
+			{
+				id: 1101,
+				revision: 2101,
+				x: 0,
+				y: 0,
+			},
+			{
+				id: 1102,
+				revision: 2102,
+				x: 1,
+				y: 0,
+			},
+			{
+				id: 1103,
+				revision: 2103,
+				x: 2,
+				y: 0,
+			},
+			{
+				id: 1104,
+				revision: 2104,
+				x: 3,
+				y: 0,
+			},
+			{
+				id: 1105,
+				revision: 2105,
+				x: 0,
+				y: 1,
+			},
+			{
+				id: 1106,
+				revision: 2106,
+				x: 1,
+				y: 1,
+			},
+			{
+				id: 1107,
+				revision: 2107,
+				x: 2,
+				y: 1,
+			},
+			{
+				id: 1108,
+				revision: 2108,
+				x: 3,
+				y: 1,
+			},
+		];
+		for (const blocker of blockers)
+			state.items.push(boardItem(blocker, U.blocker, blocker.x, 2, blocker.y));
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config,
+				checkpoint: interactionCheckpointFn(state),
+			}),
 		);
 		expect(result.attempt).toMatchObject({
 			kind: "reject",
@@ -856,15 +886,15 @@ describe("receiver-owned Space interaction", () => {
 		expect(result.after).toEqual(result.before);
 	});
 
-	it("executes an explicit source interaction instead of the receiver transport", () => {
+	it("executes an explicit source interaction instead of the receiver transport", async () => {
 		const config = makeConfig();
-		config.items.source.interactions = [
+		config.items[U.source].interactions = [
 			{
-				uid: "interaction:870f74f02a90cccd8c370097",
+				uid: L.explicitSource,
 				on: "apply" as const,
 				selector: {
 					type: "item",
-					itemUid: "target",
+					itemUid: U.target,
 				},
 				dragged: {
 					type: "roll-set",
@@ -887,27 +917,25 @@ describe("receiver-owned Space interaction", () => {
 				},
 			},
 		];
-		const result = Effect.runSync(
-			attemptFx().pipe(
-				useGameFx({
-					config,
-					state: makeState(),
-				}),
-			),
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config,
+				checkpoint: interactionCheckpointFn(makeState()),
+			}),
 		);
 		expect(result.attempt.kind).toBe("interaction");
-		expect(result.after.items.some((item) => item.id === "runtime:source")).toBe(false);
+		expect(result.after.items.some((item) => item.id === 1001)).toBe(false);
 	});
 
-	it("does not fall back to receiver transport or swap when the explicit source interaction rejects", () => {
+	it("does not fall back to receiver transport or swap when the explicit source interaction rejects", async () => {
 		const config = makeConfig();
-		config.items.source.interactions = [
+		config.items[U.source].interactions = [
 			{
-				uid: "interaction:d5b8da35c6400ddea70ab460",
+				uid: L.rejectSource,
 				on: "apply" as const,
 				selector: {
 					type: "item",
-					itemUid: "target",
+					itemUid: U.target,
 				},
 				dragged: InteractionBranchSchema.parse({
 					type: "roll-set",
@@ -933,13 +961,11 @@ describe("receiver-owned Space interaction", () => {
 			},
 		];
 		const state = makeState();
-		const result = Effect.runSync(
-			attemptFx().pipe(
-				useGameFx({
-					config,
-					state,
-				}),
-			),
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config,
+				checkpoint: interactionCheckpointFn(state),
+			}),
 		);
 		expect(result.attempt).toMatchObject({
 			kind: "reject",

@@ -1,193 +1,122 @@
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { Cause, Deferred, Effect, Exit, Fiber, Layer, Option } from "effect";
-import { describe, expect, it } from "@effect/vitest";
-import { beforeEach, vi } from "vitest";
-import { TestClock } from "effect/testing";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { Cause, Deferred, Effect, Exit, Fiber, Option } from "effect";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createEngineWorkerExecutionFx } from "~/engine-worker/fx/createEngineWorkerExecutionFx";
+import { loadNodeWasmGameEngineFx } from "~/engine-worker/fx/loadNodeWasmGameEngineFx";
+import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
+import { createSessionOpenFn } from "./createGameSession.test/fixture";
 
-import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
-
-const bootstrap = vi.hoisted(
-	(): {
-		controlledFx: Effect.Effect<void, unknown> | undefined;
-		events: string[];
-		probeRuntime: boolean;
-	} => ({
-		controlledFx: undefined,
-		events: [],
-		probeRuntime: false,
-	}),
-);
-
-vi.mock("~/game-session/layer/GameSessionLayerFx", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("~/game-session/layer/GameSessionLayerFx")>();
-
-	return {
-		...actual,
-		GameSessionLayerFx: (props: Parameters<typeof actual.GameSessionLayerFx>[0]) => {
-			const sessionLayer = actual.GameSessionLayerFx(props);
-			if (!bootstrap.probeRuntime) return sessionLayer;
-
-			const probeLayer = Layer.effectDiscard(
-				Effect.acquireRelease(
-					Effect.sync(() => {
-						bootstrap.events.push("managed-runtime-acquired");
-					}),
-					() =>
-						Effect.sync(() => {
-							bootstrap.events.push("managed-runtime-disposed");
-						}),
-				),
-			);
-			return Layer.merge(sessionLayer, probeLayer);
-		},
-	};
-});
-
-vi.mock("~/game-session/fx/createGameSessionTransitionSubscriptionsFx", async (importOriginal) => {
-	const actual =
-		await importOriginal<
-			typeof import("~/game-session/fx/createGameSessionTransitionSubscriptionsFx")
-		>();
-
-	return {
-		...actual,
-		createGameSessionTransitionSubscriptionsFx: (onFatalErrorFn: (cause: unknown) => void) => {
-			const controlledFx = bootstrap.controlledFx;
-			if (controlledFx === undefined) {
-				return actual.createGameSessionTransitionSubscriptionsFx(onFatalErrorFn);
-			}
-
-			return Effect.gen(function* () {
-				yield* Effect.addFinalizer(() =>
-					Effect.sync(() => {
-						bootstrap.events.push("session-scope-closed");
-					}),
-				);
-				bootstrap.events.push("bootstrap-entered");
-				return yield* controlledFx;
-			});
-		},
-	};
-});
-
-const expectSingleOrderedRelease = () => {
-	expect(bootstrap.events.filter((event) => event === "session-scope-closed")).toHaveLength(1);
-	expect(bootstrap.events.filter((event) => event === "managed-runtime-disposed")).toHaveLength(
-		1,
+describe("C++ execution bootstrap lifecycle", () => {
+	beforeEach(() =>
+		vi.useFakeTimers({
+			toFake: [
+				"setTimeout",
+				"clearTimeout",
+			],
+		}),
 	);
-	expect(bootstrap.events.indexOf("session-scope-closed")).toBeLessThan(
-		bootstrap.events.indexOf("managed-runtime-disposed"),
-	);
-};
-
-describe("createGameSessionFx bootstrap lifecycle", () => {
-	beforeEach(() => {
-		bootstrap.controlledFx = undefined;
-		bootstrap.events.length = 0;
-		bootstrap.probeRuntime = false;
-	});
-
-	it.effect(
-		"releases its partial scopes and managed runtime exactly once after a post-boot failure",
-		() =>
-			Effect.gen(function* () {
-				const failure = new Error("post-boot initialization failed");
-				bootstrap.controlledFx = Effect.fail(failure);
-				bootstrap.probeRuntime = true;
-
-				const exit = yield* Effect.exit(
-					createGameSessionFx({
-						config: prepareGameConfigFn(createJobTestConfig()),
-						startPaused: true,
-					}),
-				);
-
-				expect(Exit.isFailure(exit)).toBe(true);
-				if (Exit.isFailure(exit)) {
-					const found = Cause.findErrorOption(exit.cause);
-					expect(Option.isSome(found)).toBe(true);
-					if (Option.isSome(found)) expect(found.value).toBe(failure);
-				}
-				expect(bootstrap.events).toContain("managed-runtime-acquired");
-				expect(bootstrap.events).toContain("bootstrap-entered");
-				expectSingleOrderedRelease();
-			}),
-	);
-
-	it.effect(
-		"interrupts post-boot initialization and stops the live Tick/save runtime before returning",
-		() =>
-			Effect.gen(function* () {
-				const config = createJobTestConfig(60_000);
-				let preparedState: StateSchema.Type | undefined;
-				const preparation = yield* createGameSessionFx({
-					config: prepareGameConfigFn(config),
-					startPaused: true,
-					save: {
-						intervalMs: 60_000,
-						writeFx: (state) =>
-							Effect.sync(() => {
-								preparedState = state;
-							}),
+	afterEach(() => vi.useRealTimers());
+	it("releases its real C++ owner exactly once after post-constructor bootstrap failure", async () => {
+		const binding = await Effect.runPromise(
+			loadNodeWasmGameEngineFx().pipe(Effect.provide(NodeServices.layer)),
+		);
+		let created = 0,
+			freed = 0;
+		const failure = new Error("bootstrap query failed");
+		// Only the host query failure is injected; construction, start and release
+		// still execute the real WASM owner. No arbitrary gameplay callback exists.
+		const observed: EngineBinding = {
+			...binding,
+			createFn: (input) => {
+				const engine = binding.createFn(input);
+				created++;
+				return {
+					...engine,
+					query: () => {
+						throw failure;
 					},
+					free: () => {
+						freed++;
+						engine.free();
+					},
+				};
+			},
+		};
+		const exit = await Effect.runPromiseExit(
+			Effect.scoped(
+				createEngineWorkerExecutionFx(Effect.succeed(observed))({
+					sessionId: "bootstrap-failure",
+					open: createSessionOpenFn(),
+					isSavingEnabledFn: () => true,
+					writeSaveFx: () => Effect.die("Bootstrap must not publish a save."),
+				}),
+			),
+		);
+		expect(Exit.isFailure(exit)).toBe(true);
+		if (Exit.isFailure(exit)) {
+			const error = Cause.findErrorOption(exit.cause);
+			expect(Option.isSome(error)).toBe(true);
+			if (Option.isSome(error))
+				expect(error.value).toMatchObject({
+					cause: failure,
 				});
-				const owner = yield* preparation.runFx(prepareJobLineFx());
-				yield* preparation.runFx(
-					startLineFx({
-						ownerItemId: owner.id,
-						productionUid: "line:forge:run",
-					}),
-				);
-				yield* preparation.flushSaveFx;
-				yield* preparation.disposeWithoutSaveFx;
-				if (preparedState === undefined)
-					throw new Error("Expected one prepared saved state.");
-
-				let writes = 0;
-				const bootstrapEntered = yield* Deferred.make<void>();
-				const secondWriteStarted = yield* Deferred.make<void>();
-				bootstrap.events.length = 0;
-				bootstrap.controlledFx = Deferred.succeed(bootstrapEntered, undefined).pipe(
-					Effect.andThen(Effect.never),
-				);
-				bootstrap.probeRuntime = true;
-				const creating = yield* createGameSessionFx({
-					config: prepareGameConfigFn(config),
-					state: preparedState,
-					save: {
-						intervalMs: 0,
-						writeFx: () =>
-							Effect.gen(function* () {
-								writes += 1;
-								if (writes === 2) {
-									yield* Deferred.succeed(secondWriteStarted, undefined);
-								}
+		}
+		expect(created).toBe(1);
+		expect(freed).toBe(1);
+		await vi.advanceTimersByTimeAsync(1000);
+		expect(freed).toBe(1);
+		expect(vi.getTimerCount()).toBe(0);
+	});
+	it("interrupts image acquisition before an instance or Tick/save producer can escape", async () => {
+		const binding = await Effect.runPromise(
+			loadNodeWasmGameEngineFx().pipe(Effect.provide(NodeServices.layer)),
+		);
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const entered = yield* Deferred.make<void>();
+					let constructed = 0,
+						interrupted = 0;
+					const observed: EngineBinding = {
+						...binding,
+						createFn: (input) => {
+							constructed++;
+							return binding.createFn(input);
+						},
+					};
+					const acquisition = Deferred.succeed(entered, undefined).pipe(
+						Effect.andThen(Effect.never),
+						Effect.as(observed),
+						Effect.onInterrupt(() =>
+							Effect.sync(() => {
+								interrupted++;
 							}),
-					},
-				}).pipe(Effect.forkChild);
-
-				yield* Effect.gen(function* () {
-					yield* Deferred.await(bootstrapEntered);
-					yield* TestClock.adjust(100);
-					yield* Deferred.await(secondWriteStarted);
+						),
+					);
+					const creating = yield* createEngineWorkerExecutionFx(acquisition)({
+						sessionId: "bootstrap-interrupted",
+						open: createSessionOpenFn(),
+						isSavingEnabledFn: () => true,
+						writeSaveFx: () =>
+							Effect.die("Interrupted bootstrap must not publish a save."),
+					}).pipe(
+						Effect.forkChild({
+							startImmediately: true,
+						}),
+					);
+					yield* Deferred.await(entered);
 					yield* Fiber.interrupt(creating);
-					const interrupted = yield* Fiber.await(creating);
-
-					expect(Exit.isFailure(interrupted)).toBe(true);
-					if (Exit.isFailure(interrupted)) {
-						expect(Cause.hasInterruptsOnly(interrupted.cause)).toBe(true);
-						expect(Option.isNone(Cause.findErrorOption(interrupted.cause))).toBe(true);
-					}
-					expectSingleOrderedRelease();
-					expect(writes).toBeGreaterThanOrEqual(2);
-					const writesAfterInterruption = writes;
-					yield* TestClock.adjust(1000);
-					expect(writes).toBe(writesAfterInterruption);
-					expectSingleOrderedRelease();
-				}).pipe(Effect.ensuring(Fiber.interrupt(creating)));
-			}),
-	);
+					const exit = yield* Fiber.await(creating);
+					expect(Exit.isFailure(exit)).toBe(true);
+					if (Exit.isFailure(exit))
+						expect(Cause.hasInterruptsOnly(exit.cause)).toBe(true);
+					expect(constructed).toBe(0);
+					expect(interrupted).toBe(1);
+					yield* Effect.promise(() => vi.advanceTimersByTimeAsync(1000));
+					expect(constructed).toBe(0);
+					expect(vi.getTimerCount()).toBe(0);
+				}),
+			),
+		);
+	});
 });

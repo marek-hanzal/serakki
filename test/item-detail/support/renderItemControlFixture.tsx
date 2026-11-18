@@ -19,7 +19,7 @@ afterEach(async () => {
 });
 
 export const line: GameViewSchema.DetailLine = {
-	productionUid: "production:a",
+	productionUid: 201,
 	enabled: true,
 	runtimeMs: 100,
 	materialVisualAvailable: true,
@@ -29,14 +29,14 @@ export const line: GameViewSchema.DetailLine = {
 	},
 	work: {
 		status: "running",
-		jobId: "first",
+		jobId: 9002,
 		remainingMs: 50,
 		durationMs: 100,
 	},
 	inputs: [],
 };
 export const detail: GameViewSchema.Detail = {
-	...createDetailProjectionFn("owner-definition", "owner:a"),
+	...createDetailProjectionFn(101, 9001),
 	actionLine: null,
 	canMake: true,
 	lines: [

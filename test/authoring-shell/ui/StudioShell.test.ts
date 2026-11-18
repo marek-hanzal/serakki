@@ -1,3 +1,4 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
@@ -45,19 +46,22 @@ vi.mock("~/authoring-form/ui/useStudioItemSearchOptions", () => ({
 	useStudioItemSearchOptions: () => ({
 		items: new Map(
 			Object.entries({
-				"item:beta": {
-					...createSimpleItem("item:beta"),
-					uid: "item:beta",
+				101: {
+					...createSimpleItem({
+						uid: 101,
+						title: "item:beta",
+					}),
+					uid: 101,
 				},
 			}),
 		),
 		options: [
 			{
-				id: "item:beta",
+				id: 101,
 				label: "Beta item",
 				meta: "Resource · item:beta",
 				terms: [
-					"item:beta",
+					101,
 					"Beta item",
 					"Resource",
 				],
@@ -118,7 +122,7 @@ const DirtyDraft = () => {
 		ownsRouteFn: (location) =>
 			location.routeId === "/desktop/studio/$projectId/items/$itemUid/form/$sectionId" &&
 			location.params.projectId === "studio-test" &&
-			location.params.itemUid === "test",
+			location.params.itemUid === 903,
 		saveFn: async () => true,
 	});
 	return createElement("p", {
@@ -177,7 +181,17 @@ const createTestRouter = ({
 		});
 	const itemRoute = createRoute({
 		getParentRoute: () => studioRoute,
-		path: "items/test/form/identity",
+		path: "items/$itemUid/form/$sectionId",
+		params: {
+			parse: (params) => ({
+				...params,
+				itemUid: IdKeySchema.parse(params.itemUid),
+			}),
+			stringify: (params) => ({
+				...params,
+				itemUid: String(params.itemUid),
+			}),
+		},
 		component: dirty ? DirtyDraft : () => createElement("p", null, "Item form"),
 	});
 	const itemDetailRoute = createRoute({
@@ -214,7 +228,7 @@ const createTestRouter = ({
 		history: createMemoryHistory({
 			initialEntries: [
 				dirty
-					? "/desktop/studio/studio-test/items/test/form/identity"
+					? "/desktop/studio/studio-test/items/903/form/identity"
 					: "/desktop/studio/studio-test/build",
 			],
 		}),
@@ -462,7 +476,7 @@ describe("StudioShell", () => {
 		await act(async () => owner.decideFn("cancel"));
 
 		expect(router.state.location.pathname).toBe(
-			"/desktop/studio/studio-test/items/test/form/identity",
+			"/desktop/studio/studio-test/items/903/form/identity",
 		);
 		expect(container.querySelector('[data-ui="DirtyDraftProbe"]')).not.toBeNull();
 		expect(projectGroup.getAttribute("data-ui-transitioning")).toBe("false");

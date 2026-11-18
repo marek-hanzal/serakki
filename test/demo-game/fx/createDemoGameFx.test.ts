@@ -1,7 +1,9 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 // @vitest-environment jsdom
 import { Cause, Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+import { StartTestUids } from "~test/game-start/support/startTestConfig";
 import { createDemoGameFx } from "~/demo-game/fx/createDemoGameFx";
 
 let transportScope: Scope.Closeable;
@@ -27,10 +29,11 @@ vi.mock("~/site-playground/config/websitePlayground", () => ({
 vi.mock("~/game-pack/fx/readGamePackFx", async () => {
 	const { startTestConfig } = await import("~test/game-start/support/startTestConfig");
 	const { Effect } = await import("effect");
+	const { compileGameConfigFn } = await import("~/game-config/fn/compileGameConfigFn");
 	return {
 		readGamePackFx: () =>
 			Effect.succeed({
-				config: startTestConfig,
+				config: compileGameConfigFn(startTestConfig),
 				resources: [],
 			}),
 	};
@@ -39,9 +42,9 @@ vi.mock("~/game-pack/fx/readGamePackFx", async () => {
 it("retires the exact demo presentation before closing its session", async () => {
 	const demo = await Effect.runPromise(
 		createDemoGameFx({
-			spaceUid: "start",
+			spaceUid: StartTestUids.start,
 			onFailureFn: () => undefined,
-		}),
+		}).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 	const readerClosedFn = vi.fn(() => {
 		expect(demo.game.getStatusFn().lifecycle).toBe("prepared");
@@ -67,9 +70,9 @@ it("retires the exact demo presentation before closing its session", async () =>
 it("joins pending presentation retirement and retains its complete failed receipt after session disposal", async () => {
 	const demo = await Effect.runPromise(
 		createDemoGameFx({
-			spaceUid: "start",
+			spaceUid: StartTestUids.start,
 			onFailureFn: () => undefined,
-		}),
+		}).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 	const started = Deferred.makeUnsafe<void>();
 	const release = Deferred.makeUnsafe<void>();

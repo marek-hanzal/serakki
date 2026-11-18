@@ -1,17 +1,10 @@
-import { Effect } from "effect";
-
-import { configFn, locationFn, order } from "../OrderOutcome.test/fixture";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
-import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { configFn, order, OrderTestUids as O } from "../OrderOutcome.test/fixture";
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 export const replacement = {
 	type: "replace",
-	itemUid: "forge",
+	itemUid: U.forge,
 } as const;
 export const selfOrder = {
 	...order,
@@ -20,71 +13,13 @@ export const selfOrder = {
 	},
 } as const;
 export const config = configFn(true);
-export const applyFx = (rolls: readonly (readonly OutcomeSchema.Type[])[]) =>
-	modifyRuntimeFx((runtime) =>
-		Effect.gen(function* () {
-			const outcome = yield* resolveOutcomeTableFx({
-				definitions: config.items.forge,
-				ownerItemId: "near",
-				origin: locationFn(1),
-				outcome: OutcomePlanSchema.parse({
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							weight: 1,
-							roll: rolls.map((outcome) => ({
-								chance: 1,
-								outcome,
-							})),
-						},
-					],
-				}),
-			});
-			const applied = yield* applyOutcomeTableFx({
-				outcome,
-				runtime,
-			});
-			if (applied.type === "block") return yield* applied.error;
-			return [
-				applied,
-				applied.runtime,
-				[
-					{
-						type: "outcome:applied" as const,
-						originItemId: "near",
-						effects: applied.effects,
-					},
-				],
-			] as const;
-		}),
-	);
-
-export const fillBoardFx = Effect.fn(function* () {
-	const runtime = yield* readRuntimeFx();
-	for (let y = 0; y < 2; y += 1)
-		for (let x = 0; x < 5; x += 1) {
-			if (
-				runtime.items.some(
-					({ location }) => location.position.x === x && location.position.y === y,
-				)
-			)
-				continue;
-			yield* spawnItemFx({
-				id: `filler:${x}:${y}`,
-				itemUid: "tool",
-				location: locationFn(x, y),
-			});
-		}
-});
-
 export const laterSelfOutcomes = [
 	{
 		type: "move",
 	},
 	{
 		type: "counter",
-		counterUid: "coins",
+		counterUid: O.coins,
 		delta: 3,
 	},
 	selfOrder,
@@ -92,7 +27,7 @@ export const laterSelfOutcomes = [
 		type: "space",
 		space: {
 			type: "inventory",
-			spaceUid: "home",
+			spaceUid: U.home,
 		},
 	},
 	{
@@ -103,7 +38,7 @@ export const laterSelfOutcomes = [
 	{
 		type: "item",
 		subject: "item",
-		itemUid: "tool",
+		itemUid: U.tool,
 		quantity: {
 			min: 1,
 			max: 1,
@@ -112,7 +47,7 @@ export const laterSelfOutcomes = [
 		destination: {
 			type: "inventory",
 			owner: "self",
-			spaceUid: "home",
+			spaceUid: U.home,
 		},
 	},
 	{
@@ -120,6 +55,6 @@ export const laterSelfOutcomes = [
 	},
 	{
 		...replacement,
-		itemUid: "tool",
+		itemUid: U.tool,
 	},
 ] satisfies readonly OutcomeSchema.Type[];

@@ -1,10 +1,10 @@
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { CompiledGameConfigSchema } from "~/game-config/schema/CompiledGameConfigSchema";
 
 /** Each embedded surface starts one authored Space; gameplay definitions remain packed truth. */
 export const readPlaygroundConfigFn = (
-	config: GameConfigSchema.Type,
-	spaceUid: string,
-): GameConfigSchema.Type => {
+	config: CompiledGameConfigSchema.Type,
+	spaceUid: number,
+): CompiledGameConfigSchema.Type => {
 	return {
 		...config,
 		start: {

@@ -8,14 +8,14 @@ export const ItemHeaderTitle = ({
 	title,
 }: {
 	readonly materialUid: ItemSchema.Type["artwork"]["materialUid"];
-	readonly title: string;
+	readonly title: string | number;
 }) => (
 	<StudioSectionTitle
 		section="Item"
 		name={title}
 		dataUi="StudioItemHeaderTitle"
 		leading={
-			materialUid === "" ? undefined : (
+			materialUid === 0 ? undefined : (
 				<StudioItemThumbnail
 					className="size-10 rounded-none border-0 bg-transparent"
 					materialUid={materialUid}

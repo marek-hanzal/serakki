@@ -1,9 +1,9 @@
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 export const InteractionDraftDefault = {
-	uid: "",
+	uid: 0,
 	on: "apply",
 	selector: {
 		type: "item",
-		itemUid: "",
+		itemUid: 0,
 	},
 } satisfies InteractionSchema.Type;

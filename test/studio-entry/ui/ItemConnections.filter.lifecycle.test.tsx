@@ -16,7 +16,7 @@ vi.mock("~/item-authoring/ui/ConnectionsSection", () => ({
 const View = createStudioProjectIdItemsItemUidDetailSectionIdViewFn(
 	"/desktop/studio/$projectId/items/$itemUid/detail/$sectionId",
 ).component;
-const pathFn = (id = "view-a", uid = "water") =>
+const pathFn = (id = "view-a", uid = 101) =>
 	`/desktop/studio/${id}/items/${uid}/detail/connections`;
 let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
 afterEach(async () => {
@@ -35,7 +35,7 @@ const mountFn = async () => {
 	]) {
 		const atom = StudioProjectAtom(id);
 		const p = RendererAtomRegistry.get(atom);
-		const item = p?.config.itemById.get("water");
+		const item = p?.config.itemById.get(101);
 		if (!p || !item) throw Error("Missing Item.");
 		await act(async () =>
 			RendererAtomRegistry.set(atom, {
@@ -46,10 +46,11 @@ const mountFn = async () => {
 						itemById: new Map([
 							...p.config.itemById,
 							[
-								"stone",
+								102,
 								{
 									...item,
-									uid: "stone",
+									uid: 102,
+									conditions: [],
 								},
 							],
 						]),
@@ -88,7 +89,7 @@ it("keeps an old Item filter retired after returning from another Item", async (
 	const f = await mountFn();
 	const oldFn = current.onFilterChangeFn;
 	for (const next of [
-		pathFn("view-a", "stone"),
+		pathFn("view-a", 102),
 		pathFn(),
 	]) {
 		await f.navigateFn(next);
@@ -111,10 +112,10 @@ it("rejects filter replacement held in native history after another Item wins", 
 	});
 	await act(async () => current.onFilterChangeFn("inputs"));
 	await vi.waitFor(() => expect(heldFn).toHaveBeenCalledOnce());
-	await f.navigateFn(pathFn("view-a", "stone"));
+	await f.navigateFn(pathFn("view-a", 102));
 	await act(async () => gate.resolve(false));
 	await vi.waitFor(() => expect(f.router.state.status).toBe("idle"));
-	expect(f.router.state.location.pathname).toBe(pathFn("view-a", "stone"));
+	expect(f.router.state.location.pathname).toBe(pathFn("view-a", 102));
 	expect(f.router.state.location.search).not.toHaveProperty("filter", "inputs");
 	stopFn();
 });

@@ -26,4 +26,5 @@ External registration records only root paths in `game/games/directories.json`; 
 
 ## Resource lifetime
 
-The backend captures resource paths for each admitted load. The consumer Scope records grant IDs without retaining the raw candidate configurations. Package audio keeps Music/SFX configuration and audio URLs after selecting the package. The backend returns HTTP `/api/media/game` URLs. Exact resource identities cross the UTF-8 query boundary as JSON strings. The concrete Start media route serves contained regular files with media MIME, HEAD, byte ranges, and streaming.
+The backend captures resource paths for each admitted load. The consumer Scope records grant IDs without retaining the raw candidate configurations. Package audio keeps Music/SFX configuration and audio URLs after selecting the package. The backend returns HTTP `/api/media/game` URLs. Numeric resource UIDs cross the UTF-8 query boundary as canonical JSON numbers.
+Package IDs, consumer IDs and resource-session grants remain opaque text. The concrete Start media route serves contained regular files with media MIME, HEAD, byte ranges, and streaming.

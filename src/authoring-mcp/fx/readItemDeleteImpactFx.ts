@@ -7,7 +7,7 @@ import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 
 export const readItemDeleteImpactFx = Effect.fn("readItemDeleteImpactFx")(function* (
 	project: ProjectPayloadSchema.Type,
-	itemUid: string,
+	itemUid: number,
 ) {
 	const item = project.config.itemById.get(itemUid);
 	if (item === undefined)

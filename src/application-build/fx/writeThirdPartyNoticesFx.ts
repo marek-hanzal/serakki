@@ -242,7 +242,7 @@ const readPackageNoticesFx = (path: string, publicRoot: string, optional: boolea
 		};
 	});
 
-/** Inventory every installed production tree, including worker and server dependencies. */
+/** Inventory production JavaScript trees and the explicitly linked native components. */
 export const writeThirdPartyNoticesFx = Effect.fn("writeThirdPartyNoticesFx")(function* (
 	publicRoot: string,
 ) {
@@ -279,7 +279,20 @@ export const writeThirdPartyNoticesFx = Effect.fn("writeThirdPartyNoticesFx")(fu
 			.filter(([path, entry]) => path !== "" && entry.dev !== true)
 			.map(([path]) => path),
 		...directPaths,
+		// The Windows engine links this package's delay-load hook into the addon.
+		"node_modules/node-gyp",
 	]);
+	const engineNotices = yield* Effect.tryPromise({
+		try: async (signal) => {
+			const text = await readFile(join(publicRoot, "licenses", "engine.txt"), {
+				encoding: "utf8",
+				signal,
+			});
+			if (!text.trim()) throw new Error("Empty native C++ engine notices.");
+			return text;
+		},
+		catch: (cause) => cause,
+	});
 	const packages: {
 		identity: string;
 		path: string;
@@ -309,11 +322,12 @@ export const writeThirdPartyNoticesFx = Effect.fn("writeThirdPartyNoticesFx")(fu
 				[
 					"Serakki third-party software notices",
 					"",
-					"Generated from package-lock.json and the installed production dependency trees.",
+					"Generated from package-lock.json, installed production dependencies and native C++ notices.",
 					"This deliberately includes dependencies used by browser workers, the server and desktop.",
 					"Some listed components are used only during build or by another Serakki distribution.",
 					"Each component retains its own license; Serakki's application license does not replace it.",
 					"Static notices accompany this report in the same licenses directory.",
+					`\n${"=".repeat(80)}\n\n${engineNotices}`,
 					...packages.map(({ text }) => `\n${"=".repeat(80)}\n\n${text}`),
 				].join("\n"),
 			),

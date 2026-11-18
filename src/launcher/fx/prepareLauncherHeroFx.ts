@@ -4,6 +4,7 @@ import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
 import { readLastPackageIdFx } from "~/installed-game/fx/readLastPackageIdFx";
 import { preloadLauncherHeroFx } from "~/launcher/fx/preloadLauncherHeroFx";
 import type { LoadedGameDirectoryResource } from "~/game-catalog/type/LoadedGameDirectoryResource";
+import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 interface PrepareLauncherHeroProps {
 	readonly fallbackUrl: string;
@@ -14,9 +15,7 @@ interface PreparedLauncherHero {
 }
 
 const readHeroResourceFx = Effect.fn("prepareLauncherHeroFx.readResourceFx")(function* (payload: {
-	readonly config: {
-		readonly resources: Readonly<Record<string, string>>;
-	};
+	readonly config: Pick<GameConfigSchema.Type, "resources">;
 	readonly resources: ReadonlyArray<LoadedGameDirectoryResource>;
 }) {
 	const resourceUid = payload.config.resources.hero;

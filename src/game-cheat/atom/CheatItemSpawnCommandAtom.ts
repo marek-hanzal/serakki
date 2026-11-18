@@ -1,3 +1,4 @@
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { Cause, Effect, Exit } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -14,7 +15,7 @@ export namespace CheatItemSpawnCommandAtom {
 		  }
 		| {
 				readonly kind: "spawn";
-				readonly itemUid: string;
+				readonly itemUid: IdSchema.Type;
 				readonly origin?: BoardLocationSchema.Type;
 		  };
 

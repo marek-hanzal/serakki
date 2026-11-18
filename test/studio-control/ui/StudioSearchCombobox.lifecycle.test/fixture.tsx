@@ -1,4 +1,4 @@
-import { act, type ComponentProps } from "react";
+import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, vi } from "vitest";
 
@@ -14,30 +14,30 @@ afterEach(async () => {
 	vi.useRealTimers();
 	document.body.replaceChildren();
 });
-export const options: readonly StudioSearchOption[] = [
+export const options: readonly StudioSearchOption<number>[] = [
 	{
-		id: "alpha",
+		id: 11,
 		label: "Alpha",
 		terms: [
 			"alpha",
 		],
 	},
 	{
-		id: "beta",
+		id: 12,
 		label: "Beta",
 		terms: [
 			"beta",
 		],
 	},
 	{
-		id: "gamma",
+		id: 13,
 		label: "Gamma",
 		terms: [
 			"gamma",
 		],
 	},
 ];
-type PickerProps = ComponentProps<typeof StudioSearchCombobox>;
+type PickerProps = Parameters<typeof StudioSearchCombobox<number>>[0];
 export const mountFn = async (initial: Partial<PickerProps> = {}) => {
 	const container = document.createElement("div");
 	document.body.append(container);
@@ -48,9 +48,10 @@ export const mountFn = async (initial: Partial<PickerProps> = {}) => {
 		label: "Item",
 		emptyLabel: "No matches",
 		options,
-		value: "alpha",
+		value: 11,
 		displaySelectedLabel: true,
 		onChangeFn,
+		onClearFn: () => onChangeFn(0),
 		renderPreviewFn: () => null,
 		...initial,
 	};

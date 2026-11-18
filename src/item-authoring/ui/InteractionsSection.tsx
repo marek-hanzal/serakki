@@ -1,16 +1,14 @@
+import { useStudioUidCreation } from "~/authoring-session/ui/useStudioUidCreation";
 import { useStore } from "@tanstack/react-form";
-import { Effect } from "effect";
 import { useContext } from "react";
 import { ItemSectionIcons } from "~/item-authoring/constant/ItemSectionIcons";
 import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { InteractionDraftDefault } from "~/item-authoring/ui/InteractionDraftDefault";
 import { InteractionField } from "~/item-authoring/ui/InteractionField";
 import { InteractionCollectionSelector } from "~/item-authoring/ui/InteractionCollectionSelector";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 /** Direction filters presentation; every edit still addresses the complete canonical collection. */
 export const InteractionsSection = ({
@@ -21,6 +19,7 @@ export const InteractionsSection = ({
 	readonly onSelectedIndexChangeFn: (index: number | undefined) => void;
 }) => {
 	const { form, interactionIndex } = useFormSession();
+	const creation = useStudioUidCreation();
 	const panels = useContext(StudioFormPanelsContext);
 	const label = direction === "apply" ? "Apply" : "Receive";
 	const ownerItem = useStore(form.store, ({ values }) => values);
@@ -42,6 +41,7 @@ export const InteractionsSection = ({
 			className="flex min-h-0 flex-1 flex-col"
 			data-ui="StudioItemInteractionsForm"
 		>
+			{creation.error === undefined ? null : <p>{creation.error}</p>}
 			<form.AppField
 				name="interactions"
 				mode="array"
@@ -71,19 +71,17 @@ export const InteractionsSection = ({
 							entries.findIndex(({ index }) => index === interactionIndex),
 						)}
 						onAddFn={() =>
-							form.setFieldValue("interactions", [
-								...interactions,
-								{
-									...structuredClone(InteractionDraftDefault),
-									on: direction,
-									uid: RendererRuntime.runSync(
-										Effect.flatMap(
-											RuntimeIdentityFx,
-											(identityFx) => identityFx,
-										),
-									),
-								},
-							])
+							creation.createFn((uid) => {
+								if (form.state.values !== ownerItem) return false;
+								form.setFieldValue("interactions", [
+									...interactions,
+									{
+										...structuredClone(InteractionDraftDefault),
+										on: direction,
+										uid,
+									},
+								]);
+							})
 						}
 						onMoveFn={(from, to) => {
 							// Swap adjacent visible slots; the opposite direction keeps every canonical position.

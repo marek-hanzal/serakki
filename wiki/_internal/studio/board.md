@@ -16,12 +16,12 @@ Hint: show_space switch visible displayed Board screenshot gallery navigation ru
 
 ```js
 await board_command({ commands: [
-  { id: "show-gallery", type: "show_space", data: { space: '["global","uid"]' } },
+  { id: "show-gallery", type: "show_space", data: { space: 42 } },
   { id: "capture-gallery", type: "screenshot" }
 ] });
 ```
 
-Replace `space` with an exact initialized runtime Space ID copied from `runtime_snapshot.spaceUidByInstance` (the map values are authored Space UIDs). An Inventory instance includes its exact owner ID. A definition UID alone is not a runtime ID. Unknown or uninitialized targets fail with a hint; this command never creates a Space. It works in Manual mode and changes the canonical displayed selection and ordinary previous-Space navigation history only: no reset, Tick, time assignment, Item movement or inventory change. Automatic playback continues normally. Success returns `{space,spaceUid}`, confirming the rendered runtime target and its authored definition separately. The command waits for the target scene and finite transitions, and for settled lighting while playback is stopped, before the next step runs. Cancellation or render failure never claims success; an already committed selection can remain. Existing draft admission and partial-batch settlement still apply.
+Replace `space` with an exact initialized runtime Space ID copied from `runtime_snapshot.spaces[].id`. The same row's `activeDef` is the authored Space UID; `ownerId` is zero for a global instance or the exact Item owner for an Inventory. A definition UID alone is not a runtime ID. Unknown or uninitialized targets fail with a hint; this command never creates a Space. It works in Manual mode and changes the canonical displayed selection and ordinary previous-Space navigation history only: no reset, Tick, time assignment, Item movement or inventory change. Automatic playback continues normally. Success returns `{space,spaceUid}`, confirming the rendered runtime target and its authored definition separately. The command waits for the target scene and finite transitions, and for settled lighting while playback is stopped, before the next step runs. Cancellation or render failure never claims success; an already committed selection can remain. Existing draft admission and partial-batch settlement still apply.
 
 ## Request settlement and cancellation
 
@@ -83,7 +83,7 @@ The compact success result is `{ itemId, itemUid, previousLocation, location }`.
 
 ## Compact live instances
 
-Use `runtime_instances_json` for compact live identities, definition UIDs/titles, Board locations and saved per-Interval phases without repeating definitions. Optional `itemIds`, `itemUid`, `itemUids` and Board `space` filters intersect. `itemUids` matches any of up to 200 exact definition UIDs, allowing one selected actor cohort across rooms. These reads return every match without pagination or silent truncation; filter large worlds before requesting them. `missingItemIds` distinguishes absent identities from existing ones excluded by filters. Null schedule means no intervals; otherwise it maps each Interval UID to `{ remainingMs, pulseSequence }`. All living Items have Board locations. The ordered `instances` batch step returns the same projection between mutations.
+Use `runtime_instances_json` for compact live identities, definition UIDs/titles, Board locations and saved per-Interval phases without repeating definitions. Optional `itemIds`, `itemUid`, `itemUids` and Board `space` filters intersect. `itemUids` matches any of up to 200 exact definition UIDs, allowing one selected actor cohort across rooms. These reads return every match without pagination or silent truncation; filter large worlds before requesting them. `missingItemIds` distinguishes absent identities from existing ones excluded by filters. Null schedule means no intervals; otherwise it maps each Interval UID to `{ remainingMs }`. All living Items have Board locations. The ordered `instances` batch step returns the same projection between mutations.
 
 ## Full Board and runtime snapshots
 
@@ -139,7 +139,7 @@ const observed = settled(await board_command({ commands: [
 ] }));
 ```
 
-**Pitfall:** `productionUid` is required. Copy the exact portal recipe UID from the authored `enterBagProduction` or discover it through `line_status`; never substitute an Interval UID. `start_line.result.jobId` proves accepted paid start, not completed output. Every Job, including zero duration, waits for a later eligible Tick; blocked output retains the ready Job. Missing material refuses the command, so a later retry is explicit. The one-step example selects an owner on the viewed Board. A background owner waits for its normal rotation visit; inspect Job and Board status rather than assuming a 100 ms advance completed it. Further Tick steps advance already running timed work. With no explicit Space filter, board.result.space identifies the viewed instance; compare it and Item locations with the intended Inventory. Instance filters intersect; use `itemUid` for one definition or `itemUids` for any of several exact definitions. Authoring writes/reset invalidate previous live identities. Every command has a unique ID and board requires data: {}.
+**Pitfall:** `productionUid` is required. Copy the exact portal recipe UID from the authored `enterBagProduction` or discover it through `line_status`; never substitute an Interval UID. `start_line.result.jobId` proves accepted paid start, not completed output. Every Job, including zero duration, waits for a later eligible Tick; blocked output retains the ready Job. Missing material refuses the command, so a later retry is explicit. The one-step example selects an owner on the viewed Board. Offscreen owners earn the same 100 ms quantum; inspect Job and Board status to distinguish completion from blocked output. Further Tick steps advance already running timed work. With no explicit Space filter, board.result.space identifies the viewed instance; compare it and Item locations with the intended Inventory. Instance filters intersect; use `itemUid` for one definition or `itemUids` for any of several exact definitions. Authoring writes/reset invalidate previous live identities. Every command has a unique ID and board requires data: {}.
 
 ## Spawn an adaptive fixture, then use its returned identity
 

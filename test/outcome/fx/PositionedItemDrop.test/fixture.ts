@@ -1,37 +1,37 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
-
-import { startFx } from "~/game-start/fx/startFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { Effect } from "effect";
-import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
+import {
+	createInteractionTestConfig,
+	InteractionTestUids as U,
+} from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
-import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
+import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
-import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 export { tableFn };
 export const locationFn = (
+	runtime: Pick<StateSchema.Type, "spaces">,
 	x: number,
-	space = readSpaceInstanceIdFn({
-		spaceUid: "remote",
-	}),
-): BoardLocationSchema.Type => ({
-	space,
-	position: {
-		x,
-		y: 0,
-	},
-});
+	spaceUid: number = U.remote,
+): BoardLocationSchema.Type => {
+	const space = readSpaceInstanceIdFn({
+		spaces: runtime.spaces,
+		spaceUid,
+	});
+	if (space === undefined) throw new Error("Expected the initialized positioned-output room");
+	return {
+		space,
+		position: {
+			x,
+			y: 0,
+		},
+	};
+};
 export const dropFn = (quantity = 1) =>
 	({
 		subject: "item" as const,
 		type: "item",
-		itemUid: "source",
+		itemUid: U.source,
 		quantity: {
 			min: quantity,
 			max: quantity,
@@ -39,12 +39,12 @@ export const dropFn = (quantity = 1) =>
 		placement: "drop",
 		target: {
 			type: "position",
-			spaceUid: "remote",
+			spaceUid: U.remote,
 			x: 1,
 			y: 0,
 		},
 	}) satisfies ItemOutcomeSchema.Type;
-export const untargetedDropFn = (quantity = 1, spaceUid = "remote") => {
+export const untargetedDropFn = (quantity = 1, spaceUid: number = U.remote) => {
 	const { target: _, ...spawn } = dropFn(quantity);
 	return {
 		...spawn,
@@ -61,11 +61,11 @@ export const configFn = (width = 4) =>
 			height: 1,
 		},
 		rule: {
-			uid: "replace-target",
+			uid: 501,
 			on: "apply",
 			selector: {
 				type: "item",
-				itemUid: "target",
+				itemUid: U.target,
 			},
 			dragged: {
 				type: "sequence",
@@ -80,66 +80,9 @@ export const configFn = (width = 4) =>
 				outcome: [
 					{
 						type: "replace",
-						itemUid: "result",
+						itemUid: U.result,
 					},
 				],
 			},
 		},
-	});
-export const spawnFx = (
-	id: string,
-	itemUid: string,
-	x: number,
-	space = readSpaceInstanceIdFn({
-		spaceUid: "remote",
-	}),
-) =>
-	spawnItemFx({
-		id,
-		itemUid,
-		location: locationFn(x, space),
-	});
-export const applyFx = (
-	outcomes: readonly OutcomeSchema.Type[] = [
-		dropFn(),
-	],
-) =>
-	Effect.gen(function* () {
-		const current = yield* readRuntimeFx();
-		if (!Object.hasOwn(current.spaceUidByInstance, current.currentSpace)) yield* startFx();
-		return yield* modifyRuntimeFx((runtime) =>
-			Effect.gen(function* () {
-				const resolved = yield* resolveOutcomeTableFx({
-					definitions: {
-						uid: "owner",
-						...timeConditions,
-					},
-					ownerItemId: "owner",
-					origin: locationFn(
-						0,
-						readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-					),
-					outcome: tableFn(outcomes),
-				});
-				const applied = yield* applyOutcomeTableFx({
-					outcome: resolved,
-					runtime,
-				});
-				if (applied.type === "block") return yield* applied.error;
-				const next = applied.runtime;
-				return [
-					next,
-					next,
-					[
-						{
-							type: "outcome:applied" as const,
-							originItemId: "owner",
-							effects: applied.effects,
-						},
-					],
-				] as const;
-			}),
-		);
 	});

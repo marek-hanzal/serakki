@@ -1,11 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { Cause, Deferred, Effect, Exit, Option, Result } from "effect";
+import { Cause, Deferred, Effect, Exit, Option, Result, Scope } from "effect";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createSessionFixtureFx } from "~test/game-session/fx/createGameSession.test/fixture";
 
 import { createHarness, makeResource, runtimes } from "./GameEngineResourceFx.test/fixture";
 
@@ -190,17 +188,16 @@ describe("GameEngineResourceFx / finalization", () => {
 			Cause.fail(finalSaveFailure),
 			Cause.die(finalSaveDefect),
 		);
-		const session = await createTestGameSession({
-			config: prepareGameConfigFn(createJobTestConfig()),
-			startPaused: true,
-			save: {
-				intervalMs: 60_000,
-				writeFx: () => Effect.failCause(finalSaveCause),
-			},
-		});
+		const scope = Effect.runSync(Scope.make());
+		const { execution } = await Effect.runPromise(
+			createSessionFixtureFx({
+				persist: true,
+				writeSaveFx: () => Effect.failCause(finalSaveCause),
+			}).pipe(Scope.provide(scope)),
+		);
 		const resource = makeResource({
 			packageId: "package:mixed-finalization",
-			disposeFx: session.disposeFx,
+			disposeFx: execution.closeFx("flush"),
 		});
 		const harness = createHarness(() => Effect.succeed(resource));
 		const owner = harness.startLease("package:mixed-finalization");
@@ -233,7 +230,8 @@ describe("GameEngineResourceFx / finalization", () => {
 			});
 		} finally {
 			await owner.close();
-			await Effect.runPromise(session.disposeWithoutSaveFx);
+			await Effect.runPromise(execution.closeFx("discard"));
+			await Effect.runPromise(Scope.close(scope, Exit.void));
 		}
 	});
 	it("lets native close join an in-flight reset without running final save", async () => {

@@ -1,10 +1,11 @@
+import { readProjectOwnedUidsFn } from "~/game-config-source/fn/readProjectOwnedUidsFn";
+import { allocateProjectUidFx } from "~/project-authoring/fx/allocateProjectUidFx";
 import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { resizeSpaceMaskFn } from "~/space-authoring/fn/resizeSpaceMaskFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { isMatching, match, P } from "ts-pattern";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Effect } from "effect";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 
@@ -35,7 +36,7 @@ export namespace mutateSpaceFx {
 		| {
 				readonly type: "delete";
 				readonly input: {
-					readonly spaceUid: string;
+					readonly spaceUid: number;
 					readonly token: string;
 				};
 		  };
@@ -219,13 +220,22 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 	readonly repository: ProjectRepository.Service;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 }) {
-	const spaces = project.config.spaces ?? [];
+	const authored = serializeGameConfigFn(project.config);
+	const spaces = authored.spaces;
 	const uid = yield* match(change)
 		.with(
 			{
 				type: "create",
 			},
-			() => Effect.flatten(RuntimeIdentityFx),
+			() =>
+				allocateProjectUidFx(
+					new Set(
+						readProjectOwnedUidsFn(
+							project.config,
+							project.resources.map(({ uid }) => uid),
+						),
+					),
+				),
 		)
 		.otherwise(({ input }) => Effect.succeed(input.spaceUid));
 	const previous = spaces.find((space) => space.uid === uid);
@@ -352,7 +362,7 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 	}
 	const candidate = next;
 	const config = {
-		...serializeGameConfigFn(project.config),
+		...authored,
 		spaces: match({
 			candidate,
 			previous,
@@ -385,7 +395,7 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 		const spaceIndex = config.spaces.findIndex((space) => space.uid === uid);
 		const prepared = prepareGameConfigFn(config);
 		const provenance = {
-			itemSourceById: new Map<string, string>(),
+			itemSourceById: new Map<number, string>(),
 		};
 		const issues = [
 			...validateConfigReferencesFn({

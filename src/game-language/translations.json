@@ -335,17 +335,16 @@
 		"Paid when work started.": "Zaplaceno při zahájení práce.",
 		"One item pays the whole cost when work starts.": "Celou cenu zaplatí jeden předmět při zahájení práce.",
 		"Canceling work does not return this payment.": "Zrušením práce se tato platba nevrací.",
-		"Drop by now and then.": "Občas se zastav.",
 		"5 of 5 · While you're away": "5 z 5 · Když jsi jinde",
-		"Go exploring. The places you leave behind keep going, just at a much gentler pace.": "Klidně se vydej dál. V místech, která opustíš, se pořád něco děje. Jen mnohem pomaleji.",
 		"Here with you": "Tady s tebou",
 		"Everything carries on at its usual pace.": "Tady to žije obvyklým tempem.",
 		"While you're away": "Když jsi jinde",
-		"About {factor}× slower": "Přibližně {factor}× pomaleji",
-		"Things move along in little steps, roughly every {seconds} seconds.": "Po malých krůčcích, zhruba každých {seconds} sekund.",
-		"Come back and things pick up speed again, without catching up on the time you spent elsewhere.": "Po návratu to zase poběží jako dřív. Čas strávený jinde se ale nedohání.",
 		"Day and night carry on as usual, wherever you are.": "Den a noc se mezitím střídají dál, ať jsi kdekoli.",
-		"Speed up belongs to this saved game. Enable cheats in Settings to use it.": "Zrychlení platí pro tuto uloženou hru. Pro jeho použití zapni cheaty v Nastavení."
+		"Speed up belongs to this saved game. Enable cheats in Settings to use it.": "Zrychlení platí pro tuto uloženou hru. Pro jeho použití zapni cheaty v Nastavení.",
+		"The world keeps moving.": "Svět žije dál.",
+		"Go exploring. Other places keep moving at the same pace.": "Vydej se objevovat. Ostatní místa žijí dál stejným tempem.",
+		"The whole world pauses when you pause the game.": "Když hru pozastavíš, zastaví se celý svět.",
+		"Movement, work and growth continue at their usual pace.": "Pohyb, práce i růst pokračují obvyklým tempem."
 	},
 	"zh-Hans": {
 		"Space “{destination}” was rebuilt.": "空间“{destination}”已重建。",
@@ -682,16 +681,15 @@
 		"Paid when work started.": "开工时已支付。",
 		"One item pays the whole cost when work starts.": "开工时由一个物品支付全部费用。",
 		"Canceling work does not return this payment.": "取消工作不会退还这笔费用。",
-		"Drop by now and then.": "记得常回去看看。",
 		"5 of 5 · While you're away": "5 / 5 · 离开以后",
-		"Go exploring. The places you leave behind keep going, just at a much gentler pace.": "放心去探索吧。你离开的地方依然在运转，只是节奏会慢得多。",
 		"Here with you": "你身边",
 		"Everything carries on at its usual pace.": "这里的一切都按平常的节奏进行。",
 		"While you're away": "你不在时",
-		"About {factor}× slower": "大约慢 {factor} 倍",
-		"Things move along in little steps, roughly every {seconds} seconds.": "大约每 {seconds} 秒前进一小步。",
-		"Come back and things pick up speed again, without catching up on the time you spent elsewhere.": "回来后就会恢复原来的节奏，但不会补上你离开时放慢的进度。",
 		"Day and night carry on as usual, wherever you are.": "不管你在哪里，白天黑夜照常交替。",
-		"Speed up belongs to this saved game. Enable cheats in Settings to use it.": "加速选项保存在此存档中。请在设置中启用作弊后使用。"
+		"Speed up belongs to this saved game. Enable cheats in Settings to use it.": "加速选项保存在此存档中。请在设置中启用作弊后使用。",
+		"The world keeps moving.": "世界继续运转。",
+		"Go exploring. Other places keep moving at the same pace.": "放心去探索吧。其他地方仍以相同的节奏运转。",
+		"The whole world pauses when you pause the game.": "暂停游戏时，整个世界也会暂停。",
+		"Movement, work and growth continue at their usual pace.": "移动、生产和生长都会按平常的节奏继续。"
 	}
 }

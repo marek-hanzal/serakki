@@ -1,189 +1,124 @@
-import { startFx } from "~/game-start/fx/startFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
-import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { Deferred, Effect } from "effect";
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import { createSessionFixtureFx, createSessionOpenFn } from "./createGameSession.test/fixture";
 
-import { emitCompletedEventFx } from "./createGameSession.test/fixture";
-
-describe("createGameSessionFx / callback ordering", () => {
-	it("delivers the canonical runtime and events together for a combined commit", async () => {
-		const session = await createTestGameSession({
-			config: prepareGameConfigFn(createJobTestConfig()),
-			startPaused: true,
-		});
-		await Effect.runPromise(session.runFx(startFx()));
-		const before = session.getTransitionSnapshotFn();
-		const delivered = Effect.runSync(
-			Deferred.make<{
-				transition: CommittedTransitionSchema.Type;
-				snapshot: CommittedTransitionSchema.Type["runtime"];
-			}>(),
-		);
-		const unsubscribe = session.subscribeTransitionsFn((transition) => {
-			if (transition.sequence <= before.sequence) return;
-			Effect.runSync(
-				Deferred.succeed(delivered, {
-					transition,
-					snapshot: session.getSnapshotFn(),
-				}),
-			);
-		});
-
-		try {
-			await Effect.runPromise(
-				session.runFx(
-					modifyRuntimeFx((runtime) =>
-						Effect.succeed([
-							undefined,
-							{
-								...runtime,
-							},
-							[
-								{
-									type: GameEventEnumSchema.enum.JobCompleted,
-									space: readSpaceInstanceIdFn({
-										spaceUid: "home",
-									}),
-									itemUid: "owner",
-									jobId: "job:combined",
-									ownerItemId: "owner:combined",
-									productionUid: "line:combined",
-								},
-							],
-						] as const),
-					),
-				),
-			);
-			const committed = session.getTransitionSnapshotFn();
-			const { transition, snapshot } = await Effect.runPromise(Deferred.await(delivered));
-			expect(committed.runtime).not.toBe(before.runtime);
-			expect(transition).toBe(committed);
-			expect(snapshot).toBe(committed.runtime);
-			expect(transition.events).toEqual([
-				expect.objectContaining({
-					type: GameEventEnumSchema.enum.JobCompleted,
-					jobId: "job:combined",
-				}),
-			]);
-		} finally {
-			unsubscribe();
-			await Effect.runPromise(session.disposeFx);
-		}
-	});
-	it("replays the exact current commit to a listener registered during delivery", async () => {
-		const session = await createTestGameSession({
-			config: prepareGameConfigFn(createJobTestConfig()),
-			startPaused: true,
-		});
-		await Effect.runPromise(session.runFx(startFx()));
-		const before = session.getTransitionSnapshotFn();
-		const nestedTransitions: CommittedTransitionSchema.Type[] = [];
-		const nestedSubscribed = Effect.runSync(Deferred.make<void>());
-		const nextDelivered = Effect.runSync(Deferred.make<void>());
-		let nestedUnsubscribe: (() => void) | undefined;
-		const unsubscribe = session.subscribeTransitionsFn((transition) => {
-			if (transition.sequence <= before.sequence || nestedUnsubscribe !== undefined) return;
-			nestedUnsubscribe = session.subscribeTransitionsFn((nested) => {
-				nestedTransitions.push(nested);
-				if (nested.sequence > transition.sequence)
-					Effect.runSync(Deferred.succeed(nextDelivered, undefined));
-			});
-			Effect.runSync(Deferred.succeed(nestedSubscribed, undefined));
-		});
-
-		try {
-			await Effect.runPromise(session.runFx(emitCompletedEventFx("job:nested:current")));
-			await Effect.runPromise(Deferred.await(nestedSubscribed));
-			const current = session.getTransitionSnapshotFn();
-			expect(nestedTransitions).toHaveLength(1);
-			expect(nestedTransitions[0]).toBe(current);
-
-			await Effect.runPromise(session.runFx(emitCompletedEventFx("job:nested:next")));
-			await Effect.runPromise(Deferred.await(nextDelivered));
-			expect(nestedTransitions).toHaveLength(2);
-			expect(nestedTransitions[1]).toBe(session.getTransitionSnapshotFn());
-		} finally {
-			nestedUnsubscribe?.();
-			unsubscribe();
-			await Effect.runPromise(session.disposeFx);
-		}
-	});
-	it("publishes ordered job events through the committed transition stream", async () => {
-		const session = await createTestGameSession({
-			config: prepareGameConfigFn(createJobTestConfig()),
-			startPaused: true,
-		});
-		await Effect.runPromise(session.runFx(startFx()));
-		const batches: Array<ReadonlyArray<string>> = [];
-		let publishBatches: ((batches: ReadonlyArray<ReadonlyArray<string>>) => void) | undefined;
-		const batchesDelivered = new Promise<ReadonlyArray<ReadonlyArray<string>>>((resolve) => {
-			publishBatches = resolve;
-		});
-		const unsubscribe = session.subscribeTransitionsFn(({ events }) => {
-			const jobEvents = events.flatMap((event) =>
-				event.type === GameEventEnumSchema.enum.JobStarted ||
-				event.type === GameEventEnumSchema.enum.JobCompleted
-					? [
-							event.type,
-						]
-					: [],
-			);
-			if (jobEvents.length > 0) {
-				batches.push(jobEvents);
-				if (batches.length === 2)
-					publishBatches?.(
-						batches.map((events) => [
-							...events,
-						]),
+describe("C++ session commit delivery", () => {
+	it("exposes the canonical committed context synchronously when the command returns", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const { execution, commandFx, checkpointFx } = yield* createSessionFixtureFx();
+					const initial = execution.readSnapshotFn();
+					const delivered: number[] = [];
+					const unsubscribe = execution.subscribeFn(() =>
+						delivered.push(execution.readSnapshotFn().sequence),
 					);
-			}
-		});
-
-		try {
-			const owner = await Effect.runPromise(session.runFx(prepareJobLineFx()));
-			await Effect.runPromise(
-				session.runFx(
-					startLineFx({
-						ownerItemId: owner.id,
-						productionUid: "line:forge:run",
-					}),
-				),
-			);
-			await Effect.runPromise(
-				session.runFx(
-					advanceRuntimeElapsedFx({
-						elapsedMs: 1_000,
-					}),
-				),
-			);
-			await Effect.runPromise(
-				session.runFx(
-					advanceRuntimeElapsedFx({
-						elapsedMs: 1_000,
-					}),
-				),
-			);
-			expect(session.getSnapshotFn().jobs).toHaveLength(0);
-
-			expect(await batchesDelivered).toEqual([
-				[
-					"job:started",
-				],
-				[
-					"job:completed",
-				],
-			]);
-		} finally {
-			unsubscribe();
-			await Effect.runPromise(session.disposeFx);
-		}
+					try {
+						yield* commandFx({
+							op: "cheat.spawnItem",
+							payload: {
+								itemUid: 2,
+							},
+						});
+						const checkpoint = yield* checkpointFx;
+						expect(checkpoint.state.items).toHaveLength(2);
+						expect(execution.readSnapshotFn().sequence).toBe(checkpoint.sequence);
+						expect(delivered).toEqual([
+							initial.sequence,
+							checkpoint.sequence,
+						]);
+					} finally {
+						unsubscribe();
+					}
+				}),
+			),
+		);
+	});
+	it("replays the current commit to a listener registered during delivery without duplicating it", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const { execution, commandFx } = yield* createSessionFixtureFx();
+					const initial = execution.readSnapshotFn().sequence;
+					const observed: number[] = [];
+					let nested: (() => void) | undefined;
+					const unsubscribe = execution.subscribeFn(() => {
+						if (execution.readSnapshotFn().sequence > initial && nested === undefined)
+							nested = execution.subscribeFn(() =>
+								observed.push(execution.readSnapshotFn().sequence),
+							);
+					});
+					try {
+						yield* commandFx({
+							op: "cheat.spawnItem",
+							payload: {
+								itemUid: 2,
+							},
+						});
+						expect(observed).toEqual([
+							initial + 1,
+						]);
+						yield* commandFx({
+							op: "cheat.spawnItem",
+							payload: {
+								itemUid: 2,
+							},
+						});
+						expect(observed).toEqual([
+							initial + 1,
+							initial + 2,
+						]);
+					} finally {
+						nested?.();
+						unsubscribe();
+					}
+				}),
+			),
+		);
+	});
+	it("keeps paid-start and completion event batches in their exact committed checkpoint order", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const { execution, commandFx, startFx } = yield* createSessionFixtureFx({
+						open: {
+							...createSessionOpenFn(),
+							diagnostics: {
+								projectId: "game:session",
+								projectRevision: 0,
+							},
+						},
+					});
+					yield* startFx;
+					yield* commandFx({
+						op: "simulation.advance",
+						payload: {
+							steps: 2,
+						},
+					});
+					const { checkpoint, history } = yield* execution.captureDiagnosticsFx;
+					expect(checkpoint.state.jobs).toHaveLength(0);
+					expect(
+						checkpoint.state.items.filter((item) => item.itemUid === 2),
+					).toHaveLength(1);
+					const batches = history.entries.filter((entry) =>
+						entry.events.some((event) => event.type.startsWith("job:")),
+					);
+					expect(batches.map((entry) => entry.events.map((event) => event.type))).toEqual(
+						[
+							[
+								"job:started",
+							],
+							[
+								"job:completed",
+								"item:spawned",
+							],
+						],
+					);
+					expect(batches[0]?.sequence).toBeLessThan(batches[1]?.sequence ?? 0);
+					expect(batches.at(-1)?.sequence).toBe(checkpoint.sequence);
+				}),
+			),
+		);
 	});
 });

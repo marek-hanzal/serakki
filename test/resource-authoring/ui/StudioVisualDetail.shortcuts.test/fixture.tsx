@@ -1,3 +1,4 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { RegistryContext } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -28,6 +29,12 @@ import {
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
 
+export const VisualDetailUids = {
+	artworkA: 7201,
+	artworkB: 7202,
+	imageA: 7203,
+	imageB: 7204,
+};
 const Detail = ({ type }: { readonly type: "artwork" | "image" }) => {
 	const { resourceUid } = useParams({
 		strict: false,
@@ -77,23 +84,34 @@ export const createFixtureFn = async ({
 		config: prepareGameConfigFn(studioTestPayload.config),
 		resources: [
 			...studioTestResources,
-			...(
-				[
-					"artwork",
-					"image",
-				] as const
-			).flatMap((type) =>
-				[
-					"resource-a",
-					"resource-b",
-				].map((uid) => ({
-					uid: `${type}-${uid}`,
-					title: uid,
-					type,
-					size: 1,
-					version: "1",
-				})),
-			),
+			{
+				uid: VisualDetailUids.artworkA,
+				title: "resource-a",
+				type: "artwork" as const,
+				size: 1,
+				version: "1",
+			},
+			{
+				uid: VisualDetailUids.artworkB,
+				title: "resource-b",
+				type: "artwork" as const,
+				size: 1,
+				version: "1",
+			},
+			{
+				uid: VisualDetailUids.imageA,
+				title: "resource-a",
+				type: "image" as const,
+				size: 1,
+				version: "1",
+			},
+			{
+				uid: VisualDetailUids.imageB,
+				title: "resource-b",
+				type: "image" as const,
+				size: 1,
+				version: "1",
+			},
 		],
 	};
 	const releases = [
@@ -154,6 +172,16 @@ export const createFixtureFn = async ({
 		const detail = createRoute({
 			getParentRoute: () => studio,
 			path: `${segment}/$resourceUid/detail`,
+			params: {
+				parse: ({ resourceUid, ...rest }) => ({
+					...rest,
+					resourceUid: IdKeySchema.parse(resourceUid),
+				}),
+				stringify: ({ resourceUid, ...rest }) => ({
+					...rest,
+					resourceUid: String(resourceUid),
+				}),
+			},
 			component: () => <Detail type={segment === "artwork" ? "artwork" : "image"} />,
 			validateSearch: (search) => ({
 				filter:
@@ -235,7 +263,7 @@ export const createFixtureFn = async ({
 					href,
 				});
 			}),
-		removeResourceFn: (uid: string) =>
+		removeResourceFn: (uid: number) =>
 			act(async () => {
 				RendererAtomRegistry.set(StudioProjectAtom(project.projectId), {
 					replacement: {

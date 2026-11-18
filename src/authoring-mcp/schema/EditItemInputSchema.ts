@@ -1,3 +1,4 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemPatchSchema } from "~/item-authoring/schema/ItemPatchSchema";
@@ -6,7 +7,7 @@ import { ItemPatchSchema } from "~/item-authoring/schema/ItemPatchSchema";
 export const EditItemInputSchema = z
 	.object({
 		itemUid: IdSchema.describe("The immutable item UID returned by item_collection."),
-		token: IdSchema.describe(
+		token: OpaqueIdSchema.describe(
 			"The token from a current project read or successful authoring receipt.",
 		),
 		patch: ItemPatchSchema.describe(

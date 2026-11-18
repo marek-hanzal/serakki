@@ -7,5 +7,5 @@ export interface ActionMenuOption {
 	readonly icon: ReactNode;
 	readonly disabled?: boolean;
 	readonly selected?: boolean;
-	readonly onSelectFn: () => void;
+	readonly onSelectFn: () => void | boolean | Promise<boolean>;
 }

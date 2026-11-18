@@ -1,12 +1,16 @@
+export const InventoryMoveUids = {
+	room: 107,
+	walk: 801,
+	targetInteraction: 601,
+	portalInteraction: 602,
+} as const;
+const L = InventoryMoveUids;
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { Effect } from "effect";
+import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
-import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
@@ -17,7 +21,7 @@ const move = {
 export const output = {
 	subject: "item" as const,
 	type: "item",
-	itemUid: "output",
+	itemUid: U.output,
 	quantity: {
 		min: 1,
 		max: 1,
@@ -30,11 +34,11 @@ const base = createInteractionTestConfig({
 		height: 1,
 	},
 	rule: {
-		uid: "interaction:51abcb9704d700cd711e5d49",
+		uid: L.targetInteraction,
 		on: "receive" as const,
 		selector: {
 			type: "item",
-			itemUid: "source",
+			itemUid: U.source,
 		},
 		dragged: InteractionBranchSchema.parse({
 			type: "roll-set",
@@ -42,8 +46,8 @@ const base = createInteractionTestConfig({
 				tableFn([
 					{
 						type: "space-reset",
-						spaceUid: "cleared",
-						targetSpaceUid: "cleared",
+						spaceUid: U.cleared,
+						targetSpaceUid: U.cleared,
 					},
 					output,
 				]),
@@ -86,43 +90,37 @@ const base = createInteractionTestConfig({
 		},
 	},
 });
-base.items.target.interactions = base.items.source.interactions;
-delete base.items.source.interactions;
+base.items[U.target].interactions = base.items[U.source].interactions;
+delete base.items[U.source].interactions;
 
 export const config = GameConfigSchema.parse({
 	...base,
 	start: {
 		time: 720,
-		currentSpaceUid: "cleared",
+		currentSpaceUid: U.cleared,
 		initialSpaceUids: [
-			"cleared",
+			U.cleared,
 		],
 	},
 	spaces: [
-		...base.spaces.filter(
-			(space) =>
-				![
-					"room",
-					"cleared",
-				].includes(space.uid),
-		),
+		...base.spaces.filter((space) => space.uid !== L.room && space.uid !== U.cleared),
 		{
-			atmosphereUid: "atmosphere:default",
-			uid: "room",
+			atmosphereUid: U.atmosphere,
+			uid: L.room,
 			title: "Room",
 			width: 2,
 			height: 1,
 			board: [
 				{
-					itemUid: "target",
+					itemUid: U.target,
 					x: 0,
 					y: 0,
 				},
 			],
 		},
 		{
-			atmosphereUid: "atmosphere:default",
-			uid: "cleared",
+			atmosphereUid: U.atmosphere,
+			uid: U.cleared,
 			title: "Cleared",
 			width: 2,
 			height: 1,
@@ -131,15 +129,14 @@ export const config = GameConfigSchema.parse({
 	],
 	items: {
 		...base.items,
-		source: {
-			...timeConditions,
-			...base.items.source,
+		[U.source]: {
+			...base.items[U.source],
 			production: {
 				lines: [
 					{
 						...ProductionLineSchema.parse({
 							runtimeMs: 0,
-							uid: "walk",
+							uid: L.walk,
 							title: "Walk",
 							input: [],
 							outcome: tableFn([
@@ -147,19 +144,18 @@ export const config = GameConfigSchema.parse({
 								move,
 							]),
 						}),
-						uid: "walk",
+						uid: L.walk,
 						runtimeMs: 0,
 						ui: "default",
 					},
 				],
 			},
 		},
-		blocker: {
-			...timeConditions,
-			...base.items.blocker,
+		[U.blocker]: {
+			...base.items[U.blocker],
 			interactions: [
 				{
-					uid: "interaction:4b0b133ecb3f7dc473546282",
+					uid: L.portalInteraction,
 					on: "receive" as const,
 					selector: {
 						type: "any",
@@ -181,7 +177,7 @@ export const config = GameConfigSchema.parse({
 												destination: {
 													...{
 														type: "inventory",
-														spaceUid: "room",
+														spaceUid: L.room,
 													},
 													owner: "interaction-target",
 												},
@@ -196,31 +192,4 @@ export const config = GameConfigSchema.parse({
 			],
 		},
 	},
-});
-export const setupFx = Effect.gen(function* () {
-	for (const [id, itemUid, x] of [
-		[
-			"moving",
-			"source",
-			0,
-		],
-		[
-			"portal",
-			"blocker",
-			1,
-		],
-	] as const)
-		yield* spawnItemFx({
-			id,
-			itemUid,
-			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "cleared",
-				}),
-				position: {
-					x,
-					y: 0,
-				},
-			},
-		});
 });

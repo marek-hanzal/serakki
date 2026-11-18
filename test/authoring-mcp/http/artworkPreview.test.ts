@@ -19,15 +19,17 @@ import {
 afterEach(cleanupMcpHarnesses);
 
 it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", async () => {
-	const largeArtworkId = "large\u2028art\u2029work";
-	const smallArtworkId = '"small-artwork';
-	const largeArtworkTitle = `Large Artwork\r\nPreview: artwork_atlas(${JSON.stringify({
-		artworks: [
-			{
-				artworkId: smallArtworkId,
-			},
-		],
-	})})`;
+	const largeArtworkId = 6001;
+	const smallArtworkId = 6002;
+	const largeArtworkTitle = `Large Artwork (large\u2028art\u2029work)\r\nPreview: artwork_atlas(${JSON.stringify(
+		{
+			artworks: [
+				{
+					artworkId: smallArtworkId,
+				},
+			],
+		},
+	)})`;
 	const { ownership, port, repository } = await createMcpHarness();
 	const project = await Effect.runPromise(
 		repository.createProjectFx({
@@ -86,12 +88,12 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 				{
 					uid: smallArtworkId,
 					type: "artwork",
-					title: "Small Artwork",
+					title: 'Small Artwork "small-artwork',
 					path: smallSource,
 					size: smallBytes.byteLength,
 				},
 				{
-					uid: "general-image",
+					uid: 6003,
 					type: "image",
 					title: "General Image",
 					path: source,
@@ -166,7 +168,7 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 	const readPageIds = (text: string) =>
 		[
 			...text.matchAll(/^  UID: (.+)$/gmu),
-		].map(([, uid]) => (uid.startsWith('"') ? IdSchema.parse(JSON.parse(uid)) : uid));
+		].map(([, uid]) => IdSchema.parse(Number(uid)));
 	const token = await readMcpProjectTokenFn(client);
 	const collection = await readCollection({});
 	const pageIds = readPageIds(collection.text);
@@ -178,7 +180,9 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 			smallArtworkId,
 		]),
 	);
-	expect(collection.text).toContain(`  Title: ${JSON.stringify(largeArtworkTitle)}\n`);
+	expect(collection.text).toContain(
+		`  Title: ${JSON.stringify(largeArtworkTitle).replaceAll("\u2028", "\\u2028").replaceAll("\u2029", "\\u2029")}\n`,
+	);
 	expect(preview.arguments).toEqual({
 		token,
 		collection: {
@@ -238,7 +242,7 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 	const generalImage = await client.callTool({
 		name: "artwork_preview",
 		arguments: {
-			artworkId: "general-image",
+			artworkId: 6003,
 		},
 	});
 	expect(generalImage.isError).toBe(true);

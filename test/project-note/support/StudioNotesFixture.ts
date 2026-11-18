@@ -3,11 +3,14 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Layer } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids,
+	studioTestConfig,
+} from "~test/project-authoring/support/studioTestPayload";
 
 export const studioNotesTestProject: ProjectPayloadSchema.Type = {
 	projectId: "project-one",
-	title: "Notes test",
+	title: studioTestConfig.meta.title,
 	version: {
 		major: 1,
 		minor: 0,
@@ -17,14 +20,14 @@ export const studioNotesTestProject: ProjectPayloadSchema.Type = {
 	revision: 1,
 	resources: [
 		{
-			uid: "asset-water",
+			uid: 402,
 			title: "asset-water",
 			type: "artwork",
 			size: 0,
 			version: "1",
 		},
 		{
-			uid: "asset-wood",
+			uid: 403,
 			title: "asset-wood",
 			type: "artwork",
 			size: 0,
@@ -33,16 +36,25 @@ export const studioNotesTestProject: ProjectPayloadSchema.Type = {
 	],
 	config: prepareGameConfigFn({
 		...studioTestConfig,
+		meta: {
+			...studioTestConfig.meta,
+			id: "project-one",
+			title: studioTestConfig.meta.title,
+		},
 		items: {
-			wood: {
-				...timeConditions,
-				...studioTestConfig.items.water,
-				uid: "wood",
+			102: {
+				...studioTestConfig.items[StudioTestUids.water],
+				uid: 102,
+				...timeConditions({
+					daytime: 2001,
+					daytimeRuleSet: 2002,
+					nighttime: 2003,
+					nighttimeRuleSet: 2004,
+				}),
 				title: "Timber",
 			},
-			water: {
-				...timeConditions,
-				...studioTestConfig.items.water,
+			101: {
+				...studioTestConfig.items[StudioTestUids.water],
 				title: "Renamed Water",
 			},
 		},
@@ -62,8 +74,9 @@ import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 export const routeParamFn = (params: unknown, key: string): string => {
 	if (typeof params !== "object" || params === null) throw new Error("Missing route params.");
 	const value: unknown = Reflect.get(params, key);
-	if (typeof value !== "string") throw new Error(`Missing route param: ${key}`);
-	return value;
+	if (typeof value !== "string" && typeof value !== "number")
+		throw new Error(`Missing route param: ${key}`);
+	return String(value);
 };
 
 type StudioNotesTestState = {
@@ -83,7 +96,7 @@ export const studioNotesTestState: StudioNotesTestState = {
 	nextNote: 2,
 	notes: [
 		{
-			noteId: "note-one",
+			noteId: 20001,
 			projectId: "project-one",
 			content: "Existing note",
 			itemUids: [],
@@ -120,7 +133,7 @@ const repository: Pick<
 							throw new Error("Note could not be saved.");
 						}
 						const note = {
-							noteId: `note-${studioNotesTestState.nextNote++}`,
+							noteId: 20000 + studioNotesTestState.nextNote++,
 							projectId,
 							content,
 							resourceUids: [

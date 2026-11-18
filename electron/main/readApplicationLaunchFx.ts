@@ -3,11 +3,13 @@ import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { Effect } from "effect";
 import { z } from "zod";
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 export namespace readApplicationLaunchFx {
 	export interface Studio {
 		readonly root: string;
-		readonly space?: string;
+		readonly space?: IdSchema.Type;
 		readonly paused: boolean;
 		readonly mcp: boolean;
 		readonly launch: string;
@@ -102,7 +104,7 @@ export const readApplicationLaunchFx = Effect.fn("readApplicationLaunchFx")(
 						? undefined
 						: {
 								root: resolve(directory, root),
-								space,
+								space: space === undefined ? undefined : IdKeySchema.parse(space),
 								paused: values.paused === true,
 								mcp: values.mcp === true,
 								launch: launch ?? randomUUID(),

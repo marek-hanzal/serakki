@@ -22,13 +22,14 @@ const repositoryEntrypoints = [
 	startRouterExport.path,
 	"src/server.ts",
 	"src/start.ts",
+	"engine/parity-runner.ts",
+	"engine/benchmark-runner.ts",
+	"engine/benchmark-kernel.ts",
 	"electron/main/index.ts",
 	"electron/preload/index.ts",
-	// Electron Vite's utility entry and the shell's native notices script do not have TS importers.
-	"electron/utility/rust-shadow.ts",
+	"electron/utility/game-engine.ts",
 	"electron/builder/afterPack.mjs",
 	"electron/builder/beforeBuild.mjs",
-	"electron/builder/writeRustNotices.mjs",
 	"src/application-build/constant/SerakkiBuild.ts",
 	"src/application-build/config/CliViteConfig.ts",
 	"src/application-build/script/build.ts",
@@ -310,7 +311,6 @@ const loadRepositorySourcesFx = (repository: string, api: API) =>
 				const path = relativePathFn(fileName);
 				if (
 					path.startsWith("src/_archive/") ||
-					path.startsWith("engine-rust/") ||
 					path.startsWith("../") ||
 					/(?:^|\/)(?:node_modules|[.]out|[.]output|target)(?:\/|$)/u.test(path)
 				)

@@ -1,3 +1,4 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemPatchSchema } from "~/item-authoring/schema/ItemPatchSchema";
@@ -5,7 +6,7 @@ import { ItemPatchSchema } from "~/item-authoring/schema/ItemPatchSchema";
 /** A single token pins all replacements; each item is addressed once. */
 export const EditItemsInputSchema = z
 	.strictObject({
-		token: IdSchema.describe(
+		token: OpaqueIdSchema.describe(
 			"The token from a current project read or successful authoring receipt.",
 		),
 		items: z

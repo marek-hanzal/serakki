@@ -1,3 +1,4 @@
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
 import { createClientOnlyFn } from "@tanstack/react-start";
@@ -101,7 +102,7 @@ const MaterialGrid = memo(
 	}: {
 		readonly materials: readonly MaterialSchema.Type[];
 		readonly rendererState: useMaterialCatalogPreviewController.State;
-		readonly itemCounts: ReadonlyMap<string, number>;
+		readonly itemCounts: ReadonlyMap<IdSchema.Type, number>;
 	}) => {
 		const renderMaterialFn = useCallback(
 			(material: MaterialSchema.Type) => (
@@ -138,7 +139,7 @@ export const StudioMaterials = createClientOnlyFn(() => {
 	const [filter, setFilterFn] = useState<"all" | "unused">("all");
 	const search = useDebouncedSearchQuery(query).trim();
 	const itemCounts = useMemo(() => {
-		const counts = new Map<string, number>();
+		const counts = new Map<IdSchema.Type, number>();
 		for (const { materialUid: uid } of readMaterialUsagesFn(project.config)) {
 			counts.set(uid, (counts.get(uid) ?? 0) + 1);
 		}

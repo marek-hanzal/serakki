@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -11,10 +12,17 @@ import {
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 
+const Uids = {
+	plain: 101,
+	unusedResource: 403,
+} as const;
+
 describe("assertGameConfigValidFx", () => {
 	it("returns a completed config when diagnostics contain only warnings", async () => {
 		const item = ItemSchema.parse({
-			...createSimpleItem("item:plain"),
+			...createSimpleItem({
+				uid: Uids.plain,
+			}),
 		});
 		const compilation = await Effect.runPromise(
 			compileGameSourceFx(
@@ -23,7 +31,7 @@ describe("assertGameConfigValidFx", () => {
 						[item.uid]: item,
 					},
 				}),
-			),
+			).pipe(Effect.provide(TestEngineImageLayer)),
 		);
 		const withWarning = {
 			...compilation,
@@ -33,11 +41,13 @@ describe("assertGameConfigValidFx", () => {
 					severity: DiagnosticSeverityEnumSchema.enum.Warning,
 					path: [],
 					message: "Unused resource",
-					resourceUid: "unused",
+					resourceUid: Uids.unusedResource,
 				},
 			],
 		};
-		const config = await Effect.runPromise(assertGameConfigValidFx(withWarning));
+		const config = await Effect.runPromise(
+			assertGameConfigValidFx(withWarning).pipe(Effect.provide(TestEngineImageLayer)),
+		);
 
 		expect(config.items[item.uid]).toEqual(item);
 	});

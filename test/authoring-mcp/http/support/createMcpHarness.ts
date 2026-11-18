@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import {
 	createServer,
 	type IncomingMessage,
@@ -9,7 +10,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { toFetchHandler, toNodeHandler } from "srvx/node";
@@ -46,7 +47,7 @@ export const createProjectRepository = async (
 		createFilesystemStudioProjectRepositoryFx({
 			catalogPath: join(root, "projects.json"),
 			projectsRoot: join(root, "projects"),
-		}).pipe(Effect.provide(NodeServices.layer)),
+		}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 	registerCleanup(() => Effect.runPromise(repository.closeFx));
 	return repository;
@@ -157,7 +158,7 @@ export const createMcpHarness = async (
 			notifyOverviewChangedFn: () => undefined,
 			notifyProjectChangedFn: notifyProjectChanged,
 			runPromiseFn,
-		}),
+		}).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 	host.attachFn(ownership);
 	registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -53,7 +54,7 @@ export const mountBoardFn = async () => {
 	const onCellsChangeFn = vi.fn((_cells: ReadonlyArray<BoardGridCell>) => undefined);
 	const original: ReadonlyArray<BoardGridCell> = [
 		{
-			itemUid: "water",
+			itemUid: U.water,
 			x: 0,
 			y: 0,
 		},

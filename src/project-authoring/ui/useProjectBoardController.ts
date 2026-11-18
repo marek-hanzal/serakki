@@ -9,18 +9,18 @@ import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSess
 
 export namespace useProjectBoardController {
 	export interface Props {
-		readonly initialSpace?: string;
+		readonly initialSpace?: number;
 	}
 	export interface Output {
-		readonly selectedSpace: string;
+		readonly selectedSpace: number;
 		readonly space: SpaceSchema.Type | undefined;
 		readonly spaces: readonly SpaceSchema.Type[];
 		readonly initialized: boolean;
-		readonly currentSpaceUid: string;
+		readonly currentSpaceUid: number;
 		readonly error: string | undefined;
-		readonly selectSpaceFn: (spaceUid: string) => void;
+		readonly selectSpaceFn: (spaceUid: number) => void;
 		readonly setInitializedFn: (enabled: boolean) => void;
-		readonly setCurrentSpaceFn: (spaceUid: string) => void;
+		readonly setCurrentSpaceFn: (spaceUid: number) => void;
 		readonly changeCellsFn: Dispatch<SetStateAction<readonly BoardGridCell[]>>;
 		readonly paintMaskFn: (positions: readonly BoardGridPosition[], enabled: boolean) => void;
 		readonly sourceRevision: number;
@@ -45,7 +45,7 @@ export const useProjectBoardController = ({
 			: (boardReveal?.space ?? initialSpace ?? start.currentSpaceUid);
 	const space = spaces.find(({ uid }) => uid === selectedSpace);
 	const selectSpaceFn = useCallback(
-		(spaceUid: string) => {
+		(spaceUid: number) => {
 			if (canEditFn())
 				setSelectionFn({
 					form,
@@ -66,7 +66,7 @@ export const useProjectBoardController = ({
 				assignProjectInitialSpaceFn(start.initialSpaceUids, selectedSpace, enabled),
 			);
 	};
-	const setCurrentSpaceFn = (spaceUid: string) => {
+	const setCurrentSpaceFn = (spaceUid: number) => {
 		if (!canEditFn()) return;
 		form.setFieldValue("start.currentSpaceUid", spaceUid);
 		form.setFieldValue(

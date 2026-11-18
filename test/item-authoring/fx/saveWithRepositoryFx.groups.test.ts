@@ -1,20 +1,23 @@
+import {
+	StudioTestUids as U,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { saveWithRepositoryFx } from "~/item-authoring/fx/saveWithRepositoryFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 it("persists only current Item memberships and retains a referenced empty Group", async () => {
 	const water = ItemSchema.parse({
-		...studioTestPayload.config.items.water,
+		...studioTestPayload.config.items[U.water],
 		groups: [
-			"Resources",
+			6001,
 		],
 		conditions: [
 			{
-				uid: "resource-presence",
+				uid: 6002,
 				title: "Resource presence",
 				root: {
 					type: "range",
@@ -23,7 +26,7 @@ it("persists only current Item memberships and retains a referenced empty Group"
 						distance: "any",
 						selector: {
 							type: "group",
-							groupUid: "Resources",
+							groupUid: 6001,
 						},
 					},
 				},
@@ -31,8 +34,8 @@ it("persists only current Item memberships and retains a referenced empty Group"
 		],
 	});
 	const sibling = ItemSchema.parse({
-		...studioTestPayload.config.items.water,
-		uid: "sibling",
+		...studioTestPayload.config.items[U.water],
+		uid: 102,
 		title: "Sibling",
 	});
 	const repository = await Effect.runPromise(
@@ -50,12 +53,12 @@ it("persists only current Item memberships and retains a referenced empty Group"
 			config: {
 				...studioTestPayload.config,
 				items: {
-					water,
-					sibling,
+					[U.water]: water,
+					[102]: sibling,
 				},
 				groups: [
 					{
-						uid: "Resources",
+						uid: 6001,
 						title: "Resources",
 					},
 				],
@@ -81,13 +84,13 @@ it("persists only current Item memberships and retains a referenced empty Group"
 	expect(replaceFn).not.toHaveBeenCalled();
 	expect(result.commit.previousRevision).toBe(project.revision);
 	expect(result.commit.revision).toBeGreaterThan(project.revision);
-	expect(result.commit.config.itemById.get("water")).toMatchObject({
+	expect(result.commit.config.itemById.get(U.water)).toMatchObject({
 		title: "Edited water",
 		groups: [],
 	});
-	expect(result.commit.config.itemById.get("sibling")).toEqual(sibling);
+	expect(result.commit.config.itemById.get(102)).toEqual(sibling);
 	const saved = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	expect(saved?.revision).toBe(result.commit.revision);
 	expect(saved?.config.groups).toEqual(project.config.groups);
-	expect(saved?.config.itemById.get("water")?.groups).toEqual([]);
+	expect(saved?.config.itemById.get(U.water)?.groups).toEqual([]);
 });

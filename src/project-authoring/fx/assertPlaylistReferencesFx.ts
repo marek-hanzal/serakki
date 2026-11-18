@@ -19,9 +19,9 @@ export const assertPlaylistReferencesFx = Effect.fn("assertPlaylistReferencesFx"
 			.map(([uid]) => uid),
 	);
 	const removed = new Set(
-		Object.keys(previous.music?.playlists ?? {}).filter(
-			(uid) => !Object.hasOwn(config.music?.playlists ?? {}, uid),
-		),
+		Object.keys(previous.music?.playlists ?? {})
+			.map(Number)
+			.filter((uid) => !Object.hasOwn(config.music?.playlists ?? {}, uid)),
 	);
 	const defaultChanged = config.music?.defaultPlaylistUid !== previous.music?.defaultPlaylistUid;
 	if (changed.size === 0 && removed.size === 0 && !defaultChanged) return;
@@ -42,7 +42,7 @@ export const assertPlaylistReferencesFx = Effect.fn("assertPlaylistReferencesFx"
 			!(
 				issue.path[0] === "items" &&
 				typeof issue.path[1] === "string" &&
-				changed.has(issue.path[1])
+				changed.has(Number(issue.path[1]))
 			)
 		)
 			continue;

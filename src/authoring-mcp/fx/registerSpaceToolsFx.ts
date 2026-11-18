@@ -1,3 +1,4 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { readAuthoringTextResultFn } from "~/authoring-mcp/fn/readAuthoringTextResultFn";
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
@@ -89,7 +90,7 @@ const SpaceReadInputSchema = z
 const DeleteSpaceInputSchema = z
 	.object({
 		spaceUid: IdSchema,
-		token: IdSchema,
+		token: OpaqueIdSchema,
 	})
 	.strict()
 	.meta({
@@ -100,7 +101,7 @@ const DeleteSpaceInputSchema = z
 
 const readSpaceFx = Effect.fn("readMcpSpaceFx")(function* (
 	project: ProjectPayloadSchema.Type,
-	spaceUid: string,
+	spaceUid: number,
 ) {
 	const space = project.config.spaces?.find((entry) => entry.uid === spaceUid);
 	if (space === undefined)
@@ -279,7 +280,7 @@ const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
 	project: ProjectPayloadSchema.Type & {
 		readonly token: string;
 	},
-	spaceUid: string,
+	spaceUid: number,
 	region: z.infer<typeof SpaceReadRegionSchema> | undefined,
 ) {
 	const space = yield* readSpaceFx(project, spaceUid);

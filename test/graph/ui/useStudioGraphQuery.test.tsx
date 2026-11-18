@@ -106,7 +106,7 @@ it.each([
 	await act(async () =>
 		root.render(
 			<FailureBoundary>
-				<Harness query={readItemConnectionQueryFn("A", "all")} />
+				<Harness query={readItemConnectionQueryFn(101, "all")} />
 			</FailureBoundary>,
 		),
 	);
@@ -150,7 +150,7 @@ it("hides a settled old revision immediately, aborts obsolete queries, and rejec
 	document.body.append(container);
 	const root = createRoot(container);
 	roots.push(root);
-	const first = readItemConnectionQueryFn("A", "all");
+	const first = readItemConnectionQueryFn(101, "all");
 	await act(async () => root.render(<Harness query={first} />));
 	await act(async () => pending[0].resolveFn(resultFn(1)));
 	expect(container.firstElementChild?.getAttribute("data-revision")).toBe("1");
@@ -162,7 +162,7 @@ it("hides a settled old revision immediately, aborts obsolete queries, and rejec
 	};
 	await act(async () => root.render(<Harness query={first} />));
 	expect(container.firstElementChild?.getAttribute("data-status")).toBe("loading");
-	const latest = readItemConnectionQueryFn("B", "receives-from");
+	const latest = readItemConnectionQueryFn(102, "receives-from");
 	await act(async () => root.render(<Harness query={latest} />));
 	expect(pending[1].signal.aborted).toBe(true);
 	await act(async () => pending[1].resolveFn(resultFn(2)));

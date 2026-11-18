@@ -24,8 +24,8 @@ it("retains Detail across a Game wrapper change without replaying a historical S
 	const board = {
 		boardEpoch: 1,
 		navigationNotice: null,
-		space: "space",
-		spaceUid: "initial",
+		space: 1,
+		spaceUid: 201,
 		actors: [],
 		environment: {
 			atmosphereUid: null,
@@ -39,7 +39,7 @@ it("retains Detail across a Game wrapper change without replaying a historical S
 	);
 	await act(async () =>
 		openItemDetail(readControl(), {
-			itemId: "item",
+			itemId: 9001,
 		}),
 	);
 	const entering = readControl().state;

@@ -1,5 +1,5 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
 import { diagnosticRecordLengthLimit } from "~/application-diagnostics/constant/diagnosticRecordLengthLimit";
 
@@ -14,7 +14,7 @@ export const DiagnosticRecordSchema = z
 		]),
 		category: z.array(z.string().min(1).max(64)).min(1).max(8),
 		event: z.string().min(1).max(120),
-		sessionId: IdSchema.optional(),
+		sessionId: OpaqueIdSchema.optional(),
 		data: z.record(z.string().max(100), DiagnosticValueSchema).optional(),
 	})
 	.strict()

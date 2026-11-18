@@ -271,7 +271,7 @@ const filterKeyFn = (query: PagedQuery): string =>
 							? null
 							: [
 									...new Set(query.itemUids),
-								].sort(),
+								].sort((left, right) => left - right),
 				}),
 			)
 			.exhaustive(),
@@ -503,7 +503,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 									const identity = node.id.slice(node.id.indexOf(":") + 1);
 									const item =
 										node.kind === "item" && !node.missing
-											? config.itemById.get(identity)
+											? config.itemById.get(Number(identity))
 											: undefined;
 									if (item === undefined)
 										return {
@@ -699,12 +699,10 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 			const filters = filterKeyFn(query);
 			const continuation = yield* readContinuationFx(captured, query.cursor, filters);
 			if (query.itemUids !== undefined) {
-				const known = new Set(
-					captured.auditIndex.items.map((item) => item.nodeId.slice("item:".length)),
-				);
+				const known = new Set(captured.auditIndex.items.map((item) => item.nodeId));
 				const missing = [
 					...new Set(query.itemUids),
-				].filter((uid) => !known.has(uid));
+				].filter((uid) => !known.has(`item:${uid}`));
 				if (missing.length > 0)
 					return yield* Effect.fail(
 						new GraphQueryError({

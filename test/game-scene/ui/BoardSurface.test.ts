@@ -1,19 +1,32 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+// @vitest-environment jsdom
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import type { GameInteractionControl } from "~/tile-interaction/type/GameInteractionControl";
-// @vitest-environment jsdom
-
 import { Cause, Effect, Layer } from "effect";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { BoardSurface } from "~/game-scene/ui/BoardSurface";
 import type { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
+const ActorIds = {
+	producer: 10035,
+};
+
+const Uids = {
+	producer: 1033,
+};
+
+const SurfaceIds = {
+	home: 9001,
+};
+
+const MaterialUids = {
+	resourceProducerMaterial: 301,
+	resourceProducerArtwork: 302,
+};
 
 type CreateMainRuntimeProps = Parameters<typeof createMainRuntimeFx>[0];
 
@@ -254,12 +267,10 @@ describe("BoardSurface", () => {
 		const createProps = boardState.createProps;
 		if (createProps === null) throw new Error("Board scene did not create its runtime.");
 		const producer = {
-			id: "runtime:producer",
-			itemUid: "producer",
+			id: ActorIds.producer,
+			itemUid: Uids.producer,
 			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
+				space: SurfaceIds.home,
 				position: {
 					x: 0,
 					y: 0,
@@ -268,7 +279,11 @@ describe("BoardSurface", () => {
 			shortcutAvailable: false,
 			running: true,
 			artworkScale: 0.8,
-			material: createTestArtworkMaterial("resource:producer"),
+			material: createTestArtworkMaterial({
+				materialUid: MaterialUids.resourceProducerMaterial,
+				artworkUid: MaterialUids.resourceProducerArtwork,
+				albedo: "resource:producer",
+			}),
 		} satisfies TileActorItem;
 		const canvas = document.createElement("canvas");
 		await createProps.onActivateFn(producer, "detail", canvas);

@@ -112,7 +112,7 @@ export const SpaceDetail = ({
 	spaceUid,
 	section,
 }: {
-	readonly spaceUid: string;
+	readonly spaceUid: number;
 	readonly section: SpaceSection | "delete";
 }) => {
 	const studioEntry = useStudioEntry();

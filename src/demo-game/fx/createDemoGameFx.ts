@@ -7,7 +7,7 @@ import { readWebsitePackResourceUrlFn } from "~/site-playground/fn/readWebsitePa
 import { Effect, Exit, Scope } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeCompiledGameConfigFn } from "~/game-config/fn/serializeCompiledGameConfigFn";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import { readGamePackFx } from "~/game-pack/fx/readGamePackFx";
@@ -22,7 +22,7 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 		simpleMode = false,
 		clockPreview = false,
 	}: {
-		readonly spaceUid: string;
+		readonly spaceUid: number;
 		readonly onFailureFn: () => void;
 		readonly simpleMode?: boolean;
 		readonly clockPreview?: boolean;
@@ -47,11 +47,14 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 			};
 			const scope = yield* Scope.make();
 			const acquireFx = Effect.gen(function* () {
-				const config = prepareGameConfigFn(readPlaygroundConfigFn(pack.config, spaceUid));
+				const config = prepareGameConfigFn(
+					readPlaygroundConfigFn(pack.config, spaceUid),
+					"compiled",
+				);
 				const session = yield* createGameWorkerClientFx({
 					sessionId: yield* yield* RuntimeIdentityFx,
 					open: {
-						config: serializeGameConfigFn(config),
+						config: serializeCompiledGameConfigFn(config),
 						initial: {
 							kind: "new",
 						},

@@ -8,6 +8,7 @@ export const readSpaceDestinationLabelFn = (
 ): string => {
 	if (destination === "previous") return "Previous Space";
 	const title =
-		spaces?.find(({ uid }) => uid === destination.spaceUid)?.title ?? destination.spaceUid;
+		spaces?.find(({ uid }) => uid === destination.spaceUid)?.title ??
+		String(destination.spaceUid);
 	return destination.type === "inventory" ? `Inventory · ${title}` : title;
 };

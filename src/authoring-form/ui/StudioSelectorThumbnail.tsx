@@ -10,7 +10,7 @@ export const StudioSelectorThumbnail = ({
 	items,
 }: {
 	readonly selector: SelectorSchema.Type;
-	readonly items: ReadonlyMap<string, ItemSchema.Type>;
+	readonly items: ReadonlyMap<number, ItemSchema.Type>;
 }) =>
 	match(selector)
 		.with(
@@ -34,7 +34,7 @@ export const StudioSelectorThumbnail = ({
 				<StudioItemThumbnail
 					size="md"
 					className="rounded-md"
-					materialUid={items.get(itemUid)?.artwork.materialUid ?? ""}
+					materialUid={items.get(itemUid)?.artwork.materialUid ?? 0}
 				/>
 			),
 		)

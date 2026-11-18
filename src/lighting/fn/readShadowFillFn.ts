@@ -1,4 +1,3 @@
-import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { Light } from "~/lighting/type/Light";
 import type { PointLight } from "~/lighting/type/PointLight";
 import { readLightFalloffFn } from "~/lighting/fn/readLightFalloffFn";
@@ -16,13 +15,13 @@ export const readShadowFillFn = ({
 	readonly ambient: Light;
 	readonly sources: readonly PointLight[];
 	readonly capacity: number;
-}): ReadonlyMap<IdSchema.Type, number> => {
+}): ReadonlyMap<string, number> => {
 	const energyFn = (light: Light) =>
 		light.intensity *
 		(Math.max((light.color >> 16) & 255, (light.color >> 8) & 255, light.color & 255) / 255) **
 			2.2;
 	let total = energyFn(ambient);
-	const owners = new Map<IdSchema.Type, number>();
+	const owners = new Map<string, number>();
 	for (const source of sources) {
 		const distance = Math.hypot(x - source.x, y - source.y);
 		const energy =

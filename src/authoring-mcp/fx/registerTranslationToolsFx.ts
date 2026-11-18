@@ -1,3 +1,4 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { readAuthoringTextResultFn } from "~/authoring-mcp/fn/readAuthoringTextResultFn";
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
@@ -15,7 +16,6 @@ import { JsonToolInputSchema } from "~/authoring-mcp/schema/JsonToolInputSchema"
 import { exportPackTranslationsFn } from "~/pack-translation/fn/exportPackTranslationsFn";
 import { PackTranslationLanguageSchema } from "~/pack-translation/schema/PackTranslationLanguageSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import type { StudioMcpConfigTools } from "~/authoring-mcp/type/StudioMcpConfigTools";
 
@@ -61,7 +61,7 @@ const ExportTranslationsInputSchema = z
 const DeleteTranslationsInputSchema = z
 	.strictObject({
 		language: PackTranslationLanguageSchema,
-		token: IdSchema,
+		token: OpaqueIdSchema,
 	})
 	.meta({
 		$id: "urn:serakki:schema:mcp:delete-translations-input",

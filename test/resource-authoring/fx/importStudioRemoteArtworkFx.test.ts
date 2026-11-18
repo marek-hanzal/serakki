@@ -11,6 +11,9 @@ import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
 } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
+const Uids = {
+	concurrentResource: 6035,
+};
 
 let harness: ProjectTestHarness;
 beforeEach(async () => {
@@ -124,7 +127,7 @@ it("rejects the import atomically if another Studio write lands during download"
 							projectId: project.projectId,
 							resources: [
 								{
-									uid: "concurrent-resource",
+									uid: Uids.concurrentResource,
 									type: "artwork",
 									title: "Concurrent",
 									path: concurrentPath,
@@ -137,7 +140,7 @@ it("rejects the import atomically if another Studio write lands during download"
 		),
 	).rejects.toBeDefined();
 	const current = await Effect.runPromise(repository.readProjectFx(project.projectId));
-	expect(current?.resources.filter(({ uid }) => uid === "concurrent-resource")).toHaveLength(1);
+	expect(current?.resources.filter(({ uid }) => uid === Uids.concurrentResource)).toHaveLength(1);
 	expect(current?.resources.some(({ title }) => title === "Delayed")).toBe(false);
 });
 

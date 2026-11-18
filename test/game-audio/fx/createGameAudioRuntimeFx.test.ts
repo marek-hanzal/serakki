@@ -6,6 +6,19 @@ import { createGameAudioHarnessFn } from "./createGameAudioRuntimeFx.test/fixtur
 
 import { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
 
+const AudioTestUids = {
+	start: 101,
+	theme: 201,
+	itemTheme: 202,
+	themeA: 211,
+	themeB: 212,
+	themeC: 213,
+	themeD: 214,
+	cue: 301,
+	customJobStart: 302,
+} as const;
+const U = AudioTestUids;
+
 afterEach(() => {
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
@@ -20,12 +33,12 @@ describe("createGameAudioRuntimeFx", () => {
 				game: {
 					config: {
 						music: {
-							defaultPlaylistUid: "start",
+							defaultPlaylistUid: U.start,
 							playlists: {
-								start: {
+								[U.start]: {
 									title: "Start",
 									tracks: [
-										"theme",
+										U.theme,
 									],
 								},
 							},
@@ -33,11 +46,11 @@ describe("createGameAudioRuntimeFx", () => {
 					},
 					resources: [
 						{
-							uid: "theme",
+							uid: U.theme,
 							type: "music",
 						},
 						{
-							uid: "item-theme",
+							uid: U.itemTheme,
 							type: "music",
 						},
 					],
@@ -65,8 +78,10 @@ describe("createGameAudioRuntimeFx", () => {
 		await Effect.runPromise(runtime.unlockFx);
 		expect(harness.resume).toHaveBeenCalledOnce();
 		await vi.waitFor(() => expect(firstVoice.play).toHaveBeenCalledTimes(2));
-		expect(harness.audios.some(({ src }) => src === "serakki://resource/theme")).toBe(true);
-		expect(harness.audios.some(({ src }) => src === "serakki://resource/item-theme")).toBe(
+		expect(harness.audios.some(({ src }) => src === `serakki://resource/${U.theme}`)).toBe(
+			true,
+		);
+		expect(harness.audios.some(({ src }) => src === `serakki://resource/${U.itemTheme}`)).toBe(
 			false,
 		);
 
@@ -80,7 +95,7 @@ describe("createGameAudioRuntimeFx", () => {
 		"skips muted %s SFX without restarting music or replaying skipped cues",
 		async (channel) => {
 			const harness = createGameAudioHarnessFn();
-			const getResourceUrlFn = vi.fn((id: string) => `serakki://resource/${id}`);
+			const getResourceUrlFn = vi.fn((id: number) => `serakki://resource/${id}`);
 			const sound = {
 				master: 100,
 				music: 100,
@@ -91,29 +106,29 @@ describe("createGameAudioRuntimeFx", () => {
 					game: {
 						config: {
 							music: {
-								defaultPlaylistUid: "start",
+								defaultPlaylistUid: U.start,
 								playlists: {
-									start: {
+									[U.start]: {
 										title: "Start",
 										tracks: [
-											"theme",
+											U.theme,
 										],
 									},
 								},
 							},
 							sfx: {
 								events: {
-									"job:started": "cue",
+									"job:started": U.cue,
 								},
 							},
 						},
 						resources: [
 							{
-								uid: "theme",
+								uid: U.theme,
 								type: "music",
 							},
 							{
-								uid: "cue",
+								uid: U.cue,
 								type: "sfx",
 							},
 						],
@@ -126,7 +141,7 @@ describe("createGameAudioRuntimeFx", () => {
 				}),
 			);
 			await Effect.runPromise(runtime.unlockFx);
-			const music = harness.audios.find(({ src }) => src.endsWith("/theme"));
+			const music = harness.audios.find(({ src }) => src.endsWith(`/${U.theme}`));
 			const sfx = harness.audios.filter(({ preload }) => preload === "none");
 			if (music === undefined) throw new Error("Expected a Music voice.");
 			expect(sfx).toHaveLength(8);
@@ -166,7 +181,7 @@ describe("createGameAudioRuntimeFx", () => {
 				}),
 			);
 			await Effect.runPromise(runtime.playFx(cues));
-			expect(getResourceUrlFn).toHaveBeenCalledExactlyOnceWith("cue");
+			expect(getResourceUrlFn).toHaveBeenCalledExactlyOnceWith(U.cue);
 			expect(sfx.filter(({ play }) => play.mock.calls.length > 0)).toEqual(playing);
 			expect(voice.play).toHaveBeenCalledOnce();
 			await Effect.runPromise(runtime.closeFx);
@@ -181,13 +196,13 @@ describe("createGameAudioRuntimeFx", () => {
 					config: {
 						sfx: {
 							events: {
-								"job:started": "custom-job-start",
+								"job:started": U.customJobStart,
 							},
 						},
 					},
 					resources: [
 						{
-							uid: "custom-job-start",
+							uid: U.customJobStart,
 							type: "sfx",
 						},
 					],
@@ -219,7 +234,7 @@ describe("createGameAudioRuntimeFx", () => {
 		const sfx = harness.audios.filter(({ preload }) => preload === "none");
 		expect(sfx).toHaveLength(8);
 		for (const voice of sfx) {
-			expect(voice.src).toBe("serakki://resource/custom-job-start");
+			expect(voice.src).toBe(`serakki://resource/${U.customJobStart}`);
 			expect(voice.play).toHaveBeenCalledOnce();
 		}
 
@@ -259,13 +274,13 @@ describe("createGameAudioRuntimeFx", () => {
 				game: {
 					config: {
 						music: {
-							defaultPlaylistUid: "start",
+							defaultPlaylistUid: U.start,
 							playlists: {
-								start: {
+								[U.start]: {
 									title: "Start",
 									tracks: [
-										"theme-a",
-										"theme-b",
+										U.themeA,
+										U.themeB,
 									],
 								},
 							},
@@ -273,11 +288,11 @@ describe("createGameAudioRuntimeFx", () => {
 					},
 					resources: [
 						{
-							uid: "theme-a",
+							uid: U.themeA,
 							type: "music",
 						},
 						{
-							uid: "theme-b",
+							uid: U.themeB,
 							type: "music",
 						},
 					],
@@ -318,19 +333,19 @@ describe("createGameAudioRuntimeFx", () => {
 			vi.useFakeTimers();
 			const harness = createGameAudioHarnessFn();
 			const playlist = [
-				"theme-a",
-				"theme-b",
-				"theme-c",
-				"theme-d",
+				U.themeA,
+				U.themeB,
+				U.themeC,
+				U.themeD,
 			];
 			const runtime = Effect.runSync(
 				createGameAudioRuntimeFx({
 					game: {
 						config: {
 							music: {
-								defaultPlaylistUid: "start",
+								defaultPlaylistUid: U.start,
 								playlists: {
-									start: {
+									[U.start]: {
 										title: "Start",
 										tracks: playlist,
 									},

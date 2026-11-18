@@ -1,8 +1,8 @@
 import { GameWorkerPerformancePort } from "~/game-performance/context/GameWorkerPerformancePort";
+import { GameWorkerTransportFx } from "~/game-worker/context/GameWorkerTransportFx";
+import { createElectronGameWorkerTransportFx } from "~/game-worker/fx/createElectronGameWorkerTransportFx";
 import { GameWorkerPerformancePortMessage } from "~/game-performance/constant/GameWorkerPerformancePortMessage";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
-import { attachElectronRustShadowFn } from "~/game-worker-shadow/fn/attachElectronRustShadowFn";
-import { GameWorkerShadowPort } from "~/game-worker-shadow/context/GameWorkerShadowPort";
 import { PlatformOverlay } from "~/platform-overlay/service/PlatformOverlay";
 import { createElectronPlatformOverlayFx } from "~/platform-overlay/fx/createElectronPlatformOverlayFx";
 import { Effect, Layer } from "effect";
@@ -40,6 +40,7 @@ import { PlatformIdentity } from "~/platform-identity/service/PlatformIdentity";
 import { createElectronPlatformIdentityFx } from "~/platform-identity/fx/createElectronPlatformIdentityFx";
 import { PackageAudio } from "~/game-audio/service/PackageAudio";
 import { createPackageAudioFx } from "~/game-audio/fx/createPackageAudioFx";
+import { BrowserWasmEngineLayer } from "~/engine-worker/layer/BrowserWasmEngineLayer";
 
 const DesktopDiagnosticsLayer = Layer.unwrap(
 	Effect.gen(function* () {
@@ -53,7 +54,8 @@ const DesktopDiagnosticsLayer = Layer.unwrap(
 
 // Every native getter runs after host acquisition, never while modules or command Atoms load.
 const NativeHostLayer = Layer.mergeAll(
-	Layer.succeed(GameWorkerShadowPort, attachElectronRustShadowFn),
+	BrowserWasmEngineLayer,
+	Layer.succeed(GameWorkerTransportFx, createElectronGameWorkerTransportFx),
 	Layer.succeed(GameWorkerPerformancePort, (worker) =>
 		Effect.sync(() => {
 			let channel: MessageChannel | undefined;
@@ -66,7 +68,7 @@ const NativeHostLayer = Layer.mergeAll(
 						channel.port2,
 					],
 				);
-				worker.postMessage(GameWorkerPerformancePortMessage, [
+				worker.postMessageFn(GameWorkerPerformancePortMessage, [
 					channel.port1,
 				]);
 			} catch {

@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { GameDiagnosticItemDefinitionReferenceSchema } from "~/game-incident/schema/GameDiagnosticItemDefinitionReferenceSchema";
 export const GameDiagnosticItemReferenceSchema = z
 	.object({
-		runtimeItemId: IdSchema.nullable(),
+		runtimeItemId: RuntimeIdSchema.nullable(),
 		definition: GameDiagnosticItemDefinitionReferenceSchema.nullable(),
 	})
 	.strict();

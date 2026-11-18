@@ -15,7 +15,7 @@ export interface GraphFlowStep {
 		readonly scheduling?: {
 			readonly kind: "interval";
 			readonly operationId: string;
-			readonly intervalUid: string;
+			readonly intervalUid: number;
 			readonly intervalSeconds: number;
 		};
 		/** Explicit authored facts, including scoped rules and stochastic selection; never evaluated. */

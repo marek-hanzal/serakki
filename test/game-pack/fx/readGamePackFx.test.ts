@@ -1,8 +1,10 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { readGamePackFx } from "~/game-pack/fx/readGamePackFx";
 
 const pack = {
@@ -10,54 +12,56 @@ const pack = {
 	version: "1.0",
 	serakki: SerakkiAppVersion,
 	projectRevision: 0,
-	config: GameConfigSchema.parse({
-		groups: [],
-		counters: [],
-		materials: [],
-		atmospheres: [
-			{
-				lighting: {
-					shadowCapacity: 1,
-					phases: [],
+	config: compileGameConfigFn(
+		GameConfigSchema.parse({
+			groups: [],
+			counters: [],
+			materials: [],
+			atmospheres: [
+				{
+					lighting: {
+						shadowCapacity: 1,
+						phases: [],
+					},
+					uid: 31,
+					title: "Default",
 				},
-				uid: "atmosphere:default",
-				title: "Default",
-			},
-		],
-		cursors: {},
-		meta: {
-			id: "fixture",
-			title: "Fixture",
-			defaultSpaceSize: {
-				width: 1,
-				height: 1,
-			},
-		},
-		items: {},
-		resources: {
-			hero: "hero",
-		},
-		spaces: [
-			{
-				atmosphereUid: "atmosphere:default",
-				uid: "initial",
-				title: "Initial",
-				width: 1,
-				height: 1,
-				board: [],
-			},
-		],
-		start: {
-			time: 720,
-			currentSpaceUid: "initial",
-			initialSpaceUids: [
-				"initial",
 			],
-		},
-	}),
+			cursors: {},
+			meta: {
+				id: "fixture",
+				title: "Fixture",
+				defaultSpaceSize: {
+					width: 1,
+					height: 1,
+				},
+			},
+			items: {},
+			resources: {
+				hero: 41,
+			},
+			spaces: [
+				{
+					atmosphereUid: 31,
+					uid: 21,
+					title: "Initial",
+					width: 1,
+					height: 1,
+					board: [],
+				},
+			],
+			start: {
+				time: 720,
+				currentSpaceUid: 21,
+				initialSpaceUids: [
+					21,
+				],
+			},
+		}),
+	),
 	resources: [
 		{
-			uid: "hero",
+			uid: 41,
 			type: "image",
 			title: "Hero",
 			size: 1,
@@ -81,13 +85,17 @@ describe("immutable game pack admission", () => {
 			expectedHash,
 			expectedProjectId: "fixture",
 		};
-		expect(await Effect.runPromise(readGamePackFx(props))).toEqual(pack);
+		expect(
+			await Effect.runPromise(
+				readGamePackFx(props).pipe(Effect.provide(TestEngineImageLayer)),
+			),
+		).toEqual(pack);
 		await expect(
 			Effect.runPromise(
 				readGamePackFx({
 					...props,
 					expectedHash: "a".repeat(64),
-				}),
+				}).pipe(Effect.provide(TestEngineImageLayer)),
 			),
 		).rejects.toThrow();
 		await expect(
@@ -95,11 +103,13 @@ describe("immutable game pack admission", () => {
 				readGamePackFx({
 					...props,
 					expectedProjectId: "different",
-				}),
+				}).pipe(Effect.provide(TestEngineImageLayer)),
 			),
 		).rejects.toThrow();
 		fetchFn.mockImplementationOnce(async () => new Response(`${body}\n`));
-		await expect(Effect.runPromise(readGamePackFx(props))).rejects.toThrow();
+		await expect(
+			Effect.runPromise(readGamePackFx(props).pipe(Effect.provide(TestEngineImageLayer))),
+		).rejects.toThrow();
 	});
 
 	it("bounds an untrusted manifest body and retires the stream on rejection", async () => {
@@ -124,7 +134,7 @@ describe("immutable game pack admission", () => {
 					url: "https://pack.test/pack.json",
 					expectedHash,
 					expectedProjectId: "fixture",
-				}),
+				}).pipe(Effect.provide(TestEngineImageLayer)),
 			),
 		).rejects.toThrow();
 		expect(cancelFn).toHaveBeenCalledOnce();

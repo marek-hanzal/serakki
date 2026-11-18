@@ -35,7 +35,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
 const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
 const packages = new Set([
-    'electron-builder', 'tsx', 'typescript', 'vite',
+    'electron-builder', 'tsx', 'typescript', '@typescript/native', 'vite',
     '@effect/platform-node', '@tanstack/router-generator',
     'effect', 'ts-pattern', 'zod',
     'unified', 'remark-parse', 'remark-gfm',
@@ -67,6 +67,11 @@ COPY patches/ patches/
 COPY vendor/ vendor/
 RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts --no-audit --no-fund
 
+FROM dependencies AS wasm-dependencies
+COPY Argcfile.sh ./
+COPY engine/dependencies.json engine/dependencies.json
+RUN SERAKKI_MISE_ACTIVE=1 bash -c 'source Argcfile.sh; engine-wasm-setup'
+
 # Flatten after pruning: deleting files in a child layer would retain their original bytes.
 FROM scratch
 COPY --from=packaging-system / /
@@ -78,16 +83,21 @@ ENV PATH="/project/node_modules/.bin:/opt/serakki/bin:/opt/serakki/npm/package/b
 CMD ["/bin/bash"]
 COPY --from=tools /opt/serakki/ /opt/serakki/
 COPY --from=dependencies /project/node_modules/ node_modules/
+COPY --from=wasm-dependencies /project/.out/engine/dependencies/wasm-sdk34-linux_x64/ .out/engine/dependencies/wasm-sdk34-linux_x64/
 # Packaging reads the original app metadata, including its pinned Electron version.
 COPY package.json package-lock.json ./
 COPY Argcfile.sh electron-builder.yml tsconfig.json ./
 COPY electron/builder/beforeBuild.mjs electron/builder/afterPack.mjs electron/builder/
 COPY electron/resources/ electron/resources/
 COPY src/ src/
+COPY engine/src/ engine/src/
+COPY engine/vendor/ engine/vendor/
+COPY engine/wasm/ engine/wasm/
+COPY engine/dependencies.json engine/dependencies.json
 COPY shared/ shared/
 COPY .out/desktop/build/ .out/desktop/build/
-COPY .out/desktop/rust/win32_x64/ .out/desktop/rust/win32_x64/
 COPY .out/desktop/legal/ .out/desktop/legal/
 COPY .out/desktop/game/ .out/desktop/game/
 COPY .out/desktop/steam/ .out/desktop/steam/
+COPY .out/desktop/engine/win32_x64/ .out/desktop/engine/win32_x64/
 COPY .output/ .output/

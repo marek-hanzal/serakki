@@ -3,7 +3,7 @@ import { z } from "zod";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { NonEmptyStringSchema } from "~/game-value/schema/NonEmptyStringSchema";
 import { BaseDiagnosticSchema } from "./BaseDiagnosticSchema";
 
 export const StartInvalidDiagnosticSchema = z
@@ -15,7 +15,7 @@ export const StartInvalidDiagnosticSchema = z
 		severity: DiagnosticSeverityEnumSchema.extract([
 			"Error",
 		]),
-		failureTag: IdSchema,
+		failureTag: NonEmptyStringSchema,
 	})
 	.strict()
 	.meta({

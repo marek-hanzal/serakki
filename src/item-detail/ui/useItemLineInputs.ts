@@ -1,14 +1,14 @@
-import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { useContext } from "react";
 import { isMatching } from "ts-pattern";
 
 import { ItemDetailProjectionContext } from "~/item-detail/context/ItemDetailProjectionContext";
-import type { projectItemLineInputsFn } from "~/item-detail-read/fn/projectItemLineInputsFn";
+import type { ItemLineInput } from "~/item-detail/type/ItemLineInput";
 
 export namespace useItemLineInputs {
 	export interface Props {
-		readonly ownerItemId: IdSchema.Type;
+		readonly ownerItemId: RuntimeIdSchema.Type;
 		readonly line: Pick<ProductionLineSchema.Type, "uid" | "input">;
 	}
 }
@@ -17,7 +17,7 @@ export namespace useItemLineInputs {
 export const useItemLineInputs = ({
 	ownerItemId,
 	line,
-}: useItemLineInputs.Props): readonly projectItemLineInputsFn.Input[] => {
+}: useItemLineInputs.Props): readonly ItemLineInput[] => {
 	const detail = useContext(ItemDetailProjectionContext);
 	if (
 		detail === undefined ||

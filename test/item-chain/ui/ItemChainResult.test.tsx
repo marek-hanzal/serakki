@@ -1,4 +1,24 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
+const chainItems = [
+	{
+		uid: 101,
+		title: "A",
+	},
+	{
+		uid: 102,
+		title: "B",
+	},
+	{
+		uid: 103,
+		title: "C",
+	},
+] as const;
+const conditions = timeConditions({
+	daytime: 1101,
+	daytimeRuleSet: 1102,
+	nighttime: 1103,
+	nighttimeRuleSet: 1104,
+}).conditions;
 // @vitest-environment jsdom
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -42,7 +62,7 @@ vi.mock("~/ui/ui/ButtonLink", () => ({
 		children,
 	}: {
 		readonly to: string;
-		readonly params?: Readonly<Record<string, string>>;
+		readonly params?: Readonly<Record<string, string | number>>;
 		readonly search?: Readonly<Record<string, unknown>>;
 		readonly children: ReactNode;
 	}) => (
@@ -60,8 +80,8 @@ vi.mock("~/item-authoring/ui/SelectorDetail", () => ({
 		selector,
 	}: {
 		selector: {
-			itemUid?: string;
-			groupUid?: string;
+			itemUid?: number;
+			groupUid?: number;
 		};
 	}) => <span>{selector.itemUid ?? selector.groupUid}</span>,
 }));
@@ -76,31 +96,27 @@ vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 		config: {
 			spaces: [
 				{
-					uid: "A",
+					uid: 201,
 					title: "Room A",
 				},
 			],
 			atmospheres: [],
 			itemById: new Map(
-				[
-					"A",
-					"B",
-					"C",
-				].map((uid) => [
+				chainItems.map(({ uid, title }) => [
 					uid,
 					{
-						...timeConditions,
+						conditions: uid === 101 ? conditions : [],
 						uid,
 
 						counters: [
 							{
-								uid: "fuel",
+								uid: 701,
 								title: "Fuel",
 							},
 						],
-						title: uid,
+						title,
 						artwork: {
-							materialUid: "art",
+							materialUid: 801,
 							scale: 0.8,
 						},
 					},
@@ -119,14 +135,14 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 			outcome: [],
 		},
 		runtimeMs: 0,
-		uid: "line",
+		uid: 601,
 		title: "Recipe",
 		input: [],
 	});
 	const outcome = OutcomeSchema.parse({
 		subject: "item" as const,
 		type: "item",
-		itemUid: "B",
+		itemUid: 102,
 		quantity: {
 			min: 1,
 			max: 2,
@@ -135,13 +151,13 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 	});
 	const first: GraphEdge = {
 		id: "first",
-		from: "item:A",
-		to: "item:B",
+		from: "item:101",
+		to: "item:102",
 		kind: "line-item-outcome",
 		operationId: "line",
 		source: [
 			"items",
-			"A",
+			101,
 			"lines",
 			0,
 			"outcome",
@@ -179,7 +195,7 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 		id: "alternative",
 		source: [
 			"items",
-			"A",
+			101,
 			"lines",
 			0,
 			"outcome",
@@ -199,13 +215,13 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 	};
 	const returnEdge: GraphEdge = {
 		id: "return",
-		from: "item:B",
-		to: "item:A",
+		from: "item:102",
+		to: "item:101",
 		kind: "replace-outcome",
 		operationId: "interaction",
 		source: [
 			"items",
-			"C",
+			103,
 			"interaction",
 			0,
 			"result",
@@ -224,16 +240,12 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 		],
 		expansions: 4,
 		nodes: [
-			...[
-				"A",
-				"B",
-				"C",
-			].map(
-				(uid) =>
+			...chainItems.map(
+				({ uid, title }) =>
 					({
 						id: `item:${uid}`,
 						kind: "item",
-						title: uid,
+						title,
 						missing: false,
 						source: [
 							"items",
@@ -252,8 +264,8 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 		paths: [
 			{
 				nodes: [
-					"item:A",
-					"item:B",
+					"item:101",
+					"item:102",
 				],
 				edges: [
 					"first",
@@ -264,35 +276,35 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 			{
 				id: "line",
 				kind: "line",
-				owner: "item:A",
+				owner: "item:101",
 				source: [
 					"items",
-					"A",
+					101,
 					"lines",
 					0,
 				],
 				data: {
 					...line,
 					runtimeMs: 1000,
-					visible: "condition:daytime",
+					visible: 1101,
 				},
 			},
 			{
 				id: "interaction",
 				kind: "interaction",
-				owner: "item:C",
+				owner: "item:103",
 				source: [
 					"items",
-					"C",
+					103,
 					"interaction",
 					0,
 				],
 				data: {
-					uid: "interaction",
+					uid: 602,
 					on: "apply",
 					selector: {
 						type: "item",
-						itemUid: "B",
+						itemUid: 102,
 					},
 				},
 			},
@@ -301,7 +313,7 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 	const container = document.createElement("div");
 	container.innerHTML = renderToStaticMarkup(
 		<ItemChainResult
-			itemUid="A"
+			itemUid={101}
 			result={result}
 		/>,
 	);
@@ -309,8 +321,8 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 		...container.querySelectorAll('[data-ui="StudioChainSource"]'),
 	];
 	expect(sources.map((source) => source.getAttribute("data-source-id"))).toEqual([
-		"item:A",
-		"item:B",
+		"item:101",
+		"item:102",
 	]);
 	expect(
 		sources.map((source) =>
@@ -344,31 +356,31 @@ it("keeps use, set and Order conditions in their exact Item namespace and shows 
 	const owners = [
 		{
 			kind: "item",
-			id: "item:A",
+			id: "item:101",
 			logic: {
-				ownerItemUid: "A",
+				ownerItemUid: 101,
 			},
 			source: [
 				"items",
-				"A",
+				101,
 			],
 			to: "./items/$itemUid/detail/$sectionId",
 			params: {
-				itemUid: "A",
+				itemUid: 101,
 			},
 		},
 	] as const;
 	const query = {
 		selector: {
 			type: "item",
-			itemUid: "B",
+			itemUid: 102,
 		},
 		distance: "any",
 	} as const;
 	const outcome = OutcomeSchema.parse({
-		available: "condition:daytime",
+		available: 1101,
 		type: "order",
-		productionUid: "production:recipe",
+		productionUid: 603,
 		target: {
 			type: "query",
 			itemUid: query.selector.itemUid,
@@ -377,7 +389,7 @@ it("keeps use, set and Order conditions in their exact Item namespace and shows 
 	});
 	const line = ProductionLineSchema.parse({
 		runtimeMs: 0,
-		uid: "line",
+		uid: 601,
 		title: "World recipe",
 		input: [
 			{
@@ -391,7 +403,7 @@ it("keeps use, set and Order conditions in their exact Item namespace and shows 
 			sets: [
 				{
 					type: "roll",
-					available: "condition:daytime",
+					available: 1101,
 					weight: 1,
 					roll: [
 						{
@@ -414,13 +426,13 @@ it("keeps use, set and Order conditions in their exact Item namespace and shows 
 		expansions: 2,
 		nodes: [
 			{
-				id: "item:B",
+				id: "item:102",
 				kind: "item",
 				title: "B",
 				missing: false,
 				source: [
 					"items",
-					"B",
+					102,
 				],
 			},
 			...owners.flatMap((owner) => [
@@ -431,7 +443,7 @@ it("keeps use, set and Order conditions in their exact Item namespace and shows 
 					missing: false,
 					source: owner.source,
 				},
-				...timeConditions.conditions.map((condition, index) => ({
+				...conditions.map((condition, index) => ({
 					id: readGraphLogicIdFn({
 						kind: "condition",
 						...owner.logic,
@@ -455,7 +467,7 @@ it("keeps use, set and Order conditions in their exact Item namespace and shows 
 				({
 					id: owner.kind,
 					from: owner.id,
-					to: "item:B",
+					to: "item:102",
 					kind: "order-outcome",
 					operationId: owner.kind,
 					source: [
@@ -497,9 +509,9 @@ it("keeps use, set and Order conditions in their exact Item namespace and shows 
 				],
 				data: {
 					...line,
-					uid: "item-line",
+					uid: 604,
 					runtimeMs: 1000,
-					runWhile: "condition:daytime",
+					runWhile: 1101,
 				},
 			}),
 		),
@@ -507,7 +519,7 @@ it("keeps use, set and Order conditions in their exact Item namespace and shows 
 	const container = document.createElement("div");
 	container.innerHTML = renderToStaticMarkup(
 		<ItemChainResult
-			itemUid="A"
+			itemUid={101}
 			result={result}
 		/>,
 	);
@@ -519,7 +531,7 @@ it("keeps use, set and Order conditions in their exact Item namespace and shows 
 			set?.children[1],
 			set?.querySelector('[data-ui="StudioChainRelationship"]')?.lastElementChild,
 		];
-		const expectedIds = timeConditions.conditions.slice(0, 1).map(({ uid }) =>
+		const expectedIds = conditions.slice(0, 1).map(({ uid }) =>
 			readGraphLogicIdFn({
 				kind: "condition",
 				...owner.logic,
@@ -535,7 +547,7 @@ it("keeps use, set and Order conditions in their exact Item namespace and shows 
 			);
 			for (const [index, reference] of references.entries()) {
 				const link = reference.querySelector("a");
-				expect(link?.textContent).toBe(timeConditions.conditions[index].title);
+				expect(link?.textContent).toBe(conditions[index].title);
 				expect(link?.getAttribute("data-to")).toBe(owner.to);
 				expect(JSON.parse(link?.getAttribute("data-params") ?? "null")).toEqual({
 					projectId: "project",
@@ -543,7 +555,7 @@ it("keeps use, set and Order conditions in their exact Item namespace and shows 
 					sectionId: "conditions",
 				});
 				expect(JSON.parse(link?.getAttribute("data-search") ?? "null")).toEqual({
-					conditionUid: timeConditions.conditions[index].uid,
+					conditionUid: conditions[index].uid,
 				});
 			}
 		}

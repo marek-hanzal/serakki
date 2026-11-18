@@ -6,6 +6,10 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import type { useStudioResourceDeleteController } from "~/resource-authoring/ui/useStudioResourceDeleteController";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+const Uids = {
+	first: 6033,
+	image: 6041,
+};
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -33,7 +37,7 @@ it("admits only one same-stack confirmed deletion", async () => {
 		return controller;
 	};
 	const renderFn = async (
-		resourceUid: string,
+		resourceUid: number,
 		canDelete: boolean,
 		onDeletedFn: () => Promise<void>,
 	) =>
@@ -49,7 +53,7 @@ it("admits only one same-stack confirmed deletion", async () => {
 			);
 		});
 	try {
-		await renderFn("first", true, departedFn);
+		await renderFn(Uids.first, true, departedFn);
 		await act(async () => readControllerFn().openFn());
 		let deletion: Promise<void> | undefined;
 		await act(async () => {
@@ -60,7 +64,7 @@ it("admits only one same-stack confirmed deletion", async () => {
 		expect(lower.deleteFx).toHaveBeenCalledExactlyOnceWith({
 			projectId: "exact.project",
 			expectedRevision: 7,
-			resourceUid: "first",
+			resourceUid: Uids.first,
 			onDeletedFn: expect.any(Function),
 		});
 		expect(readControllerFn().deleting).toBe(true);
@@ -94,7 +98,7 @@ it("rechecks resource eligibility after confirmation opens and preserves a faile
 		controller = useFixtureDelete({
 			projectId: "exact.project",
 			expectedRevision: 7,
-			resourceUid: "image",
+			resourceUid: Uids.image,
 			canDelete,
 			onDeletedFn: departedFn,
 		});
@@ -153,7 +157,7 @@ it("settles an accepted deletion after retirement and reports its unexpected Cau
 		controller = useFixtureDelete({
 			projectId: "exact.project",
 			expectedRevision: 7,
-			resourceUid: "image",
+			resourceUid: Uids.image,
 			canDelete: true,
 			onDeletedFn: departedFn,
 		});

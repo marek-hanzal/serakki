@@ -1,96 +1,205 @@
+import { Effect } from "effect";
+import { expect, it } from "vitest";
+import { z } from "zod";
 import { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
-
-import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import {
-	origin,
 	itemOutcome,
 	tableFn,
 	spaceFn,
 	configFn,
-	spawnOwnerFx,
-	settleFx,
+	SettlementTestUids as U,
 } from "./OutcomeSettlement.test/fixture";
-import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
-import { useGameFx } from "~test/support/useGameFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
-import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 const counterChangeFn = (delta: number): CounterOutcomeSchema.Type => ({
 	type: "counter",
-	counterUid: "charge",
+	counterUid: U.charge,
 	delta,
 });
 const ownerCounters = [
 	{
-		uid: "charge",
+		uid: U.charge,
 		initial: 8,
 		min: 0,
 		max: 10,
 	},
 ];
-
-describe("Outcome settlement", () => {
-	it("retains the complete mixed roll and owner origin while only publishing the last Space", () => {
-		const outcome = tableFn([
-			{
-				type: "playlist",
-				playlistUid: "ambient",
+const setupFx = Effect.fn(function* (config: ReturnType<typeof configFn>) {
+	const home = config.spaces.find(({ uid }) => uid === U.home);
+	if (home === undefined) throw new Error("Settlement fixture lost its home.");
+	home.board.unshift({
+		itemUid: U.owner,
+		x: 0,
+		y: 0,
+	});
+	const engine = yield* createEngineFixtureFx({
+		config: prepareGameConfigFn(config),
+	});
+	expect(
+		engine.commandFn({
+			op: "game.start",
+			payload: {},
+		}).outcome,
+	).toMatchObject({
+		kind: "ok",
+	});
+	const initial = engine.readCheckpointFn(),
+		owner = initial.state.items.find(({ itemUid }) => itemUid === U.owner);
+	if (owner === undefined) throw new Error("Settlement fixture lost its actor.");
+	const startFn = (productionUid: number = U.run) =>
+		expect(
+			engine.commandFn({
+				op: "production.start",
+				payload: {
+					origin: {
+						kind: "tool",
+					},
+					ownerItemId: owner.id,
+					productionUid,
+				},
+			}).outcome,
+		).toMatchObject({
+			kind: "ok",
+		});
+	const stepFn = (steps = 1) => {
+		const reply = engine.commandFn({
+			op: "simulation.advance",
+			payload: {
+				steps,
 			},
-			spaceFn({
-				type: "space",
-				spaceUid: "remote",
-			}),
-			{
-				...itemOutcome,
-			},
-			spaceFn({
-				type: "space",
-				spaceUid: "room-2",
-			}),
-			{
-				type: "playlist",
-				playlistUid: "night",
-			},
-			counterChangeFn(5),
-			counterChangeFn(-10.25),
-			counterChangeFn(0.1),
-			counterChangeFn(0.2),
-		]);
-		const config = configFn(outcome, 3, ownerCounters);
-
-		const result = Effect.runSync(
+		});
+		expect(reply.outcome).toMatchObject({
+			kind: "ok",
+		});
+		return z
+			.array(
+				z
+					.object({
+						type: z.string(),
+					})
+					.catchall(z.unknown()),
+			)
+			.parse(reply.events);
+	};
+	return {
+		engine,
+		initial,
+		owner,
+		startFn,
+		stepFn,
+	};
+});
+it("retains the complete mixed roll and owner origin while only publishing the last Space", async () => {
+	const outcome = tableFn([
+		{
+			type: "playlist",
+			playlistUid: U.ambient,
+		},
+		spaceFn({
+			type: "space",
+			spaceUid: U.remote,
+		}),
+		itemOutcome,
+		spaceFn({
+			type: "space",
+			spaceUid: U.room2,
+		}),
+		{
+			type: "playlist",
+			playlistUid: U.night,
+		},
+		counterChangeFn(5),
+		counterChangeFn(-10.25),
+		counterChangeFn(0.1),
+		counterChangeFn(0.2),
+	]);
+	const config = configFn(outcome, 3, ownerCounters),
+		line = config.items[U.owner].production!.lines[0];
+	if (line === undefined) throw new Error("Settlement fixture lost its ordinary recipe.");
+	const extraRecipes: [
+		number,
+		OutcomeSchema.Type[],
+	][] = [
+		[
+			901,
+			[
+				{
+					type: "playlist",
+					playlistUid: U.night,
+				},
+			],
+		],
+		[
+			902,
+			[
+				{
+					type: "playlist",
+					playlistUid: U.quiet,
+				},
+			],
+		],
+		[
+			903,
+			[
+				spaceFn({
+					type: "space",
+					spaceUid: U.remote,
+				}),
+			],
+		],
+	];
+	for (const [uid, effects] of extraRecipes)
+		config.items[U.owner].production!.lines.push({
+			...line,
+			uid,
+			outcome: tableFn(effects),
+		});
+	await Effect.runPromise(
+		Effect.scoped(
 			Effect.gen(function* () {
-				yield* spawnOwnerFx();
-				const before = yield* readRuntimeFx();
-				const original = structuredClone(before);
-				Object.freeze(before.items);
-				const resolved = yield* resolveOutcomeTableFx({
-					definitions: config.items.owner,
-					ownerItemId: "owner-live",
-					origin,
-					outcome,
-				});
-				let identity = 0;
-				const settled = yield* settleFx(outcome).pipe(
-					Effect.provideService(
-						RuntimeIdentityFx,
-						Effect.sync(() => `settlement:${++identity}`),
-					),
+				const f = yield* setupFx(config);
+				f.startFn();
+				const paid = f.engine.readCheckpointFn(),
+					events = f.stepFn(),
+					after = f.engine.readCheckpointFn();
+				expect(after.identityCursor).toBe(paid.identityCursor + 8);
+				expect(after.state.items.find(({ id }) => id === f.owner.id)?.revision).toBe(
+					paid.identityCursor + 8,
 				);
-				if (settled.type !== "success") throw new Error("Expected mixed settlement.");
-				expect(before).toEqual(original);
-				expect(settled.effects.filter(({ type }) => type === "counter")).toEqual(
+				const room = after.state.spaces.find(
+					({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.room2,
+				);
+				if (room === undefined)
+					throw new Error("Settlement did not initialize its final destination.");
+				expect(after.state).toMatchObject({
+					currentSpace: room.id,
+					previousSpace: f.owner.location.space,
+					currentPlaylistUid: U.night,
+				});
+				expect(after.state.items.find(({ id }) => id === f.owner.id)?.counters).toEqual({
+					[U.charge]: {
+						min: 0,
+						max: 10,
+						value: 0.3,
+					},
+				});
+				expect(
+					events
+						.filter(({ type }) => type === "counter:changed")
+						.map((event) =>
+							z
+								.object({
+									previous: CounterStateSchema,
+									state: CounterStateSchema,
+								})
+								.parse(event),
+						),
+				).toEqual(
 					[
 						[
 							8,
@@ -109,568 +218,394 @@ describe("Outcome settlement", () => {
 							0.3,
 						],
 					].map(([previous, value]) => ({
-						type: "counter",
-						facts: [
-							{
-								type: "counter:changed",
-								itemId: "owner-live",
-								itemUid: "owner",
-								counterUid: "charge",
-								previous: {
-									min: 0,
-									max: 10,
-									value: previous,
-								},
-								state: {
-									min: 0,
-									max: 10,
-									value,
-								},
-							},
-						],
+						previous: {
+							min: 0,
+							max: 10,
+							value: previous,
+						},
+						state: {
+							min: 0,
+							max: 10,
+							value,
+						},
 					})),
 				);
-				// The earlier birth takes an ID and revision; each effective Counter keeps its own revision.
-				expect(settled.runtime.items.find(({ id }) => id === "owner-live")?.revision).toBe(
-					"revision:settlement:6",
-				);
-				const transition = yield* (yield* CommittedTransitionsFx).read;
-				const repeatedOutcome = yield* settleFx(
-					tableFn([
-						{
-							type: "playlist",
-							playlistUid: "night",
-						},
-					]),
-				);
-				const repeated = yield* (yield* CommittedTransitionsFx).read;
-				const playlistOnly = yield* settleFx(
-					tableFn([
-						{
-							type: "playlist",
-							playlistUid: "quiet",
-						},
-					]),
-				);
-				const navigationOnly = yield* settleFx(
-					tableFn([
-						spaceFn({
-							type: "space",
-							spaceUid: "remote",
-						}),
-					]),
-				);
-				return {
-					resolved,
-					transition,
-					repeated,
-					repeatedOutcome,
-					playlistOnly,
-					navigationOnly,
-					global: yield* readRuntimeFx(),
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-		expect(result.resolved).toEqual({
-			origin,
-			placementOrigin: origin,
-			outcome: [
-				{
-					type: "playlist",
-					playlistUid: "ambient",
-				},
-				{
-					type: "space",
-					space: readSpaceInstanceIdFn({
-						spaceUid: "remote",
-					}),
-					spaceUid: "remote",
-				},
-				{
-					type: "item",
-					itemUid: "reward",
-					quantity: 1,
-					placement: "drop",
-					destination: undefined,
-					target: undefined,
-				},
-				{
-					type: "space",
-					space: readSpaceInstanceIdFn({
-						spaceUid: "room-2",
-					}),
-					spaceUid: "room-2",
-				},
-				{
-					type: "playlist",
-					playlistUid: "night",
-				},
-				...[
-					5,
-					-10.25,
-					0.1,
-					0.2,
-				].map((delta) => ({
-					type: "counter",
-					counterUid: "charge",
-					delta,
-					itemId: "owner-live",
-					itemUid: "owner",
-				})),
-			],
-		});
-		expect(result.transition.runtime.currentSpace).toBe(
-			readSpaceInstanceIdFn({
-				spaceUid: "room-2",
-			}),
-		);
-		expect(result.transition.runtime.currentPlaylistUid).toBe("night");
-		expect(
-			result.transition.runtime.items.find((item) => item.id === "owner-live")?.counters,
-		).toEqual({
-			charge: {
-				min: 0,
-				max: 10,
-				value: 0.3,
-			},
-		});
-		expect(
-			result.transition.events
-				.filter((event) => event.type === "counter:changed")
-				.map((event) => event.state.value),
-		).toEqual([
-			10,
-			0,
-			0.1,
-			0.3,
-		]);
-		expect(result.repeated).toBe(result.transition);
-		expect(result.repeatedOutcome.type).toBe("success");
-		expect(result.playlistOnly).toMatchObject({
-			type: "success",
-			effects: [],
-		});
-		expect(result.navigationOnly).toMatchObject({
-			type: "success",
-			effects: [],
-		});
-		expect(result.global.currentPlaylistUid).toBe("quiet");
-		expect(result.transition.runtime.previousSpace).toBe(
-			readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-		);
-		expect(
-			result.transition.runtime.items.find((item) => item.item.uid === "reward")?.location,
-		).toMatchObject({
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-		});
-		expect(
-			result.transition.events.filter((event) => event.type === "current-space:changed"),
-		).toEqual([
-			{
-				type: "current-space:changed",
-				previousSpace: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				currentSpace: readSpaceInstanceIdFn({
-					spaceUid: "room-2",
-				}),
-			},
-		]);
-	});
-
-	it("rolls navigation back with failed item placement, including repeated retries", () => {
-		const first = tableFn([
-			counterChangeFn(5),
-			counterChangeFn(-10.25),
-			{
-				type: "playlist",
-				playlistUid: "ambient",
-			},
-			spaceFn({
-				type: "space",
-				spaceUid: "remote",
-			}),
-		]);
-		const outcome = OutcomeRollsSchema.parse({
-			type: "roll",
-			roll: readOutcomeRollsFn(first),
-		});
-		outcome.roll.push({
-			chance: 1,
-			outcome: [
-				{
-					type: "remove",
-				},
-				{
-					...itemOutcome,
-					quantity: {
-						min: 2,
-						max: 2,
+				expect(
+					after.state.items.find(({ itemUid }) => itemUid === U.reward)?.location.space,
+				).toBe(f.owner.location.space);
+				expect(events.filter(({ type }) => type === "current-space:changed")).toEqual([
+					{
+						type: "current-space:changed",
+						previousSpace: f.owner.location.space,
+						currentSpace: room.id,
 					},
-				},
-				spaceFn({
-					type: "space",
-					spaceUid: "room-2",
-				}),
-			],
-		});
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnOwnerFx();
-				const before = yield* readRuntimeFx();
-				const beforeTransition = yield* (yield* CommittedTransitionsFx).read;
-				const first = yield* settleFx(outcome);
-				const second = yield* settleFx(outcome);
-				return {
-					before,
-					beforeTransition,
-					afterTransition: yield* (yield* CommittedTransitionsFx).read,
-					after: yield* readRuntimeFx(),
-					first,
-					second,
-				};
-			}).pipe(
-				useGameFx({
-					config: configFn(outcome, 1, ownerCounters),
-				}),
-			),
-		);
-		for (const attempt of [
-			result.first,
-			result.second,
-		]) {
-			expect(attempt).toMatchObject({
-				type: "block",
-				error: {
-					_tag: "PlacementUnavailableError",
-				},
-			});
-			expect(attempt).not.toHaveProperty("runtime");
-			expect(attempt).not.toHaveProperty("effects");
-		}
-		expect(result.after).toEqual(result.before);
-		expect(result.afterTransition).toBe(result.beforeTransition);
-	});
-
-	it("uses the ordinary immediate Default start and completes Space from a non-current Board", () => {
-		const outcome = tableFn([
-			{
-				type: "playlist",
-				playlistUid: "ambient",
-			},
-			spaceFn({
-				type: "space",
-				spaceUid: "room-2",
-			}),
-		]);
-		const config = configFn(outcome);
-
-		config.items.owner.production!.lines[0]!.runtimeMs = 100;
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnOwnerFx();
-				yield* startActionLineFx({
-					ownerItemId: "owner-live",
-				});
-				const queued = yield* readRuntimeFx();
-				yield* modifyRuntimeFx((runtime) =>
-					Effect.gen(function* () {
-						const admitted = yield* resolveSpaceInstanceFx({
-							spaceUid: "remote",
-							runtime,
-						});
-						if (admitted === undefined) throw new Error("Expected global room");
-						return [
-							undefined,
-							{
-								...admitted.runtime,
-								currentSpace: admitted.space,
-							},
-						] as const;
-					}),
-				);
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: BackgroundSimulationWindowMs,
-				});
-				return {
-					queued,
-					after: yield* readRuntimeFx(),
-					transition: yield* (yield* CommittedTransitionsFx).read,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-		expect(result.queued.currentSpace).toBe(
-			readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-		);
-		expect(result.queued.currentPlaylistUid).toBeUndefined();
-
-		expect(result.queued.jobs).toHaveLength(1);
-		expect(result.after.currentSpace).toBe(
-			readSpaceInstanceIdFn({
-				spaceUid: "room-2",
-			}),
-		);
-		expect(result.after.currentPlaylistUid).toBe("ambient");
-
-		expect(result.after.jobs).toHaveLength(0);
-		expect(
-			result.transition.events.filter((event) => event.type === "current-space:changed"),
-		).toEqual([
-			{
-				type: "current-space:changed",
-				previousSpace: readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				}),
-				currentSpace: readSpaceInstanceIdFn({
-					spaceUid: "room-2",
-				}),
-			},
-		]);
-	});
-
-	it("explicit Remove completes earned Production on a full Board without return capacity", () => {
-		const outcome = tableFn([
-			{
-				type: "playlist",
-				playlistUid: "ambient",
-			},
-			{
-				type: "remove",
-			},
-			spaceFn({
-				type: "space",
-				spaceUid: "room-2",
-			}),
-		]);
-		const config = configFn(outcome, 2);
-
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnOwnerFx();
-				yield* spawnItemFx({
-					id: "blocker",
-					itemUid: "reward",
-					location: {
-						...origin,
-						position: {
-							x: 1,
-							y: 0,
-						},
-					},
-				});
-				yield* startActionLineFx({
-					ownerItemId: "owner-live",
-				});
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				const transitions = yield* CommittedTransitionsFx;
-				return yield* transitions.read;
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-		expect(result.runtime.items.map((item) => item.id).sort()).toEqual([
-			"blocker",
-		]);
-		expect(result.runtime.items.map((item) => item.location)).toEqual([
-			{
-				...origin,
-				position: {
-					x: 1,
-					y: 0,
-				},
-			},
-		]);
-		expect(result.runtime.jobs).toEqual([]);
-
-		expect(result.runtime.currentPlaylistUid).toBe("ambient");
-		expect(result.runtime.currentSpace).toBe(
-			readSpaceInstanceIdFn({
-				spaceUid: "room-2",
-			}),
-		);
-		expect(result.events.filter((event) => event.type === "item:placed")).toHaveLength(0);
-		expect(result.events.filter((event) => event.type === "job:aborted")).toEqual([]);
-		expect(
-			result.events.filter(
-				(event) => event.type === "item:removed" && event.snapshot.id === "owner-live",
-			),
-		).toHaveLength(1);
-	});
-
-	it("explicit Remove uses the exact owner while later navigation keeps its captured origin", () => {
-		const outcome = tableFn([
-			{
-				type: "remove",
-			},
-			spaceFn({
-				type: "space",
-				spaceUid: "room-2",
-			}),
-		]);
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnOwnerFx();
-				const unrelated = yield* spawnItemFx({
-					id: "same-definition",
-					itemUid: "owner",
-					location: {
-						...origin,
-						position: {
-							x: 1,
-							y: 0,
-						},
-					},
-				});
-				yield* settleFx(outcome);
-				expect((yield* readRuntimeFx()).items).toEqual([
-					unrelated,
 				]);
-				return yield* (yield* CommittedTransitionsFx).read;
-			}).pipe(
-				useGameFx({
-					config: configFn(outcome),
-				}),
-			),
-		);
-		expect(result.runtime.items).toHaveLength(1);
-		expect(result.runtime.currentSpace).toBe(
-			readSpaceInstanceIdFn({
-				spaceUid: "room-2",
+				f.startFn(901);
+				expect(
+					f
+						.stepFn()
+						.some(
+							({ type }) =>
+								type === "counter:changed" || type === "current-space:changed",
+						),
+				).toBe(false);
+				expect(f.engine.readCheckpointFn().state.items).toEqual(after.state.items);
+				f.startFn(902);
+				f.stepFn();
+				expect(f.engine.readCheckpointFn().state.currentPlaylistUid).toBe(U.quiet);
+				f.startFn(903);
+				f.stepFn();
+				expect(f.engine.readCheckpointFn().state.currentSpace).toBe(
+					after.state.spaces.find(({ creatingDef }) => creatingDef === U.remote)?.id,
+				);
+				expect(f.initial.state.items[0]?.counters?.[U.charge]?.value).toBe(8);
 			}),
-		);
-		expect(result.events).toContainEqual({
-			type: "item:disappeared",
-			space: origin.space,
-			itemId: "owner-live",
-			itemUid: "owner",
-			location: origin,
-		});
+		),
+	);
+});
+it("rolls navigation back with failed item placement, including repeated retries", async () => {
+	const first = tableFn([
+		counterChangeFn(5),
+		counterChangeFn(-10.25),
+		{
+			type: "playlist",
+			playlistUid: U.ambient,
+		},
+		spaceFn({
+			type: "space",
+			spaceUid: U.remote,
+		}),
+	]);
+	const outcome = OutcomeRollsSchema.parse({
+		type: "roll",
+		roll: readOutcomeRollsFn(first),
 	});
-
-	it("reports explicit removal while a later reset erases same-transaction Item output", () => {
-		const outcome = tableFn([
+	outcome.roll.push({
+		chance: 1,
+		outcome: [
 			{
 				type: "remove",
 			},
 			{
 				...itemOutcome,
+				quantity: {
+					min: 2,
+					max: 2,
+				},
 			},
+			spaceFn({
+				type: "space",
+				spaceUid: U.room2,
+			}),
+		],
+	});
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const f = yield* setupFx(configFn(outcome, 1, ownerCounters));
+				f.startFn();
+				const paid = f.engine.readCheckpointFn();
+				for (let attempt = 0; attempt < 2; attempt++) {
+					expect(f.stepFn()).toEqual([]);
+					const after = f.engine.readCheckpointFn();
+					expect(after.state.items).toEqual(f.initial.state.items);
+					expect(after.state.spaces).toEqual(f.initial.state.spaces);
+					expect(after.state.currentSpace).toBe(f.initial.state.currentSpace);
+					expect(after.state.currentPlaylistUid).toBeUndefined();
+					expect(after.state.jobs).toEqual(paid.state.jobs);
+				}
+			}),
+		),
+	);
+});
+it("uses the ordinary immediate Default start and completes Space from a non-current Board", async () => {
+	const config = configFn(
+		tableFn([
+			{
+				type: "playlist",
+				playlistUid: U.ambient,
+			},
+			spaceFn({
+				type: "space",
+				spaceUid: U.room2,
+			}),
+		]),
+	);
+	config.items[U.owner].production!.lines[0].runtimeMs = 100;
+	config.start.initialSpaceUids = [
+		U.home,
+		U.remote,
+	];
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const f = yield* setupFx(config);
+				expect(
+					f.engine.commandFn({
+						op: "item.activate",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							item: {
+								itemId: f.owner.id,
+								itemUid: U.owner,
+								location: f.owner.location,
+							},
+						},
+					}).outcome,
+				).toMatchObject({
+					kind: "ok",
+				});
+				const queued = f.engine.readCheckpointFn();
+				expect(queued.state.currentSpace).toBe(f.initial.state.currentSpace);
+				expect(queued.state.currentPlaylistUid).toBeUndefined();
+				expect(queued.state.jobs).toHaveLength(1);
+				const remote = queued.state.spaces.find(
+					({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.remote,
+				);
+				if (remote === undefined)
+					throw new Error("Settlement fixture lost its presented Board.");
+				expect(
+					f.engine.commandFn({
+						op: "studio.showSpace",
+						payload: {
+							space: remote.id,
+						},
+					}).outcome,
+				).toMatchObject({
+					kind: "ok",
+				});
+				const events = f.stepFn(),
+					after = f.engine.readCheckpointFn();
+				const target = after.state.spaces.find(
+					({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.room2,
+				);
+				if (target === undefined)
+					throw new Error("Settlement did not initialize its destination.");
+				expect(after.state).toMatchObject({
+					currentSpace: target.id,
+					currentPlaylistUid: U.ambient,
+					jobs: [],
+				});
+				expect(events.filter(({ type }) => type === "current-space:changed")).toEqual([
+					{
+						type: "current-space:changed",
+						previousSpace: remote.id,
+						currentSpace: target.id,
+					},
+				]);
+			}),
+		),
+	);
+});
+it("explicit Remove completes earned Production on a full Board without return capacity", async () => {
+	const config = configFn(
+		tableFn([
+			{
+				type: "playlist",
+				playlistUid: U.ambient,
+			},
+			{
+				type: "remove",
+			},
+			spaceFn({
+				type: "space",
+				spaceUid: U.room2,
+			}),
+		]),
+		2,
+	);
+	const home = config.spaces.find(({ uid }) => uid === U.home);
+	if (home === undefined) throw new Error("Remove fixture lost its home.");
+	home.board = [
+		{
+			itemUid: U.reward,
+			x: 1,
+			y: 0,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const f = yield* setupFx(config),
+					blocker = f.initial.state.items.find(({ itemUid }) => itemUid === U.reward);
+				if (blocker === undefined)
+					throw new Error("Remove fixture lost its independent blocker.");
+				f.startFn();
+				const events = f.stepFn(),
+					after = f.engine.readCheckpointFn();
+				expect(after.state.items).toEqual([
+					blocker,
+				]);
+				expect(after.state.jobs).toEqual([]);
+				expect(after.state.currentPlaylistUid).toBe(U.ambient);
+				expect(after.state.currentSpace).toBe(
+					after.state.spaces.find(({ creatingDef }) => creatingDef === U.room2)?.id,
+				);
+				expect(
+					events.some(({ type }) => type === "item:placed" || type === "job:aborted"),
+				).toBe(false);
+				expect(events.filter(({ type }) => type === "item:removed")).toMatchObject([
+					{
+						snapshot: {
+							id: f.owner.id,
+						},
+					},
+				]);
+			}),
+		),
+	);
+});
+it("explicit Remove uses the exact owner while later navigation keeps its captured origin", async () => {
+	const config = configFn(
+		tableFn([
+			{
+				type: "remove",
+			},
+			spaceFn({
+				type: "space",
+				spaceUid: U.room2,
+			}),
+		]),
+	);
+	const home = config.spaces.find(({ uid }) => uid === U.home);
+	if (home === undefined) throw new Error("Exact Remove fixture lost its home.");
+	home.board = [
+		{
+			itemUid: U.owner,
+			x: 1,
+			y: 0,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const f = yield* setupFx(config),
+					unrelated = f.initial.state.items[1];
+				f.startFn();
+				const events = f.stepFn(),
+					after = f.engine.readCheckpointFn();
+				expect(after.state.items).toEqual([
+					unrelated,
+				]);
+				expect(after.state.currentSpace).toBe(
+					after.state.spaces.find(({ creatingDef }) => creatingDef === U.room2)?.id,
+				);
+				expect(events).toContainEqual({
+					type: "item:disappeared",
+					space: f.owner.location.space,
+					itemId: f.owner.id,
+					itemUid: U.owner,
+					location: f.owner.location,
+				});
+			}),
+		),
+	);
+});
+it("reports explicit removal while a later reset erases same-transaction Item output", async () => {
+	const base = configFn(
+		tableFn([
+			{
+				type: "remove",
+			},
+			itemOutcome,
 			{
 				type: "space-reset",
-				spaceUid: "empty",
+				spaceUid: U.empty,
 			},
-		]);
-		const config = {
-			...configFn(outcome),
-			spaces: [
-				...configFn(outcome).spaces.filter(
-					(space) =>
-						![
-							"empty",
-						].includes(space.uid),
-				),
-				{
-					atmosphereUid: "atmosphere:default",
-					uid: "empty",
-					mask: [],
-					title: "Empty",
-					width: 3,
-					height: 1,
-					board: [],
-				},
-			],
-		};
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnOwnerFx();
-				yield* settleFx(outcome);
-				return yield* (yield* CommittedTransitionsFx).read;
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-		expect(result.runtime.items).toHaveLength(0);
-		expect(result.events.map((event) => event.type)).toContain("space:reset");
-		expect(result.events.map((event) => event.type)).toContain("item:disappeared");
-		expect(result.events.map((event) => event.type)).not.toContain("item:spawned");
-		expect(
-			result.events.some(
-				(event) => event.type === "item:removed" && event.snapshot.item.uid === "reward",
-			),
-		).toBe(false);
+		]),
+	);
+	const config = GameConfigSchema.parse({
+		...base,
+		spaces: [
+			...base.spaces.filter(({ uid }) => uid !== U.empty),
+			{
+				atmosphereUid: U.atmosphere,
+				uid: U.empty,
+				mask: [],
+				title: "Empty",
+				width: 3,
+				height: 1,
+				board: [],
+			},
+		],
 	});
-
-	it("does not publish a round-trip Space event or apply rejected Space outcomes", () => {
-		const outcome = tableFn([
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const f = yield* setupFx(config);
+				f.startFn();
+				const events = f.stepFn();
+				expect(f.engine.readCheckpointFn().state.items).toEqual([]);
+				expect(events.map(({ type }) => type)).toContain("space:reset");
+				expect(events.map(({ type }) => type)).toContain("item:disappeared");
+				expect(events.some(({ type }) => type === "item:spawned")).toBe(false);
+				for (const event of events.filter(({ type }) => type === "item:removed"))
+					expect(
+						z
+							.object({
+								snapshot: z.object({
+									itemUid: z.number(),
+								}),
+							})
+							.parse(event).snapshot.itemUid,
+					).not.toBe(U.reward);
+			}),
+		),
+	);
+});
+it("does not publish a round-trip Space event or apply rejected Space outcomes", async () => {
+	const config = configFn(
+		tableFn([
 			spaceFn({
 				type: "space",
-				spaceUid: "room-2",
+				spaceUid: U.room2,
 			}),
 			spaceFn({
 				type: "space",
-				spaceUid: "home",
+				spaceUid: U.home,
 			}),
 			{
-				type: "space",
-				space: {
+				...spaceFn({
 					type: "space",
-					spaceUid: "room-3",
-				},
-				available: "condition:reward",
-			},
-		]);
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnOwnerFx();
-				const rejected = yield* settleFx(
-					tableFn([
-						{
-							...spaceFn({
-								type: "space",
-								spaceUid: "room-3",
-							}),
-							available: "condition:nighttime",
-						},
-					]),
-				);
-				expect(rejected).toMatchObject({
-					type: "success",
-					effects: [],
-				});
-				yield* settleFx(outcome);
-				return yield* (yield* CommittedTransitionsFx).read;
-			}).pipe(
-				useGameFx({
-					config: configFn(outcome),
+					spaceUid: U.missingRoom3,
 				}),
-			),
-		);
-		expect(result.runtime.currentSpace).toBe(
-			readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-		);
-		expect(result.runtime.previousSpace).toBeUndefined();
-		expect(result.events.filter((event) => event.type === "current-space:changed")).toEqual([]);
+				available: U.ownerReward,
+			},
+		]),
+	);
+	const line = config.items[U.owner].production!.lines[0];
+	if (line === undefined) throw new Error("Roundtrip fixture lost its recipe.");
+	config.items[U.owner].production!.lines.push({
+		...line,
+		uid: 901,
+		outcome: tableFn([
+			{
+				...spaceFn({
+					type: "space",
+					spaceUid: U.missingRoom3,
+				}),
+				available: U.ownerNighttime,
+			},
+		]),
 	});
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const f = yield* setupFx(config);
+				f.startFn(901);
+				expect(f.stepFn().some(({ type }) => type === "current-space:changed")).toBe(false);
+				f.startFn();
+				const events = f.stepFn(),
+					after = f.engine.readCheckpointFn();
+				expect(after.state.currentSpace).toBe(f.initial.state.currentSpace);
+				expect(after.state.previousSpace).toBeUndefined();
+				expect(events.some(({ type }) => type === "current-space:changed")).toBe(false);
+				expect(
+					after.state.spaces.some(({ creatingDef }) => creatingDef === U.missingRoom3),
+				).toBe(false);
+			}),
+		),
+	);
 });

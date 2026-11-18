@@ -5,8 +5,8 @@ export const readGraphLogicIdFn = ({
 	uid,
 }: {
 	readonly kind: "ruleset" | "condition";
-	readonly ownerItemUid: string;
-	readonly uid: string;
+	readonly ownerItemUid: number;
+	readonly uid: number;
 }): string =>
 	`${kind}:${JSON.stringify([
 		ownerItemUid,

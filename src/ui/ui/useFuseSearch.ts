@@ -3,18 +3,18 @@ import { useMemo } from "react";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 
 export namespace useFuseSearch {
-	export interface Candidate<Identity extends string> {
+	export interface Candidate<Identity extends string | number> {
 		readonly identity: Identity;
-		readonly terms: readonly string[];
-		readonly identityTerms?: readonly string[];
-		readonly descriptionTerms?: readonly string[];
-		readonly keywordTerms?: readonly string[];
-		readonly relatedTerms?: readonly string[];
+		readonly terms: readonly (string | number)[];
+		readonly identityTerms?: readonly (string | number)[];
+		readonly descriptionTerms?: readonly (string | number)[];
+		readonly keywordTerms?: readonly (string | number)[];
+		readonly relatedTerms?: readonly (string | number)[];
 	}
 }
 
 /** Searches explicit authorized presentation terms while retaining a stable Fuse corpus by identity. */
-export const useFuseSearch = <Identity extends string>(
+export const useFuseSearch = <Identity extends string | number>(
 	candidates: readonly useFuseSearch.Candidate<Identity>[],
 	query: string,
 	searchFn?: (query: string) => readonly Identity[],

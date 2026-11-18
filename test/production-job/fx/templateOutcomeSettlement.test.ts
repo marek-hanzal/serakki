@@ -1,19 +1,15 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { useGameFx } from "~test/support/useGameFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-
-it("commits a production template reset and discards the paid Job and all Board stock", () => {
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+it("commits a production template reset and discards the paid Job and all Board stock", async () => {
 	const config = createJobTestConfig();
 	config.spaces = [
 		...config.spaces,
 		{
-			atmosphereUid: "atmosphere:default",
-			uid: "empty",
+			atmosphereUid: U.atmosphere,
+			uid: 201,
 			mask: [],
 			title: "Empty",
 			width: 2,
@@ -21,7 +17,7 @@ it("commits a production template reset and discards the paid Job and all Board 
 			board: [],
 		},
 	];
-	config.items.forge!.production!.lines[0]!.outcome = {
+	config.items[U.forge]!.production!.lines[0]!.outcome = {
 		type: "roll-set",
 		sets: [
 			{
@@ -33,7 +29,7 @@ it("commits a production template reset and discards the paid Job and all Board 
 						outcome: [
 							{
 								type: "space-reset",
-								spaceUid: "empty",
+								spaceUid: 201,
 							},
 						],
 					},
@@ -41,28 +37,84 @@ it("commits a production template reset and discards the paid Job and all Board 
 			},
 		],
 	};
-	Effect.runSync(
-		Effect.gen(function* () {
-			const owner = yield* prepareJobLineFx();
-			yield* startLineFx({
-				ownerItemId: owner.id,
-				productionUid: "line:forge:run",
-			});
-			expect((yield* readRuntimeFx()).jobs).toHaveLength(1);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 5000,
-			});
-			const runtime = yield* readRuntimeFx();
-			expect(runtime.items).toEqual([]);
-			expect(runtime.jobs).toEqual([]);
-			expect(runtime.spaceUidByInstance).toEqual({
-				[readSpaceInstanceIdFn({
-					spaceUid: "home",
-				})]: "empty",
-			});
-		}).pipe(
-			useGameFx({
-				config,
+	const home = config.spaces.find(({ uid }) => uid === U.home);
+	if (home === undefined) throw new Error("Paid reset fixture lost its home.");
+	home.board = [
+		{
+			itemUid: U.forge,
+			x: 0,
+			y: 0,
+		},
+		...Array.from(
+			{
+				length: 6,
+			},
+			(_, index) => ({
+				itemUid: U.water,
+				x: 1 + (index % 3),
+				y: Math.floor(index / 3),
+			}),
+		),
+		{
+			itemUid: U.tool,
+			x: 4,
+			y: 1,
+		},
+		{
+			itemUid: U.tool,
+			x: 0,
+			y: 1,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(config),
+				});
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const owner = engine
+					.readCheckpointFn()
+					.state.items.find(({ itemUid }) => itemUid === U.forge);
+				if (owner === undefined) throw new Error("Paid reset fixture lost its owner.");
+				expect(
+					engine.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: owner.id,
+							productionUid: U.line,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(engine.readCheckpointFn().state.jobs).toHaveLength(1);
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 50,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(engine.readCheckpointFn().state).toMatchObject({
+					items: [],
+					jobs: [],
+					spaces: [
+						{
+							id: owner.location.space,
+							ownerId: 0,
+							creatingDef: U.home,
+							activeDef: 201,
+						},
+					],
+				});
 			}),
 		),
 	);

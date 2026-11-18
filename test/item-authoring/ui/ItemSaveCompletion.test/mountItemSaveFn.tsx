@@ -14,9 +14,13 @@ import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { projectCommitFn } from "~/project-authoring/fn/projectCommitFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
-import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
+import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
+import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 
 export const mountItemSaveFn = async () => {
+	const itemUid = 0xf0000001;
 	let current: ReturnType<typeof useFormSession> | undefined;
 	const Probe = () => {
 		const session = useFormSession();
@@ -33,19 +37,18 @@ export const mountItemSaveFn = async () => {
 		if (itemUid === undefined) throw new Error("Missing routed Item.");
 		return (
 			<Form
-				uid={itemUid}
+				uid={IdKeySchema.parse(itemUid)}
 				sectionId={readSectionIdFn(sectionId, "form")}
 				create={search.create}
 				defaultTitle={search.defaultTitle}
-				resourceUid={search.resourceUid}
+				resourceUid={IdSchema.safeParse(search.resourceUid).data}
 			>
 				<Probe />
 			</Form>
 		);
 	};
 	const f = await createFixtureFn({
-		initialPath:
-			"/desktop/studio/view-a/items/new-item/form/artwork?create=true&defaultTitle=Created&resourceUid=item-water",
+		initialPath: `/desktop/studio/view-a/items/${itemUid}/form/artwork?create=true&defaultTitle=Created&resourceUid=${StudioTestUids.waterArtwork}`,
 		formViewFn: () => <FormView />,
 	});
 	const readProjectFn = (projectId = "view-a") => {
@@ -53,7 +56,7 @@ export const mountItemSaveFn = async () => {
 		if (project === undefined) throw new Error("Missing project.");
 		return project;
 	};
-	const writeFn = vi.fn(async (request: TestStudioProjectTransport.UpsertItemRequest) => {
+	const writeFn = vi.fn(async (request: ProjectRepository.UpsertItemProps) => {
 		const project = readProjectFn(request.projectId);
 		const item = ItemSchema.parse(request.item);
 		return {
@@ -92,6 +95,7 @@ export const mountItemSaveFn = async () => {
 	let saving: Promise<boolean> | undefined;
 	return {
 		...f,
+		itemUid,
 		writeFn,
 		publishingFn,
 		readSessionFn,

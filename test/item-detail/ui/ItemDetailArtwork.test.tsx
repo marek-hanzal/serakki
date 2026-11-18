@@ -57,16 +57,16 @@ it("publishes only the current target and Material when a previous face finishes
 	const newPixels = Effect.runSync(Deferred.make<MediaUrl>());
 	const owner: createItemDetailArtworkFx.Owner = {
 		readFx: vi.fn((itemUid, material) =>
-			Deferred.await(
-				itemUid === "old" && material === undefined ? oldPixels : newPixels,
-			).pipe(Effect.uninterruptible),
+			Deferred.await(itemUid === 101 && material === undefined ? oldPixels : newPixels).pipe(
+				Effect.uninterruptible,
+			),
 		),
 		closeFx: Effect.void,
 	};
 	const host = document.createElement("div");
 	const root = createRoot(host);
 	roots.push(root);
-	const renderFn = (itemUid: string, material?: ArtworkMaterial) =>
+	const renderFn = (itemUid: number, material?: ArtworkMaterial) =>
 		act(async () =>
 			root.render(
 				<ItemDetailArtworkContext value={owner}>
@@ -78,13 +78,13 @@ it("publishes only the current target and Material when a previous face finishes
 				</ItemDetailArtworkContext>,
 			),
 		);
-	await renderFn("old");
+	await renderFn(101);
 	const selected: ArtworkMaterial = {
-		definition: createTestMaterial("new", "new"),
+		definition: createTestMaterial(501, 502),
 		albedo: "new",
 	};
-	await renderFn("old", selected);
-	await renderFn("old", {
+	await renderFn(101, selected);
+	await renderFn(101, {
 		...selected,
 	});
 	expect(owner.readFx).toHaveBeenCalledTimes(2);
@@ -92,7 +92,7 @@ it("publishes only the current target and Material when a previous face finishes
 		await Effect.runPromise(Deferred.succeed(newPixels, "new-pixels"));
 	});
 	expect(host.querySelector("[data-source]")?.getAttribute("data-source")).toBe("new-pixels");
-	await renderFn("new");
+	await renderFn(102);
 	expect(host.querySelector("[data-source]")?.getAttribute("data-source")).toBe("new-pixels");
 	await act(async () => {
 		await Effect.runPromise(Deferred.succeed(oldPixels, "old-pixels"));

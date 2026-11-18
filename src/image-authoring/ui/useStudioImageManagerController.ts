@@ -1,3 +1,4 @@
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { type ChangeEventHandler, type RefObject, useMemo } from "react";
 
@@ -27,7 +28,7 @@ export namespace useStudioImageManagerController {
 		readonly onFilesChangeFn: ChangeEventHandler<HTMLInputElement>;
 		readonly openImportFn: () => void;
 		readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
-		readonly usedResourceUids: ReadonlySet<string>;
+		readonly usedResourceUids: ReadonlySet<IdSchema.Type>;
 	}
 }
 

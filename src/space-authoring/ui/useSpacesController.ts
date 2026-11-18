@@ -13,9 +13,9 @@ export namespace useSpacesController {
 		readonly filter: "all" | "unused";
 		readonly spaces: readonly SpaceSchema.Type[];
 		readonly spaceCount: number;
-		readonly copyPendingUid: string | undefined;
+		readonly copyPendingUid: number | undefined;
 		readonly copyError: string | undefined;
-		readonly copyFn: (spaceUid: string) => Promise<void>;
+		readonly copyFn: (spaceUid: number) => Promise<void>;
 		readonly changeQueryFn: (query: string) => void;
 		readonly changeFilterFn: (filter: "all" | "unused") => void;
 	}
@@ -55,7 +55,7 @@ export const useSpacesController = (): useSpacesController.Output => {
 						(a, b) =>
 							a.title.localeCompare(b.title, undefined, {
 								sensitivity: "base",
-							}) || a.uid.localeCompare(b.uid),
+							}) || a.uid - b.uid,
 					)
 					.map((space) => ({
 						value: space,

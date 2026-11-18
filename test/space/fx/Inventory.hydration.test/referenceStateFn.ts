@@ -1,67 +1,43 @@
-import type { InventoryIssueSchema } from "~/space/schema/InventoryIssueSchema";
-import { inventoryTestConfigFn, inventoryStateFn } from "~test/space/support/inventoryTestConfig";
+import {
+	inventoryTestConfigFn,
+	inventoryStateFn,
+	InventoryTestUids as U,
+} from "~test/space/support/inventoryTestConfig";
 
 export const referenceNames = [
 	"currentSpace",
 	"previousSpace",
-	"spaceUidByInstance",
+	"spaces",
 	"board",
 ] as const;
-const originFn = (space: string, x: number) => ({
+const originFn = (space: number, x: number) => ({
 	space,
 	position: {
 		x,
 		y: 0,
 	},
 });
-export const referenceStateFn = (reference: (typeof referenceNames)[number], space: string) => {
-	const config = inventoryTestConfigFn();
-	const state = inventoryStateFn();
-	let path: InventoryIssueSchema.Type["path"];
-	let itemId: string | undefined;
-	// biome-ignore lint/plugin/no-switch: These exact persisted references have independently observable admission paths.
-	switch (reference) {
-		case "currentSpace":
-			state.currentSpace = space;
-			path = [
-				"currentSpace",
-			];
-			break;
-		case "previousSpace":
-			state.previousSpace = space;
-			path = [
-				"previousSpace",
-			];
-			break;
-		case "spaceUidByInstance":
-			state.spaceUidByInstance[space] = "room";
-			path = [
-				"spaceUidByInstance",
-				space,
-			];
-			break;
-		case "board":
-			state.items[0]!.location = originFn(space, 0);
-			path = [
-				"items",
-				0,
-				"location",
-				"space",
-			];
-			itemId = "first";
-			break;
-	}
+export const referenceStateFn = (reference: (typeof referenceNames)[number], space: number) => {
+	const config = inventoryTestConfigFn(),
+		state = inventoryStateFn();
+	if (reference === "currentSpace") state.currentSpace = space;
+	if (reference === "previousSpace") state.previousSpace = space;
+	if (reference === "spaces")
+		state.spaces.push({
+			id: space,
+			ownerId: 9,
+			creatingDef: U.room,
+			activeDef: U.room,
+		});
+	if (reference === "board") state.items[0]!.location = originFn(space, 0);
 	return {
 		state,
 		config,
-		path,
-		itemId,
 	};
 };
-
-export const reservedStateFn = (space: string) => {
-	const config = inventoryTestConfigFn();
-	const state = inventoryStateFn();
+export const reservedStateFn = (space: number) => {
+	const config = inventoryTestConfigFn(),
+		state = inventoryStateFn();
 	state.currentSpace = space;
 	state.previousSpace = space;
 	state.items.forEach((item, index) => {

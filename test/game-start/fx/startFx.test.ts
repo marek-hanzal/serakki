@@ -1,244 +1,250 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { Effect } from "effect";
+import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { readBoardGeometryFn } from "~/game-runtime/fn/readBoardGeometryFn";
-import { Deferred, Effect, Fiber, Result } from "effect";
-import { describe, expect, it } from "vitest";
-
-import { useGameFx } from "~test/support/useGameFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { startTestConfig } from "~test/game-start/support/startTestConfig";
-import { startFx } from "~/game-start/fx/startFx";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { startTestConfig, StartTestUids as U } from "~test/game-start/support/startTestConfig";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 
-describe("startFx", () => {
-	it("initializes separate named Spaces with independent item identities and dimensions", () => {
-		const config = GameConfigSchema.parse({
-			...startTestConfig,
-			spaces: [
-				"start",
-				"logs",
-			].map((uid) => ({
-				atmosphereUid: "atmosphere:default",
-				uid,
-				title: uid,
+it("initializes separate named Spaces with independent item identities and dimensions", async () => {
+	const config = GameConfigSchema.parse({
+		...startTestConfig,
+		spaces: [
+			U.start,
+			U.logs,
+		].map((uid) => ({
+			uid,
+			title: "Room",
+			atmosphereUid: U.atmosphere,
+			width: 2,
+			height: 1,
+			board: [
+				{
+					itemUid: U.log,
+					x: 0,
+					y: 0,
+				},
+			],
+		})),
+		start: {
+			time: 360,
+			currentSpaceUid: U.start,
+			initialSpaceUids: [
+				U.start,
+				U.logs,
+			],
+		},
+	});
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const fixture = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(config),
+				});
+				expect(
+					fixture.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const state = fixture.readCheckpointFn().state;
+				expect(state.items).toHaveLength(2);
+				expect(state.time).toBe(360);
+				expect(new Set(state.items.map(({ id }) => id)).size).toBe(2);
+				expect(state.spaces).toEqual(
+					[
+						U.start,
+						U.logs,
+					].map((uid, index) => ({
+						id: state.items[index]!.location.space,
+						ownerId: 0,
+						creatingDef: uid,
+						activeDef: uid,
+					})),
+				);
+				expect(state.items.map(({ location }) => location.position)).toEqual([
+					{
+						x: 0,
+						y: 0,
+					},
+					{
+						x: 0,
+						y: 0,
+					},
+				]);
+				for (const room of state.spaces) {
+					expect(
+						fixture.commandFn({
+							op: "cheat.spawnItem",
+							payload: {
+								itemUid: U.log,
+								origin: {
+									space: room.id,
+									position: {
+										x: 1,
+										y: 0,
+									},
+								},
+							},
+						}).outcome.kind,
+					).toBe("ok");
+					expect(
+						fixture.commandFn({
+							op: "cheat.spawnItem",
+							payload: {
+								itemUid: U.log,
+								origin: {
+									space: room.id,
+									position: {
+										x: 2,
+										y: 0,
+									},
+								},
+							},
+						}).outcome.kind,
+					).toBe("error");
+				}
+			}),
+		),
+	);
+});
+it("rejects an already populated runtime without changing it", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const fixture = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(startTestConfig),
+				});
+				fixture.commandFn({
+					op: "game.start",
+					payload: {},
+				});
+				expect(
+					fixture.commandFn({
+						op: "cheat.spawnItem",
+						payload: {
+							itemUid: U.tree,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const before = fixture.readCheckpointFn();
+				const reply = fixture.commandFn({
+					op: "game.start",
+					payload: {},
+				});
+				expect(reply.outcome).toEqual({
+					kind: "error",
+					error: {
+						code: EngineErrorCode.RuntimeNotEmptyError,
+						itemCount: 2,
+					},
+				});
+				expect(reply.events).toEqual([]);
+				expect(fixture.readCheckpointFn()).toEqual(before);
+			}),
+		),
+	);
+});
+it("rolls back the complete start when an initial Space item cannot resolve", async () => {
+	const config = GameConfigSchema.parse({
+		...startTestConfig,
+		spaces: [
+			{
+				uid: U.missingSpace,
+				title: "Missing",
+				atmosphereUid: U.atmosphere,
 				width: 2,
 				height: 1,
 				board: [
 					{
-						itemUid: "log",
+						itemUid: U.tree,
 						x: 0,
 						y: 0,
 					},
-				],
-			})),
-			start: {
-				time: 360,
-				currentSpaceUid: "start",
-				initialSpaceUids: [
-					"start",
-					"logs",
+					{
+						itemUid: U.missingItem,
+						x: 1,
+						y: 0,
+					},
 				],
 			},
-		});
-		const runtime = Effect.runSync(
-			startFx().pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-
-		expect(runtime.items).toHaveLength(2);
-		expect(runtime.time).toBe(360);
-		expect(runtime.items.map((item) => item.location)).toEqual([
-			{
-				space: readSpaceInstanceIdFn({
-					spaceUid: "start",
-				}),
-				position: {
-					x: 0,
-					y: 0,
-				},
-			},
-			{
-				space: readSpaceInstanceIdFn({
-					spaceUid: "logs",
-				}),
-				position: {
-					x: 0,
-					y: 0,
-				},
-			},
-		]);
-		expect(new Set(runtime.items.map((item) => item.id)).size).toBe(2);
-		expect(runtime.spaceUidByInstance).toEqual({
-			[readSpaceInstanceIdFn({
-				spaceUid: "start",
-			})]: "start",
-			[readSpaceInstanceIdFn({
-				spaceUid: "logs",
-			})]: "logs",
-		});
-		for (const space of [
-			readSpaceInstanceIdFn({
-				spaceUid: "start",
-			}),
-			readSpaceInstanceIdFn({
-				spaceUid: "logs",
-			}),
-		]) {
-			expect(
-				readBoardGeometryFn({
-					config: prepareGameConfigFn(config),
-					runtime,
-					space,
-				}),
-			).toMatchObject({
-				mask: [],
-				width: 2,
-				height: 1,
-			});
-		}
+		],
+		start: {
+			time: 720,
+			currentSpaceUid: U.missingSpace,
+			initialSpaceUids: [
+				U.missingSpace,
+			],
+		},
 	});
-
-	it("rejects an already populated runtime without changing it", () => {
-		const result = Effect.runSync(
+	await Effect.runPromise(
+		Effect.scoped(
 			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: "runtime:existing",
-					itemUid: "tree",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "start",
-						}),
-						position: {
-							x: 0,
-							y: 0,
-						},
+				const fixture = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(config),
+				});
+				const before = fixture.readCheckpointFn();
+				const reply = fixture.commandFn({
+					op: "game.start",
+					payload: {},
+				});
+				expect(reply.outcome).toEqual({
+					kind: "error",
+					error: {
+						code: EngineErrorCode.ItemNotFoundError,
+						itemUid: U.missingItem,
 					},
 				});
-				const before = yield* readRuntimeFx();
-				const started = yield* Effect.result(startFx());
-				const after = yield* readRuntimeFx();
-
-				return {
-					after,
-					before,
-					started,
-				};
-			}).pipe(
-				useGameFx({
-					config: startTestConfig,
-				}),
-			),
-		);
-
-		expect(Result.isFailure(result.started)).toBe(true);
-		if (Result.isFailure(result.started)) {
-			expect(result.started.failure).toMatchObject({
-				_tag: "RuntimeNotEmptyError",
-				itemCount: 2,
-			});
-		}
-		expect(result.after).toBe(result.before);
-	});
-
-	it("rolls back the complete start when an initial Space item cannot resolve", () => {
-		const config = GameConfigSchema.parse({
-			...startTestConfig,
-			spaces: [
-				{
-					atmosphereUid: "atmosphere:default",
-					uid: "missing",
-					title: "Missing",
-					width: 2,
-					height: 1,
-					board: [
-						{
-							itemUid: "tree",
-							x: 0,
-							y: 0,
-						},
-						{
-							itemUid: "missing",
-							x: 1,
-							y: 0,
-						},
-					],
-				},
-			],
-			start: {
-				time: 720,
-				currentSpaceUid: "missing",
-				initialSpaceUids: [
-					"missing",
-				],
-			},
-		});
-		const result = Effect.runSync(
+				expect(reply.events).toEqual([]);
+				const after = fixture.readCheckpointFn();
+				expect(after.state).toEqual(before.state);
+				expect(after.sequence).toBe(before.sequence);
+				expect(after.random).toEqual(before.random);
+				expect(after.identityCursor).toBe(before.identityCursor + 4);
+			}),
+		),
+	);
+});
+it("serializes concurrent start attempts against one empty runtime", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
 			Effect.gen(function* () {
-				const transitions = yield* CommittedTransitionsFx;
-				const before = yield* transitions.read;
-				const started = yield* Effect.result(startFx());
-
-				return {
-					before,
-					after: yield* transitions.read,
-					started,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-
-		expect(Result.isFailure(result.started)).toBe(true);
-		expect(result.after).toBe(result.before);
-	});
-
-	it("serializes concurrent start attempts against one empty runtime", async () => {
-		const result = await Effect.runPromise(
-			Effect.gen(function* () {
-				const firstEntered = yield* Deferred.make<void>();
-				const releaseFirst = yield* Deferred.make<void>();
-				const identityFx = yield* RuntimeIdentityFx;
-				const first = yield* Effect.result(startFx()).pipe(
-					Effect.provideService(
-						RuntimeIdentityFx,
-						Deferred.succeed(firstEntered, undefined).pipe(
-							Effect.andThen(Deferred.await(releaseFirst)),
-							Effect.andThen(identityFx),
+				const fixture = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(startTestConfig),
+				});
+				const attempts = yield* Effect.all(
+					[
+						0,
+						1,
+					].map(() =>
+						Effect.sync(() =>
+							fixture.commandFn({
+								op: "game.start",
+								payload: {},
+							}),
 						),
 					),
-					Effect.forkChild,
+					{
+						concurrency: "unbounded",
+					},
 				);
-				yield* Deferred.await(firstEntered);
-				const second = yield* Effect.result(startFx()).pipe(Effect.forkChild);
-				yield* Effect.yieldNow;
-				yield* Deferred.succeed(releaseFirst, undefined);
-				const attempts = [
-					yield* Fiber.join(first),
-					yield* Fiber.join(second),
-				];
-				const runtime = yield* readRuntimeFx();
-
-				return {
-					attempts,
-					runtime,
-				};
-			}).pipe(
-				useGameFx({
-					config: startTestConfig,
-				}),
-			),
-		);
-
-		expect(result.attempts.filter(Result.isSuccess)).toHaveLength(1);
-		expect(result.attempts.filter(Result.isFailure)).toHaveLength(1);
-		expect(result.runtime.items).toHaveLength(1);
-	});
+				expect(attempts.filter(({ outcome }) => outcome.kind === "ok")).toHaveLength(1);
+				expect(
+					attempts
+						.filter(({ outcome }) => outcome.kind === "error")
+						.map(({ outcome }) => outcome),
+				).toEqual([
+					{
+						kind: "error",
+						error: {
+							code: EngineErrorCode.RuntimeNotEmptyError,
+							itemCount: 1,
+						},
+					},
+				]);
+				expect(fixture.readCheckpointFn().state.items).toHaveLength(1);
+				expect(fixture.readCheckpointFn().sequence).toBe(1);
+			}),
+		),
+	);
 });

@@ -1,19 +1,27 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import { Cause, Effect, Exit } from "effect";
 import { describe, expect, it, vi } from "vitest";
-
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
 import { createDragActor } from "~test/tile-interaction/fx/MainDragController.test/actors";
+const ActorIds = {
+	first: 10022,
+	second: 10023,
+	exiting: 10074,
+	retained: 10075,
+	a: 10019,
+	b: 10020,
+	duplicate: 10076,
+	old: 10077,
+	next: 10078,
+};
 
-const board = (
-	x: number,
-	y: number,
-	space = readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
-) =>
+const SurfaceIds = {
+	home: 9001,
+	remote: 9002,
+};
+
+const board = (x: number, y: number, space = SurfaceIds.home) =>
 	({
 		space,
 		position: {
@@ -24,33 +32,65 @@ const board = (
 
 const otherBoard = (x: number) =>
 	({
-		space: readSpaceInstanceIdFn({
-			spaceUid: "remote",
-		}),
+		space: SurfaceIds.remote,
 		position: {
 			x,
 			y: 0,
 		},
 	}) as const;
 
-const item = (id: string, location: TileActorItem["location"]): TileActorItem => ({
+const item = (
+	id: number,
+	location: TileActorItem["location"],
+	material: TileActorItem["material"],
+): TileActorItem => ({
 	id,
-	itemUid: id,
+	itemUid: 501,
 
 	location,
 
 	shortcutAvailable: false,
 	running: false,
 	artworkScale: 0.8,
-	material: createTestArtworkMaterial(`resource:${id}`),
+	material,
 });
 
 describe("main canonical occupancy", () => {
 	it("destroys every retained actor and clears occupancy after native destruction fails", () => {
 		const store = Effect.runSync(createMainActorStoreFx());
-		const first = createDragActor(item("runtime:first", board(0, 0)));
-		const second = createDragActor(item("runtime:second", board(1, 0)));
-		const exiting = createDragActor(item("runtime:exiting", board(2, 0)));
+		const first = createDragActor(
+			item(
+				ActorIds.first,
+				board(0, 0),
+				createTestArtworkMaterial({
+					materialUid: 301,
+					artworkUid: 302,
+					albedo: "resource:runtime:first",
+				}),
+			),
+		);
+		const second = createDragActor(
+			item(
+				ActorIds.second,
+				board(1, 0),
+				createTestArtworkMaterial({
+					materialUid: 303,
+					artworkUid: 304,
+					albedo: "resource:runtime:second",
+				}),
+			),
+		);
+		const exiting = createDragActor(
+			item(
+				ActorIds.exiting,
+				board(2, 0),
+				createTestArtworkMaterial({
+					materialUid: 305,
+					artworkUid: 306,
+					albedo: "resource:runtime:exiting",
+				}),
+			),
+		);
 		const failure = new Error("native actor destruction failed");
 		const destroyFirst = vi
 			.spyOn(first.progressBar.geometry, "dispose")
@@ -94,7 +134,15 @@ describe("main canonical occupancy", () => {
 
 	it("rejects impossible duplicate occupancy without publishing a partial replacement", () => {
 		const store = Effect.runSync(createMainActorStoreFx());
-		const retained = item("runtime:retained", board(0, 0));
+		const retained = item(
+			ActorIds.retained,
+			board(0, 0),
+			createTestArtworkMaterial({
+				materialUid: 307,
+				artworkUid: 308,
+				albedo: "resource:runtime:retained",
+			}),
+		);
 		Effect.runSync(
 			store.replaceCanonicalItemsFx([
 				retained,
@@ -104,8 +152,24 @@ describe("main canonical occupancy", () => {
 		const replacement = Effect.runSync(
 			Effect.exit(
 				store.replaceCanonicalItemsFx([
-					item("runtime:a", board(1, 0)),
-					item("runtime:b", board(1, 0)),
+					item(
+						ActorIds.a,
+						board(1, 0),
+						createTestArtworkMaterial({
+							materialUid: 309,
+							artworkUid: 310,
+							albedo: "resource:runtime:a",
+						}),
+					),
+					item(
+						ActorIds.b,
+						board(1, 0),
+						createTestArtworkMaterial({
+							materialUid: 311,
+							artworkUid: 312,
+							albedo: "resource:runtime:b",
+						}),
+					),
 				]),
 			),
 		);
@@ -120,8 +184,24 @@ describe("main canonical occupancy", () => {
 		const duplicateIdentity = Effect.runSync(
 			Effect.exit(
 				store.replaceCanonicalItemsFx([
-					item("runtime:duplicate", board(1, 0)),
-					item("runtime:duplicate", otherBoard(1)),
+					item(
+						ActorIds.duplicate,
+						board(1, 0),
+						createTestArtworkMaterial({
+							materialUid: 313,
+							artworkUid: 314,
+							albedo: "resource:runtime:duplicate",
+						}),
+					),
+					item(
+						ActorIds.duplicate,
+						otherBoard(1),
+						createTestArtworkMaterial({
+							materialUid: 313,
+							artworkUid: 314,
+							albedo: "resource:runtime:duplicate",
+						}),
+					),
 				]),
 			),
 		);
@@ -134,24 +214,22 @@ describe("main canonical occupancy", () => {
 	it("clears old-space and teardown occupancy with the canonical projection", () => {
 		const store = Effect.runSync(createMainActorStoreFx());
 		const oldSpace = item(
-			"runtime:old",
-			board(
-				0,
-				0,
-				readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-			),
+			ActorIds.old,
+			board(0, 0, SurfaceIds.home),
+			createTestArtworkMaterial({
+				materialUid: 315,
+				artworkUid: 316,
+				albedo: "resource:runtime:old",
+			}),
 		);
 		const nextSpace = item(
-			"runtime:next",
-			board(
-				0,
-				0,
-				readSpaceInstanceIdFn({
-					spaceUid: "remote",
-				}),
-			),
+			ActorIds.next,
+			board(0, 0, SurfaceIds.remote),
+			createTestArtworkMaterial({
+				materialUid: 317,
+				artworkUid: 318,
+				albedo: "resource:runtime:next",
+			}),
 		);
 		Effect.runSync(
 			store.replaceCanonicalItemsFx([

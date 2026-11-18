@@ -96,7 +96,11 @@ it("pauses the exact Board under a blocking shell while refusing resume and a re
 	document.body.append(container);
 	const root = createRoot(container);
 	const registrations = vi.spyOn(HTMLElement.prototype, "addEventListener");
+	const stopBoardFn = state.resource.game.observeBoardFn();
 	try {
+		await vi.waitFor(() => expect(state.resource.game.getViewFn().view.board).not.toBeNull());
+		const board = state.resource.game.getViewFn().view.board;
+		if (board === null) throw new Error("Missing published Board.");
 		await act(async () => {
 			root.render(
 				<RegistryContext value={registry}>
@@ -109,6 +113,9 @@ it("pauses the exact Board under a blocking shell while refusing resume and a re
 		});
 		const node = container.querySelector('[data-ui="StudioBoardPlayback"]');
 		if (!node) throw new Error("Missing playback bridge.");
+		expect(board.space).not.toBe(board.spaceUid);
+		expect(node.getAttribute("data-ui-space")).toBe(String(board.space));
+		expect(node.getAttribute("data-ui-space-uid")).toBe(String(board.spaceUid));
 		const retained = registrations.mock.calls.find(
 			([type]) => type === StudioPlaybackEvent,
 		)?.[1];
@@ -151,6 +158,7 @@ it("pauses the exact Board under a blocking shell while refusing resume and a re
 		expect(SubscriptionRef.getUnsafe(owner.manualMode)).toBe(true);
 	} finally {
 		await act(async () => root.unmount());
+		stopBoardFn();
 		registrations.mockRestore();
 		container.remove();
 		registry.dispose();

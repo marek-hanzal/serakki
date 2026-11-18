@@ -1,3 +1,4 @@
+import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 // @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
@@ -194,6 +195,9 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 });
 
 import { useStudioVisualEditController } from "~/resource-authoring/ui/useStudioVisualEditController";
+const Uids = {
+	other: 6013,
+};
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -241,7 +245,11 @@ const mountStudio = async () => {
 	});
 	registries.push(registry);
 	let controller!: useStudioVisualEditController.Output;
-	const Probe = ({ resourceUid = "item-water" }: { readonly resourceUid?: string }) => {
+	const Probe = ({
+		resourceUid = StudioTestUids.waterArtwork,
+	}: {
+		readonly resourceUid?: number;
+	}) => {
 		controller = useStudioVisualEditController({
 			type: "artwork",
 			filter: "all",
@@ -267,7 +275,7 @@ const mountStudio = async () => {
 	);
 	return {
 		read: () => controller,
-		rerender: (resourceUid = "item-water") =>
+		rerender: (resourceUid: number = StudioTestUids.waterArtwork) =>
 			root.render(
 				createElement(
 					RegistryContext.Provider,
@@ -315,12 +323,12 @@ it("keeps an admitted title edit fixed while preserving identity", async () => {
 		finish();
 		expect(await saving).toBe(true);
 	});
-	expect(projectFn().resources.some(({ uid }) => uid === "item-water")).toBe(true);
+	expect(projectFn().resources.some(({ uid }) => uid === StudioTestUids.waterArtwork)).toBe(true);
 	expect(state.navigate).toHaveBeenCalledWith(
 		expect.objectContaining({
 			params: {
 				projectId: "project",
-				resourceUid: "item-water",
+				resourceUid: StudioTestUids.waterArtwork,
 			},
 		}),
 	);
@@ -393,7 +401,7 @@ it("retires a departed resource draft instead of carrying or resurrecting it thr
 		resources: [
 			...current.resources,
 			{
-				uid: "other",
+				uid: Uids.other,
 				title: "Other artwork",
 				type: "artwork",
 				version: "1",
@@ -401,7 +409,7 @@ it("retires a departed resource draft instead of carrying or resurrecting it thr
 			},
 		],
 	};
-	await act(async () => studio.rerender("other"));
+	await act(async () => studio.rerender(Uids.other));
 	expect(studio.read().title).toBe("Other artwork");
 	expect(studio.read().file).toBeUndefined();
 	expect(studio.read().dirty).toBe(false);

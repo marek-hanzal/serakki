@@ -6,7 +6,10 @@ import { readGameSourceFilesFx } from "~/game-config-compiler/fx/readGameSourceF
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { writeTestGameProjectFx } from "~test/game-directory-support/fx/writeTestGameProjectFx";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestPayload,
+	StudioTestUids as U,
+} from "~test/project-authoring/support/studioTestPayload";
 
 describe("readGameSourceFilesFx", () => {
 	it.effect("admits 64-cell axes and rejects oversized fallback and Space snapshots", () =>
@@ -26,9 +29,9 @@ describe("readGameSourceFilesFx", () => {
 				},
 				spaces: [
 					{
-						atmosphereUid: "atmosphere:default",
+						atmosphereUid: U.atmosphere,
 						mask: [],
-						uid: "initial",
+						uid: U.initial,
 						title: "Initial",
 						width: 64,
 						height: 64,
@@ -93,14 +96,14 @@ describe("readGameSourceFilesFx", () => {
 					JSON.parse(yield* fileSystem.readFileString(projectPath)),
 				);
 				project.resources.push({
-					uid: "missing",
+					uid: 999_991,
 					type: "music",
 					title: "Missing music",
 				});
 				yield* fileSystem.writeFileString(projectPath, JSON.stringify(project));
-				yield* fileSystem.remove(path.join(input, "image", "hero.pack.avif"));
+				yield* fileSystem.remove(path.join(input, "image", `${U.hero}.pack.avif`));
 				yield* fileSystem.writeFileString(
-					path.join(input, "image", "unlisted.avif"),
+					path.join(input, "image", "999992.avif"),
 					"opaque",
 				);
 				const result = yield* readGameSourceFilesFx({
@@ -117,16 +120,17 @@ describe("readGameSourceFilesFx", () => {
 				);
 				expect(result.source?.path).toBe(projectPath);
 				expect(result.project?.revision).toBe(0);
-				expect(result.resources.some(({ uid }) => uid === "unlisted")).toBe(false);
+				expect(result.resources.some(({ uid }) => uid === 999_992)).toBe(false);
 				expect(result.diagnostics).toEqual([
 					expect.objectContaining({
 						source: projectPath,
 						issueCode: "resource-body-missing",
-						message: expect.stringContaining("hero.pack.avif"),
+						message: expect.stringContaining(`${U.hero}.pack.avif`),
 					}),
 					expect.objectContaining({
 						source: projectPath,
 						issueCode: "resource-body-missing",
+						message: expect.stringContaining("999991.ogg"),
 					}),
 				]);
 			}).pipe(Effect.provide(NodeServices.layer)),

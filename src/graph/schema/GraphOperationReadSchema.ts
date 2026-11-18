@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 
 export const GraphOperationReadSchema = z
 	.object({
 		revision: z.number().int().nonnegative(),
-		snapshotId: IdSchema,
+		snapshotId: OpaqueIdSchema,
 		operationIds: z
-			.array(IdSchema)
+			.array(OpaqueIdSchema)
 			.min(1)
 			.max(20)
 			.describe("Opaque operation references returned by discovery for this exact snapshot."),

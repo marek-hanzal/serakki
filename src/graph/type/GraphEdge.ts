@@ -42,7 +42,7 @@ export interface GraphEdge {
 		readonly chance?: number;
 		readonly outcomeIndex?: number;
 		readonly ruleIndex?: number;
-		readonly phaseUid?: string;
+		readonly phaseUid?: number;
 		readonly inputIndex?: number;
 		readonly role?: "source" | "target" | "receiver" | "current" | "assignment";
 		readonly boardLocal?: boolean;

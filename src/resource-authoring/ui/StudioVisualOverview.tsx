@@ -106,7 +106,7 @@ export const StudioVisualOverview = ({
 						<div className="flex items-center gap-2">
 							<span className="min-w-0">{resource.uid}</span>
 							<CopyButton
-								value={resource.uid}
+								value={String(resource.uid)}
 								title="Copy resource UID"
 							/>
 						</div>

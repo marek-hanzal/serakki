@@ -49,14 +49,11 @@ export const CreateItemLink = forwardRef<HTMLAnchorElement, CreateItemLinkProps>
 				onClick={controller.onClickFn}
 				from={studioEntry}
 				ref={controller.linkRef}
-				to="./items/$itemUid/form/$sectionId"
+				to="./items/new"
 				params={{
 					projectId,
-					itemUid: controller.uid,
-					sectionId: "identity",
 				}}
 				search={{
-					create: true,
 					defaultTitle,
 					resourceUid,
 				}}

@@ -1,18 +1,14 @@
-import { Effect, Exit, Option, Scope } from "effect";
+import { Effect, Exit, Scope } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-
 import { createGameWorkerPublicationFx } from "~/game-worker/fx/createGameWorkerPublicationFx";
-import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { startFx } from "~/game-start/fx/startFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { transitionAtmosphereRuntimeFx } from "~/atmosphere/fx/transitionAtmosphereRuntimeFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { ConditionPlansFx } from "~/condition/context/ConditionPlansFx";
-import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
+import {
+	createSessionConfigFn,
+	createSessionOpenFn,
+	createSessionFixtureFx,
+} from "~test/game-session/fx/createGameSession.test/fixture";
 
 type View = Extract<
 	GameWorkerProtocolSchema.Type,
@@ -22,77 +18,111 @@ type View = Extract<
 >;
 describe("Worker publication credit", () => {
 	it("publishes the exact restarted front and committed progress through cloned frames", async () => {
-		const authored = createJobTestConfig();
-		const base = authored.atmospheres[0];
-		if (base === undefined) throw new Error("Missing fixture Atmosphere.");
-		const config = prepareGameConfigFn({
-			...authored,
-			atmospheres: [
-				...authored.atmospheres,
-				{
-					...base,
-					uid: "atmosphere:a",
-				},
-				{
-					...base,
-					uid: "atmosphere:b",
-				},
+		const config = createSessionConfigFn();
+		const producer = config.items[1];
+		if (producer === undefined || producer.production === undefined)
+			throw new Error("Missing producer.");
+		const line = producer.production.lines[0];
+		if (line === undefined) throw new Error("Missing line.");
+		config.atmospheres.push(
+			{
+				...config.atmospheres[0]!,
+				uid: 32,
+			},
+			{
+				...config.atmospheres[0]!,
+				uid: 33,
+			},
+		);
+		producer.production.lines = [
+			[
+				30,
+				32,
 			],
-		});
-		const session = await createTestGameSession({
-			config,
-			startPaused: true,
-		});
+			[
+				31,
+				33,
+			],
+			[
+				34,
+				32,
+			],
+		].map(([uid, atmosphereUid]) => ({
+			...line,
+			uid,
+			runtimeMs: 0,
+			outcome: {
+				type: "sequence",
+				outcome: [
+					{
+						type: "atmosphere",
+						atmosphereUid,
+						duration: 1,
+					},
+					...(uid === 31
+						? [
+								{
+									type: "atmosphere" as const,
+									atmosphereUid: 32,
+									duration: 1,
+								},
+							]
+						: []),
+				],
+			},
+		}));
 		const scope = Effect.runSync(Scope.make());
-		const frames: GameWorkerProtocolSchema.Frame[] = [];
+		const fixture = await Effect.runPromise(
+			createSessionFixtureFx({
+				open: createSessionOpenFn(config),
+			}).pipe(Scope.provide(scope)),
+		);
+		const { execution, commandFx } = fixture;
+		const initial = await Effect.runPromise(fixture.checkpointFx);
+		const owner = initial.state.items[0];
+		if (owner === undefined) throw new Error("Missing producer.");
+		const frontFx = (productionUid: number) =>
+			commandFx({
+				op: "production.start",
+				payload: {
+					origin: {
+						kind: "tool",
+					},
+					ownerItemId: owner.id,
+					productionUid,
+				},
+			});
+		const frames: GameWorkerProtocolSchema.Frame[] = [],
+			failures: unknown[] = [];
 		let publication:
 			| Effect.Success<ReturnType<typeof createGameWorkerPublicationFx>>
 			| undefined;
-		const failures: unknown[] = [];
-		const preparations = new Set<unknown>();
-		let conditionPlans: unknown;
-		let projections = 0;
 		const environmentFn = (frame: GameWorkerProtocolSchema.Frame | undefined) => {
 			if (frame === undefined || frame.board === null || frame.board === undefined)
-				throw new Error("Missing Board publication.");
+				throw new Error("Missing Board.");
 			if (frame.mode === "snapshot") return frame.board.environment;
-			const environment =
+			const value =
 				frame.board.kind === "replace"
 					? frame.board.value.environment
 					: frame.board.environment;
-			if (environment === undefined) throw new Error("Missing changed environment.");
-			return environment;
+			if (value === undefined) throw new Error("Missing environment.");
+			return value;
 		};
 		try {
-			await Effect.runPromise(session.runFx(startFx()));
-			const space = session.getSnapshotFn().currentSpace;
+			await Effect.runPromise(frontFx(30));
 			await Effect.runPromise(
-				session.runFx(
-					modifyRuntimeFx((runtime) =>
-						Effect.succeed([
-							undefined,
-							{
-								...runtime,
-								atmosphereBySpace: {
-									[space]: {
-										atmosphereUid: "atmosphere:a",
-										transition: {
-											fromAtmosphereUid: base.uid,
-											elapsed: 0.5,
-											duration: 1,
-										},
-									},
-								},
-							},
-						] as const),
-					),
-				),
+				commandFx({
+					op: "simulation.advance",
+					payload: {
+						steps: 5,
+					},
+				}),
 			);
 			publication = await Effect.runPromise(
 				createGameWorkerPublicationFx({
-					session,
-					config,
-					readSessionFn: (runtime) => ({
+					execution,
+					readSessionFn: (facts) => ({
+						...facts,
 						statusRevision: 0,
 						lifecycle: "active",
 						playback: {
@@ -108,36 +138,6 @@ describe("Worker publication credit", () => {
 							writePending: false,
 							durableThroughSequence: null,
 						},
-						worldTime: runtime.time,
-						currentSpace: runtime.currentSpace,
-						currentSpaceUid: runtime.spaceUidByInstance[runtime.currentSpace],
-						currentPlaylistUid: null,
-						entrySeen: false,
-						cheats: {
-							...runtime.cheats,
-							enabled: false,
-						},
-					}),
-					readInteractionFn: () => ({
-						captureViewFn: () => null,
-						readViewFx: (runtime) =>
-							Effect.gen(function* () {
-								const plans = Option.getOrThrow(
-									yield* Effect.serviceOption(ConditionPlansFx),
-								);
-								expect(plans.config).toBe(config);
-								expect(plans.byRoot.size).toBeGreaterThan(0);
-								if (projections > 0) expect(plans).toBe(conditionPlans);
-								conditionPlans = plans;
-								const query = Option.getOrThrow(
-									yield* Effect.serviceOption(ItemQueryCandidatesFx),
-								);
-								expect(query.runtime).toBe(runtime);
-								expect(preparations.has(query)).toBe(false);
-								preparations.add(query);
-								projections += 1;
-								return null;
-							}),
 					}),
 					followFn: () => undefined,
 					postFrameFn: (frame) => frames.push(structuredClone(frame)),
@@ -151,108 +151,79 @@ describe("Worker publication credit", () => {
 				boardObservationRevision: 1,
 				detail: null,
 			});
-			await vi.waitFor(() => {
-				expect(failures).toEqual([]);
-				expect(frames).toHaveLength(1);
+			await vi.waitFor(() => expect(frames).toHaveLength(1));
+			const first = environmentFn(frames[0]);
+			expect(first).toMatchObject({
+				atmosphereUid: 32,
+				transition: {
+					fromAtmosphereUid: 20,
+				},
 			});
-			const initial = environmentFn(frames[0]);
-			publication.acknowledgeFn(frames[0].publicationId);
+			expect(first.transition?.progress).toBeGreaterThan(0);
+			await Effect.runPromise(frontFx(31));
 			await Effect.runPromise(
-				session.runFx(
-					modifyRuntimeFx((runtime) =>
-						Effect.gen(function* () {
-							let draft = runtime;
-							for (const atmosphereUid of [
-								"atmosphere:b",
-								"atmosphere:a",
-							])
-								draft = yield* transitionAtmosphereRuntimeFx({
-									runtime: draft,
-									command: {
-										space,
-										atmosphereUid,
-										duration: 1,
-									},
-								});
-							return [
-								undefined,
-								draft,
-							] as const;
-						}),
-					),
-				),
+				commandFx({
+					op: "simulation.advance",
+					payload: {
+						steps: 1,
+					},
+				}),
 			);
-			await vi.waitFor(() => {
-				expect(failures).toEqual([]);
-				expect(frames).toHaveLength(2);
+			expect(frames).toHaveLength(1);
+			publication.acknowledgeFn(frames[0].publicationId);
+			await vi.waitFor(() => expect(frames).toHaveLength(2));
+			const restarted = environmentFn(frames[1]);
+			expect(restarted.atmosphereUid).toBe(first.atmosphereUid);
+			expect(restarted.transition).toMatchObject({
+				fromAtmosphereUid: 33,
 			});
-			const retargeted = environmentFn(frames[1]);
-			expect(retargeted.atmosphereUid).toBe(initial.atmosphereUid);
-			expect(retargeted.transition?.fromAtmosphereUid).toBe("atmosphere:b");
 			publication.acknowledgeFn(frames[1].publicationId);
 			await Effect.runPromise(
-				session.runFx(
-					advanceRuntimeElapsedFx({
-						elapsedMs: 100,
-					}),
-				),
+				commandFx({
+					op: "simulation.advance",
+					payload: {
+						steps: 1,
+					},
+				}),
 			);
-			await vi.waitFor(() => {
-				expect(failures).toEqual([]);
-				expect(frames).toHaveLength(3);
-			});
+			await vi.waitFor(() => expect(frames).toHaveLength(3));
 			const advanced = environmentFn(frames[2]);
-			expect(advanced.transition?.fromAtmosphereUid).toEqual(
-				retargeted.transition?.fromAtmosphereUid,
+			expect(advanced.transition?.fromAtmosphereUid).toBe(33);
+			expect(advanced.transition?.progress).toBeGreaterThan(
+				restarted.transition?.progress ?? 0,
 			);
-			expect(advanced.transition?.progress).toBeGreaterThan(0);
-			expect(projections).toBe(3);
 			publication.acknowledgeFn(frames[2].publicationId);
-			const unchanged = session.getTransitionSnapshotFn();
+			const unchanged = execution.readSnapshotFn().sequence;
+			const previousEpoch = execution.readSnapshotFn().boardEpoch;
 			publication.dirtyFn();
-			await vi.waitFor(() => {
-				expect(failures).toEqual([]);
-				expect(frames).toHaveLength(4);
-			});
-			expect(frames[3].throughSequence).toBe(unchanged.sequence);
+			await vi.waitFor(() => expect(frames).toHaveLength(4));
+			expect(frames[3].throughSequence).toBe(unchanged);
 			expect(frames[3].board).toBeUndefined();
 			publication.acknowledgeFn(frames[3].publicationId);
 			await Effect.runPromise(
-				session.runFx(
-					modifyRuntimeFx((runtime) =>
-						Effect.succeed([
-							undefined,
-							runtime,
-							[
-								{
-									type: "space:reset",
-									space,
-									spaceUid: runtime.spaceUidByInstance[space],
-								},
-							],
-						] as const),
-					),
-				),
+				commandFx({
+					op: "studio.resetSpace",
+					payload: {
+						space: initial.state.currentSpace,
+						spaceUid: 10,
+					},
+				}),
 			);
-			expect(session.getSnapshotFn()).toBe(unchanged.runtime);
-			await vi.waitFor(() => {
-				expect(failures).toEqual([]);
-				expect(frames).toHaveLength(5);
-			});
-			expect(frames[4].throughSequence).toBeGreaterThan(unchanged.sequence);
+			await vi.waitFor(() => expect(frames).toHaveLength(5));
+			expect(frames[4].throughSequence).toBeGreaterThan(unchanged);
 			expect(frames[4].board).toMatchObject({
 				kind: "replace",
 				value: {
-					boardEpoch: 1,
+					boardEpoch: previousEpoch + 1,
 					navigationNotice: {
 						reason: "rebuilt",
 					},
 				},
 			});
+			expect(failures).toEqual([]);
 		} finally {
 			publication?.stopFn();
 			await Effect.runPromise(Scope.close(scope, Exit.void));
-			await Effect.runPromise(session.disposeWithoutSaveFx);
 		}
 	});
 
@@ -283,7 +254,7 @@ describe("Worker publication credit", () => {
 			const spawned = await fixture.requestFn({
 				op: "cheat.spawnItem",
 				payload: {
-					itemUid: "water",
+					itemUid: U.water,
 				},
 			});
 			if (spawned.op !== "cheat.spawnItem") throw new Error("Unexpected spawn reply.");

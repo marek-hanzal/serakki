@@ -70,7 +70,7 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 					readonly game: Pick<GameWorkerClient, "sessionId">;
 					readonly captureFx: Effect.Effect<string, unknown, never>;
 					readonly waitForSpaceFx?: (
-						space: string,
+						space: number,
 					) => Effect.Effect<void, unknown, never>;
 			  }
 			| undefined;
@@ -413,7 +413,7 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 			registerSceneCaptureFn: (
 				game,
 				captureFx,
-				waitForSpaceFx?: (space: string) => Effect.Effect<void, unknown, never>,
+				waitForSpaceFx?: (space: number) => Effect.Effect<void, unknown, never>,
 			) => {
 				const registration = {
 					game,

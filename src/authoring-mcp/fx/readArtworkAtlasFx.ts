@@ -114,8 +114,8 @@ export const readArtworkAtlasFx = Effect.fn("readArtworkAtlasFx")(function* ({
 			const y = Math.floor(index / columns) * (cellSize + cellGap);
 			const outline = `<rect x="${x + 1}" y="${y + 1}" width="${cellSize - 2}" height="${cellSize - 2}" fill="none" stroke="#d765a2" stroke-opacity="0.8" stroke-width="2"/>`;
 			if (!artwork.showArtworkId) return outline;
-			const label = escapeXmlFn(artwork.artworkId);
-			const naturalWidth = artwork.artworkId.length * 8;
+			const label = escapeXmlFn(String(artwork.artworkId));
+			const naturalWidth = String(artwork.artworkId).length * 8;
 			const fittedWidth = Math.min(naturalWidth, cellSize - 16);
 			return `${outline}<rect x="${x + 2}" y="${y + cellSize - 29}" width="${cellSize - 4}" height="27" fill="#16101f" fill-opacity="0.85"/><text x="${x + 8}" y="${y + cellSize - 10}" fill="#ffffff" font-family="Noto Sans Mono" font-size="13" textLength="${fittedWidth}" lengthAdjust="spacingAndGlyphs">${label}</text>`;
 		})

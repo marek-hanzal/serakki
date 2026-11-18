@@ -1,22 +1,13 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
-import { Effect, type Layer } from "effect";
+import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-
-import { useGameFx } from "~test/support/useGameFx";
-import type { GameLayerFx } from "~test/support/GameLayerFx";
-
-import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
-import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import {
+	InputTestUids as U,
 	inputRuntimeTestConfig,
 	sourceLocation,
 	workshopLocation,
 } from "~test/production-input/support/inputRuntimeTestConfig";
-
+import { createDropFixtureFx, exactReferenceFn } from "../support/dropItemFixture";
 const interactionBeforeInputConfig = GameConfigSchema.parse({
 	...inputRuntimeTestConfig,
 	counters: [],
@@ -26,16 +17,15 @@ const interactionBeforeInputConfig = GameConfigSchema.parse({
 	},
 	items: {
 		...inputRuntimeTestConfig.items,
-		water: {
-			...timeConditions,
-			...inputRuntimeTestConfig.items.water,
+		[U.water]: {
+			...inputRuntimeTestConfig.items[U.water],
 			interactions: [
 				{
-					uid: "interaction:fe280111f340a5fd15656924",
+					uid: 701,
 					on: "apply" as const,
 					selector: {
 						type: "item",
-						itemUid: "workshop",
+						itemUid: U.workshop,
 					},
 					dragged: {
 						type: "roll-set",
@@ -63,7 +53,7 @@ const interactionBeforeInputConfig = GameConfigSchema.parse({
 	groups: [],
 });
 
-const workshopDefinition = inputRuntimeTestConfig.items.workshop;
+const workshopDefinition = inputRuntimeTestConfig.items[U.workshop];
 if (workshopDefinition === undefined) {
 	throw new Error("Expected workshop producer definition.");
 }
@@ -77,8 +67,7 @@ const authoredDefaultConfig = GameConfigSchema.parse({
 	},
 	items: {
 		...inputRuntimeTestConfig.items,
-		workshop: {
-			...timeConditions,
+		[U.workshop]: {
 			...workshopDefinition,
 			production: {
 				...workshopDefinition.production,
@@ -88,141 +77,64 @@ const authoredDefaultConfig = GameConfigSchema.parse({
 	groups: [],
 });
 
-const run = <A, E>(
-	effect: Effect.Effect<A, E, Layer.Success<ReturnType<typeof GameLayerFx>>>,
-	config: GameConfigSchema.Type = inputRuntimeTestConfig,
-) =>
-	Effect.runSync(
-		effect.pipe(
-			useGameFx({
-				config,
-			}),
-		),
-	);
-
-const setupFx = () =>
-	Effect.gen(function* () {
-		yield* spawnItemFx({
-			id: "runtime:workshop",
-			itemUid: "workshop",
-			location: workshopLocation,
-		});
-		yield* spawnItemFx({
-			id: "runtime:water",
-			itemUid: "water",
-			location: sourceLocation(1),
-		});
-		const runtime = yield* readRuntimeFx();
-		const owner = runtime.items.find((item) => item.id === "runtime:workshop");
-		const source = runtime.items.find((item) => item.id === "runtime:water");
-		if (owner === undefined || source === undefined)
-			throw new Error("Missing drop setup items.");
-		return {
-			owner,
-			source,
-		};
-	});
-
-const targetFor = ({ revision }: { readonly revision: string }) => ({
-	kind: "slot" as const,
-	location: workshopLocation,
-	occupant: {
-		itemId: "runtime:workshop",
-		revision,
-	},
-});
-
-const previewFx = ({
-	ownerRevision,
-	sourceRevision,
-}: {
-	readonly ownerRevision: string;
-	readonly sourceRevision: string;
-}) =>
-	readDropItemPreviewFx({
-		kind: "exact",
-		source: {
-			itemId: "runtime:water",
-			revision: sourceRevision,
-			location: sourceLocation(1),
+describe("C++ drop production targets", () => {
+	it.each([
+		{
+			title: "swaps compatible material with a producer without buffering it",
+			config: authoredDefaultConfig,
+			kind: "swap",
 		},
-		target: targetFor({
-			revision: ownerRevision,
-		}),
-	});
-
-const resolveItemOutcomeFx = ({
-	ownerRevision,
-	sourceRevision,
-}: {
-	readonly ownerRevision: string;
-	readonly sourceRevision: string;
-}) =>
-	dropItemFx({
-		kind: "exact",
-		source: {
-			itemId: "runtime:water",
-			revision: sourceRevision,
-			location: sourceLocation(1),
+		{
+			title: "keeps an explicit source interaction ahead of swap on a compatible producer",
+			config: interactionBeforeInputConfig,
+			kind: "interaction",
 		},
-		target: targetFor({
-			revision: ownerRevision,
-		}),
-	});
-
-describe("dropItemFx production targets", () => {
-	it("swaps compatible material with a producer without buffering it", () => {
-		const result = run(
-			Effect.gen(function* () {
-				const { owner, source } = yield* setupFx();
-				const props = {
-					ownerRevision: owner.revision,
-					sourceRevision: source.revision,
-				};
-				const before = yield* readRuntimeFx();
-				const preview = yield* previewFx(props);
-				const outcome = yield* resolveItemOutcomeFx(props);
-				return {
-					before,
-					preview,
-					outcome,
-					runtime: yield* readRuntimeFx(),
-				};
-			}),
-			authoredDefaultConfig,
+	])("$title", async ({ config, kind }) => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createDropFixtureFx(config),
+						owner = fixture.spawnFn(U.workshop, 0),
+						source = fixture.spawnFn(U.water, 1);
+					expect(
+						fixture.previewWithLeaseFn(source, {
+							kind: "slot",
+							location: owner.location,
+							occupant: {
+								itemId: owner.id,
+								itemUid: owner.itemUid,
+							},
+						}).kind,
+					).toBe(kind);
+					const { result } = fixture.dropFn({
+						kind: "exact",
+						source: exactReferenceFn(source),
+						target: {
+							kind: "slot",
+							location: owner.location,
+							occupant: {
+								itemId: owner.id,
+								revision: owner.revision,
+							},
+						},
+					});
+					expect(result.kind).toBe(kind);
+					const { state } = fixture.readCheckpointFn();
+					if (kind === "swap") {
+						expect(state.items.find(({ id }) => id === source.id)?.location).toEqual(
+							workshopLocation(owner.location.space),
+						);
+						expect(state.items.find(({ id }) => id === owner.id)?.location).toEqual(
+							sourceLocation(1, owner.location.space),
+						);
+						expect(state.items).toHaveLength(2);
+					} else
+						expect(state.items.map(({ id }) => id)).toEqual([
+							owner.id,
+						]);
+					expect(state.jobs).toEqual([]);
+				}),
+			),
 		);
-		expect(result.preview.kind).toBe(DropItemResultKind.Swap);
-		expect(result.outcome.kind).toBe(DropItemResultKind.Swap);
-		expect(result.runtime.items.find((item) => item.id === "runtime:water")?.location).toEqual(
-			workshopLocation,
-		);
-		expect(
-			result.runtime.items.find((item) => item.id === "runtime:workshop")?.location,
-		).toEqual(sourceLocation(1));
-		expect(result.runtime.items).toHaveLength(2);
-	});
-	it("keeps an explicit source interaction ahead of swap on a compatible producer", () => {
-		const result = run(
-			Effect.gen(function* () {
-				const { owner, source } = yield* setupFx();
-				const props = {
-					ownerRevision: owner.revision,
-					sourceRevision: source.revision,
-				};
-				const preview = yield* previewFx(props);
-				const outcome = yield* resolveItemOutcomeFx(props);
-				return {
-					preview,
-					outcome,
-					runtime: yield* readRuntimeFx(),
-				};
-			}),
-			interactionBeforeInputConfig,
-		);
-		expect(result.preview.kind).toBe(DropItemResultKind.Interaction);
-		expect(result.outcome.kind).toBe(DropItemResultKind.Interaction);
-		expect(result.runtime.items.map((item) => item.id)).toEqual([
-			"runtime:workshop",
-		]);
 	});
 });

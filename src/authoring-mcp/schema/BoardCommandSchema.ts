@@ -1,9 +1,11 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { RuntimeInspectionInputSchema } from "~/studio-board/schema/RuntimeInspectionInputSchema";
 import { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInstancesInputSchema";
 import { z } from "zod";
 
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { StudioBoardModeSchema } from "~/studio-board/schema/StudioBoardModeSchema";
 
 const CoordinateSchema = z.number().int().nonnegative();
@@ -29,20 +31,20 @@ export const BoardCommandSchema = z
 				z.discriminatedUnion("type", [
 					z
 						.object({
-							id: IdSchema,
+							id: OpaqueIdSchema,
 							type: z.literal("instances"),
 							data: RuntimeInstancesInputSchema.optional(),
 						})
 						.strict(),
 					z
 						.object({
-							id: IdSchema,
+							id: OpaqueIdSchema,
 							type: z.literal("reset"),
 						})
 						.strict(),
 					z
 						.object({
-							id: IdSchema,
+							id: OpaqueIdSchema,
 							type: z.literal("mode"),
 							data: z
 								.object({
@@ -53,24 +55,24 @@ export const BoardCommandSchema = z
 						.strict(),
 					z
 						.object({
-							id: IdSchema,
+							id: OpaqueIdSchema,
 							type: z.literal("reset_space"),
 							data: z
 								.object({
 									spaceUid: IdSchema,
-									space: IdSchema,
+									space: RuntimeIdSchema,
 								})
 								.strict(),
 						})
 						.strict(),
 					z
 						.object({
-							id: IdSchema,
+							id: OpaqueIdSchema,
 							type: z.literal("spawn_item"),
 							data: z
 								.object({
 									itemUid: IdSchema,
-									space: IdSchema,
+									space: RuntimeIdSchema,
 									x: CoordinateSchema,
 									y: CoordinateSchema,
 								})
@@ -79,22 +81,22 @@ export const BoardCommandSchema = z
 						.strict(),
 					z
 						.object({
-							id: IdSchema,
+							id: OpaqueIdSchema,
 							type: z.literal("remove_item"),
 							data: z
 								.object({
-									itemId: IdSchema,
+									itemId: RuntimeIdSchema,
 								})
 								.strict(),
 						})
 						.strict(),
 					z
 						.object({
-							id: IdSchema,
+							id: OpaqueIdSchema,
 							type: z.literal("start_line"),
 							data: z
 								.object({
-									ownerItemId: IdSchema,
+									ownerItemId: RuntimeIdSchema,
 									productionUid: IdSchema,
 								})
 								.strict(),
@@ -102,22 +104,22 @@ export const BoardCommandSchema = z
 						.strict(),
 					z
 						.object({
-							id: IdSchema,
+							id: OpaqueIdSchema,
 							type: z.literal("cancel_job"),
 							data: z
 								.object({
-									ownerItemId: IdSchema,
-									jobId: IdSchema,
+									ownerItemId: RuntimeIdSchema,
+									jobId: RuntimeIdSchema,
 								})
 								.strict(),
 						})
 						.strict(),
 					z.strictObject({
-						id: IdSchema,
+						id: OpaqueIdSchema,
 						type: z.literal("relocate_item"),
 						data: z.strictObject({
-							itemId: IdSchema,
-							targetSpace: IdSchema.describe(
+							itemId: RuntimeIdSchema,
+							targetSpace: RuntimeIdSchema.describe(
 								"Exact already initialized runtime Space key, including an owner's Inventory instance. Not a Space definition UID.",
 							),
 							x: CoordinateSchema,
@@ -126,12 +128,12 @@ export const BoardCommandSchema = z
 					}),
 					z
 						.object({
-							id: IdSchema,
+							id: OpaqueIdSchema,
 							type: z.literal("move"),
 							data: z
 								.object({
-									itemId: IdSchema,
-									space: IdSchema,
+									itemId: RuntimeIdSchema,
+									space: RuntimeIdSchema,
 									x: CoordinateSchema,
 									y: CoordinateSchema,
 								})
@@ -140,7 +142,7 @@ export const BoardCommandSchema = z
 						.strict(),
 					z
 						.object({
-							id: IdSchema,
+							id: OpaqueIdSchema,
 							type: z.literal("set_time"),
 							data: z
 								.object({
@@ -151,7 +153,7 @@ export const BoardCommandSchema = z
 						.strict(),
 					z
 						.object({
-							id: IdSchema,
+							id: OpaqueIdSchema,
 							type: z.literal("tick"),
 							data: z
 								.object({
@@ -167,21 +169,21 @@ export const BoardCommandSchema = z
 						})
 						.strict(),
 					z.strictObject({
-						id: IdSchema,
+						id: OpaqueIdSchema,
 						type: z.literal("show_space"),
 						data: z.strictObject({
-							space: IdSchema.describe(
-								'Exact initialized runtime Space ID, e.g. ["global","uid"], not an authored Space UID. Selects the visible Board without initializing or rebuilding a Space.',
+							space: RuntimeIdSchema.describe(
+								"Exact initialized runtime Space ID from runtime_snapshot. Selects the visible Board without initializing or rebuilding a Space.",
 							),
 						}),
 					}),
 					z
 						.object({
-							id: IdSchema,
+							id: OpaqueIdSchema,
 							type: z.literal("board"),
 							data: z
 								.object({
-									space: IdSchema.optional(),
+									space: RuntimeIdSchema.optional(),
 								})
 								.strict()
 								.optional(),
@@ -189,25 +191,25 @@ export const BoardCommandSchema = z
 						.strict(),
 					z
 						.object({
-							id: IdSchema,
+							id: OpaqueIdSchema,
 							type: z.literal("line_status"),
 							data: z
 								.object({
-									ownerItemId: IdSchema,
+									ownerItemId: RuntimeIdSchema,
 								})
 								.strict(),
 						})
 						.strict(),
 					z
 						.object({
-							id: IdSchema,
+							id: OpaqueIdSchema,
 							type: z.literal("runtime"),
 							data: RuntimeInspectionInputSchema.optional(),
 						})
 						.strict(),
 					z
 						.object({
-							id: IdSchema,
+							id: OpaqueIdSchema,
 							type: z.literal("screenshot"),
 						})
 						.strict(),

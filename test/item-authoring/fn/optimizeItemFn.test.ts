@@ -1,3 +1,14 @@
+const U = {
+	actor: 101,
+	reward: 102,
+	material: 501,
+	apply: 601,
+	mixed: 1001,
+	alternatives: 1002,
+	trueGroup: 1003,
+	selfGroup: 1004,
+	health: 701,
+} as const;
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { expect, it } from "vitest";
@@ -10,7 +21,7 @@ const move = {
 const drop = {
 	type: "item",
 	subject: "item",
-	itemUid: "reward",
+	itemUid: U.reward,
 	quantity: {
 		min: 1,
 		max: 3,
@@ -19,18 +30,18 @@ const drop = {
 } as const;
 const fixtureFn = (outcomes: readonly unknown[]) =>
 	ItemSchema.parse({
-		uid: "actor",
+		uid: U.actor,
 		title: "Actor",
 		ui: "detail",
 		trigger: "open",
 		artwork: {
-			materialUid: "material",
+			materialUid: U.material,
 			scale: 1,
 		},
 		conditions: [],
 		production: {
 			lines: outcomes.map((outcome, index) => ({
-				uid: `production:${index}`,
+				uid: 2001 + index,
 				title: `Recipe ${index}`,
 				input: [],
 				runtimeMs: 0,
@@ -132,7 +143,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 	]);
 	item.interactions = [
 		{
-			uid: "apply",
+			uid: U.apply,
 			on: "apply",
 			selector: {
 				type: "any",
@@ -237,7 +248,7 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 					outcome: [
 						{
 							...move,
-							available: "mixed",
+							available: U.mixed,
 						},
 					],
 				},
@@ -249,14 +260,14 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 				{
 					type: "roll",
 					weight: 1,
-					available: "mixed",
+					available: U.mixed,
 					roll: [
 						{
 							chance: 1,
 							outcome: [
 								{
 									...move,
-									available: "mixed",
+									available: U.mixed,
 								},
 							],
 						},
@@ -266,18 +277,18 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 		},
 	]);
 	item.conditions.push({
-		uid: "mixed",
+		uid: U.mixed,
 		title: "Mixed",
 		root: {
 			type: "group",
-			uid: "mixed" + ":alternatives",
+			uid: U.alternatives,
 			title: "",
 			operator: "or",
 			children: [
 				{
 					type: "group" as const,
 					operator: "and" as const,
-					uid: "true",
+					uid: U.trueGroup,
 					title: "True",
 					not: true,
 					children: [
@@ -293,13 +304,13 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 				{
 					type: "group" as const,
 					operator: "and" as const,
-					uid: "self",
+					uid: U.selfGroup,
 					title: "Needs Self",
 					not: false,
 					children: [
 						{
 							type: "counter",
-							counterUid: "health",
+							counterUid: U.health,
 							minInclusive: true,
 							maxInclusive: true,
 							min: 1,
@@ -311,7 +322,7 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 		},
 	});
 	const optimized = optimizeItemFn(item);
-	expect(optimized.conditions.find(({ uid }) => uid === "mixed")?.root).toMatchObject({
+	expect(optimized.conditions.find(({ uid }) => uid === U.mixed)?.root).toMatchObject({
 		type: "group",
 		operator: "or",
 		children: [
@@ -332,7 +343,7 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 			outcome: [
 				{
 					...move,
-					available: "mixed",
+					available: U.mixed,
 				},
 			],
 		},
@@ -342,11 +353,11 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 				{
 					type: "sequence",
 					weight: 1,
-					available: "mixed",
+					available: U.mixed,
 					outcome: [
 						{
 							...move,
-							available: "mixed",
+							available: U.mixed,
 						},
 					],
 				},

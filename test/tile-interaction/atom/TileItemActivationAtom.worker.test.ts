@@ -5,13 +5,14 @@ import { isMatching } from "ts-pattern";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { TileItemActivationAtom } from "~/tile-interaction/atom/TileItemActivationAtom";
 import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
@@ -24,12 +25,12 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 		...base,
 		items: {
 			...base.items,
-			forge: {
-				...base.items.forge,
+			[U.forge]: {
+				...base.items[U.forge],
 				trigger: "action",
 				production: {
-					...base.items.forge.production,
-					lines: base.items.forge.production!.lines.map((line) => ({
+					...base.items[U.forge].production,
+					lines: base.items[U.forge].production!.lines.map((line) => ({
 						...line,
 						input: [],
 					})),
@@ -53,7 +54,7 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 			createGameWorkerClientFx({
 				sessionId: crypto.randomUUID(),
 				open: {
-					config,
+					config: compileGameConfigFn(config),
 					initial: {
 						kind: "new",
 					},
@@ -89,19 +90,19 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 		const producer = await client.requestFn({
 			op: "cheat.spawnItem",
 			payload: {
-				itemUid: "forge",
+				itemUid: U.forge,
 			},
 		});
 		const reference = await client.requestFn({
 			op: "cheat.spawnItem",
 			payload: {
-				itemUid: "water",
+				itemUid: U.water,
 			},
 		});
 		await client.requestFn({
 			op: "cheat.spawnItem",
 			payload: {
-				itemUid: "tool",
+				itemUid: U.tool,
 			},
 		});
 		const game = {

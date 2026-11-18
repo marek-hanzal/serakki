@@ -41,6 +41,7 @@ const Surface = ({ destination }: { readonly destination: "detail" | "form" | "n
 	if (destination === "new")
 		return (
 			<SpaceForm
+				newUid={12009}
 				key={project.projectId}
 				section={section}
 			/>
@@ -93,18 +94,18 @@ export const createFixtureFn = async ({
 			spaces: [
 				...(studioTestPayload.config.spaces ?? []),
 				{
-					atmosphereUid: "atmosphere:default",
+					atmosphereUid: 301,
 					mask: [],
-					uid: "new",
+					uid: 12003,
 					title: "Existing New",
 					width: 2,
 					height: 2,
 					board: [],
 				},
 				{
-					atmosphereUid: "atmosphere:default",
+					atmosphereUid: 301,
 					mask: [],
-					uid: "space.b",
+					uid: 12007,
 					title: "Encoded B",
 					width: 2,
 					height: 2,

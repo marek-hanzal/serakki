@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { McpServer } from "@modelcontextprotocol/server";
 import { Cause, Effect, Exit } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
@@ -54,7 +55,7 @@ it("honors request cancellation admitted during tool registration", async () => 
 						),
 						options,
 					),
-			}),
+			}).pipe(Effect.provide(TestEngineImageLayer)),
 		);
 		await expect(
 			factory.create({

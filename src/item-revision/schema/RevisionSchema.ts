@@ -1,9 +1,10 @@
-import { z } from "zod";
+import type { z } from "zod";
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 /**
  * One opaque optimistic-concurrency token for one live runtime item.
  */
-export const RevisionSchema = z.string().min(1).meta({
+export const RevisionSchema = RuntimeIdSchema.meta({
 	id: "RevisionSchema",
 	description: "An opaque optimistic-concurrency token for one live runtime item.",
 });

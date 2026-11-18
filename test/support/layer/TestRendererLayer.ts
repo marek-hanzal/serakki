@@ -1,4 +1,5 @@
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
@@ -298,4 +299,4 @@ export const TestRendererLayer = Layer.mergeAll(
 	StudioDesktopLayer,
 	PreferencesLayer,
 	InstalledRendererGameLayer,
-);
+).pipe(Layer.provideMerge(TestEngineImageLayer));

@@ -5,7 +5,10 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { createGameCursorFx } from "~/game-scene/fx/createGameCursorFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids as U,
+	studioTestConfig,
+} from "~test/project-authoring/support/studioTestPayload";
 
 afterEach(() => {
 	vi.restoreAllMocks();
@@ -39,7 +42,7 @@ it("tracks captured pointer movement through Board transitions and shell retirem
 					...studioTestConfig,
 					cursors: {
 						default: {
-							artwork: "item-water",
+							artwork: U.waterArtwork,
 							hotspotX: 25,
 							hotspotY: 50,
 						},

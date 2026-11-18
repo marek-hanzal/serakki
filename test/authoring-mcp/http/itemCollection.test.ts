@@ -1,7 +1,11 @@
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
-import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
+import {
+	JobTestUids as U,
+	createJobTestConfig,
+	jobTestResources,
+} from "~test/production-job/support/jobTestConfig";
 import { toolJsonFn } from "./graphQuery.test/fixture";
 import {
 	cleanupMcpHarnesses,
@@ -24,8 +28,8 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 				...base,
 				items: {
 					...base.items,
-					water: {
-						...base.items.water,
+					[U.water]: {
+						...base.items[U.water],
 						title,
 						description,
 					},
@@ -55,13 +59,13 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 		!isMatching(
 			{
 				matches: P.array({
-					uid: P.string,
+					uid: P.number,
 					title: P.string,
 				}),
 				reads: P.array({
 					name: "item_read",
 					arguments: {
-						itemUid: P.string,
+						itemUid: P.number,
 						format: "json",
 					},
 				}),
@@ -81,14 +85,14 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 	expect(reads.map(({ arguments: args }) => args.itemUid)).toEqual(
 		[
 			...block.text.matchAll(/^  UID: (.+)$/gm),
-		].map(([, uid]) => uid),
+		].map(([, uid]) => Number(uid)),
 	);
 	expect(structured.matches.map(({ uid }) => uid)).toEqual(
 		reads.map(({ arguments: args }) => args.itemUid),
 	);
-	const index = structured.matches.findIndex(({ uid }) => uid === "water");
+	const index = structured.matches.findIndex(({ uid }) => uid === U.water);
 	expect(structured.matches[index]).toMatchObject({
-		uid: "water",
+		uid: U.water,
 		title,
 	});
 	const water = reads[index];
@@ -96,12 +100,12 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 	const detail = toolJsonFn<{
 		token: string;
 		item: {
-			uid: string;
+			uid: number;
 			title: string;
 		};
 	}>(await client.callTool(water));
 	expect(detail.item).toMatchObject({
-		uid: "water",
+		uid: U.water,
 		title,
 		description,
 	});
@@ -109,23 +113,35 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 	const missing = await client.callTool({
 		name: "item_read",
 		arguments: {
-			itemUid: "watre",
+			itemUid: 999991,
 			format: "json",
 		},
 	});
 	expect(missing.isError).toBe(true);
-	const suggestions = missing.structuredContent;
+	expect(missing.content[0]).toMatchObject({
+		type: "text",
+		text: expect.stringContaining("Item 999991 does not exist in the open project."),
+	});
+	const search = await client.callTool({
+		name: "item_collection",
+		arguments: {
+			query: "watre",
+			response: "full",
+		},
+	});
+	expect(search.isError).not.toBe(true);
+	const suggestions = search.structuredContent;
 	if (
 		!isMatching(
 			{
 				matches: P.array({
-					uid: P.string,
+					uid: P.number,
 					title: P.string,
 				}),
 				reads: P.array({
 					name: "item_read",
 					arguments: {
-						itemUid: P.string,
+						itemUid: P.number,
 						format: "json",
 					},
 				}),
@@ -134,28 +150,29 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 		)
 	)
 		throw new Error("Missing exact Item suggestions.");
-	expect(suggestions.matches[0]).toEqual({
-		uid: "water",
-		title,
-	});
+	expect(suggestions.matches[0]).toEqual(structured.matches[index]);
 	expect(suggestions.reads[0]).toEqual({
 		name: "item_read",
 		arguments: {
-			itemUid: "water",
+			itemUid: U.water,
 			format: "json",
 			token: detail.token,
+			collection: {
+				query: "watre",
+				limit: 25,
+			},
 		},
 	});
 	expect(toolJsonFn(await client.callTool(suggestions.reads[0]))).toMatchObject({
 		item: {
-			uid: "water",
+			uid: U.water,
 		},
 	});
 
 	const overview = await client.callTool({
 		name: "item_read",
 		arguments: {
-			itemUid: "water",
+			itemUid: U.water,
 			format: "text",
 		},
 	});
@@ -175,7 +192,7 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 		{
 			name: "item_section_read",
 			arguments: {
-				itemUid: "water",
+				itemUid: U.water,
 				token: detail.token,
 				section: "conditions",
 				view: "index",
@@ -187,7 +204,7 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 		reads: sectionCalls,
 	});
 	expect(toolJsonFn(await client.callTool(sectionCalls[0]))).toMatchObject({
-		itemUid: "water",
+		itemUid: U.water,
 		section: "conditions",
 		view: "index",
 	});

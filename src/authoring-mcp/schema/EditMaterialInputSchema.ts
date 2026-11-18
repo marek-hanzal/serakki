@@ -1,10 +1,10 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
 import { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const EditMaterialInputSchema = z
 	.strictObject({
-		token: IdSchema,
+		token: OpaqueIdSchema,
 		material: MaterialSchema.omit({
 			baked: true,
 		}).describe(

@@ -1,11 +1,11 @@
 import { Effect } from "effect";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { JsonIdSchema } from "~/resource-delivery/schema/JsonIdSchema";
 import { readLocalBackendFx } from "~/application-backend/fx/readLocalBackendFx";
 import { serveResourceFx } from "~/resource-delivery/fx/serveResourceFx";
 const GameMediaRequestSchema = z.strictObject({
-	sessionId: IdSchema,
+	sessionId: OpaqueIdSchema,
 	resourceUid: JsonIdSchema,
 });
 export const handleGameMediaFn = async (request: Request) => {

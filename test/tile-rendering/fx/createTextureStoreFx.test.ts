@@ -7,6 +7,14 @@ import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
+const MaterialUids = {
+	sourceMaterial: 301,
+	sourceArtwork: 302,
+	dataApplicationOctetStreamAMaterial: 303,
+	dataApplicationOctetStreamAArtwork: 304,
+	dataApplicationOctetStreamBMaterial: 305,
+	dataApplicationOctetStreamBArtwork: 306,
+};
 
 const decode = vi.fn<() => Promise<ImageBitmap>>();
 const stores: TextureStore[] = [];
@@ -43,10 +51,22 @@ it("shares versioned images in their acquisition Context and keeps independent M
 	);
 	stores.push(store);
 	const material: ArtworkMaterial = {
-		...createTestArtworkMaterial(source),
+		...createTestArtworkMaterial({
+			materialUid: MaterialUids.sourceMaterial,
+			artworkUid: MaterialUids.sourceArtwork,
+			albedo: source,
+		}),
 		definition: {
-			...createTestArtworkMaterial(source).definition,
+			...createTestArtworkMaterial({
+				materialUid: MaterialUids.sourceMaterial,
+				artworkUid: MaterialUids.sourceArtwork,
+				albedo: source,
+			}).definition,
 			baked: {
+				resources: {
+					mask: 701,
+					bloom: 702,
+				},
 				alphaBounds: {
 					left: 0.1,
 					top: 0.2,
@@ -102,7 +122,11 @@ it("counts flat f16 texture bytes in the decoded idle budget", async () => {
 	const store = Effect.runSync(createTextureStoreFx(32));
 	stores.push(store);
 	const first = store.acquireMaterialFn(
-			createTestArtworkMaterial("data:application/octet-stream,a"),
+			createTestArtworkMaterial({
+				materialUid: MaterialUids.dataApplicationOctetStreamAMaterial,
+				artworkUid: MaterialUids.dataApplicationOctetStreamAArtwork,
+				albedo: "data:application/octet-stream,a",
+			}),
 		),
 		a = await Effect.runPromise(first.textureFx);
 	const disposeA = vi.spyOn(a, "dispose");
@@ -116,10 +140,22 @@ it("counts flat f16 texture bytes in the decoded idle budget", async () => {
 		]).buffer,
 	);
 	const material: ArtworkMaterial = {
-		...createTestArtworkMaterial("data:application/octet-stream,b"),
+		...createTestArtworkMaterial({
+			materialUid: MaterialUids.dataApplicationOctetStreamBMaterial,
+			artworkUid: MaterialUids.dataApplicationOctetStreamBArtwork,
+			albedo: "data:application/octet-stream,b",
+		}),
 		definition: {
-			...createTestArtworkMaterial("data:application/octet-stream,b").definition,
+			...createTestArtworkMaterial({
+				materialUid: MaterialUids.dataApplicationOctetStreamBMaterial,
+				artworkUid: MaterialUids.dataApplicationOctetStreamBArtwork,
+				albedo: "data:application/octet-stream,b",
+			}).definition,
 			baked: {
+				resources: {
+					mask: 701,
+					bloom: 702,
+				},
 				alphaBounds: {
 					left: 0,
 					top: 0,

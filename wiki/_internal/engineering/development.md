@@ -63,43 +63,60 @@ host. Run that subset on other supported operating systems when available and
 record unavailable platforms; a local Mac result does not establish Windows or
 Linux behavior. [`TESTING.md`](testing.md) owns test scope and evidence.
 
-## Native Rust engine shadow
+## Native C++ engine
 
-[The Rust engine](../../../engine-rust/README.md) has a pinned toolchain and a single
-Cargo lockfile. The Node-API addon links the same core as the standalone Rust tests.
-Use these commands to prepare and verify it.
+The [C++ engine](../../../engine/README.md) owns the pinned native core and its
+strict SKB2 byte boundary. macOS arm64 distributions require macOS 14 or later;
+both Serakki and Mini declare that same minimum. Core and addon compilation/linking
+explicitly target 14.0 against SDK libc++; the dependency inventory, native debug
+receipt and staged artifact record the floor. Native build and packaging inspect
+actual `LC_BUILD_VERSION`, and package verification checks the app Info.plist.
+Prepare it with `argc engine-setup`, then use
+`argc engine-check`, `argc engine-lint` and `argc engine-parity`. `argc engine-benchmark`
+compares native C++ and WASM C++ on the common synthetic matrix. Profiling uses
+`argc engine-profile-prepare` and `argc engine-profile`.
 
-```bash
-argc rust-setup
-argc rust-check
-argc rust-shadow
-```
+Desktop gameplay runs C++ in its Electron utility process. Browser sessions and
+CLI replay run the same core through WASM. Both use SKB2 exclusively; a failed
+binding fails its session. Prepare the pinned WASI SDK and Boost closure explicitly
+with `argc engine-wasm-setup` (macOS arm64 or Linux x64), then use
+`argc engine-wasm-build`. Website, CLI and test commands build/admit the exact
+source-bound WASM artifact before using it. Node/browser composition caches code,
+while each execution owns an independent Instance and World. Website delivery
+contains WASM and the small Worker host; it needs no native addon or desktop save
+capability. Raw build, conformance and timing receipts stay under `.out/`.
 
-`argc rust-build` builds a host addon under `.out/engine-rust/native/`. `argc rust-shadow`
-typechecks the replay entrypoints and compares independent native Rust and TS results
-in Node. Browser builds and the ordinary application check need no Rust toolchain.
+Native Windows validation uses `argc engine-wasm-build` to verify the imported
+`.out/engine/wasm` image, original artifact receipt and both input manifests. Copy
+all four files from a supported compiler host. Admission requires the exact
+current C++ source/recipe bytes and actual module SHA/imports/exports; it retains
+the original SDK/compiler identity and never claims a Windows WASM build. This
+keeps `argc test --project platform` available on Windows without an unpinned SDK.
 
-Both desktop editions stage the target addon under `.out/desktop/rust/` and package it
-under `Resources/engine/` on macOS or `resources/engine/` on Windows, next to its notices.
-macOS arm64 builds locally. For Windows x64 packaging on macOS, install LLVM and LLD
-(`brew install llvm lld`) and run `argc rust-setup --windows`. On Linux packaging hosts
-put `clang-cl` and `lld-link` on PATH and use the same setup flag. The build uses pinned
-cargo-xwin to prepare the Windows SDK and link the x64 MSVC addon with the static CRT.
-The existing Docker/Wine step consumes the staged Windows artifact. Packaging checks
-the staged and copied bytes before signing.
+`argc engine-native-build` builds the macOS arm64 addon. `argc engine-desktop-check`
+rebuilds it and runs the explicit native integration project; a missing addon is
+a failure. The ordinary unit suite excludes that project. Native factory and
+Electron utility-process execution remain separate checks from compiling or
+inspecting the binary.
 
-Packaged desktop sessions start the Rust shadow in a separate Electron utility
-process. The TS Worker remains authoritative and continues if Rust fails.
-Use `argc dev --rust-shadow --project game/serakki` to enable this path for a development
-launch. Relaunch after rebuilding the addon to load a new copy. The
-[Worker shadow contract](../../../src/game-worker-shadow/README.md) owns the replay lifetime.
+Prepare the Windows cross toolchain on Apple Silicon with
+`argc engine-windows-setup`, then build with `argc engine-windows-native-build`.
+Preparation pins native xwin 0.6.5, the exact Microsoft product manifest, Windows
+SDK 10.0.22621, MSVC CRT 14.44.17.14 (package 14.44.35220) and Electron 45.2.3
+headers/import library by SHA-256. It uses the same LLVM 23.1.5 host tools as macOS
+and derives a separate Boost 1.92.0 header closure for the Windows target. It
+checks the selected MSVC Standard Library's C++23 support before publishing the
+prepared dependency inventory. `--archive <path>` can reuse the official Boost
+archive after checksum verification. Preparation accepts the Microsoft SDK/CRT
+license through xwin; keep those terms available on the build host.
 
-`argc rust-benchmark` compares TS and the native addon on the fixed synthetic matrix.
-The complete matrix atomically replaces `benchmark/engine.md`. Selected case names
-keep a focused report under `.out/engine-rust/benchmark/`. `argc rust-profile <run-directory>
-<scenario>` samples the frozen native benchmark input and binary in V8. The
-[benchmark contract](../../../engine-rust/README.md#paired-performance-benchmark)
-defines setup, timing, validation and transport coverage.
+The Windows addon is compiled for `x86_64-pc-windows-msvc` with one static CRT
+selection across the core, addon and node-gyp delay-load hook. The final link
+contains the hook object directly, Electron's x64 `node.lib`, `delayimp.lib` and
+`/DELAYLOAD:node.exe`. The build records compiler dependency inputs, PE imports,
+exports and debug symbols. A successful cross-build establishes a Windows x64
+image, not successful execution in Windows Electron or Proton; record those
+runtime checks on their actual target separately.
 
 ## Application builds and infrastructure
 
@@ -153,7 +170,7 @@ Pass a repository-relative file or directory, for example
 `.out/dead-code/scoped.md`. `argc dead-code .` writes the full detail. All runs
 inspect references across the TypeScript application, including Electron, CLI, Worker and tooling
 entrypoints. Tests appear as separate evidence and do not make a production
-symbol live. Rust and its benchmark tooling are outside this analysis.
+symbol live. Native C++ source is outside this analysis; its TypeScript parity and benchmark entrypoints participate.
 
 `argc check` generates the repository-wide overview before its existing checks. Findings
 are advisory. If analysis fails, the report records the failure, `argc check`
@@ -390,10 +407,10 @@ discovery, timelines and playback; see its
 Native launch parameters also work independently of Press:
 
 ```sh
-Serakki --studio game/serakki-press --mcp --space press-garden-magpie-shower --paused --control 9222
+Serakki --studio game/serakki-press --mcp --space 3184766948 --paused --control 9222
 ```
 
-`--studio` opens a portable project directory on its Board; `--space` selects a
+`--studio` opens a portable project directory on its Board; `--space` takes a positive-u32 definition UID and selects a
 fresh session's initial Space while retaining supporting startup Spaces; `--paused`
 prevents automatic simulation from the beginning. `--mcp` starts Local MCP on the
 application launch port using the same owner as **Studio > MCP**. Space, pause and
@@ -474,40 +491,30 @@ separate; application identity and data-directory ownership are unchanged.
 
 ### Engine benchmark
 
-Run `argc benchmark` without arguments for the TS reference series, or
-`argc rust-benchmark` for the paired TS/Rust benchmark. Both own the single
-tracked `benchmark/engine.md`; Git retains previous results. The TS-only utility builds its own
-minified Node runner under `.out/engine-benchmark/`, runs the fixed named scenario
-matrix sequentially in fresh processes, and atomically replaces
-[`benchmark/engine.md`](../../../benchmark/engine.md) only after every case passes.
-Commit that one report with relevant changes; Git is its history. Keep raw inputs,
-results, per-rotation blocks, source hashes and logs in `.out/engine-benchmark/`.
-The report is the explicit tracked-diagnostics exception requested for engine
-regression comparisons; it is not added to application builds or `argc check`.
+`argc engine-benchmark` compares native C++ with WASM C++ on the common synthetic
+matrix. `argc benchmark` runs the repository benchmark through the same C++
+preparation/execution owner. Both own the single tracked
+[`benchmark/engine.md`](../../../benchmark/engine.md); Git retains previous results.
+Raw inputs, timing samples, source/image hashes and logs stay under `.out/`.
+Benchmarks are explicit diagnostics, outside application builds and `argc check`.
 
-The matrix covers dense 64/192-room references, five/eight main hubs with sparse
-dungeons/areas, and a few 17×15 rooms among 13×11, 11×9, 9×7 and 7×5 rooms. Paired hub/away
-cases share the same world and seed, changing only the current Space. Occupancy,
-active owners, dimensions and actual activity accompany timings. An adversarial
-eight-hub case concentrates all heavy background hubs in one hash slot. Batch
-histograms and timings grouped by hub count distinguish collisions from ordinary
-room work; P99 accompanies P95. Its fixed colliding IDs are verified against the
-real scheduler and must be refreshed if the cadence policy changes. Source content
-is synthetic and independent of authored games or test fixtures.
+Preparation executes finite C++ commands, then freezes one complete checkpoint
+for both hosts. Correctness replay compares every complete checkpoint over the
+same 1050 steps before timing. Each measured call executes one real quantum;
+350 warmup and 700 measured steps remain individual simulation operations.
+Command-only and explicit-snapshot boundaries are separate. Cold image read,
+module compile, instance creation/restore and first operation are reported apart
+from steady state. No overhead is subtracted.
 
-Every measured call advances one real serialized engine quantum with commit,
-validation and public event projection. Startup and whole-process times remain
-visible; there is no overhead subtraction. Seven warmup and fourteen measured
-complete background rotations cover two measured renewal cycles of the longest
-periodic phase timer. The runner uses the
-production MessageChannel scheduler, but executes in Node without Worker/client
-transport, UI or the renderer: its absolute timings start a new comparison series.
-Run on AC with other CPU work stopped. Compare matching workload hashes and
-hardware/toolchain conditions, not numbers from different hosts or the older
-browser probes. Per-block population and per-renewal-cycle activity checks reject
-a fast run whose work has stopped. Engine input bytes and the actual admitted
-workload bind the report to the measured state. An interruption or failed case
-preserves the previous MD.
+Named dense, sparse, hub/away, homogeneous Space-scaling and high-work worlds
+retain fixed seeds, occupancy and real activity checks. Hub/away pairs change only
+the current Space. Every initialized Space participates in simulation. Reports use
+milliseconds with actual Item/Job/Space counts, percentile tails and startup
+costs; raw receipts bind exact source, flags, images and executing runtime.
+Native and WASM runs execute serially in fresh processes, alternating host order
+on the same machine. Stop other CPU work and compare matching workload hashes.
+A failed correctness/activity check, timeout or interruption preserves the previous
+tracked report and joins the owned child process before returning.
 
 ### Local validation
 
@@ -576,6 +583,16 @@ are `Serakki.app` and `Serakki Mini.app`, with matching executable names; the bu
 CLI launcher reads the executable from `Info.plist`. Windows executables are
 `Serakki.exe` and `Serakki Mini.exe`. Both editions keep the
 canonical shared `~/.serakki` data root.
+Development, macOS preview and desktop packaging explicitly rebuild and stage the
+selected C++ addon under `.out/desktop/engine/<platform>_<arch>/`. Each stage owns
+`serakki-engine.node` and `artifact.json`, binding the bytes, exact build inputs,
+source inputs, Electron version, platform and architecture. A combined desktop
+build rejects differing source inputs between macOS and Windows. The packager
+requires the matching stage and copies it outside ASAR to
+`resources/engine/serakki-engine.node`; it does not compile native code in Docker.
+Before signing, the packaging hooks check Mach-O arm64 or PE x64 headers and
+compare both packaged files with that exact stage. Missing, stale, wrong-target
+or changed bytes fail packaging.
 Packaging verifies entrypoints, the exact CLI version, bundle layout, package
 identities, distribution layout for that compiled mode and media integrity once
 on the host and once in the immutable Docker snapshot. Windows runs
@@ -589,7 +606,11 @@ Each native package includes both files in its `licenses/` resources and verifie
 game directories. The website pre-renders these same Markdown documents as native HTML.
 [`writeThirdPartyNoticesFx`](../../../src/application-build/fx/writeThirdPartyNoticesFx.ts)
 also generates `licenses/THIRD-PARTY-NOTICES.txt` during website preparation from
-installed production lockfile entries and direct dependencies. It includes exact
+installed production lockfile entries and direct dependencies. The inventory also
+includes node-gyp's linked Windows delay-load hook and the canonical
+`public/licenses/engine.txt` for nlohmann/json, Boost, LLVM/libc++ and the
+Microsoft C++ Standard Library. These static notices require no native toolchain
+during website preparation. It includes exact
 LICENSE, LICENCE, COPYING, NOTICE and PATENTS texts from package and codec subdirectories,
 excluding nested `node_modules`. This deliberately broad inventory covers browser
 workers, Nitro/server and desktop dependencies; some entries are build-only.
@@ -614,7 +635,7 @@ argc build-desktop --project game/serakki --project game/serakki-mini
 argc build-desktop --mode mini --project game/serakki-mini
 ```
 
-The supported native targets are macOS arm64 (Apple Silicon) and Windows x64.
+The supported native targets are macOS arm64 (Apple Silicon, macOS 14 or later) and Windows x64.
 Linux uses the Windows build through Proton. Intel macOS, Windows ARM64 and
 32-bit builds are unsupported; no native Linux artifacts are produced.
 The verified installers use fixed
@@ -647,8 +668,8 @@ Windows packaging creates a fresh disposable Wine prefix on first use. There is 
 per-library/DLL allowlist. The original pinned base remains in local build cache,
 so the final image size does not describe total cache or active-container disk use.
 Host `node_modules`, credentials and `.env` files are excluded from the Docker
-build context. Each invocation snapshots the prepared application,
-games, legal documents and packaging sources into the image; no checkout mount or
+build context. Each invocation snapshots the prepared application, Windows x64 C++
+addon with its byte receipt, games, legal documents and packaging sources into the image; no checkout mount or
 Windows installation is needed. Docker caches dependency layers and the two named
 Electron/toolset download volumes. `docker run --rm` bind-mounts only the host
 `.out/release/` and `.out/steam/` as writable distribution outputs. After packaging and verification,
@@ -662,7 +683,7 @@ can replace their shared prepared inputs. Separate builds still run sequentially
 Ordinary `build-desktop` creates unsigned installers without contacting Apple.
 `release` explicitly selects signed and notarized macOS DMGs; Windows artifacts remain unsigned. Packaging does not launch or publish applications. The
 [`afterPack` hook](../../../electron/builder/afterPack.mjs) invokes the canonical
-`verify_packaged_steam` operation before signing can change Koffi or Steam native
+`verify_packaged_native` operation before signing can change C++, Koffi or Steam native
 bytes. Game and legal payload checks still run against the completed application.
 
 ### macOS signing and notarization

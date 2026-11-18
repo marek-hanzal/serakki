@@ -1,202 +1,101 @@
-import { Effect, Random } from "effect";
-import { describe, expect, it } from "vitest";
-
-import { useGameFx } from "~test/support/useGameFx";
-import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { applyItemOutcomeFx } from "~/outcome/fx/applyItemOutcomeFx";
-import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
-import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
-import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-
+import { Effect } from "effect";
+import { expect, it } from "vitest";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import {
 	configFn,
 	itemOutcome,
-	origin,
-	spawnOwnerFx,
+	SettlementTestUids as U,
 	tableFn,
 } from "./OutcomeSettlement.test/fixture";
 
-const hugeQuantity = 4_294_967_296;
-const outcome = tableFn([
-	{
-		...itemOutcome,
-		placement: "random",
-		quantity: {
-			min: hugeQuantity,
-			max: hugeQuantity,
-		},
-	},
-]);
-
-describe("random Item outcome capacity", () => {
-	it("keeps an oversized ordinary completion ready through repeated Tick retries", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnOwnerFx();
-				yield* startActionLineFx({
-					ownerItemId: "owner-live",
-				});
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				const ready = yield* readRuntimeFx();
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 200,
-				});
-				return {
-					ready,
-					retried: yield* readRuntimeFx(),
-				};
-			}).pipe(
-				useGameFx({
-					config: configFn(outcome),
-				}),
-			),
-		);
-		expect(result.ready.jobs).toHaveLength(1);
-		expect(result.ready.jobs[0]?.remainingMs).toBe(0);
-
-		expect(result.retried).toEqual({
-			...result.ready,
-			spaceSimulationCursor: result.retried.spaceSimulationCursor,
-			time: expect.closeTo(result.ready.time + 0.075, 4),
-		});
-		expect(result.retried.items.map(({ item }) => item.uid)).toEqual([
-			"owner",
-		]);
-	});
-
-	it("rejects oversized placement before drawing randomness or allocating identities", () => {
-		let identities = 0;
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnOwnerFx();
-				const runtime = yield* readRuntimeFx();
-				const attempt = yield* applyItemOutcomeFx({
-					drop: {
-						type: "item",
-						itemUid: "reward",
-						placement: "random",
-						quantity: hugeQuantity,
+it.each([
+	false,
+	true,
+])(
+	"keeps an oversized completion ready without RNG, IDs or partial Remove (%s)",
+	async (removeFirst) => {
+		const authored = configFn(
+			tableFn([
+				...(removeFirst
+					? [
+							{
+								type: "remove" as const,
+							},
+						]
+					: []),
+				{
+					...itemOutcome,
+					placement: "random",
+					quantity: {
+						min: 4_294_967_296,
+						max: 4_294_967_296,
 					},
-					origin,
-					runtime,
-				}).pipe(
-					Effect.provideService(
-						RuntimeIdentityFx,
-						Effect.sync(() => `capacity:${++identities}`),
-					),
-					Effect.result,
-				);
-				return {
-					attempt,
-					nextRandom: yield* Random.next,
-				};
-			}).pipe(
-				Effect.provideServiceEffect(
-					Random.Random,
-					makeFixedRandomFx([
-						0.9,
-						0.4,
-						0.123,
-					]),
-				),
-				useGameFx({
-					config: configFn(outcome),
-				}),
-			),
-		);
-		expect(result.attempt).toMatchObject({
-			_tag: "Failure",
-			failure: {
-				_tag: "PlacementUnavailableError",
-				reason: "board:full",
-			},
-		});
-		expect(result.nextRandom).toBe(0.9);
-		expect(identities).toBe(0);
-	});
-
-	it("blocks an oversized Drop after Remove without allocating or publishing partial removal", () => {
-		let identities = 0;
-		const removalOutcome = tableFn([
-			{
-				type: "remove",
-			},
-			{
-				...itemOutcome,
-				placement: "random",
-				quantity: {
-					min: hugeQuantity,
-					max: hugeQuantity,
 				},
+			]),
+		);
+		const home = authored.spaces.find(({ uid }) => uid === U.home);
+		if (home === undefined) throw new Error("Capacity fixture lost its home.");
+		home.board = [
+			{
+				itemUid: U.owner,
+				x: 0,
+				y: 0,
 			},
-		]);
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const owner = yield* spawnOwnerFx();
-				const transitions = yield* CommittedTransitionsFx;
-				const before = yield* transitions.read;
-				const attempt = yield* modifyRuntimeFx((runtime) =>
-					Effect.gen(function* () {
-						const resolved = yield* resolveOutcomeTableFx({
-							definitions: owner.item,
-							ownerItemId: owner.id,
-							origin,
-							outcome: removalOutcome,
-						});
-						const applied = yield* applyOutcomeTableFx({
-							outcome: resolved,
-							runtime,
-						});
-						if (applied.type === "block") return yield* Effect.fail(applied.error);
-						return [
-							undefined,
-							applied.runtime,
-							[
-								{
-									type: "outcome:applied" as const,
-									originItemId: owner.id,
-									effects: applied.effects,
+		];
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const engine = yield* createEngineFixtureFx({
+						config: prepareGameConfigFn(authored),
+					});
+					expect(
+						engine.commandFn({
+							op: "game.start",
+							payload: {},
+						}).outcome.kind,
+					).toBe("ok");
+					const owner = engine.readCheckpointFn().state.items[0];
+					if (owner === undefined) throw new Error("Capacity fixture lost its owner.");
+					expect(
+						engine.commandFn({
+							op: "production.start",
+							payload: {
+								origin: {
+									kind: "tool",
 								},
-							],
-						] as const;
-					}),
-				).pipe(
-					Effect.provideService(
-						RuntimeIdentityFx,
-						Effect.sync(() => `capacity:${++identities}`),
-					),
-					Random.withSeed("huge-remove-outcome"),
-					Effect.result,
-				);
-				return {
-					attempt,
-					before,
-					after: yield* transitions.read,
-				};
-			}).pipe(
-				useGameFx({
-					config: configFn(removalOutcome),
+								ownerItemId: owner.id,
+								productionUid: U.run,
+							},
+						}).outcome.kind,
+					).toBe("ok");
+					const before = engine.readCheckpointFn();
+					for (const steps of [
+						1,
+						2,
+					]) {
+						const reply = engine.commandFn({
+							op: "simulation.advance",
+							payload: {
+								steps,
+							},
+						});
+						expect(reply.outcome.kind).toBe("ok");
+						expect(reply.events).toEqual([]);
+						const blocked = engine.readCheckpointFn();
+						expect(blocked.state.jobs).toHaveLength(1);
+						expect(blocked.state.jobs[0]).toMatchObject({
+							id: before.state.jobs[0]?.id,
+							remainingMs: 0,
+						});
+						expect(blocked.state.items).toEqual(before.state.items);
+						expect(blocked.state.spaces).toEqual(before.state.spaces);
+						expect(blocked.identityCursor).toBe(before.identityCursor);
+						expect(blocked.random).toEqual(before.random);
+					}
+					expect(engine.readCheckpointFn().state.time).toBe(before.state.time + 0.1125);
 				}),
 			),
 		);
-		expect(result.attempt).toMatchObject({
-			_tag: "Failure",
-			failure: {
-				_tag: "PlacementUnavailableError",
-				reason: "board:full",
-			},
-		});
-		expect(identities).toBe(0);
-		expect(result.after).toBe(result.before);
-		expect(result.after.runtime.items.map(({ id }) => id)).toEqual([
-			"owner-live",
-		]);
-	});
-});
+	},
+);

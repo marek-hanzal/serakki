@@ -41,7 +41,7 @@ const equalSpaceMaskFn = (
 export namespace applyProjectFormDraftFn {
 	export interface Output {
 		readonly config: GameConfigSchema.Type;
-		readonly missingSpaceUids: ReadonlyArray<string>;
+		readonly missingSpaceUids: ReadonlyArray<number>;
 	}
 }
 
@@ -79,7 +79,7 @@ export const applyProjectFormDraftFn = (
 		]),
 	);
 	const currentSpaceUids = new Set(current.spaces.map((space) => space.uid));
-	const missingSpaceUids: string[] = [];
+	const missingSpaceUids: number[] = [];
 	next.spaces = current.spaces.flatMap((space) => {
 		const previous = baselineSpaces.get(space.uid);
 		const draft = draftSpaces.get(space.uid);

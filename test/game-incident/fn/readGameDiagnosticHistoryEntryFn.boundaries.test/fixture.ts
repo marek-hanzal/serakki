@@ -1,110 +1,35 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 
 export const sourceConfig = createJobTestConfig();
 export const config = prepareGameConfigFn(sourceConfig);
-export const board = {
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
-	position: {
-		x: 0,
-		y: 0,
-	},
-} as const;
 
-// Diagnostic fixtures exercise snapshot shape and ordering, not engine admission.
-export const itemFn = (id: string, item = sourceConfig.items.forge): RuntimeItemSchema.Type => ({
-	id,
-	item,
-	location: board,
-	revision: "revision:test",
-});
-
-export const runtimeFn = (patch: Partial<RuntimeSchema.Type> = {}): RuntimeSchema.Type => ({
-	time: 720,
-	cheats: {
-		everEnabled: false,
-		speedUpGameplay: false,
-	},
-	currentSpace: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
-	spaceUidByInstance: {
-		[readSpaceInstanceIdFn({
-			spaceUid: "home",
-		})]: "home",
-	},
-	items: [
-		itemFn("owner"),
+/** Diagnostic reflection resolves immutable labels; it never constructs gameplay state. */
+export const definitionIndexFn = (
+	entries: readonly (readonly [
+		number,
+		ItemSchema.Type,
+	])[] = [
+		[
+			2,
+			sourceConfig.items[U.forge],
+		],
 	],
-	jobs: [],
-	...patch,
-});
+) =>
+	new Map(
+		entries.map(([id, item]) => [
+			id,
+			{
+				item,
+			},
+		]),
+	);
 
-export const transitionFn = (
-	runtime: RuntimeSchema.Type,
-	previousRuntime: RuntimeSchema.Type | null = runtimeFn(),
-): CommittedTransitionSchema.Type => ({
-	sequence: 1,
-	runtime,
-	previousRuntime,
-	events: [],
-});
-
-export const historyPropsFn = (
-	runtime: RuntimeSchema.Type,
-	previousRuntime: RuntimeSchema.Type | null = runtimeFn(),
-) => ({
-	config,
-	transition: transitionFn(runtime, previousRuntime),
-	observedAt: "2026-10-10T00:00:00.000Z",
-	elapsedSincePreviousMs: previousRuntime === null ? null : 16,
-});
-
-export const jobsFn = (ids: readonly string[]) =>
-	ids.map((id) => ({
-		id,
-		ownerItemId: "owner",
-		productionUid: `line:${id}`,
-		durationMs: 1_000,
-		remainingMs: 500,
-	}));
-
-export const idsFn = (count: number, prefix = "entry") =>
+export const idsFn = (count: number, first = 100) =>
 	Array.from(
 		{
 			length: count,
 		},
-		(_, index) => `${prefix}:${index}`,
+		(_, index) => first + index,
 	);
-
-export const identityRuntimesFn = () => {
-	return [
-		runtimeFn({
-			items: [
-				itemFn("same", {
-					...sourceConfig.items.forge,
-					title: "stale runtime title",
-				}),
-				itemFn("same", sourceConfig.items.water),
-				itemFn("unconfigured", {
-					...sourceConfig.items.tool,
-					uid: "removed-uid",
-					title: "Runtime fallback",
-				}),
-			],
-		}),
-		runtimeFn({
-			items: [
-				itemFn("same", sourceConfig.items.tool),
-				itemFn("removed", sourceConfig.items.water),
-			],
-		}),
-	];
-};

@@ -1,206 +1,195 @@
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { expect, it } from "vitest";
 import {
-	inventoryStateFn,
 	inventoryTestConfigFn,
-	enterInventoryFx,
+	inventoryCheckpointFn,
+	InventoryTestUids as U,
 } from "~test/space/support/inventoryTestConfig";
-import { useGameFx } from "~test/support/useGameFx";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
-import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { createInventoryExecutionFx } from "~test/space/support/createInventoryExecutionFx";
 
-const home = readSpaceInstanceIdFn({
-	spaceUid: "home",
-});
-const remote = readSpaceInstanceIdFn({
-	spaceUid: "initial",
-});
-const navigate = {
-	type: "space",
-	space: remote,
-	spaceUid: "initial",
-} as const;
-const remove = {
-	type: "remove",
-	ownerItemId: "first",
-} as const;
-
-const applyFx = (outcome: readonly ResolvedOutcome[]) =>
-	modifyRuntimeFx((runtime) =>
-		Effect.gen(function* () {
-			const origin = {
-				space: home,
-				position: {
-					x: 0,
-					y: 0,
-				},
-			};
-			const applied = yield* applyOutcomeTableFx({
-				runtime,
-				outcome: {
-					origin,
-					placementOrigin: origin,
-					outcome,
-				},
-			});
-			if (applied.type === "block") return yield* applied.error;
-			return [
-				undefined,
-				applied.runtime,
-				[
+it("coalesces simultaneous owner destruction and lets a later explicit destination win over evacuation", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const config = inventoryTestConfigFn();
+				config.items[U.warehouse]!.interactions = [
 					{
-						type: "outcome:applied",
-						originItemId: "first",
-						effects: applied.effects,
+						uid: 301,
+						on: "apply",
+						selector: {
+							type: "any",
+						},
+						dragged: {
+							type: "sequence",
+							outcome: [
+								{
+									type: "remove",
+								},
+							],
+						},
+						receiver: {
+							type: "sequence",
+							outcome: [
+								{
+									type: "remove",
+								},
+								{
+									type: "space",
+									space: {
+										type: "space",
+										spaceUid: U.initial,
+									},
+								},
+							],
+						},
 					},
-				],
-			] as const;
-		}),
-	);
-
-it("coalesces simultaneous owner destruction and lets a later explicit destination win over evacuation", () => {
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			yield* enterInventoryFx("second");
-			const viewed = yield* enterInventoryFx("first");
-			yield* applyFx([
-				remove,
-				{
-					type: "remove",
-					ownerItemId: "second",
-				},
-				navigate,
-			]);
-			return {
-				viewed,
-				transition: yield* (yield* CommittedTransitionsFx).read,
-			};
-		}).pipe(
-			useGameFx({
-				config: inventoryTestConfigFn(),
-				state: inventoryStateFn(),
+				];
+				const fixture = yield* createInventoryExecutionFx(config);
+				yield* fixture.enterFx(4);
+				const viewed = yield* fixture.enterFx(2);
+				yield* fixture.interactFx(2, 4);
+				const after = yield* fixture.stateFx;
+				const destination = after.spaces.find(
+					({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.initial,
+				)!;
+				expect(after.currentSpace).toBe(destination.id);
+				expect(after.spaces).toEqual([
+					inventoryCheckpointFn().state.spaces[0],
+					destination,
+				]);
+				expect(yield* fixture.navigationFx).toEqual([
+					{
+						type: "current-space:changed",
+						previousSpace: viewed.currentSpace,
+						currentSpace: destination.id,
+						destroyedSpaceUid: U.room,
+					},
+				]);
 			}),
 		),
 	);
-	expect(result.transition.runtime.currentSpace).toBe(remote);
-	expect(result.transition.runtime.spaceUidByInstance).toEqual({
-		[home]: "home",
-		[remote]: "initial",
-	});
-	expect(
-		result.transition.events.filter((event) => event.type === "current-space:changed"),
-	).toEqual([
-		{
-			type: "current-space:changed",
-			previousSpace: result.viewed.currentSpace,
-			currentSpace: remote,
-			destroyedSpaceUid: "room",
-		},
-	]);
 });
-
-it("does not call an explicit departure followed by offscreen destruction an evacuation", () => {
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			const viewed = yield* enterInventoryFx("first");
-			yield* applyFx([
-				navigate,
-				remove,
-			]);
-			return {
-				viewed,
-				transition: yield* (yield* CommittedTransitionsFx).read,
-			};
-		}).pipe(
-			useGameFx({
-				config: inventoryTestConfigFn(),
-				state: inventoryStateFn(),
+it("does not call an explicit departure followed by offscreen destruction an evacuation", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const config = inventoryTestConfigFn();
+				const line = config.items[U.warehouse]!.production!.lines[0]!;
+				config.items[U.warehouse]!.production!.lines.push({
+					...line,
+					uid: 301,
+					outcome: {
+						type: "sequence",
+						outcome: [
+							{
+								type: "space",
+								space: {
+									type: "space",
+									spaceUid: U.initial,
+								},
+							},
+							{
+								type: "remove",
+							},
+						],
+					},
+				});
+				const fixture = yield* createInventoryExecutionFx(config);
+				const viewed = yield* fixture.enterFx(2);
+				const after = yield* fixture.completeLineFx(2, 301);
+				const destination = after.spaces.find(
+					({ creatingDef }) => creatingDef === U.initial,
+				)!;
+				expect(after.currentSpace).toBe(destination.id);
+				expect(after.spaces.some(({ id }) => id === viewed.currentSpace)).toBe(false);
+				expect(yield* fixture.navigationFx).toEqual([
+					{
+						type: "current-space:changed",
+						previousSpace: viewed.currentSpace,
+						currentSpace: destination.id,
+					},
+				]);
 			}),
 		),
 	);
-	expect(result.transition.runtime.currentSpace).toBe(remote);
-	expect(
-		result.transition.runtime.spaceUidByInstance[result.viewed.currentSpace],
-	).toBeUndefined();
-	expect(
-		result.transition.events.filter((event) => event.type === "current-space:changed"),
-	).toEqual([
-		{
-			type: "current-space:changed",
-			previousSpace: result.viewed.currentSpace,
-			currentSpace: remote,
-		},
-	]);
 });
-
-it("rolls back evacuation, destroyed rooms and their facts when a later output cannot fit", () => {
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			yield* enterInventoryFx("first");
-			const transitions = yield* CommittedTransitionsFx;
-			const before = yield* transitions.read;
-			const rejected = yield* applyFx([
-				remove,
-				{
-					type: "item",
-					itemUid: "token",
-					quantity: 99,
-					placement: "drop",
-				},
-			]).pipe(Effect.result);
-			return {
-				before,
-				rejected,
-				after: yield* transitions.read,
-			};
-		}).pipe(
-			useGameFx({
-				config: inventoryTestConfigFn(),
-				state: inventoryStateFn(),
+it("rolls back evacuation, destroyed rooms and their facts when a later output cannot fit", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const config = inventoryTestConfigFn();
+				const line = config.items[U.warehouse]!.production!.lines[0]!;
+				config.items[U.warehouse]!.production!.lines.push({
+					...line,
+					uid: 301,
+					outcome: {
+						type: "sequence",
+						outcome: [
+							{
+								type: "remove",
+							},
+							{
+								type: "item",
+								subject: "item",
+								itemUid: U.token,
+								quantity: {
+									min: 99,
+									max: 99,
+								},
+								placement: "drop",
+							},
+						],
+					},
+				});
+				const fixture = yield* createInventoryExecutionFx(config);
+				yield* fixture.enterFx(2);
+				yield* fixture.startFx(2, 301);
+				const before = yield* fixture.checkpointFx;
+				yield* fixture.advanceFx(1);
+				const after = yield* fixture.checkpointFx;
+				expect(after.state.items).toEqual(before.state.items);
+				expect(after.state.spaces).toEqual(before.state.spaces);
+				expect(after.state.currentSpace).toBe(before.state.currentSpace);
+				expect(after.state.previousSpace).toBe(before.state.previousSpace);
+				expect(after.state.jobs).toEqual(before.state.jobs);
+				expect(after.random).toEqual(before.random);
+				expect(yield* fixture.navigationFx).toEqual([]);
 			}),
 		),
 	);
-	expect(Result.isFailure(result.rejected)).toBe(true);
-	expect(result.after).toBe(result.before);
 });
-
-it("propagates evacuation from a reset that destroys the viewed nested room, while retaining the reset identity", () => {
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			const viewed = yield* enterInventoryFx("first");
-			yield* applyFx([
-				{
-					type: "space-reset",
-					space: home,
-					spaceUid: "room-7",
-				},
-			]);
-			return {
-				viewed,
-				transition: yield* (yield* CommittedTransitionsFx).read,
-			};
-		}).pipe(
-			useGameFx({
-				config: inventoryTestConfigFn(),
-				state: inventoryStateFn(),
+it("propagates evacuation from a reset that destroys the viewed nested room, while retaining the reset identity", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const fixture = yield* createInventoryExecutionFx();
+				const viewed = yield* fixture.enterFx(2);
+				yield* fixture.commandFx({
+					op: "studio.resetSpace",
+					payload: {
+						space: 1,
+						spaceUid: U.room7,
+					},
+				});
+				const after = yield* fixture.stateFx;
+				expect(after.currentSpace).toBe(1);
+				expect(after.spaces).toEqual([
+					{
+						id: 1,
+						ownerId: 0,
+						creatingDef: U.home,
+						activeDef: U.room7,
+					},
+				]);
+				expect(yield* fixture.navigationFx).toEqual([
+					{
+						type: "current-space:changed",
+						previousSpace: viewed.currentSpace,
+						currentSpace: 1,
+						destroyedSpaceUid: U.room,
+					},
+				]);
 			}),
 		),
 	);
-	expect(result.transition.runtime.currentSpace).toBe(home);
-	expect(result.transition.runtime.spaceUidByInstance).toEqual({
-		[home]: "room-7",
-	});
-	expect(
-		result.transition.events.filter((event) => event.type === "current-space:changed"),
-	).toEqual([
-		{
-			type: "current-space:changed",
-			previousSpace: result.viewed.currentSpace,
-			currentSpace: home,
-			destroyedSpaceUid: "room",
-		},
-	]);
 });

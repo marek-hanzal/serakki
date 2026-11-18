@@ -1,4 +1,4 @@
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Cause, Deferred, Effect, Exit, Fiber, FileSystem, PlatformError } from "effect";
 import { access, mkdtemp, readdir, realpath, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -6,7 +6,10 @@ import { join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/fx/createFilesystemGameDirectoryCatalogFx";
 import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
-import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
+import {
+	GameDirectoryTestUids as U,
+	testGameDirectoryConfig,
+} from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
 import { ImageProcessingError } from "~/image-processing/error/ImageProcessingError";
 
@@ -15,7 +18,7 @@ const run = Effect.runPromise;
 const writeGame = (path: string, id: string, version = "1.0", config = testGameDirectoryConfig) =>
 	Effect.runPromise(
 		writeTestGameDirectoryFx(path, config, id, version).pipe(
-			Effect.provide(NodeServices.layer),
+			Effect.provide(TestNodeServicesLayer),
 		),
 	);
 const createCatalog = (mode: "game" | "mini" = "game", fileSystem?: FileSystem.FileSystem) =>
@@ -30,7 +33,7 @@ const createCatalog = (mode: "game" | "mini" = "game", fileSystem?: FileSystem.F
 				fileSystem === undefined
 					? effect
 					: Effect.provideService(effect, FileSystem.FileSystem, fileSystem),
-			Effect.provide(NodeServices.layer),
+			Effect.provide(TestNodeServicesLayer),
 		),
 	);
 beforeEach(async () => {
@@ -61,7 +64,7 @@ it("plays bundled directories in place and resolves the exact external override"
 		},
 		resources: {
 			...testGameDirectoryConfig.resources,
-			icon: "asset-water",
+			icon: U.waterArtwork,
 		},
 	});
 	const catalog = await createCatalog();
@@ -81,7 +84,7 @@ it("plays bundled directories in place and resolves the exact external override"
 	expect(loaded[0]?.config.meta.title).toBe("Test game");
 	const session = loaded[0]?.resourceSessionId;
 	if (session === undefined) throw new Error("Missing resource session");
-	expect(catalog.readResourceFn(session, "asset-water")?.root).toBe(main);
+	expect(catalog.readResourceFn(session, U.waterArtwork)?.root).toBe(main);
 	await expect(access(join(root, "installed"))).rejects.toThrow();
 	const failure = new ImageProcessingError({
 		message: "Invalid icon",
@@ -168,15 +171,15 @@ it("unregisters an external game without deleting its project or retiring open r
 	await run(catalog.removeFx("external"));
 	expect(await run(catalog.listFx)).toEqual([]);
 	expect(await readFile(join(source, "pack.json"), "utf8")).toContain("external");
-	expect(catalog.readResourceFn(game.resourceSessionId, "asset-water")).toBeDefined();
+	expect(catalog.readResourceFn(game.resourceSessionId, U.waterArtwork)).toBeDefined();
 	await run(
 		catalog.releaseResourcesFx("other", [
 			game.resourceSessionId,
 		]),
 	);
-	expect(catalog.readResourceFn(game.resourceSessionId, "asset-water")).toBeDefined();
+	expect(catalog.readResourceFn(game.resourceSessionId, U.waterArtwork)).toBeDefined();
 	await run(catalog.releaseConsumerFx("owner"));
-	expect(catalog.readResourceFn(game.resourceSessionId, "asset-water")).toBeUndefined();
+	expect(catalog.readResourceFn(game.resourceSessionId, U.waterArtwork)).toBeUndefined();
 });
 
 it("failed directory admission leaves the registered game unchanged", async () => {
@@ -193,7 +196,7 @@ it("failed directory admission leaves the registered game unchanged", async () =
 			packageId: "kept",
 		}),
 	]);
-	const native = await run(FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)));
+	const native = await run(FileSystem.FileSystem.pipe(Effect.provide(TestNodeServicesLayer)));
 	const failure = PlatformError.systemError({
 		_tag: "PermissionDenied",
 		module: "FileSystem",
@@ -229,7 +232,7 @@ it("settles a rejected catalog replacement and retains its pending cleanup Cause
 	await run((await createCatalog()).importFx(kept));
 	const target = join(root, "catalog", "directories.json");
 	const before = await readFile(target, "utf8");
-	const native = await run(FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)));
+	const native = await run(FileSystem.FileSystem.pipe(Effect.provide(TestNodeServicesLayer)));
 	const failure = PlatformError.systemError({
 		_tag: "PermissionDenied",
 		module: "FileSystem",

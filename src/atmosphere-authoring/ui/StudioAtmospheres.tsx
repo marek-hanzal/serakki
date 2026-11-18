@@ -1,3 +1,4 @@
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { readAtmosphereOutcomeReferencesFn } from "~/atmosphere/fn/readAtmosphereOutcomeReferencesFn";
 import { readAtmosphereRuleReferencesFn } from "~/atmosphere/fn/readAtmosphereRuleReferencesFn";
@@ -42,7 +43,7 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 	const [query, setQueryFn] = useState("");
 	const [filter, setFilterFn] = useState<"all" | "unused">("all");
 	const spaceCounts = useMemo(() => {
-		const counts = new Map<string, number>();
+		const counts = new Map<IdSchema.Type, number>();
 		for (const { atmosphereUid } of project.config.spaces ?? [])
 			counts.set(atmosphereUid, (counts.get(atmosphereUid) ?? 0) + 1);
 		return counts;

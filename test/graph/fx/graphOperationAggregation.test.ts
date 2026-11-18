@@ -12,7 +12,7 @@ it("counts the whole filtered operation index rather than the listing limit, pre
 	const filters = [
 		{},
 		{
-			owner: "item:A",
+			owner: "item:101",
 			search: {
 				text: "Digest",
 				scope: "title",
@@ -65,23 +65,26 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = projectFn([
 		[
-			"A",
-			"B",
+			101,
+			102,
 		],
 		[
-			"B",
-			"C",
+			102,
+			103,
 		],
 		[
-			"B",
-			"A",
+			102,
+			101,
 		],
 		[
-			"C",
-			"A",
+			103,
+			101,
 		],
 	]);
-	requireConfigItem(project.config, "B").title = "Compost";
+	requireConfigItem(project.config, 101).title = "A";
+	requireConfigItem(project.config, 102).title = "B";
+	requireConfigItem(project.config, 103).title = "C";
+	requireConfigItem(project.config, 102).title = "Compost";
 	const query = {
 		kind: "operations",
 		operationKinds: [
@@ -105,7 +108,7 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 		complete: true,
 		groups: [
 			{
-				key: "item:B",
+				key: "item:102",
 				label: "Compost",
 				count: 2,
 			},
@@ -130,7 +133,7 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 		count: 4,
 		groups: [
 			{
-				key: "item:A",
+				key: "item:101",
 				count: 1,
 			},
 		],
@@ -148,7 +151,7 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 	expect(last.aggregation).toMatchObject({
 		groups: [
 			{
-				key: "item:C",
+				key: "item:103",
 				count: 1,
 			},
 		],
@@ -192,7 +195,7 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 		expect(failure.reason).toBe("invalid-query");
 	}
 	const changed = structuredClone(project);
-	requireConfigItem(changed.config, "B").title = "New title";
+	requireConfigItem(changed.config, 102).title = "New title";
 	const stale = await Effect.runPromise(
 		graph
 			.publishFx(changed)
@@ -205,10 +208,11 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 it("groups repeated line titles and keeps inapplicable properties distinct without dropping authored operations", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = searchProjectFn();
-	requireConfigItem(project.config, "B").production = {
+	requireConfigItem(project.config, 102).production = {
 		lines: [
 			{
-				...lineFn("digest-b", {
+				...lineFn(624, {
+					description: "digest-b",
 					title: "Digest",
 				}),
 				runtimeMs: 0,
@@ -282,18 +286,21 @@ it("reports partial aggregates as lower bounds and never issues unstable ranked-
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = projectFn([
 		[
-			"A",
-			"B",
+			101,
+			102,
 		],
 		[
-			"B",
-			"C",
+			102,
+			103,
 		],
 		[
-			"B",
-			"A",
+			102,
+			101,
 		],
 	]);
+	requireConfigItem(project.config, 101).title = "A";
+	requireConfigItem(project.config, 102).title = "B";
+	requireConfigItem(project.config, 103).title = "C";
 	for (const aggregate of [
 		{
 			mode: "count",
@@ -331,10 +338,12 @@ it("does not turn an aggregation timeout before the first row into an exact zero
 			const graph = yield* createProjectGraphFx();
 			const project = projectFn([
 				[
-					"A",
-					"B",
+					101,
+					102,
 				],
 			]);
+			requireConfigItem(project.config, 101).title = "A";
+			requireConfigItem(project.config, 102).title = "B";
 			const clock = yield* Clock.Clock;
 			let reads = 0;
 			const query = {

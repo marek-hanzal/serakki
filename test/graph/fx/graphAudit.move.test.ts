@@ -29,10 +29,13 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 		...projectFn([]),
 		config: prepareGameConfigFn(
 			configFn({
-				dj: itemFn("dj", {
+				451: itemFn(451, {
+					title: "dj",
 					production: {
 						lines: [
-							lineFn("switch-music", {
+							lineFn(551, {
+								title: "switch-music",
+								description: "switch-music",
 								outcome: {
 									type: "roll-set",
 									sets: [
@@ -44,7 +47,7 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 													outcome: [
 														{
 															type: "playlist",
-															playlistUid: "quiet",
+															playlistUid: 990,
 														},
 													],
 												},
@@ -61,10 +64,11 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 						})),
 					},
 				}),
-				mover: itemFn("mover", {
+				453: itemFn(453, {
+					title: "mover",
 					interval: [
 						{
-							uid: "interval",
+							uid: 845,
 							intervalMs: 1000,
 							type: "sequence",
 							outcome: [],
@@ -72,7 +76,9 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 					],
 					production: {
 						lines: [
-							lineFn("wander", {
+							lineFn(552, {
+								title: "wander",
+								description: "wander",
 								outcome: move,
 							}),
 						].map((line) => ({
@@ -83,10 +89,13 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 						})),
 					},
 				}),
-				mixed: itemFn("mixed", {
+				452: itemFn(452, {
+					title: "mixed",
 					production: {
 						lines: [
-							lineFn("wander-and-create", {
+							lineFn(553, {
+								title: "wander-and-create",
+								description: "wander-and-create",
 								outcome: {
 									type: "roll-set",
 									sets: [
@@ -98,8 +107,7 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 													chance: 1,
 													outcome: [
 														...move.sets[0]!.roll[0]!.outcome,
-														...outputFn("product").sets[0]!.roll[0]!
-															.outcome,
+														...outputFn(455).sets[0]!.roll[0]!.outcome,
 													],
 												},
 											],
@@ -115,10 +123,14 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 						})),
 					},
 				}),
-				passive: itemFn("passive", {
+				454: itemFn(454, {
+					title: "passive",
 					production: {
 						lines: [
-							lineFn("empty"),
+							lineFn(554, {
+								title: "empty",
+								description: "empty",
+							}),
 						].map((line) => ({
 							...line,
 							uid: line.uid,
@@ -127,10 +139,13 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 						})),
 					},
 				}),
-				remover: itemFn("remover", {
+				456: itemFn(456, {
+					title: "remover",
 					production: {
 						lines: [
-							lineFn("clear", {
+							lineFn(555, {
+								title: "clear",
+								description: "clear",
 								outcome: {
 									type: "roll-set",
 									sets: [
@@ -158,7 +173,9 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 						})),
 					},
 				}),
-				product: itemFn("product"),
+				455: itemFn(455, {
+					title: "product",
+				}),
 			}),
 		),
 	};
@@ -168,7 +185,7 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.discoveryFx({
 					kind: "operations",
-					participant: "item:mover",
+					participant: "item:453",
 					role: "output",
 				}),
 			),
@@ -202,20 +219,20 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 		)
 	).audit!;
 	for (const uid of [
-		"mover",
-		"mixed",
-		"dj",
-		"remover",
+		453,
+		452,
+		451,
+		456,
 	])
 		expect(behavior.matches.map((match) => match.nodeId)).not.toContain(`item:${uid}`);
-	expect(behavior.matches.map((match) => match.nodeId)).toContain("item:passive");
+	expect(behavior.matches.map((match) => match.nodeId)).toContain("item:454");
 	for (const uid of [
-		"mover",
-		"dj",
-		"remover",
+		453,
+		451,
+		456,
 	])
 		expect(unproduced.matches.map((match) => match.nodeId)).toContain(`item:${uid}`);
-	const mover = unproduced.matches.find((match) => match.nodeId === "item:mover")!;
+	const mover = unproduced.matches.find((match) => match.nodeId === "item:453")!;
 	expect(mover.facts).toContainEqual({
 		kind: "producer",
 		count: 0,
@@ -229,7 +246,7 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 			}),
 		]),
 	);
-	const mixed = unproduced.matches.find((match) => match.nodeId === "item:mixed")!;
+	const mixed = unproduced.matches.find((match) => match.nodeId === "item:452")!;
 	expect(mixed.facts).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
@@ -238,5 +255,5 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 			}),
 		]),
 	);
-	expect(unproduced.matches.map((match) => match.nodeId)).not.toContain("item:product");
+	expect(unproduced.matches.map((match) => match.nodeId)).not.toContain("item:455");
 });

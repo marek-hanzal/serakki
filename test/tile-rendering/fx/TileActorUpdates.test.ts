@@ -1,18 +1,25 @@
-import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 // @vitest-environment jsdom
-
+import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import { Deferred, Effect } from "effect";
 import { Mesh, MeshBasicMaterial, Quaternion, type Texture } from "three/webgpu";
 import {
 	createTestTexture,
 	isTestTextureDisposed,
 } from "~test/tile-rendering/support/createTestTexture";
-const whiteTexture = createTestTexture();
 import { expect, it, vi } from "vitest";
-
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 import { prepareTileActorFrameFx } from "~/tile-rendering/fx/prepareTileActorFrameFx";
 import { createHarnessFn, createItemFn } from "./TileActorUpdates.test/fixture";
+const Uids = {
+	transformed: 1032,
+};
+
+const MaterialUids = {
+	resourcePendingMaterial: 301,
+	resourcePendingArtwork: 302,
+};
+
+const whiteTexture = createTestTexture();
 
 it("hides the retained outgoing halo at zero alpha before retiring the face", async () => {
 	const item = createItemFn(0.8);
@@ -91,14 +98,18 @@ it("hides the retained outgoing halo at zero alpha before retiring the face", as
 	observeReleaseFn(outgoing);
 	const pendingItem = {
 		...item,
-		material: createTestArtworkMaterial("resource:pending"),
+		material: createTestArtworkMaterial({
+			materialUid: MaterialUids.resourcePendingMaterial,
+			artworkUid: MaterialUids.resourcePendingArtwork,
+			albedo: "resource:pending",
+		}),
 	};
 	updateFn(pendingItem, 100);
 	const incoming = actor.pendingVisual;
 	if (incoming === null) throw new Error("Missing pending face");
 	const latest = {
 		...pendingItem,
-		itemUid: "transformed",
+		itemUid: Uids.transformed,
 		running: true,
 	};
 	updateFn(latest, 200);

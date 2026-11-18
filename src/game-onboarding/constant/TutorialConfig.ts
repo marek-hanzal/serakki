@@ -1,3 +1,4 @@
+import { TutorialUid } from "~/game-onboarding/constant/TutorialUid";
 import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { TutorialMaterialBakes } from "~/game-onboarding/constant/TutorialMaterialBakes";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
@@ -6,11 +7,6 @@ import { readPackTranslationSlotsFn } from "~/pack-translation/fn/readPackTransl
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-
-const TutorialPortal = {
-	campSpaceUid: "portal-camp-example",
-	woodlandSpaceUid: "portal-woodland-example",
-} as const;
 
 const ToolReturnOutcome = {
 	type: "sequence",
@@ -23,47 +19,31 @@ const ToolReturnOutcome = {
 	],
 } satisfies InteractionBranchSchema.Type;
 
-const ItemUid = {
-	axe: "axe",
-	log: "log",
-	wood: "wood",
-	flint: "flint",
-	camp: "camp",
-	fire: "fire",
-	puppy: "puppy",
-	pillow: "pillow",
-	playfulPuppy: "playful-puppy",
-	fluff: "fluff",
-	workshop: "workshop",
-	stone: "stone",
-	woodlandPortal: "woodland-portal",
-	returnPortal: "return-portal",
-	fawn: "fawn",
-} as const;
+const ItemUid = TutorialUid.item;
 const logic = {
 	conditions: [],
 } satisfies Pick<ItemSchema.Type, "conditions">;
 
 const items = {
-	[ItemUid.axe]: {
+	[ItemUid.axe.uid]: {
 		...logic,
-		uid: ItemUid.axe,
+		uid: ItemUid.axe.uid,
 		title: "Axe",
 		description: "Drag the axe onto the log. You keep the axe.",
 		ui: "detail",
 		trigger: "open",
 		artwork: {
 			scale: 1,
-			materialUid: "axe-art",
+			materialUid: ItemUid.axe.material,
 		},
 
 		interactions: [
 			{
-				uid: "interaction:cb70162a8ae3194597d9d417",
+				uid: TutorialUid.interaction.chop,
 				on: "apply",
 				selector: {
 					type: "item",
-					itemUid: ItemUid.log,
+					itemUid: ItemUid.log.uid,
 				},
 				dragged: ToolReturnOutcome,
 				receiver: {
@@ -71,56 +51,56 @@ const items = {
 					outcome: [
 						{
 							type: "replace",
-							itemUid: ItemUid.wood,
+							itemUid: ItemUid.wood.uid,
 						},
 					],
 				},
 			},
 		],
 	},
-	[ItemUid.log]: {
+	[ItemUid.log.uid]: {
 		...logic,
-		uid: ItemUid.log,
+		uid: ItemUid.log.uid,
 		title: "Log",
 		description: "Wood for the fire. Split it with the axe first.",
 		ui: "detail",
 		trigger: "open",
 		artwork: {
 			scale: 1,
-			materialUid: "log-art",
+			materialUid: ItemUid.log.material,
 		},
 	},
-	[ItemUid.wood]: {
+	[ItemUid.wood.uid]: {
 		...logic,
-		uid: ItemUid.wood,
+		uid: ItemUid.wood.uid,
 		title: "Firewood",
 		description: "Much more willing to burn now.",
 		ui: "detail",
 		trigger: "open",
 		artwork: {
 			scale: 1,
-			materialUid: "wood-art",
+			materialUid: ItemUid.wood.material,
 		},
 	},
-	[ItemUid.flint]: {
+	[ItemUid.flint.uid]: {
 		...logic,
-		uid: ItemUid.flint,
+		uid: ItemUid.flint.uid,
 		title: "Fire starter",
 		description: "Drag the fire starter onto the prepared firepit.",
 		ui: "detail",
 		trigger: "open",
 		artwork: {
 			scale: 1,
-			materialUid: "flint-art",
+			materialUid: ItemUid.flint.material,
 		},
 
 		interactions: [
 			{
-				uid: "interaction:11f39633032b9647763d383b",
+				uid: TutorialUid.interaction.ignite,
 				on: "apply",
 				selector: {
 					type: "item",
-					itemUid: ItemUid.camp,
+					itemUid: ItemUid.camp.uid,
 				},
 				dragged: ToolReturnOutcome,
 				receiver: {
@@ -128,51 +108,51 @@ const items = {
 					outcome: [
 						{
 							type: "replace",
-							itemUid: ItemUid.fire,
+							itemUid: ItemUid.fire.uid,
 						},
 					],
 				},
 			},
 		],
 	},
-	[ItemUid.camp]: {
+	[ItemUid.camp.uid]: {
 		...logic,
-		uid: ItemUid.camp,
+		uid: ItemUid.camp.uid,
 		title: "Prepared firepit",
 		description: "The wood is ready. All it needs is a spark.",
 		ui: "detail",
 		trigger: "open",
 		artwork: {
 			scale: 1,
-			materialUid: "camp-art",
+			materialUid: ItemUid.camp.material,
 		},
 	},
-	[ItemUid.fire]: {
+	[ItemUid.fire.uid]: {
 		...logic,
-		uid: ItemUid.fire,
+		uid: ItemUid.fire.uid,
 		title: "Campfire",
 		description: "Some warmth. And your first discovery.",
 		ui: "detail",
 		trigger: "open",
 		artwork: {
 			scale: 1,
-			materialUid: "fire-art",
+			materialUid: ItemUid.fire.material,
 		},
 	},
-	[ItemUid.puppy]: {
+	[ItemUid.puppy.uid]: {
 		...logic,
-		uid: ItemUid.puppy,
+		uid: ItemUid.puppy.uid,
 		title: "Curious puppy",
 		description: "Can't sit still. Grab it and it will wait to see where you put it.",
 		ui: "detail",
 		trigger: "open",
 		artwork: {
 			scale: 1,
-			materialUid: "puppy-art",
+			materialUid: ItemUid.puppy.material,
 		},
 		interval: [
 			{
-				uid: "interval",
+				uid: TutorialUid.interval.wander,
 				intervalMs: 2800,
 				type: "sequence",
 				outcome: [
@@ -183,25 +163,25 @@ const items = {
 			},
 		],
 	},
-	[ItemUid.pillow]: {
+	[ItemUid.pillow.uid]: {
 		...logic,
-		uid: ItemUid.pillow,
+		uid: ItemUid.pillow.uid,
 		title: "Pillow",
 		description: "Soft. Fluffy. Somewhat endangered in the presence of a puppy.",
 		ui: "detail",
 		trigger: "open",
 		artwork: {
 			scale: 1,
-			materialUid: "pillow-art",
+			materialUid: ItemUid.pillow.material,
 		},
 
 		interactions: [
 			{
-				uid: "interaction:c03080739c523d3eaea168ba",
+				uid: TutorialUid.interaction.play,
 				on: "apply",
 				selector: {
 					type: "item",
-					itemUid: ItemUid.puppy,
+					itemUid: ItemUid.puppy.uid,
 				},
 				dragged: {
 					type: "sequence",
@@ -216,38 +196,38 @@ const items = {
 					outcome: [
 						{
 							type: "replace",
-							itemUid: ItemUid.playfulPuppy,
+							itemUid: ItemUid.playfulPuppy.uid,
 						},
 					],
 				},
 			},
 		],
 	},
-	[ItemUid.playfulPuppy]: {
+	[ItemUid.playfulPuppy.uid]: {
 		...logic,
-		uid: ItemUid.playfulPuppy,
+		uid: ItemUid.playfulPuppy.uid,
 		title: "Puppy with a pillow",
 		description: "Well, that took all of two seconds.",
 		ui: "detail",
 		trigger: "open",
 		artwork: {
 			scale: 1,
-			materialUid: "playful-puppy-art",
+			materialUid: ItemUid.playfulPuppy.material,
 		},
 		interval: [
 			{
-				uid: "phase",
+				uid: TutorialUid.interval.scatter,
 				intervalMs: 2000,
 				type: "sequence",
 				outcome: [
 					{
 						type: "replace",
-						itemUid: ItemUid.puppy,
+						itemUid: ItemUid.puppy.uid,
 					},
 					{
 						subject: "item",
 						type: "item",
-						itemUid: ItemUid.fluff,
+						itemUid: ItemUid.fluff.uid,
 						quantity: {
 							min: 1,
 							max: 1,
@@ -258,46 +238,46 @@ const items = {
 			},
 		],
 	},
-	[ItemUid.fluff]: {
+	[ItemUid.fluff.uid]: {
 		...logic,
-		uid: ItemUid.fluff,
+		uid: ItemUid.fluff.uid,
 		title: "Pillow stuffing",
 		description: "The pillow had a rich inner life. Now it's outside.",
 		ui: "detail",
 		trigger: "open",
 		artwork: {
 			scale: 1,
-			materialUid: "fluff-art",
+			materialUid: ItemUid.fluff.material,
 		},
 	},
-	[ItemUid.stone]: {
+	[ItemUid.stone.uid]: {
 		...logic,
-		uid: ItemUid.stone,
+		uid: ItemUid.stone.uid,
 		title: "Stone",
 		description: "A pile of wood alone does not make a proper firepit.",
 		ui: "detail",
 		trigger: "open",
 		artwork: {
 			scale: 1,
-			materialUid: "stone-art",
+			materialUid: ItemUid.stone.material,
 		},
 	},
-	[ItemUid.workshop]: {
+	[ItemUid.workshop.uid]: {
 		...logic,
-		uid: ItemUid.workshop,
+		uid: ItemUid.workshop.uid,
 		title: "Camp",
 		description: "Turns wood and stone into your first proper campfire.",
 		ui: "production",
 		trigger: "open",
 		artwork: {
 			scale: 1,
-			materialUid: "workshop-art",
+			materialUid: ItemUid.workshop.material,
 		},
 		production: {
 			lines: [
 				{
-					uid: "production:prepare-campfire",
-					artwork: "fire-art",
+					uid: TutorialUid.production.campfire,
+					artwork: ItemUid.fire.artwork,
 					title: "Make a campfire",
 					input: [
 						{
@@ -305,7 +285,7 @@ const items = {
 							query: {
 								selector: {
 									type: "item",
-									itemUid: ItemUid.wood,
+									itemUid: ItemUid.wood.uid,
 								},
 								distance: "far",
 							},
@@ -316,7 +296,7 @@ const items = {
 							query: {
 								selector: {
 									type: "item",
-									itemUid: ItemUid.stone,
+									itemUid: ItemUid.stone.uid,
 								},
 								distance: "far",
 							},
@@ -329,7 +309,7 @@ const items = {
 							{
 								subject: "item",
 								type: "item",
-								itemUid: ItemUid.fire,
+								itemUid: ItemUid.fire.uid,
 								quantity: {
 									min: 1,
 									max: 1,
@@ -344,21 +324,21 @@ const items = {
 			],
 		},
 	},
-	[ItemUid.woodlandPortal]: {
+	[ItemUid.woodlandPortal.uid]: {
 		...logic,
-		uid: ItemUid.woodlandPortal,
+		uid: ItemUid.woodlandPortal.uid,
 		title: "Portal to the clearing",
 		description: "There is more to explore beyond this portal.",
 		ui: "action",
 		trigger: "action",
 		artwork: {
 			scale: 1,
-			materialUid: "woodland-portal-art",
+			materialUid: ItemUid.woodlandPortal.material,
 		},
 		production: {
 			lines: [
 				{
-					uid: "production:visit-woodland",
+					uid: TutorialUid.production.visitWoodland,
 					title: "Go to the clearing",
 					input: [],
 					outcome: {
@@ -368,7 +348,7 @@ const items = {
 								type: "space",
 								space: {
 									type: "space",
-									spaceUid: TutorialPortal.woodlandSpaceUid,
+									spaceUid: TutorialUid.space.portalWoodland,
 								},
 							},
 						],
@@ -379,21 +359,21 @@ const items = {
 			],
 		},
 	},
-	[ItemUid.returnPortal]: {
+	[ItemUid.returnPortal.uid]: {
 		...logic,
-		uid: ItemUid.returnPortal,
+		uid: ItemUid.returnPortal.uid,
 		title: "Portal to the campfire",
 		description: "The way back. The campfire will wait for you.",
 		ui: "action",
 		trigger: "action",
 		artwork: {
 			scale: 1,
-			materialUid: "return-portal-art",
+			materialUid: ItemUid.returnPortal.material,
 		},
 		production: {
 			lines: [
 				{
-					uid: "production:return-to-campfire",
+					uid: TutorialUid.production.returnCamp,
 					title: "Return to the campfire",
 					input: [],
 					outcome: {
@@ -403,7 +383,7 @@ const items = {
 								type: "space",
 								space: {
 									type: "space",
-									spaceUid: TutorialPortal.campSpaceUid,
+									spaceUid: TutorialUid.space.portalCamp,
 								},
 							},
 						],
@@ -414,19 +394,19 @@ const items = {
 			],
 		},
 	},
-	[ItemUid.fawn]: {
+	[ItemUid.fawn.uid]: {
 		...logic,
-		uid: ItemUid.fawn,
+		uid: ItemUid.fawn.uid,
 		title: "Fawn",
 		description: "Someone came to welcome you. Or they are just waiting for a snack.",
 		ui: "detail",
 		trigger: "open",
 		artwork: {
 			scale: 1,
-			materialUid: "fawn-art",
+			materialUid: ItemUid.fawn.material,
 		},
 	},
-} satisfies Record<(typeof ItemUid)[keyof typeof ItemUid], ItemSchema.Type>;
+} satisfies Record<(typeof ItemUid)[keyof typeof ItemUid]["uid"], ItemSchema.Type>;
 
 const config = {
 	groups: [],
@@ -440,17 +420,17 @@ const config = {
 		},
 	},
 	resources: {
-		hero: "camp-art",
+		hero: TutorialUid.heroImage,
 	},
-	materials: Object.values(ItemUid).map((uid) => ({
-		uid: `${uid}-art`,
+	materials: Object.values(ItemUid).map(({ uid, material, artwork }) => ({
+		uid: material,
 		title: items[uid].title,
-		artworkUid: `${uid}-art`,
-		baked: TutorialMaterialBakes[`${uid}-art`],
+		artworkUid: artwork,
+		baked: TutorialMaterialBakes[artwork],
 	})),
 	atmospheres: [
 		{
-			uid: "atmosphere:default",
+			uid: TutorialUid.atmosphere,
 			title: "Default",
 			lighting: structuredClone(DefaultAtmosphereLighting),
 		},
@@ -460,9 +440,9 @@ const config = {
 	items,
 	spaces: [
 		{
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: TutorialUid.atmosphere,
 			mask: [],
-			uid: "axe-example" as const,
+			uid: TutorialUid.space.axe,
 			title: "Axe and log",
 			width: 7,
 			height: 5,
@@ -470,19 +450,19 @@ const config = {
 				{
 					x: 2,
 					y: 2,
-					itemUid: ItemUid.axe,
+					itemUid: ItemUid.axe.uid,
 				},
 				{
 					x: 4,
 					y: 2,
-					itemUid: ItemUid.log,
+					itemUid: ItemUid.log.uid,
 				},
 			],
 		},
 		{
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: TutorialUid.atmosphere,
 			mask: [],
-			uid: "fire-example" as const,
+			uid: TutorialUid.space.fire,
 			title: "Spark and fire",
 			width: 7,
 			height: 5,
@@ -490,19 +470,19 @@ const config = {
 				{
 					x: 2,
 					y: 2,
-					itemUid: ItemUid.flint,
+					itemUid: ItemUid.flint.uid,
 				},
 				{
 					x: 4,
 					y: 2,
-					itemUid: ItemUid.camp,
+					itemUid: ItemUid.camp.uid,
 				},
 			],
 		},
 		{
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: TutorialUid.atmosphere,
 			mask: [],
-			uid: "puppy-example" as const,
+			uid: TutorialUid.space.puppy,
 			title: "Puppy exploring",
 			width: 7,
 			height: 5,
@@ -510,14 +490,14 @@ const config = {
 				{
 					x: 3,
 					y: 2,
-					itemUid: ItemUid.puppy,
+					itemUid: ItemUid.puppy.uid,
 				},
 			],
 		},
 		{
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: TutorialUid.atmosphere,
 			mask: [],
-			uid: "puppy-play-example" as const,
+			uid: TutorialUid.space.puppyPlay,
 			title: "Puppy and pillow",
 			width: 7,
 			height: 5,
@@ -525,19 +505,19 @@ const config = {
 				{
 					x: 2,
 					y: 2,
-					itemUid: ItemUid.puppy,
+					itemUid: ItemUid.puppy.uid,
 				},
 				{
 					x: 4,
 					y: 2,
-					itemUid: ItemUid.pillow,
+					itemUid: ItemUid.pillow.uid,
 				},
 			],
 		},
 		{
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: TutorialUid.atmosphere,
 			mask: [],
-			uid: "production-example" as const,
+			uid: TutorialUid.space.production,
 			title: "Camp",
 			width: 13,
 			height: 7,
@@ -545,24 +525,24 @@ const config = {
 				{
 					x: 6,
 					y: 3,
-					itemUid: ItemUid.workshop,
+					itemUid: ItemUid.workshop.uid,
 				},
 				{
 					x: 4,
 					y: 3,
-					itemUid: ItemUid.wood,
+					itemUid: ItemUid.wood.uid,
 				},
 				{
 					x: 8,
 					y: 3,
-					itemUid: ItemUid.stone,
+					itemUid: ItemUid.stone.uid,
 				},
 			],
 		},
 		{
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: TutorialUid.atmosphere,
 			mask: [],
-			uid: TutorialPortal.campSpaceUid,
+			uid: TutorialUid.space.portalCamp,
 			title: "By the campfire",
 			width: 7,
 			height: 5,
@@ -570,19 +550,19 @@ const config = {
 				{
 					x: 2,
 					y: 2,
-					itemUid: ItemUid.fire,
+					itemUid: ItemUid.fire.uid,
 				},
 				{
 					x: 4,
 					y: 2,
-					itemUid: ItemUid.woodlandPortal,
+					itemUid: ItemUid.woodlandPortal.uid,
 				},
 			],
 		},
 		{
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: TutorialUid.atmosphere,
 			mask: [],
-			uid: TutorialPortal.woodlandSpaceUid,
+			uid: TutorialUid.space.portalWoodland,
 			title: "Forest clearing",
 			width: 7,
 			height: 5,
@@ -590,21 +570,21 @@ const config = {
 				{
 					x: 2,
 					y: 2,
-					itemUid: ItemUid.returnPortal,
+					itemUid: ItemUid.returnPortal.uid,
 				},
 				{
 					x: 4,
 					y: 2,
-					itemUid: ItemUid.fawn,
+					itemUid: ItemUid.fawn.uid,
 				},
 			],
 		},
 	],
 	start: {
 		time: 720,
-		currentSpaceUid: "axe-example",
+		currentSpaceUid: TutorialUid.space.axe,
 		initialSpaceUids: [
-			"axe-example",
+			TutorialUid.space.axe,
 		],
 	},
 } satisfies GameConfigSchema.Type;

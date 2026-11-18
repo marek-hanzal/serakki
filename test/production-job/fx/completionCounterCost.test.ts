@@ -1,82 +1,168 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { useGameFx } from "~test/support/useGameFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import {
+	CounterCompletionTestUids as C,
 	createCounterCompletionConfigFn,
-	locationFn,
-	removeBoardItemFx,
 } from "./completionCounterCost.test/fixture";
 
-it("checks start-only Counter availability and debits exactly once with successful completion after blocked retries", () => {
-	Effect.runSync(
-		Effect.gen(function* () {
-			const owner = yield* spawnItemFx({
-				id: "owner",
-				itemUid: "forge",
-				location: locationFn(0),
-			});
-			yield* spawnItemFx({
-				id: "blocker",
-				itemUid: "tool",
-				location: locationFn(1),
-			});
-			yield* spawnItemFx({
-				id: "other-blocker",
-				itemUid: "tool",
-				location: locationFn(2),
-			});
-			const input = {
-				ownerItemId: owner.id,
-				productionUid: "work",
-			};
-			yield* startProductionLineFx(input);
-			const started = yield* readRuntimeFx();
-			expect(started.jobs).toHaveLength(1);
-			expect(started.jobs[0].remainingMs).toBe(100);
-			expect(started.items.find(({ id }) => id === owner.id)?.counters?.energy.value).toBe(1);
-			const admission = yield* (yield* CommittedTransitionsFx).read;
-			expect(admission.events.filter(({ type }) => type === "counter:changed")).toHaveLength(
-				0,
-			);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			const blocked = yield* readRuntimeFx();
-			expect(blocked.jobs[0].remainingMs).toBe(0);
-			expect(blocked.items.find(({ id }) => id === owner.id)?.counters?.energy.value).toBe(1);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 300,
-			});
-			const retried = yield* readRuntimeFx();
-			expect(retried.jobs).toEqual(blocked.jobs);
-			expect(retried.items).toEqual(blocked.items);
-			const retries = yield* (yield* CommittedTransitionsFx).read;
-			expect(retries.events.some(({ type }) => type === "counter:changed")).toBe(false);
-			yield* removeBoardItemFx("blocker");
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			const completed = yield* readRuntimeFx();
-			expect(completed.jobs).toHaveLength(0);
-			expect(completed.items.filter(({ item }) => item.uid === "tool")).toHaveLength(2);
-			expect(completed.items.find(({ id }) => id === owner.id)?.counters?.energy.value).toBe(
-				0,
-			);
-			expect(yield* Effect.result(startProductionLineFx(input))).toMatchObject({
-				_tag: "Failure",
-				failure: {
-					_tag: "LineRunUnavailableError",
-					reason: "disabled",
-				},
-			});
-		}).pipe(
-			useGameFx({
-				config: createCounterCompletionConfigFn(),
+it("checks start-only Counter availability and debits exactly once with successful completion after blocked retries", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const authored = createCounterCompletionConfigFn();
+				const home = authored.spaces.find(({ uid }) => uid === U.home);
+				if (home === undefined)
+					throw new Error("Counter completion fixture lost its home.");
+				home.board = [
+					{
+						itemUid: U.forge,
+						x: 0,
+						y: 0,
+					},
+					{
+						itemUid: U.tool,
+						x: 1,
+						y: 0,
+					},
+					{
+						itemUid: U.tool,
+						x: 2,
+						y: 0,
+					},
+				];
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(authored),
+				});
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const initial = engine.readCheckpointFn();
+				const owner = initial.state.items.find(({ itemUid }) => itemUid === U.forge);
+				const blocker = initial.state.items.find(
+					({ location }) => location.position.x === 1,
+				);
+				if (owner === undefined || blocker === undefined)
+					throw new Error("Counter completion fixture lost its owners.");
+				const start = {
+					op: "production.start" as const,
+					payload: {
+						origin: {
+							kind: "tool",
+						},
+						ownerItemId: owner.id,
+						productionUid: C.work,
+					},
+				};
+				const admission = engine.commandFn(start);
+				expect(admission.outcome.kind).toBe("ok");
+				expect(admission.events).not.toContainEqual(
+					expect.objectContaining({
+						type: "counter:changed",
+					}),
+				);
+				const started = engine.readCheckpointFn();
+				expect(started.state.jobs).toHaveLength(1);
+				expect(started.state.jobs[0]?.remainingMs).toBe(100);
+				expect(
+					started.state.items.find(({ id }) => id === owner.id)?.counters?.[C.energy]
+						?.value,
+				).toBe(1);
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const blocked = engine.readCheckpointFn();
+				expect(
+					engine.binding.decodeFn(
+						engine.engine.query(
+							engine.binding.encodeFn({
+								op: "studio.productionStatus",
+								payload: {
+									ownerItemId: owner.id,
+								},
+							}),
+						),
+					),
+				).toMatchObject({
+					value: {
+						jobs: [
+							{
+								remainingMs: 0,
+								status: "awaiting-outcome",
+								canContinue: true,
+							},
+						],
+					},
+				});
+
+				expect(blocked.state.jobs[0]?.remainingMs).toBe(0);
+				expect(
+					blocked.state.items.find(({ id }) => id === owner.id)?.counters?.[C.energy]
+						?.value,
+				).toBe(1);
+				const retries = engine.commandFn({
+					op: "simulation.advance",
+					payload: {
+						steps: 3,
+					},
+				});
+				expect(retries.outcome.kind).toBe("ok");
+				expect(retries.events).not.toContainEqual(
+					expect.objectContaining({
+						type: "counter:changed",
+					}),
+				);
+				const retried = engine.readCheckpointFn();
+				expect(retried.state.jobs).toEqual(blocked.state.jobs);
+				expect(retried.state.items).toEqual(blocked.state.items);
+				expect(
+					engine.commandFn({
+						op: "cheat.removeItem",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							item: {
+								itemId: blocker.id,
+								revision: blocker.revision,
+							},
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const completed = engine.readCheckpointFn();
+				expect(completed.state.jobs).toHaveLength(0);
+				expect(
+					completed.state.items.filter(({ itemUid }) => itemUid === U.tool),
+				).toHaveLength(2);
+				expect(
+					completed.state.items.find(({ id }) => id === owner.id)?.counters?.[C.energy]
+						?.value,
+				).toBe(0);
+				expect(engine.commandFn(start).outcome).toMatchObject({
+					kind: "error",
+					error: {
+						code: EngineErrorCode.LineRunUnavailableError,
+					},
+				});
 			}),
 		),
 	);

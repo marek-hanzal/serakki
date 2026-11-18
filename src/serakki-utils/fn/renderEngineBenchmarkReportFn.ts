@@ -11,13 +11,14 @@ export const renderEngineBenchmarkReportFn = ({
 }) => {
 	const numberFn = (value: number) => value.toFixed(2);
 	return [
-		`# Engine benchmark — ${machine}`,
+		`# C++ WASM engine benchmark — ${machine}`,
+		"Whole public SKB2 command cost on this host; no TypeScript gameplay implementation is executed. The paired native/WASM matrix is owned by argc engine-benchmark.",
 		"",
-		`| Scenario | Spaces | Items | Mean ms | P95 ms | P99 ms | Max ms | >${results[0].stepMs} ms % | Startup ms | Total s |`,
-		"| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+		`| Scenario | Spaces | Items | Mean ms | P50 ms | P95 ms | P99 ms | MAX ms | >${results[0].stepMs} ms count | Startup ms | Process total ms |`,
+		"| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
 		...results.map(
 			(r, i) =>
-				`| ${r.name} | ${r.spaces} | ${r.items} | ${numberFn(r.mean)} | ${numberFn(r.p95)} | ${numberFn(r.p99)} | ${numberFn(r.max)} | ${numberFn(r.overBudget)} | ${numberFn(r.startupMs)} | ${numberFn(totals[i] / 1000)} |`,
+				`| ${r.name} | ${r.spaces} | ${r.items} | ${numberFn(r.mean)} | ${numberFn(r.p50)} | ${numberFn(r.p95)} | ${numberFn(r.p99)} | ${numberFn(r.max)} | ${r.blocks.flatMap(({ samples }) => samples).filter((sample) => sample > r.stepMs).length} | ${numberFn(r.startupMs)} | ${numberFn(totals[i])} |`,
 		),
 		"",
 	].join("\n");

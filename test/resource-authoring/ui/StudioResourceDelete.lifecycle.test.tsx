@@ -4,6 +4,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 import { mountFn, pathFn, projectFn, readFn } from "./StudioResourceDelete.lifecycle.test/fixture";
+const Uids = {
+	first: 6033,
+	second: 8003,
+};
 
 let fixture: Awaited<ReturnType<typeof mountFn>> | undefined;
 afterEach(async () => {
@@ -23,7 +27,7 @@ it.each([
 		const closed = readFn();
 		await act(async () => closed.openFn());
 		const old = readFn();
-		await f.navigateFn(pathFn(type, "visual-a", "second"));
+		await f.navigateFn(pathFn(type, "visual-a", Uids.second));
 		await act(async () => closed.openFn());
 		expect(readFn().confirming).toBe(false);
 		await act(async () => readFn().openFn());
@@ -48,11 +52,11 @@ it.each([
 	await act(async () => readFn().confirmFn());
 	expect(f.deleteResourceFn).toHaveBeenCalledExactlyOnceWith({
 		projectId: "visual-b",
-		resourceUid: "first",
+		resourceUid: Uids.first,
 		expectedRevision: 1,
 	});
-	expect(projectFn().resources.some(({ uid }) => uid === "first")).toBe(true);
-	expect(projectFn("visual-b").resources.some(({ uid }) => uid === "first")).toBe(false);
+	expect(projectFn().resources.some(({ uid }) => uid === Uids.first)).toBe(true);
+	expect(projectFn("visual-b").resources.some(({ uid }) => uid === Uids.first)).toBe(false);
 	expect(f.router.state.location.pathname).toBe(
 		`/desktop/studio/visual-b/${type === "image" ? "images" : type}`,
 	);
@@ -87,7 +91,7 @@ it("retires confirmation on same-revision publication and rejects missing or ret
 				replacement: {
 					...projectFn(),
 					resources: projectFn().resources.flatMap((resource) => {
-						if (resource.uid !== "first")
+						if (resource.uid !== Uids.first)
 							return [
 								resource,
 							];
@@ -141,8 +145,8 @@ it("settles an accepted deletion in its original project while a successor owns 
 	expect(f.router.state.location.pathname).toBe(pathFn("image", "visual-b"));
 	expect(readFn().confirming).toBe(true);
 	expect(readFn().error).toBeUndefined();
-	expect(projectFn().resources.some(({ uid }) => uid === "first")).toBe(false);
-	expect(projectFn("visual-b").resources.some(({ uid }) => uid === "first")).toBe(true);
+	expect(projectFn().resources.some(({ uid }) => uid === Uids.first)).toBe(false);
+	expect(projectFn("visual-b").resources.some(({ uid }) => uid === Uids.first)).toBe(true);
 });
 
 it("does not replay a deletion's return replace after a newer navigation overtakes its held history blocker", async () => {
@@ -174,6 +178,6 @@ it("does not replay a deletion's return replace after a newer navigation overtak
 		stopFn();
 	}
 	expect(f.router.state.location.pathname).toBe(pathFn("image", "visual-b"));
-	expect(projectFn().resources.some(({ uid }) => uid === "first")).toBe(false);
-	expect(projectFn("visual-b").resources.some(({ uid }) => uid === "first")).toBe(true);
+	expect(projectFn().resources.some(({ uid }) => uid === Uids.first)).toBe(false);
+	expect(projectFn("visual-b").resources.some(({ uid }) => uid === Uids.first)).toBe(true);
 });

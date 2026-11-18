@@ -52,20 +52,20 @@ it("retires retained and pre-created open, close and motion operations on Game r
 	);
 	await act(async () => {
 		await openItemDetail(readControl(), {
-			itemId: "runtime:first",
+			itemId: 9001,
 		});
 	});
 	const retired = readControl();
 	const oldMotionFn = motionFn;
 	const deferredOpen = retired.openItemDetailFx({
-		itemId: "runtime:late",
+		itemId: 9002,
 	});
 	const successor = await createGameFn();
 	await act(async () => render(successor));
 	expect(readControl().state.phase).toBe("closed");
 	await act(async () => {
 		await openItemDetail(readControl(), {
-			itemId: "runtime:successor",
+			itemId: 9003,
 		});
 	});
 	const entering = readControl().state;
@@ -75,7 +75,7 @@ it("retires retained and pre-created open, close and motion operations on Game r
 		expect(Effect.runSync(deferredOpen)).toBe(false);
 		expect(
 			await openItemDetail(retired, {
-				itemId: "runtime:retired",
+				itemId: 9004,
 			}),
 		).toBe(false);
 		await close(retired);
@@ -94,7 +94,7 @@ it("settles the departed Game's accepted close and ignores its late exit complet
 	const { close, readControl, render, createGameFn } = await renderProvider();
 	await act(async () => {
 		await openItemDetail(readControl(), {
-			itemId: "runtime:first",
+			itemId: 9001,
 		});
 	});
 	const retired = readControl();
@@ -114,7 +114,7 @@ it("settles the departed Game's accepted close and ignores its late exit complet
 	await pending;
 	await act(async () => {
 		await openItemDetail(readControl(), {
-			itemId: "runtime:new",
+			itemId: 9005,
 		});
 	});
 	const entering = readControl().state;
@@ -153,35 +153,35 @@ it("keeps the latest accepted Detail watch when an older initial projection arri
 	let firstOpen: Promise<boolean> | undefined, secondOpen: Promise<boolean> | undefined;
 	await act(async () => {
 		firstOpen = openItemDetail(readControl(), {
-			itemId: "old",
+			itemId: 9011,
 		});
 		secondOpen = openItemDetail(readControl(), {
-			itemId: "new",
+			itemId: 9012,
 		});
 	});
 	expect(readControl().state.phase).toBe("closed");
 	expect(closeFirstFn).toHaveBeenCalledOnce();
 	await act(async () => {
 		const latest = {
-			...createDetailProjectionFn("water", "new-successor"),
+			...createDetailProjectionFn(11, 9013),
 			watchId: 2,
 		};
 		publishDetailFn(latest);
 		second.resolve({
-			...createDetailProjectionFn("water", "new"),
+			...createDetailProjectionFn(11, 9012),
 			watchId: 2,
 		});
 		expect(await secondOpen).toBe(true);
 	});
 	const current = readControl().state;
 	await act(async () => {
-		first.resolve(createDetailProjectionFn("water", "old"));
+		first.resolve(createDetailProjectionFn(11, 9011));
 		expect(await firstOpen).toBe(false);
 	});
 	expect(readControl().state).toBe(current);
 	expect(readControl().state).toMatchObject({
 		target: {
-			itemId: "new-successor",
+			itemId: 9013,
 			watchId: 2,
 		},
 	});
@@ -194,7 +194,7 @@ it("keeps a newer pending Detail watch through the previous target's exit comple
 	const closeFirstFn = vi.fn(),
 		closeSecondFn = vi.fn();
 	let call = 0;
-	const first = createDetailProjectionFn("water", "first");
+	const first = createDetailProjectionFn(11, 9021);
 	const { close, readControl, publishDetailFn } = await renderProvider({
 		observeDetailFn: () =>
 			++call === 1
@@ -213,7 +213,7 @@ it("keeps a newer pending Detail watch through the previous target's exit comple
 		publishDetailFn(first);
 		expect(
 			await openItemDetail(readControl(), {
-				itemId: "first",
+				itemId: 9021,
 			}),
 		).toBe(true);
 	});
@@ -225,7 +225,7 @@ it("keeps a newer pending Detail watch through the previous target's exit comple
 	expect(readControl().readPhaseFn()).toBe("exiting");
 	const { opening } = await act(async () => ({
 		opening: openItemDetail(readControl(), {
-			itemId: "second",
+			itemId: 9022,
 		}),
 	}));
 	expect(readControl().state.phase).toBe("exiting");
@@ -240,7 +240,7 @@ it("keeps a newer pending Detail watch through the previous target's exit comple
 	expect(closeSecondFn).not.toHaveBeenCalled();
 	await act(async () => {
 		const detail = {
-			...createDetailProjectionFn("water", "second"),
+			...createDetailProjectionFn(11, 9022),
 			watchId: 2,
 		};
 		publishDetailFn(detail);
@@ -250,7 +250,7 @@ it("keeps a newer pending Detail watch through the previous target's exit comple
 	expect(readControl().state).toMatchObject({
 		phase: "entering",
 		target: {
-			itemId: "second",
+			itemId: 9022,
 			watchId: 2,
 		},
 	});
@@ -273,8 +273,8 @@ it("retires a pending old Board watch without cancelling a new Board watch befor
 	const board: GameViewSchema.Board = {
 		boardEpoch: 1,
 		navigationNotice: null,
-		space: "space",
-		spaceUid: "space",
+		space: 1,
+		spaceUid: 21,
 		actors: [],
 		environment: {
 			atmosphereUid: null,
@@ -326,12 +326,12 @@ it("retires a pending old Board watch without cancelling a new Board watch befor
 	let firstOpen: Promise<boolean> | undefined;
 	await act(async () => {
 		firstOpen = openItemDetail(readControl(), {
-			itemId: "old-board-item",
+			itemId: 9031,
 		});
 	});
 	expect(readControl().state.phase).toBe("closed");
 	await act(async () => {
-		const oldDetail = createDetailProjectionFn("water", "old-board-item");
+		const oldDetail = createDetailProjectionFn(11, 9031);
 		publishViewFn(
 			{
 				...client.getViewFn().view,
@@ -362,10 +362,10 @@ it("retires a pending old Board watch without cancelling a new Board watch befor
 			},
 		});
 		const opening = openItemDetail(readControl(), {
-			itemId: "new-board-item",
+			itemId: 9032,
 		});
 		const detail = {
-			...createDetailProjectionFn("water", "new-board-item"),
+			...createDetailProjectionFn(11, 9032),
 			watchId: 2,
 		};
 		publishViewFn({
@@ -379,7 +379,7 @@ it("retires a pending old Board watch without cancelling a new Board watch befor
 	expect(readControl().state).toMatchObject({
 		phase: "entering",
 		target: {
-			itemId: "new-board-item",
+			itemId: 9032,
 			watchId: 2,
 		},
 	});
@@ -398,14 +398,14 @@ it("retires a pending old Board watch without cancelling a new Board watch befor
 			},
 		});
 		pendingOnNewBoard = openItemDetail(readControl(), {
-			itemId: "latest-board-item",
+			itemId: 9033,
 		});
 		projectViewFn();
 	});
 	expect(readControl().state).toMatchObject({
 		phase: "exiting",
 		target: {
-			itemId: "new-board-item",
+			itemId: 9032,
 			watchId: 2,
 		},
 		exitDelayMs: 360,
@@ -415,7 +415,7 @@ it("retires a pending old Board watch without cancelling a new Board watch befor
 	expect(closeThirdFn).not.toHaveBeenCalled();
 	await act(async () => {
 		const detail = {
-			...createDetailProjectionFn("water", "latest-board-item"),
+			...createDetailProjectionFn(11, 9033),
 			watchId: 3,
 		};
 		publishViewFn({
@@ -428,7 +428,7 @@ it("retires a pending old Board watch without cancelling a new Board watch befor
 	expect(readControl().state).toMatchObject({
 		phase: "entering",
 		target: {
-			itemId: "latest-board-item",
+			itemId: 9033,
 			watchId: 3,
 		},
 	});

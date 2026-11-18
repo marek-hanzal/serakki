@@ -17,7 +17,7 @@ export namespace useStudioVisualDetailController {
 	export interface Props {
 		readonly filter: ArtworkCatalogFilterSchema.Type | ImageCatalogFilterSchema.Type;
 		readonly query: string;
-		readonly resourceUid: string;
+		readonly resourceUid: number;
 		readonly type: "artwork" | "image";
 	}
 

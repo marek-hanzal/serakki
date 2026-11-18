@@ -11,11 +11,13 @@ import { prepareItemForSaveFn } from "~/item-authoring/fn/prepareItemForSaveFn";
 export const saveWithRepositoryFx = Effect.fn("saveStudioItemWithRepositoryFx")(function* ({
 	config,
 	expectedRevision,
+	createOnly,
 	item: candidate,
 	projectId,
 }: {
 	readonly config: GameConfig;
 	readonly expectedRevision: number;
+	readonly createOnly?: boolean;
 	readonly item: Pick<ItemSchema.Type, "uid"> & Record<string, unknown>;
 	readonly projectId: string;
 }) {
@@ -29,7 +31,7 @@ export const saveWithRepositoryFx = Effect.fn("saveStudioItemWithRepositoryFx")(
 			.map((issue) => `${formatDiagnosticPathFn(issue.path)}: ${issue.message}`);
 		const remaining = result.issues.length - details.length;
 		const candidateLabel =
-			candidate.uid === "" ? "Item candidate" : `Item candidate ${candidate.uid}`;
+			candidate.uid === 0 ? "Item candidate" : `Item candidate ${candidate.uid}`;
 		return yield* Effect.fail(
 			new ProjectOperationError({
 				reason: "invalid-item",
@@ -41,6 +43,7 @@ export const saveWithRepositoryFx = Effect.fn("saveStudioItemWithRepositoryFx")(
 	const repository = yield* ProjectRepository;
 	const commit = yield* repository.upsertItemFx({
 		expectedRevision,
+		createOnly,
 		projectId,
 		item,
 	});

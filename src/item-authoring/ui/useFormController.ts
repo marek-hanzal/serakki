@@ -1,3 +1,4 @@
+import { useStudioUidCreation } from "~/authoring-session/ui/useStudioUidCreation";
 import { resolvePath } from "@tanstack/react-router";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
@@ -32,8 +33,6 @@ import { readStudioFormValidationMessageFn as readSharedValidationMessageFn } fr
 import { focusStudioFieldFx } from "~/studio-control/fx/focusStudioFieldFx";
 
 import * as Atom from "effect/reactivity/Atom";
-import { Effect } from "effect";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 const createSaveCommandAtomFn = (projectId: string) =>
 	RendererCommandRuntime.fn((props: Omit<saveFx.Props, "projectId">) =>
@@ -48,10 +47,11 @@ export namespace useFormController {
 		readonly enableCapability?: OptionalCapability;
 		readonly initialItem: ItemSchema.Type;
 		readonly isNew: boolean;
+		readonly create?: boolean;
 		readonly onInvalidSectionFn: (
 			section: SectionId,
 			path: ReadonlyArray<PropertyKey>,
-			conditionUid?: string,
+			conditionUid?: number,
 		) => void | Promise<void>;
 		readonly onSavedFn?: (item: ItemSchema.Type) => void | Promise<void>;
 	}
@@ -113,13 +113,17 @@ export const useFormController = ({
 	enableCapability,
 	initialItem,
 	isNew,
+	create,
 	onInvalidSectionFn,
 	onSavedFn,
 }: useFormController.Props) => {
+	const creation = useStudioUidCreation();
 	const studioEntry = useStudioEntry();
 	const navigation = useStudioShellNavigation();
 
 	const project = useStudioProject();
+	// A foreign publication cannot acknowledge this form's original create intent.
+	const creatingRef = useRef(create === true || isNew);
 	const rootRef = useRef<HTMLElement>(null);
 	const missing = !isNew && project.config.itemById.get(initialItem.uid) === undefined;
 	const missingRef = useRef(missing);
@@ -230,6 +234,10 @@ export const useFormController = ({
 					saveItemFn({
 						config: fresh.config,
 						expectedRevision: token,
+						createOnly: creatingRef.current,
+						onCommittedFn: () => {
+							creatingRef.current = false;
+						},
 						item,
 					}),
 			});
@@ -292,21 +300,25 @@ export const useFormController = ({
 		form,
 		schema,
 	]);
-	const enableIntervalFn = useCallback(() => {
-		if (form.state.values.interval !== undefined) return;
-		form.setFieldValue("interval", [
-			{
-				uid: RendererRuntime.runSync(
-					Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
-				),
-				intervalMs: 5000,
-				type: "sequence",
-				outcome: [],
-			},
-		]);
-	}, [
-		form,
-	]);
+	const enableIntervalFn = useCallback(
+		() =>
+			creation.createFn((uid) => {
+				if (currentFormRef.current !== form || form.state.values.interval !== undefined)
+					return;
+				form.setFieldValue("interval", [
+					{
+						uid,
+						intervalMs: 5000,
+						type: "sequence",
+						outcome: [],
+					},
+				]);
+			}),
+		[
+			form,
+			creation.createFn,
+		],
+	);
 	const enableProductionFn = useCallback(() => {
 		if (form.state.values.production !== undefined) return;
 		form.setFieldValue("production", {
@@ -327,18 +339,19 @@ export const useFormController = ({
 				enableIntervalFn();
 			})
 			.with("apply", "receive", (direction) => {
-				const interactions = form.state.values.interactions ?? [];
-				if (interactions.some(({ on }) => on === direction)) return;
-				form.setFieldValue("interactions", [
-					...interactions,
-					{
-						...structuredClone(InteractionDraftDefault),
-						on: direction,
-						uid: RendererRuntime.runSync(
-							Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
-						),
-					},
-				]);
+				void creation.createFn((uid) => {
+					if (currentFormRef.current !== form) return;
+					const interactions = form.state.values.interactions ?? [];
+					if (interactions.some(({ on }) => on === direction)) return;
+					form.setFieldValue("interactions", [
+						...interactions,
+						{
+							...structuredClone(InteractionDraftDefault),
+							on: direction,
+							uid,
+						},
+					]);
+				});
 			})
 			.exhaustive();
 	}, [
@@ -501,7 +514,7 @@ export const useFormController = ({
 			discardFn,
 			enableIntervalFn,
 			enableProductionFn,
-			error: session.error ?? persistenceError,
+			error: creation.error ?? session.error ?? persistenceError,
 			isDirty: dirty,
 			isSaving: submitting,
 			missing,

@@ -1,7 +1,5 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { SpaceSectionOptions } from "~/space-authoring/constant/SpaceSectionOptions";
-import { Result } from "effect";
-import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
-import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const createStudioProjectIdSpacesSpaceUidDetailSectionIdRouteFn = (
@@ -13,14 +11,11 @@ export const createStudioProjectIdSpacesSpaceUidDetailSectionIdRouteFn = (
 		params: {
 			parse: ({ spaceUid, sectionId }) => ({
 				sectionId,
-				spaceUid: Result.getOrThrowWith(
-					decodeRouteIdFn(spaceUid),
-					(message) => new Error(message),
-				),
+				spaceUid: IdKeySchema.parse(spaceUid),
 			}),
 			stringify: ({ spaceUid, sectionId }) => ({
 				sectionId,
-				spaceUid: encodeRouteIdFn(spaceUid),
+				spaceUid: String(spaceUid),
 			}),
 		},
 		beforeLoad: ({ params }) => {

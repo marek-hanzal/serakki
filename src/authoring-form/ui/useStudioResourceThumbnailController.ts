@@ -6,7 +6,7 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
 export namespace useStudioResourceThumbnailController {
 	export interface Props {
-		readonly resourceUid: string | undefined;
+		readonly resourceUid: number | undefined;
 	}
 	export type Output =
 		| {

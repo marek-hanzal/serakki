@@ -226,7 +226,7 @@ export const useProjectFormController = ({
 	});
 	const [boardReveal, setBoardRevealFn] = useState<{
 		readonly form: typeof form;
-		readonly space: string;
+		readonly space: number;
 	}>();
 	const currentFormRef = useRef<typeof form>(undefined);
 	useLayoutEffect(() => {

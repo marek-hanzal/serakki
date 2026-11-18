@@ -10,7 +10,7 @@ export namespace useStudioImageDeleteController {
 	export interface Props {
 		readonly filter: ImageCatalogFilterSchema.Type;
 		readonly query: string;
-		readonly resourceUid: string;
+		readonly resourceUid: number;
 	}
 }
 

@@ -27,7 +27,7 @@ export const AtmosphereLightingSchema = z
 	})
 	.strict()
 	.superRefine(({ phases }, context) => {
-		const phaseUids = new Set<string>();
+		const phaseUids = new Set<number>();
 		for (const [index, phase] of phases.entries()) {
 			if (phaseUids.has(phase.uid))
 				context.addIssue({

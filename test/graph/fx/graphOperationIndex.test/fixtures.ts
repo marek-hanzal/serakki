@@ -7,17 +7,19 @@ import { lineFn, outputFn, queryFn } from "../../fn/compileGraphFactsFn.test/fix
 export const searchProjectFn = () => {
 	const project = projectFn([
 		[
-			"A",
-			"B",
+			101,
+			102,
 		],
 	]);
-	requireConfigItem(project.config, "A").title = "Beagle Puppy";
-	requireConfigItem(project.config, "B").title = "Bio-Waste";
+	requireConfigItem(project.config, 101).title = "A";
+	requireConfigItem(project.config, 102).title = "B";
+	requireConfigItem(project.config, 101).title = "Beagle Puppy";
+	requireConfigItem(project.config, 102).title = "Bio-Waste";
 
-	requireConfigItem(project.config, "A").production = {
+	requireConfigItem(project.config, 101).production = {
 		lines: [
 			ProductionLineSchema.parse({
-				uid: "production:a",
+				uid: 651,
 				title: "Digest Food",
 				input: [],
 				outcome: {
@@ -28,43 +30,46 @@ export const searchProjectFn = () => {
 			}),
 			ProductionLineSchema.parse({
 				...ProductionLineSchema.parse(
-					lineFn("b", {
+					lineFn(652, {
+						description: "b",
 						title: "Digest",
 
-						outcome: outputFn("B"),
+						outcome: outputFn(102),
 					}),
 				),
-				uid: "production:b",
-				runWhile: "condition:daytime",
+				uid: 652,
+				runWhile: 3001,
 				runtimeMs: 2000,
-				visible: "condition:nighttime",
+				visible: 3002,
 			}),
 			ProductionLineSchema.parse({
 				...ProductionLineSchema.parse(
-					lineFn("c", {
+					lineFn(653, {
+						description: "c",
 						title: "Plague Exposure",
 
 						input: [
 							{
 								type: "materials",
-								query: queryFn("B"),
+								query: queryFn(102),
 								quantity: 1,
 							},
 						],
 					}),
 				),
-				uid: "production:c",
-				runWhile: "condition:nighttime",
+				uid: 653,
+				runWhile: 3002,
 				runtimeMs: 3000,
 			}),
 		],
 	};
 
-	requireConfigItem(project.config, "A").interval = [
+	requireConfigItem(project.config, 101).interval = [
 		IntervalSchema.parse({
-			uid: "interval",
+			uid: 801,
 			intervalMs: 1000,
-			...(lineFn("a", {
+			...(lineFn(651, {
+				description: "a",
 				title: "Digest Food",
 			}).outcome ?? {
 				type: "sequence",
@@ -72,12 +77,12 @@ export const searchProjectFn = () => {
 			}),
 		}),
 	];
-	requireConfigItem(project.config, "A").interval = [
-		...(requireConfigItem(project.config, "A").interval ?? []).filter(
-			(timer) => timer.uid !== "phase",
+	requireConfigItem(project.config, 101).interval = [
+		...(requireConfigItem(project.config, 101).interval ?? []).filter(
+			(timer) => timer.uid !== 802,
 		),
 		{
-			uid: "phase",
+			uid: 802,
 			intervalMs: 5000,
 			type: "sequence",
 			outcome: [],

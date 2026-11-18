@@ -2,12 +2,15 @@ import { vi } from "vitest";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 let nextSessionId = 0;
 
 export const createDetailProjectionFn = (
-	itemUid: string,
-	itemId: string,
+	itemUid: IdSchema.Type,
+	itemId: RuntimeIdSchema.Type,
+	materialUid: IdSchema.Type = 2,
 ): GameViewSchema.Detail => ({
 	watchId: 1,
 	lines: [],
@@ -16,14 +19,14 @@ export const createDetailProjectionFn = (
 		itemId,
 		itemUid,
 		location: {
-			space: "space",
+			space: 1,
 			position: {
 				x: 0,
 				y: 0,
 			},
 		},
 	},
-	materialUid: `art:${itemUid}`,
+	materialUid,
 	counters: [],
 	actionLine: null,
 	canMake: false,
@@ -31,9 +34,11 @@ export const createDetailProjectionFn = (
 
 /** Scripted wire values for UI proof. This fixture evaluates no gameplay and exposes no Runtime. */
 export const createGameWorkerClientFixture = ({
-	itemUid = "item",
+	itemUid = 1,
+	materialUid = 2,
 }: {
-	readonly itemUid?: string;
+	readonly itemUid?: IdSchema.Type;
+	readonly materialUid?: IdSchema.Type;
 } = {}) => {
 	const viewListeners = new Set<() => void>();
 	const statusListeners = new Set<() => void>();
@@ -54,8 +59,8 @@ export const createGameWorkerClientFixture = ({
 			durableThroughSequence: null,
 		},
 		worldTime: 0,
-		currentSpace: "space",
-		currentSpaceUid: "space",
+		currentSpace: 1,
+		currentSpaceUid: 3,
 		currentPlaylistUid: null,
 		entrySeen: false,
 		cheats: {
@@ -131,7 +136,7 @@ export const createGameWorkerClientFixture = ({
 		observeDetailFn: (target) => {
 			const currentWatchId = ++watchId;
 			const detail = {
-				...createDetailProjectionFn(itemUid, target.itemId),
+				...createDetailProjectionFn(itemUid, target.itemId, materialUid),
 				watchId: currentWatchId,
 			};
 			publishDetailFn(detail);

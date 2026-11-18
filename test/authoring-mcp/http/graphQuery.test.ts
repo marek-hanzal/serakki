@@ -22,7 +22,7 @@ it("binds HTTP graph snapshots to the active project and rejects cleared or dele
 		"graph-second",
 	]) {
 		const config = configFn({
-			water: itemFn("water", {
+			102: itemFn(102, {
 				title: projectId,
 			}),
 		});
@@ -47,7 +47,7 @@ it("binds HTTP graph snapshots to the active project and rejects cleared or dele
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const query = {
-		query: "item:water",
+		query: "item:102",
 	};
 	const first = graphTextFn(
 		await client.callTool({
@@ -56,7 +56,7 @@ it("binds HTTP graph snapshots to the active project and rejects cleared or dele
 		}),
 	);
 	expect(first.projectId).toBe("graph-first");
-	expect(first.text).toContain("graph-first [item:water]");
+	expect(first.text).toContain("graph-first [item:102]");
 	ownership.setProjectContextFn("graph-second");
 	const second = graphTextFn(
 		await client.callTool({
@@ -65,7 +65,7 @@ it("binds HTTP graph snapshots to the active project and rejects cleared or dele
 		}),
 	);
 	expect(second.projectId).toBe("graph-second");
-	expect(second.text).toContain("graph-second [item:water]");
+	expect(second.text).toContain("graph-second [item:102]");
 	expect(
 		(
 			await client.callTool({
@@ -104,7 +104,7 @@ it("restarts paged graph tools after writes and same-revision Refresh", async ()
 		{
 			name: "graph_connections",
 			arguments: {
-				from: "item:puppy",
+				from: "item:101",
 				direction: "both",
 				kinds: [
 					"line-material",
@@ -116,7 +116,7 @@ it("restarts paged graph tools after writes and same-revision Refresh", async ()
 		{
 			name: "graph_operations",
 			arguments: {
-				owner: "item:puppy",
+				owner: "item:101",
 				aggregate: {
 					mode: "group",
 					by: "kind",
@@ -129,8 +129,8 @@ it("restarts paged graph tools after writes and same-revision Refresh", async ()
 			arguments: {
 				audit: "no-producer",
 				itemUids: [
-					"puppy",
-					"fawn",
+					101,
+					102,
 				],
 				limit: 1,
 			},
@@ -198,7 +198,7 @@ it("restarts paged graph tools after writes and same-revision Refresh", async ()
 	const written = await client.callTool({
 		name: "rename_item",
 		arguments: {
-			itemUid: "puppy",
+			itemUid: 101,
 			title: "Renamed Puppy",
 			token: await readMcpProjectTokenFn(client),
 		},
@@ -212,7 +212,7 @@ it("restarts paged graph tools after writes and same-revision Refresh", async ()
 	if (root === null) throw new Error("Missing graph fixture project root.");
 	const path = join(root, "project.json");
 	const source = ProjectSchema.parse(JSON.parse(await readFile(path, "utf8")));
-	const puppy = source.config.items.puppy;
+	const puppy = source.config.items[101];
 	if (puppy === undefined) throw new Error("Missing graph fixture Item.");
 	puppy.title = "Puppy after external edit";
 	await writeFile(path, JSON.stringify(source));
@@ -261,7 +261,7 @@ it("recovers stale focused and batch discovery while requiring fresh operation r
 	const connections = await client.callTool({
 		name: "graph_connections",
 		arguments: {
-			from: "item:puppy",
+			from: "item:101",
 			limit: 1,
 			direction: "both",
 		},
@@ -309,7 +309,7 @@ it("recovers stale focused and batch discovery while requiring fresh operation r
 	assert.isNotNull(root);
 	const path = join(root, "project.json");
 	const source = ProjectSchema.parse(JSON.parse(await readFile(path, "utf8")));
-	const puppy = source.config.items.puppy;
+	const puppy = source.config.items[101];
 	assert.isDefined(puppy);
 	puppy.title = "Puppy after batch refresh";
 	await writeFile(path, JSON.stringify(source));
@@ -330,8 +330,8 @@ it("recovers stale focused and batch discovery while requiring fresh operation r
 		{
 			name: "graph_path",
 			arguments: {
-				from: "item:fawn",
-				to: "item:puppy",
+				from: "item:102",
+				to: "item:101",
 				direction: "out",
 				maxDepth: 2,
 				limit: 1,
@@ -520,26 +520,47 @@ it("recovers unknown graph nodes with exact identities and callable snapshot-pin
 		},
 	]);
 
-	for (const request of [
-		{
-			name: "graph_operations",
-			arguments: {
-				owner: missing,
+	const numericDiscovery = {
+		...discovery,
+		missingNodeIds: [
+			"item:1991",
+		],
+		reads: [
+			{
+				...search,
+				arguments: {
+					...search.arguments,
+					query: "1991",
+				},
 			},
+		],
+	};
+	for (const { request, expected } of [
+		{
+			request: {
+				name: "graph_operations",
+				arguments: {
+					owner: missing,
+				},
+			},
+			expected: discovery,
 		},
 		{
-			name: "graph_audit",
-			arguments: {
-				audit: "no-producer",
-				itemUids: [
-					"pupppy",
-				],
+			request: {
+				name: "graph_audit",
+				arguments: {
+					audit: "no-producer",
+					itemUids: [
+						1991,
+					],
+				},
 			},
+			expected: numericDiscovery,
 		},
 	]) {
 		const result = await client.callTool(request);
 		expect(result.isError, request.name).toBe(true);
-		expect(result.structuredContent, request.name).toEqual(discovery);
+		expect(result.structuredContent, request.name).toEqual(expected);
 	}
 
 	const audit = await client.callTool({
@@ -547,27 +568,26 @@ it("recovers unknown graph nodes with exact identities and callable snapshot-pin
 		arguments: {
 			audit: "no-producer",
 			itemUids: [
-				"pupppy",
-				"fawwn",
-				"pupppy",
+				1991,
+				1992,
+				1991,
 			],
 		},
 	});
 	expect(audit.isError).toBe(true);
-	expect(audit.structuredContent).toMatchObject({
+	expect(audit.structuredContent).toEqual({
+		...numericDiscovery,
 		missingNodeIds: [
-			missing,
-			"item:fawwn",
+			"item:1991",
+			"item:1992",
 		],
 		reads: [
-			search,
+			numericDiscovery.reads[0],
 			{
-				name: "graph_search",
+				...search,
 				arguments: {
-					query: "fawwn",
-					nodeKinds: [
-						"item",
-					],
+					...search.arguments,
+					query: "1992",
 				},
 			},
 		],
@@ -610,7 +630,7 @@ it("recovers unknown graph nodes with exact identities and callable snapshot-pin
 	});
 
 	const matches = await client.callTool(search);
-	expect(graphTextFn(matches).text).toContain("[item:puppy]");
+	expect(graphTextFn(matches).text).toContain("[item:101]");
 	const navigation = matches.structuredContent;
 	assert(
 		isMatching(
@@ -623,9 +643,9 @@ it("recovers unknown graph nodes with exact identities and callable snapshot-pin
 			navigation,
 		),
 	);
-	const read = navigation.reads.find(({ arguments: args }) => args.from === "item:puppy");
+	const read = navigation.reads.find(({ arguments: args }) => args.from === "item:101");
 	assert.isDefined(read);
 	const relationships = graphTextFn(await client.callTool(read));
 	expect(relationships.snapshotId).toBe(search.arguments.snapshotId);
-	expect(relationships.text).toContain("[item:puppy]");
+	expect(relationships.text).toContain("[item:101]");
 });

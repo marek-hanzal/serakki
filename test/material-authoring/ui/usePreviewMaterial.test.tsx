@@ -11,6 +11,17 @@ import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schem
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { ImageProcessingError } from "~/image-processing/error/ImageProcessingError";
 import { usePreviewMaterial } from "~/material-authoring/ui/usePreviewMaterial";
+const Uids = {
+	material: 6023,
+	tree: 6024,
+	roughness: 6004,
+	anotherTree: 6025,
+	treeNormal: 6026,
+	broken: 6027,
+	pending: 6028,
+	healthy: 6029,
+	closing: 6030,
+};
 
 let canonical: MaterialSchema.Type;
 let revision = 1;
@@ -19,6 +30,9 @@ const bakes: MaterialSchema.Type[] = [];
 const logs: ApplicationLogRecordSchema.Type[] = [];
 let bakeFx: Effect.Effect<MaterialBake, unknown> | undefined;
 const geometry = {
+	resources: {
+		mask: 7001,
+	},
 	alphaBounds: {
 		left: 0.1,
 		top: 0.2,
@@ -42,7 +56,7 @@ vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 	}),
 }));
 vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
-	useResourceUrl: (uid: string | undefined, body = "original") => {
+	useResourceUrl: (uid: number | undefined, body = "original") => {
 		if (uid === undefined) return undefined;
 		const key = `${revision}:${uid}:${body}`;
 		let url = urls.get(key);
@@ -101,12 +115,12 @@ it("reuses accepted textures through uniform edits and adopts Save after a pixel
 	vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 	vi.useFakeTimers();
 	canonical = {
-		uid: "material",
+		uid: Uids.material,
 		title: "Tree",
-		artworkUid: "tree",
+		artworkUid: Uids.tree,
 		roughness: {
 			factor: 0.2,
-			artworkUid: "roughness",
+			artworkUid: Uids.roughness,
 		},
 		baked: geometry,
 	};
@@ -128,7 +142,7 @@ it("reuses accepted textures through uniform edits and adopts Save after a pixel
 		});
 	try {
 		await renderFn();
-		expect(result?.mask).toBe(urls.get("1:material.material.mask:original"));
+		expect(result?.mask).toBe(urls.get(`1:${geometry.resources.mask}:original`));
 		await settleFn();
 		expect(bakes).toHaveLength(0);
 		draft = {
@@ -145,23 +159,23 @@ it("reuses accepted textures through uniform edits and adopts Save after a pixel
 		expect(bakes).toHaveLength(0);
 		draft = {
 			...draft,
-			artworkUid: "another-tree",
+			artworkUid: Uids.anotherTree,
 		};
 		await renderFn();
 		expect(result).toBeUndefined();
 		await settleFn();
 		expect(bakes).toHaveLength(1);
-		expect(result?.definition.artworkUid).toBe("another-tree");
+		expect(result?.definition.artworkUid).toBe(Uids.anotherTree);
 		draft = {
 			...draft,
 			normal: {
-				artworkUid: "tree-normal",
+				artworkUid: Uids.treeNormal,
 				strength: 1,
 				influence: 1,
 			},
 		};
 		await renderFn();
-		expect(result?.normal).toBe(urls.get("1:tree-normal:pack"));
+		expect(result?.normal).toBe(urls.get(`1:${Uids.treeNormal}:pack`));
 		await settleFn();
 		expect(bakes).toHaveLength(1);
 		canonical = {
@@ -179,7 +193,7 @@ it("reuses accepted textures through uniform edits and adopts Save after a pixel
 		await renderFn();
 		await settleFn();
 		expect(result?.definition.baked).toBe(canonical.baked);
-		expect(result?.mask).toBe(urls.get("2:material.material.mask:original"));
+		expect(result?.mask).toBe(urls.get(`2:${geometry.resources.mask}:original`));
 		expect(bakes).toHaveLength(1);
 	} finally {
 		await act(async () => root.unmount());
@@ -192,14 +206,14 @@ it("surfaces current bake failures, clears obsolete errors and records failed cl
 	vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 	vi.useFakeTimers();
 	canonical = {
-		uid: "material",
+		uid: Uids.material,
 		title: "Tree",
-		artworkUid: "tree",
+		artworkUid: Uids.tree,
 		baked: geometry,
 	};
 	let draft = {
 		...canonical,
-		artworkUid: "broken",
+		artworkUid: Uids.broken,
 	};
 	let result: usePreviewMaterial.Output | undefined;
 	const Probe = () => {
@@ -238,24 +252,24 @@ it("surfaces current bake failures, clears obsolete errors and records failed cl
 		bakeFx = Effect.never;
 		draft = {
 			...canonical,
-			artworkUid: "pending",
+			artworkUid: Uids.pending,
 		};
 		await renderFn();
 		await settleFn();
 		bakeFx = undefined;
 		draft = {
 			...canonical,
-			artworkUid: "healthy",
+			artworkUid: Uids.healthy,
 		};
 		await renderFn();
 		await settleFn();
-		expect(result?.material?.definition.artworkUid).toBe("healthy");
+		expect(result?.material?.definition.artworkUid).toBe(Uids.healthy);
 		expect(result?.error).toBeUndefined();
 		expect(logs).toHaveLength(1);
 		bakeFx = Effect.never.pipe(Effect.ensuring(Effect.die(new Error("Worker cleanup failed"))));
 		draft = {
 			...canonical,
-			artworkUid: "closing",
+			artworkUid: Uids.closing,
 		};
 		await renderFn();
 		await settleFn();

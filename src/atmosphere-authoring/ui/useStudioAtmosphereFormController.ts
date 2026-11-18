@@ -1,9 +1,6 @@
 import { resolvePath, useRouter } from "@tanstack/react-router";
-import { Effect } from "effect";
 import { useCallback, useMemo, useState } from "react";
 import { isMatching } from "ts-pattern";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
@@ -11,7 +8,6 @@ import { useStudioCatalogEntryDraft } from "~/authoring-session/ui/useStudioCata
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
@@ -19,13 +15,15 @@ import type { BlockerLocation } from "~/tss/type/BlockerLocation";
 
 export namespace useStudioAtmosphereFormController {
 	export interface Props {
-		readonly atmosphereUid?: string;
+		readonly newUid?: number;
+		readonly initialLighting?: AtmosphereLightingSchema.Type;
+		readonly atmosphereUid?: number;
 		readonly atmosphere?: AtmosphereSchema.Type;
 		readonly section?: "general" | "timeline" | "delete";
-		readonly phaseUid?: string;
+		readonly phaseUid?: number;
 	}
 	export interface Output extends useStudioCatalogEntryDraft.State {
-		readonly atmosphereUid: string;
+		readonly atmosphereUid: number;
 		readonly title: string;
 		readonly titleError?: string;
 		readonly setTitleFn: (title: string) => void;
@@ -89,6 +87,8 @@ const normalizeAtmosphereDraftFn = (atmosphere: AtmosphereSchema.Type): Atmosphe
 /** Atmosphere fields and exact catalogue/route binding compose the shared routed draft lifetime. */
 export const useStudioAtmosphereFormController = ({
 	atmosphereUid,
+	newUid,
+	initialLighting,
 	atmosphere,
 	section = "general",
 	phaseUid,
@@ -97,16 +97,18 @@ export const useStudioAtmosphereFormController = ({
 	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const [identity] = useState(() => {
-		const uid =
-			atmosphereUid ??
-			RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx));
+		const uid = atmosphereUid ?? newUid;
+		if (uid === undefined) throw new Error("New authoring routes require a reserved UID.");
 		return {
 			uid,
 			isNew: atmosphereUid === undefined,
 			seed: atmosphere ?? {
 				uid,
 				title: "",
-				lighting: structuredClone(DefaultAtmosphereLighting),
+				lighting: initialLighting ?? {
+					shadowCapacity: 1,
+					phases: [],
+				},
 			},
 		};
 	});

@@ -6,6 +6,7 @@ import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readAuthoredSpaceReferencesFn } from "~/game-config-validation/fn/readAuthoredSpaceReferencesFn";
 import { isMatching, match, P } from "ts-pattern";
 
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -63,7 +64,7 @@ const validateAtmospherePhaseReferenceFn = ({
 		.with(
 			{
 				atmosphere: P.nonNullable,
-				phaseUid: P.string,
+				phaseUid: P.number,
 			},
 			({ atmosphere, phaseUid }) =>
 				atmosphere.lighting.phases.some(({ uid }) => uid === phaseUid)
@@ -102,7 +103,7 @@ const validateSelectorReferenceFn = ({
 	source,
 }: {
 	config: GameConfig;
-	groups: ReadonlySet<string>;
+	groups: ReadonlySet<IdSchema.Type>;
 	selector: SelectorSchema.Type;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
@@ -162,7 +163,7 @@ const validateLineReferencesFn = ({
 	source,
 }: {
 	config: GameConfig;
-	groups: ReadonlySet<string>;
+	groups: ReadonlySet<IdSchema.Type>;
 	line: ProductionLineSchema.Type;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
@@ -260,7 +261,7 @@ const validateAvailableConditionReferenceFn = ({
 	source,
 }: {
 	item: Pick<ItemSchema.Type, "conditions">;
-	available?: string;
+	available?: IdSchema.Type;
 	label?: string;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
@@ -289,7 +290,7 @@ const validateCounterReferenceFn = ({
 	source,
 }: {
 	readonly config: GameConfig;
-	readonly counterUid: string;
+	readonly counterUid: IdSchema.Type;
 	readonly path: DiagnosticPathSchema.Type;
 	readonly source?: string;
 }): GameDiagnosticsSchema.Type =>
@@ -320,7 +321,7 @@ const validateOutcomeFn = ({
 	source,
 }: {
 	config: GameConfig;
-	groups: ReadonlySet<string>;
+	groups: ReadonlySet<IdSchema.Type>;
 	item: Pick<ItemSchema.Type, "conditions">;
 	drop: OutcomeSchema.Type;
 	selfItems: readonly ItemSchema.Type[];
@@ -427,7 +428,7 @@ const validateOutcomeFn = ({
 		.with(
 			{
 				type: "playlist",
-				playlistUid: P.string,
+				playlistUid: P.number,
 			},
 			(drop) => {
 				if (!Object.hasOwn(config.music?.playlists ?? {}, drop.playlistUid))
@@ -512,7 +513,7 @@ const validateOutcomeReferencesFn = ({
 	source,
 }: {
 	config: GameConfig;
-	groups: ReadonlySet<string>;
+	groups: ReadonlySet<IdSchema.Type>;
 	item: Pick<ItemSchema.Type, "conditions">;
 	outcome: OutcomePlanSchema.Type;
 	selfItems: readonly ItemSchema.Type[];
@@ -525,7 +526,7 @@ const validateOutcomeReferencesFn = ({
 			.with(
 				{
 					type: "roll-set",
-					available: P.string,
+					available: P.number,
 				},
 				({ available }) => available,
 			)
@@ -541,7 +542,7 @@ const validateOutcomeReferencesFn = ({
 				available: match(set)
 					.with(
 						{
-							available: P.string,
+							available: P.number,
 						},
 						({ available }) => available,
 					)
@@ -587,9 +588,9 @@ const validateItemLogicReferencesFn = ({
 	source,
 }: {
 	config: GameConfig;
-	groups: ReadonlySet<string>;
+	groups: ReadonlySet<IdSchema.Type>;
 	item: ItemSchema.Type;
-	itemUid: string;
+	itemUid: IdSchema.Type;
 	source?: string;
 }): GameDiagnosticsSchema.Type => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
@@ -599,7 +600,7 @@ const validateItemLogicReferencesFn = ({
 			counterUid: initial.uid,
 			path: [
 				"items",
-				itemUid,
+				String(itemUid),
 				"counters",
 				index,
 			],
@@ -609,7 +610,7 @@ const validateItemLogicReferencesFn = ({
 				...issue,
 				path: [
 					"items",
-					itemUid,
+					String(itemUid),
 					"counters",
 					index,
 					"uid",
@@ -632,7 +633,7 @@ const validateItemLogicReferencesFn = ({
 						counterUid: rule.counterUid,
 						path: [
 							"items",
-							itemUid,
+							String(itemUid),
 							"conditions",
 							conditionIndex,
 							...nodePath,
@@ -653,7 +654,7 @@ const validateItemLogicReferencesFn = ({
 								rule,
 								path: [
 									"items",
-									itemUid,
+									String(itemUid),
 									"conditions",
 									conditionIndex,
 									...nodePath,
@@ -678,7 +679,7 @@ const validateItemLogicReferencesFn = ({
 											selector,
 											path: [
 												"items",
-												itemUid,
+												String(itemUid),
 												"conditions",
 												conditionIndex,
 												...nodePath,
@@ -709,7 +710,7 @@ const validateItemLogicReferencesFn = ({
 					selector: rule.query.selector,
 					path: [
 						"items",
-						itemUid,
+						String(itemUid),
 						"conditions",
 						conditionIndex,
 						...nodePath,
@@ -729,7 +730,7 @@ const validateItemLogicReferencesFn = ({
 			severity: DiagnosticSeverityEnumSchema.enum.Error,
 			path: [
 				"items",
-				itemUid,
+				String(itemUid),
 				"artwork",
 				"alternatives",
 				index,
@@ -750,7 +751,7 @@ const validateItemProductionsFn = ({
 	source,
 }: {
 	item: ItemSchema.Type;
-	itemUid: string;
+	itemUid: IdSchema.Type;
 	source?: string;
 }): GameDiagnosticsSchema.Type => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
@@ -763,7 +764,7 @@ const validateItemProductionsFn = ({
 				label: `Production ${production.uid}`,
 				path: [
 					"items",
-					itemUid,
+					String(itemUid),
 					"production",
 					"lines",
 					index,
@@ -786,7 +787,7 @@ const validateItemProductionsFn = ({
 				severity: DiagnosticSeverityEnumSchema.enum.Error,
 				path: [
 					"items",
-					itemUid,
+					String(itemUid),
 					"production",
 					"lines",
 					index,
@@ -812,10 +813,10 @@ const validateItemOutcomeReferencesFn = ({
 	source,
 }: {
 	readonly config: GameConfig;
-	readonly groups: ReadonlySet<string>;
+	readonly groups: ReadonlySet<IdSchema.Type>;
 	readonly items: readonly ItemSchema.Type[];
 	readonly item: ItemSchema.Type;
-	readonly itemUid: string;
+	readonly itemUid: IdSchema.Type;
 	readonly source?: string;
 }): GameDiagnosticsSchema.Type => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
@@ -877,7 +878,7 @@ const validateGroupMembershipReferencesFn = ({
 	provenance,
 }: {
 	readonly items: readonly ItemSchema.Type[];
-	readonly groups: ReadonlySet<string>;
+	readonly groups: ReadonlySet<IdSchema.Type>;
 	readonly provenance: GameSourceProvenance;
 }): GameDiagnosticsSchema.Type => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
@@ -889,7 +890,7 @@ const validateGroupMembershipReferencesFn = ({
 				severity: DiagnosticSeverityEnumSchema.enum.Error,
 				path: [
 					"items",
-					item.uid,
+					String(item.uid),
 					"groups",
 					index,
 				],
@@ -1064,7 +1065,7 @@ export const validateConfigReferencesFn = ({
 				severity: DiagnosticSeverityEnumSchema.enum.Error,
 				path: [
 					"items",
-					itemUid,
+					String(itemUid),
 					...path,
 				],
 				source,
@@ -1096,7 +1097,7 @@ export const validateConfigReferencesFn = ({
 				severity: DiagnosticSeverityEnumSchema.enum.Error,
 				path: [
 					"items",
-					itemUid,
+					String(itemUid),
 					...reference.path,
 				],
 				source,
@@ -1113,7 +1114,7 @@ export const validateConfigReferencesFn = ({
 					selector: interaction.selector,
 					path: [
 						"items",
-						itemUid,
+						String(itemUid),
 						"interactions",
 						interactionIndex,
 						"selector",

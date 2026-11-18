@@ -18,15 +18,11 @@ export const prepareProjectItemUpsertFx = Effect.fn("prepareProjectItemUpsertFx"
 	item: ItemSchema.Type,
 ) {
 	const previous = project.config;
-	const items = {
-		...Object.fromEntries(previous.itemById),
-		[item.uid]: item,
-	};
-	// Canonical record parsing omits this key; keep the prepared catalog round-trippable.
-	delete items.__proto__;
+	const items = new Map(previous.itemById);
+	items.set(item.uid, item);
 	const config: GameConfig = {
 		...previous,
-		itemById: new Map(Object.entries(items)),
+		itemById: items,
 	};
 	yield* assertSpaceReferencesFx(config, previous, "upsert-item");
 	yield* assertPlaylistReferencesFx(config, previous, "upsert-item");

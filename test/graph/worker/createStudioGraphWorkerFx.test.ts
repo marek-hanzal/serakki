@@ -63,12 +63,12 @@ it("multiplexes out-of-order replies and cancels only the superseded request", a
 		const snapshot = await publishFn(harness);
 		const controller = new AbortController();
 		const cancelled = Effect.runPromise(
-			snapshot.queryFx(readItemConnectionQueryFn("A", "all")),
+			snapshot.queryFx(readItemConnectionQueryFn(101, "all")),
 			{
 				signal: controller.signal,
 			},
 		).catch(() => "cancelled");
-		const sibling = Effect.runPromise(snapshot.queryFx(readItemConnectionQueryFn("B", "all")));
+		const sibling = Effect.runPromise(snapshot.queryFx(readItemConnectionQueryFn(102, "all")));
 		await vi.waitFor(() => expect(harness.sent).toHaveLength(3));
 		controller.abort();
 		await expect(cancelled).resolves.toBe("cancelled");
@@ -84,7 +84,7 @@ it("multiplexes out-of-order replies and cancels only the superseded request", a
 		});
 		await expect(sibling).resolves.toEqual(resultFn());
 		// A late response for the cancelled request must not settle a newer request.
-		const latest = Effect.runPromise(snapshot.queryFx(readItemConnectionQueryFn("C", "all")));
+		const latest = Effect.runPromise(snapshot.queryFx(readItemConnectionQueryFn(103, "all")));
 		await vi.waitFor(() => expect(harness.sent).toHaveLength(5));
 		harness.replyFn({
 			requestId: 2,
@@ -120,7 +120,7 @@ it("rejects wrong revisions and closes all pending and future requests after a t
 	try {
 		const snapshot = await publishFn(harness);
 		const mismatch = Effect.runPromise(
-			snapshot.queryFx(readItemConnectionQueryFn("A", "all")),
+			snapshot.queryFx(readItemConnectionQueryFn(101, "all")),
 		).catch((error: unknown) => String(error));
 		await vi.waitFor(() => expect(harness.sent).toHaveLength(2));
 		harness.replyFn({
@@ -131,7 +131,7 @@ it("rejects wrong revisions and closes all pending and future requests after a t
 		});
 		expect(await mismatch).toContain("another project revision");
 		const wrongPublication = Effect.runPromise(
-			snapshot.queryFx(readItemConnectionQueryFn("A", "all")),
+			snapshot.queryFx(readItemConnectionQueryFn(101, "all")),
 		).catch((error: unknown) => String(error));
 		await vi.waitFor(() => expect(harness.sent).toHaveLength(3));
 		harness.replyFn({
@@ -142,13 +142,13 @@ it("rejects wrong revisions and closes all pending and future requests after a t
 		});
 		expect(await wrongPublication).toContain("publication");
 		const pending = Effect.runPromise(
-			snapshot.queryFx(readItemConnectionQueryFn("A", "all")),
+			snapshot.queryFx(readItemConnectionQueryFn(101, "all")),
 		).catch((error: unknown) => String(error));
 		await vi.waitFor(() => expect(harness.sent).toHaveLength(4));
 		harness.failFn();
 		expect(await pending).toContain("could not be decoded");
 		await expect(
-			Effect.runPromise(snapshot.queryFx(readItemConnectionQueryFn("B", "all"))),
+			Effect.runPromise(snapshot.queryFx(readItemConnectionQueryFn(102, "all"))),
 		).rejects.toThrow("could not be decoded");
 		expect(harness.sent).toHaveLength(4);
 	} finally {
@@ -160,7 +160,7 @@ it("rejects work bound to a retired generation and closes the replacement with i
 	const harness = await harnessFn();
 	try {
 		const snapshot = await publishFn(harness);
-		const query = readItemConnectionQueryFn("A", "all");
+		const query = readItemConnectionQueryFn(101, "all");
 		const pending = Effect.runPromise(snapshot.queryFx(query).pipe(Effect.flip));
 		const controller = new AbortController();
 		const publication = Effect.runPromise(harness.graph.publishFx(project), {
@@ -233,7 +233,7 @@ it("cancels a publication without allowing its late acknowledgement to bind the 
 			revision: project.revision,
 		});
 		const snapshot = await current;
-		const query = readItemConnectionQueryFn("A", "all");
+		const query = readItemConnectionQueryFn(101, "all");
 		const reply = Effect.runPromise(snapshot.queryFx(query));
 		await vi.waitFor(() => expect(harness.sent).toHaveLength(3));
 		expect(harness.sent[2]).toEqual({

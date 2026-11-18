@@ -5,26 +5,31 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { timeConditions } from "~test/condition/support/timeConditions";
 
-export const queryFn = (itemUid: string, distance = "far") => ({
+export const queryFn = (itemUid: number, distance = "far") => ({
 	selector: {
 		type: "item",
 		itemUid,
 	},
 	distance,
 });
-export const itemFn = (uid: string, fields: Record<string, unknown> = {}) => ({
+export const itemFn = (uid: number, fields: Record<string, unknown> = {}) => ({
 	ui: "detail",
 	trigger: "open",
-	...timeConditions,
+	...timeConditions({
+		daytime: 100000 + uid * 4,
+		daytimeRuleSet: 100001 + uid * 4,
+		nighttime: 100002 + uid * 4,
+		nighttimeRuleSet: 100003 + uid * 4,
+	}),
 	uid,
-	title: uid,
+	title: String(uid),
 	artwork: {
 		scale: 0.8,
-		materialUid: "art",
+		materialUid: 901,
 	},
 	...fields,
 });
-export const lineFn = (uid: string, fields: Record<string, unknown> = {}) =>
+export const lineFn = (uid: number, fields: Record<string, unknown> = {}) =>
 	ProductionLineSchema.parse({
 		outcome: {
 			type: "sequence",
@@ -32,17 +37,17 @@ export const lineFn = (uid: string, fields: Record<string, unknown> = {}) =>
 		},
 		runtimeMs: 0,
 		uid,
-		title: uid,
-		description: uid,
+		title: String(uid),
+		description: String(uid),
 		input: [],
 		...fields,
 	});
-export const expiryLineFn = (uid: string, outcome: ReturnType<typeof outputFn>) =>
+export const expiryLineFn = (uid: number, outcome: ReturnType<typeof outputFn>) =>
 	lineFn(uid, {
 		input: [],
 		outcome,
 	});
-export const outputFn = (itemUid: string) =>
+export const outputFn = (itemUid: number) =>
 	({
 		type: "roll-set",
 		sets: [
@@ -69,10 +74,10 @@ export const outputFn = (itemUid: string) =>
 			},
 		],
 	}) satisfies WeightedOutcomesSchema.Type;
-export const configFn = (items: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
+export const configFn = (items: Record<number, unknown>, extra: Record<string, unknown> = {}) =>
 	GameConfigSchema.parse({
 		materials: [
-			createTestMaterial("art", "art"),
+			createTestMaterial(901, 902, "art"),
 		],
 		atmospheres: [
 			{
@@ -80,13 +85,13 @@ export const configFn = (items: Record<string, unknown>, extra: Record<string, u
 					shadowCapacity: 1,
 					phases: [],
 				},
-				uid: "atmosphere:default",
+				uid: 701,
 				title: "Default",
 			},
 		],
 		cursors: {},
 		resources: {
-			hero: "hero",
+			hero: 903,
 		},
 		meta: {
 			id: "graph-test",
@@ -98,9 +103,9 @@ export const configFn = (items: Record<string, unknown>, extra: Record<string, u
 		},
 		spaces: [
 			{
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: 701,
 				mask: [],
-				uid: "T",
+				uid: 201,
 				title: "T",
 				width: 4,
 				height: 2,
@@ -109,15 +114,15 @@ export const configFn = (items: Record<string, unknown>, extra: Record<string, u
 		],
 		start: {
 			time: 720,
-			currentSpaceUid: "T",
+			currentSpaceUid: 201,
 			initialSpaceUids: [
-				"T",
+				201,
 			],
 		},
 		items,
 		counters: [],
-		...extra,
 		groups: [],
+		...extra,
 	});
 
 /** One compiler-valid world combining independent relation roles on the same item pair. */
@@ -125,19 +130,19 @@ export const adversarialConfigFn = () => {
 	const exists = {
 		type: "range",
 		min: 1,
-		query: queryFn("B"),
+		query: queryFn(102),
 	};
 	const absent = {
 		type: "range",
 		min: 0,
 		max: 0,
-		query: queryFn("B", "self"),
+		query: queryFn(102, "self"),
 	};
 	const range = {
 		type: "range",
 		min: 0,
 		max: 3,
-		query: queryFn("B", "near-close"),
+		query: queryFn(102, "near-close"),
 	};
 	const mixedOutcome = {
 		type: "roll-set",
@@ -145,7 +150,7 @@ export const adversarialConfigFn = () => {
 			{
 				type: "roll",
 				weight: 7,
-				available: "blocked",
+				available: 2002,
 				roll: [
 					{
 						chance: 0,
@@ -153,31 +158,31 @@ export const adversarialConfigFn = () => {
 							{
 								subject: "item" as const,
 								type: "item",
-								itemUid: "B",
+								itemUid: 102,
 								quantity: {
 									min: 2,
 									max: 4,
 								},
 								placement: "random",
-								available: "blocked",
+								available: 2002,
 							},
 							{
 								type: "space",
 								space: {
 									type: "space",
-									spaceUid: "T",
+									spaceUid: 201,
 								},
-								available: "hidden",
+								available: 2011,
 							},
 							{
 								type: "space-reset",
-								spaceUid: "T",
-								available: "blocked",
+								spaceUid: 201,
+								available: 2002,
 							},
 							{
 								subject: "item" as const,
 								type: "item",
-								itemUid: "B",
+								itemUid: 102,
 								quantity: {
 									min: 1,
 									max: 1,
@@ -191,7 +196,7 @@ export const adversarialConfigFn = () => {
 							{
 								subject: "item" as const,
 								type: "item",
-								itemUid: "B",
+								itemUid: 102,
 								quantity: {
 									min: 3,
 									max: 3,
@@ -211,7 +216,7 @@ export const adversarialConfigFn = () => {
 							{
 								subject: "item" as const,
 								type: "item",
-								itemUid: "B",
+								itemUid: 102,
 								quantity: {
 									min: 5,
 									max: 8,
@@ -225,43 +230,53 @@ export const adversarialConfigFn = () => {
 	};
 	return configFn(
 		{
-			A: itemFn("A", {
+			101: itemFn(101, {
+				title: "A",
 				conditions: [
-					...timeConditions.conditions,
+					...timeConditions({
+						daytime: 100404,
+						daytimeRuleSet: 100405,
+						nighttime: 100406,
+						nighttimeRuleSet: 100407,
+					}).conditions,
 					...[
 						{
-							uid: "available",
+							uid: 2001,
+							title: "available",
 							rules: [
 								absent,
 							],
 						},
 						{
-							uid: "blocked",
+							uid: 2002,
+							title: "blocked",
 							rules: [
 								absent,
 								exists,
 							],
 						},
 						{
-							uid: "visible",
+							uid: 2019,
+							title: "visible",
 							rules: [
 								exists,
 							],
 						},
 						{
-							uid: "hidden",
+							uid: 2011,
+							title: "hidden",
 							rules: [
 								range,
 							],
 						},
-					].map(({ uid, rules }) => ({
+					].map(({ uid, title, rules }) => ({
 						uid,
-						title: uid,
+						title,
 						root: {
 							type: "group" as const,
 							operator: "and" as const,
-							uid,
-							title: uid,
+							uid: uid + 1000,
+							title,
 							children: rules,
 							not: false,
 						},
@@ -269,13 +284,13 @@ export const adversarialConfigFn = () => {
 				],
 				interval: [
 					{
-						uid: "interval",
+						uid: 801,
 						intervalMs: 100,
 						type: "sequence",
 						outcome: [],
 					},
 					{
-						uid: "phase",
+						uid: 802,
 						intervalMs: 500,
 						type: "sequence",
 						outcome: [],
@@ -283,22 +298,28 @@ export const adversarialConfigFn = () => {
 				],
 				production: {
 					lines: [
-						lineFn("A-L", {
+						lineFn(501, {
+							title: "A-L",
+							description: "A-L",
 							input: [
 								{
 									type: "materials",
-									query: queryFn("B"),
+									query: queryFn(102),
 									quantity: 1,
 								},
 								{
 									type: "materials",
-									query: queryFn("B", "close"),
+									query: queryFn(102, "close"),
 									quantity: 1,
 								},
 							],
 							outcome: mixedOutcome,
 						}),
-						expiryLineFn("A-expiry", outputFn("B")),
+						{
+							...expiryLineFn(502, outputFn(102)),
+							title: "A-expiry",
+							description: "A-expiry",
+						},
 					].map((line) => ({
 						...line,
 						uid: line.uid,
@@ -308,15 +329,15 @@ export const adversarialConfigFn = () => {
 				},
 				interactions: [
 					{
-						uid: "interaction:e04830cc1ea727fee02771a5",
+						uid: 4011,
 						on: "apply" as const,
 						selector: {
 							type: "item",
-							itemUid: "B",
+							itemUid: 102,
 						},
 						dragged: InteractionBranchSchema.parse({
 							type: "roll-set",
-							sets: outputFn("B").sets.map((set) => ({
+							sets: outputFn(102).sets.map((set) => ({
 								...set,
 								roll: [
 									...set.roll,
@@ -335,11 +356,11 @@ export const adversarialConfigFn = () => {
 						}),
 					},
 					{
-						uid: "interaction:fc8c05994609f0ea31c2e446",
+						uid: 4014,
 						on: "apply" as const,
 						selector: {
 							type: "item",
-							itemUid: "B",
+							itemUid: 102,
 						},
 						dragged: {
 							type: "roll-set",
@@ -372,7 +393,7 @@ export const adversarialConfigFn = () => {
 											outcome: [
 												{
 													type: "replace",
-													itemUid: "D",
+													itemUid: 104,
 												},
 											],
 										},
@@ -382,7 +403,7 @@ export const adversarialConfigFn = () => {
 						},
 					},
 					{
-						uid: "interaction:3e705c72bfe4f3ce3cea30d0",
+						uid: 4002,
 						on: "receive" as const,
 						selector: {
 							type: "any",
@@ -403,7 +424,7 @@ export const adversarialConfigFn = () => {
 													placement: "drop",
 													destination: {
 														type: "space",
-														spaceUid: "T",
+														spaceUid: 201,
 													},
 												},
 											],
@@ -414,7 +435,7 @@ export const adversarialConfigFn = () => {
 						},
 						receiver: InteractionBranchSchema.parse({
 							type: "roll-set",
-							sets: outputFn("B").sets.map((set) => ({
+							sets: outputFn(102).sets.map((set) => ({
 								...set,
 								roll: [
 									{
@@ -422,7 +443,7 @@ export const adversarialConfigFn = () => {
 										outcome: [
 											{
 												type: "replace",
-												itemUid: "D",
+												itemUid: 104,
 											},
 										],
 									},
@@ -433,14 +454,17 @@ export const adversarialConfigFn = () => {
 					},
 				],
 			}),
-			B: itemFn("B", {
+			102: itemFn(102, {
+				title: "B",
 				production: {
 					lines: [
-						lineFn("B-L", {
+						lineFn(504, {
+							title: "B-L",
+							description: "B-L",
 							input: [
 								{
 									type: "materials",
-									query: queryFn("C"),
+									query: queryFn(103),
 									quantity: 1,
 								},
 							],
@@ -453,14 +477,17 @@ export const adversarialConfigFn = () => {
 					})),
 				},
 			}),
-			C: itemFn("C", {
+			103: itemFn(103, {
+				title: "C",
 				production: {
 					lines: [
-						lineFn("C-L", {
+						lineFn(506, {
+							title: "C-L",
+							description: "C-L",
 							input: [
 								{
 									type: "materials",
-									query: queryFn("A"),
+									query: queryFn(101),
 									quantity: 1,
 								},
 							],
@@ -473,30 +500,32 @@ export const adversarialConfigFn = () => {
 					})),
 				},
 			}),
-			D: itemFn("D"),
+			104: itemFn(104, {
+				title: "D",
+			}),
 		},
 		{
 			spaces: [
 				{
-					atmosphereUid: "atmosphere:default",
+					atmosphereUid: 701,
 					mask: [],
-					uid: "T",
+					uid: 201,
 					title: "T",
 					width: 4,
 					height: 2,
 					board: [
 						{
-							itemUid: "A",
+							itemUid: 101,
 							x: 0,
 							y: 0,
 						},
 						{
-							itemUid: "B",
+							itemUid: 102,
 							x: 1,
 							y: 0,
 						},
 						{
-							itemUid: "B",
+							itemUid: 102,
 							x: 2,
 							y: 0,
 						},
@@ -505,9 +534,9 @@ export const adversarialConfigFn = () => {
 			],
 			start: {
 				time: 720,
-				currentSpaceUid: "T",
+				currentSpaceUid: 201,
 				initialSpaceUids: [
-					"T",
+					201,
 				],
 			},
 		},

@@ -1,13 +1,9 @@
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { Effect } from "effect";
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import {
 	useImperativeHandle,
 	useLayoutEffect,
 	useMemo,
 	useRef,
-	useState,
 	type ForwardedRef,
 	type MouseEventHandler,
 	type RefObject,
@@ -20,11 +16,10 @@ export namespace useCreateItemLinkController {
 	export interface Props {
 		readonly projectId: string;
 		readonly defaultTitle?: string;
-		readonly resourceUid?: string;
+		readonly resourceUid?: number;
 		readonly shortcut?: string;
 	}
 	export interface Output {
-		readonly uid: string;
 		readonly disabled: boolean;
 		readonly linkRef: RefObject<HTMLAnchorElement | null>;
 		readonly onClickFn: MouseEventHandler<HTMLAnchorElement>;
@@ -82,9 +77,6 @@ export const useCreateItemLinkController = (
 			);
 	};
 
-	const [uid] = useState(() =>
-		RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx)),
-	);
 	const linkRef = useRef<HTMLAnchorElement>(null);
 	useImperativeHandle<HTMLAnchorElement | null, HTMLAnchorElement | null>(
 		forwardedRef,
@@ -105,7 +97,6 @@ export const useCreateItemLinkController = (
 		},
 	});
 	return {
-		uid,
 		disabled: !navigation.enabled,
 		linkRef,
 		onClickFn: (event) => {

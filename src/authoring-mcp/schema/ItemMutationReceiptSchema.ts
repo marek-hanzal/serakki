@@ -1,3 +1,4 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
@@ -5,7 +6,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 export const ItemMutationReceiptSchema = z
 	.strictObject({
 		status: z.literal("success"),
-		token: IdSchema.describe(
+		token: OpaqueIdSchema.describe(
 			"Token for the exact accepted commit. Copy it into the next authoring write.",
 		),
 		itemUids: z

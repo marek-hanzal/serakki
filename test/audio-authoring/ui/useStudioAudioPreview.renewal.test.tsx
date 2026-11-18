@@ -14,6 +14,9 @@ import {
 	unmountFn,
 	urlFn,
 } from "./useStudioAudioPreview.test/fixture";
+const Uids = {
+	track: 6011,
+};
 
 it("preserves pending resumed play and position when renewal aborts the old transport", async () => {
 	const source = signedSourceFn();
@@ -21,13 +24,13 @@ it("preserves pending resumed play and position when renewal aborts the old tran
 	const pending = new Promise<void>((_resolveFn, rejectFn) => {
 		abortPlayFn = rejectFn;
 	});
-	setMediaUrlFn("track", source.url);
+	setMediaUrlFn(Uids.track, source.url);
 	await renderFn();
 	const audio = await playFn();
 	await vi.waitFor(() => expect(audio.play).toHaveBeenCalledTimes(1));
-	await act(async () => preview.togglePlaybackFn("track"));
+	await act(async () => preview.togglePlaybackFn(Uids.track));
 	audio.playResult = pending;
-	await act(async () => preview.togglePlaybackFn("track"));
+	await act(async () => preview.togglePlaybackFn(Uids.track));
 	audio.playResult = undefined;
 	// Native load rejects pending play promises before the replacement reaches metadata.
 	audio.load.mockImplementation(() => {
@@ -61,7 +64,7 @@ it("preserves pending play when an expired source rejects it while the replaceme
 		rejectPlayFn = rejectFn;
 	});
 	AudioStub.initialDuration = Number.NaN;
-	setMediaUrlFn("track", source.url);
+	setMediaUrlFn(Uids.track, source.url);
 	await renderFn();
 	const audio = await playFn();
 	await vi.waitFor(() => expect(audio.play).toHaveBeenCalledTimes(1));
@@ -98,7 +101,7 @@ it("reports a current initial renewable play AbortError without retrying", async
 		rejectPlayFn = rejectFn;
 	});
 	AudioStub.initialPlayResult = pending;
-	setMediaUrlFn("track", source.url);
+	setMediaUrlFn(Uids.track, source.url);
 	await renderFn();
 	const audio = await playFn();
 	await vi.waitFor(() => expect(audio.play).toHaveBeenCalledTimes(1));
@@ -113,7 +116,7 @@ it("reports a current initial renewable play AbortError without retrying", async
 
 it("keeps one preview through expired grants and preserves its pause, seek and later resume intent", async () => {
 	const source = signedSourceFn();
-	setMediaUrlFn("track", source.url);
+	setMediaUrlFn(Uids.track, source.url);
 	await renderFn();
 	const audio = await playFn();
 	await vi.waitFor(() => expect(audio.play).toHaveBeenCalledTimes(1));
@@ -127,8 +130,8 @@ it("keeps one preview through expired grants and preserves its pause, seek and l
 	await vi.waitFor(() => expect(source.requestsFn()).toBe(2));
 	expect(preview.playbackError).toBeUndefined();
 	await act(async () => {
-		preview.togglePlaybackFn("track");
-		preview.seekPlaybackFn("track", 0.75);
+		preview.togglePlaybackFn(Uids.track);
+		preview.seekPlaybackFn(Uids.track, 0.75);
 		preview.setVolumeFn(35);
 		source.releaseFn();
 	});
@@ -138,7 +141,7 @@ it("keeps one preview through expired grants and preserves its pause, seek and l
 	expect(preview.playbackProgress).toBe(0.75);
 	expect(preview.playing).toBe(false);
 	expect(audio.play).toHaveBeenCalledTimes(1);
-	await act(async () => preview.togglePlaybackFn("track"));
+	await act(async () => preview.togglePlaybackFn(Uids.track));
 	expect(audio.play).toHaveBeenCalledTimes(2);
 	expect(audio.playVolumes.at(-1)).toBeCloseTo(0.28);
 	await act(async () => {
@@ -151,25 +154,25 @@ it("keeps one preview through expired grants and preserves its pause, seek and l
 	expect(audio.currentTime).toBe(8);
 	expect(audio.play).toHaveBeenCalledTimes(3);
 	expect(preview.playing).toBe(true);
-	expect(preview.activeResourceUid).toBe("track");
+	expect(preview.activeResourceUid).toBe(Uids.track);
 	expect(AudioStub.instances).toHaveLength(1);
 });
 
 it("resumes only after the renewed source is ready when play is requested during its delayed grant", async () => {
 	const source = signedSourceFn();
-	setMediaUrlFn("track", source.url);
+	setMediaUrlFn(Uids.track, source.url);
 	await renderFn();
 	const audio = await playFn();
 	await vi.waitFor(() => expect(audio.play).toHaveBeenCalledTimes(1));
 	await act(async () => {
-		preview.togglePlaybackFn("track");
+		preview.togglePlaybackFn(Uids.track);
 		source.expireFn();
 		failReadFn(audio);
 	});
 	await vi.waitFor(() => expect(source.requestsFn()).toBe(2));
 	await act(async () => {
-		preview.togglePlaybackFn("track");
-		preview.seekPlaybackFn("track", 0.7);
+		preview.togglePlaybackFn(Uids.track);
+		preview.seekPlaybackFn(Uids.track, 0.7);
 	});
 	expect(audio.play).toHaveBeenCalledTimes(1);
 	expect(preview.playbackError).toBeUndefined();
@@ -183,14 +186,14 @@ it("resumes only after the renewed source is ready when play is requested during
 
 it("honors pause and seek before the initial grant resolves without issuing a native play", async () => {
 	const source = signedSourceFn(1);
-	setMediaUrlFn("track", source.url);
+	setMediaUrlFn(Uids.track, source.url);
 	AudioStub.initialDuration = Number.NaN;
 	await renderFn();
 	const audio = await playFn();
 	await vi.waitFor(() => expect(source.requestsFn()).toBe(1));
 	await act(async () => {
-		preview.togglePlaybackFn("track");
-		preview.seekPlaybackFn("track", 0.6);
+		preview.togglePlaybackFn(Uids.track);
+		preview.seekPlaybackFn(Uids.track, 0.6);
 		source.releaseFn();
 	});
 	await vi.waitFor(() => expect(audio.src).toContain("track-1.ogg"));
@@ -200,7 +203,7 @@ it("honors pause and seek before the initial grant resolves without issuing a na
 	});
 	expect(audio.play).not.toHaveBeenCalled();
 	expect(preview.playbackProgress).toBe(0.6);
-	await act(async () => preview.togglePlaybackFn("track"));
+	await act(async () => preview.togglePlaybackFn(Uids.track));
 	expect(audio.play).toHaveBeenCalledTimes(1);
 	expect(preview.playing).toBe(true);
 });
@@ -212,7 +215,7 @@ it.each([
 	"cancels delayed grant renewal on %s before its result can touch retired audio",
 	async (retirement) => {
 		const source = signedSourceFn();
-		setMediaUrlFn("track", source.url);
+		setMediaUrlFn(Uids.track, source.url);
 		await renderFn();
 		const audio = await playFn();
 		await vi.waitFor(() => expect(audio.play).toHaveBeenCalledTimes(1));
@@ -223,7 +226,13 @@ it.each([
 		await vi.waitFor(() => expect(source.requestsFn()).toBe(2));
 		if (retirement === "replacement")
 			await publishResourcesFn([
-				resourceFn("track", "2"),
+				resourceFn(
+					{
+						uid: Uids.track,
+						title: "track",
+					},
+					"2",
+				),
 			]);
 		else await unmountFn();
 		await vi.waitFor(() => expect(source.interruptedFn()).toBe(true));
@@ -232,7 +241,7 @@ it.each([
 		expect(audio.play).toHaveBeenCalledTimes(1);
 		if (retirement === "replacement") {
 			const successor = await playFn();
-			expect(successor.src).toBe(urlFn("track", "2"));
+			expect(successor.src).toBe(urlFn(Uids.track, "2"));
 			expect(preview.playbackError).toBeUndefined();
 			expect(preview.playing).toBe(true);
 		}

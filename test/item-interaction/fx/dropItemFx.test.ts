@@ -1,39 +1,54 @@
-import { describe, expect, it } from "vitest";
 import { Effect } from "effect";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
+import { expect, it } from "vitest";
+import {
+	createDropFixtureFx,
+	DropItemTestUids as U,
+	exactReferenceFn,
+	semanticReferenceFn,
+	emptyLocation,
+} from "../support/dropItemFixture";
 
-import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
-
-import { emptyLocation, run, sourceLocation } from "../support/dropItemFixture";
-
-describe("readDropItemPreviewFx / preview", () => {
-	it("rejects a stale source before advertising an empty-slot move", () => {
-		const preview = run(
+it("rejects a stale source before committing an empty-slot move or acquiring a player preview lease", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
 			Effect.gen(function* () {
-				const source = yield* spawnItemFx({
-					id: "runtime:water",
-					itemUid: "water",
-					location: sourceLocation,
-				});
-				return yield* readDropItemPreviewFx({
+				const fixture = yield* createDropFixtureFx(),
+					source = fixture.spawnFn(U.water, 0);
+				const before = fixture.readCheckpointFn();
+				const { result } = fixture.dropFn({
 					kind: "exact",
 					source: {
-						itemId: source.id,
-						revision: "revision:stale",
-						location: sourceLocation,
+						...exactReferenceFn(source),
+						revision: source.revision + 1,
 					},
 					target: {
 						kind: "slot",
-						location: emptyLocation,
+						location: emptyLocation(source.location.space),
 						occupant: null,
 					},
 				});
+				expect(result).toEqual({
+					kind: "reject",
+					reason: "stale-source",
+					itemId: source.id,
+				});
+				const started = fixture.commandFn({
+					op: "ui.interaction.start",
+					payload: {
+						interactionId: 1,
+						origin: {
+							kind: "tool",
+						},
+						source: {
+							...semanticReferenceFn(source),
+							itemUid: U.stone,
+						},
+					},
+				});
+				expect(fixture.resultFn(started)).toBe(false);
+				expect(fixture.viewFn().interaction).toBeNull();
+				expect(fixture.readCheckpointFn()).toEqual(before);
 			}),
-		);
-
-		expect(preview).toEqual({
-			kind: DropItemResultKind.Reject,
-		});
-	});
+		),
+	);
 });

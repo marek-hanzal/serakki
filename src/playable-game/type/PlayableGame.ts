@@ -9,7 +9,7 @@ export interface PlayableGame extends Omit<GameWorkerClient, "closeFn"> {
 	readonly diagnosticSessionId?: string;
 	readonly config: GameConfig;
 	readonly resources: ReadonlyArray<PlayableResource>;
-	readonly getResourceUrlFn: (resourceUid: string) => MediaUrl;
+	readonly getResourceUrlFn: (resourceUid: number) => MediaUrl;
 	/** Host aggregate closure joins its accepted workflows, worker writes and media ownership. */
 	readonly disposeFx: Effect.Effect<void, unknown>;
 	readonly disposeWithoutSaveFx: Effect.Effect<void, unknown>;

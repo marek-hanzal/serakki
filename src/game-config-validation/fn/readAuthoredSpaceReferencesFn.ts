@@ -2,7 +2,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 export namespace readAuthoredSpaceReferencesFn {
 	export interface Reference {
-		readonly spaceUid: string;
+		readonly spaceUid: number;
 		readonly path: Array<string | number>;
 	}
 }
@@ -24,7 +24,7 @@ export const readAuthoredSpaceReferencesFn = (
 		}
 		if (value === null || typeof value !== "object") return;
 		for (const [key, entry] of Object.entries(value)) {
-			if ((key === "spaceUid" || key === "targetSpaceUid") && typeof entry === "string")
+			if ((key === "spaceUid" || key === "targetSpaceUid") && typeof entry === "number")
 				references.push({
 					spaceUid: entry,
 					path: [

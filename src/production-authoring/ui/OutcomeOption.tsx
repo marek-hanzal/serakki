@@ -210,7 +210,7 @@ export const OutcomeOption = ({
 					key={id}
 					size="md"
 					className="rounded-md"
-					materialUid={items.get(id)?.artwork.materialUid ?? ""}
+					materialUid={items.get(id)?.artwork.materialUid ?? 0}
 				/>
 			))}
 			{previews.spaces.map((space, index) => (

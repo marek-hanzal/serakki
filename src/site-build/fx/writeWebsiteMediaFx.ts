@@ -32,7 +32,8 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 		]),
 	);
 	const socialArtwork = resources.get(images["world-unicorn"]);
-	const icon = resources.get(config.resources.icon ?? "");
+	const icon =
+		config.resources.icon === undefined ? undefined : resources.get(config.resources.icon);
 	if (socialArtwork === undefined || icon === undefined)
 		return yield* Effect.fail(new Error("Website requires its Unicorn and Icon roles."));
 	const mediaRoot = join(publicRoot, "media");

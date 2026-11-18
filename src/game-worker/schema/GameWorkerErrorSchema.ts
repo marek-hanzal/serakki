@@ -1,5 +1,7 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 
 /** Finite process-boundary failures; message and domainTag are diagnostic, never dispatch keys. */
 export const GameWorkerErrorSchema = z
@@ -31,10 +33,10 @@ export const GameWorkerErrorSchema = z
 			"outcome-unknown",
 		]),
 		message: z.string().max(8192),
-		itemId: IdSchema.optional(),
+		itemId: RuntimeIdSchema.optional(),
 		productionUid: IdSchema.optional(),
 		domainTag: z.string().max(256).optional(),
-		diagnosticId: IdSchema.optional(),
+		diagnosticId: OpaqueIdSchema.optional(),
 	})
 	.strict()
 	.meta({

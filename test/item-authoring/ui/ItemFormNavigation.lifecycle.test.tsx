@@ -1,3 +1,5 @@
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 // @vitest-environment jsdom
 import { createFixtureFn } from "./ItemListView.shortcuts.test/fixture";
 import { useParams, useSearch } from "@tanstack/react-router";
@@ -15,7 +17,9 @@ const Probe = () => {
 	const { itemUid, sectionId } = useParams({
 		strict: false,
 	});
-	const initialItem = p.config.itemById.get(itemUid ?? "water");
+	const initialItem = p.config.itemById.get(
+		itemUid === undefined ? U.water : IdKeySchema.parse(itemUid),
+	);
 	if (initialItem === undefined) throw new Error("Missing Item.");
 	current = useItemFormNavigation({
 		projectId: p.projectId,
@@ -26,7 +30,8 @@ const Probe = () => {
 	});
 	return null;
 };
-const pathFn = (id = "view-a", uid = "water") => `/desktop/studio/${id}/items/${uid}/form/identity`;
+const pathFn = (id = "view-a", uid: number = U.water) =>
+	`/desktop/studio/${id}/items/${uid}/form/identity`;
 let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
 afterEach(async () => {
 	await fixture?.closeFn();
@@ -37,14 +42,14 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
 const useItemFn = () => {
 	const item = RendererAtomRegistry.get(StudioProjectAtom("view-a"))?.config.itemById.get(
-		"water",
+		U.water,
 	);
 	if (!item) throw Error("Missing Item.");
 	return item;
 };
 it("preserves an own-publication Saved return and rejects held history return after replacement", async () => {
 	fixture = await createFixtureFn({
-		initialPath: pathFn().replace("/identity", "/production") + "?productionUid=second",
+		initialPath: pathFn().replace("/identity", "/production") + "?productionUid=6001",
 		formViewFn: () => <Probe />,
 	});
 	const f = fixture;
@@ -63,15 +68,15 @@ it("preserves an own-publication Saved return and rejects held history return af
 	);
 	await act(async () => old.onSavedFn(item));
 	expect(f.router.state.location.pathname).toBe(
-		"/desktop/studio/view-a/items/water/detail/production",
+		`/desktop/studio/view-a/items/${U.water}/detail/production`,
 	);
 	expect(f.router.state.location.search).toMatchObject({
-		productionUid: "second",
+		productionUid: 6001,
 	});
-	await f.navigateFn(pathFn().replace("/identity", "/production") + "?productionUid=second");
+	await f.navigateFn(pathFn().replace("/identity", "/production") + "?productionUid=6001");
 	await act(async () => current.discardFn());
 	expect(f.router.state.location.search).toMatchObject({
-		productionUid: "second",
+		productionUid: 6001,
 	});
 	await f.navigateFn(pathFn());
 	const gate = Promise.withResolvers<boolean>();

@@ -13,9 +13,9 @@ export const resolveArtworkMaterialFx = Effect.fnUntraced(function* ({
 	config,
 	getResourceUrlFn,
 }: {
-	readonly materialUid: string;
+	readonly materialUid: number;
 	readonly config: Pick<GameConfig, "materials">;
-	readonly getResourceUrlFn: (uid: string) => MediaUrl;
+	readonly getResourceUrlFn: (uid: number) => MediaUrl;
 }): Effect.fn.Return<ArtworkMaterial, ArtworkMaterialNotFoundError> {
 	const definition = readArtworkMaterialFn({
 		materials: config.materials,
@@ -31,9 +31,10 @@ export const resolveArtworkMaterialFx = Effect.fnUntraced(function* ({
 		yield* Effect.forEach(
 			definition.baked === undefined ? [] : readMaterialTextureChannelsFn(definition),
 			(channel) =>
-				Effect.try(() =>
-					getResourceUrlFn(readMaterialBakeResourceUidFn(definition.uid, channel)),
-				).pipe(
+				Effect.try(() => {
+					const uid = readMaterialBakeResourceUidFn(definition, channel);
+					return uid === undefined ? undefined : getResourceUrlFn(uid);
+				}).pipe(
 					Effect.catch(() => Effect.succeed(undefined)),
 					Effect.map((url) => [
 						channel,

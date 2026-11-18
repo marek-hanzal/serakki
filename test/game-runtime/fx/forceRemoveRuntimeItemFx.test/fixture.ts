@@ -1,13 +1,10 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import type { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
+import type { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { createJobTestConfig, JobTestUids } from "~test/production-job/support/jobTestConfig";
 
 export const boardFn = (x: number) => ({
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
+	space: 100,
 	position: {
 		x,
 		y: 0,
@@ -24,12 +21,12 @@ export const fixtureFn = () => {
 		})),
 		items: {
 			...base.items,
-			forge: {
-				...base.items.forge,
+			[JobTestUids.forge]: {
+				...base.items[JobTestUids.forge],
 				production: {
 					lines: [
 						{
-							...base.items.forge.production!.lines[0],
+							...base.items[JobTestUids.forge].production!.lines[0],
 							input: [],
 						},
 					],
@@ -37,26 +34,30 @@ export const fixtureFn = () => {
 			},
 		},
 	});
-	const itemFn = (id: string, x: number): RuntimeItemSchema.Type => ({
+	const itemFn = (id: number, x: number): StateItemSchema.Type => ({
 		id,
-		item: config.items.forge,
+		itemUid: JobTestUids.forge,
 		location: boardFn(x),
-		revision: `revision:${id}`,
-		interactionSequence: 7,
+		revision: id + 1000,
 	});
-	const owner = itemFn("owner", 0);
-	const survivor = itemFn("survivor", 1);
-	const peer = itemFn("peer", 2);
-	const runtime: RuntimeSchema.Type = {
+	const owner = itemFn(201, 0);
+	const survivor = itemFn(202, 1);
+	const peer = itemFn(203, 2);
+	const state: StateSchema.Type = {
 		cheats: {
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
 		time: 720,
 		currentSpace: boardFn(0).space,
-		spaceUidByInstance: {
-			[boardFn(0).space]: "home",
-		},
+		spaces: [
+			{
+				id: boardFn(0).space,
+				ownerId: 0,
+				creatingDef: JobTestUids.home,
+				activeDef: JobTestUids.home,
+			},
+		],
 		items: [
 			owner,
 			survivor,
@@ -64,9 +65,9 @@ export const fixtureFn = () => {
 		],
 		jobs: [
 			{
-				id: "job",
+				id: 301,
 				ownerItemId: owner.id,
-				productionUid: "line:forge:run",
+				productionUid: JobTestUids.line,
 				durationMs: 1000,
 				remainingMs: 500,
 			},
@@ -74,7 +75,7 @@ export const fixtureFn = () => {
 	};
 	return {
 		config,
-		runtime,
+		state,
 		owner,
 		survivor,
 		peer,

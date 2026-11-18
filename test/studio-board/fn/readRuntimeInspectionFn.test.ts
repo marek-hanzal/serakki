@@ -4,42 +4,44 @@ import { RuntimeSnapshotSchema } from "~/studio-board/schema/RuntimeSnapshotSche
 import { formatRuntimeInspectionFn } from "~/studio-board/fn/formatRuntimeInspectionFn";
 
 it("keeps nonempty counters and paid Jobs bound to the exact selected item rather than its inventory ownership closure", () => {
+	const ownerId = 1,
+		ownerRevision = 2,
+		childId = 3,
+		childRevision = 4,
+		homeId = 5,
+		bagId = 6;
 	const snapshot = RuntimeSnapshotSchema.options[1].parse({
 		selectedItem: {
-			id: "owner",
-			itemUid: "forge",
-			revision: "revision",
+			id: ownerId,
+			itemUid: 101,
+			revision: ownerRevision,
 			location: {
-				space: "home",
+				space: homeId,
 				position: {
 					x: 2,
 					y: 3,
 				},
 			},
 			counters: {
-				energy: {
+				701: {
 					value: 4,
 					min: 0,
 					max: 10,
 				},
 			},
-			inventories: {
-				bag: "bag-instance",
-			},
 			schedule: {
-				pulse: {
+				901: {
 					remainingMs: 100,
-					pulseSequence: 9,
 				},
 			},
 		},
 		inventoryRootItems: [
 			{
-				id: "child",
-				itemUid: "forge",
-				revision: "child-revision",
+				id: childId,
+				itemUid: 101,
+				revision: childRevision,
 				location: {
-					space: "bag-instance",
+					space: bagId,
 					position: {
 						x: 0,
 						y: 0,
@@ -48,21 +50,21 @@ it("keeps nonempty counters and paid Jobs bound to the exact selected item rathe
 			},
 		],
 		jobs: [
-			"owner",
-			"child",
-		].map((ownerItemId) => ({
-			id: `job:${ownerItemId}`,
+			ownerId,
+			childId,
+		].map((ownerItemId, index) => ({
+			id: 7 + index,
 			ownerItemId,
-			productionUid: "smelt",
+			productionUid: 801,
 			durationMs: 1000,
 			remainingMs: 400,
 		})),
 		ownedInventorySpaces: [
 			{
-				ownerItemId: "owner",
-				spaceUid: "bag",
-				space: "bag-instance",
-				activeSpaceUid: "bag",
+				ownerItemId: ownerId,
+				spaceUid: 301,
+				space: bagId,
+				activeSpaceUid: 301,
 			},
 		],
 	});
@@ -73,19 +75,19 @@ it("keeps nonempty counters and paid Jobs bound to the exact selected item rathe
 	]);
 	expect(result).toEqual({
 		item: {
-			id: "owner",
-			itemUid: "forge",
-			revision: "revision",
+			id: ownerId,
+			itemUid: 101,
+			revision: ownerRevision,
 		},
 		counters: {
-			energy: {
+			701: {
 				value: 4,
 				min: 0,
 				max: 10,
 			},
 		},
 		position: {
-			space: "home",
+			space: homeId,
 			position: {
 				x: 2,
 				y: 3,
@@ -96,7 +98,11 @@ it("keeps nonempty counters and paid Jobs bound to the exact selected item rathe
 		],
 	});
 	const text = formatRuntimeInspectionFn(result);
-	expect(text).toContain("energy: 4");
+	expect(text).toContain("701: 4");
 	expect(text).toContain("400 ms / 1000 ms");
-	expect(text).not.toMatch(/child|pulse|inventory/iu);
+	const childJob = snapshot.jobs.find(({ ownerItemId }) => ownerItemId === childId);
+	if (childJob === undefined) throw new Error("Missing descendant Job witness.");
+	expect(text).not.toContain(`- ${childJob.id}:`);
+	expect(text).not.toContain("901");
+	expect(text).not.toMatch(/inventory/iu);
 });

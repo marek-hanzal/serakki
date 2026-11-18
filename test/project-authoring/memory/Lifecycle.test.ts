@@ -3,7 +3,10 @@ import { expect, it } from "vitest";
 
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestPayload,
+	StudioTestUids,
+} from "~test/project-authoring/support/studioTestPayload";
 
 const creation = {
 	version: {
@@ -38,13 +41,16 @@ it("renames project identity, notes and resource admission together while reject
 			projectId: project.projectId,
 			content: "Same world",
 			itemUids: [
-				"water",
+				StudioTestUids.water,
 			],
 			resourceUids: [
-				"hero",
+				StudioTestUids.hero,
 			],
 		}),
 	);
+	// The Note has reserved a project UID; rejection must preserve this accepted snapshot.
+	const beforeRename = await Effect.runPromise(repository.readProjectFx(project.projectId));
+	if (beforeRename === null) throw new Error("The Note's Project must remain open.");
 	const snapshot = repository.readResourcesFn();
 	await expect(
 		Effect.runPromise(
@@ -61,7 +67,9 @@ it("renames project identity, notes and resource admission together while reject
 			}),
 		),
 	).rejects.toThrow("already open");
-	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
+	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
+		beforeRename,
+	);
 	const renamed = await Effect.runPromise(
 		repository.replaceConfigFx({
 			projectId: project.projectId,
@@ -89,10 +97,10 @@ it("renames project identity, notes and resource admission together while reject
 			.readResourcesFn()
 			.filter(({ identity }) => identity.projectId === "renamed")
 			.map(({ identity }) => identity.resourceUid)
-			.sort(),
+			.sort((left, right) => left - right),
 	).toEqual([
-		"hero",
-		"item-water",
+		StudioTestUids.hero,
+		StudioTestUids.waterArtwork,
 	]);
 	expect(
 		snapshot.filter(({ identity }) => identity.projectId === project.projectId),

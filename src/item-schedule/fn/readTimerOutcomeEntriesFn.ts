@@ -1,7 +1,7 @@
 /** Every Interval directly owns its plan; source paths never traverse a Line. */
 export const readTimerOutcomeEntriesFn = <
 	Timer extends {
-		readonly uid: string;
+		readonly uid: number;
 	},
 >({
 	interval,

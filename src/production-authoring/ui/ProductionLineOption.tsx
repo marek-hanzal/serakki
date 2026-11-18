@@ -16,7 +16,7 @@ import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
 /** Preview authored selectors without expanding Group or Any into catalogue members. */
 const readConditionSelectorsFn = (
-	conditionUids: readonly string[],
+	conditionUids: readonly number[],
 	catalog: Pick<ItemSchema.Type, "conditions">,
 ): readonly SelectorSchema.Type[] =>
 	[
@@ -57,13 +57,13 @@ const readItemSidesFn = (
 	line: ProductionDraft.Line,
 	config: GameConfig,
 	ownerItem: Pick<ItemSchema.Type, "uid" | "title" | "conditions" | "counters">,
-	selfItemUid: string | null,
+	selfItemUid: number | null,
 ) => {
 	const inputs: SelectorSchema.Type[] = [];
 	const outputs: SelectorSchema.Type[] = [];
 	const spaces = new Map<string, SpaceDestinationSchema.Type>();
-	const resetDefinitions = new Set<string>();
-	const playlists = new Set<string>();
+	const resetDefinitions = new Set<number>();
+	const playlists = new Set<number>();
 	const actions: string[] = [];
 	for (const input of line.input) inputs.push(input.query.selector);
 	for (const set of readOutcomeSetsFn(line.outcome)) {
@@ -71,7 +71,7 @@ const readItemSidesFn = (
 			...match(set)
 				.with(
 					{
-						available: P.string,
+						available: P.number,
 					},
 					({ available }) =>
 						readConditionSelectorsFn(
@@ -285,7 +285,7 @@ const SelectorReferences = ({
 								key={key}
 								className="rounded-md"
 								size="md"
-								materialUid={items.get(itemUid)?.artwork.materialUid ?? ""}
+								materialUid={items.get(itemUid)?.artwork.materialUid ?? 0}
 							/>
 						),
 					)
@@ -337,7 +337,7 @@ export const ProductionLineOption = ({
 	selfItemUid = ownerItem.uid,
 }: {
 	readonly line: ProductionDraft.Line;
-	readonly selfItemUid?: string | null;
+	readonly selfItemUid?: number | null;
 	readonly ownerItem: Pick<ItemSchema.Type, "uid" | "title" | "conditions" | "counters">;
 	readonly label: string;
 	readonly items: GameConfig["itemById"];

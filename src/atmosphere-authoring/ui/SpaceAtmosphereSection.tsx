@@ -10,8 +10,8 @@ export const SpaceAtmosphereSection = ({
 	onChangeFn,
 	error,
 }: {
-	readonly atmosphereUid: string;
-	readonly onChangeFn?: (uid: string) => void;
+	readonly atmosphereUid: number;
+	readonly onChangeFn?: (uid: number) => void;
 	readonly error?: string;
 }) => {
 	const project = useStudioProject();

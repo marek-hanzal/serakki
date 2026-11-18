@@ -25,7 +25,7 @@ interface Props {
 export namespace createBoardCaptureFx {
 	export interface Owner {
 		readonly capturePngFx: Effect.Effect<string, Error>;
-		readonly waitForSpaceFx: (space: string) => Effect.Effect<void, Error>;
+		readonly waitForSpaceFx: (space: number) => Effect.Effect<void, Error>;
 		/** Synchronously retires requests before the parent begins native scene disposal. */
 		readonly closeFx: Effect.Effect<void>;
 	}
@@ -84,7 +84,7 @@ export const createBoardCaptureFx = Effect.fn("createBoardCaptureFx")(function* 
 		});
 	}).pipe(Effect.catchCause(() => Effect.void));
 
-	const settleFrameFx = (space?: string) =>
+	const settleFrameFx = (space?: number) =>
 		Effect.callback<string, Error>((resumeFn) => {
 			if (closed || document.hidden) {
 				resumeFn(Effect.fail(new Error("The visible Board canvas is unavailable.")));
@@ -155,7 +155,7 @@ export const createBoardCaptureFx = Effect.fn("createBoardCaptureFx")(function* 
 						return;
 					}
 					if (space !== undefined) {
-						settleFn(Effect.succeed(space));
+						settleFn(Effect.succeed(String(space)));
 						return;
 					}
 					const { width, height } = application.screen;

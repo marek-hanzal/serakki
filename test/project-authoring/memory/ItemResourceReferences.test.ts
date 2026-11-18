@@ -1,4 +1,5 @@
 import type { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereBackgroundSchema";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import { expect, it } from "vitest";
@@ -6,7 +7,10 @@ import { expect, it } from "vitest";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestPayload,
+	StudioTestUids as U,
+} from "~test/project-authoring/support/studioTestPayload";
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -28,13 +32,13 @@ it("rejects Item resource admission in both memory write paths without mutating 
 		}),
 	);
 	const resources = repository.readResourcesFn();
-	const water = requireConfigItem(project.config, "water");
+	const water = requireConfigItem(project.config, U.water);
 	const invalidArtworkItem: typeof water = {
 		...water,
 		production: {
 			lines: [
 				{
-					uid: "icon-line",
+					uid: 2001,
 					title: "Icon",
 					input: [],
 					outcome: {
@@ -43,7 +47,7 @@ it("rejects Item resource admission in both memory write paths without mutating 
 					},
 					runtimeMs: 0,
 					ui: "default",
-					artwork: "hero",
+					artwork: U.hero,
 				},
 			],
 		},
@@ -55,15 +59,21 @@ it("rejects Item resource admission in both memory write paths without mutating 
 				expectedRevision: project.revision,
 				item: {
 					...water,
-					uid: "new-overlay",
+					uid: 2002,
+					...timeConditions({
+						daytime: 2601,
+						daytimeRuleSet: 2602,
+						nighttime: 2603,
+						nighttimeRuleSet: 2604,
+					}),
 					artwork: {
 						...water.artwork,
-						materialUid: "water",
+						materialUid: U.water,
 					},
 				},
 			}),
 		),
-	).rejects.toThrow('["items","new-overlay","artwork","materialUid"]');
+	).rejects.toThrow('["items","2002","artwork","materialUid"]');
 	await expect(
 		Effect.runPromise(
 			repository.upsertItemFx({
@@ -72,7 +82,7 @@ it("rejects Item resource admission in both memory write paths without mutating 
 				item: invalidArtworkItem,
 			}),
 		),
-	).rejects.toThrow("resource hero must be artwork, but its type is image");
+	).rejects.toThrow("resource 401 must be artwork, but its type is image");
 	await expect(
 		Effect.runPromise(
 			repository.replaceConfigFx({
@@ -81,12 +91,12 @@ it("rejects Item resource admission in both memory write paths without mutating 
 				config: {
 					...serializeGameConfigFn(project.config),
 					items: {
-						water: invalidArtworkItem,
+						[U.water]: invalidArtworkItem,
 					},
 				},
 			}),
 		),
-	).rejects.toThrow("resource hero must be artwork, but its type is image");
+	).rejects.toThrow("resource 401 must be artwork, but its type is image");
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
 	expect(repository.readResourcesFn()).toEqual(resources);
 	const repaired = await Effect.runPromise(
@@ -95,7 +105,13 @@ it("rejects Item resource admission in both memory write paths without mutating 
 			expectedRevision: project.revision,
 			item: {
 				...water,
-				uid: "new-overlay",
+				uid: 2002,
+				...timeConditions({
+					daytime: 2601,
+					daytimeRuleSet: 2602,
+					nighttime: 2603,
+					nighttimeRuleSet: 2604,
+				}),
 			},
 		}),
 	);
@@ -109,26 +125,26 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 		}),
 	);
 	const material = {
-		...createTestMaterial("surface:water", "item-water"),
+		...createTestMaterial(2101, U.waterArtwork),
 		normal: {
-			artworkUid: "surface-map",
+			artworkUid: 2102,
 			strength: 1,
 			influence: 0.6,
 		},
 		roughness: {
-			artworkUid: "surface-map",
+			artworkUid: 2102,
 			factor: 0.8,
 		},
 		metallic: {
-			artworkUid: "surface-map",
+			artworkUid: 2102,
 			factor: 0.4,
 		},
 		specular: {
-			artworkUid: "surface-map",
+			artworkUid: 2102,
 			factor: 1,
 		},
 		emissive: {
-			artworkUid: "surface-map",
+			artworkUid: 2102,
 			color: "#FFFFFF",
 			intensity: 2,
 			bloom: {
@@ -138,7 +154,7 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 		},
 		glow: {
 			scale: 1,
-			artworkUid: "surface-map",
+			artworkUid: 2102,
 			color: "#FFFFFF",
 			intensity: 1,
 			offset: {
@@ -160,18 +176,18 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 			config: {
 				...studioTestPayload.config,
 				materials: [
-					createTestMaterial("fallback:water", "item-water"),
+					createTestMaterial(2103, U.waterArtwork),
 					material,
 				],
 				items: {
-					water: {
-						...studioTestPayload.config.items.water,
+					[U.water]: {
+						...studioTestPayload.config.items[U.water],
 						artwork: {
-							materialUid: "fallback:water",
+							materialUid: 2103,
 							scale: 0.8,
 							alternatives: [
 								{
-									conditionUid: "condition:daytime",
+									conditionUid: U.daytime,
 									materialUid: material.uid,
 								},
 							],
@@ -182,7 +198,7 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 			resources: [
 				...studioTestPayload.resources,
 				{
-					uid: "surface-map",
+					uid: 2102,
 					type: "artwork",
 					bytes: createTestAvifBytes(),
 				},
@@ -198,13 +214,13 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 			channel === "artworkUid"
 				? {
 						...material,
-						artworkUid: "hero",
+						artworkUid: U.hero,
 					}
 				: {
 						...material,
 						[channel]: {
 							...material[channel],
-							artworkUid: "hero",
+							artworkUid: U.hero,
 						},
 					};
 		await expect(
@@ -215,13 +231,13 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 					config: {
 						...config,
 						materials: [
-							createTestMaterial("fallback:water", "item-water"),
+							createTestMaterial(2103, U.waterArtwork),
 							invalid,
 						],
 					},
 				}),
 			),
-		).rejects.toThrow("resource hero must be artwork, but its type is image");
+		).rejects.toThrow("resource 401 must be artwork, but its type is image");
 	}
 	await expect(
 		Effect.runPromise(
@@ -234,13 +250,13 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 				},
 			}),
 		),
-	).rejects.toThrow("Material surface:water does not exist");
+	).rejects.toThrow("Material 2101 does not exist");
 	await expect(
 		Effect.runPromise(
 			repository.deleteResourceFx({
 				projectId: project.projectId,
 				expectedRevision: project.revision,
-				resourceUid: "surface-map",
+				resourceUid: 2102,
 			}),
 		),
 	).rejects.toThrow("still referenced in 6 places");
@@ -252,7 +268,7 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 			config: {
 				...config,
 				materials: [
-					createTestMaterial("fallback:water", "item-water"),
+					createTestMaterial(2103, U.waterArtwork),
 					createTestMaterial(material.uid, material.artworkUid),
 				],
 			},
@@ -262,10 +278,10 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 		repository.deleteResourceFx({
 			projectId: project.projectId,
 			expectedRevision: repaired.revision,
-			resourceUid: "surface-map",
+			resourceUid: 2102,
 		}),
 	);
-	expect(deleted.resources.some(({ uid }) => uid === "surface-map")).toBe(false);
+	expect(deleted.resources.some(({ uid }) => uid === 2102)).toBe(false);
 });
 
 it("admits unresolved description images while guarding live translated images against deletion", async () => {
@@ -284,26 +300,26 @@ it("admits unresolved description images while guarding live translated images a
 			resources: [
 				...studioTestPayload.resources,
 				{
-					uid: "description-map",
+					uid: 2201,
 					type: "image",
 					bytes: createTestAvifBytes(),
 				},
 			],
 		}),
 	);
-	const description = "![Missing](image:missing) ![Wrong type](image:item-water)";
+	const description = "![Missing](image:999994) ![Wrong type](image:402)";
 	const updated = await Effect.runPromise(
 		repository.upsertItemFx({
 			projectId: project.projectId,
 			expectedRevision: project.revision,
 			item: {
-				...requireConfigItem(project.config, "water"),
+				...requireConfigItem(project.config, U.water),
 				description,
 			},
 		}),
 	);
-	expect(requireConfigItem(updated.config, "water").description).toBe(description);
-	const replacement = `${description}\n\n![Another](artwork:another-missing)`;
+	expect(requireConfigItem(updated.config, U.water).description).toBe(description);
+	const replacement = `${description}\n\n![Another](artwork:999995)`;
 	const config = serializeGameConfigFn(updated.config);
 	const replaced = await Effect.runPromise(
 		repository.replaceConfigFx({
@@ -312,8 +328,8 @@ it("admits unresolved description images while guarding live translated images a
 			config: {
 				...config,
 				items: {
-					water: {
-						...config.items.water,
+					[U.water]: {
+						...config.items[U.water],
 						description: replacement,
 					},
 				},
@@ -322,24 +338,24 @@ it("admits unresolved description images while guarding live translated images a
 						{
 							target: {
 								type: "item",
-								itemUid: "water",
+								itemUid: U.water,
 								field: "description",
 							},
 							value: replacement,
-							translation: "![Mapa](image:description-map)",
+							translation: "![Mapa](image:2201)",
 						},
 					],
 				},
 			},
 		}),
 	);
-	expect(requireConfigItem(replaced.config, "water").description).toBe(replacement);
+	expect(requireConfigItem(replaced.config, U.water).description).toBe(replacement);
 	await expect(
 		Effect.runPromise(
 			repository.deleteResourceFx({
 				projectId: replaced.projectId,
 				expectedRevision: replaced.revision,
-				resourceUid: "description-map",
+				resourceUid: 2201,
 			}),
 		),
 	).rejects.toThrow("still referenced");
@@ -348,7 +364,7 @@ it("admits unresolved description images while guarding live translated images a
 			projectId: replaced.projectId,
 			expectedRevision: replaced.revision,
 			item: {
-				...requireConfigItem(replaced.config, "water"),
+				...requireConfigItem(replaced.config, U.water),
 				description: `${replacement}\n\nChanged.`,
 			},
 		}),
@@ -357,10 +373,10 @@ it("admits unresolved description images while guarding live translated images a
 		repository.deleteResourceFx({
 			projectId: changed.projectId,
 			expectedRevision: changed.revision,
-			resourceUid: "description-map",
+			resourceUid: 2201,
 		}),
 	);
-	expect(deleted.resources.some(({ uid }) => uid === "description-map")).toBe(false);
+	expect(deleted.resources.some(({ uid }) => uid === 2201)).toBe(false);
 });
 
 it.each([
@@ -385,13 +401,13 @@ it.each([
 			}),
 		);
 		const resources = repository.readResourcesFn();
-		const uid = kind === "music" ? "missing-audio" : "hero";
+		const uid = kind === "music" ? 999991 : U.hero;
 		const patch = match(kind)
 			.with("music", () => ({
 				music: {
-					defaultPlaylistUid: "start",
+					defaultPlaylistUid: 2501,
 					playlists: {
-						start: {
+						[2501]: {
 							title: "Start",
 							tracks: [
 								uid,
@@ -434,13 +450,13 @@ it.each([
 		expect(rejected.failure.operation).toBe("replace-config");
 		expect(rejected.failure.message).toContain(
 			match(kind)
-				.with("music", () => '["music","playlists","start","tracks",0]')
+				.with("music", () => '["music","playlists","2501","tracks",0]')
 				.with("cursor", () => '["cursors","wait","artwork"]')
 				.with("sfx", () => '["sfx","events","item:moved"]')
 				.exhaustive(),
 		);
 		expect(rejected.failure.message).toContain(
-			uid === "hero" ? "but its type is image" : "but does not exist",
+			uid === U.hero ? "but its type is image" : "but does not exist",
 		);
 		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
 			project,
@@ -455,10 +471,10 @@ it.each([
 							...serializeGameConfigFn(project.config),
 							music: {
 								playlists: {
-									night: {
+									[2502]: {
 										title: "Night",
 										tracks: [
-											"hero",
+											U.hero,
 										],
 									},
 								},
@@ -467,7 +483,7 @@ it.each([
 					}),
 				),
 			).rejects.toThrow(
-				'["music","playlists","night","tracks",0]: resource hero must be music, but its type is image',
+				'["music","playlists","2502","tracks",0]: resource 401 must be music, but its type is image',
 			);
 			expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
 				project,
@@ -492,39 +508,39 @@ it("preserves unchanged unfinished audio sections while admitting typed repairs 
 			config: {
 				...studioTestPayload.config,
 				music: {
-					defaultPlaylistUid: "start",
+					defaultPlaylistUid: 2501,
 
 					playlists: {
-						start: {
+						[2501]: {
 							title: "Start",
 							tracks: [
-								"missing-track",
+								999992,
 							],
 						},
 
-						unfinished: {
+						[2503]: {
 							title: "Unfinished",
 							tracks: [
-								"missing-named-track",
+								999993,
 							],
 						},
 					},
 				},
 				sfx: {
 					events: {
-						"item:moved": "hero",
+						"item:moved": U.hero,
 					},
 				},
 			},
 			resources: [
 				...studioTestPayload.resources,
 				{
-					uid: "track",
+					uid: 2401,
 					type: "music",
 					bytes: createTestOggOpusBytesFn(),
 				},
 				{
-					uid: "effect",
+					uid: 2402,
 					type: "sfx",
 					bytes: createTestOggOpusBytesFn(),
 				},
@@ -554,24 +570,24 @@ it("preserves unchanged unfinished audio sections while admitting typed repairs 
 			config: {
 				...serializeGameConfigFn(unrelated.config),
 				music: {
-					defaultPlaylistUid: "start",
+					defaultPlaylistUid: 2501,
 
 					playlists: {
-						start: {
+						[2501]: {
 							title: "Start",
-							tracks: unrelated.config.music?.playlists.start?.tracks ?? [],
+							tracks: unrelated.config.music?.playlists[2501]?.tracks ?? [],
 						},
 
-						unfinished: {
+						[2503]: {
 							title: "Unfinished renamed",
 							tracks: [
-								"missing-named-track",
+								999993,
 							],
 						},
-						garden: {
+						[2504]: {
 							title: "Garden",
 							tracks: [
-								"track",
+								2401,
 							],
 						},
 					},
@@ -579,13 +595,13 @@ it("preserves unchanged unfinished audio sections while admitting typed repairs 
 			},
 		}),
 	);
-	expect(named.config.music?.playlists.start?.tracks).toEqual([
-		"missing-track",
+	expect(named.config.music?.playlists[2501]?.tracks).toEqual([
+		999992,
 	]);
-	expect(named.config.music?.playlists?.unfinished).toEqual({
+	expect(named.config.music?.playlists?.[2503]).toEqual({
 		title: "Unfinished renamed",
 		tracks: [
-			"missing-named-track",
+			999993,
 		],
 	});
 	const music = await Effect.runPromise(
@@ -596,13 +612,13 @@ it("preserves unchanged unfinished audio sections while admitting typed repairs 
 				...serializeGameConfigFn(named.config),
 				music: {
 					...named.config.music,
-					defaultPlaylistUid: "start",
+					defaultPlaylistUid: 2501,
 					playlists: {
 						...named.config.music?.playlists,
-						start: {
+						[2501]: {
 							title: "Start",
 							tracks: [
-								"track",
+								2401,
 							],
 						},
 					},
@@ -610,14 +626,12 @@ it("preserves unchanged unfinished audio sections while admitting typed repairs 
 			},
 		}),
 	);
-	expect(music.config.music?.playlists.start?.tracks).toEqual([
-		"track",
+	expect(music.config.music?.playlists[2501]?.tracks).toEqual([
+		2401,
 	]);
 	expect(music.config.sfx).toEqual(project.config.sfx);
-	expect(music.config.music?.playlists.unfinished).toEqual(
-		named.config.music?.playlists.unfinished,
-	);
-	expect(music.config.music?.playlists.garden).toEqual(named.config.music?.playlists.garden);
+	expect(music.config.music?.playlists[2503]).toEqual(named.config.music?.playlists[2503]);
+	expect(music.config.music?.playlists[2504]).toEqual(named.config.music?.playlists[2504]);
 	const sfx = await Effect.runPromise(
 		repository.replaceConfigFx({
 			projectId: project.projectId,
@@ -626,14 +640,14 @@ it("preserves unchanged unfinished audio sections while admitting typed repairs 
 				...serializeGameConfigFn(music.config),
 				sfx: {
 					events: {
-						"item:moved": "effect",
+						"item:moved": 2402,
 					},
 				},
 			},
 		}),
 	);
 	expect(sfx.config.sfx?.events).toEqual({
-		"item:moved": "effect",
+		"item:moved": 2402,
 	});
 	const cleared = await Effect.runPromise(
 		repository.replaceConfigFx({
@@ -662,7 +676,7 @@ it("guards a background-only Material assignment without publishing rejected edi
 			projects: [],
 		}),
 	);
-	const backgroundMaterial = createTestMaterial("background-only", "item-water");
+	const backgroundMaterial = createTestMaterial(2301, U.waterArtwork);
 	const background: AtmosphereBackgroundSchema.Type = {
 		visible: true,
 		mode: "repeat",
@@ -690,13 +704,13 @@ it("guards a background-only Material assignment without publishing rejected edi
 				],
 				atmospheres: [
 					{
-						uid: "background-room",
+						uid: 2302,
 						title: "Background room",
 						lighting: {
 							shadowCapacity: 1,
 							phases: [
 								{
-									uid: "point-0",
+									uid: 2303,
 									title: "All day",
 									time: 0,
 									blend: {

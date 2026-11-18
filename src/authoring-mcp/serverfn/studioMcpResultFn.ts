@@ -2,7 +2,7 @@ import { localApplicationMiddleware } from "~/application-backend/middleware/loc
 import { Effect } from "effect";
 import { z } from "zod";
 import { StudioMcpResultSchema } from "~/authoring-mcp/schema/StudioMcpResultSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { createServerFn } from "@tanstack/react-start";
 import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
 import { readMcpRequestClientFx } from "~/authoring-mcp/fx/readMcpRequestClientFx";
@@ -13,7 +13,7 @@ export const studioMcpResultFn = createServerFn({
 	.validator(
 		z
 			.object({
-				id: IdSchema,
+				id: OpaqueIdSchema,
 				result: StudioMcpResultSchema.optional(),
 			})
 			.strict(),

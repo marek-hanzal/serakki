@@ -12,24 +12,24 @@ export namespace useItemFormNavigation {
 		readonly isNew: boolean;
 		readonly sectionId: SectionId;
 		readonly interactionIndex?: number;
-		readonly ruleSetUid?: string;
-		readonly conditionUid?: string;
-		readonly counterUid?: string;
-		readonly intervalUid?: string;
-		readonly productionUid?: string;
+		readonly ruleSetUid?: number;
+		readonly conditionUid?: number;
+		readonly counterUid?: number;
+		readonly intervalUid?: number;
+		readonly productionUid?: number;
 		readonly defaultTitle?: string;
 		readonly create?: boolean;
-		readonly resourceUid?: string;
+		readonly resourceUid?: number;
 	}
 
 	export interface Output {
 		readonly onInvalidSectionFn: (
 			sectionId: SectionId,
 			path: ReadonlyArray<PropertyKey>,
-			conditionUid?: string,
+			conditionUid?: number,
 		) => Promise<void>;
 		readonly onSavedFn: (saved: ItemSchema.Type) => Promise<void>;
-		readonly discardFn: (interactionUid?: string) => Promise<void>;
+		readonly discardFn: (interactionUid?: number) => Promise<void>;
 	}
 }
 
@@ -62,7 +62,7 @@ export const useItemFormNavigation = ({
 		(
 			nextSectionId: SectionId,
 			path: ReadonlyArray<PropertyKey>,
-			invalidConditionUid?: string,
+			invalidConditionUid?: number,
 		) =>
 			navigation.navigateFn(
 				router.buildLocation({
@@ -147,7 +147,7 @@ export const useItemFormNavigation = ({
 		],
 	);
 	const discardFn = useCallback(
-		async (interactionUid?: string) => {
+		async (interactionUid?: number) => {
 			if (isNew) {
 				await navigation.discardFn(
 					router.buildLocation({

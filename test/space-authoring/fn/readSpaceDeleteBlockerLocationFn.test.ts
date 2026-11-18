@@ -1,5 +1,4 @@
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { timeConditions } from "~test/condition/support/timeConditions";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readSpaceDeleteBlockerLocationFn } from "~/space-authoring/fn/readSpaceDeleteBlockerLocationFn";
@@ -7,17 +6,16 @@ import { readSpaceDeleteBlockerLocationFn } from "~/space-authoring/fn/readSpace
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 
-const item = studioTestConfig.items.water;
+const item = studioTestConfig.items[101];
 if (item === undefined) throw new Error("Missing fixture Item.");
 const config = prepareGameConfigFn({
 	...studioTestConfig,
 	items: {
-		water: {
-			...timeConditions,
+		101: {
 			...item,
 			interval: [
 				{
-					uid: "react",
+					uid: 13001,
 					intervalMs: 1000,
 					type: "roll-set",
 					sets: [
@@ -43,7 +41,7 @@ const config = prepareGameConfigFn({
 				lines: [
 					{
 						...createLine({
-							uid: "line:production-expired",
+							uid: 13002,
 						}),
 						runtimeMs: 0,
 						ui: "default",
@@ -56,7 +54,7 @@ const config = prepareGameConfigFn({
 
 it.each([
 	{
-		uid: "outcome",
+		uid: 2,
 		production: true,
 		suffix: [
 			"space",
@@ -64,7 +62,7 @@ it.each([
 		],
 	},
 	{
-		uid: "roll",
+		uid: 3,
 		production: false,
 		suffix: [
 			"space",
@@ -72,9 +70,9 @@ it.each([
 		],
 	},
 ])(
-	"keeps exact line/outcome identity when Item UID $uid matches a path token",
+	"keeps exact line/outcome identity with numeric Item UID $uid and exact path tokens",
 	({ uid, suffix, production }) => {
-		const source = config.itemById.get("water");
+		const source = config.itemById.get(101);
 		if (source === undefined) throw new Error("Missing fixture Item.");
 		const current = {
 			...config,
@@ -121,8 +119,8 @@ it.each([
 			kind: "item",
 			sectionId: production ? "production" : "interval",
 			search: {
-				productionUid: production ? "line:production-expired" : undefined,
-				intervalUid: production ? undefined : "react",
+				productionUid: production ? 13002 : undefined,
+				intervalUid: production ? undefined : 13001,
 				interaction: undefined,
 				outcomeSet: 2,
 				outcomeRoll: 3,
@@ -138,12 +136,12 @@ it("opens the exact RuleSet containing a Space deletion blocker", () => {
 	const ruleSet = {
 		type: "group" as const,
 		operator: "and" as const,
-		uid: "workshop",
+		uid: 13003,
 		title: "Workshop requirement",
 		children: [
 			{
 				type: "in-space" as const,
-				spaceUid: "initial",
+				spaceUid: 201,
 				not: false,
 			},
 		],
@@ -152,13 +150,13 @@ it("opens the exact RuleSet containing a Space deletion blocker", () => {
 		...config,
 		itemById: new Map([
 			[
-				"water",
+				101,
 				{
 					...item,
 					conditions: [
-						...timeConditions.conditions,
+						...item.conditions,
 						{
-							uid: "condition:workshop",
+							uid: 13004,
 							title: "Workshop",
 							root: {
 								...ruleSet,
@@ -175,7 +173,7 @@ it("opens the exact RuleSet containing a Space deletion blocker", () => {
 			config: current,
 			path: [
 				"items",
-				"water",
+				101,
 				"conditions",
 				item.conditions.length,
 				"root",
@@ -190,7 +188,7 @@ it("opens the exact RuleSet containing a Space deletion blocker", () => {
 		sectionLabel: "Conditions",
 		location: "Workshop requirement › Rule 1 › Space",
 		search: {
-			ruleSetUid: "workshop",
+			ruleSetUid: 13003,
 		},
 	});
 });
@@ -208,16 +206,16 @@ it("resolves a retained diagnostic against the current starting assignment and c
 		}),
 	).toEqual({
 		kind: "board",
-		space: "initial",
+		space: 201,
 	});
 	const replacement = {
 		...config,
 		itemById: new Map(),
 		start: {
 			time: 720,
-			currentSpaceUid: "second",
+			currentSpaceUid: 203,
 			initialSpaceUids: [
-				"second",
+				203,
 			],
 		},
 	};
@@ -228,14 +226,14 @@ it("resolves a retained diagnostic against the current starting assignment and c
 		}),
 	).toEqual({
 		kind: "board",
-		space: "second",
+		space: 203,
 	});
 	expect(
 		readSpaceDeleteBlockerLocationFn({
 			config: replacement,
 			path: [
 				"items",
-				"water",
+				101,
 				"lines",
 				0,
 				"outcome",
@@ -262,16 +260,16 @@ it("opens the exact Target weighted plan for a Space deletion blocker", () => {
 		...config,
 		itemById: new Map([
 			[
-				"water",
+				101,
 				ItemSchema.parse({
 					...item,
 					interactions: [
 						{
-							uid: "interaction:space",
+							uid: 13005,
 							on: "apply" as const,
 							selector: {
 								type: "item" as const,
-								itemUid: "water",
+								itemUid: 101,
 							},
 							receiver: {
 								type: "roll-set" as const,
@@ -287,7 +285,7 @@ it("opens the exact Target weighted plan for a Space deletion blocker", () => {
 														type: "space" as const,
 														space: {
 															type: "space" as const,
-															spaceUid: "initial",
+															spaceUid: 201,
 														},
 													},
 												],
@@ -307,7 +305,7 @@ it("opens the exact Target weighted plan for a Space deletion blocker", () => {
 			config: current,
 			path: [
 				"items",
-				"water",
+				101,
 				"interactions",
 				0,
 				"receiver",

@@ -11,21 +11,21 @@ import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImagePr
 import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
 
 it("opens bundled practice Materials from flat images with matching padded placement dimensions", async () => {
-	const media = new Map(
+	const media = new Map<number, (typeof TutorialMedia)[number]>(
 		TutorialMedia.map((resource) => [
 			resource.uid,
 			resource,
 		]),
 	);
 	for (const usage of readGameResourceUsagesFn(prepareGameConfigFn(TutorialConfig)))
-		if (usage.path[0] === "materials")
-			expect(media.get(usage.resourceUid)?.type).toBe(usage.resourceType);
+		expect(media.get(usage.resourceUid)?.type).toBe(usage.resourceType);
 	await Effect.runPromise(
 		withNodeImageProcessingFx(
 			Effect.gen(function* () {
 				const processor = yield* ImageProcessing;
 				for (const material of TutorialConfig.materials) {
-					const resource = media.get(readMaterialBakeResourceUidFn(material.uid, "mask"));
+					const maskUid = readMaterialBakeResourceUidFn(material, "mask");
+					const resource = maskUid === undefined ? undefined : media.get(maskUid);
 					if (!resource) throw Error("Missing prepared tutorial texture");
 					const bytes = yield* Effect.tryPromise(() =>
 						readFile(resolve(resource.url.slice(1))),

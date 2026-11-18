@@ -1,12 +1,17 @@
 import { type GameConfig } from "~/game-config/type/GameConfig";
 import { type GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticItemReferenceSchema";
-import { type RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 export namespace readGameDiagnosticItemReferenceFn {
 	export interface Props {
 		readonly config: GameConfig;
-		readonly runtimeItemId: string | null;
-		readonly itemUid?: string;
-		readonly runtimeItemsById: ReadonlyMap<string, RuntimeItemSchema.Type>;
+		readonly runtimeItemId: number | null;
+		readonly itemUid?: number;
+		readonly runtimeItemsById: ReadonlyMap<
+			number,
+			{
+				readonly item: ItemSchema.Type;
+			}
+		>;
 	}
 }
 

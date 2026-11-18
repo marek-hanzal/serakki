@@ -7,9 +7,9 @@ import { searchProjectFn } from "./graphOperationIndex.test/fixtures";
 it("builds a captured reader's first search from detached terms after caller mutation and replacement", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = searchProjectFn();
-	const owner = requireConfigItem(project.config, "A");
-	const participant = requireConfigItem(project.config, "B");
-	const line = owner.production?.lines.find((candidate) => candidate.uid === "production:c");
+	const owner = requireConfigItem(project.config, 101);
+	const participant = requireConfigItem(project.config, 102);
+	const line = owner.production?.lines.find((candidate) => candidate.uid === 653);
 	if (line === undefined) throw new Error("Missing fixture line.");
 	owner.keywords = "tangerine";
 	const original = await Effect.runPromise(graph.publishFx(project));
@@ -54,7 +54,7 @@ it("builds a captured reader's first search from detached terms after caller mut
 			]),
 		).toEqual([
 			[
-				"item:A",
+				"item:101",
 				terms.owner,
 			],
 		]);

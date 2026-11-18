@@ -1,693 +1,598 @@
-# Engine benchmark — Rust admission and immutable data
+# Výkon enginu
 
-Measured 2026-11-08 on Apple M3 Max, 16 CPUs, 48 GiB, Darwin 27.0.0 arm64, Node v26.13.0, en-US, AC power.
+**Native C++ / WASM C++ — finální měření 18. 11. 2026**
 
-The new Rust changes lower mean core latency by **22.2% in dense-64**, **20.8% in dense-192** and **25.1% in small-world** versus the newly timed common Rust baseline. Rust after is **0.63× / 0.60× / 0.47×** the frozen TS core latency respectively. The daily-Atmosphere change and subsequent TS A/B performance changes are outside this matrix; later standalone parity evidence does not make this a comparison against latest TS performance.
+Apple M3 Max, 16 CPU, 48 GiB, macOS arm64; Node 26.13.0. Milisekundy za příkaz, méně je lépe. Každá buňka je průměr dvou samostatných běhů po 350 zahřívacích a 700 měřených krocích. Pořadí native/WASM a WASM/native. Bez Worker IPC, renderu a zápisu save.
 
-The common before package is `790ec204b4fac8f8d470a1187ad3061c56e09904`: final Counter/Transfer plus the saved-Counter intrinsic admission fix. The after source is `815f144ff5168690ef10435a42ea2d0b02ff5427` plus the exact eight-file Atmosphere COW delta committed as `1c50e73b78dc8a820a024cde68c012cc5a9b5b4e`. It is built in a detached 815 worktree, excluding the concurrent daily-Atmosphere semantic change and later TS refactoring. Both sides use identical prepared inputs and the frozen TS kernel.
+Příkaz zahrnuje SKB2 vstup, C++ transakci i dekódování odpovědi. Sloupce se snapshotem navíc obsahují úplný export a dekódování checkpointu; nejde o cenu samotného snapshotu. Kontroly schématu jsou mimo měřený úsek. Startup je oddělený níže.
 
-## Source changes
-
-Engine owns immutable Config and its private Runtime. Its first admission is complete; only a successfully admitted immediate predecessor under that same Config permits reusing Item-local Counter/Schedule proofs. Identical Rc Item payloads remain alive on both sides of the comparison. Global ID/Board/Inventory proofs additionally require actual ordered input and registry/navigation equality. Jobs, Atmosphere and scalar references are checked. Provenance adopts after all checks/sequence admission and rolls back with Runtime. Standalone Runtime and direct validation always retain the full fallback.
-
-Rust-specific changes borrow Job owner/ID keys and authored schedule descriptors, allocate duplicate/collision collections only for actual duplicates, and reuse an available candidate population index. ISAAC state shares Rc storage until its first gameplay draw without changing the seed algorithm or draw order. Sparse Atmosphere maps remain shared across checkpoints until actual retarget/progress/cleanup; absent or settled work does not detach them. No interior mutable predecessor payload or address-history cache is introduced.
-
-The Counter intrinsic fix rejects missing/inverted/out-of-range saved bounds after numeric normalization and before hydration identities. Unexpected catalogue identities still belong to later Runtime validation. This fix is already common to both measured Rust packages.
-
-## Core and complete snapshot timing
-
-Milliseconds per 100 ms simulation step. Each scenario/backend has 1400 raw measured samples from two fresh processes. Percentiles are nearest rank; lower latency ratios are better.
-
-| Scenario | TS core mean | Rust before | Rust after | After/TS | Reduction vs before |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| dense-64 | 27.396 | 22.152 | 17.240 | 0.629× | 22.2% |
-| dense-192 | 149.814 | 113.818 | 90.118 | 0.602× | 20.8% |
-| small-world | 6.421 | 4.022 | 3.014 | 0.469× | 25.1% |
-
-| Scenario | Engine | Core P95 | Core P99 | Core max | Core >100 ms |
-| --- | --- | ---: | ---: | ---: | ---: |
-| dense-64 | TS | 61.799 | 98.385 | 141.824 | 13/1400 (0.93%) |
-| dense-64 | Rust before | 41.853 | 68.856 | 99.604 | 0/1400 (0.00%) |
-| dense-64 | Rust after | 37.471 | 65.779 | 96.176 | 0/1400 (0.00%) |
-| dense-192 | TS | 345.822 | 514.856 | 843.627 | 896/1400 (64.00%) |
-| dense-192 | Rust before | 254.681 | 409.155 | 846.786 | 595/1400 (42.50%) |
-| dense-192 | Rust after | 219.458 | 371.924 | 700.843 | 369/1400 (26.36%) |
-| small-world | TS | 10.915 | 14.757 | 20.084 | 0/1400 (0.00%) |
-| small-world | Rust before | 6.123 | 7.720 | 9.617 | 0/1400 (0.00%) |
-| small-world | Rust after | 5.306 | 6.744 | 8.710 | 0/1400 (0.00%) |
-
-In dense-192, the after mean is 90.118 ms, but **369/1400 steps (26.36%) still exceed 100 ms** and P95 is 219.458 ms. This extreme workload does not consistently meet the step budget.
-
-The complete snapshot adapter includes the core operation, State projection/JSON serialization and JSON.parse. Zod reader validation and event/work accounting occur after the adapter timer; their allocations can affect subsequent samples.
-
-| Scenario | TS snapshot mean | Rust before | Rust after | After/TS | TS P95 | After P95 |
+| Svět | Spaces | Items | Native příkaz (ms) | WASM příkaz (ms) | Native + snapshot (ms) | WASM + snapshot (ms) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| dense-64 | 47.109 | 34.504 | 29.968 | 0.636× | 81.985 | 51.038 |
-| dense-192 | 210.070 | 152.821 | 129.721 | 0.618× | 405.218 | 261.093 |
-| small-world | 9.625 | 6.185 | 5.191 | 0.539× | 14.578 | 7.585 |
-
-| Scenario | Engine | Core repeat 1 | Core repeat 2 | Snapshot repeat 1 | Snapshot repeat 2 |
-| --- | --- | ---: | ---: | ---: | ---: |
-| dense-64 | TS | 27.185 | 27.607 | 46.663 | 47.556 |
-| dense-64 | Rust before | 21.749 | 22.554 | 33.953 | 35.054 |
-| dense-64 | Rust after | 16.939 | 17.541 | 29.484 | 30.453 |
-| dense-192 | TS | 151.114 | 148.515 | 210.896 | 209.243 |
-| dense-192 | Rust before | 109.132 | 118.505 | 147.781 | 157.861 |
-| dense-192 | Rust after | 89.244 | 90.991 | 128.348 | 131.093 |
-| small-world | TS | 6.409 | 6.433 | 9.619 | 9.632 |
-| small-world | Rust before | 4.022 | 4.022 | 6.188 | 6.181 |
-| small-world | Rust after | 3.007 | 3.020 | 5.191 | 5.191 |
-
-Two processes balance order but do not establish a narrow confidence interval. Periodic steps are correlated. The dense-192 before repeats 109.132/118.505 ms show material variation; no significance claim for small differences follows.
-
-## Profiling evidence
-
-All six release-WASM profiles use the same input, work, final State and fourteen cohorts per scenario. Values below are weighted sampled seconds under `Runtime::transact_settled`, over 1050 steps including 350 warmup; request decode and output-copy tails are outside this ancestor. Inclusive owners overlap and cannot be added. Profiles diagnose code, not unprofiled latency or a causal speedup for an individual change.
-
-| Profile stage | dense-64 transaction | dense-64 validation | dense-192 transaction | dense-192 validation |
-| --- | ---: | ---: | ---: | ---: |
-| Common before 790 | 22.977053 | 8.024337 | 146.894407 | 38.984150 |
-| Intermediate 815 | 19.405039 | 3.133160 | 132.023833 | 17.613303 |
-| Final 815+COW | 18.501030 | 3.055662 | 110.603373 | 14.243895 |
-
-The remaining named clone/drop loops and string hashing remain visible. Atmosphere COW removes map copies by construction but does not remove Item-vector handle copying. Direct `Rc<Vec<RuntimeItem>>` was reviewed as a possible later step; it has not been implemented or credited here.
-
-## Atomicity and parity
-
-Strict Clippy and 53 native scenarios passed on live 13881+COW and isolated 815+COW. Each also passed 581 standalone WASM operations and 11 raw restore cases with full 3545 input rebinding. After the TS A refactor landed as `ecd1783e9861a21c878fbfc25c2a18f03b7b6c53`, a new 581+11 shadow run passed again (source hash `603966d4df6a25623839d63ca58822e983e31c71699d2638c600fb444737e968`); all native inputs remained identical to the selected native proof. Retained snapshots are independently serialized before later writes; rejected paid candidates and late admission failures retain State, facts, sequence and gameplay entropy while issued identities remain consumed.
-
-All three scenarios passed exact coupled State/sequence/ordered-event comparison after every step: **3150 compared steps**, including warmup. Every timing process also matches world/final-State hashes, work totals and all 14 work/population/batch/cadence cohorts. Raw JSON equals its schema reader result. The common before package has its standalone native/WASM proofs and this end-state/work check; the per-step coupled preflight is the final Rust package against TS.
-
-| Scenario | Spaces | Items | Active owners | Current Items | Background hubs |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| dense-64 | 64 | 11200 | 5696 | 175 | 63 |
-| dense-192 | 192 | 33600 | 17088 | 175 | 191 |
-| small-world | 64 | 2152 | 784 | 203 | 3 |
-
-The authored [template](engine-template.json) and [generator](../src/serakki-utils/fn/createEngineBenchmarkConfigFn.ts) at the measured source define the synthetic workloads. TS paid setup creates one checkpoint. Both engines independently resume exact State/revisions with the shared fresh identity namespace and reset gameplay seed; neither is refreshed from the other between steps. These bounded scenarios do not establish parity for all possible inputs. Full authored Config admission is still TS-owned; a lone UTF-16 surrogate remains a known transport mismatch.
-
-## Measurement method and source binding
-
-The completed matrix uses two opposite complete triplets per scenario: TS/before/after and after/before/TS. Each fresh plain production Node process runs 350 warmup and 700 measured 100 ms steps. Nearest-rank percentiles and strict >100 ms counts are pooled from raw accepted samples, never from averages of percentile summaries. Both before and after are newly timed members of this matrix, not historical unpaired references.
-
-All 6 triplets were accepted from 6 attempts; rejected attempts: 0. No historical timing rows are pooled.
-
-Every triplet requires two quiet observations at least 15 seconds apart. A 15 second ps observer rejects all three rows upon observed foreign listed code >=50% CPU, independently of latency. All attempts remain recorded. This is observed qualification, not machine exclusivity; activity between observations and other host interference remain possible.
-
-The timer distinguishes core from complete State projection/JSON serialization/JSON.parse. Snapshot processing and schema readers outside the core timer still allocate and can affect following steps. This is headless release WASM in Node; Worker/browser/Electron execution, rendering, startup, native-Rust speed and memory capacity are not measured. Canonical TS Worker authority and client API are unchanged.
-
-The original prepared 448 entry map omits shared dependencies resolving outside the isolated root. Independent supplementary binding verifies 396 embedded sources and rebinds 343 loaded dependency inputs, yielding 791 entries. The standalone TS bundle and all three prepared inputs match the common before bytes; the final frozen WASM is exactly the isolated shadow artifact. Do not present 448 entries alone as a complete dependency-source closure.
-
-## Evidence
-
-- Common before prepared: `.out/engine-rust/benchmark/2026-11-08T19-11-07.037Z/`.
-- Intermediate profile cut: `.out/engine-rust/benchmark/2026-11-08T19-30-39.488Z/`.
-- Final prepared: `.out/engine-rust/final-source-815/.out/engine-rust/benchmark/2026-11-08T19-57-17.265Z/`.
-- Source/isolation/commit/gate evidence: `.out/engine-rust/validation-work/`. The first isolated-native receipt is explicitly retired due shared-Cargo freshness uncertainty; native-2 recompiles in a fresh independent target and is selected.
-- Supplementary compiled-input closure: `.out/rust-review/prepared-cow-1957-binding.json` and `prepared-cow-1957-compiled-inputs.json`.
-- Before profiles: `.out/engine-rust/profile/2026-11-08T19-12-34Z-dense-64-rust/` and `2026-11-08T19-14-29Z-dense-192-rust/`.
-- Intermediate profiles: `.out/engine-rust/profile/2026-11-08T19-32-53Z-dense-64-rust/` and `2026-11-08T19-33-49Z-dense-192-rust/`.
-- Final profiles: `.out/engine-rust/profile/2026-11-08T20-04-05Z-dense-64-rust/` and `2026-11-08T20-05-48Z-dense-192-rust/`; `transaction-summary.json` owns the sampled table.
-- Completed profile audit: `.out/rust-review/validation-cow-profile-review.json`.
-- Current raw matrix: `.out/engine-rust/validation-matched/2026-11-08T20-10-37.206Z/` (completed 2026-11-08T20:55:36.177Z).
-- Pooled raw/source-reference hash: `340bf24b9b07bde78050c7b9bc972dd3efe4e05da9513ac22359775bd0afbbfd`.
-- Independent raw-data review: `.out/rust-review/validation-matched-data-independent.json`.
-- Source, execution and method reviews: `.out/rust-review/validation-*.json`, `atmosphere-cow-*.json`; final report review: `.out/rust-review/validation-matched-data-report-review.json`.
-- Final source/build input hash: `e7710a47d2dd0b92195a7f799c60c2d2713cf1bc1325c151baba6f8e25bc6ead`; final WASM: `b79ccdd69024672f36e7ca0dbb9a50c1ccab1262de0b5c68aadd304f55bb947b`.
-
-`argc rust-benchmark --prepare-only dense-64 dense-192 small-world` freezes inputs/artifacts from an explicitly prepared source. `argc rust-profile <prepared-directory> dense-192` samples that immutable package. The qualified triplet launcher and pooling helper are retained under `.out/engine-rust/launch-validation-matched.ts`, `validation-matched-timings.mjs` and `pool-validation-matched.py`, hash-bound in the raw matrix. The single tracked report keeps its history in Git.
-
-## Finished-WASM post-processing experiment
-
-Binaryen 133 was measured separately on the same Mac with plain production Node. This source cut uses full `5a813547a098f3e169f58c8f7ed0cd76c271c4c5` plus the later committed two-file rounding witness; it predates the next Rust validation/Move/projection ports and the illumination Rule retirement. It is independent of the 790→815+COW matrix above.
-
-The exact official arm64 macOS archive was pinned by SHA-256 `ad66da82ac13f163e424b1643f16c6dfcccc98b5966296b43e52d3cab04f84a8`. O3 was selected before results. Each command used only its optimization level and `-g`, without fast-math or changed trap assumptions. Export names/kinds, compatible imports and feature metadata were checked and every generated module passed `WebAssembly.validate`.
-
-| Module | Bytes | Runtime evidence |
-| --- | ---: | --- |
-| Raw wasm-bindgen output | 1,469,645 | Primary before |
-| O3 | 1,365,435 | Primary after; 7.09% smaller |
-| O4 | 1,370,065 | Size control only |
-| Os | 1,360,926 | Size control only |
-| Oz | 1,356,461 | Size control only |
-
-Actual O3 shadow execution passed **581 operations and 11 raw restore cases**. Both raw and O3 then passed full coupled TS State/sequence/ordered-event comparison across all 1,050 dense-192 steps each: **2,100 compared steps**. Every timing child matched the prepared world, final State, work and fourteen cohorts.
-
-The completed timing run used two opposite whole triplets, TS/raw/O3 then O3/raw/TS: two attempts, both accepted, six fresh timing processes, 350 warmup and 700 measured steps each. There are 1,400 measured samples per backend. Quiet-window qualification and the 15 second observer are the same method described above; 192 ambient observations recorded no qualifying foreign heavy process. This remains an observed host qualification.
-
-| dense-192 backend | Core mean | Core P95 | Core P99 | Core >100 ms | Snapshot mean |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| TS | 150.444 | 352.719 | 546.483 | 910/1400 (65.00%) | 211.626 |
-| Raw WASM | 94.785 | 230.596 | 364.874 | 403/1400 (28.79%) | 135.803 |
-| O3 WASM | 97.605 | 224.215 | 346.375 | 446/1400 (31.86%) | 138.865 |
-
-Core process means were raw 95.701/93.868 ms and O3 99.335/95.875 ms. O3 increased pooled core mean by **2.98%** and snapshot mean by **2.26%**. Both O3 process means were higher than their corresponding raw repeats. Its lower P95/P99/max do not establish a universal improvement or outweigh the mean result. Two repeats do not support a narrow confidence interval. This experiment supports a smaller artifact, with no demonstrated throughput gain; Binaryen is therefore not added to the production build.
-
-The frozen raw module is `7f36f35c997247959b14ea46c354178aca7d4e501db03ae2bac2239074251b64`; O3 is `f54c6ee71e3acf1b6a2d85633a131c86afcc68d7b4f2ce3550198cc865cd2d8d`. O4/Os/Oz were not run through gameplay parity or timing. Shadow temporarily substituted only the generated Node module, archived its actual evidence, then restored the raw module and checked its digest. The immutable prepared packages were retained throughout.
-
-Evidence:
-
-- Prepared source/artifacts: `.out/engine-rust/benchmark/2026-11-08T21-04-14.279Z/`, source hash `dfb815a53e6268a89df7e36a0df0128f02526b34e11e902ad940017311685ce7`.
-- Tool commands, archive, module checks and actual shadow: `.out/engine-rust/wasm-opt/current-5a813/`; artifact/shadow review `.out/rust-review/wasmopt-actual-artifact-shadow-review.json`.
-- Completed matrix: `.out/engine-rust/wasmopt-matched/2026-11-08T21-10-41.312Z/`; pooled source-reference hash `b4042a8b45ddeaf24c77cb448516a6acdb8f7a63be4329f726ea7e854e2a730e`.
-- Independent raw data review: `.out/rust-review/wasmopt-matched-data-review.json`; supplementary independent binding/statistics audit `.out/rust-review/wasmopt-2207-independent-raw-audit.json`.
-- The pool initially rejected the recorded `/usr/bin/tar` executable alias. The corrected auditor admits only actual command-executable aliases with matching original before/after bytes, literal argv and current resolved bytes; Node/artifact checks stay strict. Original failure, script and review remain in `.out/rust-review/wasmopt-pool-command-alias-failure.json`, `pool-wasmopt-matched.pre-command-alias-fix.py` and `wasmopt-matched-pool-alias-review.json`. No engine was rerun for this correction.
-- The tool's dynamically linked `libbinaryen.dylib` was rebound after execution against the pinned archive. It was omitted from the original pre/post tool maps; this supplemental check is not a claim that those original maps included the library.
-
-## TypeScript volume audit — Windows before/after
-
-Measured on 2026-11-08 on Obsidian: Intel i9-13900K, 32 logical CPUs, 64 GiB, Windows 11 Pro 10.0.26300 x64, Node 26.13.0, npm 12.2.2, argc 1.24.0. The active power scheme was High performance. These Windows results are independent of every macOS/Rust comparison above.
-
-The fixed audit baseline is `815f144ff5168690ef10435a42ea2d0b02ff5427`; the measured TypeScript implementation is `762838d2ea8824a0c8a2cb729c56a90abb4722fd` (the A/B patches were later integrated as `5a813547a098f3e169f58c8f7ed0cd76c271c4c5`). The measured cut is isolated 815→762; the full main 5a813 tree also contains concurrent daily-Atmosphere semantic changes and was not measured by this Windows matrix. Later follow-up candidates are outside this timing cut.
-
-`argc benchmark` ran the complete eight-scenario matrix in before → after → after → before order. Each fresh case process ran 350 warmup and 700 measured steps; pooled distributions contain 1,400 measured steps per source and scenario. Periodic steps are correlated; two processes are empirical repeats, not a narrow confidence interval.
-
-Milliseconds per 100 ms core step:
-
-| Scenario | Before mean | After mean | Mean decrease | Before P95 | After P95 | Before P99 | After P99 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| dense-192 | 296.554 | 290.866 | 1.9% | 643.831 | 642.122 | 963.734 | 934.659 |
-| dense-64 | 63.377 | 61.365 | 3.2% | 144.541 | 139.397 | 218.809 | 210.711 |
-| eight-hubs-away | 1.515 | 1.361 | 10.1% | 6.501 | 6.090 | 9.101 | 8.219 |
-| eight-hubs-colliding | 1.468 | 1.359 | 7.4% | 3.188 | 3.013 | 30.899 | 30.811 |
-| eight-hubs | 12.512 | 11.504 | 8.1% | 26.905 | 25.134 | 34.837 | 36.295 |
-| five-hubs | 9.763 | 8.746 | 10.4% | 20.779 | 19.443 | 33.938 | 28.424 |
-| small-world-away | 1.293 | 1.191 | 7.9% | 4.680 | 4.774 | 8.537 | 7.941 |
-| small-world | 12.428 | 11.948 | 3.9% | 23.955 | 24.962 | 35.567 | 38.521 |
-
-All eight means decreased, but tail latency did not improve uniformly: small-world P95 increased by 4.2% and P99 by 8.3%; eight-hubs P99 increased by 4.2% and its maximum by 18.5%, and small-world-away P95 by 2.0%. Dense-192 mean decreased by 1.9%, smaller than the 2.78% spread between its baseline process means. Small-world optimized process means differed by 5.42%. Dense-64 steps above 100 ms fell from 215/1,400 (15.36%) to 192/1,400 (13.71%); dense-192 remained above budget in 1,275/1,400 steps (91.07%, before 91.21%). The largest world still exceeds the core step budget. These limits remain part of the result.
-
-All prepared input/world hashes, final State hashes, executed work totals and every work/population/selected-Space cadence block matched across sources and repeats. The timing processes did not compare ordered events and State after every step; focused regression tests and the separate A-wave event equivalence investigation provide behavioral evidence with their own scope.
-
-The Windows canonical manifest collector recorded only the template and lockfile because Vite module IDs and the repository root use different path separators. Independent source binding used the exact baseline checkout, all 28 changed-path hashes, validated full binary patch `15a0c4b56e57ee95d0fe7aee87da22524ed8cdd67d759c9e85052f9086196c8b`, unchanged complete diffs before/after each run and verified emitted bundle hashes. No code changed during any timing process.
-
-For unchanged target-only publication, a separate real publisher and paused-session fixture used 1,000 Board Items and live Detail. Each process excluded its initial full snapshot, then ran 20 warmup and 100 measured dirty publications. The same transition, selection and semantic Board/Detail hashes remained exact; subsequent frames carried no Board/Detail patch.
-
-The measured projection/frame wall-time span decreased from **4.726 to 0.235 ms mean (95.0%)**, with 200 samples per source. P95 was 8.036 → 0.411 ms; P99 10.157 → 0.598 ms. The span starts at interaction capture and ends at postFrame entry. It excludes cadence wait, the new reuse-key lookup, session projection, transport and rendering; null interaction and light Detail do not establish real drag latency or whole-publisher CPU cost.
-
-The minified standalone Node engine runner shrank from **325,860 to 324,842 bytes** (1,018 bytes, 0.31%). This artifact is not a production Worker or WASM bundle. Production TypeScript source changed by −126 lines in A and +70 lines in B, for −56 net; B primarily removes repeated traversals, transient data and retained roots rather than source lines.
-
-At the measured source, focused Windows validation passed 56 tests in 10 files, affected validation passed 485 tests in 171 files, all four TypeScript configurations and Dependency Cruiser passed. Five lint warnings were independently reviewed for actual maintenance need; no extra refactor was warranted. Source/clean-head reviews found no P1/P2 findings. These checks do not establish native application/renderer smoke or release validation.
-
-Raw artifacts, source patches, input/semantic receipts and independent reviews remain under `.out/wasm-volume-audit/`; the pooled Windows result is `.out/wasm-volume-audit/work/.out/ts-volume-validation/windows-results/comparison.json`.
-
-### Selected follow-up from the same audit
-
-Commit `8409b49fef6f7bf46953668569697300325c7814` adds the fixed report’s WP-B3 static preparation and WP-B6 diagnostic cut. Its isolated assistance measurements compare against `762838d2e`; they are separate from the core table above. Timing applied only the WP-B3 implementation and owning test, binary patch `2df72d590fa337127ffe07c3397059c913a1b6a23e6d21b26aaae53559ff73ed`. The six-file validation receipt below separately covers WP-B3, the cold WP-B6 cut and the ownership README.
-
-WP-B3 now retains one static Apply UID set for the exact immutable source definition under its factory Config. Every read still projects current Runtime membership, holds, physical Space, Receive matching and ordered candidate IDs. Closing clears the one-slot memo. It retains no Runtime, live Item list or Condition result. The existing same-factory scenario now observes a live target move and a subsequent source-definition switch, preventing stale live IDs or a stale selector union.
-
-A fresh before → memo → memo → before experiment reused the identical real interaction/session/hold probe and all 20 fixture/semantic/ordered-ID hashes. Each process ran 8 warmup and 32 measured batches of 16 reads. Pooling yields 64 batch-mean observations (1,024 actual reads) per source and case. Values below are milliseconds per steady read; percentiles would describe batch means, not individual-read tails. Setup, cold memo construction, source switching, target preview, publication cadence, transport and rendering are outside the timed boundary.
-
-| Catalogue / local Items | Apply rules | Matching rule | Before mean | Memo mean | Memo/before |
-| --- | ---: | --- | ---: | ---: | ---: |
-| 1024 / 16 | 0 | none | 0.005745 | 0.006715 | 1.169× |
-| 1024 / 16 | 1 | none | 0.017422 | 0.002932 | 0.168× |
-| 1024 / 16 | 1 | first | 0.012284 | 0.002236 | 0.182× |
-| 1024 / 16 | 1 | last | 0.009780 | 0.001608 | 0.164× |
-| 1024 / 16 | 8 | none | 0.073439 | 0.001613 | 0.022× |
-| 1024 / 16 | 8 | first | 0.066977 | 0.001604 | 0.024× |
-| 1024 / 16 | 8 | last | 0.066526 | 0.002596 | 0.039× |
-| 1024 / 16 | 32 | none | 0.268128 | 0.001509 | 0.006× |
-| 1024 / 16 | 32 | first | 0.269179 | 0.001523 | 0.006× |
-| 1024 / 16 | 32 | last | 0.264945 | 0.001472 | 0.006× |
-| 8 / 1024 | 0 | none | 0.024549 | 0.022790 | 0.928× |
-| 8 / 1024 | 1 | none | 0.021856 | 0.022199 | 1.016× |
-| 8 / 1024 | 1 | first | 0.022218 | 0.021809 | 0.982× |
-| 8 / 1024 | 1 | last | 0.022436 | 0.022066 | 0.984× |
-| 8 / 1024 | 8 | none | 0.022873 | 0.022044 | 0.964× |
-| 8 / 1024 | 8 | first | 0.024432 | 0.022025 | 0.901× |
-| 8 / 1024 | 8 | last | 0.024293 | 0.029479 | 1.213× |
-| 8 / 1024 | 32 | none | 0.034479 | 0.021456 | 0.622× |
-| 8 / 1024 | 32 | first | 0.026665 | 0.022900 | 0.859× |
-| 8 / 1024 | 32 | last | 0.026127 | 0.022986 | 0.880× |
-
-Large-catalogue, 32-rule steady means fell by about 99.4%. Dense cases avoided the rejected direct-selector variant’s severe regressions, but this is not a universal speedup: dense R8/last increased by 21.3% (about 0.0052 ms), and sparse R0 increased by 16.9% (about 0.0010 ms). The cold/read-switch semantics are tested; their latency was not timed.
-
-WP-B6 removes the duplicate `board.read.claims` schema and whole-population filter/map. Exact actor occurrence/order and positions remain in Board, and the pinned `readSequence` and query admission remain unchanged. This is a cold diagnostic source/wire cut with no Tick latency claim.
-
-At the exact selected six-file source, Windows format/lint, 22 focused tests in 3 files, 91 affected tests in 28 files, all four TypeScript configurations, Dependency Cruiser and whitespace checks passed. All six source hashes and full patch `9fbd8c59726adebda3ab5ede4943f163b10dbd14f177b0ca1410374bbffe1734` matched the local commit. Independent source/lifetime reviews approved both changes. Raw selected results are in `.out/wasm-volume-audit/work/.out/ts-volume-validation/windows-selected/comparison.json`.
-
-Synthetic investigation also rejected unconditional shared material sorting (core-05): a broad 12-input fixture improved from 1.206 to 0.628 ms, but a narrow single-input fixture regressed from 0.197 to 1.244 ms (6.33×). Exact output/readiness/disjoint-order proofs passed; production sorting was left unchanged. The first WP-B3 direct-selector variant was rejected after a dense case regressed 15.6×; the bounded static preparation above replaced it.
-
-V5/V8 gameplay illumination candidates were stopped after the separate explicit product decision to remove that Rule. No candidate lighting/Condition/cohort code was integrated; existing visual lighting was not changed by this branch. Earlier synthetic data and source patches remain diagnostic evidence, and the revised illumination timing matrix was never executed. Lack of current authored usage was not used to waive feature testing.
-
-The accepted follow-up adds 19 production lines for the bounded static memo and removes 14 production lines from diagnostics: +5 net. Combined accepted A/B/follow-up production TypeScript source is −51 lines from the fixed audit baseline; test and ownership documentation changes are counted separately.
-
-### core-04: ordinary Job detachment lookup
-
-Commit `50a0d23b8389e6402825762be25b2dc3507196ed`, integrated as `60f1f3766dc62f92a27d72230183850caa577df3`, implements the first bounded slice of the same fixed audit's core-04. Successful completion reports whether Output retained the exact provisional Jobs array after removal of the completed ID. Tick then deletes only that ID from its existing step-local Map. Any other Jobs-array change retains the full first-occurrence rebuild. Blocked completion retains paid work; arbitrary removal/reset/Order changes remain visible to later frozen IDs, and new Jobs receive no time in their birth step. The transient boolean enters no Runtime, State, fact or protocol. ID-addressed admission and the repeated Job `find` and immutable `filter` are unchanged; this is not a linear-time cohort redesign.
-
-All execution took place on Windows Obsidian, Node26.13.0/npm12.2.2/argc1.24.0 under the high-performance power plan. The frozen synthetic standalone runner compares `8409b49fef6f7bf46953668569697300325c7814` with exact five-path patch `eedd2ab859de5576a8f4889313ebbbf4902af046ac0b9f410c2240af9cbd82c1`. It uses real `advanceRuntimeStepFx`, valid admitted Config/initial Runtime and the scoped production MessageChannel scheduler. Each invocation repeats the same immutable admitted input; the result is not committed into the next invocation. The timer includes clock advance, Job credit/settlement, retained common step work and cooperative yields. It excludes Config/Runtime admission, State projection, hashing/assertions, commit validation, event projection, Worker transport and rendering.
-
-The sequence was before → candidate → candidate → before, with 12 configurations and a fresh Node child for each: ordinary empty Output at 128/512/2048 Jobs, not-ready at 2048, and Self Order renewal at 512/2048, each in aligned and reverse physical Job order. Every child ran 8 warmup and 48 measured invocations. The table pools 96 individual step observations per source/case from two children; P95/P99 use nearest rank; with 96 observations, P99 is the observed maximum. Values are milliseconds, and negative mean change denotes a decrease. Off-timer assertion/hash allocations can affect later GC; both sources use the identical probe.
-
-| Output / Jobs | Order | Before mean | After mean | Mean change | Before P95 | After P95 | Before P99 | After P99 |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| empty / 128 | aligned | 2.084 | 1.968 | -5.5% | 2.683 | 3.281 | 4.932 | 4.375 |
-| empty / 128 | reverse | 2.064 | 2.052 | -0.6% | 3.166 | 2.966 | 4.493 | 4.375 |
-| empty / 512 | aligned | 9.719 | 7.281 | -25.1% | 11.375 | 8.864 | 16.684 | 14.949 |
-| empty / 512 | reverse | 9.467 | 7.546 | -20.3% | 11.276 | 9.678 | 16.662 | 14.208 |
-| empty / 2048 | aligned | 121.983 | 37.974 | -68.9% | 190.116 | 46.927 | 201.313 | 49.695 |
-| empty / 2048 | reverse | 124.938 | 41.601 | -66.7% | 202.686 | 56.805 | 220.590 | 57.542 |
-| not-ready / 2048 | aligned | 2.187 | 2.244 | +2.6% | 3.042 | 3.182 | 4.510 | 4.056 |
-| not-ready / 2048 | reverse | 2.224 | 2.292 | +3.0% | 3.061 | 2.873 | 5.348 | 5.268 |
-| renew / 512 | aligned | 21.714 | 21.854 | +0.6% | 27.305 | 27.648 | 28.764 | 32.497 |
-| renew / 512 | reverse | 21.394 | 21.559 | +0.8% | 26.702 | 26.474 | 29.275 | 30.269 |
-| renew / 2048 | aligned | 564.233 | 564.214 | -0.0% | 616.824 | 615.880 | 709.950 | 637.511 |
-| renew / 2048 | reverse | 567.841 | 566.014 | -0.3% | 661.630 | 619.248 | 677.230 | 633.280 |
-
-Ordinary 512-Job means fell 20.3–25.1%, and 2048-Job means fell 66.7–68.9%, with consistent source repeats. This is workload-specific: 128/reverse improved only 0.6%, while 128/aligned P95 increased 2.683→3.281 ms. Not-ready means increased 2.6–3.0% (about 0.057–0.068 ms); renewal 512 increased 0.6–0.8%; renewal 2048 was approximately unchanged. These controls do not establish a benefit and remain part of the accepted result. Small cohorts below 128, cold inputs, real committed multi-step worlds and the canonical full benchmark matrix were not timed for this slice. In particular, the canonical self-renewing Production work uses the conservative fallback; the ordinary-cohort gain must not be projected onto its full-engine results.
-
-All 2688 invocations (2304 measured, 384 warmup) deep-equaled the independently authored complete State and ordered facts outside the timer, retained the full input Runtime hash and produced stable full Runtime/fact and completion hashes. Corresponding fixture/input/semantic/full-result hashes matched across all four passes. All 305 bound inputs, including the lockfile, were verified unchanged during each child; the only before/candidate input differences were the three intended production modules. Emitted bundle hashes were identical within each source across all cases/repeats. Full source patches before/after each pass matched. Separate temporary real-Fx differential cases proved first-ready duplicate removal, first-not-ready duplicate compatibility and a held blocked Job among successful completions; all 12 observations matched exactly. Malformed duplicate inputs exercise standalone utility compatibility and were not claimed to be valid admitted worlds.
-
-A separate baseline CPU profile localized 179.590 ms in `indexJobsFn` within 808.948 ms of whole-child samples (empty/reverse 1024, 4 warmup + 16 measured). This profile includes startup, admission, assertions and hashing and perturbs execution; its shares and timings are not the exact core-step denominator and were excluded from A/B latency.
-
-At the exact candidate source, Windows format/lint, 21 focused tests in 11 files, 370 affected tests in 127 files, all four TypeScript configurations, Dependency Cruiser and whitespace checks passed. Lint emitted no warnings; the affected run emitted nonfatal React act/shortcut warnings. Independent source, validation/method and final evidence reviews found no P1/P2 findings. Native application/renderer smoke and release validation were not performed.
-
-This slice adds 12 production TypeScript lines to remove repeated full Map allocation/traversal; accepted audit changes now total −39 production lines relative to the fixed audit baseline. It does not remove the remaining per-completion immutable filtering or ID lookup. No production Worker/bundle-size measurement was made for this slice. Raw results, all emitted artifacts, semantic/source receipts and comparison are under `.out/wasm-volume-audit/work/.out/core04/`; archived methods and independent reviews remain under `.out/wasm-volume-audit/`.
-
-The explicit product priority for subsequent fixed-audit work is absolute latency in heavy worlds, including dense-64/192. Cheap small-world regressions may be accepted in exchange for material heavy-world gains; relative percentage increases alone are not a rejection criterion. The ordinary-cohort measurements above do not establish such a whole-world gain.
-
-## Current-source Rust validation follow-up
-
-This independently completed Mac matrix measures only the nine-file Rust validation/Move/publication delta committed as `5e6d091091fb1373db60cf67ed07e098159c5dc4`. The common TS cut is `ffebc241bd99cbbb171300e56b75c2f9b3e95c0c`, after the illumination Rule retirement. Both Rust packages include the same seven-file saved-Atmosphere intrinsic fix later committed as `d949427b0f23985b8c70db03e773d4ef7ff4dbbd`. Before is isolated ffeb plus that fix; after is 5e6d plus the same fix. The later TS core-04 change, activation protocol cleanup and unbuilt Item/Job-vector COW candidates are outside these timings.
-
-The changes reuse admitted Atmosphere/Job inputs, narrow Wander occupancy and target copies, and prepare publication membership only for receipt participants and possible Job starts. No validation proof enters portable State or events; cold/standalone/changed-input checks retain the complete fallback.
-
-All six opposite-order triplets were accepted from six attempts; 18 fresh timing processes, 350 warmup + 700 measured steps each, yield 1,400 measured samples per case/backend. All three final-WASM preflights passed full State/sequence/ordered-event comparison at every one of 1,050 steps each (3,150 in total). Timing children also match all world/final-State/work hashes and fourteen cohorts. Percentiles are nearest rank.
-
-| Scenario | TS core mean | Rust before | Rust after | After/before | After/TS | After core P95 | After >100 ms |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| dense-64 | 27.715 | 17.030 | 16.795 | 0.986× | 0.606× | 37.699 | 1/1400 (0.07%) |
-| dense-192 | 146.046 | 104.654 | 100.499 | 0.960× | 0.688× | 234.439 | 470/1400 (33.57%) |
-| small-world | 6.510 | 3.163 | 2.957 | 0.935× | 0.454× | 5.258 | 0/1400 (0.00%) |
-
-Pooled core mean decreased by 1.4% / 4.0% / 6.5% respectively. This is a modest result, with material process variation. Dense-192 before means were 100.927/108.381 ms and after 103.628/97.371 ms: the after/before direction changes between repeats. These two correlated process repeats do not establish a narrow confidence interval or a causal per-change speedup. Dense-192 still fails the step budget in 470/1400 steps (33.57%), with mean 100.499 ms, P95 234.439 ms and P99 400.006 ms.
-
-| Scenario | TS snapshot mean | Rust before | Rust after | After/before |
-| --- | ---: | ---: | ---: | ---: |
-| dense-64 | 47.919 | 29.617 | 29.372 | 0.992× |
-| dense-192 | 205.631 | 147.776 | 143.456 | 0.971× |
-| small-world | 9.898 | 5.408 | 5.153 | 0.953× |
-
-The snapshot timer has the same projection/serialization/parse boundary and excluded-reader limitations as the initial Mac matrix above. Worker/browser/rendering performance is not measured.
-
-Strict Clippy and 52 native scenarios passed for both selected sources. Actual after shadow passed 577 operations plus 18 raw restore cases; before passed 575 plus 18 (the difference is two forced Wander operations added to the existing trace). Frozen artifacts, inputs and completed execution receipts were rebound independently. The isolated prepared manifest initially omitted 343 realpathed shared dependency inputs: its 430 entries are supplemented to 773; all 381 embedded sources and the entire TS bundle/input bytes match across both packages. The compiled-input supplement is required for the complete closure claim.
-
-During untimed preflights, isolated count diagnostics and a bounded TS UI check batch used CPU concurrently. Their latency is excluded. Every accepted timing triplet has its own quiet proof and no observed qualifying foreign heavy process; maximum observed gap was 15.008 seconds. Sampling still does not prove host exclusivity.
-
-A separate instrumented diagnostic, derived from the after source, passed another 3,150 full coupled steps and counted exactly one nonempty-Job validity guard per Tick. It observed zero hits in all three worlds. All 1,145,254 Job pointer comparisons and 564,690 owner UID comparisons are logical-operation counts, never latency or machine-instruction estimates. This bounds the claim: this guard skipped no Job check in these active workloads. The separate COW candidate refines it to whole-vector Rc identity and skips owner-proof preparation when the vector changed; adoption and speed remain pending execution.
-
-| Diagnostic, 1050 Tick/case | Guard hits | Job pointer comparisons | Owner UID comparisons |
+| dense-64 | 64 | 11200 | 7.5627 | 11.8599 | 33.2456 | 40.0920 |
+| eight-hubs | 64 | 2672 | 1.2489 | 1.9997 | 6.5969 | 7.9409 |
+| eight-hubs-away | 64 | 2672 | 1.2212 | 1.9888 | 6.5996 | 7.9307 |
+| five-hubs | 64 | 2006 | 0.8889 | 1.4486 | 5.0249 | 5.9999 |
+| small-world | 64 | 2152 | 0.9843 | 1.5884 | 5.3874 | 6.4295 |
+| small-world-away | 64 | 2152 | 0.9837 | 1.6012 | 5.3429 | 6.4183 |
+| dense-192 | 192 | 33600 | 24.4345 | 38.0263 | 103.4882 | 126.2733 |
+| gameplay-30 | 30 | 2583 | 0.1353 | 0.2435 | 6.0758 | 6.8364 |
+| gameplay-100 | 100 | 9134 | 0.6138 | 1.1021 | 22.1112 | 25.0008 |
+| gameplay-192 | 192 | 31057 | 2.9995 | 5.2461 | 86.2880 | 97.5485 |
+| scale-008 | 8 | 1400 | 0.9242 | 1.4483 | 4.1072 | 4.9969 |
+| scale-016 | 16 | 2800 | 1.8365 | 2.9082 | 8.2966 | 10.0147 |
+| scale-032 | 32 | 5600 | 3.7019 | 5.8926 | 16.5201 | 20.1180 |
+| scale-064 | 64 | 11200 | 7.5880 | 12.0050 | 33.0670 | 40.2906 |
+| scale-096 | 96 | 16800 | 11.6729 | 18.2371 | 50.3933 | 61.1802 |
+| scale-128 | 128 | 22400 | 15.7414 | 24.7015 | 68.7145 | 82.6039 |
+| scale-192 | 192 | 33600 | 24.2863 | 37.9835 | 103.8290 | 125.7989 |
+| ultra-64 | 64 | 15744 | 62.0909 | 101.5659 | 173.3255 | 224.8081 |
+| ultra-64-conditions | 64 | 15744 | 75.4214 | 126.7595 | 209.2615 | 274.0965 |
+
+Před měřením prošlo všech 19 světů úplným porovnáním native/WASM po každém z 1050 kroků: 19 950 shodných stavů a pořadí událostí. Oba nezávislé inspectory i následné readonly snapshoty prošly v každém kroku. Všech 152 měřených běhů zachovalo finální hash, vykonanou práci i její rozdělení do bloků. Závěrečná kontrola zdrojů, vstupů a binárek prošla.
+
+Homogenní řada má 175 Itemů na Space (1 400 až 33 600). Její workload se liší od historické řady níže; historická čísla nejsou přímým porovnáním tohoto běhu. Graf: `.out/engine/benchmark/2026-11-18T00-47-09.805Z/scaling-ms.png`.
+
+Naměřené binárky: native `388769d4f6991b3067dcab632b4fedc85dd96c3effa3c6dc2a4736816c41575d`, WASM `86e19b359cfc910cf80fe9aa708058b09fe0c69fd5afed5badd5473fbc978fad`. Zdrojový fingerprint `07cb6d4fd91464b67e147fac285454bf814c4a844d3cf0dc399ec9915cd70a11`.
+
+## Jednotlivé běhy a hranice měření
+
+### Engine benchmark — Apple M3 Max; 16 CPUs; 48 GiB; darwin arm64 27.0.0
+
+Native C++ ↔ WASM C++ on the same host; Node v26.13.0; en-US. Two fresh-process repeats in native/WASM then WASM/native order.
+
+Setup uses finite C++ start/payment commands. Every backend resumes the same complete post-setup checkpoint: revisions, outside-rollback identity cursor and the four-word world RNG state continue unchanged. Each run uses 350 warmup and 700 measured fixed steps. A separate 1,050-step preflight per scenario compares every complete State, commit sequence and ordered event before timing. Measured final hashes and two renewal cycles of Moves, interactions, Jobs and hits must match.
+
+Whole-call samples are primary and include SKB2 request encoding, owned byte ingress, request decode, C++ transaction, reply encoding/copy and reply decode on both hosts. CoreMs is secondary: the same command phase uses native std::chrono versus WASI clock_time_get through the Effect monotonic clock; their host clock overhead is not subtracted. Command runs do not capture a full checkpoint per step; snapshot runs additionally capture, encode and decode the complete checkpoint. Hot runs observe population outside timing every 50 steps. Schema checks and differential comparisons are outside the timed interval. These are explicit instrumentation boundaries, not identical internal functions. This is a headless continuation benchmark; it excludes Worker/client queries, rendering and host saves.
+
+Every row is one fresh run: its percentiles are never pooled or trimmed. MAX is an observed sample, not a worst-case execution guarantee. Counts above 100 ms use 700 measured steps. Startup is observed separately; WASM module compilation/admission happens once per process, followed by one instance creation and exact checkpoint restoration.
+
+| Scenario | Host | Boundary | Run | Spaces | Items | Whole mean ms | P50 ms | P95 ms | P99 ms | MAX ms | >100 ms count |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| dense-64 | native | command | 1 | 64 | 11200 | 7.68 | 6.82 | 11.15 | 12.20 | 14.50 | 0 |
+| dense-64 | wasm | command | 1 | 64 | 11200 | 11.96 | 10.35 | 16.98 | 19.08 | 23.80 | 0 |
+| eight-hubs | native | command | 1 | 64 | 2672 | 1.26 | 1.17 | 1.82 | 2.09 | 3.73 | 0 |
+| eight-hubs | wasm | command | 1 | 64 | 2672 | 1.99 | 1.80 | 2.91 | 3.22 | 3.61 | 0 |
+| eight-hubs-away | native | command | 1 | 64 | 2672 | 1.22 | 1.11 | 1.73 | 1.94 | 2.40 | 0 |
+| eight-hubs-away | wasm | command | 1 | 64 | 2672 | 1.98 | 1.79 | 2.87 | 3.20 | 3.91 | 0 |
+| five-hubs | native | command | 1 | 64 | 2006 | 0.89 | 0.80 | 1.28 | 1.45 | 2.41 | 0 |
+| five-hubs | wasm | command | 1 | 64 | 2006 | 1.46 | 1.28 | 2.18 | 2.42 | 9.14 | 0 |
+| small-world | native | command | 1 | 64 | 2152 | 0.98 | 0.94 | 1.34 | 1.54 | 1.74 | 0 |
+| small-world | wasm | command | 1 | 64 | 2152 | 1.58 | 1.48 | 2.21 | 2.48 | 2.86 | 0 |
+| small-world-away | native | command | 1 | 64 | 2152 | 0.99 | 0.95 | 1.35 | 1.55 | 2.34 | 0 |
+| small-world-away | wasm | command | 1 | 64 | 2152 | 1.59 | 1.49 | 2.21 | 2.62 | 3.53 | 0 |
+| dense-192 | native | command | 1 | 192 | 33600 | 24.43 | 21.43 | 35.81 | 39.31 | 44.11 | 0 |
+| dense-192 | wasm | command | 1 | 192 | 33600 | 38.06 | 33.27 | 54.10 | 61.05 | 66.39 | 0 |
+| gameplay-30 | native | command | 1 | 30 | 2583 | 0.13 | 0.10 | 0.55 | 0.91 | 1.57 | 0 |
+| gameplay-30 | wasm | command | 1 | 30 | 2583 | 0.24 | 0.18 | 1.44 | 1.67 | 3.01 | 0 |
+| gameplay-100 | native | command | 1 | 100 | 9134 | 0.61 | 0.45 | 2.12 | 3.39 | 7.06 | 0 |
+| gameplay-100 | wasm | command | 1 | 100 | 9134 | 1.11 | 0.77 | 3.90 | 5.99 | 10.43 | 0 |
+| gameplay-192 | native | command | 1 | 192 | 31057 | 3.01 | 1.73 | 7.79 | 18.99 | 26.80 | 0 |
+| gameplay-192 | wasm | command | 1 | 192 | 31057 | 5.31 | 3.31 | 13.01 | 30.56 | 42.21 | 0 |
+| scale-008 | native | command | 1 | 8 | 1400 | 0.93 | 0.84 | 1.34 | 1.47 | 2.20 | 0 |
+| scale-008 | wasm | command | 1 | 8 | 1400 | 1.44 | 1.24 | 2.10 | 2.31 | 2.59 | 0 |
+| scale-016 | native | command | 1 | 16 | 2800 | 1.84 | 1.63 | 2.67 | 2.96 | 3.30 | 0 |
+| scale-016 | wasm | command | 1 | 16 | 2800 | 2.91 | 2.52 | 4.16 | 4.71 | 5.46 | 0 |
+| scale-032 | native | command | 1 | 32 | 5600 | 3.71 | 3.29 | 5.29 | 5.94 | 7.56 | 0 |
+| scale-032 | wasm | command | 1 | 32 | 5600 | 5.90 | 5.08 | 8.83 | 9.45 | 10.45 | 0 |
+| scale-064 | native | command | 1 | 64 | 11200 | 7.64 | 6.75 | 11.20 | 12.00 | 15.50 | 0 |
+| scale-064 | wasm | command | 1 | 64 | 11200 | 11.98 | 10.35 | 17.47 | 19.38 | 25.74 | 0 |
+| scale-096 | native | command | 1 | 96 | 16800 | 11.83 | 10.71 | 17.04 | 19.02 | 24.74 | 0 |
+| scale-096 | wasm | command | 1 | 96 | 16800 | 18.07 | 15.60 | 25.10 | 29.63 | 32.81 | 0 |
+| scale-128 | native | command | 1 | 128 | 22400 | 15.71 | 13.85 | 23.00 | 24.57 | 28.33 | 0 |
+| scale-128 | wasm | command | 1 | 128 | 22400 | 24.74 | 21.82 | 35.81 | 39.91 | 50.30 | 0 |
+| scale-192 | native | command | 1 | 192 | 33600 | 24.26 | 21.32 | 35.94 | 38.43 | 43.33 | 0 |
+| scale-192 | wasm | command | 1 | 192 | 33600 | 37.92 | 32.99 | 54.60 | 60.99 | 64.82 | 0 |
+| ultra-64 | native | command | 1 | 64 | 15744 | 62.15 | 57.01 | 138.69 | 148.90 | 157.53 | 121 |
+| ultra-64 | wasm | command | 1 | 64 | 15744 | 101.95 | 99.36 | 220.85 | 240.77 | 260.84 | 345 |
+| ultra-64-conditions | native | command | 1 | 64 | 15744 | 75.48 | 70.67 | 152.13 | 162.66 | 171.39 | 210 |
+| ultra-64-conditions | wasm | command | 1 | 64 | 15744 | 126.15 | 125.04 | 245.46 | 264.27 | 278.36 | 467 |
+| dense-64 | wasm | command | 2 | 64 | 11200 | 11.76 | 10.13 | 16.53 | 18.80 | 19.34 | 0 |
+| dense-64 | native | command | 2 | 64 | 11200 | 7.45 | 6.54 | 10.94 | 11.57 | 12.07 | 0 |
+| eight-hubs | wasm | command | 2 | 64 | 2672 | 2.01 | 1.83 | 2.91 | 3.22 | 4.81 | 0 |
+| eight-hubs | native | command | 2 | 64 | 2672 | 1.23 | 1.13 | 1.76 | 1.94 | 2.43 | 0 |
+| eight-hubs-away | wasm | command | 2 | 64 | 2672 | 2.00 | 1.81 | 2.90 | 3.18 | 7.09 | 0 |
+| eight-hubs-away | native | command | 2 | 64 | 2672 | 1.22 | 1.12 | 1.74 | 1.92 | 2.41 | 0 |
+| five-hubs | wasm | command | 2 | 64 | 2006 | 1.44 | 1.28 | 2.12 | 2.34 | 2.47 | 0 |
+| five-hubs | native | command | 2 | 64 | 2006 | 0.89 | 0.81 | 1.28 | 1.47 | 2.11 | 0 |
+| small-world | wasm | command | 2 | 64 | 2152 | 1.60 | 1.51 | 2.22 | 2.52 | 2.85 | 0 |
+| small-world | native | command | 2 | 64 | 2152 | 0.98 | 0.93 | 1.35 | 1.55 | 2.08 | 0 |
+| small-world-away | wasm | command | 2 | 64 | 2152 | 1.61 | 1.52 | 2.26 | 2.53 | 4.22 | 0 |
+| small-world-away | native | command | 2 | 64 | 2152 | 0.98 | 0.93 | 1.33 | 1.51 | 1.97 | 0 |
+| dense-192 | wasm | command | 2 | 192 | 33600 | 38.00 | 32.97 | 56.60 | 61.50 | 65.03 | 0 |
+| dense-192 | native | command | 2 | 192 | 33600 | 24.44 | 21.42 | 36.14 | 38.34 | 45.19 | 0 |
+| gameplay-30 | wasm | command | 2 | 30 | 2583 | 0.24 | 0.18 | 0.90 | 1.65 | 3.21 | 0 |
+| gameplay-30 | native | command | 2 | 30 | 2583 | 0.14 | 0.10 | 0.52 | 0.91 | 1.59 | 0 |
+| gameplay-100 | wasm | command | 2 | 100 | 9134 | 1.10 | 0.60 | 3.41 | 6.04 | 10.15 | 0 |
+| gameplay-100 | native | command | 2 | 100 | 9134 | 0.61 | 0.47 | 1.91 | 3.42 | 6.26 | 0 |
+| gameplay-192 | wasm | command | 2 | 192 | 31057 | 5.19 | 2.74 | 12.56 | 29.92 | 41.81 | 0 |
+| gameplay-192 | native | command | 2 | 192 | 31057 | 2.99 | 2.17 | 8.25 | 17.69 | 24.70 | 0 |
+| scale-008 | wasm | command | 2 | 8 | 1400 | 1.46 | 1.25 | 2.17 | 2.31 | 8.91 | 0 |
+| scale-008 | native | command | 2 | 8 | 1400 | 0.92 | 0.82 | 1.32 | 1.42 | 1.52 | 0 |
+| scale-016 | wasm | command | 2 | 16 | 2800 | 2.90 | 2.51 | 4.30 | 4.76 | 5.33 | 0 |
+| scale-016 | native | command | 2 | 16 | 2800 | 1.83 | 1.61 | 2.66 | 2.99 | 3.89 | 0 |
+| scale-032 | wasm | command | 2 | 32 | 5600 | 5.88 | 5.10 | 8.76 | 9.40 | 10.65 | 0 |
+| scale-032 | native | command | 2 | 32 | 5600 | 3.69 | 3.22 | 5.43 | 5.92 | 7.14 | 0 |
+| scale-064 | wasm | command | 2 | 64 | 11200 | 12.03 | 10.44 | 18.00 | 19.62 | 22.21 | 0 |
+| scale-064 | native | command | 2 | 64 | 11200 | 7.54 | 6.62 | 10.79 | 11.84 | 13.28 | 0 |
+| scale-096 | wasm | command | 2 | 96 | 16800 | 18.41 | 16.09 | 27.11 | 30.25 | 37.40 | 0 |
+| scale-096 | native | command | 2 | 96 | 16800 | 11.51 | 10.16 | 16.85 | 18.24 | 20.68 | 0 |
+| scale-128 | wasm | command | 2 | 128 | 22400 | 24.66 | 21.55 | 33.24 | 39.64 | 42.37 | 0 |
+| scale-128 | native | command | 2 | 128 | 22400 | 15.77 | 13.86 | 23.03 | 24.85 | 35.88 | 0 |
+| scale-192 | wasm | command | 2 | 192 | 33600 | 38.05 | 33.21 | 54.58 | 61.10 | 63.09 | 0 |
+| scale-192 | native | command | 2 | 192 | 33600 | 24.31 | 21.33 | 35.69 | 37.96 | 48.00 | 0 |
+| ultra-64 | wasm | command | 2 | 64 | 15744 | 101.18 | 99.12 | 218.88 | 238.97 | 254.80 | 340 |
+| ultra-64 | native | command | 2 | 64 | 15744 | 62.03 | 56.91 | 137.91 | 148.42 | 156.71 | 119 |
+| ultra-64-conditions | wasm | command | 2 | 64 | 15744 | 127.37 | 126.56 | 248.22 | 266.52 | 278.40 | 467 |
+| ultra-64-conditions | native | command | 2 | 64 | 15744 | 75.36 | 70.66 | 151.95 | 165.63 | 171.46 | 210 |
+| dense-64 | native | snapshot | 1 | 64 | 11200 | 33.22 | 32.65 | 36.76 | 38.58 | 40.79 | 0 |
+| dense-64 | wasm | snapshot | 1 | 64 | 11200 | 40.05 | 38.79 | 45.92 | 47.82 | 54.69 | 0 |
+| eight-hubs | native | snapshot | 1 | 64 | 2672 | 6.58 | 6.55 | 7.16 | 7.45 | 8.90 | 0 |
+| eight-hubs | wasm | snapshot | 1 | 64 | 2672 | 7.98 | 7.90 | 8.98 | 9.71 | 10.60 | 0 |
+| eight-hubs-away | native | snapshot | 1 | 64 | 2672 | 6.66 | 6.62 | 7.24 | 7.62 | 8.16 | 0 |
+| eight-hubs-away | wasm | snapshot | 1 | 64 | 2672 | 7.92 | 7.87 | 8.80 | 9.35 | 10.57 | 0 |
+| five-hubs | native | snapshot | 1 | 64 | 2006 | 5.02 | 4.99 | 5.48 | 5.75 | 7.50 | 0 |
+| five-hubs | wasm | snapshot | 1 | 64 | 2006 | 6.00 | 5.98 | 6.70 | 7.11 | 7.46 | 0 |
+| small-world | native | snapshot | 1 | 64 | 2152 | 5.40 | 5.36 | 5.88 | 6.12 | 7.12 | 0 |
+| small-world | wasm | snapshot | 1 | 64 | 2152 | 6.40 | 6.37 | 7.14 | 7.54 | 8.97 | 0 |
+| small-world-away | native | snapshot | 1 | 64 | 2152 | 5.36 | 5.32 | 5.86 | 6.24 | 9.77 | 0 |
+| small-world-away | wasm | snapshot | 1 | 64 | 2152 | 6.40 | 6.34 | 7.14 | 7.54 | 7.81 | 0 |
+| dense-192 | native | snapshot | 1 | 192 | 33600 | 103.65 | 101.28 | 115.78 | 123.49 | 133.51 | 397 |
+| dense-192 | wasm | snapshot | 1 | 192 | 33600 | 126.68 | 121.83 | 145.55 | 149.62 | 160.57 | 700 |
+| gameplay-30 | native | snapshot | 1 | 30 | 2583 | 6.10 | 5.96 | 6.77 | 7.31 | 9.52 | 0 |
+| gameplay-30 | wasm | snapshot | 1 | 30 | 2583 | 6.81 | 6.64 | 7.87 | 8.55 | 10.59 | 0 |
+| gameplay-100 | native | snapshot | 1 | 100 | 9134 | 22.21 | 22.05 | 24.40 | 25.51 | 27.61 | 0 |
+| gameplay-100 | wasm | snapshot | 1 | 100 | 9134 | 24.82 | 24.46 | 28.51 | 30.27 | 33.48 | 0 |
+| gameplay-192 | native | snapshot | 1 | 192 | 31057 | 85.82 | 84.71 | 97.40 | 105.62 | 109.16 | 17 |
+| gameplay-192 | wasm | snapshot | 1 | 192 | 31057 | 97.13 | 95.67 | 113.84 | 122.76 | 139.11 | 115 |
+| scale-008 | native | snapshot | 1 | 8 | 1400 | 4.11 | 4.05 | 4.57 | 4.96 | 14.03 | 0 |
+| scale-008 | wasm | snapshot | 1 | 8 | 1400 | 5.00 | 4.88 | 5.76 | 6.08 | 7.39 | 0 |
+| scale-016 | native | snapshot | 1 | 16 | 2800 | 8.21 | 8.14 | 9.09 | 9.78 | 11.53 | 0 |
+| scale-016 | wasm | snapshot | 1 | 16 | 2800 | 10.04 | 9.84 | 11.50 | 12.04 | 13.06 | 0 |
+| scale-032 | native | snapshot | 1 | 32 | 5600 | 16.52 | 16.30 | 18.27 | 19.03 | 29.42 | 0 |
+| scale-032 | wasm | snapshot | 1 | 32 | 5600 | 20.01 | 19.40 | 22.93 | 24.32 | 27.75 | 0 |
+| scale-064 | native | snapshot | 1 | 64 | 11200 | 33.05 | 32.44 | 36.68 | 37.81 | 52.46 | 0 |
+| scale-064 | wasm | snapshot | 1 | 64 | 11200 | 40.36 | 39.01 | 46.28 | 47.74 | 53.84 | 0 |
+| scale-096 | native | snapshot | 1 | 96 | 16800 | 50.65 | 49.80 | 55.72 | 58.25 | 64.21 | 0 |
+| scale-096 | wasm | snapshot | 1 | 96 | 16800 | 61.07 | 58.84 | 70.10 | 72.33 | 76.79 | 0 |
+| scale-128 | native | snapshot | 1 | 128 | 22400 | 68.98 | 67.84 | 76.79 | 78.97 | 83.61 | 0 |
+| scale-128 | wasm | snapshot | 1 | 128 | 22400 | 82.57 | 79.85 | 94.80 | 98.02 | 108.51 | 3 |
+| scale-192 | native | snapshot | 1 | 192 | 33600 | 104.01 | 101.68 | 115.67 | 122.32 | 129.90 | 428 |
+| scale-192 | wasm | snapshot | 1 | 192 | 33600 | 125.99 | 121.07 | 145.04 | 149.51 | 162.47 | 700 |
+| ultra-64 | native | snapshot | 1 | 64 | 15744 | 172.88 | 168.19 | 249.14 | 263.10 | 267.18 | 700 |
+| ultra-64 | wasm | snapshot | 1 | 64 | 15744 | 225.18 | 225.63 | 341.83 | 355.80 | 360.98 | 700 |
+| ultra-64-conditions | native | snapshot | 1 | 64 | 15744 | 208.75 | 206.31 | 285.47 | 303.64 | 315.93 | 700 |
+| ultra-64-conditions | wasm | snapshot | 1 | 64 | 15744 | 273.80 | 272.03 | 391.26 | 405.74 | 426.08 | 700 |
+| dense-64 | wasm | snapshot | 2 | 64 | 11200 | 40.14 | 38.74 | 46.06 | 47.76 | 51.81 | 0 |
+| dense-64 | native | snapshot | 2 | 64 | 11200 | 33.27 | 32.76 | 36.74 | 38.08 | 44.00 | 0 |
+| eight-hubs | wasm | snapshot | 2 | 64 | 2672 | 7.90 | 7.80 | 8.81 | 9.25 | 19.10 | 0 |
+| eight-hubs | native | snapshot | 2 | 64 | 2672 | 6.61 | 6.56 | 7.21 | 7.55 | 15.14 | 0 |
+| eight-hubs-away | wasm | snapshot | 2 | 64 | 2672 | 7.94 | 7.82 | 8.88 | 9.31 | 10.19 | 0 |
+| eight-hubs-away | native | snapshot | 2 | 64 | 2672 | 6.54 | 6.51 | 7.13 | 7.50 | 8.70 | 0 |
+| five-hubs | wasm | snapshot | 2 | 64 | 2006 | 6.00 | 5.94 | 6.70 | 7.06 | 17.91 | 0 |
+| five-hubs | native | snapshot | 2 | 64 | 2006 | 5.03 | 5.00 | 5.57 | 5.75 | 8.60 | 0 |
+| small-world | wasm | snapshot | 2 | 64 | 2152 | 6.45 | 6.42 | 7.24 | 7.49 | 8.28 | 0 |
+| small-world | native | snapshot | 2 | 64 | 2152 | 5.37 | 5.33 | 5.90 | 6.14 | 8.81 | 0 |
+| small-world-away | wasm | snapshot | 2 | 64 | 2152 | 6.43 | 6.39 | 7.20 | 7.63 | 9.31 | 0 |
+| small-world-away | native | snapshot | 2 | 64 | 2152 | 5.33 | 5.29 | 5.79 | 6.23 | 8.79 | 0 |
+| dense-192 | wasm | snapshot | 2 | 192 | 33600 | 125.87 | 121.22 | 145.21 | 150.00 | 164.28 | 700 |
+| dense-192 | native | snapshot | 2 | 192 | 33600 | 103.32 | 100.86 | 114.91 | 123.10 | 128.13 | 394 |
+| gameplay-30 | wasm | snapshot | 2 | 30 | 2583 | 6.86 | 6.69 | 7.91 | 8.67 | 10.25 | 0 |
+| gameplay-30 | native | snapshot | 2 | 30 | 2583 | 6.05 | 5.92 | 6.70 | 7.18 | 7.48 | 0 |
+| gameplay-100 | wasm | snapshot | 2 | 100 | 9134 | 25.19 | 24.85 | 28.65 | 30.56 | 34.25 | 0 |
+| gameplay-100 | native | snapshot | 2 | 100 | 9134 | 22.01 | 21.80 | 24.37 | 25.68 | 32.44 | 0 |
+| gameplay-192 | wasm | snapshot | 2 | 192 | 31057 | 97.96 | 96.27 | 116.82 | 125.89 | 141.50 | 129 |
+| gameplay-192 | native | snapshot | 2 | 192 | 31057 | 86.76 | 85.50 | 98.71 | 105.32 | 111.84 | 28 |
+| scale-008 | wasm | snapshot | 2 | 8 | 1400 | 5.00 | 4.90 | 5.72 | 6.08 | 7.88 | 0 |
+| scale-008 | native | snapshot | 2 | 8 | 1400 | 4.11 | 4.10 | 4.55 | 4.84 | 5.35 | 0 |
+| scale-016 | wasm | snapshot | 2 | 16 | 2800 | 9.99 | 9.79 | 11.39 | 12.36 | 16.74 | 0 |
+| scale-016 | native | snapshot | 2 | 16 | 2800 | 8.38 | 8.32 | 9.26 | 9.84 | 10.61 | 0 |
+| scale-032 | wasm | snapshot | 2 | 32 | 5600 | 20.23 | 19.66 | 23.02 | 24.05 | 28.11 | 0 |
+| scale-032 | native | snapshot | 2 | 32 | 5600 | 16.52 | 16.35 | 18.18 | 19.15 | 20.92 | 0 |
+| scale-064 | wasm | snapshot | 2 | 64 | 11200 | 40.22 | 38.85 | 46.22 | 47.90 | 52.50 | 0 |
+| scale-064 | native | snapshot | 2 | 64 | 11200 | 33.09 | 32.52 | 36.57 | 37.60 | 42.92 | 0 |
+| scale-096 | wasm | snapshot | 2 | 96 | 16800 | 61.29 | 59.09 | 70.70 | 72.75 | 75.91 | 0 |
+| scale-096 | native | snapshot | 2 | 96 | 16800 | 50.14 | 49.33 | 55.48 | 57.38 | 64.94 | 0 |
+| scale-128 | wasm | snapshot | 2 | 128 | 22400 | 82.64 | 79.84 | 94.84 | 99.84 | 102.88 | 7 |
+| scale-128 | native | snapshot | 2 | 128 | 22400 | 68.45 | 67.24 | 76.29 | 79.80 | 85.94 | 0 |
+| scale-192 | wasm | snapshot | 2 | 192 | 33600 | 125.61 | 120.87 | 145.00 | 150.26 | 159.96 | 700 |
+| scale-192 | native | snapshot | 2 | 192 | 33600 | 103.65 | 100.98 | 115.55 | 118.98 | 128.40 | 416 |
+| ultra-64 | wasm | snapshot | 2 | 64 | 15744 | 224.44 | 225.48 | 339.29 | 356.20 | 366.02 | 700 |
+| ultra-64 | native | snapshot | 2 | 64 | 15744 | 173.77 | 168.84 | 251.14 | 264.80 | 278.86 | 700 |
+| ultra-64-conditions | wasm | snapshot | 2 | 64 | 15744 | 274.40 | 273.73 | 398.78 | 418.36 | 428.32 | 700 |
+| ultra-64-conditions | native | snapshot | 2 | 64 | 15744 | 209.77 | 205.52 | 288.34 | 301.85 | 312.31 | 700 |
+
+| Scenario | Host | Boundary | Run | Core mean ms | P50 ms | P95 ms | P99 ms | MAX ms | >100 ms count |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| dense-64 | native | command | 1 | 6.83 | 6.16 | 9.77 | 10.48 | 13.97 | 0 |
+| dense-64 | wasm | command | 1 | 10.69 | 9.32 | 14.80 | 16.87 | 22.20 | 0 |
+| eight-hubs | native | command | 1 | 1.09 | 1.01 | 1.53 | 1.73 | 3.38 | 0 |
+| eight-hubs | wasm | command | 1 | 1.75 | 1.59 | 2.37 | 2.77 | 3.06 | 0 |
+| eight-hubs-away | native | command | 1 | 1.06 | 0.98 | 1.44 | 1.62 | 1.71 | 0 |
+| eight-hubs-away | wasm | command | 1 | 1.74 | 1.57 | 2.40 | 2.80 | 2.92 | 0 |
+| five-hubs | native | command | 1 | 0.76 | 0.69 | 1.07 | 1.19 | 1.45 | 0 |
+| five-hubs | wasm | command | 1 | 1.27 | 1.12 | 1.88 | 2.07 | 7.47 | 0 |
+| small-world | native | command | 1 | 0.85 | 0.81 | 1.14 | 1.29 | 1.40 | 0 |
+| small-world | wasm | command | 1 | 1.39 | 1.31 | 1.91 | 2.15 | 2.33 | 0 |
+| small-world-away | native | command | 1 | 0.85 | 0.82 | 1.15 | 1.30 | 1.42 | 0 |
+| small-world-away | wasm | command | 1 | 1.39 | 1.32 | 1.90 | 2.18 | 2.34 | 0 |
+| dense-192 | native | command | 1 | 21.88 | 19.41 | 31.72 | 33.81 | 38.34 | 0 |
+| dense-192 | wasm | command | 1 | 34.04 | 29.72 | 47.67 | 54.02 | 58.25 | 0 |
+| gameplay-30 | native | command | 1 | 0.11 | 0.08 | 0.37 | 0.69 | 1.29 | 0 |
+| gameplay-30 | wasm | command | 1 | 0.20 | 0.15 | 0.69 | 1.31 | 2.56 | 0 |
+| gameplay-100 | native | command | 1 | 0.48 | 0.42 | 1.44 | 2.63 | 5.48 | 0 |
+| gameplay-100 | wasm | command | 1 | 0.91 | 0.71 | 2.89 | 4.79 | 8.97 | 0 |
+| gameplay-192 | native | command | 1 | 2.40 | 1.70 | 5.66 | 14.67 | 21.08 | 0 |
+| gameplay-192 | wasm | command | 1 | 4.44 | 3.25 | 10.05 | 24.91 | 35.89 | 0 |
+| scale-008 | native | command | 1 | 0.81 | 0.73 | 1.13 | 1.24 | 1.48 | 0 |
+| scale-008 | wasm | command | 1 | 1.27 | 1.11 | 1.72 | 2.00 | 2.11 | 0 |
+| scale-016 | native | command | 1 | 1.62 | 1.46 | 2.12 | 2.52 | 2.70 | 0 |
+| scale-016 | wasm | command | 1 | 2.58 | 2.26 | 3.56 | 4.12 | 4.84 | 0 |
+| scale-032 | native | command | 1 | 3.28 | 2.94 | 4.39 | 5.10 | 5.39 | 0 |
+| scale-032 | wasm | command | 1 | 5.24 | 4.57 | 7.27 | 8.32 | 8.82 | 0 |
+| scale-064 | native | command | 1 | 6.71 | 6.03 | 9.05 | 10.28 | 12.34 | 0 |
+| scale-064 | wasm | command | 1 | 10.70 | 9.29 | 16.01 | 16.91 | 24.15 | 0 |
+| scale-096 | native | command | 1 | 10.48 | 9.45 | 14.99 | 16.21 | 18.07 | 0 |
+| scale-096 | wasm | command | 1 | 16.12 | 14.00 | 22.91 | 25.63 | 28.79 | 0 |
+| scale-128 | native | command | 1 | 14.01 | 12.51 | 20.06 | 21.34 | 27.04 | 0 |
+| scale-128 | wasm | command | 1 | 22.13 | 19.22 | 32.72 | 34.94 | 46.36 | 0 |
+| scale-192 | native | command | 1 | 21.69 | 19.34 | 29.88 | 33.13 | 38.04 | 0 |
+| scale-192 | wasm | command | 1 | 33.97 | 29.57 | 49.65 | 53.68 | 55.70 | 0 |
+| ultra-64 | native | command | 1 | 50.25 | 41.41 | 115.68 | 123.96 | 128.80 | 116 |
+| ultra-64 | wasm | command | 1 | 84.04 | 75.55 | 188.08 | 203.57 | 211.81 | 234 |
+| ultra-64-conditions | native | command | 1 | 63.64 | 55.32 | 130.27 | 138.98 | 140.33 | 185 |
+| ultra-64-conditions | wasm | command | 1 | 108.35 | 101.12 | 212.49 | 227.61 | 241.10 | 355 |
+| dense-64 | wasm | command | 2 | 10.50 | 9.11 | 14.25 | 16.69 | 17.09 | 0 |
+| dense-64 | native | command | 2 | 6.63 | 5.90 | 8.95 | 10.10 | 10.30 | 0 |
+| eight-hubs | wasm | command | 2 | 1.77 | 1.59 | 2.56 | 2.81 | 4.42 | 0 |
+| eight-hubs | native | command | 2 | 1.06 | 0.98 | 1.43 | 1.61 | 1.76 | 0 |
+| eight-hubs-away | wasm | command | 2 | 1.76 | 1.59 | 2.38 | 2.75 | 6.68 | 0 |
+| eight-hubs-away | native | command | 2 | 1.06 | 0.98 | 1.47 | 1.60 | 1.70 | 0 |
+| five-hubs | wasm | command | 2 | 1.26 | 1.12 | 1.77 | 2.05 | 2.15 | 0 |
+| five-hubs | native | command | 2 | 0.76 | 0.70 | 1.06 | 1.19 | 1.30 | 0 |
+| small-world | wasm | command | 2 | 1.40 | 1.32 | 1.91 | 2.19 | 2.39 | 0 |
+| small-world | native | command | 2 | 0.85 | 0.82 | 1.14 | 1.28 | 1.35 | 0 |
+| small-world-away | wasm | command | 2 | 1.40 | 1.33 | 1.90 | 2.15 | 2.38 | 0 |
+| small-world-away | native | command | 2 | 0.84 | 0.81 | 1.14 | 1.28 | 1.37 | 0 |
+| dense-192 | wasm | command | 2 | 33.98 | 29.52 | 49.82 | 53.78 | 56.19 | 0 |
+| dense-192 | native | command | 2 | 21.85 | 19.43 | 30.30 | 33.65 | 35.39 | 0 |
+| gameplay-30 | wasm | command | 2 | 0.20 | 0.15 | 0.75 | 1.33 | 2.73 | 0 |
+| gameplay-30 | native | command | 2 | 0.11 | 0.08 | 0.38 | 0.69 | 1.30 | 0 |
+| gameplay-100 | wasm | command | 2 | 0.91 | 0.56 | 2.83 | 4.75 | 8.72 | 0 |
+| gameplay-100 | native | command | 2 | 0.48 | 0.42 | 1.49 | 2.66 | 4.84 | 0 |
+| gameplay-192 | wasm | command | 2 | 4.34 | 2.69 | 9.78 | 24.19 | 35.00 | 0 |
+| gameplay-192 | native | command | 2 | 2.40 | 2.05 | 5.53 | 14.64 | 20.92 | 0 |
+| scale-008 | wasm | command | 2 | 1.29 | 1.11 | 1.77 | 2.03 | 8.52 | 0 |
+| scale-008 | native | command | 2 | 0.80 | 0.72 | 1.08 | 1.21 | 1.25 | 0 |
+| scale-016 | wasm | command | 2 | 2.57 | 2.24 | 3.40 | 4.10 | 4.27 | 0 |
+| scale-016 | native | command | 2 | 1.61 | 1.44 | 2.17 | 2.45 | 2.61 | 0 |
+| scale-032 | wasm | command | 2 | 5.22 | 4.57 | 7.47 | 8.31 | 9.50 | 0 |
+| scale-032 | native | command | 2 | 3.26 | 2.89 | 4.75 | 5.00 | 6.80 | 0 |
+| scale-064 | wasm | command | 2 | 10.75 | 9.40 | 15.57 | 17.18 | 21.03 | 0 |
+| scale-064 | native | command | 2 | 6.70 | 5.97 | 9.13 | 10.26 | 11.82 | 0 |
+| scale-096 | wasm | command | 2 | 16.44 | 14.38 | 23.72 | 26.06 | 35.01 | 0 |
+| scale-096 | native | command | 2 | 10.25 | 9.15 | 13.58 | 15.85 | 18.26 | 0 |
+| scale-128 | wasm | command | 2 | 22.05 | 19.20 | 29.47 | 34.93 | 37.03 | 0 |
+| scale-128 | native | command | 2 | 14.05 | 12.55 | 19.68 | 21.50 | 25.60 | 0 |
+| scale-192 | wasm | command | 2 | 34.02 | 29.69 | 49.75 | 53.38 | 55.83 | 0 |
+| scale-192 | native | command | 2 | 21.75 | 19.36 | 29.02 | 33.37 | 35.24 | 0 |
+| ultra-64 | wasm | command | 2 | 83.58 | 75.62 | 186.26 | 202.18 | 219.16 | 234 |
+| ultra-64 | native | command | 2 | 50.25 | 41.77 | 115.73 | 124.38 | 128.57 | 116 |
+| ultra-64-conditions | wasm | command | 2 | 109.13 | 101.36 | 213.70 | 229.15 | 231.00 | 351 |
+| ultra-64-conditions | native | command | 2 | 63.58 | 55.21 | 130.19 | 138.84 | 145.75 | 174 |
+| dense-64 | native | snapshot | 1 | 7.09 | 6.35 | 9.33 | 10.82 | 12.14 | 0 |
+| dense-64 | wasm | snapshot | 1 | 11.09 | 9.75 | 15.02 | 17.63 | 20.25 | 0 |
+| eight-hubs | native | snapshot | 1 | 1.18 | 1.11 | 1.63 | 1.77 | 1.95 | 0 |
+| eight-hubs | wasm | snapshot | 1 | 1.91 | 1.77 | 2.72 | 2.98 | 3.13 | 0 |
+| eight-hubs-away | native | snapshot | 1 | 1.18 | 1.12 | 1.62 | 1.76 | 1.98 | 0 |
+| eight-hubs-away | wasm | snapshot | 1 | 1.90 | 1.75 | 2.70 | 2.97 | 3.47 | 0 |
+| five-hubs | native | snapshot | 1 | 0.86 | 0.81 | 1.21 | 1.31 | 1.60 | 0 |
+| five-hubs | wasm | snapshot | 1 | 1.38 | 1.26 | 1.90 | 2.19 | 2.44 | 0 |
+| small-world | native | snapshot | 1 | 0.96 | 0.93 | 1.27 | 1.42 | 1.65 | 0 |
+| small-world | wasm | snapshot | 1 | 1.52 | 1.46 | 2.06 | 2.31 | 3.80 | 0 |
+| small-world-away | native | snapshot | 1 | 0.96 | 0.92 | 1.27 | 1.44 | 5.36 | 0 |
+| small-world-away | wasm | snapshot | 1 | 1.51 | 1.47 | 2.09 | 2.33 | 2.50 | 0 |
+| dense-192 | native | snapshot | 1 | 21.95 | 19.64 | 28.92 | 33.49 | 37.64 | 0 |
+| dense-192 | wasm | snapshot | 1 | 34.25 | 29.81 | 50.98 | 54.12 | 56.67 | 0 |
+| gameplay-30 | native | snapshot | 1 | 0.15 | 0.11 | 0.43 | 0.81 | 1.47 | 0 |
+| gameplay-30 | wasm | snapshot | 1 | 0.26 | 0.20 | 0.90 | 1.45 | 2.67 | 0 |
+| gameplay-100 | native | snapshot | 1 | 0.65 | 0.54 | 2.22 | 2.90 | 5.00 | 0 |
+| gameplay-100 | wasm | snapshot | 1 | 1.15 | 0.87 | 3.41 | 5.27 | 9.12 | 0 |
+| gameplay-192 | native | snapshot | 1 | 2.83 | 2.05 | 5.88 | 14.87 | 21.20 | 0 |
+| gameplay-192 | wasm | snapshot | 1 | 4.91 | 4.68 | 10.88 | 24.45 | 36.41 | 0 |
+| scale-008 | native | snapshot | 1 | 0.85 | 0.78 | 1.16 | 1.31 | 2.02 | 0 |
+| scale-008 | wasm | snapshot | 1 | 1.35 | 1.19 | 1.82 | 2.15 | 2.30 | 0 |
+| scale-016 | native | snapshot | 1 | 1.75 | 1.58 | 2.47 | 2.62 | 3.13 | 0 |
+| scale-016 | wasm | snapshot | 1 | 2.74 | 2.40 | 3.71 | 4.29 | 4.58 | 0 |
+| scale-032 | native | snapshot | 1 | 3.53 | 3.16 | 5.01 | 5.37 | 5.95 | 0 |
+| scale-032 | wasm | snapshot | 1 | 5.57 | 4.90 | 7.45 | 8.76 | 9.92 | 0 |
+| scale-064 | native | snapshot | 1 | 7.09 | 6.36 | 9.91 | 10.76 | 11.14 | 0 |
+| scale-064 | wasm | snapshot | 1 | 11.12 | 9.67 | 16.09 | 17.35 | 18.69 | 0 |
+| scale-096 | native | snapshot | 1 | 10.81 | 9.69 | 15.14 | 16.59 | 19.64 | 0 |
+| scale-096 | wasm | snapshot | 1 | 16.67 | 14.54 | 23.47 | 26.37 | 29.43 | 0 |
+| scale-128 | native | snapshot | 1 | 14.35 | 12.80 | 18.87 | 22.05 | 23.08 | 0 |
+| scale-128 | wasm | snapshot | 1 | 22.63 | 19.85 | 30.16 | 35.45 | 36.09 | 0 |
+| scale-192 | native | snapshot | 1 | 22.07 | 19.77 | 29.80 | 33.65 | 38.51 | 0 |
+| scale-192 | wasm | snapshot | 1 | 34.24 | 29.73 | 45.26 | 54.50 | 56.31 | 0 |
+| ultra-64 | native | snapshot | 1 | 50.05 | 41.24 | 115.62 | 123.35 | 125.58 | 116 |
+| ultra-64 | wasm | snapshot | 1 | 83.29 | 76.03 | 185.16 | 199.56 | 203.78 | 235 |
+| ultra-64-conditions | native | snapshot | 1 | 63.51 | 54.94 | 130.29 | 138.26 | 143.95 | 168 |
+| ultra-64-conditions | wasm | snapshot | 1 | 109.18 | 101.28 | 214.24 | 228.96 | 233.34 | 354 |
+| dense-64 | wasm | snapshot | 2 | 11.09 | 9.69 | 14.86 | 17.45 | 17.76 | 0 |
+| dense-64 | native | snapshot | 2 | 7.10 | 6.38 | 10.06 | 10.64 | 11.64 | 0 |
+| eight-hubs | wasm | snapshot | 2 | 1.89 | 1.75 | 2.59 | 2.91 | 3.19 | 0 |
+| eight-hubs | native | snapshot | 2 | 1.20 | 1.10 | 1.64 | 1.80 | 9.56 | 0 |
+| eight-hubs-away | wasm | snapshot | 2 | 1.89 | 1.73 | 2.68 | 2.95 | 3.63 | 0 |
+| eight-hubs-away | native | snapshot | 2 | 1.18 | 1.11 | 1.62 | 1.75 | 2.03 | 0 |
+| five-hubs | wasm | snapshot | 2 | 1.37 | 1.25 | 1.95 | 2.15 | 2.24 | 0 |
+| five-hubs | native | snapshot | 2 | 0.87 | 0.81 | 1.20 | 1.32 | 3.24 | 0 |
+| small-world | wasm | snapshot | 2 | 1.54 | 1.49 | 2.12 | 2.36 | 2.63 | 0 |
+| small-world | native | snapshot | 2 | 0.95 | 0.93 | 1.27 | 1.44 | 1.58 | 0 |
+| small-world-away | wasm | snapshot | 2 | 1.52 | 1.46 | 2.10 | 2.32 | 2.47 | 0 |
+| small-world-away | native | snapshot | 2 | 0.95 | 0.92 | 1.27 | 1.40 | 1.56 | 0 |
+| dense-192 | wasm | snapshot | 2 | 34.45 | 29.99 | 45.32 | 54.87 | 58.11 | 0 |
+| dense-192 | native | snapshot | 2 | 22.16 | 19.81 | 32.11 | 33.63 | 40.87 | 0 |
+| gameplay-30 | wasm | snapshot | 2 | 0.27 | 0.19 | 0.81 | 1.51 | 2.66 | 0 |
+| gameplay-30 | native | snapshot | 2 | 0.15 | 0.11 | 0.44 | 0.84 | 1.45 | 0 |
+| gameplay-100 | wasm | snapshot | 2 | 1.15 | 0.76 | 3.17 | 5.09 | 9.33 | 0 |
+| gameplay-100 | native | snapshot | 2 | 0.66 | 0.46 | 2.52 | 2.92 | 5.30 | 0 |
+| gameplay-192 | wasm | snapshot | 2 | 4.91 | 3.02 | 10.71 | 25.06 | 35.89 | 0 |
+| gameplay-192 | native | snapshot | 2 | 2.83 | 1.83 | 5.83 | 14.80 | 21.73 | 0 |
+| scale-008 | wasm | snapshot | 2 | 1.35 | 1.18 | 1.89 | 2.11 | 2.41 | 0 |
+| scale-008 | native | snapshot | 2 | 0.86 | 0.78 | 1.19 | 1.29 | 1.44 | 0 |
+| scale-016 | wasm | snapshot | 2 | 2.73 | 2.41 | 3.77 | 4.30 | 4.82 | 0 |
+| scale-016 | native | snapshot | 2 | 1.75 | 1.58 | 2.40 | 2.63 | 2.75 | 0 |
+| scale-032 | wasm | snapshot | 2 | 5.54 | 4.91 | 7.62 | 8.53 | 9.70 | 0 |
+| scale-032 | native | snapshot | 2 | 3.56 | 3.22 | 4.85 | 5.42 | 6.41 | 0 |
+| scale-064 | wasm | snapshot | 2 | 11.06 | 9.69 | 14.95 | 17.23 | 19.10 | 0 |
+| scale-064 | native | snapshot | 2 | 7.09 | 6.37 | 10.06 | 10.74 | 11.54 | 0 |
+| scale-096 | wasm | snapshot | 2 | 16.72 | 14.57 | 22.99 | 26.34 | 27.86 | 0 |
+| scale-096 | native | snapshot | 2 | 10.73 | 9.59 | 15.26 | 16.36 | 20.32 | 0 |
+| scale-128 | wasm | snapshot | 2 | 22.42 | 19.61 | 29.39 | 35.41 | 38.40 | 0 |
+| scale-128 | native | snapshot | 2 | 14.46 | 12.88 | 20.84 | 22.27 | 30.10 | 0 |
+| scale-192 | wasm | snapshot | 2 | 34.29 | 29.96 | 46.50 | 54.88 | 56.62 | 0 |
+| scale-192 | native | snapshot | 2 | 22.01 | 19.70 | 30.76 | 33.89 | 36.99 | 0 |
+| ultra-64 | wasm | snapshot | 2 | 83.64 | 76.90 | 187.32 | 201.86 | 211.01 | 234 |
+| ultra-64 | native | snapshot | 2 | 50.11 | 41.41 | 116.20 | 123.81 | 133.04 | 116 |
+| ultra-64-conditions | wasm | snapshot | 2 | 109.34 | 101.25 | 214.60 | 229.17 | 230.84 | 355 |
+| ultra-64-conditions | native | snapshot | 2 | 63.75 | 54.92 | 130.61 | 139.26 | 147.37 | 187 |
+
+| Scenario | Host | Boundary | Run | Image read ms | WASM compile/admit ms | Native module load ms | Instance/restore ms | Process total ms |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| dense-64 | native | command | 1 | 0.00 | 0.00 | 1.06 | 27.92 | 10255.06 |
+| dense-64 | wasm | command | 1 | 0.73 | 2.04 | 0.00 | 63.05 | 15004.34 |
+| eight-hubs | native | command | 1 | 0.00 | 0.00 | 0.99 | 7.96 | 1867.84 |
+| eight-hubs | wasm | command | 1 | 1.22 | 2.09 | 0.00 | 25.36 | 2693.76 |
+| eight-hubs-away | native | command | 1 | 0.00 | 0.00 | 1.04 | 8.13 | 1824.66 |
+| eight-hubs-away | wasm | command | 1 | 1.10 | 2.06 | 0.00 | 25.39 | 2681.00 |
+| five-hubs | native | command | 1 | 0.00 | 0.00 | 0.99 | 6.14 | 1368.20 |
+| five-hubs | wasm | command | 1 | 1.13 | 2.05 | 0.00 | 21.00 | 2027.32 |
+| small-world | native | command | 1 | 0.00 | 0.00 | 1.01 | 6.45 | 1493.88 |
+| small-world | wasm | command | 1 | 1.29 | 2.06 | 0.00 | 22.33 | 2174.97 |
+| small-world-away | native | command | 1 | 0.00 | 0.00 | 0.95 | 6.18 | 1496.95 |
+| small-world-away | wasm | command | 1 | 1.32 | 1.99 | 0.00 | 22.06 | 2195.35 |
+| dense-192 | native | command | 1 | 0.00 | 0.00 | 1.06 | 82.78 | 32094.30 |
+| dense-192 | wasm | command | 1 | 2.45 | 2.11 | 0.00 | 161.87 | 47234.00 |
+| gameplay-30 | native | command | 1 | 0.00 | 0.00 | 0.93 | 6.60 | 606.19 |
+| gameplay-30 | wasm | command | 1 | 1.20 | 2.02 | 0.00 | 21.61 | 764.81 |
+| gameplay-100 | native | command | 1 | 0.00 | 0.00 | 0.96 | 21.72 | 2122.32 |
+| gameplay-100 | wasm | command | 1 | 0.68 | 2.17 | 0.00 | 51.68 | 2742.85 |
+| gameplay-192 | native | command | 1 | 0.00 | 0.00 | 1.23 | 76.61 | 8691.51 |
+| gameplay-192 | wasm | command | 1 | 2.37 | 2.04 | 0.00 | 157.02 | 11353.36 |
+| scale-008 | native | command | 1 | 0.00 | 0.00 | 0.94 | 3.70 | 1354.45 |
+| scale-008 | wasm | command | 1 | 1.26 | 2.05 | 0.00 | 16.38 | 1948.80 |
+| scale-016 | native | command | 1 | 0.00 | 0.00 | 1.34 | 6.65 | 2559.07 |
+| scale-016 | wasm | command | 1 | 0.66 | 2.09 | 0.00 | 22.78 | 3771.20 |
+| scale-032 | native | command | 1 | 0.00 | 0.00 | 0.96 | 13.30 | 5032.94 |
+| scale-032 | wasm | command | 1 | 1.06 | 2.00 | 0.00 | 34.94 | 7564.01 |
+| scale-064 | native | command | 1 | 0.00 | 0.00 | 1.00 | 26.39 | 10260.73 |
+| scale-064 | wasm | command | 1 | 0.68 | 2.06 | 0.00 | 58.36 | 14957.59 |
+| scale-096 | native | command | 1 | 0.00 | 0.00 | 1.01 | 39.86 | 15769.07 |
+| scale-096 | wasm | command | 1 | 2.54 | 2.09 | 0.00 | 83.65 | 22479.04 |
+| scale-128 | native | command | 1 | 0.00 | 0.00 | 1.11 | 58.52 | 20722.68 |
+| scale-128 | wasm | command | 1 | 0.77 | 2.19 | 0.00 | 107.75 | 30711.80 |
+| scale-192 | native | command | 1 | 0.00 | 0.00 | 1.08 | 81.08 | 32016.33 |
+| scale-192 | wasm | command | 1 | 2.83 | 2.06 | 0.00 | 161.14 | 47268.83 |
+| ultra-64 | native | command | 1 | 0.00 | 0.00 | 1.03 | 70.19 | 83248.95 |
+| ultra-64 | wasm | command | 1 | 2.72 | 4.03 | 0.00 | 138.50 | 125507.03 |
+| ultra-64-conditions | native | command | 1 | 0.00 | 0.00 | 1.11 | 84.11 | 98129.69 |
+| ultra-64-conditions | wasm | command | 1 | 4.62 | 2.14 | 0.00 | 165.27 | 151798.16 |
+| dense-64 | wasm | command | 2 | 0.69 | 2.06 | 0.00 | 57.23 | 14712.71 |
+| dense-64 | native | command | 2 | 0.00 | 0.00 | 1.07 | 26.46 | 10015.28 |
+| eight-hubs | wasm | command | 2 | 1.12 | 2.03 | 0.00 | 24.98 | 2731.21 |
+| eight-hubs | native | command | 2 | 0.00 | 0.00 | 0.95 | 7.98 | 1830.31 |
+| eight-hubs-away | wasm | command | 2 | 1.13 | 2.37 | 0.00 | 24.89 | 2702.38 |
+| eight-hubs-away | native | command | 2 | 0.00 | 0.00 | 0.93 | 7.83 | 1823.28 |
+| five-hubs | wasm | command | 2 | 1.07 | 2.04 | 0.00 | 21.01 | 2011.65 |
+| five-hubs | native | command | 2 | 0.00 | 0.00 | 0.90 | 6.03 | 1372.53 |
+| small-world | wasm | command | 2 | 1.11 | 2.06 | 0.00 | 22.05 | 2195.58 |
+| small-world | native | command | 2 | 0.00 | 0.00 | 0.96 | 6.21 | 1485.76 |
+| small-world-away | wasm | command | 2 | 1.11 | 2.07 | 0.00 | 23.79 | 2215.38 |
+| small-world-away | native | command | 2 | 0.00 | 0.00 | 1.05 | 6.39 | 1485.97 |
+| dense-192 | wasm | command | 2 | 2.63 | 2.04 | 0.00 | 161.55 | 47315.11 |
+| dense-192 | native | command | 2 | 0.00 | 0.00 | 1.21 | 80.47 | 32094.97 |
+| gameplay-30 | wasm | command | 2 | 1.14 | 2.13 | 0.00 | 22.02 | 789.91 |
+| gameplay-30 | native | command | 2 | 0.00 | 0.00 | 0.99 | 6.30 | 621.29 |
+| gameplay-100 | wasm | command | 2 | 0.67 | 2.09 | 0.00 | 52.07 | 2720.35 |
+| gameplay-100 | native | command | 2 | 0.00 | 0.00 | 1.05 | 22.10 | 2123.15 |
+| gameplay-192 | wasm | command | 2 | 2.49 | 2.16 | 0.00 | 157.63 | 11239.30 |
+| gameplay-192 | native | command | 2 | 0.00 | 0.00 | 1.02 | 79.52 | 8653.69 |
+| scale-008 | wasm | command | 2 | 1.37 | 2.14 | 0.00 | 16.52 | 1957.75 |
+| scale-008 | native | command | 2 | 0.00 | 0.00 | 0.94 | 3.63 | 1344.27 |
+| scale-016 | wasm | command | 2 | 0.67 | 1.98 | 0.00 | 22.28 | 3750.94 |
+| scale-016 | native | command | 2 | 0.00 | 0.00 | 0.97 | 6.88 | 2561.57 |
+| scale-032 | wasm | command | 2 | 1.08 | 2.16 | 0.00 | 34.72 | 7580.38 |
+| scale-032 | native | command | 2 | 0.00 | 0.00 | 0.97 | 13.05 | 5047.62 |
+| scale-064 | wasm | command | 2 | 0.81 | 2.08 | 0.00 | 58.59 | 14952.62 |
+| scale-064 | native | command | 2 | 0.00 | 0.00 | 1.06 | 26.36 | 10143.25 |
+| scale-096 | wasm | command | 2 | 2.80 | 2.05 | 0.00 | 84.06 | 22839.90 |
+| scale-096 | native | command | 2 | 0.00 | 0.00 | 1.01 | 40.26 | 15399.92 |
+| scale-128 | wasm | command | 2 | 0.87 | 2.12 | 0.00 | 106.91 | 30596.69 |
+| scale-128 | native | command | 2 | 0.00 | 0.00 | 1.00 | 52.26 | 20954.85 |
+| scale-192 | wasm | command | 2 | 2.20 | 2.21 | 0.00 | 161.87 | 47152.63 |
+| scale-192 | native | command | 2 | 0.00 | 0.00 | 1.07 | 78.41 | 31928.60 |
+| ultra-64 | wasm | command | 2 | 6.02 | 2.14 | 0.00 | 141.77 | 124364.98 |
+| ultra-64 | native | command | 2 | 0.00 | 0.00 | 1.03 | 69.96 | 83025.70 |
+| ultra-64-conditions | wasm | command | 2 | 5.40 | 2.15 | 0.00 | 164.56 | 152933.00 |
+| ultra-64-conditions | native | command | 2 | 0.00 | 0.00 | 1.11 | 85.49 | 98204.24 |
+| dense-64 | native | snapshot | 1 | 0.00 | 0.00 | 0.98 | 26.57 | 75419.26 |
+| dense-64 | wasm | snapshot | 1 | 0.74 | 2.18 | 0.00 | 58.11 | 83177.99 |
+| eight-hubs | native | snapshot | 1 | 0.00 | 0.00 | 1.04 | 8.23 | 15036.61 |
+| eight-hubs | wasm | snapshot | 1 | 1.21 | 2.01 | 0.00 | 25.42 | 16634.33 |
+| eight-hubs-away | native | snapshot | 1 | 0.00 | 0.00 | 0.94 | 8.00 | 14987.80 |
+| eight-hubs-away | wasm | snapshot | 1 | 1.22 | 2.04 | 0.00 | 24.90 | 16418.71 |
+| five-hubs | native | snapshot | 1 | 0.00 | 0.00 | 0.90 | 6.05 | 11299.43 |
+| five-hubs | wasm | snapshot | 1 | 1.09 | 2.05 | 0.00 | 20.86 | 12456.08 |
+| small-world | native | snapshot | 1 | 0.00 | 0.00 | 0.98 | 6.38 | 12154.80 |
+| small-world | wasm | snapshot | 1 | 1.18 | 2.05 | 0.00 | 21.70 | 13222.31 |
+| small-world-away | native | snapshot | 1 | 0.00 | 0.00 | 0.96 | 6.36 | 12042.66 |
+| small-world-away | wasm | snapshot | 1 | 1.15 | 2.04 | 0.00 | 21.95 | 13207.21 |
+| dense-192 | native | snapshot | 1 | 0.00 | 0.00 | 1.11 | 80.32 | 229517.85 |
+| dense-192 | wasm | snapshot | 1 | 2.49 | 2.09 | 0.00 | 162.38 | 255276.97 |
+| gameplay-30 | native | snapshot | 1 | 0.00 | 0.00 | 1.05 | 6.43 | 16203.48 |
+| gameplay-30 | wasm | snapshot | 1 | 1.30 | 2.51 | 0.00 | 22.32 | 16982.37 |
+| gameplay-100 | native | snapshot | 1 | 0.00 | 0.00 | 1.01 | 21.73 | 60608.30 |
+| gameplay-100 | wasm | snapshot | 1 | 0.85 | 2.12 | 0.00 | 51.73 | 63776.69 |
+| gameplay-192 | native | snapshot | 1 | 0.00 | 0.00 | 1.13 | 75.56 | 234593.84 |
+| gameplay-192 | wasm | snapshot | 1 | 3.67 | 2.64 | 0.00 | 157.04 | 249368.63 |
+| scale-008 | native | snapshot | 1 | 0.00 | 0.00 | 1.01 | 3.64 | 9260.32 |
+| scale-008 | wasm | snapshot | 1 | 1.11 | 2.17 | 0.00 | 16.84 | 10325.36 |
+| scale-016 | native | snapshot | 1 | 0.00 | 0.00 | 1.46 | 6.83 | 18499.35 |
+| scale-016 | wasm | snapshot | 1 | 1.17 | 2.26 | 0.00 | 23.13 | 20608.51 |
+| scale-032 | native | snapshot | 1 | 0.00 | 0.00 | 1.02 | 13.28 | 37300.87 |
+| scale-032 | wasm | snapshot | 1 | 1.29 | 2.00 | 0.00 | 35.11 | 41221.83 |
+| scale-064 | native | snapshot | 1 | 0.00 | 0.00 | 1.07 | 26.70 | 75712.48 |
+| scale-064 | wasm | snapshot | 1 | 0.75 | 2.08 | 0.00 | 58.57 | 83669.48 |
+| scale-096 | native | snapshot | 1 | 0.00 | 0.00 | 1.04 | 40.99 | 114832.78 |
+| scale-096 | wasm | snapshot | 1 | 2.85 | 2.45 | 0.00 | 83.40 | 125604.52 |
+| scale-128 | native | snapshot | 1 | 0.00 | 0.00 | 0.99 | 56.04 | 154685.82 |
+| scale-128 | wasm | snapshot | 1 | 0.74 | 2.04 | 0.00 | 108.12 | 168741.69 |
+| scale-192 | native | snapshot | 1 | 0.00 | 0.00 | 1.02 | 80.49 | 230791.12 |
+| scale-192 | wasm | snapshot | 1 | 2.41 | 2.17 | 0.00 | 163.33 | 253775.23 |
+| ultra-64 | native | snapshot | 1 | 0.00 | 0.00 | 1.12 | 70.69 | 374960.09 |
+| ultra-64 | wasm | snapshot | 1 | 5.88 | 2.13 | 0.00 | 139.38 | 429040.41 |
+| ultra-64-conditions | native | snapshot | 1 | 0.00 | 0.00 | 1.96 | 85.40 | 450400.13 |
+| ultra-64-conditions | wasm | snapshot | 1 | 1.00 | 3.64 | 0.00 | 162.00 | 521572.15 |
+| dense-64 | wasm | snapshot | 2 | 0.74 | 2.17 | 0.00 | 56.95 | 83267.96 |
+| dense-64 | native | snapshot | 2 | 0.00 | 0.00 | 1.76 | 26.33 | 75506.09 |
+| eight-hubs | wasm | snapshot | 2 | 1.17 | 1.97 | 0.00 | 24.62 | 16312.69 |
+| eight-hubs | native | snapshot | 2 | 0.00 | 0.00 | 0.96 | 8.21 | 14969.19 |
+| eight-hubs-away | wasm | snapshot | 2 | 1.15 | 2.06 | 0.00 | 24.87 | 16449.02 |
+| eight-hubs-away | native | snapshot | 2 | 0.00 | 0.00 | 1.00 | 7.64 | 14805.28 |
+| five-hubs | wasm | snapshot | 2 | 1.31 | 2.07 | 0.00 | 21.28 | 12333.25 |
+| five-hubs | native | snapshot | 2 | 0.00 | 0.00 | 1.01 | 6.08 | 11431.35 |
+| small-world | wasm | snapshot | 2 | 1.20 | 2.03 | 0.00 | 22.64 | 13321.78 |
+| small-world | native | snapshot | 2 | 0.00 | 0.00 | 0.95 | 6.27 | 12165.08 |
+| small-world-away | wasm | snapshot | 2 | 1.08 | 1.98 | 0.00 | 21.64 | 13297.21 |
+| small-world-away | native | snapshot | 2 | 0.00 | 0.00 | 0.93 | 6.29 | 11949.70 |
+| dense-192 | wasm | snapshot | 2 | 2.39 | 2.11 | 0.00 | 162.34 | 253390.49 |
+| dense-192 | native | snapshot | 2 | 0.00 | 0.00 | 1.06 | 79.29 | 229512.55 |
+| gameplay-30 | wasm | snapshot | 2 | 1.13 | 2.05 | 0.00 | 21.92 | 17029.12 |
+| gameplay-30 | native | snapshot | 2 | 0.00 | 0.00 | 0.98 | 6.34 | 16048.42 |
+| gameplay-100 | wasm | snapshot | 2 | 0.67 | 2.03 | 0.00 | 51.24 | 63836.43 |
+| gameplay-100 | native | snapshot | 2 | 0.00 | 0.00 | 1.04 | 22.12 | 60639.13 |
+| gameplay-192 | wasm | snapshot | 2 | 2.46 | 2.12 | 0.00 | 155.99 | 248426.97 |
+| gameplay-192 | native | snapshot | 2 | 0.00 | 0.00 | 1.04 | 75.19 | 235573.58 |
+| scale-008 | wasm | snapshot | 2 | 1.19 | 2.09 | 0.00 | 16.04 | 10237.79 |
+| scale-008 | native | snapshot | 2 | 0.00 | 0.00 | 0.95 | 3.75 | 9317.89 |
+| scale-016 | wasm | snapshot | 2 | 0.68 | 2.03 | 0.00 | 22.35 | 20483.81 |
+| scale-016 | native | snapshot | 2 | 0.00 | 0.00 | 1.34 | 6.82 | 18833.74 |
+| scale-032 | wasm | snapshot | 2 | 1.26 | 2.35 | 0.00 | 35.02 | 41417.53 |
+| scale-032 | native | snapshot | 2 | 0.00 | 0.00 | 1.03 | 13.11 | 37625.90 |
+| scale-064 | wasm | snapshot | 2 | 0.85 | 2.11 | 0.00 | 57.87 | 83320.18 |
+| scale-064 | native | snapshot | 2 | 0.00 | 0.00 | 1.04 | 26.24 | 75153.91 |
+| scale-096 | wasm | snapshot | 2 | 2.40 | 2.18 | 0.00 | 83.60 | 125471.06 |
+| scale-096 | native | snapshot | 2 | 0.00 | 0.00 | 1.07 | 39.25 | 114193.96 |
+| scale-128 | wasm | snapshot | 2 | 0.81 | 2.04 | 0.00 | 107.11 | 168986.42 |
+| scale-128 | native | snapshot | 2 | 0.00 | 0.00 | 1.07 | 51.94 | 152628.97 |
+| scale-192 | wasm | snapshot | 2 | 2.43 | 2.11 | 0.00 | 160.85 | 252459.69 |
+| scale-192 | native | snapshot | 2 | 0.00 | 0.00 | 1.12 | 79.41 | 229746.31 |
+| ultra-64 | wasm | snapshot | 2 | 2.22 | 3.36 | 0.00 | 137.69 | 429430.03 |
+| ultra-64 | native | snapshot | 2 | 0.00 | 0.00 | 1.31 | 71.56 | 374340.46 |
+| ultra-64-conditions | wasm | snapshot | 2 | 1.01 | 3.51 | 0.00 | 164.84 | 520639.63 |
+| ultra-64-conditions | native | snapshot | 2 | 0.00 | 0.00 | 1.96 | 84.09 | 452917.36 |
+
+Source: 30acf90ef448e39debd231471639a59b1029e17c; input hash: 07cb6d4fd91464b67e147fac285454bf814c4a844d3cf0dc399ec9915cd70a11; raw results and frozen bundle: `.out/engine/benchmark/`.
+
+
+## Historická měření
+
+# Výkon enginu
+
+Historické časy v milisekundách na macOS arm64 / Apple M3 Max. Nižší čas znamená rychlejší příkaz.
+
+**C++ v18 → v20, měření 17. 11. 2026**
+
+Průměr celého příkazu včetně native volání a dekódování odpovědi; aritmetický průměr dvou samostatných běhů pro každou verzi. Snapshot, IPC a render do něj nevstupují. První v20 je stav před stabilním členstvím Boardů a dávkovou údržbou agendy.
+
+| Scénář | v18 (ms) | První v20 (ms) | v20 (ms) |
+|---|---:|---:|---:|
+| small-world | 1.4049 | 1.2405 | 1.1046 |
+| gameplay-30 | 0.3380 | 0.1614 | 0.1501 |
+| gameplay-100 | 1.4797 | 0.9040 | 0.7102 |
+| gameplay-192 | 6.1982 | 4.5690 | 3.5337 |
+| ultra-64 | 109.9494 | 71.8618 | 66.4786 |
+| ultra-64-conditions | 129.5550 | 86.2001 | 81.2492 |
+| scale-008 | 0.1013 | 0.0496 | 0.0439 |
+| scale-016 | 0.2076 | 0.0933 | 0.0844 |
+| scale-032 | 0.4257 | 0.1837 | 0.1661 |
+| scale-064 | 0.8983 | 0.3846 | 0.3519 |
+| scale-100 | 1.6493 | 0.6267 | 0.5899 |
+| scale-150 | 2.4251 | 1.0241 | 0.9204 |
+| scale-192 | 3.4009 | 1.2835 | 1.2185 |
+| spaces-064-due-1000ms | 1.4930 | 0.6138 | 0.4739 |
+| spaces-064-due-500ms | 1.8042 | 0.8434 | 0.6105 |
+| spaces-064-due-200ms | 2.7614 | 1.5665 | 0.9825 |
+| spaces-064-due-100ms | 4.2895 | 2.7397 | 1.4497 |
+| spaces-008-due-100ms | 0.5102 | 0.2952 | 0.1680 |
+| spaces-192-due-100ms | 13.7799 | 9.4301 | 5.0246 |
+
+Pořadí běhů každého scénáře: v18 / první v20 / v20 / v20 / první v20 / v18. Běžné světy, scale a density: 350 warmup + 700 měřených kroků, Node 26.13.1. Ultra: 20 + 100, Node 26.13.0. Časy patří přijaté v20 před normalizací přenosu na SKB2.
+
+**Zachovaná zhoršení proti první v20 (ms)**
+
+Rozdíl průměrů dvou per-process statistik; kladný rozdíl znamená pomalejší výsledek. MAX je pozorované maximum.
+
+| Scénář | Hranice | Statistika | Rozdíl (ms) |
+|---|---|---|---:|
+| gameplay-30 | whole | MAX | +0.0087 |
+| gameplay-100 | core | MAX | +0.3025 |
+| gameplay-100 | whole | MAX | +0.8139 |
+| scale-016 | whole | P95 | +0.0918 |
+| scale-032 | core | P95 | +0.0021 |
+| scale-032 | whole | P95 | +0.1312 |
+| scale-192 | core | P50 | +0.0068 |
+| scale-192 | whole | P95 | +0.4600 |
+| spaces-064-due-500ms | whole | P50 | +0.0026 |
+| spaces-064-due-200ms | core | P50 | +0.4489 |
+| spaces-064-due-200ms | whole | P50 | +0.4481 |
+| spaces-064-due-100ms | core | MAX | +1.4543 |
+| spaces-064-due-100ms | whole | MAX | +0.1097 |
+
+**Růst času při 24× větším světě**
+
+8 → 192 Boardů, 864 → 20 736 Itemů. Násobky whole mean:
+
+| Série | v18 | První v20 | v20 |
+|---|---:|---:|---:|
+| Homogenní populace | 33.581× | 25.894× | 27.755× |
+| Přidané timery splatné každý tick | 27.007× | 31.949× | 29.909× |
+
+**Počty celých příkazů nad 100 ms, součet dvou běhů**
+
+| Scénář | v18 | První v20 | v20 |
+|---|---:|---:|---:|
+| ultra-64 | 88 | 67 | 55 |
+| ultra-64-conditions | 134 | 68 | 60 |
+
+**Původní srovnání C++ V1 / Rust / TS**
+
+Samostatné starší měřicí okno, whole mean / P95 v ms. Rozsahy jsou ze dvou nativních procesů; TS má jeden běh pro každý svět. Každý proces měl 350 warmup + 700 měřených kroků.
+
+| World | C++ index V1 | Native Rust | TS |
 | --- | ---: | ---: | ---: |
-| dense-64 | 0 | 458970 | 152661 |
-| dense-192 | 0 | 612077 | 321506 |
-| small-world | 0 | 74207 | 90523 |
-
-Release-WASM diagnostic profiles have matching world/State/work/cohorts. Weighted sampled transaction time was 111.393371 s before and 128.270546 s after; after includes 24.886744 s in disjoint checkpoint clone/drop owners (19.40%), 28.247404 s in hash-named leaf classifications (22.02%, including HashMap operations), and 5.071421 s in full Job validation (3.95%). Unchanged owners also grew; one profile pair is not an unprofiled latency comparison or attribution to a particular patch. The Job guard has no separately emitted frame.
-
-Evidence:
-
-- Completed matrix: `.out/engine-rust/validation-matched/2026-11-08T22-45-34.258Z/`; source-reference hash `6152da7dd910f61af042b41447e4f0d29e935c2f759d555ac4084d205467de5c`.
-- Source, native, shadow and prepare receipts: `.out/engine-rust/ts-port-round2/validation/`; source/execution reviews `.out/rust-review/ts-port-round2-review.json` and `ts-port-round2-execution-review.json`.
-- Before prepared: `.out/engine-rust/ts-port-round2/performance-before/.out/engine-rust/benchmark/2026-11-08T22-24-19.051Z/`; after prepared: `.out/engine-rust/benchmark/2026-11-08T22-25-00.161Z/`.
-- Independent prepared closure: `.out/rust-review/ts-port-round2-prepared-binding.json` and its complete-input supplement.
-- Job-guard diagnostic source/execution/raw archive: `.out/engine-rust/ts-port-round2/job-proof-probe/`; actual counts `execution/analysis.json`. The instrumented module is separate from every timing package.
-- Before/after profiles: `.out/engine-rust/profile/2026-11-08T22-31-29Z-dense-192-rust/` and `2026-11-08T22-26-02Z-dense-192-rust/`; independent paired audit `.out/rust-review/ts-port-round2-profile-comparison.json`.
-
-### core-07: contiguous Counter writes in heavy worlds
-
-Commit `81cd4df0486d015c36b662fefc201078c6c3a780`, integrated as `1fce01e3c2086e6705488f44f874327ae62b1b58`, continues the original fixed audit. `applyCounterChangesFx` replaces the single-leaf publication owner. The Outcome table collects only contiguous resolved Counter leaves, prepares every live value in order and lazily copies the global Item array once for that run. It pins the completed array before the next non-Counter operation. Each effective leaf retains its own clamp, revision and nested fact; both origin guards, held blocking, later rollback, first ID+UID occurrence and immutable predecessor snapshots remain intact. No Counter delta aggregation or cross-attempt batching occurs.
-
-This slice was measured against `50a0d23b8389e6402825762be25b2dc3507196ed`, using exact formatted nine-path patch `40e69785e619e305ccad1e8b16b95075172317631d1defc37167010633b84dd5`. The audit baseline remains `815f144ff5168690ef10435a42ea2d0b02ff5427`. All execution used Windows Obsidian, Node 26.13.0 / npm 12.2.2 / argc 1.24.0, high-performance power plan.
-
-The unchanged canonical TypeScript benchmark runner executed dense-64 (11,200 Items), dense-192 (33,600 Items) and the sparse-view small-world-away control. Each case ran in a fresh unprofiled minified Node child, in before → candidate → candidate → before order. Twelve children each executed 350 warmup and 700 measured committed 100 ms steps: 12,600 steps total, 8,400 timed, and 1,400 observations per source/case. Percentiles are pooled nearest rank; budget overruns mean strictly above 100 ms. Timed core transactions include fixed-step replay, validation and committed-event projection; admission/warmup, Worker projection/transport, renderer and native application behavior are outside that timer.
-
-| Scenario | Before mean | After mean | Mean change | Change | P95 before → after | P99 before → after | Steps >100ms before → after /1400 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| dense-64 | 61.872 | 49.788 | -12.084 | -19.53% | 140.379 → 114.663 | 208.361 → 169.956 | 208 → 109 |
-| dense-192 | 295.159 | 243.574 | -51.585 | -17.48% | 641.225 → 554.591 | 939.111 → 812.773 | 1290 → 1219 |
-| small-world-away | 1.168 | 1.123 | -0.046 | -3.90% | 4.476 → 4.491 | 7.538 → 6.816 | 0 → 0 |
-
-The heavy-world gains are material absolute reductions: about 12.1 ms per dense-64 step and 51.6 ms per dense-192 step. They repeat across sources: dense-64 process means 61.453/62.291→49.997/49.578 ms; dense-192 294.807/295.510→242.833/244.315 ms. Baseline/candidate process-mean spreads were 0.839/0.419 ms and 0.703/1.482 ms respectively, substantially below those mean reductions. The cheap control's P95 increased by 0.015 ms; its candidate process means differed by 5.15%, so its small mean decrease is not a broad speedup claim. The product's heavy-world absolute-latency priority is retained.
-
-This does not close the 100 ms budget problem: dense-64 still exceeds it in 7.79% of measured steps and has P95 114.663 ms. Dense-192 still averages 243.574 ms and exceeds 100 ms in 87.07% of steps. Its remaining filtering, lookup, schedule, Job and other core work was not removed by this slice. Only these three unchanged canonical cases were timed; the full eight-case matrix was not rerun.
-
-All prepared-input/world hashes, final State hashes, work totals and every 14-block population/Job/work/selected-Space cadence record matched across all sources and repeats. Every actual emitted bundle and all 315 bound inputs per build were verified against baseline Git objects and the candidate manifest; only the Counter owner replacement and two Outcome modules differed in executed source. Full patches before/after each pass were exact. The canonical timing runner does not retain complete State and ordered events after every step; that is not claimed as its proof.
-
-Separate temporary diagnostics produced 56 focused case/mode outputs across four passes, checking complete table Runtime/effects, explicit clamp/fact values, revision entropy, old snapshots and ordinary per-leaf dispatch equivalence. They cover indexed/indexless execution, conflicting duplicate ID+UID standalone compatibility, missing/no-op Counters, a successful prefix followed by a held block, Counter→Time→Counter pinning, and both distinct missing-origin guards. Malformed duplicate inputs were not admitted-world fixtures. Existing OutcomeSettlement success and rollback scenarios were extended for immutable predecessors, exact four nested Counter effects, per-effective-leaf deterministic revisions and a multi-Counter prefix before a later block; no new permanent scenario was added.
-
-A separate unminified baseline dense-192 CPU profile exposed 29.667 s self-time in the single Counter publication owner within 279.308 s of whole-child samples, including admission and warmup. It motivated the cut; profiling perturbs execution and its denominator is not the exact core timer. Profile timings were excluded from the A/B table.
-
-Windows format/lint, 22 focused tests in 9 files, 408 affected tests in 141 files, all four TypeScript configurations, Dependency Cruiser and whitespace checks passed. The formatter changed only layout in three files, rebound to the exact patch above; lint emitted no warnings. Independent source, validation/method and complete raw-evidence reviews found no P1/P2 findings. The affected run emitted nonfatal React act/shortcut warnings. Native application/renderer smoke and release validation were not performed.
-
-The three logical production owners add 43 TypeScript lines; the old single Counter module is removed. Accepted audit production source is now +4 net lines relative to the original baseline. The minified standalone Node runner grew 325,059→325,453 bytes (+394, 0.12%); it is not a production Worker or WASM bundle. The benefit here is fewer whole-world array traversals/allocations and dispatches. Three effective consecutive Counter leaves copy N references once instead of three times; at 33,600 Items this avoids 67,200 reference copies for that qualifying run, without claiming measured heap bytes.
-
-Raw results, executed artifacts, source/semantic receipts and pooled comparison remain under `.out/wasm-volume-audit/work/.out/core07/`. Independent reviews and archived exact methods remain under `.out/wasm-volume-audit/`.
-
-## Rust checkpoint sharing and live Job reuse
-
-This Mac comparison isolates the Rust changes committed as `9b3d1dab83eb00e4ea6961ecac77e76fc145dde3`. The common TypeScript reference is `1fce01e3c2086e6705488f44f874327ae62b1b58`, including core-07 Counter batching and the current activation message. Rust before includes the preceding validation changes and the same activation cleanup. Both prepared packages bind 773 inputs and use byte-identical case inputs and the same TS kernel body.
-
-The ordered Item and Job arrays share storage across checkpoints and copy only when a mutation needs unique storage. The Counter path checks applicability and prepares its value, revision and fact before detaching; consecutive Counter writes already share the Rust draft. Job validation checks whole-array identity before proving that the ordered owner IDs and definition UIDs still match. It keeps the full check when the proof fails. Tick reuses the first live Job for completion and keeps TypeScript's readiness semantics for duplicate IDs. Portable State and atomic rollback, including gameplay RNG, are preserved.
-
-Unprofiled production Node 26.13.0 on Apple M3 Max, arm64, on AC power. All six opposite-order triplets were accepted on the first attempt. Each of the 18 fresh timing processes ran 350 warmup and 700 measured steps: 1,400 samples per case/backend. Percentiles are pooled nearest rank. Each accepted triplet had two quiet-start observations and no observed qualifying foreign process; the longest gap between ambient samples inside a triplet was 15.009 seconds. Sampling does not establish machine exclusivity.
-
-| Scenario | TS core mean (ms) | Rust before (ms) | Rust after (ms) | Rust mean change | Rust core P95 before → after (ms) | Rust steps >100 ms before → after |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| dense-64 | 24.314 | 16.596 | 15.511 | −6.54% | 37.175 → 35.328 | 0 → 0 / 1,400 |
-| dense-192 | 131.844 | 92.245 | 84.419 | −8.48% | 212.295 → 197.939 | 390 → 327 / 1,400 |
-| small-world | 5.450 | 2.944 | 2.832 | −3.81% | 5.256 → 4.983 | 0 → 0 / 1,400 |
-
-Rust after improved in both orders in every world. The two core means for Rust before → after were 16.554/16.638 → 15.573/15.449 ms in dense-64, 92.488/92.002 → 84.740/84.098 ms in dense-192, and 2.942/2.946 → 2.837/2.826 ms in small-world. Dense-192 saved 7.826 ms per step versus Rust before and 47.425 ms versus TS. Its mean improved in all fourteen matched work cohorts in each repeat. The budget is still missed in 327/1,400 steps (23.36%); after P99 is 305.004 ms and the maximum is 550.508 ms.
-
-| Scenario | TS snapshot mean (ms) | Rust before (ms) | Rust after (ms) |
-| --- | ---: | ---: | ---: |
-| dense-64 | 43.784 | 29.089 | 27.986 |
-| dense-192 | 191.471 | 133.100 | 124.796 |
-| small-world | 8.589 | 5.112 | 5.011 |
-
-The complete snapshot path includes State projection, JSON serialization and parsing. Dense-192 still exceeds 100 ms on that path in 848/1,400 after steps (60.57%). This is a release-WASM Node harness comparison of the core operation and snapshot path. Production Worker, browser and rendering latency are outside both timers.
-
-Strict Clippy and 52 native tests passed. Both release WASM builds passed 577 shadow operations and 18 raw restore cases against the frozen TS source, plus direct WASM smoke of the current activation message. The three coupled preflights compared the after package with TS for all 3,150 steps, including State, sequence and ordered events. All timing children matched the world, final State, work totals and fourteen work cohorts per case.
-
-The separate release-WASM dense-192 CPU profile attributed 0.005 s to the named checkpoint clone frame, versus 12.454 s in the preceding diagnostic with matching workload and final State. Checkpoint drop still accounted for 7.963 s, and generic `Rc::make_mut` had 7.771 s of sampled self-time. The named clone is no longer a visible hotspot; detachment still has a cost. These profiles are from different source cuts. The generic frame cannot assign costs to a specific type or count allocations, and the profile is outside the timing comparison.
-
-Evidence:
-
-- Completed matrix and pooled samples: `.out/engine-rust/validation-matched/2026-11-08T23-57-51.901Z/`; source-reference hash `80f305b3cfdcf465f8a5181a93ad1be7a480099f2a806fc824e078bacf5af3bf`.
-- Before and after prepared packages: `.out/engine-rust/benchmark/2026-11-08T23-49-38.653Z/` and `2026-11-08T23-55-25.354Z/`. Source and validation receipts: `.out/engine-rust/cow-work/`; independent bindings and review: `.out/rust-review/composed-cow-2357-execution-binding.json` and `cow-composed-review.json`.
-- Profile: `.out/engine-rust/profile/2026-11-08T23-57-51Z-dense-192-rust/`. Profile and activation evidence review: `.out/rust-review/cow-profile-and-activation-review.json`.
-
-## Rust live Material slot trial
-
-This isolated trial starts from `54e327cd30d76313210ccffd7e18d9bf4dd69b22`. After validating the whole disjoint cohort, payment resolves the first live Item once and passes its ordinal through forced retirement to Space cleanup. Cancelling root work preserves the Item order in the fork. Space checks the expected ID at that slot before retiring it. The next material resolves again in the live draft. In the exercised three-material payment this removes six ordered prefix scans. The shared retirement path also reuses the slot for Remove and Replace.
-
-Strict Clippy and 53 native tests passed on both versions, including a paid start with a material that owns a Job and the exact order of its receipts. A direct payment plan exercises late `MaterialRetired` after the first material destroys the Inventory containing the next. It preserves the committed checkpoint, receipts and next gameplay draw while consuming one provisional identity. This is a payment-level fixture because authored material selection stays within one Space. Candidate release WASM passed 577 differential operations against TS at the same source cut.
-
-Unprofiled release WASM ran on the same Apple M3 Max on AC, in Node 26.13.0. Four opposite-order pairs were accepted from four attempts. Each fresh process used 350 warmup and 700 measured steps, giving 1,400 samples per case and version. Both builds used identical frozen kernel, map and case input bytes. World, final State, work and all fourteen cohorts matched. No qualifying foreign load was observed in the timed pairs, with a maximum ambient observation gap of 15.007 s.
-
-| Scenario | Rust core mean before → after (ms) | Mean change | Core P95 (ms) | Core P99 (ms) | Core steps >100 ms | Snapshot mean (ms) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| dense-64 | 15.166 → 15.010 | −1.03% | 34.372 → 33.647 | 58.403 → 59.465 | 0 → 0 / 1,400 | 27.467 → 27.268 |
-| dense-192 | 81.725 → 80.378 | −1.65% | 190.442 → 188.872 | 296.022 → 290.705 | 308 → 292 / 1,400 | 121.533 → 120.264 |
-
-Dense-192 saved 1.096 and 1.598 ms per step in the two orders. Its heaviest cohort saved about 1.1 ms in each order. Measured step 675 took 235.64/235.46 → 236.93/237.69 ms in the two pairs. The 521.86 ms candidate maximum occurred at step 343 in the first pair. That same step improved from 475.24 to 460.50 ms in the reverse pair. Dense-64 P99 worsened in both orders. The candidate remains isolated because the small absolute gains and mixed tail results do not justify changing the shared retirement path.
-
-Raw samples, receipts and pooled analysis are in `.out/engine-rust/material-slot-trial/matched/2026-11-09T02-08-16.025Z/`. The paired summary SHA-256 is `2dd0e58e65bc4cad3f3584a552fd443161e973e412c767a54b14b339cb1f4a0f`. The isolated source patch, payment proof and validation logs are in `.out/engine-rust/material-slot-trial/`.
-
-## Rust Interval owner slot trial
-
-Both releases were prepared at `8fcfb00b9e172fe78d9c28fc732fd13a44a2671c` with identical kernel, map and case input bytes. The candidate reuses an available live `ItemPopulation` with unique IDs. It also carries a confirmed single removal through accepted drafts so a frozen Interval owner slot can be repaired by position. An appended successor with a frozen ID, a duplicate layout, Inventory cleanup or an unproved change retains the complete lookup.
-
-Separate count probes ran 350 warmup and 700 observed steps per world. Every original shifted lookup had a one-slot displacement and none could reuse a prepared population. The candidate still reused zero prepared populations in these two worlds. Its reductions came from the exact removal proof. The focused native scenario also exercised a prepared population.
-
-| Scenario | Whole Item array passes before → after | Item visits in those passes before → after | Stale lookups repaired |
-| --- | ---: | ---: | ---: |
-| dense-64 | 5,725 → 704 | 64,120,000 → 7,884,800 | 5,021 / 5,025 |
-| dense-192 | 11,631 → 704 | 390,801,600 → 23,654,400 | 10,927 / 10,931 |
-
-Strict Clippy and 53 native tests passed, including blocked and accepted Replace, a shifted later owner, ordered committed receipts and the successor's next-step pulse. The release candidate matched 577 TS shadow operations. In the separate coupled count run, every one of 2,100 steps matched full State, sequence and ordered events against the frozen TS source. The timing processes matched world, final State, work totals and all fourteen work cohorts.
-
-Unprofiled release WASM ran on Apple M3 Max on AC power with Node 26.13.0. The accepted before/after and after/before pairs each used fresh processes with 350 warmup and 700 measured steps. There are 1,400 pooled observations per version and case. Three whole pairs were excluded for observed foreign Node or TypeScript work. The largest gap between ambient observations in accepted pairs was 17.194 seconds.
-
-| Scenario | Core mean before → after (ms) | Core P95 (ms) | Core P99 (ms) | Core steps >100 ms | Snapshot mean (ms) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| dense-64 | 15.343 → 13.768 | 34.993 → 27.678 | 61.394 → 44.455 | 0 → 0 / 1,400 | 27.657 → 26.239 |
-| dense-192 | 90.970 → 79.718 | 225.379 → 163.731 | 371.609 → 223.055 | 364 → 313 / 1,400 | 132.914 → 123.936 |
-
-Dense-192 mean gains were 15.730 and 6.774 ms in the two accepted orders. Budget overruns were 181 → 122 and 183 → 191 per 700 steps. The same three expensive ordinals picked from the previous runs improved in both orders.
-
-| Logical step | First pair before → after (ms) | Reverse pair before → after (ms) | Full Item passes before → after |
-| --- | ---: | ---: | ---: |
-| dense-64 #693 | 86.52 → 50.22 | 87.80 → 49.16 | 127 → 1 |
-| dense-192 #343 | 656.97 → 234.59 | 489.37 → 327.06 | 253 → 1 |
-| dense-192 #676 | 543.42 → 287.23 | 446.82 → 239.48 | 232 → 1 |
-| dense-192 #693 | 560.35 → 269.86 | 473.84 → 244.94 | 253 → 1 |
-| dense-192 #76 | 136.58 → 150.73 | 153.72 → 228.00 | 1 → 1 |
-
-The candidate stays isolated. Six dense-192 steps above 100 ms in both baseline runs were slower in both paired candidate runs. Five of those six steps, including #76, had no stale-slot repair. Step #232 slowed by 13.57 and 10.62 ms despite avoiding seven scans. The paired results establish the regressions for these samples while leaving their cause unresolved.
-
-Raw timings and the paired summary are in `.out/engine-rust/interval-slot-trial/matched/2026-11-09T07-53-02.583Z/`. The summary SHA-256 is `3633e6e27b5a4ef6500e9ad92a3fc470620524ae547b62f0f728a6a40bac2a77`. Both count probes, artifact bindings, validation logs and the isolated patch are in `.out/engine-rust/interval-slot-trial/`.
-
-## Rust Interval stability confirmation
-
-The exact candidate above was accepted as `fe5f8ffe94f2c14d36ef2b6cc3cc840bfa3c6556` after two independent controls for the expensive-step regressions and a new ordinary timing pair. All three used the two frozen WASM packages and byte-identical dense-192 input from the first trial.
-
-The first control advanced two original and two candidate engines in separate fresh Node processes. Each step ran serially in a rotating set of 24 orders. The two existing WASM clock calls also sampled CPU time on the executing thread. State, sequence and ordered events matched by exact Applied byte digest at every one of 1,050 steps. The final State hash matched the original timings. Five ambient observations caught foreign code, so this diagnostic is considered separately from the ordinary wall-time benchmark.
-
-The two-copy control's pooled core wall mean was 90.506 → 74.329 ms, P95 was 209.676 → 141.974 ms, and steps above 100 ms fell from 381 to 257 per 1,400 observations. Among the 175 logical steps above 100 ms in both originals, zero had both candidates consume more CPU than both originals by more than the larger of 3 ms and the two originals' difference at that step. None of the six previously flagged steps slowed in both candidate copies.
-
-The fresh ordinary reverse pair ran the candidate then the original in separate unmodified benchmark processes. It used 350 warmup and 700 measured steps per process and excluded one whole attempt for a concurrent TypeScript check.
-
-| Boundary | Rust core mean before → after (ms) | Core P95 (ms) | Core P99 (ms) | Core steps >100 ms |
-| --- | ---: | ---: | ---: | ---: |
-| dense-192 reverse confirmation | 91.396 → 79.633 | 212.144 → 153.524 | 331.682 → 217.094 | 203 → 153 / 700 |
-
-Ordinary step 76 improved from 173.63 to 148.76 ms and #693 from 561.56 to 337.22 ms. Step 388 was slower in that pair at 110.12 → 132.65 ms. A separate normal-prefix control used the original harness through 350 warmup and 400 measured steps in each of four fresh processes, in candidate/original/original/candidate order. The two original #388 wall samples were 106.55 and 101.49 ms. The two candidate samples were 100.25 and 111.96 ms. Each candidate reduced mean thread CPU across steps 375–400. All 34 captured logical steps matched the Applied digests of the first control and none was above both CPU controls by the same margin in both candidates.
-
-Strict Clippy, 53 native tests and 577 differential operations passed again with the exact patch over TS commit `57bb7028a1a52245271cf2f498fa531870d86d8f`. Its release WASM hash was `6b25d42b683def396efdd782c7796fc77532b2da35c553159e8fa6e95dec504f`, identical to the timed artifact.
-
-Raw data and summaries are under `.out/engine-rust/interval-slot-trial/lockstep-runs/2026-11-09T08-35-44.075Z-dense-192/`, `reverse-confirmation/2026-11-09T08-46-19.747Z/`, and `prefix-watch/2026-11-09T09-03-19.402Z/` in the same trial directory.
-
-## Rust WASM SIMD Replace occupancy trial
-
-An isolated dense-192 profile attributed 3.330 s of 76.611 sampled transaction seconds to the exact replacement-cell occupancy scan. Finding the owner took 1.251 ms in the same profile. The scan tests Space instance keys of 27–29 bytes in this input. The release scalar build uses byte-by-byte `memcmp`.
-
-The candidate keeps the ordered Item scan and exact position check. For equal-length Space keys of 16–32 bytes it compares the first and last 16 bytes with WASM SIMD. Those windows cover the entire key, and the safe slice loads use the existing string bytes. Other lengths and native Rust use the original equality. The release disassembly confirms `v128.load`, `v128.xor`, and `v128.any_true` in this predicate. The toolchain also emitted vector instructions elsewhere in the module, so the timings measure the entire SIMD build.
-
-Both releases were frozen at `9b2584efd9c39bd4f7af95694911df9a666892da` with identical prepared inputs, TS kernel, source map and Node glue. The only source delta was the occupancy predicate and its helper. The scalar WASM SHA-256 was `6b25d42b683def396efdd782c7796fc77532b2da35c553159e8fa6e95dec504f` and the SIMD WASM SHA-256 was `8a6868af09f6425a4eb4dcabc6878ae40cb627b04e9fd536d4c9467fd329b733`. A separate smoke loaded both artifacts in one Node Worker and matched the exact Applied bytes for 100 steps, with 319 Item removals and 319 spawns. World, final State, work and all fourteen cohorts matched in every timed run.
-
-On Apple M3 Max with AC power and Node 26.13.0, each fresh process ran the frozen kernel in one Worker with 350 warmup steps and 700 timed steps. Both variant orders qualified, giving 1,400 observations per case and variant. One dense-192 pair was excluded for an observed foreign TypeScript check. The largest interval between ambient observations inside a qualified pair was 15.007 s. Core includes the occupancy reads, and complete snapshot timing also covers projection, serialization and parsing.
-
-| Scenario | Core mean scalar → SIMD (ms) | Core P95 (ms) | Core P99 (ms) | Core steps >100 ms | Snapshot mean (ms) | Snapshot P95 (ms) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| dense-64 | 13.522 → 12.657 | 27.348 → 23.874 | 43.477 → 36.498 | 0 → 0 / 1,400 | 25.796 → 24.840 | 39.936 → 36.665 |
-| dense-192 | 73.481 → 66.978 | 139.855 → 120.820 | 194.033 → 164.958 | 257 → 159 / 1,400 | 114.961 → 107.596 | 184.294 → 162.387 |
-
-Dense-192 core overruns fell from 109 to 75 and from 148 to 84 in the two orders. Of the 99 logical steps above 100 ms in both scalar runs, 70 were faster in both SIMD runs and three were slower in both. Step 543 was the sole repeated slowdown greater than both 3 ms and the spread between its two scalar readings, at +3.72 and +3.90 ms. Previously watched step 76 was mixed and #388 was faster in both orders.
-
-| Dense-192 logical step | Scalar first, scalar → SIMD (ms) | SIMD first, scalar → SIMD (ms) |
-| --- | ---: | ---: |
-| #343 | 228.38 → 166.66 | 215.70 → 164.96 |
-| #676 | 265.03 → 203.43 | 322.94 → 218.67 |
-| #693 | 255.92 → 200.89 | 282.28 → 216.79 |
-
-The parity gate reran after `fca1c56dfebce39223bab534bb356f4c72eca20a` added the material consumption owner to both engines. The integrated scalar release passed strict Clippy and 53 native tests. Both scalar and SIMD releases matched 577 TS differential operations each on that source. The SIMD change is isolated in the trial worktree and its measured speedup is specific to the ARM64 host above.
-
-Raw timing receipts, bindings, ambient samples and the paired summary are under `.out/engine-rust/simd-trial/matched/2026-11-09T09-29-57.516Z/`. The summary SHA-256 is `98a2998e774029b6e9d220a28df52734aa1c980c45c1d4f72fd8a6f11c214fbb`. The source patch, profile attribution, same-Worker smoke and updated parity logs are under `.out/engine-rust/simd-trial/`.
-
-## Rust Replace common-pass trial
-
-The candidate finds the first exact owner and tests the replacement cell in a single ordered Item traversal. It excludes only the retired ordinal and compares coordinates before Space IDs. When the owner has no Inventory, Space cleanup reuses that ordinal and emits the same terminal snapshot without an empty subtree walk. Inventory owners still check the live cell after recursive cleanup. Root Job cancellation, replacement admission, fact order and draft adoption keep their existing boundaries.
-
-Both releases were frozen at `3c5c8b69bceb0b2870d914298207b5c3b464db2e`. The inputs, TS kernel, map and Node glue were byte-identical. The original and candidate WASM SHA-256 hashes were `b3bb851088c5123c07a52d7097af97ad0101045c1a3054d6afb271a93d716886` and `f2aaf50eabc9602a487dcd0e517f2c16127c063a408f5ce49fc09fa6c187bb43`. Strict Clippy and 54 native tests passed. The focused regression checks claimants before and after the retired slot and confirms that a blocked Replace preserves the original Item, paid Job and facts. The exact candidate matched 577 TS shadow operations and all 2,100 coupled dense steps, comparing State, sequence and ordered events in one Worker per scenario. Review also identified a pre-existing difference for artificially aliased Item IDs. Scalar Rust retires the first occurrence and TS removes all occurrences of that ID. The ordinary Worker admits unique identities and supplies fresh identity entropy. The trial preserves the scalar behavior on those artificial inputs.
-
-All four unprofiled pairs qualified on Apple M3 Max on AC power with Node 26.13.0. Each fresh process ran one Worker with 350 warmup steps and 700 measured steps. Both variants produced the same World, final State, work and fourteen work cohorts. The longest gap between ambient observations in a qualified pair was 15.005 s. Each pooled row contains 1,400 observations per variant.
-
-| Scenario | Core mean original → candidate (ms) | Core P95 (ms) | Core P99 (ms) | Core steps >100 ms | Snapshot mean (ms) | Snapshot P95 (ms) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| dense-64 | 14.230 → 13.604 | 28.518 → 25.021 | 46.338 → 35.851 | 0 → 0 / 1,400 | 26.921 → 26.330 | 41.810 → 38.073 |
-| dense-192 | 71.848 → 75.971 | 138.712 → 135.288 | 188.081 → 172.007 | 244 → 255 / 1,400 | 112.750 → 119.895 | 183.397 → 180.947 |
-
-The 86 dense-192 ordinals were fixed before timing. They were above 100 ms in five earlier scalar wall-time runs and both copies of a separate thread-CPU control. The exact input, final State and fourteen work cohorts match the historical reference. A newly below-budget step starts at or above 100 ms in its paired original and falls strictly below 100 ms in the candidate.
-
-| Dense-192 order | Core P95 original → candidate (ms) | Core steps >100 ms | Watched steps <100 ms | Newly <100 ms | Newly ≥100 ms |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Original first | 153.807 → 128.642 | 157 → 110 / 700 | 0 → 8 / 86 | 8 | 0 |
-| Candidate first | 125.275 → 138.342 | 87 → 145 / 700 | 4 → 3 / 86 | 2 | 3 |
-
-Two of the 86, #328 and #329, crossed below 100 ms in both orders. Three candidate steps were below 100 ms in both runs, including #14, which already passed in the second original. Across the 86, 26 steps were faster in both orders and 14 were slower in both. Step #505 slowed by 20.09 and 24.17 ms. Step #506, outside the 86, went from below 100 ms to above it in both orders.
-
-| Dense-192 logical step | Original first, original → candidate (ms) | Candidate first, original → candidate (ms) |
-| --- | ---: | ---: |
-| #343 | 233.19 → 159.01 | 203.99 → 181.00 |
-| #676 | 325.31 → 226.09 | 241.05 → 235.01 |
-| #693 | 243.49 → 210.59 | 243.70 → 213.48 |
-
-The candidate remains isolated. The peak savings repeated, while the dense-192 P95 and budget-overrun improvements changed direction with the order. The pooled dense-192 mean and overrun count increased.
-
-Raw receipts, bindings and the 86 paired step readings are in `.out/engine-rust/replace-fused-trial/matched/2026-11-09T10-24-53.520Z/`. The paired summary SHA-256 is `22c00c4496f672bccaae6dfa60d2ddf9d08b1c3b3ba5bd9749716da7119614d4`. The exact patch, native and differential logs, and coupled parity receipts are under `.out/engine-rust/replace-fused-trial/`.
-
-## TypeScript Item-array copies at due Interval pulses
-
-Counter-only Interval sequences can keep the Item array private across due pulses. Each pulse resolves its Counter leaves before applying them in order. An ordinary Outcome receives the current immutable draft, and the next write copies that array before changing it.
-
-Obsidian ran four fresh minified Node 26.13.0 processes in before → candidate → candidate → before order. Each process used 350 warmup and 350 measured steps on dense-192 with 33,600 Items and the existing Space buckets. The baseline was `3c5c8b69bceb0b2870d914298207b5c3b464db2e`. The integrated production patch matches the measured patch with SHA-256 `31fd23dc85374dc7a6b65849e2fec9721db90e5e8ad15d1b79aeabad083b5136`.
-
-| Mean (ms) | P95 (ms) | P99 (ms) | Maximum (ms) | Steps over 100 ms |
-| ---: | ---: | ---: | ---: | ---: |
-| 231.30 → 208.69 | 483.32 → 461.84 | 693.16 → 640.03 | 1083.18 → 970.76 | 614 → 579 / 700 |
-
-Of 318 ordinals that exceeded 100 ms in at least one run, both candidate samples beat both baseline samples at 168 and trailed both at eight. Step 326 went from 952–985 to 844–858 ms. Step 325 went from 430–435 to 460–465 ms in clean runs and improved in the separately instrumented pair. Adoption follows the repeated aggregate and tail gains across the synthetic runs.
-
-A separate 100-step replay matched persisted State, transition sequence and the ordering of all 57,699 events. Item-array copies in the Interval phase fell from 21,534 to 10,452. Raw receipts and diagnostic results are in `.out/interval-pulse-copies/`.
-
-## TypeScript Job index reuse after renewal
-
-When a completed Job's Outcome retains the exact detached Job references in order, Tick removes the completed ID from its lookup and adds the appended Jobs. A structural change still rebuilds the lookup.
-
-Obsidian ran two baseline and two candidate processes in before → candidate → candidate → before order on dense-192 with the existing Space buckets and 33,600 Items. Each minified Node 26.13.0 run used 350 warmup and 350 measured steps. Baseline `2e559caa5e1995376407d333422a8a244ef7221b` and candidate patch SHA-256 `4d750b9f907ab6f18f45cb23f81ea2494828726a5b9fa78e20d4ec5d58999f3f` matched cadence, work and final persisted State.
-
-| Mean (ms) | P50 (ms) | P95 (ms) | P99 (ms) | Maximum (ms) | Steps over 100 ms |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 204.66 → 198.77 | 166.33 → 172.00 | 458.56 → 441.38 | 629.14 → 619.70 | 950.61 → 955.24 | 579 → 566 / 700 |
-
-Both candidate process means were below both baseline means. Of 309 ordinals that exceeded 100 ms in at least one process, both candidate samples beat both baseline samples on 81 and trailed both on 37.
-
-A separate 100-step replay matched persisted State, transition sequence and all 57,699 ordered events. The candidate lookup matched a full rebuild by exact Job reference after 1,208 completion attempts, including 1,208 renewals. Raw receipts and per-step results are under `.out/job-renewal-current/`.
-
-## Rust Replace common-pass adoption
-
-The adopted Rust path finds the Item to remove and checks the replacement footprint in the same Space pass. Replace with Inventory keeps its existing cleanup path. The rollback regression covers a blocked footprint on either side of the old Item and preserves the paid Job, State, and facts.
-
-On Apple M3 Max with Node 26.13.0, four isolated dense-192 copies ran the original and candidate in balanced ABBA/BAAB blocks. One Worker executed at a time. Each copy warmed up for 350 steps and timed the same 700 steps. The table pools two copies per variant. This is Worker-thread CPU time on a shared desktop host, with one observed development Node process at 71.1% CPU during the run.
-
-| Worker CPU mean (ms) | P95 (ms) | P99 (ms) | Steps over 100 ms |
-| ---: | ---: | ---: | ---: |
-| 76.607 → 72.200 | 145.582 → 132.492 | 206.206 → 178.152 | 290 → 224 / 1,400 |
-
-Mean CPU fell by 5.75%, including 5.59% when the original ran first and 5.90% when the candidate ran first. Of 700 logical steps, 461 were faster by the mean of their two readings. Of the 86 previously tracked expensive steps, 12 newly finished below 100 ms in both candidate copies.
-
-All four copies matched on all 1,050 outputs including warmup. The exact measured candidate also matched TypeScript State, transition sequence and ordered facts on 1,050 dense-64 and 1,050 dense-192 steps using the TypeScript inputs from `39bbcf7c0`. Those inputs are unchanged at `ce67904ca`, where the same WASM also passed the 577-operation differential suite. Native Rust validation passed 54 tests and strict Clippy.
-
-The CPU summary and raw rows are in `.out/engine-rust/replace-fused-trial/reversal/cpu-full-2026-11-09T11-07-09Z/`. The summary SHA-256 is `bc668bd522856fac0e47bd276f65ed9ab0a8af7022454ec6d7d1e5ccfac30881`. The adoption receipts are in `.out/engine-rust/replace-fused-trial/adoption-2026-11-09T11-17-07Z/`.
-
-## TypeScript Core-06 material payment and retirement
-
-The first material payment reuses the Item already found during cohort validation. Later payments read the live draft. Forced retirement handles owned Job cleanup, Inventory destruction and terminal Item facts in one operation.
-
-Obsidian ran three baseline and three candidate processes in before → candidate → candidate → before → before → candidate order on dense-192 with existing Space buckets, 33,600 Items and Job renewal. Each minified Node 26.13.0 process used 350 warmup and 350 measured steps. The baseline was `53ae31ab1a44de6b3fcc5ce26445d5dce8d04076`. The candidate patch SHA-256 is `c4d784bc5b71f1177782c90f3b385aeacc4dbbb71c153635213ec8644bc6fc86`. All runs matched cadence, work and final persisted State.
-
-| Mean (ms) | P50 (ms) | P95 (ms) | P99 (ms) | Maximum (ms) | Steps over 100 ms |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 195.95 → 193.42 | 165.86 → 163.98 | 434.10 → 435.12 | 604.61 → 586.52 | 943.58 → 941.39 | 840 → 847 / 1050 |
-
-Candidate mean latency was lower in each of the three paired comparisons. Of 316 ordinals exceeding 100 ms in at least one process, all candidate samples beat all baseline samples on 30 and trailed all on 10.
-
-A separate 100-step replay matched persisted State, transition sequence and all 57,699 ordered events, including 482 consumption events with exact source and owner identities. A focused case also matched the committed order of Job start, paid Job abort, Item removal and material consumption. Raw receipts and per-step results are under `.out/core06-current/`.
-
-## Rust WASM SIMD with scalar fallback
-
-The same Rust source builds separate scalar and `simd128` variants for Node and web. The opted-in Worker validates a small SIMD module, loads the SIMD artifact when supported, and retries with scalar WASM if SIMD initialization fails. The regular TypeScript build omits both artifacts. Chromium Worker smoke exercised all three enabled paths with matching Applied bytes and also verified the disabled build.
-
-The benchmark compares SIMD against the adopted Replace common pass on Apple M3 Max with Node 26.13.0. Four isolated copies ran serially in balanced ABBA/BAAB blocks, with 350 warmup and 700 measured steps per copy. The table pools two copies per variant. The host was shared and ambient samples caught concurrent TypeScript checks.
-
-| Scenario | Worker CPU mean (ms) | CPU P95 (ms) | CPU steps over 100 ms | Snapshot wall mean (ms) |
-| --- | ---: | ---: | ---: | ---: |
-| dense-64 | 13.015 → 12.939 | 23.770 → 23.805 | 0 → 0 / 1,400 | 24.932 → 24.812 |
-| dense-192 | 67.856 → 67.720 | 123.232 → 124.192 | 171 → 167 / 1,400 | 106.880 → 106.772 |
-
-Performance was effectively unchanged over the adopted common pass. Dense-192 mean CPU fell by 0.69% in the scalar-first blocks and rose by 0.25% in the SIMD-first blocks.
-
-All four copies matched exact Applied bytes at every step, including warmup, across both workloads. The workload inputs match the earlier full TypeScript parity replay byte for byte. Both exact WASM variants also passed the 577-operation differential suite independently against TypeScript at `297ea9a8f` after the material payment and Item retirement changes. This comparison covers performance on Apple Silicon.
-
-Raw rows are in `.out/engine-rust/simd-integration/cpu-2026-11-09T11-30-27Z-dense-64/` and `cpu-2026-11-09T11-30-27Z-dense-192/` in the same directory. The `simd-cpu-summary.json` SHA-256 is `feccce18eae00663182ba627f7b5f517a38a0471b1d21a8d0917b01652c7d20f`. Worker smoke receipts are under `.out/playwright/simd-integration/`.
-
-## TypeScript S1 private array across single Counter pulses
-
-Single unconditional Counter pulses keep the Item array private across owners. A general Outcome pins the latest draft before reading it. Later writes copy a pinned array before changing it.
-
-Obsidian ran fresh minified Node 26.13.0 processes with 350 warmup and 700 measured ticks each. The 192-Space inputs used the existing buckets and 33,600 Items. Fused-192 used baseline → candidate → candidate → baseline, then baseline → candidate. Dense-192 used candidate → baseline → baseline → candidate to control the workload with its ordinary Intervals. Baseline `8d8ddfe5cac07e0c0ecc9c28aed22f8ce5b9c0da` includes Item-copy reduction, Job renewal and narrow Core-06. The candidate patch SHA-256 is `930d3f92960a528507dade6e2af8d5bdbc2398cd27d9226b01ab8a1e7ff0b436`.
-
-| Case | Samples per source | Mean (ms) | P50 (ms) | P95 (ms) | P99 (ms) | Max (ms) | Steps over 100 ms |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| fused-192 | 2,100 | 201.63 → 196.11 | 166.41 → 161.83 | 460.22 → 463.16 | 713.13 → 709.15 | 1153.40 → 1112.25 | 1713 → 1670 |
-| dense-192 | 1,400 | 198.92 → 199.90 | 165.37 → 164.31 | 466.77 → 463.00 | 695.67 → 705.58 | 1130.65 → 1096.37 | 1132 → 1136 |
-
-| Case | Step 535 baseline (ms) | Step 535 candidate (ms) | Steps 534–535 baseline (ms) | Steps 534–535 candidate (ms) |
-| --- | ---: | ---: | ---: | ---: |
-| fused-192 | 150.8, 192.3, 202.6 | 147.1, 198.1, 150.2 | 425.4, 399.3, 416.9 | 377.8, 418.7, 380.7 |
-| dense-192 | 200.1, 198.2 | 171.1, 207.5 | 434.5, 419.3 | 459.1, 461.8 |
-
-Fused-192 process means were 204.6, 197.5, 202.7 ms before and 194.0, 199.0, 195.3 ms with the candidate. Of 616 ordinals exceeding 100 ms in at least one sample, all candidate samples beat all baselines on 89 and trailed all on 17. All timing runs matched the corresponding world, final persisted State, cadence and work.
-
-The separate 100-tick fused-192 replay matched persisted State, transition sequence and all 48,085 ordered events. It counted 10,604 pulses through the changed single-Counter path and 21,057 → 10,457 scheduler-owned Item-array copies.
-The separate 100-tick dense-192 replay matched persisted State, transition sequence and all 57,699 ordered events. It counted 0 pulses through the changed single-Counter path and 10,452 → 10,452 scheduler-owned Item-array copies.
-
-The focused mixed-pulse case verified that a general Outcome saw earlier fused writes in stable owner order. The later fused write preserved the frozen snapshot used by that Outcome.
-
-Raw timings, per-step results, source bindings and proof archives are under `.out/s1-current/`.
-
-## Rust single Replace Interval without a savepoint
-
-The adopted path handles a single unconditional Replace with no owned Inventory after proving its first live slot. It prepares the successor, terminal snapshot and placement before changing the unpublished Tick draft. The focused Interval tests cover an aborted paid Job on success and an intact paid Job on placement refusal. Both paths preserve phase, identity issuance and receipt order.
-
-A separate SIMD copy probe counted actual Item vector copies at the retirement write, using the strong owner count immediately before `Rc::make_mut`. Across 700 measured steps, dense-64 made 4,746 → 0 copies and dense-192 made 10,122 → 0. The candidate eliminated 53,155,200 and 340,099,200 Item reference copies respectively. Pulse and write counts matched on every step.
-
-On Apple M3 Max with Node 26.13.0, each of four fresh Node processes ran one Worker that replayed 350 warmup and 700 measured steps per workload. The serial per-step ABBA/BAAB schedule used the current SIMD Rust release and an uninstrumented candidate with the same build flags. The table pools two copies per variant. Ambient sampling recorded concurrent Node and TypeScript work on the shared host.
-
-| Scenario | Core CPU mean (ms) | CPU P95 (ms) | CPU readings over 100 ms | Core wall P95 (ms) |
-| --- | ---: | ---: | ---: | ---: |
-| dense-64 | 13.592 → 13.379 | 26.225 → 25.332 | 0 → 0 / 1,400 | 26.308 → 25.586 |
-| dense-192 | 74.895 → 73.684 | 136.487 → 132.884 | 244 → 226 / 1,400 | 137.852 → 133.971 |
-
-Dense-192 mean CPU improved by 2.32% with the baseline first and 0.97% with the candidate first. CPU P95 was 138.968 → 125.538 ms and 134.562 → 139.838 ms respectively. The same five logical steps moved from at least 100 ms in both baseline CPU copies to below 100 ms in both candidate copies. Four are in the historical 86-step cohort. Six crossed by core wall time. All dense-64 steps already fit the budget. On the 58 dense-192 steps with at least 64 eligible pulses, mean CPU fell from 115.298 to 106.972 ms and 53 steps improved.
-
-All four timing copies and both count probes matched exact Applied bytes at every step. The exact candidate matched TypeScript State, sequence and ordered events over 2,100 coupled dense steps at `8fe5af34f`. Both release variants passed 577 differential operations again at `e9b925fbb`. The single-Counter branch changed in `be8fe7ca7` requires exactly one due timer. In both byte-identical dense inputs the only eligible Counter timers have a sibling due on every visit. The independent source review, strict Clippy and 55 native tests passed.
-
-The measured patch and receipts are under `.out/engine-rust/interval-leaf-replace-trial/`. The patch SHA-256 is `443744f2de972da634a457935b18e896740804b7de412a74098ce59733b3ccf4`. The `cpu-summary.json` SHA-256 is `940b06d8778285038ec3a44d162c9635d3486ece94dc7603c37e794bdc001d47`. Raw per-step rows, copy receipts and current TS binding are in the same directory.
-
-## Rust WASM returns to a single scalar build
-
-The post-Replace comparison used the committed Rust source with and without `simd128`, identical dense inputs, and Node 26.13.0 on Apple M3 Max. Two copies per variant each ran 350 warmup and 700 measured steps, balanced in both orders. All 2,100 step outputs matched.
-
-| Scenario | Mean CPU scalar → SIMD (ms) | CPU P95 (ms) | Snapshot wall mean (ms) |
-| --- | ---: | ---: | ---: |
-| dense-64 | 14.327 → 14.217 | 27.001 → 26.915 | 27.396 → 27.183 |
-| dense-192 | 69.810 → 69.393 | 130.347 → 127.966 | 110.376 → 109.554 |
-
-The mean CPU gain was 0.77% and 0.60% respectively. Dense-192 gained four logical steps below 100 ms in both CPU copies and lost two in the other direction. The build now keeps one scalar variant with Node and web bindings. The opted-in Chromium Worker loaded the exact scalar asset and completed a simulation step. The disabled build emitted zero WASM assets. The scalar artifact matched 577 current TypeScript differential operations.
-
-Raw data and order splits are in `.out/engine-rust/simd-after-leaf-replace/`. The summary SHA-256 is `5d5eea44d03ea0bb4f06322d2a5ea396b21d6db61878830fe641795f06dd8777`.
-
-## TypeScript E3 prepared Item ordinals for committed events
-
-Adopted after retesting against the current TypeScript engine.
-
-The projector borrows the existing full unique Item ordinals separately for each exact committed endpoint. It reads values from those exact arrays. Cold, sparse and duplicate layouts use the existing scans and last-occurrence lookup. Commit order and facts are unchanged.
-
-Obsidian ran fresh minified Node 26.13.0 processes on `0758fbacb0c1ee9afe1f26bccf01e578e12dd970`, with 350 warmup and 350 measured 100 ms ticks per process. Dense-192 has 33,600 Items and dense-64 has 11,200. Both retain the 50-slot Space rotation. Every compared run within a case matched world, final persisted State, cadence and work.
-
-| Run | Mean (ms) | P50 (ms) | P95 (ms) | P99 (ms) | Steps over 100 ms |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Dense-192 pair 1, baseline first | 196.82 → 191.57 | 163.74 → 165.53 | 461.32 → 424.36 | 606.77 → 616.42 | 281 → 276 / 350 |
-| Dense-192 pair 2, candidate first | 195.59 → 192.53 | 161.98 → 160.33 | 433.04 → 423.62 | 612.04 → 576.83 | 282 → 277 / 350 |
-| Dense-192 pooled | 196.21 → 192.05 | 162.77 → 162.41 | 438.86 → 423.62 | 606.77 → 576.83 | 563 → 553 / 700 |
-| Dense-64 control, candidate first | 42.64 → 41.84 | 37.05 → 35.88 | 98.33 → 96.71 | 146.65 → 143.22 | 17 → 15 / 350 |
-
-Among 303 dense-192 ordinals exceeding 100 ms in any sample, every candidate sample beat every baseline sample at 82 ordinals and trailed every baseline sample at 37.
-
-| Dense-192 ordinal | Spaces | Baseline min–max (ms) | Candidate min–max (ms) |
-| ---: | ---: | ---: | ---: |
-| 343 | 12 | 981.2–1007.8 | 911.7–917.2 |
-| 326 | 12 | 841.0–857.3 | 835.2–843.0 |
-| 261 | 7 | 207.6–213.9 | 138.9–142.7 |
-| 254 | 3 | 95.0–97.7 | 158.3–158.7 |
-| 132 | 8 | 133.9–135.9 | 192.2–197.5 |
-
-A separate replay matched all 500,943 ordered events across 702 projector calls against the exact baseline on the same Runtime endpoints and facts. Both prepared indexes were available in all 350 measured projector calls. The focused diagnostic covered cold, sparse and duplicate fallbacks, moved values and the exact terminal snapshot.
-
-Independent source review, 24 focused and 176 affected tests, TypeScript checks, Dependency Cruiser and scoped formatting passed. Lint reported the existing projector complexity warning at 51. The added guard stays with the final Item lookup because both paths resolve the same exact endpoint; separating it would split one decision.
-
-Candidate patch SHA-256 was `3960921cf5b3e9987d08d8b96e49129295483a8f5f935c4c7c399ffd0b4540e4`. Raw samples, artifact and source receipts and parity evidence are under `.out/e3-current/`.
-
-## Native Rust in Electron utility processes
-
-The probe compared the same Engine source at `51750971a` through scalar WASM and a Node-API addon on Apple M3 Max with Electron 45.2.3 and its Node 24.22.2. Each workload used four fresh utility processes, two per variant, with 350 warmup and 700 measured steps in balanced per-step orders. The renderer used direct MessagePorts and applied the same synthetic actor delta for each response. The round trip includes the JSON adapter, diagnostic digest and projection. Main relayed zero simulation messages. Ambient sampling recorded concurrent work on the shared host.
-
-| Scenario | Core CPU mean (ms) | Core CPU P95 (ms) | Renderer round-trip mean (ms) | Renderer round-trip P95 (ms) |
-| --- | ---: | ---: | ---: | ---: |
-| small-world | 2.661 → 2.149 | 3.855 → 2.975 | 4.827 → 4.257 | 6.100 → 5.200 |
-| dense-64 | 13.176 → 10.426 | 24.422 → 17.992 | 25.319 → 21.918 | 37.100 → 30.300 |
-| dense-192 | 68.232 → 50.234 | 125.169 → 86.484 | 106.092 → 84.826 | 166.000 → 123.000 |
-| dense-192 with shared seed formatter | 68.976 → 50.872 | 119.933 → 85.902 | 107.306 → 85.758 | 160.800 → 121.800 |
-
-The original matrix matched exact Applied bytes, sequence and applied actor deltas at all 3,150 steps. The corrected dense-192 pair matched all 1,050 steps, including the earlier scalar digests. Both release variants passed 577 TypeScript differential operations with the formatter change. The fixed release passed 56 native tests. The exact ticket `65537 / 131072` previously changed a Wander choice from index 1 to 5 through decimal tie rounding. The shared ECMAScript formatter passed the regression and matched JS String across all 131,072 tickets on that grid.
-
-In the corrected dense-192 run, the native mean core CPU improvement was 26.36% with WASM first and 26.13% with native first. The same 226 logical renderer round trips crossed below 100 ms in both native copies. No logical round trip crossed the other way in both copies. The synthetic Board deltas had a JSON-equivalent P95 of 3,472 bytes. The separate 8,268,953-byte checkpoint transfer took 37.9 and 38.3 ms with WASM and 33.6 and 32.8 ms with native, measured from request through renderer parse. These are two samples per variant.
-
-A separate dense-64 run compared the corrected portable native release with `-Ctarget-cpu=native` applied across the Rust dependency graph. Mean core CPU was 10.034 → 10.085 ms and the renderer round trip was 21.302 → 21.338 ms. All 1,050 steps matched. The portable release is the reference for the desktop Rust shadow.
-
-The prototype and receipts are under `.out/engine-rust/native-probe/`. The original comparison is in `ab-2026-11-09T13-08-58Z/`, the corrected comparison in `fixed/`, and the host-specific compiler trial in `tuned/`. The formatter and report are in the isolated `codex/native-engine-probe` worktree.
+| Legacy small-world, 64 Spaces | 5.976–6.041 / 12.465–12.657 | 5.757–5.772 / 8.396–8.422 | 25.855 / 41.357 |
+| Gameplay, 30 Spaces | 1.103–1.104 / 3.858–3.922 | 1.352–1.422 / 5.562–6.192 | 7.959 / 26.086 |
+| Gameplay, 100 Spaces | 7.067–7.173 / 22.564–22.704 | 17.609–17.792 / 61.546–61.645 | 54.243 / 170.842 |
+| Stress, 192 Spaces | 63.770–65.817 / 213.502–214.487 | 257.996–261.271 / 771.990–777.426 | 633.928 / 1622.373 |
+
+Git uchovává historii tohoto jediného reportu. Uchováváme čísla; staré implementace, binární reference a archivy běhů jsou odstraněné.

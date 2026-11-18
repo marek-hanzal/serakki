@@ -1,5 +1,5 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 /** The MCP create input uses shared Item defaults and its own Material fallback. */
@@ -10,7 +10,7 @@ export const CreateItemInputSchema = z
 		uid: true,
 	})
 	.extend({
-		token: IdSchema.describe(
+		token: OpaqueIdSchema.describe(
 			"The token from a current project read or successful authoring receipt.",
 		),
 		ui: ItemSchema.shape.ui

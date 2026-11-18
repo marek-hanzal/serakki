@@ -120,7 +120,7 @@ beforeEach(() => {
 	state.nextNote = 2;
 	state.notes = [
 		{
-			noteId: "note-one",
+			noteId: 20001,
 			projectId: "project-one",
 			content: "Existing note",
 			itemUids: [],
@@ -140,7 +140,7 @@ afterEach(async () => {
 	Reflect.deleteProperty(window, "serakki");
 });
 
-const ItemNotes = ({ itemUid }: { readonly itemUid: string }) => {
+const ItemNotes = ({ itemUid }: { readonly itemUid: number }) => {
 	const collection = useProjectNotes("project-one");
 	return (
 		<ProjectNotes
@@ -155,7 +155,7 @@ const ItemNotes = ({ itemUid }: { readonly itemUid: string }) => {
 	);
 };
 
-const renderNotes = async (itemUid?: string) => {
+const renderNotes = async (itemUid?: number) => {
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
@@ -206,7 +206,7 @@ const click = async (element: Element | null) => {
 
 describe("StudioNotes", () => {
 	it("creates from an item tab with its required UID and unlinks only that relationship", async () => {
-		const container = await renderNotes("water");
+		const container = await renderNotes(101);
 		const requiredUnlink = container.querySelector<HTMLButtonElement>(
 			'[data-ui="StudioNoteUnlinkItem"]',
 		);
@@ -223,8 +223,8 @@ describe("StudioNotes", () => {
 		);
 		const created = state.notes[0];
 		expect(created.itemUids).toEqual([
-			"water",
-			"wood",
+			101,
+			102,
 		]);
 		expect(container.querySelectorAll('[data-ui="StudioNote"]')).toHaveLength(1);
 		await click(
@@ -235,7 +235,7 @@ describe("StudioNotes", () => {
 			noteId: created.noteId,
 			content: created.content,
 			itemUids: [
-				"wood",
+				102,
 			],
 			createdAtMs: created.createdAtMs,
 		});

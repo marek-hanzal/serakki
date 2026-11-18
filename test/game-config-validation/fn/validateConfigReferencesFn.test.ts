@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
@@ -14,17 +15,64 @@ import {
 	createRootSource,
 	createSimpleItem,
 	createItemBase,
+	ValidationTestUids,
 } from "~test/game-config-validation/support/gameValidationTestSource";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticRecordEntityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticRecordEntityEnumSchema";
 
+const Uids = {
+	water: 101,
+	producer: 102,
+	portal: 103,
+	recordKey: 104,
+	embedded: 105,
+	missingInput: 111,
+	missingOutput: 112,
+	missingReplacement: 113,
+	missingInteractionItem: 114,
+	missingMaterialItem: 115,
+	declaredGroup: 701,
+	missingMemberGroup: 702,
+	missingSelectorGroup: 703,
+	waterMaterial: 502,
+	missingMaterial: 503,
+	missingMaterialCondition: 1101,
+	presence: 1102,
+	missingLeaf: 1103,
+	missingCondition: 1104,
+	missingRun: 1105,
+	missingIntervalCondition: 1106,
+	missingCandidate: 1107,
+	missingSet: 1108,
+	missingInteractionSet: 1109,
+	missingInteractionLeaf: 1110,
+	daytime: 1111,
+	firstLine: 602,
+	secondLine: 604,
+	embeddedLine: 605,
+	line: 606,
+	interaction: 801,
+	conditionalInteraction: 802,
+	validInterval: 901,
+	missingInterval: 902,
+	energy: 1201,
+	remoteSpace: 202,
+	missingSpace: 203,
+	interval: 903,
+	missingPlaylist: 1301,
+	daytimeRuleSet: 1112,
+	nighttime: 1113,
+	nighttimeRuleSet: 1114,
+} as const;
+
 const compileItems = (
-	items: Record<string, unknown>,
+	items: Record<number, unknown>,
 	start: StartSchema.Type = {
 		time: 720,
-		currentSpaceUid: "initial",
+		currentSpaceUid: ValidationTestUids.initialSpace,
 		initialSpaceUids: [
-			"initial",
+			ValidationTestUids.initialSpace,
 		],
 	},
 ) =>
@@ -34,10 +82,10 @@ const compileItems = (
 				items,
 				start,
 			}),
-		),
+		).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 
-const materialInput = (itemUid: string) => ({
+const materialInput = (itemUid: number) => ({
 	type: "materials" as const,
 	quantity: 1,
 	query: {
@@ -56,19 +104,21 @@ describe("completed config reference validation", () => {
 				createRootSource({
 					groups: [
 						{
-							uid: "declared",
+							uid: Uids.declaredGroup,
 							title: "Declared empty Group",
 						},
 					],
 					items: {
-						water: {
-							...createSimpleItem("water"),
+						[Uids.water]: {
+							...createSimpleItem({
+								uid: Uids.water,
+							}),
 							groups: [
-								"unknown-member",
+								Uids.missingMemberGroup,
 							],
 							conditions: [
 								{
-									uid: "presence",
+									uid: Uids.presence,
 									title: "Presence",
 									root: {
 										type: "range",
@@ -77,7 +127,7 @@ describe("completed config reference validation", () => {
 											distance: "any",
 											selector: {
 												type: "group",
-												groupUid: "unknown-selector",
+												groupUid: Uids.missingSelectorGroup,
 											},
 										},
 									},
@@ -86,17 +136,17 @@ describe("completed config reference validation", () => {
 						},
 					},
 				}),
-			),
+			).pipe(Effect.provide(TestEngineImageLayer)),
 		);
 		expect(result.diagnostics).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
 					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 					reference: DiagnosticRecordEntityEnumSchema.enum.Group,
-					referenceId: "unknown-member",
+					referenceId: Uids.missingMemberGroup,
 					path: [
 						"items",
-						"water",
+						String(Uids.water),
 						"groups",
 						0,
 					],
@@ -104,10 +154,10 @@ describe("completed config reference validation", () => {
 				expect.objectContaining({
 					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 					reference: DiagnosticRecordEntityEnumSchema.enum.Group,
-					referenceId: "unknown-selector",
+					referenceId: Uids.missingSelectorGroup,
 					path: [
 						"items",
-						"water",
+						String(Uids.water),
 						"conditions",
 						0,
 						"root",
@@ -125,15 +175,17 @@ describe("completed config reference validation", () => {
 			compileGameSourceFx(
 				createRootSource({
 					items: {
-						water: {
-							...createSimpleItem("water"),
+						[Uids.water]: {
+							...createSimpleItem({
+								uid: Uids.water,
+							}),
 							artwork: {
-								materialUid: "artwork:water",
+								materialUid: Uids.waterMaterial,
 								scale: 1,
 								alternatives: [
 									{
-										conditionUid: "missing-condition",
-										materialUid: "missing-material",
+										conditionUid: Uids.missingMaterialCondition,
+										materialUid: Uids.missingMaterial,
 									},
 								],
 							},
@@ -141,17 +193,17 @@ describe("completed config reference validation", () => {
 					},
 					materials: [],
 				}),
-			),
+			).pipe(Effect.provide(TestEngineImageLayer)),
 		);
 		expect(result.diagnostics).toContainEqual(
 			expect.objectContaining({
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 				reference: DiagnosticRecordEntityEnumSchema.enum.Material,
-				referenceId: "artwork:water",
+				referenceId: Uids.waterMaterial,
 				source: "/game/project.json",
 				path: [
 					"items",
-					"water",
+					String(Uids.water),
 					"artwork",
 					"materialUid",
 				],
@@ -161,10 +213,10 @@ describe("completed config reference validation", () => {
 			expect.arrayContaining([
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Material,
-					referenceId: "missing-material",
+					referenceId: Uids.missingMaterial,
 					path: [
 						"items",
-						"water",
+						String(Uids.water),
 						"artwork",
 						"alternatives",
 						0,
@@ -173,10 +225,10 @@ describe("completed config reference validation", () => {
 				}),
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
-					referenceId: "missing-condition",
+					referenceId: Uids.missingMaterialCondition,
 					path: [
 						"items",
-						"water",
+						String(Uids.water),
 						"artwork",
 						"alternatives",
 						0,
@@ -189,7 +241,9 @@ describe("completed config reference validation", () => {
 
 	it("reports canonical record key and embedded UID mismatches", async () => {
 		const result = await compileItems({
-			"item:key": createSimpleItem("item:embedded"),
+			[Uids.recordKey]: createSimpleItem({
+				uid: Uids.embedded,
+			}),
 		});
 
 		expect(result.diagnostics).toEqual(
@@ -197,8 +251,8 @@ describe("completed config reference validation", () => {
 				expect.objectContaining({
 					code: DiagnosticCodeEnumSchema.enum.ConfigKeyUidMismatch,
 					entity: DiagnosticRecordEntityEnumSchema.enum.Item,
-					key: "item:key",
-					uid: "item:embedded",
+					key: Uids.recordKey,
+					uid: Uids.embedded,
 				}),
 			]),
 		);
@@ -207,25 +261,30 @@ describe("completed config reference validation", () => {
 	it("reports missing start, selector, and output item references together", async () => {
 		const producer = {
 			...createProducerItem({
-				id: "item:producer",
-				input: [
-					{
-						type: "materials" as const,
-						query: {
-							distance: "far",
-							selector: {
-								type: "item" as const,
-								itemUid: "item:missing-input",
+				uid: Uids.producer,
+				lines: [
+					createLine({
+						uid: Uids.line,
+						input: [
+							{
+								type: "materials" as const,
+								query: {
+									distance: "far",
+									selector: {
+										type: "item" as const,
+										itemUid: Uids.missingInput,
+									},
+								},
+								quantity: 1,
 							},
-						},
-						quantity: 1,
-					},
+						],
+						outcome: createOutput([
+							{
+								itemUid: Uids.missingOutput,
+							},
+						]),
+					}),
 				],
-				outcome: createOutput([
-					{
-						itemUid: "item:missing-output",
-					},
-				]),
 			}),
 		};
 		readOutcomeRollsFn(
@@ -233,7 +292,7 @@ describe("completed config reference validation", () => {
 		)[0]?.outcome.push(
 			{
 				type: "playlist",
-				playlistUid: "playlist:missing",
+				playlistUid: Uids.missingPlaylist,
 			},
 			{
 				type: "time",
@@ -241,7 +300,7 @@ describe("completed config reference validation", () => {
 			},
 			{
 				type: "replace",
-				itemUid: "item:missing-replacement",
+				itemUid: Uids.missingReplacement,
 			},
 			{
 				type: "remove",
@@ -249,7 +308,7 @@ describe("completed config reference validation", () => {
 		);
 		producer.interactions = [
 			{
-				uid: "interaction:3185109c54ec656e48b6e923",
+				uid: Uids.interaction,
 				on: "apply" as const,
 				selector: {
 					type: "item",
@@ -286,7 +345,7 @@ describe("completed config reference validation", () => {
 									outcome: [
 										{
 											type: "replace",
-											itemUid: "item:missing-interaction-form",
+											itemUid: Uids.missingInteractionItem,
 										},
 									],
 								},
@@ -302,9 +361,10 @@ describe("completed config reference validation", () => {
 			},
 			{
 				time: 720,
-				currentSpaceUid: "initial",
+				currentSpaceUid: ValidationTestUids.initialSpace,
 				initialSpaceUids: [
-					"template:missing",
+					ValidationTestUids.initialSpace,
+					Uids.missingSpace,
 				],
 			},
 		);
@@ -317,11 +377,11 @@ describe("completed config reference validation", () => {
 			expect.arrayContaining([
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Playlist,
-					referenceId: "playlist:missing",
+					referenceId: Uids.missingPlaylist,
 					source: "/game/project.json",
 					path: [
 						"items",
-						producer.uid,
+						String(producer.uid),
 						"production",
 						"lines",
 						0,
@@ -337,14 +397,14 @@ describe("completed config reference validation", () => {
 				}),
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Space,
-					referenceId: "template:missing",
+					referenceId: Uids.missingSpace,
 				}),
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
-					referenceId: "item:missing-replacement",
+					referenceId: Uids.missingReplacement,
 					path: [
 						"items",
-						producer.uid,
+						String(producer.uid),
 						"production",
 						"lines",
 						0,
@@ -360,10 +420,10 @@ describe("completed config reference validation", () => {
 				}),
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
-					referenceId: "item:missing-interaction-form",
+					referenceId: Uids.missingInteractionItem,
 					path: [
 						"items",
-						producer.uid,
+						String(producer.uid),
 						"interactions",
 						0,
 						"receiver",
@@ -378,11 +438,11 @@ describe("completed config reference validation", () => {
 				}),
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
-					referenceId: "item:missing-input",
+					referenceId: Uids.missingInput,
 				}),
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
-					referenceId: "item:missing-output",
+					referenceId: Uids.missingOutput,
 				}),
 			]),
 		);
@@ -390,10 +450,12 @@ describe("completed config reference validation", () => {
 
 	it("reports material selectors and leaf Outcome Condition references at their authored paths", async () => {
 		const portal = {
-			...createItemBase("item:portal"),
+			...createItemBase({
+				uid: Uids.portal,
+			}),
 			interval: [
 				{
-					uid: "interval",
+					uid: Uids.interval,
 					intervalMs: 100,
 					type: "roll-set",
 					sets: [
@@ -408,14 +470,14 @@ describe("completed config reference validation", () => {
 											type: "space",
 											space: {
 												type: "space",
-												spaceUid: "remote",
+												spaceUid: Uids.remoteSpace,
 											},
-											available: "condition:missing-leaf",
+											available: Uids.missingLeaf,
 										},
 										{
 											type: "item",
 											subject: "item",
-											itemUid: "item:missing-output",
+											itemUid: Uids.missingOutput,
 											placement: "drop",
 											quantity: {
 												min: 1,
@@ -433,12 +495,12 @@ describe("completed config reference validation", () => {
 				lines: [
 					{
 						...createLine({
-							uid: "line:test:production",
+							uid: Uids.embeddedLine,
 							input: [
-								materialInput("item:missing-material"),
+								materialInput(Uids.missingMaterialItem),
 							],
 						}),
-						uid: "line:test",
+						uid: Uids.line,
 						runtimeMs: 0,
 						ui: "default",
 					},
@@ -461,14 +523,14 @@ describe("completed config reference validation", () => {
 		expect(missing).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
-					referenceId: "item:missing-material",
+					referenceId: Uids.missingMaterialItem,
 				}),
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
-					referenceId: "item:missing-output",
+					referenceId: Uids.missingOutput,
 					path: [
 						"items",
-						portal.uid,
+						String(portal.uid),
 						"interval",
 						0,
 						"sets",
@@ -482,10 +544,10 @@ describe("completed config reference validation", () => {
 				}),
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
-					referenceId: "condition:missing-leaf",
+					referenceId: Uids.missingLeaf,
 					path: [
 						"items",
-						portal.uid,
+						String(portal.uid),
 						"interval",
 						0,
 						"sets",
@@ -503,52 +565,39 @@ describe("completed config reference validation", () => {
 
 	it("preserves authored Line and binding indices while validating Condition references", async () => {
 		const producer = createProducerItem({
-			id: "item:producer",
+			uid: Uids.producer,
+			...timeConditions(Uids),
 			lines: [
+				createLine({
+					uid: Uids.firstLine,
+				}),
 				{
 					...createLine({
-						uid: "line:second",
+						uid: Uids.secondLine,
 					}),
+					visible: Uids.missingCondition,
+					runWhile: Uids.missingRun,
 				},
+				createLine({
+					uid: Uids.secondLine,
+				}),
 			],
-			production: {
-				lines: [
-					{
-						...createLine({
-							uid: "line:first:production",
-						}),
-						uid: "line:first",
-						runtimeMs: 0,
-						ui: "default",
-					},
-					{
-						...createLine({
-							uid: "line:second:production",
-						}),
-						uid: "line:second",
-						runtimeMs: 0,
-						ui: "default",
-						visible: "condition:missing",
-						runWhile: "condition:missing-run",
-					},
-				],
-			},
 		});
 		const result = await compileItems({
 			[producer.uid]: {
 				...producer,
 				counters: [
 					{
-						uid: "energy",
+						uid: Uids.energy,
 						initial: 1,
 						max: 10,
 					},
 				],
 				interval: [
 					{
-						uid: "interval:valid",
+						uid: Uids.validInterval,
 						intervalMs: 100,
-						available: "condition:daytime",
+						available: Uids.daytime,
 						type: "roll",
 						roll: [
 							{
@@ -563,9 +612,9 @@ describe("completed config reference validation", () => {
 						],
 					},
 					{
-						uid: "interval:missing",
+						uid: Uids.missingInterval,
 						intervalMs: 100,
-						available: "condition:missing-interval",
+						available: Uids.missingIntervalCondition,
 						type: "roll-set",
 						sets: [
 							{
@@ -596,7 +645,7 @@ describe("completed config reference validation", () => {
 										],
 									},
 								],
-								available: "condition:missing-candidate",
+								available: Uids.missingCandidate,
 								weight: 3,
 							},
 						],
@@ -608,36 +657,36 @@ describe("completed config reference validation", () => {
 			expect.objectContaining({
 				path: [
 					"items",
-					producer.uid,
+					String(producer.uid),
 					"production",
 					"lines",
 					1,
 					"visible",
 				],
-				referenceId: "condition:missing",
+				referenceId: Uids.missingCondition,
 			}),
 		);
 		expect(result.diagnostics).toContainEqual(
 			expect.objectContaining({
 				path: [
 					"items",
-					producer.uid,
+					String(producer.uid),
 					"production",
 					"lines",
 					1,
 					"runWhile",
 				],
-				referenceId: "condition:missing-run",
+				referenceId: Uids.missingRun,
 			}),
 		);
 		for (const [field, referenceId] of [
 			[
 				"header",
-				"condition:missing-interval",
+				Uids.missingIntervalCondition,
 			],
 			[
 				"available",
-				"condition:missing-candidate",
+				Uids.missingCandidate,
 			],
 		] as const)
 			expect(result.diagnostics).toContainEqual(
@@ -646,7 +695,7 @@ describe("completed config reference validation", () => {
 					source: "/game/project.json",
 					path: [
 						"items",
-						producer.uid,
+						String(producer.uid),
 						"interval",
 						1,
 						...(field === "available"
@@ -666,17 +715,19 @@ describe("completed config reference validation", () => {
 
 	it("preserves set and leaf Condition reference paths across Production and Apply/Receive Lines", async () => {
 		const producer = createProducerItem({
-			id: "item:producer",
+			uid: Uids.producer,
 			lines: [
 				{
-					...createLine({}),
+					...createLine({
+						uid: Uids.line,
+					}),
 					outcome: {
 						type: "roll-set",
 						sets: [
 							{
 								type: "roll",
 								weight: 1,
-								available: "condition:missing-set",
+								available: Uids.missingSet,
 								roll: [
 									{
 										chance: 1,
@@ -684,7 +735,7 @@ describe("completed config reference validation", () => {
 											{
 												subject: "item" as const,
 												type: "item",
-												itemUid: "item:producer",
+												itemUid: Uids.producer,
 												quantity: {
 													min: 1,
 													max: 1,
@@ -702,7 +753,7 @@ describe("completed config reference validation", () => {
 		});
 		producer.interactions = [
 			{
-				uid: "interaction:2907f5d19b5e0ef06bea24dd",
+				uid: Uids.conditionalInteraction,
 				on: "apply" as const,
 				selector: {
 					type: "item",
@@ -715,7 +766,7 @@ describe("completed config reference validation", () => {
 						sets: [
 							{
 								type: "roll",
-								available: "condition:missing-interaction-set",
+								available: Uids.missingInteractionSet,
 								weight: 1,
 								roll: [
 									{
@@ -723,7 +774,7 @@ describe("completed config reference validation", () => {
 										outcome: [
 											{
 												type: "remove",
-												available: "condition:missing-interaction-leaf",
+												available: Uids.missingInteractionLeaf,
 											},
 										],
 									},
@@ -757,7 +808,7 @@ describe("completed config reference validation", () => {
 			expect.objectContaining({
 				path: [
 					"items",
-					producer.uid,
+					String(producer.uid),
 					"production",
 					"lines",
 					0,
@@ -767,15 +818,15 @@ describe("completed config reference validation", () => {
 					"available",
 				],
 				reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
-				referenceId: "condition:missing-set",
+				referenceId: Uids.missingSet,
 			}),
 		);
 		for (const [referenceId, path] of [
 			[
-				"condition:missing-interaction-set",
+				Uids.missingInteractionSet,
 				[
 					"items",
-					producer.uid,
+					String(producer.uid),
 					"interactions",
 					0,
 					"dragged",
@@ -785,10 +836,10 @@ describe("completed config reference validation", () => {
 				],
 			],
 			[
-				"condition:missing-interaction-leaf",
+				Uids.missingInteractionLeaf,
 				[
 					"items",
-					producer.uid,
+					String(producer.uid),
 					"interactions",
 					0,
 					"dragged",

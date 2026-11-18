@@ -23,7 +23,7 @@ const formatCollectionDiffFn = <Value>({
 	readonly formatFn: (value: Value) => string;
 	readonly initial: readonly Value[];
 	readonly latest: readonly Value[];
-	readonly readIdFn: (value: Value) => string;
+	readonly readIdFn: (value: Value) => string | number;
 }) => {
 	const initialById = new Map(
 		initial.map((value) => [

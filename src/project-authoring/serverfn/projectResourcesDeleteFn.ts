@@ -1,4 +1,4 @@
-import { ProjectDataResourceSchema } from "~/project-authoring/schema/ProjectDataResourceSchema";
+import { ProjectDataResourcesSchema } from "~/project-authoring/schema/ProjectDataResourcesSchema";
 import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
 import { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
@@ -11,7 +11,7 @@ import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackend
 export const projectResourcesDeleteFn = createServerFn({
 	method: "POST",
 })
-	.validator(ProjectDataResourceSchema)
+	.validator(ProjectDataResourcesSchema)
 	.middleware([
 		localApplicationMiddleware,
 	])
@@ -28,7 +28,7 @@ export const projectResourcesDeleteFn = createServerFn({
 					backend.diagnostics,
 					Effect.succeed(request),
 					(repo, props) =>
-						repo.deleteResourceFx(props).pipe(Effect.map(serializeProjectFn)),
+						repo.deleteResourcesFx(props).pipe(Effect.map(serializeProjectFn)),
 				);
 				if (result.type === "success")
 					backend.notifyProjectChangedFn(

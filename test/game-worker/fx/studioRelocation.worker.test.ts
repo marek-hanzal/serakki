@@ -1,9 +1,17 @@
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
 import {
 	config,
-	state,
+	checkpoint,
+	forgeId,
+	toolId,
+	firstBagId,
+	nestedBagId,
+	cargoId,
+	travelerId,
 	home,
 	remote,
 	firstRoom,
@@ -18,10 +26,10 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 	const authored = structuredClone(config);
 	try {
 		await fixture.openFn({
-			config,
+			config: compileGameConfigFn(config),
 			initial: {
 				kind: "restore",
-				state,
+				checkpoint,
 			},
 		});
 		await fixture.requestFn({
@@ -41,7 +49,7 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 				throw new Error("Missing world read.");
 			return result.value.value.value;
 		};
-		const relocateFn = (itemId: string, space: string, x = 0, y = 0) =>
+		const relocateFn = (itemId: number, space: number, x = 0, y = 0) =>
 			fixture.requestFn({
 				op: "studio.relocateItem",
 				payload: {
@@ -55,8 +63,8 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 				origin: {
 					kind: "tool",
 				},
-				ownerItemId: "forge",
-				productionUid: "line:forge:run",
+				ownerItemId: forgeId,
+				productionUid: U.line,
 			},
 		});
 		await fixture.requestFn({
@@ -66,26 +74,26 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 			},
 		});
 		const before = await worldFn();
-		expect(before.items.filter(({ itemUid }) => itemUid === "water")).toHaveLength(2);
+		expect(before.items.filter(({ itemUid }) => itemUid === U.water)).toHaveLength(2);
 		expect(before.jobs).toHaveLength(1);
 		expect(before.jobs[0]?.remainingMs).toBe(9900);
-		const source = before.items.find(({ id }) => id === "forge")!;
-		expect(source.counters).toEqual(state.items[0]?.counters);
-		const receipt = await relocateFn("forge", remote);
+		const source = before.items.find(({ id }) => id === forgeId)!;
+		expect(source.counters).toEqual(checkpoint.state.items[0]?.counters);
+		const receipt = await relocateFn(forgeId, remote);
 		expect(receipt).toMatchObject({
 			op: "studio.relocateItem",
 			value: {
-				itemId: "forge",
-				itemUid: "forge",
+				itemId: forgeId,
+				itemUid: U.forge,
 				previousLocation: locationFn(home),
 				location: locationFn(remote),
 			},
 		});
 		const after = await worldFn();
-		const moved = after.items.find(({ id }) => id === "forge")!;
+		const moved = after.items.find(({ id }) => id === forgeId)!;
 		expect(moved).toEqual({
 			...source,
-			revision: expect.any(String),
+			revision: expect.any(Number),
 			location: locationFn(remote),
 		});
 		expect(moved.revision).not.toBe(source.revision);
@@ -97,7 +105,7 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 		const status = await fixture.requestFn({
 			op: "studio.productionStatus",
 			payload: {
-				ownerItemId: "forge",
+				ownerItemId: forgeId,
 			},
 		});
 		expect(status).toMatchObject({
@@ -119,7 +127,7 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 			},
 		});
 		expect((await worldFn()).jobs).toEqual(before.jobs);
-		await relocateFn("tool", remote, 1);
+		await relocateFn(toolId, remote, 1);
 		await fixture.requestFn({
 			op: "simulation.advance",
 			payload: {
@@ -128,30 +136,35 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 		});
 		expect((await worldFn()).jobs[0]?.remainingMs).toBeLessThan(9900);
 		const treeBefore = await worldFn();
-		await relocateFn("bag:first", remote, 2);
+		await relocateFn(firstBagId, remote, 2);
 		const treeAfter = await worldFn();
-		expect(treeAfter.spaceUidByInstance).toEqual(treeBefore.spaceUidByInstance);
-		expect(treeAfter.items.find(({ id }) => id === "bag:first")?.inventories).toEqual({
-			"room-7": firstRoom,
-		});
+		expect(treeAfter.spaces).toEqual(treeBefore.spaces);
+		expect(treeAfter.spaces.filter(({ ownerId }) => ownerId === firstBagId)).toEqual([
+			{
+				id: firstRoom,
+				ownerId: firstBagId,
+				creatingDef: U.room7,
+				activeDef: U.room7,
+			},
+		]);
 		for (const id of [
-			"bag:nested",
-			"cargo",
-			"traveler",
+			nestedBagId,
+			cargoId,
+			travelerId,
 		])
 			expect(treeAfter.items.find((item) => item.id === id)).toEqual(
 				treeBefore.items.find((item) => item.id === id),
 			);
-		await relocateFn("traveler", secondRoom, 1);
-		expect((await worldFn()).items.find(({ id }) => id === "traveler")?.location).toEqual(
+		await relocateFn(travelerId, secondRoom, 1);
+		expect((await worldFn()).items.find(({ id }) => id === travelerId)?.location).toEqual(
 			locationFn(secondRoom, 1),
 		);
 		const selected = await fixture.requestFn({
 			op: "studio.instances",
 			payload: {
 				itemUids: [
-					"forge",
-					"water",
+					U.forge,
+					U.water,
 				],
 			},
 		});
@@ -159,19 +172,19 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 		const current = await worldFn();
 		expect(selected.value.value.instances.map(({ itemId }) => itemId)).toEqual(
 			current.items
-				.filter(({ itemUid }) => itemUid === "forge" || itemUid === "water")
+				.filter(({ itemUid }) => itemUid === U.forge || itemUid === U.water)
 				.map(({ id }) => id),
 		);
 		const intersected = await fixture.requestFn({
 			op: "studio.instances",
 			payload: {
 				itemUids: [
-					"forge",
-					"water",
+					U.forge,
+					U.water,
 				],
 				itemIds: [
-					"traveler",
-					"forge",
+					travelerId,
+					forgeId,
 				],
 				space: secondRoom,
 			},
@@ -181,7 +194,7 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 				value: {
 					instances: [
 						{
-							itemId: "traveler",
+							itemId: travelerId,
 						},
 					],
 					missingItemIds: [],
@@ -190,37 +203,37 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 		);
 		for (const [id, space, x, y] of [
 			[
-				"traveler",
+				travelerId,
 				remote,
 				1,
 				0,
 			], // Tool has a valid Receive that removes Water; fixture must not run it.
 			[
-				"traveler",
-				"missing-space",
+				travelerId,
+				Number.MAX_SAFE_INTEGER,
 				0,
 				0,
 			],
 			[
-				"traveler",
+				travelerId,
 				remote,
 				4,
 				1,
 			],
 			[
-				"traveler",
+				travelerId,
 				remote,
 				99,
 				0,
 			],
 			[
-				"bag:first",
+				firstBagId,
 				firstRoom,
 				1,
 				0,
 			],
 			[
-				"bag:first",
+				firstBagId,
 				nestedRoom,
 				1,
 				0,
@@ -257,10 +270,10 @@ it("rejects fixture relocation outside a Manual ephemeral session before mutatio
 		const fixture = await Effect.runPromise(createGameWorkerServerFixtureFx());
 		try {
 			await fixture.openFn({
-				config,
+				config: compileGameConfigFn(config),
 				initial: {
 					kind: "restore",
-					state,
+					checkpoint,
 				},
 				...overrides,
 			});
@@ -272,7 +285,7 @@ it("rejects fixture relocation outside a Manual ephemeral session before mutatio
 				fixture.requestFn({
 					op: "studio.relocateItem",
 					payload: {
-						itemId: "forge",
+						itemId: forgeId,
 						location: locationFn(remote),
 					},
 				}),
@@ -283,7 +296,7 @@ it("rejects fixture relocation outside a Manual ephemeral session before mutatio
 				op: "studio.instances",
 				payload: {
 					itemIds: [
-						"forge",
+						forgeId,
 					],
 				},
 			});
@@ -291,7 +304,7 @@ it("rejects fixture relocation outside a Manual ephemeral session before mutatio
 				value: {
 					instances: [
 						{
-							itemId: "forge",
+							itemId: forgeId,
 							location: locationFn(home),
 						},
 					],

@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { Effect } from "effect";
@@ -11,7 +12,17 @@ import {
 	createLine,
 	createRootSource,
 	createSimpleItem,
+	ValidationTestUids,
 } from "~test/game-config-validation/support/gameValidationTestSource";
+
+const Uids = {
+	producer: 101,
+	targetSpace: 202,
+	interaction: 801,
+	interval: 901,
+	embeddedLine: 601,
+	line: 602,
+} as const;
 
 it("blocks compiler publication and supplies field-local form errors for Line and Apply/Receive origins outside the assigned Space", async () => {
 	const outcome = OutcomePlanSchema.parse({
@@ -20,14 +31,14 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 			{
 				subject: "item",
 				type: "item",
-				itemUid: "producer",
+				itemUid: Uids.producer,
 				quantity: {
 					min: 1,
 					max: 1,
 				},
 				target: {
 					type: "position",
-					spaceUid: "target",
+					spaceUid: Uids.targetSpace,
 					x: 2,
 					y: 1,
 				},
@@ -35,21 +46,23 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 		],
 	});
 	const item = ItemSchema.parse({
-		...createSimpleItem("producer"),
+		...createSimpleItem({
+			uid: Uids.producer,
+		}),
 		interactions: [
 			{
-				uid: "interaction:position",
+				uid: Uids.interaction,
 				on: "apply",
 				selector: {
 					type: "item",
-					itemUid: "producer",
+					itemUid: Uids.producer,
 				},
 				dragged: InteractionBranchSchema.parse(outcome),
 			},
 		],
 		interval: [
 			{
-				uid: "interval",
+				uid: Uids.interval,
 				intervalMs: 100,
 				...outcome,
 			},
@@ -58,10 +71,10 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 			lines: [
 				{
 					...createLine({
-						uid: "line:test:production",
+						uid: Uids.embeddedLine,
 						outcome,
 					}),
-					uid: "line:test",
+					uid: Uids.line,
 					runtimeMs: 0,
 					ui: "default",
 				},
@@ -72,13 +85,13 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 		compileGameSourceFx(
 			createRootSource({
 				items: {
-					producer: item,
+					[Uids.producer]: item,
 				},
 				spaces: [
 					{
-						atmosphereUid: "atmosphere:default",
+						atmosphereUid: ValidationTestUids.defaultAtmosphere,
 						mask: [],
-						uid: "target",
+						uid: Uids.targetSpace,
 						title: "Target",
 						width: 2,
 						height: 1,
@@ -87,13 +100,13 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				],
 				start: {
 					time: 720,
-					currentSpaceUid: "target",
+					currentSpaceUid: Uids.targetSpace,
 					initialSpaceUids: [
-						"target",
+						Uids.targetSpace,
 					],
 				},
 			}),
-		),
+		).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 	const diagnostics = compilation.diagnostics.filter(
 		({ code }) => code === "outcome:position-invalid",
@@ -127,7 +140,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 			].map((axis) => ({
 				path: [
 					"items",
-					"producer",
+					String(Uids.producer),
 					...prefix,
 					"outcome",
 					0,
@@ -139,7 +152,11 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 		),
 	);
 
-	await expect(Effect.runPromise(assertGameConfigValidFx(compilation))).rejects.toThrow();
+	await expect(
+		Effect.runPromise(
+			assertGameConfigValidFx(compilation).pipe(Effect.provide(TestEngineImageLayer)),
+		),
+	).rejects.toThrow();
 	if (compilation.config === undefined)
 		throw new Error("Expected structurally admitted configuration.");
 	const prepared = prepareItemForSaveFn({
@@ -155,10 +172,12 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 
 it("rejects a missing named destination instead of applying the project dimension preset", async () => {
 	const item = ItemSchema.parse({
-		...createSimpleItem("producer"),
+		...createSimpleItem({
+			uid: Uids.producer,
+		}),
 		interval: [
 			{
-				uid: "interval",
+				uid: Uids.interval,
 				intervalMs: 100,
 				...OutcomePlanSchema.parse({
 					type: "roll-set",
@@ -172,14 +191,14 @@ it("rejects a missing named destination instead of applying the project dimensio
 										{
 											subject: "item" as const,
 											type: "item",
-											itemUid: "producer",
+											itemUid: Uids.producer,
 											quantity: {
 												min: 1,
 												max: 1,
 											},
 											target: {
 												type: "position",
-												spaceUid: "target",
+												spaceUid: Uids.targetSpace,
 												x: 2,
 												y: 2,
 											},
@@ -196,9 +215,9 @@ it("rejects a missing named destination instead of applying the project dimensio
 			lines: [
 				{
 					...createLine({
-						uid: "line:test:production",
+						uid: Uids.embeddedLine,
 					}),
-					uid: "line:test",
+					uid: Uids.line,
 					runtimeMs: 0,
 					ui: "default",
 				},
@@ -209,10 +228,10 @@ it("rejects a missing named destination instead of applying the project dimensio
 		compileGameSourceFx(
 			createRootSource({
 				items: {
-					producer: item,
+					[Uids.producer]: item,
 				},
 			}),
-		),
+		).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 	expect(
 		compilation.diagnostics.filter(({ code }) => code === "outcome:position-invalid"),
@@ -221,10 +240,14 @@ it("rejects a missing named destination instead of applying the project dimensio
 		expect.objectContaining({
 			code: "config:missing-reference",
 			reference: "space",
-			referenceId: "target",
+			referenceId: Uids.targetSpace,
 		}),
 	);
-	await expect(Effect.runPromise(assertGameConfigValidFx(compilation))).rejects.toMatchObject({
+	await expect(
+		Effect.runPromise(
+			assertGameConfigValidFx(compilation).pipe(Effect.provide(TestEngineImageLayer)),
+		),
+	).rejects.toMatchObject({
 		_tag: "GameValidationError",
 	});
 });

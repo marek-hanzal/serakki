@@ -102,7 +102,7 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 		distance: "far",
 		selector: {
 			type: "item",
-			itemUid: "",
+			itemUid: 0,
 		},
 	};
 	return match(type)
@@ -110,17 +110,17 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 		.with("in-space", () => ({
 			...common,
 			type: "in-space",
-			spaceUid: "",
+			spaceUid: 0,
 		}))
 		.with("has-counter", () => ({
 			...common,
 			type: "has-counter",
-			counterUid: "",
+			counterUid: 0,
 		}))
 		.with("counter", () => ({
 			...common,
 			type: "counter",
-			counterUid: "",
+			counterUid: 0,
 			min: 1,
 			minInclusive: true,
 			maxInclusive: true,
@@ -155,7 +155,7 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 			space: {
 				type: "origin",
 			},
-			atmosphereUid: "",
+			atmosphereUid: 0,
 		}))
 		.with("time", () => ({
 			...common,
@@ -200,7 +200,10 @@ export const readRuleIconFn = (
 
 /** The creation menu chooses a primitive and optional count presentation; only canonical Rules leave it. */
 export const readRuleAddOptionsFn = (
-	onSelectFn: (rule: RuleSchema.Type, queryMode?: RuleFields.QueryMode) => void,
+	onSelectFn: (
+		rule: RuleSchema.Type,
+		queryMode?: RuleFields.QueryMode,
+	) => void | boolean | Promise<boolean>,
 ): readonly ActionMenuOption[] =>
 	ruleTypes.map(({ value, label, description, icon: Icon }) => ({
 		id: value,
@@ -296,7 +299,7 @@ const RulePredicateFields = ({
 										}))
 										.with("space", (type) => ({
 											type,
-											spaceUid: "",
+											spaceUid: 0,
 										}))
 										.exhaustive(),
 								});
@@ -354,6 +357,12 @@ const RulePredicateFields = ({
 							/>
 							<StudioSearchCombobox
 								label="Phase"
+								onClearFn={() =>
+									onChangeFn({
+										...rule,
+										phaseUid: undefined,
+									})
+								}
 								description="Leave empty for Atmosphere only. A selected phase lasts from its start time until the next phase starts, including daily blends. Atmosphere changes are observed immediately, including during visual transitions."
 								clearLabel="Use Atmosphere only"
 								disabled={atmosphere === undefined}
@@ -365,7 +374,7 @@ const RulePredicateFields = ({
 								emptyLabel="No matching phases"
 								displaySelectedLabel
 								optionContentLayout="inline"
-								value={rule.phaseUid ?? ""}
+								value={rule.phaseUid ?? 0}
 								error={readStudioFormValidationErrorFn(
 									validationIssues,
 									"phaseUid",
@@ -387,7 +396,7 @@ const RulePredicateFields = ({
 								onChangeFn={(phaseUid) =>
 									onChangeFn({
 										...rule,
-										phaseUid: phaseUid === "" ? undefined : phaseUid,
+										phaseUid: phaseUid === 0 ? undefined : phaseUid,
 									})
 								}
 							/>

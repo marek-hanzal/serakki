@@ -57,7 +57,7 @@ const Sfx = () => {
 export const pathFn = (
 	type: Exclude<ResourceTypeSchema.Type, "material">,
 	projectId = "visual-a",
-	uid = "first",
+	uid = Uids.first,
 ) =>
 	`/desktop/studio/${projectId}/${type === "image" ? "images" : type}/${uid}/${type === "artwork" || type === "image" ? "detail/delete" : "delete"}`;
 export const projectFn = (id = "visual-a") => {
@@ -93,11 +93,17 @@ export const mountFn = async (
 					resources: [
 						...p.resources,
 						...[
-							"first",
-							"second",
-						].map((uid) => ({
+							{
+								uid: Uids.first,
+								title: "first",
+							},
+							{
+								uid: Uids.second,
+								title: "second",
+							},
+						].map(({ uid, title }) => ({
 							uid,
-							title: uid,
+							title,
 							type,
 							size: 1,
 							version: "1",
@@ -123,7 +129,7 @@ export const mountFn = async (
 	const deleteResourceFn = vi.fn(
 		async (request: {
 			readonly projectId: string;
-			readonly resourceUid: string;
+			readonly resourceUid: number;
 			readonly expectedRevision: number;
 		}) => {
 			const p = payloadFn(request.projectId);
@@ -152,4 +158,9 @@ export const mountFn = async (
 			current = undefined;
 		},
 	};
+};
+
+const Uids = {
+	second: 8003,
+	first: 6033,
 };

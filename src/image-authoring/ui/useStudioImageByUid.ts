@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 
 /** Reads one exact Image from the current canonical Studio project snapshot. */
-export const useStudioImageByUid = (resourceUid: string) => {
+export const useStudioImageByUid = (resourceUid: number) => {
 	const { resources } = useStudioProject();
 	return useMemo(
 		() =>

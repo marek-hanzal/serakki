@@ -6,7 +6,7 @@ import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
@@ -16,7 +16,7 @@ import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestA
 import { Effect, Exit, Scope } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { createHarness } from "~test/installed-game/service/GameEngineResourceFx.test/fixture";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -42,45 +42,60 @@ afterEach(async () => {
 
 it("rejects an Inventory cycle in a selected save without discarding the live Game or replacing Current", async () => {
 	const config = createJobTestConfig();
-	const inventory = readSpaceInstanceIdFn({
-		spaceUid: "initial",
-		ownerItemId: "runtime:cycle",
-	});
+
+	const homeId = 1,
+		cycleId = 2,
+		revision = 3,
+		inventory = 4;
 	const malformed = encodeSerakkiSaveFn({
 		version: "1.0",
-		state: StateSchema.parse({
-			cheats: {
-				everEnabled: false,
-				speedUpGameplay: false,
-			},
-			time: 720,
-			currentSpace: readSpaceInstanceIdFn({
-				spaceUid: "initial",
-			}),
-			spaceUidByInstance: {
-				[inventory]: "initial",
-				[readSpaceInstanceIdFn({
-					spaceUid: "initial",
-				})]: "initial",
-			},
-			jobs: [],
-			items: [
-				{
-					id: "runtime:cycle",
-					itemUid: "forge",
-					inventories: {
-						initial: inventory,
+		checkpoint: {
+			sequence: 0,
+			identityCursor: 4,
+			random: [
+				1,
+				2,
+				3,
+				4,
+			],
+			state: StateSchema.parse({
+				cheats: {
+					everEnabled: false,
+					speedUpGameplay: false,
+				},
+				time: 720,
+				currentSpace: homeId,
+				spaces: [
+					{
+						id: homeId,
+						ownerId: 0,
+						creatingDef: U.home,
+						activeDef: U.home,
 					},
-					location: {
-						space: inventory,
-						position: {
-							x: 0,
-							y: 0,
+					{
+						id: inventory,
+						ownerId: cycleId,
+						creatingDef: U.initial,
+						activeDef: U.initial,
+					},
+				],
+				jobs: [],
+				items: [
+					{
+						id: cycleId,
+						revision,
+						itemUid: U.forge,
+						location: {
+							space: inventory,
+							position: {
+								x: 0,
+								y: 0,
+							},
 						},
 					},
-				},
-			],
-		}),
+				],
+			}),
+		},
 	});
 	const file: GameDirectoryStorage.InstalledFile = {
 		packageId: config.meta.id,
@@ -89,7 +104,7 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 		title: config.meta.title,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
-		config,
+		config: compileGameConfigFn(config),
 		resources: [],
 		source: "user",
 		overridesBundled: false,
@@ -228,7 +243,7 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 		await resource.game.requestFn({
 			op: "cheat.spawnItem",
 			payload: {
-				itemUid: "forge",
+				itemUid: U.forge,
 			},
 		});
 		const board = await resource.game.requestFn({
@@ -240,7 +255,7 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 			board: {
 				actors: [
 					expect.objectContaining({
-						itemUid: "forge",
+						itemUid: U.forge,
 					}),
 				],
 			},

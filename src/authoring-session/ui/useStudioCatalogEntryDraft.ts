@@ -22,7 +22,7 @@ import type { BlockerLocation } from "~/tss/type/BlockerLocation";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 
 interface CatalogEntryIdentity {
-	readonly uid: string;
+	readonly uid: number;
 }
 
 export namespace useStudioCatalogEntryDraft {

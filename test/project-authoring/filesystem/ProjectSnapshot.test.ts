@@ -4,6 +4,7 @@ import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { createProjectTestHarness } from "./support/createProjectTestHarness";
+import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 
 let closeFn: (() => Promise<void>) | undefined;
 afterEach(async () => {
@@ -21,7 +22,7 @@ it("conditionally reads accepted native publications without copying or trusting
 	const first = await readFn();
 	if (first?.status !== "changed") throw new Error("Missing initial publication.");
 	expect(first.project).toEqual(created);
-	requireConfigItem(first.project.config, "water").title = "Caller mutation";
+	requireConfigItem(first.project.config, StudioTestUids.water).title = "Caller mutation";
 	expect(await readFn(first.token)).toEqual({
 		status: "unchanged",
 		token: first.token,
@@ -35,7 +36,7 @@ it("conditionally reads accepted native publications without copying or trusting
 			projectId: created.projectId,
 			expectedRevision: created.revision,
 			item: {
-				...requireConfigItem(created.config, "water"),
+				...requireConfigItem(created.config, StudioTestUids.water),
 				title: "Committed",
 			},
 		}),
@@ -44,7 +45,7 @@ it("conditionally reads accepted native publications without copying or trusting
 	if (next?.status !== "changed") throw new Error("Commit did not replace publication.");
 	expect(next.token).not.toBe(first.token);
 	expect(next.project.revision).toBe(committed.revision);
-	expect(requireConfigItem(next.project.config, "water").title).toBe("Committed");
+	expect(requireConfigItem(next.project.config, StudioTestUids.water).title).toBe("Committed");
 	const root = await Effect.runPromise(repository.readProjectRootFx(created.projectId));
 	if (root === null) throw new Error("Project root missing.");
 	expect(first.root).toBe(root);
@@ -52,7 +53,7 @@ it("conditionally reads accepted native publications without copying or trusting
 	await Effect.runPromise(repository.awaitIdleFx);
 	const target = join(root, "project.json");
 	const file = JSON.parse(await readFile(target, "utf8"));
-	file.config.items.water.title = "Same-marker replacement";
+	file.config.items[StudioTestUids.water].title = "Same-marker replacement";
 	await writeFile(target, JSON.stringify(file));
 	await Effect.runPromise(repository.refreshProjectFx(created.projectId));
 	const refreshed = await readFn(next.token);
@@ -60,10 +61,10 @@ it("conditionally reads accepted native publications without copying or trusting
 	expect(refreshed.token).not.toBe(next.token);
 	expect(refreshed.root).toBe(root);
 	expect(refreshed.project.revision).toBe(committed.revision);
-	expect(requireConfigItem(refreshed.project.config, "water").title).toBe(
+	expect(requireConfigItem(refreshed.project.config, StudioTestUids.water).title).toBe(
 		"Same-marker replacement",
 	);
-	expect(requireConfigItem(next.project.config, "water").title).toBe("Committed");
+	expect(requireConfigItem(next.project.config, StudioTestUids.water).title).toBe("Committed");
 	await harness.closeRepository(repository);
 	const reopened = await harness.openRepository();
 	const reopenedRead = await Effect.runPromise(

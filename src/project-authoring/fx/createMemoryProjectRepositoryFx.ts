@@ -1,3 +1,4 @@
+import { allocateProjectUidFx } from "~/project-authoring/fx/allocateProjectUidFx";
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import { prepareProjectItemUpsertFx } from "~/project-authoring/fx/prepareProjectItemUpsertFx";
 import { prepareProjectItemDeletionFx } from "~/project-authoring/fx/prepareProjectItemDeletionFx";
@@ -11,6 +12,7 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
+import { readProjectOwnedUidsFn } from "~/game-config-source/fn/readProjectOwnedUidsFn";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { cloneProjectFn } from "~/project-authoring/fn/cloneProjectFn";
@@ -26,6 +28,8 @@ import { assertMaterialReferencesFx } from "~/project-authoring/fx/assertMateria
 import { assertConditionReferencesFx } from "~/project-authoring/fx/assertConditionReferencesFx";
 import { assertOutcomePositionsFx } from "~/project-authoring/fx/assertOutcomePositionsFx";
 import { assertProjectResourceReferencesFx } from "~/project-authoring/fx/assertProjectResourceReferencesFx";
+import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
+import { serializeProjectSnapshotFn } from "~/project-authoring/fn/serializeProjectSnapshotFn";
 import { prepareProjectResourcesDeletionFx } from "~/project-authoring/fx/prepareProjectResourcesDeletionFx";
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectResourceReplacementSchema } from "~/project-authoring/schema/ProjectResourceReplacementSchema";
@@ -49,7 +53,7 @@ import type { prepareProjectMaterialsFx } from "~/project-authoring/fx/preparePr
 interface MemoryProjectState {
 	readonly project: ProjectPayloadSchema.Type;
 	readonly notes: readonly NoteSchema.Type[];
-	readonly sources: ReadonlyMap<string, Pick<MemoryProjectResource, "source" | "pack">>;
+	readonly sources: ReadonlyMap<number, Pick<MemoryProjectResource, "source" | "pack">>;
 }
 
 const isValidMediaUrlFn = (url: MediaUrl): boolean =>
@@ -112,10 +116,7 @@ const cloneNotesFn = (notes: readonly NoteSchema.Type[]) =>
 				...note.resourceUids,
 			],
 		}))
-		.sort(
-			(left, right) =>
-				right.updatedAtMs - left.updatedAtMs || right.noteId.localeCompare(left.noteId),
-		);
+		.sort((left, right) => right.updatedAtMs - left.updatedAtMs || right.noteId - left.noteId);
 
 const assertItemIdentitiesFx = Effect.fn("assertMemoryProjectItemIdentitiesFx")(function* (
 	config: GameConfig,
@@ -139,15 +140,8 @@ const assertResourceIdentitiesFx = (
 	Effect.gen(function* () {
 		const targets: string[] = [];
 		for (const resource of resources) {
-			if (resource.uid === "." || resource.uid === ".." || /[/\\\0]/.test(resource.uid))
-				return yield* Effect.fail(
-					errorFn(
-						operation,
-						`Resource ${JSON.stringify(resource.uid)} cannot be represented by a source filename.`,
-					),
-				);
 			targets.push(
-				`${resource.type}/${resource.uid}.${readResourceExtensionFn(resource.type, resource.uid)}`,
+				`${resource.type}/${resource.uid}.${readResourceExtensionFn(resource.type)}`,
 			);
 			if (resource.type === "image" || resource.type === "artwork")
 				targets.push(`${resource.type}/${resource.uid}.pack.avif`);
@@ -203,7 +197,7 @@ export namespace createMemoryProjectRepositoryFx {
 		}) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError>;
 		readonly upsertResourcePackFx: (props: {
 			readonly projectId: string;
-			readonly resourceUid: string;
+			readonly resourceUid: number;
 			readonly expectedVersion: string;
 			readonly expectedSource?: MemoryProjectResource["source"];
 			readonly pack: {
@@ -273,7 +267,12 @@ const admitMemorySeedsFx = Effect.fn("admitMemoryStudioSeedsFx")(function* ({
 					`Studio project ${project.projectId} has duplicate note IDs.`,
 				),
 			);
-		const sources = new Map<string, Pick<MemoryProjectResource, "source" | "pack">>();
+		yield* Effect.try({
+			try: () => ProjectSchema.parse(serializeProjectSnapshotFn(project, projectNotes)),
+			catch: (cause) =>
+				errorFn("create-project", "The project UID inventory or cursor is invalid.", cause),
+		});
+		const sources = new Map<number, Pick<MemoryProjectResource, "source" | "pack">>();
 		for (const resource of project.resources) {
 			const matches = resources.filter(
 				({ identity }) =>
@@ -470,11 +469,29 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			state: MemoryProjectState,
 			config: GameConfig,
 			projectResources: ProjectPayloadSchema.Type["resources"],
-			resourceDeletes?: ReadonlySet<string>,
+			resourceDeletes?: ReadonlySet<number>,
 			resourceSources: MemoryProjectState["sources"] = state.sources,
 			admitPublicationFn?: () => ProjectRepositoryError | undefined,
 		) {
 			let published = false;
+			const submittedUids = readProjectOwnedUidsFn(
+				config,
+				projectResources.map(({ uid }) => uid),
+				state.notes.map(({ noteId }) => noteId),
+			);
+			if (new Set(submittedUids).size !== submittedUids.length)
+				return yield* Effect.fail(
+					errorFn(operation, "Owned UIDs must be globally unique in the project."),
+				);
+			const occupied = new Set(submittedUids);
+			// This Set exists only for this unpublished preparation; each channel keeps its issued ID.
+			const uidFx = allocateProjectUidFx(occupied).pipe(
+				Effect.tap((uid) =>
+					Effect.sync(() => {
+						occupied.add(uid);
+					}),
+				),
+			);
 			const prepared =
 				settings.prepareMaterialsFx === undefined
 					? {
@@ -487,6 +504,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 								{
 									previous: state.project,
 									versionFx: allocateIdentityFx,
+									uidFx,
 									materials: config.materials,
 									resources: projectResources,
 									sources: resourceSources,
@@ -515,6 +533,15 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			if (Result.isFailure(nextRevision))
 				return yield* Effect.fail(errorFn(operation, nextRevision.failure));
 			const updatedAtMs = nextRevision.success;
+			const ownedUids = readProjectOwnedUidsFn(
+				config,
+				prepared.resources.map(({ uid }) => uid),
+				state.notes.map(({ noteId }) => noteId),
+			);
+			if (new Set(ownedUids).size !== ownedUids.length)
+				return yield* Effect.fail(
+					errorFn(operation, "Owned UIDs must be globally unique in the project."),
+				);
 			const project: ProjectPayloadSchema.Type = {
 				...state.project,
 				projectId: nextId,
@@ -529,7 +556,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 				},
 				resources: [
 					...prepared.resources,
-				].sort((left, right) => left.uid.localeCompare(right.uid)),
+				].sort((left, right) => left.uid - right.uid),
 			};
 			const reconciled = reconcileProjectNotesFn({
 				config,
@@ -583,6 +610,17 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 							errorFn("create-project", "The Studio project is invalid.", cause),
 					});
 					const projectId = admitted.config.meta.id;
+					const initialUids = readProjectOwnedUidsFn(
+						admitted.config,
+						admitted.resources.map(({ uid }) => uid),
+					);
+					if (new Set(initialUids).size !== initialUids.length)
+						return yield* Effect.fail(
+							errorFn(
+								"create-project",
+								"Owned UIDs must be globally unique in the project.",
+							),
+						);
 					yield* assertItemIdentitiesFx(admitted.config, "create-project");
 					yield* assertAtmosphereReferencesFx(admitted.config, "create-project");
 					yield* assertMaterialReferencesFx(admitted.config, "create-project");
@@ -620,7 +658,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 									Effect.map((version) => ({
 										uid,
 										type,
-										title: uid,
+										title: String(uid),
 										size: bytes.byteLength,
 										version,
 										...(type === "artwork" || type === "image"
@@ -633,7 +671,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 											: {}),
 									})),
 								),
-						)).sort((left, right) => left.uid.localeCompare(right.uid)),
+						)).sort((left, right) => left.uid - right.uid),
 					};
 					yield* assertResourceIdentitiesFx(project.resources, "create-project");
 					const sourceState = {
@@ -666,6 +704,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			);
 
 		const upsertItemFx: ProjectRepository.Service["upsertItemFx"] = ({
+			createOnly,
 			projectId,
 			expectedRevision,
 			item: candidate,
@@ -680,6 +719,10 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					const state = yield* readStateFx(projectId, "upsert-item");
 					if (expectedRevision !== undefined)
 						yield* assertRevisionFx(state, expectedRevision, "upsert-item");
+					if (createOnly === true && state.project.config.itemById.has(item.uid))
+						return yield* Effect.fail(
+							errorFn("upsert-item", `Item ${item.uid} already exists.`),
+						);
 					const config = yield* prepareProjectItemUpsertFx(state.project, item);
 					return projectCommitFn(
 						yield* commitFx("upsert-item", state, config, state.project.resources),
@@ -964,10 +1007,14 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					if (Result.isFailure(timestamp))
 						return yield* Effect.fail(errorFn("create-note", timestamp.failure));
 					const createdAtMs = timestamp.success;
-					let noteId: string;
-					do {
-						noteId = yield* allocateIdentityFx;
-					} while (state.notes.some((note) => note.noteId === noteId));
+					const occupied = new Set(
+						readProjectOwnedUidsFn(
+							state.project.config,
+							state.project.resources.map(({ uid }) => uid),
+							state.notes.map(({ noteId }) => noteId),
+						),
+					);
+					const noteId = yield* allocateProjectUidFx(occupied);
 					const note = NoteSchema.parse({
 						noteId,
 						projectId,
@@ -1157,7 +1204,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 							]),
 						);
 						const sources = new Map(state.sources);
-						const admitted = new Set<string>();
+						const admitted = new Set<number>();
 						for (const candidate of candidates) {
 							const resource = yield* Effect.try({
 								try: () => ProjectResourceSchema.parse(candidate.resource),

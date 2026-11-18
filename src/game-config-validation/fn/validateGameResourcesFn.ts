@@ -1,4 +1,5 @@
 import { isMatching, match, P } from "ts-pattern";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
 import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
@@ -19,7 +20,7 @@ export const validateGameResourcesFn = ({
 }) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 	const firstByUid = new Map<
-		string,
+		IdSchema.Type,
 		Pick<ResourceDescriptorSchema.Type, "uid" | "path" | "type">
 	>();
 	for (const resource of resources) {
@@ -33,7 +34,7 @@ export const validateGameResourcesFn = ({
 			severity: DiagnosticSeverityEnumSchema.enum.Error,
 			path: [
 				"resources",
-				resource.uid,
+				String(resource.uid),
 			],
 			source: resource.path,
 			message: `Resource ${resource.uid} is provided by more than one source file.`,
@@ -147,7 +148,7 @@ export const validateGameResourcesFn = ({
 			severity: DiagnosticSeverityEnumSchema.enum.Warning,
 			path: [
 				"resources",
-				resource.uid,
+				String(resource.uid),
 			],
 			source: resource.path,
 			message: `Resource ${resource.uid} is not referenced by the completed game config.`,

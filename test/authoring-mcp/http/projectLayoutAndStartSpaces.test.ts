@@ -19,7 +19,7 @@ it("edits new-Space dimension defaults without resizing definitions, and guards 
 			...studioTestPayload.config.spaces,
 			{
 				...studioTestPayload.config.spaces[0]!,
-				uid: "secondary",
+				uid: 6001,
 				title: "Secondary room",
 			},
 		],
@@ -50,7 +50,7 @@ it("edits new-Space dimension defaults without resizing definitions, and guards 
 	expect(resized.isError).not.toBe(true);
 	const readFn = () => Effect.runPromise(repository.readProjectFx(created.projectId));
 	const resizedProject = (await readFn())!;
-	expect(resizedProject.config.spaces).toEqual(config.spaces);
+	expect(resizedProject.config.spaces).toEqual(created.config.spaces);
 	expect(resizedProject.config.meta.defaultSpaceSize).toEqual({
 		width: 1,
 		height: 1,
@@ -59,21 +59,21 @@ it("edits new-Space dimension defaults without resizing definitions, and guards 
 		name: "set_start_space",
 		arguments: {
 			token: readMcpReceiptTokenFn(resized),
-			spaceUid: "secondary",
+			spaceUid: 6001,
 		},
 	});
 	expect(assigned.isError).not.toBe(true);
 	const assignedProject = (await readFn())!;
 	expect(assignedProject.config.start.initialSpaceUids).toEqual([
 		...config.start.initialSpaceUids,
-		"secondary",
+		6001,
 	]);
-	expect(assignedProject.config.spaces).toEqual(config.spaces);
+	expect(assignedProject.config.spaces).toEqual(created.config.spaces);
 	const stale = await client.callTool({
 		name: "remove_start_space",
 		arguments: {
 			token: readMcpReceiptTokenFn(resized),
-			spaceUid: "secondary",
+			spaceUid: 6001,
 		},
 	});
 	expect(stale.isError).toBe(true);
@@ -81,7 +81,7 @@ it("edits new-Space dimension defaults without resizing definitions, and guards 
 		name: "set_start_space",
 		arguments: {
 			token: readMcpReceiptTokenFn(assigned),
-			spaceUid: "missing",
+			spaceUid: 999991,
 		},
 	});
 	expect(missing.isError).toBe(true);
@@ -90,11 +90,11 @@ it("edits new-Space dimension defaults without resizing definitions, and guards 
 		name: "remove_start_space",
 		arguments: {
 			token: readMcpReceiptTokenFn(assigned),
-			spaceUid: "secondary",
+			spaceUid: 6001,
 		},
 	});
 	expect(removed.isError).not.toBe(true);
 	const final = (await readFn())!;
 	expect(final.config.start).toEqual(config.start);
-	expect(final.config.spaces).toEqual(config.spaces);
+	expect(final.config.spaces).toEqual(created.config.spaces);
 });

@@ -3,34 +3,52 @@ import { describe, expect, it } from "vitest";
 import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGameSourceProvenanceFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGameResourcesFn";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestConfig,
+	StudioTestUids,
+} from "~test/project-authoring/support/studioTestPayload";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
+
+const Uids = {
+	startPlaylist: 8001,
+	nightPlaylist: 8002,
+	theme: 4001,
+	namedWrong: 4002,
+	namedMissing: 4003,
+	click: 4004,
+	missingDecoration: 4005,
+	wrongDecoration: 4006,
+	portrait: 4007,
+	itemMap: 4008,
+	missingItemDecoration: 4009,
+	mask: 4010,
+} as const;
 
 const config = prepareGameConfigFn({
 	...studioTestConfig,
 	music: {
-		defaultPlaylistUid: "start",
+		defaultPlaylistUid: Uids.startPlaylist,
 
 		playlists: {
-			start: {
+			[Uids.startPlaylist]: {
 				title: "Start",
 				tracks: [
-					"theme",
+					Uids.theme,
 				],
 			},
 
-			night: {
+			[Uids.nightPlaylist]: {
 				title: "Night",
 				tracks: [
-					"named-wrong",
-					"named-missing",
+					Uids.namedWrong,
+					Uids.namedMissing,
 				],
 			},
 		},
 	},
 	sfx: {
 		events: {
-			"job:started": "click",
+			"job:started": Uids.click,
 		},
 	},
 });
@@ -40,7 +58,7 @@ const provenance = prepareGameSourceProvenanceFn({
 	music: "playlist.json",
 	sfx: "effects.json",
 	items: {
-		water: "items/water.json",
+		[StudioTestUids.water]: "items/water.json",
 	},
 });
 
@@ -57,14 +75,12 @@ describe("resource reference admission", () => {
 				counters: [],
 				meta: {
 					...studioTestConfig.meta,
-					introduction:
-						"![Missing](artwork:missing) ![Wrong type](image:wrong) ![Portrait](artwork:portrait)",
+					introduction: `![Missing](artwork:${Uids.missingDecoration}) ![Wrong type](image:${Uids.wrongDecoration}) ![Portrait](artwork:${Uids.portrait})`,
 				},
 				items: {
-					water: {
-						...studioTestConfig.items.water,
-						description:
-							"![Map](image:item-map) ![Missing](artwork:item-missing) ![Wrong type](image:wrong)",
+					[StudioTestUids.water]: {
+						...studioTestConfig.items[StudioTestUids.water],
+						description: `![Map](image:${Uids.itemMap}) ![Missing](artwork:${Uids.missingItemDecoration}) ![Wrong type](image:${Uids.wrongDecoration})`,
 					},
 				},
 				groups: [],
@@ -72,17 +88,17 @@ describe("resource reference admission", () => {
 			provenance,
 			resources: [
 				{
-					uid: "item-map",
+					uid: Uids.itemMap,
 					type: "image",
 					path: "image/item-map.avif",
 				},
 				{
-					uid: "wrong",
+					uid: Uids.wrongDecoration,
 					type: "music",
 					path: "music/wrong.ogg",
 				},
 				{
-					uid: "portrait",
+					uid: Uids.portrait,
 					type: "artwork",
 					path: "artwork/portrait.avif",
 				},
@@ -96,8 +112,14 @@ describe("resource reference admission", () => {
 			...studioTestConfig,
 			materials: [
 				{
-					...createTestMaterial("item-water", "item-water"),
+					...createTestMaterial(
+						StudioTestUids.waterMaterial,
+						StudioTestUids.waterArtwork,
+					),
 					baked: {
+						resources: {
+							mask: Uids.mask,
+						},
 						alphaBounds: {
 							left: 0,
 							top: 0,
@@ -115,12 +137,12 @@ describe("resource reference admission", () => {
 		});
 		const resources = [
 			{
-				uid: "hero",
+				uid: StudioTestUids.hero,
 				type: "image",
 				path: "image/hero.avif",
 			},
 			{
-				uid: "item-water",
+				uid: StudioTestUids.waterArtwork,
 				type: "artwork",
 				path: "artwork/item-water.avif",
 			},
@@ -139,7 +161,7 @@ describe("resource reference admission", () => {
 				resources: [
 					...resources,
 					{
-						uid: "item-water.material.mask",
+						uid: Uids.mask,
 						type: "artwork",
 						path: "artwork/item-water.material.mask.avif",
 					},
@@ -148,7 +170,7 @@ describe("resource reference admission", () => {
 		).toEqual([
 			expect.objectContaining({
 				code: "resource:type-mismatch",
-				resourceUid: "item-water.material.mask",
+				resourceUid: Uids.mask,
 				expectedType: "material",
 				actualType: "artwork",
 				source: "materials.json",
@@ -162,17 +184,17 @@ describe("resource reference admission", () => {
 			provenance,
 			resources: [
 				{
-					uid: "item-water",
+					uid: StudioTestUids.waterArtwork,
 					type: "image",
 					path: "image/water.avif",
 				},
 				{
-					uid: "click",
+					uid: Uids.click,
 					type: "music",
 					path: "music/click.ogg",
 				},
 				{
-					uid: "named-wrong",
+					uid: Uids.namedWrong,
 					type: "image",
 					path: "image/named-wrong.avif",
 				},
@@ -182,7 +204,7 @@ describe("resource reference admission", () => {
 			expect.arrayContaining([
 				expect.objectContaining({
 					code: "resource:missing",
-					resourceUid: "hero",
+					resourceUid: StudioTestUids.hero,
 					source: "project.json",
 					path: [
 						"resources",
@@ -191,33 +213,33 @@ describe("resource reference admission", () => {
 				}),
 				expect.objectContaining({
 					code: "resource:type-mismatch",
-					resourceUid: "named-wrong",
+					resourceUid: Uids.namedWrong,
 					expectedType: "music",
 					actualType: "image",
 					source: "playlist.json",
 					path: [
 						"music",
 						"playlists",
-						"night",
+						String(Uids.nightPlaylist),
 						"tracks",
 						0,
 					],
 				}),
 				expect.objectContaining({
 					code: "resource:missing",
-					resourceUid: "named-missing",
+					resourceUid: Uids.namedMissing,
 					source: "playlist.json",
 					path: [
 						"music",
 						"playlists",
-						"night",
+						String(Uids.nightPlaylist),
 						"tracks",
 						1,
 					],
 				}),
 				expect.objectContaining({
 					code: "resource:type-mismatch",
-					resourceUid: "item-water",
+					resourceUid: StudioTestUids.waterArtwork,
 					expectedType: "artwork",
 					actualType: "image",
 					source: "materials.json",
@@ -229,19 +251,19 @@ describe("resource reference admission", () => {
 				}),
 				expect.objectContaining({
 					code: "resource:missing",
-					resourceUid: "theme",
+					resourceUid: Uids.theme,
 					source: "playlist.json",
 					path: [
 						"music",
 						"playlists",
-						"start",
+						String(Uids.startPlaylist),
 						"tracks",
 						0,
 					],
 				}),
 				expect.objectContaining({
 					code: "resource:type-mismatch",
-					resourceUid: "click",
+					resourceUid: Uids.click,
 					expectedType: "sfx",
 					actualType: "music",
 					source: "effects.json",
@@ -262,12 +284,12 @@ describe("resource reference admission", () => {
 			provenance,
 			resources: [
 				{
-					uid: "hero",
+					uid: StudioTestUids.hero,
 					path: "a/hero.avif",
 					type: "image",
 				},
 				{
-					uid: "hero",
+					uid: StudioTestUids.hero,
 					path: "b/hero.avif",
 					type: "image",
 				},
@@ -275,7 +297,7 @@ describe("resource reference admission", () => {
 		});
 		expect(diagnostics[0]).toMatchObject({
 			code: "resource:duplicate",
-			resourceUid: "hero",
+			resourceUid: StudioTestUids.hero,
 			sources: [
 				"a/hero.avif",
 				"b/hero.avif",
@@ -284,7 +306,7 @@ describe("resource reference admission", () => {
 		expect(diagnostics).toContainEqual(
 			expect.objectContaining({
 				code: "resource:missing",
-				resourceUid: "item-water",
+				resourceUid: StudioTestUids.waterArtwork,
 			}),
 		);
 	});

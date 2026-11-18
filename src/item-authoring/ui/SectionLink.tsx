@@ -20,9 +20,9 @@ export namespace SectionLink {
 		readonly defaultTitle?: string;
 		readonly destination?: "detail" | "form";
 		readonly create?: boolean;
-		readonly itemUid: string;
+		readonly itemUid: number;
 		readonly projectId: string;
-		readonly resourceUid?: string;
+		readonly resourceUid?: number;
 		readonly section: SectionDescriptor;
 		readonly enabled: boolean;
 		readonly canNavigateFn: () => boolean;

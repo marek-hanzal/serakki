@@ -40,7 +40,7 @@ export const useLineAuthoringItems = () => {
 		.with(
 			{
 				selfItem: P.nonNullable,
-				lineUid: P.string,
+				lineUid: P.number,
 			},
 			({ selfItem }) => [
 				selfItem,

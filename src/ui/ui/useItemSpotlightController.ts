@@ -13,6 +13,7 @@ import {
 	useState,
 } from "react";
 
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { sortOptionsByLabelFn } from "~/ui/fn/sortOptionsByLabelFn";
 import { readTopOverlayFx } from "~/ui/fx/readTopOverlayFx";
 import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
@@ -23,7 +24,7 @@ export namespace useItemSpotlightController {
 		readonly artwork: ReactNode;
 		readonly disabled?: boolean;
 		readonly disabledReason?: ReactNode;
-		readonly itemUid: string;
+		readonly itemUid: IdSchema.Type;
 		readonly label: string;
 		readonly secondary?: string;
 		readonly terms: ReadonlyArray<string>;
@@ -36,16 +37,16 @@ export namespace useItemSpotlightController {
 		readonly canRestoreFocusFn?: () => boolean;
 		readonly onCloseFn: () => void;
 		readonly onQueryChangeFn?: (query: string) => void;
-		readonly onSelectItemFn: (itemUid: string) => void;
+		readonly onSelectItemFn: (itemUid: IdSchema.Type) => void;
 		readonly options: ReadonlyArray<Option>;
 		readonly resultLimit?: number;
+		readonly searchFn?: (query: string) => readonly IdSchema.Type[];
 		readonly sortBy?: "label" | false;
-		readonly searchFn?: (query: string) => readonly string[];
 	}
 
 	export interface SelectItemProps {
 		readonly index: number;
-		readonly itemUid: string;
+		readonly itemUid: IdSchema.Type;
 	}
 
 	export interface Output {

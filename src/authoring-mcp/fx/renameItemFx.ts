@@ -13,7 +13,7 @@ export const renameItemFx = Effect.fn("renameItemFx")(function* ({
 	project,
 	repository,
 }: {
-	readonly itemUid: string;
+	readonly itemUid: number;
 	readonly title: string;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 	readonly project: ProjectPayloadSchema.Type;

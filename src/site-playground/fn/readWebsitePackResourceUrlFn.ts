@@ -7,6 +7,6 @@ export const readWebsitePackResourceUrlFn = (
 	resource: Pick<ProjectResourceSchema.Type, "uid" | "type" | "version">,
 ) => {
 	const project = packUrl.replace(/\/pack\.json(?:[?#].*)?$/, "/");
-	const extension = readResourceExtensionFn(resource.type, resource.uid);
+	const extension = readResourceExtensionFn(resource.type);
 	return `${project}assets/${resource.version}.${extension}`;
 };

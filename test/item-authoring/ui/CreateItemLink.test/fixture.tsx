@@ -1,10 +1,15 @@
+import { IdSchema } from "~/game-value/schema/IdSchema";
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
+import { Route as NewItemRoute } from "~/@routes/desktop/studio/$projectId/items/new";
+import { createStudioUidFx } from "~/authoring-session/fx/createStudioUidFx";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import {
 	createMemoryHistory,
 	createRootRoute,
 	createRoute,
 	createRouter,
+	redirect,
 	Outlet,
 	RouterProvider,
 	useParams,
@@ -63,7 +68,7 @@ const Artwork = () => {
 	return (
 		<StudioArtworkDetail
 			sectionTitle="Overview"
-			resourceUid={resourceUid}
+			resourceUid={IdSchema.parse(resourceUid)}
 			filter="all"
 			query=""
 			help={StudioArtworkSectionHelp.overview}
@@ -72,6 +77,11 @@ const Artwork = () => {
 		</StudioArtworkDetail>
 	);
 };
+
+export const CreateItemTestUids = {
+	artA: 7001,
+	artB: 7002,
+} as const;
 
 export const createFixtureFn = async ({
 	initialPath,
@@ -82,7 +92,7 @@ export const createFixtureFn = async ({
 	readonly initialPath: string;
 	readonly sourceLoaderFn?: (
 		projectId: string,
-		resourceUid?: string,
+		resourceUid?: number,
 	) => Promise<void> | undefined;
 	readonly formLoaderFn?: () => Promise<void>;
 	readonly outsideLoaderFn?: () => Promise<void>;
@@ -102,12 +112,18 @@ export const createFixtureFn = async ({
 			...studioTestResources,
 			...(
 				[
-					"art-a",
-					"art-b",
+					{
+						uid: CreateItemTestUids.artA,
+						title: "art-a",
+					},
+					{
+						uid: CreateItemTestUids.artB,
+						title: "art-b",
+					},
 				] as const
-			).map((uid) => ({
+			).map(({ uid, title }) => ({
 				uid,
-				title: uid,
+				title,
 				type: "artwork" as const,
 				size: 1,
 				version: "1",
@@ -179,8 +195,19 @@ export const createFixtureFn = async ({
 	const artwork = createRoute({
 		getParentRoute: () => studio,
 		path: "artwork/$resourceUid/detail",
+		params: {
+			parse: (params) => ({
+				...params,
+				resourceUid: IdKeySchema.parse(params.resourceUid),
+			}),
+			stringify: (params) => ({
+				...params,
+				resourceUid: String(params.resourceUid),
+			}),
+		},
 		component: Artwork,
-		loader: ({ params }) => sourceLoaderFn?.(params.projectId, params.resourceUid),
+		loader: ({ params }) =>
+			sourceLoaderFn?.(params.projectId, IdSchema.parse(params.resourceUid)),
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
@@ -212,7 +239,44 @@ export const createFixtureFn = async ({
 				),
 				createRoute({
 					getParentRoute: () => studio,
+					path: "items/new",
+					validateSearch: NewItemRoute.options.validateSearch,
+					// The native callback is tied to its parent tree; this client entry keeps the real issuer and redirect.
+					beforeLoad: async ({ params, search, abortController }) => {
+						const itemUid = await RendererRuntime.runPromise(
+							createStudioUidFx(params.projectId),
+							{
+								signal: abortController.signal,
+							},
+						);
+						throw redirect({
+							to: "/desktop/studio/$projectId/items/$itemUid/form/$sectionId",
+							params: {
+								...params,
+								itemUid,
+								sectionId: "identity",
+							},
+							search: {
+								...search,
+								create: true,
+							},
+							replace: true,
+						});
+					},
+				}),
+				createRoute({
+					getParentRoute: () => studio,
 					path: "items/$itemUid/form/$sectionId",
+					params: {
+						parse: ({ itemUid, sectionId }) => ({
+							itemUid: IdKeySchema.parse(itemUid),
+							sectionId,
+						}),
+						stringify: ({ itemUid, sectionId }) => ({
+							itemUid: String(itemUid),
+							sectionId,
+						}),
+					},
 					component: () => <div>Item form</div>,
 					loader: formLoaderFn,
 				}),
@@ -224,6 +288,7 @@ export const createFixtureFn = async ({
 				loader: outsideLoaderFn,
 			}),
 		]),
+		isServer: false,
 		history: createMemoryHistory({
 			initialEntries: [
 				initialPath,
@@ -277,7 +342,7 @@ export const createFixtureFn = async ({
 					replacement: {
 						...project,
 						resources: project.resources.map((resource) =>
-							resource.uid === "art-a"
+							resource.uid === CreateItemTestUids.artA
 								? {
 										...resource,
 										title: "Renamed art",

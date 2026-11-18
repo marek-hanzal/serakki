@@ -1,22 +1,27 @@
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { type Cause, Effect } from "effect";
 import { Group } from "three/webgpu";
 import { onTestFinished, vi } from "vitest";
-
 import { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
 import { defaultGraphicsSettings } from "~/application-settings/constant/defaultGraphicsSettings";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { createDemandFrameLoopFx } from "~/tile-rendering/fx/createDemandFrameLoopFx";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
+const Uids = {
+	home: 1026,
+	atmosphereDefault: 1027,
+};
+
+const SurfaceIds = {
+	home: 9001,
+};
 
 const state = vi.hoisted(() => ({
 	closed: Array<string>(),
@@ -342,13 +347,11 @@ export const transition: GameSceneFrame = {
 	board: {
 		boardEpoch: 0,
 		navigationNotice: null,
-		space: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
-		spaceUid: "home",
+		space: SurfaceIds.home,
+		spaceUid: Uids.home,
 		actors: [],
 		environment: {
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: Uids.atmosphereDefault,
 		},
 	},
 };
@@ -372,7 +375,7 @@ const game = {
 						shadowCapacity: 1,
 						phases: [],
 					},
-					uid: "atmosphere:default",
+					uid: Uids.atmosphereDefault,
 					title: "Default",
 				},
 			],
@@ -386,23 +389,23 @@ const game = {
 				},
 			},
 			resources: {
-				hero: "hero",
+				hero: 501,
 			},
 			start: {
 				time: 720,
-				currentSpaceUid: "home",
+				currentSpaceUid: Uids.home,
 				initialSpaceUids: [
-					"home",
+					Uids.home,
 				],
 			},
 			items: {},
 			spaces: [
 				{
-					uid: "home",
+					uid: Uids.home,
 					title: "home",
 					width: 3,
 					height: 3,
-					atmosphereUid: "atmosphere:default",
+					atmosphereUid: Uids.atmosphereDefault,
 					board: [],
 				},
 			],

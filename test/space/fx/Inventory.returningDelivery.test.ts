@@ -1,20 +1,14 @@
-import { it as effectIt } from "@effect/vitest";
 import { Effect } from "effect";
-import { TestClock } from "effect/testing";
-import { expect, it } from "vitest";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { removeInventoryItemFx } from "~test/space/support/inventoryTestConfig";
-import { useGameFx } from "~test/support/useGameFx";
+import { expect, it, vi } from "vitest";
 import {
-	prepareReturningInventoryMaterialFx,
+	inventoryCheckpointFn,
+	InventoryTestUids as U,
+} from "~test/space/support/inventoryTestConfig";
+import { createInventoryExecutionFx } from "~test/space/support/createInventoryExecutionFx";
+import {
 	returningInventoryConfigFn,
 	returningInventoryStateFn,
+	ReturningInventoryTestUids as R,
 } from "./Inventory.returningDelivery.test/fixture";
 
 it.each([
@@ -22,150 +16,141 @@ it.each([
 	"expire",
 ] as const)(
 	"preserves independent Board identity and nested Inventory when a remote room is destroyed by %s",
-	(mode) => {
-		const state = returningInventoryStateFn();
-		if (mode === "expire")
-			state.items[0]!.schedule = {
-				phase: {
-					remainingMs: 100,
-					pulseSequence: 0,
-				},
-			};
-		Effect.runSync(
-			Effect.gen(function* () {
-				const before = yield* prepareReturningInventoryMaterialFx;
-				if (mode === "expire")
-					yield* advanceRuntimeElapsedFx({
-						elapsedMs: 100,
-					});
-				else yield* removeInventoryItemFx("first");
-				const after = yield* readRuntimeFx();
-				for (const id of [
-					"material",
-					"child",
-					"room-content",
-					"nested-content",
-				])
-					expect(after.items.find((item) => item.id === id)).toBe(
-						before.items.find((item) => item.id === id),
+	async (mode) => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const state = returningInventoryStateFn(),
+						owner = state.items[0]!,
+						producer = state.items[1]!;
+					if (mode === "expire")
+						owner.schedule = {
+							[R.phase]: {
+								remainingMs: 100,
+							},
+						};
+					const config = returningInventoryConfigFn(mode === "expire");
+					const fixture = yield* createInventoryExecutionFx(
+						config,
+						inventoryCheckpointFn(state),
 					);
-				expect(after.items.some(({ id }) => id === "first" || id === "producer")).toBe(
-					false,
-				);
-				expect(after.spaceUidByInstance).toEqual({
-					[readSpaceInstanceIdFn({
-						spaceUid: "home",
-					})]: "home",
-					[readSpaceInstanceIdFn({
-						spaceUid: "room",
-						ownerItemId: "material",
-					})]: "room",
-					[readSpaceInstanceIdFn({
-						spaceUid: "room",
-						ownerItemId: "child",
-					})]: "room",
-				});
-				const stateAfter = fromRuntimeFn({
-					runtime: after,
-				});
-				expect(
-					fromRuntimeFn({
-						runtime: yield* fromStateFx({
-							state: stateAfter,
-						}),
-					}),
-				).toEqual(stateAfter);
-			}).pipe(
-				useGameFx({
-					config: returningInventoryConfigFn(mode === "expire"),
-					state,
+					yield* fixture.interactFx(producer.id, owner.id);
+					const before = yield* fixture.stateFx;
+					if (mode === "expire") yield* fixture.advanceFx(1);
+					else yield* fixture.removeFx(owner.id);
+					const after = yield* fixture.stateFx;
+					for (const survivor of state.items.slice(2))
+						expect(after.items.find(({ id }) => id === survivor.id)).toEqual(
+							before.items.find(({ id }) => id === survivor.id),
+						);
+					expect(
+						after.items.some(({ id }) => id === owner.id || id === producer.id),
+					).toBe(false);
+					expect(after.spaces).toEqual(state.spaces);
+					const saved = yield* fixture.checkpointFx;
+					const restored = yield* createInventoryExecutionFx(config, saved);
+					expect(yield* restored.checkpointFx).toEqual(saved);
 				}),
 			),
 		);
 	},
 );
-
-it("destroys a Board root inside a nested room and its own Inventory tree without settlement", () => {
-	const state = returningInventoryStateFn();
-	const firstRoom = readSpaceInstanceIdFn({
-		spaceUid: "room",
-		ownerItemId: "first",
-	});
-	const nestedRoom = readSpaceInstanceIdFn({
-		spaceUid: "room",
-		ownerItemId: "room-owner",
-	});
-	state.items[0]!.inventories = {
-		room: firstRoom,
-	};
-	state.spaceUidByInstance[firstRoom] = "room";
-	state.spaceUidByInstance[nestedRoom] = "room";
-	state.items.push({
-		id: "room-owner",
-		itemUid: "token",
-		inventories: {
-			room: nestedRoom,
-		},
-		location: {
-			space: firstRoom,
-			position: {
-				x: 0,
-				y: 0,
-			},
-		},
-	});
-	state.items[2]!.location = {
-		space: nestedRoom,
-		position: {
-			x: 1,
-			y: 0,
-		},
-	};
-	Effect.runSync(
-		Effect.gen(function* () {
-			const after = yield* removeInventoryItemFx("first");
-			expect(after.items.map(({ id }) => id)).toEqual([
-				"producer",
-			]);
-			expect(after.spaceUidByInstance).toEqual({
-				[readSpaceInstanceIdFn({
-					spaceUid: "home",
-				})]: "home",
-			});
-		}).pipe(
-			useGameFx({
-				config: returningInventoryConfigFn(),
-				state,
+it("destroys a Board root inside a nested room and its own Inventory tree without settlement", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const state = returningInventoryStateFn(),
+					owner = state.items[0]!,
+					producer = state.items[1]!;
+				state.spaces.push(
+					{
+						id: 16,
+						ownerId: owner.id,
+						creatingDef: U.room,
+						activeDef: U.room,
+					},
+					{
+						id: 17,
+						ownerId: 18,
+						creatingDef: U.room,
+						activeDef: U.room,
+					},
+				);
+				state.items.push({
+					id: 18,
+					revision: 19,
+					itemUid: U.token,
+					location: {
+						space: 16,
+						position: {
+							x: 0,
+							y: 0,
+						},
+					},
+				});
+				state.items[2]!.location = {
+					space: 17,
+					position: {
+						x: 1,
+						y: 0,
+					},
+				};
+				const fixture = yield* createInventoryExecutionFx(
+					returningInventoryConfigFn(),
+					inventoryCheckpointFn(state),
+				);
+				const after = yield* fixture.removeFx(owner.id);
+				expect(after.items.map(({ id }) => id)).toEqual([
+					producer.id,
+				]);
+				expect(after.spaces).toEqual([
+					state.spaces[0],
+				]);
 			}),
 		),
 	);
 });
-
-effectIt.effect(
-	"keeps a real session running when Tick destroys a remote Inventory while independent Board owners survive",
-	() =>
-		Effect.gen(function* () {
-			const state = returningInventoryStateFn();
-			state.items[0]!.schedule = {
-				phase: {
-					remainingMs: 100,
-					pulseSequence: 0,
-				},
-			};
-			const session = yield* createGameSessionFx({
-				config: prepareGameConfigFn(returningInventoryConfigFn(true)),
-				state,
-			});
-			try {
-				yield* session.runFx(prepareReturningInventoryMaterialFx);
-				yield* TestClock.adjust(100);
-				expect(session.getFatalErrorFn()).toBeNull();
-				expect(
-					session.getSnapshotFn().items.find(({ id }) => id === "material")?.location,
-				).toEqual(state.items[2]!.location);
-				expect(session.getSnapshotFn().items.some(({ id }) => id === "first")).toBe(false);
-			} finally {
-				yield* session.disposeWithoutSaveFx;
-			}
-		}),
-);
+it("keeps a real session running when Tick destroys a remote Inventory while independent Board owners survive", async () => {
+	vi.useFakeTimers({
+		toFake: [
+			"setTimeout",
+			"clearTimeout",
+			"Date",
+			"performance",
+		],
+	});
+	try {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const state = returningInventoryStateFn(),
+						owner = state.items[0]!,
+						producer = state.items[1]!,
+						material = state.items[2]!;
+					owner.schedule = {
+						[R.phase]: {
+							remainingMs: 100,
+						},
+					};
+					const fixture = yield* createInventoryExecutionFx(
+						returningInventoryConfigFn(true),
+						inventoryCheckpointFn(state),
+					);
+					yield* fixture.interactFx(producer.id, owner.id);
+					const before = yield* fixture.stateFx;
+					yield* fixture.execution.setPlaybackFx(false);
+					yield* Effect.promise(() => vi.advanceTimersByTimeAsync(100));
+					const after = yield* fixture.stateFx;
+					expect(fixture.execution.readSnapshotFn().fatal).toBeNull();
+					expect(after.time).toBeGreaterThan(before.time);
+					expect(after.items.find(({ id }) => id === material.id)?.location).toEqual(
+						material.location,
+					);
+					expect(after.items.some(({ id }) => id === owner.id)).toBe(false);
+				}),
+			),
+		);
+	} finally {
+		vi.useRealTimers();
+	}
+});

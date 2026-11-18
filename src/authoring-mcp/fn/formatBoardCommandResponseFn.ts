@@ -67,7 +67,7 @@ export const formatBoardCommandResponseFn = (
 											: Object.entries(item.schedule)
 													.map(
 														([uid, clock]) =>
-															`${readSingleLineValueFn(uid)} remaining ${clock.remainingMs} ms, pulse ${clock.pulseSequence}`,
+															`${readSingleLineValueFn(uid)} remaining ${clock.remainingMs} ms`,
 													)
 													.join("; ")
 									}`,

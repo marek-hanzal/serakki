@@ -6,9 +6,9 @@ import { studioTestConfig } from "~test/project-authoring/support/studioTestPayl
 
 it("validates the addressed Space's exact local references without blocking an unfinished peer", () => {
 	const candidate = SpaceSchema.parse({
-		uid: "authored",
+		uid: 12005,
 		title: "Authored",
-		atmosphereUid: "atmosphere:default",
+		atmosphereUid: 301,
 		width: 3,
 		height: 3,
 		board: [],
@@ -16,8 +16,8 @@ it("validates the addressed Space's exact local references without blocking an u
 
 	const peer = SpaceSchema.parse({
 		...candidate,
-		uid: "unfinished",
-		atmosphereUid: "not-finished",
+		uid: 12006,
+		atmosphereUid: 999991,
 	});
 	const config = prepareGameConfigFn({
 		...studioTestConfig,
@@ -31,7 +31,7 @@ it("validates the addressed Space's exact local references without blocking an u
 	const issues = readSpaceAuthoringIssuesFn(
 		{
 			...candidate,
-			atmosphereUid: "missing-atmosphere",
+			atmosphereUid: 999992,
 		},
 		config,
 	);

@@ -14,6 +14,12 @@ import {
 	rowFn,
 	slotFn,
 } from "./StudioSfxAssignment.lifecycle.test/fixture";
+const Uids = {
+	sharedSfx: 6046,
+	oldStart: 6045,
+	sampleMusic: 6032,
+	unusedSfx: 6047,
+};
 
 vi.mock("~/sfx-authoring/ui/useStudioSfxManagerController", async (original) => {
 	const actual =
@@ -37,7 +43,7 @@ it.each([
 		fixture = await mountFn();
 		const f = fixture;
 		const old = readFn();
-		await act(async () => old.setDraggedResourceUidFn("unused-sfx"));
+		await act(async () => old.setDraggedResourceUidFn(Uids.unusedSfx));
 		const gate = Promise.withResolvers<void>();
 		f.awaitIdleFn.mockImplementation(async () => {
 			await gate.promise;
@@ -50,7 +56,7 @@ it.each([
 			await act(async () => {
 				if (command === "Exit") f.exitFn();
 				else f.refreshFn();
-				old.assignResourceFn("job:started", "unused-sfx");
+				old.assignResourceFn("job:started", Uids.unusedSfx);
 				old.assignResourceFn("item:spawned", undefined);
 			});
 			await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
@@ -65,18 +71,18 @@ it.each([
 		}
 		await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
 		await act(async () => {
-			old.assignResourceFn("job:started", "unused-sfx");
-			old.setDraggedResourceUidFn("unused-sfx");
+			old.assignResourceFn("job:started", Uids.unusedSfx);
+			old.setDraggedResourceUidFn(Uids.unusedSfx);
 		});
 		expect(f.replaceConfigFn).not.toHaveBeenCalled();
 		expect(readFn().draggedResourceUid).toBeUndefined();
-		await act(async () => readFn().assignResourceFn("job:started", "unused-sfx"));
+		await act(async () => readFn().assignResourceFn("job:started", Uids.unusedSfx));
 		await vi.waitFor(() => expect(f.replaceConfigFn).toHaveBeenCalledOnce());
 		await act(async () => {
 			await f.drainFn();
 			await vi.waitFor(() => expect(readFn().assignmentPending).toBe(false));
 		});
-		expect(projectFn().config.sfx?.events["job:started"]).toBe("unused-sfx");
+		expect(projectFn().config.sfx?.events["job:started"]).toBe(Uids.unusedSfx);
 		await act(async () => readFn().assignResourceFn("job:started", undefined));
 		await vi.waitFor(() => expect(f.replaceConfigFn).toHaveBeenCalledTimes(2));
 		await act(async () => f.drainFn());
@@ -102,7 +108,7 @@ it("rejects old actions during project replacement and drops from the retiring d
 		});
 		await vi.waitFor(() => expect(loaderFn).toHaveBeenCalledWith("visual-b"));
 		await act(async () => {
-			old.assignResourceFn("job:started", "unused-sfx");
+			old.assignResourceFn("job:started", Uids.unusedSfx);
 			old.assignResourceFn("item:spawned", undefined);
 		});
 		expect(f.replaceConfigFn).not.toHaveBeenCalled();
@@ -116,7 +122,7 @@ it("rejects old actions during project replacement and drops from the retiring d
 	expect(f.replaceConfigFn).not.toHaveBeenCalled();
 	await dragFn(rowFn(f.host), "dragstart");
 	await act(async () => old.setDraggedResourceUidFn(undefined));
-	expect(readFn().draggedResourceUid).toBe("unused-sfx");
+	expect(readFn().draggedResourceUid).toBe(Uids.unusedSfx);
 	await dragFn(slotFn(f.host), "drop");
 	await vi.waitFor(() => expect(f.replaceConfigFn).toHaveBeenCalledOnce());
 	await act(async () => f.drainFn());
@@ -124,7 +130,7 @@ it("rejects old actions during project replacement and drops from the retiring d
 		projectId: "visual-b",
 		expectedRevision: 1,
 	});
-	expect(projectFn("visual-a").config.sfx?.events["job:started"]).toBe("old-start");
+	expect(projectFn("visual-a").config.sfx?.events["job:started"]).toBe(Uids.oldStart);
 });
 
 it("rejects callbacks during departure and after unmount", async () => {
@@ -144,7 +150,7 @@ it("rejects callbacks during departure and after unmount", async () => {
 		});
 		await vi.waitFor(() => expect(loaderFn).toHaveBeenCalled());
 		await act(async () => {
-			old.assignResourceFn("job:started", "unused-sfx");
+			old.assignResourceFn("job:started", Uids.unusedSfx);
 			old.assignResourceFn("item:spawned", undefined);
 		});
 		expect(f.replaceConfigFn).not.toHaveBeenCalled();
@@ -167,30 +173,30 @@ it("uses the current snapshot, rejects removed/non-SFX UIDs and admits a same-ti
 		RendererAtomRegistry.set(StudioProjectAtom("visual-a"), {
 			replacement: {
 				...current,
-				resources: current.resources.filter(({ uid }) => uid !== "unused-sfx"),
+				resources: current.resources.filter(({ uid }) => uid !== Uids.unusedSfx),
 			},
 		});
-		old.assignResourceFn("job:started", "unused-sfx");
+		old.assignResourceFn("job:started", Uids.unusedSfx);
 		old.assignResourceFn("item:spawned", undefined);
 	});
 	expect(f.replaceConfigFn).not.toHaveBeenCalled();
 	await act(async () => {
-		readFn().assignResourceFn("job:started", "unused-sfx");
-		readFn().assignResourceFn("job:started", "sample-music");
-		readFn().assignResourceFn("job:started", "old-start");
+		readFn().assignResourceFn("job:started", Uids.unusedSfx);
+		readFn().assignResourceFn("job:started", Uids.sampleMusic);
+		readFn().assignResourceFn("job:started", Uids.oldStart);
 	});
 	expect(f.replaceConfigFn).not.toHaveBeenCalled();
 	const currentFn = readFn().assignResourceFn;
 	await act(async () => {
-		currentFn("job:started", "shared-sfx");
+		currentFn("job:started", Uids.sharedSfx);
 		currentFn("item:spawned", undefined);
 	});
 	await vi.waitFor(() => expect(f.replaceConfigFn).toHaveBeenCalledOnce());
 	expect(f.readProjectFn).toHaveBeenCalledOnce();
 	await act(async () => f.drainFn());
 	expect(projectFn().config.sfx?.events).toEqual({
-		"job:started": "shared-sfx",
-		"item:spawned": "shared-sfx",
+		"job:started": Uids.sharedSfx,
+		"item:spawned": Uids.sharedSfx,
 	});
 });
 
@@ -211,7 +217,7 @@ it.each([
 			return commitFn(request);
 		});
 		try {
-			await act(async () => readFn().assignResourceFn("job:started", "unused-sfx"));
+			await act(async () => readFn().assignResourceFn("job:started", Uids.unusedSfx));
 			await vi.waitFor(() => expect(f.replaceConfigFn).toHaveBeenCalledOnce());
 			await f.navigateFn("/desktop/studio/visual-b/sfx");
 			expect(readFn().assignmentPending).toBe(false);
@@ -230,10 +236,10 @@ it.each([
 			"visual-b",
 		]);
 		expect(projectFn("visual-a").config.sfx?.events["job:started"]).toBe(
-			result === "success" ? "unused-sfx" : "old-start",
+			result === "success" ? Uids.unusedSfx : Uids.oldStart,
 		);
 		expect(projectFn("visual-b").config.sfx?.events).toEqual({
-			"job:started": "old-start",
+			"job:started": Uids.oldStart,
 		});
 		expect(readFn().assignmentError).toBeUndefined();
 	},

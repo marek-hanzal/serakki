@@ -21,9 +21,9 @@ export const CheatItemSpotlight = (props: CheatItemSpotlightProps) => {
 					artwork: <ItemArtwork sourceUrl={item.sourceUrl} />,
 					itemUid: item.itemUid,
 					label: title,
-					secondary: item.itemUid,
+					secondary: String(item.itemUid),
 					terms: [
-						item.itemUid,
+						String(item.itemUid),
 						item.title,
 						title,
 					],

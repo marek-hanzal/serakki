@@ -8,7 +8,7 @@ import { searchProjectFn } from "./graphOperationIndex.test/fixtures";
 it("uses canonical Studio relevance for each operation search scope and pins search continuations", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = searchProjectFn();
-	const item = requireConfigItem(project.config, "A");
+	const item = requireConfigItem(project.config, 101);
 	const lines = [
 		...(item.production?.lines ?? []).map((line) => line),
 	];
@@ -126,8 +126,8 @@ it("uses canonical Studio relevance for each operation search scope and pins sea
 	);
 	expect(all.operations[0].title).toBe("Plague Exposure");
 	const refreshed = structuredClone(project);
-	requireConfigItem(refreshed.config, "A").production!.lines.find(
-		({ uid }) => uid === "production:c",
+	requireConfigItem(refreshed.config, 101).production!.lines.find(
+		({ uid }) => uid === 653,
 	)!.title = "Rest";
 	const changed = await Effect.runPromise(
 		graph.publishFx(refreshed).pipe(
@@ -149,20 +149,20 @@ it("uses canonical Studio relevance for each operation search scope and pins sea
 it("combines scalar filters without treating missing fields as false and applies exclusive numeric bounds", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = searchProjectFn();
-	const digest = requireConfigItem(project.config, "A").production!.lines.find(
-		({ uid }) => uid === "production:b",
+	const digest = requireConfigItem(project.config, 101).production!.lines.find(
+		({ uid }) => uid === 652,
 	)!;
-	digest.available = "condition:daytime";
-	digest.runWhile = "condition:nighttime";
+	digest.available = 3001;
+	digest.runWhile = 3002;
 	const hidden = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.discoveryFx({
 					kind: "operations",
 					filter: {
-						visibleConditionUid: "condition:nighttime",
-						availableConditionUid: "condition:daytime",
-						runWhileConditionUid: "condition:nighttime",
+						visibleConditionUid: 3002,
+						availableConditionUid: 3001,
+						runWhileConditionUid: 3002,
 						runtimeSeconds: {
 							gte: 2,
 							lte: 2,
@@ -177,8 +177,8 @@ it("combines scalar filters without treating missing fields as false and applies
 		"Digest",
 	]);
 	expect(hidden.operations[0]).toMatchObject({
-		availableConditionUid: "condition:daytime",
-		runWhileConditionUid: "condition:nighttime",
+		availableConditionUid: 3001,
+		runWhileConditionUid: 3002,
 	});
 	const weighted = await Effect.runPromise(
 		graph.publishFx(project).pipe(
@@ -326,7 +326,7 @@ it("combines scalar filters without treating missing fields as false and applies
 							publishedGraph.discoveryFx({
 								kind: "operations",
 								filter: {
-									visibleConditionUid: "condition:nighttime",
+									visibleConditionUid: 3002,
 								},
 								cursor: page.nextCursor,
 							}),

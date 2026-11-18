@@ -1,9 +1,10 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticItemReferenceSchema";
 export const GameDiagnosticJobReferenceSchema = z
 	.object({
-		jobId: IdSchema,
+		jobId: RuntimeIdSchema,
 		productionUid: IdSchema,
 		owner: GameDiagnosticItemReferenceSchema,
 	})

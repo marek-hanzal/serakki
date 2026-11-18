@@ -1,6 +1,9 @@
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
+import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -9,20 +12,14 @@ import {
 	exactDropCommandFn,
 	guaranteedInteractionOutput,
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { useGameFx } from "~test/support/useGameFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 
-const targetLocation = {
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
-	position: {
-		x: 7,
-		y: 1,
-	},
-};
+const L = {
+	removeTarget: 601,
+	replaceTarget: 602,
+	pinnedOrigin: 603,
+	originCondition: 701,
+	originGroup: 702,
+} as const;
 const runInteractionFx = (
 	binding: createInteractionTestConfig.Binding,
 	config = createInteractionTestConfig({
@@ -34,43 +31,67 @@ const runInteractionFx = (
 	}),
 ) =>
 	Effect.gen(function* () {
-		const source = yield* spawnItemFx({
-			id: "tool",
-			itemUid: "source",
-			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				position: {
-					x: 0,
-					y: 0,
+		const fixture = yield* createEngineFixtureFx({
+			config: prepareGameConfigFn(config),
+		});
+		expect(
+			fixture.commandFn({
+				op: "game.start",
+				payload: {},
+			}).outcome.kind,
+		).toBe("ok");
+		const space = fixture.readCheckpointFn().state.currentSpace;
+		const spawnFn = (itemUid: number, x: number, y: number) => {
+			const reply = fixture.commandFn({
+				op: "cheat.spawnItem",
+				payload: {
+					itemUid,
+					origin: {
+						space,
+						position: {
+							x,
+							y,
+						},
+					},
 				},
+			});
+			if (reply.outcome.kind !== "ok")
+				throw new Error("Interaction origin fixture spawn was rejected.");
+			return StateItemSchema.parse(reply.outcome.result);
+		};
+		const source = spawnFn(U.source, 0, 0),
+			target = spawnFn(U.target, 7, 1);
+		const reply = fixture.commandFn({
+			op: "interaction.drop",
+			payload: exactDropCommandFn(source, target),
+		});
+		expect(reply.outcome).toMatchObject({
+			kind: "ok",
+			result: {
+				kind: "interaction",
 			},
 		});
-		const target = yield* spawnItemFx({
-			id: "receiver",
-			itemUid: "target",
-			location: targetLocation,
-		});
-		const result = yield* dropItemFx(exactDropCommandFn(source, target));
-		expect(result.kind).toBe("interaction");
-		return yield* readRuntimeFx();
-	}).pipe(
-		useGameFx({
-			config,
-		}),
-	);
+		return {
+			runtime: fixture.readCheckpointFn().state,
+			source,
+			target,
+		};
+	}).pipe(Effect.scoped);
 
 describe("Apply/Receive origins", () => {
-	it("emits around the occupied receiver before removing it and returns the same tool beside its captured cell", () => {
-		const runtime = Effect.runSync(
+	it("emits around the occupied receiver before removing it and returns the same tool beside its captured cell", async () => {
+		const {
+			runtime,
+			source: originalSource,
+			target: originalTarget,
+		} = await Effect.runPromise(
 			runInteractionFx({
 				rule: {
-					uid: "interaction:699d61617eb609a046e2ddf5",
+					uid: L.removeTarget,
 					on: "apply" as const,
 					selector: {
 						type: "item",
-						itemUid: "target",
+						itemUid: U.target,
 					},
 					dragged: InteractionBranchSchema.parse({
 						type: "roll-set",
@@ -115,7 +136,7 @@ describe("Apply/Receive origins", () => {
 				},
 			}),
 		);
-		const output = runtime.items.filter((item) => item.item.uid === "output");
+		const output = runtime.items.filter((item) => item.itemUid === U.output);
 		expect(output).toHaveLength(3);
 		expect(
 			output.some((item) => item.location.position.x === 7 && item.location.position.y === 1),
@@ -125,24 +146,28 @@ describe("Apply/Receive origins", () => {
 				Math.abs(item.location.position.x - 7) + Math.abs(item.location.position.y - 1),
 			).toBeLessThanOrEqual(1);
 		}
-		expect(runtime.items.find((item) => item.id === "receiver")).toBeUndefined();
-		const tool = runtime.items.find((item) => item.id === "tool");
-		expect(tool?.item.uid).toBe("source");
+		expect(runtime.items.find((item) => item.id === originalTarget.id)).toBeUndefined();
+		const tool = runtime.items.find((item) => item.id === originalSource.id);
+		expect(tool?.itemUid).toBe(U.source);
 		if (tool === undefined) throw new Error("Expected the surviving tool.");
 		expect(
 			Math.abs(tool.location.position.x - 7) + Math.abs(tool.location.position.y - 1),
 		).toBe(1);
 	});
 
-	it("emits beside a replaced receiver even after the dragged source is consumed", () => {
-		const runtime = Effect.runSync(
+	it("emits beside a replaced receiver even after the dragged source is consumed", async () => {
+		const {
+			runtime,
+			source: originalSource,
+			target: originalTarget,
+		} = await Effect.runPromise(
 			runInteractionFx({
 				rule: {
-					uid: "interaction:5ec78399d07dbea380a721ae",
+					uid: L.replaceTarget,
 					on: "apply" as const,
 					selector: {
 						type: "item",
-						itemUid: "target",
+						itemUid: U.target,
 					},
 					dragged: {
 						type: "roll-set",
@@ -173,7 +198,7 @@ describe("Apply/Receive origins", () => {
 									outcome: [
 										{
 											type: "replace",
-											itemUid: "result",
+											itemUid: U.result,
 										},
 									],
 								},
@@ -184,34 +209,32 @@ describe("Apply/Receive origins", () => {
 				},
 			}),
 		);
-		expect(runtime.items.find((item) => item.id === "tool")).toBeUndefined();
-		expect(runtime.items.find((item) => item.item.uid === "result")).toMatchObject({
-			item: {
-				uid: "result",
-			},
-			location: targetLocation,
+		expect(runtime.items.find((item) => item.id === originalSource.id)).toBeUndefined();
+		expect(runtime.items.find((item) => item.itemUid === U.result)).toMatchObject({
+			itemUid: U.result,
+			location: originalTarget.location,
 		});
-		const output = runtime.items.find((item) => item.item.uid === "output");
+		const output = runtime.items.find((item) => item.itemUid === U.output);
 		if (output === undefined) throw new Error("Expected Board output.");
 		expect(
 			Math.abs(output.location.position.x - 7) + Math.abs(output.location.position.y - 1),
 		).toBe(1);
 	});
 
-	it("evaluates dragged set and result gates at its own pinned origin after target removal", () => {
+	it("evaluates dragged set and result gates at its own pinned origin after target removal", async () => {
 		const outcome = guaranteedInteractionOutput();
-		outcome.sets[0].available = "condition:target-at-origin";
+		outcome.sets[0].available = L.originCondition;
 		const leaf = readOutcomeRollsFn(outcome.sets[0])[0].outcome[0];
 		Object.assign(leaf, {
-			available: "condition:target-at-origin",
+			available: L.originCondition,
 		});
 		const rule = {
 			rule: {
-				uid: "interaction:8304509f9a82f34ed913489a",
+				uid: L.pinnedOrigin,
 				on: "apply" as const,
 				selector: {
 					type: "item",
-					itemUid: "target",
+					itemUid: U.target,
 				},
 				dragged: InteractionBranchSchema.parse({
 					type: "roll-set",
@@ -261,13 +284,13 @@ describe("Apply/Receive origins", () => {
 			...rule,
 		});
 
-		config.items.source.conditions.push({
-			uid: "condition:target-at-origin",
+		config.items[U.source].conditions.push({
+			uid: L.originCondition,
 			title: "Receiver at the captured origin",
 			root: {
 				type: "group" as const,
 				operator: "and" as const,
-				uid: "ruleset:target-at-origin",
+				uid: L.originGroup,
 				title: "Receiver at the captured origin",
 				children: [
 					{
@@ -277,7 +300,7 @@ describe("Apply/Receive origins", () => {
 							distance: "self",
 							selector: {
 								type: "item",
-								itemUid: "source",
+								itemUid: U.source,
 							},
 						},
 						not: false,
@@ -286,8 +309,10 @@ describe("Apply/Receive origins", () => {
 				not: false,
 			},
 		});
-		const runtime = Effect.runSync(runInteractionFx(rule, config));
-		expect(runtime.items.find((item) => item.id === "receiver")).toBeUndefined();
-		expect(runtime.items.filter((item) => item.item.uid === "output")).toHaveLength(1);
+		const { runtime, target: originalTarget } = await Effect.runPromise(
+			runInteractionFx(rule, config),
+		);
+		expect(runtime.items.find((item) => item.id === originalTarget.id)).toBeUndefined();
+		expect(runtime.items.filter((item) => item.itemUid === U.output)).toHaveLength(1);
 	});
 });

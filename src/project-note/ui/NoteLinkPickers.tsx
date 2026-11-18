@@ -31,7 +31,7 @@ export const NoteLinkPickers = ({
 				showSelectedPreview={false}
 				key={`items:${itemUids.length}`}
 				label="Link item"
-				value=""
+				value={0}
 				includeItemFn={includeItemFn}
 				onChangeFn={addItemFn}
 			/>
@@ -40,7 +40,7 @@ export const NoteLinkPickers = ({
 				emptyLabel="No resources match this search."
 				key={`resources:${resourceUids.length}`}
 				label="Link resource"
-				value=""
+				value={0}
 				includeResourceFn={includeResourceFn}
 				onChangeFn={addResourceFn}
 			/>

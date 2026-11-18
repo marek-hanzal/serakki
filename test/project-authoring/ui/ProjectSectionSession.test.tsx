@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
@@ -110,11 +112,11 @@ vi.mock("~/space-authoring/ui/SpaceSelector", () => ({
 		label = "Space",
 	}: {
 		readonly spaces: readonly {
-			readonly uid: string;
+			readonly uid: number;
 			readonly title: string;
 		}[];
-		readonly value: string;
-		readonly onChangeFn: (uid: string) => void;
+		readonly value: number;
+		readonly onChangeFn: (uid: number) => void;
 		readonly label?: string;
 	}) =>
 		createElement(
@@ -126,7 +128,7 @@ vi.mock("~/space-authoring/ui/SpaceSelector", () => ({
 					target: {
 						value: string;
 					};
-				}) => onChangeFn(event.target.value),
+				}) => onChangeFn(IdSchema.parse(Number(event.target.value))),
 			},
 			spaces.map((space) =>
 				createElement(
@@ -203,7 +205,7 @@ const state = vi.hoisted(() => {
 });
 
 interface TestStartGridCell {
-	readonly itemUid: string;
+	readonly itemUid: number;
 	readonly x: number;
 	readonly y: number;
 }
@@ -334,8 +336,8 @@ describe("project section form session", () => {
 				start: {
 					...boardSpaceProject.config.start,
 					initialSpaceUids: [
-						"first",
-						"second",
+						U.initial,
+						U.second,
 					],
 				},
 			}),
@@ -388,46 +390,46 @@ describe("project section form session", () => {
 		await act(async () => root.render(createElement(StudioProjectForm)));
 		const spaceInput = container.querySelector<HTMLSelectElement>('select[data-label="Space"]');
 		if (spaceInput === null) throw new Error("Missing named Space selector.");
-		const selectSpaceFn = async (uid: string) =>
+		const selectSpaceFn = async (uid: number) =>
 			act(async () => {
-				spaceInput.value = uid;
+				spaceInput.value = String(uid);
 				spaceInput.dispatchEvent(
 					new Event("change", {
 						bubbles: true,
 					}),
 				);
 			});
-		expect(spaceInput.value).toBe("first");
+		expect(spaceInput.value).toBe(String(U.initial));
 		const readGridCells = () =>
 			container.querySelector<HTMLElement>('[data-ui="StudioBoardGrid"]')?.dataset.cells;
-		expect(readGridCells()).toBe("water:0:0");
-		await selectSpaceFn("second");
-		expect(readGridCells()).toBe("water:1:1");
+		expect(readGridCells()).toBe("101:0:0");
+		await selectSpaceFn(U.second);
+		expect(readGridCells()).toBe("101:1:1");
 
 		const gridButton = container.querySelector<HTMLButtonElement>(
 			'[data-ui="StudioBoardGrid"]',
 		);
 		if (gridButton === null) throw new Error("Missing test grid action.");
 		await act(async () => gridButton.click());
-		expect(readGridCells()).toBe("water:0:1");
-		await selectSpaceFn("first");
-		await selectSpaceFn("second");
-		expect(readGridCells()).toBe("water:0:1");
+		expect(readGridCells()).toBe("101:0:1");
+		await selectSpaceFn(U.initial);
+		await selectSpaceFn(U.second);
+		expect(readGridCells()).toBe("101:0:1");
 
 		await saveFocusedFormFn();
 		expect(state.saveConfig).toHaveBeenCalledOnce();
 		const saved = state.saveConfig.mock.calls[0]![0].config;
 		expect(saved.start.time).toBe(360);
 		expect(
-			saved.spaces?.find((entry: { uid: string }) => entry.uid === "second")?.board,
+			saved.spaces?.find((entry: { uid: number }) => entry.uid === U.second)?.board,
 		).toEqual([
 			{
-				itemUid: "water",
+				itemUid: U.water,
 				x: 0,
 				y: 1,
 			},
 		]);
-		expect(saved.start.initialSpaceUids.filter((uid: string) => uid === "second")).toHaveLength(
+		expect(saved.start.initialSpaceUids.filter((uid: number) => uid === U.second)).toHaveLength(
 			1,
 		);
 	});
@@ -509,7 +511,7 @@ describe("project section form session", () => {
 		let session: ReturnType<typeof useProjectFormSession> | undefined;
 		const Probe = () => {
 			session = useProjectFormSession();
-			return <ProjectBoardSection initialSpace="second" />;
+			return <ProjectBoardSection initialSpace={U.second} />;
 		};
 		state.section = <Probe />;
 		const container = document.createElement("div");
@@ -545,7 +547,7 @@ describe("project section form session", () => {
 		});
 		expect(readSessionFn().form).toBe(initialForm);
 		expect(
-			readSessionFn().form.state.values.spaces.find(({ uid }) => uid === "second")?.board[0]
+			readSessionFn().form.state.values.spaces.find(({ uid }) => uid === U.second)?.board[0]
 				?.x,
 		).toBe(0);
 		state.saveConfig.mockImplementation(async ({ config }) => {
@@ -580,7 +582,7 @@ describe("project section form session", () => {
 			},
 		});
 		expect(
-			state.saveConfig.mock.calls[0]?.[0].config.spaces?.find(({ uid }) => uid === "second")
+			state.saveConfig.mock.calls[0]?.[0].config.spaces?.find(({ uid }) => uid === U.second)
 				?.board[0]?.x,
 		).toBe(0);
 	});

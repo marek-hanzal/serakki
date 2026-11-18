@@ -1,3 +1,4 @@
+import { compileSpaceTopologyFn } from "~/space/fn/compileSpaceTopologyFn";
 import { match } from "ts-pattern";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 import { memo, useMemo } from "react";
@@ -26,7 +27,7 @@ interface BoardGridCommonProps extends SizeSchema.Type {
 	readonly mask: SpaceMaskSchema.Type;
 }
 interface BoardGridDetailProps extends BoardGridCommonProps {
-	readonly items: ReadonlyMap<string, ItemSchema.Type>;
+	readonly items: ReadonlyMap<number, ItemSchema.Type>;
 	readonly mode: "detail";
 	readonly projectId: string;
 }
@@ -73,7 +74,7 @@ const BoardGridSurface = ({
 	width,
 	edit,
 }: BoardGridCommonProps & {
-	readonly items: ReadonlyMap<string, ItemSchema.Type>;
+	readonly items: ReadonlyMap<number, ItemSchema.Type>;
 	readonly projectId?: string;
 	readonly edit?: Pick<
 		useBoardGridEditController.Output,
@@ -85,21 +86,32 @@ const BoardGridSurface = ({
 	};
 }) => {
 	const studioEntry = useStudioEntry();
-	const enabledCells = useMemo(
-		() =>
-			new Set(
-				readSpaceCellsFn({
-					geometry: {
-						width,
-						height,
-						mask,
-					},
-				}).map(positionKeyFn),
-			),
+	const geometry = useMemo(
+		() => ({
+			width,
+			height,
+			mask,
+			topology: compileSpaceTopologyFn({
+				width,
+				height,
+				mask,
+			}),
+		}),
 		[
 			width,
 			height,
 			mask,
+		],
+	);
+	const enabledCells = useMemo(
+		() =>
+			new Set(
+				readSpaceCellsFn({
+					geometry,
+				}).map(positionKeyFn),
+			),
+		[
+			geometry,
 		],
 	);
 	const cellsByPosition = new Map(
@@ -182,7 +194,9 @@ const BoardGridSurface = ({
 								data-y={position.y}
 								className={`${className} touch-none cursor-crosshair hover:shadow-[inset_0_0_0_1px_var(--ak-accent)]`}
 								{...attributes}
-								title={item?.title || item?.uid}
+								title={
+									item === undefined ? undefined : item.title || String(item.uid)
+								}
 								onContextMenu={(event) => edit.contextCellFn(event, cell)}
 								onPointerDown={(event) =>
 									edit.pointerDownCellFn(event, position, cell)
@@ -205,7 +219,7 @@ const BoardGridSurface = ({
 									projectId,
 									sectionId: "identity",
 								}}
-								title={item.title || item.uid}
+								title={item.title || String(item.uid)}
 								to="./items/$itemUid/detail/$sectionId"
 							>
 								{content}
@@ -354,7 +368,7 @@ const BoardGridEdit = (props: BoardGridEditProps) => {
 					emptyDescription="Create or configure an Item in Game → Items, then return here to choose it."
 					options={search.options}
 					searchFn={search.searchFn}
-					value={itemUid ?? ""}
+					value={itemUid ?? 0}
 					displaySelectedLabel
 					onChangeFn={selectItemFn}
 					renderPreviewFn={(option) => (

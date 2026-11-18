@@ -1,8 +1,8 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const GameIdentitySchema = z
 	.object({
-		packageId: IdSchema,
+		packageId: OpaqueIdSchema,
 	})
 	.strict();

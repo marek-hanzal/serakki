@@ -7,10 +7,14 @@ import { createBoardActorHydratorFx } from "~/tile-presentation/fx/createBoardAc
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 it("keeps live Board metadata and media exact while reusing only the current actor bindings", () => {
-	const wet = createTestMaterial("wet", "water");
-	const dry = createTestMaterial("dry", "stone");
+	const firstId = 1,
+		neighborId = 2,
+		homeId = 3,
+		remoteId = 4;
+	const wet = createTestMaterial(501, 601);
+	const dry = createTestMaterial(502, 602);
 	const water = ItemSchema.parse({
-		uid: "water",
+		uid: 101,
 		title: "Water",
 		ui: "detail",
 		trigger: "open",
@@ -21,7 +25,7 @@ it("keeps live Board metadata and media exact while reusing only the current act
 	});
 	const stone = ItemSchema.parse({
 		...water,
-		uid: "stone",
+		uid: 102,
 		artwork: {
 			materialUid: dry.uid,
 			scale: 0.9,
@@ -45,7 +49,7 @@ it("keeps live Board metadata and media exact while reusing only the current act
 	};
 	let transportRevision = 1;
 	const getResourceUrlFn = vi.fn(
-		(uid: string): MediaUrl => ({
+		(uid: number): MediaUrl => ({
 			key: `first:${uid}`,
 			useFx: (consumeFx) => consumeFx(`transport:${uid}:${transportRevision}`),
 		}),
@@ -58,7 +62,7 @@ it("keeps live Board metadata and media exact while reusing only the current act
 	);
 	const readFn = (board: GameViewSchema.Board) => Effect.runSync(hydrator.readFx(board));
 	const actor: GameViewSchema.Actor = {
-		id: "first",
+		id: firstId,
 		itemUid: water.uid,
 		materialUid: wet.uid,
 		position: {
@@ -70,7 +74,7 @@ it("keeps live Board metadata and media exact while reusing only the current act
 	};
 	const neighbor = {
 		...actor,
-		id: "neighbor",
+		id: neighborId,
 		position: {
 			x: 1,
 			y: 0,
@@ -78,8 +82,8 @@ it("keeps live Board metadata and media exact while reusing only the current act
 	};
 	const board: GameViewSchema.Board = {
 		boardEpoch: 1,
-		space: "home-instance",
-		spaceUid: "home",
+		space: homeId,
+		spaceUid: 301,
 		navigationNotice: null,
 		actors: [
 			actor,
@@ -94,7 +98,7 @@ it("keeps live Board metadata and media exact while reusing only the current act
 		expect(initial[0]?.material).toBe(initial[1]?.material);
 		expect(initial[0]?.material.definition).toBe(wet);
 		expect(initial[0]?.artworkScale).toBe(0.8);
-		expect(getResourceUrlFn).toHaveBeenCalledExactlyOnceWith("water");
+		expect(getResourceUrlFn).toHaveBeenCalledExactlyOnceWith(601);
 		getResourceUrlFn.mockClear();
 		expect(
 			readFn({
@@ -154,14 +158,14 @@ it("keeps live Board metadata and media exact while reusing only the current act
 		expect(changed[0]?.material.definition).toBe(dry);
 		expect(changed[0]?.material).not.toBe(initial[0]?.material);
 		expect(changed[1]).toBe(initial[1]);
-		expect(getResourceUrlFn).toHaveBeenCalledExactlyOnceWith("stone");
+		expect(getResourceUrlFn).toHaveBeenCalledExactlyOnceWith(602);
 
 		const remote = readFn({
 			...changedBoard,
-			space: "remote-instance",
+			space: remoteId,
 		});
-		expect(remote[0]?.location.space).toBe("remote-instance");
-		expect(remote[1]?.location.space).toBe("remote-instance");
+		expect(remote[0]?.location.space).toBe(remoteId);
+		expect(remote[1]?.location.space).toBe(remoteId);
 		expect(remote[0]?.material).toBe(changed[0]?.material);
 		const arrived = readFn(changedBoard);
 		const reset = readFn({
@@ -188,21 +192,21 @@ it("keeps live Board metadata and media exact while reusing only the current act
 		expect(
 			readFailureFn({
 				...actor,
-				itemUid: "missing",
-				materialUid: "missing",
+				itemUid: 999991,
+				materialUid: 999992,
 			}),
 		).toMatchObject({
 			_tag: "ItemNotFoundError",
-			itemUid: "missing",
+			itemUid: 999991,
 		});
 		expect(
 			readFailureFn({
 				...actor,
-				materialUid: "missing",
+				materialUid: 999992,
 			}),
 		).toMatchObject({
 			_tag: "ArtworkMaterialNotFoundError",
-			materialUid: "missing",
+			materialUid: 999992,
 		});
 		expect(readFn(board)).toBe(returned);
 
@@ -210,7 +214,7 @@ it("keeps live Board metadata and media exact while reusing only the current act
 		transportRevision = 2;
 		const media = returned[0]!.material.albedo;
 		if (typeof media === "string") throw new Error("Expected a late-bound media capability.");
-		expect(Effect.runSync(media.useFx((url) => Effect.succeed(url)))).toBe("transport:water:2");
+		expect(Effect.runSync(media.useFx((url) => Effect.succeed(url)))).toBe("transport:601:2");
 		Effect.runSync(hydrator.closeFx);
 		getResourceUrlFn.mockClear();
 		expect(readFn(board)).toEqual([]);
@@ -224,7 +228,7 @@ it("keeps live Board metadata and media exact while reusing only the current act
 		);
 		try {
 			const other = Effect.runSync(otherSession.readFx(board));
-			expect(other[0]?.material.albedo).toBe("second:water");
+			expect(other[0]?.material.albedo).toBe("second:601");
 			expect(other[0]?.material).not.toBe(initial[0]?.material);
 		} finally {
 			Effect.runSync(otherSession.closeFx);
@@ -236,7 +240,7 @@ it("keeps live Board metadata and media exact while reusing only the current act
 					materials: [
 						{
 							...wet,
-							artworkUid: "water-v2",
+							artworkUid: 603,
 						},
 						dry,
 					],
@@ -259,9 +263,9 @@ it("keeps live Board metadata and media exact while reusing only the current act
 		try {
 			const revision = Effect.runSync(edited.readFx(board));
 			expect(revision[0]?.artworkScale).toBe(0.6);
-			expect(revision[0]?.material.definition.artworkUid).toBe("water-v2");
+			expect(revision[0]?.material.definition.artworkUid).toBe(603);
 			expect(revision[0]?.material).not.toBe(initial[0]?.material);
-			expect(getResourceUrlFn).toHaveBeenCalledExactlyOnceWith("water-v2");
+			expect(getResourceUrlFn).toHaveBeenCalledExactlyOnceWith(603);
 		} finally {
 			Effect.runSync(edited.closeFx);
 		}

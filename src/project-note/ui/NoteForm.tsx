@@ -30,18 +30,18 @@ export const NoteForm = ({
 	onCancelFn,
 }: {
 	readonly content: string;
-	readonly itemUids: ReadonlyArray<string>;
-	readonly resourceUids: ReadonlyArray<string>;
-	readonly requiredItemUid?: string;
-	readonly requiredResourceUid?: string;
+	readonly itemUids: ReadonlyArray<number>;
+	readonly resourceUids: ReadonlyArray<number>;
+	readonly requiredItemUid?: number;
+	readonly requiredResourceUid?: number;
 	readonly artworkFilter?: ArtworkCatalogFilterSchema.Type;
 	readonly artworkQuery?: string;
 	readonly pending: boolean;
 	readonly canSave: boolean;
 	readonly saveLabel: "Create note" | "Save";
 	readonly onContentChangeFn: (content: string) => void;
-	readonly onItemUidsChangeFn: (itemUids: ReadonlyArray<string>) => void;
-	readonly onResourceUidsChangeFn: (resourceUids: ReadonlyArray<string>) => void;
+	readonly onItemUidsChangeFn: (itemUids: ReadonlyArray<number>) => void;
+	readonly onResourceUidsChangeFn: (resourceUids: ReadonlyArray<number>) => void;
 	readonly onSaveFn: () => void;
 	readonly onCancelFn?: () => void;
 }) => {

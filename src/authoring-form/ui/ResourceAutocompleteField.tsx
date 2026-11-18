@@ -19,7 +19,7 @@ export const ResourceAutocompleteField = ({
 	optional = false,
 	resourceType,
 }: ResourceAutocompleteFieldProps) => {
-	const field = StudioFormContexts.useFieldContext<string>();
+	const field = StudioFormContexts.useFieldContext<number>();
 	const error = readStudioFieldErrorFn(field.state.meta.errors);
 	return (
 		<ResourceReferenceControl

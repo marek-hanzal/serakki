@@ -3,7 +3,10 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids as U,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -20,7 +23,7 @@ it.each([
 	"%s rejects a used resource without deleting earlier unused entries or changing the token",
 	async (toolName) => {
 		const { ownership, port, repository } = await createMcpHarness();
-		const resourceUid = "item-water";
+		const resourceUid = U.waterArtwork;
 		const config = {
 			...studioTestPayload.config,
 			materials: [
@@ -29,7 +32,7 @@ it.each([
 					{
 						length: 20,
 					},
-					(_, index) => createTestMaterial(`surface-${index}`, resourceUid),
+					(_, index) => createTestMaterial(6001 + index, resourceUid, `surface-${index}`),
 				),
 			],
 		};
@@ -39,7 +42,7 @@ it.each([
 				resources: [
 					...studioTestPayload.resources,
 					{
-						uid: "unused",
+						uid: 7001,
 						type: "artwork",
 						bytes: studioTestPayload.resources[0].bytes,
 					},
@@ -64,7 +67,7 @@ it.each([
 						}
 					: {
 							resourceUids: [
-								"unused",
+								7001,
 								resourceUid,
 							],
 							token,
@@ -99,8 +102,8 @@ it.each([
 it("discovers unused Artwork, deletes the complete batch and Note links, and persists both visual bodies", async () => {
 	const { ownership, port, repository } = await createMcpHarness();
 	const unusedIds = [
-		"unused-a",
-		"unused-b",
+		7002,
+		7003,
 	];
 	const project = await Effect.runPromise(
 		repository.createProjectFx({
@@ -125,7 +128,7 @@ it("discovers unused Artwork, deletes the complete batch and Note links, and per
 			content: "Keep this direction",
 			itemUids: [],
 			resourceUids: [
-				"item-water",
+				U.waterArtwork,
 				...unusedIds,
 			],
 		}),
@@ -148,12 +151,12 @@ it("discovers unused Artwork, deletes the complete batch and Note links, and per
 	});
 	for (const resourceUids of [
 		[
-			"unused-a",
-			"missing",
+			7002,
+			7004,
 		],
 		[
-			"unused-a",
-			"unused-a",
+			7002,
+			7002,
 		],
 		[],
 	]) {
@@ -191,7 +194,7 @@ it("discovers unused Artwork, deletes the complete batch and Note links, and per
 		name: "delete_resources",
 		arguments: {
 			resourceUids: [
-				"item-water",
+				U.waterArtwork,
 			],
 			token,
 		},
@@ -202,8 +205,8 @@ it("discovers unused Artwork, deletes the complete batch and Note links, and per
 	const next = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	expect(next?.config).toEqual(project.config);
 	expect(next?.resources.map((r) => r.uid)).toEqual([
-		"hero",
-		"item-water",
+		U.hero,
+		U.waterArtwork,
 	]);
 	const notes = await Effect.runPromise(repository.listNotesFx(project.projectId));
 	expect(notes).toHaveLength(1);
@@ -211,7 +214,7 @@ it("discovers unused Artwork, deletes the complete batch and Note links, and per
 		noteId: note.noteId,
 		content: note.content,
 		resourceUids: [
-			"item-water",
+			U.waterArtwork,
 		],
 	});
 	expect(notes[0]?.updatedAtMs).toBeGreaterThan(note.updatedAtMs);
@@ -228,9 +231,9 @@ it("discovers unused Artwork, deletes the complete batch and Note links, and per
 			});
 		}
 	const saved = JSON.parse(await readFile(join(root, "project.json"), "utf8"));
-	expect(saved.resources.map((r: { uid: string }) => r.uid)).toEqual([
-		"hero",
-		"item-water",
+	expect(saved.resources.map((r: { uid: number }) => r.uid)).toEqual([
+		U.hero,
+		U.waterArtwork,
 	]);
 	const empty = await client.callTool({
 		name: "artwork_collection",

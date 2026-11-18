@@ -3,7 +3,7 @@ import { validateConfigReferencesFn } from "~/game-config-validation/fn/validate
 import { isMatching } from "ts-pattern";
 
 /** Studio and MCP use the canonical reference traversal, including every outcome owner. */
-export const readSpaceDeleteBlockersFn = (config: GameConfig, spaceUid: string) => {
+export const readSpaceDeleteBlockersFn = (config: GameConfig, spaceUid: number) => {
 	const spaces = config.spaces.filter((entry) => entry.uid !== spaceUid);
 	return validateConfigReferencesFn({
 		config: {

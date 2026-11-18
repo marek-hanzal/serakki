@@ -1,10 +1,11 @@
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 // @vitest-environment jsdom
 import { Effect, Exit, Scope } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -75,7 +76,7 @@ it("applies and ACKs a delayed old frame silently after remount, and retires his
 			createGameWorkerClientFx({
 				sessionId: crypto.randomUUID(),
 				open: {
-					config: authored,
+					config: compileGameConfigFn(authored),
 					initial: {
 						kind: "new",
 					},
@@ -112,7 +113,7 @@ it("applies and ACKs a delayed old frame silently after remount, and retires his
 				...client,
 				config: prepareGameConfigFn(authored),
 				resources: [],
-				getResourceUrlFn: (uid) => uid,
+				getResourceUrlFn: (uid) => String(uid),
 				disposeFx: Effect.void,
 				disposeWithoutSaveFx: Effect.void,
 			}),
@@ -134,7 +135,7 @@ it("applies and ACKs a delayed old frame silently after remount, and retires his
 		const owner = await client.requestFn({
 			op: "cheat.spawnItem",
 			payload: {
-				itemUid: "water",
+				itemUid: U.water,
 				origin: {
 					space: initial.space,
 					position: {

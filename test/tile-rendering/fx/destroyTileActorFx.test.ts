@@ -1,6 +1,5 @@
 import { Cause, Effect, Exit } from "effect";
 import { describe, expect, it, vi } from "vitest";
-
 import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
@@ -9,6 +8,10 @@ import {
 	createItem,
 	item,
 } from "~test/tile-interaction/fx/MainDragController.test/actors";
+const ActorIds = {
+	tile: 10070,
+	exiting: 10074,
+};
 
 const createVisual = () => {
 	const visual = createDragActor(item).currentVisual;
@@ -66,7 +69,7 @@ describe("tile actor destruction", () => {
 			onCancelFn: cancelPending,
 			onReadyFn: vi.fn(),
 		});
-		const actor = createDragActor(createItem("runtime:tile", 0));
+		const actor = createDragActor(createItem(ActorIds.tile, 0));
 		const destroy = vi.spyOn(actor.progressBar.geometry, "dispose");
 		actor.currentVisual = current.visual;
 		actor.pendingVisual = pending.visual;
@@ -96,7 +99,7 @@ describe("tile actor destruction", () => {
 			onCancelFn: canceled,
 			onReadyFn: ready,
 		});
-		const actor = createDragActor(createItem("runtime:exiting", 0));
+		const actor = createDragActor(createItem(ActorIds.exiting, 0));
 		const onPointerDown = vi.fn();
 		actor.currentVisual = visual;
 		actor.visuals.clear();

@@ -13,10 +13,10 @@ export interface GraphNode {
 		| "counter";
 	readonly title: string;
 	/** Local Condition/group identity qualified by its authored Item; absent on catalogue nodes. */
-	readonly ownerItemUid?: string;
-	readonly localUid?: string;
+	readonly ownerItemUid?: number;
+	readonly localUid?: number;
 	readonly missing: boolean;
 	readonly source: readonly (string | number)[];
 	/** Initialization recipe for an owner-specific Inventory destination, not a runtime room. */
-	readonly spaceUid?: string;
+	readonly spaceUid?: number;
 }

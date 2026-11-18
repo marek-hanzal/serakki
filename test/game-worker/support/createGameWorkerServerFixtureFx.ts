@@ -1,7 +1,9 @@
 import { Clock, Effect, Exit, Scope } from "effect";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { createGameWorkerServerFx } from "~/game-worker/fx/createGameWorkerServerFx";
+import { createTestEngineExecutionFx } from "~test/engine-worker/support/createTestEngineExecutionFx";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 
 type Message = GameWorkerProtocolSchema.Type;
 type Reply = Extract<
@@ -54,6 +56,7 @@ export const createGameWorkerServerFixtureFx = Effect.fnUntraced(function* ({
 			},
 		});
 	server = yield* createGameWorkerServerFx({
+		createExecutionFx: createTestEngineExecutionFx,
 		postMessageFn: (outgoing) => {
 			// Measure send admission; receiver decoding must not shift cadence evidence.
 			const sentAtMs = Number(clock.monotonicTimeNanosUnsafe()) / 1_000_000;
@@ -109,7 +112,7 @@ export const createGameWorkerServerFixtureFx = Effect.fnUntraced(function* ({
 		requestFn({
 			op: "session.open",
 			payload: {
-				config: createJobTestConfig(),
+				config: compileGameConfigFn(createJobTestConfig()),
 				initial: {
 					kind: "new",
 				},

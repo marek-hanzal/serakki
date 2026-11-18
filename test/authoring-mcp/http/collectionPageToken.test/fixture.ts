@@ -1,6 +1,10 @@
 import { Effect } from "effect";
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
-import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
+import {
+	JobTestUids as U,
+	createJobTestConfig,
+	jobTestResources,
+} from "~test/production-job/support/jobTestConfig";
 import type { McpHarness } from "../support/createMcpHarness";
 
 export const createCollectionProjectFixtureFn = (repository: McpHarness["repository"]) => {
@@ -38,7 +42,7 @@ export const createCollectionProjectFixtureFn = (repository: McpHarness["reposit
 						},
 						{
 							...atmosphere,
-							uid: "atmosphere:audit-night",
+							uid: 6001,
 							title: "Audit Night",
 						},
 					],
@@ -46,21 +50,26 @@ export const createCollectionProjectFixtureFn = (repository: McpHarness["reposit
 				},
 				resources: [
 					...jobTestResources,
-					...[
-						"audit-first",
-						"audit-second",
-					].flatMap((uid) => [
-						{
-							uid: `${uid}-art`,
-							type: "artwork" as const,
-							bytes: jobTestResources[0].bytes,
-						},
-						{
-							uid: `${uid}-music`,
-							type: "music" as const,
-							bytes: audio,
-						},
-					]),
+					{
+						uid: 6002,
+						type: "artwork",
+						bytes: jobTestResources[0].bytes,
+					},
+					{
+						uid: 6003,
+						type: "music",
+						bytes: audio,
+					},
+					{
+						uid: 6004,
+						type: "artwork",
+						bytes: jobTestResources[0].bytes,
+					},
+					{
+						uid: 6005,
+						type: "music",
+						bytes: audio,
+					},
 				],
 				version: {
 					major: 1,
@@ -68,6 +77,35 @@ export const createCollectionProjectFixtureFn = (repository: McpHarness["reposit
 				},
 			}),
 		);
+		let revision = project.revision;
+		for (const resource of [
+			{
+				uid: 6002,
+				title: "audit-first-art",
+			},
+			{
+				uid: 6003,
+				title: "audit-first-music",
+			},
+			{
+				uid: 6004,
+				title: "audit-second-art",
+			},
+			{
+				uid: 6005,
+				title: "audit-second-music",
+			},
+		]) {
+			const saved = await Effect.runPromise(
+				repository.saveResourceMetadataFx({
+					projectId: project.projectId,
+					expectedRevision: revision,
+					resourceUid: resource.uid,
+					title: resource.title,
+				}),
+			);
+			revision = saved.revision;
+		}
 		for (const content of [
 			"Audit first",
 			"Audit second",
@@ -77,10 +115,10 @@ export const createCollectionProjectFixtureFn = (repository: McpHarness["reposit
 					projectId: project.projectId,
 					content,
 					itemUids: [
-						"water",
+						U.water,
 					],
 					resourceUids: [
-						"artwork:water",
+						U.waterArtwork,
 					],
 				}),
 			);

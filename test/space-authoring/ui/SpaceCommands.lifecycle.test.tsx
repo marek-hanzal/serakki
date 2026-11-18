@@ -63,7 +63,7 @@ const Probe = () => {
 	});
 	return null;
 };
-const pathFn = (id = "space-a", uid = "new", section = "general") =>
+const pathFn = (id = "space-a", uid = 12003, section = "general") =>
 	`/desktop/studio/${id}/spaces/${uid}/detail/${section}`;
 let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
 beforeAll(() => {
@@ -78,7 +78,7 @@ afterEach(async () => {
 });
 const mountFn = async (path = pathFn(), onErrorFn?: (error: unknown) => void) => {
 	Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-	lower.copyFx.mockReset().mockReturnValue(Effect.succeed("copied"));
+	lower.copyFx.mockReset().mockReturnValue(Effect.succeed(12008));
 	lower.deleteFx.mockReset().mockReturnValue(Effect.void);
 	fixture = await createFixtureFn({
 		initialPath: path,
@@ -94,20 +94,16 @@ it.each([
 	"retires old %s callbacks across space/project and canonical replacement",
 	async (command) => {
 		const f = await mountFn(
-			pathFn("space-a", "new", command === "delete" ? "delete" : "general"),
+			pathFn("space-a", 12003, command === "delete" ? "delete" : "general"),
 		);
 		const oldFn = command === "copy" ? current.copyFn : current.deleteFn;
-		await f.navigateFn(
-			pathFn("space-a", "space.b", command === "delete" ? "delete" : "general"),
-		);
-		await act(async () => oldFn("new"));
+		await f.navigateFn(pathFn("space-a", 12007, command === "delete" ? "delete" : "general"));
+		await act(async () => oldFn(12003));
 		expect(lower.copyFx).not.toHaveBeenCalled();
 		expect(lower.deleteFx).not.toHaveBeenCalled();
 		const oldProjectFn = command === "copy" ? current.copyFn : current.deleteFn;
-		await f.navigateFn(
-			pathFn("space-b", "space.b", command === "delete" ? "delete" : "general"),
-		);
-		await act(async () => oldProjectFn("space.b"));
+		await f.navigateFn(pathFn("space-b", 12007, command === "delete" ? "delete" : "general"));
+		await act(async () => oldProjectFn(12007));
 		expect(lower.copyFx).not.toHaveBeenCalled();
 		expect(lower.deleteFx).not.toHaveBeenCalled();
 		const staleFn = command === "copy" ? current.copyFn : current.deleteFn;
@@ -122,14 +118,14 @@ it.each([
 				},
 			}),
 		);
-		await act(async () => staleFn("space.b"));
+		await act(async () => staleFn(12007));
 		expect(lower.copyFx).not.toHaveBeenCalled();
 		expect(lower.deleteFx).not.toHaveBeenCalled();
 	},
 );
 it("settles accepted persistence without returning over a replacement route", async () => {
 	const f = await mountFn();
-	const gate = Promise.withResolvers<string>();
+	const gate = Promise.withResolvers<number>();
 	const settledFn = vi.fn();
 	lower.copyFx.mockReturnValueOnce(
 		Effect.promise(() => gate.promise).pipe(
@@ -139,13 +135,13 @@ it("settles accepted persistence without returning over a replacement route", as
 	);
 	let pending!: Promise<void>;
 	await act(async () => {
-		pending = current.copyFn("new");
-		await current.copyFn("new");
+		pending = current.copyFn(12003);
+		await current.copyFn(12003);
 	});
 	expect(lower.copyFx).toHaveBeenCalledOnce();
 	await f.navigateFn(pathFn("space-b"));
 	await act(async () => {
-		gate.resolve("copied");
+		gate.resolve(12008);
 		await pending;
 	});
 	expect(settledFn).toHaveBeenCalledOnce();
@@ -158,14 +154,14 @@ it("rejects a delayed return captured by history before a newer navigation", asy
 	const releaseFn = f.router.history.block({
 		enableBeforeUnload: false,
 		blockerFn: ({ nextLocation }) => {
-			if (!nextLocation.pathname.includes("/copied/form/")) return false;
+			if (!nextLocation.pathname.includes("/12008/form/")) return false;
 			heldFn();
 			return gate.promise;
 		},
 	});
 	let pending!: Promise<void>;
 	await act(async () => {
-		pending = current.copyFn("new");
+		pending = current.copyFn(12003);
 	});
 	await vi.waitFor(() => expect(heldFn).toHaveBeenCalledOnce());
 	await f.navigateFn(pathFn("space-b"));
@@ -178,7 +174,7 @@ it("rejects a delayed return captured by history before a newer navigation", asy
 });
 
 it("keeps the accepted return after its own publication removes the source space", async () => {
-	const f = await mountFn(pathFn("space-a", "new", "delete"));
+	const f = await mountFn(pathFn("space-a", 12003, "delete"));
 	lower.deleteFx.mockReturnValueOnce(
 		Effect.sync(() => {
 			const atom = StudioProjectAtom("space-a");
@@ -190,12 +186,12 @@ it("keeps the accepted return after its own publication removes the source space
 					revision: p.revision + 1,
 					config: {
 						...p.config,
-						spaces: p.config.spaces?.filter((t) => t.uid !== "new"),
+						spaces: p.config.spaces?.filter((t) => t.uid !== 12003),
 					},
 				},
 			});
 		}),
 	);
-	await act(async () => current.deleteFn("new"));
+	await act(async () => current.deleteFn(12003));
 	expect(f.router.state.location.pathname).toBe("/desktop/studio/space-a/spaces");
 });

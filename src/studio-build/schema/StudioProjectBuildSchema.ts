@@ -1,14 +1,14 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
 import { VersionSchema } from "~/game-version/schema/VersionSchema";
 
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 
 export const StudioProjectBuildSchema = z
 	.object({
-		projectId: IdSchema,
+		projectId: OpaqueIdSchema,
 		version: VersionSchema,
 		revision: z.number().int().nonnegative(),
 		contentHash: z.string().regex(/^[a-f0-9]{64}$/),

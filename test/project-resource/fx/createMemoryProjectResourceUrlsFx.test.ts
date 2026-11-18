@@ -9,11 +9,11 @@ import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 
 const identity: ProjectResourceUrls.Identity = {
 	projectId: "project",
-	resourceUid: "picture",
+	resourceUid: 6101,
 	version: "version-1",
 };
 const resource = {
-	uid: "picture",
+	uid: 6101,
 	type: "image",
 	bytes: Uint8Array.from([
 		1,

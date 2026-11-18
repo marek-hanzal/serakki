@@ -18,9 +18,9 @@ export namespace createProjectResourceUrlStoreFx {
 	}
 
 	export interface Output {
-		readonly readFn: (resourceUid: string, body?: "pack") => MediaUrl | undefined;
+		readonly readFn: (resourceUid: number, body?: "pack") => MediaUrl | undefined;
 		readonly subscribeFn: (
-			resourceUid: string,
+			resourceUid: number,
 			listenerFn: () => void,
 			body?: "pack",
 		) => () => void;
@@ -43,11 +43,11 @@ export const createProjectResourceUrlStoreFx = ({
 		const urls = new Map<string, createProjectResourceUrlStoreFx.Receipt>();
 		let snapshot: Exit.Exit<void> = Exit.void;
 		let indexedResources: readonly ProjectResourceSchema.Type[] | undefined;
-		let resourcesById: ReadonlyMap<string, ProjectResourceSchema.Type> = new Map();
+		let resourcesById: ReadonlyMap<number, ProjectResourceSchema.Type> = new Map();
 		const listenersById = new Map<
 			string,
 			{
-				readonly resourceUid: string;
+				readonly resourceUid: number;
 				readonly body?: "pack";
 				readonly subscriptions: Set<{
 					readonly notifyFn: () => void;

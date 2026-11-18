@@ -12,6 +12,7 @@ import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { resolveArtworkMaterialFx } from "~/artwork-material/fx/resolveArtworkMaterialFx";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 export namespace useItemDetailSceneController {
 	export interface Props {
@@ -23,13 +24,15 @@ export namespace useItemDetailSceneController {
 		readonly counters: readonly (GameViewSchema.Detail["counters"][number] & {
 			readonly title: string;
 		})[];
-		readonly itemUid: string;
+		readonly itemUid: IdSchema.Type;
 		readonly lines: readonly ProductionLineSchema.Type[];
 		readonly canMake: boolean;
-		readonly disabledLineUids: readonly string[];
-		readonly lineBlockingHints: Readonly<Record<string, GameViewSchema.RuleHint | undefined>>;
-		readonly materialVisualAvailableLineUids: readonly string[];
-		readonly playReadyLineUids: readonly string[];
+		readonly disabledLineUids: readonly IdSchema.Type[];
+		readonly lineBlockingHints: Readonly<
+			Record<IdSchema.Type, GameViewSchema.RuleHint | undefined>
+		>;
+		readonly materialVisualAvailableLineUids: readonly IdSchema.Type[];
+		readonly playReadyLineUids: readonly IdSchema.Type[];
 		readonly actionLine?: ProductionLineSchema.Type;
 		readonly actionLineDisabled: boolean;
 		readonly actionLineBlockingHint?: GameViewSchema.RuleHint;
@@ -112,7 +115,7 @@ export const useItemDetailSceneController = ({
 				...counter,
 				title:
 					game.config.counters.find(({ uid }) => uid === counter.uid)?.title ??
-					counter.uid,
+					String(counter.uid),
 			})),
 			lines: projection.lines.map((line) => Effect.runSync(readLineFx(item, line))),
 			canMake: projection.canMake,

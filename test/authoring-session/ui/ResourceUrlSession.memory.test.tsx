@@ -1,3 +1,4 @@
+import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -21,6 +22,11 @@ import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjec
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+const Uids = {
+	overlay: 6015,
+	unused: 6018,
+	added: 6019,
+};
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -47,7 +53,7 @@ const captureSourcesFn = vi.fn((admittedProjectId: string): MemoryProjectResourc
 	};
 });
 const createObjectUrlFn = vi.fn(
-	(resource: { readonly uid: string; readonly bytes: Uint8Array }) =>
+	(resource: { readonly uid: number; readonly bytes: Uint8Array }) =>
 		`blob:${resource.uid}:${resource.bytes[0]}`,
 );
 const revokeObjectUrlFn = vi.fn();
@@ -91,7 +97,7 @@ const projectFn = (version = "1", extra = false, packVersion = "1"): ProjectPayl
 	config: prepareGameConfigFn(studioTestPayload.config),
 	resources: [
 		{
-			uid: "hero",
+			uid: StudioTestUids.hero,
 			type: "image",
 			version,
 			title: "Hero",
@@ -102,14 +108,14 @@ const projectFn = (version = "1", extra = false, packVersion = "1"): ProjectPayl
 			},
 		},
 		{
-			uid: "overlay",
+			uid: Uids.overlay,
 			type: "image",
 			version: "1",
 			title: "Overlay",
 			size: 1,
 		},
 		{
-			uid: "unused",
+			uid: Uids.unused,
 			type: "image",
 			version: "1",
 			title: "Unused",
@@ -118,7 +124,7 @@ const projectFn = (version = "1", extra = false, packVersion = "1"): ProjectPayl
 		...(extra
 			? [
 					{
-						uid: "added",
+						uid: Uids.added,
 						type: "image" as const,
 						version: "1",
 						title: "Added",
@@ -156,13 +162,13 @@ const admitFn = (project: ProjectPayloadSchema.Type) => {
 	}));
 };
 const resourceUids = [
-	"hero",
-	"overlay",
-	"added",
+	StudioTestUids.hero,
+	Uids.overlay,
+	Uids.added,
 ];
 const Probe = () => {
-	const scalar = useResourceUrl("hero");
-	const pack = useResourceUrl("hero", "pack");
+	const scalar = useResourceUrl(StudioTestUids.hero);
+	const pack = useResourceUrl(StudioTestUids.hero, "pack");
 	const resources = useResourceUrls(resourceUids);
 	return (
 		<>
@@ -224,7 +230,7 @@ it("retires replaced DOM URLs while preserving unchanged presentation and an ind
 	);
 	const oldIdentity = {
 		projectId: "project-one",
-		resourceUid: "hero",
+		resourceUid: StudioTestUids.hero,
 		version: "1",
 	};
 	const boardLoad = Effect.runFork(
@@ -233,10 +239,12 @@ it("retires replaced DOM URLs while preserving unchanged presentation and an ind
 	const srcFn = (selector: string) => container.querySelector(selector)?.getAttribute("src");
 	try {
 		await act(async () => root.render(view));
-		expect(srcFn('[data-kind="scalar"]')).toBe("blob:hero:1");
-		expect(srcFn('[data-collection="hero"]')).toBe("blob:hero:1");
-		expect(srcFn('[data-collection="overlay"]')).toBe("blob:overlay:1");
-		expect(srcFn('[data-kind="pack"]')).toBe("blob:hero:11");
+		expect(srcFn('[data-kind="scalar"]')).toBe(`blob:${StudioTestUids.hero}:1`);
+		expect(srcFn(`[data-collection="${StudioTestUids.hero}"]`)).toBe(
+			`blob:${StudioTestUids.hero}:1`,
+		);
+		expect(srcFn(`[data-collection="${Uids.overlay}"]`)).toBe(`blob:${Uids.overlay}:1`);
+		expect(srcFn('[data-kind="pack"]')).toBe(`blob:${StudioTestUids.hero}:11`);
 		await act(async () => {
 			for (const image of container.querySelectorAll("img")) {
 				image.dispatchEvent(new Event("load"));
@@ -250,9 +258,9 @@ it("retires replaced DOM URLs while preserving unchanged presentation and an ind
 				project: optimized,
 			});
 		});
-		expect(srcFn('[data-kind="scalar"]')).toBe("blob:hero:1");
-		expect(srcFn('[data-kind="pack"]')).toBe("blob:hero:30");
-		expect(revokeObjectUrlFn).toHaveBeenCalledExactlyOnceWith("blob:hero:11");
+		expect(srcFn('[data-kind="scalar"]')).toBe(`blob:${StudioTestUids.hero}:1`);
+		expect(srcFn('[data-kind="pack"]')).toBe(`blob:${StudioTestUids.hero}:30`);
+		expect(revokeObjectUrlFn).toHaveBeenCalledExactlyOnceWith(`blob:${StudioTestUids.hero}:11`);
 		const replacement = projectFn("2", true, "21");
 		await act(async () => {
 			admitFn(replacement);
@@ -260,45 +268,51 @@ it("retires replaced DOM URLs while preserving unchanged presentation and an ind
 				project: replacement,
 			});
 		});
-		expect(srcFn('[data-kind="scalar"]')).toBe("blob:hero:2");
-		expect(srcFn('[data-kind="pack"]')).toBe("blob:hero:31");
-		expect(srcFn('[data-collection="hero"]')).toBe("blob:hero:2");
-		expect(srcFn('[data-collection="overlay"]')).toBe("blob:overlay:1");
-		expect(srcFn('[data-collection="added"]')).toBe("blob:added:1");
+		expect(srcFn('[data-kind="scalar"]')).toBe(`blob:${StudioTestUids.hero}:2`);
+		expect(srcFn('[data-kind="pack"]')).toBe(`blob:${StudioTestUids.hero}:31`);
+		expect(srcFn(`[data-collection="${StudioTestUids.hero}"]`)).toBe(
+			`blob:${StudioTestUids.hero}:2`,
+		);
+		expect(srcFn(`[data-collection="${Uids.overlay}"]`)).toBe(`blob:${Uids.overlay}:1`);
+		expect(srcFn(`[data-collection="${Uids.added}"]`)).toBe(`blob:${Uids.added}:1`);
 		expect(
 			createObjectUrlFn.mock.calls.map(([{ uid, bytes }]) => `${uid}:${bytes[0]}`).sort(),
 		).toEqual([
-			"added:1",
-			"hero:1",
-			"hero:11",
-			"hero:2",
-			"hero:30",
-			"hero:31",
-			"overlay:1",
+			`${StudioTestUids.hero}:1`,
+			`${StudioTestUids.hero}:11`,
+			`${StudioTestUids.hero}:2`,
+			`${StudioTestUids.hero}:30`,
+			`${StudioTestUids.hero}:31`,
+			`${Uids.overlay}:1`,
+			`${Uids.added}:1`,
 		]);
 		expect(revokeObjectUrlFn.mock.calls).toEqual([
 			[
-				"blob:hero:11",
+				`blob:${StudioTestUids.hero}:11`,
 			],
 			[
-				"blob:hero:30",
+				`blob:${StudioTestUids.hero}:30`,
 			],
 		]);
 		await act(async () => root.render(null));
 		expect(revokeObjectUrlFn.mock.calls.map(([url]) => url).sort()).toEqual([
-			"blob:added:1",
-			"blob:hero:11",
-			"blob:hero:2",
-			"blob:hero:30",
-			"blob:hero:31",
-			"blob:overlay:1",
+			`blob:${StudioTestUids.hero}:11`,
+			`blob:${StudioTestUids.hero}:2`,
+			`blob:${StudioTestUids.hero}:30`,
+			`blob:${StudioTestUids.hero}:31`,
+			`blob:${Uids.overlay}:1`,
+			`blob:${Uids.added}:1`,
 		]);
 		await Effect.runPromise(Scope.close(boardScope, Exit.void));
-		expect(revokeObjectUrlFn.mock.calls.some(([url]) => url === "blob:hero:1")).toBe(false);
+		expect(
+			revokeObjectUrlFn.mock.calls.some(([url]) => url === `blob:${StudioTestUids.hero}:1`),
+		).toBe(false);
 	} finally {
 		await Effect.runPromise(Fiber.interrupt(boardLoad));
 	}
-	expect(revokeObjectUrlFn.mock.calls.filter(([url]) => url === "blob:hero:1")).toHaveLength(1);
+	expect(
+		revokeObjectUrlFn.mock.calls.filter(([url]) => url === `blob:${StudioTestUids.hero}:1`),
+	).toHaveLength(1);
 });
 
 it("acquires no URL session or binary body for an abandoned suspended presentation render", async () => {

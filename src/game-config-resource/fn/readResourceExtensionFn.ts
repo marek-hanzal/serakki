@@ -1,9 +1,8 @@
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 
-export const readResourceExtensionFn = (type: ResourceTypeSchema.Type, uid = "") => {
-	if (type === "material")
-		return uid.endsWith(".bloom") || uid.endsWith(".glowBloom") ? "f16" : "avif";
+export const readResourceExtensionFn = (type: ResourceTypeSchema.Type) => {
 	return {
+		material: "bin",
 		artwork: "avif",
 		image: "avif",
 		music: "ogg",

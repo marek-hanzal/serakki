@@ -1,4 +1,5 @@
 import { Clock, Effect } from "effect";
+import { match, P } from "ts-pattern";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -50,17 +51,28 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 				applicationVersion: SerakkiAppVersion,
 				restored,
 				startedAt: new Date(clock.currentTimeMillisUnsafe()).toISOString(),
-				...("directory" in props
-					? {
-							packageId: props.directory.packageId,
-							contentHash: props.directory.contentHash,
-							serakki: props.directory.serakki,
-							gameVersion: props.directory.version,
-						}
-					: {
-							projectId: props.projectId,
-							projectRevision: props.projectRevision,
+				...match(props)
+					.with(
+						{
+							directory: P._,
+						},
+						({ directory }) => ({
+							packageId: directory.packageId,
+							contentHash: directory.contentHash,
+							serakki: directory.serakki,
+							gameVersion: directory.version,
 						}),
+					)
+					.with(
+						{
+							projectId: P._,
+						},
+						({ projectId, projectRevision }) => ({
+							projectId,
+							projectRevision,
+						}),
+					)
+					.exhaustive(),
 			},
 		},
 		{
@@ -81,21 +93,33 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 									}
 								: undefined,
 						);
-					if (!("directory" in props)) return;
-					const { directory } = props;
-					yield* props.incidentStorage.writeFx({
-						gameJson: JSON.stringify({
-							config: serializeGameConfigFn(config),
-							version: directory.version,
-							serakki: directory.serakki,
-							contentHash: directory.contentHash,
-						} satisfies GameIncidentSnapshotSchema.Type),
-						saveBytes: encodeSerakkiSaveFn({
-							version: directory.version,
-							state: evidence.state,
-						}),
-						text: evidence.text,
-					});
+					yield* match(props)
+						.with(
+							{
+								directory: P._,
+							},
+							({ directory, incidentStorage }) =>
+								incidentStorage.writeFx({
+									gameJson: JSON.stringify({
+										config: serializeGameConfigFn(config),
+										version: directory.version,
+										serakki: directory.serakki,
+										contentHash: directory.contentHash,
+									} satisfies GameIncidentSnapshotSchema.Type),
+									saveBytes: encodeSerakkiSaveFn({
+										version: directory.version,
+										checkpoint: evidence.checkpoint,
+									}),
+									text: evidence.text,
+								}),
+						)
+						.with(
+							{
+								projectId: P._,
+							},
+							() => Effect.void,
+						)
+						.exhaustive();
 				}).pipe(
 					Effect.catchCause((cause) =>
 						diagnostics.writeDiagnosticRecordFx(

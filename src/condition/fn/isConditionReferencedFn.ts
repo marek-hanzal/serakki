@@ -6,7 +6,7 @@ const referenceFields = new Set([
 ]);
 
 /** Draft consumers reference Conditions through explicit authored fields. */
-export const isConditionReferencedFn = (owner: object, uid: string): boolean => {
+export const isConditionReferencedFn = (owner: object, uid: number): boolean => {
 	const pending = [
 		owner,
 	];

@@ -1,8 +1,12 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids as U,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -31,14 +35,14 @@ const openProjectFn = async () => {
 	const config = structuredClone(studioTestPayload.config);
 	config.spaces = [
 		{
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: U.atmosphere,
 			mask: [
 				{
 					x: 1,
 					y: 0,
 				},
 			],
-			uid: "initial",
+			uid: U.initial,
 			title: "Initial",
 			width: 2,
 			height: 2,
@@ -46,7 +50,7 @@ const openProjectFn = async () => {
 				{
 					x: 1,
 					y: 1,
-					itemUid: "water",
+					itemUid: U.water,
 				},
 			],
 		},
@@ -82,7 +86,7 @@ it("validates omitted dimensions and retained cells in the complete Space edit c
 	const water = {
 		x: 0,
 		y: 0,
-		itemUid: "water",
+		itemUid: U.water,
 	};
 	const cases = [
 		{
@@ -116,7 +120,7 @@ it("validates omitted dimensions and retained cells in the complete Space edit c
 		const before = await readFn();
 		const input = {
 			token: await readMcpProjectTokenFn(client),
-			spaceUid: "initial",
+			spaceUid: U.initial,
 			patch: scenario.patch,
 		};
 		const result = await client.callTool({
@@ -128,8 +132,8 @@ it("validates omitted dimensions and retained cells in the complete Space edit c
 			writes += 1;
 			expect(result.isError, textFn(result)).not.toBe(true);
 			expect(after.revision).toBeGreaterThan(before.revision);
-			expect(after.config.spaces![0]).toEqual({
-				...before.config.spaces![0],
+			expect(serializeGameConfigFn(after.config).spaces[0]).toEqual({
+				...serializeGameConfigFn(before.config).spaces[0],
 				...scenario.patch,
 				mask: [],
 			});

@@ -1,11 +1,10 @@
 import type { Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector2 } from "three/webgpu";
-import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 
 /** Retained physical actor. Opacity channels are presentation state, independent of gameplay. */
 export interface TileActor {
-	readonly instanceId: IdSchema.Type;
+	readonly instanceId: string;
 	readonly container: Group;
 	readonly lifecycleLayer: Group;
 	readonly hoverLayer: Group;

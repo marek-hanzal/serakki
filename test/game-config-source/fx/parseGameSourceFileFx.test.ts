@@ -4,7 +4,10 @@ import { describe, expect, it } from "vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { parseGameSourceFileFx } from "~/game-config-source/fx/parseGameSourceFileFx";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 
 describe("parseGameSourceFileFx", () => {
 	it("projects the complete snapshot into compiler identity without authoring metadata", () => {
@@ -36,7 +39,7 @@ describe("parseGameSourceFileFx", () => {
 
 	it("rejects Counter and Interval identities that would lose their state on reload", () => {
 		const config = studioTestPayload.config;
-		const item = config.items.water;
+		const item = config.items[StudioTestUids.water];
 		const space = config.spaces[0];
 		if (item === undefined || space === undefined)
 			throw new Error("Expected a populated Board.");
@@ -45,7 +48,7 @@ describe("parseGameSourceFileFx", () => {
 			...item,
 			interval: [
 				{
-					uid: "__proto__",
+					uid: 0,
 					intervalMs: 100,
 					type: "sequence",
 					outcome: [],
@@ -53,7 +56,7 @@ describe("parseGameSourceFileFx", () => {
 			],
 			counters: [
 				{
-					uid: "__proto__",
+					uid: 0,
 					initial: 1,
 					min: 0,
 				},
@@ -72,7 +75,7 @@ describe("parseGameSourceFileFx", () => {
 					config: {
 						...config,
 						items: {
-							water,
+							[StudioTestUids.water]: water,
 						},
 						spaces: [
 							space,
@@ -90,8 +93,8 @@ describe("parseGameSourceFileFx", () => {
 		expect(
 			result.diagnostics.map(({ code, path }) => `${code} ${path.join(".")}`).sort(),
 		).toEqual([
-			`${code} config.items.water.counters.0.uid`,
-			`${code} config.items.water.interval.0.uid`,
+			`${code} config.items.${StudioTestUids.water}.counters.0.uid`,
+			`${code} config.items.${StudioTestUids.water}.interval.0.uid`,
 		]);
 	});
 

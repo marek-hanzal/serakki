@@ -1,13 +1,14 @@
 import { z } from "zod";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
 
 /** One active product-line run owned by one live runtime item. */
 export const JobSchema = z
 	.object({
-		id: IdSchema.describe("The stable identity of this active product-line run."),
-		ownerItemId: IdSchema.describe("The runtime item that owns this product-line run."),
+		id: RuntimeIdSchema.describe("The stable identity of this active product-line run."),
+		ownerItemId: RuntimeIdSchema.describe("The runtime item that owns this product-line run."),
 		productionUid: IdSchema.describe(
 			"The authored Production recipe UID that admitted this paid run.",
 		),

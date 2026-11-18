@@ -4,12 +4,8 @@ import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
-const uid = IdSchema.regex(
-	/^(?!__proto__$)/u,
-	"Interval UID cannot be __proto__ because save parsing discards that key.",
-);
 const header = {
-	uid,
+	uid: IdSchema,
 	intervalMs: TimeSchema.min(100),
 	available: IdSchema.optional().describe(
 		"Optional owner-local Condition required at this pulse. Rejection consumes the pulse without pausing the clock.",

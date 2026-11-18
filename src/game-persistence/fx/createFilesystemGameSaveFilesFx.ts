@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 import { cleanupFilesystemPendingFileFx } from "~/filesystem-write/fx/cleanupFilesystemPendingFileFx";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { type GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
@@ -48,7 +48,7 @@ export const createFilesystemGameSaveFilesFx = Effect.fn("createFilesystemGameSa
 			operationFx: (directory: string) => Effect.Effect<A, E>,
 		) =>
 			Effect.gen(function* () {
-				if (!IdSchema.safeParse(key?.packageId).success)
+				if (!OpaqueIdSchema.safeParse(key?.packageId).success)
 					return yield* Effect.fail(
 						new GameSaveFilesError({
 							operation: "Invalid Serakki save identity",

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 
 // @vitest-environment jsdom
 import { act, createElement } from "react";
@@ -51,7 +52,7 @@ describe("BoardGrid", () => {
 				<BoardGrid
 					cells={[
 						{
-							itemUid: "water",
+							itemUid: U.water,
 							x: 0,
 							y: 0,
 						},
@@ -68,7 +69,7 @@ describe("BoardGrid", () => {
 							typeof change === "function"
 								? change([
 										{
-											itemUid: "water",
+											itemUid: U.water,
 											x: 0,
 											y: 0,
 										},
@@ -113,7 +114,7 @@ describe("BoardGrid", () => {
 		expect(onCellsChangeFn).toHaveBeenCalledOnce();
 		expect(onCellsChangeFn).toHaveBeenCalledWith([
 			{
-				itemUid: "water",
+				itemUid: U.water,
 				x: 1,
 				y: 0,
 			},

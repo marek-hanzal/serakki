@@ -28,7 +28,7 @@ export const createProjectApiFixtureFn = () => {
 			Effect.succeed({
 				project: studioProjectIpcProject,
 				resourceUids: [
-					"imported",
+					7001,
 				],
 			}),
 		),

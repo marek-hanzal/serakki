@@ -4,7 +4,7 @@ import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { StudioMcpCommandResultSchema } from "~/authoring-mcp/schema/StudioMcpCommandResultSchema";
 import { StudioMcpCommandSchema } from "~/authoring-mcp/schema/StudioMcpCommandSchema";
 import { StudioMcpOverviewSchema } from "~/authoring-mcp/schema/StudioMcpOverviewSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import type { StudioMcp } from "~/authoring-mcp/service/StudioMcp";
 
 type NativeApi = Pick<
@@ -34,12 +34,12 @@ export const createTestStudioMcpFx = Effect.fn("createTestStudioMcpFx")(
 				}),
 			setProjectContextFx: (projectId) =>
 				Effect.tryPromise({
-					try: () => readApiFn().setProjectContextFn(IdSchema.parse(projectId)),
+					try: () => readApiFn().setProjectContextFn(OpaqueIdSchema.parse(projectId)),
 					catch: (cause) => cause,
 				}),
 			clearProjectContextFx: (projectId) =>
 				Effect.tryPromise({
-					try: () => readApiFn().clearProjectContextFn(IdSchema.parse(projectId)),
+					try: () => readApiFn().clearProjectContextFn(OpaqueIdSchema.parse(projectId)),
 					catch: (cause) => cause,
 				}),
 			subscribeOverviewFx: (listenerFn) =>

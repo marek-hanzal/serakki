@@ -21,7 +21,7 @@ it("removes bounds instead of turning cleared inputs into zero and can recover f
 			distance: "far",
 			selector: {
 				type: "item",
-				itemUid: "apple",
+				itemUid: 101,
 			},
 		},
 	});

@@ -1,0 +1,343 @@
+{
+	"config": {
+		"meta": {
+			"id": "production-start",
+			"title": "Production start",
+			"defaultSpaceSize": {
+				"width": 7,
+				"height": 1
+			}
+		},
+		"resources": {
+			"hero": 18
+		},
+		"cursors": {},
+		"materials": [
+			{
+				"uid": 2,
+				"title": "Fixture",
+				"artworkUid": 19
+			}
+		],
+		"atmospheres": [
+			{
+				"uid": 3,
+				"title": "Fixture",
+				"lighting": {
+					"shadowCapacity": 1,
+					"phases": []
+				}
+			}
+		],
+		"spaces": [
+			{
+				"uid": 4,
+				"title": "home",
+				"atmosphereUid": 3,
+				"width": 7,
+				"height": 1,
+				"mask": [],
+				"board": []
+			},
+			{
+				"uid": 5,
+				"title": "remote",
+				"atmosphereUid": 3,
+				"width": 1,
+				"height": 1,
+				"mask": [],
+				"board": []
+			}
+		],
+		"start": {
+			"time": 720,
+			"currentSpaceUid": 4,
+			"initialSpaceUids": [
+				4,
+				5
+			]
+		},
+		"items": {
+			"6": {
+				"uid": 6,
+				"title": "forge",
+				"ui": "detail",
+				"trigger": "open",
+				"artwork": {
+					"scale": 1,
+					"materialUid": 2
+				},
+				"conditions": [
+					{
+						"uid": 7,
+						"title": "before-payment",
+						"root": {
+							"type": "counter",
+							"counterUid": 1,
+							"min": 5.3
+						}
+					},
+					{
+						"uid": 8,
+						"title": "clock-window",
+						"root": {
+							"type": "time",
+							"min": 720,
+							"max": 720.2
+						}
+					},
+					{
+						"uid": 9,
+						"title": "jumped",
+						"root": {
+							"type": "time",
+							"min": 100,
+							"max": 100
+						}
+					},
+					{
+						"uid": 10,
+						"title": "active-hour",
+						"root": {
+							"type": "time",
+							"min": 720,
+							"max": 721
+						}
+					}
+				],
+				"counters": [
+					{
+						"uid": 1,
+						"initial": 5.4,
+						"min": 5.2,
+						"max": 10
+					}
+				],
+				"production": {
+					"lines": [
+						{
+							"uid": 11,
+							"title": "empty",
+							"ui": "default",
+							"runtimeMs": 0,
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
+						},
+						{
+							"uid": 12,
+							"title": "instant-counter",
+							"ui": "default",
+							"runtimeMs": 0,
+							"input": [],
+							"available": 7,
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "counter",
+										"counterUid": 1,
+										"delta": 0.3
+									}
+								]
+							}
+						},
+						{
+							"uid": 13,
+							"title": "timed-counter",
+							"ui": "default",
+							"runtimeMs": 200,
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "counter",
+										"counterUid": 1,
+										"delta": 0.4
+									}
+								]
+							}
+						},
+						{
+							"uid": 14,
+							"title": "early",
+							"ui": "default",
+							"runtimeMs": 100,
+							"input": [],
+							"available": 8,
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "time",
+										"time": 100
+									}
+								]
+							},
+							"runWhile": 8
+						},
+						{
+							"uid": 15,
+							"title": "late",
+							"ui": "default",
+							"runtimeMs": 100,
+							"input": [],
+							"available": 8,
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "counter",
+										"counterUid": 1,
+										"delta": 0.2,
+										"available": 9
+									}
+								]
+							},
+							"runWhile": 8
+						},
+						{
+							"uid": 16,
+							"title": "pause",
+							"ui": "default",
+							"runtimeMs": 200,
+							"input": [],
+							"available": 10,
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "counter",
+										"counterUid": 1,
+										"delta": 0.1
+									}
+								]
+							},
+							"runWhile": 10
+						},
+						{
+							"uid": 17,
+							"title": "remote",
+							"ui": "default",
+							"runtimeMs": 200,
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "counter",
+										"counterUid": 1,
+										"delta": 0.1
+									}
+								]
+							}
+						}
+					]
+				}
+			}
+		},
+		"counters": [
+			{
+				"uid": 1,
+				"title": "Charge"
+			}
+		],
+		"groups": []
+	},
+	"checkpoint": {
+		"sequence": 0,
+		"identityCursor": 8,
+		"random": [
+			1,
+			2,
+			3,
+			4
+		],
+		"state": {
+			"time": 720,
+			"entrySeen": false,
+			"cheats": {
+				"everEnabled": false,
+				"speedUpGameplay": false
+			},
+			"currentSpace": 1,
+			"items": [
+				{
+					"id": 5,
+					"itemUid": 6,
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 0,
+							"y": 0
+						}
+					},
+					"counters": {
+						"1": {
+							"value": 5.4,
+							"min": 5.2,
+							"max": 10
+						}
+					},
+					"revision": 6
+				},
+				{
+					"id": 3,
+					"itemUid": 6,
+					"location": {
+						"space": 1,
+						"position": {
+							"x": 1,
+							"y": 0
+						}
+					},
+					"counters": {
+						"1": {
+							"value": 5.4,
+							"min": 5.2,
+							"max": 10
+						}
+					},
+					"revision": 4
+				},
+				{
+					"id": 7,
+					"itemUid": 6,
+					"location": {
+						"space": 2,
+						"position": {
+							"x": 0,
+							"y": 0
+						}
+					},
+					"counters": {
+						"1": {
+							"value": 5.4,
+							"min": 5.2,
+							"max": 10
+						}
+					},
+					"revision": 8
+				}
+			],
+			"jobs": [],
+			"spaces": [
+				{
+					"id": 1,
+					"ownerId": 0,
+					"creatingDef": 4,
+					"activeDef": 4
+				},
+				{
+					"id": 2,
+					"ownerId": 0,
+					"creatingDef": 5,
+					"activeDef": 5
+				}
+			]
+		}
+	}
+}

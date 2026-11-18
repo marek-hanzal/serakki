@@ -8,6 +8,7 @@ import type { CheatAvailabilitySchema } from "~/application-settings/schema/Chea
 import type { InstallationStatus } from "~electron/contract/cli/InstallationStatus";
 import type { CompletionStatus } from "~electron/contract/cli/CompletionStatus";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
 import type { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
@@ -39,7 +40,7 @@ export namespace TestRendererApi {
 		readonly resourceSessionId?: string;
 		readonly config: unknown;
 		readonly resources: ReadonlyArray<{
-			readonly uid: string;
+			readonly uid: IdSchema.Type;
 			readonly type: "artwork" | "image" | "music" | "sfx";
 			readonly url: string;
 		}>;
@@ -107,8 +108,8 @@ export namespace TestRendererApi {
 			};
 		};
 		readonly launcher: {
-			readonly readLastPackageIdFn: () => Promise<IdSchema.Type | null>;
-			readonly writeLastPackageIdFn: (packageId: IdSchema.Type) => Promise<void>;
+			readonly readLastPackageIdFn: () => Promise<OpaqueIdSchema.Type | null>;
+			readonly writeLastPackageIdFn: (packageId: OpaqueIdSchema.Type) => Promise<void>;
 		};
 		readonly studio: {
 			readonly statusFn: () => Promise<StudioProjectHost.ServiceStatus>;

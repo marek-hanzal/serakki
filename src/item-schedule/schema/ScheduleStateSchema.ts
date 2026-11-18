@@ -1,14 +1,13 @@
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 
-/** Each authored Interval UID owns its saved phase and next-attempt random cursor. */
+/** Each authored Interval UID owns its remaining active-time phase. */
 export const ScheduleStateSchema = z
 	.record(
-		IdSchema,
+		IdKeySchema,
 		z.strictObject({
 			remainingMs: PositiveIntegerSchema,
-			pulseSequence: z.number().int().nonnegative(),
 		}),
 	)
 	.meta({

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 
 const count = z.int().nonnegative();
 const milliseconds = z.number().nonnegative();
@@ -27,17 +27,14 @@ const peak = z.strictObject({
 });
 
 export const EnginePerformanceWindowSchema = z.strictObject({
-	sessionId: IdSchema.max(128),
+	sessionId: OpaqueIdSchema.max(128),
 	windowMs: milliseconds,
-	ts: totals,
-	tsPeak: peak.optional(),
-	paired: z
-		.strictObject({
-			ts: totals,
-			rust: totals,
-			rustPeak: peak,
-		})
-		.optional(),
+	engine: z.enum([
+		"native",
+		"wasm",
+	]),
+	timing: totals,
+	peak: peak.optional(),
 });
 
 export type EnginePerformanceWindowSchema = typeof EnginePerformanceWindowSchema;

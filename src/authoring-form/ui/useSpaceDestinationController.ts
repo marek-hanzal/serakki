@@ -12,7 +12,7 @@ export namespace useSpaceDestinationController {
 		readonly kind: "space" | "previous" | "inventory";
 		readonly spaces: readonly SpaceSchema.Type[];
 		readonly changeKindFn: (kind: string) => void;
-		readonly changeSpaceFn: (spaceUid: string) => void;
+		readonly changeSpaceFn: (spaceUid: number) => void;
 	}
 }
 
@@ -32,11 +32,11 @@ export const useSpaceDestinationController = ({
 		if (nextKind !== "space" && nextKind !== "inventory") return;
 		onChangeFn({
 			type: nextKind,
-			spaceUid: value === "previous" ? (spaces[0]?.uid ?? "") : value.spaceUid,
+			spaceUid: value === "previous" ? (spaces[0]?.uid ?? 0) : value.spaceUid,
 		});
 	};
 	const changeSpaceFn = useCallback(
-		(spaceUid: string) => {
+		(spaceUid: number) => {
 			if (value !== "previous")
 				onChangeFn({
 					type: value.type,

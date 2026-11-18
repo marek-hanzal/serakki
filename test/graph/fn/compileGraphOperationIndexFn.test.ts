@@ -9,10 +9,11 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 	const facts = compileGraphFactsFn(
 		prepareGameConfigFn(
 			configFn({
-				A: itemFn("A", {
+				101: itemFn(101, {
+					title: "A",
 					interval: [
 						{
-							uid: "phase",
+							uid: 802,
 							intervalMs: 1000,
 							type: "sequence",
 							outcome: [],
@@ -20,11 +21,13 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 					],
 					production: {
 						lines: [
-							lineFn("line", {
+							lineFn(518, {
+								title: "line",
+								description: "line",
 								input: [
 									{
 										type: "materials",
-										query: queryFn("provider"),
+										query: queryFn(120),
 										quantity: 1,
 									},
 								],
@@ -32,8 +35,8 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 									type: "roll-set",
 									sets: [
 										{
-											...outputFn("product").sets[0],
-											available: "guard-condition",
+											...outputFn(119).sets[0],
+											available: 2010,
 										},
 									],
 								},
@@ -47,11 +50,11 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 					},
 					interactions: [
 						{
-							uid: "interaction:ea8a83bb65401990e94b62f9",
+							uid: 4012,
 							on: "apply" as const,
 							selector: {
 								type: "item",
-								itemUid: "target",
+								itemUid: 125,
 							},
 							dragged: {
 								type: "roll-set",
@@ -84,7 +87,7 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 												outcome: [
 													{
 														type: "replace",
-														itemUid: "replacement",
+														itemUid: 122,
 													},
 												],
 											},
@@ -94,7 +97,7 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 							},
 						},
 						{
-							uid: "interaction:ec705bf9ed7049193eed318b",
+							uid: 4013,
 							on: "receive" as const,
 							selector: {
 								type: "any",
@@ -115,7 +118,7 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 														placement: "drop",
 														destination: {
 															type: "space",
-															spaceUid: "room-9",
+															spaceUid: 211,
 														},
 													},
 												],
@@ -139,111 +142,123 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 	expect(
 		rolesFn(
 			JSON.stringify([
-				"item:A",
+				"item:101",
 				"interval",
-				"phase",
+				802,
 			]),
 		),
 	).toEqual([
-		"owner:item:A",
+		"owner:item:101",
 	]);
 	expect(
 		rolesFn(
 			JSON.stringify([
 				"production",
-				"line",
+				518,
 			]),
 		),
 	).toEqual([
-		"input:item:provider",
-		"output:item:product",
-		"owner:item:A",
+		"input:item:120",
+		"output:item:119",
+		"owner:item:101",
 		"reference:" +
 			readGraphLogicIdFn({
 				kind: "condition",
-				ownerItemUid: "A",
-				uid: "guard-condition",
+				ownerItemUid: 101,
+				uid: 2010,
 			}),
 	]);
 	expect(
 		rolesFn(
 			JSON.stringify([
-				"item:A",
+				"item:101",
 				"interaction",
-				"interaction:ea8a83bb65401990e94b62f9",
+				4012,
 			]),
 		),
 	).toEqual([
-		"owner:item:A",
-		"source:item:A",
-		"target:item:target",
+		"owner:item:101",
+		"source:item:101",
+		"target:item:125",
 	]);
 	expect(
 		rolesFn(
 			JSON.stringify([
-				"item:A",
+				"item:101",
 				"interaction",
-				"interaction:ec705bf9ed7049193eed318b",
+				4013,
 			]),
 		),
 	).toEqual([
-		"owner:item:A",
-		"source:item:A",
-		"target:item:A",
+		"owner:item:101",
+		"source:item:101",
+		"target:item:101",
 	]);
 });
 
 it("keeps parallel authored roles while sharing one whole operation and each authored output occurrence", () => {
 	const input = {
 		type: "materials",
-		query: queryFn("provider"),
+		query: queryFn(120),
 		quantity: 1,
 	};
 	const index = compileGraphOperationIndexFn(
 		compileGraphFactsFn(
 			prepareGameConfigFn(
 				configFn({
-					owner: itemFn("owner", {
+					116: itemFn(116, {
+						title: "owner",
 						production: {
 							lines: [
 								{
-									...lineFn("use:disabled", {
-										outcome: outputFn("product"),
+									...lineFn(531, {
+										title: "use:disabled",
+										description: "use:disabled",
+										outcome: outputFn(119),
 									}),
 									runtimeMs: 0,
-									runWhile: "condition:nighttime",
+									runWhile: 100466,
 								},
 								{
-									...lineFn("active", {
+									...lineFn(512, {
+										title: "active",
+										description: "active",
 										input: [
 											input,
 											input,
 										],
-										outcome: outputFn("product"),
+										outcome: outputFn(119),
 									}),
 									runtimeMs: 0,
 								},
 								{
-									...lineFn("outputless"),
+									...lineFn(521, {
+										title: "outputless",
+										description: "outputless",
+									}),
 									runtimeMs: 0,
 								},
 							],
 						},
 					}),
-					provider: itemFn("provider"),
-					product: itemFn("product"),
+					120: itemFn(120, {
+						title: "provider",
+					}),
+					119: itemFn(119, {
+						title: "product",
+					}),
 				}),
 			),
 		),
 	);
 	const active = index.operations.find(
-		({ operation }) => operation.kind === "line" && operation.data.uid === "active",
+		({ operation }) => operation.kind === "line" && operation.data.uid === 512,
 	)!;
 	const disabled = index.operations.find(
-		({ operation }) => operation.kind === "line" && operation.data.uid === "use:disabled",
+		({ operation }) => operation.kind === "line" && operation.data.uid === 531,
 	)!;
 	const outputless = index.operations.find(
-		({ operation }) => operation.kind === "line" && operation.data.uid === "outputless",
+		({ operation }) => operation.kind === "line" && operation.data.uid === 521,
 	)!;
 	const inputs = index.participants.filter(
 		(entry) => entry.operationId === active.operation.id && entry.role === "input",
@@ -252,20 +267,20 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 	expect(new Set(inputs.map((entry) => entry.edgeId)).size).toBe(2);
 	expect(active.sources).toEqual([
 		{
-			node: "item:owner",
+			node: "item:116",
 			role: "owner",
 		},
 		{
-			node: "item:provider",
+			node: "item:120",
 			role: "input",
 		},
 	]);
 	expect(active.outputs).toHaveLength(1);
-	expect(index.outgoing.get("item:owner")).toEqual([
+	expect(index.outgoing.get("item:116")).toEqual([
 		active,
 		disabled,
 	]);
-	expect(index.outgoing.get("item:provider")?.[0]).toBe(active);
+	expect(index.outgoing.get("item:120")?.[0]).toBe(active);
 	expect(disabled.outputs).toHaveLength(1);
 	expect(outputless.outputs).toEqual([]);
 	expect(

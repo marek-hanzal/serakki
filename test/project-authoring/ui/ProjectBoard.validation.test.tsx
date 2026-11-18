@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { act } from "react";
 import { expect, it, vi } from "vitest";
 import { mountProjectFormFn } from "./ProjectFormCommands.lifecycle.test/fixture";
@@ -49,7 +50,7 @@ it("prunes masked draft Items on Project Save and still rejects out-of-bounds pl
 								...space,
 								board: [
 									{
-										itemUid: "water",
+										itemUid: U.water,
 										x: space.width,
 										y: 0,
 									},
@@ -63,7 +64,7 @@ it("prunes masked draft Items on Project Save and still rejects out-of-bounds pl
 		expect(f.replaceConfigFn).toHaveBeenCalledOnce();
 		expect(form.state.values.spaces[0]?.board).toEqual([
 			{
-				itemUid: "water",
+				itemUid: U.water,
 				x: original.width,
 				y: 0,
 			},
@@ -84,29 +85,29 @@ it("clears failed Save feedback on edit and reveals the invalid Space on the nex
 		const form = f.readFn().controller.form;
 		await act(async () => {
 			form.setFieldValue("start.initialSpaceUids", [
-				"initial",
-				"missing",
+				U.initial,
+				999991,
 			]);
-			f.readFn().board.selectSpaceFn("second");
+			f.readFn().board.selectSpaceFn(U.second);
 		});
 		await act(async () => expect(await f.readFn().controller.saveFn()).toBe(false));
-		expect(f.readFn().board.selectedSpace).toBe("missing");
+		expect(f.readFn().board.selectedSpace).toBe(999991);
 		expect(f.readFn().board.error).toBeDefined();
 		expect(form.getFieldMeta("start.initialSpaceUids[1]")?.errors).not.toEqual([]);
 		await act(async () => form.setFieldValue("title", "Retained Board draft"));
-		expect(f.readFn().board.selectedSpace).toBe("missing");
+		expect(f.readFn().board.selectedSpace).toBe(999991);
 		expect(f.readFn().board.error).toBeUndefined();
 		expect(f.readFn().controller.error).toBeUndefined();
 		expect(form.getFieldMeta("start.initialSpaceUids[1]")?.errors).toEqual([]);
-		await act(async () => f.readFn().board.selectSpaceFn("initial"));
-		expect(f.readFn().board.selectedSpace).toBe("initial");
+		await act(async () => f.readFn().board.selectSpaceFn(U.initial));
+		expect(f.readFn().board.selectedSpace).toBe(U.initial);
 		expect(f.readFn().board.error).toBeUndefined();
 		await act(async () => expect(await f.readFn().controller.saveFn()).toBe(false));
-		expect(f.readFn().board.selectedSpace).toBe("missing");
+		expect(f.readFn().board.selectedSpace).toBe(999991);
 		expect(f.readFn().board.error).toBeDefined();
 		expect(f.readFn().controller.form).toBe(form);
 		expect(form.state.values.title).toBe("Retained Board draft");
-		expect(form.state.values.start.initialSpaceUids[1]).toBe("missing");
+		expect(form.state.values.start.initialSpaceUids[1]).toBe(999991);
 		expect(f.replaceConfigFn).not.toHaveBeenCalled();
 	} finally {
 		await f.unmountFn();
@@ -133,16 +134,17 @@ it.each([
 		const form = f.readFn().controller.form;
 		await act(async () =>
 			form.setFieldValue("start.initialSpaceUids", [
-				"missing",
+				U.initial,
+				999991,
 			]),
 		);
 		await act(async () => {
 			saving = f.readFn().controller.saveFn();
 			await arrived.promise;
 		});
-		expect(f.readFn().board.selectedSpace).toBe("missing");
+		expect(f.readFn().board.selectedSpace).toBe(999991);
 		if (successor === "manual selection") {
-			await act(async () => f.readFn().board.selectSpaceFn("second"));
+			await act(async () => f.readFn().board.selectSpaceFn(U.second));
 		} else {
 			await act(async () =>
 				f.router.navigate({
@@ -156,7 +158,7 @@ it.each([
 			await saving;
 		});
 		expect(f.readFn().board.selectedSpace).toBe(
-			successor === "manual selection" ? "second" : "initial",
+			successor === "manual selection" ? U.second : U.initial,
 		);
 		expect(f.readFn().controller.form === form).toBe(successor === "manual selection");
 		expect(f.replaceConfigFn).not.toHaveBeenCalled();

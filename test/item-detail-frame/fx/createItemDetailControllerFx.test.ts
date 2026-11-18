@@ -7,14 +7,14 @@ import { createItemDetailControllerFx } from "~/item-detail-frame/fx/createItemD
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 
 const runtimeTarget = ({
-	itemId = "runtime:first",
+	itemId = 9001,
 	origin = null,
 }: {
-	readonly itemId?: string;
+	readonly itemId?: number;
 	readonly origin?: HTMLElement | null;
 } = {}) =>
 	({
-		itemUid: "item-definition",
+		itemUid: 101,
 		watchId: 1,
 		itemId,
 		origin,

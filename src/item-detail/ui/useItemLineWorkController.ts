@@ -12,12 +12,13 @@ import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 export namespace useItemLineWorkController {
 	export interface Props {
-		readonly ownerItemId: IdSchema.Type;
+		readonly ownerItemId: RuntimeIdSchema.Type;
 		readonly productionUid: IdSchema.Type;
-		readonly jobId?: IdSchema.Type;
+		readonly jobId?: RuntimeIdSchema.Type;
 		readonly disabled: boolean;
 	}
 	export interface Output {

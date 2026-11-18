@@ -1,9 +1,14 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { createStudioDemoSeedFx } from "~/studio-demo/fx/createStudioDemoSeedFx";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
+import {
+	StudioTestUids,
+	studioTestConfig,
+} from "~test/project-authoring/support/studioTestPayload";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 const readPackFx = vi.hoisted(() => vi.fn());
@@ -24,24 +29,24 @@ it("admits compiled demo visuals as both authoring bodies while keeping audio so
 		version: "1.0",
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,
-		config: studioTestConfig,
+		config: compileGameConfigFn(studioTestConfig),
 		resources: [
 			{
-				uid: "hero",
+				uid: StudioTestUids.hero,
 				type: "image",
 				title: "Hero",
 				size: 10,
 				version: "b".repeat(64),
 			},
 			{
-				uid: "item-water",
+				uid: StudioTestUids.waterArtwork,
 				type: "artwork",
 				title: "Water",
 				size: 20,
 				version: "c".repeat(64),
 			},
 			{
-				uid: "theme",
+				uid: 701,
 				type: "music",
 				title: "Theme",
 				size: 30,
@@ -50,7 +55,9 @@ it("admits compiled demo visuals as both authoring bodies while keeping audio so
 		],
 	});
 	readPackFx.mockReturnValue(Effect.succeed(pack));
-	const seed = await Effect.runPromise(createStudioDemoSeedFx());
+	const seed = await Effect.runPromise(
+		createStudioDemoSeedFx().pipe(Effect.provide(TestEngineImageLayer)),
+	);
 	const repository = await Effect.runPromise(createMemoryProjectRepositoryFx(seed));
 	const snapshot = await Effect.runPromise(repository.readSnapshotFx(pack.projectId));
 	if (snapshot === null) throw new Error("The demo project was not admitted.");
@@ -73,7 +80,9 @@ it("admits compiled demo visuals as both authoring bodies while keeping audio so
 		})),
 	);
 	expect(
-		snapshot.sources.find(({ identity }) => identity.resourceUid === "item-water")?.source,
+		snapshot.sources.find(
+			({ identity }) => identity.resourceUid === StudioTestUids.waterArtwork,
+		)?.source,
 	).toEqual({
 		url: `https://example.test/demo/assets/${"c".repeat(64)}.avif`,
 	});

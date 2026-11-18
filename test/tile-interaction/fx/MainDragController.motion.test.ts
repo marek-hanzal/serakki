@@ -1,6 +1,5 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-
 import { ItemHoverEvent } from "~/tile-interaction/constant/ItemHoverEvent";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { createDragActor } from "~test/tile-interaction/fx/MainDragController.test/actors";
@@ -10,6 +9,9 @@ import {
 	mountController,
 	pointer,
 } from "~test/tile-interaction/fx/MainDragController.test/fixture";
+const Uids = {
+	definitionTransformed: 1034,
+};
 
 describe("main drag controller: motion", () => {
 	it("keeps a held item and its release target at a stationary pointer after camera movement", async () => {
@@ -167,7 +169,7 @@ describe("main drag controller: motion", () => {
 		if (boundary === "queued activation") mounted.stage.emit("pointerup", pointer(10, 20));
 		const transformed = {
 			...item,
-			itemUid: "definition:transformed",
+			itemUid: Uids.definitionTransformed,
 			shortcutAvailable: true,
 		} satisfies TileActorItem;
 		mounted.canonicalItems.set(item.id, transformed);

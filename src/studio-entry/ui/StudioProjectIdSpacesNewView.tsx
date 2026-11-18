@@ -5,13 +5,14 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { SpaceForm } from "~/space-authoring/ui/SpaceForm";
 
 export const StudioProjectIdSpacesNewView = {
-	component: createClientOnlyFn(() => {
+	component: createClientOnlyFn(({ newUid }: { readonly newUid: number }) => {
 		const project = useStudioProject();
 		const params = useParams({
 			strict: false,
 		});
 		return (
 			<SpaceForm
+				newUid={newUid}
 				key={project.projectId}
 				section={match(params.sectionId)
 					.with("board", () => "board" as const)

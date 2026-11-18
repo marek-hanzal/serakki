@@ -1,17 +1,19 @@
+import { readProjectOwnedUidsFn } from "~/game-config-source/fn/readProjectOwnedUidsFn";
 import { Effect } from "effect";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { allocateProjectUidFx } from "~/project-authoring/fx/allocateProjectUidFx";
 import { copySpaceFn } from "~/space-authoring/fn/copySpaceFn";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 
-/** Copies the addressed canonical space with host-owned entropy and revision-pinned persistence. */
+/** Copies the addressed canonical Space with a fresh unoccupied identity and revision-pinned persistence. */
 export const copySpaceFx = Effect.fn("copySpaceFx")(function* (
 	project: ProjectPayloadSchema.Type,
-	spaceUid: string,
+	spaceUid: number,
 ) {
-	const space = project.config.spaces?.find((entry) => entry.uid === spaceUid);
+	const config = serializeGameConfigFn(project.config);
+	const space = config.spaces.find((entry) => entry.uid === spaceUid);
 	if (space === undefined)
 		return yield* Effect.fail(
 			new ProjectOperationError({
@@ -19,15 +21,24 @@ export const copySpaceFx = Effect.fn("copySpaceFx")(function* (
 				message: "Space not found.",
 			}),
 		);
-	const identityFx = yield* RuntimeIdentityFx;
-	const copy = copySpaceFn(space, yield* identityFx);
+	const copy = copySpaceFn(
+		space,
+		yield* allocateProjectUidFx(
+			new Set(
+				readProjectOwnedUidsFn(
+					project.config,
+					project.resources.map(({ uid }) => uid),
+				),
+			),
+		),
+	);
 	yield* saveProjectConfigFx({
 		projectId: project.projectId,
 		expectedRevision: project.revision,
 		config: {
-			...serializeGameConfigFn(project.config),
+			...config,
 			spaces: [
-				...(project.config.spaces ?? []),
+				...config.spaces,
 				copy,
 			],
 		},

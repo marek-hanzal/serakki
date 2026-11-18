@@ -46,7 +46,7 @@ export const readProjectValidationFx = Effect.fn("readProjectValidationFx")(func
 			provenance,
 			resources: project.resources.map(({ uid, type }) => ({
 				uid,
-				path: `${source}/${type}/${uid}.${readResourceExtensionFn(type, uid)}`,
+				path: `${source}/${type}/${uid}.${readResourceExtensionFn(type)}`,
 				type,
 			})),
 		}),

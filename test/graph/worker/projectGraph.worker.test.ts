@@ -94,11 +94,11 @@ it("runs the browser-bundled graph worker with the same canonical answers as Nod
 		await publishFn(project);
 
 		for (const query of [
-			readItemConnectionQueryFn("A", "all"),
-			readItemChainQueryFn("A", 5),
+			readItemConnectionQueryFn(101, "all"),
+			readItemChainQueryFn(101, 5),
 			GraphQuerySchema.parse({
 				kind: "connections",
-				from: "item:B",
+				from: "item:102",
 				direction: "in",
 				kinds: [
 					"interaction-selector",
@@ -106,14 +106,14 @@ it("runs the browser-bundled graph worker with the same canonical answers as Nod
 			}),
 			GraphQuerySchema.parse({
 				kind: "path",
-				from: "item:C",
-				to: "space:T",
+				from: "item:103",
+				to: "space:201",
 				maxDepth: 4,
 				limit: 3,
 			}),
 			GraphQuerySchema.parse({
 				kind: "node",
-				from: "item:A",
+				from: "item:101",
 			}),
 		]) {
 			expect(await requestFn(query)).toEqual(
@@ -129,16 +129,16 @@ it("runs the browser-bundled graph worker with the same canonical answers as Nod
 			revision: 2,
 			config: structuredClone(project.config),
 		};
-		requireConfigItem(changed.config, "A").title = "New revision";
+		requireConfigItem(changed.config, 101).title = "New revision";
 		const nodeQuery = GraphQuerySchema.parse({
 			kind: "node",
-			from: "item:A",
+			from: "item:101",
 		});
 		const oldPublication = publicationId;
 		await publishFn(changed);
 		await expect(requestFn(nodeQuery, oldPublication)).rejects.toThrow("no longer current");
 		expect(firstNodeTitleFn(await requestFn(nodeQuery))).toBe("New revision");
-		requireConfigItem(changed.config, "A").title = "Same-marker replacement";
+		requireConfigItem(changed.config, 101).title = "Same-marker replacement";
 		await publishFn(changed);
 		expect(firstNodeTitleFn(await requestFn(nodeQuery))).toBe("Same-marker replacement");
 
@@ -150,19 +150,22 @@ it("runs the browser-bundled graph worker with the same canonical answers as Nod
 						length: count,
 					},
 					(_, index) => {
-						const uid = `item-${index}`;
+						const uid = 2000 + index;
 						return [
 							uid,
 							itemFn(uid, {
+								title: `item-${index}`,
 								production: {
 									lines: Array.from(
 										{
 											length: 3,
 										},
 										(_, branch) =>
-											lineFn(`${uid}-line-${branch}`, {
+											lineFn(3000 + index * 3 + branch, {
+												title: `item-${index}-line-${branch}`,
+												description: `item-${index}-line-${branch}`,
 												outcome: outputFn(
-													`item-${(index + branch + 1) % count}`,
+													2000 + ((index + branch + 1) % count),
 												),
 											}),
 									).map((line) => ({
@@ -185,7 +188,7 @@ it("runs the browser-bundled graph worker with the same canonical answers as Nod
 		};
 		const query = GraphQuerySchema.parse({
 			kind: "traverse",
-			from: "item:item-0",
+			from: "item:2000",
 			maxDepth: 12,
 			maxExpansions: 20,
 			limit: 10,
@@ -237,7 +240,7 @@ it("runs the browser-bundled graph worker with the same canonical answers as Nod
 			query,
 		});
 		const replacement = structuredClone(large);
-		requireConfigItem(replacement.config, "item-0").title = "Replacement during traversal";
+		requireConfigItem(replacement.config, 2000).title = "Replacement during traversal";
 		worker.postMessage({
 			kind: "publish",
 			requestId: publishId,
@@ -249,7 +252,7 @@ it("runs the browser-bundled graph worker with the same canonical answers as Nod
 			publicationId: publishId,
 			query: {
 				kind: "node",
-				from: "item:item-0",
+				from: "item:2000",
 			},
 		});
 		await settled;

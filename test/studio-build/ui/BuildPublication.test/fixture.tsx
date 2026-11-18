@@ -33,7 +33,7 @@ import { createProjectTestHarness } from "~test/project-authoring/filesystem/sup
 import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeCompiledGameConfigFn } from "~/game-config/fn/serializeCompiledGameConfigFn";
 
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 
@@ -81,7 +81,7 @@ export const createFixtureFn = async (projectId: string) => {
 					version: formatVersionFn(source.version),
 					projectRevision: source.revision,
 					serakki: SerakkiAppVersion,
-					config: serializeGameConfigFn(source.config),
+					config: serializeCompiledGameConfigFn(source.config),
 				},
 				resources: source.resources.map(({ pack, ...resource }) => ({
 					...resource,

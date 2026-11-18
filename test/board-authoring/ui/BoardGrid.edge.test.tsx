@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -21,10 +22,10 @@ vi.mock("~/authoring-form/ui/useStudioItemSearchOptions", () => ({
 }));
 
 vi.mock("~/studio-control/ui/StudioSearchCombobox", () => ({
-	StudioSearchCombobox: ({ onChangeFn }: { onChangeFn: (itemUid: string) => void }) => (
+	StudioSearchCombobox: ({ onChangeFn }: { onChangeFn: (itemUid: number) => void }) => (
 		<button
 			data-ui="TestBoardItemChoice"
-			onClick={() => onChangeFn("water")}
+			onClick={() => onChangeFn(U.water)}
 			type="button"
 		>
 			Water
@@ -41,8 +42,8 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const largeSpace = SpaceSchema.parse({
-	atmosphereUid: "atmosphere:default",
-	uid: "large-board",
+	atmosphereUid: U.atmosphere,
+	uid: 7001,
 	title: "Large board",
 	width: 64,
 	height: 64,
@@ -64,7 +65,7 @@ describe("BoardGrid maximum board", () => {
 		const root = createRoot(container);
 		roots.push(root);
 		const original = {
-			itemUid: "water",
+			itemUid: U.water,
 			x: 0,
 			y: 0,
 		};
@@ -122,7 +123,7 @@ describe("BoardGrid maximum board", () => {
 		expect(cells).toEqual([
 			original,
 			{
-				itemUid: "water",
+				itemUid: U.water,
 				x,
 				y,
 			},
@@ -152,7 +153,7 @@ describe("BoardGrid maximum board", () => {
 		expect(cells).toEqual([
 			original,
 			{
-				itemUid: "water",
+				itemUid: U.water,
 				x: x + 1,
 				y,
 			},

@@ -47,7 +47,7 @@ it.each([
 			registry.dispose();
 		});
 		const note: NoteSchema.Type = {
-			noteId: "note-one",
+			noteId: 20001,
 			projectId: "project-one",
 			content: "Canonical",
 			itemUids: [],

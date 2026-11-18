@@ -1,15 +1,12 @@
 import { z } from "zod";
 
 /**
- * The single scalar contract for every exact identity in Serakki.
- *
- * Domain meaning belongs to the field name and its owning schema. Reference,
- * uniqueness and lifecycle rules are enforced by the relevant compiler or
- * runtime boundary, not by parallel domain-specific ID scalar schemas.
+ * Stable project-owned UID. Allocation belongs to the project repository;
+ * array positions, display text and runtime identities are separate values.
  */
-export const IdSchema = z.string().min(1, "ID is required.").meta({
+export const IdSchema = z.number().int().min(1).max(0xffff_ffff).meta({
 	id: "IdSchema",
-	description: "A non-empty exact identity used across Serakki.",
+	description: "A positive 32-bit project-owned UID; zero is reserved.",
 });
 
 export type IdSchema = typeof IdSchema;

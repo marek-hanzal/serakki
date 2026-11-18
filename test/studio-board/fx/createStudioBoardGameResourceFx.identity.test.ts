@@ -1,3 +1,4 @@
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { afterEach, vi } from "vitest";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
@@ -33,23 +34,23 @@ it.effect(
 				const start = structuredClone(project.config.start);
 				const launch = {
 					launch: "first-take",
-					space: "second",
+					space: U.second,
 					paused: true,
 				};
 				yield* owner.syncFx(project, launch);
 				const first = yield* SubscriptionRef.get(owner.state);
 				if (first.type !== "ready") throw Error("Missing first Board.");
 				expect(yield* SubscriptionRef.get(owner.manualMode)).toBe(true);
-				expect(first.resource.game.getStatusFn().currentSpaceUid).toBe("second");
-				expect(first.resource.game.config.start.initialSpaceUids).toContain("initial");
-				expect(first.resource.game.config.start.initialSpaceUids).toContain("second");
+				expect(first.resource.game.getStatusFn().currentSpaceUid).toBe(U.second);
+				expect(first.resource.game.config.start.initialSpaceUids).toContain(U.initial);
+				expect(first.resource.game.config.start.initialSpaceUids).toContain(U.second);
 				expect(project.config.start).toEqual(start);
 				yield* owner.syncFx(project, launch);
 				expect(yield* SubscriptionRef.get(owner.state)).toBe(first);
 				const rejected = yield* owner
 					.syncFx(project, {
 						launch: "bad-take",
-						space: "missing",
+						space: 999991,
 						paused: false,
 					})
 					.pipe(Effect.exit);

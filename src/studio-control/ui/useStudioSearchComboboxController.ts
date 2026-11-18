@@ -26,23 +26,24 @@ import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 import { useFuseSearch } from "~/ui/ui/useFuseSearch";
 
 export namespace useStudioSearchComboboxController {
-	export interface Props {
+	export interface Props<Value extends string | number> {
 		readonly disabled?: boolean;
 		readonly displaySelectedLabel?: boolean;
 		readonly missingLabel?: string;
-		readonly options: readonly StudioSearchOption[];
+		readonly options: readonly StudioSearchOption<Value>[];
+		readonly searchFn?: (query: string) => readonly Value[];
+		readonly value: Value;
 		readonly sortBy?: "label" | false;
-		readonly searchFn?: (query: string) => readonly string[];
-		readonly value: string;
 		readonly onBlurFn?: () => void;
-		readonly onChangeFn: (value: string) => void;
+		readonly onChangeFn: (value: Value) => void;
+		readonly onClearFn?: () => void;
 		readonly onInputChangeFn?: (value: string) => void;
 	}
-	export interface Output {
-		readonly selectedOption: StudioSearchOption | undefined;
+	export interface Output<Value extends string | number> {
+		readonly selectedOption: StudioSearchOption<Value> | undefined;
 		readonly query: string;
 		readonly open: boolean;
-		readonly matches: readonly StudioSearchOption[];
+		readonly matches: readonly StudioSearchOption<Value>[];
 		readonly searchPending: boolean;
 		readonly activeIndex: number;
 		readonly virtualized: boolean;
@@ -59,13 +60,13 @@ export namespace useStudioSearchComboboxController {
 		readonly updateQueryFn: (query: string) => void;
 		readonly keyDownFn: (event: KeyboardEvent<HTMLInputElement>) => void;
 		readonly hoverOptionFn: (index: number) => void;
-		readonly chooseFn: (option: StudioSearchOption) => void;
+		readonly chooseFn: (option: StudioSearchOption<Value>) => void;
 		readonly clearFn: () => void;
 	}
 }
 
 /** Owns an open search draft, its exact choice capability and the floating menu's DOM lifetime. */
-export const useStudioSearchComboboxController = ({
+export const useStudioSearchComboboxController = <Value extends string | number>({
 	disabled = false,
 	displaySelectedLabel = false,
 	missingLabel = "Missing selection",
@@ -75,12 +76,13 @@ export const useStudioSearchComboboxController = ({
 	value,
 	onBlurFn,
 	onChangeFn,
+	onClearFn,
 	onInputChangeFn,
-}: useStudioSearchComboboxController.Props): useStudioSearchComboboxController.Output => {
+}: useStudioSearchComboboxController.Props<Value>): useStudioSearchComboboxController.Output<Value> => {
 	const selectedOption = options.find((option) => option.id === value);
 	const selectedLabel = displaySelectedLabel
-		? (selectedOption?.label ?? (value === "" ? "" : missingLabel))
-		: value;
+		? (selectedOption?.label ?? (value === "" || value === 0 ? "" : missingLabel))
+		: String(value);
 	// Undefined is closed; only an open search owns a draft, including the empty query.
 	const [search, setSearchFn] = useState<string>();
 	const open = search !== undefined && !disabled;
@@ -90,7 +92,7 @@ export const useStudioSearchComboboxController = ({
 		readonly index: number;
 	}>();
 	const keyboardScrollPendingRef = useRef(false);
-	const committedChooseRef = useRef<((option: StudioSearchOption) => void) | undefined>(
+	const committedChooseRef = useRef<((option: StudioSearchOption<Value>) => void) | undefined>(
 		undefined,
 	);
 	const handleOpenChangeFn = useCallback(
@@ -281,7 +283,7 @@ export const useStudioSearchComboboxController = ({
 	]);
 
 	const chooseFn = useCallback(
-		(option: StudioSearchOption): void => {
+		(option: StudioSearchOption<Value>): void => {
 			if (committedChooseRef.current !== chooseFn) return;
 			if (disabled || !open || searchPending || !matches.includes(option)) return;
 			handleOpenChangeFn(false);
@@ -307,9 +309,9 @@ export const useStudioSearchComboboxController = ({
 	]);
 	const beginSearchFn = () => handleOpenChangeFn(true);
 	const clearFn = () => {
-		if (disabled || value === "") return;
+		if (disabled || value === "" || value === 0) return;
 		handleOpenChangeFn(false);
-		onChangeFn("");
+		onClearFn?.();
 	};
 	const updateQueryFn = (nextQuery: string) => {
 		if (disabled) return;

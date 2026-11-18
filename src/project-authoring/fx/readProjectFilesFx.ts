@@ -2,6 +2,7 @@ import { Effect, FileSystem } from "effect";
 
 import { admitSerakkiVersionFx } from "~/application-version/fx/admitSerakkiVersionFx";
 import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { assertUniqueLineUidsFx } from "~/project-authoring/fx/assertUniqueLineUidsFx";
@@ -94,12 +95,11 @@ export const readProjectFilesFx = Effect.fn("readProjectFilesFx")(function* (pro
 		notes: Object.entries(snapshot.notes)
 			.map(([noteId, body]) => ({
 				...body,
-				noteId,
+				noteId: IdKeySchema.parse(noteId),
 				projectId: config.meta.id,
 			}))
 			.sort(
-				(left, right) =>
-					right.updatedAtMs - left.updatedAtMs || right.noteId.localeCompare(left.noteId),
+				(left, right) => right.updatedAtMs - left.updatedAtMs || right.noteId - left.noteId,
 			),
 	};
 });

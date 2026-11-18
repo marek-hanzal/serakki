@@ -30,31 +30,31 @@
 			"atMs": 520,
 			"x": 9.5,
 			"y": 4.5,
-			"itemUid": "oml105suncv0qkcveiddu6fb"
+			"itemUid": 2120243225
 		},
 		{
 			"atMs": 700,
 			"x": 9.5,
 			"y": 4.5,
-			"itemUid": "oml105suncv0qkcveiddu6fb"
+			"itemUid": 2120243225
 		},
 		{
 			"atMs": 820,
 			"x": 9.5,
 			"y": 4.5,
-			"itemUid": "oml105suncv0qkcveiddu6fb"
+			"itemUid": 2120243225
 		},
 		{
 			"atMs": 1300,
 			"x": 11.5,
 			"y": 4.5,
-			"itemUid": "x4zj5bimv72806z1w0fq1gcq"
+			"itemUid": 1988471315
 		},
 		{
 			"atMs": 1400,
 			"x": 11.5,
 			"y": 4.5,
-			"itemUid": "x4zj5bimv72806z1w0fq1gcq"
+			"itemUid": 1988471315
 		},
 		{
 			"atMs": 1550,
@@ -77,5 +77,5 @@
 			"down": false
 		}
 	],
-	"spaceUid": "press-homeward-portal"
+	"spaceUid": 884330054
 }

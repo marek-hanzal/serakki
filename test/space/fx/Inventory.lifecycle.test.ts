@@ -1,229 +1,179 @@
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
-import { useGameFx } from "~test/support/useGameFx";
+import { expect, it } from "vitest";
 import {
 	inventoryTestConfigFn,
 	inventoryStateFn,
-	enterInventoryFx,
-	removeInventoryItemFx,
+	inventoryCheckpointFn,
+	InventoryTestUids as U,
 } from "~test/space/support/inventoryTestConfig";
-import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
+import { createInventoryExecutionFx } from "~test/space/support/createInventoryExecutionFx";
 
-describe("Inventory lifecycle", () => {
-	it("returns to the existing rebuilt home instead of surviving history after hydration", () => {
-		const config = inventoryTestConfigFn();
-		const state = inventoryStateFn();
-		const home = state.currentSpace;
-		const ownersSpace = readSpaceInstanceIdFn({
-			spaceUid: "initial",
-		});
-		state.spaceUidByInstance[ownersSpace] = "initial";
-		for (const item of state.items) item.location.space = ownersSpace;
-		config.spaces.find(({ uid }) => uid === "room-7")!.board = [
-			{
-				itemUid: "token",
-				x: 4,
-				y: 0,
-			},
-		];
-		const { first, second } = Effect.runSync(
+it("returns to the existing rebuilt home instead of surviving history after hydration", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
 			Effect.gen(function* () {
-				yield* resetSpaceFx({
-					space: home,
-					spaceUid: "room-7",
+				const config = inventoryTestConfigFn(),
+					state = inventoryStateFn();
+				state.spaces.push({
+					id: 8,
+					ownerId: 0,
+					creatingDef: U.initial,
+					activeDef: U.initial,
 				});
-				const first = yield* enterInventoryFx("first");
-				const second = yield* enterInventoryFx("second");
-				return {
-					first,
-					second,
-				};
-			}).pipe(
-				useGameFx({
+				for (const item of state.items) item.location.space = 8;
+				config.spaces.find(({ uid }) => uid === U.room7)!.board = [
+					{
+						itemUid: U.token,
+						x: 4,
+						y: 0,
+					},
+				];
+				const first = state.items[0]!,
+					second = state.items[1]!;
+				const fixture = yield* createInventoryExecutionFx(
 					config,
-					state,
-				}),
-			),
-		);
-		const saved = fromRuntimeFn({
-			runtime: second,
-		});
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const hydrated = yield* readRuntimeFx();
-				const removed = yield* removeInventoryItemFx("second");
-				const transition = yield* (yield* CommittedTransitionsFx).read;
-				const reused = yield* enterInventoryFx("first");
-				return {
-					transition,
-					hydrated,
-					removed,
-					reused,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-					state: saved,
-				}),
-			),
-		);
-		expect(second.previousSpace).toBe(first.currentSpace);
-		expect(
-			fromRuntimeFn({
-				runtime: result.hydrated,
-			}),
-		).toEqual(saved);
-		expect(result.removed.currentSpace).toBe(home);
-		expect(result.removed.spaceUidByInstance[home]).toBe("room-7");
-		const homeItems = result.hydrated.items.filter((item) => item.location.space === home);
-		expect(homeItems).toHaveLength(1);
-		for (const item of homeItems)
-			expect(result.removed.items.find(({ id }) => id === item.id)).toBe(item);
-		expect(
-			result.transition.events.filter((event) => event.type === "current-space:changed"),
-		).toEqual([
-			{
-				type: "current-space:changed",
-				previousSpace: second.currentSpace,
-				currentSpace: home,
-				destroyedSpaceUid: "room",
-			},
-		]);
-		expect(result.removed.previousSpace).toBe(first.currentSpace);
-		expect(result.removed.spaceUidByInstance[second.currentSpace]).toBeUndefined();
-		expect(
-			result.removed.items.some((item) => item.location.space === second.currentSpace),
-		).toBe(false);
-		expect(result.reused.currentSpace).toBe(first.currentSpace);
-	});
-
-	it("initializes self-referential spaces lazily and recursively deletes nested rooms with start fallback", () => {
-		const config = inventoryTestConfigFn();
-		config.spaces![0]!.board = [
-			{
-				itemUid: "warehouse",
-				x: 0,
-				y: 0,
-			},
-		];
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const outer = yield* enterInventoryFx("first");
-				const child = outer.items.find(
-					(item) => item.location.space === outer.currentSpace,
-				)!;
-				const inner = yield* enterInventoryFx(child.id);
-				const removed = yield* removeInventoryItemFx("first");
-				const transition = yield* (yield* CommittedTransitionsFx).read;
-				const reused = yield* enterInventoryFx("second");
-				return {
-					transition,
-					outer,
-					child,
-					inner,
-					removed,
-					reused,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-					state: inventoryStateFn(),
-				}),
-			),
-		);
-		expect(
-			result.transition.events.filter((event) => event.type === "current-space:changed"),
-		).toEqual([
-			{
-				type: "current-space:changed",
-				previousSpace: result.inner.currentSpace,
-				currentSpace: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				destroyedSpaceUid: "room",
-			},
-		]);
-		expect(result.outer.items).toHaveLength(4);
-		expect(result.child.inventories).toBeUndefined();
-		expect(Object.keys(result.outer.spaceUidByInstance)).toHaveLength(2);
-		expect(result.inner.items).toHaveLength(5);
-		expect(Object.keys(result.inner.spaceUidByInstance)).toHaveLength(3);
-		expect(result.inner.previousSpace).toBe(result.outer.currentSpace);
-		expect(result.removed.currentSpace).toBe(
-			readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-		);
-		expect(result.removed.previousSpace).toBeUndefined();
-		expect(result.removed.spaceUidByInstance).toEqual({
-			[readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})]: "home",
-		});
-		expect(result.removed.items.map((item) => item.id)).toEqual([
-			"second",
-			"cargo",
-		]);
-		expect(result.removed.jobs).toEqual([]);
-
-		expect(result.reused.currentSpace).toBe(
-			readSpaceInstanceIdFn({
-				spaceUid: "room",
-				ownerItemId: "second",
-			}),
-		);
-		expect(result.reused.currentSpace).not.toBe(result.outer.currentSpace);
-		expect(result.reused.items.find((item) => item.id === "second")?.inventories?.room).toBe(
-			result.reused.currentSpace,
-		);
-	});
-
-	it("a template reset destroys nested owned rooms while preserving the surviving outer binding", () => {
-		const config = inventoryTestConfigFn();
-		config.spaces![0]!.board = [
-			{
-				itemUid: "warehouse",
-				x: 0,
-				y: 0,
-			},
-		];
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const outer = yield* enterInventoryFx("first");
-				const child = outer.items.find(
-					(item) => item.location.space === outer.currentSpace,
-				)!;
-				const inner = yield* enterInventoryFx(child.id);
-				yield* enterInventoryFx("first");
-				const reset = yield* resetSpaceFx({
-					spaceUid: "room",
+					inventoryCheckpointFn(state),
+				);
+				yield* fixture.commandFx({
+					op: "studio.resetSpace",
+					payload: {
+						space: 1,
+						spaceUid: U.room7,
+					},
 				});
-				return {
-					outer,
-					child,
-					inner,
-					reset,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-					state: inventoryStateFn(),
-				}),
-			),
-		);
-		expect(result.reset.currentSpace).toBe(result.outer.currentSpace);
-		expect(result.reset.items.find((item) => item.id === "first")?.inventories?.room).toBe(
-			result.outer.currentSpace,
-		);
-		expect(result.reset.items.some((item) => item.id === result.child.id)).toBe(false);
-		expect(result.reset.spaceUidByInstance[result.inner.currentSpace]).toBeUndefined();
-		expect(result.reset.previousSpace).toBeUndefined();
-		expect(
-			result.reset.items.filter((item) => item.location.space === result.outer.currentSpace),
-		).toHaveLength(1);
-	});
+				const one = yield* fixture.enterFx(first.id);
+				const two = yield* fixture.enterFx(second.id);
+				const saved = yield* fixture.checkpointFx;
+				const restored = yield* createInventoryExecutionFx(config, saved);
+				expect(yield* restored.checkpointFx).toEqual(saved);
+				const removed = yield* restored.removeFx(second.id);
+				expect(removed.currentSpace).toBe(1);
+				expect(removed.previousSpace).toBe(one.currentSpace);
+				expect(removed.spaces.find(({ id }) => id === 1)).toEqual({
+					id: 1,
+					ownerId: 0,
+					creatingDef: U.home,
+					activeDef: U.room7,
+				});
+				const home = saved.state.items.filter(({ location }) => location.space === 1);
+				expect(home).toHaveLength(1);
+				expect(removed.items.filter(({ location }) => location.space === 1)).toEqual(home);
+				expect(yield* restored.navigationFx).toEqual([
+					{
+						type: "current-space:changed",
+						previousSpace: two.currentSpace,
+						currentSpace: 1,
+						destroyedSpaceUid: U.room,
+					},
+				]);
+				expect(removed.spaces.some(({ id }) => id === two.currentSpace)).toBe(false);
+				expect(
+					removed.items.some(({ location }) => location.space === two.currentSpace),
+				).toBe(false);
+				expect((yield* restored.enterFx(first.id)).currentSpace).toBe(one.currentSpace);
+			}),
+		),
+	);
+});
+
+it("initializes self-referential spaces lazily and recursively deletes nested rooms with start fallback", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const config = inventoryTestConfigFn();
+				config.spaces[0]!.board = [
+					{
+						itemUid: U.warehouse,
+						x: 0,
+						y: 0,
+					},
+				];
+				const checkpoint = inventoryCheckpointFn(),
+					first = checkpoint.state.items[0]!,
+					second = checkpoint.state.items[1]!;
+				const fixture = yield* createInventoryExecutionFx(config, checkpoint);
+				const outer = yield* fixture.enterFx(first.id);
+				const child = outer.items.find(
+					({ location }) => location.space === outer.currentSpace,
+				)!;
+				expect(outer.items).toHaveLength(4);
+				expect(outer.spaces).toHaveLength(2);
+				expect(outer.spaces.some(({ ownerId }) => ownerId === child.id)).toBe(false);
+				const inner = yield* fixture.enterFx(child.id);
+				expect(inner.items).toHaveLength(5);
+				expect(inner.spaces).toHaveLength(3);
+				expect(inner.previousSpace).toBe(outer.currentSpace);
+				const removed = yield* fixture.removeFx(first.id);
+				expect(yield* fixture.navigationFx).toEqual([
+					{
+						type: "current-space:changed",
+						previousSpace: inner.currentSpace,
+						currentSpace: 1,
+						destroyedSpaceUid: U.room,
+					},
+				]);
+				expect(removed.currentSpace).toBe(1);
+				expect(removed.previousSpace).toBeUndefined();
+				expect(removed.spaces).toEqual(checkpoint.state.spaces);
+				expect(removed.items.map(({ id }) => id)).toEqual(
+					checkpoint.state.items.slice(1).map(({ id }) => id),
+				);
+				expect(removed.jobs).toEqual([]);
+				const reused = yield* fixture.enterFx(second.id);
+				expect(reused.currentSpace).not.toBe(outer.currentSpace);
+				expect(reused.spaces.find(({ id }) => id === reused.currentSpace)).toEqual({
+					id: reused.currentSpace,
+					ownerId: second.id,
+					creatingDef: U.room,
+					activeDef: U.room,
+				});
+			}),
+		),
+	);
+});
+
+it("a template reset destroys nested owned rooms while preserving the surviving outer binding", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const config = inventoryTestConfigFn();
+				config.spaces[0]!.board = [
+					{
+						itemUid: U.warehouse,
+						x: 0,
+						y: 0,
+					},
+				];
+				const checkpoint = inventoryCheckpointFn();
+				const fixture = yield* createInventoryExecutionFx(config, checkpoint);
+				const outer = yield* fixture.enterFx(checkpoint.state.items[0]!.id);
+				const child = outer.items.find(
+					({ location }) => location.space === outer.currentSpace,
+				)!;
+				const inner = yield* fixture.enterFx(child.id);
+				yield* fixture.enterFx(checkpoint.state.items[0]!.id);
+				yield* fixture.commandFx({
+					op: "studio.resetSpace",
+					payload: {
+						space: outer.currentSpace,
+						spaceUid: U.room,
+					},
+				});
+				const reset = yield* fixture.stateFx;
+				expect(reset.currentSpace).toBe(outer.currentSpace);
+				expect(reset.spaces.find(({ id }) => id === outer.currentSpace)).toEqual({
+					id: outer.currentSpace,
+					ownerId: checkpoint.state.items[0]!.id,
+					creatingDef: U.room,
+					activeDef: U.room,
+				});
+				expect(reset.items.some(({ id }) => id === child.id)).toBe(false);
+				expect(reset.spaces.some(({ id }) => id === inner.currentSpace)).toBe(false);
+				expect(reset.previousSpace).toBeUndefined();
+				expect(
+					reset.items.filter(({ location }) => location.space === outer.currentSpace),
+				).toHaveLength(1);
+			}),
+		),
+	);
 });

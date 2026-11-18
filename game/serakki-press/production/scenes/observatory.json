@@ -30,31 +30,31 @@
 			"atMs": 320,
 			"x": 6.5,
 			"y": 6.5,
-			"itemUid": "ix1h0ckjzdkkxl7zzltm9mdw"
+			"itemUid": 2786193125
 		},
 		{
 			"atMs": 500,
 			"x": 6.5,
 			"y": 6.5,
-			"itemUid": "ix1h0ckjzdkkxl7zzltm9mdw"
+			"itemUid": 2786193125
 		},
 		{
 			"atMs": 620,
 			"x": 6.5,
 			"y": 6.5,
-			"itemUid": "ix1h0ckjzdkkxl7zzltm9mdw"
+			"itemUid": 2786193125
 		},
 		{
 			"atMs": 1100,
 			"x": 5.5,
 			"y": 5.5,
-			"itemUid": "qhqx6g47v3ctwrusxtcwbd2f"
+			"itemUid": 1304005706
 		},
 		{
 			"atMs": 1200,
 			"x": 5.5,
 			"y": 5.5,
-			"itemUid": "qhqx6g47v3ctwrusxtcwbd2f"
+			"itemUid": 1304005706
 		},
 		{
 			"atMs": 1350,
@@ -65,19 +65,19 @@
 			"atMs": 1650,
 			"x": 5.5,
 			"y": 5.5,
-			"itemUid": "zha0cnqeh5pdjiug7bccmzw7"
+			"itemUid": 1387995967
 		},
 		{
 			"atMs": 1800,
 			"x": 5.5,
 			"y": 5.5,
-			"itemUid": "zha0cnqeh5pdjiug7bccmzw7"
+			"itemUid": 1387995967
 		},
 		{
 			"atMs": 1865,
 			"x": 5.5,
 			"y": 5.5,
-			"itemUid": "zha0cnqeh5pdjiug7bccmzw7"
+			"itemUid": 1387995967
 		},
 		{
 			"atMs": 2115,
@@ -108,5 +108,5 @@
 			"down": false
 		}
 	],
-	"spaceUid": "press-observatory-star"
+	"spaceUid": 353510396
 }

@@ -7,7 +7,7 @@ import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 const itemOutcome = {
 	type: "item",
 	subject: "item",
-	itemUid: "",
+	itemUid: 0,
 	quantity: {
 		min: 1,
 		max: 1,
@@ -26,7 +26,7 @@ const query = {
 	distance: "far",
 	selector: {
 		type: "item",
-		itemUid: "",
+		itemUid: 0,
 	},
 } satisfies QuerySchema.Type;
 

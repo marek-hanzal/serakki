@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 
 export const PlatformOverlaySchema = z.discriminatedUnion("type", [
 	z.strictObject({
@@ -7,12 +7,12 @@ export const PlatformOverlaySchema = z.discriminatedUnion("type", [
 	}),
 	z.strictObject({
 		type: z.literal("unavailable"),
-		provider: IdSchema,
+		provider: OpaqueIdSchema,
 		message: z.string(),
 	}),
 	z.strictObject({
 		type: z.literal("ready"),
-		provider: IdSchema,
+		provider: OpaqueIdSchema,
 	}),
 ]);
 export type PlatformOverlaySchema = typeof PlatformOverlaySchema;

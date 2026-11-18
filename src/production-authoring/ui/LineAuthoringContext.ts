@@ -9,7 +9,7 @@ import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionS
 
 export namespace LineAuthoringContext {
 	export interface Value {
-		readonly lineUid?: string;
+		readonly lineUid?: number;
 		readonly ownerIsSelf?: boolean;
 		readonly interaction?: {
 			readonly rule: Pick<InteractionSchema.Type, "on" | "selector">;
@@ -18,7 +18,7 @@ export namespace LineAuthoringContext {
 		readonly definitions: Pick<ItemSchema.Type, "uid" | "conditions">;
 		readonly selfItem?: FormValues;
 		readonly onConditionChangeFn?: (condition: ConditionSchema.Type) => void;
-		readonly onConditionClearFn?: (uid: string) => void;
+		readonly onConditionClearFn?: (uid: number) => void;
 		/** A Rule can be edited in more than one panel over the same Item draft. */
 		readonly conditionRuleKeys?: WeakMap<RuleSchema.Type, object>;
 		readonly values: object;

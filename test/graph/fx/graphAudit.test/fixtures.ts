@@ -12,20 +12,25 @@ import { projectFn } from "../createProjectGraphFx.test/fixtures";
 
 const referenceCatalog = {
 	conditions: [
-		...timeConditions.conditions,
+		...timeConditions({
+			daytime: 3101,
+			daytimeRuleSet: 3102,
+			nighttime: 3103,
+			nighttimeRuleSet: 3104,
+		}).conditions,
 		{
-			uid: "reference-guard",
+			uid: 3301,
 			title: "Reference guard",
 			root: {
 				type: "group" as const,
 				operator: "and" as const,
-				uid: "reference-guard",
+				uid: 3302,
 				title: "Reference guard",
 				children: [
 					{
 						type: "range",
 						min: 1,
-						query: queryFn("reference"),
+						query: queryFn(317),
 					},
 				],
 				not: false,
@@ -39,17 +44,20 @@ export const auditProjectFn = () => ({
 	config: prepareGameConfigFn(
 		configFn(
 			{
-				root: itemFn("root", {
+				318: itemFn(318, {
+					title: "root",
 					...referenceCatalog,
 					production: {
 						lines: [
-							lineFn("grow", {
+							lineFn(501, {
+								title: "grow",
+								description: "grow",
 								outcome: {
 									type: "roll-set",
 									sets: [
 										{
-											...outputFn("middle").sets[0],
-											available: "reference-guard",
+											...outputFn(314).sets[0],
+											available: 3301,
 										},
 									],
 								},
@@ -62,11 +70,14 @@ export const auditProjectFn = () => ({
 						})),
 					},
 				}),
-				middle: itemFn("middle", {
+				314: itemFn(314, {
+					title: "middle",
 					production: {
 						lines: [
-							lineFn("finish", {
-								outcome: outputFn("finished"),
+							lineFn(502, {
+								title: "finish",
+								description: "finish",
+								outcome: outputFn(308),
 							}),
 						].map((line) => ({
 							...line,
@@ -76,19 +87,24 @@ export const auditProjectFn = () => ({
 						})),
 					},
 				}),
-				finished: itemFn("finished"),
-				factory: itemFn("factory", {
+				308: itemFn(308, {
+					title: "finished",
+				}),
+				307: itemFn(307, {
+					title: "factory",
 					production: {
 						lines: [
-							lineFn("build", {
+							lineFn(503, {
+								title: "build",
+								description: "build",
 								input: [
 									{
 										type: "materials",
-										query: queryFn("material"),
+										query: queryFn(313),
 										quantity: 1,
 									},
 								],
-								outcome: outputFn("product"),
+								outcome: outputFn(315),
 							}),
 						].map((line) => ({
 							...line,
@@ -98,28 +114,42 @@ export const auditProjectFn = () => ({
 						})),
 					},
 				}),
-				material: itemFn("material"),
-				product: itemFn("product"),
-				reference: itemFn("reference", {
+				313: itemFn(313, {
+					title: "material",
+				}),
+				315: itemFn(315, {
+					title: "product",
+				}),
+				317: itemFn(317, {
+					title: "reference",
 					artwork: {
 						scale: 0.8,
-						materialUid: "art",
+						materialUid: 901,
 						alternatives: [
 							{
-								conditionUid: "condition:daytime",
-								materialUid: "art",
+								conditionUid: 101268,
+								materialUid: 901,
 							},
 						],
 					},
 				}),
-				forgotten: itemFn("forgotten"),
-				forgottenOther: itemFn("forgottenOther"),
-				templateOnly: itemFn("templateOnly"),
-				cycleA: itemFn("cycleA", {
+				309: itemFn(309, {
+					title: "forgotten",
+				}),
+				310: itemFn(310, {
+					title: "forgottenOther",
+				}),
+				319: itemFn(319, {
+					title: "templateOnly",
+				}),
+				303: itemFn(303, {
+					title: "cycleA",
 					production: {
 						lines: [
-							lineFn("cycle-a", {
-								outcome: outputFn("cycleB"),
+							lineFn(504, {
+								title: "cycle-a",
+								description: "cycle-a",
+								outcome: outputFn(304),
 							}),
 						].map((line) => ({
 							...line,
@@ -129,11 +159,14 @@ export const auditProjectFn = () => ({
 						})),
 					},
 				}),
-				cycleB: itemFn("cycleB", {
+				304: itemFn(304, {
+					title: "cycleB",
 					production: {
 						lines: [
-							lineFn("cycle-b", {
-								outcome: outputFn("cycleA"),
+							lineFn(505, {
+								title: "cycle-b",
+								description: "cycle-b",
+								outcome: outputFn(303),
 							}),
 						].map((line) => ({
 							...line,
@@ -147,35 +180,35 @@ export const auditProjectFn = () => ({
 			{
 				spaces: [
 					{
-						atmosphereUid: "atmosphere:default",
+						atmosphereUid: 701,
 						mask: [],
-						uid: "T",
+						uid: 201,
 						title: "Initial",
 						width: 4,
 						height: 2,
 						board: [
 							{
-								itemUid: "root",
+								itemUid: 318,
 								x: 0,
 								y: 0,
 							},
 							{
-								itemUid: "factory",
+								itemUid: 307,
 								x: 1,
 								y: 0,
 							},
 						],
 					},
 					{
-						atmosphereUid: "atmosphere:default",
+						atmosphereUid: 701,
 						mask: [],
-						uid: "Unused",
+						uid: 202,
 						title: "Unused",
 						width: 4,
 						height: 2,
 						board: [
 							{
-								itemUid: "templateOnly",
+								itemUid: 319,
 								x: 0,
 								y: 0,
 							},
@@ -192,20 +225,25 @@ export const factualAuditProjectFn = () => ({
 	config: prepareGameConfigFn(
 		configFn(
 			{
-				emptyClock: itemFn("emptyClock", {
+				305: itemFn(305, {
+					title: "emptyClock",
 					interval: [
 						{
-							uid: "interval",
+							uid: 805,
 							intervalMs: 100,
 							type: "sequence",
 							outcome: [],
 						},
 					],
 				}),
-				emptyLine: itemFn("emptyLine", {
+				306: itemFn(306, {
+					title: "emptyLine",
 					production: {
 						lines: [
-							lineFn("empty"),
+							lineFn(506, {
+								title: "empty",
+								description: "empty",
+							}),
 						].map((line) => ({
 							...line,
 							uid: line.uid,
@@ -214,10 +252,15 @@ export const factualAuditProjectFn = () => ({
 						})),
 					},
 				}),
-				activeClock: itemFn("activeClock", {
+				301: itemFn(301, {
+					title: "activeClock",
 					production: {
 						lines: [
-							expiryLineFn("activeClock-expiry", outputFn("product")),
+							{
+								...expiryLineFn(507, outputFn(315)),
+								title: "activeClock-expiry",
+								description: "activeClock-expiry",
+							},
 						].map((line) => ({
 							...line,
 							uid: line.uid,
@@ -227,25 +270,29 @@ export const factualAuditProjectFn = () => ({
 					},
 					interval: [
 						{
-							uid: "phase",
+							uid: 801,
 							intervalMs: 100,
 							type: "sequence",
 							outcome: [],
 						},
 					],
 				}),
-				product: itemFn("product"),
-				battery: itemFn("battery", {
+				315: itemFn(315, {
+					title: "product",
+				}),
+				302: itemFn(302, {
+					title: "battery",
 					interval: [
 						{
-							uid: "interval",
+							uid: 802,
 							intervalMs: 100,
 							type: "sequence",
 							outcome: [],
 						},
 					],
 				}),
-				factory: itemFn("factory", {
+				307: itemFn(307, {
+					title: "factory",
 					...referenceCatalog,
 					production: {
 						lines: Array.from(
@@ -253,12 +300,14 @@ export const factualAuditProjectFn = () => ({
 								length: 4,
 							},
 							(_, index) => {
-								const outcome = outputFn("battery");
-								return lineFn(`build-${index}`, {
+								const outcome = outputFn(302);
+								return lineFn(520 + index, {
+									title: `build-${index}`,
+									description: `build-${index}`,
 									input: [
 										{
 											type: "materials",
-											query: queryFn("missing"),
+											query: queryFn(399),
 											quantity: 1,
 										},
 									],
@@ -267,7 +316,7 @@ export const factualAuditProjectFn = () => ({
 										sets: [
 											{
 												...outcome.sets[0],
-												available: "reference-guard",
+												available: 3301,
 												weight: 1,
 												roll: [
 													{
@@ -286,31 +335,35 @@ export const factualAuditProjectFn = () => ({
 							},
 						).map((line, index) => ({
 							...line,
-							uid: `build-use-${index}`,
+							uid: 530 + index,
 							runtimeMs: 0,
-							runWhile: "condition:nighttime",
+							runWhile: 3103,
 						})),
 					},
 				}),
-				reference: itemFn("reference", {
+				317: itemFn(317, {
+					title: "reference",
 					interval: [
 						{
-							uid: "interval",
+							uid: 817,
 							intervalMs: 100,
 							type: "sequence",
 							outcome: [],
 						},
 					],
 				}),
-				templateOnly: itemFn("templateOnly"),
-				interactionSource: itemFn("interactionSource", {
+				319: itemFn(319, {
+					title: "templateOnly",
+				}),
+				311: itemFn(311, {
+					title: "interactionSource",
 					interactions: [
 						{
-							uid: "interaction:6f94c3f46e9cf1747a900628",
+							uid: 4001,
 							on: "apply" as const,
 							selector: {
 								type: "item",
-								itemUid: "interactionTarget",
+								itemUid: 312,
 							},
 							dragged: {
 								type: "roll-set",
@@ -336,15 +389,18 @@ export const factualAuditProjectFn = () => ({
 						},
 					],
 				}),
-				interactionTarget: itemFn("interactionTarget"),
-				receiver: itemFn("receiver", {
+				312: itemFn(312, {
+					title: "interactionTarget",
+				}),
+				316: itemFn(316, {
+					title: "receiver",
 					interactions: [
 						{
-							uid: "interaction:d4255aaced5772b59784e2ce",
+							uid: 4002,
 							on: "receive" as const,
 							selector: {
 								type: "item",
-								itemUid: "interactionSource",
+								itemUid: 311,
 							},
 							dragged: {
 								type: "roll-set",
@@ -362,7 +418,7 @@ export const factualAuditProjectFn = () => ({
 														placement: "drop",
 														destination: {
 															type: "space",
-															spaceUid: "remote",
+															spaceUid: 203,
 														},
 													},
 												],
@@ -378,24 +434,24 @@ export const factualAuditProjectFn = () => ({
 			{
 				spaces: [
 					{
-						atmosphereUid: "atmosphere:default",
+						atmosphereUid: 701,
 						mask: [],
-						uid: "T",
+						uid: 201,
 						title: "T",
 						width: 4,
 						height: 2,
 						board: [],
 					},
 					{
-						atmosphereUid: "atmosphere:default",
+						atmosphereUid: 701,
 						mask: [],
-						uid: "Unused",
+						uid: 202,
 						title: "Unused",
 						width: 4,
 						height: 2,
 						board: [
 							{
-								itemUid: "templateOnly",
+								itemUid: 319,
 								x: 0,
 								y: 0,
 							},

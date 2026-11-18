@@ -1,26 +1,18 @@
-import { Effect, Result } from "effect";
-import { match } from "ts-pattern";
+import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { activateRuntimeItemFx } from "~/item-interaction/fx/activateRuntimeItemFx";
-import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { useGameFx } from "~test/support/useGameFx";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-
+import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createDropFixtureFx, semanticReferenceFn } from "../support/dropItemFixture";
 const configFn = (patch: Partial<ItemSchema.Type> = {}) => {
 	const base = createJobTestConfig();
-	const forge = base.items.forge;
+	const forge = base.items[U.forge];
 	return GameConfigSchema.parse({
 		...base,
 		items: {
 			...base.items,
-			forge: {
+			[U.forge]: {
 				...forge,
 				ui: "detail",
 				trigger: "action",
@@ -37,127 +29,117 @@ const configFn = (patch: Partial<ItemSchema.Type> = {}) => {
 	});
 };
 
-const spawnOwnerFx = spawnItemFx({
-	id: "owner",
-	itemUid: "forge",
-	location: {
-		space: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
-		position: {
-			x: 0,
-			y: 0,
-		},
-	},
-});
-
-const referenceFn = (item: RuntimeItemSchema.Type) => {
-	return {
-		itemId: item.id,
-		itemUid: item.item.uid,
-		location: item.location,
-	};
-};
-
-describe("activateRuntimeItemFx", () => {
-	it("uses trigger independently of presentation and refuses missing material without retained intent and starts only on a new complete attempt", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const owner = yield* spawnOwnerFx;
-				const action = yield* activateRuntimeItemFx({
-					item: referenceFn(owner),
-				});
-				const unstarted = yield* readRuntimeFx();
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				const waiting = yield* readRuntimeFx();
-				for (const [index, itemUid] of [
-					"water",
-					"water",
-					"water",
-					"tool",
-				].entries())
-					yield* spawnItemFx({
-						id: `input:${index}`,
-						itemUid,
-						location: {
-							space: owner.location.space,
-							position: {
-								x: index + 1,
-								y: 0,
+describe("C++ Item activation", () => {
+	it("uses trigger independently of presentation and refuses missing material without retained intent and starts only on a new complete attempt", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createDropFixtureFx(configFn()),
+						owner = fixture.spawnFn(U.forge, 0),
+						activateFn = () =>
+							fixture.resultFn(
+								fixture.commandFn({
+									op: "ui.item.activate",
+									payload: {
+										origin: {
+											kind: "tool",
+										},
+										item: semanticReferenceFn(owner),
+									},
+								}),
+							);
+					expect(activateFn()).toBe("open-detail");
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "simulation.advance",
+							payload: {
+								steps: 1,
+							},
+						}),
+					);
+					expect(fixture.readCheckpointFn().state.jobs).toEqual([]);
+					for (const [index, uid] of [
+						U.water,
+						U.water,
+						U.water,
+						U.tool,
+					].entries())
+						fixture.spawnFn(uid, index + 1);
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "simulation.advance",
+							payload: {
+								steps: 1,
+							},
+						}),
+					);
+					expect(fixture.readCheckpointFn().state.jobs).toEqual([]);
+					expect(activateFn()).toBe("accepted");
+					expect(fixture.readCheckpointFn().state.jobs).toHaveLength(1);
+					fixture.resultFn(
+						fixture.commandFn({
+							op: "simulation.advance",
+							payload: {
+								steps: 20,
+							},
+						}),
+					);
+					const after = fixture.readCheckpointFn();
+					expect(after.state.jobs).toEqual([]);
+					expect(after.state.items.filter(({ itemUid }) => itemUid === U.water)).toEqual(
+						[],
+					);
+					expect(
+						after.state.items.filter(({ itemUid }) => itemUid === U.tool),
+					).toHaveLength(1);
+				}),
+			),
+		);
+	});
+	it("Open never starts Production even when full Production is available", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createDropFixtureFx(
+							configFn({
+								ui: "production",
+								trigger: "open",
+							}),
+						),
+						owner = fixture.spawnFn(U.forge, 0),
+						before = fixture.readCheckpointFn();
+					expect(
+						fixture.resultFn(
+							fixture.commandFn({
+								op: "ui.item.activate",
+								payload: {
+									origin: {
+										kind: "tool",
+									},
+									item: semanticReferenceFn(owner),
+								},
+							}),
+						),
+					).toBe("open-detail");
+					expect(fixture.readCheckpointFn()).toEqual(before);
+					fixture.controlFn("view.set", {
+						viewRevision: 1,
+						boardObservationRevision: null,
+						detail: {
+							watchId: 1,
+							target: {
+								kind: "instance",
+								itemId: owner.id,
 							},
 						},
 					});
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				const started = yield* activateRuntimeItemFx({
-					item: referenceFn(owner),
-				});
-				const delivering = yield* readRuntimeFx();
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 2_000,
-				});
-				return {
-					action,
-					unstarted,
-					waiting,
-					delivering,
-					started,
-					after: yield* readRuntimeFx(),
-				};
-			}).pipe(
-				useGameFx({
-					config: configFn(),
+					expect(fixture.viewFn().detail?.actionLine).toBeNull();
 				}),
 			),
 		);
-		expect(result.action).toBe("open");
-		expect(result.started).toBe("accepted");
-		expect(result.waiting.jobs).toHaveLength(0);
-		expect(result.delivering.jobs).toHaveLength(1);
-		expect(result.after.jobs).toHaveLength(0);
-		expect(result.after.items.filter((item) => item.item.uid === "water")).toHaveLength(0);
-		expect(result.after.items.filter((item) => item.item.uid === "tool")).toHaveLength(1);
 	});
-
-	it("Open never starts Production even when full Production is available", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const owner = yield* spawnOwnerFx;
-				const before = yield* readRuntimeFx();
-				const projection = yield* readRuntimeItemPrimaryActionFx({
-					item: owner,
-					runtime: before,
-				});
-				const action = yield* activateRuntimeItemFx({
-					item: referenceFn(owner),
-				});
-				return {
-					before,
-					projection,
-					action,
-					after: yield* readRuntimeFx(),
-				};
-			}).pipe(
-				useGameFx({
-					config: configFn({
-						ui: "production",
-						trigger: "open",
-					}),
-				}),
-			),
-		);
-		expect(result.action).toBe("open");
-		expect(result.projection.kind).toBe("none");
-		expect(result.after).toBe(result.before);
-	});
-
-	it("opens the authored UI on absent, hidden, disabled or busy Action without changing canonical state", () => {
-		const production = configFn().items.forge.production;
-		if (production?.lines[0] === undefined)
-			throw new Error("Expected a sole Action recipe fixture.");
+	it("opens the authored UI on absent, hidden, disabled or busy Action without changing canonical state", async () => {
+		const production = configFn().items[U.forge].production!;
 		for (const [scenario, patch] of [
 			[
 				"absent",
@@ -173,7 +155,7 @@ describe("activateRuntimeItemFx", () => {
 						...production,
 						lines: production.lines.map((line) => ({
 							...line,
-							visible: "condition:nighttime",
+							visible: 1003,
 						})),
 					},
 				},
@@ -185,7 +167,7 @@ describe("activateRuntimeItemFx", () => {
 						...production,
 						lines: production.lines.map((line) => ({
 							...line,
-							runWhile: "condition:nighttime",
+							runWhile: 1003,
 						})),
 					},
 				},
@@ -195,141 +177,119 @@ describe("activateRuntimeItemFx", () => {
 				{},
 			],
 		] as const) {
-			const busy = scenario === "busy";
-			const result = Effect.runSync(
-				Effect.gen(function* () {
-					const owner = yield* spawnOwnerFx;
-					const reference = referenceFn(owner);
-					if (busy) {
-						for (const [index, itemUid] of [
-							"water",
-							"water",
-							"water",
-							"tool",
-						].entries())
-							yield* spawnItemFx({
-								id: `input:${index}`,
-								itemUid,
-								location: {
-									...owner.location,
-									position: {
-										x: index + 1,
-										y: 0,
-									},
+			await Effect.runPromise(
+				Effect.scoped(
+					Effect.gen(function* () {
+						const fixture = yield* createDropFixtureFx(configFn(patch)),
+							owner = fixture.spawnFn(U.forge, 0),
+							activateFn = () =>
+								fixture.resultFn(
+									fixture.commandFn({
+										op: "ui.item.activate",
+										payload: {
+											origin: {
+												kind: "tool",
+											},
+											item: semanticReferenceFn(owner),
+										},
+									}),
+								);
+						if (scenario === "busy") {
+							for (const [index, uid] of [
+								U.water,
+								U.water,
+								U.water,
+								U.tool,
+							].entries())
+								fixture.spawnFn(uid, index + 1);
+							expect(activateFn()).toBe("accepted");
+						}
+						const before = fixture.readCheckpointFn();
+						expect(activateFn(), scenario).toBe("open-detail");
+						expect(fixture.readCheckpointFn(), scenario).toEqual(before);
+						fixture.controlFn("view.set", {
+							viewRevision: 1,
+							boardObservationRevision: 1,
+							detail: {
+								watchId: 1,
+								target: {
+									kind: "instance",
+									itemId: owner.id,
 								},
-							});
-						const seed = yield* activateRuntimeItemFx({
-							item: reference,
+							},
 						});
-						expect(seed).toBe("accepted");
-					}
-					const before = yield* readRuntimeFx();
-					const projection = yield* readRuntimeItemPrimaryActionFx({
-						item: owner,
-						runtime: before,
-					});
-					const action = yield* activateRuntimeItemFx({
-						item: reference,
-					});
-					return {
-						action,
-						projection,
-						before,
-						after: yield* readRuntimeFx(),
-					};
-				}).pipe(
-					useGameFx({
-						config: configFn(patch),
+						if (scenario === "absent")
+							expect(fixture.viewFn().detail?.actionLine).toBeNull();
+						expect(
+							fixture.viewFn().board?.actors.find(({ id }) => id === owner.id)
+								?.shortcutAvailable,
+						).toBe(false);
 					}),
 				),
 			);
-			expect(result.projection, scenario).toMatchObject(
-				scenario === "absent"
-					? {
-							kind: "none",
-						}
-					: {
-							kind: "start-action-line",
-							canStart: false,
-						},
-			);
-			expect(result.action, scenario).toBe("open");
-			expect(result.after, scenario).toBe(result.before);
 		}
 	});
-
-	it("retires a stale owner and preserves invariant failures instead of disguising them as Open", () => {
-		const invalid = configFn();
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const owner = yield* spawnOwnerFx;
-				const before = yield* readRuntimeFx();
-				const stale = yield* activateRuntimeItemFx({
-					item: {
-						...referenceFn(owner),
-						itemUid: "obsolete",
-					},
-				});
-				const failure = yield* Effect.result(
-					activateRuntimeItemFx({
-						item: referenceFn(owner),
-					}),
-				);
-				return {
-					stale,
-					failure,
-					before,
-					after: yield* readRuntimeFx(),
-				};
-			}).pipe(
-				useGameFx({
-					config: configFn({
-						production: {
-							...invalid.items.forge.production!,
-							lines: invalid.items.forge.production!.lines.map((production) => ({
-								...production,
-								runWhile: "condition:daytime",
-							})),
+	it("retires a stale owner and preserves invariant failures instead of disguising them as Open", async () => {
+		const config = configFn();
+		config.items[U.forge].production!.lines[0]!.runWhile = 1001;
+		for (const condition of config.items[U.forge].conditions)
+			if (condition.root.type === "group")
+				condition.root.children = [
+					{
+						type: "range",
+						min: 1,
+						not: false,
+						query: {
+							selector: {
+								type: "item",
+								itemUid: 202,
+							},
+							distance: "any",
 						},
-						conditions: invalid.items.forge.conditions.map((condition) => ({
-							...condition,
-							root: match(condition.root)
-								.returnType<typeof condition.root>()
-								.with(
-									{
-										type: "group",
+					},
+				];
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createDropFixtureFx(config),
+						owner = fixture.spawnFn(U.forge, 0),
+						before = fixture.readCheckpointFn();
+					expect(
+						fixture.resultFn(
+							fixture.commandFn({
+								op: "ui.item.activate",
+								payload: {
+									origin: {
+										kind: "tool",
 									},
-									(root) => ({
-										...root,
-										children: [
-											{
-												type: "range",
-												min: 1,
-												not: false,
-												query: {
-													selector: {
-														type: "item",
-														itemUid: "missing-definition",
-													},
-													distance: "any",
-												},
-											},
-										],
-									}),
-								)
-								.otherwise((root) => root),
-						})),
-					}),
+									item: {
+										...semanticReferenceFn(owner),
+										itemUid: 201,
+									},
+								},
+							}),
+						),
+					).toBe("stale");
+					expect(
+						fixture.commandFn({
+							op: "ui.item.activate",
+							payload: {
+								origin: {
+									kind: "tool",
+								},
+								item: semanticReferenceFn(owner),
+							},
+						}).outcome,
+					).toMatchObject({
+						kind: "error",
+						error: {
+							code: EngineErrorCode.ItemNotFoundError,
+							itemUid: 202,
+						},
+					});
+					expect(fixture.readCheckpointFn()).toEqual(before);
 				}),
 			),
 		);
-		expect(result.stale).toBe("stale");
-		expect(Result.isFailure(result.failure)).toBe(true);
-		if (Result.isFailure(result.failure))
-			expect(result.failure.failure).toMatchObject({
-				_tag: "ItemNotFoundError",
-				itemUid: "missing-definition",
-			});
-		expect(result.after).toBe(result.before);
 	});
 });

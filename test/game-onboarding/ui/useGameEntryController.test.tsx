@@ -107,7 +107,7 @@ const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): G
 			},
 		},
 		resources: {
-			hero: "hero",
+			hero: 31,
 		},
 		materials: [],
 		atmospheres: [
@@ -116,7 +116,7 @@ const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): G
 					shadowCapacity: 1,
 					phases: [],
 				},
-				uid: "atmosphere:default",
+				uid: 21,
 				title: "Default",
 			},
 		],
@@ -124,18 +124,18 @@ const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): G
 		items: {},
 		start: {
 			time: 720,
-			currentSpaceUid: "home",
+			currentSpaceUid: 11,
 			initialSpaceUids: [
-				"home",
+				11,
 			],
 		},
 		spaces: [
 			{
-				uid: "home",
+				uid: 11,
 				title: "home",
 				width: 1,
 				height: 1,
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: 21,
 				mask: [],
 				board: [],
 			},

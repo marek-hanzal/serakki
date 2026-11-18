@@ -1,66 +1,35 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { Effect, Exit } from "effect";
 import { describe, expect, it } from "vitest";
-import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import { Deferred, Effect } from "effect";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
+import { createSessionFixtureFx } from "./createGameSession.test/fixture";
 
-describe("createGameSessionFx / planner disposal", () => {
-	it("disposes an in-flight planner without committing runtime or events", async () => {
-		const session = await createTestGameSession({
-			config: prepareGameConfigFn(createJobTestConfig()),
-			startPaused: true,
-		});
-		const planningEntered = await Effect.runPromise(Deferred.make<void>());
-		const planningGate = await Effect.runPromise(Deferred.make<void>());
-		const before = session.getTransitionSnapshotFn();
-		const observedSequences: number[] = [];
-		const unsubscribe = session.subscribeTransitionsFn(({ sequence }) => {
-			observedSequences.push(sequence);
-		});
-		const pending = Effect.runPromise(
-			session.runFx(
-				modifyRuntimeFx((runtime) =>
-					Deferred.succeed(planningEntered, undefined).pipe(
-						Effect.andThen(Deferred.await(planningGate)),
-						Effect.as([
-							undefined,
+describe("C++ session disposal admission", () => {
+	it("excludes a cancelled precommit write from the final persisted checkpoint", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const { execution, commandFx, checkpointFx, writes } =
+						yield* createSessionFixtureFx({
+							persist: true,
+						});
+					const before = yield* checkpointFx;
+					const cancelled = yield* Effect.exit(
+						commandFx(
 							{
-								...runtime,
-							},
-							[
-								{
-									type: GameEventEnumSchema.enum.JobCompleted,
-									space: readSpaceInstanceIdFn({
-										spaceUid: "home",
-									}),
-									itemUid: "owner",
-									jobId: "job:dispose:pending",
-									ownerItemId: "owner:dispose:pending",
-									productionUid: "line:dispose:pending",
+								op: "cheat.spawnItem",
+								payload: {
+									itemUid: 2,
 								},
-							],
-						] as const),
-					),
-				),
+							},
+							() => false,
+						),
+					);
+					expect(Exit.isFailure(cancelled)).toBe(true);
+					yield* execution.closeFx("flush");
+					expect(writes).toHaveLength(1);
+					expect(writes[0]?.checkpoint).toEqual(before);
+					expect(execution.readSnapshotFn().fatal).toBeNull();
+				}),
 			),
 		);
-
-		try {
-			await Effect.runPromise(Deferred.await(planningEntered));
-			const disposing = Effect.runPromise(session.disposeFx);
-
-			await expect(pending).rejects.toBeDefined();
-			await disposing;
-			expect(observedSequences).toEqual([
-				before.sequence,
-			]);
-			expect(session.getTransitionSnapshotFn()).toBe(before);
-		} finally {
-			unsubscribe();
-			await Effect.runPromise(session.disposeFx);
-		}
 	});
 });

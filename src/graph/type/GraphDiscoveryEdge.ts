@@ -23,7 +23,7 @@ export interface GraphDiscoveryEdge {
 		| "outcomeConditionField"
 	> & {
 		readonly selectorType?: "item" | "group" | "any";
-		readonly groupUid?: string;
+		readonly groupUid?: number;
 		readonly inputType?: "materials";
 		readonly distance?: ConditionQuerySchema.Type["distance"];
 		readonly quantity?: number;
@@ -35,10 +35,10 @@ export interface GraphDiscoveryEdge {
 		readonly counterMaxInclusive?: boolean;
 		readonly counterDelta?: number;
 		readonly counterTransfer?: boolean;
-		readonly productionUid?: string;
+		readonly productionUid?: number;
 		readonly orderTarget?: "self" | "query";
 		readonly dropTarget?: "position";
-		readonly targetSpaceUid?: string;
+		readonly targetSpaceUid?: number;
 		readonly dx?: number;
 		readonly dy?: number;
 		readonly x?: number;

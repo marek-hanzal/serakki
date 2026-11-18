@@ -1,3 +1,10 @@
+const U = {
+	group: 6001,
+	other: 6002,
+	first: 6101,
+	second: 6102,
+	deleted: 6199,
+} as const;
 // @vitest-environment jsdom
 import { createMemoryHistory, createRootRoute, createRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
@@ -80,30 +87,32 @@ it("discards Group name and membership together and confirms one atomic save ove
 			...studioTestConfig,
 			groups: [
 				{
-					uid: "group",
+					uid: U.group,
 					title: "Original",
 				},
 				{
-					uid: "other",
+					uid: U.other,
 					title: "Other",
 				},
 			],
 			items: {
-				first: {
+				[U.first]: {
 					...seed,
-					uid: "first",
+					conditions: [],
+					uid: U.first,
 					title: "First",
 					groups: [
-						"group",
-						"other",
+						U.group,
+						U.other,
 					],
 				},
-				second: {
+				[U.second]: {
 					...seed,
-					uid: "second",
+					conditions: [],
+					uid: U.second,
 					title: "Second",
 					groups: [
-						"other",
+						U.other,
 					],
 				},
 			},
@@ -112,9 +121,9 @@ it("discards Group name and membership together and confirms one atomic save ove
 	let controller: useStudioGroupFormController.Output | undefined;
 	const Probe = () => {
 		controller = useStudioGroupFormController({
-			groupUid: "group",
+			groupUid: U.group,
 			group: {
-				uid: "group",
+				uid: U.group,
 				title: "Original",
 			},
 		});
@@ -127,24 +136,24 @@ it("discards Group name and membership together and confirms one atomic save ove
 	const root = createRoot(document.createElement("div"));
 	const editFn = async () => {
 		await act(async () => readFn().setTitleFn("Edited"));
-		await act(async () => readFn().removeMemberFn("first"));
-		await act(async () => readFn().addMemberFn("second"));
+		await act(async () => readFn().removeMemberFn(U.first));
+		await act(async () => readFn().addMemberFn(U.second));
 	};
 	try {
 		await act(async () => root.render(<Probe />));
 		await editFn();
 		expect(readFn().members.map(({ uid }) => uid)).toEqual([
-			"second",
+			U.second,
 		]);
-		expect(current.config.itemById.get("first")?.groups).toEqual([
-			"group",
-			"other",
+		expect(current.config.itemById.get(U.first)?.groups).toEqual([
+			U.group,
+			U.other,
 		]);
 		expect(writes).toHaveLength(0);
 		await act(async () => readFn().discardFn());
 		expect(readFn().title).toBe("Original");
 		expect(readFn().members.map(({ uid }) => uid)).toEqual([
-			"first",
+			U.first,
 		]);
 		expect(readFn().dirty).toBe(false);
 		expect(writes).toHaveLength(0);
@@ -157,8 +166,8 @@ it("discards Group name and membership together and confirms one atomic save ove
 				...serialized,
 				items: {
 					...serialized.items,
-					first: {
-						...serialized.items.first,
+					[U.first]: {
+						...serialized.items[U.first],
 						title: "Fresh first name",
 					},
 				},
@@ -180,26 +189,26 @@ it("discards Group name and membership together and confirms one atomic save ove
 		});
 		expect(writes).toHaveLength(1);
 		expect(writes[0]?.expectedRevision).toBe(2);
-		expect(current.config.groups.find(({ uid }) => uid === "group")).toEqual({
-			uid: "group",
+		expect(current.config.groups.find(({ uid }) => uid === U.group)).toEqual({
+			uid: U.group,
 			title: "Edited",
 		});
-		expect(current.config.itemById.get("first")).toMatchObject({
+		expect(current.config.itemById.get(U.first)).toMatchObject({
 			title: "Fresh first name",
 			groups: [
-				"other",
+				U.other,
 			],
 		});
-		expect(current.config.itemById.get("second")?.groups).toEqual([
-			"other",
-			"group",
+		expect(current.config.itemById.get(U.second)?.groups).toEqual([
+			U.other,
+			U.group,
 		]);
 		await act(async () => root.render(<Probe />));
 		expect(readFn().dirty).toBe(false);
 		await act(async () => readFn().setTitleFn("Keep this draft"));
-		await act(async () => readFn().addMemberFn("first"));
+		await act(async () => readFn().addMemberFn(U.first));
 		const published = serializeGameConfigFn(current.config);
-		const { first: _removed, ...remainingItems } = published.items;
+		const { [U.first]: _removed, ...remainingItems } = published.items;
 		current = {
 			...current,
 			revision: 4,
@@ -210,7 +219,7 @@ it("discards Group name and membership together and confirms one atomic save ove
 		};
 		await act(async () => root.render(<Probe />));
 		expect(readFn().missingMemberUids).toEqual([
-			"first",
+			U.first,
 		]);
 		let rejectedSave: Promise<boolean> | undefined;
 		await act(async () => {
@@ -226,7 +235,7 @@ it("discards Group name and membership together and confirms one atomic save ove
 		});
 		expect(writes).toHaveLength(1);
 		expect(readFn().title).toBe("Keep this draft");
-		await act(async () => readFn().removeMemberFn("first"));
+		await act(async () => readFn().removeMemberFn(U.first));
 		expect(readFn().missingMemberUids).toEqual([]);
 		let repairedSave: Promise<boolean> | undefined;
 		await act(async () => {
@@ -240,7 +249,7 @@ it("discards Group name and membership together and confirms one atomic save ove
 			expect(await repaired).toBe(true);
 		});
 		expect(writes).toHaveLength(2);
-		expect(current.config.groups.find(({ uid }) => uid === "group")?.title).toBe(
+		expect(current.config.groups.find(({ uid }) => uid === U.group)?.title).toBe(
 			"Keep this draft",
 		);
 	} finally {

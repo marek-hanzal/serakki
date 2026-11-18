@@ -6,7 +6,7 @@ export const optimizeGameConfigFn = (config: GameConfigSchema.Type): GameConfigS
 	const entries = Object.entries(config.items).map(
 		([uid, item]) =>
 			[
-				uid,
+				Number(uid),
 				optimizeItemFn(item),
 			] as const,
 	);

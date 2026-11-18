@@ -9,26 +9,27 @@ it("preserves repeated Item Rule definition references without creating Item dep
 	const ruleSet = {
 		type: "group" as const,
 		operator: "and" as const,
-		uid: "room",
+		uid: 3106,
 		title: "Room",
 		children: [
 			{
 				type: "in-space",
-				spaceUid: "home",
+				spaceUid: 203,
 				not: false,
 			},
 			{
 				type: "in-space",
-				spaceUid: "home",
+				spaceUid: 203,
 				not: true,
 			},
 		],
 	};
 	const config = configFn({
-		A: itemFn("A", {
+		101: itemFn(101, {
+			title: "A",
 			conditions: [
 				{
-					uid: "condition:check",
+					uid: 2003,
 					title: "Check",
 					root: ruleSet,
 				},
@@ -41,11 +42,11 @@ it("preserves repeated Item Rule definition references without creating Item dep
 	for (const [owner, prefix] of [
 		[
 			{
-				ownerItemUid: "A",
+				ownerItemUid: 101,
 			},
 			[
 				"items",
-				"A",
+				101,
 			],
 		],
 	] as const) {
@@ -54,10 +55,10 @@ it("preserves repeated Item Rule definition references without creating Item dep
 				expect.objectContaining({
 					from: readGraphLogicIdFn({
 						kind: "ruleset",
-						uid: "room",
+						uid: 3106,
 						...owner,
 					}),
-					to: "space:home",
+					to: "space:203",
 					source: [
 						...prefix,
 						"conditions",

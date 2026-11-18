@@ -1,5 +1,6 @@
 import { FileSystem, Path } from "effect";
 import { Effect } from "effect";
+import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 
 export namespace collectSourceFilesFx {
 	export interface Props {
@@ -18,32 +19,14 @@ export const collectSourceFilesFx = Effect.fn("collectSourceFilesFx")(function* 
 	const resources: Array<string> = [];
 	const project = path.join(root, "project.json");
 	if (yield* fileSystem.exists(project)) json.push(project);
-	for (const { extension, type } of [
-		{
-			extension: ".avif",
-			type: "artwork",
-		},
-		{
-			extension: ".avif",
-			type: "image",
-		},
-		{
-			extension: ".ogg",
-			type: "music",
-		},
-		{
-			extension: ".ogg",
-			type: "sfx",
-		},
-		{
-			extension: ".avif",
-			type: "material",
-		},
-		{
-			extension: ".f16",
-			type: "material",
-		},
+	for (const type of [
+		"artwork",
+		"image",
+		"music",
+		"sfx",
+		"material",
 	] as const) {
+		const extension = `.${readResourceExtensionFn(type)}`;
 		const directory = path.join(root, type);
 		if (!(yield* fileSystem.exists(directory))) continue;
 		for (const file of yield* fileSystem.readDirectory(directory)) {

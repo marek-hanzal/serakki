@@ -1,9 +1,8 @@
-import { Effect } from "effect";
+import { useRef } from "react";
+import { useStudioUidCreation } from "~/authoring-session/ui/useStudioUidCreation";
 import { Clock } from "lucide-react";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
@@ -23,13 +22,15 @@ export const IntervalCollectionControl = ({
 	readonly error?: string;
 	readonly onChangeFn: (value: ProductionDraft.Interval[]) => void;
 }) => {
+	const creation = useStudioUidCreation();
+	const currentValue = useRef(value);
+	currentValue.current = value;
 	const { selection } = useLineAuthoring();
 	const timers = value ?? [];
 	const issues = useFormValidationIssues(value);
 	const focusRequest = useFormValidationFocus(value);
 	const selectedIndex = timers.findIndex(({ uid }) => uid === selection.intervalUid);
-	const freshUidFn = () =>
-		RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx));
+
 	const onEditFn = (edit: editStudioCollectionFn.Edit<ProductionDraft.Interval>) =>
 		onChangeFn(editStudioCollectionFn(timers, edit));
 	return (
@@ -49,7 +50,7 @@ export const IntervalCollectionControl = ({
 			addChoiceTitle="Create interval"
 			count={timers.length}
 			initialSelectedIndex={Math.max(0, selectedIndex)}
-			error={error}
+			error={creation.error ?? error}
 			focusRequest={focusRequest}
 			itemKeyFn={(index) => timers[index].uid}
 			itemLabelFn={(index) => `Every ${formatDurationFn(timers[index].intervalMs)}`}
@@ -57,24 +58,30 @@ export const IntervalCollectionControl = ({
 				timers[index].uid,
 			]}
 			onAddFn={() =>
-				onEditFn({
-					type: "append",
-					value: {
-						uid: freshUidFn(),
-						intervalMs: 5000,
-						type: "sequence",
-						outcome: [],
-					},
+				creation.createFn((uid) => {
+					if (currentValue.current !== value) return false;
+					onEditFn({
+						type: "append",
+						value: {
+							uid,
+							intervalMs: 5000,
+							type: "sequence",
+							outcome: [],
+						},
+					});
 				})
 			}
 			onDuplicateFn={(index) =>
-				onEditFn({
-					type: "duplicate",
-					index,
-					copyFn: (timer) => ({
-						...structuredClone(timer),
-						uid: freshUidFn(),
-					}),
+				creation.createFn((uid) => {
+					if (currentValue.current !== value) return false;
+					onEditFn({
+						type: "duplicate",
+						index,
+						copyFn: (timer) => ({
+							...structuredClone(timer),
+							uid,
+						}),
+					});
 				})
 			}
 			onMoveFn={(from, to) =>

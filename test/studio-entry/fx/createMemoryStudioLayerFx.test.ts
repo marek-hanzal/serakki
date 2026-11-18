@@ -94,15 +94,15 @@ it("wires memory creation and authoring publication into the routed Board and le
 				);
 				if (initialBoard.value.kind !== "ready")
 					throw new Error("Initial Board unavailable.");
-				expect(initialBoard.value.board.actors[0]?.itemUid).toBe("water");
-				expect(before.resource.game.config.itemById.get("water")?.title).toBe("Water");
-				const initialUrl = before.resource.game.getResourceUrlFn("item-water");
+				expect(initialBoard.value.board.actors[0]?.itemUid).toBe(101);
+				expect(before.resource.game.config.itemById.get(101)?.title).toBe("Water");
+				const initialUrl = before.resource.game.getResourceUrlFn(402);
 				expect(createObjectUrlFn).not.toHaveBeenCalled();
 				expect(yield* useMediaUrlFx(initialUrl, Effect.succeed)).toBe(
 					"blob:memory-artwork",
 				);
 				expect(revokeObjectUrlFn).toHaveBeenCalledExactlyOnceWith("blob:memory-artwork");
-				const item = project.config.itemById.get("water");
+				const item = project.config.itemById.get(101);
 				if (item === undefined) throw new Error("Seed item is missing");
 				yield* saveFx({
 					projectId: project.projectId,
@@ -134,13 +134,11 @@ it("wires memory creation and authoring publication into the routed Board and le
 				);
 				if (updatedBoard.value.kind !== "ready")
 					throw new Error("Updated Board unavailable.");
-				expect(updatedBoard.value.board.actors[0]?.itemUid).toBe("water");
-				expect(after.resource.game.config.itemById.get("water")?.title).toBe(
-					"A tiny ocean",
-				);
-				expect(saved.config.itemById.get("water")?.title).toBe("A tiny ocean");
+				expect(updatedBoard.value.board.actors[0]?.itemUid).toBe(101);
+				expect(after.resource.game.config.itemById.get(101)?.title).toBe("A tiny ocean");
+				expect(saved.config.itemById.get(101)?.title).toBe("A tiny ocean");
 				expect(after.resource.game).not.toBe(before.resource.game);
-				const updatedUrl = after.resource.game.getResourceUrlFn("item-water");
+				const updatedUrl = after.resource.game.getResourceUrlFn(402);
 				expect(createObjectUrlFn).toHaveBeenCalledTimes(1);
 				expect(yield* useMediaUrlFx(updatedUrl, Effect.succeed)).toBe(
 					"blob:memory-artwork",

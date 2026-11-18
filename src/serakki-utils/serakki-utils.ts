@@ -6,6 +6,8 @@ import { Command } from "effect/cli";
 import { GameDirectoryCommand } from "~/serakki-utils/command/GameDirectoryCommand";
 import { RepositoryCommand } from "~/serakki-utils/command/RepositoryCommand";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { NodeWasmEngineLayer } from "~/engine-worker/layer/NodeWasmEngineLayer";
+import { Layer } from "effect";
 
 const SerakkiUtilsCommand = Command.make("serakki-utils").pipe(
 	Command.withSubcommands([
@@ -17,4 +19,7 @@ const SerakkiUtilsCommand = Command.make("serakki-utils").pipe(
 
 Command.run(SerakkiUtilsCommand, {
 	version: SerakkiAppVersion,
-}).pipe(Effect.provide(NodeServices.layer), NodeRuntime.runMain);
+}).pipe(
+	Effect.provide(NodeWasmEngineLayer.pipe(Layer.provideMerge(NodeServices.layer))),
+	NodeRuntime.runMain,
+);

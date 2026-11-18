@@ -24,7 +24,7 @@ it("reads captured validation diagnostics from the original revision after the b
 				...config,
 				resources: {
 					...config.resources,
-					hero: "missing-review-hero",
+					hero: 999991,
 				},
 			},
 			resources,

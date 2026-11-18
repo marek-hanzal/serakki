@@ -54,6 +54,9 @@ export const exportStudioProjectFx = Effect.fn("exportStudioProjectFx")(function
 		signal,
 		onProgressFn,
 		prepareFx: Effect.gen(function* () {
+			const current = yield* repository.readProjectFx(project.projectId);
+			if (current === null || current.revision !== project.revision)
+				return yield* Effect.fail(new Error("The project changed. Start a new export."));
 			const notes = yield* repository.listNotesFx(project.projectId);
 			const source = yield* Effect.try(() =>
 				ProjectSchema.parse(serializeProjectSnapshotFn(project, notes)),
@@ -90,7 +93,7 @@ export const exportStudioProjectFx = Effect.fn("exportStudioProjectFx")(function
 					catch: (cause) => cause,
 				});
 				files.push({
-					path: `${resource.type}/${resource.uid}.${readResourceExtensionFn(resource.type, resource.uid)}`,
+					path: `${resource.type}/${resource.uid}.${readResourceExtensionFn(resource.type)}`,
 					size: resource.size,
 					url: originalUrl,
 				});

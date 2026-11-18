@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
@@ -13,7 +14,7 @@ it("preserves independent item roles in a compiler-valid cyclic authored world",
 			provenance: {
 				items: {},
 			},
-		}),
+		}).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 	expect(diagnostics.filter((diagnostic) => diagnostic.severity === "error")).toEqual([]);
 	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
@@ -28,8 +29,8 @@ it("preserves independent item roles in a compiler-valid cyclic authored world",
 	).toEqual(
 		expect.arrayContaining([
 			[
-				"item:B",
-				"item:A",
+				"item:102",
+				"item:101",
 				"line-material",
 				[
 					"input",
@@ -40,8 +41,8 @@ it("preserves independent item roles in a compiler-valid cyclic authored world",
 				],
 			],
 			[
-				"item:B",
-				"item:A",
+				"item:102",
+				"item:101",
 				"line-material",
 				[
 					"input",
@@ -52,8 +53,8 @@ it("preserves independent item roles in a compiler-valid cyclic authored world",
 				],
 			],
 			[
-				"item:C",
-				"item:B",
+				"item:103",
+				"item:102",
 				"line-material",
 				[
 					"input",
@@ -64,8 +65,8 @@ it("preserves independent item roles in a compiler-valid cyclic authored world",
 				],
 			],
 			[
-				"item:A",
-				"item:C",
+				"item:101",
+				"item:103",
 				"line-material",
 				[
 					"input",
@@ -80,7 +81,7 @@ it("preserves independent item roles in a compiler-valid cyclic authored world",
 	expect(inputs).toHaveLength(4);
 	expect(
 		inputs
-			.filter((edge) => edge.kind === "line-material" && edge.to === "item:A")
+			.filter((edge) => edge.kind === "line-material" && edge.to === "item:101")
 			.map((edge) => edge.annotations.input),
 	).toEqual(
 		expect.arrayContaining([
@@ -95,8 +96,8 @@ it("preserves independent item roles in a compiler-valid cyclic authored world",
 	expect(facts.edges).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
-				from: "item:A",
-				to: "item:B",
+				from: "item:101",
+				to: "item:102",
 				kind: "line-item-outcome",
 			}),
 		]),
@@ -124,12 +125,12 @@ it("keeps shadowed directional headers and receiver branch ownership distinct", 
 			.map(({ from, to, annotations }) => `${annotations.role}:${from}->${to}`)
 			.sort(),
 	).toEqual([
-		"source:item:A->item:A",
-		"source:item:B->item:A",
-		"source:item:C->item:A",
-		"source:item:D->item:A",
-		"target:item:A->item:B",
-		"target:item:A->item:B",
+		"source:item:101->item:101",
+		"source:item:102->item:101",
+		"source:item:103->item:101",
+		"source:item:104->item:101",
+		"target:item:101->item:102",
+		"target:item:101->item:102",
 	]);
 	const receiver = facts.operations.find(
 		(operation) =>
@@ -138,9 +139,9 @@ it("keeps shadowed directional headers and receiver branch ownership distinct", 
 			operation.branch === "receiver",
 	);
 	expect(receiver).toMatchObject({
-		owner: "item:A",
+		owner: "item:101",
 		selfItemUids: [
-			"A",
+			101,
 		],
 	});
 	expect(
@@ -151,6 +152,6 @@ it("keeps shadowed directional headers and receiver branch ownership distinct", 
 			)
 			.map(({ to }) => to),
 	).toEqual([
-		"item:D",
+		"item:104",
 	]);
 });

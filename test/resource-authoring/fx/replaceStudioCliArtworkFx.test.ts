@@ -1,9 +1,9 @@
+import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { access, readFile, writeFile } from "node:fs/promises";
+import { access, readdir, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { Effect, FileSystem } from "effect";
 import { expect, it } from "vitest";
-import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 import { replaceStudioCliArtworkFx } from "~/resource-authoring/fx/replaceStudioCliArtworkFx";
 import { createAlternateTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
 import { createProjectTestHarness } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
@@ -15,12 +15,26 @@ it("rejects CLI replacement after the open project changes during Material stagi
 		let replacing = false;
 		let switched = false;
 		const stagedPaths: string[] = [];
-		const maskUid = readMaterialBakeResourceUidFn("item-water", "mask");
+		const materialWrites: string[] = [];
+		const materialDirectories = new Set<string>();
+		let stagingRoot: string | undefined;
 		const native = Effect.runSync(
 			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
 		);
 		const repository = await harness.openRepository({
 			...native,
+			makeTempDirectory: (options) =>
+				native.makeTempDirectory(options).pipe(
+					Effect.tap((directory) =>
+						Effect.sync(() => {
+							// The repository owns one root; generated Material bodies use direct child directories.
+							if (options === undefined && stagingRoot === undefined)
+								stagingRoot = directory;
+							if (replacing && options?.directory === stagingRoot)
+								materialDirectories.add(directory);
+						}),
+					),
+				),
 			copyFile: (source, target) =>
 				native.copyFile(source, target).pipe(
 					Effect.tap(() =>
@@ -33,7 +47,12 @@ it("rejects CLI replacement after the open project changes during Material stagi
 				native.writeFile(target, bytes, options).pipe(
 					Effect.tap(() =>
 						Effect.sync(() => {
-							if (replacing && basename(target) === maskUid) {
+							if (
+								replacing &&
+								materialDirectories.has(dirname(target)) &&
+								/^[1-9][0-9]*$/.test(basename(target))
+							) {
+								materialWrites.push(target);
 								stagedPaths.push(target);
 								currentProjectId = "another-project";
 								switched = true;
@@ -49,13 +68,20 @@ it("rejects CLI replacement after the open project changes during Material stagi
 		if (before?.status !== "changed") throw new Error("Missing initial project publication.");
 		const files = [
 			"project.json",
-			"artwork/item-water.avif",
-			"artwork/item-water.pack.avif",
+			`artwork/${StudioTestUids.waterArtwork}.avif`,
+			`artwork/${StudioTestUids.waterArtwork}.pack.avif`,
 		];
-		const maskPath = join(before.root, "material", `${maskUid}.avif`);
-		await expect(access(maskPath)).rejects.toMatchObject({
-			code: "ENOENT",
-		});
+		const materialDirectory = join(before.root, "material");
+		const materialFilesFn = async () => {
+			try {
+				return await readdir(materialDirectory);
+			} catch (cause) {
+				if (cause instanceof Error && "code" in cause && cause.code === "ENOENT") return [];
+				throw cause;
+			}
+		};
+		await expect(materialFilesFn()).resolves.toEqual([]);
+
 		const originalBytes = await Promise.all(
 			files.map((file) => readFile(join(before.root, file))),
 		);
@@ -68,7 +94,7 @@ it("rejects CLI replacement after the open project changes during Material stagi
 					input: {
 						operation: "replace-artwork",
 						projectId: project.projectId,
-						artworkId: "item-water",
+						artworkId: StudioTestUids.waterArtwork,
 						token: before.authoringToken,
 						path: source,
 					},
@@ -80,6 +106,14 @@ it("rejects CLI replacement after the open project changes during Material stagi
 			reason: "snapshot-conflict",
 		});
 		expect(switched).toBe(true);
+		expect(materialDirectories.size).toBeGreaterThan(0);
+		expect(
+			materialWrites.every(
+				(target) =>
+					materialDirectories.has(dirname(target)) &&
+					dirname(dirname(target)) === stagingRoot,
+			),
+		).toBe(true);
 		expect(stagedPaths).not.toEqual([]);
 		await Effect.runPromise(repository.awaitIdleFx);
 		expect(
@@ -88,9 +122,13 @@ it("rejects CLI replacement after the open project changes during Material stagi
 		expect(await Promise.all(files.map((file) => readFile(join(before.root, file))))).toEqual(
 			originalBytes,
 		);
-		await expect(access(maskPath)).rejects.toMatchObject({
-			code: "ENOENT",
-		});
+		await expect(materialFilesFn()).resolves.toEqual([]);
+		expect(materialWrites.length).toBeGreaterThan(0);
+		for (const path of materialWrites)
+			await expect(access(path)).rejects.toMatchObject({
+				code: "ENOENT",
+			});
+
 		for (const target of stagedPaths)
 			await expect(access(dirname(target))).rejects.toMatchObject({
 				code: "ENOENT",

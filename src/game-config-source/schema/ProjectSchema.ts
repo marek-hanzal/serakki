@@ -4,7 +4,9 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { GameProjectManifestSchema } from "~/game-config-source/schema/GameProjectManifestSchema";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import { readProjectOwnedUidsFn } from "~/game-config-source/fn/readProjectOwnedUidsFn";
 import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import { NoteFileSchema } from "~/project-note/schema/NoteFileSchema";
 
@@ -15,10 +17,7 @@ export const ProjectSchema = GameProjectManifestSchema.extend({
 	resources: z
 		.array(
 			ResourceMetadataSchema.extend({
-				uid: IdSchema.refine(
-					(uid) => uid !== "." && uid !== ".." && !/[\/\\\0]/.test(uid),
-					"Resource UID must be representable as one filename.",
-				),
+				uid: IdSchema,
 				type: ResourceTypeSchema,
 			}),
 		)
@@ -29,9 +28,21 @@ export const ProjectSchema = GameProjectManifestSchema.extend({
 		.describe(
 			"Inventory of the project’s typed media files and their metadata. Resource roles in config reference entries by UID.",
 		),
-	notes: z.record(IdSchema, NoteFileSchema),
+	notes: z.record(IdKeySchema, NoteFileSchema),
 })
 	.strict()
+	.superRefine((project, context) => {
+		const uids = readProjectOwnedUidsFn(
+			project.config,
+			project.resources.map(({ uid }) => uid),
+			Object.keys(project.notes).map((key) => IdKeySchema.parse(key)),
+		);
+		if (new Set(uids).size !== uids.length)
+			context.addIssue({
+				code: "custom",
+				message: "Owned UIDs must be globally unique in the project.",
+			});
+	})
 	.meta({
 		$id: "urn:serakki:schema:project",
 		title: "Serakki project authoring schema",

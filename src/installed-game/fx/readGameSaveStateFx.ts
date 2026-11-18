@@ -33,5 +33,5 @@ export const readGameSaveStateFx = Effect.fn("readGameSaveStateFx")(function* ({
 				saveKey,
 			}),
 		);
-	return saved.state;
+	return saved.checkpoint;
 });

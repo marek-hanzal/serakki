@@ -1,18 +1,23 @@
-import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
-import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import assert from "node:assert/strict";
 import { Effect } from "effect";
-import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
 import {
+	InteractionTestUids as U,
+	interactionCheckpointFn,
 	createInteractionTestConfig,
 	weightedInteractionOutput,
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { commitInteractionFx } from "~test/item-apply-receive/support/commitInteractionFx";
-
+import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import { createDropFixtureFx } from "~test/item-interaction/support/dropItemFixture";
+const L = {
+	apply: 601,
+	life: 701,
+	lifeAvailable: 702,
+} as const;
 export const createConfigFn = (small = false) => {
 	const config = createInteractionTestConfig({
 		board: {
@@ -20,11 +25,11 @@ export const createConfigFn = (small = false) => {
 			height: small ? 1 : 20,
 		},
 		rule: {
-			uid: "interaction:337f30eda5f621d5b8ef5fce",
+			uid: L.apply,
 			on: "apply" as const,
 			selector: {
 				type: "item",
-				itemUid: "target",
+				itemUid: U.target,
 			},
 			dragged: InteractionBranchSchema.parse({
 				type: "roll-set",
@@ -52,129 +57,157 @@ export const createConfigFn = (small = false) => {
 	});
 	config.counters = [
 		{
-			uid: "life",
+			uid: L.life,
 			title: "Life",
 		},
 	];
-	config.items.target.counters = [
+	config.items[U.target].counters = [
 		{
-			uid: "life",
+			uid: L.life,
 			initial: 32,
 			min: 0,
 		},
 	];
-	config.items.source.conditions.push(
+	config.items[U.source].conditions.push(
 		ConditionSchema.parse({
-			uid: "life-available",
+			uid: L.lifeAvailable,
 			title: "Life available",
 			root: {
 				type: "counter",
-				counterUid: "life",
+				counterUid: L.life,
 				min: 1,
 			},
 		}),
 	);
-	config.items.source.interactions![0].receiver = {
+	config.items[U.source].interactions![0].receiver = {
 		type: "sequence",
-		available: "life-available",
+		available: L.lifeAvailable,
 		outcome: [
 			{
 				type: "counter",
-				counterUid: "life",
+				counterUid: L.life,
 				delta: -1,
 			},
 		],
 	};
 	return config;
 };
-export const initialState = StateSchema.parse({
-	cheats: {
-		everEnabled: false,
-		speedUpGameplay: false,
-	},
-	time: 720,
-	currentSpace: readSpaceInstanceIdFn({
-		spaceUid: "home",
+export const initialCheckpoint = interactionCheckpointFn(
+	StateSchema.parse({
+		cheats: {
+			everEnabled: false,
+			speedUpGameplay: false,
+		},
+		time: 720,
+		currentSpace: 1,
+		spaces: [
+			{
+				id: 1,
+				ownerId: 0,
+				creatingDef: U.home,
+				activeDef: U.home,
+			},
+		],
+		jobs: [],
+		items: [
+			{
+				id: 1001,
+				revision: 2001,
+				itemUid: U.source,
+
+				location: {
+					space: 1,
+					position: {
+						x: 0,
+						y: 0,
+					},
+				},
+			},
+			{
+				id: 1002,
+				revision: 2002,
+				itemUid: U.target,
+				counters: {
+					[L.life]: {
+						min: 0,
+						value: 32,
+					},
+				},
+
+				location: {
+					space: 1,
+					position: {
+						x: 1,
+						y: 0,
+					},
+				},
+			},
+		],
 	}),
-	spaceUidByInstance: {
-		[readSpaceInstanceIdFn({
-			spaceUid: "home",
-		})]: "home",
-	},
-	jobs: [],
-	items: [
-		{
-			id: "reusable-source",
-			itemUid: "source",
+);
 
-			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				position: {
-					x: 0,
-					y: 0,
-				},
+export const createRandomFixtureFx = Effect.fn("createRandomFixtureFx")(function* (
+	config: GameConfigSchema.Type,
+	checkpoint: CheckpointSchema.Type = initialCheckpoint,
+) {
+	const fixture = yield* createDropFixtureFx(config, checkpoint);
+	const interactionFn = () => {
+		const before = fixture.readCheckpointFn(),
+			source = before.state.items.find(({ id }) => id === 1001),
+			target = before.state.items.find(({ id }) => id === 1002);
+		assert.ok(source);
+		assert.ok(target);
+		const reply = fixture.commandFn({
+			op: "internal.applyReceive",
+			payload: {
+				sourceItemId: source.id,
+				sourceRevision: source.revision,
+				targetItemId: target.id,
+				targetRevision: target.revision,
 			},
-		},
-		{
-			id: "stable-target",
-			itemUid: "target",
-			counters: {
-				life: {
-					min: 0,
-					value: 32,
+		});
+		const after = fixture.readCheckpointFn();
+		return {
+			reply,
+			output: after.state.items
+				.filter((item) => !before.state.items.some((previous) => previous.id === item.id))
+				.map(({ itemUid }) => itemUid),
+		};
+	};
+	return {
+		...fixture,
+		interactionFn,
+		repeatFn: (count: number) =>
+			Array.from(
+				{
+					length: count,
 				},
-			},
-
-			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				position: {
-					x: 1,
-					y: 0,
+				() => {
+					const value = interactionFn();
+					assert.equal(value.reply.outcome.kind, "ok");
+					return value.output;
 				},
-			},
-		},
-	],
-});
-export const interactionFx = () =>
-	Effect.gen(function* () {
-		const before = yield* readRuntimeFx();
-		yield* commitInteractionFx("reusable-source", "stable-target");
-		const after = yield* readRuntimeFx();
-		return after.items
-			.filter((item) => !before.items.some((previous) => previous.id === item.id))
-			.map((item) => item.item.uid);
-	});
-export const repeatFx = (count: number) =>
-	Effect.forEach(
-		Array.from({
-			length: count,
-		}),
-		() => interactionFx(),
-	);
-export const saveFx = () =>
-	Effect.gen(function* () {
-		const runtime = yield* readRuntimeFx();
-		return StateSchema.parse(
-			JSON.parse(
-				JSON.stringify(
-					fromRuntimeFn({
-						runtime,
-					}),
-				),
 			),
-		);
-	});
-export const removeOutputsFx = () =>
-	Effect.gen(function* () {
-		const runtime = yield* readRuntimeFx();
-		for (const item of runtime.items.filter((item) => item.item.uid.startsWith("output:"))) {
-			yield* removeRuntimeItemForTestFx({
-				itemId: item.id,
-				revision: item.revision,
-			});
-		}
-	});
+		removeOutputsFn: () => {
+			for (const item of fixture
+				.readCheckpointFn()
+				.state.items.filter(
+					({ itemUid }) => itemUid === U.outputA || itemUid === U.outputB,
+				))
+				fixture.resultFn(
+					fixture.commandFn({
+						op: "cheat.removeItem",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							item: {
+								itemId: item.id,
+								revision: item.revision,
+							},
+						},
+					}),
+				);
+		},
+	};
+});

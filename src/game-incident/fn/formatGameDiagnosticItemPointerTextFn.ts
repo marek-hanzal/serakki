@@ -3,7 +3,7 @@ import { type GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/G
 export const formatGameDiagnosticItemPointerTextFn = (
 	reference: GameDiagnosticItemReferenceSchema.Type,
 ): string =>
-	reference.runtimeItemId ??
+	(reference.runtimeItemId === null ? undefined : String(reference.runtimeItemId)) ??
 	(reference.definition === null
 		? "unresolved-item"
 		: `config-uid ${reference.definition.itemUid}`);

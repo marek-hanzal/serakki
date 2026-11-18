@@ -4,6 +4,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 import { useStudioItemSearchOptions } from "~/authoring-form/ui/useStudioItemSearchOptions";
 import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 
 import * as AtomRef from "effect/reactivity/AtomRef";
@@ -20,9 +21,9 @@ export namespace useStudioItemSpotlightController {
 		readonly isOpenFn: () => boolean;
 		readonly items: GameConfig["itemById"];
 		readonly open: boolean;
-		readonly options: ReadonlyArray<StudioSearchOption>;
-		readonly selectItemFn: (itemUid: string) => void;
-		readonly searchFn: (query: string) => readonly string[];
+		readonly options: ReadonlyArray<StudioSearchOption<IdSchema.Type>>;
+		readonly selectItemFn: (itemUid: IdSchema.Type) => void;
+		readonly searchFn: (query: string) => readonly IdSchema.Type[];
 	}
 }
 
@@ -74,7 +75,7 @@ export const useStudioItemSpotlightController = ({
 	const closeFn = () => {
 		if (owner.active) owner.open.set(false);
 	};
-	const selectItemFn = (itemUid: string) => {
+	const selectItemFn = (itemUid: IdSchema.Type) => {
 		if (!owner.open.value || !canOpenFn()) return;
 		const item = items.get(itemUid);
 		if (item === undefined) return;

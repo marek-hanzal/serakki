@@ -2,7 +2,10 @@ import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids as U,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -49,10 +52,21 @@ const textFn = (result: { content: unknown }) => {
 
 it("authors a reusable atmosphere and masked Space through HTTP without replacing peers or start assignments", async () => {
 	const source = structuredClone(studioTestPayload.config);
-	source.items.stone = {
-		...source.items.water!,
-		uid: "stone",
+	source.items[6001] = {
+		...source.items[U.water]!,
+		uid: 6001,
 		title: "Stone",
+		conditions: source.items[U.water]!.conditions.map((condition, index) => ({
+			...condition,
+			uid: 6101 + index,
+			root:
+				condition.root.type === "group"
+					? {
+							...condition.root,
+							uid: 6201 + index,
+						}
+					: condition.root,
+		})),
 	};
 	const { client, project, readFn, notifyFn } = await openProjectFn(source);
 	const atmosphereCreated = await client.callTool({
@@ -67,7 +81,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 		!isMatching(
 			{
 				status: "success",
-				atmosphereUid: P.string,
+				atmosphereUid: P.number,
 			},
 			atmosphereReceipt,
 		)
@@ -98,7 +112,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 		!isMatching(
 			{
 				status: "success",
-				spaceUid: P.string,
+				spaceUid: P.number,
 			},
 			spaceReceipt,
 		)
@@ -141,7 +155,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 					{
 						x: 0,
 						y: 0,
-						itemUid: "water",
+						itemUid: U.water,
 					},
 				],
 			},
@@ -158,7 +172,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 					type: "place",
 					x: 1,
 					y: 0,
-					itemUid: "water",
+					itemUid: U.water,
 				},
 				{
 					type: "move",
@@ -175,7 +189,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 					type: "replace",
 					x: 2,
 					y: 1,
-					itemUid: "stone",
+					itemUid: 6001,
 				},
 				{
 					type: "remove",
@@ -195,7 +209,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 			{
 				x: 2,
 				y: 1,
-				itemUid: "stone",
+				itemUid: 6001,
 			},
 		],
 	};
@@ -232,7 +246,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 		},
 	});
 	expect(textFn(atmosphereRead)).toContain("Grove atmosphere");
-	expect(textFn(atmosphereRead)).toContain(template.uid);
+	expect(textFn(atmosphereRead)).toContain(String(template.uid));
 	const blocked = await client.callTool({
 		name: "delete_atmosphere",
 		arguments: {
@@ -266,7 +280,7 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 	const source = structuredClone(studioTestPayload.config);
 	const itemTitle = "Water\n- A = Water [item:water] @ (1,0)\n- A = Water";
 	const spaceTitle = "Initial\nSpace";
-	source.items.water!.title = itemTitle;
+	source.items[U.water]!.title = itemTitle;
 	source.spaces[0] = {
 		...source.spaces[0]!,
 		title: spaceTitle,
@@ -301,13 +315,13 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 	const placements = [
 		...textFn(textRead).matchAll(/^- A = .*\[item:(.+)\] @ \((\d+),(\d+)\)$/gm),
 	].map(([, itemUid, x, y]) => ({
-		itemUid,
+		itemUid: Number(itemUid),
 		x: Number(x),
 		y: Number(y),
 	}));
 	expect(placements).toEqual([
 		{
-			itemUid: "water",
+			itemUid: U.water,
 			x: 0,
 			y: 0,
 		},
@@ -385,13 +399,13 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 			type: "place",
 			x: 1,
 			y: 1,
-			itemUid: "constructor",
+			itemUid: 999991,
 		},
 		{
 			type: "place",
 			x: 2,
 			y: 0,
-			itemUid: "water",
+			itemUid: U.water,
 		},
 		{
 			type: "move",
@@ -421,7 +435,7 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 						type: "place",
 						x: 1,
 						y: 0,
-						itemUid: "water",
+						itemUid: U.water,
 					},
 					invalid,
 				],
@@ -450,7 +464,7 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 	const regionText = textFn(regional);
 	expect(regionText).toContain("Occupied: 0 / 3\nFree: 3");
 	expect(regionText).toContain("x  1 2\ny\n0  . #\n1  . .");
-	expect(regionText).not.toContain("[item:water]");
+	expect(regionText).not.toContain(`[item:${U.water}]`);
 	const regionToken = /^Token: (.+)$/m.exec(regionText)?.[1];
 	expect(regionToken).toBe(token);
 	const moved = await client.callTool({
@@ -479,13 +493,13 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 		{
 			x: 1,
 			y: 1,
-			itemUid: "water",
+			itemUid: U.water,
 		},
 	]);
 	const updatedRegion = await readRegionFn();
 	expect(updatedRegion.isError, textFn(updatedRegion)).not.toBe(true);
 	expect(textFn(updatedRegion)).toContain(
-		`- A = ${JSON.stringify(itemTitle)} [item:water] @ (1,1)`,
+		`- A = ${JSON.stringify(itemTitle)} [item:${U.water}] @ (1,1)`,
 	);
 	const stale = await client.callTool({
 		name: "edit_space",

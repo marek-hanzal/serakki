@@ -20,22 +20,22 @@ interface ItemCleanup {
 export namespace forceDeleteFx {
 	export interface Impact {
 		readonly removedLines: ReadonlyArray<{
-			readonly ownerItemUid: string;
-			readonly lineUid: string;
+			readonly ownerItemUid: number;
+			readonly lineUid: number;
 			readonly title: string;
 		}>;
 		readonly removedInteractionRules: ReadonlyArray<{
-			readonly ownerItemUid: string;
+			readonly ownerItemUid: number;
 			readonly ruleNumber: number;
 		}>;
 		readonly removedInteractionBranches: ReadonlyArray<{
-			readonly ownerItemUid: string;
+			readonly ownerItemUid: number;
 			readonly ruleNumber: number;
 			readonly branch: InteractionSchema.Participant;
 		}>;
-		readonly clearedIntervalOutputs: readonly string[];
+		readonly clearedIntervalOutputs: readonly number[];
 		readonly removedSpaceEntries: ReadonlyArray<{
-			readonly spaceUid: string;
+			readonly spaceUid: number;
 			readonly title: string;
 			readonly count: number;
 		}>;
@@ -43,7 +43,7 @@ export namespace forceDeleteFx {
 
 	export interface Props {
 		readonly config: GameConfig;
-		readonly itemUid: string;
+		readonly itemUid: number;
 	}
 }
 
@@ -112,8 +112,8 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 				message: `Item ${itemUid} has protected references; force delete does not remove Condition Rules, Counter references or group selectors. Remove those references or retain another member of its referenced groups before deleting it.`,
 			}),
 		);
-	const itemCleanups = new Map<string, ItemCleanup>();
-	const cleanupForFn = (owner: string) => {
+	const itemCleanups = new Map<number, ItemCleanup>();
+	const cleanupForFn = (owner: number) => {
 		const cleanup = itemCleanups.get(owner) ?? createItemCleanupFn();
 		itemCleanups.set(owner, cleanup);
 		return cleanup;
@@ -130,18 +130,18 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 			.with(
 				[
 					"items",
-					P.select("owner", P.string),
+					P.select("owner", P.union(P.number, P.string)),
 					"interactions",
 					P.select("rule", P.number),
 					"selector",
 					...P.array(),
 				],
-				({ owner, rule }) => cleanupForFn(owner).interactionIndexes.add(rule),
+				({ owner, rule }) => cleanupForFn(Number(owner)).interactionIndexes.add(rule),
 			)
 			.with(
 				[
 					"items",
-					P.select("owner", P.string),
+					P.select("owner", P.union(P.number, P.string)),
 					"interactions",
 					P.select("rule", P.number),
 					P.select("branch", P.union("dragged", "receiver")),
@@ -149,7 +149,7 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					...P.array(),
 				],
 				({ owner, rule, branch }) => {
-					const cleanup = cleanupForFn(owner);
+					const cleanup = cleanupForFn(Number(owner));
 					const removals =
 						cleanup.interactionBranches.get(rule) ??
 						new Set<InteractionSchema.Participant>();
@@ -160,19 +160,19 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 			.with(
 				[
 					"items",
-					P.select("owner", P.string),
+					P.select("owner", P.union(P.number, P.string)),
 					"production",
 					"lines",
 					P.select("index", P.number),
 					...P.array(),
 				],
-				({ owner, index }) => cleanupForFn(owner).productionIndexes.add(index),
+				({ owner, index }) => cleanupForFn(Number(owner)).productionIndexes.add(index),
 			)
 
 			.with(
 				[
 					"items",
-					P.select("owner", P.string),
+					P.select("owner", P.union(P.number, P.string)),
 					"interval",
 					P.select("timer", P.number),
 					P.union("roll", "sets"),
@@ -180,7 +180,7 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					...P.array(),
 				],
 				({ owner, timer }) => {
-					cleanupForFn(owner).clearIntervalOutputs.add(timer);
+					cleanupForFn(Number(owner)).clearIntervalOutputs.add(timer);
 				},
 			)
 			.otherwise(() => {
@@ -190,19 +190,19 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 			});
 
 	const removedLines: Array<{
-		ownerItemUid: string;
-		lineUid: string;
+		ownerItemUid: number;
+		lineUid: number;
 		title: string;
 	}> = [];
 	const removedInteractionRules: Array<{
-		ownerItemUid: string;
+		ownerItemUid: number;
 		ruleNumber: number;
 	}> = [];
 	const removedInteractionBranches: Array<
 		forceDeleteFx.Impact["removedInteractionBranches"][number]
 	> = [];
-	const clearedIntervalOutputs: string[] = [];
-	const items = new Map<string, unknown>(config.itemById);
+	const clearedIntervalOutputs: number[] = [];
+	const items = new Map<number, unknown>(config.itemById);
 	items.delete(itemUid);
 
 	for (const [ownerItemUid, cleanup] of itemCleanups) {
@@ -253,9 +253,10 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 		items.set(ownerItemUid, candidate);
 	}
 
+	const authored = serializeGameConfigFn(config);
 	const parsed = GameConfigSchema.safeParse({
-		...serializeGameConfigFn(config),
-		spaces: config.spaces?.map((space) => ({
+		...authored,
+		spaces: authored.spaces.map((space) => ({
 			...space,
 			board: space.board.filter((cell) => cell.itemUid !== itemUid),
 		})),

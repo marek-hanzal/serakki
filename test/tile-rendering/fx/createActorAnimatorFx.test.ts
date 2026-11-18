@@ -1,6 +1,5 @@
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
-
 import { createActorAnimatorFx } from "~/tile-rendering/fx/createActorAnimatorFx";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
@@ -8,6 +7,13 @@ import {
 	createDragActor,
 	createItem,
 } from "~test/tile-interaction/fx/MainDragController.test/actors";
+const ActorIds = {
+	actor: 10071,
+	first: 10022,
+	second: 10023,
+	same: 10072,
+	third: 10073,
+};
 
 type TweenProps = Parameters<AnimationDriver["startTweenFx"]>[0];
 
@@ -81,7 +87,7 @@ const createFrames = () => {
 	};
 };
 
-const createActor = (id = "runtime:actor", instanceId = `instance:${id}`) => {
+const createActor = (id = ActorIds.actor, instanceId = `instance:${id}`) => {
 	const actor = createDragActor(createItem(id, 0));
 	actor.opacity = 0.82;
 	actor.container.scale.setScalar(0.75);
@@ -225,8 +231,8 @@ describe("actor animator", () => {
 	});
 
 	it("cancelActorFx stops every channel owned by the exact actor only", () => {
-		const firstActor = createActor("runtime:first");
-		const secondActor = createActor("runtime:second");
+		const firstActor = createActor(ActorIds.first);
+		const secondActor = createActor(ActorIds.second);
 		const { animator, tweens } = createAnimator();
 
 		for (const [actor, channel, ownerKey] of [
@@ -277,8 +283,8 @@ describe("actor animator", () => {
 	});
 
 	it("does not let a replacement instance cancel the exiting instance with the same item id", () => {
-		const exiting = createActor("runtime:same", "instance:exiting");
-		const replacement = createActor("runtime:same", "instance:replacement");
+		const exiting = createActor(ActorIds.same, "instance:exiting");
+		const replacement = createActor(ActorIds.same, "instance:replacement");
 		const { animator, tweens } = createAnimator();
 
 		Effect.runSync(
@@ -347,8 +353,8 @@ describe("actor animator", () => {
 	});
 
 	it("attempts every active channel stop when close fails", () => {
-		const secondActor = createActor("runtime:second");
-		const thirdActor = createActor("runtime:third");
+		const secondActor = createActor(ActorIds.second);
+		const thirdActor = createActor(ActorIds.third);
 		const { animator, tweens } = createAnimator();
 		Effect.runSync(
 			animator.animateFx({

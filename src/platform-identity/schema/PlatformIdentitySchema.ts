@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 
 /** Storefront identity is descriptive and grants no Serakki account or game access. */
 export const PlatformIdentitySchema = z.discriminatedUnion("type", [
@@ -11,7 +11,7 @@ export const PlatformIdentitySchema = z.discriminatedUnion("type", [
 	z
 		.object({
 			type: z.literal("unavailable"),
-			provider: IdSchema,
+			provider: OpaqueIdSchema,
 			reason: z.enum([
 				"unsupported",
 				"initialization",
@@ -24,10 +24,10 @@ export const PlatformIdentitySchema = z.discriminatedUnion("type", [
 	z
 		.object({
 			type: z.literal("ready"),
-			provider: IdSchema,
+			provider: OpaqueIdSchema,
 			user: z
 				.object({
-					id: IdSchema,
+					id: OpaqueIdSchema,
 					name: z.string(),
 				})
 				.strict(),

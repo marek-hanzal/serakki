@@ -11,7 +11,7 @@ export const readSelectorLabelFn = ({
 	emptyLabel = "No value selected",
 }: {
 	readonly selector: SelectorSchema.Type;
-	readonly items: ReadonlyMap<string, Pick<ItemSchema.Type, "title">>;
+	readonly items: ReadonlyMap<number, Pick<ItemSchema.Type, "title">>;
 	readonly groups: readonly GroupSchema.Type[];
 	readonly emptyLabel?: string;
 }): string =>
@@ -27,7 +27,7 @@ export const readSelectorLabelFn = ({
 				type: "item",
 			},
 			({ itemUid }) =>
-				itemUid === ""
+				itemUid === 0
 					? emptyLabel
 					: items.get(itemUid)?.title || `Missing Item: ${itemUid}`,
 		)
@@ -36,7 +36,7 @@ export const readSelectorLabelFn = ({
 				type: "group",
 			},
 			({ groupUid }) => {
-				if (groupUid === "") return emptyLabel;
+				if (groupUid === 0) return emptyLabel;
 				const group = groups.find(({ uid }) => uid === groupUid);
 				return group === undefined ? `Missing Group: ${groupUid}` : `Group: ${group.title}`;
 			},

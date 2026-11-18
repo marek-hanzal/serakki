@@ -1,11 +1,14 @@
 import { Deferred, Effect } from "effect";
 import { expect, it } from "vitest";
 import { createItem, flushMicrotasks, mountController } from "./MainDragController.test/fixture";
+const ActorIds = {
+	second: 10023,
+};
 
 it("keeps overlapping drop settlements isolated when a later result precedes a retired request", async () => {
 	const firstGate = Effect.runSync(Deferred.make<void>());
 	const secondGate = Effect.runSync(Deferred.make<void>());
-	const secondItem = createItem("second", 2);
+	const secondItem = createItem(ActorIds.second, 2);
 	const mounted = mountController({
 		targetItems: [
 			secondItem,

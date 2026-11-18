@@ -1,8 +1,8 @@
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
 import { LauncherPreferences } from "~/installed-game/service/LauncherPreferences";
 import { Effect } from "effect";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { createServerFn } from "@tanstack/react-start";
 import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
 export const preferencesLastPlayedWriteFn = createServerFn({
@@ -11,7 +11,7 @@ export const preferencesLastPlayedWriteFn = createServerFn({
 	.validator(
 		z
 			.object({
-				packageId: IdSchema,
+				packageId: OpaqueIdSchema,
 			})
 			.strict(),
 	)

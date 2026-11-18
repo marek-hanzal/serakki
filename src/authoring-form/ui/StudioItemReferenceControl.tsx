@@ -14,8 +14,8 @@ interface StudioItemReferenceControlProps {
 	readonly currentItem?: Pick<ItemSchema.Type, "uid" | "title">;
 	readonly label: string;
 	readonly labelVisible?: boolean;
-	readonly onChangeFn: (itemUid: string) => void;
-	readonly value: string;
+	readonly onChangeFn: (itemUid: number) => void;
+	readonly value: number;
 	readonly showSelectedPreview?: boolean;
 }
 
@@ -65,6 +65,7 @@ export const StudioItemReferenceControl = ({
 	);
 	return (
 		<StudioSearchCombobox
+			onClearFn={() => onChangeFn(0)}
 			displaySelectedLabel
 			missingLabel="Missing Item"
 			placeholder="Choose an Item…"

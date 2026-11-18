@@ -2,19 +2,55 @@ import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
-const baseItem = ({ id }: { id: string }) => ({
+export const MultiSpaceTestUids = {
+	log: 11,
+	blocker: 12,
+	interactionSource: 13,
+	interactionTarget: 14,
+	worker: 15,
+	temporary: 16,
+	home: 21,
+	room2: 22,
+	room3: 23,
+	remote: 24,
+	atmosphere: 31,
+	hero: 41,
+	logArtwork: 51,
+	blockerArtwork: 52,
+	interactionSourceArtwork: 53,
+	interactionTargetArtwork: 54,
+	workerArtwork: 55,
+	temporaryArtwork: 56,
+	logMaterial: 61,
+	blockerMaterial: 62,
+	interactionSourceMaterial: 63,
+	interactionTargetMaterial: 64,
+	workerMaterial: 65,
+	temporaryMaterial: 66,
+	run: 101,
+	apply: 201,
+	phase: 301,
+} as const;
+const U = MultiSpaceTestUids;
+const baseItem = (id: number, title: string, materialUid: number, daytime: number) => ({
 	ui: "detail",
 	trigger: "open",
 	uid: id,
-	title: id,
-	description: id,
+	title,
+	description: title,
+	...timeConditions({
+		daytime,
+		daytimeRuleSet: daytime + 1,
+		nighttime: daytime + 2,
+		nighttimeRuleSet: daytime + 3,
+	}),
 	artwork: {
 		scale: 0.8,
-		materialUid: `artwork:${id}`,
+		materialUid,
 	},
 });
 
-const guaranteedOutput = (itemId: string) => ({
+const guaranteedOutput = (itemId: number) => ({
 	type: "roll-set",
 	sets: [
 		{
@@ -44,26 +80,34 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 	groups: [],
 	counters: [],
 	materials: [
-		"log",
-		"blocker",
-		"interactionSource",
-		"interactionTarget",
-		"worker",
-		"temporary",
-	].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
+		createTestMaterial(U.logMaterial, U.logArtwork, "artwork:log"),
+		createTestMaterial(U.blockerMaterial, U.blockerArtwork, "artwork:blocker"),
+		createTestMaterial(
+			U.interactionSourceMaterial,
+			U.interactionSourceArtwork,
+			"artwork:interactionSource",
+		),
+		createTestMaterial(
+			U.interactionTargetMaterial,
+			U.interactionTargetArtwork,
+			"artwork:interactionTarget",
+		),
+		createTestMaterial(U.workerMaterial, U.workerArtwork, "artwork:worker"),
+		createTestMaterial(U.temporaryMaterial, U.temporaryArtwork, "artwork:temporary"),
+	],
 	atmospheres: [
 		{
 			lighting: {
 				shadowCapacity: 1,
 				phases: [],
 			},
-			uid: "atmosphere:default",
+			uid: U.atmosphere,
 			title: "Default",
 		},
 	],
 	cursors: {},
 	resources: {
-		hero: "hero",
+		hero: U.hero,
 	},
 	meta: {
 		id: "game:multi-space",
@@ -75,36 +119,32 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 	},
 	start: {
 		time: 720,
-		currentSpaceUid: "home",
+		currentSpaceUid: U.home,
 		initialSpaceUids: [
-			"home",
+			U.home,
 		],
 	},
 	items: {
-		log: {
-			...timeConditions,
-			...baseItem({
-				id: "log",
-			}),
+		[U.log]: {
+			...baseItem(U.log, "log", U.logMaterial, 1001),
 		},
-		blocker: {
-			...timeConditions,
-			...baseItem({
-				id: "blocker",
-			}),
+		[U.blocker]: {
+			...baseItem(U.blocker, "blocker", U.blockerMaterial, 1011),
 		},
-		interactionSource: {
-			...timeConditions,
-			...baseItem({
-				id: "interactionSource",
-			}),
+		[U.interactionSource]: {
+			...baseItem(
+				U.interactionSource,
+				"interactionSource",
+				U.interactionSourceMaterial,
+				1021,
+			),
 			interactions: [
 				{
-					uid: "interaction:d7d0caee3bc39f74b1222d8c",
+					uid: U.apply,
 					on: "apply" as const,
 					selector: {
 						type: "item",
-						itemUid: "interactionTarget",
+						itemUid: U.interactionTarget,
 					},
 					dragged: {
 						type: "roll-set",
@@ -128,43 +168,39 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 				},
 			],
 		},
-		interactionTarget: {
-			...timeConditions,
-			...baseItem({
-				id: "interactionTarget",
-			}),
+		[U.interactionTarget]: {
+			...baseItem(
+				U.interactionTarget,
+				"interactionTarget",
+				U.interactionTargetMaterial,
+				1031,
+			),
 		},
-		worker: {
-			...timeConditions,
-			...baseItem({
-				id: "worker",
-			}),
+		[U.worker]: {
+			...baseItem(U.worker, "worker", U.workerMaterial, 1041),
 
 			production: {
 				lines: [
 					{
-						uid: "line:worker:run",
+						uid: U.run,
 						title: "Run",
 						description: "Produces one log.",
 						input: [],
-						outcome: guaranteedOutput("log"),
+						outcome: guaranteedOutput(U.log),
 						runtimeMs: 200,
 						ui: "default",
 					},
 				],
 			},
 		},
-		temporary: {
-			...timeConditions,
-			...baseItem({
-				id: "temporary",
-			}),
+		[U.temporary]: {
+			...baseItem(U.temporary, "temporary", U.temporaryMaterial, 1051),
 			interval: [
 				{
-					uid: "phase",
+					uid: U.phase,
 					intervalMs: 600,
 					type: "roll-set",
-					sets: guaranteedOutput("log").sets.map((set) => ({
+					sets: guaranteedOutput(U.log).sets.map((set) => ({
 						...set,
 						roll: set.roll.map((roll) => ({
 							...roll,
@@ -182,41 +218,41 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 	},
 	spaces: [
 		{
-			uid: "home",
+			uid: U.home,
 			title: "home",
 			width: 3,
 			height: 1,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: U.atmosphere,
 			board: [],
 		},
 		{
-			uid: "room-2",
+			uid: U.room2,
 			title: "room-2",
 			width: 3,
 			height: 1,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: U.atmosphere,
 			board: [],
 		},
 		{
-			uid: "room-3",
+			uid: U.room3,
 			title: "room-3",
 			width: 3,
 			height: 1,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: U.atmosphere,
 			board: [],
 		},
 		{
-			uid: "remote",
+			uid: U.remote,
 			title: "remote",
 			width: 3,
 			height: 1,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: U.atmosphere,
 			board: [],
 		},
 	],
 });
 
-export const boardLocation = (space: string, x: number) => ({
+export const boardLocation = (space: number, x: number) => ({
 	space,
 	position: {
 		x,

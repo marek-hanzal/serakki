@@ -64,9 +64,9 @@ const project = ProjectPayloadSchema.parse({
 		spaces: [
 			...(studioTestConfig.spaces ?? []),
 			{
-				atmosphereUid: "atmosphere:default",
+				atmosphereUid: 301,
 				mask: [],
-				uid: "unused",
+				uid: 12010,
 				title: "Unused",
 				width: 2,
 				height: 2,

@@ -10,6 +10,22 @@ export const beforeBuild = async ({ appDir, platform, arch }) => {
 	const target = `${platform.nodeName}_${arch}`;
 	if (target !== "darwin_arm64" && target !== "win32_x64")
 		throw new Error(`Unsupported native packaging target: ${target}.`);
+	execFileSync(
+		"bash",
+		[
+			"-c",
+			'source "$1"; verify_desktop_engine "$2" "$3" "$4"',
+			"serakki-before-pack",
+			join(appDir, "Argcfile.sh"),
+			join(appDir, ".out/desktop/engine", target),
+			platform.nodeName,
+			arch,
+		],
+		{
+			cwd: appDir,
+			stdio: "inherit",
+		},
+	);
 	const metadata = z
 		.object({
 			version: z.string(),

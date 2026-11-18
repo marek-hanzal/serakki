@@ -32,7 +32,7 @@ export const FormProvider = ({
 		],
 	);
 	const onConditionClearFn = useCallback(
-		(uid: string) => {
+		(uid: number) => {
 			const draft = value.form.state.values;
 			const saved = value.form.options.defaultValues?.conditions;
 			if (saved?.some((entry) => entry.uid === uid) || isConditionReferencedFn(draft, uid))

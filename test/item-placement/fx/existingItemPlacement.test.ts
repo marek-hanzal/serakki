@@ -1,210 +1,157 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import { relocateBoardItemFx } from "~/item-placement/fx/relocateBoardItemFx";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { placementTestConfig } from "~test/item-placement/support/placementTestConfig";
+import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { createPlacementFixtureFx } from "../support/createPlacementFixtureFx";
+import { PlacementTestUids as U, placementTestConfig } from "../support/placementTestConfig";
 
-const home = readSpaceInstanceIdFn({
-	spaceUid: "home",
-});
-const remote = readSpaceInstanceIdFn({
-	spaceUid: "room-7",
-});
-const inventory = readSpaceInstanceIdFn({
-	spaceUid: "home",
-	ownerItemId: "source",
-});
-const boardFn = (x: number, y: number, space = home) => ({
+const boardFn = (space: number, x: number, y: number) => ({
 	space,
 	position: {
 		x,
 		y,
 	},
 });
-const config = prepareGameConfigFn({
-	...placementTestConfig,
-	spaces: placementTestConfig.spaces.map((space) => ({
-		...space,
-		width: 3,
-		height: 3,
-	})),
-});
-const fixtureFn = (): RuntimeSchema.Type => {
-	const itemFn = (
-		id: string,
-		uid: string,
-		location: RuntimeItemSchema.Type["location"],
-	): RuntimeItemSchema.Type => ({
-		id,
-		item:
-			uid === "log"
-				? {
-						...config.itemById.get(uid)!,
-						production: {
-							lines: [],
-						},
-					}
-				: config.itemById.get(uid)!,
-		revision: `revision:${id}`,
-		location,
-	});
-	return {
-		cheats: {
-			everEnabled: false,
-			speedUpGameplay: false,
-		},
-		time: 720,
-		currentSpace: remote,
-		spaceUidByInstance: {
-			[home]: "home",
-			[remote]: "room-7",
-			[inventory]: "home",
-		},
-		jobs: [],
-		items: [
-			itemFn("owner", "origin", boardFn(1, 1)),
-			{
-				...itemFn("source", "log", boardFn(0, 1)),
-				interactionSequence: 7,
-				inventories: {
-					home: inventory,
-				},
-			},
-			itemFn("other", "log", boardFn(2, 1)),
-			itemFn("child", "permit", boardFn(0, 0, inventory)),
-			itemFn("occupant", "permit", boardFn(1, 0)),
-			itemFn("other-space", "blocker", boardFn(0, 1, remote)),
-		],
-	};
-};
-
-it("relocates Board identities in draft order without losing passive state or Inventory contents", () => {
-	const runtime = fixtureFn();
-	const before = structuredClone(runtime);
-	const source = runtime.items[1];
-	let revisions = 0;
-	Effect.runSync(
-		Effect.gen(function* () {
-			expect(
-				(yield* checkRuntimeFx({
-					runtime,
-				})).issues,
-			).toEqual([]);
-			const first = yield* relocateBoardItemFx({
-				itemId: "source",
-				origin: boardFn(1, 1),
-				originItemId: "owner",
-				runtime,
-			});
-			expect(first.runtime.items[1]).toEqual({
-				...source,
-				revision: "revision:test-1",
-				location: boardFn(0, 1),
-			});
-			expect(first.events).toEqual([
-				{
-					type: "item:placed",
-					itemId: "source",
-					itemUid: "log",
-					originItemId: "owner",
-					previousLocation: source.location,
-					location: boardFn(0, 1),
-				},
-			]);
-			expect(first.runtime.items[3]).toBe(runtime.items[3]);
-			expect(first.runtime.items[4]).toBe(runtime.items[4]);
-			const second = yield* relocateBoardItemFx({
-				itemId: "other",
-				origin: boardFn(1, 1),
-				originItemId: "owner",
-				runtime: first.runtime,
-			});
-			expect(second.runtime.items[2].location).toEqual(boardFn(2, 1));
-			expect(second.runtime.items[1]).toBe(first.runtime.items[1]);
-			expect(
-				(yield* checkRuntimeFx({
-					runtime: second.runtime,
-				})).issues,
-			).toEqual([]);
-		}).pipe(
-			Effect.provideService(GameConfigFx, config),
-			Effect.provideService(
-				RuntimeIdentityFx,
-				Effect.sync(() => `test-${++revisions}`),
-			),
-		),
-	);
-	expect(revisions).toBe(2);
-	expect(runtime).toEqual(before);
-});
-
-it("rejects a full enabled-cell destination without allocating revisions", () => {
-	const runtime = fixtureFn();
-	runtime.items = runtime.items.filter((item) => item.location.space !== remote);
-	for (let y = 0; y < 3; y += 1)
-		for (let x = 0; x < 3; x += 1) {
-			if (x === 2 && y === 2) continue;
-			runtime.items.push({
-				id: `blocker:${x}:${y}`,
-				item: config.itemById.get("blocker")!,
-				revision: "revision:blocker",
-				location: boardFn(x, y, remote),
-			});
-		}
-	const before = structuredClone(runtime);
-	let revisions = 0;
-	Effect.runSync(
-		Effect.gen(function* () {
-			expect(
-				(yield* checkRuntimeFx({
-					runtime,
-				})).issues,
-			).toEqual([]);
-			const result = yield* Effect.result(
-				relocateBoardItemFx({
-					itemId: "source",
-					origin: boardFn(9, 9, remote),
-					originItemId: "owner",
-					runtime,
-				}),
-			);
-			expect(result._tag).toBe("Failure");
-			if (result._tag === "Failure")
-				expect({
-					...result.failure,
-				}).toEqual({
-					_tag: "PlacementUnavailableError",
-					reason: "board:full",
+it("relocates Board identities without losing passive state or Inventory contents", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const config = structuredClone(placementTestConfig);
+				config.start.initialSpaceUids = [
+					U.home,
+					U.room7,
+				];
+				for (const space of config.spaces) {
+					space.width = 3;
+					space.height = 3;
+				}
+				const setup = yield* createPlacementFixtureFx({
+					config,
 				});
-		}).pipe(
-			Effect.provideService(GameConfigFx, {
-				...config,
-				spaces: config.spaces.map((space) =>
-					space.uid === "room-7"
-						? {
-								...space,
-								mask: [
-									{
-										x: 2,
-										y: 2,
-									},
-								],
-							}
-						: space,
-				),
+				const source = setup.spawnFn(U.log, 0, 1),
+					other = setup.spawnFn(U.log, 2, 1);
+				setup.spawnFn(U.origin, 1, 1);
+				setup.spawnFn(U.permit, 1, 0);
+				const checkpoint = setup.readCheckpointFn(),
+					inventory = ++checkpoint.identityCursor;
+				checkpoint.state.spaces.push({
+					id: inventory,
+					ownerId: source.id,
+					creatingDef: U.home,
+					activeDef: U.home,
+				});
+				checkpoint.state.items.push({
+					id: ++checkpoint.identityCursor,
+					revision: ++checkpoint.identityCursor,
+					itemUid: U.permit,
+					location: boardFn(inventory, 0, 0),
+				});
+				const fixture = yield* createPlacementFixtureFx({
+						config,
+						checkpoint,
+					}),
+					before = fixture.readCheckpointFn();
+				const reply = fixture.commandFn({
+					op: "studio.relocateItem",
+					payload: {
+						itemId: source.id,
+						location: boardFn(source.location.space, 0, 2),
+					},
+				});
+				expect(reply.outcome.kind).toBe("ok");
+				const after = fixture.readCheckpointFn(),
+					live = after.state.items.find(({ id }) => id === source.id)!;
+				expect(live).toEqual({
+					...source,
+					revision: before.identityCursor + 1,
+					location: boardFn(source.location.space, 0, 2),
+				});
+				expect(live.counters?.[U.passive]?.value).toBe(7);
+				expect(after.state.spaces).toEqual(before.state.spaces);
+				expect(after.state.items.filter(({ id }) => id !== source.id)).toEqual(
+					before.state.items.filter(({ id }) => id !== source.id),
+				);
+				expect(after.state.items.find(({ id }) => id === other.id)?.location).toEqual(
+					other.location,
+				);
+				expect(after.identityCursor).toBe(before.identityCursor + 1);
+				expect(reply.events).toEqual([
+					{
+						type: "item:placed",
+						itemId: source.id,
+						itemUid: U.log,
+						originItemId: source.id,
+						previousLocation: source.location,
+						location: live.location,
+					},
+				]);
+				const unchanged = fixture.readCheckpointFn();
+				expect(
+					fixture.commandFn({
+						op: "studio.relocateItem",
+						payload: {
+							itemId: source.id,
+							location: live.location,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(fixture.readCheckpointFn().identityCursor).toBe(
+					unchanged.identityCursor + 1,
+				);
+				expect(
+					fixture.readCheckpointFn().state.items.find(({ id }) => id === source.id)
+						?.revision,
+				).toBe(unchanged.identityCursor + 1);
 			}),
-			Effect.provideService(
-				RuntimeIdentityFx,
-				Effect.sync(() => `test-${++revisions}`),
-			),
 		),
 	);
-	expect(revisions).toBe(0);
-	expect(runtime).toEqual(before);
+});
+it("rejects a full enabled-cell destination without allocating revisions", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const config = structuredClone(placementTestConfig);
+				config.start.initialSpaceUids = [
+					U.home,
+					U.remote,
+				];
+				for (const space of config.spaces) {
+					space.width = 3;
+					space.height = 3;
+					space.mask = [
+						{
+							x: 2,
+							y: 2,
+						},
+					];
+				}
+				const fixture = yield* createPlacementFixtureFx({
+						config,
+					}),
+					source = fixture.spawnFn(U.log, 0),
+					room = fixture
+						.readCheckpointFn()
+						.state.spaces.find(({ creatingDef }) => creatingDef === U.remote)!;
+				for (let y = 0; y < 3; y++)
+					for (let x = 0; x < 3; x++)
+						if (x !== 2 || y !== 2) fixture.spawnFn(U.blocker, x, y, room.id);
+				const before = fixture.readCheckpointFn(),
+					reply = fixture.commandFn({
+						op: "cheat.spawnItem",
+						payload: {
+							itemUid: U.log,
+							origin: boardFn(room.id, 9, 9),
+						},
+					});
+				expect(reply.outcome).toMatchObject({
+					kind: "error",
+					error: {
+						code: EngineErrorCode.PlacementUnavailableError,
+						reason: "board:full",
+					},
+				});
+				expect(fixture.readCheckpointFn()).toEqual(before);
+				expect(before.state.items.find(({ id }) => id === source.id)).toEqual(source);
+			}),
+		),
+	);
 });

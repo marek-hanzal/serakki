@@ -11,10 +11,10 @@ it("pins the last pristine tuple during background work, then edits the fresh tu
 		...initialNote,
 		content: "Published",
 		itemUids: [
-			"wood",
+			102,
 		],
 		resourceUids: [
-			"asset-wood",
+			403,
 		],
 		updatedAtMs: 8,
 	};
@@ -37,10 +37,10 @@ it("pins the last pristine tuple during background work, then edits the fresh tu
 	expect(f.readFn()).toMatchObject({
 		editContent: "Published",
 		editItemUids: [
-			"wood",
+			102,
 		],
 		editResourceUids: [
-			"asset-wood",
+			403,
 		],
 		canSaveEdit: false,
 	});
@@ -54,10 +54,10 @@ it("pins the last pristine tuple during background work, then edits the fresh tu
 	await act(async () => {
 		f.readFn().setEditContentFn("Local");
 		f.readFn().setEditItemUidsFn([
-			"water",
+			101,
 		]);
 		f.readFn().setEditResourceUidsFn([
-			"asset-water",
+			402,
 		]);
 	});
 	await act(async () => f.readFn().saveEditFn());
@@ -66,10 +66,10 @@ it("pins the last pristine tuple during background work, then edits the fresh tu
 		noteId: initialNote.noteId,
 		content: "Local",
 		itemUids: [
-			"water",
+			101,
 		],
 		resourceUids: [
-			"asset-water",
+			402,
 		],
 		expectedUpdatedAtMs: 9,
 	});
@@ -87,10 +87,10 @@ it("releases a complete exact revert to the current source instead of retaining 
 			...initialNote,
 			content: "External",
 			itemUids: [
-				"wood",
+				102,
 			],
 			resourceUids: [
-				"asset-wood",
+				403,
 			],
 			updatedAtMs: 10,
 		},
@@ -110,10 +110,10 @@ it("releases a complete exact revert to the current source instead of retaining 
 	expect(f.readFn()).toMatchObject({
 		editContent: "External",
 		editItemUids: [
-			"wood",
+			102,
 		],
 		editResourceUids: [
-			"asset-wood",
+			403,
 		],
 	});
 	await act(async () => f.readFn().setEditContentFn("After revert"));
@@ -123,10 +123,10 @@ it("releases a complete exact revert to the current source instead of retaining 
 		noteId: initialNote.noteId,
 		content: "After revert",
 		itemUids: [
-			"wood",
+			102,
 		],
 		resourceUids: [
-			"asset-wood",
+			403,
 		],
 		expectedUpdatedAtMs: 10,
 	});
@@ -215,20 +215,20 @@ it("retains the admitted pristine tuple through conflict confirmation after a sc
 	expect(f.readFn().editingNoteId).toBeUndefined();
 });
 
-it("releases both unlink actions after cancelling a note whose valid ID is no-edit", async () => {
+it("releases both unlink actions after cancelling a note with a numeric ID", async () => {
 	const note = {
 		...initialNote,
-		noteId: "no-edit",
+		noteId: 20005,
 	};
 	const f = await createFixtureFn(note);
 	await act(async () => f.readFn().cancelEditFn());
 	expect(f.readFn().editingNoteId).toBeUndefined();
-	await act(async () => f.readFn().unlinkFn(note, "water"));
-	await act(async () => f.readFn().unlinkResourceFn(note, "asset-water"));
+	await act(async () => f.readFn().unlinkFn(note, 101));
+	await act(async () => f.readFn().unlinkResourceFn(note, 402));
 	expect(f.runFn).toHaveBeenCalledTimes(2);
 	expect(f.runFn).toHaveBeenNthCalledWith(1, {
 		action: "update",
-		noteId: "no-edit",
+		noteId: 20005,
 		content: note.content,
 		itemUids: [],
 		resourceUids: note.resourceUids,
@@ -236,7 +236,7 @@ it("releases both unlink actions after cancelling a note whose valid ID is no-ed
 	});
 	expect(f.runFn).toHaveBeenNthCalledWith(2, {
 		action: "update",
-		noteId: "no-edit",
+		noteId: 20005,
 		content: note.content,
 		itemUids: note.itemUids,
 		resourceUids: [],

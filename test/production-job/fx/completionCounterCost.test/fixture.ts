@@ -1,27 +1,19 @@
-import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
-export const locationFn = (x: number) => ({
-	space: readSpaceInstanceIdFn({
-		spaceUid: "home",
-	}),
-	position: {
-		x,
-		y: 0,
-	},
-});
-
+export const CounterCompletionTestUids = {
+	energy: 201,
+	startEnergy: 202,
+	work: 203,
+} as const;
+const C = CounterCompletionTestUids;
 export const createCounterCompletionConfigFn = () => {
 	const base = createJobTestConfig(100);
 	return GameConfigSchema.parse({
 		...base,
 		counters: [
 			{
-				uid: "energy",
+				uid: C.energy,
 				title: "Energy",
 			},
 		],
@@ -39,11 +31,11 @@ export const createCounterCompletionConfigFn = () => {
 		})),
 		items: {
 			...base.items,
-			forge: {
-				...base.items.forge,
+			[U.forge]: {
+				...base.items[U.forge],
 				counters: [
 					{
-						uid: "energy",
+						uid: C.energy,
 						initial: 1,
 						min: 0,
 						max: 5,
@@ -51,11 +43,11 @@ export const createCounterCompletionConfigFn = () => {
 				],
 				conditions: [
 					{
-						uid: "start-energy",
+						uid: C.startEnergy,
 						title: "Enough energy",
 						root: {
 							type: "counter",
-							counterUid: "energy",
+							counterUid: C.energy,
 							min: 1,
 						},
 					},
@@ -63,9 +55,9 @@ export const createCounterCompletionConfigFn = () => {
 				production: {
 					lines: [
 						{
-							uid: "work",
+							uid: C.work,
 							title: "Work",
-							available: "start-energy",
+							available: C.startEnergy,
 							input: [],
 							runtimeMs: 100,
 							ui: "default",
@@ -74,13 +66,13 @@ export const createCounterCompletionConfigFn = () => {
 								outcome: [
 									{
 										type: "counter",
-										counterUid: "energy",
+										counterUid: C.energy,
 										delta: -1,
 									},
 									{
 										type: "item",
 										subject: "item",
-										itemUid: "tool",
+										itemUid: U.tool,
 										placement: "drop",
 										quantity: {
 											min: 1,
@@ -97,22 +89,3 @@ export const createCounterCompletionConfigFn = () => {
 		groups: [],
 	});
 };
-
-export const removeBoardItemFx = Effect.fn("removeBoardItemFx")(function* (itemId: string) {
-	return yield* modifyRuntimeFx((runtime) =>
-		Effect.gen(function* () {
-			const item = runtime.items.find(({ id }) => id === itemId);
-			if (item === undefined) throw new Error("Expected live fixture Item.");
-			const removed = yield* forceRemoveRuntimeItemFx({
-				item,
-				origin: item.location,
-				runtime,
-			});
-			return [
-				undefined,
-				removed.runtime,
-				removed.facts,
-			] as const;
-		}),
-	);
-});

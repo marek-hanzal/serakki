@@ -18,21 +18,21 @@ export namespace createNoteCommandAtomsFx {
 		| {
 				readonly action: "create";
 				readonly content: string;
-				readonly itemUids: string[];
-				readonly resourceUids: string[];
+				readonly itemUids: number[];
+				readonly resourceUids: number[];
 		  }
 		| {
 				readonly action: "update";
 				readonly content: string;
-				readonly itemUids: string[];
-				readonly resourceUids: string[];
+				readonly itemUids: number[];
+				readonly resourceUids: number[];
 				readonly expectedUpdatedAtMs: number;
-				readonly noteId: string;
+				readonly noteId: number;
 		  }
 		| {
 				readonly action: "delete";
 				readonly expectedUpdatedAtMs: number;
-				readonly noteId: string;
+				readonly noteId: number;
 		  };
 }
 

@@ -20,15 +20,15 @@ export namespace useSpaceCommands {
 		readonly project: ProjectPayloadSchema.Type;
 	}
 	export interface Output {
-		readonly pendingUid?: string;
+		readonly pendingUid?: number;
 		readonly error?: string;
-		readonly copyFn: (spaceUid: string) => Promise<void>;
-		readonly deleteFn: (spaceUid: string) => Promise<void>;
+		readonly copyFn: (spaceUid: number) => Promise<void>;
+		readonly deleteFn: (spaceUid: number) => Promise<void>;
 	}
 }
 
 interface SpaceCommandState {
-	readonly pendingUid?: string;
+	readonly pendingUid?: number;
 	readonly result: AsyncResult.AsyncResult<void, unknown>;
 }
 
@@ -79,7 +79,7 @@ export const useSpaceCommands = ({ project }: useSpaceCommands.Props): useSpaceC
 		ownsSourceFn,
 	});
 	const runFn = useCallback(
-		async (command: "copy" | "delete", spaceUid: string) => {
+		async (command: "copy" | "delete", spaceUid: number) => {
 			if (
 				!isCurrentFn() ||
 				owner.controller !== undefined ||
@@ -189,13 +189,13 @@ export const useSpaceCommands = ({ project }: useSpaceCommands.Props): useSpaceC
 		],
 	);
 	const copyFn = useCallback(
-		(spaceUid: string) => runFn("copy", spaceUid),
+		(spaceUid: number) => runFn("copy", spaceUid),
 		[
 			runFn,
 		],
 	);
 	const deleteFn = useCallback(
-		(spaceUid: string) => runFn("delete", spaceUid),
+		(spaceUid: number) => runFn("delete", spaceUid),
 		[
 			runFn,
 		],

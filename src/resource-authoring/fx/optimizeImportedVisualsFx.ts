@@ -11,7 +11,7 @@ export const optimizeImportedVisualsFx = Effect.fn("optimizeImportedVisualsFx")(
 	readProjectFx,
 }: {
 	readonly project: ProjectPayloadSchema.Type;
-	readonly resourceUids: readonly string[];
+	readonly resourceUids: readonly number[];
 	readonly optimizeFx: ProjectRepository.Service["optimizeResourceFx"];
 	readonly readProjectFx: ProjectRepository.Service["readProjectFx"];
 }) {

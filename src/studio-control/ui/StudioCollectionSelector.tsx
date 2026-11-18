@@ -18,7 +18,7 @@ interface StudioCollectionSelectorProps extends useStudioCollectionSelectorContr
 	readonly panel?: StudioCollectionPanel.Content;
 	readonly navigationCard?: boolean;
 	readonly onEntrySelectFn?: (index: number) => void;
-	readonly itemKeyFn?: (index: number) => string;
+	readonly itemKeyFn?: (index: number) => string | number;
 	readonly navigationHeader?: ReactNode;
 	readonly addChoiceTitle?: string;
 	readonly renderItemContentFn?: (index: number, label: string) => ReactNode;

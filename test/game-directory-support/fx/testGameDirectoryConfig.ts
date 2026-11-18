@@ -2,11 +2,23 @@ import { timeConditions } from "~test/condition/support/timeConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
+export const GameDirectoryTestUids = {
+	water: 11,
+	initial: 21,
+	room7: 22,
+	room8: 23,
+	atmosphere: 31,
+	hero: 41,
+	waterArtwork: 51,
+	waterMaterial: 61,
+} as const;
+const U = GameDirectoryTestUids;
+
 export const testGameDirectoryConfig = GameConfigSchema.parse({
 	groups: [],
 	counters: [],
 	materials: [
-		createTestMaterial("asset-water", "asset-water"),
+		createTestMaterial(U.waterMaterial, U.waterArtwork, "asset-water"),
 	],
 	atmospheres: [
 		{
@@ -14,13 +26,13 @@ export const testGameDirectoryConfig = GameConfigSchema.parse({
 				shadowCapacity: 1,
 				phases: [],
 			},
-			uid: "atmosphere:default",
+			uid: U.atmosphere,
 			title: "Default",
 		},
 	],
 	cursors: {},
 	resources: {
-		hero: "hero",
+		hero: U.hero,
 	},
 	meta: {
 		id: "game:test",
@@ -32,54 +44,59 @@ export const testGameDirectoryConfig = GameConfigSchema.parse({
 	},
 	spaces: [
 		{
-			atmosphereUid: "atmosphere:default",
-			uid: "initial",
+			atmosphereUid: U.atmosphere,
+			uid: U.initial,
 			title: "Initial",
 			width: 2,
 			height: 2,
 			board: [
 				{
-					itemUid: "water",
+					itemUid: U.water,
 					x: 1,
 					y: 0,
 				},
 			],
 		},
 		{
-			uid: "room-7",
+			uid: U.room7,
 			title: "room-7",
 			width: 2,
 			height: 2,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: U.atmosphere,
 			board: [],
 		},
 		{
-			uid: "room-8",
+			uid: U.room8,
 			title: "room-8",
 			width: 2,
 			height: 2,
-			atmosphereUid: "atmosphere:default",
+			atmosphereUid: U.atmosphere,
 			board: [],
 		},
 	],
 	start: {
 		time: 720,
-		currentSpaceUid: "initial",
+		currentSpaceUid: U.initial,
 		initialSpaceUids: [
-			"initial",
+			U.initial,
 		],
 	},
 	items: {
-		water: {
+		[U.water]: {
 			ui: "detail",
 			trigger: "open",
-			...timeConditions,
-			uid: "water",
+			...timeConditions({
+				daytime: 1001,
+				daytimeRuleSet: 1002,
+				nighttime: 1003,
+				nighttimeRuleSet: 1004,
+			}),
+			uid: U.water,
 			title: "Water",
 			description: "Water",
 			artwork: {
 				scale: 0.8,
-				materialUid: "asset-water",
+				materialUid: U.waterMaterial,
 			},
 		},
 	},

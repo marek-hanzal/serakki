@@ -22,7 +22,7 @@ import { ArtworkFormPreview } from "~/item-authoring/ui/ArtworkFormPreview";
 
 const defaultArtwork: FormValues["artwork"] = {
 	scale: 1,
-	materialUid: "",
+	materialUid: 0,
 };
 
 const ArtworkFields = StudioForm.withFieldGroup({
@@ -113,8 +113,8 @@ const ArtworkAlternatives = () => {
 						field.handleChange([
 							...alternatives,
 							{
-								conditionUid: "",
-								materialUid: "",
+								conditionUid: 0,
+								materialUid: 0,
 							},
 						])
 					}
@@ -130,7 +130,7 @@ const ArtworkAlternatives = () => {
 								{(condition) => (
 									<ConditionControl
 										label="Condition"
-										value={condition.state.value ?? ""}
+										value={condition.state.value ?? 0}
 										onBlurFn={condition.handleBlur}
 										onChangeFn={condition.handleChange}
 										error={readStudioFormValidationErrorFn(
@@ -146,7 +146,7 @@ const ArtworkAlternatives = () => {
 								{(material) => (
 									<MaterialSelector
 										label="Material"
-										value={material.state.value ?? ""}
+										value={material.state.value ?? 0}
 										onBlurFn={material.handleBlur}
 										onChangeFn={material.handleChange}
 										error={readStudioFormValidationErrorFn(

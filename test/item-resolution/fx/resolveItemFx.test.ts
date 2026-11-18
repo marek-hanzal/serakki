@@ -2,45 +2,62 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
-import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import {
+	StudioTestUids as U,
+	studioTestConfig,
+} from "~test/project-authoring/support/studioTestPayload";
 
-describe("resolveItemFx catalog ownership", () => {
+describe("canonical catalog ownership", () => {
 	it.each([
-		"missing",
-		"constructor",
-	])("keeps missing %s in the typed error channel", async (itemUid) => {
-		const error = await Effect.runPromise(
-			resolveItemFx({
-				itemUid,
-			}).pipe(
-				Effect.provideService(GameConfigFx, prepareGameConfigFn(studioTestConfig)),
-				Effect.flip,
+		999991,
+		0xffffffff,
+	])("keeps missing %s as a coded admission refusal", async (itemUid) => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createEngineFixtureFx({
+						config: prepareGameConfigFn(studioTestConfig),
+					});
+					expect(
+						fixture.commandFn({
+							op: "game.start",
+							payload: {},
+						}).outcome.kind,
+					).toBe("ok");
+					const before = fixture.readCheckpointFn();
+					const reply = fixture.commandFn({
+						op: "cheat.spawnItem",
+						payload: {
+							itemUid,
+						},
+					});
+					expect(reply.outcome).toEqual({
+						kind: "error",
+						error: {
+							code: EngineErrorCode.ItemNotFoundError,
+							itemUid,
+						},
+					});
+					expect(reply.events).toEqual([]);
+					expect(fixture.readCheckpointFn()).toEqual(before);
+				}),
 			),
 		);
-		expect(error).toBeInstanceOf(ItemNotFoundError);
-		expect(error.itemUid).toBe(itemUid);
 	});
 
 	it("isolates catalogs with the same UID and detaches them from later authoring changes", async () => {
 		const source = structuredClone(studioTestConfig);
 		const first = prepareGameConfigFn(source);
-		source.items.water.title = "Another loaded game";
+		source.items[U.water].title = "Another loaded game";
 		const second = prepareGameConfigFn(source);
-		source.items.water.title = "Unsaved later edit";
-		const resolve = (config: typeof first) =>
-			Effect.runPromise(
-				resolveItemFx({
-					itemUid: "water",
-				}).pipe(Effect.provideService(GameConfigFx, config)),
-			);
-		const [one, two, again] = await Promise.all([
-			resolve(first),
-			resolve(second),
-			resolve(first),
-		]);
+		source.items[U.water].title = "Unsaved later edit";
+		const one = first.itemById.get(U.water),
+			two = second.itemById.get(U.water),
+			again = first.itemById.get(U.water);
+		if (one === undefined || two === undefined)
+			throw new Error("Missing detached authored item.");
 		expect(one.title).toBe("Water");
 		expect(two.title).toBe("Another loaded game");
 		expect(again).toBe(one);

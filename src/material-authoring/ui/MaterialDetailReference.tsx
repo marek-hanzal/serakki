@@ -9,7 +9,7 @@ export const MaterialDetailReference = ({
 	children,
 	className,
 }: {
-	readonly materialUid: string;
+	readonly materialUid: number;
 	readonly children?: ReactNode;
 	readonly className?: string;
 }) => {

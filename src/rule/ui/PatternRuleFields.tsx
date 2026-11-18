@@ -59,8 +59,8 @@ export const PatternRuleFields = ({
 		selfItem?.uid === ownerItem?.uid ? selfItem?.artwork.materialUid : undefined;
 	const originMaterialUid =
 		draftMaterialUid ??
-		project.config.itemById.get(ownerItem?.uid ?? "")?.artwork.materialUid ??
-		"";
+		project.config.itemById.get(ownerItem?.uid ?? 0)?.artwork.materialUid ??
+		0;
 	const [selectedPosition, setSelectedPositionFn] = useState({
 		dx: 0,
 		dy: -1,
@@ -255,7 +255,7 @@ export const PatternRuleFields = ({
 												() =>
 													({
 														type: "item",
-														itemUid: "",
+														itemUid: 0,
 													}) as const,
 											)
 											.with(

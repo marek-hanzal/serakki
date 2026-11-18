@@ -1,4 +1,5 @@
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { Cause, Effect, Exit, FileSystem, PlatformError } from "effect";
 import { access, readFile, readdir, realpath, rename, unlink, writeFile } from "node:fs/promises";
@@ -29,7 +30,7 @@ describe("filesystem Studio project build", () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository);
 		const alternateHero = createAlternateTestAvifBytes();
-		const alternateHeroPath = join(harness.temporaryDirectory, "alternate-hero.avif");
+		const alternateHeroPath = join(harness.temporaryDirectory, "alternate-401.avif");
 		const artwork = createTestAvifBytes();
 		const artworkPath = join(harness.temporaryDirectory, "aa.avif");
 		await Promise.all([
@@ -40,9 +41,9 @@ describe("filesystem Studio project build", () => {
 			repository.replaceResourceFx({
 				projectId: project.projectId,
 				expectedRevision: project.revision,
-				resourceUid: "hero",
+				resourceUid: U.hero,
 				resource: {
-					uid: "hero",
+					uid: U.hero,
 					type: "image",
 					title: "hero",
 					path: alternateHeroPath,
@@ -55,7 +56,7 @@ describe("filesystem Studio project build", () => {
 				projectId: project.projectId,
 				resources: [
 					{
-						uid: "aa",
+						uid: 11,
 						type: "artwork",
 						title: "aa",
 						path: artworkPath,
@@ -75,9 +76,9 @@ describe("filesystem Studio project build", () => {
 			version: "1.0",
 		});
 		expect(updated.resources.map(({ uid }) => uid)).toEqual([
-			"aa",
-			"hero",
-			"item-water",
+			11,
+			U.hero,
+			U.waterArtwork,
 		]);
 		await harness.closeRepository(repository);
 		const reopened = await harness.openRepository();
@@ -115,8 +116,8 @@ describe("filesystem Studio project build", () => {
 			revision: project.revision,
 		});
 		expect((await readdir(join(root, "build"))).sort()).toEqual([
-			"hero.avif",
-			"item-water.avif",
+			"401.avif",
+			"402.avif",
 			"pack.json",
 		]);
 		const content = await Effect.runPromise(
@@ -129,7 +130,7 @@ describe("filesystem Studio project build", () => {
 				(path) =>
 					readGameDirectoryFx({
 						input: path,
-					}).pipe(Effect.provide(NodeServices.layer)),
+					}).pipe(Effect.provide(TestNodeServicesLayer)),
 			),
 		);
 		expect(content.contentHash).toBe(artifact.contentHash);
@@ -159,7 +160,7 @@ describe("filesystem Studio project build", () => {
 		const root = await realpath(await harness.createExternalProject("project-tamper"));
 		await writeFile(join(root, ".gitignore"), "custom-output/\n");
 		const native = await Effect.runPromise(
-			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+			FileSystem.FileSystem.pipe(Effect.provide(TestNodeServicesLayer)),
 		);
 		const failure = PlatformError.systemError({
 			_tag: "PermissionDenied",
@@ -241,7 +242,7 @@ describe("filesystem Studio project build", () => {
 		expect(fatal.defect.reasons.find(Cause.isFailReason)?.error).toBe(failure);
 		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
 		expect(consumed).toBe(1);
-		await writeFile(join(root, "build", "hero.avif"), "changed image bytes");
+		await writeFile(join(root, "build", "401.avif"), "changed image bytes");
 
 		await expect(
 			Effect.runPromise(
@@ -257,7 +258,7 @@ describe("filesystem Studio project build", () => {
 		).rejects.toMatchObject({
 			operation: "read-project-build",
 			cause: expect.objectContaining({
-				message: "Built resource hero differs from its pack.",
+				message: "Built resource 401 differs from its pack.",
 			}),
 		});
 		expect(await readFile(join(root, ".gitignore"), "utf8")).toBe("custom-output/\n");
@@ -265,11 +266,11 @@ describe("filesystem Studio project build", () => {
 
 	it("preserves blocking diagnostics with project-relative provenance", async () => {
 		const root = await harness.createExternalProject("project-invalid-resource");
-		await unlink(join(root, "artwork", "item-water.avif"));
+		await unlink(join(root, "artwork", "402.avif"));
 		const target = join(root, "project.json");
 		const snapshot = JSON.parse(await readFile(target, "utf8"));
 		snapshot.resources = snapshot.resources.filter(
-			(resource: { uid: string }) => resource.uid !== "item-water",
+			(resource: { uid: number }) => resource.uid !== U.waterArtwork,
 		);
 		await writeFile(target, JSON.stringify(snapshot));
 		const repository = await harness.openRepository();
@@ -311,7 +312,7 @@ describe("filesystem Studio project build", () => {
 		const payload = await Effect.runPromise(
 			readGameDirectoryFx({
 				input: join(root, "build"),
-			}).pipe(Effect.provide(NodeServices.layer)),
+			}).pipe(Effect.provide(TestNodeServicesLayer)),
 		);
 		expect(payload.config.meta.title).toBe(project.title);
 		expect(artifact.revision).toBe(project.revision);

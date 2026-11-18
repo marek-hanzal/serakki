@@ -1,23 +1,13 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
-import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { configInput, run } from "../support/dropItemFixture";
-
-const board = (x: number, y: number, space: string) =>
-	({
-		space,
-		position: {
-			x,
-			y,
-		},
-	}) as const;
+import {
+	DropItemTestUids as U,
+	configInput,
+	createDropFixtureFx,
+	exactReferenceFn,
+} from "../support/dropItemFixture";
 
 const portalConfig = GameConfigSchema.parse({
 	...configInput,
@@ -28,16 +18,15 @@ const portalConfig = GameConfigSchema.parse({
 	},
 	items: {
 		...configInput.items,
-		water: {
-			...timeConditions,
-			...configInput.items.water,
+		[U.water]: {
+			...configInput.items[U.water],
 			interactions: [
 				{
-					uid: "interaction:0f21604a7703c7654e8dd9fd",
+					uid: 301,
 					on: "apply" as const,
 					selector: {
 						type: "item",
-						itemUid: "portal",
+						itemUid: U.portal,
 					},
 					dragged: {
 						type: "roll-set",
@@ -61,19 +50,24 @@ const portalConfig = GameConfigSchema.parse({
 				},
 			],
 		},
-		portal: {
-			...timeConditions,
-			...configInput.items.stone,
-			uid: "portal",
+		[U.portal]: {
+			...configInput.items[U.stone],
+			...timeConditions({
+				daytime: 1021,
+				daytimeRuleSet: 1022,
+				nighttime: 1023,
+				nighttimeRuleSet: 1024,
+			}),
+			uid: U.portal,
 			title: "Portal",
 			description: "Portal",
 			interactions: [
 				{
-					uid: "interaction:0e75e83eaf3629c34ae65138",
+					uid: 302,
 					on: "apply" as const,
 					selector: {
 						type: "item",
-						itemUid: "stone",
+						itemUid: U.stone,
 					},
 					dragged: {
 						type: "roll-set",
@@ -100,7 +94,7 @@ const portalConfig = GameConfigSchema.parse({
 			production: {
 				lines: [
 					{
-						uid: "travel",
+						uid: 303,
 						title: "Travel",
 						description: "Travel",
 						input: [],
@@ -118,7 +112,7 @@ const portalConfig = GameConfigSchema.parse({
 													type: "space",
 													space: {
 														type: "space",
-														spaceUid: "room-7",
+														spaceUid: U.missingRoom,
 													},
 												},
 											],
@@ -137,104 +131,50 @@ const portalConfig = GameConfigSchema.parse({
 	groups: [],
 });
 
-const dropOntoFx = Effect.fn("dropOntoFx")(function* ({
-	sourceId,
-	targetId,
-}: {
-	readonly sourceId: string;
-	readonly targetId: string;
-}) {
-	const runtime = yield* readRuntimeFx();
-	const source = runtime.items.find((item) => item.id === sourceId);
-	const target = runtime.items.find((item) => item.id === targetId);
-	if (
-		source === undefined ||
-		target === undefined ||
-		!("position" in source.location) ||
-		!("position" in target.location)
-	) {
-		return yield* Effect.die(new Error("Portal drop test actor is missing from the grid."));
-	}
-	return yield* dropItemFx({
-		kind: "exact",
-		source: {
-			itemId: source.id,
-			revision: source.revision,
-			location: source.location,
-		},
-		target: {
-			kind: "slot",
-			location: target.location,
-			occupant: {
-				itemId: target.id,
-				revision: target.revision,
-			},
-		},
-	});
-});
-
 // A destination outcome must not hijack the occupied target's ordinary drop semantics.
 it.each([
 	{
-		itemId: "water",
-		kind: DropItemResultKind.Interaction,
+		itemUid: U.water,
+		title: "water",
+		kind: "interaction",
 	},
 	{
-		itemId: "stone",
-		kind: DropItemResultKind.Swap,
+		itemUid: U.stone,
+		title: "stone",
+		kind: "swap",
 	},
 ])(
-	"uses ordinary $kind when dropping $itemId onto a Space-producing owner",
-	async ({ itemId, kind }) => {
-		const result = await run(
-			Effect.gen(function* () {
-				const source = yield* spawnItemFx({
-					id: "source",
-					itemUid: itemId,
-					location: board(
-						0,
-						0,
-						readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-					),
-				});
-				const target = yield* spawnItemFx({
-					id: "destination",
-					itemUid: "portal",
-					location: board(
-						1,
-						0,
-						readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-					),
-				});
-				const outcome = yield* dropOntoFx({
-					sourceId: source.id,
-					targetId: target.id,
-				});
-				return {
-					outcome,
-					runtime: yield* readRuntimeFx(),
-				};
-			}),
-			portalConfig,
-		);
-		expect(result.outcome.kind).toBe(kind);
-		expect(result.runtime.currentSpace).toBe(
-			readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-		);
-		expect(
-			result.runtime.items.every(
-				(item) =>
-					item.location.space ===
-					readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
+	"uses ordinary $kind when dropping $title onto a Space-producing owner",
+	async ({ itemUid, kind }) => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createDropFixtureFx(portalConfig),
+						source = fixture.spawnFn(itemUid, 0),
+						target = fixture.spawnFn(U.portal, 1);
+					const { result } = fixture.dropFn({
+						kind: "exact",
+						source: exactReferenceFn(source),
+						target: {
+							kind: "slot",
+							location: target.location,
+							occupant: {
+								itemId: target.id,
+								revision: target.revision,
+							},
+						},
+					});
+					expect(result.kind).toBe(kind);
+					const { state } = fixture.readCheckpointFn();
+					expect(state.currentSpace).toBe(source.location.space);
+					expect(
+						state.items.every(
+							({ location }) => location.space === source.location.space,
+						),
+					).toBe(true);
+					expect(state.spaces).toHaveLength(1);
+				}),
 			),
-		).toBe(true);
+		);
 	},
 );

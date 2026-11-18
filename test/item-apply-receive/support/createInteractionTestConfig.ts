@@ -1,21 +1,66 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import type { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { isMatching, P } from "ts-pattern";
+
+export const InteractionTestUids = {
+	source: 11,
+	target: 12,
+	result: 13,
+	output: 14,
+	outputA: 15,
+	outputB: 16,
+	blocker: 17,
+	home: 101,
+	room9: 102,
+	room7: 103,
+	cleared: 104,
+	remote: 105,
+	room2: 106,
+	atmosphere: 201,
+	sourceMaterial: 301,
+	targetMaterial: 302,
+	resultMaterial: 303,
+	outputMaterial: 304,
+	outputAMaterial: 305,
+	outputBMaterial: 306,
+	blockerMaterial: 307,
+	sourceArtwork: 401,
+	targetArtwork: 402,
+	resultArtwork: 403,
+	outputArtwork: 404,
+	outputAArtwork: 405,
+	outputBArtwork: 406,
+	blockerArtwork: 407,
+	hero: 408,
+} as const;
+
+/** These restore fixtures explicitly own roles below this issued prefix. */
+export const interactionCheckpointFn = (state: StateSchema.Type): CheckpointSchema.Type => ({
+	sequence: 0,
+	identityCursor: 10000,
+	random: [
+		1,
+		2,
+		3,
+		4,
+	],
+	state,
+});
 
 export namespace createInteractionTestConfig {
 	export interface Binding {
 		readonly rule: InteractionSchema.Type;
 	}
 }
-
 export const exactDropCommandFn = (
-	source: Pick<RuntimeItemSchema.Type, "id" | "revision" | "location">,
-	target: Pick<RuntimeItemSchema.Type, "id" | "revision" | "location">,
+	source: Pick<StateItemSchema.Type, "id" | "revision" | "location">,
+	target: Pick<StateItemSchema.Type, "id" | "revision" | "location">,
 ) =>
 	({
 		kind: "exact",
@@ -33,12 +78,15 @@ export const exactDropCommandFn = (
 			},
 		},
 	}) satisfies DropItemCommand;
-
 const simpleItem = ({
-	id,
+	uid,
+	title,
+	materialUid,
 	interactions,
 }: {
-	id: string;
+	uid: number;
+	title: string;
+	materialUid: number;
 	interactions?: readonly [
 		InteractionSchema.Type,
 		...InteractionSchema.Type[],
@@ -46,17 +94,16 @@ const simpleItem = ({
 }) => ({
 	ui: "detail",
 	trigger: "open",
-	...timeConditions,
-	uid: id,
-	title: id,
-	description: id,
+	conditions: [],
+	uid,
+	title,
+	description: title,
 	artwork: {
 		scale: 0.8,
-		materialUid: `artwork:${id}`,
+		materialUid,
 	},
 	interactions,
 });
-
 export const createInteractionTestConfig = ({
 	board = {
 		width: 4,
@@ -79,27 +126,48 @@ export const createInteractionTestConfig = ({
 		groups: [],
 		counters: [],
 		materials: [
-			"source",
-			"target",
-			"result",
-			"output",
-			"output:a",
-			"output:b",
-			"blocker",
-		].map((uid) => createTestMaterial(`artwork:${uid}`, `artwork:${uid}`)),
+			createTestMaterial(
+				InteractionTestUids.sourceMaterial,
+				InteractionTestUids.sourceArtwork,
+			),
+			createTestMaterial(
+				InteractionTestUids.targetMaterial,
+				InteractionTestUids.targetArtwork,
+			),
+			createTestMaterial(
+				InteractionTestUids.resultMaterial,
+				InteractionTestUids.resultArtwork,
+			),
+			createTestMaterial(
+				InteractionTestUids.outputMaterial,
+				InteractionTestUids.outputArtwork,
+			),
+			createTestMaterial(
+				InteractionTestUids.outputAMaterial,
+				InteractionTestUids.outputAArtwork,
+			),
+			createTestMaterial(
+				InteractionTestUids.outputBMaterial,
+				InteractionTestUids.outputBArtwork,
+			),
+			createTestMaterial(
+				InteractionTestUids.blockerMaterial,
+				InteractionTestUids.blockerArtwork,
+			),
+		],
 		atmospheres: [
 			{
 				lighting: {
 					shadowCapacity: 1,
 					phases: [],
 				},
-				uid: "atmosphere:default",
+				uid: InteractionTestUids.atmosphere,
 				title: "Default",
 			},
 		],
 		cursors: {},
 		resources: {
-			hero: "hero",
+			hero: InteractionTestUids.hero,
 		},
 		meta: {
 			id: "game:interactions-test",
@@ -108,15 +176,16 @@ export const createInteractionTestConfig = ({
 		},
 		start: {
 			time: 720,
-			currentSpaceUid: "home",
+			currentSpaceUid: InteractionTestUids.home,
 			initialSpaceUids: [
-				"home",
+				InteractionTestUids.home,
 			],
 		},
 		items: {
-			source: simpleItem({
-				id: "source",
-
+			[InteractionTestUids.source]: simpleItem({
+				uid: InteractionTestUids.source,
+				title: "source",
+				materialUid: InteractionTestUids.sourceMaterial,
 				interactions: isMatching(
 					{
 						on: P._,
@@ -130,83 +199,89 @@ export const createInteractionTestConfig = ({
 							...rule,
 						],
 			}),
-			target: simpleItem({
-				id: "target",
+			[InteractionTestUids.target]: simpleItem({
+				uid: InteractionTestUids.target,
+				title: "target",
+				materialUid: InteractionTestUids.targetMaterial,
 			}),
-			result: simpleItem({
-				id: "result",
+			[InteractionTestUids.result]: simpleItem({
+				uid: InteractionTestUids.result,
+				title: "result",
+				materialUid: InteractionTestUids.resultMaterial,
 			}),
-			output: simpleItem({
-				id: "output",
+			[InteractionTestUids.output]: simpleItem({
+				uid: InteractionTestUids.output,
+				title: "output",
+				materialUid: InteractionTestUids.outputMaterial,
 			}),
-			"output:a": simpleItem({
-				id: "output:a",
+			[InteractionTestUids.outputA]: simpleItem({
+				uid: InteractionTestUids.outputA,
+				title: "output:a",
+				materialUid: InteractionTestUids.outputAMaterial,
 			}),
-			"output:b": simpleItem({
-				id: "output:b",
+			[InteractionTestUids.outputB]: simpleItem({
+				uid: InteractionTestUids.outputB,
+				title: "output:b",
+				materialUid: InteractionTestUids.outputBMaterial,
 			}),
-			blocker: simpleItem({
-				id: "blocker",
+			[InteractionTestUids.blocker]: simpleItem({
+				uid: InteractionTestUids.blocker,
+				title: "blocker",
+				materialUid: InteractionTestUids.blockerMaterial,
 			}),
 		},
 		spaces: [
 			{
-				uid: "home",
+				uid: InteractionTestUids.home,
 				title: "home",
-				width: board.width,
-				height: board.height,
-				atmosphereUid: "atmosphere:default",
+				...board,
+				atmosphereUid: InteractionTestUids.atmosphere,
 				board: [],
 			},
 			{
-				uid: "room-9",
+				uid: InteractionTestUids.room9,
 				title: "room-9",
-				width: board.width,
-				height: board.height,
-				atmosphereUid: "atmosphere:default",
+				...board,
+				atmosphereUid: InteractionTestUids.atmosphere,
 				board: [],
 			},
 			{
-				uid: "room-7",
+				uid: InteractionTestUids.room7,
 				title: "room-7",
-				width: board.width,
-				height: board.height,
-				atmosphereUid: "atmosphere:default",
+				...board,
+				atmosphereUid: InteractionTestUids.atmosphere,
 				board: [],
 			},
 			{
-				uid: "cleared",
+				uid: InteractionTestUids.cleared,
 				title: "cleared",
-				width: board.width,
-				height: board.height,
-				atmosphereUid: "atmosphere:default",
+				...board,
+				atmosphereUid: InteractionTestUids.atmosphere,
 				board: [],
 			},
 			{
-				uid: "remote",
+				uid: InteractionTestUids.remote,
 				title: "remote",
-				width: board.width,
-				height: board.height,
-				atmosphereUid: "atmosphere:default",
+				...board,
+				atmosphereUid: InteractionTestUids.atmosphere,
 				board: [],
 			},
 			{
-				uid: "room-2",
+				uid: InteractionTestUids.room2,
 				title: "room-2",
-				width: board.width,
-				height: board.height,
-				atmosphereUid: "atmosphere:default",
+				...board,
+				atmosphereUid: InteractionTestUids.atmosphere,
 				board: [],
 			},
 		],
 	});
 
 export const guaranteedInteractionOutput = ({
-	itemUid = "output",
+	itemUid = InteractionTestUids.output,
 	placement = "drop",
 	quantity = 1,
 }: {
-	itemUid?: string;
+	itemUid?: number;
 	placement?: "drop" | "random";
 	quantity?: number;
 } = {}): Extract<
@@ -259,7 +334,7 @@ export const weightedInteractionOutput = (): Extract<
 						{
 							subject: "item" as const,
 							type: "item" as const,
-							itemUid: "output:a",
+							itemUid: InteractionTestUids.outputA,
 							placement: "drop",
 							quantity: {
 								min: 2,
@@ -280,7 +355,7 @@ export const weightedInteractionOutput = (): Extract<
 						{
 							subject: "item" as const,
 							type: "item" as const,
-							itemUid: "output:b",
+							itemUid: InteractionTestUids.outputB,
 							placement: "drop",
 							quantity: {
 								min: 2,

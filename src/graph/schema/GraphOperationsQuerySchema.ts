@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { GraphDiscoveryBoundsSchema } from "~/graph/schema/GraphDiscoveryBoundsSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { OutcomeEnumSchema } from "~/outcome/schema/OutcomeEnumSchema";
 const NumericRangeSchema = z
 	.object({
@@ -72,9 +73,9 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 		)
 		.max(6)
 		.optional(),
-	owner: IdSchema.optional(),
+	owner: OpaqueIdSchema.optional(),
 
-	participant: IdSchema.optional(),
+	participant: OpaqueIdSchema.optional(),
 	role: z
 		.enum([
 			"owner",

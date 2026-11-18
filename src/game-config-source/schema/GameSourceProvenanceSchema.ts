@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 
 export const GameSourceProvenanceSchema = z
 	.object({
@@ -20,7 +20,7 @@ export const GameSourceProvenanceSchema = z
 		spaces: z.string().min(1).optional(),
 		translations: z.string().min(1).optional(),
 		start: z.string().min(1).optional(),
-		items: z.record(IdSchema, z.string().min(1)),
+		items: z.record(IdKeySchema, z.string().min(1)),
 	})
 	.strict()
 	.meta({

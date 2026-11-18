@@ -1,14 +1,23 @@
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
+import {
+	InteractionTestUids as U,
+	createInteractionTestConfig,
+} from "~test/item-apply-receive/support/createInteractionTestConfig";
 
+export const StaticCounterTestUids = {
+	contact: 501,
+	energy: 502,
+	charge: 503,
+} as const;
+const C = StaticCounterTestUids;
 export const createStaticCounterConfigFn = () => {
 	const base = createInteractionTestConfig({
 		rule: {
-			uid: "contact",
+			uid: C.contact,
 			on: "apply",
 			selector: {
 				type: "item",
-				itemUid: "target",
+				itemUid: U.target,
 			},
 		},
 	});
@@ -16,17 +25,17 @@ export const createStaticCounterConfigFn = () => {
 		...base,
 		counters: [
 			{
-				uid: "energy",
+				uid: C.energy,
 				title: "Energy",
 			},
 		],
 		items: {
 			...base.items,
-			source: {
-				...base.items.source,
+			[U.source]: {
+				...base.items[U.source],
 				counters: [
 					{
-						uid: "energy",
+						uid: C.energy,
 						min: 0,
 						max: 10,
 						initial: 8,
@@ -35,7 +44,7 @@ export const createStaticCounterConfigFn = () => {
 				production: {
 					lines: [
 						{
-							uid: "charge",
+							uid: C.charge,
 							title: "Charge",
 							input: [],
 							runtimeMs: 0,
@@ -45,12 +54,12 @@ export const createStaticCounterConfigFn = () => {
 								outcome: [
 									{
 										type: "counter",
-										counterUid: "energy",
+										counterUid: C.energy,
 										delta: 100,
 									},
 									{
 										type: "counter",
-										counterUid: "energy",
+										counterUid: C.energy,
 										delta: -3,
 									},
 								],
@@ -59,11 +68,11 @@ export const createStaticCounterConfigFn = () => {
 					],
 				},
 			},
-			target: {
-				...base.items.target,
+			[U.target]: {
+				...base.items[U.target],
 				counters: [
 					{
-						uid: "energy",
+						uid: C.energy,
 						min: -5,
 						max: 4,
 						initial: 0,

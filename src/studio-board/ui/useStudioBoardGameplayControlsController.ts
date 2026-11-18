@@ -29,12 +29,12 @@ export namespace useStudioBoardGameplayControlsController {
 		readonly resetDisabled: boolean;
 		readonly tickDisabled: boolean;
 		readonly selectedMode: StudioBoardModeSchema.Type;
-		readonly spaceUid: string;
+		readonly spaceUid: number;
 		readonly spaces: readonly SpaceSchema.Type[];
 		readonly time: GameTimeSchema.Type;
 		readonly changeTimeFn: (time: GameTimeSchema.Type) => void;
 		readonly resetFn: () => void;
-		readonly changeSpaceFn: (spaceUid: string) => void;
+		readonly changeSpaceFn: (spaceUid: number) => void;
 		readonly cycleModeFn: () => void;
 		readonly tickFn: () => void;
 	}
@@ -130,7 +130,7 @@ export const useStudioBoardGameplayControlsController = ({
 	else if (cheats.speedUpGameplay) selectedMode = "speed_up";
 	else selectedMode = "default";
 	const changeSpaceFn = useCallback(
-		(uid: string) => {
+		(uid: number) => {
 			if (!canActFn()) return;
 			cheats.requestControlFn(
 				requestGameWorkerFx({

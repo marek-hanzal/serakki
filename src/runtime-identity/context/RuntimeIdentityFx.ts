@@ -1,9 +1,7 @@
 import { Context, Effect } from "effect";
 
-/** The shared, synchronous UUID source for authored and runtime identities.
- * Entropy stays separate from seeded gameplay Random so replay cannot reuse IDs.
- * Existing tokens remain opaque and are never rewritten.
- */
+/** Host UUID source for external identities and transport/version tokens.
+ * Project UIDs are random positive u32 values; gameplay identities use one session cursor. */
 export const RuntimeIdentityFx = Context.Reference<Effect.Effect<string>>("RuntimeIdentityFx", {
 	defaultValue: () => Effect.sync(() => crypto.randomUUID()),
 });

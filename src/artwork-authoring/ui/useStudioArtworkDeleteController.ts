@@ -11,7 +11,7 @@ export namespace useStudioArtworkDeleteController {
 	export interface Props {
 		readonly filter: ArtworkCatalogFilterSchema.Type;
 		readonly query: string;
-		readonly resourceUid: string;
+		readonly resourceUid: number;
 	}
 
 	export interface Output {

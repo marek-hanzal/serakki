@@ -17,7 +17,7 @@ import { createGameEngineFixture } from "~test/game-presentation/support/createG
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const commandState = vi.hoisted(() => ({
-	byItemUid: new Map<string, Effect.Effect<unknown, unknown>>(),
+	byItemUid: new Map<number, Effect.Effect<unknown, unknown>>(),
 }));
 vi.mock("~/game-worker/fx/requestGameWorkerFx", () => ({
 	requestGameWorkerFx: ({
@@ -26,7 +26,7 @@ vi.mock("~/game-worker/fx/requestGameWorkerFx", () => ({
 		readonly request: {
 			readonly op: string;
 			readonly payload: {
-				readonly itemUid: string;
+				readonly itemUid: number;
 			};
 		};
 	}) => {
@@ -132,7 +132,7 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 		const session = await createTestGame();
 		sessions.push(session);
 		const pending = makePendingCommand();
-		commandState.byItemUid.set("item:test", pending.commandFx);
+		commandState.byItemUid.set(601, pending.commandFx);
 		const game = session;
 		const registry = makeRegistry();
 		const container = document.createElement("div");
@@ -151,7 +151,7 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 				root,
 			});
 		});
-		control?.requestFn("item:test");
+		control?.requestFn(601);
 		await Effect.runPromise(Deferred.await(pending.entered));
 
 		await act(async () => root.unmount());
@@ -168,9 +168,9 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 		const secondSession = await createTestGame();
 		sessions.push(firstSession, secondSession);
 		const first = makePendingCommand();
-		commandState.byItemUid.set("item:a", first.commandFx);
+		commandState.byItemUid.set(602, first.commandFx);
 		const gameA = firstSession;
-		commandState.byItemUid.set("item:b", Effect.succeed("game-b"));
+		commandState.byItemUid.set(603, Effect.succeed("game-b"));
 		const gameB = secondSession;
 		const registry = makeRegistry();
 		const container = document.createElement("div");
@@ -192,7 +192,7 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 		});
 		const retired = control;
 		if (retired === undefined) throw new Error("Missing Game A control.");
-		retired.requestFn("item:a");
+		retired.requestFn(602);
 		await Effect.runPromise(Deferred.await(first.entered));
 
 		await act(async () => {
@@ -206,7 +206,7 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 		expect(first.interruptedFn).not.toHaveBeenCalled();
 		if (control === undefined) throw new Error("Expected Game B spawn control.");
 		expect(control.state.kind).toBe("idle");
-		control.requestFn("item:b");
+		control.requestFn(603);
 		await vi.waitFor(() => {
 			if (control === undefined) throw new Error("Expected Game B spawn control.");
 			expect(control.state.kind).toBe("success");
@@ -218,10 +218,10 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 		expect(first.interruptedFn).not.toHaveBeenCalled();
 		expect(control.state.kind).toBe("success");
 		const lateFn = vi.fn();
-		commandState.byItemUid.set("item:late", Effect.sync(lateFn));
-		await act(async () => retired.requestFn("item:late"));
+		commandState.byItemUid.set(604, Effect.sync(lateFn));
+		await act(async () => retired.requestFn(604));
 		expect(lateFn).not.toHaveBeenCalled();
-		commandState.byItemUid.set("item:a", Effect.void);
+		commandState.byItemUid.set(602, Effect.void);
 		await act(async () =>
 			renderProvider({
 				game: gameA,
@@ -230,7 +230,7 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 				root,
 			}),
 		);
-		await act(async () => control?.requestFn("item:a"));
+		await act(async () => control?.requestFn(602));
 		await vi.waitFor(() => expect(control?.state.kind).toBe("success"));
 		await act(async () => retired.resetFn());
 		expect(control.state.kind).toBe("success");
@@ -247,8 +247,8 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 			if (invocation === 2) yield* Deferred.succeed(bothEntered, undefined);
 			yield* Deferred.await(releaseBoth);
 		});
-		commandState.byItemUid.set("item:first", commandFx);
-		commandState.byItemUid.set("item:second", commandFx);
+		commandState.byItemUid.set(605, commandFx);
+		commandState.byItemUid.set(606, commandFx);
 		const game = session;
 		const registry = makeRegistry();
 		const container = document.createElement("div");
@@ -269,8 +269,8 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 		});
 		if (control === undefined) throw new Error("Expected spawn control.");
 		await act(async () => {
-			control?.requestFn("item:first");
-			control?.requestFn("item:second");
+			control?.requestFn(605);
+			control?.requestFn(606);
 			await Effect.runPromise(Deferred.await(bothEntered));
 		});
 		expect(invocation).toBe(2);
@@ -292,7 +292,7 @@ it("keeps an accepted spawn and its settlement across a same-session metadata wr
 	const release = Effect.runSync(Deferred.make<void>());
 	const interruptedFn = vi.fn();
 	commandState.byItemUid.set(
-		"item:metadata",
+		607,
 		Deferred.succeed(entered, undefined).pipe(
 			Effect.andThen(Deferred.await(release)),
 			Effect.onInterrupt(() => Effect.sync(interruptedFn)),
@@ -317,7 +317,7 @@ it("keeps an accepted spawn and its settlement across a same-session metadata wr
 		}),
 	);
 	await act(async () => {
-		control?.requestFn("item:metadata");
+		control?.requestFn(607);
 		await Effect.runPromise(Deferred.await(entered));
 	});
 	await act(async () =>

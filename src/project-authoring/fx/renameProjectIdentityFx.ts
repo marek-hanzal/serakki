@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 
 export namespace renameProjectIdentityFx {
@@ -21,7 +21,7 @@ export const renameProjectIdentityFx = Effect.fn("renameProjectIdentityFx")(func
 	projectId,
 }: renameProjectIdentityFx.Props) {
 	const newProjectId = yield* Effect.try({
-		try: () => IdSchema.parse(candidate),
+		try: () => OpaqueIdSchema.parse(candidate),
 		catch: (cause) =>
 			new Error("The new Studio project ID is invalid.", {
 				cause,

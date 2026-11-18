@@ -9,13 +9,13 @@ export type GraphDiscoveryOperation = {
 } & (
 	| {
 			readonly kind: "line";
-			readonly lineUid: string;
+			readonly lineUid: number;
 			readonly outcomeForm: OutcomePlanSchema.Type["type"];
-			readonly selfItemUids?: readonly string[];
+			readonly selfItemUids?: readonly number[];
 			readonly runtimeSeconds?: number;
-			readonly visibleConditionUid?: string;
-			readonly runWhileConditionUid?: string;
-			readonly availableConditionUid?: string;
+			readonly visibleConditionUid?: number;
+			readonly runWhileConditionUid?: number;
+			readonly availableConditionUid?: number;
 	  }
 	| {
 			readonly kind: "interaction";
@@ -25,22 +25,22 @@ export type GraphDiscoveryOperation = {
 			readonly ownership: "source" | "receiver";
 			readonly selectorType: "item" | "group" | "any";
 			readonly target?: string;
-			readonly targetGroupUid?: string;
+			readonly targetGroupUid?: number;
 	  }
 	| {
 			readonly kind: "interaction-branch";
 			readonly on: InteractionSchema.Type["on"];
 			readonly outcomeForm: OutcomePlanSchema.Type["type"];
-			readonly interactionUid: string;
+			readonly interactionUid: number;
 			readonly interactionBranch: "dragged" | "target";
-			readonly availableConditionUid?: string;
-			readonly selfItemUids: readonly string[];
+			readonly availableConditionUid?: number;
+			readonly selfItemUids: readonly number[];
 	  }
 	| {
 			readonly kind: "interval";
-			readonly intervalUid: string;
+			readonly intervalUid: number;
 			readonly intervalSeconds: number;
 			readonly outcomeForm: OutcomePlanSchema.Type["type"];
-			readonly availableConditionUid?: string;
+			readonly availableConditionUid?: number;
 	  }
 );

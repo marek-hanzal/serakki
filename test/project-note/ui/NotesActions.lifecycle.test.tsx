@@ -17,10 +17,10 @@ const readFn = () => {
 const runFn = vi.fn<useProjectNotes.Output["runFn"]>(async () => undefined);
 const note: NoteSchema.Type = {
 	projectId: "view-a",
-	noteId: "note-one",
+	noteId: 20001,
 	content: "Canonical",
 	itemUids: [
-		"water",
+		101,
 	],
 	resourceUids: [],
 	createdAtMs: 1,
@@ -35,7 +35,7 @@ const Probe = () => {
 		},
 		{
 			...note,
-			noteId: "note-two",
+			noteId: 20002,
 			content: "Second canonical",
 			projectId: project.projectId,
 		},
@@ -50,9 +50,9 @@ const Probe = () => {
 			readFn: async () => notes,
 		},
 		notes,
-		requiredCurrentItemUid: "water",
+		requiredCurrentItemUid: 101,
 		defaultItemUids: [
-			"water",
+			101,
 		],
 		defaultResourceUids: [],
 	});
@@ -60,7 +60,7 @@ const Probe = () => {
 };
 const mountFn = async () => {
 	fixture = await createFixtureFn({
-		initialPath: "/desktop/studio/view-a/items/water/detail/notes",
+		initialPath: "/desktop/studio/view-a/items/101/detail/notes",
 		detailViewFn: () => <Probe />,
 	});
 	return {
@@ -92,7 +92,7 @@ it("blocks retained Notes create during Exit, while the Exit-owned Save still pe
 		action: "create",
 		content: "Composer draft",
 		itemUids: [
-			"water",
+			101,
 		],
 		resourceUids: [],
 	});
@@ -169,7 +169,7 @@ it("does not let edit A callbacks borrow the reopened edit B draft session", asy
 	await mountFn();
 	const second = {
 		...note,
-		noteId: "note-two",
+		noteId: 20002,
 		content: "Second canonical",
 	};
 	await act(async () => readFn().startEditFn(note));

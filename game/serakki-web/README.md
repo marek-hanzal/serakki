@@ -17,6 +17,8 @@ website's role names (`hero`, `marek`, `animal`, `animal-corrupted`, `world-*`
 and `agent-gear`). The website reads the source sidecars whose titles are also
 retained in Serapack resource metadata. Missing or duplicate required titles
 stop the build; unused Images are allowed. UIDs remain resource identities.
+The remaining decorative references bind the exact resource Titles `Healing Kit`,
+`Flint And Steel`, `Firewood` and `Burning Campfire` through that same admission.
 Rendition sizing belongs to the website.
 The gallery consumes compiled Item titles, the Artwork selected by each Item's Material, and authored scale.
 
@@ -38,10 +40,11 @@ The website selects exactly one Space definition with each title:
   dollar banknote. It retires old jobs and materials and stops further production.
   The valley uses painted clouds and a softly blue, starry night. Opening the mines moves the clock to dusk,
   minting the first coin reaches night, and completing the trade brings back morning.
-- `line`: the production Space definition. Place Item UID `line` exactly once alongside
-  its supplies. That Item owns the real production Lines; successful job start
-  for Production Line UID `11eaf4bb-8ce1-47b1-8a21-96759a429933` triggers the healthy bear. Display titles remain
-  player-facing copy and do not identify the production root or event.
+- `line`: the production Space definition. Place the unique Item titled `Healing workshop`
+  exactly once alongside its supplies. Give it exactly one Production Line titled
+  `Cure the bear`; successful start of that exact bound Line triggers the healthy bear.
+  Build admission resolves these site-only title roles to the project's numeric UIDs.
+  Gameplay and frame events use those exact UIDs, never display titles.
 
 The two opening demos use 3 × 3 Boards in square frames. Each Space owns its
 own single-phase Atmosphere, Emberlight for the campfire and Sage Daylight for the pillow.

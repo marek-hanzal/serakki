@@ -153,14 +153,14 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 												title={match(props)
 													.with(
 														{
-															requiredCurrentResourceUid: P.string,
+															requiredCurrentResourceUid: P.number,
 															resourceType: "image",
 														},
 														() => "No notes for this Image yet",
 													)
 													.with(
 														{
-															requiredCurrentResourceUid: P.string,
+															requiredCurrentResourceUid: P.number,
 														},
 														() => "No notes for this Artwork yet",
 													)

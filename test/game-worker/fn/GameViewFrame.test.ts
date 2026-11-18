@@ -11,8 +11,8 @@ import {
 
 const boardFn = (count: number): GameViewSchema.Board => ({
 	boardEpoch: 1,
-	space: "space",
-	spaceUid: "space",
+	space: 1,
+	spaceUid: 21,
 	navigationNotice: null,
 	environment: {
 		atmosphereUid: null,
@@ -22,13 +22,13 @@ const boardFn = (count: number): GameViewSchema.Board => ({
 			length: count,
 		},
 		(_, index) => ({
-			id: `actor:${index}`,
-			itemUid: "item",
+			id: index + 1,
+			itemUid: 11,
 			position: {
 				x: index,
 				y: 0,
 			},
-			materialUid: "art",
+			materialUid: 61,
 			running: false,
 			shortcutAvailable: false,
 		}),
@@ -42,7 +42,7 @@ const baseFn = (count = 1000): GameWorkerClient.View => ({
 	simulationStep: 10,
 	view: {
 		board: boardFn(count),
-		detail: createDetailProjectionFn("item", "actor:0"),
+		detail: createDetailProjectionFn(11, 1),
 		interaction: null,
 		hints: [],
 	},
@@ -72,9 +72,9 @@ it("coalesces a large skipped interval into only changed identities and preserve
 		board: {
 			...board,
 			actors: board.actors
-				.filter((actor) => actor.id !== "actor:0")
+				.filter((actor) => actor.id !== 1)
 				.map((actor) =>
-					actor.id === "actor:1"
+					actor.id === 2
 						? {
 								...actor,
 								running: true,
@@ -88,10 +88,10 @@ it("coalesces a large skipped interval into only changed identities and preserve
 	if (frame.mode !== "update" || frame.board?.kind !== "patch")
 		throw new Error("Expected a patch.");
 	expect(frame.board.actors?.remove).toEqual([
-		"actor:0",
+		1,
 	]);
 	expect(frame.board.actors?.upsert.map((actor) => actor.id)).toEqual([
-		"actor:1",
+		2,
 	]);
 	expect(frame.detail).toBeUndefined();
 	expect(frame.board.environment).toBeUndefined();

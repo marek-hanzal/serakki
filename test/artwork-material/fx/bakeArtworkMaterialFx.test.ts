@@ -5,8 +5,20 @@ import { bakeArtworkMaterialFx } from "~/artwork-material/fx/bakeArtworkMaterial
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
+const Uids = {
+	baked: 6001,
+	base: 6002,
+	normal: 6003,
+	roughness: 6004,
+	metallic: 6005,
+	glow: 6006,
+	offset: 6007,
+	mask: 6008,
+	thickness: 6009,
+	wax: 6010,
+};
 
-const runBake = (material: MaterialSchema.Type, sources: ReadonlyMap<string, Uint8Array>) =>
+const runBake = (material: MaterialSchema.Type, sources: ReadonlyMap<number, Uint8Array>) =>
 	Effect.runPromise(
 		Effect.scoped(
 			withNodeImageProcessingFx(
@@ -87,22 +99,22 @@ it("bakes exact prepared AVIFs, scalar channels, alpha geometry and weak indepen
 		],
 	});
 	const material: MaterialSchema.Type = {
-		...createTestMaterial("baked", "base"),
+		...createTestMaterial(Uids.baked, Uids.base),
 		normal: {
-			artworkUid: "normal",
+			artworkUid: Uids.normal,
 			strength: 1,
 			influence: 1,
 		},
 		roughness: {
-			artworkUid: "roughness",
+			artworkUid: Uids.roughness,
 			factor: 0.65,
 		},
 		metallic: {
-			artworkUid: "metallic",
+			artworkUid: Uids.metallic,
 			factor: 0.5,
 		},
 		emissive: {
-			artworkUid: "glow",
+			artworkUid: Uids.glow,
 			color: "#FFFFFF",
 			intensity: 1,
 			bloom: {
@@ -112,7 +124,7 @@ it("bakes exact prepared AVIFs, scalar channels, alpha geometry and weak indepen
 		},
 		glow: {
 			scale: 1,
-			artworkUid: "glow",
+			artworkUid: Uids.glow,
 			color: "#FFFFFF",
 			intensity: 1,
 			offset: {
@@ -127,23 +139,23 @@ it("bakes exact prepared AVIFs, scalar channels, alpha geometry and weak indepen
 	};
 	const sources = new Map([
 		[
-			"base",
+			Uids.base,
 			source,
 		],
 		[
-			"normal",
+			Uids.normal,
 			normal,
 		],
 		[
-			"roughness",
+			Uids.roughness,
 			roughness,
 		],
 		[
-			"metallic",
+			Uids.metallic,
 			metallic,
 		],
 		[
-			"glow",
+			Uids.glow,
 			glow,
 		],
 	]);
@@ -217,10 +229,10 @@ it("bakes visible alpha bounds in both axes for placement without runtime scanni
 		pixels,
 	});
 	const bake = await runBake(
-		createTestMaterial("offset", "base"),
+		createTestMaterial(Uids.offset, Uids.base),
 		new Map([
 			[
-				"base",
+				Uids.base,
 				source,
 			],
 		]),
@@ -272,26 +284,26 @@ it("bakes diffusion across thin and thick wax without lighting an opaque neighbo
 	]);
 	const sources = new Map([
 		[
-			"base",
+			Uids.base,
 			base,
 		],
 		[
-			"mask",
+			Uids.mask,
 			mask,
 		],
 		[
-			"thickness",
+			Uids.thickness,
 			thickness,
 		],
 	]);
 	const translucency = {
-		artworkUid: "mask",
-		thicknessArtworkUid: "thickness",
+		artworkUid: Uids.mask,
+		thicknessArtworkUid: Uids.thickness,
 		strength: 1,
 		density: 2,
 		radius: 0.1,
 	};
-	const material = createTestMaterial("wax", "base");
+	const material = createTestMaterial(Uids.wax, Uids.base);
 	const [sharp, soft] = await Promise.all([
 		runBake(
 			{

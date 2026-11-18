@@ -1,10 +1,14 @@
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestPayload,
+	StudioTestUids as U,
+} from "~test/project-authoring/support/studioTestPayload";
 
 it("guards both memory write paths and dimension edits without blocking unrelated pre-existing invalid origins", async () => {
 	const repository = await Effect.runPromise(
@@ -13,10 +17,10 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 		}),
 	);
 	const positioned = ItemSchema.parse({
-		...studioTestPayload.config.items.water,
+		...studioTestPayload.config.items[U.water],
 		interval: [
 			{
-				uid: "interval",
+				uid: 2001,
 				intervalMs: 100,
 				...OutcomePlanSchema.parse({
 					type: "roll-set",
@@ -30,14 +34,14 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 										{
 											subject: "item" as const,
 											type: "item",
-											itemUid: "water",
+											itemUid: U.water,
 											quantity: {
 												min: 1,
 												max: 1,
 											},
 											target: {
 												type: "position",
-												spaceUid: "initial",
+												spaceUid: U.initial,
 												x: 1,
 												y: 1,
 											},
@@ -56,10 +60,17 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 	if (interval === undefined) throw new Error("Missing timer pool");
 	const unfinished = ItemSchema.parse({
 		...positioned,
-		uid: "unfinished",
+		uid: 2002,
+		...timeConditions({
+			daytime: 2004,
+			daytimeRuleSet: 2005,
+			nighttime: 2006,
+			nighttimeRuleSet: 2007,
+		}),
 		interval: [
 			{
 				...interval,
+				uid: 2003,
 			},
 		],
 	});
@@ -73,11 +84,11 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 			config: {
 				...studioTestPayload.config,
 				items: {
-					water: {
+					[U.water]: {
 						...positioned,
 						interval: undefined,
 					},
-					unfinished,
+					[2002]: unfinished,
 				},
 				spaces: [
 					{
@@ -101,8 +112,8 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 			config: {
 				...serializeGameConfigFn(project.config),
 				items: {
-					water: positioned,
-					unfinished,
+					[U.water]: positioned,
+					[2002]: unfinished,
 				},
 			},
 		}),
@@ -115,12 +126,12 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 			projectId: project.projectId,
 			expectedRevision: project.revision,
 			item: {
-				...studioTestPayload.config.items.water!,
+				...studioTestPayload.config.items[U.water]!,
 				title: "Edited water",
 			},
 		}),
 	);
-	expect(unrelated.config.itemById.get("unfinished")).toEqual(unfinished);
+	expect(unrelated.config.itemById.get(2002)).toEqual(unfinished);
 	const admitted = await Effect.runPromise(
 		repository.replaceConfigFx({
 			projectId: project.projectId,
@@ -129,8 +140,8 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 				...serializeGameConfigFn(unrelated.config),
 				spaces: studioTestPayload.config.spaces,
 				items: {
-					water: positioned,
-					unfinished,
+					[U.water]: positioned,
+					[2002]: unfinished,
 				},
 			},
 		}),
@@ -142,7 +153,7 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 				expectedRevision: admitted.revision,
 				config: {
 					...serializeGameConfigFn(admitted.config),
-					spaces: project.config.spaces,
+					spaces: serializeGameConfigFn(project.config).spaces,
 				},
 			}),
 		),

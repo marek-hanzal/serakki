@@ -25,7 +25,7 @@ it.each([
 				blocker === "unavailable"
 					? {
 							hint: "Find the missing flag first.",
-							conditionUid: "hint",
+							conditionUid: 601,
 						}
 					: undefined,
 		};
@@ -66,7 +66,7 @@ it("rejects a retained Action start after a projected Job appears before React p
 		f.publishDetailFn({
 			...f.readDetailFn(),
 			activeJob: {
-				jobId: "job:new",
+				jobId: 9102,
 				remainingMs: 800,
 				durationMs: 1000,
 			},
@@ -95,8 +95,8 @@ it.each([
 		};
 		const f = await setup({
 			detail: {
-				...createDetailProjectionFn("owner", "owner:1"),
-				materialUid: "asset-water",
+				...createDetailProjectionFn(101, 9002),
+				materialUid: 61,
 				canMake: true,
 				lines: [
 					ready,
@@ -135,7 +135,7 @@ it("rejects Stop for a replaced Job or Board before React removes the still conn
 		},
 		work: {
 			status: "running" as const,
-			jobId: "job:old",
+			jobId: 9101,
 			durationMs: 1000,
 			remainingMs: 800,
 		},
@@ -146,8 +146,8 @@ it("rejects Stop for a replaced Job or Board before React removes the still conn
 	] as const) {
 		const f = await setup({
 			detail: {
-				...createDetailProjectionFn("owner", "owner:1"),
-				materialUid: "asset-water",
+				...createDetailProjectionFn(101, 9002),
+				materialUid: 61,
 				canMake: true,
 				lines: [
 					running,
@@ -170,7 +170,7 @@ it("rejects Stop for a replaced Job or Board before React removes the still conn
 							...running,
 							work: {
 								...running.work,
-								jobId: "job:new",
+								jobId: 9102,
 							},
 						},
 					],
@@ -192,15 +192,15 @@ it("keeps accepted Stop available when a new start is not ready", async () => {
 		},
 		work: {
 			status: "running" as const,
-			jobId: "job:accepted",
+			jobId: 9103,
 			durationMs: 1000,
 			remainingMs: 800,
 		},
 	};
 	const f = await setup({
 		detail: {
-			...createDetailProjectionFn("owner", "owner:1"),
-			materialUid: "asset-water",
+			...createDetailProjectionFn(101, 9002),
+			materialUid: 61,
 			canMake: true,
 			lines: [
 				running,
@@ -220,18 +220,18 @@ it("keeps accepted Stop available when a new start is not ready", async () => {
 					kind: "detail",
 					watchId: 1,
 				},
-				ownerItemId: "owner:1",
+				ownerItemId: 9002,
 				ownerIdentity: {
-					itemUid: "owner",
+					itemUid: 101,
 					location: {
-						space: "space",
+						space: 9001,
 						position: {
 							x: 0,
 							y: 0,
 						},
 					},
 				},
-				jobId: "job:accepted",
+				jobId: 9103,
 			},
 		},
 	]);
@@ -244,7 +244,7 @@ it("opens an Item Detail observation without submitting its authored Action trig
 	await f.renderFn();
 	expect(f.game.observeDetailFn).toHaveBeenCalledExactlyOnceWith({
 		kind: "instance",
-		itemId: "owner:1",
+		itemId: 9002,
 	});
 	expect(f.requestFn).not.toHaveBeenCalled();
 });

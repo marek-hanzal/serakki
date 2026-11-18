@@ -1,6 +1,5 @@
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
-import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -9,18 +8,21 @@ import { createItemAuthoringValidatorFn } from "~/item-authoring/fn/createItemAu
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	studioTestPayload,
+	StudioTestUids as U,
+} from "~test/project-authoring/support/studioTestPayload";
 
 it("guards exact Order Production ownership across Item and Receive Self writes without publishing failed edits", async () => {
 	const source = structuredClone(studioTestPayload.config);
 	const target = {
 		type: "query",
-		itemUid: "bakery",
+		itemUid: 2001,
 		distance: "near-close",
 	} as const;
 	const orderLine = ProductionLineSchema.parse({
 		runtimeMs: 0,
-		uid: "order",
+		uid: 2004,
 		title: "Order",
 		input: [],
 		outcome: {
@@ -36,7 +38,7 @@ it("guards exact Order Production ownership across Item and Receive Self writes 
 								{
 									type: "order",
 									target,
-									productionUid: "slow",
+									productionUid: 2002,
 								},
 							],
 						},
@@ -46,13 +48,16 @@ it("guards exact Order Production ownership across Item and Receive Self writes 
 		},
 	});
 	const interactionLine = structuredClone(orderLine);
-	interactionLine.uid = "interaction-order";
-	readOutcomeRollsFn(readOutcomeSetsFn(interactionLine.outcome!)[0]!)[0]!.outcome[0] = {
+	interactionLine.uid = 2005;
+	const interactionSet =
+		interactionLine.outcome?.type === "roll-set" ? interactionLine.outcome.sets[0] : undefined;
+	if (interactionSet?.type !== "roll") throw new Error("Missing interaction roll");
+	interactionSet.roll[0]!.outcome[0] = {
 		type: "order",
 		target: {
 			type: "self",
 		},
-		productionUid: "slow",
+		productionUid: 2002,
 	};
 	const recipe = ProductionLineSchema.parse({
 		outcome: {
@@ -60,40 +65,46 @@ it("guards exact Order Production ownership across Item and Receive Self writes 
 			outcome: [],
 		},
 		runtimeMs: 0,
-		uid: "recipe",
+		uid: 2006,
 		title: "Bake",
 		input: [],
 	});
 	const config = GameConfigSchema.parse({
 		...source,
 		items: {
-			water: {
-				...source.items.water,
+			[U.water]: {
+				...source.items[U.water],
 
 				production: {
 					lines: [
 						{
 							...orderLine,
-							uid: "order",
+							uid: 2004,
 							runtimeMs: 0,
 						},
 					],
 				},
 				interactions: [
 					{
-						uid: "interaction",
+						uid: 2007,
 						on: "receive",
 						selector: {
 							type: "item",
-							itemUid: "bakery",
+							itemUid: 2001,
 						},
 						dragged: InteractionBranchSchema.parse(interactionLine.outcome),
 					},
 				],
 			},
-			bakery: {
-				...source.items.water,
-				uid: "bakery",
+			[2001]: {
+				...source.items[U.water],
+				uid: 2001,
+				...timeConditions({
+					daytime: 2010,
+					daytimeRuleSet: 2011,
+					nighttime: 2012,
+					nighttimeRuleSet: 2013,
+				}),
 				title: "Bakery",
 
 				production: {
@@ -102,7 +113,7 @@ it("guards exact Order Production ownership across Item and Receive Self writes 
 						500,
 					].map((runtimeMs) => ({
 						...recipe,
-						uid: runtimeMs === 100 ? "fast" : "slow",
+						uid: runtimeMs === 100 ? 2003 : 2002,
 						runtimeMs,
 					})),
 				},
@@ -125,7 +136,7 @@ it("guards exact Order Production ownership across Item and Receive Self writes 
 		}),
 	);
 	const polymorphic = serializeGameConfigFn(saved.config);
-	polymorphic.items.water!.interactions![0]!.selector = {
+	polymorphic.items[U.water]!.interactions![0]!.selector = {
 		type: "any",
 	};
 	await expect(
@@ -138,12 +149,12 @@ it("guards exact Order Production ownership across Item and Receive Self writes 
 		),
 	).rejects.toThrow("productionUid");
 	expect(await Effect.runPromise(repository.readProjectFx(saved.projectId))).toEqual(saved);
-	const bakery = saved.config.itemById.get("bakery")!;
+	const bakery = saved.config.itemById.get(2001)!;
 	const removedUse = {
 		...bakery,
 		production: {
 			...bakery.production!,
-			lines: bakery.production!.lines.filter(({ uid }) => uid !== "slow"),
+			lines: bakery.production!.lines.filter(({ uid }) => uid !== 2002),
 		},
 	};
 	const issue = createItemAuthoringValidatorFn(saved.config)(removedUse);
@@ -153,7 +164,7 @@ it("guards exact Order Production ownership across Item and Receive Self writes 
 				path: [
 					"production",
 				],
-				message: expect.stringContaining('["items","water","production","lines",0,'),
+				message: expect.stringContaining('["items","101","production","lines",0,'),
 			}),
 		]),
 	);
@@ -169,7 +180,7 @@ it("guards exact Order Production ownership across Item and Receive Self writes 
 	expect(
 		readDeleteBlockersFn({
 			config: saved.config,
-			itemUid: "bakery",
+			itemUid: 2001,
 		}),
 	).toEqual(
 		expect.arrayContaining([
@@ -177,7 +188,7 @@ it("guards exact Order Production ownership across Item and Receive Self writes 
 				forceDeletable: false,
 				path: [
 					"items",
-					"water",
+					String(U.water),
 					"production",
 					"lines",
 					0,
@@ -199,20 +210,21 @@ it("guards exact Order Production ownership across Item and Receive Self writes 
 			repository.deleteItemFx({
 				projectId: saved.projectId,
 				expectedRevision: saved.revision,
-				itemUid: "bakery",
+				itemUid: 2001,
 				force: true,
 			}),
 		),
 	).rejects.toThrow();
 	const invalid = serializeGameConfigFn(saved.config);
-	readOutcomeRollsFn(
-		readOutcomeSetsFn(invalid.items.water.interactions![0].dragged)[0]!,
-	)[0]!.outcome[0] = {
+	const invalidBranch = invalid.items[U.water].interactions![0].dragged;
+	const invalidSet = invalidBranch?.type === "roll-set" ? invalidBranch.sets[0] : undefined;
+	if (invalidSet?.type !== "roll") throw new Error("Missing invalid interaction roll");
+	invalidSet.roll[0]!.outcome[0] = {
 		type: "order",
 		target: {
 			type: "self",
 		},
-		productionUid: "order",
+		productionUid: 2004,
 	};
 	await expect(
 		Effect.runPromise(
@@ -232,14 +244,12 @@ it("guards exact Order Production ownership across Item and Receive Self writes 
 				...bakery,
 				production: {
 					...bakery.production!,
-					lines: bakery.production!.lines.filter(({ uid }) => uid === "slow"),
+					lines: bakery.production!.lines.filter(({ uid }) => uid === 2002),
 				},
 			},
 		}),
 	);
-	expect(retained.config.itemById.get("bakery")?.production?.lines.map(({ uid }) => uid)).toEqual(
-		[
-			"slow",
-		],
-	);
+	expect(retained.config.itemById.get(2001)?.production?.lines.map(({ uid }) => uid)).toEqual([
+		2002,
+	]);
 });

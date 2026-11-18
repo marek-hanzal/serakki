@@ -1,177 +1,116 @@
-import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
-import { Effect, Result, Random } from "effect";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-
-import { useGameFx } from "~test/support/useGameFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
+import { createPlacementFixtureFx } from "../support/createPlacementFixtureFx";
 import {
+	PlacementTestUids as U,
 	boardLocation,
 	configuredDrop,
-	placementTestConfig,
-} from "~test/item-placement/support/placementTestConfig";
-import { placeDropForTestFx } from "~test/item-placement/support/placeDropForTestFx";
+} from "../support/placementTestConfig";
 
-const requirePlacement = <Value>(value: Value | undefined): Value => {
-	expect(value).toBeDefined();
-	if (value === undefined) {
-		throw new Error("Expected configured drop to be placed.");
-	}
-
-	return value;
-};
-
-describe("drop placement transition", () => {
-	it("does not consume randomness for configured-origin drop placement", () => {
-		const nextRandom = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: "runtime:origin",
-					itemUid: "origin",
-					location: boardLocation(0),
-				});
-				yield* placeDropForTestFx({
-					drop: configuredDrop({
-						itemId: "board-only",
-						placement: "drop",
-						quantity: 1,
-					}),
-					originItemId: "runtime:origin",
-				});
-				return yield* Random.next;
-			}).pipe(
-				Effect.provideServiceEffect(
-					Random.Random,
-					makeFixedRandomFx([
-						0.75,
-						0.25,
-					]),
-				),
-				useGameFx({
-					config: placementTestConfig,
-				}),
-			),
-		);
-
-		expect(nextRandom).toBe(0.75);
-	});
-
-	it("uses a fresh random board origin for every quantity unit in a ranged drop", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: "runtime:origin",
-					itemUid: "origin",
-					location: boardLocation(0),
-				});
-				const placement = yield* placeDropForTestFx({
-					drop: {
-						...configuredDrop({
-							itemId: "board-only",
-							placement: "random",
-							quantity: 2,
-						}),
-						quantity: {
-							min: 2,
-							max: 3,
-						},
-					},
-					originItemId: "runtime:origin",
-				});
-				const nextRandom = yield* Random.next;
-
-				return {
-					nextRandom,
-					placement,
-				};
-			}).pipe(
-				Effect.provideServiceEffect(
-					Random.Random,
-					makeFixedRandomFx([
-						0,
-						0.75,
-						0.25,
-						0.5,
-					]),
-				),
-				useGameFx({
-					config: placementTestConfig,
-				}),
-			),
-		);
-
-		const placement = requirePlacement(result.placement);
-
-		expect(placement.placement.spawn).toEqual([
-			expect.objectContaining({
-				location: boardLocation(3),
-			}),
-			expect.objectContaining({
-				location: boardLocation(1),
-			}),
-		]);
-		expect(result.nextRandom).toBe(0.5);
-	});
-
-	it("serializes concurrent drops competing for the last board cell", async () => {
-		const result = await Effect.runPromise(
-			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: "runtime:origin",
-					itemUid: "origin",
-					location: boardLocation(0),
-				});
-				for (const x of [
-					2,
-					3,
-				]) {
-					yield* spawnItemFx({
-						id: `runtime:blocker:${x}`,
-						itemUid: "blocker",
-						location: boardLocation(x),
+describe("C++ drop placement transition", () => {
+	it("does not consume randomness for configured-origin drop placement", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createPlacementFixtureFx({
+						outcome: [
+							configuredDrop({
+								itemUid: U.boardOnly,
+								placement: "drop",
+								quantity: 1,
+							}),
+						],
 					});
-				}
-				const drop = configuredDrop({
-					itemId: "board-only",
-					placement: "drop",
-					quantity: 1,
-				});
-				const attempts = yield* Effect.all(
-					[
-						Effect.result(
-							placeDropForTestFx({
-								drop,
-								originItemId: "runtime:origin",
-							}),
-						),
-						Effect.result(
-							placeDropForTestFx({
-								drop,
-								originItemId: "runtime:origin",
-							}),
-						),
-					],
-					{
-						concurrency: "unbounded",
-					},
-				);
-				const runtime = yield* readRuntimeFx();
-
-				return {
-					attempts,
-					runtime,
-				};
-			}).pipe(
-				useGameFx({
-					config: placementTestConfig,
+					fixture.spawnFn(U.origin, 0);
+					const before = fixture.readCheckpointFn();
+					expect(fixture.stepFn().outcome.kind).toBe("ok");
+					const after = fixture.readCheckpointFn();
+					expect(after.random).toEqual(before.random);
+					expect(after.identityCursor).toBe(before.identityCursor + 2);
 				}),
 			),
 		);
-
-		expect(result.attempts.filter(Result.isSuccess)).toHaveLength(1);
-		expect(result.attempts.filter(Result.isFailure)).toHaveLength(1);
-		expect(result.runtime.items.filter((item) => item.item.uid === "board-only")).toHaveLength(
-			1,
+	});
+	it("uses a fresh random board origin for every quantity unit in a ranged drop", async () => {
+		const runFn = () =>
+			Effect.scoped(
+				Effect.gen(function* () {
+					const setup = yield* createPlacementFixtureFx({
+						outcome: [
+							{
+								...configuredDrop({
+									itemUid: U.boardOnly,
+									placement: "random",
+									quantity: 2,
+								}),
+								quantity: {
+									min: 2,
+									max: 3,
+								},
+							},
+						],
+					});
+					const origin = setup.spawnFn(U.origin, 0),
+						checkpoint = setup.readCheckpointFn();
+					checkpoint.random = [
+						0,
+						1,
+						0x90001,
+						0x40200,
+					];
+					const fixture = yield* createPlacementFixtureFx({
+						config: serializeGameConfigFn(setup.config),
+						checkpoint,
+					});
+					expect(fixture.stepFn().outcome.kind).toBe("ok");
+					const after = fixture.readCheckpointFn();
+					expect(
+						after.state.items
+							.filter(({ itemUid }) => itemUid === U.boardOnly)
+							.map(({ location }) => location),
+					).toEqual([
+						boardLocation(3, origin.location.space),
+						boardLocation(1, origin.location.space),
+					]);
+					expect(after.random).toEqual([
+						3898149633,
+						840174081,
+						974129665,
+						537396802,
+					]);
+					expect(after.identityCursor).toBe(checkpoint.identityCursor + 4);
+					return after;
+				}),
+			);
+		expect(await Effect.runPromise(runFn())).toEqual(await Effect.runPromise(runFn()));
+	});
+	it("serializes two due drops competing for the last board cell", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createPlacementFixtureFx({
+						outcome: [
+							configuredDrop({
+								itemUid: U.boardOnly,
+								placement: "drop",
+								quantity: 1,
+							}),
+						],
+					});
+					fixture.spawnFn(U.origin, 0);
+					fixture.spawnFn(U.origin, 2);
+					fixture.spawnFn(U.blocker, 3);
+					const before = fixture.readCheckpointFn();
+					expect(fixture.stepFn().outcome.kind).toBe("ok");
+					const after = fixture.readCheckpointFn();
+					expect(
+						after.state.items.filter(({ itemUid }) => itemUid === U.boardOnly),
+					).toHaveLength(1);
+					expect(after.random).toEqual(before.random);
+					expect(after.identityCursor).toBe(before.identityCursor + 2);
+				}),
+			),
 		);
 	});
 });

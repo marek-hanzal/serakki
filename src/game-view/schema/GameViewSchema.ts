@@ -1,3 +1,4 @@
+import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
@@ -10,7 +11,7 @@ import { CounterNumberSchema } from "~/counter/schema/CounterNumberSchema";
 
 const actorSchema = z
 	.object({
-		id: IdSchema,
+		id: RuntimeIdSchema,
 		itemUid: IdSchema,
 		position: PositionSchema,
 		materialUid: IdSchema,
@@ -55,7 +56,7 @@ const navigationNoticeSchema = z.discriminatedUnion("reason", [
 const boardSchema = z
 	.object({
 		boardEpoch: NonNegativeIntegerSchema,
-		space: IdSchema,
+		space: RuntimeIdSchema,
 		spaceUid: IdSchema,
 		navigationNotice: navigationNoticeSchema.nullable(),
 		actors: z.array(actorSchema),
@@ -74,7 +75,7 @@ const detailTargetSchema = z.discriminatedUnion("kind", [
 	z
 		.object({
 			kind: z.literal("live"),
-			itemId: IdSchema,
+			itemId: RuntimeIdSchema,
 			itemUid: IdSchema,
 			location: BoardLocationSchema,
 		})
@@ -82,7 +83,7 @@ const detailTargetSchema = z.discriminatedUnion("kind", [
 	z
 		.object({
 			kind: z.literal("removed"),
-			itemId: IdSchema,
+			itemId: RuntimeIdSchema,
 			itemUid: IdSchema,
 			removedAtSequence: NonNegativeIntegerSchema,
 		})
@@ -125,7 +126,7 @@ const lineSchema = z
 		work: z
 			.object({
 				status: workStatusSchema,
-				jobId: IdSchema.optional(),
+				jobId: RuntimeIdSchema.optional(),
 				remainingMs: TimeSchema.optional(),
 				durationMs: TimeSchema.optional(),
 			})
@@ -151,7 +152,7 @@ const detailSchema = z
 		),
 		activeJob: z
 			.object({
-				jobId: IdSchema,
+				jobId: RuntimeIdSchema,
 				remainingMs: TimeSchema,
 				durationMs: TimeSchema,
 			})
@@ -168,7 +169,7 @@ const interactionSchema = z.discriminatedUnion("state", [
 		.object({
 			interactionId: NonNegativeIntegerSchema,
 			state: z.literal("active"),
-			sourceItemId: IdSchema,
+			sourceItemId: RuntimeIdSchema,
 			targetRevision: NonNegativeIntegerSchema,
 			preview: z
 				.object({
@@ -179,7 +180,7 @@ const interactionSchema = z.discriminatedUnion("state", [
 			assistance: z
 				.object({
 					enabled: z.boolean(),
-					candidateItemIds: z.array(IdSchema),
+					candidateItemIds: z.array(RuntimeIdSchema),
 				})
 				.strict(),
 		})
@@ -204,14 +205,14 @@ const appearanceSchema = z
 	.strict();
 const hintFields = {
 	sequence: NonNegativeIntegerSchema,
-	space: IdSchema,
+	space: RuntimeIdSchema,
 };
 const hintSchema = z.discriminatedUnion("kind", [
 	z
 		.object({
 			...hintFields,
 			kind: z.literal("production-started"),
-			ownerItemId: IdSchema,
+			ownerItemId: RuntimeIdSchema,
 			productionUid: IdSchema,
 		})
 		.strict(),
@@ -219,8 +220,8 @@ const hintSchema = z.discriminatedUnion("kind", [
 		.object({
 			...hintFields,
 			kind: z.literal("material-consumed"),
-			sourceItemId: IdSchema,
-			ownerItemId: IdSchema,
+			sourceItemId: RuntimeIdSchema,
+			ownerItemId: RuntimeIdSchema,
 		})
 		.strict(),
 	z
@@ -229,14 +230,14 @@ const hintSchema = z.discriminatedUnion("kind", [
 			kind: z.literal("move-contact"),
 			source: z
 				.object({
-					itemId: IdSchema,
+					itemId: RuntimeIdSchema,
 					appearance: appearanceSchema,
 					location: BoardLocationSchema,
 				})
 				.strict(),
 			target: z
 				.object({
-					itemId: IdSchema,
+					itemId: RuntimeIdSchema,
 					appearance: appearanceSchema,
 					location: BoardLocationSchema,
 				})
@@ -249,14 +250,14 @@ const hintSchema = z.discriminatedUnion("kind", [
 			kind: z.literal("placement-origin"),
 			item: z
 				.object({
-					itemId: IdSchema,
+					itemId: RuntimeIdSchema,
 					appearance: appearanceSchema,
 					location: BoardLocationSchema,
 				})
 				.strict(),
 			origin: z
 				.object({
-					itemId: IdSchema,
+					itemId: RuntimeIdSchema,
 					location: BoardLocationSchema,
 				})
 				.strict()

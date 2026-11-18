@@ -1,5 +1,5 @@
 import { Result } from "effect";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 
 /** Decodes the reserved route segment before a loader or draft owner receives its identity. */
 export const decodeRouteIdFn = (segment: string): Result.Result<string, string> => {
@@ -11,6 +11,6 @@ export const decodeRouteIdFn = (segment: string): Result.Result<string, string> 
 			return Result.fail("Invalid route identity.");
 		}
 	}
-	const parsed = IdSchema.safeParse(value);
+	const parsed = OpaqueIdSchema.safeParse(value);
 	return parsed.success ? Result.succeed(parsed.data) : Result.fail("Invalid route identity.");
 };
