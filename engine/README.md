@@ -9,25 +9,28 @@ copies, reference binaries and completed experiment archives are not retained.
 
 ## Local build
 
-Run within this directory on macOS arm64 with Xcode Command Line Tools, mise
-and ripgrep. [`mise.toml`](mise.toml) pins Argc, Node for build verification and
-LLVM. The core build uses no npm install.
+Run within this directory on macOS arm64 with Xcode Command Line Tools and mise.
+[`mise.toml`](mise.toml) pins xmake. Xmake's built-in Xcode toolchain uses the
+selected Apple compiler, SDK and C++ runtime together, targeting macOS 14 or
+later. The engine builds independently of the other repository modules and
+needs no npm installation.
 
 ```bash
 mise trust
-mise install argc
-argc setup
-argc test
-argc test --sanitize
+mise install github:xmake-io/xmake
+mise run build
+mise run test
+mise run test-sanitize
 ```
 
-The repository dispatcher exposes the same commands as `argc engine setup`
-and `argc engine test`. Setup verifies the official Boost archive in
-[`dependencies.json`](dependencies.json) and prepares the header closure and
-license in `.out/dependencies/`. `--archive <path>` can reuse the same verified
-archive. Builds verify prepared headers and build inputs before and after
-compilation. Archives, tests, input receipts and debug artifacts go under
-`game/.out/release/` or `.out/sanitize/` inside this module.
+From the repository root, use `mise -C engine run build` or
+`mise -C engine run test`. [`xmake.lua`](xmake.lua) owns the static engine target,
+its existing native tests and the pinned Boost header dependency. Xmake handles
+dependency installation, incremental compilation and test execution.
+
+Release artifacts go under `.out/release/`. AddressSanitizer and
+UndefinedBehaviorSanitizer use a separate debug build under `.out/sanitize/`.
+Both configurations keep their generated state under `.out/`.
 
 The core uses C++23 and the established flat native grammar:
 `src/<semantic-domain>/<kind>/<snake_case>.hpp/.cpp`, concrete structs, methods,
@@ -337,12 +340,11 @@ the retired implementation live with the current owners. Removed callback and
 PagedArray APIs are not emulated. Native proofs target memory, rollback and
 lifecycle risks, not source spelling or test-count growth.
 [`test/`](test) owns the C++ transaction, wire and checkpoint proofs
-run by `argc test` here or `argc engine test` at the repository root. `argc game test-native` exercises the Node-API
-binding and the Worker lifecycle against the native addon. The WASM host test
-exercises owned byte replies across memory growth and close in its own instance.
-`argc tools engine-benchmark` measures the native addon from one frozen post-setup
-checkpoint per scenario. Whole SKB2 call cost is primary. Addon load and instance
-creation are separate startup observations.
+run by `mise run test` here or `mise -C engine run test` at the repository root.
+The Node-API, Worker and WASM host checks belong to their respective modules;
+their build commands are being restored separately. Native benchmarks measure
+one frozen post-setup checkpoint per scenario. Whole SKB2 call cost is primary.
+Addon load and instance creation are separate startup observations.
 Ultra profiling retains its explicit event/population witnesses and finite cadence.
 
 Within each comparison, freeze common inputs, kernels, cadence, toolchain and
