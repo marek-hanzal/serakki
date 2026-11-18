@@ -63,7 +63,7 @@ frozen core for retry. Cold diagnostics clone bounded history and capture a comp
 checkpoint after quiescence. Their `semanticTransitions` scalar counts successful
 commit-producing command-history rows, excluding idle steps and error-only rows.
 
-[C++ tests](../../test/engine) own gameplay, admission and SKB2 invariants.
+[C++ tests](../../engine/test) own gameplay, admission and SKB2 invariants.
 [`engine-desktop-check`](../../Argcfile.sh) runs the actual Node addon through
 [byte ownership and admission](../../test/engine-worker/fx/loadNativeGameEngineFx.test.ts)
 and the [Worker lifecycle](../../test/engine-worker/fx/createEngineWorkerExecutionFx.test.ts).

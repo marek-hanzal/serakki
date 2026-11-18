@@ -10,8 +10,8 @@ owns the unshipped boundary.
 - `fx/readRepositoryUsageProgramFx.ts`: TypeScript source admission and production entrypoint reachability.
 - `fx/analyzeRepositoryUsageFx.ts`: symbol and property usage from production and test code.
 - `fx/writeRepositoryUsageReportFx.ts`: agent-readable Markdown publication under `.out/dead-code/`.
-- [`engine/benchmark-runner.ts`](../../engine/benchmark-runner.ts): frozen native inputs, sequential child processes, cleanup and atomic report publication.
-- [`engine/benchmark-kernel.ts`](../../engine/benchmark-kernel.ts): native preparation, measurement and profiling process entrypoint.
+- [`tools/benchmark-runner.ts`](../../tools/benchmark-runner.ts): frozen native inputs, sequential child processes, cleanup and atomic report publication.
+- [`tools/benchmark-kernel.ts`](../../tools/benchmark-kernel.ts): native preparation, measurement and profiling process entrypoint.
 - `fx/prepareEngineBenchmarkFx.ts`: admits the authored input and performs finite start and payment commands before freezing the checkpoint.
 - `fx/runPreparedEngineBenchmarkFx.ts`: native SKB2 sampling, activity checks and checkpoint inspection.
 - `constant/EngineBenchmarkScenarios.ts`: named shapes, density, active fraction, paired viewpoints, all-room cadence and seven homogeneous 8–192 Board sizes.
@@ -105,7 +105,7 @@ preparation still selects the original Ultra. Both freezes remain separate and
 native A/B comparisons use identical input/kernel bytes within each variant.
 
 `argc engine-profile-prepare [addon]` freezes this input, the existing C++ image,
-matching dSYM/LTO files and the minified `engine/benchmark-kernel.ts` runner.
+matching dSYM/LTO files and the minified `tools/benchmark-kernel.ts` runner.
 `argc engine-profile <run> --mode
 timing|witness|aggregate|time|counters --steps 100` advances 20 warmup and 100
 measured steps, sequentially across every Board. Timing measures native `coreMs`

@@ -13,23 +13,19 @@ fi
 
 # @describe Serakki repository commands
 
-# Private recipes also load when the Linux packaging container sources this file.
-source "$(dirname "${BASH_SOURCE[0]}")/engine/build-macos.sh"
-source "$(dirname "${BASH_SOURCE[0]}")/engine/build-wasm.sh"
-source "$(dirname "${BASH_SOURCE[0]}")/engine/build-windows.sh"
+source "$(dirname -- "${BASH_SOURCE[0]}")/engine/build-environment.sh"
 
-engine_node() {
-	case "$OSTYPE" in
-		msys* | cygwin*)
-			# Git Bash can restore the system Node ahead of mise's PATH.
-			local directory
-			directory=$(mise where node) || return $?
-			directory=$(cygpath -u "$directory") || return $?
-			"$directory/node.exe" "$@"
-			;;
-		*) node "$@" ;;
-	esac
-}
+# @cmd Build, test and maintain the standalone C++ engine
+# @arg arguments~ Engine command and flags
+engine() { argc --argc-run "$engine_dir/Argcfile.sh" "$@"; }
+
+# @cmd Prepare, build and inspect the Node-API addon
+# @arg arguments~ Node-API command and flags
+napi() { argc --argc-run "$engine_dir/../napi/Argcfile.sh" "$@"; }
+
+# @cmd Prepare and build the WebAssembly reactor
+# @arg arguments~ WASM command and flags
+wasm() { argc --argc-run "$engine_dir/../wasm/Argcfile.sh" "$@"; }
 
 application_mode() {
 	case "${argc_mode:-game}" in
@@ -51,13 +47,13 @@ require_projects() {
 
 run_repo_utils() {
 	case "${1:-}:${2:-}" in
-		game-directory:verify|game-directory:stage) engine-wasm-build || return $? ;;
+		game-directory:verify|game-directory:stage) wasm build || return $? ;;
 	esac
 	tsx src/serakki-utils/serakki-utils.ts "$@"
 }
 
 run_source_game_cli() {
-	engine-wasm-build || return $?
+	wasm build || return $?
 	tsx src/serakki-cli/serakki.ts "$@"
 }
 
@@ -195,41 +191,10 @@ lint_check() {
 dependency_check() {
 	depcruise \
 		src electron shared test \
-		engine/benchmark-runner.ts engine/benchmark-kernel.ts \
+		tools/benchmark-runner.ts tools/benchmark-kernel.ts \
 		infra/*.mjs infra/app/*.mjs \
 		electron.vite.config.ts vite.config.ts vitest.config.ts \
 		--output-type err-long
-}
-
-# Native product images share the declared application floor; host defaults are not inputs.
-verify_macos_engine_image() {
-	node --input-type=module - "$1" <<'JS'
-import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
-const image = await readFile(process.argv[2]);
-assert(image.length >= 32 && image.readUInt32LE(0) === 0xfeedfacf && image.readUInt32LE(4) === 0x0100000c,
-  "Expected one arm64 Mach-O engine image");
-assert([2, 8].includes(image.readUInt32LE(12)), "Expected one engine executable or bundle");
-const end = 32 + image.readUInt32LE(20);
-assert(end <= image.length, "Invalid Mach-O load-command table");
-let offset = 32, minimumCount = 0;
-for (let index = 0; index < image.readUInt32LE(16); index += 1) {
-  assert(offset + 8 <= end, "Truncated Mach-O load command");
-  const command = image.readUInt32LE(offset), size = image.readUInt32LE(offset + 4);
-  assert(size >= 8 && offset + size <= end, "Invalid Mach-O load-command size");
-  if (command === 0x32) {
-    assert(size >= 24 && image.readUInt32LE(offset + 8) === 1, "Expected macOS LC_BUILD_VERSION");
-    const minimum = image.readUInt32LE(offset + 12);
-    assert.equal(minimum, 0x000e0000, "Engine LC_BUILD_VERSION must declare macOS 14.0");
-    minimumCount += 1;
-  }
-  offset += size;
-}
-assert.equal(offset, end, "Mach-O load-command count differs");
-assert.equal(minimumCount, 1, "Expected one macOS LC_BUILD_VERSION");
-console.log(JSON.stringify({ minimumMacosVersion: "14.0", sha256: createHash("sha256").update(image).digest("hex") }));
-JS
 }
 
 verify_macos_application_minimum() {
@@ -269,7 +234,11 @@ verify_packaged_native() {
 # Both host admission and the immutable packaging snapshot verify the selected image.
 verify_desktop_engine() {
 	local staged="$1" platform="$2" architecture="$3" packaged="${4:-}" minimum="{}"
-	if [[ "$platform" == darwin ]]; then minimum=$(verify_macos_engine_image "$staged/serakki-engine.node") || return $?; fi
+	if [[ "$platform" == darwin ]]; then
+		local image="$staged/serakki-engine.node"
+		if [[ "$image" != /* ]]; then image="$PWD/$image"; fi
+		minimum=$(engine verify-image "$image") || return $?
+	fi
 	node --input-type=module - "$staged" "$platform" "$architecture" "$packaged" "$minimum" <<'JS'
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -313,13 +282,13 @@ stage_desktop_engine() (
 	local platform="$1" architecture="$2" root="$PWD" source manifest receipt native_lock pending="" destination
 	case "${platform}_${architecture}" in
 		darwin_arm64)
-			engine-native-build || return $?
+			napi build --target macos || return $?
 			source="$root/.out/engine/native/serakki-engine.node"
 			manifest="$root/.out/engine/native/build-inputs.after.json"
 			receipt="$root/.out/engine/native/serakki-engine.node.debug.json"
 			;;
 		win32_x64)
-			macos-windows-build || return $?
+			napi build --target windows || return $?
 			source="$root/.out/engine/native-windows/serakki-engine.node"
 			manifest="$root/.out/engine/native-windows/build-inputs.after.json"
 			receipt="$root/.out/engine/native-windows/artifact.json"
@@ -342,13 +311,16 @@ const manifestBytes = await readFile(manifestPath);
 const receiptBytes = await readFile(receiptPath);
 const manifest = JSON.parse(manifestBytes), receipt = JSON.parse(receiptBytes);
 assert.equal(receipt.buildInputSha256, manifest.sha256, "Native image and source manifest differ");
-const sourceFiles = manifest.files.filter(file => /^(?:engine\/(?:src\/|bridge\/node\/|dependencies\.json$|build-(?:macos|windows)\.sh$)|Argcfile\.sh$|mise\.toml$)/.test(file.path));
-assert(sourceFiles.some(file => file.path === "engine/bridge/node/addon.cpp"), "C++ source manifest is incomplete");
+const sharedSource = path => /^(?:engine\/src\/|napi\/src\/).+\.(?:cpp|hpp|json)$/.test(path) ||
+  ["engine/dependencies.json", "engine/mise.toml", "napi/Argcfile.sh"].includes(path);
+const inputs = manifest.files.filter(({ path }) =>
+  sharedSource(path) || /^(?:engine|napi)\/[^/]+\.(?:sh|mjs|toml|json)$/.test(path));
+assert(inputs.some(file => file.path === "napi/src/addon.cpp"), "C++ source manifest is incomplete");
 const sourceHash = createHash("sha256");
-for (const file of sourceFiles.sort((a, b) => a.path.localeCompare(b.path))) {
+for (const file of inputs.sort((a, b) => a.path.localeCompare(b.path))) {
   const hash = createHash("sha256").update(await readFile(file.path)).digest("hex");
-  assert.equal(hash, file.sha256, `C++ source changed after its build: ${file.path}`);
-  sourceHash.update(file.path).update("\0").update(hash).update("\n");
+  assert.equal(hash, file.sha256, `C++ build input changed after compilation: ${file.path}`);
+  if (sharedSource(file.path)) sourceHash.update(file.path).update("\0").update(hash).update("\n");
 }
 const image = await readFile(source);
 const sha256 = createHash("sha256").update(image).digest("hex");
@@ -604,30 +576,32 @@ utils() {
 # @cmd Run the native engine benchmark matrix and replace benchmark/engine.md
 benchmark() { engine-benchmark; }
 
-# @cmd Prepare the pinned compiler and Boost headers for macOS arm64
-# @option --archive <PATH> Reuse this official Boost archive after checksum verification
-engine-setup() { engine_macos_setup "${argc_archive:-}"; }
-
 # @cmd Generate the clangd compilation database for the prepared host toolchains
-engine-compile-commands() (
+compile-commands() (
 	local host output="$PWD/.out/engine/clangd" stage
 	host=$(engine_node -p 'process.platform + "_" + process.arch') || return $?
 	mkdir -p "$output" || return $?
 	stage=$(mktemp -d "$output/.stage-XXXXXX") || return $?
-	trap 'rm -f "$stage/native.json" "$stage/wasm.json" "$stage/compile_commands.json"; rmdir "$stage"' EXIT
+	trap 'rm -f "$stage/core.json" "$stage/native.json" "$stage/wasm.json" "$stage/compile_commands.json"; rmdir "$stage"' EXIT
 	case "$host" in
-		darwin_arm64) engine_macos_compile_commands > "$stage/native.json" || return $? ;;
-		win32_x64) engine_windows_build "$host" commands > "$stage/native.json" || return $? ;;
-		linux_x64) printf '[]\n' > "$stage/native.json" ;;
+		darwin_arm64)
+			engine compile-commands > "$stage/core.json" || return $?
+			napi compile-commands > "$stage/native.json" || return $?
+			;;
+		win32_x64)
+			printf '[]\n' > "$stage/core.json"
+			napi compile-commands > "$stage/native.json" || return $?
+			;;
+		linux_x64) printf '[]\n' > "$stage/core.json"; printf '[]\n' > "$stage/native.json" ;;
 		*) echo "Unsupported clangd build host: $host" >&2; return 2 ;;
 	esac
-	engine_wasm commands > "$stage/wasm.json" || return $?
+	wasm compile-commands > "$stage/wasm.json" || return $?
 	engine_node --input-type=module - "$stage" "$output" <<'JS'
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 const [stage, output] = process.argv.slice(2);
 const rows = new Map();
-for (const name of ["native", "wasm"]) {
+for (const name of ["core", "native", "wasm"]) {
   for (const entry of JSON.parse(await readFile(resolve(stage, `${name}.json`), "utf8"))) {
     if (!rows.has(entry.file)) rows.set(entry.file, entry);
   }
@@ -641,144 +615,25 @@ console.log(`Wrote ${result.length} compile commands to ${destination}`);
 JS
 )
 
-# @cmd Prepare the pinned WASI SDK and the exact wasm32 Boost closure
-engine-wasm-setup() { engine_wasm setup; }
-
-# @cmd Build the same C++ core and SKB2 C ABI as a standalone WebAssembly reactor
-engine-wasm-build() { engine_wasm build; }
-
-# @cmd Prepare the Windows x64 cross-toolchain on Apple Silicon
-# @option --archive <PATH> Reuse the official Boost archive after checksum verification
-macos-windows-setup() { engine_windows_setup darwin_arm64 "${argc_archive:-}"; }
-
-# @cmd Cross-compile the Windows x64 addon on Apple Silicon
-macos-windows-build() { engine_windows_build darwin_arm64; }
-
-# @cmd Prepare the Windows x64 toolchain on a Windows x64 host
-# @option --archive <PATH> Reuse the official Boost archive after checksum verification
-windows-engine-setup() { engine_windows_setup win32_x64 "${argc_archive:-}"; }
-
-# @cmd Compile the Windows x64 addon locally on a Windows x64 host
-windows-engine-build() { engine_windows_build win32_x64; }
-
-# @cmd Build the C++ core and its native ownership proofs
-# @flag --sanitize Build with AddressSanitizer and UndefinedBehaviorSanitizer
-engine-build() {
-	local variant=release
-	if [[ "${argc_sanitize:-0}" == 1 ]]; then variant=sanitize; fi
-	build_engine_core "$variant"
-}
-
-# @cmd Build and run the C++ native owning scenarios
-# @flag --sanitize Execute the instrumented memory-safety build
-engine-check() {
-	local variant=release
-	if [[ "${argc_sanitize:-0}" == 1 ]]; then variant=sanitize; fi
-	build_engine_core "$variant" || return $?
-	".out/engine/$variant/engine-tests"
-}
-
-# @cmd Build the C++ Node-API 8 addon from the canonical release core
-# @flag --adapter-only Compile the host boundary without building or linking its core
-engine-native-build() { engine_macos_addon_build "${argc_adapter_only:-0}"; }
-
 # @cmd Build the current addon and run the explicit native desktop integration project
 engine-desktop-check() {
-	engine-native-build || return $?
+	napi build --target macos || return $?
 	SERAKKI_ENGINE_DESKTOP_TEST=1 vitest run --no-color --project engine-desktop
 }
-
-# @cmd Verify a frozen native image, matching dSYM and retained LTO objects
-# @arg manifest Path to a generated debug manifest
-engine-debug-check() {
-	local manifest="${argc_manifest:-.out/engine/native/serakki-engine.node.debug.json}"
-	local output
-	output=$(dirname "$manifest") || return $?
-	[[ ! -d "$output/.build-lock" ]] || { echo 'A build still owns this debug artifact.' >&2; return 2; }
-	check_engine_debug_artifact "$manifest" || return $?
-	[[ ! -d "$output/.build-lock" ]] || { echo 'A build started during debug validation.' >&2; return 2; }
-}
-
-# @cmd Resolve native-addon module-relative addresses using a verified frozen dSYM
-# @arg manifest! Generated C++ native-addon debug manifest path
-# @arg addresses+ Module-relative hexadecimal addresses, for example 0x95ce3
-engine-symbolize() {
-	local manifest="${argc_manifest:?}" llvm node_root
-	llvm=$(mise where github:llvm/llvm-project) || return $?
-	node_root=$(mise where node) || return $?
-	"$node_root/bin/node" --input-type=module - "$manifest" "$llvm/bin/llvm-symbolizer" "${argc_addresses[@]}" <<'JS'
-import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
-import { basename, dirname, join, resolve } from "node:path";
-
-const [sourceManifest, symbolizer, ...addresses] = process.argv.slice(2);
-assert.ok(addresses.length > 0 && addresses.every(value => /^0x[0-9a-fA-F]{1,16}$/.test(value)),
-  "Expected module-relative hexadecimal addresses; subtract the recorded image load address from runtime PCs");
-const manifest = resolve(sourceManifest), output = dirname(manifest), lock = join(output, ".build-lock");
-const raw = await readFile(manifest);
-const manifestHashFn = bytes => createHash("sha256").update(bytes).digest("hex");
-const original = manifestHashFn(raw);
-assert.ok(!existsSync(lock), "A build still owns this debug artifact");
-execFileSync("mise", ["exec", "--", "argc", "engine-debug-check", manifest], { stdio: ["ignore", 2, 2] });
-assert.ok(!existsSync(lock), "A build started during debug validation");
-assert.equal(manifestHashFn(await readFile(manifest)), original, "Debug manifest changed before lookup");
-const debug = JSON.parse(raw.toString("utf8"));
-assert.equal(debug.artifact.path, "serakki-engine.node",
-  "engine-symbolize only supports generated native-addon manifests; core executable manifests are unsupported");
-const relative = join("Contents", "Resources", "DWARF", basename(debug.artifact.path));
-assert.ok(debug.dsym.files.some(file => file.path === relative), "Verified dSYM has no matching DWARF image");
-const dwarf = join(output, debug.dsym.path, relative);
-execFileSync(symbolizer, ["--obj=" + dwarf, "--relative-address", "--default-arch=arm64", "--no-debuginfod",
-  "--inlines", "--demangle", "--addresses", "--pretty-print", ...addresses], { stdio: "inherit" });
-assert.ok(!existsSync(lock), "A build started during symbol lookup");
-assert.equal(manifestHashFn(await readFile(manifest)), original, "Debug manifest changed during lookup");
-JS
-}
-
-# @cmd Verify the pinned ThinLTO plugin with the selected Apple linker and SDK libc++
-engine-lto-probe() (
-	local root="$PWD" output="$PWD/.out/engine/lto-probe" sdk llvm
-	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
-	llvm=$(mise where github:llvm/llvm-project) || return $?
-	mkdir -p "$output" || return $?
-	cat >"$output/value.cpp" <<'CPP'
-int serakki_lto_probe_value() { return 23; }
-CPP
-	cat >"$output/main.cpp" <<'CPP'
-#include <iostream>
-#include <string>
-int serakki_lto_probe_value();
-int main() {
-    const auto answer = std::to_string(serakki_lto_probe_value());
-    std::cout << answer << '\n';
-    return answer == "23" ? 0 : 1;
-}
-CPP
-	# Clang's Darwin driver selects its own matching libLTO for Apple ld.
-	run_engine clang++ -std=c++23 -arch arm64 -mmacosx-version-min=14.0 -O3 -g -fno-omit-frame-pointer -ffp-contract=off \
-		-flto=thin -isysroot "$sdk" -nostdinc++ -isystem "$sdk/usr/include/c++/v1" -v \
-		"$output/value.cpp" "$output/main.cpp" -o "$output/probe" >"$output/link.log" 2>&1 || return $?
-	"$output/probe" || return $?
-	otool -L "$output/probe" || return $?
-	"$llvm/bin/ld64.lld" --version
-)
 
 # @cmd Measure the native C++ addon on the frozen benchmark matrix
 # @flag --prepare-only Freeze inputs and the native addon without running timings
 # @arg cases~ Optional named scenarios; the full matrix replaces benchmark/engine.md
 engine-benchmark() {
-	engine-native-build || return $?
-	tsc -p engine/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
+	napi build --target macos || return $?
+	tsc -p tools/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
 	local -a args=()
 	if [[ -n "${argc_prepare_only:-}" ]]; then args+=(--prepare-only); fi
 	if [[ -n "${argc_cases+x}" ]]; then args+=("${argc_cases[@]}"); fi
 	if [[ ${#args[@]} -gt 0 ]]; then
-		tsx engine/benchmark-runner.ts "${args[@]}"
+		tsx tools/benchmark-runner.ts "${args[@]}"
 	else
-		tsx engine/benchmark-runner.ts
+		tsx tools/benchmark-runner.ts
 	fi
 }
 
@@ -787,9 +642,11 @@ engine-benchmark() {
 # @arg addon Path to a prebuilt native addon (default current C++ build)
 engine-profile-prepare() {
 	local addon="${argc_addon:-.out/engine/native/serakki-engine.node}"
-	argc engine-debug-check "$addon.debug.json" || return $?
-	tsc -p engine/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
-	SERAKKI_BENCHMARK_ENGINE_ADDON="$addon" tsx engine/benchmark-runner.ts --profile "${argc_scenario:-ultra-64}"
+	local manifest="$addon.debug.json"
+	if [[ "$manifest" != /* ]]; then manifest="$PWD/$manifest"; fi
+	engine debug-check "$manifest" || return $?
+	tsc -p tools/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters || return $?
+	SERAKKI_BENCHMARK_ENGINE_ADDON="$addon" tsx tools/benchmark-runner.ts --profile "${argc_scenario:-ultra-64}"
 }
 
 # @cmd Run finite C++ Ultra timing, liveness witness, operation clocks or native CPU sampling
@@ -828,7 +685,7 @@ JS
 	) || return $?
 	local output="$PWD/.out/engine/profile/$(date -u +%Y-%m-%dT%H-%M-%SZ)-$scenario-$profile_mode"
 	local input="$run_dir/$scenario.input.json"
-	argc engine-debug-check "$addon.debug.json" || return $?
+	engine debug-check "$addon.debug.json" || return $?
 	mkdir -p "$output" || return $?
 	local -a artifacts=("$input" "$runner" "$runner.map" "$addon" "$addon.debug.json" "$run_dir/prepared.json" "$PWD/Argcfile.sh" "$(command -v node)")
 	shasum -a 256 "${artifacts[@]}" >"$output/before.sha256" || return $?
@@ -855,40 +712,9 @@ JS
 	else
 		NODE_ENV=production "${command[@]}" >"$output/target.stdout.log" 2>"$output/target.stderr.log" || return $?
 	fi
-	argc engine-debug-check "$addon.debug.json" || return $?
+	engine debug-check "$addon.debug.json" || return $?
 	shasum -a 256 "${artifacts[@]}" >"$output/after.sha256" || return $?
 	cmp "$output/before.sha256" "$output/after.sha256"
-}
-
-# @cmd Format only authored C++ source and native owning tests
-engine-format() {
-	local source
-	local -a directories=(engine/src test/engine)
-	if [[ -d engine/bridge/node ]]; then directories+=(engine/bridge/node); fi
-	if [[ -d engine/bridge/wasm ]]; then directories+=(engine/bridge/wasm); fi
-	while IFS= read -r source; do
-		run_engine clang-format --style="file:$PWD/engine/.clang-format" -i "$PWD/$source" || return $?
-	done < <(rg --files "${directories[@]}" -g '*.cpp' -g '*.hpp' | sort)
-}
-
-# @cmd Check C++ formatting, defects and native portability
-engine-lint() {
-	local source sdk node_root result=0 root="$PWD"
-	local -a directories=(engine/src test/engine)
-	if [[ -d engine/bridge/node ]]; then directories+=(engine/bridge/node); fi
-	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
-	node_root=$(mise where node) || return $?
-	run_engine clang-tidy --config-file="$root/engine/.clang-tidy" --verify-config || return $?
-	while IFS= read -r source; do
-		run_engine clang-format --style="file:$root/engine/.clang-format" --dry-run --Werror "$root/$source" || result=1
-		if [[ "$source" == *.cpp ]]; then
-			run_engine clang-tidy --config-file="$root/engine/.clang-tidy" --header-filter="$root/engine/src/.*" --quiet "$root/$source" -- \
-				-std=c++23 -arch arm64 -mmacosx-version-min=14.0 -ffp-contract=off -isysroot "$sdk" -nostdinc++ -isystem "$sdk/usr/include/c++/v1" \
-				-I "$root/engine/src" -isystem "$node_root/include/node" \
-				-isystem "$(engine_boost_directory)/include" || result=1
-		fi
-	done < <(rg --files "${directories[@]}" -g '*.cpp' -g '*.hpp' | sort)
-	return "$result"
 }
 
 # @cmd Regenerate the portable game-project JSON Schema
@@ -1448,7 +1274,7 @@ steam-sdk() {
 
 # @cmd Build only the standalone product CLI
 build-cli() {
-	engine-wasm-build || return $?
+	wasm build || return $?
 	vite build --config src/application-build/config/CliViteConfig.ts || return $?
 	node --check .out/cli/serakki.mjs
 }
@@ -1512,7 +1338,7 @@ package_docker_windows() (
 )
 
 prepare_website() {
-	engine-wasm-build || return $?
+	wasm build || return $?
 	tsx src/site-build/main.ts "${1:-game/serakki-web}"
 }
 
@@ -1591,7 +1417,7 @@ jscpd() {
 }
 
 run_tests() {
-	engine-wasm-build || return $?
+	wasm build || return $?
 	vitest run --no-color "$@"
 }
 

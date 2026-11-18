@@ -32,6 +32,7 @@ Run `argc --help` to discover commands and `argc check --project game/serakki --
 | Test ownership, validation, and evidence | [`TESTING.md`](wiki/_internal/engineering/testing.md) |
 | Products and included content | [`PRODUCT.md`](PRODUCT.md) |
 | Gameplay rules | [`GAME.MD`](wiki/_internal/engine/game.md) |
+| C++ engine and host builds | [Engine](engine/README.md), [Node-API](napi/README.md), [WASM](wasm/README.md) |
 | Game projects, Studio authoring, validation, and CLI import/build | [`CONFIG.md`](wiki/_internal/engine/config.md) |
 | Runtime, Electron, persistence, security, and delivery | [`ARCHITECTURE.md`](wiki/_internal/engineering/architecture.md) |
 | Versions, saves, and playable game directories | [`VERSION.md`](wiki/_internal/engineering/version.md) |

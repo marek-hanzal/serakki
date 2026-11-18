@@ -1,6 +1,6 @@
 # Serakki testing and validation
 
-This is the canonical contract for test necessity, permanent scenarios, task validation, development validation authority and validation evidence. Read it before planning or performing validation, or adding or changing tests. [AGENTS.md](../../../AGENTS.md) owns general work and review; [CODE_GRAMMAR.md](code-grammar.md) owns implementation grammar and [ARCHITECTURE.md](architecture.md) owns runtime boundaries. Actual commands remain in [Argcfile.sh](../../../Argcfile.sh); [DEVELOPMENT.md](development.md) owns their operation and delivery flow.
+This is the canonical contract for test necessity, permanent scenarios, task validation, development validation authority and validation evidence. Read it before planning or performing validation, or adding or changing tests. [AGENTS.md](../../../AGENTS.md) owns general work and review; [CODE_GRAMMAR.md](code-grammar.md) owns implementation grammar and [ARCHITECTURE.md](architecture.md) owns runtime boundaries. Commands live in the root and module Argcfiles; [DEVELOPMENT.md](development.md) owns their operation and delivery flow.
 
 Tests are fast risk feedback, not a coverage project. The existing local suite remains in use. A small test kernel, E2E-only validation or a few selected scenarios do not replace that suite or its current closing gates. This contract does not authorize a broad audit, deletion, disabling or bypass of existing tests and gates.
 
@@ -18,7 +18,7 @@ The independent reviewer checks necessity, the named failure, the proof gap and 
 
 ## Permanent test ownership
 
-- All tests and test-only support live under the top-level `test/` tree beside `src/`, never inside `src/`. Mirror the production domain/type path where it makes ownership easier to locate; do not invent deeper test-only topology for a single fixture.
+- C++ owning scenarios and their fixtures live in [`engine/test/`](../../../engine/test) and run through `argc engine test`. TypeScript product and host tests currently live in the top-level `test/` tree. Keep test support alongside its owning tests and mirror the production domain/type path where it improves navigation.
 - Every test protects one named Serakki regression: a high-risk behavior, invariant, failure boundary, or lifecycle contract. If that regression cannot be stated, do not add the test.
 - Repository-only tooling has no permanent test suites: build/bundler configuration, packaging, release/deployment/infra orchestration, offline publication and artifact generation, repository utilities. Validate a changed tool through its actual operation when needed. Shipped Game, Studio and CLI behavior, runtime boundaries and player/project data operations retain their product tests.
 - Test the authoritative lower layer. A higher-layer test must prove a distinct boundary risk such as admission, exact identity wiring, cancellation, stale-result suppression, destructive navigation, or settlement—not repeat engine/schema/selector facts through React DOM.

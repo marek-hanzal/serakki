@@ -65,10 +65,12 @@ Linux behavior. [`TESTING.md`](testing.md) owns test scope and evidence.
 
 ## Native C++ engine
 
-`Argcfile.sh` owns public commands, desktop staging and release orchestration.
-The private `engine/build-macos.sh`, `engine/build-windows.sh` and
-`engine/build-wasm.sh` recipes own toolchain preparation, compilation and the
-matching editor arguments. Build receipts bind those recipe sources.
+[`engine/Argcfile.sh`](../../../engine/Argcfile.sh),
+[`napi/Argcfile.sh`](../../../napi/Argcfile.sh) and
+[`wasm/Argcfile.sh`](../../../wasm/Argcfile.sh) own their setup and build commands.
+Use `argc <module> <command>` from the root, or `argc <command>` in the module.
+Build receipts bind the actual recipes and source inputs. The root Argcfile owns
+desktop staging, release and repository-wide workflows.
 
 The [C++ engine](../../../engine/README.md) owns the pinned native core and its
 strict SKB2 byte boundary. macOS arm64 distributions require macOS 14 or later;
@@ -76,52 +78,53 @@ both Serakki and Mini declare that same minimum. Core and addon compilation/link
 explicitly target 14.0 against SDK libc++; the dependency inventory, native debug
 receipt and staged artifact record the floor. Native build and packaging inspect
 actual `LC_BUILD_VERSION`, and package verification checks the app Info.plist.
-Prepare it with `argc engine-setup`, then use
-`argc engine-check` and `argc engine-lint`. `argc engine-benchmark`
+Prepare it with `argc engine setup`, then use
+`argc engine test` and `argc engine lint`. `argc engine-benchmark`
 measures the native addon on the synthetic matrix. Profiling uses
 `argc engine-profile-prepare` and `argc engine-profile`.
 
 Desktop gameplay runs C++ in its Electron utility process. Browser sessions and
 CLI replay run the same core through WASM. Both use SKB2 exclusively; a failed
 binding fails its session. Prepare the pinned WASI SDK and Boost closure explicitly
-with `argc engine-wasm-setup` (macOS arm64 or Linux x64), then use
-`argc engine-wasm-build`. Website, CLI and test commands build/admit the exact
+with `argc wasm setup` (macOS arm64 or Linux x64), then use
+`argc wasm build`. Website, CLI and test commands build/admit the exact
 source-bound WASM artifact before using it. Node/browser composition caches code,
 while each execution owns an independent Instance and World. Website delivery
 contains WASM and the small Worker host; it needs no native addon or desktop save
 capability. Raw build and timing receipts stay under `.out/`.
 
-Native Windows validation uses `argc engine-wasm-build` to verify the imported
+Native Windows validation uses `argc wasm build` to verify the imported
 `.out/engine/wasm` image, original artifact receipt and both input manifests. Copy
 all four files from a supported compiler host. Admission requires the exact
 current C++ source/recipe bytes and actual module SHA/imports/exports; it retains
 the original SDK/compiler identity and never claims a Windows WASM build. This
 keeps `argc test --project platform` available on Windows without an unpinned SDK.
 
-`argc engine-native-build` builds the macOS arm64 addon. `argc engine-desktop-check`
+`argc napi build` builds the macOS arm64 addon. `argc engine-desktop-check`
 rebuilds it and runs the explicit native integration project for byte admission,
 response ownership and Worker save and close settlement. The ordinary suite includes
 the standalone WASM memory-growth check. Electron utility-process execution has
 its own platform verification.
 
 Prepare the Windows cross toolchain on Apple Silicon with
-`argc macos-windows-setup`, then build with `argc macos-windows-build`.
+`argc napi setup --target windows`, then build with `argc napi build --target windows`.
 The desktop release uses that cross-build. On a Windows x64 host, use
-`argc windows-engine-setup` and `argc windows-engine-build` to compile the addon
+`argc napi setup` and `argc napi build` to compile the addon
 locally with the Windows LLVM distribution. Both commands request the same
 Windows x64 compile and link settings and record the compiler host.
 Preparation pins xwin 0.6.5, the exact Microsoft product manifest, Windows
 SDK 10.0.22621, MSVC CRT 14.44.17.14 (package 14.44.35220) and Electron 45.2.3
 headers/import library by SHA-256. It uses the same LLVM 23.1.5 host tools as macOS
-and derives a separate Boost 1.92.0 header closure for the Windows target. It
+and derives a separate Boost 1.92.0 header closure for the Windows target. The
+Node-gyp archive supplying the delay-load hook is pinned separately by SHA-512. Setup
 checks the selected MSVC Standard Library's C++23 support before publishing the
 prepared dependency inventory. `--archive <path>` can reuse the official Boost
 archive after checksum verification. Preparation accepts the Microsoft SDK/CRT
 license through xwin; keep those terms available on the build host.
 
-Run `argc engine-compile-commands` after preparing the relevant host toolchain
-and `argc engine-wasm-setup`. On Windows x64, WASI setup prepares the editor SDK
-and headers; `argc engine-wasm-build` still verifies the imported WASM artifact.
+Run `argc compile-commands` after preparing the relevant host toolchain
+and `argc wasm setup`. On Windows x64, WASI setup prepares the editor SDK
+and headers; `argc wasm build` still verifies the imported WASM artifact.
 The command writes `.out/engine/clangd/compile_commands.json` from the same
 compiler arguments as the builds. macOS and Windows use their desktop recipe
 for shared sources and the WASI recipe for the bridge. Linux x64 uses the WASI

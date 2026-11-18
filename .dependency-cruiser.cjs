@@ -43,7 +43,7 @@ module.exports = {
 					"^electron/builder/(?:beforeBuild|afterPack)[.]mjs$",
 					"^infra/build[.]mjs$",
 					"^src/serakki-utils/serakki-utils[.]ts$",
-					"^engine/(?:benchmark-runner|benchmark-kernel)[.]ts$",
+					"^tools/(?:benchmark-runner|benchmark-kernel)[.]ts$",
 					"^src/site-build/main[.]ts$",
 					"^src/web-deployment/script/build[.]ts$",
 					"^src/application-build/script/build[.]ts$",

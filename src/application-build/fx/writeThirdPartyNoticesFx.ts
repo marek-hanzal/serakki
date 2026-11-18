@@ -279,8 +279,6 @@ export const writeThirdPartyNoticesFx = Effect.fn("writeThirdPartyNoticesFx")(fu
 			.filter(([path, entry]) => path !== "" && entry.dev !== true)
 			.map(([path]) => path),
 		...directPaths,
-		// The Windows engine links this package's delay-load hook into the addon.
-		"node_modules/node-gyp",
 	]);
 	const engineNotices = yield* Effect.tryPromise({
 		try: async (signal) => {

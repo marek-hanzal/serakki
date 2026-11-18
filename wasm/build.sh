@@ -1,6 +1,7 @@
-# Internal engine build operations. Public commands and workflow dispatch live in Argcfile.sh.
+# Build and admit the WASM reactor from the canonical C++ sources.
 
 engine_wasm() (
+	cd -- "$wasm_dir/.." || return $?
 	engine_node --input-type=module - "$1" <<'JS'
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -27,6 +28,8 @@ const compilerName = process.platform === "win32" ? "clang++.exe" : "clang++";
 const compiler = resolve(preparedRoot,"sdk/bin",compilerName);
 const include = ["-I",resolve("engine/src"),"-isystem",resolve(preparedRoot,"boost/include")];
 const boost = JSON.parse(await readFile("engine/dependencies.json", "utf8")).boost;
+const sourceDirectories = ["engine/src", "wasm/src"];
+const sourceRecipes = ["wasm/Argcfile.sh", "wasm/build.sh", "engine/build-environment.sh", "engine/dependencies.json"];
 for (const name of ["CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "CCC_OVERRIDE_OPTIONS"])
   assert(!process.env[name], `Unset ${name}: WASM admits no ambient include/flag overrides`);
 const hash = async path => {
@@ -53,6 +56,10 @@ const collect = async (directory, base = directory) => {
   }
   return files;
 };
+const readSource = async () => [
+  ...(await Promise.all(sourceDirectories.map(directory => collect(resolve(directory),root)))).flat(),
+  ...(await Promise.all(sourceRecipes.map(async path => ({path,sha256:await hash(path)})))),
+];
 const flags = ["--target="+pin.target, "-std=c++23", "-O3", "-DNDEBUG", "-ffp-contract=off",
   "-fwasm-exceptions", "-mllvm", "-wasm-use-legacy-eh=false",
   "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-Wconversion", "-Wsign-conversion", "-Wshadow",
@@ -64,10 +71,10 @@ const linkFlags = ["-mexec-model=reactor", "-lunwind", "-Wl,--export-memory", "-
   ...exports.map(name => "-Wl,--export="+name)];
 const readPrepared = async () => {
   const prepared = JSON.parse(await readFile(resolve(preparedRoot,"prepared.json"),"utf8").catch(cause => {
-    throw new Error("Run argc engine-wasm-setup to prepare the WASI SDK and Boost", {cause});
+    throw new Error("Run argc wasm setup to prepare the WASI SDK and Boost", {cause});
   }));
   assert.deepEqual({schema:prepared.schema,pin:prepared.pin,boost:prepared.boost,flags:prepared.flags,linkFlags:prepared.linkFlags},
-    {schema:1,pin,boost,flags,linkFlags}, "WASM preparation changed; run argc engine-wasm-setup");
+    {schema:1,pin,boost,flags,linkFlags}, "WASM preparation changed; run argc wasm setup");
   return prepared;
 };
 if (mode === "commands") {
@@ -75,7 +82,7 @@ if (mode === "commands") {
   const sysroot = resolve(preparedRoot,"sdk/share/wasi-sysroot");
   await Promise.all([compiler, sysroot, include.at(-1)].map(path => access(path)));
   const commands = [];
-  for (const source of ["engine/src", "engine/bridge/wasm"]) {
+  for (const source of sourceDirectories) {
     for (const entry of await readdir(source, {recursive:true,withFileTypes:true})) {
       if (!entry.isFile() || !entry.name.endsWith(".cpp")) continue;
       const file = resolve(entry.parentPath,entry.name);
@@ -126,16 +133,11 @@ if (host === "win32_x64" && mode === "build") {
     assert.equal(receipt.buildInputSha256,digest,"Imported WASM receipt has different inputs");
     assert.equal(receipt.schema,1); assert.equal(receipt.platform,"wasm32");
     assert.equal(receipt.abi,1); assert.equal(receipt.wireFormat,"serakki-binary-2");
-    const sourceMember=path=>/^engine\/(?:src|bridge\/wasm)\//.test(path) ||
-      path==="Argcfile.sh" || path==="engine/build-wasm.sh" || path==="engine/dependencies.json";
+    const sourceMember=path=>sourceDirectories.some(directory=>path.startsWith(directory+"/")) ||
+      sourceRecipes.includes(path);
     const verifySource=async()=>{
-      const current=[];
-      for(const directory of ["engine/src","engine/bridge/wasm"])
-        current.push(...await collect(resolve(directory),root));
-      for(const path of ["Argcfile.sh","engine/build-wasm.sh","engine/dependencies.json"])
-        current.push({path,sha256:await hash(path)});
       const order=(a,b)=>a.path<b.path?-1:a.path>b.path?1:0;
-      current.sort(order);
+      const current=(await readSource()).sort(order);
       assert.deepEqual(before.files.filter(row=>sourceMember(row.path)).sort(order),current,
         "Imported WASM source differs from this checkout; build it on a pinned WASI host");
     };
@@ -213,12 +215,8 @@ if (mode === "setup") {
     const prepared = await readPrepared();
     const fingerprint = async path => {
       const current=await collect(preparedRoot);
-      assert.deepEqual(current.filter(file=>file.path!=="prepared.json"),prepared.files,"Prepared WASM dependency bytes changed; run argc engine-wasm-setup");
-      const files=[];
-      for(const directory of ["engine/src","engine/bridge/wasm"])
-        for(const file of await collect(resolve(directory),root)) files.push(file);
-      for(const path of ["Argcfile.sh","engine/build-wasm.sh","engine/dependencies.json"])
-        files.push({path,sha256:await hash(path)});
+      assert.deepEqual(current.filter(file=>file.path!=="prepared.json"),prepared.files,"Prepared WASM dependency bytes changed; run argc wasm setup");
+      const files=await readSource();
       files.push(...current.map(file=>({...file,path:relative(root,resolve(preparedRoot,file.path))})));
       files.sort((a,b)=>a.path.localeCompare(b.path));
       const configuration={target:pin.target,abi:1,flags,linkFlags,compiler,node:process.versions.node};
@@ -242,7 +240,8 @@ if (mode === "setup") {
         await rename(resolve(stage,name),resolve(output,name));
       console.log(`Verified unchanged source-bound WASM ${previous.sha256}`);
     } else {
-    const sources=before.files.filter(file=>/^engine\/(?:src|bridge\/wasm)\/.*\.cpp$/.test(file.path)).map(file=>file.path);
+    const sources=before.files.map(file=>file.path).filter(path=>
+      path.endsWith(".cpp") && sourceDirectories.some(directory=>path.startsWith(directory+"/")));
     const objects=[], dependencyFiles=[];
     for(const source of sources) {
       const object=resolve(stage,source.replaceAll("/",".")+".o"), dependency=object+".d";

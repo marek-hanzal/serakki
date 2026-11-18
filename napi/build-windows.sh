@@ -1,60 +1,41 @@
-# Internal engine build operations. Public commands and workflow dispatch live in Argcfile.sh.
-
-engine_windows_pin_json() {
-	cat <<'JSON'
-{
-  "schema": 1,
-  "target": "x86_64-pc-windows-msvc",
-  "xwinVersion": "0.6.5",
-  "xwinSha256": {
-    "darwin_arm64": "21acd1e35d23b72efc8c47cbeda5028989f98089174b8c87074f892b65adbc01",
-    "win32_x64": "1e711b754207d41bbac1533b5c05e22fe6ee71f9f480346c7a2b0542ff1e4f2d"
-  },
-  "sdkVersion": "10.0.22621",
-  "crtVersion": "14.44.17.14",
-  "manifestUrl": "https://download.visualstudio.microsoft.com/download/pr/95995f57-8355-4ff5-8d90-a7e1669fb3b3/da49c304df0fff4e75c20849171840a06840e845ce814104d709dfb5cd461668/VisualStudio.vsman",
-  "manifestSha256": "d1d8109899558618035724949673f69f8c1b5704f542a2e76f31d87e425d5710",
-  "electronVersion": "45.2.3",
-  "headersSha256": "5300f8e7965734f7cc1aec0c89ce8c0b68644129b858fb0a530ebbd9cd4a4284",
-  "importLibSha256": "c4ba898a42b8e5e37eeecae6e89c9831d59e0e2d9a279b4189fc2b349ac63156"
-}
-JSON
-}
+# Windows x64 Node-API build and pinned toolchain preparation.
 
 engine_windows_host() {
 	local actual
+	case "$1" in
+		darwin_arm64 | win32_x64) ;;
+		*) echo "Unsupported Windows addon build host: $1" >&2; return 2 ;;
+	esac
 	actual=$(engine_node -p 'process.platform + "_" + process.arch') || return $?
 	[[ "$actual" == "$1" ]] || { echo "Expected build host $1, got $actual." >&2; return 2; }
 }
 
 engine_windows_setup() (
-	local llvm windows_pin
+	local llvm
 	engine_windows_host "$1" || return $?
-	mise trust mise.toml || return $?
-	MISE_NO_HOOKS=1 mise install github:llvm/llvm-project || return $?
-	llvm=$(mise where github:llvm/llvm-project) || return $?
-	windows_pin=$(engine_windows_pin_json) || return $?
-	engine_node --input-type=module - "$llvm" "$windows_pin" "$1" "${2:-}" <<'JS'
+	engine_mise trust "$engine_dir/mise.toml" || return $?
+	MISE_NO_HOOKS=1 engine_mise install github:llvm/llvm-project || return $?
+	llvm=$(engine_mise where github:llvm/llvm-project) || return $?
+	engine_node --input-type=module - "$llvm" "$1" "${2:-}" <<'JS'
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { access, copyFile, lstat, mkdir, mkdtemp, readFile, readdir, readlink, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
-const [llvm, pinJson, host, localBoost] = process.argv.slice(2), pin = JSON.parse(pinJson), root = process.cwd();
+const [llvm, host, localBoost] = process.argv.slice(2), root = process.cwd();
+const pin = JSON.parse(await readFile("napi/windows-dependencies.json", "utf8"));
 const windows = host === "win32_x64";
 const suffix = windows ? ".exe" : "";
 const tool = name => resolve(llvm,"bin",name+suffix);
 const tar = windows ? resolve(process.env.SystemRoot,"System32/tar.exe") : "tar";
 const dependencies = resolve(".out/engine/dependencies"), output = resolve(dependencies, "windows-x64"), cache = resolve(dependencies, "windows-downloads");
 const boost = JSON.parse(await readFile("engine/dependencies.json", "utf8")).boost;
-const {devDependencies} = JSON.parse(await readFile("package.json", "utf8"));
-assert.equal(devDependencies.electron, pin.electronVersion, "Update the pinned Windows Electron headers/import library with this dependency upgrade");
-const hash = async path => { const value = createHash("sha256"); for await (const bytes of createReadStream(path)) value.update(bytes); return value.digest("hex"); };
-const verified = async (url, path, expected) => {
+const hash = async (path, algorithm = "sha256") => { const value = createHash(algorithm); for await (const bytes of createReadStream(path)) value.update(bytes); return value.digest("hex"); };
+const verified = async (url, path, expected, algorithm = "sha256") => {
   let exists = true; try { await access(path); } catch (cause) { if (cause.code !== "ENOENT") throw cause; exists = false; }
   if (!exists) { await mkdir(dirname(path), {recursive:true}); execFileSync("curl", ["--fail", "--location", "--proto", "=https", "--proto-redir", "=https", "--tlsv1.2", "--retry", "2", "--output", path, url], {stdio:"inherit"}); }
-  assert.equal(await hash(path), expected, `Dependency checksum mismatch: ${path}`);
+  assert.equal(await hash(path, algorithm), expected, `Dependency checksum mismatch: ${path}`);
   return path;
 };
 await mkdir(dependencies, {recursive:true}); await mkdir(cache, {recursive:true});
@@ -80,6 +61,12 @@ try {
   execFileSync(tar, ["-xzf", headersArchive, "--strip-components=1", "-C", headers], {stdio:"inherit"});
   await access(resolve(headers, "include/node/node_api.h"));
   await copyFile(await verified(`https://artifacts.electronjs.org/headers/dist/v${pin.electronVersion}/win-x64/node.lib`, resolve(cache, "node.lib"), pin.importLibSha256), resolve(headers, "node.lib"));
+  const nodeGyp = resolve(stage, "node-gyp"); await mkdir(nodeGyp);
+  const nodeGypArchive = await verified(pin.nodeGyp.archiveUrl, resolve(cache, `node-gyp-${pin.nodeGyp.version}.tgz`), pin.nodeGyp.sha512, "sha512");
+  execFileSync(tar, ["-xzf", nodeGypArchive, "--strip-components=1", "-C", nodeGyp,
+    "package/src/win_delay_load_hook.cc", "package/LICENSE", "package/package.json"], {stdio:"inherit"});
+  assert.equal(await hash(nodeGypArchive, "sha512"), pin.nodeGyp.sha512, "Node-gyp archive changed during extraction");
+  assert.equal(JSON.parse(await readFile(resolve(nodeGyp, "package.json"), "utf8")).version, pin.nodeGyp.version);
   const boostArchive = localBoost ? resolve(root, localBoost) : resolve(dependencies, `${boost.archiveRoot}.tar.bz2`);
   await verified(boost.archiveUrl, boostArchive, boost.archiveSha256);
   execFileSync(tar, ["-xjf", boostArchive, "-C", stage, `${boost.archiveRoot}/boost`, `${boost.archiveRoot}/${boost.license}`], {stdio:"inherit"});
@@ -98,7 +85,7 @@ try {
   const collect = async directory => { for (const entry of await readdir(directory,{withFileTypes:true})) { const path=resolve(directory,entry.name); if(entry.isDirectory()) await collect(path); else if(entry.isSymbolicLink()) { const link=await readlink(path); assert(!isAbsolute(link) && (await realpath(path)).startsWith(`${stage}${sep}`),`SDK link leaves the prepared tree: ${path}`); files.push({path:relative(stage,path),link}); } else if(entry.isFile()) files.push({path:relative(stage,path),sha256:await hash(path)}); else throw new Error(`Unsupported dependency entry: ${path}`); } };
   await collect(stage);
   const externalInputs=[];
-  for(const path of [compiler, tool("clang-cl"), tool("lld-link"), tool("llvm-readobj"), resolve("node_modules/node-gyp/src/win_delay_load_hook.cc"), resolve("node_modules/node-gyp/LICENSE"), resolve("node_modules/node-gyp/package.json")]) externalInputs.push({path,sha256:await hash(path)});
+  for(const path of [compiler, tool("clang-cl"), tool("lld-link"), tool("llvm-readobj")]) externalInputs.push({path,sha256:await hash(path)});
   const collectResource = async directory => { for(const entry of await readdir(directory,{withFileTypes:true})){ const path=resolve(directory,entry.name); if(entry.isDirectory()) await collectResource(path); else if(entry.isFile()) externalInputs.push({path,sha256:await hash(path)}); } };
   await collectResource(resolve(resource,"include"));
   files.sort((a,b)=>a.path.localeCompare(b.path)); externalInputs.sort((a,b)=>a.path.localeCompare(b.path));
@@ -110,18 +97,18 @@ JS
 )
 
 engine_windows_build() (
-	local llvm windows_pin
+	local llvm
 	engine_windows_host "$1" || return $?
-	llvm=$(mise where github:llvm/llvm-project) || return $?
-	windows_pin=$(engine_windows_pin_json) || return $?
-	engine_node --input-type=module - "$llvm" "$windows_pin" "$1" "${2:-build}" <<'JS'
+	llvm=$(engine_mise where github:llvm/llvm-project) || return $?
+	engine_node --input-type=module - "$llvm" "$1" "${2:-build}" <<'JS'
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { access, mkdir, readFile, readdir, readlink, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
-const [llvm,pinJson,host,mode]=process.argv.slice(2),pin=JSON.parse(pinJson),root=process.cwd();
+const [llvm,host,mode]=process.argv.slice(2),root=process.cwd();
+const pin=JSON.parse(await readFile("napi/windows-dependencies.json","utf8"));
 const windows = host === "win32_x64";
 const tool = name => resolve(llvm,"bin",name+(windows ? ".exe" : ""));
 for(const name of ["CPATH","C_INCLUDE_PATH","CPLUS_INCLUDE_PATH","CCC_OVERRIDE_OPTIONS","INCLUDE","LIB","LIBPATH","CL","_CL_","LINK"])
@@ -131,7 +118,6 @@ const prepared=JSON.parse(await readFile(resolve(dependencies,"prepared.json"),"
 assert.equal(prepared.schema,1);assert.deepEqual(prepared.pin,pin);
 assert.deepEqual(prepared.boost,JSON.parse(await readFile("engine/dependencies.json","utf8")).boost);
 assert.equal(prepared.compiler,tool("clang-cl"));
-assert.equal(JSON.parse(await readFile("package.json","utf8")).devDependencies.electron,pin.electronVersion);
 const compiler=prepared.compiler,linker=tool("lld-link"),readobj=tool("llvm-readobj");
 const include=[resolve(dependencies,"sysroot/crt/include"),...["ucrt","shared","um","winrt","cppwinrt"].map(path=>resolve(dependencies,"sysroot/sdk/include",path)),resolve(prepared.resource,"include"),resolve(dependencies,"boost/include"),resolve(dependencies,"electron/include/node")];
 const common=[`--target=${pin.target}`,"/nologo","/c","/EHsc","/MT","/O2","/Ob3","/DNDEBUG","/D_ITERATOR_DEBUG_LEVEL=0","/D_WIN32_WINNT=0x0a00","/DWINVER=0x0a00","/Z7","/Zc:__cplusplus","/X","/clang:-std=c++23","/clang:-fms-compatibility-version=19.44","/clang:-O3","/clang:-ffp-contract=off","/clang:-fno-omit-frame-pointer",`/I${resolve("engine/src")}`,...include.map(path=>`/imsvc${path}`)];
@@ -147,11 +133,12 @@ const collect = async directory => {
   }
   return files;
 };
-const authored = [...await collect("engine/src"),...await collect("engine/bridge/node")];
+const authored = [...await collect("engine/src"),...await collect("napi/src")]
+  .filter(path => /\.(?:cpp|hpp|json)$/.test(path));
 const sources = authored.filter(path => path.endsWith(".cpp"));
 if (mode === "commands") {
   await Promise.all([compiler,...include].map(path => access(path)));
-  const tests = (await collect("test/engine")).filter(path => path.endsWith(".cpp"));
+  const tests = (await collect("engine/test")).filter(path => path.endsWith(".cpp"));
   console.log(JSON.stringify([...sources,...tests].map(file => ({
     directory:root,file,arguments:[compiler,...common,...warnings,"--",file]
   }))));
@@ -159,7 +146,8 @@ if (mode === "commands") {
 }
 assert.equal(mode,"build");
 const sourceFiles = [...authored,
-  ...["Argcfile.sh","mise.toml","engine/build-macos.sh","engine/build-windows.sh","engine/dependencies.json","package.json","package-lock.json"].map(file => resolve(root,file))];
+  ...["napi/Argcfile.sh","napi/build-windows.sh","napi/windows-dependencies.json",
+    "engine/build-macos.sh","engine/build-environment.sh","engine/dependencies.json","engine/mise.toml"].map(file => resolve(root,file))];
 const expected=new Map(prepared.files.filter(file=>file.sha256).map(file=>[resolve(dependencies,file.path),file.sha256]));
 for(const input of prepared.externalInputs)expected.set(input.path,input.sha256);
 const fingerprint=async path=>{
@@ -183,7 +171,7 @@ try{
     const dependency=object+".d";execFileSync(compiler,[...common,...warnings,"/clang:-MD","/clang:-MT","/clang:object",`/clang:-MF${dependency}`,`/Fo${object}`,"--",source],{stdio:"inherit"});objects.push(object);dependencyFiles.push(dependency);
   }
   const hook=resolve(work,"win_delay_load_hook.obj");
-  execFileSync(compiler,[...common,"/w","/clang:-MD","/clang:-MT","/clang:object",`/clang:-MF${hook}.d`,'/DHOST_BINARY="node.exe"',`/Fo${hook}`,"--",resolve("node_modules/node-gyp/src/win_delay_load_hook.cc")],{stdio:"inherit"});objects.push(hook);dependencyFiles.push(hook+".d");
+  execFileSync(compiler,[...common,"/w","/clang:-MD","/clang:-MT","/clang:object",`/clang:-MF${hook}.d`,'/DHOST_BINARY="node.exe"',`/Fo${hook}`,"--",resolve(dependencies,"node-gyp/src/win_delay_load_hook.cc")],{stdio:"inherit"});objects.push(hook);dependencyFiles.push(hook+".d");
   const admitted=new Set(await Promise.all(before.files.map(file=>realpath(resolve(root,file.path)))));
   for(const file of dependencyFiles){const flat=(await readFile(file,"utf8")).replace(/\\\r?\n/g,"");for(const token of flat.slice(flat.indexOf(":")+1).match(/(?:\\.|[^\s])+/g)??[]){const path=resolve(token.replace(/\\([\s#\\])/g,"$1").replace(/\$\$/g,"$"));assert(admitted.has(await realpath(path)),`Compiler used an unbound Windows dependency: ${path}`);}}
   const image=resolve(work,"serakki-engine.node"),pdb=resolve(work,"serakki-engine.pdb");

@@ -7,22 +7,34 @@ Versions continue normally as v20, v21, v22. Historical performance numbers live
 in the single [`benchmark/engine.md`](../benchmark/engine.md) report. Retired source
 copies, reference binaries and completed experiment archives are not retained.
 
-`argc engine-setup` prepares the shared pinned compiler and the Boost 1.92.0 headers
-declared in [`dependencies.json`](dependencies.json). It verifies the official
-archive checksum and retains only the dependency closure of the two declared
-Unordered headers for macOS arm64 C++23 release and ASan/UBSan builds, with the
-Boost Software License, under `.out/engine/dependencies/boost-1.92.0/`.
-`--archive <path>` reuses a local archive with the same checksum verification.
-Builds require this preparation and verify every retained header and preparation
-input before and after compilation; they never use a system Boost installation.
+## Local build
+
+Run within this directory on macOS arm64 with Xcode Command Line Tools, mise
+and ripgrep. [`mise.toml`](mise.toml) pins Argc, Node for build verification and
+LLVM. The core build uses no npm install.
+
+```bash
+mise trust
+mise install argc
+argc setup
+argc test
+argc test --sanitize
+```
+
+The repository dispatcher exposes the same commands as `argc engine setup`
+and `argc engine test`. Setup verifies the official Boost archive in
+[`dependencies.json`](dependencies.json) and prepares the header closure and
+license in `.out/dependencies/`. `--archive <path>` can reuse the same verified
+archive. Builds verify prepared headers and build inputs before and after
+compilation. Archives, tests, input receipts and debug artifacts go under
+`.out/release/` or `.out/sanitize/` inside this module.
 
 The core uses C++23 and the established flat native grammar:
 `src/<semantic-domain>/<kind>/<snake_case>.hpp/.cpp`, concrete structs, methods,
 RAII and closed variants. The implementation owns storage, transactions,
 catalogue, domain execution and the byte boundary independently.
-The two host entrypoints live alongside the core under `bridge/`.
-[`bridge/node/addon.cpp`](bridge/node/addon.cpp) owns the Node-API binding and
-[`bridge/wasm/bridge.cpp`](bridge/wasm/bridge.cpp) owns the WASM C ABI.
+The [Node-API addon](../napi/README.md) and [WASM reactor](../wasm/README.md)
+compile or link this core at their respective host boundaries.
 
 `space`, `work` and `atmosphere` own their small typed saved receipts. They
 are consumed by complete `world_admission`, canonical `world` storage and the
@@ -98,82 +110,6 @@ text for gameplay errors belongs to the consumer that presents the error. `inspe
 canonical admission and independent index inspection only when explicitly called;
 ordinary diagnostics expose storage and optional command-only profiling, not an
 implicit world scan.
-
-## WebAssembly host
-
-`argc engine-wasm-setup` prepares the checksum-pinned WASI SDK 34.0 for macOS
-arm64 or Linux x64 and an independent wasm32 Boost header closure under
-`.out/engine/dependencies/wasm-sdk34-<platform>_<arch>/`. Setup is explicit; builds
-never download a compiler or use an unpinned host fallback. The Windows packaging
-container selects Linux x64 and performs setup in its dependency image layer.
-`argc engine-wasm-build` compiles the same
-`src/` implementation and [`bridge/wasm/bridge.cpp`](bridge/wasm/bridge.cpp) into
-`.out/engine/wasm/serakki-engine.wasm`, with an artifact receipt and before/after
-input manifests. Repeated calls reuse output only after its original receipt,
-actual module SHA/import/export table and complete current input fingerprint
-match. Missing, stale or corrupt output is rebuilt. Website, CLI and source
-game validation/build entrypoints require this gate; unrelated repository tools
-do not. No native object, Node header, generated JavaScript runtime,
-Embind or alternative gameplay implementation enters this build.
-
-On Windows x64, the same command verifies an imported image with its original
-artifact receipt and complete before/after input manifests. It checks the original
-recipe digest, exact current project source closure, image SHA and actual module
-imports/exports. It preserves the original compiler/SDK identity and does not
-claim a Windows compilation. Transfer all four output files from a supported
-build host before running the native Windows test gate; stale or corrupt imports
-fail. Windows x64 can also prepare the pinned WASI headers for clangd through
-`argc engine-wasm-setup`.
-
-The wasm32 reactor uses C++23, `-ffp-contract=off` and standard WebAssembly
-exception handling at compilation and linking. Its pinned libc++/libunwind use
-that same exception model. LTO is deliberately disabled because
-[WASI SDK documents an exception/LTO issue](https://github.com/WebAssembly/wasi-sdk/blob/wasi-sdk-34/CppExceptions.md).
-The host must support standard WebAssembly exception handling and growing linear
-memory; unsupported modules fail admission without a backend fallback. Initial
-memory is 32 MiB, with an 8 MiB stack and a 2 GiB memory ceiling.
-
-One `WebAssembly.Instance` owns one Engine. A compiled Module may be shared;
-engine instances never share mutable memory. ABI version 1 exports only:
-
-| Export | Meaning |
-| --- | --- |
-| `memory` | Private growing linear memory. |
-| `_initialize()` | Initialize the reactor exactly once, before other calls. |
-| `serakki_abi_version()` | Returns `1`. |
-| `serakki_input_reserve(length)` | Reserve reusable input capacity and return its pointer; `0` means an error is available in output. Length zero reserves at least one byte and returns a nonzero pointer. |
-| `serakki_create(length)` | Admit SKB2 constructor bytes previously written to the input buffer. Success returns status 0 and an empty output. |
-| `serakki_request(operation, length)` | Run one finite operation using the reserved input. |
-| `serakki_output_pointer()` / `serakki_output_length()` | Borrow the current complete response bytes. |
-| `serakki_close()` | Release engine and byte capacity, status 0; repeated close succeeds. The instance is then terminal. |
-
-All arguments and results are unsigned i32 values, never gameplay identities.
-Request operations are `1` command, `2` query, `3` control, `4` snapshot,
-`5` diagnostics and `6` inspectWorld. Operations 4–6 require a reserved input
-length of zero; they do not read old input bytes. Each reserve replaces the
-expected input length. A successful request returns status 0. An outer transport
-or host failure returns status 1 and a complete SKB2 kind-0 numeric error. An
-ordinary rejected gameplay command remains a status-0 compact command reply.
-Every allocating ABI operation catches domain Failures, allocation failure and
-unexpected C++ exceptions. Allocation failure has a fixed allocation-free SKB2
-error buffer, so a partial reply cannot masquerade as success.
-
-Input is copied once into reserved WASM memory; the existing SKB2 reader admits
-it directly. Output capacity belongs to the C++ producer until the next reserve,
-create, request or close. After each potentially allocating export the host must
-read `memory.buffer` again, validate unsigned pointer/length bounds and copy the
-completed response into its own `Uint8Array` before another call or asynchronous
-handoff. No borrowed World or WASM memory view escapes as a public reply.
-
-The build admits exactly seven function imports in `wasi_snapshot_preview1`:
-`environ_get`, `environ_sizes_get`, `clock_time_get`, `fd_close`, `fd_seek`,
-`fd_write` and `proc_exit`. The host provides an empty environment, real-time and
-monotonic clocks, and a bounded stderr/stdout/fatal boundary for libc. There are
-no filesystem, network, randomness, thread or simulation imports. The clock
-serves explicit measurement/profiling only; gameplay time and RNG stay inside
-the same engine. Native and WASM admit profiling trace capacity at most 1,048,576
-records before conversion to platform-sized storage; wider safe integers cannot
-wrap into a smaller wasm32 allocation.
 
 Performance is whole-command CPU cost, including rollback, receipt projection and
 maintenance. RAM is secondary. The target is predictable growth with actual work,
@@ -400,8 +336,8 @@ numeric/RNG/identity, sparse authored-ID and Pattern edge/occurrence proofs from
 the retired implementation live with the current owners. Removed callback and
 PagedArray APIs are not emulated. Native proofs target memory, rollback and
 lifecycle risks, not source spelling or test-count growth.
-[`test/engine`](../test/engine) owns the C++ transaction, wire and checkpoint proofs
-run by `argc engine-check`. `argc engine-desktop-check` exercises the Node-API
+[`test/`](test) owns the C++ transaction, wire and checkpoint proofs
+run by `argc test` here or `argc engine test` at the repository root. `argc engine-desktop-check` exercises the Node-API
 binding and the Worker lifecycle against the native addon. The WASM host test
 exercises owned byte replies across memory growth and close in its own instance.
 `argc engine-benchmark` measures the native addon from one frozen post-setup

@@ -49,7 +49,8 @@ const fingerprintFn = async () => {
 			"-z",
 			"--",
 			"engine",
-			"test/engine",
+			"napi",
+			"tools",
 			"src",
 			"src/serakki-utils/fn",
 			"src/serakki-utils/schema",
@@ -113,7 +114,7 @@ const nativeInputs = JSON.parse(
 assert.equal(nativeReceipt.artifact.sha256, before.inputs[nativeArtifact]);
 assert.equal(nativeReceipt.buildInputSha256, nativeInputs.sha256);
 const nativeSourceFn = (path: string) =>
-	/^(?:engine\/(?:src|bridge\/node)|test\/engine)\/.*\.(?:cpp|hpp|h|json)$/.test(path);
+	/^(?:engine\/(?:src|test)|napi\/src)\/.*\.(?:cpp|hpp|json)$/.test(path);
 const nativeFiles: {
 	path: string;
 	sha256: string;
@@ -210,7 +211,7 @@ await build({
 	],
 	build: {
 		...StandaloneNodeViteConfig.build,
-		ssr: resolve(root, "engine/benchmark-kernel.ts"),
+		ssr: resolve(root, "tools/benchmark-kernel.ts"),
 		outDir: resolve(output, "build"),
 		minify: true,
 		sourcemap: true,
@@ -226,7 +227,8 @@ if (profile) {
 			"exec",
 			"--",
 			"argc",
-			"engine-debug-check",
+			"engine",
+			"debug-check",
 			`${source}.debug.json`,
 		],
 		{
@@ -243,7 +245,8 @@ if (profile) {
 			"exec",
 			"--",
 			"argc",
-			"engine-debug-check",
+			"engine",
+			"debug-check",
 			`${modulePath}.debug.json`,
 		],
 		{

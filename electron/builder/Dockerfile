@@ -68,9 +68,9 @@ COPY vendor/ vendor/
 RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts --no-audit --no-fund
 
 FROM dependencies AS wasm-dependencies
-COPY Argcfile.sh ./
-COPY engine/build-*.sh engine/dependencies.json engine/
-RUN SERAKKI_MISE_ACTIVE=1 bash -c 'source Argcfile.sh; engine-wasm-setup'
+COPY engine/build-environment.sh engine/dependencies.json engine/
+COPY wasm/Argcfile.sh wasm/build.sh wasm/
+RUN argc --argc-run wasm/Argcfile.sh setup
 
 # Flatten after pruning: deleting files in a child layer would retain their original bytes.
 FROM scratch
@@ -91,8 +91,8 @@ COPY electron/builder/beforeBuild.mjs electron/builder/afterPack.mjs electron/bu
 COPY electron/resources/ electron/resources/
 COPY src/ src/
 COPY engine/src/ engine/src/
-COPY engine/bridge/wasm/ engine/bridge/wasm/
-COPY engine/build-*.sh engine/dependencies.json engine/
+COPY engine/build-environment.sh engine/dependencies.json engine/
+COPY wasm/ wasm/
 COPY shared/ shared/
 COPY .out/desktop/build/ .out/desktop/build/
 COPY .out/desktop/legal/ .out/desktop/legal/
