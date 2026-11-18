@@ -995,7 +995,15 @@ const viewMessage = z.strictObject({
 	kind: z.literal("view"),
 	frame: frameSchema,
 });
-// Only the private Worker port supplies these Board values. Frame routing and credit still use the full contract.
+// The watch ID routes the private Worker's Detail to the renderer subscription.
+const publishedDetail = z
+	.custom<GameViewSchema.Detail>(
+		isMatching({
+			watchId: P.number.int().between(0, Number.MAX_SAFE_INTEGER),
+		}),
+	)
+	.nullable();
+// Only the private Worker port supplies these projections. Frame routing and credit still use the full contract.
 export const GameWorkerPublishedViewSchema = viewMessage.extend({
 	frame: z.discriminatedUnion("mode", [
 		frameSchema.options[0].extend({
@@ -1006,6 +1014,7 @@ export const GameWorkerPublishedViewSchema = viewMessage.extend({
 					}),
 				)
 				.nullable(),
+			detail: publishedDetail,
 		}),
 		frameSchema.options[1].extend({
 			board: z
@@ -1016,6 +1025,7 @@ export const GameWorkerPublishedViewSchema = viewMessage.extend({
 				)
 				.nullable()
 				.optional(),
+			detail: publishedDetail.optional(),
 		}),
 	]),
 });

@@ -68,6 +68,25 @@ U tří aktérů stoupl P95 samotného času v první sérii o 0,054 ms. Proto n
 
 P95 času byl nižší ve všech šesti párech. U výměny celého malého Boardu se jednotlivá maxima rozcházela. Jejich medián vzrostl z 3,522 na 4,125 ms. Při 96 vzorcích je výběrový P99 každého procesu současně jeho maximum. P99 ze všech 576 výměn na verzi vyšel 3,493 → 3,304 ms.
 
+## Publikace Detailu až po ACK v Electronu
+
+Měření z 18. 11. 2026 porovnává commit `497b9310b` s verzí, která důvěřuje obsahu publikovaného Detailu ve Workeru i rendereru. Obě verze běžely na Apple M3 Max v Electronu 45.2.3 se stejným nativním addonem `f368d4a9d0334dbdea9523a26484b10b667ac5b11ee63a1145d742a152e465bd`. Stopky běžely od začátku čtení nativní projekce do přijetí a zpracování odpovídajícího ACK v utility procesu. Renderer před ACK aplikoval zprávu do cache. Čekání na publikační limit 30 Hz a kreslení scény jsou mimo měřený úsek.
+
+Board byl odhlášený. Tick posunul běžící výrobu o 100 ms. Přepnutí změnilo sledovaný předmět mezi dvěma stroji s vlastním zaplaceným Jobem. Malý Detail měl jednu výrobní linku, jeden vstup a jeden Counter. Bohatý měl 24 linek, 70 vstupů, pět Counterů a sedm textů nápovědy svázaných s konkrétní podmínkou.
+
+Časy v ms před změnou → po změně. Průměr zahrnuje všech 256 měření na verzi a scénář. P50 a P95 jsou mediány příslušných percentilů ze čtyř samostatných procesů. Pořadí A/B se mezi páry střídalo. Každý proces měl na scénář 16 zahřívacích a 64 měřených publikací.
+
+| Detail | Publikace | Průměr | P50 | P95 |
+| --- | --- | ---: | ---: | ---: |
+| 1 linka | Tick běžící výroby | 1,771 → 1,534 | 1,749 → 1,526 | 2,271 → 2,263 |
+| 1 linka | Přepnutí sledovaného předmětu | 1,808 → 2,572 | 1,782 → 1,612 | 2,454 → 2,289 |
+| 24 linek | Tick běžící výroby | 2,760 → 2,175 | 2,726 → 2,143 | 3,591 → 2,896 |
+| 24 linek | Přepnutí sledovaného předmětu | 2,814 → 2,219 | 2,683 → 2,220 | 3,669 → 2,907 |
+
+Všech 2 048 měřených publikací dostalo odpovídající ACK. Obě verze se shodly na úplném aplikovaném Detailu po každé publikaci, pořadí potvrzení, konečném stavu klienta i checkpointu enginu.
+
+Při přepnutí malého Detailu měl jeden proces nové verze tři pomalé publikace (22,7, 62,7 a 165,1 ms). Ve všech třech případech trvala příprava rámce ve Workeru do volání `postMessage` méně než 0,4 ms. Tyto tři vzorky zvýšily průměr celé série na 2,572 ms a její P99 z 3,274 na 22,699 ms. Příčina prodlev nebyla určena. V dalších dvou párech se stejnými binárkami a 128 měřeními na verzi a scénář trvalo přepnutí v průměru 1,731 → 1,338 ms a P99 vyšel 3,195 → 2,403 ms. V této sérii se žádný ACK nezdržel nad 10 ms. Shoda stavů a potvrzení prošla i v dalších 512 měřených publikacích.
+
 ## Jednotlivé běhy a hranice měření
 
 ### Engine benchmark — Apple M3 Max; 16 CPUs; 48 GiB; darwin arm64 27.0.0

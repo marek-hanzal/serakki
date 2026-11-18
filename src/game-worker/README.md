@@ -113,9 +113,11 @@ new commits replace the pending endpoint rather than enqueueing snapshots or eva
 every discarded view. ACK follows application to the host cache, before display listeners
 and independently of React/Three.js/rAF. Missing display frames cannot stall the engine.
 
-The renderer trusts the structured-cloned Board contents on the private Worker port.
-It checks the frame envelope and applies Board updates against the acknowledged base
-and epoch. Worker admission still validates every incoming UI message against the full
+The renderer trusts the structured-cloned Board and Detail contents on the private Worker
+port. It checks the frame envelope, applies Board updates against the acknowledged base
+and epoch, and resolves a Detail watch only for its exact watch ID. An omitted Detail
+retains the applied value on update, and an explicit null clears it.
+Worker admission still validates every incoming UI message against the full
 protocol, including ACKs. Protocol tests check outgoing frames against the full schema.
 
 C++ owns Board, Detail, navigation and interaction projection. The shared publication

@@ -43,6 +43,10 @@ When C++ has pending Board presentation facts, the Worker supplies the acknowled
 Board's epoch, space and actor identity/definition/material triples. Other reads
 need no previous actors. Publication uses session facts from the same commit's context.
 
+C++ also writes the selected Detail, including the watch ID, terminal subject, Counter
+hundredths and paid Job state. The Worker accepts its nested values directly and resolves
+each blocking Condition witness against the authored catalog before publication.
+
 Automatic pacing performs one 100 ms step per due wake, compensates command cost
 and yields a host timer turn. Late wakes discard debt; pause/resume rebases cadence.
 Manual advancement executes one bounded atomic command. One save mutex orders

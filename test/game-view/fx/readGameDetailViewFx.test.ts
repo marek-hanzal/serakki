@@ -125,6 +125,42 @@ it("projects fixed duration and accepted Stop independently of new input readine
 	);
 });
 
+it("publishes the deciding rule's authored hint in both views of a blocked Action line", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const config = createDetailConfigFn();
+				const owner = config.items[1];
+				const condition = owner?.conditions.find(({ uid }) => uid === D.day);
+				const line = owner?.production?.lines.find(({ uid }) => uid === D.first);
+				if (!owner?.production || condition?.root.type !== "group" || !line)
+					throw new Error("Missing synthetic Action or Condition.");
+				owner.ui = "action";
+				owner.production.lines = [
+					line,
+				];
+				line.runWhile = condition.uid;
+				condition.root.children.push({
+					type: "time",
+					min: 1100,
+					max: 300,
+					not: false,
+					hint: "Wait for nightfall.",
+				});
+				const fixture = yield* createDetailExecutionFx(config);
+				const detail = yield* readDetailFx(fixture.execution);
+				const expected = {
+					conditionUid: D.day,
+					hint: "Wait for nightfall.",
+				};
+				expect(detail.actionLine?.blockingHint).toStrictEqual(expected);
+				expect(detail.lines[0]?.blockingHint).toStrictEqual(expected);
+				expect(GameViewSchema.shape.detail.parse(detail)).toStrictEqual(detail);
+			}),
+		),
+	);
+});
+
 it("keeps the same watch and identity through real committed Counter changes", async () => {
 	await Effect.runPromise(
 		Effect.scoped(
