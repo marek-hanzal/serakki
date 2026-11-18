@@ -3,7 +3,7 @@ import { Effect, Exit, Scope } from "effect";
 import { createGameWorkerServerFx } from "~/game-worker/fx/createGameWorkerServerFx";
 import { createEngineWorkerExecutionFx } from "~/engine-worker/fx/createEngineWorkerExecutionFx";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { loadNodeWasmGameEngineFx } from "~web/engine-worker/fx/loadNodeWasmGameEngineFx";
+import { loadNodeWasmGameEngineFx } from "~test/engine-worker/support/loadNodeWasmGameEngineFx";
 
 /** The real client and server exchange structured-cloned messages; no gameplay runs through a test proxy. */
 export const createGameWorkerTransportFixtureFx = Effect.fnUntraced(function* () {

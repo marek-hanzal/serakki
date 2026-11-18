@@ -1,7 +1,7 @@
 import { Skb2 } from "~/engine-worker/constant/Skb2";
 import { Effect } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { loadNodeWasmGameEngineFx } from "~web/engine-worker/fx/loadNodeWasmGameEngineFx";
+import { loadNodeWasmGameEngineFx } from "~test/engine-worker/support/loadNodeWasmGameEngineFx";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";

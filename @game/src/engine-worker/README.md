@@ -14,7 +14,7 @@ and resources and retains bounded host state.
 | Owned byte calls and explicit binding | [GameEngine](type/GameEngine.ts), [EngineBinding](type/EngineBinding.ts) |
 | Desktop Node-API admission | [loadNativeGameEngineFx](fx/loadNativeGameEngineFx.ts) |
 | WASM ABI, imports, memory and terminal instance lifecycle | [createWasmGameEngineFx](../../../@web/src/engine-worker/fx/createWasmGameEngineFx.ts) |
-| Web browser and standalone WASM test image loading | [loadWasmGameEngineFx](../../../@web/src/engine-worker/fx/loadWasmGameEngineFx.ts), [loadNodeWasmGameEngineFx](../../../@web/src/engine-worker/fx/loadNodeWasmGameEngineFx.ts) |
+| Web browser and standalone WASM test image loading | [loadWasmGameEngineFx](../../../@web/src/engine-worker/fx/loadWasmGameEngineFx.ts), [test image loader](../../../@web/test/engine-worker/support/loadNodeWasmGameEngineFx.ts) |
 | Mandatory lazy image capability for Game and CLI cold validation | [EngineImage](service/EngineImage.ts), [native layer](layer/createNativeEngineImageLayer.ts) |
 | Shared pacing, save settlement and first-failure lifecycle | [createEngineWorkerExecutionFx](fx/createEngineWorkerExecutionFx.ts) |
 | Cheap scalar facts and semantic view values | [EngineWorkerContextSchema](schema/EngineWorkerContextSchema.ts), [EngineWorkerViewSchema](schema/EngineWorkerViewSchema.ts) |

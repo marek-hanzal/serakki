@@ -137,7 +137,7 @@ The [C++ engine](../../../@engine/README.md) owns every playable world's canonic
 World, simulation, queries, interaction holds and semantic projections. Desktop
 Game and Studio use its Node-API addon in an Electron utility process. CLI
 replay uses the same addon in Node. Web demos run the WASM reactor in a
-dedicated browser Worker. Web also uses it in Node to prepare its demo pack. A host selects its binding
+dedicated browser Worker. Web's Node tests load the same WASM image; the standalone CLI prepares its demo pack through the native engine. A host selects its binding
 explicitly; failure closes admission without selecting another implementation.
 
 The [finite execution capability](../../../@game/src/game-worker/type/GameWorkerExecution.ts)

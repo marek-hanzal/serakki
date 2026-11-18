@@ -37,6 +37,13 @@ this known limitation is accepted for the browser Studio demo.
 Web owns its `vendor/jsquash-webp/` archive and test setup/fixtures under `test/`.
 Its `~test` alias resolves locally. Engine-backed tests use the Web's WASM build;
 Game dependencies consume production source, not Game's test support or vendor files.
+Node image loading belongs to `test/engine-worker/support/`; production loads
+the engine through the browser Worker. Node platform services are test dependencies.
+
+The browser Studio exposes only its supported workspaces. Desktop MCP and Build
+have no Web routes or view bundles; SQL analytics and SQLite WASM remain with
+Game's native MCP host. Nitro is a development dependency for Vite, local serving
+and prerendering; publication ships only the generated client tree.
 
 Canonical inputs remain in their owners: `@cli/`, `@game/`, `@napi/`, `@wasm/` and `@engine/`, public
 Markdown under `wiki/`, the authored `project/serakki-web` demo and the repository
