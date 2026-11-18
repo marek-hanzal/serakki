@@ -287,8 +287,11 @@ it("resolves candidates and direct intent in the source Space independently of t
 						},
 					},
 				});
-				expect(yield* f.viewFx).toMatchObject({
+				expect(yield* f.viewFx).toStrictEqual({
 					state: "active",
+					interactionId: 1,
+					sourceItemId: f.sourceItem.id,
+					targetRevision: 1,
 					preview: {
 						kind: "interaction",
 					},
@@ -491,7 +494,7 @@ it.each([
 								spaceUid: U.home,
 							},
 						});
-						expect(yield* f.viewFx).toMatchObject({
+						expect(yield* f.viewFx).toStrictEqual({
 							interactionId: 1,
 							state: "invalidated",
 							reason: "source-unavailable",

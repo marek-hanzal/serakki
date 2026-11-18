@@ -1,5 +1,6 @@
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
+import { isMatching, P } from "ts-pattern";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
@@ -274,13 +275,15 @@ const hintSchema = z.discriminatedUnion("kind", [
 		.strict(),
 ]);
 
+const maxHintsPerPublication = 128;
+
 /** Process-independent semantic values; immutable content references resolve in the host's exact catalog. */
 export const GameViewSchema = z
 	.object({
 		board: boardSchema.nullable(),
 		detail: detailSchema.nullable(),
 		interaction: interactionSchema.nullable(),
-		hints: z.array(hintSchema).max(128),
+		hints: z.array(hintSchema).max(maxHintsPerPublication),
 	})
 	.strict()
 	.meta({
@@ -309,3 +312,29 @@ export namespace GameViewSchema {
 	>;
 	export type Hint = z.infer<typeof hintSchema>;
 }
+
+// C++ emits these fields in their final UI shape. Both private hops check routing
+// and the hint budget without walking candidates or copying cosmetic events.
+const routingNumber = P.number.int().between(0, Number.MAX_SAFE_INTEGER);
+export const GameViewPublicationFields = {
+	interaction: z
+		.custom<GameViewSchema.Interaction>(
+			isMatching(
+				P.union(
+					{
+						state: "active",
+						interactionId: routingNumber,
+						targetRevision: routingNumber,
+					},
+					{
+						state: "invalidated",
+						interactionId: routingNumber,
+					},
+				),
+			),
+		)
+		.nullable(),
+	hints: z.custom<GameViewSchema.Hint[]>(
+		(hints) => Array.isArray(hints) && hints.length <= maxHintsPerPublication,
+	),
+};

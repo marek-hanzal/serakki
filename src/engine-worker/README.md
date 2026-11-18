@@ -47,6 +47,10 @@ C++ also writes the selected Detail, including the watch ID, terminal subject, C
 hundredths and paid Job state. The Worker accepts its nested values directly and resolves
 each blocking Condition witness against the authored catalog before publication.
 
+C++ writes gesture previews, assistance candidates, invalidation reasons and ordered
+cosmetic hints in their final UI shape. The Worker checks interaction routing fields
+and the 128-hint budget once per projection, independently of candidate and hint counts.
+
 Automatic pacing performs one 100 ms step per due wake, compensates command cost
 and yields a host timer turn. Late wakes discard debt; pause/resume rebases cadence.
 Manual advancement executes one bounded atomic command. One save mutex orders

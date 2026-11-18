@@ -15,7 +15,7 @@ import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
 import { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
 import { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
 import { RuntimeInstancesSchema } from "~/studio-board/schema/RuntimeInstancesSchema";
-import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import { GameViewPublicationFields, GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { GameWorkerErrorSchema } from "./GameWorkerErrorSchema";
 import { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
 import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
@@ -1007,6 +1007,7 @@ const publishedDetail = z
 export const GameWorkerPublishedViewSchema = viewMessage.extend({
 	frame: z.discriminatedUnion("mode", [
 		frameSchema.options[0].extend({
+			...GameViewPublicationFields,
 			board: z
 				.custom<GameViewSchema.Board>(
 					isMatching({
@@ -1017,6 +1018,8 @@ export const GameWorkerPublishedViewSchema = viewMessage.extend({
 			detail: publishedDetail,
 		}),
 		frameSchema.options[1].extend({
+			hints: GameViewPublicationFields.hints,
+			interaction: GameViewPublicationFields.interaction.optional(),
 			board: z
 				.custom<z.infer<typeof boardPatchSchema>>(
 					isMatching({

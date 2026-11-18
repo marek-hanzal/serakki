@@ -128,6 +128,7 @@ it("captures a watched zero-duration start even when no active Job survives the 
 				if (owner === undefined || other === undefined)
 					throw new Error("Missing watch identities.");
 				let viewRevision = 0;
+				let previousBoard: GameViewSchema.Board | null = null;
 				for (const itemId of [
 					null,
 					other.id,
@@ -182,8 +183,10 @@ it("captures a watched zero-duration start even when no active Job survives the 
 						GameViewSchema.shape.hints.parse(structuredClone(projection.view.hints)),
 					).toEqual(projection.view.hints);
 					fixture.execution.projectionPublishedFn(projection);
+					previousBoard = projection.view.board;
 				}
-				for (let index = 0; index < 65; index++) {
+				// Each watched Job emits its start, start sound and completion sound.
+				for (let index = 0; index < 42; index++) {
 					yield* fixture.startFx;
 					yield* fixture.commandFx({
 						op: "simulation.advance",
@@ -192,7 +195,23 @@ it("captures a watched zero-duration start even when no active Job survives the 
 						},
 					});
 				}
-				const overflow = yield* fixture.execution.readProjectionFx(null);
+				yield* fixture.startFx;
+				const full = yield* fixture.execution.readProjectionFx(previousBoard);
+				expect(full?.reset).toBe(false);
+				const hints = GameViewSchema.shape.hints.parse(full?.view.hints);
+				expect(hints).toHaveLength(128);
+				expect(hints.slice(-2).map(({ kind }) => kind)).toEqual([
+					"production-started",
+					"audio",
+				]);
+				// Reading leaves the batch pending. The next completion is its 129th fact.
+				yield* fixture.commandFx({
+					op: "simulation.advance",
+					payload: {
+						steps: 1,
+					},
+				});
+				const overflow = yield* fixture.execution.readProjectionFx(previousBoard);
 				expect(overflow?.reset).toBe(true);
 				expect(overflow?.view.hints).toEqual([]);
 			}),

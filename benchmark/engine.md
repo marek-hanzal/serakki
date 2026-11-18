@@ -87,6 +87,25 @@ Všech 2 048 měřených publikací dostalo odpovídající ACK. Obě verze se s
 
 Při přepnutí malého Detailu měl jeden proces nové verze tři pomalé publikace (22,7, 62,7 a 165,1 ms). Ve všech třech případech trvala příprava rámce ve Workeru do volání `postMessage` méně než 0,4 ms. Tyto tři vzorky zvýšily průměr celé série na 2,572 ms a její P99 z 3,274 na 22,699 ms. Příčina prodlev nebyla určena. V dalších dvou párech se stejnými binárkami a 128 měřeními na verzi a scénář trvalo přepnutí v průměru 1,731 → 1,338 ms a P99 vyšel 3,195 → 2,403 ms. V této sérii se žádný ACK nezdržel nad 10 ms. Shoda stavů a potvrzení prošla i v dalších 512 měřených publikacích.
 
+## Publikace interakcí a kosmetických hintů až po ACK v Electronu
+
+Dne 18. 11. 2026 jsme na Apple M3 Max v Electronu 45.2.3 porovnali commit `ace12fed1` s verzí, ve které Worker a renderer přijímají obsah interakce a hintů bez opakované validace jednotlivých prvků. Obě verze použily stejný nativní addon `f368d4a9d0334dbdea9523a26484b10b667ac5b11ee63a1145d742a152e465bd`. Čas začíná před čtením projekce z C++ a končí po zpracování ACK ve Workeru, jakmile renderer aplikoval zprávu do cache a vrátil potvrzení přes soukromý MessagePort. Publikační limit 30 Hz předchází začátku měření. Okno během měření nekreslí scénu.
+
+U aktivního přetažení se střídalo obsazené a prázdné cílové políčko. V jednoduchém režimu vznikal náhled interakce nebo přesunu se 2 či 192 skutečnými kandidáty. Board a Detail byly odhlášené. U hintů byl Board přihlášený. Spuštění výroby spotřebovalo 1 nebo 48 předmětů a následující tick umístil stejný počet výrobků. Každá z těchto operací přidala dvě zvukové události, celkem tedy 3 nebo 50 hintů na aktualizaci.
+
+Časy v ms před změnou → po změně. Každý řádek zahrnuje obě střídající se operace stejným dílem. Ve čtyřech párech samostatných procesů se střídalo pořadí A/B. Po 12 zahřívacích publikacích na operaci následovalo 48 měřených. Průměr zahrnuje všech 384 vzorků na verzi a řádek. P50 a P95 jsou mediány příslušných procesních percentilů.
+
+| Publikace | Průměr | P50 | P95 |
+| --- | ---: | ---: | ---: |
+| Náhled přetažení, 2 kandidáti | 1,587 → 1,710 | 1,612 → 1,631 | 2,378 → 2,723 |
+| Náhled přetažení, 192 kandidátů | 1,788 → 1,687 | 1,665 → 1,554 | 3,226 → 2,924 |
+| Výroba, 3 hinty | 1,763 → 1,593 | 1,712 → 1,628 | 2,683 → 2,208 |
+| Výroba, 50 hintů | 2,833 → 2,286 | 2,791 → 2,212 | 4,342 → 3,452 |
+
+Při 50 hintech vyšla spotřeba materiálu na P50 2,173 → 1,918 ms a umístění výrobků včetně jejich původu, vzhledu a pozice na 3,202 → 2,390 ms. Všechny čtyři páry v obou operacích zrychlily na P50 i P95. U všech 3 072 měřených ACK se verze shodly na aplikovaném stavu, pořadí kandidátů a hintů, posloupnosti potvrzení a konečném checkpointu.
+
+Náhled se dvěma kandidáty měl v první sérii vyšší průměr i P95. Ve dvou dalších párech se stejnými binárkami (16 zahřívacích a 64 měřených publikací na operaci a proces) vyšel průměr 1,572 → 1,388 ms a medián procesních P95 2,743 → 2,556 ms. Při sloučení všech 640 vzorků na verzi z obou sérií byl průměr prakticky stejný (1,5811 → 1,5813 ms), P50 vyšel 1,554 → 1,578 ms a P95 2,445 → 2,656 ms. Ani v této velikosti žádný měřený vzorek nepřesáhl 10 ms. Dalších 512 měřených publikací prošlo stejnou kontrolou obsahu a ACK.
+
 ## Jednotlivé běhy a hranice měření
 
 ### Engine benchmark — Apple M3 Max; 16 CPUs; 48 GiB; darwin arm64 27.0.0

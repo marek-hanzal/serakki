@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isMatching, P } from "ts-pattern";
-import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import { GameViewPublicationFields, GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 
@@ -75,6 +75,7 @@ export namespace EngineWorkerViewSchema {
 // The SKB2 reader owns the bytes. C++ writes the actor tuples and Detail values;
 // the Worker only binds actor fields and authored Condition hints.
 export const EngineWorkerPublishedViewSchema = EngineWorkerViewSchema.extend({
+	...GameViewPublicationFields,
 	board: board
 		.extend({
 			actors: z
