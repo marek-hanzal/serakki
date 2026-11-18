@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 import { createFixtureFn } from "~test/studio-entry/ui/StudioSearchDraft.test/fixture";
 
 it("keeps a pending Item query through a view change and rejects cleared input", async () => {
-	const f = await createFixtureFn("items", "studio-demo");
+	const f = await createFixtureFn();
 	const changes: string[] = [];
 	const stopFn = f.history.subscribe(({ location }) => changes.push(location.href));
 	await f.typeFn("w");

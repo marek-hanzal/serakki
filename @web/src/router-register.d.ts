@@ -1,4 +1,5 @@
 import type { Router } from "@tanstack/react-router";
+import type {} from "../../@game/contract/SerakkiElectronApi";
 import type { routeTree as gameTree, FileRouteTypes as GameRoutes } from "../../@game/src/_route";
 import type { routeTree as webTree, FileRouteTypes as WebRoutes } from "./routeTree.gen";
 

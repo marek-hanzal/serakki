@@ -2,6 +2,16 @@
 module.exports = {
 	forbidden: [
 		{
+			name: "web-owns-its-test-support",
+			comment:
+				"Web owns its fixtures and setup; Game dependencies consume production source.",
+			severity: "error",
+			from: {},
+			to: {
+				path: "^[.][.]/@game/test(?:/|$)",
+			},
+		},
+		{
 			name: "renderer-bootstrap-is-terminal",
 			comment: "Only the application's router entrypoint starts the renderer bootstrap.",
 			severity: "error",

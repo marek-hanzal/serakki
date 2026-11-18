@@ -1,23 +1,27 @@
 // @vitest-environment jsdom
-import { Effect } from "effect";
+import { Effect, Layer, ManagedRuntime } from "effect";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getRouter } from "~web/router";
-import {
-	createTestRendererRuntime,
-	UnavailableStudioProjectRepository,
-} from "~test/support/createTestRendererRuntime";
+import { createMemoryStudioLayerFx } from "~/studio-entry/fx/createMemoryStudioLayerFx";
+import { WebsiteRendererLayer } from "~web/website-runtime/layer/WebsiteRendererLayer";
 
 const originalUrl = window.location.href;
-const runtimes: Array<ReturnType<typeof createTestRendererRuntime>["rendererRuntime"]> = [];
+const runtimes: Array<{
+	dispose: () => Promise<void>;
+}> = [];
 
 const createRouter = () => {
-	const { rendererRuntime } = createTestRendererRuntime({
-		createResourceFx: () => Effect.never,
-		studioProjectRepository: {
-			...UnavailableStudioProjectRepository,
-			readProjectFx: () => Effect.succeed(null),
-		},
-	});
+	const rendererRuntime = ManagedRuntime.make(
+		Layer.unwrap(
+			createMemoryStudioLayerFx({
+				projects: [],
+				resources: [],
+				createObjectUrlFn: () => "blob:web-test",
+				revokeObjectUrlFn: () => undefined,
+			}).pipe(Effect.orDie),
+		).pipe(Layer.provideMerge(WebsiteRendererLayer), Layer.provideMerge(AtomRegistry.layer)),
+	);
 	runtimes.push(rendererRuntime);
 	return getRouter(rendererRuntime);
 };

@@ -21,7 +21,7 @@
 		"@jsquash/jpeg": "1.6.0",
 		"@jsquash/png": "3.1.1",
 		"@jsquash/resize": "2.1.1",
-		"@jsquash/webp": "file:../@game/vendor/jsquash-webp/webp-1.5.0-libwebp-1.6.0.tgz",
+		"@jsquash/webp": "file:vendor/jsquash-webp/webp-1.5.0-libwebp-1.6.0.tgz",
 		"@noble/hashes": "2.4.0",
 		"@resvg/resvg-wasm": "2.6.2",
 		"@tanstack/react-form": "^1.33.5",

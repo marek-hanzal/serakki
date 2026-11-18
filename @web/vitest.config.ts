@@ -41,6 +41,7 @@ export default defineConfig({
 			...sharedPackages,
 			...sourceAliases,
 			"~web": fileURLToPath(new URL("./src", import.meta.url)),
+			"~test": fileURLToPath(new URL("./test", import.meta.url)),
 		},
 		dedupe: [
 			"react",
@@ -57,7 +58,7 @@ export default defineConfig({
 		],
 		environment: "node",
 		setupFiles: [
-			"../@game/test/setup.ts",
+			"./test/setup.ts",
 		],
 		testTimeout: 10_000,
 		restoreMocks: true,

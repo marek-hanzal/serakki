@@ -36,7 +36,7 @@
 				"./src/*"
 			],
 			"~test/*": [
-				"../@game/test/*"
+				"./test/*"
 			],
 			"~game-route-tree": [
 				"../@game/src/_route.ts"

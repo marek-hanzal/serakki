@@ -1,9 +1,7 @@
-import * as NodeServices from "@effect/platform-node/NodeServices";
-import { loadNodeWasmGameEngineFx } from "~web/engine-worker/fx/loadNodeWasmGameEngineFx";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { startTestConfig } from "~test/game-start/support/startTestConfig";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
@@ -11,12 +9,7 @@ it("keeps returned bytes owned when WASM memory grows and the instance closes", 
 	await Effect.runPromise(
 		Effect.scoped(
 			Effect.gen(function* () {
-				const fixture = yield* createEngineFixtureFx(
-					{
-						config: prepareGameConfigFn(createJobTestConfig()),
-					},
-					loadNodeWasmGameEngineFx().pipe(Effect.provide(NodeServices.layer)),
-				);
+				const fixture = yield* createEngineFixtureFx(prepareGameConfigFn(startTestConfig));
 				expect(
 					fixture.commandFn({
 						op: "game.start",

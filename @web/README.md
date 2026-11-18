@@ -22,6 +22,10 @@ Imported Game source uses Game's own npm dependencies. Prepare them once with
 dependency patches, Biome/Grit, Dependency Cruiser and TypeScript configuration
 stay in this module.
 
+Web owns its `vendor/jsquash-webp/` archive and test setup/fixtures under `test/`.
+Its `~test` alias resolves locally. Engine-backed tests use the Web's WASM build;
+Game dependencies consume production source, not Game's test support or vendor files.
+
 Canonical inputs remain in their owners: `@cli/`, `@game/`, `@napi/`, `@wasm/` and `@engine/`, public
 Markdown under `wiki/`, the authored `project/serakki-web` demo and the repository
 legal/changelog documents. Repository `tools/` and a root npm project are not
