@@ -70,9 +70,10 @@ available as `typecheck`, `lint` and `deps`. From the repository root, use
 Remaining generated page metadata and public inputs live in `.out/site/`; the
 compiled pack stays in `project/serakki-web/build/`. Production output lives in
 `.out/build/`, development output in `.out/dev/` and tool caches in `.out/cache/`.
-Authored `robots.txt`, `sitemap.xml` and the agent SVG live in Vite's default
-`public/` directory. Nitro mounts generated `.out/site/public/` alongside it;
-preparation does not copy the authored public tree.
+Authored `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt` and the agent SVG
+live in Vite's default `public/` directory. Maintain the two agent references
+manually when product facts or links change. Nitro mounts generated
+`.out/site/public/` alongside it; preparation does not copy the authored public tree.
 TanStack Start generates its native `src/routeTree.gen.ts`; the router imports
 that output directly. Route generation belongs to the Start plugin.
 

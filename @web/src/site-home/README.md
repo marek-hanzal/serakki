@@ -44,7 +44,9 @@ remain independent of HTML compilation. Product and edition
 copy belongs to [`homeProductFacts`](constant/homeProductFacts.ts); route descriptions
 belong to their route heads. Offer copy focuses on what the player receives and
 can do, rather than repeating author-gives framing. The adventure invitation heading is shared
-by desktop, mobile, public metadata and generated Markdown.
+by desktop, mobile and public metadata. The agent references in [`public/llms.txt`](../../public/llms.txt)
+and [`public/llms-full.txt`](../../public/llms-full.txt) are authored documents published directly by Vite;
+maintain their product facts and links manually alongside homepage changes.
 
 The shared Open Graph, Twitter and structured-data image is the authored
 `social-preview` Image in Serakki Web. The mise `media` task uses sharp-cli to export an opaque
@@ -59,7 +61,7 @@ The same task exports `world-unicorn` as the Mini's 1200 × 630 JPEG with a
 at 32 × 32. These three conversions live directly in [`mise.toml`](../../mise.toml),
 after page metadata preparation; Game image workers are used by Studio operations.
 
-The public header is outside both deferred home compositions, so its first paint and placement do not depend on viewport hydration. Its component utilities fix the brand/navigation rows and reserve the public header height. The public tagline prioritizes interaction; the header, document title and generated text use the same action list. Marketing copy describes interactions rather than positioning either edition as an economy game.
+The public header is outside both deferred home compositions, so its first paint and placement do not depend on viewport hydration. Its component utilities fix the brand/navigation rows and reserve the public header height. The public tagline prioritizes interaction; the header and document title use the same action list. Marketing copy describes interactions rather than positioning either edition as an economy game.
 
 Directional UI symbols and decorative stars use Lucide SVGs with reserved dimensions, never text glyphs or independently drawn star paths. The Mini/Serakki introduction has no navigation actions: the illustrated story continues in document order through scrolling. Its short shared comparison presents Mini and Serakki with their Steam status, including the full edition’s economy, adventure and Studio. Objects and creatures are playable participants: the interaction-first story is shared by both editions. The comparison contains no future-content promise. Desktop and mobile follow the same order: invitation, interactions, two offers, Serakki, Studio, the bear, agent collaboration, the closing invitation. Only desktop mounts the playable demo documents. Mobile shows actual Board and Studio screenshots imported as ordinary Images in Serakki Web; it explicitly labels them as computer previews.
 

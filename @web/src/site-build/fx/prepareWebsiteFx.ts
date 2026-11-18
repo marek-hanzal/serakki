@@ -11,7 +11,6 @@ import { websiteBoardSlots } from "~web/site-playground/constant/websiteBoardSlo
 import { readWebsiteBindingIssueFn } from "~web/site-playground/fn/readWebsiteBindingIssueFn";
 import { WebsiteImagesSchema } from "~web/site-playground/schema/WebsiteImagesSchema";
 import { websiteDiscoverySlots } from "~web/site-playground/constant/websiteDiscoverySlots";
-import { writeWebsiteAgentDocumentsFx } from "./writeWebsiteAgentDocumentsFx";
 
 /** CLI owns compilation and validation; Web derives its page data from that exact pack. */
 export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
@@ -23,7 +22,6 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	const outputRoot = fileURLToPath(
 		new URL("../../../.out/site", import.meta.url),
 	);
-	const publicRoot = join(outputRoot, "public");
 	const packUrl = new URL(
 		`/__packs/site/${packHash}/pack.json`,
 		process.env.SERAKKI_APP_ORIGIN ?? "http://127.0.0.1:4173",
@@ -44,7 +42,6 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 			}),
 		catch: (cause) => cause,
 	}).pipe(Effect.uninterruptible);
-	yield* writeWebsiteAgentDocumentsFx(publicRoot);
 	const imageBindings: Record<string, number> = {};
 	for (const role of WebsiteImagesSchema.keyType.options) {
 		const matches = pack.resources.filter((resource) =>

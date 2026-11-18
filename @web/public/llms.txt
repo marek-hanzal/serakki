@@ -1,0 +1,15 @@
+# Serakki
+
+> Serakki Mini is a complete desktop adventure. Serakki includes the full desktop game, its base world and Studio for creating worlds.
+
+The website offers browser previews of Boards, production and Studio. Agent connections and MCP belong to desktop Studio; the AI itself is not included.
+
+## Product and documentation
+
+- [Serakki product reference](https://serakki.dev/llms-full.txt): Desktop editions, Studio, browser previews, agent tools and community links.
+- [Serakki knowledge](https://serakki.dev/wiki/llms.txt): Player guides, Studio instructions and practical examples.
+
+## Legal
+
+- [License](https://serakki.dev/legal/license): Application end user license agreement.
+- [Privacy Policy](https://serakki.dev/legal/privacy)

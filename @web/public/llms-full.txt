@@ -1,0 +1,89 @@
+# Serakki
+
+> Your first adventure. All yours. Serakki Mini is a complete desktop adventure. Explore a world of unexpected interactions. Serakki includes the full desktop game, its base world and Studio.
+
+Canonical page: https://serakki.dev/
+
+This is the factual text reference for the illustrated homepage.
+
+## Play and experiment
+
+Interact. Discover. Build. Craft.
+
+Objects, animals, strange creatures: pick them up, move them around and try them together.
+
+Cute creatures. Dark humour. Questionable ideas welcome.
+
+Serakki and Mini are games built on interactions between the player, objects and creatures. Explore, combine items on a Board, discover recipes and run production. The website includes interactive Board, production and Studio previews; these require JavaScript. The native desktop game is a separate application.
+
+## Start your adventure
+
+Pick up curious creatures, try unlikely combinations and follow a story to its ending. Serakki Mini is a complete desktop adventure.
+
+## Your first adventure. All yours.
+
+A world with a life of its own.
+
+A complete, self-contained adventure. Uncover its lore, play with its creatures and objects, and see what happens when you try the unexpected.
+
+One complete desktop adventure.
+
+Coming soon on Steam.
+
+## The full Serakki game
+
+Not every interaction starts with you.
+
+In Mini and Serakki, creatures wander, react to each other and get themselves into trouble. Step in, or watch what happens next.
+
+- Follow more than a recipe: Venture into dungeons, meet creatures and discover how objects and inhabitants react to one another.
+- Get things moving: Connect resources and production. One discovery feeds the next; a handful of items becomes a working economy.
+- Then change the rules: Studio comes with Serakki. Invent your own items, interactions and worlds, and try them as you build.
+
+Serakki includes the full desktop game, its base world and Studio.
+
+Coming soon on Steam.
+
+## Serakki: Room for other worlds, too.
+
+More Serapacks could follow: free additions, DLC sold separately and worlds shared by other players. The next chapters aren’t written yet.
+
+## Create and share worlds
+
+Creatures, recipes, art and music. Decide what reacts to what.
+
+Edit a rule, try it on the Board, see what changes. Keep experimenting.
+
+Pass your creations to other Serakki players. Custom worlds belong to the full game; Mini plays its own adventure.
+
+## Agents and MCP
+
+Agent tools are built into desktop Studio; the AI itself isn’t included.
+
+Dream up creatures, items and worlds. Let your agent help bring them to life.
+
+Give it a challenge. Watch it move items, make things and test your rules.
+
+It sees the real Board, checks results and refines your rules.
+
+Desktop Studio includes agent connections and tools; playing and ordinary authoring do not require an agent. Artwork generation uses the connected agent's image tools; the Studio's MCP can import artwork, return actual artwork previews and capture Board screenshots.
+
+MCP runs only in local desktop Studio. The preview uses a temporary in-memory project without native project import, Build or filesystem access. The website's Boards are independent sessions; items cannot be transferred between them.
+
+## Creator and community
+
+[Proudly made in Karlovy Vary](https://www.karlovyvary.cz/en).
+
+Created by Marek Hanzal.
+
+- [Discord](https://discord.gg/XtjRQgbdrK)
+- [YouTube](https://www.youtube.com/@Serakki-Game)
+- [X](https://x.com/SerakkiGame)
+- [Contact support](mailto:support@serakki.dev)
+
+[Credits](https://serakki.dev/credits): Tools and resources used to make Serakki.
+
+## Legal pages
+
+- [License](https://serakki.dev/legal/license): Application end user license agreement.
+- [Privacy Policy](https://serakki.dev/legal/privacy)

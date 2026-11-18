@@ -916,6 +916,10 @@ authored links. The `!_internal/**` glob excludes the internal corpus. Maintain
 the index when article titles, paths or the document inventory change. The task
 runs after `prepare` resets the output, and both `build` and `dev` depend on it.
 
+`@web/public/llms.txt` and `@web/public/llms-full.txt` are manually maintained agent
+references. Vite publishes them directly; update their facts and links alongside
+homepage or product changes.
+
 `project/serakki-web` is the website's portable authored project. `mise -C @web run pack` builds the CLI and uses its native engine to compile and validate the project into `project/serakki-web/build/`. Web reads that exact pack for page metadata; Nitro publishes its unchanged manifest and flat resources under `/__packs/site/<pack SHA-256>/`. Remaining media, wiki and legal preparation emits `@web/.out/site` inputs. `mise -C @web run build` runs these prerequisites before building the site; `mise -C @web run preview` serves the prepared output without repeating content preparation. Restart `dev` after authored pack changes.
 
 `mise -C @web run media` follows page metadata preparation and invokes pinned `sharp-cli` directly for the social PNG (1200 × 630, cover), Unicorn JPEG (1200 × 630, contain, `#181221`, quality 86) and PNG favicon (32 × 32, cover). Mise reads the visual-role UIDs from page metadata and the icon UID from the compiled pack. These are the three commands in `@web/mise.toml`; outputs stay under `@web/.out/site/public/media/` for Vite publication. Web build and dev both depend on this task.

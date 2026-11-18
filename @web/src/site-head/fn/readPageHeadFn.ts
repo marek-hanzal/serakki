@@ -92,8 +92,8 @@ export function readPageHeadFn(path: string, title: string, description: string)
 				? [
 						{
 							rel: "alternate",
-							type: "text/markdown",
-							href: "/index.md",
+							type: "text/plain",
+							href: "/llms-full.txt",
 						},
 					]
 				: []),
