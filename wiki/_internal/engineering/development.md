@@ -337,28 +337,21 @@ candidate, and verify an isolated save upload/download between real clients.
 Future shared Cloud after full Serakki's public release remains [#910](https://github.com/marek-hanzal/serakki/issues/910).
 
 Download **Steamworks SDK 1.65** from the authenticated
-[Valve download page](https://partner.steamgames.com/downloads/list), then run:
+[Valve download page](https://partner.steamgames.com/downloads/list) and extract
+it to ignored `.steam/sdk/`, or select an existing SDK root with `STEAM_SDK_PATH`.
+Build the standalone [Steam addon](../../../steam/README.md) from the repository root:
 
-```sh
-argc game steam-sdk /absolute/path/steamworks_sdk_165.zip
-argc game build-macos --mode mini --project project/serakki-mini
-argc game preview-macos --app 'game/.out/preview/macos/mini/mac-arm64/Serakki Mini Preview.app' --steam
+```bash
+mise -C steam install github:xmake-io/xmake
+mise -C steam run build
 ```
 
-For an isolated preview, add `--data /absolute/test/data --port 32342`;
-the explicit port also selects a separate process and bypasses the normal
-single-instance handoff.
-
-The setup command checks the pinned archive hash and extracts redistributables
-into ignored `.steam/sdk/`. Builds copy prepared SDK bytes into
-`game/.out/desktop/steam/`, then package them outside ASAR under `resources/steam/`.
-SDK files are optional for ordinary builds; missing files yield an unavailable
-Steam integration when requested. Release and deploy with binaries require
-nonempty SDK libraries for macOS and Windows x64 before changing
-release metadata or clearing previous release outputs. Packaging rechecks those
-staged libraries and the compiled macOS overlay binding before starting any
-release packager; the existing byte comparison verifies their bundled copies.
-The SDK ABI/interface names in the native owner are pinned to this version.
+The macOS arm64 build uses SDK headers and writes
+`steam/.out/release/macosx/arm64/release/serakki-steam.node`. The host supplies the
+exact redistributable path at runtime. Desktop staging must place the addon
+beside the selected SDK library outside ASAR under `resources/steam/`.
+Game packaging and preview commands are being restored separately.
+The SDK interface names in the native owner target this SDK version.
 No `steam_appid.txt` is generated or shipped:
 the host supplies `SteamAppId` for its SDK lifetime and restores it on closure.
 A contradictory inherited App ID is rejected without changing it.
@@ -374,16 +367,12 @@ Initialization failure does not block Game/Studio. Callback processing belongs
 to one scoped manual-dispatch fiber, stopped before `SteamAPI_Shutdown` and library unload;
 normal Electron persistence settlement closes that same process Scope.
 
-Koffi **3.3.7** uses optional per-target npm packages for its N-API prebuilds.
-Before packaging, the hook fetches the exact target archive from the repository
-lock and verifies its SHA-512 integrity, including Windows targets on Linux.
-The packager copies only that admitted target `.node` into Koffi's documented
-fallback path outside ASAR, using the selected target platform rather than the
-packaging host. No custom C/C++ addon or per-Electron compilation is needed for
-the SDK. macOS additionally compiles the narrow Cocoa/Metal surface
-from `electron/main/SteamOverlayView.m` using Xcode Command Line Tools; the
-arm64 dylib is packaged alongside the macOS SDK outside ASAR.
-It is a C ABI graphics binding, not a Node/Electron addon. Supported distribution targets: macOS arm64 and Windows x64; Linux uses Windows through Proton.
+The Steam module builds one Node-API 8 addon with xmake and the native Xcode
+toolchain. Its C++ owner retains SDK pointers and frees borrowed callbacks before
+entering JavaScript; its
+Objective-C owner presents the narrow Cocoa/Metal surface. JavaScript owns the
+process scope and receives copied values. Node and Electron load the same addon.
+Supported distribution targets remain macOS arm64 and Windows x64; Linux uses Windows through Proton.
 Windows x64 under ARM Windows emulation is still an x64 runtime. Packaged bytes and actual
 execution on each OS are separate validation evidence. Overlay availability is
 read from `IsOverlayEnabled`, which can remain false for several seconds or when

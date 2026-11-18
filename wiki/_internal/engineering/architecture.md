@@ -58,7 +58,9 @@ Optional storefront identity belongs to [`PlatformIdentity`](../../../game/src/p
 The Electron host selects Steam only with `--steam`; its application mode selects
 App ID 5475010 (Mini) or 5475020 (Game). [`createSteamPlatformFx`](../../../game/main/createSteamPlatformFx.ts)
 owns the SDK library, initialization, callback fiber and shutdown in the existing
-process Scope. Renderer documents borrow only validated identity reads through
+process Scope. The [Steam Node-API addon](../../../steam/README.md) owns SDK
+pointers and exposes copied values; it has no engine dependency.
+Renderer documents borrow only validated identity reads through
 the trusted preload bridge. The public/demo renderer Layers explicitly
 provide [`NoPlatformIdentityLayer`](../../../game/src/platform-identity/layer/NoPlatformIdentityLayer.ts).
 No provider means `absent`; unsupported, initialization, disconnected and closed
@@ -78,7 +80,7 @@ availability and the exact friends/store/community commands through trusted IPC.
 Shift+Tab remains Steam-owned; the Game Menu adds no Steam controls or availability polling.
 Only `GameOverlayActivated_t` confirms actual activation; issuing a void SDK command
 is not proof of opening. The SDK uses ManualDispatch exclusively, returning every
-borrowed callback in a finally block. Activation sends the existing host pause event:
+borrowed callback before entering JavaScript. Activation sends the existing host pause event:
 the installed Game Menu cancels Board interaction and owns pausing its canonical
 Game Loop. Closing Steam leaves that menu open; playback resumes only after the
 player dismisses the Game Menu. Clicking empty backdrop space dismisses the front
@@ -86,16 +88,16 @@ menu panel, or closes the pause menu when no panel covers it. There is no second
 simulation clock or save owner.
 
 The owner explicitly approved the narrow macOS binding on 2026-10-24:
-[`SteamOverlayView.m`](../../../game/main/SteamOverlayView.m) creates one transparent
+[`overlay.m`](../../../steam/src/overlay.m) creates one transparent
 child MTKView in the existing BrowserWindow and presents at 33 Hz. Valve draws its
 real overlay there; Chromium/Three.js keeps rendering the game. There is no second
 window, game-pixel copy or change to renderer sandbox/context isolation. The
 [`scoped surface owner`](../../../game/main/attachSteamOverlaySurfaceFx.ts) obtains
 pointers only from Electron, retires the view once on window closure/rollback and
 joins the latest Metal submission before SDK shutdown. Cocoa class/image lifetime
-may last until process exit even after the Koffi reference closes.
-Windows/Linux select the in-process GPU hook before app readiness and request
-presentation while Steam needs it; their actual platform execution remains a
+may last until process exit independently of the SDK scope.
+Windows selects the in-process GPU hook before app readiness and requests
+presentation while Steam needs it; actual Windows execution remains a
 separate validation requirement. A disabled/unattached overlay is unavailable;
 it never falls back to an imitation or an external store browser. SDK setup and target packaging
 belong to [`DEVELOPMENT.md`](development.md#steam-identity-and-overlay).
