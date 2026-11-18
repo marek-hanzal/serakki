@@ -41,14 +41,19 @@ dir = "{{ config_root }}"
 depends = ["prepare"]
 run = "cpy ../EULA.md ../PRIVACY.md .out/site/public/legal --flat"
 
+[tasks.wiki]
+dir = "{{ config_root }}"
+depends = ["prepare"]
+run = "cpy '**/*.md' '!_internal/**' '{{ config_root }}/.out/site/public/wiki' --cwd=../wiki --base=cwd"
+
 [tasks.build]
 dir = "{{ config_root }}"
-depends = ["wasm", "media", "legal"]
+depends = ["wasm", "media", "legal", "wiki"]
 run = "./node_modules/.bin/vite build --app"
 
 [tasks.dev]
 dir = "{{ config_root }}"
-depends = ["wasm", "media", "legal"]
+depends = ["wasm", "media", "legal", "wiki"]
 run = "./node_modules/.bin/vite"
 
 [tasks.preview]
