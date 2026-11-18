@@ -91,7 +91,7 @@ const renderReportFn = (analysis: analyzeRepositoryUsageFx.Result, detailed: boo
 		}
 		lines.push(
 			"",
-			"The overview samples large groups. Run `argc tools dead-code PATH` for all rows in a file or directory. Use `argc tools dead-code .` for all rows in the repository.",
+			"The overview samples large groups. Run `mise run //tools:usage PATH` for all rows in a file or directory. Use `mise run //tools:usage .` for all rows in the repository.",
 			"",
 			"## Scope suggestions by candidate count",
 			"",

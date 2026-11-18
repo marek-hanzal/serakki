@@ -1,12 +1,11 @@
 import { Effect, Exit, Scope } from "effect";
 import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
 import type { BrowserWindow } from "electron";
-import { match } from "ts-pattern";
 import { PlatformOverlayError } from "~/platform-overlay/error/PlatformOverlayError";
 import type { PlatformOverlay } from "~/platform-overlay/service/PlatformOverlay";
 import { PlatformOverlaySchema } from "~/platform-overlay/schema/PlatformOverlaySchema";
+import { loadSteamNativeFx } from "./loadSteamNativeFx";
 import { attachSteamOverlaySurfaceFx } from "./attachSteamOverlaySurfaceFx";
-import { z } from "zod";
 import { PlatformIdentityError } from "~/platform-identity/error/PlatformIdentityError";
 import { PlatformIdentitySchema } from "~/platform-identity/schema/PlatformIdentitySchema";
 import type { PlatformIdentity } from "~/platform-identity/service/PlatformIdentity";
@@ -32,65 +31,10 @@ export const createSteamPlatformFx = Effect.fn("createSteamPlatformFx")(
 							"Steam integration is unsupported on this platform and architecture.",
 						),
 					);
-				const { default: koffi } = yield* Effect.tryPromise(() => import("koffi"));
-				const library = yield* Effect.acquireRelease(
-					Effect.try(() => koffi.load(libraryPath)),
-					(value) => Effect.sync(() => value.unload()),
+				const native = yield* Effect.acquireRelease(
+					loadSteamNativeFx(libraryPath),
+					(value) => Effect.sync(() => value.closeFn()),
 				);
-				// These signatures and interface versions are pinned to Valve SDK 1.65.
-				const {
-					initFn,
-					shutdownFn,
-					dispatchInitFn,
-					pipeFn,
-					frameFn,
-					nextFn,
-					freeFn,
-					utilsFn,
-					overlayEnabledFn,
-					overlayPresentFn,
-					overlayOpenFn,
-					overlayStoreFn,
-					overlayWebFn,
-					runningFn,
-					userFn,
-					friendsFn,
-					idFn,
-					nameFn,
-				} = yield* Effect.try(() => ({
-					initFn: library.func("int SteamAPI_InitFlat(_Out_ uint8_t *error)"),
-					shutdownFn: library.func("void SteamAPI_Shutdown()"),
-					dispatchInitFn: library.func("void SteamAPI_ManualDispatch_Init()"),
-					pipeFn: library.func("int SteamAPI_GetHSteamPipe()"),
-					frameFn: library.func("void SteamAPI_ManualDispatch_RunFrame(int pipe)"),
-					nextFn: library.func(
-						"bool SteamAPI_ManualDispatch_GetNextCallback(int pipe, _Out_ uint8_t *message)",
-					),
-					freeFn: library.func("void SteamAPI_ManualDispatch_FreeLastCallback(int pipe)"),
-					utilsFn: library.func("void *SteamAPI_SteamUtils_v011()"),
-					overlayEnabledFn: library.func(
-						"bool SteamAPI_ISteamUtils_IsOverlayEnabled(void *utils)",
-					),
-					overlayPresentFn: library.func(
-						"bool SteamAPI_ISteamUtils_BOverlayNeedsPresent(void *utils)",
-					),
-					overlayOpenFn: library.func(
-						"void SteamAPI_ISteamFriends_ActivateGameOverlay(void *friends, const char *dialog)",
-					),
-					overlayStoreFn: library.func(
-						"void SteamAPI_ISteamFriends_ActivateGameOverlayToStore(void *friends, uint32_t appId, int flag)",
-					),
-					overlayWebFn: library.func(
-						"void SteamAPI_ISteamFriends_ActivateGameOverlayToWebPage(void *friends, const char *url, int mode)",
-					),
-					runningFn: library.func("bool SteamAPI_IsSteamRunning()"),
-					userFn: library.func("void *SteamAPI_SteamUser_v023()"),
-					friendsFn: library.func("void *SteamAPI_SteamFriends_v018()"),
-					idFn: library.func("uint64_t SteamAPI_ISteamUser_GetSteamID(void *user)"),
-					nameFn: library.func(
-						"const char *SteamAPI_ISteamFriends_GetPersonaName(void *friends)",
-					),
-				}));
 				yield* Effect.acquireRelease(
 					Effect.try(() => {
 						const previous = process.env.SteamAppId;
@@ -108,31 +52,9 @@ export const createSteamPlatformFx = Effect.fn("createSteamPlatformFx")(
 						}),
 				);
 				yield* Effect.acquireRelease(
-					Effect.try(() => {
-						const error = Buffer.alloc(1024);
-						if (initFn(error) !== 0)
-							throw new Error(
-								error.toString("utf8").split("\0")[0] ||
-									"Steam initialization failed.",
-							);
-					}),
-					() => Effect.sync(shutdownFn),
+					Effect.try(() => native.initFn()),
+					() => Effect.sync(() => native.shutdownFn()),
 				);
-				yield* Effect.try(dispatchInitFn);
-				const pipe = yield* Effect.try(() => z.number().int().positive().parse(pipeFn()));
-				// SDK 1.65 CallbackMsg_t uses pack(4) on POSIX and pack(8) on Windows.
-				const callbackType = yield* Effect.try(() =>
-					koffi.struct({
-						user: "int32_t",
-						id: "int32_t",
-						payload: [
-							process.platform === "win32" ? 8 : 4,
-							"void *",
-						],
-						size: "int32_t",
-					}),
-				);
-				const callbackMessage = Buffer.alloc(koffi.sizeof(callbackType));
 				const overlayListeners = new Set<() => void>();
 				const windows = new Set<BrowserWindow>();
 				let overlayActive = false;
@@ -157,26 +79,20 @@ export const createSteamPlatformFx = Effect.fn("createSteamPlatformFx")(
 									reason: "closed",
 									message: "The Steam integration has stopped.",
 								});
-							if (!runningFn())
+							const user = native.identityFn();
+							if (user === undefined)
 								return PlatformIdentitySchema.parse({
 									type: "unavailable",
 									provider: "steam",
 									reason: "disconnected",
 									message: "The Steam client is no longer running.",
 								});
-							const user: unknown = userFn();
-							const friends: unknown = friendsFn();
-							if (user === null || friends === null)
-								throw new Error("Steam identity interfaces are unavailable.");
-							const id: unknown = idFn(user);
-							if (typeof id !== "bigint" || id <= 0n)
-								throw new Error("Steam returned an invalid user ID.");
 							return PlatformIdentitySchema.parse({
 								type: "ready",
 								provider: "steam",
 								user: {
-									id: String(id),
-									name: z.string().parse(nameFn(friends)),
+									id: String(user.id),
+									name: user.name,
 								},
 							});
 						},
@@ -202,19 +118,10 @@ export const createSteamPlatformFx = Effect.fn("createSteamPlatformFx")(
 									provider: "steam",
 									message: surfaceFailure,
 								});
-							if (!runningFn())
+							if (!native.enabledFn())
 								return PlatformOverlaySchema.parse({
-									type: "unavailable",
-									provider: "steam",
-									message: "The Steam client is no longer running.",
-								});
-							const utils: unknown = utilsFn();
-							if (utils === null || !overlayEnabledFn(utils))
-								return PlatformOverlaySchema.parse({
-									type: "unavailable",
-									provider: "steam",
-									message:
-										"Steam overlay is not attached. Enable it in Steam and launch the game from Steam; startup may take a few seconds.",
+									type: "unavailable", provider: "steam",
+									message: "Steam overlay is not attached. Enable it in Steam and launch the game from Steam; startup may take a few seconds.",
 								});
 							return PlatformOverlaySchema.parse({
 								type: "ready",
@@ -240,24 +147,7 @@ export const createSteamPlatformFx = Effect.fn("createSteamPlatformFx")(
 									}),
 								);
 							yield* Effect.try({
-								try: () => {
-									const friends: unknown = friendsFn();
-									if (friends === null)
-										throw new Error("Steam friends interface is unavailable.");
-									match(destination)
-										.with("friends", () => overlayOpenFn(friends, "Friends"))
-										.with("store", () =>
-											overlayStoreFn(friends, props.appId, 0),
-										)
-										.with("community", () =>
-											overlayWebFn(
-												friends,
-												`https://steamcommunity.com/app/${props.appId}`,
-												0,
-											),
-										)
-										.exhaustive();
-								},
+								try: () => native.activateFn(destination, props.appId),
 								catch: (cause) =>
 									new PlatformOverlayError({
 										message: "Could not request the Steam overlay.",
@@ -266,48 +156,15 @@ export const createSteamPlatformFx = Effect.fn("createSteamPlatformFx")(
 							});
 						}),
 				};
-				// Manual dispatch replaces RunCallbacks entirely. Every borrowed message is freed,
-				// including irrelevant callbacks and failures in payload admission/listener delivery.
 				yield* Effect.forkScoped(
 					Effect.forever(
 						Effect.sleep("100 millis").pipe(
 							Effect.andThen(
-								Effect.try(() => {
-									frameFn(pipe);
-									while (nextFn(pipe, callbackMessage)) {
-										try {
-											const message = z
-												.object({
-													id: z.number(),
-													payload: z.unknown(),
-													size: z.number(),
-												})
-												.parse(koffi.decode(callbackMessage, callbackType));
-											if (message.id !== 331) continue;
-											if (
-												message.size < 12 ||
-												message.payload === null ||
-												message.payload === undefined
-											)
-												throw new Error("Invalid Steam overlay callback.");
-											const active =
-												z
-													.number()
-													.int()
-													.min(0)
-													.max(1)
-													.parse(
-														koffi.decode(message.payload, "uint8_t"),
-													) === 1;
-											if (active && !overlayActive)
-												for (const listenerFn of overlayListeners)
-													listenerFn();
-											overlayActive = active;
-										} finally {
-											freeFn(pipe);
-										}
-									}
-								}),
+								Effect.try(() => native.dispatchFn((active) => {
+									if (active && !overlayActive)
+										for (const listenerFn of overlayListeners) listenerFn();
+									overlayActive = active;
+								})),
 							),
 						),
 					).pipe(
@@ -327,7 +184,7 @@ export const createSteamPlatformFx = Effect.fn("createSteamPlatformFx")(
 							Effect.sleep("30 millis").pipe(
 								Effect.andThen(
 									Effect.try(() => {
-										if (!overlayPresentFn(utilsFn())) return;
+										if (!native.presentFn()) return;
 										for (const window of windows)
 											if (!window.isDestroyed())
 												window.webContents.invalidate();
@@ -370,8 +227,8 @@ export const createSteamPlatformFx = Effect.fn("createSteamPlatformFx")(
 								}),
 							);
 							if (overlayActive) pauseFn();
-							if (process.platform === "darwin")
-								yield* attachSteamOverlaySurfaceFx(window).pipe(
+							if (process.platform === "darwin" && native.attachFn !== undefined)
+								yield* attachSteamOverlaySurfaceFx(window, native.attachFn).pipe(
 									Effect.catch((cause) =>
 										Effect.sync(() => {
 											surfaceFailure = cause.message;

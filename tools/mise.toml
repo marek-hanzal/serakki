@@ -1,0 +1,89 @@
+[env]
+_.path = ["{{ config_root }}/node_modules/.bin"]
+
+[tasks."install"]
+dir = "{{ config_root }}"
+run = "npm ci"
+shell = "bash -euo pipefail -c"
+
+[tasks."utils"]
+dir = "{{ config_root }}"
+run = "tsx --tsconfig tsconfig.json src/serakki-utils/serakki-utils.ts"
+shell = "bash -euo pipefail -c"
+
+[tasks."routes"]
+dir = "{{ config_root }}"
+run = "tsx src/serakki-utils/serakki-utils.ts repository routes --repository .."
+shell = "bash -euo pipefail -c"
+
+[tasks."typecheck"]
+dir = "{{ config_root }}"
+run = "tsc -p tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters"
+shell = "bash -euo pipefail -c"
+
+[tasks."benchmark"]
+dir = "{{ config_root }}"
+depends = ["//napi:build --profile --target macos", "typecheck"]
+run = "tsx benchmark-runner.ts"
+shell = "bash -euo pipefail -c"
+
+[tasks."profile-prepare"]
+dir = "{{ config_root }}"
+usage = '''
+arg "[addon]"
+flag "--scenario <scenario>" { choices "ultra-64" "ultra-64-conditions" }
+'''
+depends = ["{% if usage.addon %}typecheck{% else %}//napi:build --profile --target macos{% endif %}", "typecheck"]
+run = '''
+addon="${usage_addon:-$PWD/../.out/engine/native-profile/serakki-engine.node}"
+case "$addon" in /*) ;; *) addon="$MISE_ORIGINAL_CWD/$addon" ;; esac
+mise -C ../engine run debug-check "$addon.debug.json"
+SERAKKI_BENCHMARK_ENGINE_ADDON="$addon" tsx benchmark-runner.ts --profile "${usage_scenario:-ultra-64}"
+'''
+shell = "bash -euo pipefail -c"
+
+[tasks."profile"]
+dir = "{{ config_root }}"
+usage = '''
+arg "<run>"
+flag "--mode <mode>" { choices "timing" "witness" "aggregate" "time" "counters" }
+flag "--steps <steps>"
+'''
+run = '''
+source profile.sh
+engine-profile
+'''
+shell = "bash -euo pipefail -c"
+
+[tasks."usage"]
+dir = "{{ config_root }}"
+run = "tsx src/serakki-utils/serakki-utils.ts repository dead-code --repository .."
+shell = "bash -euo pipefail -c"
+
+[tasks."press"]
+dir = "{{ config_root }}"
+run = '''
+cd ..
+"$MISE_CONFIG_ROOT/node_modules/.bin/tsx" --tsconfig "$MISE_CONFIG_ROOT/tsconfig.json" "$MISE_CONFIG_ROOT/press/press.ts"
+'''
+shell = "bash -euo pipefail -c"
+
+[tasks."format"]
+dir = "{{ config_root }}"
+run = "biome format --write ."
+shell = "bash -euo pipefail -c"
+
+[tasks."format-check"]
+dir = "{{ config_root }}"
+run = "biome format ."
+shell = "bash -euo pipefail -c"
+
+[tasks."lint"]
+dir = "{{ config_root }}"
+run = "biome lint ."
+shell = "bash -euo pipefail -c"
+
+[tasks."dc"]
+dir = "{{ config_root }}"
+run = "depcruise --config .dependency-cruiser.cjs --output-type err-long src press benchmark-runner.ts benchmark-kernel.ts"
+shell = "bash -euo pipefail -c"

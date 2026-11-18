@@ -1,0 +1,40 @@
+
+
+[tasks."setup"]
+dir = "{{ config_root }}"
+run = '''
+wasm_dir="$PWD"
+source ../engine/build-environment.sh
+source build.sh
+engine_wasm setup
+'''
+shell = "bash -euo pipefail -c"
+
+[tasks."build"]
+dir = "{{ config_root }}"
+run = '''
+wasm_dir="$PWD"
+source ../engine/build-environment.sh
+source build.sh
+engine_wasm build
+'''
+shell = "bash -euo pipefail -c"
+
+[tasks."compile-commands"]
+dir = "{{ config_root }}"
+run = '''
+wasm_dir="$PWD"
+source ../engine/build-environment.sh
+source build.sh
+engine_wasm commands
+'''
+shell = "bash -euo pipefail -c"
+
+[tasks."format"]
+dir = "{{ config_root }}"
+run = '''
+source ../engine/build-environment.sh
+source ../engine/build-macos.sh
+engine_format_cpp "$PWD/src"
+'''
+shell = "bash -euo pipefail -c"

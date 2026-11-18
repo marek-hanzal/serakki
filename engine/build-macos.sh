@@ -13,7 +13,7 @@ engine_macos_setup() (
 		echo 'The C++ dependencies target macOS arm64.' >&2; return 2;
 	}
 	engine_mise trust "$engine_dir/mise.toml" || return $?
-	MISE_NO_HOOKS=1 engine_mise install node github:llvm/llvm-project || return $?
+	MISE_NO_HOOKS=1 engine_mise install node github:llvm/llvm-project github:xmake-io/xmake || return $?
 	local sdk llvm node_root
 	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
 	llvm=$(engine_mise where github:llvm/llvm-project) || return $?
@@ -143,11 +143,11 @@ const pin = JSON.parse(await readFile(pinPath, "utf8")).boost;
 const boost = resolve(engine, `.out/dependencies/boost-${pin.version}`);
 let prepared;
 try { prepared = JSON.parse(await readFile(resolve(boost, "prepared.json"), "utf8")); }
-catch (cause) { throw new Error("Run argc engine setup to prepare the pinned Boost headers", { cause }); }
+catch (cause) { throw new Error("Run mise run //engine:setup to prepare the pinned Boost headers", { cause }); }
 if (prepared.schema !== 1 || JSON.stringify(prepared.pin) !== JSON.stringify(pin) || prepared.compiler !== resolve(llvm, "bin/clang++") ||
     prepared.sdk !== sdk || prepared.platform !== process.platform || prepared.architecture !== process.arch ||
     prepared.deploymentTarget !== "14.0")
-  throw new Error("Boost preparation differs from this pin/toolchain/target; run argc engine setup");
+  throw new Error("Boost preparation differs from this pin/toolchain/target; run mise run //engine:setup");
 const installed = new Set([resolve(boost, "prepared.json")]);
 for (const input of prepared.files) {
   const path = resolve(boost, input.path);
@@ -160,11 +160,11 @@ const collectBoost = async directory => {
     const path = resolve(directory, entry.name);
     if (entry.isDirectory()) await collectBoost(path);
     else if (entry.isFile() && installed.delete(path)) files.add(path);
-    else throw new Error(`Unbound Boost file or link: ${path}; run argc engine setup`);
+    else throw new Error(`Unbound Boost file or link: ${path}; run mise run //engine:setup`);
   }
 };
 await collectBoost(boost);
-if (installed.size) throw new Error("Prepared Boost headers are missing; run argc engine setup");
+if (installed.size) throw new Error("Prepared Boost headers are missing; run mise run //engine:setup");
 for (const input of prepared.externalInputs) {
   files.add(input.path);
   expected.set(input.path, input.sha256);
@@ -179,7 +179,7 @@ for (const input of extraInputs) {
 }
 await collect(resolve(sdk, "usr/include/c++/v1"));
 await collect(resource);
-for (const file of ["Argcfile.sh", "mise.toml", "build-macos.sh", "macos-debug.sh", "inspect-macos.mjs", "build-environment.sh"])
+for (const file of ["mise.toml", "mise.toml", "build-macos.sh", "macos-debug.sh", "inspect-macos.mjs", "build-environment.sh", "xmake.lua"])
   files.add(resolve(engine, file));
 for (const path of [resolve(sdk, "SDKSettings.json"), resolve(llvm, "bin/clang++"), resolve(llvm, "bin/llvm-ar"),
   resolve(llvm, "bin/dsymutil"), resolve(llvm, "bin/llvm-dwarfdump"),
@@ -200,7 +200,7 @@ for (const path of [...files].sort()) {
   for await (const chunk of createReadStream(path)) hash.update(chunk);
   const sha256 = hash.digest("hex");
   if (expected.has(path) && sha256 !== expected.get(path))
-    throw new Error(`Prepared Boost dependency changed: ${path}; run argc engine setup`);
+    throw new Error(`Prepared Boost dependency changed: ${path}; run mise run //engine:setup`);
   const name = path.startsWith(`${root}/`) ? relative(root, path) : path;
   entries.push({ path: name, sha256 });
   combined.update(name).update("\0").update(sha256).update("\0");
@@ -208,36 +208,6 @@ for (const path of [...files].sort()) {
 const sha256 = combined.digest("hex");
 await writeFile(manifest, JSON.stringify({ sha256, configuration, files: entries }, null, 2) + "\n");
 process.stdout.write(sha256 + "\n");
-JS
-}
-
-engine_check_dependencies() {
-	local node_root="$1" manifest="$2" sdk="$3"; shift 3
-	"$node_root/bin/node" --input-type=module - "$manifest" "$sdk" "$(engine_boost_directory)" "$@" <<'JS'
-import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
-
-const [manifestPath, sdk, boost, ...dependencyFiles] = process.argv.slice(2);
-const root = process.cwd();
-const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-assert.equal(manifest.configuration.engine, "engine", "Expected canonical C++ build inputs");
-const admitted = new Set(manifest.files.map(file => resolve(root, file.path)));
-assert(admitted.has(resolve(sdk, "SDKSettings.json")), "Selected SDK is missing from guarded inputs");
-const within = (path, directory) => path.startsWith(`${directory}/`);
-for (const dependencyFile of dependencyFiles) {
-  const flat = (await readFile(dependencyFile, "utf8")).replace(/\\\r?\n/g, "");
-  const tokens = flat.slice(flat.indexOf(":") + 1).match(/(?:\\.|[^\s])+/g) ?? [];
-  for (const token of tokens) {
-    const path = resolve(token.replace(/\\(.)/gs, "$1").replace(/\$\$/g, "$"));
-    if (within(path, boost) || path.includes("/boost/")) {
-      assert(within(path, boost) && admitted.has(path), `Compiler used unbound Boost header: ${path}`);
-    } else {
-      // The selected SDK also owns C system headers; do not hash its entire unrelated contents.
-      assert(within(path, sdk) || admitted.has(path), `Compiler used unbound input: ${path}`);
-    }
-  }
-}
 JS
 }
 
@@ -256,97 +226,18 @@ engine_macos_flags() {
 	esac
 }
 
-engine_macos_compile_commands() {
-	local node_headers="$1" sdk llvm node_root
-	shift
-	local -a flags
-	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
-	llvm=$(engine_mise where github:llvm/llvm-project) || return $?
-	node_root=$(engine_mise where node) || return $?
-	engine_macos_flags "$sdk" || return $?
-	if [[ -n "$node_headers" ]]; then flags+=(-isystem "$node_headers"); fi
-	"$node_root/bin/node" --input-type=module - "$llvm/bin/clang++" "${flags[@]}" -O3 -DNDEBUG -- "$@" <<'JS'
-import { access, readdir } from "node:fs/promises";
-import { resolve } from "node:path";
-const separator = process.argv.indexOf("--");
-const [compiler, ...flags] = process.argv.slice(2, separator);
-const directory = process.cwd();
-for (const argument of [compiler, ...flags.flatMap((flag, index) => flag === "-isystem" ? [flags[index + 1]] : [])])
-  await access(argument);
-const commands = [];
-for (const source of process.argv.slice(separator + 1)) {
-  for (const entry of await readdir(source, { recursive: true, withFileTypes: true })) {
-    if (!entry.isFile() || !entry.name.endsWith(".cpp")) continue;
-    const file = resolve(entry.parentPath, entry.name);
-    commands.push({ directory, file, arguments: [compiler, ...flags, "-c", file] });
-  }
-}
-console.log(JSON.stringify(commands));
-JS
-}
+engine_macos_compile_commands() (
+	local project="$engine_dir"
+	if [[ -n "$1" ]]; then project="$engine_dir/../napi"; fi
+	engine_xmake_configure "$project" macosx release "$project/.out/compdb" >&2 || return $?
+	engine_mise exec -- xmake project -P "$project" -k compile_commands "$XMAKE_CONFIGDIR" >&2 || return $?
+	cat "$XMAKE_CONFIGDIR/compile_commands.json"
+)
 
 build_engine_core() (
-	local variant="$1" output="$engine_dir/.out/$1" source object relative sdk llvm node_root resource linker before after engine_build_lock
-	[[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || {
-		echo 'The C++ build targets macOS arm64.' >&2; return 2;
-	}
-	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
-	llvm=$(engine_mise where github:llvm/llvm-project) || return $?
-	node_root=$(engine_mise where node) || return $?
-	resource=$(run_engine clang++ -print-resource-dir) || return $?
-	linker=$(xcrun --find ld) || return $?
-	local -a flags
-	engine_macos_flags "$sdk" || return $?
-	case "$variant" in
-		release) flags+=(-O3 -DNDEBUG) ;;
-		sanitize) flags+=(-O1 -fsanitize=address,undefined -fno-sanitize-recover=all) ;;
-		*) echo 'Expected C++ variant: release or sanitize.' >&2; return 2 ;;
-	esac
-	mkdir -p "$output/objects" || return $?
-	engine_build_lock="$output/.build-lock"
-	mkdir "$engine_build_lock" 2>/dev/null || {
-		echo "A C++ $variant build already owns this output directory." >&2; return 2;
-	}
-	trap 'engine_build_exit=$?; rm -f "$output/libserakki-engine.tmp.a"; rm -rf "$output/.link"; rmdir "$engine_build_lock"; exit "$engine_build_exit"' EXIT
-	rm -rf "$output/.link" || return $?
-	mkdir -p "$output/.link" || return $?
-	before=$(engine_build_fingerprint "$output/.link/build-inputs.before.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker" "$variant") || return $?
-	local -a objects=() tests=() dependencies=()
-	while IFS= read -r source; do
-		relative="${source#src/}"
-		object="$output/objects/${relative//\//.}.o"
-		run_engine clang++ "${flags[@]}" -MD -MF "$object.d" -c "$engine_dir/$source" -o "$object" || return $?
-		objects+=("$object")
-		dependencies+=("$object.d")
-	done < <(rg --files src -g '*.cpp' | sort)
-	rm -f "$output/libserakki-engine.tmp.a" || return $?
-	run_engine llvm-ar rcs "$output/libserakki-engine.tmp.a" "${objects[@]}" || return $?
-	while IFS= read -r source; do
-		relative="${source#test/}"
-		object="$output/objects/test.${relative//\//.}.o"
-		run_engine clang++ "${flags[@]}" -MD -MF "$object.d" -c "$engine_dir/$source" -o "$object" || return $?
-		tests+=("$object")
-		dependencies+=("$object.d")
-	done < <(rg --files test -g '*.cpp' | sort)
-	engine_check_dependencies "$node_root" "$output/.link/build-inputs.before.json" "$sdk" "${dependencies[@]}" || return $?
-	if [[ "${SERAKKI_ENGINE_LTO:-thin}" == thin ]]; then flags+=(-Wl,-object_path_lto,"$output/.link/lto"); fi
-	# SDK headers and the macOS runtime form one ABI pair, including PMR exception unwinding.
-	run_engine clang++ "${flags[@]}" "${tests[@]}" "$output/libserakki-engine.tmp.a" -o "$output/.link/engine-tests" || return $?
-	engine_debug_artifact "$output/.link/engine-tests" "$llvm" "$node_root" "$before" || return $?
-	after=$(engine_build_fingerprint "$output/.link/build-inputs.after.json" "$sdk" "$llvm" "$node_root" "$resource" "$linker" "$variant") || return $?
-	[[ "$before" == "$after" ]] || {
-		echo 'C++ build inputs changed during compilation; candidate artifacts were not published.' >&2; return 1;
-	}
-	check_engine_debug_artifact "$output/.link/engine-tests.debug.json" || return $?
-	rm -rf "$output/lto" || return $?
-	if [[ -d "$output/.link/lto" ]]; then mv "$output/.link/lto" "$output/lto" || return $?; fi
-	mv "$output/libserakki-engine.tmp.a" "$output/libserakki-engine.a" || return $?
-	rm -rf "$output/engine-tests.dSYM" || return $?
-	mv "$output/.link/engine-tests.dSYM" "$output/engine-tests.dSYM" || return $?
-	mv "$output/.link/engine-tests" "$output/engine-tests" || return $?
-	mv "$output/.link/build-inputs.before.json" "$output/build-inputs.before.json" || return $?
-	mv "$output/.link/build-inputs.after.json" "$output/build-inputs.after.json" || return $?
-	mv "$output/.link/engine-tests.debug.json" "$output/engine-tests.debug.json"
+	local variant="$1" output="$engine_dir/.out/$1"
+	engine_xmake_configure "$engine_dir" macosx "$variant" "$output" || return $?
+	engine_xmake_build "$engine_dir" engine-tests
 )
 
 engine_format_cpp() {

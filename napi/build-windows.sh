@@ -14,7 +14,7 @@ engine_windows_setup() (
 	local llvm
 	engine_windows_host "$1" || return $?
 	engine_mise trust "$engine_dir/mise.toml" || return $?
-	MISE_NO_HOOKS=1 engine_mise install github:llvm/llvm-project || return $?
+	MISE_NO_HOOKS=1 engine_mise install github:llvm/llvm-project github:xmake-io/xmake || return $?
 	llvm=$(engine_mise where github:llvm/llvm-project) || return $?
 	engine_node --input-type=module - "$llvm" "$1" "${2:-}" <<'JS'
 import assert from "node:assert/strict";
@@ -97,96 +97,12 @@ JS
 )
 
 engine_windows_build() (
-	local llvm
 	engine_windows_host "$1" || return $?
-	llvm=$(engine_mise where github:llvm/llvm-project) || return $?
-	engine_node --input-type=module - "$llvm" "$1" "${2:-build}" <<'JS'
-import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { createReadStream } from "node:fs";
-import { access, mkdir, readFile, readdir, readlink, realpath, rename, rm, writeFile } from "node:fs/promises";
-import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
-const [llvm,host,mode]=process.argv.slice(2),root=process.cwd();
-const pin=JSON.parse(await readFile("napi/windows-dependencies.json","utf8"));
-const windows = host === "win32_x64";
-const tool = name => resolve(llvm,"bin",name+(windows ? ".exe" : ""));
-for(const name of ["CPATH","C_INCLUDE_PATH","CPLUS_INCLUDE_PATH","CCC_OVERRIDE_OPTIONS","INCLUDE","LIB","LIBPATH","CL","_CL_","LINK"])
-  assert(!process.env[name],`Unset ${name}: Windows C++ does not admit ambient toolchain overrides`);
-const dependencies=resolve(".out/engine/dependencies/windows-x64"),output=resolve(".out/engine/native-windows"),work=resolve(output,".link"),lock=resolve(output,".build-lock");
-const prepared=JSON.parse(await readFile(resolve(dependencies,"prepared.json"),"utf8").catch(cause=>{throw new Error("Prepare the Windows C++ dependencies with the setup command for this host",{cause});}));
-assert.equal(prepared.schema,1);assert.deepEqual(prepared.pin,pin);
-assert.deepEqual(prepared.boost,JSON.parse(await readFile("engine/dependencies.json","utf8")).boost);
-assert.equal(prepared.compiler,tool("clang-cl"));
-const compiler=prepared.compiler,linker=tool("lld-link"),readobj=tool("llvm-readobj");
-const include=[resolve(dependencies,"sysroot/crt/include"),...["ucrt","shared","um","winrt","cppwinrt"].map(path=>resolve(dependencies,"sysroot/sdk/include",path)),resolve(prepared.resource,"include"),resolve(dependencies,"boost/include"),resolve(dependencies,"electron/include/node")];
-const common=[`--target=${pin.target}`,"/nologo","/c","/EHsc","/MT","/O2","/Ob3","/DNDEBUG","/D_ITERATOR_DEBUG_LEVEL=0","/D_WIN32_WINNT=0x0a00","/DWINVER=0x0a00","/Z7","/Zc:__cplusplus","/X","/clang:-std=c++23","/clang:-fms-compatibility-version=19.44","/clang:-O3","/clang:-ffp-contract=off","/clang:-fno-omit-frame-pointer",`/I${resolve("engine/src")}`,...include.map(path=>`/imsvc${path}`)];
-const lto=process.env.SERAKKI_ENGINE_LTO||"thin";assert(["thin","off"].includes(lto),"SERAKKI_ENGINE_LTO must be thin or off");if(lto==="thin")common.push("/clang:-flto=thin");
-const warnings=["/W4","/WX","/clang:-Wconversion","/clang:-Wsign-conversion","/clang:-Wshadow","/clang:-Wold-style-cast","/clang:-Wnon-virtual-dtor","/clang:-Woverloaded-virtual","/clang:-Wnull-dereference"];
-const hash=async path=>{const value=createHash("sha256");for await(const bytes of createReadStream(path))value.update(bytes);return value.digest("hex");};
-const collect = async directory => {
-  const files = [];
-  for (const entry of await readdir(directory, {recursive:true,withFileTypes:true})) {
-    const path = resolve(entry.parentPath,entry.name);
-    if (entry.isFile()) files.push(path);
-    else if (!entry.isDirectory()) throw new Error(`Unsupported source input: ${path}`);
-  }
-  return files;
-};
-const authored = [...await collect("engine/src"),...await collect("napi/src")]
-  .filter(path => /\.(?:cpp|hpp|json)$/.test(path));
-const sources = authored.filter(path => path.endsWith(".cpp"));
-if (mode === "commands") {
-  await Promise.all([compiler,...include].map(path => access(path)));
-  const tests = (await collect("engine/test")).filter(path => path.endsWith(".cpp"));
-  console.log(JSON.stringify([...sources,...tests].map(file => ({
-    directory:root,file,arguments:[compiler,...common,...warnings,"--",file]
-  }))));
-  process.exit(0);
-}
-assert.equal(mode,"build");
-const sourceFiles = [...authored,
-  ...["napi/Argcfile.sh","napi/build-windows.sh","napi/windows-dependencies.json",
-    "engine/build-macos.sh","engine/build-environment.sh","engine/dependencies.json","engine/mise.toml"].map(file => resolve(root,file))];
-const expected=new Map(prepared.files.filter(file=>file.sha256).map(file=>[resolve(dependencies,file.path),file.sha256]));
-for(const input of prepared.externalInputs)expected.set(input.path,input.sha256);
-const fingerprint=async path=>{
-  for(const file of prepared.files.filter(file=>file.link))assert.equal(await readlink(resolve(dependencies,file.path)),file.link,"Prepared SDK link changed");
-  const entries=[];for(const file of [...new Set([...sourceFiles,...expected.keys(),resolve(dependencies,"prepared.json"),process.execPath])].sort()){
-    const sha256=await hash(file);if(expected.has(file))assert.equal(sha256,expected.get(file),`Windows dependency changed: ${file}`);
-    const local = relative(root,file);
-    const inside = !isAbsolute(local) && local !== ".." && !local.startsWith(`..${sep}`);
-    entries.push({path:inside ? local.split(sep).join("/") : file,sha256});
-  }
-  const configuration={engine:"engine",variant:"native-windows",platform:"win32",architecture:"x64",compilerHost:host,pin,flags:common,warnings,lto};
-  const sha256=createHash("sha256").update(JSON.stringify(configuration)).update(JSON.stringify(entries)).digest("hex");
-  const manifest={sha256,configuration,files:entries};await writeFile(path,JSON.stringify(manifest,null,2)+"\n");return manifest;
-};
-await mkdir(output,{recursive:true});await mkdir(lock).catch(()=>{throw new Error("A Windows native build owns this output");});
-try{
-  await rm(work,{recursive:true,force:true});await mkdir(work);
-  const before=await fingerprint(resolve(work,"build-inputs.before.json")),objects=[],dependencyFiles=[];
-  for(const source of sources.sort()){
-    const object=resolve(work,relative(root,source)+".obj");await mkdir(dirname(object),{recursive:true});
-    const dependency=object+".d";execFileSync(compiler,[...common,...warnings,"/clang:-MD","/clang:-MT","/clang:object",`/clang:-MF${dependency}`,`/Fo${object}`,"--",source],{stdio:"inherit"});objects.push(object);dependencyFiles.push(dependency);
-  }
-  const hook=resolve(work,"win_delay_load_hook.obj");
-  execFileSync(compiler,[...common,"/w","/clang:-MD","/clang:-MT","/clang:object",`/clang:-MF${hook}.d`,'/DHOST_BINARY="node.exe"',`/Fo${hook}`,"--",resolve(dependencies,"node-gyp/src/win_delay_load_hook.cc")],{stdio:"inherit"});objects.push(hook);dependencyFiles.push(hook+".d");
-  const admitted=new Set(await Promise.all(before.files.map(file=>realpath(resolve(root,file.path)))));
-  for(const file of dependencyFiles){const flat=(await readFile(file,"utf8")).replace(/\\\r?\n/g,"");for(const token of flat.slice(flat.indexOf(":")+1).match(/(?:\\.|[^\s])+/g)??[]){const path=resolve(token.replace(/\\([\s#\\])/g,"$1").replace(/\$\$/g,"$"));assert(admitted.has(await realpath(path)),`Compiler used an unbound Windows dependency: ${path}`);}}
-  const image=resolve(work,"serakki-engine.node"),pdb=resolve(work,"serakki-engine.pdb");
-  execFileSync(linker,["/dll","/machine:x64","/nologo","/Brepro","/incremental:no","/opt:ref","/opt:icf","/debug:full",`/pdb:${pdb}`,`/out:${image}`,"/nxcompat","/dynamicbase","/highentropyva",`/libpath:${resolve(dependencies,"sysroot/crt/lib/x86_64")}`,`/libpath:${resolve(dependencies,"sysroot/sdk/lib/um/x86_64")}`,`/libpath:${resolve(dependencies,"sysroot/sdk/lib/ucrt/x86_64")}`,resolve(dependencies,"electron/node.lib"),"/DELAYLOAD:node.exe","delayimp.lib","libcpmt.lib","libcmt.lib","libvcruntime.lib","libucrt.lib","oldnames.lib","kernel32.lib",...objects],{stdio:"inherit"});
-  const inspection=execFileSync(readobj,["--file-headers","--coff-imports","--coff-exports",image],{encoding:"utf8"});
-  assert(inspection.includes("IMAGE_FILE_MACHINE_AMD64")&&inspection.includes("IMAGE_FILE_DLL"),"Expected one Windows x64 DLL");
-  assert(inspection.includes("napi_register_module_v1"),"Windows image has no Node-API entrypoint");
-  assert(/DelayImport\s*\{\s*Name:\s*node\.exe(?:\s|$)/i.test(inspection),"Windows image lost its delay-load executable import");
-  assert(!/^Import\s*\{\s*Name:\s*node\.exe(?:\s|$)/im.test(inspection),"Windows image eagerly imports node.exe");
-  assert(!/(?:Name:|DLLName:)\s*(?:VCRUNTIME\d|MSVCP\d|libc\+\+|libstdc\+\+)/i.test(inspection),"Windows image requires an unstaged C++ runtime DLL");
-  await writeFile(resolve(work,"image-inspection.txt"),inspection);
-  const after=await fingerprint(resolve(work,"build-inputs.after.json"));assert.equal(after.sha256,before.sha256,"Windows build inputs changed during compilation; nothing was published");
-  await writeFile(resolve(work,"artifact.json"),JSON.stringify({schema:1,platform:"win32",architecture:"x64",compilerHost:host,wireFormat:"serakki-binary-2",electronVersion:pin.electronVersion,sha256:await hash(image),buildInputSha256:after.sha256,pdbSha256:await hash(pdb)},null,2)+"\n");
-  for(const name of ["serakki-engine.node","serakki-engine.pdb","build-inputs.before.json","build-inputs.after.json","image-inspection.txt","artifact.json"])await rename(resolve(work,name),resolve(output,name));
-  console.log(`Built Windows x64 C++ addon for Electron ${pin.electronVersion} on ${host}`);
-}finally{await rm(work,{recursive:true,force:true});await rm(lock,{recursive:true,force:true});}
-JS
+	engine_xmake_configure "$napi_dir" windows release "$PWD/.out/engine/native-windows" || return $?
+	if [[ "${2:-build}" == commands ]]; then
+		engine_mise exec -- xmake project -P "$napi_dir" -k compile_commands "$XMAKE_CONFIGDIR" >&2 || return $?
+		cat "$XMAKE_CONFIGDIR/compile_commands.json"
+	else
+		engine_xmake_build "$napi_dir" engine-addon
+	fi
 )

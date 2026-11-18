@@ -29,7 +29,7 @@ const compiler = resolve(preparedRoot,"sdk/bin",compilerName);
 const include = ["-I",resolve("engine/src"),"-isystem",resolve(preparedRoot,"boost/include")];
 const boost = JSON.parse(await readFile("engine/dependencies.json", "utf8")).boost;
 const sourceDirectories = ["engine/src", "wasm/src"];
-const sourceRecipes = ["wasm/Argcfile.sh", "wasm/build.sh", "engine/build-environment.sh", "engine/dependencies.json"];
+const sourceRecipes = ["wasm/mise.toml", "wasm/build.sh", "engine/build-environment.sh", "engine/dependencies.json"];
 for (const name of ["CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "CCC_OVERRIDE_OPTIONS"])
   assert(!process.env[name], `Unset ${name}: WASM admits no ambient include/flag overrides`);
 const hash = async path => {
@@ -71,10 +71,10 @@ const linkFlags = ["-mexec-model=reactor", "-lunwind", "-Wl,--export-memory", "-
   ...exports.map(name => "-Wl,--export="+name)];
 const readPrepared = async () => {
   const prepared = JSON.parse(await readFile(resolve(preparedRoot,"prepared.json"),"utf8").catch(cause => {
-    throw new Error("Run argc wasm setup to prepare the WASI SDK and Boost", {cause});
+    throw new Error("Run mise run //wasm:setup to prepare the WASI SDK and Boost", {cause});
   }));
   assert.deepEqual({schema:prepared.schema,pin:prepared.pin,boost:prepared.boost,flags:prepared.flags,linkFlags:prepared.linkFlags},
-    {schema:1,pin,boost,flags,linkFlags}, "WASM preparation changed; run argc wasm setup");
+    {schema:1,pin,boost,flags,linkFlags}, "WASM preparation changed; run mise run //wasm:setup");
   return prepared;
 };
 if (mode === "commands") {
@@ -215,7 +215,7 @@ if (mode === "setup") {
     const prepared = await readPrepared();
     const fingerprint = async path => {
       const current=await collect(preparedRoot);
-      assert.deepEqual(current.filter(file=>file.path!=="prepared.json"),prepared.files,"Prepared WASM dependency bytes changed; run argc wasm setup");
+      assert.deepEqual(current.filter(file=>file.path!=="prepared.json"),prepared.files,"Prepared WASM dependency bytes changed; run mise run //wasm:setup");
       const files=await readSource();
       files.push(...current.map(file=>({...file,path:relative(root,resolve(preparedRoot,file.path))})));
       files.sort((a,b)=>a.path.localeCompare(b.path));

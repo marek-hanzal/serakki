@@ -41,9 +41,9 @@ const { values, positionals } = parseArgs({
 	},
 });
 const usage = `Usage:
-  argc tools press start
-  argc tools press list
-  argc tools press play <scene> [--app <application>] [--port <control port>] [--data <directory> --app-port <HTTP port>]`;
+  mise run //tools:press start
+  mise run //tools:press list
+  mise run //tools:press play <scene> [--app <application>] [--port <control port>] [--data <directory> --app-port <HTTP port>]`;
 if (values.help || positionals.length === 0 || positionals[0] === "help") {
 	console.log(usage);
 	process.exit(0);
@@ -74,7 +74,7 @@ if (command === "list") {
 	process.exit(0);
 }
 if (!sceneName || !names.includes(sceneName)) {
-	console.error(`Unknown scene: ${sceneName}. Run argc tools press list for available names.`);
+	console.error(`Unknown scene: ${sceneName}. Run mise run //tools:press list for available names.`);
 	process.exit(2);
 }
 const sceneBytes = await readFile(join(sceneDirectory, `${sceneName}.json`));

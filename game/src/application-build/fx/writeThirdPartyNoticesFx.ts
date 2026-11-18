@@ -116,26 +116,19 @@ const readRootLicenseFallbackFx = (
 			);
 		return yield* Effect.tryPromise({
 			try: async (signal) => {
-				if (/^@(?:esbuild\/|rolldown\/binding-|koromix\/koffi-)/.test(metadata.name)) {
+				if (/^@(?:esbuild\/|rolldown\/binding-)/.test(metadata.name)) {
 					const owner = match(metadata.name)
 						.with(P.string.startsWith("@esbuild/"), () => ({
 							name: "esbuild",
 							license: "LICENSE.md",
 						}))
-						.with(P.string.startsWith("@koromix/koffi-"), () => ({
-							name: "koffi",
-							license: "LICENSE.txt",
-						}))
+
 						.otherwise(() => ({
 							name: "rolldown",
 							license: "LICENSE",
 						}));
 					const requireFn = createRequire(join(root, "package.json"));
-					// Koffi exposes its entrypoint, but keeps package metadata behind its export map.
-					const ownerFile =
-						owner.name === "koffi"
-							? join(dirname(requireFn.resolve("koffi")), "package.json")
-							: requireFn.resolve(`${owner.name}/package.json`);
+					const ownerFile = requireFn.resolve(`${owner.name}/package.json`);
 					const ownerMetadata = packageSchema.parse(
 						JSON.parse(
 							await readFile(ownerFile, {

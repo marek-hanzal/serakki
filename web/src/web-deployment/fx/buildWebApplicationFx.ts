@@ -74,10 +74,11 @@ export const buildWebApplicationFx = Effect.fn("buildWebApplicationFx")(function
 		}),
 	).pipe(Effect.uninterruptible);
 	yield* compileFx(
-		"argc",
+		"mise",
 		[
-			"--argc-run",
-			fileURLToPath(new URL("../../../../wasm/Argcfile.sh", import.meta.url)),
+			"-C",
+			fileURLToPath(new URL("../../../../wasm", import.meta.url)),
+			"run",
 			"build",
 		],
 		logFile,

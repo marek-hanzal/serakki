@@ -29,7 +29,7 @@ for (const key of [
 const profile = process.argv.includes("--profile");
 const prepareOnly = profile || process.argv.includes("--prepare-only");
 const nativeArtifact =
-	process.env.SERAKKI_BENCHMARK_ENGINE_ADDON ?? ".out/engine/native/serakki-engine.node";
+	process.env.SERAKKI_BENCHMARK_ENGINE_ADDON ?? ".out/engine/native-profile/serakki-engine.node";
 const output = resolve(
 	root,
 	".out/engine/benchmark",
@@ -227,8 +227,10 @@ if (profile) {
 		[
 			"exec",
 			"--",
-			"argc",
-			"engine",
+			"mise",
+			"-C",
+			resolve(root, "engine"),
+			"run",
 			"debug-check",
 			`${source}.debug.json`,
 		],
@@ -245,8 +247,10 @@ if (profile) {
 		[
 			"exec",
 			"--",
-			"argc",
-			"engine",
+			"mise",
+			"-C",
+			resolve(root, "engine"),
+			"run",
 			"debug-check",
 			`${modulePath}.debug.json`,
 		],

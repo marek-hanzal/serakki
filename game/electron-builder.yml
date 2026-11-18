@@ -1,11 +1,7 @@
 appId: dev.serakki.game
 productName: Serakki
 asar: true
-asarUnpack:
-  - .out/desktop/koffi/**/*
-npmRebuild: true
-beforeBuild: ./builder/beforeBuild.mjs
-afterPack: ./builder/afterPack.mjs
+npmRebuild: false
 electronLanguages:
   - cs-CZ
   - zh-CN
@@ -21,19 +17,6 @@ directories:
 files:
   - '!node_modules/**/*'
   - package.json
-  - from: node_modules/koffi
-    to: node_modules/koffi
-    filter:
-      - index.js
-      - index.cjs
-      - package.json
-      - LICENSE.txt
-      - src/koffi/**/*.js
-      - src/koffi/**/*.cjs
-  - from: .out/desktop/koffi/${env.SERAKKI_PACKAGE_PLATFORM}_${arch}
-    to: node_modules/koffi/build/koffi/${env.SERAKKI_PACKAGE_PLATFORM}_${arch}
-    filter:
-      - koffi.node
   - from: node_modules/fflate
     to: node_modules/fflate
     filter:
@@ -61,26 +44,14 @@ files:
     filter:
       - '**/*'
 extraResources:
-  - from: .out/desktop/engine/${env.SERAKKI_PACKAGE_PLATFORM}_${arch}
-    to: engine
-    filter:
-      - serakki-engine.node
-      - artifact.json
-  - from: .out/desktop/steam
-    to: steam
-    filter:
-      - '**/*.dll'
-      - '**/*.dylib'
-      - '**/*.so'
   - from: .out/desktop/start/public/licenses
     to: licenses
     filter:
       - '**/*'
-  - from: .out/desktop/legal
-    to: licenses
-    filter:
-      - EULA.md
-      - PRIVACY.md
+  - from: ../EULA.md
+    to: licenses/EULA.md
+  - from: ../PRIVACY.md
+    to: licenses/PRIVACY.md
   - from: .out/desktop/start
     to: start
     filter:
@@ -93,6 +64,7 @@ mac:
   minimumSystemVersion: '14.0'
   category: public.app-category.games
   icon: icon.png
+  notarize: false
   identity: null
   hardenedRuntime: false
   signIgnore:
@@ -104,6 +76,12 @@ mac:
   extraResources:
     - from: resources/serakki-cli
       to: serakki-cli
+    - from: ../.out/engine/native/serakki-engine.node
+      to: engine/serakki-engine.node
+    - from: ../steam/.out/macos/serakki-steam.node
+      to: steam/osx/serakki-steam.node
+    - from: ../.steam/sdk/redistributable_bin/osx/libsteam_api.dylib
+      to: steam/osx/libsteam_api.dylib
 dmg:
   title: ${productName} ${version}
   writeUpdateInfo: false
@@ -112,6 +90,14 @@ nsis:
   packElevateHelper: false
   include: resources/installer.nsh
 win:
+  extraResources:
+    - from: ../.out/engine/native-windows/serakki-engine.node
+      to: engine/serakki-engine.node
+    - from: ../steam/.out/windows/serakki-steam.node
+      to: steam/win64/serakki-steam.node
+    - from: ../.steam/sdk/redistributable_bin/win64/steam_api64.dll
+      to: steam/win64/steam_api64.dll
+  signExecutable: false
   icon: icon.png
   target:
     - target: nsis

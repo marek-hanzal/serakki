@@ -5,36 +5,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createSteamPlatformFx } from "~electron/main/createSteamPlatformFx";
 
 const sdk = vi.hoisted(() => ({
-	initFn: vi.fn(() => 0),
-	shutdownFn: vi.fn(),
-	callbacksFn: vi.fn(),
-	dispatchInitFn: vi.fn(),
-	pipeFn: vi.fn(() => 1),
-	nextFn: vi.fn(() => false),
-	freeFn: vi.fn(),
-	utilsFn: vi.fn(() => 3n),
-	enabledFn: vi.fn(() => true),
-	presentFn: vi.fn(() => false),
-	openFn: vi.fn(),
-	storeFn: vi.fn(),
-	webFn: vi.fn(),
-	decodeFn: vi.fn(),
-	runningFn: vi.fn(() => true),
-	userFn: vi.fn(() => 1n),
-	friendsFn: vi.fn(() => 2n),
-	idFn: vi.fn(() => 76561198000000001n),
-	nameFn: vi.fn(() => "Player"),
-	unloadFn: vi.fn(),
-	loadFn: vi.fn(),
+	loadFn: vi.fn(), initFn: vi.fn(), shutdownFn: vi.fn(), closeFn: vi.fn(),
+	identityFn: vi.fn<() => { id: bigint; name: string } | undefined>(),
+	enabledFn: vi.fn(() => true), presentFn: vi.fn(() => false),
+	activateFn: vi.fn(), dispatchFn: vi.fn<(onActivationFn: (active: boolean) => void) => void>(),
 }));
 
-vi.mock("koffi", () => ({
-	default: {
-		load: sdk.loadFn,
-		struct: () => "callback-message",
-		sizeof: () => 24,
-		decode: sdk.decodeFn,
-	},
+vi.mock("~electron/main/loadSteamNativeFx", () => ({
+	loadSteamNativeFx: () => Effect.try(() => { sdk.loadFn(); return sdk; }),
 }));
 
 vi.mock("~electron/main/attachSteamOverlaySurfaceFx", () => ({
@@ -60,45 +38,9 @@ const acquireFn = async (libraryPath: string | undefined = "steam-test") => {
 beforeEach(() => {
 	vi.resetAllMocks();
 	vi.stubEnv("SteamAppId", undefined);
-	sdk.initFn.mockReturnValue(0);
-	sdk.runningFn.mockReturnValue(true);
-	sdk.pipeFn.mockReturnValue(1);
-	sdk.nextFn.mockReturnValue(false);
-	sdk.utilsFn.mockReturnValue(3n);
+	sdk.identityFn.mockReturnValue({ id: 76561198000000001n, name: "Player" });
 	sdk.enabledFn.mockReturnValue(true);
 	sdk.presentFn.mockReturnValue(false);
-	sdk.userFn.mockReturnValue(1n);
-	sdk.friendsFn.mockReturnValue(2n);
-	sdk.idFn.mockReturnValue(76561198000000001n);
-	sdk.nameFn.mockReturnValue("Player");
-	sdk.loadFn.mockImplementation(() => ({
-		unload: sdk.unloadFn,
-		func: (signature: string) => {
-			const symbols = {
-				SteamAPI_InitFlat: sdk.initFn,
-				SteamAPI_Shutdown: sdk.shutdownFn,
-				SteamAPI_ManualDispatch_Init: sdk.dispatchInitFn,
-				SteamAPI_GetHSteamPipe: sdk.pipeFn,
-				SteamAPI_ManualDispatch_RunFrame: sdk.callbacksFn,
-				SteamAPI_ManualDispatch_GetNextCallback: sdk.nextFn,
-				SteamAPI_ManualDispatch_FreeLastCallback: sdk.freeFn,
-				SteamAPI_SteamUtils_v011: sdk.utilsFn,
-				SteamAPI_ISteamUtils_IsOverlayEnabled: sdk.enabledFn,
-				SteamAPI_ISteamUtils_BOverlayNeedsPresent: sdk.presentFn,
-				SteamAPI_ISteamFriends_ActivateGameOverlay: sdk.openFn,
-				SteamAPI_ISteamFriends_ActivateGameOverlayToStore: sdk.storeFn,
-				SteamAPI_ISteamFriends_ActivateGameOverlayToWebPage: sdk.webFn,
-				SteamAPI_IsSteamRunning: sdk.runningFn,
-				SteamAPI_SteamUser_v023: sdk.userFn,
-				SteamAPI_SteamFriends_v018: sdk.friendsFn,
-				SteamAPI_ISteamUser_GetSteamID: sdk.idFn,
-				SteamAPI_ISteamFriends_GetPersonaName: sdk.nameFn,
-			};
-			const entry = Object.entries(symbols).find(([name]) => signature.includes(`${name}(`));
-			if (entry === undefined) throw new Error("Unexpected SDK symbol.");
-			return entry[1];
-		},
-	}));
 });
 
 afterEach(async () => {
@@ -106,7 +48,7 @@ afterEach(async () => {
 });
 
 it("keeps unavailable Steam optional and releases partially acquired native resources", async () => {
-	sdk.initFn.mockReturnValue(2);
+	sdk.initFn.mockImplementation(() => { throw new Error("Steam init failed"); });
 	const { identity } = await acquireFn();
 	expect(await Effect.runPromise(identity.readFx)).toMatchObject({
 		type: "unavailable",
@@ -114,8 +56,8 @@ it("keeps unavailable Steam optional and releases partially acquired native reso
 		reason: "initialization",
 	});
 	expect(sdk.shutdownFn).not.toHaveBeenCalled();
-	expect(sdk.callbacksFn).not.toHaveBeenCalled();
-	expect(sdk.unloadFn).toHaveBeenCalledOnce();
+	expect(sdk.dispatchFn).not.toHaveBeenCalled();
+	expect(sdk.closeFn).toHaveBeenCalledOnce();
 	expect(process.env.SteamAppId).toBeUndefined();
 	sdk.loadFn.mockImplementation(() => {
 		throw new Error("Missing redistributable");
@@ -136,19 +78,19 @@ it("reads exact live identity, stops callbacks before shutdown, and can acquire 
 			name: "Player",
 		},
 	});
-	sdk.nameFn.mockReturnValue("Renamed");
+	sdk.identityFn.mockReturnValue({ id: 76561198000000001n, name: "Renamed" });
 	expect(await Effect.runPromise(identity.readFx)).toMatchObject({
 		user: {
 			name: "Renamed",
 		},
 	});
-	await vi.waitFor(() => expect(sdk.callbacksFn).toHaveBeenCalled());
+	await vi.waitFor(() => expect(sdk.dispatchFn).toHaveBeenCalled());
 	await Effect.runPromise(Scope.close(scope, Exit.void));
-	const callbacks = sdk.callbacksFn.mock.calls.length;
+	const callbacks = sdk.dispatchFn.mock.calls.length;
 	await new Promise((resolveFn) => setTimeout(resolveFn, 150));
-	expect(sdk.callbacksFn).toHaveBeenCalledTimes(callbacks);
+	expect(sdk.dispatchFn).toHaveBeenCalledTimes(callbacks);
 	expect(sdk.shutdownFn).toHaveBeenCalledOnce();
-	expect(sdk.unloadFn).toHaveBeenCalledOnce();
+	expect(sdk.closeFn).toHaveBeenCalledOnce();
 	expect(await Effect.runPromise(identity.readFx)).toMatchObject({
 		type: "unavailable",
 		reason: "closed",
@@ -162,14 +104,12 @@ it("reads exact live identity, stops callbacks before shutdown, and can acquire 
 
 it("separates disconnected Steam from a failed identity operation without returning a cached user", async () => {
 	const { identity } = await acquireFn();
-	sdk.runningFn.mockReturnValue(false);
+	sdk.identityFn.mockReturnValue(undefined);
 	expect(await Effect.runPromise(identity.readFx)).toMatchObject({
 		type: "unavailable",
 		reason: "disconnected",
 	});
-	expect(sdk.idFn).not.toHaveBeenCalled();
-	sdk.runningFn.mockReturnValue(true);
-	sdk.nameFn.mockImplementation(() => {
+	sdk.identityFn.mockImplementation(() => {
 		throw new Error("Identity read failed");
 	});
 	const result = await Effect.runPromise(Effect.result(identity.readFx));
@@ -181,16 +121,15 @@ it("separates disconnected Steam from a failed identity operation without return
 	});
 });
 
-// The native buffer must be returned to Steam even if payload admission fails;
-// retired callbacks/commands must never dereference an unloaded SDK.
-it("releases manual-dispatch messages, pauses on real activation, and rejects unavailable or retired overlay commands", async () => {
+it("pauses on activation, settles dispatch failures, and rejects unavailable or retired overlay commands", async () => {
 	const { overlay, attachWindowFx, scope } = await acquireFn();
 	await Effect.runPromise(overlay.openFx("store"));
+	sdk.activateFn.mockClear();
 	sdk.enabledFn.mockReturnValue(false);
 	expect((await Effect.runPromise(Effect.result(overlay.openFx("friends"))))._tag).toBe(
 		"Failure",
 	);
-	expect(sdk.openFn).not.toHaveBeenCalled();
+	expect(sdk.activateFn).not.toHaveBeenCalled();
 	sdk.enabledFn.mockReturnValue(true);
 	const sendFn = vi.fn();
 	const window = Object.assign(new EventEmitter(), {
@@ -201,25 +140,12 @@ it("releases manual-dispatch messages, pauses on real activation, and rejects un
 		// biome-ignore lint/nursery/noUnsafeTypeAssertion: Native window event and lifecycle delivery fixture without creating Electron.
 	}) as unknown as BrowserWindow;
 	await Effect.runPromise(attachWindowFx(window));
-	sdk.decodeFn
-		.mockReturnValueOnce({
-			id: 331,
-			payload: 1n,
-			size: 12,
-		})
-		.mockReturnValueOnce(1);
-	sdk.nextFn.mockReturnValueOnce(true).mockReturnValue(false);
+	sdk.dispatchFn.mockImplementationOnce((onActivationFn) => onActivationFn(true));
 	await vi.waitFor(() =>
 		expect(sendFn).toHaveBeenCalledExactlyOnceWith("serakki:lifecycle:system-paused"),
 	);
-	expect(sdk.freeFn).toHaveBeenCalledOnce();
-	sdk.decodeFn.mockReturnValueOnce({
-		id: 331,
-		payload: null,
-		size: 0,
-	});
-	sdk.nextFn.mockReturnValueOnce(true).mockReturnValue(false);
-	await vi.waitFor(() => expect(sdk.freeFn).toHaveBeenCalledTimes(2));
+	sdk.dispatchFn.mockImplementationOnce(() => { throw new Error("Invalid Steam callback"); });
+	await vi.waitFor(async () => expect((await Effect.runPromise(Effect.result(overlay.readFx)))._tag).toBe("Failure"));
 	expect((await Effect.runPromise(Effect.result(overlay.readFx)))._tag).toBe("Failure");
 	await Effect.runPromise(Scope.close(scope, Exit.void));
 	const calls = sdk.enabledFn.mock.calls.length;

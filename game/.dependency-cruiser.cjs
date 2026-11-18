@@ -201,17 +201,6 @@ module.exports = {
 			},
 		},
 		{
-			name: "steam-ffi-belongs-to-native-host",
-			severity: "error",
-			from: {
-				path: "^(?![.][.]/)",
-				pathNot: "^main/(createSteamPlatformFx|attachSteamOverlaySurfaceFx)[.]ts$",
-			},
-			to: {
-				path: "^(?:[.][.]/(?:game|web)/)?node_modules/koffi(?:/|$)",
-			},
-		},
-		{
 			name: "game-is-independent-of-web-and-wasm",
 			comment:
 				"Web may reuse Game. Desktop code, types, and tests compile independently of Web and the WASM engine.",

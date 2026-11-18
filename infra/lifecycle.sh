@@ -1,196 +1,8 @@
 #!/usr/bin/env bash
-
 set -euo pipefail
-
-if [[ "${SERAKKI_MISE_ACTIVE:-}" != "1" ]]; then
-	if ! command -v mise >/dev/null 2>&1; then
-		echo "Serakki repository commands require mise: https://mise.jdx.dev" >&2
-		exit 127
-	fi
-	export SERAKKI_MISE_ACTIVE=1
-	exec mise exec -- bash "$0" "$@"
-fi
-
-# @describe Serakki repository commands
-
-source "$(dirname -- "${BASH_SOURCE[0]}")/engine/build-environment.sh"
-
-# @cmd Build, test and maintain the standalone C++ engine
-# @arg arguments~ Engine command and flags
-engine() { argc --argc-run "$engine_dir/Argcfile.sh" "$@"; }
-
-# @cmd Prepare, build and inspect the Node-API addon
-# @arg arguments~ Node-API command and flags
-napi() { argc --argc-run "$engine_dir/../napi/Argcfile.sh" "$@"; }
-
-# @cmd Prepare and build the WebAssembly reactor
-# @arg arguments~ WASM command and flags
-wasm() { argc --argc-run "$engine_dir/../wasm/Argcfile.sh" "$@"; }
-
-# @cmd Build and maintain desktop Game and Studio
-# @arg arguments~ Game command and flags
-game() { argc --argc-run "$engine_dir/../game/Argcfile.sh" "$@"; }
-
-# @cmd Build, develop and maintain the public site
-# @arg arguments~ Web command and flags
-web() { argc --argc-run "$engine_dir/../web/Argcfile.sh" "$@"; }
-
-# @cmd Run repository development tools
-# @arg arguments~ Tool command and flags
-tools() { argc --argc-run "$engine_dir/../tools/Argcfile.sh" "$@"; }
-
-# @cmd Install each JavaScript module and host infrastructure tools
-install() {
-	game install
-	web install
-	tools install
-	infra-provider-install
-}
-
-# @cmd Typecheck the desktop, website and repository tooling
-typecheck() {
-	game typecheck
-	web typecheck
-	tools typecheck
-}
-
-# @cmd Run product and website test suites
-# @arg arguments~ Optional Game test selection
-test() {
-	if [[ "$#" -gt 0 ]]; then game test "$@"; else game test && web test; fi
-}
-
-# @cmd Run the complete local repository gate
-# @flag --skip-game Skip bundled game preparation
-# @flag --skip-tests Run source and build checks without the test suites
-# @flag --silent Suppress bundled game warning diagnostics
-# @option --mode <MODE> Application mode: game or mini (defaults to game)
-# @option --project* <PATH> Portable projects: default first, then additional games
-check() {
-	local -a arguments=(check)
-	if [[ "${argc_skip_game:-0}" == 1 ]]; then arguments+=(--skip-game); fi
-	if [[ "${argc_silent:-0}" == 1 ]]; then arguments+=(--silent); fi
-	if [[ -n "${argc_mode:-}" ]]; then arguments+=(--mode "$argc_mode"); fi
-	if [[ -n "${argc_project+x}" ]]; then
-		local project
-		for project in "${argc_project[@]}"; do arguments+=(--project "$project"); done
-	fi
-	if ! tools dead-code; then echo 'Continuing without the dead code report.' >&2; fi
-	module_source_command format --check
-	terraform fmt -check -recursive infra
-	module_source_command lint
-	typecheck
-	web build
-	game "${arguments[@]}"
-	dc
-	tools jscpd
-	if [[ "${argc_skip_tests:-0}" != 1 ]]; then test; fi
-}
-
-module_source_command() {
-	local command="$1" root="${engine_dir%/engine}" filter path
-	shift
-	if [[ -z "${argc_filters+x}" ]]; then
-		game "$command" "$@" && web "$command" "$@" && tools "$command" "$@"
-		return $?
-	fi
-	local -a game_paths=() web_paths=() tools_paths=()
-	for filter in "${argc_filters[@]}"; do
-		path=$(engine_input_path "$filter") || return $?
-		if [[ -e "$path" ]]; then path=$(realpath "$path") || return $?; fi
-		case "$path" in
-			"$root") game_paths+=(.); web_paths+=(.); tools_paths+=(.) ;;
-			"$root/game" | "$root/game/"*) game_paths+=("$path") ;;
-			"$root/web" | "$root/web/"*) web_paths+=("$path") ;;
-			"$root/tools" | "$root/tools/"* | "$root/infra/"*.json) tools_paths+=("$path") ;;
-			"$root/infra" | "$root/infra/"*)
-				if [[ "$command" == format && ( -d "$path" || "$path" == *.tf || "$path" == *.tfvars || "$path" == *.tftest.hcl ) ]]; then
-					continue
-				fi
-				echo "Path is outside the $command checks: $filter" >&2
-				return 2
-				;;
-			*) echo "Path is outside the source checks: $filter" >&2; return 2 ;;
-		esac
-	done
-	if [[ -n "${game_paths[0]:-}" ]]; then game "$command" "$@" "${game_paths[@]}" || return $?; fi
-	if [[ -n "${web_paths[0]:-}" ]]; then web "$command" "$@" "${web_paths[@]}" || return $?; fi
-	if [[ -n "${tools_paths[0]:-}" ]]; then tools "$command" "$@" "${tools_paths[@]}" || return $?; fi
-}
-
-# @cmd Format module sources and Terraform, optionally filtered by paths
-# @flag --check Check formatting without writing
-# @arg filters~ File or directory filters
-format() {
-	local -a flags=() targets=()
-	local root="${engine_dir%/engine}" filter path
-	if [[ "${argc_check:-0}" == 1 ]]; then flags+=(--check); fi
-	module_source_command format "${flags[@]+"${flags[@]}"}" || return $?
-	if [[ -z "${argc_filters+x}" ]]; then targets=(infra); fi
-	for filter in "${argc_filters[@]+"${argc_filters[@]}"}"; do
-		path=$(engine_input_path "$filter") || return $?
-		if [[ -e "$path" ]]; then path=$(realpath "$path") || return $?; fi
-		case "$path" in
-			"$root") targets+=("$root/infra") ;;
-			"$root/infra" | "$root/infra/"*)
-				if [[ -d "$path" || "$path" == *.tf || "$path" == *.tfvars || "$path" == *.tftest.hcl ]]; then
-					targets+=("$path")
-				fi
-				;;
-		esac
-	done
-	for path in "${targets[@]+"${targets[@]}"}"; do
-		if [[ "${argc_check:-0}" == 1 ]]; then terraform fmt -check -recursive "$path" || return $?
-		else terraform fmt -recursive "$path" || return $?; fi
-	done
-}
-
-# @cmd Report module lint diagnostics, optionally filtered by paths
-# @option --max-diagnostics Maximum diagnostics per module
-# @arg filters~ File or directory filters
-lint() { module_source_command lint --max-diagnostics "${argc_max_diagnostics:-20}"; }
-
-# @cmd Generate the clangd compilation database for the prepared host toolchains
-compile-commands() (
-	local host output="$PWD/.out/engine/clangd" stage
-	host=$(engine_node -p 'process.platform + "_" + process.arch') || return $?
-	mkdir -p "$output" || return $?
-	stage=$(mktemp -d "$output/.stage-XXXXXX") || return $?
-	trap 'rm -f "$stage/core.json" "$stage/native.json" "$stage/wasm.json" "$stage/compile_commands.json"; rmdir "$stage"' EXIT
-	case "$host" in
-		darwin_arm64)
-			engine compile-commands > "$stage/core.json" || return $?
-			napi compile-commands > "$stage/native.json" || return $?
-			;;
-		win32_x64)
-			printf '[]\n' > "$stage/core.json"
-			napi compile-commands > "$stage/native.json" || return $?
-			;;
-		linux_x64) printf '[]\n' > "$stage/core.json"; printf '[]\n' > "$stage/native.json" ;;
-		*) echo "Unsupported clangd build host: $host" >&2; return 2 ;;
-	esac
-	wasm compile-commands > "$stage/wasm.json" || return $?
-	engine_node --input-type=module - "$stage" "$output" <<'JS'
-import { readFile, rename, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
-const [stage, output] = process.argv.slice(2);
-const rows = new Map();
-for (const name of ["core", "native", "wasm"]) {
-  for (const entry of JSON.parse(await readFile(resolve(stage, `${name}.json`), "utf8"))) {
-    if (!rows.has(entry.file)) rows.set(entry.file, entry);
-  }
-}
-const result = [...rows.values()].sort((a, b) => a.file.localeCompare(b.file));
-const file = resolve(stage, "compile_commands.json");
-const destination = resolve(output, "compile_commands.json");
-await writeFile(file, JSON.stringify(result, null, 2) + "\n");
-await rename(file, destination);
-console.log(`Wrote ${result.length} compile commands to ${destination}`);
-JS
-)
-
-# @cmd Validate the complete active dependency graph
-dc() { game dc && web dc && tools dc; }
+source "$(dirname -- "${BASH_SOURCE[0]}")/../engine/build-environment.sh"
+cd -- "$engine_dir/.."
+web() { mise -C "$engine_dir/../web" run "$@"; }
 
 _infra_write_secrets() (
 	local encrypted recipients
@@ -366,7 +178,7 @@ _infra_setup() {
 	_infra_prepare bootstrap || return $?
 	if ! _infra_provider_config >/dev/null 2>&1 ||
 		{ [[ -d infra/app/.terraform/providers ]] && ! _infra_provider_config "$PWD/infra/app/.terraform/providers" >/dev/null 2>&1; }; then
-		infra-provider-install || return $?
+		provider-install || return $?
 	fi
 	_infra_setup_credentials || return $?
 	_infra_setup_state || return $?
@@ -383,19 +195,15 @@ _infra_setup() {
 	_infra_app_exec '' workspace select -or-create "$environment"
 }
 
-# @cmd Prepare credentials, shared state and one workspace without deploying the application
-# @arg environment! Workspace configured in infra/workspace.json
-infra-init() (
+init() (
 	local environment
-	_infra_target infra-init "$@" || return $?
+	_infra_target init "$@" || return $?
 	_infra_setup
 )
 
-# @cmd Edit one workspace credential file with SOPS; guided init/deploy also support rotation
-# @arg environment! Workspace configured in infra/workspace.json
-infra-secrets-edit() (
+secrets-edit() (
 	local environment
-	_infra_target infra-secrets-edit "$@" || return $?
+	_infra_target secrets-edit "$@" || return $?
 	_infra_environment
 	set +x
 	umask 077
@@ -403,16 +211,11 @@ infra-secrets-edit() (
 	sops edit "infra/secrets.$environment.enc.json"
 )
 
-# @cmd Preview storage/CDN, DNS, HTTPS and application services for one environment
-# @arg environment! Workspace configured in infra/workspace.json
-# @flag --destroy Preview destruction of the selected application workspace
-# @flag --without-refresh Plan from the saved state without refreshing provider objects
-# @option --target* <ADDRESS> Plan only the specified Terraform addresses and their dependencies
-infra-plan() (
+plan() (
 	local _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id environment
 	local target
 	local -a plan_arguments
-	_infra_target infra-plan "${argc_environment:-}" || return $?
+	_infra_target plan "${argc_environment:-}" || return $?
 	plan_arguments=("-out=$PWD/.out/terraform/plan-$environment.tfplan")
 	if [[ "${argc_destroy:-0}" == 1 ]]; then plan_arguments+=(-destroy); fi
 	if [[ "${argc_without_refresh:-0}" == 1 ]]; then plan_arguments+=(-refresh=false); fi
@@ -428,14 +231,11 @@ infra-plan() (
 	_infra_app_exec "$environment" graph "-plan=$PWD/.out/terraform/plan-$environment.tfplan" >"$PWD/.out/terraform/plan-$environment.tfplan.dot"
 )
 
-# @cmd Apply native Terraform arguments within one configured application workspace
-# @arg environment! Workspace configured in infra/workspace.json
-# @arg arguments~ Literal Terraform apply arguments, supplied after --
-infra-apply() (
+apply() (
 	local _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id environment
 	local -a arguments=("${argc_arguments[@]}")
 	if [[ "${arguments[0]:-}" == -- ]]; then arguments=("${arguments[@]:1}"); fi
-	_infra_target infra-apply "${argc_environment:-}" || return $?
+	_infra_target apply "${argc_environment:-}" || return $?
 	_infra_prepare app || return $?
 	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_require_secrets || return $?
@@ -443,18 +243,14 @@ infra-apply() (
 	_infra_app_exec "$environment" apply "${arguments[@]}"
 )
 
-# @cmd Adopt one existing Bunny DNS record into a configured Terraform resource
-# @arg environment! Workspace configured in infra/workspace.json
-# @arg address! Exact bunnynet_dns_record resource address
-# @arg record_id! Existing Bunny record ID
-infra-dns-import() (
+dns-import() (
 	local _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id environment address record_id zone arguments
 	if [[ "$#" != 3 || "$2" != bunnynet_dns_record.* || ! "$3" =~ ^[1-9][0-9]*$ ]]; then
-		echo 'Usage: argc infra-dns-import <workspace> <bunnynet_dns_record address> <record ID>' >&2
+		echo 'Usage: mise run //infra:dns-import <workspace> <bunnynet_dns_record address> <record ID>' >&2
 		return 2
 	fi
 	address="$2" record_id="$3"
-	_infra_target infra-dns-import "$1" || return $?
+	_infra_target dns-import "$1" || return $?
 	_infra_prepare app || return $?
 	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_require_secrets || return $?
@@ -464,8 +260,6 @@ infra-dns-import() (
 	sops exec-env "infra/secrets.$environment.enc.json" "terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app import $arguments"
 )
 
-# @cmd Guide setup, build, plan and static site publication for one environment
-# @arg environment! Workspace configured in infra/workspace.json
 deploy() (
 	local environment
 	_infra_target deploy "${argc_environment:-}" || return $?
@@ -475,26 +269,22 @@ deploy() (
 	_infra_app_exec "$environment" apply
 )
 
-# @cmd Release an exact stale state lock after verifying that its operation has stopped
-# @arg environment! Workspace configured in infra/workspace.json
-# @arg lock_id! UUID from Terraform's lock diagnostic
-infra-unlock() (
+unlock() (
 	local _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id environment lock
 	if [[ "$#" -ne 2 || ! "$2" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]; then
-		echo 'Usage: argc infra-unlock <workspace> <lock UUID>' >&2
+		echo 'Usage: mise run //infra:unlock <workspace> <lock UUID>' >&2
 		return 2
 	fi
 	lock="$2"
-	_infra_target infra-unlock "$1" || return $?
+	_infra_target unlock "$1" || return $?
 	_infra_prepare app || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
 	sops exec-env "infra/secrets.$environment.enc.json" "TF_WORKSPACE=$environment terraform -chdir=infra/app force-unlock $lock"
 )
 
-# @cmd Download and verify the pinned host provider release binaries
-infra-provider-install() (
-	_infra_no_arguments infra-provider-install "$@"
+provider-install() (
+	_infra_no_arguments provider-install "$@"
 	_infra_environment
 	local config source version repository release platform expected binary asset download cache cache_stage archive_url archive_hash archive_binary
 	platform="$(_infra_provider_platform)" || return $?
@@ -560,14 +350,13 @@ PYARCHIVE
 	done
 )
 
-# @cmd Refresh registry and pinned custom provider checksums without backend access
-infra-lock() (
-	_infra_no_arguments infra-lock "$@"
+lock() (
+	_infra_no_arguments lock "$@"
 	local directory root platform source
 	_infra_environment
 	_infra_provider_config || return $?
 	platform="$(_infra_provider_platform)" || return $?
-	directory="$(mktemp -d "${TMPDIR:-/tmp}/serakki-infra-lock.XXXXXX")"
+	directory="$(mktemp -d "${TMPDIR:-/tmp}/serakki-lock.XXXXXX")"
 	trap "$(printf 'rm -rf -- %q' "$directory")" EXIT
 	mkdir -p "$directory/infra/bootstrap" "$directory/infra/app"
 	cp infra/backend.json infra/workspace.json "$directory/infra/"
@@ -652,16 +441,16 @@ import hashlib, os, pathlib, sys
 binary, expected, source, platform = sys.argv[1:5]
 path = pathlib.Path(binary)
 if sys.argv[5:] and not any(path.resolve().is_relative_to(pathlib.Path(root)) for root in sys.argv[5:]):
-    raise SystemExit(f"{source} provider cache points outside the local mirror/cache; run argc infra-provider-install.")
+    raise SystemExit(f"{source} provider cache points outside the local mirror/cache; run mise run //infra:provider-install.")
 if not path.is_file() or not os.access(path, os.X_OK):
-    raise SystemExit(f"{source} provider binary missing or changed for {platform}; run argc infra-provider-install.")
+    raise SystemExit(f"{source} provider binary missing or changed for {platform}; run mise run //infra:provider-install.")
 with path.open("rb") as stream:
     digest = hashlib.sha256()
     for chunk in iter(lambda: stream.read(1024 * 1024), b""):
         digest.update(chunk)
     actual = digest.hexdigest()
 if actual != expected:
-    raise SystemExit(f"{source} provider binary missing or changed for {platform}; run argc infra-provider-install.")
+    raise SystemExit(f"{source} provider binary missing or changed for {platform}; run mise run //infra:provider-install.")
 PYPROVIDER
 }
 
@@ -712,7 +501,7 @@ _infra_target() {
 	local task="$1"
 	shift
 	if [[ "$#" -ne 1 || ! "$1" =~ ^[a-z][a-z0-9-]*$ || "$1" == default ]]; then
-		printf 'Usage: argc %s <workspace>\n' "$task" >&2
+		printf 'Usage: mise run //infra:%s <workspace>\n' "$task" >&2
 		return 2
 	fi
 	if ! jq -e --arg workspace "$1" '.[$workspace] | type == "object"' infra/workspace.json >/dev/null; then
@@ -725,7 +514,7 @@ _infra_target() {
 
 _infra_require_secrets() {
 	if [[ ! -f "infra/secrets.$environment.enc.json" ]]; then
-		printf 'Missing credentials for workspace %s. Run argc infra-init %s or argc deploy %s.\n' "$environment" "$environment" "$environment" >&2
+		printf 'Missing credentials for workspace %s. Run mise run //infra:init %s or mise run //infra:deploy %s.\n' "$environment" "$environment" "$environment" >&2
 		return 1
 	fi
 	_infra_sops_identity || return $?
@@ -789,17 +578,8 @@ _infra_no_arguments() {
 	local task="$1"
 	shift
 	if [[ "$#" -ne 0 ]]; then
-		printf 'Usage: argc %s (no arguments)\n' "$task" >&2
+		printf 'Usage: mise run //infra:%s (no arguments)\n' "$task" >&2
 		return 2
 	fi
 }
 
-if [[ "$#" -eq 2 && "$1" == infra-* && ( "$2" == "--help" || "$2" == "-h" ) ]]; then
-	set -- help "$1"
-fi
-
-# Docker packaging sources these private operations without exposing extra CLI commands.
-if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then return 0; fi
-
-# Parse exit with dispatch so edits during a long command cannot make Bash read a new tail.
-eval "$(argc --argc-eval "$0" "$@")"; exit "$?"
