@@ -1,3 +1,4 @@
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -199,7 +200,7 @@ describe("Board Item semantic identity", () => {
 						},
 					});
 					expect(fixture.resultFn(reply)).toMatchObject({
-						kind: "swap",
+						kind: Skb2.DropKind.swap,
 					});
 					const after = fixture.readCheckpointFn();
 					expect(after.sequence).toBe(before.sequence + 2);

@@ -237,6 +237,42 @@ Velikost je celá nativní odpověď na drop. V obou režimech se změnily výhr
 
 Úspora činí 3–10 B na odmítnutí. Průměr se změnil o −0,10 µs a P95 o +2,38 µs. Medián párové změny průměru byl +0,37 µs. Měření neukázalo soustavné zrychlení.
 
+## Společné kódy náhledu a výsledku dropu na gameplay-30
+
+Dne 18. 11. 2026 jsme na Apple M3 Max (macOS arm64 27.0.1, Node 26.13.0, LLVM 23.1.5, release s ThinLTO) porovnali `c4cefe03a` s číselným `DropKind`. Obě verze otevřely stejný vstup `gameplay-30` (SHA-256 `0af9ce267274fb48d4021d455e07201187a3c6f3b04cab60ad70bc9049328735`). C++ zapisuje náhled jako samotný kód, případně `null` bez cíle. U výsledku zapisuje stejný kód do pole `kind`. Worker na obou místech doplní veřejný název.
+
+| Druh | Kód | Nativní náhled před → po (B) | Nativní výsledek před → po (B) | Průměr volání s výsledkem před → po (µs) |
+| --- | ---: | ---: | ---: | ---: |
+| `move` | 1 | 406 → 393 | 326 → 326 | 29,14 → 29,76 |
+| `swap` | 2 | 406 → 393 | 568 → 568 | 33,00 → 33,57 |
+| `interaction` | 3 | 413 → 393 | 889 → 882 | 37,12 → 37,72 |
+| `ignored` | 4 | 409 → 393 | 179 → 176 | 28,28 → 28,87 |
+| `reject` | 5 | 408 → 393 | 89 → 87 | 26,09 → 26,81 |
+
+Velikosti zahrnují celou odpověď SKB2 na čtení projekce nebo provedení dropu. Náhled ušetřil 13–20 B. Ve výsledku mají čtyřpísmenná jména i číslo shodně 9 B včetně tagu. Všech pět výsledků dohromady ušetřilo 12 B.
+
+Pro měření výsledků jsme přesouvali Item 2 na volné pole a zpět, prohazovali Itemy 4 a 8 a Itemem 12 střídavě spouštěli dvě autorské interakce. Vlastní pole dalo `ignored / same-location` a očekávání prázdného pole na pozici Itemu 10 dalo `reject / occupied`. Stopky běžely od volání produkčního Workeru do vrácení pojmenovaného výsledku, včetně zakódování, provedení příkazu a načtení `publication.context`. Ve 12 párech samostatných procesů se střídalo pořadí verzí. Každý proces provedl pro každou kombinaci druhu a reference (sémantická nebo přesná) 300 zahřívacích a 1 000 měřených dropů.
+
+| Celé volání Workeru (µs) | Vzorků | Průměr | P50 | P95 | P99 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Před | 120 000 | 30,73 | 28,63 | 40,50 | 66,92 |
+| Po | 120 000 | 31,35 | 29,54 | 41,00 | 58,25 |
+
+Průměr výsledku stoupl o 0,62 µs (2,0 %). Nová verze byla pomalejší v 10 z 12 párů, medián párové změny průměru byl +0,34 µs. Všech 20 samostatně porovnaných nativních výsledků se lišilo výhradně bajty `kind`. Veřejné výsledky, odpovídající 421B rámce `publication.context` i konečné checkpointy se shodovaly. Příkaz `move` ve Studiu vypsal stejné čtyři úspěšné výsledky a při odmítnutí přesunu do jiné místnosti stejnou chybu `Move rejected: invalid-target.`
+
+Náhled jsme měřili v Electronu 45.2.3 při aktivním přetažení Itemu 12. Po každé změně cíle začaly stopky v utility procesu vstupem do čtení nativní projekce. Skončily návratem z obsluhy příslušného ACK poté, co renderer převzal publikaci přes MessagePort a aplikoval ji do cache. Board a Detail byly odhlášené, asistence vypnutá. Čekání na publikační limit 30 Hz a kreslení scény jsou mimo měření.
+
+| Náhled až po ACK (µs) | Průměr před → po | P50 před → po | P95 před → po |
+| --- | ---: | ---: | ---: |
+| `move` | 696 → 692 | 643 → 655 | 1 066 → 1 012 |
+| `swap` | 709 → 689 | 627 → 640 | 1 114 → 1 190 |
+| `interaction` | 708 → 685 | 633 → 651 | 1 067 → 995 |
+| `ignored` | 739 → 753 | 642 → 650 | 1 244 → 1 153 |
+| `reject` | 740 → 712 | 651 → 652 | 1 156 → 1 078 |
+| Všechny druhy | 718 → 706 | 636 → 646 | 1 039 → 1 072 |
+
+Ve čtyřech párech procesů se střídalo pořadí verzí. Každý proces provedl pro každý druh 12 zahřívacích a 48 měřených publikací, celkem 960 měřených ACK na verzi. P50 a P95 jsou mediány příslušných procesních percentilů. Průměr přes všechny vzorky klesl o 12 µs, ve třech ze čtyř párů ale stoupl. Párové rozdíly byly +44, +51, −163 a +19 µs. Soustavné zrychlení náhledu se tedy neprokázalo. Všech 1 920 měřených publikací dostalo svůj ACK do 10 ms. Shodovaly se celé veřejné rámce včetně pořadí a ID i historie stavů aplikovaných do cache. U všech pěti nativních odpovědí se změnily výhradně bajty hodnoty `preview`.
+
 ## Jednotlivé běhy a hranice měření
 
 ### Engine benchmark — Apple M3 Max; 16 CPUs; 48 GiB; darwin arm64 27.0.0

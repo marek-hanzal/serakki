@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { isMatching, P } from "ts-pattern";
+import { readNativeDropKindFn } from "~/engine-worker/fn/readNativeDropKindFn";
 import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
 import { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
@@ -12,8 +14,7 @@ const reasonByCode: Readonly<Partial<Record<number, DropItemRejectedReason>>> = 
 };
 const [move, swap, interaction, ignored, rejected] = DropItemResultSchema.options;
 
-/** Only a rejected native drop carries a numeric reason. Game and Studio share the named result. */
-export const NativeDropItemResultSchema = z.discriminatedUnion("kind", [
+const namedResult = z.discriminatedUnion("kind", [
 	move,
 	swap,
 	interaction,
@@ -24,7 +25,23 @@ export const NativeDropItemResultSchema = z.discriminatedUnion("kind", [
 			rejected.shape.reason,
 		),
 	}),
-]) satisfies z.ZodType<DropItemResult>;
+]);
+
+const hasNumericKindFn = isMatching({
+	kind: P.number,
+});
+
+/** Bind the wire discriminant before selecting the public result shape. */
+export const NativeDropItemResultSchema = z.preprocess(
+	(value) =>
+		hasNumericKindFn(value)
+			? {
+					...value,
+					kind: readNativeDropKindFn(value.kind),
+				}
+			: undefined,
+	namedResult,
+) satisfies z.ZodType<DropItemResult>;
 
 export type NativeDropItemResultSchema = typeof NativeDropItemResultSchema;
 export namespace NativeDropItemResultSchema {

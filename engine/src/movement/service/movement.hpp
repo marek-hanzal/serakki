@@ -16,7 +16,6 @@ namespace serakki {
     // step before authored contact execution can reenter and reuse its scratch.
     class Movement {
       public:
-        enum class DropKind : std::uint8_t { move, swap, interaction, ignored, reject };
 
         Movement(const Catalog &catalog, Conditions &conditions, OutcomePlanner &planner)
             : catalog_(catalog), conditions_(conditions), planner_(planner) {

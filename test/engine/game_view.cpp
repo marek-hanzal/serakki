@@ -429,7 +429,7 @@ namespace {
                 item.at("location").at("space") == source.at("location").at("space"))
                 candidates.push_back(item.at("id"));
         require(
-            frame.at("view").at("interaction").at("preview").at("kind") == "interaction" &&
+            frame.at("view").at("interaction").at("preview") == std::to_underlying(DropKind::interaction) &&
                 frame.at("view").at("interaction").at("assistance").at("candidateItemIds") ==
                     candidates &&
                 candidates.size() == 2 && snapshot(*engine) == held &&

@@ -313,8 +313,8 @@ export namespace GameViewSchema {
 	export type Hint = z.infer<typeof hintSchema>;
 }
 
-// C++ emits these fields in their final UI shape. Both private hops check routing
-// and the hint budget without walking candidates or copying cosmetic events.
+// The Worker binds the native preview before publication. Both private hops check
+// routing and the hint budget without walking candidates or copying cosmetic events.
 const routingNumber = P.number.int().between(0, Number.MAX_SAFE_INTEGER);
 export const GameViewPublicationFields = {
 	interaction: z

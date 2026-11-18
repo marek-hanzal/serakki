@@ -58,6 +58,13 @@ export const Skb2 = {
 		Array: 5,
 		Object: 6,
 	},
+	DropKind: {
+		move: 1,
+		swap: 2,
+		interaction: 3,
+		ignored: 4,
+		reject: 5,
+	},
 	EventTag: {
 		JobStarted: 0,
 		JobCompleted: 1,

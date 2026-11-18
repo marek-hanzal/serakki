@@ -78,6 +78,9 @@ namespace serakki {
         DefinitionId definition = 0;
     };
 
+    // Stable SKB2 codes shared by target previews and completed drop results.
+    enum class DropKind : std::uint8_t { move = 1, swap = 2, interaction = 3, ignored = 4, reject = 5 };
+
     struct DropMoved {
         MovedActor actor;
     };

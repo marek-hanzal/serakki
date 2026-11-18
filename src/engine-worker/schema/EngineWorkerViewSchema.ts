@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isMatching, P } from "ts-pattern";
+import { readNativeDropKindFn } from "~/engine-worker/fn/readNativeDropKindFn";
 import { GameViewPublicationFields, GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
@@ -53,7 +54,25 @@ const line = detail.shape.actionLine.unwrap().extend({
 	blockingHint: witness.optional(),
 });
 
+const isActiveInteractionFn = isMatching({
+	state: "active",
+	preview: P.optional(P.unknown),
+});
+const bindNativeInteractionFn = (value: unknown) => {
+	if (!isActiveInteractionFn(value) || value.preview === null) return value;
+	const kind = readNativeDropKindFn(value.preview);
+	return kind === undefined
+		? undefined
+		: {
+				...value,
+				preview: {
+					kind,
+				},
+			};
+};
+
 export const EngineWorkerViewSchema = GameViewSchema.extend({
+	interaction: z.preprocess(bindNativeInteractionFn, GameViewSchema.shape.interaction),
 	board: board
 		.extend({
 			actors: z.array(actorRow.transform(bindActorFn)),
@@ -72,10 +91,10 @@ export namespace EngineWorkerViewSchema {
 	export type Witness = z.infer<typeof witness>;
 }
 
-// The SKB2 reader owns the bytes. C++ writes the actor tuples and Detail values;
-// the Worker only binds actor fields and authored Condition hints.
+// Binding the preview keeps the borrowed candidate list intact regardless of its size.
 export const EngineWorkerPublishedViewSchema = EngineWorkerViewSchema.extend({
 	...GameViewPublicationFields,
+	interaction: z.preprocess(bindNativeInteractionFn, GameViewPublicationFields.interaction),
 	board: board
 		.extend({
 			actors: z

@@ -1,3 +1,4 @@
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -138,7 +139,7 @@ describe("Apply/Receive drops", () => {
 					expect(reply.outcome).toMatchObject({
 						kind: "ok",
 						result: {
-							kind: "interaction",
+							kind: Skb2.DropKind.interaction,
 						},
 					});
 					const after = fixture.readCheckpointFn();
@@ -221,7 +222,7 @@ describe("Apply/Receive drops", () => {
 					expect(forward.outcome).toMatchObject({
 						kind: "ok",
 						result: {
-							kind: "interaction",
+							kind: Skb2.DropKind.interaction,
 							interactionUid: L.firstApply,
 							on: "apply",
 						},
@@ -238,7 +239,7 @@ describe("Apply/Receive drops", () => {
 					expect(reply.outcome).toMatchObject({
 						kind: "ok",
 						result: {
-							kind: "swap",
+							kind: Skb2.DropKind.swap,
 						},
 					});
 					const after = fixture.readCheckpointFn();
@@ -313,7 +314,7 @@ describe("Apply/Receive drops", () => {
 					expect(reply.outcome).toMatchObject({
 						kind: "ok",
 						result: {
-							kind: "reject",
+							kind: Skb2.DropKind.reject,
 							reason: 3, // SKB2 stale-source in the raw native reply.
 							itemId: 1001,
 							targetItemId: 1002,

@@ -604,7 +604,7 @@ namespace serakki {
         return {contact ? DropKind::interaction : DropKind::swap, {}, *source, *target, contact};
     }
 
-    Movement::DropKind Movement::preview(const WorldRead &read, const DropCommand &command) const {
+    DropKind Movement::preview(const WorldRead &read, const DropCommand &command) const {
         return std::visit(
             [&](const auto &value) {
                 return classify_drop(read, value).kind;

@@ -9,7 +9,7 @@ and resources and retains bounded host state.
 | --- | --- |
 | SKB2 operation codes, value tags and compact receipts | [C++ tags](../../engine/src/wire/schema/skb2.hpp), [Worker tags](constant/Skb2.ts), [encodeEngineMessageFn](fn/encodeEngineMessageFn.ts), [decodeEngineMessageFn](fn/decodeEngineMessageFn.ts) |
 | Numeric errors and deciding references | [EngineErrorCode](constant/EngineErrorCode.ts), [EngineErrorSchema](schema/EngineErrorSchema.ts) |
-| Rejected drop reason codes and public names | [C++ assignments](../../engine/src/movement/schema/interaction.hpp), [Worker result reader](schema/NativeDropItemResultSchema.ts) |
+| Drop kind and rejection reason codes | [C++ assignments](../../engine/src/movement/schema/interaction.hpp), [shared preview and result lookup](fn/readNativeDropKindFn.ts), [result reader](schema/NativeDropItemResultSchema.ts) |
 | Owned byte calls and explicit binding | [GameEngine](type/GameEngine.ts), [EngineBinding](type/EngineBinding.ts) |
 | Desktop Node-API admission | [loadNativeGameEngineFx](fx/loadNativeGameEngineFx.ts) |
 | WASM ABI, imports, memory and terminal instance lifecycle | [createWasmGameEngineFx](fx/createWasmGameEngineFx.ts) |
@@ -48,9 +48,10 @@ C++ also writes the selected Detail, including the watch ID, terminal subject, C
 hundredths and paid Job state. The Worker accepts its nested values directly and resolves
 each blocking Condition witness against the authored catalog before publication.
 
-C++ writes gesture previews, assistance candidates, invalidation reasons and ordered
-cosmetic hints in their final UI shape. The Worker checks interaction routing fields
-and the 128-hint budget once per projection, independently of candidate and hint counts.
+C++ writes a gesture preview as a numeric drop kind or null. The Worker binds a
+present preview to the same public name as a completed drop. Assistance candidates,
+invalidation reasons and ordered cosmetic hints arrive in their final UI shape.
+The Worker checks routing fields and the 128-hint budget independently of list sizes.
 
 Automatic pacing performs one 100 ms step per due wake, compensates command cost
 and yields a host timer turn. Late wakes discard debt; pause/resume rebases cadence.

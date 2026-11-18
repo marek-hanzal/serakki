@@ -467,20 +467,17 @@ namespace serakki {
                     value_location(entry.actor.previous);
                     text("location");
                     value_location(entry.actor.location);
-                    text("kind");
-                    string_value("move");
+                    field("kind", std::to_underlying(DropKind::move));
                 } else if constexpr (std::is_same_v<T, DropSwapped>) {
                     object(3);
-                    text("kind");
-                    string_value("swap");
+                    field("kind", std::to_underlying(DropKind::swap));
                     text("source");
                     value_moved(entry.source);
                     text("target");
                     value_moved(entry.target);
                 } else if constexpr (std::is_same_v<T, DropInteracted>) {
                     object(5);
-                    text("kind");
-                    string_value("interaction");
+                    field("kind", std::to_underlying(DropKind::interaction));
                     text("interactionUid");
                     integer_value(entry.rule);
                     text("on");
@@ -491,8 +488,7 @@ namespace serakki {
                     value_interacted(entry.target.actor, entry.target.definition);
                 } else if constexpr (std::is_same_v<T, DropIgnored>) {
                     object(4);
-                    text("kind");
-                    string_value("ignored");
+                    field("kind", std::to_underlying(DropKind::ignored));
                     text("reason");
                     string_value("same-location");
                     text("itemId");
@@ -501,8 +497,7 @@ namespace serakki {
                     value_location(entry.location);
                 } else if constexpr (std::is_same_v<T, DropRejected>) {
                     object(entry.target ? 4 : 3);
-                    text("kind");
-                    string_value("reject");
+                    field("kind", std::to_underlying(DropKind::reject));
                     text("reason");
                     integer_value(std::to_underlying(entry.reason));
                     text("itemId");

@@ -579,23 +579,7 @@ namespace serakki {
                                     value.target->location,
                                     value.target->occupant}
             );
-            const auto name = [&] {
-                switch (kind) {
-                case Movement::DropKind::move:
-                    return "move";
-                case Movement::DropKind::swap:
-                    return "swap";
-                case Movement::DropKind::interaction:
-                    return "interaction";
-                case Movement::DropKind::ignored:
-                    return "ignored";
-                case Movement::DropKind::reject:
-                    return "reject";
-                }
-                std::unreachable();
-            }();
-            output.object(1);
-            output.field("kind", name);
+            output.integer_value(std::to_underlying(kind));
         } else
             output.null_value();
         output.text("assistance");
