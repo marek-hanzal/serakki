@@ -120,7 +120,7 @@ namespace serakki {
     struct SelectedReset {
         Identity space = 0;
         CatalogReference room;
-        CatalogReference target_room;
+        DefinitionId target_space_uid = 0;
     };
 
     using SelectedEffect =

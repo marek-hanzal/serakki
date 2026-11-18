@@ -123,7 +123,9 @@ Only semantic view values and bounded cosmetic hints cross this protocol.
 
 The first frame is a snapshot. Continued frames carry actor-ID additions/updates/removals
 against the acknowledged publication, plus small replaced Detail/interaction values. They are
-semantic patches, not arbitrary JSON patches. Board identity has its own epoch. Current
+semantic patches, not arbitrary JSON patches. An actor patch keeps survivors in their previous
+order and appends arrivals. When the canonical Board requires a different order, the frame
+carries a Board replacement. Board identity has its own epoch. Current
 world time, cumulative simulation-step count and through-sequence come from one pinned
 commit. Control status has a separate revision so a delayed frame cannot undo pause,
 failure or close. Scene time always comes from its frame, never a newer status message.

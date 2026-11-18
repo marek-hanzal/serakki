@@ -56,7 +56,7 @@ const frameFn = (
 		previous,
 		view,
 		session: previous?.session ?? createGameWorkerClientFixture().client.getStatusFn(),
-		publicationId: 11,
+		publicationId: (previous?.publicationId ?? 10) + 1,
 		viewRevision: 3,
 		throughSequence: 999,
 		simulationStep: 900,
@@ -67,6 +67,12 @@ it("coalesces a large skipped interval into only changed identities and preserve
 	const previous = baseFn();
 	const board = previous.view.board;
 	if (board === null) throw new Error("Missing fixture board.");
+	const first = board.actors[0];
+	if (first === undefined) throw new Error("Missing fixture actor.");
+	const added = {
+		...first,
+		id: 1001,
+	};
 	const view = {
 		...previous.view,
 		board: {
@@ -81,7 +87,8 @@ it("coalesces a large skipped interval into only changed identities and preserve
 								progressRatio: 0.5,
 							}
 						: actor,
-				),
+				)
+				.concat(added),
 		},
 	};
 	const frame = frameFn(previous, view);
@@ -92,6 +99,7 @@ it("coalesces a large skipped interval into only changed identities and preserve
 	]);
 	expect(frame.board.actors?.upsert.map((actor) => actor.id)).toEqual([
 		2,
+		1001,
 	]);
 	expect(frame.detail).toBeUndefined();
 	expect(frame.board.environment).toBeUndefined();
@@ -105,6 +113,33 @@ it("coalesces a large skipped interval into only changed identities and preserve
 	expect(applied.value.simulationStep).toBe(900);
 	expect(applied.value.view.board?.actors[1]).toBe(board.actors[2]);
 	expect(previous.view.board?.actors).toHaveLength(1000);
+
+	// Return the departed actor ahead of the survivors, then exercise reordered survivors.
+	for (const actors of [
+		board.actors,
+		board.actors.toReversed(),
+	]) {
+		const target = {
+			...previous.view,
+			board: {
+				...board,
+				actors,
+			},
+		};
+		const next = frameFn(applied.value, target);
+		expect(next).toMatchObject({
+			mode: "update",
+			board: {
+				kind: "replace",
+			},
+		});
+		const restored = applyGameViewFrameFn({
+			previous: applied.value,
+			frame: next,
+		});
+		if (restored.kind !== "applied") throw new Error("Unexpected resync.");
+		expect(restored.value.view).toEqual(target);
+	}
 });
 
 it("replaces a Board epoch and clears Detail explicitly without replaying cosmetic history", () => {

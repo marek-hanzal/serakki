@@ -236,7 +236,7 @@ void run_outcome_tests() {
         upper_right = world.create_item(catalog.item_slot(2), home, 3, 1);
         bottom = world.create_item(catalog.item_slot(2), home, 1, 3);
         upper_left = world.create_item(catalog.item_slot(2), home, 1, 1);
-        other = world.initialize_space(catalog.space_slot(101), 0);
+        other = world.initialize_space(catalog.space_slot(101), world.read().item_id(owner));
         static_cast<void>(world.create_item(catalog.item_slot(2), other, 0, 0));
         world.navigate(home);
         world.navigate(other);
@@ -373,11 +373,12 @@ void run_outcome_tests() {
         }
     }
     {
+        const auto global = world.initialize_space(catalog.space_slot(101), 0);
         auto plan = planner.prepare(program(catalog, 510), frame, random);
         require(std::get<SelectedNavigation>(plan.effects()[0]).space == home &&
-                    std::get<SelectedReset>(plan.effects()[1]).target_room.uid == 101,
-                "Previous navigation must use pinned history while explicit Reset address stays "
-                "application intent");
+                    std::get<SelectedReset>(plan.effects()[1]).space == global,
+                "Previous must retain its pinned history and named reset must capture the global "
+                "instance from the plan's pre-effect context");
     }
     error = rejection(planner, program(catalog, 506), absent, random);
     require(error.tag() == FailureTag::context &&

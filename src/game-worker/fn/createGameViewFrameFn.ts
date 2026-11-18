@@ -37,20 +37,25 @@ const boardChangeFn = (
 			kind: "replace",
 			value: current,
 		};
-	const previousActors = new Map(
-		previous.actors.map((actor) => [
-			actor.id,
-			actor,
-		]),
-	);
 	const currentIds = new Set(current.actors.map((actor) => actor.id));
-	const upsert = current.actors.filter((actor) => {
-		const old = previousActors.get(actor.id);
-		return old === undefined || !sameActorFn(old, actor);
-	});
-	const remove = previous.actors
-		.filter((actor) => !currentIds.has(actor.id))
-		.map((actor) => actor.id);
+	const remaining = current.actors.values();
+	const upsert: GameViewSchema.Actor[] = [];
+	const remove: number[] = [];
+	for (const old of previous.actors) {
+		if (!currentIds.has(old.id)) {
+			remove.push(old.id);
+			continue;
+		}
+		// Apply retains survivors in their previous order and appends new actors at the end.
+		const actor = remaining.next().value;
+		if (actor?.id !== old.id)
+			return {
+				kind: "replace",
+				value: current,
+			};
+		if (!sameActorFn(old, actor)) upsert.push(actor);
+	}
+	for (const added of remaining) upsert.push(added);
 	const environmentChanged = !sameValueFn(previous.environment, current.environment);
 	const navigationNoticeChanged = !sameValueFn(
 		previous.navigationNotice,

@@ -343,6 +343,19 @@ namespace serakki {
                 std::unreachable();
             }
 
+            void reset(const ResetEffect &effect) {
+                const auto target_uid = read(effect.target_room).uid;
+                const auto room = read(effect.room);
+                auto space = storage_.origin.space;
+                if (target_uid) {
+                    const auto &context = frame_.reads.context;
+                    const auto target = context.find_address(0, target_uid);
+                    // Capture absence too. Earlier leaves may initialize this address before reset.
+                    space = target ? context.room_id(*target) : 0;
+                }
+                storage_.effects.emplace_back(SelectedReset{space, room, target_uid});
+            }
+
             void leaf(const EffectValue &effect) {
                 std::visit(
                     [&](const auto &value) {
@@ -386,14 +399,9 @@ namespace serakki {
                             drop(value);
                         else if constexpr (std::is_same_v<Effect, NavigationEffect>)
                             navigation(value);
-                        else if constexpr (std::is_same_v<Effect, ResetEffect>) {
-                            const auto target = read(value.target_room);
-                            const auto room = read(value.room);
-                            storage_.effects.emplace_back(
-                                SelectedReset{target.uid ? 0 : storage_.origin.space,
-                                              room,
-                                              target});
-                        } else if constexpr (std::is_same_v<Effect, InvalidEffect>)
+                        else if constexpr (std::is_same_v<Effect, ResetEffect>)
+                            reset(value);
+                        else if constexpr (std::is_same_v<Effect, InvalidEffect>)
                             throw Failure(FailureCode::runtime, value.fault.message);
                         else
                             static_assert(std::is_same_v<Effect, void>);

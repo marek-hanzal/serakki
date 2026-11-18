@@ -414,15 +414,19 @@ namespace {
     }
 
     void initial_board_and_explicit_rebuild_notices() {
-        for (const bool reset_new_room : {false, true}) {
+        enum class Destination { new_inventory, missing_global, existing_global };
+        for (const auto target : {Destination::new_inventory,
+                                  Destination::missing_global,
+                                  Destination::existing_global}) {
             auto config = authored();
-            config["start"]["initialSpaceUids"] = Fixture::array({100});
+            if (target != Destination::existing_global)
+                config["start"]["initialSpaceUids"] = Fixture::array({100});
             auto &recipe = config["items"]["1"]["production"]["lines"][0];
             recipe["runtimeMs"] = 0;
-            Fixture destination{{"type", reset_new_room ? "space" : "inventory"},
-                                {"spaceUid", 101}};
+            const bool named_reset = target != Destination::new_inventory;
+            Fixture destination{{"type", named_reset ? "space" : "inventory"}, {"spaceUid", 101}};
             Fixture effects = Fixture::array({{{"type", "space"}, {"space", destination}}});
-            if (reset_new_room)
+            if (named_reset)
                 effects.push_back(
                     {{"type", "space-reset"}, {"spaceUid", 101}, {"targetSpaceUid", 101}});
             recipe["outcome"] = {{"type", "sequence"}, {"outcome", effects}};
@@ -450,27 +454,42 @@ namespace {
                              {{"origin", {{"kind", "tool"}}},
                               {"ownerItemId", owner.at("id")},
                               {"productionUid", 40}})
-                            .at("failed") &&
-                        !command(*engine, "simulation.advance", {{"steps", 1}}).at("failed"),
-                    "Native initial-Board notice fixture did not complete its ordinary Line.");
+                         .at("failed"),
+                    "Native initial-Board notice fixture could not start its Line.");
+            const auto paid = snapshot(*engine).at("state");
+            const auto advance = command(*engine, "simulation.advance", {{"steps", 1}});
+            require(!advance.at("failed"), "A blocked completion must still allow its Tick.");
             const auto entered = publication(*engine);
             const auto &board = entered.at("view").at("board");
+            if (target == Destination::missing_global) {
+                const auto state = snapshot(*engine).at("state");
+                const auto &jobs = state.at("jobs");
+                require(state.at("spaces") == paid.at("spaces") &&
+                            state.at("currentSpace") == paid.at("currentSpace") &&
+                            state.at("items").size() == paid.at("items").size(),
+                        "Navigation before a missing named reset must roll back its new room.");
+                require(jobs == paid.at("jobs") && jobs.size() == 1 &&
+                            jobs[0].at("remainingMs") == 0,
+                        "A missing named reset must retain the same ready paid Job.");
+                require(advance.at("events") == 0 &&
+                            entered.at("liveCurrentSpaceChanged").is_null() &&
+                            board.at("navigationNotice").is_null(),
+                        "A blocked reset must publish no events, navigation cue or notice.");
+                continue;
+            }
             const auto &sequence = entered.at("readSequence");
-            require(
-                board.at("space") != baseline.at("view").at("board").at("space") &&
-                    board.at("spaceUid") == 101 && entered.at("reset") == true &&
-                    entered.at("boardEpoch").number<Identity>() >
-                        baseline.at("boardEpoch").number<Identity>() &&
-                    entered.at("liveCurrentSpaceChanged") == Fixture{{"sequence", sequence}},
-                "First entry lost its new Board, visual reset, epoch or one live navigation cue.");
+            require(board.at("space") != baseline.at("view").at("board").at("space") &&
+                        board.at("spaceUid") == 101 && entered.at("reset") == true &&
+                        entered.at("boardEpoch").number<Identity>() >
+                            baseline.at("boardEpoch").number<Identity>() &&
+                        entered.at("liveCurrentSpaceChanged") == Fixture{{"sequence", sequence}},
+                    "Navigation lost its destination Board, visual reset, epoch or live cue.");
             const Fixture rebuilt{{"sequence", sequence},
                                   {"reason", "rebuilt"},
                                   {"destinationSpaceUid", 101}};
-            require(
-                board.at("navigationNotice") == (reset_new_room ? rebuilt : Fixture(nullptr)),
-                "First construction invented a rebuild notice or an explicit same-command reset "
-                "of the newly created Space lost its notice.");
-            if (reset_new_room)
+            require(board.at("navigationNotice") == (named_reset ? rebuilt : Fixture(nullptr)),
+                    "Only an explicit rebuild of an existing destination should publish a notice.");
+            if (named_reset)
                 continue;
             consume(entered);
             require(!command(*engine,

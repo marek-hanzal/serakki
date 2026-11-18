@@ -574,19 +574,15 @@ namespace serakki {
                     else if constexpr (std::is_same_v<Effect, SelectedNavigation>)
                         return navigation(world, receipts, selected);
                     else if constexpr (std::is_same_v<Effect, SelectedReset>) {
-                        const auto read = world.read();
-                        const auto room = selected.target_room.uid
-                                              ? read.find_address(0, selected.target_room.uid)
-                                              : read.find_room(selected.space);
-                        if (!room)
+                        if (!selected.space || !world.read().find_room(selected.space))
                             return std::unexpected(missing_space(selected.space,
-                                                                 selected.target_room.uid,
+                                                                 selected.target_space_uid,
                                                                  "Reset target Space is missing."));
                         if (!selected.room.found())
                             return std::unexpected(missing_space(0,
                                                                  selected.room.uid,
                                                                  "Space definition is missing."));
-                        auto reset = world.reset_space(read.room_id(*room), selected.room.slot);
+                        auto reset = world.reset_space(selected.space, selected.room.slot);
                         static_cast<void>(append_retired(receipts,
                                                          std::move(reset.retired),
                                                          0,
