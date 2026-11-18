@@ -314,7 +314,7 @@ describe("Apply/Receive drops", () => {
 						kind: "ok",
 						result: {
 							kind: "reject",
-							reason: "stale-source",
+							reason: 3, // SKB2 stale-source in the raw native reply.
 							itemId: 1001,
 							targetItemId: 1002,
 						},

@@ -97,12 +97,13 @@ namespace serakki {
         Identity id = 0;
         BoardLocation location;
     };
+    // Stable SKB2 result codes. The Worker names them at the public drop boundary.
     enum class DropRejectedReason : std::uint8_t {
-        occupied,
-        blocked,
-        stale_source,
-        stale_target,
-        invalid_target
+        occupied = 1,
+        blocked = 2,
+        stale_source = 3,
+        stale_target = 4,
+        invalid_target = 5
     };
 
     struct DropRejected {

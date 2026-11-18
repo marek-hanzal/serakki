@@ -9,7 +9,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
-import { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
+import { NativeDropItemResultSchema } from "~/engine-worker/schema/NativeDropItemResultSchema";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import type { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
 import { EngineWorkerViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
@@ -304,7 +304,7 @@ export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
 			});
 			return {
 				reply,
-				result: DropItemResultSchema.parse(resultFn(reply)),
+				result: NativeDropItemResultSchema.parse(resultFn(reply)),
 			};
 		},
 		holdFn: (item: StateItemSchema.Type) =>

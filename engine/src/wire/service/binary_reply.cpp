@@ -15,24 +15,6 @@
 #include <utility>
 
 namespace serakki {
-    namespace {
-        std::string_view drop_reason(DropRejectedReason reason) {
-            switch (reason) {
-            case DropRejectedReason::occupied:
-                return "occupied";
-            case DropRejectedReason::blocked:
-                return "blocked";
-            case DropRejectedReason::stale_source:
-                return "stale-source";
-            case DropRejectedReason::stale_target:
-                return "stale-target";
-            case DropRejectedReason::invalid_target:
-                return "invalid-target";
-            }
-            std::unreachable();
-        }
-    } // namespace
-
     void BinaryReplyWriter::begin_value() {
         word(skb2::magic);
         tag(skb2::MessageKind::value);
@@ -522,7 +504,7 @@ namespace serakki {
                     text("kind");
                     string_value("reject");
                     text("reason");
-                    string_value(drop_reason(entry.reason));
+                    integer_value(std::to_underlying(entry.reason));
                     text("itemId");
                     integer_value(entry.id);
                     if (entry.target) {

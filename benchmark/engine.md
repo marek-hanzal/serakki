@@ -214,6 +214,29 @@ Na Apple M3 Max (macOS arm64 27.0.1, Node 26.13.0, LLVM 23.1.5, release s ThinLT
 
 Při samostatném přehrání všech 1 050 ticků jsme přímo po bajtech porovnali všech 2 100 odpovědí na příkaz a dotaz. Každý měřený proces skončil se shodným hashem odpovědí i konečného checkpointu. Dalších 1 371 odpovědí se shodovalo v korpusu 89 scénářů s doplňkovým odmítnutím a prohozením Itemů, včetně všech 14 druhů událostí. Doplňkový průchod na `gameplay-30` ověřil 17 odpovědí a výsledný snapshot. Společně tyto kontroly pokryly všech 38 kódů příkazů, dotazů a řídicích operací.
 
+## Číselné důvody odmítnutí dropu na gameplay-30
+
+Na Apple M3 Max (macOS arm64 27.0.1, Node 26.13.0, LLVM 23.1.5, release s ThinLTO) jsme 18. 11. 2026 porovnali `a7e06491a` s číselným `DropRejectedReason`. Obě verze dostaly bajtově stejný vstup `gameplay-30` (SHA-256 `0af9ce267274fb48d4021d455e07201187a3c6f3b04cab60ad70bc9049328735`). Na živém nativním Worldu jsme přes produkční Worker volali `interaction.execute` se sémantickou i přesnou referencí. Odmítnutí vyvolalo obsazené pole, cíl držený jinou interakcí, zastaralá poloha zdroje nebo cíle a pokus přesunout Item do jiné místnosti.
+
+| Důvod | Kód | Odpověď před (B) | Po (B) | Průměr volání před (µs) | Po (µs) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `occupied` | 1 | 93 | 89 | 27,83 | 27,52 |
+| `blocked` | 2 | 117 | 114 | 29,11 | 28,91 |
+| `stale-source` | 3 | 122 | 114 | 28,78 | 29,08 |
+| `stale-target` | 4 | 122 | 114 | 28,82 | 28,69 |
+| `invalid-target` | 5 | 99 | 89 | 27,80 | 27,65 |
+
+Velikost je celá nativní odpověď na drop. V obou režimech se změnily výhradně bajty hodnoty `reason`. Tři scénáře s pozorovaným cílovým Itemem nesou také `targetItemId`. Navazující odpověď `publication.context` měla vždy 421 B a byla bajtově shodná. Veřejné výsledky všech deseti kombinací byly před a po totožné. Příkaz `move` ve Studiu vypsal všech pět původních názvů v chybové hlášce. Dvě po sobě jdoucí aktivní přetažení na obsazené pole vrátila `occupied` a umožnila znovu uchopit stejný Item. Drop na vlastní pole dál vracel `ignored / same-location`.
+
+Čas začíná voláním Workeru a končí vrácením pojmenovaného výsledku. Zahrnuje zakódování požadavků, obě volání přes Node-API včetně `publication.context` a čtení odpovědí ve Workeru. Renderer a IPC jsou mimo měřený úsek. Ve 12 párech samostatných procesů jsme střídali pořadí verzí. Každý proces provedl pro každou z deseti kombinací 600 zahřívacích a 1 800 měřených dropů v rotujícím pořadí.
+
+| Celé volání (µs) | Dropů | Průměr | P50 | P95 | P99 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Před | 216 000 | 28,47 | 24,04 | 49,92 | 101,29 |
+| Po | 216 000 | 28,37 | 24,00 | 52,29 | 97,38 |
+
+Úspora činí 3–10 B na odmítnutí. Průměr se změnil o −0,10 µs a P95 o +2,38 µs. Medián párové změny průměru byl +0,37 µs. Měření neukázalo soustavné zrychlení.
+
 ## Jednotlivé běhy a hranice měření
 
 ### Engine benchmark — Apple M3 Max; 16 CPUs; 48 GiB; darwin arm64 27.0.0

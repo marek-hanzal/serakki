@@ -22,7 +22,7 @@ import { readEngineWorkerQueryFn } from "~/engine-worker/fn/readEngineWorkerQuer
 import { readEngineRequestErrorFn } from "~/engine-worker/fn/readEngineRequestErrorFn";
 import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
 import { JobSchema } from "~/production-job/schema/JobSchema";
-import { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
+import { NativeDropItemResultSchema } from "~/engine-worker/schema/NativeDropItemResultSchema";
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
@@ -809,7 +809,7 @@ export const createEngineWorkerExecutionFx = (
 									try {
 										return {
 											op,
-											value: DropItemResultSchema.parse(
+											value: NativeDropItemResultSchema.parse(
 												commandFn("ui.interaction.execute", payload),
 											),
 										};
